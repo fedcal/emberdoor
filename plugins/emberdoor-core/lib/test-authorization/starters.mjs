@@ -58,7 +58,7 @@ export function sameAs(name, args) {
 }
 export const LANGUAGES = /^(python[\d.]*|py|ruby|perl|node|nodejs|php|deno|bun|[gmn]?awk|osascript|expect|tclsh|lua[\d.]*|rscript)$/;
 /** The ways a line of code starts a program. A backtick does it in three languages. */
-export const STARTS_ANOTHER = /\bsystem\b|popen|subprocess|\bexec\w*\s*[("'\s]|child_process|spawn|passthru|proc_open|shell_exec|do shell script|\|\s*"(?:\S*\/)?\w*sh\b|getline|create_(?:task|subprocess)|\bopen\s*\([^)]*\||%x\W|\bqx\W|\bpty\b/i;
+export const STARTS_ANOTHER = /\bsystem\b|popen|subprocess|\bexec\w*\s*[("'\s]|child_process|spawn|passthru|proc_open|shell_exec|do shell script|\|\s*"(?:\S{0,100}\/)?\w{0,20}sh\b|getline|create_(?:task|subprocess)|\bopen\s*\([^)]{0,300}\||%x\W|\bqx\W|\bpty\b/i;
 export const BACKTICK_RUNS = /^(?:ruby|perl|php)/;
 export const PANES = new Set(['tmux', 'screen']);
 
@@ -74,12 +74,12 @@ const afterWord = (args, word) => { const at = args.indexOf(word); return at < 0
 
 /** From the arguments of a program, the texts among them that a shell runs. */
 export const TEXTS = {
-  flock: option('-c', '--command'), script: (args) => args.flatMap((a, i) => (/^(?:-[a-z]*c|--command)$/.test(a) ? [args[i + 1] ?? ''] : /^(?:--command=|-[a-z]*?c)(.+)$/s.exec(a)?.slice(1) ?? [])), npx: option('-c', '--call'), npm: option('-c', '--call'), 'nix-shell': option('--run', '--command'), vagrant: option('-c', '--command'), fly: option('-C', '--command'), flyctl: option('-C', '--command'),
+  flock: option('-c', '--command'), script: (args) => args.flatMap((a, i) => (/^(?:-[a-z]*c|--command)$/.test(a) ? [args[i + 1] ?? ''] : /^(?:--command=|-[a-z]{0,9}?c)(.+)$/s.exec(a)?.slice(1) ?? [])), npx: option('-c', '--call'), npm: option('-c', '--call'), 'nix-shell': option('--run', '--command'), vagrant: option('-c', '--command'), fly: option('-C', '--command'), flyctl: option('-C', '--command'),
   gcloud: option('--command'), ansible: option('-a', '--args'), rsync: option('-e', '--rsh'), scp: option('-S'), sftp: option('-S'), man: option('-P', '--pager'), sort: option('--compress-program'), hyperfine: (args) => args, concurrently: (args) => args, trap: (args) => args.slice(0, 1),
   tar: (args) => [...option('--to-command', '-I', '--use-compress-program')(args), ...args.filter((a) => a.includes('checkpoint-action=exec=')).map((a) => a.split('=exec=')[1])],
   ssh: (args) => valuesOf(args, ['-o']).filter((v) => /^\w*command[= ]/i.test(v)).map((v) => v.replace(/^\w+[= ]\s*/, '')),
   socat: (args) => args.filter((a) => /^(?:exec|system|shell):/i.test(a)).map((a) => a.replace(/^\w+:/, '')), vi: (args) => banged(valuesOf(args, ['-c', '--cmd'])), vim: (args) => banged(valuesOf(args, ['-c', '--cmd'])), nvim: (args) => banged(valuesOf(args, ['-c', '--cmd'])),
-  sed: (args) => args.flatMap((a) => a.split(/[;\n{}]/)).flatMap((a) => /^\s*(?:\d+|\$|\/[^/]*\/)?(?:,(?:\d+|\$|\/[^/]*\/))?\s*e\s+(.+)$/.exec(a)?.[1] ?? []), alias: (args) => args.filter((a) => a.includes('=')).map((a) => a.slice(a.indexOf('=') + 1)),
+  sed: (args) => args.flatMap((a) => a.split(/[;\n{}]/)).flatMap((a) => /^(?:\d+|\$|\/[^/]*\/)?(?:,(?:\d+|\$|\/[^/]*\/))?\s*e\s+(\S.*)$/s.exec(a.trimStart())?.[1] ?? []), alias: (args) => args.filter((a) => a.includes('=')).map((a) => a.slice(a.indexOf('=') + 1)),
   gh: (args) => (args[0] === 'alias' ? banged(args.slice(2)) : []), brew: (args) => (args[0] === 'sh' ? valuesOf(args, ['-c']) : []), 'apt-get': (args) => valuesOf(args, ['-o']).filter((v) => /invoke/i.test(v)).map((v) => v.slice(v.indexOf('=') + 1)),
   git: (args) => [
     ...valuesOf(args, ['-c']).filter((v) => v.includes('=')).flatMap((v) => gitSetting(v.slice(0, v.indexOf('=')), v.slice(v.indexOf('=') + 1))), ...(args.includes('config') ? args.flatMap((a, i) => gitSetting(a, args[i + 1])) : []),

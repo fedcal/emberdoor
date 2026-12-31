@@ -17,6 +17,8 @@
  *  4. `enforcement: "off"` or `"warn"` and an entry of overrides.json change nothing. They are never read.
  *  5. `testAuthorizationGate.disabled` with a reason lets everything through and writes one line for each run. Without one it changes nothing.
  *  6. An input it cannot read is refused in a project of Emberdoor, and left alone elsewhere. A failure of the gate itself is refused.
+ *  7. A command that names a listed program and is longer than MAX_COMMAND, or takes more work than the kernel's budget
+ *     (lib/judge-budget.mjs), is refused with that reason, well before the time limit of the hook: a hook that is stopped decides nothing.
  *
  * WHY IT IS HERE AND NOT IN emberdoor-security: docs/adr/0004-engagement-gate.md. Switching that plugin off removes no gate.
  *
@@ -33,11 +35,14 @@
  */
 import path from 'node:path';
 
+import { startBudget, stopBudget } from '../lib/judge-budget.mjs';
 import { findRuns, mayStart } from '../lib/test-authorization/command-runs.mjs';
 import { withoutQuery } from '../lib/test-authorization/program-words.mjs';
 import { loadPrograms } from '../lib/test-authorization/programs.mjs';
 
 const MAX_COMMAND = 200_000;
+/** Each run is compared with each planned test. */
+const MAX_RUNS = 50;
 const MAX_REASONS = 6;
 const WAY = 'What to do: write the permission and the planned test in the registers test-authorisations and security-tests (skill authorise-security-test), and check them with check-test-authorisation.mjs. This gate has no override. Do not write the command another way to pass it.';
 const plain = (v) => String(v).replace(/[\u0000-\u001f\u007f-\u009f\u200b-\u200f\u202a-\u202e\u2066-\u2069]+/g, ' ');
@@ -78,6 +83,20 @@ function record({ tools, auditFile }, { root, base }, input, runs, now, extra) {
   }
 }
 
+/** What the command starts, or `{ tooLarge }`: the work is counted, so the answer does not depend on how fast the machine is. */
+function runsOf(command, input, programs, tools) {
+  if (command.length > MAX_COMMAND) return { tooLarge: `it names a program of an active test and is longer than the ${MAX_COMMAND} characters this gate reads` };
+  const stopped = {};
+  startBudget((past) => { stopped.past = past; });
+  try {
+    const runs = findRuns(command, { pwsh: input.tool_name === 'PowerShell' }, programs, tools);
+    return runs.length > MAX_RUNS ? { tooLarge: `it starts ${runs.length} runs of an active test, and this gate judges at most ${MAX_RUNS} in one command` } : { runs };
+  } catch (e) {
+    if (!stopped.past) throw e;
+    return { tooLarge: `it names a program of an active test and ${stopped.past === 'time' ? 'the time to read it has run out' : 'takes more work to read than this gate does for one command'}: split it into shorter commands` };
+  } finally { stopBudget(); }
+}
+
 async function main() {
   const { input, command, problem } = readInput(await stdin());
   let programs;
@@ -94,8 +113,8 @@ async function main() {
   const cwd = typeof input?.cwd === 'string' && input.cwd ? input.cwd : undefined;
   const { chain, root, folders, problem: twice } = governing(cwd, tools);
   if (problem) return chain.length ? refuse(`${problem}, and a gate that cannot see what it judges does not let it through`) : 0;
-  if (command.length > MAX_COMMAND) return refuse(`it names a program of an active test and is longer than the ${MAX_COMMAND} characters this gate reads`);
-  const runs = findRuns(command, { pwsh: input.tool_name === 'PowerShell' }, programs, tools);
+  const { runs, tooLarge } = runsOf(command, input, programs, tools);
+  if (tooLarge) return refuse(tooLarge);
   if (!runs.length) return 0;
 
   const now = new Date();

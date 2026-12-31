@@ -19,6 +19,7 @@
  * not write, a wrapper that is not in the list, the arguments a project gives to its own program (`cargo run -- …`), a name put
  * together from pieces or decoded by another program, and general programs (curl, nc).
  */
+import { step } from '../judge-budget.mjs';
 import { shownRun, targetsOf } from './program-words.mjs';
 import { plainName } from './programs.mjs';
 import { SUBST, expands, markAll, markQuoted, unmark } from './quoted-signs.mjs';
@@ -26,6 +27,8 @@ import { TEXT_AT, literals, prepare, substitutions, writtenFiles } from './shell
 import { AS_USER, BACKTICK_RUNS, CONTAINERS, LANGUAGES, PANES, RUNS_ITS_VALUE, SHELLS, SHELL_TAKES, STARTS_ANOTHER, TEXTS, WRAPPERS, inContainer, inNix, sameAs } from './starters.mjs';
 
 const MAX_DEPTH = 6;
+/** Programs that start one another, as in `sudo env nice …`. */
+const MAX_WRAPPED = 60;
 /** Options of a pane whose value is a name. */
 const NOT_COMMANDS = new Set(['-n', '-t', '-s', '-c', '-S', '-r', '-R', '-x']);
 const SSH_TAKES = new Set([...'bcDEeFIiJLlmOopQRSWw'].map((c) => `-${c}`));
@@ -33,9 +36,20 @@ const WORDS_BEFORE = new Set(['!', 'if', 'then', 'else', 'elif', 'while', 'until
 const PWSH_OPERATOR = /^-[ic]?(?:not)?(?:match|eq|ne|like|contains|in|gt|lt|ge|le|replace|split|join|is|as|and|or|f)$/i;
 /** Options of a language whose value is code: in the next word, or in the same one. */
 const CODE_NEXT = /^-(?:\w*[cerE]|-eval|-print)$/;
-const CODE_JOINED = /^(?:--(?:eval|print)=|-\w*?[cerEp](?=.*\W))(.+)$/s;
+const CODE_JOINED = /^(?:--(?:eval|print)=|-\w{0,9}?[cerEp](?=\w*\W))(.+)$/s;
 /** `sudo -iu kali`: the last letter of the cluster takes the next word. */
 const clustered = (w, word) => /^-[A-Za-z]{2,}$/.test(word) && w.takes.has(`-${word.at(-1)}`) && !w.takes.has(word.slice(0, 2));
+/** The commands after each `-exec` of find, up to its `;` or `{} +`. */
+function startedByFind(args) {
+  const out = [];
+  let ws = null;
+  args.forEach((a, i) => {
+    if (ws && (/^\\?;$/.test(a) || (a === '+' && /\{\}$/.test(unmark(args[i - 1]))))) ws = null;
+    else if (ws) ws.push(a);
+    else if (/^-(?:exec|execdir|ok|okdir)$/.test(a)) out.push(ws = []);
+  });
+  return out;
+}
 const OPENS = new Set(['{', 'if', 'while', 'until', 'for', 'case', 'select']);
 const CLOSES = new Set(['}', 'fi', 'done', 'esac']);
 const DECLARES = new Set(['export', 'declare', 'typeset', 'local', 'readonly']);
@@ -48,7 +62,7 @@ const UNREAD = Object.freeze({ unread: true });
 const lookUp = (word, programs) => programs.get(plainName(word)) ?? programs.get(plainName(word).replace(/-\d[\d.]*$/, ''));
 const bare = (text) => text.replace(/[\\`]\r?\n/g, '').replace(/["'`\\^]/g, '').toLowerCase();
 /** Every listed program named in a text, its backslashes read as escapes and as folders. */
-const namedIn = (text, programs) => [text, text.replaceAll('\\', '/')]
+const namedIn = (text, programs) => (step(text.length), [text, text.replaceAll('\\', '/')])
   .flatMap((t) => bare(t).match(/[a-z0-9][a-z0-9._+-]*/g) ?? []).map((w) => lookUp(w, programs)).filter(Boolean);
 
 const HIDDEN = /\$['"]|-e[a-z]*\s+["']?[A-Za-z0-9+/=]{16,}/i;
@@ -86,11 +100,15 @@ function withoutRedirections(ws) {
 function split(ws) {
   let at = 0;
   const given = [];
-  while (at < ws.length && (WORDS_BEFORE.has(ws[at]) || ASSIGNS.test(ws[at]))) { if (ASSIGNS.test(ws[at])) given.push(ws[at]); at += 1; }
-  return ws[at] === 'function' ? split(ws.slice(at + 2)) : { given, words: ws.slice(at) };
+  for (; at < ws.length; at += 1) {
+    if (ws[at] === 'function') at += 1; else if (ASSIGNS.test(ws[at])) given.push(ws[at]); else if (!WORDS_BEFORE.has(ws[at])) break;
+  }
+  return { given, words: ws.slice(at) };
 }
 
 /** Variables whose value is a folder, a name or a number of the system, when the command gives them no other. */
+/** What reading one word costs, in the steps of the kernel's budget: one step is one character read. */
+const WORK = 20;
 const HARMLESS = /\$(?:\{(?:HOME|PWD|OLDPWD|USER|LOGNAME|TMPDIR|UID|HOSTNAME)\}|(?:HOME|PWD|OLDPWD|USER|LOGNAME|TMPDIR|UID|HOSTNAME)(?!\w)|[?$#!](?!\w))/g;
 
 export function findRuns(command, { pwsh = false } = {}, programs, shell) {
@@ -103,7 +121,7 @@ export function findRuns(command, { pwsh = false } = {}, programs, shell) {
   const somewhere = everywhere.find((p) => !p.ordinary);
   const vars = pwsh ? new Map() : literals(command);
   const written = writtenFiles(command);
-  const proxied = /(?:^|[\s;&|("'])\w*proxy\w*=\S/i.test(command);
+  const proxied = [...command.matchAll(/(?:^|[\s;&|("'])(\w+)=(?=\S)/g)].some(([, name]) => /proxy/i.test(name));
 
   const push = (run) => runs.push(late ? { ...run, problem: run.problem ?? 'it starts later or again, and nobody knows whether that is inside the hours of the permission: start it when it is due' } : run);
   const add = (spec, args) => {
@@ -120,7 +138,11 @@ export function findRuns(command, { pwsh = false } = {}, programs, shell) {
     if (named) push({ program: named.name, category: named.category, targets: [], problem: `${why}, and the command names it: write the command out where it runs`, shown: shownRun(named, null) });
   };
 
-  const resolve = (word) => word.replace(/\$(?:\{([A-Za-z_]\w*)\}|([A-Za-z_]\w*))/g, (all, braced, plain) => (braced === 'X' ? all : vars.get(braced ?? plain) ?? all));
+  const resolve = (word) => word.replace(/\$(?:\{([A-Za-z_]\w*)\}|([A-Za-z_]\w*))/g, (all, braced, plain) => {
+    const value = braced === 'X' ? all : vars.get(braced ?? plain) ?? all;
+    step(value.length); // a long value used many times makes a text longer than the command
+    return value;
+  });
   const isOpen = (text) => /[$`]/.test(text.replace(HARMLESS, '')) || text.includes(SUBST);
 
   /** Step 2: a text, still marked, that something runs. */
@@ -154,13 +176,19 @@ export function findRuns(command, { pwsh = false } = {}, programs, shell) {
     const { words: plain } = withoutRedirections(ws);
     const [name = '', ...args] = split(plain).words;
     const first = plainName(unmark(name));
-    if (first === 'echo') return { text: args.filter((a, i) => !(/^-[neE]+$/.test(a) && args.slice(0, i).every((b) => /^-[neE]+$/.test(b)))).join(' ').replaceAll('\\n', '\n') };
+    if (first === 'echo') {
+      const from = args.findIndex((a) => !/^-[neE]+$/.test(a));
+      return { text: (from < 0 ? [] : args.slice(from)).join(' ').replaceAll('\\n', '\n') };
+    }
     if (first === 'printf' && args.length) return { text: (args.length === 1 ? args : args.slice(1)).join('\n').replaceAll('\\n', '\n') };
     if ((first === 'cat' && args.every((a) => a === '-')) || first === 'tee') return input ?? UNREAD;
     return UNREAD;
   }
 
   function words(ws, depth, input = null) {
+    // Every way deeper leads through here, also those that try several readings of one command.
+    step(WORK * (ws.length + 1));
+    if (depth > MAX_WRAPPED) { unread(ws.map(unmark).join(' '), 'it is wrapped too many times to be read'); return; }
     const { given, words: [first, ...args] } = split(ws);
     for (const g of given) environment(g, depth);
     if (first === undefined) { if (ws.length && given.length === 0) return; return; }
@@ -203,7 +231,7 @@ export function findRuns(command, { pwsh = false } = {}, programs, shell) {
     else if (name === 'eval' || name === 'iex' || name === 'invoke-expression') { if (args.length) evaluate(args.join(' '), depth); else evaluateInput(input, depth); }
     else if (name === 'ssh' || name === 'autossh') afterHost(args, depth, input);
     else if (name === 'xargs' || name === 'parallel') fromInput(name, args, depth, input);
-    else if (name === 'find') args.forEach((a, i) => { if (/^-(exec|execdir|ok|okdir)$/.test(a)) words(args.slice(i + 1), depth + 1); });
+    else if (name === 'find') startedByFind(args).forEach((ws) => words(ws, depth + 1));
     else if (Object.hasOwn(CONTAINERS, name)) container(CONTAINERS[name], args, depth, input);
     else if (name === 'nix') inNix(args).forEach((ws) => opened(ws, depth, input));
     else if (LANGUAGES.test(name)) language(name, args, depth, input);
@@ -257,7 +285,9 @@ export function findRuns(command, { pwsh = false } = {}, programs, shell) {
     for (const from of [at, ...(rest[at] === undefined || programOf(unmark(resolve(rest[at])), programs) ? [] : starts)]) {
       const ws = rest.slice(from + (w.place && dashed ? 0 : w.skip));
       // `gcloud compute ssh vm --zone z`: options may also stand behind the name of the place.
-      while (w.skip && !dashed && ws.length && w.takes.has(ws[0])) ws.splice(0, 2);
+      let past = 0;
+      while (w.skip && !dashed && w.takes.has(ws[past])) past += 2;
+      ws.splice(0, past);
       const inner = ws[0] === '--' ? ws.slice(1) : w.place && ws[1] === '--' ? ws.slice(2) : ws;
       if (w.place && !dashed && inner.length === 1) evaluateInput(input, depth);
       // One word with blanks in it is a text: watch 'nmap …', heroku run "nmap …".
@@ -270,8 +300,8 @@ export function findRuns(command, { pwsh = false } = {}, programs, shell) {
   function shellOf(args, depth, input, opener = null) {
     for (let i = 0; i < args.length; i += 1) {
       const a = args[i];
-      if (/^(?:-[a-z]*c[a-z]*|--(?:session-|init-)?command)$/i.test(a)) { evaluate(args.slice(i + 1).find((w) => !w.startsWith('-')) ?? '', depth, { input }); return; }
-      const [, joined] = /^(?:--(?:session-|init-)?command=|-[a-z]*?c(?=.*\W))(.+)$/is.exec(a) ?? [];
+      if (/^(?:-[a-z]{0,9}c[a-z]{0,9}|--(?:session-|init-)?command)$/i.test(a)) { evaluate(args.slice(i + 1).find((w) => !w.startsWith('-')) ?? '', depth, { input }); return; }
+      const [, joined] = /^(?:--(?:session-|init-)?command=|-[a-z]{0,9}?c(?=\w*\W))(.+)$/is.exec(a) ?? [];
       if (joined !== undefined) { evaluate(joined, depth, { input }); return; }
     }
     args.forEach((a, i) => { if (/^--(?:rcfile|init-file)$/.test(a)) scriptOf([args[i + 1]], null, depth); });
@@ -367,17 +397,19 @@ export function findRuns(command, { pwsh = false } = {}, programs, shell) {
     }
   }
 
+  // The body of a function is given an input where it is called, which is not followed.
+  const defines = /(?:^|[\s;&|{}])(?:function\s+[\w-]+|[\w-]+\s*\(\s*\))\s*(?:\(\s*\)\s*)?[{(]/.test(command);
   const { text: whole, texts } = pwsh ? { text: shell.withoutPwshComments(command).text, texts: [] } : prepare(command, isListed);
   /** Step 1 for each command of a text. `input` is what the text itself is given, for a shell in it that reads its input. */
   function read(text, depth, { asPwsh = dialect, input = null } = {}) {
     if (depth > MAX_DEPTH) { unread(text, 'it is wrapped too many times to be read'); return; }
     const before = dialect;
     dialect = asPwsh;
-    // The body of a function is given an input where it is called, which is not followed.
-    const defines = /(?:^|[\s;&|{}])(?:function\s+[\w-]+|[\w-]+\s*\(\s*\))\s*(?:\(\s*\)\s*)?[{(]/.test(command);
-    for (const { text: part } of shell.nestedCommands(asPwsh ? shell.normalisePwsh(text) : text)) {
+    const parts = shell.nestedCommands(asPwsh ? shell.normalisePwsh(text) : text);
+    const feeds = text.includes('>(');
+    for (const [n, { text: part }] of parts.entries()) {
       // `tee >(sh)`: what the shell in there is given cannot be told.
-      let given = input ?? (text.includes(`>(${part}`) ? UNREAD : null);
+      let given = input ?? (feeds && n < parts.length - 1 ? UNREAD : null);
       for (const reading of shell.quoteReadings(part)) {
         const { segments, meta } = shell.tokenize(markQuoted(part, reading), reading);
         let previous = null;

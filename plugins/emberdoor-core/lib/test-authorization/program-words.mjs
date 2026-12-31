@@ -44,9 +44,9 @@ function scriptsOf({ name, scripts, dashes }, arg, next) {
 
 /** Words that only ask a program about itself, when they are all it is given ("-h" with a value is the host of nikto). */
 const ABOUT_ITSELF = /^(--?help|--?version|-hh?|-V|-Version|-Help)$/;
-const NAMES_A_SYSTEM = /:\/\/|\d+\.\d+\.\d+\.\d+/;
+const NAMES_A_SYSTEM = /:\/\/|\d{1,3}\.\d+\.\d+\.\d+/;
 /** The systems a value names: `target=192.0.2.5`, `http://…/t.yaml`. They count as targets, whatever the option is for. */
-const systemsIn = (value) => value.match(/[a-z][a-z0-9+.-]*:\/\/[^\s"',]+|\d+\.\d+\.\d+\.\d+(?:\/\d+)?/gi) ?? [];
+const systemsIn = (value) => value.match(/[a-z][a-z0-9+.-]{0,20}:\/\/[^\s"',]+|\d{1,3}\.\d{1,3}\.\d{1,3}\.\d{1,3}(?:\/\d+)?/gi) ?? [];
 /** A header, a cookie or the name of the browser is a text for the system under test. */
 const TEXT_FOR_THE_TARGET = /^--?(?:H|headers?|cookies?|b|A|a|ua|user-?agent|referer)$/i;
 
@@ -92,7 +92,10 @@ const systemOf = (text) => (/^[a-z][a-z0-9+.-]*:\/\//i.test(text) && !/^https?:/
 
 const WEB = /^https?:\/\//i;
 export const withoutQuery = (target) => (WEB.test(target) ? target.replace(/^([a-z]+:\/\/)[^/?#]*@/i, '$1').replace(/[?#].*$/s, '') : target);
-export const maskAddress = (word) => word.replace(/^(.*?:\/\/)[^/?#\s]*@/, `$1${MASK}@`)
+/** A longer word is not shown: a record keeps the start of a command only. */
+const MAX_SHOWN = 2000;
+export const maskAddress = (word) => (word.length > MAX_SHOWN ? MASK : maskShort(word));
+const maskShort = (word) => word.replace(/^(.*?:\/\/)[^/?#\s]*@/, `$1${MASK}@`)
   .replace(/^([^?#]*:\/\/[^?#]*)\?([^#]*)/, (all, start, query) => `${start}?${query.split('&').map((q) => (q.includes('=') ? `${q.slice(0, q.indexOf('='))}=${MASK}` : MASK)).join('&')}`).replace(/(:\/\/[^#]*)#.*$/s, `$1#${MASK}`);
 /** A hash is what a password program is given to work on, and it is as good as the password. */
 const HASH = /[0-9a-f]{16,}|\$\w{1,10}\$\S+/gi;
@@ -100,10 +103,11 @@ const HASH = /[0-9a-f]{16,}|\$\w{1,10}\$\S+/gi;
 export function shownRun(spec, args, mask = (t) => t) {
   if (args === null || spec.reads === 'never') return `${spec.name} (${MASK}: which of its words hold a secret is not known here)`;
   const out = [spec.name];
-  for (let i = 0; i < args.length; i += 1) {
+  // The record keeps 1000 characters: what stands far behind them is not worked on.
+  for (let i = 0; i < Math.min(args.length, MAX_SHOWN); i += 1) {
     const arg = args[i];
     const [name] = /^--?[A-Za-z][\w-]*/.exec(arg) ?? [null];
-    if (name === null) { out.push(spec.reads === 'none' ? arg.replace(HASH, MASK) : maskAddress(arg)); continue; }
+    if (name === null) { out.push(spec.reads === 'none' && arg.length <= MAX_SHOWN ? arg.replace(HASH, MASK) : maskAddress(arg)); continue; }
     const isScript = scriptsOf(spec, arg, args[i + 1]);
     const { list, value } = isScript ? { list: 'takes', value: isScript.own ? '' : null } : optionOf(spec, arg);
     const ofNext = list !== 'alone' && (list === null ? !arg.includes('=') : value === null);

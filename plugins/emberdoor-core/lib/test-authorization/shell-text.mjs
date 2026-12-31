@@ -8,8 +8,11 @@
  *   substitutions(body)            the commands in `$( … )` and backticks of a heredoc the shell expands
  *
  * When this reader loses its way (a quote never closed), it gives the text back as it was: then a heredoc is judged line by line
- * as commands, which refuses too much and never too little. Reads nothing from disk. Node standard library only.
+ * as commands, which refuses too much and never too little. Reads nothing from disk. Each character is
+ * read a fixed number of times, whatever the text holds: test/authorization-long.test.mjs. Node standard library only.
  */
+import { step } from '../judge-budget.mjs';
+
 export const TEXT_AT = 0xe200;
 const BLANK = /[ \t]/;
 
@@ -31,25 +34,50 @@ function delimiter(text, at) {
   return word ? { word, quoted, end: i } : null;
 }
 
+/** A longer one is read as commands. */
+const MAX_ARITHMETIC = 1000;
 /** `((1 << 2))` holds no heredoc and no command. With a listed name or another sign in it, it is not taken for arithmetic. */
 function arithmetic(text, at, isListed) {
-  const close = text.indexOf('))', at + 2);
+  const near = text.slice(at + 2, at + 2 + MAX_ARITHMETIC);
+  const close = near.indexOf('))');
   if (close < 0) return -1;
-  const inside = text.slice(at + 2, close);
-  return /^[\w\s+\-*/%<>=!&|?:,()$~^]*$/.test(inside) && !isListed(inside) ? close + 2 : -1;
+  const inside = near.slice(0, close);
+  return /^[\w\s+\-*/%<>=!&|?:,()$~^]*$/.test(inside) && !isListed(inside) ? at + close + 4 : -1;
 }
 
 /** What is left out of a text still runs the commands in its `$( … )`. */
 const kept = (text) => substitutions(text).map((s) => `$(${s})\n`).join('');
 
+/** `out` ends with a pattern of `case`, and its `)` comes next: what stands in the pattern is no command. Looks back to the last sign that ends a command. */
+function dropPattern(out, floor) {
+  let from = out.length - 1;
+  while (from > floor && !/[\n;&]/.test(out[from])) from -= 1;
+  from = Math.max(floor, from - 2);
+  const text = out.splice(from).join('');
+  const pattern = /(?:\bin\s|;;&?|;&|\n)(?!.*\bin\s)[^\n;&]*$/.exec(text);
+  if (pattern) out.push(text.slice(0, pattern.index), '\n', kept(text.slice(pattern.index))); else out.push(text, '\n');
+}
+
+/** How many `case` of a `$( … )` have no `esac` yet. Counts what was written since the last time. */
+function openCases(frame, out) {
+  const text = out.slice(frame.seen).join('');
+  const starts = text.match(frame.fresh ? /(?:^|[\n;&|(]|\b(?:do|then|else))\s*case\s/g : /(?:[\n;&|(]|\b(?:do|then|else))\s*case\s/g) ?? [];
+  frame.cases += starts.length - (text.match(/\besac\b/g) ?? []).length;
+  [frame.seen, frame.fresh] = [out.length, false];
+  return frame.cases > 0;
+}
+
 export function prepare(command, isListed) {
+  step(command.length);
   const texts = [];
   const out = [];
   const push = (s) => { out.push(s); };
-  const stack = [{ quote: '', kind: '' }];
-  let waiting = [];
   const cases = /\bcase\b/.test(command);
-  const here = () => (cases ? out.join('').length : 0);
+  // `from`: where the frame begins in `out`. `seen`, `cases` and `fresh` belong to openCases().
+  const frame = (kind) => ({ quote: '', kind, from: out.length, seen: out.length, cases: 0, fresh: true });
+  const stack = [frame('')];
+  const open = (kind, sign) => { if (cases && stack.length > 1) openCases(stack.at(-1), out); push(sign); stack.push(frame(kind)); };
+  let waiting = [];
   for (let i = 0; i < command.length; i += 1) {
     const ch = command[i];
     const top = stack.at(-1);
@@ -57,7 +85,7 @@ export function prepare(command, isListed) {
     if (ch === '\\') { if (command[i + 1] !== '\n') push(command.slice(i, i + 2)); i += 1; continue; }
     if (ch === '$' && command[i + 1] === '(') {
       const end = command[i + 2] === '(' ? arithmetic(command, i + 1, isListed) : -1;
-      if (end > 0) { push('0'); i = end - 1; } else { stack.push({ quote: '', kind: '$(', from: here() }); push('$('); i += 1; }
+      if (end > 0) { push('0'); i = end - 1; } else { open('$(', '$('); i += 1; }
       continue;
     }
     if (top.quote === '"') { if (ch === '"') top.quote = ''; push(ch); continue; }
@@ -105,23 +133,18 @@ export function prepare(command, isListed) {
       if (command[i + 1] === '(') { const end = arithmetic(command, i, isListed); if (end > 0) { push('true'); i = end - 1; continue; } }
       const defines = /(?:^|[\s;&|{}])[\w-]+[ \t]*$/.exec(before);
       const shut = /^\([ \t]*\)/.exec(command.slice(i, i + 20));
-      if (defines && shut) { out.splice(0, out.length, out.join('').replace(/[\w-]+[ \t]*$/, '')); i += shut[0].length - 1; continue; }
-      if (/[A-Za-z_]\w*\+?=$/.test(before)) { stack.push({ quote: '', kind: 'array', from: out.length }); continue; }
-      if (/[<>=]$/.test(before)) { stack.push({ quote: '', kind: '$(' }); push('('); continue; }
-      stack.push({ quote: '', kind: '(' }); push('{ ');
+      if (defines && shut) { while (/^[ \t]$/.test(out.at(-1))) out.pop(); while (/^[\w-]$/.test(out.at(-1) ?? '')) out.pop(); i += shut[0].length - 1; continue; }
+      if (/[A-Za-z_]\w*\+?=$/.test(before)) { open('array', ''); continue; }
+      if (/[<>=]$/.test(before)) { open('$(', '('); continue; }
+      open('(', '{ ');
       continue;
     }
     if (ch === ')') {
-      const all = cases || stack.length === 1 ? out.join('') : '';
-      const inside = top.kind === '$(' && cases ? all.slice(top.from) : '';
-      const open = (inside.match(/(?:[\n;&|(]|\b(?:do|then|else))\s*case\s/g) ?? []).length > (inside.match(/\besac\b/g) ?? []).length;
-      if (stack.length === 1 || open) { // the end of a pattern of `case`: what stands before it is no command
-        const from = /(?:\bin\s|;;&?|;&|\n)(?!.*\bin\s)[^\n;&]*$/.exec(all);
-        out.splice(0, out.length, from ? `${all.slice(0, from.index)}\n${kept(all.slice(from.index))}` : `${all}\n`);
-        continue;
-      }
+      const pattern = stack.length === 1 || (cases && top.kind === '$(' && openCases(top, out));
+      if (pattern) { dropPattern(out, top.from); [top.seen, top.fresh] = [out.length, true]; continue; }
       stack.pop();
       if (top.kind === 'array') out.push(kept(out.splice(top.from).join(''))); else push(top.kind === '(' ? '; }' : ')');
+      stack.at(-1).seen = out.length;
       continue;
     }
     push(ch);
@@ -136,10 +159,12 @@ export function literals(command) {
   const out = new Map();
   // With IFS the words of a value are parted by another sign; a file or a text that is run here may give another value.
   if (/\bIFS=|(?:^|[\s;&|({])(?:source|\.|eval)\s/.test(command)) return out;
+  step(command.length);
+  const stands = new Map();
+  for (const [name] of command.matchAll(/(?<![\w$]|\$\{)[A-Za-z_]\w*/g)) stands.set(name, (stands.get(name) ?? 0) + 1);
   for (const [, name, single, double, plain] of command.matchAll(GIVEN)) {
     // Its name without a "$" stands there once: in the assignment. `read X`, `for X in`, a second value or `${X:=…}` make it unknown.
-    const bare = command.match(new RegExp(`(?<![\\w$]|\\$\\{)${name}(?!\\w)`, 'g')) ?? [];
-    if (bare.length === 1) out.set(name, single ?? double ?? plain ?? '');
+    if (stands.get(name) === 1) out.set(name, single ?? double ?? plain ?? '');
   }
   return out;
 }
@@ -147,7 +172,7 @@ export function literals(command) {
 const base = (word) => word.replace(/^["']|["']$/g, '').split('/').at(-1);
 function writtenHere(command) { return new Set([
   ...[...command.matchAll(/>{1,2}\|?\s*("[^"]+"|'[^']+'|[^\s;&|<>()]+)/g)].map((m) => base(m[1])),
-  ...[...command.matchAll(/\bdd\b[^;&|\n]*\bof=([^\s;&|]+)/g)].map((m) => base(m[1])),
+  ...[...command.matchAll(/\bdd\b([^;&|\n]*)/g)].flatMap((m) => [...m[1].matchAll(/\bof=(\S+)/g)].map((f) => base(f[1]))),
   ...[...command.matchAll(/\btee\b([^;&|\n<>]*)/g)].flatMap((m) => m[1].split(/\s+/).filter((w) => w && !w.startsWith('-')).map(base)),
 ].filter((f) => f && f !== 'null')); }
 /** The files a command writes, and the names it copies, moves or links them to. */
@@ -160,11 +185,14 @@ export function writtenFiles(command) {
   return out;
 }
 
+/** The outermost ones: who reads them finds the others inside. */
 export function substitutions(body) {
+  step(body.length);
   const out = [...body.matchAll(/`([^`]*)`/g)].map((m) => m[1]);
-  for (let at = body.indexOf('$('); at >= 0; at = body.indexOf('$(', at + 2)) {
+  let end = 0;
+  for (let at = body.indexOf('$('); at >= 0; at = body.indexOf('$(', end)) {
     let depth = 1;
-    let end = at + 2;
+    end = at + 2;
     while (end < body.length && depth > 0) { depth += body[end] === '(' ? 1 : body[end] === ')' ? -1 : 0; end += 1; }
     out.push(body.slice(at + 2, depth === 0 ? end - 1 : end));
   }

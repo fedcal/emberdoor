@@ -235,6 +235,9 @@ is not on its short list, and a run after `sleep`, `at` or `watch`. Every run of
 or folder of templates harmless. So a client who allows only a look cannot be served with `nuclei`: the signed document has to allow
 `exploitation`, or another program does the look.
 
+A command that names a testing program is also refused when it is longer than 200,000 characters, starts more than 50 runs, or takes too much work
+to read. The message says which.
+
 It has no override, and `enforcement` does not change it. For an exercise lab on an isolated network, write
 `"testAuthorizationGate": {"disabled": true, "reason": "…", "since": "YYYY-MM-DD"}` in `.emberdoor/config.json`: each run is then recorded with that
 reason, and each session and `emberdoor doctor` say that the gate is off, since when, and how many runs were recorded.

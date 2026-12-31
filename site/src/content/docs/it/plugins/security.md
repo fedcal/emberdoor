@@ -241,6 +241,9 @@ esecuzione di `nuclei` chiede un permesso per `exploitation`, qualunque cosa sel
 nessun tag, livello di gravità o cartella di modelli. Quindi un cliente che permette solo di guardare non può essere servito con `nuclei`: il
 documento firmato deve permettere `exploitation`, oppure guarda un altro programma.
 
+Un comando che nomina un programma di test è rifiutato anche quando supera i 200.000 caratteri, avvia più di 50 esecuzioni o chiede troppo lavoro
+per essere letto. Il messaggio dice quale dei tre è il motivo.
+
 Non ha eccezioni, e `enforcement` non lo cambia. Per un laboratorio di esercizio su una rete isolata, scrivi
 `"testAuthorizationGate": {"disabled": true, "reason": "…", "since": "AAAA-MM-GG"}` in `.emberdoor/config.json`: ogni esecuzione è allora registrata con
 quel motivo, e ogni sessione e `emberdoor doctor` dicono che il gate è spento, da quando, e quante esecuzioni sono state registrate.
