@@ -19,6 +19,8 @@ says what the whole piece of work is, what it leaves out, and who decides.
 person's name that nobody gave you. The command refuses those steps in your shell: that is not an
 obstacle to pass, it is the person's place.
 
+**Catalogued tasks:** `open-engagement`, `staff-engagement`
+
 ## Input contract
 
 | Input | From | If absent |

@@ -807,6 +807,9 @@ right reason, then write the minimal code that makes it pass.
 - Every agent has a row, with one sentence that says what only it is fit for, in the `roles` of a department in
   `plugins/emberdoor-core/data/departments.json`. The change that adds an agent adds its row: the validator names an agent
   with no row, and two agents with the same sentence.
+- No agent before its task. A new agent names, on the line ``**Catalogued tasks:** `task-id` `` of its body, one or more
+  tasks of `references/tasks.json` of its plugin, each with a check or a skill. Agents older than this rule wait in
+  `plugins/emberdoor-core/data/agents-without-a-task.json`, a list that only shrinks.
 - Agents that write files while other agents also write files MUST declare `isolation: worktree`.
 - **A worktree is a new branch, and by default it is not branched from where you are.** The
   `worktree.baseRef` setting governs the base ref and defaults to `fresh`, which branches from

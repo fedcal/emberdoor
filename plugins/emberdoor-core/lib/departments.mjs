@@ -11,13 +11,14 @@
  *
  * `source: true` (--plugins-dir) reads a source tree, where a shipped department with no plugin is
  * a problem, and so is an agent that no department gives a reason to exist (REQ-CONS-ORG-033), or two agents
- * with the same one. On a user's machine a missing plugin only means that it is not installed.
+ * with the same one, or one that cites no catalogued task (agent-tasks.mjs). On a user's machine a missing plugin only means that it is not installed.
  */
 
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
+import { agentsOf, taskProblems } from './agent-tasks.mjs';
 import { paths } from './emberdoor.mjs';
 import { defaultPluginsDir, enabledPluginNames, pluginRoots } from './plugins.mjs';
 import { entry, readText, why } from './read-whole.mjs';
@@ -58,10 +59,7 @@ function rowProblems(r, lines, own) {
 function reasonProblems(departments, installed) {
   const roles = departments.flatMap((r) => r.roles ?? []).filter((r) => isFilled(r?.agent) && isFilled(r.reason));
   const listed = new Set(roles.map((r) => r.agent));
-  const shipped = [...installed].flatMap(([plugin, at]) => {
-    const dir = path.join(at, 'agents');
-    return entry(dir) ? fs.readdirSync(dir).filter((f) => f.endsWith('.md')).map((f) => `${plugin}:${f.slice(0, -3)}`) : [];
-  });
+  const shipped = agentsOf(installed).map((a) => a.agent);
   const first = new Map();
   const same = [];
   for (const { agent, reason } of roles) {
@@ -72,7 +70,7 @@ function reasonProblems(departments, installed) {
   return [...shipped.filter((a) => !listed.has(a)).map((a) => `the agent ${a} has no reason: give it a row in the roles of a department`), ...same];
 }
 
-export function directory({ root = process.cwd(), pluginsDir = defaultPluginsDir(), enabled = enabledPluginNames({ root }), source = false, file = FILE } = {}) {
+export function directory({ root = process.cwd(), pluginsDir = defaultPluginsDir(), enabled = enabledPluginNames({ root }), source = false, file = FILE, waiting } = {}) {
   const { lines, departments } = read(file);
   const installed = new Map(pluginRoots(pluginsDir).map((p) => [p.name, p.root]));
   const problems = departments.flatMap((r) => rowProblems(r, lines, false));
@@ -96,7 +94,7 @@ export function directory({ root = process.cwd(), pluginsDir = defaultPluginsDir
         if (name && !entry(path.join(installed.get(plugin) ?? path.join(pluginsDir, plugin), 'agents', `${name}.md`))) problems.push(`${r.id} names the role agent ${agent}, and there is no such agent`);
       }
     }
-    problems.push(...reasonProblems(departments, installed));
+    problems.push(...reasonProblems(departments, installed), ...taskProblems(installed, waiting));
     problems.push(...[...installed.keys()].filter((n) => !ids.includes(n)).map((n) => `${n} is a plugin with no department`));
   }
   const rows = [...departments, ...own].map((r) => {

@@ -19,6 +19,8 @@ and does a record show that it is not?".
 this review, stop and say so: your review would not count. And you never accept, waive or close
 anything: a pass from you is a review, not an assurance opinion.
 
+**Catalogued tasks:** `review-engagement`
+
 ## Input contract
 
 The id of an engagement. Everything else you read yourself:
