@@ -213,6 +213,15 @@ const VALID = {
       { department: 'legal', artefacts: [{ path: 'legal/terms.md', waiver: { owner: 'Test Owner', reason: 'The terms name no price.', until: '2026-06-30' } }] },
     ],
   },
+  'workpaper.v1': {
+    schema: 'workpaper.v1', producedBy: 'test-agent', id: 'bank-2026-11', engagement: null, department: 'emberdoor-accounting',
+    title: 'Bank account, November 2026', period: '2026-11', preparedOn: '2026-12-02', intendedUsers: ['self'],
+    inputs: [{ path: 'books/bank.csv', sha256: 'a'.repeat(64) }],
+    sources: [{ id: 's1', publisher: 'Agency', url: 'https://example.com/rates', retrieved: '2026-12-01', expires: '2027-12-01' }],
+    body: 'out/note.md', computed: [{ label: 'Total', figure: '100.00', formula: 'sum of amount', inputSha256: 'a'.repeat(64) }],
+    limitations: ['Only one account was read.'], reservedAct: null, reliance: 'internal-use-only',
+    professionalReview: { required: false, reviewerRole: null, status: 'not-requested', reviewer: null, date: null, reviewerStatement: null },
+  },
 };
 
 // Each case: [label, mutate(valid) -> broken, substring every report must contain]
@@ -450,6 +459,14 @@ const INVALID = {
     ...['../other/a.md', '/etc/a.md', 'a/../../b.md', 'support\\a.md', 'C:/a.md', 'support/', './a.md', 'a//b.md'].map((bad) => (
       [`the path ${bad}`, (d) => ({ ...d, departments: [{ department: 'support', artefacts: [{ path: bad }] }] }), '#/departments/0/artefacts/0/path: does not match'])),
     ['unexpected property', (d) => ({ ...d, approved: true }), 'unexpected property "approved"'],
+  ],
+  'workpaper.v1': [
+    ['no input', (d) => ({ ...d, inputs: [] }), '#/inputs: needs at least 1'],
+    ['a fingerprint that is not one', (d) => ({ ...d, inputs: [{ ...d.inputs[0], sha256: 'abc' }] }), '#/inputs/0/sha256'],
+    ['a source with no last day', (d) => ({ ...d, sources: [without(d.sources[0], 'expires')] }), 'missing required property "expires"'],
+    ['a review state nobody defined', (d) => ({ ...d, professionalReview: { ...d.professionalReview, status: 'approved' } }), '#/professionalReview/status: must be one of'],
+    ['a reader nobody defined', (d) => ({ ...d, intendedUsers: ['everyone'] }), '#/intendedUsers/0: must be one of'],
+    ['unexpected property', (d) => ({ ...d, verdict: 'ok' }), 'unexpected property "verdict"'],
   ],
 };
 

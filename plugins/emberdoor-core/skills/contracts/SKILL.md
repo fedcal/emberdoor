@@ -38,6 +38,7 @@ not "some markdown" — it is a named, versioned, machine-checkable artifact.
 | `environment.v1` | one environment inside `tenant.v1`; never a file of its own |
 | `signal.v1` | a consequence for another domain, as a question for its owner; at most 3 for one agent in one wave, written as one list under `<agent>.signals`; the agent that runs the wave adds the `disposition`; rules in `lib/signals.mjs` |
 | `change-impact.v1` | the files each department must change because of one deliberate change (a price, a market, a policy); checked by `emberdoor impact check` |
+| `workpaper.v1` | work a department prepared for somebody to read: its input files by fingerprint, its sources, who will read it, and whether a named professional outside Emberdoor reviewed it; the blackboard checks its fields only, so always run `node "${CLAUDE_PLUGIN_ROOT}/scripts/workpaper-verify.mjs" <file> --keep`: it checks the review rules and the files, and keeps the workpaper in git |
 
 Full schemas: `${CLAUDE_PLUGIN_ROOT}/schemas/*.schema.json`.
 
