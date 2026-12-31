@@ -53,7 +53,16 @@ function harness(words, { prices = pricing, computer = '{ ...base, exists: (f) =
   const calls = fs.readFileSync(seen, 'utf8').split('\n').filter(Boolean).map((l) => JSON.parse(l));
   return { code: r.status, text: r.stdout + r.stderr, calls, run: fs.existsSync(out) ? JSON.parse(fs.readFileSync(out, 'utf8')) : null };
 }
-const PROBE = ['--probe', '--claude-version', '2.1.358'];
+const RUN = ['--execute', '--isolation-verified', '--limit', '1'];
+const PINNED = ['--claude-version', '2.1.358'];
+const PROBE = ['--probe', ...PINNED];
+/** Each refusal is asked of both ways to start: one that held for the probe alone would let a paid run start. */
+const KINDS = [['probe', ['--probe']], ['run', RUN]];
+const onlyReason = (text, said) => {
+  const reasons = text.split('Refusing to execute:')[1] ?? '';
+  assert.match(reasons, said);
+  assert.equal(reasons.match(/^- /gm)?.length, 1, `that is the only reason: ${reasons}`);
+};
 const skip = process.platform === 'win32' ? 'the stand-in is a script with a shebang, and no paid run starts on Windows' : false;
 
 test('a probe gives each arm its plugins, its settings, one credential and an empty home', { skip }, () => {
@@ -85,15 +94,16 @@ test('a server that failed at start-up voids the arm that needs it', { skip }, (
 });
 
 for (const [why, words, more, said] of [
-  ['the place is not isolated', PROBE, { computer: 'base' }, /container, a virtual machine or a separate account/],
-  ['the shell belongs to a session', PROBE, { env: { CLAUDECODE: '1' } }, /clean shell/],
-  ['no version is pinned', ['--probe'], {}, /--claude-version/],
-  ['the home of the environment is not that of the account', [...PROBE, '--separate-account', 'pilot'], { computer: '{ ...base, envHome: "/tmp/empty", run: () => "pilot" }' }, /HOME/],
-]) test(`claude is not started at all when ${why}`, { skip }, () => {
-  const r = harness(words, more);
+  ['the place is not isolated', PINNED, { computer: 'base' }, /container, a virtual machine or a separate account/],
+  ['the shell belongs to a session', PINNED, { env: { CLAUDECODE: '1' } }, /clean shell/],
+  ['no version is pinned', [], {}, /--claude-version/],
+  ['the home of the environment is not that of the account', [...PINNED, '--separate-account', 'pilot'], { computer: '{ ...base, envHome: "/tmp/empty", run: () => "pilot" }' }, /HOME/],
+]) for (const [kind, start] of KINDS) test(`claude is not started at all when ${why}: ${kind}`, { skip }, () => {
+  const r = harness([...start, ...words], more);
   assert.equal(r.code, 2, r.text);
-  assert.match(r.text, said);
+  onlyReason(r.text, said);
   assert.deepEqual(r.calls, []);
+  assert.equal(r.run, null, 'no run file');
 });
 
 const unpriced = path.join(dir, 'other-prices.json');
@@ -103,21 +113,20 @@ for (const [why, more, said] of [
   ['there is no price list', { prices: path.join(dir, 'absent.json') }, /the plan is UNPRICED \(/],
   ['claude is not signed in', { status: 'no-login' }, /claude is not authenticated in a fresh CLAUDE_CONFIG_DIR/],
   ['claude does not list the plugins built into it', { status: 'no-list' }, /claude did not list the plugins built into it/],
-]) for (const [kind, words] of [['probe', PROBE], ['run', ['--execute', '--isolation-verified', '--claude-version', '2.1.358', '--limit', '1']]]) {
+]) for (const [kind, start] of KINDS) {
   test(`no session starts when ${why}: ${kind}`, { skip }, () => {
-    const r = harness(words, more);
+    const r = harness([...start, ...PINNED], more);
     assert.equal(r.code, 2, r.text);
-    const reasons = r.text.split('Refusing to execute:')[1] ?? '';
-    assert.match(reasons, said);
-    assert.equal(reasons.match(/^- /gm)?.length, 1, `that is the only reason: ${reasons}`);
+    onlyReason(r.text, said);
     assert.ok(r.calls.length > 0 && r.calls.every((c) => c.argv[0] !== '-p'));
     assert.equal(r.run, null, 'no run file');
   });
 }
 
-test('another version than the pinned one is refused, and no session starts', { skip }, () => {
-  const r = harness(['--probe', '--claude-version', '2.1.357']);
-  assert.equal(r.code, 2);
+for (const [kind, start] of KINDS) test(`another version than the pinned one is refused, and no session starts: ${kind}`, { skip }, () => {
+  const r = harness([...start, '--claude-version', '2.1.357']);
+  assert.equal(r.code, 2, r.text);
   assert.match(r.text, /claude is 2\.1\.358, not 2\.1\.357/);
   assert.ok(r.calls.every((c) => c.argv[0] !== '-p'));
+  assert.equal(r.run, null, 'no run file');
 });
