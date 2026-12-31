@@ -68,6 +68,22 @@ test('an agent that is taken off leaves once, comes back when that is taken back
   assert.deepEqual(it.told(), [['seat-taken', WRITER]]);
 });
 
+test('an agent that was added, or stood in, leaves when its entry goes: the file has no other way to say it', async () => {
+  const it = setUp();
+  await it.read();
+  await it.set({ team: [added(LAWYER), added(WRITER, 'stands-in')] });
+  assert.deepEqual(it.told(), [['seat-taken', LAWYER], ['seat-taken', WRITER]]);
+  await it.set({ team: 'unknown' });
+  assert.deepEqual(it.told(), [], 'a file that nobody could read takes nobody away');
+  await it.set({ team: [added(WRITER, 'stands-in')] });
+  await it.set({ team: [added(WRITER, 'stands-in')] });
+  assert.deepEqual(it.told(), [['seat-freed', LAWYER, 'taken-off']]);
+  await it.set({ team: null });
+  assert.deepEqual(it.told(), [['seat-freed', WRITER, 'taken-off']], 'no file is a team that nobody changed');
+  await it.set({ team: [added(LAWYER)] });
+  assert.deepEqual(it.told(), [['seat-taken', LAWYER]], 'and who comes back sits down again');
+});
+
 test('a task that is done or cancelled frees everybody once, and one that stopped, or was not read, nobody', async () => {
   for (const state of ['delivered', 'cancelled']) {
     const it = setUp();

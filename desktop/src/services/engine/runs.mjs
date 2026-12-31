@@ -29,14 +29,17 @@ function createListeners() {
 /** What the changes of `team.json` say of each agent, the last one of each: `in` or `off`. */
 const teamFrom = (changes) => new Map(changes.map(({ agent, change }) => [agent, change === 'removed' ? 'off' : 'in']));
 
-/** `seat-…` for each thing that is another now. A `removed` that was taken back brings its agent in again. */
+/**
+ * `seat-…` for each thing that is another now. An entry that is gone was taken back: a `removed` brings its agent in again, and
+ * who was added or stood in leaves, because the file has no other way to say it (core/engine/team.mjs).
+ */
 function movesBetween(before, now) {
   if (before.isOver === false && now.isOver) return [{ kind: 'seat-freed', agent: null, because: 'task-ended' }];
   if (now.isOver !== false || before.team === null || now.team === null) return [];
   return [...new Set([...before.team.keys(), ...now.team.keys()])].flatMap((agent) => {
     const [was, is] = [before.team.get(agent), now.team.get(agent)];
-    if (is === 'off') return was === 'off' ? [] : [{ kind: 'seat-freed', agent, because: 'taken-off' }];
-    return was !== 'in' && (is === 'in' || was === 'off') ? [{ kind: 'seat-taken', agent }] : [];
+    if (is === was) return [];
+    return is === 'in' || was === 'off' ? [{ kind: 'seat-taken', agent }] : [{ kind: 'seat-freed', agent, because: 'taken-off' }];
   });
 }
 
