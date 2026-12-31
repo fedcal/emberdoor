@@ -210,6 +210,22 @@ test('the version of go and of swift is the language version', () => {
   assert.equal(versionIn('node', 'v22.1.0'), '22.1.0');
 });
 
+test('places reads a version however it follows the name', () => {
+  const root = make({ platforms: [platform({ names: ['node'] })] });
+  const lines = ['Needs Node 22.', 'FROM node:22-alpine', 'node-version: 22', 'Node version 22', 'Node.js 22', 'Node 22.x', 'Node (22)', '```word``` Node 22'];
+  fs.writeFileSync(path.join(root, 'README.md'), `${lines.join('\n')}\n`);
+  const r = call(root, 'places');
+  lines.forEach((line, i) => assert.match(r.said, new RegExp(`README\\.md:${i + 1} +22 `), line));
+});
+
+test('a line that only starts with three backticks opens no block', () => {
+  const root = make({ changelog: CHANGELOG.replace('- First.', '- First.\n```word``` is text') });
+  const r = call(root, 'delta', 'webkit');
+  assert.equal(r.code, 0, r.said);
+  const spaced = make({ changelog: CHANGELOG.replace('## 3.1.0\n', '## 3.1.0\n```word``` is text\n') });
+  assert.equal(call(spaced, 'delta', 'webkit').code, 0);
+});
+
 test('places lists each stated version as current, dated or stale', () => {
   const r = call(make(), 'places');
   assert.equal(r.code, 1, r.said);

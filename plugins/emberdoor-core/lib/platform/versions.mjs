@@ -24,7 +24,8 @@ export function releasesOf(text) {
   let fence = null;
   let blank = [];
   text.split(/\r?\n/).forEach((line, i) => {
-    const mark = /^\s*(`{3,}|~{3,})/.exec(line)?.[1];
+    // A backtick fence has no backtick after it on its line: ```` ```word``` ```` is inline code.
+    const mark = /^\s*(`{3,}(?=[^`]*$)|~{3,})/.exec(line)?.[1];
     // Inside a block every line belongs to the entry: a `#` there is neither a heading nor a release.
     const inside = fence !== null;
     if (mark) fence = !inside ? mark : mark.startsWith(fence) ? null : fence;

@@ -154,7 +154,9 @@ function versionsBeside(line, names) {
   const named = names.map((n) => new RegExp(`(?<![A-Za-z0-9])${literal(n)}(?![A-Za-z_])`, 'i')).filter((re) => re.test(line));
   if (!named.length) return [];
   const full = [...line.replace(new RegExp(DATE.source, 'g'), ' ').matchAll(new RegExp(VERSION.source, 'g'))].map((m) => m[1]);
-  const short = named.flatMap((re) => [...line.matchAll(new RegExp(`${re.source}["']?[ \\t:=@^~>v"']{0,8}(\\d{1,4})(?![\\w.-])`, 'gi'))].map((m) => m[1]));
+  // "Node 22.", "node:22-alpine", "node-version: 22", "Node.js 22", "Node (22)", "22.x".
+  const after = `(?:\\.js)?(?:[-_ ]?version)?["']?[ \\t:=@^~<>v"'(\\[]{0,8}(\\d{1,4})(?!\\d|\\.\\d|[A-Za-z_])`;
+  const short = named.flatMap((re) => [...line.matchAll(new RegExp(`${re.source}${after}`, 'gi'))].map((m) => m[1]));
   return [...full, ...short];
 }
 
