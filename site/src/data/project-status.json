@@ -133,7 +133,7 @@
       "status": "stable",
       "defaultEnabled": false,
       "agents": 6,
-      "skills": 7
+      "skills": 8
     },
     {
       "id": "emberdoor-infra",

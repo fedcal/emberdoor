@@ -60,7 +60,7 @@ Position the project and run it with other people.
 
 | Plugin | What it covers | Status | Enabled on install | Agents | Skills |
 |---|---|---|---|---|---|
-| [`emberdoor-growth`](/en/plugins/growth/) | Positioning, launch, audience and fundraising for the project around the code. | stable | no | 6 | 7 |
+| [`emberdoor-growth`](/en/plugins/growth/) | Positioning, launch, audience and fundraising for the project around the code. | stable | no | 6 | 8 |
 | [`emberdoor-sales`](/en/plugins/sales/) | Checks prices and offers against the floor you set. Incubating: it sets no price. | incubating | no | 2 | 1 |
 | [`emberdoor-support`](/en/plugins/support/) | Satisfaction figures from raw answers, with their base. Incubating: it speaks to no customer. | incubating | no | 2 | 1 |
 | [`emberdoor-marketing`](/en/plugins/marketing/) | Checks for posts, images and videos before a person publishes them. | incubating | no | 7 | 3 |

@@ -91,7 +91,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
 import { endHook, isHookEnd, writeAll } from './hook-end.mjs';
-import { DRAFT_FIGURES, DRAFT_QUOTATION } from '../lib/claim-rule.mjs';
+import { BENIGN_SUPERLATIVE, DRAFT_FIGURES, DRAFT_QUOTATION, DRAFT_SUPERLATIVES } from '../lib/claim-rule.mjs';
 import { STATE_DIRS } from './names.mjs';
 import { safeAppend, readPlain } from './safe-write.mjs';
 import { hasState, stateBase, stateFiles, stateName } from './state-folders.mjs';
@@ -146,13 +146,6 @@ function inScope(rel) {
  */
 const CITED = /https?:\/\/|\bsources?\s*[:=]|\bcited\b|\bmeasured\b|\bchecked\s*[:=]|\bbenchmark|\bevidence\b|\baccording to\b|\[\^|\b(?:as of|measured on|counted on|checked on|verified on|sampled on)\s+\d{4}-\d{2}-\d{2}\b/i;
 
-/**
- * Benign collocations that would otherwise trip the superlative rule, including the
- * negated forms: a positioning document that says "we are not the fastest" is doing
- * exactly what this vertical asks for and must not be punished for it.
- */
-const BENIGN_SUPERLATIVE = /best[- ]effort|best practice|at best|best of|best[- ]case|guaranteed to fail|\bnot\s+(?:the\s+)?(?:best|fastest|cheapest|easiest|simplest|only)\b|\bno\s+(?:ranking|comparison)\b/i;
-
 /** A forward-looking sentence is fine once it is labelled as one. */
 const LABELLED_PROJECTION = /\bprojection|\bprojected\b|\bestimat|\bforecast|\bwe expect\b|\bassum|\btarget\b|\bhypothes|\bscenario\b/i;
 
@@ -182,14 +175,7 @@ const RULES = [
       'Name the comparison set, name the measurement that ranks you first in it, and link the artifact ' +
       'holding the result. Hedging is not a fix: "one of the fastest" with no benchmark asserts the same ' +
       'ranking as "the fastest". With no comparison artifact, cut the claim and say what the thing does.',
-    patterns: [
-      /\b(?:the\s+)?(?:best|fastest|cheapest|easiest|simplest|most\s+(?:powerful|advanced|secure|reliable|complete))\b/gi,
-      /\bthe\s+only\b/gi,
-      /#1\b|\bnumber\s+one\b/gi,
-      /\bworld[- ]?class\b|\bunbeatable\b|\bindustry[- ]leading\b|\bstate[- ]of[- ]the[- ]art\b/gi,
-      /\bguaranteed\b|\bzero[- ]risk\b|\brisk[- ]free\b|\b100%\s+(?:safe|secure|reliable|accurate)\b/gi,
-      /\bnever\s+fails\b|\balways\s+(?:works|wins|correct|safe|available|up)\b/gi,
-    ],
+    patterns: DRAFT_SUPERLATIVES,
     accept: (text, at, len) => !BENIGN_SUPERLATIVE.test(text.slice(Math.max(0, at - 24), at + len + 24)),
   },
   {

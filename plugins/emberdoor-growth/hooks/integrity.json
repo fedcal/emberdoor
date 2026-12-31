@@ -3,13 +3,13 @@
   "normalisation": "CRLF to LF before hashing; bytes otherwise exact",
   "files": {
     "data/environmental-claims.json": "a15a2aacd582de54cf48cb1a2300fce27f0367c0bf868761d602c4948cdf3f70",
-    "hooks/guard-claims.mjs": "e99516e99941d1855e0f23a3234b907194cdaf944289690faa79c2c8931c9565",
+    "hooks/guard-claims.mjs": "62e661acd49a64fd936181893140b5ca1dc95dac6fd2301adc3ac89c925d61fd",
     "hooks/hook-end.mjs": "7435541460b26cbcabcb367827b563bb3eb86168abea0b0c823dfd5c5ff772d7",
     "hooks/hooks.json": "11cc9d9126b7800d210200d55e3478164b4fccce4fb05a5e5154794d61000543",
     "hooks/names.mjs": "6b5d8dc9033eb4c53187de5e5d1e4794ff59ea800872f57b0a8f2ea099ae250d",
     "hooks/safe-write.mjs": "8c4f9f668395786ea4fe1a3af60cd7bc1ef7c626ef54301e9bcbae1c6a89745e",
     "hooks/state-folders.mjs": "b88feee34c6c4b1aa91327b10f78ccad00e6fa8a88b34e146afc68d7e6872a28",
-    "lib/claim-rule.mjs": "1cb493d0660bd92ecdb6f82827b38c54f576d44c628adbc2b0930128089830e1"
+    "lib/claim-rule.mjs": "179443a60a4346279853c5a28c0c7c2f9ce793bee1ef6a5b8a63b2b4bb21b78d"
   },
   "entries": {
     "PreToolUse#0.0": "b7b34471fd3567d66f731f37ce0b290f1631548eb18d28dc3155f4cbaf00413e"

@@ -6,7 +6,7 @@ import { figuresIn } from './claim-rule.mjs';
 import { defect, isDay, unmeasured } from './report.mjs';
 
 /** Is the finding inside an occurrence of the claim's own words? */
-function covers(text, claim, found) {
+export function covers(text, claim, found) {
   if (typeof claim.text !== 'string' || !claim.text) return false;
   for (let i = text.indexOf(claim.text); i !== -1; i = text.indexOf(claim.text, i + 1)) {
     if (found.at >= i && found.at + found.fragment.length <= i + claim.text.length) return true;

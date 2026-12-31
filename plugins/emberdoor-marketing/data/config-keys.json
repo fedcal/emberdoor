@@ -114,9 +114,27 @@
       "readBy": [
         "scripts/check-segments.mjs",
         "scripts/check-plan.mjs",
-        "scripts/check-brand-kit.mjs"
+        "scripts/check-brand-kit.mjs",
+        "scripts/check-assets.mjs",
+        "scripts/check-copy.mjs",
+        "hooks/guard-copy.mjs",
+        "hooks/guard-outbound.mjs"
       ],
-      "description": "{ \"plan\", \"segments\", \"brandKit\" }: where these files are."
+      "description": "{ \"plan\", \"segments\", \"brandKit\", \"copy\": [folders], \"claims\", \"voice\", \"competitors\" }: where these files are. The copy gate is off until \"copy\" is declared."
+    },
+    "copyGuard": {
+      "type": "boolean",
+      "readBy": [
+        "hooks/guard-copy.mjs"
+      ],
+      "description": "false switches the outbound copy gate off. Default true."
+    },
+    "outbound": {
+      "type": "object",
+      "readBy": [
+        "hooks/guard-outbound.mjs"
+      ],
+      "description": "{ \"requireApproval\": { \"<channel class>\": [\"<tool>\", \"<prefix>*\"] }, \"receipts\": \"<folder>\" }: the sends that need an approval, and where their receipts go. Off until declared."
     },
     "utmMediums": {
       "type": "array",

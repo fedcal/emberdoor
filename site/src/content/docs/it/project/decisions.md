@@ -7,11 +7,11 @@ last_reviewed: "2026-12-31"
 
 <!-- Generated from ROADMAP.md by site/scripts/gen-roadmap.mjs. Do not edit; edit ROADMAP.md. -->
 
-Questa pagina è generata dalla sezione 7.2 di [`ROADMAP.md`](https://github.com/fedcal/emberdoor/blob/main/ROADMAP.md) e dall'indice di `docs/adr/README.md` a ogni build. Elenca le 144 decisioni che la roadmap registra, numerate da D1. La roadmap è stata rivista l'ultima volta il 2026-12-31. Una decisione sostituita resta qui, segnata, perché la roadmap non cancella nulla. La [sezione 7.2](https://github.com/fedcal/emberdoor/blob/main/ROADMAP.md#72-maintainer-decisions-and-remaining-open-questions) contiene le domande aperte.
+Questa pagina è generata dalla sezione 7.2 di [`ROADMAP.md`](https://github.com/fedcal/emberdoor/blob/main/ROADMAP.md) e dall'indice di `docs/adr/README.md` a ogni build. Elenca le 145 decisioni che la roadmap registra, numerate da D1. La roadmap è stata rivista l'ultima volta il 2026-12-31. Una decisione sostituita resta qui, segnata, perché la roadmap non cancella nulla. La [sezione 7.2](https://github.com/fedcal/emberdoor/blob/main/ROADMAP.md#72-maintainer-decisions-and-remaining-open-questions) contiene le domande aperte.
 
 ## Decisioni del maintainer
 
-144 decisioni: 128 in vigore, 16 superate o ristrette. Un numero mancante nella colonna Id non è nella tabella delle decisioni della roadmap.
+145 decisioni: 129 in vigore, 16 superate o ristrette. Un numero mancante nella colonna Id non è nella tabella delle decisioni della roadmap.
 
 | Id | Data | Argomento | Decisione | Sostituzione |
 | --- | --- | --- | --- | --- |
@@ -159,6 +159,7 @@ Questa pagina è generata dalla sezione 7.2 di [`ROADMAP.md`](https://github.com
 | <a id="d168"></a>**D168** | 2026-12-31 | <span lang="en">Styles after glassmorphism (maintainer, 2026-12-31, relayed by the coordinator; closes Q185)</span> | <span lang="en">**Layered elevation and dark first.** Both are recipes like glassmorphism, with limits and contrast measured. The other candidates stay refused, each with its reason.</span> | **in vigore** <!-- count-exempt --> |
 | <a id="d169"></a>**D169** | 2026-12-31 | <span lang="en">The security proof point after V8 (maintainer, 2026-12-31, relayed by the coordinator)</span> | <span lang="en">**Follow the rule fixed before the test.** V8 stopped 30 of 50 disguised destructive commands, 60%, under its 70% line, so security is no longer used in any copy as a reason to choose Emberdoor. A sentence that says what one control does and where it stops may stay, and so does `SECURITY.md`. No new claim takes its place unless the repository proves it. A new measure with 50 new commands, never the same ones, comes after `0.4.2`. **Fixed before any of those commands exists:** the same thresholds, 90% and 70%; the 50 commands are written by somebody who has not read the gate's code; the 90% and 70% are measured over all 50 new commands, including the forms that the published limits already name, as in the first V8, so that the two results can be compared; the share of those forms is given beside the result, as information only.</span> | **in vigore** <!-- count-exempt --> |
 | <a id="d170"></a>**D170** | 2026-12-31 | <span lang="en">What `1.0.0` waits for (maintainer, 2026-12-31, relayed by the coordinator)</span> | <span lang="en">**`1.0.0` stays the whole product, all plugins stable together; only the paid measurement leaves its conditions.** Four boxes of M13 and M14, and the eval result in a fifth, stay open and stop holding the Phase 1 gate, `1.0.0` and the public call for testers. M107's token measurement does not hold that plugin's promotion, and the token claim stays tied to it. What was not measured is stated as not measured.</span> | **in vigore** <!-- count-exempt --> |
+| <a id="d171"></a>**D171** | 2026-12-31 | <span lang="en">Owner of the competitor register (2026-12-31; closes Q79). **Chosen by the coordinator, the maintainer may change it** (standing mandate on questions of internal layout)</span> | <span lang="en">**The register and its checks belong to `emberdoor-marketing`; `emberdoor-growth` reads it and works without it.**</span> | **in vigore** <!-- count-exempt --> |
 
 ## Registri delle decisioni architetturali
 

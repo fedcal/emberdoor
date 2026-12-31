@@ -85,7 +85,10 @@ Declared input → output: `brief and sources -> post package, checked`.
 ## Hooks
 
 <!-- gen:hooks:start -->
-This plugin registers no hooks.
+| Event | Matcher | Script | What it does |
+|---|---|---|---|
+| `PreToolUse` | `Write\|Edit` | `guard-copy.mjs` | Where a project declares its copy folders, asks before writing copy with a claim no row settles, a banned phrase or a comparison with a competitor; denies only when it cannot read its own input. |
+| `PreToolUse` | `mcp__.*` | `guard-outbound.mjs` | Where a project declares which sends need approval, denies a message no person approved, one already delivered or one with a banned phrase. |
 <!-- gen:hooks:end -->
 
 ## Configuration

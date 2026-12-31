@@ -143,8 +143,37 @@ Claude Code legge `agent` insieme a `context: fork`. Dove la colonna Fork dice n
 ## Hook
 
 <!-- gen:hooks:start -->
-Questo plugin non registra hook.
+| Evento | Matcher | Script | Timeout | In caso di errore | Cosa fa |
+|---|---|---|---|---|---|
+| `PreToolUse` | `Write\|Edit` | `guard-copy.mjs` | 10 s | `block` | Dove un progetto dichiara le cartelle dei testi, chiede conferma prima di scrivere un testo con un'affermazione senza riga che la sostenga, una frase vietata o un confronto con un concorrente; nega solo quando non riesce a leggere il proprio input. |
+| `PreToolUse` | `mcp__.*` | `guard-outbound.mjs` | 10 s | `block` | Dove un progetto dichiara quali invii richiedono approvazione, nega un messaggio che nessuna persona ha approvato, già consegnato o con una frase vietata. |
 <!-- gen:hooks:end -->
+
+## Controllo dei testi e approvazione dei messaggi
+
+Entrambi restano spenti finché il progetto non dice che cosa sorvegliare, nel blocco `marketing` di
+`.emberdoor/config.json`.
+
+**Controllo dei testi.** Con `paths.copy` (un elenco di cartelle), scrivere lì un testo chiede conferma quando contiene
+un numero, un primato o una citazione senza una riga in `marketing/claims.json` (le parole, una fonte e il giorno in cui è
+stata letta), una frase vietata dal profilo di voce, un confronto che nomina un concorrente del registro o una riga del
+registro scaduta. Non rifiuta mai una scrittura per ciò che il testo dice. Un confronto viene anche lasciato come segnale
+per `emberdoor-legal`. `copyGuard: false` lo spegne. Legge le parole, non il significato: il silenzio non dice che
+un'affermazione sia vera. Chiede anche per cifre semplici: sul corpus scritto a mano del suo test, ha chiesto conferma per
+4 testi su 20 che non avevano nulla da chiarire.
+
+**Profilo di voce.** `.emberdoor/voice.json`, con `"format": "voice.v1"`, `traits` (con i campioni da cui vengono),
+`banned` (`phrase` o `pattern`) e `action`. Sono applicati soltanto i divieti. `check-copy.mjs` legge tutti i file di
+testo, o una sola bozza con `--draft`, e indica riga e divieto; `--links` elenca gli indirizzi citati, da leggere uno per
+volta.
+
+**Approvazione dei messaggi.** `outbound.requireApproval` indica, per ogni tipo di canale, gli strumenti che inviano:
+`{ "chat": ["mcp__slack__slack_send_message"] }`. Un invio di questo tipo viene rifiutato finché una persona non ha
+approvato quel testo esatto da un terminale con `approve-message.mjs <bozza> --channel chat --by <chi> --prepared-by <chi>`.
+Un'approvazione vale una consegna, con la sua ricevuta; un testo cambiato ne richiede una nuova; alla scala `enterprise`
+chi prepara non approva. Un profilo con `"action": "block"` rifiuta anche una frase vietata. L'approvazione viene impegnata
+prima della chiamata, quindi un invio fallito ne richiede un'altra. Il registro è un file del progetto: questo ferma un
+invio fatto per errore, non chi modifica il registro.
 
 ## Altri controlli
 
@@ -158,7 +187,7 @@ risponde 1 e stampa entrambi.
 | `check-calendar.mjs` | il calendario editoriale: righe complete, niente scaduto o sovrapposto, indicazione di sponsorizzazione, lunghezza |
 | `check-assets.mjs` | ogni risorsa usata ha un diritto non scaduto per quel canale |
 | `check-plan.mjs` | il piano di marketing: valore di partenza, metrica nota, budget che torna |
-| `check-brand-kit.mjs` | i file del brand kit esistono e hanno i diritti; nessun secondo file di palette; ogni variante del logo è nominata |
+| `check-brand-kit.mjs` | i file del brand kit esistono e hanno i diritti; nessun secondo file di palette (cercato per nome di file: file di palette, colori o token, quindi una palette tenuta in `theme.css` o in una configurazione di Tailwind non viene vista); ogni variante del logo è indicata nel kit |
 | `dark-pattern-check.mjs` | nei percorsi dichiarati uscire non richiede più passi che entrare, nessun consenso è già spuntato e nessuna frase fa vergognare chi rifiuta; non trae conclusioni legali |
 | `competitor-lint.mjs` | ogni affermazione su un concorrente ha data, fonte, grado di prova e non è scaduta, e i punteggi seguono regole fissate prima |
 | `check-replies.mjs` | le bozze di risposta pubblica citano una fonte per prezzi, rimborsi e date |

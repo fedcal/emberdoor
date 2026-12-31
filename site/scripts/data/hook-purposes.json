@@ -59,6 +59,14 @@
     "en": "Records one `model_switch` metric and says when the switch gives up a warm prompt cache; never blocks.",
     "it": "Registra una metrica `model_switch` e avvisa quando il cambio abbandona una cache ancora calda; non blocca mai."
   },
+  "guard-copy.mjs": {
+    "en": "Where a project declares its copy folders, asks before writing copy with a claim no row settles, a banned phrase or a comparison with a competitor; denies only when it cannot read its own input.",
+    "it": "Dove un progetto dichiara le cartelle dei testi, chiede conferma prima di scrivere un testo con un'affermazione senza riga che la sostenga, una frase vietata o un confronto con un concorrente; nega solo quando non riesce a leggere il proprio input."
+  },
+  "guard-outbound.mjs": {
+    "en": "Where a project declares which sends need approval, denies a message no person approved, one already delivered or one with a banned phrase.",
+    "it": "Dove un progetto dichiara quali invii richiedono approvazione, nega un messaggio che nessuna persona ha approvato, già consegnato o con una frase vietata."
+  },
   "guard-claims.mjs": {
     "en": "Asks before writing outbound copy that carries an unsourced claim; denies only when it cannot read its own input.",
     "it": "Chiede conferma prima di scrivere testo in uscita con un'affermazione senza fonte; nega solo quando non riesce a leggere il proprio input."

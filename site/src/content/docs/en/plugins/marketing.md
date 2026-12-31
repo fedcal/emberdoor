@@ -139,8 +139,33 @@ Claude Code reads `agent` together with `context: fork`. Where the Forks column 
 ## Hooks
 
 <!-- gen:hooks:start -->
-This plugin registers no hooks.
+| Event | Matcher | Script | Timeout | On failure | What it does |
+|---|---|---|---|---|---|
+| `PreToolUse` | `Write\|Edit` | `guard-copy.mjs` | 10 s | `block` | Where a project declares its copy folders, asks before writing copy with a claim no row settles, a banned phrase or a comparison with a competitor; denies only when it cannot read its own input. |
+| `PreToolUse` | `mcp__.*` | `guard-outbound.mjs` | 10 s | `block` | Where a project declares which sends need approval, denies a message no person approved, one already delivered or one with a banned phrase. |
 <!-- gen:hooks:end -->
+
+## Copy gate and message approval
+
+Both are off until the project says what they watch, in the `marketing` block of `.emberdoor/config.json`.
+
+**Copy gate.** With `paths.copy` (a list of folders), writing a text there asks for confirmation when it holds a number,
+a first place or a quotation with no row in `marketing/claims.json` (the words, a source and the day it was read), a
+phrase the voice profile bans, a comparison that names a competitor of the register, or a register row that has expired.
+It never refuses a write for what the text says. A comparison is also left as a signal for `emberdoor-legal`.
+`copyGuard: false` switches it off. It reads words, not meaning: silence does not say a claim is true. It asks about
+plain figures too: on the hand-written corpus of its test, 4 of 20 texts with nothing to settle were asked about.
+
+**Voice profile.** `.emberdoor/voice.json`, with `"format": "voice.v1"`, `traits` (with the samples they come from),
+`banned` (`phrase` or `pattern`) and `action`. Only the bans are enforced. `check-copy.mjs` reads every copy file, or one
+`--draft`, and names the line and the ban; `--links` lists the addresses cited, to be read one at a time.
+
+**Message approval.** `outbound.requireApproval` names, for each kind of channel, the tools that send:
+`{ "chat": ["mcp__slack__slack_send_message"] }`. Such a send is refused until a person has approved that exact text at a
+terminal with `approve-message.mjs <draft> --channel chat --by <who> --prepared-by <who>`. One approval is one delivery,
+with a receipt; a changed text needs a new one; at `enterprise` scale the preparer does not approve. A profile with
+`"action": "block"` also refuses a banned phrase. The approval is claimed before the call, so a send that fails needs
+another. The ledger is a file of the project: this stops a send made by mistake, not someone who edits the ledger.
 
 ## More checks
 
@@ -154,7 +179,7 @@ it answers 1 and prints both.
 | `check-calendar.mjs` | the content calendar: complete rows, nothing overdue or colliding, disclosure flag, length |
 | `check-assets.mjs` | each asset used has an unexpired right for that channel |
 | `check-plan.mjs` | the marketing plan: baseline, known metric, budget that adds up |
-| `check-brand-kit.mjs` | the files of the brand kit exist and have rights; no second palette file; every logo variant is named |
+| `check-brand-kit.mjs` | the files of the brand kit exist and have rights; no second palette file (found by file name: palette, colours or token files, so a palette kept in `theme.css` or in a Tailwind configuration is not seen); every logo variant is named |
 | `dark-pattern-check.mjs` | the declared flows hold no longer way out than in, no consent ticked in advance and no shaming words; it gives no legal conclusion |
 | `competitor-lint.mjs` | each claim about a competitor is dated, sourced, graded and not expired, and scores follow rules fixed beforehand |
 | `check-replies.mjs` | drafted public replies cite a source for prices, refunds and dates |

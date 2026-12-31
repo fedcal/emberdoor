@@ -174,3 +174,15 @@ export const DRAFT_FIGURES = [
   /\b(?:over|more than|upwards of)?\s?\d[\d,.]{0,12}(?:\s?[km]\+?)?\s+(?:users?|customers?|downloads?|installs?|stars?|developers?|companies|teams?|subscribers?|sign-?ups?|readers?|clients?)\b/gi,
 ];
 export const DRAFT_QUOTATION = /[“”"][^“”"\n]{20,240}[“”"]\s*[—–-]{1,2}\s*[A-Z][a-zA-Z.]/g;
+
+// A first place or an absolute in a text being written, and the plain phrases that only look like one.
+export const DRAFT_SUPERLATIVES = [
+  /\b(?:the\s+)?(?:best|fastest|cheapest|easiest|simplest|most\s+(?:powerful|advanced|secure|reliable|complete))\b/gi,
+  /\bthe\s+only\b/gi,
+  /#1\b|\bnumber\s+one\b/gi,
+  /\bworld[- ]?class\b|\bunbeatable\b|\bindustry[- ]leading\b|\bstate[- ]of[- ]the[- ]art\b/gi,
+  /\bguaranteed\b|\bzero[- ]risk\b|\brisk[- ]free\b|\b100%\s+(?:safe|secure|reliable|accurate)\b/gi,
+  /\bnever\s+fails\b|\balways\s+(?:works|wins|correct|safe|available|up)\b/gi,
+  /(?<!\p{L})l['’]unic[oa](?!\p{L})|(?<!\p{L})(?:il|la|i|le)\s+(?:migliore|migliori|più\s+(?:veloce|economic[oa]|semplice|sicur[oa]|affidabile|complet[oa]|avanzat[oa]))(?!\p{L})/giu,
+];
+export const BENIGN_SUPERLATIVE = /best[- ]effort|best practice|at best|best of|best[- ]case|guaranteed to fail|\bnot\s+(?:the\s+)?(?:best|fastest|cheapest|easiest|simplest|only)\b|\bnon\s+(?:è\s+)?(?:il|la|l['’])\s*(?:migliore|unic[oa]|più)|\bno\s+(?:ranking|comparison)\b/i;
