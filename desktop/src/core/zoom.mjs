@@ -4,6 +4,8 @@
  */
 export const ZOOMS = Object.freeze([80, 90, 100, 110, 125, 150, 175, 200]);
 export const USUAL_ZOOM = 100;
+/** From this zoom on the figures walk gently: at twice the size their walk would flash too much (WCAG 2.3.1). */
+export const LARGE_ZOOM = 175;
 
 export const isZoom = (value) => ZOOMS.includes(value);
 

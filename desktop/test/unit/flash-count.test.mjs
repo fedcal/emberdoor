@@ -62,3 +62,12 @@ test('at the limit it passes and one pixel over it fails, wherever the field lie
 test('what flashes outside every box counts for the area too', () => {
   assert.equal(flashing([[300, 300, 200, 150]], [0, 0, 10, 10]), 200 * 150);
 });
+
+test('each thing told apart has the worst field inside its own box, of the size that is asked for', () => {
+  const counter = flashCounter(200, 100, [[0, 0, 100, 100], [100, 0, 100, 100]], { width: 40, height: 20 });
+  const [dark, lit] = [picture(200, 100, BLACK), picture(200, 100, BLACK)];
+  for (let row = 10; row < 60; row += 1) lit.fill(255, (row * 200 + 70) * 4, (row * 200 + 130) * 4);
+  for (let i = 0; i <= 7; i += 1) counter.look(i % 2 ? lit : dark, i * 125);
+  assert.deepEqual(counter.told().map((one) => one.field), [30 * 20, 30 * 20]);
+  assert.equal(counter.field(), 40 * 20);
+});

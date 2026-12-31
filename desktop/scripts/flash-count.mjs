@@ -35,23 +35,30 @@ function changesOf(size) {
 }
 
 /**
- * The most pixels that failed in the last second inside one field, at every place it can lie: the pixels of each column
- * in the rows of the field are kept while it moves down, and their sum over its columns while it moves across. Exact, so
- * never too low. A picture smaller than a field is all in one.
+ * The most pixels that failed in the last second inside one field, at every place it can lie in a rectangle of the
+ * picture: the pixels of each column in the rows of the field are kept while it moves down, and their sum over its
+ * columns while it moves across. Exact, so never too low. A rectangle smaller than a field is all in one.
  */
-function inOneField(lastFailed, width, t) {
-  const failing = (i) => (i >= 0 && t - lastFailed[i] <= 1000 ? 1 : 0);
-  const column = new Int32Array(width);
+function inOneField(lastFailed, width, t, [left, top, wide, high], field) {
+  const failing = (i) => (t - lastFailed[i] <= 1000 ? 1 : 0);
+  const column = new Int32Array(wide);
   let most = 0;
-  for (let row = 0; row < lastFailed.length; row += width) {
+  for (let y = 0; y < high; y += 1) {
+    const row = (top + y) * width + left;
     let sum = 0;
-    for (let x = 0; x < width; x += 1) {
-      column[x] += failing(row + x) - failing(row + x - FIELD.height * width);
-      sum += column[x] - (x >= FIELD.width ? column[x - FIELD.width] : 0);
+    for (let x = 0; x < wide; x += 1) {
+      column[x] += failing(row + x) - (y >= field.height ? failing(row + x - field.height * width) : 0);
+      sum += column[x] - (x >= field.width ? column[x - field.width] : 0);
       if (sum > most) most = sum;
     }
   }
   return most;
+}
+
+/** `[x, y, width, height]` in whole pixels, inside the picture. */
+function within([x, y, w, h], width, height) {
+  const [left, top] = [Math.max(0, x | 0), Math.max(0, y | 0)];
+  return [left, top, Math.max(0, Math.min(width, Math.ceil(x + w)) - left), Math.max(0, Math.min(height, Math.ceil(y + h)) - top)];
 }
 
 /** The light and the colour of each pixel: `see` takes the next one, and says whether either of them changed. */
@@ -83,35 +90,46 @@ function eyeOf(size) {
 }
 
 /**
- * `boxes` are `[x, y, width, height]`, one for each thing told apart; the field of view counts every pixel, in a box or
- * not. `look(rgba, ms)` takes the next picture.
+ * `boxes` are `[x, y, width, height]`, one for each thing told apart. `look(rgba, ms)` takes the next picture. The field
+ * of view counts every pixel, in a box or not; `told()` says for each box the worst field inside it. A picture drawn
+ * smaller is measured with a field that is as much smaller.
  */
-export function flashCounter(width, height, boxes) {
+export function flashCounter(width, height, boxes, field = FIELD) {
   const size = width * height;
   const box = boxesOf(width, height, boxes);
   const see = eyeOf(size);
   const kinds = [['light', 'most', changesOf(size)], ['red', 'mostRed', changesOf(size)]];
   const failed = new Uint8Array(size);
   const lastFailed = new Float64Array(size).fill(-1e9);
-  const result = boxes.map(() => ({ most: 0, mostRed: 0, area: 0, at: null }));
-  let field = 0;
+  const result = boxes.map(() => ({ most: 0, mostRed: 0, area: 0, field: 0, at: null }));
+  const rects = boxes.map((one) => within(one, width, height));
+  /* A pixel as it was in the last picture cannot have changed: it is not looked at again. */
+  const before = new Uint32Array(size);
+  let worst = 0;
+  let latest = -1e9;
   let first = true;
   const note = (i, key, found, t) => {
     const r = result[box[i]];
     if (r) r[key] = Math.max(r[key], found);
     if (found <= MOST_CHANGES) return;
     lastFailed[i] = t;
+    latest = t;
     if (!r) return;
     r.at ??= [(i % width) - boxes[box[i]][0], ((i / width) | 0) - boxes[box[i]][1], Math.round(t)];
     if (!failed[i]) { failed[i] = 1; r.area += 1; }
   };
   const look = (rgba, t) => {
+    const pixels = new Uint32Array(rgba.buffer, rgba.byteOffset, size);
     for (let i = 0; i < size; i += 1) {
+      if (!first && pixels[i] === before[i]) continue;
+      before[i] = pixels[i];
       const changed = see(i, [rgba[i * 4], rgba[i * 4 + 1], rgba[i * 4 + 2]], first);
       for (const [kind, key, add] of kinds) if (changed[kind]) note(i, key, add(i, t), t);
     }
     first = false;
-    field = Math.max(field, inOneField(lastFailed, width, t));
+    if (t - latest > 1000) return;
+    worst = Math.max(worst, inOneField(lastFailed, width, t, [0, 0, width, height], field));
+    result.forEach((one, i) => { if (one.area > one.field) one.field = Math.max(one.field, inOneField(lastFailed, width, t, rects[i], field)); });
   };
-  return { look, told: () => result.map((one) => ({ ...one })), field: () => field };
+  return { look, told: () => result.map((one) => ({ ...one })), field: () => worst };
 }
