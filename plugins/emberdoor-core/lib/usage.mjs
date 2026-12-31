@@ -166,8 +166,43 @@ export function detectUsageFormat(text) {
   return 'unknown';
 }
 
+const batchOf = (hash) => hash.digest('hex').slice(0, 16);
+
 /**
- * Detect the format, parse, label with an optional wave/workflow, and append once per content hash.
+ * The longest beginning of `text`, ended at a line, that was ingested before: a transcript and a metrics
+ * export grow by appending. It may have been read with or without its last newline.
+ */
+function ingestedPrefix(text, batches) {
+  const hash = crypto.createHash('sha256');
+  let prefix = '';
+  let from = 0;
+  for (let at = text.indexOf('\n'); at !== -1; at = text.indexOf('\n', from)) {
+    hash.update(text.slice(from, at));
+    if (batches.has(batchOf(hash.copy()))) prefix = text.slice(0, at);
+    hash.update('\n');
+    if (batches.has(batchOf(hash.copy()))) prefix = text.slice(0, at + 1);
+    from = at + 1;
+  }
+  return prefix;
+}
+
+const groupOf = (e) => JSON.stringify([e.source, e.session, e.agent, e.skill, e.plugin, e.model]);
+
+/** What `events` count beyond `counted`, group by group; a group with nothing more is left out. */
+function beyond(events, counted) {
+  const had = new Map(counted.map((e) => [groupOf(e), e]));
+  return events.flatMap((e) => {
+    const before = had.get(groupOf(e));
+    if (!before) return [e];
+    const more = { ...e };
+    for (const k of COUNT_KEYS) if (k in more) more[k] = Math.max(more[k] - (before[k] ?? 0), 0);
+    return COUNT_KEYS.some((k) => more[k] > 0) ? [more] : [];
+  });
+}
+
+/**
+ * Detect the format, parse, label with an optional wave/workflow, and append each count once: the same
+ * content is not recorded again, and a file that has grown since records only what was added.
  * Throws the file-system error when `file` cannot be read; the caller reports it. Returns
  * `{ format, written, duplicate }`: `format` "unknown" or `written` 0 means nothing was recorded,
  * and it is the caller's job to say so (a file that measured nothing is never a success line).
@@ -177,10 +212,12 @@ export function ingestUsageFile(root, file, { wave, workflow } = {}) {
   const format = detectUsageFormat(text);
   if (format === 'unknown') return { format, written: 0, duplicate: false };
   const batch = crypto.createHash('sha256').update(text).digest('hex').slice(0, 16);
-  const events = format === 'otel' ? parseOtlpMetrics(text) : parseTranscript(text);
-  if (readEvents(root).some((e) => e.kind === 'usage' && e.batch === batch)) {
-    return { format, written: 0, duplicate: true };
-  }
+  const parse = format === 'otel' ? parseOtlpMetrics : parseTranscript;
+  const batches = new Set(readEvents(root).filter((e) => e.kind === 'usage').map((e) => e.batch));
+  if (batches.has(batch)) return { format, written: 0, duplicate: true };
+  const earlier = ingestedPrefix(text, batches);
+  const events = earlier ? beyond(parse(text), parse(earlier)) : parse(text);
+  if (earlier && !events.length) return { format, written: 0, duplicate: true };
   if (events.length) checkWritable(root, path.join(paths(root).metrics, 'events.jsonl')); // recordMetric never throws
   for (const e of events) {
     recordMetric(root, toUsageEvent({ ...e, batch, wave, workflow }));

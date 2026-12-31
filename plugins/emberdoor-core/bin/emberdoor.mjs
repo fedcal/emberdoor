@@ -657,7 +657,7 @@ function usage(args) {
   if (r.format === 'unknown') {
     return cnm(`${file} is neither OTLP/JSON metrics (a top-level "resourceMetrics") nor a session transcript (JSON lines with a "type").`);
   }
-  if (r.duplicate) return console.log(`Already ingested (same content): ${r.format} source, nothing written.`);
+  if (r.duplicate) return console.log(`Already ingested (no new counts):${r.format} source, nothing written.`);
   if (r.written === 0 && r.format === 'otel') {
     return cnm(`${file} is OTLP/JSON metrics but holds no claude_code.token.usage data point.`);
   }
