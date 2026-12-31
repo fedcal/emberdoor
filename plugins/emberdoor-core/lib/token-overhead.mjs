@@ -6,8 +6,10 @@
  *   recall   per prompt: what the UserPromptSubmit hook injects on a prompt no recorded fact
  *            answers, as the mean over the 20 frozen prompts of data/irrelevant-prompts.json
  *
- * The ceilings are `overheadBudget` in config.json (5,000 and 150 by default). Every token count is
- * an estimate at ~4 characters per token: the text is the real text, its token count is not.
+ * The ceilings are `overheadBudget` in config.json (5,000 and 150 by default). A token count is an
+ * estimate at ~4 characters per token: the text is the real text, its token count is not. With the
+ * transcripts of two sessions (`--with`, `--without`) the eager figure is the measured one, and that
+ * one is compared with the ceiling (lib/measured-overhead.mjs).
  * Exit codes: 0 both within budget, 1 at least one over, 2 at least one could not be measured.
  */
 import fs from 'node:fs';
@@ -17,6 +19,7 @@ import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { activeFacts, config, estimateTokens, emberdoorInitialised, OVERHEAD_BUDGET } from './emberdoor.mjs';
 import { eagerSurface } from './eager-surface.mjs';
+import { measuredEager } from './measured-overhead.mjs';
 import { enabledPluginNames } from './plugins.mjs';
 import { recallText } from './prompt-recall.mjs';
 import { PRODUCT_NAMES } from './names.mjs';
@@ -28,7 +31,7 @@ const RUNTIME_FILE = path.join(CORE, 'data', 'runtime-support.json');
 const HOOK_TIMEOUT_MS = 30_000;
 // A variable under any name we have had would change what the hook says.
 const OWN_VARIABLE = new RegExp(`^(CLAUDE|${PRODUCT_NAMES.join('|')})_`, 'i');
-const USAGE = 'usage: emberdoor tokens --budget [--enabled] [--json]';
+const USAGE = 'usage: emberdoor tokens --budget [--enabled | --with <transcript> --without <transcript>] [--json]';
 export const NOT_COUNTED = 'MCP tool names and schemas, and facts, runbooks and CLAUDE.md text of your own project';
 
 const readJson = (file) => JSON.parse(fs.readFileSync(file, 'utf8'));
@@ -73,6 +76,17 @@ function measureEager(budget, { pluginsDir, enabled }) {
   }
 }
 
+/** The measured figure in the place of the estimate, which is kept beside it as `estimate`. */
+function measuredIn(estimated, { withFile, withoutFile }) {
+  const texts = [];
+  for (const file of [withFile, withoutFile]) {
+    try { texts.push(fs.readFileSync(file, 'utf8')); } catch (err) { return unmeasured(estimated.budget, `${path.basename(file)} cannot be read (${err.code})`); }
+  }
+  const { reason, tokens, ...sessions } = measuredEager(...texts);
+  if (reason) return unmeasured(estimated.budget, reason);
+  return { ...figure(tokens, estimated.budget, sessions), basis: 'measured', estimate: estimated.tokens };
+}
+
 function measureRecall(budget, root) {
   if (!emberdoorInitialised(root)) return unmeasured(budget, 'this project has no Emberdoor state; run `emberdoor init` first');
   const cfg = config(root);
@@ -83,13 +97,13 @@ function measureRecall(budget, root) {
 }
 
 /** `{ date, scope, eager, recall }`. `enabledOnly` counts the plugins this project enables instead of all of them. */
-export function measureOverhead(root, { enabledOnly = false, home = os.homedir(), pluginsDir, today = new Date().toISOString().slice(0, 10) } = {}) {
+export function measureOverhead(root, { enabledOnly = false, home = os.homedir(), pluginsDir, sessions = null, today = new Date().toISOString().slice(0, 10) } = {}) {
   const budget = { ...OVERHEAD_BUDGET, ...config(root).overheadBudget };
   const enabled = enabledOnly ? enabledPluginNames({ root, home }) : null;
   const eager = enabledOnly && !enabled
     ? unmeasured(budget.eagerTokens, 'no settings file names an enabled plugin')
     : measureEager(budget.eagerTokens, { pluginsDir, enabled });
-  return { date: today, scope: enabledOnly ? 'enabled' : 'all', eager, recall: measureRecall(budget.recallTokens, root) };
+  return { date: today, scope: enabledOnly ? 'enabled' : 'all', eager: sessions ? measuredIn(eager, sessions) : eager, recall: measureRecall(budget.recallTokens, root) };
 }
 
 export function overheadExit({ eager, recall }) {
@@ -103,12 +117,18 @@ function headline(name, f) {
   const label = `  ${name.padEnd(34)}`;
   if (f.status === 'could-not-measure') return `${label}could not measure: ${f.reason}`;
   const verdict = f.status === 'over' ? `OVER by ${count(f.tokens - f.budget)}` : 'within budget';
-  return `${label}~${count(f.tokens)} tokens  (budget ${count(f.budget)})  ${verdict} [${f.basis}]`;
+  return `${label}${f.basis === 'measured' ? '' : '~'}${count(f.tokens)} tokens  (budget ${count(f.budget)})  ${verdict} [${f.basis}]`;
 }
 
 export function renderOverhead(m, { stateDir = NEW_STATE_DIR } = {}) {
   const lines = [`Emberdoor's own token overhead, ${m.date}\n`, headline('eager, once per session', m.eager)];
-  if (m.eager.tokens !== null) {
+  if (m.eager.basis === 'measured') {
+    lines.push(
+      `      ${count(m.eager.withTokens)} with Emberdoor, ${count(m.eager.withoutTokens)} without; ${m.eager.model}, Claude Code ${m.eager.claudeCode}`,
+      '      the tokens of the first reply. Everything else that differs between the two sessions is in this figure',
+      ...(m.eager.estimate === null ? [] : [`      the estimate for all plugins is ~${count(m.eager.estimate)}, and is not compared`]),
+    );
+  } else if (m.eager.tokens !== null) {
     lines.push(
       `      ~${count(m.eager.listing)}  names and descriptions of ${m.eager.agents} agents and ${m.eager.skills} skills in ${m.scope === 'all' ? `all ${m.eager.plugins} plugins found` : `${m.eager.plugins} enabled plugin${m.eager.plugins === 1 ? '' : 's'}`}`,
       `      ~${count(m.eager.sessionStart)}  session-start text in a project with no facts`,
@@ -127,9 +147,16 @@ export function renderOverhead(m, { stateDir = NEW_STATE_DIR } = {}) {
 
 /** The command. Returns the exit code. */
 export function overheadCommand(args, { root }) {
-  const unknown = args.filter((a) => !['--budget', '--enabled', '--json'].includes(a));
-  if (unknown.length || !args.includes('--budget')) { console.error(USAGE); return 2; }
-  const m = measureOverhead(root, { enabledOnly: args.includes('--enabled') });
+  const [flags, files] = [[], {}];
+  for (let i = 0; i < args.length; i += 1) {
+    if (args[i] === '--with' || args[i] === '--without') { files[args[i]] = args[i + 1]; i += 1; } else flags.push(args[i]);
+  }
+  const given = Object.values(files);
+  const twoFiles = given.length === 2 && given.every((f) => f && !f.startsWith('--')) && !flags.includes('--enabled');
+  const unknown = flags.filter((a) => !['--budget', '--enabled', '--json'].includes(a));
+  if (unknown.length || !flags.includes('--budget') || (given.length && !twoFiles)) { console.error(USAGE); return 2; }
+  const sessions = twoFiles ? { withFile: files['--with'], withoutFile: files['--without'] } : null;
+  const m = measureOverhead(root, { enabledOnly: flags.includes('--enabled'), sessions });
   console.log(args.includes('--json') ? JSON.stringify(m, null, 2) : renderOverhead(m, { stateDir: stateName(root) }));
   return overheadExit(m);
 }

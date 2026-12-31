@@ -1204,6 +1204,7 @@ function help() {
                                 labelled estimated or measured
   emberdoor tokens --budget       what Emberdoor itself adds to a session and to a prompt, against the ceilings of
                                 overheadBudget (exit 0 within, 1 over, 2 could-not-measure) [--enabled] [--json]
+                                [--with <transcript> --without <transcript>] compares the measured figure
   emberdoor usage ingest <file>   record measured token counts from OTLP metrics or a transcript [--wave n] [--workflow n]
   emberdoor connectors credentials [path]
                                   fail on a .p8 file or a JSON private_key field

@@ -175,6 +175,18 @@ le cifre come dati. I tetti si cambiano con [`overheadBudget`](/it/reference/con
 repository esegue il comando a ogni modifica. Poiché la cifra fissa era già oltre il tetto quando il job è stato aggiunto,
 lì il superamento è un avviso, non un errore.
 
+Per confrontare con il tetto una cifra **misurata**, indica le trascrizioni di due tue sessioni che differiscono solo nei
+plugin, con lo stesso primo prompt, lo stesso modello e la stessa versione di Claude Code:
+
+```bash
+emberdoor tokens --budget --with con.jsonl --without senza.jsonl
+```
+
+La cifra è allora la differenza fra i token che il modello ha ricevuto per la prima risposta nelle due sessioni, ed è
+indicata come `[measured]`. Comprende anche ogni altra differenza, per esempio gli strumenti MCP. Se le due sessioni non si
+possono confrontare, il comando dice perché ed esce con `2`; la stima non prende il posto della misura. Avviare quelle
+sessioni è una chiamata al modello a pagamento. **Per questa pagina non è stato fatto**, quindi qui ogni cifra è una stima.
+
 **Con tutti i plugin abilitati il tetto di 5.000 non è rispettato**, e non è stato alzato per farcelo stare. Il 2026-12-31
 le descrizioni di `emberdoor-core`, `emberdoor-dev` ed `emberdoor-quality` sono state accorciate, da circa 8.980 token a
 circa 3.740; il testo intero è passato nel corpo di ogni file, che si legge solo quando quell'agente o quella skill viene

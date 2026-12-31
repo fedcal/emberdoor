@@ -169,6 +169,18 @@ data. Set your own ceilings with [`overheadBudget`](/en/reference/configuration/
 runs the command on every change. Because the eager figure was over its ceiling when the job was added, being over is a
 warning there, not a failure.
 
+To compare a **measured** figure with the ceiling, give the transcripts of two sessions of your own that differ only in
+the plugins, with the same first prompt, model and version of Claude Code:
+
+```bash
+emberdoor tokens --budget --with with.jsonl --without without.jsonl
+```
+
+The figure is then the tokens the model received for the first reply of one, minus those of the other, and it is
+labelled `[measured]`. It also holds anything else that differs, such as the MCP tools. If the two cannot be compared,
+the command says why and exits `2`; the estimate does not take its place. Starting those sessions is a paid model call.
+It **was not done for this page**, so every figure here is an estimate.
+
 **With every plugin enabled the ceiling of 5,000 is not met**, and it has not been raised to fit. On 2026-12-31 the
 descriptions of `emberdoor-core`, `emberdoor-dev` and `emberdoor-quality` were shortened, from about 8,980 tokens to about
 3,740; the full text moved into the body of each file, which is read only when that agent or skill is used. The other
