@@ -74,6 +74,8 @@ lockstep: un solo numero di rilascio, un solo tag `vX.Y.Z`.
 
 ### Changed
 
+- The README and the home page say which gates are on by default and refuse, that others only ask, and that how many
+  violations they stop in a real session has not been measured; contract validation is no longer listed as a gate.
 - **The `global-baseline` pack describes the controls of ISO/IEC 27001, ISO/IEC 27701 and SOC 2 in our own words.** Until now
   it repeated the titles of some Annex A controls, and its sentences were close to standards that are sold. The numbers and the
   control ids are the same, so the records you already have still match. Each of these 20 controls now says that the text was
