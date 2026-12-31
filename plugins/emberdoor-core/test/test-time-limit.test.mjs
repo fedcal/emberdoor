@@ -7,6 +7,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { stateName } from '../lib/state-folders.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..', '..');
 const read = (...p) => fs.readFileSync(path.join(ROOT, ...p), 'utf8');
@@ -25,7 +26,7 @@ const limited = (line) => Number(/--test-timeout=(\d+)/.exec(line)?.[1] ?? 0) >=
 const PLACES = {
   workflows: list('.github/workflows', '.yml').map((f) => [f, read(f).replace(/^\s*#.*$/gm, '')]),
   'package scripts': ['desktop/package.json', 'site/package.json'].map((f) => [f, Object.values(JSON.parse(read(f)).scripts).join('\n')]),
-  runbooks: [...list('.foundry/runbooks', '.md'), 'docs/maintainers/mac-runner.md'].map((f) => [f, shellOf(read(f))]),
+  runbooks: [...list(path.join(stateName(ROOT), 'runbooks'), '.md'), 'docs/maintainers/mac-runner.md'].map((f) => [f, shellOf(read(f))]),
 };
 
 for (const [name, texts] of Object.entries(PLACES)) {
