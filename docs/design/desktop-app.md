@@ -166,6 +166,23 @@ they move. Each movement still stands for news of a worker, so who is not heard 
 The window writes the answer on its root, `data-motion="on"` or `"none"`. A stop on a page counts more than all of these, and every
 still pose says the same as the movement.
 
+The movements were made again and approved on 2026-12-25. What holds:
+
+- Each agent at work has a play of its own, made from the gestures of its tool (`plays.mjs`, `work.mjs`). The drawings at
+  rest have the shapes that were approved before, and a test keeps them.
+- **A hand that goes down has a gesture**, and so has a head that comes up after a stop. This replaces the earlier decision
+  that the pose changes at once after an answer.
+- What goes round lasts as long as the state, and ends with its turn **a minute after the last news**: the figure is then
+  still, and the page says that it is not known. So does who has finished, who breathes and looks around until then.
+- A delivered sheet stays in the tray until the app knows who receives it. The app draws no sheet between two desks.
+- No timer and no loop of frames: the browser is told how many turns there are. A hidden window and a figure out of sight
+  are paused.
+
+**Flashes.** `node desktop/scripts/check-flashes.mjs` draws every movement in the real engine and counts them as WCAG 2.3.1
+does: it fails when more than a quarter of a field of 10 degrees (341 x 256 pixels) flashes more than three times in a
+second. It is run when a movement changes. A thin line that moves over a pixel changes it more often than that: this
+happens in small areas of every figure, far under the limit, and the script tells them.
+
 ## Window, width and zoom
 
 What counts is the width the app has **after** the zoom: a window of 960 at 200% has 480. All of it is in
