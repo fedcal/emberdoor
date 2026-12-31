@@ -19,6 +19,7 @@ const usableOffer = (o) => isObject(o) && typeof o.id === 'string' && Array.isAr
   && isDay(o.starts) && isDay(o.ends) && o.starts <= o.ends && ['draft', 'live', 'ended'].includes(o.state)
   && (o.stacksWith === undefined || Array.isArray(o.stacksWith));
 const usablePrice = (p) => isObject(p) && typeof p.product === 'string' && typeof p.currency === 'string' && amount(p.price) && (p.floor === undefined || amount(p.floor));
+const notADay = (o) => ['starts', 'ends'].filter((key) => typeof o?.[key] === 'string' && !isDay(o[key])).map((key) => `: ${key} ${o[key].slice(0, 40)} is not a day of the calendar, written YYYY-MM-DD`).join('');
 
 function rows(root, id, unmeasured) {
   const base = path.join(stateBase(root), 'registers', id);
@@ -40,7 +41,7 @@ export function run(argv, now = new Date()) {
 
   const percent = salesConfig(args.root).promotions?.priceFloor?.percentOfPrice;
   const rule = amount(percent) && percent <= 100 ? percent : null;
-  offers.forEach((o, i) => { if (!usableOffer(o)) unmeasured.push(`promotions row ${i + 1} (${o?.id ?? 'no id'}) is incomplete: run "emberdoor register check promotions"`); });
+  offers.forEach((o, i) => { if (!usableOffer(o)) unmeasured.push(`promotions row ${i + 1} (${o?.id ?? 'no id'}) is incomplete${notADay(o)}: run "emberdoor register check promotions"`); });
   prices.forEach((p, i) => { if (!usablePrice(p)) unmeasured.push(`price-book row ${i + 1} (${p?.id ?? 'no id'}) is incomplete: run "emberdoor register check price-book"`); });
   if (!prices.length) unmeasured.push('the price book has no rows');
 

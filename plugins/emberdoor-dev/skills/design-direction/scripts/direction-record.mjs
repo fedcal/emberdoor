@@ -109,6 +109,6 @@ export const normalised = (text) => (text.match(/[\p{L}\p{M}\p{N}]{1,200}/gu) ??
 /** The day the check runs, or the one given for a test. */
 export function readDay(value) {
   if (value === undefined) return new Date();
-  if (!isDay(value)) throw new Error(`--today "${value}" is not a date written YYYY-MM-DD`);
+  if (!isDay(value)) throw new Error(`--today "${value}" is not a day of the calendar, written YYYY-MM-DD`);
   return new Date(value);
 }

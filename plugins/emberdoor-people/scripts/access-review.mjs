@@ -37,7 +37,7 @@ function reviewSystem(check, review, rows, decisions, { today, inactive }) {
     if (!row[review.ownerColumn].trim()) check.find('no-owner', `${at}${account}: no person answers for it`);
     const used = row[review.lastUsedColumn].trim();
     const when = day(used);
-    if (used && when === null) check.unmeasured(`${at}${account}: the last use ${used} is not a date written YYYY-MM-DD`);
+    if (used && when === null) check.unmeasured(`${at}${account}: the last use ${used} is not a day of the calendar, written YYYY-MM-DD`);
     else if (d?.decision === 'keep' && !d.reason && (when === null || today - when > inactive)) check.find('unused-and-kept', `${at}${account}: ${used ? `last used ${used}` : 'never used, or the export does not say'}, and no reason to keep it is written`);
   }
   for (const account of decided.keys()) if (!accounts.has(account)) check.find('not-in-the-export', `${at}${account} has a decision and is not in ${review.export}`);

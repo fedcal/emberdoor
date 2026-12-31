@@ -140,7 +140,10 @@ lockstep: one release number, one tag `vX.Y.Z`.
   of the next month in artifacts checked against a contract (`date` and `date-time`), in the decisions of
   `emberdoor scan`, in the approvals of connector tools, in the data files and records of the checks and in most
   `--on`, `--today`, `--since` and `--until` options. The message names the field or the option and the value. **An
-  approval, a suppression or an artifact with such a day stops being valid**: write the day you meant.
+  approval, a suppression or an artifact with such a day stops being valid**: write the day you meant. **One
+  suppression, lowered rule or disabled rule with such a day stops the whole `emberdoor scan` with exit 2**, and the
+  message names the file and the value. This is about days written YYYY-MM-DD: a `date-time` in another form that was
+  accepted, such as `2 Mar 2027 10:00`, still is, and there a day that does not exist is not noticed.
 - For contributors (#419): every test run of this repository has a time limit, the queue for heavy commands never
   swallows an input and says what a stop left running, and `scripts/stuck-commands.mjs` reports a command that only repeats.
 - The checks of posts, images and videos in `emberdoor-marketing`, the checks of `emberdoor-games` and the document

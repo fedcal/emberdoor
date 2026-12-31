@@ -17,6 +17,7 @@ import { args, createCheck, projectText, sameName } from '../lib/check.mjs';
 import { startedDirectly } from '../lib/entry.mjs';
 import { loadKernel } from '../lib/kernel.mjs';
 import { isDay, isText } from '../lib/plain-values.mjs';
+import { cut } from '../lib/printable.mjs';
 
 const LIMIT = 'It does not say that the views are good, or that the decision is right. That two agents ran apart is visible only in the session.';
 const RUN = 10;
@@ -70,7 +71,7 @@ function checkDecision(check, r, isPerson) {
   if (!isPerson(d.by)) check.find('not-a-person', 'decision.by is not the name of a person');
   if (!r.brief.options.some((o) => sameName(o) === sameName(d.chosen))) check.find('not-an-option', 'what was chosen is not one of the options of the brief');
   for (const key of ['decidedOn', 'expectedResult', 'reviewOn']) if (!isText(d[key])) check.find('no-review', `decision.${key} is empty, so nobody will look at the result`);
-  for (const key of ['decidedOn', 'reviewOn']) if (isText(d[key]) && !isDay(d[key])) check.unmeasured(`decision.${key} ${d[key]} is not a day of the calendar, written YYYY-MM-DD`);
+  for (const key of ['decidedOn', 'reviewOn']) if (isText(d[key]) && !isDay(d[key])) check.unmeasured(`decision.${key} ${cut(d[key], 40)} is not a day of the calendar, written YYYY-MM-DD`);
 }
 
 function checkCritique(check, r, optional) {
