@@ -284,9 +284,9 @@ Statuses 403, 404, 429, 202 and 000 (no answer within 40 seconds) are grade N.
 | STD-03 | NIST | `https://www.nist.gov/cyberframework` | 200 | 24602 | c3feb33719cd | 2026-12-08 |
 | STD-04 | NIST CSRC | `https://csrc.nist.gov/pubs/sp/800/115/final` | 200 | 9534 | 3af2ba6adc71 | 2026-12-08 |
 | STD-05 | NIST CSRC | `https://csrc.nist.gov/pubs/sp/800/61/r3/final` | 200 | 9405 | 20c91f8a55e7 | 2026-12-08 |
-| STD-06 | ISO | `https://www.iso.org/standard/70636.html` | 403 | 2870 | not retrieved | 2026-12-08 |
-| STD-07 | ISO | `https://www.iso.org/standard/27001` | 403 | 2865 | not retrieved | 2026-12-08 |
-| STD-08 | ISO | `https://www.iso.org/standard/42001` | 403 | 2866 | not retrieved | 2026-12-08 |
+| STD-06 | ISO | ISO catalogue, page 70636 | 403 | 2870 | not retrieved | 2026-12-08 |
+| STD-07 | ISO | ISO catalogue, page 27001 | 403 | 2865 | not retrieved | 2026-12-08 |
+| STD-08 | ISO | ISO catalogue, page 42001 | 403 | 2866 | not retrieved | 2026-12-08 |
 | STD-09 | The Open Group | `https://www.opengroup.org/togaf` | 200 | 88425 | 94fe6b0e187b | 2026-12-08 |
 | STD-10 | ISTQB | `https://istqb.org/certifications/` | 200 | 45963 | 6e29324bf8ef | 2026-12-08 |
 | STD-11 | DORA | `https://dora.dev/guides/dora-metrics/` | 200 | 6953 | 00f7a12f296d | 2026-12-08 |
@@ -301,7 +301,7 @@ Statuses 403, 404, 429, 202 and 000 (no answer within 40 seconds) are grade N.
 | STD-20 | FIRST CSIRT | `https://www.first.org/standards/frameworks/csirts/csirt_services_framework_v2.1` | 200 | 54204 | a1cad3679cf7 | 2026-12-08 |
 | STD-21 | SFIA Foundation | `https://sfia-online.org/en/sfia-9/skills/all-skills-a-z` | 200 | 21486 | 7daba878f3d6 | 2026-12-08 |
 | STD-22 | OWASP SAMM | `https://owaspsamm.org/model/` | 200 | 5885 | 2c865998f1ac | 2026-12-08 |
-| STD-23 | ISO | `https://www.iso.org/standard/88698.html` | 403 | 2872 | not retrieved | 2026-12-08 |
+| STD-23 | ISO | ISO catalogue, page 88698 | 403 | 2872 | not retrieved | 2026-12-08 |
 | STE-01 | Stefanini | `https://stefanini.com/en/` | 200 | 15575 | e45485192917 | 2026-12-08 |
 | TCS-01 | TCS | `https://www.tcs.com/what-we-do` | 403 | 383 | not retrieved | 2026-12-08 |
 | TCS-02 | TCS | `https://sites.tcs.com/bts/cognitive-business/` | 000 | 0 | not retrieved | 2026-12-08 |

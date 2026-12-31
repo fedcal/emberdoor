@@ -75,6 +75,14 @@ lockstep: un solo numero di rilascio, un solo tag `vX.Y.Z`.
   checks and pipeline templates for Go, .NET and Python. The Python pack no longer reports `-e .[dev]` as unpinned, and
   the React advisory refresh refuses an answer that would empty or shrink the table.
 
+### Changed
+
+- **The `global-baseline` pack describes the controls of ISO/IEC 27001, ISO/IEC 27701 and SOC 2 in our own words.** Until now
+  it repeated the titles of 15 Annex A controls, and its sentences were close to standards that are sold. The numbers and the
+  control ids are the same, so the records you already have still match. Each of these 20 controls now says that the text was
+  not read and that the check is ours. For the exact words, use your own copy.
+- **No file of Emberdoor links to the ISO site any more.** Editions and dates of ISO standards come from ISO Open Data.
+
 ### Fixed
 
 - For contributors (#419): every test run of this repository has a time limit, the queue for heavy commands never

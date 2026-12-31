@@ -59,7 +59,7 @@ cost days, and they can end the matter.
   went over: 176 logged downloads and a few more by another tool, because many vendor pages had moved.
 - **Reading.** Pages were downloaded and searched as text, so quotations come from the page and not
   from a search summary. EU texts came from the Publications Office, Italian law from Normattiva.
-- **Refused or empty, and not retried under another identity:** iso.org, The New Stack and Indie
+- **Refused or empty, and not retried under another identity:** the ISO site, The New Stack and Indie
   Hackers (403); the Teams price pages on microsoft.com (no answer; one Microsoft price notice was read); EUR-Lex (empty, replaced by the
   Publications Office); the Cato Networks post (empty).
 - **An empty cell in a table means "not found in the pages read"**, never "does not exist".

@@ -11,6 +11,8 @@ const PLUGINS = path.dirname(PLUGIN);
 const CLI = path.join(PLUGINS, 'emberdoor-core', 'bin', 'emberdoor.mjs');
 const CATALOGUE = path.join(PLUGIN, 'data', 'standards.json');
 const shipped = read(CATALOGUE).rows;
+/** The newest day a row of the shipped list was read. */
+const READ_ON = shipped.map((r) => r.source.checkedOn).sort().at(-1);
 
 function register(rows, on = DAY) {
   const root = folder({ 'rows.json': JSON.stringify({ register: 'standards', rows }) }, { git: false });
@@ -21,7 +23,7 @@ function register(rows, on = DAY) {
 const first = (over) => [{ ...example[0], ...over }, example[1]];
 
 test('the shipped catalogue keeps its rules on the day it was read', () => {
-  const r = register(shipped);
+  const r = register(shipped, READ_ON);
   assert.deepEqual([r.code, r.rules], [0, []]);
 });
 
@@ -112,6 +114,6 @@ test('words, a day or another alphabet right beside a spelling do not hide it', 
 });
 
 test('no file of this plugin cites a withdrawn edition, apart from the catalogue itself', () => {
-  const r = spawnSync(process.execPath, [SEARCH, '--root', path.dirname(PLUGINS), '--on', DAY, '--json', path.relative(path.dirname(PLUGINS), PLUGIN)], { encoding: 'utf8' });
+  const r = spawnSync(process.execPath, [SEARCH, '--root', path.dirname(PLUGINS), '--on', READ_ON, '--json', path.relative(path.dirname(PLUGINS), PLUGIN)], { encoding: 'utf8' });
   assert.deepEqual([r.status, json(r).findings], [0, []]);
 });
