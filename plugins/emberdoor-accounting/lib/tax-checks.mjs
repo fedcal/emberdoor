@@ -22,10 +22,13 @@ const join = (report, more) => ({
   notices: [...new Set([...report.notices, ...(more.notices ?? [])])],
 });
 
-/** Which list was used, and when somebody read its sources. */
-function usedPack({ pack, name }) {
+/** Which list was used, when its sources were read, and who read the list. */
+function usedPack({ pack, data, name }) {
   const days = pack.sources.map((s) => s.checkedOn).sort();
-  return `Compared with the tax pack ${pack.id} (${name}). Its sources were read on ${days[0]}${days.at(-1) === days[0] ? '' : ` to ${days.at(-1)}`}.`;
+  return [
+    `Compared with the tax pack ${pack.id} (${name}). Its sources were read on ${days[0]}${days.at(-1) === days[0] ? '' : ` to ${days.at(-1)}`}.`,
+    ...(data.professionalReading?.[pack.id] ? [data.professionalReading[pack.id]] : []),
+  ];
 }
 
 function ratesNote(names, n) {
@@ -52,7 +55,7 @@ export function checkInvoiceRules(root, { on, jurisdiction } = {}) {
   const table = readRates(root, tax.pack.id, on);
   const found = ruleFindings(intents, tax.data, { jurisdiction: tax.pack.id.replace(/-tax$/, ''), rates: table.report.unmeasured.length ? [] : table.rates, tolerance: kernel.config(root).accounting?.tolerances?.invoiceTax });
   const format = tax.data.einvoicing?.schemas ? formatFindings(intents, tax.data.einvoicing) : {};
-  const whole = join(join(join(base, table.report), found), { ...format, notes: [...(format.notes ?? []), ...table.mixed, usedPack(tax)] });
+  const whole = join(join(join(base, table.report), found), { ...format, notes: [...(format.notes ?? []), ...table.mixed, ...usedPack(tax)] });
   return { ...whole, says: intents.length ? ['This says that no row lacks a detail or a mention this list asks for, and that no number is missing between the first and the last.'] : [] };
 }
 
@@ -66,7 +69,7 @@ export function checkInvoiceStatuses(root, { on, jurisdiction } = {}) {
   const issuing = tax.data?.einvoicing?.issuing;
   if (!issuing) return join(base, { unmeasured: [`the tax pack ${tax.pack.id} does not say when an electronic invoice counts as issued, so nothing was compared`] });
   const whole = join(base, report.unmeasured.length ? {} : statusFindings(rows['invoice-statuses'], tax.data.einvoicing));
-  return { ...join(whole, { notes: [usedPack(tax)] }), says: ['This says that no status you described counts an invoice as issued before the receipt this pack names.'] };
+  return { ...join(whole, { notes: [...usedPack(tax)] }), says: ['This says that no status you described counts an invoice as issued before the receipt this pack names.'] };
 }
 
 const CHAIN_LIMIT = 'This reads the chain as you described it. It does not open a program, and it does not say that a figure is right or that a return may be sent.';
@@ -79,7 +82,7 @@ export function checkRecordsChain(root, { on = kernel.today(), jurisdiction } = 
   const rules = tax.data?.recordsChain;
   if (!rules) return join(base, { unmeasured: [`the tax pack ${tax.pack.id} has no rule about the way from the records to the return, so nothing was compared`] });
   const whole = join(base, report.unmeasured.length ? {} : chainFindings(rows['records-chain'], rules));
-  return { ...join(whole, { notes: [usedPack(tax), ...roadmapNotes(tax.data, on)] }), says: ['This says that every step you described is a digital link, except the ones named as by hand, and that the return goes out through an API.'] };
+  return { ...join(whole, { notes: [...usedPack(tax), ...roadmapNotes(tax.data, on)] }), says: ['This says that every step you described is a digital link, except the ones named as by hand, and that the return goes out through an API.'] };
 }
 
 const NO_STATE = 'No state is covered: this plugin ships no threshold and no rate of any state. It did not compare your sales with a rule, and it does not say where a tax is due or not due.';
@@ -91,5 +94,5 @@ export function checkNexusFacts(root, { on, jurisdiction } = {}) {
   if (tax.unmeasured.length) return join(base, tax);
   if (tax.data?.taxSystem !== 'sales-and-use') return join(base, { unmeasured: [`the tax pack ${tax.pack.id} is not about sales and use tax, so nothing was read`] });
   const whole = join(base, report.unmeasured.length ? {} : nexusFindings(rows['sales-tax-nexus']));
-  return { ...join(whole, { notes: [usedPack(tax)] }), says: ['This says that each state you listed has a rule somebody read, a day to read it again, and a figure of yours.'] };
+  return { ...join(whole, { notes: [...usedPack(tax)] }), says: ['This says that each state you listed has a rule somebody read, a day to read it again, and a figure of yours.'] };
 }

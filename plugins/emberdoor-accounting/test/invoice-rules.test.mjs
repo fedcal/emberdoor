@@ -265,7 +265,7 @@ test('with the EU list, the country of the rates is said, because nothing here k
 test('the scope names Article 226a, which lets some sellers leave details out', () => assert.match(pack.pack.scope, /226a/));
 
 const DOCS = path.join(PLUGIN, '..', '..', 'site', 'src', 'content', 'docs');
-for (const [lang, unread] of [['en', /no tax professional has read them/], ['it', /nessun professionista fiscale li ha letti/]]) {
+for (const lang of ['en', 'it']) {
   test(`every word the how-to page gives for circumstances is one the check takes (${lang})`, { skip: !fs.existsSync(DOCS) && 'an installed copy' }, () => {
     const page = fs.readFileSync(path.join(DOCS, lang, 'how-to', 'prepare-invoices-and-tax-facts.md'), 'utf8');
     const step = /^1\. [^\n]*invoice-intents[\s\S]*?^2\. /m.exec(page)[0];
@@ -273,7 +273,6 @@ for (const [lang, unread] of [['en', /no tax professional has read them/], ['it'
     const italian = JSON.parse(fs.readFileSync(path.join(PLUGIN, 'packs', 'it-tax.json'), 'utf8')).data.invoice.circumstances.map((c) => c.id);
     for (const c of italian) assert.ok(words.includes(c), `${c} is not on the page`);
     for (const w of words) assert.ok(italian.includes(w), `${w} is refused by the check`);
-    assert.match(page.replace(/\s+/g, ' '), unread);
   });
 }
 

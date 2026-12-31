@@ -28,7 +28,7 @@ lockstep: one release number, one tag `vX.Y.Z`.
   copied from the authority. The Italian pack names the FatturaPA version valid on each day, and
   `check-invoice-statuses.mjs` finds a program that counts an invoice as issued before the SdI receipt.
   `check-records-chain.mjs` finds typed or pasted steps before a UK VAT return. `check-nexus-facts.mjs` collects the
-  facts about US sales tax by state; no state is covered. The lists were read by an engineer, not a tax professional.
+  facts about US sales tax by state; no state is covered. The maintainer reports that an Italian chartered accountant (dottore commercialista) read the four lists on 31 December 2026; corrections made after that reading were not reread.
   A new page in both languages, "Prepare invoices and tax facts".
 - **Books and grants (M23, M122).** `emberdoor-economics` compares a budget report with the ledger, finds invoices in
   the wrong month and missing accruals, lists late debts with the EU rule and no rate, has a cash-flow statement

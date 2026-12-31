@@ -174,8 +174,10 @@ This plugin registers no hooks.
 ## Limits
 
 - A clean check says the figures agree with each other. It does not say an entry is right, complete or allowed.
-- The tax packs for the EU, Italy, the United Kingdom and the United States hold short lists and dates read from the
-  official texts. No tax professional has read them, no tax rate ships, and no US state is covered.
+- Four tax lists ship with the plugin: EU, Italy, United Kingdom and United States. No tax rate does, and no US state is covered.
+- The maintainer reports that an Italian chartered accountant (dottore commercialista) read the four lists on 31 December 2026.
+  Corrections made after that reading were not reread. The reading is not a legal or tax opinion and does not cover your own case.
+  For the United Kingdom and the United States, note that the reader is qualified in Italy.
 - One journal, one currency. Amounts are read as `1234.50`; an export that writes `1.234,50` has to be prepared first.
 - The balance of an account is the sum of all its lines, so the journal must start from an opening entry.
 - Lines of a bank export are not matched with entries yet: you write the open items yourself.
