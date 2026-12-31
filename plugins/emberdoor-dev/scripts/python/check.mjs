@@ -90,7 +90,7 @@ const REPOSITORY = /(?:^|@\s*)(git|hg|bzr|svn)\+\S+/i;
 function pinned(spec) {
   const vcs = REPOSITORY.exec(spec);
   if (vcs) return (vcs[1].toLowerCase() === 'svn' ? /@\d+(?=#|$)/ : /@[0-9a-f]{40}(?=#|$)/i).test(spec);
-  return /===?\s*[\w.!+-]+(?![\w.!+*-])/.test(spec) || /\s@\s|^[a-z+]+:\/\//i.test(spec) || /^\.{0,2}(\/|$)/.test(spec);
+  return /===?\s*[\w.!+-]+(?![\w.!+*-])/.test(spec) || /\s@\s|^[a-z+]+:\/\//i.test(spec) || /^(\.{0,2}(\/|$)|\.{1,2}\[)/.test(spec);
 }
 
 function requirementsIn(file, all) {

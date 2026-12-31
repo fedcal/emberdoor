@@ -78,7 +78,7 @@ describe('C18: requirements files', () => {
     const sha = 'a'.repeat(40);
     const loose = ['x @ git+https://example.test/x.git@main', 'x @ git+https://example.test/x.git', 'git+https://example.test/x.git@v1.0#egg=x', '-e git+https://example.test/x.git@main#egg=x', '--editable=git+ssh://git@example.test/x.git'];
     for (const line of loose) assert.equal(script('pins', req(`${line}\n`)).code, 1, line);
-    for (const line of [`x @ git+https://example.test/x.git@${sha}`, `-e git+ssh://git@example.test/x.git@${sha}#egg=x`, `git+https://example.test/x.git@${sha}#subdirectory=a`, '-e .']) assert.equal(script('pins', req(`${line}\n`)).code, 0, line);
+    for (const line of [`x @ git+https://example.test/x.git@${sha}`, `-e git+ssh://git@example.test/x.git@${sha}#egg=x`, `git+https://example.test/x.git@${sha}#subdirectory=a`, '-e .', '-e .[dev]', '--editable .[dev,docs]', '-e.[dev]', '.[test]', '..[x]', './pkg[dev]']) assert.equal(script('pins', req(`${line}\n`)).code, 0, line);
   });
   test('an include that is missing and no requirements file are 2', () => {
     assert.deepEqual(codes('pins', [req('a==1\n-r gone.txt\n'), {}]), [2, 2]);

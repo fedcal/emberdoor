@@ -12,6 +12,7 @@ import { fileURLToPath } from 'node:url';
 
 import { cleanUp, cli, project, tree } from '../../emberdoor-core/test/stack-pack-helpers.mjs';
 import { compare, inRanges } from '../scripts/react-next/versions.mjs';
+import { advisoriesFrom, PACKAGES } from '../../../scripts/refresh-react-advisories.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const PLUGINS = path.join(HERE, '..', '..');
@@ -248,4 +249,13 @@ describe('a row that reads code by its text is never a pass', () => {
       'image-config', 'action-origins', 'strict-mode', 'type-strict', 'package-manager', 'hash-router', 'image-alt']);
     assert.ok(PACK.stack.lifecycle.includes('node'));
   });
+});
+
+test('the refresh refuses an answer that would empty or gut the advisory table', () => {
+  const one = (name, id) => ({ ghsa_id: id, severity: 'high', published_at: '2026-01-01T00:00:00Z', summary: id, withdrawn_at: null, vulnerabilities: [{ package: { ecosystem: 'npm', name }, vulnerable_version_range: '< 1.0.0', first_patched_version: '1.0.0' }] });
+  const good = (name) => [[one(name, `GHSA-${name}`)]];
+  assert.equal(advisoriesFrom(good, 4).length, PACKAGES.length);
+  for (const bad of [() => [[]], () => [], () => ({ message: 'Not Found' }), () => [{ message: 'API rate limit exceeded' }], () => null]) assert.throws(() => advisoriesFrom(bad, 0), /refresh stopped/);
+  assert.throws(() => advisoriesFrom((name) => (name === PACKAGES[1] ? [[]] : good(name)), 0), /refresh stopped/);
+  assert.throws(() => advisoriesFrom(good, 40), /refresh stopped.*40/);
 });
