@@ -10,6 +10,7 @@ import { createTaskText } from '../../computer/engine/task-text.mjs';
 import { createTeamProgram } from '../../computer/engine/team-program.mjs';
 import { createWorktrees } from '../../computer/engine/worktree.mjs';
 import { createAnalysisBranch } from '../../computer/tasks/analysis-branch.mjs';
+import { createDigest } from '../../computer/tasks/digest.mjs';
 import { CommandError } from '../../core/command-error.mjs';
 import { blockedBy, chaptersIn, isAway, ordersIn, textFor } from '../../core/engine/analysis-run.mjs';
 import { DEPTHS, isHoldsChanged } from '../../core/engine/events.mjs';
@@ -22,6 +23,7 @@ import { createFinish } from './finish.mjs';
 
 const SELDOM = { most: 5, within: 60_000 };
 const LONGEST_NOTE = 4_000;
+const { sha256 } = createDigest();
 const GOING = ['going', 'ended'];
 
 /** What is known of the runs since the app was opened: the last room of each task. */
@@ -86,7 +88,7 @@ function createAsking({ project, tasks, engine, ask, reading, step }) {
   async function now(folder, task) {
     const [facts, read, check] = await Promise.all([tasks.facts.read(task.id), reading(folder), engine.check(folder)]);
     const { program, signedIn, plugins } = check;
-    return { orders: ordersIn(task), hasText: Boolean(task.fields.text.read?.trim()), reading: read, engine: { program, signedIn, plugins }, step: step(facts).action, hasAnalysis: facts.analysis !== null };
+    return { orders: ordersIn(task, sha256), hasText: Boolean(task.fields.text.read?.trim()), reading: read, engine: { program, signedIn, plugins }, step: step(facts).action, hasAnalysis: facts.analysis !== null };
   }
   return {
     now, teamOf,
@@ -110,7 +112,7 @@ function createStart({ asking, worktrees, texts, engine, notes, now }) {
     const place = await worktrees.analysis(folder, task.key);
     if (place.state !== 'ready') return { outcome: 'no-folder', reason: place.reason, folder: place.folder ?? null };
     const without = it.orders.filter(({ id }) => choices[id] === 'without');
-    const materials = await texts.write(place.folder, task.key, { text: textFor(task, { without: without.map(({ id }) => id) }), note });
+    const materials = await texts.write(place.folder, task.key, { text: textFor(task, { without }), note });
     const order = { taskId: task.id, phase: 'analysis', folder: place.folder, team: team.map(({ id }) => id), materials, approval: null, resume: null, limitUsd: limit, depth };
     const said = await engine.start(order);
     if (said.state !== 'started') return said.reason === 'declined' ? { outcome: 'declined' } : { outcome: 'not-started', reason: said.reason };
