@@ -79,6 +79,42 @@ describe('what one look says', () => {
     assert.deepEqual(why(look(list(30), { before: look(list(30)).after, now: 10_400 })), ['20 perhaps stuck: no processor used for 6 min']);
   });
 
+  /** One look each minute; `child` gives the command that is there at each of them, always a new process. */
+  const everyMinute = (minutes, child, sleep = false) => {
+    let r;
+    for (let i = 0; i <= minutes; i += 1) {
+      const list = [SHELL, [20, 10, 900 + i * 60, 0, 'sh -c loop'], [100 + i, 20, 0, 0.02, child(i)], ...(sleep ? [[5000 + i, 20, 0, 0, 'sleep 5']] : [])];
+      r = look(list, { before: r?.after, now: 10_000 + i * 60 });
+    }
+    return why(r);
+  };
+  test('a loop that only starts the same program again is said to repeat, after an hour, and not to be stuck', () => {
+    for (const sleep of [false, true]) {
+      assert.deepEqual(everyMinute(59, () => 'curl -s --token=S3 http://x', sleep), []);
+      assert.deepEqual(everyMinute(61, () => 'curl -s --token=S3 http://x', sleep), ['20 perhaps only repeating: for 61 min it has started nothing new, only curl … again']);
+    }
+    assert.deepEqual(everyMinute(120, (i) => (i % 2 ? 'nc -z h 1' : 'curl http://x')), ['20 perhaps only repeating: for 119 min it has started nothing new, only curl …, nc … again']);
+    assert.deepEqual(everyMinute(120, (i) => `cc -c f${i}.c`), [], 'a build starts something new each time');
+  });
+  test('what a loop repeats is not kept in the state file as it is written', () => {
+    const list = [SHELL, [20, 10, 900, 0, 'sh -c loop'], [30, 20, 0, 0, 'curl --token=S3']];
+    assert.doesNotMatch(JSON.stringify(look(list, { before: look(list).after, now: 10_060 }).after), /S3/);
+  });
+
+  test('a queued command that waits hides neither a hung one beside it nor the queue inside the queue', () => {
+    const twice = (list) => why(look(list, { before: look(list).after, now: 10_400 }));
+    const waiter = (parent) => [[40, parent, 900, 0, 'bash scripts/heavy.sh npm test'], [41, 40, 1, 0, 'sleep 2']];
+    const script = [SHELL, [20, 10, 900, 0, 'sh both.sh'], ...waiter(20)];
+    assert.deepEqual(twice(script), []);
+    assert.deepEqual(twice([...script, [30, 20, 900, 0, 'node hung.mjs']]), ['20 perhaps stuck: no processor used for 6 min']);
+    assert.deepEqual(twice([SHELL, [22, 10, 900, 0, 'bash scripts/heavy.sh sh inner.sh'], [23, 22, 900, 0, 'sh inner.sh'], ...waiter(23)]), ['22 perhaps stuck: no processor used for 6 min']);
+  });
+
+  test('a state file of another version is the same as none', () => {
+    const list = [SHELL, [20, 10, 900, 0.1, 'node a.mjs']];
+    for (const old of [{ since: 1, used: 0, cpu: {}, at: 9999 }, null, 'x']) assert.equal(look(list, { before: { '20 b20': old } }).unjudged.length, 1);
+  });
+
   test('two looks too far apart are not compared: the computer may have been asleep in between', () => {
     const list = [SHELL, [20, 10, 900, 0.1, 'node a.mjs']];
     const seen = look(list, { before: look(list).after, now: 40_000 });
@@ -104,6 +140,8 @@ describe('what one look says', () => {
       'mysql S3': 'mysql …',
       'sh -c export KEY=S3; run': 'sh -c …',
       'bash scripts/heavy.sh git push https://S3@h': 'heavy.sh: git push …',
+      'mysql -pS3.sh': 'mysql …',
+      'echo heavy.sh S3': 'echo heavy.sh …',
       'sleep 30': 'sleep 30',
       eza: 'eza',
     };

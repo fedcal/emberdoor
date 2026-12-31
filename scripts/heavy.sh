@@ -4,12 +4,15 @@
 # heavy.sh --status      who holds a place, who waits, and which command is perhaps stuck.
 # Operator's guide: .emberdoor/runbooks/run-shell-commands.md
 #
-# A command that runs longer than HEAVY_LIMIT is stopped with everything it started, and the exit code
+# A command that runs longer than HEAVY_LIMIT is stopped with what it had started, and the exit code
 # is 124. The same happens, with another code, when this script gets INT, TERM or HUP (130, 143, 129) or
 # when the shell that started it goes away (129). A command that is killed takes with it what it started;
 # one that ends by itself and leaves processes behind is only reported. Waiting longer than HEAVY_WAIT ends with 75: the
 # command never started. Other codes of this script: 64 a wrong use or an unclear input, 73 a queue folder it cannot use.
-# With everything it started: not a container, which its client only asked for.
+# Not stopped: a container, which its client only asked for, and a process that left the group of its parent
+# and lost that parent between two looks. At a terminal the command shares the group of this script: an orphan
+# there is stopped when nobody else was in the group, and otherwise named as "perhaps started by it".
+# A loop that starts a program each turn is not "perhaps stuck": it ends at the limit.
 # Input: a file, a here-document, a pipe with something in it and a terminal reach the command. An open
 # input with nothing in it is refused (64) before anything runs, because it may be the one that whoever
 # started the shell left open: add `< /dev/null`, or HEAVY_STDIN=1 to pass it on.
@@ -129,12 +132,17 @@ attended() {
 # command. One that was seen once stays in the list when its parent ends; one that leaves the group AND
 # loses its parent between two looks is not seen (stuck-commands.mjs reports it as an orphan). $gain is the
 # processor time used since the last look. Fails when the processes cannot be listed.
-known='' gain=0 job=''
+#
+# With a terminal ($shared, the group of this script) an orphan in that group may be ours or of another program
+# started beside us. Not in the group when the command started ($before) and without a parent in it: it is
+# taken for ours when this script was $alone there, and otherwise listed in $loose.
+known='' gain=0 job='' shared='' before='' alone='' loose=''
 look() {
   local rows
   rows=$(LC_ALL=C TZ=UTC0 ps -axo pid=,ppid=,pgid=,stat=,time=,lstart=,comm= 2>/dev/null) && [ -n "$rows" ] || return 1
   # LC_ALL for awk too: where the decimal separator is a comma it reads "2.77" as 2.
-  rows=$(echo "$rows" | LC_ALL=C awk -v known="$known" -v job="$job" -v proc="$([ -r /proc/self/stat ] && echo 1)" '
+  rows=$(echo "$rows" | LC_ALL=C awk -v known="$known" -v job="$job" -v shared="$shared" -v before=" $before " \
+    -v alone="$alone" -v me=$$ -v shell="$PPID" -v proc="$([ -r /proc/self/stat ] && echo 1)" '
     function hundredths(t,  d, p, n, i, s) {
       d = 0
       if (split(t, p, "-") == 2) { d = p[1]; t = p[2] }
@@ -161,6 +169,12 @@ look() {
         more = 0
         for (p in up) if (!(p in mine) && (up[p] in mine)) { mine[p] = 1; more = 1 }
       } while (more)
+      loose = ""
+      if (shared != "") for (p in up) {
+        if (group[p] != shared || (p in mine) || p == me || up[p] == shell || index(before, " " p " ")) continue
+        if ((up[p] in up) && group[up[p]] == shared) continue
+        if (alone) mine[p] = 1; else loose = loose " " p
+      }
       gain = 0; list = ""
       for (p in mine) {
         if ((s = start(p)) == "") continue
@@ -171,8 +185,9 @@ look() {
         if (fresh && name[p] !~ /(^|\/)sleep$/) gain += 100
         list = list " " p "=" s "=" cpu[p]
       }
-      print gain list
+      print gain list "|" loose
     }') || return 1
+  loose=${rows#*|} rows=${rows%%|*}
   gain=${rows%% *}
   known=${rows#"$gain"}
 }
@@ -263,7 +278,7 @@ stamp() {
 naming='
   function base(p) { sub(/^.*\//, "", p); return p }
   function short(line,  w, n, i, out, used, at) {
-    at = match(line, /(^|[ \/])heavy[.]sh /)
+    at = match(line, /^([^ ]*\/)?((ba|z|da)?sh ([^ ]*\/)?)?heavy[.]sh /)
     if (at) return "heavy.sh: " short(substr(line, RSTART + RLENGTH))
     n = split(line, w, /[ \t\n]+/); out = base(w[1]); used = 1
     if (out ~ /^(npm|npx|pnpm|yarn|bun|git|gh|docker|cargo|go|make|gradle|mvn|dotnet)$/ && w[2] ~ /^[a-z][a-z-]*$/) {
@@ -272,7 +287,7 @@ naming='
     } else if (out == "sleep" && w[2] ~ /^[0-9.]+$/) { out = out " " w[2]; used = 2 }
     else {
       if (w[2] ~ /^(--test|-c|-e)$/) { out = out " " w[2]; used = 2 }
-      if (w[2] !~ /^-[ce]$/) for (i = used + 1; i <= n; i++) if (w[i] ~ /^[A-Za-z0-9_.\/@*+-]+[.](mjs|cjs|js|ts|sh|py|rb|pl)$/) { out = out " " base(w[i]); used++; break }
+      if (w[2] !~ /^-[ce]$/) for (i = used + 1; i <= n; i++) if (w[i] ~ /^[A-Za-z0-9_.\/@*+][A-Za-z0-9_.\/@*+-]*[.](mjs|cjs|js|ts|sh|py|rb|pl)$/) { out = out " " base(w[i]); used++; break }
     }
     return out (n > used ? " \342\200\246" : "")
   }'
@@ -331,8 +346,8 @@ readable() {
     perl -e 'my $r = ""; vec($r, 0, 1) = 1; exit(select($r, undef, undef, 0) > 0 ? 0 : 1)' 2>/dev/null
   fi
 }
-if ! { : <&0; } 2>/dev/null; then
-  exec </dev/null # it was closed
+if [ ! -e /dev/stdin ]; then
+  exec </dev/null # it was closed; a redirection that only tries it would open another file in its place
 elif [ -z "$HEAVY_STDIN" ] && { [ -p /dev/stdin ] || [ -S /dev/stdin ]; }; then
   tries=0
   until readable; do
@@ -388,6 +403,13 @@ if [ -n "$HEAVY_KEEP" ]; then trap '' HUP; else trap 'ended HUP 129' HUP; fi
 
 say() { echo "[heavy] $*" >&2; }
 
+# Names what may be left after a stop: it is not stopped on a guess, and not passed over either.
+say_loose() {
+  local p list=
+  for p in $loose; do list="$list, $p ($(short "$(ps -ww -o command= -p "$p")"))"; done
+  [ -z "$list" ] || say "still running, perhaps started by it: ${list#, }; to end one: kill <pid>"
+}
+
 # A signal: the command ends first. The watcher is left alone meanwhile: if this script is now killed by
 # force, it finds the reason written down and goes on.
 # shellcheck disable=SC2329 # called by the traps
@@ -398,7 +420,8 @@ ended() {
     { read -r known <"$me/tree"; } 2>/dev/null
     { stop_tree; } 2>/dev/null
     dismiss
-    say "stopped by $1 with everything it started: $asked"
+    say "stopped by $1, with what it had started: $asked"
+    say_loose
   fi
   exit "$2"
 }
@@ -450,7 +473,14 @@ run() {
   # `set -m` gives what is started next a group of its own. Only for that moment: left on, bash hands the
   # terminal to other groups and Ctrl-C does not reach this script. With a terminal the command stays in our
   # group: the system halts a program of any other group that asks something there (sudo, ssh, git).
-  { : </dev/tty; } 2>/dev/null && own=
+  if { : </dev/tty; } 2>/dev/null; then
+    own=
+    shared=$(ps -o pgid= -p $$ 2>/dev/null | tr -d ' ')
+    # Without the processes that this very line starts, which are our children.
+    before=$(ps -axo pid=,ppid=,pgid= 2>/dev/null | awk -v g="$shared" -v me=$$ '
+      $3 == g { up[$1] = $2 } END { for (p in up) if (p != me && up[p] != me && !((up[p] in up) && up[up[p]] == me)) printf "%s ", p }')
+    [ -n "$shared" ] && [ -z "$before" ] && alone=1
+  fi
   [ -n "$own" ] && set -m
   (trap - INT QUIT; exec "$@") <&0 &
   job=$!
@@ -474,6 +504,7 @@ run() {
       if [ "$code" -gt 128 ] && [ "$code" -le 192 ]; then
         { stop_tree; } 2>/dev/null
         say "the command was killed (exit $code); what it had started has been stopped too"
+        say_loose
       else
         p=
         for e in $known; do p="$p ${e%%=*}"; done
@@ -489,13 +520,15 @@ run() {
   { stop_tree; } 2>/dev/null
   case $why in
     limit*)
-      say "stopped after $(minutes "${why#limit }"), with everything it started: the limit of $run_limit s for a command"
+      say "stopped after $(minutes "${why#limit }"), with what it had started: the limit of $run_limit s for a command"
       say "command: $asked"
+      say_loose
       say 'to give it longer: HEAVY_LIMIT=<seconds>, 0 for no limit; to see where it waits: scripts/heavy.sh --status while it runs'
       exit 124
       ;;
   esac
-  say "stopped with everything it started, because the shell that started it is gone (HEAVY_KEEP=1 lets it go on): $asked"
+  say "stopped with what it had started, because the shell that started it is gone (HEAVY_KEEP=1 lets it go on): $asked"
+  say_loose
   exit 129
 }
 

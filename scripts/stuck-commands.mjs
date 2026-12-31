@@ -9,6 +9,9 @@
  *
  *   orphan          its parent is gone, for a minute or more: the shell that wanted the result has ended
  *   perhaps stuck   with everything under it, it used less than 1% of a processor for `--minutes` (5)
+ *   only repeating  the same, for an hour, while it starts again and again programs that it had already started:
+ *                   a retry that never succeeds, or a loop that is meant to last. A program with other arguments
+ *                   each time (a build, or a retry that writes the time in its request) is taken for work
  *
  * Commands are named by program and script. Their arguments, which may hold a secret, are never shown.
  *
@@ -24,7 +27,7 @@
  * A watcher repeats it every minute or so and treats 2 that lasts as a failure of the watcher. What it
  * cannot see: a command that uses the processor for ever (scripts/heavy.sh has a time limit for that).
  * Programs that wait by trade are left out (waitsByTrade), and a shell loop around `sleep` is given an
- * hour. A command that waits for the network is "perhaps stuck" too: read what it is before you stop it. Node standard library only; macOS and Linux.
+ * hour too. A command that waits for the network is "perhaps stuck" too: read what it is before you stop it. Node standard library only; macOS and Linux.
  */
 import fs from 'node:fs';
 import os from 'node:os';
@@ -36,6 +39,7 @@ import { startedDirectly } from './lib/entry.mjs';
 const ORPHAN_AFTER = 60;
 const ASLEEP_AFTER = 60 * 60;
 const LEAST_SHARE = 0.01;
+const MOST_KNOWN = 500;
 const LEAST_SECONDS = 0.5;
 const PATIENCE_MS = 20_000;
 const LOOKS_APART = 15 * 60;
@@ -57,12 +61,13 @@ function waitsByTrade(command) {
 }
 
 const WITH_SUBCOMMAND = /^(npm|npx|pnpm|yarn|bun|git|gh|docker|cargo|go|make|gradle|mvn|dotnet)$/;
-const SCRIPT_FILE = /^[\w./@*+-]+\.(mjs|cjs|js|ts|sh|py|rb|pl)$/;
+const QUEUED = /^(\S*\/)?((ba|z|da)?sh (\S*\/)?)?heavy\.sh /;
+const SCRIPT_FILE = /^[\w./@*+][\w./@*+-]*\.(mjs|cjs|js|ts|sh|py|rb|pl)$/;
 
 /** The program and the script of a command, and an ellipsis for the rest. The same rules as short() in heavy.sh. */
 export function nameOf(command) {
-  const queued = /(?:^|[ /])heavy\.sh /.exec(command);
-  if (queued) return `heavy.sh: ${nameOf(command.slice(queued.index + queued[0].length))}`;
+  const queued = QUEUED.exec(command);
+  if (queued) return `heavy.sh: ${nameOf(command.slice(queued[0].length))}`;
   const [program, ...rest] = command.trim().split(/\s+/);
   const shown = [base(program)];
   if (WITH_SUBCOMMAND.test(shown[0]) && /^[a-z][a-z-]*$/.test(rest[0] ?? '')) {
@@ -81,6 +86,9 @@ export function nameOf(command) {
 const WRAPPER = /shell-snapshots\//;
 const QUEUE = /^(\S*\/)?((ba|z|da)?sh (\S*\/)?)?heavy\.sh( |$)/;
 const SLEEP = /^(\S*\/)?sleep /;
+
+/** A command in the state file: recognised when it comes again, and not readable, because it may hold a secret. */
+const marked = (command) => createHash('sha256').update(command).digest('hex').slice(0, 16);
 
 /** `[[dd-]hh:]mm:ss[.cc]` in seconds. */
 export function secondsOf(text) {
@@ -121,7 +129,12 @@ export function judge({ rows, folders, roots, before = {}, now, self, minutes = 
   const ours = ({ pid, command }) => inside(folders.get(pid)) || roots.some((r) => command.includes(`${r}/`));
   const counts = (row) => !mine.has(row.pid) && ours(row) && !waitsByTrade(row.command) && !ignore?.test(row.command);
   // In line, meant to do nothing, and with a limit of its own.
-  const waitsInLine = (tree) => tree.some(({ row }) => QUEUE.test(row.command) && !commandsUnder(rows, kids, row.pid).length);
+  // Not one under a command that holds a place: the queue inside the queue waits for itself.
+  const waitsInLine = (tree) => {
+    const queues = tree.filter(({ row }) => QUEUE.test(row.command));
+    const ends = tree.filter(({ row }) => !commandsUnder(rows, kids, row.pid).length);
+    return queues.every((q) => ends.includes(q)) && ends.every((e) => queues.includes(e));
+  };
   // On Linux a user's systemd, not process 1, takes over what lost its parent.
   const alone = ({ parent }) => parent === 1 || !rows.has(parent) || /^(\S*\/)?systemd --user/.test(rows.get(parent).command);
 
@@ -139,17 +152,23 @@ export function judge({ rows, folders, roots, before = {}, now, self, minutes = 
     const tree = treeOf(rows, kids, row.pid);
     const key = `${row.pid} ${row.born}`;
     const cpu = Object.fromEntries(tree.map(({ row: r }) => [`${r.pid} ${r.born}`, r.cpu]));
-    const last = now - (before[key]?.at ?? -Infinity) <= Math.max(LOOKS_APART, 3 * 60 * minutes) ? before[key] : undefined;
+    const last = now - (before[key]?.at ?? -Infinity) <= Math.max(LOOKS_APART, 3 * 60 * minutes) && Array.isArray(before[key].known) ? before[key] : undefined;
     const used = last ? last.used + Object.entries(cpu).reduce((sum, [k, v]) => sum + Math.max(0, v - (last.cpu[k] ?? 0)), 0) : 0;
     const since = last ? last.since : now;
-    // The time of a child that has ended is lost, so a new one counts as work. Not a `sleep`: a loop waits with it.
-    const comes = Boolean(last) && tree.some(({ row: r }) => !(`${r.pid} ${r.born}` in last.cpu) && !SLEEP.test(r.command));
-    const moved = comes || used >= Math.max(LEAST_SECONDS, (now - since) * LEAST_SHARE);
-    after[key] = moved ? { since: now, used: 0, cpu, at: now } : { since, used, cpu, at: now };
+    // The time of a child that has ended is lost, so a program that was not started before counts as work. One
+    // that was is a repetition, and a `sleep` is only a wait.
+    const comes = last ? tree.map(({ row: r }) => r).filter((r) => !(`${r.pid} ${r.born}` in last.cpu) && !SLEEP.test(r.command)) : [];
+    const known = last ? last.known : tree.map(({ row: r }) => marked(r.command));
+    const fresh = comes.filter((r) => !known.includes(marked(r.command)));
+    const moved = fresh.length > 0 || used >= Math.max(LEAST_SECONDS, (now - since) * LEAST_SHARE);
+    const again = moved ? [] : [...new Set([...(last?.again ?? []), ...comes.map((r) => nameOf(r.command))])];
+    after[key] = { since: moved ? now : since, used: moved ? 0 : used, cpu, at: now, again, known: [...known, ...fresh.map((r) => marked(r.command))].slice(-MOST_KNOWN) };
     const idle = now - after[key].since;
-    const limit = tree.some(({ row: r }) => SLEEP.test(r.command)) ? Math.max(ASLEEP_AFTER, minutes * 60) : minutes * 60;
+    const waits = again.length > 0 || tree.some(({ row: r }) => SLEEP.test(r.command));
+    const limit = waits ? Math.max(ASLEEP_AFTER, minutes * 60) : minutes * 60;
     if (alone(row) && row.age >= ORPHAN_AFTER) found.push({ why: 'orphan: its parent is gone', row, tree });
     else if (waitsInLine(tree)) return;
+    else if (idle >= limit && again.length) found.push({ why: `perhaps only repeating: for ${Math.floor(idle / 60)} min it has started nothing new, only ${again.join(', ')} again`, row, tree });
     else if (idle >= limit) found.push({ why: `perhaps stuck: no processor used for ${Math.floor(idle / 60)} min`, row, tree });
     else if (!last && row.age >= limit) unjudged.push({ row, wait: limit });
   };

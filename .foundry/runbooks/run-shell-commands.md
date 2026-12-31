@@ -43,8 +43,8 @@ validator run do not.
 
 **Why 30 minutes.** The slowest full suite measured on this Mac took 7 minutes under load (400 s, 2026-12-31;
 311 s recorded on 2026-12-25). Set the variable for what is really longer: the checks of the app in a
-container (`HEAVY_LIMIT=7200 scripts/heavy.sh desktop/scripts/windows/container.sh <dir>`, the same for
-`linux`), mutation and load runs. (**Unverified:** two hours is an estimate, those were not timed.)
+container (`HEAVY_LIMIT=7200 scripts/heavy.sh desktop/scripts/windows/container.sh <dir> < /dev/null`, the same
+for `linux`), mutation and load runs. (**Unverified:** two hours is an estimate, those were not timed.)
 
 Everyone who should wait in one line must see the same folder. Processes with a different `TMPDIR`
 (a sandbox), or two repositories on one machine, get separate queues: export one `HEAVY_HOME` for all.
@@ -87,7 +87,7 @@ explained in the log by a line that starts with `[heavy]`:
 
 | Exit | What happened | What to do |
 |---|---|---|
-| `124` | it ran for `HEAVY_LIMIT` and was stopped with everything it started | find what it waited for; raise the limit only if it was really working |
+| `124` | it ran for `HEAVY_LIMIT` and was stopped with what it had started (trap 16 says what a stop leaves out) | find what it waited for; raise the limit only if it was really working |
 | `75` | it waited for `HEAVY_WAIT` and never started | `--status` shows who holds the places |
 | `129`, `130`, `143` | the shell that started it is gone, or it got HUP, INT or TERM; its processes ended with it | start it again if it is still wanted |
 | `64`, `73` | wrong use, or an open input that says nothing (nothing ran); a queue folder that cannot be used | read the message: `< /dev/null`, or `HEAVY_STDIN=1` |
@@ -139,6 +139,12 @@ node scripts/stuck-commands.mjs < /dev/null; echo exit $?
 
 Both name a command by its program and script, never by its arguments: they may hold a secret, and this output
 ends in logs. For the whole line, `ps -o command= -p PID`, and do not paste it.
+
+**"Perhaps only repeating"** means that for an hour a command has started only programs that it had already started, and
+used almost no processor: a retry that never succeeds, or a loop that is meant to last. Read which, before you stop it.
+Two limits. A retry whose arguments change each time (the time in its address) is taken for work, like a build, and
+is never reported. In the queue such a loop is not marked at all and ends at `HEAVY_LIMIT`. So a loop of your own gets
+an end when you write it (step 3).
 
 `0`: measured, nothing found. `1`: a line for each orphan or idle command. `2`: could not measure, or
 "not judged yet": idle time needs two looks, so repeat it after five minutes. It never stops anything.
@@ -314,7 +320,9 @@ Check the files it touches (`git -C <path> status --short`) before running it ag
     and ended with exit 0. Fix: do not use it; compare the number of tests with the last run.
 15. **Ending a script lets it go on.** When the command inside `npm test; git push` is ended first, the shell goes on to
     `git push`. `heavy.sh` halts the whole tree before it ends it. By hand, `kill -STOP` the shell first (step 6).
-16. **What "everything it started" leaves out.** A container goes on when its `docker run` is ended: `docker ps`. A
+16. **What a stop leaves out.** At a terminal the command shares the group of the shell or script that called the queue.
+    A child of it that lost its parent is stopped only when nobody else is in that group; otherwise the log names it,
+    `still running, perhaps started by it: <pid>`, and you decide (step 6, "An orphan"). A container goes on when its `docker run` is ended: `docker ps`. A
     daemon that the command started and others now use (Gradle, adb) ends with it: start it outside the queue. Copies
     of `heavy.sh` from before 2026-12-31 in other worktrees share the line and have no limits until they are updated.
 17. **An exit 124 of the command's own** (`timeout` gives it) looks like that of the queue: only the `[heavy]` line
@@ -331,10 +339,10 @@ Check the files it touches (`git -C <path> status --short`) before running it ag
 
 - 2026-12-31 - Limits, stopping with the whole tree, refused silent input and "perhaps stuck" in `heavy.sh`;
   `stuck-commands.mjs`; time limit on every `node --test`; orphans and watchers. Executed: the two scripts and
-  their tests on macOS (bash 5.3 and 3.2) and, `heavy.sh` only, on Linux in a container; the full suite with the
-  time limit, through the queue; the self-test of the watcher; finding and ending an orphan of our own (without the
+  their tests on macOS (bash 5.3 and 3.2) and on Linux in a container; the orphan of trap 16 at a terminal, stopped
+  and only named; the full suite with the time limit, through the queue, on an earlier state of the branch; the self-test of the watcher; finding and ending an orphan of our own (without the
   `STOP` of step 6). **Not verified:** the container checks under `HEAVY_LIMIT=7200`, `sudo` and `ssh` prompts (a
-  plain prompt on the terminal was), trap 16, and what of 2026-12-24 was not verified then, except Linux.
+  plain prompt on the terminal was), the container and the daemon of trap 16, and what of 2026-12-24 was not verified then, except Linux.
 
 - 2026-12-24 - Created, with `scripts/heavy.sh` and its tests. Executed on macOS: the queue and its
   status, the check, `ps` and `lsof` on a throwaway stuck task, stopping it by task id, the shell

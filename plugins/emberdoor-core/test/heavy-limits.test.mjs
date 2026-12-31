@@ -327,7 +327,7 @@ describe('scripts/heavy.sh, the input of the command', { skip }, () => {
 
   test('no input at all, and an empty one that has ended, start the command', () => {
     const q = limits({ HEAVY_LIMIT: '20' });
-    for (const line of ['"$1" "$2" sh -c "cat; exit 7" <&-', ': | "$1" "$2" sh -c "cat; exit 7"']) {
+    for (const line of ['"$1" "$2" sh -c "cat && exit 7" <&-', ': | "$1" "$2" sh -c "cat; exit 7"']) {
       assert.equal(spawnSync(BASH, ['-c', line, 'caller', BASH, SCRIPT], { env: q.env, stdio: 'ignore', timeout: 30_000, killSignal: 'SIGKILL' }).status, 7, line);
     }
   });
@@ -406,6 +406,32 @@ describe('scripts/heavy.sh at a terminal', { skip: noPython }, () => {
       const r = at('hi\\n', 'Password:', 'sh', '-c', `printf "Password:"; read x ${from}; [ "$x" = hi ] && exit 5`, 'asks');
       assert.equal(r.code, 5, r.out);
     }
+  });
+
+  // The shell stays, as a person's does. With `set -m` it gives the queue a group of its own, as at a prompt.
+  const ORPHAN = '(trap "" HUP; sleep 115 </dev/null >/dev/null 2>&1 & echo $! >>"$1/pids"); echo $$ >>"$1/pids"; sleep 116';
+  const under = (mode) => {
+    const q = limits({ HEAVY_LIMIT: '4' });
+    const r = spawnSync('python3', ['-c', PTY, '', 'never', 'bash', '-c', `${mode}; "$@"; c=$?; sleep 1; exit $c`, 'shell', BASH, SCRIPT, 'sh', '-c', ORPHAN, 'orphan', q.home], { env: q.env, encoding: 'utf8', timeout: 40_000, killSignal: 'SIGKILL', stdio: ['ignore', 'pipe', 'pipe'] });
+    return { q, code: Number(r.stdout.split('\n')[0]), out: r.stdout + r.stderr };
+  };
+
+  test('a child that lost its parent ends too when it can only be ours', async () => {
+    const r = under('set -m');
+    assert.equal(r.code, 124, r.out);
+    assert.equal(r.q.pids().length, 2);
+    assert.doesNotMatch(r.out, /still running/);
+    await r.q.none();
+  });
+
+  test('one that another program may have started is named, not stopped and not said to be', () => {
+    const r = under(':');
+    const [orphan] = r.q.pids();
+    assert.equal(r.code, 124, r.out);
+    assert.ok(lives(orphan), 'it was stopped on a guess');
+    assert.match(r.out, new RegExp(`still running, perhaps started by it: ${orphan} \\(sleep 115\\)`));
+    assert.doesNotMatch(r.out, /everything it started/);
+    process.kill(orphan, 'SIGKILL');
   });
 
   test('Ctrl-C ends the command', async () => {
