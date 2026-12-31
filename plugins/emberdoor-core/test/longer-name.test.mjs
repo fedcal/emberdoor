@@ -82,7 +82,7 @@ describe('a longer text that holds the path of a settings file', () => {
   test('a copy of the file is handled in a call of its own', async () => {
     assert.deepEqual(each(A_COPY).filter((c) => refused(c)), []);
     assert.deepEqual(each(['rm D/F.bak && node --test']).filter((c) => !refused(c)), []);
-    assert.match(await ask(each(['rm D/F.bak && node --test'])[0]), /A copy such as `config\.json\.bak`: name it in a call of its own/);
+    assert.match(await ask(each(['rm D/F.bak && node --test'])[0]), /To move or remove a copy such as `config\.json\.bak`, do it in a call of its own/);
   });
   test('other work goes on', () => assert.deepEqual(each(GOES_ON).filter((c) => refused(c)), []));
 });
