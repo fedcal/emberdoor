@@ -1,0 +1,100 @@
+{
+  "schema": "pack.v3",
+  "pack": {
+    "id": "cpp",
+    "kind": "stack",
+    "name": "C and C++",
+    "scope": "A C or C++ project built with CMake or Meson: what Cppcheck reports without building it, and what only a reader can judge.",
+    "lastReviewed": null
+  },
+  "boundary": {
+    "never": [
+      "says that code is correct or secure: it reports what these checks can see",
+      "configures or builds the project, downloads a tool, or changes a file of the project",
+      "calls a file read when Cppcheck could not parse it: an unknown macro or a syntax error is could-not-measure"
+    ],
+    "notCovered": [
+      "Folders named build, third_party, vendor, external, node_modules and subprojects: they usually hold generated or foreign code",
+      "clang-tidy and the warnings of the compiler: both need the compile commands of a configured build",
+      "Defects that show only while the program runs: run the tests with the address and undefined-behaviour sanitizers",
+      "MISRA and CERT rules"
+    ]
+  },
+  "stack": {
+    "detect": { "stacks": ["cpp"] },
+    "verify": [
+      { "kind": "build", "command": "cmake --build build", "needs": [{ "kind": "glob", "target": "CMakeLists.txt" }] },
+      { "kind": "build", "command": "meson compile -C build", "needs": [{ "kind": "glob", "target": "meson.build" }] },
+      { "kind": "test", "command": "ctest --test-dir build --output-on-failure", "needs": [{ "kind": "glob", "target": "CMakeLists.txt" }] },
+      { "kind": "test", "command": "meson test -C build", "needs": [{ "kind": "glob", "target": "meson.build" }] },
+      { "kind": "lint", "command": "cppcheck --enable=warning,performance,portability --inline-suppr ." }
+    ],
+    "lifecycle": [],
+    "checks": [],
+    "tools": [
+      {
+        "id": "cppcheck",
+        "title": "Cppcheck reports a defect",
+        "from": "path",
+        "name": "cppcheck",
+        "args": [
+          "--enable=warning,performance,portability", "--inline-suppr", "--error-exitcode=1",
+          "-ibuild", "-ithird_party", "-ivendor", "-iexternal", "-inode_modules", "-isubprojects", "."
+        ],
+        "exit": { "clean": [0], "findings": [1] },
+        "output": {
+          "format": "lines",
+          "stream": "stderr",
+          "pattern": "^(?<file>\\S.*?):(?<line>\\d+):\\d+: (?<severity>error|warning|performance|portability): (?:inconclusive: ?)?(?<message>.+) \\[(?!(?:unknownMacro|syntaxError|internalError|internalAstError|cppcheckError)\\])(?<code>\\w+)\\]$",
+          "looked": "^Checking .+ \\.\\.\\.$",
+          "stopped": "\\[(?:unknownMacro|syntaxError|internalError|internalAstError|cppcheckError)\\]$",
+          "severities": [{ "said": "error", "severity": "high" }, { "said": "warning", "severity": "medium" }, { "said": "*", "severity": "low" }]
+        },
+        "failureMode": "The program reads or writes memory it does not own, leaks it, or relies on behaviour the language does not define: it can work on one machine and fail, or be taken over, on another.",
+        "source": { "title": "Cppcheck manual", "url": "https://cppcheck.sourceforge.io/manual.html", "checkedOn": "2026-12-31" }
+      }
+    ],
+    "reading": [
+      {
+        "id": "unchecked-copy",
+        "title": "Data from outside is copied without comparing the sizes",
+        "severity": "high",
+        "look": "strcpy, strcat, sprintf, gets, scanf with %s, memcpy and hand-written loops, where the length comes from the input. Cppcheck finds them only when both sizes are known in the source.",
+        "failureMode": "A longer input than expected overwrites what lies after the buffer; with input made for it, the attacker's code runs.",
+        "source": { "title": "CWE-120: buffer copy without checking size of input", "url": "https://cwe.mitre.org/data/definitions/120.html", "checkedOn": "2026-12-31" }
+      },
+      {
+        "id": "size-arithmetic",
+        "title": "A size is computed and can wrap round",
+        "severity": "high",
+        "look": "Products and sums that become an allocation size, an index or a loop limit, such as malloc(n * size), and a signed value turned into size_t.",
+        "failureMode": "The result wraps round to a small number, the allocation is too short, and the write that follows goes past its end.",
+        "source": { "title": "CWE-190: integer overflow or wraparound", "url": "https://cwe.mitre.org/data/definitions/190.html", "checkedOn": "2026-12-31" }
+      },
+      {
+        "id": "freed-memory",
+        "title": "Memory is used after somebody else freed it",
+        "severity": "high",
+        "look": "Who owns each raw pointer that is kept: callbacks that outlive their object, references and iterators into a container that grows, a string_view or span of a temporary, a lambda that captures by reference and runs later.",
+        "failureMode": "The memory already belongs to something else: the program reads the wrong data, or writes over it, long after the mistake.",
+        "source": { "title": "CWE-416: use after free", "url": "https://cwe.mitre.org/data/definitions/416.html", "checkedOn": "2026-12-31" }
+      },
+      {
+        "id": "format-from-outside",
+        "title": "A format string comes from outside",
+        "severity": "high",
+        "look": "printf, fprintf, syslog and logging helpers built on them, called with a variable as the format, including a text that was translated or read from a file.",
+        "failureMode": "Whoever writes the text reads or writes the memory of the process through its conversion marks.",
+        "source": { "title": "CWE-134: use of externally-controlled format string", "url": "https://cwe.mitre.org/data/definitions/134.html", "checkedOn": "2026-12-31" }
+      },
+      {
+        "id": "base-destructor",
+        "title": "An object is deleted through a base class with no virtual destructor",
+        "severity": "medium",
+        "look": "Classes with virtual functions that other classes derive from: the destructor of the base is public and virtual, or protected and not virtual.",
+        "failureMode": "Only the part of the base is destroyed, or the behaviour is not defined at all: files and locks of the derived object stay open.",
+        "source": { "title": "C++ Core Guidelines, C.35", "url": "https://isocpp.github.io/CppCoreGuidelines/CppCoreGuidelines", "checkedOn": "2026-12-31" }
+      }
+    ]
+  }
+}
