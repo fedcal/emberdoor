@@ -31,7 +31,7 @@ export const OWN_AGENTS = Object.freeze({
   dev: [
     'accessibility-engineer', 'angular-engineer', 'appsec-reviewer', 'database-architect', 'domain-modeler',
     'fastapi-engineer', 'frontend-performance-engineer', 'identity-engineer', 'integration-architect',
-    'landscape-architect', 'migration-engineer', 'persistence-engineer', 'protocol-engineer', 'python-engineer',
+    'landscape-architect', 'migration-engineer', 'persistence-engineer', 'protocol-engineer', 'python-engineer', 'react-next-engineer',
     'security-architect', 'service-versioning-engineer', 'solution-architect', 'spring-engineer',
     'supply-chain-guardian', 'typescript-engineer', 'ux-architect',
   ],
@@ -49,6 +49,9 @@ export const OWN_AGENTS = Object.freeze({
   ],
   marketing: [
     'content-editor',
+  ],
+  mobile: [
+    'mobile-engineer',
   ],
   ops: [
     'cloud-architect', 'container-engineer', 'iac-engineer', 'kubernetes-engineer', 'pipeline-engineer',

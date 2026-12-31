@@ -163,10 +163,10 @@ emberdoor tokens --budget
 
 Misura due cose e confronta ciascuna con un tetto:
 
-| Cifra | Tetto | Misurata il 2026-12-25 | Esito |
+| Cifra | Tetto | Misurata il 2026-12-31 | Esito |
 |---|---:|---:|---|
-| **Fissa**: nomi e descrizioni di ogni agente e skill, più il testo di avvio, una volta per sessione | 5.000 | circa 30.600 con tutti i 32 plugin; circa 1.370 con il solo `emberdoor-core` | **oltre di circa 25.600** con tutto abilitato; entro il tetto con il solo kernel |
-| **Richiamo**: ciò che si aggiunge a un prompt a cui nessun fatto registrato risponde | 150 | circa 127, media di 20 prompt fissi sui 44 fatti di questo repository (534 con il punteggio di 0.3.7) | entro il tetto |
+| **Fissa**: nomi e descrizioni di ogni agente e skill, più il testo di avvio, una volta per sessione | 5.000 | circa 31.100 con tutti i 32 plugin; circa 1.370 con il solo `emberdoor-core` | **oltre di circa 26.100** con tutto abilitato; entro il tetto con il solo kernel |
+| **Richiamo**: ciò che si aggiunge a un prompt a cui nessun fatto registrato risponde | 150 | circa 131, media di 20 prompt fissi sui 45 fatti di questo repository (534 con il punteggio di 0.3.7) | entro il tetto |
 
 Il codice di uscita è `0` entro entrambi i tetti, `1` oltre uno dei due, `2` quando una cifra non si è potuta misurare. Di
 norma si contano tutti i plugin trovati; `--enabled` conta solo quelli abilitati nelle tue impostazioni e `--json` stampa
@@ -178,7 +178,7 @@ lì il superamento è un avviso, non un errore.
 
 | Plugin | Stima di Claude Code | `emberdoor tokens --budget` |
 |---|---:|---:|
-| `emberdoor-dev` | 6.713 | 5.847 |
+| `emberdoor-dev` | 6.713 | 6.008 |
 | `emberdoor-pmo` | 3.694 | 2.819 |
 | `emberdoor-growth` | 3.266 | 2.731 |
 | `emberdoor-legal` | 1.853 | 1.719 |
@@ -198,6 +198,7 @@ lì il superamento è un avviso, non un errore.
 | `emberdoor-accounting` | 496 | 412 |
 | `emberdoor-workflow` | 452 | 358 |
 | `emberdoor-infra` | 369 | 281 |
+| `emberdoor-mobile` | 329 | 260 |
 | `emberdoor-platforms` | 325 | 256 |
 | `emberdoor-people` | 320 | 244 |
 | `emberdoor-deals` | 255 | 214 |
@@ -209,13 +210,13 @@ lì il superamento è un avviso, non un errore.
 | `emberdoor-delivery` | 176 | 137 |
 | `emberdoor-support` | 160 | 130 |
 | `emberdoor-office` | 146 | 117 |
-| **Tutti i 32 plugin** | **36.972** | **30.561** |
+| **Tutti i 32 plugin** | **37.301** | **31.069** |
 
-*Metodo.* 2026-12-25, Emberdoor 0.3.7 più le modifiche non ancora rilasciate, Claude Code 2.1.358 su macOS. La prima colonna è la riga `Always-on` di
+*Metodo.* 2026-12-31, Emberdoor 0.3.10 più le modifiche non ancora rilasciate, Claude Code 2.1.358 su macOS. La prima colonna è la riga `Always-on` di
 `claude --plugin-dir plugins/<nome> plugin details <nome>`; la seconda conta nomi, `description` e `when_to_use` a quattro
 caratteri per token. Sono entrambe **stime**: i token fatturati di una sessione reale **non sono stati misurati**. Una
 sessione può anche portarne meno: Claude Code [accorcia l'elenco delle skill](https://code.claude.com/docs/en/skills#skill-descriptions-are-cut-short)
-quando supera l'1% della finestra di contesto del modello. Nomi e schemi degli strumenti MCP non sono in nessuna delle due colonne.
+quando supera l'1% della finestra di contesto del modello. Nomi e schemi degli strumenti MCP non sono in nessuna delle due colonne. La cifra di `emberdoor-mobile` nella prima colonna è stata letta il 2026-12-31; le altre sono quelle del 2026-12-25, e sette di queste sono state rilette senza differenze.
 
 ## Che cosa viene registrato
 

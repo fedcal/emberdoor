@@ -6,7 +6,8 @@
 // Node standard library only.
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { dirname, join, relative, resolve } from 'node:path';
-import { fileURLToPath, pathToFileURL } from 'node:url';
+import { fileURLToPath } from 'node:url';
+import { startedDirectly } from '../../scripts/lib/entry.mjs';
 
 export const LINES = {
   en: { words: 'Created by', href: 'https://federicocalo.dev/en/' },
@@ -46,7 +47,7 @@ export function checkFooter(dist) {
   return { pages, missing };
 }
 
-if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href) {
+if (startedDirectly(import.meta.url)) {
   const dist = resolve(process.argv[2] ?? join(dirname(fileURLToPath(import.meta.url)), '..', 'dist'));
   const { pages, missing } = existsSync(dist) ? checkFooter(dist) : { pages: { en: 0, it: 0 }, missing: [] };
   if (!pages.en || !pages.it) {

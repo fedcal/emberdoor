@@ -157,10 +157,10 @@ emberdoor tokens --budget
 
 It measures two things and compares each with a ceiling:
 
-| Figure | Ceiling | Measured on 2026-12-25 | Verdict |
+| Figure | Ceiling | Measured on 2026-12-31 | Verdict |
 |---|---:|---:|---|
-| **Eager**: names and descriptions of every agent and skill, plus the session-start text, once per session | 5,000 | about 30,600 with all 32 plugins; about 1,370 with `emberdoor-core` alone | **over by about 25,600** with everything enabled; within with the kernel alone |
-| **Recall**: what is added to a prompt that no recorded fact answers | 150 | about 127, the mean of 20 fixed prompts against this repository's 44 facts (534 with the scoring of 0.3.7) | within |
+| **Eager**: names and descriptions of every agent and skill, plus the session-start text, once per session | 5,000 | about 31,100 with all 32 plugins; about 1,370 with `emberdoor-core` alone | **over by about 26,100** with everything enabled; within with the kernel alone |
+| **Recall**: what is added to a prompt that no recorded fact answers | 150 | about 131, the mean of 20 fixed prompts against this repository's 45 facts (534 with the scoring of 0.3.7) | within |
 
 The exit code is `0` within both ceilings, `1` over one, `2` when a figure could not be measured. By default every
 plugin found is counted; `--enabled` counts only the plugins your settings enable, and `--json` prints the figures as
@@ -172,7 +172,7 @@ warning there, not a failure.
 
 | Plugin | Claude Code's own estimate | `emberdoor tokens --budget` |
 |---|---:|---:|
-| `emberdoor-dev` | 6,713 | 5,847 |
+| `emberdoor-dev` | 6,713 | 6,008 |
 | `emberdoor-pmo` | 3,694 | 2,819 |
 | `emberdoor-growth` | 3,266 | 2,731 |
 | `emberdoor-legal` | 1,853 | 1,719 |
@@ -192,6 +192,7 @@ warning there, not a failure.
 | `emberdoor-accounting` | 496 | 412 |
 | `emberdoor-workflow` | 452 | 358 |
 | `emberdoor-infra` | 369 | 281 |
+| `emberdoor-mobile` | 329 | 260 |
 | `emberdoor-platforms` | 325 | 256 |
 | `emberdoor-people` | 320 | 244 |
 | `emberdoor-deals` | 255 | 214 |
@@ -203,13 +204,13 @@ warning there, not a failure.
 | `emberdoor-delivery` | 176 | 137 |
 | `emberdoor-support` | 160 | 130 |
 | `emberdoor-office` | 146 | 117 |
-| **All 32 plugins** | **36,972** | **30,561** |
+| **All 32 plugins** | **37,301** | **31,069** |
 
-*Method.* 2026-12-25, Emberdoor 0.3.7 plus the changes not yet released, Claude Code 2.1.358 on macOS. The first column is the `Always-on` line of
+*Method.* 2026-12-31, Emberdoor 0.3.10 plus the changes not yet released, Claude Code 2.1.358 on macOS. The first column is the `Always-on` line of
 `claude --plugin-dir plugins/<name> plugin details <name>`; the second is names, `description` and `when_to_use` at four
 characters per token. Both are **estimates**: the tokens a real session is billed for were **not measured**. A session
 can also carry less: Claude Code [shortens the skill list](https://code.claude.com/docs/en/skills#skill-descriptions-are-cut-short)
-once it passes 1% of the model's context window. MCP tool names and schemas are in neither column.
+once it passes 1% of the model's context window. MCP tool names and schemas are in neither column. The `emberdoor-mobile` figure of the first column was read on 2026-12-31; the others are those of 2026-12-25, seven of them read again with no difference.
 
 ## What is recorded
 

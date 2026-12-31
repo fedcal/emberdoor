@@ -12,7 +12,8 @@
 
 import fs from 'node:fs';
 import { execFileSync } from 'node:child_process';
-import { fileURLToPath, pathToFileURL } from 'node:url';
+import { fileURLToPath } from 'node:url';
+import { startedDirectly } from './lib/entry.mjs';
 
 const FILE = fileURLToPath(new URL('../plugins/emberdoor-dev/references/react-advisories.json', import.meta.url));
 export const PACKAGES = ['next', 'react-server-dom-webpack', 'react-server-dom-parcel', 'react-server-dom-turbopack'];
@@ -70,6 +71,11 @@ export function advisoriesFrom(fetch, previous) {
 const day = (offset) => new Date(Date.now() + offset * 86_400_000).toISOString().slice(0, 10);
 
 function main() {
+  if (process.argv.length > 2) {
+    console.error(`unknown option: ${process.argv[2]} (this script takes none)`);
+    process.exitCode = 2;
+    return;
+  }
   const previous = fs.existsSync(FILE) ? JSON.parse(fs.readFileSync(FILE, 'utf8')).advisories.length : 0;
   const advisories = advisoriesFrom(fetched, previous);
   const head = {
@@ -86,4 +92,4 @@ function main() {
   console.log(`${advisories.length} advisories written to ${FILE}`);
 }
 
-if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) main();
+if (startedDirectly(import.meta.url)) main();
