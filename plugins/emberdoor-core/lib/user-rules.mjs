@@ -158,10 +158,13 @@ export const expired = (rule, on = today()) => typeof rule.expires === 'string' 
 
 /* ---------------------------------------------------------------- matching */
 
-/** A wall clock that starts now. `left()` is the time that is left of `limit`, in milliseconds. */
+/**
+ * A wall clock that starts now. `left()` is the time that is left of `limit`, in WHOLE milliseconds: a pattern cannot be
+ * given less than one, so with a part of one left nothing runs any more, and every reader of the clock must see 0.
+ */
 export function patternClock(limit = CALL_LIMIT_MS) {
   const started = performance.now();
-  return { left: () => Math.max(0, limit - (performance.now() - started)) };
+  return { left: () => Math.max(0, Math.floor(limit - (performance.now() - started))) };
 }
 
 let context = null;
@@ -173,7 +176,7 @@ const COUNT = new vm.Script('{ const re = new RegExp(source, flags); let n = 0; 
  * an answer.
  */
 export function countMatches(rule, text, clock = patternClock()) {
-  const timeout = Math.min(PATTERN_LIMIT_MS, Math.floor(clock.left()));
+  const timeout = Math.min(PATTERN_LIMIT_MS, clock.left());
   if (timeout < 1) return null;
   context ??= vm.createContext(Object.create(null));
   Object.assign(context, { source: rule.pattern, flags: rule.ignoreCase ? 'gim' : 'gm', text: String(text) });

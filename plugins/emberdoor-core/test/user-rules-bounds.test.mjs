@@ -258,6 +258,16 @@ describe('the commands', () => {
     assert.deepEqual([seen.code, seen.status], [2, 'could-not-measure']);
   });
 
+  test('the last part of a millisecond is no time: what is not run then is no finding', (t) => {
+    let now = 0;
+    t.mock.method(performance, 'now', () => now);
+    const clock = patternClock(5000);
+    now = 4999.6; // where a pattern stopped by the last whole millisecond can leave the clock
+    assert.equal(clock.left(), 0);
+    const seen = checkRules({ state: 'ok', rules: SLOW_RULES, problems: [], mode: null }, undefined, clock);
+    assert.deepEqual([seen.code, seen.findings], [2, []]);
+  });
+
   test('gates report --rules on a file that cannot be read exits 2 and says so', () => {
     const root = project([GENERATED]);
     fs.mkdirSync(path.join(root, '.emberdoor', 'metrics'), { recursive: true });
