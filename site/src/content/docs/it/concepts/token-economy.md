@@ -210,14 +210,15 @@ lì il superamento è un avviso, non un errore.
 | `emberdoor-sales` | 234 | 197 |
 | `emberdoor-tax` | 244 | 194 |
 | `emberdoor-service` | 193 | 166 |
+| `emberdoor-graph` | 182 | 142 |
 | `emberdoor-games` | 179 | 141 |
 | `emberdoor-standards` | 171 | 138 |
 | `emberdoor-delivery` | 176 | 137 |
 | `emberdoor-support` | 160 | 130 |
 | `emberdoor-office` | 146 | 117 |
-| **Tutti i 31 plugin** | **36.972** | **30.561** |
+| **Tutti i 32 plugin** | **37.154** | **30.703** |
 
-*Metodo.* 2026-12-25, Emberdoor 0.3.7 più le modifiche non ancora rilasciate, Claude Code 2.1.358 su macOS. La prima colonna è la riga `Always-on` di
+*Metodo.* 2026-12-25, Emberdoor 0.3.7 più le modifiche non ancora rilasciate, Claude Code 2.1.358 su macOS; la riga di `emberdoor-graph` è stata misurata il 2026-12-31 con 0.3.9 ed è nel totale. La prima colonna è la riga `Always-on` di
 `claude --plugin-dir plugins/<nome> plugin details <nome>`; la seconda conta nomi, `description` e `when_to_use` a quattro
 caratteri per token. Sono entrambe **stime**: i token fatturati di una sessione reale **non sono stati misurati**. Una
 sessione può anche portarne meno: Claude Code [accorcia l'elenco delle skill](https://code.claude.com/docs/en/skills#skill-descriptions-are-cut-short)

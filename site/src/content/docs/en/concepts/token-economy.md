@@ -204,14 +204,15 @@ warning there, not a failure.
 | `emberdoor-sales` | 234 | 197 |
 | `emberdoor-tax` | 244 | 194 |
 | `emberdoor-service` | 193 | 166 |
+| `emberdoor-graph` | 182 | 142 |
 | `emberdoor-games` | 179 | 141 |
 | `emberdoor-standards` | 171 | 138 |
 | `emberdoor-delivery` | 176 | 137 |
 | `emberdoor-support` | 160 | 130 |
 | `emberdoor-office` | 146 | 117 |
-| **All 31 plugins** | **36,972** | **30,561** |
+| **All 32 plugins** | **37,154** | **30,703** |
 
-*Method.* 2026-12-25, Emberdoor 0.3.7 plus the changes not yet released, Claude Code 2.1.358 on macOS. The first column is the `Always-on` line of
+*Method.* 2026-12-25, Emberdoor 0.3.7 plus the changes not yet released, Claude Code 2.1.358 on macOS; the row of `emberdoor-graph` was measured on 2026-12-31 with 0.3.9 and is in the total. The first column is the `Always-on` line of
 `claude --plugin-dir plugins/<name> plugin details <name>`; the second is names, `description` and `when_to_use` at four
 characters per token. Both are **estimates**: the tokens a real session is billed for were **not measured**. A session
 can also carry less: Claude Code [shortens the skill list](https://code.claude.com/docs/en/skills#skill-descriptions-are-cut-short)
