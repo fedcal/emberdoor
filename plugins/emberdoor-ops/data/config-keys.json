@@ -1,0 +1,11 @@
+{
+  "_comment": "The .emberdoor/config.json keys this plugin reads.",
+  "namespace": "migration",
+  "keys": {
+    "rehearsal": {
+      "type": "object",
+      "readBy": ["scripts/check-cutover.mjs"],
+      "description": "maxAgeDays: how many days old the rehearsal of a cut-over may be. No default."
+    }
+  }
+}

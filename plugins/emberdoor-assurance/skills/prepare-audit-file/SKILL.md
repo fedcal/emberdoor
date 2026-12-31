@@ -66,6 +66,12 @@ Close with the boundary sentence and the notices the command prints. If the pers
 write it as a file and run `emberdoor.mjs notice stamp <file> --acts audit-opinion,assurance-report`, then
 `emberdoor.mjs notice check` with the same acts.
 
+## Hand the file over
+
+When the work was prepared as `workpaper.v1` records, one command copies them with their inputs into a folder with an index,
+and another shows later whether anything in it changed. Both ship with the kernel: `/emberdoor-core:contracts` gives them
+(`evidence-pack.mjs`). The person delivers the folder.
+
 ## What this does not do
 
 - It does not judge whether a document is right or sufficient. The examiner does.

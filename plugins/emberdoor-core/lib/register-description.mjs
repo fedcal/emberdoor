@@ -37,7 +37,9 @@ const TYPE_KEYS = {
 };
 /**
  * For each rule kind: the keys it needs, then the keys it may have. `permission: true` says that the date
- * ends something a person allowed: once it has passed today, no --on brings it back.
+ * ends something a person allowed: once it has passed today, no --on brings it back. Any rule may have
+ * `advice: true`: it is printed and changes no exit code. A rule added to a register that people already
+ * fill starts so, and fails from the next minor release.
  */
 export const RULE_KEYS = Object.freeze({
   need: [['when', 'fields'], []],
@@ -165,9 +167,10 @@ function ruleProblems(at, r, d, known) {
   if (!isObject(r) || !Object.hasOwn(RULE_KEYS, r.kind)) return [`${at}.kind must be one of ${Object.keys(RULE_KEYS).join(', ')}`];
   const [need, may] = RULE_KEYS[r.kind];
   const out = need.filter((k) => r[k] === undefined).map((k) => `${at} needs "${k}"`);
-  const extra = unknownKeys(r, ['id', 'kind', 'why', ...need, ...may]);
+  const extra = unknownKeys(r, ['id', 'kind', 'why', 'advice', ...need, ...may]);
   if (extra.length) out.push(`${at} does not take ${extra.join(', ')} for kind ${r.kind}`);
   if (!ID.test(r.id ?? '')) out.push(`${at}.id must be kebab-case`);
+  if (r.advice !== undefined && r.advice !== true) out.push(`${at}.advice is true, or left out`);
   if (!isFilled(r.why)) out.push(`${at}.why must be the sentence the person reads`);
   if (out.length) return out;
   for (const k of ['fields', 'by']) {

@@ -73,7 +73,7 @@
     },
     "factSource": {
       "type": "source",
-      "about": "Where product and edition were read, and the day."
+      "about": "Where product and edition were read, and the day: the vendor's page, or the page of your own tenant that shows them."
     }
   },
   "rules": [
@@ -84,6 +84,20 @@
         "family": "not-known"
       },
       "why": "The platform is not identified: nothing about it may be assumed."
+    },
+    {
+      "id": "vendor-fact-without-source",
+      "kind": "need",
+      "when": {
+        "family": {
+          "not": "not-known"
+        }
+      },
+      "fields": [
+        "factSource"
+      ],
+      "advice": true,
+      "why": "Product and edition are facts of the vendor. Add to the row: \"factSource\": { \"title\": \"<the page>\", \"url\": \"https://...\", \"checkedOn\": \"YYYY-MM-DD\" }. From the next minor release a row without it is a finding."
     },
     {
       "id": "no-authorisation-for-client-tenant",
@@ -118,7 +132,12 @@
       "purpose": "test",
       "tenantOwner": "Example Company",
       "tenantIsMine": true,
-      "exportTool": "the export command your team uses"
+      "exportTool": "the export command your team uses",
+      "factSource": {
+        "title": "Example page",
+        "url": "https://example.com/edition",
+        "checkedOn": "2026-12-24"
+      }
     }
   ]
 }

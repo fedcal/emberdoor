@@ -313,6 +313,14 @@ agents are all in place.
   conclusion, and it never chooses a sample.
 - **Platforms** (`emberdoor-platforms`). It never states what a vendor's licence, roadmap or support
   terms are without a dated source you can open. It does not sign in to a tenant.
+- **Risk** (`emberdoor-risk`). It never says that you comply, that a person committed an act, or that a
+  figure of a model is an actuarial or regulatory one.
+- **Deals** (`emberdoor-deals`). It never gives a valuation others can rely on, a fairness opinion or
+  investment advice, and it never negotiates.
+- **Technology** (`emberdoor-dev`, `emberdoor-data`). It never says that a migration is safe: a disposition is a
+  recommendation with its evidence, and a check compares only what was recorded.
+- **Research** (`emberdoor-research`). It never lets an answer made by a model into a figure about people, and
+  never copies a participant's answer into a report.
 
 These lines are instructions given to the agents, not a gate, so a person still checks the output.
 

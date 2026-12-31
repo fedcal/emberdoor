@@ -10,7 +10,7 @@ import { after, test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 
 import { RULE_KEYS, descriptionProblems } from '../lib/register-description.mjs';
-import { checkRegister, checkRows, loadDescriptions, readRows, today } from '../lib/registers.mjs';
+import { checkExample, checkRegister, checkRows, loadDescriptions, readRows, today } from '../lib/registers.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const FIXTURES = path.join(HERE, 'fixtures', 'registers');
@@ -305,3 +305,23 @@ test('too many files to look through is not a pass', async () => {
 });
 
 test('today is the day where the person is', () => assert.equal(today(new Date(2026, 11, 25, 0, 30)), '2026-12-25'));
+
+test('a rule that is advice is told and changes no result; the example of a register must follow it all the same', () => {
+  const rule = { kind: 'need', when: { kind: 'a' }, fields: ['page'] };
+  const fields = { kind: { type: 'text' }, page: { type: 'text' } };
+  const d = desc(fields, [{ ...rule, advice: true }]);
+  const r = run(d, [{ id: 'one', kind: 'a' }]);
+  assert.equal(r.code, 0);
+  assert.deepEqual([r.findings.length, r.advice.length, r.advice[0].rule], [0, 1, 'rule-a']);
+  assert.equal(run(d, [{ id: 'one', kind: 'b' }]).advice, undefined);
+  assert.equal(run(desc(fields, [rule]), [{ id: 'one', kind: 'a' }]).code, 1);
+  assert.equal(checkExample({ ...d, example: [{ id: 'x', kind: 'a' }] }).length, 1);
+  assert.match(descriptionProblems({ ...d, rules: [{ ...d.rules[0], advice: 'yes' }] }).join(), /advice/);
+  const [plugins, root] = [temp(), temp()];
+  put(plugins, 'one/.claude-plugin/plugin.json', { name: 'one' });
+  put(plugins, 'one/registers/sample.json', d);
+  put(root, '.emberdoor/registers/sample.json', { register: 'sample', rows: [{ id: 'one', kind: 'a' }] });
+  const cli = spawnSync(process.execPath, [CLI, 'register', 'check', 'sample', '--plugins-dir', plugins], { cwd: root, encoding: 'utf8', env: { ...process.env, EMBERDOOR_PROJECT_DIR: root } });
+  assert.equal(cli.status, 0, cli.stderr);
+  assert.match(cli.stdout, /advice, not a finding yet: .*rule-a/);
+});

@@ -1,0 +1,24 @@
+{
+  "format": "register.1",
+  "id": "data-residency",
+  "title": "Data residency register",
+  "purpose": "Where is each class of our data stored and processed, by whom, and under which legal entity?",
+  "boundary": "A clean check says each row is complete and still inside its review day. It does not say that the provider keeps the data there, or that a law is met.",
+  "requirements": ["REQ-CONS-TECH-004"],
+  "fields": {
+    "dataClass": {"type": "text", "about": "The class of data, for example \"customer orders\".", "required": true},
+    "use": {"type": "choice", "about": "What happens to it there.", "required": true, "values": ["stored", "processed", "both"]},
+    "provider": {"type": "text", "about": "Who runs the place.", "required": true},
+    "legalEntity": {"type": "text", "about": "The company you have the contract with, as the contract writes it.", "required": true},
+    "region": {"type": "text", "about": "The region, as the provider writes it, for example eu-west-1.", "required": true},
+    "source": {"type": "evidence", "about": "The contract, the console export or the infrastructure file that shows it.", "required": true},
+    "owner": {"type": "person", "about": "Who answers for this row.", "required": true},
+    "reviewBy": {"type": "date", "about": "The day you will look at it again.", "required": true}
+  },
+  "rules": [
+    {"id": "review-overdue", "kind": "due", "field": "reviewBy", "why": "The day you set to look at this again has passed."}
+  ],
+  "example": [
+    {"id": "orders-main", "dataClass": "Customer orders", "use": "both", "provider": "Example Cloud", "legalEntity": "Example Cloud Ireland Ltd", "region": "eu-west-1", "source": "infra/main.tf", "owner": "Ada Example", "reviewBy": "2099-01-31"}
+  ]
+}

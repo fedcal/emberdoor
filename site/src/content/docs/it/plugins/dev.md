@@ -245,6 +245,43 @@ Un limite più basso di quello predefinito richiede la registrazione di chi l'ha
 
 `/emberdoor-dev:design-palette` mostra le opzioni con i loro numeri e scrive i file solo dopo la tua scelta. `/emberdoor-dev:apply-visual-style` affianca allo stile un'opzione semplice e aspetta che tu scelga.
 
+## Un'applicazione ereditata
+
+`/emberdoor-dev:assess-legacy` dà una sola risposta, da `keep` a `retire`, con le sue prove, e registra come si comporta il codice prima
+che cambi.
+
+```bash
+node <plugin>/scripts/check-modernisation.mjs assessment review.json --app services/orders
+node <plugin>/scripts/check-modernisation.mjs baseline plan.json --runs runs.json
+```
+
+Il primo trova le prove che non indicano nulla e una riscrittura scelta con meno di due alternative. Il secondo trova il lavoro
+iniziato prima di registrare il vecchio comportamento, e una registrazione fatta su un'altra storia del repository. Non dice mai che
+una migrazione è sicura.
+
+## Dove stanno i tuoi dati
+
+Il registro `data-residency` dice dove ogni classe di dati è conservata ed elaborata. `check-residency.mjs` lo confronta, insieme alle
+regioni scritte nei file Terraform, Bicep, TOML e YAML, con quelle che accetti in `architecture.residency.allowedRegions`. È una regola
+tua, non un'affermazione su una legge.
+
+## Codice vecchio e codice nuovo
+
+`/emberdoor-dev:prove-same-behaviour` li esegue sugli stessi dati registrati, prima di sostituire l'uno con l'altro.
+
+```bash
+node <plugin>/scripts/compare-behaviour.mjs comparison.json
+```
+
+Esce con `0` quando ogni caso è uguale o una persona, per nome, ne ha accettato la differenza, con `1` quando un caso è diverso o
+manca, con `2` senza dati registrati o senza un risultato del codice vecchio. I campi esclusi sono elencati con il motivo. Esegue i
+comandi che hai scritto nel file.
+
+## Il tuo computer, da un rapporto salvato da te
+
+`node <plugin>/scripts/check-workstation.mjs --report report.json --policy policy.json` confronta le impostazioni salvate con quelle
+che vuoi. Non esegue comandi, non invia nulla e non guarda mai il computer.
+
 ## Hook
 
 <!-- gen:hooks:start -->

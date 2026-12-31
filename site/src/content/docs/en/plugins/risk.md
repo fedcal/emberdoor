@@ -35,6 +35,9 @@ owner, the control and what shows that the control runs. A rule with no control 
 control with nothing to show. Whether a rule applies is answered by a person, by name. Due dates stay in
 the one obligations calendar, which [emberdoor-core](/en/plugins/core/) ships.
 
+The skill also asks in which countries you work, and names each one for which no pack is installed as not covered. It never uses the
+pack of another country in its place.
+
 This is not legal advice, and a clean check never means that you comply.
 
 ## What must keep running
@@ -48,6 +51,38 @@ is no default:
 ```
 
 Until you write a number the check answers 2. The 180 above only shows the shape.
+
+## Do the payment checks work
+
+Skill `/emberdoor-risk:keep-screening-rules`, list `financial-crime-rules`. Each rule in the code that stops or marks a payment is
+tied to its obligation, to the person who chose its limit and to a test. A rule with no passed test is a finding. A
+person decides whether such obligations apply to you.
+
+## When something may be wrong with money or records
+
+Skill `/emberdoor-risk:open-investigation-file`, list `investigation-findings`. It keeps apart what was alleged, what was collected and
+what was found.
+
+```bash
+node <plugin>/scripts/evidence-log.mjs add <case folder> <file> --collector "<person>" --source "<where from>"
+node <plugin>/scripts/evidence-log.mjs check <case folder> --last <fingerprint>
+```
+
+Each line of the log holds the fingerprint of the line before it, so a changed file shows, and a changed line too, except the last.
+Whoever can write to the folder can also rebuild the whole log. So note the last fingerprint somewhere else each time you add a file,
+and give it to `check`: without it the answer is 2, not measured. A file that nobody logged is named. A finding needs an attempt to refute it,
+and a row with personal data needs a person's decision before it leaves.
+
+## Can we trust this model
+
+Skill `/emberdoor-risk:review-quant-model`, list `model-assumptions`. Each assumption has a source, or a person and a reason.
+`check-model-runs.mjs` compares two runs with the same seed and inputs. Somebody who did not build the model computes the
+result again by another route.
+
+## What it never does
+
+It never says that you comply, that a person committed an act, or that a figure of a model is an actuarial or regulatory
+one. These are instructions to the agents, and a person still reads the result.
 
 ## Enable it
 
@@ -110,4 +145,3 @@ This plugin registers no hooks.
 - It cannot see a risk, a rule or an activity that nobody wrote down.
 - It does not say that you comply, that a control is enough or that you would recover in time.
 - It does not multiply or rank: the skill shows probability times cost, the check does not.
-- The programme file for financial-crime rules, the investigation file and the model registers are not built yet.

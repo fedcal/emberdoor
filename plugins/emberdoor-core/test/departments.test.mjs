@@ -28,13 +28,32 @@ test('a missing plugin, a missing row, a plan with no milestone and an unknown c
   assert.match(withRows([{ ...core, emits: ['nothing.v9'] }, ...rest]).join(), /the contract nothing\.v9, which does not exist/);
 });
 
+test('the asset validator reads the same problems, so a department with no host plugin fails it', () => {
+  const source = fs.readFileSync(new URL('../../../scripts/validate-assets.mjs', import.meta.url), 'utf8');
+  assert.match(source, /for \(const problem of directory\(\{ root: ROOT, pluginsDir: PLUGINS, enabled: null, source: true \}\)\.problems\) err\(/);
+});
+
 test('a role agent that does not exist, or has no reason, is named', () => {
   const [core, ...rest] = doc.departments;
-  const roles = (list) => withRows([{ ...core, roles: list }, ...rest]).join('\n');
+  const roles = (list) => withRows([{ ...core, roles: [...core.roles, ...list] }, ...rest]).join('\n');
   assert.match(roles([{ agent: `emberdoor-core:${'nobody'}`, reason: 'r' }]), /names the role agent \S+:nobody, and there is no such agent/);
   assert.match(roles([{ agent: 'emberdoor-core:context-broker', reason: ' ' }]), /emberdoor-core:context-broker with no reason/);
   assert.match(roles([{ agent: 'context-broker', reason: 'r' }]), /is not written plugin:name/);
   assert.equal(roles([{ agent: 'emberdoor-core:context-broker', reason: 'r' }]), '');
+});
+
+test('an agent that no department gives a reason to exist is named, and so are two with the same reason', () => {
+  const change = (fn) => withRows(doc.departments.map((r) => ({ ...r, ...(r.roles ? { roles: fn(r.roles) } : {}) })));
+  assert.deepEqual(change((roles) => roles), []);
+  assert.deepEqual(change((roles) => roles.filter((r) => r.agent !== 'emberdoor-dev:spring-engineer')), ['the agent emberdoor-dev:spring-engineer has no reason: give it a row in the roles of a department']);
+  const [a, b] = doc.departments.find((r) => r.id === 'emberdoor-ops').roles;
+  assert.match(change((roles) => roles.map((r) => (r.agent === b.agent ? { ...r, reason: `${a.reason.toUpperCase()} ` } : r))).join(), /have the same reason/);
+  for (const r of doc.departments.flatMap((d) => d.roles ?? [])) assert.ok(r.reason.length <= 200, r.agent);
+});
+
+test('the research desk is the three agents the requirement names, and no new one', () => {
+  const desk = doc.departments.find((r) => r.id === 'emberdoor-research').roles.filter((r) => r.reason.startsWith('Research desk:')).map((r) => r.agent.split(':')[1]).sort();
+  assert.deepEqual(desk, ['domain-researcher', 'evidence-verifier', 'tech-scout']);
 });
 
 test('a project adds its own department and cannot redefine one of ours', () => {

@@ -34,6 +34,13 @@ Replace every example row and keep none.
 One row per shortcut the team knows about. `hoursPerMonth` is an estimate: `basis` says where it comes from.
 Then `emberdoor.mjs register check tech-debt`.
 
+## Where data live
+
+One row of `data-residency` per class of data and place, with the company you have the contract with. The user sets the regions
+they accept in `architecture.residency.allowedRegions`. Then `emberdoor.mjs register check data-residency` and
+`node "${CLAUDE_PLUGIN_ROOT}/scripts/check-residency.mjs"`, which also reads the infrastructure files. It compares with the user's own
+policy: never call the result a legal one.
+
 ## Read the result
 
 | Exit | Meaning | What to do |

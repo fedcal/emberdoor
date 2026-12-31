@@ -67,10 +67,11 @@ function toCsv(d) {
 }
 
 function render(r) {
-  const out = r.findings.map((f) => {
+  const line = (f) => {
     const at = f.line ? `:${f.line}` : f.row ? ` row ${f.row}` : '';
     return `${r.file}${at}  ${f.id ?? '(whole register)'}  ${f.field ?? ''}  ${f.rule}: ${f.message}${f.why ? `. ${f.why}` : ''}`;
-  });
+  };
+  const out = [...r.findings.map(line), ...(r.advice ?? []).map((f) => `advice, not a finding yet: ${line(f)}`)];
   out.push(...r.unmeasured.map((u) => `could not measure: ${u}`));
   if (r.on && r.on !== today()) out.push(`judged as if it were ${r.on}, not today`);
   if (r.emptyBecause) out.push(`empty because: ${r.emptyBecause}`);

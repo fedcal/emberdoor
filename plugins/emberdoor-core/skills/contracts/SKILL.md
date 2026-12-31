@@ -38,6 +38,9 @@ not "some markdown" — it is a named, versioned, machine-checkable artifact.
 | `environment.v1` | one environment inside `tenant.v1`; never a file of its own |
 | `signal.v1` | a consequence for another domain, as a question for its owner; at most 3 for one agent in one wave, written as one list under `<agent>.signals`; the agent that runs the wave adds the `disposition`; rules in `lib/signals.mjs` |
 | `change-impact.v1` | the files each department must change because of one deliberate change (a price, a market, a policy); checked by `emberdoor impact check` |
+| `workpaper.v1` | work a department prepared for somebody to read: its input files by fingerprint, its sources, who will read it, and whether a named professional outside Emberdoor reviewed it; the blackboard checks its fields only, so always run `node "${CLAUDE_PLUGIN_ROOT}/scripts/workpaper-verify.mjs" <file> --keep`: it checks the review rules and the files, and keeps the workpaper in git |
+| `evidence-index.v1` | the records some work needs, which of them are there, and who attested one; never a verdict on what they say |
+| `engagement.v1` | what somebody asked for, which named person decides, which departments are on it and its state; only a person accepts, closes or declines it |
 
 Full schemas: `${CLAUDE_PLUGIN_ROOT}/schemas/*.schema.json`.
 
@@ -65,6 +68,20 @@ concrete failure path is speculation, not a finding. Fix the content, not the sc
 2. Make required fields the ones whose absence would make the artifact useless — nothing more.
    Over-required schemas get worked around.
 3. Never edit a published `vN` schema. Add `vN+1` and migrate consumers deliberately.
+
+## Check finished work
+
+Any department can run these before work leaves its hands. Each exits 0, 1 for a finding, or 2 when it could not measure.
+
+```bash
+node "${CLAUDE_PLUGIN_ROOT}/scripts/claims-lint.mjs" <file>...                    # phrases only a professional may write (English)
+node "${CLAUDE_PLUGIN_ROOT}/scripts/claims-bind.mjs" <case folder>                # a number with no claim, or evidence whose file is not there
+node "${CLAUDE_PLUGIN_ROOT}/scripts/dated-values-check.mjs" <workpaper.json>      # a rate or a legal day with no dated source
+node "${CLAUDE_PLUGIN_ROOT}/scripts/workpaper-verify.mjs" <workpaper.json>        # inputs that changed, a missing review
+node "${CLAUDE_PLUGIN_ROOT}/scripts/pack-coverage.mjs" --kind jurisdiction --jurisdictions <IT,IN>   # a country with no pack: "not covered"
+node "${CLAUDE_PLUGIN_ROOT}/scripts/evidence-pack.mjs" --verify <folder>          # a pack that changed after it was made
+node "${CLAUDE_PLUGIN_ROOT}/scripts/separation-check.mjs" <wave folder> --escalate-at high   # work reviewed by who prepared it
+```
 
 ## Design rule
 

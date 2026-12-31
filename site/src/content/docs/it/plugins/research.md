@@ -139,8 +139,23 @@ la popolazione. Con `--check`, una percentuale nel tuo testo che nessun calcolo 
 
 Limiti: nessuna ponderazione, nessun margine di errore, nessuna domanda a scelta multipla. Un gruppo
 oscurato a volte si può ricavare dal totale e dagli altri gruppi. Una percentuale scritta a mano
-che coincide per caso con un altro valore passa. Il brief di ricerca, il controllo del questionario
-e la scheda dei dati dello studio non sono stati realizzati.
+che coincide per caso con un altro valore passa.
+
+## Prima di fare domande alle persone
+
+`/emberdoor-research:plan-study` tiene due registri: `studies` (la decisione, gli obiettivi, il testo del consenso, dove stanno le
+risposte e quando si cancellano) e `study-questions` (ogni domanda con l'obiettivo a cui serve e chi ne ha letto il testo).
+
+```bash
+emberdoor.mjs register check studies
+emberdoor.mjs register check study-questions
+node <plugin>/scripts/check-study.mjs --study st-1 --answers raw.csv --report report.md
+```
+
+L'ultimo trova la domanda che non serve a nessun obiettivo e le risposte grezze tenute da git. Nel rapporto cerca indirizzi e-mail,
+numeri di telefono, i nomi scritti in una colonna del file delle risposte, le risposte di almeno tre parole e le parti di una risposta
+tra virgolette. Indica la riga e non mostra mai che cosa ha trovato. Dice che cosa ha cercato, mai che nessuno è riconoscibile: un nome
+che non sta in quella colonna, un mestiere, un luogo o una risposta raccontata con altre parole li deve notare una persona, come una domanda che suggerisce la risposta.
 
 ## Hook
 

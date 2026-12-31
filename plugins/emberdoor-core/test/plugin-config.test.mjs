@@ -111,6 +111,15 @@ describe('config.json checked against plugin declarations', () => {
     const off = load({ 'p-acme': ACME }, new Set(['p-else'])).issuesFor;
     assert.match(configIssues(project({ acme: { ledger: true } }), { pluginIssues: off })[0], /unknown setting "acme"/);
   });
+
+  test('a section nobody declares names each setting in it (REQ-CONS-FIN-012)', () => {
+    const said = (doc) => configIssues(project(doc), { pluginIssues: pluginIssues() });
+    const [one, ...more] = said({ finance: { tolerence: 1, reconcile: { days: 3, empty: {} } } });
+    assert.equal(more.length, 0);
+    for (const key of ['finance.tolerence', 'finance.reconcile.days', 'finance.reconcile.empty']) assert.ok(one.includes(`"${key}"`), one);
+    assert.match(said({ finance: 3 })[0], /unknown setting "finance" — Emberdoor reads none of it/);
+    assert.match(said({ finance: {} })[0], /unknown setting "finance"/);
+  });
 });
 
 describe('the declarations Emberdoor ships', () => {

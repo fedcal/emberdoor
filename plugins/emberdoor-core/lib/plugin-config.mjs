@@ -19,12 +19,14 @@
  * in name order), so a plugin can neither redefine `enforcement` nor shadow another plugin. The
  * kernel only REPORTS on these keys (`emberdoor doctor`); the value in config.json is never
  * altered, because the plugin's own hook reads the file itself. A key no enabled plugin declares
- * is still an unknown setting.
+ * is still an unknown setting; when it is a section, each setting in it is named, so that a misspelled
+ * one can be found without judging the whole section.
  *
  *   loadPluginConfigKeys({ pluginsDir, enabled, reserved })
  *     -> { namespaces: { [ns]: { plugin, file, keys } }, problems: [{ plugin, file, message }],
  *          issuesFor(key, value) }     issuesFor is what readConfig() takes as `pluginIssues`:
- *                                      null when no enabled plugin declares `key`, else string[].
+ *                                      null when no enabled plugin declares `key` and it holds no
+ *                                      settings of its own, else string[].
  */
 
 import fs from 'node:fs';
@@ -84,6 +86,15 @@ function issuesOf(ns, entry, value) {
   return issues;
 }
 
+/** Every setting inside a section nobody declares, as `section.setting`: nothing reads any of them. */
+const settingsIn = (at, value) => Object.entries(value).flatMap(([k, v]) => (isObject(v) && Object.keys(v).length ? settingsIn(`${at}.${shown(k)}`, v) : [`${at}.${shown(k)}`]));
+
+function undeclared(ns, value) {
+  if (!isObject(value) || !Object.keys(value).length) return null;
+  const names = settingsIn(shown(ns), value).map((k) => `"${k}"`).join(', ');
+  return [`config.json: unknown setting "${shown(ns)}" — no enabled plugin declares this section, so nothing reads ${names}`];
+}
+
 /** Declarations of every enabled plugin. `enabled` null means every plugin found, as for packs. */
 export function loadPluginConfigKeys({ pluginsDir = defaultPluginsDir(), enabled = null, reserved = [] } = {}) {
   const namespaces = {};
@@ -109,6 +120,6 @@ export function loadPluginConfigKeys({ pluginsDir = defaultPluginsDir(), enabled
     }
     namespaces[d.namespace] = { plugin: p.name, file, keys: d.keys };
   }
-  const issuesFor = (key, value) => (Object.hasOwn(namespaces, key) ? issuesOf(key, namespaces[key], value) : null);
+  const issuesFor = (key, value) => (Object.hasOwn(namespaces, key) ? issuesOf(key, namespaces[key], value) : undeclared(key, value));
   return { namespaces, problems, issuesFor };
 }

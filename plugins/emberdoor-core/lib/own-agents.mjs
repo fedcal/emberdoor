@@ -26,7 +26,7 @@ export const OWN_AGENTS = Object.freeze({
     'data-analyst', 'ml-engineer', 'mlops-engineer', 'model-evaluator',
   ],
   deals: [
-    'transaction-coordinator',
+    'diligence-analyst', 'transaction-coordinator', 'valuation-modeler',
   ],
   dev: [
     'accessibility-engineer', 'angular-engineer', 'appsec-reviewer', 'database-architect', 'domain-modeler',
@@ -76,7 +76,7 @@ export const OWN_AGENTS = Object.freeze({
     'technology-strategist',
   ],
   risk: [
-    'obligations-analyst', 'resilience-planner',
+    'investigation-analyst', 'obligations-analyst', 'quantitative-model-reviewer', 'resilience-planner',
   ],
   sales: [
     'revenue-analyst',

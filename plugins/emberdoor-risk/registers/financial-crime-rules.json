@@ -1,0 +1,32 @@
+{
+  "format": "register.1",
+  "id": "financial-crime-rules",
+  "title": "Screening and monitoring rules",
+  "purpose": "For each rule in our screening and monitoring: which obligation does it serve, who set its limit, and which test shows that it runs?",
+  "boundary": "A clean check says each recorded rule serves a recorded obligation, has a passed test and an owner. It does not say the rules are enough, that a case must or must not be reported, or that this list is complete.",
+  "requirements": ["REQ-CONS-FIN-029"],
+  "regulated": ["suspicious-activity-report"],
+  "fields": {
+    "rule": {"type": "text", "about": "What the code looks for, in one sentence.", "required": true},
+    "obligation": {"type": "ref", "about": "The row of the obligations map it serves.", "required": true, "to": "obligation-controls"},
+    "code": {"type": "path", "about": "The file that holds the rule.", "required": true},
+    "limit": {"type": "text", "about": "The number or list it decides on, for example the amount above which it stops a payment.", "required": true},
+    "limitSetBy": {"type": "person", "about": "Who chose that limit.", "required": true},
+    "state": {"type": "choice", "about": "Where it stands.", "required": true, "values": ["running", "switched-off"]},
+    "test": {"type": "path", "about": "The test that shows the rule stops what it must stop.", "file": true},
+    "testResult": {"type": "choice", "about": "What the last run of that test said.", "values": ["passed", "failed", "not-run"]},
+    "testedOn": {"type": "date", "about": "The day of that run.", "notFuture": true},
+    "switchedOffBy": {"type": "person", "about": "Who switched it off. Write the reason in notes."},
+    "reviewBy": {"type": "date", "about": "The day to look at the limit again.", "required": true}
+  },
+  "rules": [
+    {"id": "rule-without-test", "kind": "need", "when": {"state": "running"}, "fields": ["test", "testResult", "testedOn"], "why": "Nobody can show that this rule runs."},
+    {"id": "test-not-passed", "kind": "forbid", "when": {"state": "running", "testResult": ["failed", "not-run"]}, "why": "The last test of this rule did not pass, or was never run."},
+    {"id": "switched-off-by-nobody", "kind": "need", "when": {"state": "switched-off"}, "fields": ["switchedOffBy", "notes"], "why": "Switching off a rule is a decision with a reason, taken by a person."},
+    {"id": "review-passed", "kind": "due", "field": "reviewBy", "why": "The day to look at this limit again has passed."},
+    {"id": "same-rule-twice", "kind": "unique", "fields": ["rule", "code"], "why": "Two rows for one rule can disagree."}
+  ],
+  "example": [
+    {"id": "scr-1", "rule": "Stop a payment to a name on the sanctions list", "obligation": "obl-1", "code": "src/screening/names.js", "limit": "Exact match, or one letter different", "limitSetBy": "Ada Example", "state": "running", "test": "test/screening/names.test.js", "testResult": "passed", "testedOn": "2026-12-20", "reviewBy": "2099-06-30"}
+  ]
+}

@@ -1,0 +1,24 @@
+{
+  "format": "register.1",
+  "id": "data-products",
+  "title": "Data products",
+  "purpose": "Which sets of data do others build on, who answers for each, what shape has it, and who reads it?",
+  "boundary": "A clean check says each recorded set has an owner, a schema that exists, readers and, for personal data, a privacy review. It does not say the data are right, or that a set nobody listed does not exist.",
+  "requirements": ["REQ-CONS-TECH-030"],
+  "fields": {
+    "name": {"type": "text", "about": "What people call it.", "required": true},
+    "owner": {"type": "person", "about": "Who answers for it.", "required": true},
+    "schemaPath": {"type": "path", "about": "The file that gives its shape.", "required": true, "file": true},
+    "freshMinutes": {"type": "number", "about": "How old the newest load may be, in minutes. The owner chooses.", "required": true, "min": 1},
+    "readers": {"type": "list", "about": "The systems that read it: rows of the landscape register.", "required": true, "of": {"type": "ref", "to": "landscape"}, "min": 1},
+    "personalData": {"type": "boolean", "about": "Does it hold data about people?", "required": true},
+    "privacyReview": {"type": "evidence", "about": "The privacy review of this set."}
+  },
+  "rules": [
+    {"id": "privacy-review-missing", "kind": "need", "when": {"personalData": true}, "fields": ["privacyReview"], "why": "It holds data about people, and nobody reviewed that."},
+    {"id": "same-name", "kind": "unique", "fields": ["name"], "why": "Two sets with one name cannot be told apart."}
+  ],
+  "example": [
+    {"id": "orders", "name": "Orders", "owner": "Ada Example", "schemaPath": "data/orders.schema.json", "freshMinutes": 1440, "readers": ["web"], "personalData": false}
+  ]
+}

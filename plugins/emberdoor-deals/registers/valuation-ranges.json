@@ -1,0 +1,29 @@
+{
+  "format": "register.1",
+  "id": "valuation-ranges",
+  "title": "Value ranges for the owner's own decision",
+  "purpose": "Between which two values do we think it lies, by which method, and what is that range for?",
+  "boundary": "A clean check says each range has a low, a high, a method and a use inside the firm. It is not a valuation anybody else may rely on, and it does not say the range is right.",
+  "requirements": ["REQ-CONS-FIN-034", "REQ-CONS-FIN-032"],
+  "regulated": ["valuation-for-reliance"],
+  "fields": {
+    "subject": {"type": "text", "about": "What is valued.", "required": true},
+    "method": {"type": "choice", "about": "How.", "required": true, "values": ["discounted-cash-flow", "multiples", "past-deals", "net-assets", "other"]},
+    "whyMethod": {"type": "text", "about": "Why this method, and why no second one if it stands alone.", "required": true},
+    "low": {"type": "number", "about": "The low end.", "required": true},
+    "high": {"type": "number", "about": "The high end.", "required": true},
+    "currency": {"type": "text", "about": "Three letters, for example EUR.", "required": true, "pattern": "[A-Z]{3}"},
+    "asOf": {"type": "date", "about": "The day the values are for.", "required": true},
+    "workbook": {"type": "evidence", "about": "The file that computes it, with its fingerprint.", "required": true},
+    "readBy": {"type": "choice", "about": "Who will read it.", "required": true, "values": ["the-owner", "a-professional-adviser", "somebody-else"]},
+    "reviewedBy": {"type": "person", "about": "The professional outside Emberdoor who reviewed it."}
+  },
+  "rules": [
+    {"id": "one-figure", "kind": "compare", "field": "low", "is": "<", "than": {"field": "high"}, "why": "One figure looks more certain than it is: give the low and the high end."},
+    {"id": "others-would-rely-on-it", "kind": "need", "when": {"readBy": "somebody-else"}, "fields": ["reviewedBy"], "why": "Somebody outside will read a value: a named professional reviews it first."},
+    {"id": "one-currency", "kind": "agree", "by": ["subject"], "fields": ["currency"], "why": "Two ranges for one thing in two currencies cannot be compared."}
+  ],
+  "example": [
+    {"id": "val-1", "subject": "Example shop", "method": "multiples", "whyMethod": "Three shops of this size were sold last year; no forecast exists for a second method", "low": 80000, "high": 140000, "currency": "EUR", "asOf": "2026-12-31", "workbook": "deal/value.xlsx", "readBy": "the-owner"}
+  ]
+}

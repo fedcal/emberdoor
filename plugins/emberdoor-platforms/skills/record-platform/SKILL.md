@@ -31,6 +31,22 @@ you read it today on a page the user can open; record that page and the day in `
 
 The check does not compare the register with the tenant or with the branch you changed: say so when you report.
 
+## Before the vendor's next version
+
+1. The user gives the version and its day, with the vendor's page read today. With no page, stop: never give a day yourself.
+2. One row of `platform-retests` for each customisation, due before that day, with a person. Code and integrations name a
+   test file in which the id of the customisation appears; a configuration may have steps by hand.
+3. `emberdoor.mjs register check platform-retests`, then
+   `node "${CLAUDE_PLUGIN_ROOT}/scripts/plan-platform-release.mjs" --release "<name>" --out <plan.json>`.
+
+## Who has which rights
+
+The user exports the list of users; you never do. Ask which two roles one person must never hold, which roles are an
+administrator's and how many days without a login are too many, and write them in the policy file the header shows:
+`node "${CLAUDE_PLUGIN_ROOT}/scripts/check-platform-access.mjs" --users <export.csv> --policy <policy.json>`.
+A role of the policy that nobody in the export holds gives 2: check with the user how the platform writes it, and add it to
+`unusedRoles` only when they confirm that nobody has it. The export names people: keep it out of git.
+
 ## Read the result
 
 | Exit | Meaning | What to do |

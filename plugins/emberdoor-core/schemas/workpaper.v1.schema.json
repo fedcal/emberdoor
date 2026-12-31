@@ -1,0 +1,303 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://emberdoor.federicocalo.dev/schemas/workpaper.v1.schema.json",
+  "title": "Workpaper",
+  "description": "Work a department prepared, for somebody to read or to do again: which files it used, with a fingerprint of each, where its figures come from, what it leaves open, and whether a professional outside Emberdoor reviewed it. Emberdoor records who said so and when. It never verifies or produces that review, and a workpaper is not advice, an opinion or a filing. The rules that tie two fields together are in lib/workpaper.mjs (workpaperProblems), applied by scripts/workpaper-verify.mjs, because the validator subset has no conditionals.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "producedBy",
+    "id",
+    "engagement",
+    "department",
+    "title",
+    "period",
+    "preparedOn",
+    "intendedUsers",
+    "inputs",
+    "sources",
+    "body",
+    "computed",
+    "limitations",
+    "reservedAct",
+    "reliance",
+    "professionalReview"
+  ],
+  "properties": {
+    "schema": {
+      "const": "workpaper.v1"
+    },
+    "producedBy": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 100,
+      "description": "the agent or person that prepared the work"
+    },
+    "id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 80,
+      "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+      "description": "names the file that keeps it"
+    },
+    "engagement": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "minLength": 1,
+      "maxLength": 80,
+      "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+      "description": "id of the engagement the work belongs to; null when there is none"
+    },
+    "department": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 80,
+      "pattern": "^[a-z][a-z0-9-]*$",
+      "description": "the plugin that owns the work"
+    },
+    "title": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 200
+    },
+    "period": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 60,
+      "description": "the period or the day the work covers, for example 2026-11 or 2026-Q4"
+    },
+    "preparedOn": {
+      "type": "string",
+      "format": "date"
+    },
+    "intendedUsers": {
+      "type": "array",
+      "minItems": 1,
+      "description": "who will read it; a counterparty, an authority or the public asks for a professional review",
+      "items": {
+        "type": "string",
+        "enum": [
+          "self",
+          "professional-adviser",
+          "counterparty",
+          "authority",
+          "public"
+        ]
+      }
+    },
+    "inputs": {
+      "type": "array",
+      "minItems": 1,
+      "description": "every file the work was made from; work with no stated input cannot be done again",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "path",
+          "sha256"
+        ],
+        "properties": {
+          "path": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 1000,
+            "description": "inside the project, written with /"
+          },
+          "sha256": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          }
+        }
+      }
+    },
+    "sources": {
+      "type": "array",
+      "description": "the pages a rate, a limit, a deadline or a citation in the body comes from; read by scripts/dated-values-check.mjs",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "publisher",
+          "url",
+          "retrieved",
+          "expires"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 40,
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]*$",
+            "description": "the name a text uses to point here: [src:<id>]"
+          },
+          "publisher": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "title": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 300
+          },
+          "url": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 2000,
+            "pattern": "^https?://[^\\s]+$"
+          },
+          "quoted": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 1000,
+            "description": "a few words of the page, to find the place again"
+          },
+          "retrieved": {
+            "type": "string",
+            "format": "date",
+            "description": "the day somebody read it"
+          },
+          "expires": {
+            "type": "string",
+            "format": "date",
+            "description": "the last day it may be used without reading it again: a choice of the preparer, or the end the publisher states"
+          }
+        }
+      }
+    },
+    "body": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 1000,
+      "description": "the finished document, inside the project"
+    },
+    "computed": {
+      "type": "array",
+      "description": "the figures calculated from an input, so that they are not read as published values",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "label",
+          "figure",
+          "formula",
+          "inputSha256"
+        ],
+        "properties": {
+          "label": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "figure": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100,
+            "description": "as it is written in the body"
+          },
+          "formula": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 500
+          },
+          "inputSha256": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$",
+            "description": "the fingerprint of the input it was calculated from"
+          }
+        }
+      }
+    },
+    "limitations": {
+      "type": "array",
+      "description": "what the work does not cover, for example a country with no pack",
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 500
+      }
+    },
+    "reservedAct": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "minLength": 1,
+      "maxLength": 80,
+      "description": "id from data/reserved-acts.json when the work comes near an act that belongs to a profession; else null"
+    },
+    "reliance": {
+      "type": "string",
+      "enum": [
+        "internal-use-only",
+        "prepared-for-professional-review",
+        "reviewed-by-named-professional"
+      ]
+    },
+    "professionalReview": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "what a person outside Emberdoor did with the work, as the user reported it",
+      "required": [
+        "required",
+        "reviewerRole",
+        "status",
+        "reviewer",
+        "date",
+        "reviewerStatement"
+      ],
+      "properties": {
+        "required": {
+          "type": "boolean"
+        },
+        "reviewerRole": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "minLength": 1,
+          "maxLength": 200,
+          "description": "which profession must review it"
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "not-requested",
+            "requested",
+            "reviewed",
+            "rejected"
+          ]
+        },
+        "reviewer": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "minLength": 1,
+          "maxLength": 200,
+          "description": "the person the user named; never an agent"
+        },
+        "date": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "date"
+        },
+        "reviewerStatement": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "minLength": 1,
+          "maxLength": 4000,
+          "description": "the reviewer's own words, copied; Emberdoor does not write them"
+        }
+      }
+    }
+  }
+}

@@ -8,6 +8,13 @@
         "registers/landscape.json"
       ],
       "description": "Globs of the files that each mark something deployed; every one must be named by a row of the landscape register."
+    },
+    "residency": {
+      "type": "object",
+      "readBy": [
+        "scripts/check-residency.mjs"
+      ],
+      "description": "allowedRegions: the regions you accept for your data, as the provider writes them, for example [\"eu-west-1\"]. No default."
     }
   }
 }

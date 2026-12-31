@@ -42,6 +42,31 @@ The checks exit 0 when clean, 1 with findings and 2 when they cannot measure.
 
 When a run has both findings and something it could not measure, it exits 2 and the findings are still printed.
 
+## Who has which rights
+
+Export the list of users from the platform, then:
+
+```bash
+node <plugin>/scripts/check-platform-access.mjs --users users.csv --policy access-policy.json
+```
+
+You write which two roles one person must never hold, which roles are those of an administrator, and after how many days
+without a login their account is a finding. It connects to nothing. An export older than you allow answers 2.
+So does a role of yours that nobody in the export holds, because it may be written another way there: list it in `unusedRoles` once you
+have checked.
+
+## Before the vendor's next version
+
+The register `platform-retests` holds one retest for each customisation, with the vendor's page for the day.
+
+```bash
+emberdoor.mjs register check platform-retests
+node <plugin>/scripts/plan-platform-release.mjs --release "<name>" --out plan.json
+```
+
+The check finds a customisation nobody tests again, a retest that is late or failed, and one that ran in production. The script
+writes the plan only when each customisation has its retest, and each piece of code or integration has a test file that names it.
+
 ## Agents
 
 <!-- gen:agents:start -->
@@ -84,5 +109,3 @@ This plugin registers no hooks.
 
 It never states what a vendor's licence, roadmap or support terms are without a dated source you can open. It does
 not sign in to a tenant, and the register is not compared with the tenant.
-
-Not there yet: the access check from an exported list, the release plan and the regression pack.

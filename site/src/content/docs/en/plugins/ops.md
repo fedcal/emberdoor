@@ -94,6 +94,20 @@ Install and enable it with the three lines below. The plugin ships `defaultEnabl
 Claude Code reads `agent` together with `context: fork`. Where the Forks column says no, the skill only names the agent in its own text.
 <!-- gen:skills:end -->
 
+## Move a live system
+
+`/emberdoor-ops:plan-cutover` plans the move in waves that can each be undone, and rehearses the switch.
+
+```bash
+node <plugin>/scripts/check-cutover.mjs migration.json
+```
+
+It finds a wave with no way back, moved data that nobody reconciles, a rehearsal that skipped the rollback and one older than
+`migration.rehearsal.maxAgeDays`, which you set and has no default. A rehearsal does not meet real traffic.
+
+`node <plugin>/scripts/check-paved-path.mjs --provider <folder> --consumer <folder>` checks that a repository still uses your shared pipeline
+and container files byte for byte, or says why not.
+
 ## Hooks
 
 <!-- gen:hooks:start -->

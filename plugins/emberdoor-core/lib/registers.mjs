@@ -183,9 +183,10 @@ export function checkRows(d, rows, opts = {}) {
   const known = { ...BUILT_IN, ...d.fields };
   const dayFor = (rule) => (rule.permission && opts.realDay > on ? opts.realDay : on);
   const findings = [];
+  const advice = [];
   const unmeasured = [];
   const wrapped = rows.map((row, i) => ({ row, n: i + 1, line: lines[i] ?? null, label: isFilled(row.id) ? brief(row.id) : `number ${i + 1}` }));
-  const add = (r, field, rule, message, why) => findings.push({
+  const add = (r, field, rule, message, why, to = findings) => to.push({
     row: r?.n ?? null, line: r?.line ?? null, id: r ? r.label : null, field: field ?? null, rule, message, ...(why ? { why } : {}),
   });
 
@@ -204,6 +205,8 @@ export function checkRows(d, rows, opts = {}) {
     return ids.get(id);
   };
 
+  /** A source with no address or no day it was read is no source: a condition that waits for one does not meet it. */
+  const unsound = new Map();
   const seen = new Map();
   for (const r of wrapped) {
     const id = normal(r.row.id);
@@ -217,7 +220,7 @@ export function checkRows(d, rows, opts = {}) {
       if (!isFilled(v)) { if (spec.required) add(r, f, 'missing-field', `is empty: ${spec.about}`); continue; }
       const found = valueProblems(spec, v, { on, root, files, agents });
       for (const p of found) if (p.unmeasured) unmeasured.push(`row ${r.label}, ${f}: ${p.message}`); else add(r, f, p.rule, p.message);
-      if (found.length) continue;
+      if (found.length) { if (spec.type === 'source') unsound.set(r, { ...unsound.get(r), [f]: null }); continue; }
       const one = spec.type === 'list' ? spec.of : spec;
       for (const x of [].concat(v)) {
         if (one.type === 'ref' && hasOther(one.to) && !idsOf(one.to).has(normal(x))) add(r, f, 'unknown-reference', `${show(x)} is not in the register ${one.to}`);
@@ -233,17 +236,18 @@ export function checkRows(d, rows, opts = {}) {
     if (absent.length || (rule.kind === 'covered' && !hasOther(rule.register)) || (rule.kind === 'files' && !files)) continue;
     const ctx = {
       rows: wrapped, on, now, root, files: opts.files, known, maxWalk, others: own, val: (v) => (isObject(v) ? settings[v.setting] : v),
-      hit: rule.kind === 'covered' ? [] : wrapped.filter((r) => matches(rule.when, r.row, on)),
+      hit: rule.kind === 'covered' ? [] : wrapped.filter((r) => matches(rule.when, { ...r.row, ...unsound.get(r) }, on)),
     };
-    for (const f of RULES[rule.kind](rule, ctx)) if (f.unmeasured) unmeasured.push(f.unmeasured); else add(f.r, f.field, rule.id, f.message, rule.why);
+    for (const f of RULES[rule.kind](rule, ctx)) if (f.unmeasured) unmeasured.push(f.unmeasured); else add(f.r, f.field, rule.id, f.message, rule.why, rule.advice ? advice : findings);
   }
   findings.sort((a, b) => (a.row ?? Infinity) - (b.row ?? Infinity) || 0);
-  return { code: unmeasured.length ? 2 : findings.length ? 1 : 0, on, rows: rows.length, findings, unmeasured };
+  return { code: unmeasured.length ? 2 : findings.length ? 1 : 0, on, rows: rows.length, findings, unmeasured, ...(advice.length ? { advice } : {}) };
 }
 
 /** The example keeps its rules. Files, other registers and unset limits are not asked about. */
 export function checkExample(d) {
-  return checkRows(d, d.example, { on: d.exampleOn ?? today(), files: false }).findings;
+  const r = checkRows(d, d.example, { on: d.exampleOn ?? today(), files: false });
+  return [...r.findings, ...(r.advice ?? [])];
 }
 
 /* --------------------------------------------------------------- project */

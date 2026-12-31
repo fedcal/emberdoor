@@ -118,6 +118,20 @@ Output: `docs/data/orders.profile.md` (ecosystem, provenance, per-column table, 
 
 Output: `.emberdoor/runbooks/churn-monitoring.md` (what is monitored, thresholds and method, who is alerted, which retrain or rollback each alert triggers), `docs/models/churn.production.md` (target, packaging, lockfile location, reproducibility test, runbook link) and a `plan.v1` at `.emberdoor/blackboard/<wave>/productionise-notebook.json`. The input model card is `docs/models/<model>.card.md`.
 
+## Data others build on
+
+`/emberdoor-data:keep-data-products` keeps the register `data-products`: owner, schema, who reads it, how fresh it must be.
+
+```bash
+emberdoor.mjs register check data-products
+node <plugin>/scripts/check-data-quality.mjs --rules rules.json --data snapshot.csv
+node <plugin>/scripts/check-data-loads.mjs --products .emberdoor/registers/data-products.json --loads loads.json
+```
+
+The second counts the rows that break a rule you wrote (`notNull`, `unique`, `range`, `enum`) and names the first, never its value. The
+third compares the newest load with the owner's target and finds rows that were read and never written. A missing column, an
+empty snapshot and a product with no load answer 2. They never say that the data are right.
+
 ## Hooks
 
 <!-- gen:hooks:start -->

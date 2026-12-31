@@ -10,7 +10,8 @@
  *   departmentsCommand(args, { root })                 `emberdoor departments`: 0 clean, 1 problems, 2 unreadable.
  *
  * `source: true` (--plugins-dir) reads a source tree, where a shipped department with no plugin is
- * a problem. On a user's machine it only means that the plugin is not installed.
+ * a problem, and so is an agent that no department gives a reason to exist (REQ-CONS-ORG-033), or two agents
+ * with the same one. On a user's machine a missing plugin only means that it is not installed.
  */
 
 import fs from 'node:fs';
@@ -50,6 +51,24 @@ function rowProblems(r, lines, own) {
   return out.map((m) => `${r.id} ${m}`);
 }
 
+/** Each agent file of a source tree has a role in some department, and no two agents exist for the same reason. */
+function reasonProblems(departments, installed) {
+  const roles = departments.flatMap((r) => r.roles ?? []).filter((r) => isFilled(r?.agent) && isFilled(r.reason));
+  const listed = new Set(roles.map((r) => r.agent));
+  const shipped = [...installed].flatMap(([plugin, at]) => {
+    const dir = path.join(at, 'agents');
+    return entry(dir) ? fs.readdirSync(dir).filter((f) => f.endsWith('.md')).map((f) => `${plugin}:${f.slice(0, -3)}`) : [];
+  });
+  const first = new Map();
+  const same = [];
+  for (const { agent, reason } of roles) {
+    const key = reason.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
+    if (!first.has(key)) first.set(key, agent);
+    else if (first.get(key) !== agent) same.push(`${first.get(key)} and ${agent} have the same reason`);
+  }
+  return [...shipped.filter((a) => !listed.has(a)).map((a) => `the agent ${a} has no reason: give it a row in the roles of a department`), ...same];
+}
+
 export function directory({ root = process.cwd(), pluginsDir = defaultPluginsDir(), enabled = enabledPluginNames({ root }), source = false, file = FILE } = {}) {
   const { lines, departments } = read(file);
   const installed = new Map(pluginRoots(pluginsDir).map((p) => [p.name, p.root]));
@@ -74,6 +93,7 @@ export function directory({ root = process.cwd(), pluginsDir = defaultPluginsDir
         if (name && !entry(path.join(installed.get(plugin) ?? path.join(pluginsDir, plugin), 'agents', `${name}.md`))) problems.push(`${r.id} names the role agent ${agent}, and there is no such agent`);
       }
     }
+    problems.push(...reasonProblems(departments, installed));
     problems.push(...[...installed.keys()].filter((n) => !ids.includes(n)).map((n) => `${n} is a plugin with no department`));
   }
   const rows = [...departments, ...own].map((r) => {

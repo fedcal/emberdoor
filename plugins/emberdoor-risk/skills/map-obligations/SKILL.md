@@ -25,7 +25,9 @@ This map has no due dates. A rule with a date also gets a row in the one calenda
 
 1. Run `emberdoor.mjs register show obligation-controls` to read the fields and the rules.
 2. Ask which sources to start from: the contracts signed, the laws their adviser named, the standards they
-   chose. Start with one source and finish it.
+   chose. Start with one source and finish it. Ask also in which countries the business works, sells or employs. For these
+   run the check `pack-coverage` with the skill `/emberdoor-core:contracts`. A country with no pack is **not covered**:
+   write it at the top of your answer, and never use the pack of another country for it.
 3. Open the source today. For a law, use the official publication of that country or of the EU, never a
    summary. Search for the rule only: never put the business's name, a customer or words of a contract in a query.
    For a contract, the signed file. Record the address or path, the day, and the `place`: article
@@ -58,7 +60,7 @@ Close with the boundary sentence and the notice the command prints. Never sum th
 
 ## What this does not do
 
-- It does not find the obligations nobody named. Say which areas were not looked at.
+- It does not find the obligations nobody named. Say which areas were not looked at, the countries not covered first.
 - It does not judge whether a control is enough, and quotes no fine or penalty.
 
 ## Names of people

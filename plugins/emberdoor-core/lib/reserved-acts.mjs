@@ -71,18 +71,19 @@ const flat = (s) => s.normalize('NFKC').toLowerCase().replace(/[\u2018\u2019]/g,
 
 /** The text as one flat string, with the source line of every character of it. */
 function flatten(text) {
-  let out = '';
+  // A list, and not a string that grows: asking a growing string for its last letter is slow in a long file.
+  const out = [];
   const lines = [];
   text.replace(/\r\n?/g, '\n').split('\n').forEach((raw, i) => {
     // Quote and list marks at the start of a line are layout, not words.
     const piece = flat(`${raw.replace(/^\s*(>\s*|[-+]\s+|#+\s+)*/, '')} `);
     for (const ch of piece) {
-      if (ch === ' ' && (out === '' || out.endsWith(' '))) continue;
-      out += ch;
+      if (ch === ' ' && (out.at(-1) ?? ' ') === ' ') continue;
+      out.push(ch);
       for (let k = 0; k < ch.length; k += 1) lines.push(i + 1);
     }
   });
-  return { out, lines };
+  return { out: out.join(''), lines };
 }
 
 const wordChar = /[\p{L}\p{N}]/u;
