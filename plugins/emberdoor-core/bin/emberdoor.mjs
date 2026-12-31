@@ -57,6 +57,7 @@ import { transcriptCommand } from '../lib/diagnose-session.mjs';
 import { benchCommand } from '../lib/bench-hooks.mjs';
 import { scanCommand } from '../lib/scan/cli.mjs';
 import { inventoryCommand, inventoryCheck } from '../lib/inventory/cli.mjs';
+import { platformCommand } from '../lib/platform/cli.mjs';
 import { impactCommand } from '../lib/change-impact.mjs';
 import { runPluginCommand } from '../lib/plugin-commands.mjs';
 import {
@@ -118,6 +119,7 @@ const commands = {
   bench: (args) => { process.exitCode = benchCommand(args); },
   scan: (args) => { process.exitCode = scanCommand(args, { root: ROOT }); },
   inventory: (args) => { process.exitCode = inventoryCommand(args, { root: ROOT }); },
+  platform: (args) => { process.exitCode = platformCommand(args, { root: ROOT }); },
   // From the folder it runs in: in a worktree, ROOT may be the main checkout, on another branch.
   impact: (args) => { process.exitCode = impactCommand(args); },
   delivery: async (args) => { process.exitCode = await runPluginCommand({ plugin: 'emberdoor-delivery', module: 'lib/cli.mjs', args, root: ROOT }); },
@@ -1190,6 +1192,8 @@ function help() {
   emberdoor inventory show [modules|interfaces|env|reading|files|ignored]   what was found [--json]
   emberdoor inventory read [status|next|done <path>]   continue a reading pass over the reading list
   emberdoor inventory history [--json]   what the git history says, with no author, message or diff
+  emberdoor platform status | places      what version each configured platform is at, and where it is stated
+  emberdoor platform delta <id> | check <record> <classes> | statements <file>   the entries of an update, checked
   emberdoor impact check <manifest>   did every file a change-impact.v1 manifest lists change on this branch, or
                                 carry a waiver (exit 0 yes, 1 one did not, 2 could-not-measure)
                                 [--base <branch or commit>] [--on YYYY-MM-DD]
