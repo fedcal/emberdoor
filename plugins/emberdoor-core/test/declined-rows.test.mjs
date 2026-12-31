@@ -11,7 +11,10 @@ import { fileURLToPath } from 'node:url';
 const REPO = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..', '..');
 const read = (...p) => fs.readFileSync(path.join(REPO, ...p), 'utf8').replace(/\r\n/g, '\n');
 const cells = (line) => line.trim().replace(/^\||\|$/g, '').split(/(?<!\\)\|/).map((c) => c.trim());
-const ANALYSES = { business: 'claude-skills-business', engineering: 'claude-skills-engineering', commands: 'ecc-agents-commands-rules', platform: 'ecc-platform', skills: 'ecc-skills', security: 'ecc-security-scanner', superpowers: 'superpowers' };
+const register = read('docs', 'requirements', 'parity-register.md');
+const section = register.slice(register.indexOf('\n## 7. What the analyses declined'));
+/** The analyses that the section says it read: short name to file. */
+const ANALYSES = Object.fromEntries([...section.matchAll(/^\| `([\w-]+)\.md` \((\w+)\) \|/gm)].map((m) => [m[2], m[1]]));
 const PARTS = new Set(['engineering', 'commands']); // whose appendix numbers each part from 1
 
 /** Every row whose verdict is DECLINE. A line of totals, and one of the weakness registers, has no such verdict of its own. */
@@ -27,8 +30,6 @@ function declined(short) {
   });
 }
 
-const register = read('docs', 'requirements', 'parity-register.md');
-const section = register.slice(register.indexOf('\n## 7. What the analyses declined'));
 const rows = section.split('\n').filter((l) => l.startsWith('| REQ-DECL-')).map(cells);
 const covered = section.slice(section.indexOf('\n### 7.2'), section.indexOf('\n### 7.3')).split('\n').filter((l) => /^\| .* \| REQ-/.test(l)).map(cells);
 const earlier = register.slice(0, register.indexOf('\n## 7. '));
@@ -40,6 +41,11 @@ describe('the declined rows of the seven analyses', () => {
     const placed = [...rows.flatMap((r) => r[2].split('; ')), ...covered.map((c) => c[1])];
     assert.equal(new Set(placed).size, placed.length, 'a row has two places');
     assert.deepEqual([...placed].sort(), [...all].sort());
+  });
+  test('no analysis with declined rows is left out', () => {
+    const elsewhere = ['graphify.md']; // its declined rows are requirements already (M109, D32)
+    const files = fs.readdirSync(path.join(REPO, 'docs', 'research', 'parity')).filter((f) => f.endsWith('.md') && /\| \**DECLINE\b/.test(read('docs', 'research', 'parity', f)));
+    assert.deepEqual(files.filter((f) => !elsewhere.includes(f)).sort(), Object.values(ANALYSES).map((f) => `${f}.md`).sort());
   });
   test('the count that is printed is the count of the rows', () => {
     assert.equal(Number(/\*\*(\d+) rows are declined\*\*/.exec(section)[1]), all.length);
