@@ -177,6 +177,15 @@ unknown setting, and so is a declared key whose plugin is disabled.
 | `support.experience` | `object` | `emberdoor-support` | `scripts/experience-metrics.mjs` | `config.json: "support.experience" must be an object, got null — declared by emberdoor-support` |
 <!-- /gen:pluginKeys -->
 
+### `delivery`
+
+| Key | Accepted | Without it |
+|---|---|---|
+| `delivery.experimental` | `true` turns the [delivery cycle](/en/plugins/delivery/) on. It is experimental and was never tried on real platforms | off: every command of the cycle ends with exit code 2 and does nothing |
+| `delivery.releasesFrom` | `"tag"` or `"branch"`, in small letters: what your deployments to acceptance and production start from | `check --online` ends with exit code 2 where the rule of an environment names no tag |
+
+With any other value of `delivery.releasesFrom`, `emberdoor delivery check` ends with exit code 2 and names the two that are accepted.
+
 ## Default protected paths
 
 `protectedPaths` replaces this list when you set it, so copy the entries you want to keep. The three

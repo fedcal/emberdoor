@@ -455,6 +455,7 @@ waits for a yes at a terminal. Without a terminal it starts only when the delive
 | `refs-no-tag` | `platform`, `environment` | the rule of "&lt;environment>" names none, and the project says that it releases from a tag: &lt;platform> refuses every release there |
 | `refs-no-branch` | `platform`, `environment` | the rule of "&lt;environment>" names none, and the project says that it releases from a branch: &lt;platform> refuses every release there |
 | `releases-from-unknown` | `platform`, `environment` | does this project release from a tag or from a branch? The rule names no tag, and nothing in the project says which. The answer goes in `delivery.releasesFrom` of config.json |
+| `releases-from-value` | `accepted` | `delivery.releasesFrom` in config.json has a value that is not known. `accepted` lists the ones that are. Also given offline |
 | `refs-tags` | `platform`, `environment`, `tags` | tags that may deploy to "&lt;environment>": &lt;tags>. Whoever may create one chooses what is deployed, and who may do that was not read |
 | `repository-not-found` |  | the repository was not found, or the credential may not see it |
 | `answer-about-another` | `platform`, `asked` | &lt;platform> answered about something other than &lt;asked> |

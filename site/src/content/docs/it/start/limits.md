@@ -314,6 +314,14 @@ la tua lettura.
 - Trova un file che cita una politica solo dal testo `policy: <file>@<versione>`. Un prezzo copiato in una pagina non viene trovato.
 - A un agente si chiedono i segnali, ma nulla lo obbliga a inviarne uno. Lo smistamento è stato provato su ondate inventate, non in un'esecuzione con un modello.
 
+## Che cosa il ciclo di consegna non vede
+
+Il [ciclo di consegna](/it/plugins/delivery/) è sperimentale, spento finché non lo attivi, e non è mai stato provato su piattaforme reali.
+
+- **Un hotfix che contiene lavoro non rilasciato.** Emberdoor rifiuta un hotfix con commit che ha anche il branch predefinito o un altro branch del tuo clone. Se quell'altro branch non è mai stato inviato, è stato eliminato o non è nel clone dove gira il comando, nulla mostra che quel lavoro non è rilasciato. Deve guardare chi revisiona la modifica.
+- **Una distribuzione fallita che nessuno ha registrato.** Dopo un fallimento l'ambiente è fermo finché una persona non avvia `resume`. Il registro lo ricorda solo se `reconcile` è stato eseguito dopo il fallimento. La pipeline stampata lo esegue, anche dopo un job fallito. Se quel job non è partito, o non ha potuto scrivere, e poi la piattaforma elimina l'esecuzione fallita, Emberdoor non sa più del blocco. Esegui `emberdoor delivery reconcile` dopo ogni distribuzione fallita.
+- **Chi ha scritto una modifica.** "Approved by the author" guarda chi aveva l'attività per ultimo, non chi ha scritto i commit.
+
 ## Che cosa un reparto non fa mai
 
 Ogni pagina di reparto dice che cosa non fa mai. Queste sono le righe dei reparti che hanno tutti i

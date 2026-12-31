@@ -5,6 +5,7 @@
 // real repository is the *Account* box of M152 and stays open until the closing trial (M164).
 import { test, describe, after } from 'node:test';
 import assert from 'node:assert/strict';
+import { releaseRef } from '../lib/approvals.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
 
@@ -174,11 +175,25 @@ describe('the refs that may deploy', () => {
   });
 
   test('a project that does not say which: not measured, with the question and where to answer it', async () => {
-    for (const said of [undefined, 'both', true]) {
-      const r = await seen(said, CUSTOM, BRANCHES);
-      assert.deepEqual([r.exit, r.state], [2, ['could-not-measure', false, 'releases-from-unknown']], String(said));
-      assert.match(r.reason, /from a tag or from a branch\?.*"releasesFrom": "tag".*"branch"/);
+    const r = await seen(undefined, CUSTOM, BRANCHES);
+    assert.deepEqual([r.exit, r.state], [2, ['could-not-measure', false, 'releases-from-unknown']]);
+    assert.match(r.reason, /from a tag or from a branch\?.*"releasesFrom": "tag".*"branch"/);
+  });
+
+  test('a value that is not one of the two is never clean, whatever the rule names, and the accepted ones are said', async () => {
+    for (const said of ['Branch', 'both', '', true]) {
+      for (const [policy, policies] of [[CUSTOM, TAGS], [CUSTOM, BRANCHES], [null]]) {
+        const r = await seen(said, policy, policies);
+        assert.deepEqual([r.exit, r.state], [2, ['could-not-measure', false, 'releases-from-value']], String(said));
+        assert.match(r.reason, /"tag" or "branch"/);
+      }
     }
+  });
+
+  test('offline the value is looked at too', () => {
+    const about = (releasesFrom) => releaseRef({ id: 'production', role: 'production' }, { online: null, name: { id: 'x', name: 'X' }, releasesFrom });
+    assert.deepEqual(about('Branch').map((c) => [c.state, c.reason.code]), [['could-not-measure', 'releases-from-value']]);
+    for (const known of ['tag', 'branch', null]) assert.deepEqual(about(known), []);
   });
 
   test('nothing to ask when every ref may deploy, when tags are named, or when the rule was not read', async () => {

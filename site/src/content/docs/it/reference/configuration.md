@@ -181,6 +181,15 @@ un'impostazione sconosciuta, e lo è anche una chiave dichiarata il cui plugin �
 | `support.experience` | `object` | `emberdoor-support` | `scripts/experience-metrics.mjs` | `config.json: "support.experience" must be an object, got null — declared by emberdoor-support` |
 <!-- /gen:pluginKeys -->
 
+### `delivery`
+
+| Chiave | Valori accettati | Se manca |
+|---|---|---|
+| `delivery.experimental` | `true` attiva il [ciclo di consegna](/it/plugins/delivery/). È sperimentale e non è mai stato provato su piattaforme reali | spento: ogni comando del ciclo termina con codice di uscita 2 e non fa nulla |
+| `delivery.releasesFrom` | `"tag"` o `"branch"`, in minuscolo: da che cosa partono le tue distribuzioni in accettazione e in produzione | `check --online` termina con codice di uscita 2 dove la regola di un ambiente non indica nessun tag |
+
+Con un altro valore di `delivery.releasesFrom`, `emberdoor delivery check` termina con codice di uscita 2 e indica i due accettati.
+
 ## Percorsi protetti predefiniti
 
 `protectedPaths` sostituisce questo elenco quando lo imposti, quindi copia le voci da mantenere. I tre file

@@ -297,6 +297,14 @@ what its pages say. That is for the tests, the reviews and your own reading.
 - It finds a file that cites a policy only by the text `policy: <file>@<version>`. A price copied into a page is not found.
 - An agent is asked for signals, and nothing makes it send one. The routing was tested on invented waves, not in a run with a model.
 
+## What the delivery cycle does not see
+
+The [delivery cycle](/en/plugins/delivery/) is experimental, off until you turn it on, and was never tried on real platforms.
+
+- **A hotfix with unreleased work in it.** Emberdoor refuses a hotfix that holds commits which the default branch or another branch of your clone has too. If that other branch was never pushed, or was deleted, or is not in the clone where the command runs, nothing shows that the work is unreleased. Whoever reviews the change has to look.
+- **A failed deployment that nobody recorded.** After one, the environment is halted until a person starts `resume`. The record remembers it only if `reconcile` ran after the failure. The printed pipeline runs it, also after a failed job. If that job did not run, or could not write, and the platform then deletes the failed run, Emberdoor no longer knows of the halt. Run `emberdoor delivery reconcile` after every failed deployment.
+- **Who wrote a change.** "Approved by the author" looks at who had the task last, not at who wrote the commits.
+
 ## What a department never does
 
 Each department page states what it never does. These are the lines of the departments whose role

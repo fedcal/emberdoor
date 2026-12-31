@@ -51,7 +51,9 @@ node plugins/emberdoor-core/bin/emberdoor.mjs validate finding.v1 .emberdoor/bla
 | `pack.v3` | A stack pack: how the stack is recognised, the checks and the project's own tools it runs, and what it leaves to a reader | `packs/` of a plugin, read by `lib/packs.mjs` and run by `emberdoor stacks` |
 | `strike.v1` | The trace of one "Scan wide, strike narrow" pass; opt-in pilot, off by default | a pilot agent, through `blackboard_write` under `<agent>.strike` |
 | `tenant.v1` | The delivery file of a project | a person; read by `emberdoor-delivery` |
-| `tenant.v2` | Incubating. `tenant.v1` with what people say of the delivery record | a person; read by `emberdoor-delivery` |
+| `tenant.v2` | `tenant.v1` with what people say of the delivery record | a person; read by `emberdoor-delivery` |
+| `delivery-step.v1` | Experimental, it may still change. One step of a task or a release in the delivery record | `emberdoor delivery reconcile` |
+| `promotion.v1` | Experimental, it may still change. Whether a task or a release may go to an environment, and why | `emberdoor delivery promote --check` |
 | `environment.v1` | One environment inside `tenant.v1` | a person; read by `emberdoor-delivery` |
 | `signal.v1` | A consequence for another domain, as a question for its owner | any agent of a wave, through `blackboard_write` under `<agent>.signals`; the orchestrator adds the `disposition` |
 | `change-impact.v1` | The files each department must change because of one deliberate change | a person or an agent; read by `emberdoor impact check` |
@@ -642,7 +644,9 @@ it is still searched for credentials, and the check names its keys. `notUsed` sa
 
 ## `delivery-step.v1`
 
-**Incubating.** One step of a task or a release: one file on the branch `emberdoor/delivery`, chained to the step before by its hash. It
+**Experimental: this contract may still change.** After an update you may have to start your record again. [When that ends](/en/concepts/contracts/#the-exception-experimental-contracts).
+
+One step of a task or a release: one file on the branch `emberdoor/delivery`, chained to the step before by its hash. It
 holds keys, commits, digests, references and account ids, and no name, address or message. A step says what was read from the platforms. It
 is not evidence by itself, because anyone who can write to the branch can add one.
 
@@ -663,9 +667,16 @@ is not evidence by itself, because anyone who can write to the branch can add on
 }
 ```
 
+## `promotion.v1`
+
+**Experimental: this contract may still change.** [When that ends](/en/concepts/contracts/#the-exception-experimental-contracts).
+
+The answer of `emberdoor delivery promote --check <environment>`: what was asked, each check with what it gave, who approved, and one
+verdict. It is an answer for that moment. It is not a permission that you can keep, and it does not deploy anything.
+
 ## `tenant.v2`
 
-**Incubating.** `tenant.v1` with two more lists, `reconciliations` and `confirmations`: what a person says of the delivery record. A
+`tenant.v1` with two more lists, `reconciliations` and `confirmations`: what a person says of the delivery record. A
 `tenant.v1` file stays valid, and it changes only the value of `schema` when it needs one of the lists. The
 [page of the plugin](/en/plugins/delivery/) says when each of them counts.
 

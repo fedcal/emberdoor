@@ -59,13 +59,17 @@ function refsNotes(refs, about) {
 /**
  * Whether a release can reach acceptance or production at all: its deployment has the ref of a tag or of a branch, and the rule of the
  * environment has to name that kind. Only the project knows which it is (`delivery.releasesFrom` in config.json): the pipeline that Emberdoor
- * prints starts from a tag, and one of the project's own that starts from a branch is as good. [] when no answer is needed.
+ * prints starts from a tag, and one of the project's own that starts from a branch is as good. [] when no answer is needed. A value that
+ * is neither is never taken for no answer: whoever wrote it believes that the question is settled.
  */
+const RELEASES_FROM = ['tag', 'branch'];
 export function releaseRef(env, { online, name, releasesFrom }) {
-  const refs = online?.environments[env.id]?.refs;
-  if (!['acceptance', 'production'].includes(env.role) || !refs || refs.any) return [];
+  if (!['acceptance', 'production'].includes(env.role)) return [];
   const about = { platform: name.name, environment: env.forgeEnvironment };
   const part = (state, more) => [cap(`release-ref:${env.id}`, state, name, { role: env.role, label: env.label ?? null, ...more })];
+  if (releasesFrom !== null && !RELEASES_FROM.includes(releasesFrom)) return part('could-not-measure', { reason: say('releases-from-value', { accepted: RELEASES_FROM }) });
+  const refs = online?.environments[env.id]?.refs;
+  if (!refs || refs.any) return [];
   if (releasesFrom === 'tag') return refs.tags.length ? part('configured') : part('partial', { finding: true, notes: [say('refs-no-tag', about)] });
   if (releasesFrom === 'branch') return refs.branches ? part('configured') : part('partial', { finding: true, notes: [say('refs-no-branch', about)] });
   return refs.tags.length ? [] : part('could-not-measure', { reason: say('releases-from-unknown', about) });

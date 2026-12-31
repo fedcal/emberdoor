@@ -130,6 +130,7 @@ export const MESSAGES = Object.freeze({
   'refs-no-tag': ({ platform, environment }) => `the project says that it releases from a tag, and the rule of "${environment}" names none: ${platform} refuses every release there`,
   'refs-no-branch': ({ platform, environment }) => `the project says that it releases from a branch, and the rule of "${environment}" names none: ${platform} refuses every release there`,
   'releases-from-unknown': ({ environment }) => `does this project release from a tag or from a branch? The rule of "${environment}" names no tag, which is right only for a branch. Answer in config.json, in the state folder of the project: "delivery": { "releasesFrom": "tag" } or "branch"`,
+  'releases-from-value': ({ accepted }) => `"releasesFrom" under "delivery" in config.json has a value that is not known. Accepted, in small letters: ${accepted.map((v) => `"${v}"`).join(' or ')}`,
   'refs-tags': ({ environment, tags }) => `tags that may deploy to "${environment}": ${tags.join(', ')}. Whoever may create one chooses what is deployed, and who may do that was not read`,
   'repository-not-found': () => 'the repository was not found, or the credential may not see it',
   'answer-about-another': ({ platform, asked }) => `${platform} answered about something other than ${asked}`,

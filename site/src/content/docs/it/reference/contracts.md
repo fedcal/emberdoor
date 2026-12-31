@@ -51,7 +51,9 @@ node plugins/emberdoor-core/bin/emberdoor.mjs validate finding.v1 .emberdoor/bla
 | `pack.v3` | Un pacchetto di stack: come si riconosce lo stack, i controlli e gli strumenti del progetto che esegue, e che cosa lascia a chi legge | la cartella `packs/` di un plugin, letta da `lib/packs.mjs` ed eseguita da `emberdoor stacks` |
 | `strike.v1` | La traccia di un passaggio "Scan wide, strike narrow"; pilota opzionale, spento per default | un agente pilota, con `blackboard_write` sotto `<agente>.strike` |
 | `tenant.v1` | Il file di consegna di un progetto | una persona; lo legge `emberdoor-delivery` |
-| `tenant.v2` | In incubazione. `tenant.v1` con ciò che le persone dicono del registro della consegna | una persona; lo legge `emberdoor-delivery` |
+| `tenant.v2` | `tenant.v1` con ciò che le persone dicono del registro della consegna | una persona; lo legge `emberdoor-delivery` |
+| `delivery-step.v1` | Sperimentale, può ancora cambiare. Un passo di un'attività o di un rilascio nel registro della consegna | `emberdoor delivery reconcile` |
+| `promotion.v1` | Sperimentale, può ancora cambiare. Dice se un'attività o un rilascio può andare in un ambiente, e perché | `emberdoor delivery promote --check` |
 | `environment.v1` | Un ambiente dentro `tenant.v1` | una persona; lo legge `emberdoor-delivery` |
 | `signal.v1` | Una conseguenza per un altro ambito, come domanda a chi ne risponde | qualsiasi agente di un'ondata, con `blackboard_write` sotto `<agente>.signals`; l'orchestratore aggiunge `disposition` |
 | `change-impact.v1` | I file che ogni reparto deve cambiare per una modifica voluta | una persona o un agente; letto da `emberdoor impact check` |
@@ -655,7 +657,9 @@ lo legge, vi si cercano comunque le credenziali, e il controllo ne elenca le chi
 
 ## `delivery-step.v1`
 
-**In incubazione.** Un passo di un'attività o di un rilascio: un file sul branch `emberdoor/delivery`, legato al passo precedente dal suo hash.
+**Sperimentale: questo contratto può ancora cambiare.** Dopo un aggiornamento potresti dover ricominciare il registro. [Quando finisce](/it/concepts/contracts/#leccezione-i-contratti-sperimentali).
+
+Un passo di un'attività o di un rilascio: un file sul branch `emberdoor/delivery`, legato al passo precedente dal suo hash.
 Contiene chiavi, commit, digest, riferimenti e id di account, e nessun nome, indirizzo o messaggio. Un passo dichiara ciò che è stato letto dalle
 piattaforme. Da solo non è una prova, perché chi può scrivere sul branch può aggiungerne uno.
 
@@ -676,9 +680,16 @@ piattaforme. Da solo non è una prova, perché chi può scrivere sul branch può
 }
 ```
 
+## `promotion.v1`
+
+**Sperimentale: questo contratto può ancora cambiare.** [Quando finisce](/it/concepts/contracts/#leccezione-i-contratti-sperimentali).
+
+La risposta di `emberdoor delivery promote --check <ambiente>`: che cosa è stato chiesto, ogni controllo con il suo esito, chi ha
+approvato, e un solo verdetto. Vale per quel momento. Non è un permesso da conservare, e non distribuisce nulla.
+
 ## `tenant.v2`
 
-**In incubazione.** `tenant.v1` con due elenchi in più, `reconciliations` e `confirmations`: ciò che una persona dice del registro della
+`tenant.v1` con due elenchi in più, `reconciliations` e `confirmations`: ciò che una persona dice del registro della
 consegna. Un file `tenant.v1` resta valido, e cambia solo il valore di `schema` quando gli serve uno dei due elenchi. La
 [pagina del plugin](/it/plugins/delivery/) dice quando ciascuno conta.
 
