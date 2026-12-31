@@ -1,8 +1,8 @@
 {
   "kind": "emberdoor.go-toolchains",
   "source": "https://go.dev/dl/?mode=json",
-  "checkedOn": "2026-12-25",
-  "expires": "2027-01-24",
+  "checkedOn": "2026-12-31",
+  "expires": "2027-01-30",
   "note": "The newest patch of each Go line that go.dev listed on checkedOn. The 30 days to `expires` are Emberdoor's choice, not a Go rule: after them a toolchain that is not behind this table cannot be called current.",
   "latest": { "1.27": "1.27.5", "1.26": "1.26.12" }
 }
