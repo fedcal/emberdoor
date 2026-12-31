@@ -313,9 +313,9 @@ never "independent approval". It is null when somebody approved and who wrote ev
 | `item` | string or null | the key of the item |
 | `database` | object or null | `area`: `{ name, status, variable }`; `clean`: `{ name, status, reason }`. Null when the delivery file marks none. The address is never in it |
 | `files` | object, list or null | `area`: `{ path, status }`; `clean`: a list of `{ path, status, reason }`, one for each worktree that had the folder |
-| `worktrees[]` | `{ path, status, reason }` | only `clean`. `status` is `removed` or `kept` |
+| `worktrees[]` | `{ path, status, ignored, reason }` | only `clean`. `status` is `removed` or `kept`. `ignored` are the files and folders that git ignores there: they go with the worktree, and they are in no commit |
 | `exit` | number or null | only `area` with a command: how that command ended |
-| `verdict` | string | `area`: `ready`, `passed`, `failed`, `refused`, `could-not-measure`. `clean`: `cleaned`, `kept`, `refused`, `could-not-measure` |
+| `verdict` | string | `area`: `ready`, `passed`, `failed`, `refused`, `could-not-measure`. `clean`: `cleaned`, `kept`, `refused` (also without a yes), `could-not-measure` |
 
 `status` of a database or a folder is `made`, `there`, `removed` or `absent`; `refused` when it was not made for this task, and then it is left alone;
 `could-not-measure` when nobody could say.

@@ -11,7 +11,8 @@ import { clean, cleanDeep } from './text.mjs';
 import { check } from './check.mjs';
 import { evidence, renderEvidence } from './evidence-command.mjs';
 import { say } from './messages.mjs';
-import { area, clean as cleanTask, renderArea } from './area.mjs';
+import { clean as cleanTask } from './clean-task.mjs';
+import { area, renderArea } from './area.mjs';
 import { artifact, renderArtifact } from './artifact.mjs';
 import { observe, renderObserve } from './observe.mjs';
 import { oneBuild, renderOneBuild } from './one-build.mjs';
@@ -98,9 +99,10 @@ export const USAGE = `emberdoor delivery: check and record the way to production
   emberdoor delivery area <item> [--json] [-- <command>]
         a database and a folder of its own for one item, by the patterns under tasks.throwaway. With a
         command, that runs there: two items can run their tests at once
-  emberdoor delivery clean <item> [--json]
-        remove the database, the folder and the worktree of an item. Work that is not committed stays, and
-        is named; the branch stays always
+  emberdoor delivery clean <item> [--yes] [--json]
+        remove the database, the folder and the worktree of an item. First it names everything that goes, also
+        the files that git ignores, such as a local .env, and asks. Work that is not committed stays, and is
+        named; the branch stays always
   emberdoor delivery start <item> [--model <id>] [--json]
         start Claude Code on one item without a person, on your account. First it prints what that will
         use, then waits for a yes. With nobody there it starts only when the delivery file sets a limit
@@ -132,7 +134,7 @@ const COMMANDS = {
   evidence: { values: ['commit', 'remote'], run: evidence, render: renderEvidence },
   pick: { values: ['files', 'to', 'as', 'remote'], key: 'required', run: pick, render: renderPick, anybody: true },
   area: { key: 'required', rest: true, run: area, render: renderArea },
-  clean: { key: 'required', run: cleanTask, render: renderArea, anybody: true },
+  clean: { flags: ['yes'], key: 'required', run: cleanTask, render: renderArea, anybody: true },
   setup: { flags: ['plan', 'apply', 'yes'], values: ['remote'], run: setup, render: renderSetup },
   stack: { flags: ['yes'], values: ['file'], run: stack, render: renderStack },
   start: { values: ['model'], key: 'required', run: start, render: renderStart },

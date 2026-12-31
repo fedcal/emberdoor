@@ -7,6 +7,8 @@ import path from 'node:path';
 import { spawn } from 'node:child_process';
 
 import { addressFor, areaOf } from '../lib/task-area.mjs';
+import { run } from '../lib/cli.mjs';
+import { kernel } from './fixtures/kernel.mjs';
 import { git } from './fixtures/platform.mjs';
 import { EMBERDOOR, cleanEnv, cleanTemps, emberdoor, emberdoorJson, project, tempDir, tenant } from './fixtures/project.mjs';
 
@@ -108,12 +110,12 @@ describe('clean (-029)', { skip }, () => {
   test('it removes the database, the files and the worktree of one task, and nothing of the other', () => {
     const m = machine();
     for (const item of [ONE, TWO]) assert.equal(m.call(m.places[item], ['area', item]).status, 0);
-    const r = m.call(m.root, ['clean', ONE]);
+    const r = m.call(m.root, ['clean', ONE, '--yes']);
     assert.deepEqual([r.status, r.data.verdict, r.data.database.status, r.data.worktrees.map((w) => w.status)], [0, 'cleaned', 'removed', ['removed']], r.all);
     assert.deepEqual([m.databases(), fs.existsSync(m.places[ONE]), fs.existsSync(path.join(m.places[TWO], 'tmp', 'tasks', TWO))], [['orders_ord_143'], false, true]);
     assert.match(git(m.root, ['branch', '--list', `*${ONE}`]), /feature\/ORD-142/, 'a commit is never lost');
-    assert.deepEqual([m.call(m.root, ['clean', TWO]).status, m.databases()], [0, []]);
-    assert.equal(m.call(m.root, ['clean', TWO]).status, 0, 'a second time there is nothing to do');
+    assert.deepEqual([m.call(m.root, ['clean', TWO, '--yes']).status, m.databases()], [0, []]);
+    assert.equal(m.call(m.root, ['clean', TWO, '--yes']).status, 0, 'a second time there is nothing to do');
   });
 
   test('a worktree with work that is not committed stays and is named, and the data is gone all the same', () => {
@@ -122,13 +124,67 @@ describe('clean (-029)', { skip }, () => {
       const at = m.places[ONE];
       assert.equal(m.call(at, ['area', ONE]).status, 0);
       change(at);
-      const r = m.call(m.root, ['clean', ONE]);
+      const r = m.call(m.root, ['clean', ONE, '--yes']);
       assert.deepEqual([r.status, r.data.verdict, fs.existsSync(at), m.databases()], [1, 'kept', true, []], r.all);
       assert.ok(r.data.reason.includes(at) && /not committed/.test(r.data.reason), r.data.reason);
       assert.ok(!fs.existsSync(path.join(at, 'tmp', 'tasks', ONE)));
     }
     const inside = machine();
-    assert.match(inside.call(inside.places[ONE], ['clean', ONE]).data.reason, /runs in it/);
+    assert.match(inside.call(inside.places[ONE], ['clean', ONE, '--yes']).data.reason, /runs in it/);
+  });
+
+  /** `clean` with a person who answers; `during` happens between the list and the answer. */
+  const asPerson = async (m, answer, during = () => {}) => {
+    const said = [];
+    const person = { interactive: answer !== null, ask: async () => { said.push('?'); during(); return answer; } };
+    const exit = await run(['clean', ONE], { root: m.root, kernel, person, env: cleanEnv({ ...m.shell }), out: (s) => said.push(s), errOut: () => {} });
+    return { exit, before: said.slice(0, said.indexOf('?')).join('\n'), all: said.join('\n') };
+  };
+
+  test('what git ignores goes with the worktree, so every name is shown before the yes; without a yes nothing goes', async () => {
+    const m = machine();
+    const at = m.places[ONE];
+    assert.equal(m.call(at, ['area', ONE]).status, 0);
+    fs.appendFileSync(path.join(m.root, '.git', 'info', 'exclude'), '.env\nnode_modules/\n');
+    fs.writeFileSync(path.join(at, '.env'), PASSWORD);
+    fs.mkdirSync(path.join(at, 'node_modules', 'a'), { recursive: true });
+    fs.writeFileSync(path.join(at, 'node_modules', 'a', 'index.js'), '');
+    // The folder of the task stands in a folder that git ignores whole, and so does something else.
+    fs.writeFileSync(path.join(at, 'tmp', 'notes.txt'), 'x');
+    const everything = () => [fs.existsSync(path.join(at, '.env')), fs.existsSync(path.join(at, 'tmp', 'tasks', ONE)), m.databases().length];
+    for (const answer of ['no', '', null]) {
+      const r = await asPerson(m, answer);
+      assert.deepEqual([r.exit, everything()], [1, [true, true, 1]], r.all);
+    }
+    const unasked = m.call(m.root, ['clean', ONE]);
+    assert.deepEqual([unasked.status, unasked.data.verdict, unasked.data.worktrees[0].ignored.sort()], [1, 'refused', ['.env', 'node_modules/', 'tmp/notes.txt']], unasked.all);
+    const r = await asPerson(m, 'yes');
+    assert.deepEqual([r.exit, fs.existsSync(at), m.databases()], [0, false, []], r.all);
+    for (const name of [at, '.env', 'node_modules/', 'tmp/notes.txt', 'orders_ord_142', path.join('tmp', 'tasks', ONE)]) assert.ok(r.before.includes(name), `${name}: ${r.before}`);
+    assert.ok(!r.all.includes(PASSWORD), 'the name, and never what is in it');
+  });
+
+  test('a file that appears after the list was shown was not agreed to: the worktree stays', async () => {
+    const m = machine();
+    const at = m.places[ONE];
+    fs.appendFileSync(path.join(m.root, '.git', 'info', 'exclude'), '.env\n');
+    const r = await asPerson(m, 'yes', () => fs.writeFileSync(path.join(at, '.env'), 'x'));
+    assert.deepEqual([r.exit, fs.existsSync(path.join(at, '.env'))], [1, true]);
+    assert.match(r.all, /not shown before the yes: \.env/);
+  });
+
+  test('more names than a person can read, or a worktree that was moved by hand: it stays, and why is said', () => {
+    const m = machine();
+    const at = m.places[ONE];
+    fs.appendFileSync(path.join(m.root, '.git', 'info', 'exclude'), '*.local\n');
+    for (let i = 0; i < 101; i += 1) fs.writeFileSync(path.join(at, `${i}.local`), '');
+    const many = m.call(m.root, ['clean', ONE, '--yes']);
+    assert.deepEqual([many.status, fs.existsSync(at)], [1, true]);
+    assert.match(many.data.reason, /101 files and folders that git ignores/);
+    fs.renameSync(m.places[TWO], `${m.places[TWO]}-moved`);
+    const moved = m.call(m.root, ['clean', TWO, '--yes']);
+    assert.equal(moved.status, 1);
+    assert.match(moved.data.reason, /moved or removed by hand/);
   });
 
   test('a database or a folder that was not made for this task is left alone', () => {
@@ -144,7 +200,7 @@ describe('clean (-029)', { skip }, () => {
     fs.mkdirSync(folder, { recursive: true });
     fs.writeFileSync(path.join(folder, 'mine.txt'), 'x');
     assert.deepEqual([n.call(n.places[ONE], ['area', ONE]).status, n.databases()], [1, []]);
-    assert.equal(n.call(n.root, ['clean', ONE]).status, 1);
+    assert.equal(n.call(n.root, ['clean', ONE, '--yes']).status, 1);
     assert.ok(fs.existsSync(path.join(folder, 'mine.txt')));
   });
 
@@ -155,7 +211,7 @@ describe('clean (-029)', { skip }, () => {
     fs.writeFileSync(path.join(elsewhere, ONE, '.emberdoor-task'), `emberdoor ${tenant().tenant} ${ONE}\n`);
     fs.mkdirSync(path.join(m.root, 'tmp'));
     fs.symlinkSync(elsewhere, path.join(m.root, 'tmp', 'tasks'));
-    assert.equal(m.call(m.root, ['clean', ONE]).status, 1);
+    assert.equal(m.call(m.root, ['clean', ONE, '--yes']).status, 1);
     assert.ok(fs.existsSync(path.join(elsewhere, ONE, '.emberdoor-task')));
     const n = machine({ throwaway: { files: 'backend/{item}' } });
     fs.mkdirSync(path.join(n.root, 'backend', ONE), { recursive: true });
@@ -170,12 +226,12 @@ describe('clean (-029)', { skip }, () => {
     const m = machine();
     assert.equal(m.call(m.places[ONE], ['area', ONE]).status, 0);
     fs.writeFileSync(path.join(m.state, 'databases', 'orders_ord_142', 'busy'), '');
-    const busy = m.call(m.root, ['clean', ONE]);
+    const busy = m.call(m.root, ['clean', ONE, '--yes']);
     assert.deepEqual([busy.status, m.databases()], [2, ['orders_ord_142']]);
     assert.match(busy.data.reason, /still connected/);
     fs.writeFileSync(path.join(m.state, 'down'), '');
     assert.equal(m.call(m.places[TWO], ['area', TWO]).status, 2);
-    assert.equal(m.call(m.root, ['clean', TWO]).status, 2);
+    assert.equal(m.call(m.root, ['clean', TWO, '--yes']).status, 2);
   });
 });
 

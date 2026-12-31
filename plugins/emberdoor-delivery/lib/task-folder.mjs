@@ -4,6 +4,8 @@
  *   makeFolder({ root, kernel, git }, folder, mark) -> { status: 'made' | 'there', path } | { status: 'refused', reason }
  *   removeFolder(same, folder, mark)                -> { status: 'removed' | 'absent', path } | { status: 'refused', reason }
  *
+ *   folderNow(same, folder, mark)                   -> { status: 'there' | 'absent', path } | { status: 'refused', reason }   it changes nothing
+ *
  * A folder is ours when it holds the file that says so, with the name of this task. One that a person made, or that another task has, is
  * neither used nor removed, and so is one that git follows files in. No part of the way there may be a link: it could lead anywhere.
  */
@@ -21,7 +23,7 @@ function isBlocked(root, parts) {
   });
 }
 
-function look({ root, kernel, git }, folder, mark) {
+export function folderNow({ root, kernel, git }, folder, mark) {
   const parts = folder.split('/').filter((p) => p && p !== '.');
   const at = path.join(root, ...parts);
   if (isBlocked(root, parts)) return refused(`on the way to ${folder} there is a link or a file, so it is left alone`);
@@ -35,7 +37,7 @@ function look({ root, kernel, git }, folder, mark) {
 }
 
 export function makeFolder(ctx, folder, mark) {
-  const seen = look(ctx, folder, mark);
+  const seen = folderNow(ctx, folder, mark);
   if (seen.status !== 'absent') return seen;
   fs.mkdirSync(seen.path, { recursive: true });
   fs.writeFileSync(path.join(seen.path, NOTE), `${mark}\n`, { flag: 'wx' });
@@ -43,7 +45,7 @@ export function makeFolder(ctx, folder, mark) {
 }
 
 export function removeFolder(ctx, folder, mark) {
-  const seen = look(ctx, folder, mark);
+  const seen = folderNow(ctx, folder, mark);
   if (seen.status !== 'there') return seen;
   fs.rmSync(seen.path, { recursive: true, maxRetries: 5 });
   return { status: 'removed', path: seen.path };

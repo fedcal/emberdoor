@@ -363,7 +363,7 @@ emberdoor delivery clean ORD-142
 
 `area` crea il database e la cartella, o ritrova quelli che ha già creato, e lì esegue il tuo comando. In quel comando `TEST_DATABASE_URL` è l'indirizzo del database dell'attività ed `EMBERDOOR_TASK_FILES` è la cartella. L'indirizzo non viene mai mostrato. Rifiuta un server usato da un ambiente e una shell che contiene la credenziale di un ambiente.
 
-`clean` rimuove il database, la cartella e il worktree dell'attività, e solo ciò che `area` ha segnato per quell'attività. Un worktree con lavoro non salvato in un commit resta, e viene indicato. Il branch resta sempre. I file che git ignora vanno via con il worktree, per esempio un file di impostazioni locali: copiali prima. `clean` non chiede al tuo tracker se l'attività è chiusa.
+`clean` rimuove il database, la cartella e il worktree dell'attività, e solo ciò che `area` ha segnato per quell'attività. Un worktree con lavoro non salvato in un commit resta, e viene indicato. Il branch resta sempre. I file che git ignora vanno via con il worktree, per esempio un `.env` locale, e nessuno può recuperarli. Perciò `clean` mostra prima tutto ciò che verrà rimosso, con il nome di ognuno di questi file, e poi chiede conferma. Senza un sì non rimuove nulla. `--yes` è per chi ha già letto l'elenco. `clean` non chiede al tuo tracker se l'attività è chiusa.
 
 Funziona con PostgreSQL, tramite `psql` sulla tua macchina. Lo abbiamo provato una volta su PostgreSQL 16. Aggiungi la cartella a `.gitignore`.
 

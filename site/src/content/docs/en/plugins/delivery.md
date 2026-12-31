@@ -362,7 +362,7 @@ emberdoor delivery clean ORD-142
 
 `area` makes the database and the folder, or finds the ones it made before, and runs your command there. In that command `TEST_DATABASE_URL` is the address of the task's own database, and `EMBERDOOR_TASK_FILES` is the folder. The address is never printed. It refuses a server that an environment uses, and a shell that holds the credential of an environment.
 
-`clean` removes the database, the folder and the worktree of the item, and only what `area` marked for that item. A worktree with work that is not committed stays, and is named. The branch always stays. Files that git ignores go with the worktree, for example a local settings file: copy them first. `clean` does not ask your tracker whether the item is closed.
+`clean` removes the database, the folder and the worktree of the item, and only what `area` marked for that item. A worktree with work that is not committed stays, and is named. The branch always stays. Files that git ignores go with the worktree, for example a local `.env`, and nobody can bring them back. So `clean` first shows everything that goes, with the name of each of these files, and then asks. Without a yes it removes nothing. `--yes` is for a person who has read the list already. `clean` does not ask your tracker whether the item is closed.
 
 This works with PostgreSQL, through `psql` on your machine. We tried it once on PostgreSQL 16. Add the folder to `.gitignore`.
 
