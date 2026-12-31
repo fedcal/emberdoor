@@ -102,9 +102,17 @@
       "title": "Find what drives a cloud bill, what is waste, and what each saving would risk",
       "driver": "H",
       "source": "agents/finops-analyst.md",
-      "covered": false,
-      "reason": "Agent only: no check and no skill.",
-      "assets": []
+      "covered": true,
+      "assets": [
+        {
+          "type": "check",
+          "path": "scripts/bill-breakdown.mjs"
+        }
+      ],
+      "tests": [
+        "test/bill-breakdown.test.mjs"
+      ],
+      "notes": "The script adds up an export. What is waste, and what a saving would risk, is judged by the agent."
     },
     {
       "id": "prepare-a-grant-budget",

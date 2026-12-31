@@ -80,9 +80,17 @@
       "title": "Establish the role and duties for an AI feature, and whether human oversight is real",
       "driver": "H",
       "source": "agents/ai-governance-analyst.md",
-      "covered": false,
-      "reason": "Agent only: no check and no skill.",
-      "assets": []
+      "covered": true,
+      "assets": [
+        {
+          "type": "check",
+          "path": "scripts/check-ai-systems.mjs"
+        }
+      ],
+      "tests": [
+        "test/ai-systems.test.mjs"
+      ],
+      "notes": "The check reads the list of AI systems and finds the model clients it knows in the source. Role, duties and claims are judged by the agent, and the classification by a person."
     },
     {
       "id": "read-a-contract-against-our-positions",

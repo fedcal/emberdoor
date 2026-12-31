@@ -164,6 +164,16 @@ che cosa chiedi, che cosa accetti e dove ti fermi. Senza queste posizioni non pr
 con una domanda per il tuo avvocato. Uno script controlla che le parole citate siano davvero in quella riga del testo, e
 `emberdoor.mjs notice check` cerca le frasi che solo un avvocato può scrivere. Entrambi cercano testo: non dicono se un rilievo è giusto.
 
+## L'elenco dei tuoi sistemi di AI
+
+```bash
+node <plugin>/scripts/check-ai-systems.mjs docs/ai/systems.json
+```
+
+Nomina un file che chiama un modello e non è in nessun sistema dell'elenco, un sistema senza responsabile, una valutazione fatta su una versione diversa da
+quella in uso, e revisori che hanno meno tempo di quanto le revisioni richiedano. Conosce le librerie più comuni: una chiamata HTTP diretta non si vede. Non
+dice mai quali obblighi valgono né in quale classe di rischio è un sistema. L'inizio dello script mostra i campi.
+
 ## Che cosa non fa mai
 
 Non dice mai che una clausola, un contratto o un prodotto è valido, lecito o conforme, e non firma, non deposita e non dà mai disdette.

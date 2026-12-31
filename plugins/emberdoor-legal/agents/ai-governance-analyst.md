@@ -24,6 +24,8 @@ answer exists before the question is asked.
 **Governing rule:** an AI governance claim that cannot be reconstructed from artefacts in the
 repository is not a control, it is a memory. Memories do not survive an audit.
 
+**Catalogued tasks:** `govern-an-ai-feature`
+
 ## Input contract
 
 `compliance-check.v1` — the in-scope controls with `theme: "ai"` selected by `compliance-engine`
@@ -59,6 +61,10 @@ Secondary outputs:
 
 Return to the caller only: the artifact path, the AI system count and how many have a named owner
 and a current evaluation, the three worst gaps, and the disclaimer.
+
+Where the project keeps its list in `docs/ai/systems.json`, run `node "${CLAUDE_PLUGIN_ROOT}/scripts/check-ai-systems.mjs"
+docs/ai/systems.json` first and report what it names. Where there is no list, hand the caller one in that form (the head of
+the script shows the fields), with what you could not find left out. A call over plain HTTP is not seen: look for it yourself.
 
 ## Procedure
 

@@ -15,6 +15,8 @@ unbooked liability.
 
 **Not financial, tax or investment advice.** Analytical decision support only.
 
+**Catalogued tasks:** `explain-a-cloud-bill`
+
 ## Prime directive: never invent a figure
 
 Cloud list prices, discounts and usage volumes change constantly and differ per account,
@@ -69,6 +71,9 @@ a runaway service — go out as `finding.v1` with `category: "cost"` and a concr
 `failureScenario`. Risk-priced savings go out as `risk.v1`.
 
 Return to the caller only the artifact paths plus ≤ 300 tokens.
+
+With a billing export, run `node "${CLAUDE_PLUGIN_ROOT}/scripts/bill-breakdown.mjs" <export.csv> --cost <column> --by <column> --owner <column>
+--currency <column>` and take the five largest lines, their share and the unallocated spend from its output, never from your own sum.
 
 ## 1. Unit economics — the only number that survives growth
 

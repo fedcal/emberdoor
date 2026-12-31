@@ -140,6 +140,15 @@ Spending more than planned is printed and is not a finding. No interest is worke
 [Directive 2011/7/EU](https://publications.europa.eu/resource/celex/32011L0007), and each country publishes its own rate.
 A template for a cash-flow statement is in `skills/business-plan/references/templates/cash-flow-statement.csv`.
 
+## What makes up a cloud bill
+
+```bash
+node <plugin>/scripts/bill-breakdown.mjs bill.csv --cost Cost --by Service --owner Team --currency Currency
+```
+
+It reads the export you downloaded, with the names of your own columns: the total, the five largest groups with their share, the credits apart, and how
+much has no owner. It exits `1` when some charges have none, and `2` with two currencies or an amount that can be read two ways. What is waste is for you to judge.
+
 ## A funded project
 
 Copy the rules of your call into the register `grant-call-rules`, each with its own words, its page and a day to read it again. No

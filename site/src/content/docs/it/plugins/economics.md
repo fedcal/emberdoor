@@ -142,6 +142,15 @@ Spendere più del previsto viene stampato e non è una segnalazione. Gli interes
 [direttiva 2011/7/UE](https://publications.europa.eu/resource/celex/32011L0007), e ogni paese pubblica il proprio tasso.
 Un modello di rendiconto finanziario è in `skills/business-plan/references/templates/cash-flow-statement.csv`.
 
+## Di che cosa è fatta una bolletta cloud
+
+```bash
+node <plugin>/scripts/bill-breakdown.mjs bill.csv --cost Cost --by Service --owner Team --currency Currency
+```
+
+Legge il file che hai scaricato, con i nomi delle tue colonne: il totale, i cinque gruppi più grandi con la loro quota, i crediti a parte e quanto non ha
+un responsabile. Esce con `1` quando qualche spesa non ne ha, con `2` se ci sono due valute o un importo che si legge in due modi. Che cosa sia spreco lo giudichi tu.
+
 ## Un progetto finanziato
 
 Copia le regole del tuo bando nel registro `grant-call-rules`, ciascuna con le sue parole, la sua pagina e il giorno in cui

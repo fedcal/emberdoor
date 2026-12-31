@@ -163,6 +163,16 @@ what you ask for, what you accept, and where you walk away. Without a playbook i
 and ends with a question for your lawyer. A script checks that the quoted words are really on that line of the text, and
 `emberdoor.mjs notice check` looks for sentences only a lawyer may write. Both look for text: they do not say whether a finding is right.
 
+## The list of your AI systems
+
+```bash
+node <plugin>/scripts/check-ai-systems.mjs docs/ai/systems.json
+```
+
+It names a file that calls a model and is in no system of the list, a system with no owner, an evaluation made on another version than the one in use, and
+reviewers who have less time than the reviews need. It knows the usual client libraries: a call over plain HTTP is not seen. It never says which duties
+apply or which risk class a system has. The head of the script shows the fields.
+
 ## What it never does
 
 It never says that a clause, a contract or a product is valid, lawful or compliant, and it never signs, files or gives notice.
