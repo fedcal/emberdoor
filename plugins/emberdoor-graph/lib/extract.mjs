@@ -18,7 +18,7 @@ export const EXTRACTORS = Object.freeze([
   },
   {
     id: 'js-imports', version: '1', tier: 1, handles: (rel) => /\.(?:[cm]?js|jsx|es6|[cm]?ts|tsx)$/i.test(rel) || noEnding(rel),
-    blind: 'computed specifiers; aliases other than graph.aliases, tsconfig baseUrl and paths, and $lib of SvelteKit; bundler resolution; generated code; other ways to load a file (new URL(), AMD, importScripts, require.context); imports in .vue, .svelte, .astro and HTML files; anything written after the first JSX tag of a file (not followed, counted); symbols and calls',
+    blind: 'computed specifiers; aliases other than graph.aliases, tsconfig baseUrl and paths, package.json imports and $lib of SvelteKit; bundler resolution; generated code; other ways to load a file (new URL(), AMD, importScripts, require.context); imports in .vue, .svelte, .astro and HTML files; anything written after the first JSX tag of a file (not followed, counted); symbols and calls',
   },
   {
     id: 'python-imports', version: '1', tier: 1, handles: (rel) => /\.pyi?$/i.test(rel) || noEnding(rel),
@@ -73,9 +73,9 @@ export function jsImports(text, rel, check) {
   let tagSeen = null; // the token of the first tag
   let at = 0; // the token being looked at
   // An escape is not decoded: such a specifier counts as computed.
-  const add = (specifier, line, typeOnly = false, isStatic = false, folder = null) => {
+  const add = (specifier, line, typeOnly = false, isStatic = false, folder = null, renamed = false) => {
     const unproven = tagSeen !== null || (isStatic && depth > 0) || at >= unsure.rest || (at >= unsure.first && unsure.lines.has(line));
-    found.push({ specifier: specifier?.includes('\\') ? null : specifier, line, typeOnly, ...(unproven ? { unproven: true } : {}), ...(specifier === null && folder ? { folder } : {}) });
+    found.push({ specifier: specifier?.includes('\\') ? null : specifier, line, typeOnly, ...(unproven ? { unproven: true } : {}), ...(renamed ? { renamed: true } : {}), ...(specifier === null && folder ? { folder } : {}) });
   };
   /** A call that loads what its first argument names. Of a computed name the folder it starts with is kept. */
   const load = (k, line) => {
@@ -99,7 +99,8 @@ export function jsImports(text, rel, check) {
     return is(j, '(') ? j : -1;
   };
   // `const load = createRequire(import.meta.url)` and `const load = require`: from then on a call of `load` with a
-  // relative path is an import. False when it loads from somewhere else.
+  // relative path may be an import: a parameter or a variable of that name may stand before it. False when it loads
+  // from somewhere else.
   const renamed = new Map();
   const nameGiven = (k) => (is(k - 1, '=') && tk[k - 2]?.t === 'id' ? tk[k - 2].v : null);
   const createRequire = (k, start) => {
@@ -149,7 +150,7 @@ export function jsImports(text, rel, check) {
     if (word === 'createRequire' && is(k + 1, '(')) createRequire(k, k);
     else if (renamed.has(word) && is(k + 1, '(')) {
       const to = argument(k + 1);
-      if (/^\.{1,2}\//.test(to ?? '')) add(renamed.get(word) ? to : null, tk[k].line);
+      if (/^\.{1,2}\//.test(to ?? '')) add(renamed.get(word) ? to : null, tk[k].line, false, false, null, true);
     } else if (word === 'require' || (word === 'import' && is(k + 1, '('))) {
       const open = opens(k + 1);
       if (open === -1) { if (nameGiven(k) && !is(k + 1, '.')) renamed.set(nameGiven(k), true); continue; }
@@ -212,14 +213,15 @@ function compilerPaths(doc) {
     baseUrl: typeof o.baseUrl === 'string' ? o.baseUrl : null,
     paths: isObject(o.paths) ? Object.entries(o.paths).slice(0, 500).map(([k, v]) => [k, strings(v)]) : null,
     extends: strings(doc.extends),
+    alone: doc.extends === undefined && doc.references === undefined,
   };
 }
 
 /** A dependency on a package of the same tree: its folder (`file:../x`) or its name (`workspace:@o/x@*`). */
-function inTree(range) {
+function inTree(range, name) {
   const [, folder] = /^(?:file|link|portal):(.{1,300})$/.exec(range) ?? [];
   const [, as] = /^workspace:(@?[^@\s]{1,214})@/.exec(range) ?? [];
-  return { ...(folder ? { folder } : {}), ...(as ? { as } : {}) };
+  return { ...(folder ? { folder } : {}), ...(as ? { as } : /^workspace:/.test(range) ? { as: name } : {}) };
 }
 
 export function jsonManifest(text, rel) {
@@ -227,11 +229,12 @@ export function jsonManifest(text, rel) {
   let doc;
   try { doc = JSON.parse(config ? plainJson(text) : text); } catch { return { error: 'not valid JSON' }; }
   if (!isObject(doc)) return { error: 'not a JSON object' };
-  if (config) return { dependencies: [], entries: [], config: compilerPaths(doc) };
+  if (config) return { dependencies: [], entries: [], runs: [], config: compilerPaths(doc) };
   const lineOf = keyLines(text.split('\n'));
   const dependencies = [];
   const entries = [];
-  const full = () => dependencies.length + entries.length > MAX_RECORDS;
+  const runs = []; // the words of a script that look like a path
+  const full = () => dependencies.length + entries.length + runs.length > MAX_RECORDS;
   if (rel.endsWith('.claude-plugin/plugin.json')) {
     for (const d of Array.isArray(doc.dependencies) ? doc.dependencies : []) {
       const name = typeof d === 'string' ? d : d?.name;
@@ -240,7 +243,7 @@ export function jsonManifest(text, rel) {
   } else {
     for (const group of DEPENDENCY_GROUPS) {
       for (const name of Object.keys(isObject(doc[group]) ? doc[group] : {})) {
-        if (!full()) dependencies.push({ name, group, line: lineOf(name, group), ...inTree(doc[group][name]) });
+        if (!full()) dependencies.push({ name, group, line: lineOf(name, group), ...inTree(doc[group][name], name) });
       }
     }
     const visit = (value, key, depth) => {
@@ -248,10 +251,11 @@ export function jsonManifest(text, rel) {
       if (typeof value === 'string') { if (!value.includes('*')) entries.push({ target: value, line: lineOf(key) }); }
       else if (depth < 8 && value && typeof value === 'object') for (const [k, v] of Object.entries(value)) visit(v, Array.isArray(value) ? key : k, depth + 1);
     };
+    for (const [name, script] of Object.entries(isObject(doc.scripts) ? doc.scripts : {})) {
+      for (const word of typeof script === 'string' ? script.split(/[\s'"=;&|()]+/) : []) if (/[./]/.test(word) && word.length <= 500 && !full()) runs.push({ target: word, line: lineOf(name, 'scripts') });
+    }
     for (const key of ['main', 'module', 'types', 'browser', 'bin', 'exports']) if (doc[key] !== undefined) visit(doc[key], key, 0);
   }
-  const spaces = doc.workspaces?.packages ?? doc.workspaces;
-  const workspaces = Array.isArray(spaces) ? spaces.filter((w) => typeof w === 'string' && w.length <= 300).slice(0, 100) : [];
   // What `import 'name'` may load: the root export, under any condition, else `main`.
   const top = isObject(doc.exports) && doc.exports['.'] !== undefined ? doc.exports['.'] : doc.exports;
   const targets = (v, depth = 0) => {
@@ -265,8 +269,9 @@ export function jsonManifest(text, rel) {
   // With an `exports` field a package has no other subpath than those it lists.
   const subpaths = doc.exports === undefined || doc.exports === null ? null
     : Object.entries(isObject(doc.exports) ? doc.exports : {}).filter(([k]) => k.startsWith('./') && !k.includes('*')).slice(0, MAX_RECORDS).map(([k, v]) => [k.slice(2), targets(v).slice(0, 20)]);
-  const manifest = rel.endsWith('.claude-plugin/plugin.json') ? {} : { name: typeof doc.name === 'string' && doc.name.length <= 214 ? doc.name : null, workspaces, main: main.slice(0, 20), folderMain, subpaths };
-  return full() ? { error: `more than ${MAX_RECORDS} entries` } : { dependencies, entries, ...manifest };
+  const internal = Object.entries(isObject(doc.imports) ? doc.imports : {}).filter(([k]) => k.startsWith('#')).slice(0, 500).map(([k, v]) => [k, targets(v).filter((t) => t.startsWith('./')).slice(0, 20)]);
+  const manifest = rel.endsWith('.claude-plugin/plugin.json') ? {} : { name: typeof doc.name === 'string' && doc.name.length <= 214 ? doc.name : null, main: main.slice(0, 20), folderMain, subpaths, internal };
+  return full() ? { error: `more than ${MAX_RECORDS} entries` } : { dependencies, entries, runs, ...manifest };
 }
 
 // A fence may open on a list line or inside a quote.

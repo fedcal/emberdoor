@@ -78,16 +78,17 @@ export const line = ({ edge, other }) => {
 
 /**
  * Keeps the answer, notes included, inside `budget` estimated tokens and says what was left out. When the
- * notes alone do not fit, they are counted and left out too.
+ * notes alone do not fit, they are counted and left out too. `keep` is printed last and never left out, nor is `head`
+ * then: an answer that found nothing must not lose its warning.
  */
-export function withinBudget(head, rows, foot, budget) {
-  const all = [...head, ...rows, ...foot];
+export function withinBudget(head, rows, foot, budget, keep = []) {
+  const all = [...head, ...rows, ...foot, ...keep];
   const cost = (lines) => estimateTokens(`${lines.join('\n')}\n`);
   if (!budget || cost(all) <= budget) return all;
-  const cut = (kept, notes) => [...head, ...rows.slice(0, kept), ...notes, `… ${rows.length - kept} of ${rows.length} omitted (budget ${budget})`];
+  const cut = (kept, notes) => [...head, ...rows.slice(0, kept), ...notes, `… ${rows.length - kept} of ${rows.length} omitted (budget ${budget})`, ...keep];
   let low = 0;
   let high = rows.length - 1;
   while (low < high) { const mid = Math.ceil((low + high) / 2); if (cost(cut(mid, foot)) <= budget) low = mid; else high = mid - 1; }
   if (rows.length && cost(cut(low, foot)) <= budget) return cut(low, foot);
-  return [`… all ${rows.length} result(s) and ${foot.length} note(s) omitted (budget ${budget})`];
+  return [...(keep.length ? head : []), `… all ${rows.length} result(s) and ${foot.length} note(s) omitted (budget ${budget})`, ...keep];
 }

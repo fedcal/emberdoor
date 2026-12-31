@@ -18,8 +18,11 @@ const tally = (values) => {
 };
 
 /** Only these can hide an edge to a file that is there; a missing target or a URL cannot. */
-const HIDING = new Set(['alias', 'ambiguous', 'computed', 'similar-name', 'undeclared', 'unproven', 'unread', 'wildcard', 'workspace']);
+const HIDING = new Set(['alias', 'ambiguous', 'computed', 'possible', 'similar-name', 'undeclared', 'unproven', 'unread', 'wildcard', 'workspace']);
 const LISTED = 5;
+const placeRow = (p) => clean(`  ${p.path === null ? 'a path that is not printed' : p.line === null ? p.path : `${p.path}:${p.line}`}  ${p.why}`);
+const more = (found) => (found.length > LISTED ? [`  … ${found.length - LISTED} more`] : []);
+
 /**
  * The answer when nothing was found. It is never "nothing uses it": with a place that could, exit code 2 and those
  * places; else what was looked at, and what no reading of files can exclude. Both say how to search the text.
@@ -27,19 +30,30 @@ const LISTED = 5;
 function nothing(graph, nodes, what, { places, search }, { before = [], budget }) {
   const files = nodes.map((n) => n.path);
   const name = files.length === 1 ? files[0] : `the ${files.length} changed files`;
-  const found = places(files);
+  const found = places(files, what === 'use');
   const command = search(files);
   const head = [...before, found.length
     ? `could not measure: no ${what} of ${name} was found, and ${found.length} place(s) that may hold one were not read or not followed:`
     : `no ${what} of ${name} was found in what was read`].map(clean);
-  const rows = found.slice(0, LISTED).map((p) => clean(`  ${p.path === null ? 'a path that is not printed' : p.line === null ? p.path : `${p.path}:${p.line}`}  ${p.why}`));
-  const notes = [
-    ...(found.length > LISTED ? [`  … ${found.length - LISTED} more`] : []),
-    found.length ? `next: search the text: ${command}` : `A load by a computed name, configuration or a tool cannot be excluded: before you delete or move ${files.length === 1 ? 'it' : 'them'}, search the text: ${command}`,
-    ...caveats(graph, nodes),
-  ];
-  return { code: found.length ? 2 : 0, lines: withinBudget(head, rows, notes, budget), results: [], notes: [...head, ...rows, ...notes] };
+  const rows = found.slice(0, LISTED).map(placeRow);
+  const notes = [...more(found), ...caveats(graph, nodes)];
+  const keep = [found.length ? `next: search the text: ${command}` : `A load by a computed name, configuration or a tool cannot be excluded: before you delete or move ${files.length === 1 ? 'it' : 'them'}, search the text: ${command}`];
+  return { code: found.length ? 2 : 0, lines: withinBudget(head, rows, notes, budget, keep), results: [], notes: [...head, ...rows, ...notes, ...keep] };
 }
+
+/**
+ * The possible links as edges, for a walk that may use them: `basis` is `possible`, which no stored graph holds.
+ * `ids` is the id of each file.
+ */
+function possibleEdges(graph, maybe) {
+  const ids = new Map(graph.nodes.filter(isFile).map((n) => [n.path, n.id]));
+  return maybe.flatMap((o) => o.files.map((f) => ({ from: ids.get(o.path), to: ids.get(f), kind: 'imports', basis: 'possible', why: o.why, evidence: { path: o.path, line: o.line } })));
+}
+
+const possibleRow = (o) => clean(`${o.path}:${o.line}  imports  ${o.to}  [possible: ${o.why}]`);
+/** The possible links into (`in`) or out of a file, one for each other file. */
+const possibleLinks = (maybe, file, direction) => maybe.flatMap((o) => o.files.filter((f) => (direction === 'in' ? f === file : o.path === file)).map((to) => ({ path: o.path, line: o.line, to, why: o.why })))
+  .sort((a, b) => (a.path < b.path ? -1 : a.path > b.path ? 1 : a.line - b.line || (a.to < b.to ? -1 : 1)));
 
 /** What could hide an edge from an answer about imports, for the whole tree. */
 export function caveats(graph, about = []) {
@@ -76,31 +90,32 @@ function edgesOf(graph, command, node, ask) {
   const found = command === 'importers' ? links(graph, node, 'in', ['imports'])
     : command === 'imports' ? links(graph, node, 'out', ['imports'])
       : [...links(graph, node, 'in'), ...links(graph, node, 'out', OUTWARD)];
+  const possible = [...(command === 'imports' ? [] : possibleLinks(ask.maybe, node.path, 'in')), ...(command === 'importers' ? [] : possibleLinks(ask.maybe, node.path, 'out'))];
   const unseen = unread(node) || (command === 'imports' && LANGUAGES.importsNotRead.includes(ext(node.path)));
   if (command !== 'show' && !found.length && unseen) {
     return { code: 2, lines: [`could not measure: the imports of ${ext(node.path)} files are not read, so nothing is known about ${clean(node.path)}`, `next: search the text: ${ask.search([node.path])}`] };
   }
-  if (command === 'imports') return importsOf(graph, node, found, ask.budget);
-  if (!found.length) {
+  if (command === 'imports') return importsOf(graph, node, found, possible, ask.budget);
+  if (!found.length && !(command === 'show' && possible.length)) {
     const named = command === 'importers' ? links(graph, node, 'in', ['references', 'exports']).length : 0;
     return nothing(graph, [node], command === 'importers' ? 'import' : 'use', ask, { budget: ask.budget, before: named ? [`${named} other line(s) name it: ask show ${node.path}`] : [] });
   }
   const notes = caveats(graph, [node]);
-  return { code: 0, lines: withinBudget([], found.map(line), notes, ask.budget), results: found.map((x) => x.edge), notes };
+  return { code: 0, lines: withinBudget([], [...found.map(line), ...possible.map(possibleRow)], notes, ask.budget), results: found.map((x) => x.edge), possible, notes };
 }
 
 /** What one file imports: only its own gaps count, whatever the rest of the tree is like. */
-function importsOf(graph, node, found, budget) {
+function importsOf(graph, node, found, possible, budget) {
   const own = graph.build.unresolved.filter((u) => u.path === node.path);
   const errors = graph.build.errors.filter((e) => e.path === node.path);
   const gap = !found.length && (errors.length > 0 || own.some((u) => HIDING.has(u.reason)));
   const notes = [
-    ...(gap ? [`could not measure: no import of ${node.path} could be followed, and it has some`] : []),
+    ...(gap ? [`could not measure: no import of ${node.path} could be followed for certain, and it has some`] : []),
     ...errors.map((e) => `note: ${node.path} could not be read, or not to the end (${e.reason})`),
     ...(own.length ? [`note: imports of this file with no edge: ${own.slice(0, 20).map((u) => `line ${u.line} ${u.reason}`).join(', ')}${own.length > 20 ? `, … ${own.length - 20} more` : ''}`] : []),
   ].map(clean);
   const head = found.length || gap ? [] : [clean(own.length ? `no import of ${node.path} names a file of the tree` : `no import was found in ${node.path}`)];
-  return { code: gap ? 2 : 0, lines: withinBudget(head, found.map(line), notes, budget), results: found.map((x) => x.edge), notes: [...head, ...notes] };
+  return { code: gap ? 2 : 0, lines: withinBudget(head, [...found.map(line), ...possible.map(possibleRow)], notes, budget), results: found.map((x) => x.edge), possible, notes: [...head, ...notes] };
 }
 
 function outline(graph, node, budget) {
@@ -111,7 +126,7 @@ function outline(graph, node, budget) {
 
 const labels = (graph) => { const names = new Map(graph.nodes.map((n) => [n.id, n.path ?? n.name])); return (id) => names.get(id); };
 /** `distance  path:line  kind  target  [basis]`: the file that would feel the change, and the line that says why. */
-const step = (label) => ({ distance, edge: e }) => clean(`${distance}  ${e.evidence.path}:${e.evidence.line}  ${e.kind}  ${label(e.to)}  [${e.basis}]${e.typeOnly ? ' type-only' : ''}`);
+const step = (label, after = '') => ({ distance, edge: e }) => clean(`${distance}  ${e.evidence.path}:${e.evidence.line}  ${e.kind}  ${label(e.to)}  [${e.basis}${e.basis === 'possible' ? `: ${e.why}` : after}]${e.typeOnly ? ' type-only' : ''}`);
 
 /** A path the import `base` would have found, had the file been there. */
 const wouldBe = (base, file) => file === base || (file.startsWith(`${base}.`) && !file.slice(base.length).includes('/')) || file.startsWith(`${base}/index.`);
@@ -132,32 +147,60 @@ function touched(graph, texts, ask) {
     if (found.node) nodes.push(found.node); else absent.push(text);
   }
   const { steps, files, cut } = impact(graph, nodes, { depth });
+  // The same walk with the possible links too. What only it reaches is listed after, and is not counted as reached.
+  const wide = ask.maybe.length ? impact({ edges: [...graph.edges, ...possibleEdges(graph, ask.maybe)] }, nodes, { depth }) : { steps: [], files, cut: false };
+  const further = wide.steps.filter((x) => !files.has(x.edge.from));
   const broken = absent.flatMap((file) => dangling.filter((d) => wouldBe(d.base, file)).map((d) => ({ ...d, file })));
   const blind = nodes.filter(unread);
   const gone = absent.map((file) => clean(`not in the graph (deleted, ignored or not read): ${file}`));
-  if (nodes.length && !files.size && !broken.length && !blind.length) {
+  if (nodes.length && !files.size && !further.length && !broken.length && !blind.length) {
     const none = nothing(graph, nodes, 'use', ask, { budget, before: gone });
     return { ...none, code: none.code || (absent.length ? 1 : 0), results: { files: [], steps, absent, broken } };
   }
+  // A document that names a file does not say who loads it: the changed files nobody imports are asked about as `importers` does.
+  const carried = new Set(steps.filter((x) => x.edge.kind === 'imports').map((x) => x.edge.to));
+  const alone = nodes.filter((n) => !carried.has(n.id) && !unread(n)).map((n) => n.path);
+  const listed = new Set([...steps, ...further].map((x) => `${x.edge.evidence.path}:${x.edge.evidence.line}`));
+  const open = alone.length ? ask.places(alone, true).filter((p) => !listed.has(`${p.path}:${p.line}`)) : [];
+  const unmeasured = nodes.length > 0 && !carried.size && !broken.length && (open.length > 0 || further.length > 0);
+  const name = nodes.length === 1 ? nodes[0]?.path : `${nodes.length} changed files`;
+  const label = labels(graph);
+  const also = wide.files.size - files.size;
   const head = [
-    ...(nodes.length && files.size ? [clean(`${files.size} file(s) reached from ${nodes.length === 1 ? nodes[0].path : `${nodes.length} changed files`}`)] : []),
-    ...gone,
+    ...(unmeasured ? [`could not measure: no certain import of ${name} was found`] : []),
+    ...(files.size ? [`${files.size} file(s) reached from ${name}${also ? `, and ${also} possibly` : ''}`] : also ? [`${also} file(s) possibly reached from ${name}`] : []),
+  ].map(clean).concat(gone);
+  const rows = [
+    ...broken.map((d) => clean(`1  ${d.path}:${d.line}  imports  ${d.file}  [target missing]`)),
+    ...steps.map(step(label)), ...further.map(step(label, ', after a possible link')),
   ];
-  const rows = [...broken.map((d) => clean(`1  ${d.path}:${d.line}  imports  ${d.file}  [target missing]`)), ...steps.map(step(labels(graph)))];
   const notes = [
+    ...(open.length ? [`${open.length} place(s) that may hold a use of ${alone.length === 1 ? clean(alone[0]) : `the ${alone.length} files no import was found of`} were not read or not followed:`, ...open.slice(0, LISTED).map(placeRow), ...more(open)] : []),
     ...(blind.length ? [clean(`could not measure: the imports of ${[...new Set(blind.map((n) => ext(n.path)))].join(', ')} files are not read; only what names them by path is listed`)] : []),
-    ...(cut ? [`note: stopped at depth ${depth}; files further away are not listed`] : []),
+    ...(cut || wide.cut ? [`note: stopped at depth ${depth}; files further away are not listed`] : []),
     PROOF, ...caveats(graph, nodes),
   ];
-  return { code: blind.length ? 2 : absent.length ? 1 : 0, lines: withinBudget(head, rows, notes, budget), results: { files: [...files].map(labels(graph)).sort(), steps, absent, broken }, notes };
+  const keep = open.length || unmeasured ? [`next: search the text: ${ask.search(alone.length ? alone : nodes.map((n) => n.path))}`] : [];
+  return {
+    code: blind.length || unmeasured ? 2 : absent.length ? 1 : 0,
+    lines: withinBudget(head, rows, notes, budget, keep),
+    results: { files: [...files].map(label).sort(), steps, absent, broken },
+    possible: further.map(({ distance, edge: e }) => ({ distance, path: e.evidence.path, line: e.evidence.line, to: label(e.to), basis: e.basis })),
+    notes: [...notes, ...keep],
+  };
 }
 
-function chain(graph, from, to, { search }) {
+function chain(graph, from, to, { search, maybe }) {
   const a = one(graph, from);
   if (a.refusal) return a.refusal;
   const b = one(graph, to);
   if (b.refusal) return b.refusal;
   const found = shortestPath(graph, a.node, b.node);
+  const wide = !found && maybe.length ? shortestPath({ edges: [...graph.edges, ...possibleEdges(graph, maybe)] }, a.node, b.node) : null;
+  if (wide) {
+    const rows = wide.map((edge, i) => step(labels(graph))({ distance: i + 1, edge }));
+    return { code: 2, lines: [clean(`could not measure: no certain chain of edges from ${a.node.path} to ${b.node.path} was found; this one has a possible link:`), ...rows], results: [], possible: wide.map((e) => ({ path: e.evidence.path, line: e.evidence.line, to: labels(graph)(e.to), basis: e.basis })) };
+  }
   if (!found) {
     return { code: 1, lines: [
       clean(`no chain of edges from ${a.node.path} to ${b.node.path} was found in what was read`),
@@ -187,10 +230,11 @@ function stats(graph) {
 
 /**
  * `{ code, lines, results?, notes? }` for one question. `dangling` are the imports whose target is not there. For an
- * empty answer, `places(files)` lists what could hold an import of them and `search(files)` gives the command to look.
+ * empty answer, `places(files, uses)` lists what could hold an import of them and `search(files)` gives the command to look.
+ * `maybe` are the imports that may be one of some files (lib/resolve.mjs).
  */
-export function answer(graph, command, texts, { budget, depth = Infinity, dangling = [], places = () => [], search = () => '' }) {
-  const ask = { budget, depth, dangling, places, search };
+export function answer(graph, command, texts, { budget, depth = Infinity, dangling = [], places = () => [], search = () => '', maybe = [] }) {
+  const ask = { budget, depth, dangling, places, search, maybe };
   if (command === 'stats') return stats(graph);
   if (command === 'path') return chain(graph, texts[0], texts[1], ask);
   if (command === 'impact') return touched(graph, texts, ask);
@@ -203,11 +247,12 @@ export function answer(graph, command, texts, { budget, depth = Infinity, dangli
   if (command === 'outline') return outline(graph, node, budget);
   if (command === 'neighbours') {
     const steps = neighbours(graph, node, Number.isFinite(depth) ? depth : 1);
-    if (!steps.length) return nothing(graph, [node], 'use', ask, { budget });
+    const possible = [...possibleLinks(maybe, node.path, 'in'), ...possibleLinks(maybe, node.path, 'out')];
+    if (!steps.length && !possible.length) return nothing(graph, [node], 'use', ask, { budget });
     const label = labels(graph);
     const rows = steps.map(({ distance, edge: e }) => clean(`${distance}  ${e.evidence.path}:${e.evidence.line}  ${label(e.from)}  ${e.kind}  ${label(e.to)}  [${e.basis}]`));
     const notes = caveats(graph, [node]);
-    return { code: 0, lines: withinBudget([], rows, notes, budget), results: steps, notes };
+    return { code: 0, lines: withinBudget([], [...rows, ...possible.map(possibleRow)], notes, budget), results: steps, possible, notes };
   }
   return edgesOf(graph, command, node, ask);
 }

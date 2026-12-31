@@ -120,7 +120,8 @@ export function pythonImports(source, rel, check) {
 
 /**
  * `import a.b.C;`, `import static a.b.C.m;` and `import a.b.*;`: `{ name, isStatic, line }`. The word is reserved in
- * Java, so every other use of it is `{ unread, line }`; `import module` (Java 25) names no file.
+ * Java, so every other use of it is `{ unread, line }`; `import module` (Java 25) names no file. `home` is the package
+ * the file declares, null when it declares none.
  */
 export function javaImports(source, rel, check) {
   const blanked = blank(source.replace(/\r\n?/g, '\n'), { comment: '//', block: ['/*', '*/'] });
@@ -141,5 +142,6 @@ export function javaImports(source, rel, check) {
     else if (!/^module (?:java|jdk)\./.test(s)) found.push({ unread: true, line });
     if (found.length > MAX_RECORDS) return { error: `more than ${MAX_RECORDS} imports` };
   }
-  return { java: found, ...blanked.partial };
+  const home = /^\s{0,1000}(?:@[^;]{0,2000}\s)?package\s{1,20}([^\s;]{1,500})\s{0,20};/.exec(text.slice(0, text.indexOf(';') + 1).trimStart())?.[1] ?? null;
+  return { java: found, home: home !== null && DOTTED.test(home) ? home : null, ...blanked.partial };
 }

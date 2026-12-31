@@ -57,6 +57,8 @@ function sameModule(text, target, bare) {
 
 /** Could an import the graph did not follow be `target`? A name computed from nothing says nothing, and is not listed. */
 function openImport(o, target) {
+  if (o.files) return o.files.includes(target.file);
+  if (o.owner !== undefined) return o.owner === '.' || target.file.startsWith(`${o.owner}/`);
   if (o.folder) {
     const folder = /^\.{1,2}\//.test(o.folder) ? join(path.posix.dirname(o.path), o.folder) : null;
     if (folder !== null) return folder === '.' ? !target.file.includes('/') : target.file.startsWith(`${folder}/`);
@@ -87,10 +89,12 @@ const MAX_WORD = 1000;
 const escaped = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
 /** The first place of one file that names one of `targets` where nothing was followed: `{ line, why }`, or null. */
-function mention({ rel, text }, targets, patterns, files, failed, computed, check) {
+function mention({ rel, text }, targets, patterns, { files, failed, computed, settled, uses, check }) {
   const by = readers(rel, text);
   const read = !failed.has(rel) && by.some((x) => IMPORTS.has(x.id));
-  if (!read && !by.some((x) => IMPORTS.has(x.id)) && (LANGUAGES.notCode.includes(ext(rel)) || ext(rel) === '')) return null;
+  const source = by.some((x) => IMPORTS.has(x.id));
+  const settings = !source && (LANGUAGES.settings.endings.includes(ext(rel)) || LANGUAGES.settings.names.includes(path.posix.basename(rel).toLowerCase()));
+  if (!source && (settings ? !uses : LANGUAGES.notCode.includes(ext(rel)) || ext(rel) === '')) return null;
   const spoken = by[0]?.id === 'python-imports' ? 'python' : language(rel);
   let turn = 0;
   for (const pattern of patterns) {
@@ -98,7 +102,7 @@ function mention({ rel, text }, targets, patterns, files, failed, computed, chec
     let stop = 0; // the end of the last part looked at
     let start = 0; // the word being read, and how far it is known
     let reach = 0;
-    let line = 1; // of the character `at`; counted only where a computed name is
+    let line = 1; // of the character `at`
     let at = 0;
     for (const m of text.matchAll(pattern)) {
       if ((turn += 1) % 1024 === 0) check();
@@ -115,6 +119,13 @@ function mention({ rel, text }, targets, patterns, files, failed, computed, chec
       const quoted = QUOTE.test(text[start - 1] ?? '') && QUOTE.test(text[end] ?? '');
       const low = m[0].toLowerCase();
       if (computed && quoted) for (let n = text.indexOf('\n', at); n !== -1 && n < start; n = text.indexOf('\n', at)) { line += 1; at = n + 1; }
+      if (settings) {
+        // The whole path, from the root or from the folder of the file: a bare name in a settings file says little.
+        const said = word.replace(/^\/+/, '').replace(/:\d*$/, ''); // after `<rootDir>` a slash is left
+        const to = [join('.', said), join(path.posix.dirname(rel), said)].filter((p) => p !== null);
+        if (targets.some((t) => t.file !== rel && to.includes(t.file))) return { line: text.slice(0, start).split('\n').length, why: 'names it, in a settings file' };
+        continue;
+      }
       const loose = !read || (computed?.has(line) ?? false);
       const found = targets.some((t) => {
         if (t.file === rel || !t.stems.some((s) => s.toLowerCase() === low)) return false;
@@ -125,27 +136,36 @@ function mention({ rel, text }, targets, patterns, files, failed, computed, chec
         }
         return (quoted || !read) && samePath(word, rel, t, files, quoted && loose ? 'bare' : '');
       });
-      if (found) return { line: text.slice(0, start).split('\n').length, why: read ? 'names it, and nothing was followed there' : `names it, and ${failed.get(rel) ?? 'its imports are not read'}` };
+      if (!found) continue;
+      for (let n = text.indexOf('\n', at); n !== -1 && n < start; n = text.indexOf('\n', at)) { line += 1; at = n + 1; }
+      if (!settled?.get(line)?.has(low)) return { line, why: read ? 'names it, and nothing was followed there' : `names it, and ${failed.get(rel) ?? 'its imports are not read'}` };
     }
   }
   return null;
 }
 
-const lineAt = (text, i) => text.slice(text.lastIndexOf('\n', i - 1) + 1, i);
+/** What stands before `i` on its line, or the last part of it: a line may be the whole file. */
+const lineAt = (text, i) => { const near = text.slice(Math.max(0, i - MAX_WORD), i); return near.slice(near.lastIndexOf('\n') + 1); };
 
 /**
  * `[{ path, line, why }]`, one for each file, for the files `asked` about. `each(f)` is called with every file of the
- * tree and its text; `check` throws when the time is over. `open` and `unopened` come from the build. A path that may not be printed has `path` null.
+ * tree and its text; `uses` asks for settings files too, which import nothing; `check` throws when the time is over. `open` and `unopened` come from the build. A path that may not be printed has `path` null.
  */
-export function concerning(asked, { graph, open, unopened, each, check = () => {} }) {
+export function concerning(asked, { graph, open, unopened, each, uses = false, check = () => {} }) {
   const targets = asked.map(namesOf);
   const files = new Set(graph.nodes.filter((n) => n.kind === 'file').map((n) => n.path));
   const failed = new Map(graph.build.errors.filter((e) => IMPORTS.has(e.extractor)).map((e) => [e.path, `it could not be read, or not to the end (${e.reason})`]));
   const computed = new Map(); // the lines of each file that load a computed name
   for (const o of open) if (o.specifier === null) computed.set(o.path, (computed.get(o.path) ?? new Set()).add(o.line));
+  // Lines whose import was followed to a file, by the names of that file: the same words are no doubt about another.
+  const settled = new Map();
+  const settle = (file, line, to) => { if (!settled.has(file)) settled.set(file, new Map()); const lines = settled.get(file); if (!lines.has(line)) lines.set(line, new Set()); for (const s of namesOf(to).stems) lines.get(line).add(s.toLowerCase()); };
+  const pathOf = new Map(graph.nodes.map((n) => [n.id, n.path]));
+  for (const e of graph.edges) if ((e.kind === 'imports' || (uses && e.kind !== 'contains')) && e.to.startsWith('file:')) settle(e.evidence.path, e.evidence.line, pathOf.get(e.to));
+  for (const o of open) for (const f of o.files ?? []) settle(o.path, o.line, f);
   const places = new Map();
   const add = (p) => { const there = places.get(p.path); if (!there || p.line < there.line) places.set(p.path, p); };
-  for (const o of open) if (targets.some((t) => openImport(o, t))) add({ path: o.path, line: o.line, why: `an import that was not followed (${o.reason})` });
+  for (const o of open) if (targets.some((t) => openImport(o, t))) add({ path: o.path, line: o.line, why: o.files ? `possible import (${o.why})` : `an import that was not followed (${o.reason})` });
   const stems = [...new Set(targets.flatMap((t) => t.stems))];
   const patterns = Array.from({ length: Math.ceil(stems.length / PER_PASS) }, (_, i) => new RegExp(`(?<![\\p{L}\\p{N}_$-])(?:${stems.slice(i * PER_PASS, (i + 1) * PER_PASS).map(escaped).join('|')})(?![\\p{L}\\p{N}_$-])`, 'giu'));
   each((f) => {
@@ -153,7 +173,7 @@ export function concerning(asked, { graph, open, unopened, each, check = () => {
       if (failed.has(f.rel) && targets.some((t) => mayImport(f.rel, t.file))) add({ path: f.rel, line: 1, why: failed.get(f.rel) });
       return;
     }
-    const place = mention(f, targets, patterns, files, failed, computed.get(f.rel), check);
+    const place = mention(f, targets, patterns, { files, failed, computed: computed.get(f.rel), settled: settled.get(f.rel), uses, check });
     if (place) add({ path: f.rel, ...place });
   });
   const closed = unopened.filter((u) => !HARMLESS.has(u.reason) && (u.dir || targets.some((t) => mayImport(u.path, t.file))))

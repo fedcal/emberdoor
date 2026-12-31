@@ -4,14 +4,11 @@
  */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { graph, project, stored } from './helpers.mjs';
+import { graph, project } from './helpers.mjs';
 
 const live = (files, ...args) => graph(project(files), ...args, '--live');
-const importsOf = (files, from) => {
-  const root = project(files);
-  assert.equal(graph(root, 'build').code, 0);
-  return stored(root).edges.filter((e) => e.kind === 'imports' && e.evidence.path === from && e.to.startsWith('file:')).map((e) => e.to.slice('file:root/'.length)).sort();
-};
+/** Every file an import of `from` is followed to, certain or possible: which of the two is in possible.test.mjs. */
+const importsOf = (files, from) => graph(project(files), 'imports', from, '--live').lines.map((l) => /^\S+:\d+ {2}imports {2}(\S+) {2}\[(?:matched|possible)/.exec(l)?.[1]).filter((f) => f && f !== 'util' && !f.startsWith('node:')).sort();
 
 const FOLLOWED = {
   'a file with no ending and a node line': [{ 'app.js': '', 'bin/www': "#!/usr/bin/env node\nvar app = require('../app');\n" }, 'bin/www', ['app.js']],
@@ -70,7 +67,7 @@ test('a gap that cannot concern the file asked about leaves exit 0, and the answ
     assert.equal(r.code, 0, r.text);
     assert.match(r.lines[0], /^no (?:import|use) of a\.mjs was found in what was read$/);
     assert.match(r.text, /computed names?, configuration or (?:a )?tools?.* cannot be excluded/);
-    assert.match(r.text, /before you delete or move .*search the text: grep -rnF -e "a" \./);
+    assert.match(r.text, /before you delete or move .*search the text: grep -rnF -e "a" "/);
     assert.doesNotMatch(r.text, /every ?thing was read|imports? it$|0 file\(s\)/m);
   }
 });
@@ -104,6 +101,6 @@ test('what a file of a language that is not read imports is could-not-measure', 
 
 test('the search command holds the name as one word of a shell', { skip: process.platform === 'win32' }, () => {
   const r = live({ '$(touch x).mjs': '' }, 'importers', '$(touch x).mjs');
-  assert.match(r.text, /grep -rnF -e '\$\(touch x\)' \./);
-  assert.match(graph(project({ 'a.mjs': '' }, { git: true }), 'importers', 'a.mjs', '--live').text, /git grep --untracked -nF -e "a"$/m);
+  assert.match(r.text, /grep -rnF -e '\$\(touch x\)' "\//);
+  assert.match(graph(project({ 'a.mjs': '' }, { git: true }), 'importers', 'a.mjs', '--live').text, /git -C "\/.*" grep --untracked -nF -e "a"$/m);
 });

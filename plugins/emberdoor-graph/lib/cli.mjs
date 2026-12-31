@@ -44,6 +44,7 @@ export const USAGE = `emberdoor graph: what is in this project and what depends 
 
 exit 0 answered | 1 no match, ambiguous, stale, or a file that is not in the graph | 2 could not measure, which
 includes finding nothing while a place that may hold a use of the file was not read or not followed
+[matched] is an import whose file is certain; [possible] may be that file, or another, and is not counted as reached.
 An empty answer never means that nothing uses the file: search the text before you delete or move it.`;
 
 const LISTED = 10;
@@ -214,10 +215,12 @@ export function graphState(root) {
 const printable = (json) => json.replace(/[\u007f-\u009f\u2028\u2029\u202a-\u202e\u2066-\u2069]/g, (c) => `\\u${c.charCodeAt(0).toString(16).padStart(4, '0')}`);
 
 /** The text search an empty answer ends with. */
-const searchCommand = (graph) => (files) => {
+const searchCommand = (graph, root) => (files) => {
   const names = searchNames(files);
-  const words = names.slice(0, 5).map((n) => `-e ${quoted(n)}`).join(' ') + (names.length > 5 ? ` (and ${names.length - 5} more names)` : '');
-  return graph.build.ignoreRules === 'git' ? `git grep --untracked -nF ${words}` : `grep -rnF ${words} .`;
+  const words = names.slice(0, 5).map((n) => `-e ${quoted(n)}`).join(' ');
+  const left = names.length > 5 ? ` # and ${names.length - 5} more names` : '';
+  // With its folder: `git grep` looks below the current one, and the question may have been asked from another.
+  return graph.build.ignoreRules === 'git' ? `git -C ${quoted(root)} grep --untracked -nF ${words}${left}` : `grep -rnF ${words} ${quoted(root)}${left}`;
 };
 
 function ask(root, settings, command, o, out) {
@@ -233,10 +236,10 @@ function ask(root, settings, command, o, out) {
   }
   // Answers come from the graph just built. The stored one is used only when asked for, stale.
   const graph = state.fresh ? state.built : state.stored;
-  const places = (files) => concerning(files, { graph, open: state.fresh ? state.open : [], unopened: state.unopened, each: (f) => scan(root, settings, f), check: deadline(settings.deadlineSeconds) });
-  const result = answer(graph, command, texts, { places, search: searchCommand(graph), budget: o.budget ?? settings.queryBudget, depth: o.depth ?? settings.queryDepth, dangling: state.fresh ? state.dangling : [] });
+  const places = (files, uses) => concerning(files, { graph, uses, open: state.fresh ? state.open : [], unopened: state.unopened, each: (f) => scan(root, settings, f), check: deadline(settings.deadlineSeconds) });
+  const result = answer(graph, command, texts, { places, search: searchCommand(graph, root), maybe: state.fresh ? state.open.filter((x) => x.files) : [], budget: o.budget ?? settings.queryBudget, depth: o.depth ?? settings.queryDepth, dangling: state.fresh ? state.dangling : [] });
   record(root, 'graph_lookup', { results: result.lines.length });
-  if (o.json) out(printable(JSON.stringify({ fresh: state.fresh, code: result.code, results: result.results ?? [], messages: [...(o.budget ? ['note: --budget does not shorten --json'] : []), ...(result.results ? (result.notes ?? []) : result.lines)] })));
+  if (o.json) out(printable(JSON.stringify({ fresh: state.fresh, code: result.code, results: result.results ?? [], possible: result.possible ?? [], messages: [...(o.budget ? ['note: --budget does not shorten --json'] : []), ...(result.results ? (result.notes ?? []) : result.lines)] })));
   else [...(state.fresh ? [] : ['STALE', 'from the stored graph, which was not verified against the tree']), ...result.lines].forEach((l) => out(l));
   return result.code;
 }

@@ -18,16 +18,17 @@ test('Python: relative, absolute under src, several names and several lines', ()
   const { g } = build(PYTHON);
   assert.deepEqual(targets(g, 'src/shop/orders.py'), ['1 src/shop/money.py', '2 src/shop/money.py', '6 src/shop/__init__.py', '6 src/shop/stock.py']);
   assert.deepEqual(targets(g, 'src/shop/stock.py'), ['1 src/shop/__init__.py', '1 src/shop/money.py']);
-  assert.deepEqual(targets(g, 'tests/test_orders.py'), ['2 src/shop/__init__.py', '2 src/shop/orders.py', '4 src/shop/__init__.py', '4 src/shop/stock.py']);
-  assert.deepEqual(reasons(g, 'tests/test_orders.py'), ['3 not-in-tree']);
+  // Whether src is on the module path of the tests, only a run says.
+  assert.deepEqual(targets(g, 'tests/test_orders.py'), []);
+  assert.deepEqual(reasons(g, 'tests/test_orders.py'), ['2 possible', '3 not-in-tree', '4 possible']);
   assert.deepEqual(reasons(g, 'src/shop/orders.py'), ['6 not-in-tree']);
 });
 
 test('Python: a module that two folders hold gets no edge and is counted', () => {
   const { root, g } = build({ 'util.py': '', 'app/util.py': '', 'app/main.py': 'import util\nfrom . import gone\n' });
   assert.deepEqual(targets(g, 'app/main.py'), []);
-  assert.deepEqual(reasons(g, 'app/main.py'), ['1 ambiguous', '2 missing']);
-  assert.match(graph(root, 'importers', 'app/util.py').text, /1 ambiguous/);
+  assert.deepEqual(reasons(g, 'app/main.py'), ['1 possible', '2 missing']);
+  assert.match(graph(root, 'importers', 'app/util.py').text, /1 possible/);
 });
 
 test('Python: an absolute import means the root, never a file inside a package', () => {
@@ -36,8 +37,8 @@ test('Python: an absolute import means the root, never a file inside a package',
 });
 
 test('Python: a lazy import (PEP 810, Python 3.15) is an import, and __main__ is not a file', () => {
-  const { g } = build({ 'pkg/a.py': 'lazy import pkg.b\nlazy from . import c\nimport __main__\nfrom __main__ import x\ndef f(): import pkg.d\n', 'pkg/b.py': '', 'pkg/c.py': '', 'pkg/d.py': '', 'pkg/__main__.py': '' });
-  assert.deepEqual(targets(g, 'pkg/a.py'), ['1 pkg/b.py', '2 pkg/c.py', '5 pkg/d.py']);
+  const { g } = build({ 'pkg/__init__.py': '', 'pkg/a.py': 'lazy import pkg.b\nlazy from . import c\nimport __main__\nfrom __main__ import x\ndef f(): import pkg.d\n', 'pkg/b.py': '', 'pkg/c.py': '', 'pkg/d.py': '', 'pkg/__main__.py': '' });
+  assert.deepEqual(targets(g, 'pkg/a.py'), ['1 pkg/__init__.py', '1 pkg/b.py', '2 pkg/c.py', '5 pkg/__init__.py', '5 pkg/d.py']);
   assert.deepEqual(reasons(g, 'pkg/a.py'), []);
 });
 
@@ -70,7 +71,7 @@ test('Java: classes, static members, nested classes; wildcards and libraries are
 test('Java: a class that two modules hold gets no edge', () => {
   const { g } = build({ 'a/com/x/T.java': '', 'b/com/x/T.java': '', 'c/com/y/U.java': 'import com.x.T;\n' });
   assert.deepEqual(targets(g, 'c/com/y/U.java'), []);
-  assert.deepEqual(reasons(g, 'c/com/y/U.java'), ['1 ambiguous']);
+  assert.deepEqual(reasons(g, 'c/com/y/U.java'), ['1 possible']);
 });
 
 test('text that only looks like code is blanked, with every line kept', () => {

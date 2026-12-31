@@ -201,6 +201,15 @@ test('the search behind an empty answer is linear, and stops at the time limit',
   assert.ok(performance.now() - started < 5000, `${Math.round(performance.now() - started)} ms`);
 });
 
+test('one very long Python line, and a thousand names mapped by a tsconfig, take no more than their size', () => {
+  const started = performance.now();
+  graph(project({ 'a.py': '', 'b.py': `x = [${'\'a\', '.repeat(170_000)}]\n` }), 'importers', 'a.py', '--live');
+  const paths = Object.fromEntries(Array.from({ length: 500 }, (_, i) => [`@p${i}/*`, [`./src${i}/*`]]));
+  const m = Array.from({ length: 4900 }, (_, i) => `import '@p${i % 500}/f${i}';\n`).join('');
+  graph(project({ 'tsconfig.json': JSON.stringify({ compilerOptions: { paths } }), ...Object.fromEntries(Array.from({ length: 10 }, (_, i) => [`m${i}.ts`, m])) }), 'stats', '--live');
+  assert.ok(performance.now() - started < 8000, `${Math.round(performance.now() - started)} ms`);
+});
+
 test('the time limit is asked for at every Java import', () => {
   const root = project({ 'x/A.java': '', 'M.java': 'import x.A;\n'.repeat(50) });
   const { now } = performance;

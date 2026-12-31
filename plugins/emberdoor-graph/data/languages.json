@@ -1,5 +1,5 @@
 {
-  "_comment": "Files that can import others and whose imports this plugin does not read. A question about the importers of one of them is could-not-measure, and every answer counts the ones in the tree. importedFrom: for a file with that ending, the endings of the files that could import it; * is for every other ending. notCode: prose and data, whose mention of a file is no import.",
+  "_comment": "Files that can import others and whose imports this plugin does not read. A question about the importers of one of them is could-not-measure, and every answer counts the ones in the tree. importedFrom: for a file with that ending, the endings of the files that could import it; * is for every other ending. notCode: prose and data, whose mention of a file is no import. settings: those that may tell a tool to run or read a file.",
   "importsNotRead": [
     ".vue", ".svelte", ".astro", ".html", ".htm", ".mdx",
     ".go", ".rs", ".kt", ".kts", ".scala", ".groovy", ".cs", ".fs", ".vb", ".rb", ".php", ".swift", ".dart",
@@ -8,6 +8,7 @@
   ],
   "ownLanguage": [".go", ".rs", ".kt", ".kts", ".scala", ".groovy", ".cs", ".fs", ".vb", ".rb", ".php", ".swift", ".dart", ".c", ".h", ".cc", ".cpp", ".cxx", ".hpp", ".m", ".mm", ".ex", ".exs", ".erl", ".clj", ".lua", ".pl", ".r", ".jl", ".hs", ".ml", ".proto", ".tf"],
   "notCode": [".md", ".markdown", ".txt", ".rst", ".adoc", ".json", ".jsonc", ".json5", ".jsonl", ".yml", ".yaml", ".toml", ".ini", ".cfg", ".conf", ".properties", ".xml", ".csv", ".tsv", ".svg", ".lock", ".log", ".map", ".snap", ".patch", ".diff"],
+  "settings": { "endings": [".json", ".jsonc", ".json5", ".yml", ".yaml", ".toml", ".ini", ".cfg", ".conf", ".properties", ".xml"], "names": ["dockerfile", "containerfile", "makefile", "gnumakefile", "justfile", "procfile", "jenkinsfile", "rakefile", "vagrantfile"] },
   "importedFrom": {
     ".py": [".py", ".pyi", ".pyx", ".ipynb"], ".pyi": [".py", ".pyi", ".pyx", ".ipynb"],
     ".java": [".java", ".kt", ".kts", ".scala", ".groovy"],

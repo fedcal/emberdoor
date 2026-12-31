@@ -22,7 +22,7 @@ function read(files, from) {
 const FOLLOWED = {
   'a spread require': [{ 'a.cjs': '', 'm.cjs': "module.exports = {\n  ...require('./a.cjs'),\n};\n" }, 'm.cjs', ['a.cjs']],
   'a byte order mark before the first import': [{ 'a.ts': '', 'm.ts': "\uFEFFimport { x } from './a';\n" }, 'm.ts', ['a.ts']],
-  'a byte order mark in Java': [{ 'x/A.java': '', 'y/B.java': '\uFEFFimport x.A;\n' }, 'y/B.java', ['x/A.java']],
+  'a byte order mark in Java': [{ 'x/A.java': '', 'y/B.java': '\uFEFFpackage y;\nimport x.A;\n' }, 'y/B.java', ['x/A.java']],
   'a no-break space before an import': [{ 'a.mjs': '', 'm.mjs': "\u00a0import x from './a.mjs';\n" }, 'm.mjs', ['a.mjs']],
   'a regular expression with a quote after if (…)': [{ 'a.js': '', 'm.js': "if (x) /'/.test(y); const z = require('./a.js'); const q = 'k';\n" }, 'm.js', ['a.js']],
   'regular expressions with a backtick after if (…) and for await (…)': [{ 'a.mjs': '', 'm.mjs': "if (x) /`/.test(y);\nimport './a.mjs';\nfor await (const q of z) /`/.test(q);\n" }, 'm.mjs', ['a.mjs']],
@@ -37,8 +37,8 @@ const FOLLOWED = {
   'Python on the line of a case': [{ 'a.py': '', 'm.py': 'match x:\n  case 1: import a\n' }, 'm.py', ['a.py']],
   'Python packages loaded on the way': [{ 'p/__init__.py': '', 'p/q/__init__.py': '', 'p/q/r.py': '', 'm.py': 'import p.q.r\n' }, 'm.py', ['p/__init__.py', 'p/q/__init__.py', 'p/q/r.py']],
   'the Python package a submodule is taken from': [{ 'p/__init__.py': '', 'p/r.py': '', 'm.py': 'from p import r\n' }, 'm.py', ['p/__init__.py', 'p/r.py']],
-  'Java with an accent in the class name': [{ 'x/Citt\u00e0.java': '', 'y/B.java': 'import x.Citt\u00e0;\n' }, 'y/B.java', ['x/Citt\u00e0.java']],
-  'Java over two lines': [{ 'x/A.java': '', 'y/B.java': 'import\n  x\n  .A;\n' }, 'y/B.java', ['x/A.java']],
+  'Java with an accent in the class name': [{ 'x/Citt\u00e0.java': '', 'y/B.java': 'package y;\nimport x.Citt\u00e0;\n' }, 'y/B.java', ['x/Citt\u00e0.java']],
+  'Java over two lines': [{ 'x/A.java': '', 'y/B.java': '/* c */ package y;\nimport\n  x\n  .A;\n' }, 'y/B.java', ['x/A.java']],
 };
 for (const [name, [files, from, to]] of Object.entries(FOLLOWED)) test(`followed: ${name}`, () => assert.deepEqual(read(files, from).to, to));
 
@@ -49,8 +49,8 @@ const COUNTED = {
   'a Java import that is not understood': [{ 'x/A.java': '', 'y/B.java': 'import x.%A;\n' }, 'y/B.java', ['unread']],
   'a name that is there with another ending': [{ 'Card.vue': '', 'm.js': "import './Card';\n" }, 'm.js', ['similar-name']],
   'a folder with no file to load': [{ 'lib/x.js': '', 'm.js': "require('./lib');\n" }, 'm.js', ['similar-name']],
-  'a Python name found only inside a package': [{ 'app/__init__.py': '', 'app/logging.py': '', 'app/core/__init__.py': '', 'app/core/x.py': 'import logging\n' }, 'app/core/x.py', ['ambiguous']],
-  'a library with the name of a file beside the importer in a package': [{ 'app/__init__.py': '', 'app/redis.py': '', 'app/x.py': 'import redis\n' }, 'app/x.py', ['ambiguous']],
+  'a Python name found only inside a package': [{ 'app/__init__.py': '', 'app/logging.py': '', 'app/core/__init__.py': '', 'app/core/x.py': 'import logging\n' }, 'app/core/x.py', ['possible']],
+  'a library with the name of a file beside the importer in a package': [{ 'app/__init__.py': '', 'app/redis.py': '', 'app/x.py': 'import redis\n' }, 'app/x.py', ['possible']],
   'an import a JSX text may have swallowed': [{ 'a.js': '', 'm.jsx': "export default () => <p>It`s</p>;\nconst z = () => import('./a.js');\nconst q = <p>`</p>;\n" }, 'm.jsx', ['unproven']],
 };
 for (const [name, [files, from, reasons]] of Object.entries(COUNTED)) {

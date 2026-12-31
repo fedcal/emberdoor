@@ -10,7 +10,8 @@
 import path from 'node:path';
 import { scan, treeDigest, CouldNotMeasure, deadline } from './scope.mjs';
 import { EXTRACTORS, RUN, readers } from './extract.mjs';
-import { PACKAGE, javaIndex, join, manifests, resolveJava, resolveLink, resolvePython, resolveSpecifier, shapeOf } from './resolve.mjs';
+import { PACKAGE, join, manifests, possible, resolveLink, resolveSpecifier, shapeOf } from './resolve.mjs';
+import { javaIndex, resolveJava, resolvePython } from './resolve-langs.mjs';
 import { redact } from './redact.mjs';
 
 const ROOT_ID = 'root';
@@ -102,14 +103,15 @@ function relate(file, extracted, tree, check) {
     } else {
       const outside = to.reason === 'missing' && to.base !== undefined && within(tree.left, to.base);
       c.unresolved.push({ path: file, line, reason: outside ? 'excluded' : to.reason });
-      c.open.push({ path: file, line, reason: to.reason, ...asked });
+      c.open.push({ path: file, line, reason: to.reason, ...(to.files ? { files: to.files, why: to.why } : {}), ...(to.owner !== undefined ? { owner: to.owner } : {}), ...asked });
       if (to.base !== undefined) c.dangling.push({ path: file, line, base: to.base });
     }
   };
   for (const r of records) {
     check();
     for (const i of r.imports ?? []) {
-      imported(i.unproven ? { reason: 'unproven' } : resolveSpecifier(file, i.specifier, tree.files, tree.known, tree.aliases, tree.shape), i.line, r.extractor, i.typeOnly ? { typeOnly: true } : {}, { specifier: i.specifier, folder: i.folder });
+      const to = i.unproven ? { reason: 'unproven' } : resolveSpecifier(file, i.specifier, tree.files, tree.known, tree.aliases, tree.shape);
+      imported(i.renamed && to.file !== undefined ? possible([to.file], 'require under another name') : to, i.line, r.extractor, i.typeOnly ? { typeOnly: true } : {}, { specifier: i.specifier, folder: i.folder });
     }
     for (const i of r.python ?? []) {
       check();
@@ -117,7 +119,7 @@ function relate(file, extracted, tree, check) {
     }
     for (const i of r.java ?? []) {
       check();
-      const to = i.unread ? { reason: 'unread' } : resolveJava(i, tree.java);
+      const to = i.unread ? { reason: 'unread' } : resolveJava(file, i, r.home, tree.java);
       if (to !== null && to.file !== file) imported(to, i.line, r.extractor, {}, { java: i });
     }
     const ecosystem = file.endsWith('.claude-plugin/plugin.json') ? 'claude-plugin' : 'npm';
@@ -128,6 +130,10 @@ function relate(file, extracted, tree, check) {
     for (const e of r.entries ?? []) {
       const to = join(path.posix.dirname(file), e.target);
       if (to !== null && tree.files.has(to)) edge(fileId(to), 'exports', 'declared', e.line, r.extractor);
+    }
+    for (const w of r.runs ?? []) { // a script runs in the folder of its package.json
+      const to = join(path.posix.dirname(file), w.target);
+      if (to !== null && to !== file && tree.files.has(to)) edge(fileId(to), 'references', 'matched', w.line, r.extractor);
     }
     const seen = new Map();
     for (const h of r.headings ?? []) {

@@ -153,10 +153,10 @@ test('an importer is resolved by its own language, a workspace by name, and the 
     'app.mjs': "import '@acme/lib';\nimport '@acme/lib/util';\nimport 'loose';\nimport '@app/util/z';\nimport 'components/Button';\nimport 'left';\nimport 'fs';\n",
   }));
   const targets = (from) => g.edges.filter((e) => e.from === `file:root/${from}` && e.kind === 'imports').map((e) => e.to).sort();
-  assert.deepEqual(targets('use.js'), ['file:root/x.js', 'file:root/y.js']);
-  assert.deepEqual(targets('use.ts'), ['file:root/y.ts']);
-  assert.deepEqual(targets('app.mjs'), ['file:root/packages/lib/index.js', 'file:root/packages/lib/util.js', 'package:root/npm/fs', 'package:root/npm/left']);
-  assert.deepEqual(g.build.unresolved.map((u) => `${u.line} ${u.reason}`), ['3 workspace', '4 undeclared', '5 undeclared']);
+  assert.deepEqual(targets('use.js'), ['file:root/x.js']);
+  assert.deepEqual(targets('use.ts'), [], 'y.js and y.ts both fit');
+  assert.deepEqual(targets('app.mjs'), ['package:root/npm/fs', 'package:root/npm/left']);
+  assert.deepEqual(g.build.unresolved.map((u) => `${u.line} ${u.reason}`), ['1 possible', '2 possible', '3 workspace', '4 undeclared', '5 undeclared', '2 possible', '1 possible']);
 });
 
 test('words that only look like an import give no edge and are counted', () => {
@@ -302,7 +302,7 @@ test('a workspace package gives only the subpaths it exports, and a Java name is
   const g = built(project({
     'package.json': '{"name":"r","workspaces":["packages/*"]}',
     'packages/a/package.json': '{"name":"a","exports":{".":"./i.js","./util":"./src/util.js"}}', 'packages/a/i.js': '', 'packages/a/util.js': '', 'packages/a/src/util.js': '', 'packages/a/hidden.js': '',
-    'packages/b/m.js': "require('a/util');\nrequire('a/hidden.js');\n",
+    'packages/b/package.json': '{"dependencies":{"a":"workspace:*"}}', 'packages/b/m.js': "require('a/util');\nrequire('a/hidden.js');\n",
     'misc/org.java': '', 'B.java': 'import org.acme.Tool;\n',
   }));
   assert.deepEqual(g.edges.filter((e) => e.kind === 'imports').map((e) => e.to), ['file:root/packages/a/src/util.js']);

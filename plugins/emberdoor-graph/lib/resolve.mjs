@@ -1,14 +1,22 @@
 /**
- * Which file of the tree a name in a source file means. Every function answers `{ file }`,
- * `{ package }` or `{ reason }`: when more than one file, or none, could be meant there is no edge,
- * and the reason is counted.
+ * Which file of the tree a name in a source file means. The answer is one of
+ *
+ *   { file }                              certain: it becomes an edge, `[matched]`
+ *   { package }                           a package that is not in the tree, by name
+ *   { reason: 'possible', files, why }    it may be one of these files: shown and counted, never an edge
+ *   { reason }                            nothing found, or nothing to look for
+ *
+ * CERTAIN IS A CLOSED LIST. For JavaScript and TypeScript: a relative path, and a prefix of `graph.aliases`, when one
+ * file alone fits it; `paths` and `baseUrl` of the nearest tsconfig when it extends and references nothing; a package of
+ * the tree that the importer's own package.json declares by folder or as `workspace:`; a name in the `imports` of that
+ * package.json that maps to one file. Python and Java: lib/resolve-langs.mjs. Whatever else finds a file is possible. A
+ * new form goes there too, unless nothing outside the files read can change what it means.
  */
 import path from 'node:path';
 import { builtinModules } from 'node:module';
-import { matchesAny } from './glob.mjs';
 
 /** Raised when a rule below changes: what an earlier build resolved is then not taken over (lib/incremental.mjs). */
-export const RESOLVER = '2';
+export const RESOLVER = '3';
 
 const BUILTINS = new Set(builtinModules);
 const JS_FIRST = ['.js', '.mjs', '.cjs', '.jsx', '.json', '.ts', '.tsx', '.mts', '.cts', '.d.ts'];
@@ -19,6 +27,13 @@ export const PACKAGE = /^((?:@[A-Za-z0-9._-]+\/)?[A-Za-z0-9_][A-Za-z0-9._-]*)(?:
 export function join(dir, target) {
   const joined = path.posix.normalize(dir === '.' ? target : `${dir}/${target}`);
   return joined === '..' || joined.startsWith('../') || joined.startsWith('/') ? null : joined.replace(/\/$/, '');
+}
+
+/** The folder and every folder above it, `.` last. */
+export function upwards(dir) {
+  const out = [];
+  for (let d = dir; d !== '.'; d = path.posix.dirname(d)) out.push(d);
+  return [...out, '.'];
 }
 
 /** `text` up to the first of `marks`. By search, since a `.*$` over a hostile specifier is quadratic. */
@@ -46,39 +61,47 @@ export function shapeOf(files) {
 }
 
 const notThere = (base, shape) => ({ reason: shape.stems.has(base.toLowerCase()) || base === '.' ? 'similar-name' : 'missing', base });
+export const possible = (files, why) => ({ reason: 'possible', files: [...new Set(files)], why });
+const isTs = (f) => /\.(?:[cm]?ts|tsx)$/i.test(f);
 
-/** The file a path names, tried in the order the importer's language resolves it. */
-export function findFile(from, base, files) {
-  const order = /\.(?:[cm]?ts|tsx)$/i.test(from) ? TS_FIRST : JS_FIRST;
-  const at = base === '.' ? '' : `${base}/`;
-  const tries = [base, ...order.map((e) => base + e), ...order.map((e) => `${at}index${e}`)];
-  const swapped = /\.([cm]?)js(x?)$/.exec(base); // TypeScript writes `./x.js` for `x.ts`
-  if (swapped) tries.push(base.replace(/\.[cm]?jsx?$/, `.${swapped[1]}ts`), base.replace(/\.[cm]?jsx?$/, '.tsx'));
-  return tries.find((t) => files.has(t)) ?? null;
+/** Every file a path may name, the likeliest first; more than one when only a tool's settings would say which. */
+function fitting(from, base, files) {
+  const ts = isTs(from);
+  const there = (list) => list.filter((f) => files.has(f));
+  const swapped = /\.([cm]?)jsx?$/.exec(base); // TypeScript writes `./x.js` for `x.ts`
+  const twins = swapped ? there([base.replace(/\.[cm]?jsx?$/, `.${swapped[1]}ts`), base.replace(/\.[cm]?jsx?$/, '.tsx')]) : [];
+  if (files.has(base)) return ts ? [base, ...twins] : [base];
+  if (twins.length) return twins;
+  const beside = (prefix) => {
+    const all = there((ts ? TS_FIRST : JS_FIRST).map((e) => prefix + e));
+    // Every tool takes code before data, and a declaration is never what JavaScript loads.
+    const code = all.filter((f) => !f.endsWith('.json') && (ts || !f.endsWith('.d.ts')));
+    return code.length ? code : all;
+  };
+  const files1 = base === '.' ? [] : beside(base);
+  return files1.length ? files1 : beside(base === '.' ? 'index' : `${base}/index`);
 }
+
+/** The likeliest file a path names, or null. */
+export const findFile = (from, base, files) => fitting(from, base, files)[0] ?? null;
 
 /** The same for a relative path, where a folder is first asked for the main file its package.json names. */
-function pickRelative(from, base, files, known) {
-  const main = known.mains?.get(base);
-  const hit = findFile(from, base, files);
-  if (main === undefined || (hit !== null && !hit.startsWith(base === '.' ? 'index.' : `${base}/index.`))) return hit;
+function fittingRelative(from, base, files, known) {
+  const main = known.mains.get(base);
+  const hits = fitting(from, base, files);
+  if (main === undefined || (hits.length && !hits[0].startsWith(base === '.' ? 'index.' : `${base}/index.`))) return hits;
   const target = join(base, main);
-  return target === null ? null : findFile(from, target, files);
+  return target === null ? [] : fitting(from, target, files);
 }
 
-/** The entry of a package of this tree, or one of its files; null when it is not one certain file. */
+const certain = (hits) => (hits.length === 1 ? { file: hits[0] } : possible(hits, 'several files fit'));
+
+/** Files of a package of this tree: its entry, or the one `sub` names. */
 function inPackage(from, pkg, sub, files) {
-  if (sub && pkg.subpaths) {
-    const hits = new Set((pkg.subpaths.find(([k]) => k === sub)?.[1] ?? []).map((t) => join(pkg.dir, t)).filter((t) => t !== null && files.has(t)));
-    return hits.size === 1 ? [...hits][0] : null;
-  }
-  if (sub) {
-    const base = join(pkg.dir, sub);
-    return base === null ? null : findFile(from, base, files);
-  }
-  const hits = new Set(pkg.main.map((target) => join(pkg.dir, target)).filter((t) => t !== null).map((t) => findFile(from, t, files)).filter(Boolean));
-  if (hits.size === 1) return [...hits][0];
-  return pkg.main.length ? null : findFile(from, pkg.dir, files);
+  const at = (target) => { const base = join(pkg.dir, target); return base === null ? [] : fitting(from, base, files); };
+  if (sub && pkg.subpaths) return (pkg.subpaths.find(([k]) => k === sub)?.[1] ?? []).map((t) => join(pkg.dir, t)).filter((t) => t !== null && files.has(t));
+  if (sub) return at(sub);
+  return pkg.main.length ? [...new Set(pkg.main.flatMap(at))] : fitting(from, pkg.dir, files);
 }
 
 /** `graph.aliases`: the longest prefix the person mapped, as a root-relative path, or null. */
@@ -87,101 +110,139 @@ function aliased(specifier, aliases) {
   return prefix === undefined ? null : join('.', `${aliases[prefix]}${specifier.slice(prefix.length)}`);
 }
 
-/** The settings a file is compiled with: of the nearest tsconfig.json or jsconfig.json, and what it extends. */
-function settingsFor(from, configs) {
-  const dir = upwards(path.posix.dirname(from)).find((d) => configs.has(join(d, 'tsconfig.json')) || configs.has(join(d, 'jsconfig.json')));
-  if (dir === undefined) return {};
-  const out = {};
-  const todo = [['tsconfig.json', 'jsconfig.json'].map((n) => join(dir, n)).find((f) => configs.has(f))];
-  for (let i = 0; i < todo.length && i < 8; i += 1) {
-    const c = configs.get(todo[i]);
+/**
+ * What the nearest tsconfig.json or jsconfig.json maps names to: `{ alone, bases, maps }`. When it extends or references
+ * another, or cannot be read, which setting wins is TypeScript's to say: all of them are kept, and none is certain.
+ */
+function settingsFor(dir, files, known) {
+  if (known.settings.has(dir)) return known.settings.get(dir);
+  const first = upwards(dir).flatMap((d) => ['tsconfig.json', 'jsconfig.json'].map((n) => join(d, n))).find((f) => files.has(f));
+  const chain = [];
+  const todo = first === undefined ? [] : [first];
+  for (let i = 0; i < todo.length && i < 20; i += 1) {
+    const c = known.configs.get(todo[i]);
     if (!c) continue;
-    const at = path.posix.dirname(todo[i]);
-    if (c.baseUrl !== null) out.base ??= join(at, c.baseUrl);
-    if (c.paths !== null && !out.paths) { out.paths = c.paths; out.near = c.baseUrl === null ? at : join(at, c.baseUrl); }
-    for (const e of c.extends) if (e.startsWith('.')) todo.push(join(at, e.endsWith('.json') ? e : `${e}.json`));
+    chain.push({ ...c, at: path.posix.dirname(todo[i]) });
+    for (const e of c.extends) {
+      const to = e.startsWith('.') ? join(path.posix.dirname(todo[i]), e.endsWith('.json') ? e : `${e}.json`) : null;
+      if (to !== null && !todo.includes(to)) todo.push(to);
+    }
   }
+  const alone = chain.length === 1 && chain[0].alone;
+  const bases = [...new Set(chain.filter((c) => c.baseUrl !== null).map((c) => join(c.at, c.baseUrl)).filter((b) => b !== null))];
+  const maps = chain.filter((c) => c.paths).map((c) => ({ paths: c.paths, near: alone && bases.length ? bases : [...new Set([c.at, ...bases])] }));
+  const out = { alone, bases, maps };
+  known.settings.set(dir, out);
   return out;
 }
 
-/** A name mapped by `$lib` of SvelteKit or by `paths` and `baseUrl` of TypeScript, when a file is there; else null. */
-function configured(from, specifier, files, known, shape) {
-  const at = (base, target) => { const to = base === null || base === undefined ? null : join(base, target); return to === null ? null : pickRelative(from, to, files, known); };
-  if (/^\$lib(?:\/|$)/.test(specifier)) {
-    const project = upwards(path.posix.dirname(from)).find((d) => shape.svelte.has(d));
-    return project === undefined ? null : at(project, `src/lib${specifier.slice(4)}`);
+/** The targets the best pattern of `paths` gives for a name, with `*` filled in. */
+function mapped(specifier, paths) {
+  let best = null;
+  for (const [pattern, targets] of paths) {
+    const star = pattern.indexOf('*');
+    if (star === -1) { if (pattern === specifier) return targets; continue; }
+    const tail = pattern.length - star - 1;
+    if (specifier.length < star + tail || (best && best.star >= star) || !specifier.startsWith(pattern.slice(0, star)) || !specifier.endsWith(pattern.slice(star + 1))) continue;
+    best = { star, targets, fill: specifier.slice(star, specifier.length - tail) };
   }
-  if (!known.configs?.size || /^(?:\/|node:)/.test(specifier)) return null;
-  const { base, paths = [], near = base } = settingsFor(from, known.configs);
-  const best = paths.map(([pattern, targets]) => {
-    const [head, tail] = pattern.split('*');
-    if (tail === undefined) return pattern === specifier ? { rank: Infinity, targets, star: '' } : null;
-    return specifier.length >= head.length + tail.length && specifier.startsWith(head) && specifier.endsWith(tail)
-      ? { rank: head.length, targets, star: specifier.slice(head.length, specifier.length - tail.length) } : null;
-  }).filter(Boolean).sort((a, b) => b.rank - a.rank)[0];
-  for (const t of best?.targets ?? []) { const hit = at(near, t.replace('*', () => best.star)); if (hit) return hit; }
-  return BUILTINS.has(specifier) ? null : at(base, specifier);
+  return best ? best.targets.map((t) => t.replace('*', () => best.fill)) : [];
 }
 
-/**
- * `known` holds what the manifests of the tree say: `local`, packages by name, and `declared`, the
- * names some manifest depends on.
- */
-export function resolveSpecifier(from, specifier, files, known = { local: new Map(), declared: new Set() }, aliases = {}, shape = shapeOf(files)) {
-  if (specifier === null) return { reason: 'computed' };
-  if (specifier === '') return { reason: 'invalid' };
-  if (specifier === '.' || specifier === '..' || specifier.startsWith('./') || specifier.startsWith('../')) {
-    const base = join(path.posix.dirname(from), before(specifier, /[?#]/));
-    if (base === null) return { reason: 'outside-root' };
-    const hit = pickRelative(from, base, files, known);
-    return hit ? { file: hit } : notThere(base, shape);
+/** A name that `$lib` of SvelteKit, or `paths` and `baseUrl` of TypeScript, may map to a file of the tree; else null. */
+function configured(from, specifier, files, known, shape) {
+  const at = (dir, target) => { const to = join(dir, target); return to === null ? [] : fittingRelative(from, to, files, known); };
+  if (/^\$lib(?:\/|$)/.test(specifier)) {
+    const project = upwards(path.posix.dirname(from)).find((d) => shape.svelte.has(d));
+    const hits = project === undefined ? [] : at(project, `src/lib${specifier.slice(4)}`);
+    return hits.length ? possible(hits, '$lib of SvelteKit') : null;
   }
-  const mapped = aliased(specifier, aliases);
-  if (mapped !== null) {
-    const hit = pickRelative(from, mapped, files, known);
-    return hit ? { file: hit } : notThere(mapped, shape);
+  if (!known.configs.size || /^(?:\/|node:)/.test(specifier)) return null;
+  const { alone, bases, maps } = settingsFor(path.posix.dirname(from), files, known);
+  const plain = BUILTINS.has(specifier) ? [] : bases.flatMap((b) => at(b, specifier));
+  if (!alone) {
+    const hits = [...maps.flatMap(({ paths, near }) => mapped(specifier, paths).flatMap((t) => near.flatMap((b) => at(b, t)))), ...plain];
+    return hits.length ? possible(hits, 'by a tsconfig that is not alone') : null;
   }
-  const set = configured(from, specifier, files, known, shape);
-  if (set !== null) return { file: set };
-  if (specifier.startsWith('/') || specifier.startsWith('#') || specifier.startsWith('$') || specifier.startsWith('@/') || specifier.startsWith('~')) return { reason: 'alias' };
-  if (/^node:[a-z_/]+$/.test(specifier)) return { package: specifier };
-  if (/^[A-Za-z][A-Za-z0-9+.-]+:/.test(specifier)) return { reason: 'url' };
-  const m = PACKAGE.exec(specifier);
-  if (!m || m[1].length > 214) return { reason: 'invalid' };
-  const [, name, sub] = m;
-  if (BUILTINS.has(name)) return { package: name };
-  const local = known.local.get(name);
-  if (local) {
-    const hit = local.length === 1 && local[0].member ? inPackage(from, local[0], sub, files) : null;
-    return hit ? { file: hit } : { reason: 'workspace' };
+  const targets = maps.flatMap(({ paths, near }) => mapped(specifier, paths).map((t) => near.flatMap((b) => at(b, t))));
+  const hits = targets.find((h) => h.length) ?? plain;
+  if (!hits.length) return null;
+  // The compiler takes the file; what runs plain JavaScript may take an installed package of that name.
+  return isTs(from) || !known.declared.has(PACKAGE.exec(specifier)?.[1]) ? certain(hits) : possible(hits, 'by a tsconfig, beside a package of that name');
+}
+
+/** The package.json a file belongs to, or undefined. One that cannot be read declares nothing. */
+const ownPackage = (from, known) => { const dir = upwards(path.posix.dirname(from)).find((d) => known.manifests.has(join(d, 'package.json'))); return known.manifests.get(dir === undefined ? '' : join(dir, 'package.json')); };
+
+/** `import '#db'`: the `imports` field of the importer's own package.json. */
+function internal(from, specifier, files, known) {
+  const own = ownPackage(from, known);
+  if (!own) return { reason: 'alias' };
+  const exact = own.internal.find(([k]) => k === specifier)?.[1];
+  const targets = exact ?? mapped(specifier, own.internal);
+  const hits = targets.map((t) => join(own.dir, t)).filter((t) => t !== null && files.has(t));
+  if (!hits.length) return { reason: 'alias', owner: own.dir };
+  return exact && targets.length === 1 ? { file: hits[0] } : possible(hits, 'by the imports of package.json');
+}
+
+/** A bare name: a package of the tree, an installed one, or nothing anybody declares. */
+function named(from, name, sub, files, known) {
+  const own = ownPackage(from, known);
+  const asked = own?.asks.get(name);
+  const byName = (n) => { const all = known.local.get(n) ?? []; return all.length === 1 ? all[0] : null; };
+  const linked = asked?.folder !== undefined ? known.manifests.get(join(join(own.dir, asked.folder) ?? '..', 'package.json')) : asked?.as !== undefined ? byName(asked.as) : null;
+  if (linked) {
+    const hits = inPackage(from, linked, sub, files);
+    return hits.length ? certain(hits) : { reason: 'workspace', owner: linked.dir };
+  }
+  const others = [...(known.local.get(name) ?? []), ...(asked ? [] : known.linked.get(name) ?? [])];
+  if (others.length) {
+    const hits = others.flatMap((p) => inPackage(from, p, sub, files));
+    return hits.length ? possible(hits, 'a package of the tree by that name') : { reason: 'workspace', owner: others[0].dir };
   }
   return known.declared.has(name) ? { package: name } : { reason: 'undeclared' };
 }
 
-/** Packages of the tree by name, whether a workspace lists them, and every declared dependency. */
-export function manifests(records) {
-  const configs = new Map(records.filter((r) => r.config).map((r) => [r.path, r.config]));
-  const found = records.filter((r) => r.extractor === 'json-manifest' && !r.config && !r.path.endsWith('.claude-plugin/plugin.json'));
-  const members = found.flatMap((r) => (r.workspaces ?? []).map((glob) => ({ dir: path.posix.dirname(r.path), glob })));
-  const local = new Map();
-  for (const r of found) {
-    if (!r.name) continue;
-    const dir = path.posix.dirname(r.path);
-    const member = members.some((w) => {
-      const rel = w.dir === '.' ? dir : dir.startsWith(`${w.dir}/`) ? dir.slice(w.dir.length + 1) : null;
-      return rel !== null && matchesAny([w.glob.replace(/^\.\//, '').replace(/\/$/, '')], rel);
-    });
-    local.set(r.name, [...(local.get(r.name) ?? []), { dir, member, main: r.main ?? [], subpaths: r.subpaths ?? null }]);
+/** `known` is what `manifests` read. */
+export function resolveSpecifier(from, specifier, files, known = manifests([]), aliases = {}, shape = shapeOf(files)) {
+  if (specifier === null) return { reason: 'computed' };
+  if (specifier === '') return { reason: 'invalid' };
+  const relative = specifier === '.' || specifier === '..' || specifier.startsWith('./') || specifier.startsWith('../');
+  const to = relative ? join(path.posix.dirname(from), before(specifier, /[?#]/)) : aliased(specifier, aliases);
+  if (to !== null) {
+    const hits = fittingRelative(from, to, files, known);
+    return hits.length ? certain(hits) : notThere(to, shape);
   }
-  // A dependency on a folder, or on a package by another name, is that package under the name the manifest gives it.
-  const byDir = new Map(found.map((r) => [path.posix.dirname(r.path), { dir: path.posix.dirname(r.path), member: true, main: r.main ?? [], subpaths: r.subpaths ?? null }]));
-  const linked = found.flatMap((r) => (r.dependencies ?? []).map((d) => {
-    const dir = d.folder ? join(path.posix.dirname(r.path), d.folder) : local.get(d.as)?.length === 1 ? local.get(d.as)[0].dir : null;
-    return { name: d.name, to: byDir.get(dir) };
-  })).filter((d) => d.to);
-  for (const { name, to } of linked) local.set(name, [...(local.get(name) ?? []).filter((p) => p.dir !== to.dir), to]);
-  const mains = new Map(found.filter((r) => typeof r.folderMain === 'string').map((r) => [path.posix.dirname(r.path), r.folderMain]));
-  return { local, mains, configs, declared: new Set(found.flatMap((r) => (r.dependencies ?? []).map((d) => d.name))) };
+  if (relative) return { reason: 'outside-root' };
+  const set = configured(from, specifier, files, known, shape);
+  if (set !== null) return set;
+  if (specifier.startsWith('#')) return internal(from, specifier, files, known);
+  if (specifier.startsWith('/') || specifier.startsWith('$') || specifier.startsWith('@/') || specifier.startsWith('~')) return { reason: 'alias' };
+  if (/^node:[a-z_/]+$/.test(specifier)) return { package: specifier };
+  if (/^[A-Za-z][A-Za-z0-9+.-]+:/.test(specifier)) return { reason: 'url' };
+  const m = PACKAGE.exec(specifier);
+  if (!m || m[1].length > 214) return { reason: 'invalid' };
+  return BUILTINS.has(m[1]) ? { package: m[1] } : named(from, m[1], m[2], files, known);
+}
+
+/** What the package.json and tsconfig files of the tree say, by path and by name. */
+export function manifests(records) {
+  const json = records.filter((r) => r.extractor === 'json-manifest');
+  const found = json.filter((r) => !r.config && !r.path.endsWith('.claude-plugin/plugin.json'));
+  const packages = found.map((r) => ({ path: r.path, name: r.name, dir: path.posix.dirname(r.path), main: r.main ?? [], subpaths: r.subpaths ?? null, internal: r.internal ?? [], asks: new Map((r.dependencies ?? []).map((d) => [d.name, d])) }));
+  const grouped = (pairs) => { const out = new Map(); for (const [k, v] of pairs) if (!(out.get(k) ?? []).includes(v)) out.set(k, [...(out.get(k) ?? []), v]); return out; };
+  const local = grouped(packages.filter((p) => p.name).map((p) => [p.name, p]));
+  const byPath = new Map(packages.map((p) => [p.path, p]));
+  return {
+    local,
+    manifests: byPath,
+    configs: new Map(json.filter((r) => r.config).map((r) => [r.path, r.config])),
+    settings: new Map(),
+    // The names some manifest gives to a package of the tree. For any other package that name may mean something else.
+    linked: grouped(packages.flatMap((p) => [...p.asks.values()].map((d) => [d.name, d.folder !== undefined ? byPath.get(join(join(p.dir, d.folder) ?? '..', 'package.json')) : local.get(d.as)?.[0]])).filter(([, p]) => p)),
+    mains: new Map(found.filter((r) => typeof r.folderMain === 'string').map((r) => [path.posix.dirname(r.path), r.folderMain])),
+    declared: new Set(json.flatMap((r) => (r.dependencies ?? []).map((d) => d.name))),
+  };
 }
 
 /** A path written in a document or a workflow: an existing file, root-relative or relative to it. */
@@ -190,93 +251,4 @@ export function resolveLink(from, target, files) {
   try { t = decodeURIComponent(t); } catch { /* not percent-encoded */ }
   if (!t || /^[A-Za-z][A-Za-z0-9+.-]+:/.test(t) || t.startsWith('/') || t.startsWith('~')) return null;
   return [join(path.posix.dirname(from), t), join('.', t)].find((p) => p !== null && p !== from && files.has(p)) ?? null;
-}
-
-/** The folder and every folder above it, `.` last. */
-function upwards(dir) {
-  const out = [];
-  for (let d = dir; d !== '.'; d = path.posix.dirname(d)) out.push(d);
-  return [...out, '.'];
-}
-
-const moduleFile = (base, files) => (base === null ? null : ['.py', '/__init__.py', '.pyi', '/__init__.pyi'].map((e) => base + e).find((f) => files.has(f)) ?? null);
-const isPackage = (dir, files) => files.has(join(dir, '__init__.py'));
-
-/**
- * The files one Python import statement names, each `{ file }` or `{ reason }`: the module, and every package
- * Python loads on the way to it. A relative import has one place to be. An absolute one is looked for in the
- * folders above the importer and their `src`, which is where a project keeps its packages. Two places that both
- * have it are `ambiguous`, and so is a name found only inside a package: Python does not look there, so
- * `import logging` beside `app/logging.py` means the library.
- */
-export function resolvePython(from, { level, module, names }, files, { folders, python } = shapeOf(files)) {
-  if (level === 0 && module === '__main__') return []; // the program that is running, not a file
-  const steps = module === '' ? [] : module.split('.');
-  const above = upwards(path.posix.dirname(from));
-  if (level > above.length) return [{ reason: 'outside-root' }];
-  const near = level > 0 ? [above[level - 1]] : [...new Set(above.flatMap((d) => [d, join(d, 'src')]))]
-    // Only where the first step is: a statement may name thousands of modules.
-    .filter((b) => folders.has(join(b, steps[0])) || moduleFile(join(b, steps[0]), files) !== null);
-  // Else another package of the monorepo, when one project alone has it in a folder of that name.
-  const whole = steps.join('/');
-  const holds = (b) => moduleFile(join(b, whole), files) !== null || (names ?? []).some((n) => n !== '*' && moduleFile(join(b, `${whole}/${n}`), files) !== null);
-  const bases = level > 0 || near.some(holds) ? near : python.filter((b) => b !== null && folders.has(join(b, steps[0])) && holds(b));
-  /** The places that have this module, as `[base, file]`. */
-  const at = (parts) => (parts.length
-    ? bases.map((b) => [b, moduleFile(join(b, parts.join('/')), files)])
-    : [[bases[0], ['__init__.py', '__init__.pyi'].map((f) => join(bases[0], f)).find((f) => files.has(f)) ?? null]]
-  ).filter(([, f]) => f !== null);
-  const one = (hits) => {
-    if (!hits.length) return [{ reason: level > 0 ? 'missing' : 'not-in-tree' }];
-    const outside = level > 0 ? hits : hits.filter(([b]) => !isPackage(b, files));
-    if (outside.length !== 1) return [{ reason: 'ambiguous' }];
-    const [[base, file]] = outside;
-    const onTheWay = steps.map((_, i) => moduleFile(join(base, steps.slice(0, i + 1).join('/')), files)).filter((f) => /\/__init__\.pyi?$/.test(f ?? ''));
-    return [...onTheWay, file].filter((f) => f !== from).map((f) => ({ file: f }));
-  };
-  const distinct = (all) => [...new Map(all.map((x) => [x.file ?? `?${x.reason}`, x])).values()];
-  if (names === null) return distinct(one(at(steps)));
-  // `from a import b`: b is a module of the package a, or a name the file of a defines.
-  const subs = names.map((n) => (n === '*' ? [] : at([...steps, n])));
-  const out = subs.filter((hits) => hits.length).flatMap(one);
-  return distinct(subs.some((hits) => !hits.length) || !names.length ? [...out, ...one(at(steps))] : out);
-}
-
-/** Java files by file name, so that one import is one lookup. */
-export function javaIndex(files) {
-  const byName = new Map();
-  const folders = new Set();
-  for (const f of files) {
-    if (!f.endsWith('.java')) continue;
-    const base = path.posix.basename(f);
-    byName.set(base, [...(byName.get(base) ?? []), f]);
-    folders.add(path.posix.dirname(f));
-  }
-  return { byName, folders: [...folders] };
-}
-
-const endsAt = (whole, end) => whole === end || whole.endsWith(`/${end}`);
-
-/**
- * The file a Java import names, by the folder-is-the-package convention. Null for the platform's own
- * `java.` names, which no project holds.
- */
-export function resolveJava({ name, isStatic }, index) {
-  if (name.startsWith('java.')) return null;
-  const star = name.endsWith('.*');
-  const parts = (star ? name.slice(0, -2) : name).split('.');
-  if (isStatic && !star) parts.pop();
-  if (star && !isStatic && index.folders.some((f) => endsAt(f, parts.join('/')))) return { reason: 'wildcard' };
-  // A nested class is written after its outer class: `a.b.Outer.Inner` is in `a/b/Outer.java`. A shorter name with
-  // no capital is a package by convention, so a file called like it proves nothing. No name has one part only:
-  // Java cannot import from the unnamed package.
-  const whole = parts.join('/');
-  for (let n = parts.length, end = whole.length; n >= 2; end -= parts[n - 1].length + 1, n -= 1) {
-    const named = index.byName.get(`${parts[n - 1]}.java`);
-    if (!named) continue;
-    const name = `${whole.slice(0, end)}.java`;
-    const hits = named.filter((f) => endsAt(f, name));
-    if (hits.length) return hits.length === 1 && (n === parts.length || /^\p{Lu}/u.test(parts[n - 1])) ? { file: hits[0] } : { reason: 'ambiguous' };
-  }
-  return { reason: 'not-in-tree' };
 }
