@@ -122,8 +122,19 @@ reimportato aggiunge solo il nuovo, comunque sia cambiato. Gli identificativi si
 un'aggiunta a ciò che aveva letto, non si conta nulla e il comando dice perché (esito 2). Un'esportazione di
 metriche si confronta solo dall'inizio: va importata mentre cresce, non riscritta.
 
-I totali registrati prima della 0.4.1 possono essere troppo alti. Per misurare di nuovo, sposta
-`.emberdoor/metrics/events.jsonl` e reimporta le fonti.
+I totali registrati prima della 0.4.1 possono essere troppo alti. Per contare di nuovo da capo, indica tutte le
+trascrizioni o esportazioni delle sessioni registrate:
+
+```bash
+emberdoor usage ingest --rebuild <file>...
+```
+
+Sposta le registrazioni precedenti in una cartella con la data, non cancella nulla, lascia al loro posto gli eventi
+dei gate e rifiuta, senza cambiare nulla, quando una sessione o un file di subagente registrato non è tra questi. Quando una lettura
+registrata non è contenuta in nessun file, per esempio in uno riscritto nel frattempo, aggiungi `--accept-loss` per
+contare solo ciò che c'è. I nomi di ondata e di flusso non vengono riportati: restano in quella cartella. Mentre è
+in corso un secondo comando viene rifiutato; dopo un'interruzione `emberdoor tokens` dice che i totali sono
+incompleti finché non lo esegui di nuovo.
 
 ## Etichette e rapporto di cache-read
 

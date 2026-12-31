@@ -36,7 +36,8 @@ import { runPreflight, doctorPreflightChecks } from '../lib/preflight.mjs';
 const NODE_FLOOR = 22;
 import { listCandidates } from '../lib/corrections.mjs';
 import { mayBecomeRule } from '../lib/harmless.mjs';
-import { doubtfulSessions, ingestUsageFile, readEvents, summarizeUsage } from '../lib/usage.mjs';
+import { ingestUsageFile, readEvents, summarizeUsage, totalsMayBeHigh } from '../lib/usage.mjs';
+import { rebuildMark, rebuildUsage } from '../lib/usage-rebuild.mjs';
 import { enabledPluginNames as enabledPluginsIn, pluginFolders } from '../lib/plugins.mjs';
 import { migrateCommand } from '../lib/migrate.mjs';
 import { profileConfig } from '../lib/names.mjs';
@@ -625,6 +626,7 @@ function printMeasured() {
   const s = summarizeUsage(readEvents(ROOT));
   console.log('\nMeasured usage (from OpenTelemetry metrics or transcripts you ingested)');
   if (!s.events) {
+    printDoubtful();
     console.log('  none recorded, so every figure above is [estimated]. Collect real counts with the file exporter in');
     console.log('  docs/reference/token-accounting, then run: emberdoor usage ingest <file>');
     return;
@@ -640,23 +642,49 @@ function printMeasured() {
 }
 
 function printDoubtful() {
-  const doubtful = doubtfulSessions(ROOT);
-  if (!doubtful.length) return;
-  console.log(`  Totals may be too high: an earlier version ingested ${doubtful.length} session(s) more than once (${doubtful.slice(0, 3).join(', ')}), and could count a reply twice.`);
+  const mark = rebuildMark(ROOT);
+  if (mark) {
+    console.log(mark.running ? `  Totals are incomplete: a rebuild is running (process ${mark.pid}).`
+      : '  Totals are incomplete: a rebuild stopped part way. Run it again with the same files.');
+  }
+  if (!totalsMayBeHigh(ROOT)) return;
+  console.log('  Totals may be too high: an earlier version recorded some of them, and could count a reply twice.');
+  console.log('  To count again from the files: emberdoor usage ingest --rebuild <every file of the sessions>');
+}
+
+/** `usage ingest --rebuild <file>...`: exit 0 counted again, 2 nothing was touched. */
+function usageRebuild(args, flag) {
+  const files = args.filter((a, i) => !a.startsWith('--') && !['--wave', '--workflow'].includes(args[i - 1]));
+  const refuse = (why) => { console.error(`could-not-measure: ${why}. Nothing was changed.`); process.exitCode = 2; };
+  if (!files.length) return refuse('--rebuild needs the transcripts or exports to count again from');
+  let r;
+  try {
+    r = rebuildUsage(ROOT, files.map((f) => path.resolve(f)),
+      { wave: flag('--wave'), workflow: flag('--workflow'), acceptLoss: args.includes('--accept-loss') });
+  } catch (err) {
+    if (!isFsError(err)) throw err;
+    return refuse(`cannot rebuild (${fsReason(err)})`);
+  }
+  if (r.refused) return refuse(r.refused);
+  console.log(`Counted again: input ${r.after.input}, output ${r.after.output} (before: ${r.before.input}, ${r.before.output}).`);
+  if (r.aside) console.log(`The earlier records are kept in ${r.aside}.`);
 }
 
 function usage(args) {
   const [sub, file, ...flags] = args;
+  const flag = (n) => { const i = args.indexOf(n); return i >= 0 ? args[i + 1] : undefined; };
+  if (sub === 'ingest' && args.includes('--rebuild')) return usageRebuild(args.slice(1), flag);
   if (sub !== 'ingest' || !file) {
-    console.error('usage: emberdoor usage ingest <otlp-metrics.jsonl | transcript.jsonl> [--wave <name>] [--workflow <name>]');
+    console.error('usage: emberdoor usage ingest <otlp-metrics.jsonl | transcript.jsonl> [--wave <name>] [--workflow <name>]\n       emberdoor usage ingest --rebuild <file>...');
     process.exit(1);
   }
-  const flag = (n) => { const i = flags.indexOf(n); return i >= 0 ? flags[i + 1] : undefined; };
   // Exit 2 is could-not-measure (issue #157, REQ-BENCH-E-006): a source that could not be read,
   // or that was read and holds nothing this command can count, recorded nothing. It used to
   // crash with a stack trace on the first and print "Recorded 0 usage event(s)", exit 0, on the
   // second. Nothing is created under .emberdoor/ before the source has been read.
   const cnm = (why) => { console.error(`could-not-measure: ${why} Nothing was recorded.`); process.exitCode = 2; };
+  const mark = rebuildMark(ROOT);
+  if (mark?.running) return cnm(`a rebuild is running (process ${mark.pid}).`);
   let r;
   try {
     r = ingestUsageFile(ROOT, path.resolve(file), { wave: flag('--wave'), workflow: flag('--workflow') });

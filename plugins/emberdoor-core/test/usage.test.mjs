@@ -399,20 +399,11 @@ describe('a transcript that changed other than by growing', () => {
     asEarlierVersion(d);
     const r = ingest(d, `${b}\n`);
     assert.equal(r.written, 0);
-    assert.match(r.notCounted, /earlier version/);
+    assert.match(r.notCounted, /no reply ids were kept/);
     const said = cli(d, ['usage', 'ingest', 't.jsonl']);
     assert.equal(said.status, 2);
-    assert.match(said.stderr, /kept no reply ids/);
+    assert.match(said.stderr, /--rebuild/);
     ingest(d, `${a}\n${b}\n`);
     assert.deepEqual(total(d), [15, 150]);
-  });
-
-  test('a session an earlier version ingested twice is named as doubtful', () => {
-    const d = project();
-    ingest(d, `${a}\n`);
-    ingest(d, `${a}\n${b}\n`);
-    assert.doesNotMatch(cli(d, ['tokens']).stdout, /may be too high/);
-    asEarlierVersion(d);
-    assert.match(cli(d, ['tokens']).stdout, /may be too high.*s-edit/);
   });
 });
