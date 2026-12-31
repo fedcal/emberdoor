@@ -29,6 +29,8 @@ const check = (id, status, reason = null, ref = null) => ({ id, status, reason, 
 function brokenBy(run) {
   // Nothing was allowed to be deployed, so nothing changed.
   if (!run.asked) return null;
+  // A rehearsal ends where it began, or somebody has to look.
+  if (run.job === 'rehearsal') return run.before && sameDigests(run.after, run.before) ? null : 'the last rehearsal did not come back to the version of before';
   if (!run.after) return 'nobody could see what runs there after the last deployment';
   if (sameDigests(run.after, run.asked)) return run.ended === 'good' ? null : 'the last deployment did not pass, and the way back did not work';
   return run.before && sameDigests(run.after, run.before) ? null : 'the last deployment left other digests than the new ones and the old ones';
@@ -38,7 +40,7 @@ const resumes = (run) => run.job === 'resume' && run.ended === 'good' && run.onM
 
 export function haltOf(runs) {
   return [...runs].sort((a, b) => (a.at < b.at ? -1 : a.at > b.at ? 1 : 0)).reduce((halt, run) => {
-    if (run.job === 'deployment') {
+    if (run.job !== 'resume') {
       const reason = brokenBy(run);
       // A deployment that went well does not end a halt: only a person does.
       return reason ? { at: run.at, ref: run.ref, reason } : halt;

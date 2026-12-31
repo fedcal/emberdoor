@@ -266,6 +266,15 @@ platform confirms it: show that sentence. `provenance` is always `not-checked` i
 `promotion.approval.byAuthor` is true when the person who approved is the one a task of the release was assigned to last: say "approved by the author", and never
 "independent approval".
 
+## `hotfix`
+
+| Field | Type | Meaning |
+|---|---|---|
+| `item` | string or null | the item it is for |
+| `release`, `commit` | string or null | the release that the platform shows in production, and the commit it was built from |
+| `branch` | string or null | `hotfix/<item>`, made on that commit in this clone. Nothing is pushed and no file changes |
+| `verdict` | `created`, `there`, `refused` or `could-not-measure` | `there`: it was made before, on the same commit |
+
 ## `observe`
 
 It runs the project's own `observe` command and says what runs in one environment. It deploys nothing.

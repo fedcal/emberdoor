@@ -5,6 +5,8 @@
  *     read(kind, id, facts)     facts that this run read from the platforms; the rules see nothing else
  *     environment(id, answer)   what happened in one environment: { runs } or { reason }
  *     extra(tenant, to, at)     the checks that are about the environment and not about the release
+ *     live(id, answer)          the facts of a release that ran in production before the one that is judged
+ *     hotfix(ledger, tenant, release, at)   lib/hotfix.mjs for that release: does it skip development, and what does it owe?
  *     runsRead()                [{ environment, run }] that this run read
  *     seams(ledger)             { receipt, promotion, times } for the record as it is now
  *     candidates(ledger)        lib/candidate.mjs for the same record
@@ -14,8 +16,10 @@
  * lib/plan.mjs reads them first. An item that could not be read is null, and gives could-not-measure.
  */
 import { createCandidates } from './candidate.mjs';
+import { createLook } from './contains.mjs';
 import { environmentChecks, wayBack } from './environment-runs.mjs';
 import { viewAt } from './facts.mjs';
+import { hotfixPart, liveAt } from './hotfix.mjs';
 import { firstReason, judgeRelease, verdictOf } from './promotion.mjs';
 
 const STATUS = { allowed: 'pass', refused: 'fail', 'could-not-measure': 'could-not-measure' };
@@ -23,25 +27,41 @@ const STATUS = { allowed: 'pass', refused: 'fail', 'could-not-measure': 'could-n
 export function createProofs({ git, root, kernel, main, fileOf }) {
   const tasks = new Map();
   const environments = new Map();
+  const lives = new Map();
+  const look = createLook(git);
   const input = (tenant, to, at) => ({ tenant, to, at, environments, fileOf });
   let line;
   const mainLine = () => { line = line === undefined ? main() : line; return line; };
   const candidates = (ledger) => createCandidates({ git, root, kernel, evidence: ledger.evidence, main: mainLine });
   const tasksOf = (release, at) => new Map(release.items.map((id) => [id, tasks.get(id) ? viewAt(tasks.get(id), at) : null]));
 
+  /** The items of the running release are looked at as well: what they changed has to be in the next one. */
+  function hotfix(ledger, tenant, release, at) {
+    const id = liveAt(ledger.subjects.release, at, release.id);
+    const answer = id === null ? null : { id, ...(lives.get(id) ?? { facts: null }) };
+    const live = answer?.facts ? { ...answer, facts: viewAt(answer.facts, at) } : answer;
+    const items = new Map([...tasksOf(live?.facts ?? { items: [] }, at), ...tasksOf(release, at)]);
+    const production = tenant.environments.find((e) => e.role === 'production')?.id ?? null;
+    return hotfixPart({ release, tasks: items, live, production, line: mainLine() ?? { commits: [], complete: false }, git, look });
+  }
+
   function seams(ledger) {
-    const look = candidates(ledger);
+    const own = candidates(ledger);
     return {
       times: () => [...[...(ledger.evidence?.values() ?? [])].map((e) => e.publishedAt), ...[...environments.values()].flatMap((e) => (e.runs ?? []).map((r) => r.at))],
-      receipt: (candidate, { at }) => look.receipt(candidate, at),
+      receipt: (candidate, { at }) => own.receipt(candidate, at),
       promotion(release, role, { tenant, at, cutAt }) {
         const to = tenant.environments.find((e) => e.role === role) ?? null;
-        const checks = judgeRelease({ tenant, to, name: role, release, tasks: tasksOf(release, at), candidates: look, at, cutAt, extra: environmentChecks(input(tenant, to, at)) });
+        const path = hotfix(ledger, tenant, release, at);
+        const extra = [...path.checks, ...environmentChecks(input(tenant, to, at))];
+        const checks = judgeRelease({ tenant, to, name: role, release, tasks: tasksOf(release, at), candidates: own, at, cutAt, skipDevelopment: path.hotfix, extra });
         return { status: STATUS[verdictOf(checks)], reason: firstReason(checks), ref: `promotion/${release.id}` };
       },
     };
   }
   return {
+    live: (id, answer) => { lives.set(id, answer); },
+    hotfix,
     environment: (id, answer) => { environments.set(id, answer); },
     extra: (tenant, to, at) => environmentChecks(input(tenant, to, at)),
     wayBack: (tenant, to, at) => wayBack(input(tenant, to, at)),

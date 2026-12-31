@@ -34,6 +34,8 @@ describe('what halts an environment, and what ends the halt', () => {
     assert.equal(haltOf([run(10, { after: OLD })]), null, 'it went back');
     assert.equal(haltOf([run(10, { after: NEW, ended: 'good' })]), null);
     assert.equal(haltOf([run(10, { asked: null, after: null })]), null, 'nothing was allowed, so nothing was deployed');
+    assert.match(haltOf([run(10, { job: 'rehearsal' })]).reason, /did not come back/);
+    assert.equal(haltOf([run(10, { job: 'rehearsal', after: OLD })]), null);
   });
   test('only a run of resume that a person started, from the default branch, after which every target was seen', () => {
     assert.equal(haltOf([run(10), resume(20)]), null);
