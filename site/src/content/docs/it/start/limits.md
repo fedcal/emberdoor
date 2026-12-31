@@ -213,7 +213,8 @@ Ogni limite indica dove il comportamento è documentato.
 - **La regola sulle impostazioni di Emberdoor è una protezione, non un muro.** Un comando di shell che nomina
   `.emberdoor/config.json`, `overrides.json` o `approvals.json` passa solo quando il gate può provare che si
   limita a leggerli, quindi rifiuta anche alcuni comandi innocui. Non vede uno script che li scrive senza
-  nominarli nella riga di comando, né un comando git che riscrive l'intero progetto. **Non vede nemmeno
+  nominarli nella riga di comando, né uno script scritto in una chiamata e avviato in una successiva, né un
+  comando git che riscrive l'intero progetto. **Non vede nemmeno
   tutti i nomi che il comando compone da più pezzi o ricava da un testo più lungo**. Segue i valori semplici
   dati nello stesso comando e rifiuta le forme consuete del secondo tipo. Attraverso un link simbolico con un altro nome rifiuta i modi consueti di scrivere e non vede
   quelli più rari; un hard link vale come il file stesso. Vedi [emberdoor-config-write](/it/reference/gates/emberdoor-config-write/).

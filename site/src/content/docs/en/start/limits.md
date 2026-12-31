@@ -209,7 +209,8 @@ Each limit below names where the behaviour is documented.
 - **The rule on Emberdoor's own settings is a guard, not a wall.** A shell command that names
   `.emberdoor/config.json`, `overrides.json` or `approvals.json` passes only when the gate can prove that it
   just reads them, so it also refuses some harmless commands. It does not see a script that writes them
-  without naming them on the command line, or a git command that rewrites the whole project. **It also
+  without naming them on the command line, a script written in one call and started in a later one, or a git
+  command that rewrites the whole project. **It also
   does not see every name that the command puts together from pieces or takes out of a longer text**. It follows
   plain values given in the same command, and refuses the usual forms of the second kind. Through a symbolic link with another name it refuses the usual ways to write and
   misses the rarer ones; a hard link counts as the file itself. See [emberdoor-config-write](/en/reference/gates/emberdoor-config-write/).
