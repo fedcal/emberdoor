@@ -150,18 +150,20 @@ export function hookBypassIn(line) {
   for (let words of commandsOf(line)) {
     const env = [];
     while (words.length && /^[A-Za-z_][A-Za-z0-9_]*=/.test(words[0])) env.push(words.shift());
-    if (env.some((e) => /^(HUSKY=0|SKIP=|PRE_COMMIT_ALLOW_NO_CONFIG=)/.test(e))) return `environment ${env.join(' ')}`;
+    // The kind is kept and never the text: a typed line can hold a credential.
+    const skips = env.filter((e) => /^(HUSKY=0|SKIP=|PRE_COMMIT_ALLOW_NO_CONFIG=)/.test(e)).map((e) => e.slice(0, e.indexOf('=')));
+    if (skips.length) return `environment ${skips.join(' ')}`;
     if (words[0] === 'env') { words = words.slice(1); if (words.some((w) => /^(HUSKY=0|SKIP=)/.test(w))) return 'env-prefixed hook skip'; }
     if (words[0] !== 'git') continue;
     let i = 1;
     while (i < words.length && words[i].startsWith('-')) {
-      if (/^-c$/.test(words[i]) && /^core\.hookspath=/i.test(words[i + 1] ?? '')) return `git -c ${words[i + 1]}`;
+      if (/^-c$/.test(words[i]) && /^core\.hookspath=/i.test(words[i + 1] ?? '')) return 'git -c core.hooksPath';
       i += GIT_GLOBAL_VALUE.has(words[i]) ? 2 : 1;
     }
     const sub = words[i];
     const rest = words.slice(i + 1);
     if (sub === 'config' && rest.some((w) => /^core\.hookspath$/i.test(w))) return 'git config core.hooksPath';
-    if (rest.includes('--no-verify')) return `git ${sub} --no-verify`;
+    if (rest.includes('--no-verify')) return /^[a-z-]{1,20}$/.test(sub) ? `git ${sub} --no-verify` : 'git --no-verify';
     if (sub !== 'commit') continue;
     for (let j = 0; j < rest.length; j += 1) {
       const w = rest[j];

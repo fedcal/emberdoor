@@ -1,7 +1,7 @@
-// Paid relationship and AI use, as declared. What each page says is paraphrased here, with its
-// address; read 2026-12-24. No conclusion about whether a duty applies is drawn.
+// Paid relationship and AI use, as declared. A sentence of each platform's page is quoted here,
+// with its address and the day it was read. No conclusion about whether a duty applies is drawn.
 import { fileURLToPath } from 'node:url';
-import { defect, readJson, unmeasured } from './report.mjs';
+import { defect, note, readJson, unmeasured } from './report.mjs';
 
 export const NOTICE = 'This is not legal or professional advice.';
 
@@ -12,10 +12,22 @@ export const DEFAULT_WORDING = Object.freeze(Array.isArray(DATA.wording) ? [...D
 
 const AGCOM = `${DATA.source}, read ${DATA.readOn}, ${DATA.url}`;
 
-/** Platforms whose page states a labelling duty for realistic AI content. */
+export const DEFAULT_AI_WORDING = Object.freeze(Array.isArray(DATA.aiWording) ? [...DATA.aiWording] : []);
+
+/** Platforms whose page states a labelling duty for realistic AI content, with a sentence of that page. */
 export const AI_LABEL_RULES = Object.freeze({
-  youtube: { says: 'YouTube asks creators to disclose realistic content made or altered with AI.', url: 'https://support.google.com/youtube/answer/14328491' },
-  tiktok: { says: 'TikTok asks creators to label realistic scenes or people made or significantly edited with AI.', url: 'https://www.tiktok.com/community-guidelines/en/integrity-authenticity' },
+  youtube: {
+    name: 'YouTube',
+    quote: 'We require creators to disclose AI-generated or altered content that seems realistic.',
+    readOn: '2026-12-31',
+    url: 'https://support.google.com/youtube/answer/14328491',
+  },
+  tiktok: {
+    name: 'TikTok',
+    quote: 'we require creators to label AI-generated or significantly edited content that shows realistic-looking scenes or people',
+    readOn: '2026-12-31',
+    url: 'https://www.tiktok.com/community-guidelines/en/integrity-authenticity',
+  },
 });
 
 export const MADE_WITH = Object.freeze(['human', 'ai-assisted', 'ai-generated']);
@@ -42,6 +54,22 @@ export function checkMadeWith(report, where, item, channels) {
   if (!item.realistic) return;
   for (const { channel, aiLabel } of channels) {
     const rule = AI_LABEL_RULES[channel];
-    if (rule && aiLabel !== true) defect(report, where, `realistic AI content and no label planned for ${channel} ("aiLabel": true). ${rule.says} Read 2026-12-24, ${rule.url}`);
+    if (!rule) note(report, `no label rule of ${channel} is recorded here: read the channel's page before publishing realistic AI content`);
+    if (rule && aiLabel !== true) defect(report, where, `realistic AI content and no label planned for ${channel} ("aiLabel": true). ${rule.name}'s page says "${rule.quote}" Read ${rule.readOn}, ${rule.url}`);
   }
+}
+
+/** Content a model made: generated, or helped by a model and looking real. */
+export const modelMade = (item) => item?.madeWith === 'ai-generated' || (item?.madeWith === 'ai-assisted' && item.realistic === true);
+
+/** One spelling of apostrophes and hyphens, so "AI generated" and "AI-generated" are the same words. */
+const plain = (s) => s.replace(/’/g, "'").replace(/[-‐‑]/g, ' ');
+/** A word that denies what follows it, in the same clause. A list, not an understanding of the sentence. */
+const DENIAL = /(?:(?<![\p{L}\p{N}])(?:not|no|never|without|nothing|none|zero|neither|nor|0 ?%|non|senza|mai|niente|nulla|né|nessun[oa']?)|n't)(?![\p{L}])[^.!?,;:\n]{0,30}$/iu;
+
+/** Words that say a model made it, as whole words and not denied. */
+export function saysModelMade(text, wording = DEFAULT_AI_WORDING) {
+  const read = plain(text);
+  return wording.some((w) => [...read.matchAll(new RegExp(`(?<![\\p{L}\\p{N}])${escape(plain(w))}(?![\\p{L}\\p{N}])`, 'giu'))]
+    .some((m) => !DENIAL.test(read.slice(0, m.index))));
 }

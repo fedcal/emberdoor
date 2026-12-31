@@ -12,8 +12,8 @@ video or voice.
 
 Every check ends the same way: **0** the checks that ran passed, **1** there are defects, **2**
 something could not be measured. A setting of the wrong type, an option nobody knows, a file that cannot be
-understood or an SVG element the check does not read is in the last group. When there are both, the result is **2** and the
-defects are still printed. Each run prints what it does not cover. A clean run does not mean
+understood or an SVG element the check does not read is in the last group. When there are both, the result is **1** and
+both lists are printed. Each run prints what it does not cover. A clean run does not mean
 that a piece is lawful, true or good. This is not legal or professional advice.
 
 ## A post a person can publish

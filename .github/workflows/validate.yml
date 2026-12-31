@@ -130,6 +130,20 @@ jobs:
           npm install -g @anthropic-ai/claude-code@2.1.352
           node scripts/quickstart-timing.mjs --runs 3 --marketplace "$GITHUB_WORKSPACE"
 
+      - name: Time the hooks `bench hooks` measures (ROADMAP M100), published and never a gate
+        timeout-minutes: 10
+        # Fifty runs of each of the seven hooks that command measures, not of every registered one, on every leg. No latency figure fails a build: the step fails only when a
+        # hook could not be timed. release.yml attaches these files to the release.
+        run: |
+          set -euo pipefail
+          node plugins/emberdoor-core/bin/emberdoor.mjs bench hooks --n 50 \
+            --out "bench-hooks-${{ matrix.os }}-node${{ matrix.node }}.json" | tee -a "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: bench-hooks-${{ matrix.os }}-node${{ matrix.node }}
+          path: bench-hooks-${{ matrix.os }}-node${{ matrix.node }}.json
+          if-no-files-found: error
+
   tests-complete:
     name: Unit tests pass on every OS and Node line
     # The stable name to require in the ruleset: matrix leg names are generated and change with the matrix.
@@ -179,6 +193,23 @@ jobs:
             claude plugin validate "$dir" --strict || fail=1
           done
           exit $fail
+
+  media:
+    name: One real run of ffmpeg for the video check
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+      - name: Install ffmpeg from the distribution
+        run: sudo apt-get update && sudo apt-get install --yes --no-install-recommends ffmpeg
+      - name: Video check tests, with the real run required (ROADMAP M183)
+        # With this variable a missing ffmpeg fails the step: the run is never silently skipped here.
+        env:
+          EMBERDOOR_FFMPEG_REQUIRED: '1'
+        run: node --test plugins/emberdoor-marketing/test/check-video.test.mjs
 
   token-budget:
     name: Emberdoor's own token overhead against its budget

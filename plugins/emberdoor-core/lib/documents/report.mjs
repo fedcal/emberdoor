@@ -33,15 +33,17 @@ function lines(findings, show) {
 
 const unopened = ({ embedded = [] }, allow) => embedded.length > 0 && !allow.includes('embedded-files');
 
-/** 2 wins over 1: with a file inside that nobody opened, the whole was not checked. */
-export const exitCode = (value, allow = []) => (unopened(value, allow) ? 2 : value.findings.length ? 1 : 0);
+/** A fault found wins, and what was not opened is still said (ROADMAP 5.26); alone, that is 2. */
+export const exitCode = (value, allow = []) => (value.findings.length ? 1 : unopened(value, allow) ? 2 : 0);
 
 function resultLine(value, allow) {
   const { findings, embedded = [] } = value;
   const inside = `${embedded.length} embedded file(s) not checked`;
   const found = `${findings.length} item(s) in ${new Set(findings.map((f) => f.class)).size} class(es)`;
   if (unopened(value, allow)) {
-    return `Result: could not measure: ${inside}. ${findings.length ? found : 'Nothing found'} in the rest. Check each one alone, then allow them with --allow embedded-files. Exit 2.`;
+    const next = 'Check each one alone, then allow them with --allow embedded-files.';
+    return findings.length ? `Result: ${found}, and could not measure: ${inside}. ${next} Exit 1.`
+      : `Result: could not measure: ${inside}. Nothing found in the rest. ${next} Exit 2.`;
   }
   const tail = embedded.length ? `, ${inside}` : '';
   return findings.length ? `Result: ${found}${tail}. Exit 1.`

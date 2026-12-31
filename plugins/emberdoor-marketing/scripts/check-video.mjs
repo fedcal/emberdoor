@@ -5,12 +5,12 @@
 //   node check-video.mjs <folder> [--root <project>] [--on YYYY-MM-DD] [--json] [--ffmpeg <path>]
 //
 // Exit 0 passed, 1 defects, 2 something could not be measured
-// (2 wins over 1; the defects found are still printed).
+// (with both, 1 wins and both lists are printed).
 import fs from 'node:fs';
 import path from 'node:path';
 import { checkMedia } from '../lib/channels.mjs';
 import { checkClaimRows, checkClaims } from '../lib/claims.mjs';
-import { checkMadeWith, checkPaid, NOTICE } from '../lib/disclosure.mjs';
+import { checkMadeWith, checkPaid, DEFAULT_AI_WORDING, modelMade, NOTICE, saysModelMade } from '../lib/disclosure.mjs';
 import { measureLoudness } from '../lib/loudness.mjs';
 import { isVideo, readMedia } from '../lib/media.mjs';
 import { context } from '../lib/publication.mjs';
@@ -94,6 +94,17 @@ function checkDisclosure(ctx, dir, video) {
     }
   }
   checkMadeWith(report, 'video', video, [{ channel: video.channel, aiLabel: video.aiLabel }]);
+  checkSaysModelMade(report, video, description);
+}
+
+/** A model's work says so where the viewer meets it first, as paid work does. */
+function checkSaysModelMade(report, video, description) {
+  if (!modelMade(video)) return;
+  if (!DEFAULT_AI_WORDING.length) { unmeasured(report, 'video', 'no words for "made by a model" could be read from data/disclosure.json'); return; }
+  const places = [['description', description], ['storyboard[0]', String(video.storyboard?.[0]?.words ?? '')]];
+  for (const [where, text] of places) {
+    if (!saysModelMade(text)) defect(report, where, `made by a model, and these words do not say so (${DEFAULT_AI_WORDING.join(', ')})`);
+  }
 }
 
 export function checkVideo(dir, args = {}) {
