@@ -1,7 +1,7 @@
 /**
  * What to write for everything that one run of `reconcile` looks at. Node standard library only.
  *
- *   plan({ wanted, ledger, tenant, fileOf, readFacts, review, seams, actor, look, touched }) -> [{ kind, id, asked, ...standing }]
+ *   plan({ wanted, ledger, tenant, fileOf, readFacts, review, seams, actor, look, touched, now }) -> [{ kind, id, asked, ...standing }]
  *   recordedIds(ledger, kind)   every id the record holds something about
  *
  * `wanted` = { task: [id], release: [id] }. The releases that a task needs are judged as well, with

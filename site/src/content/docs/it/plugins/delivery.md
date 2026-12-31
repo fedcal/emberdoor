@@ -109,8 +109,8 @@ Per attivarlo in un progetto, aggiungi questo a `.emberdoor/config.json` e fai u
 }
 ```
 
-Per spegnerlo, metti `false`. Questo interruttore non allenta nessuna regola. La produzione richiede sempre il sì di una persona indicata per nome, e un ritorno indietro provato prima. In un progetto reale quasi tutti i comandi terminano ancora con codice di uscita 2, perché questa
-versione non sa leggere i fatti di un ciclo da una piattaforma reale. Per provare senza spendere nulla ciò che oggi funziona, segui [Provare il ciclo di consegna con i piani gratuiti](/it/how-to/try-the-delivery-cycle-for-free/).
+Per spegnerlo, metti `false`. Questo interruttore non allenta nessuna regola. La produzione richiede sempre il sì di una persona indicata per nome, e un ritorno indietro provato prima. Su GitHub questa versione legge le issue, le modifiche e la pipeline stampata, fino ai test in sviluppo. Non
+legge Jira, il registro delle immagini, i blocchi di un ambiente né le approvazioni di un rilascio. Quindi in un progetto reale `promote` termina ancora con codice di uscita 2, e la pipeline stampata non distribuisce nulla. Per provare senza spendere nulla ciò che oggi funziona, segui [Provare il ciclo di consegna con i piani gratuiti](/it/how-to/try-the-delivery-cycle-for-free/).
 
 ## Il registro
 

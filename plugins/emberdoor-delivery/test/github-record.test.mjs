@@ -4,6 +4,7 @@ import { test, describe, after } from 'node:test';
 import assert from 'node:assert/strict';
 
 import { reconcile } from '../lib/reconcile.mjs';
+import { promote } from '../lib/promote.mjs';
 import { status as statusOf } from '../lib/status.mjs';
 import { verifyLedger } from '../lib/verify-ledger.mjs';
 import { why } from '../lib/why.mjs';
@@ -38,6 +39,7 @@ async function project({ edit = () => {}, over, ready = false, delivery = file()
   return { p, data, server, root, ctx, ask: (options = { task: '70' }, more) => reconcile(ctx(more), options) };
 }
 const steps = (r) => r.subjects[0]?.added.map((s) => s.to);
+const AGAIN = ['in_verification', 'dev_queued', 'in_functional_test', 'mergeable'];
 const TO_READY = ['planned', 'assigned', 'in_development', 'in_verification', 'dev_queued', 'in_functional_test', 'mergeable'];
 async function told(edit, more = {}) {
   const x = await project({ edit, ...more });
@@ -69,7 +71,7 @@ describe('a task', () => {
     const fact = (name) => told.subjects.find((s) => s.kind === 'task').facts.find((f) => f.fact === name);
     assert.equal(fact('item').link, 'https://github.com/example/orders/issues/70');
     assert.equal(fact('change').link, 'https://github.com/example/orders/pull/318');
-    for (const name of ['build', 'tests before the merge', 'receipt', 'merge']) assert.deepEqual([fact(name).status, fact(name).heldBy], ['recorded', 'platform'], JSON.stringify(fact(name)));
+    for (const [name, holder] of [['build', 'platform'], ['tests before the merge', 'platform'], ['receipt', 'record-only'], ['merge', 'platform']]) assert.deepEqual([fact(name).status, fact(name).heldBy], ['recorded', holder], JSON.stringify(fact(name)));
     const chain = await verifyLedger(x.ctx());
     assert.deepEqual([chain.exitCode, chain.verdict], [0, 'intact'], JSON.stringify(chain));
     assert.equal(x.server.calls.length, calls);
@@ -87,7 +89,7 @@ describe('a task', () => {
   });
 
   test('where a development environment has to be passed it waits there: which build runs in it is not known', async () => {
-    const { r, s } = await told(undefined, { delivery: tenant((t) => { t.tracker = { provider: 'github', project: 'example/orders' }; }) });
+    const { r, s } = await told();
     assert.deepEqual([r.exitCode, s.state], [0, 'dev_queued'], JSON.stringify(r));
   });
 });
@@ -135,7 +137,7 @@ describe('what a green check says, and what it does not', () => {
     x.data.suites.two.push(suite(905, 70));
     const r = await x.ask();
     // It had not ended for five minutes, so for those the task was not ready.
-    assert.deepEqual([r.exitCode, r.subjects[0].state, steps(r)], [0, 'dev_queued', ['in_verification', 'dev_queued']], JSON.stringify(r));
+    assert.deepEqual([r.exitCode, r.subjects[0].state, steps(r)], [0, 'mergeable', AGAIN], JSON.stringify(r));
   });
 });
 
@@ -232,7 +234,7 @@ describe('a pipeline that did not finish its work gives no receipt', () => {
     x.data.runs.two[0] = run(20, 'lint', 'success', 70, 75, { attempt: 2 });
     x.data.suites.two[0].status = 'completed';
     const r = await x.ask();
-    assert.deepEqual([r.exitCode, steps(r), r.subjects[0].added.at(-1).at], [0, ['dev_queued'], at(75)], JSON.stringify(r));
+    assert.deepEqual([r.exitCode, steps(r), r.subjects[0].added.at(-1).at], [0, AGAIN.slice(1), at(75)], JSON.stringify(r));
   });
   test('a job that begins and ends between two questions is not missed', async () => {
     // The pipeline ends, with a red job, right after the first of the two questions about it was answered.
@@ -269,7 +271,7 @@ describe('after ready to merge, a red result sends the task back whatever else g
     'a count with failures while the pipeline runs again': [(x) => {
       x.data.runs.two.unshift(run(20, 'lint', null, 70, null, { attempt: 2 }));
       x.data.suites.two[0].status = 'in_progress';
-      x.data.statuses.two.unshift(status(40, 'emberdoor/tests/unit', 'ran 120, failed 3, skipped 0', 72));
+      x.data.statuses.two.unshift(status(40, 'ci/tests', 'ran 120, failed 3, skipped 0', 72, 'failure'));
     }],
   };
   for (const [name, edits] of Object.entries(cases)) {
@@ -325,7 +327,7 @@ describe('a check of another app that is shown late, with a beginning before the
   });
   test('a green one does not block the record', async () => {
     const { r, again } = await asked('success', 58);
-    assert.deepEqual([r.exitCode, r.subjects[0].state], [0, 'dev_queued'], JSON.stringify(r));
+    assert.deepEqual([r.exitCode, r.subjects[0].state], [0, 'mergeable'], JSON.stringify(r));
     assert.deepEqual([again.exitCode, steps(again)], [0, []], JSON.stringify(again));
   });
   test('a green one after the merge does not block it either', async () => {
@@ -350,7 +352,7 @@ describe('a job that is listed again without having run again', () => {
     const [lint, build] = x.data.runs.two;
     x.data.runs.two.unshift(run(20, build.name, 'success', 70, 75, { attempt: 2 }), copy(21, lint));
     const r = await x.ask();
-    assert.deepEqual([r.exitCode, r.subjects[0].state, steps(r)], [0, 'dev_queued', ['in_verification', 'dev_queued']], JSON.stringify(r));
+    assert.deepEqual([r.exitCode, r.subjects[0].state, steps(r)], [0, 'mergeable', AGAIN], JSON.stringify(r));
     const again = await x.ask();
     assert.deepEqual([again.exitCode, steps(again)], [0, []], JSON.stringify(again));
   });
@@ -372,7 +374,7 @@ describe('a job that is listed again without having run again', () => {
     const r = await x.ask();
     assert.deepEqual([r.exitCode, r.subjects[0].state, steps(r)], [2, 'in_verification', ['in_verification']], JSON.stringify(r));
     // Somebody who reads the platform for the first time gets the same.
-    const { s } = await told((d) => { d.runs.two = [...x.data.runs.two]; d.suites.two[0].conclusion = 'cancelled'; });
+    const { s } = await told((d) => { d.runs.two = [...x.data.runs.two]; d.suites.two[0].conclusion = 'cancelled'; }, { ready: true });
     assert.equal(s.state, 'in_verification');
   });
   test('two red jobs run again one after the other are both made up for', async () => {
@@ -389,7 +391,10 @@ describe('a pipeline that ended red, or is between two jobs, gives no receipt wh
   const not = async (edit) => {
     const x = await project({ edit });
     const r = await x.ask();
-    assert.notEqual(r.subjects[0].state, 'dev_queued', JSON.stringify(r));
+    if (r.subjects[0].state !== 'dev_queued') return;
+    // It was good for a moment, and it waits for development. `promote` says that something began since, so it is not deployed.
+    const asked = await promote(x.ctx(), { check: 'development', task: '70', commit: sha('two'), 'read-only': true });
+    assert.deepEqual([asked.verdict, asked.promotion.checks.find((c) => c.id === 'settled')?.status], ['could-not-measure', 'could-not-measure'], JSON.stringify(asked));
   };
   const two = (first, second) => (d) => { d.runs.two = [run(3, 'test', second, 46, 50), run(2, 'test', first, 41, 45)]; };
   const ended = (conclusion, edit = () => {}) => (d) => { edit(d); d.suites.two[0].conclusion = conclusion; };
@@ -517,7 +522,7 @@ describe('a release', () => {
       const names = file().environments.map((e) => e.forgeEnvironment ?? e.id);
       d.deployments = names.map((environment, i) => ({ id: 601 + i, sha: sha('merge'), environment, created_at: at(95) }));
       d.deployed = Object.fromEntries(d.deployments.map(({ id }) => [id, [{ id: id * 10, state: 'success', created_at: at(96) }]]));
-    } });
+    }, ready: true });
     const r = await x.ask(both);
     assert.deepEqual([r.exitCode, of(r, 'release').state, of(r, 'task').state], [0, 'cut', 'in_release'], JSON.stringify(r));
   });

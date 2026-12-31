@@ -109,8 +109,8 @@ To turn it on for a project, add this to `.emberdoor/config.json` and commit it,
 }
 ```
 
-To turn it off, set it to `false`. This switch loosens no rule. Production always needs the yes of a named person, and a way back that was rehearsed before. On a real project most commands still end with exit code 2, because this version cannot read the facts of
-a cycle from a real platform. To try what works today without spending anything, follow [Try the delivery cycle on free plans](/en/how-to/try-the-delivery-cycle-for-free/).
+To turn it off, set it to `false`. This switch loosens no rule. Production always needs the yes of a named person, and a way back that was rehearsed before. On GitHub this version reads issues, changes and the printed pipeline, up to the tests in development. It does not
+read Jira, the image registry, the halts of an environment or the approvals of a release. So on a real project `promote` still ends with exit code 2, and the printed pipeline deploys nothing. To try what works today without spending anything, follow [Try the delivery cycle on free plans](/en/how-to/try-the-delivery-cycle-for-free/).
 
 ## The record
 

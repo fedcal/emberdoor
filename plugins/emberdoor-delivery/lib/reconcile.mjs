@@ -216,7 +216,7 @@ async function writeRecord({ record, tenant, fileOf: tenantAt, kernel, options, 
     if (stop) return { ...stop, results: [], tip, pushes, unusable: ledger };
     usesLedger(ledger);
     const wanted = await wantedIn(options, ledger, tenant, review);
-    const results = await plan({ wanted, ledger, tenant, fileOf: tenantAt, readFacts, review, seams: seamsFor(ledger), actor, look, touched });
+    const results = await plan({ wanted, ledger, tenant, fileOf: tenantAt, readFacts, review, seams: seamsFor(ledger), actor, look, touched, now });
     const known = new Set((ledger.runs ?? []).map((r) => r.path));
     const runs = runsRead().map(({ environment, run }) => fileOfRun(entryOf(tenant, environment, run))).filter((f) => !known.has(f.path));
     const wanting = [...results.flatMap((r) => [...r.added.map(fileOf), ...r.results.map(resultFileOf)]), ...runs];

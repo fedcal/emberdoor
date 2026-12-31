@@ -104,10 +104,14 @@ describe('a real platform is only read', () => {
     for (const id of named) assert.equal(table.get(id).tier, 'read', id);
   });
 
-  test('the only call that could write is asked by reconcile, which has no adapter for a real platform', async () => {
+  test('the only call that could write is asked by reconcile, and no adapter for a real platform has it', async () => {
     assert.deepEqual(holding(/\.writeCheck\(/), ['lib/reconcile.mjs']);
     const { ADAPTERS } = await import('../lib/adapters/index.mjs');
-    assert.deepEqual(ADAPTERS.facts, { tracker: {}, forge: {}, ci: {} });
+    const parts = Object.values(ADAPTERS.facts).flatMap((of) => Object.values(of));
+    assert.equal(parts.length, 3);
+    const client = { request: async () => ({ status: 'not-found' }), download: async () => ({ status: 'not-found' }) };
+    const tenant = { tenant: 'orders', forge: { provider: 'github', repository: 'example/orders' }, components: [], environments: [] };
+    for (const part of parts) assert.deepEqual([part.READ_ONLY, 'writeCheck' in part.create({ tenant, client })], [true, false]);
     // `setup` asks for a client that may write only with --apply, and has no adapter for a real platform either.
     assert.deepEqual(ADAPTERS.setup, {});
     assert.deepEqual(holding(/openSetup\(/).sort(), ['lib/adapters/index.mjs', 'lib/setup.mjs']);
@@ -117,7 +121,7 @@ describe('a real platform is only read', () => {
     assert.deepEqual(holding(/createClient\(/, files.filter((f) => f.rel !== 'lib/http.mjs')), ['lib/adapters/index.mjs']);
     const { text } = files.find((f) => f.rel === 'lib/adapters/index.mjs');
     assert.equal(text.split('createClient(').length - 1, 3);
-    assert.match(text, /\.\.\.ctx\.http\?\.client, readOnly: !writes \}/);
+    assert.match(text, /\.\.\.ctx\.http\?\.client, readOnly: !writes \|\| module\.READ_ONLY === true \}/);
     assert.equal(text.split('writes: true').length - 1, 1, 'only the part that puts the check on a commit');
     assert.equal(text.match(/\.\.\.ctx\.http\?\.client, readOnly: true \}/g).length, 2);
   });
