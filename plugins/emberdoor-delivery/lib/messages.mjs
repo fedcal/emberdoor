@@ -68,6 +68,7 @@ export const MESSAGES = Object.freeze({
   'rule-not-there': () => 'The platform has no rule with this name.',
   'rule-switched-off': () => 'The rule is there, and it is switched off.',
   'rule-elsewhere': () => 'A rule with this name is there, and it is not for this project.',
+  'notice-shows': ({ shows, events }) => `What each one shows: ${shows.join('; ')}. It tells of the runs started by ${list(events)}: when another event starts yours, add it`,
   'chat-not-connected': () => 'The delivery file does not say how this channel is connected, so the vendor\'s app is not taken as installed.',
   'rules-need-admin': ({ platform }) => `${platform} shows its rules only to an administrator. Do not give that right to the reading account for this alone: look at the rule yourself`,
   'rules-not-whole': ({ platform }) => `${platform} has more rules than this version reads`,

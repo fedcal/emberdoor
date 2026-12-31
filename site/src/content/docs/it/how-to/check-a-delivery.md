@@ -120,7 +120,8 @@ persona. Le righe che iniziano con `automation:` dicono che cosa scrivere, quale
   quelle di `tracker.stateMap`: un nuovo branch sposta il ticket nella prima che significa `in-progress`, un rilascio in produzione
   nell'ultima che significa `done`. Dai alla regola esattamente quel nome. Il controllo dice per quali colonne non c'è una regola: lì il ticket lo sposta una persona.
 - **Un altro tracker.** Il modo previsto dal fornitore, con la sua pagina.
-- **Slack e Teams.** Il comando da scrivere nel canale, con il tuo repository.
+- **Slack e Teams.** Il comando da scrivere nel canale, con il tuo repository e gli eventi che avviano una consegna, e che cosa mostra ogni avviso.
+  Senza gli eventi [l'app di GitHub](https://docs.github.com/en/integrations/how-tos/slack/customize-notifications) avvisa solo delle esecuzioni avviate da una pull request, e nessuno sa di un rilascio che aspetta.
 
 Senza rete sono `not-checkable`. Con `--online` ognuna è:
 

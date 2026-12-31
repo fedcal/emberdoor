@@ -429,6 +429,7 @@ waits for a yes at a terminal. Without a terminal it starts only when the delive
 | `rule-not-there` |  | The platform has no rule with this name. |
 | `rule-switched-off` |  | The rule is there, and it is switched off. |
 | `rule-elsewhere` |  | A rule with this name is there, and it is not for this project. |
+| `notice-shows` | `shows`, `events` | What each one shows: &lt;shows>. It tells of the runs started by &lt;events>: when another event starts yours, add it |
 | `chat-not-connected` |  | The delivery file does not say how this channel is connected, so the vendor's app is not taken as installed. |
 | `rules-need-admin` | `platform` | &lt;platform> shows its rules only to an administrator. Do not give that right to the reading account for this alone |
 | `rules-not-whole` | `platform` | &lt;platform> has more rules than this version reads |

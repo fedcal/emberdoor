@@ -86,7 +86,12 @@
       "accountPage": "https://slack.com/get-started",
       "subscribe": {
         "github": {
-          "command": "/github subscribe {repository} workflows deployments",
+          "command": "/github subscribe {repository} workflows:{event:{events}} deployments",
+          "events": { "tag": ["pull_request", "release", "workflow_dispatch"], "branch": ["pull_request", "push", "workflow_dispatch"] },
+          "shows": [
+            "workflows: a run that starts, the request to approve it as a reply in its thread, and how it ended, also when it failed. A person can approve from there",
+            "deployments: each change of state of a deployment"
+          ],
           "guide": "https://docs.github.com/en/integrations/how-tos/slack/customize-notifications",
           "needs": "a person with permission to install apps in the Slack workspace",
           "reason": "this version does not read whether it is active. In the channel, `/github subscribe list features` shows it"
@@ -103,7 +108,12 @@
       "accountPage": "https://www.microsoft.com/en-us/microsoft-teams/group-chat-software",
       "subscribe": {
         "github": {
-          "command": "@GitHub subscribe {repository} workflows deployments",
+          "command": "@GitHub subscribe {repository} workflows:{event:{events}} deployments",
+          "events": { "tag": ["pull_request", "release", "workflow_dispatch"], "branch": ["pull_request", "push", "workflow_dispatch"] },
+          "shows": [
+            "workflows: a run that starts, the request to approve it as a reply in its thread, and how it ended, also when it failed. A person can approve from there",
+            "deployments: each change of state of a deployment"
+          ],
           "guide": "https://docs.github.com/en/integrations/how-tos/teams/customize-notifications",
           "needs": "a person with permission to install apps in the Teams workspace",
           "reason": "this version does not read whether it is active. In the channel, `@GitHub subscribe list features` shows it"

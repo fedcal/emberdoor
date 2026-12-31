@@ -144,8 +144,10 @@ jobs:
 3. In the channel write `/invite @github`, and then:
 
 ```text
-/github subscribe YOUR-NAME/delivery-trial workflows
+/github subscribe YOUR-NAME/delivery-trial workflows:{event:"release"}
 ```
+
+   Without the event the app tells only of the runs that a pull request starts, and this one starts from a release.
 
 4. Publish another release, `v0.0.2`. The notice should appear in the channel, with the way to approve [from there](https://docs.github.com/en/integrations/how-tos/slack/customize-notifications).
 

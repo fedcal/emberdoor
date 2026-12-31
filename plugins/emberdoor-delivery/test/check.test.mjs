@@ -122,7 +122,7 @@ describe('the automations of tracker and chat: missing or not checkable', () => 
     const chat = of(build(tenant()), 'automation:chat:slack');
     assert.equal(chat.state, 'not-checkable');
     assert.match(chat.needs.text, /permission to install apps/);
-    assert.match(said(chat), /\/github subscribe example\/orders workflows deployments/);
+    assert.match(said(chat), /\/github subscribe example\/orders workflows:\{event:"pull_request","release","workflow_dispatch"\} deployments/);
   });
 
   test('a pair with no known guide is not called missing: this version does not know', () => {

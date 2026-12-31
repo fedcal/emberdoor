@@ -144,8 +144,10 @@ jobs:
 3. Nel canale scrivi `/invite @github`, e poi:
 
 ```text
-/github subscribe YOUR-NAME/delivery-trial workflows
+/github subscribe YOUR-NAME/delivery-trial workflows:{event:"release"}
 ```
+
+   Senza l'evento l'app avvisa solo delle esecuzioni avviate da una pull request, e questa parte da un rilascio.
 
 4. Pubblica un altro rilascio, `v0.0.2`. L'avviso dovrebbe apparire nel canale, con il modo di approvare [da lì](https://docs.github.com/en/integrations/how-tos/slack/customize-notifications).
 

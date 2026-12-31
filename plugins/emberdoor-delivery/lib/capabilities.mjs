@@ -190,7 +190,7 @@ export function buildCapabilities(t, { platforms, facts, known, files, remotes =
   return [
     t.tracker ? connection('tracker', 'tracker', t.tracker, platforms.tracker) : notConnected('tracker', platforms.tracker),
     ...(chats.length ? chats.map((c) => connection(`chat:${c.id}`, c.at, c.chat, platforms.chat)) : [notConnected('chat', platforms.chat)]),
-    ...automationParts(t, { platforms, facts, chats, online, seen, today }),
+    ...automationParts(t, { platforms, facts, chats, online, seen, today, releasesFrom }),
     codePlatform(t, { platforms, remotes }),
     ...mainBranch(t, online, name),
     pipeline(t, platforms),

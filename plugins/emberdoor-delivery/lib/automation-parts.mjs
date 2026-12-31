@@ -1,7 +1,7 @@
 /**
  * The platforms' own automations in the report of `check`: one part for each rule that moves the item, one for each channel (REQ-DELIV-050, -068).
  *
- *   automationParts(tenant, { platforms, facts, chats, online, seen, today }) -> [capability]
+ *   automationParts(tenant, { platforms, facts, chats, online, seen, today, releasesFrom }) -> [capability]
  *     chats   [{ id, chat }]: each channel with the name it has in the report
  *     online  null offline, else { automation }: what the platform said of its rules, or null when this version cannot ask it
  *     seen    `delivery.automationsSeen` of config.json, or null
@@ -53,9 +53,11 @@ function chatPart(t, { id, chat }, ctx) {
   const known = data.subscribe?.[t.forge?.provider];
   const name = `automation:chat:${id}`;
   if (!known || !t.forge.repository) return cap(name, ctx.online ? 'could-not-measure' : 'not-checkable', vendor, { notes: [noWrite], reason: say('automation-no-guide') });
-  const command = known.command.replace('{repository}', t.forge.repository);
+  // Without the events the vendor's app tells only of the runs of a pull request, so nobody would hear of a release that waits.
+  const events = known.events[ctx.releasesFrom === 'branch' ? 'branch' : 'tag'];
+  const command = known.command.replace('{repository}', () => t.forge.repository).replace('{events}', () => events.map((e) => `"${e}"`).join(','));
   const needs = say('automation-needs', { what: known.needs });
-  const lines = [noWrite, say('automation-setup', { what: `in the channel, ${command}`, guide: known.guide })];
+  const lines = [noWrite, say('automation-setup', { what: `in the channel, ${command}`, guide: known.guide }), say('notice-shows', { shows: known.shows, events })];
   if (ctx.online && !chat.connectedBy) return cap(name, 'missing', vendor, { finding: true, notes: [say('chat-not-connected'), ...lines], needs });
   return part({ id: name, text: `${chat.channel ?? 'the channel'}, ${command}`, name: null }, { vendor, lines, reason: say('automation-not-read', { what: known.reason }), needs }, ctx);
 }

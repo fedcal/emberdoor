@@ -9,6 +9,7 @@ import { preparedRules } from '../lib/automation-rules.mjs';
 import { run } from '../lib/cli.mjs';
 import { loadPlatforms } from '../lib/data.mjs';
 import { kernel } from './fixtures/kernel.mjs';
+import { generated } from './fixtures/pipeline.mjs';
 import { MARKER_TOKEN, cleanTemps, project, tenant } from './fixtures/project.mjs';
 import { fakeTime, recordingServer } from './fixtures/server.mjs';
 
@@ -35,11 +36,11 @@ const GITHUB = (() => {
   };
 })();
 
-async function check(routes, { file = mine(), seen, online = true, env = {} } = {}) {
+async function check(routes, { file = mine(), seen, online = true, env = {}, settings } = {}) {
   const server = await recordingServer({ ...GITHUB, ...routes });
   servers.push(server);
   const time = fakeTime(Date.parse('2026-12-31T12:00:00Z'));
-  const root = project(file, { settings: { releasesFrom: 'tag', ...(seen ? { automationsSeen: seen } : {}) } });
+  const root = project(file, { settings: { releasesFrom: 'tag', ...settings, ...(seen ? { automationsSeen: seen } : {}) } });
   const said = [];
   for (const more of [['--json'], []]) {
     await run(['check', ...(online ? ['--online'] : []), ...more], {
@@ -130,24 +131,33 @@ describe('what the check says of each rule (-068)', () => {
 });
 
 describe('the notices of each channel (-050)', () => {
-  const COMMAND = '/github subscribe example/orders workflows deployments';
+  const REST = 'subscribe example/orders workflows:{event:"pull_request","release","workflow_dispatch"} deployments';
+  const COMMAND = `/github ${REST}`;
   const two = () => mine((t) => { delete t.tracker; t.chat = [{ provider: 'slack', channel: '#deploys', connectedBy: 'github-app' }, { provider: 'teams', channel: 'Deploys', connectedBy: 'github-app' }]; });
   test('the subscription is prepared for each one, and with no way to read it the check does not say that it is active', async () => {
     const r = await check({}, { file: two() });
     assert.deepEqual([r.exit, ...r.parts.map((c) => [c.id, c.state])], [2, ['automation:chat:slack', 'could-not-measure'], ['automation:chat:teams', 'could-not-measure']]);
-    assert.ok(words(r.parts[0]).includes(`#deploys, ${COMMAND}`) && words(r.parts[1]).includes('Deploys, @GitHub subscribe example/orders workflows deployments'), r.text);
+    assert.ok(words(r.parts[0]).includes(`in the channel, ${COMMAND}`) && words(r.parts[1]).includes(`in the channel, @GitHub ${REST}`) && words(r.parts[0]).includes('"for":"#deploys, '), r.text);
     assert.match(words(r.parts[0]), /permission to install apps/);
+  });
+  test('it asks for the runs that start a delivery, and says what each notice shows: without the events the app tells only of pull requests', async () => {
+    const r = await check({}, { file: two(), online: false });
+    const said = r.parts[0].notes.find((n) => n.code === 'notice-shows');
+    assert.match(said.text, /request to approve it.*when it failed.*deployments: each change of state.*pull_request, release, workflow_dispatch/);
+    const { on } = generated().raw;
+    assert.deepEqual(Object.keys(on).filter((event) => !said.values.events.includes(event)), [], 'every event that starts the pipeline that Emberdoor prints');
+    assert.match(words((await check({}, { file: two(), online: false, settings: { releasesFrom: 'branch' } })).parts[0]), /"pull_request","push","workflow_dispatch"/);
   });
   test('until a person says that a test notice arrived, with name and day', async () => {
     const seen = [{ id: 'automation:chat:slack', for: `#deploys, ${COMMAND}`, by: 'A. Person', at: '2026-12-31' }];
     const r = await check({}, { file: two(), seen });
     assert.deepEqual([r.exit, ...r.parts.map((c) => c.state)], [2, 'active', 'could-not-measure']);
-    const both = await check({}, { file: two(), seen: [...seen, { ...seen[0], id: 'automation:chat:teams', for: 'Deploys, @GitHub subscribe example/orders workflows deployments' }] });
+    const both = await check({}, { file: two(), seen: [...seen, { ...seen[0], id: 'automation:chat:teams', for: `Deploys, @GitHub ${REST}` }] });
     assert.equal(both.exit, 0, both.text);
   });
   test('the entry to copy is in the report, and copying it is enough', async () => {
     const r = await check({}, { file: two() });
-    const entry = JSON.parse(/\{"id":.*?\}/.exec(words(r.parts[0]))[0]);
+    const entry = JSON.parse(/\{"id":.*"at":"[^"]*"\}/.exec(words(r.parts[0]))[0]);
     const again = await check({}, { file: two(), seen: [{ ...entry, by: 'A. Person', at: '2026-12-31' }] });
     assert.equal(again.parts[0].state, 'active');
   });

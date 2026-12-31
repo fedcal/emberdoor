@@ -120,7 +120,8 @@ that begin with `automation:` give what to write there, the permission it needs 
   are those of `tracker.stateMap`: a new branch moves the item to the first one that means `in-progress`, and a deployment to production
   to the last one that means `done`. Give the rule exactly that name. The check says for which columns there is no rule: a person moves the item there.
 - **Another tracker.** The vendor's own way, with its page.
-- **Slack and Teams.** The command to write in the channel, with your repository.
+- **Slack and Teams.** The command to write in the channel, with your repository and the events that start a delivery, and what each notice shows.
+  Without the events [GitHub's app](https://docs.github.com/en/integrations/how-tos/slack/customize-notifications) tells only of the runs that a pull request starts, and nobody hears of a release that waits.
 
 Offline they are `not-checkable`. With `--online` each one is:
 
