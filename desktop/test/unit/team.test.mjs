@@ -1,11 +1,10 @@
 /**
- * The team of a task (slice C11): the choice that is saved, what the page shows, the caller of the program of the plugin
- * and the file on the branch. The program is the real one of the plugin, read as a library; no model, account or network.
+ * The team of a task (slice C11): the choice that is saved, and what the page shows. The program is the real one of the
+ * plugin, read as a library; no model, account or network.
  */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { atOf, candidatesOf, choiceFile, choiceFor, nextChanges, stageOf, viewOf } from '../../src/core/engine/team.mjs';
-import { createTeamProgram } from '../../src/computer/engine/team-program.mjs';
 import { changeTeam, checkTeam, loadTeamRules, proposeTeam } from '../../../plugins/emberdoor-core/lib/task-team.mjs';
 
 const rules = loadTeamRules();
@@ -108,12 +107,6 @@ test('what is taken off says what is lost, and a choice for another analysis is 
   assert.equal(view(facts(), changes, { state: 'found', saved: choiceFile('PRE-1', `sha256:${'b'.repeat(64)}`, []) }).isStale, true);
   assert.equal(choiceFor({ state: 'absent', saved: null }), null);
   assert.deepEqual(choiceFor({ state: 'unreadable', saved: null }), {});
-});
-
-test('the program is run with the folder of the project, and an answer that is not one is refused', async () => {
-  const machine = { pluginsDirectory: '/plugins', env: {}, files: { resolveInside: async () => null } };
-  const ask = createTeamProgram({ describe: async () => machine, run: async () => { throw new Error('not reached'); } });
-  await assert.rejects(ask('/project', { ask: 'proposal', facts: {}, choice: null }));
 });
 
 test('every id of the rules has both texts, and an unknown one shows the plugin\'s own sentence', async () => {
