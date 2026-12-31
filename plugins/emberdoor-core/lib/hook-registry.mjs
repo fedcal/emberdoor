@@ -43,6 +43,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { defaultPluginsDir, pluginRoots } from './plugins.mjs';
+import { stdinInForce } from './stdin-limits.mjs';
 
 export const HOOK_REGISTRY_FILE = path.join('data', 'hook-registry.json');
 export const HOOKS_FILE = path.join('hooks', 'hooks.json');
@@ -265,7 +266,12 @@ export function hooksCommand(args, { cfg = {}, initialised = true, enabled = nul
     else { console.error(`unknown option "${rest[i]}"\n${usage}`); return 1; }
   }
   const loaded = loadHookRegistry({ ...(dir ? { pluginsDir: dir } : {}), enabled });
-  const rows = loaded.registrations.map((r) => ({ ...r, ...effectiveState(r, { cfg, initialised }) }));
+  const limits = (r) => {
+    if (!r.stdin) return {};
+    const { idleMs, maxBytes } = stdinInForce(r, loaded.registrations, cfg.hookStdin);
+    return { stdin: { ...r.stdin, idleMs, maxBytes } };
+  };
+  const rows = loaded.registrations.map((r) => ({ ...r, ...effectiveState(r, { cfg, initialised }), ...limits(r) }));
   const exit = loaded.unreadable.length ? 2 : (loaded.unregistered.length || loaded.stale.length || loaded.invalid.length ? 1 : 0);
   if (json) {
     console.log(JSON.stringify({

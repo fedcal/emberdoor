@@ -119,6 +119,14 @@ describe('real hooks', () => {
     const read = await run(GUARD, project({ hookStdin: { 'guard-bash': { maxBytes: 8388608 } } }), { text, close: true });
     assert.deepEqual([read.status, read.out], [0, ''], read.err);
   });
+  test('hooks list --json prints the limits in force', () => {
+    const cwd = project({ hookStdin: { 'guard-bash': { idleMs: 60_000 }, 'stop-verify': { idleMs: 1 } } });
+    const env = { ...process.env };
+    delete env.CLAUDE_PROJECT_DIR;
+    const r = spawnSync(process.execPath, [CLI, 'hooks', 'list', '--json', '--plugins-dir', PLUGINS], { cwd, env, encoding: 'utf8', timeout: 60_000 });
+    const idle = (id) => JSON.parse(r.stdout).registrations.find((x) => x.id === id).stdin.idleMs;
+    assert.deepEqual(['guard-bash', 'stop-verify', 'guard-write'].map(idle), [7500, 2000, 2000]);
+  });
   test('doctor fails on a name that is no hook and says which ceiling holds', () => {
     const cwd = project({ hookStdin: { nohook: { idleMs: 5 }, 'guard-bash': { idleMs: 60_000 } } });
     const env = { ...process.env };

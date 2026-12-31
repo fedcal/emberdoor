@@ -120,7 +120,7 @@
     "lib/state-folder-rules.mjs": "5b45c88b4b8b378b582a7c53c67d9765fbd5dbc7365227388d2d82e8b391611c",
     "lib/state-folders.mjs": "b88feee34c6c4b1aa91327b10f78ccad00e6fa8a88b34e146afc68d7e6872a28",
     "lib/state-names.mjs": "8e0ccfdaeb93014706096af75d1ad524e45c91602ff5383f8a160702dd4696f8",
-    "lib/stdin-limits.mjs": "73ce38a4a739316a5fccc4912652f1349938a275b0e92a06adc16895a0f508dd",
+    "lib/stdin-limits.mjs": "143cbde4cddeeeba591e9926c9d9ba35857c9f2b12fb008c17598435baa7865b",
     "lib/stop-gate.mjs": "00390ac4cb03627cf5f1ee66fb378aafc5484ef6a183959327b6027822e49fb3",
     "lib/strictest.mjs": "490a207a7975132755e08a9d5e2ef21574dd73d879317dc9379c65f678425e2f",
     "lib/strike.mjs": "a9d74cbdac4bb89f188b048356e177ed97d9d575217259ac41de4b2e45b83cde",

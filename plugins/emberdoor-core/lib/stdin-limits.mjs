@@ -88,6 +88,13 @@ export function stdinLimitsOf(dir, script, configured) {
   return { idleMs, maxBytes };
 }
 
+/** The limits in force for registration `reg` of loadHookRegistry(); `all` holds every registration of the same hook. */
+export function stdinInForce(reg, all, setting) {
+  const declared = reg.stdin ?? STDIN_DEFAULTS;
+  const timeouts = all.filter((r) => r.plugin === reg.plugin && r.script === reg.script && typeof r.timeout === 'number').map((r) => r.timeout);
+  return boundedStdin(declared, reg.stdin?.fixed ? null : setting?.[reg.id], timeouts.length ? Math.min(...timeouts) * 1000 : null, raiseOnly(reg));
+}
+
 /**
  * What `emberdoor doctor` says about the setting: a name no enabled hook has, or one that takes no setting, is an
  * issue; a value above a ceiling is a note with the value in force. `registrations` are loadHookRegistry()'s.
@@ -100,8 +107,7 @@ export function stdinFindings(setting, registrations) {
     const regs = registrations.filter((r) => r.id === id);
     if (!regs.length) { issues.push(`"hookStdin" names "${id}", which no enabled plugin registers: \`emberdoor hooks list\` prints the names`); continue; }
     if (regs[0].stdin?.fixed) { issues.push(`"hookStdin" names "${id}", whose limits are fixed: it reads no configuration`); continue; }
-    const timeouts = regs.map((r) => r.timeout).filter((t) => typeof t === 'number');
-    const out = boundedStdin(regs[0].stdin ?? STDIN_DEFAULTS, wanted, timeouts.length ? Math.min(...timeouts) * 1000 : null, raiseOnly(regs[0]));
+    const out = stdinInForce(regs[0], registrations, setting);
     for (const field of out.held) notes.push(`"hookStdin.${id}.${field}" is ${wanted[field]}; ${out[field]} is in force, because Claude Code stops a hook at its timeout and a stopped gate lets the call through`);
     for (const field of out.kept) notes.push(`"hookStdin.${id}.${field}" is ${wanted[field]}; ${out[field]} is in force, because a stop gate gives no opinion at its limit, so its limits can only be raised`);
   }
