@@ -1,7 +1,7 @@
 /** The size, the zoom and full screen of the real window. It is drawn and not shown: see test/quiet. */
 import { after, before, describe, test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFile, writeFile } from 'node:fs/promises';
+import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { INNER_VIEWS, MORE_VIEWS, VIEWS } from '../../src/parts/index.mjs';
 import { WIDTHS } from '../../src/ui/layout.mjs';
@@ -151,6 +151,7 @@ describe('the window', () => {
           await goTo(s.page, view);
           await s.page.locator(action).first().waitFor();
           assert.deepEqual(await s.script(CUT), [], view);
+          assert.match(await s.page.locator('#foot').innerText(), new RegExp(path.basename(s.project)), `${view}: the footer names the project`);
           assert.deepEqual(await reach(s, action), { free: true, whole: true }, `${view}: the main action`);
         }
         await ask(s, { zoom: 100 });
@@ -210,6 +211,77 @@ describe('closing with changes that are not saved', () => {
       await s.app.evaluate(({ app }) => { setTimeout(() => app.quit(), 50); });
       assert.equal(await s.left(), 0, 'an unanswered question would have kept it open');
     } finally { await s.close(); }
+  });
+});
+
+describe('the footer', () => {
+  test('names the project that is open, also after another one is opened, and says "example" on every screen of the example', async () => {
+    const s = await launch({ claude: false });
+    try {
+      const foot = () => s.page.locator('#foot').innerText();
+      const other = path.join(s.home, 'invoices');
+      await mkdir(other);
+      for (const folder of [s.project, other]) {
+        await s.chooseFolder(folder);
+        await goTo(s.page, 'project');
+        await s.page.locator('#choose').click();
+        await until(async () => (await foot()).includes(path.basename(folder)), true);
+      }
+      await goTo(s.page, 'approvals');
+      await s.page.locator('#open-example').click();
+      for (const view of [...VIEWS, ...MORE_VIEWS]) {
+        await goTo(s.page, view);
+        assert.match(await foot(), /Example open/, view);
+      }
+    } finally { await s.close(); }
+  });
+});
+
+describe('a display that is small, or gone', () => {
+  /** Only what the system says of its screens is replaced, in the main process; the window reacts as to the real news. */
+  const screens = (s, areas, news) => s.app.evaluate(({ screen }, [list, name]) => {
+    const all = list.map((workArea) => ({ workArea }));
+    screen.getPrimaryDisplay = () => all[0];
+    screen.getAllDisplays = () => all;
+    screen.emit(name);
+  }, [areas, news]);
+  const bounds = (s) => inWindow(s, (w) => w.getBounds());
+  const inside = (box, area) => box.x >= area.x && box.y >= area.y && box.x + box.width <= area.x + area.width && box.y + box.height <= area.y + area.height;
+
+  test('on a display smaller than the minimum the window is inside it, the page scrolls and the main action is reached', async () => {
+    const s = await launch({ claude: false });
+    try {
+      const small = { x: 0, y: 30, width: 700, height: 500 };
+      await screens(s, [small], 'display-metrics-changed');
+      await until(async () => inside(await bounds(s), small), true);
+      assert.equal(await s.script("(() => { const p = document.getElementById('page'); p.scrollTop = p.scrollHeight; return p.scrollHeight > p.clientHeight && p.scrollTop > 0; })()"), true);
+      assert.deepEqual(await s.script(CUT), []);
+      assert.deepEqual(await reach(s, '#choose'), { free: true, whole: true });
+    } finally { await s.close(); }
+  });
+
+  test('when the display it is on is removed, the window comes back to the one that is left', async () => {
+    const s = await launch({ claude: false });
+    try {
+      const [one, two] = [{ x: 0, y: 30, width: 1400, height: 850 }, { x: 4000, y: 30, width: 1400, height: 850 }];
+      await screens(s, [one, two], 'display-metrics-changed');
+      await inWindow(s, (w, _screen, v) => { w.setBounds(v); }, { x: 4100, y: 100, width: 1100, height: 700 });
+      await screens(s, [one], 'display-removed');
+      await until(async () => inside(await bounds(s), one), true);
+    } finally { await s.close(); }
+  });
+
+  test('a place saved on a display that is not there any more opens on the one there is', async () => {
+    const first = await launch({ claude: false });
+    let last = first;
+    try {
+      await first.stop();
+      await writeFile(path.join(first.data, 'window.json'), JSON.stringify({ format: 1, value: { zoom: 125, bounds: { x: 60000, y: 60000, width: 1100, height: 700 }, maximized: false, fullScreen: false } }));
+      last = await launch({ claude: false, again: first.home });
+      await zoomIs(last, 125);
+      const area = await inWindow(last, (_w, screen) => screen.getPrimaryDisplay().workArea);
+      assert.equal(inside(await bounds(last), area), true, JSON.stringify(await bounds(last)));
+    } finally { await last.close(); }
   });
 });
 
