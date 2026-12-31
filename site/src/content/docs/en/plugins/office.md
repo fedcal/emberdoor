@@ -13,8 +13,11 @@ working, on which tool, for how long, and who asked you for a permission.
 nothing about what Emberdoor enforces. It shows what was reported and proves nothing about the work.
 
 :::note
-Tested on macOS, with inputs written from the hooks reference and in a hidden browser; the pane in Claude Code's own
-test kit. None of it has yet been watched in a live session, nor run on Windows or Linux by a person.
+Tested on macOS only. The recorder ran in three real sessions of Claude Code 2.1.358 whose model replies were scripted, and
+the office was compared with the transcripts of those sessions. The page was tested in a hidden browser, the pane in Claude
+Code's own test kit. Nobody has yet used it in daily work, nor on Windows or Linux.
+
+No real notification has ever been shown in our tests, on any system: there, the program that shows it is replaced.
 :::
 
 ## See who is working
@@ -39,6 +42,14 @@ The first column is the room: the plugin an agent comes from, or `lobby` for the
 | ended | the agent reported its end. A gate can refuse an end: the agent then goes on, and is shown at work again from its next call |
 | start not seen | the recorder was off when the agent began |
 
+On the page, the tool of an agent has the time of its call beside it:
+
+| It says | It means |
+|---|---|
+| `Read, for 29 s, and 1 more call` | the agent is in two calls. The tool and the time are those of the oldest |
+| `Bash, stopped` | a gate stopped that call, so no time is counted for it |
+| `Bash`, with no time | the agent, or a gate, asked a person. Whether the call goes on is not known |
+
 `export <session>` prints one session as JSON for a bug report. Read it before you send it.
 
 ## The page and the pane
@@ -53,7 +64,7 @@ are written as a list, so nothing is said by the drawing alone.
 | Shows | all recent sessions, or one | the session it is in |
 | Also | replay of a past session, what is installed and whether its hooks are intact | |
 | Needs | a small server on this computer, only while you look | nothing: no port, no process |
-| Limits | closes after ten minutes with nobody looking, and when the plugin is switched off | needs a Claude Code with panes (tested with 2.1.358); not in Desktop sessions over WSL or SSH; its code runs inside Claude Code, without a sandbox |
+| Limits | closes after ten minutes with nobody looking, after an hour with nothing recorded even if a tab is open, and when the plugin is switched off | needs a Claude Code with panes (tested with 2.1.358); not in Desktop sessions over WSL or SSH; its code runs inside Claude Code, without a sandbox |
 
 The page listens on `127.0.0.1` only. Its address holds a key made for that run: do not share it. A request with
 another `Host`, `Origin` or key is refused, and the page can ask nothing of any other place.

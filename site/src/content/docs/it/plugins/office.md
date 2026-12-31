@@ -13,9 +13,12 @@ lavora, con quale strumento, da quanto tempo e chi ti ha chiesto un permesso.
 ciò che Emberdoor impone. Mostra quello che è stato riferito e non prova nulla sul lavoro.
 
 :::note
-Provato su macOS, con dati scritti a partire dalla documentazione degli hook e in un browser senza finestra; il riquadro
-nell'ambiente di prova di Claude Code. Niente di tutto questo è ancora stato osservato in una sessione vera, né usato da
-una persona su Windows o Linux.
+Provato solo su macOS. Il registratore ha lavorato in tre sessioni vere di Claude Code 2.1.358, con le risposte del modello
+scritte in anticipo, e l'ufficio è stato confrontato con le trascrizioni di quelle sessioni. La pagina è stata provata in un
+browser senza finestra, il riquadro nell'ambiente di prova di Claude Code. Nessuno lo ha ancora usato nel lavoro di tutti i
+giorni, né su Windows o Linux.
+
+Nelle nostre prove non è mai stata mostrata una notifica vera, su nessun sistema: lì il programma che la mostra è sostituito.
 :::
 
 ## Vedere chi lavora
@@ -40,6 +43,14 @@ La prima colonna è la stanza: il plugin da cui viene l'agente, oppure `lobby` p
 | ended | l'agente ha riferito di aver finito. Un gate può rifiutare la fine: l'agente allora continua, e dalla chiamata successiva risulta di nuovo al lavoro |
 | start not seen | il registratore era spento quando l'agente ha iniziato |
 
+Nella pagina, accanto allo strumento di un agente c'è il tempo della sua chiamata:
+
+| Dice | Significa |
+|---|---|
+| `Read, for 29 s, and 1 more call` | l'agente ha due chiamate in corso. Lo strumento e il tempo sono quelli della più vecchia |
+| `Bash, stopped` | un gate ha fermato quella chiamata, quindi il suo tempo non viene contato |
+| `Bash`, senza tempo | l'agente, o un gate, ha chiesto a una persona. Non si sa se la chiamata va avanti |
+
 `export <session>` stampa una sessione in JSON, per la segnalazione di un difetto. Leggila prima di inviarla.
 
 ## La pagina e il riquadro
@@ -54,7 +65,7 @@ le stesse cose sono scritte in un elenco, quindi nulla è detto solo dal disegno
 | Mostra | tutte le sessioni recenti, oppure una | la sessione in cui si trova |
 | Inoltre | rivede una sessione passata, dice che cosa è installato e se i suoi hook sono intatti | |
 | Richiede | un piccolo server su questo computer, solo mentre guardi | nulla: nessuna porta, nessun processo |
-| Limiti | si chiude dopo dieci minuti senza nessuno che guardi, e quando il plugin viene spento | serve un Claude Code con i riquadri (provato con 2.1.358); non c'è nelle sessioni Desktop via WSL o SSH; il suo codice gira dentro Claude Code, senza isolamento |
+| Limiti | si chiude dopo dieci minuti senza nessuno che guardi, dopo un'ora senza nulla di registrato anche se una scheda è aperta, e quando il plugin viene spento | serve un Claude Code con i riquadri (provato con 2.1.358); non c'è nelle sessioni Desktop via WSL o SSH; il suo codice gira dentro Claude Code, senza isolamento |
 
 La pagina ascolta solo su `127.0.0.1`. Il suo indirizzo contiene una chiave creata per quella esecuzione: non
 condividerlo. Una richiesta con un altro `Host`, un altro `Origin` o un'altra chiave è rifiutata, e la pagina non può

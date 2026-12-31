@@ -44,7 +44,7 @@ Print it and let the user read it before they send it anywhere: it holds the nam
 tools. Never send it for them.
 
 To open the office as a page, only when the user asked to see it. Run it in the background, because it stays
-open until nobody looks for ten minutes:
+open until nobody looks for ten minutes, or nothing is recorded for an hour:
 
 ```bash
 node ${CLAUDE_PLUGIN_ROOT}/scripts/office.mjs --data "${CLAUDE_PLUGIN_DATA}" --project "${CLAUDE_PROJECT_DIR}"
@@ -58,7 +58,7 @@ named after the approaches in letters or digits that differ (plain elements, inl
 script, no comment, no link to another place), then run in the background:
 
 ```bash
-node ${CLAUDE_PLUGIN_ROOT}/scripts/companion.mjs --design <record.json> --mockups <folder>
+node ${CLAUDE_PLUGIN_ROOT}/scripts/companion.mjs --design <record.json> --mockups <folder> --project "${CLAUDE_PROJECT_DIR}"
 ```
 
 It prints the file names it looks for, and what keeps a drawing from being shown. The user chooses on the page, which

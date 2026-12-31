@@ -66,6 +66,8 @@ without `--keep-data`. To delete the record alone, delete `events.jsonl` and `ev
   although its question may still be open.
 - **That you said yes to a permission.** No hook says it. So a question is shown with its time, never as a
   wait: the agent's next event ends it, and after a minute without news the agent is `unknown`.
+- **That a call is waiting its turn.** Of calls asked together, Claude Code may run one after the other. `PreToolUse`
+  comes when a call begins, so one that waits is not shown yet. Seen in a recorded session on 2.1.358.
 - **That an end was refused.** A gate can send an agent back to work after its `SubagentStop`. It is shown as
   ended until its next call, and at work from then on.
 - **When Claude Code's own `web-fetch` agent starts and ends**: for these two events it runs only the hooks
