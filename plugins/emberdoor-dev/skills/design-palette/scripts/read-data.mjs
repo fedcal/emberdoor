@@ -27,15 +27,32 @@ function* valuesIn(text) {
       const name = string ? decode(t) : t;
       const isKey = top?.kind === '{' && key === null && /^\s*:/.test(text.slice(m.index + t.length, m.index + t.length + 200));
       last = { name };
-      if (isKey) continue;
+      if (isKey) { if (/^#(?:[0-9a-f]{3,4}|[0-9a-f]{6}|[0-9a-f]{8})$/i.test(name)) yield { path: names(), key: null, value: name, string, isKey, at: m.index + 1 }; continue; }
       if (top) { top.count += 1; if (/^-?\d/.test(t) && !/^0x/i.test(t)) top.numbers.push(Number(t)); if (key === 'hex') top.hex = true; }
       yield { path: names(), key, value: name, string, at: m.index + (string ? 1 : 0) };
     }
   }
 }
 
+const MEASURE = /width|height|size|radius|opacity|weight|spacing|duration|delay|index|blur|spread|offset|level|count|length|scale|threshold|space|gap|padding|margin|font/i;
+const MAY_BE_A_WIDTH = /border|outline|stroke|shadow/i;
 /**
- * `use` gives what the caller knows of colours: `readable`, `named`, `inside(value, at, name)` for a longer string, `colour(c, at, name)`
+ * Whether a whole number may be a colour, such as 16711680 for red. Under a name that says colour, any may be; under one that may
+ * also be a width, from 256. With no such name, those with three bytes, or with four and no transparency. A smaller one is a number.
+ */
+function mayBeColour({ path, key, value }) {
+  const n = Number(value);
+  if (!/^\d+$/.test(value) || n > 0xffffffff) return false;
+  const own = key ?? path.split('-').at(-1);
+  if (MEASURE.test(own)) return false;
+  const names = path.replace(/\btheme\b/gi, '');
+  if (COLOUR_KEY.test(own) && !/^theme$/i.test(own) && !MAY_BE_A_WIDTH.test(own) && key) return true;
+  if (COLOUR_KEY.test(names) && !MEASURE.test(names) && n >= 256) return true;
+  return (n >= 0x10000 && n <= 0xffffff) || n >= 0xff000000;
+}
+
+/**
+ * `use` gives what the caller knows of colours: `readable`, `named`, `inside(value, at, name, says)` for a longer string, `colour(c, at, name)`
  * and `doubt(what, at, text)`.
  */
 export function fromData(text, use) {
@@ -45,18 +62,18 @@ export function fromData(text, use) {
     const says = COLOUR_KEY.test(name);
     if (v.closed) { lists.push(v); continue; }
     if (!v.string) {
-      if (/^0x[0-9a-f]{6,8}$/i.test(v.value)) use.doubt('colour written as a number', v.at, `${name}: ${v.value}`);
-      else if (/colou?r/i.test(v.key ?? '') && /^\d{3,}$/.test(v.value)) use.doubt('colour written as a number', v.at, `${name}: ${v.value}`);
+      if (/^0x[0-9a-f]{6,8}$/i.test(v.value) || mayBeColour(v)) use.doubt('colour written as a number', v.at, `${name}: ${v.value}`);
       continue;
     }
     const s = v.value.trim();
     const colour = /^#(?:[0-9a-f]{3,4}|[0-9a-f]{6}|[0-9a-f]{8})$/i.test(s) ? use.readable(s) : use.named(s);
-    if (/^#[0-9a-f]{3,4}$/i.test(s) && !says) use.doubt('code that may be a colour', v.at, `${name}: ${s}`);
+    if (/^#[0-9a-f]{3,4}$/i.test(s) && (!says || v.isKey)) use.doubt('code that may be a colour', v.at, `${name}: ${s}`);
     else if (/^#/.test(s) && colour) use.colour(colour, v.at, name);
     else if (colour) { if (says) use.colour(colour, v.at, name); else use.doubt('word that is also a colour name', v.at, `${name}: ${s}`); }
+    else if (/^\d{5,10}$/.test(s) && says && mayBeColour({ ...v, value: s })) use.doubt('colour written as a number', v.at, `${name}: ${s}`);
     else if (/^(?:0x)?(?:[0-9a-f]{6}|[0-9a-f]{8})$/i.test(s) && (says || (/\d/.test(s) && /[a-f]/i.test(s)) || /^(.)\1(.)\2(.)\3$/.test(s))) use.doubt('code that may be a colour', v.at, `${name}: ${s}`);
     else if (TRIPLE.test(s) && !/viewbox/i.test(name)) use.doubt('numbers that may be a colour', v.at, `${name}: ${s}`);
-    else use.inside(v.value, v.at, name);
+    else use.inside(v.value, v.at, name, says);
   }
   for (const { path: name, closed: o, parent, at } of lists) {
     if (o.hex || parent?.hex) continue; // the same colour stands beside it as a code

@@ -152,7 +152,7 @@ function fromPage(text, at, note) {
       else if (PAINTS.test(name) || (tag.name === 'body' && PAINTS_BODY.test(name)) || (name === 'value' && get('type').toLowerCase() === 'color') || (moves && /^(values|from|to|by)$/.test(name))) { if (old) note.colour(old, at(i), name); else fromValue(value, i, name, at, note); }
       else if (name === 'content' && /^(theme-color|msapplication-tilecolor)$/i.test(get('name'))) fromValue(value, i, 'theme-color', at, note);
       else if (/^(src|href|xlink:href)$/.test(name)) fromAddress(value, at(i), note);
-      else if (!WORDS_ONLY.test(name)) inside(value, i, name, at, note);
+      else if (!WORDS_ONLY.test(name)) fromText(value, i, name, false, at, note);
     }
   }
 }
@@ -192,6 +192,31 @@ function inside(value, from, name, at, note) {
   for (const m of value.matchAll(/(?<![\w/&#?=-])#(?:[0-9a-f]{8}|[0-9a-f]{6})(?![\w-])|\b(?:rgba?|hsla?|oklch|oklab)\((?:[^()]|\([^()]*\))*\)/gi)) { const c = readable(m[0]); if (c) note.colour(c, at(from + m.index), name); else note.unread('computed colour or another colour space', at(from + m.index), m[0]); }
 }
 
+/** Words of a CSS value that are no colour. A string with any other word is a sentence, or a name of something. */
+const CSS_WORDS = /^(?:solid|dashed|dotted|double|groove|ridge|inset|outset|none|auto|hidden|thin|medium|thick|to|top|right|bottom|left|center|at|circle|ellipse|(?:closest|farthest)-(?:side|corner)|from|in|srgb|srgb-linear|oklab|oklch|lab|lch|hsl|hwb|xyz|display-p3|shorter|longer|increasing|decreasing|hue|(?:no-)?repeat|repeat-[xy]|round|space|fixed|local|scroll|cover|contain|(?:border|padding|content)-box|text|important|currentcolor|transparent|inherit|initial|unset|revert)$/i;
+const isValue = (value) => value.replace(/\burl\([^)]*\)/gi, ' ').replace(HEX, ' ').replace(/[\w-]+\(|[(),/!%]/g, ' ').split(/\s+/).filter(Boolean).every((w) => /^(?:[+-]?(?:\d+\.?\d*|\.\d+)[a-z]*|--[\w-]+)$/i.test(w) || CSS_WORDS.test(w) || named(w));
+/** An address or the name of a file: a word in it is no colour. */
+const isPlace = (value) => /^(?:\.{0,2}\/|[a-z][a-z+.-]*:\/\/|@[\w-]+\/)\S*$|^[^\s()]+\.[a-z]\w*$/i.test(value.trim());
+
+/**
+ * A longer string in data or in an attribute. It is read as a value of CSS when its name says colour, or it draws a gradient, and
+ * every word is one of CSS. In any other string the whole codes count, and what may be a colour is a doubt.
+ */
+function fromText(value, from, name, says, at, note) {
+  const ofThings = NAMES_THINGS.test(name.split('-').at(-1));
+  if (((says && !ofThings) || /gradient\(/i.test(value)) && isValue(value)) { fromValue(value, from, name, at, note); return; }
+  for (const m of value.matchAll(/\burl\(([^)]*)\)/gi)) fromAddress(m[1], at(from + m.index), note);
+  for (const m of value.matchAll(TAILWIND)) note.tailwind(m, at(from));
+  inside(value, from, name, at, note);
+  if (isPlace(value)) return;
+  const doubt = (what, i, text) => note.unread(what, at(from + i), `${name}: ${text}`);
+  const rest = value.replace(/\burl\([^)]*\)/gi, blankOut).replace(FUNCTION, blankOut);
+  const computed = COMPUTED.exec(rest);
+  if (computed) doubt('computed colour or another colour space', computed.index, value.slice(0, 50));
+  for (const m of rest.matchAll(/(?<![\w/&#?=-])#[0-9a-f]{3,4}(?![\w-])/gi)) doubt('code that may be a colour', m.index, m[0]);
+  for (const m of rest.matchAll(/(?<![\w$@.-])[a-z]{3,}(?![\w(-]|["']?\s*:)/gi)) if (named(m[0])) doubt('word that is also a colour name', m.index, m[0]);
+}
+
 function fromScript(text, at, note) {
   const whole = blank(text, { line: true });
   const { found, inner, spans } = boundInScript(whole);
@@ -207,7 +232,7 @@ function fromScript(text, at, note) {
       continue;
     }
     const key = /([\w$-]+)["']?\s*[:=]\s*\{?\s*$/.exec(clean.slice(Math.max(0, m.index - 60), m.index))?.[1];
-    if (!key || (!named(value) && !COLOUR_PROPERTY.test(key.replace(/[A-Z]/g, (c) => `-${c.toLowerCase()}`)))) { inside(value, from, key ?? 'value', at, note); continue; }
+    if (!key || (!named(value) && !COLOUR_PROPERTY.test(key.replace(/[A-Z]/g, (c) => `-${c.toLowerCase()}`)))) { (/gradient\(/i.test(value) && isValue(value) ? fromValue : inside)(value, from, key ?? 'value', at, note); continue; }
     if (named(value)) { if (COLOUR_KEY.test(key) || COLOUR_KEY.test(objectsAround(clean, m.index))) note.colour(named(value), at(from), key); else note.unread('word that is also a colour name', at(from), `${key}: ${value}`); continue; }
     if (COLOUR_PROPERTY.test(key.replace(/[A-Z]/g, (c) => `-${c.toLowerCase()}`)) && !/^[$-]/.test(key)) fromValue(value, from, key, at, note);
   }
@@ -232,7 +257,7 @@ function fromColourSet(text, file, note) {
   }
 }
 /** What `fromData` needs to know of colours. */
-const knownBy = (at, note) => ({ readable, named, colour: (c, i, name) => note.colour(c, at(i), name), doubt: (what, i, value) => note.unread(what, at(i), value), inside(value, i, name) { for (const m of value.matchAll(TAILWIND)) note.tailwind(m, at(i)); const computed = COMPUTED.exec(value.replace(FUNCTION, '')); if (computed && !/\btheme\(/.test(computed[0])) note.unread('computed colour or another colour space', at(i), value.slice(0, 50)); inside(value, i, name, at, note); } });
+const knownBy = (at, note) => ({ readable, named, colour: (c, i, name) => note.colour(c, at(i), name), doubt: (what, i, value) => note.unread(what, at(i), value), inside: (value, i, name, says) => fromText(value, i, name, says, at, note) });
 function fromJson(text, at, note) {
   const clean = blank(text, { line: true });
   JSON.parse(clean.replace(/^\uFEFF/, '').replace(/("(?:\\.|[^"\\])*")|,(?=\s*[}\]])/g, '$1')); // comments and a last comma are allowed; anything else is said

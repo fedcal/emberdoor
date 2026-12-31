@@ -64,6 +64,10 @@ A program can make a colour in ways that no reader covers, so an application giv
 the person look. `NOT READ` also names a colour computed by a function, a word or a number that may be a colour, a class of
 Tailwind's own palette, a repository inside this one, a link to a place that is not read, and a file with a NUL byte.
 
+In data, a string such as `1px solid blue` is read like a value of CSS when its name says colour or it draws a gradient.
+Otherwise a colour word in it is named and not counted. A whole number under 65536 whose name says nothing of colour is
+taken for a number.
+
 Folders with no interface are named once by the project, in `.emberdoor/config.json`, and the output lists them. Ask the
 person before you add one: you are saying that nobody has to look there.
 

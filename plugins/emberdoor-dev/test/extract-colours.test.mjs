@@ -164,6 +164,40 @@ a:not(#beef), #cafe:hover { grid-area: tan; font-family: Tan; --empty: ; }
       assert.match(r.all, /NOT READ .*x\.json/, text);
     }
   });
+  test('a colour by its name inside a longer string of data is listed, as it is in CSS', () => {
+    const wants = ['#0000ff', '#222222', '#ff0000'];
+    for (const [f, text] of [
+      ['a.ts', 'export default { border: "1px solid blue", background: "linear-gradient(to right, red, blue 50%)", text: "#222222" }'],
+      ['a.json', '{"boxShadow":"0 0 2px red, inset 0 1px blue","g":"linear-gradient(red, blue)","text":"#222222"}'],
+      ['a.css', 'a{border:1px solid blue;background:linear-gradient(red, blue);color:#222222}'],
+      ['a.json', '{"#0000ff":"sea","fill":"var(--x, red)","text":"#222222"}'],
+    ]) {
+      const r = run({ [f]: text });
+      assert.deepEqual(r.report.colours.map((c) => c.hex).sort(), wants, `${text}: ${r.all}`);
+      assert.equal(r.code, 0, `${text}: ${r.all}`);
+    }
+    assert.ok(run({ 'a.js': "const G = 'linear-gradient(red, blue)';\nf(G);\n" }).colour('#0000ff'), 'in a program too');
+  });
+  test('a string that cannot be decided is named, and is no colour', () => {
+    for (const text of ['{"x":"1px solid blue"}', '{"label":"The red button"}', '{"primaryLabel":"The red button"}', '{"theme":{"animation":"red 2s"}}', '{"css":"a{color:red}"}', '{"note":"see #1234"}', '{"x":"red/blue"}', '{"#abc":"x"}', '{"border":"1px solid color-mix(in srgb, #fff, #000)"}']) {
+      const r = run({ 'x.json': text, 'b.css': 'a{color:#111}' });
+      assert.equal(r.code, 2, `${text}: ${r.all}`);
+      assert.match(r.all, /NOT READ .*x\.json:1/, text);
+      assert.equal(r.colour('#ff0000'), undefined, text);
+    }
+    assert.match(run({ 'a.html': '<my-line look="1px solid blue"></my-line>', 'b.css': 'a{color:#111}' }).all, /NOT READ .*blue.*a\.html:1/);
+    const plain = run({ 'x.json': '{"content":["./src/red/*.ts","https://x.test/blue"],"icon":"red.png","pkg":"@red/blue","cls":"btn-red","fontFamily":"Inter, sans-serif"}', 'b.css': 'a{color:#111}' });
+    assert.equal(plain.code, 0, plain.all);
+  });
+  test('a number that may be a colour is named, one that is a measure is not', () => {
+    for (const text of ['{"primary":16711680}', '{"accent":65280}', '{"accent":255}', '{"colors":{"brand":{"500":65280}}}', '{"palette":[16711680,65280]}', '{"c":16711680}', '{"c":4294901760}', '{"brand":"16711680"}']) {
+      const r = run({ 'x.json': text, 'b.css': 'a{color:#111}' });
+      assert.equal(r.code, 2, `${text}: ${r.all}`);
+      assert.match(r.all, /NOT READ {2}colour written as a number.*x\.json:1/, text);
+    }
+    const r = run({ 'x.json': '{"theme":{"fontWeight":{"bold":700},"space":[0,4,800],"borderWidth":300,"border":1,"shadowBlur":400},"port":8080}', 'b.css': 'a{color:#111}' });
+    assert.equal(r.code, 0, r.all);
+  });
   test('a script is data only when nothing in it is worked out', () => {
     for (const text of ["module.exports = { a: '#ff0000' };", "const config = { a: '#ff0000', dark: true, n: -1.5e3 };\nexport default config;", "export default { 'a-b': [`#ff0000`], } satisfies Config"]) assert.equal(run({ 'a.ts': text }).code, 0, text);
     for (const text of ["export default { a: '#ff0000', b: red };", "export default { a: '#ff' + '0000' };", "export default { a: f('#ff0000') };", "export default { a: x ? '#ff0000' : '#00ff00' };", "export default { ...base, a: '#ff0000' };", 'export default { a: `#${x}` };', "export default { a: 0xff0000 };", "ctx.fillStyle = 'red';", "const c = [255, 0, 0];", '']) {
