@@ -318,7 +318,7 @@ or checks in place, collected so far; a department can still get more role agent
   terms are without a dated source you can open. It does not sign in to a tenant.
 - **Accounting** (`emberdoor-accounting`). It never issues financial statements, an accountant's report
   or an invoice, and it never calls the books correct or audited.
-  The maintainer reports that an Italian chartered accountant (dottore commercialista) read its four tax lists on 31 December 2026.
+  The maintainer reports that an Italian commercialista read its four tax lists on 31 December 2026.
   Corrections made after that reading were not reread. The reading is not a legal or tax opinion and does not cover your own case.
   For the United Kingdom and the United States, note that the reader is qualified in Italy.
 - **Finance and grants** (`emberdoor-economics`). It never says that a company is solvent or insolvent, or which
