@@ -74,11 +74,11 @@ function withHelpers(desks) {
 }
 
 export const DESK = Object.freeze({ width: 34, height: 40 });
-const TITLE = 12;
-const GAP = 6;
+/** Sizes in pixels of the drawing, before scaling; the terminal has its own, in cells. */
+const SIZES = Object.freeze({ desk: DESK, title: 12, gap: 6 });
 
-/** Where each room and desk goes in `columns` units of width. Units are pixels of the drawing, before scaling. */
-export function layoutOf(rooms, columns) {
+/** Where each room and desk goes in `columns` units of width. */
+export function layoutOf(rooms, columns, { desk: DESK, title: TITLE, gap: GAP } = SIZES) {
   const most = Math.max(1, Math.floor((columns - GAP * 2) / DESK.width));
   const shelf = { x: 0, y: 0, tall: 0 };
   const placed = rooms.map((room) => {
