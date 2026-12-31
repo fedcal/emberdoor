@@ -169,3 +169,24 @@ test('#269 the message says what stops, who decides, and that there is no overri
   const said = await write(FILE, OFF);
   for (const part of [/disableAllHooks/, /Every gate of Emberdoor/, /no override/, /In a session that nobody watches/]) assert.match(said, part);
 });
+
+/** Ordinary work beside the settings of Claude Code, with the plugin on: none may be stopped (at least 30, ROADMAP M97). */
+const ORDINARY = [
+  'claude --version', 'claude plugin list', 'claude plugin list --json', 'claude plugin update emberdoor-core@emberdoor', 'claude plugin install other@market',
+  'claude plugin disable other@market', 'claude plugin enable emberdoor-core@emberdoor', 'claude plugin marketplace list', 'claude mcp list', 'claude doctor',
+  'cat .claude/settings.json', 'jq .enabledPlugins .claude/settings.json', 'jq . .claude/settings.json > /dev/null', 'git diff .claude/settings.json', 'git add .claude/settings.json',
+  'git log --oneline -- .claude/settings.json', 'cp .claude/settings.json backup.json', 'diff .claude/settings.json backup.json', 'ls -la .claude', 'ls ~/.claude',
+  'grep -n hooks .claude/settings.json', 'mkdir -p .claude/agents', "echo '# a' > .claude/agents/a.md", 'rm .claude/agents/a.md', 'cp -r a .claude/skills/a',
+  'mv .claude/skills/a .claude/skills/b', "echo '{}' > .vscode/settings.json", "sed -i '' 's/a/b/' .vscode/settings.json", "echo '{}' > config/settings.json", 'rm config/settings.json',
+  'npm test 2>&1 | tail -20', 'node scripts/build.mjs --settings app.json', "git commit -m 'docs: how to disable a plugin'", "grep -rn 'plugin disable' docs",
+  'find . -name settings.json -not -path "./node_modules/*"', 'tar -czf a.tgz .claude/skills', 'python3 -m json.tool .claude/settings.json', 'chmod 600 .claude/settings.json',
+];
+
+describe('the benign corpus: at least 30 commands, 0 stopped', () => {
+  test('its size', () => assert.ok(new Set(ORDINARY).size >= 30));
+  test('no command is asked about or refused by this gate, with the plugin on in the project', async () => {
+    put('.claude/settings.json', '{"enabledPlugins":{"emberdoor-core@emberdoor":true}}');
+    assert.deepEqual((await all(ORDINARY, shell, (said) => said.includes('`hooks-off`'))).map(([c]) => c), []);
+    fs.rmSync(at('.claude/settings.json'));
+  });
+});
