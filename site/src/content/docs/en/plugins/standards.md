@@ -83,6 +83,9 @@ search with `--catalogue`.
 | Titles and dates of EU acts | the Publications Office of the European Union |
 | Everything else | the publisher's own page, linked in each entry |
 
+Contains information from ISO Open Data, which is made available under the
+[ODC Attribution License](https://opendatacommons.org/licenses/by/1-0/).
+
 Standards are protected works. The list holds numbers, titles and our own short words, never the text of a
 clause or a table of controls.
 
@@ -129,10 +132,12 @@ files and fills them in with you. The scripts below read them, and the registers
 | `evidence-pack.mjs --out <new folder>` | Five documents, copies of the records, and an index with a SHA-256 for each file. |
 
 Each one ends with 0 when it finds no gap, 1 when it finds one, and 2 when something could not be read. A question for a
-person ends with 0 and is always printed: a 0 does not mean that a standard is met.
+person ends with 0 and is always printed: a 0 does not mean that a standard is met. When no record was found at all, the report
+begins with "NOTHING MEASURED". When nobody confirmed the project profile, it begins with "DRAFT PROFILE".
 
-Emberdoor does not hold the list of Annex A, because the text of the standard is sold. Write the numbers from your own copy
-in `.emberdoor/ims/annex-controls.csv`, with the columns `id`, `control` and `edition`. The folder for the auditor can name
+Emberdoor does not hold Annex A, because the text of the standard is sold. It knows the 91 numbers that a public file of NIST
+names, which are not all. Write those of your own copy in `.emberdoor/ims/annex-controls.csv`, with the columns `id`,
+`control` and `edition`. A number that no public file confirms is asked about every time. The folder for the auditor can name
 people: look at it before you send it.
 
 ## Enable it
@@ -182,5 +187,6 @@ This plugin registers no hooks.
 - It does not say that a standard applies to you, that you meet one, or that you are certified.
 - It does not see an edition cited without its year, a standard the list does not hold, or text packed inside
   another format.
-- It does not read the publishers' pages by itself: a person, or the skill when you ask, opens them.
+- It does not read the publishers' pages by itself, because the terms of several forbid it: a person reads each one by the
+  day in its entry. Only ISO Open Data and the version tags of eight public repositories are compared by a program.
 - The list starts from the standards Emberdoor itself cites. It is not a complete list for any field.

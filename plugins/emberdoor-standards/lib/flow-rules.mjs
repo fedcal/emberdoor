@@ -60,20 +60,47 @@ function masvsEditionWasRead(project, reads) {
     .map((r) => gap(`${r.id} was checked against MASVS ${r.masvsEdition}, and the edition we read is ${edition}`));
 }
 
+/** The letters that begin the words of a name, in any order: "A.E.", "Ada Example" and "Example, Ada" give the same. */
+const initials = (text) => (/^(?:\p{L}\.?\s?){1,4}$/u.test(text.trim()) ? text.match(/\p{L}/gu) : (text.replace(/@.*$/, '').match(/\p{L}+/gu) ?? []).map((w) => w[0])).join('').toLowerCase().split('').sort().join('');
+
+/** Everybody who left, once: { who, day, ids }. */
+function leavers(rows, on) {
+  const left = rows.filter((r) => r.event === 'leaves' && r.day <= on);
+  return Object.values(Object.groupBy(left, (r) => `${r.who.trim().toLowerCase()} ${r.day}`)).map((all) => ({ who: all[0].who, day: all[0].day, ids: all.map((r) => r.id) }));
+}
+
+/** One person in one export. The register of leavers holds initials, so only a login that somebody wrote settles it. */
+function isGone(p, e, t, { accounts, at, file }) {
+  const id = p.ids[0];
+  const has = (text, cols = at) => t.rows.some((r) => cols.some((i) => same(r[i], text)));
+  const still = gap(`${id}: this person left on ${p.day} and still stands in ${e.export}, exported on ${e.exportedOn}`, file);
+  const logins = accounts.filter((a) => p.ids.includes(a.leaver) && same(a.system, e.system)).map((a) => a.login);
+  if (has(p.who) || logins.some((l) => !same(l, 'none') && has(l, [at[0]]))) return still;
+  if (logins.length) return state('evidence-complete', { records: file });
+  const alike = t.rows.flatMap((r, i) => (initials(r[at[1]] ?? '') === initials(p.who) ? [i + 2] : []));
+  if (alike.length) return open(`${id}: is line ${alike.join(', ')} of ${e.export} this person, who left on ${p.day}? The initials are the same. Write the login in the register "leaver-accounts".`, file);
+  return open(`${id}: which account did this person have on "${e.system}"? The register of leavers holds initials only, so nobody can say that they are gone from ${e.export}. Write the login in the register "leaver-accounts".`, file);
+}
+
 /** F21: whoever left must not stand in any export made since. */
 function leaversAreGone(project, reads) {
-  const left = reads.get('joiners-leavers').rows.filter((r) => r.event === 'leaves' && r.day <= project.on);
+  const people = reads.get('joiners-leavers').rows;
+  const left = leavers(people, project.on);
   const exports = reads.get('access-campaigns').rows;
   if (!left.length) return [];
-  const last = left.map((r) => r.day).sort().at(-1);
+  const accounts = readRegister(project, 'leaver-accounts');
+  if (accounts.unmeasured.length) return [unread(accounts.unmeasured)];
+  const wrong = accounts.findings.map((f) => gap(`leaver-accounts, ${f.id ?? 'the register'}: ${f.message}`, accounts.file));
+  const back = (p, e) => people.some((r) => r.event === 'joins' && same(r.who, p.who) && r.day > p.day && r.day <= e.exportedOn);
+  const last = left.map((p) => p.day).sort().at(-1);
   const older = exports.filter((e) => e.exportedOn < last).map((e) => open(`${e.id}: the export is older than the last person who left (${last}). Make a new one.`));
-  return [...older, ...exports.flatMap((e) => {
+  return [...wrong, ...older, ...exports.flatMap((e) => {
     const t = table(project, e.export);
     if (t.why) return [unread(t.why)];
+    if (!t.rows.length) return [unread(`${e.export} holds no account, so nobody was looked for`)];
     const at = [e.accountColumn, e.ownerColumn].map((c) => t.header.findIndex((h) => same(h, c)));
     if (at.includes(-1)) return [unread(`${e.export} has no column ${at[0] < 0 ? e.accountColumn : e.ownerColumn}`)];
-    return left.filter((p) => p.day <= e.exportedOn && t.rows.some((r) => at.some((i) => same(r[i], p.who))))
-      .map((p) => gap(`${p.id}: this person left on ${p.day} and still stands in ${e.export}, exported on ${e.exportedOn}`, path.resolve(project.root, e.export)));
+    return left.filter((p) => p.day <= e.exportedOn && !back(p, e)).map((p) => isGone(p, e, t, { accounts: accounts.rows, at, file: path.resolve(project.root, e.export) }));
   })];
 }
 

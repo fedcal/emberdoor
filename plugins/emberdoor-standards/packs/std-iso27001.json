@@ -30,7 +30,7 @@
     {
       "controlId": "std-iso27001-2022-c4-scope",
       "theme": "governance",
-      "instrument": "ISO/IEC 27001:2022 clause 4 (context and scope), with Amendment 1:2024",
+      "instrument": "ISO/IEC 27001:2022 clause 4 (what the system covers), with Amendment 1:2024",
       "requirement": "Not verified: the text is sold. Our own check, not what a clause says: a written scope of the management system names what is inside, what is outside and who has an interest in it, and says whether climate change was considered.",
       "appliesWhen": {
         "allOf": [
@@ -63,7 +63,7 @@
     {
       "controlId": "std-iso27001-2022-c5-leadership",
       "theme": "governance",
-      "instrument": "ISO/IEC 27001:2022 clause 5 (leadership)",
+      "instrument": "ISO/IEC 27001:2022 clause 5 (who answers for security, and the policy)",
       "requirement": "Not verified: the text is sold. Our own check, not what a clause says: the information security policy is approved by top management, and each security role has a named person.",
       "appliesWhen": {
         "allOf": [
@@ -104,7 +104,7 @@
     {
       "controlId": "std-iso27001-2022-c6-risk",
       "theme": "governance",
-      "instrument": "ISO/IEC 27001:2022 clause 6 (planning: risk assessment and objectives)",
+      "instrument": "ISO/IEC 27001:2022 clause 6 (how risks are found and weighed)",
       "requirement": "Not verified: the text is sold. Our own check, not what a clause says: risks to information are recorded with an owner, a rating made by one written method, and a decision; security objectives have a measure and a date.",
       "appliesWhen": {
         "allOf": [
@@ -148,7 +148,7 @@
     {
       "controlId": "std-iso27001-2022-c6-applicability",
       "theme": "governance",
-      "instrument": "ISO/IEC 27001:2022 clause 6 (planning: risk treatment and statement of applicability)",
+      "instrument": "ISO/IEC 27001:2022 clause 6 (what is done about the risks, control by control)",
       "requirement": "Not verified: the text is sold. Our own check, not what a clause says: a statement of applicability lists the Annex A controls, says for each whether it is used, why, and what shows it. The fifteen controls linked from here are the ones Emberdoor can assess one by one.",
       "appliesWhen": {
         "allOf": [
@@ -272,7 +272,7 @@
     {
       "controlId": "std-iso27001-2022-c7-support",
       "theme": "governance",
-      "instrument": "ISO/IEC 27001:2022 clause 7 (support: competence, awareness, documents)",
+      "instrument": "ISO/IEC 27001:2022 clause 7 (people who know their part, and papers kept in order)",
       "requirement": "Not verified: the text is sold. Our own check, not what a clause says: people with a security role have the competence it needs, everyone knows the policy, and the documents of the system have a version, an owner and a review date.",
       "appliesWhen": {
         "allOf": [
@@ -323,7 +323,7 @@
     {
       "controlId": "std-iso27001-2022-c8-operation",
       "theme": "governance",
-      "instrument": "ISO/IEC 27001:2022 clause 8 (operation)",
+      "instrument": "ISO/IEC 27001:2022 clause 8 (risks looked at again, on a rhythm)",
       "requirement": "Not verified: the text is sold. Our own check, not what a clause says: the risk assessment is repeated at planned times and after a large change, and the result is kept.",
       "appliesWhen": {
         "allOf": [
@@ -344,7 +344,7 @@
     {
       "controlId": "std-iso27001-2022-c9-evaluation",
       "theme": "governance",
-      "instrument": "ISO/IEC 27001:2022 clause 9 (monitoring, internal audit, management review)",
+      "instrument": "ISO/IEC 27001:2022 clause 9 (own checks, and what the managers decide from them)",
       "requirement": "Not verified: the text is sold. Our own check, not what a clause says: what is measured is written down, an internal audit was done to a plan by somebody who does not check their own work, and management reviewed the system and recorded what it decided.",
       "appliesWhen": {
         "allOf": [
@@ -388,7 +388,7 @@
     {
       "controlId": "std-iso27001-2022-c10-improvement",
       "theme": "governance",
-      "instrument": "ISO/IEC 27001:2022 clause 10 (improvement)",
+      "instrument": "ISO/IEC 27001:2022 clause 10 (what went wrong is put right)",
       "requirement": "Not verified: the text is sold. Our own check, not what a clause says: each nonconformity has a cause, a correction, an owner and a check that the correction worked.",
       "appliesWhen": {
         "allOf": [
@@ -421,7 +421,7 @@
     {
       "controlId": "std-iso27001-2022-a8-4-source",
       "theme": "security",
-      "instrument": "ISO/IEC 27001:2022 Annex A 8.4 (access to source code)",
+      "instrument": "ISO/IEC 27001:2022 Annex A 8.4 (who can read and change the code)",
       "requirement": "Not verified: the text is sold. Our own check, not what a clause says: who can read and who can change the source code is limited and reviewed.",
       "appliesWhen": {
         "allOf": [
@@ -451,7 +451,7 @@
     {
       "controlId": "std-iso27001-2022-a8-9-config",
       "theme": "security",
-      "instrument": "ISO/IEC 27001:2022 Annex A 8.9 (configuration management)",
+      "instrument": "ISO/IEC 27001:2022 Annex A 8.9 (settings are chosen, written down and compared)",
       "requirement": "Not verified: the text is sold. Our own check, not what a clause says: the configuration of systems is written down, versioned and compared with what runs.",
       "appliesWhen": {
         "allOf": [
@@ -480,7 +480,7 @@
     {
       "controlId": "std-iso27001-2022-a8-13-backup",
       "theme": "continuity",
-      "instrument": "ISO/IEC 27001:2022 Annex A 8.13 (information backup)",
+      "instrument": "ISO/IEC 27001:2022 Annex A 8.13 (copies are made, and restored as a trial)",
       "requirement": "Not verified: the text is sold. Our own check, not what a clause says: backups are made to a written plan and a restore has been tried.",
       "appliesWhen": {
         "allOf": [
@@ -510,7 +510,7 @@
     {
       "controlId": "std-iso27001-2022-a8-29-testing",
       "theme": "security",
-      "instrument": "ISO/IEC 27001:2022 Annex A 8.29 (security testing in development and acceptance)",
+      "instrument": "ISO/IEC 27001:2022 Annex A 8.29 (tests for weaknesses before a release)",
       "requirement": "Not verified: the text is sold. Our own check, not what a clause says: security tests run before a change is accepted, and a failure stops it.",
       "appliesWhen": {
         "allOf": [
@@ -545,7 +545,7 @@
     {
       "controlId": "std-iso27001-2022-a8-30-outsourced",
       "theme": "security",
-      "instrument": "ISO/IEC 27001:2022 Annex A 8.30 (outsourced development)",
+      "instrument": "ISO/IEC 27001:2022 Annex A 8.30 (code written by others for you)",
       "requirement": "Not verified: the text is sold. Our own check, not what a clause says: code written by a supplier follows the same rules as our own, by contract, and is reviewed before it is accepted.",
       "appliesWhen": {
         "allOf": [

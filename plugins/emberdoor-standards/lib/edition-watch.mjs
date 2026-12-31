@@ -1,6 +1,8 @@
 /**
  * Has a row of the catalogue passed its day, and has a publisher brought out something newer? It reads and reports. It never
- * changes a row: that needs somebody to read the page. Node standard library only.
+ * changes a row: that needs somebody to read the page. A program asks two places only: ISO Open Data, whose licence allows
+ * it, and the version tags of public repositories. The terms of several publishers forbid programs on their pages, so a
+ * person reads every other row on its day. Node standard library only.
  */
 import fs from 'node:fs';
 import readline from 'node:readline';
@@ -10,13 +12,16 @@ export const PACK_DAYS = 92;
 const DAY_MS = 86_400_000;
 const daysBetween = (a, b) => Math.round((Date.parse(`${b}T00:00:00Z`) - Date.parse(`${a}T00:00:00Z`)) / DAY_MS);
 
-/** What is past its day: rows of the catalogue, and packs that watch a coming edition. */
-export function expired(rows, packs, on) {
+/** What is past its day: rows of the catalogue, and packs that watch a coming edition. `sources` gives the address to read. */
+export function expired(rows, packs, on, sources = {}) {
   return [
-    ...rows.filter((r) => !(r.expires >= on)).map((r) => `${r.id}: had to be read again by ${r.expires ?? 'a day nobody wrote'}`),
+    ...rows.filter((r) => !(r.expires >= on)).map((r) => `${r.id}: a person had to read it again by ${r.expires ?? 'a day nobody wrote'}, at ${sources[r.edition?.source]?.url ?? 'its publisher'}`),
     ...packs.filter((p) => p.header.watch && daysBetween(p.header.watch.checkedOn, on) > PACK_DAYS).map((p) => `the pack ${p.id}: the coming edition was last looked at on ${p.header.watch.checkedOn}`),
   ];
 }
+
+/** Rows read after the day that was asked about: they say nothing of that day. */
+export const readLater = (rows, on) => rows.filter((r) => r.edition?.checkedOn > on).map((r) => `${r.id}: it was read on ${r.edition.checkedOn}, after ${on}`);
 
 const YEAR = /^(.*?):(\d{4})(?:\([A-Z]\))?$/;
 /** Published and in force, or confirmed or under review: stages 60.60 to 90.93. Later ones are being withdrawn. */
@@ -57,20 +62,18 @@ export function compareIso(row, byNumber) {
   return inForce(ours.stage) ? {} : { finding: `${row.id}: ${ours.reference} is at stage ${ours.stage}, and no newer edition is there` };
 }
 
-/** The highest version among the folders of a listing, such as 04.01.01_60 at ETSI. */
-const newestIn = (text) => [...text.matchAll(/\b(\d{2}\.\d{2}\.\d{2})_/g)].map((m) => m[1]).sort().at(-1) ?? null;
+const VERSION = /^v?(\d+(?:\.\d+)+)(?:_release)?$/;
+const compare = (a, b) => a.localeCompare(b, 'en', { numeric: true });
 
-/**
- * One other row against its publisher's page. The page must still name the edition, in the words of `onPage` when the page
- * writes it another way. A listing of versions says more: `newestOnPage` is the highest one we read. Nothing else is concluded.
- */
-export function comparePage(row, page) {
-  const text = page.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ');
-  const { value, onPage = value, newestOnPage } = row.edition;
-  if (newestOnPage) {
-    const newest = newestIn(page);
-    if (!newest) return { why: `${row.id}: the listing of the publisher names no version` };
-    return newest === newestOnPage ? {} : { finding: `${row.id}: the newest version in the listing is ${newest}, and the row was read at ${newestOnPage}` };
-  }
-  return text.includes(onPage) ? {} : { finding: `${row.id}: the page of the publisher no longer names "${onPage}". Read it` };
+/** The versions in the answer of "git ls-remote --tags". Drafts, dates and names such as "latest" are left out. */
+export const versionsIn = (text) => text.split('\n').map((l) => VERSION.exec(l.split('refs/tags/')[1]?.trim() ?? '')?.[1]).filter(Boolean);
+
+/** One row against the version tags of the public repository of its publisher, as far as the row says it: 1.7 covers 1.7.2. */
+export function compareTags(row, text) {
+  const ours = VERSION.exec(row.edition.value)?.[1];
+  if (!ours) return { why: `${row.id}: its edition "${row.edition.value}" is not a version` };
+  const parts = ours.split('.').length;
+  const there = [...new Set(versionsIn(text).map((v) => v.split('.').slice(0, parts).join('.')))].sort(compare);
+  if (!there.includes(ours)) return { why: `${row.id}: ${row.edition.tags} has no tag for ${ours}` };
+  return there.at(-1) === ours ? {} : { finding: `${row.id}: ${row.edition.tags} has the version ${there.at(-1)}, and the row holds ${row.edition.value}` };
 }

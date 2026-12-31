@@ -4,9 +4,11 @@
 //   node soa-build.mjs --check [--root <project>] [--json]     is every control of Annex A decided, and every one left out explained?
 //   node soa-build.mjs [--root <project>]                      print it as a document
 //
-// Emberdoor does not hold the whole list of Annex A, because the text is sold. The project writes the numbers, from its own
-// copy, in .emberdoor/ims/annex-controls. Without that list nobody can say that none is missing, and the answer is 2.
+// Emberdoor does not hold Annex A, because the text is sold. It knows the numbers that a public file of NIST names, which are
+// not all. Write those of your own copy in .emberdoor/ims/annex-controls. A number that no public file confirms is asked
+// about, always, and is never reported as complete.
 // Exit 0 no gap; 1 a control is missing, or left out without a reason; 2 not measured. 2 wins over 1.
+import { profileNote } from '../lib/adopted.mjs';
 import { runCommand } from '../lib/check-command.mjs';
 import { startedDirectly } from '../lib/entry.mjs';
 import { exitOf } from '../lib/flow-state.mjs';
@@ -21,11 +23,12 @@ export async function run(argv) {
   const { args, project } = await open(argv, { flags: ['--check'] });
   const { state, rows } = soaState(project);
   if (args.check || args.json) return print([{ id: 'soa', title: 'Statement of applicability', ...state }], { json: args.json, project, boundary: BOUNDARY });
-  const text = soaDocument(rows);
+  const note = profileNote(project.root);
+  const text = `${note ? `**${note}**\n\n` : ''}# Statement of applicability\n\n${soaDocument(rows)}`;
   const wrong = wrongDocument('the statement', text);
   if (wrong.length) { console.error(wrong.join('\n')); return 1; }
   console.log(text);
-  for (const w of state.why) console.error(w);
+  for (const w of [...state.why, ...state.ask]) console.error(w);
   return exitOf([state]);
 }
 

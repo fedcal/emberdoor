@@ -552,7 +552,7 @@
     {
       "controlId": "std-cis-8-1-control-7",
       "theme": "security",
-      "instrument": "CIS Controls v8.1, Control 7: Continuous Vulnerability Management",
+      "instrument": "CIS Controls v8.1, Control 7 (weaknesses are looked for all the time)",
       "requirement": "In our words: known weaknesses are looked for all the time. The check sees one part: something proposes new versions of the dependencies.",
       "appliesWhen": {
         "allOf": [
@@ -592,7 +592,7 @@
     {
       "controlId": "std-cis-8-1-control-16",
       "theme": "security",
-      "instrument": "CIS Controls v8.1, Control 16: Application Software Security",
+      "instrument": "CIS Controls v8.1, Control 16 (own software is built to resist attacks)",
       "requirement": "In our words: software made in house is built so that weaknesses are found before they do harm. The check sees one part: tests that run on every pull request.",
       "appliesWhen": {
         "allOf": [

@@ -15,7 +15,8 @@ export const state = (name, { why = [], records = [], ask = [] } = {}) => ({ sta
 export function joined(parts) {
   if (!parts.length) return state('could-not-measure', { why: 'nothing says which record to look for' });
   const worst = ORDER.find((name) => parts.some((p) => p.state === name));
-  return state(worst, { why: parts.flatMap((p) => p.why), records: parts.flatMap((p) => p.records), ask: parts.flatMap((p) => p.ask) });
+  const all = (key) => [...new Set(parts.flatMap((p) => p[key]))];
+  return state(worst, { why: all('why'), records: all('records'), ask: all('ask') });
 }
 
 /** 2 wins over 1, and 1 over 0. */

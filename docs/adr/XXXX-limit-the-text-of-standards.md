@@ -1,4 +1,4 @@
-# 0015. Repeat almost no text of a standard, and count what is repeated
+# XXXX. Repeat almost no text of a standard, and count what is repeated
 
 <!-- adr.v1: number + title -->
 
@@ -29,7 +29,9 @@ What the publishers say, as read on 2026-12-31:
 | ISO Open Data | Open Data Commons Attribution licence: number, title, edition, stage, dates and scope of each document may be used with attribution. | the header of the file the catalogue cites |
 | CIS | The terms for people who are not members forbid works derived from its products and publishing them on a website. | `https://www.cisecurity.org/terms-of-use-for-non-member-cis-products` |
 | OWASP | The ASVS is under Creative Commons Attribution-ShareAlike 4.0. | the README of the ASVS at tag `v5.0.0` |
-| IEC, PCI SSC, AICPA, ISACA, PeopleCert, ETSI | Not read, or the page gave no text. | — |
+| AICPA, IFRS Foundation, ISACA, CSA | Their terms forbid robots or automatic collection on their pages. Read by the reviewer of this branch. | the terms page of each site |
+| GitHub | Scraping is limited. The version tags are read with git itself, eight requests a month. | `https://docs.github.com/en/site-policy/acceptable-use-policies/github-acceptable-use-policies` |
+| IEC, PCI SSC, PeopleCert, ETSI, COSO, ICC, FRC, NIST, W3C and the rest | Not read, or the page gave no text. No program opens their pages: a person reads them. | — |
 
 The ISO line has a second effect. Agents of this project had read pages of the ISO site before anybody read these terms, and
 the roadmap itself points them to `committee.iso.org`.
@@ -69,7 +71,9 @@ the roadmap itself points them to `committee.iso.org`.
 <!-- adr.v1: decision -->
 
 Proposed: option B. Applied already, whatever the maintainer decides: the ceiling of D20 is checked by a program, the shipped
-files hold no quotation, and no row of the catalogue has a page of the ISO site as its source.
+files hold no quotation, and no row of the catalogue has a page of the ISO site as its source, and the packs for
+ISO/IEC 27001, secure development and SOC 2 describe each clause, control or criterion of ISO, CIS and AICPA in our own words
+instead of its title.
 
 The rules that `catalogue-lint.mjs` checks:
 
@@ -89,8 +93,8 @@ definition; never the text of the CIS Benchmarks; never text taken from anything
 - Good: the edition watch of M81 reads ISO Open Data, which is meant to be read by programs.
 - Bad: precision is given up. Whoever needs the exact words must buy the standard.
 - Bad: the lint sees quotation marks, not copied sentences. A copied sentence without marks passes.
-- Open: rows of `data/standards.json` still link to pages of the ISO site as the official address. A link is not a copy, but
-  the `licence-analyst` should say so.
+- Bad: a program sees a new edition for 105 of 165 rows only. The others have a day, an address, and need a person.
+- Good: `data/standards.json` holds no link to the ISO site any more. Its ISO entries name ISO Open Data as their source.
 
 ## Fitness function
 

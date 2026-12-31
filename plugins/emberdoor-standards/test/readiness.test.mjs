@@ -10,14 +10,14 @@ import { ON, company, flowRecords, pluginsDir } from './flow-project.mjs';
 import { profile, register } from './ims-project.mjs';
 import { PLUGIN, folder, json, read } from './search.mjs';
 
-/** An invented Annex: the numbers our packs know, and one more. */
-const known = ['5.1', '5.15', '5.19', '5.23', '5.24', '5.30', '5.34', '6.3', '8.4', '8.8', '8.9', '8.10', '8.12', '8.13', '8.15', '8.24', '8.25', '8.29', '8.30', '8.31'];
-const numbers = [...known, '7.1'].map((n) => `A.${n}`);
+/** The 91 numbers of the public file, and the two that a real copy may add. */
+const range = (theme, last) => Array.from({ length: last }, (_, i) => `A.${theme}.${i + 1}`);
+const numbers = [...range(5, 37), ...range(6, 8), ...range(7, 14), ...range(8, 33)];
 const id = (n) => n.toLowerCase().replaceAll('.', '-');
 const annex = { '.emberdoor/ims/annex-controls.csv': `id,control,edition\n${numbers.map((n) => `${id(n)},${n},2022`).join('\n')}\n` };
 const decided = (n, more = {}) => ({ id: `soa-${id(n)}`, control: n, included: true, because: 'We need it', state: 'planned', decidedBy: 'Ada Example', decidedOn: '2026-11-01', ...more });
 const soa = (rows) => ({ '.emberdoor/ims/soa.json': register('soa', rows) });
-const complete = numbers.map((n) => decided(n, n === 'A.7.1' ? { included: false, state: undefined, because: 'We have no office' } : {}));
+const complete = numbers.map((n) => decided(n, n === 'A.7.1' ? { included: false, state: undefined, because: 'We have no office of our own' } : {}));
 const script = (name, root, ...more) => spawnSync(process.execPath, [path.join(PLUGIN, 'scripts', `${name}.mjs`), ...(root ? ['--root', root, '--on', ON, '--plugins-dir', pluginsDir()] : []), ...more], { encoding: 'utf8', timeout: 60_000 });
 const VERDICT = /(^|[^-])\b(compliant|certified)\b/i;
 
@@ -61,17 +61,76 @@ test('a statement with one control missing, or one left out without a reason, en
   assert.match(reason.stdout, /A control that is left out needs a reason/);
 });
 
-test('without the list of the project, nobody can say that no control is missing', () => {
-  const none = script('soa-build', company(soa(complete)), '--check');
-  assert.equal(none.status, 2);
-  assert.match(none.stdout, /does not hold the whole list of Annex A/);
-  const short = { '.emberdoor/ims/annex-controls.csv': 'id,control,edition\na,A.5.1,2022\n' };
-  assert.match(script('soa-build', company({ ...short, ...soa([decided('A.5.1')]) }), '--check').stdout, /is not the whole list/);
+const check = (rows, files = annex) => { const r = script('soa-build', company({ ...files, ...soa(rows) }), '--check', '--json'); return { exit: r.status, ...json(r).results[0] }; };
+
+test('a number that no public file confirms is asked about, and the statement is never called complete', () => {
+  const own = check(complete);
+  assert.deepEqual([own.exit, own.state], [0, 'undetermined']);
+  assert.match(own.ask.join(), /Are A\.7\.6 in your copy of Annex A\? No public file/);
+  const none = check(complete, {});
+  assert.deepEqual([none.exit, none.state], [0, 'undetermined']);
+  assert.match(none.ask.join(), /more controls than the 91/);
+  assert.match(none.ask.join(), /Are A\.7\.6 in your copy/);
+});
+
+test('a short list is not a list, and a number after a hole is a mistake', () => {
+  const list = (all) => ({ '.emberdoor/ims/annex-controls.csv': `id,control,edition\n${all.map((n) => `${id(n)},${n},2022`).join('\n')}\n` });
+  const twenty = numbers.slice(0, 20);
+  assert.equal(check(twenty.map((n) => decided(n)), list(twenty)).exit, 2);
+  assert.equal(check(twenty.map((n) => decided(n)), {}).exit, 1, 'the public numbers are missing');
+  const odd = [...numbers, 'A.5.99', 'A.7.88'];
+  const r = check([...complete, decided('A.5.99'), decided('A.7.88')], list(odd));
+  assert.equal(r.exit, 1);
+  assert.match(r.why.join(), /A\.5\.99 is in ims\/annex-controls after a hole/);
+  assert.match(check([...complete, decided('A.5.99')], {}).why.join(), /A\.5\.99 is in the statement, after a hole/);
   assert.equal(script('soa-build', company(annex), '--check').status, 1, 'no statement at all');
 });
 
+test('a full stop is no reason, and a statement that leaves everything out is a gap', () => {
+  const out = (because) => check(complete.map((r) => ({ ...r, included: false, state: undefined, because })));
+  assert.equal(out('.').exit, 1);
+  assert.match(out('.').why.join(), /gives no reason/);
+  assert.match(out('We do not do this work').why.join(), /every control is left out/);
+  for (const because of ['n/a', 'Not applicable.', 'TBD']) assert.equal(check(complete.map((r) => (r.control === 'A.7.1' ? { ...r, because } : r))).exit, 1, because);
+  const some = check(complete.map((r) => (/^A\.7\.[1-6]$/.test(r.control) ? { ...r, included: false, state: undefined, because: 'We have no office of our own' } : r)));
+  assert.equal(some.exit, 0);
+  assert.match(some.ask.join(), /one reason right for all of/);
+});
+
+test('a draft profile is the first thing that every report and every document says', () => {
+  const draft = profile(JSON.parse(flowRecords()['.emberdoor/compliance/profile.json']).facts).replace(/"confirmedBy": ?"[^"]*"/, '"confirmedBy":null');
+  assert.match(draft, /"confirmedBy":null/);
+  const root = company({ ...annex, ...soa(complete), '.emberdoor/compliance/profile.json': draft });
+  for (const [name, ...more] of [['gap-analysis'], ['gap-analysis', '--markdown'], ['soa-build', '--check'], ['soa-build'], ['flow-map-check', '--flow', 'F10'], ['ims-check']]) assert.match(script(name, root, ...more).stdout.split('\n')[0], /DRAFT PROFILE/, name);
+  assert.match(json(script('gap-analysis', root, '--json')).profile, /DRAFT PROFILE/);
+  const out = path.join(folder({}, { git: false }), 'set');
+  assert.match(script('evidence-pack', root, '--out', out).stdout.split('\n')[0], /DRAFT PROFILE/);
+  for (const f of fs.readdirSync(out).filter((n) => n.endsWith('.md'))) assert.match(fs.readFileSync(path.join(out, f), 'utf8').split('\n')[0], /DRAFT PROFILE/, f);
+  assert.match(read(path.join(out, 'index.json')).profile, /DRAFT PROFILE/);
+  assert.doesNotMatch(script('gap-analysis', company()).stdout, /DRAFT/, 'a confirmed one says nothing');
+});
+
+test('honest words of people do not stop the set, and a record that cannot be read ends with 2', () => {
+  const records = flowRecords();
+  const change = (name, more) => { const file = `.emberdoor/ims/${name}.json`; const doc = JSON.parse(records[file]); return { [file]: JSON.stringify({ ...doc, rows: doc.rows.map((r) => ({ ...r, ...more })) }) }; };
+  const make = (over) => { const out = path.join(folder({}, { git: false }), 'set'); return { ...script('evidence-pack', company({ ...annex, ...soa(complete), ...over }), '--out', out), out }; };
+  const honest = make({ ...change('audit-programme', { auditor: 'Bruno Example, certified auditor' }), ...change('ims', { scope: 'Running of the service "Example Shop For Small Bakeries" and its help desk.' }) });
+  assert.equal(honest.status, 0, honest.stdout + honest.stderr);
+  const broken = make({ '.emberdoor/registers/backups.json': '{' });
+  assert.equal(broken.status, 2, broken.stdout);
+  assert.ok(fs.existsSync(path.join(broken.out, 'index.json')));
+});
+
+test('with no record at all the report says that nothing was measured', () => {
+  const r = script('flow-map-check', folder(), '--flow', 'F33');
+  assert.equal(r.status, 0, 'ROADMAP 4.14.4 fixes the code');
+  assert.match(r.stdout, /NOTHING MEASURED/);
+  assert.equal(json(script('flow-map-check', folder(), '--flow', 'F33', '--json')).measured, false);
+  assert.doesNotMatch(script('flow-map-check', company(), '--flow', 'F10').stdout, /NOTHING MEASURED/);
+});
+
 test('a control that is left out is "excluded" in the analysis, and a flow that serves only such controls too', () => {
-  const rows = complete.map((r) => (['A.8.9', 'A.8.13'].includes(r.control) ? { ...r, included: false, state: undefined, because: 'Another company does it' } : r));
+  const rows = complete.map((r) => (['A.8.9', 'A.8.13'].includes(r.control) ? { ...r, included: false, state: undefined, because: 'Another company does it for us' } : r));
   const r = json(script('gap-analysis', company({ ...annex, ...soa(rows) }), '--json')).results;
   assert.equal(r.find((x) => x.id === 'std-iso27001-2022-a8-13-backup').state, 'excluded');
   assert.equal(r.find((x) => x.id === 'std-iso27001-2022-c9-evaluation').state, 'evidence-complete');

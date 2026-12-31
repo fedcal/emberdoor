@@ -9,7 +9,7 @@
 import { startedDirectly } from '../lib/entry.mjs';
 import { readArgs, runCommand } from '../lib/check-command.mjs';
 import { clean } from '../lib/printable.mjs';
-import { adoptedIn, profileOf } from '../lib/adopted.mjs';
+import { adoptedIn, profileNote, profileOf } from '../lib/adopted.mjs';
 import { CATALOGUE, packOf, readJson } from '../lib/standards-catalogue.mjs';
 
 const CAN = {
@@ -39,6 +39,7 @@ export function run(argv) {
     const profile = profileOf(args.root);
     if (profile.why) throw new Error(profile.why);
     if (profile.absent) throw new Error(`${profile.file} is not there, so nothing says what this project adopted`);
+    if (profileNote(args.root)) console.error(profileNote(args.root));
     rows = adoptedIn(rows, profile.facts);
   }
   if (args.json) console.log(JSON.stringify(rows, null, 2));

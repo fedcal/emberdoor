@@ -69,7 +69,7 @@ test('nobody is said to certify without a page that says so', () => {
     assert.ok(['iaf-mla', 'ukas-cb', 'iso-open-data'].includes(r.certifiable.source), r.id);
     if (r.certifiable.source === 'iso-open-data') assert.equal(r.certifiable.confidence, 'medium', `${r.id}: seen only through the standard for its certification bodies`);
   }
-  // The terms of ISO allow its Open Data and not its site (docs/adr/0015).
+  // The terms of ISO allow its Open Data and not its site (docs/adr/XXXX-limit-the-text-of-standards.md).
   assert.deepEqual(Object.values(catalogue.sources).filter((s) => /(^|\.)iso\.org\//.test(new URL(s.url).host + '/')), []);
   assert.equal(catalogue.rows.find((r) => r.id === 'aicpa-soc2').certifiable.value, 'attestation');
   assert.equal(catalogue.rows.find((r) => r.id === 'iso-27002').certifiable.value, 'none');

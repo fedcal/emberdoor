@@ -7,7 +7,7 @@ import { test } from 'node:test';
 
 import { loadPacks } from '../../emberdoor-core/lib/packs.mjs';
 import { loadSchema, validate } from '../../emberdoor-core/lib/emberdoor.mjs';
-import { comparePage } from '../lib/edition-watch.mjs';
+import { compareTags } from '../lib/edition-watch.mjs';
 import { PLUGIN, folder, json, read } from './search.mjs';
 
 const REPO = path.resolve(PLUGIN, '..', '..');
@@ -16,11 +16,13 @@ const row = (id) => table.rows.find((r) => r.id === id);
 const iso = (year, stage, published = `${year}-09-01`) => JSON.stringify({ reference: `ISO 9001:${year}`, supplementType: null, publicationDate: published, edition: 1, currentStage: stage });
 const NOW = [iso(2015, 9599), iso(2026, 6060)];
 
-/** The watch over ISO 9001 and WCAG, from saved files. `change` alters the rows. */
-function watch({ lines = NOW, page = `<h1>WCAG ${row('w3c-wcag').edition.value}</h1>`, change = (r) => r, on = '2026-12-31', more = [] } = {}) {
-  const files = { 'c.json': JSON.stringify({ ...table, rows: [row('iso-9001'), row('w3c-wcag')].map(change) }), 'iso.jsonl': `${lines.join('\n')}\n`, 'pages/readme.txt': 'x' };
-  const dir = folder(page === null ? files : { ...files, 'pages/w3c-wcag.html': page }, { git: false });
-  const r = spawnSync(process.execPath, [path.join(PLUGIN, 'scripts', 'edition-watch.mjs'), '--catalogue', path.join(dir, 'c.json'), '--iso', path.join(dir, 'iso.jsonl'), '--pages', path.join(dir, 'pages'), '--on', on, '--propose', path.join(dir, 'new'), '--json', ...more], { encoding: 'utf8', timeout: 60_000 });
+const tags = (...v) => v.map((x) => `abc\trefs/tags/${x}`).join('\n');
+
+/** The watch over ISO 9001, MASVS and SOC 2, from saved files. `change` alters the rows. */
+function watch({ lines = NOW, text = tags('v2.0.0', 'v2.1.0'), change = (r) => r, on = '2026-12-31', more = [] } = {}) {
+  const files = { 'c.json': JSON.stringify({ ...table, rows: [row('iso-9001'), row('owasp-masvs'), row('aicpa-soc2')].map(change) }), 'iso.jsonl': `${lines.join('\n')}\n`, 'tags/readme.md': 'x' };
+  const dir = folder(text === null ? files : { ...files, 'tags/owasp-masvs.txt': text }, { git: false });
+  const r = spawnSync(process.execPath, [path.join(PLUGIN, 'scripts', 'edition-watch.mjs'), '--catalogue', path.join(dir, 'c.json'), '--iso', path.join(dir, 'iso.jsonl'), '--tags', path.join(dir, 'tags'), '--on', on, '--propose', path.join(dir, 'new'), '--json', ...more], { encoding: 'utf8', timeout: 60_000 });
   return { dir, exit: r.status, ...json(r), before: files['c.json'], after: fs.readFileSync(path.join(dir, 'c.json'), 'utf8') };
 }
 
@@ -39,26 +41,38 @@ test('the same editions as their publishers: 0', () => {
 test('a row past its day ends with 1, and so does one without a day', () => {
   const late = watch({ on: '2027-04-01' });
   assert.equal(late.exit, 1);
-  assert.match(late.findings.join(), /iso-9001: had to be read again by 2027-03-31/);
+  assert.match(late.findings.join(), /iso-9001: a person had to read it again by 2027-03-31/);
   assert.equal(watch({ change: (r) => ({ ...r, expires: undefined }) }).exit, 1);
 });
 
-test('a page that cannot be read ends with 2, changes no row, and never says that the edition is current', () => {
-  for (const r of [watch({ page: null }), watch({ lines: ['<html>Sorry</html>'] }), watch({ lines: [iso(2015, 9599)] })]) {
+test('a source that cannot be read ends with 2, changes no row, and never says that the edition is current', () => {
+  for (const r of [watch({ text: null }), watch({ lines: ['<html>Sorry</html>'] }), watch({ lines: [iso(2015, 9599)] })]) {
     assert.equal(r.exit, 2, JSON.stringify(r.findings));
     assert.equal(r.after, r.before);
     assert.doesNotMatch(JSON.stringify([r.findings, r.unmeasured, r.boundary]), /still current|up to date/i);
   }
-  assert.match(watch({ page: '<h1>WCAG 3.0</h1>' }).findings.join(), /no longer names/, 'a page that names another edition is a finding');
+  assert.match(watch({ text: tags('v2.1.0', 'v3.0.0') }).findings.join(), /has the version 3\.0\.0, and the row holds 2\.1\.0/);
 });
 
-test('a listing of versions shows a newer one, and an empty listing shows nothing', () => {
-  const etsi = row('en-301549');
-  const listing = (...v) => v.map((x) => `<a href="/${x}_60/">${x}_60</a>`).join('<br>');
-  assert.deepEqual(comparePage(etsi, listing('03.02.01', '04.01.01')), {});
-  assert.match(comparePage(etsi, listing('04.01.01', '04.02.01')).finding, /newest version in the listing is 04\.02\.01/);
-  assert.match(comparePage(etsi, '<html></html>').why, /names no version/);
+test('version tags: a patch of the same version, a draft and a date are nothing new; without our version nothing is known', () => {
+  assert.deepEqual(compareTags(row('cyclonedx'), tags('1.6', '1.7', '1.7.2')), {});
+  assert.deepEqual(compareTags(row('slsa'), tags('v1.1', 'v1.2', 'v1.3-rc1', 'v2021-04-21')), {});
+  assert.deepEqual(compareTags(row('owasp-asvs'), tags('latest', 'v4.0.3_release', 'v5.0.0_release')), {});
+  assert.match(compareTags(row('cyclonedx'), tags('1.7', '1.10')).finding, /has the version 1\.10/);
+  for (const text of ['', '<html>1.7 in 2026</html>', tags('1.6')]) assert.match(compareTags(row('cyclonedx'), text).why, /has no tag for 1\.7/);
 });
+
+test('no page of a publisher is opened: such a row is a reminder with a day and an address, for a person', () => {
+  const r = watch();
+  assert.deepEqual(r.reminders, [{ id: 'aicpa-soc2', by: '2027-03-31', read: table.sources['soc2-tsc'].url }]);
+  assert.match(watch({ on: '2027-04-01' }).findings.join(), /aicpa-soc2: a person had to read it again by 2027-03-31, at https:/);
+  for (const x of table.rows.filter((y) => y.edition.tags)) assert.match(x.edition.tags, /^[\w-]+\/[\w-]+$/);
+  const source = ['scripts/edition-watch.mjs', 'lib/edition-watch.mjs'].map((f) => fs.readFileSync(path.join(PLUGIN, f), 'utf8')).join('');
+  assert.equal(source.match(/\bfetch\(/g).length, 1);
+  assert.deepEqual(source.match(/await get\([^,]+/g), ["await get(sources['iso-open-data'].url"], 'one address is fetched');
+});
+
+test('a day before the rows were read cannot be answered', () => assert.equal(watch({ on: '2020-01-01' }).exit, 2));
 
 test('a draft of a new edition is not a new edition', () => assert.equal(watch({ lines: [...NOW, iso(2031, 4060, null)] }).exit, 0));
 

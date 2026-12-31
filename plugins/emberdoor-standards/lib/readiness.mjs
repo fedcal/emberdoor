@@ -6,6 +6,7 @@
 import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
+import { profileNote } from './adopted.mjs';
 import { realPathOf } from './files.mjs';
 import { ELEMENTS } from './ims-elements.mjs';
 import { readRegister } from './kernel.mjs';
@@ -21,7 +22,8 @@ const WHO_DECIDES = {
 };
 export const sha256 = (bytes) => crypto.createHash('sha256').update(bytes).digest('hex');
 const relative = (project, file) => path.relative(project.root, file).split(path.sep).join('/');
-const head = (project, title) => [`# ${title}`, '', `Period: ${project.from} to ${project.on}. Made by emberdoor-standards from the records of the project. It lists what is there and what is not. An auditor judges it.`, ''];
+const NAMES = 'It can name people: look at it before you send it.';
+const head = (project, title) => [...(profileNote(project.root) ? [`**${profileNote(project.root)}**`, ''] : []), `# ${title}`, '', `Period: ${project.from} to ${project.on}. Made by emberdoor-standards from the records of the project. It lists what is there and what is not. An auditor judges it. ${NAMES}`, ''];
 
 export function gapDocument(project, { rows, bare, adopted }) {
   const one = (r) => [`- ${r.id}: ${r.state}${r.via ? ` (${r.via.join(', ')})` : ''}`, ...r.ask.slice(0, 1).map((a) => `  - to ask: ${a}`)];
@@ -34,18 +36,18 @@ function scopeDocument(project) {
   const { rows } = readRegister(project, 'ims-scope', { ims: 'ims' });
   const list = (name, values) => (values?.length ? [`## ${name}`, '', values.map(quoted).join('\n'), ''] : []);
   return [...head(project, 'Scope of the management system'), ...rows.flatMap((r) => [quoted(r.scope), '', ...list('Sites', r.sites), ...list('Legal entities', r.entities), ...list('Interested parties', r.interestedParties), ...list('Left out', r.excluded), ...(r.excludedBecause ? [quoted(r.excludedBecause), ''] : []),
-    `Approved by ${r.approvedBy} on ${r.approvedOn}. To be looked at again by ${r.reviewBy}.`, ''])].join('\n');
+    `Approved on ${r.approvedOn}, to be looked at again by ${r.reviewBy}. Approved by:`, '', quoted(r.approvedBy), ''])].join('\n');
 }
 
 function auditDocument(project) {
   const { rows } = readRegister(project, 'audit-programme', { ims: 'audit-programme' });
-  const one = (r) => [`## Audit ${r.id}`, '', quoted(r.area), '', `Against: ${r.standards.map((s) => s.slice(7)).join(', ')}. Auditor: ${r.auditor}. Owner of the area: ${r.owner}.`, `Last audit: ${r.lastAudit ?? 'none yet'}. Report: ${typeof r.report === 'string' ? r.report : r.report?.path ?? 'none'}. Next audit: ${r.nextAudit}.`, ''];
+  const one = (r) => [`## Audit ${r.id}`, '', quoted(r.area), '', `Against: ${r.standards.map((s) => s.slice(7)).join(', ')}. Auditor, and owner of the area:`, '', quoted(`${r.auditor}\n${r.owner}`), '', `Last audit: ${r.lastAudit ?? 'none yet'}. Report: ${typeof r.report === 'string' ? r.report : r.report?.path ?? 'none'}. Next audit: ${r.nextAudit}.`, ''];
   return [...head(project, 'Internal audit programme and results'), ...rows.flatMap(one)].join('\n');
 }
 
 function reviewDocument(project) {
   const { state, records, why } = ELEMENTS.I8.run(project);
-  return [...head(project, 'Management review'), `State of the record: ${state}.`, '', ...why.map((w) => `- ${w}`), ...records.flatMap((f) => [`## ${relative(project, f)}`, '', quoted(fs.readFileSync(f, 'utf8').replace(/^---[\s\S]*?\n---\n/, '')), ''])].join('\n');
+  return [...head(project, 'Management review'), `State of the record: ${state}.`, '', ...(why.length ? ['What was found in it, with its own words:', '', quoted(why.join('\n')), ''] : []), ...records.flatMap((f) => [`## ${relative(project, f)}`, '', quoted(fs.readFileSync(f, 'utf8').replace(/^---[\s\S]*?\n---\n/, '')), ''])].join('\n');
 }
 
 /** { name: text } of the five documents. */
@@ -53,7 +55,7 @@ export function documentsOf(project, { gaps, soa }) {
   return {
     '1-scope.md': scopeDocument(project),
     '2-gap-analysis.md': gapDocument(project, gaps),
-    '3-statement-of-applicability.md': soaDocument(soa.rows),
+    '3-statement-of-applicability.md': [...head(project, 'Statement of applicability'), `State: ${soa.state.state}.`, '', ...soa.state.ask.map((a) => `- to ask: ${a}`), '', soaDocument(soa.rows)].join('\n'),
     '4-audit-programme.md': auditDocument(project),
     '5-management-review.md': reviewDocument(project),
   };
@@ -81,7 +83,7 @@ export function writeSet(dir, project, { documents, records, rows }) {
   for (const [name, text] of Object.entries(documents)) put(name, Buffer.from(text));
   for (const r of records) put(`records/${r.name}`, fs.readFileSync(r.file));
   const population = rows.filter((r) => r.records.length).map((r) => ({ control: r.id, state: r.state, records: [...new Set(r.records.map((f) => relative(project, f)))].sort() }));
-  const index = { about: 'Every file of this folder with its SHA-256, and for each control the records it points at in the period. The auditor chooses the sample.', from: project.from, to: project.on, files, population };
+  const index = { ...(profileNote(project.root) ? { profile: profileNote(project.root) } : {}), about: 'Every file of this folder with its SHA-256, and for each control the records it points at in the period. The auditor chooses the sample. The files can name people.', from: project.from, to: project.on, files, population };
   fs.writeFileSync(path.join(dir, 'index.json'), `${JSON.stringify(index, null, 2)}\n`, { flag: 'wx' });
   return index;
 }

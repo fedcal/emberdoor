@@ -85,6 +85,9 @@ ricerca con `--catalogue`.
 | Titoli e date degli atti UE | l'Ufficio delle pubblicazioni dell'Unione europea |
 | Tutto il resto | la pagina dell'editore, collegata in ogni voce |
 
+Contiene informazioni di ISO Open Data, disponibili con la
+[ODC Attribution License](https://opendatacommons.org/licenses/by/1-0/).
+
 Le norme sono opere protette. L'elenco contiene numeri, titoli e brevi parole nostre, mai il testo di un punto
 né una tabella di controlli.
 
@@ -132,10 +135,13 @@ i registri degli altri plugin. Si avviano con `node <cartella del plugin>/script
 | `evidence-pack.mjs --out <cartella nuova>` | Cinque documenti, le copie delle registrazioni e un indice con lo SHA-256 di ogni file. |
 
 Ognuno termina con 0 se non trova lacune, con 1 se ne trova e con 2 se qualcosa non si è potuto leggere. Una domanda per una
-persona termina con 0 e viene sempre stampata: uno 0 non vuol dire che la norma sia rispettata.
+persona termina con 0 e viene sempre stampata: uno 0 non vuol dire che la norma sia rispettata. Se non è stata trovata nessuna
+registrazione, il rapporto comincia con "NOTHING MEASURED" (non si è misurato niente). Se nessuno ha confermato il profilo del
+progetto, comincia con "DRAFT PROFILE" (profilo in bozza).
 
-Emberdoor non contiene l'elenco dell'Allegato A, perché il testo della norma è a pagamento. Scrivi i numeri, presi dalla tua
-copia, in `.emberdoor/ims/annex-controls.csv`, con le colonne `id`, `control` ed `edition`. La cartella per l'auditor può
+Emberdoor non contiene l'Allegato A, perché il testo della norma è a pagamento. Conosce i 91 numeri citati in un file pubblico
+del NIST, che non sono tutti. Scrivi quelli della tua copia in `.emberdoor/ims/annex-controls.csv`, con le colonne `id`,
+`control` ed `edition`. Se nessun file pubblico conferma un numero, la domanda viene ripetuta ogni volta. La cartella per l'auditor può
 contenere nomi di persone: guardala prima di inviarla.
 
 ## Abilitarlo
@@ -185,5 +191,6 @@ Questo plugin non registra hook.
 - Non dice che una norma si applica a te, che la rispetti o che sei certificato.
 - Non vede un'edizione citata senza l'anno, una norma che l'elenco non contiene o un testo racchiuso in un altro
   formato.
-- Non legge da solo le pagine degli editori: le apre una persona, o la skill quando glielo chiedi.
+- Non legge da solo le pagine degli editori, perché le condizioni di alcuni lo vietano: una persona legge ogni pagina entro il
+  giorno scritto nella voce. Un programma confronta solo ISO Open Data e i tag di versione di otto repository pubblici.
 - L'elenco parte dalle norme che Emberdoor stesso cita. Non è completo per nessun settore.

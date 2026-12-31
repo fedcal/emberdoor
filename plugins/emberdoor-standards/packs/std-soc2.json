@@ -25,7 +25,7 @@
     {
       "controlId": "std-soc2-2017-cc7-operations",
       "theme": "security",
-      "instrument": "SOC 2, 2017 Trust Services Criteria with revised points of focus 2022, common criteria CC7 (system operations)",
+      "instrument": "SOC 2, 2017 Trust Services Criteria with revised points of focus 2022, common criteria CC7 (running systems are watched, and incidents handled)",
       "requirement": "Not verified: the criteria were not opened. Our own check, not what a criterion says: new vulnerabilities and unusual events are noticed, judged and answered, and what was done is recorded.",
       "appliesWhen": {
         "allOf": [
@@ -55,7 +55,7 @@
     {
       "controlId": "std-soc2-2017-cc8-change",
       "theme": "security",
-      "instrument": "SOC 2, 2017 Trust Services Criteria with revised points of focus 2022, common criteria CC8 (change management)",
+      "instrument": "SOC 2, 2017 Trust Services Criteria with revised points of focus 2022, common criteria CC8 (changes are asked for, tested and approved)",
       "requirement": "Not verified: the criteria were not opened. Our own check, not what a criterion says: every change to the system is requested, reviewed, tested and approved before it is released, and the trace can be shown for a sample.",
       "appliesWhen": {
         "allOf": [
@@ -85,7 +85,7 @@
     {
       "controlId": "std-soc2-2017-cc9-mitigation",
       "theme": "security",
-      "instrument": "SOC 2, 2017 Trust Services Criteria with revised points of focus 2022, common criteria CC9 (risk mitigation and suppliers)",
+      "instrument": "SOC 2, 2017 Trust Services Criteria with revised points of focus 2022, common criteria CC9 (suppliers and interruptions)",
       "requirement": "Not verified: the criteria were not opened. Our own check, not what a criterion says: suppliers the service depends on are listed, assessed before they are used and again at planned times.",
       "appliesWhen": {
         "allOf": [

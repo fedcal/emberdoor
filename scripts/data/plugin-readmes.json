@@ -723,11 +723,11 @@
       "It reads plain text only: a Word, PDF or image file is named, and the answer is \"could not measure\", unless you accept the images with `--allow images`.",
       "The list starts from the standards Emberdoor itself cites; it is not complete for any field.",
       "The 25 standard packs hold our own checks: the texts of the ISO standards are sold and were not read, and no qualified person has confirmed a pack.",
-      "A monthly job of the Emberdoor repository reads the publishers' pages; it does not run in your project. There are no role agents."
+      "A monthly job of the Emberdoor repository compares the ISO entries with ISO Open Data and eight others with the version tags of public repositories; a person reads the rest by its day. The job does not run in your project. There are no role agents."
     ],
     "config": {
       "keys": [],
-      "note": "It reads no keys. An own list lives in `.emberdoor/registers/standards.json`. Editions and status of ISO standards come from [ISO Open Data](https://committee.iso.org/open-data.html), licence ODC-By 1.0."
+      "note": "It reads no keys. An own list lives in `.emberdoor/registers/standards.json`. Editions and status of ISO standards come from [ISO Open Data](https://committee.iso.org/open-data.html), used under the [ODC Attribution License](https://opendatacommons.org/licenses/by/1-0/)."
     }
   },
   "emberdoor-games": {

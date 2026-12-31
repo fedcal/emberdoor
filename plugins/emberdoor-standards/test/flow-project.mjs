@@ -46,7 +46,7 @@ const pointed = (value) => (typeof value === 'string' && /^[\w.-]+(\/[\w.-]+)+\.
 const REVIEW = '.emberdoor/ims/management-reviews/2026-11-20.md';
 const EXAMPLES = {
   'ai-systems': {}, datasets: {}, 'accessibility-tests': {}, 'accessibility-claims': {}, 'personal-data-uses': {}, 'app-releases': {},
-  'service-incidents': {}, problems: {}, 'host-baselines': {}, backups: {}, 'detection-rules': {}, 'joiners-leavers': {}, 'access-campaigns': {},
+  'service-incidents': {}, problems: {}, 'host-baselines': {}, backups: {}, 'detection-rules': {}, 'joiners-leavers': {}, 'leaver-accounts': {}, 'access-campaigns': {},
   landscape: {}, 'chart-of-accounts': {}, 'accounting-periods': {}, 'account-reconciliations': {}, 'invoice-intents': {}, 'control-matrix': {}, vendors: {}, 'sales-handovers': {}, campaigns: {}, 'social-posts': {}, complaints: {},
   'satisfaction-results': {}, objectives: {}, 'key-results': {},
   'obligation-controls': { controls: ['gbl-iso27001-a5-24-incident'] },

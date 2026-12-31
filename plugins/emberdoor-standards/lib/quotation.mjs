@@ -1,5 +1,5 @@
 /**
- * How much text of a standard a file may repeat (docs/adr/0015). A quotation is text between double quotation marks with
+ * How much text of a standard a file may repeat (docs/adr/XXXX-limit-the-text-of-standards.md). A quotation is text between double quotation marks with
  * four words or more: shorter ones are names. Rules: at most 25 words, one per row, each followed by where it comes from,
  * for example (ISO/IEC 27001:2022, 6.1.3), and at most ten from one standard in one file.
  * It counts words; it cannot know that a sentence without quotation marks was copied. Node standard library only.

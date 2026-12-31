@@ -148,6 +148,30 @@ test('F21: a leaver in one export is a gap, by row and not by name; an old expor
   assert.equal(flow('F21', { 'exports/repo-accounts.csv': 'user,name\nada,Ada\n' }).exit, 2, 'the columns are not there');
 });
 
+test('F21: initials in the register and names in the export: only a written login settles it', () => {
+  const at = (owner, login = 'mrossi') => ({ 'exports/repo-accounts.csv': `login,owner,last_used\n${login},${owner},2026-12-10\n` });
+  const left = rows('joiners-leavers', row('joiners-leavers', { who: 'M.R.' }));
+  const none = { [file('leaver-accounts')]: null };
+  for (const owner of ['Mario Rossi', '"Rossi, Mario"', 'Mario  Rossi', 'mario.rossi@example.com']) {
+    const r = flow('F21', { ...left, ...none, ...at(owner) });
+    assert.equal(r.state, 'undetermined', owner);
+    assert.match(r.text, /is line 2 of exports\/repo-accounts\.csv this person/, owner);
+    assert.doesNotMatch(r.text, /Rossi|mrossi|M\.R\./i);
+  }
+  assert.match(flow('F21', { ...left, ...none, ...at('Ada Example', 'ada') }).text, /which account did this person have/);
+  const login = (more) => rows('leaver-accounts', row('leaver-accounts', more));
+  assert.equal(flow('F21', { ...left, ...login({ login: 'mrossi' }), ...at('Mario Rossi') }).exit, 1);
+  assert.equal(flow('F21', { ...left, ...login({ login: 'mrossi' }), ...at('Ada Example', 'ada') }).state, 'evidence-complete');
+  assert.equal(flow('F21', { ...left, ...login({ login: 'none' }), ...at('Ada Example', 'ada') }).state, 'evidence-complete');
+  assert.equal(flow('F21', { ...left, ...login({ login: 'mrossi', system: 'another one' }), ...at('Mario Rossi') }).state, 'undetermined');
+});
+
+test('F21: an export with no account is not measured, and who came back is no leaver', () => {
+  assert.equal(flow('F21', { 'exports/repo-accounts.csv': 'login,owner,last_used\n' }).exit, 2);
+  const again = rows('joiners-leavers', row('joiners-leavers'), row('joiners-leavers', { id: 'ae-back', event: 'joins', day: '2026-12-05', doneOn: '2026-12-05' }));
+  assert.equal(flow('F21', { ...again, 'exports/repo-accounts.csv': 'login,owner,last_used\naexample,A.E.,2026-12-10\n' }).exit, 0);
+});
+
 /* ------------------------------------------------------------------ M76 */
 
 test('F24: the same person is a gap at the scale enterprise, and a question in a small one', () => {

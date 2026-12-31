@@ -10,14 +10,22 @@ export const profileFile = (root) => path.join(stateBase(root), 'compliance', 'p
 /** { facts, file, absent } or { why }. Without a file there are no facts, which is not the same as false. */
 export function profileOf(root) {
   const file = profileFile(root);
-  if (!fs.existsSync(file)) return { facts: {}, file, absent: true };
+  if (!fs.existsSync(file)) return { facts: {}, file, absent: true, draft: false };
   const { value, why } = readJson(file);
   if (why) return { why };
   const facts = value?.facts;
   if (facts === null || typeof facts !== 'object' || Array.isArray(facts)) return { why: `${file} holds no "facts"` };
   const odd = Object.entries(facts).filter(([, v]) => v !== true && v !== false && v !== 'unknown').map(([k]) => k);
   if (odd.length) return { why: `${file}: a fact is true, false or "unknown", without quotation marks around true and false. Look at ${odd.slice(0, 5).join(', ')}` };
-  return { facts, file, absent: false };
+  return { facts, file, absent: false, draft: typeof value.confirmedBy !== 'string' || !value.confirmedBy.trim() };
+}
+
+/** What every report says first when nobody confirmed the facts it rests on, or null. */
+export function profileNote(root) {
+  const { why, absent, draft } = profileOf(root);
+  if (why) return `The project profile cannot be read: ${why}`;
+  if (absent) return 'There is no project profile: nothing says which standards were adopted or which facts are true.';
+  return draft ? 'DRAFT PROFILE: nobody confirmed the facts of the project (confirmedBy is empty), so what applies and what was adopted can change.' : null;
 }
 
 /** Facts "adopts.*" that are true and that no row knows: a misspelt one must not disappear in silence. */
