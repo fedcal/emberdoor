@@ -3,7 +3,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { createConnections } from '../../src/computer/connections.mjs';
-import { CHECKS, checkOf, connectionOf, isConnected } from '../../src/core/connection.mjs';
+import { CHECKS, checkOf, connectionOf, isConnected, whyShown } from '../../src/core/connection.mjs';
 import { readGuides } from '../../src/core/guides.mjs';
 import { createSession } from '../../src/core/session.mjs';
 import { answer, createCommands } from '../../src/main/commands.mjs';
@@ -79,6 +79,8 @@ test('until it is checked a platform is not checked, and what was typed changes 
   assert.deepEqual(['github', 'gitlab', 'jira', 'slack', 'linear'].map((id) => say(id)), [['unchecked', 'check-not-made'], ['unchecked', 'check-not-made'], ['unchecked', 'no-check'], ['unchecked', 'no-check'], ['unchecked', 'no-check']]);
   const made = { connections: { github: { state: 'connected', why: 'check-passed', checkedAt: NOW } } };
   assert.deepEqual([say('github', made), say('gitlab', made)], [['connected', 'check-passed'], ['unchecked', 'check-not-made']]);
+  // With no project open the card says nothing about "this project", which is not there.
+  assert.deepEqual([whyShown('github', 'check-not-made', [], null), whyShown('github', 'check-not-made', [], { name: 'p' }), whyShown('jira', 'no-check', [], null)], ['check-needs-project', 'check-not-made', 'no-check']);
   assert.equal(isConnected({ state: 'connected', why: 'check-passed' }), false, 'without the time of a check it was not made');
 });
 

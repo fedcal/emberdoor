@@ -10,10 +10,14 @@
  */
 import { putAt, valueAt } from './at.mjs';
 import { coveredComment, coveredText } from './covered-text.mjs';
+import { PRODUCT } from './identity.mjs';
 import { FORM, fromFile, isCoveredIn, toFile } from './delivery-fields.mjs';
 import { checkForm, covered, FORMATS, hiddenIn, hiddenSecrets, inFile, nameOf, readForm } from './delivery-form.mjs';
 import { readText, removeAt, setAt, valueOf, withoutComments } from './json-text.mjs';
 import { changesIn } from './line-changes.mjs';
+
+/** A file the app makes says what it is. The contract gives `extra` to what it has no field for: nothing acts on it. */
+export const DRAFT_MARK = `A draft written by the ${PRODUCT.name} app. The format of this file can still change.`;
 
 const isEmpty = (value) => typeof value === 'object' && value !== null && Object.keys(value).length === 0;
 
@@ -153,7 +157,7 @@ function isSame(a, b) {
 function newFile(draft) {
   const edit = editor({ schema: FORMATS.file });
   for (const group of FORM) (group.list ? editList : editGroup)(edit, group, draft, {});
-  return { next: `${JSON.stringify(edit.value(), null, 2)}\n`, places: placesIn({}, edit.edits) };
+  return { next: `${JSON.stringify({ ...edit.value(), extra: { draft: DRAFT_MARK } }, null, 2)}\n`, places: placesIn({}, edit.edits) };
 }
 
 export function reviewOf(text, draft) {

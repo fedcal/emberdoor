@@ -104,7 +104,7 @@ test('a project with no file starts empty, with nothing invented, and gets a who
   assert.deepEqual(codes(reviewOf(null, draft)), ['tenant: required', 'components: at-least-one']);
   const filled = { ...draft, tenant: 'pay', components: [{ ...emptyItem('components'), id: 'app', path: '.', stack: 'node' }], environments: [{ ...emptyItem('environments'), id: 'live', role: 'production', url: 'https://pay.example', approval: 'platform' }] };
   const { next, review } = reviewOf(null, filled);
-  assert.deepEqual(JSON.parse(next), { schema: 'tenant.v1', tenant: 'pay', components: [{ id: 'app', path: '.', stack: 'node' }], environments: [{ schema: 'environment.v1', id: 'live', role: 'production', order: 1, url: 'https://pay.example', approval: 'platform' }] });
+  assert.deepEqual(JSON.parse(next), { schema: 'tenant.v1', tenant: 'pay', components: [{ id: 'app', path: '.', stack: 'node' }], environments: [{ schema: 'environment.v1', id: 'live', role: 'production', order: 1, url: 'https://pay.example', approval: 'platform' }], extra: { draft: 'A draft written by the Emberdoor app. The format of this file can still change.' } });
   assert.deepEqual([review.creates, review.removed, review.lines.every(({ kind }) => kind === 'added'), next.endsWith('}\n')], [true, 0, true, true]);
   assert.deepEqual(JSON.parse(reviewOf(null, { ...filled, environments: [] }).next).environments, [], 'the format wants the list, also with nothing in it');
 });
@@ -233,4 +233,17 @@ test('a limit written with more digits than a person may type is still a good on
   const exact = HAND.replace('5.00', '5.125');
   assert.deepEqual(openForm(exact).errors, []);
   assert.equal(changed(exact, { tenant: 'cards' }).next, exact.replace('"payments"', '"cards"'));
+});
+
+test('a file the app makes names itself a draft, and one that was there is not given that name', async () => {
+  const { DRAFT_MARK, reviewOf } = await import('../../src/core/delivery-review.mjs');
+  const { openForm } = await import('../../src/core/delivery-form.mjs');
+  const empty = openForm(null).draft;
+  const draft = { ...empty, tenant: 'acme', components: [{ ...empty.components?.[0], from: null, id: 'web', path: '.', stack: 'node' }] };
+  const made = reviewOf(null, draft);
+  if (made.next) assert.equal(JSON.parse(made.next).extra.draft, DRAFT_MARK);
+  else assert.fail(JSON.stringify(made.errors));
+  const there = '{\n  "schema": "tenant.v1",\n  "tenant": "acme",\n  "components": [{ "id": "web", "path": ".", "stack": "node" }],\n  "environments": []\n}\n';
+  const changed = reviewOf(there, { ...openForm(there).draft, tenant: 'other' });
+  assert.equal(JSON.parse(changed.next).extra, undefined);
 });
