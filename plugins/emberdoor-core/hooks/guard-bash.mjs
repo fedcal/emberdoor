@@ -427,7 +427,7 @@ const skillFields = fromSkill ? { event: SKILL_EVENT, skill: idText(input.comman
 const dialect = tool === POWERSHELL ? 'powershell' : 'bash';
 const stateRoot = projectRoot(payloadCwd(input));
 const settings = settingsHere({ cwd: sessionCwd });
-const watched = (file) => settings(file) ?? (isRecordFile(file) ? RECORD_STATE : null);
+const watched = Object.assign((file) => settings(file) ?? (isRecordFile(file) ? RECORD_STATE : null), { unplaced: settings.unplaced });
 const writeVerdicts = [...new Set([full, command])].map((reading) => judgeShellWrites(reading, { policy, stateRoot, cwd: sessionCwd, dialect, watched }));
 const secretWrite = writeVerdicts.map((v) => v.secret).find(Boolean) ?? null;
 /** The files that no override covers: the tenant file and the settings. */

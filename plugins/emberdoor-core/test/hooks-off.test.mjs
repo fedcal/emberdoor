@@ -82,6 +82,12 @@ describe('#269 Write and Edit', () => {
     fs.rmSync(at('.claude/settings.json'));
   });
 
+  test('a byte order mark, a comment or a last comma leaves the plugins readable, so the answer is about the plugin', () => {
+    const on = '{"enabledPlugins":{"emberdoor-core@emberdoor":true}}';
+    for (const text of [`\ufeff${on}`, `// mine\n${on}`, on.replace('}}', ',}}'), on.replace('}}', '},\n}')]) assert.equal(switchedOff(text, '{}'), 'plugin', text);
+    assert.equal(switchedOff('{"a":",}","enabledPlugins":{"emberdoor-core@emberdoor":true},}', on), null, 'a comma inside a string stays');
+  });
+
   test('a long text that is not JSON is read in a time that grows with its length only', () => {
     const texts = [`{"a${'\\"'.repeat(200_000)}`, '"\\'.repeat(200_000), `{${', '.repeat(200_000)}`, `{,${' '.repeat(400_000)}x`, '/*'.repeat(200_000)];
     const from = performance.now();
@@ -108,7 +114,7 @@ describe('#269 the shell', () => {
     const list = ['claude plugin disable emberdoor-core@emberdoor', 'claude plugin disable emberdoor-core', 'claude plugin uninstall --scope user emberdoor-core@emberdoor', 'claude plugins remove emberdoor-core', 'claude plugin marketplace remove emberdoor', 'claude plugin marketplace rm emberdoor', 'claude plugin disable --all', 'cd docs; claude plugin disable -s project emberdoor-growth@emberdoor',
       'timeout 5 claude plugin disable emberdoor-core@emberdoor', 'sudo -E nohup claude plugin uninstall emberdoor-core', 'npx @anthropic-ai/claude-code plugin disable emberdoor-core', 'npx -y @anthropic-ai/claude-code@latest plugin uninstall emberdoor-core', 'npx -p @anthropic-ai/claude-code claude plugin disable emberdoor-core', 'timeout 60 npx @anthropic-ai/claude-code plugin disable emberdoor-core', 'pnpm dlx @anthropic-ai/claude-code plugin disable emberdoor-core',
       // What cannot be read is asked about.
-      'for p in emberdoor-core emberdoor-dev; do claude plugin disable $p; done', 'echo emberdoor-core | xargs claude plugin disable', 'cat list | xargs -n 1 -I{} claude plugin uninstall {}', 'find . -name a -exec claude plugin disable emberdoor-core \\;', 'claude plugin disable "$(cat name)"', 'claude plugin disable `cat name`', 'claude plugin marketplace remove "$M"', 'claude plugin "$DO" emberdoor-core'];
+      'for p in emberdoor-core emberdoor-dev; do claude plugin disable $p; done', 'echo emberdoor-core | xargs claude plugin disable', 'cat list | xargs -n 1 -I{} claude plugin uninstall {}', 'find . -name a -exec claude plugin disable emberdoor-core \\;', 'find plugins -maxdepth 1 -exec claude plugin disable {} \\;', 'claude plugin disable "$(cat name)"', 'claude plugin disable `cat name`', 'claude plugin marketplace remove "$M"', 'claude plugin "$DO" emberdoor-core'];
     assert.deepEqual(await all(list, shell, (said) => !asked(said)), []);
     const fine = ['claude plugin list', 'claude plugin disable other@market', 'claude plugin update emberdoor-core@emberdoor', 'claude plugin enable emberdoor-core@emberdoor', 'claude plugin marketplace update emberdoor', 'echo claude plugin disable emberdoor-core', 'claude plugin uninstall emberdoor-tools@other', 'timeout 5 claude plugin disable other@market', 'npx @anthropic-ai/claude-code plugin list', 'npx @anthropic-ai/claude-code plugin disable other@market', 'npm install -g @anthropic-ai/claude-code', 'claude plugin install "$P"', 'P=other@market; claude plugin disable $P', 'ls | xargs claude plugin validate', 'find . -name claude -path plugin', 'grep -r "claude plugin disable" docs'];
     assert.deepEqual(await all(fine, shell, asked), []);
@@ -122,6 +128,35 @@ describe('#269 the shell', () => {
     assert.equal(asked(await shell('mv a .claude')), false);
     fs.renameSync(at('.claude'), at('aside'));
     try { assert.equal(asked(await shell('mv a .claude')), true); } finally { fs.renameSync(at('aside'), at('.claude')); }
+  });
+
+  describe('the settings of the person, reached through the home folder', () => {
+    const PERSON = path.join(ROOT, 'person');
+    const ON = '{"enabledPlugins":{"emberdoor-core@emberdoor":true}}';
+    const person = (command, more = {}) => askHook('guard-bash.mjs', { tool_name: 'Bash', tool_input: { command } }, ROOT, { env: { HOME: PERSON, USERPROFILE: PERSON, CLAUDE_CONFIG_DIR: '', ...more } });
+    const removing = ["echo '{}' > $HOME/.claude/settings.json", "echo '{}' > ${HOME}/.claude/settings.json", `echo '{}' > "$HOME"/.claude/settings.json`, "echo '{}' > ~/.claude/settings.json", "cd ~/.claude && echo '{}' > settings.json", `cd "$HOME/.claude" && echo '{}' > settings.json`,
+      "cd ~ && echo '{}' > .claude/settings.json", "cd && echo '{}' > .claude/settings.json", '(cd ~/.claude && rm settings.json)', "cd ~/.claude && jq 'del(.enabledPlugins)' settings.json > t && mv t settings.json", 'cd $HOME/.claude; sed -i s/true/false/ settings.json', 'D=$HOME/.claude; cp a.json "$D/settings.json"', `bash -c 'cd ~/.claude && echo "{}" > settings.json'`, 'rm -r ~/.claude', 'cd ~ && rm -r .claude'];
+    const passes = ["cd ~/.claude && echo '" + ON + "' > settings.json", "echo '" + ON + "' > $HOME/.claude/settings.json", "echo '{}' > ~/notes/settings.json", "cd ~/notes && echo '{}' > settings.json", 'cd ~/.claude && cat settings.json', 'cd "$HOME" && ls .claude'];
+    before(() => put('person/.claude/settings.json', ON));
+
+    test('is asked about, whether the project has settings of its own or not', async () => {
+      for (const own of [null, '{"model":"a"}', ON]) {
+        fs.rmSync(at('.claude/settings.json'), { force: true });
+        if (own) put('.claude/settings.json', own);
+        assert.deepEqual(await all(removing, person, (said) => !asked(said)), [], String(own));
+        assert.deepEqual(await all(passes, person, asked), [], String(own));
+      }
+      fs.rmSync(at('.claude/settings.json'));
+    });
+
+    test('a folder that the command does not tell is asked about when a settings file is named, and only then', async () => {
+      const list = ["cd \"$X\" && echo '{}' > settings.json", "echo '{}' > \"$X/.claude/settings.json\"", 'cd "$(cat where)" && rm .claude/settings.local.json', "cd ~other && echo '{}' > settings.json", "HOME=$(cat where); cd ~/.claude; echo '{}' > settings.json"];
+      const said = await all(list, person, () => true);
+      assert.deepEqual(said.filter(([, s]) => !asked(s)), []);
+      assert.match(said[0][1], /does not say which folder/);
+      const fine = ["cd \"$X\" && echo '{}' > a.json", "cd \"$X\" && echo '{}' > .vscode/settings.json", "echo '{}' > \"$X/.vscode/settings.json\"", 'cd "$X" && cat settings.json', "X=/tmp/other; echo '{}' > \"$X/settings.json\"", "cd \"$PWD\" && echo '{}' > .vscode/settings.json", "echo '{}' > \"$PWD/.claude/settings.json\""];
+      assert.deepEqual(await all(fine, person, asked), []);
+    });
   });
 
   test('other commands are not', async () => {
