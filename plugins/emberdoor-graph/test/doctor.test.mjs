@@ -17,7 +17,7 @@ test('REQ-GRAPH-009: doctor shows the state of the graph, and nothing when the p
   assert.match(line(root), /note .*not built yet/);
   const without = exit();
   assert.equal(graph(root, 'build').code, 0);
-  assert.match(line(root), / ok .*unchanged since it was built/);
+  assert.match(line(root), / ok .*have the size and time they had when it was built, and the same settings/);
   write(root, 'a.mjs', 'changed\n');
   assert.match(line(root), /note .*may be stale/);
   assert.match(node(root, KERNEL, 'doctor').out, /changed or touched: a\.mjs/);
@@ -62,6 +62,12 @@ test('the stamp tells a file touched, removed or edited with its time put back, 
   graph(root, 'build', '--full');
   fs.rmSync(at('manifest.json'));
   assert.match(state(), /^unknown: /);
+  for (const graphSettings of [{ exclude: ['b.mjs'] }, { aliases: { '@/': 'src/' } }]) {
+    graph(root, 'build');
+    write(root, '.emberdoor/config.json', JSON.stringify({ graph: graphSettings }));
+    assert.match(state(), /^stale: the graph settings changed/);
+    fs.rmSync(path.join(root, '.emberdoor/config.json'));
+  }
   write(root, '.emberdoor/graph/manifest.json', '{"files":{"../../x":{}}}');
   assert.match(state(), /^unknown: /);
 });

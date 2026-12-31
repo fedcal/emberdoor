@@ -22,7 +22,7 @@ export async function graphCheck(root, { load = pluginModule } = {}) {
   }
   const { state, why, hint } = now;
   if (state === 'absent') return found.chosen ? [{ status: 'note', label: 'project graph: not built yet', detail: hint }] : [];
-  if (state === 'unchanged') return [{ status: 'ok', label: 'project graph: the files it lists are unchanged since it was built (`emberdoor graph status` compares the whole tree)' }];
+  if (state === 'unchanged') return [{ status: 'ok', label: 'project graph: the files it lists have the size and time they had when it was built, and the same settings (`emberdoor graph status` compares the whole tree)' }];
   if (state === 'unknown') return [{ status: 'note', label: 'project graph: could not tell whether it is stale', detail: `${why}\n${hint}` }];
   if (state === 'stale') return [{ status: 'note', label: 'project graph may be stale; a stale one answers nothing', detail: `${why}\n${hint}` }];
   return [{ status: 'cnm', label: `project graph: could-not-measure — ${why}` }];
