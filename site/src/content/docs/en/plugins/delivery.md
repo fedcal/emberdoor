@@ -324,7 +324,31 @@ Write `"branch"` if you release from a branch, and keep the other settings of th
 
 Also limit who may create those tags: whoever can create one chooses the commit.
 
+**When the tracker does not answer.** No condition of a release is in the tracker, so the release goes on, and no task changes state. The record keeps when the tracker answered and when it did not, without the words of the platform. `status` shows it. When the last good read is more than a day old, `status` still shows everything and ends with exit code 2. The next `reconcile` that reaches the tracker reads what was missing.
+
 **What it holds.** Keys, commits, digests, references and account ids; no name, address or message. On a public repository the record is public.
+
+## Who gets an item
+
+`emberdoor delivery assign <item> --rules <file> --role <role>` proposes one account and says why. The why is a rule that a person wrote in that file, or your own choice with `--to <account id>`. It writes nothing: you assign the item in the tracker.
+
+```json
+{
+  "format": 1,
+  "rules": [
+    {
+      "id": "api-owner",
+      "account": { "provider": "jira", "accountId": "557058:example" },
+      "component": "api",
+      "role": "backend",
+      "away": [{ "from": "2027-01-04", "to": "2027-01-08" }]
+    }
+  ]
+}
+```
+
+The first rule that fits is taken, in the order of the file. `away` holds the days that the person said they are away, both included. A key that is not in this example is refused, so no rule can look at how fast or how well somebody works. No report of the cycle gives a figure for each person.
+When no rule fits, or the rules name two people for one item, it proposes nobody and ends with exit code 1.
 
 ## What it will never do
 

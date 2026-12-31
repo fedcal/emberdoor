@@ -37,6 +37,7 @@ import { isItemKey, itemIn } from './ids.mjs';
 import { utcSeconds } from './text.mjs';
 import { askedOfNobody, cannotPromote, decisionsIn, weakestOf } from './decisions.mjs';
 import { counting, entries } from './history.mjs';
+import { fileOfRead, readNote } from './tracker-reads.mjs';
 import { pastFiles } from './past-files.mjs';
 import { createLook } from './contains.mjs';
 import { createTouched } from './touched.mjs';
@@ -225,7 +226,7 @@ function readRecord(record, tip, tenant, kernel) {
 }
 
 /** Compute and push; when another run was faster, read again and compute again. Never merge. */
-async function writeRecord({ record, tenant, fileOf: tenantAt, kernel, options, readFacts, review, seamsFor, actor, look, touched, now, readOnly, runsRead, usesLedger }, firstTip) {
+async function writeRecord({ record, tenant, fileOf: tenantAt, kernel, options, readFacts, review, seamsFor, actor, look, touched, now, readOnly, runsRead, trackerSaid, usesLedger }, firstTip) {
   let tip = firstTip;
   let pushes = 0;
   for (;;) {
@@ -236,13 +237,18 @@ async function writeRecord({ record, tenant, fileOf: tenantAt, kernel, options, 
     const results = await plan({ wanted, ledger, tenant, fileOf: tenantAt, readFacts, review, seams: seamsFor(ledger), actor, look, touched });
     const known = new Set((ledger.runs ?? []).map((r) => r.path));
     const runs = runsRead().map(({ environment, run }) => fileOfRun(entryOf(tenant, environment, run))).filter((f) => !known.has(f.path));
-    const wanting = [...results.flatMap((r) => [...r.added.map(fileOf), ...r.results.map(resultFileOf)]), ...runs];
+    const found = [...results.flatMap((r) => [...r.added.map(fileOf), ...r.results.map(resultFileOf)]), ...runs];
+    // A record that holds nothing yet, and gets nothing now, misses nothing.
+    const note = found.length || ledger.size ? readNote(tenant, ledger.reads ?? [], trackerSaid(), now) : null;
+    const wanting = [...found, ...(note ? [fileOfRead(note)] : [])];
     const files = wanting.length && !ledger.formatWritten ? [...wanting, fileOfFormat()] : wanting;
     const done = (outcome, reason, at = tip) => ({ outcome, reason, problems: [], results, tip: at, pushes, ledger });
     if (!files.length || readOnly) return done('ok', null);
     const commit = record.commit(tip, files);
     pushes += 1;
     const pushed = record.push(commit);
+    // The note alone is no reason to fail: whoever may only read the record still learns that nothing else had to be written.
+    if (!found.length && pushed !== 'pushed') return done('ok', null);
     if (pushed === 'denied' || (pushed !== 'pushed' && pushes >= PUSHES)) return done('could-not-measure', PUSH_REASON[pushed]);
     const after = record.refresh(now);
     if (pushed === 'pushed') return done('ok', null, commit);
@@ -400,7 +406,7 @@ export async function reconcile(ctx, given = {}) {
   const tenantAt = pastFiles({ record, head: from.commit, kernel: ctx.kernel });
   const look = createLook(git);
   const w = unusableTip(first, (tip) => readRecord(record, tip, tenant, ctx.kernel).ledger)
-    ?? await writeRecord({ record, tenant, fileOf: tenantAt, kernel: ctx.kernel, options, readFacts, review: createReview({ adapter: opened.adapter, tenant, file: from.file }), seamsFor: (ledger) => ctx.seams ?? proofs.seams(ledger), actor, look, touched: createTouched(git, look), now, readOnly: ctx.readOnly, runsRead: proofs.runsRead, usesLedger: (ledger) => { ledgerRead = ledger; } }, first.tip);
+    ?? await writeRecord({ record, tenant, fileOf: tenantAt, kernel: ctx.kernel, options, readFacts, review: createReview({ adapter: opened.adapter, tenant, file: from.file }), seamsFor: (ledger) => ctx.seams ?? proofs.seams(ledger), actor, look, touched: createTouched(git, look), now, readOnly: ctx.readOnly, runsRead: proofs.runsRead, trackerSaid: () => (tenant.tracker ? opened.adapter.trackerSaid?.() ?? null : null), usesLedger: (ledger) => { ledgerRead = ledger; } }, first.tip);
   const recorded = w.outcome === 'ok';
   ctx.inspect?.({ tenant, proofs, now, ledger: w.ledger ?? w.unusable ?? EMPTY, results: w.results });
   const subjects = [];

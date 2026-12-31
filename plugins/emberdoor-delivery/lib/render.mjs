@@ -159,10 +159,11 @@ const overlapLines = ({ overlaps, notCompared }) => [
   ...(notCompared.length ? [`Not compared, because this clone has not their commits: ${notCompared.map((t) => clean(t)).join(', ')}. Fetch, then ask again`, ''] : []),
 ];
 
+const trackerLines = (t) => (t ? [`Tracker: ${t.status} since ${t.since}, last good read ${t.lastGood ?? 'never'}`] : []);
 export function renderStatus(r) {
   // Every release ever rejected stays in the record: only the one that was asked for opens the text.
   const asked = r.releases.length === 1 && !r.tasks.length ? r.releases : [];
-  const out = [...rejectedLines(asked), EXPERIMENTAL, ...heading(r, 'Recorded state'), ...problemLines(r.problems, r.notice)];
+  const out = [...rejectedLines(asked), EXPERIMENTAL, ...heading(r, 'Recorded state'), ...trackerLines(r.tracker), ...problemLines(r.problems, r.notice)];
   for (const [title, list] of [['Tasks', r.tasks], ['Releases', r.releases]]) {
     if (!list.length) continue;
     out.push(title);

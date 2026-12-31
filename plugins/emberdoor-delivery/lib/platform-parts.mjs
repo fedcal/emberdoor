@@ -20,7 +20,8 @@
  * `tracker` may be { status, reason }: it could not even be asked. A tracker that does not answer changes no state of a
  * task, and holds nothing else up: no condition of a promotion is in it (REQ-DELIV-023). So the answer for a task is then
  * not `ok`, and still holds what the other two said, with `notRead: ['tracker']`. Without the code platform or the
- * pipeline there is nothing to judge, and the answer holds no facts.
+ * pipeline there is nothing to judge, and the answer holds no facts. `trackerSaid()` is `ok`, `could-not-measure`, or null while
+ * nobody asked: `reconcile` keeps it in the record (lib/tracker-reads.mjs).
  */
 const pick = (o, keys) => Object.fromEntries(keys.map((k) => [k, o[k]]));
 const CHANGES = ['branches', 'changes'];
@@ -32,8 +33,9 @@ const failed = ({ status, reason }) => ({ status, reason });
 const about = (answer, id, kind, part) => (answer.status !== 'ok' || answer.id === id ? answer
   : { status: 'could-not-measure', reason: `the ${part} ${answer.id === undefined ? `did not say which ${kind} its answer is about` : `answered about another ${kind}`}` });
 
-async function readTask({ tracker, forge, ci }, id) {
+async function readTask({ tracker, forge, ci }, id, heard) {
   const item = tracker.readItems ? about(await tracker.readItems(id), id, 'task', 'tracker') : failed(tracker);
+  heard(item.status);
   if (item.status === 'not-found') return item;
   const changes = about(await forge.readChanges(id), id, 'task', 'code platform');
   if (changes.status !== 'ok') return failed(changes);
@@ -54,8 +56,12 @@ async function readRelease({ forge, ci }, id) {
 
 export function joinParts(parts) {
   const { tracker, forge, ci } = parts;
+  // One question without an answer is enough: something of the tracker is missing then. `not-found` is an answer.
+  let said = null;
+  const heard = (status) => { said = ['ok', 'not-found'].includes(status) ? said ?? 'ok' : 'could-not-measure'; };
   return {
-    readTask: (id) => readTask(parts, id),
+    readTask: (id) => readTask(parts, id, heard),
+    trackerSaid: () => said,
     readRelease: (id) => readRelease(parts, id),
     ...(tracker.readItem ? { readItem: tracker.readItem } : {}),
     readCheck: forge.readCheck,

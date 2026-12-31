@@ -7,6 +7,7 @@
  *       and newer = the number of a format that this version does not know, or null: then nothing else was read (lib/record-format.mjs)
  *       and formatWritten, size = whether the format of this version is in it, and how many files it has
  *       and runs = [{ environment, run }], copies of what happened to an environment, which open nothing
+ *       and reads = [entry], when the tracker answered and when it did not (lib/tracker-reads.mjs)
  *   fileOf(step), resultFileOf(entry) -> { path, bytes }
  *
  * Layout: tasks/<item>/<seq>.json and releases/<id>/<seq>.json, one step a file. Beside them, in
@@ -22,6 +23,7 @@ import { counting, isHeld, isReassigned, isReconciled, keptBy } from './history.
 import { entryBytes, entryId, problemInEntry } from './results.mjs';
 import { placeOfEvidence, problemInEvidence } from './receipt-evidence.mjs';
 import { placeOfRun, problemInRunEntry } from './environment-runs.mjs';
+import { isReadFile, problemInRead } from './tracker-reads.mjs';
 import { formatIn, isFormatFile } from './record-format.mjs';
 import { caseTwin, isItemKey } from './ids.mjs';
 import { clean } from './text.mjs';
@@ -106,13 +108,14 @@ function chain(entries, where) {
 export function readLedger(files, { tenant, kernel }) {
   const format = formatIn(files);
   const about = { newer: format.newer, formatWritten: format.written, size: files.size };
-  if (format.newer) return { ...about, subjects: { task: new Map(), release: new Map() }, results: { task: new Map(), release: new Map() }, evidence: new Map(), runs: [], problems: [] };
+  if (format.newer) return { ...about, subjects: { task: new Map(), release: new Map() }, results: { task: new Map(), release: new Map() }, evidence: new Map(), runs: [], reads: [], problems: [] };
   const { schema, dir } = kernel.loadSchema('delivery-step.v1');
   const problems = [...format.problems];
   const found = { task: new Map(), release: new Map() };
   const results = { task: new Map(), release: new Map() };
   const evidence = new Map();
   const runs = [];
+  const reads = [];
   for (const [file, content] of files) {
     if (isFormatFile(file)) continue;
     const proof = placeOfEvidence(file);
@@ -125,6 +128,12 @@ export function readLedger(files, { tenant, kernel }) {
       const { value: entry, problem } = readJson(content);
       const wrong = problem ?? problemInRunEntry(entry, file, content.bytes, { tenant });
       if (wrong) problems.push({ path: file, message: wrong }); else runs.push({ path: file, ...entry });
+      continue;
+    }
+    if (isReadFile(file)) {
+      const { value: entry, problem } = readJson(content);
+      const wrong = problem ?? problemInRead(entry, file, content.bytes, { tenant });
+      if (wrong) problems.push({ path: file, message: wrong }); else reads.push(entry);
       continue;
     }
     const place = placeOf(file);
@@ -147,5 +156,5 @@ export function readLedger(files, { tenant, kernel }) {
       subjects[kind].set(id, c.steps);
     }
   }
-  return { ...about, subjects, results, evidence, runs, problems: [...problems].sort((a, b) => (a.path < b.path ? -1 : 1)) };
+  return { ...about, subjects, results, evidence, runs, reads, problems: [...problems].sort((a, b) => (a.path < b.path ? -1 : 1)) };
 }

@@ -23,8 +23,8 @@ const ctx = (root) => c.p.ctx(root, { seams: undefined, now: () => Date.parse(at
 const picks = (root, options = {}) => pick(ctx(root), { key: ITEM, ...options });
 async function command(root, args) {
   const lines = [];
-  const { env, http } = ctx(root);
-  const code = await run(args, { root, kernel, env, http, out: (s) => lines.push(s), errOut: () => {} });
+  const { env, http, now } = ctx(root);
+  const code = await run(args, { root, kernel, env, http, now, out: (s) => lines.push(s), errOut: () => {} });
   return { code, out: lines.join('\n') };
 }
 /** The first person picks it, works, and pushes one of two commits. Then the tracker gives it to the second one. */

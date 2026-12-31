@@ -54,7 +54,8 @@ describe('events', () => {
     assert.equal(plain.record['releases/r-7/7.json'].to, 'live');
     const count = (re) => Object.keys(plain.record).filter((f) => re.test(f)).length;
     assert.deepEqual([/^tasks\/ORD-142\/\d/, /^tasks\/ORD-142\/results/, /^releases\/r-7\/\d/, /^releases\/r-7\/results/].map(count), [12, 5, 7, 4]);
-    assert.equal(Object.keys(plain.record).length, 29);
+    assert.equal(count(/^reads\/tracker\//), 1, 'the tracker answered: said once, and not at every run');
+    assert.equal(Object.keys(plain.record).length, 30);
   });
 
   test('every event twice (-018): the same record, and the check is not written twice', async () => {
@@ -94,7 +95,7 @@ describe('a run killed at each write (-020)', () => {
     assert.equal(whole.status, 0, whole.stderr);
     const { writes } = JSON.parse(whole.stdout);
     const wanted = lasting(p.record());
-    assert.equal(Object.keys(wanted).length, 15, '9 steps, 5 results and the format');
+    assert.equal(Object.keys(wanted).length, 16, '9 steps, 5 results, the note that the tracker answered, and the format');
     assert.ok(writes >= 6, `${writes} writes`);
     await p.close();
 
@@ -119,7 +120,7 @@ describe('a run killed at each write (-020)', () => {
     const lost = changedPart(ctx.http.adapters.facts, 'forge', 'github', (a) => ({ ...a, writeCheck: async () => { throw new Error('killed'); } }));
     await assert.rejects(reconcile({ ...ctx, http: { ...ctx.http, adapters: { facts: lost } } }, { task: 'ORD-142' }), /killed/);
     const record = p.record();
-    assert.equal(Object.keys(record).length, 15);
+    assert.equal(Object.keys(record).length, 16);
     assert.deepEqual(p.state.checks, {});
     const r = await reconcile(p.ctx(root), { task: 'ORD-142' });
     assert.deepEqual([r.exitCode, r.subjects[0].check, r.subjects[0].added], [0, 'written', []]);

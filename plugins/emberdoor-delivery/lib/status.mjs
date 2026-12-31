@@ -2,11 +2,13 @@
  * `emberdoor delivery status [<item or release>] [--fetch]` (REQ-DELIV-016, -054): what the record holds.
  * Offline unless --fetch. It shows the recorded state; `reconcile` is what asks the platforms again.
  *
- * Exit: 0 shown; 1 the record has a problem, or it does not hold what was asked; 2 no record here.
+ * Exit: 0 shown; 1 the record has a problem, or it does not hold what was asked; 2 no record here, or the tracker was last read
+ * well more than a day ago (REQ-DELIV-023): what the record holds is shown all the same.
  */
 import { RECORD_BRANCH } from './record-git.mjs';
 import { nearEnd } from './record-format.mjs';
 import { openLedger } from './verify-ledger.mjs';
+import { summaryOf } from './tracker-reads.mjs';
 import { waitsFor } from './states.mjs';
 import { stateLabel } from './labels.mjs';
 import { linkFor } from './links.mjs';
@@ -76,8 +78,10 @@ function overlapPart({ ledger, git }, key) {
   return { overlaps: overlapsOf(changes).filter((o) => o.tasks.some(mine)).map((o) => ({ ...o, files: o.files.map((f) => clean(f, 500)) })), notCompared: notCompared.filter(mine) };
 }
 
+const staleWords = ({ lastGood }) => `${lastGood ? `the tracker was last read well at ${lastGood}, more than a day ago` : 'the tracker was never read well'}: who has an item, and its state there, can have changed. Run emberdoor delivery reconcile`;
+
 export function status(ctx, { key = null, ...options } = {}) {
-  const base = { command: 'status', format: 1, tenant: null, record: { branch: RECORD_BRANCH, tip: null, fetchedAt: null }, problems: [], notice: null, tasks: [], releases: [], overlaps: [], notCompared: [] };
+  const base = { command: 'status', format: 1, tenant: null, record: { branch: RECORD_BRANCH, tip: null, fetchedAt: null }, problems: [], notice: null, tracker: null, tasks: [], releases: [], overlaps: [], notCompared: [] };
   const o = openLedger(ctx, options);
   if (o.problem) return { ...base, ...o.problem, verdict: 'could-not-measure' };
   const now = ctx.now?.() ?? Date.now();
@@ -86,7 +90,9 @@ export function status(ctx, { key = null, ...options } = {}) {
     .sort((a, b) => (a.since < b.since ? 1 : a.since > b.since ? -1 : a.id < b.id ? -1 : 1));
   const problems = [...(o.rewritten ? [{ path: RECORD_BRANCH, message: 'the branch was rewritten or removed since this clone last read it' }] : []), ...o.ledger.problems]
     .map((p) => ({ path: clean(p.path), message: p.message }));
-  const report = { ...base, tenant: o.tenant.tenant, record: { branch: RECORD_BRANCH, tip: o.tip, fetchedAt: o.fetchedAt }, problems, notice: nearEnd(o.ledger.size), tasks: list('task'), releases: list('release'), ...overlapPart(o, key) };
+  const report = { ...base, tenant: o.tenant.tenant, record: { branch: RECORD_BRANCH, tip: o.tip, fetchedAt: o.fetchedAt }, problems, notice: nearEnd(o.ledger.size), tracker: o.tenant.tracker ? summaryOf(o.ledger.reads, now) : null, tasks: list('task'), releases: list('release'), ...overlapPart(o, key) };
   if (key !== null && !report.tasks.length && !report.releases.length) return { ...report, verdict: 'unknown', exitCode: 1, reason: `the record holds no task and no release called ${clean(key)}` };
-  return problems.length ? { ...report, verdict: 'findings', exitCode: 1, reason: null } : { ...report, verdict: 'shown', exitCode: 0, reason: null };
+  if (problems.length) return { ...report, verdict: 'findings', exitCode: 1, reason: null };
+  if (report.tracker?.stale) return { ...report, verdict: 'could-not-measure', exitCode: 2, reason: staleWords(report.tracker) };
+  return { ...report, verdict: 'shown', exitCode: 0, reason: null };
 }

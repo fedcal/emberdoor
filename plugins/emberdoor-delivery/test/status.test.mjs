@@ -56,7 +56,8 @@ describe('status', () => {
     const r = emberdoorJson(dir, ['status']);
     assert.deepEqual([r.status, r.data.verdict], [2, 'could-not-measure'], r.all);
     const f = emberdoorJson(dir, ['status', '--fetch'], { env: p.home() });
-    assert.equal(f.status, 0, f.all);
+    // The clock of the process is the real one, and the fixture read its tracker days before: the record is shown, and that is said (-023).
+    assert.deepEqual([f.status, f.data.verdict, /the tracker was last read well at/.test(f.data.reason)], [2, 'could-not-measure', true], f.all);
     assert.equal(f.data.tasks.length, 2);
   });
 

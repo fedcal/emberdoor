@@ -325,7 +325,31 @@ Scrivi `"branch"` se rilasci da un branch, e mantieni le altre impostazioni del 
 
 Limita anche chi può creare quei tag: chi ne crea uno sceglie il commit.
 
+**Quando il tracker non risponde.** Nessuna condizione di un rilascio sta nel tracker, quindi il rilascio va avanti e nessuna attività cambia stato. Il registro conserva quando il tracker ha risposto e quando no, senza le parole della piattaforma. `status` lo mostra. Se l'ultima lettura riuscita ha più di un giorno, `status` mostra comunque tutto e termina con codice di uscita 2. Il primo `reconcile` che raggiunge il tracker legge ciò che mancava.
+
 **Che cosa contiene.** Chiavi, commit, digest, riferimenti e id di account; nessun nome, indirizzo o messaggio. Su un repository pubblico il registro è pubblico.
+
+## A chi va un ticket
+
+`emberdoor delivery assign <ticket> --rules <file> --role <ruolo>` propone un account e dice perché. Il perché è una regola che una persona ha scritto in quel file, oppure la tua scelta, con `--to <id dell'account>`. Non scrive nulla: il ticket lo assegni tu nel tracker.
+
+```json
+{
+  "format": 1,
+  "rules": [
+    {
+      "id": "api-owner",
+      "account": { "provider": "jira", "accountId": "557058:example" },
+      "component": "api",
+      "role": "backend",
+      "away": [{ "from": "2027-01-04", "to": "2027-01-08" }]
+    }
+  ]
+}
+```
+
+Vale la prima regola adatta, nell'ordine del file. `away` contiene i giorni in cui la persona ha detto di essere assente, estremi compresi. Una chiave che non è in questo esempio viene rifiutata, quindi nessuna regola può guardare quanto velocemente o quanto bene lavora qualcuno. Nessun rapporto del ciclo dà una cifra per persona.
+Se nessuna regola è adatta, o se le regole indicano due persone per lo stesso ticket, non propone nessuno e termina con codice di uscita 1.
 
 ## Che cosa non farà mai
 

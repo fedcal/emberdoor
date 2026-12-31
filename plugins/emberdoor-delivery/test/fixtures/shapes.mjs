@@ -83,6 +83,7 @@ const release = {
 };
 const status = {
   command: oneOf('status'), format: oneOf(1), experimental: oneOf(true), tenant: or(text), record, problems: [{ path: text, message: text }], notice: or(text),
+  tracker: or({ status: oneOf('ok', 'could-not-measure'), since: time, lastGood: or(time), stale: yesNo }),
   tasks: [task], releases: [release], overlaps: [{ tasks: [text], files: [text] }], notCompared: [text],
   verdict: oneOf('shown', 'findings', 'unknown', 'could-not-measure'), exitCode: number, reason: or(text),
 };

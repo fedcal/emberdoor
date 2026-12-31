@@ -28,7 +28,7 @@ const newer = () => {
  * What a record of each format looks like: the contract of a step, the moves, and the places and fields of the files of a whole cycle.
  * When this fails, the shape has changed. Raise RECORD_FORMAT and add a line. A line changes only while no release has shipped its number.
  */
-const SHAPES = { 1: '7b5f3a2825efc6efdbbb1073553f9f031546a9eb7c934f6d4abb81beaee0cb35' };
+const SHAPES = { 1: '0f0f1732f78931d269bcede1f9ff532f66a9197293a4a0cc7da2c880da6d2685' };
 const withoutWords = (x) => (Array.isArray(x) ? x.map(withoutWords) : x && typeof x === 'object' ? Object.fromEntries(Object.keys(x).sort().filter((k) => k !== 'description' || typeof x[k] !== 'string').map((k) => [k, withoutWords(x[k])])) : x);
 const fieldsOf = (x, at = '') => (Array.isArray(x) ? x.flatMap((y) => fieldsOf(y, `${at}[]`)) : x && typeof x === 'object' ? Object.keys(x).flatMap((k) => fieldsOf(x[k], `${at}.${k}`)) : [at]);
 const placeOf = (file) => file.replace(/[0-9a-f]{40,64}/g, '<hash>').replace(/^(tasks|releases)\/[^/]+/, '$1/<id>').replace(/\d+(?=\.json$)/, '<n>');

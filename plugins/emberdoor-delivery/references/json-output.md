@@ -142,6 +142,9 @@ names the project gave them: do not expect a fixed list.
 `verdict` is `shown`, `findings`, `unknown` (the item asked for is not in the record) or `could-not-measure`.
 `overlaps[]` is `{ tasks: [a, b], files[] }`: two open tasks that change the same files. `notCompared[]` names the open tasks whose commits
 this clone has not: say so, because nothing is known about their files.
+`tracker` is `{ status, since, lastGood, stale }`, or null when the project has no tracker or none was ever asked. `status` is `ok` or `could-not-measure`: how the
+tracker answered the last run that asked it, and `since` when that began. `lastGood` is the last good read, or null. A tracker that does not answer moves no task and holds up no
+release. With `stale` true the last good read is more than a day old, or there was none: then `verdict` is `could-not-measure` (2), and everything else is filled in all the same.
 `tasks[]` and `releases[]` hold:
 
 | Field | Type | Meaning |
@@ -326,6 +329,19 @@ It searches what was built for the addresses of the environments. `verdict` is `
 | `reason` | string or null | why it could not be measured |
 
 An address that the program puts together from pieces is not seen.
+
+## `assign`
+
+| Field | Type | Meaning |
+|---|---|---|
+| `item`, `role`, `rules` | string or null | the item, and what was given with `--role` and `--rules` |
+| `components` | list of string | the components of the item, as ids of the delivery file. Empty with `--to` |
+| `proposed` | `{ provider, accountId }` or null | the account. Nothing was written, and whether it can be assigned in the tracker was not asked |
+| `because` | `{ kind, rule, component, role }` or null | `rule`: the id of the rule, and what it names. `choice`: the person who ran the command chose, and the other three are null |
+| `passedOver` | list of `{ rule, from, to }` | rules that fit, whose person is away on this day as the file says |
+| `verdict` | `proposed` (0), `nobody` (1) or `could-not-measure` (2) | `nobody`: no rule fits, or the rules name more than one person |
+
+There is no figure about a person here or in any other answer.
 
 ## `pick`
 
