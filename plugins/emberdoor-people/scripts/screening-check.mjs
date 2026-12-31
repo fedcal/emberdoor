@@ -4,8 +4,8 @@
  *
  *   node screening-check.mjs <file or folder> [...] [--root <dir>] [--json]
  *
- * A file is named when it speaks of hiring, and a passage of it puts applicants and a word such as rank, score,
- * shortlist or reject together. With --json, `signals` holds one signal.v1 addressed to emberdoor-legal: what was seen
+ * A file is named when a passage of it puts applicants and a word such as rank, score, compare, best or reject together. A
+ * file name that may be an applicant's ("CV Name Surname.txt") is not printed: its place in the list is. With --json, `signals` holds one signal.v1 addressed to emberdoor-legal: what was seen
  * and a question. It never says whether the use is allowed. Regulation (EU) 2024/1689, Annex III, point 4(a) names systems
  * used to filter applications and evaluate candidates; what follows from that is for the owner of the question.
  *
@@ -24,19 +24,37 @@ const TEXT = /\.(md|mdx|txt|prompt|py|js|mjs|cjs|ts|tsx|jsx|java|rb|go|php|sql|j
 const SKIP = new Set(['node_modules', '.git', 'dist', 'build', '.venv', 'vendor']);
 const MAX_FILES = 5000;
 const NEAR = 160;
-const HIRING = /\b(?:hiring|recruit\w*|job (?:ad|posting|application|description|opening)s?|vacanc(?:y|ies)|CVs?|r[ée]sum[ée]s|curricul(?:um|a)|applicants?|assunzion\w+|colloqui\w*|selezione del personale)\b/i;
-const PEOPLE = /\b(?:candidates?|applicants?|CVs?|r[ée]sum[ée]s|curricul(?:um|a)|candidat[oiae])\b/gi;
-const RANKS = /\b(?:rank(?:s|ed|ing)?|scor(?:e|es|ed|ing)|rat(?:e|es|ed|ing)|shortlist\w*|reject\w*|filter(?:s|ed|ing)?|sort(?:s|ed|ing)?|(?:best|top|strongest|weakest) (?:\d+ )?(?:candidate|applicant|CV)s?|classific\w+|punteggi\w*|graduatori\w+|ordina\w*|scart\w+|preselezion\w+)\b/gi;
-const NEGATED = /\b(?:do not|don't|never|must not|cannot|not to|no|non|mai|senza)\s+(?:\w+\s+){0,3}$/i;
+/** Words that are about applicants wherever they stand. `candidate` and a lower-case `cv` also belong to search, builds, votes and statistics. */
+const HIRING = /\b(?:hiring|hire|recruit\w*|job (?:ad|posting|application|description|opening)s?|vacanc(?:y|ies)|r[ée]sum[ée]s|r[ée]sumé|curricul(?:um|a)|applicants?|interviews?|role|assun\w+|assum\w+|colloqui\w*|selezione del personale)\b/i;
+const HIRING_CV = /\bCVs?\b/;
+const ELSEWHERE = /retriev|re-?rank|embedding|\bquer(?:y|ies)\b|release candidate|build date|vector|cross.?val|sklearn|open ?cv\b|\bcv2\b|election|elector|\bvot(?:es?|ed|ing|ers?)\b|president|elezion|elettor/i;
+const PEOPLE = /(?:\b(?:candidates?|applicants?|CVs?|r[ée]sum[ée]s|curricul(?:um|a)|candidat[oiae])\b|\br[ée]sumé(?!\p{L}))/giu;
+const RANKS = /\b(?:rank(?:s|ed|ing|ings)?|scor(?:e|es|ed|ing)|rat(?:e|es|ed|ing)|grad(?:e|es|ed|ing)|marks? (?:from|out of|between|of) \d+|compar(?:e|es|ed|ing|ison)|evaluat\w+|assess\w*|shortlist\w*|reject\w*|filter(?:s|ed|ing)?|sort(?:s|ed|ing)?|best(?! practices?)|worst|strongest|weakest|top \d+|top (?:candidate|applicant|CV)s?|who to hire|classific\w+|punteggi\w*|graduatori\w+|ordina\w*|in ordine|scart\w+|preselezion\w+|valut\w+|confront\w+|vot[oi] da|miglior\w*|peggior\w*|chi assumere)\b/gi;
+const NEGATED = /\b(?:do not|don['\u2019]t|never|must not|cannot|not to|no|non|mai|senza)\s+(?:\p{L}+\s+){0,3}$/iu;
+/** candidateScore and score_candidate are two words each. Lines stay where they are. */
+const words = (text) => text.replace(/(\p{Ll})(\p{Lu})/gu, '$1 $2').replace(/_/g, ' ');
 
 /** The lines where applicants and a ranking word stand together. Only the word is kept: the line may name a person. */
-export function rankingLines(text) {
-  if (!HIRING.test(text)) return [];
+export function rankingLines(source) {
+  const text = words(source);
+  if (ELSEWHERE.test(text) && !HIRING.test(text) && !HIRING_CV.test(text)) return [];
   const people = [...text.matchAll(PEOPLE)].map((m) => m.index);
-  const hits = [...text.matchAll(RANKS)].filter((m) => people.some((p) => Math.abs(p - m.index) <= NEAR) && !NEGATED.test(text.slice(Math.max(0, m.index - 40), m.index)));
-  const words = new Map();
-  for (const m of hits) { const n = text.slice(0, m.index).split(/\r?\n/).length; words.set(n, [...(words.get(n) ?? []), m[0].toLowerCase()]); }
-  return [...words].map(([line, found]) => ({ line, text: [...new Set(found)].join(', ') }));
+  const hits = [...text.matchAll(RANKS)].filter((m) => people.some((p) => Math.abs(p - m.index) <= NEAR) && !NEGATED.test(text.slice(Math.max(0, m.index - 60), m.index)));
+  const byLine = new Map();
+  for (const m of hits) { const n = text.slice(0, m.index).split(/\r?\n/).length; byLine.set(n, [...(byLine.get(n) ?? []), m[0].toLowerCase()]); }
+  return [...byLine].map(([line, found]) => ({ line, text: [...new Set(found)].join(', ') }));
+}
+
+/** A part of a path that may be an applicant's name: a CV, two capitalised words, or words with spaces between. */
+const TWO_NAMES = /\p{Lu}\p{Ll}+[-_.]?\p{Lu}\p{Ll}+/u;
+const CODE = /\.(?:py|js|mjs|cjs|ts|tsx|jsx|java|rb|go|php|sql|sh)$/i;
+function place(file, i, total) {
+  const parts = file.split(path.sep);
+  const own = (s) => /\s/.test(s) || /(?<!\p{L})(?:cv|curriculum|r[ée]sum[ée])[-_ .]+\p{L}|\p{L}[-_ .]+(?:cv|curriculum|r[ée]sum[ée])(?!\p{L})/iu.test(s) || TWO_NAMES.test(s);
+  return parts.map((s, n) => {
+    if (CODE.test(s) || !own(s.replace(/\.\w+$/, ''))) return s;
+    return n === parts.length - 1 ? `(name not printed, file ${i + 1} of ${total} in name order)` : '(name not printed)';
+  }).join('/');
 }
 
 function* walk(root, rel) {
@@ -70,11 +88,12 @@ function main(argv) {
   if (!files.length && targets.length) check.unmeasured('there is no text file to read there');
   if (files.length > MAX_FILES) check.unmeasured(`more than ${MAX_FILES} files: name a smaller folder`);
   let withText = 0;
-  const places = files.slice(0, MAX_FILES).flatMap((file) => {
+  const places = files.slice(0, MAX_FILES).flatMap((file, i) => {
     const read = projectText(root, file);
-    if (read.error && !/is empty$/.test(read.error)) check.unmeasured(read.error);
+    const shown = place(file, i, files.length);
+    if (read.error && !/is empty$/.test(read.error)) check.unmeasured(read.error.replace(file, shown));
     if (read.text) withText += 1;
-    return rankingLines(read.text ?? '').map((l) => ({ file: file.split(path.sep).join('/'), ...l }));
+    return rankingLines(read.text ?? '').map((l) => ({ file: shown, ...l }));
   });
   for (const p of places) check.find('ranks-applicants', `${p.file}:${p.line}: ${p.text}`);
   if (files.length && !withText) check.unmeasured('every file there is empty or could not be read');
