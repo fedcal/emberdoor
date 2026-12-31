@@ -58,4 +58,5 @@ The person logs in with the key in a second window before closing the first, and
 ## What this does not do
 
 It creates no server and changes none. No image was started with the template while this skill was written: try it on a
-server you can delete. It does not see the provider's own firewall, and it does not harden an application.
+server you can delete. A `systemctl start` of a service that no
+file defines passes: it can only come from a package, and what it does is not checked. It does not see the provider's own firewall, and it does not harden an application.

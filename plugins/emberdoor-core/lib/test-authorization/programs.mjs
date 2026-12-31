@@ -42,7 +42,6 @@ export function programProblems(doc) {
       }
       if (!READS.includes(p.reads)) out.push(`${p.names[0]} does not say where its targets stand`);
       if (p.reads === 'option' && !p.to?.length) out.push(`${p.names[0]}: "option" needs the options of "to"`);
-      if (p.heavier && (!CATEGORIES.includes(p.heavier.as) || ![p.heavier.tags, p.heavier.always, p.heavier.harmless].every((l) => l?.length))) out.push(`${p.names[0]}: "heavier" needs a kind of test, its options and the harmless tags`);
       if (p.another && !(p.another.first?.length && p.another.unless?.length)) out.push(`${p.names[0]}: "another" needs its first words and the options that rule it out`);
       const options = LISTS.flatMap((k) => p[k] ?? []);
       for (const o of [...options, ...(p.glued ?? []), ...(p.secret ?? []), ...(p.scripts ? [p.scripts.option] : [])]) if (!/^-{1,2}[A-Za-z0-9][\w-]*$/.test(o)) out.push(`${p.names[0]}: ${JSON.stringify(o)} is not an option`);
@@ -56,6 +55,6 @@ export function programProblems(doc) {
 export function loadPrograms(doc = readFile()) {
   const problems = programProblems(doc);
   if (problems.length) throw new Error(`the list of programs cannot be used: ${problems[0]}`);
-  const none = { dashes: 'exact', scripts: null, heavier: null, another: null, takes: [], alone: [], glued: [], secret: [], to: [], from: [], skip: [] };
+  const none = { dashes: 'exact', scripts: null, another: null, takes: [], alone: [], glued: [], secret: [], to: [], from: [], skip: [] };
   return new Map(Object.entries(doc.categories).flatMap(([category, { programs }]) => programs.flatMap(({ names, ...spec }) => names.map((name) => [name, { ...none, ...spec, name, category, ordinary: (doc.ordinary ?? []).includes(name) }]))));
 }

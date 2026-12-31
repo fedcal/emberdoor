@@ -166,6 +166,7 @@ This plugin registers no hooks.
 
 Two more checks read files only. `/emberdoor-infra:prepare-first-boot` starts from a first-boot file for a rented server and checks the
 order of its steps. `/emberdoor-infra:audit-windows-policy` compares the saved policy of a Windows server with your own list, and finds
-the old LAPS. No server was started with that file and no real Windows export has been read yet.
+the old LAPS. No server was started with that file and no real Windows export has been read yet. A first-boot step that starts a service with
+`systemctl` passes also when no file defines that service: it can only come from a package, and what it does is not checked.
 
 Not there yet: the rest of Active Directory, and a role agent.

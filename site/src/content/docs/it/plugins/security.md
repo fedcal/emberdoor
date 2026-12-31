@@ -228,14 +228,17 @@ posto di una password, di un cookie, di un'intestazione o di un valore in un ind
 Giudica ciò che un comando esegue, non ciò che nomina:
 
 1. Trova il programma avviato davvero, dietro gli intermediari che conosce, come `sudo`, `timeout`, `docker run` o `npx`.
-2. Un testo passato a qualcosa che lo esegue, come `sh -c`, `ssh host "…"` o una pipe verso una shell, è letto allo stesso modo. Una variabile è
+2. Un testo passato a qualcosa che lo esegue, come `sh -c`, `ssh host "…"` o una pipe verso una shell, è letto allo stesso modo. Lo è
+   anche l'input di una shell o di un interprete aperti senza un comando, pure da `sudo -s`, `su`, `wsl`, `docker run -i` o `ssh host`. Una variabile è
    letta quando lo stesso comando le dà il valore una volta sola. Un testo che non si può leggere è rifiutato se il comando nomina un programma
    di test.
 3. Un nome che è solo un file, un argomento o un testo non è un motivo per rifiutare: `pytest -k nmap -x` e `npx eslint src/nmap --fix` passano.
 
 Per un programma di test, ciò che il gate non riesce a leggere è rifiutato: un'opzione che non conosce, una variabile, bersagli presi da un file,
-uno script di `nmap` fuori dal suo breve elenco, e un'esecuzione dopo `sleep`, `at` o `watch`. I modelli di `nuclei` scelti a mano chiedono un
-permesso per `exploitation`.
+uno script di `nmap` fuori dal suo breve elenco, e un'esecuzione dopo `sleep`, `at` o `watch`. Ogni
+esecuzione di `nuclei` chiede un permesso per `exploitation`, qualunque cosa selezioni: la sua documentazione, letta il 31 dicembre 2026
+([esecuzione](https://docs.projectdiscovery.io/opensource/nuclei/running), [FAQ](https://docs.projectdiscovery.io/opensource/nuclei/faq)), non definisce innocuo
+nessun tag, livello di gravità o cartella di modelli.
 
 Non ha eccezioni, e `enforcement` non lo cambia. Per un laboratorio di esercizio su una rete isolata, scrivi
 `"testAuthorizationGate": {"disabled": true, "reason": "…", "since": "AAAA-MM-GG"}` in `.emberdoor/config.json`: ogni esecuzione è allora registrata con

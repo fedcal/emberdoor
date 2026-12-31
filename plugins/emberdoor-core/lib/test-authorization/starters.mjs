@@ -16,32 +16,49 @@ import { plainName } from './programs.mjs';
  * `takes`: options with a value, `takes2` with two. `at`: the words that must come first, or it starts nothing. `may`: words that
  * may come first. `skip`: words before the command. `split`: the option whose value is the command. `asks`: a first word that only
  * asks. `packages`: the command is a package. `after`: the command stands only behind this word. `late`: it may begin later.
+ * `place`: a word alone is the name of a place, and the command may stand behind "--". `idle`: with no command it opens nothing. `whole`: every
+ * option with a value is in `takes`. `home`: "~" is a folder to start in.
+ * Every other one than `idle` opens a shell when it is given no command, and that shell runs its input: command-runs.mjs, opened().
  */
 const WRAP = {
-  sudo: { takes: '-u -g -h -p -C -T -D -R -r -t -U --user --group --host --chdir' }, doas: { takes: '-u -C' }, env: { takes: '-u -C --unset --chdir', split: '-S' },
+  sudo: { takes: '-u -g -h -p -C -T -D -R -r -t -U --user --group --host --chdir' }, doas: { takes: '-u -C' }, env: { idle: true, takes: '-u -C --unset --chdir', split: '-S' },
   nice: { takes: '-n' }, ionice: { takes: '-c -n -p' }, timeout: { takes: '-s -k --signal --kill-after', skip: 1 }, gtimeout: { takes: '-s -k', skip: 1 },
   stdbuf: { takes: '-i -o -e' }, watch: { takes: '-n -d', late: true }, strace: { takes: '-e -o -p -s -u -E' }, ltrace: { takes: '-e -o -p -s -u' }, dtruss: { takes: '-n -p' }, flock: { takes: '-w -E', skip: 1 },
-  nohup: {}, setsid: {}, time: { takes: '-o -f' }, command: { asks: /^-[a-zA-Z]*[vV]/ }, builtin: {}, exec: { takes: '-a' }, unbuffer: {}, torsocks: {}, torify: {}, tsocks: {}, busybox: {}, caffeinate: { takes: '-t -w' },
-  proxychains: { takes: '-f' }, proxychains4: { takes: '-f' }, runuser: { takes: '-u -g -G' }, chronic: {}, script: { takes: '-c', skip: 1 }, unshare: {}, nsenter: { takes: '-t' }, chroot: { skip: 1 }, faketime: { takes: '-f', skip: 1 },
+  nohup: {}, setsid: {}, time: { takes: '-o -f' }, command: { asks: /^-[a-zA-Z]*[vV]/ }, builtin: {}, exec: { idle: true, takes: '-a' }, unbuffer: {}, torsocks: {}, torify: {}, tsocks: {}, busybox: {}, caffeinate: { takes: '-t -w' },
+  proxychains: { takes: '-f' }, proxychains4: { takes: '-f' }, runuser: { takes: '-u -g -G' }, chronic: {}, script: { takes: '-c -t -T -m -I -O -B -o -E', skip: 1, whole: true }, unshare: {}, nsenter: { takes: '-t -S -G --target --setuid --setgid' }, chroot: { skip: 1 }, faketime: { takes: '-f', skip: 1 },
   noglob: {}, nocorrect: {}, arch: {}, pkexec: { takes: '--user' }, taskset: { skip: 1 }, firejail: {}, proot: { takes: '-r -b -w -q' }, setpriv: { takes: '--reuid --regid --groups --inh-caps --bounding-set' },
   bwrap: { takes: '--unsetenv --dev --proc --tmpfs --dir --chdir --uid --gid --hostname --remount-ro --cap-add --cap-drop', takes2: '--bind --ro-bind --dev-bind --bind-try --ro-bind-try --symlink --setenv --file' },
   'systemd-run': { takes: '-u -p -E -M -H --unit --property --setenv --uid --gid --slice --machine --host --description', lateWhen: /^--(?:on-|timer-property)/ }, launchctl: { at: 'submit', takes: '-l -p -o -e' },
-  wsl: { takes: '-d -u --distribution --user --cd --shell-type' }, npx: { takes: '-p --package -c --call', packages: true }, bunx: { packages: true }, uvx: { takes: '--from --with -p' }, pipx: { at: 'run' }, 'start-process': { takes: '-WorkingDirectory -Verb -WindowStyle' }, saps: {}, start: {},
+  lima: {}, wsl: { home: true, takes: '-d -u --distribution --user --cd --shell-type' }, npx: { takes: '-p --package -c --call', packages: true }, bunx: { packages: true }, uvx: { takes: '--from --with -p' }, pipx: { at: 'run' }, 'start-process': { takes: '-WorkingDirectory -Verb -WindowStyle' }, saps: {}, start: {},
   npm: { at: 'exec|x', packages: true, takes: '-p --package -c --call' }, pnpm: { may: 'exec|dlx|x|run', packages: true, takes: '-C --dir --filter' }, yarn: { may: 'exec|dlx|run', packages: true, takes: '--cwd' }, bun: { at: 'x', packages: true },
-  uv: { at: 'run', takes: '--python -p --with --extra --group --project --directory --env-file' }, poetry: { at: 'run' }, pipenv: { at: 'run' }, pdm: { at: 'run' }, hatch: { at: 'run' }, rye: { at: 'run' }, conda: { at: 'run', takes: '-n -p --name --prefix --cwd' }, mamba: { at: 'run', takes: '-n -p' },
+  uv: { at: 'run', takes: '--python -p --with --extra --group --project --directory --env-file' }, poetry: { at: 'run|shell' }, pipenv: { at: 'run|shell' }, pdm: { at: 'run' }, hatch: { at: 'run' }, rye: { at: 'run' }, conda: { at: 'run', takes: '-n -p --name --prefix --cwd' }, mamba: { at: 'run', takes: '-n -p' },
   bundle: { at: 'exec' }, composer: { at: 'exec' }, snap: { at: 'run' }, flatpak: { at: 'run' }, mise: { at: 'exec|x' }, asdf: { at: 'exec' }, direnv: { at: 'exec', skip: 1 }, rbenv: { at: 'exec' }, pyenv: { at: 'exec' }, op: { at: 'run' }, doppler: { at: 'run' }, 'aws-vault': { at: 'exec', skip: 1 },
-  lxc: { at: 'exec', skip: 1 }, incus: { at: 'exec', skip: 1 }, 'lxc-attach': { takes: '-n --name' }, distrobox: { at: 'enter', takes: '-n --name', skip: 1 }, toolbox: { at: 'run', takes: '-c --container' }, ctr: { at: 'run', skip: 2 }, limactl: { at: 'shell', skip: 1 }, multipass: { at: 'exec', skip: 1 }, orb: { takes: '-m -u' },
-  sshpass: { takes: '-p -f -d -P' }, mosh: { after: '--' }, minikube: { at: 'ssh', after: '--' }, colima: { at: 'ssh', after: '--' }, machinectl: { at: 'shell', skip: 1 }, 'systemd-nspawn': { takes: '-D -M -u -i --directory --machine --user --image --bind' }, crictl: { at: 'exec', skip: 1 },
-  tini: {}, 'dumb-init': {}, gosu: { skip: 1 }, 'su-exec': { skip: 1 }, valgrind: {}, perf: { at: 'stat|record|trace', takes: '-e -o -F -p' }, rlwrap: {}, 'ssh-agent': {}, 'dbus-run-session': {}, 'xvfb-run': { takes: '-n -s -e -f -w' }, prlimit: {}, numactl: { takes: '-m -N -C' }, chrt: { skip: 1 }, cpulimit: { takes: '-l -p -e' }, trickle: { takes: '-d -u -w -s -t' }, dotenv: { takes: '-f -e' }, 'dotenvx': { at: 'run', takes: '-f' }, chamber: { at: 'exec', skip: 1 }, vagrant: { at: 'ssh', after: '--' },
-  ip: { at: 'netns exec', skip: 1 }, gdb: { after: '--args' }, lldb: { after: '--' }, open: { after: '-a' }, entr: {}, watchexec: { takes: '-w -e -i -f -s -d', late: true }, foreman: { at: 'run' }, heroku: { at: 'run', takes: '-a --app -r -s' }, gh: { at: 'codespace ssh', takes: '-c --codespace', after: '--' },
+  lxc: { at: 'exec|shell', skip: 1 }, incus: { at: 'exec|shell', skip: 1 }, 'lxc-attach': { takes: '-n --name' }, distrobox: { at: 'enter', takes: '-n --name', skip: 1, place: true }, toolbox: { at: 'run|enter', takes: '-c --container', place: true }, ctr: { at: 'run', skip: 2 }, limactl: { at: 'shell', skip: 1 }, multipass: { at: 'exec|shell', skip: 1 }, orb: { takes: '-m -u' },
+  sshpass: { takes: '-p -f -d -P' }, mosh: { skip: 1, takes: '-p' }, minikube: { at: 'ssh', takes: '-p -n --profile --node', place: true }, colima: { at: 'ssh', takes: '-p --profile', place: true }, 'podman-machine': { at: 'machine ssh', takes: '--username', place: true },
+  gcloud: { at: 'compute ssh', takes: '--zone --project --command --ssh-flag --ssh-key-file --account --configuration', skip: 1 }, fakeroot: { takes: '-l -s -i -b' }, apptainer: { at: 'exec|run|shell', takes: '-B --bind -H --home -W --workdir --pwd --env --overlay', skip: 1 }, singularity: { at: 'exec|run|shell', takes: '-B --bind -H --home -W --workdir --pwd --env --overlay', skip: 1 }, machinectl: { at: 'shell', skip: 1 }, 'systemd-nspawn': { takes: '-D -M -u -i --directory --machine --user --image --bind' }, crictl: { at: 'exec', skip: 1 },
+  tini: {}, 'dumb-init': {}, gosu: { skip: 1 }, 'su-exec': { skip: 1 }, valgrind: {}, perf: { at: 'stat|record|trace', takes: '-e -o -F -p' }, rlwrap: {}, 'ssh-agent': {}, 'dbus-run-session': {}, 'xvfb-run': { takes: '-n -s -e -f -w' }, prlimit: {}, numactl: { takes: '-m -N -C' }, chrt: { skip: 1 }, cpulimit: { takes: '-l -p -e' }, trickle: { takes: '-d -u -w -s -t' }, dotenv: { takes: '-f -e' }, 'dotenvx': { at: 'run', takes: '-f' }, chamber: { at: 'exec', skip: 1 }, vagrant: { at: 'ssh', takes: '-c --command', place: true },
+  ip: { at: 'netns exec', skip: 1 }, gdb: { after: '--args' }, lldb: { after: '--' }, open: { after: '-a' }, entr: {}, watchexec: { takes: '-w -e -i -f -s -d', late: true }, foreman: { at: 'run' }, heroku: { at: 'run', takes: '-a --app -r -s' }, gh: { at: 'codespace ssh', takes: '-c --codespace', place: true },
 };
 export const WRAPPERS = new Map(Object.entries(WRAP).map(([name, w]) => [name, { ...w, takes: new Set((w.takes ?? '').split(' ')), takes2: new Set((w.takes2 ?? '').split(' ')), at: w.at?.split(' ').map((x) => new RegExp(`^(?:${x})$`)) ?? [], may: w.may ? new RegExp(`^(?:${w.may})$`) : null, skip: w.skip ?? 0 }]));
 
-/** `sh -c` and what is written like it. */
-export const SHELLS = new Set(['sh', 'bash', 'zsh', 'dash', 'ksh', 'ash', 'fish', 'su', 'sg']);
-export const LANGUAGES = /^(python[\d.]*|py|ruby|perl|node|nodejs|php|deno|bun|[gmn]?awk|osascript|expect|tclsh|lua[\d.]*)$/;
+/** Every shell the gate knows: the one list for `sh -c`, for a pipe into a shell, for a script and for a pane. */
+export const SHELLS = new Set(['sh', 'bash', 'zsh', 'dash', 'ksh', 'ksh93', 'ash', 'fish', 'tcsh', 'csh', 'mksh', 'yash', 'rbash', 'nu', 'elvish']);
+/** They open the shell of a user or a group. Their first word is that name, never a script. */
+export const AS_USER = new Set(['su', 'runuser', 'sg', 'newgrp']);
+/** Options of a shell, of su and of sg whose value is no command. */
+export const SHELL_TAKES = new Set(['-o', '+o', '-O', '+O', '--rcfile', '--init-file', '-g', '-G', '-w', '--shell', '--group', '--supp-group', '--whitelist-environment']);
+
+/** The same program under another first word: [name, arguments]. */
+export function sameAs(name, args) {
+  if (['k3s', 'microk8s', 'minikube'].includes(name) && args[0] === 'kubectl') return ['kubectl', args.slice(args[1] === '--' ? 2 : 1)];
+  if (['slogin', 'rsh', 'dbclient'].includes(name)) return ['ssh', args];
+  if (name === 'tsh' && args[0] === 'ssh') return ['ssh', args.slice(1)];
+  if (name === 'podman' && args[0] === 'machine') return ['podman-machine', args];
+  return [name, args];
+}
+export const LANGUAGES = /^(python[\d.]*|py|ruby|perl|node|nodejs|php|deno|bun|[gmn]?awk|osascript|expect|tclsh|lua[\d.]*|rscript)$/;
 /** The ways a line of code starts a program. A backtick does it in three languages. */
-export const STARTS_ANOTHER = /\bsystem\b|popen|subprocess|\bexec\w*\s*[("'\s]|child_process|spawn|passthru|proc_open|shell_exec|do shell script|getline|create_(?:task|subprocess)|\bopen\s*\([^)]*\||%x\W|\bqx\W|\bpty\b/i;
+export const STARTS_ANOTHER = /\bsystem\b|popen|subprocess|\bexec\w*\s*[("'\s]|child_process|spawn|passthru|proc_open|shell_exec|do shell script|\|\s*"(?:\S*\/)?\w*sh\b|getline|create_(?:task|subprocess)|\bopen\s*\([^)]*\||%x\W|\bqx\W|\bpty\b/i;
 export const BACKTICK_RUNS = /^(?:ruby|perl|php)/;
 export const PANES = new Set(['tmux', 'screen']);
 
@@ -49,17 +66,18 @@ export const RUNS_ITS_VALUE = /^(?:\w*PAGER|\w*EDITOR|VISUAL|BROWSER|\w*_COMMAND
 /** Settings of git whose value is a command, always or when it begins with "!". */
 const GIT_RUNS = /^(?:core\.(?:pager|editor|sshcommand|fsmonitor)|pager\.|sequence\.editor|diff\.(?:external|.*\.(?:command|textconv))|.*\.cmd|filter\.|credential\.)/i;
 const gitSetting = (key = '', value = '') => (/^alias\./i.test(key) ? (value.startsWith('!') ? [value.slice(1)] : []) : GIT_RUNS.test(key) ? [value.replace(/^!/, '')] : []);
-const valuesOf = (args, names) => args.flatMap((a, i) => (names.includes(a) ? [args[i + 1] ?? ''] : names.filter((n) => n.startsWith('--') && a.startsWith(`${n}=`)).map((n) => a.slice(n.length + 1))));
+/** `-c x`, `--command x`, `--command=x`, and `-cx` for an option of one letter. */
+const valuesOf = (args, names) => args.flatMap((a, i) => (names.includes(a) ? [args[i + 1] ?? ''] : names.filter((n) => a.startsWith(n.startsWith('--') ? `${n}=` : n) && /^--.|^-\w$/.test(n)).map((n) => a.slice(n.length + (n.startsWith('--') ? 1 : 0)))));
 const option = (...names) => (args) => valuesOf(args, names);
 const banged = (list) => list.filter((v) => /^:?!/.test(v)).map((v) => v.replace(/^:?!/, ''));
 const afterWord = (args, word) => { const at = args.indexOf(word); return at < 0 ? [] : args.slice(at + 1); };
 
 /** From the arguments of a program, the texts among them that a shell runs. */
 export const TEXTS = {
-  flock: option('-c', '--command'), script: (args) => args.flatMap((a, i) => (/^(?:-[a-z]*c|--command)$/.test(a) ? [args[i + 1] ?? ''] : a.startsWith('--command=') ? [a.slice(10)] : [])), npx: option('-c', '--call'), npm: option('-c', '--call'), 'nix-shell': option('--run', '--command'), vagrant: option('-c', '--command'), fly: option('-C', '--command'), flyctl: option('-C', '--command'),
+  flock: option('-c', '--command'), script: (args) => args.flatMap((a, i) => (/^(?:-[a-z]*c|--command)$/.test(a) ? [args[i + 1] ?? ''] : /^(?:--command=|-[a-z]*?c)(.+)$/s.exec(a)?.slice(1) ?? [])), npx: option('-c', '--call'), npm: option('-c', '--call'), 'nix-shell': option('--run', '--command'), vagrant: option('-c', '--command'), fly: option('-C', '--command'), flyctl: option('-C', '--command'),
   gcloud: option('--command'), ansible: option('-a', '--args'), rsync: option('-e', '--rsh'), scp: option('-S'), sftp: option('-S'), man: option('-P', '--pager'), sort: option('--compress-program'), hyperfine: (args) => args, concurrently: (args) => args, trap: (args) => args.slice(0, 1),
   tar: (args) => [...option('--to-command', '-I', '--use-compress-program')(args), ...args.filter((a) => a.includes('checkpoint-action=exec=')).map((a) => a.split('=exec=')[1])],
-  ssh: (args) => valuesOf(args, ['-o']).concat(args.filter((a) => /^-o\w/.test(a)).map((a) => a.slice(2))).filter((v) => /^\w*command[= ]/i.test(v)).map((v) => v.replace(/^\w+[= ]\s*/, '')),
+  ssh: (args) => valuesOf(args, ['-o']).filter((v) => /^\w*command[= ]/i.test(v)).map((v) => v.replace(/^\w+[= ]\s*/, '')),
   socat: (args) => args.filter((a) => /^(?:exec|system|shell):/i.test(a)).map((a) => a.replace(/^\w+:/, '')), vi: (args) => banged(valuesOf(args, ['-c', '--cmd'])), vim: (args) => banged(valuesOf(args, ['-c', '--cmd'])), nvim: (args) => banged(valuesOf(args, ['-c', '--cmd'])),
   sed: (args) => args.flatMap((a) => a.split(/[;\n{}]/)).flatMap((a) => /^\s*(?:\d+|\$|\/[^/]*\/)?(?:,(?:\d+|\$|\/[^/]*\/))?\s*e\s+(.+)$/.exec(a)?.[1] ?? []), alias: (args) => args.filter((a) => a.includes('=')).map((a) => a.slice(a.indexOf('=') + 1)),
   gh: (args) => (args[0] === 'alias' ? banged(args.slice(2)) : []), brew: (args) => (args[0] === 'sh' ? valuesOf(args, ['-c']) : []), 'apt-get': (args) => valuesOf(args, ['-o']).filter((v) => /invoke/i.test(v)).map((v) => v.slice(v.indexOf('=') + 1)),
@@ -78,7 +96,7 @@ export function inNix(args) {
   const rest = args.slice(1).filter((a) => a !== '--');
   if (args[0] === 'run') return [[short(rest.find((a) => !a.startsWith('-')) ?? ''), ...afterWord(args, '--')]];
   const at = args.findIndex((a) => a === '-c' || a === '--command');
-  return ['shell', 'develop'].includes(args[0]) && at > 0 ? [args.slice(at + 1)] : [];
+  return ['shell', 'develop'].includes(args[0]) ? [at > 0 ? args.slice(at + 1) : []] : [];
 }
 
 /** One name for each tool that takes the words of docker, of compose or of kubectl. */
@@ -98,10 +116,11 @@ export const image = (word) => plainName(String(word).replace(/@.*$/, '').replac
 
 /**
  * The commands a container tool runs: [{ words }] when they are written out, [{ named, words }] when the image is what runs.
- * Every other use of the tool (logs, up, ps, build, get, delete) starts none of the words it is given.
+ * `opens`: with no words, it gives its input to what the image or the place starts by itself. Every other use of the tool (logs, up, ps, build, get, delete) starts none of the words it is given.
  */
 export function inContainer(tool, args) {
   let rest = pastOptions(args, (o) => GLOBAL.has(o));
+  const reads = args.some((a) => /^(?:-[a-z]*i[a-z]*|--interactive|--stdin)(?:=true)?$/.test(a));
   let composed = tool === 'docker-compose';
   if (rest[0] === 'compose') { composed = true; rest = pastOptions(rest.slice(1), (o) => GLOBAL.has(o)); } else if (rest[0] === 'container') rest = rest.slice(1);
   const [sub, ...after] = rest;
@@ -109,11 +128,14 @@ export function inContainer(tool, args) {
     const from = after.indexOf('--');
     const given = from >= 0 ? after.slice(from + 1) : sub === 'exec' || sub === 'rsh' ? pastOptions(after, (o) => !o.includes('=') && !ALONE.has(o)).slice(1) : [];
     const pulled = optionValue(from >= 0 ? after.slice(0, from) : after, '--image');
-    return [{ words: given }, ...(pulled === null ? [] : [{ named: image(pulled), words: given }])];
+    if (!['exec', 'rsh', 'run', 'debug', 'attach'].includes(sub)) return [];
+    return [{ words: given, opens: reads || sub === 'rsh' }, ...(pulled === null ? [] : [{ named: image(pulled), words: given }])];
   }
+  if (sub === 'attach' || (sub === 'start' && reads)) return [{ words: [], opens: true }];
   if (sub !== 'exec' && sub !== 'run' && sub !== 'create') return [];
   const [place = '', ...words] = pastOptions(after, (o) => !o.includes('=') && !ALONE.has(o));
-  if (sub === 'exec') return [{ words }];
+  const opens = reads || composed;
+  if (sub === 'exec') return [{ words, opens }];
   const entry = optionValue(after.slice(0, after.length - words.length), '--entrypoint');
-  return [{ words: entry ? [entry, ...words] : words }, { named: image(place), words, ownService: composed }];
+  return [{ words: entry ? [entry, ...words] : words, opens }, { named: image(place), words, ownService: composed }];
 }

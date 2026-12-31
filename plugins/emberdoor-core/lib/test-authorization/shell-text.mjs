@@ -130,7 +130,8 @@ const VALUE = `(?:'([^']*)'|"((?:[^"\\\\$\`]|\\\\[^$\`])*)"|([^\\s;&|()<>$\`'"\\
 const GIVEN = new RegExp(`(?:^|[\\s;&|({])([A-Za-z_]\\w*)=${VALUE}(?=[\\s;&|)}]|$)`, 'g');
 export function literals(command) {
   const out = new Map();
-  if (/\bIFS=/.test(command)) return out; // the words of a value are then parted by another sign
+  // With IFS the words of a value are parted by another sign; a file or a text that is run here may give another value.
+  if (/\bIFS=|(?:^|[\s;&|({])(?:source|\.|eval)\s/.test(command)) return out;
   for (const [, name, single, double, plain] of command.matchAll(GIVEN)) {
     // Its name without a "$" stands there once: in the assignment. `read X`, `for X in`, a second value or `${X:=…}` make it unknown.
     const bare = command.match(new RegExp(`(?<![\\w$]|\\$\\{)${name}(?!\\w)`, 'g')) ?? [];
@@ -140,10 +141,20 @@ export function literals(command) {
 }
 
 const base = (word) => word.replace(/^["']|["']$/g, '').split('/').at(-1);
-export const writtenFiles = (command) => new Set([
+function writtenHere(command) { return new Set([
   ...[...command.matchAll(/>{1,2}\|?\s*("[^"]+"|'[^']+'|[^\s;&|<>()]+)/g)].map((m) => base(m[1])),
+  ...[...command.matchAll(/\bdd\b[^;&|\n]*\bof=([^\s;&|]+)/g)].map((m) => base(m[1])),
   ...[...command.matchAll(/\btee\b([^;&|\n<>]*)/g)].flatMap((m) => m[1].split(/\s+/).filter((w) => w && !w.startsWith('-')).map(base)),
-].filter((f) => f && f !== 'null'));
+].filter((f) => f && f !== 'null')); }
+/** The files a command writes, and the names it copies, moves or links them to. */
+export function writtenFiles(command) {
+  const out = writtenHere(command);
+  for (const [, given] of command.matchAll(/(?:^|[\s;&|({])(?:cp|mv|ln|install)\s+([^;&|\n<>]+)/g)) {
+    const names = given.trim().split(/\s+/).filter((w) => !w.startsWith('-')).map(base);
+    if (names.slice(0, -1).some((f) => out.has(f))) out.add(names.at(-1));
+  }
+  return out;
+}
 
 export function substitutions(body) {
   const out = [...body.matchAll(/`([^`]*)`/g)].map((m) => m[1]);

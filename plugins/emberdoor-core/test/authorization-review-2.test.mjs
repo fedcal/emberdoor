@@ -66,12 +66,6 @@ test('the reviewer\'s ways round the gate are seen', () => {
   assert.deepEqual(wrong(ROUND, (got) => !got.some(outside)), []);
 });
 
-test('templates of nuclei that do more than look need a permission for exploitation', () => {
-  const kind = (command) => runs(command).map((r) => [r.category, r.problem]);
-  assert.deepEqual(kind('nuclei -u http://192.0.2.5/shop -tags tech,ssl'), [['web-scanning', null]]);
-  for (const more of ['-tags exploit,rce,intrusive,dos', '-t mine.yaml', '-tags=tech,rce', '-id CVE-2021-44228']) assert.deepEqual(kind(`nuclei -u http://192.0.2.5/shop ${more}`), [['exploitation', null]], more);
-});
-
 test('a variable given once, in full, is read: the permission decides', () => {
   for (const command of ['CMD="nmap 192.0.2.5"; ssh lab "$CMD"', 'T=nmap; sudo $T 192.0.2.5', 'echo "nmap 192.0.2.5" | sh']) assert.deepEqual(runs(command).map((r) => [r.problem, r.targets]), [[null, ['192.0.2.5']]], command);
 });

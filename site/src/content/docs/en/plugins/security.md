@@ -223,12 +223,16 @@ a password, a cookie, a header or a value of a web address.
 It judges what a command runs, not what it mentions:
 
 1. It finds the program that is really started, behind the wrappers it knows, such as `sudo`, `timeout`, `docker run` or `npx`.
-2. A text handed to something that runs it, such as `sh -c`, `ssh host "…"` or a pipe into a shell, is read the same way. A variable is read
+2. A text handed to something that runs it, such as `sh -c`, `ssh host "…"` or a pipe into a shell, is read the same way. So is the input of a shell
+   or an interpreter opened with no command, by `sudo -s`, `su`, `wsl`, `docker run -i` or `ssh host` as well. A variable is read
    when the same command gives its value once. A text that cannot be read is refused when the command names a testing program.
 3. A name that is only a file, an argument or a text is no reason to refuse: `pytest -k nmap -x` and `npx eslint src/nmap --fix` pass.
 
 For a testing program, what the gate cannot read is refused: an option it does not know, a variable, targets from a file, an `nmap` script that
-is not on its short list, and a run after `sleep`, `at` or `watch`. Templates of `nuclei` chosen by hand need a permission for `exploitation`.
+is not on its short list, and a run after `sleep`, `at` or `watch`. Every run of
+`nuclei` needs a permission for `exploitation`, whatever it selects: its documentation, read on 31 December 2026
+([running](https://docs.projectdiscovery.io/opensource/nuclei/running), [FAQ](https://docs.projectdiscovery.io/opensource/nuclei/faq)), calls no tag, severity
+or folder of templates harmless.
 
 It has no override, and `enforcement` does not change it. For an exercise lab on an isolated network, write
 `"testAuthorizationGate": {"disabled": true, "reason": "…", "since": "YYYY-MM-DD"}` in `.emberdoor/config.json`: each run is then recorded with that

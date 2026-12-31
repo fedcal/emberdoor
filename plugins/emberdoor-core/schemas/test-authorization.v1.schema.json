@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://fedcal.github.io/foundry/schemas/test-authorization.v1.schema.json",
+  "$id": "https://emberdoor.federicocalo.dev/schemas/test-authorization.v1.schema.json",
   "title": "Authorization of an active security test",
   "description": "Who gave written permission to test which systems, with which kinds of activity and in which hours. A document that satisfies this contract is complete. It does not show that the signature is genuine, that the signer had the right to sign, or that a test is lawful.",
   "type": "object",

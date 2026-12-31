@@ -165,6 +165,8 @@ Questo plugin non registra hook.
 
 Altri due controlli leggono solo file. `/emberdoor-infra:prepare-first-boot` parte da un file di primo avvio per un server a noleggio e
 controlla l'ordine dei passi. `/emberdoor-infra:audit-windows-policy` confronta i criteri salvati di un server Windows con il tuo elenco, e
-trova il vecchio LAPS. Nessun server è ancora stato avviato con quel file e nessun export reale di Windows è stato letto.
+trova il vecchio LAPS. Nessun server è ancora stato avviato con quel file e nessun export reale di Windows è stato letto. Un
+passo del primo avvio che avvia un servizio con `systemctl` passa anche quando nessun file definisce quel servizio: può venire solo da un
+pacchetto, e che cosa fa non è controllato.
 
 Non ci sono ancora il resto di Active Directory e un agente di ruolo.

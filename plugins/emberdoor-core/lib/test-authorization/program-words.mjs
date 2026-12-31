@@ -50,18 +50,11 @@ const systemsIn = (value) => value.match(/[a-z][a-z0-9+.-]*:\/\/[^\s"',]+|\d+\.\
 /** A header, a cookie or the name of the browser is a text for the system under test. */
 const TEXT_FOR_THE_TARGET = /^--?(?:H|headers?|cookies?|b|A|a|ua|user-?agent|referer)$/i;
 
+/** The systems an option leaves out are no targets. */
+const LEAVES_OUT = /^--?(?:exclude(?:-hosts?)?|eh)$/;
+
 /** Another program with the same name: Ory Hydra is a login server, and its first word is a command of its own. */
 const isAnother = ({ another }, args) => Boolean(another) && another.first.includes(args[0]) && !args.some((a) => another.unless.some((o) => a.startsWith(o)));
-
-/** Templates or tags that do more than look ask for another kind of permission. */
-function heavierKind({ heavier, dashes }, arg, next) {
-  if (!heavier) return null;
-  const [option, ...joined] = arg.split('=');
-  const names = (list) => list.some((o) => o === option || (dashes === 'either' && `-${o}` === option));
-  if (names(heavier.always)) return heavier.as;
-  if (!names(heavier.tags)) return null;
-  return (joined.length ? joined.join('=') : next ?? '').split(',').every((t) => heavier.harmless.includes(t.trim())) ? null : heavier.as;
-}
 
 /** The targets among the words after a program, by the description of that program. */
 export function targetsOf(spec, args) {
@@ -71,7 +64,6 @@ export function targetsOf(spec, args) {
   if (spec.reads === 'never') return { problem: `the targets of ${spec.name} cannot be read from its command line` };
   const [words, targets] = [[], []];
   const named = [];
-  let category;
   for (let i = 0; i < args.length; i += 1) {
     const arg = args[i];
     if (!arg.startsWith('-')) { words.push(arg); continue; }
@@ -81,9 +73,9 @@ export function targetsOf(spec, args) {
     const { list, value } = optionOf(spec, arg);
     if (list === null) return { problem: `${spec.name} has an option this gate does not know, ${arg.replace(/=.*$/s, '').slice(0, 40)}: it may name another system` };
     if (list === 'from') return { problem: `${spec.name} takes its targets from ${arg}, which is not read here: write them in the command` };
-    category ??= heavierKind(spec, arg, args[i + 1]) ?? undefined;
     if (list !== 'alone' && value === null) i += 1;
-    if (list === 'takes' && !TEXT_FOR_THE_TARGET.test(arg.replace(/=.*$/s, ''))) named.push(...systemsIn(value === null ? args[i] ?? '' : value || arg));
+    const option = arg.replace(/=.*$/s, '');
+    if (list === 'takes' && !TEXT_FOR_THE_TARGET.test(option) && !LEAVES_OUT.test(option)) named.push(...systemsIn(value === null ? args[i] ?? '' : value || arg));
     if (list === 'to') targets.push(value ?? args[i] ?? '');
   }
   const left = words[0] !== undefined && spec.skip.includes(words[0]) ? words.slice(1) : words;
@@ -93,7 +85,7 @@ export function targetsOf(spec, args) {
   else if (spec.reads === 'first') targets.push(...left.slice(0, 1));
   else if (left.length) return { problem: `${JSON.stringify(left[0])} may be a target of ${spec.name} or not: write each option with its value as one word` };
   // One word may hold several targets with commas between them.
-  return targets.length ? { targets: [...targets.flatMap((t) => t.split(',')), ...named].map(systemOf), ...(category ? { category } : {}) } : { problem: `no target of ${spec.name} is written in the command` };
+  return targets.length ? { targets: [...targets.flatMap((t) => t.split(',')), ...named].map(systemOf) } : { problem: `no target of ${spec.name} is written in the command` };
 }
 /** "ssh://192.0.2.3:22" is about the machine 192.0.2.3. A web address stays as it is, with its path. */
 const systemOf = (text) => (/^[a-z][a-z0-9+.-]*:\/\//i.test(text) && !/^https?:/i.test(text) ? text.replace(/^[^:]+:\/\//, '').replace(/[:/].*$/, '') : text);
