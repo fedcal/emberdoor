@@ -115,6 +115,30 @@ test('a field the consumer never names, no state or a long one: 1; a test of the
   assert.equal(pact({ providerState: 'x'.repeat(80) }).code, 1);
 });
 
+test('a body kept as text, or in base64, is read before it is compared', () => {
+  const json64 = Buffer.from('{"riskScore":3}').toString('base64');
+  for (const body of ['{"riskScore":3}', { contentType: 'application/json', encoded: 'base64', content: json64 }, { contentType: 'application/json', encoded: false, content: '{"riskScore":3}' }]) {
+    const r = pact({ response: { body } });
+    assert.deepEqual([r.code, /never names: riskScore/.test(r.text)], [1, true], r.text);
+  }
+  assert.equal(pact({ response: { headers: { 'Content-Type': 'text/plain' }, body: 'OK' } }).code, 0, 'a plain text has no field');
+  assert.equal(pact({ response: { body: { contentType: 'text/plain; charset=utf-8', encoded: false, content: 'OK' } } }).code, 0);
+});
+
+test('a body this check cannot read is said, and is not a clean result: 2', () => {
+  for (const response of [{ headers: { 'Content-Type': 'application/xml' }, body: '<a><b>1</b></a>' }, { body: { contentType: 'application/pdf', encoded: 'base64', content: 'JVBERi0=' } }]) {
+    const r = pact({ response });
+    assert.deepEqual([r.code, /read a customer: its body was not compared/.test(r.text)], [2, true], r.text);
+  }
+  assert.equal(pact({ providerState: undefined, response: { body: '<a/>' } }).code, 1, 'a finding stays a finding');
+});
+
+test('a key that is a day, a number or an id is data and not a field; what is under it is read', () => {
+  const under = (value) => pact({ response: { body: { invoices: { '2026-12-31': value, 42: value, '0b9f3c1e-6d52-4a53-8f0e-0d5b1c2a3f4d': value } } } });
+  assert.equal(under({ amount: 1 }).code, 0);
+  assert.match(under({ riskScore: 1 }).text, /never names: riskScore$/m);
+});
+
 test('no interaction, no source, or a message this check does not compare: 2', () => {
   assert.equal(pact({}, [{ description: 'an event', contents: {} }]).code, 2);
   put('web-api.json', { interactions: [] });

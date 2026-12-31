@@ -256,7 +256,7 @@ Altri tre leggono ciò che un architetto decide prima del codice:
 |---|---|---|
 | `scripts/check-schema-sql.mjs <schema.sql>` | in uno schema PostgreSQL: una tabella senza chiave primaria, una chiave esterna senza indice, un orario senza fuso, denaro in un tipo che arrotonda, un `tenant_id` senza sicurezza di riga forzata | una regola che sta solo nell'applicazione; un `ALTER` che rinomina o elimina dà `2` |
 | `scripts/check-pins.mjs [cartella]` | azioni, immagini, script che una shell esegue direttamente dalla rete e pacchetti npm che possono cambiare senza che tu lo sappia | se una parte è sicura, o uno script salvato prima in un file; altri file di blocco danno `2` |
-| `scripts/check-sign-in-design.mjs <design.json>` | un flusso di accesso che non va bene per il client, nessun PKCE, un token senza durata, luogo o revoca | se il codice fa ciò che dice il progetto |
+| `scripts/check-sign-in-design.mjs <design.json>` | un flusso di accesso che non va bene per il client, nessun PKCE, un token senza durata, luogo o revoca, un token di accesso che dura più di un'ora senza un motivo, un client pubblico il cui refresh token non ruota e non è legato a chi lo usa | se il codice fa ciò che dice il progetto |
 
 ## Un'applicazione ereditata
 

@@ -45,11 +45,12 @@ export function csvExport(kernel, root, rel, need) {
 
 /**
  * A figure, or null when it could be read two ways. `comma` is true for an export separated by ";", which writes
- * 1.234,50 for what the others write 1234.50. "1,500.00" and "12.000 €" are nobody's guess.
+ * 1.234,50 for what the others write 1234.50, or 1,234.50. A small charge can be a power of ten: 1.2E-5. "1,500" and
+ * "12.000 €" are nobody's guess.
  */
 export function decimal(value, comma = false) {
   const s = String(value).trim();
-  if (!comma) return /^-?\d+(\.\d+)?$/.test(s) ? Number(s) : null;
+  if (!comma) return /^-?(\d+(\.\d+)?(e[+-]?\d+)?|\d{1,3}(,\d{3})+\.\d+)$/i.test(s) ? Number(s.replaceAll(',', '')) : null;
   return /^-?(\d{1,3}(\.\d{3})+|\d+)(,\d+)?$/.test(s) ? Number(s.replaceAll('.', '').replace(',', '.')) : null;
 }
 

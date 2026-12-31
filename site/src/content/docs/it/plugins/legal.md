@@ -171,7 +171,7 @@ node <plugin>/scripts/check-ai-systems.mjs docs/ai/systems.json
 ```
 
 Nomina un file che chiama un modello e non è in nessun sistema dell'elenco, un sistema senza responsabile, una valutazione fatta su una versione diversa da
-quella in uso, e revisori che hanno meno tempo di quanto le revisioni richiedano. Conosce le librerie più comuni: una chiamata HTTP diretta non si vede. Non
+quella in uso, e revisori che hanno meno tempo di quanto le revisioni richiedano. Un sistema può indicare una cartella per tutti i file che contiene. Conosce le librerie più comuni di JavaScript e Python: una chiamata HTTP diretta non si vede. Non
 dice mai quali obblighi valgono né in quale classe di rischio è un sistema. L'inizio dello script mostra i campi.
 
 ## Che cosa non fa mai

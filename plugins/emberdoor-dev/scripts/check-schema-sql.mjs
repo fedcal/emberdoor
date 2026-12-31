@@ -7,14 +7,17 @@
  * Exit 1 names: a table with no primary key, a foreign key whose columns no index starts with, a time with no zone, money
  * kept in a floating or `money` type, and a table with tenant_id whose row-level security is not both enabled and forced.
  * Exit 0: none of these. 2: could not measure: no table, or a statement whose effect this reader does not follow.
- * Money is recognised by the English name of the column. It does not see a rule written only in the application.
+ * In a floating type, money is recognised by the English or Italian name of the column. It does not see a rule written only
+ * in the application.
  */
 import fs from 'node:fs';
 
 import { oneLine, runCheck, unread } from '../lib/check-frame.mjs';
 
 const NAME = String.raw`(?:(?:"[^"]+"|[\w$]+)\s*\.\s*)?(?:"[^"]+"|[\w$]+)`;
-const MONEY = /(?:^|_)(?:price|amount|total|subtotal|cost|balance|fee|salary|discount|tax)(?:_|$)/;
+const MONEY = /(?:^|_)(?:price|amount|total|subtotal|cost|balance|fee|salary|discount|tax|prezzo|importo|totale|costo|saldo|sconto|stipendio|imposta)(?:_|$)/;
+/** `unitPrice` and `unit_price` are one name. */
+const inWords = (name) => name.replace(/([a-z\d])([A-Z])/g, '$1_$2').toLowerCase();
 const TABLE_RULE = /^(?:constraint|primary\s+key|unique|foreign\s+key|check|exclude|like)\b/i;
 /** Statements that change a table after its creation in a way this reader does not follow. */
 const NOT_FOLLOWED = [
@@ -73,7 +76,7 @@ function addTo(table, part) {
   const type = m[2].toLowerCase();
   const key = /\bprimary\s+key\b/.test(type);
   Object.assign(table, {
-    columns: [...table.columns, { name, type }], key: table.key || key,
+    columns: [...table.columns, { name, type, words: inWords(m[1].replaceAll('"', '')) }], key: table.key || key,
     indexes: key || /\bunique\b/.test(type) ? [...table.indexes, [name]] : table.indexes,
     foreign: /\breferences\b/.test(type) ? [...table.foreign, [name]] : table.foreign,
   });
@@ -112,7 +115,7 @@ function problems(name, t) {
     ...(t.key ? [] : ['has no primary key']),
     ...t.foreign.filter((f) => !served(f)).map((f) => `has a foreign key on ${f.join(', ')} and no index that starts with it`),
     ...t.columns.filter((c) => /^timestamp\b(?!.*\bwith\s+time\s+zone)(?!tz)/.test(c.type)).map((c) => `keeps ${c.name} as a time with no zone`),
-    ...t.columns.filter((c) => MONEY.test(c.name) && /^(?:real|float\d?|double\s+precision|money)\b/.test(c.type)).map((c) => `keeps ${c.name} in a type that rounds: use numeric`),
+    ...t.columns.filter((c) => /^money\b/.test(c.type) || (MONEY.test(c.words) && /^(?:real|float\d?|double\s+precision)\b/.test(c.type))).map((c) => `keeps ${c.name} in a type that rounds: use numeric`),
     ...(t.columns.some((c) => c.name === 'tenant_id') && t.secured.size < 2 ? ['has tenant_id, and row-level security is not both enabled and forced'] : []),
   ].map((p) => `${name} ${p}`);
 }

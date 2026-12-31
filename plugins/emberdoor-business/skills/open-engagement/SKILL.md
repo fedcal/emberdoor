@@ -51,6 +51,13 @@ it and what state it is in. Agents open it. A person accepts it.
 The id, the scope in one sentence, what was left out and why, and the `accept` line as the command printed
 it. The person who decides runs it in a terminal of their own: the command refuses it in yours.
 
+Then say what comes next. These four start only when they are typed, and `eng-0001` stands for the id:
+
+- once it is accepted, the person types `/emberdoor-business:staff-engagement eng-0001` to see who does what;
+- when work has been handed in, the person types `/emberdoor-business:review-engagement eng-0001`;
+- at the end, the person types `/emberdoor-business:close-engagement eng-0001`;
+- at any time, the person types `/emberdoor-business:engagement-status` to see what waits for them.
+
 ## Limits
 
 The words that name something outward are a list, so a task that says it will not deploy is named too. The

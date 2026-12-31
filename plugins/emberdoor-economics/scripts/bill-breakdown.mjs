@@ -9,7 +9,7 @@
  * with no owner. Two currencies are never added, so the column of the currency has to be named, or the one currency of the
  * whole export. Exit 0: every charge has an owner. 1: some charges have none, with their amount: an empty field, or a word
  * that stands for nobody, such as NULL or untagged. 2: could not measure: no --owner, no currency, an amount that can be
- * read two ways. It does not say what is waste, nor what a saving would risk.
+ * read two ways, such as 1.234 where no other amount of the column shows what the point is. It does not say what is waste, nor what a saving would risk.
  */
 import path from 'node:path';
 
@@ -33,6 +33,8 @@ function options([file, ...rest]) {
   return file && !file.startsWith('--') && out.cost && out.by && !(out.currency && out['all-in']) ? out : null;
 }
 
+/** Four decimals or more, or a power of ten: where one amount is written so, the point of the whole column is the decimal one. */
+const SHOWS_THE_POINT = /^-?\d+\.(?:\d{4,}|\d+e[+-]?\d+)$/i;
 const sum = (list) => list.reduce((a, r) => a + r.amount, 0);
 
 /** Prints one currency, and says whether some of its charges have no owner. */
@@ -64,7 +66,8 @@ runCheck((argv) => {
     const like = Object.keys(read.rows[0]).filter((c) => /currency|valuta/i.test(c));
     return unread(oneLine(`the currency: nothing was added, because an export can hold more than one. Name its column with --currency${like.length ? ` (here: ${like.join(', ')})` : ''}, or say --all-in <code> when you know that there is one only`));
   }
-  const rows = read.rows.map((r, i) => ({ line: i + 2, amount: twoWays(r[o.cost], read.comma) ? null : decimal(r[o.cost], read.comma), group: r[o.by].trim() || '(empty)', owned: Boolean(o.owner) && !isNobody(r[o.owner]), currency: one ?? r[o.currency].trim() }));
+  const pointIsKnown = read.rows.some((r) => SHOWS_THE_POINT.test(r[o.cost].trim()));
+  const rows = read.rows.map((r, i) => ({ line: i + 2, amount: !pointIsKnown && twoWays(r[o.cost], read.comma) ? null : decimal(r[o.cost], read.comma), group: r[o.by].trim() || '(empty)', owned: Boolean(o.owner) && !isNobody(r[o.owner]), currency: one ?? r[o.currency].trim() }));
   const bad = rows.filter((r) => r.amount === null);
   if (bad.length) return unread(`${bad.length} amount(s) that are no figure, or can be read two ways: the first is in row ${bad[0].line}`);
   if (!rows.some((r) => r.amount > 0)) return unread('the export has no charge');

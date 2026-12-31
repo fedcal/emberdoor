@@ -50,6 +50,23 @@ test('each skill calls the script with verbs that the command has, and leaves th
   for (const agent of ['engagement-lead', 'engagement-quality-reviewer']) assert.match(fs.readFileSync(path.join(HERE, 'agents', `${agent}.md`), 'utf8'), /never (accept|run `accept`)/i, agent);
 });
 
+/** What a text asks the model to run: a full name, or a name in the `skills` of an agent, on one line or as a list. A command that "the person types" is not one. */
+function callsOf(text, name) {
+  const head = /^---\n([\s\S]*?)\n---/.exec(text)?.[1] ?? '';
+  const listed = /^skills:((?:.*)(?:\n[ \t]+.*|\n-[ \t].*)*)/m.exec(head)?.[1] ?? '';
+  return new RegExp(`\\b${name}\\b`).test(listed) || text.replace(/\bthe\s+person\s+types\s+`[^`]*`/g, '').includes(`emberdoor-business:${name}`);
+}
+
+test('a call is seen on one line, in a list and in a sentence; what the person types is not one', () => {
+  for (const text of ['---\nskills: a, staff-engagement\n---\n', '---\nskills:\n  - a\n  - staff-engagement\n---\n', '---\nskills:\n- staff-engagement\nmodel: x\n---\n', 'Run `emberdoor-business:staff-engagement`.']) assert.ok(callsOf(text, 'staff-engagement'), text);
+  for (const text of ['the person types `/emberdoor-business:staff-engagement eng-0001`', '---\nskills: a\n---\nThe skill staff-engagement.', '']) assert.ok(!callsOf(text, 'staff-engagement'), text);
+});
+
+test('the person who opened an engagement is told which command comes next', () => {
+  const text = fs.readFileSync(path.join(HERE, 'skills/open-engagement/SKILL.md'), 'utf8');
+  for (const name of ['staff-engagement', 'review-engagement', 'close-engagement', 'engagement-status']) assert.match(text, new RegExp(`the\\s+person\\s+types\\s+\`/emberdoor-business:${name}`), name);
+});
+
 test('a skill that only the person starts is named by no other agent, skill, playbook or workflow; open-engagement is, so it stays open', () => {
   const plugins = path.join(HERE, '..');
   const files = fs.readdirSync(plugins).flatMap((p) => ['agents', 'skills', 'playbooks', 'workflows'].flatMap((d) => {
@@ -59,7 +76,7 @@ test('a skill that only the person starts is named by no other agent, skill, pla
   const texts = files.map((f) => [f, fs.readFileSync(f, 'utf8')]);
   for (const name of Object.keys(SKILLS)) {
     const own = path.join(HERE, 'skills', name) + path.sep;
-    const calls = texts.filter(([f, t]) => !f.startsWith(own) && (t.includes(`emberdoor-business:${name}`) || new RegExp(`^skills:.*\\b${name}\\b`, 'm').test(t))).map(([f]) => f);
+    const calls = texts.filter(([f, t]) => !f.startsWith(own) && callsOf(t, name)).map(([f]) => f);
     const closed = /^disable-model-invocation: true$/m.test(fs.readFileSync(path.join(own, 'SKILL.md'), 'utf8'));
     assert.equal(closed, calls.length === 0, `${name}: called by ${calls.length} files`);
   }

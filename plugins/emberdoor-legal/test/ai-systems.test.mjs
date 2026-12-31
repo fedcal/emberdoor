@@ -44,6 +44,27 @@ test('a file that calls a model and is in no system: 1; a text that only names a
   }
 });
 
+test('a folder named by a system covers its files, and the whole project does not', () => {
+  assert.equal(one({ calls: ['src/'] }).code, 0);
+  for (const all of ['.', '..']) says(one({ calls: [all] }), /draft\.ts calls a model, and no system names it/);
+  says(one({ calls: ['sr'] }), /draft\.ts calls a model/);
+});
+
+test('the clients in use today are known, and a type, a screen part or another service of the cloud is not a call', () => {
+  const read = (line, name) => {
+    fs.mkdirSync(path.join(dir, 'other'), { recursive: true });
+    const file = path.join(dir, 'other', name);
+    fs.writeFileSync(file, `${line}\n`);
+    const r = check({ systems: [] }, 'other');
+    fs.rmSync(file);
+    return r;
+  };
+  for (const line of ["import { openai } from '@ai-sdk/openai';", "import { generateText } from 'ai';\nawait generateText({ model });", "import { VertexAI } from '@google-cloud/vertexai';", "import Groq from 'groq-sdk';"]) says(read(line, 'a.ts'), /a\.ts calls a model/);
+  for (const line of ['import vertexai', 'from vertexai.generative_models import GenerativeModel', "import boto3\nc = boto3.client('bedrock-runtime')", 'import litellm']) says(read(line, 'a.py'), /a\.py calls a model/);
+  for (const line of ["import type { UIMessage } from 'ai';", "import { useChat } from '@ai-sdk/react';", "import type Anthropic from '@anthropic-ai/sdk';"]) assert.equal(read(line, 'a.ts').code, 2, line);
+  assert.equal(read("import boto3\ns3 = boto3.client('s3')", 'a.py').code, 2);
+});
+
 test('an evaluation of another version, with no day or with a gap is no evidence: 1', () => {
   says(one({ deployedVersion: 'model-2026-09-01' }), /evaluated on another version/);
   says(one({ evaluation: undefined }), /has no evaluation/);

@@ -67,6 +67,12 @@ test('what a schema leaves to chance: 1, with the table and the column', () => {
   says(schema('CREATE TABLE a (id int PRIMARY KEY); ALTER TABLE a ADD COLUMN b_id int REFERENCES b (id), ADD COLUMN at timestamp(3);'), 1, /foreign key on b_id[\s\S]*keeps at as/);
 });
 
+test('money is seen in its own type under any name, and under an Italian or a joined name in a floating type', () => {
+  const one = (column) => schema(`CREATE TABLE a (id int PRIMARY KEY, ${column});`);
+  for (const column of ['listino money', 'prezzo real', 'importo_netto double precision', '"unitPrice" float8', 'unitPrice float']) says(one(column), 1, /in a type that rounds/);
+  for (const column of ['prezzo numeric(12,2)', 'peso real', '"taxonomyDepth" real', 'money text']) says(one(column), 0);
+});
+
 test('no table, or a statement the reader does not follow: 2, and a finding beside it stays 1', () => {
   says(schema('SELECT 1;'), 2, /no table/);
   says(schema(`${DUMP}ALTER TABLE orders RENAME COLUMN total TO amount;`), 2, /renames, drops or retypes/);
@@ -140,10 +146,34 @@ test('a flow or a token that breaks a rule, or a choice that is not said: 1', ()
   says(shop({ type: 'service' }), 1, /a service client uses client-credentials/);
   says(shop({ pkce: 'plain' }), 1, /no PKCE with S256/);
   says(shop({ tokens: [{ ...TOKEN, storage: 'localStorage' }] }), 1, /any script of the page/);
-  says(shop({ tokens: [{ ...TOKEN, kind: 'refresh' }] }), 1, /does not rotate/);
+  says(shop({ tokens: [{ ...TOKEN, kind: 'refresh' }] }), 1, /neither rotates[\s\S]*RFC 9700, 2\.2\.2/);
   says(shop({ tokens: [{ kind: 'access' }] }), 1, /3 to correct/);
   says(shop({ type: 'constructor' }), 1, /its type is not one of/);
   says(design({ ...DESIGN, proof: [], tenancy: undefined, authorisation: { model: 'rbac' } }), 1, /3 to correct/);
+});
+
+test('rotation is asked of a public client only, and a token bound to its sender does without it', () => {
+  const refresh = { ...TOKEN, kind: 'refresh', lifetimeMinutes: 43200 };
+  says(shop({ tokens: [{ ...refresh, senderConstrained: 'dpop' }] }), 0);
+  says(shop({ tokens: [{ ...refresh, senderConstrained: 'perhaps' }] }), 1, /neither rotates/);
+  says(shop({ type: 'web-server', tokens: [refresh] }), 0);
+});
+
+test('an access token that lives for hours needs its reason: 1', () => {
+  says(shop({ tokens: [{ ...TOKEN, lifetimeMinutes: 525600 }] }), 1, /access token lives 525600 minutes/);
+  says(shop({ tokens: [{ ...TOKEN, lifetimeMinutes: 90, lifetimeBecause: 'the provider gives no shorter one' }] }), 0);
+  says(shop({ tokens: [{ ...TOKEN, lifetimeMinutes: 90, lifetimeBecause: 'TODO' }] }), 1);
+});
+
+test('a storage place is read for what it says: IndexedDB is refused, a place that is ruled out is not', () => {
+  const kept = (storage) => shop({ tokens: [{ ...TOKEN, storage }] });
+  for (const place of ['IndexedDB', 'indexed db', 'sessionStorage', 'not in memory but localStorage', 'localStorage, never a cookie']) says(kept(place), 1, /any script of the page/);
+  for (const place of ['memory, never localStorage', 'memory (not in localStorage or IndexedDB)', 'a cookie instead of localStorage']) says(kept(place), 0);
+});
+
+test('a word that stands for nothing is no answer: 1', () => {
+  for (const word of ['none', 'TBD', 'n/a', '-', 'todo']) says(design({ ...DESIGN, proof: [word] }), 1, /no test proves/);
+  says(shop({ tokens: [{ ...TOKEN, storage: 'todo', revocation: 'none' }] }), 1, /2 to correct/);
 });
 
 test('no client, or no JSON: 2', () => {

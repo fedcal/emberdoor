@@ -149,7 +149,7 @@ node <plugin>/scripts/bill-breakdown.mjs bill.csv --cost Cost --by Service --own
 It reads the export you downloaded, with the names of your own columns. For each currency it gives the total, the five largest groups with their share, the
 credits apart, and how much has no owner. An empty field and words such as `NULL`, `n/a` or `untagged` are no owner. Two currencies are never added: name
 their column, or write `--all-in EUR` when the whole export is in one. It exits `1` when some charges have no owner, and `2` when it does not know the
-currency or an amount can be read two ways. What is waste is for you to judge.
+currency or an amount can be read two ways, such as `1,234`. What is waste is for you to judge.
 
 ## A funded project
 

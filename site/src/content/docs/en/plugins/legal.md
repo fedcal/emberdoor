@@ -170,7 +170,7 @@ node <plugin>/scripts/check-ai-systems.mjs docs/ai/systems.json
 ```
 
 It names a file that calls a model and is in no system of the list, a system with no owner, an evaluation made on another version than the one in use, and
-reviewers who have less time than the reviews need. It knows the usual client libraries: a call over plain HTTP is not seen. It never says which duties
+reviewers who have less time than the reviews need. A system can name a folder for all the files in it. It knows the usual client libraries of JavaScript and Python: a call over plain HTTP is not seen. It never says which duties
 apply or which risk class a system has. The head of the script shows the fields.
 
 ## What it never does

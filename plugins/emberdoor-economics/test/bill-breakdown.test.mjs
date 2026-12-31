@@ -36,6 +36,19 @@ test('an export written the Italian way is read as it is written', () => {
   assert.deepEqual([r.code, /charges 1234\.50 EUR/.test(r.text)], [0, true], r.text);
 });
 
+test('thousands with a comma before the point, and the powers of ten that an export writes, are read', () => {
+  const us = bill(`${HEAD}Database,"1,234.56",shop,USD\nCompute,"-1,000.00",shop,USD\n`);
+  assert.deepEqual([us.code, /charges 1234\.56 USD[\s\S]*credits -1000\.00 USD/.test(us.text)], [0, true], us.text);
+  const small = bill(`${HEAD}Database,20,shop,USD\nRequests,1.2E-2,shop,USD\nRequests,5e-3,shop,USD\n`);
+  assert.deepEqual([small.code, /charges 20\.02 USD/.test(small.text)], [0, true], small.text);
+  assert.equal(bill(`${HEAD}Database,"1,234",shop,USD\n`).code, 2, 'this one can be read two ways');
+});
+
+test('three decimals are read when another amount of the column shows what the point is', () => {
+  const r = bill(`${HEAD}Database,1.234,shop,USD\nRequests,0.0000120,shop,USD\n`);
+  assert.deepEqual([r.code, /charges 1\.23 USD/.test(r.text)], [0, true], r.text);
+});
+
 test('a word that stands for nobody is no owner', () => {
   for (const nobody of ['NULL', 'null', 'None', 'n/a', '-', 'untagged', '(not set)', '{}', '[]']) {
     const r = bill(`${FULL}Storage,25.00,${nobody},EUR\n`);

@@ -12,6 +12,7 @@
  *       "oversight": { "canOverride": true, "stopControl": "flag draft.enabled", "decisionsPerDay": 40, "minutesPerReview": 3,
  *         "reviewers": 1, "minutesPerReviewerPerDay": 240 } }] }
  *
+ * `calls` names files, or a folder for all that it holds; the folder of the whole project names nothing.
  * `oversight` can be "none: <why>" where no person reviews the output: that is printed, and is for a person to judge.
  * Exit 0: nothing is missing. 1: a client that no system names, or something the list does not say, or an evaluation of
  * another version, or more reviews than the reviewers have time for. 2: could not measure.
@@ -21,9 +22,19 @@ import path from 'node:path';
 
 import { day, isObject, json, oneLine, runCheck, text, unread } from '../lib/check-frame.mjs';
 
-const NAMES = String.raw`(?:openai|anthropic|@anthropic-ai\/[\w-]+|@google\/genai|google\.generativeai|google\.genai|mistralai|@mistralai\/mistralai|cohere|cohere-ai|@aws-sdk\/client-bedrock-runtime|langchain|langchain_\w+|@langchain\/[\w-]+)`;
+const NAMES = String.raw`(?:openai|anthropic|@anthropic-ai\/[\w-]+|@google\/genai|@google\/generative-ai|google\.generativeai|google\.genai|vertexai|@google-cloud\/vertexai|mistralai|@mistralai\/mistralai|cohere|cohere-ai|@aws-sdk\/client-bedrock-runtime|@azure-rest\/ai-inference|groq|groq-sdk|ollama|litellm|@ai-sdk\/(?!(?:react|vue|svelte|angular|rsc|ui-utils|provider|provider-utils)["'/])[\w-]+|langchain|langchain_\w+|@langchain\/[\w-]+)`;
 /** An import as JavaScript writes it, with quotes, or as Python does, at the start of a line. A sentence is neither. */
 const CLIENT = new RegExp(String.raw`(?:from|import|import\(|require\()\s*(["'])${NAMES}(?:\/[^"'\n]*)?\1|^[ \t]*(?:from[ \t]+${NAMES}[\w.]*[ \t]+import\b|import[ \t]+${NAMES}(?=[\s.,;]|$))`, 'm');
+/** Libraries that do more than call a model: the call itself has to be there too. */
+const WITH_A_CALL = [
+  [/\bfrom\s*(["'])ai\1/, /\b(?:generateText|streamText|generateObject|streamObject|embed|embedMany|ToolLoopAgent)\s*\(/],
+  [/^[ \t]*(?:import|from)[ \t]+boto3\b/m, /(["'])bedrock(?:-agent)?-runtime\1/],
+];
+const TYPES_ONLY = /\bimport\s+type\b[^;'"]*from\s*(["'])[^"'\n]*\1/g;
+function callsModel(source) {
+  const s = source.replace(TYPES_ONLY, '');
+  return CLIENT.test(s) || WITH_A_CALL.some(([library, call]) => library.test(s) && call.test(s));
+}
 const SOURCE = /\.(?:[cm]?[jt]sx?|vue|svelte|py)$/;
 const SKIPPED = new Set(['.git', 'node_modules', 'dist', 'build', 'out', 'vendor', '.venv', 'venv', 'coverage', 'test', 'tests', '__tests__']);
 const CHAIN = ['suite', 'dataset', 'metric', 'threshold', 'result', 'acceptedBy'];
@@ -79,11 +90,12 @@ runCheck(([file, ...rest]) => {
   const root = path.resolve(opts['--root'] ?? '.');
   const systems = json(file)?.systems;
   if (!Array.isArray(systems) || !systems.every(isObject)) return unread('the file has no list of systems');
-  const named = new Set(systems.flatMap((s) => (Array.isArray(s.calls) ? s.calls : [])).filter(text).map((c) => path.resolve(root, c.replace(/:\d+$/, ''))));
-  const clients = sourceFiles(root).filter((f) => CLIENT.test(fs.readFileSync(f, 'utf8')));
+  const named = systems.flatMap((s) => (Array.isArray(s.calls) ? s.calls : [])).filter(text).map((c) => path.resolve(root, c.replace(/:\d+$/, '')));
+  const isNamed = (f) => named.some((n) => f === n || (n.startsWith(root + path.sep) && f.startsWith(n + path.sep)));
+  const clients = sourceFiles(root).filter((f) => callsModel(fs.readFileSync(f, 'utf8')));
   if (!systems.length && !clients.length) return unread('no system in the list, and no client this check knows in the source: a call over plain HTTP is not seen');
   const found = [
-    ...clients.filter((f) => !named.has(f)).map((f) => `${path.relative(root, f).split(path.sep).join('/')} calls a model, and no system names it`),
+    ...clients.filter((f) => !isNamed(f)).map((f) => `${path.relative(root, f).split(path.sep).join('/')} calls a model, and no system names it`),
     ...systems.flatMap((s, i) => systemProblems(s, root, on).map((p) => `${text(s.name) ? s.name : `system ${i + 1}`} ${p}`)),
   ];
   found.forEach((f) => console.log(oneLine(f)));

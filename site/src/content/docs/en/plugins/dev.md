@@ -256,7 +256,7 @@ Three more read what an architect decides before the code:
 |---|---|---|
 | `scripts/check-schema-sql.mjs <schema.sql>` | in a PostgreSQL schema: a table with no primary key, a foreign key with no index, a time with no zone, money in a type that rounds, a `tenant_id` with no forced row security | a rule that is only in the application; an `ALTER` that renames or drops gives `2` |
 | `scripts/check-pins.mjs [folder]` | actions, images, scripts that a shell runs straight from the network and npm packages that can change under you | whether a part is safe, or a script saved to a file first; other lock files give `2` |
-| `scripts/check-sign-in-design.mjs <design.json>` | a sign-in flow that does not fit the client, no PKCE, a token with no lifetime, storage place or revocation | whether the code does what the design says |
+| `scripts/check-sign-in-design.mjs <design.json>` | a sign-in flow that does not fit the client, no PKCE, a token with no lifetime, storage place or revocation, an access token that lives over an hour with no reason, a public client whose refresh token neither rotates nor is bound to its sender | whether the code does what the design says |
 
 ## An application you inherited
 
