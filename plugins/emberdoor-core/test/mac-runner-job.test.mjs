@@ -47,7 +47,7 @@ function runHook(env) {
   const hook = path.join(dir, 'hook.sh');
   fs.writeFileSync(event, '{}');
   fs.writeFileSync(hook, hookScript({ node: process.execPath, verifier: VERIFIER, expected, marker }));
-  const parent = spawnSync('/bin/bash', ['-c', `/bin/bash -e '${hook}'; echo survived`],
+  const parent = spawnSync('/bin/bash', ['-c', '/bin/bash -e "$0"; echo survived', hook],
     { encoding: 'utf8', env: { ...env, GITHUB_EVENT_PATH: event, PATH: process.env.PATH } });
   return { parent, marker: fs.readFileSync(marker, 'utf8') };
 }
