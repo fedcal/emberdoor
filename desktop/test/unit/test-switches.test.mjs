@@ -57,12 +57,12 @@ test('Ctrl+C, a request to stop and a terminal that is closed end it, and the ch
 });
 
 test('the command listens to the system itself, before it starts anything', async () => {
-  assert.match(await textOf('../../scripts/test-switches.mjs'), /const isStopped = stoppedBy\(process\);\n +const failed = await runInEachState\(APP, async \(name\) => !isStopped\(\) && unitTests\(name\)\);/);
+  assert.match(await textOf('../../scripts/test-switches.mjs'), /const isStopped = stoppedBy\(process\);\n +const others = .*\n +const failed = await runInEachState\(APP, async \(name\) => !isStopped\(\) && unitTests\(name\), others \? otherStates\(APP\) : STATES\);/);
 });
 
 test('the command runs every unit test, and so does each system in CI', async () => {
   assert.equal(JSON.parse(await textOf('../../package.json')).scripts['test:switches'], 'node scripts/test-switches.mjs');
   assert.match(await textOf('../../scripts/test-switches.mjs'), /'--test', 'test\/unit\/\*\.test\.mjs'/);
-  assert.match(await textOf('../../../.github/workflows/desktop.yml'), /run: npm run test:coverage\n(?: +- name: .*\n) +run: npm run test:switches\n/);
-  assert.match(await textOf('../../scripts/linux/check.sh'), /^rules\(\) \{.*npm run test:coverage; npm run test:switches; \}$/m);
+  assert.match(await textOf('../../../.github/workflows/desktop.yml'), /run: npm run test:coverage\n(?: +- name: .*\n) +run: npm run test:switches -- --others\n/);
+  assert.match(await textOf('../../scripts/linux/check.sh'), /^rules\(\) \{.*npm run test:coverage; npm run test:switches -- --others; \}$/m);
 });

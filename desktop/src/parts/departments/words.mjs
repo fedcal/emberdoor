@@ -15,7 +15,17 @@ const EN = {
   growth: ['Growth', 'Positioning, launch and audience.'],
   oss: ['Open source', 'Governance, issues and releases of an open project.'],
   workflow: ['Ways of working', 'Plans, tests first, root causes and review of a change.'],
-  accounting: ['Accounting'], marketing: ['Marketing'], sales: ['Sales'], support: ['Support'], people: ['People'], procurement: ['Procurement'], infra: ['Infrastructure'], mobile: ['Mobile'], standards: ['Standards'], office: ['Office'], graph: ['Project map'], delivery: ['Delivery checks'], service: ['Service management'], platforms: ['Platforms'], sustainability: ['Sustainability'], assurance: ['Assurance'], risk: ['Risk'], tax: ['Tax'], deals: ['Deals'], games: ['Games'], industry: ['Industry'], robotics: ['Robotics'],
+  support: ['Support'], procurement: ['Procurement'], infra: ['Infrastructure'], mobile: ['Mobile'], standards: ['Standards'], office: ['Office'], graph: ['Project map'], delivery: ['Delivery checks'], sustainability: ['Sustainability'], games: ['Games'], industry: ['Industry'], robotics: ['Robotics'],
+  accounting: ['Accounting', 'Entries and the closing of the books.'],
+  assurance: ['Assurance', 'Controls tested and the files of an audit.'],
+  deals: ['Deals', 'The steps and documents of a transaction.'],
+  marketing: ['Marketing', 'Content and how it is edited.'],
+  people: ['People', 'What a team can do and what it lacks.'],
+  platforms: ['Platforms', 'Whether a platform fits, and how it is set up.'],
+  risk: ['Risk', 'Obligations and how to keep working when something stops.'],
+  sales: ['Sales', 'Figures of the revenue.'],
+  service: ['Service', 'Requests and the running of a service.'],
+  tax: ['Tax', 'Tax positions, for a person to read.'],
 };
 const IT = {
   core: ['Coordinamento', 'Divide il lavoro, tiene la memoria e controlla i passaggi.'],
@@ -33,7 +43,17 @@ const IT = {
   growth: ['Crescita', 'Posizionamento, lancio e pubblico.'],
   oss: ['Open source', 'Governo, segnalazioni e versioni di un progetto aperto.'],
   workflow: ['Metodo di lavoro', 'Piani, prove prima, cause alla radice e revisione di una modifica.'],
-  accounting: ['Contabilità'], marketing: ['Marketing'], sales: ['Vendite'], support: ['Assistenza'], people: ['Persone'], procurement: ['Acquisti'], infra: ['Infrastruttura'], mobile: ['Mobile'], standards: ['Norme'], office: ['Ufficio'], graph: ['Mappa del progetto'], delivery: ['Controlli di consegna'], service: ['Gestione dei servizi'], platforms: ['Piattaforme'], sustainability: ['Sostenibilità'], assurance: ['Verifiche'], risk: ['Rischi'], tax: ['Fisco'], deals: ['Operazioni'], games: ['Giochi'], industry: ['Industria'], robotics: ['Robotica'],
+  support: ['Assistenza'], procurement: ['Acquisti'], infra: ['Infrastruttura'], mobile: ['Mobile'], standards: ['Norme'], office: ['Ufficio'], graph: ['Mappa del progetto'], delivery: ['Controlli di consegna'], sustainability: ['Sostenibilità'], games: ['Giochi'], industry: ['Industria'], robotics: ['Robotica'],
+  accounting: ['Contabilità', 'Scritture e chiusura dei conti.'],
+  assurance: ['Verifiche', 'Controlli provati e fascicoli di una revisione.'],
+  deals: ['Operazioni', 'Passi e documenti di un’operazione societaria.'],
+  marketing: ['Marketing', 'Contenuti e la loro revisione.'],
+  people: ['Persone', 'Che cosa sa fare una squadra e che cosa le manca.'],
+  platforms: ['Piattaforme', 'Se una piattaforma è adatta e come si configura.'],
+  risk: ['Rischi', 'Obblighi e come continuare quando qualcosa si ferma.'],
+  sales: ['Vendite', 'Numeri dei ricavi.'],
+  service: ['Servizio', 'Richieste e gestione di un servizio.'],
+  tax: ['Fisco', 'Posizioni fiscali, da far leggere a una persona.'],
 };
 
 /** The id of the plugin, without what every one begins with; a room is shown as a department of its own. */

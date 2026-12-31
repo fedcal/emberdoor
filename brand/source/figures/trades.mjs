@@ -3,7 +3,8 @@
  *
  * Inside a department no two agents have the same face. A number alone is the face (people.mjs) with the clothes and
  * the tool of the department; a list has its own of both. The 82 approved on 2026-12-25 are kept as they are; that of
- * typescript-engineer came after them.
+ * typescript-engineer came after them, as did those of the agents of 0.3.10 and their ten departments: none of these
+ * has been approved.
  */
 
 /** Colour, clothes and tool that a department gives to who has none of their own. */
@@ -22,6 +23,16 @@ export const DEPARTMENTS = Object.freeze({
   ai: { cloth: '#69589a', wear: 'hoodie', tool: 'chart' },
   oss: { cloth: '#a0713a', wear: 'scarf', tool: 'horn' },
   business: { cloth: '#5d5d66', wear: 'blazer', tool: 'board' },
+  accounting: { cloth: '#56704f', wear: 'vneck', tool: 'calc' },
+  assurance: { cloth: '#6b5b4a', wear: 'vest', tool: 'target' },
+  deals: { cloth: '#4a5c66', wear: 'tie', tool: 'folder' },
+  marketing: { cloth: '#a65a7a', wear: 'stripes', tool: 'sketch' },
+  people: { cloth: '#a3684c', wear: 'cardigan', tool: 'books' },
+  platforms: { cloth: '#4a7a9a', wear: 'zip', tool: 'square' },
+  risk: { cloth: '#8c5a3c', wear: 'coat', tool: 'shield' },
+  sales: { cloth: '#7d6a3a', wear: 'blazer', tool: 'chart' },
+  service: { cloth: '#4f7d74', wear: 'pockets', tool: 'bell' },
+  tax: { cloth: '#5f5a78', wear: 'tie', tool: 'scales' },
 });
 
 const PEOPLE = {
@@ -32,19 +43,29 @@ const PEOPLE = {
   },
   dev: {
     'solution-architect': [1, 'braces', 'square'], 'python-engineer': 5, 'angular-engineer': 6, 'spring-engineer': 17, 'fastapi-engineer': 7, 'accessibility-engineer': 8, 'database-architect': 12, 'migration-engineer': 13,
-    'persistence-engineer': 3, 'domain-modeler': 11, 'integration-architect': 10, 'protocol-engineer': 14, 'service-versioning-engineer': 18, 'frontend-performance-engineer': 15, 'typescript-engineer': 16,
+    'persistence-engineer': 3, 'domain-modeler': 11, 'integration-architect': 10, 'protocol-engineer': 14, 'service-versioning-engineer': 18, 'frontend-performance-engineer': 15, 'typescript-engineer': 16, 'landscape-architect': 0,
   },
-  security: { 'appsec-reviewer': 9, 'security-architect': [11, 'zip', 'shield'], 'identity-engineer': 4, 'supply-chain-guardian': 8 },
+  security: { 'appsec-reviewer': 9, 'security-architect': [11, 'zip', 'shield'], 'identity-engineer': 4, 'supply-chain-guardian': 8, 'alert-triager': 2 },
   quality: { 'test-strategist': [5, 'vneck', 'target'], 'e2e-engineer': 8, 'contract-tester': 10, 'performance-engineer': 4, 'observability-engineer': 11, 'sre-planner': 18, 'code-reviewer': 0 },
-  research: { 'technical-writer': 10, 'docs-architect': 18, 'domain-researcher': 0, 'evidence-verifier': 9, 'tech-scout': 3 },
+  research: { 'technical-writer': 10, 'docs-architect': 18, 'domain-researcher': 0, 'evidence-verifier': 9, 'tech-scout': 3, 'technology-strategist': 6 },
   ops: { 'release-engineer': 4, 'pipeline-engineer': 15, 'container-engineer': 16, 'kubernetes-engineer': 12, 'cloud-architect': 0, 'iac-engineer': 17 },
-  legal: { 'privacy-engineer': [12, 'blazer', 'folder'], 'licence-analyst': 1, 'compliance-engine': 0, 'ai-governance-analyst': 11, 'accessibility-compliance-analyst': 14 },
+  legal: { 'privacy-engineer': [12, 'blazer', 'folder'], 'licence-analyst': 1, 'compliance-engine': 0, 'ai-governance-analyst': 11, 'accessibility-compliance-analyst': 14, 'entity-records-preparer': 4 },
   growth: { 'positioning-strategist': 14, 'launch-strategist': 0, 'audience-builder': 9, 'collaborator-scout': 5, 'fundraising-strategist': 15, 'personal-brand-strategist': 10 },
-  economics: { 'cost-engineer': 6, 'business-case-analyst': 10, 'finops-analyst': 3, 'ai-cost-controller': 13, 'funding-analyst': 11 },
+  economics: { 'cost-engineer': 6, 'business-case-analyst': 10, 'finops-analyst': 3, 'ai-cost-controller': 13, 'funding-analyst': 11, 'treasury-analyst': 1 },
   data: { 'data-analyst': 16, 'ml-engineer': 9, 'model-evaluator': 10, 'mlops-engineer': 4 },
   ai: { 'agent-architect': 8, 'prompt-engineer': 14, 'rag-engineer': 11, 'llm-evaluator': 18 },
   oss: { 'community-manager': 17, 'issue-triager': 11, 'release-communicator': 15, 'governance-architect': 5 },
-  business: { 'fleet-architect': 11, 'decision-steward': 13, 'evidence-grader': 14 },
+  business: { 'fleet-architect': 11, 'decision-steward': 13, 'evidence-grader': 14, 'process-analyst': 2, 'strategy-analyst': 5 },
+  accounting: { 'close-controller': 1, 'ledger-preparer': 7 },
+  assurance: { 'audit-file-preparer': 0, 'controls-tester': 9, 'internal-audit-analyst': 12 },
+  deals: { 'transaction-coordinator': 3 },
+  marketing: { 'content-editor': 6 },
+  people: { 'capability-planner': 8 },
+  platforms: { 'platform-configuration-engineer': 5, 'platform-fit-analyst': 13 },
+  risk: { 'obligations-analyst': 10, 'resilience-planner': 15 },
+  sales: { 'revenue-analyst': 16 },
+  service: { 'service-manager': 17 },
+  tax: { 'tax-position-analyst': 18 },
 };
 
 const row = (department, own) => {

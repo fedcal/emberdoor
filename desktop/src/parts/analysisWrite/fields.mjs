@@ -6,7 +6,7 @@ export const TABS = Object.freeze(['text', 'conditions', 'touches']);
 export const SIDES = Object.freeze(['what', 'code', 'product']);
 
 /** What code can be made with: the kinds that the team of a task knows (`kinds` of its rules in the engine). A test compares the two lists. */
-export const KINDS = Object.freeze(['angular', 'python', 'fastapi', 'spring-boot', 'jpa', 'machine-learning', 'database-migration', 'docker', 'kubernetes', 'terraform', 'github-actions', 'prompt', 'retrieval']);
+export const KINDS = Object.freeze(['angular', 'python', 'fastapi', 'typescript', 'node', 'node-typescript', 'spring-boot', 'jpa', 'machine-learning', 'database-migration', 'docker', 'kubernetes', 'terraform', 'github-actions', 'prompt', 'retrieval']);
 
 function savedIn({ parts, conditions, touches }, field) {
   const [what, id, side] = field.split(':');

@@ -64,6 +64,9 @@ export const rules = {
   'helps-to-decide-before': ['Aiuta a decidere prima che si scriva il codice. Questa squadra parte quando è deciso.'],
   'divides-the-work': ['Divide il lavoro fra gli altri. Non è fra quelli che si scelgono.'],
   'writes-down-after': ['Scrive che cosa si è imparato, finita l’attività.'],
+  'typescript-tests-with-its-writer': tests('del codice TypeScript o Node.js'),
+  'typescript-has-its-writer': writes('il codice TypeScript o Node.js'),
+  'never-called-for-a-task': ['Non viene mai chiamato per un’attività: lavora per una funzione dell’azienda o su molti sistemi, non sul codice o sui controlli di una sola attività.'],
   'works-on-the-project': ['Lavora sul progetto intero, non su una sola attività.'],
   'stand-in-is-read-by-another': ['Chi scrive questo codice non ne è lo specialista, quindi un altro agente legge il codice e le prove.', 'Nessun altro legge il codice di chi sostituisce lo specialista.'],
 };

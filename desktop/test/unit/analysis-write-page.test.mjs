@@ -178,7 +178,8 @@ describe('E-43, what it touches', () => {
     const { draft } = await s.d.drafts.read(s.d.id);
     assert.match(draft.text, /\| `code` \| `yes` \| C1 \| `docker` \|/);
     assert.match(s.words(), /Non note: 15 su 16/);
-    assert.doesNotMatch(s.words(), /TypeScript/);
+    // The kernel has a writer for it since 0.3.10, so it is offered like the others.
+    assert.match(s.words(), /TypeScript/);
   });
 
   test('a no without a place says that it does not count yet', async () => {
