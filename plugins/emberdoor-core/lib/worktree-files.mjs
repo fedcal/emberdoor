@@ -56,6 +56,19 @@ function worktrees(cwd) {
   return out;
 }
 
+/** Is there no repository at `cwd` or above it, by what is on disk? Then git removes nothing. An empty `.git` is none. */
+function noRepository(cwd) {
+  if (process.env.GIT_DIR || !fs.existsSync(cwd)) return false;
+  for (let dir = path.resolve(cwd); ; dir = path.dirname(dir)) {
+    const inside = path.join(dir, '.git');
+    let entry = null;
+    try { entry = fs.lstatSync(inside); } catch (err) { if (err.code !== 'ENOENT') return false; }
+    if (entry && (!entry.isDirectory() || fs.readdirSync(inside).length)) return false;
+    if (fs.existsSync(path.join(dir, 'HEAD'))) return false; // a bare one, or the inside of one
+    if (path.dirname(dir) === dir) return true;
+  }
+}
+
 const same = (p) => (FOLD_CASE ? foldName(p) : p);
 /** The worktrees that `name` can mean from `cwd`: the only one whose path ends in those parts, and the one at that path. */
 function meant(list, name, cwd) {
@@ -95,6 +108,7 @@ export function worktreeLoss(command, placed, rebuildable = []) {
     if (names.length > 1 || names.includes('')) return { dir: name, problem: 'untold' };
     if (!call.cwd) return { dir: name, problem: 'folder' };
     const list = worktrees(call.cwd);
+    if (!list && !/GIT_/.test(command) && noRepository(call.cwd)) continue;
     if (!list) return { dir: name, problem: 'list' };
     const found = meant(list, name, call.cwd);
     if (!found.length) return { dir: name, problem: 'none' };

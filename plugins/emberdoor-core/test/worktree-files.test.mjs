@@ -103,6 +103,14 @@ describe('the worktree is the one git would take', () => {
     }
     assert.equal((await remove(root, 'git worktree remove a/same')).decision, 'none');
   });
+  test('where there is no repository git removes nothing; with one it cannot read, or one that the command names, it is refused', async () => {
+    const root = makeRoot({});
+    made.push(root);
+    assert.equal((await remove(root, 'git worktree remove ../done')).decision, 'none');
+    assert.equal((await remove(root, 'GIT_DIR=/elsewhere/.git git worktree remove ../done')).decision, 'deny');
+    put(root, '.git/config', '[core');
+    assert.equal((await remove(root, 'git worktree remove ../done')).decision, 'deny');
+  });
   test('every removal of a command is looked at', async () => {
     const { root } = project();
     put(more(root, 'wt/second'), 'notes/a.md');
