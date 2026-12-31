@@ -73,9 +73,13 @@ Emberdoor include {status.pluginCount} plugin. Ognuno è un reparto con i propri
 
 ## Regole applicate, non suggerite
 
-Emberdoor applica {status.gates} gate. Non trasforma il testo del tuo `CLAUDE.md` in regole. Un gate legge un
-comando o un file come testo: non vede ciò che scrive un processo figlio. È una cintura di sicurezza, non una
-sandbox. [Tutti i gate](/it/reference/gates/) e [i limiti](/it/start/limits/).
+Questi gate sono attivi di default e rifiutano: [verify-before-claiming](/it/reference/gates/verify-before-claiming/),
+le regole sui comandi distruttivi come [git-push-force](/it/reference/gates/git-push-force/),
+[secrets](/it/reference/gates/secrets/) e [subagent-firewall](/it/reference/gates/subagent-firewall/). Altri chiedono
+soltanto conferma, e uno è spento di default: [tutti i gate](/it/reference/gates/) dice che cosa fa ciascuno. Emberdoor
+non trasforma il testo del tuo `CLAUDE.md` in regole. Un gate legge un comando o un file come testo: non vede ciò che
+scrive un processo figlio. È una cintura di sicurezza, non una sandbox: [i limiti](/it/start/limits/). Quante
+violazioni fermino in una sessione vera non è ancora stato misurato.
 
 ## Arrivi da Foundry?
 
