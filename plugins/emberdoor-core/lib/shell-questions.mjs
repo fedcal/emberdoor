@@ -20,7 +20,7 @@ import { commitPlace, gitFolders, isFolder, knowsBranch } from './default-branch
 import { foldName } from './fold-name.mjs';
 import { placedCommands } from './placed-commands.mjs';
 import { newPlaces, realPlace } from './real-place.mjs';
-import { commandName, resolveAgainst } from './switchboard-write.mjs';
+import { commandName, isAbsolute, resolveAgainst } from './switchboard-write.mjs';
 import { FOLD_CASE } from './write-rules.mjs';
 
 /** The ids of the gates here. */
@@ -50,13 +50,17 @@ const longIs = (arg, name, least) => arg.length >= least && name.startsWith(arg)
 const cluster = (arg, letters) => /^-[A-Za-z]+$/.test(arg) && [...letters].some((l) => arg.includes(l));
 const has = (args, letters, name, least = 5) => args.some((a) => cluster(a, letters) || longIs(a, name, least));
 
+/** Git Bash on Windows writes `C:/x` as `/c/x`; PowerShell does not. */
+const onDrive = (p) => (typeof p === 'string' ? p.replace(/^\/([A-Za-z])(?=\/|$)/, '$1:/') : p);
+const drivesNamed = (placed) => ({ ...placed, args: placed.args.map(onDrive), cwd: onDrive(placed.cwd) });
+
 /** `{ sub, args, cwd }` of a call of git, null when the subcommand is not known. `cwd`: null for one that is not told. */
 export function gitCall({ args, cwd }) {
   let at = cwd;
   let i = 0;
   for (; i < args.length && (args[i] === null || args[i].startsWith('-')); i += 1) {
     const a = args[i];
-    if (a === '-C') { at = args[i + 1] && (at !== null || path.posix.isAbsolute(args[i + 1])) ? resolveAgainst(at, args[i + 1]) : null; i += 1; }
+    if (a === '-C') { at = args[i + 1] && (at !== null || isAbsolute(args[i + 1])) ? resolveAgainst(at, args[i + 1]) : null; i += 1; }
     else if (a === null || /^--(?:git-dir|work-tree)/.test(a)) { at = null; if (a && !a.includes('=')) i += 1; }
     else if (GLOBAL_WITH_VALUE.has(a)) i += 1;
   }
@@ -173,7 +177,9 @@ export function shellQuestions(command, { cwd, roots, commitLevel, pwsh = false 
   const real = roots.map((r) => same(realPlace(r, seen) ?? r));
   const branches = new Branches();
   let untold = false;
-  for (const placed of placedCommands(command, cwd, { pwsh })) {
+  const gitBash = process.platform === 'win32' && !pwsh;
+  for (const one of placedCommands(command, cwd, { pwsh })) {
+    const placed = gitBash ? drivesNamed(one) : one;
     if (!found.has(REMOVAL) && takesAway(placed, real, seen, pwsh)) found.set(REMOVAL, { gate: REMOVAL, why: REMOVAL_WHY, level: 'ask' });
     const call = commandName(placed.name) === 'git' ? gitCall(placed) : null;
     if (!call) continue;
