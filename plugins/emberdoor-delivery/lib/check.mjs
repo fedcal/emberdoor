@@ -31,7 +31,7 @@ function factsFor(t, facts) {
 function ignoredKeys(t) {
   const inside = (p, o) => Object.keys(o ?? {}).map((k) => `${p}.${k}`);
   return [
-    ...['tasks', 'stateLabels'].filter((k) => t[k] !== undefined),
+    ...inside('tasks', t.tasks).filter((k) => k !== 'tasks.overlap'), // `pick` uses that one
     ...inside('limits', t.limits).filter((k) => k !== 'limits.modelUsdPerRun'), // `start` uses that one
     ...inside('extra', t.extra), ...t.environments.flatMap((e, i) => inside(`environments.${i}.extra`, e.extra)),
   ];

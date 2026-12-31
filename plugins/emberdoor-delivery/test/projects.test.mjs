@@ -65,10 +65,13 @@ describe('projects that fit', () => {
   complete('its only tests have a name of their own', (t) => { t.components[0].results = [{ kind: 'pytest', format: 'junit-xml', glob: 'reports/*.xml' }]; });
   complete('fields of its own, which nothing reads and the check names', (t) => {
     t.extra = { costCentre: '42' };
-    t.limits = { modelUsdPerRun: 5 };
+    t.limits = { modelUsdPerRun: 5, confirmPaidCi: true };
+    t.tasks = { overlap: 'refuse', throwaway: { database: 'orders_{item}' } };
+    t.stateLabels = [{ kind: 'task', state: 'mergeable', label: 'Ready to merge' }];
     t.environments[0].extra = { region: 'eu' };
   }, (r) => {
-    assert.ok(r.data.ignored.includes('limits') && r.data.ignored.includes('extra.costCentre') && r.data.ignored.includes('environments.0.extra.region'), r.data.ignored.join());
+    // `start` reads the limit of a run, `pick` the rule on overlaps and `status` the labels: those three are not in the list.
+    assert.deepEqual([...r.data.ignored].sort(), ['environments.0.extra.region', 'extra.costCentre', 'limits.confirmPaidCi', 'tasks.throwaway']);
   });
   complete('labels in its own language', (t) => { env(t, 'acceptance').label = 'Collaudo'; }, (r) => {
     assert.equal(cap(r, 'environment:acceptance').label, 'Collaudo');
