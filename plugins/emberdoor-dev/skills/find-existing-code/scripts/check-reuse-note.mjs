@@ -43,11 +43,14 @@ const offered = (f, d) => {
 };
 
 const words = (name) => name.split(/[^\p{L}\p{N}]+/u).filter(Boolean).map((w) => w[0].toUpperCase() + w.slice(1)).join('');
+const nameOfFile = (file) => { const bare = path.posix.basename(file, path.posix.extname(file)); return words(bare === 'index' ? path.posix.basename(path.posix.dirname(file)) : bare.replace(/^\+/, '')); };
+const NAMELESS = /^export\s+default\s+(?:async\s+)?(?:\(|function\s*\*?\s*\(|class\s*(?:extends\b[^{]*)?\{|\w+\s*=>|(?:\w+\.)?(?:memo|forwardRef|defineComponent)\s*\()/m;
+/** `export default () => ...` gives no name to what it exports: it gets the name of the file, on a line of its own that is not in the file. */
+const nameless = (sources) => sources.files.filter((f) => f.lang === 'js' && NAMELESS.test(f.text) && !isTest(f.file)).map((f) => ({ file: f.file, lang: 'js', name: nameOfFile(f.file), text: `export function ${nameOfFile(f.file)}() {}\n`, component: true, was: (old) => NAMELESS.test(old) })).filter((c) => /^[\p{L}_$]/u.test(c.name));
 /** One component for each file of Vue, Svelte or Astro. Its inside is not read, but its name is that of the file, or of the folder for `index`. */
 export function fileComponents(sources) {
   return ['Vue', 'Svelte', 'Astro'].flatMap((l) => sources.unread[l] ?? []).map((file) => {
-    const bare = path.posix.basename(file, path.posix.extname(file));
-    const name = words(bare === 'index' ? path.posix.basename(path.posix.dirname(file)) : bare.replace(/^\+/, ''));
+    const name = nameOfFile(file);
     return { file, lang: 'js', name, text: `export function ${name}() {}\n`, component: true };
   }).filter((c) => /^[\p{L}_$]/u.test(c.name));
 }
@@ -58,7 +61,7 @@ export function addedNames(root, base, sources) {
   const changed = new Set([...git(root, ['diff', '--name-only', '-z', '--relative', base, '--']).split('\0'), ...git(root, ['ls-files', '-z', '--others', '--exclude-standard']).split('\0')].filter(Boolean));
   return sources.files.filter((f) => changed.has(f.file) && !isTest(f.file)).flatMap((f) => {
     const old = atBase(root, base, f.file);
-    if (f.component) return old === null ? [{ file: f.file, name: f.name, line: 1 }] : [];
+    if (f.component) return old === null || (f.was && !f.was(old)) ? [{ file: f.file, name: f.name, line: 1 }] : [];
     const before = new Set(old !== null ? definitions({ ...f, text: old }).map((d) => d.name) : []);
     const seen = new Set();
     return definitions(f).filter((d) => offered(f, d) && !before.has(d.name) && !seen.has(d.name) && seen.add(d.name)).map((d) => ({ file: f.file, name: d.name, line: d.line }));
@@ -93,7 +96,7 @@ export function main(argv, out = console.log, err = console.error) {
     if (rootProblem(o.root)) throw new Error(rootProblem(o.root));
     note = readFileSync(o.note, 'utf8');
     const read = readSources(o.root, o);
-    sources = { ...read, files: [...read.files, ...fileComponents(read)] };
+    sources = { ...read, files: [...read.files, ...fileComponents(read), ...nameless(read)] };
     added = addedNames(o.root, o.base, sources);
   } catch (e) { err(`could not check: ${e.message}`); return 2; }
   const unread = Object.entries(sources.unread).map(([why, files]) => `${files.length} ${why}`);

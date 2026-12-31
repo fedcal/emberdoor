@@ -117,3 +117,20 @@ describe('a state and its colour on two lines', () => {
     assert.match(r.all, /CANNOT TELL {2}paid: written at a\.js:2.*no colour/);
   });
 });
+
+describe('a state written as a constant', () => {
+  for (const [what, line] of [
+    ['a key', "const tone = { [S.PAID]: 'danger' };"], ['a comparison', "if (o.state === Status.Paid) return 'danger';"], ['an assignment', "color[Status.Paid] = 'danger';"],
+    ['a case', "switch (s) { case S.PAID: return 'danger'; }"], ['a constant alone', "const t = { [PAID]: 'danger' };"],
+  ]) test(`${what} is read, also beside one that is right`, () => {
+    const r = run(MAP, { 'a.ts': `${line}\n`, 'b.css': '.is-paid { color: var(--color-text-success); }\n' });
+    assert.equal(r.code, 1, r.all);
+    assert.match(r.all, /TWO TOKENS {2}paid: .*danger at a\.ts:1/);
+  });
+  test('a class of a CSS module and a property are not a constant', () => assert.doesNotMatch(run(MAP, { 'a.tsx': "const a = <b className={styles.paid} title=\"danger\" />;\n" }).all, /danger at/));
+  test('a language that is not read is named, exit 2', () => {
+    const r = run(MAP, { 'b.css': '.is-paid { color: var(--color-text-success); }\n', 'Badge.kt': 'PAID -> Color.Red\n' });
+    assert.equal(r.code, 2, r.all);
+    assert.match(r.all, /NOT READ .*Badge\.kt/);
+  });
+});

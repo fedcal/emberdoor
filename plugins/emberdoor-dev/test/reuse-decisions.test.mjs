@@ -132,6 +132,14 @@ describe('new code says what it did not reuse', () => {
       assert.equal(check(root, `Found: DatePicker, not used: it has no text field and cannot get one\nNot searched: the inside of the ${ext} files`).code, 0);
     }
   });
+  test('a component exported with no name has the name of its file', () => {
+    const root = repo({ ...start, 'src/DatePicker.jsx': 'export default () => null;\n' });
+    git(root, 'checkout', '-qb', 'work');
+    write(root, { 'src/date-picker-field/index.jsx': 'export default function () { return null; }\n' });
+    const r = check(root, 'Found: nothing');
+    assert.equal(r.code, 1, r.out);
+    assert.match(r.out, /DatePickerField: DatePicker \(src\/DatePicker\.jsx:1\)/);
+  });
   test('a base that does not exist, or a folder with no git, is not a pass', () => {
     assert.equal(run('check-reuse-note.mjs', ['--note', 'note.md', '--base', 'nowhere'], added()).code, 2);
     const root = added(); write(root, { 'note.md': 'x' });

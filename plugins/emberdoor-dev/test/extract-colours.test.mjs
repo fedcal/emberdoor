@@ -122,12 +122,27 @@ describe('colours that were passed over in silence', () => {
     assert.deepEqual(r.list, ['#008080', '#0a0b0c', '#0d0e0f', '#112233', '#445566', '#778899']);
     assert.equal(r.code, 0, r.all);
   });
-  test('a language with no reader is named when it holds a colour, and not when it holds none', () => {
+  test('every kind of file with no reader is named, also one nobody thought of, whether a colour was seen in it or not', () => {
     const base = { 'a.css': 'a { color: #111 }\n' };
-    const r = run({ ...base, 'chart.py': "INK = '#ff8800'\n", 'Badge.java': 'String c = "#00ff00";\n', 'mail.pug': 'p(style="color:#ff0")\n', 'data.yaml': 'line: "#ff00aa"\n' });
-    assert.equal(r.code, 2);
-    for (const f of ['chart.py', 'Badge.java', 'mail.pug', 'data.yaml']) assert.match(r.all, new RegExp(`NOT READ .*${f.replace('.', '\\.')}`));
-    assert.equal(run({ ...base, 'a.py': 'x = 1\n' }).code, 0);
+    const files = { 'B.java': 'c = Color.RED;\n', 'b.go': 'c := color.RGBA{255, 0, 0, 255}\n', 'B.cs': 'var c = Color.FromArgb(255, 0, 0);\n', 'b.rs': 'let c = Color::Rgb(255, 0, 0);\n', 'b.sh': "INK='#ff0000'\n", 'b.tex': '\\definecolor{x}{HTML}{FF0000}\n', 'b.gradle': 'x = 1\n', 'b.plist': '<plist/>\n', 'b.resx': '<root/>\n', 'b.py': 'x = 1\n', 'b.kt': 'val c = Color.Red\n', 'b.newlang': 'colour is red\n', Makefile: 'all:\n' };
+    for (const [f, text] of Object.entries(files)) {
+      const r = run({ ...base, [f]: text });
+      assert.equal(r.code, 2, `${f}: ${r.all}`);
+      assert.match(r.all, new RegExp(`NOT READ .*${f.replace('.', '\\.')}`), f);
+    }
+    assert.match(run({ ...base, 'a.py': 'x = 1\n', 'z.py': "INK = '#ff8800'\n" }).all, /NOT READ {2}Python: z\.py \(a colour was seen in it\), a\.py/);
+    assert.equal(run({ ...base, 'b.py': 'x = 1\n' }, '--exclude', '*.py').code, 0, 'left out on purpose');
+  });
+  test('a web manifest and an XHTML page are read', () => {
+    const r = run({ 'm.webmanifest': '{ "theme_color": "#112233" }\n', 'a.xhtml': '<p style="color:#445566">x</p>\n' });
+    assert.equal(r.code, 0, r.all);
+    for (const c of ['#112233', '#445566']) assert.ok(r.all.includes(c), r.all);
+  });
+  test('documents, pictures and fonts are counted, and do not change the exit code', () => {
+    const r = run({ 'a.css': 'a { color: #111 }\n', 'README.md': 'x\n', 'a.png': 'x', 'a.woff2': 'x', LICENSE: 'x\n', '.gitignore': 'x\n', '.env.prod': 'KEY=#ff0000\n' });
+    assert.equal(r.code, 0, r.all);
+    assert.match(r.all, /Not opened, because such a file styles nothing: .*1 \.png/);
+    assert.match(r.all, /1 environment files/);
   });
   test('any JSON is read for whole colours, and the number of an issue is not one', () => {
     const r = hexes({ 'chart.json': '{"series":["#ff00aa","#1234"],"issue":"#123"}\n' });

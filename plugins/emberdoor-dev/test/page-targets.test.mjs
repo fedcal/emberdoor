@@ -116,6 +116,15 @@ describe('a page that scrolls inside itself', { skip }, () => {
     assert.equal(allowed.code, 0, allowed.all);
     assert.match(allowed.all, /excused {2}sideways-scroll.*a map/);
   });
+  test('running text in a low scrolling box is found, and a row of slides that each fit is excused', async () => {
+    const words = 'Some words that a person has to read. '.repeat(6);
+    const box = await run(page(`<main><p>Text</p><div id="terms" style="height:300px;overflow:auto"><p id="prose" style="width:900px">${words}</p></div></main>`), '--widths', '320');
+    assert.equal(box.code, 1, box.all);
+    assert.match(box.all, /sideways-scroll.*p#prose/);
+    const slides = await run(page('<main><p>Text</p><div id="rail" style="height:90vh;overflow-x:auto"><div id="track" style="display:flex;width:900px">' + '<div style="width:300px">One slide</div>'.repeat(3) + '</div></div></main>'), '--widths', '320');
+    assert.equal(slides.code, 0, slides.all);
+    assert.match(slides.all, /excused {2}sideways-scroll.*parts side by side that each fit/);
+  });
   test('--dark says that contrast is not measured', async () => {
     const f = page('<main><p>Some text</p></main>');
     assert.match((await run(f, '--widths', '390', '--dark')).all, /note {2}the contrast of the dark version is not measured.*check-token-contrast\.mjs/);

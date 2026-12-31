@@ -5,7 +5,8 @@
 // Usage: node measure-adoption.mjs [folder] [--exclude <path>]... [--min colour=90,spacing=90,radius=80,motion=80] [--list <category>]
 //
 // Counts declarations in CSS, SCSS and Less, in the styles of HTML, Vue, Svelte and Astro files, and in JavaScript and
-// TypeScript (styled templates and style objects). A declaration that gives a token (`var(--x)`, `$x`, `@x`,
+// TypeScript (styled templates and style objects, also bound in a template: `:style`, `[ngStyle]`, `style:color`). Any
+// other kind of file that may draw something is named as NOT READ. A declaration that gives a token (`var(--x)`, `$x`, `@x`,
 // `theme.x`) counts for tokens; one that writes a value in place counts as literal. A mixed one counts as literal,
 // because the part written in place escapes the theme. A definition of a token is neither. 0, none, auto, inherit,
 // currentColor, transparent and percentages are neither: there is nothing to name.
@@ -19,6 +20,7 @@ import path from 'node:path';
 import process from 'node:process';
 import { extractDeclarations, isMain, parseCssColor } from './check-token-contrast.mjs';
 import { blank, lineCounter, TEMPLATES } from '../../design-palette/scripts/extract-colours.mjs';
+import { DATA, kindsLine, withNoReader } from '../../design-palette/scripts/file-kinds.mjs';
 import { arbitraryClasses, scaleClasses, usesTailwind } from './tailwind-classes.mjs';
 import { leftOut, listFiles, parseOptions, pathMatcher, rootProblem } from '../../find-existing-code/scripts/sources.mjs';
 
@@ -30,11 +32,9 @@ export const CATEGORIES = [
   ['motion', /^(transition|animation)(-(duration|timing-function|delay))?$/],
 ];
 const STYLE = new Set(['.css', '.scss', '.less', '.pcss']);
-const MARKUP = new Set(['.html', '.htm', '.vue', '.svelte', '.astro', ...TEMPLATES]);
-/** Files that may hold styles or classes in a form nobody reads here. */
-const UNREAD = { '.sass': 'indented syntax', '.styl': 'indented syntax', '.pug': 'Pug', '.haml': 'Haml', '.slim': 'Slim', '.mdx': 'MDX' };
+const MARKUP = new Set(['.html', '.htm', '.xhtml', '.vue', '.svelte', '.astro', ...TEMPLATES]);
 const CLASSED = new Set(['.jsx', '.tsx', '.js', '.ts']);
-const SCRIPT = new Set(['.js', '.mjs', '.jsx', '.ts', '.mts', '.tsx']);
+const SCRIPT = new Set(['.js', '.mjs', '.cjs', '.jsx', '.ts', '.mts', '.cts', '.tsx']);
 const TOKEN = /var\(\s*--[\w-]+|(?<![\w-])[$@][\w-]+|\btheme\s*[.([]|\btokens?\s*[.[]|\bprops\.theme\b/;
 const LENGTH = /(?<![\w.#-])-?(?!0(?![\d.]))\d*\.?\d+(px|r?em|ch|v[wh]|pt|cm|mm)\b/;
 const TIME = /(?<![\w.-])(?!0m?s\b)\d*\.?\d+m?s\b|\bcubic-bezier\(|\bease(-in|-out|-in-out)?\b|\blinear\b/;
@@ -61,6 +61,13 @@ const categoryOf = (name, value) => {
 const kebab = (s) => s.replace(/[A-Z]/g, (c) => `-${c.toLowerCase()}`);
 const spaces = (m) => m.replace(/[^\n]/g, ' ');
 
+/** Style objects of a script or of a bound attribute. */
+function objectsIn(clean, at) {
+  return [...clean.matchAll(/(?<![\w$.'"-])['"]?([a-z][A-Za-z-]+)['"]?\s*:\s*('[^'\n]*'|"[^"\n]*"|(?:theme|tokens?|vars)[\w.[\]'"()]*|-?\d+(?:\.\d+)?(?=\s*[,}\n]))/g)]
+    .filter((m) => /style|css|sx|theme|className/i.test(clean.slice(Math.max(0, m.index - 600), m.index)))
+    .map((m) => ({ name: kebab(m[1]), value: /^-?\d/.test(m[2]) ? (Number(m[2]) ? `${m[2]}px` : '0') : m[2].replace(/^['"]|['"]$/g, ''), line: at(m.index) }));
+}
+
 /** `[{ name, value, line }]` for every style declaration of one file. */
 export function declarationsOf(file, text) {
   const ext = path.extname(file).toLowerCase();
@@ -72,7 +79,10 @@ export function declarationsOf(file, text) {
     const blocks = [...text.replace(/<!--[\s\S]*?-->/g, spaces).matchAll(/(<style\b[^>]*>)([\s\S]*?)<\/style>/gi)]
       .flatMap((m) => read(m[2], true).map((d) => ({ ...d, line: d.line + at(m.index + m[1].length) - 1 })));
     const inline = [...text.matchAll(/\sstyle\s*=\s*"([^"{]*)"/g)].flatMap((m) => m[1].split(';').map((d) => d.split(/:(.*)/s)).filter((d) => d[1]).map(([name, value]) => ({ name: name.trim(), value: value.trim(), line: at(m.index) })));
-    return [...blocks, ...inline];
+    // The rest is read like a script: `:style="{ color: '#f00' }"`, `style={{ ... }}`, and the code of the component.
+    const rest = text.replace(/<!--[\s\S]*?-->|<style\b[\s\S]*?<\/style>/gi, spaces);
+    const bound = [...rest.matchAll(/(?:\[style\.([a-zA-Z-]+)(?:\.(\w+))?\]|\sstyle:([a-z-]+))\s*=\s*"\s*'?([^"'{}]+)'?\s*"/g)].map((m) => ({ name: kebab(m[1] ?? m[3]), value: `${m[4].trim()}${m[2] && /^-?[\d.]+$/.test(m[4].trim()) ? m[2] : ''}`, line: at(m.index + 1) }));
+    return [...blocks, ...inline, ...bound, ...objectsIn(rest, at)];
   }
   const clean = blank(text, { line: true });
   const at = lineCounter(clean);
@@ -82,26 +92,23 @@ export function declarationsOf(file, text) {
     const css = m[1].replace(/\$\{([^{}]*(?:\{[^{}]*\}[^{}]*)*)\}/g, (all, code) => (/theme|token|vars?\b/i.test(code) ? `var(--t)${spaces(all.slice(8))}`.slice(0, Math.max(8, all.length)) : spaces(all)));
     return extractDeclarations(`x{${css}}`, { lines: true }).map((d) => ({ ...d, line: d.line + at(from) - 1 }));
   });
-  const objects = [...clean.matchAll(/(?<![\w$.'"-])['"]?([a-z][A-Za-z-]+)['"]?\s*:\s*('[^'\n]*'|"[^"\n]*"|(?:theme|tokens?|vars)[\w.[\]'"()]*|-?\d+(?:\.\d+)?(?=\s*[,}\n]))/g)]
-    .filter((m) => /style|css|sx|theme|className/i.test(clean.slice(Math.max(0, m.index - 600), m.index)))
-    .map((m) => ({ name: kebab(m[1]), value: /^-?\d/.test(m[2]) ? (Number(m[2]) ? `${m[2]}px` : '0') : m[2].replace(/^['"]|['"]$/g, ''), line: at(m.index) }));
-  return [...styled, ...objects];
+  return [...styled, ...objectsIn(clean, at)];
 }
 
 export function measure(root, { exclude = [] } = {}) {
   const drop = exclude.map(pathMatcher);
   const { files, closed } = listFiles(root);
   let tailwind = false;
+  const kinds = new Map();
   const steps = [];
   const r = { rates: Object.fromEntries(CATEGORIES.map(([c]) => [c, { token: 0, literal: 0, places: [] }])), files: 0, unread: closed.map((c) => `${c}: could not be opened`), classes: 0 };
   for (const file of files) {
     const ext = path.extname(file).toLowerCase();
     if (leftOut(file, { drop }) || /\.min\.css$|\.(d|test|spec|stories)\.\w+$/.test(file)) continue;
-    if (UNREAD[ext]) { r.unread.push(`${file}: ${UNREAD[ext]} is not read`); continue; }
     const manifest = path.basename(file) === 'package.json';
-    if (!manifest && ![STYLE, MARKUP, SCRIPT].some((s) => s.has(ext))) continue;
+    if (!manifest && ![STYLE, MARKUP, SCRIPT].some((s) => s.has(ext))) { const { unread } = withNoReader(file, DATA); if (unread) kinds.set(unread, [...(kinds.get(unread) ?? []), file]); continue; }
     let found; let text;
-    try { text = readFileSync(path.join(root, file), 'utf8'); found = manifest ? [] : declarationsOf(file, text); } catch (e) { r.unread.push(`${file}: ${e.code ?? e.message}`); continue; }
+    try { text = readFileSync(path.join(root, file), 'utf8'); found = manifest ? [] : declarationsOf(file, text); } catch (e) { if (e.code !== 'ENOENT') r.unread.push(`${file}: ${e.code ?? e.message}`); continue; }
     tailwind ||= usesTailwind(file, text);
     if (MARKUP.has(ext) || CLASSED.has(ext)) {
       const at = lineCounter(text);
@@ -122,6 +129,7 @@ export function measure(root, { exclude = [] } = {}) {
       if (kind === 'literal') r.rates[category].places.push(`${file}:${d.line}  ${d.name}: ${d.value.slice(0, 60)}`);
     }
   }
+  if (kinds.size) r.unread.push(`${kindsLine(kinds)}. No reader for these: leave them out on purpose with --exclude`);
   if (tailwind) for (const c of steps) { r.rates[c.category].token += 1; r.classes += 1; }
   return r;
 }

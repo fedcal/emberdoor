@@ -138,6 +138,7 @@ describe('fields and bars that the first version misread', () => {
     const without = await run(folder({ 'a.css': css, 'a.html': '<meta name="viewport" content="width=device-width">' }));
     assert.doesNotMatch(without.all, /FINDING/, without.all);
     assert.match(without.all, /2 bar\(s\) at the top edge.*viewport-fit=cover/);
+    assert.match(without.all, /a\.css:1 .*\.top[\s\S]*a\.css:2 .*\.skip/);
     const cover = await run(folder({ 'a.css': css, 'a.html': '<meta name="viewport" content="width=device-width, viewport-fit=cover">' }));
     assert.equal(cover.all.match(/fixed to the top edge/g)?.length, 2, cover.all);
     const bottom = await run(folder({ 'a.css': '.tabs { position: fixed; bottom: 0 }\n' }));

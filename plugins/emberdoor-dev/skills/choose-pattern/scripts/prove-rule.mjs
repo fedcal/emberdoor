@@ -5,9 +5,10 @@
 // Usage:
 //   node prove-rule.mjs prepare <adr.md> --break <file> --line "<code that breaks the rule>" --says "<words of the failure>" [--root .]
 //   node prove-rule.mjs record <prepared folder> --kept <exit code> --broken <exit code>
+//   node prove-rule.mjs drop <prepared folder>
 //   node prove-rule.mjs check <adr.md>
 //
-// This script starts no program. The command stands in a document, and a document is not to be trusted: `prepare` prints
+// This script starts nothing but git, to list the files. The command stands in a document, and a document is not to be trusted: `prepare` prints
 // it and makes two copies of the repository, one as it is and one with the rule broken. Whoever reads it starts it in each
 // copy as a call of its own, where permissions and gates see it, and gives the two exit codes to `record`.
 //
@@ -25,7 +26,7 @@ import { startedDirectly } from '../../../lib/entry.mjs';
 import { exitWith, listFiles, parseOptions, rootProblem } from '../../find-existing-code/scripts/sources.mjs';
 
 const PREFIX = 'emberdoor-rule-';
-const USAGE = 'usage: prove-rule.mjs prepare <adr.md> --break <file> --line "<code>" --says "<words>" | record <folder> --kept <code> --broken <code> | check <adr.md>';
+const USAGE = 'usage: prove-rule.mjs prepare <adr.md> --break <file> --line "<code>" --says "<words>" | record <folder> --kept <code> --broken <code> | drop <folder> | check <adr.md>';
 /** A shell that could not run the command (126, 127, 9009 on Windows), one that ran out of time (124) or was stopped (128 and more). */
 const NO_ANSWER = (code) => [124, 126, 127].includes(code) || code >= 128;
 const digest = (command) => createHash('sha256').update(command.trim()).digest('hex').slice(0, 16);
@@ -72,8 +73,9 @@ function prepare(o, out) {
     appendFileSync(target, `\n${o.line}\n`);
     const modules = existsSync(path.join(o.root, 'node_modules'));
     writeFileSync(path.join(to, 'case.json'), JSON.stringify({ tool: 'prove-rule', command: digest(command), says: o.says, file, modules }));
-    out(`Prepared: ${to}\nNOT PROVEN YET. This script starts nothing. Read this command, which comes from ${adr}:\n\n${command.split('\n').map((l) => `    ${l}`).join('\n')}\n`);
+    out(`Prepared: ${to}\nNOT PROVEN YET. This script does not start it. Read this command, which comes from ${adr}:\n\n${command.split('\n').map((l) => `    ${l}`).join('\n')}\n`);
     out(`If it does only what the decision needs, start it twice, each time as a call of its own:\n  in ${path.join(to, 'kept')}  with its output in ${path.join(to, 'kept.txt')}\n  in ${path.join(to, 'broken')}  with its output in ${path.join(to, 'broken.txt')}\nThen: prove-rule.mjs record ${to} --kept <exit code> --broken <exit code>`);
+    out(`The copies stay in ${to} until record or drop.`);
     out('A copy is not a sandbox: a command can still write outside of it and reach the network.');
     if (modules) out('The copies have no node_modules. If the command needs them, do both runs in a git worktree with an install of its own, or write "not measured" in the record.');
   } catch (e) { rmSync(to, { recursive: true, force: true }); throw e; }
@@ -109,6 +111,13 @@ function record(o, out) {
   return code;
 }
 
+function drop(o, out) {
+  const { dir } = prepared(o.rest[0]);
+  rmSync(dir, { recursive: true, force: true });
+  out(`Removed ${dir}. Nothing was proven.`);
+  return 0;
+}
+
 function check(o, out) {
   if (o.rest.length !== 1) throw new Error(USAGE);
   const r = readRecord(readFileSync(o.rest[0], 'utf8').replace(/\r\n/g, '\n'));
@@ -124,7 +133,7 @@ function check(o, out) {
 export function main(argv, out = console.log, err = console.error) {
   try {
     const o = parseOptions(argv.slice(1), { values: { root: '.', break: '', line: '', says: '', kept: '', broken: '' } });
-    const run = { prepare, record, check }[argv[0]];
+    const run = { prepare, record, drop, check }[argv[0]];
     if (!run) throw new Error(USAGE);
     return run(o, out);
   } catch (e) { err(`not measured: ${e.message}`); return 2; }

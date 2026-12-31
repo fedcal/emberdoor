@@ -52,8 +52,10 @@ node "${CLAUDE_SKILL_DIR}/scripts/extract-colours.mjs" . --json colours.json
 It reads CSS, SCSS, Sass, Less, SVG, the styles, attributes and scripts of HTML, Vue, Svelte, Astro and server templates
 (PHP, Twig, ERB and others), JavaScript and TypeScript themes (Tailwind and its `bg-[#0b5fff]` included), JSON, Android
 resources, Apple colour sets and Flutter. For each colour: how often, where, and the roles its names and properties suggest. `SAME INTENT?` groups colours closer than 0.02: ask which one is meant.
-`NOT READ` names the rest, and the exit code is 2: Stylus, a Python file with a colour in it, a colour computed by a
-function, a word such as `red` where nothing says that it is a colour, or a class of Tailwind's own palette.
+`NOT READ` names every other kind of file, whether a colour was noticed in it or not, and the exit code is 2. It also
+names a colour computed by a function, a word such as `red` where nothing says that it is a colour, and a class of
+Tailwind's own palette. Leave out on purpose what draws nothing: `--exclude '*.py' --exclude infra`. Documents, pictures and
+fonts are only counted, and so are environment and key files, which are never opened.
 
 ## Series of a chart
 
