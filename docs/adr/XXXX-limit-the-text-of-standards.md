@@ -49,7 +49,7 @@ What the publishers say, as read on 2026-12-31:
 | OWASP | The ASVS and SAMM are under CC BY-SA 4.0. Text that we adapted would stay under it. | the README of the ASVS at tag `v5.0.0`, and `https://owaspsamm.org/model/` |
 | SLSA | Community Specification License 1.0, with name, version and source. | `https://github.com/slsa-framework/slsa/blob/main/LICENSE.md` |
 | European Commission | CC BY 4.0, with the changes shown. The notice of the Publications Office was not read. | `https://commission.europa.eu/legal-notice_en` |
-| GitHub | Scraping is limited. The version tags are read with git itself, eight requests a month. | `https://docs.github.com/en/site-policy/acceptable-use-policies/github-acceptable-use-policies` |
+| GitHub | Scraping is limited. The version tags are read from its public API, eight requests a month, with no token, and at the addresses written in the data file. | `https://docs.github.com/en/site-policy/acceptable-use-policies/github-acceptable-use-policies` |
 | PeopleCert, ETSI, COSO, ICC, FRC and the rest | Not read, or the page gave no text. No program opens their pages: a person reads them. | — |
 
 **Open, for a person.** Somebody has to open the ISO Open Data page in a browser and save its licence statement with the day. Until

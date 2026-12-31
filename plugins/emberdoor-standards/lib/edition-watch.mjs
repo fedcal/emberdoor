@@ -1,11 +1,11 @@
 /**
  * Has a row of the catalogue passed its day, and has a publisher brought out something newer? It reads and reports. It never
  * changes a row: that needs somebody to read the page. A program asks two places only: ISO Open Data, whose licence allows
- * it, and the version tags of public repositories. The terms of several publishers forbid programs on their pages, so a
+ * it, and the public service that lists the version tags of repositories. The terms of several publishers forbid programs on their pages, so a
  * person reads every other row on its day. Node standard library only.
  */
 import fs from 'node:fs';
-import readline from 'node:readline';
+import { isDay } from './catalogue.mjs';
 
 /** A pack names the day it looked at a coming edition. After a quarter somebody looks again. */
 export const PACK_DAYS = 92;
@@ -30,19 +30,30 @@ const inForce = (stage) => stage >= 6060 && stage <= 9093;
 const plain = (number) => number.replace(/^[A-Z/]+ /, '');
 const line = (l) => { try { return JSON.parse(l); } catch { return null; } };
 
+/** The lines of a stream of text or bytes. An input that breaks off throws here, where a reader of lines would not notice. */
+async function* linesOf(input) {
+  const decoder = new TextDecoder();
+  let rest = '';
+  for await (const chunk of input) {
+    const parts = (rest + (typeof chunk === 'string' ? chunk : decoder.decode(chunk, { stream: true }))).split('\n');
+    rest = parts.pop();
+    yield* parts;
+  }
+  yield rest + decoder.decode();
+}
+
 /** Map of a number without its publisher to its documents, from the lines of ISO Open Data. Or { why }. */
 export async function readOpenData(input, wanted) {
   const byNumber = new Map();
   let count = 0;
-  const lines = readline.createInterface({ input, crlfDelay: Infinity });
-  for await (const l of lines) {
+  for await (const l of linesOf(input)) {
     if (!l.trim()) continue;
     const d = line(l);
     if (!d?.reference) return { why: 'ISO Open Data: a line is not a document' };
     count += 1;
     const m = YEAR.exec(d.reference);
     if (!m || d.supplementType || !wanted.has(plain(m[1]))) continue;
-    byNumber.set(plain(m[1]), [...(byNumber.get(plain(m[1])) ?? []), { reference: d.reference, year: m[2], published: d.publicationDate, stage: d.currentStage, edition: d.edition }]);
+    byNumber.set(plain(m[1]), [...(byNumber.get(plain(m[1])) ?? []), { reference: d.reference, year: m[2], published: isDay(d.publicationDate) ? d.publicationDate : null, stage: Number(d.currentStage), edition: d.edition }]);
   }
   return count ? { byNumber, count } : { why: 'ISO Open Data: the file holds no document' };
 }
@@ -58,22 +69,31 @@ export function compareIso(row, byNumber) {
   const ours = all?.find((d) => d.year === year);
   if (!ours) return { why: `${row.id}: ISO Open Data has no ${row.number}:${year}` };
   const newer = all.filter((d) => d.year > year && inForce(d.stage)).sort((a, b) => a.year.localeCompare(b.year)).at(-1);
-  if (newer) return { newer };
+  if (newer) return newer.published ? { newer } : { why: `${row.id}: ISO Open Data has the edition ${newer.year} of ${row.number}, with no day of publication` };
   return inForce(ours.stage) ? {} : { finding: `${row.id}: ${ours.reference} is at stage ${ours.stage}, and no newer edition is there` };
 }
 
-const VERSION = /^v?(\d+(?:\.\d+)+)(?:_release)?$/;
+const VERSION = /^v?(\d{1,6}(?:\.\d{1,6}){1,3})(?:_release)?$/;
+const TAGS_AT = /^https:\/\/api\.github\.com\/repos\/([\w-]+\/[\w-]+)\/git\/matching-refs\/tags\/$/;
 const compare = (a, b) => a.localeCompare(b, 'en', { numeric: true });
 
-/** The versions in the answer of "git ls-remote --tags". Drafts, dates and names such as "latest" are left out. */
-export const versionsIn = (text) => text.split('\n').map((l) => VERSION.exec(l.split('refs/tags/')[1]?.trim() ?? '')?.[1]).filter(Boolean);
+/** The repository whose tags a row names, or undefined when its address is not one that this plugin asks. */
+export const repositoryOf = (row) => TAGS_AT.exec(row.edition.tags)?.[1];
 
-/** One row against the version tags of the public repository of its publisher, as far as the row says it: 1.7 covers 1.7.2. */
-export function compareTags(row, text) {
+/** The names in the answer of the service, or { why }. The answer is data: nothing of it is repeated in the reason. */
+export function tagNames(text) {
+  const list = line(text);
+  const whole = Array.isArray(list) && list.every((t) => typeof t?.ref === 'string' && t.ref.startsWith('refs/tags/'));
+  return whole ? { names: list.map((t) => t.ref.slice('refs/tags/'.length)) } : { why: 'gave something that is not a list of tags' };
+}
+
+/** One row against the version tags of its publisher's repository, as far as the row says it: 1.7 covers 1.7.2. Drafts, dates and names such as "latest" are left out. */
+export function compareTags(row, names) {
   const ours = VERSION.exec(row.edition.value)?.[1];
   if (!ours) return { why: `${row.id}: its edition "${row.edition.value}" is not a version` };
   const parts = ours.split('.').length;
-  const there = [...new Set(versionsIn(text).map((v) => v.split('.').slice(0, parts).join('.')))].sort(compare);
-  if (!there.includes(ours)) return { why: `${row.id}: ${row.edition.tags} has no tag for ${ours}` };
-  return there.at(-1) === ours ? {} : { finding: `${row.id}: ${row.edition.tags} has the version ${there.at(-1)}, and the row holds ${row.edition.value}` };
+  const versions = names.map((n) => VERSION.exec(n)?.[1]).filter(Boolean);
+  const there = [...new Set(versions.map((v) => v.split('.').slice(0, parts).join('.')))].sort(compare);
+  if (!there.includes(ours)) return { why: `${row.id}: ${repositoryOf(row)} has no tag for ${ours}` };
+  return there.at(-1) === ours ? {} : { finding: `${row.id}: ${repositoryOf(row)} has the version ${there.at(-1)}, and the row holds ${row.edition.value}` };
 }
