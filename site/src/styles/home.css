@@ -502,8 +502,9 @@
   font-size: var(--sl-text-sm);
   white-space: nowrap;
 }
+.departments p,
 .group__line {
-  max-width: 34rem;
+  max-width: var(--measure);
   grid-column: 1 / -1;
 }
 @media (min-width: 60rem) {
