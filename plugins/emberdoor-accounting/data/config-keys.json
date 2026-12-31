@@ -12,6 +12,11 @@
       "readBy": ["scripts/check-journal.mjs", "scripts/check-close.mjs", "scripts/seal-journal.mjs"],
       "description": "How many decimals that currency has: 0, 2 or 3. No default. An amount with more decimals is reported, never rounded."
     },
+    "jurisdiction": {
+      "type": "string",
+      "readBy": ["scripts/check-invoice-rules.mjs"],
+      "description": "Whose tax pack your planned invoices are compared with: eu or it. No default. A country with no pack is reported as not covered."
+    },
     "tolerances": {
       "type": "object",
       "readBy": ["scripts/check-close.mjs", "scripts/seal-journal.mjs"],

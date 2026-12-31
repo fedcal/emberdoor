@@ -1,0 +1,46 @@
+/**
+ * The checks that need a tax pack, as functions. Node standard library only. Each returns a report whose
+ * exit code is in books.mjs.
+ */
+
+import { openBooks } from './books.mjs';
+import { checkInvoiceIntents } from './checks.mjs';
+import { ruleFindings } from './invoice-rules.mjs';
+import { kernel } from './kernel.mjs';
+import { openTaxPack } from './tax-packs.mjs';
+
+const LIMIT = 'This compares your rows with a list copied from the law. It does not say that an invoice is valid, that the tax is right or that anything was issued: that is for your accountant.';
+
+const join = (report, more) => ({
+  ...report,
+  findings: [...report.findings, ...(more.findings ?? [])],
+  unmeasured: [...report.unmeasured, ...(more.unmeasured ?? [])],
+  notes: [...report.notes, ...(more.notes ?? [])],
+  notices: [...new Set([...report.notices, ...(more.notices ?? [])])],
+});
+
+/** Which list was used, and when somebody read its sources. */
+function usedPack({ pack, name }) {
+  const days = pack.sources.map((s) => s.checkedOn).sort();
+  return `Compared with the tax pack ${pack.id} (${name}). Its sources were read on ${days[0]}${days.at(-1) === days[0] ? '' : ` to ${days.at(-1)}`}.`;
+}
+
+/** The table of rates, when the project keeps one. */
+function readRates(root, jurisdiction, on) {
+  const { report, rows } = openBooks(root, { need: [], may: ['tax-rates'], on, money: false });
+  const code = jurisdiction.replace(/-tax$/, '');
+  const mine = rows['tax-rates'].filter((r) => code === 'eu' || r.jurisdiction === code);
+  return { report, rates: mine };
+}
+
+export function checkInvoiceRules(root, { on, jurisdiction } = {}) {
+  const { report, rows: intents } = checkInvoiceIntents(root, { on });
+  const base = { ...report, says: [], boundaries: [LIMIT] };
+  const tax = openTaxPack(root, { jurisdiction, on });
+  if (tax.unmeasured.length) return join(base, tax);
+  if (!tax.data?.invoice) return join(base, { unmeasured: [`the tax pack ${tax.pack.id} lists nothing about the content of an invoice, so nothing was compared`] });
+  const table = readRates(root, tax.pack.id, on);
+  const found = ruleFindings(intents, tax.data, { jurisdiction: tax.pack.id.replace(/-tax$/, ''), rates: table.report.unmeasured.length ? [] : table.rates });
+  const whole = join(join(base, table.report), { ...found, notes: [...found.notes, usedPack(tax)] });
+  return { ...whole, says: intents.length ? ['This says that no row lacks a detail or a mention this list asks for, and that no number is missing between the first and the last.'] : [] };
+}

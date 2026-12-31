@@ -1,6 +1,6 @@
 {
   "plugin": "emberdoor-accounting",
-  "updated": "2026-12-24",
+  "updated": "2026-12-31",
   "coverageRule": "A task is covered when a check or a skill exists for it and a listed test exercises it on a fixture (ROADMAP 2.2, strict reading: a hook alone does not cover a task). Uncovered tasks stay listed with a reason.",
   "tasks": [
     {
@@ -95,8 +95,9 @@
       "title": "Check that an invoice intent carries the content and the mentions EU law asks for",
       "driver": "R",
       "source": "ROADMAP M19",
-      "covered": false,
-      "reason": "No EU tax pack ships yet: the official text must be read again first."
+      "covered": true,
+      "assets": [{ "type": "check", "path": "scripts/check-invoice-rules.mjs" }],
+      "tests": ["test/invoice-rules.test.mjs"]
     },
     {
       "id": "check-it-invoice-intents",

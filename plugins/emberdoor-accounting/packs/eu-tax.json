@@ -1,0 +1,842 @@
+{
+  "schema": "pack.v2",
+  "pack": {
+    "id": "eu-tax",
+    "kind": "tax",
+    "name": "European Union: VAT invoices",
+    "scope": "What Directive 2006/112/EC asks an invoice to hold (Articles 217 to 230), the changes Directive (EU) 2025/516 has already dated, and two pointers: electronic invoices to public buyers and interest for late payment. It excludes: VAT rates, which are national; simplified invoices (Articles 220a and 226b); whether a sale is taxed, exempt or outside the scope; who owes the tax; the national rules that go further; returns and recapitulative statements; every direct tax.",
+    "lastReviewed": null,
+    "sources": [
+      {
+        "instrument": "Directive 2006/112/EC, consolidated text of 14.04.2025",
+        "url": "https://publications.europa.eu/resource/celex/02006L0112-20250414",
+        "checkedOn": "2026-12-31"
+      },
+      {
+        "instrument": "Directive 2006/112/EC, consolidated text of 01.01.2027",
+        "url": "https://publications.europa.eu/resource/celex/02006L0112-20270101",
+        "checkedOn": "2026-12-31"
+      },
+      {
+        "instrument": "Directive (EU) 2025/516 (VAT in the digital age)",
+        "url": "https://publications.europa.eu/resource/celex/32025L0516",
+        "checkedOn": "2026-12-31"
+      },
+      {
+        "instrument": "Directive 2014/55/EU on electronic invoicing in public procurement",
+        "url": "https://publications.europa.eu/resource/celex/32014L0055",
+        "checkedOn": "2026-12-31"
+      },
+      {
+        "instrument": "Implementing Decision (EU) 2017/1870 (reference of EN 16931)",
+        "url": "https://publications.europa.eu/resource/celex/32017D1870",
+        "checkedOn": "2026-12-31"
+      },
+      {
+        "instrument": "Directive 2011/7/EU on late payment",
+        "url": "https://publications.europa.eu/resource/celex/32011L0007",
+        "checkedOn": "2026-12-31"
+      }
+    ],
+    "verificationRequired": "Read against the official texts on 2026-12-31 by an engineer, not by a tax professional. Articles 217 to 230 are the same in the consolidated texts of 14.04.2025 and 01.01.2027, except for one cross-reference in Article 226(7a). A consolidated text has no legal effect: the Official Journal has. Member States add rules of their own, and none of them is in this pack.",
+    "watch": {
+      "stage": "Directive (EU) 2025/516 applies in stages",
+      "nextEdition": "Articles 217, 218 and 222 change on 2030-07-01",
+      "checkedOn": "2026-12-31"
+    },
+    "appliesWhen": {
+      "allOf": [
+        "markets.eu"
+      ]
+    }
+  },
+  "controls": [
+    {
+      "controlId": "eu-tax-invoice-content",
+      "theme": "tax",
+      "instrument": "Directive 2006/112/EC, consolidated text of 14.04.2025",
+      "requirement": "An invoice under Articles 220 and 221 carries the details of Article 226: dates, number, names, addresses, VAT identification numbers, what was sold, taxable amount, unit price, rate and tax. Article 226 says which of them depend on the case.",
+      "appliesWhen": {
+        "allOf": [
+          "markets.eu"
+        ]
+      },
+      "evidenceHints": [
+        "config: .emberdoor/registers/invoice-intents.json",
+        "ask: who owes the VAT on this sale, and why?"
+      ],
+      "severity": "high",
+      "normative": "requirement",
+      "owner": "finance",
+      "repoObservable": "partial",
+      "checks": [
+        {
+          "id": "rows",
+          "kind": "script",
+          "target": "scripts/check-invoice-rules.mjs",
+          "args": [
+            "--jurisdiction",
+            "eu"
+          ]
+        }
+      ]
+    },
+    {
+      "controlId": "eu-tax-invoice-numbering",
+      "theme": "tax",
+      "instrument": "Directive 2006/112/EC, consolidated text of 14.04.2025",
+      "requirement": "Each invoice has a sequential number, based on one or more series, which uniquely identifies it (Article 226(2)).",
+      "appliesWhen": {
+        "allOf": [
+          "markets.eu"
+        ]
+      },
+      "evidenceHints": [
+        "config: .emberdoor/registers/invoice-intents.json",
+        "ask: which series do you use, and where is a cancelled number explained?"
+      ],
+      "severity": "high",
+      "normative": "requirement",
+      "owner": "finance",
+      "repoObservable": "partial"
+    },
+    {
+      "controlId": "eu-tax-invoice-mentions",
+      "theme": "tax",
+      "instrument": "Directive 2006/112/EC, consolidated text of 14.04.2025",
+      "requirement": "When the customer owes the tax, when the customer issues the invoice, when the tax falls due on payment, and under a margin scheme, the invoice carries the mention Article 226 names. An exemption is shown by a reference.",
+      "appliesWhen": {
+        "allOf": [
+          "markets.eu"
+        ]
+      },
+      "evidenceHints": [
+        "config: .emberdoor/registers/invoice-intents.json",
+        "ask: in which language is the invoice, and which wording does the national law fix?"
+      ],
+      "severity": "high",
+      "normative": "requirement",
+      "owner": "finance",
+      "repoObservable": "partial"
+    },
+    {
+      "controlId": "eu-tax-invoice-public-buyer",
+      "theme": "tax",
+      "instrument": "Directive 2014/55/EU on electronic invoicing in public procurement",
+      "requirement": "A public buyer must be able to receive and process an electronic invoice that follows the European standard (Article 7). Whether the seller must send one is national law.",
+      "appliesWhen": {
+        "allOf": [
+          "markets.eu",
+          "org.sells-to-eu-public-sector"
+        ]
+      },
+      "evidenceHints": [
+        "doc: the contract with the public buyer",
+        "ask: which format and channel does the buyer name?"
+      ],
+      "severity": "medium",
+      "normative": "guidance",
+      "owner": "finance",
+      "repoObservable": "none"
+    },
+    {
+      "controlId": "eu-tax-late-payment-interest",
+      "theme": "accounting",
+      "instrument": "Directive 2011/7/EU on late payment",
+      "requirement": "Between undertakings the creditor is entitled to interest for late payment without a reminder, once it has done its part and the money is late (Article 3(1)). The rate and any fixed sum come from national law.",
+      "appliesWhen": {
+        "allOf": [
+          "markets.eu"
+        ]
+      },
+      "evidenceHints": [
+        "doc: payment terms in the contract",
+        "ask: which national law governs the contract, and which rate does its authority publish for this half-year?"
+      ],
+      "severity": "medium",
+      "normative": "guidance",
+      "owner": "finance",
+      "repoObservable": "none"
+    }
+  ],
+  "subdivisions": [],
+  "data": {
+    "readAgainBy": {
+      "eu-tax": "2027-06-30"
+    },
+    "invoice": {
+      "circumstances": [
+        {
+          "id": "customer-owes-tax",
+          "about": "The customer is liable for the VAT.",
+          "sources": [
+            {
+              "instrument": "Directive 2006/112/EC, consolidated text of 14.04.2025",
+              "url": "https://publications.europa.eu/resource/celex/02006L0112-20250414",
+              "checkedOn": "2026-12-31"
+            }
+          ]
+        },
+        {
+          "id": "customer-issues-invoice",
+          "about": "The customer writes the invoice instead of the supplier.",
+          "sources": [
+            {
+              "instrument": "Directive 2006/112/EC, consolidated text of 14.04.2025",
+              "url": "https://publications.europa.eu/resource/celex/02006L0112-20250414",
+              "checkedOn": "2026-12-31"
+            }
+          ]
+        },
+        {
+          "id": "tax-due-on-payment",
+          "about": "The VAT becomes chargeable when the payment is received, under Article 66(b), which is Article 66(1)(b) from 2027-01-01.",
+          "sources": [
+            {
+              "instrument": "Directive 2006/112/EC, consolidated text of 14.04.2025",
+              "url": "https://publications.europa.eu/resource/celex/02006L0112-20250414",
+              "checkedOn": "2026-12-31"
+            }
+          ]
+        },
+        {
+          "id": "exempt",
+          "about": "The supply is exempt from VAT.",
+          "sources": [
+            {
+              "instrument": "Directive 2006/112/EC, consolidated text of 14.04.2025",
+              "url": "https://publications.europa.eu/resource/celex/02006L0112-20250414",
+              "checkedOn": "2026-12-31"
+            }
+          ]
+        },
+        {
+          "id": "goods-to-another-member-state",
+          "about": "Goods are supplied under Article 138.",
+          "sources": [
+            {
+              "instrument": "Directive 2006/112/EC, consolidated text of 14.04.2025",
+              "url": "https://publications.europa.eu/resource/celex/02006L0112-20250414",
+              "checkedOn": "2026-12-31"
+            }
+          ]
+        },
+        {
+          "id": "new-means-of-transport",
+          "about": "A new means of transport is supplied under Article 138(1) and (2)(a).",
+          "sources": [
+            {
+              "instrument": "Directive 2006/112/EC, consolidated text of 14.04.2025",
+              "url": "https://publications.europa.eu/resource/celex/02006L0112-20250414",
+              "checkedOn": "2026-12-31"
+            }
+          ]
+        },
+        {
+          "id": "margin-travel-agent",
+          "about": "The margin scheme for travel agents is applied.",
+          "sources": [
+            {
+              "instrument": "Directive 2006/112/EC, consolidated text of 14.04.2025",
+              "url": "https://publications.europa.eu/resource/celex/02006L0112-20250414",
+              "checkedOn": "2026-12-31"
+            }
+          ]
+        },
+        {
+          "id": "margin-second-hand-goods",
+          "about": "A special arrangement for second-hand goods is applied.",
+          "sources": [
+            {
+              "instrument": "Directive 2006/112/EC, consolidated text of 14.04.2025",
+              "url": "https://publications.europa.eu/resource/celex/02006L0112-20250414",
+              "checkedOn": "2026-12-31"
+            }
+          ]
+        },
+        {
+          "id": "margin-works-of-art",
+          "about": "A special arrangement for works of art is applied.",
+          "sources": [
+            {
+              "instrument": "Directive 2006/112/EC, consolidated text of 14.04.2025",
+              "url": "https://publications.europa.eu/resource/celex/02006L0112-20250414",
+              "checkedOn": "2026-12-31"
+            }
+          ]
+        },
+        {
+          "id": "margin-collectors-items",
+          "about": "A special arrangement for collectors' items and antiques is applied.",
+          "sources": [
+            {
+              "instrument": "Directive 2006/112/EC, consolidated text of 14.04.2025",
+              "url": "https://publications.europa.eu/resource/celex/02006L0112-20250414",
+              "checkedOn": "2026-12-31"
+            }
+          ]
+        },
+        {
+          "id": "tax-representative",
+          "about": "A tax representative owes the VAT under Article 204.",
+          "sources": [
+            {
+              "instrument": "Directive 2006/112/EC, consolidated text of 14.04.2025",
+              "url": "https://publications.europa.eu/resource/celex/02006L0112-20250414",
+              "checkedOn": "2026-12-31"
+            }
+          ]
+        }
+      ],
+      "requiredFields": [
+        {
+          "id": "226-1",
+          "article": "Art. 226(1)",
+          "detail": "the date of issue",
+          "fields": [
+            "plannedOn"
+          ],
+          "sources": [
+            {
+              "instrument": "Directive 2006/112/EC, consolidated text of 14.04.2025",
+              "url": "https://publications.europa.eu/resource/celex/02006L0112-20250414",
+              "checkedOn": "2026-12-31"
+            },
+            {
+              "instrument": "Directive 2006/112/EC, consolidated text of 01.01.2027",
+              "url": "https://publications.europa.eu/resource/celex/02006L0112-20270101",
+              "checkedOn": "2026-12-31"
+            }
+          ]
+        },
+        {
+          "id": "226-2",
+          "article": "Art. 226(2)",
+          "detail": "a sequential number that identifies the invoice",
+          "fields": [
+            "number"
+          ],
+          "sources": [
+            {
+              "instrument": "Directive 2006/112/EC, consolidated text of 14.04.2025",
+              "url": "https://publications.europa.eu/resource/celex/02006L0112-20250414",
+              "checkedOn": "2026-12-31"
+            },
+            {
+              "instrument": "Directive 2006/112/EC, consolidated text of 01.01.2027",
+              "url": "https://publications.europa.eu/resource/celex/02006L0112-20270101",
+              "checkedOn": "2026-12-31"
+            }
+          ]
+        },
+        {
+          "id": "226-3",
+          "article": "Art. 226(3)",
+          "detail": "the VAT identification number of the supplier",
+          "fields": [
+            "issuerTaxId"
+          ],
+          "sources": [
+            {
+              "instrument": "Directive 2006/112/EC, consolidated text of 14.04.2025",
+              "url": "https://publications.europa.eu/resource/celex/02006L0112-20250414",
+              "checkedOn": "2026-12-31"
+            },
+            {
+              "instrument": "Directive 2006/112/EC, consolidated text of 01.01.2027",
+              "url": "https://publications.europa.eu/resource/celex/02006L0112-20270101",
+              "checkedOn": "2026-12-31"
+            }
+          ]
+        },
+        {
+          "id": "226-4",
+          "article": "Art. 226(4)",
+          "detail": "the VAT identification number of the customer",
+          "fields": [
+            "customerTaxId"
+          ],
+          "whenAny": [
+            "customer-owes-tax",
+            "goods-to-another-member-state"
+          ],
+          "sources": [
+            {
+              "instrument": "Directive 2006/112/EC, consolidated text of 14.04.2025",
+              "url": "https://publications.europa.eu/resource/celex/02006L0112-20250414",
+              "checkedOn": "2026-12-31"
+            },
+            {
+              "instrument": "Directive 2006/112/EC, consolidated text of 01.01.2027",
+              "url": "https://publications.europa.eu/resource/celex/02006L0112-20270101",
+              "checkedOn": "2026-12-31"
+            }
+          ]
+        },
+        {
+          "id": "226-5",
+          "article": "Art. 226(5)",
+          "detail": "the full name and address of the supplier and of the customer",
+          "fields": [
+            "issuer",
+            "issuerAddress",
+            "customer",
+            "customerAddress"
+          ],
+          "sources": [
+            {
+              "instrument": "Directive 2006/112/EC, consolidated text of 14.04.2025",
+              "url": "https://publications.europa.eu/resource/celex/02006L0112-20250414",
+              "checkedOn": "2026-12-31"
+            },
+            {
+              "instrument": "Directive 2006/112/EC, consolidated text of 01.01.2027",
+              "url": "https://publications.europa.eu/resource/celex/02006L0112-20270101",
+              "checkedOn": "2026-12-31"
+            }
+          ]
+        },
+        {
+          "id": "226-6",
+          "article": "Art. 226(6)",
+          "detail": "the quantity and nature of the goods, or the extent and nature of the services",
+          "fields": [
+            "description",
+            "quantity"
+          ],
+          "sources": [
+            {
+              "instrument": "Directive 2006/112/EC, consolidated text of 14.04.2025",
+              "url": "https://publications.europa.eu/resource/celex/02006L0112-20250414",
+              "checkedOn": "2026-12-31"
+            },
+            {
+              "instrument": "Directive 2006/112/EC, consolidated text of 01.01.2027",
+              "url": "https://publications.europa.eu/resource/celex/02006L0112-20270101",
+              "checkedOn": "2026-12-31"
+            }
+          ]
+        },
+        {
+          "id": "226-7",
+          "article": "Art. 226(7)",
+          "detail": "the date of the supply or of the payment on account, when it is known and is another day",
+          "fields": [
+            "suppliedOn"
+          ],
+          "onlyNote": true,
+          "sources": [
+            {
+              "instrument": "Directive 2006/112/EC, consolidated text of 14.04.2025",
+              "url": "https://publications.europa.eu/resource/celex/02006L0112-20250414",
+              "checkedOn": "2026-12-31"
+            },
+            {
+              "instrument": "Directive 2006/112/EC, consolidated text of 01.01.2027",
+              "url": "https://publications.europa.eu/resource/celex/02006L0112-20270101",
+              "checkedOn": "2026-12-31"
+            }
+          ]
+        },
+        {
+          "id": "226-8",
+          "article": "Art. 226(8)",
+          "detail": "the taxable amount per rate or exemption, and the unit price without VAT",
+          "fields": [
+            "net",
+            "unitPrice"
+          ],
+          "sources": [
+            {
+              "instrument": "Directive 2006/112/EC, consolidated text of 14.04.2025",
+              "url": "https://publications.europa.eu/resource/celex/02006L0112-20250414",
+              "checkedOn": "2026-12-31"
+            },
+            {
+              "instrument": "Directive 2006/112/EC, consolidated text of 01.01.2027",
+              "url": "https://publications.europa.eu/resource/celex/02006L0112-20270101",
+              "checkedOn": "2026-12-31"
+            }
+          ]
+        },
+        {
+          "id": "226-8-discounts",
+          "article": "Art. 226(8)",
+          "detail": "discounts or rebates that are not in the unit price",
+          "fields": [
+            "discount"
+          ],
+          "onlyNote": true,
+          "sources": [
+            {
+              "instrument": "Directive 2006/112/EC, consolidated text of 14.04.2025",
+              "url": "https://publications.europa.eu/resource/celex/02006L0112-20250414",
+              "checkedOn": "2026-12-31"
+            },
+            {
+              "instrument": "Directive 2006/112/EC, consolidated text of 01.01.2027",
+              "url": "https://publications.europa.eu/resource/celex/02006L0112-20270101",
+              "checkedOn": "2026-12-31"
+            }
+          ]
+        },
+        {
+          "id": "226-9",
+          "article": "Art. 226(9)",
+          "detail": "the VAT rate applied",
+          "fields": [
+            "taxRate"
+          ],
+          "unlessAny": [
+            "customer-owes-tax",
+            "exempt",
+            "goods-to-another-member-state",
+            "new-means-of-transport",
+            "margin-travel-agent",
+            "margin-second-hand-goods",
+            "margin-works-of-art",
+            "margin-collectors-items"
+          ],
+          "isRate": true,
+          "sources": [
+            {
+              "instrument": "Directive 2006/112/EC, consolidated text of 14.04.2025",
+              "url": "https://publications.europa.eu/resource/celex/02006L0112-20250414",
+              "checkedOn": "2026-12-31"
+            },
+            {
+              "instrument": "Directive 2006/112/EC, consolidated text of 01.01.2027",
+              "url": "https://publications.europa.eu/resource/celex/02006L0112-20270101",
+              "checkedOn": "2026-12-31"
+            }
+          ]
+        },
+        {
+          "id": "226-10",
+          "article": "Art. 226(10)",
+          "detail": "the VAT amount payable",
+          "fields": [
+            "tax"
+          ],
+          "unlessAny": [
+            "margin-travel-agent",
+            "margin-second-hand-goods",
+            "margin-works-of-art",
+            "margin-collectors-items"
+          ],
+          "sources": [
+            {
+              "instrument": "Directive 2006/112/EC, consolidated text of 14.04.2025",
+              "url": "https://publications.europa.eu/resource/celex/02006L0112-20250414",
+              "checkedOn": "2026-12-31"
+            },
+            {
+              "instrument": "Directive 2006/112/EC, consolidated text of 01.01.2027",
+              "url": "https://publications.europa.eu/resource/celex/02006L0112-20270101",
+              "checkedOn": "2026-12-31"
+            }
+          ]
+        },
+        {
+          "id": "226-11",
+          "article": "Art. 226(11)",
+          "detail": "for an exemption, a reference to the provision or any other reference that shows it",
+          "fields": [
+            "taxNote"
+          ],
+          "whenAny": [
+            "exempt",
+            "goods-to-another-member-state",
+            "new-means-of-transport"
+          ],
+          "sources": [
+            {
+              "instrument": "Directive 2006/112/EC, consolidated text of 14.04.2025",
+              "url": "https://publications.europa.eu/resource/celex/02006L0112-20250414",
+              "checkedOn": "2026-12-31"
+            },
+            {
+              "instrument": "Directive 2006/112/EC, consolidated text of 01.01.2027",
+              "url": "https://publications.europa.eu/resource/celex/02006L0112-20270101",
+              "checkedOn": "2026-12-31"
+            }
+          ]
+        },
+        {
+          "id": "226-12",
+          "article": "Art. 226(12)",
+          "detail": "the characteristics of the new means of transport",
+          "fields": [
+            "transportDetails"
+          ],
+          "whenAny": [
+            "new-means-of-transport"
+          ],
+          "sources": [
+            {
+              "instrument": "Directive 2006/112/EC, consolidated text of 14.04.2025",
+              "url": "https://publications.europa.eu/resource/celex/02006L0112-20250414",
+              "checkedOn": "2026-12-31"
+            },
+            {
+              "instrument": "Directive 2006/112/EC, consolidated text of 01.01.2027",
+              "url": "https://publications.europa.eu/resource/celex/02006L0112-20270101",
+              "checkedOn": "2026-12-31"
+            }
+          ]
+        },
+        {
+          "id": "226-15",
+          "article": "Art. 226(15)",
+          "detail": "the name, address and VAT identification number of the tax representative",
+          "fields": [
+            "taxRepresentative",
+            "taxRepresentativeAddress",
+            "taxRepresentativeTaxId"
+          ],
+          "whenAny": [
+            "tax-representative"
+          ],
+          "sources": [
+            {
+              "instrument": "Directive 2006/112/EC, consolidated text of 14.04.2025",
+              "url": "https://publications.europa.eu/resource/celex/02006L0112-20250414",
+              "checkedOn": "2026-12-31"
+            },
+            {
+              "instrument": "Directive 2006/112/EC, consolidated text of 01.01.2027",
+              "url": "https://publications.europa.eu/resource/celex/02006L0112-20270101",
+              "checkedOn": "2026-12-31"
+            }
+          ]
+        }
+      ],
+      "numbering": {
+        "article": "Art. 226(2)",
+        "rule": "sequential",
+        "per": "series",
+        "sources": [
+          {
+            "instrument": "Directive 2006/112/EC, consolidated text of 14.04.2025",
+            "url": "https://publications.europa.eu/resource/celex/02006L0112-20250414",
+            "checkedOn": "2026-12-31"
+          },
+          {
+            "instrument": "Directive 2006/112/EC, consolidated text of 01.01.2027",
+            "url": "https://publications.europa.eu/resource/celex/02006L0112-20270101",
+            "checkedOn": "2026-12-31"
+          }
+        ]
+      },
+      "mandatoryMentions": [
+        {
+          "id": "226-7a",
+          "article": "Art. 226(7a)",
+          "when": "tax-due-on-payment",
+          "texts": {
+            "en": "Cash accounting",
+            "de": "Besteuerung nach vereinnahmten Entgelten",
+            "es": "devengo por criterio de caja",
+            "fr": "Comptabilité de caisse",
+            "it": "contabilità di cassa"
+          },
+          "sources": [
+            {
+              "instrument": "Directive 2006/112/EC, consolidated text of 14.04.2025",
+              "url": "https://publications.europa.eu/resource/celex/02006L0112-20250414",
+              "checkedOn": "2026-12-31"
+            }
+          ]
+        },
+        {
+          "id": "226-10a",
+          "article": "Art. 226(10a)",
+          "when": "customer-issues-invoice",
+          "texts": {
+            "en": "Self-billing",
+            "de": "Gutschrift",
+            "es": "facturación por el destinatario",
+            "fr": "Autofacturation",
+            "it": "autofatturazione"
+          },
+          "sources": [
+            {
+              "instrument": "Directive 2006/112/EC, consolidated text of 14.04.2025",
+              "url": "https://publications.europa.eu/resource/celex/02006L0112-20250414",
+              "checkedOn": "2026-12-31"
+            }
+          ]
+        },
+        {
+          "id": "226-11a",
+          "article": "Art. 226(11a)",
+          "when": "customer-owes-tax",
+          "texts": {
+            "en": "Reverse charge",
+            "de": "Steuerschuldnerschaft des Leistungsempfängers",
+            "es": "inversión del sujeto pasivo",
+            "fr": "Autoliquidation",
+            "it": "inversione contabile"
+          },
+          "sources": [
+            {
+              "instrument": "Directive 2006/112/EC, consolidated text of 14.04.2025",
+              "url": "https://publications.europa.eu/resource/celex/02006L0112-20250414",
+              "checkedOn": "2026-12-31"
+            }
+          ]
+        },
+        {
+          "id": "226-13",
+          "article": "Art. 226(13)",
+          "when": "margin-travel-agent",
+          "texts": {
+            "en": "Margin scheme — Travel agents",
+            "de": "Sonderregelung für Reisebüros",
+            "es": "Régimen especial - Agencias de viajes",
+            "fr": "Régime particulier – agences de voyage",
+            "it": "regime del margine — agenzie di viaggio"
+          },
+          "sources": [
+            {
+              "instrument": "Directive 2006/112/EC, consolidated text of 14.04.2025",
+              "url": "https://publications.europa.eu/resource/celex/02006L0112-20250414",
+              "checkedOn": "2026-12-31"
+            }
+          ]
+        },
+        {
+          "id": "226-14-second-hand",
+          "article": "Art. 226(14)",
+          "when": "margin-second-hand-goods",
+          "texts": {
+            "en": "Margin scheme — Second-hand goods",
+            "de": "Gebrauchtgegenstände/Sonderregelung",
+            "es": "Régimen especial - Bienes de ocasión",
+            "fr": "Régime particulier – Biens d'occasion",
+            "it": "regime del margine — beni di occasione"
+          },
+          "sources": [
+            {
+              "instrument": "Directive 2006/112/EC, consolidated text of 14.04.2025",
+              "url": "https://publications.europa.eu/resource/celex/02006L0112-20250414",
+              "checkedOn": "2026-12-31"
+            }
+          ]
+        },
+        {
+          "id": "226-14-art",
+          "article": "Art. 226(14)",
+          "when": "margin-works-of-art",
+          "texts": {
+            "en": "Margin scheme — Works of art",
+            "de": "Kunstgegenstände/Sonderregelung",
+            "es": "Régimen especial - Objetos de arte",
+            "fr": "Régime particulier – Objets d'art",
+            "it": "regime del margine — oggetti d'arte"
+          },
+          "sources": [
+            {
+              "instrument": "Directive 2006/112/EC, consolidated text of 14.04.2025",
+              "url": "https://publications.europa.eu/resource/celex/02006L0112-20250414",
+              "checkedOn": "2026-12-31"
+            }
+          ]
+        },
+        {
+          "id": "226-14-collectors",
+          "article": "Art. 226(14)",
+          "when": "margin-collectors-items",
+          "texts": {
+            "en": "Margin scheme — Collector's items and antiques",
+            "de": "Sammlungsstücke und Antiquitäten/Sonderregelung",
+            "es": "Régimen especial - Objetos de colección o antigüedades",
+            "fr": "Régime particulier – Objets de collection et d'antiquité",
+            "it": "regime del margine — oggetti da collezione e di antiquariato"
+          },
+          "sources": [
+            {
+              "instrument": "Directive 2006/112/EC, consolidated text of 14.04.2025",
+              "url": "https://publications.europa.eu/resource/celex/02006L0112-20250414",
+              "checkedOn": "2026-12-31"
+            }
+          ]
+        }
+      ]
+    },
+    "einvoicing": {
+      "standard": {
+        "name": "EN 16931-1:2017, with the syntaxes of CEN/TS 16931-2:2017",
+        "from": "the European standard Directive 2014/55/EU refers to; its text is paid for and is not copied here",
+        "sources": [
+          {
+            "instrument": "Implementing Decision (EU) 2017/1870 (reference of EN 16931)",
+            "url": "https://publications.europa.eu/resource/celex/32017D1870",
+            "checkedOn": "2026-12-31"
+          }
+        ]
+      },
+      "publicBuyers": {
+        "article": "Art. 7",
+        "rule": "public buyers receive and process electronic invoices that follow the standard",
+        "sources": [
+          {
+            "instrument": "Directive 2014/55/EU on electronic invoicing in public procurement",
+            "url": "https://publications.europa.eu/resource/celex/32014L0055",
+            "checkedOn": "2026-12-31"
+          }
+        ]
+      }
+    },
+    "latePayment": {
+      "article": "Art. 3(1)",
+      "rule": "interest is due without a reminder; the national authority publishes the rate",
+      "sources": [
+        {
+          "instrument": "Directive 2011/7/EU on late payment",
+          "url": "https://publications.europa.eu/resource/celex/32011L0007",
+          "checkedOn": "2026-12-31"
+        }
+      ]
+    }
+  },
+  "changes": [
+    {
+      "date": "2027-01-01",
+      "description": "Directive (EU) 2025/516, Article 2 and Article 6(2): changes for platforms, call-off stock and distance sales apply. The content of an invoice in Article 226 stays the same.",
+      "source": "https://publications.europa.eu/resource/celex/32025L0516",
+      "sourceDate": "2026-12-31"
+    },
+    {
+      "date": "2028-07-01",
+      "description": "Directive (EU) 2025/516, Article 3 and Article 6(3): among others a special scheme for transfers of own goods. A platform for short stays or for passenger transport by road is treated as the supplier; Member States may start that part later, at the latest on 2030-01-01.",
+      "source": "https://publications.europa.eu/resource/celex/32025L0516",
+      "sourceDate": "2026-12-31"
+    },
+    {
+      "date": "2029-07-01",
+      "description": "Directive (EU) 2025/516, Article 4 and Article 6(4): Article 243(3) and Article 262(2) are deleted.",
+      "source": "https://publications.europa.eu/resource/celex/32025L0516",
+      "sourceDate": "2026-12-31"
+    },
+    {
+      "date": "2030-07-01",
+      "description": "Directive (EU) 2025/516, Article 5 and Article 6(5): invoices are issued as structured electronic invoices that follow the European standard, digital reporting of cross-border sales replaces the recapitulative statement, and an invoice for a cross-border sale is issued within 10 days of the chargeable event. Member States may still accept other forms for sales outside that reporting.",
+      "source": "https://publications.europa.eu/resource/celex/32025L0516",
+      "sourceDate": "2026-12-31"
+    },
+    {
+      "date": "2035-01-01",
+      "description": "Directive (EU) 2025/516, Article 6(5), last subparagraph: the last day for a Member State that had domestic real-time reporting, or had it authorised or adopted, before or on 2024-01-01 to bring domestic electronic invoicing and reporting into line. The Commission may propose to postpone it.",
+      "source": "https://publications.europa.eu/resource/celex/32025L0516",
+      "sourceDate": "2026-12-31"
+    }
+  ],
+  "rateTableSource": {
+    "kind": "authority",
+    "ref": "The tax authority of the Member State whose invoicing rules apply (Articles 219a and 96 to 105). Copy each rate you use into the register tax-rates with the page you read.",
+    "effectiveFrom": "2026-12-31",
+    "effectiveTo": null,
+    "checkedOn": "2026-12-31"
+  }
+}
