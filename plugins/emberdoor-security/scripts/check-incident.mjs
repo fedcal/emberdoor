@@ -58,6 +58,7 @@ function choices(cfg, data, { root, kernel }) {
     asks.push(`Which notification rules could concern you: ${data.regimes.map((r) => `${r.id} (${r.about})`).join(', ')}, or none? (set security.incidents.regimes in .emberdoor/config.json)`);
     regimes = known; // nobody chose: show the periods of all of them, and answer 2
   }
+  const regimesChosen = regimes === mine.regimes;
   let calendar = null;
   if (mine.businessHolidays !== undefined) {
     let got;
@@ -66,7 +67,7 @@ function choices(cfg, data, { root, kernel }) {
     else if (!got.value.covers) asks.push('the file of closed days does not say which years it covers: add a line such as "# covers: 2026-2027"');
     else calendar = kernel.createCalendar(got.value);
   }
-  return { maxMinutes, regimes: regimes.filter((r) => r !== 'none'), calendar, asks };
+  return { maxMinutes, regimes: regimes.filter((r) => r !== 'none'), regimesChosen, calendar, asks };
 }
 
 /** The copies in the project against their fingerprints. */
@@ -91,19 +92,22 @@ function judgeIncident(incident, reg, { chosen, data, now, root, kernel }) {
   const handling = reg.handling.rows.filter((h) => evidence.some((e) => same(e.id, h.evidence)));
   const readable = (keys) => keys.every((k) => !reg[k].findings.some((f) => SHAPE.includes(f.rule)));
   const skipped = [];
+  // "Nobody judged it" is a finding only when the register that would hold the judgement was there.
+  const there = (keys) => keys.every((k) => reg[k].rows.length || !reg[k].unmeasured.length);
   const part = (keys, what, fn) => {
-    if (readable(keys)) return fn();
+    if (readable(keys)) return { ...fn(), certain: there(keys) };
     skipped.push(`${what} was not looked at, because a row above cannot be read: correct it first.`);
     return {};
   };
   const gaps = chosen.maxMinutes === null ? {} : part(['timeline'], 'The timeline', () => timelineGaps({ incident, timeline, now, maxMinutes: chosen.maxMinutes }, instant));
   const hands = part(['evidence', 'handling'], 'The chain of hands', () => ({ findings: [...custody({ evidence, handling }, instant), ...changedFiles(evidence, root)] }));
   const early = part(['timeline', 'evidence'], 'What was erased', () => erasedTooEarly({ incident, timeline, evidence }, instant));
-  const due = judgeNotices({ incident, notices, data, regimes: chosen.regimes, now }, { instant, calendar: chosen.calendar });
+  const due = { ...judgeNotices({ incident, notices, data, regimes: chosen.regimes, now }, { instant, calendar: chosen.calendar }), certain: chosen.regimesChosen && there(['notices']) };
   const future = part(['timeline', 'evidence', 'handling'], 'The order of times', () => ({ findings: futureTimes([incident, ...timeline, ...evidence, ...handling, ...notices], now, instant) }));
   const parts = [due, gaps, hands, early, future];
   const all = (key) => parts.flatMap((p) => p[key] ?? []);
   return {
+    certain: parts.some((p) => p.certain && p.findings?.length),
     id: incident.id, title: incident.title, state: incident.state, lead: incident.lead,
     counts: { timeline: timeline.length, evidence: evidence.length, notices: notices.length },
     deadlines: due.lines ?? [], findings: all('findings'), notes: [...all('notes'), ...skipped], unmeasured: all('unmeasured'),
@@ -118,7 +122,7 @@ function render({ incidents, rowFindings, unmeasured, sources, notes, notices, c
   }
   out.push(...rowFindings.map((f) => `${f.register} ${f.id ?? '(whole register)'}  ${f.rule}: ${f.field ? `${f.field} ` : ''}${f.message}${f.why ? `. ${f.why}` : ''}`));
   out.push(...unmeasured.map((u) => `could not measure: ${u}`), ...notes);
-  out.push(['Nothing to look at in what was recorded.', `There is something to look at${unmeasured.length ? ', and not everything could be measured: this record is not complete' : ''}.`, 'COULD NOT MEASURE everything: this is not a clean record.'][code]);
+  out.push(['Nothing to look at in what was recorded.', `There is something to look at${unmeasured.length ? ', and not everything could be measured: this record is not complete' : ''}.`, 'COULD NOT MEASURE everything: this is not a clean record. What was found is above.'][code]);
   out.push(...sources, BOUNDARY, ...notices.map((n) => `Notice: ${n}`));
   return out.map((l) => visibleLine(l)).join('\n');
 }
@@ -145,11 +149,12 @@ export async function run(argv, { now = new Date(), out = console.log, env = pro
   const vague = new Set(reg.incidents.findings.filter((f) => SHAPE.includes(f.rule) && f.field === 'awareAt').map((f) => f.id));
   const unknown = (i) => i.awareAt === undefined || vague.has(String(i.id));
   unmeasured.push(...usable.filter(unknown).map((i) => `${i.id}: the moment somebody knew is missing, so the periods are counted from the first sign. Write awareAt`));
-  const incidents = usable.map((i) => judgeIncident(unknown(i) ? withoutAware(i) : i, reg, { chosen, data, now: now.getTime(), root, kernel }));
+  const judged = usable.map((i) => judgeIncident(unknown(i) ? withoutAware(i) : i, reg, { chosen, data, now: now.getTime(), root, kernel }));
+  const incidents = judged.map(({ certain, ...i }) => i);
   unmeasured.push(...new Set(incidents.flatMap((i) => i.unmeasured)));
   // The findings of the registers themselves are always shown whole: a row that cannot be read may belong to any incident.
   const rowFindings = Object.entries(REGISTERS).flatMap(([key, id]) => reg[key].findings.map((f) => ({ register: id, ...f })));
-  const code = rowFindings.length || incidents.some((i) => i.findings.length) ? 1 : unmeasured.length ? 2 : 0;
+  const code = reg.incidents.rows.length && (rowFindings.length || judged.some((i) => i.certain)) ? 1 : unmeasured.length ? 2 : 0;
   const asked = data.regimes.filter((r) => chosen.regimes.includes(r.id));
   const report = {
     code, incidents, rowFindings, unmeasured,

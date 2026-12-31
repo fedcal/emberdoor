@@ -235,7 +235,7 @@ describe('a project is hostile input', () => {
   test('markup nested without end costs its own file only', () => {
     const n = 50_000;
     const r = check({ ...nvmrc('20'), 'pom.xml': `<project>${'<a>'.repeat(n)}${'</a>'.repeat(n)}</project>` });
-    assert.equal(r.code, 2);
+    assert.equal(r.code, 1);
     assert.equal(r.of('node')[0].status, 'ended');
     assert.match(r.of('java')[0].detail, /not markup it can read/);
   });

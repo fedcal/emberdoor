@@ -189,7 +189,9 @@ export function checkRows(d, rows, opts = {}) {
     row: r?.n ?? null, line: r?.line ?? null, id: r ? r.label : null, field: field ?? null, rule, message, ...(why ? { why } : {}),
   });
 
-  if (!rows.length && !opts.emptyBecause) unmeasured.push('the register has no rows, and does not say why (emptyBecause)');
+  // What a rule misses in a register nobody filled in was not measured: it is no finding of its own.
+  const nobodyFilledIt = !rows.length && !opts.emptyBecause;
+  if (nobodyFilledIt) unmeasured.push('the register has no rows, and does not say why (emptyBecause)');
   const own = { ...others, [d.id]: rows };
   const missing = new Set();
   const hasOther = (id) => {
@@ -238,7 +240,7 @@ export function checkRows(d, rows, opts = {}) {
     for (const f of RULES[rule.kind](rule, ctx)) if (f.unmeasured) unmeasured.push(f.unmeasured); else add(f.r, f.field, rule.id, f.message, rule.why);
   }
   findings.sort((a, b) => (a.row ?? Infinity) - (b.row ?? Infinity) || 0);
-  return { code: findings.length ? 1 : unmeasured.length ? 2 : 0, on, rows: rows.length, findings, unmeasured };
+  return { code: findings.length && !nobodyFilledIt ? 1 : unmeasured.length ? 2 : 0, on, rows: rows.length, findings, unmeasured };
 }
 
 /** The example keeps its rules. Files, other registers and unset limits are not asked about. */

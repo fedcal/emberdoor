@@ -60,7 +60,7 @@ test('with a finding and something not measured the code is 1, and the report sa
   assert.match(r.stdout, /, [1-9]\d* finding\(s\), 1 not measured$/m);
 });
 
-test('the two checks published in 0.3.10 still answer 2 with both, and print the finding', () => {
+test('the two checks published in 0.3.10 answer 1 with both, and print both', () => {
   const price = { product: 'p', currency: 'EUR', price: 100 };
   const offer = { id: 'o', products: ['p'], kind: 'percent', value: 90, starts: '2026-12-01', ends: '2027-01-31', state: 'live' };
   const r = run('check-price-floor.mjs', {
@@ -68,7 +68,7 @@ test('the two checks published in 0.3.10 still answer 2 with both, and print the
     '.emberdoor/registers/price-book.json': { rows: [price, { product: EVIL, price: 'x' }] },
     '.emberdoor/registers/promotions.json': { rows: [offer] },
   }, '--on', '2026-12-31');
-  assert.equal(r.status, 2, r.stdout + r.stderr);
+  assert.equal(r.status, 1, r.stdout + r.stderr);
   assert.match(r.stdout, /^finding: /m);
   assert.match(r.stdout, /^could not measure: /m);
 });

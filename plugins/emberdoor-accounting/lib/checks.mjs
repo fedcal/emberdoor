@@ -68,7 +68,7 @@ export function checkClose(root, periodId, { on } = {}) {
   if (!period) return { ...first, report: { ...withLimit, unmeasured: [`${kernel.brief(periodId)} is not in the register accounting-periods`] } };
   const more = openBooks(root, { need: CLOSE, on });
   if (!more.whole) return { ...first, report: { ...withLimit, unmeasured: more.report.unmeasured } };
-  const books = { ...first.books, rows: { ...rows, ...more.rows } };
+  const books = { ...first.books, rows: { ...rows, ...more.rows }, unread: more.unread };
   const c = closeFindings(books, period, first.journal, root);
   const accepted = c.tolerance === null ? '' : `${kernel.brief(formatAmount(c.tolerance, money.decimals))} ${money.currency}`;
   const day = `Compared as of ${books.on}, ${on === undefined ? 'today' : 'the day given with --on'}.`;

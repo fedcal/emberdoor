@@ -19,6 +19,8 @@ import { exceptionFor, readPublicPorts } from '../lib/public-ports.mjs';
 const BOUNDARY = 'Boundary: this describes the saved output at the moment it was collected. It does not say the host is secure, and it reads only the rules listed above.';
 const FIXES = 'skills/audit-linux-host/references/fixes.md';
 const DAY_MS = 86_400_000;
+/** The only rule a person can accept an exception to. */
+const PORTS = 'docker-behind-the-firewall';
 const { rules: RULES } = JSON.parse(fs.readFileSync(new URL('../data/host-rules.json', import.meta.url), 'utf8'));
 function folderFrom(argv) {
   const unknown = argv.find((a) => a.startsWith('-') && a !== '--json');
@@ -55,6 +57,7 @@ function hostName(exported) {
 /** The whole answer as data. Never throws for anything the export holds. */
 export async function check(argv, { now = Date.now(), root = process.cwd(), use = () => {} } = {}) {
   const out = { code: 2, host: null, system: null, collected: null, results: [], unmeasured: [], boundary: BOUNDARY };
+  let mayBeAccepted = false;
   const read = (fn, otherwise = null) => {
     try { return fn(); } catch (e) {
       if (!(e instanceof NotMeasured)) throw e;
@@ -71,8 +74,9 @@ export async function check(argv, { now = Date.now(), root = process.cwd(), use 
     out.host = read(() => hostName(exported));
     out.collected = read(() => collectedOn(exported, now));
     out.system = read(() => system(exported));
-    // Exceptions that cannot be read accept nothing: the ports stay findings, and the answer is 2.
-    const recorded = read(() => readPublicPorts({ root, on: engine.today(new Date(now)), engine }), []);
+    // Exceptions that cannot be read accept nothing. The ports are still shown, and alone they are not a sure finding.
+    const recorded = read(() => readPublicPorts({ root, on: engine.today(new Date(now)), engine }));
+    mayBeAccepted = recorded === null || (out.host === null && recorded.length > 0);
     for (const name of SAVED) read(() => exported.lines(name));
     out.unmeasured.push(...exported.strays());
     // While ufw runs no rule needs the waiting rules, so their shape is looked at here.
@@ -80,12 +84,13 @@ export async function check(argv, { now = Date.now(), root = process.cwd(), use 
       const added = exported.lines('ufw-added.txt');
       if (added && !readAdded(added)) throw new NotMeasured('ufw-added.txt does not look like the output of ufw show added');
     });
-    out.results = judge(RULES, exported, parsers, (port) => exceptionFor(recorded, out.host, port));
+    out.results = judge(RULES, exported, parsers, (port) => exceptionFor(recorded ?? [], out.host, port));
   } catch (e) {
     out.unmeasured.push(e instanceof NotMeasured ? e.message : `the check stopped: ${e.message}`);
   }
   const has = (status) => out.results.some((r) => r.status === status);
-  out.code = has('finding') ? 1 : out.unmeasured.length || has('not-measured') || !out.results.length ? 2 : 0;
+  const sure = out.results.some((r) => r.status === 'finding' && !(mayBeAccepted && r.rule === PORTS));
+  out.code = sure ? 1 : out.unmeasured.length || has('finding') || has('not-measured') || !out.results.length ? 2 : 0;
   return out;
 }
 

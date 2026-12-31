@@ -161,7 +161,8 @@ test('the date inside a list counts, not the day of its download: more than seve
   }
   // A copy trusted for decades does not live longer than its list.
   const later = await check({ snapshots: copies({ kev: { expires: '2099-01-01' }, epss: { expires: '2099-01-01' } }) }, { now: new Date('2031-06-01T12:00:00Z') });
-  assert.equal(later.code, 2);
+  assert.equal(later.code, 1, 'the rows themselves are past their day');
+  assert.match(later.report.unmeasured.join(), /download a fresh copy/);
   const set = (vulnerabilityLists) => ({ files: { '.emberdoor/config.json': { security: { vulnerabilityLists } } } });
   assert.equal((await check({ ...kevOf('2026-12-10'), ...set({ maxKevAgeDays: 14 }) })).code, 0, 'the limit is a setting');
   assert.equal((await check({ ...kevOf('2026-12-22'), ...set({ maxKevAgeDays: 1 }) })).code, 2);

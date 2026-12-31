@@ -57,7 +57,8 @@ function chosenTolerance(root, money) {
   return units !== null && units >= 0n ? units : null;
 }
 
-function reconciliationFindings({ rows, money }, balances, period, root) {
+function reconciliationFindings({ rows, money, unread }, balances, period, root) {
+  if (unread.has('account-reconciliations')) return { findings: [], unmeasured: [] };
   const moved = rows['chart-of-accounts'].filter((a) => BALANCE_SHEET.includes(a.kind) && balances.has(key(a.id)));
   const mine = rows['account-reconciliations'].filter((r) => key(r.period) === key(period.id));
   const has = new Set(mine.map((r) => key(r.account)));

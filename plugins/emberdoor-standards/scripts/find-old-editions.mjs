@@ -79,7 +79,8 @@ function measure(args) {
   const old = cited.filter((c) => c.status === 'withdrawn');
   const findings = old.filter((c) => !exceptions.byId.has(c.id));
   return {
-    code: findings.length ? 1 : unmeasured.length ? 2 : 0,
+    // A wrong call answers nothing, and an exception nobody could read may excuse what was found.
+    code: findings.length && !args.problems.length && !exceptions.problems.length ? 1 : unmeasured.length ? 2 : 0,
     on: args.on,
     aboutToday: args.on === now,
     read: seen.read,

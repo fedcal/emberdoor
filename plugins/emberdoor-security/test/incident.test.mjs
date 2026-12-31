@@ -170,13 +170,13 @@ test('a row nobody can read does not hide a deadline', async () => {
   const r = await check({ notices: [notice('gdpr-authority', { startedAt: 'yesterday' }), ...NOTICES.slice(1)], incidents: [incident({ scribe: undefined })] });
   assert.equal(r.code, 1);
   assert.match(r.findings.map((f) => f.message).join('\n'), /72 hours from 2026-12-23T08:40:00Z/);
-  assert.equal((await check({ incidents: [incident({ detectedAt: 'yesterday' })] })).code, 2, 'nothing to count from');
+  assert.equal((await check({ incidents: [incident({ detectedAt: 'yesterday' })] })).code, 1, 'the row itself is a finding');
 });
 
-test('in the first hour, when nobody wrote who knew when, the answer is 2 and the deadlines are printed', async () => {
+test('in the first hour, when nobody wrote who knew when, that is a finding and the deadlines are printed', async () => {
   for (const awareAt of [undefined, 'yesterday']) {
     const r = await check({ incidents: [incident({ awareAt })], notices: [] });
-    assert.equal(r.code, 2);
+    assert.equal(r.code, 1);
     assert.match(r.report.unmeasured.join(), /inc-1: the moment somebody knew is missing/);
     assert.match(r.findings.map((f) => f.message).join('\n'), /72 hours from 2026-12-23T08:00:00Z, the first sign, end at the earliest at 2026-12-26T08:00:00Z/);
   }

@@ -178,7 +178,7 @@ function fromSignOffs(root, on, unmeasured) {
 }
 
 export function queue(root, on = today()) {
-  if (!fs.existsSync(paths(root).base)) return { items: [], waiting: [], unmeasured: ['this project has no .emberdoor directory (run emberdoor init)'] };
+  if (!fs.existsSync(paths(root).base)) return { items: [], waiting: [], answersRead: false, unmeasured: ['this project has no .emberdoor directory (run emberdoor init)'] };
   const named = agentNames({ root });
   const { rows, problems } = readDecisions(root, named.agents);
   const unmeasured = [...problems, ...named.problems.map((p) => `the names of the agents in ${clean(path.relative(root, p.file))} ${p.message}`)];
@@ -194,7 +194,8 @@ export function queue(root, on = today()) {
   const waiting = items.filter((i) => !i.decision || i.expired);
   // Once a person answered knowing that a file was not read, it is not said again: when it can be read, the question waits again.
   for (const i of waiting) unmeasured.push(...(i.files ?? []).filter((f) => f.problem).map((f) => `${f.path}, named by ${i.subject}, ${f.problem}`));
-  return { items, waiting, unmeasured };
+  // An answer may be in a line nobody could read: then "no answer" is not known, and is no finding.
+  return { items, waiting, unmeasured, answersRead: !problems.length };
 }
 
 export function signoffState(item) {

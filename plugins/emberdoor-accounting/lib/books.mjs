@@ -2,7 +2,7 @@
  * The books of a project: its registers, read and checked by the kernel, and the chosen currency.
  * Node standard library only.
  *
- *   openBooks(root, { need, may, on })   { report, rows: { id: rows[] }, whole, money, on, loaded }
+ *   openBooks(root, { need, may, on })   { report, rows: { id: rows[] }, unread, whole, money, on, loaded }
  *     `need` registers must be there; `may` registers are read when the project keeps them. `whole` is
  *     false when one is over a limit (bounds.mjs): then none was read.
  *
@@ -85,7 +85,7 @@ export function openBooks(root, { need, may = [], on = kernel.today(), money = t
   const none = Object.fromEntries(ids.map((id) => [id, []]));
   const over = [...places.values()].filter((p) => p.file).map((p) => [p.file, fileOverLimit(p.file)]).filter(([, problem]) => problem)
     .map(([file, problem]) => `${path.relative(root, file).split(path.sep).join('/')} ${problem}, so it was not checked`);
-  if (over.length) return { report: { ...newReport(), unmeasured: over }, rows: none, whole: false, money: null, on, loaded };
+  if (over.length) return { report: { ...newReport(), unmeasured: over }, rows: none, unread: new Set(ids), whole: false, money: null, on, loaded };
   const read = ids.filter((id) => !(may.includes(id) && places.get(id).missing)).map((id) => [id, readRegister(root, id, places.get(id), on, loaded)]);
   const all = (name) => read.flatMap(([, r]) => r[name]);
   const left = leftOut(root, ids, loaded);
@@ -93,6 +93,8 @@ export function openBooks(root, { need, may = [], on = kernel.today(), money = t
   return {
     report: { ...newReport(), findings: all('findings'), notes: left.notes, unmeasured: [...left.unmeasured, ...all('unmeasured'), ...asked.questions], notices: [...new Set(all('notices'))] },
     rows: { ...none, ...Object.fromEntries(read.map(([id, r]) => [id, r.rows])) },
+    // Nothing can be "missing" from one of these: it was not there, or nobody filled it in.
+    unread: new Set(read.filter(([, r]) => !r.rows.length && r.unmeasured.length).map(([id]) => id)),
     whole: true, money: asked.money, on, loaded,
   };
 }

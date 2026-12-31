@@ -110,10 +110,11 @@ describe('it could not measure', () => {
       assert.doesNotMatch(r.out, /\n\s+at /);
     }
   });
-  test('2 wins over 1, and what was found is still printed', () => {
+  test('1 wins over 2, and what could not be read is still printed', () => {
     const r = run(put(REIMAGES_FIRST), path.join(root, 'none.md'));
-    assert.equal(r.code, 2);
+    assert.equal(r.code, 1);
     assert.match(r.out, /erases memory/);
+    assert.match(r.out, /could not measure/);
   });
 });
 

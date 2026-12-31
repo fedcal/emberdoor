@@ -527,15 +527,16 @@ test('when git cannot answer, the answer is 2', (t) => {
   assert.equal(run(dir, 'check').code, 1, 'a check asks git nothing: without the note, missing is gone');
 });
 
-test('a break together with something unread is 2 for every command, with the break still printed', (t) => {
+test('a break together with something unread is 1 for check and anchor, and seal still seals nothing', (t) => {
   const dir = sealed(t);
   write(dir, LEDGER, ledger(1, 9, 3));
   write(dir, `${OLD}/audit/chain.jsonl`, '');
   write(dir, '.emberdoor/config.json', '{}\n');
   for (const command of ['check', 'anchor', 'seal']) {
     const r = run(dir, command);
-    assert.equal(r.code, 2, `${command}: ${r.out}`);
+    assert.equal(r.code, command === 'seal' ? 2 : 1, `${command}: ${r.out}`);
     assert.match(r.out, /BREAKS/);
+    assert.match(r.out, /UNREAD|could not measure/i);
   }
 });
 
