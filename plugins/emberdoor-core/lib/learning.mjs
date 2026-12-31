@@ -4,7 +4,7 @@
  * This is the ONE path from a user's words to memory that does not pass through `memory-curator`,
  * and it is narrow on purpose:
  *
- *  - the same words, in `learning.correctionSessions` DISTINCT sessions (default 3, 0 = never).
+ *  - the same words, in `learning.correctionSessions` DISTINCT sessions (default 0 = never: a person turns it on).
  *    "Same" ignores case, spacing, the kind of apostrophe and the final full stop, nothing else;
  *  - a harmless preference of language, format, naming or tool, built only from the closed lists of
  *    lib/harmless.mjs. Every other sentence stays a candidate, and a person decides;

@@ -7,6 +7,7 @@
  */
 import { isCalendarDate, validate } from './emberdoor.mjs';
 import { receiptProblems } from './receipt.mjs';
+import { shown, shownJson } from './write-rules.mjs';
 import { signalListProblems, signalProblems } from './signals.mjs';
 
 /** change-impact.v1: a waiver ends on a day that exists, and a department lists a file once. */
@@ -15,9 +16,9 @@ function impactProblems(manifest) {
   for (const d of Array.isArray(manifest?.departments) ? manifest.departments : []) {
     const seen = new Set();
     for (const a of Array.isArray(d?.artefacts) ? d.artefacts : []) {
-      if (seen.has(a?.path)) problems.push(`${d.department} lists ${a.path} twice`);
+      if (seen.has(a?.path)) problems.push(`${shown(d.department)} lists ${shown(a.path)} twice`);
       seen.add(a?.path);
-      if (a?.waiver && !isCalendarDate(a.waiver.until)) problems.push(`the waiver of ${a.path} ends on ${JSON.stringify(a.waiver.until)}, which is not a day (YYYY-MM-DD)`);
+      if (a?.waiver && !isCalendarDate(a.waiver.until)) problems.push(`the waiver of ${shown(a.path)} ends on ${shownJson(a.waiver.until)}, which is not a day (YYYY-MM-DD)`);
     }
   }
   return problems;

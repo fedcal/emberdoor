@@ -379,7 +379,7 @@ Exit codes: `0` all declared models match their class, `1` findings, `2` could n
 
 ## `emberdoor memory candidates`
 
-Lists pending correction candidates, the sentences `prompt-context` captured from your prompts. They are not memory: the `memory-curator` agent sorts them, and one becomes a fact only after your explicit yes to it. The exception: a harmless preference (language, format, naming or tool) you state in three different sessions [becomes a fact by itself](/en/concepts/memory/#a-correction-you-repeat). Each line says how many sessions it has reached. `0 candidates pending.` when there are none. See the captured output below.
+Lists pending correction candidates, the sentences `prompt-context` captured from your prompts. They are not memory: the `memory-curator` agent sorts them, and one becomes a fact only after your explicit yes to it. The exception, off until you turn it on with `learning.correctionSessions`: a harmless preference (language, format, naming or tool) you state in that many different sessions [becomes a fact by itself](/en/concepts/memory/#a-correction-you-repeat). Each line says how many sessions it has reached. `0 candidates pending.` when there are none. See the captured output below.
 
 ## `emberdoor usage ingest`
 

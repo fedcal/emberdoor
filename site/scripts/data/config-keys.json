@@ -46,8 +46,8 @@
   },
   "learning": {
     "type": "object { correctionSessions }",
-    "en": "In how many different sessions the same harmless preference (language, format, naming, tool) must be stated before it is written to memory without a review. `0` = never.",
-    "it": "In quante sessioni diverse va espressa la stessa preferenza innocua (lingua, formato, nomi, strumento) prima che venga scritta in memoria senza revisione. `0` = mai."
+    "en": "In how many different sessions the same harmless preference (language, format, naming, tool) must be stated before it is written to memory without a review. `0` = never, the default: a person turns it on.",
+    "it": "In quante sessioni diverse va espressa la stessa preferenza innocua (lingua, formato, nomi, strumento) prima che venga scritta in memoria senza revisione. `0` = mai, il valore predefinito: la accende una persona."
   },
   "tokenBudgets": {
     "type": "object",

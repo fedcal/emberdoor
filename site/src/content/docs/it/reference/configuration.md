@@ -34,7 +34,7 @@ shell che li scrive. Modifica il file nel tuo editor o in un commit rivisto.
 | `verifyOnStop` | `boolean` | `true` | true or false | hook stop-verify e receipt-relay |
 | `memoryRetrieval` | `object` | `{"maxFacts":8,"minScore":1,"promptMinScore":3}` | an object; sub-keys `maxFacts` (a positive number), `minScore` (a number >= 0), `promptMinScore` (a number >= 0) | `maxFacts`: hook prompt-context, `memory_search`. `minScore`: solo `memory_search`. `promptMinScore`: solo hook prompt-context |
 | `tokenBudgets` | `object` | `{}` | `{ "<wave or workflow>": { "tokens": <positive number>, "mode": "warn", "scope": "wave"|"workflow" } }` | hook session-end (solo avviso) |
-| `learning` | `object` | `{"correctionSessions":3}` | an object of the form { "correctionSessions": 3 } (a whole number of 2 or more, or 0 to switch it off) | hook prompt-context; `emberdoor memory candidates` |
+| `learning` | `object` | `{"correctionSessions":0}` | an object of the form { "correctionSessions": 3 } (a whole number of 2 or more, or 0 to switch it off) | hook prompt-context; `emberdoor memory candidates` |
 | `overheadBudget` | `object` | `{"eagerTokens":5000,"recallTokens":150}` | an object of the form { "eagerTokens": 5000, "recallTokens": 150 } with positive numbers | `emberdoor tokens --budget` |
 | `scale` | `string` | non impostata (si risolve in `solo`) | a scale id such as "solo", "sme" or "enterprise" | hook connector-gate; `emberdoor doctor`, `emberdoor profile --scale` |
 | `lateral` | `object` | `{"enabled":false}` | an object of the form { "enabled": true } or { "enabled": false } | hook lateral-inject e strike-check |
@@ -92,12 +92,13 @@ rifiutato perché nessun hook è verificato nel fermare una wave in corso.
 
 `correctionSessions` è il numero di sessioni diverse in cui devi esprimere la stessa preferenza innocua, di
 lingua, formato, nomi o strumento ("usa sempre pnpm"), prima che Emberdoor la scriva nella memoria del progetto
-senza una revisione. Il valore predefinito è `3`. Con `0` la funzione è spenta: ogni correzione aspetta l'agente
-`memory-curator`. `1` viene rifiutato. Che cosa conta come la stessa istruzione, e quali non diventano mai
+senza una revisione. Il valore predefinito è `0`, spento: un fatto finisce in un commit, e qui nessuno viene interpellato.
+Con `0` ogni correzione aspetta l'agente `memory-curator`. Scrivi `3` per accenderla. `1` viene rifiutato. Una
+sessione conta solo se l'ha vista questo computer. Che cosa conta come la stessa istruzione, e quali non diventano mai
 una regola da sole, è nella [pagina sulla memoria](/it/concepts/memory/#una-correzione-che-ripeti).
 
 ```json
-{ "learning": { "correctionSessions": 0 } }
+{ "learning": { "correctionSessions": 3 } }
 ```
 
 ### `connectors`

@@ -221,10 +221,11 @@ the drift, and repeat until `npm run gen:check` is clean **on a clean tree** (tr
 **Two runs that reproduce what CI sees and a development machine hides.** Run each once before the
 push.
 
-The whole suite in a bare environment, with no `claude` on `PATH` (a CI runner has none):
+The whole suite in a bare environment, with no `claude` on `PATH` (a CI runner has none) but with `npm`
+(a CI runner has it, from `setup-node`; trap 44):
 
 ```bash
-BARE=$(mktemp -d); mkdir "$BARE/bin" "$BARE/home"; ln -s "$(command -v node)" "$BARE/bin/node"
+BARE=$(mktemp -d); mkdir "$BARE/bin" "$BARE/home"; ln -s "$(command -v node)" "$BARE/bin/node"; ln -s "$(command -v npm)" "$BARE/bin/npm"
 (cd "$REL" && env -i HOME="$BARE/home" PATH="$BARE/bin:/usr/bin:/bin:/sbin" TMPDIR="${TMPDIR:-/tmp}" sh -c \
   "if command -v claude; then echo 'claude is on PATH: not bare'; exit 2; fi; node --test 'plugins/*/test/*.test.mjs'" </dev/null)
 ```
@@ -724,10 +725,17 @@ Each: symptom, cause, remedy. The first group was met on 2026-12-08, the second 
 42. **On macOS the coverage report counts some files twice.** While 0.3.7 was being prepared, 28 scripts
     appeared a second time under a path that differs only in letter case, and the total read lower than it was. Write
     down both figures, the raw one and the one with each real file counted once, and say which is which.
-    The floor is measured by the Linux job.
+    The floor is measured by the Linux job. Cause and fix (0.3.9, where it took the run under the floor:
+    93.90% of lines against 96%): a test started scripts by their name in capital letters. Where letter case
+    does not count, V8 reports each as a second file, barely run. That child now gets
+    `NODE_V8_COVERAGE: ''` (trap 32). If rows such as `FLEET-LINT.mjs` come back, look for a new child
+    started that way; never lower the floor.
 43. **On macOS a test that gives a large input to `spawnSync` can stay asleep.** The child is not woken and the job
     hangs until its time limit. Give a large input through a file. Do not raise the limit, and do not run the job again
     without having found the test that stopped.
+44. **The bare run failed on `npm: command not found` (0.3.9).** The wrapper linked only `node`, so it
+    was barer than CI, where `setup-node` provides `npm`. It links `npm` too since 2026-12-31. The run is
+    there to hide `claude`, not the Node toolchain.
 
 ## Definition of done
 
@@ -754,6 +762,8 @@ A release is done when every box holds:
 
 ## Changelog
 
+- 2026-12-31 - Local gates of 0.3.9, nothing published: the bare-environment wrapper now links `npm` (trap 44) and
+  the capital-letters test no longer counts in coverage (trap 42).
 - 2026-12-25 - Released 0.3.7 (pull request #395, tag on its merge commit `4da9f8a5`): `Validate`, `Documentation`
   and `Roadmap sync` (no drift) green on that commit, the four jobs of the `Release` workflow green, 30 plugin tags:
   there are thirty plugins now, not fifteen. Added trap 43, the roadmap of the released tree in step 11 and the change

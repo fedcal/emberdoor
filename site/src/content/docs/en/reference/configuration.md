@@ -34,7 +34,7 @@ writes them. Edit the file in your editor or in a reviewed commit.
 | `verifyOnStop` | `boolean` | `true` | true or false | stop-verify and receipt-relay hooks |
 | `memoryRetrieval` | `object` | `{"maxFacts":8,"minScore":1,"promptMinScore":3}` | an object; sub-keys `maxFacts` (a positive number), `minScore` (a number >= 0), `promptMinScore` (a number >= 0) | `maxFacts`: prompt-context hook, `memory_search`. `minScore`: `memory_search` only. `promptMinScore`: prompt-context hook only |
 | `tokenBudgets` | `object` | `{}` | `{ "<wave or workflow>": { "tokens": <positive number>, "mode": "warn", "scope": "wave"|"workflow" } }` | session-end hook (warn only) |
-| `learning` | `object` | `{"correctionSessions":3}` | an object of the form { "correctionSessions": 3 } (a whole number of 2 or more, or 0 to switch it off) | prompt-context hook; `emberdoor memory candidates` |
+| `learning` | `object` | `{"correctionSessions":0}` | an object of the form { "correctionSessions": 3 } (a whole number of 2 or more, or 0 to switch it off) | prompt-context hook; `emberdoor memory candidates` |
 | `overheadBudget` | `object` | `{"eagerTokens":5000,"recallTokens":150}` | an object of the form { "eagerTokens": 5000, "recallTokens": 150 } with positive numbers | `emberdoor tokens --budget` |
 | `scale` | `string` | unset (resolves to `solo`) | a scale id such as "solo", "sme" or "enterprise" | connector-gate hook; `emberdoor doctor`, `emberdoor profile --scale` |
 | `lateral` | `object` | `{"enabled":false}` | an object of the form { "enabled": true } or { "enabled": false } | lateral-inject and strike-check hooks |
@@ -89,12 +89,13 @@ rejected because no hook is verified to stop a running wave.
 
 `correctionSessions` is the number of different sessions in which you must state the same harmless
 preference, of language, format, naming or tool ("always use pnpm"), before Emberdoor writes it to project
-memory without a review. The default is `3`. `0` switches this off: every correction then waits for the
-`memory-curator` agent. `1` is refused. What counts as the same instruction, and which ones never become
+memory without a review. The default is `0`, off: a fact is committed, and here nobody is asked.
+With `0` every correction waits for the `memory-curator` agent. Set `3` to turn it on. `1` is refused. A session
+counts only when this computer saw it. What counts as the same instruction, and which ones never become
 a rule on their own, is on the [memory page](/en/concepts/memory/#a-correction-you-repeat).
 
 ```json
-{ "learning": { "correctionSessions": 0 } }
+{ "learning": { "correctionSessions": 3 } }
 ```
 
 ### `connectors`

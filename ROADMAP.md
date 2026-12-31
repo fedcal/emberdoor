@@ -1,6 +1,6 @@
 # Emberdoor roadmap
 
-Emberdoor is at **`0.3.8`**, released on 2026-12-25. This document says what has to be
+Emberdoor is at **`0.3.9`**, released on 2026-12-31. This document says what has to be
 **true** before each version number moves, and in what order the work is done. It does not say
 when. Every criterion below is measured or observed, and none of them is scheduled.
 
@@ -7903,6 +7903,8 @@ that does not scan twice: REQ-BENCH-P-005.
       sessions a rule is written with no curator step, and the rule names the three sessions; the
       session recap is saved and is not injected at session start; no command proposes a fact for
       retirement because it was not used.
+      (2026-12-25: the rule by itself is off until a person turns it on, `learning.correctionSessions`, because it writes
+      committed memory with nobody asked. The box stays open.)
 - [ ] Added by revision 2i (D59): the capabilities of the sister plugins of §5.14.3 that concern
       memory and recall have requirement ids in the parity register and land here; none invokes or
       requires superpowers (D33).

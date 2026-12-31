@@ -16,6 +16,7 @@ import path from 'node:path';
 
 import { paths } from './emberdoor.mjs';
 import { readInside, realInside } from './safe-write.mjs';
+import { shown, shownJson } from './write-rules.mjs';
 
 export const MAX_SIGNALS = 3;
 export const SIGNALS_SUFFIX = '.signals';
@@ -47,20 +48,20 @@ export function signalListProblems(signals) {
   const problems = [];
   if (signals.length > MAX_SIGNALS) problems.push(`at most ${MAX_SIGNALS} signals for one agent in one wave, got ${signals.length}: keep those that matter most`);
   const ids = signals.map((s) => s?.id);
-  for (const id of new Set(ids.filter((v, i) => ids.indexOf(v) !== i))) problems.push(`the id ${JSON.stringify(id)} is used twice`);
+  for (const id of new Set(ids.filter((v, i) => ids.indexOf(v) !== i))) problems.push(`the id ${shownJson(id)} is used twice`);
   return problems;
 }
 
 /** Why `signals` may not be written as the file of `agent`; `current` is the text there now, or null. */
 export function signalWriteProblems(agent, signals, current) {
   if (!String(agent).endsWith(SIGNALS_SUFFIX) || agent === SIGNALS_SUFFIX) {
-    return [`signals are written under a name of their own, "${agent}${SIGNALS_SUFFIX}": under "${agent}" they would replace the artifact of that agent`];
+    return [`signals are written under a name of their own, "${shown(agent)}${SIGNALS_SUFFIX}": under "${shown(agent)}" they would replace the artifact of that agent`];
   }
   let before = [];
   try { before = current === null ? [] : list(JSON.parse(current)); } catch { /* not a list anybody can lose */ }
   const kept = new Set(list(signals).map((s) => s.id));
   const lost = before.filter((s) => s.schema === 'signal.v1' && !kept.has(s.id)).map((s) => s.id);
-  return lost.length ? [`this write would erase signals already sent in this wave (${lost.join(', ')}): send the whole list, still at most ${MAX_SIGNALS}`] : [];
+  return lost.length ? [`this write would erase signals already sent in this wave (${lost.map(shown).join(', ')}): send the whole list, still at most ${MAX_SIGNALS}`] : [];
 }
 
 /** { read, pending: [{ wave, agent, id, urgency, suggestedOwner }], unread: [files] } */
@@ -94,8 +95,8 @@ export function signalCheck(root) {
     return { status: 'cnm', label: `signals: could-not-measure — the blackboard cannot be read (${err.code ?? 'error'})` };
   }
   const { read, pending, unread } = state;
-  const named = pending.map((s) => `${s.wave}/${s.agent} ${s.id} (${s.urgency}) for ${s.suggestedOwner}`);
-  if (unread.length) return { status: 'cnm', label: `signals: could-not-measure — ${unread.length} file(s) of signals cannot be read`, detail: [...unread, ...named].join('\n') };
+  const named = pending.map((s) => `${shown(s.wave)}/${shown(s.agent)} ${shown(s.id)} (${shown(s.urgency)}) for ${shown(s.suggestedOwner)}`);
+  if (unread.length) return { status: 'cnm', label: `signals: could-not-measure — ${unread.length} file(s) of signals cannot be read`, detail: [...unread.map(shown), ...named].join('\n') };
   if (!read) return { status: 'ok', label: 'no signals on the blackboard (0 read)' };
   if (!pending.length) return { status: 'ok', label: `every signal has a disposition (${read} read, 0 pending)` };
   return { status: 'note', label: `${pending.length} of ${read} signals ${pending.length === 1 ? 'has' : 'have'} no disposition — dispatch each to its owner, turn it into a finding, or discard it with a reason`, detail: named.join('\n') };

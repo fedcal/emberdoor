@@ -3,7 +3,7 @@ title: Changelog
 description: Release history for the Emberdoor marketplace and its plugins, rendered from CHANGELOG.md at build time.
 sidebar:
   order: 3
-last_reviewed: "2026-12-25"
+last_reviewed: "2026-12-31"
 ---
 
 <!-- Generated from CHANGELOG.md by site/scripts/gen-changelog.mjs. Do not edit; edit CHANGELOG.md. -->
@@ -15,8 +15,22 @@ cannot lag the file. All plugins and the marketplace move in lockstep: one relea
 
 ## [Unreleased]
 
+## [0.3.9] — 2026-12-31
+
 ### Added
 
+- **A preference you repeat can become a rule by itself (M102), and this is off until you turn it on.** Set
+  `{ "learning": { "correctionSessions": 3 } }` in the configuration of the project. The same harmless preference
+  (language, format, naming, tool), given in that many sessions on your computer, is then written to project memory, which
+  is committed, with nobody asked; Emberdoor says so in that session. It is off by default for that reason
+  ([memory](https://emberdoor.federicocalo.dev/en/concepts/memory/#a-correction-you-repeat)).
+- **`memory_write` refuses** a fact that seems to hold a secret, while `secretScan` is on, and one that tells later
+  sessions to weaken a protection. It knows common forms, not every form.
+- **Two skills in `emberdoor-dev`:** `choose-pattern`, which starts from the problem and a number before naming a pattern,
+  and `find-existing-code`, which looks for code that already does the job before it is written again.
+- **22 role agents** (M118, M120, M124) in the departments that had none or few. Each department page says what it never
+  does; these are instructions to the agents, not a gate.
+- **`emberdoor doctor` names two assets that answer to one name** (`name-collision`, M103).
 - **`typescript-engineer`** in `emberdoor-dev` (M194): an agent for TypeScript in services, libraries, command-line
   tools and web interfaces without Angular. A package that depends on `@angular/core` stays with `angular-engineer`. It
   takes its commands from `scripts/node-typescript/commands.mjs`, which reads the package manager, the scripts, the
