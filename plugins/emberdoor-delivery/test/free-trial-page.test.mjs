@@ -40,6 +40,16 @@ test('the first thing it says is how not to be charged by Atlassian, with the so
   }
 });
 
+test('it says that the apps of Slack and Jira can write, names no other credential, and marks what nobody tried', () => {
+  for (const [page, writes, tried, undo] of [[en, /can write the code/g, /\*\*Not tried:\*\*/g, 'Undo everything'], [it, /può scrivere il codice/g, /\*\*Non provato:\*\*/g, 'Annullare tutto']]) {
+    assert.equal(page.match(writes).length, 2);
+    assert.equal(page.match(tried).length, 2);
+    assert.doesNotMatch(page, /`gh`|^gh /m, 'its sign-in reaches further than the token, and stays on the machine');
+    const last = page.split(`## ${undo}\n`)[1];
+    for (const place of ['Installed GitHub Apps', 'Authorized GitHub Apps', 'Authorized OAuth Apps']) assert.ok(last.includes(place), place);
+  }
+});
+
 test('the workflow gives each job only its right, waits at the environment of the delivery file, and uses the actions of this repository', () => {
   const text = blocks(en, 'yaml')[0];
   const { permissions, jobs } = readYaml(text);

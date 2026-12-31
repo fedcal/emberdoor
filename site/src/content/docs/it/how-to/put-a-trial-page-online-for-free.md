@@ -16,8 +16,10 @@ Il ciclo di consegna è sperimentale: mai provato su piattaforme reali. Nessuno 
 
 Questa pagina va insieme alla [guida per i piani gratuiti](/it/how-to/try-the-delivery-cycle-for-free/). Quella mostra un'approvazione, un avviso e una board, e non distribuisce nulla. Questa aggiunge un host gratuito: metti online una pagina dopo il tuo sì, pubblichi una seconda versione e torni alla prima.
 
+**Prima vengono i passi da 1 a 7 dell'altra guida:** questa pagina continua da ciò che creano.
+
 1. Leggi le prossime tre parti prima di aprire qualsiasi account.
-2. Segui l'altra guida, passi da 1 a 7.
+2. Fai i passi da 1 a 7 dell'[altra guida](/it/how-to/try-the-delivery-cycle-for-free/).
 3. Torna qui, a [Mettere online la pagina](#mettere-online-la-pagina).
 
 ## Che cosa creare, e con quali permessi
@@ -26,8 +28,15 @@ Questa pagina va insieme alla [guida per i piani gratuiti](/it/how-to/try-the-de
 |---|---|---|
 | GitHub | un account con il piano Free, e un repository **pubblico** `delivery-trial` | un token per Emberdoor che scade in 7 giorni, per quel solo repository: **Actions**, sola lettura, e **Metadata**, sola lettura |
 | Host: GitHub Pages | nulla di nuovo. Fa parte dello stesso repository | il permesso di pubblicare pagine, dato in un file a un solo job |
-| Jira | un sito nuovo con il piano Free, e uno spazio `TRIAL` | l'app di GitHub per Atlassian, che può vedere solo `delivery-trial`. Nessun token per Emberdoor |
-| Slack | uno spazio di lavoro con il piano Free, e un canale `delivery-trial` | l'app di GitHub per Slack, che può vedere solo `delivery-trial`. Nessun token per Emberdoor |
+| Jira | un sito nuovo con il piano Free, e uno spazio `TRIAL` | l'app di Atlassian su GitHub, solo per `delivery-trial`. **Lì può scrivere**, vedi sotto. Nessun token per Emberdoor |
+| Slack | uno spazio di lavoro con il piano Free, e un canale `delivery-trial` | l'app di GitHub per Slack, solo per `delivery-trial`. **Lì può scrivere**, vedi sotto. Nessun token per Emberdoor |
+
+**Le due app possono fare molto più che leggere.** Non puoi ridurre i loro permessi: puoi solo scegliere i repository. Letto il 2026-12-31:
+
+- l'[app di GitHub per Slack](https://docs.github.com/en/integrations/reference/slack-permissions) può scrivere il codice, i workflow, le Actions, le distribuzioni, le issue e le pull request.
+- l'[app di Atlassian](https://support.atlassian.com/jira-cloud-administration/docs/permissions-required-for-github-for-jira/) può scrivere il codice, le distribuzioni, le issue e le pull request. Può leggere le Actions, le impostazioni del repository e i suoi avvisi di sicurezza.
+
+Quindi scegli **Only select repositories** e `delivery-trial`, mai tutti, e non tenere nulla di valore in quel repository. Se non vuoi dare questi permessi, salta i passi 6 e 7 dell'altra guida: questa pagina funziona anche senza Slack e Jira.
 
 GitHub aggiunge da sé una cosa: un token può sempre leggere [tutti i repository pubblici](https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/managing-your-personal-access-tokens), non solo quello che hai scelto. Il tuo non può comunque modificare nulla.
 
@@ -38,6 +47,7 @@ GitHub aggiunge da sé una cosa: un token può sempre leggere [tutti i repositor
 | Le tue password di GitHub, Jira e Slack | il tuo gestore di password | in nessun altro posto |
 | Il token di GitHub per Emberdoor | il tuo gestore di password, e una variabile di una sola finestra del terminale mentre lo usi | un file, una chat (nemmeno quella con Claude), una schermata |
 | Il permesso di pubblicare la pagina | da nessuna parte. GitHub [crea un token per ogni job](https://docs.github.com/en/actions/concepts/security/github_token), che smette di funzionare quando il job finisce | non c'è nulla da copiare |
+| Ciò che permetti alle due app su GitHub | presso GitHub e Atlassian, finché non lo togli ([Annullare tutto](#annullare-tutto)) | non c'è nulla da copiare |
 | Jira e Slack per Emberdoor | non esistono. Questa versione non legge nessuno dei due | |
 
 ## Che cosa è gratis, e dove può nascere un costo
@@ -51,13 +61,13 @@ Letto sulle pagine dei fornitori il 2026-12-31. Se una pagina chiede una carta, 
 | Jira Free | [10 persone e 150 passi di automazione al mese](https://www.atlassian.com/software/jira/pricing) | oltre quei passi, se il «pay as you go» è attivo. Se è spento, [le automazioni si fermano](https://support.atlassian.com/cloud-automation/docs/how-is-my-usage-calculated/) fino al mese dopo. Le pagine di Atlassian non dicono come è impostato in un nuovo sito gratuito: controlla, come spiegato qui sotto |
 | Slack Free | [90 giorni di messaggi e 10 app](https://slack.com/help/articles/27204752526611-Feature-limitations-on-the-free-version-of-Slack) | solo se scegli di passare a un piano a pagamento. La prova di un piano a pagamento [può partire senza che tu la chieda](https://slack.com/help/articles/202878523-Try-a-paid-Slack-plan-for-free): non chiede una carta e finisce da sola |
 
-**Per controllare il «pay as you go» in Jira**, apri Atlassian Administration, poi **Billing**, e la riga dei passi di automazione. Se è attivo, scegli [**Disable pay as you go**](https://support.atlassian.com/subscriptions-and-billing/docs/manage-pay-as-you-go-usage-for-a-meter/).
+**Per controllare il «pay as you go» in Jira**, apri Atlassian Administration, poi **Billing and subscriptions**. Nell'elenco **Subscriptions** scegli il contatore dei passi di automazione. Se è attivo, apri il menu accanto a **Update limit** e scegli [**Disable pay as you go**](https://support.atlassian.com/subscriptions-and-billing/docs/manage-pay-as-you-go-usage-for-a-meter/).
 
 Claude Code, che serve per Emberdoor, richiede [un proprio account](https://code.claude.com/docs/en/setup#authenticate). Questa pagina non dice quanto costa.
 
 ## Mettere online la pagina
 
-Servono il repository, l'ambiente `production` con il suo revisore e la regola per i tag `v*`, e il token: passi da 1 a 3 dell'[altra guida](/it/how-to/try-the-delivery-cycle-for-free/).
+Prima finisci i passi da 1 a 7 dell'[altra guida](/it/how-to/try-the-delivery-cycle-for-free/). Da lì hai il repository, il token e l'ambiente `production` con il suo revisore e la regola per i tag `v*`.
 
 **La pagina è pubblica.** Chiunque su internet può aprirla, e GitHub [registra l'indirizzo di ogni visitatore](https://docs.github.com/en/pages/getting-started-with-github-pages/what-is-github-pages). Scrivi solo testi inventati.
 
@@ -112,7 +122,7 @@ jobs:
 6. Apri **Actions** e l'esecuzione chiamata `pages`. `build` dovrebbe finire, e `production` dovrebbe aspettare. Scegli [**Review deployments**](https://docs.github.com/en/actions/how-tos/deploy/configure-and-manage-deployments/review-deployments), spunta `production` e scegli **Approve and deploy**. Fallo in giornata: il pacchetto della pagina [si conserva per un giorno](https://github.com/actions/upload-pages-artifact/blob/v5.0.1/action.yml).
 7. Apri `https://YOUR-NAME.github.io/delivery-trial/`, con il tuo nome di GitHub. Dovrebbe dire **Version 1**. [Possono servire fino a 10 minuti](https://docs.github.com/en/pages/getting-started-with-github-pages/creating-a-github-pages-site).
 
-Se GitHub rifiuta l'ultimo job, il motivo può essere il nome dell'ambiente. GitHub [permette un nome a tua scelta](https://github.com/actions/deploy-pages/blob/v5.0.1/README.md) ma consiglia `github-pages`. [Scrivici](https://github.com/fedcal/emberdoor/issues) che cosa ha detto.
+**Non provato:** una pagina distribuita attraverso un ambiente chiamato `production`. GitHub [permette un nome a tua scelta](https://github.com/actions/deploy-pages/blob/v5.0.1/README.md) ma consiglia `github-pages`. Se rifiuta l'ultimo job, il motivo può essere questo. [Scrivici](https://github.com/fedcal/emberdoor/issues) che cosa ha detto.
 
 ## Pubblicare una seconda versione, poi tornare indietro
 
@@ -121,11 +131,7 @@ Se GitHub rifiuta l'ultimo job, il motivo può essere il nome dell'ambiente. Git
 3. Ora torna indietro. Apri **Actions**, `pages`, [**Run workflow**](https://docs.github.com/en/actions/how-tos/manage-workflow-runs/manually-run-a-workflow). Nel menu che indica il branch scegli il tag `v1.0.0`, e scegli **Run workflow**.
 4. Approva. La pagina dovrebbe dire di nuovo **Version 1**.
 
-Se il menu non mostra i tag, e usi `gh`, il programma di GitHub, questa riga [fa la stessa cosa](https://cli.github.com/manual/gh_workflow_run):
-
-```bash
-gh workflow run pages.yml --repo YOUR-NAME/delivery-trial --ref v1.0.0
-```
+**Non provato:** scegliere un tag in quel menu. La pagina di GitHub parla solo di branch. Se non vedi i tag, scrivi di nuovo `Version 1` nel file e pubblicalo come `v1.2.0`: la pagina torna come prima, ma è una versione nuova e non un ritorno.
 
 Non usare **Re-run all jobs** sulla vecchia esecuzione. Il primo pacchetto potrebbe esserci ancora, e il passo che distribuisce si ferma quando ne trova due con lo stesso nome.
 
@@ -171,7 +177,8 @@ Elenca che cosa una persona dovrebbe creare su GitHub per l'intero ciclo, e term
 1. **La pagina.** Nel repository apri **Settings**, **Pages**. Accanto a **Your site is live at** apri il menu e scegli [**Unpublish site**](https://docs.github.com/en/pages/getting-started-with-github-pages/unpublishing-a-github-pages-site). Riapri l'indirizzo: la pagina non dovrebbe esserci più.
 2. **Il workflow.** Elimina `.github/workflows/pages.yml`, così nessun rilascio successivo rimette online la pagina.
 3. **L'ambiente**, se tieni il repository. **Settings**, **Environments**: [elimina `production`](https://docs.github.com/en/actions/how-tos/deploy/configure-and-manage-deployments/manage-environments). Le sue regole se ne vanno con lui.
-4. **Tutto il resto**: il token, le due app, Slack, Jira e il repository, nell'ordine del [passo 8 dell'altra guida](/it/how-to/try-the-delivery-cycle-for-free/#8-annullare-tutto). Eliminare il repository [elimina anche la pagina](https://docs.github.com/en/pages/getting-started-with-github-pages/deleting-a-github-pages-site).
+4. **Le due app, in due posti.** Su GitHub apri la tua immagine, **Settings**, **Applications**. In **Installed GitHub Apps** [disinstalla](https://docs.github.com/en/apps/using-github-apps/reviewing-and-modifying-installed-github-apps) le app per Slack e per Atlassian. In **Authorized GitHub Apps** [scegli **Revoke**](https://docs.github.com/en/apps/using-github-apps/reviewing-and-revoking-authorization-of-github-apps) accanto a ognuna: è il tuo sì che permette a un'app di agire a tuo nome, e disinstallarla non lo toglie. Guarda anche in **Authorized OAuth Apps**.
+5. **Tutto il resto**: il token, Slack, Jira e il repository, nell'ordine del [passo 8 dell'altra guida](/it/how-to/try-the-delivery-cycle-for-free/#8-annullare-tutto). Eliminare il repository [elimina anche la pagina](https://docs.github.com/en/pages/getting-started-with-github-pages/deleting-a-github-pages-site).
 
 ## Che cosa non dimostra
 
