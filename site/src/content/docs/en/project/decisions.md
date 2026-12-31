@@ -7,11 +7,11 @@ last_reviewed: "2026-12-25"
 
 <!-- Generated from ROADMAP.md by site/scripts/gen-roadmap.mjs. Do not edit; edit ROADMAP.md. -->
 
-This page is generated from section 7.2 of [`ROADMAP.md`](https://github.com/fedcal/emberdoor/blob/main/ROADMAP.md) and from the index of `docs/adr/README.md` on every build. It lists the 139 decisions the roadmap records, numbered from D1. The roadmap was last revised on 2026-12-25. A decision that was replaced stays here, marked, because the roadmap deletes nothing. [Section 7.2](https://github.com/fedcal/emberdoor/blob/main/ROADMAP.md#72-maintainer-decisions-and-remaining-open-questions) holds the open questions.
+This page is generated from section 7.2 of [`ROADMAP.md`](https://github.com/fedcal/emberdoor/blob/main/ROADMAP.md) and from the index of `docs/adr/README.md` on every build. It lists the 140 decisions the roadmap records, numbered from D1. The roadmap was last revised on 2026-12-25. A decision that was replaced stays here, marked, because the roadmap deletes nothing. [Section 7.2](https://github.com/fedcal/emberdoor/blob/main/ROADMAP.md#72-maintainer-decisions-and-remaining-open-questions) holds the open questions.
 
 ## Maintainer decisions
 
-139 decisions: 123 current, 16 superseded or narrowed. A number missing from the Id column is not in the roadmap's decision table.
+140 decisions: 124 current, 16 superseded or narrowed. A number missing from the Id column is not in the roadmap's decision table.
 
 | Id | Date | Topic | Decision | Supersession |
 | --- | --- | --- | --- | --- |
@@ -70,7 +70,7 @@ This page is generated from section 7.2 of [`ROADMAP.md`](https://github.com/fed
 | <a id="d63"></a>**D63** | 2026-12-08 | Enforcement level of the disciplines (maintainer, revision 2i, 2026-12-08) | **`tdd`, `design` and `debug` stay at `warn`, permanently; they never become blocking gates.** They are advice that is always present, not rules applied. The blocking gates are the existing ones: the completion gate, the shell and write gates, and contract validation. Answers Q34. | **current**<br>Supersedes [D30](#d30) <!-- count-exempt --> |
 | <a id="d64"></a>**D64** | 2026-12-08 | Small changes at `solo` scale (maintainer, revision 2i, 2026-12-08) | **At `solo`, a small change may skip both the written plan and the two human approval steps.** "Small" is decided from changed files and contract signals; the value is not set (Q35 stays open for it). | **current** <!-- count-exempt --> |
 | <a id="d65"></a>**D65** | 2026-12-08 | TDD replay corpus (maintainer, revision 2i, 2026-12-08) | **100 sessions.** Answers Q37. | **current** <!-- count-exempt --> |
-| <a id="d66"></a>**D66** | 2026-12-08 | Per-hook deadline and payload cap (maintainer, revision 2i, 2026-12-08) | **Users may raise or lower both freely.** The defaults are 3000 ms of stdin idle and 1 MiB, once confirmed on three operating systems. Answers Q40. | **current** <!-- count-exempt --> |
+| <a id="d66"></a>**D66** | 2026-12-08 | Per-hook deadline and payload cap (maintainer, revision 2i, 2026-12-08) | **Users may raise or lower both freely.** The defaults are 3000 ms of stdin idle and 1 MiB, once confirmed on three operating systems. Answers Q40. *Limit added on 2026-12-31 (maintainer, relayed by the coordinator):* the limits of the stop gates can only be raised, never lowered below the default, because at its limit a stop gate gives no opinion and a lower one would switch it off; `emberdoor doctor` says so. | **current** <!-- count-exempt --> |
 | <a id="d67"></a>**D67** | 2026-12-08 | Hook latency in CI (maintainer, revision 2i, 2026-12-08) | **No hook-latency limit fails a build.** Latency is measured and published; it is never a CI gate. Drops the CI budget gate of REQ-BENCH-P-003. Answers Q51. | **current** <!-- count-exempt --> |
 | <a id="d68"></a>**D68** | 2026-12-08 | Overlap policy of a parallel fan-out (maintainer, revision 2i, 2026-12-08) | **`refuse` by default**, not `warn`. Answers Q54. | **current** <!-- count-exempt --> |
 | <a id="d69"></a>**D69** | 2026-12-08 | Checkpoint under context pressure (maintainer, revision 2i, 2026-12-08) | **Required by default**, not only signalled. Answers Q55. | **current** <!-- count-exempt --> |
@@ -154,10 +154,11 @@ This page is generated from section 7.2 of [`ROADMAP.md`](https://github.com/fed
 | <a id="d163"></a>**D163** | 2026-12-25 | Merge, trial, production and approvals (maintainer, revision 2q, 2026-12-25, relayed by the coordinator) | **Work is merged into a development branch, published for a trial and tried; then it goes to production.** The main branch is separate, and the application brings the development branch into it when production is approved. **The approvals are given in the application**, with the person's account, and by someone other than the author when the group has at least two people. Who works alone can approve, and that is recorded. | **current** <!-- count-exempt --> |
 | <a id="d164"></a>**D164** | 2026-12-25 | Two choices that differ from the advice (maintainer, revision 2q, 2026-12-25, relayed by the coordinator) | **A task may also live only on this computer. The agents are drawn as human figures.** No photograph, no real face and always the label "agent" are the coordinator's conditions. | **current** <!-- count-exempt --> |
 | <a id="d165"></a>**D165** | 2026-12-25 | Claude in the application, when (maintainer, revision 2q, 2026-12-25, relayed by the coordinator) | **It is built now, with the Claude Code installed on the computer, and is not published until Anthropic answers.** That this moves M177 to `now` is the planner's reading. | **current** <!-- count-exempt --> |
+| <a id="d173"></a>**D173** | 2026-12-31 | New questions for who sets nothing (maintainer, 2026-12-31, relayed by the coordinator) | **A project that sets nothing also gets the few new questions already approved, and the release notes list them.** Each entry says what is asked, when, and how to turn it off. The list is under "Changed" in `CHANGELOG.md`. | **current** <!-- count-exempt --> |
 
 ## Architecture decision records
 
-7 of 10 records are accepted. Each record is a file in [`docs/adr/`](https://github.com/fedcal/emberdoor/tree/main/docs/adr); an accepted record is never edited except for its status line.
+7 of 11 records are accepted. Each record is a file in [`docs/adr/`](https://github.com/fedcal/emberdoor/tree/main/docs/adr); an accepted record is never edited except for its status line.
 
 | Record | Title | Status | Date | Supersedes |
 | --- | --- | --- | --- | --- |
