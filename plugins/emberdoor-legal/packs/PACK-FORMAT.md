@@ -128,13 +128,14 @@ Anything not present in the profile is `"unknown"`.
 | `supplychain.` | `third-party-oss` `distributes-software` `saas-only` `accepts-external-contributions` `ships-model-weights` |
 | `transfers.` | `outside-eea` `to-us` `to-china` `intra-group` |
 
-Two facts settle others. A yes to one of them makes the facts beside it true, whatever the profile says of them, so that a
-wrong or missing answer there cannot take a control away. `packs show --profile` lists them in `applicability.implied`. A
-no, or no answer, settles nothing.
+Two facts settle others, **only in a control whose own `appliesWhen` names them**. There, a yes makes the facts beside it
+true, whatever the profile says of them, so that a wrong or missing answer cannot take the control away, and
+`packs show --profile` lists them in `applicability.implied`. Every other control reads the profile as written: a yes to HIPAA
+says nothing about the CCPA or NIS2. A no, or no answer, settles nothing.
 
-| A yes to | Makes true | Because |
+| A yes to | Makes true in that control | Because |
 |---|---|---|
-| `org.us-hipaa-regulated` | `markets.us` `sector.health` | HIPAA binds health care organisations of the United States and their suppliers |
+| `org.us-hipaa-regulated` | `markets.us` `sector.health` | HIPAA binds health care organisations of the United States and their suppliers, also through a customer elsewhere |
 | `org.us-health-records-vendor` | `markets.us` `data.health` | the rule covers health records of citizens and residents of the United States |
 
 Adding a fact means adding it to this table **and** to the profile section of

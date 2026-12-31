@@ -8,7 +8,7 @@ import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { test } from 'node:test';
 
-import { applicability, loadPacks, resolvePack } from '../../emberdoor-core/lib/packs.mjs';
+import { applicability, controlsOf, loadPacks, resolvePack } from '../../emberdoor-core/lib/packs.mjs';
 import { startNote } from '../../emberdoor-core/lib/pack-days.mjs';
 
 const plugin = fileURLToPath(new URL('../', import.meta.url));
@@ -71,12 +71,28 @@ test('an explicit yes wins over the facts it contradicts, and the answer says so
   for (const fact of [REGULATED, RECORDS]) assert.match(format, new RegExp(`\\| \`${fact}\` \\| \`markets\\.us\``), fact);
 });
 
+test('a yes moves the controls that name it and no other: CCPA and NIS2 read the profile as written', () => {
+  const every = loaded.packs.flatMap((p) => { const r = resolvePack(loaded, p.key); return controlsOf(r, { inherited: false }).map((c) => [r, c]); });
+  const states = (profile) => new Map(every.map(([r, c]) => [c.controlId, JSON.stringify(applicability(r, c, profile))]));
+  const host = { 'markets.us': false, 'markets.us-ca': true, 'markets.eu': true, 'markets.it': true, 'data.personal': true, 'data.health': false, 'sector.health': false };
+  for (const profile of [host, { ...host, 'markets.us': 'unknown', 'data.health': 'unknown', 'sector.health': 'unknown' }, {}]) {
+    for (const [fact, expected] of [[REGULATED, HIPAA], [RECORDS, [FTC]]]) {
+      const [no, yes] = [states({ ...profile, [fact]: false }), states({ ...profile, [fact]: true })];
+      const moved = [...no.keys()].filter((id) => no.get(id) !== yes.get(id));
+      assert.deepEqual(moved.sort(), [...expected].sort(), `${fact} ${JSON.stringify(profile)}`);
+    }
+  }
+  const ids = every.map(([, c]) => c.controlId);
+  for (const name of [/ccpa/, /nis2/]) assert.ok(ids.some((id) => name.test(id)), `${name}: the comparison covers it`);
+});
+
 test('the question reaches a supplier that only stores the data, and one customer is enough', () => {
   const reach = /creates, receives, keeps or transmits.*even without looking at it/;
-  for (const id of HIPAA) assert.match(control(id).evidenceHints[0], reach, id);
+  for (const id of HIPAA) for (const w of [reach, /even for one customer/]) assert.match(control(id).evidenceHints[0], w, id);
   const derivation = read('skills/compliance-scan/references/profile-derivation.md');
-  assert.match(derivation.split('\n').find((l) => l.startsWith(`| \`${REGULATED}\``)), reach);
-  assert.match(derivation.split('\n').find((l) => l.startsWith('| `sector.*`')), /supply services to, even for one customer/);
+  const question = (fact) => derivation.split('\n').find((l) => l.startsWith(`| \`${fact}\``));
+  for (const w of [reach, /even for one customer/]) assert.match(question(REGULATED), w);
+  assert.doesNotMatch(question('sector.*'), /one customer/, 'it would put any supplier under NIS2');
 });
 
 test('the breach controls give their limits and exceptions', () => {

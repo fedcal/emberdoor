@@ -436,7 +436,7 @@
         ]
       },
       "evidenceHints": [
-        "ask: is the organisation a HIPAA covered entity (a health plan, a health care clearinghouse, or a provider that sends health information electronically in the standard transactions), or a business associate (a supplier that creates, receives, keeps or transmits protected health information for one, even without looking at it, hosting, storage and subcontractors included)",
+        "ask: is the organisation a HIPAA covered entity (a health plan, a health care clearinghouse, or a provider that sends health information electronically in the standard transactions), or a business associate (a supplier that creates, receives, keeps or transmits protected health information for one, even for one customer and even without looking at it, hosting, storage and subcontractors included)",
         "doc: the security risk analysis, its date and whether it covers the current architecture",
         "code: audit controls recording access to ePHI at record level",
         "config: encryption of ePHI in transit and at rest, and the documented decision where it is not applied"
@@ -461,7 +461,7 @@
         ]
       },
       "evidenceHints": [
-        "ask: is the organisation a HIPAA covered entity (a health plan, a health care clearinghouse, or a provider that sends health information electronically in the standard transactions), or a business associate (a supplier that creates, receives, keeps or transmits protected health information for one, even without looking at it, hosting, storage and subcontractors included)",
+        "ask: is the organisation a HIPAA covered entity (a health plan, a health care clearinghouse, or a provider that sends health information electronically in the standard transactions), or a business associate (a supplier that creates, receives, keeps or transmits protected health information for one, even for one customer and even without looking at it, hosting, storage and subcontractors included)",
         "doc: executed BAAs with every vendor that could touch PHI, including infrastructure and support tools",
         "code: whether internal access to PHI is scoped to the minimum necessary or is role-wide",
         "code: the individual access path and its response time, with one extension of at most 30 days, whose reason and end date are given in writing; from 19 July 2027 a shorter period in another federal or state law prevails over the 15 days"
@@ -486,7 +486,7 @@
         ]
       },
       "evidenceHints": [
-        "ask: is the organisation a HIPAA covered entity (a health plan, a health care clearinghouse, or a provider that sends health information electronically in the standard transactions), or a business associate (a supplier that creates, receives, keeps or transmits protected health information for one, even without looking at it, hosting, storage and subcontractors included)",
+        "ask: is the organisation a HIPAA covered entity (a health plan, a health care clearinghouse, or a provider that sends health information electronically in the standard transactions), or a business associate (a supplier that creates, receives, keeps or transmits protected health information for one, even for one customer and even without looking at it, hosting, storage and subcontractors included)",
         "doc: a breach procedure distinguishing the HIPAA clock from state breach clocks",
         "doc: the periods used — individuals without unreasonable delay and within 60 days, media above 500 residents of a state, the Secretary at the same time from 500 people and otherwise yearly",
         "doc: for a business associate, the notice to the covered entity: without unreasonable delay and within 60 calendar days of discovery, with the people affected (164.410)",

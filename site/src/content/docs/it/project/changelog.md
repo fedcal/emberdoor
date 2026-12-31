@@ -24,8 +24,9 @@ lockstep: un solo numero di rilascio, un solo tag `vX.Y.Z`.
 - **The three HIPAA controls of the `north-america` pack no longer apply to every project with health data (#421).** HIPAA
   binds covered entities and their business associates, so the profile has a new fact, `org.us-hipaa-regulated`. A profile
   that has health data or the health sector, and not this fact, gets `undetermined` and the question to ask: answer it once
-  and the controls apply again, or do not. A supplier that only stores the data counts too. A yes wins over other facts that
-  say the opposite, and `applicability.implied` shows it.
+  and the controls apply again, or do not. A supplier that only stores the data counts too. In the
+  controls that name the fact, and only there, a yes wins over other facts that say the opposite, and
+  `applicability.implied` shows it.
 - **The HIPAA control on breaches names the 60 calendar days a business associate has to tell the covered entity,** and the
   delay that a law enforcement official may ask for.
 - **The time to answer a request for access under HIPAA has both periods:** 30 days until 18 July 2027, 15 calendar days from

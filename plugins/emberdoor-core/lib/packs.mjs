@@ -167,13 +167,12 @@ export function controlsOf(resolved, { inherited = true } = {}) {
   return [...resolved.controls, ...resolved.subdivisions.flatMap((s) => s.controls), ...(inherited ? resolved.inheritedControls ?? [] : [])];
 }
 
-/** The fact whose yes makes `fact` true, when the profile itself does not say true. */
-const impliedBy = (profile, fact) => (profile?.[fact] === true ? null
-  : Object.keys(IMPLIED_FACTS).find((from) => profile?.[from] === true && IMPLIED_FACTS[from].includes(fact)) ?? null);
+/** [fact, from] for each fact that a yes named by this control makes true and the profile does not. No other control sees it. */
+const impliedFor = (control, profile) => predicateFacts(control.appliesWhen).filter((from) => profile?.[from] === true)
+  .flatMap((from) => (IMPLIED_FACTS[from] ?? []).filter((fact) => profile[fact] !== true).map((fact) => [fact, from]));
 
 const value = (profile, fact, format) => {
   if (!factKnown(fact, format)) return 'unknown';
-  if (impliedBy(profile, fact)) return true;
   const v = profile?.[fact];
   return v === true || v === false ? v : 'unknown';
 };
@@ -210,11 +209,13 @@ export function applicability(resolved, control, profile = {}) {
   const subs = [...resolved.subdivisions, ...(resolved.ancestors ?? []).flatMap((a) => a.subdivisions)];
   if (control.subdivision) preds.push(subs.find((s) => s.id === control.subdivision)?.appliesWhen);
   preds.push(control.appliesWhen);
-  const r = andAll(preds.filter(Boolean).map((p) => evaluatePredicate(p, profile, fmt)));
-  const status = r.value === true ? 'in-scope' : r.value === false ? 'not-applicable' : 'undetermined';
+  const implications = impliedFor(control, profile);
   const facts = [...new Set(preds.filter(Boolean).flatMap(predicateFacts))];
+  const read = { ...profile, ...Object.fromEntries(implications.map(([fact]) => [fact, true])) };
+  const r = andAll(preds.filter(Boolean).map((p) => evaluatePredicate(p, read, fmt)));
+  const status = r.value === true ? 'in-scope' : r.value === false ? 'not-applicable' : 'undetermined';
   const unrecognised = facts.filter((f) => !factKnown(f, fmt));
-  const implied = facts.filter((f) => impliedBy(profile, f)).map((f) => `${f} from ${impliedBy(profile, f)}`);
+  const implied = implications.filter(([fact]) => facts.includes(fact)).map(([fact, from]) => `${fact} from ${from}`);
   return { status, unknown: [...new Set(r.unknown)], deciding: [...new Set(r.deciding)], ...(implied.length ? { implied } : {}), ...(unrecognised.length ? { unrecognised } : {}) };
 }
 

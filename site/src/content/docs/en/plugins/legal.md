@@ -249,15 +249,16 @@ Health data alone does not bring a project under HIPAA. Its three controls apply
 organisation is a covered entity or a business associate (`org.us-hipaa-regulated`), and the control for the FTC
 Health Breach Notification Rule when it says that the organisation works with personal health records outside
 HIPAA (`org.us-health-records-vendor`). While a fact is missing, the result is `undetermined`, with the question
-to ask. A supplier that only stores the data, without looking at it, counts too, even for one customer. A yes wins over
-the other facts: if the profile says that there is no health data or no market in the United States, the controls still
-apply, and `applicability.implied` shows it.
+to ask. A supplier that only stores the data, without looking at it, counts too, even for one customer. For these four
+controls only, a yes wins over the other facts: if the profile says that there is no health data or no market in the
+United States, they still apply, and `applicability.implied` shows it. A yes changes no other control, such as the CCPA or
+NIS2 ones.
 
 | Rule | Limits | Exceptions |
 |---|---|---|
 | HIPAA, request for access | 30 days until 18 July 2027, 15 calendar days from 19 July 2027 | one extension of at most 30 days, with the reason and the date in writing; from 19 July 2027 a shorter period in another federal or state law prevails |
-| HIPAA, breach | 60 calendar days to the people affected, and 60 calendar days from a business associate to the covered entity | secured information; a delay that a law enforcement official asks for, at most 30 days when only spoken |
-| FTC, breach of health records | 60 calendar days to the people affected | secured information; access counts as acquisition unless there is reliable evidence that there was none; a delay that a law enforcement official asks for |
+| HIPAA, breach | 60 calendar days to the people affected, and 60 calendar days from a business associate to the covered entity | information made unreadable, for example encrypted; a delay that a law enforcement official asks for, at most 30 days when only spoken |
+| FTC, breach of health records | 60 calendar days to the people affected | information made unreadable, for example encrypted; access counts as acquisition unless there is reliable evidence that there was none; a delay that a law enforcement official asks for |
 
 Software read these texts on 2026-12-31.
 

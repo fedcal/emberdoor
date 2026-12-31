@@ -49,7 +49,10 @@ export const V1_FACTS = Object.freeze({
   supplychain: ['third-party-oss', 'distributes-software', 'saas-only', 'accepts-external-contributions', 'ships-model-weights'],
   transfers: ['outside-eea', 'to-us', 'to-china', 'intra-group'],
 });
-/** What a yes to one fact means for others, whatever the profile says of them (PACK-FORMAT.md §4). A no or a missing answer means nothing. */
+/**
+ * What a yes to one fact means for others, only in a control whose `appliesWhen` names that fact (PACK-FORMAT.md §4).
+ * A no or a missing answer means nothing.
+ */
 export const IMPLIED_FACTS = Object.freeze({
   'org.us-hipaa-regulated': Object.freeze(['markets.us', 'sector.health']),
   'org.us-health-records-vendor': Object.freeze(['markets.us', 'data.health']),

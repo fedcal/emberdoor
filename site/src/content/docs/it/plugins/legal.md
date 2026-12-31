@@ -250,15 +250,16 @@ I soli dati sanitari non portano un progetto sotto l'HIPAA. I suoi tre controlli
 dice che l'organizzazione è una covered entity o un business associate (`org.us-hipaa-regulated`); quello sulla
 Health Breach Notification Rule della FTC quando dice che lavora con cartelle sanitarie personali fuori
 dall'HIPAA (`org.us-health-records-vendor`). Finché un fatto manca, l'esito è `undetermined`, con la domanda da
-fare. Conta anche un fornitore che conserva soltanto i dati, senza guardarli, perfino per un solo cliente. Un sì prevale
-sugli altri fatti: se il profilo dice che non ci sono dati sanitari o che non c'è un mercato negli Stati Uniti, i
-controlli si applicano lo stesso, e `applicability.implied` lo mostra.
+fare. Conta anche un fornitore che conserva soltanto i dati, senza guardarli, perfino per un solo cliente. Solo per
+questi quattro controlli, un sì prevale sugli altri fatti: se il profilo dice che non ci sono dati sanitari o che non c'è
+un mercato negli Stati Uniti, si applicano lo stesso, e `applicability.implied` lo mostra. Un sì non cambia nessun altro
+controllo, per esempio quelli su CCPA e NIS2.
 
 | Regola | Termini | Eccezioni |
 |---|---|---|
 | HIPAA, richiesta di accesso | 30 giorni fino al 18 luglio 2027, 15 giorni di calendario dal 19 luglio 2027 | una sola proroga di 30 giorni al massimo, con il motivo e la data per iscritto; dal 19 luglio 2027 prevale un termine più breve di un'altra legge federale o statale |
-| HIPAA, violazione | 60 giorni di calendario verso le persone colpite, e 60 giorni di calendario dal business associate alla covered entity | informazioni protette; un rinvio chiesto da un funzionario delle forze dell'ordine, al massimo 30 giorni se soltanto a voce |
-| FTC, violazione di cartelle sanitarie | 60 giorni di calendario verso le persone colpite | informazioni protette; l'accesso vale come acquisizione, salvo prove affidabili del contrario; un rinvio chiesto da un funzionario delle forze dell'ordine |
+| HIPAA, violazione | 60 giorni di calendario verso le persone colpite, e 60 giorni di calendario dal business associate alla covered entity | informazioni rese illeggibili, per esempio cifrate; un rinvio chiesto da un funzionario delle forze dell'ordine, al massimo 30 giorni se soltanto a voce |
+| FTC, violazione di cartelle sanitarie | 60 giorni di calendario verso le persone colpite | informazioni rese illeggibili, per esempio cifrate; l'accesso vale come acquisizione, salvo prove affidabili del contrario; un rinvio chiesto da un funzionario delle forze dell'ordine |
 
 Un software ha letto questi testi il 2026-12-31.
 
