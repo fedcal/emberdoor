@@ -67,6 +67,10 @@ lockstep: one release number, one tag `vX.Y.Z`.
   [@riteshyadav33302111-cell](https://github.com/riteshyadav33302111-cell), who measured the problem in English and
   Italian and proposed the fix (#319).
 - **The home page no longer scrolls sideways in a window 320 px wide.**
+- **`emberdoor doctor` and `emberdoor profile` name a plugin that the settings enable and this computer has not
+  installed** (#292), with the command that installs it. Claude Code does not load such a plugin, and says nothing.
+- **`emberdoor tokens` no longer counts as zero an enabled plugin it did not find** (#356): the line says which plugin it
+  could not measure. `emberdoor models audit` in an installed plugin still finds no agent files and says so.
 - **On Windows, `scripts/install.mjs` and `emberdoor profile` could refuse a project as being your home directory.**
   The two folders were compared by file number as ordinary numbers, which round NTFS file numbers: two different
   folders could read as one. The numbers are now compared in full.
