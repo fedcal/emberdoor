@@ -11,6 +11,8 @@ timeout 300 claude plugin marketplace add fedcal/emberdoor < /dev/null >> /out/p
 timeout 300 claude plugin install emberdoor-core@emberdoor < /dev/null >> /out/pages-tools.log 2>&1 || say FAIL 'the plugin installs with no login'
 k() { xdotool mousemove "$1" "$2" click 1; sleep "${3:-2}"; }
 wheel() { local i; xdotool mousemove 600 500; for ((i = 0; i < $2; i++)); do xdotool click "$1"; done; sleep 2; }
+# The end of the form of the delivery file: the page goes on with the draft of the project, about ten steps of the wheel.
+form_end() { wheel 5 60; wheel 4 10; }
 text() { xdotool type --delay 40 "$1"; }
 running() { pgrep -f '[/]opt/emberdoor/' > /dev/null; }
 rm -r "$HOME/.config/dev.federicocalo.emberdoor"
@@ -42,11 +44,11 @@ check '7. the checks leave no file in the folder' test -z "$(git -C "$HOME/prova
 k 90 514 8; shot 07-plugins
 k 111 422 3; wheel 5 4; k 388 597 8; shot 08-github-check
 k 116 468 4; k 590 553 1; text prova; k 496 783 2; wheel 5 5; k 739 229 1; text fedcal/emberdoor
-wheel 5 40; k 384 734 3; k 460 422 2; k 400 444 3
+form_end; k 384 734 3; k 460 422 2; k 400 444 3
 text app; xdotool key Tab; text .; xdotool key Tab; text node; sleep 1
-wheel 5 60; k 384 734 4; shot 09-difference
+form_end; k 384 734 4; shot 09-difference
 check '9. showing the difference writes nothing' test -z "$(git -C "$HOME/prova-emberdoor" status --porcelain)"
-k 575 644 3; wheel 5 60; k 384 734 4; k 382 644 4; shot 10-question
+k 575 644 3; form_end; k 384 734 4; k 382 644 4; shot 10-question
 # The question is a window of the system: its button is found from where that window is, not from a fixed point.
 question() { xdotool search --onlyvisible --name '^Make a delivery file' 2>/dev/null | head -1; }
 written() { test -n "$(git -C "$HOME/prova-emberdoor" status --porcelain)"; }
