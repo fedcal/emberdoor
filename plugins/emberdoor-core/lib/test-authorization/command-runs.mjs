@@ -64,8 +64,8 @@ const UNREAD = Object.freeze({ unread: true });
 const lookUp = (word, programs) => programs.get(plainName(word)) ?? programs.get(plainName(word).replace(/-\d[\d.]*$/, ''));
 const bare = (text) => text.replace(/[\\`]\r?\n/g, '').replace(/["'`\\^]/g, '').toLowerCase();
 /** Every listed program named in a text, its backslashes read as escapes and as folders. */
-const namedIn = (text, programs) => (step(text.length), [text, text.replaceAll('\\', '/')])
-  .flatMap((t) => bare(t).match(/[a-z0-9][a-z0-9._+-]*/g) ?? []).map((w) => lookUp(w, programs)).filter(Boolean);
+const namedIn = (text, programs) => (step(text.length), [...new Set([text, ...(text.includes('\\') ? [text.replaceAll('\\', '/')] : [])]
+  .flatMap((t) => bare(t).match(/[a-z0-9][a-z0-9._+-]*/g) ?? []))]).map((w) => lookUp(w, programs)).filter(Boolean);
 
 const HIDDEN = /\$['"]|-e[a-z]*\s+["']?[A-Za-z0-9+/=]{16,}/i;
 export function mayStart(command, programs) {
@@ -73,6 +73,11 @@ export function mayStart(command, programs) {
   if (HIDDEN.test(command)) return true;
   const text = bare(command);
   return [...programs.keys()].some((name) => text.includes(name));
+}
+/** For a text that is not read further: the listed programs in it as whole words, or `hidden` when its letters are written as codes. */
+export function wholeNames(command, programs) {
+  const names = [command, command.replace(/\\[nrtvf]|\+/g, ' ')].flatMap((t) => namedIn(t, programs)).map((p) => p.name);
+  return { names: [...new Set(names)], hidden: HIDDEN.test(command) };
 }
 
 /** The program a word names, read with its backslashes as folders and as escapes. */
@@ -114,7 +119,9 @@ const WORK = 20;
 const HARMLESS = /\$(?:\{(?:HOME|PWD|OLDPWD|USER|LOGNAME|TMPDIR|UID|HOSTNAME)\}|(?:HOME|PWD|OLDPWD|USER|LOGNAME|TMPDIR|UID|HOSTNAME)(?!\w)|[?$#!](?!\w))/g;
 
 export function findRuns(command, { pwsh = false } = {}, programs, shell) {
-  const runs = [];
+  let runs = [];
+  /** What was refused without knowing which run it is: said once for each reason. */
+  const guesses = new Set();
   let dialect = pwsh;
   let late = 0;
   const isListed = (text) => namedIn(text, programs).length > 0;
@@ -125,6 +132,25 @@ export function findRuns(command, { pwsh = false } = {}, programs, shell) {
   const written = writtenFiles(command);
   const proxied = [...command.matchAll(/(?:^|[\s;&|("'])(\w+)=(?=\S)/g)].some(([, name]) => /proxy/i.test(name));
 
+  /** One text read in several ways: a run that two of them see is one run, and two equal runs that one of them sees are two. */
+  const readings = (ways, look) => {
+    if (ways.length === 1) { look(ways[0]); return; }
+    const before = runs;
+    const had = new Map();
+    const kept = [];
+    for (const way of ways) {
+      runs = [];
+      look(way);
+      const now = new Map();
+      for (const run of runs) {
+        const key = JSON.stringify(run);
+        now.set(key, (now.get(key) ?? 0) + 1);
+        if (now.get(key) > (had.get(key) ?? 0)) { had.set(key, now.get(key)); kept.push(run); }
+      }
+    }
+    runs = before;
+    for (const run of kept) runs.push(run);
+  };
   const push = (run) => runs.push(late ? { ...run, problem: run.problem ?? 'it starts later or again, and nobody knows whether that is inside the hours of the permission: start it when it is due' } : run);
   const add = (spec, args) => {
     const got = targetsOf(spec, args.map(unmark));
@@ -137,7 +163,9 @@ export function findRuns(command, { pwsh = false } = {}, programs, shell) {
   /** What will run cannot be read, and a listed program is named: in this text, or anywhere in the command. */
   const unread = (text, why) => {
     const named = namedIn(text, programs)[0] ?? somewhere;
-    if (named) push({ program: named.name, category: named.category, targets: [], problem: `${why}, and the command names it: write the command out where it runs`, shown: shownRun(named, null) });
+    if (!named) return;
+    const guess = { program: named.name, category: named.category, targets: [], problem: `${why}, and the command names it: write the command out where it runs`, shown: shownRun(named, null) };
+    if (!guesses.has(JSON.stringify(guess))) { guesses.add(JSON.stringify(guess)); push(guess); }
   };
 
   const resolve = (word) => word.replace(/\$(?:\{([A-Za-z_]\w*)\}|([A-Za-z_]\w*))/g, (all, braced, plain) => {
@@ -284,7 +312,7 @@ export function findRuns(command, { pwsh = false } = {}, programs, shell) {
     options();
     for (const step of w.at) { if (!step.test(rest[at] ?? '')) { late -= lateNow ? 1 : 0; return; } at += 1; options(); }
     if (w.may?.test(rest[at] ?? '')) { at += 1; options(); }
-    for (const from of [at, ...(rest[at] === undefined || programOf(unmark(resolve(rest[at])), programs) ? [] : starts)]) {
+    readings([at, ...(rest[at] === undefined || programOf(unmark(resolve(rest[at])), programs) ? [] : starts)], (from) => {
       const ws = rest.slice(from + (w.place && dashed ? 0 : w.skip));
       // `gcloud compute ssh vm --zone z`: options may also stand behind the name of the place.
       let past = 0;
@@ -295,7 +323,7 @@ export function findRuns(command, { pwsh = false } = {}, programs, shell) {
       // One word with blanks in it is a text: watch 'nmap …', heroku run "nmap …".
       if (inner.length === 1 && /\s/.test(inner[0])) evaluate(inner[0], depth, { input });
       else if (!(w.packages && programOf(inner[0] ?? '', programs)?.ordinary)) opened(inner, depth, input, w);
-    }
+    });
     late -= lateNow ? 1 : 0;
   }
 
@@ -412,7 +440,7 @@ export function findRuns(command, { pwsh = false } = {}, programs, shell) {
     for (const [n, { text: part }] of parts.entries()) {
       // `tee >(sh)`: what the shell in there is given cannot be told.
       let given = input ?? (feeds && n < parts.length - 1 ? UNREAD : null);
-      for (const reading of shell.quoteReadings(part)) {
+      readings(shell.quoteReadings(part), (reading) => {
         const { segments, meta } = shell.tokenize(markQuoted(part, reading), reading);
         let previous = null;
         // A block takes its input for all it holds: `… | if x; then sh; fi`, `{ sh; } <<< …`.
@@ -429,7 +457,7 @@ export function findRuns(command, { pwsh = false } = {}, programs, shell) {
           words(plain, depth, mine);
           previous = outputOf(ws, mine);
         });
-      }
+      });
     }
     dialect = before;
   }
@@ -439,7 +467,5 @@ export function findRuns(command, { pwsh = false } = {}, programs, shell) {
   for (const doc of texts) if (!doc.quoted) for (const inner of substitutions(doc.body)) read(inner, 1);
   // The permission is judged now. What waits first may start when it is over.
   const waits = /(?:^|[\s;&|('"/])(?:start-|u)?sleep\s+\S/i.test(whole);
-  const judged = waits ? runs.map((r) => ({ ...r, problem: r.problem ?? 'the command waits before or between its runs, so nobody knows whether it starts inside the hours of the permission: start it when it is due' })) : runs;
-  const seen = new Set();
-  return judged.filter((r) => { const k = JSON.stringify(r); return seen.has(k) ? false : seen.add(k); });
+  return waits ? runs.map((r) => ({ ...r, problem: r.problem ?? 'the command waits before or between its runs, so nobody knows whether it starts inside the hours of the permission: start it when it is due' })) : runs;
 }

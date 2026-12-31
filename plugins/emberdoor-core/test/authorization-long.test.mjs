@@ -9,7 +9,7 @@ import { startBudget, stopBudget } from '../lib/judge-budget.mjs';
 import { findRuns, mayStart } from '../lib/test-authorization/command-runs.mjs';
 import { gateTools as kernel } from '../lib/test-authorization.mjs';
 import { loadPrograms } from '../lib/test-authorization/programs.mjs';
-import { authorizedProject, gate, planned } from './authorization-fixture.mjs';
+import { authorizedProject, gate, ledger, planned } from './authorization-fixture.mjs';
 
 const programs = loadPrograms();
 const long = (unit, length) => {
@@ -70,15 +70,47 @@ test('the hook refuses what is too long, too much work or too many runs, and say
   const root = authorizedProject({ tests: [planned('network-scanning')] });
   const why = (command) => { const r = gate(root, command); assert.ok(r.denied, command.slice(0, 60)); return r.reason; };
   assert.match(why(`${long('echo a\n', 64_001)}`), /longer than the 64000 characters/);
-  // The way out it names is about the size, not about a permission that may be there; and the gate switched off changes nothing (N28).
+  // The way out it names is about the size, not about a permission that may be there (N28).
   assert.match(why(long('echo a\n', 64_001)), /What to do: split it into shorter commands/);
   assert.doesNotMatch(why(long('echo a\n', 64_001)), /write the permission/);
-  const off = authorizedProject({ config: { testAuthorizationGate: { disabled: true, reason: 'personal exercise lab, isolated network', since: '2026-12-01' } } });
-  assert.equal(gate(off, 'nmap 192.0.2.5').denied, false);
-  assert.match(gate(off, long('echo a\n', 64_001)).reason, /refused also when/);
   assert.match(why(long('sudo ', 60_000)), /takes more work to read[\s\S]*split it into shorter commands/);
   assert.match(why(long((i) => `nmap 192.0.2.5 -p ${i}\n`, 2_000)), /runs of an active test, and this gate judges at most 50/);
   assert.equal(gate(root, long('echo hello world\n', 63_000)).denied, false);
   // A long command that names none of the programs is not read at all.
   assert.equal(gate(root, 'echo a\n'.repeat(60_000)).denied, false);
+});
+
+test('off, it refuses nothing: one line for each run, however many, and one for a command it did not read (N29)', () => {
+  const root = authorizedProject({ config: { testAuthorizationGate: { disabled: true, reason: 'personal exercise lab, isolated network', since: '2026-12-01' } }, permissions: null, tests: null });
+  const added = (command) => { const before = ledger(root).length; assert.equal(gate(root, command).denied, false, command.slice(0, 40)); return ledger(root).slice(before); };
+  for (const count of [1, 50, 51, 700]) {
+    const rows = added(Array.from({ length: count }, (_, i) => (i % 2 ? `nikto -h http://192.0.2.${i % 250}/` : `nmap 192.0.2.${i % 250}`)).join('\n'));
+    assert.equal(rows.length, count);
+    assert.ok(rows.every((r, i) => r.testAuthorizationGate === 'disabled' && r.program === (i % 2 ? 'nikto' : 'nmap') && r.target.includes(`192.0.2.${i % 250}`)));
+  }
+  // Equal runs are as many as they are written, whatever reads them, and one run read in two ways is one.
+  const run = 'nmap 192.0.2.5';
+  for (const [command, count] of [[`${run}; ${run}`, 2], [`sh <<'E'\n${run}\n${run}\nE`, 2], [`(${run}); { ${run}; }`, 2], [`echo "it's $(${run})"`, 1], [`sudo -Z kali ${run}`, 1], [`sh -c "sh -c '${run}'"`, 1]]) assert.equal(added(command).length, count, command);
+  const unread = [[`${'echo a\n'.repeat(9_500)}nmap 192.0.2.5`, /^not read: too long, \d+ characters; it names nmap/], [long('sudo ', 60_000), /^not read: too much work, \d+ characters; it names nmap/], [`echo $'a'\n${'echo a\n'.repeat(9_500)}`, /^not read: too long, \d+ characters; it holds letters written as codes/]];
+  for (const [command, says] of unread) {
+    const rows = added(command);
+    assert.deepEqual(rows.map((r) => [r.testAuthorizationGate, r.program, r.outcome]), [['disabled', null, 'let-through']]);
+    assert.match(rows[0].action, says);
+  }
+  assert.deepEqual(added(`${'echo a\n'.repeat(9_500)}echo hydrate`), []);
+  // An input that holds no command is not refused either.
+  const before = ledger(root).length;
+  assert.equal(gate(root, '', { raw: JSON.stringify({ tool_name: 'Bash', tool_input: {}, cwd: root }) }).denied, false);
+  assert.match(ledger(root)[before].action, /^not read: hook input was unreadable/);
+});
+
+test('above the limit a name counts as a word of its own, and not inside another word (N30)', () => {
+  const root = authorizedProject({ permissions: null, tests: null });
+  const page = (words) => `cat > page.md <<'END'\n${'a line of text\n'.repeat(4_500)}${words}\nEND`;
+  for (const words of ['hydrate, rehydrated, Johnson', 'johnny and unmapped']) assert.equal(gate(root, page(words)).denied, false, words);
+  for (const words of ['nmap 192.0.2.5', '/usr/bin/nmap a', 'NMAP.exe a', 'nmap-7.95 a', "n''map a", 'n\\map a', 'n\\\nmap a', 'printf "x\\nnmap a"', 'p+"nmap a"', 'x=nmap', '{nmap,a}', '["sudo","nmap"]']) {
+    const r = gate(root, page(words));
+    assert.ok(r.denied, words);
+    assert.match(r.reason, /it names nmap, of the programs of an active test, and is longer/, words);
+  }
 });

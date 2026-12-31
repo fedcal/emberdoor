@@ -241,13 +241,13 @@ esecuzione di `nuclei` chiede un permesso per `exploitation`, qualunque cosa sel
 nessun tag, livello di gravità o cartella di modelli. Quindi un cliente che permette solo di guardare non può essere servito con `nuclei`: il
 documento firmato deve permettere `exploitation`, oppure guarda un altro programma.
 
-Un comando che nomina un programma di test è rifiutato anche quando supera i 64.000 caratteri, avvia più di 50 esecuzioni o chiede troppo lavoro
-per essere letto. Il messaggio dice quale dei tre è il motivo. Vale anche quando il permesso c'è, e mentre il gate è spento: dividi il comando, e scrivi
+Un comando che nomina un programma di test è rifiutato anche quando supera i 64.000 caratteri, avvia più di 50 esecuzioni diverse o chiede troppo lavoro
+per essere letto. Il messaggio dice quale dei tre è il motivo. Vale anche quando il permesso c'è: dividi il comando, e scrivi
 un testo lungo in un file con lo strumento Write.
 
 Non ha eccezioni, e `enforcement` non lo cambia. Per un laboratorio di esercizio su una rete isolata, scrivi
-`"testAuthorizationGate": {"disabled": true, "reason": "…", "since": "AAAA-MM-GG"}` in `.emberdoor/config.json`: ogni esecuzione che il gate legge è allora permessa e
-registrata con quel motivo, e ogni sessione e `emberdoor doctor` dicono che il gate è spento, da quando, e quante esecuzioni sono state registrate.
+`"testAuthorizationGate": {"disabled": true, "reason": "…", "since": "AAAA-MM-GG"}` in `.emberdoor/config.json`: ogni esecuzione è allora registrata
+con quel motivo, un comando troppo lungo o troppo pesante da leggere riceve una riga che lo dice, nulla è rifiutato finché la riga si può scrivere, e ogni sessione e `emberdoor doctor` dicono che il gate è spento, da quando, e quante esecuzioni sono state registrate.
 
 È una cintura di sicurezza. Non vede:
 
