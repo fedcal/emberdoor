@@ -36,7 +36,7 @@ test('what is computed from other records is no field: cost, agents, reviews, du
 
 test('the rules between fields', () => {
   const says = (doc, re) => assert.match(check(doc).join('\n'), re);
-  const history = [{ at: AT, from: 'proposed', to: 'accepted' }];
+  const history = [{ at: AT, from: 'proposed', to: 'accepted', by: 'Ada Neri' }];
   says({ ...EIGHT, status: 'accepted' }, /only the engagement command changes it/);
   says({ ...EIGHT, status: 'on-hold', history: [...history, { at: AT, from: 'accepted', to: 'on-hold' }] }, /#\/reason/);
   says({ ...EIGHT, status: 'closed', closed: '2026-12-30', history: [...history, { at: AT, from: 'accepted', to: 'closed' }] }, /before the day it was opened/);
@@ -49,7 +49,7 @@ test('the rules between fields', () => {
 test('each verb starts only from its own states, and names the state it found', () => {
   const states = ['proposed', 'accepted', 'on-hold', 'closed', 'declined'];
   for (const [verb, rule] of Object.entries(VERBS)) for (const status of states) {
-    const r = move({ ...EIGHT, status }, verb, { at: AT, reason: 'because' });
+    const r = move({ ...EIGHT, status }, verb, { at: AT, by: 'Ada Neri', reason: 'because' });
     if (rule.from.includes(status)) assert.equal(r.doc.status, rule.to); else assert.match(r.problem, new RegExp(status));
   }
   assert.match(move({ ...EIGHT, status: 'accepted' }, 'hold', { at: AT }).problem, /say why/);
@@ -73,7 +73,7 @@ test('a whole life: each step is kept, valid, and the original is not changed', 
 test('an id is never used again, and a broken file is said, never skipped', () => {
   const root = project();
   const a = openEngagement(root, FIELDS, { on: '2026-12-31' }).doc;
-  keepEngagement(root, move(a, 'decline', { at: AT, reason: 'no time' }).doc);
+  keepEngagement(root, move(a, 'decline', { at: AT, by: 'Ada Neri', reason: 'no time' }).doc);
   openEngagement(root, FIELDS, { on: '2026-12-31' });
   assert.equal(openEngagement(root, FIELDS, { on: '2026-12-31' }).doc.id, 'eng-0003');
   assert.ok(openEngagement(root, { ...FIELDS, departments: [] }, { on: '2026-12-31' }).problems.length);
@@ -82,4 +82,40 @@ test('an id is never used again, and a broken file is said, never skipped', () =
   assert.deepEqual([all.items.map((d) => d.id), all.unmeasured], [['eng-0001', 'eng-0003'], ['eng-0002 is not JSON']]);
   assert.throws(() => readEngagement(root, '../../x'), /not the id/);
   assert.throws(() => readEngagement(root, 'eng-0009'), /there is no engagement/);
+});
+
+test('accept, close and decline are the decision of the person the work is for, by name', () => {
+  const agents = new Set(['tax-advisor', 'emberdoor-orchestrator']);
+  const accepted = { ...EIGHT, status: 'accepted', history: [{ at: AT, from: 'proposed', to: 'accepted', by: 'Ada Neri' }] };
+  for (const [doc, verb] of [[EIGHT, 'accept'], [EIGHT, 'decline'], [accepted, 'close']]) {
+    for (const by of [undefined, '', 'claude', 'emberdoor-orchestrator', 'Tax Advisor', 'the team', 'Bob Blu']) assert.ok(move(doc, verb, { at: AT, by, reason: 'x', agents }).problem, `${verb} ${by}`);
+    assert.ok(move(doc, verb, { at: AT, by: ' ada  neri', reason: 'x', agents }).doc, verb);
+  }
+  assert.ok(move(accepted, 'hold', { at: AT, reason: 'waits' }).doc, 'a pause is nobody\'s consent');
+  for (const by of [undefined, 'claude', 'Bob Blu']) assert.match(check({ ...accepted, history: [{ ...accepted.history[0], by }] }).join(), /#\/history\/0\/by/, 'also when it is written by hand');
+  assert.match(check({ ...EIGHT, request: { text: 'x', decisionOwner: 'spring-engineer' } }).join(), /the name of an agent/, 'with no list given, the installed agents are read');
+});
+
+test('a group, a company or a role with no name is no person; a surname that is also a word is one', () => {
+  for (const decisionOwner of ['the marketing team', 'Finance team', 'il consiglio di amministrazione', 'CEO', 'Chief Financial Officer', 'Acme Srl', 'Acme S.p.A.', 'La direzione', 'il cliente', 'Consiglio']) assert.match(check({ ...EIGHT, request: { text: 'x', decisionOwner } }).join(), /decisionOwner/, decisionOwner);
+  for (const decisionOwner of ['Maria Consiglio', 'Ada Neri (CEO)', 'Jean-Luc du Pr\u00e9', "Sinead O'Neil", 'Leonardo da Vinci']) assert.deepEqual(check({ ...EIGHT, request: { text: 'x', decisionOwner } }), [], decisionOwner);
+});
+
+test('whoever asks cannot write what the command writes', () => {
+  const root = project();
+  for (const extra of [{ status: 'accepted' }, { id: 'eng-9999' }, { history: [] }, { opened: '2020-01-01' }]) assert.match(openEngagement(root, { ...FIELDS, ...extra }, { on: '2026-12-31' }).problems.join(), /written by the engagement command/);
+  assert.equal(openEngagement(root, FIELDS, { on: '2026-12-31' }).doc.id, 'eng-0001');
+});
+
+test('days that do not exist, have not been, or disagree with the history', () => {
+  const says = (doc, re) => assert.match(check(doc).join('\n'), re);
+  const at = (time) => ({ ...EIGHT, status: 'accepted', history: [{ at: time, from: 'proposed', to: 'accepted', by: 'Ada Neri' }] });
+  says({ ...EIGHT, opened: '2026-02-30' }, /#\/opened/);
+  says({ ...EIGHT, opened: '2099-01-01' }, /#\/opened: has not been/);
+  says(at('2099-01-01T00:00:00.000Z'), /has not been yet/);
+  says(at('2026-12-01T00:00:00.000Z'), /before the day the engagement was opened/);
+  assert.deepEqual(check(at('2026-12-30T23:30:00.000Z')), [], 'half past midnight in Rome');
+  const closed = move(at(AT), 'close', { at: AT, by: 'Ada Neri' }).doc;
+  assert.deepEqual(check(closed), []);
+  says({ ...closed, closed: '2027-01-02' }, /not the day of the change/);
 });

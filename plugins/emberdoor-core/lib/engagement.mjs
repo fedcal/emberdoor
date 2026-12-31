@@ -6,7 +6,8 @@
  * with legal effect. What it cost, who worked on it and which reviews exist are not written here: they are
  * computed from other records (lib/engagement-state.mjs).
  *
- *   engagementProblems(doc, { agents })   the rules that tie two fields together; the schema has the others.
+ *   engagementProblems(doc, { agents })   the rules that tie two fields together; the schema has the others. A step that is a
+ *                                         person's (`person` in VERBS) is valid only in the name of the decision owner.
  *   readEngagement(root, id)              { doc, problems } ; throws when it cannot be read.
  *   listEngagements(root)                 { items: [doc], unmeasured }
  *   openEngagement(root, fields, { on })  { doc } or { problems } ; the next free id, never one used before.
@@ -21,7 +22,8 @@ import { fileURLToPath } from 'node:url';
 import { confineTarget } from './check-kinds.mjs';
 import { loadSchema, paths, validate } from './emberdoor.mjs';
 import { entry, readText, why } from './read-whole.mjs';
-import { instant, isDate, isFilled, isObject, valueProblems } from './register-values.mjs';
+import { DAY_MS, instant, isDate, isFilled, isObject, valueProblems } from './register-values.mjs';
+import { agentNames, today } from './registers.mjs';
 import { actIds } from './reserved-acts.mjs';
 import { safeWrite } from './safe-write.mjs';
 
@@ -40,18 +42,46 @@ export const VERBS = Object.freeze({
 
 const list = (v) => (Array.isArray(v) ? v : []);
 /** A group cannot decide in one voice, and nobody can ask it afterwards why. English and Italian. */
-const GROUP = /^((the|our|my|il|lo|la|l'|i|gli|le|nostro|nostra) ?)*(team|board|committee|company|department|management|staff|client|customer|gruppo|squadra|azienda|direzione|consiglio|comitato|ufficio|cliente|reparto)$/i;
-const personProblem = (v, agents) => (typeof v === 'string' && GROUP.test(v.trim()) ? `"${v}" is a group, not the name of a person` : valueProblems({ type: 'person' }, v, { agents })[0]?.message ?? null);
+const GROUP = new Set('team board committee company department management staff squad council srl srls spa snc sas ltd llc llp plc inc gmbh corp amministrazione direttivo'.split(' '));
+/** These are surnames too: a group when written small, alone, or with a small word beside them. */
+const PERHAPS = new Set('client customer gruppo squadra azienda direzione consiglio comitato ufficio cliente reparto societ\u00e0 famiglia'.split(' '));
+const ROLE = new Set('ceo cfo cto coo cio ciso cmo chief head director manager lead officer president founder responsabile direttore direttrice presidente amministratore amministratrice delegato delegata titolare capo socio partner of di del della dei the il la lo our my nostro nostra executive financial technical operating general generale marketing finance sales vendite legal hr it'.split(' '));
+
+function isGroup(name) {
+  const written = name.normalize('NFKC').replace(/\b(\p{L}\.){2,}/gu, (m) => m.replaceAll('.', '')).match(/\p{L}+/gu) ?? [];
+  const small = written.map((w) => w.toLowerCase());
+  const joined = written.some((w, i) => w === small[i]);
+  return small.some((w) => GROUP.has(w)) || small.every((w) => ROLE.has(w)) || (small.some((w) => PERHAPS.has(w)) && (joined || small.length === 1));
+}
+
+/** The names of the agents that are installed, read once: a decision is never theirs. */
+let installed = null;
+const ownAgents = () => { installed ??= agentNames().agents; return installed; };
+const personProblem = (v, agents = ownAgents()) => valueProblems({ type: 'person' }, v, { agents })[0]?.message ?? (isGroup(v) ? `"${v}" is a group or a role, not the name of a person` : null);
+const nameOf = (v) => String(v).normalize('NFKC').toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
+
+/** Who may take a step that belongs to the person the work is for: that person, by name. */
+function deciderProblem(by, owner, agents) {
+  if (!isFilled(by)) return 'names nobody: only the person who decides may do this';
+  return personProblem(by, agents) ?? (nameOf(by) === nameOf(owner) ? null : `"${by}" is not the person who decides on this engagement`);
+}
 const repeated = (values) => values.filter((v, i) => values.indexOf(v) !== i);
 
 /** The transitions, read one after the other: each starts where the one before ended, and the last is the status. */
-function historyProblems(doc) {
+function historyProblems(doc, agents) {
   const out = [];
   let at = 'proposed';
   let last = null;
   list(doc.history).forEach((h, i) => {
-    const allowed = Object.values(VERBS).some((v) => v.from.includes(h?.from) && v.to === h?.to);
-    if (h?.from !== at || !allowed) out.push(`#/history/${i}: does not follow from the state before it (${at})`);
+    const verb = Object.values(VERBS).find((v) => v.from.includes(h?.from) && v.to === h?.to);
+    if (h?.from !== at || !verb) out.push(`#/history/${i}: does not follow from the state before it (${at})`);
+    const wrong = verb?.person ? deciderProblem(h.by, doc.request?.decisionOwner, agents) : null;
+    if (wrong) out.push(`#/history/${i}/by: ${wrong}`);
+    const time = instant(h?.at);
+    if (time === null || Number.isNaN(time)) out.push(`#/history/${i}/at: is not a time that exists`);
+    else if (time > Date.now() + DAY_MS) out.push(`#/history/${i}/at: has not been yet`);
+    // The day it was opened is that of the person's clock, and `at` is in UTC: half a day between them is no error.
+    else if (isDate(doc.opened) && time < instant(doc.opened) - DAY_MS / 2) out.push(`#/history/${i}/at: is before the day the engagement was opened`);
     if (last !== null && instant(h?.at) < last) out.push(`#/history/${i}/at: is before the change above it`);
     at = h?.to;
     last = instant(h?.at);
@@ -63,6 +93,8 @@ function historyProblems(doc) {
 export function engagementProblems(doc, { agents } = {}) {
   if (!isObject(doc)) return [];
   const out = [];
+  for (const key of ['opened', 'reviewOn', 'closed']) if (doc[key] !== undefined && !isDate(doc[key])) out.push(`#/${key}: is not a day that exists`);
+  if (isDate(doc.opened) && doc.opened > today(new Date(Date.now() + DAY_MS))) out.push('#/opened: has not been yet');
   for (const key of ['decisionOwner', 'requester']) {
     const name = doc.request?.[key];
     const wrong = name === undefined ? null : personProblem(name, agents);
@@ -70,6 +102,8 @@ export function engagementProblems(doc, { agents } = {}) {
   }
   if (['declined', 'on-hold'].includes(doc.status) && !isFilled(doc.reason)) out.push(`#/reason: says why the engagement is ${doc.status}`);
   if (doc.status === 'closed' && !isDate(doc.closed)) out.push('#/closed: a closed engagement has the day it closed');
+  const end = list(doc.history).at(-1);
+  if (isDate(doc.closed) && end?.to === 'closed' && !String(end.at).startsWith(doc.closed)) out.push('#/closed: is not the day of the change that closed it');
   if (doc.status !== 'closed' && doc.closed !== undefined) out.push(`#/closed: the engagement is ${doc.status}`);
   if (isDate(doc.closed) && isDate(doc.opened) && doc.closed < doc.opened) out.push('#/closed: is before the day it was opened');
   if (isDate(doc.reviewOn) && isDate(doc.opened) && doc.reviewOn < doc.opened) out.push('#/reviewOn: is before the day it was opened');
@@ -80,7 +114,7 @@ export function engagementProblems(doc, { agents } = {}) {
   out.push(...repeated(list(doc.deliverables).map((d) => d?.id)).map((d) => `#/deliverables: the id ${d} is there twice`));
   const places = [['plan', doc.plan], ...list(doc.deliverables).map((d, i) => [`deliverables/${i}/path`, d?.path])];
   out.push(...places.filter(([, p]) => p !== undefined && !confineTarget(p)).map(([at]) => `#/${at}: must be a path inside the project, relative to its root`));
-  out.push(...historyProblems(doc));
+  out.push(...historyProblems(doc, agents));
   return out;
 }
 
@@ -120,7 +154,12 @@ export function listEngagements(root, { agents } = {}) {
 
 const textOf = (doc) => `${JSON.stringify(doc, null, 2)}\n`;
 
+/** What the command writes itself: a caller cannot open an engagement that is already accepted. */
+const WRITTEN = ['schema', 'id', 'status', 'opened', 'closed', 'history', 'reason', 'outcome'];
+
 export function openEngagement(root, fields, { on, agents } = {}) {
+  const taken = WRITTEN.filter((k) => Object.hasOwn(fields, k));
+  if (taken.length) return { problems: taken.map((k) => `#/${k}: is written by the engagement command, not by whoever asks for the work`) };
   const highest = Math.max(0, ...idsKept(root).map((id) => Number(id.slice(4))));
   // Two sessions can ask for the same number: the file is made only if it is not there, and the next is tried.
   for (let n = highest + 1; n < highest + 50; n += 1) {
@@ -132,11 +171,13 @@ export function openEngagement(root, fields, { on, agents } = {}) {
   throw new Error('no free number was found for the engagement');
 }
 
-export function move(doc, verb, { at, by, reason, commit } = {}) {
+export function move(doc, verb, { at, by, reason, commit, agents } = {}) {
   const rule = Object.hasOwn(VERBS, verb) ? VERBS[verb] : null;
   if (!rule) return { problem: `${verb} is not one of ${Object.keys(VERBS).join(', ')}` };
   if (!rule.from.includes(doc.status)) return { problem: `${doc.id} is ${doc.status}: ${verb} needs one that is ${rule.from.join(' or ')}` };
   if (rule.reason && !isFilled(reason)) return { problem: `say why: ${verb} ${doc.id} --reason "..."` };
+  const wrong = rule.person ? deciderProblem(by, doc.request?.decisionOwner, agents) : null;
+  if (wrong) return { problem: `${verb} ${doc.id}: ${wrong}` };
   const { reason: before, ...rest } = doc;
   const row = { at, from: doc.status, to: rule.to, ...(by ? { by } : {}), ...(reason ? { reason } : {}), ...(commit ? { commit } : {}) };
   return { doc: { ...rest, status: rule.to, ...(rule.reason ? { reason } : {}), ...(verb === 'close' ? { closed: at.slice(0, 10) } : {}), history: [...list(doc.history), row] } };
