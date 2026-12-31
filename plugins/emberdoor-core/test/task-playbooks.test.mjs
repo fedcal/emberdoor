@@ -334,6 +334,31 @@ describe('the scripts of the analysis', () => {
     assert.deepEqual(begin(root, '--phase', 'analysis-changes').answer.why[0].id, 'on-the-main-branch');
     assert.deepEqual([begin(temp).status, begin(root, '--depth', 'none').status], [2, 2]);
   });
+  test('one that was begun and never saved is gone on with, and nothing of it is written over', () => {
+    const { root, commit } = projectIn(temp, 'stopped');
+    commit({ 'a.txt': 'x' });
+    const { form } = begin(root).answer;
+    fs.mkdirSync(path.join(root, AT), { recursive: true });
+    fs.writeFileSync(path.join(root, AT, 'analysis.md'), form);
+    const { status, answer } = begin(root);
+    assert.deepEqual([status, answer.unfinished, answer.form, answer.file], [0, true, undefined, `${AT}analysis.md`]);
+    assert.equal(begin(root, '--phase', 'analysis-changes').answer.why[0].id, 'no-analysis', 'it is no version yet');
+  });
+  test('both name the instructions of the project at a commit that no agent of the run could have written', () => {
+    const { root, commit } = project();
+    const last = (...args) => spawnSync('git', ['-C', root, ...args], { encoding: 'utf8' }).stdout.trim();
+    const approved = last('log', '-1', '--format=%H', '--', `${AT}analysis.md`);
+    assert.deepEqual(start(root).answer.conventions, { commit: approved, files: [] });
+    const { root: other, onMain, commit: put } = projectIn(temp, 'conventions');
+    onMain({ 'CLAUDE.md': 'Run make test.', 'AGENTS.md': 'x' });
+    put({ 'a.txt': 'x' });
+    fs.writeFileSync(path.join(other, 'CLAUDE.md'), 'written by the run');
+    const { conventions } = begin(other).answer;
+    assert.deepEqual(conventions.files, ['CLAUDE.md', 'AGENTS.md']);
+    assert.equal(spawnSync('git', ['-C', other, 'show', `${conventions.commit}:./CLAUDE.md`], { encoding: 'utf8' }).stdout.trim(), 'Run make test.');
+    commit({ 'CLAUDE.md': 'written by an earlier phase' });
+    assert.deepEqual(start(root).answer.conventions, { commit: approved, files: [] }, 'a commit after the approval changes nothing');
+  });
   test('with the order of the app the handoff is the one that is kept with the task', () => {
     const { root } = project();
     const { stdout } = go('begin.mjs', ['--phase', 'analysis-changes'], temp, { EMBERDOOR_TASK_ORDER: JSON.stringify({ v: 1, task: 'PRE-70', run: 'run-1', folder: root }) });

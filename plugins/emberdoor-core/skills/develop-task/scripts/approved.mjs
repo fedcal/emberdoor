@@ -68,6 +68,18 @@ export function isOnMain(root) {
 
 /* ------------------------------------------------------------------ who may approve */
 
+/** What a project tells its helpers, in the order in which it is read. */
+const CONVENTIONS = ['CLAUDE.md', 'AGENTS.md'];
+/** Which of those files `commit` has. They are read from there and not from the disk, where an agent of this run can have written them. */
+export function conventionsAt(root, commit) {
+  return { commit, files: CONVENTIONS.filter((name) => filesAt(root, commit, name).some((one) => one.file === name && isPlain(one))) };
+}
+/** The same at the commit that holds the document which was approved. */
+export function approvedConventions(root, file) {
+  const commit = runGit(root, ['log', '-1', '--format=%H', '--', file]).trim();
+  return conventionsAt(root, commit);
+}
+
 export function rulesOnMain(root) {
   const main = commitOf(root, 'refs/remotes/origin/HEAD');
   if (!main) return { state: 'no-main-branch', rules: null };

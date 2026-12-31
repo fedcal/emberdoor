@@ -14,6 +14,7 @@ import { compareVersions, isVersion } from './update/version.mjs';
 const NO_MARKETPLACE = Object.freeze({ inline: 'session', 'skills-dir': 'skills', synced: 'account' });
 /** The scopes that a command can name. */
 const SCOPES = ['user', 'project', 'local'];
+const IN_PROJECT = ['project', 'local'];
 /** The names we have published, with the marketplaces each can come from: the same pairs as in src/computer/locate.mjs. */
 const FAMILIES = Object.freeze([
   { prefix: `${PRODUCT.command}-`, former: false, marketplaces: MARKETPLACES },
@@ -79,6 +80,8 @@ function pluginOf(id, installs, isHere) {
     origin: marketplace === null ? NO_MARKETPLACE[place] : isText(chosen.readFromFolder) ? 'folder' : 'marketplace',
     state: stateOf(chosen, isHere),
     scope: SCOPES.includes(chosen.scope) ? chosen.scope : null,
+    /** On for one project only: whoever is told to leave out what a project brings does not load it. */
+    onlyHere: stateOf(chosen, isHere) === 'on' && !installs.some((one) => one.enabled === true && !IN_PROJECT.includes(one.scope)),
     broken: Array.isArray(chosen.errors) && chosen.errors.length > 0,
     newer: newerOf(version, installs, family),
   };
@@ -125,5 +128,8 @@ export function switchCommands(plugin) {
   const turn = TURN[plugin.state];
   return { turn: turn ? `claude plugin ${turn} ${idOf(plugin)}` : null, remove: `claude plugin uninstall ${idOf(plugin)}${at(plugin)}` };
 }
+
+/** To have ours on for the person, those that are on for one project only. */
+export const personCommands = (plugins) => plugins.filter(({ ours, onlyHere }) => ours && onlyHere).map((plugin) => `claude plugin install ${idOf(plugin)} --scope user`);
 
 export const installCommands = () => [`claude plugin marketplace add ${new URL(PRODUCT.source).pathname.slice(1)}`, `claude plugin install ${idOf({ name: PRODUCT.plugin, marketplace: PRODUCT.marketplace })}`];

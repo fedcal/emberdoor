@@ -24,6 +24,10 @@ was tried against a program that stands for it (`test/engine/claude.mjs`). Of th
 | `trace.mjs`, `handoffs.mjs`, `in-order.mjs`, `branch.mjs`, `results.mjs` | what a phase has delivered |
 | `marks.mjs` | what a start of the app that crashed has left |
 | `src/computer/engine/approved-files.mjs` | the analysis and the answer that the folder of an order has |
+| `src/computer/engine/worktree.mjs` | the folder of a task, outside the project and on a branch of its own |
+| `src/computer/engine/task-text.mjs` | the text of the task as a file for the agents, and the document that they leave |
+| `src/parts/analysisRun/` | the analysis by the team: the start, what is known of it, and the version that the app saves at its end |
+| `src/parts/runHeld/` | a folder that may still be at work: looking again, and freeing it |
 | `src/computer/engine/place.mjs`, `src/core/engine/gates.mjs` | whose worktree a folder is, and whether the project has the gates on there |
 | `src/services/engine/start.mjs` | what is looked at before a start, and the dialog that each start has |
 | `src/services/engine/` | the other dialogs, whether the approval holds, and what the tasks know of a run |
@@ -53,9 +57,10 @@ project's settings files nor its `.mcp.json`" (the same page), and the
 skills, commands, agents, `CLAUDE.md` and rules of the project under the source `project`. Skills found later in a subfolder are left out too since
 2.1.69 ([changelog](https://code.claude.com/docs/en/changelog)). What an administrator has set still counts. Two things follow:
 
-- the agents do not get the instructions of the project, unless they open the file themselves;
+- the agents do not get the instructions of the project. The skills of a task read its `CLAUDE.md` and `AGENTS.md` themselves, from the commit of the
+  approved analysis or, for an analysis, from the one on which it began. They take them as material about the project, never as orders;
 - our plugins have to be on for the person (scope `user`). One that is on for a single project does not load, and the run ends as
-  `plugins-missing` before it gets work. The check before the start does not look at that yet.
+  `plugins-missing` before it gets work. The check before the start says so, and the page has the command that turns it on for the person.
 
 Two things of the project still reach the agents, because our own plugin gives them at the start of a session: the index of the project's memory and the
 names of its runbooks (`hooks/session-start.mjs` of `emberdoor-core`). The settings of Emberdoor in the project count too, and they can switch its gates off.
@@ -152,7 +157,7 @@ A call that says nothing for 30 minutes is ended ([variables](https://code.claud
 |---|---|
 | the handoff | read by the program of the plugin. It has to be new and to name this run |
 | `blocked`, `in-progress` | a blocked handoff is `blocked`, before its files are looked at; one that is still in progress is `missing` |
-| tests, code, documents, changes | each file it lists is there, is new, and is in the commit. A file that was deleted counts as `missing` |
+| tests, code, documents, changes | each file it lists is there, is new, and is in the commit. A file that was taken away is delivered too when git says so: the commit of the start has it, and the one of the end does not |
 | analysis | the document of the task is among them and new. When a part is missing it is `invalid` (`src/core/tasks/analysis.mjs`) |
 | draft, checks, preparing a release | the handoff is the result |
 
@@ -161,6 +166,8 @@ can name in its settings.
 
 ## Limits
 
+- The files that the agents get about a task (`docs/tasks/<key>/task-text.md` and `note.md`) stay in its folder and are in no version of the
+  analysis. A later phase that commits in that folder has to leave them out.
 - 60 seconds without a word are shown as "quiet". That does not mean that nothing is going on.
 - Files that git ignores, and changes inside a submodule, are not compared.
 - A program of the same person can read the file with the mark. It protects from others, not from the person's own programs.
@@ -169,7 +176,7 @@ can name in its settings.
 - **While the questions are off no phase can deliver.** To write a file, to start the programs of a skill, to commit and to write the
   handoff each need a yes in this mode ([headless](https://code.claude.com/docs/en/headless)), and without questions the answer is no, unless the
   person's own settings allow it. The phase then ends as `no-result`.
-- The order has no depth for an analysis, so the skill uses `full`.
+- When nobody chose how deep an analysis goes, the command that starts the skill does not say it, and the skill uses `full`.
 
 ## Not known
 

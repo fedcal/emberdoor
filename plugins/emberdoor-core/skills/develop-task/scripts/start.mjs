@@ -19,7 +19,7 @@ import { contractProblems } from '../../../lib/contract-rules.mjs';
 import { loadSchema, validate } from '../../../lib/emberdoor.mjs';
 import { runGit } from '../../../lib/safe-git.mjs';
 import { readAnalysis, touchesIn } from '../../../lib/task-analysis.mjs';
-import { approvedAnalysis, handoffKind, isOnMain, placeOf, waveOf } from './approved.mjs';
+import { approvedAnalysis, approvedConventions, handoffKind, isOnMain, placeOf, waveOf } from './approved.mjs';
 
 const TEAM = fileURLToPath(new URL('../../../scripts/task-team.mjs', import.meta.url));
 /** The stages of the team that work in each phase (interface 3.3). `documents` has a phase of its own only without `code`. */
@@ -102,7 +102,7 @@ function begin(key, root, phase) {
     state: 'ready', why: [], task: key, analysis: { path, language, document }, approval, phases,
     ...(phase ? { phase, agents: phases[phase], wave: waveOf(key, phase) } : {}),
     ...(WRITES.includes(phase) ? { proofs: proofsOf(key, analysis, approval) } : {}),
-    standIns: choice ? standInsOf(answer, choice.value) : [], commit: runGit(root, ['rev-parse', 'HEAD']).trim(), notChecked: NOT_CHECKED,
+    standIns: choice ? standInsOf(answer, choice.value) : [], commit: runGit(root, ['rev-parse', 'HEAD']).trim(), conventions: approvedConventions(root, path), notChecked: NOT_CHECKED,
   };
 }
 

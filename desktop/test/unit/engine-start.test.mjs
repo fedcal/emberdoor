@@ -54,8 +54,12 @@ test('what is left out and what still reaches the agents is explained in full on
   const it = alone([false, true, true]);
   for (let i = 0; i < 3; i += 1) await it.start(ORDER);
   const [declined, first, second] = it.shown.map(({ detail }) => detail);
-  for (const detail of [declined, first]) for (const word of [/leaves? out/, /index of its memory/, /names of its runbooks/]) assert.match(detail, word);
-  assert.doesNotMatch(second, /leaves? out|runbooks/);
+  for (const detail of [declined, first]) for (const word of [/leave out/, /index of the project’s memory/, /names of its runbooks/, /read the files CLAUDE\.md and AGENTS\.md/]) assert.match(detail, word);
+  assert.doesNotMatch(second, /leave out|runbooks|CLAUDE\.md/);
+  const italian = alone([true], {}, 'it');
+  await italian.start(ORDER);
+  // The agents do read them, so neither language may say that they are left out.
+  for (const detail of [first, italian.shown[0].detail]) assert.doesNotMatch(detail, /written instructions|istruzioni scritte/);
 });
 
 test('each phase can be asked for, with what is known of its analysis', async () => {

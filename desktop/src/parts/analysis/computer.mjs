@@ -8,6 +8,7 @@ import { createDigest } from '../../computer/tasks/digest.mjs';
 import { CommandError } from '../../core/command-error.mjs';
 import { limited } from '../../core/limit.mjs';
 import { branchOf, isCleanFile, LANGUAGES, pathOf } from '../../core/tasks/analysis.mjs';
+import { messageOf } from '../../core/tasks/analysis-version.mjs';
 import { createDrafting } from './drafting.mjs';
 import { judged, shownOf } from './page.mjs';
 
@@ -27,7 +28,6 @@ export async function factOf(branch, folder, task) {
 }
 
 const isLocal = ({ source }) => source.provider === 'local';
-const messageOf = (task, number, digest) => `Analysis of ${task.key}, version ${number}\n\nTask-Text: ${digest}\n`;
 
 /** One more version, out of the draft, which is gone afterwards. When it is refused the draft stays. */
 function createSave({ tasks, branch, authorOf, now, tell }) {

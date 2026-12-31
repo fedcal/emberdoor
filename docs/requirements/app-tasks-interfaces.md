@@ -1030,7 +1030,8 @@ interface EngineLooks {
     "materials": { "type": "array", "items": { "type": "object", "additionalProperties": false, "required": ["what", "outside"], "properties": { "what": { "type": "string" }, "outside": { "type": "boolean", "description": "true: written by somebody else. The adapter marks it as data" } } } },
     "approval": { "type": ["string", "null"], "description": "Path of the approval.v1 that allows it. null only for draft, analysis and analysis-changes" },
     "resume": { "type": ["string", "null"], "description": "The first run of the conversation to go on with. It has to be one that was started here for this task and folder: anything else is refused as unknown-run" },
-    "limitUsd": { "type": ["number", "null"], "minimum": 0.01, "description": "Without it, or with null, the start is refused as no-limit" }
+    "limitUsd": { "type": ["number", "null"], "minimum": 0.01, "description": "Without it, or with null, the start is refused as no-limit" },
+    "depth": { "enum": ["short", "full", "deep", null], "description": "Only for analysis and analysis-changes: how deep, in the words of K2. null or absent: nobody chose, and the skill takes full" }
   }
 }
 ```
