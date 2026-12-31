@@ -3,6 +3,8 @@
  * choices, refused }`: `view` as the computer's side gives it, `field` the piece whose words are open, `dirty` while they are only in this
  * window, `lost` why they could not be saved.
  */
+import { isWorking } from '../../core/session.mjs';
+
 /** Soon enough for the two seconds of REQ-DESK-213, and not at every letter. */
 const SOON_MS = 500;
 
@@ -12,6 +14,15 @@ export const pieceId = (field) => `analysis-piece-${field.replace(':', '-')}`;
 const about = ({ project }, { id, view }) => ({ project: project?.path, id, stamp: view.stamp });
 const set = (kit, more) => kit.change({ analysisEdit: { ...kit.get().analysisEdit, ...more } });
 const isSame = (one, other) => one?.id === other.id && one.field === other.field && one.view.stamp === other.view.stamp;
+
+/** Each of these comes back with another text, or with none, and closes the field that is open then. */
+const CLOSING = Object.freeze(['analysis.keep', 'analysis.back', 'analysis.join', 'analysis.save', 'analysis.discard']);
+/** While one of them is on its way nothing else is begun: what a person typed meanwhile would go away with the field. */
+function isClosing(kit) {
+  if (!CLOSING.some((command) => isWorking(kit.get(), command))) return false;
+  kit.say('error.busy');
+  return true;
+}
 
 /** Saves what is typed, by itself. While it cannot, `lost` stays, and each letter tries again. */
 function createSaving(kit) {
@@ -37,8 +48,8 @@ const CLOSED = Object.freeze({ field: null, text: '', dirty: false, lost: null, 
 
 /** What is done to one paragraph, or to one part. */
 const ofPieces = (kit, { saving, press, show }) => ({
-  openPiece(field, text) { set(kit, { field, text, dirty: false, lost: null, refused: null }); kit.moveTo(pieceId(field)); },
-  typePiece(text) { set(kit, { text, dirty: true }); saving.later(); },
+  openPiece(field, text) { if (isClosing(kit)) return; set(kit, { field, text, dirty: false, lost: null, refused: null }); kit.moveTo(pieceId(field)); },
+  typePiece(text) { if (isClosing(kit)) return; set(kit, { text, dirty: true }); saving.later(); },
   savePiece: saving.store,
   /** The words stay as they were. */
   async leavePiece() {
@@ -103,7 +114,8 @@ const ofWhole = (kit, { saving, press, show }, reload) => ({
 export function correcting(kit, { reload }) {
   const saving = createSaving(kit);
   /** Asks for a change of the draft, and draws the text that comes back. */
-  const press = (command, more, use, working = 'analysis.saving') => {
+  const press = async (command, more, use, working = 'analysis.saving') => {
+    if (isClosing(kit)) return undefined;
     const edit = kit.get().analysisEdit;
     return kit.act(command, { ...about(kit.get(), edit), ...more }, (data) => (kit.get().analysisEdit?.id === edit.id ? use(data) : null), working);
   };

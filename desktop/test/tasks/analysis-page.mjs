@@ -79,14 +79,21 @@ export async function page({ texts = [whole()], language = 'en', local = false, 
   const branch = branchOf(texts, found);
   const news = [];
   let isFull = false;
+  /** What happens while the answer to a command is on its way. */
+  let meanwhile = {};
   const kept = createDrafts({ dataStore: store, project });
   const drafts = { ...kept, save: async (...given) => { if (isFull) throw new CommandError('draft-not-written'); return kept.save(...given); } };
   const tasks = { store: { read: async () => task }, drafts, facts: { give() {}, read: async () => ({ taskNow: `sha256:${'0'.repeat(64)}` }) }, writes: { prepare: async () => prepared, send: async () => sent } };
   const all = commands({ project, tasks, delivery: { read: async () => ({ state: 'found', repository: 'example/orders' }) }, tell: () => {}, askToConfirm: async () => agreed }, { branch });
   const ask = async (command, input) => {
     if (command === 'app.state') return { ok: true, data: { settings: defaultPreferences(language), person: 'marta', version: '1', project: { name: 'orders', path: FOLDER } } };
-    try { return { ok: true, data: await all[command](structuredClone(input)) }; } catch (error) { if (!(error instanceof CommandError)) throw error; return { ok: false, error: error.message }; }
+    const reply = await answer(command, input);
+    const { [command]: work = () => {}, ...others } = meanwhile;
+    meanwhile = others;
+    await work();
+    return reply;
   };
+  const answer = async (command, input) => { try { return { ok: true, data: await all[command](structuredClone(input)) }; } catch (error) { if (!(error instanceof CommandError)) throw error; return { ok: false, error: error.message }; } };
   const session = createSession({ ask, listen: (name, hear) => news.push([name, hear]), parts: [definePart({ id: 'app', commands: ['app.state'] }), analysisPart] });
   await session.start();
   await session.readAnalysis(task.id);
@@ -100,7 +107,7 @@ export async function page({ texts = [whole()], language = 'en', local = false, 
     assert.equal(new Set(ids).size, ids.length, `an id that is there twice: ${ids.filter((id, i) => ids.indexOf(id) !== i)}`);
     return screen.find((node) => node.text !== undefined).map(({ text }) => text).join('\n');
   };
-  return { session, branch, byId, words, store, news, fill: (full) => { isFull = full; }, press: async (id) => { assert.ok(byId(id), `no ${id}`); assert.ok(!byId(id).props.disabled, `${id} cannot be pressed`); await byId(id).props.onPress(); }, type: (id, text) => byId(id).props.onChangeText(text), focus: () => session.getState().focus.id, status: () => session.getState().status?.key };
+  return { session, branch, byId, words, store, news, fill: (full) => { isFull = full; }, during: (command, work) => { meanwhile = { ...meanwhile, [command]: work }; }, press: async (id) => { assert.ok(byId(id), `no ${id}`); assert.ok(!byId(id).props.disabled, `${id} cannot be pressed`); await byId(id).props.onPress(); }, type: (id, text) => byId(id).props.onChangeText(text), focus: () => session.getState().focus.id, status: () => session.getState().status?.key };
 }
 export const TWO = whole({ risks: 'One.\n\nTwo.' });
 export const until = async (is) => { for (let i = 0; i < 200 && !is(); i += 1) await new Promise((go) => { setTimeout(go, 20); }); assert.ok(is()); };

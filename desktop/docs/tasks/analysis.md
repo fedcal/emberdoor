@@ -90,6 +90,7 @@ the answer about one task is kept as long as its branches do not move.
 - The window sends the words of one piece, with a `stamp` of the text that it saw. When the text is another one by then, the answer is `analysis-changed`, and nothing is written.
 - A piece cannot change another part: a title of a part, a block that is not closed or a character that nobody sees is refused, and the words stay in the field.
 - What is typed is saved half a second after the first letter that is not saved yet. While that fails, the page says so, the words stay in the field, and `unsaved` is true. Another task can be opened meanwhile: the words are there again when the first one is.
+- **While a paragraph is kept, a part goes back, versions are joined or one is saved, no paragraph opens and no letter gets in** (`error.busy`): the page that comes back closes the field.
 - A version that arrived meanwhile is joined part by part, and the conditions one by one. Only when both changed the same part the person chooses, with both texts whole in sight.
   The choices are about one version, whose commit goes back with them (`seen`). When another one is there by then, nothing is joined: the page shows the two texts of now, and nothing is chosen.
 - The computer's side keeps the text that was opened until there is a draft. So the first letter is saved also when a version arrived, or the analysis went away or cannot be read, after the page was opened.
