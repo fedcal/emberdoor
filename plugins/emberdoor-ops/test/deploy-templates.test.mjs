@@ -9,7 +9,7 @@
  */
 import { test, describe } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync, readdirSync, mkdtempSync, writeFileSync, chmodSync, rmSync } from 'node:fs';
+import { readFileSync, readdirSync, mkdirSync, mkdtempSync, writeFileSync, chmodSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { existsSync } from 'node:fs';
 import { delimiter, dirname, join, relative } from 'node:path';
@@ -176,7 +176,10 @@ function run(script, env, gh = 'exit 1', fakes = {}, cwdFiles = {}) {
     }
     chmodSync(join(dir, 'gh'), 0o755);
     for (const f of ['calls', 'out', 'summary']) writeFileSync(join(dir, f), '');
-    for (const [name, body] of Object.entries(cwdFiles)) writeFileSync(join(dir, name), body);
+    for (const [name, body] of Object.entries(cwdFiles)) {
+      mkdirSync(dirname(join(dir, name)), { recursive: true });
+      writeFileSync(join(dir, name), body);
+    }
     const result = spawnSync('bash', ['-c', script], {
       encoding: 'utf8',
       cwd: dir,
@@ -588,5 +591,123 @@ describe('CI templates per stack', () => {
     const said = workflowProblems(parse(bad, 'bad'), bad).join('\n');
     for (const re of [/permissions floor/, /not pinned/, /runs-on/, /needs b/, /exactly one/, /untrusted/, /unknown key runs/]) assert.match(said, re);
     if (process.platform !== 'win32') assert.match(said, /bash cannot read/);
+  });
+});
+
+/* ---------------------------------------------------------------- the gates of the CI templates */
+
+// The shape of a workflow does not show that a gate blocks. Here each job's scripts run in order, as
+// GitHub runs them (`bash -e`), with every tool replaced by a stand-in that records its arguments and
+// fails when its command line starts with what FAIL says.
+const TOOLS = ['go', 'govulncheck', 'dotnet', 'python', 'ruff', 'npm'];
+const standIn = (name) => `line="${name} $*"
+echo "$line" >> "$RUNNER_TEMP/ran"
+case "$line" in "python -m venv "*) mkdir -p "$3/bin"; cp "$0" "$3/bin/python";; esac
+if [ -n "$FAIL" ]; then case "$line" in "$FAIL"*) exit 1;; esac; fi
+case "$line" in
+  "go test "*) [ -n "$NO_TESTS" ] || echo "=== RUN   TestA";;
+  "dotnet test "*) mkdir -p TestResults; n=1; [ -z "$NO_TESTS" ] || n=0; echo "<Counters total=\\"$n\\" executed=\\"$n\\" />" > TestResults/a.trx;;
+esac
+exit 0`;
+
+function job(file, name, { fail = '', noTests = false, files = {} } = {}) {
+  const { steps: list, ...rest } = template(`${REFS}/${file}`).jobs[name];
+  assert.equal(rest['continue-on-error'], undefined);
+  const scripts = list.filter((step) => step.run).map((step) => {
+    assert.equal(step['continue-on-error'], undefined, `${file} ${name}: a step is forgiven`);
+    return `(\nset -e\n${step.run}\n)`;
+  });
+  const script = `export RUNNER_TEMP="$PWD"; : > ran; code=0\n${scripts.map((one, i) => {
+    const always = list.filter((step) => step.run)[i].if === 'always()';
+    return `if [ "$code" = 0 ]${always ? ' || true' : ''}; then\n${one}\n[ $? = 0 ] || code=1\nfi`;
+  }).join('\n')}\ncat ran > calls\nexit $code`;
+  const fakes = Object.fromEntries(TOOLS.map((tool) => [tool, standIn(tool)]));
+  return run(script, { FAIL: fail, NO_TESTS: noTests ? '1' : '' }, 'exit 1', fakes, files);
+}
+
+const assets = (...codes) => ({ 'App/obj/project.assets.json': JSON.stringify({ logs: codes.map((code) => ({ code })) }, null, 2) });
+
+/** For each job of a template, the commands whose failure has to fail it. */
+const GATES = {
+  'go.yml': {
+    'build-test': ['go mod verify', 'go mod tidy -diff', 'go vet ./...', 'go test -race', 'go build'],
+    security: ['govulncheck ./...', 'go install golang.org/x/vuln/cmd/govulncheck@'],
+  },
+  'dotnet.yml': {
+    'build-test': ['dotnet restore', 'dotnet format --verify-no-changes', 'dotnet build', 'dotnet test'],
+    security: ['dotnet restore -p:NuGetAuditMode=all'],
+  },
+  'python.yml': {
+    'build-test': ['ruff check', 'python -m pytest', 'python -m build'],
+    security: ['python -m pip install -e .', 'python -m pip freeze', 'python -m pip_audit --strict -r installed.txt'],
+  },
+  'python-release.yml': { test: ['python -m pytest'], build: ['python -m build'] },
+  'react-next.yml': {
+    'build-test': ['npm ci', 'npm run lint', 'npm run typecheck', 'npm run test', 'npm run build'],
+    security: ['npm audit --audit-level=high'],
+  },
+};
+const FILES = { 'dotnet.yml': assets() };
+
+describe('the gates of the CI templates block', () => {
+  for (const [file, jobs] of Object.entries(GATES)) {
+    for (const [name, commands] of Object.entries(jobs)) {
+      test(`${file} ${name}: passes when every command does, and fails when any gate fails`, shell, () => {
+        const green = job(file, name, { files: FILES[file] });
+        assert.equal(green.status, 0, green.log);
+        for (const command of commands) {
+          const red = job(file, name, { fail: command, files: FILES[file] });
+          assert.ok(red.calls.split('\n').some((line) => line.startsWith(command)), `${command} is not run: ${red.calls}`);
+          assert.notEqual(red.status, 0, `${command} failed and the job passed`);
+        }
+      });
+    }
+  }
+
+  for (const file of ['go.yml', 'dotnet.yml']) {
+    test(`${file}: a run with no test fails`, shell, () => {
+      assert.notEqual(job(file, 'build-test', { noTests: true }).status, 0);
+    });
+  }
+
+  test('go.yml keeps the exit code of the run that wrote the report, also when it failed', shell, () => {
+    const red = job('go.yml', 'security', { fail: 'govulncheck ./...' });
+    assert.match(red.calls, /govulncheck -format json/);
+    const kept = steps(template(`${REFS}/go.yml`)).find((s) => /govulncheck\.exit/.test(s.run ?? ''));
+    const r = run(`set -e\n${kept.run}\ncat govulncheck.exit > out`, {}, 'exit 1', { govulncheck: 'exit 3' });
+    assert.deepEqual([r.status, r.out], [0, '3\n']);
+  });
+
+  test('dotnet.yml fails on no data, on a high or critical package, and with nothing audited', shell, () => {
+    for (const code of ['NU1900', 'NU1903', 'NU1904', 'NU1905']) assert.notEqual(job('dotnet.yml', 'security', { files: assets(code) }).status, 0, code);
+    assert.equal(job('dotnet.yml', 'security', { files: assets('NU1902') }).status, 0);
+    assert.notEqual(job('dotnet.yml', 'security').status, 0, 'no assets file: nothing was audited');
+  });
+
+  for (const file of ['dotnet.yml', 'go.yml', 'python.yml', 'react-next.yml']) {
+    test(`${file}: the aggregation job fails on any result but success`, shell, () => {
+      const [step] = template(`${REFS}/${file}`).jobs['ci-complete'].steps;
+      assert.equal(step.env.RESULTS, "${{ join(needs.*.result, ' ') }}");
+      const result = (RESULTS) => run(`set -e\n${step.run}`, { RESULTS }).status;
+      assert.equal(result('success success'), 0);
+      for (const bad of ['success failure', 'cancelled success', 'success skipped']) assert.notEqual(result(bad), 0, bad);
+    });
+  }
+
+  test('python-release.yml publishes only what was tested and built, and no job is conditional', () => {
+    const { jobs } = template(`${REFS}/python-release.yml`);
+    assert.deepEqual([jobs.build.needs, jobs.publish.needs], ['test', 'build']);
+    for (const [name, each] of Object.entries(jobs)) assert.equal(each.if, undefined, name);
+  });
+
+  test('the images are built from supported bases, and a module with no go.sum builds', () => {
+    const go = read(`${REFS}/go.Dockerfile`);
+    assert.match(go, /^FROM gcr\.io\/distroless\/static-debian13:nonroot@sha256:[0-9a-f]{64}$/m);
+    assert.match(go, /^COPY go\.mod go\.su\[m\] \.\/$/m);
+  });
+
+  test('govulncheck may take the toolchain it needs to be built', () => {
+    const install = steps(template(`${REFS}/go.yml`)).find((s) => /go install .*govulncheck@/.test(s.run ?? ''));
+    assert.equal(install.env?.GOTOOLCHAIN, 'auto');
   });
 });

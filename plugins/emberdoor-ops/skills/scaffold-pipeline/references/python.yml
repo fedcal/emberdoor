@@ -46,10 +46,17 @@ jobs:
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version-file: .python-version
-      # pip-audit 2.10.1 was the newest release on 2026-12-25. It audits what is installed, so it
-      # runs in its own environment with the project and nothing of the development tools.
-      - run: python -m pip install . pip-audit==2.10.1
-      - run: python -m pip_audit
+      # The project goes into an environment of its own, so the list holds what it brings and neither
+      # pip-audit nor the development tools. The project itself is left out: it is not on the index.
+      - name: List what the project brings
+        run: |
+          python -m venv "$RUNNER_TEMP/project"
+          "$RUNNER_TEMP/project/bin/python" -m pip install -e .
+          "$RUNNER_TEMP/project/bin/python" -m pip freeze --exclude-editable > installed.txt
+      # pip-audit 2.10.1 was the newest release on 2026-12-25. --strict fails on a dependency it
+      # cannot audit instead of skipping it.
+      - run: python -m pip install pip-audit==2.10.1
+      - run: python -m pip_audit --strict -r installed.txt
 
   ci-complete:
     if: always()

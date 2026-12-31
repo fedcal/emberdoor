@@ -30,7 +30,8 @@ any disagreement rather than silently trusting the flag.
 
 ```bash
 ls -1 package.json angular.json nx.json pom.xml build.gradle build.gradle.kts \
-      Dockerfile Containerfile go.mod pyproject.toml 2>/dev/null
+      Dockerfile Containerfile go.mod pyproject.toml setup.py global.json 2>/dev/null
+find . -maxdepth 3 \( -name '*.sln' -o -name '*.slnx' -o -name '*.csproj' \) -not -path '*/node_modules/*'
 test -f package.json && node -e "const p=require('./package.json');console.log('scripts:',Object.keys(p.scripts||{}).join(','))"
 ls -1 package-lock.json pnpm-lock.yaml yarn.lock 2>/dev/null   # decides the install command
 ls -1 .github/workflows/ 2>/dev/null

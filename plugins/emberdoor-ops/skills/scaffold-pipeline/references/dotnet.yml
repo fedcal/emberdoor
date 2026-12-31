@@ -31,7 +31,13 @@ jobs:
       - run: dotnet restore
       - run: dotnet format --verify-no-changes --no-restore
       - run: dotnet build --no-restore --configuration Release
-      - run: dotnet test --no-build --configuration Release
+      # `dotnet test` with no test project, or with no test in one, exits 0: the step also reads the
+      # counters of the results. With Microsoft.Testing.Platform, use its `--minimum-expected-tests 1`
+      # instead of the logger and the grep.
+      - name: Test, and fail when no test ran
+        run: |
+          dotnet test --no-build --configuration Release --logger trx --results-directory TestResults
+          grep -qsE '<Counters [^>]*executed="[1-9]' TestResults/*.trx || { echo "no test ran"; exit 1; }
 
   security:
     runs-on: ubuntu-latest
@@ -50,7 +56,8 @@ jobs:
       - name: Fail on a high or critical package, or on an audit that had no data
         run: |
           set -euo pipefail
-          mapfile -t files < <(find . -path '*/obj/project.assets.json')
+          files=()
+          while IFS= read -r f; do files+=("$f"); done < <(find . -path '*/obj/project.assets.json')
           [ "${#files[@]}" -gt 0 ] || { echo "no assets file: nothing was audited"; exit 1; }
           if grep -HE '"code": *"NU19(00|03|04|05)"' "${files[@]}"; then exit 1; fi
 

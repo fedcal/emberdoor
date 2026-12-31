@@ -4,6 +4,7 @@
 # The tags are .NET 10: move both together with the TargetFramework of the project.
 FROM mcr.microsoft.com/dotnet/sdk:10.0@sha256:20ea3ff66cb468380b277c332b64cf816a385e44179a11f43fbd9385de4b0f60 AS build
 WORKDIR /src
+# A global.json that pins an SDK outside the feature band of this image stops the build: move both.
 COPY . .
 # <PROJECT> is the path of the project to publish, for example src/Api/Api.csproj
 RUN dotnet publish <PROJECT> --configuration Release --output /out

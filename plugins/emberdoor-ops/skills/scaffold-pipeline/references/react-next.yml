@@ -2,7 +2,7 @@
 # Resolve <DEFAULT-BRANCH> before use:
 #   gh repo view --json defaultBranchRef -q .defaultBranchRef.name
 # Self-hosting on more than one instance: keep NEXT_SERVER_ACTIONS_ENCRYPTION_KEY as a repository
-# secret and give it to the build, so that every instance holds the same key.
+# secret and give it to the build, so that every instance holds the same key: see the build step.
 # A NEXT_PUBLIC_ value is written into the bundle at build time: one build cannot serve two
 # environments that need different values (see runtime-settings.md).
 # Action pins were resolved on 2026-12-25 with: gh api repos/<OWNER>/<REPO>/commits/<TAG> --jq '.sha'
@@ -37,6 +37,9 @@ jobs:
       - run: npm run typecheck
       - run: npm run test
       - run: npm run build
+        # Self-hosting: uncomment once the secret is set.
+        # env:
+        #   NEXT_SERVER_ACTIONS_ENCRYPTION_KEY: ${{ secrets.NEXT_SERVER_ACTIONS_ENCRYPTION_KEY }}
 
   security:
     runs-on: ubuntu-latest
