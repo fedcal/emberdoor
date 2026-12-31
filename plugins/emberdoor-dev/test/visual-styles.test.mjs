@@ -25,7 +25,7 @@ const skip = findBrowser({}).error ? 'no browser on this machine' : false;
 describe('the cost of blur', () => {
   test('frame times with and without it, the area and the nesting are measured on a slowed processor', { skip }, () => {
     const out = path.join(dir, 'blur.json');
-    const r = run('measure-blur.mjs', [scrollPage(), '--slow', '4', '--json', out]);
+    const r = run('measure-blur.mjs', [scrollPage(), '--slow', '4', '--frames', '30', '--json', out]);
     assert.equal(r.code, 0, r.all);
     const m = JSON.parse(fs.readFileSync(out, 'utf8'));
     assert.equal(m.surfaces.count, 1);
@@ -35,10 +35,15 @@ describe('the cost of blur', () => {
     assert.match(r.all, /processor time slowed 4 times/);
   });
   test('over the budget is a finding, a budget with no limit is not a budget', { skip }, () => {
-    const r = run('measure-blur.mjs', [scrollPage(), '--budget', put('b.json', '{"blurredShare":0.01}')]);
+    const r = run('measure-blur.mjs', [scrollPage(), '--frames', '20', '--budget', put('b.json', '{"blurredShare":0.01}')]);
     assert.equal(r.code, 1, r.all);
     assert.match(r.err, /FINDING {2}over the budget: 8% of the window is blurred, the budget is 1%/);
     assert.equal(run('measure-blur.mjs', [scrollPage(), '--budget', put('c.json', '{}')]).code, 2);
+  });
+  test('a browser that does not finish in time is not measured, and the stage is named', { skip }, () => {
+    const r = run('measure-blur.mjs', [scrollPage(), '--frames', '1000', '--timeout', '6']);
+    assert.equal(r.code, 2, r.all);
+    assert.match(r.err, /could not measure: the 6 s limit was reached while (opening|counting|scrolling)/);
   });
   test('with no browser the surfaces are counted in the CSS and the cost reads not measured', () => {
     const r = run('measure-blur.mjs', [scrollPage(), '--css', put('s.css', '.sheet{backdrop-filter:blur(4px)}')], { EMBERDOOR_BROWSER: '/nonexistent' });

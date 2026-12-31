@@ -5,7 +5,7 @@
 //
 // Usage:
 //   node measure-blur.mjs <URL | built.html> [--root dist] [--width 390] [--slow 4] [--budget budget.json]
-//        [--css styles.css]... [--browser <path>] [--json report.json]
+//        [--css styles.css]... [--browser <path>] [--json report.json] [--frames 120] [--timeout 90]
 //
 // The time between frames alone would mislead: it stays at 16.7 ms until a machine can no longer keep up, so on a fast
 // one 24 nested blurs look free. The work of drawing is read from the browser's own trace. It is processor time spent
@@ -27,7 +27,6 @@ import { findBrowser, launch } from '../../check-rendered-page/scripts/browser.m
 import { target } from '../../check-rendered-page/scripts/check-page.mjs';
 import { visit } from '../../check-rendered-page/scripts/page.mjs';
 
-const FRAMES = 120;
 const ROUNDS = 3;
 
 /** Runs in the page: surfaces that blur what is behind them, their area in the window and how deep they nest. */
@@ -112,11 +111,11 @@ export function overBudget({ surfaces, withBlur, without }, budget) {
 export const blurRules = (css) => [...new Set(extractDeclarations(css).filter((d) => /^(-webkit-)?backdrop-filter$/.test(d.name) && /blur\(/.test(d.value)).map((d) => d.selector))];
 
 function parseArgs(args) {
-  const o = { css: [], width: '390', slow: '4' };
+  const o = { css: [], width: '390', slow: '4', frames: '120', timeout: '90' };
   for (let i = 0; i < args.length; i += 1) {
     if (!args[i].startsWith('--')) { if (o.input) throw new Error('one page at a time'); o.input = args[i]; continue; }
     const name = args[i].slice(2);
-    if (!['root', 'width', 'slow', 'budget', 'css', 'browser', 'json'].includes(name)) throw new Error(`unknown option ${args[i]}`);
+    if (!['root', 'width', 'slow', 'budget', 'css', 'browser', 'json', 'frames', 'timeout'].includes(name)) throw new Error(`unknown option ${args[i]}`);
     const value = args[i += 1];
     if (value === undefined) throw new Error(`--${name} needs a value`);
     if (name === 'css') o.css.push(value); else o[name] = value;
@@ -124,9 +123,11 @@ function parseArgs(args) {
   if (!o.input) throw new Error('usage: measure-blur.mjs <URL | built.html> [--root dist] [--width 390] [--slow 4] [--budget budget.json] [--css styles.css]');
   const [width, slow] = [Number(o.width), Number(o.slow)];
   if (!(width >= 200 && width <= 4000) || !(slow >= 1 && slow <= 20)) throw new Error('--width is 200 to 4000, --slow is 1 to 20');
+  const [frames, timeout] = [Number(o.frames), Number(o.timeout)];
+  if (!Number.isInteger(frames) || frames < 20 || frames > 1000 || !(timeout > 0 && timeout <= 900)) throw new Error('--frames is 20 to 1000, --timeout is a number of seconds, up to 900');
   const budget = o.budget ? JSON.parse(readFileSync(o.budget, 'utf8')) : null;
   if (budget && !['addedP95Ms', 'blurredShare', 'nested'].some((k) => typeof budget[k] === 'number')) throw new Error(`${o.budget} sets no limit: addedP95Ms, blurredShare or nested`);
-  return { ...o, width, slow, budget };
+  return { ...o, width, slow, budget, frames, timeout };
 }
 
 function countOnly(o, why) {
@@ -137,26 +138,36 @@ function countOnly(o, why) {
   return 2;
 }
 
+/** The whole run has a limit: a browser that stops answering is "not measured", never a script that waits for ever. */
 async function measurePage(o, found) {
   const spec = target(o.input, { root: o.root });
   const browser = await launch(found, { offline: spec.offline });
-  try {
-    return await visit(browser.client, spec, { width: o.width, height: o.width < 1100 ? 844 : 900, mobile: o.width < 1100 }, {}, async ({ send, evaluate }) => {
-      const surfaces = await evaluate(findBlurs, {});
-      if (!surfaces.count || surfaces.scrolls <= 0) return { surfaces };
-      await send('Emulation.setCPUThrottlingRate', { rate: o.slow });
-      const runs = { with: { frame: [], drawing: [] }, without: { frame: [], drawing: [] } };
-      // The order is turned at each round, so that neither side always runs on the warmer machine.
-      for (let i = 0; i < ROUNDS; i += 1) for (const blur of i % 2 ? [false, true] : [true, false]) {
-        const { result, drawing } = await traced(browser.client, () => evaluate(scrollFrames, { frames: FRAMES, blur }));
-        const side = runs[blur ? 'with' : 'without'];
-        side.frame.push(...result);
-        side.drawing.push(...drawing);
-      }
-      const both = (side) => ({ frame: summary(side.frame), drawing: summary(side.drawing) });
-      return { surfaces, withBlur: both(runs.with), without: both(runs.without) };
-    });
-  } finally { await browser.close(); }
+  let timer;
+  const stage = { now: 'opening the page' };
+  const limit = new Promise((_, reject) => { timer = setTimeout(() => reject(new Error(`the ${o.timeout} s limit was reached while ${stage.now}: the machine is busy, or the browser stopped answering`)), o.timeout * 1000); });
+  const work = measureIn(browser, spec, o, stage);
+  work.catch(() => {}); // after the limit it ends with the browser, and nobody waits for it
+  try { return await Promise.race([work, limit]); } finally { clearTimeout(timer); await browser.close(); }
+}
+
+async function measureIn(browser, spec, o, stage) {
+  return visit(browser.client, spec, { width: o.width, height: o.width < 1100 ? 844 : 900, mobile: o.width < 1100 }, {}, async ({ send, evaluate }) => {
+    stage.now = 'counting the surfaces';
+    const surfaces = await evaluate(findBlurs, {});
+    if (!surfaces.count || surfaces.scrolls <= 0) return { surfaces };
+    await send('Emulation.setCPUThrottlingRate', { rate: o.slow });
+    const runs = { with: { frame: [], drawing: [] }, without: { frame: [], drawing: [] } };
+    // The order is turned at each round, so that neither side always runs on the warmer machine.
+    for (let i = 0; i < ROUNDS; i += 1) for (const blur of i % 2 ? [false, true] : [true, false]) {
+      stage.now = `scrolling ${blur ? 'with' : 'without'} the blur, round ${i + 1} of ${ROUNDS}`;
+      const { result, drawing } = await traced(browser.client, () => evaluate(scrollFrames, { frames: o.frames, blur }));
+      const side = runs[blur ? 'with' : 'without'];
+      side.frame.push(...result);
+      side.drawing.push(...drawing);
+    }
+    const both = (side) => ({ frame: summary(side.frame), drawing: summary(side.drawing) });
+    return { surfaces, withBlur: both(runs.with), without: both(runs.without) };
+  });
 }
 
 export async function main(args) {
@@ -172,7 +183,7 @@ export async function main(args) {
     const line = (name, { frame, drawing }) => console.log(`${name}  a frame every ${frame.median.toFixed(1)} ms, 95th percentile ${frame.p95.toFixed(1)} ms, ${Math.round(frame.slow * 100)}% over 33 ms | drawing one: median ${drawing.median.toFixed(2)} ms, 95th percentile ${drawing.p95.toFixed(2)} ms`);
     line('with blur   ', r.withBlur);
     line('without blur', r.without);
-    console.log(`${ROUNDS * FRAMES} frames each, ${o.width} px wide, the page's processor time slowed ${o.slow} times, on this machine and without a window. A phone has another graphics chip: record there too.`);
+    console.log(`${ROUNDS * o.frames} frames each, ${o.width} px wide, the page's processor time slowed ${o.slow} times, on this machine and without a window. A phone has another graphics chip: record there too.`);
     const over = o.budget ? overBudget(r, o.budget) : [];
     over.forEach((l) => console.error(`FINDING  over the budget: ${l}`));
     if (!o.budget) console.log('No budget was given, so nothing was judged.');
