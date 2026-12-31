@@ -59,6 +59,7 @@ import { scanCommand } from '../lib/scan/cli.mjs';
 import { inventoryCommand, inventoryCheck } from '../lib/inventory/cli.mjs';
 import { impactCommand } from '../lib/change-impact.mjs';
 import { runPluginCommand } from '../lib/plugin-commands.mjs';
+import { removeOfficeRecords } from '../lib/office-record.mjs';
 import {
   loadRegistry, loadClasses, readAgentDirs, defaultAgentDirs, readSettings, auditModels, isoToday, REGISTRY_FILE, CLASSES_FILE,
   ADVERSARIAL_CLASS,
@@ -1006,6 +1007,9 @@ function installRecord(action) {
     process.exit(1);
   }
 
+  // Before the install record is asked for: a plugin installed from Claude Code has none, and still has this.
+  const officeKept = action === 'uninstall' ? removeOfficeRecords({ apply }) : 0;
+
   const read = readState(ROOT);
   if (read.error) {
     console.error(read.error === 'absent'
@@ -1023,7 +1027,7 @@ function installRecord(action) {
   // Only uninstall edits settings.json and .mcp.json; a symlinked one is no finding for repair.
   const unsafeShared = action === 'uninstall' ? unsafeSharedFiles(ROOT) : [];
   for (const u of unsafeShared) console.log(`  unsafe ${u.path} (${u.reason}): left untouched`);
-  let findings = by('unsafe').length + unsafeShared.length;
+  let findings = by('unsafe').length + unsafeShared.length + officeKept;
 
   if (action === 'uninstall') {
     const removable = results.filter((r) => r.status === 'ok' && !r.entry.preexisting);
