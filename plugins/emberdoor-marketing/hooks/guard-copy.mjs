@@ -11,7 +11,7 @@
  */
 import crypto from 'node:crypto';
 import path from 'node:path';
-import { copyFindings, isCopy, records } from '../lib/copy-rule.mjs';
+import { copyFindings, isCopy, MAX_HOOK_SCAN, records } from '../lib/copy-rule.mjs';
 import { answer, gate, isObject, refuseUnread } from '../lib/gate.mjs';
 import { readPlain, safeWrite } from '../lib/safe-write.mjs';
 import { stateBase } from '../lib/state-folders.mjs';
@@ -72,7 +72,7 @@ gate({
   const text = tool === 'Write' ? ti.content : added(ti);
   if (!text) return;
   const places = Object.assign({}, ...configs.map((c) => c.paths));
-  const found = copyFindings(text, records(root, places));
+  const found = copyFindings(text, records(root, places), MAX_HOOK_SCAN);
   if (!found.length) return;
   const comparisons = found.filter((f) => f.kind === 'comparative');
   if (comparisons.length) try { leaveSignals(root, rel, comparisons); } catch { /* the question below is still asked */ }

@@ -35,7 +35,7 @@
     "lib/decide-args.mjs": "a3ad38dbfe1b3eeace5f3fe7f8a8e0e69bef5fb6ce30d4c43fff1e30e76fcaf6",
     "lib/decide-call.mjs": "7bf4f5368d2cf01780e7c545fcf320eae69acaa7b3c9ad3294fff9b3b88a94d9",
     "lib/default-branch.mjs": "f65dfc67f64c422ef03bd0ccf6418388d700b30ed37ffb7abafcd42c753b4abf",
-    "lib/doctor-checks.mjs": "3a7af6993870c2ca15c978a5622cbce2542d5d96cc29507da45cf8c3a47ca633",
+    "lib/doctor-checks.mjs": "d96b2e0d5bf3aaea21fa47d1a1072cbcc1bfa2e5df71a583053b9641715c6380",
     "lib/drive-folder.mjs": "a77a40271cc2a29ac37590c8be6c7ae15c045528823b861a5aea924c0722d367",
     "lib/emberdoor.mjs": "a2e218b1eccbc5fd15f367456096aff37a5a666af33bb29458d9211b776de7de",
     "lib/eol/text.mjs": "6631f68d625cb96c117f6226404e587d060992aeda42a76321e022da82b53823",

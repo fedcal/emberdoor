@@ -17,6 +17,12 @@ cannot lag the file. All plugins and the marketplace move in lockstep: one relea
 
 ### Added
 
+- **Two gates in `emberdoor-marketing`, off until a project declares what they watch (M25).** `guard-copy` asks before
+  writing copy, in the folders of `marketing.paths.copy`, with a claim no row settles, a banned phrase, a comparison with
+  a competitor or a stale register row. `guard-outbound` denies a send of a tool listed in
+  `marketing.outbound.requireApproval` that no person approved for that text and recipient; other tools are not watched
+  by it. `guard-claims` of `emberdoor-growth` now shares its list of superlatives with the first, and also asks about a
+  few Italian ones that stand by a product word.
 - **The agent office (M66).** `emberdoor-office` opens as a page on this computer, with gates, tokens, memory, replay and
   what is installed, and `/office-pane` draws the session beside the chat. It only reads, and proves nothing about the
   work. Mockups of a design record are shown side by side. `emberdoor notify` says when an agent asked you and went

@@ -177,6 +177,19 @@ export const DRAFT_FIGURES = [
 export const DRAFT_QUOTATION = /[“”"][^“”"\n]{20,240}[“”"]\s*[—–-]{1,2}\s*[A-Z][a-zA-Z.]/g;
 
 // A first place or an absolute in a text being written, and the plain phrases that only look like one.
+// Italian is read only where the word stands by what is being sold, in the singular: "l'unico modo per disdire" and
+// "le migliori pratiche" are not claims.
+function italianSuperlatives() {
+  const thing = '(?:strumento|app|applicazione|prodotto|piattaforma|servizio|plugin|software|soluzione|framework|libreria|sistema)';
+  const top = '(?:veloce|economic[oa]|semplice|sicur[oa]|affidabile|complet[oa]|avanzat[oa]|potente)';
+  const article = "(?<!\\p{L})(?:il|lo|la|l['’])\\s*";
+  const end = '(?!\\p{L})';
+  return [
+    new RegExp(`(?<!\\p{L})l['’]unic[oa]\\s+${thing}${end}`, 'giu'),
+    new RegExp(`${article}(?:miglior[e]?\\s+${thing}|${thing}\\s+più\\s+${top})${end}`, 'giu'),
+    new RegExp(`(?<!\\p{L})(?:il|la)\\s+(?:migliore\\s+sul\\s+mercato|più\\s+${top}\\s+(?:${thing}|da\\s+(?:usare|configurare|installare)|sul\\s+mercato))${end}`, 'giu'),
+  ];
+}
 export const DRAFT_SUPERLATIVES = [
   /\b(?:the\s+)?(?:best|fastest|cheapest|easiest|simplest|most\s+(?:powerful|advanced|secure|reliable|complete))\b/gi,
   /\bthe\s+only\b/gi,
@@ -184,6 +197,6 @@ export const DRAFT_SUPERLATIVES = [
   /\bworld[- ]?class\b|\bunbeatable\b|\bindustry[- ]leading\b|\bstate[- ]of[- ]the[- ]art\b/gi,
   /\bguaranteed\b|\bzero[- ]risk\b|\brisk[- ]free\b|\b100%\s+(?:safe|secure|reliable|accurate)\b/gi,
   /\bnever\s+fails\b|\balways\s+(?:works|wins|correct|safe|available|up)\b/gi,
-  /(?<!\p{L})l['’]unic[oa](?!\p{L})|(?<!\p{L})(?:il|la|i|le)\s+(?:migliore|migliori|più\s+(?:veloce|economic[oa]|semplice|sicur[oa]|affidabile|complet[oa]|avanzat[oa]))(?!\p{L})/giu,
+  ...italianSuperlatives(),
 ];
-export const BENIGN_SUPERLATIVE = /best[- ]effort|best practice|at best|best of|best[- ]case|guaranteed to fail|\bnot\s+(?:the\s+)?(?:best|fastest|cheapest|easiest|simplest|only)\b|\bnon\s+(?:è\s+)?(?:il|la|l['’])\s*(?:migliore|unic[oa]|più)|\bno\s+(?:ranking|comparison)\b/i;
+export const BENIGN_SUPERLATIVE = /best[- ]effort|best practice|at best|best of|best[- ]case|guaranteed to fail|\bnot\s+(?:the\s+)?(?:best|fastest|cheapest|easiest|simplest|only)\b|\bnon\s+(?:(?:è|sono|siamo|sarà|vuole essere|pretende di essere)\s+)?(?:il\b|lo\b|la\b|i\b|le\b|l['’])|\bno\s+(?:ranking|comparison)\b/i;

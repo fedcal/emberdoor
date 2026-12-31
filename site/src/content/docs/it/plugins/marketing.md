@@ -169,8 +169,9 @@ volta.
 
 **Approvazione dei messaggi.** `outbound.requireApproval` indica, per ogni tipo di canale, gli strumenti che inviano:
 `{ "chat": ["mcp__slack__slack_send_message"] }`. Un invio di questo tipo viene rifiutato finché una persona non ha
-approvato quel testo esatto da un terminale con `approve-message.mjs <bozza> --channel chat --by <chi> --prepared-by <chi>`.
-Un'approvazione vale una consegna, con la sua ricevuta; un testo cambiato ne richiede una nuova; alla scala `enterprise`
+approvato quel testo esatto da un terminale con `approve-message.mjs <bozza> --channel chat --to <dest> --by <chi> --prepared-by <chi>`.
+L'approvazione lega il testo e i destinatari (`--to`); una chiamata che porta altro, come blocchi o allegati, viene
+rifiutata. L'invio di uno strumento non elencato resta al gate dei connettori, che chiede conferma. Un'approvazione vale una consegna, con la sua ricevuta; un testo cambiato ne richiede una nuova; alla scala `enterprise`
 chi prepara non approva. Un profilo con `"action": "block"` rifiuta anche una frase vietata. L'approvazione viene impegnata
 prima della chiamata, quindi un invio fallito ne richiede un'altra. Il registro è un file del progetto: questo ferma un
 invio fatto per errore, non chi modifica il registro.

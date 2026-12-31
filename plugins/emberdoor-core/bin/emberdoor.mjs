@@ -26,7 +26,7 @@ import {
 } from '../lib/install-record.mjs';
 import { spawnSync } from 'node:child_process';
 import { guardConfig, guardPermissions, withheldEdits, unsafeProjectRoot } from '../lib/profile-guard.mjs';
-import { coexistenceChecks, learningKeyChecks, refusalChecks } from '../lib/doctor-checks.mjs';
+import { coexistenceChecks, learningKeyChecks, marketingGateChecks, refusalChecks } from '../lib/doctor-checks.mjs';
 import { graphCheck } from '../lib/doctor-graph.mjs';
 import { artifactProblems } from '../lib/contract-rules.mjs';
 import { signalCheck } from '../lib/signals.mjs';
@@ -362,7 +362,7 @@ async function doctor(args = []) {
       detail.filter(Boolean).join('\n         '));
   }
 
-  checks.push(...refusalChecks(ROOT), ...learningKeyChecks(cfg));
+  checks.push(...refusalChecks(ROOT), ...learningKeyChecks(cfg), ...marketingGateChecks(cfg, ROOT));
   checks.push(...notInstalledChecks(notInstalled({ root: ROOT })));
   // M15: a signal nobody answered (lib/signals.mjs).
   checks.push(signalCheck(ROOT));

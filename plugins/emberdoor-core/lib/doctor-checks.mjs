@@ -129,6 +129,33 @@ export function learningKeyChecks({ learning } = {}) {
   return [...out, { status: 'cnm', label: `repeated corrections: could-not-measure — ${k.reason}; ${then}` }];
 }
 
+/**
+ * The two gates of emberdoor-marketing are off until the project declares what they watch, and a wrong
+ * declaration is as silent as none: one line says which it is. No line where there is nothing of marketing.
+ */
+export function marketingGateChecks({ marketing } = {}, root) {
+  if (marketing === undefined && !fs.existsSync(path.join(root, 'marketing'))) return [];
+  const copy = marketing?.paths?.copy;
+  const sends = marketing?.outbound?.requireApproval;
+  const wrong = [];
+  let copyState = 'off (no marketing.paths.copy)';
+  if (copy !== undefined) {
+    const folders = Array.isArray(copy) ? copy.filter((p) => typeof p === 'string' && fs.existsSync(path.resolve(root, p.replace(/\/\*\*.*$/, '')))) : [];
+    if (!Array.isArray(copy) || folders.length !== copy.length || !copy.length) wrong.push('marketing.paths.copy must list folders that exist');
+    copyState = marketing.copyGuard === false ? 'switched off' : `${folders.length} folder(s)`;
+  }
+  let sendState = 'off (no marketing.outbound.requireApproval)';
+  if (sends !== undefined) {
+    const lists = sends && typeof sends === 'object' && !Array.isArray(sends) ? Object.values(sends) : [];
+    const good = lists.filter((l) => Array.isArray(l) && l.length && l.every((t) => typeof t === 'string' && t.startsWith('mcp__')));
+    if (!lists.length || good.length !== lists.length) wrong.push('marketing.outbound.requireApproval must be {"<channel>": ["mcp__…"]}');
+    sendState = `${good.flat().length} tool(s); any other send is not watched by it`;
+  }
+  const said = `copy ${copyState}; send approval ${sendState}`;
+  if (wrong.length) return [{ status: 'note', label: `marketing gates, wrong declaration: ${wrong.join('; ')} (${said})` }];
+  return [{ status: 'ok', label: `marketing gates, with emberdoor-marketing enabled: ${said}` }];
+}
+
 function ruleCheck(ctx) {
   const r = ruleFileAgents(ctx);
   if (!r.files.length) return { status: 'ok', label: `no rule files found (looked in ${r.dirs.join(', ')})` };

@@ -114,13 +114,38 @@ describe('voice profile', () => {
   });
 });
 
+describe('state folder, expiry and length', () => {
+  test('the voice profile of a project that keeps its state in .foundry/', () => {
+    const root = tmp();
+    put(root, '.foundry/config.json', config({ paths: { copy: ['marketing'] } }));
+    put(root, '.foundry/voice.json', { format: 'voice.v1', banned: [{ phrase: 'game changer' }] });
+    assert.match(write(root, 'marketing/a.md', 'A game changer.').reason, /banned/);
+  });
+
+  test('a register row with no expiry is asked about', () => {
+    const root = project({ 'marketing/competitors.json': { claims: [{ competitor: 'Acme', claim: 'x', source: 'https://example.com/a', retrievedOn: '2026-01-01' }] } });
+    assert.match(write(root, 'marketing/a.md', 'We read what Acme publishes.').reason, /no expiry/);
+  });
+
+  test('a long text is read in part and asked about, within the time of the hook', () => {
+    const root = project();
+    const small = write(root, 'marketing/a.md', 'Up 40% now. '.repeat(100));
+    const r = write(root, 'marketing/a.md', 'Up 40% now. '.repeat(20_000));
+    assert.equal(small.decision, 'ask');
+    assert.match(r.reason, /too-long/);
+    const started = Date.now();
+    write(root, 'marketing/a.md', 'Up 40% now. '.repeat(20_000));
+    assert.ok(Date.now() - started < 8000, `${Date.now() - started} ms`);
+  });
+});
+
 describe('approval ledger', () => {
   const outbound = { outbound: { requireApproval: { chat: ['mcp__chat__send', 'mcp__mail__*'] } } };
   const draft = 'The release is out. Read the notes.';
-  const send = (root, text, tool = 'mcp__chat__send') => hook('guard-outbound.mjs', root, { tool_name: tool, tool_input: { text, channel: 'general' } });
+  const send = (root, text, tool = 'mcp__chat__send', more = {}) => hook('guard-outbound.mjs', root, { tool_name: tool, tool_input: { text, channel: 'general', ...more } });
   const approved = (files = {}, marketing = outbound) => {
     const root = project({ 'marketing/draft.md': draft, ...files }, marketing);
-    approve(root, { draft: 'marketing/draft.md', channel: 'chat', by: 'Ada', preparedBy: 'agent' });
+    approve(root, { draft: 'marketing/draft.md', channel: 'chat', to: 'general', by: 'Ada', preparedBy: 'agent' });
     return root;
   };
 
@@ -128,7 +153,7 @@ describe('approval ledger', () => {
     const root = project({ 'marketing/draft.md': draft }, outbound);
     assert.match(send(root, draft).reason, /no approval/);
     assert.equal(send(root, draft).decision, 'deny');
-    approve(root, { draft: 'marketing/draft.md', channel: 'chat', by: 'Ada', preparedBy: 'agent' });
+    approve(root, { draft: 'marketing/draft.md', channel: 'chat', to: 'general', by: 'Ada', preparedBy: 'agent' });
     assert.deepEqual([send(root, draft).decision, send(root, draft).decision], [null, 'deny']);
     assert.equal(fs.readdirSync(path.join(root, '.emberdoor/outbound/receipts')).length, 1);
   });
@@ -145,11 +170,20 @@ describe('approval ledger', () => {
       let out = '';
       child.stdout.on('data', (chunk) => { out += chunk; });
       child.on('close', () => resolve(out));
-      child.stdin.end(JSON.stringify({ cwd: root, tool_name: 'mcp__mail__send', tool_input: { text: draft } }));
+      child.stdin.end(JSON.stringify({ cwd: root, tool_name: 'mcp__mail__send', tool_input: { text: draft, channel: 'general' } }));
     });
     const answers = await Promise.all([one(), one(), one()]);
     assert.equal(answers.filter((a) => a === '').length, 1, answers.join('\n'));
     assert.equal(fs.readdirSync(path.join(root, '.emberdoor/outbound/receipts')).length, 1);
+  });
+
+  test('text in a field the gate does not read, and another recipient, are refused', () => {
+    for (const more of [{ blocks: [{ type: 'section', text: 'x' }] }, { attachments: [{ text: 'x' }] }, { footer: 'x' }, { body: { html: 'x' } }]) {
+      assert.match(send(approved(), draft, 'mcp__chat__send', more).reason, /does not read/, JSON.stringify(more));
+    }
+    assert.match(send(approved(), draft, 'mcp__chat__send', { channel: 'everyone' }).reason, /another recipient/);
+    assert.match(send(approved(), draft, 'mcp__chat__send', { cc: ['x@example.com'] }).reason, /another recipient/);
+    assert.equal(send(approved(), draft, 'mcp__chat__send', { reply_broadcast: true }).decision, null);
   });
 
   test('a tool not declared, and a project that declares none, are left alone', () => {
@@ -167,7 +201,7 @@ describe('approval ledger', () => {
 
   test('the preparer does not approve at enterprise scale, and approving needs a terminal', () => {
     const root = project({ 'marketing/draft.md': draft }, outbound);
-    assert.throws(() => approve(root, { draft: 'marketing/draft.md', channel: 'chat', by: 'Ada', preparedBy: 'ada', two: true }), /may not approve/);
+    assert.throws(() => approve(root, { draft: 'marketing/draft.md', channel: 'chat', to: 'general', by: 'Ada', preparedBy: 'ada', two: true }), /may not approve/);
     const r = spawnSync(process.execPath, [path.join(PLUGIN, 'scripts', 'approve-message.mjs'), 'marketing/draft.md', '--channel', 'chat', '--by', 'Ada', '--prepared-by', 'agent', '--root', root], { input: '', encoding: 'utf8' });
     assert.equal(r.status, 2);
     assert.match(r.stderr, /terminal/);

@@ -38,7 +38,7 @@ check(import.meta.url, {
     const rel = path.relative(root, file).replace(/\\/g, '/');
     let text;
     try { text = fs.readFileSync(file, 'utf8'); } catch { missing(rel, 'cannot be read'); continue; }
-    for (const f of copyFindings(text, known)) (f.kind.endsWith('unread') ? missing : found)(`${rel}:${f.line}`, `${f.kind}: ${f.detail}`);
+    for (const f of copyFindings(text, known)) (f.kind.endsWith('unread') || f.kind === 'too-long' ? missing : found)(`${rel}:${f.line}`, `${f.kind}: ${f.detail}`);
     for (const m of text.matchAll(/https?:\/\/[^\s)>\]"']+/g)) links.add(m[0].replace(/[.,;:]$/, ''));
   }
   note(`${files.length} file(s) read`);

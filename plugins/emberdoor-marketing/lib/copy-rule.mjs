@@ -6,12 +6,16 @@ import { BENIGN_SUPERLATIVE, DRAFT_SUPERLATIVES, figuresIn } from './claim-rule.
 import { covers } from './claims.mjs';
 import { after, expiryDaysOf } from './expiry.mjs';
 import { readPlain } from './safe-write.mjs';
+import { stateBase } from './state-folders.mjs';
 
 export const MAX_SCAN = 200_000;
 const PROSE = new Set(['.md', '.mdx', '.markdown', '.txt', '.html', '.htm', '.rst', '.adoc', '.tex']);
 /** Trees that hold these words as data, wherever a project declares its copy. */
 const NEVER = /(^|\/)(node_modules|\.git|\.emberdoor|\.foundry|test|tests|__tests__|spec|fixtures|snapshots)(\/|$)/;
 const COMPARES = /(?<!\p{L})(?:than|vs\.?|versus|unlike|compared (?:to|with)|alternative to|instead of|rispetto a[il]?|a differenza di|meglio di|invece di|più \p{L}+ di)(?!\p{L})/iu;
+
+/** The longest text read by the hook: the claim rule is not linear, and the hook has ten seconds. */
+export const MAX_HOOK_SCAN = 40_000;
 
 const list = (v) => (Array.isArray(v) ? v : []);
 const isDay = (s) => typeof s === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(s);
@@ -40,7 +44,7 @@ export function records(root, paths = {}, on = new Date().toISOString().slice(0,
   const ledger = readRecord(root, paths.claims ?? 'marketing/claims.json');
   const rows = list(ledger.value?.claims ?? ledger.value)
     .filter((c) => (c?.source?.url || c?.source?.path) && isDay(c.source.checkedOn) && c.source.checkedOn <= on);
-  const voice = readRecord(root, paths.voice ?? '.emberdoor/voice.json');
+  const voice = readRecord(root, paths.voice ?? path.join(stateBase(root), 'voice.json'));
   const register = readRecord(root, paths.competitors ?? 'marketing/competitors.json');
   return { rows, voice: voice.value, register: register.value, unread: [ledger.unread, voice.unread, register.unread].filter(Boolean), on };
 }
@@ -86,8 +90,12 @@ function competitorFindings(text, register, on) {
     const re = new RegExp(`(?<![\\p{L}\\p{N}])${escaped(name)}(?![\\p{L}\\p{N}])`, 'iu');
     const at = text.search(re);
     if (at === -1) continue;
-    const expired = rows.find((r) => r.competitor === name && isDay(r.retrievedOn) && after(r.retrievedOn, Number(expiryDaysOf(register, r)) || 36_500) < on);
-    if (expired) found.push({ kind: 'expired-source', line: lineOf(text, at), detail: `the register row about ${name} read on ${expired.retrievedOn} has expired` });
+    const own = rows.filter((r) => r.competitor === name);
+    const stale = own.find((r) => !(Number(expiryDaysOf(register, r)) > 0) || !isDay(r.retrievedOn) || after(r.retrievedOn, Number(expiryDaysOf(register, r))) < on);
+    if (stale) {
+      const why = !(Number(expiryDaysOf(register, stale)) > 0) ? 'has no expiry: set "expiryDays"' : !isDay(stale.retrievedOn) ? 'has no day it was read' : `was read on ${stale.retrievedOn} and has expired`;
+      found.push({ kind: 'expired-source', line: lineOf(text, at), detail: `the register row about ${name} ${why}` });
+    }
     const sentence = text.split(/(?<=[.!?])\s+|\n+/).find((s) => re.test(s) && COMPARES.test(s));
     if (sentence) found.push({ kind: 'comparative', line: lineOf(text, text.indexOf(sentence)), competitor: name, detail: `compares with ${name}: "${sentence.trim().slice(0, 100)}"` });
   }
@@ -95,9 +103,10 @@ function competitorFindings(text, register, on) {
 }
 
 /** `[{ kind, line, detail }]` for one text, by the records of records(). */
-export function copyFindings(text, { rows, voice, register, unread, on }) {
-  const part = text.slice(0, MAX_SCAN);
+export function copyFindings(text, { rows, voice, register, unread, on }, limit = MAX_SCAN) {
+  const part = text.slice(0, limit);
   return [
+    ...(text.length > limit ? [{ kind: 'too-long', line: 1, detail: `only the first ${limit} of ${text.length} characters were read: run check-copy.mjs on the file` }] : []),
     ...unread.map((name) => ({ kind: 'record-unread', line: 1, detail: `${name} cannot be read` })),
     ...voiceFindings(part, voice), ...competitorFindings(part, register, on), ...proofFindings(part, rows),
   ];

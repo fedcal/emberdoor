@@ -162,7 +162,8 @@ plain figures too: on the hand-written corpus of its test, 4 of 20 texts with no
 
 **Message approval.** `outbound.requireApproval` names, for each kind of channel, the tools that send:
 `{ "chat": ["mcp__slack__slack_send_message"] }`. Such a send is refused until a person has approved that exact text at a
-terminal with `approve-message.mjs <draft> --channel chat --by <who> --prepared-by <who>`. One approval is one delivery,
+terminal with `approve-message.mjs <draft> --channel chat --to <dest> --by <who> --prepared-by <who>`. The approval binds the text and the recipients (`--to`); a call that carries anything else, such as blocks or
+attachments, is refused. A send of a tool not listed here is left to the connector gate, which asks. One approval is one delivery,
 with a receipt; a changed text needs a new one; at `enterprise` scale the preparer does not approve. A profile with
 `"action": "block"` also refuses a banned phrase. The approval is claimed before the call, so a send that fails needs
 another. The ledger is a file of the project: this stops a send made by mistake, not someone who edits the ledger.
