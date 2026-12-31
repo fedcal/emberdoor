@@ -41,31 +41,12 @@ export function collectControls({ box }) {
   return { html, sheets, unread, shadows: [...document.querySelectorAll('*')].filter((e) => e.shadowRoot).length };
 }
 
-const until = async (done, ms) => { const end = Date.now() + ms; while (!done()) { if (Date.now() > end) return false; await new Promise((r) => { setTimeout(r, 50); }); } return true; };
-
-async function look(client, watch, spec, size) {
-  const { browserContextId } = await client.send('Target.createBrowserContext', { disposeOnDetach: true });
-  try {
-    await client.send('Browser.setDownloadBehavior', { behavior: 'deny', browserContextId });
-    const { targetId } = await client.send('Target.createTarget', { url: 'about:blank', browserContextId });
-    const { sessionId } = await client.send('Target.attachToTarget', { targetId, flatten: true });
-    const send = (method, params) => client.send(method, params, sessionId);
-    const watched = watch(client, sessionId, { site: spec });
-    try {
-      for (const domain of ['Page', 'Runtime', 'Network']) await send(`${domain}.enable`);
-      if (spec.root) await send('Fetch.enable', { patterns: [{ urlPattern: `${new URL(spec.url).origin}/*` }] });
-      await send('Emulation.setDeviceMetricsOverride', { ...size, deviceScaleFactor: 1 });
-      const moved = await send('Page.navigate', { url: spec.url });
-      if (moved.errorText || !await until(() => watched.state.loaded, 30_000) || watched.state.status >= 400) throw new Error(`the page did not load${watched.state.status ? `: HTTP ${watched.state.status}` : ''}`);
-      await until(() => watched.state.inflight.size === 0 && Date.now() - watched.state.last > 500, 5000);
-      const { frameTree } = await send('Page.getFrameTree');
-      const world = await send('Page.createIsolatedWorld', { frameId: frameTree.frame.id, worldName: 'emberdoor' });
-      const answer = await send('Runtime.evaluate', { expression: `(${collectControls.toString()})(${JSON.stringify({ box: BOX })})`, contextId: world.executionContextId, returnByValue: true });
-      if (!answer.result?.value) throw new Error('the page could not be read');
-      const blocked = watched.events.filter((e) => ['resource', 'blocked'].includes(e.kind) && /stylesheet/i.test(e.type ?? '')).map((e) => e.url);
-      return { width: size.width, ...answer.result.value, unread: [...answer.result.value.unread, ...blocked] };
-    } finally { watched.stop(); }
-  } finally { await client.send('Target.disposeBrowserContext', { browserContextId }, undefined, 5000).catch(() => {}); }
+async function look(client, visit, spec, size) {
+  return visit(client, spec, size, {}, async ({ watched, evaluate }) => {
+    const value = await evaluate(collectControls, { box: BOX });
+    const blocked = watched.events.filter((e) => ['resource', 'blocked'].includes(e.kind) && /stylesheet/i.test(e.type ?? '')).map((e) => e.url);
+    return { width: size.width, ...value, unread: [...value.unread, ...blocked] };
+  });
 }
 
 /** `{ views, browser }`, or `{ why }` when no browser could be used. A page that does not load is an error. */
@@ -76,14 +57,14 @@ export async function openPage(input, { root, base, browser: explicit } = {}) {
     if (e.code !== 'ERR_MODULE_NOT_FOUND') throw e;
     return { why: 'the skill check-rendered-page, which drives the browser, is not installed' };
   }
-  const [{ findBrowser, launch }, { watch }, { target }] = parts;
+  const [{ findBrowser, launch }, { visit }, { target }] = parts;
   const found = findBrowser({ explicit });
   if (found.error) return { why: found.error };
   const spec = target(input, { root, base });
   const browser = await launch(found, { offline: spec.offline });
   try {
     const views = [];
-    for (const size of WIDTHS) views.push(await look(browser.client, watch, spec, size));
+    for (const size of WIDTHS) views.push(await look(browser.client, visit, spec, size));
     return { views, browser: found.path };
   } finally { await browser.close(); }
 }

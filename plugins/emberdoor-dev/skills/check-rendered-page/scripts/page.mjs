@@ -136,8 +136,11 @@ async function picture(client, sessionId, size, facts, file) {
   return { file, cut: height > MAX_PICTURE_HEIGHT };
 }
 
-/** Facts, events and the picture for one width. Throws when the page cannot be measured. */
-export async function measure(client, spec, size, { allow, out, loadMs = 30_000, quietMs = 5000, stillLoading = null }) {
+/**
+ * Opens the page at one size in a session of its own, waits for quiet, and gives it to `work`. Everything that needs
+ * the page in a browser goes through here: `evaluate(fn, argument)` runs a function in a world the page cannot reach.
+ */
+export async function visit(client, spec, size, { loadMs = 30_000, quietMs = 5000, media = [] }, work) {
   const { browserContextId } = await client.send('Target.createBrowserContext', { disposeOnDetach: true });
   try {
     await client.send('Browser.setDownloadBehavior', { behavior: 'deny', browserContextId });
@@ -146,29 +149,39 @@ export async function measure(client, spec, size, { allow, out, loadMs = 30_000,
     const watched = watch(client, sessionId, { site: spec });
     try {
       await prepare(client, sessionId, spec, size);
+      if (media.length) await client.send('Emulation.setEmulatedMedia', { features: media }, sessionId);
       const stillOpen = await load(client, sessionId, spec, watched, { loadMs, quietMs });
-      const { frameTree } = await client.send('Page.getFrameTree', {}, sessionId);
-      const world = await client.send('Page.createIsolatedWorld', { frameId: frameTree.frame.id, worldName: 'emberdoor' }, sessionId);
-      const read = () => client.send('Runtime.evaluate', {
-        expression: `(${collect.toString()})(${JSON.stringify({ width: size.width, allow })})`,
-        contextId: world.executionContextId, awaitPromise: true, returnByValue: true,
-      }, sessionId, 90_000);
-      let answer = await read();
-      // Scrolling can make a page ask for more. What arrives in time is looked at in a second reading.
-      const { inflight } = watched.state;
-      if (inflight.size && !stillOpen.length && await until(() => inflight.size === 0, quietMs)) answer = await read();
-      const open = inflight.size ? [...new Set([...stillOpen, ...watched.waiting()])] : stillOpen;
-      if (answer.exceptionDetails || !answer.result?.value) throw new Error(`the page could not be measured: ${answer.exceptionDetails?.exception?.description?.slice(0, 200) ?? 'no result'}`);
-      const measured = { ...answer.result.value, mobile: size.mobile };
-      const shot = await picture(client, sessionId, size, measured, path.join(out, `${size.label}-${size.width}.png`));
-      const { frameTree: { frame } } = await client.send('Page.getFrameTree', {}, sessionId);
-      if (frame.loaderId !== frameTree.frame.loaderId) throw new Error(`the page was replaced while it was measured, by ${frame.url}`);
-      const facts = { ...measured, asked: spec.url, final: `${frame.url}${frame.urlFragment ?? ''}`, open, stillLoading };
-      return { facts, events: [...watched.events], picture: shot };
+      const send = (method, params, ms) => client.send(method, params, sessionId, ms);
+      const { frameTree } = await send('Page.getFrameTree', {});
+      const world = await send('Page.createIsolatedWorld', { frameId: frameTree.frame.id, worldName: 'emberdoor' });
+      const evaluate = async (fn, argument) => {
+        const answer = await send('Runtime.evaluate', { expression: `(${fn.toString()})(${JSON.stringify(argument)})`, contextId: world.executionContextId, awaitPromise: true, returnByValue: true }, 90_000);
+        if (answer.exceptionDetails || !answer.result?.value) throw new Error(`the page could not be measured: ${answer.exceptionDetails?.exception?.description?.slice(0, 200) ?? 'no result'}`);
+        return answer.result.value;
+      };
+      return await work({ send, sessionId, watched, stillOpen, frameTree, evaluate });
     } finally {
       watched.stop();
     }
   } finally {
     await client.send('Target.disposeBrowserContext', { browserContextId }, undefined, 5000).catch(() => {});
   }
+}
+
+/** Facts, events and the picture for one width. Throws when the page cannot be measured. */
+export async function measure(client, spec, size, { allow, out, loadMs = 30_000, quietMs = 5000, stillLoading = null }) {
+  return visit(client, spec, size, { loadMs, quietMs }, async ({ send, sessionId, watched, stillOpen, frameTree, evaluate }) => {
+    const read = () => evaluate(collect, { width: size.width, allow });
+    let value = await read();
+    // Scrolling can make a page ask for more. What arrives in time is looked at in a second reading.
+    const { inflight } = watched.state;
+    if (inflight.size && !stillOpen.length && await until(() => inflight.size === 0, quietMs)) value = await read();
+    const open = inflight.size ? [...new Set([...stillOpen, ...watched.waiting()])] : stillOpen;
+    const measured = { ...value, mobile: size.mobile };
+    const shot = await picture(client, sessionId, size, measured, path.join(out, `${size.label}-${size.width}.png`));
+    const { frameTree: { frame } } = await send('Page.getFrameTree', {});
+    if (frame.loaderId !== frameTree.frame.loaderId) throw new Error(`the page was replaced while it was measured, by ${frame.url}`);
+    const facts = { ...measured, asked: spec.url, final: `${frame.url}${frame.urlFragment ?? ''}`, open, stillLoading };
+    return { facts, events: [...watched.events], picture: shot };
+  });
 }

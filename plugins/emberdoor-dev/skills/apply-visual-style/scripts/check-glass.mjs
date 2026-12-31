@@ -21,6 +21,7 @@ import process from 'node:process';
 import {
   readDeclarations, readThemes, resolve, parseCssColor, luminance, contrastRatio, composite, showRatio, isMain, readLowering, describeLowering,
 } from '../../design-tokens/scripts/check-token-contrast.mjs';
+import { motionFindings } from './motion.mjs';
 
 const DEFAULT_OVER = ['#000000', '#ffffff'];
 
@@ -66,8 +67,6 @@ function missingRules(rules) {
   if (!rules.some((d) => /^border(-(width|style|color|block|inline))?$/.test(d.name) && !/^(0|none)\b/.test(d.value))) {
     found.push('no border: forced colours removes shadows and background images, so the edge disappears');
   }
-  const moves = rules.some((d) => /^(transition|animation)(-name|-property|-duration)?$/.test(d.name) && d.value !== 'none' && !inMedia(d, 'prefers-reduced-motion'));
-  if (moves && !rules.some((d) => inMedia(d, 'prefers-reduced-motion'))) found.push('it moves, and no @media (prefers-reduced-motion: reduce) rule stops it');
   return found;
 }
 
@@ -93,7 +92,7 @@ function checkFiles(files, limits) {
   if (selectors.length === 0) unmeasured.push('no rule uses backdrop-filter in these files');
   for (const selector of selectors) {
     const rules = all.filter((d) => d.selector === selector);
-    findings.push(...missingRules(rules).map((m) => `${selector}: ${m}`));
+    findings.push(...missingRules(rules).map((m) => `${selector}: ${m}`), ...motionFindings(rules, all));
     const glass = rules.filter((d) => !d.conditions.some((c) => !c.startsWith('@supports')));
     const tintValue = last(glass, (d) => /^background(-color)?$/.test(d.name));
     const inside = all.filter((d) => d.name === 'color' && !d.conditions.some((c) => !c.startsWith('@supports')) && isInside(d.selector, selector));
