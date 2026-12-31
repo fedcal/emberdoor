@@ -145,6 +145,28 @@ describe('taking a task in the app', () => {
     await pressed.run('read');
     assert.deepEqual((await pressed.run('take')).alone, []);
   });
+  const left = (id, outcome, call = outcome) => ({ outcome, writeId: `w-${id}`, by: 'rule', calls: [{ what: id, outcome: call }] });
+  test('what a rule sent is told also when it did not end well', async () => {
+    for (const outcome of ['unknown', 'refused']) {
+      const host = app({ results: { assignee: left('assignee', outcome) } });
+      await host.run('read');
+      assert.deepEqual((await host.run('take')).alone, ['assignee'], outcome);
+    }
+    const both = app({ results: { assignee: left('assignee', 'done'), state: left('state', 'unknown') } });
+    await both.run('read');
+    assert.deepEqual((await both.run('take')).alone, ['assignee', 'state']);
+    const stayed = app({ results: { assignee: left('assignee', 'not-done', 'not-sent') } });
+    await stayed.run('read');
+    assert.deepEqual((await stayed.run('take')).alone, [], 'what never left is not said to have gone');
+  });
+  test('what a rule sent is told also when it could not be kept here, and nothing else is sent', async () => {
+    for (const failing of [{ refuses: true }, { disk: true }]) {
+      const host = app({ ...failing, results: { assignee: left('assignee', 'done') } });
+      await host.run('read');
+      assert.deepEqual(await host.run('take'), { outcome: 'not-kept', done: ['assignee'], alone: ['assignee'], left: ['state'] });
+      assert.deepEqual(host.log.sent, ['assignee']);
+    }
+  });
   test('who has it is read again from the platform before anything is planned', async () => {
     const host = app({ fresh: () => ({ state: 'ok', value: task({ assignees: ['9'] }) }) });
     assert.deepEqual([(await host.run('read')).state, host.log.prepared], ['taken', []]);

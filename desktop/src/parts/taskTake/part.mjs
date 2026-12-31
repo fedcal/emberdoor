@@ -29,15 +29,17 @@ async function take(kit) {
     if (answer.outcome === 'why') { merged(kit, { answer }); return; }
     // What went without asking is told each time, also when what came after it did not go.
     const half = answer.outcome !== 'done' && answer.done?.length > 0;
-    const byRule = answer.outcome === 'done' ? 'alone' : 'half-alone';
     const said = ['done', 'cancelled', 'unknown', 'stale'].includes(answer.outcome) ? answer.outcome : 'refused';
-    const isAlone = answer.alone?.length > 0;
-    if (answer.holders === undefined) kit.say(`taskTake.said.${isAlone ? byRule : half ? 'half' : said}`);
-    else {
+    const { alone = [] } = answer;
+    if (answer.holders !== undefined) {
       // Who has it is what the notice says; that something went by rule stays said beside it.
-      if (isAlone) kit.confirm('taskTake.said.by-rule');
+      if (alone.length > 0) kit.confirm('taskTake.said.by-rule');
       sayHolders(kit, answer.holders);
-    }
+    } else if (answer.outcome !== 'done' && alone.length > 0) {
+      // It did not end well, so it is not said to be written: only that it was sent, beside how it ended.
+      kit.confirm(`taskTake.said.sent.${alone.length > 1 ? 'both' : alone[0]}`);
+      kit.say(answer.outcome === 'not-kept' ? 'error.take-not-kept' : `taskTake.said.${half ? 'half' : said}`);
+    } else kit.say(`taskTake.said.${alone.length > 0 ? 'alone' : half ? 'half' : said}`);
     // What was shown is gone on the computer's side, so it is read again; a task that moved on has no panel to read for.
     await load(kit, id, { answer });
   });

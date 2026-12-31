@@ -8,12 +8,13 @@
  *   propose(project, name, { before, next })  { outcome: 'shown', id, folder, other, creates, added, removed, lines } is the
  *                                             difference to show; or 'nothing', 'changed', 'wrong' with its `problems`, or
  *                                             'unreadable' with its `problem`
- *   confirm(project, id, say)                 { outcome, code }: 'written', 'cancelled', 'changed', 'not-shown', 'in-use',
- *                                             'no-right' or 'failed'; `code` is what the system said
+ *   confirm(project, id, say, isGood)         { outcome, code }: 'written', 'cancelled', 'changed', 'held', 'not-shown',
+ *                                             'in-use', 'no-right' or 'failed'; `code` is what the system said
  *
  * There is no way to write a text that was not shown: the new one is kept here, and `confirm` takes only the number of the
  * last difference. `say` puts the facts `{ file, creates, added, removed }` in the words of a part, and the question is asked
- * by the dialog of the system.
+ * by the dialog of the system. `isGood` may look once more, after the yes, at something that is not in the folder: with a
+ * false nothing is written, and the answer is 'held'.
  *
  * The rest is as in delivery-writer.mjs: the new file takes the place of the old one whole, and just before that the old
  * one is read again. Between the two something else could still write. A link is refused, because behind it may be a file of
@@ -134,11 +135,12 @@ export function createProjectFileWriter({ askToConfirm }, { beforeReplacing = ()
     return { outcome: 'shown', id: shown.id, folder, other, ...difference };
   }
 
-  async function confirm(project, id, say) {
+  async function confirm(project, id, say, isGood = async () => true) {
     const asked = shown;
     if (!asked || asked.id !== id || asked.project !== project) return ended('not-shown');
     if (!await isStill(asked)) return ended('changed');
     if (await askToConfirm(say(asked.facts)) !== true) return ended('cancelled');
+    if (!await isGood()) { if (shown === asked) shown = null; return ended('held'); }
     // The question may have been there for long.
     if (shown !== asked) return ended('not-shown');
     shown = null;

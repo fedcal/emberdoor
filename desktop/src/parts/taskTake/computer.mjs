@@ -190,9 +190,13 @@ async function holdersAfter(given, reader, id, expected) {
   return { holders: now.map((one) => plain(names[one] ?? one)) };
 }
 
+/** Whether a rule let it leave without the dialog, however it ended. Calls that were all not sent did not leave. */
+const wentByRule = ({ by, calls }) => by === 'rule' && !calls?.every(({ outcome }) => outcome === 'not-sent');
+
 /**
  * One change after the other; after one that is not done, nothing else is sent. `left` is what was not, `alone` what a rule
- * let go without the dialog, `holders` is of holdersAfter.
+ * let go without the dialog, `holders` is of holdersAfter. The outcome `not-kept` is only for what a rule let go: an error
+ * would take the place of telling that.
  */
 async function send(given, reader, { id, task, made }) {
   const done = [];
@@ -204,14 +208,17 @@ async function send(given, reader, { id, task, made }) {
     const moved = change.kind === 'state' ? await holderMoved(reader, id, holders) : null;
     if (moved) return stopped('refused', moved);
     const result = await given.tasks.writes.send(preview.id);
+    if (wentByRule(result)) alone.push(change.kind);
     if (result.outcome !== 'done') {
       const failed = result.calls?.find(({ outcome }) => outcome !== 'done');
       return stopped(result.outcome, { reason: failed?.reason ?? null, detail: failed?.detail ?? null, writeId: result.writeId });
     }
     done.push(change.kind);
     if (change.kind === 'assignee') holders = [change.with.to].flat();
-    if (result.by === 'rule') alone.push(change.kind);
-    await keep(given, id, AFTER[change.kind](change));
+    try { await keep(given, id, AFTER[change.kind](change)); } catch (error) {
+      if (alone.length === 0) throw error;
+      return { outcome: 'not-kept', done, alone, left: made.slice(done.length).map(({ change: next }) => next.kind) };
+    }
     if (change.kind === 'state') after = await holdersAfter(given, reader, id, holders);
   }
   return { outcome: 'done', done, alone, ...after };

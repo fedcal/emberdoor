@@ -28,7 +28,7 @@ describe('who is in the group and who approves', () => {
     assert.equal(nextApproversText(FILE, { members: ['1', '2'], approvers: ['1'] }), FILE);
   });
   test('reads the accounts of GitHub from a file, and nothing from what is not one', () => {
-    assert.deepEqual(approversIn(FILE), { members: ['1', '2'], approvers: ['1'], others: 1 });
+    assert.deepEqual(approversIn(FILE), { members: ['1', '2'], approvers: ['1'], others: 1, otherApprovers: 0 });
     assert.equal(approversIn('{ "schema": '), null);
     assert.equal(approversIn(json({ schema: 'task-rules.v1' })), null);
   });

@@ -45,11 +45,13 @@ const PIECES = [
   ...STATES,
   ['LongText', { id: 'x', text: 'abcdef', limit: 2, more: 'm', less: 'l' }],
   ['Line', { title: 't', under: 'u', end: 'e' }],
+  ['NextBand', { id: 'n', title: 't', say: 's', why: 'w', children: null }],
   ['TaskList', { label: 'l', columns: ['a', 'b'], rows, limit: 0 }],
   ['WriteReview', { id: 'w', title: 't', columns: ['a', 'b', 'c'], rows: [{ key: 'k', field: 'f', before: null, after: '' }], adds: { title: 'a', items: ['i'] }, facts: [['a', 'b']], done: 'd', unknown: 'u', blank: 'b' }],
   ['ByWhom', { id: 'b', title: 't', items: [{ key: 'a', kind: 'agent', word: 'w', say: 's' }], details: { title: 'd', pairs: [['a', 'b']] } }],
   ['Timeline', { items: [{ key: 'a', when: 'w', title: 't', text: 'x' }, { key: 'b', when: 'w', title: 't', tone: 'info', word: 'w' }], first: 1, earlier: 'e', none: 'n' }],
   ['TickList', { id: 's', label: 'l', items: [{ id: 'a', label: 'a', help: 'h', disabled: true }], chosen: ['a'] }],
+  ['TickList', { id: 'r', label: 'l', items: [{ id: 'a', label: 'a' }, { id: 'b', label: 'b' }], chosen: [], inRow: true }],
   ['Criteria', { name: 'n', points: [{ id: 'c', text: 't', how: 'h', answer: 'n' }], answers: [{ value: 'n', text: 'No', tone: 'danger', asks: true }], noteLabel: 'n' }],
   ['Progress', { label: 'l', value: 1, max: 2, say: 's' }],
 ];
