@@ -146,7 +146,11 @@ test('no report says that a standard is met', () => {
 test('the empty records are written once, and are not taken for evidence', () => {
   const root = folder({ '.emberdoor/ims/policies/mine.md': document({}) });
   const begin = () => spawnSync(process.execPath, [path.join(PLUGIN, 'scripts', 'ims-start.mjs'), '--root', root, '--json'], { encoding: 'utf8', timeout: 60_000 });
+  const dry = json(spawnSync(process.execPath, [path.join(PLUGIN, 'scripts', 'ims-start.mjs'), '--root', root, '--dry-run', '--json'], { encoding: 'utf8', timeout: 60_000 }));
+  assert.equal(dry.written, false);
+  assert.ok(!exists(root, '.emberdoor/ims/ims.json'), 'a dry run writes nothing');
   const first = json(begin()).files;
+  assert.deepEqual(first, dry.files);
   assert.ok(first.includes('.emberdoor/ims/ims.json') && first.includes('.emberdoor/runbooks/ims.md'), first.join());
   assert.ok(!exists(root, '.emberdoor/ims/policies/policy.md'), 'a policy was there');
   assert.deepEqual(json(begin()).files, []);

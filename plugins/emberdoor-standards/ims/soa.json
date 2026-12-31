@@ -1,0 +1,112 @@
+{
+  "format": "register.1",
+  "id": "soa",
+  "title": "Statement of applicability",
+  "purpose": "Which controls do we use, which do we leave out and why, and what shows each one?",
+  "boundary": "A clean check says each control is decided by somebody and each one left out has a reason. It does not say that the choice is right, or that a control works.",
+  "requirements": [
+    "ROADMAP M80"
+  ],
+  "fields": {
+    "control": {
+      "type": "text",
+      "pattern": "A\\.[5-8]\\.\\d{1,2}",
+      "about": "The number of the control, for example A.5.15.",
+      "required": true
+    },
+    "included": {
+      "type": "boolean",
+      "about": "Do we use it?",
+      "required": true
+    },
+    "because": {
+      "type": "text",
+      "about": "Why it is used or left out."
+    },
+    "state": {
+      "type": "choice",
+      "about": "How far it is.",
+      "values": [
+        "planned",
+        "partly",
+        "in-place"
+      ]
+    },
+    "evidence": {
+      "type": "list",
+      "about": "Where the evidence is: files of the project or web addresses.",
+      "of": {
+        "type": "evidence"
+      }
+    },
+    "decidedBy": {
+      "type": "person",
+      "about": "Who decided.",
+      "required": true
+    },
+    "decidedOn": {
+      "type": "date",
+      "about": "The day of the decision.",
+      "required": true,
+      "notFuture": true
+    }
+  },
+  "rules": [
+    {
+      "id": "left-out-without-reason",
+      "kind": "need",
+      "when": {
+        "included": false
+      },
+      "fields": [
+        "because"
+      ],
+      "why": "A control that is left out needs a reason."
+    },
+    {
+      "id": "state-not-said",
+      "kind": "need",
+      "when": {
+        "included": true
+      },
+      "fields": [
+        "state"
+      ],
+      "why": "Say how far it is."
+    },
+    {
+      "id": "in-place-without-evidence",
+      "kind": "need",
+      "when": {
+        "state": "in-place"
+      },
+      "fields": [
+        "evidence"
+      ],
+      "why": "Something shows that it is in place."
+    },
+    {
+      "id": "control-twice",
+      "kind": "unique",
+      "fields": [
+        "control"
+      ],
+      "why": "Two rows for one control can disagree."
+    }
+  ],
+  "example": [
+    {
+      "id": "soa-a-8-13",
+      "control": "A.8.13",
+      "included": true,
+      "because": "We keep the orders of customers",
+      "state": "in-place",
+      "evidence": [
+        ".emberdoor/registers/backups.json"
+      ],
+      "decidedBy": "Ada Example",
+      "decidedOn": "2026-11-01"
+    }
+  ],
+  "exampleOn": "2026-12-31"
+}

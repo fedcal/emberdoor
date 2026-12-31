@@ -6,10 +6,11 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { profileOf } from './adopted.mjs';
+import { excludedControls } from './annex.mjs';
 import { RULES } from './flow-rules.mjs';
 import { joined, registerState, state } from './flow-state.mjs';
 import { ELEMENTS } from './ims-elements.mjs';
-import { imsFile, readRegister } from './kernel.mjs';
+import { readRegister } from './kernel.mjs';
 import { runGit } from './safe-git.mjs';
 import { siblingPlugin } from './siblings.mjs';
 import { CATALOGUE, PLUGIN_ROOT, readJson } from './standards-catalogue.mjs';
@@ -117,13 +118,6 @@ function recordStates(project, row, reads) {
   });
 }
 
-/** The controls that the statement of applicability leaves out, with their reason. */
-export function excludedControls(project) {
-  if (!imsFile(project, 'soa')) return new Map();
-  const read = readRegister(project, 'soa', { ims: 'soa' });
-  return new Map(read.rows.filter((r) => r.included === false && r.because).map((r) => [r.control, r.because]));
-}
-
 /** What is said of one flow: its state, and one for each control that it serves. */
 export function flowState(project, row) {
   const whole = (s, controls = null) => ({ id: row.id, title: row.flow, domain: row.domain, ...s, controls: row.controls.map((c) => ({ controlId: c, state: controls?.get(c).state ?? s.state })) });
@@ -143,5 +137,6 @@ export function flowState(project, row) {
 export function withFlows(project, { catalogue = CATALOGUE } = {}) {
   const profile = profileOf(project.root);
   if (profile.why) return { why: profile.why };
-  return { ...project, catalogue, facts: profile.facts, controls: controlsOf(project.kernel), excluded: excludedControls(project) };
+  const whole = { ...project, catalogue, facts: profile.facts, controls: controlsOf(project.kernel) };
+  return { ...whole, excluded: excludedControls(whole) };
 }

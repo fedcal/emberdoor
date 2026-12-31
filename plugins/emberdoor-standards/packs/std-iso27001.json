@@ -256,6 +256,17 @@
           "source": "https://github.com/fedcal/emberdoor/blob/main/plugins/emberdoor-legal/packs/global-baseline.json",
           "sourceDate": "2026-12-25"
         }
+      ],
+      "checks": [
+        {
+          "id": "soa",
+          "kind": "script",
+          "target": "scripts/soa-build.mjs",
+          "args": [
+            "--check"
+          ],
+          "heuristic": true
+        }
       ]
     },
     {

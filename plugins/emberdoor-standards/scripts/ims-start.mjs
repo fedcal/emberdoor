@@ -11,7 +11,7 @@ import { missingFiles } from '../lib/ims-start.mjs';
 import { openProject } from '../lib/kernel.mjs';
 
 export async function run(argv) {
-  const args = readArgs(argv, { allow: ['--dry-run'] });
+  const args = readArgs(argv, { flags: ['--dry-run'] });
   if (args.paths.length) args.problems.push(`${args.paths[0]} is not expected`);
   if (args.problems.length) throw new Error(args.problems.join('; '));
   const project = await openProject({ root: args.root });

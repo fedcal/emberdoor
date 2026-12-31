@@ -1,0 +1,41 @@
+{
+  "format": "register.1",
+  "id": "annex-controls",
+  "title": "The controls of Annex A, as numbers",
+  "purpose": "Which control numbers does Annex A of your own copy of ISO/IEC 27001 list?",
+  "boundary": "Emberdoor does not hold the list, because the text is sold. Write the numbers only, from your copy, and never the titles or the text.",
+  "requirements": [
+    "ROADMAP M80"
+  ],
+  "fields": {
+    "control": {
+      "type": "text",
+      "pattern": "A\\.[5-8]\\.\\d{1,2}",
+      "about": "The number, for example A.5.1.",
+      "required": true
+    },
+    "edition": {
+      "type": "text",
+      "about": "The edition of your copy, for example 2022.",
+      "required": true
+    }
+  },
+  "rules": [
+    {
+      "id": "control-twice",
+      "kind": "unique",
+      "fields": [
+        "control"
+      ],
+      "why": "A number is there once."
+    }
+  ],
+  "example": [
+    {
+      "id": "a-5-1",
+      "control": "A.5.1",
+      "edition": "2022"
+    }
+  ],
+  "exampleOn": "2026-12-31"
+}
