@@ -84,6 +84,16 @@ describe('classifyTool', () => {
     assert.equal(cls('mcp__acme'), 'outward');
   });
 
+  test('a tool that can start any workflow is irreversible, and one that stops or reads a run is not', () => {
+    for (const op of ['actions_run_trigger', 'run_workflow', 'trigger_workflow', 'rerun_workflow_run', 'rerun_failed_jobs', 'create_pipeline', 'retryJob', 'workflow_dispatch', 'executeDestructive']) assert.equal(cls(`mcp__github__${op}`), 'irreversible', op);
+    assert.equal(classifyTool('mcp__github__run_workflow', table()).basis, 'starts-work');
+    for (const op of ['cancel_workflow_run', 'create_issue', 'run_report', 'actions_get']) assert.equal(cls(`mcp__github__${op}`), 'outward', op);
+    for (const op of ['get_workflow_run', 'list_workflow_runs']) assert.equal(cls(`mcp__github__${op}`), 'read', op);
+    const odd = structuredClone(table());
+    odd.operations.irreversible.startsWork = { what: ['job'] };
+    assert.match(validateOutwardTools(odd).join(), /startsWork/);
+  });
+
   test('a read verb counts only in first position, and decides unless a second verb is chained', () => {
     assert.equal(cls('mcp__acme__search_threads'), 'read');
     assert.equal(cls('mcp__play__get_release'), 'read');

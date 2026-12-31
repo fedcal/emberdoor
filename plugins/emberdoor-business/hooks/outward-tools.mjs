@@ -51,6 +51,8 @@ export function validateOutwardTools(t) {
   if (!words(ops.irreversible?.anyWord)) problems.push('operations.irreversible.anyWord must be an array of words');
   if (!words(ops.outward?.anyWord)) problems.push('operations.outward.anyWord must be an array of words');
   if (!words(ops.read?.firstWord)) problems.push('operations.read.firstWord must be an array of words');
+  const starts = ops.irreversible?.startsWork;
+  if (starts !== undefined && !(isObj(starts) && ['what', 'verb', 'verbBefore'].every((k) => words(starts[k])))) problems.push('operations.irreversible.startsWork needs "what", "verb" and "verbBefore", each an array of words');
   for (const [i, a] of (Array.isArray(t.actions) ? t.actions : []).entries()) {
     if (!isObj(a) || typeof a.operation !== 'string' || !a.operation || !GATED.has(a.class)) {
       problems.push(`actions[${i}] needs an "operation" and a "class" of outward or irreversible`);
@@ -133,9 +135,19 @@ export function compileToolClasses(toolClasses) {
 }
 
 /**
+ * True when the words say that the tool starts a workflow, a pipeline or a job: such a run can deploy to production, and the
+ * name does not say which one it starts. `verbBefore` holds the verbs that are also nouns (`cancel_workflow_run` starts nothing).
+ */
+function startsWork(ws, starts) {
+  if (!starts) return false;
+  const what = ws.findIndex((w) => words(starts.what).includes(w));
+  return what >= 0 && (ws.some((w) => words(starts.verb).includes(w)) || ws.slice(0, what).some((w) => words(starts.verbBefore).includes(w)));
+}
+
+/**
  * Classify one tool name. Returns null for a non-connector name, else
  * { class, server, operation, gated, basis } where `basis` says which rule decided:
- * `config`, `server`, `action`, `irreversible-word`, `outward-word`, `read-word`, `default` or `no-table`.
+ * `config`, `server`, `action`, `irreversible-word`, `starts-work`, `outward-word`, `read-word`, `default` or `no-table`.
  * A project override is consulted first, so a project can demote a default; among several
  * overrides the most severe wins.
  *
@@ -171,6 +183,7 @@ export function classifyTool(name, table, overrides = []) {
   // the name chains a second verb with `and`/`or` (`get_or_create_customer`), which is judged whole.
   if (ws.length && words(ops.read.firstWord).includes(ws[0]) && !ws.some((w) => CHAINS.has(w))) return result('read', 'read-word');
   if (ws.some((w) => words(ops.irreversible.anyWord).includes(w))) return result('irreversible', 'irreversible-word');
+  if (startsWork(ws, ops.irreversible.startsWork)) return result('irreversible', 'starts-work');
   if (ws.some((w) => words(ops.outward.anyWord).includes(w))) return result('outward', 'outward-word');
   return result(table.default, 'default');
 }

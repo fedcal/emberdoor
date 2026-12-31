@@ -2,7 +2,7 @@
   "_README": "Connector tiers (ROADMAP M17, section 4.10): which MCP tool names are Tier 1 reads and which are Tier 2 outward or irreversible actions. Data, not code: lib/outward-tools.mjs reads it, the PreToolUse mcp__ gate (hooks/connector-gate.mjs) asks before every outward or irreversible call, and emberdoor-business hooks/action-ledger.mjs writes one row for each such call that runs. emberdoor-business ships a byte-identical copy in plugins/emberdoor-business/data/ because a plugin may be installed without its siblings; plugins/emberdoor-core/test/outward-tools.test.mjs fails when the two differ. A name is split into mcp__<server>__<operation>; the operation is cut into lower-case words on _, -, . and camelCase. An operation led by a read verb is a read (get_message, get_release: later words are nouns) unless it chains a second verb with and/or/then; otherwise the most severe class any word matches wins, and a name nothing matches is outward: an unknown connector tool is gated, never waved through.",
   "schema": "outward-tools.v1",
   "source": "ROADMAP.md section 4.10 (create, update, delete, send, post, publish, pay, refund, transfer) and section 4.13 (irreversible store releases and submissions); maintainer brief 2026-12-05",
-  "checkedOn": "2026-12-05",
+  "checkedOn": "2026-12-31",
   "default": "outward",
   "_defaultWhy": "An unclassified mcp__ tool is treated as outward. A gate that lets an unknown name through is a gate a new connector bypasses on its first day; a false ask costs one confirmation, a false read costs an unconfirmed send.",
   "classes": {
@@ -37,8 +37,14 @@
         "delete", "destroy", "purge", "drop", "wipe", "erase",
         "pay", "payout", "refund", "transfer", "charge", "capture", "withdraw",
         "publish", "release", "deploy", "rollout", "promote", "submit",
-        "revoke", "terminate"
+        "revoke", "terminate", "destructive"
       ],
+      "startsWork": {
+        "what": ["workflow", "workflows", "pipeline", "pipelines", "job", "jobs", "actions"],
+        "verb": ["trigger", "rerun", "retry", "dispatch", "replay"],
+        "verbBefore": ["run", "start", "play", "execute", "create"],
+        "why": "REQ-DELIV-014: a tool that can start any workflow can start the one that deploys to production, and its name does not say which it starts. actions_run_trigger is the tool of GitHub's own MCP server (github.com/github/github-mcp-server, README, seen in a search on 2026-12-31). A verb of verbBefore counts only in front of the thing, because it can be a noun after it: cancel_workflow_run starts nothing"
+      },
       "why": "money movement, deletion and publication cannot be taken back; section 4.13 puts a Play release, a staged rollout change, an App Store review submission and a version release here"
     },
     "outward": {

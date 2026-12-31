@@ -47,6 +47,10 @@
  * command that runs it ESCALATES under the gate id `person-decision`, with the question and the
  * chosen answer in the reason (lib/decide-call.mjs). No override and no enforcement level softens
  * it, and it is asked together with a protected write in the same command, never instead of it.
+ *
+ * What others see (REQ-DELIV-014). A command that runs `emberdoor delivery setup --apply`, or a deploy command
+ * that the project's delivery file names, ESCALATES under the gate id `outward-command`, with the name of what it
+ * does (lib/outward-call.mjs). Without a session that can answer, Claude Code turns the question into a denial.
  */
 import {
   readGateInput, failClosedOnCrash, setGateCwd, toolInputOf, payloadCwd, failClosed, gatePolicy, projectRoot, policyOverride, decide, noOpinion, recordMetric, idText,
@@ -64,6 +68,7 @@ import { commandRulesText } from '../lib/heredoc-data.mjs';
 import { startBudget, step } from '../lib/judge-budget.mjs';
 import { everyCommand, onlyPrints } from '../lib/run-options.mjs';
 import { decideCall, decideReason } from '../lib/decide-call.mjs';
+import { deploysOf, outwardCalls, outwardReason } from '../lib/outward-call.mjs';
 import { onlyCommits } from '../lib/only-reads.mjs';
 
 // bash executes `r\m -rf x` as `rm -rf x`, so the escapes come out before anything matches.
@@ -416,9 +421,18 @@ function personQuestion() {
   return { gate: 'person-decision', why: decideReason(call, root), wayOut: 'This rule has no override: only the person can answer.' };
 }
 
+/** What this command would do that others see, or null. An override suspends it, as it does a protected path. */
+function outwardQuestion() {
+  if (mentionOnly) return null;
+  const calls = outwardCalls(texts, deploysOf([root, stateRoot]));
+  if (!calls.length || policyOverride(policy, 'outward-command')) return null;
+  recordMetric(root, { kind: 'gate_escalated', gate: 'outward-command', tool, ...skillFields });
+  return { gate: 'outward-command', why: outwardReason(calls), wayOut: overrideHint('outward-command') };
+}
+
 /** Everything a person must be asked about this command, in one question; ends the run when there is something. */
 function escalate(first = null) {
-  const questions = [personQuestion(), protectedQuestion()].filter(Boolean);
+  const questions = [personQuestion(), outwardQuestion(), protectedQuestion()].filter(Boolean);
   const asked = questions.map((q) => `Emberdoor gate \`${q.gate}\`: ${q.why}`);
   if (first) asked.unshift(first);
   if (!asked.length) return;
