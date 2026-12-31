@@ -1,5 +1,5 @@
 /**
- * A command that can move, heat or switch something is always asked (ROADMAP M132, REQ-CONS-IND-012).
+ * The listed commands that can move, heat or switch something are asked every time (ROADMAP M132, REQ-CONS-IND-012).
  *
  *   actuationQuestion({ policy, texts })   { decision: 'ask' | 'deny', family, why } or null
  *   commandReaches(root, command)          every match in a command that the project's own configuration starts

@@ -72,17 +72,20 @@ sistemato, **2** che qualcosa non si è potuto leggere. Uno 0 non è un'approvaz
 ## Segui un pericolo fino alla sua prova
 
 `emberdoor.mjs industry hazards` controlla che ogni pericolo abbia una misura, ogni misura un test che esiste, e ogni
-rischio che resta una persona che lo ha accettato. `emberdoor.mjs industry lifecycle` fa lo stesso dal requisito al test
+rischio che resta una persona che lo ha accettato. Con un pacchetto per le macchine segnala anche un livello di
+sicurezza o un tempo di arresto che nessuno ha deciso, nei file dei pericoli, nei requisiti, nel README e in `docs/`. `emberdoor.mjs industry lifecycle` fa lo stesso dal requisito al test
 e al rilascio.
 
 ## Le tre regole che porta
 
-- [physical-actuation](/it/reference/gates/physical-actuation/): per un comando che può raggiungere una macchina viene
-  sempre chiesta conferma.
+- [physical-actuation](/it/reference/gates/physical-actuation/): chiede conferma ogni volta per i programmi in
+  elenco che possono raggiungere una macchina. Un programma che non è in elenco, o avviato da uno script, passa senza
+  domanda: aggiungi i tuoi in `industry.actuationCommands`.
 - [protected-data-path](/it/reference/gates/protected-data-path/): le cartelle che dichiari come dati personali reali non
-  vengono lette nella conversazione.
-- [open-decision](/it/reference/gates/open-decision/): per un rilascio viene chiesta conferma finché è aperta una domanda che
-  lo trattiene.
+  vengono lette nella conversazione da una lettura, una ricerca o un comando di shell che conosce. Un programma che apre
+  il file da solo non si vede.
+- [open-decision](/it/reference/gates/open-decision/): chiede conferma per i comandi di rilascio in elenco finché
+  è aperta una domanda che trattiene il rilascio. Un rilascio fatto da una pagina web o da una pipeline non si vede.
 
 Stanno in `emberdoor-core`, quindi spegnere questo plugin non ne toglie nessuna.
 

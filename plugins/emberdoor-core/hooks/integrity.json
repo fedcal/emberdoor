@@ -22,7 +22,7 @@
     "hooks/track-read.mjs": "547e3195924ed0c74e047fa0cbc07b1ffa0d364eb86a4ea4d7d95e500ab006de",
     "hooks/validate-contract.mjs": "9d6f8bb1c8bf506cc449d435fee438b9f3ff93c484b4ad2b9a1598261279885d",
     "lib/actuation-words.mjs": "4d4d0eaa444119a3a752f111d1572db6118ab853f21a9c68938fc0d6ceb79d0a",
-    "lib/actuation.mjs": "1d147590aa3dfb02a0aeac8ba127821b569e748cd0fbf5ebafb69b41fb53b92d",
+    "lib/actuation.mjs": "f1da5a7cf3b5e9578ddf8cce26ef7891918df1e4d3eb5dd976c02164db551326",
     "lib/agent-reports.mjs": "a91280d801dd3a91ccf77917981de9cbb36c1d3b921dfe66a79857199b55b6be",
     "lib/check-kinds.mjs": "f8760e44d35f6849538e615db4c7c198b7927570a90677eafff31cef793ead2d",
     "lib/checks.mjs": "e9744f64db62f59db5edfd042c59e15e0bff97bd2e83a9fcb30dbeda75639a92",

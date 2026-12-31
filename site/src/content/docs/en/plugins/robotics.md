@@ -1,6 +1,6 @@
 ---
 title: emberdoor-robotics
-description: "For robot software and firmware: package checks, a simulation gate and a use case followed through four steps. It moves nothing."
+description: "For robot software and firmware: package checks, a simulation gate and a use case followed through four steps. It has no command to move a machine."
 sidebar:
   order: 33
 last_reviewed: "2026-12-31"
@@ -10,8 +10,9 @@ last_reviewed: "2026-12-31"
 want to know whether a robot use case is ready for its next step.
 
 :::caution[It certifies nothing]
-It never certifies that a machine is safe, never states a performance level or a conformity, and never moves a machine
-without a person's answer. A passing simulation says nothing about the hardware.
+It never certifies that a machine is safe, and never states a performance level or a conformity. A person is asked
+before the [listed programs](/en/reference/gates/physical-actuation/) that can reach a machine; a program that is not on
+the list, or one that a script starts, passes unasked. A passing simulation says nothing about the hardware.
 :::
 
 Every command ends the same way: **0** nothing to settle, **1** something to look at, **2** could not be measured.
@@ -42,8 +43,11 @@ Say how you simulate, in `.emberdoor/config.json`:
 } }
 ```
 
-`emberdoor.mjs robotics simulate` runs it and records what passed. After that, when a command that can reach a machine is
-[asked](/en/reference/gates/physical-actuation/), the question says whether the result still covers your control code, and
+`emberdoor.mjs robotics simulate` runs it and records what passed. It starts your command, so what that command does is
+yours to know: it refuses the listed programs that write to a board, a bus or a port, asks a person first when the
+command launches a robot graph, and cannot see into a script such as `./run-sim.sh`.
+
+After that, when a listed command is [asked](/en/reference/gates/physical-actuation/), the question says whether the result still covers your control code, and
 names the files that changed.
 
 ## Firmware
@@ -64,5 +68,6 @@ later step is never ready while an earlier one is open. This command needs the r
 
 ## What it does not do
 
-It ships no simulator and no analysis tool. It starts no node, flashes no board and proposes no speed, force or stop time. Its source
+It ships no simulator and no analysis tool. It has no command of its own that starts a node or flashes a board, and it
+proposes no speed, force or stop time. The commands you configure for simulation and analysis are yours. Its source
 checks are places to look at: a limit can sit in another file.

@@ -147,7 +147,7 @@ Non c'è nemmeno per qualunque altro settore non nominato qui sopra. Senza pacch
 aspetta il tuo settore, e non te lo dice da solo.
 
 Che cosa i pacchetti non coprono: le regole sanitarie degli Stati Uniti (HIPAA), oltre a tre controlli; le
-regole sulla promozione di medicinali e dispositivi; il diritto aeronautico, perché nessuna fonte si è potuta leggere.
+regole sulla promozione di medicinali e dispositivi; il diritto aeronautico: i testi europei si possono leggere, ma nessun controllo li usa ancora.
 Diverse edizioni di norme sono registrate come sconosciute, perché l'editore ha rifiutato la pagina.
 
 ## Che cosa il gate di completamento non dimostra
@@ -344,7 +344,8 @@ loro agenti di ruolo.
 - **Settori** (`emberdoor-industry`). Non dice mai che un prodotto è sicuro, valido, conforme o autorizzato,
   non decide mai come lo chiama la legge, e non risponde mai a una domanda che spetta a una persona.
 - **Robotica** (`emberdoor-robotics`). Non certifica mai che una macchina è sicura, non dichiara mai un livello di
-  prestazione o una conformità, e non muove mai una macchina senza la risposta di una persona.
+  prestazione o una conformità. A una persona viene chiesta conferma prima dei programmi in elenco che possono raggiungere
+  una macchina; un programma che non è in elenco, o avviato da uno script, passa senza domanda.
 
 Queste righe sono istruzioni date agli agenti, non un gate, quindi il risultato va comunque controllato da una persona.
 

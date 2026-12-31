@@ -8,8 +8,8 @@
     "it": "Recupera solo i fatti che corrispondono al prompt e segnala il runbook il cui trigger corrisponde; basato su parole chiave e offline."
   },
   "guard-bash.mjs": {
-    "en": "Blocks the commands that destroy work or history; every block names its rule and the documented way out. Asks before a command that can reach a machine, at every enforcement level, and before a release while a decision of a chosen industry pack is open.",
-    "it": "Blocca i comandi che distruggono lavoro o storia; ogni blocco nomina la regola e la via d'uscita documentata. Chiede conferma prima di un comando che può raggiungere una macchina, a ogni livello di enforcement, e prima di un rilascio finché è aperta una decisione di un pacchetto di settore scelto."
+    "en": "Blocks the commands that destroy work or history; every block names its rule and the documented way out. Asks before the listed commands that can reach a machine, at every enforcement level, and before the listed release commands while a decision of a chosen industry pack is open.",
+    "it": "Blocca i comandi che distruggono lavoro o storia; ogni blocco nomina la regola e la via d'uscita documentata. Chiede conferma prima dei comandi in elenco che possono raggiungere una macchina, a ogni livello di enforcement, e prima dei comandi di rilascio in elenco finché è aperta una decisione di un pacchetto di settore scelto."
   },
   "guard-write.mjs": {
     "en": "Three gates on writes: denies credentials written into tracked files, asks before protected paths, asks on the first write to an existing file this session never read.",

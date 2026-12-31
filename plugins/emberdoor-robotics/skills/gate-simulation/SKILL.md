@@ -31,12 +31,14 @@ license: Apache-2.0
 | 1 | One failed or was skipped, some did not run, or there were 0 scenarios. |
 | 2 | Not measured: a setting is missing (it is named), the command did not run, or it wrote no result. |
 
-It writes `check-result.v1` and a `handoff.v2` for `emberdoor-industry`. Later, when a command that can reach a machine is
+It writes `check-result.v1` and a `handoff.v2` for `emberdoor-industry`. Later, when a listed command that can reach a machine is
 asked, the question says whether this result is still current and names the files that changed.
 
 ## What this does not do
 
-It writes no scenario and judges none. It refuses a simulation command that writes to a board. A result says what a
+It writes no scenario and judges none. It refuses a simulation command that holds a listed program that writes to a board,
+a bus or a port, and the gate asks for the listed programs that launch a robot graph. A program that is not on the list,
+or one inside a script, passes: read the command before you run it. A result says what a
 simulator printed, never how the machine behaves.
 
 The command comes from `emberdoor-core` and is on PATH as `emberdoor.mjs`. If it does not know `robotics`, or says

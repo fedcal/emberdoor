@@ -72,15 +72,19 @@ question to ask. **0** means that every record is there and nothing in it needs 
 ## Follow a hazard to its test
 
 `emberdoor.mjs industry hazards` checks that each hazard has a control, each control a test that exists, and each risk
-that is left a person who accepted it. `emberdoor.mjs industry lifecycle` does the same from requirement to test and
-release.
+that is left a person who accepted it. With a pack for machines it also reports a safety level or a stop time that nobody
+decided, in the hazard files, the requirements, the README and `docs/`. `emberdoor.mjs industry lifecycle` does the same
+from requirement to test and release.
 
 ## Three rules it brings
 
-- [physical-actuation](/en/reference/gates/physical-actuation/): a command that can reach a machine is always asked.
+- [physical-actuation](/en/reference/gates/physical-actuation/): it asks for the listed programs that can reach a machine,
+  every time. A program that is not on the list, or one that a script starts, passes unasked: add yours in
+  `industry.actuationCommands`.
 - [protected-data-path](/en/reference/gates/protected-data-path/): folders you declare as real personal data are not read
-  into the conversation.
-- [open-decision](/en/reference/gates/open-decision/): a release is asked while a question that holds it is open.
+  into the conversation by a read, a search or a shell command it knows. A program that opens the file by itself is not seen.
+- [open-decision](/en/reference/gates/open-decision/): it asks before the listed release commands while a question that
+  holds the release is open. A release made on a web page or by a pipeline is not seen.
 
 They live in `emberdoor-core`, so switching this plugin off removes none of them.
 

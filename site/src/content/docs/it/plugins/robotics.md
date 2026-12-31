@@ -1,6 +1,6 @@
 ---
 title: emberdoor-robotics
-description: "Per il software dei robot e il firmware: controlli sui pacchetti, un gate di simulazione e un caso d'uso seguito in quattro passi. Non muove nulla."
+description: "Per il software dei robot e il firmware: controlli sui pacchetti, un gate di simulazione e un caso d'uso seguito in quattro passi. Non ha comandi per muovere una macchina."
 sidebar:
   order: 33
 last_reviewed: "2026-12-31"
@@ -10,8 +10,9 @@ last_reviewed: "2026-12-31"
 vuoi sapere se un caso d'uso per un robot è pronto per il passo successivo.
 
 :::caution[Non certifica nulla]
-Non certifica mai che una macchina è sicura, non dichiara mai un livello di prestazione o una conformità, e non muove mai una
-macchina senza la risposta di una persona. Una simulazione superata non dice nulla sull'hardware.
+Non certifica mai che una macchina è sicura, e non dichiara mai un livello di prestazione o una conformità. A una persona
+viene chiesta conferma prima dei [programmi in elenco](/it/reference/gates/physical-actuation/) che possono raggiungere una
+macchina; un programma che non è in elenco, o avviato da uno script, passa senza domanda. Una simulazione superata non dice nulla sull'hardware.
 :::
 
 Ogni comando finisce allo stesso modo: **0** niente da sistemare, **1** qualcosa da guardare, **2** non si è potuto misurare.
@@ -42,8 +43,11 @@ Di' come fai la simulazione, in `.emberdoor/config.json`:
 } }
 ```
 
-`emberdoor.mjs robotics simulate` la esegue e registra che cosa è passato. Da quel momento, quando per un comando che può raggiungere una
-macchina viene [chiesta conferma](/it/reference/gates/physical-actuation/), la domanda dice se il risultato copre ancora il codice di
+`emberdoor.mjs robotics simulate` la esegue e registra che cosa è passato. Avvia il tuo comando, quindi che
+cosa fa quel comando lo sai tu: rifiuta i programmi in elenco che scrivono su una scheda, un bus o una porta, chiede prima
+a una persona quando il comando avvia il programma di un robot, e non vede dentro uno script come `./run-sim.sh`.
+
+Da quel momento, quando per un comando in elenco viene [chiesta conferma](/it/reference/gates/physical-actuation/), la domanda dice se il risultato copre ancora il codice di
 controllo e nomina i file cambiati.
 
 ## Firmware
@@ -64,5 +68,5 @@ Un passo non è mai pronto finché uno precedente è aperto. Questo comando ha b
 
 ## Che cosa non fa
 
-Non contiene un simulatore né uno strumento di analisi. Non avvia nodi, non scrive su schede e non propone velocità, forze o tempi di
-arresto. I suoi controlli sul codice indicano punti da guardare: un limite può stare in un altro file.
+Non contiene un simulatore né uno strumento di analisi. Non ha comandi propri che avviano un nodo o scrivono su una
+scheda, e non propone velocità, forze o tempi di arresto. I comandi che configuri per la simulazione e l'analisi sono tuoi. I suoi controlli sul codice indicano punti da guardare: un limite può stare in un altro file.

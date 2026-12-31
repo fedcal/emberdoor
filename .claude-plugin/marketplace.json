@@ -404,7 +404,7 @@
     {
       "name": "emberdoor-robotics",
       "source": "./plugins/emberdoor-robotics",
-      "description": "[incubating] Robot software and firmware: package and workspace checks, a simulation gate and a use case assessed in four steps. It moves nothing.",
+      "description": "[incubating] Robot software and firmware: package and workspace checks, a simulation gate and a use case assessed in four steps. It has no command to move a machine.",
       "category": "development",
       "tags": [
         "robotics",

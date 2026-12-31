@@ -144,7 +144,7 @@ For any other industry not named above there is none either. With no pack, Ember
 field expects, and it does not say so on its own.
 
 What the packs do not cover: United States healthcare rules (HIPAA), beyond three controls; the rules on
-promoting medicines and devices; aviation law, because no source could be read. Several editions of standards
+promoting medicines and devices; aviation law, whose European texts can be read but which no control uses yet. Several editions of standards
 are recorded as unknown, because their publisher refused the page.
 
 ## What the completion gate does not prove
@@ -326,7 +326,8 @@ agents are all in place.
 - **Industry** (`emberdoor-industry`). It never says that a product is safe, valid, compliant or cleared,
   never decides what the law calls it, and never answers a question that belongs to a person.
 - **Robotics** (`emberdoor-robotics`). It never certifies that a machine is safe, never states a performance
-  level or a conformity, and never moves a machine without a person's answer.
+  level or a conformity. A person is asked before the listed programs that can reach a machine; a program that is not on
+  the list, or one that a script starts, passes unasked.
 
 These lines are instructions given to the agents, not a gate, so a person still checks the output.
 

@@ -29,7 +29,7 @@ license: Apache-2.0
 
 ## What this does not do
 
-It starts no node and moves nothing. It sees source files, not how the robot behaves, and it does not say that a
+It reads source files and starts no node. It sees source files, not how the robot behaves, and it does not say that a
 package is safe.
 
 The command comes from `emberdoor-core` and is on PATH as `emberdoor.mjs`. If it does not know `robotics`, or says
