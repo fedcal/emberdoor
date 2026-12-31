@@ -1,6 +1,7 @@
 /**
  * The words of the card and of the two pages of Jira, of the questions of the system and of the log. The Italian ones are those of the
- * approved drawings (B-01, E-48, E-49). **The English ones are proposed**: nobody has approved them yet.
+ * approved drawings (B-01, E-48, E-49). **The English ones are proposed**, and so are the Italian ones for what was not drawn: nobody
+ * has approved them yet.
  */
 export default {
   en: {
@@ -45,7 +46,7 @@ export default {
     'jira.card.connected.do': 'Open Jira',
     'jira.card.connected.name': 'Open Jira: account and permissions',
     'jira.card.unchecked.do': 'Check now',
-    'jira.card.unchecked.name': 'Check Jira now',
+    'jira.card.unchecked.name': 'Check now: Jira',
     'jira.card.trouble.do': 'See what to do',
     'jira.card.absent.do': 'Open the configuration',
     'jira.card.file': 'In the project’s file',
@@ -139,7 +140,7 @@ export default {
     'jira.no-site.badge': 'The site is missing',
     'jira.no-site.why': 'The project’s file says that the tasks are on Jira, but not on which site. The app uses only the site written there, so a key cannot end up elsewhere.',
     'jira.no-site.do': 'Write the site in the configuration',
-    'jira.no-site.file': 'The file is {file}. A site has the form nome.atlassian.net.',
+    'jira.no-site.file': 'The file is {file}. A site has the form name.atlassian.net.',
     'jira.no-project.title': 'The project of Jira is needed first',
     'jira.no-project.badge': 'The project is missing',
     'jira.no-project.why': 'The project’s file says on which site the tasks are, but not in which project of Jira. The app asks only about the project written there.',

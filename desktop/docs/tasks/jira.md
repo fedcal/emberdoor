@@ -11,7 +11,7 @@ The key is one **without scopes**: one with scopes needs a `cloudId`, which the 
 
 ## The page that connects it
 
-Screens E-48 (connecting) and E-49 (connected) are one page, `src/parts/jira/`, reached from the card of Jira among the connections (B-01, `src/parts/connect/linked-card.jsx`). The Italian words are those of the approved drawing. The English ones are proposed.
+Screens E-48 (connecting) and E-49 (connected) are one page, `src/parts/jira/`, reached from the card of Jira among the connections (B-01, `src/parts/connect/linked-card.jsx`). The Italian words are those of the approved drawing, except for what it does not show: a project that is not named, a check that was not finished, some words of the card and of the line below. Those, and all the English ones, are proposed.
 
 - **Nothing is asked of Jira until a press.** To open the app, the card or the page only reads what is known here (`jira.read`). `jira.check` asks once, can be stopped (`jira.stop`), and at most ten times in a minute.
 - **What looks like the key itself** leaves the field at once (`typedInto` in `src/core/tasks/jira-link.mjs`). It gets into no state of the window and no command, so into no file and no log. The computer's side refuses it again. It is a help, not a proof: a key of a form that nobody knows, shorter than 60 characters, would be taken for a name, and be looked for as one.
