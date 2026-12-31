@@ -53,16 +53,35 @@ describe('CW1: the installed next against the advisories', () => {
   test('in a range is 1, outside is 0, no lockfile is 2', () => {
     const vulnerable = script('next-advisories', app(lock({ next: '16.0.0' })));
     assert.deepEqual([vulnerable.status, vulnerable.findings[0].severity], [1, 'critical']);
-    assert.match(vulnerable.findings[0].text, /GHSA-9qr9/);
-    const fixed = script('next-advisories', app(lock({ next: '16.0.7' })));
+    assert.match(vulnerable.findings.map((f) => f.text).join('\n'), /GHSA-9qr9/);
+    const fixed = script('next-advisories', app(lock({ next: '16.4.1' })));
     assert.deepEqual([fixed.status, fixed.heuristic], [0, true]);
     assert.equal(script('next-advisories', app()).status, 2);
   });
   test('pnpm and yarn lockfiles are read, and expired data cannot clear a version', () => {
     assert.equal(script('next-advisories', app({ 'pnpm-lock.yaml': "packages:\n\n  next@14.2.0:\n    resolution: {}\n" })).status, 1);
     assert.equal(script('next-advisories', app({ 'yarn.lock': '"next@^15.0.0":\n  version "15.2.1"\n' })).status, 1);
-    assert.equal(script('next-advisories', app(lock({ next: '16.0.7' })), '2099-01-01').status, 2);
+    assert.equal(script('next-advisories', app(lock({ next: '16.4.1' })), '2099-01-01').status, 2);
     assert.equal(script('next-advisories', app(lock({ next: '16.0.0' })), '2099-01-01').status, 1);
+  });
+  // Critical advisories of the GitHub Advisory Database, each with a version it covers.
+  const CRITICAL = { 'GHSA-xqc2-xf4c-x3h3': ['react-server-dom-webpack', '19.2.8'], 'GHSA-2464-fhr4-w9xw': ['next', '15.5.27'], 'GHSA-673q-mjm6-r5xr': ['next', '16.4.0'],
+    'GHSA-vcvr-r3jv-pc5j': ['next', '16.2.0'], 'GHSA-2xp9-vwfh-vxw4': ['next', '14.2.35'], 'GHSA-p293-qw3h-jr36': ['next', '16.3.0'] };
+  for (const [id, [name, version]] of Object.entries(CRITICAL)) {
+    test(`${id}: ${name} ${version} is a critical finding`, () => {
+      const r = script(name === 'next' ? 'next-advisories' : 'rsc-advisory', app(lock({ [name]: version })));
+      assert.equal(r.status, 1, JSON.stringify(r));
+      assert.ok(r.findings.some((f) => f.severity === 'critical' && f.text.includes(id)), JSON.stringify(r.findings));
+    });
+  }
+  test('the newest releases of both lines are outside every range of the table', () => {
+    for (const next of ['15.5.28', '16.4.1']) assert.equal(script('next-advisories', app(lock({ next }))).status, 0, next);
+    assert.equal(script('rsc-advisory', app(lock({ 'react-server-dom-parcel': '19.3.1' }))).status, 0);
+  });
+  test('a range holds its first affected version and not its first fixed one', () => {
+    assert.ok(inRanges('15.0.0', [['15.0.0', '15.0.5']]));
+    assert.ok(!inRanges('14.9.9', [['15.0.0', '15.0.5']]));
+    assert.equal(script('rsc-advisory', app(lock({ 'react-server-dom-webpack': '19.0.0' }))).status, 1);
   });
   test('a canary below the floor is in the range', () => {
     assert.ok(inRanges('15.0.0', [['15.0.0-canary.1', '15.0.5']]));
@@ -73,7 +92,7 @@ describe('CW1: the installed next against the advisories', () => {
 
 describe('CW2: React Server Components packages', () => {
   test('0, 1 and 2', () => {
-    assert.deepEqual(codes('rsc-advisory', app(lock({ 'react-server-dom-webpack': '19.2.1' })), app(lock({ 'react-server-dom-turbopack': '19.1.1' })), app()), [0, 1, 2]);
+    assert.deepEqual(codes('rsc-advisory', app(lock({ 'react-server-dom-webpack': '19.2.9' })), app(lock({ 'react-server-dom-turbopack': '19.1.1' })), app()), [0, 1, 2]);
   });
 });
 
@@ -192,7 +211,7 @@ describe('CW21 and CW22: routes and images', () => {
 
 describe('a row that reads code by its text is never a pass', () => {
   const clean = app({
-    ...lock({ next: '16.0.7', 'react-server-dom-webpack': '19.2.1' }),
+    ...lock({ next: '16.4.1', 'react-server-dom-webpack': '19.2.9' }),
     'app/page.tsx': "import Image from 'next/image';\nexport default () => <Image alt=\"\" src=\"/a.png\" />;\n",
   });
   test('each heuristic item of a clean project is review', () => {

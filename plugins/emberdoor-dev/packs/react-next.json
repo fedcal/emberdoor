@@ -15,7 +15,7 @@
       "reads an empty result of a check that reads code by its text as a pass"
     ],
     "notCovered": [
-      "Advisories other than the three in references/react-advisories.json",
+      "Medium and low advisories, those published after the date in references/react-advisories.json, and those of other packages",
       "The copy of React Server Components that Next.js carries inside itself: its advisories are matched on the version of next",
       "Caching and hydration: no rule was read for them",
       "Server Functions declared inside another function, and functions built by wrappers",
@@ -115,9 +115,9 @@
         "failureMode": "A published attack bypasses authorization or runs code on the server.",
         "remedy": "Upgrade next to a fixed release of its line and commit the lockfile.",
         "source": {
-          "title": "Authorization Bypass in Next.js Middleware, GHSA",
-          "url": "https://github.com/advisories/GHSA-f82v-jwr5-mffw",
-          "checkedOn": "2026-12-25"
+          "title": "GitHub Advisory Database, the advisories of next",
+          "url": "https://github.com/advisories?query=ecosystem%3Anpm+next",
+          "checkedOn": "2026-12-31"
         },
         "heuristic": true
       },
@@ -139,9 +139,9 @@
         "failureMode": "An unauthenticated request runs code on the server.",
         "remedy": "Upgrade the react-server-dom package to a fixed release and commit the lockfile.",
         "source": {
-          "title": "React Server Components are Vulnerable to RCE, GHSA",
-          "url": "https://github.com/advisories/GHSA-fv66-9v8q-g76r",
-          "checkedOn": "2026-12-25"
+          "title": "Unauthenticated Remote Code Execution in React Server Components, GHSA",
+          "url": "https://github.com/advisories/GHSA-xqc2-xf4c-x3h3",
+          "checkedOn": "2026-12-31"
         },
         "heuristic": true
       },

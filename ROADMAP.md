@@ -4319,8 +4319,9 @@ modes before merge. This is measured by research-01 CW checks shipped moving fro
       **Met:** `node --test plugins/emberdoor-dev/test/react-next-pack.test.mjs` printed 22 passed,
       0 failed (2026-12-25): CW1 to CW11 and CW20 to CW22 are checks of the `react-next` pack and
       CW19 is its `support` item, each with cases for 0, 1 and 2; on a clean project the ten
-      heuristic checks are all `review`. CW1 and CW2 know three advisories only, read that day
-      (`references/react-advisories.json`). The pack was not run on a real project.
+      heuristic checks are all `review`. CW1 and CW2 knew three advisories only that day; since
+      2026-12-31 `references/react-advisories.json` holds the critical and high ones of the GitHub
+      Advisory Database, written by `scripts/refresh-react-advisories.mjs`. The pack was not run on a real project.
 - [x] The pipeline template is valid under `actionlint`, or the `validate.yml` equivalent. **Met:**
       `actionlint` is not on the machine used, so the stand-in is
       `node --test plugins/emberdoor-ops/test/deploy-templates.test.mjs`, which the `test` job of

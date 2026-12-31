@@ -38,6 +38,10 @@ const declared = (doc, name) => doc.dependencies?.[name] ?? doc.devDependencies?
 
 /* ------------------------------------------------ CW1, CW2: advisories */
 
+/** The findings for the versions of one package, from every advisory of the table that names it. */
+const hitsOf = (data, name, versions, file) => versions.flatMap((v) => data.advisories.filter((a) => inRanges(v, a.ranges[name] ?? []))
+  .map((a) => ({ file, severity: a.severity, text: `${name} ${v} is in the vulnerable range of ${a.id}, ${a.title}` })));
+
 function nextAdvisories(dir) {
   const { doc, problem } = manifest(dir);
   if (problem) return unknown(problem);
@@ -46,18 +50,16 @@ function nextAdvisories(dir) {
   if (lock.problem) return unknown(lock.problem);
   if (!lock.versions.length) return unknown(`${lock.file} fixes no version of next`);
   const data = advisories();
-  const hits = lock.versions.flatMap((v) => data.next.filter((a) => inRanges(v, a.ranges))
-    .map((a) => ({ file: lock.file, severity: 'critical', text: `next ${v} is in the vulnerable range of ${a.id}, ${a.title}` })));
+  const hits = hitsOf(data, 'next', lock.versions, lock.file);
   return hits.length ? found(...hits) : stale(data);
 }
 
 function rscAdvisory(dir) {
   const data = advisories();
-  const locks = data.rsc.packages.map((name) => ({ name, ...installed(dir, name) }));
+  const locks = data.packages.filter((name) => name !== 'next').map((name) => ({ name, ...installed(dir, name) }));
   const problem = locks.find((l) => l.problem)?.problem;
   if (problem) return unknown(problem);
-  const hits = locks.flatMap(({ name, versions, file }) => versions.filter((v) => inRanges(v, data.rsc.ranges))
-    .map((v) => ({ file, severity: 'critical', text: `${name} ${v} is in the vulnerable range of ${data.rsc.id}, ${data.rsc.title}` })));
+  const hits = locks.flatMap(({ name, versions, file }) => hitsOf(data, name, versions, file));
   return hits.length ? found(...hits) : stale(data);
 }
 
