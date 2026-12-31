@@ -200,6 +200,16 @@ Le regole pratiche:
 - Migrare significa aggiornare il contratto di output dichiarato da ciascun agente a `v2`, in una
   modifica che puoi rivedere, lasciando validi contro `v1` gli artefatti vecchi.
 
+### L'eccezione: i contratti sperimentali
+
+Due contratti possono ancora cambiare: `delivery-step.v1`, un passo nel registro del [ciclo di consegna](/it/plugins/delivery/), e
+`promotion.v1`, la risposta di `emberdoor delivery promote --check`. La loro descrizione inizia con `[experimental]`. Se provi il
+ciclo, un aggiornamento può chiederti di iniziare di nuovo il registro.
+
+L'eccezione finisce quando sono vere due cose: le prove previste su piattaforme reali sono concluse, e qualcuno ha usato il
+ciclo per un lavoro reale. Da quel momento i due contratti sono fissi come gli altri. Il validatore del repository rifiuta una
+modifica in ogni contratto che non porta il segno.
+
 `emberdoor-core` registra la famiglia che distribuisce in `plugin.json` come
 `metadata["emberdoor.contracts"]: "v1"`, così un verticale può sapere quale generazione di contratti
 fornisce il kernel installato.

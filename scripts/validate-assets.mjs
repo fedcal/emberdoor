@@ -17,6 +17,7 @@ import { fileURLToPath } from 'node:url';
 import { checkCounts, checkReviewDates } from './lib/counts-gate.mjs';
 import { checkNodeFloor } from './lib/node-lts.mjs';
 import { checkStatusMarkers } from './lib/status-markers.mjs';
+import { checkContractFreeze } from './lib/contract-freeze.mjs';
 import { checkPacks } from './lib/pack-gate.mjs';
 import { checkLateral } from './lib/lateral-gate.mjs';
 import { checkDisciplines } from './lib/discipline-gate.mjs';
@@ -657,6 +658,8 @@ const driftGates = [
   ['node floor', checkNodeFloor({ root: ROOT })],
   // ROADMAP §2.5 (M11): metadata.emberdoor.status on every plugin, [incubating] prefix, defaultEnabled.
   ['status markers', checkStatusMarkers({ root: ROOT })],
+  // AUTHORING.md §4: a published contract is never edited, and only one marked [experimental] may change.
+  ['frozen contracts', checkContractFreeze({ root: ROOT })],
   // ROADMAP M14 (decision D3): no static lateral block in an agent; exemptions carry a reason.
   ['lateral protocol', checkLateral({ root: ROOT })],
   // ROADMAP M92 (D28, D33): no asset names another plugin; every emberdoor-<plugin>:<id> resolves.

@@ -85,6 +85,8 @@ documentation issue.
   invent article numbers, thresholds or deadlines, and set `unverifiedCitation: true` where a
   citation could not be confirmed.
 - **A new contract version** — never edit a published `vN` schema. Add `vN+1` and migrate consumers.
+  The only exception is a schema whose description starts with `[experimental]`
+  ([`AUTHORING.md`](./AUTHORING.md) §4). Freeze a new one with its hash, as that section says.
 - **Translations** — the documentation site is English and Italian. Assets themselves stay English.
 
 ## Pull requests written by an agent

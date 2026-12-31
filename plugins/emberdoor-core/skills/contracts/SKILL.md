@@ -67,7 +67,8 @@ concrete failure path is speculation, not a finding. Fix the content, not the sc
    properties `schema` and `producedBy`.
 2. Make required fields the ones whose absence would make the artifact useless — nothing more.
    Over-required schemas get worked around.
-3. Never edit a published `vN` schema. Add `vN+1` and migrate consumers deliberately.
+3. Never edit a published `vN` schema. Add `vN+1` and migrate consumers deliberately. The one
+   exception is a schema whose description starts with `[experimental]`: it may still change, so rely on it for nothing that has to last.
 
 ## Design rule
 

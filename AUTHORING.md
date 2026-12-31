@@ -725,9 +725,9 @@ by an agent. `pack.v2` is a pack file a plugin ships in `packs/`, read by the ke
 `tenant.v1` and `environment.v1` describe a delivery file, `.emberdoor/delivery.json`, that a person writes and
 `emberdoor-delivery` reads; no agent emits them. A field they do not have goes in `extra`,
 which nothing reads, until a `v2` has it. `tenant.v2` is `tenant.v1` with the two lists
-of what people say, `reconciliations` and `confirmations`; `tenant.v1` stays valid. `delivery-step.v1` is one step
+of what people say, `reconciliations` and `confirmations`, and with `ci.credentials`; `tenant.v1` stays valid. `delivery-step.v1` is one step
 of the record that `emberdoor delivery reconcile` writes, and `promotion.v1` is the answer of `emberdoor delivery
-promote --check`, for the pipeline that asked. All are incubating: they may change until the first release that ships them.
+promote --check`, for the pipeline that asked. These last two are experimental, see below.
 `signal.v1` is a question for the owner of another domain, never a ruling: at most 3 for one agent in one
 wave, written as a list under `<agent>.signals`; the orchestrator adds the `disposition` (`lib/signals.mjs`).
 `change-impact.v1` lists the files each department must change because of one deliberate change; `emberdoor impact
@@ -736,6 +736,16 @@ check` reads it with git.
 valid until nothing references it.
 
 Breaking a schema means adding `*.v2`, never editing `*.v1`.
+
+**One exception: a contract marked experimental.** Its `description` starts with `[experimental]` and says when that ends.
+Until then it may be edited, and nobody may rely on its form. Today there are two, `delivery-step.v1` and `promotion.v1`.
+Their mark ends when two things are true: the trials M163 and M164 of `ROADMAP.md` are done, and somebody has used the delivery
+cycle on real work. A change of `delivery-step.v1` also raises the format number of the record. Whoever tries the
+cycle may have to start a record again.
+
+`scripts/validate-assets.mjs` checks this. Every schema either has its SHA-256 in
+`plugins/emberdoor-core/test/fixtures/contract-hashes.json`, and is frozen, or carries the mark. The mark on a frozen schema
+opens nothing. To end the mark, take it out and add the hash, in one commit. A new contract needs one of the two from the start.
 
 There are two validation paths, and only one of them is a gate:
 

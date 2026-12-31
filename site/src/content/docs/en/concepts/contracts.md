@@ -196,5 +196,15 @@ The practical rules:
 - Migrating means updating each agent's declared output contract to `v2`, in a change you can
   review, and leaving old artifacts valid against `v1`.
 
+### The exception: experimental contracts
+
+Two contracts may still change: `delivery-step.v1`, a step in the record of the [delivery cycle](/en/plugins/delivery/), and
+`promotion.v1`, the answer of `emberdoor delivery promote --check`. Their description starts with `[experimental]`. If you try the
+cycle, an update may ask you to start your record again.
+
+The exception ends when two things are true: the planned trials on real platforms are done, and somebody has used the cycle
+on real work. From then on the two contracts are frozen like the others. The repository's validator refuses a change in every
+contract that does not carry the mark.
+
 `emberdoor-core` records the family it ships in `plugin.json` as `metadata["emberdoor.contracts"]: "v1"`,
 so a vertical can tell which contract generation the installed kernel provides.
