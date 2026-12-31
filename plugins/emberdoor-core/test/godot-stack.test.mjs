@@ -44,6 +44,11 @@ describe('a Godot project', () => {
       assert.deepEqual(runners(line), [['test', 'gdunit4']], line);
     }
     assert.deepEqual(runners('godot --headless --import'), []);
+    // The application id on Flathub.
+    for (const run of ['flatpak run', 'flatpak run --branch=stable']) {
+      assert.deepEqual(runners(`${run} org.godotengine.Godot --headless -s addons/gut/gut_cmdln.gd -gexit`), [['test', 'gut']], run);
+    }
+    assert.deepEqual(runners('flatpak run org.example.Notes -s addons/gut/gut_cmdln.gd'), []);
   });
 
   test('the common ways to start Godot are read as Godot', () => {
@@ -91,6 +96,18 @@ describe('a Godot project', () => {
     const red = coloured('4 test cases | 0 errors | 2 failures | 0 flaky | 0 skipped | 0 orphans |');
     assert.deepEqual(parseTestCounts('gdunit4', red, data), { passed: 2, failed: 2, skipped: 0 });
     assert.match(outputVerdict({ runner: 'gdunit4' }, red, data).problem, /2 failed tests/);
+  });
+
+  // The lines are those of GdUnitCmdTool.gd at v4.2.5 and v4.5.0 and of GdUnitConsoleTestReporter.gd at v5.1.1, read, not run.
+  test('the summary of the older gdUnit4 is read, and a line after one suite is not the end', () => {
+    const v4 = (rest) => `Statistics: | ${rest} |\n\n`;
+    const end = 'Executed test suites: (2/2)\nExecuted test cases: (4/4)\nTotal time:        12ms\n';
+    const count = (text) => parseTestCounts('gdunit4', text, data);
+    const first = v4('2 tests cases | 0 error | 0 failed | 0 flaky | 0 skipped | 0 orphans');
+    assert.deepEqual(count(first + v4('4 tests cases | 0 error | 0 failed | 0 flaky | 1 skipped | 0 orphans') + end), { passed: 3, failed: 0, skipped: 1 }, 'v4.5.0');
+    assert.deepEqual(count(v4('4 tests cases | 1 error | 1 failed | 0 skipped | 0 orphans') + end), { passed: 2, failed: 2, skipped: 0 }, 'v4.2.5');
+    assert.equal(count(`${first}Run Test Suite res://test/b.gd\n`), null, 'the run stopped in the second suite');
+    assert.deepEqual(count('Overall Summary: 4 tests cases | 0 errors | 1 failures | 0 flaky | 0 skipped | 0 orphans |\n'), { passed: 3, failed: 1, skipped: 0 }, 'v5.1.1');
   });
 
   test('no test found counts as no test, in the lines the runners print', () => {

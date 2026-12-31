@@ -43,8 +43,8 @@ Ask the user for what is missing and write it in `.emberdoor/config.json`:
 
 - `frames`: how long the game runs. No default.
 - `endMarker`: a line **their** game prints once it has reached the point they care about, late enough
-  that an early end loses it. Without it the answer is 2: that Godot prints a line of its own when it
-  stops at the requested frame has not been established. Do not add code to their game without a yes.
+  that an early end loses it. Without it the answer is 2: Godot prints no line of its own when it stops
+  at the requested frame (seen with 4.8 on Linux). Do not add code to their game without a yes.
 - `scene` defaults to the main scene, `timeoutSeconds` (600) stops a hang, `fps` adds `--fixed-fps`.
 - `tests`: GUT or gdUnit4, already installed in the project. Emberdoor installs neither.
 

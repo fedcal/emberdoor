@@ -50,6 +50,10 @@ describe('a healthy run', () => {
     const summary = (failures) => `\u001b[38;2;30;144;255mOverall Summary:\u001b[0m\u001b[38;2;205;207;210m 4 test cases | 0 errors | ${failures} failures | 0 flaky | 0 skipped | 0 orphans |\u001b[0m\n`;
     const unit = (failures, code) => game({ files: { 'addons/gdUnit4/bin/GdUnitCmdTool.gd': '' }, config: { tests: { runner: 'gdunit4' } }, scenario: { tests: out(summary(failures), { code }) } });
     is(check(unit(0, 0)), 0, /gdunit4: 4 passed, 0 failed/);
+    // gdUnit4 4.x: a running total after each suite; only the one before the closing lines is the result.
+    const old = (tail) => check(game({ files: { 'addons/gdUnit4/bin/GdUnitCmdTool.gd': '' }, config: { tests: { runner: 'gdunit4' } }, scenario: { tests: out(`Statistics: | 4 tests cases | 0 error | 0 failed | 0 flaky | 1 skipped | 0 orphans |\n\n${tail}`) } }));
+    is(old('Executed test suites: (1/1)\n'), 0, /gdunit4: 3 passed, 0 failed/);
+    is(old('Run Test Suite res://test/b.gd\n'), 2, /no summary of gdunit4/);
     is(check(unit(2, 100)), 1, /2 test\(s\) failed/);
   });
 });
@@ -68,6 +72,19 @@ describe('the six faults of GM-1, each with exit code 0 from the engine unless i
     const r = check(g);
     is(r, 1, /import did not finish \(exit 1\)/); // a defect, and the run was not measured: 1, both printed
     assert.deepEqual(g.calls().map((c) => c.step), ['version', 'import'], 'nothing is run after a failed import');
+  });
+  // Measured on Godot 4.8: the second import of a file that failed prints nothing. The engine keeps `valid=false` beside it.
+  test('3. an import that failed in an earlier run, which the engine does not repeat', () => {
+    const failed = '[remap]\n\nimporter="texture"\nvalid=false\n\n[deps]\n\nsource_file="res://art/icon.png"\n';
+    const files = { 'art/icon.png': 'not a picture', 'art/icon.png.import': failed };
+    is(check(game({ files })), 1, /DEFECT {6}import: ERROR: Error importing 'res:\/\/art\/icon\.png'\. It failed in an earlier run/);
+    is(check(game({ files, config: { run: { allowedErrors: [{ line: "Error importing 'res://art/icon.png'.", reason: 'a placeholder' }] } } })), 0);
+    is(check(game({ files: { ...files, 'art/.gdignore': '' } })), 0);
+    is(check(game({ files: { 'art/icon.png.import': failed } })), 0);
+    is(check(game({ files: { 'art/icon.png': 'x', 'art/icon.png.import': failed.replace('valid=false\n', '') } })), 0);
+    const said = check(game({ files, scenario: { import: { err: "ERROR: Error importing 'res://art/icon.png'.\n" } } }));
+    is(said, 1, /Error importing/);
+    assert.doesNotMatch(said.out, /earlier run/, 'one fault, said once');
   });
   test('4. no test found, by GUT and by gdUnit4', () => {
     const gut = game({ scenario: { tests: out('\u001b[31m[GUT ERROR]:  \u001b[0mNothing was run.\n') } });
@@ -226,6 +243,22 @@ describe('what the real engine and the real runners printed', () => {
   };
   for (const [name, [code, reason]] of Object.entries(ofGame)) {
     test(`game: ${name}`, () => { is(check(game({ scenario: { run: step(runs[name]) }, config: { run: { endMarker: END } } }), ['--run-only']), code, reason); });
+  }
+  // Healthy, and the six faults of the milestone: the answer and its reason are beside the log, in recorded.json.
+  const answered = Object.entries(runs).filter(([, r]) => r.answer);
+  test('the healthy game and the six faults have their answer in the recording', () => {
+    assert.deepEqual(answered.map(([name]) => name), ['healthy', 'error while running', 'scene loses a part', 'import fails', 'ends early', 'hangs', 'gut: no test', 'gdunit4: no test']);
+  });
+  for (const [name, run] of answered) {
+    test(`recorded with its answer: ${name}`, () => {
+      const runner = /^(gut|gdunit4): /.exec(name)?.[1];
+      const at = runner ? 'tests' : name === 'import fails' ? 'import' : 'run';
+      const scenario = { [at]: name === 'hangs' ? { out: run.output, hang: true } : step(run) };
+      const config = { run: { endMarker: END, ...(name === 'hangs' ? { timeoutSeconds: 3 } : {}) }, ...(runner ? { tests: { runner } } : {}) };
+      const r = check(game({ files: { 'addons/gdUnit4/bin/GdUnitCmdTool.gd': '' }, scenario: { ...(runner ? { run: { out: `${END}\n` } } : {}), ...scenario }, config }), runner ? [] : ['--run-only']);
+      is(r, run.answer.exit, /./);
+      assert.ok(r.out.includes(run.answer.reason), `${run.answer.reason}\n${r.out}`);
+    });
   }
   const ofTests = {
     pass: [0, /1 passed, 0 failed/], fail: [1, /1 test\(s\) failed/], pending: [0, /1 passed, 0 failed/], 'no test': [2, /found no test to run/],

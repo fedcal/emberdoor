@@ -21,7 +21,7 @@
     "gdunit4": {
       "marker": "addons/gdUnit4/bin/GdUnitCmdTool.gd",
       "args": ["-s", "-d", "--remote-debug", "tcp://127.0.0.1:0", "res://addons/gdUnit4/bin/GdUnitCmdTool.gd", "--ignoreHeadlessMode", "-a", "{dir}"],
-      "summary": "^\\s*Overall Summary:\\s*(?<total>\\d{1,9}) test cases \\| (?<errors>\\d{1,9}) errors \\| (?<failed>\\d{1,9}) failures \\| \\d{1,9} flaky \\| (?<skipped>\\d{1,9}) skipped",
+      "summary": "^[ \\t]{0,8}(?:Overall Summary:|Statistics: \\|(?=[^\\n]{0,200}\\n\\s{0,8}Executed test suites:))[ \\t]{0,8}(?<total>\\d{1,9}) tests? cases \\| (?<errors>\\d{1,9}) errors? \\| (?<failed>\\d{1,9}) (?:failures|failed) \\| (?:\\d{1,9} flaky \\| )?(?<skipped>\\d{1,9}) skipped",
       "noTests": ["No test cases found, abort test run!"],
       "broken": ["Script errors were detected during test discovery!"],
       "warningExit": 101

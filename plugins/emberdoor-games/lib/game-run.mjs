@@ -2,6 +2,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { runEngine, withTempHome } from './engine.mjs';
+import { silentFailures } from './imports.mjs';
 import { errorLines, hasMarker, testCounts } from './log.mjs';
 import { defect, note, unmeasured } from './report.mjs';
 import { changes, snapshot } from './snapshot.mjs';
@@ -42,8 +43,8 @@ async function checkVersion(report, s, home) {
 async function checkImport(report, s, home) {
   const r = await runEngine(s.engine, ['--headless', '--path', s.root, '--import'], { home, timeoutMs: s.timeoutSeconds * 1000 });
   if (stopped(report, 'import', r, s.timeoutSeconds)) return false;
-  const found = errorLines(r.output, PATTERNS.errorLine, s.allowed);
-  listErrors(report, 'import', found);
+  const said = [r.output, ...silentFailures(s.root, r.output)].join('\n');
+  listErrors(report, 'import', errorLines(said, PATTERNS.errorLine, s.allowed));
   if (r.signal || r.code !== 0) unmeasured(report, 'import', `the import did not finish (${r.signal ?? `exit ${r.code}`})`);
   return !r.signal && r.code === 0;
 }

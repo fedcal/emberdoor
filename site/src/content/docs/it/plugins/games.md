@@ -34,6 +34,9 @@ maggiore, tempo massimo raggiunto, nessun test trovato o nessun riepilogo, e un 
 segnale di fine. Se ci sono insieme un difetto e qualcosa di non misurato, il risultato è 1 e vengono
 stampati entrambi gli elenchi.
 
+Godot segnala una sola volta un file che non riesce a importare: la volta dopo non stampa nulla (visto con la 4.8 su
+Linux, per un'immagine e un modello). Il controllo legge il segno che il motore lascia nel file `.import` e lo riporta ogni volta.
+
 Le scelte stanno in `.emberdoor/config.json`:
 
 ```json

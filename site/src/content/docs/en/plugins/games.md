@@ -33,6 +33,9 @@ another major version, a time limit reached, a runner that found no test or prin
 a run whose end marker is missing. When a run has both a defect and something not measured, the result is 1
 and both lists are printed.
 
+Godot reports a file it cannot import only once: the next time it prints nothing (seen with 4.8 on Linux, for
+an image and a model). The check reads the mark the engine leaves in the `.import` file and reports it every time.
+
 You choose, in `.emberdoor/config.json`:
 
 ```json
