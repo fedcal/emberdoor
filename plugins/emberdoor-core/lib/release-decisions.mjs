@@ -7,7 +7,7 @@
  * It fires only where a person chose an industry pack in `industry.packs`. A command it does not know, or a release
  * made on a web page, is not seen.
  */
-import { baseName, commandsOf } from './command-words.mjs';
+import { baseName, commandsOf, programAt } from './command-words.mjs';
 import { config } from './emberdoor.mjs';
 import { chosenPacks, the } from './industry.mjs';
 import { openDecisions } from './industry-packs.mjs';
@@ -18,22 +18,38 @@ const ALWAYS = new Set(['semantic-release', 'release-it', 'standard-version', 'n
 const READS_TAG = new Set(['-l', '--list', '-v', '--verify', '-d', '--delete', '--contains', '--no-contains', '--points-at', '--merged', '--no-merged', '--sort']);
 const DRY = new Set(['--dry-run', '--help', '-h', '--draft-only']);
 
+/** Programs that start another: the word after which it stands, or null when it stands at once. */
+const RUNNERS = new Map([['npx', null], ['bunx', null], ['uvx', null], ['uv', ['run', 'x']], ['pipx', ['run']], ['poetry', ['run']], ['pdm', ['run']], ['hatch', ['run']], ['pnpm', ['run', 'exec', 'dlx']], ['yarn', ['run', 'exec', 'dlx']], ['npm', ['run', 'run-script', 'exec']], ['bun', ['run', 'x']]]);
+/** Programs whose first word can be a target of the project; one called "release" or "publish" is taken at its word. */
+const SCRIPTS = new Set(['make', 'gmake', 'just', 'task', 'pnpm', 'yarn', 'invoke', 'poe', 'rake']);
+const OWN_SCRIPT = /^(?:release|publish)(?::[\w-]+)?$/;
+
 function publishes(words) {
-  const at = words.findIndex((w) => !/^(?:sudo|env|npx|bunx|command|time|\w+=.*|exec)$/.test(w));
-  const name = baseName(words[at] ?? '');
-  const args = words.slice(at + 1);
+  const name = baseName(words[0] ?? '');
+  const args = words.slice(1);
   if (args.some((a) => DRY.has(a))) return false;
+  if (RUNNERS.has(name)) {
+    const at = RUNNERS.get(name) ? args.findIndex((a) => RUNNERS.get(name).includes(a)) + 1 : args.findIndex((a) => !a.startsWith('-'));
+    const rest = at === 0 && RUNNERS.get(name) ? [] : args.slice(Math.max(at, 0));
+    if (rest.length && (OWN_SCRIPT.test(rest[0]) || publishes(rest))) return true;
+  }
+  if (SCRIPTS.has(name) && OWN_SCRIPT.test(args.find((a) => !a.startsWith('-')) ?? '')) return true;
+  if (['docker', 'podman', 'buildah', 'nerdctl'].includes(name) && args.includes('--push')) return true;
   if (name === 'git') {
     const sub = args.filter((a, i) => !(a.startsWith('-') || ['-C', '-c'].includes(args[i - 1])));
     const flags = args.filter((a) => a.startsWith('-')).map((a) => a.split('=')[0]);
     if (sub[0] === 'tag') return sub.length > 1 && !flags.some((f) => READS_TAG.has(f));
-    return sub[0] === 'push' && (flags.some((f) => ['--tags', '--follow-tags'].includes(f)) || sub.slice(1).some((a) => /^(?:refs\/tags\/|v?\d+\.\d+)/.test(a)));
+    return sub[0] === 'push' && (flags.some((f) => ['--tags', '--follow-tags'].includes(f)) || sub.slice(1).some((a) => /^(?:refs\/tags\/|v?\d+\.\d+)|:refs\/tags\//.test(a)));
   }
-  if (name === 'gh' || name === 'glab') return args[0] === 'release' && args[1] === 'create';
+  if (name === 'gh' || name === 'glab') {
+    if (args[0] === 'api') return args.some((a) => /(?:^|\/)releases\/?$/.test(a)) && args.some((a, i) => /^(?:-f|-F|--field|--raw-field|--input)/.test(a) || (/^(?:-X|--method)$/.test(args[i - 1] ?? '') && /^post$/i.test(a)) || /^(?:-X|--method=)post$/i.test(a));
+    if (args[0] === 'workflow') return args[1] === 'run' && args.slice(2).some((a) => /(?:^|[^a-z])(?:release|publish)/i.test(a));
+    return args[0] === 'release' && args[1] === 'create';
+  }
   return ALWAYS.has(name) || Boolean(Object.hasOwn(PUBLISH, name) && args.some((a) => PUBLISH[name].includes(a)));
 }
 
-export const isRelease = (text) => commandsOf(text).some((c) => publishes(c.words.map((w) => w.text)));
+export const isRelease = (text) => commandsOf(text).some((c) => publishes(c.words.slice(programAt(c.words)).map((w) => w.text)));
 
 export function releaseQuestion({ policy, texts }) {
   const levels = policy.chain.map((root) => ({ root, cfg: config(root) })).filter((l) => chosenPacks(l.cfg).length);

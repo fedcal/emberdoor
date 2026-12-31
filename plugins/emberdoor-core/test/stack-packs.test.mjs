@@ -73,7 +73,7 @@ describe('the format', () => {
       boundary: { never: ['x'], notCovered: [] }, scale: { notes: 'x' }, questions: [{ fact: 'a', question: 'b', whoAnswers: 'c', changes: 'd' }], references: [],
       records: [{ id: 'r', title: 'R', purpose: 'p', ownerRole: 'o', locate: { ask: 'x' }, repoObservable: 'none', freshness: 'f', scale: ['solo'] }],
     };
-    assert.deepEqual(messages(doc), ['no reader for a pack of kind "industry" is in this version']);
+    assert.deepEqual(messages(doc), ['no reader for a pack of kind "industry" is in this format: an industry pack is written as pack.v5']);
   });
 });
 

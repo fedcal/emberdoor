@@ -17,8 +17,11 @@ import os from 'node:os';
 import path from 'node:path';
 
 import { globToRegExp, matchFiles } from './check-kinds.mjs';
-import { baseName, commandsOf } from './command-words.mjs';
+import { baseName, commandsOf, programAt } from './command-words.mjs';
 import { config } from './emberdoor.mjs';
+import { gitPrints } from './protected-git.mjs';
+import { readPlain } from './safe-write.mjs';
+import { stateBases } from './state-folders.mjs';
 import { shown } from './write-rules.mjs';
 
 const WILD = /[*?{[]/;
@@ -32,8 +35,25 @@ function globsOf(declared) {
 }
 const compile = (declared) => ({ declared, globs: globsOf(declared), tests: globsOf(declared).map((g) => globToRegExp(fold(g))) });
 
+/**
+ * The list of a configuration that is not JSON, for example one cut short while it was written: every setting of such a
+ * file is ignored, and this one must not be. The folders are taken from its text, up to where it ends.
+ */
+function fromBrokenFile(root) {
+  const out = [];
+  for (const base of stateBases(root)) {
+    let text;
+    try { text = readPlain(path.join(base, 'config.json')); JSON.parse(text.replace(/^\uFEFF/, '')); } catch {
+      const list = /"protectedDataPaths"\s*:\s*(\[[^\]]*|"(?:[^"\\]|\\.)*")/.exec(text ?? '')?.[1] ?? '';
+      out.push(...[...list.matchAll(/"((?:[^"\\]|\\.)+)"/g)].map((m) => m[1].replace(/\\(.)/g, '$1')));
+    }
+  }
+  return out;
+}
+const declaredPaths = (root) => { const named = config(root).industry?.protectedDataPaths ?? []; return named.length ? named : fromBrokenFile(root); };
+
 export function protectedSets(policy) {
-  return policy.chain.map((root) => ({ root, paths: (config(root).industry?.protectedDataPaths ?? []).map(compile) })).filter((s) => s.paths.length);
+  return policy.chain.map((root) => ({ root, paths: declaredPaths(root).map(compile) })).filter((s) => s.paths.length);
 }
 
 /** The path as given and the one the disk opens, so that a link does not lead around the rule. */
@@ -66,8 +86,8 @@ export function protectedFile(file, sets) {
 }
 
 const filesOf = (root, globs) => globs.flatMap((g) => { const m = matchFiles(root, g); return m.overflow ? [null] : m.files; });
-/** Is there a declared file below `dir`? A tree too large to walk counts as yes: the caller cannot tell. */
-export function protectedUnder(dir, sets) {
+/** Is there a declared file below `dir`, with a name that `accepts` takes? A tree too large to walk counts as yes: the caller cannot tell. */
+export function protectedUnder(dir, sets, accepts = () => true) {
   const top = realRoot(path.resolve(dir));
   for (const { root, paths } of sets) {
     const base = realRoot(root);
@@ -75,7 +95,7 @@ export function protectedUnder(dir, sets) {
       if (path.isAbsolute(p.declared)) { if (within(top, p.declared)) return p.declared; continue; }
       const prefix = path.join(base, p.globs[0].split('/').filter((_, i, a) => !a.slice(0, i + 1).some((s) => WILD.test(s))).join('/'));
       if (within(top, prefix) === null && within(prefix, top) === null) continue;
-      if (filesOf(base, p.globs).some((f) => f === null || within(top, path.join(base, f)) !== null)) return p.declared;
+      if (filesOf(base, p.globs).some((f) => f === null || (accepts(f) && within(top, path.join(base, f)) !== null))) return p.declared;
     }
   }
   return null;
@@ -85,7 +105,9 @@ export function protectedUnder(dir, sets) {
 const NO_CONTENT = new Set(['ls', 'stat', 'test', '[', '[[', 'du', 'mkdir', 'touch', 'chmod', 'chown', 'rm', 'rmdir', 'tree', 'realpath', 'readlink', 'dirname', 'basename', 'cd', 'pushd', 'shasum', 'sha256sum', 'md5sum', 'cksum', 'wc', 'echo', 'printf', 'export', 'gitleaks']);
 const GIT_NO_CONTENT = new Set(['check-ignore', 'status', 'rm', 'ls-files', 'init']);
 /** Programs that read every file below a folder, and whether they do it only with an option. */
-const SEARCHES = { rg: true, ag: true, ack: true, grep: /^-[a-zA-Z]*[rR]|^--(?:dereference-)?recursive/, egrep: /^-[a-zA-Z]*[rR]/, zgrep: /^-[a-zA-Z]*[rR]/, tar: true, zip: true, rsync: true, scp: true };
+const SEARCHES = { rg: true, ag: true, ack: true, grep: /^-[a-zA-Z]*[rR]|^--(?:dereference-)?recursive/, egrep: /^-[a-zA-Z]*[rR]/, zgrep: /^-[a-zA-Z]*[rR]/, tar: true, zip: true, rsync: true, scp: true, cp: /^-[a-zA-Z]*[rRa]|^--(?:recursive|archive)/, mv: true, ditto: true };
+/** The last name is where the files go. */
+const COPIES = new Set(['cp', 'mv', 'rsync', 'scp', 'ditto']);
 const ONLY_NAMES_SHOWN = /^(?:-[nrRiwEFhHsoqx]*[lLc][nrRiwEFhHsoqx]*|--files(?:-with(?:out)?-match(?:es)?)?|--count|--count-matches|--type-list)$/;
 
 const home = (w) => (w === '~' || w.startsWith('~/') ? path.join(os.homedir(), w.slice(1)) : w);
@@ -116,43 +138,80 @@ function wordHit(word, cwd, sets) {
 
 /** The fixed beginning of each declared path, when it is long enough to look for in a program's text. */
 const prefixes = (sets) => sets.flatMap((s) => s.paths.map((p) => ({ declared: p.declared, start: p.globs[0].split(WILD)[0].replace(/\/$/, '') }))).filter((p) => p.start.includes('/') || p.start.length >= 6);
-const leftOut = (words, sets) => sets.flatMap((s) => s.paths).every((p) => words.some((w) => /^!|^--(?:exclude|ignore|glob=!)/.test(w) || w.startsWith(':!') || w.startsWith(':(exclude)')) && words.some((w) => w.includes(p.globs[0].split(WILD)[0].replace(/\/$/, '').split('/').pop() || p.declared)));
+const LEAVES_OUT = (w) => /^!|^-not$|^--(?:exclude|ignore|glob=!)/.test(w) || w.startsWith(':!') || w.startsWith(':(exclude)');
+/** The declared paths a search does not leave out by name. */
+const searched = (words, sets) => (words.some(LEAVES_OUT) ? sets.map((s) => ({ ...s, paths: s.paths.filter((p) => !words.some((w) => w.includes(p.globs[0].split(WILD)[0].replace(/\/$/, '').split('/').pop() || p.declared))) })).filter((s) => s.paths.length) : sets);
 
 export function protectedInCommand({ texts, cwd, sets }) {
   if (!sets.length) return null;
   for (const text of texts) {
     let here = cwd;
     for (const { words: list, reads } of commandsOf(text)) {
-      const words = list.map((w) => w.text);
-      const name = baseName(words.find((w) => !/^(?:sudo|env|time|nice|command|\w+=.*)$/.test(w)) ?? '');
-      if (name === 'cd' && words[1]) { here = path.resolve(here, home(words[1])); continue; }
+      const words = list.slice(programAt(list)).map((w) => w.text);
+      const name = baseName(words[0] ?? '');
+      if ((name === 'cd' || name === 'pushd') && words[1]) { here = path.resolve(here, home(words[1])); continue; }
       const read = reads.map((r) => wordHit(r, here, sets)).find(Boolean);
       if (read) return { declared: read, name };
       const args = words.slice(1);
       if (NO_CONTENT.has(name) || (name === 'git' && args.some((a) => GIT_NO_CONTENT.has(a)))) continue;
+      if (LISTS.has(name) && LISTS.get(name)(args) && !args.some((a) => STARTS.test(a))) continue; // names, no content
       const hit = args.map((w) => wordHit(w, here, sets)).find(Boolean);
       if (hit) return { declared: hit, name };
       const inText = list.filter((w) => w.quoted && /[\s(]/.test(w.text)).flatMap((w) => prefixes(sets).filter((p) => w.text.includes(p.start)))[0];
       if (inText && !['git', 'gh'].includes(name)) return { declared: inText.declared, name };
-      const through = searchesThrough(name, args, here, sets);
+      const through = searchesThrough(name, args, here, sets) ?? (name === 'git' ? printedByGit(args, here, sets) : null);
       if (through) return { declared: through, name };
     }
+    const handed = handedOn(text, cwd, sets);
+    if (handed) return handed;
   }
   return null;
 }
 
+function printedByGit(args, cwd, sets) {
+  const at = args[0] === '-C' ? 2 : 0;
+  return gitPrints(args.slice(at), at ? path.resolve(cwd, home(args[1] ?? '.')) : cwd, (file) => protectedFile(file, sets));
+}
+
+const STARTS = /^(?:-(?:exec|execdir|ok|okdir|x|X)|--exec(?:-batch)?)$/;
+const FEEDS = new Set(['xargs', 'gxargs', 'parallel']);
+const GIVEN = /^\s+$|\s$|\$\{?\w/;
+/** A search that prints names, and a program of the same line that opens the names it is given: `find … | xargs head`. */
+function handedOn(text, cwd, sets) {
+  const commands = commandsOf(text).map(({ words }) => { const w = words.slice(programAt(words)).map((x) => x.text); return { name: baseName(w[0] ?? ''), args: w.slice(1) }; });
+  const opens = commands.some(({ name, args }) => {
+    if (FEEDS.has(name)) { const inner = args.findIndex((a, i) => !a.startsWith('-') && !/^-[nPLIsdE]$/.test(args[i - 1] ?? '')); return inner !== -1 && !NO_CONTENT.has(baseName(args[inner])); }
+    return !NO_CONTENT.has(name) && !LISTS.has(name) && !['read', 'for', 'git'].includes(name) && !/^\w+=/.test(name) && args.some((a) => GIVEN.test(a));
+  });
+  if (!opens) return null;
+  let here = cwd;
+  for (const { name, args } of commands) {
+    if ((name === 'cd' || name === 'pushd') && args[0]) { here = path.resolve(here, home(args[0])); continue; }
+    if (!(LISTS.has(name) && LISTS.get(name)(args))) continue;
+    const wanted = args.filter((_, i) => /^-i?name$/.test(args[i - 1] ?? '')).map((g) => { try { return globToRegExp(fold(g)); } catch { return null; } });
+    const accepts = (f) => !wanted.length || wanted.some((re) => !re || re.test(fold(f.split('/').at(-1))));
+    const folders = args.filter((a, i) => !a.startsWith('-') && !/^-/.test(args[i - 1] ?? '')).map((a) => path.resolve(here, home(a))).filter(isFolder);
+    const declared = (folders.length ? folders : [here]).map((dir) => protectedUnder(dir, searched(args, sets), accepts)).find(Boolean);
+    if (declared) return { declared, name };
+  }
+  return null;
+}
+const lists = (a) => a.some((x) => ONLY_NAMES_SHOWN.test(x));
+const LISTS = new Map([['find', () => true], ['gfind', () => true], ['fd', () => true], ['fdfind', () => true], ['rg', lists], ['grep', lists], ['ag', lists], ['git', (a) => a[0] === 'ls-files']]);
+
 const isFolder = (p) => { try { return fs.statSync(p).isDirectory(); } catch { return false; } };
 function searchesThrough(name, args, cwd, sets) {
-  const finds = name === 'find' && args.some((a) => /^-(?:exec|execdir|ok)$/.test(a));
+  const finds = name === 'find' && args.some((a) => STARTS.test(a));
   const rule = finds || (name === 'git' && args[0] === 'grep') ? true : SEARCHES[name];
   if (!rule || (rule !== true && !args.some((a) => rule.test(a)))) return null;
-  if ((!finds && args.some((a) => ONLY_NAMES_SHOWN.test(a))) || leftOut(args, sets)) return null;
-  const words = args.filter((a) => !a.startsWith('-'));
+  if (!finds && args.some((a) => ONLY_NAMES_SHOWN.test(a))) return null;
+  const plain = args.filter((a) => !a.startsWith('-'));
+  const words = COPIES.has(name) ? plain.slice(0, -1) : plain;
   const folders = words.map((a) => path.resolve(cwd, home(a))).filter(isFolder);
   // One word is the text to look for, so the search runs where the shell is. More than one, and none is a folder:
   // they name files, which were judged by name, or a folder that is not there.
-  const places = folders.length ? folders : words.length > (name === 'git' ? 2 : 1) ? [] : [cwd];
-  return places.map((dir) => protectedUnder(dir, sets)).find(Boolean) ?? null;
+  const places = folders.length ? folders : COPIES.has(name) || words.length > (name === 'git' ? 2 : 1) ? [] : [cwd];
+  return places.map((dir) => protectedUnder(dir, searched(args, sets))).find(Boolean) ?? null;
 }
 
 export const GATE = 'protected-data-path';

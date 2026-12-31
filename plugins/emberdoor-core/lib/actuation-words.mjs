@@ -12,7 +12,7 @@
  */
 import fs from 'node:fs';
 
-import { baseName, commandsOf } from './command-words.mjs';
+import { baseName, commandsOf, programAt } from './command-words.mjs';
 
 const FILE = new URL('../data/actuation-patterns.json', import.meta.url);
 let loaded;
@@ -26,15 +26,6 @@ const ONLY_NAMES = new Map([
   ['uv', ['run', 'x']], ['pipx', ['run']], ['snap', ['run']],
 ]);
 const onlyNames = (name, rest) => ONLY_NAMES.has(name) && !rest.some((w) => ONLY_NAMES.get(name).includes(w));
-
-/** Words that stand in front of the program: assignments, keywords of the shell, and programs that start the rest. */
-const BEFORE = new Set(['sudo', 'doas', 'env', 'nohup', 'time', 'command', 'exec', 'nice', 'ionice', 'setsid', 'stdbuf', 'timeout', 'gtimeout', 'then', 'else', 'elif', 'do', 'if', 'while', 'until', '!']);
-function programAt(words) {
-  let i = 0;
-  let wrapped = false;
-  while (i < words.length && (/^\w+=/.test(words[i].text) || BEFORE.has(baseName(words[i].text)) || (wrapped && /^-|^\d+(?:\.\d+)?[smhd]?$/.test(words[i].text)))) { wrapped ||= !/^\w+=/.test(words[i].text); i += 1; }
-  return i;
-}
 
 const HELP = ['--help', '--version'];
 /** Programs that print their help wherever the word stands. For the others it counts only as the one word there is. */

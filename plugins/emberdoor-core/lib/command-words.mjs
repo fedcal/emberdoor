@@ -71,6 +71,16 @@ function split(text) {
   return { commands, inner };
 }
 
+/** Words that stand in front of the program: assignments, keywords of the shell, and programs that start the rest. */
+const BEFORE = new Set(['sudo', 'doas', 'env', 'nohup', 'time', 'command', 'exec', 'nice', 'ionice', 'setsid', 'stdbuf', 'timeout', 'gtimeout', 'then', 'else', 'elif', 'do', 'if', 'while', 'until', '!']);
+/** The index of the program in the words of one command. */
+export function programAt(words) {
+  let i = 0;
+  let wrapped = false;
+  while (i < words.length && (/^\w+=/.test(words[i].text) || BEFORE.has(baseName(words[i].text)) || (wrapped && /^-|^\d+(?:\.\d+)?[smhd]?$/.test(words[i].text)))) { wrapped ||= !/^\w+=/.test(words[i].text); i += 1; }
+  return i;
+}
+
 const MAX_VALUES = 20;
 /** { NAME: [values] } of the assignments and the `for` loops of the line. */
 function valuesIn(commands) {
@@ -91,7 +101,7 @@ function withValues(commands) {
   if (!values.size) return commands;
   const used = (c) => [...values.keys()].filter((n) => [...c.words.map((w) => w.text), ...c.writes, ...c.reads].some((t) => new RegExp(`\\$(?:${n}\\b|\\{${n}\\})`).test(t)));
   const put = (t, n, v) => t.replace(new RegExp(`\\$(?:${n}\\b|\\{${n}\\})`, 'g'), () => v);
-  const words = (w, n, v) => { const text = put(w.text, n, v); return text === w.text || w.quoted ? [{ ...w, text }] : text.split(/\s+/).filter(Boolean).map((t) => ({ text: t, quoted: false })); };
+  const words = (w, n, v) => { const text = put(w.text, n, v); return text === w.text || w.quoted ? [{ ...w, text }] : text.trim() ? text.split(/\s+/).filter(Boolean).map((t) => ({ text: t, quoted: false })) : [{ text: ' ', quoted: false }]; };
   const each = (c, names) => names.reduce((list, n) => list.flatMap((x) => values.get(n).map((v) => ({ words: x.words.flatMap((w) => words(w, n, v)), writes: x.writes.map((t) => put(t, n, v)), reads: x.reads.map((t) => put(t, n, v)) }))).slice(0, MAX_VALUES), [c]);
   // Twice: a value can name another variable of the line.
   return commands.flatMap((c) => each(c, used(c))).flatMap((c) => each(c, used(c)));

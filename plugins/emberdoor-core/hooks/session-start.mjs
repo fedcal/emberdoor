@@ -13,6 +13,7 @@ import { sessionOverrideLine } from '../lib/model-routing.mjs';
 import { profilesDirs } from '../lib/profiles-dir.mjs';
 import { runGit } from '../lib/safe-git.mjs';
 import { currentProduct } from '../lib/plugins.mjs';
+import { protectedNotice } from '../lib/protected-notice.mjs';
 import { projectServerIsOurs } from '../lib/own-entries.mjs';
 import { folderNote } from '../lib/state-folder-rules.mjs';
 import { stateBases, stateName } from '../lib/state-folders.mjs';
@@ -83,7 +84,7 @@ const folders = stateBases(root).map((base) => `\`${path.basename(base)}/\``);
 const foldersText = folders.length > 1
   ? `Emberdoor: this project has two state folders, ${folders.join(' and ')}. Every gate uses the stricter value of each setting, and an override or approval counts only when both have it. Memory, runbooks and metrics are read and written in \`${stateName(root)}/\`.\nWhat to do: if one was created by mistake, a person should check it and delete it.`
   : null;
-preflightText = [preflightText, rulesText, foldersText].filter(Boolean).join('\n\n') || null;
+preflightText = [preflightText, rulesText, foldersText, protectedNotice(root)].filter(Boolean).join('\n\n') || null;
 const preflightBlock = preflightText
   ? `${preflightText}\nIf the user has not been told this in this session, tell them before starting work.\n\n`
   : '';
