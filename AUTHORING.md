@@ -630,13 +630,17 @@ Rules beyond the table (a maintainer decision, 2026-11-30, correctable):
   justification, or through a project override. Reasons, from the registry's sources: it is
   positioned for the hardest, long-horizon work and sits highest in the cost order (S5, S27); it
   requires 30-day data retention and is unavailable under zero data retention (S6); it returns a 400
-  for forced tool use (S6). The audit fails an unjustified `fable`.
+  for forced tool use (S6). The audit fails an unjustified `fable`. What the alias runs on depends on the
+  provider (fact-0241). Which work class it serves best is **not settled**: no measurement was made.
 - **`inherit`.** The agent takes its caller's model, so its class cannot be checked. Never for the
-  adversarial-verification class: the caller's model is not under the agent's control.
+  adversarial-verification class: the caller's model is not under the agent's control. What it gives
+  when a workflow script starts the agent is **not settled** (fact-0243), so elsewhere declare it only
+  with a justification.
 - **Pinned full ids (`claude-…`).** Allowed only when the id has an entry in `models.json`. The audit
   fails a pinned id whose retirement date has passed and reports a deprecated one; the validator
   warns on both and on an id with no entry. Prefer an alias: an alias follows the provider's
-  current model, a pin does not.
+  current model, a pin does not. A pin is a default, not a guarantee: a caller's `model` parameter and
+  `CLAUDE_CODE_SUBAGENT_MODEL_FORCE` both win over it (fact-0242).
 - **Effort per model.** Use only a level the resolved model accepts (registry `effort`). `haiku`
   resolves to Haiku 5.5 on the Anthropic API but to Haiku 4.5 on every other provider (the registry lists
   them), where effort has no effect, so `effort: low` on a `haiku` agent saves tokens only on the
