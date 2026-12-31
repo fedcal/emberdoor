@@ -47,7 +47,7 @@ Output of `node scripts/task-coverage.mjs` (exit 0), generated from the catalogu
 ```text
 Real-task coverage (ROADMAP §2.2)
 
-  emberdoor-accounting  6/13 covered (46%)  R 6/13 · H 0/0
+  emberdoor-accounting  10/13 covered (77%)  R 10/13 · H 0/0
   emberdoor-ai          no catalogue
   emberdoor-assurance   no catalogue
   emberdoor-business    4/9 covered (44%)  R 2/4 · H 2/5

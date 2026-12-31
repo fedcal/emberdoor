@@ -9,7 +9,8 @@ last_reviewed: "2026-12-31"
 `emberdoor-accounting` is **incubating** and off by default. It checks a double-entry journal the way an accountant
 would start: does every entry balance, is there a document behind it, and did anything change after it was final?
 
-It is a preparation, not the books of record. It knows no country's rules, ships no tax rate, files nothing and does
+It is a preparation, not the books of record. The journal checks know no country's rules; a short list of invoice and
+record rules for some jurisdictions is [described below](#planned-invoices). It ships no tax rate, files nothing and does
 not say that an entry is right. Your accountant does.
 
 ## Enable it
@@ -173,7 +174,8 @@ This plugin registers no hooks.
 ## Limits
 
 - A clean check says the figures agree with each other. It does not say an entry is right, complete or allowed.
-- No country's invoice rules, tax rates or dates ship with the plugin: no EU, Italian, UK or US tax pack exists yet.
+- The tax packs for the EU, Italy, the United Kingdom and the United States hold short lists and dates read from the
+  official texts. No tax professional has read them, no tax rate ships, and no US state is covered.
 - One journal, one currency. Amounts are read as `1234.50`; an export that writes `1.234,50` has to be prepared first.
 - The balance of an account is the sum of all its lines, so the journal must start from an opening entry.
 - Lines of a bank export are not matched with entries yet: you write the open items yourself.

@@ -133,9 +133,10 @@ unknown setting, and so is a declared key whose plugin is disabled.
 <!-- gen:pluginKeys -->
 | Key | Type | Declared by | Read by | Message for a wrong type (probe value: `null`) |
 |---|---|---|---|---|
-| `accounting.currency` | `string` | `emberdoor-accounting` | `scripts/check-journal.mjs`, `scripts/check-close.mjs`, `scripts/seal-journal.mjs` | `config.json: "accounting.currency" must be a string, got null — declared by emberdoor-accounting` |
-| `accounting.decimals` | `number` | `emberdoor-accounting` | `scripts/check-journal.mjs`, `scripts/check-close.mjs`, `scripts/seal-journal.mjs` | `config.json: "accounting.decimals" must be a number, got null — declared by emberdoor-accounting` |
-| `accounting.tolerances` | `object` | `emberdoor-accounting` | `scripts/check-close.mjs`, `scripts/seal-journal.mjs` | `config.json: "accounting.tolerances" must be an object, got null — declared by emberdoor-accounting` |
+| `accounting.currency` | `string` | `emberdoor-accounting` | `scripts/check-journal.mjs`, `scripts/check-close.mjs`, `scripts/seal-journal.mjs`, `scripts/statements-tie-check.mjs` | `config.json: "accounting.currency" must be a string, got null — declared by emberdoor-accounting` |
+| `accounting.decimals` | `number` | `emberdoor-accounting` | `scripts/check-journal.mjs`, `scripts/check-close.mjs`, `scripts/seal-journal.mjs`, `scripts/statements-tie-check.mjs` | `config.json: "accounting.decimals" must be a number, got null — declared by emberdoor-accounting` |
+| `accounting.jurisdiction` | `string` | `emberdoor-accounting` | `scripts/check-invoice-rules.mjs`, `scripts/check-invoice-statuses.mjs`, `scripts/check-records-chain.mjs`, `scripts/check-nexus-facts.mjs` | `config.json: "accounting.jurisdiction" must be a string, got null — declared by emberdoor-accounting` |
+| `accounting.tolerances` | `object` | `emberdoor-accounting` | `scripts/check-close.mjs`, `scripts/seal-journal.mjs`, `scripts/statements-tie-check.mjs`, `scripts/check-invoice-rules.mjs` | `config.json: "accounting.tolerances" must be an object, got null — declared by emberdoor-accounting` |
 | `business.actionLedger` | `boolean` | `emberdoor-business` | `hooks/action-ledger.mjs` | `config.json: "business.actionLedger" must be true or false, got null — declared by emberdoor-business` |
 | `business.actionClasses` | `object` | `emberdoor-business` | `hooks/action-ledger.mjs` | `config.json: "business.actionClasses" must be an object, got null — declared by emberdoor-business` |
 | `business.authorisation` | `string or object` | `emberdoor-business` | `hooks/action-ledger.mjs` | `config.json: "business.authorisation" must be a string or an object, got null — declared by emberdoor-business` |
@@ -146,7 +147,8 @@ unknown setting, and so is a declared key whose plugin is disabled.
 | `deals.dataRoomFiles` | `array` | `emberdoor-deals` | `registers/data-room.json` | `config.json: "deals.dataRoomFiles" must be an array, got null — declared by emberdoor-deals` |
 | `architecture.deployableUnits` | `array` | `emberdoor-dev` | `registers/landscape.json` | `config.json: "architecture.deployableUnits" must be an array, got null — declared by emberdoor-dev` |
 | `finance.treasury` | `object` | `emberdoor-economics` | `scripts/cash-forecast.mjs` | `config.json: "finance.treasury" must be an object, got null — declared by emberdoor-economics` |
-| `finance.tolerances` | `object` | `emberdoor-economics` | `scripts/cash-forecast-check.mjs` | `config.json: "finance.tolerances" must be an object, got null — declared by emberdoor-economics` |
+| `finance.grants` | `object` | `emberdoor-economics` | `scripts/timesheet-check.mjs` | `config.json: "finance.grants" must be an object, got null — declared by emberdoor-economics` |
+| `finance.tolerances` | `object` | `emberdoor-economics` | `scripts/cash-forecast-check.mjs`, `scripts/reconcile-ledger-budget.mjs` | `config.json: "finance.tolerances" must be an object, got null — declared by emberdoor-economics` |
 | `games.engine` | `string` | `emberdoor-games` | `scripts/run-game.mjs` | `config.json: "games.engine" must be a string, got null — declared by emberdoor-games` |
 | `games.run` | `object` | `emberdoor-games` | `scripts/run-game.mjs` | `config.json: "games.run" must be an object, got null — declared by emberdoor-games` |
 | `games.tests` | `object` | `emberdoor-games` | `scripts/run-game.mjs` | `config.json: "games.tests" must be an object, got null — declared by emberdoor-games` |

@@ -88,6 +88,7 @@ Questo plugin non registra hook.
 ## Limiti
 
 - Un controllo pulito non dice che una posizione è giusta, né che un'autorità la accetterà.
-- Il plugin non contiene imposte, aliquote o scadenze di nessun paese. Non esiste ancora alcun pacchetto fiscale.
+- Questo plugin non contiene imposte, aliquote o scadenze di nessun paese. I pacchetti fiscali sono di
+  [`emberdoor-accounting`](/it/plugins/accounting/).
 - Segnala ciò che è in ritardo, non ciò che è vicino: non c'è ancora una finestra di preavviso.
 - Le persone nominate in questi registri sono reali. Tieni i file fuori da git, salvo tua decisione diversa.

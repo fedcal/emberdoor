@@ -22,6 +22,20 @@ lockstep: one release number, one tag `vX.Y.Z`.
   campaign report, the tracking plan and the built site.
 - A research note on how the social platforms ask a paid partnership to be disclosed, and a constraint fact on the
   HubSpot connector (`fact-0240`).
+- **Tax packs and invoice rules (M19 to M22).** `emberdoor-accounting` has `pack.v2` tax packs for the EU, Italy, the
+  United Kingdom and the United States. `check-invoice-rules.mjs` compares planned invoices with Article 226 of the EU
+  VAT Directive, and no rate ships: a row without one is not a pass. The new register `tax-rates` holds the rates you
+  copied from the authority. The Italian pack names the FatturaPA version valid on each day, and
+  `check-invoice-statuses.mjs` finds a program that counts an invoice as issued before the SdI receipt.
+  `check-records-chain.mjs` finds typed or pasted steps before a UK VAT return. `check-nexus-facts.mjs` collects the
+  facts about US sales tax by state; no state is covered. The lists were read by an engineer, not a tax professional.
+  A new page in both languages, "Prepare invoices and tax facts".
+- **Books and grants (M23, M122).** `emberdoor-economics` compares a budget report with the ledger, finds invoices in
+  the wrong month and missing accruals, lists late debts with the EU rule and no rate, has a cash-flow statement
+  template, and checks the rules of a grant call, timesheets and claimed costs. `emberdoor-accounting` also checks the
+  steps of a close, a draft of the statements against the trial balance, and that accounting choices point to a paragraph.
+- **Cross-border facts (M123).** `emberdoor-tax` adds `crossborder-facts-check.mjs`, which lists the open questions about
+  each other country.
 
 ## [0.3.10] — 2026-12-31
 

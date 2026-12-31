@@ -322,14 +322,14 @@
     "config": { "keys": ["finance.treasury", "finance.tolerances"], "note": "Neither has a default. `ai-spend-report` reads `events.jsonl` and `pricing.json`." }
   },
   "emberdoor-accounting": {
-    "summary": "emberdoor-accounting is a plugin that checks your bookkeeping before the accountant sees it: every entry balances to the last cent, points to its document, and a later change of a final entry is found, as long as the last seal is kept somewhere else. It keeps no books of record and files nothing.",
+    "summary": "emberdoor-accounting is a plugin that checks your bookkeeping before the accountant sees it: every entry balances to the last cent, points to its document, and a later change of a final entry is found, as long as the last seal is kept somewhere else. It also compares planned invoices and records with short lists for the EU, Italy, the United Kingdom and the United States. It keeps no books of record and files nothing.",
     "forWho": [
       "You record invoices and receipts, or export them from an accounting program, and want to find the mistakes before the accountant does.",
       "You close a month and want a later entry to be found. It is, as long as the last seal is kept somewhere else."
     ],
     "notFor": [
       "Replacing the accounting program or the accountant. What it holds is a preparation.",
-      "Tax rates, invoice rules or filing for any country: none ships yet.",
+      "Tax rates or filing. Its tax packs for the EU, Italy, the United Kingdom and the United States hold short lists and dates that no tax professional has read.",
       "Several currencies in one journal."
     ],
     "example": {
@@ -362,7 +362,7 @@
     },
     "limits": [
       "A clean check does not say a position is right, or that an authority will accept it.",
-      "No country's taxes, rates or dates ship with it, and no tax pack exists yet.",
+      "No country's taxes, rates or dates ship with it. The tax packs belong to `emberdoor-accounting`.",
       "It reports what is late, not what is close."
     ],
     "config": { "keys": [], "note": "It has no key of its own." }

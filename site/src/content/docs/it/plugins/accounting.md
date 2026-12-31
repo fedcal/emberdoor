@@ -10,8 +10,9 @@ last_reviewed: "2026-12-31"
 comincerebbe un commercialista: ogni scrittura è in pareggio, c'è un documento dietro, ed è cambiato qualcosa dopo che
 era definitiva?
 
-È una preparazione, non la contabilità ufficiale. Non conosce le regole di nessun paese, non contiene aliquote, non
-presenta nulla e non dice che una scrittura è giusta. Lo dice il tuo commercialista.
+È una preparazione, non la contabilità ufficiale. I controlli sul libro giornale non conoscono le regole di nessun
+paese; per alcune giurisdizioni c'è un breve elenco di regole su fatture e registri, [descritto più sotto](#fatture-da-emettere).
+Non contiene aliquote, non presenta nulla e non dice che una scrittura è giusta. Lo dice il tuo commercialista.
 
 ## Abilitarlo
 
@@ -175,8 +176,8 @@ Questo plugin non registra hook.
 ## Limiti
 
 - Un controllo pulito dice che le cifre concordano tra loro. Non dice che una scrittura è giusta, completa o permessa.
-- Il plugin non contiene regole di fatturazione, aliquote o scadenze di nessun paese: non esiste ancora un pacchetto
-  fiscale per UE, Italia, Regno Unito o Stati Uniti.
+- I pacchetti fiscali per UE, Italia, Regno Unito e Stati Uniti contengono brevi elenchi e date letti nei testi
+  ufficiali. Nessun professionista fiscale li ha letti, non è inclusa alcuna aliquota e nessuno stato USA è coperto.
 - Un giornale, una valuta. Gli importi si leggono come `1234.50`; un'esportazione che scrive `1.234,50` va preparata prima.
 - Il saldo di un conto è la somma di tutte le sue righe, quindi il giornale deve partire da una scrittura di apertura.
 - Le righe di un estratto bancario non vengono ancora abbinate alle scritture: le partite aperte le scrivi tu.

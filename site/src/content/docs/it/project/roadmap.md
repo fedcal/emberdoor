@@ -27,7 +27,7 @@ Questa pagina è generata da [`ROADMAP.md`](https://github.com/fedcal/emberdoor/
 
 ## Progresso
 
-300 caselle dei criteri di uscita su 1172 sono spuntate (26%).
+316 caselle dei criteri di uscita su 1172 sono spuntate (27%).
 
 Il conteggio segue la regola della roadmap: ogni riga che inizia, dopo spazi facoltativi, con `- [x]` o `- [ ]`, contata sotto il titolo `### 5.n` che la precede. Le caselle dei gate appartengono alla loro sezione, quindi la colonna delle milestone è più bassa di quella delle sezioni.
 
@@ -35,7 +35,7 @@ Il conteggio segue la regola della roadmap: ogni riga che inizia, dopo spazi fac
 | --- | --- | --- | --- | --- |
 | <span lang="en">5.0 Released</span> | 5 | 5 | 100% | — |
 | <span lang="en">5.3 Phase 1: Foundation</span> | 79 | 111 | 71% | 79 / 104 |
-| <span lang="en">5.4 Phase 2: Business departments</span> | 23 | 80 | 29% | 23 / 74 |
+| <span lang="en">5.4 Phase 2: Business departments</span> | 37 | 80 | 46% | 37 / 74 |
 | <span lang="en">5.5 Phase 3: Security and infrastructure</span> | 13 | 40 | 33% | 13 / 35 |
 | <span lang="en">5.6 Phase 4: Stacks and mobile</span> | 4 | 29 | 14% | 4 / 23 |
 | <span lang="en">5.7 Phase 5: Standards</span> | 1 | 61 | 2% | 1 / 53 |
@@ -44,7 +44,7 @@ Il conteggio segue la regola della roadmap: ogni riga che inizia, dopo spazi fac
 | <span lang="en">5.10 1.0.0: Declare stability</span> | 0 | 6 | 0% | — |
 | <span lang="en">5.13 Track V: market validation (revision 2d; gates Phases 2–5, the standards work and multi-harness breadth)</span> | 25 | 93 | 27% | 25 / 88 |
 | <span lang="en">5.14 Revision 2e milestones: owned disciplines, evidence and trust (M92–M110)</span> | 40 | 193 | 21% | 40 / 193 |
-| <span lang="en">5.15 Revision 2g milestones: the firm layer and the departments (M111–M134)</span> | 25 | 138 | 18% | 25 / 138 |
+| <span lang="en">5.15 Revision 2g milestones: the firm layer and the departments (M111–M134)</span> | 27 | 138 | 20% | 27 / 138 |
 | <span lang="en">5.16 Revision 2i milestones: what the analyses declined, and unattended runs (M135–M136)</span> | 0 | 10 | 0% | 0 / 10 |
 | <span lang="en">5.17 Revision 2j milestones: adopting an existing repository (M137–M138)</span> | 3 | 26 | 12% | 3 / 26 |
 | <span lang="en">5.18 Revision 2k milestone: adapting to a platform update (M139)</span> | 0 | 10 | 0% | 0 / 10 |
@@ -57,7 +57,7 @@ Il conteggio segue la regola della roadmap: ogni riga che inizia, dopo spazi fac
 | <span lang="en">5.25 Revision 2p milestones: Emberdoor's own mark, and every detail of an interface (M179–M180)</span> | 0 | 14 | 0% | 0 / 14 |
 | <span lang="en">5.26 Revision 2p milestones: posts, images, video, games, office files, and where Emberdoor works (M181–M186)</span> | 30 | 47 | 64% | 30 / 47 |
 | <span lang="en">5.27 Revision 2q milestones: the application as a platform of tasks, and a TypeScript agent (M187–M194)</span> | 3 | 61 | 5% | 3 / 61 |
-| **Tutta la sezione 5** | **300** | **1172** | **26%** | **294 / 1115** |
+| **Tutta la sezione 5** | **316** | **1172** | **27%** | **310 / 1115** |
 
 ## In lavorazione adesso
 
@@ -148,17 +148,17 @@ L'insieme P0, indicato nei titoli delle milestone: M92–M95, M100.
 
 ### <span lang="en">5.4 Phase 2: Business departments</span>
 
-17 milestone; 23 caselle su 74 spuntate.
+17 milestone; 37 caselle su 74 spuntate.
 
 | Id | Milestone | Stato | Ordine | Obiettivo | Dipende da | GitHub |
 | --- | --- | --- | --- | --- | --- | --- |
 | <a id="m66"></a>**M66** | <span lang="en">Agent office</span> | in corso, 2 di 15 | lavoro in corso | <span lang="en">`0.4.2`</span> | [M04](#m04), [M06](#m06), [M07](#m07) | [Ricerca issue](https://github.com/fedcal/emberdoor/issues?q=in%3Atitle+%22M66+%C2%B7%22) · [Sezione](https://github.com/fedcal/emberdoor/blob/main/ROADMAP.md#m66--agent-office--target-042) |
 | <a id="m18"></a>**M18** | <span lang="en">Accounting core</span> | completata | lavoro in corso | <span lang="en">`0.4.3`</span> | [M11](#m11), [M12](#m12) | [Ricerca issue](https://github.com/fedcal/emberdoor/issues?q=in%3Atitle+%22M18+%C2%B7%22) · [Sezione](https://github.com/fedcal/emberdoor/blob/main/ROADMAP.md#m18--accounting-core--target-043) |
-| <a id="m19"></a>**M19** | <span lang="en">Accounting EU</span> | non iniziata, 0 di 3 | lavoro in corso | <span lang="en">`0.4.4`</span> | [M18](#m18) | [Ricerca issue](https://github.com/fedcal/emberdoor/issues?q=in%3Atitle+%22M19+%C2%B7%22) · [Sezione](https://github.com/fedcal/emberdoor/blob/main/ROADMAP.md#m19--accounting-eu--target-044) |
-| <a id="m20"></a>**M20** | <span lang="en">Accounting Italy</span> | in corso, 1 di 4 | lavoro in corso | <span lang="en">`0.4.5`</span> | [M19](#m19) | [Ricerca issue](https://github.com/fedcal/emberdoor/issues?q=in%3Atitle+%22M20+%C2%B7%22) · [Sezione](https://github.com/fedcal/emberdoor/blob/main/ROADMAP.md#m20--accounting-italy--target-045) |
-| <a id="m21"></a>**M21** | <span lang="en">Accounting UK</span> | non iniziata, 0 di 2 | lavoro in corso | <span lang="en">`0.4.6`</span> | [M18](#m18) | [Ricerca issue](https://github.com/fedcal/emberdoor/issues?q=in%3Atitle+%22M21+%C2%B7%22) · [Sezione](https://github.com/fedcal/emberdoor/blob/main/ROADMAP.md#m21--accounting-uk--target-046) |
-| <a id="m22"></a>**M22** | <span lang="en">Accounting US</span> | non iniziata, 0 di 3 | lavoro in corso | <span lang="en">`0.4.7`</span> | [M18](#m18) | [Ricerca issue](https://github.com/fedcal/emberdoor/issues?q=in%3Atitle+%22M22+%C2%B7%22) · [Sezione](https://github.com/fedcal/emberdoor/blob/main/ROADMAP.md#m22--accounting-us--target-047) |
-| <a id="m23"></a>**M23** | <span lang="en">Finance and controlling</span> | non iniziata, 0 di 3 | lavoro in corso | <span lang="en">`0.4.8`</span> | [M18](#m18) | [Ricerca issue](https://github.com/fedcal/emberdoor/issues?q=in%3Atitle+%22M23+%C2%B7%22) · [Sezione](https://github.com/fedcal/emberdoor/blob/main/ROADMAP.md#m23--finance-and-controlling--target-048) |
+| <a id="m19"></a>**M19** | <span lang="en">Accounting EU</span> | completata | lavoro in corso | <span lang="en">`0.4.4`</span> | [M18](#m18) | [Ricerca issue](https://github.com/fedcal/emberdoor/issues?q=in%3Atitle+%22M19+%C2%B7%22) · [Sezione](https://github.com/fedcal/emberdoor/blob/main/ROADMAP.md#m19--accounting-eu--target-044) |
+| <a id="m20"></a>**M20** | <span lang="en">Accounting Italy</span> | completata | lavoro in corso | <span lang="en">`0.4.5`</span> | [M19](#m19) | [Ricerca issue](https://github.com/fedcal/emberdoor/issues?q=in%3Atitle+%22M20+%C2%B7%22) · [Sezione](https://github.com/fedcal/emberdoor/blob/main/ROADMAP.md#m20--accounting-italy--target-045) |
+| <a id="m21"></a>**M21** | <span lang="en">Accounting UK</span> | completata | lavoro in corso | <span lang="en">`0.4.6`</span> | [M18](#m18) | [Ricerca issue](https://github.com/fedcal/emberdoor/issues?q=in%3Atitle+%22M21+%C2%B7%22) · [Sezione](https://github.com/fedcal/emberdoor/blob/main/ROADMAP.md#m21--accounting-uk--target-046) |
+| <a id="m22"></a>**M22** | <span lang="en">Accounting US</span> | completata | lavoro in corso | <span lang="en">`0.4.7`</span> | [M18](#m18) | [Ricerca issue](https://github.com/fedcal/emberdoor/issues?q=in%3Atitle+%22M22+%C2%B7%22) · [Sezione](https://github.com/fedcal/emberdoor/blob/main/ROADMAP.md#m22--accounting-us--target-047) |
+| <a id="m23"></a>**M23** | <span lang="en">Finance and controlling</span> | completata | lavoro in corso | <span lang="en">`0.4.8`</span> | [M18](#m18) | [Ricerca issue](https://github.com/fedcal/emberdoor/issues?q=in%3Atitle+%22M23+%C2%B7%22) · [Sezione](https://github.com/fedcal/emberdoor/blob/main/ROADMAP.md#m23--finance-and-controlling--target-048) |
 | <a id="m24"></a>**M24** | <span lang="en">Sales and CRM</span> | completata | lavoro in corso | <span lang="en">`0.4.9`</span> | [M18](#m18), [M17](#m17) | [Ricerca issue](https://github.com/fedcal/emberdoor/issues?q=in%3Atitle+%22M24+%C2%B7%22) · [Sezione](https://github.com/fedcal/emberdoor/blob/main/ROADMAP.md#m24--sales-and-crm--target-049) |
 | <a id="m25"></a>**M25** | <span lang="en">Marketing</span> | in corso, 4 di 8 | lavoro in corso | <span lang="en">`0.4.10`</span> | [M11](#m11), [M15](#m15) | [Ricerca issue](https://github.com/fedcal/emberdoor/issues?q=in%3Atitle+%22M25+%C2%B7%22) · [Sezione](https://github.com/fedcal/emberdoor/blob/main/ROADMAP.md#m25--marketing--target-0410) |
 | <a id="m26"></a>**M26** | <span lang="en">Social media</span> | completata | lavoro in corso | <span lang="en">`0.5.0`</span> | [M25](#m25), [M17](#m17) | [Ricerca issue](https://github.com/fedcal/emberdoor/issues?q=in%3Atitle+%22M26+%C2%B7%22) · [Sezione](https://github.com/fedcal/emberdoor/blob/main/ROADMAP.md#m26--social-media--target-050) |
@@ -285,7 +285,7 @@ L'insieme P0, indicato nei titoli delle milestone: M92–M95, M100.
 
 ### <span lang="en">5.15 Revision 2g milestones: the firm layer and the departments (M111–M134)</span>
 
-24 milestone; 25 caselle su 138 spuntate.
+24 milestone; 27 caselle su 138 spuntate.
 
 | Id | Milestone | Stato | Ordine | Obiettivo | Dipende da | GitHub |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -300,8 +300,8 @@ L'insieme P0, indicato nei titoli delle milestone: M92–M95, M100.
 | <a id="m119"></a>**M119** | <span lang="en">Department: strategy, transformation and organisation</span> | in corso, 1 di 6 | lavoro in corso | <span lang="en">unassigned (D38, D39: starts now)</span> | [M32](#m32), [M33](#m33), [M106](#m106) | [Ricerca issue](https://github.com/fedcal/emberdoor/issues?q=in%3Atitle+%22M119+%C2%B7%22) · [Sezione](https://github.com/fedcal/emberdoor/blob/main/ROADMAP.md#m119--department-strategy-transformation-and-organisation--target-unassigned-d38-d39-starts-now) |
 | <a id="m120"></a>**M120** | <span lang="en">Department: people and change</span> | in corso, 1 di 4 | lavoro in corso | <span lang="en">unassigned (D38, D39: starts now)</span> | [M28](#m28), [M72](#m72) | [Ricerca issue](https://github.com/fedcal/emberdoor/issues?q=in%3Atitle+%22M120+%C2%B7%22) · [Sezione](https://github.com/fedcal/emberdoor/blob/main/ROADMAP.md#m120--department-people-and-change--target-unassigned-d38-d39-starts-now) |
 | <a id="m121"></a>**M121** | <span lang="en">Department: operations, supply chain and sustainability</span> | non iniziata, 0 di 4 | lavoro in corso | <span lang="en">unassigned (D38, D39: starts now)</span> | [M29](#m29), [M33](#m33), [M61](#m61), [M112](#m112) | [Ricerca issue](https://github.com/fedcal/emberdoor/issues?q=in%3Atitle+%22M121+%C2%B7%22) · [Sezione](https://github.com/fedcal/emberdoor/blob/main/ROADMAP.md#m121--department-operations-supply-chain-and-sustainability--target-unassigned-d38-d39-starts-now) |
-| <a id="m122"></a>**M122** | <span lang="en">Department: finance, accounting and grants</span> | non iniziata, 0 di 5 | lavoro in corso | <span lang="en">unassigned (D38, D39: starts now)</span> | [M18](#m18), [M23](#m23), [M112](#m112), [M113](#m113), [M114](#m114) | [Ricerca issue](https://github.com/fedcal/emberdoor/issues?q=in%3Atitle+%22M122+%C2%B7%22) · [Sezione](https://github.com/fedcal/emberdoor/blob/main/ROADMAP.md#m122--department-finance-accounting-and-grants--target-unassigned-d38-d39-starts-now) |
-| <a id="m123"></a>**M123** | <span lang="en">Department: tax</span> | in corso, 1 di 4 | lavoro in corso | <span lang="en">unassigned (D38, D39: starts now)</span> | [M19](#m19), [M112](#m112), [M113](#m113), [M114](#m114) | [Ricerca issue](https://github.com/fedcal/emberdoor/issues?q=in%3Atitle+%22M123+%C2%B7%22) · [Sezione](https://github.com/fedcal/emberdoor/blob/main/ROADMAP.md#m123--department-tax--target-unassigned-d38-d39-starts-now) |
+| <a id="m122"></a>**M122** | <span lang="en">Department: finance, accounting and grants</span> | in corso, 1 di 5 | lavoro in corso | <span lang="en">unassigned (D38, D39: starts now)</span> | [M18](#m18), [M23](#m23), [M112](#m112), [M113](#m113), [M114](#m114) | [Ricerca issue](https://github.com/fedcal/emberdoor/issues?q=in%3Atitle+%22M122+%C2%B7%22) · [Sezione](https://github.com/fedcal/emberdoor/blob/main/ROADMAP.md#m122--department-finance-accounting-and-grants--target-unassigned-d38-d39-starts-now) |
+| <a id="m123"></a>**M123** | <span lang="en">Department: tax</span> | in corso, 2 di 4 | lavoro in corso | <span lang="en">unassigned (D38, D39: starts now)</span> | [M19](#m19), [M112](#m112), [M113](#m113), [M114](#m114) | [Ricerca issue](https://github.com/fedcal/emberdoor/issues?q=in%3Atitle+%22M123+%C2%B7%22) · [Sezione](https://github.com/fedcal/emberdoor/blob/main/ROADMAP.md#m123--department-tax--target-unassigned-d38-d39-starts-now) |
 | <a id="m124"></a>**M124** | <span lang="en">Department: assurance and internal audit</span> | in corso, 2 di 3 | lavoro in corso | <span lang="en">unassigned (D38, D39: starts now)</span> | [M72](#m72), [M80](#m80), [M111](#m111), [M112](#m112), [M113](#m113) | [Ricerca issue](https://github.com/fedcal/emberdoor/issues?q=in%3Atitle+%22M124+%C2%B7%22) · [Sezione](https://github.com/fedcal/emberdoor/blob/main/ROADMAP.md#m124--department-assurance-and-internal-audit--target-unassigned-d38-d39-starts-now) |
 | <a id="m125"></a>**M125** | <span lang="en">Department: risk, regulatory compliance, forensic and quantitative models</span> | non iniziata, 0 di 4 | lavoro in corso | <span lang="en">unassigned (D38, D39: starts now)</span> | [M59](#m59), [M111](#m111), [M112](#m112), [M113](#m113) | [Ricerca issue](https://github.com/fedcal/emberdoor/issues?q=in%3Atitle+%22M125+%C2%B7%22) · [Sezione](https://github.com/fedcal/emberdoor/blob/main/ROADMAP.md#m125--department-risk-regulatory-compliance-forensic-and-quantitative-models--target-unassigned-d38-d39-starts-now) |
 | <a id="m126"></a>**M126** | <span lang="en">Department: deals and transactions</span> | non iniziata, 0 di 4 | lavoro in corso | <span lang="en">unassigned (D38, D39: starts now)</span> | [M112](#m112), [M113](#m113) | [Ricerca issue](https://github.com/fedcal/emberdoor/issues?q=in%3Atitle+%22M126+%C2%B7%22) · [Sezione](https://github.com/fedcal/emberdoor/blob/main/ROADMAP.md#m126--department-deals-and-transactions--target-unassigned-d38-d39-starts-now) |

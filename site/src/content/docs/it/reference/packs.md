@@ -6,17 +6,79 @@ sidebar:
 last_reviewed: "2026-12-31"
 ---
 
-Oggi sono distribuiti 5 pack con 147 controlli, tutti in `emberdoor-legal`. Questa pagina è generata da `plugins/*/packs/*.json`; non modificarla a mano. Rigenerala con `node site/scripts/gen-packs.mjs`; la CI la esegue con `--check`.
+Oggi sono distribuiti 9 pack con 161 controlli, tutti in `emberdoor-legal`. Questa pagina è generata da `plugins/*/packs/*.json`; non modificarla a mano. Rigenerala con `node site/scripts/gen-packs.mjs`; la CI la esegue con `--check`.
 
 Il loader del kernel (`plugins/emberdoor-core/lib/packs.mjs`) legge la directory `packs/` di ogni plugin abilitato. Elenca ciò che ha caricato con `node "${CLAUDE_PLUGIN_ROOT}/bin/emberdoor.mjs" packs list`, stampa un pack risolto con `packs show <kind>/<id>` ed esegui i controlli eseguibili con `packs check <kind>/<id>`. Un pack è una checklist tecnica automatizzata, non una consulenza legale; il formato è in `plugins/emberdoor-legal/packs/PACK-FORMAT.v2.md`.
 
 | Pack | Plugin | Formato | Controlli | Parent | Ultima revisione | Fonti |
 |---|---|---|---|---|---|---|
+| `eu-tax` | emberdoor-accounting | pack.v2 | 5 |  | non impostata | 6 |
+| `it-tax` | emberdoor-accounting | pack.v2 | 4 | `eu-tax` | non impostata | 6 |
+| `uk-tax` | emberdoor-accounting | pack.v2 | 3 |  | non impostata | 3 |
+| `us-tax` | emberdoor-accounting | pack.v2 | 2 |  | non impostata | 5 |
 | `eu` | emberdoor-legal | pack.v1 | 39 |  | non impostata | 18 |
 | `global-baseline` | emberdoor-legal | pack.v1 | 40 |  | non impostata | 11 |
 | `it` | emberdoor-legal | pack.v1 | 16 |  | non impostata | 25 |
 | `north-america` | emberdoor-legal | pack.v1 | 26 |  | non impostata | 33 |
 | `uk-apac-latam` | emberdoor-legal | pack.v1 | 26 |  | non impostata | 33 |
+
+## eu-tax
+
+**European Union: VAT invoices** — `plugins/emberdoor-accounting/packs/eu-tax.json`
+
+Ambito: What Directive 2006/112/EC asks an invoice to hold (Articles 217 to 230), the changes Directive (EU) 2025/516 has already dated, and two pointers: electronic invoices to public buyers and interest for late payment.
+
+Controlli per severità: critical 0, high 3, medium 2, low 0. Temi: `accounting`, `tax`.
+
+| Controllo | Tema | Severità | Strumento normativo | Si applica quando |
+|---|---|---|---|---|
+| `eu-tax-invoice-content` | tax | high | Directive 2006/112/EC, consolidated text of 14.04.2025 | tutti di `markets.eu` |
+| `eu-tax-invoice-numbering` | tax | high | Directive 2006/112/EC, consolidated text of 14.04.2025 | tutti di `markets.eu` |
+| `eu-tax-invoice-mentions` | tax | high | Directive 2006/112/EC, consolidated text of 14.04.2025 | tutti di `markets.eu` |
+| `eu-tax-invoice-public-buyer` | tax | medium | Directive 2014/55/EU on electronic invoicing in public procurement | tutti di `markets.eu`, `org.sells-to-eu-public-sector` |
+| `eu-tax-late-payment-interest` | accounting | medium | Directive 2011/7/EU on late payment | tutti di `markets.eu` |
+
+## it-tax
+
+**Italy: electronic invoices through the SdI** — `plugins/emberdoor-accounting/packs/it-tax.json`
+
+Ambito: What Italy adds to the EU pack for an invoice between parties resident or established in Italy: the FatturaPA format and its versions by date, when an invoice counts as issued, what a rejection means, the time to issue it, and a pointer to digital preservation.
+
+Controlli per severità: critical 0, high 2, medium 2, low 0. Temi: `records`, `tax`.
+
+| Controllo | Tema | Severità | Strumento normativo | Si applica quando |
+|---|---|---|---|---|
+| `it-tax-invoice-issued` | tax | high | Testo unico IVA, D.Lgs. 19 gennaio 2026, n. 10 | tutti di `markets.it` |
+| `it-tax-invoice-format` | tax | high | FatturaPA, documentazione del formato | tutti di `markets.it` |
+| `it-tax-invoice-time` | tax | medium | Testo unico IVA, D.Lgs. 19 gennaio 2026, n. 10 | tutti di `markets.it` |
+| `it-tax-invoice-preservation` | records | medium | Testo unico IVA, D.Lgs. 19 gennaio 2026, n. 10 | tutti di `markets.it` |
+
+## uk-tax
+
+**United Kingdom: digital VAT records** — `plugins/emberdoor-accounting/packs/uk-tax.json`
+
+Ambito: The chain from VAT records to the return under Making Tax Digital for VAT: which transfers are digital links, and the announced requirement to issue VAT invoices as e-invoices.
+
+Controlli per severità: critical 0, high 2, medium 0, low 1. Temi: `records`, `tax`.
+
+| Controllo | Tema | Severità | Strumento normativo | Si applica quando |
+|---|---|---|---|---|
+| `uk-tax-digital-links` | records | high | VAT Notice 700/22: Making Tax Digital for VAT | tutti di `markets.uk` |
+| `uk-tax-return-by-api` | tax | high | VAT Notice 700/22: Making Tax Digital for VAT | tutti di `markets.uk` |
+| `uk-tax-e-invoicing-plan` | tax | low | Roadmap for e-invoicing implementation, 28 October 2026 | tutti di `markets.uk` |
+
+## us-tax
+
+**United States: federal skeleton for sales and use tax** — `plugins/emberdoor-accounting/packs/us-tax.json`
+
+Ambito: What a seller has to find out, state by state, before it can know where it must collect sales tax, and a pointer to federal record retention.
+
+Controlli per severità: critical 0, high 1, medium 1, low 0. Temi: `records`, `tax`.
+
+| Controllo | Tema | Severità | Strumento normativo | Si applica quando |
+|---|---|---|---|---|
+| `us-tax-economic-nexus` | tax | high | South Dakota v. Wayfair, Inc., 585 U.S. 162 (2018) | tutti di `markets.us` |
+| `us-tax-record-retention` | records | medium | IRS: How long should I keep records? | tutti di `markets.us` |
 
 ## eu
 
