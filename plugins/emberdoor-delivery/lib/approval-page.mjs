@@ -16,6 +16,8 @@ import { linkFor, runsOf } from './links.mjs';
 
 const WAITS_IN = Object.freeze({ in_acceptance: 'acceptance', awaiting_approval: 'production' });
 
+const IS_RUN = /^run\/\d+$/;
+
 export function waitingApprovals(tenant, state, requestOf = () => null) {
   if (!Object.hasOwn(WAITS_IN, state ?? '')) return [];
   const platforms = loadPlatforms();
@@ -23,7 +25,7 @@ export function waitingApprovals(tenant, state, requestOf = () => null) {
   const isOwn = tenant.forge && pipelineOf(tenant, platforms) === platforms.forge[tenant.forge.provider].ci;
   return tenant.environments.filter((e) => e.role === WAITS_IN[state] && e.approval === 'platform').map((e) => {
     const request = isOwn ? requestOf(e) : null;
-    const run = request?.startsWith('run/') ? linkFor(tenant, request) : null;
+    const run = IS_RUN.test(request ?? '') ? linkFor(tenant, request) : null;
     return { environment: e.id, page: run ?? (isOwn ? runsOf(tenant) : null), exact: run !== null };
   });
 }

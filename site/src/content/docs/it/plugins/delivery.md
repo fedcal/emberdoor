@@ -133,8 +133,8 @@ piattaforma che conserva ogni fatto, e segna quelli che si trovano solo nel regi
 delivery dice `platform`, conta solo l'approvazione della piattaforma. Un sì vale per l'ambiente che nomina, quando arriva dopo i test a cui si riferisce. Un rifiuto vale da chiunque,
 in qualsiasi momento finché la produzione non sta cambiando. `status` mostra accanto a ogni rilascio se la parola era imposta da una piattaforma (`enforced`), solo dichiarata
 (`stated`) o data a mano (`manual`), e chi l'ha data.
-Mentre la piattaforma aspetta una persona, `status` e `promote --check` danno anche l'indirizzo della sua pagina: l'esecuzione che aspetta, quando la piattaforma l'ha nominata, altrimenti
-l'elenco delle esecuzioni. La risposta si dà lì. Nessun comando di Emberdoor la dà al posto tuo. Per un server tuo, o per una pipeline di un altro fornitore, non si conosce nessuna pagina, e la risposta lo dice.
+Mentre la piattaforma aspetta una persona, `status` e `promote --check` danno anche l'indirizzo della sua pagina. `promote --check` chiede alla piattaforma e dà l'esecuzione che aspetta,
+quando la piattaforma l'ha nominata. `status` legge solo il registro, quindi di solito dà l'elenco delle esecuzioni. La risposta si dà lì. Nessun comando di Emberdoor la dà al posto tuo. Per un server tuo, o per una pipeline di un altro fornitore, non si conosce nessuna pagina, e la risposta lo dice.
 
 **Chi può approvare si legge per ogni ambiente,** nel suo `approvers`. Un elenco che manca o è vuoto vuol dire che lì **nessuno** può approvare, e per la produzione che
 nessuno può confermare: non conta alcuna approvazione, nemmeno una imposta dalla piattaforma. Non è dimostrata nemmeno un'attività di un rilascio distribuito lo stesso. `reconcile` termina con codice di uscita 2 e nomina l'ambiente. Un elenco che non si può leggere ferma

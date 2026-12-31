@@ -4,6 +4,9 @@
  *
  *   differenceIn(shape, value) -> null | 'a.dotted.path: what is wrong'
  *   leavesOf(value)            -> [[path, value]]   every string, number and boolean; `[]` stands for a place in a list
+ *   namesIn(shape)             -> every name of a field, at any depth
+ *   sometimesIn(shape)         -> the path of every field that is there only sometimes
+ *   seenIn(shape, value)       -> the ones of those paths that this value has
  */
 export const text = (v) => typeof v === 'string';
 const number = (v) => Number.isSafeInteger(v);
@@ -36,6 +39,24 @@ export function leavesOf(value, at = '') {
   if (value === null || value === undefined) return [];
   if (typeof value !== 'object') return [[at, value]];
   return Object.entries(value).flatMap(([k, v]) => leavesOf(v, Array.isArray(value) ? `${at}[]` : `${at}.${k}`));
+}
+
+const isLeaf = (shape) => typeof shape === 'function';
+/** The part of a shape that has the names: without `or`, without `sometimes`, and one place of a list. */
+const bareOf = (shape) => (isLeaf(shape) ? shape : shape.or ? bareOf(shape.or) : shape.sometimes ? bareOf(shape.sometimes) : Array.isArray(shape) ? bareOf(shape[0]) : shape);
+export function namesIn(shape) {
+  const bare = bareOf(shape);
+  return isLeaf(bare) ? [] : [...new Set(Object.entries(bare).flatMap(([k, inner]) => [k, ...namesIn(inner)]))];
+}
+export function sometimesIn(shape, at = '') {
+  const bare = bareOf(shape);
+  return isLeaf(bare) ? [] : Object.entries(bare).flatMap(([k, inner]) => [...(inner.sometimes ? [`${at}.${k}`] : []), ...sometimesIn(inner, `${at}.${k}`)]);
+}
+export function seenIn(shape, value, at = '') {
+  const bare = bareOf(shape);
+  if (isLeaf(bare) || value === null || typeof value !== 'object') return [];
+  if (Array.isArray(value)) return value.flatMap((v) => seenIn(bare, v, at));
+  return Object.keys(value).flatMap((k) => (bare[k] ? [...(bare[k].sometimes ? [`${at}.${k}`] : []), ...seenIn(bare[k], value[k], `${at}.${k}`)] : []));
 }
 
 const account = { provider: text, accountId: text };
@@ -72,7 +93,7 @@ const why = {
     kind: oneOf('release', 'task'), id: text, state: or(text),
     facts: [{
       fact: text, status: oneOf('recorded', 'missing'), ref: or(text), link: or(page), at: or(time), heldBy: or(oneOf('platform', 'record-only')), step: some(number),
-      detail: some({ status: some(text), commit: some(text), tree: some(text), environment: some(text), enforcement: some(text), account: some(account), at: some(time), digests: some([{ component: text, digest: text }]) }),
+      detail: some({ status: some(text), commit: some(text), tree: some(text), environment: some(text), enforcement: some(text), account: some(account), digests: some([{ component: text, digest: text }]) }),
     }],
   }],
   verdict: oneOf('complete', 'incomplete', 'unknown', 'findings', 'could-not-measure'), exitCode: number, reason: or(text),

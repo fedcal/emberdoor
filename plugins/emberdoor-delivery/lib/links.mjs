@@ -20,6 +20,8 @@ export function linkFor(tenant, ref) {
   const slash = String(ref).indexOf('/');
   const kind = ref.slice(0, slash);
   const id = ref.slice(slash + 1);
+  // A browser follows `..` in an address, so such a reference would open the page of another repository.
+  if (id.split('/').some((part) => ['', '.', '..'].includes(part))) return null;
   const ofTracker = kind === 'item' ? loadPlatforms().trackerLinks[tenant.tracker?.provider]?.item : null;
   if (ofTracker && tenant.tracker.site) return fill(ofTracker, { id, site: tenant.tracker.site.replace(/\/+$/, '') });
   // An item lives in the forge only when the tracker is the forge itself.

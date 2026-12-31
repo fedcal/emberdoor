@@ -49,9 +49,6 @@ export function createCandidates({ git, root, kernel, evidence = new Map(), main
       : said('fail', `the source tree of ${commit.slice(0, 12)} is not the one that was built and tested`, { tree });
   }
 
-  /** A merge program that the project names would be started by git, so nothing is merged then. */
-  const mayMerge = () => !kernel.namedByProject(root, kernel.MERGE_PROGRAMS);
-
   /**
    * The newest commit of the main branch that this commit was brought up to: { side }, null inside when there is none.
    * Only that one: against an older one, a conflict that a person solved by keeping their own lines would not show.
@@ -72,7 +69,8 @@ export function createCandidates({ git, root, kernel, evidence = new Map(), main
     const found = mainSide(candidate.commit);
     if (!found) return said('could-not-measure', 'this clone cannot show the history of the main branch and of this commit');
     if (!found.side) return null;
-    if (!mayMerge()) return said('could-not-measure', 'the git settings of this repository name a merge program, so no merge was repeated');
+    // A merge program that the project names would be started by git, so nothing is merged then.
+    if (kernel.namedByProject(root, kernel.MERGE_PROGRAMS)) return said('could-not-measure', 'the git settings of this repository name a merge program, so no merge was repeated');
     for (const entry of older) {
       // git 2.38 and later. It writes objects and no branch, and touches no file. Exit 1 is a conflict.
       const r = git(['merge-tree', '--write-tree', '--no-messages', entry.commit, found.side]);

@@ -342,12 +342,12 @@ test('every git call of the plugins goes through lib/safe-git.mjs, and none read
     const text = fs.readFileSync(path.join(plugins, f), 'utf8');
     assert.doesNotMatch(text, /(?:spawn|spawnSync|execFile|execFileSync|exec|execSync|findProgram)\(\s*['"`]git\b/, `${f} starts git itself`);
     const risky = [...text.matchAll(/\b(?:runGit\(\w+, \[|git\(\[?)\s*'(status|diff|add|checkout|stash|fetch|pull|ls-remote|merge|merge-tree)'/g)].map((m) => m[1]);
-    const allowed = { 'receipt-build.mjs': ['status'], 'review-package.mjs': ['status'], 'review-status.mjs': ['merge-tree'], 'diff.mjs': ['diff'] }[path.basename(f)] ?? [];
+    const allowed = { 'receipt-build.mjs': ['status'], 'review-package.mjs': ['status'], 'review-status.mjs': ['merge-tree'], 'candidate.mjs': ['merge-tree'], 'diff.mjs': ['diff'] }[path.basename(f)] ?? [];
     // git reaches nothing outside the disk (GIT_ALLOW_PROTOCOL=none) except through the one file that asks about the settings and the address.
     if (path.basename(f) !== 'reach-remote.mjs') assert.doesNotMatch(text, /GIT_ALLOW_PROTOCOL/, `${f} opens a way to a remote`);
     assert.deepEqual(risky, allowed, `${f} runs a git command that can start a program`);
     // Two objects compared by id read no file, so there is no filter to ask about; the plugin's git-settings.test.mjs proves it.
     if (allowed.includes('diff')) assert.match(text, /OBJECT\.test\(id\)[\s\S]{0,120}\['diff', [^\]]*'--no-ext-diff', '--no-textconv'/, `${f} compares objects only`);
-    else if (allowed.length) assert.match(text, /if \(namedByProject\(/, `${f} asks first`);
+    else if (allowed.length) assert.match(text, /if \((?:kernel\.)?namedByProject\(/, `${f} asks first`);
   }
 });

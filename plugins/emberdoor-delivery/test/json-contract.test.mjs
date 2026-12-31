@@ -19,7 +19,7 @@ import { CORE, MARKER_AWS, MARKER_TOKEN, PLUGIN, cleanEnv, cleanTemps, project, 
 import { PRIVATE } from './fixtures/receipts.mjs';
 import { recordingServer } from './fixtures/server.mjs';
 import { shipped } from './fixtures/source.mjs';
-import { SHAPES, differenceIn, leavesOf } from './fixtures/shapes.mjs';
+import { SHAPES, differenceIn, leavesOf, namesIn, seenIn, sometimesIn } from './fixtures/shapes.mjs';
 
 let c;
 let server;
@@ -77,8 +77,23 @@ function sameAsText({ data, text }, name) {
 function noCredential({ raw, text }, name) {
   for (const secret of [MARKER_TOKEN, MARKER_AWS, ...MARKERS, ...PRIVATE]) for (const said of [raw, text]) assert.ok(!said.includes(secret), `${name} holds ${secret.slice(0, 12)}`);
 }
+/** What is wrong in a promotion.v1: its own schema says it, and that it speaks of the one subject that was asked for. */
+function promotionProblems({ promotion, subject }) {
+  const { schema, dir } = kernel.loadSchema('promotion.v1');
+  const other = subject.kind === 'release' ? 'task' : 'release';
+  return [
+    ...kernel.validate(schema, promotion, { schemaDir: dir }),
+    ...(promotion[subject.kind] === subject.id && !Object.hasOwn(promotion, other) ? [] : [`it does not name ${subject.kind} ${subject.id} alone`]),
+  ];
+}
+/** The fields that are there only sometimes, and that some answer of this file had. */
+const seen = new Set();
 function holds(name, answer, codes) {
-  assert.equal(differenceIn(SHAPES[answer.data.command], answer.data), null, name);
+  const { command } = answer.data;
+  assert.equal(differenceIn(SHAPES[command], answer.data), null, name);
+  if (answer.data.promotion) assert.deepEqual(promotionProblems(answer.data), [], name);
+  for (const s of answer.data.subjects ?? []) for (const f of s.facts) if (f.status === 'recorded') assert.ok(f.step && f.detail, `${name}: ${f.fact} has no step or no detail`);
+  seenIn(SHAPES[command], answer.data).forEach((at) => seen.add(`${command}${at}`));
   assert.deepEqual(answer.codes, [answer.data.exitCode, answer.data.exitCode], name);
   if (codes !== undefined) assert.equal(answer.codes[0], codes, `${name}: ${answer.text}`);
   sameAsText(answer, name);
@@ -104,8 +119,12 @@ describe('the shapes that a program reads, and the same data in the text (-055)'
     const states = [];
     for (const [minutes, code] of [[95, 2], [110, 2], [125, 2], [145, 0], [600, 0]]) {
       c.upTo(minutes);
-      const promotion = holds(`promote at ${minutes}`, await asked(PROMOTE), code);
-      if (promotion.promotion) assert.deepEqual(kernel.validate(promotion.promotion, kernel.loadSchema('promotion.v1')).errors ?? [], []);
+      const { promotion, subject } = holds(`promote at ${minutes}`, await asked(PROMOTE), code);
+      assert.deepEqual(subject, { kind: 'release', id: 'r-7' });
+      assert.equal(promotion.schema, 'promotion.v1');
+      // The check itself: a field that is lost, one with another name and one too many are each a problem.
+      const { release, provenance, ...rest } = promotion;
+      for (const wrong of [{ ...rest, provenance }, { ...rest, release }, { ...promotion, more: 1 }, { ...promotion, task: 'ORD-142' }]) assert.notDeepEqual(promotionProblems({ promotion: wrong, subject }), []);
       const status = holds(`status at ${minutes}`, await asked(['status']), 0);
       states.push(status.releases[0].state);
       holds(`why at ${minutes}`, await asked(['why', 'r-7']));
@@ -122,7 +141,8 @@ describe('the shapes that a program reads, and the same data in the text (-055)'
     holds('why of what nobody recorded', await asked(['why', 'PAY-9']), 1);
     holds('no environment named', await asked(['promote']), 2);
     holds('an environment that is not there', await asked(['promote', '--check', 'moon', '--release', 'r-7']), 1);
-    holds('a task', await asked(['promote', '--check', 'development', '--task', 'ORD-142', '--commit', c.commit]));
+    const ofTask = holds('a task', await asked(['promote', '--check', 'development', '--task', 'ORD-142', '--commit', c.commit]));
+    assert.equal(ofTask.promotion.task, 'ORD-142');
     c.addToRecord('tasks/ORD-9/000001.json', '{');
     await run(['status', '--fetch'], { ...c.ctx(), out: () => {}, errOut: () => {} });
     const damaged = holds('a record with a problem', await asked(['status']), 1);
@@ -162,6 +182,7 @@ describe('the shapes that a program reads, and the same data in the text (-055)'
       await reconcile(p.ctx(root), { release: 'r-7' });
       const { releases: [release] } = holds('computed again', await statusOf(p, root), 0);
       assert.deepEqual([release.state, release.reconciled[0].late], ['rejected', ['run/1104']]);
+      holds('why it was computed again', await both(p.ctx(root), ['why', 'r-7']));
     } finally { await p.close(); }
 
     c = await cycle({
@@ -216,10 +237,20 @@ describe('the shapes that a program reads, and the same data in the text (-055)'
     holds('online with no credential', await both(at(tenant()), ['check', '--online', '--plans']));
   });
 
-  test('the reference has a row for every field of the shapes', () => {
-    const page = fs.readFileSync(path.join(PLUGIN, 'references', 'json-output.md'), 'utf8');
+  test('every field that is there only sometimes was in one of the answers above', () => {
+    const all = Object.entries(SHAPES).flatMap(([command, shape]) => sometimesIn(shape).map((at) => `${command}${at}`));
+    assert.ok(all.length > 5);
+    assert.deepEqual(all.filter((at) => !seen.has(at)), []);
+  });
+
+  test('the reference names every field, at every depth, in the part of its own command', () => {
+    const [common, ...parts] = fs.readFileSync(path.join(PLUGIN, 'references', 'json-output.md'), 'utf8').split(/^(?=## )/m);
+    const general = [common, ...parts.filter((p) => /^## (?!`)/.test(p) && !/^## Codes/.test(p))].join('\n');
+    const named = (part, key) => [...part.matchAll(/`([^`\n]+)`/g)].some(([, code]) => new RegExp(`(?<![\\w-])${key}(?![\\w-])`).test(code));
     for (const [command, shape] of Object.entries(SHAPES)) {
-      for (const key of Object.keys(shape)) assert.ok(page.includes(`\`${key}\``) || page.includes(`\`${key}[]\``), `${command}: ${key}`);
+      const own = parts.find((p) => p.startsWith(`## \`${command}`));
+      assert.ok(own, `${command} has its part`);
+      assert.deepEqual(namesIn(shape).filter((key) => !named(own, key) && !named(general, key)), [], command);
     }
   });
 });
@@ -275,8 +306,9 @@ describe('an approval that waits (-042)', () => {
       const before = await asked([...PROMOTE, '--before-approval']);
       assert.deepEqual([before.data.verdict, before.data.waitingApprovals], ['allowed', expected]);
       const status = await asked(['status']);
+      // The record does not hold the first request, and status asks no platform.
       assert.ok(status.text.includes(RUNS), status.text);
-      assert.deepEqual(status.data.releases[0].waitingApprovals.map((x) => x.environment), ['production']);
+      assert.deepEqual(status.data.releases[0].waitingApprovals, [{ environment: 'production', page: RUNS, exact: false }]);
       await c.close();
       c = null;
     }
@@ -302,6 +334,15 @@ describe('an approval that waits (-042)', () => {
     assert.deepEqual(waits((t) => { t.forge.site = 'https://github.com/'; }), [{ environment: 'production', page: `${RUNS}/runs/7001`, exact: true }]);
     assert.deepEqual(waits((t) => { environment(t, 'production').approval = 'manual'; }), []);
     for (const ref of ['run/7001', 'change/3', 'commit/abc', 'release/r-7']) assert.equal(linkFor(tenant((t) => { t.forge.site = 'https://git.example.com'; }), ref), null, ref);
+  });
+
+  test('a reference that climbs out of its address leads to no page', () => {
+    const waits = (ref) => waitingApprovals(tenant(), 'awaiting_approval', () => ref);
+    const list = [{ environment: 'production', page: RUNS, exact: false }];
+    for (const ref of ['run/1/../../../../../evil/repo/actions/runs/9', 'run/1/..', 'run/7001/attempts/2', 'run/abc', 'run/', 'job/7']) assert.deepEqual(waits(ref), list, ref);
+    for (const ref of ['run/1/../../9', 'change/../../../evil/repo', 'release/./x', 'commit/..', 'run/1//2']) assert.equal(linkFor(tenant(), ref), null, ref);
+    assert.equal(linkFor(tenant((t) => { t.tracker.site = 'https://example.atlassian.net'; }), 'item/../../evil'), null);
+    assert.ok(linkFor(tenant(), 'release/v1..2'), 'two points inside a name climb nowhere');
   });
 
   test('no command writes an approval in the record, whatever a person answers', async () => {

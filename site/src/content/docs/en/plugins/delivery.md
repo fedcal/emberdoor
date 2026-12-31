@@ -132,7 +132,7 @@ link to the platform that holds each fact, and marks the ones that only the reco
 **Who moves a release on.** Passed tests accept nothing by themselves: a release waits for a named person, also where the approval is `manual`. Where the delivery file says
 `platform`, only the platform's own approval counts. A yes counts for the environment it names, when it comes after the tests it is about. A rejection counts from anybody, at any time
 until production is being changed. `status` shows beside each release whether the word was `enforced` by a platform, only `stated`, or `manual`, and who gave it.
-While the platform waits for a person, `status` and `promote --check` also give the address of its page: the run that waits when the platform named it, otherwise the list of the runs.
+While the platform waits for a person, `status` and `promote --check` also give the address of its page. `promote --check` asks the platform and gives the run that waits, when the platform named it. `status` reads only the record, so it usually gives the list of the runs.
 You give the answer there. No command of Emberdoor gives it for you. For a server of your own, or a pipeline of another vendor, no page is known, and the answer says so.
 
 **Who may approve is read for each environment,** in its own `approvers`. A list that is missing or empty means that **nobody** may approve there, and for production that

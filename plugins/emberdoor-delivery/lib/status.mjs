@@ -25,7 +25,8 @@ function releasePart(steps, tenant) {
   const decisions = decisionsIn(steps, tenant);
   const { to, cause } = steps.at(-1);
   return {
-    // After an approval that ended, the step rests on the platform's new request, and that one names the run.
+    // The record holds the platform's request only when it was made again after an approval that ended. The first one is not in
+    // it, and status asks no platform, so then the page is the list of the runs; `promote --check` asks, and can name the run.
     waitingApprovals: waitingApprovals(tenant, to, () => (cause.kind === 'decision' && to === 'awaiting_approval' ? cause.ref : null)),
     items: steps[0].evidence.filter((e) => e.kind === 'item').map((e) => e.ref.slice('item/'.length)),
     enforcement: weakestOf(decisions), cannotPromote: cannotPromote(steps.at(-1).to, decisions), decisions,
