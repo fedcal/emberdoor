@@ -6,14 +6,14 @@
       "readBy": [
         "lib/cli.mjs"
       ],
-      "description": "Whether the page of the office, while it is open, tells you when an agent waits for you. Off by default."
+      "description": "Whether the page of the office, while it is open, tells you when an agent asked you and was not heard of since, when a long turn ends and when a token budget was passed. Off by default."
     },
     "notifyAfterSeconds": {
       "type": "number",
       "readBy": [
         "lib/cli.mjs"
       ],
-      "description": "How long an agent waits before you are told: 5 to 3600, 60 when absent."
+      "description": "How long after an agent asked, with no news of it, you are told: 5 to 3600, 60 when absent."
     },
     "quietHours": {
       "type": "string",

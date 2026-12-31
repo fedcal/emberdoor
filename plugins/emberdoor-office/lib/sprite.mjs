@@ -37,7 +37,7 @@ const HEADS = [
 const TYPING = [['...TTTTTT...', '..STTTTTTS..', '...STTTTS...'], ['...TTTTTT...', '..TTTTTTTT..', '..S.TTTT.S..']];
 const BODIES = {
   working: TYPING,
-  waiting: [['.S.TTTTTT...', '.TTTTTTTTS..', '...TTTTTT...']],
+  asked: [['.S.TTTTTT...', '.TTTTTTTTS..', '...TTTTTT...']],
   blocked: [['...TTTTTT...', '..TTSTTSTT..', '...TTTTTT...']],
   done: [['...TTTTTT...', '..TTTTTTTT..', '..S.TTTT.S..']],
   idle: [['...TTTTTT...', '..TTTTTTTT..', '..STTTTTTS..']],
@@ -62,7 +62,7 @@ export function spriteOf(name, pose, frame = 0) {
 
 /** A sign beside the head: a shape and a word, so that colour is never the only thing that tells. */
 export const SIGNS = Object.freeze({
-  working: { mark: '>', word: 'working', colour: '#2f8f7f' }, waiting: { mark: '?', word: 'waiting', colour: '#d9a21b' },
+  working: { mark: '>', word: 'working', colour: '#2f8f7f' }, asked: { mark: '?', word: 'asked', colour: '#d9a21b' },
   blocked: { mark: '!', word: 'blocked', colour: '#c8443a' }, done: { mark: '=', word: 'done', colour: '#5b6b7f' },
   idle: { mark: '-', word: 'idle', colour: '#8c8f9c' }, unknown: { mark: '~', word: 'unknown', colour: '#6b6878' },
 });

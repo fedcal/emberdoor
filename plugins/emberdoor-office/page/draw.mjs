@@ -1,8 +1,10 @@
 /** Paints the plan of the office on a canvas. Every figure is made by lib/sprite.mjs; there is no picture file. */
-import { DESK, layoutOf } from './lib/floor.mjs';
+import { DESK, labelOf, layoutOf, underOf } from './lib/floor.mjs';
 import { SIGNS, spriteOf } from './lib/sprite.mjs';
 
 const TITLE = 14;
+/** The smallest letters of the drawing are 4.5 units: 11 pixels at this size. */
+const SCALE = 2.5;
 const LIGHT = { floor: '#efe6d8', tile: '#e6dbc9', wall: '#8b7c66', text: '#231f2c', sign: '#ffffff' };
 const DARK = { floor: '#2f2a3b', tile: '#38324a', wall: '#7d768b', text: '#f1edf6', sign: '#1a1722' };
 const cache = new Map();
@@ -39,8 +41,7 @@ function drawDesk(ctx, desk, frame, colours) {
   ctx.fillText(sign.mark, desk.x + DESK.width - 5, desk.y + 6.5);
   ctx.fillStyle = colours.text;
   ctx.font = '4.5px ui-monospace, monospace';
-  ctx.fillText(cut(desk.name, 12), desk.x + DESK.width / 2, desk.y + DESK.height - 7);
-  ctx.fillText(cut(desk.tool ?? sign.word, 12), desk.x + DESK.width / 2, desk.y + DESK.height - 2);
+  [...labelOf(desk, 12), cut(underOf(desk, sign.word), 12)].forEach((words, i) => ctx.fillText(words, desk.x + DESK.width / 2, desk.y + DESK.height - 12 + i * 5));
 }
 
 function drawRoom(ctx, room, frame, colours) {
@@ -60,8 +61,7 @@ function drawRoom(ctx, room, frame, colours) {
 
 /** The plans of the sessions one under the other, for a width in CSS pixels. */
 export function planOf(floors, cssWidth) {
-  const scale = cssWidth < 520 ? 2 : 2.5;
-  const columns = Math.max(90, Math.floor(cssWidth / scale) - 8);
+  const columns = Math.max(90, Math.floor(cssWidth / SCALE) - 8);
   let y = 0;
   const parts = floors.map(({ title, rooms }) => {
     const plan = layoutOf(rooms, columns);
@@ -69,7 +69,7 @@ export function planOf(floors, cssWidth) {
     y += TITLE + plan.height + 6;
     return { title, plan, y: at };
   });
-  return { scale, parts, height: Math.max(40, y) + 4 };
+  return { scale: SCALE, parts, height: Math.max(40, y) + 4 };
 }
 
 export function draw(canvas, plan, { frame, dark }) {

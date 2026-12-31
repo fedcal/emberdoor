@@ -3,7 +3,7 @@
  * starts it from the suite of this repository and says "not measured" where there is no `claude`.
  */
 import { expect, mock, test } from 'claude-code/testing'
-import { floorOf } from '../lib/floor.mjs'
+import { floorOf, saidOf } from '../lib/floor.mjs'
 import { feed, emptyTimeline } from '../lib/timeline.mjs'
 import { view } from '../lib/office.mjs'
 import { panelsFor } from '../lib/panels.mjs'
@@ -56,7 +56,8 @@ test('the pane shows the same desks as the reducer, on every surface, and no pri
   for (const surface of ['terminal', 'desktop', 'vscode', 'mobile'] as const) {
     const ui = await $.ui.mount({ ...PANE, surface })
     const rows = await rowsOf(ui)
-    for (const desk of desks) expect(rows.some((r: string) => r.includes(`${desk.name} (${desk.room}) `) && r.includes(`${desk.pose}: ${desk.says}`))).toBe(true)
+    for (const desk of desks) expect(rows.some((r: string) => r.includes(`${desk.name} (${desk.room}) `) && r.includes(saidOf(desk, desk.pose)))).toBe(true)
+    expect(rows.some((r: string) => r.startsWith('No event says that you answered.'))).toBe(true)
     expect(rows.some((r: string) => r.includes('rm-recursive-force stopped spring-engineer'))).toBe(true)
     expect(rows.some((r: string) => r.includes('1,000 in, 300 out'))).toBe(true)
     expect(rows.some((r: string) => r === 'Lessons to look at: 4')).toBe(true)

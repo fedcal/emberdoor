@@ -2,6 +2,7 @@
 import { findBrowser, launch } from '../../emberdoor-dev/skills/check-rendered-page/scripts/browser.mjs';
 
 export const browser = findBrowser();
+const PAINTED_MS = 1500;
 const pause = (ms) => new Promise((resolve) => { setTimeout(resolve, ms); });
 
 /** Opens `url` and resolves to `{ run, until, key, shot, requests, problems, close }`. `run` evaluates in the page. */
@@ -22,6 +23,8 @@ export async function openPage(url, { width = 1100, height = 900, motion = 'no-p
     });
     await Promise.all(['Network', 'Runtime', 'Log', 'Page'].map((d) => send(`${d}.enable`)));
     await send('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: 1, mobile: width < 600 });
+    // A scroll bar takes room on the page and none in the picture, which would then be cut at the right.
+    await send('Emulation.setScrollbarsHidden', { hidden: true });
     await send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value: motion }, { name: 'prefers-color-scheme', value: scheme }] });
     await send('Page.navigate', { url });
     const run = async (expression) => {
@@ -38,7 +41,14 @@ export async function openPage(url, { width = 1100, height = 900, motion = 'no-p
       throw new Error(`the page never came to: ${expression}\n${problems.join('\n')}`);
     };
     const key = async (name, code) => { for (const type of ['keyDown', 'keyUp']) await send('Input.dispatchKeyEvent', { type, key: name, code: name, windowsVirtualKeyCode: code, ...(name === 'Enter' && type === 'keyDown' ? { text: '\r' } : {}) }); };
-    const shot = async () => Buffer.from((await send('Page.captureScreenshot', { captureBeyondViewport: true })).data, 'base64');
+    /** The whole page in one picture. The window is made as tall as the page first: a mockup out of sight is not painted. */
+    const shot = async () => {
+      const tall = Math.ceil(await run('document.documentElement.scrollHeight'));
+      await send('Emulation.setDeviceMetricsOverride', { width, height: tall, deviceScaleFactor: 1, mobile: width < 600 });
+      await pause(PAINTED_MS);
+      return picture();
+    };
+    const picture = async () => Buffer.from((await send('Page.captureScreenshot', {})).data, 'base64');
     return { run, until, key, shot, requests, problems, close };
   } catch (e) { await close(); throw e; }
 }

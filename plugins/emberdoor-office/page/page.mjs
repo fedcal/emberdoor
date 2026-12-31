@@ -1,11 +1,11 @@
 /** The page: it hears the events, keeps the same office as every other view, and shows it. It sends nothing back. */
 import { view } from './lib/office.mjs';
 import { emptyTimeline, feed, until } from './lib/timeline.mjs';
-import { floorOf } from './lib/floor.mjs';
+import { floorOf, saidOf } from './lib/floor.mjs';
 import { SIGNS } from './lib/sprite.mjs';
 import { panelsFor } from './lib/panels.mjs';
 import { gateLines, memoryLines, tokenLines } from './lib/panel-text.mjs';
-import { lasting, lastHeard } from './lib/text-view.mjs';
+import { ASKED_NOTE, lasting, lastHeard } from './lib/text-view.mjs';
 import { draw, planOf } from './draw.mjs';
 
 const RECENT = 5;
@@ -21,7 +21,7 @@ let mark = null;
 let moment = null;
 let playing = false;
 let plan = null;
-let waitingBefore = null;
+let askedBefore = null;
 
 const element = (tag, properties = {}, ...children) => {
   const made = Object.assign(document.createElement(tag), properties);
@@ -56,11 +56,12 @@ const titleOf = (session, now) => `Session ${session.id.slice(0, 8)}, last news 
 
 function rowOf(desk) {
   const cell = (name, text) => { const made = element('td', {}, text); made.dataset.name = name; return made; };
-  const pose = element('span', { className: 'pose' }, SIGNS[desk.pose].word);
+  const { word } = SIGNS[desk.pose];
+  const pose = element('span', { className: 'pose' }, word);
   pose.dataset.pose = desk.pose;
   const notes = [desk.gate ? `gate ${desk.gate}` : '', desk.handoff ? `handoff ${desk.handoff.status}${desk.handoff.to.length ? ` to ${desk.handoff.to.join(', ')}` : ''}` : ''].filter(Boolean).join('; ');
   const state = cell('State', '');
-  state.replaceChildren(pose, desk.says === SIGNS[desk.pose].word ? '' : `: ${desk.says}`);
+  state.replaceChildren(pose, saidOf(desk, word).slice(word.length));
   return element('tr', {}, element('th', { scope: 'row' }, desk.name), cell('Room', desk.room), state, cell('Tool', [desk.tool, desk.call].filter(Boolean).join(', ')), cell('Time', desk.time), cell('Notes', notes));
 }
 
@@ -69,15 +70,17 @@ function showPeople({ floors, hidden }) {
   put(at('people'), key, () => floors.map((f) => element('div', { className: 'session' }, element('h3', {}, f.title), element('table', {},
     element('thead', {}, element('tr', {}, ...['Agent', 'Room', 'State', 'Tool', 'Time', 'Notes'].map((t) => element('th', { scope: 'col' }, t)))),
     element('tbody', {}, ...f.rooms.flatMap((r) => r.desks.map(rowOf)))))));
+  const asked = floors.some((f) => f.rooms.some((r) => r.desks.some((d) => d.asked)));
+  at('asked').textContent = asked ? ASKED_NOTE : '';
   at('older').textContent = hidden > 0 ? `${hidden} older sessions are not shown. Choose one from the list.` : '';
 }
 
-/** Said aloud only when somebody begins to wait: a page that speaks at each event is switched off. */
+/** Said aloud only when somebody asks: a page that speaks at each event is switched off. */
 function announce({ floors }) {
-  const waiting = floors.flatMap((f) => f.rooms.flatMap((r) => r.desks.filter((d) => d.pose === 'waiting').map((d) => `${f.session.id} ${d.id}|${d.name}`)));
-  const news = waitingBefore === null ? [] : waiting.filter((w) => !waitingBefore.includes(w));
-  waitingBefore = waiting;
-  if (news.length > 0) at('news').textContent = `${news.map((w) => w.slice(w.lastIndexOf('|') + 1)).join(', ')} waits for a permission.`;
+  const asked = floors.flatMap((f) => f.rooms.flatMap((r) => r.desks.filter((d) => d.pose === 'asked').map((d) => `${f.session.id} ${d.id}|${d.name}`)));
+  const news = askedBefore === null ? [] : asked.filter((w) => !askedBefore.includes(w));
+  askedBefore = asked;
+  if (news.length > 0) at('news').textContent = `${news.map((w) => w.slice(w.lastIndexOf('|') + 1)).join(', ')} asked for a permission.`;
 }
 
 function showSessions(sessions) {
@@ -170,6 +173,7 @@ at('play').addEventListener('click', () => {
 });
 at('still').addEventListener('change', () => { changed = true; });
 
+const several = (n, what) => `${n} ${what}${n === 1 ? '' : 's'}`;
 at('look').addEventListener('click', async () => {
   at('looked').textContent = 'Looking';
   try {
@@ -180,7 +184,7 @@ at('look').addEventListener('click', async () => {
       const drift = p.hooks.filter((h) => h.state === 'drift');
       const enabled = p.enabled === null ? 'enabled or not: not measured' : p.enabled ? 'enabled' : 'not enabled';
       const intact = { match: 'hooks as released', drift: `drift: ${[...new Set([...drift.map((h) => h.script), ...p.drifted.map((f) => f.split('/').at(-1))])].join(', ')}`, 'no-hooks': 'no hooks' }[p.integrity] ?? 'hooks not measured';
-      return element('li', {}, `${p.name} ${p.version ?? ''}, ${enabled}, ${p.agents} agents, ${p.skills} skills, ${p.hooks.length} hooks, ${intact}`);
+      return element('li', {}, `${p.name} ${p.version ?? ''}, ${enabled}, ${several(p.agents, 'agent')}, ${several(p.skills, 'skill')}, ${several(p.hooks.length, 'hook')}, ${intact}`);
     })));
   } catch { at('looked').textContent = 'Not measured: the office did not answer.'; }
 });

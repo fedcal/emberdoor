@@ -1,10 +1,14 @@
 /**
  * The visual companion of a design decision: the approaches of a `design.v1` record side by side, each with its
- * mockup, and the choice of the person written back into the record. It changes that one file and no other.
+ * mockup, and which one was chosen written back into the record. It changes that one file and no other.
+ *
+ * It writes what was chosen and never who chose: whoever holds the address can press the button, so a decision
+ * `decidedBy: "human"` is written only from what the person says in the chat.
  */
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { faultOf } from './drawing.mjs';
 import { icon } from './live.mjs';
 import { bodyOf } from './server.mjs';
 
@@ -38,17 +42,15 @@ export function readDesign(file) {
   try { design = JSON.parse(text); } catch { throw new CannotShow('The design record is not JSON.'); }
   const named = isObject(design) && design.schema === 'design.v1' && Array.isArray(design.approaches) && design.approaches.length >= 2 && design.approaches.every((a) => isObject(a) && typeof a.name === 'string' && typeof a.tradeoffs === 'string');
   if (!named) throw new CannotShow('That file is not a design.v1 record with at least two approaches.');
+  const files = design.approaches.map((a) => fileNameOf(a.name));
+  const [none, twice] = [files.indexOf('.html'), files.find((f, i) => files.indexOf(f) !== i)];
+  if (none >= 0) throw new CannotShow(`The name of approach ${none + 1} has no Latin letter and no digit, so no file can be named after it. Add one to the name.`);
+  if (twice) throw new CannotShow(`Two approaches would show the same drawing, ${twice}. Give them names that differ in their letters or digits.`);
   return design;
 }
 
 /** The record with the choice in it. A choice made again takes the place of the one before. */
-export function withChoice(design, index) {
-  const { name } = design.approaches[index];
-  const said = (n) => `Approach "${n}" was chosen from its mockup`;
-  const mine = design.approaches.map((a) => said(a.name));
-  const others = (design.decisions ?? []).filter((d) => !mine.includes(d.decision));
-  return { ...design, approaches: design.approaches.map((a, i) => ({ ...a, chosen: i === index })), decisions: [...others, { decision: said(name), decidedBy: 'human' }] };
-}
+export const withChoice = (design, index) => ({ ...design, approaches: design.approaches.map((a, i) => ({ ...a, chosen: i === index })) });
 
 function save(file, design) {
   const next = `${file}.${process.pid}.tmp`;
@@ -56,35 +58,54 @@ function save(file, design) {
   try { fs.chmodSync(next, fs.statSync(file).mode & 0o777); fs.renameSync(next, file); } catch (e) { fs.rmSync(next, { force: true }); throw e; }
 }
 
+/** The drawing of an approach: `{ html }`, `{ fault }` when it holds something that is not on the list, or `{}`. */
+export function drawingOf(mockups, name) {
+  const html = plainText(path.join(mockups, fileNameOf(name)));
+  if (html === null) return {};
+  const fault = faultOf(html);
+  return fault ? { fault } : { html };
+}
+
 const about = (design, mockups) => ({
   intent: typeof design.intent === 'string' ? design.intent : '', approved: isObject(design.approval),
-  approaches: design.approaches.map(({ name, tradeoffs, chosen }, i) => ({ index: i, name, tradeoffs, chosen: chosen === true, file: fileNameOf(name), drawn: plainText(path.join(mockups, fileNameOf(name))) !== null })),
+  approaches: design.approaches.map(({ name, tradeoffs, chosen }, i) => {
+    const { html, fault = null } = drawingOf(mockups, name);
+    return { index: i, name, tradeoffs, chosen: chosen === true, file: fileNameOf(name), drawn: html !== undefined, fault };
+  }),
 });
 
 export function companionRoute({ file, mockups }) {
   const choose = async (request, send) => {
     // A form of another page can send a POST without asking first; it cannot send this type or hide its origin.
     if (!request.headers.origin || request.headers['content-type'] !== 'application/json') return send(403, 'text/plain; charset=utf-8', 'Refused.\n');
-    let index;
-    try { ({ index } = JSON.parse(await bodyOf(request))); } catch { index = null; }
+    let asked = {};
+    try { asked = JSON.parse(await bodyOf(request)) ?? {}; } catch { /* no approach is named, and that is refused below */ }
+    const { index, name } = asked;
     const design = readDesign(file);
     if (!Number.isInteger(index) || !design.approaches[index]) return send(400, 'text/plain; charset=utf-8', 'There is no such approach.\n');
     if (isObject(design.approval)) return send(409, 'text/plain; charset=utf-8', 'This design was already approved. Changing it here would undo the approval.\n');
+    if (design.approaches[index].name !== name) return send(409, 'text/plain; charset=utf-8', 'The record was changed after this page was opened. Nothing was chosen.\n');
     const chosen = withChoice(design, index);
     save(file, chosen);
     return send(200, JSON_TYPE, JSON.stringify(about(chosen, mockups)));
   };
-  return async ({ path: asked, request, send }) => {
+  const answer = async ({ path: asked, request, send }) => {
     if (request.method === 'POST') return asked === '/choose' ? choose(request, send) : false;
     if (asked === '/design') return send(200, JSON_TYPE, JSON.stringify(about(readDesign(file), mockups)));
     if (asked === '/icon.svg') return send(200, 'image/svg+xml', icon());
-    const number = /^\/mockup\/(\d{1,2})$/.exec(asked);
-    if (number) {
-      const approach = readDesign(file).approaches[Number(number[1])];
-      const drawing = approach ? plainText(path.join(mockups, fileNameOf(approach.name))) : null;
-      return drawing === null ? false : send(200, HTML, drawing, { 'Content-Security-Policy': DRAWING_ONLY });
+    if (asked.startsWith('/mockup/')) {
+      // By name and not by place, so that a record written in another order cannot put a drawing under another name.
+      const approach = readDesign(file).approaches.find((a) => asked === `/mockup/${fileNameOf(a.name)}`);
+      const { html } = approach ? drawingOf(mockups, approach.name) : {};
+      return html === undefined ? false : send(200, HTML, html, { 'Content-Security-Policy': DRAWING_ONLY });
     }
     const own = Object.hasOwn(FILES, asked) ? FILES[asked] : null;
     return own ? send(200, own[1], fs.readFileSync(path.join(PAGE, own[0]))) : false;
+  };
+  return async (question) => {
+    try { return await answer(question); } catch (e) {
+      if (!(e instanceof CannotShow)) throw e;
+      return question.send(409, 'text/plain; charset=utf-8', `${e.message}\n`);
+    }
   };
 }

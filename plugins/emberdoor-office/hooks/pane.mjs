@@ -8,12 +8,13 @@
 import { view } from '../lib/office.mjs';
 import { emptyTimeline, feed } from '../lib/timeline.mjs';
 import { readRecord } from '../lib/office-event.mjs';
-import { floorOf } from '../lib/floor.mjs';
+import { floorOf, saidOf } from '../lib/floor.mjs';
 import { panelsFor } from '../lib/panels.mjs';
 import { gateLines, memoryLines, tokenLines } from '../lib/panel-text.mjs';
 import { cellsOf, svgOf } from '../lib/paint.mjs';
 import { readProject } from '../lib/project.mjs';
 import { SIGNS } from '../lib/sprite.mjs';
+import { ASKED_NOTE } from '../lib/text-view.mjs';
 
 const PANE = 'office';
 const TITLE = 'Agent office';
@@ -132,7 +133,8 @@ export const register = (on) => {
     return h(Box, { flexDirection: 'column' },
       ...(trouble ? [line(trouble)] : []),
       picture,
-      ...block('Who is here', desks.map((d) => `${SIGNS[d.pose].mark} ${d.name} (${d.room}) ${SIGNS[d.pose].word}: ${d.says}${d.tool ? `, ${d.tool}` : ''}, ${d.time}`)),
+      ...block('Who is here', desks.map((d) => `${SIGNS[d.pose].mark} ${d.name} (${d.room}) ${saidOf(d, SIGNS[d.pose].word)}${d.tool ? `, ${d.tool}` : ''}, ${d.time}`)),
+      ...(desks.some((d) => d.asked) ? [line(ASKED_NOTE, { dimColor: true })] : []),
       ...block('Gates', gateLines(panels, names)), ...block('Tokens and context', tokenLines(panels)), ...block('Memory and handoffs', memoryLines(panels)),
       foot);
   });

@@ -7,7 +7,7 @@ import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 import { test } from 'node:test';
-import { floorOf } from '../lib/floor.mjs';
+import { floorOf, labelOf } from '../lib/floor.mjs';
 import { apply, emptyOffice, view } from '../lib/office.mjs';
 import { panelsFor } from '../lib/panels.mjs';
 import { cellsOf, svgOf } from '../lib/paint.mjs';
@@ -69,8 +69,8 @@ test('the reducer says the truth of the told session, and both drawings hold eve
   const drawn = lines.join('\n');
   const svg = svgOf(rooms);
   for (const desk of desks) {
-    assert.ok(drawn.includes(desk.name.slice(0, 13)), `${desk.name} in the cells`);
-    assert.ok(svg.includes(desk.name.slice(0, 11)), `${desk.name} in the svg`);
+    for (const words of labelOf(desk, 15)) assert.ok(drawn.includes(words), `${words} in the cells`);
+    for (const words of labelOf(desk, 12)) assert.ok(svg.includes(words), `${words} in the svg`);
   }
   assert.ok(svg.length < 131_072);
   assert.doesNotMatch(svg, /<(?:script|image|foreignObject)|href|url\(/);

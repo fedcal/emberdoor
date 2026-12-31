@@ -2,6 +2,7 @@
 const NOT = 'not measured';
 const VERB = { gate_blocked: 'stopped', gate_escalated: 'asked a person about', gate_override_used: 'was overridden for', gate_not_verified: 'could not verify' };
 const number = (value) => (value === null ? NOT : String(value).replace(/\B(?=(\d{3})+(?!\d))/g, ','));
+export const budgetSentence = ({ scope, budget, used, limit, basis }) => `The token budget of ${budget ? `the ${scope} ${budget}` : `a ${scope}`} was passed: ${number(used)} of ${number(limit)} tokens (${basis})`;
 const money = (cost) => (cost === null ? 'UNPRICED' : `${cost.amount.toFixed(2)} ${cost.currency}${cost.asOf ? `, prices of ${cost.asOf}` : ''}`);
 
 const whoOf = (gate, names) => (gate.agent === null ? `an agent of the kind ${gate.agentType}` : names.get(gate.agent) ?? 'an agent');
@@ -19,6 +20,7 @@ export function tokenLines({ tokens }) {
     ...(tokens.session ? [spentLine('Session', tokens.session)] : [`Tokens: ${NOT}. Nobody recorded usage for this session.`]),
     ...tokens.agents.map((a) => spentLine(a.name, a)),
     ...tokens.returns.map((r) => `${r.name ?? 'An agent'} gave back about ${number(r.tokens)} tokens (${r.basis})`),
+    ...tokens.budgets.map((b) => `${budgetSentence(b)}, said at the end of this session`),
     tokens.context ? `Context: ${tokens.context.percent}% full, ${tokens.context.level} (${tokens.context.basis})` : `Context: ${NOT}. It is known only while the Emberdoor status line is in use.`,
   ];
 }

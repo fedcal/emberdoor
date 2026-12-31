@@ -61,7 +61,7 @@ function checkAgainst(truth, session) {
 }
 const poses = (session, panels, now = Date.now()) => Object.fromEntries(floorOf(session, now, panels).flatMap((r) => r.desks).map((d) => [d.id, d.pose]));
 
-test('one agent is blocked: its call fails, another waits for a person, a third goes on', async (t) => {
+test('one agent is blocked: its call fails, another asked the person, a third goes on', async (t) => {
   const data = dataFolder(t);
   const { truth, tell, work } = actor(data);
   await tell('SessionStart', { source: 'startup' });
@@ -70,7 +70,7 @@ test('one agent is blocked: its call fails, another waits for a person, a third 
   await tell('PostToolUseFailure', { ...failed, tool_name: 'Bash', tool_use_id: 't-a-1', error: 'x' });
   await tell('PermissionRequest', { ...waits, tool_name: 'Bash' });
   const session = officeOf(data);
-  assert.deepEqual(poses(session, null), { main: 'idle', 'a-1': 'blocked', 'a-2': 'waiting', 'a-3': 'working' });
+  assert.deepEqual(poses(session, null), { main: 'idle', 'a-1': 'blocked', 'a-2': 'asked', 'a-3': 'working' });
   checkAgainst({ ...truth, 'a-1': { ...truth['a-1'], tool: null } }, session);
 });
 
@@ -112,4 +112,40 @@ test('a gap in the record is unknown, never at work', async (t) => {
   const later = Date.now() + QUIET_AFTER_MS + SECOND;
   assert.equal(officeOf(data, later).agents.find((a) => a.id === 'a-1').shown, 'unknown');
   assert.deepEqual(poses(officeOf(data, later), null, later), { main: 'idle', 'a-1': 'unknown' });
+});
+
+test('an end that was refused: the agent goes on, and its time is the true one, at work and at the end', async (t) => {
+  const data = dataFolder(t);
+  const { tell } = actor(data);
+  const who = agent('a-1', 'emberdoor-dev:spring-engineer');
+  const call = { ...who, tool_name: 'Bash', tool_use_id: 't-1' };
+  const began = Date.now();
+  await tell('SubagentStart', who);
+  await tell('SubagentStop', who);
+  await tell('PreToolUse', call);
+  await wait(2500);
+  const lasted = () => { const now = Date.now(); const one = officeOf(data, now).agents.find((a) => a.id === 'a-1'); return { shown: one.shown, ms: (one.endedAt ? Date.parse(one.endedAt) : now) - Date.parse(one.since), truth: now - began }; };
+  const near = ({ ms, truth }) => assert.ok(Math.abs(ms - truth) <= SECOND, `${ms} ms, in truth ${truth}`);
+  assert.equal(lasted().shown, 'tool');
+  near(lasted());
+  await tell('PostToolUse', { ...call, duration_ms: 2500 });
+  await tell('SubagentStop', who);
+  const end = lasted();
+  assert.equal(end.shown, 'ended');
+  near(end);
+});
+
+test('the person says yes and nobody reports it: during the long command nothing claims that the agent waits', async (t) => {
+  const data = dataFolder(t);
+  const { tell } = actor(data);
+  const call = { ...agent('a-1', 'Explore'), tool_name: 'Bash', tool_use_id: 't-1' };
+  await tell('SubagentStart', call);
+  await tell('PreToolUse', call);
+  await tell('PermissionRequest', { ...call, tool_use_id: undefined });
+  const of = (now) => floorOf(officeOf(data, now), now, null).flatMap((r) => r.desks).find((d) => d.id === 'a-1');
+  const [soon, later] = [of(Date.now()), of(Date.now() + QUIET_AFTER_MS + SECOND)];
+  assert.deepEqual([soon.pose, later.pose], ['asked', 'unknown']);
+  for (const desk of [soon, later]) { assert.match(desk.says, /asked you at \d\d:\d\d$/); assert.doesNotMatch(JSON.stringify(desk), /wait/); }
+  await tell('PostToolUse', { ...call, duration_ms: 1 });
+  assert.equal(of(Date.now()).pose, 'working');
 });

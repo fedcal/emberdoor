@@ -57,7 +57,7 @@ async function main(argv) {
   } catch (e) { console.error(why(e, options.port)); process.exitCode = 2; return; }
   untilStopped(server);
   const notice = options.project ? await noticeSettings(options.project) : { on: false };
-  if (notice.on) quiet = watchRecord({ data: options.data, afterMs: notice.afterMs, hours: notice.hours });
+  if (notice.on) quiet = watchRecord({ data: options.data, project: options.project, afterMs: notice.afterMs, hours: notice.hours });
   console.log(`The office is open on this computer only: ${server.url}`);
   console.log(`Open the whole address in a browser. It closes by itself after ${options.idle} minutes with nobody looking.`);
 }

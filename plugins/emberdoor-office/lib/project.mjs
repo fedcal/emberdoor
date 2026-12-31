@@ -15,6 +15,8 @@ const GATES = ['gate_blocked', 'gate_escalated', 'gate_override_used', 'gate_not
 const COUNTS = ['input', 'output', 'cacheRead', 'cacheCreation'];
 const STATUSES = ['complete', 'partial', 'awaiting-reply', 'blocked', 'in-progress'];
 const TIERS = ['context_pressure'];
+const SCOPES = ['wave', 'workflow'];
+const BASES = ['measured', 'estimated'];
 const PRICES = { input: 'inputPerMTok', output: 'outputPerMTok', cacheRead: 'cacheReadPerMTok', cacheCreation: 'cacheWritePerMTok' };
 const MOST_HANDOFFS = 200;
 
@@ -23,6 +25,10 @@ const isObject = (value) => value !== null && typeof value === 'object' && !Arra
 const count = (value) => (Number.isFinite(value) && value >= 0 ? value : null);
 const named = (value) => (isName(value) ? value : null);
 const known = (value) => (isName(value) && value !== 'none' ? value : null);
+
+/** The budgets that the end of a session found passed; one that is not written as the kernel writes it is left out. */
+const passedIn = (list) => (Array.isArray(list) ? list : []).filter((b) => isObject(b) && SCOPES.includes(b.scope) && BASES.includes(b.basis) && count(b.used) !== null && count(b.limit) !== null)
+  .map((b) => ({ budget: named(b.budget), scope: b.scope, used: b.used, limit: b.limit, basis: b.basis }));
 
 /** One line of the project's metrics, reduced to what a panel may show, or null. */
 export function readMetric(raw) {
@@ -35,6 +41,10 @@ export function readMetric(raw) {
   }
   if (raw.kind === 'usage') {
     return { what: 'usage', ts, session: known(raw.session), agent: known(raw.agent), model: named(raw.model), source: named(raw.source), ...Object.fromEntries(COUNTS.map((k) => [k, count(raw[k])])) };
+  }
+  if (raw.kind === 'session_end') {
+    const passed = passedIn(raw.budgetWarnings);
+    return passed.length === 0 ? null : { what: 'budget', ts, session: known(raw.session), passed };
   }
   if (TIERS.includes(raw.kind)) {
     const percent = count(raw.percent);
@@ -103,19 +113,30 @@ export async function readSettings(reader, root) {
   };
 }
 
+const optional = (reader, base) => async (...parts) => { try { return await reader.text(reader.join(base, ...parts)); } catch { return undefined; } };
+/** What was measured, or null when nothing was or it could not be read. */
+async function metricsIn(reader, base) {
+  const text = optional(reader, base);
+  const [older, current] = [await text('metrics', 'events.1.jsonl'), await text('metrics', 'events.jsonl')];
+  return current === undefined || (current === null && !older) ? null : metricsOf(`${older ?? ''}\n${current ?? ''}`);
+}
+/** Only the metrics of a project, for who follows them. */
+export async function readMetrics(reader, root) {
+  const base = await stateFolder(reader, root);
+  return base === null ? null : metricsIn(reader, base);
+}
+
 /** Everything the panels need about a project, with null for what could not be measured. */
 export async function readProject(reader, root) {
   const base = await stateFolder(reader, root);
   const nothing = { state: 'none', metrics: null, handoffs: null, signals: null, candidates: null, prices: null, budgets: 0, unread: 0 };
   if (base === null) return nothing;
-  const text = async (...parts) => { try { return await reader.text(reader.join(base, ...parts)); } catch { return undefined; } };
-  const older = await text('metrics', 'events.1.jsonl');
-  const current = await text('metrics', 'events.jsonl');
+  const text = optional(reader, base);
   const candidates = await text('scratch', 'corrections', 'candidates.jsonl');
   const prices = readPrices(parse((await text('economics', 'pricing.json')) ?? (await reader.text(reader.join(root, 'pricing.json')).catch(() => null)) ?? ''));
   return {
     state: 'read',
-    metrics: current === undefined || (current === null && !older) ? null : metricsOf(`${older ?? ''}\n${current ?? ''}`),
+    metrics: await metricsIn(reader, base),
     ...(await readBlackboard(reader, base)),
     candidates: candidates === undefined ? null : lines(candidates ?? ''),
     prices,

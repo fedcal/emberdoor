@@ -1,10 +1,13 @@
 /**
- * Who needs the person: an agent that has waited for an answer longer than the limit, and a turn that ended
- * after longer than the limit or badly. A plain function over the office, so each thing is told once, and the
- * sentence is always one of these three, with names and identifiers only.
+ * What the person is told: an agent asked and nothing was heard of it since for longer than the limit, a turn
+ * ended after longer than the limit or badly, a token budget was passed. Plain functions, so each thing is told
+ * once, and the sentence is always one of these, with names, identifiers and numbers only.
+ *
+ * Nobody reports that the person answered, so no sentence says that an agent waits.
  */
 import { MAIN } from './office.mjs';
-import { nameOf } from './text-view.mjs';
+import { budgetSentence } from './panel-text.mjs';
+import { clockOf, nameOf } from './text-view.mjs';
 
 export const AFTER_SECONDS = 60;
 /** A question older than this is from a session that nobody closed, not news. */
@@ -28,12 +31,12 @@ export function isQuiet(hours, minute) {
 const secondsOf = (ms) => `${Math.floor(ms / 1000)} s`;
 const idOf = (id) => id.slice(0, SHORT);
 
-function waiting(session, agent, now, afterMs) {
-  if (agent.shown !== 'waiting' || !agent.askedAt) return [];
-  const waited = now - Date.parse(agent.askedAt);
-  if (waited <= afterMs || waited > STALE_MS) return [];
+const isOpen = (agent, now) => agent.before === 'asked' && now - Date.parse(agent.askedAt) <= STALE_MS;
+
+function asked(session, agent, now, afterMs) {
+  if (!isOpen(agent, now) || now - Date.parse(agent.askedAt) <= afterMs) return [];
   const who = agent.id === MAIN ? 'The main conversation' : `${nameOf(agent)} (agent ${idOf(agent.id)})`;
-  return [{ key: `${session.id}/${agent.id}/waits/${agent.askedAt}`, kind: 'waits', text: `${who} has waited for you for ${secondsOf(waited)}, in session ${idOf(session.id)}.` }];
+  return [{ key: `${session.id}/${agent.id}/asked/${agent.askedAt}`, kind: 'asked', text: `${who} asked you at ${clockOf(agent.askedAt)}, in session ${idOf(session.id)}. No news of it since.` }];
 }
 
 function finished(session, main, from, afterMs) {
@@ -49,9 +52,16 @@ function finished(session, main, from, afterMs) {
  * began, in milliseconds. Returns `[{ key, kind, text }]`.
  */
 export function attention(sessions, now, { told = new Set(), from = 0, afterMs = AFTER_SECONDS * 1000 } = {}) {
-  return sessions.flatMap((s) => [...s.agents.flatMap((a) => waiting(s, a, now, afterMs)), ...finished(s, s.agents.find((a) => a.id === MAIN), from, afterMs)])
+  return sessions.flatMap((s) => [...s.agents.flatMap((a) => asked(s, a, now, afterMs)), ...finished(s, s.agents.find((a) => a.id === MAIN), from, afterMs)])
     .filter(({ key }) => !told.has(key));
 }
 
-/** How many wait for the person at this moment, for a status line. */
-export const waitingNow = (sessions, now) => sessions.flatMap((s) => s.agents).filter((a) => a.shown === 'waiting' && now - Date.parse(a.askedAt ?? a.heardAt) <= STALE_MS).length;
+/** The budgets that Emberdoor found passed at the end of a session, from the metrics of `readMetrics`. */
+export function budgetNotices(metrics, { told = new Set(), from = 0 } = {}) {
+  return metrics.filter((m) => m.what === 'budget' && Date.parse(m.ts) >= from)
+    .flatMap((m) => m.passed.map((b, i) => ({ key: `${m.ts}/budget/${i}`, kind: 'budget', text: `${budgetSentence(b)}, said at the end of ${m.session ? `session ${idOf(m.session)}` : 'a session'}.` })))
+    .filter(({ key }) => !told.has(key));
+}
+
+/** How many asked the person in the last hour and were not heard of since, for a status line. */
+export const askedNow = (sessions, now) => sessions.flatMap((s) => s.agents).filter((a) => isOpen(a, now)).length;

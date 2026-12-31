@@ -5,8 +5,8 @@
 import { MAIN } from './office.mjs';
 import { doingOf, nameOf, roomOf, stateOf, timeOf } from './text-view.mjs';
 
-/** The six things a figure can show. None says "busy" on silence. */
-export const POSES = Object.freeze(['working', 'waiting', 'blocked', 'done', 'idle', 'unknown']);
+/** The six things a figure can show. None says "busy" on silence, and none says that somebody still waits. */
+export const POSES = Object.freeze(['working', 'asked', 'blocked', 'done', 'idle', 'unknown']);
 const STOPS = ['gate_blocked', 'gate_escalated'];
 
 /**
@@ -14,7 +14,7 @@ const STOPS = ['gate_blocked', 'gate_escalated'];
  * a run that ended badly, or a handoff that says so.
  */
 export function poseOf(agent, { gate = null, handoff = null } = {}) {
-  if (agent.shown === 'waiting') return 'waiting';
+  if (agent.shown === 'asked') return 'asked';
   if (agent.shown === 'unknown' || agent.shown === 'known') return 'unknown';
   if (handoff?.status === 'blocked') return 'blocked';
   if (['failed', 'limit', 'sign-in', 'refused', 'crashed'].includes(agent.outcome) || agent.trouble) return 'blocked';
@@ -34,25 +34,40 @@ const wordsOf = (agent, pose, gate, handoff) => {
   return pose === 'blocked' && gate && !agent.trouble && !agent.outcome ? GATE_SAYS[gate.kind] : stateOf(agent);
 };
 /** Two agents of one kind get the beginning of their id, so that they can be told apart. */
-const namesOf = (agents) => {
+const marksOf = (agents) => {
   const names = agents.map(nameOf);
-  return new Map(agents.map((a, i) => [a.id, names.filter((n) => n === names[i]).length > 1 && a.id !== MAIN ? `${names[i]} ${a.id.slice(0, 6)}` : names[i]]));
+  return new Map(agents.map((a, i) => [a.id, names.filter((n) => n === names[i]).length > 1 && a.id !== MAIN ? a.id.slice(0, 6) : null]));
 };
+
+/** Cut in the middle: names that begin alike often differ at the end. */
+export const cutMiddle = (text, most) => (text.length <= most ? text : `${text.slice(0, Math.ceil((most - 1) / 2))}\u2026${text.slice(text.length - Math.floor((most - 1) / 2))}`);
+/** The two lines under a desk, each of at most `most` letters. What tells two desks apart is never cut. */
+export function labelOf({ kind, mark }, most) {
+  if (mark) return [cutMiddle(kind, most), mark];
+  if (kind.length <= most) return [kind, ''];
+  const cuts = [...kind.matchAll(/[-\s]/g)].map((m) => m.index + 1).filter((i) => i <= most && kind.length - i <= most);
+  return cuts.length > 0 ? [kind.slice(0, cuts.at(-1)).trim(), kind.slice(cuts.at(-1))] : [cutMiddle(kind, most), ''];
+}
+/** The line below: the tool of who is at work, and for the others how they are, which matters more. */
+export const underOf = (desk, word) => (desk.pose === 'working' ? desk.tool ?? word : word);
+/** The pose and its words, said once when they begin alike. */
+export const saidOf = (desk, word) => (desk.says.startsWith(word) ? desk.says : `${word}: ${desk.says}`);
 
 const roomRank = (name) => (name === 'session' ? 0 : name === 'lobby' ? 1 : 2);
 
 /** One session of `view()` as rooms with desks. `panels` is the output of `panelsFor` for that session, or nothing. */
 export function floorOf(session, now, panels = null) {
-  const names = namesOf(session.agents);
+  const marks = marksOf(session.agents);
   const desks = session.agents.map((agent) => {
     const gates = panels?.gates.filter((g) => g.agent === agent.id) ?? [];
     const gate = latestOf(gates);
     const handoff = panels?.memory.handoffs?.filter((h) => h.fromId === agent.id).at(-1) ?? null;
     const holding = holds(gate, agent) ? gate : null;
     const pose = poseOf(agent, { gate: holding, handoff });
+    const [kind, mark] = [nameOf(agent), marks.get(agent.id)];
     return {
-      id: agent.id, room: roomOf(agent), name: names.get(agent.id), seed: agent.type ?? agent.id, pose, main: agent.id === MAIN,
-      says: wordsOf(agent, pose, holding, handoff), tool: agent.tool, time: timeOf(agent, now), call: doingOf(agent, now), parent: agent.parent,
+      id: agent.id, room: roomOf(agent), name: mark ? `${kind} ${mark}` : kind, kind, mark, seed: agent.type ?? agent.id, pose, main: agent.id === MAIN,
+      says: wordsOf(agent, pose, holding, handoff), asked: agent.before === 'asked', tool: agent.tool, time: timeOf(agent, now), call: doingOf(agent, now), parent: agent.parent,
       gates: gates.length, gate: gate?.gate ?? null, handoff: handoff ? { to: handoff.to, status: handoff.status } : null,
     };
   });
@@ -73,7 +88,7 @@ function withHelpers(desks) {
   return [...desks.filter((d) => !helps(d)), ...desks].flatMap(seat);
 }
 
-export const DESK = Object.freeze({ width: 34, height: 40 });
+export const DESK = Object.freeze({ width: 34, height: 45 });
 /** Sizes in pixels of the drawing, before scaling; the terminal has its own, in cells. */
 const SIZES = Object.freeze({ desk: DESK, title: 12, gap: 6 });
 

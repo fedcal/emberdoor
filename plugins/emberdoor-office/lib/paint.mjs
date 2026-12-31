@@ -2,10 +2,10 @@
  * The office for the pane: as cells for a terminal and as an SVG for Desktop and VS Code. The same plan and the
  * same figures as the page. Plain functions: they return numbers and text, and touch nothing.
  */
-import { DESK, layoutOf } from './floor.mjs';
+import { DESK, labelOf, layoutOf, underOf } from './floor.mjs';
 import { SIGNS, spriteOf } from './sprite.mjs';
 
-const CELL = Object.freeze({ desk: Object.freeze({ width: 16, height: 9 }), title: 1, gap: 1 });
+const CELL = Object.freeze({ desk: Object.freeze({ width: 16, height: 10 }), title: 1, gap: 1 });
 const DEFAULT = 0x01000000;
 const HALF = 0x2580;
 const SPACE = 0x20;
@@ -40,8 +40,8 @@ export function cellsOf(rooms, width, height = MOST_ROWS) {
     for (const desk of room.desks) {
       paint(spriteOf(desk.seed, desk.pose), desk.x, desk.y);
       write(` ${SIGNS[desk.pose].mark} `, desk.x + 12, desk.y, 3, 0x00ffffff, number(SIGNS[desk.pose].colour));
-      write(desk.name, desk.x, desk.y + 6, CELL.desk.width - 1, INK);
-      write(desk.tool ? `${SIGNS[desk.pose].word} ${desk.tool}` : SIGNS[desk.pose].word, desk.x, desk.y + 7, CELL.desk.width - 1, INK);
+      labelOf(desk, CELL.desk.width - 1).forEach((words, i) => write(words, desk.x, desk.y + 6 + i, CELL.desk.width - 1, INK));
+      write(desk.tool ? `${SIGNS[desk.pose].word} ${desk.tool}` : SIGNS[desk.pose].word, desk.x, desk.y + 8, CELL.desk.width - 1, INK);
     }
   }
   return { columns, rows, words };
@@ -71,8 +71,7 @@ export function svgOf(rooms, columns = 260) {
     pathsOf(spriteOf(desk.seed, desk.pose), desk.x + 5, desk.y + 2),
     `<rect x="${desk.x + DESK.width - 9}" y="${desk.y}" width="8" height="8" fill="${SIGNS[desk.pose].colour}"/>`,
     text(desk.x + DESK.width - 5, desk.y + 6.5, 7, SIGNS[desk.pose].mark, 'text-anchor="middle" font-weight="bold"'),
-    text(desk.x + DESK.width / 2, desk.y + DESK.height - 7, 4.5, cut(desk.name, 12), 'text-anchor="middle"'),
-    text(desk.x + DESK.width / 2, desk.y + DESK.height - 2, 4.5, cut(desk.tool ?? SIGNS[desk.pose].word, 12), 'text-anchor="middle"'),
+    ...[...labelOf(desk, 12), cut(underOf(desk, SIGNS[desk.pose].word), 12)].map((words, i) => text(desk.x + DESK.width / 2, desk.y + DESK.height - 12 + i * 5, 4.5, words, 'text-anchor="middle"')),
   ].join('');
   const room = (r) => `<rect x="${r.x + 0.5}" y="${r.y + 0.5}" width="${r.width - 1}" height="${r.height - 1}" fill="#302b3d" stroke="#7d768b"/>${text(r.x + 4, r.y + 8, 6, cut(r.name, 30), 'font-weight="bold"')}${r.desks.map(desks).join('')}`;
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${plan.width} ${plan.height}" font-family="ui-monospace, monospace">${plan.rooms.map(room).join('')}</svg>`;

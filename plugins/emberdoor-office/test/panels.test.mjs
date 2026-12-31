@@ -7,6 +7,7 @@ import { diskReader } from '../lib/disk.mjs';
 import { FIELDS } from '../lib/office-event.mjs';
 import { apply, emptyOffice, view } from '../lib/office.mjs';
 import { DOCUMENTED, levelOf, pageOf, panelsFor } from '../lib/panels.mjs';
+import { floorOf, labelOf } from '../lib/floor.mjs';
 import { gateLines, memoryLines, tokenLines } from '../lib/panel-text.mjs';
 import { readProject } from '../lib/project.mjs';
 import { emptyTimeline, feed, until } from '../lib/timeline.mjs';
@@ -93,6 +94,12 @@ test('context: the level is the share of the window that the status line measure
   assert.deepEqual([0, 59, 60, 85].map(levelOf), ['low', 'low', 'rising', 'high']);
 });
 
+test('tokens: a budget that the end of the session found passed is said with its basis', async (t) => {
+  const metrics = [{ ts: before(1), kind: 'session_end', session: 's-1', budgetWarnings: [{ budget: 'w1', scope: 'wave', used: 1200, limit: 1000, basis: 'estimated', note: 'MARKER' }] }];
+  const said = tokenLines(await panels(projectFolder(t, { metrics })));
+  assert.ok(said.includes('The token budget of the wave w1 was passed: 1,200 of 1,000 tokens (estimated), said at the end of this session'), said.join('\n'));
+});
+
 test('memory: four lessons, a signal and the handoff that waits, with whom it is for', async (t) => {
   const said = memoryLines(await panels(projectFolder(t)));
   assert.deepEqual(said, ['Lessons to look at: 4', 'Signals without an answer: 1', 'Facts given to this session: not measured', 'Handoff spring-engineer to test-strategist: awaiting-reply']);
@@ -123,4 +130,13 @@ test('export: the snapshot of a session holds fields of the list and nothing els
   const { events } = JSON.parse(stdout);
   assert.equal(events.length, EVENTS.length);
   assert.deepEqual(events.flatMap((e) => Object.keys(e)).filter((k) => !FIELDS.includes(k)), []);
+});
+
+test('under a desk, what tells two agents apart is never cut', () => {
+  const twins = ['a-1', 'a-15'].map((agent_id) => line(9, 'SubagentStart', { agent_id, agent_type: spring.agent_type }));
+  const desks = floorOf(view(twins.reduce(apply, emptyOffice()), Date.now()).sessions[0], Date.now()).flatMap((r) => r.desks);
+  const labels = desks.filter((d) => !d.main).map((d) => labelOf(d, 12));
+  assert.deepEqual(labels.map(([, mark]) => mark), ['a-1', 'a-15']);
+  assert.deepEqual([labelOf({ kind: 'spring-engineer', mark: null }, 12), labelOf({ kind: 'Explore', mark: null }, 12)], [['spring-', 'engineer'], ['Explore', '']]);
+  for (const kind of ['spring-engineer', 'averyveryverylongname', 'one-two-three-four-five-six']) for (const words of labelOf({ kind, mark: null }, 12)) assert.ok(words.length <= 12, words);
 });

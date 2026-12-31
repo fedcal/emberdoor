@@ -62,10 +62,23 @@ test('the list says the same as the reducer, and the controls are reached with t
   const { page } = await shown(t, { data });
   const rows = await page.run("[...document.querySelectorAll('#people tbody tr')].map((r) => [r.cells[0].textContent, r.cells[2].querySelector('.pose').dataset.pose])");
   assert.equal(rows.length, view(readEvents(data).events.reduce(apply, emptyOffice()), Date.now()).sessions[0].agents.length);
-  assert.deepEqual(Object.fromEntries(rows), { 'main conversation': 'idle', 'spring-engineer': 'working', 'appsec-reviewer': 'waiting', 'test-strategist': 'blocked' });
+  assert.deepEqual(Object.fromEntries(rows), { 'main conversation': 'idle', 'spring-engineer': 'working', 'appsec-reviewer': 'asked', 'test-strategist': 'blocked' });
   const visited = [];
   for (let i = 0; i < 4; i += 1) { await page.key('Tab', 9); visited.push(await page.run('document.activeElement.id || document.activeElement.className')); }
   assert.deepEqual(visited, ['skip', 'session', 'still', 'look']);
+});
+
+test('what is not known of a question is written beside it, and only then', { skip }, async (t) => {
+  const data = dataFolder(t);
+  write(data, crowd(2));
+  const { page } = await shown(t, { data });
+  assert.equal(await page.run("document.getElementById('asked').textContent"), '');
+  fs.appendFileSync(path.join(data, 'events.jsonl'), `${JSON.stringify(line(0, 'PermissionRequest', { ...who(1), tool_name: 'Bash', waiting_for: 'permission' }))}\n`);
+  await page.until("document.getElementById('asked').textContent.startsWith('No event says that you answered')");
+  const text = await page.run('document.body.innerText');
+  assert.match(text, /asked you at \d\d:\d\d/);
+  assert.doesNotMatch(text, /waiting|waits/);
+  assert.equal(await page.run("document.getElementById('news').textContent"), 'appsec-reviewer asked for a permission.');
 });
 
 test('a replay ends where the live view is, and says that it is the past', { skip }, async (t) => {
@@ -116,5 +129,7 @@ test('a hook is on the page within two seconds, and a frame with 20 agents is sh
   t.diagnostic(`${process.platform}: from the hook to the page p95 ${p95(delays)} ms (${delays.length} events); drawing p95 ${p95(frames).toFixed(2)} ms (${frames.length} frames, 21 agents)`);
   assert.ok(p95(delays) <= 2000);
   assert.ok(frames.length >= 8 && p95(frames) <= 16.7);
+  const sides = await page.run("[...document.querySelectorAll('.office, .session')].map((e) => { const r = e.getBoundingClientRect(); return [Math.round(r.left), Math.round(innerWidth - r.right)]; })");
+  for (const [left, right] of sides) assert.ok(left >= 16 && right >= 16, `${left} px at the left, ${right} at the right`);
   await picture(page, 'twenty-agents');
 });

@@ -3,10 +3,12 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { test } from 'node:test';
-import { attention, isQuiet, readHours, waitingNow } from '../lib/attention.mjs';
-import { dataFolderOf, noticeSettings, waitingCount } from '../lib/cli.mjs';
+import { askedNow, attention, budgetNotices, isQuiet, readHours } from '../lib/attention.mjs';
+import { askedCount, dataFolderOf, noticeSettings } from '../lib/cli.mjs';
 import { notifierOf, tell, watchRecord } from '../lib/notify.mjs';
 import { apply, emptyOffice, view } from '../lib/office.mjs';
+import { readMetric } from '../lib/project.mjs';
+import { clockOf } from '../lib/text-view.mjs';
 import { at, dataFolder, START } from './helpers.mjs';
 import { putIn } from './project-folder.mjs';
 
@@ -17,18 +19,23 @@ const ASKS = [line(0, 'SessionStart'), line(1, 'UserPromptSubmit'), line(2, 'Sub
 const seen = (events, seconds) => view(events.reduce(apply, emptyOffice()), START + seconds * 1000).sessions;
 const texts = (events, seconds, options = {}) => attention(seen(events, seconds), START + seconds * 1000, { afterMs: AFTER, ...options }).map((a) => a.text);
 
-test('a question left for longer than the limit is told once, with the agent and no other text', () => {
+test('a question with nothing after it for longer than the limit is told once, with the agent and no other text', () => {
   assert.deepEqual(texts(ASKS, 70), [], 'at the limit nothing is told yet');
-  assert.deepEqual(texts(ASKS, 71), ['spring-engineer (agent a-1) has waited for you for 61 s, in session session-.']);
+  assert.deepEqual(texts(ASKS, 71), [`spring-engineer (agent a-1) asked you at ${clockOf(at(10))}, in session session-. No news of it since.`]);
   const [{ key }] = attention(seen(ASKS, 71), START + 71_000, { afterMs: AFTER });
   assert.deepEqual(texts(ASKS, 90, { told: new Set([key]) }), []);
 });
 
-test('other news of the same agent does not start the wait again, and an answer ends it', () => {
-  const more = [...ASKS, line(50, 'PostToolUse', { ...spring, tool_name: 'Read', tool_use_id: 't-0' })];
-  assert.equal(texts(more, 71).length, 1);
-  assert.deepEqual(texts([...ASKS, line(60, 'PostToolUse', { ...spring, tool_name: 'Bash', tool_use_id: 't-1' })], 90), []);
+test('any news of the agent after its question ends the telling: a person who said yes is not called', () => {
+  for (const more of [{ tool_name: 'Read', tool_use_id: 't-0' }, { tool_name: 'Bash', tool_use_id: 't-1' }]) assert.deepEqual(texts([...ASKS, line(50, 'PostToolUse', { ...spring, ...more })], 90), []);
   assert.deepEqual(texts(ASKS, 4000), [], 'a question of an hour ago is a session nobody closed');
+});
+
+test('no notice or state says that somebody waits: that the person answered is not known', () => {
+  // Yes at 13 s, which nothing reports; the command runs for more than a minute.
+  const [notice] = texts(ASKS, 75);
+  assert.doesNotMatch(notice, /wait/);
+  assert.equal(seen(ASKS, 75)[0].agents.find((a) => a.id === 'a-1').shown, 'unknown');
 });
 
 test('a turn is told when it was long or ended badly, and not when it was over before the telling began', () => {
@@ -93,13 +100,39 @@ test('it is off unless the project asks for it, and a value out of bounds is not
   assert.deepEqual(await noticeSettings(project), { on: false, afterMs: AFTER, hours: null, wrongHours: true });
 });
 
-test('the number that waits is read from the newest record there is, and is null with none', (t) => {
+test('the number that asked is read from the newest record there is, and is null with none', (t) => {
   const home = dataFolder(t);
   assert.equal(dataFolderOf({}, home), null);
-  assert.equal(waitingCount({ data: null }), null);
+  assert.equal(askedCount({ data: null }), null);
   putIn(home, '.claude/plugins/data/emberdoor-office-emberdoor/events.jsonl', ASKS.map((l) => `${JSON.stringify(l)}\n`).join(''));
   const data = dataFolderOf({}, home);
   assert.equal(path.basename(data), 'emberdoor-office-emberdoor');
-  assert.equal(waitingCount({ data, now: START + 20_000 }), 1);
-  assert.equal(waitingNow(seen(ASKS, 5000), START + 5_000_000), 0);
+  assert.equal(askedCount({ data, now: START + 20_000 }), 1);
+  assert.equal(askedNow(seen(ASKS, 5000), START + 5_000_000), 0);
+});
+
+const ENDED = (seconds, more = {}) => ({ ts: at(seconds), kind: 'session_end', session: 'session-one', reason: 'other', budgetWarnings: [{ budget: 'w1', scope: 'wave', used: 1200, limit: 1000, basis: 'measured', ...more }] });
+const budgets = (raw, options) => budgetNotices([raw].map(readMetric).filter(Boolean), options).map((n) => n.text);
+
+test('a budget that was passed is told with its numbers, their basis and no text of the project', () => {
+  assert.deepEqual(budgets(ENDED(5)), ['The token budget of the wave w1 was passed: 1,200 of 1,000 tokens (measured), said at the end of session session-.']);
+  assert.deepEqual(budgets(ENDED(5), { from: START + 6000 }), [], 'said before the telling began');
+  assert.match(budgets(ENDED(5, { budget: 'MARKER of a text\u001b[31m' }))[0], /^The token budget of a wave was passed/);
+  for (const wrong of [{ used: '1200' }, { basis: 'guessed' }, { scope: 'MARKER' }, { limit: -1 }]) assert.deepEqual(budgets(ENDED(5, wrong)), [], JSON.stringify(wrong));
+  assert.equal(readMetric({ ...ENDED(5), budgetWarnings: undefined }), null);
+});
+
+test('following a project, a budget passed while it is watched is told once', async (t) => {
+  const [data, project] = [dataFolder(t), dataFolder(t)];
+  putIn(project, '.emberdoor/config.json', {});
+  putIn(project, '.emberdoor/metrics/events.jsonl', `${JSON.stringify(ENDED(1))}\n`);
+  const said = [];
+  t.after(watchRecord({ data, project, afterMs: AFTER, everyMs: 10, now: () => START + 5000, say: (text) => said.push(text) }));
+  const wait = (ms) => new Promise((resolve) => { setTimeout(resolve, ms); });
+  await wait(80);
+  assert.deepEqual(said, []);
+  fs.appendFileSync(path.join(project, '.emberdoor', 'metrics', 'events.jsonl'), `${JSON.stringify(ENDED(6, { basis: 'estimated' }))}\n`);
+  await wait(200);
+  assert.equal(said.length, 1);
+  assert.match(said[0], /\(estimated\)/);
 });

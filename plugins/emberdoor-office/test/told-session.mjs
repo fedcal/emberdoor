@@ -48,7 +48,7 @@ export const TRUTH = [
   ['main conversation', 'blocked', 'verify-before-claiming', null],
   ['Explore', 'done', null, null],
   ['spring-engineer', 'blocked', 'rm-recursive-force', null],
-  ['test-strategist', 'waiting', null, 'awaiting-reply'],
+  ['test-strategist', 'asked', null, 'awaiting-reply'],
 ];
 
 /** A reader over FILES for `readProject`. */

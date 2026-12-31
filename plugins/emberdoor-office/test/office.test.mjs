@@ -3,6 +3,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { FIELDS, readEvent, readRecord } from '../lib/office-event.mjs';
 import { apply, emptyOffice, QUIET_AFTER_MS, view } from '../lib/office.mjs';
+import { clockOf, doingOf, stateOf, timeOf } from '../lib/text-view.mjs';
 import { at, START } from './helpers.mjs';
 
 const line = (seconds, event, more = {}) => ({ ts: at(seconds), event, session_id: 's-1', ...more });
@@ -55,10 +56,12 @@ test('silence is no news: an agent that says nothing is never shown at work', ()
   assert.deepEqual([later.shown, later.before, later.quiet, later.heardAt], ['unknown', 'tool', true, at(5)]);
 });
 
-test('one that waits for a person goes on waiting, and the time of the last news is there to be shown', () => {
+test('a question is a fact with a time: with no news after it nobody says that the agent still waits', () => {
   const office = replay([line(0, 'SubagentStart', agent), line(1, 'PermissionRequest', { ...agent, tool_name: 'Bash', waiting_for: 'permission' })]);
-  const later = person(office, 'a-1', 3600);
-  assert.deepEqual([later.shown, later.waitingFor, later.quiet, later.heardAt], ['waiting', 'permission', true, at(1)]);
+  const [soon, later] = [person(office, 'a-1', 2), person(office, 'a-1', 3600)];
+  assert.deepEqual([soon.shown, soon.askedFor, soon.askedAt, soon.tool], ['asked', 'permission', at(1), 'Bash']);
+  assert.deepEqual([later.shown, later.before, later.askedAt, later.quiet], ['unknown', 'asked', at(1), true]);
+  assert.deepEqual([stateOf(soon), stateOf(later)], [`asked you at ${clockOf(at(1))}`, `unknown, asked you at ${clockOf(at(1))}`]);
 });
 
 test('when the session is lost, whoever had not ended becomes unknown, not finished and not busy', () => {
@@ -97,9 +100,9 @@ test('a name that every object has is a name like the others', () => {
   }
 });
 
-test('one whose question is withdrawn waits for nobody', () => {
+test('a question that is withdrawn is over', () => {
   const asked = [line(0, 'SubagentStart', agent), line(1, 'PreToolUse', { ...agent, tool_name: 'Bash', tool_use_id: 't' }), line(1, 'PermissionRequest', agent)];
-  assert.deepEqual([person(replay([...asked, line(2, 'PermissionWithdrawn', agent)]), 'a-1', 2).shown, person(replay([line(0, 'SubagentStart', agent), line(2, 'PermissionWithdrawn', agent)]), 'a-1', 2).waitingFor], ['tool', null]);
+  assert.deepEqual([person(replay([...asked, line(2, 'PermissionWithdrawn', agent)]), 'a-1', 2).shown, person(replay([line(0, 'SubagentStart', agent), line(2, 'PermissionWithdrawn', agent)]), 'a-1', 2).askedFor], ['tool', null]);
 });
 
 test('a call that was refused before it ran has no event of its own, and is over when the batch is', () => {
@@ -110,13 +113,37 @@ test('a call that was refused before it ran has no event of its own, and is over
   assert.equal(person(replay([line(0, 'SubagentStart', agent), line(1, 'SubagentStop', agent), line(1, 'PostToolBatch', agent)]), 'a-1', 2).shown, 'ended');
 });
 
-test('one that waits for a permission goes on waiting while its other calls start and return', () => {
+test('whatever the agent does after its question ends it, because no event says that the person answered', () => {
   const asked = [line(0, 'SubagentStart', agent), line(1, 'PreToolUse', { ...agent, tool_name: 'Bash', tool_use_id: 'b' }), line(1, 'PreToolUse', { ...agent, tool_name: 'Read', tool_use_id: 'r' }), line(2, 'PermissionRequest', { ...agent, tool_name: 'Bash', waiting_for: 'permission' })];
-  const others = [...asked, line(3, 'PostToolUse', { ...agent, tool_name: 'Read', tool_use_id: 'r' }), line(3, 'PreToolUse', { ...agent, tool_name: 'Grep', tool_use_id: 'g' })];
-  assert.deepEqual([person(replay(others), 'a-1', 4).shown, person(replay(others), 'a-1', 4).tool], ['waiting', 'Bash']);
-  for (const end of [line(5, 'PostToolUse', { ...agent, tool_name: 'Bash', tool_use_id: 'b' }), line(5, 'PostToolBatch', agent)]) {
-    assert.notEqual(person(replay([...others, end]), 'a-1', 5).shown, 'waiting', end.event);
+  assert.equal(person(replay(asked), 'a-1', 3).shown, 'asked');
+  for (const [event, more, then] of [['PostToolUse', { tool_name: 'Bash', tool_use_id: 'b' }, 'tool'], ['PostToolUse', { tool_name: 'Read', tool_use_id: 'r' }, 'tool'], ['PreToolUse', { tool_name: 'Grep', tool_use_id: 'g' }, 'tool'], ['PostToolBatch', {}, 'active'], ['TaskCreated', { task_id: '1' }, 'tool'], ['SubagentStop', {}, 'ended']]) {
+    const one = person(replay([...asked, line(3, event, { ...agent, ...more })]), 'a-1', 4);
+    assert.deepEqual([one.shown, one.askedFor], [then, null], event);
   }
+  const other = replay([...asked, line(3, 'PreToolUse', { tool_name: 'Read', tool_use_id: 'm' })]);
+  assert.equal(person(other, 'a-1', 4).shown, 'asked', 'news of somebody else is not an answer');
+});
+
+test('an agent whose end was refused goes on: its clock runs, and its last end is the one that counts', () => {
+  const refused = [line(0, 'SubagentStart', agent), line(10, 'SubagentStop', agent), line(12, 'PreToolUse', { ...agent, tool_name: 'Bash', tool_use_id: 'q' })];
+  const goesOn = person(replay(refused), 'a-1', 40);
+  assert.deepEqual([goesOn.shown, goesOn.endedAt, goesOn.runs, timeOf(goesOn, START + 40_000)], ['tool', null, 1, '40 s']);
+  const over = person(replay([...refused, line(41, 'PostToolUse', { ...agent, tool_name: 'Bash', tool_use_id: 'q', duration_ms: 29_000 }), line(42, 'SubagentStop', agent)]), 'a-1', 99);
+  assert.deepEqual([over.shown, timeOf(over, START + 99_000)], ['ended', '42 s']);
+});
+
+test('a result that arrives after the end wakes nobody: it only says how long the call took', () => {
+  for (const event of ['PostToolUse', 'PostToolUseFailure', 'PermissionDenied', 'PostToolBatch', 'TaskCompleted']) {
+    const one = person(replay([line(0, 'SubagentStart', agent), line(1, 'PreToolUse', { ...agent, tool_name: 'Bash', tool_use_id: 't' }), line(5, 'SubagentStop', agent), line(5.05, event, { ...agent, tool_name: 'Bash', tool_use_id: 't', duration_ms: 4000 })]), 'a-1', 20);
+    assert.deepEqual([one.shown, one.endedAt, one.trouble], ['ended', at(5), null], event);
+  }
+});
+
+test('in a gap no duration goes on: it is said how long the agent was heard, and no more', () => {
+  const office = replay([line(0, 'SubagentStart', agent), line(5, 'PreToolUse', { ...agent, tool_name: 'Bash', tool_use_id: 't' })]);
+  const said = (seconds) => { const one = person(office, 'a-1', seconds); return [timeOf(one, START + seconds * 1000), doingOf(one, START + seconds * 1000)]; };
+  assert.deepEqual(said(30), ['30 s', 'for 25 s']);
+  assert.deepEqual(said(600), ['at least 5 s', '']);
 });
 
 test('a name is not a place on disk, and a time is written in one form', () => {

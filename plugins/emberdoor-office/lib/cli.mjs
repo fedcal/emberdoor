@@ -1,11 +1,11 @@
 /**
  * What the kernel's command line asks of the office (docs/adr/0009): `emberdoor notify`, the number of agents
- * that wait for the status line, and whether this system can show a notification for `emberdoor doctor`.
+ * that asked the person, for the status line, and whether this system can show a notification for `emberdoor doctor`.
  */
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { AFTER_SECONDS, readHours, waitingNow } from './attention.mjs';
+import { AFTER_SECONDS, askedNow, readHours } from './attention.mjs';
 import { diskReader } from './disk.mjs';
 import { notifierOf, tell, watchRecord } from './notify.mjs';
 import { apply, emptyOffice, view } from './office.mjs';
@@ -26,11 +26,11 @@ export function dataFolderOf(env = process.env, home = os.homedir()) {
   return names.map((n) => path.join(all, n)).sort((a, b) => changedAt(path.join(b, 'events.jsonl')) - changedAt(path.join(a, 'events.jsonl')))[0] ?? null;
 }
 
-/** How many agents wait for the person now, or null when there is no record to read. */
-export function waitingCount({ data = dataFolderOf(), now = Date.now() } = {}) {
+/** How many agents asked the person and were not heard of since, or null when there is no record to read. */
+export function askedCount({ data = dataFolderOf(), now = Date.now() } = {}) {
   if (!data) return null;
   const { events } = readEvents(data);
-  return events.length === 0 ? null : waitingNow(view(events.reduce(apply, emptyOffice()), now).sessions, now);
+  return events.length === 0 ? null : askedNow(view(events.reduce(apply, emptyOffice()), now).sessions, now);
 }
 
 /** The settings of the project as the notifier uses them. */
@@ -52,8 +52,8 @@ export async function run(args, { root }) {
   if (!data) { console.error('could-not-measure: nothing is recorded yet. The record begins with the first session after emberdoor-office is enabled.'); return 2; }
   const { afterMs, hours, wrongHours } = await noticeSettings(root);
   if (wrongHours) { console.error('office.quietHours is not written as "22:00-07:00".'); return 2; }
-  console.log(`Telling when an agent has waited longer than ${afterMs / 1000} s, or a long turn ends, ${notifier ? `through ${notifier.program}` : 'with the bell of the terminal'}. Ctrl+C ends it.`);
-  const stop = watchRecord({ data, afterMs, hours, say: (text) => tell(text, { notifier }) });
+  console.log(`Telling when an agent asked you more than ${afterMs / 1000} s ago with no news since, when a long turn ends and when a token budget was passed, ${notifier ? `through ${notifier.program}` : 'with the bell of the terminal'}. Ctrl+C ends it.`);
+  const stop = watchRecord({ data, project: root, afterMs, hours, say: (text) => tell(text, { notifier }) });
   const ended = gone({ data, project: root });
   return new Promise((resolve) => {
     const finish = (why) => { clearInterval(timer); stop(); console.log(`No longer telling: ${why}.`); resolve(0); };

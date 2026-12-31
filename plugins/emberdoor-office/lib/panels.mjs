@@ -76,6 +76,7 @@ export function panelsFor(session, events, project) {
       session: spent(rows, project?.prices ?? null),
       agents: agents.map((name) => ({ name, ...spent(rows.filter((r) => r.agent === name), project?.prices ?? null) })),
       returns: returns.map((r) => ({ name: r.agentType, tokens: r.tokens, basis: 'estimated' })),
+      budgets: metrics.filter((m) => m.what === 'budget').at(-1)?.passed ?? [],
       context: context === null ? null : { percent: context.percent, level: levelOf(context.percent), basis: 'measured', ts: context.ts },
     },
     memory: {
