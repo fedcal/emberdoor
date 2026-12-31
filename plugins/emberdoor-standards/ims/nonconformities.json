@@ -1,0 +1,129 @@
+{
+  "format": "register.1",
+  "id": "nonconformities",
+  "title": "Nonconformities and corrective actions",
+  "purpose": "What went against a rule of ours, why, what was done, and did it work?",
+  "boundary": "A clean check says each closed case has a cause, an action and a day on which somebody looked whether it worked. It does not say that the cause is the true one.",
+  "requirements": [
+    "ROADMAP M72"
+  ],
+  "fields": {
+    "item": {
+      "type": "text",
+      "about": "The item in the tracker that carries the label \"nonconformity\".",
+      "required": true
+    },
+    "what": {
+      "type": "text",
+      "about": "What went against which rule.",
+      "required": true
+    },
+    "openedOn": {
+      "type": "date",
+      "about": "The day it was found.",
+      "required": true,
+      "notFuture": true
+    },
+    "owner": {
+      "type": "person",
+      "about": "Who answers for the correction.",
+      "required": true
+    },
+    "state": {
+      "type": "choice",
+      "about": "Where it stands.",
+      "required": true,
+      "values": [
+        "open",
+        "closed"
+      ]
+    },
+    "correction": {
+      "type": "text",
+      "about": "What was done at once."
+    },
+    "rootCause": {
+      "type": "text",
+      "about": "Why it happened."
+    },
+    "correctiveAction": {
+      "type": "text",
+      "about": "What was changed so that it does not happen again."
+    },
+    "closedOn": {
+      "type": "date",
+      "about": "The day it was closed.",
+      "notFuture": true
+    },
+    "effectivenessCheckedOn": {
+      "type": "date",
+      "about": "The day somebody looked whether the action worked.",
+      "notFuture": true
+    },
+    "effective": {
+      "type": "boolean",
+      "about": "Did it work?"
+    }
+  },
+  "rules": [
+    {
+      "id": "closed-without-cause",
+      "kind": "need",
+      "when": {
+        "state": "closed"
+      },
+      "fields": [
+        "rootCause",
+        "correctiveAction",
+        "closedOn"
+      ],
+      "why": "A case closed without a cause comes back."
+    },
+    {
+      "id": "closed-without-effectiveness-check",
+      "kind": "need",
+      "when": {
+        "state": "closed"
+      },
+      "fields": [
+        "effectivenessCheckedOn",
+        "effective"
+      ],
+      "why": "Nobody looked whether the action worked."
+    },
+    {
+      "id": "closed-and-it-did-not-work",
+      "kind": "forbid",
+      "when": {
+        "state": "closed",
+        "effective": false
+      },
+      "why": "The action did not work, so the case is not closed."
+    },
+    {
+      "id": "item-twice",
+      "kind": "unique",
+      "fields": [
+        "item"
+      ],
+      "why": "Two rows for one item can disagree."
+    }
+  ],
+  "example": [
+    {
+      "id": "nc-1",
+      "item": "example/service#42",
+      "what": "A release went out without the second review our policy asks for",
+      "openedOn": "2026-10-02",
+      "owner": "Ada Example",
+      "state": "closed",
+      "correction": "The change was reviewed the same day",
+      "rootCause": "The branch rule did not cover the release branch",
+      "correctiveAction": "The rule now covers it",
+      "closedOn": "2026-10-09",
+      "effectivenessCheckedOn": "2026-12-01",
+      "effective": true
+    }
+  ],
+  "exampleOn": "2026-12-31"
+}

@@ -41,7 +41,19 @@
       "repoObservable": "partial",
       "owner": "quality",
       "edition": "2026",
-      "unverifiedCitation": true
+      "unverifiedCitation": true,
+      "checks": [
+        {
+          "id": "ims-i1",
+          "kind": "script",
+          "target": "scripts/ims-check.mjs",
+          "args": [
+            "--only",
+            "I1"
+          ],
+          "heuristic": true
+        }
+      ]
     },
     {
       "controlId": "std-iso9001-2026-requirements",
@@ -104,7 +116,19 @@
       "repoObservable": "partial",
       "owner": "quality",
       "edition": "2026",
-      "unverifiedCitation": true
+      "unverifiedCitation": true,
+      "checks": [
+        {
+          "id": "ims-i9",
+          "kind": "script",
+          "target": "scripts/ims-check.mjs",
+          "args": [
+            "--only",
+            "I9"
+          ],
+          "heuristic": true
+        }
+      ]
     },
     {
       "controlId": "std-iso9001-2026-review",
@@ -125,7 +149,29 @@
       "repoObservable": "partial",
       "owner": "quality",
       "edition": "2026",
-      "unverifiedCitation": true
+      "unverifiedCitation": true,
+      "checks": [
+        {
+          "id": "ims-i7",
+          "kind": "script",
+          "target": "scripts/ims-check.mjs",
+          "args": [
+            "--only",
+            "I7"
+          ],
+          "heuristic": true
+        },
+        {
+          "id": "ims-i8",
+          "kind": "script",
+          "target": "scripts/ims-check.mjs",
+          "args": [
+            "--only",
+            "I8"
+          ],
+          "heuristic": true
+        }
+      ]
     }
   ]
 }

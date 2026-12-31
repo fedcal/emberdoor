@@ -50,12 +50,13 @@ export function report(result, { json, say, last }) {
   return code;
 }
 
-/** Runs a check as a program. `main` returns the exit code. */
+/** Runs a check as a program. `main` returns the exit code, or a promise of it. */
 export function runCommand(main) {
   const failed = (e) => {
     try { fs.writeSync(2, `could not measure: ${clean(e?.message ?? e)}\n`); } catch { /* nobody listens */ }
     process.exit(2);
   };
   process.on('uncaughtException', failed);
-  try { process.exitCode = main(process.argv.slice(2)); } catch (e) { failed(e); }
+  process.on('unhandledRejection', failed);
+  try { Promise.resolve(main(process.argv.slice(2))).then((code) => { process.exitCode = code; }, failed); } catch (e) { failed(e); }
 }

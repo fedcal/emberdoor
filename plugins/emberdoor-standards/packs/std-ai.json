@@ -140,6 +140,18 @@
           "source": "https://github.com/fedcal/emberdoor/blob/main/plugins/emberdoor-legal/packs/global-baseline.json",
           "sourceDate": "2026-12-25"
         }
+      ],
+      "checks": [
+        {
+          "id": "ims-i2",
+          "kind": "script",
+          "target": "scripts/ims-check.mjs",
+          "args": [
+            "--only",
+            "I2"
+          ],
+          "heuristic": true
+        }
       ]
     },
     {

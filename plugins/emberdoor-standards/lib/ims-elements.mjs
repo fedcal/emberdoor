@@ -1,0 +1,184 @@
+/**
+ * The nine elements that the ISO management system standards share (ROADMAP 4.14.2), each one read from a single record,
+ * whatever number of standards a project adopted. Every function takes a project (kernel.mjs) and gives a state
+ * (flow-state.mjs). Names and descriptions are ours: the clause numbers were not read in a standard. Node standard library only.
+ */
+import fs from 'node:fs';
+import path from 'node:path';
+import { adoptedIn, profileOf } from './adopted.mjs';
+import { joined, registerState, state } from './flow-state.mjs';
+import { bullets, isFilledIn, markdownIn, notTracked, readDocument, sections, wrongHeader } from './ims-documents.mjs';
+import { imsFile, readRegister } from './kernel.mjs';
+import { CATALOGUE, readJson } from './standards-catalogue.mjs';
+
+const own = (project, file, register = file) => { const read = readRegister(project, register, { ims: file }); return { read, state: registerState(project, read, { name: `ims/${file}` }) }; };
+const shown = (project, file) => path.relative(project.root, file).split(path.sep).join('/');
+const gap = (why, records) => state('gap', { why, records });
+const unread = (why) => state('could-not-measure', { why });
+const measured = (part) => part.state !== 'could-not-measure';
+
+/** The adopted management system standards, by the profile of the project. */
+export function adoptedSystems(project) {
+  const profile = profileOf(project.root);
+  if (profile.why || profile.absent) return { why: profile.why ?? `${shown(project, profile.file)} is not there, so nothing says what the project adopted` };
+  const { value, why } = readJson(CATALOGUE);
+  if (why) return { why };
+  const rows = adoptedIn(value.rows, profile.facts).filter((r) => r.class.value === 'mss');
+  return { facts: rows.map((r) => r.adopts), names: rows.map((r) => r.number) };
+}
+
+function scope(project) {
+  const { read, state: kept } = own(project, 'ims', 'ims-scope');
+  if (kept.state !== 'evidence-complete') return kept;
+  const { facts, why } = adoptedSystems(project);
+  if (why) return joined([kept, unread(why)]);
+  const named = new Set(read.rows.flatMap((r) => r.standards));
+  const lacking = facts.filter((f) => !named.has(f)).map((f) => `the profile adopts ${f.slice(7)}, and the scope does not name it`);
+  const extra = [...named].filter((f) => !facts.includes(f)).map((f) => `the scope names ${f.slice(7)}, which the profile does not adopt as a management system`);
+  return joined([kept, ...[...lacking, ...extra].map((w) => gap(w))]);
+}
+
+/** Policy files: those in ims/policies, and those the scope points at. */
+function policyFiles(project) {
+  const { read } = own(project, 'ims', 'ims-scope');
+  const named = read.rows.flatMap((r) => (Array.isArray(r.policies) ? r.policies : [])).map((f) => path.resolve(project.root, f)).filter((f) => fs.existsSync(f));
+  return [...new Set([...markdownIn(path.join(project.ims, 'policies')), ...named])];
+}
+
+function headers(project, files) {
+  return files.map((file) => {
+    const { head, why } = readDocument(project.kernel, file);
+    if (why) return unread(why);
+    const wrong = wrongHeader(head, project.on).map((w) => `${shown(project, file)} ${w}`);
+    return wrong.length ? gap(wrong, file) : state('evidence-complete', { records: file });
+  });
+}
+
+function policies(project) {
+  const files = policyFiles(project);
+  return files.length ? joined(headers(project, files)) : gap('no policy: ims/policies holds no document, and the scope points at none');
+}
+
+const risks = (project) => registerState(project, readRegister(project, 'enterprise-risks'), { name: 'registers/enterprise-risks' });
+
+/** One list of objectives: the register of the company when it keeps one, else the one of the system. */
+function objectives(project) {
+  const company = readRegister(project, 'objectives');
+  const system = imsFile(project, 'objectives');
+  const keepsCompany = ['json', 'csv'].map((e) => path.join(project.base, 'registers', `objectives.${e}`)).find((f) => fs.existsSync(f));
+  if (keepsCompany && system) return gap('two lists of objectives, and nobody can say which one holds: keep registers/objectives or ims/objectives', [keepsCompany, system]);
+  if (keepsCompany) return registerState(project, company, { name: 'registers/objectives' });
+  return own(project, 'objectives', 'objectives-ims').state;
+}
+
+function documents(project) {
+  const files = [...new Set([...markdownIn(project.ims), ...policyFiles(project)])];
+  if (!files.length) return gap('no written document: ims/ holds no Markdown file');
+  const { files: loose, why } = notTracked(project.root, files);
+  if (why) return joined([unread(why), ...headers(project, files)]);
+  return joined([...headers(project, files), ...loose.map((f) => gap(`${shown(project, f)} is not kept by git, so no version of it can be shown`, f))]);
+}
+
+function competence(project) {
+  const { read, state: kept } = own(project, 'competence');
+  if (!measured(kept)) return kept;
+  const elsewhere = read.rows.filter((r) => r.evidenceIn === 'elsewhere');
+  return joined([kept, ...elsewhere.map((r) => state('undetermined', { ask: `${r.role}: who looked at "${r.keptAt}" for ${r.person}, and does it still show that they can do it?` }))]);
+}
+
+function audits(project) {
+  const { read, state: kept } = own(project, 'audit-programme');
+  if (!measured(kept) || !read.rows.length) return kept;
+  const { rows } = own(project, 'ims', 'ims-scope').read;
+  const audited = new Set(read.rows.flatMap((r) => r.standards ?? []));
+  const lacking = [...new Set(rows.flatMap((r) => r.standards ?? []))].filter((f) => !audited.has(f));
+  return joined([kept, ...lacking.map((f) => gap(`no area is audited against ${f.slice(7)}, which is in the scope`, read.file))]);
+}
+
+/** The inputs of a management review, in our own words. Each one must be written about, even if only to say "nothing". */
+export const REVIEW_INPUTS = ['Actions of the last review', 'What changed around us', 'Objectives and their results', 'Cases and corrective actions', 'Audit results', 'What interested parties say', 'Risks and opportunities', 'Resources', 'Improvements'];
+const ACTION = /^(\S+)\s*\|\s*Owner:\s*([^|<>]+?)\s*\|\s*By:\s*(\d{4}-\d{2}-\d{2})\s*\|\s*\S/;
+const nothing = (text) => /^\s*None:\s+\S/.test(text);
+
+/** The ids of the facts of type decision in the memory of the project. */
+function decisionFacts(project) {
+  const dir = path.join(project.base, 'memory', 'facts');
+  if (!fs.existsSync(dir)) return new Set();
+  return new Set(fs.readdirSync(dir).filter((f) => f.endsWith('.md')).map((f) => fs.readFileSync(path.join(dir, f), 'utf8'))
+    .filter((text) => /^type: decision\s*$/m.test(text)).map((text) => /^id: (\S+)\s*$/m.exec(text)?.[1]).filter(Boolean));
+}
+
+function wrongDecisions(text, facts) {
+  if (nothing(text)) return [];
+  const all = bullets(text);
+  if (!all.length) return ['has no decision, and does not say "None:" with the reason'];
+  return all.filter((b) => !facts.has(/\bfact-\d{4,}\b/.exec(b)?.[0])).map((b) => `the decision "${b.slice(0, 60)}" names no fact of type decision in the project memory`);
+}
+
+function wrongActions(text) {
+  if (nothing(text)) return [];
+  const all = bullets(text);
+  if (!all.length) return ['has no action, and does not say "None:" with the reason'];
+  return all.filter((b) => !ACTION.test(b)).map((b) => `the action "${b.slice(0, 60)}" is not written as: item of the tracker | Owner: name | By: day | what`);
+}
+
+/** What is wrong in the record of one management review. */
+export function wrongReview(body, facts) {
+  const found = sections(body);
+  const empty = [...REVIEW_INPUTS, 'Decisions', 'Actions'].filter((h) => !isFilledIn(found.get(h)));
+  return [
+    ...empty.map((h) => `has nothing under "${h}"`),
+    ...(empty.includes('Decisions') ? [] : wrongDecisions(found.get('Decisions'), facts)),
+    ...(empty.includes('Actions') ? [] : wrongActions(found.get('Actions'))),
+  ];
+}
+
+function managementReview(project) {
+  const files = markdownIn(path.join(project.ims, 'management-reviews'));
+  if (!files.length) return gap('no management review: ims/management-reviews holds no record');
+  const read = files.map((file) => ({ file, ...readDocument(project.kernel, file) }));
+  const broken = read.filter((r) => r.why).map((r) => unread(r.why));
+  const held = read.filter((r) => !r.why && String(r.head?.heldOn ?? '') >= project.from && String(r.head?.heldOn ?? '') <= project.on);
+  if (!held.length) return joined([...broken, gap(`no management review was held from ${project.from} to ${project.on}, as "heldOn" says`, files)]);
+  const facts = decisionFacts(project);
+  return joined([...broken, ...held.map(({ file, body }) => {
+    const wrong = wrongReview(body, facts).map((w) => `${shown(project, file)} ${w}`);
+    return wrong.length ? gap(wrong, file) : state('evidence-complete', { records: file });
+  })]);
+}
+
+/** Items of a tracker with the label "nonconformity", as tracker-operator leaves them on the blackboard. */
+function labelledItems(project) {
+  const dir = path.join(project.base, 'blackboard');
+  const items = [];
+  const problems = [];
+  const walk = (at) => { for (const e of fs.readdirSync(at, { withFileTypes: true })) { const f = path.join(at, e.name); if (e.isDirectory()) walk(f); else if (e.isFile() && e.name.endsWith('.json')) take(f); } };
+  const take = (file) => {
+    const { value, why } = readJson(file);
+    if (why) { if (/tracker-item/.test(file)) problems.push(why); return; }
+    for (const v of [].concat(value)) if (v?.schema === 'tracker-item.v1' && v.labels?.includes('nonconformity')) items.push(v);
+  };
+  if (fs.existsSync(dir)) walk(dir);
+  return { items, problems };
+}
+
+function nonconformities(project) {
+  const { read, state: kept } = own(project, 'nonconformities');
+  const { items, problems } = labelledItems(project);
+  const rows = new Map(read.rows.map((r) => [r.item, r]));
+  const loose = items.filter((i) => !rows.has(i.sourceId)).map((i) => gap(`${i.sourceId} carries the label "nonconformity" in the tracker, and no row speaks of it`));
+  const apart = items.filter((i) => i.state === 'done' && rows.get(i.sourceId)?.state === 'open').map((i) => gap(`${i.sourceId} is done in the tracker and open here`));
+  return joined([kept, ...problems.map(unread), ...loose, ...apart]);
+}
+
+export const ELEMENTS = Object.freeze({
+  I1: { title: 'Context and scope', run: scope },
+  I2: { title: 'Leadership and policy', run: policies },
+  I3: { title: 'Risks and opportunities', run: risks },
+  I4: { title: 'Objectives and planning', run: objectives },
+  I5: { title: 'Documents and their control', run: documents },
+  I6: { title: 'Competence and awareness', run: competence },
+  I7: { title: 'Internal audit', run: audits },
+  I8: { title: 'Management review', run: managementReview },
+  I9: { title: 'Nonconformities and corrective actions', run: nonconformities },
+});

@@ -46,7 +46,19 @@
       "repoObservable": "partial",
       "owner": "security",
       "edition": "2022",
-      "unverifiedCitation": true
+      "unverifiedCitation": true,
+      "checks": [
+        {
+          "id": "ims-i1",
+          "kind": "script",
+          "target": "scripts/ims-check.mjs",
+          "args": [
+            "--only",
+            "I1"
+          ],
+          "heuristic": true
+        }
+      ]
     },
     {
       "controlId": "std-iso27001-2022-c5-leadership",
@@ -75,6 +87,18 @@
           "source": "https://github.com/fedcal/emberdoor/blob/main/plugins/emberdoor-legal/packs/global-baseline.json",
           "sourceDate": "2026-12-25"
         }
+      ],
+      "checks": [
+        {
+          "id": "ims-i2",
+          "kind": "script",
+          "target": "scripts/ims-check.mjs",
+          "args": [
+            "--only",
+            "I2"
+          ],
+          "heuristic": true
+        }
       ]
     },
     {
@@ -97,7 +121,29 @@
       "repoObservable": "partial",
       "owner": "security",
       "edition": "2022",
-      "unverifiedCitation": true
+      "unverifiedCitation": true,
+      "checks": [
+        {
+          "id": "ims-i3",
+          "kind": "script",
+          "target": "scripts/ims-check.mjs",
+          "args": [
+            "--only",
+            "I3"
+          ],
+          "heuristic": true
+        },
+        {
+          "id": "ims-i4",
+          "kind": "script",
+          "target": "scripts/ims-check.mjs",
+          "args": [
+            "--only",
+            "I4"
+          ],
+          "heuristic": true
+        }
+      ]
     },
     {
       "controlId": "std-iso27001-2022-c6-applicability",
@@ -239,6 +285,28 @@
           "source": "https://github.com/fedcal/emberdoor/blob/main/plugins/emberdoor-legal/packs/global-baseline.json",
           "sourceDate": "2026-12-25"
         }
+      ],
+      "checks": [
+        {
+          "id": "ims-i5",
+          "kind": "script",
+          "target": "scripts/ims-check.mjs",
+          "args": [
+            "--only",
+            "I5"
+          ],
+          "heuristic": true
+        },
+        {
+          "id": "ims-i6",
+          "kind": "script",
+          "target": "scripts/ims-check.mjs",
+          "args": [
+            "--only",
+            "I6"
+          ],
+          "heuristic": true
+        }
       ]
     },
     {
@@ -282,7 +350,29 @@
       "repoObservable": "partial",
       "owner": "security",
       "edition": "2022",
-      "unverifiedCitation": true
+      "unverifiedCitation": true,
+      "checks": [
+        {
+          "id": "ims-i7",
+          "kind": "script",
+          "target": "scripts/ims-check.mjs",
+          "args": [
+            "--only",
+            "I7"
+          ],
+          "heuristic": true
+        },
+        {
+          "id": "ims-i8",
+          "kind": "script",
+          "target": "scripts/ims-check.mjs",
+          "args": [
+            "--only",
+            "I8"
+          ],
+          "heuristic": true
+        }
+      ]
     },
     {
       "controlId": "std-iso27001-2022-c10-improvement",
@@ -303,7 +393,19 @@
       "repoObservable": "partial",
       "owner": "security",
       "edition": "2022",
-      "unverifiedCitation": true
+      "unverifiedCitation": true,
+      "checks": [
+        {
+          "id": "ims-i9",
+          "kind": "script",
+          "target": "scripts/ims-check.mjs",
+          "args": [
+            "--only",
+            "I9"
+          ],
+          "heuristic": true
+        }
+      ]
     },
     {
       "controlId": "std-iso27001-2022-a8-4-source",
