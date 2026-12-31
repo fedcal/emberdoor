@@ -15,10 +15,10 @@ const SAID = ['--approved-by', 'maintainer', '--approved-on', '2026-12-30', '--c
 const STANDING = ['--standing', '2026-11-17', '--given-by', 'maintainer', '--cannot-undo', 'nothing'];
 
 /** A repository with v1.0.0 published and 1.0.1 prepared: support changed an agent, legal only its version. */
-function project() {
+function project(tagged = '2026-12-01T00:30:00+02:00') {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'release-records-'));
-  // v1.0.0 is of 1 December 2026, in the hour of whoever made it: the 30th of November in UTC.
-  const env = { ...process.env, GIT_COMMITTER_DATE: '2026-12-01T00:30:00+02:00' };
+  // By default v1.0.0 is of 1 December 2026 where whoever made it was, and of 30 November in UTC.
+  const env = { ...process.env, GIT_COMMITTER_DATE: tagged };
   const git = (...args) => { const r = spawnSync('git', ['-c', 'user.name=E', '-c', 'user.email=e@example.com', '-c', 'commit.gpgsign=false', '-c', 'tag.gpgsign=false', ...args], { cwd: root, encoding: 'utf8', env }); assert.equal(r.status, 0, r.stderr); };
   const write = (files) => { for (const [f, text] of Object.entries(files)) { fs.mkdirSync(path.dirname(path.join(root, f)), { recursive: true }); fs.writeFileSync(path.join(root, f), text); } git('add', '-A'); git('commit', '-qm', 'x'); };
   const at = (v) => ({ '.claude-plugin/marketplace.json': `{"metadata":{"version":"${v}"}}`, 'CHANGELOG.md': `## [${v}]\n`, ...Object.fromEntries(['support', 'legal', 'odd'].map((p) => [`plugins/emberdoor-${p}/.claude-plugin/plugin.json`, `{"version":"${v}"}`])) });
@@ -76,14 +76,47 @@ test('a standing instruction is written as one, never as a yes to this release',
   for (const args of [['--standing', '2026-11-17', ...SAID], [...STANDING, '--approved-by', 'maintainer'], ['--given-by', 'maintainer', ...SAID], ['--standing', '2999-01-01', ...STANDING.slice(2)], ['--standing', 'yes', ...STANDING.slice(2)], ['--standing', '2026-11-17', '--given-by', 'ada@example.com', '--cannot-undo', 'nothing']]) assert.equal(run(...args).status, 2, args.join(' '));
 });
 
-test('a yes from before the last release is not a yes to this one', () => {
+const yesOn = (day, ...more) => ['--approved-by', 'maintainer', '--approved-on', day, '--cannot-undo', 'nothing', ...more];
+
+test('a yes from before the last release needs to have named this version, and is written as such', () => {
   const { root, run } = project();
-  const on = (day) => ['--approved-by', 'maintainer', '--approved-on', day, '--cannot-undo', 'nothing'];
-  const early = run(...on('2026-11-30'));
+  const early = run(...yesOn('2026-11-29'));
   assert.equal(early.status, 2);
-  assert.match(early.stderr, /2026-11-30.*1\.0\.0.*2026-12-01/);
+  assert.match(early.stderr, /2026-11-29.*1\.0\.0.*2026-11-30.*--named 1\.0\.1.*ask/s);
+  assert.doesNotMatch(early.stderr, /standing/, 'a yes is no standing instruction');
+  assert.equal(run(...yesOn('2026-11-29', '--named', '1.0.0')).status, 2, 'it named another version');
   assert.ok(!fs.existsSync(path.join(root, 'docs')));
-  assert.equal(run(...on('2026-12-01')).status, 0, 'the same day can be after it');
+  assert.equal(run(...yesOn('2026-11-29', '--named', '1.0.1')).status, 0);
+  assert.equal(read(root, 'plan.json').waves[0].gate.authorisation, 'this release was approved by the maintainer on 2026-11-29, by its number 1.0.1, before 1.0.0 was published');
+  assert.equal(run('--check').status, 0);
+  assert.equal(run('--standing', '2026-11-17', '--given-by', 'maintainer', '--named', '1.0.1', '--cannot-undo', 'nothing').status, 2, 'a standing instruction names no version');
+  assert.equal(run(...yesOn('2026-12-30', '--named', '1.0.1')).status, 0);
+  assert.equal(read(root, 'plan.json').waves[0].gate.authorisation, 'this release was approved by the maintainer on 2026-12-30');
+});
+
+test('the day of a tag is the earlier one of UTC and of the place where it was made', () => {
+  for (const tagged of ['2026-12-01T00:30:00+02:00', '2026-11-30T20:00:00-05:00', '2026-11-30T12:00:00Z']) {
+    const { run } = project(tagged);
+    assert.equal(run(...yesOn('2026-11-30')).status, 0, tagged);
+    assert.equal(run('--check').status, 0, tagged);
+    assert.equal(run(...yesOn('2026-11-29')).status, 2, tagged);
+  }
+});
+
+test('a role may have a full stop and brackets, and says nothing more than a role', () => {
+  const { root, run } = project();
+  for (const role of ['maintainer (interim)', 'resp. tecnico', 'Head of R&D', 'release approver']) {
+    for (const args of [['--approved-by', role, '--approved-on', '2026-12-30'], ['--standing', '2026-11-17', '--given-by', role]]) {
+      const r = run(...args, '--cannot-undo', 'nothing');
+      assert.equal(r.status, 0, role + r.stderr);
+      assert.ok(read(root, 'plan.json').waves[0].gate.authorisation.includes(`by the ${role}`));
+      assert.equal(run('--check').status, 0, role);
+    }
+  }
+  for (const role of ['maintainer (approved this release)', 'maintainer (said yes)', 'maintainer on 2026-12-30', 'maintainer, approved', '(maintainer)']) {
+    assert.equal(run('--standing', '2026-11-17', '--given-by', role, '--cannot-undo', 'nothing').status, 2, role);
+    assert.equal(run('--approved-by', role, '--approved-on', '2026-12-30', '--cannot-undo', 'nothing').status, 2, role);
+  }
 });
 
 test('--check refuses who let it out when a hand changed the words', () => {
@@ -93,13 +126,16 @@ test('--check refuses who let it out when a hand changed the words', () => {
   const plan = JSON.parse(fs.readFileSync(file, 'utf8'));
   const says = (authorisation) => { fs.writeFileSync(file, JSON.stringify({ ...plan, waves: [{ ...plan.waves[0], gate: { ...plan.waves[0].gate, authorisation } }] })); return run('--check'); };
   for (const text of ['nobody was asked, 2026-12-30', 'this release was not approved by the maintainer on 2026-12-30', 'this release was approved by the maintainer, who was asleep, on 2026-12-30', 'this release was approved by the  on 2026-12-30', 'this release was approved by the maintainer on 2026-02-30', 'this release was approved by the maintainer on 2999-01-01',
-    'this release was approved by the maintainer on 2026-11-30', 'this release was approved by the ada@example.com on 2026-12-30', 'authorised in advance, standing instruction of 2026-11-17', 'x\nthis release was approved by the maintainer on 2026-12-30', 7, ['this release was approved by the maintainer on 2026-12-30']]) {
+    'this release was approved by the maintainer on 2026-11-29', 'this release was approved by the maintainer on 2026-11-29, by its number 1.0.2, before 1.0.0 was published', 'this release was approved by the maintainer on 2026-11-29, by its number 1.0.1, before 0.9.0 was published', 'this release was approved by the maintainer on 2026-12-30, by its number 1.0.1, before 1.0.0 was published', 'authorised in advance by the maintainer (approved this release), standing instruction of 2026-11-17', 'this release was approved by the ada@example.com on 2026-12-30', 'authorised in advance, standing instruction of 2026-11-17', 'x\nthis release was approved by the maintainer on 2026-12-30', 7, ['this release was approved by the maintainer on 2026-12-30']]) {
     const r = says(text);
     assert.equal(r.status, 1, String(text));
     assert.match(r.stderr, /who let the release out/);
   }
   assert.equal(says('this release was approved by the release manager on 2026-12-30').status, 0);
   assert.equal(says('authorised in advance by the maintainer, standing instruction of 2026-11-17').status, 0);
+  assert.equal(says('this release was approved by the maintainer\r\n  on 2026-12-30\n').status, 0, 'a line break says nothing else');
+  for (const name of ['plan.json', 'change-impact.json']) { const at = path.join(path.dirname(file), name); fs.writeFileSync(at, `\ufeff${fs.readFileSync(at, 'utf8')}`); }
+  assert.equal(run('--check').status, 0, 'an editor put a byte order mark');
 });
 
 test('today is the day where the person is, before and after midnight in UTC', () => {
