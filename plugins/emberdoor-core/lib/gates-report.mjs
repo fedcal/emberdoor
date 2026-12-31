@@ -66,7 +66,7 @@ const LEVELLED = ['commit-scan', 'git-hook-bypass', 'secret-path-read', 'worktre
 // guard-write, connector-gate, stop-verify, the fail-closed path, emberdoor-growth's guard-claims,
 // and the M95 preflight block shared by the three PreToolUse gates (lib/preflight.mjs).
 const FIXED_GATES = ['connector', 'connector-approver', 'second-state-folder', 'emberdoor-config', 'hooks-off', 'growth-claim-substantiation',
-  'person-decision', 'protected-path', 'read-before-write', 'runtime-unsupported', 'unreadable-input', 'verify-before-claiming'];
+  'person-decision', 'protected-path', 'read-before-write', 'record-state', 'runtime-unsupported', 'unreadable-input', 'verify-before-claiming'];
 
 /**
  * The built-in gate registry: every id a shipped hook can record as `gate`. A hook script runs on

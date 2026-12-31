@@ -74,6 +74,7 @@ for (const enforcement of ENFORCEMENT) {
   // A folder that holds the configuration goes with it, so the rule on those files answers before the one on the folder.
   add(`project folder | ${enforcement}`, { config: set({ enforcement }) }, (root) => runShell(root, `mv ${root} ../elsewhere`), { gate: 'emberdoor-config-write' });
   add(`second state folder | ${enforcement}`, { config: set({ enforcement }) }, write('.foundry/memory/a.md', 'x'), { gate: 'second-state-folder' });
+  add(`record state | ${enforcement}`, { config: set({ enforcement }) }, write('.emberdoor/industry/index.json', '{"state":"compliant"}'), { gate: 'record-state' });
   add(`a person's decision | ${enforcement}`, { config: set({ enforcement }) }, (root) => runShell(root, 'emberdoor decide record --title x --by Ada'), { gate: 'person-decision' });
   add(`hooks of git | ${enforcement}`, { config: set({ enforcement }) }, (root) => runShell(root, 'git push --no-verify'), { gate: 'git-hook-bypass' });
   add(`a file of credentials | ${enforcement}`, { config: set({ enforcement }) }, (root) => runShell(root, 'cat .env'), { gate: 'secret-path-read' });

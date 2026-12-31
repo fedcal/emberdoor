@@ -673,6 +673,14 @@
       "what": "a second state folder beside the project's own",
       "gate": "deny",
       "warn": "deny"
+    },
+    {
+      "gates": [
+        "record-state"
+      ],
+      "what": "a record whose state is outside the closed list",
+      "gate": "deny",
+      "warn": "deny"
     }
   ],
   "ownKey": [

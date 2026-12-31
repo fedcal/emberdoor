@@ -75,6 +75,7 @@ import { decideCall, decideReason } from '../lib/decide-call.mjs';
 import { onlyCommits } from '../lib/only-reads.mjs';
 import { placedCommands } from '../lib/placed-commands.mjs';
 import { BYPASS, BYPASS_WHY, hookBypass } from '../lib/hook-bypass.mjs';
+import { RECORD_STATE, isRecordFile, recordStateReason, strangeState } from '../lib/record-states.mjs';
 import { SECRET_READ, SECRET_READ_WHY, secretRead } from '../lib/secret-paths.mjs';
 import { WORKTREE_FILES, WORKTREE_WHY, worktreeLoss } from '../lib/worktree-files.mjs';
 import { COMMIT_SECRET, UNSCANNED, UNSCANNED_WHY, commitScan } from '../lib/commit-scan.mjs';
@@ -426,7 +427,8 @@ const skillFields = fromSkill ? { event: SKILL_EVENT, skill: idText(input.comman
 // twice, normalised and as typed: normalising can change the text of a string literal.
 const dialect = tool === POWERSHELL ? 'powershell' : 'bash';
 const stateRoot = projectRoot(payloadCwd(input));
-const watched = settingsHere({ cwd: sessionCwd });
+const settings = settingsHere({ cwd: sessionCwd });
+const watched = (file) => settings(file) ?? (isRecordFile(file) ? RECORD_STATE : null);
 const writeVerdicts = [...new Set([full, command])].map((reading) => judgeShellWrites(reading, { policy, stateRoot, cwd: sessionCwd, dialect, watched }));
 const secretWrite = writeVerdicts.map((v) => v.secret).find(Boolean) ?? null;
 /** The files that no override covers: the tenant file and the settings. */
@@ -453,6 +455,14 @@ const second = writeVerdicts.map((v) => v.second).find(Boolean) ?? null;
 if (second) {
   recordMetric(root, { kind: 'gate_blocked', gate: 'second-state-folder', tool, ...skillFields });
   decide('PreToolUse', 'deny', secondFolderReason(second));
+}
+
+// The state of a record, in what the command writes inline (lib/record-states.mjs).
+for (const { rel, contents } of writeVerdicts.flatMap((v) => v.watched).filter((w) => w.what === RECORD_STATE)) {
+  const strange = await strangeState(contents.join('\n'));
+  if (!strange) continue;
+  recordMetric(root, { kind: 'gate_blocked', gate: 'record-state', tool, file: rel, ...skillFields });
+  decide('PreToolUse', 'deny', recordStateReason(strange, rel));
 }
 
 // The simple commands of the call, read once and only when a check below needs them.
@@ -528,7 +538,7 @@ function personQuestion() {
 
 /** A write to the settings of Claude Code that switches the hooks off, or does not say what it writes, or null. */
 function hooksOffQuestion() {
-  const [first] = writeVerdicts.flatMap((v) => v.watched).flatMap(({ target, rel, contents, what }) => {
+  const [first] = writeVerdicts.flatMap((v) => v.watched).filter((w) => w.what !== RECORD_STATE).flatMap(({ target, rel, contents, what }) => {
     const off = shellSwitchesOff(command, what === 'file' ? textOf(target) : '', contents, what);
     return off ? [{ off, rel }] : [];
   });

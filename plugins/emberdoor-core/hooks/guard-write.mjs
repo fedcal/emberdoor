@@ -29,6 +29,7 @@ import { hardLinkedSettings } from '../lib/settings-link.mjs';
 import { levelFor, levelNote } from '../lib/security-levels.mjs';
 import { HOOKS_OFF_WHY, afterTool, settingsHere, switchedOff, textOf } from '../lib/hooks-off.mjs';
 import { UNWATCHED } from '../lib/shell-questions.mjs';
+import { isRecordFile, recordStateReason, strangeState } from '../lib/record-states.mjs';
 import { expandHome, hardLinkedSwitchboard, personalLayerHit } from '../lib/config-layers.mjs';
 
 import { disciplineAdvice } from '../lib/disciplines.mjs';
@@ -136,6 +137,15 @@ const second = secondFolder(where.target);
 if (second) {
   recordMetric(root, { kind: 'gate_blocked', gate: 'second-state-folder', file: rel });
   decide('PreToolUse', 'deny', secondFolderReason(second));
+}
+
+// The state of a record under `industry/` is one of a closed list, with no verdict in it (lib/record-states.mjs).
+if (isRecordFile(where.target)) {
+  const strange = await strangeState(afterTool(textOf(where.target), ti) ?? content);
+  if (strange) {
+    recordMetric(root, { kind: 'gate_blocked', gate: 'record-state', file: rel });
+    decide('PreToolUse', 'deny', recordStateReason(strange, rel));
+  }
 }
 
 // Emberdoor's switchboard: config.json decides whether every gate is on, overrides.json switches a

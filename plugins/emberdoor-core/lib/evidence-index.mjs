@@ -24,13 +24,14 @@ import { fingerprint, readWorkpaper, verifyWorkpaper } from './workpaper.mjs';
 
 const SCHEMAS = fileURLToPath(new URL('../schemas/', import.meta.url));
 export const STATES = Object.freeze(['present', 'missing', 'stale', 'attested', 'undetermined', 'not-applicable', 'could-not-measure']);
+export const ROLLUPS = Object.freeze(['evidence-complete', 'evidence-incomplete']);
 const SETTLED = ['present', 'attested', 'not-applicable'];
 const WITH_FILE = ['present', 'stale', 'attested'];
 const WITH_QUESTION = ['missing', 'undetermined', 'could-not-measure'];
 /** REQ-CONS-IND-018. Nobody writes it in other words, so a reader finds the same limit in every index. */
 export const STATEMENT = 'This index lists records and says which of them are present. It is not a statement of safety, clinical validity, conformity or clearance, and it does not say that what a record contains is right. Emberdoor is not a qualified or validated tool under any standard named here. The people named as owners decide.';
 
-export const rollupOf = (rows) => (rows.every((r) => SETTLED.includes(r.state)) ? 'evidence-complete' : 'evidence-incomplete');
+export const rollupOf = (rows) => (rows.every((r) => SETTLED.includes(r.state)) ? ROLLUPS[0] : ROLLUPS[1]);
 
 function rowProblems(r, at) {
   const out = [];

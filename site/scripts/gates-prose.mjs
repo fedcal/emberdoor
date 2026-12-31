@@ -346,6 +346,20 @@ export const GATES = {
     },
     input: 'Write <the other name>/scratch/notes.md, in a project whose folder is <its folder>',
   },
+  'record-state': {
+    kind: 'limit', script: 'guard-write.mjs, guard-bash.mjs', override: null,
+    en: {
+      summary: 'Refuses a record under `industry/` of the state folder whose `state` or `rollup` is not one of the listed values, for example `compliant`.',
+      fires: 'A file tool would leave a JSON file there with another value in one of the two fields, at any depth, or a shell command writes such a text inline. The message names the field and the allowed values. The list is in `lib/evidence-index.mjs` and has no word that is a verdict.',
+      miss: 'A file that a program, `cp` or `mv` puts there, a verdict in another field or in prose, and files that are not `.json`. In a text that is not valid JSON only the two fields as they are spelt are seen.',
+    },
+    it: {
+      summary: 'Rifiuta un documento sotto `industry/` della cartella di stato se il suo campo `state` o `rollup` non ha uno dei valori elencati, per esempio `compliant`.',
+      fires: 'Uno strumento file lascerebbe lì un file JSON con un altro valore in uno dei due campi, a qualsiasi profondità, oppure un comando shell scrive direttamente un testo simile. Il messaggio indica il campo e i valori ammessi. L\'elenco è in `lib/evidence-index.mjs` e non contiene parole che siano un giudizio.',
+      miss: 'Un file messo lì da un programma, da `cp` o da `mv`, un giudizio in un altro campo o in un testo libero, e i file che non sono `.json`. In un testo che non è JSON valido si vedono solo i due campi così come sono scritti.',
+    },
+    input: 'Write .emberdoor/industry/index.json with {"state": "compliant"}',
+  },
   'hooks-off': {
     kind: 'ask-shell', script: 'guard-write.mjs, guard-bash.mjs', override: null,
     en: {
