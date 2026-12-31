@@ -3,7 +3,7 @@ title: emberdoor-marketing
 description: "Checks for what leaves a project to be looked at: a post package, an image set and a finished video. It publishes and generates nothing."
 sidebar:
   order: 14
-last_reviewed: "2026-12-24"
+last_reviewed: "2026-12-31"
 ---
 
 `emberdoor-marketing` is **incubating** and off by default. It checks files that leave a project to be
@@ -125,3 +125,32 @@ Claude Code reads `agent` together with `context: fork`. Where the Forks column 
 <!-- gen:hooks:start -->
 This plugin registers no hooks.
 <!-- gen:hooks:end -->
+
+## More checks
+
+Each script is in the plugin’s `scripts/` folder, runs with `node`, writes no file and answers 0, 1 or 2. Its header says which files and columns it reads.
+
+| Script | What it checks |
+|---|---|
+| `check-campaign-links.mjs --links <file>` | campaign tags, lower case, allowed medium, no personal data |
+| `check-segments.mjs` | segments with graded evidence; a consent basis for mailed segments in the EU |
+| `check-calendar.mjs` | the content calendar: complete rows, nothing overdue or colliding, disclosure flag, length |
+| `check-assets.mjs` | each asset used has an unexpired right for that channel |
+| `check-plan.mjs` | the marketing plan: baseline, known metric, budget that adds up |
+| `check-brand-kit.mjs` | the files of the brand kit exist and have rights |
+| `check-replies.mjs` | drafted public replies cite a source for prices, refunds and dates |
+| `listen.mjs --export <csv>` | what is said, as counts by theme |
+| `check-partners.mjs` | sponsored rows resolve to a partner and a dated disclosure rule |
+| `check-conversions.mjs <report>` | conversions are defined; returns name model and window |
+| `check-data-map.mjs --catalogue <json>` | each customer field: system of record and deletion path |
+| `check-lifecycle.mjs` | automated messages have an owner, a stop and a basis |
+| `check-contacts.mjs <csv>` | each contact has a source, a date and a basis |
+| `check-paid-search.mjs --export <csv> --site <dir>` | ads point at built pages, tagged and planned |
+| `campaign-report.mjs --export <csv>` | spend efficiency with the attribution model written beside it |
+| `tracking-check.mjs --source <dir>` | analytics calls against the tracking plan |
+| `check-site.mjs <dir>` | titles, descriptions, canonical, robots, sitemap, orphans, depth, JSON-LD |
+
+## What the department never does
+
+It never publishes, sends or spends, and it never says that a claim, a disclosure or a consent basis is lawful.
+These lines are instructions and the limits of the scripts, not a gate, so a person still checks the output.

@@ -299,9 +299,12 @@ what its pages say. That is for the tests, the reviews and your own reading.
 
 ## What a department never does
 
-Each department page states what it never does. These are the lines of the departments whose role
-agents are all in place.
+Each department page states what it never does. These are the lines of the departments with role agents
+or checks in place.
 
+- **Marketing** (`emberdoor-marketing`). It never publishes, sends or spends, and it never says that a claim, a disclosure or a consent basis is lawful.
+- **Sales** (`emberdoor-sales`). It never sets a price, approves a discount, contacts a customer or sends an answer.
+- **Customer support** (`emberdoor-support`). It never speaks to a customer, promises a refund or gives a loyalty balance a value.
 - **People** (`emberdoor-people`). It never rates, ranks or compares anyone, and it never says who to
   hire, pay, promote, keep or let go.
 - **Assurance** (`emberdoor-assurance`). It never issues an audit opinion, a certificate or a
