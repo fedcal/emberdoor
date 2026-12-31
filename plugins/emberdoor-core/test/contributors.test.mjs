@@ -14,6 +14,8 @@ import { pageEn, pageIt } from '../../../site/scripts/lib/contributors-pages.mjs
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../..');
 const REAL = JSON.parse(fs.readFileSync(path.join(ROOT, 'scripts/data/contributors.json'), 'utf8'));
+/** The committed file with the creator alone, for the tests that add people of their own. */
+const ALONE = { ...REAL, people: REAL.people.slice(0, 1) };
 const user = (login, type = 'User') => ({ login, type, html_url: `https://github.com/${login}` });
 const FED = user('fedcal');
 const AT = '2027-01-05T10:00:00Z';
@@ -78,7 +80,7 @@ const EVERYONE = {
 describe('contributors proposal', () => {
   test('the committed file is publishable and lists no invented person', () => {
     assert.deepEqual(validate(REAL), []);
-    assert.deepEqual(REAL.people.map((p) => p.github), ['fedcal']);
+    assert.deepEqual(REAL.people.map((p) => p.github), ['fedcal', 'riteshyadav33302111-cell']);
   });
 
   test('a dry run prints the difference, exits 1 and writes nothing', async (t) => {
@@ -104,7 +106,7 @@ describe('contributors proposal', () => {
 
   test('it only adds: a given name, link and kind stay', () => {
     const old = { github: 'Ada', profile: 'https://github.com/Ada', name: 'Ada L.', link: 'https://example.org', contributions: ['design'], since: '2027-01-09' };
-    const data = { ...REAL, people: [...REAL.people, old] };
+    const data = { ...ALONE, people: [...ALONE.people, old] };
     const out = merge(data, { people: [{ ...old, name: undefined, contributions: ['code'], since: '2027-01-01' }], automations: [] });
     assert.deepEqual(out.data.people[1], { ...old, contributions: ['code', 'design'] });
     assert.deepEqual(out.lines, ['~ Ada: add code']);
@@ -112,7 +114,7 @@ describe('contributors proposal', () => {
   });
 
   test('a person left out is removed and not proposed again, with no trace of who in the data file', async (t) => {
-    const listed = { ...REAL, people: [...REAL.people, { github: 'ada', profile: 'https://github.com/ada', contributions: ['code'], since: '2027-01-02' }] };
+    const listed = { ...ALONE, people: [...ALONE.people, { github: 'ada', profile: 'https://github.com/ada', contributions: ['code'], since: '2027-01-02' }] };
     const file = copy(t, listed);
     const local = path.join(path.dirname(file), 'contributors.leave-out');
     const at = async (argv, world = fake(EVERYONE)) => {
