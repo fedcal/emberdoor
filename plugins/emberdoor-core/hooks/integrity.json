@@ -118,7 +118,7 @@
     "lib/transcript.mjs": "ef9bcddb3a9bece328d982630a1fbc8f417ccf0159d3b5a67c2828c108803809",
     "lib/tree-change.mjs": "46d522d476d9bcb322d314ffd5b92bb41851db4d6a22f6ae53f17f5ea2c1aae9",
     "lib/unplain-writes.mjs": "4483f4eb7be9be72483828265e9a4081a9e55487c3dd7a0e92e2d76d1a37853f",
-    "lib/usage.mjs": "6fcb4236b834a47e206cc2425e3303e71689fa918042773d3355639ec4e06ab3",
+    "lib/usage.mjs": "395396da4744ecc3af8888611b41c5564e3b638ed9fbf6e6bad63ba86c39db04",
     "lib/verify-phrase.mjs": "3da3348b9080fdf4ae5172433d87c0d20fe9f795a4ac6390946c61402c326e39",
     "lib/walked-files.mjs": "8640ea3083982bad8f595257174a145b019fe7b2eedbebec42f24c509ca5c3c4",
     "lib/worktrees.mjs": "81f252fc9f924980fbd4275f6c39bf223520dfdcbcb0d753537590bd813a1823",

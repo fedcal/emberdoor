@@ -8,6 +8,7 @@ import { FIELDS } from '../lib/office-event.mjs';
 import { apply, emptyOffice, view } from '../lib/office.mjs';
 import { DOCUMENTED, levelOf, pageOf, panelsFor } from '../lib/panels.mjs';
 import { floorOf, labelOf } from '../lib/floor.mjs';
+import { STATE_DIRS } from '../lib/names.mjs';
 import { gateLines, memoryLines, tokenLines } from '../lib/panel-text.mjs';
 import { readProject } from '../lib/project.mjs';
 import { emptyTimeline, feed, until } from '../lib/timeline.mjs';
@@ -107,7 +108,7 @@ test('memory: four lessons, a signal and the handoff that waits, with whom it is
 });
 
 test('the folder of a project under its former name is read too', async (t) => {
-  assert.equal((await panels(projectFolder(t, { state: '.foundry' }))).gates.length, 2);
+  assert.equal((await panels(projectFolder(t, { state: STATE_DIRS[0] }))).gates.length, 2);
 });
 
 test('replay: at the end it is the live office, at each moment it is what was known then', () => {

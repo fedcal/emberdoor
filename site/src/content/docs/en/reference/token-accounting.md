@@ -86,10 +86,11 @@ $ emberdoor usage ingest session.jsonl --wave audit-2026-12
 Recorded 1 usage event(s) from the transcript source. Counts only; no prompt or tool content is read.  [exit 0]
 
 $ emberdoor usage ingest session.jsonl --wave audit-2026-12
-Already ingested (no new counts):transcript source, nothing written.  [exit 0]
+Already ingested (no new counts): transcript source, nothing written.  [exit 0]
 
 $ emberdoor usage ingest
-usage: emberdoor usage ingest <otlp-metrics.jsonl | transcript.jsonl> [--wave <name>] [--workflow <name>]  [exit 1]
+usage: emberdoor usage ingest <otlp-metrics.jsonl | transcript.jsonl> [--wave <name>] [--workflow <name>]
+       emberdoor usage ingest --rebuild <file>...  [exit 1]
 ```
 <!-- /gen:ingest -->
 
@@ -106,6 +107,24 @@ Measured usage (from OpenTelemetry metrics or transcripts you ingested)
   Cost: run the ai-spend-report aggregate script; with no pricing.json it prints <<UNPRICED>>.
 ```
 <!-- /gen:measured -->
+
+A transcript is counted reply by reply, by the message id it carries, so a file ingested again adds only
+what is new, however it changed. The ids are kept as hashes in `.emberdoor/metrics/replies.jsonl`. When an
+earlier version recorded the session and the file is not an addition to what it read, nothing is counted and the
+command says why (exit 2). A metrics export is compared by its beginning only: ingest it as it grows, not rewritten.
+
+Totals recorded before 0.4.1 may be too high. To count again from the start, give every transcript or export
+of the sessions recorded:
+
+```bash
+emberdoor usage ingest --rebuild <file>...
+```
+
+It moves the earlier records into a dated folder, deletes nothing, keeps the gate events in place, and refuses,
+changing nothing, when a recorded session or subagent file is not among them. When a recorded reading is held by
+none of the files, for instance one rewritten since, add `--accept-loss` to count only what is there. Wave and
+workflow names are not carried over: they stay in that folder. While it runs, a second one is refused; after a
+killed run `emberdoor tokens` says the totals are incomplete until you run it again.
 
 ## Labels and the cache-read ratio
 

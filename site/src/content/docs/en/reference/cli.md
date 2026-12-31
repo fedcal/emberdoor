@@ -1043,7 +1043,7 @@ Recorded 1 usage event(s) from the otel source. Counts only; no prompt or tool c
 [exit 0]
 
 $ emberdoor usage ingest tmp/metrics.jsonl
-Already ingested (no new counts):otel source, nothing written.
+Already ingested (no new counts): otel source, nothing written.
 [exit 0]
 
 $ emberdoor usage ingest tmp/session.jsonl
@@ -1075,6 +1075,7 @@ emberdoor — Emberdoor for Claude Code
 
 $ emberdoor usage
 usage: emberdoor usage ingest <otlp-metrics.jsonl | transcript.jsonl> [--wave <name>] [--workflow <name>]
+       emberdoor usage ingest --rebuild <file>...
 [exit 1]
 
 $ emberdoor models

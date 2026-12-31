@@ -108,8 +108,12 @@ lockstep: un solo numero di rilascio, un solo tag `vX.Y.Z`.
 
 ### Fixed
 
-- **A usage source that had grown was counted again (#423).** Reading it a second time now records only what was
-  added. Totals recorded before this fix may be too high.
+- **`emberdoor usage ingest` counts each reply of a transcript once** (#423). A file ingested again after it grew, or
+  was rewritten or compacted, added its earlier replies a second time. **Token totals recorded before this release may
+  be too high.** To count again from the start, run `emberdoor usage ingest --rebuild <file>...` with every
+  transcript or export of the sessions recorded. It moves the earlier records into a dated folder, deletes nothing,
+  and refuses when a recorded session or subagent file is not among them; `--accept-loss` goes on past a reading
+  that no file holds. Wave and workflow names are not carried over: they stay in that folder.
 - For contributors (#419): every test run of this repository has a time limit, the queue for heavy commands never
   swallows an input and says what a stop left running, and `scripts/stuck-commands.mjs` reports a command that only repeats.
 - The checks of posts, images and videos in `emberdoor-marketing`, the checks of `emberdoor-games` and the document

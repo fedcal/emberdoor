@@ -299,3 +299,44 @@ describe('a source that has grown since it was ingested', () => {
     }
   });
 });
+
+describe('a transcript that changed other than by growing', () => {
+  const reply = (id, input, output) => JSON.stringify({ type: 'assistant', sessionId: 's-edit',
+    message: { id, model: 'm', usage: { input_tokens: input, output_tokens: output } } });
+  const [a, b, c] = [reply('a', 10, 100), reply('b', 5, 50), reply('c', 1, 10)];
+  const total = (d) => { const t = summarizeUsage(readEvents(d)).total; return [t.input, t.output]; };
+  const ingest = (d, text) => { const f = path.join(d, 't.jsonl'); fs.writeFileSync(f, text); return ingestUsageFile(d, f); };
+  // An earlier version kept no ledger of replies.
+  const asEarlierVersion = (d) => fs.rmSync(path.join(d, '.emberdoor', 'metrics', 'replies.jsonl'));
+
+  test('never counts a reply twice', () => {
+    for (const [name, first, second, want] of [
+      ['a line put before', `${a}\n${b}\n`, `{"type":"user"}\n${a}\n${b}\n${c}\n`, [16, 160]],
+      ['the first reply dropped', `${a}\n${b}\n`, `${b}\n${c}\n`, [16, 160]],
+      ['an old line edited', `${a}\n${b}\n`, `${a.replace('"m"', '"m" ')}\n${b}\n`, [15, 150]],
+      ['cut to a length never read', `${a}\n${b}\n${c}\n`, `${a}\n${b}\n`, [16, 160]],
+      ['last line half written', `${a}\n${b.slice(0, 20)}`, `${a}\n${b}\n`, [15, 150]],
+      ['last newline removed', `${a}\n`, a, [10, 100]],
+      ['CRLF', `${a}\r\n${b}`, `${a}\r\n${b}\r\n${c}\r\n`, [16, 160]],
+    ]) {
+      const d = project();
+      ingest(d, first);
+      ingest(d, second);
+      assert.deepEqual(total(d), want, name);
+    }
+  });
+
+  test('a session an earlier version recorded: an addition is counted, a rewrite is refused with the reason', () => {
+    const d = project();
+    ingest(d, `${a}\n`);
+    asEarlierVersion(d);
+    const r = ingest(d, `${b}\n`);
+    assert.equal(r.written, 0);
+    assert.match(r.notCounted, /no reply ids were kept/);
+    const said = cli(d, ['usage', 'ingest', 't.jsonl']);
+    assert.equal(said.status, 2);
+    assert.match(said.stderr, /--rebuild/);
+    ingest(d, `${a}\n${b}\n`);
+    assert.deepEqual(total(d), [15, 150]);
+  });
+});
