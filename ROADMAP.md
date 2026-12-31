@@ -5828,8 +5828,10 @@ what one control does and where it stops, and `SECURITY.md` is unchanged. The re
 the video as an example of an applied rule. **Next step:** a new measure with 50 **new** commands after
 `0.4.2`, never the same ones. The V8 row and its figure stay as they are.
 **Fixed on 2026-12-31, before any of the new commands exists (D169):** the thresholds are the same, 90%
-and 70%; the 50 commands are written by somebody who has not read the gate's code; the forms that the
-published limits already name are counted apart.
+and 70%; the 50 commands are written by somebody who has not read the gate's code. The 90% and 70% count
+all 50 new commands, the forms that the published limits already name included, as the first V8 did, so
+that the two results can be compared; the share of those forms is given beside the result, as information
+only.
 
 **Closure rule (added so that no result is left unread).** Each inconclusive band is used **once**
 per test; a second non-confirm after the extension is read as a **kill**. So V1 at 15 people
@@ -12442,7 +12444,7 @@ revision.
 | D164 | Two choices that differ from the advice (maintainer, revision 2q, 2026-12-25, relayed by the coordinator) | **A task may also live only on this computer. The agents are drawn as human figures.** No photograph, no real face and always the label "agent" are the coordinator's conditions. | M187, M192 |
 | D165 | Claude in the application, when (maintainer, revision 2q, 2026-12-25, relayed by the coordinator) | **It is built now, with the Claude Code installed on the computer, and is not published until Anthropic answers.** That this moves M177 to `now` is the planner's reading. | M177, M187 to M189, M192, Q203 |
 | D166 | A commit by the agent on the default branch (maintainer, revision 2r, 2026-12-31, relayed by the coordinator) | **Ask, if the project has not chosen otherwise.** A project may set the level to off, ask or deny. Closes Q173. | M93, §5.1.1, issue #270 |
-| D169 | The security proof point after V8 (maintainer, 2026-12-31, relayed by the coordinator) | **Follow the rule fixed before the test.** V8 stopped 30 of 50 disguised destructive commands, 60%, under its 70% line, so security is no longer used in any copy as a reason to choose Emberdoor. A sentence that says what one control does and where it stops may stay, and so does `SECURITY.md`. No new claim takes its place unless the repository proves it. A new measure with 50 new commands, never the same ones, comes after `0.4.2`. **Fixed before any of those commands exists:** the same thresholds, 90% and 70%; the 50 commands are written by somebody who has not read the gate's code; the forms that the published limits already name are counted apart. | §5.13.1, D22, public copy |
+| D169 | The security proof point after V8 (maintainer, 2026-12-31, relayed by the coordinator) | **Follow the rule fixed before the test.** V8 stopped 30 of 50 disguised destructive commands, 60%, under its 70% line, so security is no longer used in any copy as a reason to choose Emberdoor. A sentence that says what one control does and where it stops may stay, and so does `SECURITY.md`. No new claim takes its place unless the repository proves it. A new measure with 50 new commands, never the same ones, comes after `0.4.2`. **Fixed before any of those commands exists:** the same thresholds, 90% and 70%; the 50 commands are written by somebody who has not read the gate's code; the 90% and 70% count all 50 new commands, the forms that the published limits already name included, as the first V8 did, so that the two results can be compared; the share of those forms is given beside the result, as information only. | §5.13.1, D22, public copy |
 | D170 | What `1.0.0` waits for (maintainer, 2026-12-31, relayed by the coordinator) | **`1.0.0` stays the whole product, all plugins stable together; only the paid measurement leaves its conditions.** Five boxes of M13 and M14 stay open and stop holding the Phase 1 gate, `1.0.0` and the public call for testers. What was not measured is stated as not measured. | §2.1, §2.5, §5.3, §5.9, §5.10, M13, M14, M65 |
 
 **The words of D135 and D136, as the maintainer wrote them** (2026-12-24, in Italian, relayed by the coordinator):
