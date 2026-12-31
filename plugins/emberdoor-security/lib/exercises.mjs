@@ -4,6 +4,7 @@
  *   judgeHunt(hunt, sources, instant)                      did the logs cover the time, and does a find lead anywhere?
  *   judgeExercise(exercise, decisions, runbookText)        does each step it says it used exist in the runbook?
  *   judgePurple(finding, result, { at, alert, risk, maxMinutes, instant })   does the alert belong to that command?
+ *   reviewOf(exercise, decisions), planOf(exercise, decisions)               a sound exercise as review.v1, and its missing steps as plan.v1
  */
 const flat = (s) => String(s).replace(/[`*_#]/g, '').replace(/\s+/g, ' ').trim().toLowerCase();
 
@@ -52,4 +53,39 @@ export function judgePurple(finding, result, { at, alert, risk, maxMinutes, inst
   if (!alert) return [];
   const minutes = Math.round((instant(alert.receivedAt) - instant(at)) / 60_000);
   return Math.abs(minutes) <= maxMinutes ? [] : [say('alert-does-not-match', `the alert ${alert.id} came ${Math.abs(minutes)} minutes ${minutes < 0 ? 'before' : 'after'} the command, and you allow ${maxMinutes}`, 'It was raised by something else.')];
+}
+
+const BY = 'emberdoor-security:rehearse-an-attack';
+const cut = (text, max) => (text.length > max ? `${text.slice(0, max - 1)}\u2026` : text);
+const inOrder = (decisions) => [...decisions].sort((a, b) => a.order - b.order);
+
+/** Each event of the exercise, in order, as a review.v1: what was decided, by whom, and the step that was used or missing. */
+export function reviewOf(exercise, decisions) {
+  const all = inOrder(decisions);
+  const missing = all.filter((d) => d.runbook === 'missing');
+  return {
+    schema: 'review.v1', producedBy: BY, target: exercise.runbook, dimension: 'incident-runbook', verdict: missing.length ? 'pass-with-comments' : 'pass',
+    summary: `Tabletop exercise ${exercise.id} of ${exercise.heldOn} on ${cut(exercise.scenario, 200)}: ${all.length} events, ${missing.length} with no step in the runbook. It says what people decided around a table, not that the steps work.`,
+    metrics: { events: all.length, stepsUsed: all.length - missing.length, stepsMissing: missing.length },
+    findings: all.map((d) => ({
+      schema: 'finding.v1', producedBy: BY, id: d.id, category: 'incident-runbook', severity: d.runbook === 'missing' ? 'medium' : 'info', confidence: 'high',
+      title: cut(`${d.order}. ${d.event}`, 120), summary: cut(`Decided by ${d.decidedBy}: ${d.decision}`, 600),
+      failureScenario: d.runbook === 'missing' ? `It happens for real, and the runbook has no step for it: ${d.event}` : `None was seen: the step ${JSON.stringify(d.step)} was used.`,
+      ...(d.runbook === 'missing' ? { remediation: d.action } : {}),
+      evidence: [{ kind: 'file', ref: d.runbook === 'missing' ? exercise.runbook : `${exercise.runbook}: ${d.step}` }, { kind: 'file', ref: `exercise-decisions: ${d.id}` }],
+    })),
+  };
+}
+
+/** One action for each step that was missing, or undefined when none was. An action is for the person who took it, never for an agent. */
+export function planOf(exercise, decisions) {
+  const missing = inOrder(decisions).filter((d) => d.runbook === 'missing');
+  if (!missing.length) return undefined;
+  return {
+    schema: 'plan.v1', producedBy: BY, goal: `Each step that was missing from ${exercise.runbook} in the exercise ${exercise.id} is added.`,
+    waves: [{
+      id: exercise.id, tasks: missing.map((d) => ({ id: d.id, description: `${d.action} Owner ${d.actionOwner}, ${d.doneOn ? `done on ${d.doneOn}` : `by ${d.dueOn}`}.`, agent: 'none: a person does it' })),
+      gate: { check: 'check-exercises.mjs --what tabletop', exit: 0, items: missing.map((d) => ({ id: d.id, owner: d.actionOwner, until: d.dueOn, doneOn: d.doneOn ?? null })) },
+    }],
+  };
 }

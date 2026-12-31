@@ -4,6 +4,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { test } from 'node:test';
 
+import { loadSchema, validate } from '../../emberdoor-core/lib/emberdoor.mjs';
 import { run } from '../scripts/check-exercises.mjs';
 import { at, permission, sha256 } from '../../emberdoor-core/test/authorization-fixture.mjs';
 import { answer, project, rulesOf } from './project.mjs';
@@ -61,6 +62,34 @@ test('an old exercise is found with its age; no limit and no runbook are not mea
   const none = await ask(held({}, [DECISION], { runbook: null }), 'tabletop');
   assert.equal(none.code, 2);
   assert.match(none.text, /no-runbook/);
+});
+
+test('an exercise is a review.v1 with each event, and a plan.v1 with one action for each missing step', async () => {
+  const later = { ...DECISION, id: 'd-3', order: 3, event: `A reporter calls. ${'x'.repeat(900)}`, action: 'Add who answers a reporter.', doneOn: '2026-12-30' };
+  const used = { ...DECISION, id: 'd-2', order: 2, event: 'The laptop is switched on.', runbook: 'used', step: 'Block the account', action: undefined, actionOwner: undefined, dueOn: undefined };
+  const { report } = await ask(held({}, [later, DECISION, used]), 'tabletop');
+  const [{ exercise, review, plan }] = report.artifacts;
+  assert.equal(exercise, 'ex-1');
+  for (const artifact of [review, plan]) {
+    const { schema, dir } = loadSchema(artifact.schema);
+    assert.deepEqual(validate(schema, artifact, { schemaDir: dir }), []);
+  }
+  assert.deepEqual(review.findings.map((f) => [f.id, f.severity]), [['d-1', 'medium'], ['d-2', 'info'], ['d-3', 'medium']]);
+  assert.match(review.findings[0].summary, /Grace Example: Block the account/);
+  assert.match(review.findings[1].failureScenario, /"Block the account" was used/);
+  assert.deepEqual([review.verdict, review.metrics], ['pass-with-comments', { events: 3, stepsUsed: 1, stepsMissing: 2 }]);
+  assert.deepEqual(plan.waves[0].tasks.map((t) => t.id), ['d-1', 'd-3']);
+  assert.match(plan.waves[0].tasks[1].description, /reporter.*done on 2026-12-30/);
+});
+
+test('no missing step gives no plan; a wrong row gives no artifact, an old exercise or a late action still does', async () => {
+  const used = { ...DECISION, runbook: 'used', step: 'Block the account', action: undefined, actionOwner: undefined, dueOn: undefined };
+  const artifacts = async (...o) => (await ask(held(...o), 'tabletop')).report.artifacts;
+  const [clean] = await artifacts({}, [used]);
+  assert.deepEqual([clean.review.verdict, clean.plan], ['pass', undefined]);
+  for (const decisions of [[], [{ ...used, step: 'Call the press' }], [{ ...DECISION, action: undefined }]]) assert.deepEqual(await artifacts({}, decisions), []);
+  assert.equal((await artifacts({ heldOn: '2026-01-10' })).length, 1);
+  assert.equal((await artifacts({}, [{ ...DECISION, dueOn: '2026-12-20' }])).length, 1);
 });
 
 const RUN_AT = at(-1);

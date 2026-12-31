@@ -8,6 +8,8 @@
  *   tabletop   exercises and exercise-decisions: is the newest one recent enough, are its actions done, do its steps exist?
  *   purple     purple-results: does each finding of an authorised test have an alert, a log line, or a task to detect it?
  *
+ * With --json, tabletop also gives `artifacts`: each exercise as a review.v1, and its missing steps as a plan.v1. An exercise whose rows are
+ * wrong gives none; one that is only old, or has a late action, does.
  * For purple, --id is a row of test-rules; for the others, a row of hunts or exercises.
  * EXIT CODES: 0 nothing to correct · 1 findings · 2 could not measure. It searches no log, replays nothing and starts nothing.
  */
@@ -17,9 +19,10 @@ import path from 'node:path';
 import { checkScript, startCheck, wrongIn } from '../lib/check-run.mjs';
 import { readRuns, trail } from '../lib/test-report.mjs';
 import { startedDirectly } from '../lib/entry.mjs';
-import { judgeExercise, judgeHunt, judgePurple } from '../lib/exercises.mjs';
+import { judgeExercise, judgeHunt, judgePurple, planOf, reviewOf } from '../lib/exercises.mjs';
 
 const only = (rows, id) => (id === undefined ? rows : rows.filter((r) => r.id === id));
+const AGE = new Set(['exercise-too-old', 'action-late']);
 const setting = (kernel, root, name, key, ask) => {
   const v = kernel.config(root).security?.[name]?.[key];
   return typeof v === 'number' && v > 0 ? { value: v } : { ask: `${ask} (set security.${name}.${key} in .emberdoor/config.json)` };
@@ -44,12 +47,18 @@ function tabletop({ read, kernel, args, root, now }) {
   if (max.ask) unmeasured.push(max.ask);
   const days = Math.floor((Date.parse(kernel.today(now)) - Date.parse(newest.heldOn)) / 86_400_000);
   if (days > max.value) findings.push({ id: newest.id, rule: 'exercise-too-old', message: `the newest exercise was held ${days} days ago, and you allow ${max.value}`, why: 'People and systems have changed since.' });
+  const artifacts = [];
   for (const e of rows) {
     let text;
     try { text = fs.readFileSync(path.resolve(root, e.runbook), 'utf8'); } catch { unmeasured.push(`no-runbook: ${e.runbook} of ${e.id} cannot be read, so no step can be compared`); continue; }
-    findings.push(...judgeExercise(e, decisions.rows.filter((d) => d.exercise === e.id), text));
+    const mine = decisions.rows.filter((d) => d.exercise === e.id);
+    const own = judgeExercise(e, mine, text);
+    findings.push(...own);
+    // Rows the register refuses, other than for a day that has passed, are not turned into an artifact.
+    const sound = !own.length && !exercises.unmeasured.length && !decisions.unmeasured.length && !findings.some((f) => !AGE.has(f.rule) && (f.id === null || f.id === e.id || mine.some((d) => d.id === f.id)));
+    if (sound) artifacts.push({ exercise: e.id, review: reviewOf(e, mine), ...(planOf(e, mine) ? { plan: planOf(e, mine) } : {}) });
   }
-  return { findings, unmeasured, lines: [`newest exercise: ${newest.id}, ${days} days ago`] };
+  return { findings, unmeasured, lines: [`newest exercise: ${newest.id}, ${days} days ago`], extra: { artifacts } };
 }
 
 function purple({ read, kernel, args, root }) {

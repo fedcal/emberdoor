@@ -1,13 +1,13 @@
 ---
 name: rehearse-an-attack
 description: Find out whether an attack would be seen and whether the team would know what to do, from saved records only. Three uses, a hunt in saved logs for a stated suspicion, a tabletop exercise on the incident runbook, and a comparison of the findings of an authorised test with the alerts they raised. Use for threat hunting, incident exercises and purple teaming. It attacks nothing and replays nothing on a system.
-allowed-tools: Read Grep Glob Bash(emberdoor.mjs register show *) Bash(emberdoor.mjs register check *) Bash(emberdoor.mjs register example *)
+allowed-tools: Read Grep Glob Bash(emberdoor.mjs register show *) Bash(emberdoor.mjs register check *) Bash(emberdoor.mjs register example *) mcp__plugin_emberdoor-core_emberdoor__blackboard_write
 user-invocable: true
 model: sonnet
 effort: medium
 metadata:
   emberdoor.vertical: security
-  emberdoor.io: "saved logs, incident runbook, findings and alerts -> hunt, exercise and detection records with exit codes"
+  emberdoor.io: "saved logs, incident runbook, findings and alerts -> hunt, exercise and detection records with exit codes, review.v1 and plan.v1 of an exercise"
 license: Apache-2.0
 ---
 
@@ -40,6 +40,10 @@ Exit 0 means nothing to correct, 1 findings, 2 not measured. Never turn a 2 into
 3. Write each event, the decision, who decided, and the step of the runbook that was used, by its heading. When no step helped, it is
    `missing`, with an action, a person and a day.
 4. The user chooses how old the newest exercise may be: `security.exercise.maxAgeDays`.
+5. Run the check with `--json`. `artifacts` holds the exercise as a `review.v1`, one entry for each event, and its missing steps as a
+   `plan.v1`, one action for each. Write both unchanged with `blackboard_write`, under the names `rehearse-an-attack.review` and
+   `rehearse-an-attack.plan`, in the wave the user names. No missing step gives no plan. Rows with a mistake give no artifact: correct
+   them first. A missing step is `medium` for everybody, because the exercise does not measure more.
 
 ## The purple loop
 
