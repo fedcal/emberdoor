@@ -99,8 +99,21 @@ export function acceptance(doc, { root, ...where } = {}) {
     ...gaps.filter((g) => !g.leftOut).map((g) => `${g.id} ${g.why}: say in scope.out what will not be done`),
     ...undeclared(doc),
     ...(acts.length && !doc.jurisdictions?.length ? ['a reserved act is near, and no country is named in jurisdictions'] : []),
+    ...(doc.jurisdictions?.length === 0 && !acts.length ? ['jurisdictions is there and names no country'] : []),
   ];
   return { gaps, notes, findings };
+}
+
+/** What a department must know before it starts (REQ-CONS-FIN-005). An empty list is an answer only for `boundary`. */
+const NEEDED = { requester: (d) => d.request.requester ?? d.request.decisionOwner, purpose: (d) => d.request.purpose, entity: (d) => d.entity, jurisdictions: (d) => d.jurisdictions?.length, period: (d) => d.period, departments: (d) => d.departments.length, intendedUsers: (d) => d.intendedUsers?.length, boundary: (d) => d.boundary !== undefined && !undeclared(d).length };
+
+/** Is there accepted work for the department called one of `names`, and what does it leave unsaid? */
+export function readiness(items, names) {
+  const mine = items.filter((d) => d.departments.some((x) => names.includes(x)));
+  const accepted = mine.filter((d) => d.status === 'accepted');
+  const waits = mine.filter((d) => ['proposed', 'on-hold'].includes(d.status)).map((d) => `${d.id} is ${d.status}`);
+  const missing = accepted.map((d) => ({ id: d.id, fields: Object.keys(NEEDED).filter((k) => !NEEDED[k](d)) })).filter((m) => m.fields.length);
+  return { accepted: accepted.map((d) => d.id), missing, message: `no accepted engagement names ${names.at(-1)}${waits.length ? ` (${waits.join(', ')})` : ''}. It must say: ${Object.keys(NEEDED).join(', ')}` };
 }
 
 /** `manifests` is null when no change-impact.v1 could be looked for. */

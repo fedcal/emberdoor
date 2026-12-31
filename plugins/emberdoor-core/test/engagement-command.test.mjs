@@ -5,6 +5,8 @@ import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 
+import { checkResultProblems } from '../lib/checks.mjs';
+import { loadSchema, validate } from '../lib/emberdoor.mjs';
 import { engagementCommand } from '../lib/engagement-cli.mjs';
 import { agentsHere, intake, staffing } from '../lib/engagement-intake.mjs';
 import { ceremonies, loadRules, shippedScales } from '../lib/engagement-rules.mjs';
@@ -135,7 +137,7 @@ test('the staffing proposal names the agents that are here, what is not, and wha
   assert.deepEqual(s.departments.map((d) => d.id), ['emberdoor-dev']);
   assert.match(s.unavailable[0].why, /disabled/);
   assert.deepEqual(s.notListed, ['emberdoor-marketing']);
-  assert.match((await run(await opened(), ['staff', 'eng-0001'])).text, /change manifest: none/);
+  assert.match((await run(await opened(), ['staff', 'eng-0001'])).text, /could not measure: change-impact\.v1 is not available/);
   assert.ok(agentsHere().length > 50);
 });
 
@@ -253,4 +255,40 @@ test('wrong use is answered 2, and nothing is written', async () => {
   assert.equal(fs.existsSync(path.join(root, '.emberdoor/engagements')), false);
   for (const args of [[], ['toString'], ['status', 'eng-9999'], ['status', '../x'], ['accept', '--by'], ['open']]) assert.equal((await run(root, args)).code, 2, args.join(' '));
   assert.equal((await run(temp(), ['status'])).code, 2);
+});
+
+const resultOf = (root, name) => JSON.parse(fs.readFileSync(path.join(root, `.emberdoor/blackboard/checks/emberdoor-core.${name}.json`), 'utf8'));
+const validResult = (r) => { assert.deepEqual([...validate(loadSchema('check-result.v1').schema, r), ...checkResultProblems(r)], []); return r; };
+
+test('the check before the acceptance leaves one check result: pass, fail, or not measured', async () => {
+  const good = await opened();
+  assert.equal((await run(good, ['check', 'eng-0001'])).code, 0);
+  assert.equal(validResult(resultOf(good, 'engagement-acceptance-eng-0001')).status, 'pass');
+  const gap = await opened({ departments: ['emberdoor-core', 'no-such-department'] });
+  assert.equal((await run(gap, ['check', 'eng-0001'])).code, 1);
+  const failed = validResult(resultOf(gap, 'engagement-acceptance-eng-0001'));
+  assert.deepEqual([failed.status, /no-such-department/.test(failed.evidence[0].excerpt)], ['fail', true]);
+  put(good, '.emberdoor/engagements/eng-0001.json', '{');
+  assert.equal((await run(good, ['check', 'eng-0001'])).code, 2);
+  assert.equal(validResult(resultOf(good, 'engagement-acceptance-eng-0001')).status, 'could-not-measure', 'the old pass is not left there');
+  assert.equal((await run(good, ['check', '../eng-0001'])).code, 2);
+});
+
+test('a department starts only on accepted work that says for whom, where and until when', async () => {
+  const none = await run(project(), ['ready', 'emberdoor-tax']);
+  assert.equal(none.code, 2);
+  for (const field of ['requester', 'purpose', 'entity', 'jurisdictions', 'period', 'departments', 'intendedUsers', 'boundary']) assert.match(none.text, new RegExp(field));
+  const full = { departments: ['emberdoor-tax'], request: { ...REQUEST.request, requester: 'Bo Verdi', purpose: 'To file the return' }, entity: 'Neri Srl', jurisdictions: ['IT'], period: '2026-Q4', intendedUsers: ['self'], boundary: ['tax-return-filing'] };
+  const root = await opened(full);
+  const waiting = await run(root, ['ready', 'tax']);
+  assert.deepEqual([waiting.code, /eng-0001 is proposed/.test(waiting.text)], [2, true]);
+  await run(root, ['accept', 'eng-0001', ...by]);
+  assert.deepEqual([(await run(root, ['ready', 'tax'])).code, (await run(root, ['ready', 'emberdoor-tax'])).code], [0, 0]);
+  assert.equal((await run(root, ['ready', 'emberdoor-legal'])).code, 2);
+  assert.equal((await run(root, ['ready'])).code, 2);
+  const nowhere = await opened({ ...full, jurisdictions: [] });
+  await run(nowhere, ['accept', 'eng-0001', ...by]);
+  const r = await run(nowhere, ['ready', 'emberdoor-tax']);
+  assert.deepEqual([r.code, /jurisdictions/.test(r.text)], [1, true]);
+  assert.equal((await run(nowhere, ['check', 'eng-0001'])).code === 0, false);
 });

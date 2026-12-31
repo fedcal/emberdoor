@@ -34,11 +34,15 @@ function artifacts(bytes, unmeasured, name) {
 }
 
 /** The folders of the blackboard whose name starts with the id and a dot. */
-export function wavesOf(root, id, unmeasured = []) {
+export const wavesOf = (root, id, unmeasured = []) => wavesWhere(root, (name) => name.startsWith(`${id}.`), unmeasured);
+/** Every folder of the blackboard: a loose file beside them belongs to no wave. */
+export const allWaves = (root, unmeasured = []) => wavesWhere(root, () => true, unmeasured, { folders: true });
+
+function wavesWhere(root, wanted, unmeasured, { folders = false } = {}) {
   const base = paths(root).blackboard;
   let names = [];
   try { names = entry(base) ? fs.readdirSync(base, { withFileTypes: true }) : []; } catch (e) { unmeasured.push(`the blackboard cannot be read (${why(e)})`); }
-  return names.filter((d) => d.name.startsWith(`${id}.`)).sort((a, b) => a.name.localeCompare(b.name)).flatMap((d) => {
+  return names.filter((d) => wanted(d.name) && (!folders || d.isDirectory())).sort((a, b) => a.name.localeCompare(b.name)).flatMap((d) => {
     if (!d.isDirectory()) { unmeasured.push(`${clean(d.name)} on the blackboard is not a folder, so it was not read`); return []; }
     const dir = path.join(base, d.name);
     const files = fs.readdirSync(dir).filter((f) => f.endsWith('.json')).sort().flatMap((f) => {

@@ -32,7 +32,8 @@ node "${CLAUDE_PLUGIN_ROOT}/scripts/engagement.mjs" needed
 node "${CLAUDE_PLUGIN_ROOT}/scripts/engagement.mjs" sweep
 ```
 
-If the person asks for figures, add `--indicators` to `status eng-0001`.
+`sweep` ends with 2 when there was nothing to count: say so, and not that nothing was forgotten. If the person
+asks for figures, add `--indicators` to `status eng-0001`; for how far the work follows these rules, run `audit`.
 
 ## What to give back
 

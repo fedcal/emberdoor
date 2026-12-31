@@ -12,11 +12,12 @@ import path from 'node:path';
 import { queue } from './decisions.mjs';
 import { AGENT_SHELL, askAtTerminal } from './decisions-cli.mjs';
 import { loadSchema, paths, validate } from './emberdoor.mjs';
+import { audit, measureLine } from './engagement-audit.mjs';
 import { ENGAGEMENT_ID, VERBS, keepEngagement, listEngagements, move, openEngagement, readEngagement } from './engagement.mjs';
-import { indicatorLine, indicators, keepSnapshot, readSnapshot, recurring, snapshotOf } from './engagement-closure.mjs';
-import { withWaivers } from './engagement-decisions.mjs';
-import { acceptance, intake, staffing, unnamedWaves } from './engagement-intake.mjs';
-import { FAILING, reviewRows } from './engagement-reviews.mjs';
+import { indicatorLine, indicators, keepSnapshot, readSnapshot, recurring, reviewsOf as rowsOf, snapshotOf } from './engagement-closure.mjs';
+import { acceptance, intake, readiness, staffing, unnamedWaves } from './engagement-intake.mjs';
+import { keepResult } from './engagement-results.mjs';
+import { FAILING, signOffs } from './engagement-reviews.mjs';
 import { describeRules, loadRules } from './engagement-rules.mjs';
 import { closingFindings, engagementState, invalidArtifacts, wavesOf } from './engagement-state.mjs';
 import { sweep } from './engagement-sweep.mjs';
@@ -33,9 +34,11 @@ const USAGE = `usage: emberdoor engagement open <request.json>            a reco
        emberdoor engagement needed [<id>]                 what waits for the person
        emberdoor engagement check <id>                    before it is accepted: can it be done here? after: is it reviewed?
        emberdoor engagement causes [--json]               what went wrong in several closed ones
-       emberdoor engagement staff <id> [--json]           who would work on it
+       emberdoor engagement staff <id> [--json]           who would work on it, and who reviews it
+       emberdoor engagement ready <department>            may this department start? asked by its skills first
        emberdoor engagement close <id> --check            what stands in the way of closing it; writes nothing
        emberdoor engagement sweep [--json]                what was forgotten in all of them
+       emberdoor engagement audit [--json]                how far the work follows these rules, in eight measures
        emberdoor engagement stamp <id>                    writes the missing notices on the deliverables
        emberdoor engagement change <id> <fields.json>     adds or replaces optional fields
        emberdoor engagement hold <id> --reason "..." | resume <id>
@@ -50,6 +53,8 @@ const OPTIONS = ['by', 'reason', 'learned', 'nothing-learned', 'outcome'];
 class Stop extends Error { constructor(code, message) { super(message); this.code = code; } }
 const FLAGS = ['json', 'indicators', 'check'];
 const line = (s) => clean(String(s)).replace(/\s+/g, ' ');
+/** `clean` takes the spaces in front away too, and there they say what belongs under what. */
+const indented = (s) => /^ */.exec(s)[0] + line(s);
 
 function parse(args) {
   const opt = { rest: [], json: false };
@@ -151,14 +156,16 @@ function acceptanceOf(root, doc) {
   return { notes: a.notes, left: a.gaps.filter((g) => g.leftOut).map((g) => `${g.id} ${g.why}: left out in scope.out`), findings: [...a.findings, ...waves] };
 }
 
-/** The lines of the matrix, with the waivers of the person. */
-function reviewsOf(root, doc) {
-  return withWaivers(reviewRows(doc, { root, rules: rules(root), waves: wavesOf(root, doc.id) }), doc.id, queue(root).items);
-}
+const reviewsOf = (root, doc) => rowsOf(root, doc, rules(root));
 const stops = (r) => r.disposition === 'gate' && (FAILING.includes(r.state) || r.state === 'could-not-measure');
 
+/** A line passes when nothing more is asked of anybody for it: not needed, done, or waived by the person. */
+const codeOf = (r) => (r.state === 'could-not-measure' ? 2 : FAILING.includes(r.state) ? 1 : 0);
+
 function checkReviews(root, doc, { json }, { out }) {
+  const since = new Date();
   const rows = reviewsOf(root, doc);
+  for (const r of rows) keepResult(root, { id: doc.id, name: `review-${doc.id}-${r.id}`, code: codeOf(r), said: `${r.id} ${r.state}: ${r.about}${r.why ? `: ${r.why}` : ''}`, since });
   if (json) out(printJson(rows));
   else {
     rows.forEach((r) => out(line(`${r.id}  ${r.state}  ${r.about}${r.waiver ? `: ${r.waiver.by}, until ${r.waiver.expires}: ${r.waiver.reason}` : r.why && r.state !== 'satisfied' ? `: ${r.why}` : ''}${FAILING.includes(r.state) ? ` (${r.disposition === 'gate' ? 'stops the closing' : 'said at the closing'})` : ''}`)));
@@ -168,33 +175,70 @@ function checkReviews(root, doc, { json }, { out }) {
 }
 
 function check(root, opt, ctx) {
-  const doc = valid(root, opt.rest[0]);
-  if (doc.status !== 'proposed') return checkReviews(root, doc, opt, ctx);
+  const since = new Date();
+  const [id] = opt.rest;
+  const keepIt = (code, said) => { if (ENGAGEMENT_ID.test(id ?? '')) keepResult(root, { id, name: `acceptance-${id}`, code, said, since }); };
+  let doc;
+  let found;
+  try {
+    doc = valid(root, id);
+    if (doc.status === 'proposed') found = acceptanceOf(root, doc);
+  } catch (e) { keepIt(2, e.message); throw e; }
+  if (!found) return checkReviews(root, doc, opt, ctx);
   const { out } = ctx;
-  const { notes, left, findings } = acceptanceOf(root, doc);
+  const { notes, left, findings } = found;
+  keepIt(findings.length ? 1 : 0, findings.join('; ') || [...left, 'nothing that stands in the way was found'].join('; '));
   [...notes, ...left, ...findings.map((f) => `found: ${f}`)].forEach((s) => out(line(s)));
   if (!findings.length) out('nothing that stands in the way was found');
   return findings.length ? 1 : 0;
+}
+
+function signOffLines({ id, about, state, reviewers }) {
+  const one = (g) => [...Map.groupBy(g, (r) => r.department)].map(([dep, all]) => `${dep}: ${all.map((r) => (r.why ? `${r.agent} (${r.why})` : r.agent)).join(', ')}`);
+  return [`  ${id} ${about}${state === 'could-not-measure' ? ' (not known yet whether it is needed)' : ''}`, ...reviewers.flatMap((g, i) => [...(i ? ['    and'] : []), ...one(g).map((l) => `    ${l}`)])];
 }
 
 function staffLines(s) {
   return [
     ...s.departments.flatMap((d) => [`${d.id}:`, ...(d.agents.length ? d.agents : [{ name: 'no role agent: its skills do the work' }]).map((a) => `  ${a.name}${a.class ? `, ${a.class}` : ''}${a.model ? `, ${a.model}` : ''}`)]),
     ...(s.unavailable.length ? ['not available:', ...s.unavailable.map((u) => `  ${u.id} ${u.why}`)] : []),
-    ...(s.notListed === null ? ['change manifest: none for this engagement, so what it touches is unknown'] : []),
+    ...(s.signOffs.length ? ['reviews:', ...s.signOffs.flatMap(signOffLines)] : []),
+    ...(s.notListed === null ? ['change manifest: could not measure: change-impact.v1 is not available, so what else it touches is unknown'] : []),
     ...(s.notListed?.length ? ['listed by the change manifest, absent from the engagement:', ...s.notListed.map((d) => `  ${d}`)] : []),
   ];
 }
 
 function staffOf(root, doc) {
   const found = wavesOf(root, doc.id).flatMap((w) => w.files.flatMap((f) => f.docs)).filter((d) => d.schema === 'change-impact.v1');
-  return staffing(doc, { root, manifests: found.length ? found : null });
+  return { ...staffing(doc, { root, manifests: found.length ? found : null }), signOffs: signOffs(doc, { root, rules: rules(root), waves: wavesOf(root, doc.id) }) };
 }
 
 function staff(root, { rest: [id], json }, { out }) {
   const s = staffOf(root, valid(root, id));
-  if (json) out(printJson(s)); else staffLines(s).forEach((l) => out(clean(l)));
+  if (json) out(printJson(s)); else staffLines(s).forEach((l) => out(indented(l)));
   return s.notListed?.length ? 1 : 0;
+}
+
+/** The first question of a department's skill: is there accepted work for it, and does it say what the skill needs? */
+function ready(root, { rest: [name], json }, { out }) {
+  if (!name) throw new Stop(2, USAGE);
+  const id = name.startsWith('emberdoor-') ? name : `emberdoor-${name}`;
+  const { items, unmeasured } = listEngagements(root);
+  const { accepted, message, missing } = readiness(items, [name, id]);
+  if (unmeasured.length) throw new Stop(2, unmeasured.map((u) => `could not measure: ${line(u)}`).join('\n'));
+  if (json) out(printJson({ department: id, accepted, missing }));
+  if (!accepted.length) throw new Stop(2, `could not measure: ${line(message)}`);
+  missing.forEach((m) => { if (!json) out(line(`${m.id} does not say: ${m.fields.join(', ')}`)); });
+  if (!missing.length && !json) out(`${id} may start: ${accepted.join(', ')}`);
+  return missing.length ? 1 : 0;
+}
+
+function auditAll(root, { json }, { out, errOut, now }) {
+  const a = audit(root, { rules: rules(root), now });
+  if (!a.engagements && !a.unmeasured.length) throw new Stop(2, 'could not measure: this project has no engagement');
+  if (json) out(printJson(a)); else a.measures.forEach((m) => out(measureLine(m)));
+  a.unmeasured.forEach((u) => errOut(`could not measure: ${line(u)}`));
+  return a.unmeasured.length || a.measures.every((m) => !m.of) ? 2 : 0;
 }
 
 const unknown = (v) => v ?? 'unknown';
@@ -225,7 +269,7 @@ function status(root, { rest: [id], json, indicators: figures }, { out, errOut, 
     if (json) out(printJson(figures ? { ...s, indicators: all } : s));
     else {
       if (kept) out('from the record kept when it closed: its waves are no longer on the blackboard');
-      [...statusLines(s), ...all.map((i) => `  ${indicatorLine(i)}`)].forEach((l) => out(clean(l)));
+      [...statusLines(s), ...all.map((i) => `  ${indicatorLine(i)}`)].forEach((l) => out(indented(l)));
     }
     s.unmeasured.forEach((u) => errOut(`could not measure: ${line(u)}`));
     return s.unmeasured.length ? 2 : 0;
@@ -403,7 +447,7 @@ function printRules(root, _opt, { out }) {
   return 0;
 }
 
-const DO = { open, needed, check, staff, status, causes, sweep: sweepAll, stamp, change, outcome, rules: printRules, ...Object.fromEntries(Object.keys(VERBS).map((v) => [v, (root, opt, ctx) => step(v, root, opt, ctx)])) };
+const DO = { open, needed, check, staff, ready, audit: auditAll, status, causes, sweep: sweepAll, stamp, change, outcome, rules: printRules, ...Object.fromEntries(Object.keys(VERBS).map((v) => [v, (root, opt, ctx) => step(v, root, opt, ctx)])) };
 
 export async function engagementCommand([verb, ...args], { root, out = console.log, errOut = console.error, now = new Date(), io = {} } = {}) {
   const terminal = { env: process.env, interactive: Boolean(process.stdin.isTTY && process.stdout.isTTY), ask: askAtTerminal, ...io };

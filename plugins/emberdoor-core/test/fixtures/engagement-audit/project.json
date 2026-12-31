@@ -1,0 +1,252 @@
+{
+  "_comment": "Files of a project for `engagement audit`, each with the time it was last written, since an answer is told by its time. For each of the eight measures there is one case that counts and one that does not.",
+  "files": {
+    ".emberdoor/engagements/eng-0001.json": {
+      "json": {
+        "schema": "engagement.v1",
+        "producedBy": "emberdoor",
+        "id": "eng-0001",
+        "title": "Work 1",
+        "request": {
+          "text": "Do it.",
+          "decisionOwner": "Ada Neri"
+        },
+        "status": "closed",
+        "departments": [
+          "emberdoor-dev"
+        ],
+        "opened": "2026-12-01",
+        "closed": "2026-12-10",
+        "expectedResult": "More orders",
+        "outcome": "Ten more",
+        "history": [
+          {
+            "at": "2026-12-02T09:00:00.000Z",
+            "from": "proposed",
+            "to": "accepted",
+            "by": "Ada Neri"
+          },
+          {
+            "at": "2026-12-10T09:00:00.000Z",
+            "from": "accepted",
+            "to": "closed",
+            "by": "Ada Neri"
+          }
+        ]
+      }
+    },
+    ".emberdoor/engagements/eng-0001.closure.json": {
+      "json": {
+        "engagement": "eng-0001",
+        "closed": "2026-12-10",
+        "knowledge": {
+          "learned": "fact-0050"
+        },
+        "commits": {
+          "from": null,
+          "to": null
+        },
+        "artifacts": [],
+        "unreviewed": [],
+        "reviews": [
+          {
+            "id": "SO-01",
+            "state": "satisfied"
+          },
+          {
+            "id": "SO-02",
+            "state": "waived"
+          },
+          {
+            "id": "SO-03",
+            "state": "missing",
+            "took": true
+          },
+          {
+            "id": "SO-04",
+            "state": "not-required"
+          }
+        ],
+        "causes": [],
+        "indicators": [],
+        "state": {
+          "sent": [
+            {
+              "file": "eng-0001.a/x.json",
+              "from": "spring-engineer",
+              "to": [
+                "emberdoor-legal"
+              ],
+              "status": "complete",
+              "days": 1,
+              "asks": false,
+              "answered": false
+            }
+          ]
+        }
+      }
+    },
+    ".emberdoor/engagements/eng-0002.json": {
+      "json": {
+        "schema": "engagement.v1",
+        "producedBy": "emberdoor",
+        "id": "eng-0002",
+        "title": "Work 2",
+        "request": {
+          "text": "Do it.",
+          "decisionOwner": "Ada Neri"
+        },
+        "status": "closed",
+        "departments": [
+          "emberdoor-dev"
+        ],
+        "opened": "2026-12-01",
+        "closed": "2026-12-10",
+        "expectedResult": "Fewer errors",
+        "history": [
+          {
+            "at": "2026-12-02T09:00:00.000Z",
+            "from": "proposed",
+            "to": "accepted",
+            "by": "Ada Neri"
+          },
+          {
+            "at": "2026-12-10T09:00:00.000Z",
+            "from": "accepted",
+            "to": "closed",
+            "by": "Ada Neri"
+          }
+        ]
+      }
+    },
+    ".emberdoor/engagements/eng-0003.json": {
+      "json": {
+        "schema": "engagement.v1",
+        "producedBy": "emberdoor",
+        "id": "eng-0003",
+        "title": "Work 3",
+        "request": {
+          "text": "Do it.",
+          "decisionOwner": "Ada Neri"
+        },
+        "status": "accepted",
+        "departments": [
+          "emberdoor-dev"
+        ],
+        "opened": "2026-12-01",
+        "history": [
+          {
+            "at": "2026-12-02T09:00:00.000Z",
+            "from": "proposed",
+            "to": "accepted",
+            "by": "Ada Neri"
+          }
+        ]
+      }
+    },
+    ".emberdoor/blackboard/eng-0003.plan/emberdoor-orchestrator.json": {
+      "json": {
+        "schema": "plan.v1",
+        "producedBy": "emberdoor-orchestrator",
+        "goal": "Do it",
+        "waves": [
+          {
+            "id": "eng-0003.build",
+            "gate": {},
+            "tasks": [
+              {
+                "id": "t1",
+                "agent": "spring-engineer",
+                "description": "Write it."
+              },
+              {
+                "id": "t2",
+                "agent": "privacy-engineer",
+                "description": "Read it."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    ".emberdoor/blackboard/scratch/emberdoor-orchestrator.json": {
+      "json": {
+        "schema": "plan.v1",
+        "producedBy": "emberdoor-orchestrator",
+        "goal": "Do it",
+        "waves": [
+          {
+            "id": "build",
+            "gate": {},
+            "tasks": [
+              {
+                "id": "t1",
+                "agent": "spring-engineer",
+                "description": "Write it."
+              },
+              {
+                "id": "t2",
+                "agent": "privacy-engineer",
+                "description": "Read it."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    ".emberdoor/blackboard/eng-0003.build/spring-engineer.json": {
+      "json": {
+        "schema": "handoff.v2",
+        "summary": "Done.",
+        "artifacts": [
+          {
+            "path": "a.md"
+          }
+        ],
+        "producedBy": "spring-engineer",
+        "to": [
+          "emberdoor-legal"
+        ],
+        "status": "awaiting-reply"
+      },
+      "at": "2026-12-05T10:00:00.000Z"
+    },
+    ".emberdoor/blackboard/eng-0003.build/privacy-engineer.json": {
+      "json": {
+        "schema": "handoff.v2",
+        "summary": "Done.",
+        "artifacts": [
+          {
+            "path": "a.md"
+          }
+        ],
+        "producedBy": "privacy-engineer",
+        "to": [
+          "spring-engineer"
+        ],
+        "status": "complete"
+      },
+      "at": "2026-12-06T10:00:00.000Z"
+    },
+    ".emberdoor/blackboard/eng-0003.build/risk-manager.json": {
+      "json": {
+        "schema": "handoff.v2",
+        "summary": "Done.",
+        "artifacts": [
+          {
+            "path": "a.md"
+          }
+        ],
+        "producedBy": "risk-manager",
+        "to": [
+          "no-such-agent"
+        ],
+        "status": "awaiting-reply"
+      },
+      "at": "2026-12-06T10:00:00.000Z"
+    },
+    ".emberdoor/metrics/events.jsonl": {
+      "text": "{\"kind\": \"usage\", \"ts\": \"2026-12-06T10:00:00.000Z\", \"session\": \"a\", \"wave\": \"eng-0003.build\", \"input\": 1}\n{\"kind\": \"usage\", \"ts\": \"2026-12-06T11:00:00.000Z\", \"session\": \"b\", \"input\": 1}\n{\"kind\": \"usage\", \"ts\": \"2026-11-01T11:00:00.000Z\", \"session\": \"c\", \"input\": 1}\n"
+    }
+  }
+}

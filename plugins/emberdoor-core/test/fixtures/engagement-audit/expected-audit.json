@@ -1,0 +1,46 @@
+{
+  "plans": {
+    "done": 1,
+    "of": 2
+  },
+  "addressees": {
+    "done": 3,
+    "of": 4
+  },
+  "answers": {
+    "done": 1,
+    "of": 2,
+    "parts": {
+      "a decision of the person": 0,
+      "somebody wrote afterwards": 1
+    }
+  },
+  "reviews": {
+    "done": 2,
+    "of": 3,
+    "parts": {
+      "satisfied": 1,
+      "waived": 1,
+      "closed without it": 1
+    }
+  },
+  "outsiders": {
+    "done": 1,
+    "of": 2
+  },
+  "closings": {
+    "done": 1,
+    "of": 2,
+    "parts": {
+      "with nothing learned": 0
+    }
+  },
+  "outcomes": {
+    "done": 1,
+    "of": 2
+  },
+  "attribution": {
+    "done": 1,
+    "of": 2
+  }
+}

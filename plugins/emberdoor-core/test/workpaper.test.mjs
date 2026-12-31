@@ -10,7 +10,7 @@ import { fileURLToPath } from 'node:url';
 
 import { loadSchema, validate } from '../lib/emberdoor.mjs';
 import { noticesFor } from '../lib/reserved-acts.mjs';
-import { workpaperProblems } from '../lib/workpaper.mjs';
+import { fingerprint, keepWorkpaper, verifyWorkpaper, workpaperProblems } from '../lib/workpaper.mjs';
 
 const CORE = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const root = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'workpaper-')));
@@ -150,4 +150,23 @@ test('inputs: prints the fingerprints to put in a workpaper', () => {
   assert.equal(r.code, 0);
   assert.deepEqual(JSON.parse(r.text), SMALLEST.inputs);
   assert.equal(verify('--inputs', 'books/none.csv').code, 2);
+});
+
+test('work for an authority is not kept without a professional review, whatever the workpaper says of its readers', () => {
+  const root = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'wp-eng-')));
+  after(() => fs.rmSync(root, { recursive: true, force: true }));
+  fs.mkdirSync(path.join(root, '.emberdoor', 'engagements'), { recursive: true });
+  const record = (intendedUsers) => fs.writeFileSync(path.join(root, '.emberdoor', 'engagements', 'eng-0001.json'), JSON.stringify({ schema: 'engagement.v1', producedBy: 'emberdoor', id: 'eng-0001', title: 'VAT', request: { text: 'x', decisionOwner: 'Ada Neri' }, status: 'proposed', departments: ['emberdoor-tax'], opened: '2026-12-01', intendedUsers }));
+  fs.writeFileSync(path.join(root, 'in.csv'), 'a\n');
+  fs.writeFileSync(path.join(root, 'body.md'), '# Body\n');
+  const inputs = [{ path: 'in.csv', sha256: fingerprint(root, 'in.csv').sha256 }];
+  const doc = { ...SMALLEST, engagement: 'eng-0001', inputs, body: 'body.md', intendedUsers: ['self'], reliance: 'internal-use-only' };
+  const verify = (d) => verifyWorkpaper(d, { root, on: '2026-12-31' });
+  record(['authority']);
+  assert.match(verify(doc).findings.join(), /eng-0001 is for authority/);
+  assert.throws(() => keepWorkpaper(root, doc), /eng-0001 is for authority/);
+  record(['self']);
+  assert.deepEqual(verify(doc), { findings: [], unmeasured: [] });
+  assert.ok(keepWorkpaper(root, doc).file);
+  assert.match(verify({ ...doc, engagement: 'eng-0009' }).unmeasured.join(), /eng-0009/);
 });

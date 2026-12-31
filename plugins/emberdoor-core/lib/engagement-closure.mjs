@@ -13,10 +13,15 @@ import path from 'node:path';
 import { queue } from './decisions.mjs';
 import { paths } from './emberdoor.mjs';
 import { FOLDER } from './engagement.mjs';
-import { FAILING } from './engagement-reviews.mjs';
+import { withWaivers } from './engagement-decisions.mjs';
+import { FAILING, reviewRows } from './engagement-reviews.mjs';
+import { wavesOf } from './engagement-state.mjs';
 import { entry, readText, why } from './read-whole.mjs';
 import { DAY_MS, instant, isObject, printJson } from './register-values.mjs';
 import { safeWrite } from './safe-write.mjs';
+
+/** The lines of the matrix, with the waivers of the person. */
+export const reviewsOf = (root, doc, rules) => withWaivers(reviewRows(doc, { root, rules, waves: wavesOf(root, doc.id) }), doc.id, queue(root).items);
 
 const median = (all) => { const s = all.toSorted((a, b) => a - b); const m = s.length / 2; return Number.isInteger(m) ? (s[m - 1] + s[m]) / 2 : s[Math.floor(m)]; };
 const part = (name, value, of, unit) => ({ name, value, of, unit });

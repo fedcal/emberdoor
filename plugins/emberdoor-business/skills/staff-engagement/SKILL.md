@@ -23,7 +23,8 @@ license: Apache-2.0
    node "${CLAUDE_PLUGIN_ROOT}/scripts/engagement.mjs" staff eng-0001
    ```
 
-   Exit 1: the change manifest names a department that is not on the engagement. Exit 2: the record could not
+   Under `reviews` it lists each review that is needed, or may be, and who can do it. An agent that already
+   worked on it is marked: give the review to another one. Exit 1: the change manifest names a department that is not on the engagement. Exit 2: the record could not
    be read.
 2. **Read the plan** when the record names one (`plan`). Compare three things:
    - an agent of the plan whose department is not on the engagement: the scope is wider than what was agreed;
@@ -42,5 +43,5 @@ propose. If there is no plan, say so: the table is then who could work, not who 
 
 ## Limits
 
-An agent that is installed is not an agent that fits: read its description. `change manifest: none` means that
-nobody looked at what the change touches, not that it touches nothing.
+An agent that is installed is not an agent that fits: read its description. `change manifest: could not measure` means
+that nobody looked at what the change touches, not that it touches nothing.

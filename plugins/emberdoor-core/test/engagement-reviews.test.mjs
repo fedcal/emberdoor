@@ -246,3 +246,25 @@ test('the matrix ships valid, names agents that exist, and a project changes it 
   assert.deepEqual([changed.problems, changed.removed, changed.matrix.rows.length], [[], ['SO-01', 'SO-10'], 9]);
   assert.equal(own({ remove: ['SO-99'], add: [{ id: 'SO-50' }] }).problems.length, 4);
 });
+
+test('the proposal lists each review that is needed, who does it, and who no longer can', async () => {
+  const root = await accepted({ departments: ['emberdoor-dev'] });
+  commit(root, { 'src/auth/login.mjs': 'export {};' }, T0 + 2 * DAY);
+  const before = JSON.parse((await run(root, ['staff', 'eng-0001', '--json'])).text).signOffs.find((s) => s.id === 'SO-01');
+  const names = (s, ok) => s.reviewers.flat().filter((r) => (r.why === null) === ok).map((r) => r.agent);
+  assert.ok(before.reviewers.flat().some((r) => r.department === 'emberdoor-dev'));
+  assert.ok(names(before, true).includes('appsec-reviewer'));
+  assert.match((await run(root, ['staff', 'eng-0001'])).text, /\n {2}SO-01[^\n]*\n {4}emberdoor-dev: [^\n]*appsec-reviewer/);
+  artifact(root, 'emberdoor-dev:appsec-reviewer', { ...HANDOFF, producedBy: 'appsec-reviewer' }, T0 + 3 * DAY);
+  const after = JSON.parse((await run(root, ['staff', 'eng-0001', '--json'])).text).signOffs.find((s) => s.id === 'SO-01');
+  assert.ok(names(after, false).includes('appsec-reviewer'), 'it took part');
+});
+
+test('each line of the review table leaves a check result of its own', async () => {
+  const root = await accepted({ departments: ['emberdoor-dev'] });
+  commit(root, { 'src/auth/login.mjs': 'export {};' }, T0 + 2 * DAY);
+  await run(root, ['check', 'eng-0001']);
+  const read = (id) => JSON.parse(fs.readFileSync(path.join(root, `.emberdoor/blackboard/checks/emberdoor-core.engagement-review-eng-0001-${id}.json`), 'utf8'));
+  assert.deepEqual([read('so-01').status, read('so-01').exitCode, /missing/.test(read('so-01').evidence[0].excerpt)], ['fail', 1, true]);
+  assert.equal(fs.readdirSync(path.join(root, '.emberdoor/blackboard/checks')).filter((f) => f.includes('engagement-review-')).length, 10);
+});

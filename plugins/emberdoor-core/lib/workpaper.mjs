@@ -18,6 +18,7 @@ import { fileURLToPath } from 'node:url';
 
 import { confineTarget } from './check-kinds.mjs';
 import { loadSchema, paths, validate } from './emberdoor.mjs';
+import { ENGAGEMENT_ID, readEngagement } from './engagement.mjs';
 import { readBytes, readText, why } from './read-whole.mjs';
 import { agentSlug, isDate, isFilled, isObject, valueProblems } from './register-values.mjs';
 import { actIds, missingNotices } from './reserved-acts.mjs';
@@ -92,6 +93,16 @@ export function fingerprint(root, given) {
   try { return { file: real, sha256: crypto.createHash('sha256').update(readBytes(real)).digest('hex') }; } catch (e) { return { problem: `cannot be read (${why(e)})`, unread: true }; }
 }
 
+/** The readers of the whole work, not only those the workpaper names, decide whether a professional must review it. */
+function askedByWork(root, doc) {
+  if (!ENGAGEMENT_ID.test(doc.engagement ?? '')) return {};
+  let work;
+  try { work = readEngagement(root, doc.engagement); } catch (e) { return { unread: `the engagement of the workpaper: ${e.message}` }; }
+  if (work.problems.length) return { unread: `${doc.engagement} is not a valid engagement: ${work.problems[0]}` };
+  const reader = list(work.doc.intendedUsers).find((u) => OUTSIDE.includes(u));
+  return reader && !doc.professionalReview.required ? { finding: `${doc.engagement} is for ${reader}, so professionalReview.required must be true` } : {};
+}
+
 export function verifyWorkpaper(doc, { root, on }) {
   const findings = [];
   const unmeasured = [];
@@ -111,10 +122,15 @@ export function verifyWorkpaper(doc, { root, on }) {
   const { date } = doc.professionalReview;
   if (date && date > on) findings.push('the day of the professional review is in the future');
   if (doc.preparedOn > on) findings.push('the day of preparation is in the future');
+  const asked = askedByWork(root, doc);
+  if (asked.finding) findings.push(asked.finding);
+  if (asked.unread) unmeasured.push(asked.unread);
   return { findings, unmeasured };
 }
 
 export function keepWorkpaper(root, doc) {
+  const { finding } = askedByWork(root, doc);
+  if (finding) throw new Error(finding);
   const file = path.join(paths(root).base, 'workpapers', `${doc.id}.json`);
   const text = `${JSON.stringify(doc, null, 2)}\n`;
   if (fs.existsSync(file)) return fs.readFileSync(file, 'utf8') === text ? { file } : { problem: `${doc.id} is already kept with other content: give the new version its own id` };

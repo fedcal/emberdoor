@@ -23,7 +23,7 @@ import { globToRegExp } from './check-kinds.mjs';
 import { directory } from './departments.mjs';
 import { config, paths } from './emberdoor.mjs';
 import { workedOn } from './engagement.mjs';
-import { outwardTasks } from './engagement-intake.mjs';
+import { agentsHere, outwardTasks } from './engagement-intake.mjs';
 import { shippedScales } from './engagement-rules.mjs';
 import { entry, readText, why } from './read-whole.mjs';
 import { agentSlug, instant } from './register-values.mjs';
@@ -118,6 +118,12 @@ function checksState(docs) {
   return all.every((s) => ['compliant', 'not-applicable'].includes(s)) ? 'satisfied' : 'undetermined';
 }
 
+/** Is this something its author did for the work, and not an opinion about it? */
+function took(x, row, matrix) {
+  // What it wrote in the wave of the review of the whole work is that review, not part of the work.
+  return row.independent ? !/^[^/]+\.quality-review\//.test(x.f.file) : !matrix.assessmentContracts.includes(x.d.schema);
+}
+
 /** What one listed agent said, and whether it counts. `at`: the last change that made the review necessary. */
 function assess(agent, how, row, { files, at, seen, matrix }) {
   const name = agentSlug(agent.split(':')[1]);
@@ -140,9 +146,7 @@ function assess(agent, how, row, { files, at, seen, matrix }) {
   if (!known && mine.some((x) => isSerious(x.d) || (reviews.includes(x) && x.d.verdict === 'block'))) return { ...said, state: 'blocked', why: `${name}: no hook saw who wrote the later pass` };
   if (given.some((g) => g.state === 'undetermined')) return { ...said, state: 'undetermined' };
   const others = mine.filter((x) => x.f.at <= when && !from.includes(x));
-  // What it wrote in the wave of the review of the whole work is that review, not part of the work.
-  const took = (x) => (row.independent ? !/^[^/]+\.quality-review\//.test(x.f.file) : !matrix.assessmentContracts.includes(x.d.schema));
-  if (matrix.neverEligible.includes(name) || others.some(took)) return { ...said, state: 'missing', why: `reviewer took part: ${name}` };
+  if (matrix.neverEligible.includes(name) || others.some((x) => took(x, row, matrix))) return { ...said, state: 'missing', took: true, why: `reviewer took part: ${name}` };
   if (when < at) return { ...said, state: 'stale' };
   return { ...said, state: known ? 'satisfied' : 'unverified producer' };
 }
@@ -158,7 +162,7 @@ function group(agents, row, ctx) {
   const said = here.map(([a, how]) => assess(a, how, row, ctx));
   const rank = (r) => BEST.indexOf(r.state) * 2 + (r.why ? 0 : 1);
   const best = said.find((r) => r.state === 'blocked') ?? said.toSorted((a, b) => rank(a) - rank(b))[0];
-  return { state: best.state, why: best.why ?? here.map(([a]) => a).join(' or '), first: said.map((r) => r.first).find((x) => typeof x === 'boolean') };
+  return { state: best.state, why: best.why ?? here.map(([a]) => a).join(' or '), took: said.some((r) => r.took), first: said.map((r) => r.first).find((x) => typeof x === 'boolean') };
 }
 
 const WORST = ['blocked', 'could-not-measure', 'missing', 'undetermined', 'stale', 'unverified producer', 'satisfied'];
@@ -177,6 +181,24 @@ export function reviewRows(doc, { root, rules, waves, ...where }) {
     const groups = row.reviewers.map((g) => group(g, row, { ...ctx, at: need.at }));
     const worst = groups.toSorted((a, b) => WORST.indexOf(a.state) - WORST.indexOf(b.state))[0];
     const firsts = groups.map((g) => g.first).filter((x) => typeof x === 'boolean');
-    return { ...base, state: worst.state, why: worst.why, ...(firsts.length ? { firstPass: firsts.every(Boolean) } : {}) };
+    return { ...base, state: worst.state, why: worst.why, ...(groups.some((g) => g.took) ? { took: true } : {}), ...(firsts.length ? { firstPass: firsts.every(Boolean) } : {}) };
+  });
+}
+
+/** For each review that is needed, or may be: who can do it, group by group, and why another one cannot. */
+export function signOffs(doc, { root, rules, waves, ...where }) {
+  const { rows } = directory({ root, ...where });
+  const here = new Set(agentsHere(where.pluginsDir ? { pluginsDir: where.pluginsDir } : {}).map((a) => `${a.plugin}:${a.name}`));
+  const files = waves.flatMap((w) => w.files.flatMap((f) => f.docs.map((d) => ({ f, d, name: signer(d.producedBy).name }))));
+  const cannot = (department, agent, row) => {
+    if (!rows.find((r) => r.id === department)?.enabled) return 'its department is not enabled';
+    if (!here.has(`${department}:${agent}`)) return 'is not installed';
+    if (rules.matrix.neverEligible.includes(agent)) return 'never reviews';
+    return files.some((x) => x.name === agent && took(x, row, rules.matrix)) ? 'took part in the work' : null;
+  };
+  return reviewRows(doc, { root, rules, waves, ...where }).filter((r) => r.state !== 'not-required').map((r) => {
+    const row = rules.matrix.rows.find((m) => m.id === r.id);
+    const reviewers = row.reviewers.map((g) => Object.keys(g).map((a) => a.split(':')).map(([department, agent]) => ({ department, agent, why: cannot(department, agent, row) })));
+    return { id: r.id, about: r.about, state: r.state, reviewers };
   });
 }

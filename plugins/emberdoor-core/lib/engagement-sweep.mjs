@@ -15,7 +15,7 @@ import { agentSlug } from './register-values.mjs';
 import { today } from './registers.mjs';
 
 /** Can anybody receive what is addressed to `to`: the person, an agent that is here, or a department. */
-function addressees({ root, agents }) {
+export function addressees({ root, agents }) {
   const departments = new Set(directory({ root }).rows.map((r) => r.id));
   const names = new Set(agents.map((a) => a.name));
   return (to) => to.trim().toLowerCase() === 'user' || names.has(agentSlug(to)) || departments.has(to) || departments.has(`emberdoor-${to}`);
