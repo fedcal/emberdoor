@@ -730,7 +730,9 @@ Each: symptom, cause, remedy. The first group was met on 2026-12-08, the second 
 39. **A job stopped by its own time limit reads as `cancelled`, like a job without a machine.** Tell them
     apart by the annotation: "exceeded the maximum execution time", with steps, is the limit. Count
     the `not ok` lines in the log first. If there are none, compare the time with earlier runs and
-    raise `timeout-minutes` when the suite has grown to it; a rerun only passes by luck.
+    act when the suite has grown to it; a rerun only passes by luck. First divide that system into one
+    part more (`PARTS` in `scripts/lib/node-lts.mjs`; Linux stays whole for its coverage floor), then
+    write the new minutes beside `timeout-minutes` in `validate.yml`. Raise the limit only after that.
 
 ### Met preparing 0.3.7, on 2026-12-25
 
