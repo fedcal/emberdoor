@@ -107,7 +107,7 @@ export default {
     'confirm.engine.start.gates-none': 'Questo progetto non ha impostazioni di {product}, quindi qui i suoi controlli non funzionano.',
     'confirm.engine.start.gates-not-read': 'Le impostazioni di {product} in questo progetto non si sono potute leggere. Non si sa se qui i suoi controlli funzionano.',
     'confirm.engine.start.exempt': 'Lascia passare senza controllo questi strumenti dei connettori, scritti qui come nelle sue impostazioni:',
-    'confirm.engine.start.exempt-tool': '    “{tool}”',
+    'confirm.engine.start.exempt-tool': '    «{tool}»',
     'confirm.engine.start.exempt-more': '    e altri: {more}',
     'confirm.engine.start.left-out': 'A Claude Code viene detto di lasciare fuori quello che il progetto porta per lui: impostazioni, comandi che partono da soli, skill e agenti, e istruzioni scritte.',
     'confirm.engine.start.still-there': 'Due cose del progetto arrivano comunque agli agenti, attraverso il plugin di {product}: l’indice della sua memoria e i nomi dei suoi runbook.',
