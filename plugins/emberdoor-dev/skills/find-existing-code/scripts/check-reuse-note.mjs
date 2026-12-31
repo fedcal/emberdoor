@@ -5,12 +5,14 @@
 //
 // Usage: node check-reuse-note.mjs --note handover.md [--base main] [--root .] [--exclude <path>]...
 //
-// What is new: every function, class or component that others can use, and every design token, that `--base` does not have. For each, the search runs on the rest of the repository, and its best candidates must be in the note, each
+// What is new: every function, class or component that others can use, and every design token, that `--base` does not have. A file of Vue, Svelte or
+// Astro is one component with the name of the file; what it defines inside is not read. For each, the search runs on the rest of the repository, and its best candidates must be in the note, each
 // with a reason after "not used". With no candidate the note must say `Found: nothing`.
 //
 // Exit codes: 0 the note says it, or nothing was added; 1 it does not; 2 the change or the code could not be read.
 
 import { readFileSync } from 'node:fs';
+import path from 'node:path';
 import { runGitWhole } from '../../../lib/safe-git.mjs';
 import { startedDirectly } from '../../../lib/entry.mjs';
 import { definitions } from './definitions.mjs';
@@ -40,12 +42,23 @@ const offered = (f, d) => {
   return OFFERED[f.lang] ? OFFERED[f.lang](line, d.name) : /\b(public|pub|fun|function|class|interface|struct|trait)\b/.test(line);
 };
 
+const words = (name) => name.split(/[^\p{L}\p{N}]+/u).filter(Boolean).map((w) => w[0].toUpperCase() + w.slice(1)).join('');
+/** One component for each file of Vue, Svelte or Astro. Its inside is not read, but its name is that of the file, or of the folder for `index`. */
+export function fileComponents(sources) {
+  return ['Vue', 'Svelte', 'Astro'].flatMap((l) => sources.unread[l] ?? []).map((file) => {
+    const bare = path.posix.basename(file, path.posix.extname(file));
+    const name = words(bare === 'index' ? path.posix.basename(path.posix.dirname(file)) : bare.replace(/^\+/, ''));
+    return { file, lang: 'js', name, text: `export function ${name}() {}\n`, component: true };
+  }).filter((c) => /^[\p{L}_$]/u.test(c.name));
+}
+
 /** `[{ file, name, line }]`: what the working tree has and the base has not. */
 export function addedNames(root, base, sources) {
   if (base.startsWith('-')) throw new Error('--base is a branch or a commit');
   const changed = new Set([...git(root, ['diff', '--name-only', '-z', '--relative', base, '--']).split('\0'), ...git(root, ['ls-files', '-z', '--others', '--exclude-standard']).split('\0')].filter(Boolean));
   return sources.files.filter((f) => changed.has(f.file) && !isTest(f.file)).flatMap((f) => {
     const old = atBase(root, base, f.file);
+    if (f.component) return old === null ? [{ file: f.file, name: f.name, line: 1 }] : [];
     const before = new Set(old !== null ? definitions({ ...f, text: old }).map((d) => d.name) : []);
     const seen = new Set();
     return definitions(f).filter((d) => offered(f, d) && !before.has(d.name) && !seen.has(d.name) && seen.add(d.name)).map((d) => ({ file: f.file, name: d.name, line: d.line }));
@@ -79,7 +92,8 @@ export function main(argv, out = console.log, err = console.error) {
     if (!o.note) throw new Error('--note needs the file of the hand-over or of the pull request');
     if (rootProblem(o.root)) throw new Error(rootProblem(o.root));
     note = readFileSync(o.note, 'utf8');
-    sources = readSources(o.root, o);
+    const read = readSources(o.root, o);
+    sources = { ...read, files: [...read.files, ...fileComponents(read)] };
     added = addedNames(o.root, o.base, sources);
   } catch (e) { err(`could not check: ${e.message}`); return 2; }
   const unread = Object.entries(sources.unread).map(([why, files]) => `${files.length} ${why}`);

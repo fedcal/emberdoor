@@ -120,6 +120,18 @@ describe('new code says what it did not reuse', () => {
     assert.equal(check(root, 'Looked for: vat share\nFound: nothing').code, 2, 'a Ruby file was not searched');
     assert.equal(check(root, 'Found: nothing\nNot searched: 1 Ruby file').code, 0);
   });
+  test('a new Vue, Svelte or Astro component is new, and the ones that are there are candidates', () => {
+    for (const ext of ['vue', 'svelte', 'astro']) {
+      const root = repo({ ...start, [`src/ui/DatePicker.${ext}`]: '<p>a date</p>\n', [`src/ui/tax-table/index.${ext}`]: '<p>x</p>\n' });
+      git(root, 'checkout', '-qb', 'work');
+      write(root, { [`src/pages/date-picker-field.${ext}`]: '<p>another date</p>\n' });
+      const r = check(root, `Added a field.\nFound: nothing\nNot searched: the inside of the ${ext} files`);
+      assert.equal(r.code, 1, r.out);
+      assert.match(r.out, new RegExp(`DatePickerField: DatePicker \\(src/ui/DatePicker\\.${ext}:1\\) may do the job`));
+      assert.doesNotMatch(r.out, /TaxTable/);
+      assert.equal(check(root, `Found: DatePicker, not used: it has no text field and cannot get one\nNot searched: the inside of the ${ext} files`).code, 0);
+    }
+  });
   test('a base that does not exist, or a folder with no git, is not a pass', () => {
     assert.equal(run('check-reuse-note.mjs', ['--note', 'note.md', '--base', 'nowhere'], added()).code, 2);
     const root = added(); write(root, { 'note.md': 'x' });
