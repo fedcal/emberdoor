@@ -162,7 +162,7 @@
     "lib/verify-phrase.mjs": "3da3348b9080fdf4ae5172433d87c0d20fe9f795a4ac6390946c61402c326e39",
     "lib/walked-files.mjs": "71d4685989f5aac49c0065d940743d6473034869350e8a00dbcf749d4dff85e5",
     "lib/workpaper.mjs": "d86d966a819f569ec30844dc6ebe6c26d48c54c21980f9c14593d5783c07a09f",
-    "lib/worktree-files.mjs": "c14b4e6bbb9ea82b85a09a337aac00312117ac6f2431957906d298337c43b309",
+    "lib/worktree-files.mjs": "4b8e807fbc1e2383152edb2cc6a212f579d0579d92e58044049c726e930f5a40",
     "lib/worktrees.mjs": "81f252fc9f924980fbd4275f6c39bf223520dfdcbcb0d753537590bd813a1823",
     "lib/write-rules.mjs": "f4f3e09d58c63eb985c37daffbadf3fff4a688c9a7ab3b75326987260226fdbe",
     "profiles/scales.json": "5329347eb953bcce5fe71b8e05ba03739bbc68c0dc9dea5bb6b3ece9fd1768f1",

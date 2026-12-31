@@ -55,7 +55,7 @@ export function maskedBy(command) {
   if (/(?<![&<>])&(?![&>])/.test(bare)) return '`&`';
   if (/(?:^|[\s&|(])(?:\S*\/)?(?:eval|(?:ba|z|da|k|fi)?sh\s+(?:-\S+\s+)*-\w*c)(?=\s|$)/.test(bare)) return 'another shell';
   // `! npm test` passes when the tests fail. Before a search or a test of a file it is how one says "there is none".
-  if (/(?:^|&&|[|(])\s*!\s+(?!(?:git\s+)?(?:[efz]?grep|rg|ag|ack)\s|test\s|\[{1,2}\s)/.test(bare)) return '`!`';
+  if (/(?:^|&&|[|(])\s*(?:time\s+(?:-p\s+)?)?!\s+(?!(?:git\s+)?(?:[efz]?grep|rg|ag|ack)\s|test\s|\[{1,2}\s)/.test(bare)) return '`!`';
   return /(?:^|[\s&|(])set\s+\+/.test(bare) ? '`set +`' : null;
 }
 /** The first check of the list that proves nothing, as a sentence, or null. */

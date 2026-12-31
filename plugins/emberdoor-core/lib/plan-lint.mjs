@@ -12,7 +12,7 @@
  * The last two read the TITLES of the active facts of types decision, constraint, convention and glossary, and only
  * those that reject something in so many words ("does not depend on X", "no X", "Y, not X"). A finding needs the condition of
  * the decision: a verb such as add or use just before the thing it rejects, and the subject too when that thing has no name
- * of its own ("the kernel has no runtime dependency"). A task that only shares the words gets a note, which fails nothing.
+ * of its own ("the kernel has no runtime dependency"). A verb that takes in a text ABOUT the thing does not count. A task that only shares the words gets a note, which fails nothing.
  * It cannot see a contradiction of meaning, so it prints how many it compared and how many need a reader. A plan that names the fact id in that task has
  * dealt with it. Exit 0 no finding, 1 findings, 2 not measured. It reads and never writes. Node standard library only.
  */
@@ -51,6 +51,8 @@ export const ADOPTING = new Set([
   ...'us utilizz integr adott install import'.split(' ').flatMap(italian),
   ...'aggiungi aggiunge aggiungere aggiungiamo aggiungendo introduci introduce introdurre introduciamo introducendo includi include includere includiamo includendo richiedi richiede richiedere richiediamo richiedendo'.split(' '),
 ]);
+/** Between that verb and the thing they say that it is only spoken about: "add a page about the Redis decision". */
+const ABOUT = new Set('about regarding concerning describing explaining why documenting riguardo circa perché'.split(' '));
 /** Words that may lie between that verb and the thing. */
 const REACH = 5;
 /** Each thing a title rejects: `{ phrase, named, subject }`; `named` when it is refused by name and not by an action. */
@@ -84,7 +86,9 @@ function meets(sentence, { phrase, named, subject }, glossary) {
   if (glossary) return said.some((_, i) => phrase.every((w, k) => said[i + k] === w)) ? 'finding' : 'note';
   // A name inside a longer word, such as a file name, is not the thing.
   const at = said.findIndex((t) => t === phrase[0] || t.startsWith(`${phrase[0]}@`));
-  const taken = at > 0 && written.slice(Math.max(0, at - REACH), at).some((w) => ADOPTING.has(w));
+  const before = written.slice(Math.max(0, at - REACH), Math.max(0, at));
+  const verb = before.findLastIndex((w) => ADOPTING.has(w));
+  const taken = verb !== -1 && !before.slice(verb + 1).some((w) => ABOUT.has(w));
   return named && taken && (phrase.length === 1 || subject.some(has)) ? 'finding' : 'note';
 }
 

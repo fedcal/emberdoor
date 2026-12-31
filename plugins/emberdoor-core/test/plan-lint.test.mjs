@@ -82,6 +82,9 @@ describe('plan lint', () => {
     assert.deepEqual(written.filter((w) => !found(`${w} lodash in the package`)), []);
     assert.deepEqual([...ADOPTING].filter((w) => !found(`${w} lodash in the package`)), []);
     assert.equal(found('npm i lodash'), 1);
+    // A text about the thing is not the thing; a nearer verb that takes it in still counts.
+    assert.deepEqual(['Add a page about lodash', 'Add a page about the lodash decision', 'Include a note explaining lodash', 'Aggiungi una pagina riguardo lodash'].filter(found), []);
+    assert.deepEqual(['Add a page that uses lodash', 'Add lodash and a page about it', 'Write about the change and add lodash'].filter((w) => !found(w)), []);
     assert.deepEqual(['Print', 'Compare', 'Describe', 'Leggi'].filter((w) => found(`${w} lodash in the package`)), []);
   });
   test('a decision that expired or was replaced is not compared; a glossary word is', () => {

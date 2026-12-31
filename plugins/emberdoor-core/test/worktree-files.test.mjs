@@ -152,6 +152,16 @@ describe('a worktree made earlier in the same command', () => {
     const locked = project({ securityLevels: { git: 'locked' } });
     assert.equal((await between(locked.root, 'cp .env wt/tmp/.env')).decision, 'deny');
   });
+  test('is asked about when awk or sed can write there, when a job was started before, and when a link may lead there', async () => {
+    const { root } = project();
+    for (const middle of [`awk '{print > "wt/tmp/.env"}' .gitignore`, `awk '{print | "tee wt/tmp/x"}' .gitignore`, "sed -n 'w wt/tmp/.env' .gitignore", "sed 's/a/b/w wt/tmp/x' .gitignore", "sed -e p -e 'w wt/tmp/x' .gitignore"]) assert.equal((await between(root, middle)).decision, 'ask', middle);
+    for (const middle of ["awk '/x/' .gitignore", "sed -n '1,5p' .gitignore", "sed 's/a/b/g' .gitignore", 'sed -n -e 1p -e 3p .gitignore']) assert.equal((await between(root, middle)).decision, 'none', middle);
+    const whole = (before, middle) => remove(root, `${before} git worktree add --detach wt/tmp HEAD && ${middle}; git worktree remove wt/tmp`);
+    for (const [before, middle] of [['(sleep 1; echo x > wt/tmp/.env) &', 'ls'], ['npm run watch &', 'ls'], ['ln -s wt/tmp l;', 'echo x > l/.env'], ['ln -s wt/tmp l;', 'cat .gitignore > l/.env']]) assert.equal((await whole(before, middle)).decision, 'ask', `${before} ${middle}`);
+    for (const [before, middle] of [['cd . &&', 'ls'], ['mkdir -p wt &&', 'ls 2>&1'], ['sleep 1 &', 'ls'], ['ln -s wt/tmp l;', 'ls l']]) assert.equal((await whole(before, middle)).decision, 'none', `${before} ${middle}`);
+    fs.symlinkSync(path.join(root, 'wt', 'tmp'), path.join(root, 'old'));
+    assert.equal((await between(root, 'echo x > old/.env')).decision, 'ask', 'a link that was there, to a folder that is not yet');
+  });
   test('hides neither a worktree that was there before nor a later one with files', async () => {
     const { root, wt } = project();
     put(wt, '.env');

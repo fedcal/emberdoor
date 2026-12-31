@@ -7,7 +7,8 @@
  * of a path first and as a path second. A name that is not one worktree is refused, because nobody then knows what goes.
  *
  * A worktree that the same command makes is not there yet. It is clean when all that runs before its removal is known
- * to write nothing in it; else that is asked, and a removal in a command of its own answers by itself.
+ * to write nothing in it, a job left running before included; else that is asked, and a removal in a command of its
+ * own answers by itself.
  *
  * Folders that a tool fills again from what is committed are left out, and so are Emberdoor's own records of a session
  * and what the project lists in `rebuildablePaths`. Not seen: a removal through an alias, `xargs` or a script, what a
@@ -23,7 +24,7 @@ import { readsOnly } from './read-only-commands.mjs';
 import { realPlace } from './real-place.mjs';
 import { runGit } from './safe-git.mjs';
 import { gitCall } from './shell-questions.mjs';
-import { commandName } from './shell-tokens.mjs';
+import { QUOTED_GT, commandName } from './shell-tokens.mjs';
 import { STATE_DIRS } from './names.mjs';
 import { FOLD_CASE, globMatch, shown } from './write-rules.mjs';
 
@@ -93,9 +94,19 @@ function madeBy({ args, cwd }) {
 
 /** Calls of `git worktree` that put nothing in another worktree. */
 const TREE_CALLS = new Set(['add', 'list', 'lock', 'prune', 'remove', 'unlock']);
+/** The scripts of sed that write no file: print or delete lines, and `s/a/b/` with no `w` or `e`. */
+const SED_READS = /^(?:[\d,$]*[pdq]|[\d,$]*s([^\w\s\\])(?:(?!\1)[^\\\n])*\1(?:(?!\1)[^\\\n])*\1[gIp\d]*)$/;
+/** `awk` and `sed` write the file that their script names, and it is one word of the command: does the script do that, or not say? */
+function scriptWrites(name, args) {
+  if (/^[gmn]?awk$/.test(name)) return args.some((a) => a.includes(QUOTED_GT) || /[>|]|system|^-[A-Za-z]*[fi]/.test(a));
+  if (!/^g?sed$/.test(name)) return false;
+  const given = args.flatMap((a, i) => (/^(?:-[A-Za-z]*e|--expression)$/.test(a) ? [args[i + 1] ?? ''] : []));
+  const scripts = given.length ? given : args.filter((a) => !a.startsWith('-')).slice(0, 1);
+  return args.some((a) => /^--expression=|^-[A-Za-z]*e./.test(a)) || !scripts.every((t) => SED_READS.test(t));
+}
 /** Can this command leave something in `dir`? Yes, unless all of it is known and it only reads, or writes elsewhere. */
 function mayWriteIn(dir, { name, args, cwd, vars = [], writes = [] }) {
-  if (vars.length || args.includes(null)) return true;
+  if (vars.length || args.includes(null) || scriptWrites(commandName(name), args)) return true;
   const inside = (file) => {
     if (file === null || (!cwd && !path.isAbsolute(file))) return true;
     const at = path.resolve(cwd ?? '/', file);
@@ -109,6 +120,14 @@ function mayWriteIn(dir, { name, args, cwd, vars = [], writes = [] }) {
 }
 /** The text gives a word a meaning of its own, so the name of a command says nothing. */
 const RENAMES = /\(\s*\)|\b(?:alias|function)\b/;
+
+/** A lone `&`: a job that goes on while the next commands run. Not `&&`, `2>&1` or `&>`. */
+const BACKGROUND = /(?<![&<>\\])&(?![&>])/;
+/** Can what runs before the worktree is made still write in it: a job left running, or a link that leads there? */
+function reachesInto(dir, before, between, command) {
+  if (BACKGROUND.test(command) && before.some((c) => mayWriteIn(dir, c))) return true;
+  return before.some((c) => /^(?:ln|link|mklink|new-item|ni)$/.test(commandName(c.name))) && between.some((c) => c.writes?.length);
+}
 
 /** What is lost with one worktree: `{ files, commits, spared }`; `files` null when git cannot list them. */
 function lostWith({ dir, detached, head }, main, rebuildable) {
@@ -152,7 +171,8 @@ export function worktreeLoss(command, placed, rebuildable = []) {
     for (const tree of found) {
       if (tree === list[0]) continue; // the main one: git refuses it
       if (made.includes(tree)) {
-        if (RENAMES.test(command) || all.slice(tree.from, i).some((c) => mayWriteIn(tree.dir, c))) asked ??= { dir: name, problem: 'between', ask: true };
+        const middle = all.slice(tree.from, i);
+        if (RENAMES.test(command) || middle.some((c) => mayWriteIn(tree.dir, c)) || reachesInto(tree.dir, all.slice(0, tree.from - 1), middle, command)) asked ??= { dir: name, problem: 'between', ask: true };
         continue;
       }
       const { files, commits, spared } = lostWith(tree, list[0].dir, rebuildable);

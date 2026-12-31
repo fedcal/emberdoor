@@ -166,8 +166,8 @@ describe('plan next and plan done', () => {
       assert.equal(cli(root, 'done', 'plan.json', 'T1').exitCode, 1, command);
       assert.match(cli(root, 'lint', 'plan.json').output, /T1 {2}check-masked/, command);
     }
-    for (const command of ['! npm test', 'cd a && ! npm test', '( ! npm test )', 'npm run build && ! node --test']) assert.match(maskedBy(command) ?? '', /`!`/, command);
-    for (const command of ['! grep -rn TODO src', 'npm test && ! git grep -q console.log', '[ ! -f a ]', 'test ! -e a', '! test -e a']) assert.equal(maskedBy(command), null, command);
+    for (const command of ['! npm test', 'cd a && ! npm test', '( ! npm test )', 'npm run build && ! node --test', 'time ! npm test', 'cd a && time -p ! npm test']) assert.match(maskedBy(command) ?? '', /`!`/, command);
+    for (const command of ['! grep -rn TODO src', 'npm test && ! git grep -q console.log', '[ ! -f a ]', 'test ! -e a', '! test -e a', 'time npm test', 'time ! grep -q x f']) assert.equal(maskedBy(command), null, command);
     for (const command of ['npm test', 'cd a && npm test', 'npm test | tee out', 'npm test 2>&1 | tail -5', 'npm test &> log', "grep -q 'a; b || c # d' f", 'node -e "a(); b()"', '! grep -q x f', 'node --test a#b.mjs', 'echo a\\;b']) assert.equal(maskedBy(command), null, command);
   });
 });
