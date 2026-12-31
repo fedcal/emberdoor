@@ -75,8 +75,16 @@ lockstep: un solo numero di rilascio, un solo tag `vX.Y.Z`.
 - For contributors (#419): every test run of this repository has a time limit, the queue for heavy commands never
   swallows an input and says what a stop left running, and `scripts/stuck-commands.mjs` reports a command that only repeats.
 - The checks of posts, images and videos in `emberdoor-marketing`, the checks of `emberdoor-games` and the document
-  check exit 1, not 2, when a fault and something not measured come together. The data checks of `emberdoor-marketing`
-  keep 2.
+  check exit 1, not 2, when a fault and something not measured come together.
+- A line break or an escape code in the text a check reads can no longer make it print a line that looks like one of its
+  own results. This was possible in `check-price-floor.mjs` and `check-catalogue.mjs` (sales), `check-post.mjs`,
+  `check-image-set.mjs`, `check-video.mjs` and `check-subtitles.mjs` (marketing), `experience-metrics.mjs` (support) and
+  `report-survey.mjs` (research). Such characters, and letters that show as an empty space, are now written out, as `\n`,
+  `\u{1b}` or `\u{3164}`. What the checks found and their exit codes were right, so look only at the printed text.
+- `check-subtitles.mjs` and `check-video.mjs` say how many words differ from the approved script, and list them all in
+  several lines when they do not fit in one.
+- For contributors: `scripts/sync-shared.mjs --check` finds every file that several plugins carry as a copy and names the
+  one that differs. `AUTHORING.md` 1.9 says how a check prints text that is not its own, and when it exits 1 or 2.
 
 ## [0.3.10] — 2026-12-31
 

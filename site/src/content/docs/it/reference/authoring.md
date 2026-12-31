@@ -3,7 +3,7 @@ title: Scrivere gli asset
 description: "Il contratto di authoring per intero, generato da AUTHORING.md, con i controlli che scripts/validate-assets.mjs applica e le regole che non applica."
 sidebar:
   order: 5
-last_reviewed: "2026-12-25"
+last_reviewed: "2026-12-31"
 ---
 
 Questa pagina è generata da `site/scripts/gen-authoring.mjs`. La sezione [Il contratto](#il-contratto) è `AUTHORING.md` parola per parola, in inglese: il file è normativo e la pagina non può divergere. Esegui i controlli con `node scripts/validate-assets.mjs` (exit 0 pulito, exit 1 con qualsiasi errore; `--strict` fallisce anche sugli avvisi).
@@ -709,6 +709,25 @@ Requirements for a hook test:
 | `claude plugin eval` | present (docs: 2.1.269+). Runs a plugin's `evals/` cases three times each by default, with and without the plugin. Every run is a paid model call on the caller's account, and a CI job needs credentials in its environment, such as `ANTHROPIC_API_KEY` (plugin-evals page, read 2026-12-17) | not adopted yet: ROADMAP M84 decides it. No eval was run here |
 | `claude plugin validate --strict` | present; treats warnings as errors | run as a release gate; it passes on every plugin and the marketplace (2026-12-17) |
 | `claude plugin validate --profile directory` | present; adds checks for Anthropic's plugin directory | not a gate yet: every plugin gets one warning, a missing `.claude-plugin/icon.png` (square, 512 to 2048 px, under 2 MB). The directory itself runs more checks than this command |
+
+#### 1.9 What a checking script prints, and how it ends
+
+**Text of others.** A name, a title, a cell, a path or an argument can hold a line break or an escape code, and
+then prints a line that reads like the result of the check. Print it only through `visibleLine` of
+`plugins/emberdoor-core/lib/printable.mjs` (one line, hidden characters written out, length limited) and JSON
+through its `printJson`. A plugin that lacks the file copies it; `scripts/sync-shared.mjs --check` holds the copies
+equal. The test uses a line break and an escape code.
+
+**Exit codes of a new script.**
+
+| Code | When |
+|---|---|
+| 0 | everything was measured and nothing was found |
+| 1 | at least one finding, also when something else was not measured: the output then says what was not |
+| 2 | nothing was found, and something was not measured |
+
+An older script may give 2 where both hold. Changing a published code is a visible change: it needs a line in the
+changelog.
 
 ---
 
