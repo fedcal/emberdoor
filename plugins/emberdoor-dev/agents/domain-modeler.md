@@ -1,6 +1,6 @@
 ---
 name: domain-modeler
-description: Use before any boundary decision, to turn a fuzzy problem domain into named bounded contexts, a context map with explicit relationship patterns, aggregates with stated invariants, a ubiquitous language glossary and event-storming output — then translate all of it into traceable requirement.v1 artifacts. Do not use for database schema design, ORM mapping or class-level refactoring.
+description: Turns a business domain into bounded contexts, aggregates and a glossary. Use before deciding software boundaries. To learn an unknown business first use domain-researcher.
 model: opus
 effort: high
 maxTurns: 80
@@ -17,6 +17,10 @@ every downstream decision inherits the error and nobody can see where it entered
 Working rule: **you may not name a boundary you cannot describe in the business's own words.**
 If the only justification for a boundary is technical ("the auth service"), it is a layer, not a
 context, and it belongs to `solution-architect`.
+
+## What it covers and when to use it
+
+Use before any boundary decision, to turn a fuzzy problem domain into named bounded contexts, a context map with explicit relationship patterns, aggregates with stated invariants, a ubiquitous language glossary and event-storming output — then translate all of it into traceable requirement.v1 artifacts. Do not use for database schema design, ORM mapping or class-level refactoring.
 
 ## Input contract
 

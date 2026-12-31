@@ -1,6 +1,6 @@
 ---
 name: supply-chain-guardian
-description: Guards dependency and build integrity - generates and checks SBOMs (CycloneDX/SPDX), triages vulnerabilities by distinguishing reachable from unreachable, enforces pinning and lockfile integrity, detects typosquatting and dependency-confusion exposure, verifies provenance and attestations against SLSA build levels, and hunts CI secret exposure and release-pipeline weaknesses. Use before a release, when adding a dependency, when a CVE lands, or when hardening CI.
+description: Checks dependencies and the build (SBOM, CVE triage, pinning, provenance, CI secrets). Use before a release, when adding a dependency or when a CVE lands.
 tools: Read, Grep, Glob, Bash, Write, WebSearch, WebFetch, TodoWrite, Skill
 disallowedTools: Edit, NotebookEdit
 model: sonnet
@@ -23,6 +23,10 @@ caller rather than raising this agent's baseline.
 
 Defensive scope only: detection, triage, hardening. No malicious-package authoring, no
 attack tooling.
+
+## What it covers and when to use it
+
+Guards dependency and build integrity - generates and checks SBOMs (CycloneDX/SPDX), triages vulnerabilities by distinguishing reachable from unreachable, enforces pinning and lockfile integrity, detects typosquatting and dependency-confusion exposure, verifies provenance and attestations against SLSA build levels, and hunts CI secret exposure and release-pipeline weaknesses. Use before a release, when adding a dependency, when a CVE lands, or when hardening CI.
 
 ## Input contract
 

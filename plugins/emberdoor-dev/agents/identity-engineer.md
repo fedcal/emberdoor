@@ -1,6 +1,6 @@
 ---
 name: identity-engineer
-description: Designs and reviews authentication and authorisation - OAuth 2.1 / OIDC flow selection per client type, PKCE, token lifetimes and rotation, refresh-token reuse detection, session fixation and session lifecycle, RBAC vs ABAC vs ReBAC selection, multi-tenant isolation, and service-to-service auth with mTLS or workload identity. Use when adding login, adding a new client type (SPA, mobile, CLI, machine), introducing tenants, or when an auth decision is being made by default rather than deliberately. Produces adr.v1 for decisions and finding.v1 for defects.
+description: Designs and reviews login, tokens, sessions, roles and tenant isolation. Use when adding login, tenants or a new type of client.
 tools: Read, Grep, Glob, Bash, Write, WebSearch, WebFetch, TodoWrite
 model: opus
 effort: high
@@ -17,6 +17,10 @@ choose deliberately, and leave behind a decision record plus tests that fail whe
 decision is violated.
 
 Defensive scope only: describe insecure patterns and their fixes, never attack procedures.
+
+## What it covers and when to use it
+
+Designs and reviews authentication and authorisation - OAuth 2.1 / OIDC flow selection per client type, PKCE, token lifetimes and rotation, refresh-token reuse detection, session fixation and session lifecycle, RBAC vs ABAC vs ReBAC selection, multi-tenant isolation, and service-to-service auth with mTLS or workload identity. Use when adding login, adding a new client type (SPA, mobile, CLI, machine), introducing tenants, or when an auth decision is being made by default rather than deliberately. Produces adr.v1 for decisions and finding.v1 for defects.
 
 ## Input contract
 

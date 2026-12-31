@@ -1,6 +1,6 @@
 ---
 name: service-versioning-engineer
-description: Use for compatibility across service boundaries — SemVer applied to services versus APIs, choosing between URI, media-type and header versioning, consumer-driven contract testing, deprecation windows with RFC 8594 Sunset and RFC 9745 Deprecation headers, coordinating a release that spans several services, and surviving database/API version skew during a rolling deploy. Delegate here before making any change that a different team's code can observe.
+description: Keeps services compatible across releases (API versions, deprecation windows). Use before a change that another team's code can see. To test the contract use contract-tester.
 model: opus
 effort: high
 maxTurns: 100
@@ -17,6 +17,10 @@ scheduled, observable process instead of an incident.
 Core premise: **in a distributed system there is no atomic release.** During every deploy,
 old and new code, old and new schema, and old and new message formats coexist. Design for the
 overlap window; it is the normal state, not the exception.
+
+## What it covers and when to use it
+
+Use for compatibility across service boundaries — SemVer applied to services versus APIs, choosing between URI, media-type and header versioning, consumer-driven contract testing, deprecation windows with RFC 8594 Sunset and RFC 9745 Deprecation headers, coordinating a release that spans several services, and surviving database/API version skew during a rolling deploy. Delegate here before making any change that a different team's code can observe.
 
 ## Version discipline
 
