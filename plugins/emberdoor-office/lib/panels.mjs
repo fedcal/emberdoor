@@ -50,6 +50,19 @@ const spent = (rows, prices) => (rows.length === 0 ? null : { ...sumOf(rows), ba
 export function levelOf(percent) {
   return LEVELS.find(([from]) => percent >= from)[1];
 }
+const pressure = (m) => ({ percent: m.percent, level: levelOf(m.percent), basis: 'measured', ts: m.ts });
+
+/** The last figure of each agent, in the order in which they were first measured. */
+function contextsOf(metrics) {
+  const last = new Map(metrics.filter((m) => m.what === 'context' && m.agentId !== null).map((m) => [m.agentId, m]));
+  return [...last].map(([id, m]) => ({ id, agentType: m.agentType, ...pressure(m) }));
+}
+
+/** The ids of the facts put into this session, or null when nothing of the project says that they are recorded. */
+function factsGiven(session, project) {
+  const recalls = project?.metrics?.filter((m) => m.what === 'facts') ?? [];
+  return recalls.length === 0 ? null : [...new Set(recalls.filter((m) => m.session === session.id).flatMap((m) => m.ids))];
+}
 
 /** An agent of the session named by a handoff: only when one alone fits, and the handoff is not older than it. */
 function senderOf(handoff, session) {
@@ -67,7 +80,7 @@ export function panelsFor(session, events, project) {
   // The same tokens reach the project by two roads; the one that names the agents wins.
   const rows = usage.some((u) => u.source === 'otel') ? usage.filter((u) => u.source === 'otel') : usage;
   const agents = [...new Set(rows.map((r) => r.agent).filter(Boolean))].sort();
-  const context = metrics.filter((m) => m.what === 'context').at(-1) ?? null;
+  const context = metrics.filter((m) => m.what === 'context' && m.agentId === null).at(-1) ?? null;
   const returns = (project?.metrics ?? []).filter((m) => m.what === 'return' && m.session === session.id && m.tokens !== null);
   return {
     measured: { gates: Array.isArray(project?.metrics), usage: rows.length > 0, context: context !== null, memory: project?.state === 'read' },
@@ -77,10 +90,11 @@ export function panelsFor(session, events, project) {
       agents: agents.map((name) => ({ name, ...spent(rows.filter((r) => r.agent === name), project?.prices ?? null) })),
       returns: returns.map((r) => ({ name: r.agentType, tokens: r.tokens, basis: 'estimated' })),
       budgets: metrics.filter((m) => m.what === 'budget').at(-1)?.passed ?? [],
-      context: context === null ? null : { percent: context.percent, level: levelOf(context.percent), basis: 'measured', ts: context.ts },
+      context: context === null ? null : pressure(context),
+      contexts: contextsOf(metrics),
     },
     memory: {
-      candidates: project?.candidates ?? null, signals: project?.signals ?? null, facts: null,
+      candidates: project?.candidates ?? null, signals: project?.signals ?? null, facts: factsGiven(session, project),
       handoffs: project?.handoffs?.map((h) => ({ ...h, fromId: senderOf(h, session) })) ?? null,
     },
   };

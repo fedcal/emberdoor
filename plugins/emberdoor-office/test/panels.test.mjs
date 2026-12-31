@@ -95,6 +95,24 @@ test('context: the level is the share of the window that the status line measure
   assert.deepEqual([0, 59, 60, 85].map(levelOf), ['low', 'low', 'rising', 'high']);
 });
 
+test('context: each agent by its own last figure, two of one kind told apart, and the session is not one of them', async (t) => {
+  const full = (seconds, percent, more = {}) => ({ ts: before(seconds), kind: 'context_pressure', session: 's-1', percent, ...more });
+  const metrics = [full(9, 40), full(8, 30, { agentId: 'a-0', agent: spring.agent_type }), full(7, 86, { agentId: 'a-0', agent: spring.agent_type }),
+    full(6, 61, { agentId: 'a-7', agent: spring.agent_type }), full(5, 99, { agentId: 'a-9', agent: 'other', session: 'another' }), full(4, 12, { agentId: '/MARKER one', agent: 'x' })];
+  const found = await panels(projectFolder(t, { metrics }));
+  assert.deepEqual(tokenLines(found, NAMES).filter((l) => /% full/.test(l)), ['Context: 40% full, low (measured)', 'Context of spring-engineer: 86% full, high (measured)', 'Context of the second one: 61% full, rising (measured)']);
+  assert.deepEqual(found.tokens.contexts.map((c) => c.id), ['a-0', 'a-7']);
+  assert.match(tokenLines(await panels(projectFolder(t, { metrics: metrics.slice(1) })), NAMES).join('\n'), /Context: not measured/, 'the figure of an agent is not the one of the session');
+});
+
+test('memory: the ids of the facts given to the session, each once; no record of any is not measured', async (t) => {
+  const given = (ids, session = 's-1') => ({ ts: before(3), kind: 'memory_recall', by: 'prompt', session, ids });
+  const facts = async (metrics) => memoryLines(await panels(projectFolder(t, { metrics })))[2];
+  assert.equal(await facts([given(['fact-0002', 'fact-0001']), given(['fact-0001', 'MARKER with words', { a: 1 }]), given(['fact-0009'], 'another')]), 'Facts given to this session: fact-0002, fact-0001');
+  assert.equal(await facts([given(['fact-0009'], 'another')]), 'Facts given to this session: none');
+  assert.equal(await facts([]), 'Facts given to this session: not measured');
+});
+
 test('tokens: a budget that the end of the session found passed is said with its basis', async (t) => {
   const metrics = [{ ts: before(1), kind: 'session_end', session: 's-1', budgetWarnings: [{ budget: 'w1', scope: 'wave', used: 1200, limit: 1000, basis: 'estimated', note: 'MARKER' }] }];
   const said = tokenLines(await panels(projectFolder(t, { metrics })));

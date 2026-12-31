@@ -101,7 +101,7 @@ function showPanels({ chosen, floors }) {
   if (!one) return;
   const names = new Map(one.rooms.flatMap((r) => r.desks.map((d) => [d.id, d.name])));
   say(at('gates'), gateLines(one.panels, names).map((text, i) => ({ text, href: one.panels.gates[i]?.page })));
-  say(at('tokens'), tokenLines(one.panels).map((text) => ({ text })));
+  say(at('tokens'), tokenLines(one.panels, names).map((text) => ({ text })));
   say(at('memory'), memoryLines(one.panels).map((text) => ({ text })));
   const [from, to] = spanOf(eventsOf(chosen));
   if (moment === null) at('moment').value = at('moment').max;

@@ -74,9 +74,11 @@ For one session, both also show what Emberdoor wrote in the project:
 
 - **Gates**: which one stopped or asked, whom, and the page that explains it. Never the command, the path or the reason.
 - **Tokens and context**: *measured* or *estimated*; the cost only with your own price list, otherwise `UNPRICED`.
-  How full the context is, is known only while `emberdoor statusline` is in use. A token budget that was found passed
+  How full the context of the session is, is known only while `emberdoor statusline` is in use. The one of each agent is shown
+  when the project's record holds it. A token budget that was found passed
   at the end of the session is said too.
-- **Memory and handoffs**: how many lessons and signals wait, and each handoff with its state.
+- **Memory and handoffs**: how many lessons and signals wait, the ids of the facts that Emberdoor put before the prompts of the
+  session, and each handoff with its state. Facts that an agent looked up by itself are not counted here.
 
 What nobody measured is shown as *not measured*, never as 0.
 

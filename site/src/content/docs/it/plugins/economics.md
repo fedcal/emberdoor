@@ -165,7 +165,7 @@ che un progetto è ammissibile e non invia mai nulla a una banca o a chi finanzi
 
 `ai-cost-controller` e `ai-spend-report` leggono ciò che `emberdoor-core` registra in
 `.emberdoor/metrics/events.jsonl`. Il kernel accoda una riga per evento, con questi tipi:
-`memory_search`, `memory_write`, `blackboard_write`, `contract_valid`, `contract_violation`,
+`memory_search`, `memory_recall`, `context_pressure`, `memory_write`, `blackboard_write`, `contract_valid`, `contract_violation`,
 `gate_blocked`, `gate_escalated`, `gate_override_used`, `subagent_return`, `strike_trace`,
 `model_switch`, `usage` e `session_end`. Lo strumento MCP `token_report` e `emberdoor.mjs tokens` li
 riassumono; `emberdoor usage ingest <file>` aggiunge conteggi misurati (il tipo `usage`).

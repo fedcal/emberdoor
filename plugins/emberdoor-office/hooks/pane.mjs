@@ -135,7 +135,7 @@ export const register = (on) => {
       picture,
       ...block('Who is here', desks.map((d) => `${SIGNS[d.pose].mark} ${d.name} (${d.room}) ${saidOf(d, SIGNS[d.pose].word)}${d.tool ? `, ${d.tool}` : ''}, ${d.time}`)),
       ...(desks.some((d) => d.asked) ? [line(ASKED_NOTE, { dimColor: true })] : []),
-      ...block('Gates', gateLines(panels, names)), ...block('Tokens and context', tokenLines(panels)), ...block('Memory and handoffs', memoryLines(panels)),
+      ...block('Gates', gateLines(panels, names)), ...block('Tokens and context', tokenLines(panels, names)), ...block('Memory and handoffs', memoryLines(panels)),
       foot);
   });
 };

@@ -20,9 +20,9 @@ function matchingRunbooks(root, prompt) {
   });
 }
 
-/** The text injected before `prompt` in the project at `root`, or '' when the hook stays silent. */
-export function recallText(root, prompt, cfg) {
-  if (prompt.length < MIN_PROMPT_CHARS) return '';
+/** The text injected before `prompt` in the project at `root`, '' when the hook stays silent, and the ids of the facts in it. */
+export function recallFor(root, prompt, cfg) {
+  if (prompt.length < MIN_PROMPT_CHARS) return { text: '', ids: [] };
   // The hook's own threshold, `memoryRetrieval.promptMinScore` (default 3), not `minScore` (default
   // 1), which belongs to the memory_search tool and is already on disk in most projects (#163).
   const facts = searchFacts(root, contentWords(prompt), { limit: Math.min(MAX_FACTS, cfg.memoryRetrieval.maxFacts), minScore: cfg.memoryRetrieval.promptMinScore, strict: true });
@@ -36,5 +36,7 @@ export function recallText(root, prompt, cfg) {
     '', '## Runbook applies',
     ...books.map((b) => `- \`${b.slug}\` — ${b.title}. Follow it; do not improvise an alternative path.`),
   ] : [];
-  return [...factLines, ...bookLines].join('\n');
+  return { text: [...factLines, ...bookLines].join('\n'), ids: facts.map((f) => String(f.id)) };
 }
+
+export const recallText = (root, prompt, cfg) => recallFor(root, prompt, cfg).text;

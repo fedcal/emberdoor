@@ -82,7 +82,7 @@ export function lineOf(parts, width = WIDTH) {
 function remember(root, input, events) {
   const percent = percentOf(input);
   if (percent === null || typeof input?.session_id !== 'string' || !fs.existsSync(paths(root).base)) return;
-  const before = events.findLast((e) => e.kind === 'context_pressure' && e.session === input.session_id);
+  const before = events.findLast((e) => e.kind === 'context_pressure' && e.session === input.session_id && e.agentId === undefined);
   if (before?.percent !== percent) recordMetric(root, { kind: 'context_pressure', session: input.session_id, percent });
 }
 

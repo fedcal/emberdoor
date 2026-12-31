@@ -76,9 +76,11 @@ Per una sessione, entrambi mostrano anche ciò che Emberdoor ha scritto nel prog
 
 - **I gate**: quale ha fermato o chiesto, a chi, e la pagina che lo spiega. Mai il comando, il percorso o il motivo.
 - **Token e contesto**: *measured* (misurati) o *estimated* (stimati); il costo solo con il tuo listino, altrimenti
-  `UNPRICED`. Quanto è pieno il contesto si sa solo mentre `emberdoor statusline` è in uso. È indicato
+  `UNPRICED`. Quanto è pieno il contesto della sessione si sa solo mentre `emberdoor statusline` è in uso. Quello di
+  ogni agente appare quando è nel registro del progetto. È indicato
   anche un budget di token che a fine sessione risulta superato.
-- **Memoria e passaggi di consegne**: quante lezioni e quanti segnali aspettano, e lo stato di ogni passaggio.
+- **Memoria e passaggi di consegne**: quante lezioni e quanti segnali aspettano, gli id dei fatti che Emberdoor ha messo davanti
+  alle richieste della sessione, e lo stato di ogni passaggio. I fatti che un agente ha cercato da solo non sono compresi.
 
 Ciò che nessuno ha misurato appare come *not measured*, mai come 0.
 

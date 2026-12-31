@@ -4,13 +4,13 @@
  * user just asked, and flags a runbook when the prompt matches its trigger.
  * Budget: 30s timeout, so this stays keyword-based and offline.
  */
-import { readHookInput, projectRoot, config, emit, noOpinion, emberdoorInitialised, paths } from '../lib/emberdoor.mjs';
+import { readHookInput, projectRoot, config, emit, noOpinion, emberdoorInitialised, paths, recordMetric } from '../lib/emberdoor.mjs';
 import { extractCorrections, recordCorrections } from '../lib/corrections.mjs';
 import { keyStatus } from '../lib/corrections-key.mjs';
 import { mayBecomeRule } from '../lib/harmless.mjs';
 import { notRefused, promoteRepeated } from '../lib/learning.mjs';
 import path from 'node:path';
-import { MIN_PROMPT_CHARS, recallText } from '../lib/prompt-recall.mjs';
+import { MIN_PROMPT_CHARS, recallFor } from '../lib/prompt-recall.mjs';
 
 const input = await readHookInput();
 // UserPromptSubmit delivers the text as `prompt`; `user_prompt` was never populated,
@@ -39,7 +39,9 @@ if (emberdoorInitialised(root)) {
   try { if (kept) rules = promoteRepeated(root, cfg.learning.correctionSessions); } catch (e) { stuck = `Emberdoor could not turn a repeated correction into a rule: ${e.message}. It still waits in \`emberdoor memory candidates\`.`; }
 }
 const factsDir = `${path.relative(root, paths(root).memory).split(path.sep).join('/')}/facts`;
-const text = recallText(root, prompt, cfg);
+const { text, ids } = recallFor(root, prompt, cfg);
+// Ids only: which facts were put in, never the prompt they answered.
+if (ids.length && emberdoorInitialised(root)) recordMetric(root, { kind: 'memory_recall', by: 'prompt', session: input.session_id, ids: ids.filter((id) => /^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$/.test(id)) });
 if (!text && !rules.length && !stuck) noOpinion();
 
 const out = text ? [text] : [];

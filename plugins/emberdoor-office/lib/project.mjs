@@ -14,7 +14,6 @@ import { STATE_DIRS } from './names.mjs';
 const GATES = ['gate_blocked', 'gate_escalated', 'gate_override_used', 'gate_not_verified', 'subagent_return'];
 const COUNTS = ['input', 'output', 'cacheRead', 'cacheCreation'];
 const STATUSES = ['complete', 'partial', 'awaiting-reply', 'blocked', 'in-progress'];
-const TIERS = ['context_pressure'];
 const SCOPES = ['wave', 'workflow'];
 const BASES = ['measured', 'estimated'];
 const PRICES = { input: 'inputPerMTok', output: 'outputPerMTok', cacheRead: 'cacheReadPerMTok', cacheCreation: 'cacheWritePerMTok' };
@@ -46,10 +45,13 @@ export function readMetric(raw) {
     const passed = passedIn(raw.budgetWarnings);
     return passed.length === 0 ? null : { what: 'budget', ts, session: known(raw.session), passed };
   }
-  if (TIERS.includes(raw.kind)) {
+  if (raw.kind === 'context_pressure') {
     const percent = count(raw.percent);
-    return percent === null || percent > 100 ? null : { what: 'context', ts, session: known(raw.session), percent };
+    // The figure of an agent whose id cannot be shown is left out: without the id it would pass for the one of the session.
+    if (percent === null || percent > 100 || (raw.agentId !== undefined && !known(raw.agentId))) return null;
+    return { what: 'context', ts, session: known(raw.session), percent, agentId: raw.agentId ?? null, agentType: known(raw.agent) };
   }
+  if (raw.kind === 'memory_recall') return { what: 'facts', ts, session: known(raw.session), ids: (Array.isArray(raw.ids) ? raw.ids : []).filter(isName) };
   return null;
 }
 
