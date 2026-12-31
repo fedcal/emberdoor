@@ -62,7 +62,10 @@ export async function buildWindow(on = ON) {
     resolve: { alias: { 'react-native': 'react-native-web' } },
     transform: { define: { 'process.env.NODE_ENV': '"production"' } },
   });
-  const { output } = await bundle.write({ file: path.join(WINDOW, 'app.js'), format: 'esm', minify: true, codeSplitting: false });
+  const { output } = await bundle.write({ file: path.join(WINDOW, 'app.js'), format: 'esm', minify: true, codeSplitting: false,
+    // Marks for a bundler, which mean nothing once it has run: thousands of them. The licences stay.
+    comments: { annotation: false },
+  });
   await bundle.close();
   if (output.length !== 1) throw new Error(`expected one file, got ${output.length}`);
   const unwanted = leftInside(src, output[0].modules, on, idsOf(SWITCHED));

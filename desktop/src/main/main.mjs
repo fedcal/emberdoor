@@ -119,7 +119,7 @@ async function start() {
   const ending = checking ? null : createEnding(path.join(app.getPath('userData'), 'running'));
   const before = ending?.begun();
   if (ending) watchEnding({ ending, app, process, say: (line) => console.error(line) });
-  if (before) await log.note({ operation: 'last-run', outcome: 'failed', reason: before.reason }).catch(() => {});
+  if (before) await log.note({ operation: 'last-run', outcome: 'failed', reason: before.reason, at: before.at }).catch(() => {});
   const settings = createSettings(store, app.getLocale());
   await settings.load();
   const translate = () => translator(settings.get().language);

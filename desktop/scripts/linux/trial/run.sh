@@ -5,7 +5,8 @@
 #
 # It works on what is committed. With DEB=<file.deb> nothing is built: that very file is installed and tried.
 # Only the output folder is mounted: no login, no home, no Docker socket.
-# The sandbox of the app stays on: seccomp.json is Docker's default profile plus the calls Chromium, and the image loader of GTK (bwrap), need.
+# The sandbox of the app stays on: seccomp.json is Docker's default profile plus the calls Chromium, and the image loader of GTK (bwrap), need
+# (where it comes from and what was changed: seccomp.NOTICE).
 # systempaths=unconfined lets bwrap mount /proc. No capability is added. Where the computer under Docker has
 # AppArmor, its profile for containers refuses the same mounts and is left out too: so this proves nothing of AppArmor.
 # Never --privileged, never --no-sandbox. It does not prove what a real desktop, or a person, would have to.

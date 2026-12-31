@@ -15,7 +15,8 @@ export function createLog(store, { now = () => new Date().toISOString() } = {}) 
 
   return {
     read,
-    note: ({ operation, outcome, reason }) => inTurn(async () => records.save(undefined, [...await read(), { at: now(), operation, outcome, reason }].slice(-KEPT))),
+    /** `at` is given only for what happened before this run. */
+    note: ({ operation, outcome, reason, at }) => inTurn(async () => records.save(undefined, [...await read(), { at: at ?? now(), operation, outcome, reason }].slice(-KEPT))),
     clear: () => inTurn(() => store.remove('log')),
   };
 }

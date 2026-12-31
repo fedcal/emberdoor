@@ -61,6 +61,7 @@ export async function proveDialogs(s) {
     const [title, size, cancel, write] = words.write;
     const asked = await until(s, title);
     assert.deepEqual(asked, question(title, `${file}\n\n${size}`, [cancel, write]));
+    await idle(page);
     assert.equal(await readFile(file, 'utf8'), hand, `${language}: "${cancel}" leaves every byte`);
     assert.deepEqual(await readdir(path.dirname(file)), [path.basename(file)], 'and nothing beside the file');
     await page.locator('#close-review').click();
@@ -70,10 +71,14 @@ export async function proveDialogs(s) {
     for (const decision of ['approve', 'reject']) {
       await page.locator(`[data-promotion=promo-3] [data-decision=${decision}]`).click();
       assert.deepEqual(await until(s, words[decision][0]), question(words[decision][0], words.decision('Bianca Neri'), [cancel, words[decision][1]]));
+      await idle(page);
       assert.equal(await page.locator('[data-promotion=promo-3]').getAttribute('data-status'), 'waiting', `${language}: "${cancel}" decides nothing`);
     }
   }
 }
+
+/** Until nothing that the page asked for is going on: the question is out before the answer is back, and a press made meanwhile is told to wait. */
+const idle = (page) => page.locator('#page:not([aria-busy="true"])').waitFor();
 
 /** What was asked, once it is the question with this title. */
 async function until(s, title) {

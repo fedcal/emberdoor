@@ -17,10 +17,26 @@ rm -r "$HOME/.config/dev.federicocalo.emberdoor"
 git init -q "$HOME/prova-emberdoor"
 emberdoor > /tmp/pages.log 2>&1 & pid=$!
 sleep 10
-k 416 364 4; shot 06-chooser; k 323 122 1; k 1152 837 8; shot 06-project
+# The clicks are by position: a check of its own says that each one found what it was for.
+config=$HOME/.config/dev.federicocalo.emberdoor
+chooser() { xdotool search --onlyvisible --name '^Open a project folder$' > /dev/null 2>&1; }
+# The app notes what it did: it looks at the programs of a project only once one is open.
+opened() { grep -q '"project.inspect"' "$config/log.json" 2>/dev/null; }
+evidence() {
+  cp /tmp/pages.log /out/pages.log
+  cp "$config/running" /out/running.txt 2>/dev/null
+  cp "$config/log.json" /out/log.json 2>/dev/null
+  find "$config" "$HOME" -maxdepth 4 \( -name '*.dmp' -o -name 'core' -o -name 'core.*' \) -type f -exec cp {} /out/ \; 2>/dev/null
+}
+ulimit -c unlimited
+k 416 364 4; shot 06-chooser
+check 'the folder chooser is on the screen' chooser
+k 323 122 1; k 1152 837 8; shot 06-project
 check 'the app is still running after the folder chooser' running
-cp /tmp/pages.log /out/pages.log
-running || { echo 'what the app and GTK wrote:'; tail -30 /tmp/pages.log; echo 'the pages after this one are not measured'; return 0; }
+check 'the folder chooser is gone' bash -c '! xdotool search --onlyvisible --name "^Open a project folder$" > /dev/null 2>&1'
+check 'the project really opened' opened
+evidence
+running || { evidence; echo 'what the app and GTK wrote:'; tail -30 /tmp/pages.log; echo 'the pages after this one are not measured'; return 0; }
 k 391 398 45; wheel 5 8; shot 07-checks
 check '7. the checks leave no file in the folder' test -z "$(git -C "$HOME/prova-emberdoor" status --porcelain)"
 k 90 514 8; shot 07-plugins
@@ -31,7 +47,9 @@ text app; xdotool key Tab; text .; xdotool key Tab; text node; sleep 1
 wheel 5 60; k 384 734 4; shot 09-difference
 check '9. showing the difference writes nothing' test -z "$(git -C "$HOME/prova-emberdoor" status --porcelain)"
 k 575 644 3; wheel 5 60; k 384 734 4; k 382 644 4; shot 10-question; k 777 566 4; shot 10-written
-k 116 468 3; k 590 428 1; text x; wmctrl -c ' - Emberdoor'; sleep 3; shot 10-close; k 483 490 2
+k 116 468 3; k 590 456 1; text x; wmctrl -c ' - Emberdoor'; sleep 3; shot 10-close; k 483 490 2
+evidence
+check '10. the file was written in the project' test -n "$(git -C "$HOME/prova-emberdoor" status --porcelain)"
 check '10. closing with a change unsaved asks, and going back keeps it open' running
 k 83 376 4; k 402 378 8; shot 11-github
 k 85 284 3; wheel 5 40; k 445 505 5; shot 12-claude
@@ -40,7 +58,8 @@ k 94 602 3; wheel 4 40; k 638 355 3; shot 05-dark; wmctrl -c ' - Emberdoor'; sle
 # The form still holds the unsaved letter: the question comes again.
 if xdotool search --name 'Close without saving' > /dev/null; then k 794 490 3; fi
 check '5. the window closes' bash -c "! kill -0 $pid 2>/dev/null"
-cp /tmp/pages.log /out/pages.log
+evidence
+check 'a closed app leaves no mark of a run that did not end' test ! -e "$config/running"
 emberdoor > /tmp/pages.log 2>&1 & pid=$!
 sleep 10; shot 05-reopened
 k 111 334 3; wheel 5 4; k 392 423 3; shot 08-guide
