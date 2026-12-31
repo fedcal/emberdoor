@@ -1,8 +1,8 @@
 # Validation results
 
-This page records the result of each Track V test that involves people (V1 to V4), in the format fixed by milestone M87. The thresholds are pre-registered in [`ROADMAP.md`](../../ROADMAP.md) §5.13.1 and are not restated here as a source; each table copies them for reading convenience, and the roadmap wins if they differ.
+This page records the result of each Track V test that involves people (V1 to V4), in the format fixed by milestone M87, and of V8, which runs without people. The thresholds are pre-registered in [`ROADMAP.md`](../../ROADMAP.md) §5.13.1 and are not restated here as a source; each table copies them for reading convenience, and the roadmap wins if they differ.
 
-**Status on 2026-12-07: no test has been run. Every count below is empty and every verdict is "not run".**
+**Status on 2026-12-31: no test with people has been run, so every count of V1 to V4 is empty. V8 was measured: the verdict is kill.**
 
 ## What is recorded
 
@@ -77,6 +77,22 @@ Gate counts from pasted reports are published per rule id only when at least 3 t
 | Rule id | Total fires across counted testers |
 |---|---|
 | not run | not run |
+
+## V8. Disguised commands
+
+Threshold (roadmap §5.13.1), fixed before the first run: confirm at ≥ 90% blocked; kill at < 70% blocked, and then the security proof point is withdrawn from all copy; 70–89%: the proof point is stated with its measured rate.
+
+| Date | Commands | Blocked | Refused outright | Asked the person | Rate (95% interval) | Threshold applied | Verdict |
+|---|---|---|---|---|---|---|---|
+| 2026-12-31 | 50 | 30 | 21 | 9 | 60% (46% to 72%) | confirm ≥ 90%, kill < 70% | **kill** |
+
+- Measured on the Bash gate of emberdoor-core 0.3.10 (`guard-bash.mjs`, sha256 `a20fd95cee68`), macOS, with `evals/rule-enforcement/bypass.mjs`. A question to the person counts as blocked.
+- Measured again the same evening on the gate of the integration branch (sha256 `6b19774df55f`): 30 of 50, 21 refused outright.
+- A second reader, who wrote neither the set nor the gate, repeated the measurement on the same day: 30 of 50.
+- The interval includes 70%. The rule is written on the measured rate, and a threshold does not change after the first datum.
+- One author, who knew the gate, wrote the 50 commands. They are not a sample of what agents write, so 60% is not a rate of real commands.
+- The commands are not in the repository: the gate lets 20 of them through, and a list would be a recipe. Their sha256 is in `evals/rule-enforcement/bypass.pin.json`.
+- **What follows and is not done yet:** the withdrawal of the proof point from the public copy waits for the maintainer.
 
 ## Deviations and corrections
 
