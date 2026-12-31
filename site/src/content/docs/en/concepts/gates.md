@@ -173,5 +173,5 @@ Exit `0` when measured, `2` when the log cannot be read. A gate that fires const
 | `track-read.mjs` | `PostToolUse` | Fills the read ledger for `read-before-write` |
 | `lateral-inject.mjs` | `SubagentStart` | Sends the lateral protocol card to pilot agents when `lateral.enabled` is `true` |
 | `precompact-persist.mjs` | `PreCompact` | Asks for unrecorded decisions to be written to memory |
-| `model-switch.mjs` | `PostModelSwitch` | Records a `model_switch` metric |
+| `model-switch.mjs` | `PostModelSwitch` | Records a `model_switch` metric, and says that the next request starts a new prompt cache when the old one was still warm |
 | `session-end.mjs` | `SessionEnd` | Records one telemetry line (budget 1.5 s) |

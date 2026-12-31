@@ -58,6 +58,7 @@ import { recordsCommand } from '../lib/records-cli.mjs';
 import { transcriptCommand } from '../lib/diagnose-session.mjs';
 import { benchCommand } from '../lib/bench-hooks.mjs';
 import { scanCommand } from '../lib/scan/cli.mjs';
+import { verifyReleaseCommand } from '../lib/release-anchor.mjs';
 import { inventoryCommand, inventoryCheck } from '../lib/inventory/cli.mjs';
 import { impactCommand } from '../lib/change-impact.mjs';
 import { runPluginCommand } from '../lib/plugin-commands.mjs';
@@ -224,7 +225,10 @@ function nodeRuntimeCheck() {
   };
 }
 
-async function doctor() {
+async function doctor(args = []) {
+  // One scanner, two ways in (M96, D80): what follows `--security` is what `emberdoor scan` takes.
+  if (args[0] === '--verify-release') { process.exitCode = verifyReleaseCommand(args.slice(1)); return; }
+  if (args[0] === '--security') { process.exitCode = scanCommand(args.slice(1), { root: ROOT }); return; }
   const checks = [];
   const add = (ok, label, detail = '') => checks.push({ status: ok ? 'ok' : 'fail', label, detail });
 
@@ -1139,7 +1143,10 @@ function help() {
 
   emberdoor init                  create or repair .emberdoor state in this project
   emberdoor doctor                check state, memory, runbooks, artifacts, hook integrity,
-                                MCP health and coexistence (exit 0 ok, 1 failed, 2 could-not-measure)
+                                MCP health and coexistence (exit 0 ok, 1 failed, 2 could-not-measure);
+                                --security runs \`emberdoor scan\`, with the same options and result;
+                                --verify-release compares the hook files with the attested list of
+                                the release (needs gh and the network; exit 0 the same, 1 not, 2 no anchor)
   emberdoor memory index          rebuild the memory index
   emberdoor memory search <q>     search stored facts
   emberdoor memory candidates     list pending correction candidates (not memory)
@@ -1156,7 +1163,7 @@ function help() {
                                 registry and its work class (exit 0 clean, 1 findings, 2 could-not-measure)
                                 [--agents <dir>]... [--registry <file>] [--classes <file>] [--scales <file>]
                                 [--today YYYY-MM-DD] [--json]
-  emberdoor records check         say where the chained records (actions, decisions, approvals, named files) no longer match [seal|anchor]
+  emberdoor records check         say where the chained records (actions, decisions, approvals, named files) no longer match [seal|anchor|sign]
   emberdoor gates report          count blocked, escalated and overridden gate events per built-in gate id
   emberdoor bench hooks [--n 50] [--out f [--force]]  time every hook, print p50/p95/max (measured and published, no budget)
   emberdoor bench compare <a> <b>   exit 1 when a hook's p95 grew past the threshold (local tool, not a CI gate)

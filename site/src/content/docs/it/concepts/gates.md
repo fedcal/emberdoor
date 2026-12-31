@@ -178,5 +178,5 @@ Exit `0` se misurato, `2` se il registro non è leggibile. Un gate che scatta di
 | `track-read.mjs` | `PostToolUse` | Riempie il registro di lettura per `read-before-write` |
 | `lateral-inject.mjs` | `SubagentStart` | Invia la scheda del protocollo laterale agli agenti pilota se `lateral.enabled` è `true` |
 | `precompact-persist.mjs` | `PreCompact` | Chiede di scrivere in memoria le decisioni non registrate |
-| `model-switch.mjs` | `PostModelSwitch` | Registra una metrica `model_switch` |
+| `model-switch.mjs` | `PostModelSwitch` | Registra una metrica `model_switch` e, se la cache era ancora calda, avvisa che la prossima richiesta parte senza |
 | `session-end.mjs` | `SessionEnd` | Registra una riga di telemetria (budget 1,5 s) |

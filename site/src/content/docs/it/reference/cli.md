@@ -177,7 +177,14 @@ quella potrebbe arrivare con il progetto.
 
 ## `emberdoor doctor`
 
-Nessun argomento. Legge e riferisce: non crea e non cambia nessun file o cartella del progetto.
+Senza argomenti esegue i controlli qui sotto. Due opzioni eseguono invece altro:
+
+- `--security` è [`emberdoor scan`](#emberdoor-scan), con le stesse opzioni e gli stessi codici di uscita.
+- `--verify-release [--json]` confronta i file degli hook con l'elenco attestato dal rilascio: uscita 0 tutti
+  come rilasciati, 1 un file è diverso, manca o è stato aggiunto, 2 l'elenco non è stato scaricato, attestato o
+  letto. Richiede `gh` e la rete. Vedi [che cosa la provenienza non dimostra](/it/start/limits/#che-cosa-la-provenienza-non-dimostra).
+
+Legge e riferisce: non crea e non cambia nessun file o cartella del progetto.
 
 Esegue i controlli sullo stato (directory, `config.json`, tipi delle impostazioni, livello di enforcement, fatti, budget dell'indice, titoli duplicati, motivazioni, rollback dei runbook, override scaduti, artefatti della blackboard), poi i controlli che guardano fuori da `.emberdoor`: il runtime `node` nel PATH (stampato per primo), integrità degli hook, salute dei server MCP, livelli dei connettori, coesistenza degli hook, file di regole, righe della scala e righe delle classi di modello. Stampa una riga per controllo. Ogni riga ha il prefisso `  ok  `, ` FAIL `, ` CNM  ` (non misurabile) oppure ` note `. Un controllo fallito aggiunge una seconda riga rientrata con il dettaglio. L'insieme esatto e le parole sono nell'esecuzione catturata qui sotto; il numero di righe dipende da quanti server MCP e override di modello l'installazione dichiara.
 
@@ -282,7 +289,8 @@ Uscita 0 significa che non è stato trovato alcuno schema noto e che nulla di in
 letto, non che l'albero sia sicuro; 1 indica un rilievo pari o superiore alla soglia, 2 non misurabile: qualcosa è stato
 saltato o è illeggibile, non c'era nulla da analizzare, oppure il comando non è potuto girare, compreso un
 errore d'uso. I file di decisioni del progetto analizzato valgono solo se indicati con `--config`,
-`--baseline` o `--suppressions`. Lo scanner è una prima parte (M96): non c'è `doctor --security`, la
+`--baseline` o `--suppressions`. `emberdoor doctor --security` esegue lo stesso scanner con le stesse opzioni.
+Lo scanner è una prima parte (M96): la
 convalida del SARIF con lo schema non è provata nei test, non è mai girato su Windows e il criterio sui
 codici di uscita attende una revisione indipendente. Vedi [Analizza la configurazione del tuo agente](/it/how-to/scan-agent-surface/).
 

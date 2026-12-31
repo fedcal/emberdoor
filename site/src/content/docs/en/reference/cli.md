@@ -184,7 +184,14 @@ There is no setting that allows the link, because a project could carry that set
 
 ## `emberdoor doctor`
 
-No arguments. It reads and reports: no file or folder of the project is created or changed.
+With no argument it runs the checks below. Two options run something else instead:
+
+- `--security` is [`emberdoor scan`](#emberdoor-scan), with the same options and exit codes.
+- `--verify-release [--json]` compares the hook files with the list attested by the release: exit 0 all as
+  released, 1 a file differs, is missing or was added, 2 the list could not be fetched, attested or read. It needs
+  `gh` and the network. See [what provenance does not show](/en/start/limits/#what-provenance-does-not-show).
+
+It reads and reports: no file or folder of the project is created or changed.
 
 Runs the state checks (directory, `config.json`, setting types, enforcement level, facts, index budget, duplicate titles, reasoning, runbook rollback, expired overrides, blackboard artifacts), then the checks that look outside `.emberdoor`: the `node` runtime on PATH (printed first), hook integrity, MCP server health, connector tiers, hook coexistence, rule files, the scale lines and the model-class lines. It prints one line per check. Each line is prefixed `  ok  `, ` FAIL `, ` CNM  ` (could not measure) or ` note `. A failing check adds an indented second line with the detail. The exact set and wording are in the captured run below; the number of lines depends on how many MCP servers and model overrides the installation declares.
 
@@ -287,7 +294,7 @@ a `finding.v1` with its rule id, fingerprint, layer and source kind.
 Exit 0 says no known pattern was found and nothing met was left unread, not that the tree is safe; 1 is a finding at or above the threshold, 2 could not measure: something was skipped or
 unreadable, nothing to scan was found, or the command could not run, a usage error included. Decision
 files of the scanned project apply only when named with `--config`, `--baseline` or `--suppressions`.
-The scanner is a first slice (M96): no `doctor --security`, no tested SARIF schema validation, no run on
+`emberdoor doctor --security` runs the same scanner with the same options. It is a first slice (M96): no tested SARIF schema validation, no run on
 Windows, and its exit-code box awaits an independent review. See [Scan your agent configuration](/en/how-to/scan-agent-surface/).
 
 ## `emberdoor inventory`

@@ -3,6 +3,7 @@ import { parseFrontmatter } from '../emberdoor.mjs';
 import { matchContent, lineAt } from './content.mjs';
 import { scanSecrets } from './secrets-scan.mjs';
 import { LINE_CHARS } from './read-shell.mjs';
+import { injectsRemote } from './agent-text.mjs';
 
 const MAX_PARTS = 200;
 
@@ -83,11 +84,13 @@ function injected(ctx, text, at) {
     line += lineAt(text.slice(from, m.index), m.index - from) - 1;
     from = m.index;
     ctx.add('asset-injected-command', at, { line, key: m[1], content: text });
+    if (injectsRemote(m[1])) ctx.add('instruction-remote-source', at, { line, key: m[1], content: text, detail: 'fetched when it loads' });
     matchContent(ctx, m[1], 'command', at, { offset: line - 1, label: 'runs at load', content: text });
   }
   const blocks = injectedBlocks(text);
   if (!blocks.length) return;
   ctx.add('asset-injected-command', at, { line: blocks[0][1] - 1, key: '```!', content: text });
+  for (const [command, line] of blocks) if (injectsRemote(command)) ctx.add('instruction-remote-source', at, { line, key: command, content: text, detail: 'fetched when it loads' });
   matchContent(ctx, blocks.map(([l]) => l).join('\n'), 'command', at, { offset: blocks[0][1] - 1, label: 'runs at load', content: text });
 }
 
