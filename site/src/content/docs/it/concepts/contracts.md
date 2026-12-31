@@ -156,7 +156,7 @@ posizione in un array.
 | `#/options: needs at least 2 items` | L'array `options` | Violazione di `minItems` — per `adr.v1` è la regola delle due opzioni |
 | `#/evidence/0: missing required property "ref"` | Il **primo** elemento di `evidence` | Gli indici degli array partono da zero |
 | `#/evidence/2/kind: must be one of ["file","command","url","standard","measurement"]` | Il `kind` della terza evidenza | Gli oggetti annidati annidano il puntatore |
-| `#/date: is not a valid date` | Il campo `date` | `format: date` vuole `YYYY-MM-DD` |
+| `#/date: is not a valid date: "2027-02-30"` | Il campo `date` | `format: date` vuole `YYYY-MM-DD` e un giorno del calendario. `date-time` rifiuta gli stessi giorni |
 | `#/probability: above maximum 1` | Il campo `probability` | Un limite numerico |
 | `#/schema: must equal "finding.v1"` | Il campo `schema` | L'artefatto dichiara un contratto diverso da quello contro cui viene verificato |
 

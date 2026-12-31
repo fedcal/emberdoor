@@ -15,6 +15,7 @@ import path from 'node:path';
 import { args, createCheck, doubtfulFigures } from '../lib/check.mjs';
 import { startedDirectly } from '../lib/entry.mjs';
 import { loadKernel, readRegister } from '../lib/kernel.mjs';
+import { isDay } from '../lib/plain-values.mjs';
 import { readPlan } from '../lib/plans.mjs';
 
 const LIMIT = 'A benefit that was met does not prove that the initiative caused it.';
@@ -41,8 +42,8 @@ async function main(argv) {
   const root = path.resolve(o.root ?? process.cwd());
   const kernel = await loadKernel();
   if (kernel.error) { check.unmeasured(kernel.error); return done(); }
+  if (o.on !== undefined && !isDay(o.on)) { check.unmeasured(`--on ${o.on} is not a day of the calendar, written YYYY-MM-DD`); return done(); }
   const now = o.on ? new Date(`${o.on}T12:00:00`) : new Date();
-  if (Number.isNaN(now.getTime())) { check.unmeasured('--on is not a date'); return done(); }
   const benefits = readRegister(kernel, 'benefits', { root, now });
   const results = readRegister(kernel, 'key-results', { root, now });
   check.register('benefits', benefits);

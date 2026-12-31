@@ -140,6 +140,11 @@ cannot lag the file. All plugins and the marketplace move in lockstep: one relea
   that no file holds. A refusal exits 2 and touches nothing. After a run that was cut short, the next one must still
   account for everything that run had moved, and the totals stay marked incomplete until it does.
   Wave and workflow names are not carried over: they stay in that folder.
+- **A day that does not exist, such as 30 February, is refused wherever a date is read** (#431). It was taken for a day
+  of the next month in artifacts checked against a contract (`date` and `date-time`), in the decisions of
+  `emberdoor scan`, in the approvals of connector tools, in the data files and records of the checks and in most
+  `--on`, `--today`, `--since` and `--until` options. The message names the field or the option and the value. **An
+  approval, a suppression or an artifact with such a day stops being valid**: write the day you meant.
 - For contributors (#419): every test run of this repository has a time limit, the queue for heavy commands never
   swallows an input and says what a stop left running, and `scripts/stuck-commands.mjs` reports a command that only repeats.
 - The checks of posts, images and videos in `emberdoor-marketing`, the checks of `emberdoor-games` and the document

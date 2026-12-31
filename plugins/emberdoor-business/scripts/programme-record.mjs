@@ -21,6 +21,7 @@ import { args, createCheck } from '../lib/check.mjs';
 import { startedDirectly } from '../lib/entry.mjs';
 import { loadKernel } from '../lib/kernel.mjs';
 import { commandsOf, readPlan } from '../lib/plans.mjs';
+import { isDay } from '../lib/plain-values.mjs';
 
 const ID = 'programme-checks';
 const LIMIT = 'It writes what it is told a command answered: it did not run it.';
@@ -83,7 +84,7 @@ async function main(argv) {
   const next = change(kept.rows, o, file, on);
   if (next.error) return refuse(next.error);
   const days = [on, o['export-on']].filter((v) => v !== undefined);
-  for (const v of days) if (!/^\d{4}-\d{2}-\d{2}$/.test(v) || new Date(`${v}T00:00:00Z`).toJSON()?.slice(0, 10) !== v || v > on || v > today) return refuse(`${v} is not a day up to today`);
+  for (const v of days) if (!isDay(v) || v > on || v > today) return refuse(`${v} is not a day up to today`);
   if (o.reported !== undefined && !d.fields.reported.values.includes(o.reported)) return refuse(`--reported is one of ${d.fields.reported.values.join(', ')}`);
 
   const to = place.file ?? path.join(kernel.paths(root).base, 'registers', `${ID}.json`);

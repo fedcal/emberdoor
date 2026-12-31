@@ -7,16 +7,16 @@
 import path from 'node:path';
 import { lowest } from '../lib/floor.mjs';
 import { finish, parseArgs } from '../lib/check-program.mjs';
+import { isDay } from '../lib/plain-values.mjs';
 import { isFile, isObject, readJson, salesConfig } from '../lib/report.mjs';
 import { startedDirectly } from '../lib/entry.mjs';
 import { stateBase, stateName } from '../lib/state-folders.mjs';
 
 const BOUNDARY = 'Boundary: this compares the offers you recorded with the floor you set, before rounding, taxes and shipping. It does not say an offer is lawful, and it knows nothing about offers missing from the register.';
-const DAY = /^\d{4}-\d{2}-\d{2}$/;
 const amount = (v) => typeof v === 'number' && Number.isFinite(v) && v >= 0;
 const usableOffer = (o) => isObject(o) && typeof o.id === 'string' && Array.isArray(o.products) && ['percent', 'amount'].includes(o.kind)
   && amount(o.value) && (o.kind === 'percent' ? o.value <= 100 : typeof o.currency === 'string')
-  && DAY.test(o.starts) && DAY.test(o.ends) && o.starts <= o.ends && ['draft', 'live', 'ended'].includes(o.state)
+  && isDay(o.starts) && isDay(o.ends) && o.starts <= o.ends && ['draft', 'live', 'ended'].includes(o.state)
   && (o.stacksWith === undefined || Array.isArray(o.stacksWith));
 const usablePrice = (p) => isObject(p) && typeof p.product === 'string' && typeof p.currency === 'string' && amount(p.price) && (p.floor === undefined || amount(p.floor));
 
@@ -33,7 +33,7 @@ export function run(argv, now = new Date()) {
   const on = args.on ?? `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
   const findings = [];
   const unmeasured = args.unknown.map((a) => `unknown argument ${a}`);
-  if (!DAY.test(on)) unmeasured.push(`--on must be YYYY-MM-DD, got ${on}`);
+  if (!isDay(on)) unmeasured.push(`--on must be a day of the calendar, YYYY-MM-DD, got ${on}`);
   const prices = rows(args.root, 'price-book', unmeasured);
   const offers = rows(args.root, 'promotions', unmeasured);
   if (!prices || !offers || unmeasured.length) return finish({ findings, unmeasured, boundary: BOUNDARY, checked: 0 }, args.json);

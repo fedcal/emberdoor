@@ -17,6 +17,7 @@
 
 import fs from 'node:fs';
 import path from 'node:path';
+import { isDay } from '../../../lib/plain-values.mjs';
 import { printJson, visibleLine } from '../../../lib/printable.mjs';
 import { stateBase, stateFiles, stateName } from './lib/state-folders.mjs';
 
@@ -32,12 +33,14 @@ if (!fs.existsSync(eventsFile)) {
   process.exit(2);
 }
 
+for (const key of ['since', 'until']) {
+  if (args[key] && !isDay(args[key])) {
+    process.stderr.write(`--${key} must be YYYY-MM-DD, a day of the calendar, not ${visibleLine(args[key])}\n`);
+    process.exit(2);
+  }
+}
 const since = args.since ? Date.parse(`${args.since}T00:00:00Z`) : -Infinity;
 const until = args.until ? Date.parse(`${args.until}T23:59:59Z`) : Infinity;
-if (Number.isNaN(since) || Number.isNaN(until)) {
-  process.stderr.write('--since/--until must be YYYY-MM-DD\n');
-  process.exit(2);
-}
 
 /* ------------------------------------------------------------------ parse */
 
@@ -199,7 +202,7 @@ const usageCost = Object.entries(acc.usage).map(([model, t]) => {
   const all = t.input + t.cacheRead + t.cacheCreation;
   return { model, ...t, cacheReadRatio: all ? round(t.cacheRead / all, 3) : null, basis: 'measured', cost, currency: cost === null ? null : pricing.data.currency || null };
 });
-const staleDays = pricing.ok && pricing.data.asOf && !Number.isNaN(Date.parse(pricing.data.asOf))
+const staleDays = pricing.ok && isDay(pricing.data.asOf)
   ? Math.floor((Date.now() - Date.parse(pricing.data.asOf)) / 864e5) : null;
 if (staleDays !== null && staleDays > 90) {
   pricing.warnings.push(`Prices are STALE: asOf ${pricing.data.asOf} is ${staleDays} days old (limit 90). Re-read the provider page before relying on any cost.`);
@@ -290,6 +293,7 @@ function loadPricing(projectRoot, explicit) {
       const data = JSON.parse(fs.readFileSync(abs, 'utf8'));
       const warnings = [];
       if (!data.asOf) warnings.push(`${abs} has no "asOf" date; staleness cannot be checked.`);
+      else if (!isDay(data.asOf)) warnings.push(`${abs}: "asOf" says ${data.asOf}, which is not a day of the calendar written YYYY-MM-DD; staleness cannot be checked.`);
       if (!data.source) warnings.push(`${abs} has no "source"; the origin of these prices is unverifiable.`);
       return { ok: true, path: abs, data, warnings };
     } catch (err) {

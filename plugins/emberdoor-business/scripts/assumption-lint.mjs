@@ -15,6 +15,7 @@ import path from 'node:path';
 import { args, createCheck, projectText, sameName } from '../lib/check.mjs';
 import { startedDirectly } from '../lib/entry.mjs';
 import { loadKernel, readRegister } from '../lib/kernel.mjs';
+import { isDay } from '../lib/plain-values.mjs';
 
 const LIMIT = 'It does not say that an assumption is true, or that none is missing.';
 const GRADES = ['A', 'B', 'C', 'D', 'E', 'UNKNOWN'];
@@ -36,8 +37,8 @@ async function main(argv) {
   const root = path.resolve(o.root ?? process.cwd());
   const kernel = await loadKernel();
   if (kernel.error) { check.unmeasured(kernel.error); return done(); }
+  if (o.on !== undefined && !isDay(o.on)) { check.unmeasured(`--on ${o.on} is not a day of the calendar, written YYYY-MM-DD`); return done(); }
   const now = o.on ? new Date(`${o.on}T12:00:00`) : new Date();
-  if (Number.isNaN(now.getTime())) { check.unmeasured('--on is not a date'); return done(); }
   const weak = kernel.config(root)?.business?.killCriterionGrades ?? ['D', 'E'];
   if (!Array.isArray(weak) || weak.some((g) => !GRADES.includes(g))) { check.unmeasured(`business.killCriterionGrades must be a list of ${GRADES.join(', ')}`); return done(); }
 

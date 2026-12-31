@@ -10,6 +10,7 @@
  */
 import { isName } from './office-event.mjs';
 import { STATE_DIRS } from './names.mjs';
+import { isDay } from './plain-values.mjs';
 
 const GATES = ['gate_blocked', 'gate_escalated', 'gate_override_used', 'gate_not_verified', 'subagent_return'];
 const COUNTS = ['input', 'output', 'cacheRead', 'cacheCreation'];
@@ -86,7 +87,7 @@ async function readBlackboard(reader, base) {
 function readPrices(doc) {
   if (!isObject(doc?.models) || typeof doc.currency !== 'string' || !/^[A-Z]{3}$/.test(doc.currency)) return null;
   const models = Object.entries(doc.models).filter(([name, p]) => isName(name) && isObject(p) && Object.values(PRICES).every((k) => count(p[k]) !== null) && Object.values(PRICES).some((k) => p[k] > 0));
-  return { currency: doc.currency, asOf: /^\d{4}-\d\d-\d\d$/.test(doc.asOf ?? '') ? doc.asOf : null, models: Object.fromEntries(models.map(([name, p]) => [name, Object.fromEntries(COUNTS.map((k) => [k, p[PRICES[k]]]))])) };
+  return { currency: doc.currency, asOf: isDay(doc.asOf) ? doc.asOf : null, models: Object.fromEntries(models.map(([name, p]) => [name, Object.fromEntries(COUNTS.map((k) => [k, p[PRICES[k]]]))])) };
 }
 
 const readBudgets = (config) => (isObject(config?.tokenBudgets) ? Object.keys(config.tokenBudgets).filter((k) => !k.startsWith('_')).length : 0);

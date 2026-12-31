@@ -10,6 +10,7 @@ import { fileURLToPath } from 'node:url';
 import { catalogueProblems } from '../lib/connectors.mjs';
 import { loadOutwardTools } from '../lib/outward-tools.mjs';
 import { oneLine } from '../lib/emberdoor.mjs';
+import { isDay } from '../lib/plain-values.mjs';
 
 const DATA = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'data');
 
@@ -17,6 +18,7 @@ function main(argv) {
   const value = (flag, fallback) => (argv.includes(flag) ? argv[argv.indexOf(flag) + 1] : fallback);
   const file = value('--catalogue', path.join(DATA, 'connectors.json'));
   const today = value('--today', new Date().toISOString().slice(0, 10));
+  if (!isDay(today)) throw new Error(`--today must be a day of the calendar, YYYY-MM-DD, not ${today}`);
   const { table, error } = loadOutwardTools(path.join(DATA, 'outward-tools.json'));
   if (error) throw new Error(error);
   const doc = JSON.parse(fs.readFileSync(file, 'utf8').replace(/^﻿/, ''));

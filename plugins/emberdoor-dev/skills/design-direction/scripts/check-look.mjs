@@ -19,6 +19,7 @@
 
 import { readFileSync } from 'node:fs';
 import process from 'node:process';
+import { isDay } from '../../../lib/plain-values.mjs';
 import { visibleLine } from '../../../lib/printable.mjs';
 import { buildThemes, isMain, resolve } from '../../design-tokens/scripts/check-token-contrast.mjs';
 import { parseRecord, readDay, readLanguages, readSmall } from './direction-record.mjs';
@@ -29,7 +30,8 @@ const SHIPPED = new URL('../data/look-rules.json', import.meta.url);
 const LONGEST_LIFE_DAYS = 366;
 const SHOWN = 3;
 
-const isDay = (v) => { try { return Boolean(readDay(v ?? '')); } catch { return false; } };
+/** What to add to a message about a day that is there and is not one. */
+const saying = (v) => (typeof v === 'string' && v && !isDay(v) ? ` (it says ${v})` : '');
 const says = (v) => typeof v === 'string' && v.trim().split(/\s+/).filter((w) => /\p{L}/u.test(w)).length >= 3;
 
 /** What one rule lacks, in words; an empty list when it is complete. */
@@ -40,9 +42,9 @@ export function faultsOf(rule, today) {
   if (!says(rule.sign)) faults.push('it does not say what the sign is');
   const sources = Array.isArray(rule.source) ? rule.source : [];
   if (sources.length === 0) faults.push('no source');
-  if (sources.some((s) => !/^https:\/\/\S{4,500}$/.test(s?.url ?? '') || !s.title || !isDay(s.read))) faults.push('a source needs a title, an https address and the day it was read');
-  if (!isDay(rule.date) || readDay(rule.date) > today) faults.push('no date, or a date in the future');
-  if (!isDay(rule.expiry)) faults.push('no expiry');
+  if (sources.some((s) => !/^https:\/\/\S{4,500}$/.test(s?.url ?? '') || !s.title || !isDay(s.read))) faults.push(`a source needs a title, an https address and the day it was read${saying(sources.map((s) => s?.read).find((v) => saying(v)))}`);
+  if (!isDay(rule.date) || readDay(rule.date) > today) faults.push(`no date, or a date in the future${saying(rule.date)}`);
+  if (!isDay(rule.expiry)) faults.push(`no expiry${saying(rule.expiry)}`);
   else if (isDay(rule.date)) {
     const days = (readDay(rule.expiry) - readDay(rule.date)) / 86400000;
     if (days <= 0 || days > LONGEST_LIFE_DAYS) faults.push(`its expiry must come after its date and within ${LONGEST_LIFE_DAYS} days of it`);

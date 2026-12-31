@@ -14,7 +14,7 @@ export function parseArgs(argv, flags = []) {
     if (arg === '--json') out.json = true;
     else if (arg === '--on') {
       out.on = argv[i += 1] ?? '';
-      if (!isDay(out.on)) return { error: '--on takes a date written YYYY-MM-DD' };
+      if (!isDay(out.on)) return { error: `--on takes a day of the calendar, YYYY-MM-DD, not ${out.on}` };
     } else if (flags.includes(arg)) out[arg.slice(2)] = true;
     else if (arg.startsWith('-') || out.target !== undefined) return { error: `not understood: ${arg}` };
     else out.target = arg;

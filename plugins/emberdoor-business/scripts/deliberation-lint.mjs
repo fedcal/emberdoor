@@ -16,11 +16,11 @@ import path from 'node:path';
 import { args, createCheck, projectText, sameName } from '../lib/check.mjs';
 import { startedDirectly } from '../lib/entry.mjs';
 import { loadKernel } from '../lib/kernel.mjs';
+import { isDay, isText } from '../lib/plain-values.mjs';
 
 const LIMIT = 'It does not say that the views are good, or that the decision is right. That two agents ran apart is visible only in the session.';
 const RUN = 10;
 const GRADES = ['A', 'B', 'C', 'D', 'E', 'UNKNOWN'];
-const isText = (v) => typeof v === 'string' && v.trim() !== '';
 const words = (s) => String(s ?? '').normalize('NFC').toLowerCase().match(/[\p{L}\p{N}]+/gu) ?? [];
 const runs = (text) => { const w = words(text); return new Set(Array.from({ length: Math.max(0, w.length - RUN + 1) }, (_, i) => w.slice(i, i + RUN).join(' '))); };
 
@@ -70,7 +70,7 @@ function checkDecision(check, r, isPerson) {
   if (!isPerson(d.by)) check.find('not-a-person', 'decision.by is not the name of a person');
   if (!r.brief.options.some((o) => sameName(o) === sameName(d.chosen))) check.find('not-an-option', 'what was chosen is not one of the options of the brief');
   for (const key of ['decidedOn', 'expectedResult', 'reviewOn']) if (!isText(d[key])) check.find('no-review', `decision.${key} is empty, so nobody will look at the result`);
-  for (const key of ['decidedOn', 'reviewOn']) if (isText(d[key]) && !/^\d{4}-\d{2}-\d{2}$/.test(d[key])) check.unmeasured(`decision.${key} is not a date written YYYY-MM-DD`);
+  for (const key of ['decidedOn', 'reviewOn']) if (isText(d[key]) && !isDay(d[key])) check.unmeasured(`decision.${key} ${d[key]} is not a day of the calendar, written YYYY-MM-DD`);
 }
 
 function checkCritique(check, r, optional) {

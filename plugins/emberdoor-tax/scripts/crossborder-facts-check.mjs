@@ -54,7 +54,7 @@ function check(root, on) {
 }
 
 function answer(args) {
-  const wrong = kernelProblem ?? args.error ?? (args.on && !kernel.isDate(args.on) ? '--on must be a real day as YYYY-MM-DD' : null);
+  const wrong = kernelProblem ?? args.error ?? (args.on !== undefined && !kernel.isDate(args.on) ? `--on must be a real day as YYYY-MM-DD, got ${kernel.brief(args.on)}` : null);
   if (wrong) return { unmeasured: [wrong], findings: [], undetermined: [], notices: [] };
   // A script that breaks has measured nothing: 2, never the 1 that Node gives.
   try { return check(path.resolve(args.root ?? '.'), args.on ?? kernel.today()); } catch (e) { return { unmeasured: [`the check stopped: ${e.message}`], findings: [], undetermined: [], notices: [] }; }

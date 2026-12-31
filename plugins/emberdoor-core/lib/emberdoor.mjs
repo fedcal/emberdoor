@@ -1124,8 +1124,8 @@ installHookTimer();
 /* ------------------------------------------------------ schema validation */
 
 const FORMATS = {
-  date: (v) => /^\d{4}-\d{2}-\d{2}$/.test(v) && !Number.isNaN(Date.parse(v)),
-  'date-time': (v) => !Number.isNaN(Date.parse(v)),
+  date: isCalendarDate,
+  'date-time': (v) => !Number.isNaN(Date.parse(v)) && (!/^\d{4}-\d{2}-\d{2}/.test(v) || isCalendarDate(v.slice(0, 10))),
   uri: (v) => /^[a-z][a-z0-9+.-]*:/i.test(v),
 };
 
@@ -1225,7 +1225,7 @@ export function validate(schema, data, { schemaDir = null, pointer = '#', seen =
     if (schema.maxLength !== undefined && data.length > schema.maxLength) fail(`longer than ${schema.maxLength} characters`);
     if (schema.minLength !== undefined && data.length < schema.minLength) fail(`shorter than ${schema.minLength} characters`);
     if (schema.pattern && !safePattern(schema.pattern).test(data)) fail(`does not match ${schema.pattern}`);
-    if (schema.format && FORMATS[schema.format] && !FORMATS[schema.format](data)) fail(`is not a valid ${schema.format}`);
+    if (schema.format && FORMATS[schema.format] && !FORMATS[schema.format](data)) fail(`is not a valid ${schema.format}: ${shownJson(data).slice(0, 80)}`);
   }
 
   if (typeof data === 'number') {

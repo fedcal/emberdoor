@@ -8,7 +8,7 @@ import path from 'node:path';
 import { credits, judgeAsset, refusedList, rowCase } from '../lib/assets.mjs';
 import { isObject, parseArgs, readGames, reasoned } from '../lib/config.mjs';
 import { classify, extension, listFiles } from '../lib/files.mjs';
-import { today } from '../lib/plain-values.mjs';
+import { isDay, today } from '../lib/plain-values.mjs';
 import { readProject } from '../lib/project.mjs';
 import { references, resolveExact } from '../lib/refs.mjs';
 import { createReport, defect, exitCode, note, print, unmeasured } from '../lib/report.mjs';
@@ -100,9 +100,9 @@ export function main(argv) {
   const args = parseArgs(argv, { values: ['credits', 'on'], flags: ['json'] });
   const root = path.resolve(args._[0] ?? '.');
   const on = args.on ?? today();
-  const bad = args.unknown.length || !/^\d{4}-\d{2}-\d{2}$/.test(on);
+  const bad = args.unknown.length || !isDay(on);
   const { report, assets } = bad ? { report: createReport(), assets: [] } : check(root, { on });
-  if (bad) unmeasured(report, 'arguments', args.unknown.length ? `unknown option ${args.unknown.join(' ')}` : '--on takes YYYY-MM-DD');
+  if (bad) unmeasured(report, 'arguments', args.unknown.length ? `unknown option ${args.unknown.join(' ')}` : `--on takes a day of the calendar, YYYY-MM-DD, not ${on}`);
   if (args.credits) {
     if (exitCode(report) === 0) writeCredits(report, path.resolve(args.credits), assets);
     else note(report, 'credits were not written: not every asset is accounted for');

@@ -12,7 +12,9 @@ import { scanMachine } from './machine.mjs';
 import { buildReport } from './report.mjs';
 import { EXAMPLE_ROOTS, LIMITS } from './limits.mjs';
 import { startClock, TimeUp } from './clock.mjs';
+import { isDay } from '../plain-values.mjs';
 import { NEW_STATE_DIR, stateBases } from '../state-folders.mjs';
+import { safe } from './safe-text.mjs';
 
 const realOr = (p) => { try { return fs.realpathSync(p); } catch { return path.resolve(p); } };
 
@@ -107,6 +109,7 @@ export function scan(options) {
   ctx.settingsSeen = [];
   effective.notes.forEach((n) => ctx.note(n));
   for (const e of suppressions.filter((s) => s.expires < today)) ctx.note(`suppression of ${e.ruleId} owned by ${e.owner} expired on ${e.expires}; the finding applies again`);
+  if (baseline?.created && !isDay(String(baseline.created).slice(0, 10))) ctx.note(`the baseline says it was created on ${safe(baseline.created, 40)}, which is not a day of the calendar: its age is not known`);
   const age = baseline?.created ? (Date.parse(today) - Date.parse(baseline.created)) / 86_400_000 : 0;
   if (age > (config.baselineMaxAgeDays ?? 90)) ctx.note(`the baseline is ${Math.floor(age)} days old`);
   unapplied(ctx, o, files);

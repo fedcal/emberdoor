@@ -14,6 +14,7 @@ import { NotMeasured, SAVED, openExport } from '../lib/export.mjs';
 import { readAdded } from '../lib/firewall.mjs';
 import { judge } from '../lib/host-rules.mjs';
 import { loadKernel } from '../lib/kernel.mjs';
+import { isDay } from '../lib/plain-values.mjs';
 import { exceptionFor, readPublicPorts } from '../lib/public-ports.mjs';
 
 const BOUNDARY = 'Boundary: this describes the saved output at the moment it was collected. It does not say the host is secure, and it reads only the rules listed above.';
@@ -34,8 +35,8 @@ function folderFrom(argv) {
 
 function collectedOn(exported, now) {
   const [text = ''] = exported.lines('date.txt') ?? [];
-  const at = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z$/.test(text) ? Date.parse(text) : NaN;
-  if (Number.isNaN(at)) throw new NotMeasured('date.txt does not hold the time of the collection');
+  const at = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z$/.test(text) && isDay(text.slice(0, 10)) ? Date.parse(text) : NaN;
+  if (Number.isNaN(at)) throw new NotMeasured(`date.txt does not hold the time of the collection${text ? `: it says ${text}` : ''}`);
   if (at > now + DAY_MS) throw new NotMeasured(`the export is dated ${text}, in the future: one of the two clocks is wrong`);
   return { on: text, days: Math.max(0, Math.floor((now - at) / DAY_MS)) };
 }

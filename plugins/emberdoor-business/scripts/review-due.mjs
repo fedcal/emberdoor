@@ -68,9 +68,9 @@ import { stateBase } from '../hooks/state-folders.mjs';
 import { startedDirectly } from '../lib/entry.mjs';
 import { printJson, visibleLine } from '../lib/printable.mjs';
 import { lockProblems } from '../lib/locks.mjs';
+import { isDay } from '../lib/plain-values.mjs';
 import { sweptFiles, sweptItems } from '../lib/swept.mjs';
 
-const DATE = /^\d{4}-\d{2}-\d{2}$/;
 const DAY_MS = 86_400_000;
 const BLACKBOARD_DATE_KEYS = ['reviewBy', 'reviewOn', 'review_on', 'reviewDate', 'dueOn', 'due', 'expires'];
 const TEXT_DATE_KEYS = ['reviewOn', 'review_on', 'expires'];
@@ -88,10 +88,7 @@ const USAGE = 'usage: node review-due.mjs [--root <dir>] [--on <YYYY-MM-DD>] [--
 
 /** Milliseconds at UTC midnight for a real calendar date, or null (2026-02-30 is not a date). */
 function dayNumber(s) {
-  if (typeof s !== 'string' || !DATE.test(s)) return null;
-  const t = Date.parse(`${s}T00:00:00Z`);
-  if (Number.isNaN(t)) return null;
-  return new Date(t).toISOString().slice(0, 10) === s ? Math.round(t / DAY_MS) : null;
+  return isDay(s) ? Math.round(Date.parse(s) / DAY_MS) : null;
 }
 
 const todayUtc = () => new Date().toISOString().slice(0, 10);

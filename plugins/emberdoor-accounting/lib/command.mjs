@@ -67,7 +67,7 @@ export function run({ usage, names = [], words = [0, 0], work }) {
   if (args.help) { console.log(`usage: ${usage}`); return; }
   // The kernel first: without it nothing cleans the text of an argument before it is shown.
   const wrong = kernelProblem ?? args.error ?? (args.rest.length < words[0] || args.rest.length > words[1] ? `usage: ${usage}` : null)
-    ?? (args.on !== undefined && !kernel.isDate(args.on) ? '--on must be a real day as YYYY-MM-DD' : null);
+    ?? (args.on !== undefined && !kernel.isDate(args.on) ? `--on must be a real day as YYYY-MM-DD, got ${kernel.brief(args.on)}` : null);
   const report = wrong ? { ...newReport(), unmeasured: [wrong] } : attempt(work, { root: path.resolve(args.root ?? '.'), args });
   process.exitCode = print(report, process.argv.includes('--json')); // also when the arguments are wrong
 }

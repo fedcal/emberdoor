@@ -18,19 +18,19 @@ import { args, createCheck, csvExport, decimal, projectText } from '../lib/check
 import { startedDirectly } from '../lib/entry.mjs';
 import { difference, sampleSize } from '../lib/experiment.mjs';
 import { loadKernel } from '../lib/kernel.mjs';
+import { isDay, isText } from '../lib/plain-values.mjs';
 
 const LIMIT = 'It does not say why the variants differ, or that the units were assigned at random. The day of a commit is the one its author recorded.';
-const isText = (v) => typeof v === 'string' && v.trim() !== '';
-const isDay = (v) => isText(v) && /^\d{4}-\d{2}-\d{2}$/.test(v) && !Number.isNaN(Date.parse(v));
 const within = (v, min, max) => Number.isFinite(v) && v > min && v < max;
+const dayWanted = (key, v) => `${key} as a day of the calendar, YYYY-MM-DD${isText(v) ? ` (it says ${v})` : ''}`;
 
 function missing(r) {
   const out = [];
   const need = (ok, what) => { if (!ok) out.push(what); };
   for (const key of ['hypothesis', 'metric', 'stopRule', 'unitColumn', 'variantColumn', 'outcomeColumn']) need(isText(r?.[key]), key);
   need(isText(r?.variants?.a) && isText(r?.variants?.b) && r.variants.a !== r.variants.b, 'variants.a and variants.b');
-  need(isDay(r?.startOn), 'startOn as YYYY-MM-DD');
-  need(r?.endOn === undefined || isDay(r.endOn), 'endOn as YYYY-MM-DD');
+  need(isDay(r?.startOn), dayWanted('startOn', r?.startOn));
+  need(r?.endOn === undefined || isDay(r.endOn), dayWanted('endOn', r?.endOn));
   need(['share', 'mean'].includes(r?.type), 'type: share or mean');
   need(within(r?.significance, 0, 1), 'significance, between 0 and 1. You choose it');
   need(within(r?.power, 0, 1), 'power, between 0 and 1. You choose it');
@@ -88,6 +88,7 @@ async function main([file, ...argv]) {
   let result;
   const done = () => check.finish({ limit: LIMIT, json: o.json, extra: result ? { result } : {} });
   if (o.error || !file || file.startsWith('--') || !(o.export || o.size)) { check.unmeasured(o.error ?? 'name the registration, then --export <file.csv> or --size'); return done(); }
+  if (o.on !== undefined && !isDay(o.on)) { check.unmeasured(`--on ${o.on} is not a day of the calendar, written YYYY-MM-DD`); return done(); }
   const root = path.resolve(o.root ?? process.cwd());
   const kernel = await loadKernel();
   if (kernel.error) { check.unmeasured(kernel.error); return done(); }
