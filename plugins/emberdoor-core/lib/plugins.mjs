@@ -105,6 +105,15 @@ const settingsOf = (root, home) => [
   { name: '.claude/settings.local.json', file: path.join(root, '.claude', 'settings.local.json') },
 ];
 
+/** Why JSON that parsed is no settings file with a list of plugins, or null. */
+export function wrongSettingsShape(data) {
+  if (!data || typeof data !== 'object' || Array.isArray(data)) return 'is not an object';
+  if (!Object.hasOwn(data, 'enabledPlugins')) return null;
+  const list = data.enabledPlugins;
+  const known = Array.isArray(list) ? list.every((k) => typeof k === 'string') : list !== null && typeof list === 'object';
+  return known ? null : 'has an "enabledPlugins" that is no list of plugins';
+}
+
 export function unreadSettings({ root = process.cwd(), home = os.homedir() } = {}) {
   return settingsOf(root, home).flatMap(({ name, file }) => {
     let text;
@@ -112,7 +121,9 @@ export function unreadSettings({ root = process.cwd(), home = os.homedir() } = {
       return ['ENOENT', 'ENOTDIR'].includes(err.code) ? [] : [{ name, reason: `${name} cannot be read (${err.code})` }];
     }
     if (!text.trim()) return [];
-    try { JSON.parse(text); return []; } catch { return [{ name, reason: `${name} is not valid JSON` }]; }
+    let wrong;
+    try { wrong = wrongSettingsShape(JSON.parse(text)); } catch { wrong = 'is not valid JSON'; }
+    return wrong ? [{ name, reason: `${name} ${wrong}` }] : [];
   });
 }
 

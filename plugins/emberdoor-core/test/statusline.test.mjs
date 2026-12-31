@@ -36,6 +36,16 @@ async function line(root, input = INPUT, asked = null) {
 
 const used = (wave, input) => ({ ts: new Date(NOW).toISOString(), kind: 'usage', session: 's-0', source: 'otel', model: 'claude-opus-5-6', wave, input });
 
+test('a settings file that cannot be read is named, right after the gates, and the line still comes', async () => {
+  const root = project();
+  fs.mkdirSync(path.join(root, '.claude'));
+  assert.doesNotMatch(await line(root), /not read/);
+  for (const text of ['{ bad, }', '[]']) {
+    fs.writeFileSync(path.join(root, '.claude', 'settings.json'), text);
+    assert.match(await line(root), /^Emberdoor gates: gate \| not read: \.claude\/settings\.json \| /);
+  }
+});
+
 test('budgets: how many were passed and on what basis; what nobody measured is not "within"', async () => {
   const budgets = (names) => ({ tokenBudgets: Object.fromEntries(names.map((n) => [n, { tokens: 1000 }])) });
   const said = async (names, metrics) => /budgets: [^|]*/.exec(await line(project({ metrics, more: budgets(names) })))?.[0].trim() ?? null;

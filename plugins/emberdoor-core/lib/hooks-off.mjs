@@ -20,6 +20,7 @@ import { PRODUCT_NAMES, isOwnPluginKey, ownPlugin } from './names.mjs';
 import { STARTS } from './placed-commands.mjs';
 import { newPlaces, realPlace } from './real-place.mjs';
 import { settingsFiles } from './renamed-rules.mjs';
+import { wrongSettingsShape } from './plugins.mjs';
 import { commandName } from './switchboard-write.mjs';
 
 export const HOOKS_OFF = 'hooks-off';
@@ -106,7 +107,7 @@ export function settingsHold(file, { managed = false } = {}) {
   const text = file === null ? null : textOf(file);
   if (text === '') return { holds: 'no-file', pluginsOn: 0, pluginsOff: 0 };
   const { data, broken } = text === null ? { broken: true } : parsed(text);
-  if (broken) return { holds: 'unread' };
+  if (broken || wrongSettingsShape(data)) return { holds: 'unread' };
   const [on, off] = [pluginsOn(data).length, pluginsOff(data).length];
   const holds = [['all-hooks-off', data?.disableAllHooks], ['managed-hooks-only', managed && data?.allowManagedHooksOnly], ['plugin-off', off]].find(([, yes]) => yes)?.[0] ?? 'nothing-off';
   return { holds, pluginsOn: on, pluginsOff: off };

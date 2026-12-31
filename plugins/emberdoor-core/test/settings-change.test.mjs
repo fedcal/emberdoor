@@ -68,6 +68,14 @@ for (const [name, settings, source, expected] of [
   });
 }
 
+for (const text of ['[]', '{"enabledPlugins":"x"}']) {
+  test(`a file of another shape was not read: ${text}`, () => {
+    const p = project(JSON.parse(text));
+    change(p, { source: 'project_settings' });
+    assert.equal(rows(p)[0].holds, 'unread');
+  });
+}
+
 test('an entry taken away shows as fewer plugins on than the row before', () => {
   const p = project({ enabledPlugins: ON });
   change(p);

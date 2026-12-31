@@ -15,7 +15,7 @@ import { pathToFileURL } from 'node:url';
 import { config, isName, paths, recordMetric } from './emberdoor.mjs';
 import { STATUS_LINE } from './statusline-setting.mjs';
 import { pendingCount } from './corrections.mjs';
-import { defaultPluginsDir, enabledPluginNames, pluginRoots } from './plugins.mjs';
+import { defaultPluginsDir, enabledPluginNames, pluginRoots, unreadSettings } from './plugins.mjs';
 import { budgetUse, isPassed, readEvents, summarizeUsage, waveEstimate } from './usage.mjs';
 
 export const WIDTH = 120;
@@ -41,7 +41,7 @@ export async function officeModule(root, pluginsDir = defaultPluginsDir()) {
   const found = pluginRoots(pluginsDir).find((p) => p.name === OFFICE);
   const enabled = enabledPluginNames({ root });
   const file = found && path.join(found.root, 'lib', 'cli.mjs');
-  if (!file || !fs.existsSync(file) || enabled === null || !enabled.has(OFFICE)) return null;
+  if (!file || !fs.existsSync(file) || unreadSettings({ root }).length > 0 || enabled === null || !enabled.has(OFFICE)) return null;
   return import(pathToFileURL(file).href);
 }
 
@@ -63,8 +63,10 @@ export function partsOf({ input, root, events, asked, now }) {
   const last = session === null ? undefined : events.findLast((e) => e.session === session && Object.hasOwn(SAYS, e.kind));
   const percent = percentOf(input);
   const lessons = pendingCount(root);
+  const unread = unreadSettings({ root }).map((f) => f.name);
   return [
     `Emberdoor gates: ${config(root).enforcement}`,
+    ...(unread.length > 0 ? [`not read: ${unread.join(', ')}`] : []),
     ...(asked ? [`asked you, no news since: ${asked}`] : []),
     `context: ${percent === null ? 'not measured' : `${percent}% ${LEVELS.find(([from]) => percent >= from)[1]}`}`,
     ...budgetPart(root, events),

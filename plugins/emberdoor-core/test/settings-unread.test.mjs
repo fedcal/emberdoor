@@ -41,6 +41,20 @@ test('unreadSettings names each file that is there and is not JSON', () => {
   assert.deepEqual(names({ user: BROKEN, project: GOOD, local: '[' }), ['~/.claude/settings.json', '.claude/settings.local.json']);
 });
 
+for (const [text, said] of [['[]', 'is not an object'], ['null', 'is not an object'], ['"x"', 'is not an object'], ['{"enabledPlugins":"x"}', 'has an "enabledPlugins" that is no list of plugins'],
+  ['{"enabledPlugins":null}', 'has an "enabledPlugins" that is no list of plugins'], ['{"enabledPlugins":[1]}', 'has an "enabledPlugins" that is no list of plugins']]) {
+  test(`JSON of another shape says nothing about plugins either: ${text}`, () => {
+    const c = computer({ project: text });
+    assert.deepEqual(unreadSettings(c).map((f) => f.reason), [`.claude/settings.json ${said}`]);
+    const r = c.run('departments');
+    assert.equal(r.code, 2, r.out);
+    assert.ok(r.out.includes(`.claude/settings.json ${said}`), r.out);
+  });
+}
+test('both forms of the list are read, and an object without it', () => {
+  for (const text of ['{}', '{"enabledPlugins":{}}', '{"enabledPlugins":["emberdoor-core@emberdoor"]}', GOOD]) assert.deepEqual(unreadSettings(computer({ project: text })), [], text);
+});
+
 const NEED_IT = [['models', 'audit'], ['models', 'audit', '--json'], ['tokens'], ['tokens', '--budget', '--enabled'], ['packs', 'list'], ['stacks', 'list'], ['departments'], ['register', 'list'], ['graph', 'status']];
 
 describe('a command that needs the enabled plugins', () => {
