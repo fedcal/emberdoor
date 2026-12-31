@@ -124,8 +124,8 @@ Claude Code reads `agent` together with `context: fork`. Where the Forks column 
 | `PostToolUse` | `Write\|Edit` | `validate-contract.mjs` | 20 s |  | Validates a file written under `.emberdoor/blackboard/` against its contract and reports the errors back to the agent. |
 | `PostToolUse` | `Read\|Grep\|Write\|Edit\|NotebookEdit` | `track-read.mjs` | 10 s |  | Records which files this session has read or written, for the read-before-write gate. Never prints and never blocks. |
 | `PostToolUse` | `Agent\|Task` | `receipt-relay.mjs` | 10 s |  | With `verify.warnings` or `verify.refuse: "claims"`, tells the parent, once, when a subagent returned without a `verified` receipt, and why; silent as shipped, and never blocks. |
-| `PostToolUse` | `Bash\|Monitor\|PowerShell\|Write\|Edit\|NotebookEdit\|mcp__.*` | `permission-denied.mjs` | none |  | Records that the auto-mode classifier denied a tool call as a `gate_decision` event (category only, never the command). Never prints and never blocks. |
-| `PostToolUseFailure` | `Bash\|Monitor\|PowerShell\|Write\|Edit\|NotebookEdit\|mcp__.*` | `permission-denied.mjs` | none |  | Records that the auto-mode classifier denied a tool call as a `gate_decision` event (category only, never the command). Never prints and never blocks. |
+| `PostToolUse` | `Bash\|Monitor\|PowerShell\|Write\|Edit\|NotebookEdit\|mcp__.*` | `permission-outcome.mjs` | none |  | Records as a `gate_decision` event that the auto-mode classifier denied a tool call, or that a call a gate had asked about ran (names only, never the command). Never prints and never blocks. |
+| `PostToolUseFailure` | `Bash\|Monitor\|PowerShell\|Write\|Edit\|NotebookEdit\|mcp__.*` | `permission-outcome.mjs` | none |  | Records as a `gate_decision` event that the auto-mode classifier denied a tool call, or that a call a gate had asked about ran (names only, never the command). Never prints and never blocks. |
 | `SubagentStart` | (every occurrence) | `lateral-inject.mjs` | 10 s |  | Injects the "Scan wide, strike narrow" card into pilot subagents when `lateral.enabled` is `true`; silent otherwise. |
 | `SubagentStop` | (every occurrence) | `subagent-firewall.mjs` | 15 s |  | Measures a subagent's returned summary and sends the agent back to write an artifact when it is too long. |
 | `SubagentStop` | (every occurrence) | `strike-check.mjs` | 10 s |  | Checks that a pilot agent ends its reply with a `STRIKE:` line; does nothing at `lateralStrike: "off"`. |
@@ -134,7 +134,7 @@ Claude Code reads `agent` together with `context: fork`. Where the Forks column 
 | `PreCompact` | (every occurrence) | `precompact-persist.mjs` | 20 s |  | Steers the compaction summariser to keep what the session learned; does not block. |
 | `SessionEnd` | (every occurrence) | `session-end.mjs` | 5 s |  | Records one telemetry line locally; no network. |
 | `PostModelSwitch` | (every occurrence) | `model-switch.mjs` | 5 s |  | Records one `model_switch` metric and says when the switch gives up a warm prompt cache; never blocks. |
-| `PermissionDenied` | (every occurrence) | `permission-denied.mjs` | 10 s |  | Records that the auto-mode classifier denied a tool call as a `gate_decision` event (category only, never the command). Never prints and never blocks. |
+| `PermissionDenied` | (every occurrence) | `permission-outcome.mjs` | 10 s |  | Records as a `gate_decision` event that the auto-mode classifier denied a tool call, or that a call a gate had asked about ran (names only, never the command). Never prints and never blocks. |
 <!-- gen:hooks:end -->
 
 ## What else it ships

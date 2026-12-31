@@ -217,6 +217,7 @@ total                         1          0              0
 gate events: 1
 warned: 0
 auto-mode classifier denied: 0, approved: 0, timeout: 0
+after a question approved: 0, unknown: 0
 malformed lines: 0
 other: gate events whose id is not a built-in Emberdoor gate id. The id is never printed.
 ```

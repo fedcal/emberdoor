@@ -68,11 +68,11 @@ describe('B4: the log holds no address and no path in a name field', () => {
     assert.deepEqual(log(root).map((e) => [e.from, e.to]), cases(MODELS).map(([, want]) => [want, want]));
   });
 
-  test('the other hooks that store a name: permission-denied, session-end, subagent-firewall, guard-claims', () => {
+  test('the other hooks that store a name: permission-outcome, session-end, subagent-firewall, guard-claims', () => {
     for (const v of ['/Users/anna/prj/acme', 'anna.rossi@example.com', '-Users-anna-prj-acme', 'anna rossi, any text', { home: '/Users/anna' }]) {
       const root = project();
       const base = { session_id: v, agent_type: v, tool_use_id: v };
-      if (typeof v === 'string') hook(root, 'emberdoor-core/hooks/permission-denied.mjs', { ...base, hook_event_name: 'PermissionDenied', tool_name: v, reason: 'x' });
+      if (typeof v === 'string') hook(root, 'emberdoor-core/hooks/permission-outcome.mjs', { ...base, hook_event_name: 'PermissionDenied', tool_name: v, reason: 'x' });
       hook(root, 'emberdoor-core/hooks/session-end.mjs', { ...base, hook_event_name: 'SessionEnd', reason: 'clear' });
       hook(root, 'emberdoor-core/hooks/subagent-firewall.mjs', { ...base, hook_event_name: 'SubagentStop', last_assistant_message: 'done' });
       hook(root, 'emberdoor-growth/hooks/guard-claims.mjs', { ...base, hook_event_name: 'PreToolUse', tool_name: 'Write', tool_input: { file_path: path.join(root, 'growth/landing.md'), content: 'Trusted by Acme' } });

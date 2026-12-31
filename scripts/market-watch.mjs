@@ -8,7 +8,7 @@
  * Reads docs/growth/watchlist.json, asks GitHub (through `gh`, read only) and the pages in the list,
  * writes docs/growth/watch/<date>.json and compares it with the last one. A snapshot holds numbers,
  * dates, hashes, the headings of the pages (120 characters each) and which of our own sentences a README
- * contains; no other text of others. A page over PAGE_BYTES is not read: it counts as not retrieved.
+ * contains; no other text of others. A page over the size of lib/read-page.mjs is not read: it counts as not retrieved.
  *
  * Triggers: a repository the list does not have, found by a search, with at least `minStars` stars;
  * a README that now has one of our sentences; a platform page that changed. A trigger is a reason to
@@ -24,10 +24,12 @@ import { createHash } from 'node:crypto';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 
+import { readPage } from './lib/read-page.mjs';
+import { startedDirectly } from './lib/entry.mjs';
+
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const TIMEOUT_MS = 30_000;
 const SEARCH_LIMIT = '30';
-const PAGE_BYTES = 4 * 1024 * 1024;
 const REPOSITORY = /^[A-Za-z0-9][\w.-]*\/[A-Za-z0-9_.][\w.-]*$/;
 
 const hash = (text) => createHash('sha256').update(text).digest('hex');
@@ -123,21 +125,6 @@ function gh(args) {
   return r.stdout;
 }
 
-/** The text of a page of at most `maxBytes`. A longer one throws, and the rest of it is not taken. */
-export async function readPage(url, { maxBytes = PAGE_BYTES } = {}) {
-  const r = await fetch(url, { signal: AbortSignal.timeout(TIMEOUT_MS) });
-  if (!r.ok) throw new Error(`HTTP ${r.status}`);
-  const parts = [];
-  let size = 0;
-  for await (const part of r.body ?? []) {
-    size += part.length;
-    // Leaving the loop cancels the body.
-    if (size > maxBytes) throw new Error(`over ${maxBytes} bytes`);
-    parts.push(part);
-  }
-  return Buffer.concat(parts).toString('utf8');
-}
-
 const live = {
   repo: (name) => {
     const r = JSON.parse(gh(['api', `repos/${name}`]));
@@ -154,6 +141,6 @@ async function main(args) {
   return watch({ list, dir: path.join(ROOT, 'docs', 'growth', 'watch'), date: new Date().toISOString().slice(0, 10), source: live, write: !args.length });
 }
 
-if (process.argv[1] && fs.realpathSync(process.argv[1]) === fileURLToPath(import.meta.url)) {
+if (startedDirectly(import.meta.url)) {
   main(process.argv.slice(2)).then((code) => { process.exitCode = code; }, (err) => { console.error(`could not measure: ${err.message}`); process.exitCode = 2; });
 }

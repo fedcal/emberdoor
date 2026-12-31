@@ -17,7 +17,7 @@ describe('gate benign corpus', () => {
 
   test('every built-in gate that can refuse a call has at least 4 benign rows, and no row names another gate', () => {
     // These only ask, and a person answers: hooks/*.mjs record them as `gate_escalated`, never as `gate_blocked`.
-    const asks = ['connector', 'emberdoor-config', 'growth-claim-substantiation', 'hooks-off', 'person-decision', 'protected-path', 'read-before-write'];
+    const asks = ['connector', 'connector-sensitive', 'emberdoor-config', 'growth-claim-substantiation', 'hooks-off', 'person-decision', 'protected-path', 'read-before-write'];
     const hooks = ['core', 'growth'].flatMap((p) => { const dir = path.join(HERE, '..', '..', `emberdoor-${p}`, 'hooks'); return fs.readdirSync(dir).filter((n) => n.endsWith('.mjs')).map((n) => fs.readFileSync(path.join(dir, n), 'utf8')); }).join('\n');
     for (const gate of asks) assert.ok(!hooks.includes(`kind: 'gate_blocked', gate: '${gate}'`), `${gate} refuses now: give it benign rows`);
     const benign = entries.filter((e) => !e.control);

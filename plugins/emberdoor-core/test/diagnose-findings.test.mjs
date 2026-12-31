@@ -63,6 +63,18 @@ describe('F8: classifier denials and warnings are counted', () => {
     assert.deepEqual(json.classifierDecisions, { denied: 1, approved: 0, timeout: 0 });
   });
 
+  test('diagnose does not credit the classifier with what followed a gate question, and an answer replaces unknown', () => {
+    const after = (o) => ev({ kind: 'gate_decision', decidedBy: 'not-recorded', tool: 'Bash', ...o });
+    const unknown = { decision: 'unknown', basis: 'no-run-seen' };
+    const root = project(`${after({ ...unknown, gate: 'rm-recursive-force', toolUseId: 't1' })}\n${after({ ...unknown, gate: 'connector', toolUseId: 't1' })}\n${
+      after({ decision: 'approved', basis: 'the-call-ran', corrects: 'unknown', gate: 'rm-recursive-force', toolUseId: 't1' })}\n`);
+    const f = transcript(root, [call('t1', 'Bash', { command: 'rm -rf build' }), res('t1', 'ok', false)]);
+    const { out } = run(transcriptCommand, ['diagnose', f], root);
+    assert.doesNotMatch(out, /classifier/);
+    assert.equal(out.match(/not seen to run before the session ended .*Whether it was approved is not known/g)?.length, 1, out);
+    assert.equal(out.match(/ran, so it was approved/g)?.length, 1, out);
+  });
+
   test('diagnose reports the denial and the warning, and the broken log line under coverage', () => {
     const root = project(log);
     const f = transcript(root, [call('t1', 'Bash', { command: 'rm -rf build' }), res('t1', 'Permission denied by the auto mode classifier', true)]);

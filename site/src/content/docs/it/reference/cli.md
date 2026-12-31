@@ -306,8 +306,8 @@ letto, non che l'albero sia sicuro; 1 indica un rilievo pari o superiore alla so
 saltato o è illeggibile, non c'era nulla da analizzare, oppure il comando non è potuto girare, compreso un
 errore d'uso. I file di decisioni del progetto analizzato valgono solo se indicati con `--config`,
 `--baseline` o `--suppressions`. `emberdoor doctor --security` esegue lo stesso scanner con le stesse opzioni.
-Lo scanner è una prima parte (M96): la
-convalida del SARIF con lo schema non è provata nei test, non è mai girato su Windows e il criterio sui
+Lo scanner è una prima parte (M96): il
+suo SARIF è confrontato con lo schema ufficiale solo in CI, non è mai girato su Windows e il criterio sui
 codici di uscita attende una revisione indipendente. Vedi [Analizza la configurazione del tuo agente](/it/how-to/scan-agent-surface/).
 
 ## `emberdoor inventory`
@@ -501,6 +501,7 @@ gate events: 7
 warned: 1
   read-before-write: 1
 auto-mode classifier denied: 1, approved: 0, timeout: 0
+after a question approved: 1, unknown: 0
 malformed lines: 1
 other: gate events whose id is not a built-in Emberdoor gate id. The id is never printed.
 ```
@@ -516,6 +517,7 @@ interi. L'output è costruito da una lista di ciò che è ammesso; non è il log
 | `total`, `gate events` | somme delle righe |
 | `warned` | gli eventi `gate_warned`: un gate che ha avvisato e ha lasciato passare la chiamata, una riga per id di gate integrato. Non fanno parte di `gate events` |
 | `auto-mode classifier` | gli eventi `gate_decision`, secondo il loro `decision`: `denied`, `approved` o `timeout`. La decisione è di Claude Code, non di un gate |
+| `after a question` | che cosa è seguito alla domanda di un gate. `approved`: la chiamata è stata eseguita. `unknown`: la sessione è finita senza che se ne vedesse l'esecuzione; può essere stata rifiutata, rimasta senza risposta o essere ancora in corso. Claude Code non dice a nessun hook come ha risposto una persona, quindi nessun rifiuto di una persona viene contato. Se l'esecuzione arriva dopo, `approved` prende il posto di `unknown` |
 | `malformed lines` | le righe che non sono un oggetto JSON. Vengono contate e mai stampate |
 
 **Che cosa non stampa mai.** Quei campi (`kind`, `gate`, `decision`) sono gli unici che il comando legge da un evento, quindi
@@ -548,7 +550,8 @@ mai riprodotto.
     "rules": [{ "id": "read-before-write", "warned": 1 }],
     "other": 0
   },
-  "classifierDecisions": { "denied": 1, "approved": 0, "timeout": 0 }
+  "classifierDecisions": { "denied": 1, "approved": 0, "timeout": 0 },
+  "afterQuestion": { "approved": 1, "unknown": 0 }
 }
 ```
 

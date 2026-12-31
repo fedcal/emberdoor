@@ -161,7 +161,7 @@ Una voce indica l'id del gate, un motivo e una data di scadenza:
 
 ## Cosa viene registrato
 
-Ogni decisione aggiunge una riga a `.emberdoor/metrics/events.jsonl` (in gitignore; nulla lascia la macchina): `gate_blocked` con id del gate e strumento, `gate_escalated` e `gate_warned` con un hash del percorso del file o lo strumento, `gate_override_used` con lunghezza e hash del motivo, e `gate_decision` quando il classificatore della modalità auto nega una chiamata. I nomi di strumenti e agenti conservano solo lettere, cifre e `_.:-`. I tempi degli hook vanno in `timings.jsonl` accanto, così non spingono mai fuori dal log gli eventi dei gate. Se `events.jsonl` non è un file regolare (un link, una FIFO), non vi si scrive nulla e nessun hook resta in attesa. Conta per gate:
+Ogni decisione aggiunge una riga a `.emberdoor/metrics/events.jsonl` (in gitignore; nulla lascia la macchina): `gate_blocked` con id del gate e strumento, `gate_escalated` e `gate_warned` con un hash del percorso del file o lo strumento, `gate_override_used` con lunghezza e hash del motivo, e `gate_decision` quando il classificatore della modalità auto nega una chiamata, oppure quando una chiamata su cui un gate aveva fatto una domanda viene eseguita (`approved`) o non se ne vede l'esecuzione prima della fine della sessione (`unknown`). I nomi di strumenti e agenti conservano solo lettere, cifre e `_.:-`. I tempi degli hook vanno in `timings.jsonl` accanto, così non spingono mai fuori dal log gli eventi dei gate. Se `events.jsonl` non è un file regolare (un link, una FIFO), non vi si scrive nulla e nessun hook resta in attesa. Conta per gate:
 
 ```bash
 node plugins/emberdoor-core/bin/emberdoor.mjs gates report [--json]
