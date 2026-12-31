@@ -51,7 +51,7 @@ for (const lang of ['en', 'it']) {
       const same = { 'docs/platform.md': 'Last checked on Acme UI 3.0.1.\n' };
       const record = '.emberdoor/platform/acme-ui-3.0.0-3.0.1.json';
       const cases = {
-        status: [['status', same], ['status', {}], ['status', { 'package.json': '{}\n' }]],
+        status: [['status', same], ['status', {}], ['status', { ...same, 'package.json': '{}\n' }]],
         delta: [['delta acme-ui', {}], null, ['delta acme-ui', { 'vendor/acme-ui-changelog.md': CHANGELOG.slice(0, CHANGELOG.indexOf('## 3.0.0')) }]],
         check: [[`check ${record} classes.json`, {}], [`check ${record} classes.json`, { 'classes.json': '{}' }], ['check none.json classes.json', {}]],
         statements: [['statements statements.json', {}], ['statements statements.json', { 'statements.json': '{ "statements": [{ "text": "x" }] }' }], ['statements none.json', {}]],
