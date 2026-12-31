@@ -4,6 +4,7 @@
 import { closeSync, lstatSync, openSync, readFileSync, readSync, readdirSync, realpathSync, statSync } from 'node:fs';
 import path from 'node:path';
 import process from 'node:process';
+import { visibleLine } from '../../../lib/printable.mjs';
 import { runGitWhole } from '../../../lib/safe-git.mjs';
 
 const words = (s) => new Set(s.split(' '));
@@ -35,7 +36,7 @@ const SHOWN = 3;
 
 /** Runs a command and turns an unforeseen error into "could not measure", never into a finding. */
 export function exitWith(main) {
-  try { process.exitCode = main(process.argv.slice(2)); } catch (e) { console.error(`Could not measure: ${e.message}`); process.exitCode = 2; }
+  try { process.exitCode = main(process.argv.slice(2)); } catch (e) { console.error(visibleLine(`Could not measure: ${e.message}`)); process.exitCode = 2; }
 }
 
 /** What is wrong with `--root`, or null. */

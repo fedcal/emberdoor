@@ -29,6 +29,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { parseArgs } from 'node:util';
+import { printJson, visibleLine } from '../../../lib/printable.mjs';
 import { CHECKS, ConfigError, loadConfig } from './lib/consistency-config.mjs';
 import * as check from './lib/consistency-checks.mjs';
 
@@ -119,14 +120,14 @@ function summaryLine(r, id) {
 }
 
 function readable(r) {
-  const lines = r.findings.map((f) => `${f.file}:${f.line}  [${f.check}] ${f.severity}: ${f.message}`);
+  const lines = r.findings.map((f) => visibleLine(`${f.file}:${f.line}  [${f.check}] ${f.severity}: ${f.message}`));
   return [
     ...lines,
     ...(lines.length > 0 ? [''] : []),
-    `doc-consistency: ${r.files} files in ${r.root}; configuration: ${r.config ?? 'none'}`,
+    visibleLine(`doc-consistency: ${r.files} files in ${r.root}; configuration: ${r.config ?? 'none'}`),
     ...CHECKS.map((id) => summaryLine(r, id)),
     `  not checked: ${r.notChecked.externalLinks} external links, ${r.notChecked.absoluteLinks} site-absolute links`,
-    ...r.unmeasured.map((u) => `  COULD NOT MEASURE ${u}`),
+    ...r.unmeasured.map((u) => visibleLine(`  COULD NOT MEASURE ${u}`)),
     `${r.counts.error} errors, ${r.counts.warning} warnings`,
   ].join('\n');
 }
@@ -136,13 +137,13 @@ function main() {
   if (args.help) { console.log(USAGE); return 0; }
   const root = path.resolve(args.dir);
   const result = report(root, loadConfig({ file: args.config, start: root }));
-  console.log(args.json ? JSON.stringify(result, null, 2) : readable(result));
+  console.log(args.json ? printJson(result) : readable(result));
   return result.exit;
 }
 
 try {
   process.exitCode = main();
 } catch (e) {
-  console.error(`doc-consistency: ${e instanceof ConfigError ? e.message : e.stack}`);
+  console.error(`doc-consistency: ${visibleLine(e instanceof ConfigError ? e.message : e.stack)}`);
   process.exitCode = 2;
 }

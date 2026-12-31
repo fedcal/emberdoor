@@ -20,6 +20,7 @@ import path from 'node:path';
 
 import { financeConfig, forecastFile, parseArgs, planFile, readJson, readOpening, sha256 } from '../lib/cash-files.mjs';
 import { buildForecast, checkForecast, decimalsOf, planProblems } from '../lib/cash-forecast.mjs';
+import { visibleLine } from '../lib/printable.mjs';
 
 const MAX_WEEKS = 520;
 const args = parseArgs(process.argv.slice(2), ['root', 'plan', 'weeks', 'out'], ['help']);
@@ -51,13 +52,13 @@ function weeksWanted(root) {
 
 function main() {
   if (args.help) { console.log('usage: cash-forecast.mjs [--root <dir>] [--plan <file>] [--weeks <n>] [--out <file.json>]'); return 0; }
-  const stop = (message) => { console.error(`could not measure: ${message}`); return 2; };
+  const stop = (message) => { console.error(visibleLine(`could not measure: ${message}`)); return 2; };
   if (args.error || args.rest.length) return stop(args.error ?? `unexpected ${args.rest[0]}`);
   const root = path.resolve(args.root ?? '.');
   const got = readJson(path.resolve(root, args.plan ?? planFile(root)), 'the plan');
   if (got.error) return stop(got.error);
   const problems = planProblems(got.value);
-  if (problems.length) { console.log([...problems, `${problems.length} to fix in the plan. Nothing was written.`].join('\n')); return 1; }
+  if (problems.length) { console.log([...problems, `${problems.length} to fix in the plan. Nothing was written.`].map((l) => visibleLine(l)).join('\n')); return 1; }
   const weeks = weeksWanted(root);
   if (weeks.error) return stop(weeks.error);
   if (!Number.isInteger(weeks.value) || weeks.value < 1 || weeks.value > MAX_WEEKS) return stop(`how many weeks ahead do you want to see, from 1 to ${MAX_WEEKS}? (--weeks, or finance.treasury.horizonWeeks in .emberdoor/config.json)`);
@@ -73,9 +74,9 @@ function main() {
   fs.mkdirSync(path.dirname(out), { recursive: true });
   fs.writeFileSync(out, `${JSON.stringify(doc, null, 2)}\n`);
   fs.writeFileSync(table, asTable(doc, figures, notes));
-  console.log(`opening ${doc.weeks[0].opening} ${doc.currency} on ${opening.date}; lowest week ${figures.lowest.week}, ${figures.lowest.closing} ${doc.currency}`);
-  for (const n of notes) console.log(`note: ${n}`);
-  console.log(`written: ${path.relative(root, out)} and ${path.relative(root, table)}`);
+  console.log(visibleLine(`opening ${doc.weeks[0].opening} ${doc.currency} on ${opening.date}; lowest week ${figures.lowest.week}, ${figures.lowest.closing} ${doc.currency}`));
+  for (const n of notes) console.log(visibleLine(`note: ${n}`));
+  console.log(visibleLine(`written: ${path.relative(root, out)} and ${path.relative(root, table)}`));
   return 0;
 }
 

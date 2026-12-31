@@ -18,6 +18,7 @@
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { taskCoverage, formatReport } from './lib/task-coverage.mjs';
+import { visibleLine } from '../plugins/emberdoor-core/lib/printable.mjs';
 
 const USAGE = 'usage: node scripts/task-coverage.mjs [<plugin>...] [--root <dir>]';
 
@@ -37,7 +38,7 @@ function parseArgs(argv) {
 
 const args = parseArgs(process.argv.slice(2));
 if (args.error) {
-  console.log(`task-coverage: ${args.error}\n${USAGE}`);
+  console.log(`task-coverage: ${visibleLine(args.error)}\n${USAGE}`);
   process.exitCode = 2;
 } else if (args.help) {
   console.log(USAGE);

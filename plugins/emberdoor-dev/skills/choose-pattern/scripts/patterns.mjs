@@ -14,6 +14,7 @@ import path from 'node:path';
 import process from 'node:process';
 import { fileURLToPath } from 'node:url';
 import { startedDirectly } from '../../../lib/entry.mjs';
+import { visibleLine } from '../../../lib/printable.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 export const CATALOGUE = path.join(HERE, '..', 'data', 'patterns.json');
@@ -109,9 +110,13 @@ export function judgeChoice(c, patterns) {
   return { verdict: 'accepted', lines: [`Accepted: ${c.chosen === 'none' ? 'no pattern' : c.chosen}.`, c.chosen !== 'none' && undo !== 'easy' ? 'Hard to undo: record it with emberdoor-dev:write-adr, with one command that fails when the code stops following it.' : 'Easy to undo: one line in the change is enough.'] };
 }
 
-function readJson(file) { try { return { data: JSON.parse(readFileSync(file, 'utf8')) }; } catch (e) { return { error: `${file}: ${e.message}` }; } }
+/** Every text of the file is made fit to be printed on one line, because this script only compares and prints it. */
+const printed = (_key, value) => (typeof value === 'string' ? visibleLine(value) : value);
 
-export function main(argv, out = console.log, err = console.error) {
+function readJson(file) { try { return { data: JSON.parse(readFileSync(file, 'utf8'), printed) }; } catch (e) { return { error: `${file}: ${e.message}` }; } }
+
+export function main(argv, out = console.log, printError = console.error) {
+  const err = (line) => printError(visibleLine(line));
   const at = argv.findIndex((a) => a === '--file' || a === '--family');
   const option = at < 0 ? null : { name: argv[at], value: argv[at + 1] };
   const [command, ...names] = at < 0 ? argv : argv.filter((_, i) => i !== at && i !== at + 1);

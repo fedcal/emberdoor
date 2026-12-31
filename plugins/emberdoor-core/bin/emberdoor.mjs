@@ -61,6 +61,7 @@ import { scanCommand } from '../lib/scan/cli.mjs';
 import { inventoryCommand, inventoryCheck } from '../lib/inventory/cli.mjs';
 import { impactCommand } from '../lib/change-impact.mjs';
 import { runPluginCommand } from '../lib/plugin-commands.mjs';
+import { visibleLine } from '../lib/printable.mjs';
 import {
   loadRegistry, loadClasses, readAgentDirs, defaultAgentDirs, readSettings, auditModels, isoToday, REGISTRY_FILE, CLASSES_FILE,
   ADVERSARIAL_CLASS,
@@ -134,7 +135,7 @@ const commands = {
 const alias = { validate: 'validateCmd', runbook: 'runbooks', help: 'help', '--help': 'help', '-h': 'help' };
 const fn = commands[alias[cmd] || cmd];
 if (!fn) {
-  console.error(`Unknown command "${cmd}".\n`);
+  console.error(`Unknown command "${visibleLine(cmd)}".\n`);
   help();
   process.exit(1);
 }
@@ -406,7 +407,7 @@ function models([sub, ...args]) {
     else if (a === '--today') opt.today = val();
     else if (a === '--diff') opt.diff = val();
     else if (a === '--evals') opt.evals = path.resolve(val() || '');
-    else { console.error(`unknown option ${a}`); process.exitCode = 1; return; }
+    else { console.error(`unknown option ${visibleLine(a)}`); process.exitCode = 1; return; }
   }
   if (!/^\d{4}-\d{2}-\d{2}$/.test(opt.today || '')) { console.error('--today takes YYYY-MM-DD'); process.exitCode = 1; return; }
 
@@ -418,7 +419,7 @@ function models([sub, ...args]) {
   };
   const cnm = (reason) => {
     if (opt.json) return emit(2, 'could not measure', {}, reason);
-    console.log(`could-not-measure: ${reason}`);
+    console.log(`could-not-measure: ${visibleLine(reason)}`);
     process.exitCode = 2;
   };
   if (opt.diff !== null && !opt.diff) { console.error('--diff takes a base ref'); process.exitCode = 1; return; }
@@ -641,7 +642,7 @@ function usage(args) {
   // or that was read and holds nothing this command can count, recorded nothing. It used to
   // crash with a stack trace on the first and print "Recorded 0 usage event(s)", exit 0, on the
   // second. Nothing is created under .emberdoor/ before the source has been read.
-  const cnm = (why) => { console.error(`could-not-measure: ${why} Nothing was recorded.`); process.exitCode = 2; };
+  const cnm = (why) => { console.error(`could-not-measure: ${visibleLine(why)} Nothing was recorded.`); process.exitCode = 2; };
   let r;
   try {
     r = ingestUsageFile(ROOT, path.resolve(file), { wave: flag('--wave'), workflow: flag('--workflow') });
@@ -658,7 +659,7 @@ function usage(args) {
   }
   if (r.written === 0) {
     // A session stub is a legitimate transcript; it is still not a measurement.
-    return console.log(`No usage records in ${file} (a transcript with no assistant usage): nothing was measured, nothing written.`);
+    return console.log(`No usage records in ${visibleLine(file)} (a transcript with no assistant usage): nothing was measured, nothing written.`);
   }
   console.log(`Recorded ${r.written} usage event(s) from the ${r.format} source. Counts only; no prompt or tool content is read.`);
 }
@@ -666,7 +667,7 @@ function usage(args) {
 function runbooks() {
   const books = listRunbooks(ROOT);
   if (!books.length) return console.log('No runbooks. Create one with the `runbook` skill after any task worth repeating.');
-  for (const b of books) console.log(`${b.slug.padEnd(28)} ${b.title}${b.trigger ? `\n${' '.repeat(29)}trigger: ${b.trigger}` : ''}`);
+  for (const b of books) console.log(`${b.slug.padEnd(28)} ${visibleLine(b.title)}${b.trigger ? `\n${' '.repeat(29)}trigger: ${visibleLine(b.trigger)}` : ''}`);
 }
 
 function validateCmd([schemaId, target]) {
@@ -689,7 +690,7 @@ function validateCmd([schemaId, target]) {
     text = fs.readFileSync(target, 'utf8');
   } catch (err) {
     if (!isFsError(err)) throw err;
-    console.error(`could-not-measure: cannot read ${target} (${fsReason(err)}). Nothing was validated.`);
+    console.error(`could-not-measure: cannot read ${visibleLine(target)} (${fsReason(err)}). Nothing was validated.`);
     process.exitCode = 2;
     return;
   }
@@ -698,7 +699,7 @@ function validateCmd([schemaId, target]) {
     data = JSON.parse(text);
   } catch {
     // Never the parser's own message: Node puts a piece of the file in it.
-    console.error(`INVALID against ${schemaId}: ${target} is not valid JSON`);
+    console.error(`INVALID against ${schemaId}: ${visibleLine(target)} is not valid JSON`);
     process.exitCode = 1;
     return;
   }
@@ -706,7 +707,7 @@ function validateCmd([schemaId, target]) {
   const errors = artifactProblems(schemaId, loaded, data);
   if (!errors.length) return console.log(`VALID against ${schemaId}`);
   console.error(`INVALID against ${schemaId}:`);
-  for (const e of errors) console.error(`  - ${e}`);
+  for (const e of errors) console.error(`  - ${visibleLine(e)}`);
   process.exitCode = 1;
 }
 
@@ -754,9 +755,9 @@ function profile(args) {
       scale = args[++i];
       if (!scale || scale.startsWith('--')) { console.error('--scale takes a scale id: run `emberdoor profile` to list them.'); process.exitCode = 1; return; }
     } else if (a.startsWith('--scale=')) scale = a.slice('--scale='.length);
-    else if (a.startsWith('-')) { console.error(`unknown option ${a}. usage: emberdoor profile [name] [--scale <id>]`); process.exitCode = 1; return; }
+    else if (a.startsWith('-')) { console.error(`unknown option ${visibleLine(a)}. usage: emberdoor profile [name] [--scale <id>]`); process.exitCode = 1; return; }
     else if (name === undefined) name = a;
-    else { console.error(`unexpected argument "${a}". usage: emberdoor profile [name] [--scale <id>]`); process.exitCode = 1; return; }
+    else { console.error(`unexpected argument "${visibleLine(a)}". usage: emberdoor profile [name] [--scale <id>]`); process.exitCode = 1; return; }
   }
   // Decided before anything is read or written (lib/profile-guard.mjs). Nothing that loosens is
   // applied, in any project, by anyone: no flag, terminal or variable changes that (F1c, F1d).
@@ -797,7 +798,7 @@ function profile(args) {
       // SyntaxError, and the message above invites users to drop their own JSON in here.
       const p = readJson(path.join(dir, f));
       if (!p || typeof p !== 'object') { console.log(`  ${f.replace(/\.json$/, '').padEnd(26)} (not valid JSON — skipped)`); continue; }
-      console.log(`  ${String(p.id || f.replace(/\.json$/, '')).padEnd(26)} ${p.description || ''}`);
+      console.log(`  ${visibleLine(p.id || f.replace(/\.json$/, '')).padEnd(26)} ${visibleLine(p.description || '')}`);
     }
     console.log('\nApply one with: emberdoor profile <id>');
     const sc = loadScales(path.join(dir, SCALES_FILENAME));
@@ -809,7 +810,7 @@ function profile(args) {
   // argument straight into a path let `emberdoor profile ../../something` read and apply an
   // arbitrary JSON file from disk, and crash on it.
   if (!/^[a-z][a-z0-9-]*$/.test(name)) {
-    console.error(`"${name}" is not a profile id. Ids are lowercase words separated by hyphens; run \`emberdoor profile\` to list them.`);
+    console.error(`"${visibleLine(name)}" is not a profile id. Ids are lowercase words separated by hyphens; run \`emberdoor profile\` to list them.`);
     process.exitCode = 1;
     return;
   }
@@ -826,7 +827,7 @@ function profile(args) {
     // lookup above is by filename: an id that disagrees with its filename is not something
     // the user could type here.
     const available = fs.readdirSync(dir).filter(isContextProfileFile).map((f) => f.replace(/\.json$/, ''));
-    console.error(`No profile "${name}".${available.length ? ` Available: ${available.sort().join(', ')}` : ' The profiles directory is empty.'}`);
+    console.error(`No profile "${visibleLine(name)}".${available.length ? ` Available: ${available.sort().join(', ')}` : ' The profiles directory is empty.'}`);
     process.exitCode = 1;
     return;
   }
@@ -1005,7 +1006,7 @@ function installRecord(action) {
   const flags = rest.filter((a) => a.startsWith('--'));
   const unknown = flags.filter((f) => f !== '--apply' && f !== '--dry-run');
   if (unknown.length || (flags.includes('--apply') && flags.includes('--dry-run'))) {
-    console.error(`emberdoor ${action} takes --dry-run (default) or --apply, not both${unknown.length ? `; unknown: ${unknown.join(' ')}` : ''}.`);
+    console.error(`emberdoor ${action} takes --dry-run (default) or --apply, not both${unknown.length ? `; unknown: ${visibleLine(unknown.join(' '))}` : ''}.`);
     process.exit(1);
   }
   const apply = flags.includes('--apply');

@@ -10,6 +10,7 @@ import path from 'node:path';
 import { foldName } from './fold-name.mjs';
 import { verify, seal, anchorOf, checkAnchor, checkCommittedAnchor, chainRel, LIMIT } from './record-chain.mjs';
 import { checkSignature } from './record-signature.mjs';
+import { visibleLine } from './printable.mjs';
 
 const USAGE = `usage: emberdoor records seal [--include <file>]... [--accept-changed]
        emberdoor records check [--include <file>]... [--anchor <n:hash>] [--anchor-commit <rev>]
@@ -128,7 +129,7 @@ export function recordsCommand(args, { root, out = console.log, errOut = console
   const [sub, ...rest] = args;
   if (!Object.hasOwn(ALLOWED, sub ?? '')) { errOut(USAGE); return 2; }
   const { options, wrong } = parse(sub, rest, root);
-  if (wrong) { errOut(`${wrong}\n${USAGE}`); return 2; }
+  if (wrong) { errOut(`${visibleLine(wrong)}\n${USAGE}`); return 2; }
   try {
     if (sub === 'seal') return sealCommand(root, options, out, errOut);
     if (sub === 'check') return check(root, options, out);

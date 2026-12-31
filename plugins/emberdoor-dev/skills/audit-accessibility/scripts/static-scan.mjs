@@ -18,6 +18,7 @@
 import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { extname, join } from 'node:path';
 import process from 'node:process';
+import { visibleLine } from '../../../lib/printable.mjs';
 import { isMain } from '../../design-tokens/scripts/check-token-contrast.mjs';
 import { scanStyles } from './focus-style.mjs';
 
@@ -173,7 +174,7 @@ function main(roots) {
     if (roots.length === 0) throw new Error('usage: static-scan.mjs <folder or file> [more ...]');
     files = [...new Set(roots.flatMap(filesOf))];
   } catch (e) {
-    console.error(`could not measure: ${e.message}`);
+    console.error(visibleLine(`could not measure: ${e.message}`));
     return 2;
   }
   const markup = files.filter((f) => MARKUP.has(extname(f)) && !/\.(d|test|spec)\.[jt]sx?$/.test(f));
@@ -186,9 +187,9 @@ function main(roots) {
   const b = readAll(styles, scanStyles);
   const found = [...a.found, ...b.found];
   const unreadable = [...a.unreadable, ...b.unreadable];
-  found.forEach((f) => console.log(f));
-  unreadable.forEach((f) => console.error(`could not read: ${f}`));
-  a.assumed.forEach((line) => console.log(line));
+  found.forEach((f) => console.log(visibleLine(f)));
+  unreadable.forEach((f) => console.error(visibleLine(`could not read: ${f}`)));
+  a.assumed.forEach((line) => console.log(visibleLine(line)));
   const assumed = a.assumed.length ? `; ${a.assumed.length} component hosts named for a control were assumed to render one` : '';
   console.log(`read ${markup.length - a.unreadable.length} template or script files and ${styles.length - b.unreadable.length} stylesheets: ${found.length} candidates to judge${assumed}`);
   if (found.length) return 1;

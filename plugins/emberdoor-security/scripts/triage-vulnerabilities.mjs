@@ -16,6 +16,7 @@ import path from 'node:path';
 
 import { startedDirectly } from '../lib/entry.mjs';
 import { loadKernel, readRegister } from '../lib/kernel.mjs';
+import { printJson, visibleLine } from '../lib/printable.mjs';
 import { loadSnapshots } from '../lib/snapshots.mjs';
 import { toFinding, triage } from '../lib/vulnerabilities.mjs';
 
@@ -33,7 +34,6 @@ function parse(argv) {
   return out;
 }
 
-const plain = (v) => String(v).replace(/[\u0000-\u001f\u007f-\u009f\u2028\u2029]+/g, ' ');
 const percent = (n) => `${(n * 100).toFixed(n < 0.001 ? 3 : 1)}%`;
 const evidence = (e) => (typeof e === 'string' ? e : e?.path ?? (e?.command ? `"${e.command}" on ${e.on}` : 'none'));
 
@@ -71,7 +71,7 @@ function render({ groups, lists, findings, unmeasured, code }) {
   out.push(...findings.map((f) => `${f.id ?? '(whole register)'}  ${f.rule}: ${f.field ? `${f.field} ` : ''}${f.message}${f.why ? `. ${f.why}` : ''}`));
   out.push(...unmeasured.map((u) => `could not measure: ${u}`));
   out.push(['Every reported vulnerability has an answer with evidence, or a person and a day.', 'There is something to look at.', 'COULD NOT MEASURE: this is not a clean triage.'][code], BOUNDARY);
-  return out.map(plain).join('\n');
+  return out.map((l) => visibleLine(l)).join('\n');
 }
 
 const MAX_AGE_DAYS = 7;
@@ -88,7 +88,7 @@ function ageLimits(cfg) {
 
 export async function run(argv, { now = new Date(), out = console.log, env = process.env } = {}) {
   const args = parse(argv);
-  const stop = (message) => { out(`could not measure: ${message}`); return 2; };
+  const stop = (message) => { out(visibleLine(`could not measure: ${message}`)); return 2; };
   if (args.error) return stop(args.error);
   const kernel = await loadKernel({ env });
   if (kernel.error) return stop(kernel.error);
@@ -117,11 +117,11 @@ export async function run(argv, { now = new Date(), out = console.log, env = pro
   else {
     const complete = (e) => e.row.state === 'open' && !reported.findings.some((f) => f.id === e.row.id);
     const { findings: _, ...three } = groups ?? {};
-    out(JSON.stringify({ code, groups: groups && three, findings, unmeasured, findingV1: (groups?.reachable ?? []).filter(complete).map(toFinding), boundary: BOUNDARY }, null, 2));
+    out(printJson({ code, groups: groups && three, findings, unmeasured, findingV1: (groups?.reachable ?? []).filter(complete).map(toFinding), boundary: BOUNDARY }));
   }
   return code;
 }
 
 if (startedDirectly(import.meta.url)) {
-  process.exitCode = await run(process.argv.slice(2)).catch((e) => { console.log(`could not measure: ${e.message}`); return 2; });
+  process.exitCode = await run(process.argv.slice(2)).catch((e) => { console.log(visibleLine(`could not measure: ${e.message}`)); return 2; });
 }

@@ -17,6 +17,7 @@
 
 import fs from 'node:fs';
 import path from 'node:path';
+import { printJson, visibleLine } from '../../../lib/printable.mjs';
 import { stateBase, stateFiles, stateName } from './lib/state-folders.mjs';
 
 const args = parseArgs(process.argv.slice(2));
@@ -25,7 +26,7 @@ const eventsFile = path.join(stateBase(root), 'metrics', 'events.jsonl');
 
 if (!fs.existsSync(eventsFile)) {
   process.stderr.write(
-    `No metrics file at ${eventsFile}.\n` +
+    `No metrics file at ${visibleLine(eventsFile)}.\n` +
       'Emberdoor core writes it as sessions run. Nothing to report yet — this is not an error in the tooling.\n',
   );
   process.exit(2);
@@ -234,7 +235,7 @@ const report = {
   ],
 };
 
-process.stdout.write(args.format === 'json' ? JSON.stringify(report, null, 2) + '\n' : renderMarkdown(report));
+process.stdout.write(args.format === 'json' ? printJson(report) + '\n' : renderMarkdown(report));
 process.exit(0);
 
 /* -------------------------------------------------------------- helpers */
@@ -366,5 +367,5 @@ function renderMarkdown(r) {
     L.push('## Pricing warnings', '', ...r.pricing.warnings.map((w) => `- ${w}`), '');
   }
   L.push('## Limitations of this data', '', ...r.limitations.map((l) => `- ${l}`), '');
-  return L.join('\n');
+  return L.map((l) => visibleLine(l)).join('\n');
 }

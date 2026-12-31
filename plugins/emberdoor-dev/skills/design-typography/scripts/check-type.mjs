@@ -16,6 +16,7 @@
 import { existsSync, readFileSync, statSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import process from 'node:process';
+import { visibleLine } from '../../../lib/printable.mjs';
 import { isMain } from '../../design-tokens/scripts/check-token-contrast.mjs';
 import { readSources } from '../../design-direction/scripts/read-sources.mjs';
 import { modelFromSources, modelFromValues } from './type-model.mjs';
@@ -174,15 +175,15 @@ function main(argv) {
     const limits = readLimits(manifest.limits);
     const model = readModel(opts.paths, manifest);
     const { findings, unmeasured } = judgeType(model, limits, Array.isArray(manifest.fonts) ? manifest.fonts : []);
-    for (const [name, value] of Object.entries(limits)) if (value !== LIMITS[name]) console.log(`LIMIT  ${name} is ${value} here, by this project; the house rule is ${LIMITS[name]}`);
-    findings.forEach((f) => console.error(f));
-    unmeasured.forEach((u) => console.error(`NOT MEASURED  ${u}`));
-    model.notes.forEach((n) => console.log(`note: ${n}`));
-    console.log(`text families: ${model.families.filter((f) => f.kind === 'text').map((f) => f.name).join(', ') || 'none found'} | findings: ${findings.length} | not measured: ${unmeasured.length}`);
+    for (const [name, value] of Object.entries(limits)) if (value !== LIMITS[name]) console.log(visibleLine(`LIMIT  ${name} is ${value} here, by this project; the house rule is ${LIMITS[name]}`));
+    findings.forEach((f) => console.error(visibleLine(f)));
+    unmeasured.forEach((u) => console.error(visibleLine(`NOT MEASURED  ${u}`)));
+    model.notes.forEach((n) => console.log(visibleLine(`note: ${n}`)));
+    console.log(visibleLine(`text families: ${model.families.filter((f) => f.kind === 'text').map((f) => f.name).join(', ') || 'none found'} | findings: ${findings.length} | not measured: ${unmeasured.length}`));
     TASTE.forEach((l) => console.log(l));
     return findings.length ? 1 : unmeasured.length ? 2 : 0;
   } catch (e) {
-    console.error(`could not measure: ${e.message}`);
+    console.error(visibleLine(`could not measure: ${e.message}`));
     return 2;
   }
 }

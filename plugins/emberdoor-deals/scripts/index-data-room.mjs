@@ -20,11 +20,11 @@ import fs from 'node:fs';
 import path from 'node:path';
 
 import { stateName } from '../lib/state-folders.mjs';
+import { visibleLine } from '../lib/printable.mjs';
 
 const USAGE = 'usage: index-data-room.mjs [--root <dir>] [--check] [--accept <row id>]...';
 
-/** A register is a file: its text is printed on one line, and an id goes in a command only when quotes hold it. */
-const oneLine = (s) => String(s).replace(/[\p{Cc}\p{Cf}\u2028\u2029]+/gu, ' ');
+/** A register is a file: an id goes in a command only when quotes hold it. */
 const PLAIN_ID = /^[\p{L}\p{N}_./:+@,=()'[\]][\p{L}\p{N}_./: +@,=()'[\]-]*$/u;
 const acceptHint = (id) => (typeof id === 'string' && PLAIN_ID.test(id) ? `then --accept "${id}"`
   : 'then give the row a plain id (a shell would read this one) and accept it by that id');
@@ -75,17 +75,17 @@ function documentOf(row, root) {
 
 function main() {
   const args = parse(process.argv.slice(2));
-  if (args.error) { console.error(`could not measure: ${args.error}`); return 2; }
+  if (args.error) { console.error(visibleLine(`could not measure: ${args.error}`)); return 2; }
   const root = path.resolve(args.root);
   const register = `${stateName(root)}/registers/data-room.json`;
   const file = path.join(root, register);
   const got = load(root, register);
-  if (got.error) { console.error(`could not measure: ${got.error}`); return 2; }
+  if (got.error) { console.error(visibleLine(`could not measure: ${got.error}`)); return 2; }
   const unknown = [...args.accept].filter((id) => !got.doc.rows.some((r) => r?.id === id));
-  if (unknown.length) { console.error(`could not measure: no row is named ${unknown.join(', ')}`); return 2; }
+  if (unknown.length) { console.error(visibleLine(`could not measure: no row is named ${unknown.join(', ')}`)); return 2; }
 
   let [added, matching, problems, unread] = [0, 0, 0, 0];
-  const say = (row, text) => { problems += 1; console.log(oneLine(`${row.id}  ${text}`)); };
+  const say = (row, text) => { problems += 1; console.log(visibleLine(`${row.id}  ${text}`)); };
   const rows = got.doc.rows.map((row) => {
     const d = documentOf(row, root);
     if (!d) return row;

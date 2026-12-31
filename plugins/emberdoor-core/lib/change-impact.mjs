@@ -22,6 +22,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
+import { visibleLine } from './printable.mjs';
 import { isCalendarDate, loadSchema, oneLine, printable, projectRoot } from './emberdoor.mjs';
 import { artifactProblems } from './contract-rules.mjs';
 import { readText, why } from './read-whole.mjs';
@@ -201,7 +202,7 @@ function parseArgs(args) {
 export function impactCheckCommand(args, { cwd = process.cwd(), out = console.log } = {}) {
   const say = (line) => out(printable(shown(line)));
   const o = parseArgs(args);
-  if (o.error) { say(`change impact: could not measure: ${o.error}\n${CHECK_USAGE}`); return 2; }
+  if (o.error) { say(`change impact: could not measure: ${visibleLine(o.error)}\n${CHECK_USAGE}`); return 2; }
   try {
     const manifest = readManifest(path.resolve(cwd, o.file));
     const root = fs.realpathSync(projectRoot(cwd));
@@ -226,7 +227,7 @@ function linksCommand(args, out) {
   if (args.length > 1) { out(USAGE); return 2; }
   if (!args.length) { for (const e of events) out(`${e.id.padEnd(26)} ${e.title}`); return 0; }
   const e = events.find((x) => x.id === args[0]);
-  if (!e) { out(printable(`no row "${args[0]}": run \`emberdoor impact links\` for the list`)); return 2; }
+  if (!e) { out(visibleLine(`no row "${args[0]}": run \`emberdoor impact links\` for the list`)); return 2; }
   const named = (ids) => ids.map((id) => `${id} (${departments.find((d) => d.id === id).plugin})`).join(', ') || 'none';
   out(`${e.id}: ${e.title}\n  must act: ${named(e.act)}\n  ask with a signal.v1: ${named(e.signal)}`);
   return 0;

@@ -21,6 +21,7 @@ import { specProblems } from '../lib/bank-export.mjs';
 import { financeConfig, forecastFile, parseArgs, readJson, readOpening, sha256 } from '../lib/cash-files.mjs';
 import { checkForecast, decimalsOf } from '../lib/cash-forecast.mjs';
 import { isDay } from '../lib/money.mjs';
+import { printJson, visibleLine } from '../lib/printable.mjs';
 
 const BOUNDARY = 'This says the arithmetic holds. It does not say the plan is complete, or that anyone is solvent.';
 
@@ -53,20 +54,20 @@ function check(root, file) {
 }
 
 function report(r) {
-  for (const f of r.findings) console.log(`${f.week ? `${f.week}  ` : ''}${f.message}`);
-  for (const u of r.unmeasured) console.log(`could not measure: ${u}`);
-  if (r.code === 0) console.log(`${r.figures.weeks} weeks add up. Lowest: week ${r.figures.lowest.week}, ${r.figures.lowest.closing} ${r.figures.currency}. ${BOUNDARY}`);
-  for (const s of r.signals) console.log(`signal negative-week: week ${s.week}, ending ${s.ends}, closes at ${s.closing}`);
+  for (const f of r.findings) console.log(visibleLine(`${f.week ? `${f.week}  ` : ''}${f.message}`));
+  for (const u of r.unmeasured) console.log(visibleLine(`could not measure: ${u}`));
+  if (r.code === 0) console.log(visibleLine(`${r.figures.weeks} weeks add up. Lowest: week ${r.figures.lowest.week}, ${r.figures.lowest.closing} ${r.figures.currency}. ${BOUNDARY}`));
+  for (const s of r.signals) console.log(visibleLine(`signal negative-week: week ${s.week}, ending ${s.ends}, closes at ${s.closing}`));
 }
 
 const args = parseArgs(process.argv.slice(2), ['root'], ['json', 'help']);
 if (args.help) console.log('usage: cash-forecast-check.mjs [<forecast.json>] [--root <dir>] [--json]');
-else if (args.error || args.rest.length > 1) { console.error(`could not measure: ${args.error ?? 'one forecast at a time'}`); process.exitCode = 2; }
+else if (args.error || args.rest.length > 1) { console.error(visibleLine(`could not measure: ${args.error ?? 'one forecast at a time'}`)); process.exitCode = 2; }
 else {
   const root = path.resolve(args.root ?? '.');
   const r = check(root, args.rest[0] ?? forecastFile(root));
   r.code = r.unmeasured.length ? 2 : r.findings.length ? 1 : 0;
-  if (args.json) console.log(JSON.stringify({ ...r, boundary: BOUNDARY }, null, 2));
+  if (args.json) console.log(printJson({ ...r, boundary: BOUNDARY }));
   else report(r);
   process.exitCode = r.code;
 }

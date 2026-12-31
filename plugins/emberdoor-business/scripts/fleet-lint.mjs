@@ -73,6 +73,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { stateFiles } from '../hooks/state-folders.mjs';
+import { printJson, visibleLine } from '../lib/printable.mjs';
 
 const MIN_DESCRIPTION = 40;
 const FORBIDDEN_KEYS = ['permissionMode', 'mcpServers', 'hooks'];
@@ -446,11 +447,11 @@ function dormancyNote(d) {
 function main() {
   const opts = parseArgs(process.argv.slice(2));
   if (opts.help) { process.stdout.write(USAGE); return 0; }
-  if (opts.errors.length) { process.stderr.write(`fleet-lint: ${opts.errors.join('; ')}\n${USAGE}`); return 2; }
+  if (opts.errors.length) { process.stderr.write(`fleet-lint: ${visibleLine(opts.errors.join('; '))}\n${USAGE}`); return 2; }
   const dirs = opts.dirs.length ? opts.dirs : [path.join(process.cwd(), '.claude', 'agents')];
   let rules;
   try { rules = buildRules(opts.cli, process.cwd()); } catch (err) {
-    process.stderr.write(`fleet-lint: ${err.message}\n`);
+    process.stderr.write(`fleet-lint: ${visibleLine(err.message)}\n`);
     return 2;
   }
   const result = lintFleet(dirs, opts.roster, rules);
@@ -460,13 +461,13 @@ function main() {
   const counts = { agents: result.agents.length, dormant: result.dormancy.detected, violations: result.violations.length, errors, warnings, unmeasured: result.unmeasured.length };
 
   if (opts.json) {
-    process.stdout.write(`${JSON.stringify({ ...result, counts, exit }, null, 2)}\n`);
+    process.stdout.write(`${printJson({ ...result, counts, exit })}\n`);
     return exit;
   }
-  for (const v of result.violations) process.stdout.write(`${v.file}:${v.line}: ${v.severity === 'warning' ? 'warning ' : ''}[${v.check}] ${v.message}\n`);
-  for (const u of result.unmeasured) process.stdout.write(`${u.path}: [could-not-measure] ${u.reason}\n`);
+  for (const v of result.violations) process.stdout.write(`${visibleLine(`${v.file}:${v.line}: ${v.severity === 'warning' ? 'warning ' : ''}[${v.check}] ${v.message}`)}\n`);
+  for (const u of result.unmeasured) process.stdout.write(`${visibleLine(`${u.path}: [could-not-measure] ${u.reason}`)}\n`);
   const note = dormancyNote(result.dormancy);
-  if (note) process.stdout.write(`${note}\n`);
+  if (note) process.stdout.write(`${visibleLine(note)}\n`);
   const verdict = exit === 0 ? (warnings ? 'clean (warnings only)' : 'clean') : exit === 1 ? 'violations found' : 'COULD NOT MEASURE - this is not a pass';
   process.stdout.write(`fleet-lint: ${counts.agents} agents (${counts.dormant} dormant detected), ${errors} errors, ${warnings} warnings, ${counts.unmeasured} unmeasured -> ${verdict}\n`);
   return exit;
@@ -477,7 +478,7 @@ if (startedDirectly(import.meta.url)) {
   try {
     process.exitCode = main();
   } catch (err) {
-    process.stderr.write(`fleet-lint: unexpected failure, nothing was measured: ${err && err.message}\n`);
+    process.stderr.write(`fleet-lint: unexpected failure, nothing was measured: ${visibleLine(err && err.message)}\n`);
     process.exitCode = 2;
   }
 }

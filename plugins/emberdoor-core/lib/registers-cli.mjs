@@ -9,6 +9,7 @@ import { keptRegisters } from './register-rows.mjs';
 import { brief, isObject, printJson } from './register-values.mjs';
 import { checkRegister, loadDescriptions, rowsFile, today } from './registers.mjs';
 import { noticesFor } from './reserved-acts.mjs';
+import { visibleLine } from './printable.mjs';
 
 const USAGE = `usage: emberdoor register list [--json]
        emberdoor register show <id>
@@ -85,7 +86,7 @@ export function registerCommand(args, { root, out = console.log, errOut = consol
   const o = parse(args);
   const [sub = 'list', id] = o.rest;
   if (o.error || !['list', 'show', 'example', 'check'].includes(sub) || (!id && ['show', 'example'].includes(sub))) {
-    errOut(o.error ? `${o.error}\n${USAGE}` : USAGE);
+    errOut(o.error ? `${visibleLine(o.error)}\n${USAGE}` : USAGE);
     return 2;
   }
   const loaded = loadDescriptions({ root, ...(o.pluginsDir ? { pluginsDir: path.resolve(o.pluginsDir), enabled: null } : {}) });

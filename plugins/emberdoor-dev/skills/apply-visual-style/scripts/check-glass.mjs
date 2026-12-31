@@ -18,6 +18,7 @@
 // Exit codes: 0 clean, 1 findings, 2 nothing found wrong but something could not be measured.
 
 import process from 'node:process';
+import { visibleLine } from '../../../lib/printable.mjs';
 import {
   readDeclarations, readThemes, resolve, parseCssColor, luminance, contrastRatio, composite, showRatio, isMain, readLowering, describeLowering,
 } from '../../design-tokens/scripts/check-token-contrast.mjs';
@@ -144,19 +145,19 @@ function parseArgs(args) {
 function main(argv) {
   try {
     const { limits, tint, text, files } = parseArgs(argv.slice(2));
-    if (limits.lowering) console.log(`LOWERED  ${limits.min}:1 instead of 4.5:1, ${describeLowering(limits.lowering)}`);
+    if (limits.lowering) console.log(visibleLine(`LOWERED  ${limits.min}:1 instead of 4.5:1, ${describeLowering(limits.lowering)}`));
     if (tint) {
       const m = measure(tint, text, limits);
-      console.log(`${m.ok ? 'pass' : 'FAIL'}  ${m.text}`);
+      console.log(visibleLine(`${m.ok ? 'pass' : 'FAIL'}  ${m.text}`));
       return m.ok ? 0 : 1;
     }
     const r = checkFiles(files, limits);
-    r.findings.forEach((f) => console.error(`FAIL  ${f}`));
-    r.unmeasured.forEach((u) => console.error(`NOT MEASURED  ${u}`));
-    r.passed.forEach((p) => console.log(`pass  ${p}`));
+    r.findings.forEach((f) => console.error(visibleLine(`FAIL  ${f}`)));
+    r.unmeasured.forEach((u) => console.error(visibleLine(`NOT MEASURED  ${u}`)));
+    r.passed.forEach((p) => console.log(visibleLine(`pass  ${p}`)));
     return r.findings.length ? 1 : r.unmeasured.length ? 2 : 0;
   } catch (e) {
-    console.error(`could not measure: ${e.message}`);
+    console.error(visibleLine(`could not measure: ${e.message}`));
     return 2;
   }
 }

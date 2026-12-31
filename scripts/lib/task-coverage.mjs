@@ -18,6 +18,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { pluginFolders } from '../../plugins/emberdoor-core/lib/plugins.mjs';
+import { visibleLine } from '../../plugins/emberdoor-core/lib/printable.mjs';
 
 export const CATALOGUE_REL = 'references/tasks.json';
 export const ASSET_TYPES = Object.freeze(['check', 'skill', 'hook', 'agent']);
@@ -144,13 +145,13 @@ export function formatReport(results) {
   const width = Math.max(...results.map((r) => r.plugin.length));
   const lines = [];
   for (const r of results) {
-    const name = r.plugin.padEnd(width);
+    const name = visibleLine(r.plugin).padEnd(width);
     if (r.status === 'no-catalogue') { lines.push(`  ${name}  no catalogue`); continue; }
-    if (r.status !== 'measured') { lines.push(`  ${name}  could not measure: ${r.reason}`); continue; }
+    if (r.status !== 'measured') { lines.push(`  ${name}  could not measure: ${visibleLine(r.reason)}`); continue; }
     const pct = Math.round((100 * r.covered) / r.total);
     const { R, H } = r.byDriver;
     lines.push(`  ${name}  ${r.covered}/${r.total} covered (${pct}%)  R ${R.covered}/${R.total} · H ${H.covered}/${H.total}`);
-    for (const e of r.errors) lines.push(`    ✗ ${r.plugin}: ${e}`);
+    for (const e of r.errors) lines.push(`    ✗ ${visibleLine(`${r.plugin}: ${e}`)}`);
   }
   return lines;
 }

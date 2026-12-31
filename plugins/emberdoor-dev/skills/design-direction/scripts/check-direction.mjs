@@ -16,6 +16,7 @@
 
 import { readFileSync } from 'node:fs';
 import process from 'node:process';
+import { visibleLine } from '../../../lib/printable.mjs';
 import { isMain } from '../../design-tokens/scripts/check-token-contrast.mjs';
 import { FIELDS, concreteWords, normalised, parseRecord, readApproval, readDay, readLanguages, readSmall, writtenText } from './direction-record.mjs';
 
@@ -70,14 +71,14 @@ function main(argv) {
     const approval = readApproval(record.approval, today);
     const missing = 'NOT APPROVED  no person, past date and words after "Approved by:"; write no code for this page yet';
     if (!approval && !opts.draft) findings.push(missing);
-    findings.forEach((f) => console.error(f));
-    unmeasured.forEach((u) => console.error(`NOT MEASURED  ${u}`));
+    findings.forEach((f) => console.error(visibleLine(f)));
+    unmeasured.forEach((u) => console.error(visibleLine(`NOT MEASURED  ${u}`)));
     if (!approval && opts.draft) console.log(missing);
-    if (approval) console.log(`approved by ${approval.person} on ${approval.date}: ${approval.words}`);
+    if (approval) console.log(visibleLine(`approved by ${approval.person} on ${approval.date}: ${approval.words}`));
     if (!findings.length && !unmeasured.length) console.log('five answers, none empty. Whether they are concrete, and the right ones, is for a person to say.');
     return findings.length ? 1 : unmeasured.length ? 2 : 0;
   } catch (e) {
-    console.error(`could not measure: ${e.message}`);
+    console.error(visibleLine(`could not measure: ${e.message}`));
     return 2;
   }
 }

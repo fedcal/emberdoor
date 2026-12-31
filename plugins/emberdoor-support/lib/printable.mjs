@@ -20,5 +20,5 @@ export function visibleLine(v, max = 1_000) {
   return `${s.slice(0, head)} … ${s.slice(s.length - (max - head - 3))}`;
 }
 /** JSON for a program that a person may also look at: the same characters, written as \u escapes. */
-export const printJson = (v) => JSON.stringify(v, null, 2).replace(/[^\n]/gu, (c) => (/[\p{Cc}\p{Cf}\u2028\u2029]/u.test(c)
+export const printJson = (v, indent = 2) => JSON.stringify(v, null, indent).replace(/[^\n]/gu, (c) => (/[\p{Cc}\p{Cf}\u2028\u2029]/u.test(c)
   ? Array.from({ length: c.length }, (_, i) => `\\u${c.charCodeAt(i).toString(16).padStart(4, '0')}`).join('') : c));

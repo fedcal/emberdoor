@@ -19,6 +19,7 @@
 
 import { readFileSync } from 'node:fs';
 import process from 'node:process';
+import { visibleLine } from '../../../lib/printable.mjs';
 import { buildThemes, isMain, resolve } from '../../design-tokens/scripts/check-token-contrast.mjs';
 import { parseRecord, readDay, readLanguages, readSmall } from './direction-record.mjs';
 import { DETECTORS, brandHasIt } from './look-detectors.mjs';
@@ -75,32 +76,32 @@ function readKept(file, rules) {
 function describe(rule, places) {
   const more = places.length > SHOWN ? `, and ${places.length - SHOWN} more` : '';
   return [
-    `LOOK  ${rule.id}: ${rule.sign}`,
-    `      where: ${places.slice(0, SHOWN).join('; ')}${more}`,
-    `      why: ${rule.reason}`,
-    ...(rule.ask ? [`      ask: ${rule.ask}`] : []),
-    `      source: ${rule.source.map((s) => s.url).join(' ')}`,
-    `      to keep it: add "- ${rule.id}: your reason" under "Kept on purpose" in the direction record`,
+    visibleLine(`LOOK  ${rule.id}: ${rule.sign}`),
+    `      where: ${visibleLine(places.slice(0, SHOWN).join('; '))}${more}`,
+    `      why: ${visibleLine(rule.reason)}`,
+    ...(rule.ask ? [`      ask: ${visibleLine(rule.ask)}`] : []),
+    `      source: ${visibleLine(rule.source.map((s) => s.url).join(' '))}`,
+    `      to keep it: add "- ${visibleLine(rule.id)}: your reason" under "Kept on purpose" in the direction record`,
   ].join('\n');
 }
 
 function look(opts, today) {
   const { rules, faults } = readRules(opts.rules, today);
-  if (faults.length) throw new Error(`the rule file is not valid\n${faults.join('\n')}`);
+  if (faults.length) throw new Error(`the rule file is not valid: ${faults.join('; ')}`);
   const { off, refused } = readKept(opts.direction, rules);
   const sources = readSources(opts.paths);
   if (sources.pages.length + sources.stylesheets.length === 0) throw new Error(`no template or stylesheet was read${sources.unmeasured.length ? `: ${sources.unmeasured.join('; ')}` : ''}`);
   const tokens = buildThemes(sources.declarations.filter((d) => d.name.startsWith('--'))).themes.get('default');
   const seed = resolve(tokens, '--brand-seed').value;
 
-  const lines = [...refused, ...sources.notes.map((n) => `note: ${n}`)];
+  const lines = [...refused, ...sources.notes.map((n) => `note: ${n}`)].map((l) => visibleLine(l));
   let applied = 0;
   let found = 0;
   let past = 0;
   for (const rule of rules) {
-    if (expired(rule, today)) { past += 1; lines.push(`EXPIRED  ${rule.id}: not applied since ${rule.expiry}; renew it with a source read again, or remove it`); continue; }
-    if (off.has(rule.id)) { lines.push(`OFF  ${rule.id}: ${off.get(rule.id)}`); continue; }
-    if (brandHasIt(seed, rule.detect)) { lines.push(`BRAND  ${rule.id}: not applied, the brand colour ${seed} has this hue`); continue; }
+    if (expired(rule, today)) { past += 1; lines.push(visibleLine(`EXPIRED  ${rule.id}: not applied since ${rule.expiry}; renew it with a source read again, or remove it`)); continue; }
+    if (off.has(rule.id)) { lines.push(visibleLine(`OFF  ${rule.id}: ${off.get(rule.id)}`)); continue; }
+    if (brandHasIt(seed, rule.detect)) { lines.push(visibleLine(`BRAND  ${rule.id}: not applied, the brand colour ${seed} has this hue`)); continue; }
     applied += 1;
     const places = [...new Set(DETECTORS[rule.detect.kind](sources, rule.detect, tokens))];
     if (places.length) { found += 1; lines.push(describe(rule, places)); }
@@ -132,17 +133,17 @@ function main(argv) {
     const today = readDay(opts.today);
     if (opts.validate) {
       const { rules, faults } = readRules(opts.rules, today);
-      faults.forEach((f) => console.error(f));
-      rules.filter((r) => !faults.length && expired(r, today)).forEach((r) => console.log(`EXPIRED  ${r.id}: since ${r.expiry}`));
+      faults.forEach((f) => console.error(visibleLine(f)));
+      rules.filter((r) => !faults.length && expired(r, today)).forEach((r) => console.log(visibleLine(`EXPIRED  ${r.id}: since ${r.expiry}`)));
       if (!faults.length) console.log(`${rules.length} rules, each with a reason, a source, a date and an expiry`);
       return faults.length ? 1 : 0;
     }
     const { lines, unmeasured } = look(opts, today);
     lines.forEach((l) => console.log(l));
-    unmeasured.forEach((u) => console.error(`NOT MEASURED  ${u}`));
+    unmeasured.forEach((u) => console.error(visibleLine(`NOT MEASURED  ${u}`)));
     return unmeasured.length ? 2 : 0;
   } catch (e) {
-    console.error(`could not measure: ${e.message}`);
+    console.error(visibleLine(`could not measure: ${e.message}`));
     return 2;
   }
 }

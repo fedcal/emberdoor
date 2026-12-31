@@ -24,6 +24,7 @@ import { dataProblems, judgeNotices } from '../lib/deadlines.mjs';
 import { startedDirectly } from '../lib/entry.mjs';
 import { custody, erasedTooEarly, futureTimes, timelineGaps } from '../lib/incident.mjs';
 import { loadKernel, readRegister } from '../lib/kernel.mjs';
+import { printJson, visibleLine } from '../lib/printable.mjs';
 
 const USAGE = 'usage: check-incident.mjs [--root <dir>] [--incident <row id>] [--json]';
 const DATA = fileURLToPath(new URL('../data/notification-deadlines.json', import.meta.url));
@@ -109,8 +110,6 @@ function judgeIncident(incident, reg, { chosen, data, now, root, kernel }) {
   };
 }
 
-const plain = (v) => String(v).replace(/[\u0000-\u001f\u007f-\u009f\u2028\u2029]+/g, ' ');
-
 function render({ incidents, rowFindings, unmeasured, sources, notes, notices, code }) {
   const out = [];
   for (const i of incidents) {
@@ -121,12 +120,12 @@ function render({ incidents, rowFindings, unmeasured, sources, notes, notices, c
   out.push(...unmeasured.map((u) => `could not measure: ${u}`), ...notes);
   out.push(['Nothing to look at in what was recorded.', 'There is something to look at.', 'COULD NOT MEASURE everything: this is not a clean record. What was found is above.'][code]);
   out.push(...sources, BOUNDARY, ...notices.map((n) => `Notice: ${n}`));
-  return out.map(plain).join('\n');
+  return out.map((l) => visibleLine(l)).join('\n');
 }
 
 export async function run(argv, { now = new Date(), out = console.log, env = process.env, dataFile = DATA } = {}) {
   const args = parse(argv);
-  const stop = (message) => { out(`could not measure: ${message}`); return 2; };
+  const stop = (message) => { out(visibleLine(`could not measure: ${message}`)); return 2; };
   if (args.error) return stop(args.error);
   const kernel = await loadKernel({ env });
   if (kernel.error) return stop(kernel.error);
@@ -158,10 +157,10 @@ export async function run(argv, { now = new Date(), out = console.log, env = pro
     notes: kernel.today(now) > data.reviewBy ? [`The periods were to be read again by ${data.reviewBy}: open their sources before you rely on them.`] : [],
     notices: reg.notices.notices,
   };
-  out(args.json ? JSON.stringify({ ...report, boundary: BOUNDARY }, null, 2) : render(report));
+  out(args.json ? printJson({ ...report, boundary: BOUNDARY }) : render(report));
   return code;
 }
 
 if (startedDirectly(import.meta.url)) {
-  process.exitCode = await run(process.argv.slice(2)).catch((e) => { console.log(`could not measure: ${e.message}`); return 2; });
+  process.exitCode = await run(process.argv.slice(2)).catch((e) => { console.log(visibleLine(`could not measure: ${e.message}`)); return 2; });
 }

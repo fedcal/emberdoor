@@ -33,6 +33,7 @@ import { confineTarget } from './check-kinds.mjs';
 import { agentNames, checkRows, loadDescriptions, readRows, rowsFile, today } from './registers.mjs';
 import { keptRegisters } from './register-rows.mjs';
 import { clean, instant, isDate, isFilled, isObject, isPast, normal, valueProblems } from './register-values.mjs';
+import { visibleLine } from './printable.mjs';
 
 export const DECISIONS_FILE = 'decisions.jsonl';
 // Read when first needed: the command line loads this module for every command, and a file that cannot
@@ -247,13 +248,13 @@ export async function decide(root, id, given, io) {
   const on = today(io.now);
   const look = io.queue ?? (() => queue(root, on));
   const found = look().items.filter((i) => i.id === id);
-  if (!found.length) return { code: 2, message: `nothing with the id ${JSON.stringify(id)} waits for a decision (see emberdoor decisions)` };
-  if (found.length > 1) return { code: 2, message: `two things have the id ${id}, so it cannot say which one you mean: change the text of one of them` };
+  if (!found.length) return { code: 2, message: `nothing with the id ${visibleLine(JSON.stringify(id))} waits for a decision (see emberdoor decisions)` };
+  if (found.length > 1) return { code: 2, message: `two things have the id ${visibleLine(id)}, so it cannot say which one you mean: change the text of one of them` };
   const [item] = found;
   const { agents, problems } = agentNames({ root });
   if (problems.length) return { code: 2, message: `the names of the agents could not be read, so a name cannot be told from theirs: ${problems.map((p) => p.file).join(', ')}` };
   const wrong = answerProblems(item, given, on, agents);
-  if (wrong.length) return { code: 2, message: wrong.join('\n') };
+  if (wrong.length) return { code: 2, message: wrong.map((w) => visibleLine(w)).join('\n') };
   if (!io.interactive) return { code: 2, message: 'a decision is recorded only by a person, in a terminal of their own. An agent must not do this: ask the person to run the command.' };
   const answer = Object.fromEntries(Object.entries(given).map(([k, v]) => [k, clean(v)]));
   const typed = await io.ask(question(item, answer));
