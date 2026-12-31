@@ -148,17 +148,19 @@ describe('scripts/heavy.sh, the limits', { skip }, () => {
     await until('the place is free', () => fs.readdirSync(q.at('heavy-places')).length === 0);
   });
 
-  // 2026-12-31: a worker of node --test waited inside spawnSync, where --test-timeout cannot reach it,
-  // for a program that did not listen to TERM. Its runner was killed, and it stayed alive with parent 1.
+  // 2026-12-31: a worker of node --test waited inside spawnSync, where its own time limit cannot reach
+  // it, for a program that did not listen to TERM. Its runner was killed, and it stayed alive with parent 1.
+  // The limit is on the test, not --test-timeout: on Node 22 that option also limits each file from the
+  // runner, which then ends by itself with 1 and leaves the program of the worker running.
   const BLOCKED = (home) => `import { test } from 'node:test'; import fs from 'node:fs'; import { spawnSync } from 'node:child_process';
-    test('blocked', () => {
+    test('blocked', { timeout: 1000 }, () => {
       fs.appendFileSync(${JSON.stringify(`${home}/pids`)}, process.pid + '\\n');
       spawnSync('sh', ['-c', 'trap "" TERM; echo $$ >>"$1/pids"; echo ready >"$1/ready"; while :; do sleep 0.2; done', 'blocked', ${JSON.stringify(home)}], { timeout: 500 });
     });`;
   const suite = (q) => {
     const file = q.at('blocked.test.mjs');
     fs.writeFileSync(file, BLOCKED(q.home));
-    return [process.execPath, '--test', '--test-timeout=1000', file];
+    return [process.execPath, '--test', file];
   };
     test('a test worker that its own time limit cannot reach ends at the limit of the queue', async () => {
     const q = limits({ HEAVY_LIMIT: '6', NODE_TEST_CONTEXT: undefined });
