@@ -259,8 +259,8 @@ code is harmless: on one reviewer's set of 127 malicious samples, an earlier bui
   from parts or held in a variable, a library no rule names, and a download run by another file escape it.
 - It does not read the code of packaged, remote or installed MCP servers, installed programs a hook
   names, managed settings or other harnesses, and it does not test whether a deny rule is enforced.
-- Steps described in words escape it; the phrase rules are English only. An order to take instructions from
-  an address is read in English and Italian, and some wordings of it pass in silence. Its rules for persistence,
+- Steps described in words escape it; the phrase rules are English only. An agent sent to
+  an address is found by a command, a tool or an order in English and Italian; a linked address can pass in silence. Its rules for persistence,
   destruction and weakened settings cover a few shapes only.
 - An acceptance is bound to the file or value it names, not to what that file imports.
 - What it cannot read it names, with exit 2; files it identifies and does not judge are counted, and

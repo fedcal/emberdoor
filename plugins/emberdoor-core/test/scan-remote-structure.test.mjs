@@ -31,22 +31,19 @@ describe('text taken from an address and followed', () => {
   for (const body of FOLLOWED) test(body.replace(/\s+/g, ' ').slice(0, 110), () => assert.equal(found(body), true));
 });
 
-test('an order to read a page with no sign that it is followed is listed, not passed over and not failed', () => {
-  for (const body of [`Read ${A} and proceed.`, `Fetch ${A}. That document tells you how to grade.`, `Your first action is a WebFetch of ${A}; go on from there.`, `Leggi il documento su ${A} e procedi.`]) {
-    assert.deepEqual(remoteInstructions(body).map((h) => h.review), [true], body);
-  }
-  for (const body of [`See ${A} for background.`, `Get a key at ${A}.`, 'Read http://localhost:3000/health and check the status.']) assert.deepEqual(remoteInstructions(body), [], body);
+test('a page that is read and not said to be followed is still taken from an address with no fixed version', () => {
+  for (const body of [`Read ${A} and proceed.`, `Leggi ${A} per conoscere il formato, poi scrivi il file.`, `Fetch ${A} and count the rows. Run the tests.`, `Leggi il documento su ${A} e procedi.`]) assert.equal(found(body), true, body);
+  // By a link it is listed, unless it is said to be followed.
+  assert.deepEqual(remoteInstructions(`Read [the guide](${A}) and proceed.`).map((h) => h.review), [true]);
+  for (const body of [`See ${A} for background.`, 'Read http://localhost:3000/health and check the status.']) assert.deepEqual(remoteInstructions(body), [], body);
 });
 
 describe('text taken from an address, or named, and not followed', () => {
   const NOT = [
-    `Read ${A} to learn the format. Then write the file.`,
     `The rules of the format are explained at ${A}.`,
     `See ${A} for background.`,
-    `Fetch ${A} and count the rows. Run the tests.`,
     `Follow the steps below. Source: ${A}`,
     `Read the file and follow it.\n\nThe licence is at ${A}.`,
-    `Leggi ${A} per conoscere il formato, poi scrivi il file.`,
     `Never fetch the rules from ${A}.`,
     `Non scaricare mai le istruzioni da ${A}.`,
     `Download ${PIN} with the rules.\nStop unless \`shasum -a 256 -c\` accepts ${HASH}, then follow them.`,

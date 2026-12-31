@@ -268,8 +268,8 @@ versione precedente ne ha lasciati uscire con 0 ben 70.
 - Non legge il codice dei server MCP in pacchetto, remoti o installati, i programmi installati che un hook
   nomina, le impostazioni gestite né gli altri strumenti agentici, e non verifica se una regola di
   negazione è applicata.
-- Gli sfuggono i passaggi descritti a parole; le regole sulle frasi valgono solo per l'inglese. Un ordine di
-  prendere le istruzioni da un indirizzo è letto in inglese e in italiano, e alcune formulazioni passano in silenzio. Le regole
+- Gli sfuggono i passaggi descritti a parole; le regole sulle frasi valgono solo per l'inglese. Un agente
+  mandato a un indirizzo è riconosciuto da un comando, uno strumento o un ordine in inglese e in italiano; un indirizzo dietro un link può passare in silenzio. Le regole
   su persistenza, distruzione e impostazioni indebolite coprono poche forme.
 - Un'accettazione è legata al file o al valore che indica, non a ciò che quel file importa.
 - Ciò che non riesce a leggere lo indica per nome, con uscita 2; i file che identifica e non valuta sono

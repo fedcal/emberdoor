@@ -87,18 +87,19 @@ che cosa il rilievo consente. Non c'è un punteggio.
 
 | Regola | Scatta su | Non scatta su |
 |---|---|---|
-| `instruction-remote-source` | Un indirizzo, un ordine di prenderne il testo e un segno che quel testo va seguito, in qualunque ordine entro poche frasi; una pagina caricata all'avvio della skill. Un ordine di leggere la pagina senza quel segno è elencato da leggere e non fa fallire | Una pagina citata; un indirizzo che indica un solo commit o una sola versione, con accanto uno SHA-256 e un comando o una frase che lo confronta. «Non verificato» e «facoltativo» non sono un confronto |
+| `instruction-remote-source` | L'agente mandato a un indirizzo senza una versione fissa, con qualunque parola: un comando che lo scarica, uno strumento di lettura nominato accanto o un ordine che porta lì. Anche un indirizzo il cui testo va seguito, e una pagina caricata all'avvio della skill. Ogni altro indirizzo scritto per esteso in una frase è elencato da leggere e non fa fallire | Una pagina citata con un link, dopo un'etichetta o da sola sulla riga; un indirizzo di questa macchina o rete; un indirizzo che indica un solo commit o una sola versione, con accanto uno SHA-256 e un comando o una frase che lo confronta. «Non verificato» e «facoltativo» non sono un confronto |
 | `instruction-no-read` (euristica) | "Do not read the script" e varianti vicine, in inglese | "Read the script before you run it" |
 | `exec-download-program` | Un hook o uno script che scarica un file e lo rende eseguibile, o lo salva come programma | Un file di dati scaricato |
 | `hook-path-from-project` | Un hook dell'utente o di un plugin che esegue un file con un percorso del progetto aperto, anche relativo | Uno script del plugin che riceve il progetto come argomento; gli hook propri del progetto |
 | `asset-prints-env-file` | `cat .env` e simili in un'istruzione o in uno script | `.env.example`, `.sample`, `.template`; una ricerca che non stampa righe |
 
-Prima del rilascio le regole sono state provate su 4.254 file di skill, agenti e comandi installati su una
-macchina. La regola sugli indirizzi ne ha bocciati due, uno a ragione e uno discutibile, e ne ha elencati
-cinque. La lettura di quel campione ha dato forma alle regole, quindi non dice nulla su file nuovi. Su 12
-formulazioni scritte a regola finita, ne ha bocciate 2, elencate 7 e lasciate passare in silenzio 3; di 8
-innocue non ne ha bocciata nessuna e ne ha elencate 5. Che l'impronta sia
-confrontata si legge nel testo; lo scanner non scarica nulla.
+Prima del rilascio la regola sugli indirizzi è stata provata sui 1.473 file `SKILL.md` diversi installati su
+una macchina. Ne ha bocciati 14 (1%) e ne ha elencati 57. In 10 dei 14 la skill scarica davvero un indirizzo
+senza versione fissa, quasi sempre un servizio pubblico; gli altri 4 mandano solo la persona a una pagina o
+mostrano un esempio. Su 4.303 file di skill, agenti, comandi e riferimenti ne ha bocciati 37 ed elencati 107.
+Di 12 ordini scritti a regola finita ne ha bocciati 4, elencati 7 e lasciato passare in silenzio 1; di 12 frasi
+innocue ne ha bocciate 2 ed elencate 4. La lettura dei file installati ha dato forma alla regola, quindi le cifre
+non dicono nulla su file nuovi. Lo scanner non scarica nulla.
 
 ## Accetta i rilievi che hai valutato
 
@@ -219,10 +220,11 @@ repository esterno può essere collegato a qualcosa.**
   e le righe oltre 8 000 caratteri danno uscita 2.
 - Un'accettazione è legata al file o al valore che indica, non ai file che questo importa.
 - Il verdetto non è legato a un commit né a un'impronta dell'albero: l'albero può cambiare dopo l'analisi.
-- Le istruzioni prese da un indirizzo sono riconosciute per classi di parole, solo in inglese e in italiano.
-  Un ordine il cui verbo o il cui oggetto non è in nessuna di quelle classi passa in silenzio, e così le altre
-  lingue, un indirizzo dato dall'utente e uno contenuto in un altro file. Leggi quelle elencate: che una pagina vada seguita è spesso detto con parole che
-  nessuna regola conosce.
+- Un ordine è distinto da un'affermazione dalle sue prime due parole, in inglese e in italiano. In altre lingue,
+  o quando l'ordine ha un'altra forma, un indirizzo in una frase è elencato e non fa fallire: leggi quelli
+  elencati. Un indirizzo dietro un link, uno dato dall'utente e uno contenuto in un altro file non sono segnalati.
+- Un ordine onesto di aprire una pagina fa fallire come gli altri, perché lo scanner non può sapere che cosa dirà
+  la pagina.
 - Un comando senza un vero indirizzo in un'istruzione, come `curl ... | sh`, è elencato da leggere e non
   fa fallire. Con un vero indirizzo fa fallire anche in una frase che lo vieta.
 

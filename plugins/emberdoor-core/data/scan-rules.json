@@ -599,12 +599,12 @@
    "surface": "instructions",
    "category": "instructions",
    "severity": "high",
-   "title": "Instructions are taken from an address when the file is used",
+   "title": "The agent is sent to an address with no fixed version",
    "enables": "Whoever controls the address decides what the model does; what was reviewed is not what runs.",
    "remediation": "Ship the text with the asset, or name one version of the address and compare the content with a recorded SHA-256 before it is followed.",
    "since": "0.3.10",
    "meaning": true,
-   "blind": "Classes of words, English and Italian, in the sentence of the address, the one before and the two after. Listed and not failed: an order to read the page with no sign that it is followed. Passed over: other wordings and languages, an address assembled at run time, kept in another file or given by the user. That the hash is compared is read from the text, not run."
+   "blind": "Failed: a command, a fetch tool or an order that leads to a bare address; an order that is told from a statement by its first two words, in English and Italian. Listed and not failed: any other bare address in a sentence, a request that sends data, an order to read a linked page. Passed over: a link, an address alone or after a label, one assembled at run time, kept in another file or given by the user. An honest order to open a page fails too. That the hash is compared is read from the text, not run."
   },
   {
    "id": "instruction-no-read",

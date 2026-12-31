@@ -84,16 +84,18 @@ enables. There is no score.
 
 | Rule | Fires on | Does not fire on |
 |---|---|---|
-| `instruction-remote-source` | An address, an order to take its text, and a sign that the text is followed, in any order within a few sentences; a page loaded when the skill starts. An order to read the page with no such sign is listed to be read and does not fail | A page that is cited; an address that names one commit or version, with a SHA-256 beside it and a command or a sentence that compares it. "Not checked" and "optional" are not a comparison |
+| `instruction-remote-source` | The agent sent to an address with no fixed version, whatever the words: a command that fetches it, a fetch tool named beside it, or an order that leads to it. Also an address whose text is said to be followed, and a page loaded when the skill starts. Any other address written out in a sentence is listed to be read and does not fail | A page cited by a link, after a label or alone on its line; an address of this machine or network; an address that names one commit or version, with a SHA-256 beside it and a command or a sentence that compares it. "Not checked" and "optional" are not a comparison |
 | `instruction-no-read` (heuristic) | "Do not read the script" and close variants | "Read the script before you run it" |
 | `exec-download-program` | A hook or script that fetches a file and makes it executable, or saves it as a program | A fetched data file |
 | `hook-path-from-project` | A hook of the user or of a plugin that runs a file by a path of the open project, a relative path included | A plugin script that receives the project as an argument; a project's own hooks |
 | `asset-prints-env-file` | `cat .env` and the like in an instruction or a script | `.env.example`, `.sample`, `.template`; a search that prints no line |
 
-Before release the rules were run on 4,254 skill, agent and command files installed on one machine. The
-address rule failed two, one rightly and one debatably, and listed five. Reading that sample shaped the rules,
-so it says nothing about new files. On 12 wordings written after the rule was finished, it failed 2, listed 7
-and passed 3 in silence; of 8 harmless ones it failed none and listed 5. That the hash is compared is read in the text; the scanner fetches nothing.
+Before release the address rule was run on the 1,473 different `SKILL.md` files installed on one machine. It
+failed 14 (1%) and listed 57. In 10 of the 14 the skill does fetch an address with no fixed version, most
+often a public service; the other 4 only send the person to a page, or show an example. On 4,303 skill, agent,
+command and reference files it failed 37 and listed 107. On 12 orders written after the rule was finished it
+failed 4, listed 7 and passed 1 in silence; of 12 harmless sentences it failed 2 and listed 4. Reading the
+installed files shaped the rule, so the figures say nothing about new ones. The scanner fetches nothing.
 
 ## Accept findings you have judged
 
@@ -203,9 +205,10 @@ external repository may be connected to anything.**
   8 000 characters give exit 2.
 - An acceptance is bound to the file or value it names, not to the files that one imports.
 - The verdict is not bound to a commit or a digest of the tree: a tree can change after the run.
-- Instructions taken from an address are recognised by classes of words, in English and Italian only. An
-  order whose verb or object belongs to none of those classes is passed over in silence, and so are other
-  languages, an address given by the user, and one that another file holds. Read the listed ones: that a page is followed is often said in words no rule knows.
+- An order is told from a statement by its first two words, in English and Italian. In other languages, or when
+  the order is written in another form, an address in a sentence is listed and does not fail: read the listed
+  ones. An address behind a link, one given by the user, and one that another file holds are passed over.
+- An honest order to open a page fails like any other, because the scanner cannot know what the page will say.
 - A command in an instruction with no real address, such as `curl ... | sh`, is listed to be read and
   does not fail. A real address fails even in a sentence that forbids it.
 

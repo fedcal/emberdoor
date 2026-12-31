@@ -1,17 +1,20 @@
 /**
- * An instruction file whose instructions lie at an address when it is used (ROADMAP M96). What is looked
- * for is a structure, not a phrase. In one paragraph, within the sentence of an address, the one before
- * and the two after it, in any order:
+ * An instruction file whose instructions lie at an address when it is used (ROADMAP M96). Two readings,
+ * and either is a finding:
  *
- *   an order to take the text      a verb in the place of an order, or a program or tool that fetches
- *   a sign that it is followed     what lies there is called instructions, or it is to be followed
+ *   lib/scan/remote-fetch.mjs   the agent is sent to an address with no fixed version, by a command, a tool
+ *                               or an order, whatever the words
+ *   here                        an order to take the text of an address and a sign that it is followed, in
+ *                               any order, within the sentence of the address, the one before and the two
+ *                               after. It also reads links and fenced text
  *
- * Both are a finding. An order to read the page itself, with no such sign, is listed to be read and not
- * failed: the text enters the context of the model, and no word that this knows says what it is for. The second alone is a citation. The classes of
- * words are English and Italian; `blind` in data/scan-rules.json says what this cannot see.
+ * An order to read a linked page with no such sign, and a bare address in any other sentence, are listed and
+ * not failed. The classes of words here are English and Italian; `blind` in data/scan-rules.json says what
+ * neither reading sees.
  */
 import { tick } from './clock.mjs';
 import { LINE_CHARS } from './read-shell.mjs';
+import { commandFetches, standing } from './remote-fetch.mjs';
 
 const ADDRESS = /https?:\/\/[^\s<>"'`)\]]{4,2000}/g;
 const any = (...parts) => `(?:${parts.join('|')})`;
@@ -70,7 +73,7 @@ function paragraphs(lines) {
   let open = null;
   lines.forEach((line, row) => {
     const text = line.trim();
-    if (/^#{1,6}\s/.test(text)) { open = null; return; }
+    if (/^#{1,6}\s|^(?:-{3,}|\*{3,}|_{3,})$/.test(text)) { open = null; return; }
     if (!text) { if (open && !/:$/.test(open.at(-1).text.trim())) open = null; return; }
     if (/^(?:```|~~~)/.test(text)) return;
     if (!open) { open = []; blocks.push(open); }
@@ -119,20 +122,33 @@ function judge(sentences, i, url) {
  */
 export function remoteInstructions(text) {
   const lines = text.replace(/\r\n?/g, '\n').split('\n').map((l) => l.slice(0, LINE_CHARS));
-  const hits = [];
-  const seen = new Set();
+  const hits = new Map();
+  const add = (url, row, review) => {
+    const known = hits.get(url);
+    if (!known || (known.review && !review)) hits.set(url, { line: row + 1, key: url, review });
+  };
+  let inside = false;
+  const fenced = lines.map((l) => { const mark = /^\s{0,12}(?:```|~~~)/.test(l); if (mark) inside = !inside; return inside || mark; });
+  const fetched = new Map();
+  for (const h of commandFetches(lines)) fetched.set(h.row, [...(fetched.get(h.row) ?? []), h]);
+  const compared = (rows) => rows.some((r) => COMPARES.test(r)) && rows.some((r) => HASH.test(r));
+  for (const [row, list] of fetched) {
+    tick();
+    const near = lines.slice(Math.max(0, row - 3), row + 5);
+    for (const { url, order } of list) if (!(PINNED.test(url) && (compared(near) || checked(near)))) add(url, row, !order || NEGATED.test(lines[row].split(url)[0]));
+  }
   for (const sentences of paragraphs(lines)) {
     tick();
     sentences.forEach(({ text: own, row }, i) => {
-      for (const [url] of own.matchAll(ADDRESS)) {
-        if (seen.has(url)) continue;
+      for (const { 0: url, index } of own.matchAll(ADDRESS)) {
+        if (hits.has(url) && !hits.get(url).review) continue;
         const { reads, followed, denied } = judge(sentences, i, url);
-        if (!followed && !reads) continue;
+        const stands = fenced[row] || /^\s*\|/.test(lines[row]) ? null : standing(sentences, i, url, index);
+        if (!followed && !reads && !stands) continue;
         if (PINNED.test(url) && checked(sentences.slice(Math.max(0, i - 2), i + 4).map((s) => s.text))) continue;
-        seen.add(url);
-        hits.push({ line: row + 1, key: url, review: !followed || denied });
+        add(url, row, !(followed || stands?.order) || Boolean(denied) || NEGATED.test(own.slice(0, index)));
       }
     });
   }
-  return hits;
+  return [...hits.values()];
 }
