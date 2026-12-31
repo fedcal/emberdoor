@@ -1,4 +1,4 @@
-import { PRODUCT } from '../../core/identity.mjs'; /* The analysis made by the team: asked for (E-11), and followed (E-12). */
+/* The analysis made by the team: asked for (E-11), and followed (E-12). */
 export default {
   en: {
     'log.analysisRun.read': 'Look at the analysis of a task that is under way',
@@ -100,7 +100,7 @@ export default {
     'analysisRun.no.platform-not-read': 'The platform did not say whether the approval still holds. Without that answer nothing starts.',
     'analysisRun.no.running': 'Somebody is at work on this task already.',
     'analysisRun.no.may-still-run': 'A program may still be at work. You can look and free the folder on this page.',
-    'analysisRun.no.no-limit': 'The work has no limit of cost, so Claude Code was not started.', 'analysisRun.no.no-gates': `The checks of ${PRODUCT.name} do not work in this project, so Claude Code was not started. They are switched off, have no settings here, or their settings could not be read.`,
+    'analysisRun.no.no-limit': 'The work has no limit of cost, so Claude Code was not started.', 'analysisRun.no.no-gates': 'The checks of {product} do not work in this project, so Claude Code was not started. They are switched off, have no settings here, or their settings could not be read.',
     'analysisRun.no.wrong-folder': 'The folder is not the one of this task, so Claude Code was not started.',
     'analysisRun.no.unknown-run': 'The app does not know the work that was to go on, so Claude Code was not started.',
     'analysisRun.no.already-merged': 'The delivery record says that the code of this task is merged already, so Claude Code was not started.',
@@ -298,7 +298,7 @@ export default {
     'analysisRun.no.platform-not-read': 'La piattaforma non ha detto se l’approvazione vale ancora. Senza questa risposta non parte nulla.',
     'analysisRun.no.running': 'Su questa attività sta già lavorando qualcuno.',
     'analysisRun.no.may-still-run': 'Un programma può essere ancora al lavoro. In questa pagina puoi controllare e liberare la cartella.',
-    'analysisRun.no.no-limit': 'Il lavoro non ha un limite di spesa, quindi Claude Code non è partito.', 'analysisRun.no.no-gates': `I controlli di ${PRODUCT.name} non funzionano in questo progetto, quindi Claude Code non è partito. Sono spenti, qui non hanno impostazioni, oppure le impostazioni non si sono potute leggere.`,
+    'analysisRun.no.no-limit': 'Il lavoro non ha un limite di spesa, quindi Claude Code non è partito.', 'analysisRun.no.no-gates': 'I controlli di {product} non funzionano in questo progetto, quindi Claude Code non è partito. Sono spenti, qui non hanno impostazioni, oppure le impostazioni non si sono potute leggere.',
     'analysisRun.no.wrong-folder': 'La cartella non è quella di questa attività, quindi Claude Code non è partito.',
     'analysisRun.no.unknown-run': 'L’app non conosce il lavoro da riprendere, quindi Claude Code non è partito.',
     'analysisRun.no.already-merged': 'Il registro della consegna dice che il codice di questa attività è già unito, quindi Claude Code non è partito.',

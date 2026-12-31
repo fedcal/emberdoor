@@ -195,7 +195,7 @@ describe('after a yes', () => {
     for (const [language, word] of [['en', /belong to no known account[\s\S]*x\uFFFD@example\.invalid, version 1/], ['it', /non appartengono a nessun account noto[\s\S]*x\uFFFD@example\.invalid, versione 1/]]) {
       const s = await page(approvalsWorld({ writer: 'x\u202E@example.invalid' }), { language });
       assert.match(s.words(), word);
-      assert.equal(s.byId('approve-analysis').props.disabled, false);
+      assert.ok(!s.byId('approve-analysis').props.disabled, 'it can be pressed');
       await s.press('approve-analysis');
       assert.doesNotMatch(s.words(), /Stated by the approver/, 'the sentence of the file is said in the language of the page');
       assert.equal((await page(approvalsWorld(), { language })).byId('approval-unplaced'), undefined);
