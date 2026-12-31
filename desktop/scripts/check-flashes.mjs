@@ -3,10 +3,12 @@
  * Measures the flashes of every movement of the figures (flash-count.mjs) in the real engine, in a window that is never
  * shown. The clock is not used: each movement is taken to the moment of each picture.
  *
- *   node scripts/check-flashes.mjs [light|dark|both] [scenario,…|all]
+ *   node scripts/check-flashes.mjs [light|dark|both] [scenario,…|all] [agent,…]
  *
- * "works" is measured for every agent, the other scenarios for one agent of each face and of each tool. It exits 1 when
- * anything flashes more than three times in a second, however small. It takes minutes: it is run when a movement changes.
+ * "works" is measured for every agent, the other scenarios for one agent of each face and of each tool, the desks side by
+ * side as in a room, and drawn without the graphics card, whose pictures of a still page differ. It exits 1 when more of a
+ * field of view flashes than WCAG allows (flash-count.mjs); the pixels that change that often are told all the same. It
+ * takes minutes: it is run when a movement changes.
  */
 import { readFileSync } from 'node:fs';
 import { mkdtemp, rm } from 'node:fs/promises';
@@ -17,7 +19,7 @@ import { fileURLToPath } from 'node:url';
 import { _electron } from 'playwright-core';
 import { QUIET, quietEngine } from '../test/quiet/engine.mjs';
 import { wordsFor } from '../test/e2e/start.mjs';
-import { MOST_CHANGES } from './flash-count.mjs';
+import { FIELD, MOST_CHANGES } from './flash-count.mjs';
 
 const BRAND = fileURLToPath(new URL('../../brand/source/', import.meta.url));
 const COUNTER = fileURLToPath(new URL('flash-count.mjs', import.meta.url));
@@ -43,7 +45,7 @@ const SCENARIOS = [
   ['leaves', { state: 'resting', move: 'leave', gone: true }, 3000],
 ];
 
-const [looks = 'both', wanted = 'all'] = process.argv.slice(2);
+const [looks = 'both', wanted = 'all', only] = process.argv.slice(2);
 const scenarios = SCENARIOS.filter(([name]) => wanted === 'all' || wanted.split(',').includes(name));
 const server = http.createServer(({ url }, response) => {
   const file = url === '/flash-count.mjs' ? COUNTER : /^\/(palette|figures\/[a-z]+)\.mjs$/.test(url) ? path.join(BRAND, url) : null;
@@ -52,7 +54,7 @@ const server = http.createServer(({ url }, response) => {
 });
 await new Promise((resolve) => { server.listen(0, '127.0.0.1', resolve); });
 const folder = await mkdtemp(path.join(os.tmpdir(), 'emberdoor-flashes-'));
-const app = await _electron.launch({ executablePath: await quietEngine(), args: wordsFor({ code: PROGRAM, quiet: QUIET }), env: { ...process.env, FIGURES_DATA: folder } });
+const app = await _electron.launch({ executablePath: await quietEngine(), args: [...wordsFor({ code: PROGRAM, quiet: QUIET }), '--disable-gpu', '--num-raster-threads=1', '--disable-partial-raster'], env: { ...process.env, FIGURES_DATA: folder } });
 let failures = 0;
 try {
   const page = await app.firstWindow();
@@ -89,7 +91,7 @@ try {
         canvas.drawImage(picture, 0, 0);
         counter.look(canvas.getImageData(0, 0, innerWidth, innerHeight).data, t);
       },
-      told: () => counter.told(),
+      told: () => ({ each: counter.told(), field: counter.field() }),
     });
     const known = new Set();
     const every = Object.keys(kit.TRADES);
@@ -98,9 +100,10 @@ try {
   });
   for (const look of looks === 'both' ? ['light', 'dark'] : [looks]) {
     for (const [name, marks, length, isEvery] of scenarios) {
-      const all = isEvery ? agents.every : agents.few;
+      const all = only?.split(',') ?? (isEvery ? agents.every : agents.few);
       const lead = marks.move || marks.fresh ? LEAD[marks.move ?? marks.state] ?? 0 : 0;
       const found = [];
+      let field = 0;
       for (let from = 0; from < all.length; from += AT_ONCE) {
         const names = all.slice(from, from + AT_ONCE);
         await page.evaluate((args) => window.show(...args), [names, marks, look, lead]);
@@ -110,13 +113,14 @@ try {
           const shot = (await page.screenshot({ animations: 'allow', scale: 'css' })).toString('base64');
           await page.evaluate(([text, now]) => window.look(text, now), [shot, t]);
         }
-        found.push(...(await page.evaluate(() => window.told())).map((one, i) => ({ agent: names[i], ...one })));
+        const told = await page.evaluate(() => window.told());
+        field = Math.max(field, told.field);
+        found.push(...told.each.map((one, i) => ({ agent: names[i], ...one })));
       }
       const bad = found.filter(({ most, mostRed }) => Math.max(most, mostRed) > MOST_CHANGES).toSorted((a, b) => b.area - a.area);
-      failures += bad.length;
+      failures += field > FIELD.most ? 1 : 0;
       const most = (key) => Math.max(...found.map((one) => one[key]));
-      console.log(`${look} | ${name} | ${all.length} figures | most changes in a second ${most('most')}, red ${most('mostRed')} | over three flashes: ${bad.length}, at most ${most('area')} px`);
-      for (const one of bad.slice(0, 8)) console.log(`   ${one.agent}: ${one.most} changes, red ${one.mostRed}, ${one.area} px`);
+      console.log(`${look} | ${name} | ${all.length} figures | most changes in a second ${most('most')}, red ${most('mostRed')} | pixels over three flashes: in ${bad.length} figures, at most ${most('area')} px each, ${field} px in one field of ${FIELD.most} allowed`);
     }
   }
 } finally {
@@ -124,5 +128,5 @@ try {
   server.close();
   await rm(folder, { recursive: true, force: true });
 }
-console.log(failures ? `FAIL: ${failures} figure and scenario pairs flash more than three times in a second` : 'PASS: nothing flashes more than three times in a second');
+console.log(failures ? `FAIL: ${failures} scenarios flash more than three times in a second over too large an area` : 'PASS: no area that counts flashes more than three times in a second');
 process.exit(failures ? 1 : 0);
