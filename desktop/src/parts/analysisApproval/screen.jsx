@@ -74,6 +74,7 @@ export default function ApprovalScreen({ taskId }) {
   return (
     <Stack>
       {answer?.outcome === 'refused' && <Message id="approval-refused" tone="warning" body={<><Words strong>{t('analysisApproval.refused')}</Words><Reason answer={answer} /></>} />}
+      {page.hearing && <Message id={`approval-${page.hearing}`} tone={page.hearing === 'silent' ? 'unmeasured' : 'neutral'}>{t(`analysisApproval.${page.hearing}`)}</Message>}
       {data.isUnknown && <Unknown />}
       {data.lost === 'answers-gone' && <Gone data={data} />}
       {data.lost === 'analysis-gone' && <AnalysisGone />}

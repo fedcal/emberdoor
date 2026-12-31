@@ -25,9 +25,11 @@ async function load(kit, id, answer = null) {
  */
 async function hear(kit, project, id) {
   const asked = {};
-  merged(kit, { asked });
+  merged(kit, { asked, hearing: 'asking' });
   const reply = await kit.request('analysisApproval.ask', { project: project.path, id });
-  if (reply.ok && isFor(kit, project, id) && kit.get().analysisApproval.asked === asked) merged(kit, { state: 'read', data: reply.data, error: null });
+  if (!isFor(kit, project, id) || kit.get().analysisApproval.asked !== asked) return;
+  const hearing = reply.ok && !reply.data.isSilent ? null : 'silent';
+  merged(kit, reply.ok ? { state: 'read', data: reply.data, error: null, hearing } : { hearing });
 }
 
 const SAID = ['done', 'cancelled', 'waits', 'unknown'];
@@ -48,8 +50,8 @@ function press(kit, command, more = () => ({})) {
 
 /**
  * The answer to an analysis (E-16), and why one no longer counts (E-17). `analysisApproval` is `{ id, state: 'reading' | 'read' |
- * 'failed', data, error, answer, reason, isAsking, asked }`: `answer` is what the last press came to, `reason` the words of a withdrawal, and
- * `asked` the reading after the platform that is still to come.
+ * 'failed', data, error, answer, reason, isAsking, asked, hearing }`: `answer` is what the last press came to, `reason` the words of a withdrawal,
+ * `asked` the reading after the platform that is still to come, and `hearing` is 'asking', 'silent' when the platform did not answer, or null.
  */
 export default definePart({
   id: 'analysisApproval', place: 'task', words, screen: () => import('./screen.jsx'),

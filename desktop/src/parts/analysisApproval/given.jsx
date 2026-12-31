@@ -43,13 +43,15 @@ export function Withdrawing({ data: { toMerge, branch } }) {
 }
 
 export function Given({ data }) {
-  const { last, canWithdraw, path } = data;
+  const { last, canWithdraw, path, lost } = data;
   const { t, session } = useInterface();
+  // While the platform has lost something the yes counts for nothing, so the page does not call the version approved.
+  const badge = lost ? <Badge tone="warning" data={{ approval: 'unsure' }}>{t('analysisApproval.is.unsure')}</Badge> : <Badge tone="success" data={{ approval: 'yes' }}>{t('analysisApproval.is.approved')}</Badge>;
   return (
-    <Section bare level={3} id="approval-given" title={t('analysisApproval.given', { version: last.version })} badge={<Badge tone="success" data={{ approval: 'yes' }}>{t('analysisApproval.is.approved')}</Badge>}>
+    <Section bare level={3} id="approval-given" title={t(lost ? 'analysisApproval.given.unsure' : 'analysisApproval.given', { version: last.version })} badge={badge}>
       <About last={last} />
       <Code>{path}</Code>
-      <Words>{t('analysisApproval.given.next')}</Words>
+      {!lost && <Words>{t('analysisApproval.given.next')}</Words>}
       <Words quiet>{t('analysisApproval.stated')}</Words>
       <Row><Button id="read-approved" onPress={session.readBeforeApproval}>{t('analysisApproval.read-again')}</Button></Row>
       {canWithdraw ? <Withdrawing data={data} /> : <Words quiet>{t('analysisApproval.withdraw.not-you')}</Words>}

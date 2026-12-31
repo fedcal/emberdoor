@@ -85,7 +85,7 @@ export function approvalsWorld({ task = taskFrom(), approvers = [MARTA], members
   const writes = writesOf(world);
   let service = null;
   const tasks = { store: { read: async () => task }, writes };
-  tasks.facts = createFacts({ ...ports, tasks, approvalsOf: (one) => service.of(one), latestOf: (one) => service.latest(one.id) });
+  tasks.facts = createFacts({ ...ports, tasks, approvalsOf: (one) => service.of(one), latestOf: (one) => service.latest(one.id), lostOf: (one) => service.lostAsKnown(one) });
   tasks.facts.give('analysis', async () => { const { open, missing, approvable } = readAnalysis(latest(world).text, { language: 'en' }); return { approvable, version: world.versions.length, document: digest.sha256(latest(world).text), blocking: open.length, missing }; });
   tasks.facts.give('delivery', async () => { if (world.delivery === 'unread') throw new Error('unread'); return world.delivery && { state: world.delivery, since: NOW }; });
   tasks.facts.give('me', async () => world.me);

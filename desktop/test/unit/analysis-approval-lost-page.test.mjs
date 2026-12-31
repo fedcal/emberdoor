@@ -50,7 +50,7 @@ describe('after a yes, when the platform and this computer do not have the same'
   });
 
   test('when the platform lost a withdrawal the page says so, does not name a branch to merge, and offers to write it again, in both languages', async () => {
-    for (const [language, gone] of [['en', /A withdrawal or a no is missing or out of place on the platform/], ['it', /Sulla piattaforma un ritiro o un no manca o è fuori posto/]]) {
+    for (const [language, gone] of [['en', /An answer that may end a yes is missing or out of place on the platform/], ['it', /Sulla piattaforma manca, o è fuori posto, una risposta che può chiudere un sì/]]) {
       const world = approvalsWorld();
       await world.approve();
       await world.withdraw();
@@ -118,4 +118,28 @@ describe('after a yes, when the platform and this computer do not have the same'
     assert.match(s.words(), /It was taken back/);
     assert.doesNotMatch(s.words(), /not on the main branch yet/);
   });
+});
+
+test('without an answer of the platform what it said before stays, the page says so, and the version is not called approved, in both languages', async () => {
+  const SAID = {
+    en: ['The platform did not answer. This is what this computer knew.', 'A yes to version 1 is here', 'Version 1 is approved'],
+    it: ['La piattaforma non ha risposto. Qui c’è quello che questo computer sapeva.', 'C’è un sì alla versione 1', 'La versione 1 è approvata'],
+  };
+  for (const [language, [silent, unsure, approved]] of Object.entries(SAID)) {
+    const world = approvalsWorld();
+    await world.approve();
+    Object.assign(world, { latest: 'analysis-gone', now: new Date(world.now.getTime() + 11_000) });
+    const s = await page(world, { language });
+    Object.assign(world, { latest: 'not-fetched', now: new Date(world.now.getTime() + 11_000) });
+    await s.read();
+    assert.ok(s.byId('approval-analysis-gone'), 'a question that nobody answered takes nothing away');
+    const isSaid = () => [silent, unsure, approved].map((one) => s.words().includes(one));
+    assert.deepEqual(isSaid(), [true, true, false]);
+    const step = await world.step();
+    assert.deepEqual([step.step, step.why[0]], ['analysis-ready', 'task.why.answers-lost']);
+    assert.equal((await world.facts()).approvalsLost, 'analysis-gone');
+    Object.assign(world, { latest: 'ok', now: new Date(world.now.getTime() + 11_000) });
+    await s.read();
+    assert.deepEqual(isSaid(), [false, false, true]);
+  }
 });

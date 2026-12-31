@@ -59,10 +59,12 @@ function lastOf(last, analysis, taskNow) {
 const gate = (state, reason, values) => ({ ...rowOf(state), why: why(reason, values) });
 
 /** What the analysis allows. `holds`: the task goes no further than this, whatever else says that it did. */
-function gateOf({ analysis, approvals }, { last, lapsed }) {
+function gateOf({ analysis, approvals, approvalsLost }, { last, lapsed }) {
   if (!analysis) return null;
   if (analysis.blocking > 0) return { ...gate('in_analysis', 'blocking', { count: analysis.blocking }), holds: true };
   if (analysis.missing.length > 0) return { ...gate('in_analysis', 'incomplete', { count: analysis.missing.length }), holds: true };
+  // The platform lost an answer that may end a yes, or the analysis: a yes that is here says nothing until it is there again.
+  if (approvalsLost) return { ...gate('analysis_ready', 'answers-lost'), turn: 'not-known', holds: true };
   if (approvals === null) return { ...gate('analysis_ready', 'approvals-unread'), turn: 'not-known', holds: false };
   if (lapsed) return { ...gate('analysis_ready', 'lapsed', { version: last.subject.version }), holds: true };
   if (last?.answer === 'no') return { ...gate('in_analysis', 'refused', { version: last.subject.version }), holds: true };

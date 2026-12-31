@@ -116,24 +116,7 @@ Done in the commit that joined them with this reader, because the fact alone wou
 | `services/engine/start.mjs` | no agent starts on a task that the record calls merged, in a release, delivered or cancelled: `already-merged`, `task-cancelled`. A record that could not be read stops nobody, and the dialog says so. It is read with `{ fresh: true }`, so a change that is merged on GitHub while the record is behind is `contradictory`, and the dialog says that too. It is looked at again after the yes: a task that ended by then gives its own reason, a delivery that can be read by now is no change, and one that cannot any more is `changed` |
 | the seats of the agents | `{ waits: true }`, and once more whenever the record says something else (`tasks.record.watch`). So an answer that was a moment old, or a failure, does not keep a seat taken for good: the next reading that anybody asks for frees it |
 
-**Still to do, R-1: the approvals.** `fresh` does not reach them: they are what this computer fetched last, so an approval that somebody took back on another computer still counts. **Close this before the page of the merge is switched on for people.**
-
-The join with `work/app-mend` gives no conflict in `facts.mjs`, so nothing stops there. `test/unit/approvals-fresh.test.mjs` has two tests marked `todo`, which are red until it is done. Then the marks go away.
-
-1. **First P-1 and P-2 of the review of `work/app-mend`.** Until then `latest` can say `ok` and be wrong.
-2. **`latest` is made after the facts.** `services/tasks/index.mjs` hands it on as it does `approvalsOf`, and looks for it only when it is asked.
-3. **`latest` answers with a word and does not throw.** Only `'ok'` goes on. Every other word, `gone` too, has to throw, so that `approvals` goes in `unread`: after another word `of` still gives the old answers.
-4. **In `main/engine.mjs`, which is in conflict, keep the third argument that `work/app-mend` gives to `createApproved`** (`(id) => tasks.approvals.latest(id)`), and the `{ fresh: true }` and `{ waits: true }` of this branch. Without the first the start of an agent does not see the withdrawal.
-5. `approvalsOf` has to pass `{ fresh }` on to `looking.judging`, which otherwise keeps the rules and the account for ten seconds.
-
-```js
-// services/tasks/index.mjs
-const latestOf = async (task) => { const said = await made[APPROVES].latest(task.id); if (said !== 'ok') throw new Error('the approvals were not read'); };
-// services/tasks/facts.mjs
-approvals: { read: async (task, { fresh }) => { if (fresh) await latestOf(task); return approvalsOf(task); } }
-```
-
-With these lines the two tests pass: tried on 31 December 2026, and taken out again. One is still to be written with the real service: a withdrawal that arrives on the remote while the dialog is open.
+**The approvals (R-1).** With `fresh` the platform is asked first, alone and before every other fact (`tasks.approvals.latest`): read at the same time, the analysis would be the one of before. Any answer but `ok` leaves `approvals` in `unread`, so neither a merge nor a cancelling goes on. `createStart` reads with `fresh`, so a start asks the platform for every phase. A platform that lost an answer also holds the step of the task (`approvalsLost`), without asking again. `test/unit/approvals-fresh.test.mjs` proves it. Not yet tried with the real service: a withdrawal that arrives on the remote while the dialog of a merge is open.
 
 **For `taskPublish`, `trial` and `production`, which are empty today:** `tasks.facts.read(id, { fresh: true })`, then `isConfirmed(facts)`, and `stillAllowed` for what they send. `stepOf` alone is not enough: it lets `confirmed: null` through, because it also draws the page.
 

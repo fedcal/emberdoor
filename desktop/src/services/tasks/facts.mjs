@@ -18,7 +18,7 @@ import { textToHash } from '../../core/tasks/task.mjs';
 
 export const FACTS = Object.freeze(['mapped', 'analysis', 'delivery', 'me']);
 
-export function createFacts({ tasks: { store }, digest, runOf, approvalsOf, latestOf }) {
+export function createFacts({ tasks: { store }, digest, runOf, approvalsOf, latestOf, lostOf = () => null }) {
   const readers = new Map();
   const approvals = { read: (task, { fresh, isLatest }) => {
     if (fresh && !isLatest) throw new Error('the approvals were not read');
@@ -46,7 +46,10 @@ export function createFacts({ tasks: { store }, digest, runOf, approvalsOf, late
       // Alone and first: it brings the branch of the analysis here, and read at the same time the analysis would be the one of before.
       const isLatest = fresh && await latestOf(task).then((said) => said === 'ok', () => false);
       const read = await Promise.all([...FACTS, 'approvals', 'run'].map((name) => readOne(name, task, { fresh, waits, isLatest })));
-      return { ...Object.assign({}, ...read.map(({ more }) => more)), task, taskNow: digest.sha256(textToHash(task)), ...Object.fromEntries(read.map(({ name, value }) => [name, value])), unread: read.filter(({ failed }) => failed).map(({ name }) => name) };
+      // Without a project nobody can say it, and then the approvals are not read either.
+      let lost = null;
+      try { lost = lostOf(task); } catch { /* as above */ }
+      return { ...Object.assign({}, ...read.map(({ more }) => more)), ...(lost ? { approvalsLost: lost } : {}), task, taskNow: digest.sha256(textToHash(task)), ...Object.fromEntries(read.map(({ name, value }) => [name, value])), unread: read.filter(({ failed }) => failed).map(({ name }) => name) };
     },
   });
 }

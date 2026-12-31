@@ -97,7 +97,7 @@ task and the run.
    that it names (`approved-files.mjs`). Anything else is `not-approved`.
    Before that the platform is asked for the branch of the analysis and the main one (`tasks.approvals.latest`), so that a yes which a colleague took
    back stops the phase without a `git fetch`. When it does not answer, nothing starts, and the reason is `platform-not-read`: the page that starts phases has
-   to say so. When the platform lost a withdrawal or a no that is known here (`gone`), or has no analysis any more (`analysis-gone`), it is `not-approved`. A run that goes on is not stopped. The phases that make the analysis need no approval, and ask nothing.
+   to say so. When the platform lost a withdrawal or a no that is known here (`gone`), or has no analysis any more (`analysis-gone`), it is `not-approved`. A run that goes on is not stopped. The phases that make the analysis need no approval. Before every start the platform is asked all the same, with the facts of the task read as they are now: without a network a phase that needs no approval still starts, after that wait.
 5. **The person is asked, each time** (`services/engine/start.mjs`). The dialog names the task, the phase, the folder, the version of the analysis, the account and
    the limit. The app does not know which account it is, and says so. When the project has gates of Emberdoor off, or no settings of it, one line says it, and the person decides;
    other lines show the patterns of the tools that the project lets through without a check (`connectors.toolClasses`, the classes `read` and `local`). Those that can

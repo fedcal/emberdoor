@@ -5,8 +5,9 @@
  *                                      ask together, or within a few seconds, share one answer, and `fresh` asks again
  *   shown(of).look(task, { ask })      for the page. A thing that nobody can say is null. It says at once what this computer knows; with `ask` the
  *                                      platform is asked first for the answers of the task, which can take as long as its network does
- *   lost(folder, task, { fresh })      why no yes counts now, whatever is known here: `answers-gone`, `analysis-gone` (latest-branches.mjs), or null,
- *                                      also when nobody could say. `fresh` is for a press, which always asks again
+ *   lost(folder, task, { fresh })      why no yes counts now, whatever is known here: `answers-gone`, `analysis-gone` (latest-branches.mjs), or null.
+ *                                      It is the last real answer: a question that nobody answered takes nothing away. `fresh` is for a press, which
+ *                                      always asks again. `lostAsKnown` asks nobody
  */
 import { markBetween, withoutMark } from '../../core/byte-order-mark.mjs';
 import { changesIn } from '../../core/line-changes.mjs';
@@ -110,16 +111,28 @@ const createOwnYes = ({ filesOf, waiting }) => async function ownYes(folder, tas
   return JSON.parse(yes.text);
 };
 
+/** The words of `latest` that are an answer of the platform; every other one says that nobody could ask. */
+const ANSWERS = Object.freeze({ ok: null, gone: 'answers-gone', 'analysis-gone': 'analysis-gone' });
+
 /** `lost` asks the platform, and `lostAsKnown` says what it answered last. */
 function createLost(analysisBranch, now) {
-  /** That it could not be asked is kept as well: a page that is read again would wait for the same network each time. */
-  const askedOf = shared((id) => analysisBranch.latest(...JSON.parse(id)).catch(() => 'not-fetched'), now, () => true);
-  const lostBy = (state) => ({ gone: 'answers-gone', 'analysis-gone': 'analysis-gone' })[state] ?? null;
+  /** The last real answer about each task: without a network what was lost stays lost. */
+  const heard = new Map();
+  /** That it could not be asked is shared as well: a page that is read again would wait for the same network each time. */
+  const askedOf = shared(async (id) => {
+    const state = await analysisBranch.latest(...JSON.parse(id)).catch(() => 'not-fetched');
+    const isAnswer = Object.hasOwn(ANSWERS, state);
+    if (isAnswer) heard.set(id, ANSWERS[state]);
+    return isAnswer;
+  }, now, () => true);
   const idOf = (folder, task) => JSON.stringify([folder, task.key]);
-  return {
-    lost: async (folder, task, { fresh = false } = {}) => (isLocal(task) ? null : lostBy(await askedOf(idOf(folder, task), fresh))),
-    lostAsKnown: (folder, task) => (isLocal(task) ? null : lostBy(askedOf.known(idOf(folder, task)))),
+  const lostAsKnown = (folder, task) => (isLocal(task) ? null : heard.get(idOf(folder, task)) ?? null);
+  /** `{ lost, isAnswered }` of a question that is asked now. */
+  const ask = async (folder, task, { fresh = false } = {}) => {
+    const isAnswered = isLocal(task) || await askedOf(idOf(folder, task), fresh);
+    return { lost: lostAsKnown(folder, task), isAnswered };
   };
+  return { ask, lost: async (folder, task, how) => (await ask(folder, task, how)).lost, lostAsKnown };
 }
 
 /**
@@ -153,13 +166,13 @@ export function createLooking({ digest, filesOf, analysisBranch, mainBranchFile,
 
   const answersIn = createAnswers({ filesOf, now }, judging);
   const ownYes = createOwnYes({ filesOf, waiting });
-  const { lost, lostAsKnown } = createLost(analysisBranch, now);
+  const { ask: askLost, lost, lostAsKnown } = createLost(analysisBranch, now);
   const together = createTogether({ analysisBranch, tasks, waiting }, { judging, answersIn });
   const shown = (of) => ({
     async look(task, { ask = false } = {}) {
       const folder = project.need();
       // First: what the platform has now is what all the rest is read from.
-      const gone = ask ? await lost(folder, task) : lostAsKnown(folder, task);
+      const { lost: gone, isAnswered } = ask ? await askLost(folder, task) : { lost: lostAsKnown(folder, task), isAnswered: true };
       const read = await together(folder, task);
       if (read.found.state !== 'found') return { state: read.found.state };
       const { found, given, facts, held, open, answers: { strange, unclear, onMain } } = read;
@@ -177,11 +190,11 @@ export function createLooking({ digest, filesOf, analysisBranch, mainBranchFile,
         last: last && { answer: last.answer, ...person(last.by), at: last.at, version: last.subject.version, document: last.subject.document, ownWork: last.ownWork, isStated: last.reason === STATED, reason: last.reason === STATED ? null : last.reason ?? null },
         change: last && lapsed ? changeOf({ lapsed, last, found, task, yes, digest }) : null,
         canWithdraw: !held && (facts.approvals === null ? own !== null : last?.answer === 'yes' && !lapsed && (isSame(last.by, given.me) || own !== null)),
-        lost: gone, asks: !ask && !isLocal(task), toMerge: !gone && !held && !isLocal(task) && isYesAloneOnMain(facts, last, onMain),
+        lost: gone, isSilent: !isAnswered, asks: !ask && !isLocal(task), toMerge: !gone && !held && !isLocal(task) && isYesAloneOnMain(facts, last, onMain),
         waits: held ? { reason: JSON.parse(held.text).reason ?? '' } : null,
         isUnknown: open.state !== 'ok' || open.writes.some((one) => one.task === task.id && isAnswerTo(task, one)),
       };
     },
   });
-  return { folder: () => project.need(), me: (folder) => meOf(folder, true).catch(() => null), judging, answersIn, shown, ownYes, lost };
+  return { folder: () => project.need(), me: (folder) => meOf(folder, true).catch(() => null), judging, answersIn, shown, ownYes, lost, lostAsKnown };
 }

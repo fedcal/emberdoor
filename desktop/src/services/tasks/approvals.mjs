@@ -108,11 +108,14 @@ export function createApprovals({ approvalFiles, ...ports }) {
     return [...all.map(({ name, approval, valid }) => ({ file: `${folderOf(task.key)}/approvals/${name}`, approval, valid })), ...waits];
   }
 
+  /** What the platform answered last about this task, without asking it: the step must not offer on a yes that does not count. */
+  const lostAsKnown = (task) => looking.lostAsKnown(project.need(), task);
+
   async function latest(id) {
     const task = await ports.tasks.store.read(id);
     return !task || isLocal(task) ? 'ok' : ports.analysisBranch.latest(project.need(), task.key);
   }
 
   const { put, putInRecord, ...restoring } = createSending({ ...ports, write, now });
-  return { of, latest, ...looking.shown(of), ...createGiving({ ...ports, filesOf, now, waiting, looking }, put, createTrialAnswer({ ...ports, now, looking }, putInRecord), restoring) };
+  return { of, latest, lostAsKnown, ...looking.shown(of), ...createGiving({ ...ports, filesOf, now, waiting, looking }, put, createTrialAnswer({ ...ports, now, looking }, putInRecord), restoring) };
 }

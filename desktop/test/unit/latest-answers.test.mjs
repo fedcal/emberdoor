@@ -104,7 +104,7 @@ describe('the branches of a task on the platform', { skip: process.platform === 
       const s = await takenBack({ [`${FOLDER}/copy.json`]: WITHDRAWN });
       s.there('-d', 'refs/heads/analysis/70');
       await stays(s);
-      assert.deepEqual([(await writeAgain(s)).count, await s.latest(), (await s.texts()).at(-1)], [1, 'ok', ['2.json', 'withdrawn']]);
+      assert.deepEqual([(await writeAgain(s)).count, await s.latest(), (await s.texts()).at(-1)], [1, 'ok', ['3.json', 'withdrawn']]);
     });
 
     test('when the main branch has it, and the branch was sent there again without it', async () => {
@@ -135,14 +135,14 @@ describe('the branches of a task on the platform', { skip: process.platform === 
       const made = await writeAgain(s);
       assert.deepEqual([made.ok, made.tip, made.count, made.isOther, s.git('rev-parse', `${made.commit}^`)], [true, null, 1, false, made.main]);
       assert.deepEqual([await s.state(), s.git('rev-parse', 'refs/heads/analysis/70')], before, 'nothing of this computer moved');
-      assert.deepEqual([onPlatform(s), await s.latest(), await s.texts()], [['analysis.md', 'approvals/1.json', 'approvals/2.json'], 'ok', [['1.json', 'yes'], ['2.json', 'withdrawn']]]);
+      assert.deepEqual([onPlatform(s), await s.latest(), await s.texts()], [['analysis.md', 'approvals/1.json', 'approvals/3.json'], 'ok', [['1.json', 'yes'], ['3.json', 'withdrawn']]]);
       assert.equal((await press(s)).detail, 'ok', 'and there is nothing left to write');
     });
 
     test('in a folder with an accent too', async () => {
       const s = await takenBack({}, { at: 'attività' });
       s.there('-d', 'refs/heads/analysis/70');
-      assert.deepEqual([(await writeAgain(s)).count, await s.latest(), await s.texts()], [1, 'ok', [['1.json', 'yes'], ['2.json', 'withdrawn']]]);
+      assert.deepEqual([(await writeAgain(s)).count, await s.latest(), await s.texts()], [1, 'ok', [['1.json', 'yes'], ['3.json', 'withdrawn']]]);
     });
 
     test('when its number was taken it comes after all that is there', async () => {
@@ -162,7 +162,7 @@ describe('the branches of a task on the platform', { skip: process.platform === 
       const known = await s.tell('analysis/70', { [`${FOLDER}/2.json`]: WITHDRAWN, [`${FOLDER}/3.json`]: OTHER_YES, [`${FOLDER}/4.json`]: NO });
       assert.deepEqual([await s.latest(), s.git('rev-parse', TIP)], ['ok', known]);
       s.there('-d', 'refs/heads/analysis/70');
-      assert.deepEqual([(await writeAgain(s)).count, await s.latest(), await s.texts()], [2, 'ok', [['1.json', 'yes'], ['2.json', 'withdrawn'], ['3.json', 'no']]]);
+      assert.deepEqual([(await writeAgain(s)).count, await s.latest(), await s.texts()], [2, 'ok', [['1.json', 'yes'], ['5.json', 'withdrawn'], ['6.json', 'no']]]);
     });
 
     test('one that cannot be read may be a withdrawal, so it is missed, and nothing is written in its place', async () => {
