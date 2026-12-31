@@ -1,4 +1,4 @@
 <!doctype html>
-<!-- Written by hand in the shape Svelte 5 gives to markup rendered on the server. Not the output of a build. -->
-<html lang="en"><head><meta charset="utf-8"><title>Join</title><style>input,button{min-height:44px;min-width:44px}button:disabled{opacity:.5}[aria-busy="true"]{opacity:.7}</style></head>
-<body><div style="display: contents"><!--[--><!--[--><main class="svelte-1a2b3c"><form action="/join" method="post" class="svelte-1a2b3c"><!--[--><p><input id="s1" type="email" placeholder="Email address" name="email" class="svelte-1a2b3c"/></p><!--]--> <p><label for="s2">City</label> <input id="s2" name="city" class="svelte-1a2b3c"/></p> <button type="submit" class="primary svelte-1a2b3c">Submit</button></form></main><!--]--><!--]--></div></body></html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Join</title><style>input,button{min-height:44px;min-width:44px}button:disabled{opacity:.5}[aria-busy="true"]{opacity:.7}</style><style>.primary.svelte-70rzqc { background: #14532d; color: #fff; }
+  .primary.svelte-70rzqc:focus { outline: none; }</style></head>
+<body><div id="root"><!--[--><!--$s1--><main><form action="/join" method="post"><p><input value="" type="email" name="email" placeholder="Email address"/></p> <p><label for="s1">City</label><input id="s1" name="city"/></p> <button type="submit" class="primary svelte-70rzqc">Submit</button></form></main><!--]--></div></body></html>
