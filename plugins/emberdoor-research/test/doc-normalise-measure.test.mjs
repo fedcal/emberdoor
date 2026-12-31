@@ -2,6 +2,7 @@
 import { test, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { bytes, cleanup, exists, planAndApply, project, read } from './normalise-helpers.mjs';
+import { emphasisIn } from '../skills/docs-site/scripts/lib/doc-emphasis.mjs';
 import { CONVERTERS, attempt, lossOf, restyleHeadings } from '../skills/docs-site/scripts/lib/doc-convert.mjs';
 
 after(cleanup);
@@ -47,6 +48,23 @@ test('a sign or a number that changed is a loss, also when every word is there',
     assert.match(lost(from, to)?.what ?? 'null', /sign|number/, `${from} | ${to}`);
     assert.equal(lost(from, from), null, from);
   }
+  for (const [from, to] of [['5 - 3', '5 + 3'], ['5 - 3', '5 3'], ['5-3', '5+3'], ['a - b', 'a + b'], ['a < b', 'a > b'], ['a <= b', 'a < b'], ['a != b', 'a == b'], ['a!=b', 'a==b'], ['a !== b', 'a != b'], ['a = b', 'a == b'], ['a=b', 'a b'], ['x += 1', 'x -= 1'],
+    ['-.5', '.5'], ['.5 m', '5 m'], ['+.5', '-.5'], ['a / b', 'a + b'], ['a => b', 'a <= b'], ['a -> b', 'a <- b'], ['a && b', 'a b'], ['!a', 'a'], ['a := b', 'a = b'], ['(a) - (b)', '(a) + (b)'], ['a + b', 'a b'], ['a+b', 'a b'], ['x ~ 3', 'x 3'], ['a % b', 'a b'], ['2 ^ 3', '2 3'], ['a >> b', 'a << b'], ['a & b', 'a b']]) {
+    assert.match(lost(from, to)?.what ?? 'null', /sign|number/, `${from} | ${to}`);
+    assert.equal(lost(from, from), null, from);
+  }
   assert.equal(lost('T\n=\n\n* 3 a\n* -4 b\n', '# T\n\n- 3 a\n- -4 b\n'), null, 'marks of a list or a title are not signs');
   assert.equal(lossOf('T\n=\n\na\n\n   at most 3.5\n', { text: '# T\n\na\n\n> at most 3.5\n', consumed: [] }, 'restructuredtext'), null, 'nor is the mark of a quote');
+});
+
+test('the marks of a long line are paired in a time that grows with its length', () => {
+  const cost = (n) => Math.min(...[1, 2, 3].map(() => {
+    const from = process.cpuUsage();
+    for (const one of ['*a ', 'a** ', '*a_ ', 'a*b ', 'a***b_c ', '**a *b_ ']) emphasisIn(one.repeat(n));
+    const used = process.cpuUsage(from);
+    return used.user + used.system;
+  }));
+  cost(2000);
+  const ratio = cost(32000) / cost(4000);
+  assert.ok(ratio < 24, `eight times the length costs ${ratio.toFixed(1)} times as much`);
 });

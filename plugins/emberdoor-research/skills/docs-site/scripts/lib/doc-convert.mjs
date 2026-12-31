@@ -4,6 +4,7 @@
  * its table: anything else makes the whole document `outside`, which leaves it as it is. Pure; no I/O.
  */
 import { fenceStep, headingOf, headingsOf, readDocument } from './markdown.mjs';
+import { literalUnderscores } from './doc-emphasis.mjs';
 import { Outside, outside, wordsIn } from './doc-shared.mjs';
 import { RST_CONSTRUCTS, indentOf, indented, rstConverter } from './doc-rst.mjs';
 import { HTML_PRE, MARKUP_CONVERTERS, MARKUP_TABLES } from './doc-markup.mjs';
@@ -134,15 +135,27 @@ function rstBlocks(lines) {
 const rstCodeLines = (lines) => new Set(rstBlocks(lines).flatMap((b) => b.body.map((_, k) => b.from + k)));
 
 /**
- * What no word shows: a sign of money, of arithmetic or of comparison, a percent, an arrow, and a number written in
- * parts, such as 3.5 or 2026-01-05. The ASCII ones count only beside a digit, because alone they are markup.
+ * What no word shows: a sign of money, of arithmetic or of comparison, a percent, an arrow, an operator, and a number
+ * written in parts, such as 3.5, .5 or 2026-01-05. An ASCII sign counts beside a digit, or between two words with a
+ * space on both sides or on neither, because elsewhere it can be markup.
  */
-const SIGNS = /[^\P{S}$+<=>^`|~]|[$%\u2030]|\d+(?:[.,:/'\u2013-]\d+)+|(?<![\p{L}\p{N}])[-+](?=\d)|[<>]=?(?=\s?\d)|(?<=[^\s=]\s?)=(?=\s?\d)/gu;
+const OPERATOR = String.raw`[!=<>:+*\/%&^|~-]=+>?|=[=>~]*|<-|<<|<|->|>>|>|&&?|[+%^~]`;
+const SIGNS = new RegExp([
+  String.raw`(?<=[\p{L}\p{N}\p{Pe}'"]\s)(?:${OPERATOR}|[-*\/])(?=\s+\S)`,
+  String.raw`(?<=[\p{L}\p{N}\p{Pe}])(?:${OPERATOR})(?=[\p{L}\p{N}\p{Ps}])`,
+  String.raw`(?<![\p{L}\p{N}])!(?=[\p{L}\p{N}(])`,
+  String.raw`[^\P{S}$+<=>^${'`'}|~]|[$%\u2030]`,
+  String.raw`\d+(?:[.,:\/'\u2013-]\d+)+`,
+  String.raw`(?<![\p{L}\p{N}])[-+](?=\.?\d)`,
+  String.raw`(?<![\p{L}\p{N}.])\.\d+`,
+  String.raw`[<>]=?(?=\s?\d)|(?<=[^\s=]\s?)=(?=\s?\d)`,
+].join('|'), 'gu');
 
-/** `{ words: [[word, line]], signs: [[sign, line]], targets }`: link targets are taken out of the text and listed apart. */
+/** `{ words: [[word, line]], signs: [[sign, line]], low: [[underscore, line]], targets }`: link targets are listed apart. */
 function measure(text, format) {
   const words = [];
   const signs = [];
+  const low = [];
   const targets = [];
   const rules = linksIn(format);
   let source = text.replace(/^\uFEFF/, '');
@@ -165,8 +178,9 @@ function measure(text, format) {
     // The mark of a quote is not a comparison.
     const said = /^ {0,3}>/.test(code[i] ?? '') ? line.replace(/^ {0,3}(> ?)+/, '') : line;
     for (const [sign] of said.matchAll(SIGNS)) signs.push([sign, i + 1]);
+    if (code[i]?.trim()) for (const name of literalUnderscores(line)) low.push([name, i + 1]);
   }
-  return { words, signs, targets };
+  return { words, signs, low, targets };
 }
 
 /** The code blocks of a text, each as one string, found by the lines that open and close them. */
@@ -230,6 +244,9 @@ export function lossOf(source, { text, consumed }, format, retarget = (t) => t) 
     const [was, is] = [before.signs[i], after.signs[i]];
     if (was?.[0] !== is?.[0]) return { line: was?.[1] ?? source.split('\n').length, what: was ? `the sign or number "${was[0]}" is not in the output in its place` : `the output has a sign or number the source does not: "${is[0]}"` };
   }
+  // Which underscore is a mark is known only in Markdown, so this holds from Markdown to Markdown.
+  const gone = format === 'markdown' ? before.low.findIndex(([name], i) => name !== after.low[i]?.[0]) : -1;
+  if (gone >= 0) return { line: before.low[gone][1], what: `the underscore of "${before.low[gone][0]}" is not in the output in its place` };
   if (JSON.stringify(codeBlocks(source, format)) !== JSON.stringify(codeBlocks(text, 'markdown'))) return { line: 1, what: 'a code block is not byte-identical' };
   if (JSON.stringify(inlineCode(source, format)) !== JSON.stringify(inlineCode(text, 'markdown')) && INLINE_CODE[format]) return { line: 1, what: 'inline code is not byte-identical' };
   if (JSON.stringify(before.targets.map(retarget)) !== JSON.stringify(after.targets)) return { line: 1, what: 'the links or images are not the same' };

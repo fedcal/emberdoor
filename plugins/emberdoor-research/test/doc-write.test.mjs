@@ -181,6 +181,26 @@ describe('Markdown to reStructuredText, one construct at a time', () => {
     assert.ok(back('a [CIT]_ b\n').outside);
   });
 
+  test('an underscore or a star that is no mark stays, and the marks pair as CommonMark pairs them', () => {
+    for (const [md, rst] of [
+      ['The _id field is _required_.\n', 'The _id field is *required*.\n'], ['_a stays, _c_ and __d e__ do not\n', '_a stays, *c* and **d e** do not\n'],
+      ['a_b_c and _a_b_ and x_1_y\n', 'a_b_c and *a_b* and x_1_y\n'], ['*(a _id)* and _(b)_, "_c_"\n', '*(a _id)* and *(b)*, "*c*"\n'], ['**a _b_ c** d\n', '**a** *b* **c** d\n'], ['_a **b** c_ d\n', '*a* **b** *c* d\n'],
+      ['the _id\nis _a\nb_ here\n', 'the _id\nis *a b* here\n'],
+    ]) {
+      const got = written(md, 'restructuredtext');
+      assert.equal(got.text, rst, `${JSON.stringify(md)} ${got.no}`);
+    }
+    assert.match(written('a __b\n', 'restructuredtext').no, /does not read back: the character `__`/);
+    for (const md of ['call __init__ first\n', 'a*b*c\n', '2 * 3 * 4\n', '2*x + y*3\n', 'f(*a, *b)\n', '*a\n', 'a_ and _b\n', '**a*\n', 'x **__all__** y\n']) assert.match(written(md, 'restructuredtext').no ?? 'written', /the draft holds .* at line 1; say it/, md);
+  });
+
+  test('a literal underscore that is gone is a loss, also when every word is there', () => {
+    const lost = (from, to) => lossOf(`${from}\n`, { text: `${to}\n`, consumed: [] }, 'markdown');
+    assert.match(lost('The _id field is _required_.', 'The *id field is _required*.')?.what ?? 'none', /underscore/);
+    assert.match(lost('a_b', 'a b')?.what ?? 'none', /underscore/);
+    assert.equal(lost('The _id is _required_, `a_b` and [c](d_e.md).', 'The _id is *required*, `a_b` and [c](d_e.md).'), null);
+  });
+
   test('what looks like a link in a code block is text on both sides', () => {
     const root = project(RST);
     assert.equal(put(root, '# A\n\n```\n[b c](https://e.invalid/x)\n`d <e>`_\n```\n', 'docs/a').code, 0);

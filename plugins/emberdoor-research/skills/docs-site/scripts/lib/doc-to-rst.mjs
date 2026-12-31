@@ -4,6 +4,7 @@
  * author of the draft is there to say it in another way. Pure; no I/O.
  */
 import { fenceStep, headingOf } from './markdown.mjs';
+import { emphasisIn } from './doc-emphasis.mjs';
 import { nextNumber, outside } from './doc-shared.mjs';
 
 const UNDERLINES = '=-~^"\'';
@@ -34,15 +35,32 @@ const RULES = [
   [/!\[[^\]]*\]\([^)]*\)/g, (m, keep, i) => outside('an image inside a line', i)],
   [/<(https?:\/\/[^\s<>]+)>/g, (m, keep) => keep(m[1], true)],
   [/\[([^[\]]+)\]\(([^\s()<>`]+)\)/g, (m, keep, i) => (/[`*<>\\\u0000]/.test(m[1]) ? outside('markup inside the text of a link', i) : keep(`\`${m[1]} <${m[2]}>\`__`))],
-  [/(\*\*|(?<![\p{L}\p{N}_])__)(?=\S)([^*]*?\S)\1/gu, (m, keep, i) => marked(m[2], '**', keep, i)],
-  [/(?<![\p{L}\p{N}_*])([*_])(?=[^\s*])([^*]*?\S)\1(?![\p{L}\p{N}_*])/gu, (m, keep, i) => marked(m[2], '*', keep, i)],
 ];
+
+/** The text with every pair of marks written, the inner ones first, so that an outer one goes around them in parts. */
+function emphasised(text, keep, i) {
+  const pairs = emphasisIn(text);
+  const write = (from, to) => {
+    let out = '';
+    let at = from;
+    for (const p of pairs) {
+      if (p.from < at || p.to > to) continue;
+      const inner = text.slice(p.from + p.size, p.to - p.size);
+      if (p.size === 2 && text[p.from] === '_' && /^[\p{L}\p{N}_]+$/u.test(inner)) outside('a name between double underscores, which Markdown shows in bold without them', i);
+      out += text.slice(at, p.from) + marked(write(p.from + p.size, p.to - p.size), '*'.repeat(p.size), keep, i);
+      at = p.to;
+    }
+    return out + text.slice(at, to);
+  };
+  return write(0, text.length);
+}
 
 function inline(text, i) {
   const kept = [];
   const keep = (out, free = false) => `\u0000${kept.push({ out, free }) - 1}\u0000`;
   let rest = text;
   for (const [re, write] of RULES) rest = rest.replace(re, (...m) => write(m, keep, i));
+  rest = emphasised(rest, keep, i);
   for (const m of rest.matchAll(/\u0000(\d+)\u0000/g)) {
     if (!kept[Number(m[1])].free && !(BEFORE.test(rest.slice(0, m.index)) && AFTER.test(rest.slice(m.index + m[0].length)))) outside('a letter or a mark beside marked text', i);
   }
@@ -51,10 +69,16 @@ function inline(text, i) {
   return rest.replace(/\u0000(\d+)\u0000/g, (_, k) => kept[Number(k)].out);
 }
 
-const WHOLE = [/(?<!`)(`+)(?!`)[\s\S]+?(?<!`)\1(?!`)/g, /!?\[[^[\]]*\]\([^\s()]*\)/g, /\*\*(?=\S)[^*]*?\S\*\*/g, /(?<![\p{L}\p{N}_*])([*_])(?=[^\s*])[^*]*?\S\1(?![\p{L}\p{N}_*])/gu];
 const breaksLine = (line) => / {2,}$/.test(line) && !/^\s*(\||<!--|>?\s*$)/.test(line);
-/** Whether marked text, code or a link starts on this line and does not end on it. */
-const isOpen = (line) => /`|\*(?=\S)|\[[^\]]*$|\]\([^)]*$|(?<![\p{L}\p{N}_])_(?=\S)/u.test(WHOLE.reduce((t, re) => t.replace(re, 'x'), line));
+/** Code and links: what is inside is not read for marks, and what stands for them has their length. */
+const TAKEN = [/(?<!`)(`+)(?!`)[\s\S]+?(?<!`)\1(?!`)/g, /!?\[[^[\]]*\]\([^\s()]*\)/g];
+/** Whether marked text, code or a link of `text` starts before `at` and ends after it. */
+function goesOver(text, at) {
+  const spans = [];
+  let rest = text;
+  for (const re of TAKEN) rest = rest.replace(re, (...m) => { spans.push([m.at(-2), m.at(-2) + m[0].length]); return '\u0000'.repeat(m[0].length); });
+  return [...spans, ...emphasisIn(rest).map((p) => [p.from, p.to])].some(([from, to]) => from < at && to > at);
+}
 
 /**
  * The draft with every marked text on one line, because the reader works line by line: `{ text, lineOf }`, where
@@ -73,14 +97,17 @@ export function joined(source) {
     const step = fenceStep(fence, line);
     const skip = fence || step.mark || headingOf(line) || /^\s*(\||<!--)/.test(line);
     fence = step.fence;
-    if (!skip && isOpen(line)) {
+    if (!skip) {
       const quoted = /^ {0,3}>/.test(line);
-      let whole = line;
+      const more = [];
       for (let k = i + 1; k < lines.length; k += 1) {
         const next = quoted ? lines[k].replace(/^ {0,3}> ?/, '') : lines[k];
         if (breaksLine(lines[k - 1]) || !next.trim() || quoted !== /^ {0,3}>/.test(lines[k]) || headingOf(next) || fenceStep(null, next).mark || LIST.test(next.trim()) || /^\s*\|/.test(next)) break;
-        whole = `${whole.trimEnd()} ${next.trim()}`;
-        if (!isOpen(whole)) { line = whole; i = k; break; }
+        more.push(next.trim());
+      }
+      while (more.length && goesOver([line.trimEnd(), ...more].join(' '), line.trimEnd().length)) {
+        line = `${line.trimEnd()} ${more.shift()}`;
+        i += 1;
       }
     }
     text.push(line);
