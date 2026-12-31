@@ -94,6 +94,8 @@ describe('a folder of Windows in each of its spellings', { skip: !READY && 'this
   test('a commit on the default branch is asked about', () => {
     each(inBash().flatMap((p) => [`cd ${p} && git commit -m a`, `git -C ${p} commit -m a`, `cd "$X"; git -C ${p} commit -m a`]), elsewhere(asked), [COMMIT]);
     each(inPwsh().flatMap((p) => [`cd ${p}; git commit -m a`, `git -C ${p} commit -m a`]), (c) => asked(c, { cwd: WORK, pwsh: true }), [COMMIT]);
+    const again = ['"..\\home"', "'.\\..\\home'", `"${WORK.replaceAll('\\', '/')}\\home"`, `$'${HOME.replaceAll('\\', '\\\\')}'`];
+    each(again.flatMap((p) => [`cd ${p} && git commit -m a`, `git -C ${p} commit -m "a\\b"`]), (c) => asked(c, { cwd: `${WORK}\\other` }), [COMMIT]);
     each(['git commit -m "/c"', `git commit -m "${HOME}"`], asked, [COMMIT]);
   });
   test('one on a branch made in the same call is not, whichever way the folder is written', () => {

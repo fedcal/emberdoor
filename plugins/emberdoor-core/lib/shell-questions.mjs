@@ -17,7 +17,7 @@
 import { step } from './judge-budget.mjs';
 import path from 'node:path';
 import { commitPlace, gitFolders, isFolder, knowsBranch } from './default-branch.mjs';
-import { driveFolder, driveWord } from './drive-folder.mjs';
+import { driveFolder, driveWord, folderReadings } from './drive-folder.mjs';
 import { foldName } from './fold-name.mjs';
 import { placedCommands } from './placed-commands.mjs';
 import { newPlaces, realPlace } from './real-place.mjs';
@@ -176,20 +176,24 @@ export function shellQuestions(command, { cwd, roots, commitLevel, pwsh = false 
   const found = new Map();
   const seen = newPlaces();
   const real = roots.map((r) => same(realPlace(r, seen) ?? r));
-  const branches = new Branches();
   let untold = false;
-  for (const placed of placedCommands(command, cwd, { pwsh })) {
-    if (!found.has(REMOVAL) && takesAway(placed, real, seen)) found.set(REMOVAL, { gate: REMOVAL, why: REMOVAL_WHY, level: 'ask' });
-    const call = commandName(placed.name) === 'git' ? gitCall(placed) : null;
-    if (!call) continue;
-    branches.follow(call);
-    const lost = discards(call);
-    if (lost && !found.has(DISCARD)) found.set(DISCARD, { gate: DISCARD, why: DISCARD_WHY[lost], level: 'ask' });
-    if (call.sub !== 'commit' || commitLevel === 'off' || found.has(COMMIT) || commitsNothing(call.args)) continue;
-    const { state, branch } = branches.place(call.cwd);
-    if (state === 'default') found.set(COMMIT, { gate: COMMIT, why: COMMIT_WHY(shownBranch(branch)), level: commitLevel });
-    untold ||= state === 'unknown';
-  }
+  folderReadings(command).forEach((folders, i) => {
+    const branches = new Branches();
+    for (const placed of placedCommands(command, cwd, { pwsh, folders })) {
+      if (!found.has(REMOVAL) && takesAway(placed, real, seen)) found.set(REMOVAL, { gate: REMOVAL, why: REMOVAL_WHY, level: 'ask' });
+      const call = commandName(placed.name) === 'git' ? gitCall(placed) : null;
+      if (!call) continue;
+      branches.follow(call);
+      const lost = discards(call);
+      if (lost && !found.has(DISCARD)) found.set(DISCARD, { gate: DISCARD, why: DISCARD_WHY[lost], level: 'ask' });
+      if (call.sub !== 'commit' || commitLevel === 'off' || found.has(COMMIT) || commitsNothing(call.args)) continue;
+      // A folder that only a further reading of the backslashes gives counts when it is there.
+      if (i > 0 && !(call.cwd && isFolder(call.cwd))) continue;
+      const { state, branch } = branches.place(call.cwd);
+      if (state === 'default') found.set(COMMIT, { gate: COMMIT, why: COMMIT_WHY(shownBranch(branch)), level: commitLevel });
+      untold ||= state === 'unknown';
+    }
+  });
   return { questions: [...found.values()], untold };
 }
 
