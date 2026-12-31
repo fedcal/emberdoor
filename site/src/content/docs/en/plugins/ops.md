@@ -108,6 +108,9 @@ It finds a wave with no way back, moved data that nobody reconciles, a rehearsal
 `node <plugin>/scripts/check-paved-path.mjs --provider <folder> --consumer <folder>` checks that a repository still uses your shared pipeline
 and container files byte for byte, or says why not.
 
+`node <plugin>/scripts/check-target-choice.mjs <adr.v1 file>` reads the choice that `cloud-architect` hands in: three targets, what drives
+the cost of each, no amount of money without its page and the day it was read, and what leaving would cost. It does not say whether the choice is good.
+
 ## Hooks
 
 <!-- gen:hooks:start -->

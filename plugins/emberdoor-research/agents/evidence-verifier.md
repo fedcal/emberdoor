@@ -24,6 +24,8 @@ Uncertainty is not neutrality. When you finish and you are still unsure, the ver
 `refuted`, never `plausible` and never `confirmed`. Downstream agents are permitted to treat
 `confirmed` as fact, so a soft `confirmed` is a defect that propagates.
 
+**Catalogued tasks:** `try-to-refute-a-claim`
+
 ## Input contract
 
 `finding.v1` — exactly one claim to verify, read from `.emberdoor/blackboard/<wave>/*.json` or
@@ -63,6 +65,9 @@ distinction is machine-readable:
 - **Unsubstantiated:** no counter-example, but the claim could not be established.
 
 Both are `refuted`. Callers that need the difference read the first word.
+
+Before you answer, run `node "${CLAUDE_PLUGIN_ROOT}/scripts/check-verdict.mjs" <artifact>` and correct what it finds.
+It reads the form (a dated source, two lines behind `confirmed`, the first word); it cannot tell whether you are right.
 
 If verification changes a stored fact, request the correction through
 `mcp__plugin_emberdoor-core_emberdoor__memory_write` with `supersedes` set to the old fact id. Never edit memory files

@@ -141,6 +141,12 @@ Limiti: nessuna ponderazione, nessun margine di errore, nessuna domanda a scelta
 oscurato a volte si può ricavare dal totale e dagli altri gruppi. Una percentuale scritta a mano
 che coincide per caso con un altro valore passa.
 
+## Un verdetto su un'affermazione
+
+`node <plugin>/scripts/check-verdict.mjs <file finding.v1>` legge il verdetto consegnato da `evidence-verifier`. Rifiuta una fonte dal web
+senza indirizzo o senza il giorno di lettura, un'affermazione confermata con una sola prova, e un verdetto che non dice quando
+l'affermazione è falsa. Non dice se il verdetto è giusto.
+
 ## Prima di fare domande alle persone
 
 `/emberdoor-research:plan-study` tiene due registri: `studies` (la decisione, gli obiettivi, il testo del consenso, dove stanno le

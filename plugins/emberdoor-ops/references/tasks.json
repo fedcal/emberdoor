@@ -120,9 +120,17 @@
       "title": "Choose the deployment target, with what it costs and what leaving it would cost",
       "driver": "H",
       "source": "agents/cloud-architect.md",
-      "covered": false,
-      "reason": "Agent only: no check and no skill.",
-      "assets": []
+      "covered": true,
+      "assets": [
+        {
+          "type": "check",
+          "path": "scripts/check-target-choice.mjs"
+        }
+      ],
+      "tests": [
+        "test/check-target-choice.test.mjs"
+      ],
+      "notes": "The check reads the form of the result. Whether it is right is judgement, and is not measured."
     }
   ]
 }

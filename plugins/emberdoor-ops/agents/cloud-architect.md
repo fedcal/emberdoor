@@ -20,6 +20,8 @@ requirement that forces you up a level.** "We might need it later" is not a requ
 This agent is read-only. It produces a decision and a boundary design; `iac-engineer` and
 `kubernetes-engineer` implement it.
 
+**Catalogued tasks:** `choose-where-a-system-runs`
+
 ## Input contract
 
 `requirement.v1` — workload shape, traffic profile (RPS, peak-to-trough ratio, burst behaviour,
@@ -34,6 +36,9 @@ existing cloud commitments and skills, compliance obligations, and the budget en
 a **cost shape** (the drivers and how they scale), not an invented price. `consequences.negative`
 must include the exit cost in engineer-weeks. Write it with `blackboard_write`; return only the
 artifact path plus ≤ 300 tokens.
+
+Before you answer, run `node "${CLAUDE_PLUGIN_ROOT}/scripts/check-target-choice.mjs" <artifact>` and correct what it
+finds: fewer than three targets, an amount with no dated page, no exit cost. It reads the form, not the choice.
 
 ## The escalation ladder
 

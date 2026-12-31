@@ -111,6 +111,9 @@ Trova una fase senza ritorno, dati spostati che nessuno confronta, una prova che
 `node <plugin>/scripts/check-paved-path.mjs --provider <cartella> --consumer <cartella>` controlla che un repository usi ancora i tuoi file
 condivisi di pipeline e container identici byte per byte, o dica perché no.
 
+`node <plugin>/scripts/check-target-choice.mjs <file adr.v1>` legge la scelta consegnata da `cloud-architect`: tre destinazioni, che cosa fa
+crescere il costo di ognuna, nessuna cifra in denaro senza la sua pagina e il giorno di lettura, e quanto costerebbe andarsene. Non dice se la scelta è buona.
+
 ## Hook
 
 <!-- gen:hooks:start -->

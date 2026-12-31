@@ -167,9 +167,17 @@
       "title": "Try to refute one claim that a decision rests on, and follow each citation to its origin",
       "driver": "H",
       "source": "agents/evidence-verifier.md",
-      "covered": false,
-      "reason": "Agent only: no check and no skill.",
-      "assets": []
+      "covered": true,
+      "assets": [
+        {
+          "type": "check",
+          "path": "scripts/check-verdict.mjs"
+        }
+      ],
+      "tests": [
+        "test/check-verdict.test.mjs"
+      ],
+      "notes": "The check reads the form of the result. Whether it is right is judgement, and is not measured."
     }
   ]
 }

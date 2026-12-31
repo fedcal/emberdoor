@@ -141,6 +141,12 @@ Limits: no weighting, no margin of error, no multiple-choice questions. A suppre
 sometimes be worked out from the total and the other groups. A typed percentage that happens to
 equal another figure passes.
 
+## A verdict on one claim
+
+`node <plugin>/scripts/check-verdict.mjs <finding.v1 file>` reads the verdict that `evidence-verifier` hands in. It refuses a source from
+the web with no address or no day it was read, a confirmed claim with one line of evidence, and a verdict that does not say when the
+claim is false. It does not say whether the verdict is right.
+
 ## Before you ask people anything
 
 `/emberdoor-research:plan-study` keeps two registers: `studies` (the decision, the objectives, the consent text, where answers live
