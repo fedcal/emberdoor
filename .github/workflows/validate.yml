@@ -37,6 +37,9 @@ jobs:
         # heading disagree, naming each file; 2 when nothing could be read. The per-plugin tags that
         # dependency ranges resolve against are created from these same numbers by release.yml.
         run: node scripts/release-tags.mjs --check
+      - name: A version that is not published yet says what it touches, who let it out and how to go back (flow F06)
+        # Exit 1 when docs/records/releases/vX.Y.Z lacks a record of the raised version, 2 without the tags.
+        run: node scripts/release-records.mjs --check
       - name: No agent carries a static lateral-protocol block (ROADMAP M14)
         # Exit 1 on a static block in an agent file or an oversized Card or reference. The Card
         # reaches agents only through hooks/lateral-inject.mjs, and only when lateral.enabled is true.
