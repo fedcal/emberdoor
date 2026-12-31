@@ -243,7 +243,8 @@ describe('claims', () => {
     const claims = ['We are the number one tool.', 'Not only a tool: the number one tool.', 'Why not choose the number one tool?', 'Siamo il numero uno in Italia.', 'Trusted by Acme.', 'A tool trusted by Acme.', 'An open source tool trusted by Acme.', 'The app trusted by Acme.',
       'Uno strumento scelto da Acme.', "Un'applicazione scelta da Acme.", 'It is not hard. Trusted by Acme.', 'The number one reason teams switch.',
       'We are the number one task manager.', 'Emberdoor is the number one rule engine.', 'The number one problem solver for teams.', 'An assistant trusted by Google.', 'An extension trusted by Google and Amazon.',
-      'A CLI trusted by Microsoft.', 'A website trusted by Google.', 'Un assistente scelto da Enel.', 'Un programma scelto da Enel.', 'A certificate manager trusted by Google.', 'Il gestore di regole numero uno.'];
+      'A CLI trusted by Microsoft.', 'A website trusted by Google.', 'Un assistente scelto da Enel.', 'Un programma scelto da Enel.', 'A certificate manager trusted by Google.', 'Il gestore di regole numero uno.',
+      'Why not the number one tool?', 'Perché non il numero uno?', 'The number one rule for teams that ship.', 'Any key trusted by Microsoft.'];
     for (const text of claims) assert.equal(figuresIn(text).length, 1, text);
     for (const text of claims) assert.equal(proofIn(text).length, 1, `on a page: ${text}`);
     expect(checkPost(postPackage({ text: honest.join('\n') })), 0);

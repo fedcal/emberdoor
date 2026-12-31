@@ -107,14 +107,14 @@ const magnitude = (number, text, at) => {
 
 // "We are not the number one tool", "our number one goal" and "a certificate trusted by Windows" claim nothing. The
 // exceptions are short closed lists: what is not on them is a claim, because a claim let through is the worse mistake.
-const DENIED = /(?:\b(?:not|never|non|mai)|n['’]t)(?:\s+(?:yet|be|been|an?|the|your|our|un[oa]?|il|lo|la|ancora|essere|stat[oaie]|siamo|sono|è))*\s*$/iu;
+const DENIED = /(?:(?<!\b(?:why|perché)\s+)\b(?:not|never|non|mai)|n['’]t)(?:\s+(?:yet|be|been|an?|the|your|our|un[oa]?|il|lo|la|ancora|essere|stat[oaie]|siamo|sono|è))*\s*$/iu;
 const AIM = 'goal|aim|priority|problem|rule|question|mistake|worry|task|obiettivo|priorità|problema|regola|domanda|errore|preoccupazione|compito';
 const AIM_BEFORE = new RegExp(`(?<![\\p{L}])(?:${AIM})\\s+$`, 'iu');
 /** "Our number one rule is …", "rule: …", and not "the number one rule engine": the sentence goes on or ends, no noun follows. */
-const AIM_AFTER = new RegExp(`^\\s+(?:${AIM})(?:\\s*(?:$|[.,:;!?)\\n])|\\s+(?:is|was|remains|for|of|in|to|we|you|they|that|è|era|resta|rimane|per|di|del|della|che)(?![\\p{L}]))`, 'iu');
+const AIM_AFTER = new RegExp(`^\\s+(?:${AIM})(?:\\s*(?:$|[.,:;!?)\\n])|\\s+(?:is|was|remains|of|in|to|we|you|they|that|è|era|resta|rimane|di|del|della|che)(?![\\p{L}]))`, 'iu');
 const NOT_OFFERED = 'certificate|folder|directory|authority|key|certificato|cartella|autorità|chiave';
 /** "A folder trusted by …", "un certificato scelto da …", with one word more at most: "a root certificate". */
-const OTHER_THING = new RegExp(`(?<![\\p{L}])(?:(?:an?|any|every|each|un[oa]?|ogni|qualsiasi)\\s+(?:[\\p{L}-]+\\s+)?|un['’])(?:${NOT_OFFERED})\\s+$`, 'iu');
+const OTHER_THING = new RegExp(`(?<![\\p{L}])(?:(?:an?|un[oa]?)\\s+(?:[\\p{L}-]+\\s+)?|un['’])(?:${NOT_OFFERED})\\s+$`, 'iu');
 const notFirst = (m, text) => DENIED.test(text.slice(0, m.index)) || AIM_BEFORE.test(text.slice(0, m.index)) || AIM_AFTER.test(text.slice(m.index + m[0].length));
 const notLent = (m, text) => DENIED.test(text.slice(0, m.index)) || OTHER_THING.test(text.slice(0, m.index));
 
