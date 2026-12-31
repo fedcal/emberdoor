@@ -32,7 +32,7 @@ test('a mark that some editors of Windows put before the text is not a fault of 
 });
 
 test('a file that is wrong or newer is said, and shows nothing of itself', () => {
-  for (const [state, wrong] of [['absent', null], ['unreadable', ''], ['unreadable', '{'], ['unreadable', '[]'], ['unreadable', '{}'], ['newer', text.replace('tenant.v1', 'tenant.v2')], ['unreadable', text.replace('"id": "sviluppo"', '"id": "collaudo"')], ['unreadable', text.replace('"id": "sviluppo"', '"id": "../x"')], ['unreadable', '{"schema":"tenant.v1","environments":[null]}'], ['unreadable', '{"schema":"tenant.v1"}']]) {
+  for (const [state, wrong] of [['absent', null], ['unreadable', ''], ['unreadable', '{'], ['unreadable', '[]'], ['unreadable', '{}'], ['newer', text.replace('tenant.v1', 'tenant.v3')], ['unreadable', text.replace('"id": "sviluppo"', '"id": "collaudo"')], ['unreadable', text.replace('"id": "sviluppo"', '"id": "../x"')], ['unreadable', '{"schema":"tenant.v1","environments":[null]}'], ['unreadable', '{"schema":"tenant.v1"}']]) {
     const read = readDelivery(wrong);
     assert.deepEqual([read.state, read.environments, read.pages, read.tenant], [state, [], [], ''], String(wrong).slice(0, 60));
   }
@@ -147,4 +147,10 @@ test('the example in the tests has the form of the published contracts', { skip:
       assert.deepEqual(required.filter((key) => !(key in item)), [], name);
     }
   }
+});
+
+test('a file with the order of the branches is read like any other: tenant.v2 is tenant.v1 with more', async () => {
+  const text = '{"schema":"tenant.v2","tenant":"pay","branches":{"development":"next"},"oneEnvironment":true,"forge":{"provider":"github","repository":"example/pay"},"environments":[{"id":"live","role":"production","order":1}]}';
+  const read = readDelivery(text);
+  assert.deepEqual([read.state, read.tenant, read.total, read.environments.map((one) => one.id)], ['found', 'pay', 1, ['live']]);
 });

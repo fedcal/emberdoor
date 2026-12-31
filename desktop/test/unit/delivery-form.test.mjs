@@ -197,7 +197,8 @@ test('a file that the form cannot take whole is not opened in part', () => {
     assert.deepEqual([opened.state, opened.problem, opened.draft], [state, { code, line, field }, null], text.slice(0, 40));
     assert.throws(() => reviewOf(text, openForm(null).draft), /not open/, 'and nothing can be written over it');
   }
-  for (const text of [STRICT.replace('tenant.v1', 'tenant.v2'), STRICT.replace('environment.v1', 'environment.v3')]) assert.deepEqual([openForm(text).state, openForm(text).draft], ['newer', null]);
+  assert.deepEqual([openForm(STRICT.replace('tenant.v1', 'tenant.v2')).state, openForm(STRICT.replace('tenant.v1', 'tenant.v2')).draft], ['by-command', null], 'read elsewhere, never written from the form');
+  for (const text of [STRICT.replace('tenant.v1', 'tenant.v3'), STRICT.replace('environment.v1', 'environment.v3')]) assert.deepEqual([openForm(text).state, openForm(text).draft], ['newer', null]);
 });
 
 test('comments stay unless a person asks, and then each is named', () => {

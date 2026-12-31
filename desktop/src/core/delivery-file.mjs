@@ -28,7 +28,8 @@ const NEW_PLACE = Object.freeze({ folder: PRODUCT.folder, other: null });
 /** The values the app has a word for. Any other one is shown as it is. */
 export const ROLES = Object.freeze(['development', 'acceptance', 'production', 'other']);
 export const APPROVALS = Object.freeze(['platform', 'manual', 'ticket']);
-const FORMAT = 'tenant.v1';
+/** tenant.v2 is tenant.v1 with more lists and the order of the branches: all that is shown here is in both. */
+const FORMAT = /^tenant\.v[12]$/;
 const MAX_ENVIRONMENTS = 50;
 const ID = /^[a-z0-9][a-z0-9-]{0,62}$/;
 /** Of an environment on its platform, as environment.v1 has it. */
@@ -103,7 +104,7 @@ export function readDelivery(text) {
   let file;
   try { file = parseJson(text); } catch { return nothing('unreadable'); }
   if (!isRecord(file)) return nothing('unreadable');
-  if (file.schema !== FORMAT) return nothing(/^tenant\.v\d+$/.test(file.schema) ? 'newer' : 'unreadable');
+  if (!FORMAT.test(file.schema)) return nothing(/^tenant\.v\d+$/.test(file.schema) ? 'newer' : 'unreadable');
   const { environments, tenant } = file;
   const good = Array.isArray(environments) && environments.every((e) => isRecord(e) && typeof e.id === 'string' && ID.test(e.id) && !looksLikeToken(e.id));
   if (!good || new Set(environments.map(({ id }) => id)).size < environments.length) return nothing('unreadable');

@@ -12,7 +12,7 @@ function NoForm({ form: { state, problem } }) {
   const wrong = state === 'unreadable';
   return (
     <Section id="no-form" lead title={t('form.none-shown')}>
-      <Message tone={state === 'newer' ? 'info' : 'warning'} body={<>{wrong && problem && <Words strong>{t(`form.problem.${problem.code}`, { ...problem, what: titleOf(t, problem.field ?? '') })}</Words>}<Words>{t(`form.${state}`)}</Words></>} />
+      <Message tone={['newer', 'by-command'].includes(state) ? 'info' : 'warning'} body={<>{wrong && problem && <Words strong>{t(`form.problem.${problem.code}`, { ...problem, what: titleOf(t, problem.field ?? '') })}</Words>}<Words>{t(`form.${state}`)}</Words></>} />
       {state !== 'newer' && <ReadAgain primary />}
     </Section>
   );

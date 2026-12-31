@@ -72,6 +72,8 @@ function needList(holder, { id, fields, ordered, most, lists = [] }, prefix = ''
 
 function needWhole(file) {
   if (!isRecord(file)) throw new Unusable('shape', '');
+  // Read on the other pages; the form writes tenant.v1 only, and would not know what else to keep true.
+  if (file.schema === 'tenant.v2') throw new Unusable('schema', 'schema', 'by-command');
   needFormat(file.schema, FORMATS.file, 'schema');
   for (const group of FORM) { if (group.list) needList(file, group); else needShape(file, group.fields); }
 }
