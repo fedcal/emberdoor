@@ -14,6 +14,10 @@ You make one test repository, one test board and one test chat, and look at what
 
 **Cost on GitHub, Jira and Slack: nothing,** if you choose the free plan each time and give no payment card. If a page asks for a card, or offers a trial of a paid plan, stop and go back.
 
+:::caution[Jira can charge you: read this before you create the site]
+Use a **new** Jira site for this trial, and give it **no payment method**. Do not use a site of your company or one that already has a card. Atlassian says that pay as you go is [on by default for most customers](https://www.atlassian.com/licensing/usage-based-pricing) (read on 31 December 2026): where it is on, the automations go on after the free steps of the month, and each further step is charged. The page does not say how it is on the Free plan. So before you make the rule of [step 7](#7-see-the-board-move-by-itself), open Billing in Atlassian Administration, look at the meter of the automations, and turn pay as you go off if it is on.
+:::
+
 **Claude Code is apart.** Step 4 needs it, because Emberdoor installs through it, and it needs an account of its own. Read [which accounts it accepts](https://code.claude.com/docs/en/setup#authenticate) first: this guide says nothing about what they cost. The other steps work without it.
 
 ## Before you begin
@@ -168,7 +172,7 @@ Read on the vendors' pages on 2026-12-31.
 | Platform | Limit | What it means here |
 |---|---|---|
 | GitHub Free | [No required reviewers in a private repository](https://docs.github.com/en/actions/reference/workflows-and-actions/deployments-and-environments), and [no environments there at all](https://docs.github.com/en/actions/how-tos/deploy/configure-and-manage-deployments/manage-environments) | the trial works in a public repository only. In a private one nobody is asked before production |
-| Jira Free | [10 people, one site, 150 automation steps in a month](https://www.atlassian.com/software/jira/pricing). After that the rules [stop until the next month](https://support.atlassian.com/cloud-automation/docs/how-is-my-usage-calculated/) only if pay as you go is off. If it is on, they go on and Atlassian charges for each further step. Atlassian says that it is [on by default for most customers](https://www.atlassian.com/licensing/usage-based-pricing) (read on 31 December 2026), and not how it is on the Free plan | enough for this trial. **Look before you start:** in Atlassian Administration, under Billing, open the meter of the automations and turn pay as you go off. Then, in a busy month, the board stops following the work and costs nothing |
+| Jira Free | [10 people, one site, 150 automation steps in a month](https://www.atlassian.com/software/jira/pricing). After that the rules [stop until the next month](https://support.atlassian.com/cloud-automation/docs/how-is-my-usage-calculated/) only if pay as you go is off: see the warning at the top of this page | enough for this trial. In a busy month, with pay as you go off, the board stops following the work |
 | Jira Free | [Every person is an administrator](https://www.atlassian.com/software/jira/pricing) | nobody can be kept from changing the rules or moving an item by hand |
 | Slack Free | [Messages of the last 90 days, 10 apps, no workflows](https://slack.com/help/articles/27204752526611-Feature-limitations-on-the-free-version-of-Slack). What is older than a year is deleted | a notice in Slack is no proof of who approved: that stays on GitHub |
 
