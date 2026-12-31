@@ -1,0 +1,70 @@
+/**
+ * Makes a workpaper.v1 from what a check of a department has just read (ROADMAP M122, M123). Node standard library only.
+ *
+ *   makeWorkpaper(root, spec, { on })   { code, findings, unmeasured, paper, body, id }
+ *
+ * `spec`: id, department, producedBy, title, period, text (Markdown, without a notice), inputs (paths in the project), and
+ * where they apply: folder (inside the state folder, for the document), sources, limitations, reservedAct, engagement,
+ * intendedUsers, computed ([{ label, figure, formula, input }], `input` being one of the paths).
+ *
+ * The caller gives figures that a script calculated; nothing is calculated here. The notice of the act is put on the
+ * document, the review is asked for when the act or a reader needs it, and nobody is ever named as the reviewer.
+ * CODES: 0 made, or already there with the same content; 1 the work says or lacks something, and nothing was written;
+ * 2 an input could not be read. A kept workpaper is never changed: work that differs gets the next free id (-2, -3).
+ */
+import fs from 'node:fs';
+import path from 'node:path';
+
+import { loadSchema, paths, validate } from './emberdoor.mjs';
+import { today } from './registers.mjs';
+import { claimsInFile, loadActs, stampNotices } from './reserved-acts.mjs';
+import { safeWrite } from './safe-write.mjs';
+import { fileURLToPath } from 'node:url';
+import { fingerprint, keepWorkpaper, needsReview, readersProblems, workpaperProblems } from './workpaper.mjs';
+
+const SCHEMAS = fileURLToPath(new URL('../schemas/', import.meta.url));
+const VERSIONS = 99;
+const slashes = (p) => p.split(path.sep).join('/');
+const nothing = (code, lists) => ({ code, findings: [], unmeasured: [], paper: null, body: null, id: null, ...lists });
+
+function document(spec, { inputs, body, id, on, act }) {
+  const doc = {
+    schema: 'workpaper.v1', producedBy: spec.producedBy, id, engagement: spec.engagement ?? null, department: spec.department,
+    title: spec.title, period: spec.period, preparedOn: on, intendedUsers: spec.intendedUsers ?? ['self'], inputs, sources: spec.sources ?? [], body,
+    computed: (spec.computed ?? []).map(({ input, ...c }) => ({ ...c, inputSha256: inputs.find((x) => x.path === input)?.sha256 ?? '' })),
+    limitations: spec.limitations ?? [], reservedAct: spec.reservedAct ?? null,
+  };
+  const required = needsReview(doc) !== null;
+  return {
+    ...doc, reliance: required ? 'prepared-for-professional-review' : 'internal-use-only',
+    professionalReview: { required, reviewerRole: required ? act?.profession ?? spec.reviewerRole ?? null : null, status: 'not-requested', reviewer: null, date: null, reviewerStatement: null },
+  };
+}
+
+const same = (file, text) => { try { return fs.readFileSync(file, 'utf8') === text; } catch (e) { if (e.code === 'ENOENT') return null; throw e; } };
+
+export function makeWorkpaper(root, spec, { on = today() } = {}) {
+  const inputs = [...new Set(spec.inputs)].map((p) => ({ path: slashes(p), ...fingerprint(root, p) }));
+  const bad = inputs.filter((x) => x.problem);
+  if (bad.length) return nothing(2, { unmeasured: bad.map((x) => `${x.path} ${x.problem}`) });
+  const { acts } = loadActs();
+  const act = acts.find((a) => a.id === spec.reservedAct);
+  const text = act ? stampNotices(spec.text, [act.id], '.md', acts) : spec.text;
+  const said = claimsInFile(text, '.md', acts).map((c) => `line ${c.line}: "${c.phrase}" is for ${acts.find((a) => a.id === c.act).profession} to say (${c.act})`);
+  if (said.length) return nothing(1, { findings: said });
+  const { base } = paths(root);
+  for (let n = 1; n <= VERSIONS; n += 1) {
+    const id = n === 1 ? spec.id : `${spec.id}-${n}`;
+    const file = path.join(base, spec.folder ?? 'workpapers', `${id}.md`);
+    const doc = document(spec, { inputs: inputs.map(({ path: p, sha256 }) => ({ path: p, sha256 })), body: slashes(path.relative(root, file)), id, on, act });
+    const wrong = [...validate(loadSchema('workpaper.v1', SCHEMAS).schema, doc), ...workpaperProblems(doc), ...readersProblems(root, doc)];
+    if (wrong.length) return nothing(1, { findings: wrong });
+    const kept = same(path.join(base, 'workpapers', `${id}.json`), `${JSON.stringify(doc, null, 2)}\n`);
+    const written = same(file, text);
+    if (kept === false || written === false) continue; // this id is taken by other work, which stays as it is
+    if (written === null) safeWrite(root, file, text, { exclusive: true });
+    const { file: paper } = keepWorkpaper(root, doc);
+    return { code: 0, findings: [], unmeasured: [], id, paper: slashes(path.relative(root, paper)), body: doc.body };
+  }
+  return nothing(1, { findings: [`${spec.id} has ${VERSIONS} versions: choose another id`] });
+}

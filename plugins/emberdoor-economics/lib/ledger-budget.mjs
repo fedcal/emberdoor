@@ -2,6 +2,7 @@
  * The ledger against the budget, line by line. Node standard library only.
  *
  *   reconcile(books, { period, tolerance })   { findings, unmeasured, notes }
+ *   varianceRows(books, period)               [{ line, planned, ledger, off, kind }] in minor units, for a month that reconciles
  *
  * Two questions, kept apart. Does the budget report show what the ledger holds? A difference is a finding.
  * Was more spent than planned? That is news, not a mistake: it is printed as a note.
@@ -73,4 +74,13 @@ export function reconcile(books, { period, tolerance }) {
   const all = (name) => each.flatMap((e) => e[name] ?? []);
   const periods = [...new Set(rows.map((r) => r.period))];
   return { findings: [...all('findings'), ...coverage(rows, books, periods)], unmeasured: all('unmeasured'), notes: [...all('notes'), ...incomeOutside(rows, books, periods)] };
+}
+
+export function varianceRows({ rows, chart, moves, money }, period) {
+  return rows['budget-lines'].filter((r) => r.period === period).map((row) => {
+    const { codes, kind } = kindOf(row, chart);
+    const { units } = movement(moves, codes, period);
+    const [planned, ledger] = [toMinor(row.budgeted, money.decimals), kind === 'income' ? 0 - units : units];
+    return { line: row.line, kind, planned, ledger, off: ledger - planned };
+  });
 }

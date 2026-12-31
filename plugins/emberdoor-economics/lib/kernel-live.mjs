@@ -22,9 +22,10 @@ function kernelRoot() {
   return [path.join(ROOT, '..', KERNEL), ...names.map((v) => path.join(versions, v))].find((dir) => fs.existsSync(path.join(dir, 'lib', 'registers.mjs'))) ?? null;
 }
 
-const PARTS = ['emberdoor.mjs', 'registers.mjs', 'register-values.mjs', 'register-rows.mjs', 'reserved-acts.mjs', 'plugins.mjs', 'state-folders.mjs', 'printable.mjs'];
+const PARTS = ['emberdoor.mjs', 'registers.mjs', 'register-values.mjs', 'register-rows.mjs', 'reserved-acts.mjs', 'plugins.mjs', 'state-folders.mjs', 'printable.mjs',
+  'contract-rules.mjs', 'signals.mjs', 'workpaper-make.mjs'];
 /** What is called here. A kernel without one of them would break half way, with the exit code of a finding. */
-const USED = ['brief', 'checkRegister', 'clean', 'config', 'cut', 'defaultPluginsDir', 'isDate', 'loadDescriptions', 'noticesFor', 'printJson', 'readRows', 'rowsFile', 'stateName', 'today'];
+const USED = ['artifactProblems', 'brief', 'checkRegister', 'clean', 'config', 'cut', 'defaultPluginsDir', 'isDate', 'loadDescriptions', 'makeWorkpaper', 'noticesFor', 'paths', 'printJson', 'readRows', 'rowsFile', 'signalProblems', 'stateName', 'today'];
 
 async function loadKernel() {
   const root = kernelRoot();
@@ -33,6 +34,9 @@ async function loadKernel() {
     const parts = Object.assign({}, ...(await Promise.all(PARTS.map((name) => import(pathToFileURL(path.join(root, 'lib', name)))))));
     const missing = USED.filter((name) => typeof parts[name] !== 'function');
     if (missing.length) throw new Error(`it has no ${missing.join(', ')}`);
+    const dir = path.join(root, 'schemas');
+    /** What is wrong with a contract artifact, as a list. */
+    parts.contractProblems = (name, data) => parts.artifactProblems(name, { dir, schema: JSON.parse(fs.readFileSync(path.join(dir, `${name}.schema.json`), 'utf8')) }, data);
     return { parts };
   } catch (e) {
     return { problem: `${KERNEL} at ${root} does not fit this version of the plugin: update both (${e.message})` };
