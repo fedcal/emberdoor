@@ -185,6 +185,13 @@ const bringUp = (git, project, { key, here, there, author }) => git.inOwn(projec
 });
 const signedBy = ({ name, email }) => ({ GIT_COMMITTER_NAME: name, GIT_COMMITTER_EMAIL: email });
 
+/**
+ * How often the app changed a branch. There is more than one of these readers, such as the one of the analysis and the one of the
+ * answers to it: after what one of them changes, none of the others may go on saying what was there before.
+ */
+let changes = 0;
+const changed = () => { changes += 1; };
+
 /** What is there now, with as few questions to git as can be. */
 function createLook({ git, asked, now }) {
   const parts = { git, texts: createTexts(), digest: createDigest() };
@@ -197,7 +204,7 @@ function createLook({ git, asked, now }) {
   }
   /** Those who ask together, or just after, get the same answer. */
   function known(project) {
-    if (last?.project !== project || now() - last.at > FRESH_MS) last = { project, at: now(), found: look(project) };
+    if (last?.project !== project || last.changes !== changes || now() - last.at > FRESH_MS) last = { project, changes, at: now(), found: look(project) };
     return last.found;
   }
   /** The last answer about each task, which holds as long as its branches and the main one are where they were. */
@@ -221,16 +228,16 @@ function createLook({ git, asked, now }) {
     }
     return answers.get(id).answer;
   }
-  return { known, read, forget: () => { last = null; } };
+  return { known, read };
 }
 
-function createWriting({ git, objects, known, read, forget }) {
+function createWriting({ git, objects, known, read }) {
   /**
    * One commit after what is there. `seen` is the commit of the version that the person had before them, or null when there was
    * none; `filesFor({ before, prefix })` gives the files.
    */
   async function put(project, { key, filesFor, seen, message, author, at }) {
-    forget();
+    changed();
     const found = await known(project);
     const before = await read(project, key);
     if (!['found', 'absent'].includes(before.state)) return no('not-allowed', before.state);
@@ -245,7 +252,7 @@ function createWriting({ git, objects, known, read, forget }) {
     }
     const expected = here && before.relation === 'behind' ? there : here;
     const made = await objects.commit({ project, branch: branchOf(key), expected, base: start, files: filesFor({ before, prefix: found.prefix }), message, author, at });
-    forget();
+    changed();
     return made.ok ? { ...made, expected } : made;
   }
   const save = (project, { language, text, ...version }) => put(project, {
@@ -255,7 +262,7 @@ function createWriting({ git, objects, known, read, forget }) {
   async function sent(project, { key, commit, author }) {
     const { there = null } = await read(project, key);
     const noted = await git.inOwn(project, ({ theirs }) => theirs(['update-ref', '--no-deref', `${THERE}${key}`, commit, there ?? '0'.repeat(commit.length)], author ? { env: signedBy(author) } : {}));
-    forget();
+    changed();
     return noted.code === 0;
   }
   return { put, save, sent };
@@ -270,7 +277,7 @@ export function createBranchWork(given, { startProgram, now = () => performance.
     return { code: answer.code, trouble: troubleOf(answer), stdout: answer.stdout.replace(/\n$/, '') };
   };
   const look = createLook({ git, asked, now });
-  return { git, asked, ...look, ...createWriting({ git, objects: createGitObjects(given, { startProgram }), ...look }) };
+  return { git, asked, changed, ...look, ...createWriting({ git, objects: createGitObjects(given, { startProgram }), ...look }) };
 }
 
 /** `startProgram` is for the tests. */

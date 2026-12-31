@@ -66,7 +66,7 @@ export function createApprovalFiles(given, options) {
     const ref = `refs/heads/${branchOf(key)}`;
     const args = expected ? ['update-ref', '--no-deref', ref, expected, commit] : ['update-ref', '--no-deref', '-d', ref, commit];
     const { code } = await work.git.inOwn(project, ({ theirs }) => theirs(args));
-    work.forget();
+    work.changed();
     return code === 0;
   };
 
@@ -87,7 +87,7 @@ export function createApprovalFiles(given, options) {
   }
 
   async function write(project, { key, seen, make, message, author, at, takeAway: old }) {
-    work.forget();
+    work.changed();
     if (old) return takeAway(project, key, old);
     const found = await read(project, key);
     if (found.state !== 'ok') return no('not-allowed', found.state);
