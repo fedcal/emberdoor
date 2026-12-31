@@ -20,7 +20,8 @@
  */
 import path from 'node:path';
 
-const HEAD = /^\s*(?:[-*]\s+)?(?:\*\*)?(?:writes|write set)(?:\*\*)?\s*:(?:\*\*)?\s*(.*)$/i;
+/** `Writes:`, `**Write set:**`, `Writes only:`, or the heading `## Writes` over a list. */
+const HEAD = /^\s*(?:[-*]\s+|#{1,6}\s+)?(?:\*\*)?(?:writes(?: only)?|write set)(?:\*\*)?\s*(?::(?:\*\*)?\s*(.*)|$)/i;
 const ITEM = /^\s*[-*]\s+(.+)$/;
 const MAX_PATHS = 200;
 const MAX_SEGMENTS = 40;
@@ -58,7 +59,7 @@ export function declaredWrites(prompt) {
   const lines = String(prompt ?? '').split(/\r?\n/);
   const at = lines.findIndex((l) => HEAD.test(l));
   if (at === -1) return null;
-  const inline = HEAD.exec(lines[at])[1];
+  const inline = HEAD.exec(lines[at])[1] ?? '';
   if (/^none$/i.test(bare(inline))) return { paths: [], unread: [] };
   if (bare(inline)) return read(entriesOf(inline));
   const from = lines.findIndex((l, i) => i > at && l.trim());

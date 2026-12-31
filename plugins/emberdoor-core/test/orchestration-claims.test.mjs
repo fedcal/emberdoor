@@ -48,6 +48,8 @@ describe('the write set a prompt declares', () => {
       ['Writes: `My Folder/a b.ts`', ['My Folder/a b.ts']],
       ['Writes: a.ts, whatever it needs', ['a.ts'], ['whatever it needs']],
       ['Writes: the handlers', [], ['the handlers']],
+      ['## Writes\n- a.ts', ['a.ts']],
+      ['Writes only: a.ts', ['a.ts']],
     ]) assert.deepEqual(declaredWrites(text), { paths: expected, unread }, text);
   });
 

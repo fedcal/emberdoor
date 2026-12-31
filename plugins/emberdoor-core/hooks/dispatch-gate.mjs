@@ -106,7 +106,10 @@ if (declared?.paths.length && session && id) {
     id, agent: oneLine(call.subagent_type ?? 'general-purpose').slice(0, 80), by: input.agent_id ?? null, writes: declared.paths,
     policy: settings.overlap === 'refuse' && !soft && !policyOverride(policy, OVERLAP.id) ? 'refuse' : 'warn', at: Date.now(), offset,
   });
-  const { claims, damaged } = parseJournal(readInside(root, journal));
+  let text = null;
+  try { text = readInside(root, journal); } catch { /* said below */ }
+  if (text === null) failClosed(policy.root, GATE, `${name} cannot be read: put a regular file there or remove it`, input);
+  const { claims, damaged } = parseJournal(text);
   if (!claims.some((c) => c.id === id)) throw new Error('the claim was not recorded');
   if (damaged) say(`${damaged} line(s) of ${name} cannot be read. What they held is not compared.`);
   const found = conflictsOf(claims, id, { ...sessionOf({ transcriptPath: input.transcript_path, silentMinutes: settings.silentMinutes, claims }), roots: [cwd, main, root].filter(Boolean) });
