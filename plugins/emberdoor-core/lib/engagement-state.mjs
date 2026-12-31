@@ -16,7 +16,7 @@ import path from 'node:path';
 import { queue } from './decisions.mjs';
 import { artifactProblems } from './contract-rules.mjs';
 import { loadSchema, paths } from './emberdoor.mjs';
-import { agentsHere, departmentOf } from './engagement-intake.mjs';
+import { agentsHere, departmentOf, undeclared } from './engagement-intake.mjs';
 import { entry, readBytes, why } from './read-whole.mjs';
 import { DAY_MS, agentSlug, clean, instant, isObject } from './register-values.mjs';
 import { missingNotices } from './reserved-acts.mjs';
@@ -130,7 +130,7 @@ function deliverableFindings(doc, root) {
     return (doc.boundary ?? []).filter((act) => missingNotices(text, [act], path.extname(d.path)).length).map((act) => `${d.path} does not show the notice of ${act}: emberdoor engagement stamp ${doc.id}`);
   });
   const none = doc.boundary?.length && !doc.deliverables?.length ? ['could not measure the notices: a reserved act is near, and no deliverable is listed'] : [];
-  return [...missing, ...each, ...none];
+  return [...missing, ...each, ...none, ...undeclared(doc)];
 }
 
 export function closingFindings(doc, state, { root }) {

@@ -97,6 +97,8 @@ test('a request that meets no condition gets no record; each condition is named;
   assert.match((await need(plan(['spring-engineer', 'Deploy it to production.']))).text, /outward: .*t1/);
   assert.equal((await need(plan(['spring-engineer', 'Describe the pre-release notes format.']))).code, 0);
   assert.equal((await need(plan(['no-such-agent', 'Write it.']))).code, 2);
+  for (const does of ['Metti in produzione il servizio.', 'Cancella i dati dei clienti.', 'Email all customers.', 'Rotate the production database.', 'Write the release notes and publish them.', 'Prepare the text, then email it.']) assert.match((await need(plan(['spring-engineer', does]))).text, /outward/, does);
+  for (const tells of ['Write the release notes.', 'Describe how we delete old logs.', 'Scrivi le note di rilascio.', 'Validate the email field.', 'Read the production logs.']) assert.equal((await need(plan(['spring-engineer', tells]))).code, 0, tells);
   assert.equal((await run(root, ['needed', 'missing.json'])).code, 2);
   assert.equal((await need({ waves: [] })).code, 2);
   put(root, '.emberdoor/engagement-rules.json', { intake: 'off' });
@@ -160,7 +162,8 @@ test('the sweep names what was forgotten, counts with the number of cases, with 
   const root = await opened();
   await run(root, ['accept', 'eng-0001', ...by]);
   const none = await run(root, ['sweep']);
-  assert.equal(none.code, 0);
+  assert.equal(none.code, 2, 'nothing was counted, so nothing was measured');
+  assert.match((await run(project(), ['sweep'])).text, /could not measure: this project has no engagement/);
   assert.match(none.text, /questions answered: none to count/);
   const wave = '.emberdoor/blackboard/eng-0001.build/';
   const old = (f, days) => { const t = new Date(NOW - days * 86_400_000); fs.utimesSync(f, t, t); };
@@ -188,14 +191,14 @@ test('a closed engagement comes back on its review day, until the person says wh
   await run(root, ['accept', 'eng-0001', ...by]);
   assert.equal((await run(root, ['outcome', 'eng-0001', ...by, '--outcome', 'x'])).code, 1);
   await run(root, ['close', 'eng-0001', ...by, '--nothing-learned', 'small']);
-  assert.equal((await run(root, ['sweep'])).code, 0);
+  assert.equal((await run(root, ['sweep'])).code, 2, 'no hand-over, no signal and nothing due');
   const lines = [];
   const later = () => engagementCommand(['sweep'], { root, now: new Date(NOW.getTime() + 86_400_000 * 5), out: (s) => lines.push(s), errOut: (s) => lines.push(s) });
   assert.equal(await later(), 1);
   assert.match(lines.join('\n'), /eng-0001 is to be looked at since .*More orders/);
   assert.equal((await run(root, ['outcome', 'eng-0001', '--by', 'Bo Verdi', '--outcome', 'x'])).code, 1);
   assert.equal((await run(root, ['outcome', 'eng-0001', ...by, '--outcome', 'Ten more a week'])).code, 0);
-  assert.equal(await later(), 0);
+  assert.equal(await later(), 2);
 });
 
 test('a regulated deliverable is stamped by the command, and without the notice the work does not close, at any scale', async () => {
@@ -212,6 +215,12 @@ test('a regulated deliverable is stamped by the command, and without the notice 
     assert.doesNotMatch(done.text, /notice/);
     if (scale === 'solo') assert.equal(done.code, 0, done.text);
   }
+  const silent = await opened({ departments: ['emberdoor-legal'], deliverables: [{ id: 'opinion', kind: 'page', path: 'opinion.md' }] });
+  put(silent, 'opinion.md', '# Opinion\n\nThe text.\n');
+  await run(silent, ['accept', 'eng-0001', ...by]);
+  const shut = await run(silent, ['close', 'eng-0001', ...by, '--learned', 'x']);
+  assert.equal(shut.code, 1, 'legal work with no class declared would close with no notice');
+  assert.match(shut.text, /emberdoor-legal: regulated department listed, no boundary class declared/);
   const none = await opened({ boundary: ['legal-advice'], jurisdictions: ['IT'] });
   await run(none, ['accept', 'eng-0001', ...by]);
   assert.match((await run(none, ['close', 'eng-0001', ...by, '--learned', 'x'])).text, /no deliverable is listed/);

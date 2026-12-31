@@ -30,6 +30,16 @@ test('a country with a pack is 0, one without is 2 and named, and one does not h
   assert.match(both.text, /could not measure: no tax pack for IN/);
 });
 
+test('a pack that is installed and switched off is that, and not a pack that does not exist', () => {
+  const dir = path.join(root, 'off');
+  fs.mkdirSync(path.join(dir, '.claude'), { recursive: true });
+  fs.writeFileSync(path.join(dir, '.claude', 'settings.json'), JSON.stringify({ enabledPlugins: { 'emberdoor-legal@emberdoor': false } }));
+  const r = spawnSync(process.execPath, [SCRIPT, '--kind', 'jurisdiction', '--jurisdictions', 'EU,ZW'], { cwd: dir, encoding: 'utf8', timeout: 30_000, env: { ...process.env, HOME: dir, USERPROFILE: dir, CLAUDE_PROJECT_DIR: dir, EMBERDOOR_PROJECT_DIR: dir } });
+  assert.equal(r.status, 2);
+  assert.match(r.stderr, /EU: the plugin emberdoor-legal has one and is not enabled/);
+  assert.match(r.stderr, /no jurisdiction pack for ZW: none of its rules was checked/);
+});
+
 test('the pack of the Union is not the pack of a member, and a pack of another kind does not count', () => {
   const de = tax('DE');
   assert.equal(de.code, 2);

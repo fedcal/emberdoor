@@ -40,7 +40,7 @@ not "some markdown" — it is a named, versioned, machine-checkable artifact.
 | `change-impact.v1` | the files each department must change because of one deliberate change (a price, a market, a policy); checked by `emberdoor impact check` |
 | `workpaper.v1` | work a department prepared for somebody to read: its input files by fingerprint, its sources, who will read it, and whether a named professional outside Emberdoor reviewed it; the blackboard checks its fields only, so always run `node "${CLAUDE_PLUGIN_ROOT}/scripts/workpaper-verify.mjs" <file> --keep`: it checks the review rules and the files, and keeps the workpaper in git |
 | `evidence-index.v1` | the records some work needs, which of them are there, and who attested one; never a verdict on what they say |
-| `engagement.v1` | what somebody asked for, which named person decides, which departments are on it and its state; only a person accepts, closes or declines it |
+| `engagement.v1` | what somebody asked for, which named person decides, which departments are on it and its state. The command asks the person who decides to accept, close or decline it, by name, and refuses an agent's shell. A program that runs with your own account can still imitate you: no local file can prevent that |
 
 Full schemas: `${CLAUDE_PLUGIN_ROOT}/schemas/*.schema.json`.
 

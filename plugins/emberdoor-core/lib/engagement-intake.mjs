@@ -41,12 +41,22 @@ export function departmentOf(agent, agents) {
   return own.length === 1 ? own[0].plugin : null;
 }
 
+/** A clause that tells how something is done, or names a document, does none of it. */
+const TOLD = /\b(?:how (?:to|we|you|they|it|the \p{L}+)|come (?:si|viene|vengono)|quando (?:si|viene))\b(?:(?! and | then | e poi | poi )[^,.;:])*|\b(?:pre-?)?release notes?\b|\bnot[ea] di rilascio\b/giu;
+/** The first word of the text, or of a clause of it, is what the task does: "email it", and not "the email field". */
+const startsWith = (text, word) => new RegExp(`(?:^|[,.;:]\\s*(?:then |and |poi |e )?|\\b(?:and|then|poi|e)\\s+)${literal(word)}(?![\\p{L}\\p{N}-])`, 'iu').test(text.trim());
+function goesOut(text) {
+  const { doing, first, onLive, live } = intakeRules().outward;
+  const said = text.replace(TOLD, ' ');
+  return doing.some((w) => saysWord(said, w)) || first.some((w) => startsWith(said, w)) || (onLive.some((w) => startsWith(said, w)) && live.some((w) => saysWord(said, w)));
+}
+
 const tasksOf = (plan) => plan.waves.flatMap((w) => w.tasks);
 const literal = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&').replace(/\s+/g, '\\s+');
 const saysWord = (text, word) => new RegExp(`(^|[^\\p{L}\\p{N}-])${literal(word)}($|[^\\p{L}\\p{N}-])`, 'iu').test(text);
 
 /** The tasks whose words say that something goes out or cannot be undone. */
-export const outwardTasks = (plan) => tasksOf(plan).filter((t) => intakeRules().outward.doing.some((w) => saysWord(t.description, w))).map((t) => t.id);
+export const outwardTasks = (plan) => tasksOf(plan).filter((t) => goesOut(t.description)).map((t) => t.id);
 
 export function intake(plan, { agents = agentsHere() } = {}) {
   const rules = intakeRules();
@@ -71,6 +81,13 @@ function absent(id, rows) {
   return r.status === 'planned' ? `is planned (${r.milestone}) and not installed` : 'is not installed';
 }
 
+/** Regulated departments on work that declares no reserved act: its files would carry no notice. */
+export function undeclared(doc) {
+  if (doc.boundary?.length) return [];
+  const regulated = doc.departments.filter((d) => intakeRules().regulated.departments.includes(d) && !(doc.scope?.out ?? []).some((line) => saysWord(line, d)));
+  return regulated.length ? [`${regulated.join(', ')}: regulated department listed, no boundary class declared (the classes: emberdoor notice list)`] : [];
+}
+
 export function acceptance(doc, { root, ...where } = {}) {
   const { rows } = directory({ root, ...where });
   const out = doc.scope?.out ?? [];
@@ -78,10 +95,9 @@ export function acceptance(doc, { root, ...where } = {}) {
     .map((g) => ({ ...g, leftOut: out.some((line) => saysWord(line, g.id)) }));
   const acts = loadActs().acts.filter((a) => (doc.boundary ?? []).includes(a.id));
   const notes = acts.map((a) => `${a.id}: ${a.act}. Reserved to ${a.profession}. We may prepare: ${a.mayPrepare.join(', ')}. ${a.notice}`);
-  const regulated = doc.departments.filter((d) => intakeRules().regulated.departments.includes(d));
   const findings = [
     ...gaps.filter((g) => !g.leftOut).map((g) => `${g.id} ${g.why}: say in scope.out what will not be done`),
-    ...(regulated.length && !acts.length ? [`${regulated.join(', ')}: regulated department listed, no boundary class declared (the classes: emberdoor notice list)`] : []),
+    ...undeclared(doc),
     ...(acts.length && !doc.jurisdictions?.length ? ['a reserved act is near, and no country is named in jurisdictions'] : []),
   ];
   return { gaps, notes, findings };

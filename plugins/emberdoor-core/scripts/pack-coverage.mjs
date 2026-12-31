@@ -35,7 +35,8 @@ const opt = parse(process.argv.slice(2));
 if (!opt) { console.error(USAGE); process.exitCode = 2; } else {
   const own = opt['plugins-dir'];
   const loaded = loadEnabledPacks({ root: projectRoot(process.cwd()), ...(own ? { pluginsDir: path.resolve(own), enabled: null } : {}) });
-  const { code, rows } = coverage({ kind: opt.kind, jurisdictions: opt.list, on: opt.on, loaded });
+  const installed = own ? loaded : loadEnabledPacks({ root: projectRoot(process.cwd()), enabled: null });
+  const { code, rows } = coverage({ kind: opt.kind, jurisdictions: opt.list, on: opt.on, loaded, installed });
   if (opt.json) console.log(printJson({ code, on: opt.on, kind: opt.kind, rows }));
   else {
     for (const r of rows) {

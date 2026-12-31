@@ -261,7 +261,11 @@ function sweepAll(root, { json }, { out, errOut, now }) {
     s.counts.forEach((c) => out(c.of ? `${c.what}: ${c.done} of ${c.of}` : `${c.what}: none to count`));
   }
   s.unmeasured.forEach((u) => errOut(`could not measure: ${line(u)}`));
-  return s.unmeasured.length ? 2 : s.findings.length ? 1 : 0;
+  if (s.unmeasured.length) return 2;
+  if (s.findings.length) return 1;
+  if (s.counts.some((c) => c.of)) return 0;
+  errOut(s.engagements ? 'could not measure: there was nothing to count' : 'could not measure: this project has no engagement');
+  return 2;
 }
 
 async function outcome(root, { rest: [id], by, outcome: text }, ctx) {

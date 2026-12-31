@@ -45,9 +45,10 @@ const list = (v) => (Array.isArray(v) ? v : []);
 const GROUP = new Set('team board committee company department management staff squad council srl srls spa snc sas ltd llc llp plc inc gmbh corp amministrazione direttivo'.split(' '));
 /** These are surnames too: a group when written small, alone, or with a small word beside them. */
 const PERHAPS = new Set('client customer gruppo squadra azienda direzione consiglio comitato ufficio cliente reparto societ\u00e0 famiglia'.split(' '));
-const ROLE = new Set('ceo cfo cto coo cio ciso cmo chief head director manager lead officer president founder responsabile direttore direttrice presidente amministratore amministratrice delegato delegata titolare capo socio partner of di del della dei the il la lo our my nostro nostra executive financial technical operating general generale marketing finance sales vendite legal hr it'.split(' '));
+const ROLE = new Set('ceo cfo cto coo cio ciso cmo chief head director manager lead officer president founder responsabile direttore direttrice presidente amministratore amministratrice delegato delegata titolare capo socio partner of di del della dei the il la lo our my nostro nostra executive financial technical operating general generale marketing finance sales vendite legal hr it tax adviser advisor accountant auditor lawyer attorney counsel consultant notary user utente admin administrator owner proprietario proprietaria titolari referente commercialista avvocato avvocata consulente contabile revisore notaio me myself i io you tu we noi somebody someone nobody anyone anybody qualcuno nessuno chiunque unknown none sconosciuto sconosciuta da definire decidere to be defined decided determined confirmed tbd tba tbc orchestrator assistant agent agente bot'.split(' '));
 
 function isGroup(name) {
+  if (name.includes('@')) return true;
   const written = name.normalize('NFKC').replace(/\b(\p{L}\.){2,}/gu, (m) => m.replaceAll('.', '')).match(/\p{L}+/gu) ?? [];
   const small = written.map((w) => w.toLowerCase());
   const joined = written.some((w, i) => w === small[i]);
@@ -57,7 +58,7 @@ function isGroup(name) {
 /** The names of the agents that are installed, read once: a decision is never theirs. */
 let installed = null;
 const ownAgents = () => { installed ??= agentNames().agents; return installed; };
-const personProblem = (v, agents = ownAgents()) => valueProblems({ type: 'person' }, v, { agents })[0]?.message ?? (isGroup(v) ? `"${v}" is a group or a role, not the name of a person` : null);
+const personProblem = (v, agents = ownAgents()) => valueProblems({ type: 'person' }, v, { agents })[0]?.message ?? (isGroup(v) ? `"${v}" is a group, a role, a placeholder or an address, not the name of a person` : null);
 const nameOf = (v) => String(v).normalize('NFKC').toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
 
 /** Who may take a step that belongs to the person the work is for: that person, by name. */

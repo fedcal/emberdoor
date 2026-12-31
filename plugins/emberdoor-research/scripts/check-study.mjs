@@ -12,7 +12,8 @@
  *
  * Every column of the answers is known or the answer is 2. A column is known when its heading speaks of a person (its
  * values are looked for), when it is a question of the study (its id or its text), when it is on the short list HARMLESS,
- * or when you say with --no-names-in that a person looked and it names nobody. A text file has no columns, so with a
+ * or when you say with --no-names-in that a person looked and it names nobody; a heading that speaks of a person cannot
+ * be cleared so: give the column another heading. A text file has no columns, so with a
  * report it is 2 as well. An answer told in other words is not seen: it says what it looked for, never that a participant
  * is safe. Exit 0: none of that was found. 1: something was. 2: could not measure.
  */
@@ -35,7 +36,9 @@ const HARMLESS = new Set(['id', 'nr', 'no', 'n', 'number', 'numero', 'code', 'co
 const PARTICLES = new Set(['di', 'de', 'da', 'del', 'la', 'le', 'lo', 'li', 'el', 'al', 'van', 'von', 'der', 'den', 'dos', 'das', 'bin', 'ben']);
 const EMAIL = /[\p{L}\p{N}._%+-]{1,64}@[\p{L}\p{N}-]{1,63}(?:\.[\p{L}\p{N}-]{1,63}){1,5}/u;
 /** Days are taken out first; then eight digits or more in one run, whatever stands between them, are a telephone number. */
-const DAY = /(?<!\d)(?:\d{4}-\d{2}-\d{2}|\d{1,2}[/.-]\d{1,2}[/.-]\d{2,4}|(?:19|20)\d\d ?[/-] ?(?:19|20)\d\d)(?!\d)/g;
+const DAY = /(?<!\d)(?:\d{4}-\d{2}-\d{2}|\d{1,2}[/.-]\d{1,2}[/.-]\d{2,4}|(?:19|20)\d\d ?[/-] ?(?:19|20)\d\d|(?:19|20)\d\d(?:0[1-9]|1[0-2])(?:0[1-9]|[12]\d|3[01]))(?!\d)/g;
+/** A number with a thing counted after it is an amount: "12345678 visits". */
+const COUNTED = /^\s?(?:\u20ac|\$|\u00a3|%|(?:eur|euro|usd|gbp|chf|visits?|visite|users?|utenti|views?|requests?|records?|rows?|righe|people|persone|customers?|clienti|orders?|ordini|downloads?|sessions?|units?|bytes?|kb|mb|gb)(?![\p{L}\p{N}]))/iu;
 const RUN = /(?<![\p{L}\p{N}])[+(]{0,2}\d(?:(?![.,] )[ \u00a0().,/-]{0,3}\d){6,24}(?![\p{L}\p{N}])/gu;
 const AMOUNT = /^\d{1,3}(?:[.,]\d{3})+(?:[.,]\d{1,2})?$/;
 const QUOTED = /["\u201c\u201e\u00ab]([^"\u201c\u201d\u00ab\u00bb]{2,600})["\u201d\u201c\u00bb]|(?<![\p{L}\p{N}])['\u2018]((?:[^'\u2018\u2019\n]|['\u2019](?=\p{L})){2,600})['\u2019](?!\p{L})/gu;
@@ -79,21 +82,23 @@ function isCode(value, all) {
 /** What the answers file holds: the answers, who gave them, and the columns nobody can vouch for. */
 function answersIn(file, questions, cleared) {
   const text = fs.readFileSync(file, 'utf8');
-  if (path.extname(file).toLowerCase() !== '.csv') return { answers: text.split(/\r?\n/).map(words), people: [], columns: [], strange: [`${file} has no columns, so whether it names anybody is not known: give the answers as CSV`] };
+  if (path.extname(file).toLowerCase() !== '.csv') return { answers: text.split(/\r?\n/).map(words), people: [], columns: [], kept: [], strange: [`${file} has no columns, so whether it names anybody is not known: give the answers as CSV`] };
   const { header, rows, error } = parseCsv(text);
   if (error) throw new Error(`${file}: ${error}`);
   if (new Set(header).size < header.length) throw new Error(`${file}: two columns have the same heading`);
   const key = (h) => words(h).join(' ');
-  const columns = header.filter((h) => words(h).some((w) => WHO.test(w)) && !cleared.has(key(h)));
+  const columns = header.filter((h) => words(h).some((w) => WHO.test(w)));
   const known = new Set([...questions, ...cleared, ...HARMLESS]);
+  const kept = columns.filter((h) => cleared.has(key(h))).map((h) => `${file}: the heading "${oneLine(h).slice(0, 80)}" speaks of a person, so --no-names-in does not clear it and its values were looked for. If it names nobody, give the column another heading`);
   const strange = header.filter((h) => !columns.includes(h) && !known.has(key(h))).map((h) => `${file}: the column "${oneLine(h).slice(0, 80)}" is not known, so its values were not looked for as names. Name it after its question, or look at it and say --no-names-in "<column>"`);
   const people = columns.flatMap((c) => { const all = rows.map((r) => String(r[c] ?? '')).filter((v) => v.trim()); return all.filter((v) => !isCode(v, all) && !/^.{1,2}@/.test(v.trim())).map((v) => v.split('@')[0]); });
-  return { answers: rows.flatMap((r) => header.map((h) => words(r[h]))), people, columns, strange };
+  return { answers: rows.flatMap((r) => header.map((h) => words(r[h]))), people, columns, strange, kept };
 }
 
 const phrase = (list) => ` ${list.join(' ')} `;
 const lineOf = (text, at) => text.slice(0, at).split('\n').length;
-const telephones = (line) => [...line.replace(DAY, ' | ').matchAll(RUN)].some(([m]) => {
+const telephones = (line) => [...line.replace(DAY, ' | ').matchAll(RUN)].some(({ 0: m, index, input }) => {
+  if (/^\d+$/.test(m) && COUNTED.test(input.slice(index + m.length))) return false;
   const count = m.replace(/\D/g, '').length;
   return (count >= 8 && count <= 15 && !(count < 12 && AMOUNT.test(m))) || /^\d{3}[ -]\d{4}$/.test(m);
 });
@@ -149,7 +154,7 @@ function check(opt) {
   if (opt.report.length) unmeasured.push(...read.flatMap((x) => x.strange));
   if (opt.report.length && known.people.some((v) => words(v).join('').length < 3)) unmeasured.push('a name of one or two letters, or in signs that are not letters, was not looked for');
   for (const file of opt.report) for (const { line, what } of found(file, known)) findings.push(`${file}:${line}  ${what}`);
-  return { findings, unmeasured, columns: read.flatMap((r) => r.columns) };
+  return { findings, unmeasured, columns: read.flatMap((r) => r.columns), notes: read.flatMap((r) => r.kept) };
 }
 
 function main(argv) {
@@ -158,6 +163,7 @@ function main(argv) {
   let r;
   try { r = check(opt); } catch (e) { console.error(`could not measure: ${oneLine(e.code ? `a file cannot be read (${e.code})` : e.message)}`); return 2; }
   for (const f of r.findings) console.log(oneLine(f));
+  for (const n of r.notes) console.log(oneLine(n));
   for (const u of r.unmeasured) console.error(`could not measure: ${oneLine(u)}`);
   if (r.unmeasured.length) return 2;
   if (r.findings.length) return 1;
@@ -165,7 +171,7 @@ function main(argv) {
   if (!opt.report.length) { console.log('No report was given, so none was read.'); return 0; }
   console.log(`Looked for in the report: e-mail addresses, telephone numbers, answers of ${COPIED} words or more and quotations of two words or more${r.columns.length ? `, and the values of ${r.columns.join(', ')}` : ''}. None of these is in it.`);
   if (!r.columns.length) console.log('No heading of the answers speaks of a person, so no name was looked for.');
-  if (opt['no-names-in'].length) console.log(`You said that nobody is named in: ${oneLine(opt['no-names-in'].join(', '))}.`);
+  if (opt['no-names-in'].length > r.notes.length) console.log(`You said that nobody is named in: ${oneLine(opt['no-names-in'].join(', '))}.`);
   console.log('A person must still read the report: somebody can be recognised from a name this does not know, a job, a place, or an answer told in other words.');
   return 0;
 }

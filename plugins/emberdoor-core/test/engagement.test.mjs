@@ -119,3 +119,9 @@ test('days that do not exist, have not been, or disagree with the history', () =
   assert.deepEqual(check(closed), []);
   says({ ...closed, closed: '2027-01-02' }, /not the day of the change/);
 });
+
+test('the person who decides has a name: a profession, a pronoun, a placeholder and an address are none', () => {
+  const owner = (decisionOwner) => engagementProblems({ request: { text: 'x', decisionOwner } }).filter((p) => p.startsWith('#/request/decisionOwner'));
+  for (const v of ['Tax Advisor', 'utente', 'Io', 'da definire', 'orchestrator', 'to be decided', 'TBD', 'ada@example.org', 'Il commercialista']) assert.equal(owner(v).length, 1, v);
+  for (const v of ['Ada Neri', 'Leonardo da Vinci', 'Tu Youyou', 'Bo Verdi', 'Avvocato Ada Neri']) assert.deepEqual(owner(v), [], v);
+});

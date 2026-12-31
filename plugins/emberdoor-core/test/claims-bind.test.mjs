@@ -20,6 +20,7 @@ function check(text, claims, { on = '2026-12-31', name = 'deck.md' } = {}) {
   fs.writeFileSync(path.join(dir, 'notes/a.md'), 'What we saw.\n');
   fs.writeFileSync(path.join(dir, 'notes/empty.md'), ' \n');
   if (text !== null) fs.writeFileSync(path.join(dir, 'deliverables', name), text);
+  if (text !== null) fs.writeFileSync(path.join(dir, 'notes/copy.md'), text);
   if (claims) fs.writeFileSync(path.join(dir, 'claims.json'), typeof claims === 'string' ? claims : JSON.stringify({ claims }));
   const r = spawnSync(process.execPath, [SCRIPT, dir, '--on', on], { cwd: tmp, encoding: 'utf8', timeout: 30_000 });
   return { code: r.status, text: `${r.stdout}${r.stderr}` };
@@ -101,6 +102,7 @@ test('an empty file, the list of claims and the document that states the number 
   const go = (ref) => check(text, [claim('C-1', [item('observed', { ref })])]);
   for (const ref of ['claims.json', 'deliverables/deck.md', './deliverables/../claims.json']) assert.match(go(ref).text, /NO_SOURCE/, ref);
   assert.equal(go('notes/a.md').code, 0);
+  assert.match(go('notes/copy.md').text, /NO_SOURCE/, 'the deliverable under another name says nothing of its own');
   assert.match(go('notes/empty.md').text, /NO_SOURCE/);
 });
 

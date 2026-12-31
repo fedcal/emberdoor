@@ -2,9 +2,10 @@
  * Is there a pack for each country a piece of work is about? (ROADMAP M112, REQ-CONS-FIN-009)
  * Node standard library only.
  *
- *   coverage({ kind, jurisdictions, on, loaded })
+ *   coverage({ kind, jurisdictions, on, loaded, installed })
  *     { code, rows: [{ jurisdiction, state, pack, message, limitation? }] }
- *     state: has-pack | expired | not-covered. `loaded` is what loadPacks() returns.
+ *     state: has-pack | expired | not-covered. `loaded` is what loadPacks() returns, and `installed` the
+ *     same with the plugins that are switched off, so that one of those is named.
  *
  * CODES: 0 every country has a pack, 1 the pack of one had to be read again, 2 one has none. 2 wins.
  * The pack of another country never answers, and the pack of a union does not answer for a member: a rule a
@@ -39,17 +40,22 @@ function chain(pack, packs, seen = []) {
   return !parent || seen.includes(parent) ? [...seen, pack] : chain(parent, packs, [...seen, pack]);
 }
 
-function row(jurisdiction, { kind, on, loaded }) {
+function find(packs, names, ids) {
+  return packs.find((p) => ids.includes(p.id)) ?? packs.find((p) => { const facts = factsOf(p); return names.some((n) => facts.has(`markets.${n}`)); });
+}
+
+function row(jurisdiction, { kind, on, loaded, installed }) {
   const names = namesOf(jurisdiction.toLowerCase());
   const ids = names.flatMap((n) => [n, `${n}-${kind}`]);
   const packs = loaded.packs.filter((p) => p.kind === kind);
-  const pack = packs.find((p) => ids.includes(p.id)) ?? packs.find((p) => { const facts = factsOf(p); return names.some((n) => facts.has(`markets.${n}`)); });
+  const pack = find(packs, names, ids);
+  const off = pack ? null : find((installed?.packs ?? []).filter((p) => p.kind === kind), names, ids);
   const broken = loaded.problems.find((p) => p.level === 'error' && ids.includes(path.basename(p.file ?? '', '.json')));
   if (!pack) {
-    const why = broken ? `the pack ${path.basename(broken.file, '.json')} is there and cannot be used` : 'none of its rules was checked';
+    const why = off ? `the plugin ${off.plugin} has one and is not enabled` : broken ? `the pack ${path.basename(broken.file, '.json')} is there and cannot be used` : 'none of its rules was checked';
     return {
       jurisdiction, state: 'not-covered', pack: null, message: `no ${kind} pack for ${jurisdiction}: ${why}`,
-      limitation: `No ${kind} pack covers ${jurisdiction}, so no rule of ${jurisdiction} was checked. Put the open questions to an adviser there.`,
+      limitation: `${off ? `The ${kind} pack for ${jurisdiction} is in a plugin that is not enabled` : `No ${kind} pack covers ${jurisdiction}`}, so no rule of ${jurisdiction} was checked. Put the open questions to an adviser there.`,
     };
   }
   const by = pack.data?.readAgainBy?.[pack.id];
@@ -58,8 +64,8 @@ function row(jurisdiction, { kind, on, loaded }) {
   return { jurisdiction, state: 'has-pack', pack: pack.key, message: isDate(by) ? `read again by ${by}` : 'it does not say when it must be read again' };
 }
 
-export function coverage({ kind, jurisdictions, on, loaded }) {
-  const rows = [...new Set(jurisdictions.map((j) => j.trim().toUpperCase()))].map((j) => row(j, { kind, on, loaded }));
+export function coverage({ kind, jurisdictions, on, loaded, installed }) {
+  const rows = [...new Set(jurisdictions.map((j) => j.trim().toUpperCase()))].map((j) => row(j, { kind, on, loaded, installed }));
   const has = (state) => rows.some((r) => r.state === state);
   return { code: !rows.length || has('not-covered') ? 2 : has('expired') ? 1 : 0, rows };
 }

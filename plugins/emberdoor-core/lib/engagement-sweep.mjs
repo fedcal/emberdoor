@@ -2,7 +2,7 @@
  * What was forgotten in the work of all engagements (ROADMAP M111, M114). Node standard library only. It
  * reads the blackboard and the records, and writes nothing.
  *
- *   sweep(root, { rules, now })   { findings, notes, counts, unmeasured }
+ *   sweep(root, { rules, now })   { engagements, findings, notes, counts, unmeasured }
  *
  * `counts` are "n of m", never a percentage alone: three of four and 300 of 400 are not the same evidence.
  */
@@ -38,6 +38,7 @@ export function sweep(root, { rules, now = new Date() }) {
   const signals = states.flatMap((s) => s.signals.map((x) => ({ ...x, engagement: s.id })));
   const pending = signals.filter((x) => !x.answered);
   return {
+    engagements: items.length,
     findings: [
       ...lost.map((h) => `${h.file} is addressed to ${h.to.filter((t) => !known(t)).join(', ') || 'nobody'}: there is no such agent or department`),
       ...late.map((h) => `${h.file} has waited ${h.days} days for ${h.to.join(', ')} (limit ${limit})`),

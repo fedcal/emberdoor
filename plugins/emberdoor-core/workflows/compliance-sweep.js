@@ -93,6 +93,10 @@ const CHALLENGE_SCHEMA = {
 const slug = (s) => String(s).replace(/[^a-zA-Z0-9._-]/g, '-').slice(0, 80)
 const keyOf = (pack, controlId) => slug(`${pack}-${controlId}`)
 
+// A pack that was not there. It is said in the report and in the result: in a log line nobody reads it again.
+const notCovered = []
+const missed = (pack, why) => { notCovered.push({ pack, why }) }
+
 phase('Assess')
 log(`Assessing ${jurisdictions.length} pack(s): ${jurisdictions.join(', ')}`)
 
@@ -121,7 +125,11 @@ const assessed = await pipeline(
   // and a status judgement, which routes as review work (sonnet/medium), not as legal analysis.
   (scoped, pack) => {
     if (!scoped) {
-      log(`${pack}: the pack could not be read. No control was assessed against it.`)
+      missed(pack, 'the pack could not be read')
+      return []
+    }
+    if (!scoped.controls?.length && !(scoped.totalInPack > 0)) {
+      missed(pack, `the pack was not found or holds no control${scoped.note ? ` (${scoped.note})` : ''}`)
       return []
     }
     if (!scoped.controls?.length) {
@@ -190,6 +198,11 @@ const assessed = await pipeline(
 )
 
 const checks = assessed.flat(2).filter(Boolean)
+const inOrder = (a, b) => jurisdictions.indexOf(a.pack) - jurisdictions.indexOf(b.pack)
+notCovered.sort(inOrder)
+const covered = jurisdictions.filter((p) => !notCovered.some((n) => n.pack === p))
+const gapNote = notCovered.length ? `NOT COVERED: ${notCovered.map((n) => `${n.pack}: ${n.why}`).join('; ')}. No rule of these was checked: put the open questions to an adviser there.` : ''
+if (gapNote) log(gapNote)
 const by = (s) => checks.filter((c) => c.status === s).length
 const downgraded = checks.filter((c) => c.claimedStatus === 'compliant').length
 const unchallenged = checks.filter((c) => c.status === 'compliant' && !c.challenged).length
@@ -202,7 +215,7 @@ if (unchallenged > 0) log(`${unchallenged} claim(s) of compliance could not be c
 
 if (!checks.length) {
   log('No control was assessed. Reporting nothing rather than reporting a clean sweep.')
-  return { jurisdictions, assessed: 0, error: 'No control was assessed — the packs could not be read, or none applied to this profile. This is not a clean bill.' }
+  return { jurisdictions: covered, notCovered, assessed: 0, error: 'No control was assessed — the packs could not be read, or none applied to this profile. This is not a clean bill.' }
 }
 
 phase('Report')
@@ -222,13 +235,15 @@ const report = await agent(
   `say so, because that is where a reader would otherwise have relied on a claim that failed.\n` +
   `Where status is "compliant" and challenged is false, the claim was never tested: report it as unverified, ` +
   `not as a clean result.\n` +
+  (gapNote ? `Say this first, in these words, and never count it as a clean result: ${gapNote}\n` : '') +
   `State plainly at the top that this is an automated technical assessment, not legal advice, and that a qualified ` +
   `professional must confirm anything consequential.`,
   { label: 'gap-report', model: 'opus', effort: 'high' },
 )
 
 return {
-  jurisdictions,
+  jurisdictions: covered,
+  notCovered,
   blackboardWave: WAVE,
   assessed: checks.length,
   statuses: {
@@ -243,5 +258,6 @@ return {
   // `challenged` travels with the status: a compliant verdict nobody could challenge is an
   // untested claim, and the caller cannot tell it from a tested one without this flag.
   controls: ranked.map((c) => ({ controlId: c.controlId, pack: c.pack, status: c.status, claimedStatus: c.claimedStatus, challenged: !!c.challenged, artifact: c.artifact })),
-  report,
+  // Said by the script too: whether the author of the report wrote it is not something to hope for.
+  report: gapNote ? `${gapNote}\n\n${report ?? ''}` : report,
 }

@@ -8,7 +8,7 @@
  * A number with a unit, a currency or a percent sign has [[claim:<id>]] in its sentence or table row. The claim needs
  * evidence that was observed, told first-hand or intended (grades A, B, C), with a day that has been, and with a record:
  * `ref`, or `record` when `ref` is a command or an address, names a file that is there, in the case or in the project.
- * An empty file, claims.json itself and a deliverable are no record. What somebody remembers has none. A claim may say `synthetic: true`, and an `expires` day.
+ * An empty file, claims.json itself and a deliverable, or a copy of one, are no record. What somebody remembers has none. A claim may say `synthetic: true`, and an `expires` day.
  * Exit 0: each number is tied, which a person still has to review. 1: one is not. 2: not measured.
  */
 import fs from 'node:fs';
@@ -40,12 +40,12 @@ function numbersIn(text) {
 }
 
 /** Does the evidence name a file that is there? A line or a heading may follow the name: notes/a.md:12, notes/a.md#costs. */
-function onRecord(e, { roots, own }) {
+function onRecord(e, { roots, own, copies }) {
   const given = isFilled(e.record) ? e.record : e.ref;
   if (!isFilled(given) || typeof given !== 'string') return false;
   return [given, given.replace(/(#[^/]*|:\d+(-\d+)?)$/, '')].some((name) => roots.some((root) => {
-    const { file } = fingerprint(root, name);
-    if (!file || readText(file).trim() === '') return false;
+    const { file, sha256 } = fingerprint(root, name);
+    if (!file || copies.has(sha256) || readText(file).trim() === '') return false;
     const real = fs.realpathSync(file);
     return !own.some((o) => real === o || real.startsWith(o + path.sep));
   }));
@@ -103,9 +103,10 @@ function main([dir, flag, on = today(), ...rest]) {
   if (!files.length) return unread('the deliverables folder is empty');
   const claims = readClaims(path.join(base, 'claims.json'));
   const own = [folder, path.join(base, 'claims.json')].filter((f) => fs.existsSync(f)).map((f) => fs.realpathSync(f));
+  const copies = new Set(files.map((f) => fingerprint(base, path.relative(base, f)).sha256).filter(Boolean));
   const name = (file) => path.relative(base, file).split(path.sep).join('/');
   const other = files.filter((f) => path.extname(f).toLowerCase() !== '.md');
-  const read = files.filter((f) => !other.includes(f)).map((f) => ({ name: name(f), ...readDocument(f, claims, { on, roots: [base, projectRoot(process.cwd())], own }) }));
+  const read = files.filter((f) => !other.includes(f)).map((f) => ({ name: name(f), ...readDocument(f, claims, { on, roots: [base, projectRoot(process.cwd())], own, copies }) }));
   for (const d of read) for (const f of d.findings) console.log(brief(`${d.name}:${f.line}  ${f.code}  ${f.text}`));
   for (const f of other) unread(`${name(f)} is not Markdown, so its numbers were not looked at`);
   if (other.length) return 2;

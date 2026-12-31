@@ -125,6 +125,10 @@ test('a heading that speaks of a person in any words is looked for; one that nob
   const said = told('City', 'Bari', 'Ten people answered.', '--no-names-in', 'city');
   assert.equal(said.code, 0, said.text);
   assert.match(said.text, /You said that nobody is named in: city/);
+  const hushed = told('Participant name', 'Maria Rossi', 'Rossi agreed.', '--no-names-in', 'Participant name');
+  assert.equal(hushed.code, 1, 'a heading that names a person is not silenced by a word');
+  assert.match(hushed.text, /name or contact/);
+  assert.match(told('Participant name', 'Maria Rossi', 'Ten agreed.', '--no-names-in', 'Participant name').text, /"Participant name" speaks of a person/);
   assert.equal(told('Name', 'Ana Gil', 'We met Gil.').code, 1);
   assert.equal(told('Name', 'Ana Gil', 'The gil was a coin.').code, 0);
   assert.equal(told('Name', 'Maria Rossi 2', 'Maria Rossi 2 agreed.').code, 1);
@@ -133,7 +137,7 @@ test('a heading that speaks of a person in any words is looked for; one that nob
 
 test('a telephone number is a run of digits, however it is written; days, amounts and years are not', () => {
   for (const n of ['3331234567', '333 1234567', '(415) 555-0132', '555-0132', '+39 02 1234567', '02/12345678', '333.123.4567', '0039 333 12 34 567']) assert.match(told('segment', 'a', `Call ${n} now.`).text, /telephone/, n);
-  for (const n of ['31/12/2026', '2026-12-31', 'from 2026-12-01 to 2026-12-31', '1.250.000,00 \u20ac', '12,500,000 users', '2024, 2025 and 2026', '2025-2026', 'in 2026. 1200 more', '10 of 120', '12.50 and 13.75']) assert.equal(told('segment', 'a', `It was ${n} then.`).code, 0, n);
+  for (const n of ['31/12/2026', '2026-12-31', 'from 2026-12-01 to 2026-12-31', '1.250.000,00 \u20ac', '12,500,000 users', '2024, 2025 and 2026', '2025-2026', 'in 2026. 1200 more', '10 of 120', '12.50 and 13.75', '1234567 visits', '12345678 visits', '12.000.000 EUR', 'ISO 27001:2022', 'order 20261231']) assert.equal(told('segment', 'a', `It was ${n} then.`).code, 0, n);
 });
 
 test('a quotation between single marks is one too; an apostrophe is not a mark', () => {
