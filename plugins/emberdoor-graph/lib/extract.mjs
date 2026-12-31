@@ -6,6 +6,7 @@
 import { tokenize } from './lex.mjs';
 import { redact } from './redact.mjs';
 import { javaImports, pythonImports } from './extract-langs.mjs';
+import { outsideComments } from './comments.mjs';
 import { records } from './records.mjs';
 
 /** `bin/www`, `configure`: the first line says whether it is source, see `readers`. */
@@ -286,25 +287,6 @@ const fenceOf = (line) => { const m = FENCE.exec(line); return m && { mark: m[1]
 /** A path is not longer than this, and a heading is not read further. */
 const MAX_TARGET = 1000;
 const MAX_HEADING = 4000;
-
-/**
- * The part of a line outside HTML comments, and whether a comment is still open after it. A comment
- * mark inside backticks is text.
- */
-export function outsideComments(line, open) {
-  const masked = line.replace(/`[^`]*`/g, (m) => ' '.repeat(m.length));
-  let text = '';
-  let at = 0;
-  let inside = open;
-  while (at < line.length) {
-    const mark = (inside ? line : masked).indexOf(inside ? '-->' : '<!--', at);
-    if (mark === -1) { if (!inside) text += line.slice(at); break; }
-    if (!inside) text += line.slice(at, mark);
-    at = mark + (inside ? 3 : 4);
-    inside = !inside;
-  }
-  return { text, open: inside };
-}
 
 /**
  * Headings with the line range each opens, and every path the text points at. Front matter, HTML

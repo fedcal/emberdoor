@@ -2,6 +2,8 @@
 import fs from 'node:fs';
 import { match, suggest, candidates, links, line, withinBudget, clean } from './query.mjs';
 import { above, folderOf, impact, neighbours, shortestPath } from './impact.mjs';
+import { exported } from './export.mjs';
+import { groupStats, map, report } from './report.mjs';
 import { matchesAny } from './glob.mjs';
 import { HARMLESS, ext } from './concerns.mjs';
 
@@ -247,9 +249,11 @@ function stats(graph) {
  * empty answer, `places(files, uses)` lists what could hold an import of them and `search(files)` gives the command to look.
  * `maybe` are the imports that may be one of some files (lib/resolve.mjs).
  */
-export function answer(graph, command, texts, { budget, depth = Infinity, dangling = [], places = () => [], search = () => '', maybe = [] }) {
+export function answer(graph, command, texts, { budget, depth = Infinity, dangling = [], places = () => [], search = () => '', maybe = [], gone = [], groups = false, onlyMap = false, format }) {
   const ask = { budget, depth, dangling, places, search, maybe };
-  if (command === 'stats') return stats(graph);
+  if (command === 'stats') return groups ? { code: 0, lines: withinBudget([], groupStats(graph), [], budget) } : stats(graph);
+  if (command === 'export') return exported(graph, format, groups);
+  if (command === 'report') return onlyMap ? map(graph, caveats(graph), budget) : report(graph, { gone, counts: stats(graph).lines.slice(0, 3), notes: caveats(graph), budget });
   if (command === 'path') return chain(graph, texts[0], texts[1], ask);
   if (command === 'impact') return touched(graph, texts, ask);
   if (command === 'find') {

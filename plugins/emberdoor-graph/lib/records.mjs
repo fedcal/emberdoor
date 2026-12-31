@@ -7,7 +7,7 @@
  */
 import path from 'node:path';
 import { STATE_DIRS } from './names.mjs';
-import { outsideComments } from './extract.mjs';
+import { outsideComments } from './comments.mjs';
 import { join, resolveLink } from './resolve.mjs';
 
 export const RECORD_KINDS = Object.freeze(['fact', 'runbook', 'adr', 'requirement']);
@@ -74,4 +74,15 @@ export function named(rel, word, files, folders) {
   if (!word.includes('/') || word.startsWith('/') || word.includes('://')) return null;
   const folder = [word.startsWith('.') ? join(path.posix.dirname(rel), word) : null, join('.', word)].find((p) => p && folders.has(p));
   return folder ? { folder } : null;
+}
+
+/**
+ * The path a record names that is not in the tree, or null. Only a word with a file ending below a folder that is there:
+ * any other may be of another project, a web address or no path at all.
+ */
+export function missing(rel, word, files, folders) {
+  if (!/^[^*?[\]{}$:]+\/[^/*?[\]{}$:]*[^/.*?[\]{}$:]\.[a-z][a-z0-9]{0,7}(?::\d+(?:-\d+)?)?$/i.test(word) || word.startsWith('/') || word.startsWith('~')) return null;
+  const target = word.replace(/:[\d-]+$/, '');
+  const to = target.startsWith('.') && !STATE_DIRS.some((d) => target.startsWith(`${d}/`)) ? join(path.posix.dirname(rel), target) : target;
+  return to !== null && !files.has(to) && folders.has(path.posix.dirname(to)) ? to : null;
 }

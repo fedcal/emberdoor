@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="584" height="208" viewBox="0 0 584 208" role="img" font-family="monospace" font-size="12">
+  <title>Project graph: files, packages and records</title>
+  <defs><marker id="to" viewBox="0 0 8 8" refX="8" refY="4" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0L8 4L0 8z" fill="#555555"/></marker></defs>
+  <rect width="584" height="208" fill="#ffffff"/>
+  <line x1="158" y1="80" x2="426" y2="48" stroke="#555555" marker-end="url(#to)"/>
+  <line x1="158" y1="160" x2="426" y2="48" stroke="#555555" marker-end="url(#to)"/>
+  <g><title>docs/d.md</title><rect x="48" y="48" width="220" height="32" fill="#ffffff" stroke="#222222"/><text x="56" y="69" fill="#222222">docs/d.md</text></g>
+  <g><title>src/a.mjs</title><rect x="316" y="48" width="220" height="32" fill="#ffffff" stroke="#222222"/><text x="324" y="69" fill="#222222">src/a.mjs</text></g>
+  <g><title>src/b&amp;&quot;&lt;c&gt;.mjs</title><rect x="48" y="128" width="220" height="32" fill="#ffffff" stroke="#222222"/><text x="56" y="149" fill="#222222">src/b&amp;&quot;&lt;c&gt;.mjs</text></g>
+</svg>

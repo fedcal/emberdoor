@@ -12,7 +12,8 @@ import { scan, treeDigest, CouldNotMeasure, deadline } from './scope.mjs';
 import { EXTRACTORS, RUN, readers } from './extract.mjs';
 import { PACKAGE, join, manifests, possible, resolveLink, resolveSpecifier, shapeOf } from './resolve.mjs';
 import { javaIndex, resolveJava, resolvePython } from './resolve-langs.mjs';
-import { named } from './records.mjs';
+import { groupFiles } from './group.mjs';
+import { missing, named } from './records.mjs';
 import { redact } from './redact.mjs';
 
 const ROOT_ID = 'root';
@@ -69,7 +70,7 @@ function extract(f, check) {
 /** Collects what a file adds: a repeated edge of one line is one edge. */
 function contribution(file, { records, errors, weight }) {
   const edges = new Map();
-  const c = { nodes: [], unresolved: [], open: [], dangling: [], errors, redacted: 0, weight, edges: [] };
+  const c = { nodes: [], unresolved: [], open: [], dangling: [], gone: [], errors, redacted: 0, weight, edges: [] };
   const from = fileId(file);
   const edge = (to, kind, basis, line, extractor, extra = {}) => {
     const key = `${to}\0${kind}\0${extractor}\0${line}\0${extra.group ?? ''}\0${extra.source ?? ''}`;
@@ -149,6 +150,8 @@ function relate(file, extracted, tree, check) {
       for (const m of x.mentions) {
         const to = named(file, m.target, tree.files, tree.folders);
         const end = to === null ? null : to.file === undefined ? folderId(to.folder) : fileId(to.file);
+        const lost = end === null ? missing(file, m.target, tree.files, tree.folders) : null;
+        if (lost !== null && !within(tree.left, lost)) c.gone.push({ path: file, line: m.line, rid: x.rid, target: lost });
         if (end === null || pointed.has(end)) continue; // the first line that names it is enough
         pointed.add(end);
         edge(end, 'constrains', 'matched', m.line, r.extractor, { source: id });
@@ -204,9 +207,9 @@ function structure(read, add) {
 }
 
 /**
- * `{ graph, shown, ignored, dangling, open, unopened, parts, times }`: the graph; what was left out, by path; how many entries git
+ * `{ graph, shown, ignored, dangling, open, gone, unopened, parts, times }`: the graph; what was left out, by path; how many entries git
  * ignores, which is a fact of this machine and so is not in the graph; the imports whose target is not
- * there; every import with no edge and what it asked for; every path passed over; what each file added; and when each file was last written, for the stamp and never for the graph. `reuse(file)` may give what an unchanged file added last time.
+ * there; every import with no edge and what it asked for; every path passed over; the paths a record names that are not there; what each file added; and when each file was last written, for the stamp and never for the graph. `reuse(file)` may give what an unchanged file added last time.
  */
 export function build(root, settings, { maxRecords = MAX_TOTAL_RECORDS, reuse = () => null } = {}) {
   const read = [];
@@ -243,6 +246,7 @@ export function build(root, settings, { maxRecords = MAX_TOTAL_RECORDS, reuse = 
     times: new Map(read.map((f) => [f.path, f.mtimeMs])),
     dangling: all.flatMap((p) => p.dangling),
     open: all.flatMap((p) => p.open ?? []),
+    gone: all.flatMap((p) => p.gone ?? []).sort((a, b) => cmp(a.path, b.path) || a.line - b.line || cmp(a.target, b.target)),
     unopened,
     graph: {
       schema: 'graph.v1',
@@ -262,7 +266,7 @@ export function build(root, settings, { maxRecords = MAX_TOTAL_RECORDS, reuse = 
       },
       nodes: [...nodes.values()].sort((a, b) => cmp(a.id, b.id)),
       edges: edges.sort(compareEdges),
-      groups: [],
+      groups: groupFiles([...files], fileId, (dir) => { const name = tree.known.manifests.get(`${dir}/package.json`)?.name; return typeof name === 'string' && name ? safeName(redact(name).text.slice(0, 200)) : null; }),
     },
   };
 }
