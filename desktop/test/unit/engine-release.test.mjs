@@ -112,11 +112,11 @@ test('after a crash of the app a program that is still there holds its folder, i
   t.after(async () => { alone.kill('SIGKILL'); await rm(home, { recursive: true, force: true }); });
   const order = { ...ORDER, folder: path.join(home, 'project') };
   await createMarks(home).keep({ runId: RUN, order, pid: alone.pid, born: await bornOf(alone.pid), since: AT });
-  // One of a program that is gone is only cleared away.
+  // One of a program that is gone is only cleared away. What looks for others of its run is not the real one, which is late on a busy computer: see engine-marks.
   await createMarks(home).keep({ runId: 'gone', order, pid: 2 ** 22 + 7, born: null, since: AT });
   const started = [];
   const open = () => {
-    const program = createClaudeProgram({ directory: home, check: async () => ({ program: 'missing' }), describe: async () => ({}), note: () => {}, start: (...given) => { started.push(given); return null; } });
+    const program = createClaudeProgram({ directory: home, carrying: async () => [], check: async () => ({ program: 'missing' }), describe: async () => ({}), note: () => {}, start: (...given) => { started.push(given); return null; } });
     return createEngine({ program, clock: { now: Date.now, after: (ms, act) => { const timer = setTimeout(act, ms); return () => clearTimeout(timer); } }, newId: () => '0c4d2f6f-9f0f-4a44-8a7b-5f7f3a521b11', print, approved: async () => true, resultsNow: async () => '', delivered: async () => 'passed', branchNow: async () => '', note: () => {} });
   };
   const engine = open();

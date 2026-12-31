@@ -80,10 +80,11 @@ function createStarting(given, { runs, spent }) {
  *   directory           where the files of the processes are kept
  *   questions           what puts the questions of a run to the person (questions.mjs), or null: then what needs a yes is refused
  *   handoffs            what tells the handoffs of a run (handoffs.mjs), or null
+ *   carrying            replaces what looks for the programs of a run that a crash left (marks.mjs): a test
  *   note(name)          a name for the log
  */
-export function createClaudeProgram({ check, directory, questions = null, handoffs = null, ...given }) {
-  const marks = createMarks(directory);
+export function createClaudeProgram({ check, directory, questions = null, handoffs = null, carrying, ...given }) {
+  const marks = createMarks(directory, { carrying });
   const [used, spent, runs] = [new Set(), new Set(), new Map()];
   let isClosed = false;
   const begin = createStarting({ ...given, check, marks, questions, handoffs }, { runs, spent });
