@@ -1162,8 +1162,8 @@ function help() {
   emberdoor memory export         print the active facts as a bundle
   emberdoor memory import <file>  turn the facts of a bundle into candidates, never into memory
   emberdoor memory recap          print the last session recaps: ids and counts only
-  emberdoor memory recall <words> search facts, notes, recaps and artifacts, and the project's session transcripts when
-                                learning.transcripts is on [--after|--before <day>] [--limit n] | --read <session>:<line> | --forget
+  emberdoor memory recall <words> search facts, notes, recaps and artifacts, and the project's session transcripts once
+                                you switched that on for yourself (--on | --off) [--after|--before <day>] [--limit n] | --read <session>:<line> | --forget
   emberdoor memory note <text>    keep a private note that only recall finds
   emberdoor memory prune          list expired, superseded and malformed facts, and the
                                 facts that fall outside the index token budget
