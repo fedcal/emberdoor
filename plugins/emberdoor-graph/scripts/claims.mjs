@@ -12,7 +12,14 @@ import { fileURLToPath } from 'node:url';
 
 const NAMES_GRAPH = /\bgraph|\bgrafo/i;
 const OWN_PAGE = /(?:^|\/)emberdoor-graph\/|\/plugins\/graph\.mdx?$/;
-const SAVING = /(?=.*\btokens?\b)(?=.*(?:\b(?:fewer|less|sav\w*|reduc\w*|cheaper|cuts?|lowers?|smaller|half|halv\w*|third|quarter|meno|met[àa]|risparmi\w*|riduc\w*|dimezz\w*)\b|\d\s?%|\b\d+x\b))/i;
+// `\b` knows no accented letter, so the ends of a word are written out.
+const SAVES = [
+  'fewer|less|smaller|lighter|cheaper|thrift\\w*|frugal\\w*|sav(?:e|es|ed|ing|ings)|spar(?:e|es|ed|ing)|half|halv\\w*|third|quarter|fraction',
+  '(?:reduc|decreas|shrink|shrank|minimi[sz]|lower|trim|slash|drop|cut|econom|conserv|optimi[sz]|efficien)\\w*',
+  'meno|minor\\w*|metà|terzo|quarto|legger\\w*|(?:risparmi|riduc|ridu[rz]|ridott|dimezz|abbass|tagli|diminu|allegger|contien|ottimizz|minimizz|accorci)\\w*',
+].join('|');
+const TOKENS = /(?<!\p{L})tokens?(?!\p{L})/iu;
+const SAVING = new RegExp(`(?<!\\p{L})(?:${SAVES})(?!\\p{L})|\\d\\s?%|(?<![\\p{L}\\d])\\d+(?:x|×)`, 'iu');
 const RUN = /evals\/runs\/graph-[A-Za-z0-9._-]+\.json/;
 
 /** A run backs a claim only when both arms reported usage for at least nine items in ten. */
@@ -28,13 +35,13 @@ function measured(file) {
 /**
  * Sentences with the line each starts on. Pages here wrap at about a hundred characters, so a claim
  * is judged by sentence, not by line: wrapped lines are joined; a blank line, a heading, a list item
- * and a table row end one.
+ * and a table row end one. In JSON every line is on its own.
  */
-function sentences(text) {
+function sentences(text, json) {
   const units = [];
   let unit = null;
   text.split('\n').forEach((line, n) => {
-    const alone = /^\s*(?:#|\|)/.test(line);
+    const alone = json || /^\s*(?:#|\|)/.test(line);
     if (!line.trim() || alone || /^\s*(?:[-*+]|\d+\.)\s/.test(line)) unit = null;
     if (!line.trim()) return;
     if (!unit) units.push(unit = []);
@@ -60,8 +67,8 @@ function sentences(text) {
 export function unbackedClaims(root, files) {
   const out = [];
   for (const rel of files) {
-    for (const s of sentences(fs.readFileSync(path.join(root, rel), 'utf8'))) {
-      if (!SAVING.test(s.text) || !(OWN_PAGE.test(rel) || NAMES_GRAPH.test(s.text))) continue;
+    for (const s of sentences(fs.readFileSync(path.join(root, rel), 'utf8'), rel.endsWith('.json'))) {
+      if (!TOKENS.test(s.text) || !SAVING.test(s.text) || !(OWN_PAGE.test(rel) || NAMES_GRAPH.test(s.text))) continue;
       const run = RUN.exec(s.text)?.[0];
       if (!run || !measured(path.join(root, run))) out.push(`${rel}:${s.n}`);
     }
@@ -70,19 +77,19 @@ export function unbackedClaims(root, files) {
 }
 
 /**
- * Every README of the repository, the marketplace, every site page, the Markdown of every plugin and the data
- * of this one. The roadmap, changelog and decisions pages are left out: they quote the rule itself.
+ * Every README of the repository, the marketplace, every page, component, text and data file of the site, and the
+ * Markdown, data, profiles and manifest of every plugin. The roadmap, changelog and decisions pages are left out: they quote the rule itself.
  */
 export function repositoryTexts(root) {
-  const skipped = (name) => ['node_modules', 'dist', 'test'].includes(name) || name.startsWith('.');
+  const skipped = (name) => ['node_modules', 'dist', 'test'].includes(name) || (name.startsWith('.') && name !== '.claude-plugin');
   const walk = (dir) => (fs.existsSync(path.join(root, dir)) ? fs.readdirSync(path.join(root, dir), { withFileTypes: true }) : []).flatMap((e) => {
     const rel = dir === '' ? e.name : `${dir}/${e.name}`;
     if (e.isDirectory()) return skipped(e.name) ? [] : walk(rel);
     return e.isFile() ? [rel] : [];
   });
-  const read = (f) => /(?:^|\/)README[^/]*\.md$/i.test(f) || (/^plugins\//.test(f) && /\.mdx?$/.test(f)) || (/^plugins\/emberdoor-graph\//.test(f) && f.endsWith('.json'))
-    || (/^site\/src\/content\/docs\//.test(f) && /\.mdx?$/.test(f) && !/\/project\/(?:roadmap|changelog|decisions)\.mdx?$/.test(f));
-  return ['.claude-plugin/marketplace.json'].filter((f) => fs.existsSync(path.join(root, f))).concat(walk('').filter(read));
+  const read = (f) => /(?:^|\/)README[^/]*\.md$/i.test(f) || (/^plugins\//.test(f) && /\.mdx?$/.test(f)) || (/^plugins\/[^/]+\/(?:data|profiles|\.claude-plugin)\/.*\.json$/.test(f))
+    || (/^(?:site\/src|scripts\/data)\//.test(f) && /\.(?:mdx?|astro|[cm]?[jt]s|json)$/.test(f) && !/\/project\/(?:roadmap|changelog|decisions)\.mdx?$/.test(f));
+  return walk('').filter((f) => read(f) || f === '.claude-plugin/marketplace.json');
 }
 
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {

@@ -105,3 +105,18 @@ test('REQ-GRAPH-011: every README, site page and plugin page is read, and a page
     'site/src/content/docs/en/plugins/graph.md:1', 'site/src/content/docs/en/start/x.mdx:1',
   ]);
 });
+
+test('REQ-GRAPH-011: a saving is a claim in other words too, in both languages and wherever the site takes its text', () => {
+  const claims = [
+    'The graph decreases tokens by a lot.', 'The graph shrinks your token use.', 'The graph minimises tokens.', 'The graph spares you tokens.', 'The graph is token-efficient.', 'The graph is lighter on tokens.',
+    'The graph lowers token use.', 'The graph trims tokens.', 'The graph saves tokens.', 'Tokens drop with the graph.',
+    'Il grafo abbassa i token.', 'Il grafo taglia i token.', 'Con il grafo i token costano la metà.', 'Il grafo diminuisce i token.', 'Con il grafo spendi meno token.', 'Il grafo risparmia token.', 'Il grafo dimezza i token.', 'Il grafo riduce i token.', 'Il grafo alleggerisce il consumo di token.',
+  ];
+  const fair = ['The graph counts tokens as characters divided by four.', '`--budget` caps an answer of the graph at so many tokens.', 'Il grafo stima i token.', 'Nothing is claimed about the tokens a session spends with the graph.'];
+  const root = project({ 'README.md': `${[...claims, ...fair].join('\n\n')}\n` });
+  assert.deepEqual(unbackedClaims(root, ['README.md']), claims.map((_, i) => `README.md:${i * 2 + 1}`));
+  const text = '{ "a": "The project graph reduces tokens by 70%." }\n';
+  const places = ['site/src/data/departments.json', 'site/src/components/Home.astro', 'site/src/i18n/en.ts', 'scripts/data/plugin-readmes.json', 'plugins/emberdoor-pmo/.claude-plugin/plugin.json', 'plugins/emberdoor-core/data/departments.json', 'plugins/emberdoor-core/profiles/full.json', '.claude-plugin/marketplace.json'];
+  const tree = project(Object.fromEntries(places.map((p) => [p, text])));
+  assert.deepEqual(unbackedClaims(tree, repositoryTexts(tree)).sort(), places.map((p) => `${p}:1`).sort());
+});
