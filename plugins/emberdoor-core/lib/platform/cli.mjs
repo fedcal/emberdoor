@@ -9,7 +9,7 @@
  *   statements <file.json> each statement has a version, a date and a basis
  *   places                 every line of the project that states a version of a platform
  *
- * EXIT CODES  0 agrees or clean · 1 differs or found, also when a version was not read · 2 could not measure.
+ * EXIT CODES  0 agrees or clean · 1 differs or found, also when something else was not measured · 2 could not measure.
  */
 import fs from 'node:fs';
 import os from 'node:os';
@@ -85,21 +85,19 @@ const fourOf = (p, read) => ({
 });
 
 function status(root, read, args, { out }) {
-  const codes = [];
+  const results = [];
   for (const p of platformsOf(root, read)) {
     const found = fourOf(p, read);
     out(`${p.id}:`);
     for (const [name, v] of Object.entries(found)) out(`  ${name.padEnd(13)} ${v.version ?? 'not read'}  (${v.where})`);
-    const values = Object.values(found).map((v) => v.version);
-    const known = values.filter((v) => v !== null);
+    const known = Object.values(found).map((v) => v.version).filter((v) => v !== null);
+    const unread = known.length < Object.keys(found).length;
     const differ = known.some((v) => compare(v, known[0]));
-    const unread = known.length < values.length;
-    if (differ) out('  they differ');
-    if (unread) out('  could not measure: a version was not read');
-    if (!differ && !unread) out('  they agree');
-    codes.push(differ ? 1 : unread ? 2 : 0);
+    out(`  ${differ ? `they differ${unread ? ', and a version was not read' : ''}` : unread ? 'could not measure: a version was not read' : 'they agree'}`);
+    results.push(differ ? 1 : unread ? 2 : 0);
   }
-  return [1, 2].find((c) => codes.includes(c)) ?? 0;
+  // A finding wins over what was not measured.
+  return results.includes(1) ? 1 : Math.max(0, ...results);
 }
 
 function delta(root, read, [id], { out, errOut }) {
