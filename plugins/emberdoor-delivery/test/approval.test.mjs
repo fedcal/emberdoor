@@ -6,7 +6,8 @@ import path from 'node:path';
 import { USAGE_COMMANDS, run } from '../lib/cli.mjs';
 import { renderPromote } from '../lib/promote.mjs';
 import { status } from '../lib/status.mjs';
-import { renderStatus } from '../lib/render.mjs';
+import { renderReconcile, renderStatus, renderWhy } from '../lib/render.mjs';
+import { why } from '../lib/why.mjs';
 import { cycle } from './fixtures/cycle.mjs';
 import { generated, workflow } from './fixtures/pipeline.mjs';
 import { kernel } from './fixtures/kernel.mjs';
@@ -126,6 +127,40 @@ test('an approval by the author is called so, and one by somebody else is not', 
     assert.equal(/approved by the author/.test(text), expected, text);
     assert.doesNotMatch(text.replace('no independent approval', ''), /independent/);
   });
+});
+
+/** Every report that names who approved a release, as data and as text. */
+async function reports() {
+  const [told, shown, asked] = [await c.reconcile({ release: 'r-7' }), status(c.ctx(), { fetch: true }), why(c.ctx(), { key: 'r-7' })];
+  const word = (list) => list.find((d) => d.decision === 'approved');
+  const fact = asked.subjects.find((s) => s.kind === 'release').facts.find((f) => f.fact === 'approval for production');
+  return {
+    reconcile: [word(told.subjects.find((s) => s.id === 'r-7').decisions).byAuthor, renderReconcile(told)],
+    status: [word(shown.releases[0].decisions).byAuthor, renderStatus(shown)],
+    why: [fact.detail.byAuthor, renderWhy(asked)],
+  };
+}
+
+test('every report calls it so: status, why and reconcile too, and where nobody knows who had the work they say that', async () => {
+  await each([['1002', true], ['1001', false], [null, null]], ([author]) => ({ task: (f) => { if (author) f.items[1].assignee = person(author); } }), async ([author, expected]) => {
+    c.upTo(145);
+    // Without the task in the record, nobody can say who had it.
+    if (author) await c.reconcile({ task: 'ORD-142', release: 'r-7' });
+    for (const [name, [byAuthor, text]] of Object.entries(await reports())) {
+      assert.equal(byAuthor, expected, `${author} ${name}`);
+      assert.equal(/approved by the author/.test(text), expected === true, `${name}: ${text}`);
+      assert.equal(/whether that is the author is not known/.test(text), expected === null, `${name}: ${text}`);
+      assert.doesNotMatch(text, /independent/, name);
+    }
+  });
+});
+
+test('promote too says that it does not know, when the tracker names nobody for an item', async () => {
+  c = await cycle({ task: (f) => { for (const i of f.items) i.assignee = null; } });
+  c.upTo(145);
+  const r = await c.promote();
+  assert.deepEqual([r.exitCode, r.promotion.approval.byAuthor], [0, false], r.reason);
+  assert.match(renderPromote(r), /nobody can say whether an author approved/);
 });
 
 describe('acceptance (-041)', () => {

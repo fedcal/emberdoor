@@ -323,6 +323,11 @@ Scrivi `"branch"` se rilasci da un branch, e mantieni le altre impostazioni del 
 
 Limita anche chi può creare quei tag: chi ne crea uno sceglie il commit.
 
+**`observe` chiede prima di eseguire il tuo comando.** Il file della consegna può indicare un comando che dice quale versione gira in un ambiente. Quel comando sta in un file del repository: per questo `emberdoor delivery observe` lo mostra, con i nomi delle variabili che riceve, e lo esegue solo se scrivi `yes`. In una pipeline nessuno può rispondere: lì scrivi `--yes`, come fa la pipeline stampata. Senza risposta il codice di uscita è 2.
+Il comando riceve le variabili normali del sistema, i nomi dell'ambiente e del componente, e le variabili che `credentials` indica per quell'ambiente. Se gliene serve un'altra, indicala lì, anche se non è un segreto. Questo non lo isola: gira con il tuo account e può leggere i tuoi file.
+
+**Quando approva l'autore.** Se chi ha approvato un rilascio è la persona a cui una sua attività era assegnata per ultima, `promote`, `status`, `why` e `reconcile` dicono "approved by the author", cioè approvato dall'autore. Se il registro non dice chi aveva ogni attività, `status`, `why` e `reconcile` dicono che non si sa. Emberdoor guarda chi aveva l'attività, non chi ha scritto i commit.
+
 **Che cosa contiene.** Chiavi, commit, digest, riferimenti e id di account; nessun nome, indirizzo o messaggio. Su un repository pubblico il registro è pubblico.
 
 ## Che cosa non farà mai

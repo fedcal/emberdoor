@@ -34,9 +34,9 @@ const cutAt = (steps) => entries(counting(steps)).findLast((s) => s.to === 'cut'
 
 const keyOf = (account) => `${account.provider} ${account.accountId}`;
 const authorsOf = (tasks) => new Set([...tasks.values()].map((t) => lastOf(t?.items ?? [], (i) => i.assignee)?.assignee).filter(Boolean).map(keyOf));
-/** Why nobody can say that the approver is somebody else than an author: the tracker did not say who had an item. */
-const AUTHORS_NOT_READ = 'who had the items was not read, so nobody can say whether an author approved';
-const authorsUnread = (tasks) => [...tasks.values()].some((t) => !t?.items?.length);
+/** Why nobody can say that the approver is somebody else than an author: the tracker was not read, or names nobody for an item. */
+const AUTHORS_NOT_READ = 'who had the items was not read or is not known, so nobody can say whether an author approved';
+const authorsUnread = (tasks) => [...tasks.values()].some((t) => !t?.items?.some((i) => i.assignee));
 /** Who approved production, and what stood behind it. `manual`: no platform held anything, so nobody approved. */
 function approvalOf(release, environment, state, tasks) {
   if (environment.approval !== 'platform') return { kind: 'manual', byAuthor: false, state: 'not-enforced', by: null, at: null };

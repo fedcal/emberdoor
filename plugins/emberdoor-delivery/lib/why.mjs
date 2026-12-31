@@ -10,6 +10,7 @@
 import { RECORD_BRANCH } from './record-git.mjs';
 import { openLedger } from './verify-ledger.mjs';
 import { counting } from './history.mjs';
+import { decisionsIn } from './decisions.mjs';
 import { recordedIn } from './confirmations.mjs';
 import { linkFor } from './links.mjs';
 import { clean } from './text.mjs';
@@ -43,8 +44,10 @@ function factsOf(kind, tenant) {
   ];
 }
 
-function explain(kind, id, recorded, tenant) {
+function explain(kind, id, recorded, tenant, stepsOf) {
   const steps = counting(recorded);
+  const words = decisionsIn(steps, tenant, stepsOf);
+  const isByAuthor = (e) => words.find((w) => w.decision === (e.kind === 'deployment' ? 'deployed' : e.status) && w.environment === (e.environment ?? null) && w.account === (e.account ?? null))?.byAuthor ?? null;
   const all = steps.flatMap((s) => s.evidence.map((e) => ({ e, s })));
   // Only a task that git cannot judge has one, so nobody is told that it is missing.
   const said = steps.some(recordedIn) ? [['confirmation', by('confirmation')]] : [];
@@ -55,7 +58,7 @@ function explain(kind, id, recorded, tenant) {
     const byHand = detail.enforcement === 'manual';
     return {
       fact: name, status: 'recorded', ref, link: linkFor(tenant, ref), at: hit.s.at,
-      heldBy: byHand || RECORD_ONLY.includes(evidenceKind) ? 'record-only' : 'platform', step: hit.s.seq, detail,
+      heldBy: byHand || RECORD_ONLY.includes(evidenceKind) ? 'record-only' : 'platform', step: hit.s.seq, detail: detail.enforcement ? { ...detail, byAuthor: isByAuthor(hit.e) } : detail,
     };
   });
   return { kind, id, state: steps.at(-1)?.to ?? null, facts };
@@ -77,7 +80,7 @@ export function why(ctx, { key, ...options }) {
   const carried = releases.flatMap((id) => release.get(id)[0].evidence.filter((e) => e.kind === 'item').map((e) => e.ref.slice('item/'.length)));
   const tasks = [...new Set([...hit(task), ...carried])];
   const subjects = [
-    ...releases.map((id) => explain('release', id, release.get(id), o.tenant)),
+    ...releases.map((id) => explain('release', id, release.get(id), o.tenant, (item) => task.get(item))),
     ...tasks.map((id) => explain('task', id, task.get(id) ?? [], o.tenant)),
   ];
   if (!subjects.length) return { ...report, verdict: 'unknown', exitCode: 1, reason: 'nothing in this record matches' };

@@ -356,14 +356,14 @@ async function withoutRemote(ctx, options, record, why) {
   return { tenant: tenant.tenant, subjects: found.map(([r, check]) => shown(r, check, tenant)), calls: opened.client.log() };
 }
 
-function shown(r, check, tenant) {
+function shown(r, check, tenant, stepsOf = () => []) {
   const last = r.steps.at(-1) ?? null;
-  const decisions = decisionsIn(counting(r.steps), tenant);
+  const decisions = decisionsIn(counting(r.steps), tenant, stepsOf);
   const nobody = nobodyMay(r, decisions, tenant);
   const outcome = r.outcome === 'ok' && (nobody || check.status === 'could-not-measure') ? 'could-not-measure' : r.outcome;
   return {
     kind: r.kind, id: r.id, asked: r.asked ?? true, outcome, reason: r.reason ?? nobody ?? check.reason ?? null, state: last?.to ?? null, cause: last?.cause ?? null,
-    ...(r.kind === 'release' ? { enforcement: weakestOf(decisions), cannotPromote: cannotPromote(last?.to, decisions) }
+    ...(r.kind === 'release' ? { enforcement: weakestOf(decisions), cannotPromote: cannotPromote(last?.to, decisions), decisions }
       : { confirmed: r.confirmed ?? null, production: r.production ?? [], missing: r.missing ?? [], unproven: r.unproven ?? null }),
     added: r.added.map(({ seq, from, to, at, cause }) => ({ seq, from, to, at, cause })),
     newResults: r.results.length, unconfirmed: r.unconfirmed, canReconcile: r.canReconcile, unread: r.unread ?? null, problems: r.problems, waitsFor: last ? waitsFor(r.kind, last.to) : null, check: check.status,
@@ -403,11 +403,13 @@ export async function reconcile(ctx, given = {}) {
     ?? await writeRecord({ record, tenant, fileOf: tenantAt, kernel: ctx.kernel, options, readFacts, review: createReview({ adapter: opened.adapter, tenant, file: from.file }), seamsFor: (ledger) => ctx.seams ?? proofs.seams(ledger), actor, look, touched: createTouched(git, look), now, readOnly: ctx.readOnly, runsRead: proofs.runsRead, usesLedger: (ledger) => { ledgerRead = ledger; } }, first.tip);
   const recorded = w.outcome === 'ok';
   ctx.inspect?.({ tenant, proofs, now, ledger: w.ledger ?? w.unusable ?? EMPTY, results: w.results });
+  /** Who had a task: what this run computed for it, or what the record holds. */
+  const stepsOf = (id) => w.results.find((r) => r.kind === 'task' && r.id === id && r.steps.length)?.steps ?? (w.ledger ?? w.unusable ?? EMPTY).subjects.task.get(id);
   const subjects = [];
   for (const r of w.results.map((x) => carriedByNobody(x, w.results, tenant))) {
     const check = r.kind === 'task' && !ctx.readOnly ? await writeChecks(opened.adapter, r, recorded, ctx.kernel.findSecret) : { status: 'none' };
     // What was not written is not shown as the state of the record.
-    subjects.push(shown(recorded ? r : { ...r, steps: r.steps.slice(0, r.steps.length - r.added.length), added: [], results: [], confirmed: null, production: [], missing: [] }, check, tenant));
+    subjects.push(shown(recorded ? r : { ...r, steps: r.steps.slice(0, r.steps.length - r.added.length), added: [], results: [], confirmed: null, production: [], missing: [] }, check, tenant, stepsOf));
   }
   if (w.unusable && !ctx.readOnly) for (const [r, check] of await withoutRecord(opened.adapter, readFacts, w, chosen(options, w.unusable).task, ctx.kernel.findSecret)) subjects.push(shown(r, check, tenant));
   const push = w.pushes ? [{ operation: 'record.push', host: null, method: 'git push', path: `refs/heads/${RECORD_BRANCH}`, attempts: w.pushes, outcome: w.outcome }] : [];

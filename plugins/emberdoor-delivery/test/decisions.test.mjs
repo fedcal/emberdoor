@@ -237,8 +237,8 @@ describe('what is shown beside the state', () => {
     const { now, later, texts } = await shownFor(MANUAL, (f) => { f.decisions[0].enforcement = 'stated'; });
     assert.deepEqual([now.enforcement, later.enforcement], ['stated', 'stated']);
     assert.deepEqual(later.decisions, [
-      { environment: 'acceptance', decision: 'accepted', enforcement: 'stated', account: person('1001'), listed: true },
-      { environment: 'production', decision: 'approved', enforcement: 'enforced', account: person('1002'), listed: true },
+      { environment: 'acceptance', decision: 'accepted', enforcement: 'stated', account: person('1001'), listed: true, byAuthor: null },
+      { environment: 'production', decision: 'approved', enforcement: 'enforced', account: person('1002'), listed: true, byAuthor: null },
     ]);
     for (const text of texts) assert.match(text, /stated: a person said so, and no platform enforced it/);
     assert.match(texts[1], /accepted in acceptance by github 1001, stated/);

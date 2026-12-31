@@ -160,7 +160,7 @@ this clone has not: say so, because nothing is known about their files.
 | `items[]` | string | releases only: the keys it carries |
 | `enforcement` | `enforced`, `stated`, `manual`, null | releases only: the weakest word it rests on. Show it beside the state: `accepted` and `live` alone say too much. `enforced`: a platform held the job until a person answered. `stated`: a person said so. `manual`: done by hand. null: nobody said yes yet |
 | `cannotPromote` | `stated-acceptance` or null | releases only: why the release will not reach production on the acceptance it has. `stated-acceptance`: a person only stated it, and that does not open production. Null does not mean that it can be promoted |
-| `decisions[]` | `{ environment, decision, enforcement, account, listed }` | releases only: each word the record rests on. `decision` is `accepted`, `approved`, `deployed` (by hand), `rejected`, `expired` and the like. `account` is `{ provider, accountId }` or null. `listed` is false for an account that is not among the approvers of the delivery file, null when no account is known |
+| `decisions[]` | `{ environment, decision, enforcement, account, listed, byAuthor }` | releases only: each word the record rests on. `decision` is `accepted`, `approved`, `deployed` (by hand), `rejected`, `expired` and the like. `account` is `{ provider, accountId }` or null. `listed` is false for an account that is not among the approvers of the delivery file, null when no account is known. `byAuthor` is true when a yes came from the person that a task of the release was assigned to last: say "approved by the author", and never "independent approval". It is null when the record does not say who had each task: then say that it is not known. It is null too for a word that is no yes, or without an account |
 
 ## `why`
 
@@ -175,7 +175,7 @@ carry. A fact:
 | `ref`, `link` | string or null | the reference in the record and the page that holds it |
 | `at` | string or null | time of the step |
 | `heldBy` | `platform`, `record-only`, null | where to ask: at the link, or nowhere but the record |
-| `step`, `detail` | number, object | the step and its commit, tree, digests, environment, account, enforcement |
+| `step`, `detail` | number, object | the step and its commit, tree, digests, environment, account, enforcement; with an enforcement also `byAuthor`, as in `status` |
 
 ## `verify-ledger`
 
@@ -204,7 +204,7 @@ that has not ended and at the release that went live last. While the review rule
 | `cause` | `{ kind, ref }` or null | the fact behind the last step |
 | `added[]` | `{ seq, from, to, at, cause }` | the steps this run wrote |
 | `newResults` | number | the test results that this run saw for the first time and recorded. They are recorded also when `outcome` is not `ok` |
-| `enforcement`, `cannotPromote` | as in `status` | releases only |
+| `enforcement`, `cannotPromote`, `decisions[]` | as in `status` | releases only |
 | `unconfirmed[]` | number | recorded steps that the platforms do not give again. Empty with `ok` |
 | `unread` | string or null | a recorded step rests on a rule that cannot be asked again now, and this is what could not be read. The exit code is 2: say that nobody can tell, not that the record is wrong |
 | `problems[]` | `{ code, release, test, environment, ref, at }` | the recorded test results that stand against success, for tasks and releases. `release` is null for a result of the subject itself. For a task it can name a release: the last live one that holds every merged change or may hold them, or else the first one that was live with it. That result keeps the task from `delivered`, and from no other state. `code` is `failed`, `unproven` (skipped a test, ran none or could not be measured), `gone` (the platform does not give it any more as it was recorded) or, for a task only, `unread` (the newer release `release` is live, and it cannot be told whether it holds every merged change; `ref` is that release). The first two go away with a later complete run of the same test, `gone` never does. While there is one, a release does not become `live` and a task does not become `mergeable` or go further; a state recorded before stays, and the check on the commit is not `success`. `environment` and `test` can be null. A subject that ended without success lists only `gone` |
@@ -282,6 +282,8 @@ platform confirms it: show that sentence. `provenance` is always `not-checked` i
 ## `observe`
 
 It runs the project's own `observe` command and says what runs in one environment. It deploys nothing.
+The command stands in a file of the repository, so it is shown first and runs only after a yes: of a person at the terminal, or `--yes` in a pipeline. Without one, `could-not-measure` (2) and nothing was run.
+It gets the plain variables of the shell and the ones that `credentials` of the environment names. What is shown goes to the error output beside `--json`.
 
 | Field | Type | Meaning |
 |---|---|---|

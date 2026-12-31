@@ -5,7 +5,9 @@
  *   approversOf(environment)            -> [account]   whom the delivery file lists there
  *   opens(word, environment)            -> boolean     may this yes move a release on?
  *   mayConfirm(account, tenant)         -> boolean     may this account say that a task is still in production?
- *   decisionsIn(steps, tenant)          -> [{ environment, decision, enforcement, account, listed }]
+ *   lastAssignee(steps)                 -> account | null    who had a task last, as its recorded steps say
+ *   decisionsIn(steps, tenant, stepsOf) -> [{ environment, decision, enforcement, account, listed, byAuthor }]
+ *                                          stepsOf(id): the recorded steps of a task of the release
  *   askedOfNobody(state, decisions, tenant) -> [id]    the environments that need a yes and list nobody
  *   weakestOf(decisions)                -> 'enforced' | 'stated' | 'manual' | null
  *
@@ -60,8 +62,24 @@ export function askedOfNobody(state, decisions, tenant) {
   return [...new Set([...waiting, ...byHand])];
 }
 
+export const lastAssignee = (steps) => steps.flatMap((s) => s.evidence).findLast((e) => e.kind === 'item' && e.account)?.account ?? null;
+
+/** The yes of a person that somebody could take for an independent one. */
+const YES = ['accepted', 'approved', 'deployed'];
+/**
+ * Whether the person of a yes is one that a task of the release was assigned to last. Null for any other word, and when the record does not
+ * say who had each task: then nobody can say that the word is independent.
+ */
+function byAuthor(word, authors) {
+  if (!YES.includes(word.decision) || !word.account) return null;
+  if (authors.some((a) => a && sameAccount(a, word.account))) return true;
+  return authors.every(Boolean) ? false : null;
+}
+
 /** The words that the recorded steps rest on, in their order. */
-export function decisionsIn(steps, tenant) {
+export function decisionsIn(steps, tenant, stepsOf = () => []) {
+  const items = steps.flatMap((s) => s.evidence).filter((e) => e.kind === 'item').map((e) => e.ref.slice('item/'.length));
+  const authors = [...new Set(items)].map((id) => lastAssignee(stepsOf(id) ?? []));
   const at = (id) => tenant.environments.find((e) => e.id === id);
   return steps.flatMap((s) => s.evidence).filter((e) => e.enforcement).map((e) => ({
     environment: e.environment ?? null,
@@ -69,7 +87,7 @@ export function decisionsIn(steps, tenant) {
     enforcement: e.enforcement,
     account: e.account ?? null,
     listed: e.account ? isListed(at(e.environment), e.account) : null,
-  }));
+  })).map((word) => ({ ...word, byAuthor: byAuthor(word, authors) }));
 }
 
 /**
@@ -84,6 +102,6 @@ export function cannotPromote(state, decisions) {
 
 /** How weak the weakest yes is; null while nobody said one. */
 export function weakestOf(decisions) {
-  const yes = decisions.filter((d) => ['accepted', 'approved', 'deployed'].includes(d.decision));
+  const yes = decisions.filter((d) => YES.includes(d.decision));
   return ORDER.findLast((e) => yes.some((d) => d.enforcement === e)) ?? null;
 }

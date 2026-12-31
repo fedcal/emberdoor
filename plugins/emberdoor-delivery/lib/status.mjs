@@ -11,7 +11,7 @@ import { waitsFor } from './states.mjs';
 import { stateLabel } from './labels.mjs';
 import { linkFor } from './links.mjs';
 import { changesIn, overlapsOf } from './overlap.mjs';
-import { sameAccount, cannotPromote, decisionsIn, weakestOf } from './decisions.mjs';
+import { sameAccount, cannotPromote, decisionsIn, lastAssignee, weakestOf } from './decisions.mjs';
 import { counting, entries, reconciledIn } from './history.mjs';
 import { releaseRef } from './late.mjs';
 import { recordedIn } from './confirmations.mjs';
@@ -20,8 +20,8 @@ import { recordedProblems } from './results.mjs';
 import { clean } from './text.mjs';
 
 /** What only a release has: its items, whose word it rests on, and whether that word is enough for production. */
-function releasePart(steps, tenant) {
-  const decisions = decisionsIn(steps, tenant);
+function releasePart(steps, tenant, stepsOf) {
+  const decisions = decisionsIn(steps, tenant, stepsOf);
   return {
     items: steps[0].evidence.filter((e) => e.kind === 'item').map((e) => e.ref.slice('item/'.length)),
     enforcement: weakestOf(decisions), cannotPromote: cannotPromote(steps.at(-1).to, decisions), decisions,
@@ -51,7 +51,7 @@ function entry(kind, id, recorded, { tenant, now, ledger }) {
   const last = steps.at(-1);
   const since = entries(steps).at(-1).at;
   // The last assignee found in the tracker, as an account id: the record holds no name.
-  const assignee = steps.flatMap((s) => s.evidence).findLast((e) => e.kind === 'item' && e.account)?.account ?? null;
+  const assignee = lastAssignee(steps);
   // Whoever had it just before: what they did not push is on their machine only.
   const assignedBefore = steps.flatMap((s) => s.evidence).findLast((e) => e.kind === 'item' && e.account && !sameAccount(e.account, assignee))?.account ?? null;
   const item = steps.flatMap((s) => s.evidence).findLast((e) => e.kind === 'item') ?? null;
@@ -60,7 +60,7 @@ function entry(kind, id, recorded, { tenant, now, ledger }) {
     waitsFor: waitsFor(kind, last.to), cause: { ...last.cause, link: linkFor(tenant, last.cause.ref) }, steps: recorded.length,
     link: linkFor(tenant, kind === 'task' ? item?.ref ?? `item/${id}` : `release/${id}`),
     reconciled: reconciledIn(recorded),
-    ...(kind === 'task' ? { assignment: last.assignment ?? 0, assignee, assignedBefore, confirmed: wordsOf(last), production: productionPart(id, recorded, ledger) } : releasePart(steps, tenant)),
+    ...(kind === 'task' ? { assignment: last.assignment ?? 0, assignee, assignedBefore, confirmed: wordsOf(last), production: productionPart(id, recorded, ledger) } : releasePart(steps, tenant, (task) => ledger.subjects.task.get(task))),
   };
 }
 

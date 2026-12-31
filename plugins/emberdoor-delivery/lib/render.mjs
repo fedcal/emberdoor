@@ -98,7 +98,10 @@ const BEHIND = {
 const NOT_ENOUGH = { 'stated-acceptance': 'this acceptance was only stated, so it does not open production: no platform enforced it' };
 const behind = (x) => [...(x.enforcement ? [`      ${BEHIND[x.enforcement]}`] : []), ...(x.cannotPromote ? [`      ${NOT_ENOUGH[x.cannotPromote]}`] : [])];
 const nameOf = (account) => (account ? clean(`${account.provider} ${account.accountId}`) : 'nobody known');
-const decisionLine = (d) => `      ${d.decision}${d.environment ? ` in ${clean(d.environment)}` : ''} by ${nameOf(d.account)}, ${d.enforcement}${d.listed === false ? ', not among the approvers of the delivery file' : ''}`;
+/** A word of the person who had the work is never shown as an independent one, and neither is one where nobody can tell. */
+const AUTHOR_NOT_KNOWN = 'whether that is the author is not known';
+const authorWords = ({ byAuthor, account }, word) => (byAuthor ? `${word} by the author` : account && byAuthor === null && ['accepted', 'approved', 'deployed'].includes(word) ? AUTHOR_NOT_KNOWN : null);
+const decisionLine = (d) => `      ${d.decision}${d.environment ? ` in ${clean(d.environment)}` : ''} by ${nameOf(d.account)}, ${d.enforcement}${d.listed === false ? ', not among the approvers of the delivery file' : ''}${authorWords(d, d.decision) ? `, ${authorWords(d, d.decision)}` : ''}`;
 const factsLine = (late) => late.map((x) => clean(x)).join(', ');
 const againLine = (r) => `      computed again from step ${r.keeps}, because of what arrived late: ${factsLine(r.late)}. Asked for in the delivery file, said by ${nameOf(r.account)}, not verified`;
 const WRONG = {
@@ -182,6 +185,7 @@ function whyLine(f) {
   if (f.status === 'missing') return `  ${f.fact.padEnd(32)}missing`;
   const d = f.detail;
   const parts = [f.ref, f.at, d.commit && `commit ${d.commit}`, d.tree && `tree ${d.tree}`, d.environment, d.enforcement, d.account && `${d.account.provider} ${d.account.accountId}`,
+    d.enforcement && authorWords(d, d.status),
     f.link ?? 'no link known', f.heldBy === 'record-only' && 'only the record says so'];
   return `  ${f.fact.padEnd(32)}${parts.filter(Boolean).map((x) => clean(x)).join('  ')}`;
 }
@@ -205,7 +209,7 @@ export function renderVerify(r) {
 export function renderReconcile(r) {
   const out = [...rejectedLines(r.subjects.filter((s) => s.kind === 'release')), `Reconciliation of ${r.tenant ? clean(r.tenant) : '(no tenant)'}`, '', ...problemLines(r.problems, r.notice)];
   for (const s of r.subjects) {
-    out.push(`  ${s.kind} ${clean(s.id)}: ${s.state ? clean(stateWords(s.state, s.confirmed)) : (s.outcome === 'ok' ? 'nothing recorded' : 'no state to show')}  [${s.outcome}]`, ...behind(s));
+    out.push(`  ${s.kind} ${clean(s.id)}: ${s.state ? clean(stateWords(s.state, s.confirmed)) : (s.outcome === 'ok' ? 'nothing recorded' : 'no state to show')}  [${s.outcome}]`, ...behind(s), ...(s.decisions ?? []).map(decisionLine));
     for (const a of s.added) out.push(`      ${a.from ?? '(start)'} -> ${a.to}  ${a.at}  ${a.cause.kind} ${clean(a.cause.ref)}`);
     if (s.reason) out.push(`      ${clean(s.reason, 400)}`);
     if (s.unconfirmed.length) out.push(`      the platforms do not give again the recorded steps ${s.unconfirmed.join(', ')}`);

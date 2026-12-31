@@ -322,6 +322,11 @@ Write `"branch"` if you release from a branch, and keep the other settings of th
 
 Also limit who may create those tags: whoever can create one chooses the commit.
 
+**`observe` asks before it runs your command.** The delivery file can name a command that says which version runs in an environment. That command is in a file of the repository, so `emberdoor delivery observe` shows it and the names of the variables it gets, and runs it only if you write `yes`. In a pipeline nobody can answer: write `--yes` there, as the printed pipeline does. Without an answer the exit code is 2.
+The command gets the ordinary variables of the system, the names of the environment and of the component, and the variables that `credentials` names for that environment. If it needs another one, name it there, even if it is not a secret. This does not close it in: it runs with your account and can read your files.
+
+**When the author approves.** If the person who approved a release is the one a task of it was assigned to last, `promote`, `status`, `why` and `reconcile` say "approved by the author". If the record does not say who had each task, `status`, `why` and `reconcile` say that this is not known. Emberdoor looks at who had the task, not at who wrote the commits.
+
 **What it holds.** Keys, commits, digests, references and account ids; no name, address or message. On a public repository the record is public.
 
 ## What it will never do
