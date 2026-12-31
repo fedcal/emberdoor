@@ -172,7 +172,7 @@ test('what a project writes as the name of a tool stays in its line, and those t
   const lines = it.shown[0].detail.split('\n');
   assert.equal(lines.some((line) => line.startsWith('Account: another')), false);
   const from = lines.findIndex((line) => line.includes('senza controllo'));
-  assert.deepEqual([lines[from + 2], lines[from + 5], lines[from + 6]], ['    “t0”', '    “t3”', '    e altri: 4']);
+  assert.deepEqual([lines[from + 2], lines[from + 5], lines[from + 6]], ['    «t0»', '    «t3»', '    e altri: 4']);
   assert.ok(lines.length <= 20);
 });
 
