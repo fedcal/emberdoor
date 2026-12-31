@@ -1,7 +1,7 @@
 {
   "_comment": "Names that never enter the graph. excludedDirs are counted as builtin-excluded; stateMachinery is the part of the state folder that is skipped without being counted, with .git. A sensitive file is never opened and its name is never printed.",
   "excludedDirs": ["node_modules", ".venv", "__pycache__", ".claude/worktrees"],
-  "stateMachinery": ["graph", "scratch", "metrics", "blackboard"],
+  "stateMachinery": ["graph", "scratch", "metrics", "blackboard", "config.local.json"],
   "sensitiveDirs": [".ssh", ".aws", ".gnupg", ".azure", ".kube", ".docker", "secrets", "secret"],
   "sensitiveNames": [
     ".env", ".env.*", ".envrc", "*.pem", "*.key", "*.p12", "*.pfx", "*.keystore", "*.jks",

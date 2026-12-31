@@ -10,16 +10,24 @@ import { project, graph } from './helpers.mjs';
 
 const PLUGIN = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
 const SCRIPT = path.join(PLUGIN, 'scripts', 'graph.mjs');
-/** Reserved for the capabilities of M109 that send something, each with its own consent. */
+/** The capabilities that send something, each with its own consent (outward.test.mjs). */
 const OUTWARD = path.join(PLUGIN, 'lib', 'outward');
 const NETWORK = /(?:from|import|import\(|require\()\s*['"](?:node:)?(?:http2?|https|net|tls|dgram|dns|undici|inspector)(?:\/[a-z]+)?['"]|\bfetch\s*\(|\bWebSocket\b|\bEventSource\b/;
 
 const sources = () => ['lib', 'scripts'].flatMap((d) => fs.readdirSync(path.join(PLUGIN, d), { recursive: true }).map((f) => path.join(PLUGIN, d, String(f)))).filter((f) => f.endsWith('.mjs'));
 
-test('no source names a network module, and the folder for consented sending is empty', () => {
-  assert.ok(sources().length > 10);
-  for (const f of sources()) assert.doesNotMatch(fs.readFileSync(f, 'utf8'), NETWORK, f);
-  assert.equal(fs.existsSync(OUTWARD) ? fs.readdirSync(OUTWARD).length : 0, 0);
+test('no source outside lib/outward names a network module or loads that folder before it is asked to', () => {
+  const inside = (f) => f.startsWith(OUTWARD + path.sep);
+  assert.ok(sources().filter((f) => !inside(f)).length > 10);
+  for (const f of sources().filter((x) => !inside(x))) {
+    const text = fs.readFileSync(f, 'utf8');
+    assert.doesNotMatch(text, NETWORK, f);
+    assert.doesNotMatch(text, /^(?:import|export)\b[^\n]*outward\//m, f);
+  }
+  const network = sources().filter((f) => inside(f) && NETWORK.test(fs.readFileSync(f, 'utf8')));
+  assert.deepEqual(network.map((f) => path.basename(f)), ['net.mjs'], 'one file opens every connection');
+  const senders = sources().filter((f) => inside(f) && /\b(?:request|connect|spawnSync)\(/.test(fs.readFileSync(f, 'utf8')) && !f.endsWith('net.mjs'));
+  for (const f of senders) assert.match(fs.readFileSync(f, 'utf8'), /await authorise\(/, f);
   for (const bad of ["import http from 'node:http'", "await import('dns/promises')", 'fetch (url)']) assert.match(bad, NETWORK);
 });
 

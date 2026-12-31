@@ -17,7 +17,7 @@ import { changes, freshness } from './fresh.mjs';
 import { answer } from './answer.mjs';
 import { concerning, searchNames } from './concerns.mjs';
 import { clean } from './query.mjs';
-import { record } from './metrics.mjs';
+import { logQuery, queryLog, record } from './metrics.mjs';
 import { hasState } from './state-folders.mjs';
 import { MORE, runMore } from './more.mjs';
 
@@ -210,6 +210,12 @@ function status(root, settings, out) {
   return s.fresh ? 0 : 1;
 }
 
+/** For `emberdoor doctor`: whether questions are logged, and where. */
+export function logLine(root) {
+  const { on, where } = queryLog(root);
+  return on ? `query log: ON, in ${where}` : `query log: off. If you turn it on (graph.queryLog), it is ${where}`;
+}
+
 /**
  * For `emberdoor doctor`, from the stamp of the last build and not from the tree: `{ state, why, hint }` with state
  * 'absent', 'unchanged' (size and time of the files it lists, and the settings; not files added since), 'stale', 'unknown' (no stamp of this machine) or
@@ -268,6 +274,7 @@ function ask(root, settings, command, o, out) {
   const places = (files, uses) => concerning(files, { graph, uses, open: state.fresh ? state.open : [], unopened: state.unopened, each: (f) => scan(root, settings, f), check: deadline(settings.deadlineSeconds) });
   const result = answer(graph, command, texts, { places, search: searchCommand(graph, root), maybe: possibleOnes(state, o), budget: o.budget ?? settings.queryBudget, depth: o.depth ?? settings.queryDepth, dangling: state.fresh ? state.dangling : [] });
   record(root, 'graph_lookup', { results: result.lines.length });
+  logQuery(root, command, texts, result);
   if (o.json) out(printable(JSON.stringify({ fresh: state.fresh, code: result.code, results: result.results ?? [], possible: result.possible ?? [], messages: [...(o.budget ? ['note: --budget does not shorten --json'] : []), ...(result.results ? (result.notes ?? []) : result.lines)] })));
   else [...(state.fresh ? [] : ['STALE', 'from the stored graph, which was not verified against the tree']), ...result.lines].forEach((l) => out(l));
   return result.code;

@@ -10,7 +10,16 @@
 import { shown } from './write-rules.mjs';
 import { pluginModule } from './plugin-commands.mjs';
 
-export async function graphCheck(root, { load = pluginModule } = {}) {
+export async function graphCheck(root, options = {}) {
+  let found;
+  const { load = pluginModule } = options;
+  const lines = await stateLine(root, { load: async (what) => { found = await load(what); return found; } });
+  // Whether the questions are logged is said whenever the state is, and always when a person chose the plugin.
+  const log = !found?.reason && (lines.length || found?.chosen) ? found?.module.logLine?.(root) : undefined;
+  return log ? [...lines, { status: 'note', label: `project graph ${log}` }] : lines;
+}
+
+async function stateLine(root, { load }) {
   let found;
   let now;
   try {
