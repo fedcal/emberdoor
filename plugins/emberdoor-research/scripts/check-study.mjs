@@ -11,11 +11,11 @@
  * line and never printed. It does not know a name that is in no such column, or an answer told in other words: it says
  * what it looked for, never that a participant is safe. Exit 0: none of that was found. 1: something was. 2: could not measure.
  */
-import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 
 import { parseCsv } from '../lib/csv.mjs';
+import { runGit } from '../lib/safe-git.mjs';
 import { stateBase } from '../lib/state-folders.mjs';
 
 const USAGE = 'usage: check-study.mjs --study <row id> [--answers <file>]... [--report <file>]... [--root <project>]';
@@ -47,11 +47,19 @@ function rowsOf(root, id) {
   return doc.rows;
 }
 
+/** The folders from `dir` up to the root of the disk. */
+const upwards = (dir) => (path.dirname(dir) === dir ? [dir] : [dir, ...upwards(path.dirname(dir))]);
+
 /** Is the file kept by git? null when git cannot say. */
 function tracked(file) {
-  const r = spawnSync('git', ['ls-files', '--error-unmatch', '--', path.basename(file)], { cwd: path.dirname(file), encoding: 'utf8', timeout: 20_000, env: { ...process.env, LC_ALL: 'C' } });
-  if (r.status === 0) return true;
-  return r.status === 1 || /not a git repository/.test(r.stderr ?? '') ? false : null;
+  const dir = path.dirname(file);
+  try {
+    runGit(dir, ['--literal-pathspecs', 'ls-files', '--error-unmatch', '--', path.basename(file)], { timeoutMs: 20_000 });
+    return true;
+  } catch (err) {
+    if (err.status === 1) return false; // a repository that does not know the file
+    try { return upwards(fs.realpathSync(dir)).some((d) => fs.existsSync(path.join(d, '.git'))) ? null : false; } catch { return null; }
+  }
 }
 
 /** What the answers file holds: the answers, and who gave them when a column says so. */

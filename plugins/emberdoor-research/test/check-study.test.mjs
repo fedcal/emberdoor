@@ -65,6 +65,30 @@ test('raw answers that git keeps are a finding; the same file outside git is not
   assert.match(r.text, /git keeps the raw answers/);
 });
 
+test('a project that names a program in its git settings does not get it started, and an environment that names another repository changes nothing', (t) => {
+  const start = () => {
+    const dir = project(ten, { 'raw/answers.csv': ANSWERS });
+    const git = (...args) => spawnSync('git', args, { cwd: dir, encoding: 'utf8', timeout: 20_000 });
+    git('init', '-q');
+    git('add', '-f', 'raw/answers.csv');
+    const program = path.join(dir, 'program.sh');
+    fs.writeFileSync(program, `#!/bin/sh\ntouch "${dir}/ran"\n`, { mode: 0o755 });
+    git('config', 'core.fsmonitor', program);
+    return { dir, git, ran: () => fs.existsSync(path.join(dir, 'ran')) };
+  };
+  const control = start();
+  control.git('ls-files', '--error-unmatch', '--', 'raw/answers.csv');
+  if (!control.ran()) return t.skip('this git does not start it');
+  const p = start();
+  process.env.GIT_DIR = path.join(folder({}), '.git');
+  try {
+    const r = run('check-study', p.dir, '--study', 'st-1', '--answers', 'raw/answers.csv');
+    assert.equal(r.code, 1, r.text);
+    assert.match(r.text, /git keeps the raw answers/);
+  } finally { delete process.env.GIT_DIR; }
+  assert.equal(p.ran(), false);
+});
+
 test('an answer copied into a report is found over line breaks, and never printed', () => {
   const dir = project(ten, { 'raw/answers.csv': ANSWERS, 'good.md': 'Two of ten people could not pay.\n', 'bad.md': '# Report\n\nOne said: "my sister in\nBari, who is ill, could not pay".\n' });
   const go = (report) => run('check-study', dir, '--study', 'st-1', '--answers', 'raw/answers.csv', '--report', report);
