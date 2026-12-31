@@ -22,6 +22,9 @@ they had at the time, and ask what made the wrong action look right.
 the mistake easy, the alert that did not fire, the runbook that was wrong, the guardrail that
 did not exist.
 
+Where the documents of the project are reStructuredText, write the document as a Markdown draft and put it in place
+with `doc-write.mjs` of the `docs-site` skill (`emberdoor-research`). Without that plugin, say that it is in Markdown.
+
 ## When to run one
 
 | Trigger | Mandatory |

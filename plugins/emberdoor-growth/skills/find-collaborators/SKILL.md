@@ -33,6 +33,9 @@ for `access`. Passing it does not skip Step 1 — it is a hypothesis the evidenc
 `--trial` enters at Step 8 for a candidate whose Steps 1–7 are already in the document; it still
 refuses to run if the gap statement or the non-negotiables are missing.
 
+Where the documents of the project are reStructuredText, write the document as a Markdown draft and put it in place
+with `doc-write.mjs` of the `docs-site` skill (`emberdoor-research`). Without that plugin, say that it is in Markdown.
+
 ## When not to use this
 
 - **You want strangers to arrive at the project all at once** → `plan-launch`. Broadcast and

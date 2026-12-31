@@ -19,6 +19,9 @@ If you are still deciding, you are not ready for this skill. Go back to `solutio
 (or `integration-architect`, or `domain-modeler`) and finish the option scoring first. This
 skill records a decision; it does not make one.
 
+Where the documents of the project are reStructuredText, write the document as a Markdown draft and put it in place
+with `doc-write.mjs` of the `docs-site` skill (`emberdoor-research`). Without that plugin, say that it is in Markdown.
+
 ## When to write one
 
 Write an ADR when **any** of these is true:

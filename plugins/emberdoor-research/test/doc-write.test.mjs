@@ -1,0 +1,147 @@
+/** A document that a skill writes takes the format of its scope (ROADMAP M138, REQ-ADOPT-024). */
+import { test, after, describe } from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import { execFileSync, spawnSync } from 'node:child_process';
+import { fileURLToPath } from 'node:url';
+import { attempt, CONVERTERS, lossOf } from '../skills/docs-site/scripts/lib/doc-convert.mjs';
+import { toRst } from '../skills/docs-site/scripts/lib/doc-to-rst.mjs';
+
+const PLUGINS = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
+const INVENTORY = path.join(PLUGINS, 'emberdoor-core', 'bin', 'emberdoor.mjs');
+const SCRIPT = path.join(PLUGINS, 'emberdoor-research', 'skills', 'docs-site', 'scripts', 'doc-write.mjs');
+const made = [];
+after(() => made.forEach((d) => fs.rmSync(d, { recursive: true, force: true })));
+const tmp = () => { const d = fs.mkdtempSync(path.join(os.tmpdir(), 'doc-write-')); made.push(d); return d; };
+const HOME = tmp();
+const ENV = {
+  ...Object.fromEntries(Object.entries(process.env).filter(([k]) => !/^(GIT_|CLAUDE_|EMBERDOOR_)/i.test(k))),
+  HOME, USERPROFILE: HOME, GIT_CONFIG_NOSYSTEM: '1', GIT_CONFIG_GLOBAL: path.join(HOME, 'none'),
+  GIT_AUTHOR_NAME: 'a', GIT_AUTHOR_EMAIL: 'a@example.invalid', GIT_COMMITTER_NAME: 'a', GIT_COMMITTER_EMAIL: 'a@example.invalid',
+};
+const node = (root, args, input) => {
+  const r = spawnSync(process.execPath, args, { cwd: root, env: { ...ENV, EMBERDOOR_PROJECT_DIR: root }, encoding: 'utf8', timeout: 60_000, input });
+  return { code: r.status, all: r.stdout + r.stderr };
+};
+const write = (root, rel, text) => { fs.mkdirSync(path.dirname(path.join(root, rel)), { recursive: true }); fs.writeFileSync(path.join(root, rel), text); };
+const read = (root, rel) => fs.readFileSync(path.join(root, rel), 'utf8');
+function project(files, documents = {}) {
+  const root = tmp();
+  for (const [rel, text] of Object.entries({ '.emberdoor/config.json': JSON.stringify({ research: { documents } }), '.gitignore': '.emberdoor/inventory/\nout/\n', ...files })) write(root, rel, text);
+  for (const args of [['init', '-q'], ['add', '-A'], ['commit', '-qm', 'one']]) execFileSync('git', ['-C', root, ...args], { env: ENV });
+  assert.equal(node(root, [INVENTORY, 'inventory', 'build']).code, 0);
+  return root;
+}
+const put = (root, draft, to, ...more) => node(root, [SCRIPT, '-', '--to', to, ...more], draft);
+const RST = { 'docs/conf.py': "extensions = []\nsource_suffix = '.rst'\n", 'docs/index.rst': 'Home\n====\n', 'README.md': '# R\n' };
+
+/** The text of a worked example that a skill gives, after its introduction. */
+const ADR = () => {
+  const text = fs.readFileSync(path.join(PLUGINS, 'emberdoor-dev', 'skills', 'write-adr', 'references', 'example.md'), 'utf8');
+  const from = text.indexOf('# 0007.');
+  return `${text.slice(from, text.indexOf('\n---\n', from)).trim()}\n`;
+};
+const back = (rst) => attempt(() => CONVERTERS.restructuredtext(rst));
+
+describe('REQ-ADOPT-024: a new document is written in the format of its scope', () => {
+  test('in a scope of reStructuredText the decision that write-adr writes is reStructuredText, and comes back whole', () => {
+    const root = project(RST);
+    const done = put(root, ADR(), 'docs/adr/0007-outbox.md');
+    assert.equal(done.code, 0, done.all);
+    assert.match(done.all, /written docs\/adr\/0007-outbox\.rst \(restructuredtext; step: declaration; docs\/conf\.py declares restructuredtext\)/);
+    assert.equal(fs.existsSync(path.join(root, 'docs/adr/0007-outbox.md')), false);
+    const rst = read(root, 'docs/adr/0007-outbox.rst');
+    assert.match(rst, /^0007\. Publish order events through a transactional outbox\n=+\n/);
+    const { text, consumed } = back(rst);
+    assert.equal(text, ADR().replace(/^\|[-: |]+\|$/gm, (row) => `|${'---|'.repeat(row.split('|').length - 2)}`));
+    assert.equal(lossOf(rst, { text, consumed }, 'restructuredtext'), null);
+  });
+
+  test('in a scope of Markdown the draft is written as it is', () => {
+    const root = project(RST);
+    const done = put(root, '# A\n\n> quoted\n', 'notes/a.md');
+    assert.equal(done.code, 0, done.all);
+    assert.equal(read(root, 'notes/a.md'), '# A\n\n> quoted\n');
+  });
+
+  test('a scope with no document yet is known by its setting', () => {
+    const root = project({ 'README.md': '# R\n' }, { scopes: { handbook: 'restructuredtext' } });
+    assert.equal(put(root, '# A\n', 'handbook/a').code, 0);
+    assert.equal(read(root, 'handbook/a.rst'), 'A\n====\n');
+  });
+
+  test('what cannot be written without loss is named with its line, and nothing is written', () => {
+    const root = project(RST);
+    const r = put(root, '# A\n\ntext\n\n- a\n  - b\n', 'docs/a.md');
+    assert.equal(r.code, 1, r.all);
+    assert.match(r.all, /a nested list at line 6/);
+    assert.equal(fs.existsSync(path.join(root, 'docs/a.rst')), false);
+  });
+
+  test('a format Emberdoor cannot write is said, not replaced by Markdown', () => {
+    const root = project({ 'README.md': '# R\n' }, { scopes: { docs: 'asciidoc' } });
+    const r = put(root, '# A\n', 'docs/a.md');
+    assert.equal(r.code, 1, r.all);
+    assert.match(r.all, /no writer for asciidoc/);
+  });
+
+  test('exit 2: a file already there, a path outside, an ignored path, a link, a draft that is missing, no inventory', () => {
+    const root = project(RST);
+    fs.symlinkSync(tmp(), path.join(root, 'docs', 'away'));
+    for (const [to, why] of [['docs/index.md', /already exists/], ['../x.md', /inside the project/], ['/x.md', /inside the project/], ['out/x.md', /git ignores/], ['docs/away/x.md', /is a link/]]) {
+      const r = put(root, '# A\n', to);
+      assert.equal(r.code, 2, `${to} ${r.all}`);
+      assert.match(r.all, why);
+    }
+    assert.equal(node(root, [SCRIPT, 'missing.md', '--to', 'docs/x.md']).code, 2);
+    assert.equal(node(root, [SCRIPT]).code, 2);
+    const bare = tmp();
+    assert.match(put(bare, '# A\n', 'a.md').all, /there is no inventory/);
+  });
+});
+
+test('REQ-ADOPT-024: every skill that writes a document of the project says how it takes the format of the project', () => {
+  const skills = fs.readdirSync(PLUGINS).flatMap((p) => { const dir = path.join(PLUGINS, p, 'skills'); return fs.existsSync(dir) ? fs.readdirSync(dir).map((s) => path.join(dir, s, 'SKILL.md')) : []; }).filter((f) => fs.existsSync(f));
+  const writers = skills.filter((f) => /^\s+emberdoor\.io:.*> .*\bdocs\//m.test(fs.readFileSync(f, 'utf8')));
+  assert.ok(writers.length >= 17, `${writers.length}`);
+  assert.deepEqual(writers.filter((f) => !fs.readFileSync(f, 'utf8').includes('doc-write.mjs')).map((f) => path.relative(PLUGINS, f)), []);
+});
+
+describe('Markdown to reStructuredText, one construct at a time', () => {
+  const PAIRS = [
+    ['# A\n\n## B\n\n# C\n', 'A\n====\n\nB\n----\n\nC\n====\n'],
+    ['a `b_c`, **d** and *e*\nf\n', 'a ``b_c``, **d** and *e*\nf\n'],
+    ['see [the b](b.rst#x).\n', 'see `the b <b.rst#x>`__.\n'],
+    ['- a\n- b\n  c\n\n1. d\n2. e\n', '- a\n- b\n  c\n\n1. d\n2. e\n'],
+    ['- [ ] a\n- [x] b\n', '- [ ] a\n- [x] b\n'],
+    ['```sh\nls -a\n\n  x\n```\n', '.. code-block:: sh\n\n   ls -a\n\n     x\n'],
+    ['```\nx\n```\n', '::\n\n   x\n'],
+    ['![A cat](a.png)\n', '.. image:: a.png\n   :alt: A cat\n'],
+    ['---\nid: R-1\ntags: [a, b]\nowner:\n---\n\n# A\n', ':id: R-1\n:tags: [a, b]\n:owner:\n\nA\n====\n'],
+    ['<!-- to do\nlater -->\n\na < 5\n', '.. to do\n   later\n\na < 5\n'],
+    ['a\n\n> b\n> c\n>\n> d\n\n---\n\ne\n', 'a\n\n   b\n   c\n\n   d\n\n----\n\ne\n'],
+    ['| a | `b` |\n|---|---|\n| > 1 | **2** |\n', '.. list-table::\n   :header-rows: 1\n\n   * - a\n     - ``b``\n   * - > 1\n     - **2**\n'],
+  ];
+  for (const [md, rst] of PAIRS) {
+    test(JSON.stringify(md), () => {
+      assert.equal(toRst(md).text, rst);
+      assert.equal(back(rst).text, md);
+    });
+  }
+
+  test('what reStructuredText reads as something else is refused, never written', () => {
+    for (const [md, what, line] of [
+      ['## A\n', /first heading/, 1], ['- a\n\n> b\n', /right after a list/, 3], ['> - b\n', /more than paragraphs/, 1], ['<!-- a -- b -->\n', /comment/, 1], ['---\na:\n  - b\n---\n', /front matter/, 3], ['a\n\n---\n', /at the end/, 3], ['# A\n\n### B\n', /skips a level/, 3],
+      ['- a\n  - b\n', /nested list/, 2], ['a_ b\n', /`_`/, 1], ['a `b`c\n', /beside/, 1], ['a\\*b\n', /\\/, 1], ['**a `b`**\n', /beside/, 1], ['see [`b`](c)\n', /inside/, 1],
+      ['a::\n', /`::`/, 1], ['```js title=x\na\n```\n', /first line of a code block/, 1], ['```\n  a\n```\n', /indented/, 1], ['```\n```\n', /empty/, 1], ['a |b| c\n', /\|/, 1], ['.. a\n', /starts like/, 1],
+      ['| a |\n|---|\n| - b |\n', /starts like/, 3], ['a\tb\n', /tab/, 1], ['1) a\n', /numbered/, 1], ['a ![x](y) b\n', /image/, 1], ['```\nopen\n', /not closed/, 1],
+    ]) {
+      const got = attempt(() => toRst(md)).outside;
+      assert.ok(got, `${JSON.stringify(md)} was written`);
+      assert.match(got.construct, what, md);
+      assert.equal(got.line, line, md);
+    }
+  });
+});

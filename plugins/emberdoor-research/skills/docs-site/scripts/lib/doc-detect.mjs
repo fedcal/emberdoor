@@ -107,7 +107,7 @@ function declarations(root, entries) {
 
 const within = (rel, scope) => scope === '.' || rel.startsWith(`${scope}/`);
 
-/** `{ documents, scopes, conflicts }`. Each document has its format, evidence, scope and protection. */
+/** `{ documents, scopes, conflicts, targetFor }`. Each document has its format, evidence, scope and protection. */
 export function detect(root, inventory, settings) {
   const declared = declarations(root, inventory.entries);
   const names = [...new Set([...declared.map((d) => d.scope), ...Object.keys(settings.scopes), '.'])].sort((a, b) => b.length - a.length);
@@ -125,7 +125,14 @@ export function detect(root, inventory, settings) {
     }
     return [scope, targetOf(scope, documents, mine[0], settings)];
   }));
-  return { documents, scopes, conflicts };
+  /** The target of a path no document has yet; its scope may have no document either. */
+  const targetFor = (rel) => {
+    const scope = names.find((s) => within(rel, s));
+    const mine = declared.filter((d) => d.scope === scope);
+    if (scopes.has(scope) || new Set(mine.map((d) => d.format)).size < 2) return scopes.get(scope) ?? targetOf(scope, documents, mine[0], settings);
+    return { format: null, step: 'declarations disagree', evidence: mine.map((d) => `${d.by} declares ${d.format}`).join('; ') };
+  };
+  return { documents, scopes, conflicts, targetFor };
 }
 
 /** The first of four steps that gives an answer: setting, declaration, majority, Markdown. */

@@ -7,7 +7,7 @@ export const outside = (construct, i) => { throw new Outside(construct, i + 1); 
 export const wordsIn = (text) => text.match(/[\p{L}\p{N}]+/gu) ?? [];
 
 /** What Markdown would read as markup, in text that no construct took. */
-const MARKDOWN_MARKS = /`|<|\[|\]|\||\\|\*|~~|&#?\w+;|__|\{[A-Za-z][\w-]*\}|(?<=[\p{L}\p{N}])_(?![\p{L}\p{N}_])/u;
+const MARKDOWN_MARKS = /`|<(?![\s=\d])|\[|\]|\||\\|\*|~~|&#?\w+;|__|\{[A-Za-z][\w-]*\}|(?<=[\p{L}\p{N}])_(?![\p{L}\p{N}_])/u;
 
 /**
  * One line of running text. `rules` are the inline rows of a construct table: each takes what its

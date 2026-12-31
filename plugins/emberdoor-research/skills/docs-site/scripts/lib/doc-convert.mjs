@@ -108,8 +108,8 @@ function inlineCode(text, format) {
 }
 
 /** The words a converter may call markup, and how a line that holds them looks. */
-const MARKUP_WORDS = new Set(['code', 'block', 'sourcecode', 'image', 'alt', 'source', 'TITLE', 'BEGIN', 'SRC', 'END', 'link', 'syntaxhighlight', 'pre', 'lang']);
-const MARKUP_LINE = /^\s*(\.\. |:alt:|\[source|#\+|<\/?(syntaxhighlight|pre)|image::)|link:/;
+const MARKUP_WORDS = new Set(['code', 'block', 'sourcecode', 'image', 'alt', 'source', 'TITLE', 'BEGIN', 'SRC', 'END', 'link', 'syntaxhighlight', 'pre', 'lang', 'list', 'table', 'header', 'rows', '1']);
+const MARKUP_LINE = /^\s*(\.\. |:alt:|:header-rows:|\[source|#\+|<\/?(syntaxhighlight|pre)|image::)|link:/;
 
 /** `\r\n`, `\n`, or null when a text has both or a carriage return alone. */
 export function lineEnds(text) {

@@ -1,0 +1,95 @@
+---
+title: Porta i documenti esistenti a un solo formato
+description: Elenca i documenti di un progetto, guarda che cosa cambierebbe una conversione, applicala e scrivi i nuovi documenti nello stesso formato.
+sidebar:
+  order: 6
+last_reviewed: "2026-12-31"
+---
+
+Usa questa pagina quando un progetto ha documenti in più formati, o con nomi e cartelle senza una regola. Servono
+Node.js 22 o successivo, il plugin `emberdoor-research` e un [inventario](/it/how-to/inventory-a-repository/). Non viene
+installato nulla, non viene chiamato alcun modello e non viene eseguito nulla del progetto.
+
+Lo script è nella skill `docs-site`. Chiedi a Claude Code di usare quella skill, oppure eseguilo tu dalla sua cartella.
+
+## Prima guarda
+
+```bash
+emberdoor inventory build
+node scripts/doc-normalise.mjs detect
+node scripts/doc-normalise.mjs plan
+```
+
+`detect` elenca ogni documento, il suo formato e il perché. `plan` mostra ogni modifica riga per riga e non cambia alcun
+documento. Un progetto tiene il proprio formato, se non ne imposti un altro.
+
+## Di' che cosa vuoi
+
+In `.emberdoor/config.json`; ogni chiave è facoltativa e, se manca, non cambia nulla di quel tipo:
+
+```json
+{ "research": { "documents": {
+  "format": "markdown",
+  "names": "kebab-case",
+  "layout": { "docs/adr-*.md": "docs/adr" },
+  "frontMatter": ["title", "owner"],
+  "never": ["docs/legal/**"]
+} } }
+```
+
+| Chiave | Che cosa fa |
+|---|---|
+| `format` | Il formato di arrivo: i documenti in reStructuredText, AsciiDoc, HTML, Org e MediaWiki diventano Markdown |
+| `names` | Nomi dei file in `kebab-case` o `snake_case`. Le cartelle tengono il loro nome |
+| `layout` | La cartella per i documenti che corrispondono a un modello di percorso. Decide il primo modello che corrisponde |
+| `frontMatter` | Le chiavi che ogni documento ha. Quella che manca viene aggiunta |
+| `never` | I documenti che nessuno tocca |
+
+Una chiave aggiunta non ha valore, perché nessuno l'ha dato. L'unica eccezione è `title`, quando il documento ha un solo
+titolo di primo livello, in parole semplici. Il piano nomina ogni chiave aggiunta.
+
+## Applica
+
+```bash
+node scripts/doc-normalise.mjs apply
+```
+
+Scrive ciò che l'ultimo piano ha mostrato e non crea alcun commit. Si rifiuta quando un documento non è nel commit o è
+cambiato dopo il piano. I link tra i documenti, e i percorsi in file come `mkdocs.yml`, `sidebars.js` o `package.json`,
+cambiano nella stessa esecuzione. `.emberdoor/moved-documents.json` conserva il vecchio e il nuovo percorso di ogni
+documento: usalo per i reindirizzamenti del tuo sito.
+
+| Uscita | Significato |
+|---|---|
+| 0 | Fatto, oppure nulla da cambiare |
+| 1 | Un documento non si può convertire, o avrebbe perso qualcosa. È indicato per nome |
+| 2 | Manca l'inventario o il piano, due dichiarazioni sono in contrasto, o qualcosa lo impedisce |
+
+## Perché un documento resta dov'è
+
+- **Viene trovato per nome**, come `README.md`, `index.md` o `CONTRIBUTING.md`.
+- **Qualcosa lo nomina ancora** dopo l'esecuzione: una frase, uno script, un indirizzo del sito. Il piano dice dove.
+  Cambia quel punto ed esegui di nuovo.
+- **Contiene un link o un import che funziona solo dalla sua cartella**, come `<img src="img/a.png">`.
+- **Due documenti prenderebbero lo stesso nome.**
+- **Cambiano solo le maiuscole del nome** e il tuo disco non distingue i due. Usa `git mv`.
+
+## Documenti nuovi
+
+Le skill che scrivono un documento lo mettono al suo posto con `doc-write.mjs`:
+
+```bash
+node scripts/doc-write.mjs draft.md --to docs/adr/0007-outbox
+```
+
+La bozza è in Markdown. Dove il progetto usa reStructuredText, il risultato è un file `.rst`. Prima di scriverlo, lo
+script lo rilegge: ogni parola, link e blocco di codice deve esserci. Ciò che non si può scrivere senza perdite è
+indicato con la sua riga, e non viene scritto nulla. Non c'è uno strumento che scriva AsciiDoc.
+
+## Limiti
+
+- Sono rinominati o spostati solo i documenti che dopo l'esecuzione sono in Markdown.
+- Il controllo confronta parole, link, codice e celle delle tabelle. L'aspetto di una pagina lo devi guardare tu.
+  L'allineamento delle colonne non si conserva in reStructuredText.
+- Il reStructuredText convertito è stato letto dal convertitore di Emberdoor, non da Sphinx o docutils.
+- Una skill è un'istruzione per un modello. Non è stato misurato se un modello la segue.

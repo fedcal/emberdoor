@@ -70,6 +70,9 @@ The quadrant is not a label; it dictates the page's grammar.
 Mixing shapes is the most common structural defect. If while writing you find yourself
 explaining inside a how-to, cut the explanation into its own page and link to it.
 
+Where the documents of the project are reStructuredText, write a Markdown draft and put it in place with
+`doc-write.mjs` of the `docs-site` skill.
+
 ## 2. House style
 
 **Titles and headings**

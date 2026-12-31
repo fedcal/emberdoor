@@ -46,6 +46,9 @@ heavier than the rest of `emberdoor-growth`: this run informs a capital-structur
 undone cheaply, and most of its work is adversarial checking of the caller's own claims against the
 repository.
 
+Where the documents of the project are reStructuredText, write the document as a Markdown draft and put it in place
+with `doc-write.mjs` of the `docs-site` skill (`emberdoor-research`). Without that plugin, say that it is in Markdown.
+
 ## When not to use this
 
 - **The money question is really a numbers question.** Break-even, runway, unit economics, NPV/IRR,

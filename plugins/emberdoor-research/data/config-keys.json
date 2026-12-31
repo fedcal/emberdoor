@@ -12,9 +12,10 @@
     "documents": {
       "type": "object",
       "readBy": [
-        "skills/docs-site/scripts/doc-normalise.mjs"
+        "skills/docs-site/scripts/doc-normalise.mjs",
+        "skills/docs-site/scripts/doc-write.mjs"
       ],
-      "description": "{ \"format\": \"markdown\", \"headings\": \"atx\", \"scopes\": {}, \"never\": [] }: the target format of existing documents and the ones never to touch. Without it the project keeps its own format."
+      "description": "{ \"format\": \"markdown\", \"headings\": \"atx\", \"scopes\": {}, \"never\": [], \"names\": \"kebab-case\", \"layout\": { \"docs/adr-*.md\": \"docs/adr\" }, \"frontMatter\": [\"title\"] }: the target format of existing documents, the ones never to touch, the style of file names (kebab-case or snake_case), the folder for each pattern of paths, and the keys every document has. Without it the project keeps its own format, names and folders."
     },
     "insights": {
       "type": "object",

@@ -20,6 +20,9 @@ Every number in the output comes from a command run during this session. Nothing
 conversation, from a standup, or from what was true last week. Where data cannot be read, the
 report says **unavailable** — it never says "on track" by default.
 
+Where the documents of the project are reStructuredText, write the document as a Markdown draft and put it in place
+with `doc-write.mjs` of the `docs-site` skill (`emberdoor-research`). Without that plugin, say that it is in Markdown.
+
 ## Step 1 — Establish the baseline
 
 ```bash

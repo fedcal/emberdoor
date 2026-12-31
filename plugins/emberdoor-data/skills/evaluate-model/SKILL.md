@@ -24,6 +24,9 @@ sceptic can use to decide whether to ship, and that names its own blind spots.
 Run this after `train-model` has already produced a baseline-comparison verdict; this skill goes
 deeper than that gate — calibration, subgroups, error analysis, and the limits of the numbers.
 
+Where the documents of the project are reStructuredText, write the document as a Markdown draft and put it in place
+with `doc-write.mjs` of the `docs-site` skill (`emberdoor-research`). Without that plugin, say that it is in Markdown.
+
 ## When not to use this
 
 - **No baseline comparison exists yet** → `train-model` step 6 first; evaluating a model in

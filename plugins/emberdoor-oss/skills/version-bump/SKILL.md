@@ -20,6 +20,9 @@ the disagreement with what the commits claimed, so commit hygiene improves next 
 **Rule:** if you cannot demonstrate a change is non-breaking — with a test, a type check, or a
 diff of the public surface — classify it as breaking. Over-bumping costs one integer.
 
+Where the documents of the project are reStructuredText, write the document as a Markdown draft and put it in place
+with `doc-write.mjs` of the `docs-site` skill (`emberdoor-research`). Without that plugin, say that it is in Markdown.
+
 ## Step 1 — Establish the baseline
 
 ```bash

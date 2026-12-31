@@ -24,6 +24,9 @@ months and a verdict they can act on without re-running anything.
 The order below matters: leakage found in step 7 routinely overturns conclusions drawn in steps
 3–6, and the honest verdict in step 8 is worthless if it is written before the leakage check.
 
+Where the documents of the project are reStructuredText, write the document as a Markdown draft and put it in place
+with `doc-write.mjs` of the `docs-site` skill (`emberdoor-research`). Without that plugin, say that it is in Markdown.
+
 ## When not to use this
 
 - **The profile already exists and the extract is unchanged** (same hash, same row count) —

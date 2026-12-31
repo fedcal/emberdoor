@@ -217,6 +217,9 @@ describe('REQ-ADOPT-015 and -016: the list of constructs', () => {
     section: ['===\nA b\n===\n', '# A b\n'], paragraph: ['one two\nthree\n', 'one two\nthree\n'], 'bullet-list': ['* a\n* b\n', '* a\n* b\n'],
     'numbered-list': ['1. a\n2. b\n', '1. a\n2. b\n'], 'literal-block': ['::\n\n  x\n', '```\nx\n```\n'], 'code-directive': ['.. code:: sh\n\n   ls\n', '```sh\nls\n```\n'],
     image: ['.. image:: a.png\n', '![](a.png)\n'], emphasis: ['*a* and **b**\n', '*a* and **b**\n'], 'inline-literal': ['``a_b*``\n', '`a_b*`\n'],
+    metadata: [':id: R-1\n:owner:\n\nA\n====\n', '---\nid: R-1\nowner:\n---\n\n# A\n'], comment: ['.. to do\n   later\n\na\n', '<!-- to do\nlater -->\n\na\n'],
+    'block-quote': ['a\n\n   b\n\n   c\n', 'a\n\n> b\n>\n> c\n'], transition: ['a\n\n----\n\nb\n', 'a\n\n---\n\nb\n'],
+    'task-item': ['- [ ] a\n', '- [ ] a\n'], 'list-table': ['.. list-table::\n   :header-rows: 1\n\n   * - a\n     - b\n   * - c\n     -\n', '| a | b |\n|---|---|\n| c | |\n'],
     'external-link': ['`a <https://e.invalid>`_\n', '[a](https://e.invalid)\n'],
   };
   test('each construct of the table has a fixture, and the published page is the table', () => {

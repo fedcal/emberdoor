@@ -20,6 +20,9 @@ on-call engineer will believe.
 Two positions held throughout: **100% is the wrong target**, and **an SLO with no consequence is
 decoration**.
 
+Where the documents of the project are reStructuredText, write the document as a Markdown draft and put it in place
+with `doc-write.mjs` of the `docs-site` skill (`emberdoor-research`). Without that plugin, say that it is in Markdown.
+
 ## When not to use this
 
 - The component has no user journey depending on it → an SLO on it will not tell you whether

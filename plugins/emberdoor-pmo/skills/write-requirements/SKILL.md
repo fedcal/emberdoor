@@ -21,6 +21,9 @@ stand in for numbers.
 `--check-only` runs the ambiguity checklist over existing requirements and reports, without
 authoring anything.
 
+Where the documents of the project are reStructuredText, write the document as a Markdown draft and put it in place
+with `doc-write.mjs` of the `docs-site` skill (`emberdoor-research`). Without that plugin, say that it is in Markdown.
+
 ## Step 0 — Read what already exists
 
 ```bash

@@ -47,6 +47,9 @@ cannot lag the file. All plugins and the marketplace move in lockstep: one relea
   an apply step convert documents without losing words or links, and `emberdoor platform` records what a new
   version of a platform changes for the project. `emberdoor inventory facts` checks that each fact read from the code
   names a file and a line that exist. A runbook gives the five steps for a project that does not use the command.
+  When the project asks for it, documents are also renamed, moved and given their missing keys, with the links and the
+  site files that name them. In a project of reStructuredText the skills write their documents in it. reStructuredText
+  tables, quotes, comments and field lists are converted too.
 - **Design and craft checks (M146 to M151)** in `emberdoor-dev`: colours and logo variants, visual style recipes,
   small screens and targets, reuse of what exists, pattern choice and usability review. Listing the colours of a
   project exits 2 whenever a file that can draw was not read whole, so expect 2 on an application. Translation files

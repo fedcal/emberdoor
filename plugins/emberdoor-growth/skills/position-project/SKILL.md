@@ -24,6 +24,9 @@ the order of work `positioning-strategist` refuses to reverse. Writing the claim
 the repository produces a sentence about the project someone wishes they had built. Running the
 evidence audit before the claim exists gives it nothing to audit.
 
+Where the documents of the project are reStructuredText, write the document as a Markdown draft and put it in place
+with `doc-write.mjs` of the `docs-site` skill (`emberdoor-research`). Without that plugin, say that it is in Markdown.
+
 ## When not to use this
 
 - **A positioning document already exists and nothing material changed.** Re-run only the steps

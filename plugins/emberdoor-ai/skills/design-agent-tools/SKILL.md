@@ -20,6 +20,9 @@ every ambiguity into a production effect.
 
 Work in this order: **inventory → contracts → errors → effects → budgets → tests**.
 
+Where the documents of the project are reStructuredText, write the document as a Markdown draft and put it in place
+with `doc-write.mjs` of the `docs-site` skill (`emberdoor-research`). Without that plugin, say that it is in Markdown.
+
 ## When not to use this
 
 - **There is no loop.** A single LLM call with function calling is not an agent; validate the

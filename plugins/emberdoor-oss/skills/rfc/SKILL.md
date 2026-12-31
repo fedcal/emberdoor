@@ -22,6 +22,9 @@ project re-litigating it.
 authority in its `GOVERNANCE.md`. If that file does not exist, say so and use the defaults
 below explicitly labelled as defaults, or stop and hand off to `governance-architect`.
 
+Where the documents of the project are reStructuredText, write the document as a Markdown draft and put it in place
+with `doc-write.mjs` of the `docs-site` skill (`emberdoor-research`). Without that plugin, say that it is in Markdown.
+
 ## Step 0 — Is an RFC required at all?
 
 Read the threshold: `grep -A20 -i 'RFC' GOVERNANCE.md CONTRIBUTING.md 2>/dev/null`.

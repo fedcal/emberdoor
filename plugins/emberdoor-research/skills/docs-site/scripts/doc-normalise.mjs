@@ -11,6 +11,8 @@
  *
  * EXIT CODES  0 done, or nothing to change · 1 a document could not be converted or a conversion lost
  * something · 2 could not measure or refused: no inventory, no plan, disagreeing declarations.
+ * With `names`, `layout` or `frontMatter` in research.documents, documents are also renamed, moved and given
+ * their missing keys, with the links and the build and site files that name them (REQ-ADOPT-023).
  * Node >= 22, standard library only. No file of the project is executed. git is asked one question,
  * whether it ignores a new name (`check-ignore`, which reads ignore files and runs nothing of the project).
  */
@@ -23,7 +25,8 @@ import { stateBase, stateName } from '../../../lib/state-folders.mjs';
 import { startedDirectly } from '../../../lib/entry.mjs';
 import { runGitWhole } from '../../../lib/safe-git.mjs';
 import { checkAnchors, checkLinks, readLinks, treeOf } from './lib/consistency-checks.mjs';
-import { CouldNotMeasure, detect, readText } from './lib/doc-detect.mjs';
+import { CouldNotMeasure, detect, protection, readText } from './lib/doc-detect.mjs';
+import { foundByName, isSiteFile, movesOf, namedWithoutEnding, pathMap, referencesIn, retarget, structureOf, tiedToFolder, withKeys } from './lib/doc-structure.mjs';
 import { CONVERTERS, TABLES, attempt, headingStyle, lineEnds, lossOf, outsideCode, restyleHeadings } from './lib/doc-convert.mjs';
 
 const USAGE = 'usage: node doc-normalise.mjs detect|plan|apply [--root <dir>] [--json] | constructs';
@@ -47,7 +50,7 @@ function settingsOf(root) {
   for (const [key, allowed] of [['format', ['markdown', 'restructuredtext', 'asciidoc']], ['headings', ['atx', 'setext']]]) {
     if (d[key] !== undefined && !allowed.includes(d[key])) throw new CouldNotMeasure(`research.documents.${key} must be one of ${allowed.join(', ')}`);
   }
-  return { format: d.format, headings: d.headings, scopes: d.scopes ?? {}, never: strings(d.never), protectedPaths: strings(cfg.protectedPaths) };
+  return { format: d.format, headings: d.headings, scopes: d.scopes ?? {}, never: strings(d.never), protectedPaths: strings(cfg.protectedPaths), structure: structureOf(d) };
 }
 
 /** Whether the file is the one the last commit holds, judged from the id the inventory kept. */
@@ -80,7 +83,7 @@ function namedBy(texts, rel) {
 const lstat = (file) => { try { return fs.lstatSync(file); } catch (e) { if (e.code === 'ENOENT') return null; throw e; } };
 
 /** The first folder on the way to `rel` that is a link or a file, or null. */
-function linkedParent(root, rel) {
+export function linkedParent(root, rel) {
   const parts = rel.split('/').slice(0, -1);
   for (let n = 1; n <= parts.length; n += 1) {
     const dir = parts.slice(0, n).join('/');
@@ -101,22 +104,12 @@ function ignored(root, rel) {
 }
 
 /** Why a new name cannot be taken, or null. A link counts as something there, dangling or not. */
-function blocked(root, to) {
+export function blocked(root, to, from) {
   if (linkedParent(root, to)) return `a folder on the way to ${to} is a link`;
-  if (lstat(path.join(root, to))) return `${to} already exists`;
+  if (lstat(path.join(root, to))) return from && from !== to && from.toLowerCase() === to.toLowerCase() ? `only the case of ${to} differs, and this disk does not tell the two apart; use \`git mv\`` : `${to} already exists`;
   const answer = ignored(root, to);
   if (answer === 'yes') return `git ignores ${to}, so the next commit would lose the document`;
   return answer === 'unknown' ? `git could not say whether it ignores ${to}` : null;
-}
-
-/** The target of a link after the documents in `moves` changed their name. */
-function retarget(from, moves) {
-  return (target) => {
-    if (/^([a-z][a-z0-9+.-]*:|\/|#)/i.test(target)) return target;
-    const [, file, tail] = /^([^#?]*)([#?].*)?$/.exec(target);
-    const to = moves.get(posix.normalize(posix.join(posix.dirname(from), file)));
-    return to ? `${file.slice(0, file.length - posix.basename(file).length)}${posix.basename(to)}${tail ?? ''}` : target;
-  };
 }
 
 /** Rewrites the links of a Markdown text, outside its code. */
@@ -156,11 +149,45 @@ function convert(doc, source, style, moves, converters) {
   const map = retarget(doc.path, moves);
   const text = rewriteLinks(result.text, map);
   const loss = lossOf(source, { ...result, text }, doc.format, map);
-  return loss ? { lost: `${doc.path}:${loss.line}: ${loss.what}` } : { text, consumed: [...(result.markup ?? []), ...result.consumed.flatMap((c) => c.words.map((w) => `${w} (line ${c.line})`))] };
+  // The text without the links that were rewritten: what is left may still name a moved document.
+  const rest = rewriteLinks(result.text, (target) => (map(target) === target ? target : ''));
+  return loss ? { lost: `${doc.path}:${loss.line}: ${loss.what}` } : { text, rest, consumed: [...(result.markup ?? []), ...result.consumed.flatMap((c) => c.words.map((w) => `${w} (line ${c.line})`))] };
 }
 
 /** A message of the consistency check, comparable across the rename of a document. */
 const key = (file, message) => `${file} ${message.replace(/\.rst\b/g, '.md')}`;
+/** The message about a link as it reads once the link is rewritten. */
+function afterMoves(file, message, moves) {
+  const m = /^(.*?)( does not exist$|: no heading or id in )(.*)$/.exec(message);
+  if (!m) return message;
+  const name = /^(.*)( has that anchor)$/.exec(m[3]);
+  return retarget(file, moves)(m[1]) + m[2] + (name ? (moves.get(name[1]) ?? name[1]) + name[2] : m[3]);
+}
+
+/** Adds to `moves` the names and folders the project asked for, and to `stays` why a document does not take them. */
+function addStructure({ root, settings, scopes, candidates, moves, stays, sources }) {
+  const wanted = new Map();
+  for (const d of candidates) {
+    const now = moves.get(d.path) ?? d.path;
+    const to = movesOf(now, settings.structure);
+    const known = foundByName(d.path);
+    if (known && (to !== now || settings.structure.frontMatter.length)) stays.set(d.path, `found by its name (${known}), so it is not renamed, moved or given a key`);
+    else if (to !== now) wanted.set(d, to);
+  }
+  const taken = (to) => [...wanted.values()].filter((t) => t.toLowerCase() === to.toLowerCase()).length > 1;
+  const names = [...scopes.keys()].sort((a, b) => b.length - a.length);
+  const structural = new Set();
+  for (const [d, to] of wanted) {
+    const scope = scopes.get(names.find((s) => s === '.' || to.startsWith(`${s}/`)) ?? d.scope);
+    const tied = d.format === 'markdown' && posix.dirname(to) !== posix.dirname(d.path) ? tiedToFolder(sources.get(d.path)) : null;
+    const why = taken(to) ? `another document would take the name ${to}`
+      : scope.format !== 'markdown' ? `the target of the scope of ${to} is ${scope.format ?? 'not settled'}`
+        : tied ? `it holds ${tied}` : blocked(root, to, d.path);
+    if (why) stays.set(d.path, `not moved to ${to}: ${why}`);
+    else { moves.set(d.path, to); structural.add(d.path); }
+  }
+  return structural;
+}
 
 /** The text of bytes that are UTF-8, or null: what cannot be written back as it was is never rewritten. */
 function utf8(bytes) {
@@ -168,10 +195,18 @@ function utf8(bytes) {
   try { return new TextDecoder('utf-8', { fatal: true, ignoreBOM: true }).decode(bytes); } catch { return null; }
 }
 
-/** Everything a run would do. Reads only. */
-export function plan(root, { converters = CONVERTERS } = {}) {
+function inventoryOf(root) {
   const inventory = readJson(path.join(stateBase(root), 'inventory', 'inventory.json'), 'there is no inventory; run `emberdoor inventory build`');
   if (!Array.isArray(inventory.entries)) throw new CouldNotMeasure('the inventory has no entries');
+  return inventory;
+}
+
+/** `{ format, step, evidence }` for a document that is to stand at `rel`, there or not. */
+export const targetFor = (root, rel) => detect(root, inventoryOf(root), settingsOf(root)).targetFor(rel);
+
+/** Everything a run would do. Reads only. */
+export function plan(root, { converters = CONVERTERS } = {}) {
+  const inventory = inventoryOf(root);
   const settings = settingsOf(root);
   const { documents, scopes, conflicts } = detect(root, inventory, settings);
   const bytesOf = new Map(documents.map((d) => [d.path, readText(root, d.path)]).filter(([, b]) => b));
@@ -202,11 +237,21 @@ export function plan(root, { converters = CONVERTERS } = {}) {
     if (why) leave(d, why, true);
     else moves.set(d.path, renamed(d));
   }
+  const stays = new Map();
+  const structural = addStructure({ root, settings, scopes, candidates: candidates.filter((c) => !left.has(c.path)), moves, stays, sources });
+  /** Takes back a name or a folder; a converted document keeps the ending of its new format. */
+  const unmove = (d, why) => {
+    stays.set(d.path, `not moved to ${moves.get(d.path)}: ${why}`);
+    structural.delete(d.path);
+    if (renamed(d) === d.path) moves.delete(d.path); else moves.set(d.path, renamed(d));
+  };
 
   const texts = new Map(markdown.map((d) => [d.path, sources.get(d.path)]));
   const paths = inventory.entries.map((e) => e.path);
+  const sites = inventory.entries.filter((e) => e.state === 'scanned' && e.leftOut !== 'credential' && isSiteFile(e.path) && !documents.some((d) => d.path === e.path) && !protection(e.path, e, null, settings));
   // What every scanned file says now; a changed document says something else after the run.
-  const now = new Map(inventory.entries.filter((e) => e.state === 'scanned').map((e) => [e.path, readText(root, e.path)?.toString('utf8') ?? '']));
+  const scanned = inventory.entries.filter((e) => e.state === 'scanned' && e.path !== movedFile(root));
+  const now = new Map(scanned.map((e) => [e.path, readText(root, e.path)?.toString('utf8') ?? '']));
   let changes;
   let lost;
   // A document that cannot be converted keeps its name, so the links to it are computed again.
@@ -219,24 +264,39 @@ export function plan(root, { converters = CONVERTERS } = {}) {
       const result = convert(d, source, style, moves, converters);
       if (result.lost) lost.push(result.lost);
       else if (result.left) { leave(d, result.left, true); again = moves.delete(d.path) || again; }
-      else if (result.text !== source || moves.has(d.path)) changes.push({ from: d.path, to: moves.get(d.path) ?? d.path, format: d.format, source, text: result.text, consumed: result.consumed, entry: d.entry });
+      else {
+        const keyed = settings.structure.frontMatter.length && !foundByName(d.path) ? withKeys(result.text, settings.structure.frontMatter) : { text: result.text, added: [] };
+        if (keyed.left) stays.set(d.path, `no key was added: ${keyed.left}`);
+        const { text = result.text, added = [] } = keyed;
+        if (text !== source || moves.has(d.path)) changes.push({ from: d.path, to: moves.get(d.path) ?? d.path, format: d.format, source, text, rest: result.rest, added, moved: structural.has(d.path), consumed: result.consumed, entry: d.entry });
+      }
     }
     if (again) continue;
+    const placed = new Map([...moves].filter(([from]) => structural.has(from)));
+    for (const e of placed.size ? sites : []) {
+      const bytes = readText(root, e.path);
+      const source = bytes && utf8(bytes);
+      const found = source ? referencesIn(e.path, source, placed, new Set(paths)) : { count: 0 };
+      if (!found.count) continue;
+      bytesOf.set(e.path, bytes);
+      changes.push({ from: e.path, to: e.path, format: 'reference', source, text: found.text, rest: found.rest, count: found.count, added: [], consumed: [], entry: e });
+    }
     // A document that any file still names, after the run, keeps its name: a doubt means it stays.
     const then = new Map(now);
-    for (const c of changes) then.set(c.from, c.text);
+    for (const c of changes) then.set(c.from, c.rest);
     for (const [from] of moves) {
-      const by = namedBy(then, from);
+      const by = namedBy(then, from) ?? (structural.has(from) ? namedWithoutEnding(then, from) : null);
       if (!by) continue;
       const d = candidates.find((c) => c.path === from);
+      if (structural.has(from)) { unmove(d, `a file still names it, at ${by}`); again = true; continue; }
       leave(d, `a file still names it, at ${by}`);
       moves.delete(from);
       again = true;
     }
     if (again) continue;
-    const already = new Set(broken(paths, texts).map((f) => key(moves.get(f.file) ?? f.file, f.message)));
+    const already = new Set(broken(paths, texts).map((f) => key(moves.get(f.file) ?? f.file, afterMoves(f.file, f.message, moves))));
     const after = new Map([...texts].filter(([file]) => !moves.has(file)));
-    for (const c of changes) after.set(c.to, c.text);
+    for (const c of changes) if (c.format !== 'reference') after.set(c.to, c.text);
     // The check reads Markdown only, so a link of another format that led nowhere is looked up here.
     const ledNowhere = (f) => {
       const source = changes.find((c) => c.to === f.file && c.format !== 'markdown');
@@ -246,16 +306,18 @@ export function plan(root, { converters = CONVERTERS } = {}) {
       return !paths.some((p) => p === at || (moves.get(p) === at) || p.startsWith(`${at}/`));
     };
     const fresh = broken(paths.map((p) => moves.get(p) ?? p), after).filter((f) => !already.has(key(f.file, f.message)) && !ledNowhere(f));
-    const culprits = changes.filter((c) => fresh.some((f) => f.file === c.to || f.message.includes(posix.basename(c.to))));
+    const culprits = changes.filter((c) => c.format !== 'reference' && fresh.some((f) => f.file === c.to || f.message.includes(posix.basename(c.to))));
     if (!culprits.length) break;
     for (const c of culprits) {
-      leave({ path: c.from, format: c.format }, `converting it would break a link: ${fresh[0].file}:${fresh[0].line} ${fresh[0].message}`, true);
+      const broke = `${fresh[0].file}:${fresh[0].line} ${fresh[0].message}`;
+      if (c.moved) { unmove(candidates.find((d) => d.path === c.from), `it would break a link: ${broke}`); continue; }
+      leave({ path: c.from, format: c.format }, `converting it would break a link: ${broke}`, true);
       moves.delete(c.from);
     }
   }
   if (!documents.length) throw new CouldNotMeasure('the inventory lists no document, so nothing was measured');
   for (const c of changes) Object.assign(c, { before: sha(c.source), after: sha(c.text), committed: isCommitted(c.entry, bytesOf.get(c.from)) });
-  return { documents, conflicts, changes, lost, left: [...left.values()], scopes: Object.fromEntries(scopes), headings: { style, step: styleStep } };
+  return { documents, conflicts, changes, lost, moves, stays, left: [...left.values()], scopes: Object.fromEntries(scopes), headings: { style, step: styleStep } };
 }
 
 /** `password: value` and its like, which the scanner may not know: the value is not printed. */
@@ -290,9 +352,12 @@ function diff(a, b) {
 
 const planFile = (root) => path.join(stateBase(root), 'inventory', 'doc-plan.json');
 
-/** The record of the plan, refused when it or a folder above it is a link: a repository can carry one. */
-function ownFile(root) {
-  const file = planFile(root);
+/** Where the old and the new path of every moved document are kept; it is committed with the documents. */
+const mapFile = (root) => path.join(stateBase(root), 'moved-documents.json');
+const movedFile = (root) => path.relative(root, mapFile(root)).split(path.sep).join('/');
+
+/** The record of the plan or the path map, refused when it or a folder above it is a link: a repository can carry one. */
+function ownFile(root, file = planFile(root)) {
   const rel = path.relative(root, file).split(path.sep).join('/');
   const stat = lstat(file);
   if (linkedParent(root, rel) || (stat && !stat.isFile())) throw new CouldNotMeasure(`${rel} or a folder above it is a link, so it is not read or written`);
@@ -311,9 +376,19 @@ const exitOf = (p) => (p.conflicts.length ? 2 : p.lost.length || p.left.some((l)
 function planLines(p) {
   const out = Object.entries(p.scopes).map(([scope, t]) => `scope ${show(scope)}: ${t.format ?? 'no target'} (step: ${t.step}; ${show(t.evidence)})`);
   out.push(`headings: ${p.headings.style} (step: ${p.headings.step})`);
-  for (const c of p.changes) out.push(`convert ${show(c.from)} (${c.format}) -> ${show(c.to)} (markdown)${c.committed ? '' : '  NOT COMMITTED: apply will refuse'}`, `consumed markup: ${c.consumed.join(', ') || 'no word'}`, ...(c.source.endsWith('\n') === c.text.endsWith('\n') ? [] : [`  (the end of the file ${c.text.endsWith('\n') ? 'gains' : 'loses'} its line end)`]), ...(c.committed ? diff(c.source, c.text) : ['  diff not shown: it is not a committed file that the secret scanner passed']));
+  for (const c of p.changes) {
+    if (c.format === 'reference') out.push(`update  ${show(c.from)}: ${c.count} reference${c.count === 1 ? '' : 's'}`);
+    if (c.moved) out.push(`move    ${show(c.from)} -> ${show(c.to)}`);
+    for (const a of c.added) out.push(`add key ${a.key} to ${show(c.from)}: ${a.value === null ? 'no value, for a person to write' : `${JSON.stringify(show(a.value))}, its first heading`}`);
+    if (c.format !== 'markdown' && c.format !== 'reference') out.push(`convert ${show(c.from)} (${c.format}) -> ${show(c.to)} (markdown)`);
+    else if (!c.moved && !c.added.length && c.format === 'markdown') out.push(`convert ${show(c.from)} (markdown) -> ${show(c.to)} (markdown)`);
+    if (!c.committed) out.push(`  NOT COMMITTED: apply will refuse ${show(c.from)}`);
+    if (c.format !== 'reference') out.push(`consumed markup: ${c.consumed.join(', ') || 'no word'}`);
+    out.push(...(c.source.endsWith('\n') === c.text.endsWith('\n') ? [] : [`  (the end of the file ${c.text.endsWith('\n') ? 'gains' : 'loses'} its line end)`]), ...(c.committed ? diff(c.source, c.text) : ['  diff not shown: it is not a committed file that the secret scanner passed']));
+  }
+  for (const [file, why] of p.stays) out.push(`stay    ${show(file)}: ${show(why)}`);
   const listed = new Set([...p.changes.map((c) => c.from), ...p.left.map((l) => l.path)]);
-  out.push(...p.documents.filter((d) => !listed.has(d.path)).map((d) => `keep    ${show(d.path)} (${d.format}): already as its scope asks`));
+  out.push(...p.documents.filter((d) => !listed.has(d.path) && !p.stays.has(d.path)).map((d) => `keep    ${show(d.path)} (${d.format}): already as its scope asks`));
   out.push(...p.left.map((l) => `left    ${show(l.path)} (${l.format}): ${show(l.reason)}`), ...p.lost.map((l) => `LOST    ${show(l)}`));
   if (Object.values(p.scopes).some((t) => t.step === 'majority' && t.format !== 'markdown')) {
     out.push('To convert everything, set in config.json: "research": { "documents": { "format": "markdown" } }');
@@ -326,11 +401,13 @@ function planLines(p) {
 function obstacle(root, c) {
   const stat = lstat(path.join(root, c.from));
   if (!stat?.isFile() || linkedParent(root, c.from)) return `${c.from}: it is no longer a plain file`;
-  const why = c.to === c.from ? null : blocked(root, c.to);
+  const why = c.to === c.from ? null : blocked(root, c.to, c.from);
   if (why) return `${c.from}: ${why}`;
   try {
     fs.accessSync(path.join(root, c.from), fs.constants.W_OK);
-    fs.accessSync(path.dirname(path.join(root, c.to)), fs.constants.W_OK);
+    let dir = path.dirname(path.join(root, c.to));
+    while (!lstat(dir)) dir = path.dirname(dir); // apply makes the folders that are missing
+    fs.accessSync(dir, fs.constants.W_OK);
   } catch { return `${c.from}: the file or its folder cannot be written`; }
   return sha(fs.readFileSync(path.join(root, c.from))) === c.before ? null : `${c.from}: it changed since the plan`;
 }
@@ -361,6 +438,7 @@ function writeAll(root, changes, rename) {
     for (const c of changes) {
       const tmp = path.join(root, `${c.to}.${crypto.randomBytes(6).toString('hex')}.tmp`);
       staged.push({ c, tmp });
+      fs.mkdirSync(path.dirname(tmp), { recursive: true });
       fs.writeFileSync(tmp, c.text, { flag: 'wx', mode: fs.lstatSync(path.join(root, c.from)).mode });
     }
     for (const { c, tmp } of staged) {
@@ -401,11 +479,16 @@ export function apply(root, { rename = fs.renameSync, ...options } = {}) {
   if (dirty.length) return no(2, dirty.map((c) => `refused: ${show(c.from)} is uncommitted or untracked; commit it and build the inventory again`));
   const obstacles = p.changes.map((c) => obstacle(root, c)).filter(Boolean);
   if (obstacles.length) return no(2, obstacles.map((o) => `refused: ${show(o)}`));
+  const placed = p.changes.some((c) => c.moved);
+  const map = placed ? ownFile(root, mapFile(root)) : null;
+  const known = map && lstat(map) ? readJson(map, 'the path map cannot be read').moved : {};
+  if (known === null || typeof known !== 'object' || Object.values(known).some((v) => typeof v !== 'string')) return no(2, [`could-not-measure: ${movedFile(root)} is not a map of paths`]);
   const failed = writeAll(root, p.changes, rename);
   if (failed) return halfWay(failed);
+  if (map) writeWhole(map, `${JSON.stringify({ about: 'Old path to new path of each document that doc-normalise moved.', moved: pathMap(known, p.moves) }, null, 2)}\n`);
   return {
     code: exitOf(p),
-    lines: [...p.changes.map((c) => `written ${show(c.to)}`), `${p.changes.length} document(s) changed. No commit was made.`, ...p.left.filter((l) => l.unconvertible).map((l) => `not converted ${show(l.path)}: ${show(l.reason)}`)],
+    lines: [...p.changes.map((c) => `written ${show(c.to)}`), ...(map ? [`written ${movedFile(root)}: the old and the new path of each document`] : []), `${p.changes.length} document(s) changed. No commit was made.`, ...p.left.filter((l) => l.unconvertible).map((l) => `not converted ${show(l.path)}: ${show(l.reason)}`)],
   };
 }
 
@@ -430,7 +513,7 @@ export function main(argv, { out = console.log, errOut = console.error } = {}) {
     }
     if (p.conflicts.length) errOut(p.conflicts.map((c) => `could-not-measure: scope ${show(c.scope)}: ${c.declarations.map((d) => `${show(d.by)} declares ${d.format}`).join(' and ')}`).join('\n'));
     writeWhole(ownFile(root), `${JSON.stringify({ changes: record(p) }, null, 1)}\n`);
-    out(args.values.json ? JSON.stringify({ ...p, documents: undefined, changes: record(p) }, null, 2) : planLines(p).join('\n'));
+    out(args.values.json ? JSON.stringify({ ...p, documents: undefined, moves: undefined, stays: Object.fromEntries(p.stays), changes: record(p) }, null, 2) : planLines(p).join('\n'));
     return exitOf(p);
   } catch (e) {
     errOut(`could-not-measure: ${e instanceof CouldNotMeasure ? show(e.message) : `stopped (${/^[A-Z_0-9]{1,40}$/.test(e?.code ?? '') ? e.code : 'internal error'})`} [state folder ${stateName(root)}]`);

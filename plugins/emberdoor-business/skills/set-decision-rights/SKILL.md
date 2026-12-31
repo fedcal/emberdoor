@@ -15,6 +15,9 @@ license: Apache-2.0
 
 `--check` runs step 3 only.
 
+Where the documents of the project are reStructuredText, write the document as a Markdown draft and put it in place
+with `doc-write.mjs` of the `docs-site` skill (`emberdoor-research`). Without that plugin, say that it is in Markdown.
+
 ## 1. Start from real decisions
 
 Take the last ten decisions from `docs/adr/`, the tracker and the user. Group them into types: price, hiring, a new supplier, a

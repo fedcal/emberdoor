@@ -346,6 +346,9 @@ license: Apache-2.0
 ---
 ```
 
+A skill whose `emberdoor.io` ends in a file under `docs/` tells the reader to put it in place with `doc-write.mjs`, so
+that it takes the format of the project. A test of `emberdoor-research` looks for it.
+
 **`allowed-tools` does not restrict anything.** The runtime turns it into *allow* rules
 (`alwaysAllowRules`) and `disallowed-tools` into *deny* rules (`alwaysDenyRules`); every tool the
 session already has stays callable while the skill runs, inline or `context: fork`. A skill that

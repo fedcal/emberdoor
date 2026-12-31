@@ -23,6 +23,9 @@ Do not start this skill on a dataset that has not been through `explore-dataset`
 least a SUFFICIENT WITH CAVEATS verdict — a leak found after training invalidates every number
 produced here.
 
+Where the documents of the project are reStructuredText, write the document as a Markdown draft and put it in place
+with `doc-write.mjs` of the `docs-site` skill (`emberdoor-research`). Without that plugin, say that it is in Markdown.
+
 ## When not to use this
 
 - **The dataset has not been profiled or the leakage check was skipped** → run `explore-dataset`

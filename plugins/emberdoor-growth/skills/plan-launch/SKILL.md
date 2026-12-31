@@ -34,6 +34,9 @@ scoring with a provenance line and still have their rules fetched and dated — 
 caller asked for is not exempt, and one that fails scoring is written up as rejected rather than
 posted to anyway.
 
+Where the documents of the project are reStructuredText, write the document as a Markdown draft and put it in place
+with `doc-write.mjs` of the `docs-site` skill (`emberdoor-research`). Without that plugin, say that it is in Markdown.
+
 ## When not to use this
 
 - **The project is not launching, it is being announced repeatedly.** Sustained cadence,

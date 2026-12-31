@@ -29,6 +29,9 @@ it produces an enthusiastic month and a publicly dated dead blog.
 month, held for two years, is a better result than a weekly plan abandoned in week five, and a
 recommendation to fix the funnel instead of feeding it is a complete answer.
 
+Where the documents of the project are reStructuredText, write the document as a Markdown draft and put it in place
+with `doc-write.mjs` of the `docs-site` skill (`emberdoor-research`). Without that plugin, say that it is in Markdown.
+
 ## When not to use this
 
 - **There is a launch date.** A one-day event — readiness gate, channel rules, first-hours

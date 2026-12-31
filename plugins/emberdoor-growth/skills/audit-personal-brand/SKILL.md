@@ -30,6 +30,9 @@ reverse. Write a bio before the ledger and you have written a claim looking for 
 There is no third state. "Soften it" is not available: a vaguer version of an unsupported
 assertion is the same assertion, harder to falsify.
 
+Where the documents of the project are reStructuredText, write the document as a Markdown draft and put it in place
+with `doc-write.mjs` of the `docs-site` skill (`emberdoor-research`). Without that plugin, say that it is in Markdown.
+
 ## When not to use this
 
 - **The subject did not ask for it.** This audits the identity of the person running it, or of

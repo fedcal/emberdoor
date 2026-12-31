@@ -204,6 +204,22 @@ Converted to Markdown: reStructuredText, AsciiDoc, Org, MediaWiki and simple HTM
 the heading style of Markdown. Every other format is listed and not converted. A plain-text mention
 of an old file name inside another document is not rewritten; only links are.
 
+`names`, `layout` and `frontMatter` in `research.documents` also rename and move documents and add missing keys. Set
+them only to what the owner said. The plan lists each `move`, `update` and `add key`, and says for each `stay` why. An
+added key has no value unless the document states its title: ask the owner for the others, never fill them in.
+
+## A new document in the project's own format
+
+Write the draft in Markdown, outside the project's documents, then:
+
+```bash
+node "${CLAUDE_SKILL_DIR}/scripts/doc-write.mjs" <draft.md> --to docs/<name>
+```
+
+It writes Markdown or reStructuredText, whichever the scope of that path uses. Exit 1 names what the draft holds that
+cannot be written without loss, with its line: say it in another way and run it again. Never put a Markdown file in a
+reStructuredText scope to get past it.
+
 ## Exit criteria
 
 - [ ] Inventory complete, with orphan and fossil lists.

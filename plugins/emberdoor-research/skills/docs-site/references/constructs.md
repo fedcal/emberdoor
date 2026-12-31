@@ -9,11 +9,17 @@ any other construct is left whole, and the plan names it and its line.
 |---|---|
 | section | Section title with an underline, or an overline and underline, to a `#` heading |
 | paragraph | Paragraph |
+| metadata | Field list of one-line values at the top of the file, to front matter |
+| comment | Comment, to an HTML comment |
+| block-quote | Indented paragraphs with one margin, to a `>` quote |
+| transition | Line of four or more marks between blank lines, to a line across the page |
 | bullet-list | Flat bullet list (`-`, `*`, `+`) |
 | numbered-list | Flat list numbered with digits and a period |
+| task-item | List item that starts with `[ ]` or `[x]` |
 | literal-block | Literal block after `::`, to a fenced block |
 | code-directive | `.. code-block::`, `.. code::`, `.. sourcecode::` with no option, to a fenced block |
 | image | `.. image::` with no option but `:alt:`, to an image |
+| list-table | `.. list-table::` with `:header-rows: 1` alone and one line for each cell, to a table |
 | inline-literal | Inline literal in two backticks, to inline code |
 | external-link | External link written `` `text <address>`_ ``, to a link |
 | emphasis | Emphasis and strong emphasis |

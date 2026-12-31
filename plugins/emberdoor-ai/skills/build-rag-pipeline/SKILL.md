@@ -20,6 +20,9 @@ reproduce tomorrow, not a demo that answered three questions correctly.
 The order below is not a suggestion. Steps 1–3 exist because teams that skip them cannot tell
 whether anything they did afterwards helped.
 
+Where the documents of the project are reStructuredText, write the document as a Markdown draft and put it in place
+with `doc-write.mjs` of the `docs-site` skill (`emberdoor-research`). Without that plugin, say that it is in Markdown.
+
 ## When not to use this
 
 - **The corpus is small enough to fit in the context window.** Then do not build a retrieval
