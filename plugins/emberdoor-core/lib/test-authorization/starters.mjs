@@ -56,7 +56,7 @@ export function sameAs(name, args) {
   if (name === 'podman' && args[0] === 'machine') return ['podman-machine', args];
   return [name, args];
 }
-export const LANGUAGES = /^(python[\d.]*|py|ruby|perl|node|nodejs|php|deno|bun|[gmn]?awk|osascript|expect|tclsh|lua[\d.]*|rscript)$/;
+export const LANGUAGES = /^(python[\d.]*|py|pypy[\d.]*|ruby|perl|node|nodejs|php|deno|bun|[gmn]?awk|osascript|expect|tclsh|lua[\d.]*|rscript)$/;
 /** The ways a line of code starts a program. A backtick does it in three languages. */
 export const STARTS_ANOTHER = /\bsystem\b|popen|subprocess|\bexec\w*\s*[("'\s]|child_process|spawn|passthru|proc_open|shell_exec|do shell script|\|\s*"(?:\S{0,100}\/)?\w{0,20}sh\b|getline|create_(?:task|subprocess)|\bopen\s*\([^)]{0,300}\||%x\W|\bqx\W|\bpty\b/i;
 export const BACKTICK_RUNS = /^(?:ruby|perl|php)/;

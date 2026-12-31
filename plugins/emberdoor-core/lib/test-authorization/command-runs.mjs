@@ -37,6 +37,8 @@ const PWSH_OPERATOR = /^-[ic]?(?:not)?(?:match|eq|ne|like|contains|in|gt|lt|ge|l
 /** Options of a language whose value is code: in the next word, or in the same one. */
 const CODE_NEXT = /^-(?:\w*[cerE]|-eval|-print)$/;
 const CODE_JOINED = /^--(?:eval|print)=(.+)$/s;
+/** Options of an interpreter that take the next word, `-m` apart: that is a program. */
+const TAKES_VALUE = /^(?:-[A-Za-ln-z]|--(?:import|require|loader|env-file|preload))$/;
 /** A text glued to its option, `-lc"ls a"`: what follows the first of `letters` in a cluster that another sign ends. */
 const glued = (word, letters) => { const run = /^-\w*/.exec(word)?.[0] ?? word; const at = run.length < word.length ? run.slice(1).search(letters) : -1; return at < 0 ? undefined : word.slice(at + 2); };
 /** `sudo -iu kali`: the last letter of the cluster takes the next word. */
@@ -84,10 +86,11 @@ export function wholeNames(command, programs) {
   return { names: [...new Set(namedIn(command, programs).map((p) => p.name))], hidden: HIDDEN.test(command) };
 }
 
-/** The program a word names, read with its backslashes as folders and as escapes. */
-const programOf = (word, programs) => lookUp(word, programs) ?? lookUp(String(word).replaceAll('\\', ''), programs);
-/** Some listed names are also ordinary words. In this folder, or as a package or a service, they are somebody's own program. */
-const isOwn = (word, spec) => spec.ordinary && spec.reads !== 'none' && /^\.[/\\][^/\\]+$/.test(word);
+/** The program a word names, read with its backslashes as folders and as escapes. `./sqlmap.py` starts what `python3 sqlmap.py` starts. */
+const programOf = (word, programs) => scriptOrProgram(word, programs) ?? scriptOrProgram(String(word).replaceAll('\\', ''), programs);
+/** Some listed names are also ordinary words. In this folder, or as a package or a service, they are somebody's own program.
+ * With the ending of a script they are not: `python3 fierce.py` is how some of these are started. */
+const isOwn = (word, spec) => spec.ordinary && spec.reads !== 'none' && withoutEnding(word) === word && /^\.[/\\][^/\\]+$/.test(word);
 
 const REDIRECTS = /^(\d*|&)[<>]+[|!&-]?$/;
 /** Words without redirections; `fed` is the word after `<<<`, true when the input comes from a file. */
@@ -258,7 +261,7 @@ export function findRuns(command, { pwsh = false } = {}, programs, shell) {
     for (const text of told) evaluate(text, depth, { input });
     if (AS_USER.has(name) && !(name === 'runuser' && plain.some((a) => /^(?:-u|--user)/.test(a)))) shellOf(args, depth, input, name);
     else if (name === 'direnv' && plain[0] === 'allow' && written.has('.envrc')) unread('', 'it runs a file that this same command writes');
-    else if (WRAPPERS.has(name)) wrapped(WRAPPERS.get(name), args, depth, told.length ? null : input);
+    else if (WRAPPERS.has(name) && !(name === 'bun' && plain[0] !== 'x')) wrapped(WRAPPERS.get(name), args, depth, told.length ? null : input);
     else if (name === 'nix-shell') { if (!told.length) evaluateInput(input, depth); }
     else if (DECLARES.has(name)) args.forEach((a) => environment(a, depth));
     else if (SHELLS.has(name)) shellOf(args, depth, input);
@@ -398,12 +401,20 @@ export function findRuns(command, { pwsh = false } = {}, programs, shell) {
       code(unmark(text), name);
     };
     if (/awk$/.test(name)) { plain.forEach((a) => code(a, name)); return; }
-    if (/^(?:deno|bun)$/.test(name) && plain[0] === 'eval') { args.slice(1).forEach(line); return; }
+    // What these two are given without an ending is a task of the project, not a file.
+    const tasks = /^(?:deno|bun)$/.test(name);
+    if (tasks && plain[0] === 'eval') { args.slice(1).forEach(line); return; }
+    if (tasks && plain[0] === 'run') { language(name, args.slice(1), depth, input); return; }
     let told = false;
     for (let i = 0; i < args.length; i += 1) {
       const a = plain[i];
       if (IS_INPUT.test(a)) break;
-      if (!a.startsWith('-')) { if (!told) scriptNamed(args, plain, i, depth, input); return; }
+      if (!a.startsWith('-')) {
+        // `ruby -I lib wpscan.rb`: the word after an option may be its value, and the script the one behind it.
+        const valued = TAKES_VALUE.test(plain[i - 1] ?? '') && withoutEnding(a) === a && withoutEnding(plain[i + 1] ?? '') !== (plain[i + 1] ?? '');
+        if (!told) scriptNamed(args, plain, valued ? i + 1 : i, depth, input, tasks);
+        return;
+      }
       const joined = CODE_JOINED.exec(args[i])?.[1] ?? glued(args[i], /[cerEp]/);
       if (joined !== undefined) line(joined);
       else if (CODE_NEXT.test(a) || (a === '-p' && /^node/.test(name))) { i += 1; line(args[i]); } else if (/^-[WX]$/.test(a)) i += 1;
@@ -414,10 +425,10 @@ export function findRuns(command, { pwsh = false } = {}, programs, shell) {
     else if (input) code(unmark(input.text), name);
   }
   /** `python3 sqlmap.py …` and `python3 -m sqlmap …` run it; in `node --test-name-pattern nmap` the name is a value. */
-  function scriptNamed(args, plain, at, depth, input) {
+  function scriptNamed(args, plain, at, depth, input, tasks) {
     const own = withoutEnding(plain[at]);
-    const isScript = own !== plain[at] || at === 0 || /^-\w$/.test(plain[at - 1]);
-    const spec = isScript ? programOf(plain[at], programs) ?? programOf(own, programs) : undefined;
+    const isScript = own !== plain[at] || (at === 0 && !tasks) || /^-\w$/.test(plain[at - 1]);
+    const spec = isScript ? programOf(plain[at], programs) : undefined;
     if (spec) add(spec, args.slice(at + 1)); else if (plain[at - 1] !== '-m') scriptOf([args[at]], input, depth);
   }
 

@@ -245,6 +245,9 @@ Un comando che nomina un programma di test è rifiutato anche quando supera i 64
 per essere letto. Il messaggio dice quale dei tre è il motivo. Vale anche quando il permesso c'è: dividi il comando, e scrivi
 un testo lungo in un file con lo strumento Write.
 
+Uno script che ha il nome di un programma di test riceve la stessa risposta sia se è dato al suo interprete sia se è avviato dal suo percorso:
+`python3 sqlmap.py` e `./sqlmap.py`. Quindi anche un tuo script chiamato `tools/hydra.py` è rifiutato, con il motivo: se non è il programma di test, dagli un nome suo; se lo è, scrivi il permesso.
+
 Non ha eccezioni, e `enforcement` non lo cambia. Per un laboratorio di esercizio su una rete isolata, scrivi
 `"testAuthorizationGate": {"disabled": true, "reason": "…", "since": "AAAA-MM-GG"}` in `.emberdoor/config.json`: ogni esecuzione è allora registrata
 con quel motivo, un comando troppo lungo o troppo pesante da leggere riceve una riga che lo dice, nulla è rifiutato finché la riga si può scrivere, e ogni sessione e `emberdoor doctor` dicono che il gate è spento, da quando, e quante esecuzioni sono state registrate.

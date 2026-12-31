@@ -11,7 +11,7 @@ import { startBudget, stopBudget } from '../lib/judge-budget.mjs';
 import { findRuns, mayStart, wholeNames } from '../lib/test-authorization/command-runs.mjs';
 import { gateTools as kernel } from '../lib/test-authorization.mjs';
 import { loadPrograms } from '../lib/test-authorization/programs.mjs';
-import { LONG, authorizedProject, gate, ledger, planned } from './authorization-fixture.mjs';
+import { LONG, authorizedProject, gate, ledger, planned, runsIn } from './authorization-fixture.mjs';
 
 const programs = loadPrograms();
 const long = (unit, length) => {
@@ -136,6 +136,41 @@ test('a run refused when short is refused behind a long text too, and leaves its
   assert.ok(inside.filter((c) => mayStart(c, programs)).length > 100);
   assert.deepEqual(inside.filter((c) => wholeNames(`${LONG}${c}`, programs).names.length), []);
   for (const words of ['npm run hydrate', 'git log --author Johnson']) assert.equal(gate(root, `${LONG}${words}`).denied, false, words);
+});
+
+test('a script gets one answer, given to its interpreter or started by its own path', () => {
+  const OF = { py: ['python3', 'python3 -u', 'python3 -W ignore', 'python3.12', 'pypy3'], rb: ['ruby', 'ruby -w', 'ruby -I lib'], pl: ['perl', 'perl -w', 'perl -I lib'], js: ['node', 'node --import a', 'bun', 'bun run', 'deno run -A'], php: ['php', 'php -f'] };
+  const PATHS = ['', './', '../tools/', '/opt/a/', '~/a/'];
+  const BEFORE = ['', 'sudo ', 'env A=1 ', 'cd a && ', 'timeout 9 '];
+  const look = (command) => runsIn(command, {}, programs, kernel);
+  // Every listed program, with every ending. runsIn() asks each command behind a long text too.
+  const parted = [];
+  let pairs = 0;
+  for (const name of programs.keys()) for (const [ending, interpreters] of Object.entries(OF)) {
+    // Each way of starting it, each path and each word before meets many of the names.
+    const turn = Math.floor(pairs / 5);
+    const [interpreter, at, before] = [interpreters[turn % interpreters.length], PATHS[(turn + pairs) % PATHS.length], BEFORE[(turn * 2 + pairs) % BEFORE.length]];
+    const script = `${at}${name}.${ending} 198.51.100.7`;
+    const [given, byPath] = [look(`${before}${interpreter} ${script}`), look(`${before}${script}`)];
+    pairs += 1;
+    if (!given.length || JSON.stringify(given) !== JSON.stringify(byPath)) parted.push(`${before}${interpreter} ${script}`);
+  }
+  assert.ok(pairs >= 200, `${pairs}`);
+  assert.deepEqual(parted, []);
+  // Through the hook: gate on and off, short and behind a long text.
+  const on = authorizedProject({ permissions: null, tests: null });
+  const off = authorizedProject({ config: { testAuthorizationGate: { disabled: true, reason: 'personal exercise lab, isolated network', since: '2026-12-01' } }, permissions: null, tests: null });
+  for (const [given, byPath] of [['python3 sqlmap.py -u http://198.51.100.7/', './sqlmap.py -u http://198.51.100.7/'], ['perl /opt/nikto/nikto.pl -h 198.51.100.7', '/opt/nikto/nikto.pl -h 198.51.100.7'], ['python3 tools/hydra.py a', 'tools/hydra.py a'], ['node ./responder.js', './responder.js']]) {
+    for (const pad of ['', LONG]) {
+      const said = [given, byPath].map((c) => { const { denied, reason } = gate(on, pad + c); assert.ok(denied, `${pad.length} ${c}`); return reason.replace(/\d+ characters/, ''); });
+      assert.equal(said[0], said[1]);
+      const rows = [given, byPath].map((c) => { const before = ledger(off).length; assert.equal(gate(off, pad + c).denied, false); return ledger(off).slice(before).map((r) => [r.program, r.target, r.action.replace(/\d+ characters/, '')]); });
+      assert.equal(rows[0].length, 1, given);
+      assert.deepEqual(rows[0], rows[1]);
+    }
+  }
+  // Reading such a file, or a name without the ending in this folder that is an ordinary word, starts nothing.
+  for (const command of ['cat tools/hydra.py', 'git add ./sqlmap.py', 'npx eslint responder.js', 'python3 -m pytest nmap.py', './empire', 'chmod +x nikto.pl', 'bun run hydra', 'bun add nmap', 'deno task nmap', 'python3 -u manage.py nmap.py', 'ruby -I lib app.rb nmap.rb']) assert.deepEqual(look(command), [], command);
 });
 
 test('a record that cannot be written is said to be that, and not a defect or a missing permission (N32)', { skip: process.platform === 'win32' || process.getuid?.() === 0 }, () => {

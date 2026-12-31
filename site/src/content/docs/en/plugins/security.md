@@ -239,6 +239,9 @@ A command that names a testing program is also refused when it is longer than 64
 to read. The message says which. This holds also when the permission is there: split the command, and write a long
 text to a file with the Write tool.
 
+A script that has the name of a testing program gets the same answer whether it is given to its interpreter or started by its path: `python3 sqlmap.py`
+and `./sqlmap.py`. So a script of your own called `tools/hydra.py` is refused too, with the reason: if it is not the testing program, give it a name of its own; if it is, write the permission.
+
 It has no override, and `enforcement` does not change it. For an exercise lab on an isolated network, write
 `"testAuthorizationGate": {"disabled": true, "reason": "…", "since": "YYYY-MM-DD"}` in `.emberdoor/config.json`: each run is then recorded
 with that reason, a command too long or too much work to read gets one line that says so, nothing is refused as long as the line can be written, and each session and `emberdoor doctor` say that the gate is off, since when, and how many runs were recorded.
