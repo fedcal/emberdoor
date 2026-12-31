@@ -111,7 +111,7 @@ function convert(doc, source, style, moves, converters) {
   const map = retarget(doc.path, moves);
   const text = rewriteLinks(result.text, map);
   const loss = lossOf(source, { ...result, text }, doc.format, map);
-  return loss ? { lost: `${doc.path}:${loss.line}: ${loss.what}` } : { text };
+  return loss ? { lost: `${doc.path}:${loss.line}: ${loss.what}` } : { text, consumed: result.consumed.flatMap((c) => c.words.map((w) => `${w} (line ${c.line})`)) };
 }
 
 /** A message of the consistency check, comparable across the rename of a document. */
@@ -164,7 +164,7 @@ export function plan(root, { converters = CONVERTERS } = {}) {
       const result = convert(d, source, style, moves, converters);
       if (result.lost) lost.push(result.lost);
       else if (result.left) { leave(d, result.left, true); again = moves.delete(d.path) || again; }
-      else if (result.text !== source || moves.has(d.path)) changes.push({ from: d.path, to: moves.get(d.path) ?? d.path, format: d.format, source, text: result.text, entry: d.entry });
+      else if (result.text !== source || moves.has(d.path)) changes.push({ from: d.path, to: moves.get(d.path) ?? d.path, format: d.format, source, text: result.text, consumed: result.consumed, entry: d.entry });
     }
     if (again) continue;
     const already = new Set(broken(paths, texts).map((f) => key(moves.get(f.file) ?? f.file, f.message)));
@@ -212,7 +212,7 @@ const exitOf = (p) => (p.conflicts.length ? 2 : p.lost.length || p.left.some((l)
 function planLines(p) {
   const out = Object.entries(p.scopes).map(([scope, t]) => `scope ${show(scope)}: ${t.format ?? 'no target'} (step: ${t.step}; ${show(t.evidence)})`);
   out.push(`headings: ${p.headings.style} (step: ${p.headings.step})`);
-  for (const c of p.changes) out.push(`convert ${show(c.from)} (${c.format}) -> ${show(c.to)} (markdown)${c.committed ? '' : '  NOT COMMITTED: apply will refuse'}`, ...diff(c.source, c.text));
+  for (const c of p.changes) out.push(`convert ${show(c.from)} (${c.format}) -> ${show(c.to)} (markdown)${c.committed ? '' : '  NOT COMMITTED: apply will refuse'}`, `consumed markup: ${c.consumed.join(', ') || 'no word'}`, ...diff(c.source, c.text));
   const listed = new Set([...p.changes.map((c) => c.from), ...p.left.map((l) => l.path)]);
   out.push(...p.documents.filter((d) => !listed.has(d.path)).map((d) => `keep    ${show(d.path)} (${d.format}): already as its scope asks`));
   out.push(...p.left.map((l) => `left    ${show(l.path)} (${l.format}): ${show(l.reason)}`), ...p.lost.map((l) => `LOST    ${show(l)}`));

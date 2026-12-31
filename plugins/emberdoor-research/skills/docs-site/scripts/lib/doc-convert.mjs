@@ -32,7 +32,7 @@ function inline(text, i) {
     .replace(/``([^`]+)``/g, (_, code) => keep(`\`${code}\``))
     .replace(/(?<![`\w])`([^`<>]+?) <([^\s<>`]+)>`__?(?!\w)/g, (_, label, url) => keep(`[${label}](${url})`))
     .replace(/(?<![\w*])(\*\*?)(?=[^\s*])([^*]*[^\s*])\1(?![\w*])/g, (m) => keep(m));
-  const bad = /`|<|\[|\]|\||\\|\*|(?<=[\p{L}\p{N}])_(?![\p{L}\p{N}_])|__/u.exec(rest);
+  const bad = /`|<|\[|\]|\||\\|\*|(?<=[\p{L}\p{N}])_(?![\p{L}\p{N}_])|__|~~|&#?\w+;/u.exec(rest);
   if (bad) outside(`the character \`${bad[0]}\` in running text`, i);
   // Two passes: a literal inside a link label was kept first.
   for (let n = 0; n < 2; n += 1) rest = rest.replace(/\u0000(\d+)\u0000/g, (_, k) => kept[Number(k)]);
@@ -119,6 +119,7 @@ function rstParagraph(lines, i, out) {
   }
   body.forEach((line, k) => {
     if (!line) return;
+    if (/^(\(?[A-Za-z0-9#]{1,3}\)|[A-Za-z#]\.)\s/.test(line)) outside('a list numbered in another way than digits and a period', i + k);
     if (/^([#>=|]|~~~|\+[-=]|[=-]{2,})/.test(line)) outside('a line that starts like a table, a quote or a heading', i + k);
     out.push(inline(line.trimEnd(), i + k));
   });

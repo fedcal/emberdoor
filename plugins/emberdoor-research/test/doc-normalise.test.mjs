@@ -123,6 +123,7 @@ describe('REQ-ADOPT-009 to -014: preview, apply, proof and undo', () => {
     assert.equal(r.code, 0, r.all);
     assert.match(r.out, /convert docs\/guide\.rst \(restructuredtext\) -> docs\/guide\.md \(markdown\)/);
     assert.match(r.out, /\n- =====\n/);
+    assert.match(r.out, /consumed markup: code \(line \d+\), block \(line \d+\), image/);
     assert.deepEqual(documents(root), before);
     write(root, 'docs/notes.rst', `${NOTES}\nMore.\n`);
     const changed = normalise(root, 'apply');
@@ -223,7 +224,7 @@ describe('REQ-ADOPT-015 and -016: the list of constructs', () => {
   });
 
   test('one construct outside the list leaves the document whole, with its line', () => {
-    for (const [rst, what, line] of [['a\n\n.. note::\n\n   x\n', /note/, 3], ['+---+\n| a |\n+---+\n', /starts like a table/, 1], ['see other_\n', /`_`/, 1], ['term\n  meaning\n', /definition/, 2]]) {
+    for (const [rst, what, line] of [['a\n\n.. note::\n\n   x\n', /note/, 3], ['+---+\n| a |\n+---+\n', /starts like a table/, 1], ['see other_\n', /`_`/, 1], ['term\n  meaning\n', /definition/, 2], ['a) one\nb) two\n', /numbered in another way/, 1], ['x &copy; y\n', /&copy;/, 1]]) {
       const got = attempt(() => CONVERTERS.restructuredtext(rst)).outside;
       assert.match(got.construct, what, rst);
       assert.equal(got.line, line, rst);
