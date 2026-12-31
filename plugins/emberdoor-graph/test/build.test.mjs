@@ -138,9 +138,12 @@ test('the same tree gives the same bytes; build --check says when the stored gra
   assert.equal(bytes(one), before);
 });
 
-test('REQ-GRAPH-029: no network module in the plugin', () => {
+test('REQ-GRAPH-029: no network module in the plugin, outside the one folder of the capabilities a person turns on', () => {
   const plugin = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
-  const sources = ['lib', 'scripts'].flatMap((d) => fs.readdirSync(path.join(plugin, d)).map((f) => path.join(plugin, d, f)));
+  const entries = ['lib', 'scripts'].flatMap((d) => fs.readdirSync(path.join(plugin, d), { withFileTypes: true }));
+  // privacy.test.mjs holds that folder: nothing loads it before it is asked for, and one file of it opens connections.
+  assert.deepEqual(entries.filter((e) => e.isDirectory()).map((e) => e.name), ['outward']);
+  const sources = entries.filter((e) => !e.isDirectory()).map((e) => path.join(e.parentPath, e.name));
   for (const f of sources) {
     assert.doesNotMatch(fs.readFileSync(f, 'utf8'), /(from|import\(|require\()\s*['"](node:)?(http2?|https|net|tls|dgram|dns)['"]|\bfetch\(|WebSocket/, f);
   }

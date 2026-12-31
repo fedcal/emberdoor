@@ -41,7 +41,7 @@ async function propose(root, changes, { out, seam }, question) {
   return true;
 }
 
-const [OPEN, CLOSE] = ['<!-- emberdoor-graph:start -->', '<!-- emberdoor-graph:end -->'];
+const [OPEN, CLOSE] = ['<!-- emberdoor-graph section start -->', '<!-- emberdoor-graph section end -->'];
 const SECTION = `${OPEN}
 ## Project graph
 

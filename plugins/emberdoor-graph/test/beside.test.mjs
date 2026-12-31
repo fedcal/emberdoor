@@ -95,7 +95,7 @@ test('REQ-GRAPH-049: the section of CLAUDE.md is written after the difference an
   assert.match((await more(root, seam(), 'instructions')).text, /nothing to change/);
   assert.equal((await more(root, seam(), 'instructions', '--remove')).code, 0);
   assert.equal(text(root, 'CLAUDE.md'), mine);
-  write(root, 'CLAUDE.md', '<!-- emberdoor-graph:end -->\n');
+  write(root, 'CLAUDE.md', '<!-- emberdoor-graph section end -->\n');
   assert.match((await more(root, seam(), 'instructions')).text, /broken pair of marks/);
   for (const args of [['build'], ['stats']]) graph(root, ...args);
   assert.doesNotMatch(text(root, 'CLAUDE.md'), /impact/, 'no other command writes it');
