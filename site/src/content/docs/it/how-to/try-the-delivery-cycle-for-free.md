@@ -14,6 +14,10 @@ Crei un repository di prova, una board di prova e una chat di prova, e guardi ch
 
 **Costo su GitHub, Jira e Slack: nulla,** se scegli ogni volta il piano gratuito e non dai una carta di pagamento. Se una pagina chiede una carta, o offre la prova di un piano a pagamento, fermati e torna indietro.
 
+:::caution[Jira può addebitarti dei costi: leggi prima di creare il sito]
+Per questa prova usa un sito Jira **nuovo** e **non dargli un metodo di pagamento**. Non usare un sito della tua azienda, né uno che ha già una carta. Atlassian dice che il pagamento a consumo (pay as you go) è [acceso di norma per la maggior parte dei clienti](https://www.atlassian.com/licensing/usage-based-pricing) (letto il 31 dicembre 2026): dove è acceso, le automazioni continuano dopo i passi gratuiti del mese e ogni passo in più viene addebitato. La pagina non dice come sia nel piano Free. Quindi, prima di creare la regola del [passo 7](#7-vedere-la-board-che-si-muove-da-sola), apri Billing in Atlassian Administration, guarda il contatore delle automazioni e spegni il pay as you go se è acceso.
+:::
+
 **Claude Code è un caso a parte.** Serve per il passo 4, perché Emberdoor si installa da lì, e richiede un proprio account. Leggi prima [quali account accetta](https://code.claude.com/docs/en/setup#authenticate): questa guida non dice quanto costano. Gli altri passi funzionano senza.
 
 ## Prima di iniziare
@@ -168,7 +172,7 @@ Letto sulle pagine dei fornitori il 2026-12-31.
 | Piattaforma | Limite | Che cosa significa qui |
 |---|---|---|
 | GitHub Free | [Nessun revisore obbligatorio in un repository privato](https://docs.github.com/en/actions/reference/workflows-and-actions/deployments-and-environments), e lì [nessun ambiente](https://docs.github.com/en/actions/how-tos/deploy/configure-and-manage-deployments/manage-environments) | la prova funziona solo in un repository pubblico. In uno privato non viene chiesto a nessuno prima della produzione |
-| Jira Free | [10 persone, un sito, 150 passi di automazione al mese](https://www.atlassian.com/software/jira/pricing). Poi le regole [si fermano fino al mese dopo](https://support.atlassian.com/cloud-automation/docs/how-is-my-usage-calculated/) solo se il pagamento a consumo (pay as you go) è spento. Se è acceso, continuano e Atlassian addebita ogni passo in più. Atlassian dice che è [acceso di norma per la maggior parte dei clienti](https://www.atlassian.com/licensing/usage-based-pricing) (letto il 31 dicembre 2026), e non come sia nel piano Free | basta per questa prova. **Controlla prima di iniziare:** in Atlassian Administration, sotto Billing, apri il contatore delle automazioni e spegni il pay as you go. Così in un mese pieno la board smette di seguire il lavoro e non costa nulla |
+| Jira Free | [10 persone, un sito, 150 passi di automazione al mese](https://www.atlassian.com/software/jira/pricing). Poi le regole [si fermano fino al mese dopo](https://support.atlassian.com/cloud-automation/docs/how-is-my-usage-calculated/) solo se il pagamento a consumo (pay as you go) è spento: vedi l'avviso in cima a questa pagina | basta per questa prova. In un mese pieno, con il pagamento a consumo spento, la board smette di seguire il lavoro |
 | Jira Free | [Ogni persona è amministratore](https://www.atlassian.com/software/jira/pricing) | non si può impedire a nessuno di cambiare le regole o di spostare un ticket a mano |
 | Slack Free | [Messaggi degli ultimi 90 giorni, 10 app, nessun workflow](https://slack.com/help/articles/27204752526611-Feature-limitations-on-the-free-version-of-Slack). Ciò che ha più di un anno viene eliminato | un avviso in Slack non prova chi ha approvato: la prova resta su GitHub |
 
