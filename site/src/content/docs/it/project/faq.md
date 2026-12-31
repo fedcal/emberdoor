@@ -8,7 +8,7 @@ last_reviewed: "2026-12-25"
 
 ## Emberdoor è pronto per la produzione?
 
-Non ancora. Emberdoor è alla 0.3.9, quindi pre-1.0, e le sue interfacce possono cambiare tra un rilascio e l'altro. Lo costruisce un solo maintainer, non risultano utenti esterni e la valutazione dei risultati non è stata eseguita, quindi nulla mostra che migliori il lavoro. I gate sono una cintura di sicurezza, non una sandbox né un controllo certificato. Leggi [Limiti](/it/start/limits/) e [Il progetto Emberdoor](/it/project/) prima di farvi affidamento.
+Non ancora. Emberdoor è alla 0.3.10, quindi pre-1.0, e le sue interfacce possono cambiare tra un rilascio e l'altro. Lo costruisce un solo maintainer, non risultano utenti esterni e la valutazione dei risultati non è stata eseguita, quindi nulla mostra che migliori il lavoro. I gate sono una cintura di sicurezza, non una sandbox né un controllo certificato. Leggi [Limiti](/it/start/limits/) e [Il progetto Emberdoor](/it/project/) prima di farvi affidamento.
 
 ## Che cosa succede se il maintainer si ferma?
 
@@ -118,7 +118,7 @@ Un override con data `expires` passata smette da solo di applicarsi. Usarne uno 
 
 Id sovrascrivibili: `rm-recursive-force`, `git-push-force`, `git-reset-hard-remote`,
 `git-clean-force`, `db-drop`, `chmod-777`, `curl-pipe-shell`, `history-rewrite`,
-`protected-path`, `read-before-write`, `growth-claim-substantiation` e `runtime-unsupported`.
+`git-discard-work`, `git-commit-default-branch`, `protected-path`, `read-before-write`, `growth-claim-substantiation` e `runtime-unsupported`.
 
 ### Una categoria, in modo permanente
 

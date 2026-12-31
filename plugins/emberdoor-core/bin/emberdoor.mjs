@@ -26,7 +26,7 @@ import {
 } from '../lib/install-record.mjs';
 import { spawnSync } from 'node:child_process';
 import { guardConfig, guardPermissions, withheldEdits, unsafeProjectRoot } from '../lib/profile-guard.mjs';
-import { coexistenceChecks, refusalChecks } from '../lib/doctor-checks.mjs';
+import { coexistenceChecks, learningKeyChecks, refusalChecks } from '../lib/doctor-checks.mjs';
 import { artifactProblems } from '../lib/contract-rules.mjs';
 import { signalCheck } from '../lib/signals.mjs';
 import { verifyProfileCheck } from '../lib/stacks.mjs';
@@ -35,14 +35,16 @@ import { runPreflight, doctorPreflightChecks } from '../lib/preflight.mjs';
 // Node 22 is the oldest LTS line CI runs (site: start/installation).
 const NODE_FLOOR = 22;
 import { listCandidates } from '../lib/corrections.mjs';
+import { keyStatus } from '../lib/corrections-key.mjs';
 import { mayBecomeRule } from '../lib/harmless.mjs';
 import { ingestUsageFile, readEvents, summarizeUsage } from '../lib/usage.mjs';
 import { enabledPluginNames as enabledPluginsIn, pluginFolders } from '../lib/plugins.mjs';
 import { migrateCommand } from '../lib/migrate.mjs';
-import { profileConfig } from '../lib/names.mjs';
+import { profileConfig, ownPlugin } from '../lib/names.mjs';
 import { stateBases } from '../lib/state-folders.mjs';
 import { MarketplaceUnknown, declareMarketplace, marketplaceInUse, marketplaceLines, offForPerson, offLines, pluginIdsToAdd, userPlugins } from '../lib/marketplace.mjs';
 import { eagerSurface } from '../lib/eager-surface.mjs';
+import { notInstalled, notInstalledChecks, notInstalledLines } from '../lib/not-loaded.mjs';
 import { overheadCommand } from '../lib/token-overhead.mjs';
 import { packsCommand } from '../lib/packs-cli.mjs';
 import { eolCommand } from '../lib/eol-cli.mjs';
@@ -344,7 +346,8 @@ async function doctor() {
       detail.filter(Boolean).join('\n         '));
   }
 
-  checks.push(...refusalChecks(ROOT));
+  checks.push(...refusalChecks(ROOT), ...learningKeyChecks(cfg));
+  checks.push(...notInstalledChecks(notInstalled({ root: ROOT })));
   // M15: a signal nobody answered (lib/signals.mjs).
   checks.push(signalCheck(ROOT));
 
@@ -523,12 +526,15 @@ function memory([sub = 'index', ...args]) {
     const list = listCandidates(ROOT);
     if (!list.length) return console.log('0 candidates pending.');
     const need = config(ROOT).learning.correctionSessions;
+    const key = need ? keyStatus() : null;
+    const blind = key?.reason;
     console.log(`${list.length} candidates pending (review with the memory-curator agent):`);
     list.forEach((c, i) => {
       const n = (c.sessions || []).length;
-      const count = !need ? '' : mayBecomeRule(c.sentence) ? `  [said in ${n} of ${need} sessions]` : '  [reviewed only: a person decides]';
+      const count = !need ? '' : mayBecomeRule(c.sentence) ? (blind ? '  [sessions not counted]' : `  [said in ${n} of ${need} sessions]`) : '  [reviewed only: a person decides]';
       console.log(`  ${i + 1}. ${c.at.slice(0, 10)}  ${c.sentence}${count}`);
     });
+    if (blind) console.log(`\ncould-not-measure: ${blind}. No session counts until it is repaired.`);
     console.log(need
       ? `\nA preference of language, format, naming or tool ("always use pnpm") given in ${need} different sessions becomes a rule without a review (learning.correctionSessions; 0 switches this off).`
       : '\nNothing becomes a rule without a review (learning.correctionSessions is 0).');
@@ -559,7 +565,11 @@ function enabledPluginNames() {
  */
 function pluginSurface() {
   const enabled = enabledPluginNames();
-  return { ...eagerSurface({ enabled }), scoped: Boolean(enabled) };
+  const surface = eagerSurface({ enabled });
+  const found = new Set(surface.byPlugin.map((p) => p.plugin));
+  // An enabled plugin of ours with no folder here was not measured, so it is not a zero.
+  const missing = [...(enabled ?? [])].filter((name) => ownPlugin(name) !== null && !found.has(name)).sort();
+  return { ...surface, scoped: Boolean(enabled), missing };
 }
 
 function tokens(args = []) {
@@ -577,8 +587,12 @@ function tokens(args = []) {
   console.log(`  runbooks, retrieved on demand  ~${runbookTokens} tokens [estimated]`);
   console.log(`  blackboard artifacts           ~${bbTokens} tokens (never loaded wholesale) [estimated]`);
   const surface = pluginSurface();
-  if (surface.scoped) {
-    console.log(`  plugin surface (always loaded)  ~${surface.total} tokens — ${surface.agents} agent and ${surface.skills} skill descriptions across ${surface.plugins} enabled plugin${surface.plugins === 1 ? '' : 's'} [estimated]`);
+  const unmeasured = surface.missing.length ? `could not measure ${surface.missing.join(', ')}: enabled, and no folder found` : '';
+  const measured = surface.plugins > 0;
+  if (!measured && (unmeasured || !surface.scoped)) {
+    console.log(`  plugin surface (always loaded)  ${unmeasured || 'could not measure: no plugin folder found'}`);
+  } else if (surface.scoped) {
+    console.log(`  plugin surface (always loaded)  ${unmeasured ? 'at least ' : ''}~${surface.total} tokens — ${surface.agents} agent and ${surface.skills} skill descriptions across ${surface.plugins} enabled plugin${surface.plugins === 1 ? '' : 's'} [estimated]${unmeasured ? `; ${unmeasured}` : ''}`);
   } else {
     // Nothing in any settings scope names a plugin, so this is not a measurement of what
     // this project loads: it is what the whole tree would cost with every plugin enabled.
@@ -788,6 +802,7 @@ function profile(args) {
     console.log('\nApply one with: emberdoor profile <id>');
     const sc = loadScales(path.join(dir, SCALES_FILENAME));
     if (sc.scales) console.log(`Add a scale with: emberdoor profile <id> --scale ${sc.scales.order.join('|')}`);
+    for (const line of notInstalledLines(notInstalled({ root: ROOT }))) console.log(line);
     return;
   }
   // A profile id names a file in the profiles directory and nothing else. Interpolating the
@@ -943,6 +958,8 @@ function profile(args) {
     console.log('\nNotes (they describe the whole profile, including anything listed under Not applied):');
     for (const n of prof.notes) console.log(`  - ${n}`);
   }
+  const absent = notInstalledLines(notInstalled({ root: ROOT }));
+  if (absent.length) console.log(`\n${absent.join('\n')}`);
   console.log('\nRestart Claude Code, or run /reload-plugins, for the change to take effect.');
 }
 

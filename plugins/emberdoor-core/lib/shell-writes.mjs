@@ -61,10 +61,10 @@ import { everyCommand } from './run-options.mjs';
 import { shellReadings } from './shell-comments.mjs';
 import { STATE_DIRS } from './names.mjs';
 import { secondFolder } from './state-folder-rules.mjs';
-import { filledIn, once, shapesOf, surelyKnown, valuesOf, withValues } from './shell-values.mjs';
+import { filledIn, once, orEmpty, shapesOf, surelyKnown, valuesOf, withValues } from './shell-values.mjs';
 import { heldTarget, withUnknown } from './held-names.mjs';
 import { stateFiles, walkedCommands } from './walked-files.mjs';
-import { canEndAsStateFile, folderView, possibleStateFiles, withOutputs } from './state-names.mjs';
+import { canEndAsStateFile, endsAsStateFile, folderView, possibleStateFiles, withOutputs } from './state-names.mjs';
 
 const SHELLS = new Set(['sh', 'bash', 'zsh', 'dash', 'ksh']);
 const ECHO = new Set(['echo', 'printf', 'print']);
@@ -78,6 +78,7 @@ const DELETES = new Set(['rm', 'unlink', 'remove-item', 'ri', 'del', 'erase', 'r
 const GIT_PATH_WRITERS = new Set(['checkout', 'restore', 'rm', 'mv', 'apply']);
 const DEVICE = /^(?:\/dev\/|(?:nul|con|\$null)$)/i;
 const GLOB_CHARS = /[*?[]/;
+const mayBeSettings = (t) => GLOB_CHARS.test(t) && ['settings.json', 'settings.local.json'].some((n) => globCouldBe(path.posix.basename(t), n));
 // A private-use character marks where a heredoc body was lifted out; it is removed from the
 // command first, so a marker can only be one this module wrote.
 const MARK = '\uE000';
@@ -313,6 +314,7 @@ function collect(cmd, cwd, dialect, depth, out, reading, values = new Map(), giv
     const piece = readSegment(ws, seg, { meta: meta[i], bodies, dialect, state });
     group.targets.push(...piece.targets);
     out.open.push(...piece.targets.flatMap(([t, c, filled]) => shapesOfTarget(t === ws.at(-1) ? t + meta[i].rest : t, filled, state.values).map((s) => [s, c])));
+    group.targets.push(...piece.targets.filter(([, , filled]) => !filled).flatMap(([t, c]) => emptied(t, state.values).map((name) => [name, c, true])));
     if (withFiles) group.targets.push(...piece.targets.filter(([, , filled]) => !filled).flatMap(([t, c]) => (t.includes('$') ? filledIn(t, withFiles) : []).map((name) => [name, c, true])));
     for (const { words, file, cwd: from } of walked.at.get(i) ?? []) {
       const inner = parse(words);
@@ -345,6 +347,12 @@ function shapesOfTarget(t, filled, values) {
   if ((filled && t.includes('$')) || !canEndAsStateFile(t)) return [];
   if (!t.includes('$')) return [t];
   return surelyKnown(clean(t), values) ? [] : shapesOf(withOutputs(t), values);
+}
+
+/** A value is known only if its assignment happened: the state files that a target is with some of its names empty. */
+function emptied(t, values) {
+  const word = clean(t);
+  return word.includes('$') && surelyKnown(word, values) ? orEmpty(word, values).filter(endsAsStateFile) : [];
 }
 
 /** `sh -c 'rm "$1"' _ FILE`: the text the shell runs, with FILE for each of `$1`, `$@` and `for f; do`; null for another command. */
@@ -524,9 +532,10 @@ function secondFolderOf(created, where) {
  *          only when `secretScan` is on). `protected`: a target matches a protected glob.
  *          `second`: the command would create a state folder beside the one the project has.
  *          `held`: a file that cannot be told, `{ target, name, hit }`, where the command holds a protected name.
+ *          `watched`: the writes to a file for which the caller's `watched(file)` says `what` it is, `{ target, rel, contents, what }`.
  *          `unchecked`: something was too wide or too deep to read; the gate asks.
  */
-export function judgeShellWrites(cmd, { policy, stateRoot, cwd = '', dialect = 'bash' }) {
+export function judgeShellWrites(cmd, { policy, stateRoot, cwd = '', dialect = 'bash', watched = () => null }) {
   // Both readings of a backslash inside double quotes (lib/switchboard-write.mjs, tokenize): a
   // target or a secret either one finds is judged.
   const typed = String(cmd);
@@ -550,7 +559,7 @@ export function judgeShellWrites(cmd, { policy, stateRoot, cwd = '', dialect = '
   const whole = tokenize(liftHeredocs(typed.replaceAll(MARK, ' ')).text);
   const values = valuesOf(whole.segments, whole.meta);
   for (const text of new Set([...readings, ...readings.flatMap((r) => hiddenCommands(r, pwsh))])) for (const reading of quoteReadings(text)) collect(text, cwd ? toPosix(cwd) : '', dialect, 0, found, reading, values);
-  const verdict = { secret: null, protected: null, unchecked: found.overflow, second: secondFolderOf(found.created, ctx), held: null };
+  const verdict = { secret: null, protected: null, unchecked: found.overflow, second: secondFolderOf(found.created, ctx), held: null, watched: [] };
   const judged = new Set();
   const known = new Map();
   // A file is looked up on the disk once, however many writes name it. The key is the name as it is spelled.
@@ -576,6 +585,13 @@ export function judgeShellWrites(cmd, { policy, stateRoot, cwd = '', dialect = '
     if (!verdict.secret && group.contents.length && (opaque || !named.every(secretExempt))) {
       const detector = secretIn(policy.cfg, group.contents.join('\n'));
       if (detector) verdict.secret = { detector, rel: named[0]?.rel ?? null };
+    }
+    for (const n of named) {
+      const what = watched(n.target);
+      // `cp a.md .claude/`: the file that it writes in there is named beside the folder. Not so when the folder is not
+      // there, which `a` then becomes, nor with a program that can copy what is in `a`, nor with `a/*`.
+      const inside = what === 'folder' && !/\b(?:rsync|ditto)\b/.test(typed) && !group.targets.some(([t]) => mayBeSettings(t)) && isDirectory(n.target, ctx.fallback) && named.some((o) => path.dirname(o.target) === n.target);
+      if (what && !inside) verdict.watched.push({ target: n.target, rel: n.rel, contents: group.contents, what });
     }
     // The first protected target is reported, except that an always-asked one replaces it: an
     // override covers the first kind only, and must not hide the second.

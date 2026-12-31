@@ -32,7 +32,8 @@
   --quick: 160ms;
   --normal: 420ms;
   --curve: cubic-bezier(0.2, 0, 0, 1);
-  --measure: 36rem;
+  /* Under 80 characters in the system fonts, in English and Italian: ch follows the size of each text. */
+  --measure: 47ch;
 
   --sl-color-white: #f3f4f7;
   --sl-color-gray-1: #e6e8ed;

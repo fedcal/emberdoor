@@ -154,3 +154,9 @@ describe('a project that keeps its state folder under an earlier name', () => {
     });
   }
 });
+
+test('a value that the command may not have given does not hide the file', async () => {
+  const dir = root();
+  const [head, tail] = [FILE.slice(0, 5), FILE.slice(5)];
+  for (const set of ['(b=x)', 'b=x true', 'false && b=x', "'b'=x"]) ask(outcome(await runShell(dir, `a=${head}; c=${tail}; ${set}; cp z "$a$b$c"`)), set);
+});

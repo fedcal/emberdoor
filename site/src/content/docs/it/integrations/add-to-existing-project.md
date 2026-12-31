@@ -3,7 +3,7 @@ title: "Aggiungere Emberdoor a un progetto esistente"
 description: "I passaggi per aggiungere Emberdoor a un progetto che hai già, controllare che funzioni e rimuoverlo."
 sidebar:
   order: 1
-last_reviewed: "2026-12-24"
+last_reviewed: "2026-12-31"
 ---
 
 Aggiungi il plugin a Claude Code, poi crea nel progetto la cartella di stato di Emberdoor. Il codice sorgente non viene modificato: si aggiungono poche righe a `.gitignore`, `CLAUDE.md` e alle impostazioni di Claude Code del progetto, che puoi controllare. Il collegamento delle piattaforme viene dopo, una alla volta.

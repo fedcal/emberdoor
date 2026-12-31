@@ -9,6 +9,8 @@ import { GATES, BASH_HEREDOC } from './gates-prose.mjs';
 import { HEREDOC_SAFE_COMMANDS, HEREDOC_MESSAGE_COMMANDS, HEREDOC_MESSAGE_TOOLS } from '../../plugins/emberdoor-core/lib/heredoc-data.mjs';
 import { SECRETS } from '../../plugins/emberdoor-core/lib/secrets.mjs';
 import { secondFolderReason } from '../../plugins/emberdoor-core/lib/state-folder-rules.mjs';
+import { COMMIT_WHY, DISCARD_WHY, REMOVAL_WHY, UNWATCHED } from '../../plugins/emberdoor-core/lib/shell-questions.mjs';
+import { HOOKS_OFF_WHY } from '../../plugins/emberdoor-core/lib/hooks-off.mjs';
 import { reviewDate, yamlString } from './lib/gen-util.mjs';
 import { codeCell } from './lib/table-cell.mjs';
 import { DECISION, SWITCH, limitsRegion, fillRegion } from './lib/gates-table.mjs';
@@ -60,7 +62,12 @@ const NO_OVERRIDE = NO_OVERRIDE_TEXT;
 const bashOut = (id) => (GATES[id].override === null
   ? `Emberdoor gate \`${id}\` blocked this command.\n${bashRules[id]}\n${NO_OVERRIDE}`
   : `Emberdoor gate \`${id}\` blocked this command.\n${bashRules[id]}\n\nIf it is genuinely required, add an override to \`.emberdoor/overrides.json\`:\n${ovJson(id)}`);
+const askedOut = (id, why) => ({ exit: 0, ch: 'stdout', text: JSON.stringify({ hookSpecificOutput: { hookEventName: 'PreToolUse', permissionDecision: 'ask', permissionDecisionReason: `Emberdoor gate \`${id}\`: ${why}\n${UNWATCHED}` } }) });
 const OUT = {
+  'git-discard-work': askedOut('git-discard-work', DISCARD_WHY.branch),
+  'git-commit-default-branch': askedOut('git-commit-default-branch', COMMIT_WHY('main')),
+  'hooks-off': askedOut('hooks-off', HOOKS_OFF_WHY.all('.claude/settings.local.json')),
+  'project-folder-removal': askedOut('project-folder-removal', REMOVAL_WHY),
   'emberdoor-config-write': { exit: 2, ch: 'stderr', text: bashOut('emberdoor-config-write') },
   'skill-shell-command': { exit: 2, ch: 'stderr', text: `Emberdoor gate \`rm-recursive-force\` blocked a shell command that skill \`cleanup\` injected while loading.\n${bashRules['rm-recursive-force']}\n\nIf it is genuinely required, add an override to \`.emberdoor/overrides.json\`:\n${ovJson('rm-recursive-force')}` },
   'command-too-long': { exit: 2, ch: 'stderr', text: 'Emberdoor gate `guard-bash` denied this command without checking it: it is 100006 characters long, above the 100000-character limit a gate can check inside its timeout.\nWrite the commands to a script file, read it, and run the script instead.\nThis limit has no override: an override would let through a command no rule has read.' },
