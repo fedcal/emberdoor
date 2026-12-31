@@ -11,10 +11,12 @@
  *     until the context is compacted. The refusal of the next step is hooks/step-gate.mjs, of a dispatch hooks/dispatch-gate.mjs.
  *  3. A file that an isolated subagent changed outside its worktree is reported with both paths, to
  *     the subagent, and kept for `emberdoor orchestration report`.
- *  4. Nothing is said of a limit that is not declared or a context window the runtime does not name.
- *  5. A worktree with no state folder of its own, because the project does not commit it, is watched with the
+ *  4. How full the context of a subagent is, is recorded for the office as `context_pressure`, a number and no text, each
+ *     time it moved by five points. The figure of the main session is the status line's.
+ *  5. Nothing is said of a limit that is not declared or a context window the runtime does not name.
+ *  6. A worktree with no state folder of its own, because the project does not commit it, is watched with the
  *     settings and the state of the main checkout.
- *  6. Silent before `emberdoor init` and under `enforcement: "off"`, and on any input it cannot read.
+ *  7. Silent before `emberdoor init` and under `enforcement: "off"`, and on any input it cannot read.
  */
 import path from 'node:path';
 import { addContext, config, emberdoorInitialised, noOpinion, oneLine, paths, readHookInput, recordMetric } from '../lib/emberdoor.mjs';
@@ -28,6 +30,8 @@ import { mainCheckout, startIds } from '../lib/orchestration/stops.mjs';
 import { currentRun, keepRun, pressureOf, stateHome, windowOf } from '../lib/orchestration/watch.mjs';
 
 const LAST_TURNS = 2;
+/** A figure is recorded again when it moved by this many points: a run has hundreds of turns. */
+const STEP = 5;
 
 /** `{ notes, told }` for the turns `run` used of `max`. */
 function turnNote(run, max, at, handoff) {
@@ -41,6 +45,9 @@ function turnNote(run, max, at, handoff) {
     told: { ...told, turns: run.turns, handoffs: run.handoffs },
   };
 }
+
+/** The project the session is in: an isolated subagent has a checkout of its own, which nobody reads afterwards. */
+const projectOf = (root) => [mainCheckout(root)].filter(emberdoorInitialised)[0] ?? root;
 
 const input = await readHookInput();
 const HANDOFF = `${howToCheckpoint(checkpointName(input))} Commit what is worth keeping. Then go on.`;
@@ -68,6 +75,12 @@ try {
       notes.push(`Emberdoor: the context is ${Math.round(pressure.share * 100)}% full, and it is compacted when it is full. ${HANDOFF}${checkpoint === 'required' ? ' Until then the next step is refused.' : ''}`);
       told = { ...told, pressure: true };
     } else if (pressure.measured && !pressure.under) told = { ...told, pressure: false };
+    // The office shows it for each agent. The figure of the main session is written by the status line.
+    const percent = pressure.measured ? Math.min(100, Math.round(pressure.share * 100)) : null;
+    if (input.agent_id && percent !== null && !(Math.abs(percent - told.percent) < STEP)) {
+      recordMetric(projectOf(root), { kind: 'context_pressure', agent: input.agent_type, ...startIds(input), percent });
+      told = { ...told, percent };
+    }
     keepRun(root, input, { ...run, told });
   }
 } catch { /* what cannot be measured is not said */ }
@@ -75,8 +88,7 @@ try {
 try {
   const found = escapesOf({ agentId: input.agent_id, cwd: input.cwd, calls: input.tool_calls });
   if (found) {
-    const kept = mainCheckout(root);
-    const at = emberdoorInitialised(kept) ? kept : root;
+    const at = projectOf(root);
     const file = path.join(paths(at).scratch, sessionDirName(input.session_id), ESCAPES_FILE);
     for (const f of found.files) safeAppend(at, file, `${JSON.stringify({ agent: input.agent_type, agentId: input.agent_id, worktree: found.worktree, file: f })}\n`);
     recordMetric(at, { kind: 'worktree_escape', agent: input.agent_type, ...startIds(input), files: found.files.length });

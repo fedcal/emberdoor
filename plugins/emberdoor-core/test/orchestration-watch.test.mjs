@@ -87,6 +87,31 @@ describe('a full context', () => {
     assert.match(watch(root, s, window), /90% full/);
   });
 
+  test('the figure of a subagent is recorded for the office, by steps of five, and falls after a compaction', () => {
+    const root = project();
+    const s = session();
+    const own = s.agent('a1', 'call-1', [prompt()]);
+    const window = { context_window: { context_window_size: 1000 } };
+    for (const tokens of [410, 430, 440, 470, 720]) {
+      fs.appendFileSync(own, lines([uses('Read', {}, { tokens })]));
+      watch(root, s, window);
+    }
+    fs.appendFileSync(own, lines([compacted(), uses('Read', {}, { tokens: 120 })]));
+    watch(root, s, window);
+    const said = events(root, 'context_pressure');
+    assert.deepEqual(said.map((e) => e.percent), [41, 47, 72, 12]);
+    for (const e of said) assert.deepEqual([e.agentId, e.agent, typeof e.session], ['a1', 'scout', 'string']);
+  });
+
+  test('the figure of the main session is left to the status line, and without a window none is recorded', () => {
+    const root = project();
+    const s = session([prompt(), uses('Read', {}, { tokens: 500 })]);
+    s.agent('a1', 'call-1', [prompt(), uses('Read', {}, { tokens: 500 })]);
+    watch(root, s, { agent_id: undefined, agent_type: undefined, context_window: { context_window_size: 1000 } });
+    watch(root, s);
+    assert.deepEqual(events(root, 'context_pressure'), []);
+  });
+
   test('with no window named by the runtime nothing is claimed', () => {
     const s = session([prompt(), uses('Read', {}, { tokens: 999_999 })]);
     assert.equal(watch(project(), s, { agent_id: undefined }), null);
@@ -124,6 +149,14 @@ describe('a file written outside the worktree of an isolated subagent', () => {
     assert.ok(!JSON.stringify(event).includes(outside), 'the metrics hold no path');
     const r = spawnSync(process.execPath, [path.join(PLUGIN, 'bin', 'emberdoor.mjs'), 'orchestration', 'report'], { cwd: main, encoding: 'utf8', env: { ...process.env, EMBERDOOR_PROJECT_DIR: main } });
     assert.ok(r.stdout.includes(outside) && r.stdout.includes(tree), r.stdout + r.stderr);
+  });
+
+  test('the figure of its context is written in the project of the session, not in its worktree', () => {
+    const { main, tree } = setUp();
+    const s = session();
+    s.agent('a1', 'call-1', [prompt(), uses('Read', {}, { tokens: 500 })]);
+    watch(tree, s, { cwd: tree, context_window: { context_window_size: 1000 } });
+    assert.deepEqual([events(main, 'context_pressure').map((e) => e.percent), events(tree, 'context_pressure')], [[50], []]);
   });
 
   test('a write inside, one that was refused, and one of an agent without a worktree are not', () => {

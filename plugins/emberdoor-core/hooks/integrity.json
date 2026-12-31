@@ -22,7 +22,7 @@
     "hooks/subagent-firewall.mjs": "8e05bbf0a6edfdce55dc3320836ae9d5819e339830e95e9bb7817bddf2f9e6a6",
     "hooks/subagent-ledger.mjs": "8989e60da8bb61e28ea729a858acee4fccfcaa613097011eeeb9b81886b48ae3",
     "hooks/track-read.mjs": "547e3195924ed0c74e047fa0cbc07b1ffa0d364eb86a4ea4d7d95e500ab006de",
-    "hooks/turn-watch.mjs": "4784db5a4e823e2c4640b57116918a471dfe024ba5200e14c8c7400d309f8c95",
+    "hooks/turn-watch.mjs": "167605a4b14160f8a3893a6b7340767f02ca7f62a1a7258db2d8fa6ebe3b43e2",
     "hooks/validate-contract.mjs": "9d6f8bb1c8bf506cc449d435fee438b9f3ff93c484b4ad2b9a1598261279885d",
     "lib/agent-reports.mjs": "a91280d801dd3a91ccf77917981de9cbb36c1d3b921dfe66a79857199b55b6be",
     "lib/blackboard-name.mjs": "8e14cb3631719ae89ca73356271243d4edcc717e5d74a540aa7596a714bbf808",
