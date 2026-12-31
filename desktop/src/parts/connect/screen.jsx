@@ -126,7 +126,9 @@ function PlatformCard({ guide }) {
   );
   const body = open && <GuideBody guide={guide} />;
   // A platform with a page of its own is connected there, and its card says how that went.
-  if (state.project && parts.some(({ id, from, screen }) => id === guide.id && from === 'connect' && screen)) return <LinkedCard id={guide.id} name={name} summary={say(guide.summary)} toggle={toggle}>{body}</LinkedCard>;
+  const setup = state.delivery?.state !== 'gone' && writtenFor(guide.id, state.form?.draft);
+  const pending = setup && (state.form.unsaved || setup.missing.length > 0) ? <Written guide={guide.id} name={name} /> : null;
+  if (state.project && parts.some(({ id, from, screen }) => id === guide.id && from === 'connect' && screen)) return <LinkedCard id={guide.id} name={name} summary={say(guide.summary)} toggle={toggle} written={pending}>{body}</LinkedCard>;
   const { state: connection, why, checkedAt } = connectionOf(guide.id, state);
   return (
     <Frame role="article" labelledBy={`platform-${guide.id}`} data={{ platform: guide.id, connection }}>

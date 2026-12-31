@@ -62,8 +62,11 @@ function Next({ id, card, why, said, say }) {
   return <Button id={`next-${id}`} primary={what !== 'connected'} name={what === 'connected' ? say('card.connected.name') : undefined} onPress={() => session.show(id)}>{say(`card.${what}.do`)}</Button>;
 }
 
-/** `children` is what every card has: the button of the guide, and the guide. */
-export function LinkedCard({ id, name, summary, toggle, children }) {
+/**
+ * `children` is what every card has: the button of the guide, and the guide. `written`, when it is given, takes the place of what the file says:
+ * fields that are still to write, or that are in the form and not in the file.
+ */
+export function LinkedCard({ id, name, summary, toggle, written, children }) {
   const { t, session, state: { jiraLink, project } } = useInterface();
   const words = useWords(id);
   const { say } = words;
@@ -79,7 +82,7 @@ export function LinkedCard({ id, name, summary, toggle, children }) {
       {isKnown && <Words>{whyOf(now, words)}</Words>}
       {said?.state === 'failed' && <Words tone="warning">{t(`error.${said.error}`)}</Words>}
       <Words quiet>{summary}</Words>
-      {isKnown && <Where id={id} said={said} say={say} />}
+      {written ?? (isKnown && <Where id={id} said={said} say={say} />)}
       <Row>{isKnown && <Next id={id} {...now} say={say} />}{toggle}</Row>
       {children}
     </Frame>
