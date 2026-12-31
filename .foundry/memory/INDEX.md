@@ -41,6 +41,10 @@ Retrieval: ask the `emberdoor` MCP server (`memory_search`) for the full text of
 - **fact-0248** · constraint · Switching the model starts a fresh prompt cache; each model has its own `models` `cache` `hooks` `m69`
 - **fact-0249** · constraint · Unsettled: no documented way for a hook to stop a running wave or workflow `models` `budgets` `hooks` `m69`
 - **fact-0250** · constraint · Cache-read and cache-write token counts are exposed by the usage export `models` `cache` `otel` `m69`
+- **fact-0251** · constraint · A SubagentStart hook can add context to a subagent before its first prompt `lateral` `hooks` `subagents` `m13`
+- **fact-0252** · constraint · The contract validator has 16 assertion keywords and no conditional one `lateral` `contracts` `schema` `m13`
+- **fact-0253** · constraint · SubagentStop receives stop_hook_active, and eight blocks in a row are overridden `lateral` `hooks` `subagents` `m13`
+- **fact-0254** · constraint · blackboard_write keeps one artifact per agent and wave; a second replaces it `lateral` `blackboard` `contracts` `m13`
 - **fact-0003** · convention · Published contract schemas are never edited; a breaking change adds vN+1 `contracts` `versioning`
 - **fact-0007** · convention · GitHub Actions are pinned by commit SHA, never by moving tag `ci` `security`
 - **fact-0010** · convention · Every plugin's tests run from one glob: plugins/*/test/*.test.mjs `testing` `ci` `hooks`
