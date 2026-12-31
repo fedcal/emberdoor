@@ -42,6 +42,14 @@ function sidewaysFindings(facts) {
   }));
 }
 
+/** The same inside an area that scrolls by itself and fills the window. */
+const innerFindings = (facts) => (facts.inner ?? []).flatMap((area) => {
+  const over = `the scrolling area ${clean(area.el, 120)} is ${Math.round(area.scrollWidth)} px wide in a ${facts.viewportWidth} px window`;
+  const excuse = (by) => (by ? `allowed by ${clean(by, 120)}` : null);
+  if (!area.wide.length) return [{ kind: 'sideways-scroll', element: clean(area.el, 160), excuse: excuse(area.allowed), detail: `${over}; no single element was found to cause it` }];
+  return area.wide.map((w) => ({ kind: 'sideways-scroll', element: clean(w.el, 160), excuse: excuse(w.allowed ?? area.allowed), detail: `${over}; this element reaches ${Math.round(w.right)} px` }));
+});
+
 const eventFinding = {
   script: (e) => ({ kind: 'script-error', element: clean(e.where || 'the page', 160), detail: `uncaught ${quoted(e.message, 160)}` }),
   resource: (e) => ({ kind: 'failed-resource', element: clean(e.url, 160), detail: `${clean(e.type || 'resource').toLowerCase()} did not load: ${clean(e.reason, 80)}` }),
@@ -80,6 +88,7 @@ export function judgeWidth(facts, events = []) {
     ...(facts.refresh ? [{ kind: 'timed-redirect', element: 'meta[http-equiv="refresh"]', detail: `the page sends the visitor on by itself: ${quoted(facts.refresh, 120)}` }] : []),
     ...facts.texts.flatMap(textFindings),
     ...sidewaysFindings(facts),
+    ...innerFindings(facts),
     ...facts.images.map((i) => ({ kind: 'broken-image', element: clean(i.el, 160), excuse: i.allowed ? `allowed by ${clean(i.allowed, 120)}` : null, detail: `source ${quoted(i.src, 120)} did not load as an image` })),
     ...events.filter((e) => eventFinding[e.kind]).map((e) => eventFinding[e.kind](e)),
   ];
@@ -98,7 +107,7 @@ export function judgeWidth(facts, events = []) {
     findings: [...raw.filter((f) => !f.excuse), ...(pressed?.findings ?? [])],
     excused: [...raw.filter((f) => f.excuse), ...(pressed?.excused ?? []), ...stillLoading],
     ...(pressed ? { targets: { measured: pressed.measured, findings: pressed.findings.length, exceptions: pressed.excused.length } } : {}),
-    reflow: { window: facts.viewportWidth, page: Math.round(facts.scrollWidth), causes: facts.wide.map((w) => ({ element: clean(w.el, 160), claimed: Boolean(w.allowed) })) },
+    reflow: { window: facts.viewportWidth, page: Math.round(Math.max(facts.scrollWidth, ...(facts.inner ?? []).map((a) => a.scrollWidth))), causes: [...facts.wide, ...(facts.inner ?? []).flatMap((a) => a.wide)].map((w) => ({ element: clean(w.el, 160), claimed: Boolean(w.allowed) })) },
     notes,
     blank: !(facts.visibleChars > 0) && !(facts.visibleMedia > 0),
   };

@@ -48,7 +48,7 @@ node "${CLAUDE_SKILL_DIR}/scripts/check-page.mjs" dist/index.html --root dist --
 | `--still-loading 'reason'` | for a page that never stops asking for data; listed as excused, with the requests that were not waited for. Read them: a price list that never came is not a stream |
 | `--browser <path>` | or `EMBERDOOR_BROWSER`; Chrome, Chromium, Edge or Brave |
 | `--targets` | also the size of what a person presses, at widths under 600 px (WCAG 2.2 SC 2.5.8); `design-mobile-first` runs it with 320 and 390 |
-| `--dark` | the dark version, when the styles have one behind `prefers-color-scheme`. Run the check twice, once with it |
+| `--dark` | the dark version, when the styles have one behind `prefers-color-scheme`. Run the check twice, once with it. Contrast is not measured: the run says so |
 | `--stay <seconds>` | wait, and then look whether the page went to another address by itself |
 | `--timeout <seconds>` | limit for the whole run, 180 by default |
 
@@ -68,7 +68,7 @@ Emberdoor does not install a browser: say which one is needed and let the person
 | `broken-image` | an image element that did not decode |
 | `script-error` | an uncaught exception |
 | `failed-resource` | a file the page asked for and did not get |
-| `sideways-scroll` | the page is wider than the window, with the element that sticks out |
+| `sideways-scroll` | the page, or the scrolling area that fills the window, is wider than the window, with the element that sticks out |
 | `target-size` | with `--targets`: smaller than 24 by 24 CSS pixels, and no exception covers it |
 | `timed-redirect` | a refresh tag that sends the visitor on by itself |
 

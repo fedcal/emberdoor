@@ -100,3 +100,24 @@ describe('on a rendered page', { skip }, () => {
     assert.match(r.all, /the page was replaced while it was measured/);
   });
 });
+
+describe('a page that scrolls inside itself', { skip }, () => {
+  const app320 = (body, css = '') => page(body, `<style>body{margin:0}main{overflow:auto;height:100vh}${css}</style>`);
+  test('a wide block in the scrolling main at 320 px is found, with its name and how far it reaches', async () => {
+    const r = await run(app320('<main id="app"><p>Some text</p><div id="wide" style="width:900px;height:40px">wide</div></main>'), '--widths', '320');
+    assert.equal(r.code, 1, r.all);
+    assert.match(r.all, /sideways-scroll.*div#wide: the scrolling area main#app is 900 px wide in a 320 px window/);
+    assert.deepEqual(r.report.widths[0].reflow.causes.map((c) => c.element), ['div#wide']);
+  });
+  test('--allow, a table in its own strip, a carousel and content that fits are no finding', async () => {
+    const r = await run(app320('<main id="app"><p>Some text</p><div id="strip"><table><tr><td><div style="width:900px">cell</div></td></tr></table></div><div id="rail"><div style="width:900px;height:60vh">slide</div></div></main>', '#strip,#rail{overflow-x:auto}#rail{scroll-snap-type:x mandatory}'), '--widths', '320');
+    assert.equal(r.code, 0, r.all);
+    const allowed = await run(app320('<main id="app"><p>Text</p><div id="wide" style="width:900px">wide</div></main>'), '--widths', '320', '--allow', '#wide=a map');
+    assert.equal(allowed.code, 0, allowed.all);
+    assert.match(allowed.all, /excused {2}sideways-scroll.*a map/);
+  });
+  test('--dark says that contrast is not measured', async () => {
+    const f = page('<main><p>Some text</p></main>');
+    assert.match((await run(f, '--widths', '390', '--dark')).all, /note {2}the contrast of the dark version is not measured.*check-token-contrast\.mjs/);
+  });
+});

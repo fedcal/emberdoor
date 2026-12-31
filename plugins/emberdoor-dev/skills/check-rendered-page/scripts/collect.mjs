@@ -244,6 +244,22 @@ export async function collect(options) {
     wide = over.filter((el) => !chain(el).slice(1).some((n) => set.has(n))).slice(0, 10).map((el) => ({ el: nameOf(el), right: reach(el), allowed: allowedBy(el) }));
   }
 
+  // An app often scrolls inside its own main area: the page is then never too wide, and what sticks out is there.
+  const areas = [...(document.body?.querySelectorAll('*') ?? [])].filter((el) => {
+    const s = style(el);
+    return ['auto', 'scroll'].includes(s.overflowX) && s.visibility === 'visible' && ['none', '', undefined].includes(s.scrollSnapType) && el.scrollWidth > el.clientWidth + 1
+      && el.clientWidth >= width * 0.8 && el.clientHeight >= height() * 0.5 && !chain(el).slice(1).some((n) => n !== document.body && n !== root && ['auto', 'scroll', 'hidden'].includes(style(n).overflowX) && n.clientWidth < width * 0.8);
+  });
+  const inner = areas.slice(0, 5).map((area) => {
+    const box = area.getBoundingClientRect();
+    const edge = box.left + area.clientLeft + area.clientWidth;
+    const reach = (el) => Math.max(el.getBoundingClientRect().right, ...linesOf(el).map((r) => r.right)) + area.scrollLeft;
+    const held = (el) => { const up = chain(el).slice(1); return up.slice(0, up.indexOf(area)).some((n) => style(n).overflowX !== 'visible'); };
+    const over = [...area.querySelectorAll('*')].filter((el) => el.getClientRects().length > 0 && style(el).position !== 'fixed' && reach(el) > edge + 1 && !held(el));
+    const set = new Set(over);
+    return { el: nameOf(area), width: area.clientWidth, scrollWidth: area.scrollWidth, allowed: allowedBy(area), wide: over.filter((el) => !chain(el).slice(1).some((n) => set.has(n))).slice(0, 10).map((el) => ({ el: nameOf(el), right: reach(el), allowed: allowedBy(el) })) };
+  });
+
   const visibleMedia = [...document.querySelectorAll('img, svg, video, canvas, iframe')].filter((el) => {
     const r = el.getBoundingClientRect();
     return r.width * r.height > 100 && !invisible(el)?.startsWith('o') && style(el).visibility === 'visible' && (el.localName !== 'img' || el.naturalWidth > 0);
@@ -262,7 +278,7 @@ export async function collect(options) {
     viewportWidth: width, scrollWidth, scrollHeight: root.scrollHeight,
     hasViewportMeta: Boolean(document.querySelector('meta[name="viewport"]')),
     refresh: [...document.querySelectorAll('meta')].filter((m) => /^refresh$/i.test(m.getAttribute('http-equiv') ?? '')).map((m) => m.getAttribute('content') ?? '').find((c) => /url/i.test(c)) ?? null,
-    texts, images: broken, wide,
+    texts, images: broken, wide, inner,
     visibleChars: watched.filter((i) => i.shown).reduce((n, i) => n + ownText(i.el).reduce((m, t) => m + t.textContent.trim().length, 0), 0),
     visibleMedia,
     notMeasured: {
