@@ -4,7 +4,7 @@ description: "Read issues into one common format, set up repository rules and tr
 sidebar:
   order: 2
   label: "GitHub"
-last_reviewed: "2026-12-24"
+last_reviewed: "2026-12-31"
 ---
 
 Read issues into one common format, set up repository rules and triage, using GitHub's command-line tool gh.

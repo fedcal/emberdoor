@@ -20,7 +20,7 @@ Emberdoor è un framework costruito su Claude. Riproduce i reparti tecnici, econ
 </div>
 
 
-Versione 0.3.7, pre-1.0, un solo maintainer.
+Versione 0.3.10, pre-1.0, un solo maintainer.
 
 ## I reparti
 
@@ -55,7 +55,7 @@ Regole applicate, non suggerite: così è garantito il lavoro dei reparti. I gat
 | Le nove regole Bash, da [`rm-recursive-force`](https://emberdoor.federicocalo.dev/it/reference/gates/rm-recursive-force/) a [`git-push-force`](https://emberdoor.federicocalo.dev/it/reference/gates/git-push-force/) | Un comando Bash o PowerShell corrisponde nel testo a un pattern distruttivo | Indirezione tramite variabile, alias o heredoc; ciò che fa un processo figlio |
 | [`secrets`](https://emberdoor.federicocalo.dev/it/reference/gates/secrets/) | Il contenuto di Write, Edit o NotebookEdit, o il contenuto che un comando di shell scrive in linea (`echo`, `printf`, un heredoc, uno script di `sed -i`), corrisponde a uno di dieci formati di segreto | Un segreto in un altro formato; il contenuto che un comando di shell prende da una variabile, da un file o da un processo figlio |
 | [`subagent-firewall`](https://emberdoor.federicocalo.dev/it/reference/gates/subagent-firewall/) | La risposta di un subagente supera 900 token stimati (tre volte `handoffSummaryTokenBudget`, predefinito 300) | Una risposta sotto quella soglia, per quanto lunga sembri |
-| [Validazione dei contratti](https://emberdoor.federicocalo.dev/it/concepts/contracts/) | `blackboard_write` riceve un artefatto che non rispetta il suo JSON Schema versionato (trenta schemi) | Se un artefatto valido è vero |
+| [Validazione dei contratti](https://emberdoor.federicocalo.dev/it/concepts/contracts/) | `blackboard_write` riceve un artefatto che non rispetta il suo JSON Schema versionato (trentadue schemi) | Se un artefatto valido è vero |
 
 Tutti i 22 gate sono elencati in [Gate](https://emberdoor.federicocalo.dev/it/reference/gates/). Leggi i [Limiti](https://emberdoor.federicocalo.dev/it/start/limits/) prima di affidarti a uno di essi: le regole Bash cercano nel testo grezzo del comando, e le modalità auto e bypassPermissions di Claude Code instradano molte modifiche tramite Bash ([anthropics/claude-code#89251](https://github.com/anthropics/claude-code/issues/89251), aperta). Un file scritto tramite la shell è giudicato dalle regole dei segreti e dei percorsi protetti solo quando il comando stesso nomina la destinazione e il contenuto (`sed -i`, un heredoc, `tee`, una redirezione, `cp`, `mv`); una scrittura fatta da un processo figlio (`npm install`, uno script, `make`), dal codice in linea di un altro programma o tramite una variabile non è giudicata.
 
@@ -117,25 +117,29 @@ Senza nome elenca i cinque profili. Il comando rifiuta di girare fuori da un rep
 
 ## Che cosa c'è nel repository
 
-30 plugin (13 stabili e 17 in incubazione), 82 agenti, 136 skill e trenta schemi di contratto. La vetrina è `emberdoor-core` (kernel: gate, contratti, memoria governata, server MCP, CLI), `emberdoor-dev` e `emberdoor-quality`. Ogni altro plugin è un'estensione, elencata nella [pagina Estensioni](https://emberdoor.federicocalo.dev/it/plugins/extensions/). Ogni plugin dichiara `dependencies: [emberdoor-core]`.
+31 plugin (13 stabili e 18 in incubazione), 105 agenti, 140 skill e trentadue schemi di contratto. La vetrina è `emberdoor-core` (kernel: gate, contratti, memoria governata, server MCP, CLI), `emberdoor-dev` e `emberdoor-quality`. Ogni altro plugin è un'estensione, elencata nella [pagina Estensioni](https://emberdoor.federicocalo.dev/it/plugins/extensions/). Ogni plugin dichiara `dependencies: [emberdoor-core]`.
 
 Dalla radice del repository, ogni comando produce il numero accanto:
 
 ```bash
-ls -d plugins/*/.claude-plugin | wc -l # 30 plugins
-ls -d plugins/*/agents/* | wc -l        # 82 agents
-ls -d plugins/*/skills/* | wc -l        # 136 skills
-ls plugins/emberdoor-core/schemas | wc -l # 30 schemas
-node --test 'plugins/*/test/*.test.mjs' # 10476 tests, 0 failures
+ls -d plugins/*/.claude-plugin | wc -l # 31 plugins
+ls -d plugins/*/agents/* | wc -l        # 105 agents
+ls -d plugins/*/skills/* | wc -l        # 140 skills
+ls plugins/emberdoor-core/schemas | wc -l # 32 schemas
+node --test 'plugins/*/test/*.test.mjs' # 10330 tests, 0 failures
 ```
 
-Il conteggio dei test è stato misurato il 2026-12-25 (macOS, Node v26.13.1, 697 s). La CI gira su Linux, Windows e macOS. I test che passano mostrano che i gate fanno ciò per cui sono scritti. Non mostrano che i gate migliorino gli esiti: non esiste alcuna esecuzione sugli esiti.
+Il conteggio dei test è stato misurato il 2026-12-25 (macOS, Node v26.13.1, 283 s). La CI gira su Linux, Windows e macOS. I test che passano mostrano che i gate fanno ciò per cui sono scritti. Non mostrano che i gate migliorino gli esiti: non esiste alcuna esecuzione sugli esiti.
+
+## Quanto costa in token
+
+`emberdoor tokens --budget` stampa quanto aggiunge Emberdoor stesso. Il 2026-12-25, con **tutti i 31 plugin** abilitati, nomi, descrizioni e testo di avvio fanno circa 30.600 token per sessione, oltre il tetto di 5.000 che il progetto si è dato. Con il solo `emberdoor-core` sono circa 1.370: abilita solo i plugin che usi. Un prompt che non riguarda nessun fatto registrato ne aggiunge circa altri 127 (media di 20 prompt fissi sui 44 fatti di questo repository; tetto 150). Sono stime a quattro caratteri per token; i token fatturati di una sessione reale non sono stati misurati. Il [costo di ogni plugin](https://emberdoor.federicocalo.dev/it/concepts/token-economy/#quanto-aggiunge-emberdoor-stesso-rispetto-a-un-budget) è accanto alla stima di Claude Code.
 
 ## Requisiti
 
 - Claude Code **2.1.358**, la versione più recente su cui Emberdoor è stato controllato (2026-12-24: solo validazione dei manifest e lettura). Il contratto degli hook è stato letto dal binario l'ultima volta sulla 2.1.332. Sono state controllate solo le versioni 2.1.247, 2.1.250, 2.1.330, 2.1.332, 2.1.337, 2.1.339, 2.1.352 e 2.1.358, quindi non si dichiara alcuna versione minima. I comandi che le skill iniettano durante il caricamento (`PreSkillShellCommand`) richiedono la 2.1.332 o successiva; le versioni precedenti li eseguono senza gate, e `emberdoor doctor` e l'avvio della sessione lo dicono (il preflight di compatibilità).
 - Node.js **22+**. Il kernel non ha dipendenze a runtime e `npm install` non serve mai per usare Emberdoor.
-- Nessun altro plugin è richiesto. Emberdoor è autosufficiente: sviluppo guidato dai test, debugging, progettazione, pianificazione, revisione e verifica del completamento sono discipline proprie, e nulla viene rilevato o installato accanto a Emberdoor.
+- Nessun altro plugin è richiesto. Emberdoor è autosufficiente: sviluppo guidato dai test, debugging, progettazione, pianificazione, revisione e verifica del completamento sono discipline proprie, e nulla viene rilevato o installato accanto a Emberdoor. Sono consigli e non bloccano nulla; l'ordine dei test viene solo registrato, al livello `warn`.
 
 ## Dove andare dopo
 

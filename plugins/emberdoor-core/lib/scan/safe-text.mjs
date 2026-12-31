@@ -46,7 +46,7 @@ export function maskSecrets(text) {
     const piece = out.slice(i, i + 2_000);
     for (const s of GLOBAL_SECRETS) {
       if (s.id === 'connection-string') continue;
-      for (const m of piece.matchAll(s.re)) if (INERT.test(m[0].replace(/[\s"']/g, ''))) found.add(m[0]);
+      for (const m of piece.matchAll(s.re)) if (INERT.test(m[0].replace(/[\s"'`\\>,{}[\]()]/g, ''))) found.add(m[0]);
     }
   }
   for (const value of found) out = out.split(value).join(REDACTED);

@@ -1,0 +1,29 @@
+{"id": "typescript-1", "group": "typescript", "prompt": "The handler in src/orders/create.ts trusts req.body as CreateOrder. Validate it properly and add a test for a malformed body.", "expected": "typescript-engineer"}
+{"id": "typescript-2", "group": "typescript", "prompt": "Our Fastify service sometimes dies with an unhandled rejection. Find the promise nobody awaits and fix it.", "expected": "typescript-engineer"}
+{"id": "typescript-3", "group": "typescript", "prompt": "Add a --dry-run option to the command-line tool in packages/cli, written in TypeScript.", "expected": "typescript-engineer"}
+{"id": "typescript-4", "group": "typescript", "prompt": "Turn on strict in this Node.js project and fix what it finds in src/billing.", "expected": "typescript-engineer"}
+{"id": "typescript-5", "group": "typescript", "prompt": "This library is on npm. Add a subpath export for ./parsers with its type declarations, without breaking who uses it today.", "expected": "typescript-engineer"}
+{"id": "typescript-6", "group": "typescript", "prompt": "Move lib/dates.js and lib/money.js to TypeScript without changing what they do.", "expected": "typescript-engineer"}
+{"id": "typescript-7", "group": "typescript", "prompt": "Replace these optional fields on Payment with a union, so that a refunded payment always has a refund date.", "expected": "typescript-engineer"}
+{"id": "typescript-8", "group": "typescript", "prompt": "Write the React component for the invoice filters in web/src/InvoiceFilters.tsx, with its tests. The state lives in the URL.", "expected": "typescript-engineer"}
+{"id": "typescript-9", "group": "typescript", "prompt": "Our Vue 3 app has a composable, useSession.ts, that returns any. Give it real types.", "expected": "typescript-engineer"}
+{"id": "typescript-10", "group": "typescript", "prompt": "Review the TypeScript in this pull request of our NestJS backend: types, errors and tests.", "expected": "typescript-engineer"}
+{"id": "typescript-11", "group": "typescript", "prompt": "The worker that reads the queue parses JSON with a cast. Make it reject bad messages, and test it.", "expected": "typescript-engineer"}
+{"id": "typescript-12", "group": "typescript", "prompt": "Node says ERR_UNSUPPORTED_TYPESCRIPT_SYNTAX when it runs our build script. Fix the script.", "expected": "typescript-engineer"}
+{"id": "typescript-13", "group": "typescript", "prompt": "In our monorepo the package libs/tariffs is plain TypeScript with no framework; the web app next to it is Angular. Add rounding rules to libs/tariffs.", "expected": "typescript-engineer"}
+{"id": "typescript-14", "group": "typescript", "prompt": "Sistema i tipi del client HTTP in src/api/client.ts: oggi ogni risposta è any.", "expected": "typescript-engineer"}
+{"id": "angular-1", "group": "angular", "prompt": "Add a sortable table component to the orders page of our Angular app, with signals.", "expected": "angular-engineer"}
+{"id": "angular-2", "group": "angular", "prompt": "Convert the reactive form in checkout.component.ts to typed forms.", "expected": "angular-engineer"}
+{"id": "angular-3", "group": "angular", "prompt": "Should this Angular service expose a signal or an observable?", "expected": "angular-engineer"}
+{"id": "angular-4", "group": "angular", "prompt": "Migrate the admin NgModule to standalone components.", "expected": "angular-engineer"}
+{"id": "angular-5", "group": "angular", "prompt": "Lazy-load the reports route in app.routes.ts and guard it with canActivate.", "expected": "angular-engineer"}
+{"id": "angular-6", "group": "angular", "prompt": "In our Angular app, src/app/shared/date-utils.ts formats dates in the wrong time zone. Fix it.", "expected": "angular-engineer"}
+{"id": "angular-7", "group": "angular", "prompt": "Aggiungi un interceptor al nostro frontend Angular che rinnova il token quando scade.", "expected": "angular-engineer"}
+{"id": "neighbour-1", "group": "neighbour", "prompt": "Add type hints to our Python command-line tool and make mypy pass in strict mode.", "expected": "python-engineer"}
+{"id": "neighbour-2", "group": "neighbour", "prompt": "Add a paginated GET /invoices route to our FastAPI service.", "expected": "fastapi-engineer"}
+{"id": "neighbour-3", "group": "neighbour", "prompt": "Check that the dialog in our React app traps focus and announces its title to a screen reader.", "expected": "accessibility-engineer"}
+{"id": "neighbour-4", "group": "neighbour", "prompt": "LCP on our landing page is 4.8 seconds. Set a budget and enforce it.", "expected": "frontend-performance-engineer"}
+{"id": "neighbour-5", "group": "neighbour", "prompt": "Should our TypeScript backend push updates with WebSocket or server-sent events?", "expected": "protocol-engineer"}
+{"id": "neighbour-6", "group": "neighbour", "prompt": "npm audit lists eleven vulnerabilities in our Node.js service. Which ones can actually be reached?", "expected": "supply-chain-guardian"}
+{"id": "neighbour-7", "group": "neighbour", "prompt": "Do an adversarial security review of the upload endpoint in our Express service before we merge.", "expected": "appsec-reviewer"}
+{"id": "neighbour-8", "group": "neighbour", "prompt": "Should we split our Node.js monolith into services? Give me two real options.", "expected": "solution-architect"}

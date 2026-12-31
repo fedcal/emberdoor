@@ -1,12 +1,12 @@
 ---
 title: emberdoor-dev
-description: Architettura, modellazione del dominio, protocolli, dati, sicurezza, identità, UX e accessibilità, Angular, Spring Boot e Python.
+description: Architettura, modellazione del dominio, protocolli, dati, sicurezza, identità, UX e accessibilità, Angular, TypeScript, Spring Boot e Python.
 sidebar:
   order: 3
-last_reviewed: "2026-12-08"
+last_reviewed: "2026-12-25"
 ---
 
-`emberdoor-dev` serve a chi prende o rivede decisioni di progetto e poi le implementa: confini dei componenti, contratti API, modifiche di schema, autenticazione, threat model, codice Angular, Spring Boot e Python. Contiene 19 agenti e 23 skill. Gli agenti di implementazione coprono Angular, Spring Boot 3, FastAPI e Python in generale, e il lavoro sul database presuppone PostgreSQL. Gli agenti di architettura, sicurezza, identità e API, la palette e gli stili visivi non presuppongono uno stack.
+`emberdoor-dev` serve a chi prende o rivede decisioni di progetto e poi le implementa: confini dei componenti, contratti API, modifiche di schema, autenticazione, threat model, codice Angular, TypeScript, Spring Boot e Python. Contiene 21 agenti e 26 skill. Gli agenti di implementazione coprono Angular, TypeScript senza Angular, Spring Boot 3, FastAPI e Python in generale, e il lavoro sul database presuppone PostgreSQL. Gli agenti di architettura, sicurezza, identità e API, la palette e gli stili visivi non presuppongono uno stack.
 
 ## Abilitarlo
 
@@ -42,6 +42,7 @@ Ogni regola separa un agente dal vicino più prossimo.
 | una modifica osservabile dal codice di un altro team | `service-versioning-engineer` | `spring-engineer` |
 | controller, service e transazioni Spring | `spring-engineer` | `persistence-engineer` per il mapping delle entità |
 | router FastAPI, schemi Pydantic, sessioni async | `fastapi-engineer` | `python-engineer` (qualunque Python che non sia un servizio FastAPI) |
+| TypeScript in un servizio, una libreria, uno strumento da riga di comando o un'interfaccia web senza Angular | `typescript-engineer` | `angular-engineer` (ogni pacchetto il cui `package.json` elenca `@angular/core`, compresi i semplici file `.ts`) |
 | confini di fiducia e STRIDE su un design | `security-architect` (`risk.v1`) | `appsec-reviewer` (un diff o un modulo, `review.v1`; non ha lo strumento `Edit`: segnala, non corregge) |
 | flussi di login, durata dei token, RBAC vs ABAC | `identity-engineer` | `security-architect` |
 | dipendenze, SBOM, CVE, segreti in CI | `supply-chain-guardian` (senza `Edit`) | `appsec-reviewer` |
@@ -62,6 +63,7 @@ Ogni regola separa un agente dal vicino più prossimo.
 | `frontend-performance-engineer` | `sonnet` | `medium` | 70 | solo `Read`, `Grep`, `Glob`, `Bash`, `Write`, `Edit`, `WebSearch`, `WebFetch` | memory: project |
 | `identity-engineer` | `opus` | `high` | 80 | solo `Read`, `Grep`, `Glob`, `Bash`, `Write`, `WebSearch`, `WebFetch`, `TodoWrite` | memory: project |
 | `integration-architect` | `opus` | `high` | 80 | tutti gli strumenti | memory: project |
+| `landscape-architect` | `opus` | `high` | 40 | tutti gli strumenti |  |
 | `migration-engineer` | `sonnet` | `medium` | 80 | tutti gli strumenti | memory: project |
 | `persistence-engineer` | `sonnet` | `medium` | 80 | tutti gli strumenti | memory: project |
 | `protocol-engineer` | `sonnet` | `medium` | 60 | tutti gli strumenti | memory: project |
@@ -71,6 +73,7 @@ Ogni regola separa un agente dal vicino più prossimo.
 | `solution-architect` | `opus` | `high` | 80 | tutti gli strumenti | memory: project |
 | `spring-engineer` | `sonnet` | `medium` | 80 | tutti gli strumenti | memory: project |
 | `supply-chain-guardian` | `sonnet` | `medium` | 60 | solo `Read`, `Grep`, `Glob`, `Bash`, `Write`, `WebSearch`, `WebFetch`, `TodoWrite`, `Skill`; strumenti vietati: `Edit`, `NotebookEdit` | memory: project |
+| `typescript-engineer` | `sonnet` | `medium` | 80 | tutti gli strumenti | memory: project |
 | `ux-architect` | `opus` | `high` | 80 | tutti gli strumenti | memory: project |
 
 | Agente | Quando usarlo | Scrive |
@@ -84,6 +87,7 @@ Ogni regola separa un agente dal vicino più prossimo.
 | `frontend-performance-engineer` | Use when a page feels slow, before a launch, when adding a third-party tag, or when a bundle budget breaks the build. Not for feature implementation, accessibility or visual design. | `finding.v1` → `.emberdoor/blackboard/<wave>/frontend-performance-engineer.json` |
 | `identity-engineer` | Use when adding login, adding a new client type (SPA, mobile, CLI, machine), introducing tenants, or when an auth decision is being made by default rather than deliberately. Produces adr.v1 for decisions and finding.v1 for defects. | `adr.v1` → `.emberdoor/blackboard/<wave>/identity-engineer.json` |
 | `integration-architect` | Use when two systems must exchange data across a process, team or vendor boundary. Decides sync vs async, delivery semantics, idempotency, transactional outbox, saga and compensation, anti-corruption layer, backpressure, retry policy and dead-letter handling, then emits an adr.v1 decision or a review.v1 audit of an existing integration. Do not use for in-process module design or for payload field naming. | `adr.v1` → `.emberdoor/blackboard/<wave>/integration-architect.json` |
+| `landscape-architect` | Use when a project runs more than one system and each needs an owner, lifecycle, interfaces and a disposition backed by evidence. Do not use to design inside one system (solution-architect), choose a new technology (tech-scout) or carry out a modernisation. | `handoff.v2` → `.emberdoor/blackboard/<wave>/landscape-architect.json` |
 | `migration-engineer` | Use for changing a database schema without downtime — expand/migrate/contract sequencing, Flyway or Liquibase conventions, backfilling large tables in batches, PostgreSQL lock avoidance (CREATE INDEX CONCURRENTLY, SET lock_timeout, NOT VALID constraints), and honest reversibility analysis. Delegate here before any ALTER TABLE that will run against a live database. | `plan.v1` → `.emberdoor/blackboard/<wave>/migration-engineer.json` |
 | `persistence-engineer` | Use for JPA/Hibernate correctness and performance — fetch strategies, N+1 detection, entity graphs, projections and DTO queries, optimistic locking, JDBC batching, second-level cache decisions, and knowing when to abandon JPA for jOOQ or plain SQL. Delegate here whenever an entity mapping, a repository method or a slow ORM-backed endpoint is in question. | `review.v1` → `.emberdoor/blackboard/<wave>/persistence-engineer.json` |
 | `protocol-engineer` | Use to pick a wire protocol and use it correctly — HTTP/1.1 vs HTTP/2 vs HTTP/3, REST maturity, gRPC, GraphQL, WebSocket, SSE, AMQP, Kafka, MQTT, CoAP — and to get transport and authorization mechanics right (TLS, mTLS, OAuth 2.x/OIDC flows, token binding). Cites the governing RFC or standard for every claim and states when each protocol is the wrong choice. Do not use for business payload design or for broker capacity planning. | `adr.v1` → `.emberdoor/blackboard/<wave>/protocol-engineer.json` |
@@ -93,6 +97,7 @@ Ogni regola separa un agente dal vicino più prossimo.
 | `solution-architect` | Use for decisions that are expensive to reverse — component boundaries, consistency and state models, runtime and deployment topology, build-vs-buy, technology selection. Drives backwards from ISO/IEC 25010 quality attributes to structure, forces at least two genuinely different options, scores them against weighted attributes and emits an adr.v1 artifact plus a fitness function per decision. Do not use for writing code, tuning a query, or designing a payload. | `adr.v1` → `.emberdoor/blackboard/<wave>/solution-architect.json` |
 | `spring-engineer` | Use for Spring Boot 3 application code — package structure, dependency injection, configuration binding, transaction boundaries, Bean Validation, RFC 9457 error handling, Testcontainers integration tests, virtual-threads vs reactive choices, Actuator and graceful shutdown. Delegate here before writing or reviewing any controller, service, or Spring configuration class. | `review.v1` → `.emberdoor/blackboard/<wave>/spring-engineer.json` |
 | `supply-chain-guardian` | Use before a release, when adding a dependency, when a CVE lands, or when hardening CI. | `review.v1` → `.emberdoor/blackboard/<wave>/supply-chain-guardian.json` |
+| `typescript-engineer` | Use for TypeScript code in a package that does not use Angular — services, libraries, command-line tools and web interfaces (React, Vue, Svelte or no framework). Covers types and checks where data comes in, compiler options, module format, promises and errors, tests with the project's own runner, and a package's public surface. Reads the package manager, scripts and test runner from the project and assumes none. Delegate here before writing or reviewing such .ts or .tsx files, or when moving JavaScript to TypeScript. For a package that depends on @angular/core, use angular-engineer instead. | `review.v1` → `.emberdoor/blackboard/<wave>/typescript-engineer.json` |
 | `ux-architect` | Use before building a flow, when a flow has high abandonment, when a form is painful, or when a design system is drifting. Not for WCAG conformance testing, visual branding or performance budgets. | `review.v1` → `.emberdoor/blackboard/<wave>/ux-architect.json` |
 <!-- gen:agents:end -->
 
@@ -106,13 +111,16 @@ Ogni regola separa un agente dal vicino più prossimo.
 | `apply-visual-style` | `/emberdoor-dev:apply-visual-style [style \| --check styles.css]` | `/emberdoor-dev:apply-visual-style glassmorphism` |
 | `audit-accessibility` | `/emberdoor-dev:audit-accessibility <url-or-route> [--pages routes.txt] [--level AA] [--out .emberdoor/blackboard/<wave>]` | `/emberdoor-dev:audit-accessibility /checkout --level AA` |
 | `check-rendered-page` | `/emberdoor-dev:check-rendered-page <url \| built.html> [--root dist]` | `/emberdoor-dev:check-rendered-page dist/index.html --root dist` |
+| `choose-pattern` | `/emberdoor-dev:choose-pattern [the problem, or the pattern someone proposed]` | `/emberdoor-dev:choose-pattern "every new carrier means editing one 300-line function"` |
 | `decompose-service` | `/emberdoor-dev:decompose-service <candidate-module> [--since 12.months]` | `/emberdoor-dev:decompose-service src/billing --since 12.months` |
 | `design-api-contract` | `/emberdoor-dev:design-api-contract [http\|async] <service-name> [--from contracts/<file>]` | `/emberdoor-dev:design-api-contract http orders-service --from contracts/orders.yaml` |
+| `design-controls` | `/emberdoor-dev:design-controls [built page, build folder or URL] [--main '<selector>']` | `/emberdoor-dev:design-controls dist/invoice/index.html` |
 | `design-direction` | `/emberdoor-dev:design-direction [what the site is for \| --check direction.md \| --refine page]` | `/emberdoor-dev:design-direction "a site for a bakery that takes orders by phone"` |
 | `design-palette` | `/emberdoor-dev:design-palette [--seed '#rrggbb'] [--check tokens.css] [--state error=#rrggbb]` | `/emberdoor-dev:design-palette --seed '#0b5fff'` |
 | `design-tokens` | `/emberdoor-dev:design-tokens [--audit \| --establish \| --refactor] [--themes light,dark,hc] [--src src/]` | `/emberdoor-dev:design-tokens --audit --themes light,dark --src src/` |
 | `design-typography` | `/emberdoor-dev:design-typography [--check styles.css] [--manifest type.manifest.json]` | `/emberdoor-dev:design-typography --check src/styles` |
 | `evolve-schema` | `/emberdoor-dev:evolve-schema <contract-file> [--change "<what you want to change>"]` | `/emberdoor-dev:evolve-schema contracts/orders.yaml --change "add an optional currency field to Order"` |
+| `find-existing-code` | `/emberdoor-dev:find-existing-code [what the code should do \| --copies]` | `/emberdoor-dev:find-existing-code format a date for display` |
 | `harden-headers` | `/emberdoor-dev:harden-headers <app path or URL> [--audit] [--rollout]` | `/emberdoor-dev:harden-headers https://staging.example.com --audit` |
 | `keep-technology-registers` | `/emberdoor-dev:keep-technology-registers` (nessun argomento) | `/emberdoor-dev:keep-technology-registers` |
 | `optimise-query` | `/emberdoor-dev:optimise-query <endpoint \| query file \| test name> [--target-ms <n>]` | `/emberdoor-dev:optimise-query GET /orders --target-ms 200` |
@@ -132,13 +140,16 @@ Ogni regola separa un agente dal vicino più prossimo.
 | `apply-visual-style` | Use when someone asks for frosted glass, blur or translucent panels by name, or when text on a translucent surface is hard to read. | product, audience and devices -> chosen style -> tokens + CSS + check result |
 | `audit-accessibility` | Use before shipping UI, for a conformance evidence pack, or when an audit must be reproducible by someone else. | route list -> review.v1 with WCAG 2.2 SC-mapped findings |
 | `check-rendered-page` | Use before a page is called done, when someone says it looks wrong on their phone, or asks to check the page on mobile. Takes a URL or a built HTML file from any stack. Installs nothing. Not a usability, accessibility or performance review. | URL or built file -> measured findings + one picture per width + what was seen in them |
+| `choose-pattern` | Use when deciding which design pattern fits, how to organise a module, how to stop a growing if/else or switch, whether to add an interface, a repository or a state machine, or when a review finds an abstraction with one implementation. | a design problem inside one program -> forces + options + choice (or none) -> one line or adr.v1 |
 | `decompose-service` | Use before any "let's make it a microservice" conversation. | codebase + git history -> review.v1 + adr.v1 (+ plan.v1 if splitting) |
 | `design-api-contract` | Use before writing any handler, client or producer. Not for internal module interfaces or database schemas. | requirement.v1 -> contracts/**/*.yaml + review.v1 |
+| `design-controls` | Use when writing or changing a form, a dropdown, a menu, a button or a message, when choosing between a select and a combobox, when a delete needs a confirmation or an undo, or when an interface feels unfinished. | a component to write, or a built page -> controls that obey the rules + check report |
 | `design-direction` | Use when a new site, landing page or redesign is about to start, when someone asks for "something modern" or "a fresh look", or when a page looks generic, made by AI or like every other site. | request, brief or existing page -> approved direction record + check result |
 | `design-palette` | Use when a product has a logo and no palette, when alert or status colours must be chosen, when dark mode needs its own colours, or when someone asks whether red and green can be told apart. | seed colour or existing tokens -> options -> chosen palette (CSS, JSON, manifest) + check report |
 | `design-tokens` | Use when colours and spacing are hard-coded, when dark mode is being added, when a design system is drifting, or when a rebrand must not become a find-and-replace. | stylesheets -> token layer + theme files + contrast report |
 | `design-typography` | Use when fonts must be chosen or paired, when text is tiring to read or its lines are too long, when headings do not stand out, or when nobody knows whether a font may be used. | direction, content and stylesheets -> type choice + CSS + licence rows + check report |
 | `evolve-schema` | Use before editing any published OpenAPI, AsyncAPI, JSON Schema, Avro, Protobuf or event-store schema. Not for internal DTOs nobody else consumes. | schema change -> review.v1 + expand-contract plan.v1 + deprecation entries |
+| `find-existing-code` | Use before writing a new component, helper or token, when the same logic seems to exist twice, before removing duplication or extracting a shared library, or when a shared function has grown flags for single callers. | what is about to be written -> candidates with path:line -> reuse, extend or write new, with the reason |
 | `harden-headers` | Use when adding security headers, when a review flags a missing or weak header, or when a CSP has been stuck in report-only or weakened with unsafe-inline. | app config -> header policy + report-only rollout plan + tests |
 | `keep-technology-registers` | Use when somebody maintains more than one system, before modernising or retiring one, or when a shortcut is being accepted. Not for choosing a new technology (use evaluate-technology) or for one architecture decision (use write-adr). | repository and owner answers -> landscape and tech-debt registers |
 | `optimise-query` | Use when an endpoint is slow, a query times out, a table scan appears in a plan, or statement count scales with row count. | finding.v1 -> review.v1 + fact.v1(metric) |
@@ -158,13 +169,16 @@ Ogni regola separa un agente dal vicino più prossimo.
 | `apply-visual-style` | `sonnet` | `medium` | tu o Claude | tutti gli strumenti |  | no |
 | `audit-accessibility` | `sonnet` | `medium` | tu o Claude | Strumenti consentiti: `Read`, `Grep`, `Glob`, `Bash`, `Write`, `Edit` |  | no |
 | `check-rendered-page` | `sonnet` | `medium` | tu o Claude | tutti gli strumenti |  | no |
+| `choose-pattern` | `opus` | `medium` | tu o Claude | Strumenti consentiti: `Read`, `Grep`, `Glob`, `Skill` |  | no |
 | `decompose-service` | ereditato | ereditato | tu o Claude | tutti gli strumenti |  | no |
 | `design-api-contract` | ereditato | ereditato | tu o Claude | Strumenti consentiti: `Read`, `Grep`, `Glob`, `Write`, `Edit`, `Bash` |  | no |
+| `design-controls` | `sonnet` | `medium` | tu o Claude | tutti gli strumenti |  | no |
 | `design-direction` | `sonnet` | `medium` | tu o Claude | tutti gli strumenti |  | no |
 | `design-palette` | `sonnet` | `medium` | tu o Claude | tutti gli strumenti |  | no |
 | `design-tokens` | `sonnet` | `medium` | tu o Claude | tutti gli strumenti |  | no |
 | `design-typography` | `sonnet` | `medium` | tu o Claude | tutti gli strumenti |  | no |
 | `evolve-schema` | ereditato | ereditato | tu o Claude | tutti gli strumenti |  | no |
+| `find-existing-code` | `sonnet` | `medium` | tu o Claude | Strumenti consentiti: `Read`, `Grep`, `Glob` |  | no |
 | `harden-headers` | `sonnet` | `medium` | tu o Claude | Strumenti consentiti: `Read`, `Grep`, `Glob`, `Bash`, `Write`, `Edit`, `TodoWrite` |  | no |
 | `keep-technology-registers` | `sonnet` | `medium` | tu o Claude | Strumenti consentiti: `Read`, `Grep`, `Glob`, `Bash(emberdoor.mjs register show *)`, `Bash(emberdoor.mjs register check *)`, `Bash(emberdoor.mjs register example *)` |  | no |
 | `optimise-query` | `sonnet` | `medium` | tu o Claude | tutti gli strumenti | `emberdoor-dev:persistence-engineer` | no |
@@ -271,10 +285,12 @@ registra `verifiedOn` nella stessa proposta.
 `packs/node-typescript.json` è il primo **pacchetto di stack**: controlli per progetti Node.js e TypeScript, eseguiti
 con il compilatore e il linter del progetto da `emberdoor stacks check`
 ([guida](/it/how-to/check-a-stack/)). I suoi script sono in `scripts/node-typescript/`, e
-`packs/STACK-PACK.md` spiega come scriverne un altro.
+`packs/STACK-PACK.md` spiega come scriverne un altro. `scripts/node-typescript/commands.mjs` non è un controllo: stampa il
+gestore di pacchetti, il test runner e i comandi di un pacchetto, e `typescript-engineer` usa solo quelli.
 
 ## Limiti
 
+- `typescript-engineer` legge i comandi di un progetto dai suoi file e conosce sei test runner: `node --test`, Vitest, Jest, Mocha, AVA e `bun test`. Per un altro dice che non lo sa stabilire. Non è stato misurato se le richieste arrivino a lui e non a un altro agente.
 - Non esegue CI né rilascia: è `emberdoor-ops`. Non possiede strategia di test, SLO o budget di prestazioni in CI: è `emberdoor-quality`. Il lato legale di una dichiarazione di accessibilità è `emberdoor-legal`.
 - `accessibility-engineer` corregge l'accessibilità; non decide se una dichiarazione di conformità sia onesta.
 - `database-architect`, `migration-engineer` e `optimise-query` presuppongono PostgreSQL. Comportamento dei lock, output di `EXPLAIN` e DDL cambiano altrove.
@@ -282,5 +298,5 @@ con il compilatore e il linter del progetto da `emberdoor stacks check`
 - `design-palette` e `apply-visual-style` leggono token e fogli di stile, non la pagina renderizzata. Il controllo sulla visione dei colori è un modello, e il risultato per la visione tritan è un'approssimazione. L'unico stile visivo con una ricetta è il glassmorphism.
 - `design-direction` trova una risposta vuota o generica, non una risposta debole, e i suoi segnali dell'aspetto generato sono opinioni datate che non fanno mai fallire una build. `design-typography` misura i fogli di stile; i suoi limiti sono regole di Emberdoor, e il gusto resta a una persona.
 - `supply-chain-guardian` richiede nell'ambiente un generatore di SBOM e una fonte di vulnerabilità. Ne dichiara l'assenza invece di indovinare.
-- Per gli altri stack non c'è un agente di implementazione: fuori da Angular, Spring e Python valgono solo gli agenti e le skill indipendenti dallo stack.
+- Per gli altri stack non c'è un agente di implementazione: fuori da Angular, TypeScript, Spring e Python valgono solo gli agenti e le skill indipendenti dallo stack.
 - `security-review` e `threat-model` sono difensivi: producono classi di debolezza, rilevamenti e mitigazioni, mai codice di exploit.

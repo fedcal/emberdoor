@@ -70,7 +70,10 @@ references are loaded only if the skill actually needs them.
 
 **Mechanism:** the `UserPromptSubmit` hook `prompt-context.mjs` searches memory with the user's own
 words and injects at most five facts scoring `memoryRetrieval.promptMinScore` (default 3) or higher, plus any runbook whose trigger appears in
-the prompt. Prompts shorter than 12 characters are ignored, and when nothing scores high enough the
+the prompt. Words such as "the" or "for" are left out of the search, a word counts only from its beginning ("map" does
+not match "roadmap"), and a word found in more than five facts counts less as the memory
+grows from 10 facts to 40. So from about 20 facts on, a question whose only telling word is in many facts, and from 25 on in more than
+five, can find nothing; one more word of the fact in the question, or `memory_search`, finds them. Prompts shorter than 12 characters are ignored, and when nothing scores high enough the
 hook exits with no output at all.
 
 The design choice here is restraint: injecting the five best facts is cheap and usually right;
@@ -106,16 +109,16 @@ emberdoor tokens
 ```text
 Emberdoor token accounting
 
-  memory index (always loaded)   ~49 tokens  (budget 4000) [estimated]
+  memory index (always loaded)   ~51 tokens  (budget 4000) [estimated]
   facts, retrieved on demand     ~0 tokens across 0 facts [estimated]
   runbooks, retrieved on demand  ~0 tokens [estimated]
   blackboard artifacts           ~0 tokens (never loaded wholesale) [estimated]
-  plugin surface (always loaded)  ~1383 tokens — 4 agent and 12 skill descriptions across 1 enabled plugin [estimated]
+  plugin surface (always loaded)  ~1500 tokens — 4 agent and 12 skill descriptions across 1 enabled plugin [estimated]
 
   eager loading would cost       ~0 tokens per session [estimated]
-  index-first costs              ~49 tokens per session [estimated]
+  index-first costs              ~51 tokens per session [estimated]
 
-  The saving above is about memory only. Emberdoor also adds ~1383 tokens [estimated]
+  The saving above is about memory only. Emberdoor also adds ~1500 tokens [estimated]
   of plugin surface to every session; disable the verticals you are not using.
 
 Estimates use ~4 characters per token. For billed usage see /cost and /usage.
@@ -143,6 +146,70 @@ What that means in practice:
 
 Use it for budgets and comparisons. For money, use `/cost` and `/usage`; Emberdoor reports what this
 project's configuration costs, never what Anthropic billed you.
+
+## What Emberdoor itself adds, against a budget
+
+The mechanisms above save tokens. The plugins also cost some, and this is the figure to read before you enable them all.
+
+```bash
+emberdoor tokens --budget
+```
+
+It measures two things and compares each with a ceiling:
+
+| Figure | Ceiling | Measured on 2026-12-25 | Verdict |
+|---|---:|---:|---|
+| **Eager**: names and descriptions of every agent and skill, plus the session-start text, once per session | 5,000 | about 30,600 with all 31 plugins; about 1,370 with `emberdoor-core` alone | **over by about 25,600** with everything enabled; within with the kernel alone |
+| **Recall**: what is added to a prompt that no recorded fact answers | 150 | about 127, the mean of 20 fixed prompts against this repository's 44 facts (534 with the scoring of 0.3.7) | within |
+
+The exit code is `0` within both ceilings, `1` over one, `2` when a figure could not be measured. By default every
+plugin found is counted; `--enabled` counts only the plugins your settings enable, and `--json` prints the figures as
+data. Set your own ceilings with [`overheadBudget`](/en/reference/configuration/). A CI job of this repository
+runs the command on every change. Because the eager figure was over its ceiling when the job was added, being over is a
+warning there, not a failure.
+
+**The cost of each plugin**, in tokens per session, so that you can enable only what you use:
+
+| Plugin | Claude Code's own estimate | `emberdoor tokens --budget` |
+|---|---:|---:|
+| `emberdoor-dev` | 6,713 | 5,847 |
+| `emberdoor-pmo` | 3,694 | 2,819 |
+| `emberdoor-growth` | 3,266 | 2,731 |
+| `emberdoor-legal` | 1,853 | 1,719 |
+| `emberdoor-business` | 2,118 | 1,676 |
+| `emberdoor-research` | 1,582 | 1,567 |
+| `emberdoor-quality` | 1,925 | 1,513 |
+| `emberdoor-economics` | 1,568 | 1,442 |
+| `emberdoor-data` | 1,796 | 1,419 |
+| `emberdoor-core` | 1,623 | 1,279 |
+| `emberdoor-ai` | 1,568 | 1,187 |
+| `emberdoor-oss` | 1,373 | 1,059 |
+| `emberdoor-ops` | 1,273 | 979 |
+| `emberdoor-assurance` | 797 | 659 |
+| `emberdoor-security` | 782 | 626 |
+| `emberdoor-risk` | 698 | 559 |
+| `emberdoor-marketing` | 623 | 495 |
+| `emberdoor-accounting` | 496 | 412 |
+| `emberdoor-workflow` | 452 | 358 |
+| `emberdoor-infra` | 369 | 281 |
+| `emberdoor-platforms` | 325 | 256 |
+| `emberdoor-people` | 320 | 244 |
+| `emberdoor-deals` | 255 | 214 |
+| `emberdoor-sales` | 234 | 197 |
+| `emberdoor-tax` | 244 | 194 |
+| `emberdoor-service` | 193 | 166 |
+| `emberdoor-games` | 179 | 141 |
+| `emberdoor-standards` | 171 | 138 |
+| `emberdoor-delivery` | 176 | 137 |
+| `emberdoor-support` | 160 | 130 |
+| `emberdoor-office` | 146 | 117 |
+| **All 31 plugins** | **36,972** | **30,561** |
+
+*Method.* 2026-12-25, Emberdoor 0.3.7 plus the changes not yet released, Claude Code 2.1.358 on macOS. The first column is the `Always-on` line of
+`claude --plugin-dir plugins/<name> plugin details <name>`; the second is names, `description` and `when_to_use` at four
+characters per token. Both are **estimates**: the tokens a real session is billed for were **not measured**. A session
+can also carry less: Claude Code [shortens the skill list](https://code.claude.com/docs/en/skills#skill-descriptions-are-cut-short)
+once it passes 1% of the model's context window. MCP tool names and schemas are in neither column.
 
 ## What is recorded
 

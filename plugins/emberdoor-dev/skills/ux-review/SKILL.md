@@ -127,8 +127,24 @@ failed payment), `medium` otherwise. `TOO CLOSE` is `medium` when each state als
 word in the component, and `high` when it has not. Exit 2 is not a pass: write what was not measured.
 No tokens: look at each state in greyscale, and say the result is a judgement.
 
+When a screen uses a visual style such as glass, take its limits from `apply-visual-style` and
+measure the style sheet:
+
+```bash
+node "${CLAUDE_SKILL_DIR}/../apply-visual-style/scripts/check-glass.mjs" <styles.css>
+```
+
+Exit 2 is not a pass here either.
+
 Heuristics **5** and **9** account for most real damage. Budget your time accordingly:
 half the heuristic pass on error prevention and recovery is a reasonable default.
+
+For **4**, **5** and **9** judge menus, buttons, labels, errors and messages by the numbered rules of
+the `design-controls` skill, and cite the number. On a built page, measure first:
+
+```bash
+node "${CLAUDE_SKILL_DIR}/../design-controls/scripts/check-controls.mjs" <built page> --root <build folder>
+```
 
 Two independent evaluators find substantially more than one, and disagree usefully. If you
 can run the pass twice (a second agent, a second person), do — and record both verdicts,

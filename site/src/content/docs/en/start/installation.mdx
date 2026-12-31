@@ -55,7 +55,7 @@ so installing a vertical on its own still pulls the kernel.
 
 ```text title="Claude Code prompt"
 /plugin install emberdoor-research@emberdoor    # domain research, tech evaluation, docs engineering
-/plugin install emberdoor-dev@emberdoor         # architecture, protocols, security, UX/a11y, Angular, Spring, data
+/plugin install emberdoor-dev@emberdoor         # architecture, protocols, security, UX/a11y, Angular, TypeScript, Spring, data
 /plugin install emberdoor-quality@emberdoor     # test strategy, contract and E2E testing, performance, observability, SRE
 /plugin install emberdoor-ai@emberdoor          # RAG pipelines, LLM evaluation, agent architecture, prompt engineering
 /plugin install emberdoor-data@emberdoor        # exploratory analysis, baselines, model evaluation, MLOps
@@ -77,8 +77,9 @@ and skills load until you enable it. Run `/plugin enable` for every vertical you
 /plugin enable emberdoor-dev@emberdoor
 ```
 
-Every installed plugin's agent and skill descriptions stay resident so Claude can route to them.
-Every enabled plugin is a modest but real standing cost — install narrowly once you know what you use.
+The agent and skill descriptions of every enabled plugin stay resident so Claude can route to them.
+All 31 plugins together cost about 30,600 tokens in every session (estimate, 2026-12-25), so enable only what you use:
+[the cost of each plugin](/en/concepts/token-economy/#what-emberdoor-itself-adds-against-a-budget).
 
 ## Apply a profile instead
 

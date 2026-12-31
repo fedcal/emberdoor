@@ -28,7 +28,7 @@ wiring in the pipeline.
 
 | Concern | Owner |
 |---|---|
-| Component/state implementation, RxJS vs signals | `angular-engineer` |
+| Component/state implementation, RxJS vs signals | `angular-engineer`; without Angular, `typescript-engineer` |
 | WCAG conformance (including the a11y half of Lighthouse) | `accessibility-engineer` |
 | Perceived-performance UX (skeletons, optimistic UI, wording) | `ux-architect` |
 | Server capacity, CDN contracts, autoscaling, infra cost | ops vertical |

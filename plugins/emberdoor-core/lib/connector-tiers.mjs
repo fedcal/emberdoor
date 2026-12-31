@@ -12,7 +12,7 @@
  *         and no measured server exposes a Tier 2 tool (doctor cannot see third-party servers)
  *
  * Only the servers the M07 probe can start are measured (emberdoor-core's own .mcp.json).
- * Third-party connector servers are not spawned by doctor; their catalogue is M70.
+ * Third-party connector servers are not spawned by doctor; lib/connectors.mjs names them (M70).
  */
 import fs from 'node:fs';
 import path from 'node:path';

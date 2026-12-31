@@ -11,7 +11,7 @@ last_reviewed: "2026-12-08"
 essa.
 
 Non contiene competenza di dominio. Contiene il meccanismo su cui le verticali si appoggiano: i
-livelli di memoria, i trenta schemi JSON che gli agenti si passano, gli hook che rifiutano "all tests pass"
+livelli di memoria, i trentadue schemi JSON che gli agenti si passano, gli hook che rifiutano "all tests pass"
 senza un controllo a sostegno e bloccano i ritorni sovradimensionati dei subagent, il server MCP che rende
 economico il recupero della memoria, e la riga di comando `emberdoor`.
 
@@ -145,10 +145,9 @@ Claude Code legge `agent` insieme a `context: fork`. Dove la colonna Fork dice n
 
 ### Contratti
 
-Trenta file JSON Schema 2020-12 in `plugins/emberdoor-core/schemas/`: `adr.v1`, `check-result.v1`,
+Trentadue file JSON Schema 2020-12 in `plugins/emberdoor-core/schemas/`: `adr.v1`, `check-result.v1`,
 `compliance-check.v1`, `estimate.v1`, `fact.v1`, `finding.v1`, `handoff.v1`, `handoff.v2`, `pack.v2`, `pack.v3`,
-`plan.v1`, `requirement.v1`, `review.v1`, `risk.v1`, `strike.v1`, `tracker-item.v1`, `design.v1`, `plan.v2`, `debug.v1`, `review.v2`, `tenant.v1`, `tenant.v2`, `environment.v1`, `delivery-step.v1`,
-`receipt.v1` e, in incubazione, `handoff.v3`, `approval.v1`, `task-rules.v1`, `task-team.v1` e `task-proofs.v1`. Gli agenti
+`plan.v1`, `requirement.v1`, `review.v1`, `risk.v1`, `strike.v1`, `tracker-item.v1`, `design.v1`, `plan.v2`, `debug.v1`, `review.v2`, `tenant.v1`, `tenant.v2`, `environment.v1`, `signal.v1`, `change-impact.v1`, `delivery-step.v1`, `handoff.v3`, `approval.v1`, `task-rules.v1`, `task-team.v1`, `task-proofs.v1` e `receipt.v1`. Gli agenti
 `context-broker` e `emberdoor-orchestrator` restituiscono `handoff.v2`; gli altri agenti del core
 scrivono voci `fact.v1` o un file di runbook. L'elenco dei campi è in
 [Contratti](/it/reference/contracts/).
@@ -240,8 +239,11 @@ viene conservata ma segnalata come `unknown setting`. La tabella è generata da 
 | `readBeforeWrite` | boolean | `true` | Chiede conferma alla prima scrittura su un file esistente che la sessione non ha mai letto. |
 | `secretScan` | boolean | `true` | Nega le scritture che mettono un pattern di credenziale in un file tracciato. |
 | `verifyOnStop` | boolean | `true` | Abilita il gate `verify-before-claiming` su `Stop` e `SubagentStop`. |
+| `defaultBranchCommit` | "off" \| "ask" \| "deny" | `"ask"` | Cosa fa il gate di shell quando Claude fa un commit sul ramo predefinito: chiederti, rifiutare, o non dire nulla. |
 | `memoryRetrieval` | object { maxFacts, minScore, promptMinScore } | `{"maxFacts":8,"minScore":1,"promptMinScore":3}` | `maxFacts` (numero positivo) limita i risultati di `memory_search` e, come `min(5, maxFacts)`, i fatti che l'hook `UserPromptSubmit` inietta. `minScore` (numero >= 0, predefinito `1`) filtra i risultati di `memory_search`. `promptMinScore` (numero >= 0, predefinito `3`) è il punteggio che un fatto deve raggiungere perché l'hook lo inietti. |
 | `tokenBudgets` | object | `{}` | Budget di token per workflow. Una voce con `mode: "stop"` viene rifiutata con un messaggio. |
+| `learning` | object { correctionSessions } | `{"correctionSessions":0}` | In quante sessioni diverse va espressa la stessa preferenza innocua (lingua, formato, nomi, strumento) prima che venga scritta in memoria senza revisione. `0` = mai, il valore predefinito: la accende una persona. |
+| `overheadBudget` | object { eagerTokens, recallTokens } | `{"eagerTokens":5000,"recallTokens":150}` | Tetti di `emberdoor tokens --budget`: `eagerTokens` (predefinito `5000`) per ciò che Emberdoor aggiunge una volta per sessione, `recallTokens` (predefinito `150`) per ciò che aggiunge a un prompt a cui nessun fatto registrato risponde. Nessun hook la legge: cambia solo il codice di uscita di quel comando. |
 | `lateral` | { "enabled": boolean } | `{"enabled":false}` | Attiva la card "Scan wide, strike narrow" iniettata nei subagent pilota. |
 | `lateralStrike` | "off" \| "warn" \| "block" | `"off"` | Cosa fa `strike-check` quando la risposta di un agente pilota non ha la riga `STRIKE:`. |
 | `runtime` | object { unsupported: "warn" \| "block" } | `{"unsupported":"warn"}` | Cosa succede quando la versione di Claude Code in esecuzione non esegue una protezione che il progetto ha attivato (il [preflight di compatibilità](/it/reference/compatibility/#il-preflight)). `warn`, il valore predefinito, lo dice una volta per sessione e in `emberdoor doctor`. `block` in più nega ogni chiamata Bash, PowerShell, di scrittura file e MCP finché Claude Code non viene aggiornato o una persona non registra un override con scadenza per `runtime-unsupported`; nega anche quando la versione non può essere letta. `enforcement: "warn"` non lo attenua; `enforcement: "off"` lo spegne insieme a ogni altro gate. Tra più directory `.emberdoor/` che governano, un solo `block` vince. |
@@ -249,7 +251,7 @@ viene conservata ma segnalata come `unknown setting`. La tabella è generata da 
 | `tdd` | object { level, failFirst } | `{"level":"warn","failFirst":true}` | Evidenza dell'ordine dei test letta dal transcript. `level`: `warn` (predefinito) registra nella ricevuta e come metrica `tdd_order_warning` quando il sorgente è stato scritto prima di qualsiasi esecuzione di test fallita; `off` registra solo il verdetto. Non blocca mai: `gate` viene rifiutato. `failFirst`: `true` (predefinito) cerca, in una correzione di bug, un test fallito prima della correzione e un'esecuzione passata dopo, e registra `no fail-first proof` quando manca. |
 | `hookTiming` | boolean | `true` | Scrive un evento hook_timing per ogni esecuzione di un hook (solo nome dell'hook, nome dello strumento, codice di uscita e durata; nessun comando, nessun percorso). Attivo per impostazione predefinita dopo emberdoor init. |
 | `scale` | scale id | — | L'asse di scala (`solo`, `sme`, `enterprise`; vedi `profiles/scales.json`). Nessun default: una scala non impostata viene segnalata da `emberdoor doctor`, mai inventata. |
-| `connectors` | { gate, toolClasses } | `{}` | `gate: false` disattiva il connector gate; `toolClasses` associa `local`, `read`, `outward` e `irreversible` a espressioni regolari sui nomi completi `mcp__` degli strumenti. |
+| `connectors` | { gate, toolClasses, map } | `{}` | `gate: false` disattiva il connector gate; `toolClasses` associa `local`, `read`, `outward` e `irreversible` a espressioni regolari sui nomi completi `mcp__` degli strumenti; `map` indica, per ogni id del [catalogo dei connettori](/it/reference/connectors/), il nome o i nomi del tuo server MCP, per `emberdoor doctor`. |
 <!-- gen:config:end -->
 
 ## Limiti

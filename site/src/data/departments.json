@@ -16,7 +16,7 @@
         "en": "Build, test, ship and run the software.",
         "it": "Costruiscono, collaudano, rilasciano e fanno funzionare il software."
       },
-      "plugins": ["dev", "quality", "workflow", "ops", "delivery", "ai", "data", "security", "infra", "service", "platforms", "games"]
+      "plugins": ["dev", "quality", "workflow", "ops", "delivery", "ai", "data", "security", "infra", "service", "platforms", "games", "office"]
     },
     {
       "id": "economic",
@@ -45,6 +45,15 @@
       },
       "plugins": ["research", "legal", "assurance", "risk", "standards"]
     }
+  ],
+  "planned": [
+    { "slug": "procurement", "milestone": "M29" },
+    { "slug": "mobile", "milestone": "M51" },
+    { "slug": "graph", "milestone": "M107" },
+    { "name": { "en": "data engineering", "it": "ingegneria dei dati" }, "milestone": "M115" },
+    { "slug": "sustainability", "milestone": "M121" },
+    { "slug": "industry", "milestone": "M132" },
+    { "slug": "robotics", "milestone": "M134" }
   ],
   "plugins": {
     "standards": { "en": "Which files still cite a withdrawn edition of a standard, with a dated list to check them against.", "it": "Quali file citano ancora un'edizione ritirata di una norma, con un elenco datato con cui confrontarli." },
@@ -97,6 +106,10 @@
     "games": {
       "en": "Checks for a Godot game: a run that can be believed and a licence for every asset.",
       "it": "Controlli per un gioco Godot: un avvio a cui si può credere e una licenza per ogni risorsa."
+    },
+    "office": {
+      "en": "Shows which agents are working, on what tool and who waits. It only looks.",
+      "it": "Mostra quali agenti lavorano, con quale strumento e chi aspetta. Guarda e basta."
     },
     "economics": {
       "en": "Cash forecast, cost engineering, business cases, AI spend and funding.",

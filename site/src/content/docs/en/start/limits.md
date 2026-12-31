@@ -1,14 +1,43 @@
 ---
 title: Limits
-description: What Emberdoor's gates enforce, what they cannot see, the known ways around them, and what Emberdoor is not. Read it before you rely on a gate.
+description: What Emberdoor's gates enforce, what they cannot see and what Emberdoor is not. A check of text cannot recognise every form.
 sidebar:
   order: 5
-last_reviewed: "2026-12-24"
+last_reviewed: "2026-12-31"
 ---
 
 Emberdoor applies a fixed set of rules through Claude Code hooks. This page states where those rules
 stop. The list of bypass classes was last reviewed on 2026-12-05; the security fixes in commits
 `fdbe3cf`, `c1ea8c2` and `e42bd85` that day show that the surface is still being closed. The list has not been reviewed again for release 0.3.5.
+
+## The limits in short
+
+Twenty-four limits, each with where to check it. They were checked against the code on 2026-12-24, and limits 4, 5, 10, 12, 13 and 20 again on 2026-12-25. The sections below give the detail.
+
+1. **Hooks are not a sandbox.** The rules read the text of a command. A command that a rule is meant to stop can get past it, and harmless text can trigger one. For isolation, use a container or a virtual machine. [Test with harmless commands](https://github.com/fedcal/emberdoor/blob/main/plugins/emberdoor-core/test/false-block-corpus.test.mjs), [the Bash gate](https://github.com/fedcal/emberdoor/blob/main/plugins/emberdoor-core/hooks/guard-bash.mjs)
+2. **Not every write through the shell is judged.** The secret and protected-path checks judge one when the command itself names the target and the content. What a child process writes is not seen. [Test](https://github.com/fedcal/emberdoor/blob/main/plugins/emberdoor-core/test/shell-writes-gate.test.mjs), [test](https://github.com/fedcal/emberdoor/blob/main/plugins/emberdoor-core/test/shell-writes.test.mjs)
+3. **Claude Code can change under Emberdoor.** Which hooks fire, and which tool the model uses to edit a file, are decided by Claude Code. [The open report on edits made through the shell](https://github.com/anthropics/claude-code/issues/89251)
+4. **The completion gate does not judge your tests.** It checks that a check command ran and passed, not that it tested your change. By default it refuses only a short list of English phrases. [Test](https://github.com/fedcal/emberdoor/blob/main/plugins/emberdoor-core/test/stop-verify-receipt.test.mjs), [test](https://github.com/fedcal/emberdoor/blob/main/plugins/emberdoor-core/test/hooks.test.mjs), [#141](https://github.com/fedcal/emberdoor/issues/141)
+5. **A gate that does not run protects nothing.** The gates before a tool call deny what they cannot read. A gate that is switched off, not initialised or not run by Claude Code decides nothing, and a crash of a `Stop` hook lets the turn end. [Test](https://github.com/fedcal/emberdoor/blob/main/plugins/emberdoor-core/test/gate-fail-closed.test.mjs), [#231](https://github.com/fedcal/emberdoor/issues/231)
+6. **Rules about style, length or judgement are not enforced.** A hook cannot decide them from a tool call. [The hooks that run](https://github.com/fedcal/emberdoor/blob/main/plugins/emberdoor-core/hooks/hooks.json), [rule set](https://github.com/fedcal/emberdoor/blob/main/evals/rule-enforcement/README.md), [#110](https://github.com/fedcal/emberdoor/issues/110)
+7. **No claim about results.** Nobody has measured whether sessions with Emberdoor give better results. The evaluation is designed and has not been run. [The evaluation](https://github.com/fedcal/emberdoor/blob/main/evals/outcome/README.md), [#111](https://github.com/fedcal/emberdoor/issues/111)
+8. **Claude Code only.** Emberdoor is a marketplace of Claude Code plugins; other coding agents are not supported. [The marketplace file](https://github.com/fedcal/emberdoor/blob/main/.claude-plugin/marketplace.json), [roadmap, section 9](https://github.com/fedcal/emberdoor/blob/main/ROADMAP.md)
+9. **One maintainer**, and no succession plan. [Who reviews changes](https://github.com/fedcal/emberdoor/blob/main/.github/CODEOWNERS), [governance](https://github.com/fedcal/emberdoor/blob/main/GOVERNANCE.md)
+10. **No telemetry, so nobody sees a failure you do not report.** Emberdoor writes its records in your project, under `.emberdoor/metrics/` and `.emberdoor/audit/`, and sends them nowhere. The plugins connect only where you ask them to: the latency probe, to the address you give it; `emberdoor delivery check --online`, to GitHub; the Jira reader (`jira-read.mjs`), to the Jira site you name; and the page check, which opens in your browser the address you give it. Claude Code and the commands you run have their own network use. [test](https://github.com/fedcal/emberdoor/blob/main/plugins/emberdoor-core/test/published-limits.test.mjs), [That script](https://github.com/fedcal/emberdoor/blob/main/plugins/emberdoor-pmo/scripts/jira-read.mjs)
+11. **Disciplines are not proven by a gate.** Whether a test is good or a review is deep enough is a judgement. Routing a request to a discipline is planned and not built. [Milestone M93 in the roadmap](https://github.com/fedcal/emberdoor/blob/main/ROADMAP.md), [#140](https://github.com/fedcal/emberdoor/issues/140)
+12. **Some domains and stacks are not covered.** What was declined is [listed below](#asked-for-and-declined). Most stacks have no pack of their own: [this table](#stacks-with-no-pack) shows which ones do. Emberdoor gives no legal advice, holds no licence to practise and ships no personal-productivity tools. [What was asked for, with its decision](https://github.com/fedcal/emberdoor/blob/main/docs/requirements/parity-register.md), [#151](https://github.com/fedcal/emberdoor/issues/151)
+13. **The security checks are partial.** There is no egress firewall: the network rule matches the text of a command, and in headless mode (`claude -p`) a question cannot be shown, so it becomes a denial. `emberdoor scan` reads configuration and runs no hook and no server. On Windows its rule on file permissions reports that it could not measure. [Test](https://github.com/fedcal/emberdoor/blob/main/plugins/emberdoor-core/test/scan.test.mjs), [test](https://github.com/fedcal/emberdoor/blob/main/plugins/emberdoor-core/test/connector-gate.test.mjs), [#144](https://github.com/fedcal/emberdoor/issues/144)
+14. **A valid artifact can be wrong.** A contract checks the shape of a handoff, not whether what it says is true. [Test](https://github.com/fedcal/emberdoor/blob/main/plugins/emberdoor-core/test/contracts.test.mjs)
+15. **Activation is not measured.** Nobody has measured whether a request in your own words loads a given skill or agent. [Milestone M103 in the roadmap](https://github.com/fedcal/emberdoor/blob/main/ROADMAP.md), [#150](https://github.com/fedcal/emberdoor/issues/150)
+16. **Nothing shows yet that a gate helped.** In nine days of use on this repository, one person labelled 23 gate events (2026-12-08): of 11 blocks, 5 fired on text that was never executed. [The measurement](https://github.com/fedcal/emberdoor/blob/main/docs/research/benchmarks/2026-12-08-measurement-quality.md), [#147](https://github.com/fedcal/emberdoor/issues/147)
+17. **The integrity manifest detects drift, not tampering.** It does not protect against someone who can write in the plugin folder. [What it covers](https://github.com/fedcal/emberdoor/blob/main/plugins/emberdoor-core/lib/integrity.mjs), [test](https://github.com/fedcal/emberdoor/blob/main/plugins/emberdoor-core/test/integrity.test.mjs), [#146](https://github.com/fedcal/emberdoor/issues/146)
+18. **On an older Claude Code some checks do not run.** `emberdoor doctor` and the session start report it; by default no call is denied for that reason. [Test](https://github.com/fedcal/emberdoor/blob/main/plugins/emberdoor-core/test/preflight.test.mjs), [test](https://github.com/fedcal/emberdoor/blob/main/plugins/emberdoor-core/test/preflight-cli.test.mjs), [#142](https://github.com/fedcal/emberdoor/issues/142)
+19. **The work of a subagent that stops early may be lost.** On 2026-12-08, 6 of 8 subagents reached their turn limit, several before they had saved anything. Saving it is planned and not built. [Milestone M101 in the roadmap](https://github.com/fedcal/emberdoor/blob/main/ROADMAP.md), [observation](https://github.com/fedcal/emberdoor/blob/main/docs/research/benchmarks/2026-12-08-measurement-quality.md), [#148](https://github.com/fedcal/emberdoor/issues/148)
+20. **Memory gets slower, and recall narrower, as facts grow.** On 2026-12-08, on one machine, a write took 0.49 ms with 19 facts and 56.6 ms with 2,000 (median). From 25 facts on, a question whose only telling word is in more than five facts can find nothing on its own; `memory_search` still finds them. [The measurement](https://github.com/fedcal/emberdoor/blob/main/docs/research/benchmarks/2026-12-08-performance.md), [#149](https://github.com/fedcal/emberdoor/issues/149)
+21. **Independent, and a personal project.** Not affiliated with Anthropic. Emberdoor is free under Apache-2.0. No paid version exists and none is planned. [FAQ](https://github.com/fedcal/emberdoor/blob/main/site/src/content/docs/en/project/faq.md), [notice](https://github.com/fedcal/emberdoor/blob/main/NOTICE)
+22. **What a repository commits under `.emberdoor/` applies when you first open it.** Its settings decide which gates are on, and the text of its memory index reaches the model unfiltered. Read that directory before you work in a repository you do not trust. Rules of your own with their own messages do not exist yet; the same will hold for them. [test](https://github.com/fedcal/emberdoor/blob/main/plugins/emberdoor-core/test/published-limits.test.mjs), [#145](https://github.com/fedcal/emberdoor/issues/145)
+23. **A security report gets a first response within 7 days. Nothing else is promised**, no date for a fix included. [security policy](https://github.com/fedcal/emberdoor/blob/main/SECURITY.md)
+24. **United States healthcare rules are not covered.** The North America pack names some of them, with citations nobody has verified. [#209](https://github.com/fedcal/emberdoor/issues/209)
 
 ## Which rules are applied
 
@@ -34,10 +63,14 @@ Generated from the pages under [Gates](/en/reference/gates/). A rule with an ove
 | [`emberdoor-config`](/en/reference/gates/emberdoor-config/) | `guard-write.mjs` | ask at `gate` and at `warn` | none | `enforcement: "off"` |
 | [`emberdoor-config-write`](/en/reference/gates/emberdoor-config-write/) | `guard-bash.mjs` | deny; at `warn` ask (a skill-injected command: deny) | none | `enforcement: "off"` |
 | [`git-clean-force`](/en/reference/gates/git-clean-force/) | `guard-bash.mjs` | deny; at `warn` ask (a skill-injected command: deny) | `overrides.json` | `enforcement: "off"` |
+| [`git-commit-default-branch`](/en/reference/gates/git-commit-default-branch/) | `guard-bash.mjs` | by `defaultBranchCommit`: ask (default) or deny (a skill-injected command: deny) | `overrides.json` | `defaultBranchCommit: "off"` |
+| [`git-discard-work`](/en/reference/gates/git-discard-work/) | `guard-bash.mjs` | ask at `gate` and at `warn` (a skill-injected command: deny) | `overrides.json` | `enforcement: "off"` |
 | [`git-push-force`](/en/reference/gates/git-push-force/) | `guard-bash.mjs` | deny; at `warn` ask (a skill-injected command: deny) | `overrides.json` | `enforcement: "off"` |
 | [`git-reset-hard-remote`](/en/reference/gates/git-reset-hard-remote/) | `guard-bash.mjs` | deny; at `warn` ask (a skill-injected command: deny) | `overrides.json` | `enforcement: "off"` |
 | [`history-rewrite`](/en/reference/gates/history-rewrite/) | `guard-bash.mjs` | deny; at `warn` ask (a skill-injected command: deny) | `overrides.json` | `enforcement: "off"` |
+| [`hooks-off`](/en/reference/gates/hooks-off/) | `guard-write.mjs`, `guard-bash.mjs` | ask at `gate` and at `warn` (a skill-injected command: deny) | none | `enforcement: "off"` |
 | [`person-decision`](/en/reference/gates/person-decision/) | `guard-bash.mjs` | ask at `gate` and at `warn` | none | `enforcement: "off"` |
+| [`project-folder-removal`](/en/reference/gates/project-folder-removal/) | `guard-bash.mjs` | ask at `gate` and at `warn` (a skill-injected command: deny) | none | `enforcement: "off"` |
 | [`protected-path`](/en/reference/gates/protected-path/) | `guard-write.mjs`, `guard-bash.mjs` | ask at `gate` and at `warn` | `overrides.json` | `protectedPaths: []` |
 | [`read-before-write`](/en/reference/gates/read-before-write/) | `guard-write.mjs` | ask at `gate` and at `warn` | `overrides.json` | `readBeforeWrite: false` |
 | [`rm-recursive-force`](/en/reference/gates/rm-recursive-force/) | `guard-bash.mjs` | deny; at `warn` ask (a skill-injected command: deny) | `overrides.json` | `enforcement: "off"` |
@@ -142,8 +175,7 @@ string**: a redirection, `tee`, `sed -i`, `perl -i`, `cp`, `mv`, `install`, `dd 
 
 This was measured on a corpus of 126 forms, labelled before any run, on 2026-12-07 on one macOS
 machine: 55 of 55 judgeable protected-path forms escalate and 22 of 22 judgeable secret forms are
-denied (0 and 0 before the change). The Linux and Windows legs of the test matrix had not run when
-this was written.
+denied (0 and 0 before the change). CI runs the test suite on Linux, macOS and Windows.
 
 It is not judged when the command string does not say what is written:
 
@@ -181,9 +213,10 @@ Each limit below names where the behaviour is documented.
 - **The rule on Emberdoor's own settings is a guard, not a wall.** A shell command that names
   `.emberdoor/config.json`, `overrides.json` or `approvals.json` passes only when the gate can prove that it
   just reads them, so it also refuses some harmless commands. It does not see a script that writes them
-  without naming them on the command line, or a git command that rewrites the whole project. **It also
-  does not see a file name that the command puts together from pieces**, except when the pieces are plain
-  values given in the same command. Through a symbolic link with another name it refuses the usual ways to write and
+  without naming them on the command line, a script written in one call and started in a later one, or a git
+  command that rewrites the whole project. **It also
+  does not see every name that the command puts together from pieces or takes out of a longer text**. It follows
+  plain values given in the same command, and refuses the usual forms of the second kind. Through a symbolic link with another name it refuses the usual ways to write and
   misses the rarer ones; a hard link counts as the file itself. See [emberdoor-config-write](/en/reference/gates/emberdoor-config-write/).
 - **Skill-injected commands.** Commands a skill injects while it loads run ungated on Claude Code older than 2.1.332. From 2.1.332, `hooks.json` registers `PreSkillShellCommand` with a `Bash` and a `PowerShell` matcher, and `PreToolUse` with `Bash|Monitor` and `PowerShell`, all running `guard-bash.mjs`. A command run through the PowerShell tool is judged by the same nine Bash rules. See [Hooks](/en/reference/hooks/).
 - **Code Mode.** With Claude Code's experimental Code Mode, Claude writes JavaScript that calls the tools. Its documentation says that hooks run for each of those calls, so the gates read them; Emberdoor has not tested it, and no gate reads the JavaScript itself. See [Hooks](/en/reference/hooks/).
@@ -232,7 +265,7 @@ code is harmless: on one reviewer's set of 127 malicious samples, an earlier bui
 - What it cannot read it names, with exit 2; files it identifies and does not judge are counted, and
   give exit 0 when nothing names them and they are data, documents or outside the agent folders.
 - The first slice is not finished (M96): the exit-code box awaits an independent review; SARIF is not
-  validated against a committed schema; the self-scan in CI is non-blocking; nothing has run on Windows;
+  validated against a committed schema; the self-scan in CI is non-blocking;
   there is no `emberdoor doctor --security`. There is no general detection or false-positive rate: one
   reviewer's samples are the only measure, and on those written for the newer rules 16 of 70 were caught.
 
@@ -254,17 +287,66 @@ does not understand them.
 - It says "not complete" and exits 2 when something could not be read whole, such as a text over 4,000,000 bytes.
 - Reads of a variable are matched text, so its two mismatch lists are a place to look, not a proof.
 - Public interfaces are not measured, and commands are read from `package.json` only.
-- It has not been run on Windows.
+
+## What provenance does not show
+
+A signature, an attestation or a chained record can show where a file or a record came from, and that
+it was not changed afterwards. It does **not** show that the published code is correct, safe or does
+what its pages say. That is for the tests, the reviews and your own reading.
+
+## What `emberdoor impact check` and signals do not do
+
+- [`emberdoor impact check`](/en/how-to/trace-a-change/) says that a file changed, not that it changed in the right way.
+- It compares commits. An edit that is not committed does not count.
+- It names a department the manifest leaves out, and exits 0 all the same.
+- It finds a file that cites a policy only by the text `policy: <file>@<version>`. A price copied into a page is not found.
+- An agent is asked for signals, and nothing makes it send one. The routing was tested on invented waves, not in a run with a model.
+
+## What a department never does
+
+Each department page states what it never does. These are the lines of the departments whose role
+agents are all in place.
+
+- **People** (`emberdoor-people`). It never rates, ranks or compares anyone, and it never says who to
+  hire, pay, promote, keep or let go.
+- **Assurance** (`emberdoor-assurance`). It never issues an audit opinion, a certificate or a
+  conclusion, and it never chooses a sample.
+- **Platforms** (`emberdoor-platforms`). It never states what a vendor's licence, roadmap or support
+  terms are without a dated source you can open. It does not sign in to a tenant.
+
+These lines are instructions given to the agents, not a gate, so a person still checks the output.
+
+## Asked for and declined
+
+These were proposed as requirements and are not planned. The [requirements register](https://github.com/fedcal/emberdoor/blob/main/docs/requirements/parity-register.md) records each one.
+
+| Id | What | Why | Looked at again when |
+|---|---|---|---|
+| `REQ-SP-005` | Working beside the third-party plugin whose disciplines Emberdoor now has as its own | declined for good | never |
+| `REQ-ECCA-013` | Coordination of epics across agents and people | not enough evidence of value | a user or project asks for it |
+| `REQ-ECCA-014` | Reviewers for regulated, network and text-processing domains | not enough evidence of value | a user asks for them |
+| `REQ-ECCS-012` | Impact analysis at code level and a regression ledger | no capacity | a user asks, after M15 |
+| `REQ-ECCS-017` | Checks on a live system after a deployment | no capacity | after M94, when a project deploys with Emberdoor |
+| `REQ-ECCS-020` | General research with cited sources and a repeatable search log | not enough evidence of value | a user asks for the log |
+| `REQ-ECCP-013` | A memory shared by all your projects | postponed on purpose | after 1.0, with a threat model |
+| `REQ-K410E-020` | Checks on the life cycle of feature flags | beyond the planning horizon | after M54 |
+| `REQ-K410E-021` | Resilience experiments on running systems | postponed on purpose | after M34 |
+| `REQ-K410E-023` | A register of technical debt built from the code | not enough evidence of value | a project asks for it |
+| `REQ-K410B-031` | Systematic review of the literature | not enough evidence of value | a user asks for it |
+| `REQ-MKT-015` | Using another method as an optional input | declined for good for that plugin | for other methods, only as a new requirement after market validation |
 
 ## What Emberdoor is not
 
 - **Not a sandbox.** See the bypass classes above.
 - **Not a measurement of better work.** The outcome evaluation is designed and has not been run.
   This site makes no claim that Emberdoor produces better, faster or safer results.
+- **Not measured: whether the right skill loads.** Nobody has measured how often a request in plain
+  words loads the Emberdoor skill or agent it should. If one stays silent, call it by its full name. The
+  [runner](https://github.com/fedcal/emberdoor/blob/main/evals/activation/README.md) is ready and has not been run.
 - **Not multi-harness.** It targets Claude Code only. For Cursor, Codex or Gemini CLI, use a tool built for them.
 - **Not a prompt library.** For a large catalogue to copy from, ECC is larger.
 - **Not a replacement** for Anthropic's plugins or your `CLAUDE.md`. It composes with them.
 - **Not a certifier.** No pack, check or agent says "compliant". They report evidence or `undetermined`.
-- **Not hosted, and no telemetry.** Nothing leaves your machine.
+- **Not hosted, and no telemetry.** What Emberdoor records stays on your computer. Some commands you run connect to a service you name (limit 10).
 - **Not backed by a team.** One maintainer maintains it, so the bus factor is one.
 - **Not affiliated with Anthropic.**

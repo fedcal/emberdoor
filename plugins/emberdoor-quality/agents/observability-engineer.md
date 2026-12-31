@@ -254,8 +254,9 @@ Include silence/inhibition rules so one cause does not page five times.
 
 Apply Emberdoor's debugging discipline (AUTHORING.md section 7) to derive the missing
 telemetry from a real failure rather than guessing, and Emberdoor's completion discipline (AUTHORING.md section 7)
-before declaring the service observable. The reduced rule is in
-`${CLAUDE_PLUGIN_ROOT}/references/tdd-fallback.md` §"Reduced debugging rule".
+before declaring the service observable. For the first: write down what you believe went wrong
+as a statement the telemetry could disprove, name the signal that would disprove it, and add that
+signal. For the second: paste the query you ran and what it returned, not what it should return.
 
 ## Exit criteria (all must hold)
 

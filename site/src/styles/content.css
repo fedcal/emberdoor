@@ -33,6 +33,15 @@
 .section > :is(p, ul, ol) {
   max-width: var(--measure);
 }
+/* The same for text inside lists, asides and tabs. :where() keeps a component's own width in charge. */
+.sl-markdown-content
+  :where(
+    :is(p, blockquote, dd, dt, figcaption, li:not(:has(pre, table, .expressive-code))):not(
+      table *, pre *, .expressive-code *, .departments *, .not-content *, .cards > li
+    )
+  ) {
+  max-width: var(--measure);
+}
 .sl-markdown-content a {
   text-underline-offset: 3px;
   text-decoration-thickness: 1px;
@@ -103,7 +112,7 @@
   color: var(--sl-color-text-accent);
 }
 .masthead__lead {
-  max-width: 40rem;
+  max-width: var(--measure);
   margin: 0.75rem 0 0;
   font-size: 1.125rem;
   line-height: 1.6;

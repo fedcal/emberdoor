@@ -10,16 +10,19 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { factProblem } from '../lib/fact-guard.mjs';
 import { readEvents, summarizeUsage } from '../lib/usage.mjs';
 import { checkoutInfo, highestFactNumber } from '../lib/worktrees.mjs';
 import {
   resolveProjectRoot, projectRoot, paths, config,
   searchFacts, writeFact, buildIndex, activeFacts,
-  listRunbooks, recordMetric, validate, loadSchema, estimateTokens, indexText, refuseSecret,
+  listRunbooks, recordMetric, validate, loadSchema, estimateTokens, indexText, refuseSecret, scansSecrets,
 } from '../lib/emberdoor.mjs';
-import { contractProblems } from '../lib/contract-rules.mjs';
+import { artifactProblems } from '../lib/contract-rules.mjs';
+import { signalWriteProblems } from '../lib/signals.mjs';
 import { keepHandoff, noteRefusal, order } from '../lib/task-order.mjs';
 import { safeWrite, readInside, realInside, REFUSED } from '../lib/safe-write.mjs';
+import { shown } from '../lib/write-rules.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const SCHEMA_DIR = path.join(HERE, '..', 'schemas');
@@ -104,7 +107,7 @@ const TOOLS = [
   {
     name: 'contract_validate',
     description:
-      'Validate a JSON artifact against an Emberdoor contract schema (finding.v1, adr.v1, plan.v1, requirement.v1, risk.v1, estimate.v1, compliance-check.v1, review.v1, handoff.v2 (supersedes handoff.v1, which stays valid), handoff.v1, fact.v1, tracker-item.v1, check-result.v1, pack.v2, strike.v1, design.v1, plan.v2, debug.v1, review.v2; incubating: handoff.v3, approval.v1, task-rules.v1, task-team.v1, task-proofs.v1). Returns the list of violations. To dry-run the artifact you are about to hand to blackboard_write, pass `agent` as well: the envelope fields blackboard_write injects for you (`schema`, `producedBy`) are then injected here too, so the dry run and the real write agree.',
+      'Validate a JSON artifact against an Emberdoor contract schema (finding.v1, adr.v1, plan.v1, requirement.v1, risk.v1, estimate.v1, compliance-check.v1, review.v1, handoff.v2 (supersedes handoff.v1, which stays valid), handoff.v1, fact.v1, tracker-item.v1, check-result.v1, pack.v2, strike.v1, design.v1, plan.v2, debug.v1, review.v2, signal.v1, change-impact.v1). Returns the list of violations. To dry-run the artifact you are about to hand to blackboard_write, pass `agent` as well: the envelope fields blackboard_write injects for you (`schema`, `producedBy`) are then injected here too, so the dry run and the real write agree.',
     annotations: READ_ONLY,
     inputSchema: {
       type: 'object',
@@ -195,6 +198,9 @@ const handlers = {
         );
       }
     }
+    refuseSecret(ROOT, 'memory_write', 'this fact', args); // over the whole text, before a sentence of it is read or quoted
+    const problem = factProblem(args, { secrets: scansSecrets(ROOT) }); // off with secretScan, as the write gate
+    if (problem) return text(`Refused: ${problem}. Nothing was written.`, true);
     const checkout = checkoutInfo(ROOT);
     const seen = checkout.others.map((w) => ({ ...w, highest: highestFactNumber(w.path) }));
     const idFloor = seen.reduce((max, w) => Math.max(max, w.highest), 0);
@@ -293,7 +299,7 @@ const handlers = {
       enveloped = true;
     }
     if (!payload) return text('Provide either `data` or `path`.', true);
-    const errors = validateArtifact(loaded, payload);
+    const errors = [...(enveloped ? nameProblems(schema, agent, payload, null) : []), ...artifactProblems(schema, loaded, payload)];
     const note = enveloped ? ` (with the envelope blackboard_write would inject for agent "${brief(agent)}")` : '';
     if (!errors.length) return text(`VALID against ${schema}${note}.`);
     const envelopeOnly = !enveloped && !filePath && errors.every((e) => /missing required property "(schema|producedBy)"$/.test(e));
@@ -383,7 +389,7 @@ function saveArtifact(wave, agent, payload) {
 }
 function wroteText({ file, body }, payload, schema) {
   const count = Array.isArray(payload) ? `${payload.length} ${schema} items, ` : '';
-  return `Wrote ${path.relative(ROOT, file)} (${count}${body.length} bytes, ~${estimateTokens(body)} tokens).\n` +
+  return `Wrote ${shown(path.relative(ROOT, file))} (${count}${body.length} bytes, ~${estimateTokens(body)} tokens).\n` +
     `Return to your caller ONLY this path and a summary of at most ${config(ROOT).handoffSummaryTokenBudget} tokens.`;
 }
 /** What a written artifact says about the order of this run; empty without one. */
@@ -397,8 +403,9 @@ function writeArtifact(wave, agent, schema, data, loaded, note = orderNote(schem
   // Authoritative fields last: a data.schema in the caller's payload otherwise
   // overwrote the id the artifact was actually validated against.
   const payload = envelope(data, schema, agent);
-  refuseSecret(ROOT, 'blackboard_write', 'this artifact', payload); // before the contract, whose errors quote values
-  const errors = validateArtifact(loaded, payload);
+  refuseSecret(ROOT, 'blackboard_write', 'this artifact', { wave, payload }); // before anything is said about it; the wave names a folder
+  const file = path.join(P.blackboard, sanitize(wave), `${sanitize(agent)}.json`);
+  const errors = [...nameProblems(schema, agent, payload, file), ...artifactProblems(schema, loaded, payload)];
   if (errors.length) {
     return text(`Rejected: artifact does not satisfy ${schema}.\n${bullets(errors)}\nFix and call again.`, true);
   }
@@ -415,6 +422,7 @@ function writeArtifact(wave, agent, schema, data, loaded, note = orderNote(schem
  */
 function taskHandoff(wave, agent, schema, data) {
   if (Array.isArray(data)) return text(`Rejected: this run was ordered for a task, and there one call is one handoff. Nothing was written. Call blackboard_write once for each ${schema}.`, true);
+  refuseSecret(ROOT, 'blackboard_write', 'this artifact', { wave }); // the wave names a folder; the handoff itself is read where it is kept
   const kept = keepHandoff(envelope(data, schema, agent));
   if (kept.state === 'not-known') {
     return writeArtifact(wave, agent, schema, data, loadSchema(schema, SCHEMA_DIR), `\nNot kept with a task: ${kept.say} ${kept.next}`);
@@ -456,7 +464,7 @@ function resourceRead(uri) {
     const book = file && readInside(ROOT, file);
     if (typeof book === 'string') return book;
   }
-  throw new Error(`Unknown resource: ${uri}`);
+  throw new Error(`Unknown resource: ${brief(uri)}`);
 }
 
 /* ---------------------------------------------------------------- helpers */
@@ -467,10 +475,11 @@ function text(value, isError = false) {
 /**
  * Echo a caller-supplied string back into a message without letting it dominate the reply
  * — or the metrics file. Every tool here promises "the smallest useful payload"; reflecting
- * an unbounded argument verbatim broke that promise in the cheapest possible way.
+ * an unbounded argument verbatim broke that promise in the cheapest possible way. A text that
+ * looks like a credential is not repeated at all, judged whole and before it is cut.
  */
 function brief(value, max = ECHO_MAX) {
-  const s = String(value ?? '');
+  const s = shown(value ?? '');
   return s.length > max ? `${s.slice(0, max)}... (${s.length} chars)` : s;
 }
 function bullets(errors, max = 20) {
@@ -484,12 +493,10 @@ function envelope(data, schema, agent) {
     ? data.map((item) => ({ ...item, schema, producedBy: agent }))
     : { ...data, schema, producedBy: agent };
 }
-/** Validate one artifact, or each item of a list artifact with its index in the pointer. */
-function validateArtifact(loaded, payload) {
-  const check = (doc) => [...validate(loaded.schema, doc, { schemaDir: loaded.dir }), ...contractProblems(doc?.schema, doc)];
-  if (!Array.isArray(payload)) return check(payload);
-  return payload.flatMap((item, i) =>
-    check(item).map((e) => e.replace(/^#/, `#/${i}`)));
+/** Signals have a name of their own, and a write may not lose one that is already in `file` (lib/signals.mjs). */
+function nameProblems(schema, agent, payload, file) {
+  if (schema !== 'signal.v1') return [];
+  return signalWriteProblems(agent, payload, file && fs.existsSync(file) ? readInside(ROOT, file) : null);
 }
 /** One summary line for a blackboard file. Never throws, never echoes file bytes. */
 function summarizeArtifact(file, raw) {
@@ -645,7 +652,7 @@ function dispatch(msg) {
     // (truthy and callable, returning {}), "__proto__" to Object.prototype.
     const name = params?.name;
     const handler = typeof name === 'string' && Object.hasOwn(handlers, name) ? handlers[name] : null;
-    if (!handler) return respondError(id, -32601, `Unknown tool: ${name}`);
+    if (!handler) return respondError(id, -32601, `Unknown tool: ${brief(name)}`);
     try {
       // The declared inputSchema was advertised and never enforced: a missing required
       // field surfaced as the literal "undefined" inside a result message, or as an
@@ -665,7 +672,7 @@ function dispatch(msg) {
     }
   }
   if (typeof id === 'undefined') return; // notification
-  return respondError(id, -32601, `Unknown method: ${method}`);
+  return respondError(id, -32601, `Unknown method: ${brief(method)}`);
 }
 
 let buffer = '';

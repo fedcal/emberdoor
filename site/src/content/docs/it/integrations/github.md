@@ -4,7 +4,7 @@ description: "Leggere le issue in un formato comune, impostare le regole del rep
 sidebar:
   order: 2
   label: "GitHub"
-last_reviewed: "2026-12-24"
+last_reviewed: "2026-12-31"
 ---
 
 Leggere le issue in un formato comune, impostare le regole del repository e smistare le segnalazioni, con gh, lo strumento a riga di comando di GitHub.

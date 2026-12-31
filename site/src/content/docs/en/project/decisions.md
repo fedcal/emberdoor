@@ -2,16 +2,16 @@
 title: "Decision log"
 description: "Every maintainer decision recorded in ROADMAP.md, what each supersedes, and the accepted architecture decision records."
 editUrl: "https://github.com/fedcal/emberdoor/edit/main/ROADMAP.md"
-last_reviewed: "2026-12-25"
+last_reviewed: "2026-12-31"
 ---
 
 <!-- Generated from ROADMAP.md by site/scripts/gen-roadmap.mjs. Do not edit; edit ROADMAP.md. -->
 
-This page is generated from section 7.2 of [`ROADMAP.md`](https://github.com/fedcal/emberdoor/blob/main/ROADMAP.md) and from the index of `docs/adr/README.md` on every build. It lists the 139 decisions the roadmap records, numbered from D1. The roadmap was last revised on 2026-12-25. A decision that was replaced stays here, marked, because the roadmap deletes nothing. [Section 7.2](https://github.com/fedcal/emberdoor/blob/main/ROADMAP.md#72-maintainer-decisions-and-remaining-open-questions) holds the open questions.
+This page is generated from section 7.2 of [`ROADMAP.md`](https://github.com/fedcal/emberdoor/blob/main/ROADMAP.md) and from the index of `docs/adr/README.md` on every build. It lists the 140 decisions the roadmap records, numbered from D1. The roadmap was last revised on 2026-12-31. A decision that was replaced stays here, marked, because the roadmap deletes nothing. [Section 7.2](https://github.com/fedcal/emberdoor/blob/main/ROADMAP.md#72-maintainer-decisions-and-remaining-open-questions) holds the open questions.
 
 ## Maintainer decisions
 
-139 decisions: 123 current, 16 superseded or narrowed. A number missing from the Id column is not in the roadmap's decision table.
+140 decisions: 124 current, 16 superseded or narrowed. A number missing from the Id column is not in the roadmap's decision table.
 
 | Id | Date | Topic | Decision | Supersession |
 | --- | --- | --- | --- | --- |
@@ -154,10 +154,11 @@ This page is generated from section 7.2 of [`ROADMAP.md`](https://github.com/fed
 | <a id="d163"></a>**D163** | 2026-12-25 | Merge, trial, production and approvals (maintainer, revision 2q, 2026-12-25, relayed by the coordinator) | **Work is merged into a development branch, published for a trial and tried; then it goes to production.** The main branch is separate, and the application brings the development branch into it when production is approved. **The approvals are given in the application**, with the person's account, and by someone other than the author when the group has at least two people. Who works alone can approve, and that is recorded. | **current** <!-- count-exempt --> |
 | <a id="d164"></a>**D164** | 2026-12-25 | Two choices that differ from the advice (maintainer, revision 2q, 2026-12-25, relayed by the coordinator) | **A task may also live only on this computer. The agents are drawn as human figures.** No photograph, no real face and always the label "agent" are the coordinator's conditions. | **current** <!-- count-exempt --> |
 | <a id="d165"></a>**D165** | 2026-12-25 | Claude in the application, when (maintainer, revision 2q, 2026-12-25, relayed by the coordinator) | **It is built now, with the Claude Code installed on the computer, and is not published until Anthropic answers.** That this moves M177 to `now` is the planner's reading. | **current** <!-- count-exempt --> |
+| <a id="d166"></a>**D166** | 2026-12-31 | A commit by the agent on the default branch (maintainer, revision 2r, 2026-12-31, relayed by the coordinator) | **Ask, if the project has not chosen otherwise.** A project may set the level to off, ask or deny. Closes Q173. | **current** <!-- count-exempt --> |
 
 ## Architecture decision records
 
-6 of 11 records are accepted. Each record is a file in [`docs/adr/`](https://github.com/fedcal/emberdoor/tree/main/docs/adr); an accepted record is never edited except for its status line.
+7 of 12 records are accepted. Each record is a file in [`docs/adr/`](https://github.com/fedcal/emberdoor/tree/main/docs/adr); an accepted record is never edited except for its status line.
 
 | Record | Title | Status | Date | Supersedes |
 | --- | --- | --- | --- | --- |
@@ -169,10 +170,11 @@ This page is generated from section 7.2 of [`ROADMAP.md`](https://github.com/fed
 | [0006](https://github.com/fedcal/emberdoor/blob/main/docs/adr/0006-configuration-layers.md) | Resolve configuration from global, team and local layers; local wins unless the team locks the key | accepted | 2026-12-08 | — |
 | [0007](https://github.com/fedcal/emberdoor/blob/main/docs/adr/0007-version-roll-over-and-phase-names.md) | Roll version numbers over after patch 10 and stop using them to mark phases | accepted | 2026-12-08 | — (ADR-0001, in part) |
 | [0009](https://github.com/fedcal/emberdoor/blob/main/docs/adr/0009-record-and-check-delivery-on-the-users-platforms.md) | Let the user's platforms run the delivery; Emberdoor keeps one record and refuses untested promotions | proposed | 2026-12-24 | — |
+| [0010](https://github.com/fedcal/emberdoor/blob/main/docs/adr/0010-write-the-desktop-interface-in-react-native.md) | Write the desktop interface once in React Native, and show it in one Electron window | accepted | 2026-12-24 | — |
 | [0012](https://github.com/fedcal/emberdoor/blob/main/docs/adr/0012-rename-the-product-and-read-both-names.md) | Rename the product to Emberdoor and read both names | proposed | 2026-12-24 | — |
 | [0013](https://github.com/fedcal/emberdoor/blob/main/docs/adr/0013-merge-to-a-development-branch-then-try.md) | Merge to a development branch, then try, then release; approvals are given in the app | proposed | 2026-12-25 | — (ADR-0009, in part) |
 | [0014](https://github.com/fedcal/emberdoor/blob/main/docs/adr/0014-drive-the-installed-claude-code.md) | Drive the person's installed Claude Code, one process for each phase, behind one interface | proposed | 2026-12-25 | — |
 
 ## Open questions
 
-103 questions are open; see [section 7.2 of ROADMAP.md](https://github.com/fedcal/emberdoor/blob/main/ROADMAP.md#72-maintainer-decisions-and-remaining-open-questions).
+102 questions are open; see [section 7.2 of ROADMAP.md](https://github.com/fedcal/emberdoor/blob/main/ROADMAP.md#72-maintainer-decisions-and-remaining-open-questions).

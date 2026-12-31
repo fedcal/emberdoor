@@ -3,7 +3,7 @@ title: Hook e gate
 description: Ogni hook di Emberdoor — evento, matcher, che cosa blocca, il messaggio esatto che restituisce e il percorso di override documentato.
 sidebar:
   order: 3
-last_reviewed: "2026-12-24"
+last_reviewed: "2026-12-31"
 ---
 
 <!-- gen:summary -->
@@ -120,7 +120,7 @@ Claude Code 2.1.332; nelle versioni precedenti i comandi iniettati girano senza 
 <!-- gen:rules -->
 | Id regola | Motivo mostrato al modello | Pagina del gate |
 |---|---|---|
-| `emberdoor-config-write` | This command writes Emberdoor's own configuration (.emberdoor/config.json, overrides.json or approvals.json, or the .emberdoor directory itself), or the gate cannot prove that it does not, so a harmless command can be refused too. Create or edit an ordinary file whose text names these files with the Write or Edit tool; for an issue, a pull request or a commit, put the text in such a file and pass --body-file, or -F to git commit. The configuration decides whether every gate is on, so a person changes it, in an editor or in a reviewed commit. .emberdoor/decisions.jsonl is refused in the same way: only a person's own command writes it. To read one of these files, use the Read tool, or a plain `cat` in a command of its own. | [pagina del gate](/it/reference/gates/emberdoor-config-write/) |
+| `emberdoor-config-write` | This command writes Emberdoor's own configuration (.emberdoor/config.json, overrides.json or approvals.json, or the .emberdoor directory itself), or the gate cannot prove that it does not, so a harmless command can be refused too. Create or edit an ordinary file whose text names these files with the Write or Edit tool; for an issue, a pull request or a commit, put the text in such a file and pass --body-file, or -F to git commit. The configuration decides whether every gate is on, so a person changes it, in an editor or in a reviewed commit. .emberdoor/decisions.jsonl is refused in the same way: only a person's own command writes it. To read one of these files, use the Read tool, or a plain `cat` in a command of its own; the same holds for a folder whose name only ends in `.emberdoor`. To move or remove a copy such as `config.json.bak`, do it in a call of its own, without another program. | [pagina del gate](/it/reference/gates/emberdoor-config-write/) |
 | `rm-recursive-force` | Recursive forced delete. Delete specific paths, or move them to a scratch directory first. | [pagina del gate](/it/reference/gates/rm-recursive-force/) |
 | `git-push-force` | Force push rewrites shared history. Use --force-with-lease, and never on the default branch. | [pagina del gate](/it/reference/gates/git-push-force/) |
 | `git-reset-hard-remote` | Discards every local commit and working change down to that ref. Stash or branch first. | [pagina del gate](/it/reference/gates/git-reset-hard-remote/) |
@@ -171,16 +171,16 @@ Attivo solo quando `secretScan` è `true`. I file che terminano in `.example`, `
 <!-- gen:secrets -->
 | Id rilevatore | Rileva | Pattern |
 |---|---|---|
-| `aws-access-key` | AWS access key id | `\bAKIA[0-9A-Z]{16}\b` |
-| `aws-secret-key` | AWS secret access key | `\baws_secret_access_key\s*[:=]\s*["']?[A-Za-z0-9/+=]{40,}` |
-| `github-token` | GitHub token | `\b(?:gh[pousr]_[A-Za-z0-9]{36,}\|github_pat_[A-Za-z0-9_]{40,})\b` |
-| `anthropic-key` | Anthropic API key | `\bsk-ant-[A-Za-z0-9_-]{20,}\b` |
-| `openai-key` | OpenAI-style API key | `\bsk-(?:(?:proj\|svcacct\|admin)-[A-Za-z0-9_-]{20,}\|[A-Za-z0-9]{32,})\b` |
-| `stripe-key` | Stripe secret key | `\b(?:sk\|rk)_(?:live\|test)_[A-Za-z0-9]{16,}\b` |
-| `slack-token` | Slack token | `\bxox[baprs]-[A-Za-z0-9-]{10,}\b` |
+| `aws-access-key` | AWS access key id | `AKIA[0-9A-Z]{16}(?![0-9A-Z])` |
+| `aws-secret-key` | AWS secret access key | `\b[Aa][Ww][Ss]_[Ss][Ee][Cc][Rr][Ee][Tt]_[Aa][Cc][Cc][Ee][Ss][Ss]_[Kk][Ee][Yy]\s*[:=]\s*["']?[A-Za-z0-9/+=]{40,}\|[Ss][Ee][Cc][Rr][Ee][Tt][_-]?(?:[Aa][Cc][Cc][Ee][Ss][Ss][_-]?)?[Kk][Ee][Yy](?:\\{0,16}["'\x60])?\]?(?:\s\|\\{1,16}[nrt])*(?:(?:=>\|:=\|[:=>,])(?:(?:\s\|\\{1,16}[nrt])\|[{[(=-])*(?:(?:\\{0,16}["'\x60])?[A-Za-z_]{1,20}(?:\\{0,16}["'\x60])?(?:\s\|\\{1,16}[nrt]){0,8}[:=](?:\s\|\\{1,16}[nrt]){0,8})?\|,?(?:\\{0,16}["'\x60])?[Vv][Aa][Ll][Uu][Ee](?:\\{0,16}["'\x60])?(?:\s\|\\{1,16}[nrt]){0,8}[:=](?:\s\|\\{1,16}[nrt]){0,8}\|(?<=[ \t]))(?:\\{0,16}["'\x60]\|\\{1,16}(?:x[0-9A-Fa-f]{2}\|u[0-9A-Fa-f]{4}\|[A-Za-z0-9])\|\s){0,8}(?=(?:[a-z0-9/+]\|\\{1,16}\/){0,39}[A-Z])(?=(?:[A-Z0-9/+]\|\\{1,16}\/){0,39}[a-z])(?=(?:[A-Za-z/]\|\\{1,16}\/){0,39}[0-9+])(?:[A-Za-z0-9/+]\|\\{1,16}\/){40}(?![A-Za-z0-9/+=]\|\\{1,16}\/)` |
+| `github-token` | GitHub token | `gh[pousr]_[A-Za-z0-9]{36,}\|github_pat_(?:(?<=\bgithub_pat_)\|(?=[a-z_]{0,39}[0-9A-Z]))[A-Za-z0-9_]{40,}` |
+| `anthropic-key` | Anthropic API key | `sk-ant-[A-Za-z0-9_-]{20,}\b` |
+| `openai-key` | OpenAI-style API key | `sk-(?:(?:proj\|svcacct\|admin)-[A-Za-z0-9_-]{20,}\b\|[A-Za-z0-9]{32,})` |
+| `stripe-key` | Stripe secret key | `(?:sk\|rk)_(?:live\|test)_[A-Za-z0-9]{16,}` |
+| `slack-token` | Slack token | `xox[baprs]-[A-Za-z0-9-]{9,}[A-Za-z0-9]` |
 | `private-key` | private key block | `-----BEGIN (RSA \|EC \|OPENSSH \|PGP )?PRIVATE KEY-----` |
-| `jwt` | JWT | `\beyJ[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}\b` |
-| `connection-string` | database URL with inline password | `\b(postgres(ql)?\|mysql\|mongodb(\+srv)?):\/\/[^\s:@/]+:[^\s:@/]+@` |
+| `jwt` | JWT | `eyJ[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}\b` |
+| `connection-string` | database URL with inline password | `(postgres(ql)?\|mysql\|mongodb(\+srv)?):(?:\\{0,16}\/){2}[^\s:@/]+:[^\s:@/]+@` |
 
 Valori ammessi per corrispondenza esatta in qualunque percorso (`DOCUMENTED_EXAMPLES`): `AKIAIOSFODNN7EXAMPLE`, `wJalrXUtnFEMI/K7MDENG/bPxRfiCYEXAMPLEKEY`, `AKIAI44QH8DHBEXAMPLE`.
 <!-- /gen:secrets -->
@@ -192,7 +192,9 @@ If this is a placeholder, make it obviously fake (e.g. "REDACTED") or use a .exa
 ```
 
 Questo gate **non ha override**. Se il valore è un segnaposto, rendilo palesemente finto o spostalo
-in un file `.example`; se è reale, non dovrebbe stare in un file tracciato.
+in un file `.example`; se è reale, non dovrebbe stare in un file tracciato. Nell'indirizzo di un
+database il segnaposto deve essere l'intera password: `REDACTED`, `<your-password>`, `${DB_PASSWORD}` o
+`$DB_PASSWORD`. In quel caso il messaggio dà un esempio che passa.
 
 ### Percorsi protetti — escalation
 
@@ -209,6 +211,15 @@ Changes here affect CI, dependency integrity or applied migrations. Confirm this
 ```
 
 Sovrascrivibile con l'id di gate `protected-path`.
+
+### Lavoro che si può perdere, e un commit sul ramo predefinito — escalation
+
+Il gate di shell chiede conferma prima di un comando git che può buttare via del lavoro
+([git-discard-work](/it/reference/gates/git-discard-work/)), prima di un `git commit` sul ramo predefinito
+([git-commit-default-branch](/it/reference/gates/git-commit-default-branch/)) e prima che la cartella del progetto sia
+cancellata o spostata ([project-folder-removal](/it/reference/gates/project-folder-removal/)). In modalità headless la
+richiesta è un diniego, e il messaggio dice come proseguire. Il progetto decide il livello per i commit con
+`defaultBranchCommit`.
 
 ### La decisione di una persona — escalation
 
@@ -319,7 +330,7 @@ controllo:
 
 | Situazione | Messaggio |
 |---|---|
-| JSON non analizzabile | `Emberdoor: <file> is not valid JSON (<errore>). Blackboard artifacts must be parseable JSON — rewrite it.` |
+| JSON non analizzabile | `Emberdoor: <file> is not valid JSON, or not a plain file. Blackboard artifacts must be parseable JSON — rewrite it.` |
 | Campo `schema` assente | `Emberdoor: this blackboard artifact has no \`schema\` field. Every artifact must declare its contract id (e.g. "finding.v1") and \`producedBy\`.` |
 | Contratto sconosciuto | `Emberdoor: unknown contract "<id>". Available contracts: adr.v1, compliance-check.v1, …` |
 | Validazione fallita | `Emberdoor: <file> violates <schema>. Fix it before continuing:` seguito da una riga `- ` per violazione |
@@ -423,7 +434,7 @@ caratteri ammessi, come `anna.rossi` o `mcp__gmail_anna_example_com__send`: quel
 | Script | Legge | Scrive |
 |---|---|---|
 | `session-start.mjs` | `.emberdoor/memory/INDEX.md`, i runbook, il numero di candidati di correzione, `profiles/scales.json` (per la riga di override del modello), branch, stato e ultimo commit di `git` | `INDEX.md` solo se manca; contesto su stdout |
-| `prompt-context.mjs` | il prompt (ignorato sotto i 12 caratteri), i fatti di memoria, i trigger dei runbook | candidati di correzione in `.emberdoor/scratch/corrections/candidates.jsonl` (solo la frase corrispondente); contesto su stdout |
+| `prompt-context.mjs` | il prompt (ignorato sotto i 12 caratteri), i fatti di memoria, i trigger dei runbook | candidati di correzione in `.emberdoor/scratch/corrections/candidates.jsonl` (la frase corrispondente, o solo il tipo di segreto che sembrava contenere, e gli id delle sessioni che l'hanno detta); un fatto, quando la stessa preferenza innocua è stata espressa in `learning.correctionSessions` sessioni, e un hash delle sue parole in `.emberdoor/memory/learned.jsonl`; `emberdoor/corrections.key` nella cartella di impostazioni di Claude Code (`CLAUDE_CONFIG_DIR`, o `~/.claude`), con un `.gitignore` accanto, creato quando una correzione viene catturata, `learning.correctionSessions` è attivo e la chiave manca o è rimasta tronca; contesto su stdout |
 | `guard-bash.mjs` | il comando, `.emberdoor/config.json` e `overrides.json` di ogni `.emberdoor/` che governa | metriche `gate_blocked`, `gate_override_used` |
 | `guard-write.mjs` | il testo scritto, il percorso di destinazione, `.emberdoor/config.json` e `overrides.json`, il registro di lettura della sessione | metriche `gate_blocked`, `gate_escalated`, `gate_override_used` |
 | `connector-gate.mjs` | il nome dello strumento MCP (mai il suo input), `data/outward-tools.json`, `profiles/scales.json`, `.emberdoor/approvals.json` | metriche `gate_escalated`, `gate_blocked` |
@@ -462,7 +473,8 @@ I gate basati su regole leggono `.emberdoor/overrides.json`, creato da `emberdoo
 - La scrittura di `overrides.json` chiede sempre conferma su Write ed Edit, ed è negata dalla shell
   da `emberdoor-config-write`.
 
-Id di gate sovrascrivibili in `emberdoor-core`: le nove regole Bash, `protected-path`,
+Id di gate sovrascrivibili in `emberdoor-core`: le nove regole Bash, `git-discard-work`,
+`git-commit-default-branch`, `protected-path`,
 `read-before-write` e `runtime-unsupported`.
 
 Non sovrascrivibili per singola regola: il rilevamento di credenziali (correggi il valore), il

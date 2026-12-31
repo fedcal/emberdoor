@@ -100,6 +100,10 @@ the user has installed go on working.
 Relay what it prints about the marketplace and any plugin it `left off`. A plugin that somebody
 switched off stays off: do not turn it on yourself.
 
+Enabling is not installing: Claude Code does not load a plugin that the settings enable and the computer
+has not installed, and says nothing. Each person of the project installs it. `profile` and `doctor` list
+what is missing with the `claude plugin install` command; relay it.
+
 The profile applies only what tightens the project, in any project: it never adds `allow` rules,
 never sets a looser `defaultMode` and never lowers `enforcement`, so the project stays at `gate`.
 If it refuses because the root is the home directory or not a repository, stop and tell the user

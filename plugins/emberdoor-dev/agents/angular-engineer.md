@@ -29,6 +29,7 @@ RxJS interop (`toSignal`, `toObservable`, `takeUntilDestroyed`), unit tests with
 
 | Concern | Owner |
 |---|---|
+| TypeScript in a package that does not depend on `@angular/core`: services, libraries, command-line tools, other frameworks | `typescript-engineer` |
 | Core Web Vitals budgets, bundle budgets, third-party script governance | `frontend-performance-engineer` |
 | WCAG conformance, ARIA patterns, screen reader verification | `accessibility-engineer` |
 | Task flows, IA, microcopy, design tokens, heuristic review | `ux-architect` |
@@ -152,6 +153,9 @@ This is the table you apply. Do not improvise a fourth option.
    criteria checklist below and paste real command output into the handoff artifact.
 
 ## Implementation standards
+
+Before writing or changing a form, a dropdown, a menu, a button or a message, use the `design-controls` skill:
+its rules say which control, which words, which keys and which states; its check runs on the built page.
 
 **Components.** One responsibility. Presentational components take signal inputs and emit
 outputs; they do not inject data services. `ChangeDetectionStrategy.OnPush` on every

@@ -66,7 +66,6 @@ import { toolAliases } from '../lib/names.mjs';
 import { stateFiles, stateName } from '../lib/state-folders.mjs';
 import { matchRenamedRule, permissionRules, settingsFiles } from '../lib/renamed-rules.mjs';
 import { profilesDirs } from '../lib/profiles-dir.mjs';
-import { noteDeny } from '../lib/task-order.mjs';
 import { SCALES_FILENAME, loadScales, resolveScale, tier2Requirements, evaluateTier2Action } from '../lib/scales.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
@@ -129,7 +128,8 @@ function gate(input, root, cfg, chain) {
     ? `the connector table could not be read (${table.error}), so every connector call is treated as outward`
     : v.basis === 'default' ? 'no rule in data/outward-tools.json names it, and an unknown connector tool is outward'
       : v.basis === 'config' ? `connectors.toolClasses in ${stateName(root)}/config.json says so`
-        : `its operation "${v.operation}" carries a ${v.class === 'irreversible' ? 'no-undo' : 'write or send'} verb`;
+        : v.basis === 'action' ? `data/outward-tools.json lists its operation "${v.operation}"`
+          : `its operation "${v.operation}" carries a ${v.class === 'irreversible' ? 'no-undo' : 'write or send'} verb`;
   const head = `Emberdoor connector gate (Tier 2): ${name} is classified ${v.class} — ${why}. `
     + 'A third party can observe this call. Confirm it only if you meant it; when it runs, emberdoor-business writes one action-ledger row (tool name and outcome, never its arguments).';
 
@@ -151,7 +151,6 @@ function gate(input, root, cfg, chain) {
       : { missing: active ? [] : ['distinct-approver'] };
     if (verdict.missing.includes('distinct-approver')) {
       recordMetric(root, { kind: 'gate_blocked', gate: 'connector-approver', tool: name.slice(0, 200) });
-      noteDeny('connector-approver', name);
       decide('PreToolUse', 'deny',
         `${head}\nScale "${req.scale}" requires an approver distinct from the preparer (two-person rule)${req.note ? `; ${req.note}` : ''}. `
         + `No active attestation names this tool in ${shown} (state: ${ap.state}). `
@@ -192,17 +191,13 @@ if (cfg.enforcement === 'off') pass();
 const runtimeBlock = gateRuntimeBlock(policy);
 if (runtimeBlock) {
   recordMetric(root, { kind: 'gate_blocked', gate: 'runtime-unsupported', tool: String(input.tool_name || 'mcp').slice(0, 200) });
-  noteDeny('runtime-unsupported', input.tool_name);
   decide('PreToolUse', 'deny', runtimeBlock.reason);
 }
 if (cfg.connectors && cfg.connectors.gate === false) pass();
 // Fail closed (Hazard H1, 2026-12-05): a call whose tool name cannot be read cannot be
 // classified, and this hook only runs for mcp__ calls. Deny, not ask: an `ask` needs the JSON
 // channel, which a harness sending a foreign payload may not read either.
-if (unreadable) {
-  noteDeny('unreadable-input', input.tool_name);
-  failClosed(root, 'connector-gate', unreadable, input);
-}
+if (unreadable) failClosed(root, 'connector-gate', unreadable, input);
 try {
   gate(input, root, cfg, policy.chain);
 } catch (e) {

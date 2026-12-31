@@ -1,0 +1,12 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Bad states</title>
+<style>
+  :root { --brand: #0b5fff; }
+  .button { min-height: 44px; min-width: 44px; background: var(--brand); color: #fff; border: 0; }
+  .button:focus { outline: none; }
+  input { min-height: 44px; min-width: 44px; }
+</style></head>
+<body><main><form method="post" action="/pay">
+  <label for="card">Card number</label> <input id="card" inputmode="numeric" autocomplete="cc-number">
+  <button class="button" disabled>Pay the invoice</button>
+</form></main></body></html>

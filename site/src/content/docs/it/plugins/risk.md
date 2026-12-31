@@ -88,7 +88,15 @@ Claude Code legge `agent` insieme a `context: fork`. Dove la colonna Fork dice n
 ## Agenti
 
 <!-- gen:agents:start -->
-Questo plugin non ha agenti.
+| Agente | Modello | Effort | Turni max | Strumenti | Note |
+|---|---|---|---|---|---|
+| `obligations-analyst` | `sonnet` | `medium` | 40 | tutti gli strumenti |  |
+| `resilience-planner` | `sonnet` | `medium` | 40 | tutti gli strumenti |  |
+
+| Agente | Quando usarlo | Scrive |
+|---|---|---|
+| `obligations-analyst` | Use to tie each rule a business must follow to a control, an owner and evidence, and list the rules with nothing behind them. Do not use to decide what a law requires, assess code against a packaged law (compliance-engine) or keep due dates. | `handoff.v2` → `.emberdoor/blackboard/<wave>/obligations-analyst.json` |
+| `resilience-planner` | Use to record what a business cannot stop doing, how fast each activity must return, what it depends on and when a recovery was last tried. Do not use for software service targets (sre-planner), a live incident or backup configuration. | `handoff.v2` → `.emberdoor/blackboard/<wave>/resilience-planner.json` |
 <!-- gen:agents:end -->
 
 ## Hook
@@ -103,4 +111,4 @@ Questo plugin non registra hook.
 - Non dice che sei in regola, che un controllo basta o che ripartiresti in tempo.
 - Non moltiplica e non ordina: probabilità per costo la mostra la skill, non il controllo.
 - Il fascicolo per le regole contro i reati finanziari, quello delle indagini e i registri dei modelli non sono
-  ancora costruiti, e non ci sono agenti di ruolo.
+  ancora costruiti.

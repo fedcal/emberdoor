@@ -137,6 +137,22 @@ test('whoever writes the code cannot be removed, for each kind of code', () => {
   for (const id of [SPRING, ANGULAR]) assert.equal(changeTeam(propose(made('spring-boot', 'angular')), { remove: [id] }).state, 'refused');
 });
 
+test('TypeScript and Node.js code has a writer of its own, and Angular code stays with its specialist', () => {
+  const TYPESCRIPT = 'emberdoor-dev:typescript-engineer';
+  for (const kind of ['typescript', 'node', 'node-typescript']) assert.deepEqual(working(propose(made(kind)), 'code'), [TYPESCRIPT], kind);
+  const angular = propose(made('angular'));
+  assert.deepEqual([working(angular, 'code'), called(angular, TYPESCRIPT)], [[ANGULAR], false]);
+  const both = propose(made('angular', 'typescript'));
+  assert.equal(row(both, ANGULAR).lock.rule, 'angular-has-its-writer');
+});
+
+test('the agents of the other functions are never called for a task, and the table says why', () => {
+  const never = rules.rules.find((r) => r.id === 'never-called-for-a-task');
+  assert.match(never.text, /^Never called for a task: /);
+  const all = propose(made('spring-boot', 'angular', 'typescript'));
+  for (const name of never.agents) assert.equal(all.agents.find((a) => a.id.endsWith(`:${name}`)).verdict, 'not-called', name);
+});
+
 test('security stays where customers\' data is touched, and only a plain "no" with its place lets it go', () => {
   for (const p of [propose(), propose({ code: no() })]) assert.deepEqual([p.customersData, changeTeam(p, { remove: [APPSEC] }).refused[0].rule], ['yes', 'customer-data-needs-security']);
   const free = propose({ 'customer-data': no() });
@@ -332,11 +348,11 @@ test('a reason points at its place in the analysis, and without a rule there is 
 
 test('a department says why it was not called, and that it is not known when the analysis is silent', () => {
   const of = (p, id, room = null) => p.departments.find((d) => d.department === id && d.room === room);
-  const [legal, tax, security] = [of(propose(), 'emberdoor-legal'), of(propose(), 'emberdoor-tax'), of(propose(), 'emberdoor-dev', 'security')];
+  const [legal, support, security] = [of(propose(), 'emberdoor-legal'), of(propose(), 'emberdoor-support'), of(propose(), 'emberdoor-dev', 'security')];
   assert.deepEqual([legal.verdict, legal.reasons.some((r) => r.areas.includes('licences') && r.answer === 'no')], ['not-called', true]);
   assert.match(of(propose({ licences: undefined }), 'emberdoor-legal').reasons[0].text, /does not say/);
   assert.equal(of(propose({}, null), 'emberdoor-legal').state, 'not-known', 'never "off" when nobody could look');
-  assert.deepEqual([tax.verdict, tax.status, security.verdict, security.agents.includes(APPSEC)], ['no-agents', 'planned', 'called', true]);
+  assert.deepEqual([support.verdict, support.status, security.verdict, security.agents.includes(APPSEC)], ['no-agents', 'planned', 'called', true]);
   const p = propose({ 'new-personal-data': yes('Data that is kept') });
   assert.deepEqual([row(p, PRIVACY).verdict, row(p, PRIVACY).reasons[0].point, p.team.includes(PRIVACY)], ['maybe', 'Data that is kept', false]);
 });

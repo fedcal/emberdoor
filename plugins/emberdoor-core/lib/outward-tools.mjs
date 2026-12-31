@@ -51,6 +51,15 @@ export function validateOutwardTools(t) {
   if (!words(ops.irreversible?.anyWord)) problems.push('operations.irreversible.anyWord must be an array of words');
   if (!words(ops.outward?.anyWord)) problems.push('operations.outward.anyWord must be an array of words');
   if (!words(ops.read?.firstWord)) problems.push('operations.read.firstWord must be an array of words');
+  for (const [i, a] of (Array.isArray(t.actions) ? t.actions : []).entries()) {
+    // A read is an exemption: it holds only for a server the entry names.
+    const exempts = isObj(a) && a.class === 'read' && typeof a.server === 'string' && a.server !== '';
+    if (!isObj(a) || typeof a.operation !== 'string' || !a.operation || !(GATED.has(a.class) || exempts)) {
+      problems.push(`actions[${i}] needs an "operation" and a "class" of outward or irreversible, or of read with a "server"`);
+      continue;
+    }
+    try { new RegExp(a.server ?? ''); } catch (e) { problems.push(`actions[${i}].server does not compile: ${e.message}`); }
+  }
   return problems;
 }
 
@@ -88,13 +97,16 @@ export function operationWords(operation) {
 /**
  * The one validity rule for `.emberdoor/config.json` `connectors`, shared by the kernel's config
  * reader and the ledger so the gate and the ledger can never read the key differently: an object
- * with only `gate` (boolean) and `toolClasses` (class -> array of compiling expressions). Anything
+ * with only `gate` (boolean), `toolClasses` (class -> array of compiling expressions) and `map`
+ * (connector id -> server name or names, M70; read by doctor, never by the gate). Anything
  * else invalidates the WHOLE key, which then reads as absent: the gate stays on, and neither the
  * gate nor the ledger applies any override from it.
  */
 export function validConnectors(v) {
-  if (!isObj(v) || !Object.keys(v).every((k) => k === 'gate' || k === 'toolClasses')) return false;
+  if (!isObj(v) || !Object.keys(v).every((k) => k === 'gate' || k === 'toolClasses' || k === 'map')) return false;
   if ('gate' in v && typeof v.gate !== 'boolean') return false;
+  const named = (n) => typeof n === 'string' && n !== '';
+  if ('map' in v && !(isObj(v.map) && Object.values(v.map).every((n) => [n].flat().every(named) && [n].flat().length))) return false;
   if (!('toolClasses' in v)) return true;
   if (!isObj(v.toolClasses)) return false;
   return Object.entries(v.toolClasses).every(([cls, list]) => CLASSES.includes(cls) && Array.isArray(list)
@@ -123,9 +135,18 @@ export function compileToolClasses(toolClasses) {
 }
 
 /**
+ * The word that says what an operation does: the first, or the second when the first is a word of the server's own name
+ * (`slack_read_channel` on `claude_ai_Slack`). A first word that acts, as in `post_read_receipt`, stays the verb.
+ */
+function verbOf(ws, server, ops) {
+  const acts = [...words(ops.irreversible.anyWord), ...words(ops.outward.anyWord), ...words(ops.read.firstWord)];
+  return ws.length > 1 && !acts.includes(ws[0]) && operationWords(server).includes(ws[0]) ? ws[1] : ws[0];
+}
+
+/**
  * Classify one tool name. Returns null for a non-connector name, else
  * { class, server, operation, gated, basis } where `basis` says which rule decided:
- * `config`, `server`, `irreversible-word`, `outward-word`, `read-word`, `default` or `no-table`.
+ * `config`, `server`, `action`, `irreversible-word`, `outward-word`, `read-word`, `default` or `no-table`.
  * A project override is consulted first, so a project can demote a default; among several
  * overrides the most severe wins.
  *
@@ -152,10 +173,14 @@ export function classifyTool(name, table, overrides = []) {
     if (new RegExp(s.pattern).test(parts.server)) return result(s.class, 'server');
   }
   const ws = operationWords(parts.operation);
+  // Operations that act although a read verb leads them (M70: `fetch_data_source`), and the other way round (`issue_read`).
+  const action = (table.actions ?? []).find((a) => a.operation === ws.join('_')
+    && (!a.server || new RegExp(a.server, 'i').test(parts.server)));
+  if (action) return result(action.class, 'action');
   const ops = table.operations;
   // A leading read verb decides (`get_message`, `get_release`: the later words are nouns), unless
   // the name chains a second verb with `and`/`or` (`get_or_create_customer`), which is judged whole.
-  if (ws.length && words(ops.read.firstWord).includes(ws[0]) && !ws.some((w) => CHAINS.has(w))) return result('read', 'read-word');
+  if (ws.length && words(ops.read.firstWord).includes(verbOf(ws, parts.server, ops)) && !ws.some((w) => CHAINS.has(w))) return result('read', 'read-word');
   if (ws.some((w) => words(ops.irreversible.anyWord).includes(w))) return result('irreversible', 'irreversible-word');
   if (ws.some((w) => words(ops.outward.anyWord).includes(w))) return result('outward', 'outward-word');
   return result(table.default, 'default');

@@ -300,7 +300,8 @@ explicit error. "It throws" is a fallback only if the caller handles it.
 
 ## What this agent deliberately does not cover
 
-- **In-process design.** Module structure, dependency injection, layering inside one deployable.
+- **In-process design.** Module structure, dependency injection, layering inside one deployable: the
+  skill `choose-pattern`.
 - **Payload field naming, pagination style, error body shape.** Those are `design-api-contract`.
 - **Broker operation.** Cluster sizing, partition counts for throughput, ISR/quorum tuning,
   topic retention economics — `emberdoor-ops`.

@@ -10,6 +10,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { execFileSync, spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
+import { ended } from './installer-status.mjs';
 import { MARKETPLACE_ID as NOW, PRODUCT_NAMES } from '../lib/names.mjs';
 import { marketplaceInUse, MarketplaceUnknown } from '../lib/marketplace.mjs';
 
@@ -250,7 +251,7 @@ describe('a file of the project that is not a readable JSON object', () => {
   });
   test('a byte order mark is not a mistake: the file is merged', () => {
     const dir = project('\uFEFF{ "mine": 1 }');
-    assert.equal(start([INSTALL, '--target', dir], dir, envOf(homeWith())).status, 0);
+    ended(start([INSTALL, '--target', dir], dir, envOf(homeWith())));
     assert.equal(settingsOf(dir).mine, 1);
   });
   test('emberdoor profile stops for each file it would write or has to ask', () => {
@@ -278,7 +279,7 @@ describe('the installer', () => {
     const theirs = { [`${CORE}@${NOW}`]: true, [`${NOW}-legal@${NOW}`]: true, [`${NOW}-ops@${NOW}`]: false };
     const dir = project({ enabledPlugins: { ...theirs, [`${OLD}-dev@${OLD}`]: true, [`${OLD}-pmo@${OLD}`]: false, [`${NOW}-pmo@${OLD}`]: true } });
     const env = envOf(homeWith({ [OLD]: github(`fedcal/${OLD}`) }));
-    for (const _ of [1, 2]) assert.equal(start([INSTALL, '--target', dir, '--plugins', CORE], dir, env).status, 0);
+    for (const _ of [1, 2]) ended(start([INSTALL, '--target', dir, '--plugins', CORE], dir, env));
     const kept = { ...theirs, [`${NOW}-dev@${OLD}`]: true, [`${NOW}-pmo@${OLD}`]: false };
     assert.deepEqual(settingsOf(dir).enabledPlugins, { ...kept, [`${CORE}@${OLD}`]: true });
     uninstall(dir, env);
@@ -297,7 +298,7 @@ describe('the installer', () => {
   test('uninstall follows an id that Claude Code renamed after the install, in the same marketplace only', () => {
     const dir = project();
     const env = envOf(homeWith({ [OLD]: github(`fedcal/${OLD}`) }));
-    assert.equal(start([INSTALL, '--target', dir, '--plugins', CORE], dir, env).status, 0);
+    ended(start([INSTALL, '--target', dir, '--plugins', CORE], dir, env));
     const record = path.join(dir, `.${NOW}`, 'install-state.json');
     const state = read(record);
     state.merged.settings.enabledPlugins = [`${OLD}-core@${OLD}`];
@@ -324,7 +325,7 @@ describe('the installer', () => {
     const theirs = { [NOW]: { source: { source: 'github', repo: `fedcal/${NOW}`, ref: 'main' } }, z: github('a/b') };
     const dir = project({ extraKnownMarketplaces: theirs, enabledPlugins: { 'x@z': true } });
     const env = envOf(homeWith({ [OLD]: github(`fedcal/${OLD}`) }));
-    for (const _ of [1, 2]) assert.equal(start([path.join(REPO, 'scripts', 'install.mjs'), '--target', dir, '--plugins', CORE], dir, env).status, 0);
+    for (const _ of [1, 2]) ended(start([path.join(REPO, 'scripts', 'install.mjs'), '--target', dir, '--plugins', CORE], dir, env));
     assert.ok(settingsOf(dir).extraKnownMarketplaces[OLD]);
     put(path.join(dir, `.${NOW}`, 'config.json'), { enforcement: 'off' });
     const r = start([cli, 'uninstall', '--apply'], dir, env);

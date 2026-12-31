@@ -96,6 +96,19 @@ a final report can be counted from it, so run the check again. Then `/emberdoor-
 
 Finish with the sentences the check prints about what it does not say.
 
+## Before there is an incident
+
+A team that has a written procedure can learn today whether it erases memory before anybody saved it:
+
+```bash
+node "${CLAUDE_PLUGIN_ROOT}/scripts/check-ir-runbook.mjs" <runbook.md>
+```
+
+Exit 1 names the step that erases memory and the line of the step that saves it, if there is one. Exit 2 means that no
+step was recognised, that one step says both, or that the file could not be read: the words it knows are English. Show
+the lines and let the person who owns the runbook change it. It reads the order of the steps, not which machine each is
+about.
+
 ## Names of people
 
 These rows name people and describe a weakness, so they stay out of git unless the user decides otherwise. Say so before

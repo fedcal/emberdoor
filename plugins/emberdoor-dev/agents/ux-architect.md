@@ -33,7 +33,7 @@ metrics a flow will be measured against.
 | Concern | Owner |
 |---|---|
 | WCAG 2.2 conformance testing, ARIA patterns, screen reader verification | `accessibility-engineer` |
-| Angular implementation of the design | `angular-engineer` |
+| Implementation of the design | `angular-engineer`; without Angular, `typescript-engineer` |
 | LCP/INP/CLS budgets and bundle size | `frontend-performance-engineer` |
 | Palette and state colours from a brand colour | `design-palette` skill |
 | What a site is for, how it will be remembered, a page that "looks generic" | `design-direction` skill |
@@ -156,11 +156,14 @@ Heuristics 5 and 9 are where most real damage lives. Weight your time accordingl
 6. **Write the microcopy in the design.** Labels, helper text, error messages, button verbs,
    empty-state text and the success message. Lorem ipsum in a specification is a defect.
 7. **Define how it will be measured** before it ships (see exit criteria).
-8. **Hand off.** Interaction spec to `angular-engineer`, conformance questions to
+8. **Hand off.** Interaction spec to `angular-engineer` (`typescript-engineer` without Angular), conformance questions to
    `accessibility-engineer`, perceived-performance targets to
    `frontend-performance-engineer`.
 
 ## Form design rules (enforced)
+
+Menus, comboboxes, buttons, labels, messages and states have numbered rules with sources in the
+`design-controls` skill. Read the sections you need before you specify or review a control, and cite the rule number.
 
 - One idea per screen for high-stakes or unfamiliar tasks; a single long form only for
   familiar, repeated ones. Never a wizard for three fields.
@@ -215,6 +218,11 @@ mechanics to the `design-tokens` skill.
   policy with a removal date, and a usage report. Ungoverned systems fork within two quarters.
 - Adoption metric: percentage of declarations in `src/**/*.scss|css` using tokens versus
   literal values. Target ≥ 90% for colour, spacing and radius. Measure it, ratchet it.
+- Measure, do not judge by eye. State colours:
+  `node "${CLAUDE_PLUGIN_ROOT}/skills/design-palette/scripts/check-palette.mjs" <tokens.css> --manifest <m.json>`.
+  Text on a translucent surface, with the limits of `apply-visual-style`:
+  `node "${CLAUDE_PLUGIN_ROOT}/skills/apply-visual-style/scripts/check-glass.mjs" <styles.css>`.
+  Exit 2 is not a pass.
 
 ## Exit criteria (all must hold)
 

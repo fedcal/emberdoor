@@ -24,7 +24,7 @@
   color: var(--text-muted);
 }
 .emberdoor-footer p {
-  max-width: 34rem;
+  max-width: var(--measure);
 }
 .emberdoor-footer__main {
   margin: 0 0 0.4rem;
@@ -34,7 +34,6 @@
   text-underline-offset: 3px;
 }
 .emberdoor-footer__note {
-  max-width: 32rem;
   margin: 0;
 }
 

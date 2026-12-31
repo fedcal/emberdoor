@@ -1,5 +1,5 @@
 {
-  "_README": "Connector tiers (ROADMAP M17, section 4.10): which MCP tool names are Tier 1 reads and which are Tier 2 outward or irreversible actions. Data, not code: lib/outward-tools.mjs reads it, the PreToolUse mcp__ gate (hooks/connector-gate.mjs) asks before every outward or irreversible call, and emberdoor-business hooks/action-ledger.mjs writes one row for each such call that runs. emberdoor-business ships a byte-identical copy in plugins/emberdoor-business/data/ because a plugin may be installed without its siblings; plugins/emberdoor-core/test/outward-tools.test.mjs fails when the two differ. A name is split into mcp__<server>__<operation>; the operation is cut into lower-case words on _, -, . and camelCase. An operation led by a read verb is a read (get_message, get_release: later words are nouns) unless it chains a second verb with and/or/then; otherwise the most severe class any word matches wins, and a name nothing matches is outward: an unknown connector tool is gated, never waved through.",
+  "_README": "Connector tiers (ROADMAP M17, section 4.10): which MCP tool names are Tier 1 reads and which are Tier 2 outward or irreversible actions. Data, not code: lib/outward-tools.mjs reads it, the PreToolUse mcp__ gate (hooks/connector-gate.mjs) asks before every outward or irreversible call, and emberdoor-business hooks/action-ledger.mjs writes one row for each such call that runs. emberdoor-business ships a byte-identical copy in plugins/emberdoor-business/data/ because a plugin may be installed without its siblings; plugins/emberdoor-core/test/outward-tools.test.mjs fails when the two differ. A name is split into mcp__<server>__<operation>; the operation is cut into lower-case words on _, -, . and camelCase. An operation led by a read verb, or by a word of the server's own name and then a read verb (slack_read_channel), is a read (get_message, get_release: later words are nouns) unless it chains a second verb with and/or/then; otherwise the most severe class any word matches wins, and an entry of actions decides for one exact operation, and may say read only for a server it names; a name nothing matches is outward: an unknown connector tool is gated, never waved through.",
   "schema": "outward-tools.v1",
   "source": "ROADMAP.md section 4.10 (create, update, delete, send, post, publish, pay, refund, transfer) and section 4.13 (irreversible store releases and submissions); maintainer brief 2026-12-05",
   "checkedOn": "2026-12-05",
@@ -17,6 +17,28 @@
       "class": "local",
       "why": "Emberdoor's own MCP server (plugins/emberdoor-core/.mcp.json, and the same server declared in a project .mcp.json). memory_write and blackboard_write write inside .emberdoor/ only; gating them would deny every headless wave its own memory."
     }
+  ],
+  "actions": [
+    {
+      "operation": "fetch_data_source",
+      "class": "outward",
+      "why": "Merchant API dataSources.fetch starts an import of product data, although the name reads as a read (developers.google.com/merchant/api/reference/rest/datasources_v1/accounts.dataSources/fetch, read 2026-12-25)"
+    },
+    {
+      "operation": "fetch_url",
+      "server": "bing|bwt|webmaster",
+      "class": "outward",
+      "why": "Bing Webmaster FetchUrl is a POST asking Bing to fetch a page (learn.microsoft.com IWebmasterApi.FetchUrl, read 2026-12-25); limited to servers named for Bing, since a web-fetch server's fetch_url only reads"
+    },
+    { "operation": "actions_run_trigger", "class": "irreversible", "why": "GitHub's MCP server: it triggers a workflow, and a workflow can deploy to production (github.com/github/github-mcp-server README, read 2026-12-31)" },
+    { "operation": "run_workflow", "class": "irreversible", "why": "the method of actions_run_trigger that starts a workflow, as a tool of its own" },
+    { "operation": "execute_destructive", "class": "irreversible", "why": "Atlassian's MCP server: of three paths that run its other tools by risk tier, the one named for destructive operations (developer.atlassian.com/cloud/rovo-mcp/guides/supported-tools, read 2026-12-31)" },
+    { "operation": "issue_read", "server": "(?:^|[^a-z])github(?:[^a-z]|$)", "class": "read", "why": "GitHub's MCP server describes it as a reading (github.com/github/github-mcp-server README, read 2026-12-31)" },
+    { "operation": "pull_request_read", "server": "(?:^|[^a-z])github(?:[^a-z]|$)", "class": "read", "why": "GitHub's MCP server describes it as a reading (github.com/github/github-mcp-server README, read 2026-12-31)" },
+    { "operation": "actions_get", "server": "(?:^|[^a-z])github(?:[^a-z]|$)", "class": "read", "why": "GitHub's MCP server describes it as a reading (github.com/github/github-mcp-server README, read 2026-12-31)" },
+    { "operation": "actions_list", "server": "(?:^|[^a-z])github(?:[^a-z]|$)", "class": "read", "why": "GitHub's MCP server describes it as a reading (github.com/github/github-mcp-server README, read 2026-12-31)" },
+    { "operation": "discover", "server": "(?:^|[^a-z])(?:atlassian|rovo)(?:[^a-z]|$)", "class": "read", "why": "Atlassian's MCP server: it searches the catalogue of its own tools and runs none (developer.atlassian.com/cloud/rovo-mcp/guides/supported-tools, read 2026-12-31)" },
+    { "operation": "execute_read", "server": "(?:^|[^a-z])(?:atlassian|rovo)(?:[^a-z]|$)", "class": "read", "why": "Atlassian's MCP server: of three paths that run its other tools by risk tier, the one named for reading (developer.atlassian.com/cloud/rovo-mcp/guides/supported-tools, read 2026-12-31)" }
   ],
   "operations": {
     "irreversible": {

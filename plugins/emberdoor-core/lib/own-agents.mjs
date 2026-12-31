@@ -7,11 +7,17 @@
 import { PRODUCT_NAMES } from './names.mjs';
 
 export const OWN_AGENTS = Object.freeze({
+  accounting: [
+    'close-controller', 'ledger-preparer',
+  ],
   ai: [
     'agent-architect', 'llm-evaluator', 'prompt-engineer', 'rag-engineer',
   ],
+  assurance: [
+    'audit-file-preparer', 'controls-tester', 'internal-audit-analyst',
+  ],
   business: [
-    'decision-steward', 'evidence-grader', 'fleet-architect',
+    'decision-steward', 'evidence-grader', 'fleet-architect', 'process-analyst', 'strategy-analyst',
   ],
   core: [
     'context-broker', 'memory-curator', 'orchestrator', 'runbook-author',
@@ -19,23 +25,30 @@ export const OWN_AGENTS = Object.freeze({
   data: [
     'data-analyst', 'ml-engineer', 'mlops-engineer', 'model-evaluator',
   ],
+  deals: [
+    'transaction-coordinator',
+  ],
   dev: [
     'accessibility-engineer', 'angular-engineer', 'appsec-reviewer', 'database-architect', 'domain-modeler',
     'fastapi-engineer', 'frontend-performance-engineer', 'identity-engineer', 'integration-architect',
-    'migration-engineer', 'persistence-engineer', 'protocol-engineer', 'python-engineer', 'security-architect',
-    'service-versioning-engineer', 'solution-architect', 'spring-engineer', 'supply-chain-guardian',
-    'ux-architect',
+    'landscape-architect', 'migration-engineer', 'persistence-engineer', 'protocol-engineer', 'python-engineer',
+    'security-architect', 'service-versioning-engineer', 'solution-architect', 'spring-engineer',
+    'supply-chain-guardian', 'typescript-engineer', 'ux-architect',
   ],
   economics: [
     'ai-cost-controller', 'business-case-analyst', 'cost-engineer', 'finops-analyst', 'funding-analyst',
+    'treasury-analyst',
   ],
   growth: [
     'audience-builder', 'collaborator-scout', 'fundraising-strategist', 'launch-strategist',
     'personal-brand-strategist', 'positioning-strategist',
   ],
   legal: [
-    'accessibility-compliance-analyst', 'ai-governance-analyst', 'compliance-engine', 'licence-analyst',
-    'privacy-engineer',
+    'accessibility-compliance-analyst', 'ai-governance-analyst', 'compliance-engine', 'entity-records-preparer',
+    'licence-analyst', 'privacy-engineer',
+  ],
+  marketing: [
+    'content-editor',
   ],
   ops: [
     'cloud-architect', 'container-engineer', 'iac-engineer', 'kubernetes-engineer', 'pipeline-engineer',
@@ -43,6 +56,12 @@ export const OWN_AGENTS = Object.freeze({
   ],
   oss: [
     'community-manager', 'governance-architect', 'issue-triager', 'release-communicator',
+  ],
+  people: [
+    'capability-planner',
+  ],
+  platforms: [
+    'platform-configuration-engineer', 'platform-fit-analyst',
   ],
   pmo: [
     'backlog-manager', 'delivery-reporter', 'flow-analyst', 'github-operator', 'requirements-analyst',
@@ -54,6 +73,22 @@ export const OWN_AGENTS = Object.freeze({
   ],
   research: [
     'docs-architect', 'domain-researcher', 'evidence-verifier', 'tech-scout', 'technical-writer',
+    'technology-strategist',
+  ],
+  risk: [
+    'obligations-analyst', 'resilience-planner',
+  ],
+  sales: [
+    'revenue-analyst',
+  ],
+  security: [
+    'alert-triager',
+  ],
+  service: [
+    'service-manager',
+  ],
+  tax: [
+    'tax-position-analyst',
   ],
   workflow: [
     'code-reviewer',

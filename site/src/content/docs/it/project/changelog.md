@@ -3,7 +3,7 @@ title: Changelog
 description: Storico dei rilasci del marketplace Emberdoor e dei suoi plugin, generato da CHANGELOG.md a ogni build.
 sidebar:
   order: 3
-last_reviewed: "2026-12-25"
+last_reviewed: "2026-12-31"
 ---
 
 <!-- Generated from CHANGELOG.md by site/scripts/gen-changelog.mjs. Do not edit; edit CHANGELOG.md. -->
@@ -19,54 +19,176 @@ lockstep: un solo numero di rilascio, un solo tag `vX.Y.Z`.
 
 ## [Unreleased]
 
+## [0.3.10] — 2026-12-31
+
 ### Added
 
-- Three contracts for the tasks of the desktop app, incubating: `approval.v1`, a person's answer about one exact version of an analysis or
-  a trial; `task-rules.v1`, the rules of a group in `.emberdoor/tasks.json`, where an empty or missing list of approvers means nobody and
-  production cannot be made automatic; `handoff.v3`, which is `handoff.v2` with an optional `task`, `run` and `round`. The delivery engine
-  and the skill `develop-task` read the first two; nothing released writes them yet. `handoff.v1` and `handoff.v2` are unchanged.
-- In a run that the desktop app starts for a task, `blackboard_write` keeps each `handoff.v3` with its task, and the handoffs that are
-  refused and the calls that a gate denies are on record there. The order comes in one variable, `EMBERDOOR_TASK_ORDER`, which only the
-  app sets; without it nothing changes. `scripts/task-trace.mjs` of `emberdoor-core` reads what is kept of a task. Not tried yet: that Claude Code hands the
-  variable on to the server of a plugin.
-- The delivery engine knows the order with an analysis and a development branch (ADR-0013, proposed). In a project that has `.emberdoor/tasks.json` a task goes
-  through `in_analysis` and `analysis_ready`, and starts only from an analysis that somebody on the list approved. `tenant.v2` can name the development branch and
-  the branches a person may merge into, or say that there is one environment only. The answer of a trial given in the app is read from the record: it is always
-  `stated` and never opens production. `.emberdoor/tracker.json` counts for the states of the tracker, and a different one in the delivery file is an error. A project
-  with none of these keeps its order. No version reads these facts from a real platform yet.
-- `emberdoor delivery reconcile`, `status`, `why` and `verify-ledger`: one record of tasks and releases on the branch
-  `emberdoor/delivery` of the user's repository, computed from facts and never merged or forced. Every recorded step is
-  compared with the facts again, with the delivery file it was written with, and one that differs stops the run. A
-  rejection always counts, and `status` says whether a platform enforced a yes. Every test result is recorded once,
-  whatever it says. A release does not become `live`, and a task not `mergeable`, while a recorded result is red (exit 1),
-  proves nothing, or is no longer on the platform (exit 2), unless a later complete run made up for the first two. Exit 1
-  then says that a test is red, not that the command failed. A task is not `delivered` while such a result stands against
-  its release, unless a newer release is live with nothing against it and git proves that it holds every merged change.
-  Where another task wrote on the same lines, `reconcile` names the file, the lines and the later commits, and an approver
-  of production can say in the delivery file that the behaviour is still there or that the task was replaced; that
-  answers for one release and is always shown with the account. It counts only while the platform is seen to ask such a person for a yes to every
-  change of that file; otherwise the answer is "not measured", exit 2. The check on a commit is `success` only when
-  that commit was tested, and `neutral`, never `success`, for a replaced task. For a fact that arrived late, a named person can ask to compute the state again; the old steps stay. No
-  platform can be read into it yet, so `reconcile` answers unsupported, exit 2, on a real project.
-- **Who may approve is read for each environment, and nobody means nobody.** When `approvers` of an environment is missing,
-  empty or cannot be read, no approval counts there and nobody may confirm for production: `reconcile` exits 2 and says
-  why, also for the task of a release that was deployed anyway. `emberdoor delivery check` says it too, as a note that changes no exit code.
-- **The record is read only from the repository that the delivery file names,** over https or ssh, whatever `--remote` says.
-  The address has to be a plain one: an encoded character in the user or the password, or an accent in the name, is refused.
-  Git settings in the repository's own files pass only when they are in a short closed list; any other one is exit 2 with its
-  name. A plain clone and `actions/checkout` with its default token work. A checkout with an SSH key, a partial clone, a
-  sparse one and one made with `--recurse-submodules`, `--reference` or `--shared` end with exit 2.
-- `emberdoor delivery read`: what GitHub shows now of items, changes, checks, releases and environments, through the user's
-  own `gh` or token. It only reads. What GitHub does not show is "not known", never done.
-- Two incubating contracts: `delivery-step.v1`, and `tenant.v2`, which is `tenant.v1` with the lists `reconciliations` and
-  `confirmations` and with the order of the project, `branches` and `oneEnvironment`. A `tenant.v1` file stays valid.
-- Two skills of `emberdoor-core` for one task, which only a person or the desktop app starts. `analyse-task` writes one document with twelve
-  parts and at most five questions, and `develop-task` does one phase of the work from it. Its first step stops without a person's approval
-  of these very bytes, and when code has no writer. A person can choose one, who is on record as not the specialist in `task-team.v1`, a new
-  contract, incubating. No model has been measured on them; the check that will do it ships with `analyse-task`.
-- `develop-task` leaves `docs/tasks/<key>/proofs.json` with the work: for each condition of the analysis its tests, what a person tries by hand,
-  or why there is no proof. The contract is `task-proofs.v1`, incubating, and has no field for a result. `scripts/proofs.mjs` of the skill
-  compares the file with the analysis and the files of a commit; it finds the name of a test and never runs it.
+- **Claude asks before it commits on the default branch (#270).** The question names the branch and says how to make a
+  work branch. The project chooses with `defaultBranchCommit`: `"ask"` (the default), `"deny"` or `"off"`. The
+  repository says which branch is the default, not the name alone; when it does not, the commit passes and Emberdoor
+  says so once in the session. The first commit of a repository is not asked about. **In a session that nobody watches
+  (`claude -p`) the question is a refusal:** a job that commits on that branch needs a work branch, or `"off"`.
+- **Two more questions of the shell gate (#270, #183).** `git-discard-work`: a forced `git worktree remove`,
+  `git branch -D`, `git checkout -- .` or `git restore .`, and `git stash -u`. `project-folder-removal`: `rm -r` or `mv`
+  of the folder that holds the project, with no override. Each message names the careful form.
+- **Claude asks before it switches the gates off in the settings of Claude Code (#269).** `hooks-off`: a Write, an Edit or
+  a shell command that sets `disableAllHooks`, or a plugin of Emberdoor to `false`, in a settings file that holds in the
+  session. A shell command that does not say what such a file will hold is asked about too. No override.
+
+### Security
+
+- **We recommend that Windows users update.** On Windows the checks on protected files now recognise a folder in more of
+  the ways its path can be written, in Bash, PowerShell, Write and Edit. When a write uses a name that Windows can read as
+  another file, Claude asks first and says how to write the path. There is no override, and `claude -p` refuses it.
+- The shell check on Emberdoor's own settings is stricter, so a harmless call can be refused more often. The refusal says
+  how to go on with a copy such as `config.json.bak`. It is still a guard, not a wall
+  ([limits](https://emberdoor.federicocalo.dev/en/start/limits/)).
+- The shell rules also read the commands that inline code of `python3`, `node`, `ruby`, `perl` or `php` starts, with
+  their words in one text or in a list, on the command line or in a heredoc the program reads (#181).
+- `emberdoor/corrections.key`, which the learning from corrections keeps in your Claude Code settings folder, now has a
+  `.gitignore` beside it, so a settings folder kept in git does not take it. A key that is already there gets one at the
+  next correction. If git already tracks yours, `emberdoor doctor` now says so: run `git rm --cached` on it, commit, then
+  delete it. Only the count of sessions starts again.
+- With a relative `CLAUDE_CONFIG_DIR`, a deny or ask rule written under a former name of Emberdoor now holds from every
+  folder of the project. `emberdoor migrate --apply` no longer writes in the folder that path names, and the key above is
+  kept in `~/.claude`, where its count starts again. `emberdoor doctor` asks for a full path.
+
+### Changed
+
+- The key is made only by a correction, and only while `learning.correctionSessions` is on. Before, reading the list of
+  candidates made it too, also with the learning off. A key you already have keeps working, with what it counted
+  ([memory](https://emberdoor.federicocalo.dev/en/concepts/memory/#a-correction-you-repeat)).
+- The refusal of `emberdoor-config-write` now also says how to read a file in another program's folder whose name only
+  ends in `.emberdoor`, such as `com.example.emberdoor`: with the Read tool or a plain `cat` (#408). A `python3 -c` or
+  `node -e` that names a settings file there is still refused, also when it only reads.
+
+### Fixed
+
+- The connector gate classes by what they do some tools it had wrong (#303). GitHub's `actions_run_trigger` and Atlassian's
+  `executeDestructive` are now `irreversible`. Readings are no longer asked about: `issue_read`, `pull_request_read`,
+  `actions_get` and `actions_list` on a server named for GitHub, `discover` and `executeRead` on one named for Atlassian,
+  and names that begin with the server's own, such as `slack_read_channel`.
+- A database address with a placeholder as its whole password is no longer refused as a secret: `REDACTED`,
+  `<your-password>`, `${DB_PASSWORD}`, `$DB_PASSWORD`. The refusal of a real one now shows an example that passes (#314).
+- Fewer honest commands are refused because they name Emberdoor's settings beside other work: a target with a variable in
+  it passes when every value that the command gives the variable leads to another file (#294), and so does a read inside
+  a double-quoted `$(…)` when the whole command only reads (#230). What cannot be proved stays refused; the
+  [gates page](https://emberdoor.federicocalo.dev/en/reference/gates/) says what to write instead.
+- One session can no longer count more than once for a repeated correction, whatever its id looks like in the stored list.
+- A `corrections.key` that cannot be read or made is no longer silent: Emberdoor says so when you give a preference that
+  would have counted, and `emberdoor doctor` and `emberdoor memory candidates` give the reason. The sessions already
+  stored are kept, where the next correction used to empty them. A key cut short is replaced; before, it switched the
+  learning off for good.
+- **Lines of body text on the documentation site stay within 80 characters** (#313), in lists, asides, tabs and the
+  footer too; tables and code keep their width. Thanks to
+  [@riteshyadav33302111-cell](https://github.com/riteshyadav33302111-cell), who measured the problem in English and
+  Italian and proposed the fix (#319).
+- **The home page no longer scrolls sideways in a window 320 px wide.**
+- **`emberdoor doctor` and `emberdoor profile` name a plugin that the settings enable and this computer has not
+  installed** (#292), with the command that installs it. Claude Code does not load such a plugin, and says nothing.
+- **`emberdoor tokens` no longer counts as zero an enabled plugin it did not find** (#356): the line says which plugin it
+  could not measure. `emberdoor models audit` in an installed plugin still finds no agent files and says so.
+- **On Windows, `scripts/install.mjs` and `emberdoor profile` could refuse a project as being your home directory.**
+  The two folders were compared by file number as ordinary numbers, which round NTFS file numbers: two different
+  folders could read as one. The numbers are now compared in full.
+
+## [0.3.9] — 2026-12-31
+
+### Added
+
+- **A preference you repeat can become a rule by itself (M102), and this is off until you turn it on.** Set
+  `{ "learning": { "correctionSessions": 3 } }` in the configuration of the project. The same harmless preference
+  (language, format, naming, tool), given in that many sessions on your computer, is then written to project memory, which
+  is committed, with nobody asked; Emberdoor says so in that session. It is off by default for that reason
+  ([memory](https://emberdoor.federicocalo.dev/en/concepts/memory/#a-correction-you-repeat)).
+- **`memory_write` refuses** a fact that seems to hold a secret, while `secretScan` is on, and one that tells later
+  sessions to weaken a protection. It knows common forms, not every form.
+- **Two skills in `emberdoor-dev`:** `choose-pattern`, which starts from the problem and a number before naming a pattern,
+  and `find-existing-code`, which looks for code that already does the job before it is written again.
+- **22 role agents** (M118, M120, M124) in the departments that had none or few. Each department page says what it never
+  does; these are instructions to the agents, not a gate.
+- **`emberdoor doctor` names two assets that answer to one name** (`name-collision`, M103).
+- **`typescript-engineer`** in `emberdoor-dev` (M194): an agent for TypeScript in services, libraries, command-line
+  tools and web interfaces without Angular. A package that depends on `@angular/core` stays with `angular-engineer`. It
+  takes its commands from `scripts/node-typescript/commands.mjs`, which reads the package manager, the scripts, the
+  test runner and how to run one test file from the project, starts nothing, and exits 2 when something cannot be
+  told. A set of 29 requests to measure which agent a request reaches is in `evals/routing/`; it has not been run.
+- **`design-controls` (`emberdoor-dev`): the details of dropdowns, buttons, labels and messages.** Numbered rules
+  with their sources, a reference in plain HTML, CSS and JavaScript with every state in light and dark, and
+  `check-controls.mjs`, which finds on a built page fields without a visible label, vague buttons, rival main
+  actions, missing states and small targets, and says what it did not check. The agents and skills that write
+  or review interfaces point to it.
+- **`check-ir-runbook.mjs`** in `emberdoor-security` (M39): reads the steps of an incident runbook in their order. It
+  exits 1 naming each step that erases memory before a step saves it, 2 when it recognises no step, when one step says
+  both or when a file cannot be read. It knows English words and does not know which machine a step is about.
+- **Connector catalogue** (M70): `data/connectors.json` records eleven platform connectors with sources and
+  dates, checked by `scripts/check-connectors.mjs`. `emberdoor doctor` says which have an MCP server
+  configured, from names alone, with the new key `connectors.map`. `emberdoor connectors credentials` fails on
+  `.p8` files and JSON `private_key` fields. The connector gate now asks for `fetch_data_source`, and for
+  `fetch_url` on a server named for Bing.
+- **`emberdoor-office`** (M66, first part), incubating and off by default: which agents are working, on which tool,
+  for how long, and which one waits for a permission. Its hooks record names, times and results for every session
+  on the computer, never a text or a path, in the plugin's own data folder. The skill `office` shows the record as text, checks that it holds
+  nothing else (exit 0 clean, 1 a line that must not be there, 2 nothing to read) and exports one session. It
+  has no control over an agent, and the build refuses a hook of this plugin that could have one. An agent with no news for a
+  minute is shown as unknown. Not in this part: the browser page, the pane beside the chat, the panels, and any measure on Windows
+  or Linux. Not yet watched in a live session.
+- A dated table of the projects that already draw an office of agents, with the condition under which ours stops
+  (`docs/research/agent-office-prior-art.md`).
+- **`emberdoor tokens --budget`: what Emberdoor itself adds to a session, against a ceiling** (M88). Exit 0 within, 1 over,
+  2 when a figure could not be measured; `--enabled` counts only your enabled plugins; the ceilings are `overheadBudget`
+  in `config.json` (5,000 tokens per session, 150 per irrelevant prompt). A CI job runs it. With all 31 plugins the
+  per-session figure is about 30,600 tokens (2026-12-25), **over** the ceiling, so in CI being over is a warning for now.
+- **"Your first gate" on the quickstart page** (M85): three commands and one prompt that make the completion gate refuse a
+  claim, with its real message. `scripts/quickstart-timing.mjs` times that path too, and with `--marketplace` the two install
+  commands: 7.6 to 8.2 s of commands on macOS, three runs, 2026-12-24. Windows, Linux and a person's own time: not measured.
+- **The Limits page opens with 24 numbered limits, each linked to a test, a file or an issue** (M89), and with the 12
+  requests declined for now. It says that what a repository commits under `.emberdoor/` applies on first open, and that its
+  memory index reaches the model unfiltered. A test counts the limits and their links in both languages.
+- **`evals/rule-enforcement/`** (M83): 32 rules as people write them in `CLAUDE.md`, labelled and frozen, and a runner that counts
+  how many completion claims the gate refuses. No session has been run, so there is no enforcement rate yet.
+- **One change, followed through the departments** (M15): `emberdoor impact check` reads a `change-impact.v1` manifest
+  and says whether every file it lists changed on this branch or carries a waiver with an owner and a last day. When a
+  policy changed, it also asks for each file that cites it as `policy: <file>@<version>`. Exit 0 yes, 1 one did not, 2 could
+  not be measured. It compares commits and does not judge the text. `emberdoor impact links` shows which departments a change
+  touches ([how-to](https://emberdoor.federicocalo.dev/en/how-to/trace-a-change/)).
+- **Signals between domains** (M15): an agent that notices a consequence for another domain asks its owner, with at most
+  3 `signal.v1` in one wave; a fourth is refused. The orchestrator and both playbooks now answer each one before the next wave,
+  and `emberdoor doctor` names those still pending. Tested on invented waves, not in a run with a model.
+
+### Changed
+
+- **The prohibited AI practices are all listed.** The control `eu-aiact-prohibited` of `eu.json` names each of the ten
+  points of Article 5(1) of the AI Act with the day it applies from. Assessing the risk of a crime from profiling,
+  inferring emotions at work or in education, and real-time biometric identification were not named before.
+- **Channel limits need a published page.** A row of `emberdoor-marketing/data/channels.json` with no `https`
+  address of the page that states the limit is not used: the check answers "not measured" (exit 2).
+
+- **Recall on every prompt adds less that is irrelevant.** The `UserPromptSubmit` hook ignores function words (English and
+  Italian), matches a word only from its beginning, and, as a memory grows from 10 facts to 40, gives less weight to a word
+  found in more than five of them. On this repository (44 facts, 2026-12-25) a prompt no fact answers adds 127 tokens on average
+  instead of 534. Of the questions a fact does answer, 18 of 20 on a held-out set find it (16 before), and 20 of 20 on the set the
+  scoring was adjusted to (20 before). If you raised `promptMinScore`, fewer facts may pass it than before. Known limit: from 25 facts on, a question whose only
+  telling word is in more than five facts can find nothing. `memory_search` is unchanged.
+
+### Fixed
+
+- **`emberdoor tokens` counted no plugin in a marketplace install.** It printed `~0 tokens` for the plugin surface, because it
+  looked for the sister plugins inside the version directory. It now also counts names and `when_to_use`, and descriptions
+  written over several lines.
+- `emberdoor doctor` and `emberdoor validate` accept an artifact that is a list, as `blackboard_write` writes it. Before, a valid list was reported as an error.
+
+## [0.3.8] — 2026-12-25
+
+### Security
+
+- The checks for credentials recognise more written forms and more field names. They are stricter, so a write can be
+  refused more often.
+
+### Fixed
+
+- **Desktop application:** the Plugins page no longer ends a Claude Code command that is slow to answer. It stops
+  waiting, and says to quit the application and open it again.
 
 ## [0.3.7] — 2026-12-25
 

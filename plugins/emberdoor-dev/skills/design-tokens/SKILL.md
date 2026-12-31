@@ -154,7 +154,8 @@ a much cheaper mistake.
 
 The value of tier 3 is that a consumer can re-skin one instance without a new class or an
 `!important`. Create a tier-3 token only when a divergence actually exists; a tier-3 token
-that merely aliases a semantic token is noise.
+that merely aliases a semantic token is noise. `design-controls` has buttons, fields and lists written with
+the roles alone, in every state.
 
 ### Hard rules
 
@@ -239,6 +240,11 @@ failures the tokens were supposed to prevent, one merge at a time.
 Two state colours can each pass contrast and still look the same to a person who does not tell red
 from green. `check-palette.mjs` in `design-palette` reads this same manifest, with the states added,
 and measures that.
+
+A translucent surface, such as glass, changes the contrast of the text on it. Its recipe and limits
+are in `apply-visual-style`; measure the style sheet with
+`node "${CLAUDE_SKILL_DIR}/../apply-visual-style/scripts/check-glass.mjs" <styles.css>`, and read
+exit 2 as not measured.
 
 Note: contrast is necessary, not sufficient. Colour must never be the only carrier of meaning
 (SC 1.4.1) — that is checked by `audit-accessibility`, not here.

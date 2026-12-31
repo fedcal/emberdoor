@@ -132,6 +132,18 @@ Il controllo calcola e non decide mai. Se un termine vale lo giudica una persona
 nazionali non sono state lette: un altro momento, fissato da una legge, un contratto o un assicuratore, va in `dueBy` con
 la sua fonte.
 
+Se hai già una procedura scritta per gli incidenti, controlla che salvi la memoria prima di un passo che la cancella, come
+una reinstallazione, un riavvio o una nuova immagine del disco. L'ordine segue
+[RFC 3227, sezioni 2.1 e 2.2](https://www.rfc-editor.org/rfc/rfc3227.txt):
+
+```bash
+node "${CLAUDE_PLUGIN_ROOT}/scripts/check-ir-runbook.mjs" runbooks/incident.md
+```
+
+`0` significa che la memoria è salvata per prima o che nulla la cancella, `1` indica ogni passo che la cancella troppo
+presto, `2` significa che nessun passo è stato riconosciuto, che un passo dice entrambe le cose o che il file non si è potuto
+leggere. Conosce parole inglesi e non sa di quale macchina parla un passo.
+
 Per vedere passare un incidente intero prima di averne uno, esegui la prova da una copia del repository. È inventata, dal
 primo segno alla relazione finale, e stampa che cosa risponde il controllo a ogni passo:
 
@@ -209,7 +221,13 @@ spiega [Registri](/it/reference/registers/).
 ## Agenti
 
 <!-- gen:agents:start -->
-Questo plugin non ha agenti.
+| Agente | Modello | Effort | Turni max | Strumenti | Note |
+|---|---|---|---|---|---|
+| `alert-triager` | `haiku` | `low` | 40 | tutti gli strumenti |  |
+
+| Agente | Quando usarlo | Scrive |
+|---|---|---|
+| `alert-triager` | Use when saved security alerts from a host, pipeline or provider have no disposition. Each gets one, with the line of evidence, and real ones are escalated. Do not use to write detection rules, run an incident, or probe a system. | `handoff.v2` → `.emberdoor/blackboard/<wave>/alert-triager.json` |
 <!-- gen:agents:end -->
 
 ## Skill

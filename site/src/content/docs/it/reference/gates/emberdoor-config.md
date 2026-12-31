@@ -2,8 +2,8 @@
 title: emberdoor-config
 description: "Chiede sempre conferma prima che una Write, Edit o NotebookEdit tocchi .emberdoor/config.json, overrides.json, approvals.json o decisions.jsonl."
 sidebar:
-  order: 19
-last_reviewed: "2026-12-25"
+  order: 23
+last_reviewed: "2026-12-31"
 ---
 
 Chiede sempre conferma prima che una Write, Edit o NotebookEdit tocchi `.emberdoor/config.json`, `overrides.json`, `approvals.json` o `decisions.jsonl`.

@@ -9,6 +9,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { execFileSync, spawnSync } from './bounded-spawn.mjs';
+import { ended } from './installer-status.mjs';
 import { fileURLToPath } from 'node:url';
 import { PRODUCT_NAMES, STATE_DIRS } from '../lib/names.mjs';
 import { pruneEmptyDirs } from '../lib/install-record.mjs';
@@ -42,7 +43,8 @@ function project() {
   execFileSync('git', ['init', '-q'], { cwd: dir });
   return dir;
 }
-const install = (dir, ...more) => spawnSync('node', [INSTALL, '--target', dir, '--mode', 'local', '--plugins', `${NOW}-core`, ...more], { encoding: 'utf8', env: env() });
+const run = (...args) => spawnSync('node', [INSTALL, ...args], { encoding: 'utf8', env: env() });
+const install = (dir, expected = 0) => ended(run('--target', dir, '--mode', 'local', '--plugins', `${NOW}-core`), expected);
 const migrate = (dir, ...more) => spawnSync('node', [CLI, 'migrate', ...more], { cwd: dir, encoding: 'utf8', env: { ...env(), EMBERDOOR_PROJECT_DIR: dir } });
 const settingsFile = (dir) => path.join(dir, '.claude', 'settings.json');
 const allHooks = (settings) => Object.entries(settings.hooks || {}).flatMap(([event, groups]) => groups.flatMap((g) => (g.hooks || []).map((h) => ({ event, matcher: g.matcher || '', h }))));
@@ -164,12 +166,11 @@ describe('pointing entries at this checkout', () => {
 describe('installing again after a move and a rename', () => {
   test('ends exactly where a fresh install ends, with nothing doubled', () => {
     const [fresh, moved] = [project(), project()];
-    assert.equal(install(fresh).status, 0);
-    assert.equal(install(moved).status, 0);
+    install(fresh);
+    install(moved);
     age(moved);
     assert.ok(ids(read(settingsFile(moved))).every((l) => l.includes(`${OTHER}-core`)), 'the fixture is aged');
     const r = install(moved);
-    assert.equal(r.status, 0, r.stdout + r.stderr);
     assert.deepEqual(ids(read(settingsFile(moved))), ids(read(settingsFile(fresh))));
     assert.deepEqual(Object.keys(read(path.join(moved, '.mcp.json')).mcpServers), [NOW]);
     assert.equal(fs.readFileSync(path.join(moved, 'CLAUDE.md'), 'utf8'), fs.readFileSync(path.join(fresh, 'CLAUDE.md'), 'utf8'));
@@ -189,7 +190,6 @@ describe('installing again after a move and a rename', () => {
     const agent = path.join(dir, '.claude', 'agents', `${OTHER}-orchestrator.md`);
     fs.appendFileSync(agent, '\nmine\n');
     const r = install(dir);
-    assert.equal(r.status, 0, r.stderr);
     assert.match(fs.readFileSync(agent, 'utf8'), /mine/);
     assert.match(r.stdout, new RegExp(`kept .*${OTHER}-orchestrator`));
   });
@@ -223,7 +223,7 @@ describe('installing again after a move and a rename', () => {
     install(dir);
     age(dir);
     put(settingsFile(dir), { ...read(settingsFile(dir)), disabledMcpjsonServers: [OTHER] });
-    assert.equal(install(dir).status, 0);
+    install(dir);
     assert.deepEqual(read(settingsFile(dir)).disabledMcpjsonServers, [OTHER, NOW]);
   });
 
@@ -244,8 +244,7 @@ describe('installing again after a move and a rename', () => {
       const [file, mcp] = [place(dir), path.join(dir, '.mcp.json')];
       put(file, content(dir));
       const before = [file, mcp].map((f) => fs.readFileSync(f, 'utf8'));
-      for (const run of [install(dir), install(dir)]) {
-        assert.equal(run.status, 1, run.stdout);
+      for (const run of [install(dir, 1), install(dir, 1)]) {
         assert.ok(run.stderr.includes(`keeps the name "${OTHER}"`) && run.stderr.includes(path.basename(file)), run.stderr);
       }
       assert.deepEqual([file, mcp].map((f) => fs.readFileSync(f, 'utf8')), before);
@@ -272,7 +271,7 @@ describe('installing again after a move and a rename', () => {
       install(dir);
       age(dir);
       put(path.join(dir, '.claude', 'settings.local.json'), { disabledMcpjsonServers: [OTHER] });
-      for (let i = 0; i < runs; i += 1) assert.equal(install(dir).status, 1);
+      for (let i = 0; i < runs; i += 1) install(dir, 1);
       assert.deepEqual(recordOf(dir), [OTHER]);
       assert.deepEqual(uninstalledWithTheirs(dir), { [NOW]: THEIRS });
     }
@@ -287,22 +286,22 @@ describe('installing again after a move and a rename', () => {
     put(file, { ...state, merged: { ...state.merged, mcp: { ...state.merged.mcp, servers: [NOW, OTHER, 'another'] } } });
     const local = path.join(dir, '.claude', 'settings.local.json');
     put(local, { disabledMcpjsonServers: [OTHER] });
-    install(dir);
+    install(dir, 1);
     assert.deepEqual(recordOf(dir), [OTHER, 'another']);
     put(local, { disabledMcpjsonServers: [OTHER, NOW] });
-    assert.equal(install(dir).status, 0);
+    install(dir);
     assert.deepEqual(recordOf(dir), ['another', NOW]);
   });
 
   test('the record never takes a name that belongs to a server of the person, in any mode', () => {
-    const start = { local: install, marketplace: (dir) => spawnSync('node', [INSTALL, '--target', dir, '--plugins', `${NOW}-core`], { encoding: 'utf8', env: env() }) };
+    const start = { local: install, marketplace: (dir, expected) => ended(run('--target', dir, '--plugins', `${NOW}-core`), expected) };
     for (const [mode, run] of Object.entries(start)) {
       const dir = project();
       install(dir);
       age(dir);
       const file = path.join(dir, '.mcp.json');
       put(file, { mcpServers: { ...read(file).mcpServers, [NOW]: THEIRS } });
-      run(dir);
+      run(dir, mode === 'local' ? 1 : 0);
       assert.deepEqual(recordOf(dir), [OTHER], mode);
       assert.deepEqual(uninstalledWithTheirs(dir), { [NOW]: THEIRS }, mode);
     }
@@ -348,7 +347,7 @@ describe('installing again after a move and a rename', () => {
     age(dir);
     const settings = { ...read(settingsFile(dir)), mine: 1, disabledMcpjsonServers: [OTHER] };
     put(settingsFile(dir), `\uFEFF${JSON.stringify(settings)}`);
-    assert.equal(install(dir).status, 0);
+    install(dir);
     const after = read(settingsFile(dir));
     assert.deepEqual([after.mine, after.disabledMcpjsonServers], [1, [OTHER, NOW]]);
     assert.deepEqual(recordOf(dir), [NOW]);
@@ -361,14 +360,13 @@ describe('installing again after a move and a rename', () => {
     fs.rmSync(path.join(again, '.mcp.json'));
     put(own, { disabledMcpjsonServers: [OTHER] });
     for (const dir of [first, first, again]) {
-      const r = install(dir);
-      assert.equal(r.status, 1, r.stdout);
+      const r = install(dir, 1);
       assert.ok(r.stderr.includes('our server was not added') && r.stderr.includes(own), r.stderr);
       assert.ok(!fs.existsSync(path.join(dir, '.mcp.json')));
     }
     fs.rmSync(own);
     put(settingsFile(refused), { deniedMcpServers: [{ serverName: OTHER }] });
-    assert.equal(install(refused).status, 0);
+    install(refused);
     assert.deepEqual(read(settingsFile(refused)).deniedMcpServers, [{ serverName: OTHER }, { serverName: NOW }]);
   });
 
@@ -376,17 +374,15 @@ describe('installing again after a move and a rename', () => {
     const dir = project();
     const theirs = { command: 'npx', args: ['their-server'] };
     put(path.join(dir, '.mcp.json'), { mcpServers: { [NOW]: theirs } });
-    const r = install(dir);
+    const r = install(dir, 1);
     assert.deepEqual(read(path.join(dir, '.mcp.json')).mcpServers[NOW], theirs);
-    assert.equal(r.status, 1);
     assert.match(r.stderr, /not ours/);
   });
 
   test('marketplace mode does not enable a plugin under both names', () => {
     const dir = project();
     put(settingsFile(dir), { enabledPlugins: { [`${OTHER}-core@emberdoor`]: true, 'x@y': true } });
-    const r = spawnSync('node', [INSTALL, '--target', dir, '--plugins', `${NOW}-core`], { encoding: 'utf8', env: env() });
-    assert.equal(r.status, 0, r.stderr);
+    ended(run('--target', dir, '--plugins', `${NOW}-core`));
     assert.deepEqual(Object.keys(read(settingsFile(dir)).enabledPlugins).sort(), [`${NOW}-core@emberdoor`, 'x@y'].sort());
   });
 });

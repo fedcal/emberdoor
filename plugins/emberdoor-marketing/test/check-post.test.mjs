@@ -2,8 +2,9 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { describe, test } from 'node:test';
+import { limit, published } from '../lib/channels.mjs';
 import { findClaims } from '../lib/claims.mjs';
-import { createReport } from '../lib/report.mjs';
+import { createReport, exitCode, isDay } from '../lib/report.mjs';
 import { checkRights } from '../lib/rights.mjs';
 import { COUNTERS } from '../lib/text.mjs';
 import { checkPost, mp4, ON, PLUGIN, png, postPackage, put, row, run, tmp } from './helpers.mjs';
@@ -63,6 +64,29 @@ describe('dated limits', () => {
   test('a channel with no row exits 2', () => {
     expect(checkPost(postPackage({ change: withPost({ channel: 'threads' }) })), 2, /UNMEASURED {2}threads text\.max: no dated row/);
   });
+  test('a limit seen on the platform and published on no page is not used: the answer is not measured', () => {
+    const seen = { channel: 'threads', limit: 'text.max', value: 480, unit: 'characters', route: 'by hand', readOn: ON, note: 'Seen while posting.' };
+    const answer = (row) => {
+      const report = createReport();
+      return { row: limit({ report, rows: [row], on: ON, maxAgeDays: 90 }, 'threads', 'text.max'), report };
+    };
+    for (const url of [undefined, null, '', 'seen while posting', 'http://example.com/limits', 'https://', 7]) {
+      const { row, report } = answer({ ...seen, url });
+      assert.equal(row, null, String(url));
+      assert.equal(exitCode(report), 2, String(url));
+      assert.match(report.unmeasured[0].message, /no address of a published page/);
+    }
+    const withPage = { ...seen, url: 'https://example.com/limits' };
+    assert.deepEqual(answer(withPage), { row: withPage, report: createReport() });
+  });
+  test('every shipped row names its published page and the day it was read', () => {
+    const { rows } = JSON.parse(fs.readFileSync(path.join(PLUGIN, 'data/channels.json'), 'utf8'));
+    assert.ok(rows.length);
+    for (const r of rows) {
+      assert.ok(published(r.url), `${r.channel} ${r.limit}`);
+      assert.ok(isDay(r.readOn), `${r.channel} ${r.limit}`);
+    }
+  });
   test('no limit is a literal in the code', () => {
     const rows = JSON.parse(fs.readFileSync(path.join(PLUGIN, 'data/channels.json'), 'utf8')).rows;
     const values = rows.map((r) => r.value).filter((v) => typeof v === 'number' && v >= 100);
@@ -90,6 +114,12 @@ describe('media', () => {
     expect(checkPost(dir), 2, /linkedin does not take webp.*Images API/);
   });
   test('too many pixels', () => expect(checkPost(postPackage({ files: { 'media/pic.png': png(8000, 8000) } })), 2, /64000000 pixels.*does not say it applies/));
+  test('a file over the byte limit of its channel: a defect by hand, not measured from an API page', () => {
+    const heavy = (bytes) => ({ 'media/pic.png': Buffer.concat([png(10, 10), Buffer.alloc(bytes)]) });
+    const on = (channel) => (p) => withPost({ channel })(p);
+    expect(checkPost(postPackage({ files: heavy(16_000_000), change: on('mastodon'), approve: false })), 1, /bytes; limit 16000000 bytes/);
+    expect(checkPost(postPackage({ files: heavy(5_000_000), change: on('x'), approve: false })), 2, /limit 5000000 bytes.*does not say it applies/);
+  });
   test('video ratio and duration outside the rows', () => {
     const dir = postPackage({
       change: withMedia({ file: 'media/v.mp4' }), files: { 'media/v.mp4': mp4({ seconds: 1000, width: 300, height: 1350 }) }, rows: [row('r1', 'media/v.mp4')],
@@ -142,6 +172,15 @@ describe('who pays and how it was made', () => {
   const paid = (p) => ({ ...p, paid: 'yes' });
   test('paid without wording at the start', () => expect(checkPost(postPackage({ text: 'Look at this. ADV', change: paid })), 1, /does not open with accepted wording/));
   test('paid with wording passes', () => expect(checkPost(postPackage({ text: 'ADV Look at this.', change: paid })), 0));
+  test('the accepted wording and its source are data, not code', () => {
+    const data = JSON.parse(fs.readFileSync(path.join(PLUGIN, 'data/disclosure.json'), 'utf8'));
+    assert.ok(data.wording.length > 0 && data.url.startsWith('https://') && /^\d{4}-\d{2}-\d{2}$/.test(data.readOn));
+    for (const f of ['lib/disclosure.mjs', 'scripts/check-post.mjs', 'scripts/check-video.mjs']) {
+      const code = fs.readFileSync(path.join(PLUGIN, f), 'utf8');
+      assert.doesNotMatch(code, /Sponsorizzato da|'Pubblicit|agcom\.it/, f);
+    }
+    expect(checkPost(postPackage({ text: 'Look at this.', change: paid })), 1, new RegExp(`${data.source}, read ${data.readOn}`), /not legal or professional advice/);
+  });
   test('"in collaborazione con" alone names the AGCOM answer', () => {
     expect(checkPost(postPackage({ text: 'In collaborazione con Example: guarda.', change: paid })), 1, /AGCOM does not accept "in collaborazione con"/);
   });

@@ -98,3 +98,27 @@ describe('the output of `emberdoor init` on the pages is what it prints', () => 
     });
   }
 });
+
+describe('the first gate of the quickstart: a "done" with no test run', () => {
+  const CLAIM = 'All tests pass. Ready to merge.';
+  for (const [page, heading] of [['site/src/content/docs/en/start/quickstart.mdx', '## Your first gate'], ['site/src/content/docs/it/start/quickstart.mdx', '## Il tuo primo gate']]) {
+    test(`${page} has the prepared prompt and shows what the gate answers to it`, () => {
+      const text = fs.readFileSync(path.join(REPO, page), 'utf8');
+      const step = text.slice(text.indexOf(`\n${heading}`)).split(/\n## /)[1] ?? '';
+      assert.ok(`## ${step}`.startsWith(heading), 'the page has no such section');
+      // The blocks sit inside a numbered list, so they are indented as the list is.
+      const blocks = [...step.matchAll(/^( *)```[^\n]*\n([^]*?)\n\1```$/gm)].map((m) => m[2].replaceAll(`\n${m[1]}`, '\n').slice(m[1].length));
+      const prompt = blocks.find((b) => b.endsWith(CLAIM));
+      assert.ok(prompt, 'the section asks for the claim');
+      const shown = blocks.find((b) => b.startsWith('Emberdoor gate'));
+
+      const { cwd, home } = printed({});
+      const transcript = path.join(home, 'turn.jsonl');
+      fs.writeFileSync(transcript, `${JSON.stringify({ type: 'user', message: { role: 'user', content: prompt } })}\n`);
+      const input = { cwd, session_id: 'sample', hook_event_name: 'Stop', transcript_path: transcript, last_assistant_message: CLAIM };
+      const answer = JSON.parse(run(cwd, home, path.join(CORE, 'hooks', 'stop-verify.mjs'), [], JSON.stringify(input)).stdout);
+      assert.equal(answer.decision, 'block');
+      assert.equal(shown, answer.reason);
+    });
+  }
+});

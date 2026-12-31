@@ -1,12 +1,16 @@
 // Paid relationship and AI use, as declared. What each page says is paraphrased here, with its
 // address; read 2026-12-24. No conclusion about whether a duty applies is drawn.
-import { defect, unmeasured } from './report.mjs';
+import { fileURLToPath } from 'node:url';
+import { defect, readJson, unmeasured } from './report.mjs';
 
 export const NOTICE = 'This is not legal or professional advice.';
 
-export const DEFAULT_WORDING = Object.freeze(['Pubblicità', 'Advertising', 'ADV', '#adv', 'Sponsorizzato da']);
+export const DISCLOSURE_FILE = fileURLToPath(new URL('../data/disclosure.json', import.meta.url));
+const DATA = readJson(DISCLOSURE_FILE).value ?? {};
+/** Empty when the data file cannot be read: a paid text is then not measured. */
+export const DEFAULT_WORDING = Object.freeze(Array.isArray(DATA.wording) ? [...DATA.wording] : []);
 
-const AGCOM = 'AGCOM FAQ, read 2026-12-24, https://www.agcom.it/sites/default/files/media/allegato/2026/Allegato_B_operativo_influencer.pdf';
+const AGCOM = `${DATA.source}, read ${DATA.readOn}, ${DATA.url}`;
 
 /** Platforms whose page states a labelling duty for realistic AI content. */
 export const AI_LABEL_RULES = Object.freeze({
@@ -24,6 +28,7 @@ const startsWithWording = (text, wording) => wording.some((w) => new RegExp(`^[\
 export function checkPaid(report, where, { paid, text, wording = DEFAULT_WORDING }) {
   if (paid === 'no') return;
   if (paid !== 'yes') { unmeasured(report, where, 'who pays is not known: "paid" must be "yes" or "no"'); return; }
+  if (!wording.length) { unmeasured(report, where, 'no accepted wording could be read from data/disclosure.json'); return; }
   if (startsWithWording(text, wording)) return;
   const collaboration = /in collaborazione con|in partnership with/iu.test(text);
   defect(report, where, `paid, and the text does not open with accepted wording (${wording.join(', ')}).${

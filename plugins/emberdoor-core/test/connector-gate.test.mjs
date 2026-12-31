@@ -64,6 +64,14 @@ describe('connector gate', () => {
     assert.equal(gate(project(), 'mcp__acme__list_invoices'), null);
   });
 
+  test('M26: a publish call of a social channel is gated with ask, as irreversible (item 4)', () => {
+    for (const tool of ['mcp__acme_social__publish_post', 'mcp__acme_social__publishPost']) {
+      const out = gate(project(), tool);
+      assert.equal(out.permissionDecision, 'ask', tool);
+      assert.match(out.permissionDecisionReason, new RegExp(`${tool} is classified irreversible`));
+    }
+  });
+
   test('Emberdoor\'s own server is never gated, so headless waves keep their memory (item 3)', () => {
     const root = project();
     assert.equal(gate(root, 'mcp__plugin_emberdoor-core_emberdoor__memory_write'), null);
