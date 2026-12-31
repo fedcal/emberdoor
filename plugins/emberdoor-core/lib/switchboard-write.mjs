@@ -51,7 +51,7 @@ import { settledNames } from './settled-names.mjs';
 import { clearsClaudeCodeForEmberdoorCli } from './switchboard-cli.mjs';
 import { workOf } from './shell-cuts.mjs';
 import {
-  QUOTED_GT, SUBST, commandName, expandBraces, globCouldBe, isAbsolute, isOption, optionValues, parse, quoteReadings, targetFolders, toPosix, tokenize, withSubst,
+  QUOTED_GT, SUBST, commandName, expandBraces, globCouldBe, isAbsolute, isOption, optionValues, parse, pwshCopyTargets, quoteReadings, targetFolders, toPosix, tokenize, withSubst,
 } from './shell-tokens.mjs';
 import { cutsUnknownValue, filledIn, leftByCuts, onlyByCuts, once, valuesOf } from './shell-values.mjs';
 
@@ -307,6 +307,7 @@ export function writeTargets(seg, state) {
   step(args.length + found.length);
   const list = found.map((t) => [t]);
   const add = (t, cwd) => list.push(cwd === undefined ? [t] : [t, cwd]);
+  for (const t of pwshCopyTargets(seg)) add(t);
   if (DEST_LAST.has(name) || name === 'mv') {
     const dirs = targetFolders(seg);
     for (const t of dirs) add(t);
@@ -400,19 +401,20 @@ function opaqueWrite(seg, state) {
  * @param {string} cmd   the command as the tool received it
  * @param {string} [cwd] the session's working directory (absolute), so a session that already
  *                       ran `cd .emberdoor` in an earlier call is judged from there
- * @param {{ onlyReads?: (text: string) => boolean, onSettled?: (name: string, values: string[]) => void }} [call]
+ * @param {{ onlyReads?: (text: string) => boolean, onSettled?: (name: string, values: string[]) => void, pwsh?: boolean }} [call]
  *                       `onlyReads`: is every command of the text, also those in a double-quoted `$(…)`, proven to
  *                       only read? `onSettled`: a caller that gives it judges the text again with these values in
- *                       place (lib/config-write-rule.mjs); without it a target with a variable is not trusted
+ *                       place (lib/config-write-rule.mjs); without it a target with a variable is not trusted.
+ *                       `pwsh`: is it PowerShell that reads the command?
  */
-export function writesSwitchboard(cmd, cwd = '', depth = 0, from = new Map(), { onlyReads = () => false, onSettled = null } = {}) {
+export function writesSwitchboard(cmd, cwd = '', depth = 0, from = new Map(), { onlyReads = () => false, onSettled = null, pwsh = false } = {}) {
   const text = String(cmd);
   if (clearsClaudeCodeForEmberdoorCli(text)) return true;
   // Either reading of the quotes that finds a write is a write.
-  return quoteReadings(text).some((reading) => readingWritesSwitchboard(text, cwd, reading, { depth, from, onlyReads, onSettled }));
+  return quoteReadings(text).some((reading) => readingWritesSwitchboard(text, cwd, reading, { depth, from, onlyReads, onSettled, pwsh }));
 }
 
-function readingWritesSwitchboard(text, cwd, reading, { depth, from, onlyReads, onSettled }) {
+function readingWritesSwitchboard(text, cwd, reading, { depth, from, onlyReads, onSettled, pwsh }) {
   const start = cwd ? toPosix(cwd) : '';
   const { segments, dqSubst, meta } = tokenize(text, reading);
   const values = valuesOf(segments, meta, from);
@@ -462,7 +464,7 @@ function readingWritesSwitchboard(text, cwd, reading, { depth, from, onlyReads, 
     return filled.some((name) => isProtected(name, byCuts.has(name) ? cutState : filledState, from));
   });
   for (const ws of segments) {
-    const seg = parse(ws);
+    const seg = parse(ws, { pwsh });
     if (CD.has(seg.name)) changeDirectory(seg.operands[0], state);
     if (writeTargets(seg, state).some(([t, c]) => judged(JSON.stringify([t, c === undefined ? state.cwd : c, state.cdMentionedEmberdoor])))) return true;
     // `sh -c "… ${X%.bak}"`: this shell puts the name in, the other one runs the text.

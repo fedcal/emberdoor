@@ -55,7 +55,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import {
-  QUOTED_GT, SUBST, tokenize, parse, targetFolders, expandBraces, globCouldBe, withSubst, toPosix, isAbsolute, quoteReadings,
+  QUOTED_GT, SUBST, tokenize, parse, pwshCopyTargets, targetFolders, expandBraces, globCouldBe, withSubst, toPosix, isAbsolute, quoteReadings,
 } from './shell-tokens.mjs';
 import { CD, DEST_LAST, IN_PLACE, writeTargets, gitParts, changeDirectory } from './switchboard-write.mjs';
 import { ALWAYS_PROTECTED, writeNames, secretExempt, secretIn, protectedFinder, isAlwaysAsked } from './write-rules.mjs';
@@ -229,19 +229,20 @@ function isDirectory(target, cwd) {
  * form always, which is right for the switchboard and wrong here: `cp yarn.lock /tmp/backup`
  * writes one file, not `/tmp/backup/yarn.lock`.
  */
-function copyTargets({ name, args, operands }, state) {
-  const dirs = targetFolders({ name, args });
-  const dest = dirs.length ? dirs[dirs.length - 1] : operands[operands.length - 1];
-  step(dirs.length * operands.length + (dest?.length ?? 0) * operands.length);
-  const sources = dirs.length ? operands.filter((o) => !dirs.includes(o)) : operands.slice(0, -1);
-  if (dest === undefined) return [];
-  const out = name === 'mv' ? sources.map((s) => [s]) : [];
-  out.push([dest]);
-  const intoDirectory = dirs.length > 0 || sources.length > 1 || /[\\/]$/.test(dest) || isDirectory(dest, state.cwd);
-  if (!intoDirectory) return out;
-  for (const src of sources) {
-    const base = path.posix.basename(toPosix(src).replace(/\/+$/, ''));
-    if (base && base !== '.' && base !== '..') out.push([`${toPosix(dest).replace(/\/+$/, '')}/${base}`]);
+function copyTargets(seg, state) {
+  const { name, operands } = seg;
+  const dirs = new Set(targetFolders(seg));
+  const told = new Set([...dirs, ...pwshCopyTargets(seg)]);
+  const dests = told.size ? [...told] : operands.slice(-1);
+  const sources = told.size ? operands.filter((o) => !told.has(o)) : operands.slice(0, -1);
+  const out = [...(name === 'mv' ? sources : []), ...dests].map((t) => [t]);
+  for (const dest of dests) {
+    step(sources.length * (1 + dest.length));
+    if (!(dirs.has(dest) || sources.length > 1 || /[\\/]$/.test(dest) || isDirectory(dest, state.cwd))) continue;
+    for (const src of sources) {
+      const base = path.posix.basename(toPosix(src).replace(/\/+$/, ''));
+      if (base && base !== '.' && base !== '..') out.push([`${toPosix(dest).replace(/\/+$/, '')}/${base}`]);
+    }
   }
   return out;
 }
@@ -320,7 +321,7 @@ function collect(cmd, cwd, dialect, depth, out, reading, values = new Map(), giv
     }
     if (!group || meta[i - 1].end !== '|') { group = { targets: [], contents: [], placed: out.placed, unplaced: [] }; out.groups.push(group); }
     const ws = out.here && out.placed ? words.map((w) => placedWord(w, null, state.cwd)) : words;
-    const seg = parse(ws);
+    const seg = parse(ws, { pwsh: dialect === 'powershell' });
     if (i && meta[i - 1].end !== '&&') state.places = state.waiting;
     if (CD.has(seg.name)) {
       const before = state.cwd;
@@ -336,7 +337,7 @@ function collect(cmd, cwd, dialect, depth, out, reading, values = new Map(), giv
     group.targets.push(...piece.targets.filter(([, , filled]) => !filled).flatMap(([t, c]) => emptied(t, state.values).map((name) => [name, c, true])));
     if (withFiles) group.targets.push(...piece.targets.filter(([, , filled]) => !filled).flatMap(([t, c]) => (t.includes('$') ? filledIn(t, withFiles) : []).map((name) => [name, c, true])));
     for (const { words, file, cwd: from } of walked.at.get(i) ?? []) {
-      const inner = parse(words);
+      const inner = parse(words, { pwsh: dialect === 'powershell' });
       const own = { ...state, cwd: from, places: [] };
       const does = readSegment(words, inner, { meta: { literal: false }, bodies: [], dialect, state: own });
       group.targets.push(...does.targets.map(([t, c]) => [t, c, true]));

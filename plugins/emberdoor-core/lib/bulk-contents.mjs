@@ -89,11 +89,11 @@ const TARS = new Set(['tar', 'gtar', 'bsdtar']);
  * dest }` or `{ kind: "patch", file, dest, strip }`, in the words of the command, or null. A
  * missing `dest` is the working directory.
  */
-export function bulkOf({ name, args, operands, inputs }, git) {
+export function bulkOf({ name, args, operands, inputs, pwsh }, git) {
   // `ditto -x` unpacks its first operand instead of copying it.
   if (name === 'ditto' && args.some((a) => /^-[A-Za-z]*x/.test(a))) return operands.length ? { kind: 'archive', file: operands[0], dest: operands[1] } : null;
   if (COPIES.has(name)) {
-    const into = targetFolders({ name, args }).concat(optionValues(args, ['-Destination', '-destination']));
+    const into = targetFolders({ name, args, pwsh }).concat(optionValues(args, ['-Destination', '-destination']));
     const dest = into.length ? into[into.length - 1] : operands[operands.length - 1];
     const sources = into.length ? operands.filter((o) => !into.includes(o)) : operands.slice(0, -1);
     return dest !== undefined && sources.length ? { kind: 'copy', sources, dest } : null;

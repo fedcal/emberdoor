@@ -40,6 +40,7 @@ export function writesOwnConfig(command, { text = command, cwd = '', pwsh = fals
   const judge = (typed, read) => shellReadings(read, { pwsh }).some((r) => writesSwitchboard(r, cwd, 0, undefined, {
     onlyReads: (t) => !pwsh && provenToRead(t, cwd),
     onSettled: pwsh ? null : (name, values) => settled.set(name, values),
+    pwsh,
   })) || namesWithoutProof(typed, { pwsh, text: read, cwd });
   if (judge(command, text)) return true;
   if (!settled.size) return false;

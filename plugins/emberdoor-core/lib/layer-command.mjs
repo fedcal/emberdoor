@@ -43,7 +43,7 @@ import { riskyVariable } from './program-environment.mjs';
 import { PLAIN_READERS, onlyAsksAbout, producesNames, readsOnly } from './read-only-commands.mjs';
 import { applyOperator, printfText } from './shell-parameter.mjs';
 import {
-  SUBST, QUOTED_GT, commandName, isAbsolute, isOption, parse, quoteReadings, quotedSubstitutions, looseSubstitutions, tarFile, withoutArithmetic, toPosix, tokenize, withSubst, withoutExclusions,
+  SUBST, QUOTED_GT, commandName, isAbsolute, isOption, parse, quoteReadings, quotedSubstitutions, looseSubstitutions, pwshCopyTargets, tarFile, withoutArithmetic, toPosix, tokenize, withSubst, withoutExclusions,
 } from './shell-tokens.mjs';
 import {
   CD, DIR_HINT, INTERPRETERS, SHELL_PROGRAMS, componentCouldBe, gitParts, namesSwitchboard, pureSubst, withoutPropertyAccess, writeTargets,
@@ -412,13 +412,6 @@ function understood(seg) {
   return true;
 }
 
-/** A pwsh copy names its ends with parameters: what it writes is -Destination, or the second operand. */
-function pwshCopyTargets(seg) {
-  const at = seg.args.findIndex((a) => /^-dest/i.test(a));
-  if (at !== -1) return [seg.args[at].includes(':') ? seg.args[at].split(':').slice(1).join(':') : seg.args[at + 1] ?? SUBST];
-  return seg.operands.slice(1);
-}
-
 /* ------------------------------------------------------------------ the walk */
 
 const REPEATS = /(?:^|[\s;&|(){}])(?:for|while|until|select|function|trap|case|alias)\s|\w\s{0,8}\(\s{0,8}\)/;
@@ -577,7 +570,7 @@ function judgeSegment(ws, dirs, env, { piped, pwsh, afterParen }) {
   const readings = formsOf(typed, here, env);
   const name = commandName(readings[0] ?? '');
   const args = inner.words.slice(1);
-  const seg = { name, args, operands: withoutExclusions(args).filter((a) => !isOption(a) && a !== '--'), found: raw.found, inputs: raw.inputs };
+  const seg = { name, args, operands: withoutExclusions(args).filter((a) => !isOption(a) && a !== '--'), found: raw.found, inputs: raw.inputs, pwsh };
   const git = name === 'git' ? gitParts(args, { cwd: [...here][0] }) : null;
 
   // What it writes, where that can be read.
@@ -747,10 +740,10 @@ export function writesLayer(cmd, cwd = '', options = {}) {
 function writesLayerAs(cmd, cwd, { scope = 'all', governing = [], pwsh = false }) {
   const text = pwsh ? String(cmd) : withoutArithmetic(withoutMessages(withoutStoredText(String(cmd))));
   const personal = personalContext(); // asked of the disk once for the three readings below
-  if (writesLayerTarget(text, cwd, { scope, governing, personal })) return true;
+  if (writesLayerTarget(text, cwd, { scope, governing, personal, pwsh })) return true;
   // A comment or `0<file` after the command hides which word is its last.
   const plain = pwsh ? text : readShell(text).text;
-  if (plain !== text && writesLayerTarget(plain, cwd, { scope, governing, personal })) return true;
+  if (plain !== text && writesLayerTarget(plain, cwd, { scope, governing, personal, pwsh })) return true;
   const ctx = layerContext({ personal, cwd, scope, governing: governing.filter((d) => typeof d === 'string' && d) });
   try {
     return judge(text, new Set([ctx.start ?? UNKNOWN_DIR]), ctx, { pwsh, depth: 0 });

@@ -271,9 +271,9 @@ export const isOption = (w) => /^-{1,2}[A-Za-z]/.test(w) || /^\/[A-Za-z]$/.test(
 /**
  * A segment's words split into redirection targets (`found`), what it reads from (`inputs`: a file after `<`, the text
  * of a here-string) and the command proper: `words` as typed, then `name`, `args` and `operands` past the assignments
- * and the bare prefixes.
+ * and the bare prefixes. `pwsh`: is it PowerShell that reads them?
  */
-export function parse(ws) {
+export function parse(ws, { pwsh = false } = {}) {
   step(ws.length);
   const found = [];
   const inputs = [];
@@ -307,7 +307,7 @@ export function parse(ws) {
   const name = commandName(rest[k] || '');
   const args = rest.slice(k + 1);
   const operands = args.filter((a) => !isOption(a) && a !== '--');
-  return { name, args, operands, found, inputs, words: rest };
+  return { name, args, operands, found, inputs, words: rest, pwsh };
 }
 
 /** Values of `opts` in args: `-o x`, `-ox`, `--output x`, `--output=x`. */
@@ -332,19 +332,35 @@ const JOINED_T = /^-[abcCdDfFiHlLnPprRsTuvxZ]*t(.*)$/s;
 /**
  * The folders that a copy, a move or a link names with `-t`: alone, joined to the folder (`-tDIR`), after other letters
  * (`-ft DIR`) or in full, also cut short (`--target=DIR`), as the GNU programs read it. `null` is a word that is not told.
+ *
+ * In PowerShell a word with one dash is the name of a parameter (`-Path`, `-LiteralPath`, `-Filter`), and none of its letters
+ * is an option. `-t` alone still counts there: on Linux `cp` is the GNU program, and on Windows it names no local file.
  */
-export function targetFolders({ name, args }) {
+export function targetFolders({ name, args, pwsh = false }) {
   if (!TAKES_FOLDER.test(name)) return [];
   step(args.length);
   const out = [];
   for (let i = 0; i < args.length && args[i] !== '--'; i += 1) {
     const long = /^(--t[a-z-]*)(?:=(.*))?$/s.exec(args[i] ?? '');
-    const found = long ? '--target-directory'.startsWith(long[1]) && [long[2]] : JOINED_T.exec(args[i] ?? '')?.slice(1);
+    const found = long ? '--target-directory'.startsWith(long[1]) && [long[2]] : (pwsh ? /^-t()$/ : JOINED_T).exec(args[i] ?? '')?.slice(1);
     if (!found) continue;
     if (found[0]) out.push(found[0]);
     else if (i + 1 < args.length) { i += 1; out.push(args[i]); }
   }
   return out;
+}
+
+const PWSH_COPIES = /^(?:copy-item|cpi|copy|cp|move-item|mi|move|mv)$/;
+/**
+ * Where a copy or a move of PowerShell writes: its `-Destination`, which can be cut short, stand anywhere and hold the
+ * value after a colon, or else each operand after the first, because the value of `-Filter` looks like one. Nothing for another command or shell.
+ */
+export function pwshCopyTargets({ name, args, operands, pwsh = true }) {
+  if (!pwsh || !PWSH_COPIES.test(name)) return [];
+  const at = args.findIndex((a) => /^-des/i.test(a));
+  if (at === -1) return operands.slice(1);
+  const colon = args[at].indexOf(':');
+  return [colon !== -1 && colon + 1 < args[at].length ? args[at].slice(colon + 1) : args[at + 1] ?? SUBST];
 }
 
 // The value of these options is a pattern the command leaves alone, not a file it works on.

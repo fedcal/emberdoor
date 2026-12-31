@@ -322,16 +322,16 @@ export const eachOnce = (targets) => [...new Map(targets.map((t) => [JSON.string
  *        session; removing or renaming one of them, or a directory above it, is a write (removesContainer).
  *        `personal`: a personalContext() of the same moment, when the caller has one.
  */
-export function writesLayerTarget(cmd, cwd = '', { scope = 'all', governing = [], personal: known = null } = {}) {
+export function writesLayerTarget(cmd, cwd = '', { scope = 'all', governing = [], personal: known = null, pwsh = false } = {}) {
   const text = withoutArithmetic(cmd);
   const personal = known ? { ...known, lookups: 0 } : personalContext();
   const judged = scope === 'personal' ? LOCAL_ONLY : EVERYTHING;
   const around = scope === 'personal' ? [] : governing.filter((d) => typeof d === 'string' && d);
   // Either reading of the quotes that finds a write is a write.
-  return quoteReadings(text).some((reading) => readingWrites(text, cwd, { ...reading, names: true }, { personal, judged, governing: around }));
+  return quoteReadings(text).some((reading) => readingWrites(text, cwd, { ...reading, names: true }, { personal, judged, governing: around, pwsh }));
 }
 
-function readingWrites(text, cwd, reading, { personal, judged, governing }) {
+function readingWrites(text, cwd, reading, { personal, judged, governing, pwsh }) {
   const start = cwd ? toPosix(cwd) : '';
   const { segments, dqSubst } = tokenize(text, reading);
   const mentionsPersonalFile = mentionsPersonal(text, personal) || [...new Set(segments.flat())].some((w) => mentionsPersonal(w, personal));
@@ -351,7 +351,7 @@ function readingWrites(text, cwd, reading, { personal, judged, governing }) {
   // well as a name. Beside a configuration file it passes only where the whole text is proven to do nothing but print.
   if (dqSubst && state.mentionsLayer && !onlyPrints(text)) return true;
   for (const ws of segments) {
-    const seg = parse(ws);
+    const seg = parse(ws, { pwsh });
     if (removesContainer(seg, state)) return true;
     if (CD.has(seg.name)) { changeDirectory(seg.operands[0], state); changePersonalDir(seg.operands[0], state); }
     if (eachOnce(writeTargets(seg, state)).some(([t, c]) => isProtected(t, state, c === undefined ? state.cwd : c))) return true;

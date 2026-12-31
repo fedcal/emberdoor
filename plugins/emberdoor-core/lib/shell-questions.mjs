@@ -147,7 +147,7 @@ const same = (p) => (FOLD_CASE ? foldName(p) : p);
 
 /** Does this command delete or move one of `roots`, or a folder above it? */
 function takesAway({ name, args, cwd }, roots, seen, pwsh) {
-  const into = MOVERS.has(name) ? targetFolders({ name, args }) : [];
+  const into = MOVERS.has(name) ? targetFolders({ name, args, pwsh }) : [];
   const known = args.filter((a) => a !== null && !into.includes(a));
   const options = known.filter((a) => /^-./.test(a));
   const operands = known.filter((a) => !/^-./.test(a));
