@@ -2,7 +2,7 @@
 import { describe, test } from 'node:test';
 import fs from 'node:fs';
 import assert from 'node:assert/strict';
-import { check, project, run } from './helpers.mjs';
+import { DAY, check, project, run } from './helpers.mjs';
 
 const APPLE = 'ios/fastlane/metadata/ja';
 const PLAY = 'fastlane/metadata/android/en-US';
@@ -78,7 +78,7 @@ const task = (description) => ({ id: 't', description, agent: 'release-engineer'
 const plan = (descriptions, more = {}) => JSON.stringify({ schema: 'plan.v1', producedBy: 'x', goal: 'Release 2.0 to Google Play and the App Store', waves: [{ id: 'w1', tasks: descriptions.map(task), gate: {} }], ...more });
 const GOOD = ['Put the new screen behind a kill switch', 'Upload the AAB and start the staged rollout at 5%', 'Hotfix lane: a new build with a higher version, submitted for expedited review'];
 const release = (text, code, pattern, extra = []) => {
-  const r = run('check-release-plan.mjs', [`${project({ 'plan.json': text })}/plan.json`, ...extra]);
+  const r = run('check-release-plan.mjs', [`${project({ 'plan.json': text })}/plan.json`, '--on', DAY, ...extra]);
   assert.equal(r.code, code, r.out);
   if (pattern) assert.match(r.out, pattern);
 };
@@ -89,6 +89,24 @@ describe('release plans for store builds', () => {
     release(plan(GOOD, { rollback: 'There is no store rollback: halt the rollout and ship a new build.' }), 0);
     release(plan([...GOOD, 'A store build cannot be rolled back']), 0);
     release(plan([...GOOD, 'Roll back the server API if the error rate rises']), 0);
+  });
+
+  test('the rollback field of a store plan is judged by what it names', () => {
+    for (const rollback of ['Republish the previous APK to every user', 'Reinstate version 2.3 for all users', { trigger: 'crash rate', action: 'restore the older build' }, 'Ripubblicare la versione precedente']) {
+      release(plan(GOOD, { rollback }), 1, /rollback/i);
+    }
+    for (const rollback of ['Rollback: not possible on the store, halt the staged rollout and ship a hotfix', 'Not possible: a new build fixes forward', 'Halt the staged rollout and disable the feature flag', 'none', 'Non possibile: nuova versione', 'Roll back the server API']) {
+      release(plan(GOOD, { rollback }), 0);
+    }
+    release(plan([...GOOD, 'Rollback: not possible on the store, halt the staged rollout']), 0);
+    release(plan([...GOOD, 'Rollback is impossible; ship a new build']), 0);
+  });
+
+  test('past the day the rules expire the answer is 2', () => {
+    listing({ [`${APPLE}/keywords.txt`]: 'a' }, 0);
+    const r = expect('check-store-listing.mjs', { [`${APPLE}/keywords.txt`]: 'a' }, 2, /expired on 2027-01-30/, ['--on', '2027-01-31']);
+    assert.ok(r);
+    expect('check-store-listing.mjs', { [`${APPLE}/keywords.txt`]: 'a' }, 0, null, ['--on', '2027-01-30']);
   });
 
   test('a plan written in Italian is read the same way', () => {

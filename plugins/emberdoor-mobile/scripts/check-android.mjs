@@ -8,7 +8,7 @@ import { startedDirectly } from '../lib/entry.mjs';
 import { listFiles } from '../lib/files.mjs';
 import { checkTargetSdk } from '../lib/android-gradle.mjs';
 import { checkManifests, readManifests } from '../lib/android-manifest.mjs';
-import { defect, unmeasured } from '../lib/report.mjs';
+import { defect, review, unmeasured } from '../lib/report.mjs';
 import { runGit } from '../lib/safe-git.mjs';
 
 const KEYS = /(^|\/)(key\.properties|[^/]+\.(jks|keystore))$/;
@@ -24,7 +24,10 @@ function checkKeys(report, root, files) {
     return;
   }
   for (const file of tracked.filter((f) => KEYS.test(f))) {
-    defect(report, 'K-A10', file, `${path.posix.basename(file)} is tracked by git: whoever reads the repository has it`);
+    const name = path.posix.basename(file);
+    // The React Native and Flutter tooling signs debug builds with this well-known name.
+    if (name === 'debug.keystore') review(report, 'K-A10', file, `${name} is tracked by git: a debug key if it is the template one, and it must never sign a release`);
+    else defect(report, 'K-A10', file, `${name} is tracked by git: whoever reads the repository has it`);
   }
 }
 

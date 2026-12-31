@@ -34,6 +34,7 @@ export function main({ title, notLookedAt, flags, check }) {
   let report = createReport();
   if (args.error) unmeasured(report, 'arguments', 'command line', args.error);
   else {
+    if (args.on > RULES.expires) unmeasured(report, 'rules', 'data/rules.json', `the dated values expired on ${RULES.expires}: a store or platform may ask for more now, read the pages again`);
     try {
       check(report, args);
     } catch (err) {

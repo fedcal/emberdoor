@@ -99,3 +99,28 @@ test('both packs load and run through the command', () => {
     assert.equal(r.code, 1, `${id}\n${r.out}${r.err}`);
   }
 });
+
+test('build output under target is not read', () => {
+  const r = maven({ 'pom.xml': pom(props('<maven.compiler.release>17</maven.compiler.release>')), 'target/classes/pom.xml': pom(props('<maven.compiler.release>1.8</maven.compiler.release>')) });
+  assert.equal(r.code, 0, JSON.stringify(r));
+});
+
+test('each module is judged by the Jakarta version its own build names', () => {
+  const ee = (group, id, v) => pom(`<dependencies><dependency><groupId>${group}</groupId><artifactId>${id}</artifactId><version>${v}</version></dependency></dependencies>`);
+  const files = { 'new/pom.xml': ee('jakarta.platform', 'jakarta.jakartaee-api', '10.0.0'), 'new/src/A.java': 'import jakarta.persistence.Entity;\n', 'old/pom.xml': ee('javax', 'javaee-api', '8.0'), 'old/src/B.java': 'import javax.persistence.Entity;\n' };
+  assert.equal(script('jvm', 'javax-namespace', files).code, 0);
+  assert.equal(script('jvm', 'javax-namespace', { ...files, 'new/src/C.java': 'import javax.persistence.Entity;\n' }).code, 1);
+});
+
+test('the Groovy forms without = are seen', () => {
+  for (const line of ['sourceCompatibility 1.8', 'targetCompatibility JavaVersion.VERSION_1_8', "sourceCompatibility '1.8'"]) {
+    assert.equal(script('jvm', 'gradle-target', { 'build.gradle': `${line}\n` }).code, 1, line);
+  }
+});
+
+test('Angular: the configuration that builds decides, and project configurations are read', () => {
+  const run = (files) => script('angular', 'strict-templates', files);
+  const off = '{"angularCompilerOptions":{"strictTemplates":false}}';
+  assert.equal(run({ 'tsconfig.json': off, 'tsconfig.app.json': '{"extends":"./tsconfig.json","angularCompilerOptions":{"strictTemplates":true}}' }).code, 0);
+  assert.equal(run({ 'tsconfig.json': '{}', 'projects/a/tsconfig.app.json': off }).code, 1);
+});

@@ -25,7 +25,8 @@ export function sources(dir, wanted) {
       const full = path.join(folder, entry.name);
       const name = rel ? `${rel}/${entry.name}` : entry.name;
       if (entry.isDirectory()) {
-        if (SKIPPED.has(entry.name)) continue;
+        // `target` is Maven's build folder where a pom.xml stands beside it, and a name like any other elsewhere.
+        if (SKIPPED.has(entry.name) || (entry.name === 'target' && entries.some((e) => e.name === 'pom.xml'))) continue;
         if (depth === MAX_DEPTH) problems.push(`${name} is deeper than ${MAX_DEPTH} folders and was not read`);
         else walk(full, depth + 1);
         continue;

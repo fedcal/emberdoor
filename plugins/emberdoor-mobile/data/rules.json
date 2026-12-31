@@ -1,6 +1,7 @@
 {
-  "_": "Dated store and platform values. Every entry was read on the owner's own page on checkedOn; nothing here comes from memory. A date before the first `from` of a table has no known value and the check answers 2. Read the pages again before relying on an old checkedOn.",
+  "_": "Dated store and platform values. Every entry was read on the owner's own page on checkedOn; nothing here comes from memory. A date before the first `from` of a table has no known value and the check answers 2. Read the pages again before relying on an old checkedOn. After `expires` (30 days, Emberdoor's choice) every check answers 2.",
   "version": 1,
+  "expires": "2027-01-30",
   "playTargetApi": {
     "source": "https://developer.android.com/google/play/requirements/target-sdk",
     "checkedOn": "2026-12-25",

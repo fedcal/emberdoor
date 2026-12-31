@@ -33,7 +33,11 @@ function setting(file, depth = 0) {
 }
 
 function strictTemplates(dir) {
-  const names = ['tsconfig.json', 'tsconfig.app.json'].filter((n) => fs.existsSync(path.join(dir, n)));
+  const present = (n) => fs.existsSync(path.join(dir, n));
+  const projects = present('projects') ? fs.readdirSync(path.join(dir, 'projects')).map((p) => `projects/${p}/tsconfig.app.json`).filter(present) : [];
+  // The application configuration is what builds: the base counts through its `extends`.
+  const own = present('tsconfig.app.json') ? ['tsconfig.app.json'] : projects.length ? [] : ['tsconfig.json'].filter(present);
+  const names = [...own, ...projects];
   if (!names.length) return unknown('there is no tsconfig.json or tsconfig.app.json here');
   const answers = names.map((name) => {
     const { value, file, line, problem } = setting(path.join(dir, name));

@@ -223,7 +223,7 @@ The pipeline is production for the development team.
 - `references/react-next.yml` — React / Next.js CI: lint, types, tests, build, npm audit.
 - `references/android.yml` — Android CI: lint, tests, unsigned release bundle.
 - `references/ios.yml` — Xcode tests on a simulator, no signing.
-- `references/ios-release.yml` — the macOS signing lane: signed archive on a tag, uploads nothing.
+- `references/ios-release.yml` — the macOS signing lane: signed archive on a tag, uploads nothing. Both iOS files run on macOS, whose minutes are billed differently: tell the user before adding them.
 - `references/react-native.yml` — lint, types, tests, Android bundle, npm audit.
 - `references/flutter.yml` — pinned SDK, locked dependencies, analyze, test, bundle.
 - `references/container-service.yml` — build, scan, SBOM, provenance, push by digest.

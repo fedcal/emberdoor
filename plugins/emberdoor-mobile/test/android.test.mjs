@@ -1,7 +1,7 @@
 // K-A1 to K-A10 (ROADMAP M51): one fixture or more for every row, run through the program.
 import { describe, test } from 'node:test';
 import assert from 'node:assert/strict';
-import { check, gitInit, project, run, DAY } from './helpers.mjs';
+import { DAY, check, gitInit, project, run } from './helpers.mjs';
 
 const GRADLE = 'app/build.gradle.kts';
 const MANIFEST = 'app/src/main/AndroidManifest.xml';
@@ -140,4 +140,12 @@ describe('Android checks', () => {
   test('an unknown option is not measured', () => {
     assert.equal(run('check-android.mjs', ['--no-such-option']).code, 2);
   });
+});
+
+test('K-A10: the debug keystore of the React Native template is for review', () => {
+  const root = project(app({ 'android/app/debug.keystore': 'x' }));
+  gitInit(root, ['android/app/debug.keystore']);
+  const r = run('check-android.mjs', [root, '--on', DAY]);
+  assert.equal(r.code, 0, r.out);
+  assert.match(r.out, /REVIEW\s+K-A10.*debug/);
 });

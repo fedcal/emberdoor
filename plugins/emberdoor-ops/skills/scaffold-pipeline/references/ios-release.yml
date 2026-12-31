@@ -1,4 +1,5 @@
 # iOS signed archive, on a version tag. It uploads nothing to App Store Connect: a person does.
+# macOS runner minutes are billed differently from Linux ones: check the price before enabling this.
 # Secrets of the environment app-store, as GitHub documents them (read on 2026-12-31):
 #   https://docs.github.com/en/actions/how-tos/deploy/deploy-to-third-party-platforms/sign-xcode-applications
 #   BUILD_CERTIFICATE_BASE64, P12_PASSWORD, BUILD_PROVISION_PROFILE_BASE64, KEYCHAIN_PASSWORD

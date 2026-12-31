@@ -13,6 +13,14 @@ const DENIED = /\b(no|not|never|without|cannot|can't|nor|nessun|senza|mai|non (e
 // Only what is rolled back excuses the word: a server named elsewhere in the sentence does not.
 const SERVER = '(server|backend|back-end|api|database|migration|feature flag|flag|web)';
 const SERVER_SIDE = new RegExp(`\\b${SERVER}\\b[ \\w-]{0,20}\\brollback\\b|\\broll(s|ed|ing)?[\\s-]?back\\b[^.,;:]{0,30}\\b${SERVER}\\b`, 'i');
+// The denial after the word: "Rollback: not possible on the store".
+const DENIED_AFTER = /\b(roll(ing|ed)?[\s-]?back|downgrad\w*|revert\w*)\b\s*(:|-|—|is|are)?\s*(not (possible|available|supported|an option)|impossible|none\b|n\/a\b|non (è )?possibile|impossibile)/i;
+// Going back to an older build, said without the word.
+const OLDER = /\b(re-?publish\w*|reinstat\w*|restor\w*|redeploy\w*|re-?releas\w*|go(ing)? back|switch\w* back|promot\w*|ripubblic\w*|ripristin\w*|reinstall\w*|torn\w*)\b[^.;]{0,40}\b(previous|older|earlier|prior|last|precedente|version\s+\d|versione\s+\d)/i;
+// What a rollback field may say instead of going back.
+const FORWARD = /\bhalt|\bpause|\bstop(s|ping)? the\b|\bdisabl\w+|\bswitch(es)? off|turns? off|hot[\s-]?fix|fix(es)?[\s-]forward|new (build|release|version|bundle)|kill[\s-]?switch|feature[\s-]?flag|interruttore|si ferma|nuova (build|versione)|correzione urgente/i;
+const NOTHING = /^\s*(none|n\/a|no|nessuno|nessuna)\b|\b(no|without|nessun|senza)\b[^.;]{0,20}\broll[\s-]?back|\b(not (possible|available|supported)|impossible|non (è )?possibile)\b/i;
+const FIELD = /(^|\.)rollback(?=\.|$)/i;
 const KILL_SWITCH = /kill[\s-]?switch|feature[\s-]?flag|remote config|interruttore di (spegnimento|emergenza)/i;
 const HOTFIX = /hot[\s-]?fix|expedited review|new (build|release|version|bundle)|fix[\s-]forward|correzione urgente|nuova (build|versione)/i;
 const NOT_STEPS = new Set(['outOfScope', 'reuseSearch', 'schema', 'producedBy', 'agent']);
@@ -37,6 +45,25 @@ function load(report, file) {
   return null;
 }
 
+/** Every `rollback` field of the plan, its texts joined. */
+function fields(all) {
+  const out = new Map();
+  for (const { at, text } of all) {
+    const found = FIELD.exec(at);
+    if (!found) continue;
+    const key = at.slice(0, found.index + found[0].length);
+    out.set(key, [...(out.get(key) ?? []), text]);
+  }
+  return [...out].map(([at, list]) => [at, list.join('. ')]);
+}
+
+function countsOnOlder(text) {
+  if (!text.trim()) return false;
+  if (SERVER_SIDE.test(text) && !STORE.test(text) && !OLDER.test(text)) return false;
+  const goingBack = text.split(/[.;]\s+/).some((s) => OLDER.test(s) && !/\b(no|not|never|cannot|non)\b/i.test(s));
+  return goingBack || !(NOTHING.test(text) || DENIED.test(text) || DENIED_AFTER.test(text) || FORWARD.test(text));
+}
+
 export function checkReleasePlan(report, file, { store }) {
   const plan = load(report, file);
   if (!plan) return;
@@ -46,10 +73,15 @@ export function checkReleasePlan(report, file, { store }) {
   const source = RULES.storeRelease.sources[0];
   for (const { at, text } of all) {
     for (const sentence of text.split(/(?<=[.;!?])\s+|\n+/)) {
-      if (!ROLLBACK.test(sentence) || DENIED.test(sentence)) continue;
+      if (FIELD.test(at)) continue;
+      if (!ROLLBACK.test(sentence) || DENIED.test(sentence) || DENIED_AFTER.test(sentence)) continue;
       if (SERVER_SIDE.test(sentence) && !STORE.test(sentence)) continue;
       defect(report, 'plan', at, `counts on a rollback ("${sentence.slice(0, 120)}"): no store page read describes moving installed apps back, the remedy is a new release (${source.url}, read ${source.checkedOn})`);
     }
+  }
+  for (const [at, text] of fields(all)) {
+    if (!countsOnOlder(text)) continue;
+    defect(report, 'plan', at, `its rollback ("${text.slice(0, 120)}") is not shown to be a way forward: no store page read describes moving installed apps back, the remedy is a new release (${source.url}, read ${source.checkedOn})`);
   }
   const whole = all.map((t) => t.text).join('\n');
   if (!KILL_SWITCH.test(whole)) defect(report, 'plan', file, 'names no kill switch for what the release turns on');
