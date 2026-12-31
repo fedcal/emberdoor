@@ -9,7 +9,7 @@ import { LONGEST_TITLE } from './create.mjs';
 import { isPlaced } from './page.mjs';
 import { stateFor } from './state-map.mjs';
 import { answerOn } from './step-of.mjs';
-import { LINE } from './steps.mjs';
+import { LINE, STATES } from './steps.mjs';
 
 /** Those that write a state on the platform, and the step that each is for. Going on has the step where the task was. */
 const TO_STEP = Object.freeze({ pause: 'stopped', cancel: 'cancelled', restart: 'to-do', resume: null });
@@ -20,6 +20,10 @@ export const NEEDS_REASON = Object.freeze(['pause', 'cancel']);
 /** What a step allows is only sure when these were read: one of them may say that the task is further on. */
 const NEEDED = Object.freeze(['mapped', 'approvals', 'delivery', 'analysis']);
 const isAfterMerge = (step) => LINE.indexOf(step) >= LINE.indexOf('merged');
+/** What the delivery record says of a task that is not merged: the framework stops and cancels only before the merge. A release has only merged work. */
+const NOT_MERGED = Object.freeze(['planned', 'in_analysis', 'analysis_ready', 'assigned', 'in_development', 'in_verification', 'dev_queued', 'in_functional_test', 'mergeable', 'blocked', 'cancelled']);
+/** Whether the work is merged, by the record: true, false, or null when there is none or nobody read it. The card can be behind. */
+const isMergedBy = ({ delivery }) => (delivery ? !NOT_MERGED.includes(delivery.state) : null);
 const nothing = (unsure) => ({ can: [], cannot: [], unsure });
 const not = (why, ...ways) => ways.map((way) => ({ way, why }));
 
@@ -29,16 +33,28 @@ export function hasStandingYes(facts) {
   return last?.answer === 'yes' && lapsed === null;
 }
 
+/**
+ * Cancelling cannot be taken back whole, and it hides code that is merged. So it takes a record that says that it is not, and a
+ * pause does not: it goes back to where it was.
+ */
+const cancelling = (facts) => (isMergedBy(facts) === false ? { can: ['cancel'], cannot: [] } : { can: [], cannot: not('merge-not-known', 'cancel') });
+/** What only a merged task has. */
+const notYet = (facts) => not(isMergedBy(facts) === false ? 'not-merged' : 'merge-not-known', 'previous', 'revert');
+
 function beforeMerge(facts) {
-  const out = not('not-merged', 'previous', 'revert');
+  const out = notYet(facts);
   if (facts.run) return { can: [], cannot: [...not('running', 'pause', 'analysis', 'cancel'), ...out] };
-  return hasStandingYes(facts) ? { can: ['pause', 'analysis', 'cancel'], cannot: out } : { can: ['pause', 'cancel'], cannot: [...not('no-approval', 'analysis'), ...out] };
+  const cancel = cancelling(facts);
+  const hasYes = hasStandingYes(facts);
+  return { can: ['pause', ...(hasYes ? ['analysis'] : []), ...cancel.can], cannot: [...(hasYes ? [] : not('no-approval', 'analysis')), ...cancel.cannot, ...out] };
 }
-function stopped({ run, delivery }) {
-  const out = not('not-merged', 'previous', 'revert');
+function stopped(facts) {
+  const { run, delivery } = facts;
+  const out = notYet(facts);
   // The record is not of this part: a state of the platform would not make the task go on.
   if (delivery?.state === 'blocked') return { can: [], cannot: [...not('by-record', 'resume', 'cancel'), ...out] };
-  return run ? { can: ['resume'], cannot: [...not('running', 'cancel'), ...out] } : { can: ['resume', 'cancel'], cannot: out };
+  const cancel = run ? { can: [], cannot: not('running', 'cancel') } : cancelling(facts);
+  return { can: ['resume', ...cancel.can], cannot: [...cancel.cannot, ...out] };
 }
 /** Opened again it begins from the start, so a yes that still stands is taken back first: with it the app would call the platform late. */
 function cancelled(facts) {
@@ -55,6 +71,8 @@ export function waysOf(facts, step) {
   if (facts.unread.some((name) => NEEDED.includes(name))) return nothing('not-read');
   if (!isPlaced(step)) return nothing('not-known');
   if (facts.approvals?.some(({ written }) => written === false)) return nothing('withdrawal');
+  // The step that is shown is the earlier one: a card that was left behind does not undo a merge.
+  if (isMergedBy(facts)) return { ...afterMerge(STATES[facts.delivery.state].step), unsure: null };
   const found = isAfterMerge(step.step) || isAfterMerge(step.at) ? afterMerge(step.step) : step.step === 'stopped' ? stopped(facts) : step.step === 'cancelled' ? cancelled(facts) : beforeMerge(facts);
   return { ...found, unsure: null };
 }

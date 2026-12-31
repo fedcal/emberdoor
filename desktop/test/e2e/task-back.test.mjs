@@ -111,8 +111,9 @@ describe('stopping a task and going on', { skip }, () => {
     await s.page.locator('#back-ways').press('Enter');
     await s.page.locator('#back-pause').waitFor();
     assert.match(await panel(), /The state goes from In Progress to Blocked, and your reason is added as a comment/);
-    await s.page.locator('#back-way-cancel').check({ force: true });
-    await s.page.getByText('The state goes from In Progress to Dropped').waitFor();
+    // Nobody gives the delivery record yet, so the app does not know whether it is merged: it is not cancelled, and nothing is said of the customers (requirement 248).
+    assert.match(await panel(), /Cancel the task.*: The app has read no delivery record of this task, so it does not know whether the code is merged already/);
+    assert.deepEqual([await s.page.locator('#back-cancel, #back-way-cancel').count(), /Customers see nothing|has not left its branch/.test(await panel())], [0, false]);
     await picture('ways');
     assert.deepEqual([(await runAxe(s)).wrong, await sent()], [[], []]);
     await s.app.evaluate(({ BrowserWindow }) => { const [w] = BrowserWindow.getAllWindows(); w.setContentSize(960, 640); w.webContents.setZoomFactor(3); });
@@ -123,7 +124,6 @@ describe('stopping a task and going on', { skip }, () => {
   });
 
   test('without a reason the field gets the focus, and nothing is prepared', async () => {
-    await s.page.locator('#back-way-pause').check({ force: true });
     await s.page.locator('#back-pause').press('Enter');
     await s.page.getByText('Write why first.').waitFor();
     assert.equal(await s.script('document.activeElement.id'), 'back-reason');

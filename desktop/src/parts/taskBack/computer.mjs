@@ -6,6 +6,7 @@
  * A write whose end nobody knows is in the panel `taskSync`, with every other one of the task.
  */
 import { randomUUID } from 'node:crypto';
+import { isDeepStrictEqual } from 'node:util';
 import { createMainBranchFile } from '../../computer/tasks/main-branch-file.mjs';
 import { CommandError } from '../../core/command-error.mjs';
 import { limited } from '../../core/limit.mjs';
@@ -66,6 +67,13 @@ function planOf({ task, can, half }, way, reason) {
   return { line: { what: WAY_BACK, id: `${WAY_BACK}:${randomUUID()}`, way, why, from: one.from, to: one.to, left: changes.map(({ kind }) => kind) }, changes };
 }
 
+/** Whether what was shown is still what this press would do. The facts may have changed while it was on the page. */
+function isStillSo({ task, can, half }, { way, state, line, made }) {
+  if (task.fields.state.read !== state) return false;
+  if (way === 'rest') return half?.id === line.id;
+  return isDeepStrictEqual(can.find((one) => one.way === way)?.change, made[0].change);
+}
+
 /** What each change would send, in order: `{ made }`, or why one of them cannot be prepared. */
 async function preparedOf(writes, changes) {
   const made = [];
@@ -108,7 +116,7 @@ async function sendAll({ tasks, tell }, { id, line, made }) {
 
 function createGoing(given, mainBranchFile) {
   const { tasks, tell } = given;
-  /** What was last shown: `{ folder, id, state, line, made }`. */
+  /** What was last shown: `{ folder, id, way, state, line, made }`. */
   let shown = null;
   const now = (folder, id) => situation(given, mainBranchFile, folder, id);
 
@@ -121,7 +129,7 @@ function createGoing(given, mainBranchFile) {
     const { line, changes } = planOf(found, way, reason);
     const { made, refused } = await preparedOf(tasks.writes, changes);
     if (refused) return refused;
-    shown = { folder, id, state: found.task.fields.state.read, line, made };
+    shown = { folder, id, way, state: found.task.fields.state.read, line, made };
     return { state: 'ready', way, rows: rowsOf(made), account: plain(made[0].preview.account) };
   }
 
@@ -129,8 +137,8 @@ function createGoing(given, mainBranchFile) {
     if (shown?.folder !== folder || shown.id !== id) return { outcome: 'stale' };
     const plan = shown;
     shown = null;
-    const task = await tasks.store.read(id);
-    if (task?.fields.state.read !== plan.state) return { outcome: 'stale' };
+    const found = await now(folder, id);
+    if (!found || !isStillSo(found, plan)) return { outcome: 'stale' };
     // Before anything leaves, so that the reason is there whatever happens next.
     await tasks.history.add(id, plan.line);
     return sendAll(given, plan);

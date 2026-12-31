@@ -7,8 +7,9 @@ import { isGithubChange } from '../../src/core/tasks/github-write-paths.mjs';
 import { trackerOf } from '../../src/core/tasks/jira-task.mjs';
 import { mapsOf, wordsFor } from '../../src/core/tasks/state-map.mjs';
 import { stepOf } from '../../src/core/tasks/step-of.mjs';
-import { HALTS, LINE, STEPS } from '../../src/core/tasks/steps.mjs';
+import { HALTS, LINE, STATES as RECORD, STEPS } from '../../src/core/tasks/steps.mjs';
 import { commands } from '../../src/parts/taskBack/computer.mjs';
+import { BEFORE_MERGE, STATES as FRAMEWORK } from '../../../plugins/emberdoor-delivery/lib/states.mjs';
 import { createHistory, HISTORY } from '../../src/services/tasks/history.mjs';
 import { createMemoryStore } from '../memory-store.mjs';
 
@@ -47,7 +48,7 @@ describe('what can be done at each step', () => {
   test('every step has its row, and every way is there or has its reason', () => {
     assert.deepEqual(Object.keys(BY_STEP).sort(), [...STEPS].sort());
     for (const step of STEPS) {
-      const found = waysOf(factsOf(), placed(step, HALTS.includes(step) ? null : step));
+      const found = waysOf(factsOf({ delivery: 'in_development' }), placed(step, HALTS.includes(step) ? null : step));
       assert.deepEqual([found.can, whyNot(found)], BY_STEP[step], step);
     }
   });
@@ -56,8 +57,29 @@ describe('what can be done at each step', () => {
     const failed = waysAt(factsOf({ delivery: 'rollback_failed' }));
     assert.deepEqual([failed.can, whyNot(failed)], AFTER);
   });
+  test('a merge that the record knows of counts, wherever the card was left', () => {
+    const merged = [...FRAMEWORK.task.filter((state) => ![...BEFORE_MERGE, 'blocked', 'cancelled'].includes(state)), ...FRAMEWORK.release];
+    assert.ok(['merged', 'cut', 'in_acceptance', 'delivered', 'live', 'rejected'].every((state) => merged.includes(state)));
+    for (const delivery of merged) {
+      for (const state of Object.values(STATES)) {
+        const found = waysAt(factsOf({ delivery, task: taskOf({ state }) }));
+        assert.deepEqual([found.can, whyNot(found)], [RECORD[delivery].step === 'done' ? ['reopen', 'revert'] : ['revert'], AFTER[1]], `${delivery}, on ${state}`);
+      }
+    }
+    for (const delivery of BEFORE_MERGE.filter((state) => !['blocked', 'cancelled'].includes(state))) assert.deepEqual(waysAt(factsOf({ delivery })).can, ['pause', 'cancel'], delivery);
+  });
+  test('without a record nobody says that it is not merged, and it is not cancelled', () => {
+    for (const state of ['Todo', 'In Progress', 'Blocked', 'Dropped']) {
+      const found = waysAt(factsOf({ task: taskOf({ state }) }));
+      assert.ok(!found.can.includes('cancel') && !Object.values(whyNot(found)).includes('not-merged'), state);
+    }
+    const going = waysAt(factsOf());
+    assert.deepEqual([going.can, whyNot(going)], [['pause'], { analysis: 'no-approval', previous: 'merge-not-known', revert: 'merge-not-known', cancel: 'merge-not-known' }]);
+    const stopped = waysAt(factsOf({ task: taskOf({ state: 'Blocked' }) }));
+    assert.deepEqual([stopped.can, whyNot(stopped).cancel], [['resume'], 'merge-not-known']);
+  });
   test('back to the analysis is there while a yes stands, and goes away with it', () => {
-    assert.deepEqual(waysAt(factsOf({ analysis, approvals: [YES] })).can, ['pause', 'analysis', 'cancel']);
+    assert.deepEqual(waysAt(factsOf({ analysis, approvals: [YES], delivery: 'in_development' })).can, ['pause', 'analysis', 'cancel']);
     assert.equal(whyNot(waysAt(factsOf({ analysis, approvals: [{ ...YES, valid: false }] }))).analysis, 'no-approval');
   });
   test('when nobody knows where the task is, or a fact was not read, nothing is offered', () => {
@@ -171,7 +193,7 @@ const REASON = { way: 'pause', reason: 'We wait for the customer' };
 
 describe('the panel, on the computer', () => {
   test('reading sends and prepares nothing, and says from which state to which', async () => {
-    const host = app();
+    const host = app({ facts: { delivery: 'in_development' } });
     const view = await host.run('read');
     assert.deepEqual(view.can.map(({ way, from, to }) => [way, from, to]), [['pause', 'In Progress', 'Blocked'], ['cancel', 'In Progress', 'Dropped']]);
     assert.deepEqual([host.log.prepared, host.log.sent, host.lines], [[], [], []]);
@@ -253,6 +275,31 @@ describe('the panel, on the computer', () => {
     assert.equal((await host.run('send')).outcome, 'stale');
     assert.deepEqual([(await host.run('send')).outcome, host.log.sent], ['stale', []]);
   });
+  test('what became impossible between the page and the press is not sent, and nothing is noted', async () => {
+    const changes = { 'the agents began': { run: { phase: 'code', waiting: 0 } }, 'it was merged': { delivery: 'merged' }, 'nobody knows any more': { delivery: null }, 'a fact cannot be read': { unread: ['delivery'] }, 'a withdrawal waits': { approvals: [{ ...YES, written: false }] } };
+    for (const [name, change] of Object.entries(changes)) {
+      const facts = { delivery: 'in_development' };
+      const host = app({ facts });
+      await host.run('prepare', { way: 'cancel', reason: 'Nobody needs it' });
+      Object.assign(facts, change);
+      assert.deepEqual([await host.run('send'), host.log.sent, host.lines], [{ outcome: 'stale' }, [], []], name);
+    }
+  });
+  test('a state that is matched to something else by now is not written', async () => {
+    const stepStates = { ...STATES };
+    const host = app({ stepStates });
+    await host.run('prepare', REASON);
+    stepStates.stopped = 'Waiting';
+    assert.deepEqual([(await host.run('send')).outcome, host.log.sent], ['stale', []]);
+  });
+  test('a comment that was left behind is not written when it was given up in the meantime', async () => {
+    const host = app({ results: { comment: { outcome: 'cancelled' } } });
+    await host.run('prepare', REASON);
+    await host.run('send');
+    await host.run('prepare', { way: 'rest' });
+    await host.run('leave');
+    assert.deepEqual([(await host.run('send')).outcome, host.log.sent], ['stale', ['state', 'comment']]);
+  });
   test('a way that is not there now is refused, whatever the window asks', async () => {
     await assert.rejects(app({ task: taskOf({ state: 'Done' }) }).run('prepare', REASON), /unexpected/);
     await assert.rejects(app().run('prepare', { way: 'rest' }), /unexpected/);
@@ -262,7 +309,7 @@ describe('the panel, on the computer', () => {
     assert.deepEqual(await host.run('prepare', REASON), { state: 'refused', reason: 'changed', detail: 'changed-by-another' });
   });
   test('a way without a state of its own is not offered, and says why', async () => {
-    const view = await app({ stepStates: { ...STATES, stopped: 'In Progress' } }).run('read');
+    const view = await app({ facts: { delivery: 'in_development' }, stepStates: { ...STATES, stopped: 'In Progress' } }).run('read');
     assert.deepEqual([view.can.map(({ way }) => way), view.cannot.find(({ way }) => way === 'pause')], [['cancel'], { way: 'pause', why: 'shared' }]);
   });
   test('the states of a project on Jira say nothing of a task of GitHub, even when they have the same names', async () => {
@@ -270,7 +317,7 @@ describe('the panel, on the computer', () => {
     const view = await app({ file }).run('read');
     assert.deepEqual([view.unsure, view.can, view.cannot], ['not-known', [], []]);
     // The analysis says how far it is, so there are ways, and none that writes a state of the other platform.
-    const placed = await app({ file, facts: { analysis } }).run('read');
+    const placed = await app({ file, facts: { analysis, delivery: 'in_development' } }).run('read');
     assert.deepEqual([placed.unsure, placed.can, placed.cannot.filter(({ why }) => why === 'no-map').map(({ way }) => way)], [null, [], ['pause', 'cancel']]);
   });
   test('a history that was lost is read, and where the task was is then not recorded', async () => {
