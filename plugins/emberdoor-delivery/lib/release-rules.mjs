@@ -17,6 +17,7 @@
  * (lib/decisions.mjs says whose word counts). A no closes from the cut to the deployment in production,
  * whenever it was given and whoever gave it, so every rule asks for it first: in the same second, it wins.
  */
+import { evidenceOfWriters } from './authors.mjs';
 import { opens } from './decisions.mjs';
 import { failed, firstOf, goodSince, lastOf, outcomeOf, passed, sameDigests } from './facts.mjs';
 import { kindsIn } from './tenant.mjs';
@@ -93,7 +94,9 @@ function promoted(r, c, asked = null) {
   const rule = ['promotion', { ref: p.ref ?? r.ref, at: p.at ?? c.enteredAt, status: 'pass' }];
   // A hotfix went past an environment: the record names it, and the running release that it starts from.
   const skipped = (p.skipped ?? []).map((s) => ['skipped', s]);
-  return asked ? step('awaiting_approval', asked, rule, ...skipped) : step('awaiting_approval', rule, ...skipped);
+  // Who wrote it is said before anybody approves, so that a report can tell whether an author did.
+  const more = [...skipped, ...evidenceOfWriters(p.writers ?? [])];
+  return asked ? step('awaiting_approval', asked, rule, ...more) : step('awaiting_approval', rule, ...more);
 }
 
 const testsOf = (list) => list.map((t) => ['test', t]);

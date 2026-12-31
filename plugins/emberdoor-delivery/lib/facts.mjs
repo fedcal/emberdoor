@@ -16,11 +16,14 @@
  *
  * task = { id, project, items[], branches[], changes[], candidates[], tests[], deployments[], observations[] }
  *   items        { state, assignee: account|null }         state is one of ITEM_STATES, or `unmapped`
- *   changes      { heads: [{ commit, at }], bases: [{ tree, at }], merged: { commit, at }|null, closed: { at }|null }
+ *   changes      { authors?: [{ commit, by: account|null, at }], heads: [{ commit, at }], bases: [{ tree, at }], merged: { commit, at }|null, closed: { at }|null }
  *                `merged.commit`: the commit whose difference from its first parent is the whole change. After a
  *                merge that puts several commits on the branch without one of its own, git compares only that one
  *                `bases`: the source tree the merge would give, each time it changed, so also when another
  *                change was merged first: only this shows that a test of one change ran on the other as well
+ *                `authors`: who wrote each commit of the change, by the account that the platform finds for it, and null where
+ *                it finds none; `at` is when the commit was pushed. A commit that only brings the default branch in is left out.
+ *                Without the list nobody knows who wrote it
  *   candidates   { commit, tree, digests }
  *   tests        { kind, status, ran, skipped, commit, tree?, environment?, digests? }
  *                `kind` is the project's own name; with an `environment` it ran against what is deployed
@@ -95,6 +98,7 @@ const SHAPES = {
     items: listOf(fact({ state: oneOf(...ITEM_STATES, 'unmapped'), assignee: maybe(account) })),
     branches: listOf(fact({})),
     changes: listOf(fact({
+      authors: maybe(listOf(shape({ commit: COMMIT, by: maybe(account), at: TIME }))),
       heads: listOf(shape({ commit: COMMIT, at: TIME })), bases: listOf(shape({ tree: COMMIT, at: TIME })),
       merged: maybe(shape({ commit: COMMIT, at: TIME })), closed: maybe(shape({ at: TIME })),
     })),

@@ -16,7 +16,9 @@ import { entries, counting } from './history.mjs';
 import { isItemKey, isReleaseId, itemIn } from './ids.mjs';
 import { firstReason, judgeRelease, judgeTask, verdictOf } from './promotion.mjs';
 import { reconcile } from './reconcile.mjs';
-import { opens } from './decisions.mjs';
+import { writersOf } from './authors.mjs';
+import { isByAuthor, opens } from './decisions.mjs';
+import { registryPart } from './registry.mjs';
 import { lastOf } from './facts.mjs';
 import { publishedList } from './publish.mjs';
 import { clean } from './text.mjs';
@@ -32,32 +34,27 @@ const APPROVED = ['deploying', 'verifying', 'live'];
 const end = (base, verdict, reason, more = {}) => ({ ...REPORT, ...base, ...more, verdict, exitCode: EXIT[verdict], reason });
 const cutAt = (steps) => entries(counting(steps)).findLast((s) => s.to === 'cut')?.at ?? '';
 
-const keyOf = (account) => `${account.provider} ${account.accountId}`;
-const authorsOf = (tasks) => new Set([...tasks.values()].map((t) => lastOf(t?.items ?? [], (i) => i.assignee)?.assignee).filter(Boolean).map(keyOf));
-/** Why nobody can say that the approver is somebody else than an author: the tracker was not read, or names nobody for an item. */
-const AUTHORS_NOT_READ = 'who had the items was not read or is not known, so nobody can say whether an author approved';
-const authorsUnread = (tasks) => [...tasks.values()].some((t) => !t?.items?.some((i) => i.assignee));
+const assigneesOf = (tasks) => [...tasks.values()].map((t) => lastOf(t?.items ?? [], (i) => i.assignee)?.assignee ?? null);
+const AUTHOR_NOT_KNOWN = 'who wrote every change is not known, so nobody can say whether an author approved';
 /** Who approved production, and what stood behind it. `manual`: no platform held anything, so nobody approved. */
 function approvalOf(release, environment, state, tasks) {
   if (environment.approval !== 'platform') return { kind: 'manual', byAuthor: false, state: 'not-enforced', by: null, at: null };
   const yes = lastOf(release.decisions, (d) => d.environment === environment.id && d.kind === 'approved' && d.enforcement === 'enforced' && opens(d, environment));
   const approved = APPROVED.includes(state) && yes;
-  const authors = authorsOf(tasks);
-  return { kind: 'enforced', byAuthor: Boolean(approved && authors.has(keyOf(yes.by))), state: approved ? 'approved' : state === 'approval_expired' ? 'expired' : 'pending', by: approved ? yes.by : null, at: approved ? yes.at : null };
+  return { kind: 'enforced', byAuthor: approved ? isByAuthor(yes.by, { writers: writersOf(tasks).map((w) => w.account), assignees: assigneesOf(tasks) }) : false, state: approved ? 'approved' : state === 'approval_expired' ? 'expired' : 'pending', by: approved ? yes.by : null, at: approved ? yes.at : null };
 }
 
 /** The answer as promotion.v1: what was asked, what was read, and what each check gave. */
-const documentOf = ({ tenant, now, to, about, digests, source, tasks, checks, approval, verdict }) => ({
+const documentOf = ({ tenant, now, to, about, digests, source, tasks, checks, provenance, approval, verdict }) => ({
   schema: 'promotion.v1', tenant: tenant.tenant, ...about, to, source, components: digests.map(({ component, digest }) => ({ id: component, digest })),
-  // No attestation is read by this version, and the answer says so.
-  tasks, checks, provenance: 'not-checked', approval, verdict, checkedAt: now,
+  tasks, checks, provenance, approval, verdict, checkedAt: now,
 });
 
 /** Production is open only in the states that a platform's approval leads to. */
-function productionVerdict(verdict, state, approval, { beforeApproval, unread }) {
+function productionVerdict(verdict, state, approval, beforeApproval) {
   if (ENDED.includes(state)) return ['refused', `the release is ${state}`];
   if (verdict !== 'allowed') return [verdict, null];
-  if (approval.state === 'approved') return ['allowed', approval.byAuthor ? 'approved by the author: this is no independent approval' : unread ? AUTHORS_NOT_READ : null];
+  if (approval.state === 'approved') return ['allowed', approval.byAuthor ? 'approved by the author: this is no independent approval' : approval.byAuthor === null ? AUTHOR_NOT_KNOWN : null];
   const asked = ['accepted', 'awaiting_approval'].includes(state);
   if (beforeApproval && asked) return ['allowed', approval.kind === 'manual' ? 'evidence complete, approval not enforced: no platform holds this environment' : 'evidence complete, a person still has to approve'];
   return ['waits', approval.kind === 'manual' ? 'evidence complete, approval not enforced: a person deploys by hand, and nothing here says yes for them' : `it waits: the release is ${state}, and nobody has approved it on the platform`];
@@ -65,7 +62,10 @@ function productionVerdict(verdict, state, approval, { beforeApproval, unread })
 
 const backOf = ({ possible, rehearsal }) => ({ possible, rehearsal });
 const CANNOT = 'cannot be rolled back';
-function judgedRelease({ tenant, proofs, now, ledger }, result, { name, commit, beforeApproval }) {
+/** The registry is asked now, for this answer: no step of the record says that a digest is still there. */
+const fromRegistry = ({ adapter, tenant, proofs, ledger }, { digests, tree }) => registryPart({ adapter, tenant, digests, tree, treeOf: proofs.candidates(ledger).treeOf });
+
+async function judgedRelease({ tenant, proofs, now, ledger, adapter }, result, { name, commit, beforeApproval }) {
   const to = tenant.environments.find((e) => e.id === name) ?? null;
   const { facts: release, steps } = result;
   const state = counting(steps).at(-1)?.to ?? null;
@@ -73,26 +73,29 @@ function judgedRelease({ tenant, proofs, now, ledger }, result, { name, commit, 
   const candidates = proofs.candidates(ledger);
   const same = commit && commit !== release.commit ? [{ id: 'asked-commit', status: 'fail', reason: 'the pipeline runs on another commit than the one of this release', ref: null }] : [];
   const path = proofs.hotfix(ledger, tenant, release, now);
-  const extra = [...proofs.clock(ledger, release), ...path.checks, ...proofs.extra(tenant, to, now, ledger)];
+  const registry = await fromRegistry({ adapter, tenant, proofs, ledger }, release);
+  const extra = [...registry.checks, ...proofs.clock(ledger, release), ...path.checks, ...proofs.extra(tenant, to, now, ledger)];
   const checks = [...same, ...judgeRelease({ tenant, to, name: clean(name), release, tasks, candidates, at: now, cutAt: cutAt(steps), skipDevelopment: path.hotfix, extra })];
   const found = verdictOf(checks);
   const approval = to?.role === 'production' ? approvalOf(release, to, state, tasks) : null;
-  const [verdict, why] = approval ? productionVerdict(found, state, approval, { beforeApproval, unread: authorsUnread(tasks) }) : ENDED.includes(state) ? ['refused', `the release is ${state}`] : [found, null];
-  const promotion = documentOf({ tenant, now, to: name, about: { release: release.id }, digests: release.digests, source: { commit: release.commit, tree: release.tree }, tasks: release.items, checks, approval, verdict });
+  const [verdict, why] = approval ? productionVerdict(found, state, approval, beforeApproval) : ENDED.includes(state) ? ['refused', `the release is ${state}`] : [found, null];
+  const promotion = documentOf({ tenant, now, to: name, about: { release: release.id }, digests: release.digests, source: { commit: release.commit, tree: release.tree }, tasks: release.items, checks, provenance: registry.provenance, approval, verdict });
   // What runs there now, as the platform says it: null for a component that nobody saw there.
   const present = lastOf(release.observations, (o) => o.environment === name && o.at < now)?.digests ?? (to?.role === 'production' ? release.previous : null) ?? [];
   const changes = release.digests.map(({ component, digest }) => ({ id: component, present: present.find((p) => p.component === component)?.digest ?? null, next: digest }));
   return { verdict, reason: why ?? firstReason(checks), state, promotion, changes, rollback: to?.role === 'production' ? backOf(proofs.wayBack(tenant, to, now, ledger)) : null };
 }
 
-function judgedTask({ tenant, proofs, now, ledger }, result, { name, commit }) {
+async function judgedTask({ tenant, proofs, now, ledger, adapter }, result, { name, commit }) {
   const to = tenant.environments.find((e) => e.id === name) ?? null;
   const checks = judgeTask({ tenant, to, name: clean(name), task: result.facts, commit, candidates: proofs.candidates(ledger), at: now });
   if (to) checks.push(...proofs.extra(tenant, to, now, ledger));
   if (to && to.role !== 'development') checks.push({ id: 'role', status: 'fail', reason: `only a release goes to ${to.id}: one task goes to development`, ref: null });
   const candidate = result.facts.candidates.find((c) => c.commit === commit);
+  const registry = await fromRegistry({ adapter, tenant, proofs, ledger }, candidate ?? { digests: [] });
+  checks.push(...registry.checks);
   const verdict = verdictOf(checks);
-  const promotion = documentOf({ tenant, now, to: name, about: { task: result.id }, digests: candidate?.digests ?? [], source: { commit, tree: candidate?.tree ?? null }, tasks: [result.id], checks, approval: null, verdict });
+  const promotion = documentOf({ tenant, now, to: name, about: { task: result.id }, digests: candidate?.digests ?? [], source: { commit, tree: candidate?.tree ?? null }, tasks: [result.id], checks, provenance: registry.provenance, approval: null, verdict });
   return { verdict, reason: firstReason(checks), state: counting(result.steps).at(-1)?.to ?? null, promotion };
 }
 
@@ -121,11 +124,16 @@ export async function promote(ctx, options) {
   // The platform answered, and does not have what a step of the record says: a hand can have written that step. Whether the
   // platform once had it, `reconcile` cannot tell, and says so with a 2. Nothing is promoted on such a record either way.
   if (own?.outcome === 'could-not-measure' && own.unconfirmed.length && !own.unread && result?.facts) return end({ ...base, state: own.state ?? null }, 'refused', `the record holds a step that nothing confirms: ${own.reason}`);
-  const j = release ? judgedRelease(seen, result, { name, commit: options.commit, beforeApproval: options['before-approval'] }) : judgedTask(seen, result, { name, commit: options.commit });
+  const j = release ? await judgedRelease(seen, result, { name, commit: options.commit, beforeApproval: options['before-approval'] }) : await judgedTask(seen, result, { name, commit: options.commit });
   const unread = j.verdict === 'allowed' && own.outcome !== 'ok';
   return end(base, unread ? 'could-not-measure' : j.verdict, unread ? own.reason ?? r.reason : j.reason, { state: j.state, changes: j.changes ?? null, rollback: j.rollback ?? null, promotion: unread ? { ...j.promotion, verdict: 'could-not-measure' } : j.promotion });
 }
 
+const PROVENANCE = {
+  verified: 'verified: the attestation of each build names this source tree',
+  unavailable: 'unavailable: the platform offers no attestation here, so whoever can change the build can publish other digests. Ask for a review of the build files',
+  'not-checked': 'not checked',
+};
 const MARK = { pass: 'yes', fail: 'NO', 'could-not-measure': 'not measured' };
 const WORDS = { allowed: 'Allowed', refused: 'Refused', waits: 'Not yet', 'could-not-measure': 'Could not measure: this is not a yes' };
 /** What a person sees on the platform just before the approval (REQ-DELIV-063): the same answer, as a list that cannot carry markup, a mention or a secret. */
@@ -144,7 +152,8 @@ function sentences(r) {
     ...(r.subject ? [`${r.subject.kind} ${clean(r.subject.id)} to ${clean(r.to)}${r.state ? `: ${r.state} in the record` : ''}`] : []),
     ...(p ? [`  built from commit ${clean(p.source.commit)}`, ...p.components.map((c) => `  ${clean(c.id)}  ${c.digest}`),
       ...p.checks.map((c) => `  ${MARK[c.status].padEnd(14)}${clean(c.id)}${c.reason ? `: ${clean(c.reason, 300)}` : ''}${c.ref ? ` (${clean(c.ref)})` : ''}`)] : []),
-    ...(p?.approval ? [`  approval      ${p.approval.kind}, ${p.approval.state}${p.approval.by ? ` by ${clean(p.approval.by.provider)} ${clean(p.approval.by.accountId)} at ${p.approval.at}${p.approval.byAuthor ? ' (approved by the author)' : ''}` : ''}`] : []),
+    ...(p ? [`  provenance    ${PROVENANCE[p.provenance]}`] : []),
+    ...(p?.approval ? [`  approval      ${p.approval.kind}, ${p.approval.state}${p.approval.by ? ` by ${clean(p.approval.by.provider)} ${clean(p.approval.by.accountId)} at ${p.approval.at}${p.approval.byAuthor ? ' (approved by the author)' : p.approval.byAuthor === null ? ' (whether that is the author is not known)' : ''}` : ''}`] : []),
     `${WORDS[r.verdict]}${r.reason ? `: ${clean(r.reason, 400)}` : ''} (exit ${r.exitCode})`,
   ].join('\n');
 }

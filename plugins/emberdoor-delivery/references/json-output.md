@@ -44,6 +44,7 @@ again for each field. For these commands decide on `verdict`, `exitCode` and the
 | `capabilities[]` | object | one part of the delivery, below |
 | `notCheckable[]` | string | ids of the parts that no program checked. Show them: a person has to look |
 | `ignored[]` | string | keys that are in the file and that this version does nothing with |
+| `ignoredLayers[]` | `{ layer, keys }` | delivery keys in a personal configuration, `local` or `global`. They do nothing: only the file that the project shares counts. `keys` is null when that file could not be read. They change no exit code |
 | `costs[]` | `{ id, what, note, page }` | what costs money, on whose account. `note` is a message. `page` may be null |
 | `planFacts[]` | `{ id, statement, source, readOn }` | what a vendor's plan offers, where that was read and when |
 | `notRead` | message or null | why an online check read nothing at all. With it the verdict is never `complete`. Null offline |
@@ -160,7 +161,7 @@ this clone has not: say so, because nothing is known about their files.
 | `items[]` | string | releases only: the keys it carries |
 | `enforcement` | `enforced`, `stated`, `manual`, null | releases only: the weakest word it rests on. Show it beside the state: `accepted` and `live` alone say too much. `enforced`: a platform held the job until a person answered. `stated`: a person said so. `manual`: done by hand. null: nobody said yes yet |
 | `cannotPromote` | `stated-acceptance` or null | releases only: why the release will not reach production on the acceptance it has. `stated-acceptance`: a person only stated it, and that does not open production. Null does not mean that it can be promoted |
-| `decisions[]` | `{ environment, decision, enforcement, account, listed, byAuthor }` | releases only: each word the record rests on. `decision` is `accepted`, `approved`, `deployed` (by hand), `rejected`, `expired` and the like. `account` is `{ provider, accountId }` or null. `listed` is false for an account that is not among the approvers of the delivery file, null when no account is known. `byAuthor` is true when a yes came from the person that a task of the release was assigned to last: say "approved by the author", and never "independent approval". It is null when the record does not say who had each task: then say that it is not known. It is null too for a word that is no yes, or without an account |
+| `decisions[]` | `{ environment, decision, enforcement, account, listed, byAuthor }` | releases only: each word the record rests on. `decision` is `accepted`, `approved`, `deployed` (by hand), `rejected`, `expired` and the like. `account` is `{ provider, accountId }` or null. `listed` is false for an account that is not among the approvers of the delivery file, null when no account is known. `byAuthor` is true when a yes came from a person who wrote a commit of the release, or had one of its tasks last: say "approved by the author", and never "independent approval". It is null when the record does not name an account of the same platform for every commit: then say that it is not known. It is null too for a word that is no yes, or without an account |
 
 ## `why`
 
@@ -266,9 +267,12 @@ With `--before-approval`, `allowed` means only that the evidence is complete. Sa
 With `--page` the text is a list for the page of a run: a line with what looks like a credential is left out, nobody is mentioned, and markup is shown as text.
 With `--read-only` nothing is written, neither the record nor a check: for the job that holds the secrets of an environment.
 `promotion.approval.state` is the only place that says it. With `kind: manual` nobody approved on a platform. A receipt that passes says in its `reason` that no
-platform confirms it: show that sentence. `provenance` is always `not-checked` in this version.
-`promotion.approval.byAuthor` is true when the person who approved is the one a task of the release was assigned to last: say "approved by the author", and never
-"independent approval".
+platform confirms it: show that sentence. `promotion.provenance` is `verified` only when the attestation of every component names this source tree. `unavailable` means that the platform offers none here:
+say it, and never "verified". `not-checked` means that nobody could look, or that one of them did not pass. The checks `registry:<component>` and
+`provenance:<component>` say which. The registry is asked every time, and the record never answers for it.
+The check `once-production` is there only when an environment that was production in an earlier delivery file has another role now. It refuses the promotion.
+`promotion.approval.byAuthor` is true when the person who approved wrote a commit of the release, or had one of its tasks last: say "approved by the author", and
+never "independent approval". It is null when somebody approved and who wrote every change is not known: say that. It is false while nobody approved.
 
 ## `hotfix`
 

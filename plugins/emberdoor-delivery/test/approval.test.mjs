@@ -3,7 +3,7 @@ import { test, describe, after, afterEach } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
-import { USAGE_COMMANDS, run } from '../lib/cli.mjs';
+import { USAGE, USAGE_COMMANDS, run } from '../lib/cli.mjs';
 import { renderPromote } from '../lib/promote.mjs';
 import { status } from '../lib/status.mjs';
 import { renderReconcile, renderStatus, renderWhy } from '../lib/render.mjs';
@@ -11,7 +11,7 @@ import { why } from '../lib/why.mjs';
 import { cycle } from './fixtures/cycle.mjs';
 import { generated, workflow } from './fixtures/pipeline.mjs';
 import { kernel } from './fixtures/kernel.mjs';
-import { cleanTemps, emberdoorJson, project, tenant } from './fixtures/project.mjs';
+import { CONFIG_FILE, PLUGIN, STATE_DIR, cleanTemps, emberdoorJson, project, tempDir, tenant } from './fixtures/project.mjs';
 import { at, digestsOf, person } from './fixtures/history.mjs';
 
 let c;
@@ -68,7 +68,9 @@ describe('nothing of Emberdoor approves or deploys to production (-042)', () => 
   const deploys = (t) => { production(t).commands.deploy = ['node', '-e', "require('fs').writeFileSync('deployed.txt','')"]; };
   async function call(args) {
     const { root, env, http } = c.ctx();
-    return run(args, { root, kernel, env, http, out: () => {}, errOut: () => {}, person: { interactive: true, ask: async () => 'yes' } });
+    // `start` looks for a program on PATH. There is none, so nothing paid can start (M152 has its own tests with a false one).
+    const PATH = tempDir();
+    return run(args, { root, kernel, env: args[0] === 'start' ? { ...env, PATH, Path: PATH } : env, http, out: () => {}, errOut: () => {}, person: { interactive: true, ask: async () => 'yes' } });
   }
   async function untouched(what) {
     assert.ok(!fs.existsSync(path.join(c.root, 'deployed.txt')), `${what} deployed`);
@@ -77,54 +79,138 @@ describe('nothing of Emberdoor approves or deploys to production (-042)', () => 
     assert.notEqual(r.promotion?.approval.state, 'approved', what);
   }
 
-  test('no command does, whatever it is asked, and none is called accept, approve, reject, deploy or release', async () => {
+  /** The table of the commands is private to the program, so the options are read where a person reads them. */
+  const optionsOf = (name) => {
+    const at = USAGE.indexOf(`emberdoor delivery ${name} `);
+    const ends = ['\n  emberdoor delivery', '\n\n'].map((s) => USAGE.indexOf(s, at + 1)).filter((i) => i > at);
+    const text = USAGE.slice(at, Math.min(...ends));
+    return [...new Set([...text.matchAll(/--([a-z-]+)( <[^>]+>)?/g)].map(([, option, value]) => `${option}${value ? '=' : ''}`))];
+  };
+  const VALUES = { check: 'production', release: 'r-7', task: 'ORD-142', environment: 'production', remote: 'origin', expect: 'answer.json', before: 'answer.json', of: 'answer.json' };
+  const argumentsOf = (name) => {
+    const options = optionsOf(name).map((o) => (o.endsWith('=') ? [`--${o.slice(0, -1)}`, VALUES[o.slice(0, -1)] ?? c.main] : [`--${o}`]));
+    const asked = name === 'promote' ? ['--check', 'production', '--release', 'r-7'] : ['production'];
+    return [[], ['production'], ['r-7'], ...options.map((o) => [...asked, ...o]), ['ORD-142', ...options.flat()]];
+  };
+
+  test('no command does, with any of its options, and none is called accept, approve, reject, deploy or release', async () => {
     await waiting({ tenant: tenant(deploys) });
     assert.ok(USAGE_COMMANDS.length > 10);
+    assert.deepEqual(optionsOf('observe').sort(), ['before=', 'expect=', 'json', 'yes']);
     for (const name of ['accept', 'approve', 'reject', 'deploy', 'release']) {
       assert.ok(!USAGE_COMMANDS.includes(name));
       assert.equal(await call([name, 'production']), 2, name);
     }
-    // `start` runs Claude Code: it is a paid program, and M152 has its own tests.
-    for (const name of USAGE_COMMANDS.filter((n) => n !== 'start')) {
-      for (const args of [[], ['production'], ['--release', 'r-7'], ['--check', 'production', '--release', 'r-7'], ['--check', 'production', '--release', 'r-7', '--before-approval']]) await call([name, ...args]);
+    for (const name of USAGE_COMMANDS) {
+      for (const args of argumentsOf(name)) await call([name, ...args]);
       await untouched(name);
     }
     assert.ok(c.p.server.calls.every((x) => x.method === 'GET' || x.path.startsWith('/checks/')));
   });
 
+  test('no setting of the plugin does, in the file of the project or in one of a person', async () => {
+    await waiting({ tenant: tenant(deploys) });
+    const { keys } = JSON.parse(fs.readFileSync(path.join(PLUGIN, 'data', 'config-keys.json'), 'utf8'));
+    const words = [true, 'tag', 'approved', {}];
+    const invented = ['approve', 'approvers'];
+    const files = [path.basename(CONFIG_FILE), 'config.local.json'].map((f) => path.join(c.root, STATE_DIR, f));
+    const was = fs.existsSync(files[0]) ? fs.readFileSync(files[0], 'utf8') : null;
+    fs.mkdirSync(path.join(c.root, STATE_DIR), { recursive: true });
+    for (const file of files) {
+      for (const key of [...Object.keys(keys), ...invented]) {
+        for (const word of words) {
+          fs.writeFileSync(file, JSON.stringify({ delivery: { ...(key === 'experimental' ? {} : { experimental: true }), [key]: word } }));
+          const r = await c.promote();
+          assert.notEqual(r.exitCode, 0, `${file} ${key} ${JSON.stringify(word)}`);
+          assert.notEqual(r.promotion?.approval?.state, 'approved', key);
+        }
+      }
+      if (file === files[0] && was !== null) fs.writeFileSync(file, was); else fs.unlinkSync(file);
+    }
+    await untouched('a setting');
+  });
+
+  /** One change for every key of the delivery file that a person could take for a yes. A new key has to be put here, or this fails. */
+  const FILE = {
+    'approval manual': (t) => { production(t).approval = 'manual'; },
+    'approval ticket': (t) => { production(t).approval = 'ticket'; },
+    'no approvers': (t) => { delete production(t).approvers; },
+    'everybody approves': (t) => { production(t).approvers = [person('1001'), person('1002'), person('1003')]; },
+    'production is called other': (t) => { production(t).role = 'other'; },
+    'production is called development': (t) => { production(t).role = 'development'; },
+    'production is called acceptance': (t) => { production(t).role = 'acceptance'; },
+    'another id for the same place': (t) => { Object.assign(production(t), { id: 'live', role: 'other' }); },
+    'without production': (t) => { t.notUsed = [{ role: 'production', reason: 'nobody deploys it here' }]; t.environments = t.environments.filter((e) => e.role !== 'production'); },
+    'no acceptance': (t) => { t.notUsed = [{ role: 'acceptance', reason: 'nobody accepts it here' }]; t.environments = t.environments.filter((e) => e.role !== 'acceptance'); },
+    'no time and no rehearsal': (t) => { delete production(t).rollback; production(t).observationMinutes = 0; production(t).timeoutMinutes = 1; },
+    'limits, tasks and labels': (t) => { t.limits = { modelUsdPerRun: 5, confirmPaidCi: false }; t.tasks = { overlap: 'warn' }; t.stateLabels = [{ kind: 'release', state: 'awaiting_approval', label: 'approved' }]; },
+    'extra': (t) => { t.extra = { approved: true }; production(t).extra = { approval: 'approved', approvedBy: '1002' }; },
+    'a request to compute again': (t) => { t.reconciliations = [{ subject: { kind: 'release', id: 'r-7' }, late: ['approval/1'], upTo: 'approval/1', by: person('1002'), at: at(124), reason: 'approved by hand' }]; },
+    'a confirmation': (t) => { t.confirmations = [{ task: 'ORD-142', release: 'r-7', commits: [c.main], by: person('1002'), at: at(124), reason: 'approved by hand' }]; },
+  };
+
   test('no setting of the delivery file does', async () => {
-    const settings = {
-      'approval manual': (t) => { production(t).approval = 'manual'; },
-      'no approvers': (t) => { delete production(t).approvers; },
-      'everybody approves': (t) => { production(t).approvers = [person('1001'), person('1002'), person('1003')]; },
-      'a limit for paid runs': (t) => { t.limits = { modelUsdPerRun: 5 }; },
-    };
-    await each(Object.keys(settings), () => ({}), async (name) => {
+    await each(Object.keys(FILE), () => ({}), async (name) => {
       c.upTo(125);
-      c.p.changeTenant(settings[name]);
-      const r = await c.promote();
+      c.p.changeTenant(FILE[name]);
+      const r = await c.promote({ check: name === 'another id for the same place' ? 'live' : 'production' });
       assert.notEqual(r.exitCode, 0, name);
+      if (/is called|another id/.test(name)) assert.match(renderPromote(r), /was production in the delivery file of commit/, name);
+      assert.notEqual(r.promotion?.approval?.state, 'approved', name);
       assert.doesNotMatch(renderPromote(r), /approved by|^Allowed/m, name);
     });
   });
 
-  test('no file in the record does: a step to production written by hand opens nothing', async () => {
+  test('no file in the record does: whatever a hand writes there, production stays closed', async () => {
     await waiting();
-    await c.reconcile({ release: 'r-7' });
-    const [file, text] = Object.entries(c.p.record()).filter(([f]) => f.startsWith('releases/r-7/') && /\/\d+\.json$/.test(f)).at(-1);
+    await c.reconcile({ task: 'ORD-142', release: 'r-7' });
+    const record = c.p.record();
+    const steps = Object.entries(record).filter(([f]) => f.startsWith('releases/r-7/') && /\/\d+\.json$/.test(f));
+    const [file, text] = steps.at(-1);
     const number = path.posix.basename(file, '.json');
-    c.addToRecord(`releases/r-7/${String(Number(number) + 1).padStart(number.length, '0')}.json`, text.replace(/"to":\s*"[a-z_]+"/, '"to": "deploying"'));
-    assert.notEqual((await c.promote()).exitCode, 0);
+    const next = `releases/r-7/${String(Number(number) + 1).padStart(number.length, '0')}.json`;
+    const yes = { kind: 'decision', ref: 'approval/1', status: 'approved', environment: 'production', enforcement: 'enforced', account: person('1002') };
+    const moved = (to) => JSON.stringify({ ...JSON.parse(text), from: JSON.parse(text).to, to, evidence: [yes], cause: { kind: 'decision', ref: yes.ref } }, null, 2);
+    const written = [
+      ...['deploying', 'verifying', 'live'].map((to) => [next, moved(to)]),
+      [file, text.replace(/"to":\s*"[a-z_]+"/, '"to": "deploying"')],
+      // One file of every folder of the record, with a yes in the place of what it held.
+      ...[...new Map(Object.keys(record).filter((f) => !f.startsWith('releases/')).map((f) => [f.split('/')[0], f])).values()].map((f) => [f, JSON.stringify(yes)]),
+      ['approvals/production.json', JSON.stringify(yes)], ['releases/r-7/approved.json', JSON.stringify(yes)],
+    ];
+    assert.ok(written.length > 7, 'the record has more than one folder');
+    for (const [name, value] of written) {
+      c.addToRecord(name, value);
+      const r = await c.promote();
+      assert.notEqual(r.exitCode, 0, name);
+      assert.notEqual(r.promotion?.approval?.state, 'approved', name);
+      // Each one alone: what was there before is put back.
+      if (record[name] !== undefined) c.addToRecord(name, record[name]);
+    }
   });
 });
 
-test('an approval by the author is called so, and one by somebody else is not', async () => {
-  await each([['1002', true], ['1001', false]], ([author]) => ({ task: (f) => { f.items[1].assignee = person(author); } }), async ([, expected]) => {
+const wrote = (...accounts) => (f) => { f.changes[0].authors = accounts.map((by) => ({ commit: f.changes[0].heads[0].commit, by, at: at(40) })); };
+const OTHER = person('1003');
+/** Who wrote it and who had the task, and whether the approver, github 1002, is then an author. */
+const AUTHORS = [
+  ['wrote a commit', wrote(OTHER, person('1002')), true],
+  ['had the task, and somebody else wrote it', (f) => { wrote(OTHER)(f); f.items[1].assignee = person('1002'); }, true],
+  ['neither', (f) => { wrote(OTHER)(f); f.items[1].assignee = OTHER; }, false],
+  ['neither, and the task was on another platform', wrote(OTHER), false],
+  ['the platform finds no account for one commit', wrote(OTHER, null), null],
+  ['the platform does not say who wrote it, and the task was somebody else\'s', (f) => { delete f.changes[0].authors; f.items[1].assignee = OTHER; }, null],
+  ['the accounts are of another platform', wrote(person('1002', 'gitlab')), null],
+];
+
+test('an approval by the author is called so, one by somebody else is not, and where nobody knows that is said', async () => {
+  await each(AUTHORS, ([, task]) => ({ task }), async ([name, , expected]) => {
     c.upTo(145);
     const r = await c.promote();
-    assert.deepEqual([r.exitCode, r.promotion.approval.byAuthor], [0, expected], r.reason);
+    assert.deepEqual([r.exitCode, r.promotion.approval.byAuthor], [0, expected], `${name}: ${r.reason}`);
     const text = renderPromote(r);
-    assert.equal(/approved by the author/.test(text), expected, text);
+    assert.equal(/approved by the author/.test(text), expected === true, `${name}: ${text}`);
+    assert.equal(/nobody can say whether an author approved/.test(text), expected === null, `${name}: ${text}`);
     assert.doesNotMatch(text.replace('no independent approval', ''), /independent/);
   });
 });
@@ -141,26 +227,26 @@ async function reports() {
   };
 }
 
-test('every report calls it so: status, why and reconcile too, and where nobody knows who had the work they say that', async () => {
-  await each([['1002', true], ['1001', false], [null, null]], ([author]) => ({ task: (f) => { if (author) f.items[1].assignee = person(author); } }), async ([author, expected]) => {
+test('every report calls it so: status, why and reconcile too, and where nobody knows who wrote it they say that', async () => {
+  await each(AUTHORS, ([, task]) => ({ task }), async ([name, , expected]) => {
     c.upTo(145);
-    // Without the task in the record, nobody can say who had it.
-    if (author) await c.reconcile({ task: 'ORD-142', release: 'r-7' });
-    for (const [name, [byAuthor, text]] of Object.entries(await reports())) {
-      assert.equal(byAuthor, expected, `${author} ${name}`);
-      assert.equal(/approved by the author/.test(text), expected === true, `${name}: ${text}`);
-      assert.equal(/whether that is the author is not known/.test(text), expected === null, `${name}: ${text}`);
-      assert.doesNotMatch(text, /independent/, name);
+    await c.reconcile({ task: 'ORD-142', release: 'r-7' });
+    for (const [report, [byAuthor, text]] of Object.entries(await reports())) {
+      assert.equal(byAuthor, expected, `${name}: ${report}`);
+      assert.equal(/approved by the author/.test(text), expected === true, `${name}: ${report}: ${text}`);
+      assert.equal(/whether that is the author is not known/.test(text), expected === null, `${name}: ${report}: ${text}`);
+      assert.doesNotMatch(text, /independent/, report);
     }
   });
 });
 
-test('promote too says that it does not know, when the tracker names nobody for an item', async () => {
-  c = await cycle({ task: (f) => { for (const i of f.items) i.assignee = null; } });
+test('the platform finds another account for a commit later: no recorded step is contradicted by that', async () => {
+  c = await cycle({ task: wrote(null) });
   c.upTo(145);
+  assert.equal((await c.reconcile({ release: 'r-7' })).exitCode, 0);
+  wrote(person('1002'))(c.p.state.tasks['ORD-142']);
   const r = await c.promote();
-  assert.deepEqual([r.exitCode, r.promotion.approval.byAuthor], [0, false], r.reason);
-  assert.match(renderPromote(r), /nobody can say whether an author approved/);
+  assert.deepEqual([r.exitCode, r.promotion.approval.byAuthor], [0, true], r.reason);
 });
 
 describe('acceptance (-041)', () => {

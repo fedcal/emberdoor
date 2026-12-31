@@ -22,6 +22,7 @@
  * nothing else: without the late facts, the whole record has to be given again, now and at every later run.
  */
 import { advance, bytesOf, confirms, evidenceOf, hashOf, linkTo, sameContent } from './advance.mjs';
+import { AUTHOR } from './authors.mjs';
 import { RECONCILED, counting, isHeld, isReconciled } from './history.mjs';
 import { datedIn, lateEvidence, releaseFacts, requestIn, without } from './late.mjs';
 import { REPLACED_BY } from './confirmations.mjs';
@@ -50,7 +51,7 @@ function referencesIn(value, found = new Set()) {
 }
 
 /** What is never gone from a platform: what Emberdoor says, what a person said, the record itself, and the items a release lists. */
-const neverGone = (kind) => ['receipt', 'promotion', 'skipped', REPLACED_BY, RECONCILED, ...(kind === 'release' ? ['item'] : [])];
+const neverGone = (kind) => ['receipt', 'promotion', 'skipped', AUTHOR, REPLACED_BY, RECONCILED, ...(kind === 'release' ? ['item'] : [])];
 
 /** The facts a step names and the platform does not give. */
 const goneFrom = ({ kind }, step, known) => [...new Set([step.cause, ...step.evidence]

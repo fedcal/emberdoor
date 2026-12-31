@@ -8,6 +8,7 @@
  *   lastAssignee(steps)                 -> account | null    who had a task last, as its recorded steps say
  *   decisionsIn(steps, tenant, stepsOf) -> [{ environment, decision, enforcement, account, listed, byAuthor }]
  *                                          stepsOf(id): the recorded steps of a task of the release
+ *   isByAuthor(account, { writers, assignees }) -> true | false | null     is it one of these? null: nobody can say that it is not
  *   askedOfNobody(state, decisions, tenant) -> [id]    the environments that need a yes and list nobody
  *   weakestOf(decisions)                -> 'enforced' | 'stated' | 'manual' | null
  *
@@ -19,6 +20,8 @@
  *
  * A no needs none of this: a rejection counts from any source (lib/release-rules.mjs).
  */
+import { AUTHOR } from './authors.mjs';
+
 const ORDER = ['enforced', 'stated', 'manual'];
 
 export const sameAccount = (a, b) => (a?.provider ?? null) === (b?.provider ?? null) && (a?.accountId ?? null) === (b?.accountId ?? null);
@@ -67,19 +70,21 @@ export const lastAssignee = (steps) => steps.flatMap((s) => s.evidence).findLast
 /** The yes of a person that somebody could take for an independent one. */
 const YES = ['accepted', 'approved', 'deployed'];
 /**
- * Whether the person of a yes is one that a task of the release was assigned to last. Null for any other word, and when the record does not
- * say who had each task: then nobody can say that the word is independent.
+ * An author is whoever wrote a commit of a change (lib/authors.mjs), and also whoever had the task last: one match is enough. A no needs
+ * more: every commit has an author that is known, with an account of the same platform as the one that said yes, because an account of a
+ * tracker cannot be compared with one of a code platform. In every other case nobody can say that the yes is independent.
  */
-function byAuthor(word, authors) {
-  if (!YES.includes(word.decision) || !word.account) return null;
-  if (authors.some((a) => a && sameAccount(a, word.account))) return true;
-  return authors.every(Boolean) ? false : null;
+export function isByAuthor(account, { writers, assignees }) {
+  if ([...writers, ...assignees].some((a) => a && sameAccount(a, account))) return true;
+  return writers.length > 0 && writers.every((w) => w?.provider === account.provider) ? false : null;
 }
 
 /** The words that the recorded steps rest on, in their order. */
 export function decisionsIn(steps, tenant, stepsOf = () => []) {
   const items = steps.flatMap((s) => s.evidence).filter((e) => e.kind === 'item').map((e) => e.ref.slice('item/'.length));
-  const authors = [...new Set(items)].map((id) => lastAssignee(stepsOf(id) ?? []));
+  const assignees = [...new Set(items)].map((id) => lastAssignee(stepsOf(id) ?? []));
+  const writers = steps.map((s) => s.evidence.filter((e) => e.kind === AUTHOR)).findLast((list) => list.length)?.map((e) => e.account ?? null) ?? [];
+  const byAuthor = ({ decision, account }) => (YES.includes(decision) && account ? isByAuthor(account, { writers, assignees }) : null);
   const at = (id) => tenant.environments.find((e) => e.id === id);
   return steps.flatMap((s) => s.evidence).filter((e) => e.enforcement).map((e) => ({
     environment: e.environment ?? null,
@@ -87,7 +92,7 @@ export function decisionsIn(steps, tenant, stepsOf = () => []) {
     enforcement: e.enforcement,
     account: e.account ?? null,
     listed: e.account ? isListed(at(e.environment), e.account) : null,
-  })).map((word) => ({ ...word, byAuthor: byAuthor(word, authors) }));
+  })).map((word) => ({ ...word, byAuthor: byAuthor(word) }));
 }
 
 /**

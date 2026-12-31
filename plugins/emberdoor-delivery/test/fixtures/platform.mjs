@@ -61,6 +61,7 @@ export function adapterFor(url) {
       readTaskRuns: (id) => task(id, ['candidates', 'tests', 'deployments', 'observations']),
       readReleaseRuns: async (id) => conclude(await whole('release.read', `/releases/${id}`), (d) => ({ status: 'ok', ...d })),
       readEnvironment: async (id) => conclude(await client.request('environment.read', `/environments/${id}`), (facts) => ({ status: 'ok', facts })),
+      readArtifact: async ({ component, name, digest }) => conclude(await client.request('artifact.read', `/artifacts/${component}/${digest}?name=${encodeURIComponent(name)}`), (artifact) => ({ status: 'ok', artifact })),
       runRef: (env) => (env.FIXTURE_RUN ? `run/${env.FIXTURE_RUN}` : null),
     }),
   };
@@ -113,6 +114,8 @@ function answerFrom(state, key) {
   if (kind === 'checks' && method === 'POST') return (call) => { state.checks[id] = JSON.parse(call.body); return { json: {} }; };
   if (kind === 'checks') return { json: state.checks[id] ?? null };
   if (kind === 'review') return state.review?.raw ?? { json: state.review ?? state.reviewed() };
+  // The registry has whatever is asked for, on a plan without attestations, until a test says something else.
+  if (kind === 'artifacts') return state.artifacts?.(id, new URL(url, 'http://x')) ?? { json: { name: new URL(url, 'http://x').searchParams.get('name'), digest: url.split('/')[3].split('?')[0], provenance: { status: 'unavailable' } } };
   if (kind === 'items') return { json: state.items[id] ?? { title: MARKERS[0], text: '', requirement: null, criteria: [], components: [] } };
   if (kind === 'environments') return state.environments[id]?.raw ?? { json: state.environments[id] ?? { id, runs: id === 'acceptance' ? [state.rehearsed()] : [] } };
   const facts = state[kind]?.[id];

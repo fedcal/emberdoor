@@ -19,6 +19,7 @@
  *   readItem(id)                   -> { status: 'ok', item: { title, text, requirement, criteria[], components[] } } | ...   optional: the brief
  *                                     of `pick`. All of it is text from outside, and none of it goes into the record
  *   readEnvironment(id)            -> { status: 'ok', facts: { id, runs } } | ...   optional: without it nothing goes to production
+ *   readArtifact({ component, kind, name, digest })  -> { status: 'ok', artifact } | ...   optional: without it `promote` allows nothing. lib/registry.mjs
  *   readCheck(commit)              -> { status: 'ok', check: { conclusion, summary } | null } | ...
  *   writeCheck(commit, check)      -> { status }
  *   readReview({ file })           -> { status: 'ok', review: { required, reviewers: [{ provider, accountId }], bypass } } | ...

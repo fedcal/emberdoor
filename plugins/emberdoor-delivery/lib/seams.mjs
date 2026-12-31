@@ -4,6 +4,7 @@
  *   receipt(candidate, { at })                       -> { status, reason, ref?, at? }   the receipt of a candidate matches it
  *   promotion(release, role, { tenant, at, cutAt })  -> { status, reason, ref?, at? }   a release may be promoted
  *                                                       and `skipped`: [{ ref, environment, status }] what a hotfix went past
+ *                                                       and `writers`: who wrote what is in it (lib/authors.mjs)
  *   times()                                          -> [time]    when what only the record holds was put there
  *
  * `status` is pass, fail or could-not-measure. Only `pass` moves anything. `reconcile` gives the real ones

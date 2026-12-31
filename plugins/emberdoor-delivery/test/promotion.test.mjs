@@ -41,7 +41,7 @@ test('a release that was tested, received, accepted and approved is allowed, wit
   assert.deepEqual([r.exitCode, r.verdict, r.state], [0, 'allowed', 'deploying'], r.reason);
   assert.deepEqual(r.promotion.components, digestsOf('r7').map((d) => ({ id: d.component, digest: d.digest })));
   assert.deepEqual(r.promotion.approval, { kind: 'enforced', byAuthor: false, state: 'approved', by: person('1002'), at: at(140) });
-  assert.equal(r.promotion.provenance, 'not-checked');
+  assert.equal(r.promotion.provenance, 'unavailable');
   const { schema, dir } = kernel.loadSchema('promotion.v1');
   assert.deepEqual(kernel.validate(schema, r.promotion, { schemaDir: dir }), []);
 });

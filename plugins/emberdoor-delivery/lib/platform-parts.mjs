@@ -16,6 +16,7 @@
  *   ci       readTaskRuns(id, changes)    { candidates, tests, deployments, observations }
  *            readReleaseRuns(id, facts)   { digests, previous, tests, deployments, observations, decisions, displaced }
  *            readEnvironment(id), runRef(env)
+ *            readArtifact({ component, kind, name, digest })   whether the registry has it: lib/registry.mjs
  *
  * `tracker` may be { status, reason }: it could not even be asked. A tracker that does not answer changes no state of a
  * task, and holds nothing else up: no condition of a promotion is in it (REQ-DELIV-023). So the answer for a task is then
@@ -62,6 +63,7 @@ export function joinParts(parts) {
     writeCheck: forge.writeCheck,
     ...(forge.readReview ? { readReview: forge.readReview } : {}),
     ...(ci.readEnvironment ? { readEnvironment: ci.readEnvironment } : {}),
+    ...(ci.readArtifact ? { readArtifact: ci.readArtifact } : {}),
     ...(ci.runRef ? { runRef: ci.runRef } : {}),
   };
 }

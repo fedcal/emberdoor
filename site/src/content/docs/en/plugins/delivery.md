@@ -102,7 +102,7 @@ An environment takes a `label` of its own, next to its `id`.
 ## Turn the cycle on
 
 The cycle is experimental: never tried on real platforms. Its rules are tested against simulated ones only. While it is off, each of its commands ends with exit code 2 and does nothing; `check` and `read` always work.
-To turn it on for a project, add this to `.emberdoor/config.json` and commit it, so that your pipeline finds it too:
+To turn it on for a project, add this to `.emberdoor/config.json` and commit it, so that your pipeline finds it too. In a personal or global configuration the key does nothing, and `check` says so:
 
 ```json
 {
@@ -325,7 +325,11 @@ Also limit who may create those tags: whoever can create one chooses the commit.
 **`observe` asks before it runs your command.** The delivery file can name a command that says which version runs in an environment. That command is in a file of the repository, so `emberdoor delivery observe` shows it and the names of the variables it gets, and runs it only if you write `yes`. In a pipeline nobody can answer: write `--yes` there, as the printed pipeline does. Without an answer the exit code is 2.
 The command gets the ordinary variables of the system, the names of the environment and of the component, and the variables that `credentials` names for that environment. If it needs another one, name it there, even if it is not a secret. This does not close it in: it runs with your account and can read your files.
 
-**When the author approves.** If the person who approved a release is the one a task of it was assigned to last, `promote`, `status`, `why` and `reconcile` say "approved by the author". If the record does not say who had each task, `status`, `why` and `reconcile` say that this is not known. Emberdoor looks at who had the task, not at who wrote the commits.
+**When the author approves.** If the person who approved a release wrote a commit of it, or had one of its tasks last, `promote`, `status`, `why` and `reconcile` say "approved by the author". They call it somebody else's approval only when the code platform gives an account for every commit. Otherwise they say that this is not known: for example when one commit has no account. Emberdoor does not refuse such an approval: whether an author may approve is a rule of your platform.
+
+**Production stays production.** Only an environment with the role `production` asks for an approval. If a commit gives that environment another role in the delivery file, `promote` refuses it and names the commit where it was production. If you really stopped using it for production, give the new environment another id and another environment of your platform.
+
+**Whether the image is still there.** `promote` asks the registry for every digest, each time. A digest that the registry does not have refuses the promotion, and one that nobody could read gives exit code 2. It also says who can vouch for the build: `verified` when the attestation of every component names this source tree, `unavailable` when your platform offers no attestation for this repository. With `unavailable`, whoever can change the build can publish another image, so ask for a review of the build files. This version has no part that reads a real registry yet.
 
 **What it holds.** Keys, commits, digests, references and account ids; no name, address or message. On a public repository the record is public.
 

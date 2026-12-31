@@ -21,6 +21,7 @@ import { nextTask } from './task-rules.mjs';
 import { nextRelease } from './release-rules.mjs';
 import { SEAMS } from './seams.mjs';
 import { REASSIGNED, counting, entries, reworkSince } from './history.mjs';
+import { AUTHOR } from './authors.mjs';
 import { sameAccount } from './decisions.mjs';
 import { kindsIn } from './tenant.mjs';
 
@@ -144,13 +145,14 @@ function canonical(value) {
 export const sameContent = (a, b) => canonical(a) === canonical(b);
 
 /** What a step says that the facts can say again. */
-const said = ({ subject, from, to, at, assignment, cause, evidence }) => ({ subject, from, to, at, assignment, cause, evidence });
+const said = ({ subject, from, to, at, assignment, cause, evidence }) => ({ subject, from, to, at, assignment, cause, evidence: evidence.filter((e) => e.kind !== AUTHOR) });
 
 /**
  * Whether `given`, the step that the facts read now give at one place of the history, is the recorded one:
  * the same move and time, and every entry of its evidence with its account, verdict and digests. A step
  * that nobody can derive again was forged, or its facts are gone from the platform. `actor` is not
- * compared: which run wrote a step is something only that run said. The delivery file that it names is
+ * compared: which run wrote a step is something only that run said. Who wrote a change is not compared either: a platform can find
+ * another account for a commit later, or none, and no state rests on it. The delivery file that it names is
  * the one the step is judged with (lib/settle.mjs).
  */
 export const confirms = (given, step) => Boolean(given) && sameContent(said(given), said(step));

@@ -16,6 +16,7 @@
  * A release needs the facts of every item it carries before the rules look at it, and the rules ask no platform: so
  * lib/plan.mjs reads them first. An item that could not be read is null, and gives could-not-measure.
  */
+import { writersOf } from './authors.mjs';
 import { createCandidates } from './candidate.mjs';
 import { clockProblem } from './clock.mjs';
 import { createLook } from './contains.mjs';
@@ -23,6 +24,7 @@ import { environmentChecks, wayBack } from './environment-runs.mjs';
 import { viewAt } from './facts.mjs';
 import { counting } from './history.mjs';
 import { hotfixPart, liveAt } from './hotfix.mjs';
+import { onceProduction } from './once-production.mjs';
 import { firstReason, judgeRelease, verdictOf } from './promotion.mjs';
 
 const STATUS = { allowed: 'pass', refused: 'fail', 'could-not-measure': 'could-not-measure' };
@@ -76,7 +78,7 @@ export function createProofs({ git, root, kernel, main, fileOf, now }) {
         const path = hotfix(ledger, tenant, release, at, fresh);
         const extra = [...(fresh ? clock(ledger, release) : []), ...path.checks, ...environmentChecks({ ...input(tenant, to, at, ledger), past: true })];
         const checks = judgeRelease({ tenant, to, name: role, release, tasks: tasksOf(release, at), candidates: own, at, cutAt, skipDevelopment: path.hotfix, extra });
-        return { status: STATUS[verdictOf(checks)], reason: firstReason(checks), ref: `promotion/${release.id}`, ...(path.hotfix ? { skipped: skippedBy(tenant, path) } : {}) };
+        return { status: STATUS[verdictOf(checks)], reason: firstReason(checks), ref: `promotion/${release.id}`, writers: writersOf(tasksOf(release, at)), ...(path.hotfix ? { skipped: skippedBy(tenant, path) } : {}) };
       },
     };
   }
@@ -84,7 +86,7 @@ export function createProofs({ git, root, kernel, main, fileOf, now }) {
     live: (id, answer) => { lives.set(id, answer); },
     hotfix, clock,
     environment: (id, answer) => { environments.set(id, answer); },
-    extra: (tenant, to, at, ledger) => environmentChecks(input(tenant, to, at, ledger)),
+    extra: (tenant, to, at, ledger) => [...onceProduction({ git, line: mainLine(), fileOf }, to), ...environmentChecks(input(tenant, to, at, ledger))],
     wayBack: (tenant, to, at, ledger) => wayBack(input(tenant, to, at, ledger)),
     runsRead: () => [...environments].flatMap(([environment, e]) => (e.runs ?? []).map((run) => ({ environment, run }))),
     read: (kind, id, facts) => { if (kind === 'task') tasks.set(id, facts); }, seams, candidates, tasksOf,

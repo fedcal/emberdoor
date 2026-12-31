@@ -33,6 +33,7 @@ export const taskFacts = (edit) => copy({
   branches: [{ at: at(10), ref: 'branch/feature/ORD-142' }],
   changes: [{
     at: at(20), ref: 'change/318', closed: null, merged: { commit: sha('merge'), at: at(80) },
+    authors: [{ commit: sha('one'), by: person('1003'), at: at(20) }, { commit: sha('two'), by: person('1003'), at: at(40) }],
     heads: [{ commit: sha('one'), at: at(20) }, { commit: sha('two'), at: at(40) }],
     bases: [{ tree: sha('tree-one'), at: at(20) }, { tree: sha('tree-two'), at: at(40) }],
   }],

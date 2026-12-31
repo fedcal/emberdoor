@@ -402,7 +402,7 @@ export async function reconcile(ctx, given = {}) {
   const w = unusableTip(first, (tip) => readRecord(record, tip, tenant, ctx.kernel).ledger)
     ?? await writeRecord({ record, tenant, fileOf: tenantAt, kernel: ctx.kernel, options, readFacts, review: createReview({ adapter: opened.adapter, tenant, file: from.file }), seamsFor: (ledger) => ctx.seams ?? proofs.seams(ledger), actor, look, touched: createTouched(git, look), now, readOnly: ctx.readOnly, runsRead: proofs.runsRead, usesLedger: (ledger) => { ledgerRead = ledger; } }, first.tip);
   const recorded = w.outcome === 'ok';
-  ctx.inspect?.({ tenant, proofs, now, ledger: w.ledger ?? w.unusable ?? EMPTY, results: w.results });
+  ctx.inspect?.({ adapter: opened.adapter, tenant, proofs, now, ledger: w.ledger ?? w.unusable ?? EMPTY, results: w.results });
   /** Who had a task: what this run computed for it, or what the record holds. */
   const stepsOf = (id) => w.results.find((r) => r.kind === 'task' && r.id === id && r.steps.length)?.steps ?? (w.ledger ?? w.unusable ?? EMPTY).subjects.task.get(id);
   const subjects = [];

@@ -102,7 +102,7 @@ Un ambiente ha una propria `label`, accanto al suo `id`.
 ## Attivare il ciclo
 
 Il ciclo è sperimentale: mai provato su piattaforme reali. Le sue regole sono provate solo su piattaforme simulate. Finché è spento, ogni suo comando termina con codice di uscita 2 e non fa nulla; `check` e `read` funzionano sempre.
-Per attivarlo in un progetto, aggiungi questo a `.emberdoor/config.json` e fai un commit, così lo trova anche la tua pipeline:
+Per attivarlo in un progetto, aggiungi questo a `.emberdoor/config.json` e fai un commit, così lo trova anche la tua pipeline. In una configurazione personale o globale la chiave non fa nulla, e `check` lo dice:
 
 ```json
 {
@@ -326,7 +326,11 @@ Limita anche chi può creare quei tag: chi ne crea uno sceglie il commit.
 **`observe` chiede prima di eseguire il tuo comando.** Il file della consegna può indicare un comando che dice quale versione gira in un ambiente. Quel comando sta in un file del repository: per questo `emberdoor delivery observe` lo mostra, con i nomi delle variabili che riceve, e lo esegue solo se scrivi `yes`. In una pipeline nessuno può rispondere: lì scrivi `--yes`, come fa la pipeline stampata. Senza risposta il codice di uscita è 2.
 Il comando riceve le variabili normali del sistema, i nomi dell'ambiente e del componente, e le variabili che `credentials` indica per quell'ambiente. Se gliene serve un'altra, indicala lì, anche se non è un segreto. Questo non lo isola: gira con il tuo account e può leggere i tuoi file.
 
-**Quando approva l'autore.** Se chi ha approvato un rilascio è la persona a cui una sua attività era assegnata per ultima, `promote`, `status`, `why` e `reconcile` dicono "approved by the author", cioè approvato dall'autore. Se il registro non dice chi aveva ogni attività, `status`, `why` e `reconcile` dicono che non si sa. Emberdoor guarda chi aveva l'attività, non chi ha scritto i commit.
+**Quando approva l'autore.** Se chi ha approvato un rilascio ha scritto un suo commit, o aveva per ultimo una sua attività, `promote`, `status`, `why` e `reconcile` dicono "approved by the author", cioè approvato dall'autore. Dicono che ha approvato un'altra persona solo quando la piattaforma del codice dà un account per ogni commit. Altrimenti dicono che non si sa: per esempio quando un commit non ha un account. Emberdoor non rifiuta questa approvazione: se un autore può approvare è una regola della tua piattaforma.
+
+**La produzione resta produzione.** Solo un ambiente con il ruolo `production` chiede un'approvazione. Se un commit dà a quell'ambiente un altro ruolo nel file della consegna, `promote` lo rifiuta e indica il commit in cui era produzione. Se davvero non lo usi più per la produzione, dai al nuovo ambiente un altro id e un altro ambiente della tua piattaforma.
+
+**Se l'immagine c'è ancora.** `promote` chiede al registro delle immagini ogni digest, ogni volta. Un digest che il registro non ha fa rifiutare la promozione, e uno che nessuno ha potuto leggere dà codice di uscita 2. Dice anche chi garantisce per la build: `verified` quando l'attestazione di ogni componente indica questo albero dei sorgenti, `unavailable` quando la tua piattaforma non offre attestazioni per questo repository. Con `unavailable`, chi può cambiare la build può pubblicare un'altra immagine: chiedi una revisione dei file della build. Questa versione non ha ancora una parte che legge un registro reale.
 
 **Che cosa contiene.** Chiavi, commit, digest, riferimenti e id di account; nessun nome, indirizzo o messaggio. Su un repository pubblico il registro è pubblico.
 
