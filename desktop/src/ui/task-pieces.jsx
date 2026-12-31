@@ -7,7 +7,7 @@ import { useState } from 'react';
 import { ActivityIndicator, Pressable, Text, View } from 'react-native';
 import { Choice, Disclosure, Field, Link } from './controls.jsx';
 import { useInterface } from './platform.mjs';
-import { Badge, Facts, List, Message } from './surfaces.jsx';
+import { Badge, Facts, Frame, List, Message } from './surfaces.jsx';
 import { Code, Heading, Mark, Words } from './text.jsx';
 import { taskStyles } from './theme/index.mjs';
 import { standsUpright } from './theme.mjs';
@@ -134,6 +134,23 @@ export function Line({ title, under, end }) {
   );
 }
 
+/**
+ * The band of the next step: its name, a sentence, and the button at the end. `why` stands beside a button that cannot be
+ * used now, under the id `${id}-why`, which the button names as its description.
+ */
+export function NextBand({ id, title, say, why, children }) {
+  const { colour, styles } = useInterface();
+  const look = taskStyles({ colour });
+  return (
+    <Frame role="region" labelledBy={id} calls>
+      <View style={[styles.row, styles.apart]}>
+        <View style={[styles.stack, styles.hair, look.lineTitle]}><Words id={id} role="heading" quiet small meaning={{ level: 2 }}>{title}</Words><Words>{say}</Words></View>
+        <View style={look.end}>{children}{why && <Words id={`${id}-why`} quiet small>{why}</Words>}</View>
+      </View>
+    </Frame>
+  );
+}
+
 /** A column needs the room of a step and a half, and the first one, which names the row, twice that. */
 export const tooNarrow = (width, columns) => standsUpright(width, (columns + 1) * 1.5);
 
@@ -256,12 +273,13 @@ export function Timeline({ id = 'timeline', items, first, earlier, none }) {
 /** A new list with the id in it or out of it. The one that was given stays as it was. */
 export const toggled = (chosen, id) => (chosen.includes(id) ? chosen.filter((one) => one !== id) : [...chosen, id]);
 
-function Tick({ group, item, ticked, onPress }) {
+/** In a row a tick is as wide as its words; alone on a line it has the whole width. */
+function Tick({ group, item, ticked, onPress, inRow }) {
   const { platform, colour, styles } = useInterface();
   const look = taskStyles({ colour });
   const { id, label, help, disabled } = item;
   return (
-    <View style={[styles.stack, styles.hair]}>
+    <View style={inRow ? styles.hair : [styles.stack, styles.hair]}>
       <Pressable role="checkbox" id={`${group}-${id}`} aria-label={label} aria-checked={ticked} disabled={disabled} onPress={onPress}
         {...platform.semantics({ describedBy: help ? `${group}-${id}-help` : undefined })} style={look.tick}>
         <View aria-hidden style={[look.box, ticked && look.boxOn, disabled && look.unticked]}>
@@ -274,12 +292,12 @@ function Tick({ group, item, ticked, onPress }) {
   );
 }
 
-/** Things to tick, each with a sentence under it. `chosen` are the ids that are ticked, `onChange` gets a new list. */
-export function TickList({ id, label, items, chosen, onChange }) {
+/** Things to tick, each with a sentence under it. `chosen` are the ids that are ticked, `onChange` gets a new list. `inRow` puts a few short ones side by side. */
+export function TickList({ id, label, items, chosen, onChange, inRow }) {
   const { styles } = useInterface();
   return (
-    <View role="group" aria-label={label} style={[styles.stack, styles.close]}>
-      {items.map((item) => <Tick key={item.id} group={id} item={item} ticked={chosen.includes(item.id)} onPress={() => onChange(toggled(chosen, item.id))} />)}
+    <View role="group" aria-label={label} style={inRow ? [styles.row, styles.normal] : [styles.stack, styles.close]}>
+      {items.map((item) => <Tick key={item.id} group={id} item={item} inRow={inRow} ticked={chosen.includes(item.id)} onPress={() => onChange(toggled(chosen, item.id))} />)}
     </View>
   );
 }
