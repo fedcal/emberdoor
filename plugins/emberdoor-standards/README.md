@@ -16,7 +16,7 @@ Version 0.3.9 (from `.claude-plugin/plugin.json`). Status: incubating. Licence: 
 ## Not for
 
 - Saying that a standard applies, that somebody meets it or that somebody is certified.
-- Assessing a project against a standard or a law (`emberdoor-legal`).
+- Running an assessment: the engine of `emberdoor-legal` reads the packs of this plugin.
 - The text of a standard, which is a protected work.
 
 ## Install
@@ -57,6 +57,7 @@ This plugin ships no agents.
 | Invocation | What it does | Input → output |
 |---|---|---|
 | `/emberdoor-standards:check-editions [folder or file]` | Find which files still cite an edition of a standard that its publisher has withdrawn, and which entries of the dated standards list must be read again. | project files + the dated standards list -> files that cite a withdrawn edition, entries to read again |
+| `/emberdoor-standards:ims-setup [check]` | Set up or check the records that ISO management system standards share - scope, policies, risks, objectives, documents, competence, internal audit, management review and nonconformities - once for all the standards an organisation adopted. | project profile + answers of the person -> records in .emberdoor/ims/ and the list of what is missing |
 <!-- gen:skills:end -->
 
 ## Hooks
@@ -68,7 +69,7 @@ This plugin registers no hooks.
 ## Configuration
 
 <!-- gen:config:start -->
-emberdoor-standards reads no key of its own from the project config under `.emberdoor/`. It reads no keys. An own list lives in `.emberdoor/registers/standards.json`. Editions and status of ISO standards come from [ISO Open Data](https://committee.iso.org/open-data.html), licence ODC-By 1.0. Key reference: [Configuration](https://emberdoor.federicocalo.dev/en/reference/configuration/).
+emberdoor-standards reads no key of its own from the project config under `.emberdoor/`. It reads no keys. An own list lives in `.emberdoor/registers/standards.json`. Editions and status of ISO standards come from ISO Open Data, used under the [ODC Attribution License](https://opendatacommons.org/licenses/by/1-0/). Key reference: [Configuration](https://emberdoor.federicocalo.dev/en/reference/configuration/).
 <!-- gen:config:end -->
 
 ## Limits
@@ -76,7 +77,8 @@ emberdoor-standards reads no key of its own from the project config under `.embe
 - It does not see an edition cited without its year, or a standard the list does not hold.
 - It reads plain text only: a Word, PDF or image file is named, and the answer is "could not measure", unless you accept the images with `--allow images`.
 - The list starts from the standards Emberdoor itself cites; it is not complete for any field.
-- Nothing reads the publishers' pages on a schedule yet, and there are no role agents.
+- The 25 standard packs hold our own checks: the texts of the ISO standards are sold and were not read, and no qualified person has confirmed a pack.
+- A monthly job of the Emberdoor repository compares the ISO entries with ISO Open Data and eight others with the version tags of public repositories; a person reads the rest by its day. The job does not run in your project. There are no role agents.
 
 ## Documentation
 

@@ -42,7 +42,7 @@
     "iec-31010": {"title": "IEC Webstore, IEC 31010:2019", "url": "https://webstore.iec.ch/en/publication/59809"},
     "ifrs": {"title": "IFRS Foundation, list of standards", "url": "https://www.ifrs.org/issued-standards/list-of-standards/"},
     "isa": {"title": "IAASB, standards and pronouncements", "url": "https://www.iaasb.org/standards-pronouncements"},
-    "iso-open-data": {"title": "ISO Open Data, deliverables metadata, file of 9 December 2026 (ODC-By 1.0)", "url": "https://isopublicstorageprod.blob.core.windows.net/opendata/_latest/iso_deliverables_metadata/json/iso_deliverables_metadata.jsonl", "licence": "Open Data Commons Attribution License 1.0, https://opendatacommons.org/licenses/by/1-0/", "attribution": "Contains information from ISO Open Data, which is made available under the ODC Attribution License."},
+    "iso-open-data": {"title": "ISO Open Data, deliverables metadata, file of 9 December 2026 (ODC-By 1.0, https://opendatacommons.org/licenses/by/1-0/)", "url": "https://isopublicstorageprod.blob.core.windows.net/opendata/_latest/iso_deliverables_metadata/json/iso_deliverables_metadata.jsonl", "licence": "Open Data Commons Attribution License 1.0, https://opendatacommons.org/licenses/by/1-0/", "attribution": "Contains information from ISO Open Data, which is made available under the ODC Attribution License."},
     "itil": {"title": "PeopleCert, ITIL certifications", "url": "https://www.peoplecert.org/browse-certifications/it-governance-and-service-management/ITIL-1"},
     "mastg": {"title": "OWASP MASTG, release v2.0.0", "url": "https://github.com/OWASP/mastg/releases/tag/v2.0.0"},
     "masvs": {"title": "OWASP MASVS, release v2.1.0", "url": "https://github.com/OWASP/masvs/releases/tag/v2.1.0"},

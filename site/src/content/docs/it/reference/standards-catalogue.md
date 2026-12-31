@@ -27,8 +27,13 @@ node <emberdoor-standards>/scripts/catalogue-lint.mjs                      # ogn
 ## Da dove vengono i valori
 
 Ogni valore ha una fonte e il giorno in cui è stato letto, in `data/standards-catalogue.json`. Quando una pagina non si è
-potuta leggere, o non lo diceva, il valore è "non noto" e la riga conserva la domanda. Le righe ISO vengono da ISO Open Data.
-Nessuna riga ripete il testo di uno standard: il limite e i suoi motivi sono nella decisione 0015.
+potuta leggere, o non lo diceva, il valore è "non noto" e la riga conserva la domanda. Nessuna riga ripete il testo di uno
+standard: il limite e i suoi motivi sono nella decisione
+[Repeat almost no text of a standard](https://github.com/fedcal/emberdoor/blob/main/docs/adr/XXXX-limit-the-text-of-standards.md).
+
+Contiene informazioni di ISO Open Data, disponibili con la licenza
+[ODC Attribution License](https://opendatacommons.org/licenses/by/1-0/). Le righe ISO restano sotto quella licenza e non sono
+coperte dalla Apache License 2.0.
 
 "Nessuno" nella colonna sulla conformità significa che il documento guida o elenca, e non c’è nulla da certificare.
 

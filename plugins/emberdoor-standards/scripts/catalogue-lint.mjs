@@ -3,13 +3,15 @@
 //
 //   node catalogue-lint.mjs [<catalogue.json>] [--on YYYY-MM-DD] [--json]
 //
-// Without a file it reads the catalogue, the flows and the packs that this plugin ships. With --on it also says which rows
+// Without a file it reads the catalogue and the flows of this plugin, and the packs of every plugin that ships some. With --on it also says which rows
 // had to be read again before that day.
-// Exit 0 nothing found; 1 a row is wrong or quotes too much; 2 a file is missing or cannot be read. 2 wins over 1.
+// Exit 0 nothing found; 1 a row is wrong or quotes too much, or a control of a sold standard does not say that it is ours; 2 a file is missing or cannot be read. 2 wins over 1.
+import fs from 'node:fs';
 import path from 'node:path';
 import { isDay } from '../lib/catalogue.mjs';
 import { readArgs, report, runCommand } from '../lib/check-command.mjs';
 import { startedDirectly } from '../lib/entry.mjs';
+import { notOurs, PACK_PLUGINS } from '../lib/own-words.mjs';
 import { overQuoted } from '../lib/quotation.mjs';
 import { siblingPlugin } from '../lib/siblings.mjs';
 import { CATALOGUE, controlLinks, packsIn, PLUGIN_ROOT, readJson, wrongIn } from '../lib/standards-catalogue.mjs';
@@ -23,6 +25,13 @@ const packQuotes = (packs) => [...packs.values()].flatMap((p) => overQuoted([
   { name: p.pack.id, value: p.pack }, ...p.controls.map((c) => ({ name: `${p.pack.id}, ${c.controlId}`, value: c })),
 ]));
 
+/** The packs of every plugin that is installed: no quotation too many, and no sold standard without its mark. */
+function inPacks(unmeasured) {
+  const read = PACK_PLUGINS.map((n) => siblingPlugin(n)).filter(Boolean).map((dir) => path.join(dir, 'packs')).filter((dir) => fs.existsSync(dir)).map(packsIn);
+  unmeasured.push(...read.filter((r) => r.why).map((r) => r.why).filter((w) => !unmeasured.includes(w)));
+  return read.filter((r) => r.packs).flatMap(({ packs }) => [...packQuotes(packs), ...notOurs(packs)]);
+}
+
 function lint(file, { on, unmeasured }) {
   const { value, why } = readJson(file);
   if (why) { unmeasured.push(why); return { findings: [], rows: 0 }; }
@@ -33,7 +42,7 @@ function lint(file, { on, unmeasured }) {
   const wrong = wrongIn(value, { packs: own.packs, legal: legal.packs && controlLinks(legal.packs) });
   if (!wrong) { unmeasured.push(`${file} is not a catalogue: it needs rows, sources and domains`); return { findings: [], rows: 0 }; }
   const late = on ? value.rows.filter((r) => isDay(r?.expires) && r.expires < on).map((r) => `${r.id}: had to be read again by ${r.expires}`) : [];
-  return { findings: [...wrong, ...overQuoted(rowParts(value)), ...late, ...(own.packs && file === CATALOGUE ? packQuotes(own.packs) : [])], rows: value.rows.length };
+  return { findings: [...wrong, ...overQuoted(rowParts(value)), ...late, ...(file === CATALOGUE ? inPacks(unmeasured) : [])], rows: value.rows.length };
 }
 
 function flowQuotes(unmeasured) {

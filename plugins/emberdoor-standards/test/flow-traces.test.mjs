@@ -55,7 +55,7 @@ test('the table: a trace that nobody wrote a function for is found', () => {
   const table = path.join(folder({ 'f.json': JSON.stringify({ rows: [{ ...rowsOf.find((r) => r.id === 'F04'), records: [{ trace: 'gone' }] }] }) }, { git: false }), 'f.json');
   const r = checkFlows(company(), '--flows', table, '--flow', 'F04');
   assert.notEqual(r.status, 0, r.stdout);
-  assert.match(r.stdout + r.stderr, /gone/);
+  assert.match(r.stdout, /^table The table of flows: gap\n\s+F04: the trace gone does not exist/m);
 });
 
 test('F01: with no requirement of quality at all, which one matters is a question', () => {
@@ -104,6 +104,10 @@ test('F07: no notice and no corrective action are gaps, an open incident is a qu
   assert.match(none.text, /nobody wrote whether a law asks to report it/);
   const running = flow('F07', rows('incidents', row('incidents', { state: 'open', closedAt: undefined, closedBy: undefined, review: undefined })));
   assert.match(running.text, /is still open\. When it is closed, what was learnt/);
+  const [now] = JSON.parse(RECORDS['.emberdoor/registers/incidents.json']).rows;
+  const before = { ...now, id: 'inc-0', ...Object.fromEntries(Object.entries(now).filter(([, v]) => /^2026-/.test(v)).map(([k, v]) => [k, old(v)])) };
+  const both = flow('F07', rows('incidents', now, before));
+  assert.equal(both.state, 'evidence-complete', `the incident of two years ago asks for nothing now: ${both.text}`);
   const without = flow('F07', { '.emberdoor/ims/nonconformities.json': null });
   assert.notEqual(without.state, 'evidence-complete', 'no register of corrective actions');
 });

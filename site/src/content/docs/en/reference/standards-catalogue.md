@@ -27,8 +27,12 @@ node <emberdoor-standards>/scripts/catalogue-lint.mjs                      # is 
 ## Where the values come from
 
 Each value has a source and the day it was read, in `data/standards-catalogue.json`. Where a page could not be read, or did
-not say, the value is "not known" and the row keeps the question. ISO rows come from ISO Open Data. No row repeats the text
-of a standard: the limit and its reasons are in the decision record 0015.
+not say, the value is "not known" and the row keeps the question. No row repeats the text of a standard: the limit and its
+reasons are in the decision record [Repeat almost no text of a standard](https://github.com/fedcal/emberdoor/blob/main/docs/adr/XXXX-limit-the-text-of-standards.md).
+
+Contains information from ISO Open Data, which is made available under the
+[ODC Attribution License](https://opendatacommons.org/licenses/by/1-0/). The ISO rows stay under that licence and are not
+covered by the Apache License 2.0.
 
 "Nobody" in the column about conformity means that the document guides or lists, and has nothing to be certified against.
 
