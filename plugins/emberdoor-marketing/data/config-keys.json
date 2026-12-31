@@ -93,6 +93,13 @@
         "scripts/check-video.mjs"
       ],
       "description": "Highest true peak in dBFS. No default."
+    },
+    "channelLimits": {
+      "type": "object",
+      "readBy": [
+        "scripts/check-calendar.mjs"
+      ],
+      "description": "{ \"<channel>\": <characters> }: the longest text each channel of the content calendar takes. No default."
     }
   }
 }

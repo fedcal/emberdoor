@@ -105,6 +105,7 @@ const KEYS = JSON.parse(fs.readFileSync(new URL('../data/config-keys.json', impo
 const IS = {
   number: (v) => Number.isFinite(v),
   array: (v) => Array.isArray(v) && v.every((x) => typeof x === 'string'),
+  object: (v) => v !== null && typeof v === 'object' && !Array.isArray(v),
 };
 
 /** A setting of the wrong type is reported and left out: "360px" must not switch a measure off. */
@@ -113,7 +114,7 @@ function typed(report, block) {
   return Object.fromEntries(Object.entries(block).filter(([name, value]) => {
     const type = KEYS[name]?.type;
     if (!type || IS[type](value)) return true;
-    unmeasured(report, `marketing.${name}`, `must be ${type === 'array' ? 'a list of texts' : 'a number, without a unit'}`);
+    unmeasured(report, `marketing.${name}`, `must be ${{ array: 'a list of texts', object: 'an object' }[type] ?? 'a number, without a unit'}`);
     return false;
   }));
 }
