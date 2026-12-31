@@ -61,7 +61,7 @@ function createLeaving({ leaveMs, leave, stays }) {
 }
 
 /** Reads each line of the program. `state` is what the run knows of itself, and `force` ends it. */
-function createHearing({ skill, state, say, note, follow, force, leaving }) {
+function createHearing({ skill, version, state, say, note, follow, force, leaving }) {
   const outcome = createOutcome();
   const { promise: first, resolve: hasFirst } = Promise.withResolvers();
   function hearWork(message) {
@@ -74,7 +74,7 @@ function createHearing({ skill, state, say, note, follow, force, leaving }) {
     if (state.forced !== null) return;
     // Something was said and nobody can read it: the port has to count it, because it can have been a failure.
     if (message === null) { note('line-unreadable'); if (state.isAtWork) say(null); return; }
-    const wrong = isFirst(message) ? wrongIn(message, skill) : hasOtherMode(message) ? 'mode' : null;
+    const wrong = isFirst(message) ? wrongIn(message, skill, version) : hasOtherMode(message) ? 'mode' : null;
     if (wrong && state.isAtWork) force(wrong);
     else if (isFirst(message)) hasFirst(message);
     else if (state.isAtWork) hearWork(message);
@@ -89,7 +89,7 @@ function endedBy({ forced, isLast }, said) {
   return isLast && said === 'finished' ? 'stopped' : said;
 }
 
-const whyNot = (message, skill) => (message === null ? 'failed' : wrongIn(message, skill));
+const whyNot = (message, skill, version) => (message === null ? 'failed' : wrongIn(message, skill, version));
 
 function sayEnd({ state, say }, said) {
   if (state.forced === 'stopped' && state.isAtWork) say({ kind: 'phase-ended', status: 'stopped' });
@@ -107,7 +107,7 @@ function createClosing(close) {
  * `isCut` says that a person waits for the end: they are for what a run
  * has besides its process, such as its workers. `say` is the one of the port.
  */
-export function createRun({ runId, order, say, marks, note, follow, close, limits = LIMITS }) {
+export function createRun({ runId, order, version = null, say, marks, note, follow, close, limits = LIMITS }) {
   /** `forced`: why this app ends it. `isLast`: the person wants no phase after this one. */
   const state = { forced: null, isAtWork: false, isLast: false, isOver: false };
   let [process, gone, closing] = [null, null, createClosing(close)];
@@ -116,7 +116,7 @@ export function createRun({ runId, order, say, marks, note, follow, close, limit
   function force(why) { if (!canWork()) return; state.forced = why; process.end().catch(() => note('not-ended')); }
   const forceIfThere = (why) => { if (!process.hasEnded()) force(why); }; // Gone by itself is not late, however long its children take.
   const leaving = createLeaving({ leaveMs: limits.leaveMs, leave: () => process.leave(), stays: () => forceIfThere('stays') });
-  const hearing = createHearing({ skill: skillOf(order.phase), state, say, note, follow, force, leaving });
+  const hearing = createHearing({ skill: skillOf(order.phase), version, state, say, note, follow, force, leaving });
 
   async function finish({ code }) {
     state.isOver = true;
@@ -130,7 +130,7 @@ export function createRun({ runId, order, say, marks, note, follow, close, limit
   return Object.freeze({
     /** In the same step in which it is known that it may start. False when nothing was started. */
     launch({ program, args, env, start, times }) {
-      process = launch({ program, args, cwd: order.folder, env: { ...env, [ORDER_VARIABLE]: orderText({ runId, order }) }, onLine: hearing.hear, start, times });
+      process = launch({ program, args, cwd: order.folder, env: { ...env, [ORDER_VARIABLE]: orderText({ runId, order }) }, runId, onLine: hearing.hear, start, times });
       if (process === null) return false;
       gone = process.gone.then(finish);
       process.silent.then(() => pause(limits.silentMs).over).then(() => forceIfThere('silent'));
@@ -142,7 +142,7 @@ export function createRun({ runId, order, say, marks, note, follow, close, limit
       await marks.keep({ runId, order, pid: process.pid, born: await process.born(), since: timeOf(Date.now()) });
       if (!canWork()) return 'failed';
       process.write(factsOf({ runId, order }));
-      return whyNot(await inTime(hearing.first, limits.firstMs), skillOf(order.phase));
+      return whyNot(await inTime(hearing.first, limits.firstMs), skillOf(order.phase), version);
     },
     work() {
       if (!canWork()) return false;
