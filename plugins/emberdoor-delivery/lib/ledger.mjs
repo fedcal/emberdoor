@@ -3,6 +3,7 @@
  *
  *   readLedger(files, { tenant, kernel }) -> { subjects, results, problems }
  *       subjects = { task: Map, release: Map } of steps, results = the same of entries (lib/results.mjs)
+ *       and evidence = Map of a commit to its reduced receipt (lib/receipt-evidence.mjs)
  *   fileOf(step), resultFileOf(entry) -> { path, bytes }
  *
  * Layout: tasks/<item>/<seq>.json and releases/<id>/<seq>.json, one step a file. Beside them, in
@@ -16,6 +17,7 @@ import { allowed } from './states.mjs';
 import { bytesOf, hashOf } from './advance.mjs';
 import { counting, isHeld, isReconciled, keptBy } from './history.mjs';
 import { entryBytes, entryId, problemInEntry } from './results.mjs';
+import { placeOfEvidence, problemInEvidence } from './receipt-evidence.mjs';
 import { caseTwin, isItemKey } from './ids.mjs';
 import { clean } from './text.mjs';
 
@@ -49,6 +51,14 @@ function readResult(place, content, { tenant }) {
   if (entry.subject?.kind !== place.kind || entry.subject.id !== place.id) return { problem: 'it says it is about something else than its place' };
   const same = entryId(entry) === place.result && content.bytes.equals(Buffer.from(entryBytes(entry), 'utf8'));
   return same ? { entry } : { problem: 'its name is not the hash of what it says' };
+}
+
+/** One file as a reduced receipt. */
+function readEvidence(place, content, about) {
+  const { value: entry, problem } = readJson(content);
+  if (problem) return { problem };
+  const wrong = problemInEvidence(entry, place, about);
+  return wrong ? { problem: `not a receipt: ${wrong}` } : { entry };
 }
 
 /** One file as a step, or the reason why it is not one. */
@@ -92,7 +102,14 @@ export function readLedger(files, { tenant, kernel }) {
   const problems = [];
   const found = { task: new Map(), release: new Map() };
   const results = { task: new Map(), release: new Map() };
+  const evidence = new Map();
   for (const [file, content] of files) {
+    const proof = placeOfEvidence(file);
+    if (proof) {
+      const { entry, problem } = readEvidence(proof, content, { tenant });
+      if (problem) problems.push({ path: file, message: problem }); else evidence.set(proof.commit, entry);
+      continue;
+    }
     const place = placeOf(file);
     const read = !place ? { problem: 'not a place of the record' }
       : place.result ? readResult(place, content, { tenant }) : readStep(place, content, { tenant, kernel, contract: { schema, dir } });
@@ -113,5 +130,5 @@ export function readLedger(files, { tenant, kernel }) {
       subjects[kind].set(id, c.steps);
     }
   }
-  return { subjects, results, problems: [...problems].sort((a, b) => (a.path < b.path ? -1 : 1)) };
+  return { subjects, results, evidence, problems: [...problems].sort((a, b) => (a.path < b.path ? -1 : 1)) };
 }

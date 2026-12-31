@@ -21,7 +21,8 @@ import { pathToFileURL } from 'node:url';
 import { loadSchema, validate } from './emberdoor.mjs';
 import { defaultPluginsDir, enabledPluginNames, pluginRoots } from './plugins.mjs';
 import { askRemote } from './reach-remote.mjs';
-import { askGit } from './safe-git.mjs';
+import { receiptProblems } from './receipt.mjs';
+import { MERGE_PROGRAMS, askGit, namedByProject } from './safe-git.mjs';
 import { REFUSED, checkWritable, readInside, readPlain } from './safe-write.mjs';
 import { findSecret } from './write-rules.mjs';
 import { planSpawn } from '../scripts/win-spawn.mjs';
@@ -39,5 +40,5 @@ export async function runPluginCommand({ plugin, module, args, root, pluginsDir 
     return 2;
   }
   const { run } = await import(pathToFileURL(file).href);
-  return run(args, { root, kernel: { validate, loadSchema, findSecret, planSpawn, checkWritable, readInside, readPlain, REFUSED, askGit, askRemote } });
+  return run(args, { root, kernel: { validate, loadSchema, findSecret, planSpawn, checkWritable, readInside, readPlain, REFUSED, askGit, askRemote, namedByProject, MERGE_PROGRAMS, receiptProblems } });
 }

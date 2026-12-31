@@ -230,6 +230,17 @@ What the tests of one kind left behind, in one form for every stack. `verdict` i
 | `evidence.problems[]` | `{ file, message }` | why something was not read. `file` may be null |
 | `reason` | string or null | why nothing was read |
 
+## `evidence`
+
+It publishes the reduced receipt of one commit. `verdict` is `published` (also when it was there before), `refused` or `could-not-measure`.
+
+| Field | Type | Meaning |
+|---|---|---|
+| `commit` | string or null | the commit it is about |
+| `receipt` | object or null | what is in the record: `{ format, tenant, kind, commit, tree, state, uncommittedFiles, commands, acceptance, at, publishedAt }`. It has no path, no user name and no argument of a command. **No platform confirms it** |
+| `refused[]` | string | why other receipts of this commit were not used |
+| `reason` | string or null | why nothing was published |
+
 ## `start`
 
 It starts a paid run of Claude Code on one item. What it will use is printed first, on standard error with `--json`, and then it

@@ -9,6 +9,7 @@
  */
 import { clean, cleanDeep } from './text.mjs';
 import { check } from './check.mjs';
+import { evidence, renderEvidence } from './evidence-command.mjs';
 import { say } from './messages.mjs';
 import { read } from './read.mjs';
 import { reconcile } from './reconcile.mjs';
@@ -43,6 +44,9 @@ export const USAGE = `emberdoor delivery: check and record the way to production
         whether the record is as it was written, and what that proves
   emberdoor delivery results <kind> [--environment <id>] [--commit <id>] [--since <time>] [--json]
         the result files of one kind of test, in one form. With no test that ran: exit 2, never a pass
+  emberdoor delivery evidence [--commit <id>] [--remote <name>] [--json]
+        add the receipt of a commit to the record, without paths, names or arguments. It opens nothing
+        alone: the run of your own CI on that commit has to be green as well
   emberdoor delivery start <item> [--model <id>] [--json]
         start Claude Code on one item without a person, on your account. First it prints what that will
         use, then waits for a yes. With nobody there it starts only when the delivery file sets a limit
@@ -61,6 +65,7 @@ const COMMANDS = {
   status: { flags: ['fetch'], values: ['remote'], key: 'optional', run: status, render: renderStatus },
   why: { flags: ['fetch'], values: ['remote'], key: 'required', run: why, render: renderWhy },
   results: { values: ['environment', 'commit', 'since'], key: 'required', run: results, render: renderResults },
+  evidence: { values: ['commit', 'remote'], run: evidence, render: renderEvidence },
   start: { values: ['model'], key: 'required', run: start, render: renderStart },
   'verify-ledger': { flags: ['fetch'], values: ['remote'], run: verifyLedger, render: renderVerify },
 };

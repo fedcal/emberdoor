@@ -6,6 +6,8 @@ import fs from 'node:fs';
 import path from 'node:path';
 
 import { bytesOf, hashOf } from '../lib/advance.mjs';
+import { evidence } from '../lib/evidence-command.mjs';
+import { placeOfEvidence, problemInEvidence, reduce } from '../lib/receipt-evidence.mjs';
 import { reconcile } from '../lib/reconcile.mjs';
 import { settle } from '../lib/settle.mjs';
 import { verifyLedger } from '../lib/verify-ledger.mjs';
@@ -14,6 +16,7 @@ import { TENANT_FILE } from '../lib/tenant.mjs';
 import { kernel } from './fixtures/kernel.mjs';
 import { cleanTemps, files, tempDir, tenant as example } from './fixtures/project.mjs';
 import { git, platform } from './fixtures/platform.mjs';
+import { PRIVATE, keepReceipt, receiptFor } from './fixtures/receipts.mjs';
 import { PASSING, at, digestsOf, person, releaseFacts, sha, taskFacts } from './fixtures/history.mjs';
 
 let p;
@@ -192,5 +195,93 @@ describe('through the command', () => {
       assert.equal(verifyLedger(p.ctx(root)).record.tip, tip, 'the last tip this clone believed is kept');
     }
     assert.deepEqual(p.record(), before);
+  });
+});
+
+// M154 · the published receipt: REQ-DELIV-035.
+describe('the receipt that is published', () => {
+  const headOf = (root) => git(root, ['rev-parse', 'HEAD']);
+  const publish = (root, options) => evidence(p.ctx(root), options);
+  const inRecord = () => Object.entries(p.record()).filter(([f]) => f.startsWith('evidence/'));
+
+  test('holds no path, no user name, no argument and no session, and says what the hook proved', async () => {
+    p = await platform();
+    const root = p.clone();
+    const commit = headOf(root);
+    keepReceipt(root, receiptFor(commit));
+    const r = publish(root);
+    assert.equal(r.exitCode, 0, r.reason);
+    const [[file, text], ...more] = inRecord();
+    assert.deepEqual([file, more], [`evidence/${commit}/receipt.json`, []]);
+    for (const secret of PRIVATE) assert.ok(!text.includes(secret), secret);
+    assert.doesNotMatch(text, /[/\\]|mvn|cd |Run by/, 'nothing that looks like a path or a command line');
+    const entry = JSON.parse(text);
+    assert.deepEqual(entry.commands, [{ kind: 'test', runner: 'junit', result: 'pass', afterLastEdit: true }]);
+    assert.deepEqual([entry.commit, entry.tree, entry.state, entry.uncommittedFiles], [commit, git(root, ['rev-parse', 'HEAD^{tree}']), 'verified', 0]);
+    for (const secret of PRIVATE) assert.ok(!JSON.stringify(r).includes(secret), 'nor in the answer of the command');
+    assert.equal(verifyLedger(p.ctx(root), { fetch: true }).exitCode, 0, 'and the record is intact with it');
+  });
+
+  test('what a hostile receipt writes in a name is left out', () => {
+    const r = receiptFor('a'.repeat(40), (x) => {
+      x.commands[0].runner = '/opt/tools/mvn';
+      x.acceptance = { requirement: '/Users/mario.rossi/req', met: ['AC-1', 'mario.rossi'], unmet: [], unverified: [] };
+    });
+    const entry = reduce(r, { tenant: 'orders', commit: 'a'.repeat(40), tree: 'b'.repeat(40), publishedAt: at(50) });
+    assert.equal(entry.commands[0].runner, null);
+    assert.deepEqual(entry.acceptance, { met: ['AC-1'], unmet: [], unverified: [] });
+    assert.doesNotMatch(JSON.stringify(entry), /mario|Users|opt/);
+  });
+
+  test('one that would open nothing is not published, and the reason is said', async () => {
+    p = await platform();
+    const root = p.clone();
+    const commit = headOf(root);
+    const cases = {
+      'another commit': (r) => { r.git.commit = sha('other'); },
+      'uncommitted files': (r) => { r.git.changedFiles = ['src/a.js']; },
+      'only completed': (r) => { r.state = 'completed'; },
+      'not verified': (r) => { r.state = 'not-verified'; },
+      'verified, with no command that proves it': (r) => { r.commands = []; },
+      'no commit at all': (r) => { r.git.commit = null; },
+    };
+    for (const [name, edit] of Object.entries(cases)) {
+      keepReceipt(root, receiptFor(commit, edit));
+      const r = publish(root);
+      assert.deepEqual([r.exitCode, r.verdict], [1, 'refused'], name);
+    }
+    assert.deepEqual(inRecord(), []);
+    assert.equal(publish(root, { commit: 'HEAD~9' }).exitCode, 2);
+  });
+
+  test('twice is once, and the newest one that counts is taken', async () => {
+    p = await platform();
+    const root = p.clone();
+    const commit = headOf(root);
+    keepReceipt(root, receiptFor(commit), 'old');
+    keepReceipt(root, receiptFor(commit, (r) => { r.createdAt = '2026-12-01T09:45:00.000Z'; }), 'new');
+    keepReceipt(root, receiptFor(commit, (r) => { r.createdAt = '2026-12-01T10:45:00.000Z'; r.git.changedFiles = ['x']; }), 'newest');
+    assert.equal(publish(root).receipt.at, '2026-12-01T09:45:00Z');
+    const { tip } = verifyLedger(p.ctx(root)).record;
+    assert.equal(publish(root).exitCode, 0);
+    assert.equal(verifyLedger(p.ctx(root), { fetch: true }).record.tip, tip);
+  });
+
+  test('a file in its place that is not one is a problem of the record', async () => {
+    p = await platform();
+    const root = p.clone();
+    const commit = headOf(root);
+    keepReceipt(root, receiptFor(commit));
+    publish(root);
+    const [[file, text]] = inRecord();
+    const good = JSON.parse(text);
+    const place = placeOfEvidence(file);
+    assert.equal(problemInEvidence(good, place, { tenant: 'orders' }), null);
+    for (const edit of [(e) => { e.command = 'mvn test'; }, (e) => { e.tenant = 'other'; }, (e) => { e.commit = sha('x'); }, (e) => { e.commands[0].runner = 'mvn -Dx'; }, (e) => { e.uncommittedFiles = -1; }, (e) => { e.at = 'today'; }]) {
+      const bad = structuredClone(good);
+      edit(bad);
+      assert.ok(problemInEvidence(bad, place, { tenant: 'orders' }));
+    }
+    assert.equal(placeOfEvidence('evidence/../receipt.json'), null);
   });
 });
