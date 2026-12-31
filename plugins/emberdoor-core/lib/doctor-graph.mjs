@@ -2,22 +2,28 @@
  * The `emberdoor doctor` line about the project graph (ROADMAP M107), apart from doctor-checks.mjs because that
  * file is loaded by the hooks and this one starts a plugin.
  *
- * Said only when the plugin is on. A graph that is absent or stale is a note: it is
- * made on request, and no answer comes from a stale one. Without a settings file that names plugins nobody
+ * Said only when the plugin is on. An absent or stale graph is a note: it is made on request, and no answer comes
+ * from a stale one. The state comes from the stamp of the last build. Doctor reads no file of the tree, so files
+ * added since are not seen and the line does not say "fresh". Without a settings file that names plugins nobody
  * chose the graph, so its absence is not mentioned.
  */
 import { shown } from './write-rules.mjs';
 import { pluginModule } from './plugin-commands.mjs';
 
-export async function graphCheck(root) {
+export async function graphCheck(root, { load = pluginModule } = {}) {
   let found;
-  try { found = await pluginModule({ plugin: 'emberdoor-graph', module: 'lib/cli.mjs', root }); } catch (e) {
+  let now;
+  try {
+    found = await load({ plugin: 'emberdoor-graph', module: 'lib/cli.mjs', root });
+    if (found.reason) return [];
+    now = found.module.graphState(root);
+  } catch (e) {
     return [{ status: 'cnm', label: `project graph: could-not-measure — ${shown(e.message)}` }];
   }
-  if (found.reason) return [];
-  const { state, why, hint } = found.module.graphState(root);
+  const { state, why, hint } = now;
   if (state === 'absent') return found.chosen ? [{ status: 'note', label: 'project graph: not built yet', detail: hint }] : [];
-  if (state === 'fresh') return [{ status: 'ok', label: 'project graph is fresh' }];
-  if (state === 'stale') return [{ status: 'note', label: 'project graph is stale, so questions to it are refused', detail: `${why}\n${hint}` }];
+  if (state === 'unchanged') return [{ status: 'ok', label: 'project graph: the files it lists are unchanged since it was built (`emberdoor graph status` compares the whole tree)' }];
+  if (state === 'unknown') return [{ status: 'note', label: 'project graph: could not tell whether it is stale', detail: `${why}\n${hint}` }];
+  if (state === 'stale') return [{ status: 'note', label: 'project graph may be stale; a stale one answers nothing', detail: `${why}\n${hint}` }];
   return [{ status: 'cnm', label: `project graph: could-not-measure — ${why}` }];
 }

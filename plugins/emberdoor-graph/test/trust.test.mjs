@@ -278,3 +278,33 @@ test('plain wordings of a saving are claims', () => {
   const root = project({ 'a.md': 'The graph halves token use.\n\nWith the graph it needs 40% of the tokens.\n\nThe graph takes a third of the tokens.\n\nThe graph answer is smaller in tokens.\n' });
   assert.equal(unbackedClaims(root, ['a.md']).length, 4);
 });
+
+test('names and headings that hold a secret by another wording are kept out', () => {
+  const root = project({
+    'passwords.txt': '', 'application-secrets.yml': '', 'my.secrets.json': '{}', 'config/prod-credentials.txt': '', 'secret/x.txt': '',
+    'password-reset.mjs': '', 'docs/secrets.md': '# kept\n', 'a.md': '# password: Tr0ub4dor3x\n# Token: how to choose one\n# API key: abcd1234efgh\n',
+  });
+  const g = built(root);
+  const names = g.nodes.map((n) => (n.kind === 'heading' ? n.name : n.path));
+  for (const gone of ['passwords.txt', 'application-secrets.yml', 'my.secrets.json', 'config/prod-credentials.txt', 'secret']) assert.ok(!names.includes(gone), gone);
+  for (const kept of ['password-reset.mjs', 'docs/secrets.md', 'Token: how to choose one', 'password: [redacted]', 'API key: [redacted]']) assert.ok(names.includes(kept), kept);
+  assert.doesNotMatch(JSON.stringify(g), /Tr0ub4dor3x|abcd1234efgh/);
+});
+
+test('--json says that it does not follow --budget', () => {
+  const root = project({ 'a.mjs': '', ...Object.fromEntries(Array.from({ length: 60 }, (_, n) => [`i${n}.mjs`, "import './a.mjs';\n"])) });
+  const json = JSON.parse(graph(root, 'importers', 'a.mjs', '--live', '--json', '--budget', '50').text);
+  assert.equal(json.results.length, 60);
+  assert.ok(json.messages.some((m) => /--budget does not shorten --json/.test(m)));
+});
+
+test('a workspace package gives only the subpaths it exports, and a Java name is not matched by its first word', () => {
+  const g = built(project({
+    'package.json': '{"name":"r","workspaces":["packages/*"]}',
+    'packages/a/package.json': '{"name":"a","exports":{".":"./i.js","./util":"./src/util.js"}}', 'packages/a/i.js': '', 'packages/a/util.js': '', 'packages/a/src/util.js': '', 'packages/a/hidden.js': '',
+    'packages/b/m.js': "require('a/util');\nrequire('a/hidden.js');\n",
+    'misc/org.java': '', 'B.java': 'import org.acme.Tool;\n',
+  }));
+  assert.deepEqual(g.edges.filter((e) => e.kind === 'imports').map((e) => e.to), ['file:root/packages/a/src/util.js']);
+  assert.deepEqual(g.build.unresolved.map((u) => u.reason), ['not-in-tree', 'workspace']);
+});

@@ -13,6 +13,8 @@ export const REDACTED = '[redacted]';
 const ASSIGNMENTS = [
   /(?<![A-Za-z0-9_])([A-Z][A-Z0-9_]{2,}=)(?![=>\s])("[^"]*"|'[^']*'|\S+)/g,
   /(?<![A-Za-z0-9_.-])([A-Za-z0-9_.-]{0,80}(?:password|passwd|pwd|secret|token|api[_-]?key|credential)[A-Za-z0-9_.-]{0,80}\s{0,4}=\s{0,4})(?![=>])("[^"]*"|'[^']*'|\S+)/gi,
+  // `password: x1`: only one word that holds a letter and a digit, so that "Token: how to choose one" stays.
+  /((?:password|passwd|pwd|secret|token|api[ _-]?key|credential)s?\s{0,4}:\s{0,4})(?=\S{0,200}\d)(?=\S{0,200}[A-Za-z])(\S{8,})$/gi,
   /([A-Za-z][A-Za-z0-9+.-]{0,30}:\/\/)([^\s/?#@]+)(?=@)/g,
 ];
 

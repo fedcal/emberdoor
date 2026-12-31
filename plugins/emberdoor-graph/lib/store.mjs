@@ -59,7 +59,15 @@ const BASES = ['parsed', 'matched', 'declared', 'inferred'];
 
 /** A root-relative path that cannot leave the project; the pattern of `graph.v1`. */
 // eslint-disable-next-line no-control-regex
-const INSIDE = /^(?![/~]|[A-Za-z]:|\.\.?(?:\/|$))(?!.*\/(?:\.\.?)?(?:\/|$))[^\\\u0000-\u001f\u007f-\u009f]+$/;
+export const INSIDE = /^(?![/~]|[A-Za-z]:|\.\.?(?:\/|$))(?!.*\/(?:\.\.?)?(?:\/|$))[^\\\u0000-\u001f\u007f-\u009f]+$/;
+
+const isText = (v) => typeof v === 'string';
+const goodBuild = (b) => isObject(b) && isText(b.digest)
+  && [b.extractors, b.unresolved, b.errors, b.skipped].every((l) => Array.isArray(l) && l.every(isObject))
+  && b.extractors.every((x) => isText(x.id) && isText(x.version))
+  && b.unresolved.every((u) => isText(u.path) && Number.isInteger(u.line) && isText(u.reason))
+  && b.errors.every((e) => isText(e.path) && isText(e.extractor) && isText(e.reason))
+  && b.skipped.every((s) => isText(s.reason) && Number.isInteger(s.count));
 
 /** What a schema cannot check: ids are unique and match their kind, every edge ends at a node. */
 function consistent(g) {
@@ -79,8 +87,8 @@ export function readGraph(root, text = readText(root)) {
   if (text === null) throw new CouldNotMeasure('there is no graph');
   let g;
   try { g = JSON.parse(text); } catch { throw new CouldNotMeasure(`${graphRel(root)} is not valid JSON`); }
-  const ok = isObject(g) && g.schema === 'graph.v1' && isObject(g.build) && typeof g.build.digest === 'string'
-    && Array.isArray(g.build.extractors) && Array.isArray(g.build.unresolved) && Array.isArray(g.build.errors) && Array.isArray(g.nodes) && Array.isArray(g.edges)
+  const ok = isObject(g) && g.schema === 'graph.v1' && goodBuild(g.build)
+    && Array.isArray(g.nodes) && Array.isArray(g.edges)
     && g.nodes.every((n) => isObject(n) && typeof n.id === 'string' && typeof n.kind === 'string' && typeof n.name === 'string' && (n.path === undefined || typeof n.path === 'string'))
     && g.edges.every((e) => isObject(e) && typeof e.from === 'string' && typeof e.to === 'string' && typeof e.kind === 'string'
       && BASES.includes(e.basis) && typeof e.extractor === 'string' && isObject(e.evidence) && typeof e.evidence.path === 'string' && Number.isInteger(e.evidence.line));

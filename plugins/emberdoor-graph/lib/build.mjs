@@ -178,9 +178,9 @@ function structure(read, add) {
 }
 
 /**
- * `{ graph, shown, ignored, dangling, parts }`: the graph; what was left out, by path; how many entries git
+ * `{ graph, shown, ignored, dangling, parts, times }`: the graph; what was left out, by path; how many entries git
  * ignores, which is a fact of this machine and so is not in the graph; the imports whose target is not
- * there; and what each file added. `reuse(file)` may give what an unchanged file added last time.
+ * there; what each file added; and when each file was last written, for the stamp and never for the graph. `reuse(file)` may give what an unchanged file added last time.
  */
 export function build(root, settings, { maxRecords = MAX_TOTAL_RECORDS, reuse = () => null } = {}) {
   const read = [];
@@ -189,7 +189,7 @@ export function build(root, settings, { maxRecords = MAX_TOTAL_RECORDS, reuse = 
   const check = deadline(settings.deadlineSeconds);
   let held = 0;
   const { skipped, ignored, shown, left, ignoreRules } = scan(root, settings, (f) => {
-    read.push({ path: f.rel, sha256: f.sha256, bytes: f.bytes, binary: f.binary });
+    read.push({ path: f.rel, sha256: f.sha256, bytes: f.bytes, binary: f.binary, mtimeMs: f.mtimeMs });
     const before = reuse(f);
     if (before) parts.set(f.rel, before); else extracted.set(f.rel, extract(f, check));
     held += (before ?? extracted.get(f.rel)).weight;
@@ -212,6 +212,7 @@ export function build(root, settings, { maxRecords = MAX_TOTAL_RECORDS, reuse = 
     shown,
     ignored,
     parts,
+    times: new Map(read.map((f) => [f.path, f.mtimeMs])),
     dangling: all.flatMap((p) => p.dangling),
     graph: {
       schema: 'graph.v1',

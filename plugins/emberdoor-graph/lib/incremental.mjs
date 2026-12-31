@@ -10,10 +10,12 @@
  * a forged part makes the graph stale and not wrong (lib/fresh.mjs).
  */
 import crypto from 'node:crypto';
+import fs from 'node:fs';
+import path from 'node:path';
 import { build, fileId } from './build.mjs';
 import { EXTRACTORS } from './extract.mjs';
 import { RESOLVER } from './resolve.mjs';
-import { readGraph, readManifestText, readText } from './store.mjs';
+import { INSIDE, readGraph, readManifestText, readText } from './store.mjs';
 
 const sha = (text) => crypto.createHash('sha256').update(text).digest('hex');
 const isObject = (v) => v !== null && typeof v === 'object' && !Array.isArray(v);
@@ -30,10 +32,10 @@ function contextOf(graph, settings) {
 }
 
 /** The text of `manifest.json` for a finished build. One file per line. */
-export function manifestOf({ graph, parts }, text, settings) {
+export function manifestOf({ graph, parts, times }, text, settings) {
   const rows = graph.nodes.filter((n) => n.kind === 'file').map((n) => {
     const { weight, redacted } = parts.get(n.path);
-    return `    ${JSON.stringify(n.path)}: ${JSON.stringify({ sha256: n.sha256, extractors: readBy(n.path), weight, redacted })}`;
+    return `    ${JSON.stringify(n.path)}: ${JSON.stringify({ sha256: n.sha256, bytes: n.bytes, mtimeMs: times.get(n.path), extractors: readBy(n.path), weight, redacted })}`;
   });
   return `{\n  "schema": "emberdoor-graph-manifest",\n  "graph": "${sha(text)}",\n  "context": "${contextOf(graph, settings)}",\n  "files": {\n${rows.join(',\n')}\n  }\n}\n`;
 }
@@ -55,15 +57,40 @@ function partsOf(graph, manifest) {
   return parts;
 }
 
-const goodEntry = (m) => isObject(m) && typeof m.sha256 === 'string' && isObject(m.extractors) && [m.weight, m.redacted].every((n) => Number.isInteger(n) && n >= 0);
+const goodEntry = (m) => isObject(m) && typeof m.sha256 === 'string' && isObject(m.extractors) && [m.weight, m.redacted, m.bytes].every((n) => Number.isInteger(n) && n >= 0) && typeof m.mtimeMs === 'number';
+
+function parsed(text) {
+  let manifest;
+  try { manifest = JSON.parse(text); } catch { return null; }
+  return isObject(manifest) && isObject(manifest.files) && Object.entries(manifest.files).every(([p, m]) => INSIDE.test(p) && goodEntry(m)) ? manifest : null;
+}
+
+/**
+ * What the stamp of the last build says, for `emberdoor doctor`: the size and the time of each file it lists, asked
+ * to the file system without opening one. A file added since is not seen, which only a build can tell.
+ */
+export function stampState(root, text) {
+  const manifest = parsed(readManifestText(root) ?? '');
+  if (manifest === null) return { known: false };
+  const moved = [];
+  const gone = [];
+  const updated = new Set();
+  for (const [rel, m] of Object.entries(manifest.files)) {
+    let stat = null;
+    try { stat = fs.lstatSync(path.join(root, rel)); } catch { /* not there, or not reachable: gone for us */ }
+    if (!stat?.isFile()) gone.push(rel);
+    else if (stat.size !== m.bytes || stat.mtimeMs !== m.mtimeMs) moved.push(rel);
+    for (const [id, version] of Object.entries(readBy(rel))) if (m.extractors[id] !== version) updated.add(id);
+  }
+  return { known: true, same: sha(text) === manifest.graph, moved, gone, updated: [...updated] };
+}
 
 /** The previous graph and its manifest, or `{ reason }` why they cannot be used. */
 function previous(root) {
   const text = readManifestText(root);
   if (text === null) return { reason: null }; // the first build
-  let manifest;
-  try { manifest = JSON.parse(text); } catch { return { reason: 'manifest unreadable' }; }
-  if (!isObject(manifest) || !isObject(manifest.files) || !Object.values(manifest.files).every(goodEntry)) return { reason: 'manifest unreadable' };
+  const manifest = parsed(text);
+  if (manifest === null) return { reason: 'manifest unreadable' };
   let graphText;
   let graph;
   try { graphText = readText(root); graph = readGraph(root, graphText); } catch { return { reason: 'the previous graph is not readable' }; }

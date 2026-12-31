@@ -3,14 +3,15 @@
  * both call run() and print the same.
  *
  * Exit codes: 0 answered (status: fresh; build: written) · 1 no match, an ambiguous name, a changed file
- * that is not in the graph (status: stale; build --check: the stored graph differs) · 2 could not measure.
+ * that is not in the graph (status: stale; build --check: the stored graph differs) · 2 could not measure, and
+ * nothing found while something that could hold it was not read.
  */
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { readSettings, CouldNotMeasure } from './scope.mjs';
+import { readSettings, untrackedByGit, CouldNotMeasure } from './scope.mjs';
 import { build, serialise } from './build.mjs';
-import { buildIncremental, manifestOf } from './incremental.mjs';
+import { buildIncremental, manifestOf, stampState } from './incremental.mjs';
 import { graphRel, readGraph, readText, writeGraph } from './store.mjs';
 import { changes, freshness } from './fresh.mjs';
 import { answer } from './answer.mjs';
@@ -36,11 +37,12 @@ export const USAGE = `emberdoor graph: what is in this project and what depends 
   status                             is the graph fresh, what was left out, what it cannot see
   build [--full] [--check] [--show-skipped]
                                      read the tree and store the graph (--check writes nothing)
-  --root <dir>   --budget <tokens, estimated>   --depth <n>   --json
+  --root <dir>   --budget <tokens, estimated; not with --json>   --depth <n>   --json
   --live         build in memory and answer from that; stores nothing, needs no stored graph
   --allow-stale  answer from the stored graph although the tree changed
 
-exit 0 answered | 1 no match, ambiguous, stale, or a file that is not in the graph | 2 could not measure`;
+exit 0 answered | 1 no match, ambiguous, stale, or a file that is not in the graph | 2 could not measure, which
+includes finding nothing while a file that could hold the answer was not read to its end`;
 
 const LISTED = 10;
 const some = (list) => list.slice(0, LISTED).map(clean).join(', ') + (list.length > LISTED ? `, … ${list.length - LISTED} more` : '');
@@ -94,7 +96,7 @@ function names(root, args) {
 /** An agent may paste this line into a shell, and a folder can be called `$(…)`. */
 // eslint-disable-next-line no-control-regex
 const quoted = (s) => (/^[^"$`\\!\u0000-\u001f]*$/.test(s) ? `"${s}"` : `'${clean(s).replace(/'/g, "'\\''")}'`);
-const buildHint = (root) => `build it with: node ${quoted(SCRIPT)} build --root ${quoted(root)}`;
+const buildHint = (root, full = false) => `build it with: node ${quoted(SCRIPT)} build${full ? ' --full' : ''} --root ${quoted(root)}`;
 
 const skippedLine = (skipped, ignored) => `left out: ${[{ reason: 'ignored by git', count: ignored }, ...skipped].filter((s) => s.count > 0).map((s) => `${s.reason} ${s.count}`).join(', ') || 'nothing'}`;
 
@@ -121,6 +123,13 @@ function check(root, settings, out) {
   return 1;
 }
 
+/** A tracked graph is compared in clones, which do not have these files. */
+function untrackedNote(root, settings, graph, out) {
+  const read = new Set(graph.nodes.filter((n) => n.kind === 'file').map((n) => n.path));
+  const extra = untrackedByGit(root, settings.deadlineSeconds).filter((f) => read.has(f));
+  if (extra.length) out(clean(`${extra.length} file(s) in this graph are not tracked by git, so \`build --check\` fails in a clone until they are added or ignored: ${some(extra)}`));
+}
+
 function doBuild(root, settings, o, out) {
   if (o.check) return check(root, settings, out);
   const made = o.full ? { ...build(root, settings), note: null } : buildIncremental(root, settings);
@@ -142,6 +151,7 @@ function doBuild(root, settings, o, out) {
   if (graph.build.ignoreRules === 'none') out('not a git repository: no ignore rules applied');
   out(`unresolved imports: ${graph.build.unresolved.length}`);
   coverage(graph).forEach((l) => out(l));
+  if (settings.artifact === 'tracked') untrackedNote(root, settings, graph, out);
   if (o.showSkipped) for (const s of shown) out(clean(`  skipped ${s.path} (${s.reason})`));
   return 0;
 }
@@ -160,7 +170,8 @@ function compare(root, settings) {
   const state = freshness(root, settings, text, stored);
   const moved = [['changed', state.changed], ['added', state.added], ['removed', state.removed], ['extractor updated', state.extractors]]
     .filter(([, l]) => l.length).map(([k, l]) => `${k}: ${some(l)}`);
-  return { ...state, stored, moved };
+  // Nothing moved and the bytes differ: the graph itself was edited, and an incremental build would keep the edit.
+  return { ...state, stored, moved, hint: buildHint(root, !state.fresh && !moved.length) };
 }
 
 function status(root, settings, out) {
@@ -171,17 +182,27 @@ function status(root, settings, out) {
   out(`${s.built.nodes.filter((n) => n.kind === 'file').length} files, ${s.built.edges.length} edges, ${s.built.build.unresolved.length} unresolved imports; tree ${s.built.build.digest.slice(0, 12)}`);
   out(skippedLine(s.built.build.skipped, s.ignored));
   coverage(s.built).forEach((l) => out(l));
-  if (!s.fresh) out(buildHint(root));
+  if (!s.fresh) out(s.hint);
   return s.fresh ? 0 : 1;
 }
 
-/** For `emberdoor doctor`: `{ state: 'absent' | 'fresh' | 'stale' | 'could-not-measure', why, hint }`. Never throws, writes nothing. */
+/**
+ * For `emberdoor doctor`, from the stamp of the last build and not from the tree: `{ state, why, hint }` with state
+ * 'absent', 'unchanged' (the files it lists, not files added since), 'stale', 'unknown' (no stamp of this machine) or
+ * 'could-not-measure'. Never throws, writes nothing, opens no file of the tree.
+ */
 export function graphState(root) {
   const hint = buildHint(root);
   try {
-    if (!hasState(root) || readText(root) === null) return { state: 'absent', why: '', hint };
-    const s = compare(root, readSettings(root));
-    return s.fresh ? { state: 'fresh', why: '', hint } : { state: 'stale', why: s.moved.join('; ') || 'the graph file itself differs from what the tree gives', hint };
+    const text = hasState(root) ? readText(root) : null;
+    if (text === null) return { state: 'absent', why: '', hint };
+    readSettings(root); // settings that cannot be read leave every question unanswered
+    const s = stampState(root, text);
+    if (!s.known || !s.same) readGraph(root, text);
+    if (!s.known) return { state: 'unknown', why: 'it was not built on this machine, so nothing says whether the files it lists changed', hint };
+    if (!s.same) return { state: 'stale', why: 'the graph file is not the one the last build wrote', hint: buildHint(root, true) };
+    const why = [['changed or touched', s.moved], ['removed', s.gone], ['extractor updated', s.updated]].filter(([, l]) => l.length).map(([k, l]) => `${k}: ${some(l)}`).join('; ');
+    return { state: why ? 'stale' : 'unchanged', why, hint };
   } catch (err) {
     return { state: 'could-not-measure', why: clean(err instanceof CouldNotMeasure ? err.message : err.code || err.message), hint };
   }
@@ -198,13 +219,13 @@ function ask(root, settings, command, o, out) {
   if (!state.fresh && !o.allowStale) {
     record(root, 'graph_stale');
     out(`could not measure: the stored graph is not what the tree gives (${state.moved.join('; ') || 'no file changed, so the graph file itself differs'})`);
-    out(buildHint(root));
+    out(state.hint);
     return 2;
   }
   // Answers come from the graph just built. The stored one is used only when asked for, stale.
   const result = answer(state.fresh ? state.built : state.stored, command, texts, { budget: o.budget ?? settings.queryBudget, depth: o.depth ?? settings.queryDepth, dangling: state.fresh ? state.dangling : [] });
   record(root, 'graph_lookup', { results: result.lines.length });
-  if (o.json) out(printable(JSON.stringify({ fresh: state.fresh, code: result.code, results: result.results ?? [], messages: result.results ? (result.notes ?? []) : result.lines })));
+  if (o.json) out(printable(JSON.stringify({ fresh: state.fresh, code: result.code, results: result.results ?? [], messages: [...(o.budget ? ['note: --budget does not shorten --json'] : []), ...(result.results ? (result.notes ?? []) : result.lines)] })));
   else [...(state.fresh ? [] : ['STALE', 'from the stored graph, which was not verified against the tree']), ...result.lines].forEach((l) => out(l));
   return result.code;
 }

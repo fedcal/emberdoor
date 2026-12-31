@@ -87,7 +87,10 @@ test('REQ-GRAPH-009: a graph and a manifest forged together are taken over by a 
   const manifest = fs.readFileSync(file(root, 'manifest.json'), 'utf8').replace(/"graph": "[0-9a-f]+"/, `"graph": "${createHash('sha256').update(forged).digest('hex')}"`);
   fs.writeFileSync(file(root, 'manifest.json'), manifest);
   assert.equal(graph(root, 'build').code, 0);
-  assert.equal(graph(root, 'importers', 'a.mjs').code, 2);
+  const refused = graph(root, 'importers', 'a.mjs');
+  assert.equal(refused.code, 2);
+  assert.match(refused.text, /build --full --root/, 'the same build again would take the forged part over again');
+  assert.match(graph(root, 'status').text, /build --full --root/);
   assert.equal(graph(root, 'build', '--full').code, 0);
   assert.match(graph(root, 'importers', 'a.mjs').text, /^c\.ts:1/m);
 });
@@ -143,4 +146,31 @@ test('REQ-GRAPH-004: an interrupted build leaves the previous graph', () => {
   write(root, 'a.mjs', 'x\n');
   assert.equal(graph(root, 'status').code, 1);
   assert.equal(bytes(root), before);
+});
+
+test('a stored graph with an entry of the wrong shape is not a graph, and a build replaces it', () => {
+  const root = ready();
+  const good = bytes(root);
+  for (const [from, to] of [[/"unresolved":\[/, '"unresolved":[null,'], [/"errors":\[/, '"errors":[{"path":1},'], [/"skipped":\[/, '"skipped":[7,'], [/"extractors":\[/, '"extractors":[null,']]) {
+    const forged = good.replace(from, to);
+    assert.notEqual(forged, good);
+    fs.writeFileSync(file(root), forged);
+    fs.writeFileSync(file(root, 'manifest.json'), fs.readFileSync(file(root, 'manifest.json'), 'utf8').replace(/"graph": "[0-9a-f]+"/, `"graph": "${createHash('sha256').update(forged).digest('hex')}"`));
+    assert.match(graph(root, 'status').text, /is not a graph\.v1 graph/);
+    const r = graph(root, 'build');
+    assert.equal(r.code, 0, r.text);
+    assert.match(r.text, /not readable: full build/);
+    assert.equal(bytes(root), good);
+  }
+});
+
+test('a build says which files git does not track, because a clean clone gives another graph', () => {
+  const root = ready({ 'a.mjs': '', 'new.mjs': "import './a.mjs';\n", '.gitignore': 'out.mjs\n', 'out.mjs': '' }, { git: true });
+  execFileSync('git', ['add', 'a.mjs', '.gitignore'], { cwd: root });
+  assert.match(graph(root, 'build').text, /1 file\(s\) in this graph are not tracked by git.*: new\.mjs$/m);
+  execFileSync('git', ['add', 'new.mjs'], { cwd: root });
+  assert.doesNotMatch(graph(root, 'build').text, /not tracked by git/);
+  write(root, 'more.mjs', '');
+  write(root, '.emberdoor/config.json', '{"graph":{"artifact":"ignored"}}');
+  assert.doesNotMatch(graph(root, 'build').text, /not tracked by git/, 'a graph kept out of git is compared with nothing');
 });

@@ -119,23 +119,35 @@ function insideGitTree(root) {
  * no program the checkout names. The checkout's excludes file is replaced by the user's own, and a work
  * tree that is not this project is refused.
  */
-function ignoredByGit(root, seconds) {
-  if (!insideGitTree(root)) return { rules: 'none', ignored: new Set() };
+function gitOf(root, seconds) {
   const git = (args) => runGit(root, args, { timeoutMs: Math.max(1, Math.ceil(seconds * 1000)), maxBuffer: 64 * 1024 * 1024 });
   let excludes = path.join(process.env.XDG_CONFIG_HOME || path.join(os.homedir(), '.config'), 'git', 'ignore');
   try { excludes = git(['config', '--global', '--path', '--get', 'core.excludesFile']).trim() || excludes; } catch { /* not set: git's default */ }
+  const others = (...more) => git(['-c', 'core.untrackedCache=false', '-c', `core.excludesFile=${excludes}`, 'ls-files', '-z', '--others', '--exclude-standard', ...more]).split('\0').filter(Boolean);
+  return { git, others };
+}
+
+/** Files git neither tracks nor ignores: they are in this tree and in no clone of it. Empty outside a repository. */
+export function untrackedByGit(root, seconds) {
+  if (!insideGitTree(root)) return [];
+  try { return gitOf(fs.realpathSync(root), seconds).others(); } catch { throw new CouldNotMeasure('git could not list the files it does not track'); }
+}
+
+function ignoredByGit(root, seconds) {
+  if (!insideGitTree(root)) return { rules: 'none', ignored: new Set() };
+  const { git, others } = gitOf(root, seconds);
   let out;
   let top;
   try {
     top = fs.realpathSync(git(['rev-parse', '--show-toplevel']).replace(/\r?\n$/, ''));
-    out = git(['-c', 'core.untrackedCache=false', '-c', `core.excludesFile=${excludes}`, 'ls-files', '-z', '--others', '--ignored', '--exclude-standard', '--directory']);
+    out = others('--ignored', '--directory');
   } catch {
     throw new CouldNotMeasure('this is a git repository and git could not list the ignored files, so the scope is unknown');
   }
   if (root !== top && !root.startsWith(top.endsWith(path.sep) ? top : top + path.sep)) {
     throw new CouldNotMeasure('the git settings of this checkout point at another work tree, so its ignore rules cannot be asked');
   }
-  return { rules: 'git', ignored: new Set(out.split('\0').filter(Boolean).map((p) => nameKey(p.replace(/\/$/, '')))) };
+  return { rules: 'git', ignored: new Set(out.map((p) => nameKey(p.replace(/\/$/, '')))) };
 }
 
 /** A name that could break a one-line answer, a root-relative id or the "no absolute path" rule. */
@@ -171,14 +183,14 @@ function readCapped(file, cap) {
       if (!got) break;
       n += got;
     }
-    return buf.subarray(0, n);
+    return { buf: buf.subarray(0, n), mtimeMs: stat.mtimeMs };
   } finally {
     fs.closeSync(fd);
   }
 }
 
 /**
- * Walks `root` and calls `onFile({ rel, sha256, bytes, binary, text })` for each file in scope, in
+ * Walks `root` and calls `onFile({ rel, sha256, bytes, mtimeMs, binary, text })` for each file in scope, in
  * code-unit order. `text` is null for a binary file and is not retained by this function.
  */
 export function scan(root, settings, onFile) {
@@ -246,13 +258,14 @@ export function scan(root, settings, onFile) {
       }
       if (!e.isFile()) { skip('special', rel); continue; }
       if (!includes.every((list) => matchesAny(list, key))) { skip('excluded', rel); continue; }
-      let buf;
-      try { buf = readCapped(full, settings.maxFileBytes); } catch { skip('unreadable', rel); continue; }
-      if (buf === null) { skip('oversize', rel); continue; }
+      let got;
+      try { got = readCapped(full, settings.maxFileBytes); } catch { skip('unreadable', rel); continue; }
+      if (got === null) { skip('oversize', rel); continue; }
+      const { buf, mtimeMs } = got;
       files += 1;
       if (files > settings.maxFiles) throw new CouldNotMeasure(`more than ${settings.maxFiles} files (graph.maxFiles); set graph.exclude or raise the limit`);
       const binary = buf.subarray(0, BINARY_PROBE).includes(0);
-      onFile({ rel, sha256: crypto.createHash('sha256').update(buf).digest('hex'), bytes: buf.length, binary, text: binary ? null : buf.toString('utf8') });
+      onFile({ rel, sha256: crypto.createHash('sha256').update(buf).digest('hex'), bytes: buf.length, mtimeMs, binary, text: binary ? null : buf.toString('utf8') });
       check();
     }
   };
