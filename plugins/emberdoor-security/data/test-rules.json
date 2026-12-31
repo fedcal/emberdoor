@@ -1,5 +1,5 @@
 {
-  "_comment": "The sections of a rules of engagement document, and the fields of the register engagement-rules that fill each. Section numbers and names follow Appendix B of the source; every description in the register is our own. Section 1.5 describes the document itself, so the program writes it. The source calls its own template illustrative.",
+  "_comment": "The sections of a rules of engagement document, and the fields of the register test-rules that fill each. Section numbers and names follow Appendix B of the source; every description in the register is our own. Section 1.5 describes the document itself, so the program writes it. The source calls its own template illustrative.",
   "source": {
     "title": "NIST SP 800-115, Technical Guide to Information Security Testing and Assessment, Appendix B (September 2008)",
     "url": "https://nvlpubs.nist.gov/nistpubs/Legacy/SP/nistspecialpublication800-115.pdf",

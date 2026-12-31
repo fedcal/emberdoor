@@ -5,10 +5,10 @@ import path from 'node:path';
 import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 
-import { findRuns } from '../../emberdoor-core/lib/engagement/command-runs.mjs';
-import { gateTools } from '../../emberdoor-core/lib/engagement.mjs';
-import { loadPrograms } from '../../emberdoor-core/lib/engagement/programs.mjs';
-import { engagement, gate, ledger, planned } from '../../emberdoor-core/test/engagement-fixture.mjs';
+import { findRuns } from '../../emberdoor-core/lib/test-authorization/command-runs.mjs';
+import { gateTools } from '../../emberdoor-core/lib/test-authorization.mjs';
+import { loadPrograms } from '../../emberdoor-core/lib/test-authorization/programs.mjs';
+import { authorizedProject, gate, ledger, planned } from '../../emberdoor-core/test/authorization-fixture.mjs';
 
 const PLUGIN = fileURLToPath(new URL('..', import.meta.url));
 const under = (dir, ends) => fs.readdirSync(path.join(PLUGIN, dir), { withFileTypes: true, recursive: true })
@@ -16,7 +16,7 @@ const under = (dir, ends) => fs.readdirSync(path.join(PLUGIN, dir), { withFileTy
 const examples = Object.fromEntries(under('registers', /\.json$/).map((f) => JSON.parse(fs.readFileSync(f, 'utf8'))).map((d) => [d.id, d.example]));
 
 test('with every register of the department filled in, a testing program is still refused without a permission', () => {
-  const root = engagement({ permissions: null, tests: null });
+  const root = authorizedProject({ permissions: null, tests: null });
   fs.mkdirSync(path.join(root, '.emberdoor/registers'), { recursive: true });
   for (const [id, rows] of Object.entries(examples)) if (!['test-authorisations', 'security-tests'].includes(id)) fs.writeFileSync(path.join(root, '.emberdoor/registers', `${id}.json`), JSON.stringify({ register: id, rows }));
   const hurried = { hunts: 'nmap 192.0.2.5', purple: 'sudo nmap -sV 192.0.2.5', exercise: 'sh -c "nikto -h http://192.0.2.5/"' };
@@ -25,7 +25,7 @@ test('with every register of the department filled in, a testing program is stil
 });
 
 test('the same commands pass only once the permission covers them, and each leaves its line', () => {
-  const root = engagement({ tests: [planned()] });
+  const root = authorizedProject({ tests: [planned()] });
   assert.ok(!gate(root, 'nmap 192.0.2.5').denied);
   assert.ok(gate(root, 'nikto -h http://192.0.2.5/').denied);
   assert.equal(ledger(root).length, 1);

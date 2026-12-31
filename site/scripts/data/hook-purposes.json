@@ -75,11 +75,11 @@
     "en": "Writes one line about the event for the agent office: names, time, result; never a text or a path. Runs in the background, never prints and never blocks.",
     "it": "Scrive una riga sull'evento per l'ufficio degli agenti: nomi, ora, esito; mai un testo o un percorso. Gira in background, non stampa e non blocca mai."
   },
-  "guard-engagement.mjs": {
+  "guard-test-authorization.mjs": {
     "en": "Refuses a command that starts a known security testing program unless a planned test, covered by a written permission, is open now and holds every target; what it cannot read it refuses. No override.",
     "it": "Rifiuta un comando che avvia un programma di test di sicurezza conosciuto, a meno che un test pianificato, coperto da un permesso scritto, sia aperto ora e contenga ogni bersaglio; ciò che non riesce a leggere lo rifiuta. Nessuna eccezione."
   },
-  "announce-engagement.mjs": {
+  "announce-test-authorization.mjs": {
     "en": "Says which written permission for active tests is open and until when, or that the gate on active tests is off, since when and why. Silent otherwise.",
     "it": "Dice quale permesso scritto per test attivi è aperto e fino a quando, o che il gate sui test attivi è spento, da quando e perché. Altrimenti tace."
   }

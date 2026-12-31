@@ -9,11 +9,11 @@
   ],
   "exampleOn": "2026-12-31",
   "fields": {
-    "engagement": {
+    "rules": {
       "type": "ref",
-      "about": "The rules of the engagement it was found in.",
+      "about": "The rules of the test it was found in.",
       "required": true,
-      "to": "engagement-rules"
+      "to": "test-rules"
     },
     "title": {
       "type": "text",
@@ -124,7 +124,7 @@
   "example": [
     {
       "id": "find-1",
-      "engagement": "eng-2027-01",
+      "rules": "rules-2027-01",
       "title": "A customer can read the order of another one",
       "severity": "high",
       "summary": "The order page of the staging shop checks that somebody is signed in, not whose order it is.",

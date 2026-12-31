@@ -225,7 +225,7 @@ script that is not on its short list, a wrapper it does not know, and a run afte
 help or version, and looking at a container are not refused.
 
 It has no override, and `enforcement` does not change it. For an exercise lab on an isolated network, write
-`"engagementGate": {"disabled": true, "reason": "…", "since": "YYYY-MM-DD"}` in `.emberdoor/config.json`: each run is then recorded with that
+`"testAuthorizationGate": {"disabled": true, "reason": "…", "since": "YYYY-MM-DD"}` in `.emberdoor/config.json`: each run is then recorded with that
 reason, and each session and `emberdoor doctor` say that the gate is off, since when, and how many runs were recorded.
 
 It is a seatbelt. It does not see:
@@ -240,7 +240,7 @@ It is a seatbelt. It does not see:
 
 ## Agreeing on a test, and reporting it
 
-- `/emberdoor-security:write-engagement-rules` drafts the document two sides sign, with every section of NIST SP 800-115 Appendix B. A draft
+- `/emberdoor-security:write-test-rules` drafts the document two sides sign, with every section of NIST SP 800-115 Appendix B. A draft
   permits nothing. Afterwards it writes the report, with the command, the time and the system of each finding.
 - `/emberdoor-security:run-test-phase` guides one of five phases with what to settle, cover, record and stop for. It says nothing while no
   permission covers the test. It holds no commands and no payloads.

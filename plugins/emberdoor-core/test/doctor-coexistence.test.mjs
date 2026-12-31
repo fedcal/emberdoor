@@ -149,7 +149,7 @@ describe('hook coexistence with other plugins and settings', () => {
     const r = doctor(ctx);
     assert.equal(r.status, 0, r.stdout + r.stderr);
     assert.match(r.stdout, /note\s+2 hook events overlap with other plugins or settings/);
-    for (const own of ['guard-bash', 'guard-engagement']) assert.match(r.stdout, new RegExp(`PreToolUse/Bash\\|Monitor .*emberdoor-core.*${own}.*fixture-guard@fixture-market`));
+    for (const own of ['guard-bash', 'guard-test-authorization']) assert.match(r.stdout, new RegExp(`PreToolUse/Bash\\|Monitor .*emberdoor-core.*${own}.*fixture-guard@fixture-market`));
   });
 
   test('a wildcard matcher overlaps every Emberdoor matcher on that event', () => {

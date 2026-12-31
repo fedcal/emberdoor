@@ -11,7 +11,7 @@
 const LEVELS = ['critical', 'high', 'medium', 'low', 'info'];
 export const keyOf = (from, id) => `${from}/${id}`;
 /** The agents whose work is security, whatever word they write in "category". */
-const AUTHORS = new Set(['appsec-reviewer', 'security-architect', 'supply-chain-guardian', 'identity-engineer', 'alert-triager', 'write-engagement-rules', 'triage-vulnerabilities']);
+const AUTHORS = new Set(['appsec-reviewer', 'security-architect', 'supply-chain-guardian', 'identity-engineer', 'alert-triager', 'write-test-rules', 'triage-vulnerabilities']);
 const authorOf = (a) => String(a.producedBy).split(':').at(-1);
 const ofSecurity = (a) => AUTHORS.has(authorOf(a)) || /secur|vulnerab|crypto|authenti|authori[sz]|injection|secret/i.test(`${a.category ?? ''}`) || /\b(CWE-\d+|ASVS|OWASP)\b/.test(a.standard ?? '');
 const eur = (n) => `${Math.round(n)} EUR`;

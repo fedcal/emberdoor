@@ -3,7 +3,7 @@
  *
  *   gateStatus(root, kernel, now)   { lines: [text], disabled }; no line when it is on and nothing is open
  *
- * Used at the start of each session, by `emberdoor doctor` and by engagement-status.mjs of emberdoor-security.
+ * Used at the start of each session, by `emberdoor doctor` and by test-authorization-status.mjs of emberdoor-security.
  */
 import { auditFile, countDisabled, readSwitch } from './gate-switch.mjs';
 import { governing } from './governing.mjs';
@@ -13,11 +13,11 @@ export function gateStatus(cwd, kernel, now = new Date()) {
   if (!root) return { lines: [], disabled: false };
   const gate = readSwitch(folders);
   const lines = [];
-  if (problem) lines.push(`engagement gate on, and it refuses every active test: ${problem}`);
-  if (gate.problem) lines.push(`engagement gate on: ${gate.problem}`);
+  if (problem) lines.push(`test-authorization gate on, and it refuses every active test: ${problem}`);
+  if (gate.problem) lines.push(`test-authorization gate on: ${gate.problem}`);
   if (gate.disabled) {
     const { runs, unread } = countDisabled(auditFile(kernel.stateBase(root)));
-    lines.push(`engagement gate DISABLED: ${gate.reason} (since ${gate.since}, ${runs === null ? 'runs could not be counted' : `${runs} runs recorded`}${unread ? `, ${unread} lines of the record cannot be read` : ''})`);
+    lines.push(`test-authorization gate DISABLED: ${gate.reason} (since ${gate.since}, ${runs === null ? 'runs could not be counted' : `${runs} runs recorded`}${unread ? `, ${unread} lines of the record cannot be read` : ''})`);
   }
   const permissions = kernel.readRegister('test-authorisations', { root, now });
   const at = now.getTime();

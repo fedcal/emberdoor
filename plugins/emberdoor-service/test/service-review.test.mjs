@@ -36,7 +36,7 @@ const rules = (r) => [...new Set(r.findings.map((f) => f.rule))].sort();
 
 test('the shared files are the same as in emberdoor-security', () => {
   for (const f of ['kernel', 'cli', 'entry', 'check-run', 'zones']) assert.equal(fs.readFileSync(fileURLToPath(new URL(`../lib/${f}.mjs`, import.meta.url)), 'utf8'), fs.readFileSync(fileURLToPath(new URL(`../../emberdoor-security/lib/${f}.mjs`, import.meta.url)), 'utf8'), f);
-  assert.equal(fs.readFileSync(fileURLToPath(new URL('../lib/zones.mjs', import.meta.url)), 'utf8'), fs.readFileSync(fileURLToPath(new URL('../../emberdoor-core/lib/engagement/zones.mjs', import.meta.url)), 'utf8'), 'zones in the kernel');
+  assert.equal(fs.readFileSync(fileURLToPath(new URL('../lib/zones.mjs', import.meta.url)), 'utf8'), fs.readFileSync(fileURLToPath(new URL('../../emberdoor-core/lib/test-authorization/zones.mjs', import.meta.url)), 'utf8'), 'zones in the kernel');
 });
 
 const REVIEW = { periodDays: 30, incidentLabels: ['Incident'], changeLabels: ['change'], severityLabels: ['sev1', 'sev2'], changeWindowHours: 24 };

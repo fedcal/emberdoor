@@ -2,9 +2,9 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
-import { findRuns, mayStart } from '../lib/engagement/command-runs.mjs';
-import { gateTools as kernel } from '../lib/engagement.mjs';
-import { CATEGORIES, loadPrograms, programProblems, readFile } from '../lib/engagement/programs.mjs';
+import { findRuns, mayStart } from '../lib/test-authorization/command-runs.mjs';
+import { gateTools as kernel } from '../lib/test-authorization.mjs';
+import { CATEGORIES, loadPrograms, programProblems, readFile } from '../lib/test-authorization/programs.mjs';
 
 const doc = readFile();
 const change = (edit) => { const copy = structuredClone(doc); edit(copy.categories); return programProblems(copy); };

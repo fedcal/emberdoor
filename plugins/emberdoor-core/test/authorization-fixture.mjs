@@ -1,5 +1,5 @@
 /**
- * An invented engagement around the present moment, and the gate run as Claude Code runs it: a process, a payload on its
+ * An invented test-authorization around the present moment, and the gate run as Claude Code runs it: a process, a payload on its
  * input, an exit code. Every address belongs to a range kept for documentation (RFC 5737) and nothing is ever started.
  */
 import crypto from 'node:crypto';
@@ -10,14 +10,14 @@ import path from 'node:path';
 import { after } from 'node:test';
 import { fileURLToPath } from 'node:url';
 
-const HOOK = fileURLToPath(new URL('../hooks/guard-engagement.mjs', import.meta.url));
+const HOOK = fileURLToPath(new URL('../hooks/guard-test-authorization.mjs', import.meta.url));
 const HOUR = 3_600_000;
 const made = [];
 after(() => made.forEach((dir) => fs.rmSync(dir, { recursive: true, force: true })));
 
 /** `files` is { path: text or an object written as JSON }; `registers` is { id: rows }. */
 export function project(files = {}, registers = {}) {
-  const root = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'emberdoor-engagement-')));
+  const root = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'emberdoor-authorization-')));
   made.push(root);
   for (const [rel, body] of [...Object.entries(files), ...Object.entries(registers).map(([id, rows]) => [`.emberdoor/registers/${id}.json`, { register: id, rows }])]) {
     fs.mkdirSync(path.dirname(path.join(root, rel)), { recursive: true });
@@ -45,7 +45,7 @@ export const planned = (activity = 'network-scanning', change = {}) => ({
 });
 
 /** `config` and `overrides` are written beside the registers. `null` in `permissions` or `tests` leaves that register out. */
-export function engagement({ permissions = [permission()], tests = [planned()], config = {}, overrides = null, document = DOCUMENT, files = {} } = {}) {
+export function authorizedProject({ permissions = [permission()], tests = [planned()], config = {}, overrides = null, document = DOCUMENT, files = {} } = {}) {
   return project(
     { 'docs/permission.txt': document, '.emberdoor/config.json': config, ...(overrides ? { '.emberdoor/overrides.json': overrides } : {}), ...files },
     { ...(permissions ? { 'test-authorisations': permissions } : {}), ...(tests ? { 'security-tests': tests } : {}) },

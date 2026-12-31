@@ -71,15 +71,15 @@ permission becomes `ended`.
 
 ## The gate that reads these rows
 
-The hook `guard-engagement` of `emberdoor-core` reads each shell command, also when this plugin is off. A command that starts a known testing program
+The hook `guard-test-authorization` of `emberdoor-core` reads each shell command, also when this plugin is off. A command that starts a known testing program
 is refused unless a covered test has begun, is not over, and holds every target written in the command. A covered run adds a
-line with the `engagementId` (the id of the permission) to `.emberdoor/audit/actions.jsonl`.
+line with the `authorizationId` (the id of the permission) to `.emberdoor/audit/actions.jsonl`.
 
 - When it refuses, say why and stop. Never write the command another way, in a script or through another program to pass it.
 - It has no override, and `enforcement` does not change it. For an exercise lab on an isolated network the user, not you, may write
-  `"engagementGate": {"disabled": true, "reason": "...", "since": "YYYY-MM-DD"}` in `config.json`. Every run is then written
+  `"testAuthorizationGate": {"disabled": true, "reason": "...", "since": "YYYY-MM-DD"}` in `config.json`. Every run is then written
   down with that reason, and each session says that it is off.
-- `node "${CLAUDE_PLUGIN_ROOT}/scripts/engagement-status.mjs"` says whether it is on, and which permission is open until when.
+- `node "${CLAUDE_PLUGIN_ROOT}/scripts/test-authorization-status.mjs"` says whether it is on, and which permission is open until when.
 - What it cannot read it refuses, also inside a permission: an option it does not know, a variable, a list of targets in a file. Write the
   command in full, or let the tester run it outside Claude Code and record it as `by-hand`.
 - It is a seatbelt: it does not see a renamed program, a script file or a general program such as curl, and it judges the hours only when

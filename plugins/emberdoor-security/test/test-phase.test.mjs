@@ -3,14 +3,14 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { test } from 'node:test';
 
-import { CATEGORIES, loadPrograms } from '../../emberdoor-core/lib/engagement/programs.mjs';
+import { CATEGORIES, loadPrograms } from '../../emberdoor-core/lib/test-authorization/programs.mjs';
 import { phases, run } from '../scripts/test-phase.mjs';
-import { at, engagement, permission, planned, sha256 } from '../../emberdoor-core/test/engagement-fixture.mjs';
+import { at, authorizedProject, permission, planned, sha256 } from '../../emberdoor-core/test/authorization-fixture.mjs';
 import { answer } from './project.mjs';
 
 const { phases: all } = phases();
 const provided = (change = {}) => permission({ allowedActivities: [...CATEGORIES], hosting: 'third-party', provider: 'AWS', providerNotice: { path: 'docs/provider.txt', sha256: sha256('rules') }, ...change });
-const active = (activity, { permissions = [provided()], change = {} } = {}) => engagement({ permissions, tests: [planned(activity, change)], files: { 'docs/provider.txt': 'rules' } });
+const active = (activity, { permissions = [provided()], change = {} } = {}) => authorizedProject({ permissions, tests: [planned(activity, change)], files: { 'docs/provider.txt': 'rules' } });
 const ask = (root, phase, activity, json = false) => answer(run, ['--root', root, '--phase', phase, '--test', `test-${activity}`], { json });
 /** Any sentence of any phase: one of them in an answer that refuses is a leak. */
 const said = all.flatMap((p) => [p.title, ...p.settle, ...p.cover, ...p.record, ...p.stop, ...p.handOn]);
@@ -22,8 +22,8 @@ const refused = async (root, phase, activity, codes, why) => {
 };
 
 for (const { id, activities: [activity] } of all) {
-  test(`${id} refuses without an active engagement, and says nothing about the phase`, async () => {
-    await refused(engagement({ permissions: null, tests: null }), id, activity, [2], 'no registers');
+  test(`${id} refuses without an active test-authorization, and says nothing about the phase`, async () => {
+    await refused(authorizedProject({ permissions: null, tests: null }), id, activity, [2], 'no registers');
     await refused(active(activity, { permissions: [] }), id, activity, [1, 2], 'no permission');
     await refused(active(activity, { permissions: [provided({ validTo: at(-1) })] }), id, activity, [1, 2], 'expired');
     await refused(active(activity, { permissions: [provided({ validFrom: at(2) })], change: { startsAt: at(3), endsAt: at(4) } }), id, activity, [1], 'not begun');

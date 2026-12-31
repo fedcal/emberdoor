@@ -67,22 +67,22 @@
       "source": "ROADMAP.md, M34",
       "covered": true,
       "assets": [
-        { "type": "check", "path": "scripts/engagement-status.mjs" },
+        { "type": "check", "path": "scripts/test-authorization-status.mjs" },
         { "type": "skill", "path": "skills/authorise-security-test/SKILL.md" }
       ],
       "tests": ["test/department.test.mjs", "test/test-authorisation.test.mjs"]
     },
     {
-      "id": "write-the-rules-of-an-engagement",
+      "id": "write-the-rules-of-a-test",
       "title": "Draft complete rules of engagement and report findings with the command, time and target of each",
       "driver": "R",
       "source": "ROADMAP.md, M35",
       "covered": true,
       "assets": [
-        { "type": "check", "path": "scripts/engagement-rules.mjs" },
-        { "type": "skill", "path": "skills/write-engagement-rules/SKILL.md" }
+        { "type": "check", "path": "scripts/test-rules.mjs" },
+        { "type": "skill", "path": "skills/write-test-rules/SKILL.md" }
       ],
-      "tests": ["test/engagement-rules.test.mjs"]
+      "tests": ["test/test-rules.test.mjs"]
     },
     {
       "id": "guide-a-phase-of-an-authorised-test",

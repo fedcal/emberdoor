@@ -2,9 +2,9 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
-import { findRuns } from '../lib/engagement/command-runs.mjs';
-import { gateTools as kernel } from '../lib/engagement.mjs';
-import { loadPrograms } from '../lib/engagement/programs.mjs';
+import { findRuns } from '../lib/test-authorization/command-runs.mjs';
+import { gateTools as kernel } from '../lib/test-authorization.mjs';
+import { loadPrograms } from '../lib/test-authorization/programs.mjs';
 
 const programs = loadPrograms();
 const runs = (command) => findRuns(command, {}, programs, kernel);

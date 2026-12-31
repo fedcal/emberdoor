@@ -12,7 +12,7 @@ supersedes the old one.
 | [0001](0001-lockstep-versioning.md) | Version every plugin in lockstep, a patch per milestone and a minor per phase | accepted (phase rule superseded in part by ADR-0007) | 2026-11-29 | — |
 | [0002](0002-plugin-map-coherence.md) | Draw the plugin map by owner: one plugin per recognisable department, no renames, no merges | accepted | 2026-11-29 | — |
 | [0003](0003-pack-v2.md) | Add pack.v2 as a new format and keep pack.v1 frozen and loadable | accepted | 2026-11-29 | — |
-| [0004](0004-engagement-gate.md) | Never let overrides bypass the engagement gate; allow disabling only by one explicit, reasoned, recorded key | accepted | 2026-11-29 | — |
+| [0004](0004-engagement-gate.md) | Never let overrides bypass the test-authorization gate; allow disabling only by one explicit, reasoned, recorded key | accepted | 2026-11-29 | — |
 | [0005](0005-security-levels-as-category-decisions.md) | Set security strictness per category at one of four named levels, as decisions over the registered gates | accepted | 2026-12-08 | — |
 | [0006](0006-configuration-layers.md) | Resolve configuration from global, team and local layers; local wins unless the team locks the key | accepted | 2026-12-08 | — |
 | [0007](0007-version-roll-over-and-phase-names.md) | Roll version numbers over after patch 10 and stop using them to mark phases | accepted | 2026-12-08 | — (ADR-0001, in part) |

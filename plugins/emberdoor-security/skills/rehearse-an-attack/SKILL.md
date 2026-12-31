@@ -43,7 +43,7 @@ Exit 0 means nothing to correct, 1 findings, 2 not measured. Never turn a 2 into
 
 ## The purple loop
 
-For an engagement that is signed or closed, with its findings recorded (skill `write-engagement-rules`). Launch nothing, and ask nobody to repeat an attack.
+For a test whose rules are signed or closed, with its findings recorded (skill `write-test-rules`). Launch nothing, and ask nobody to repeat an attack.
 
 1. For each finding look in the saved alerts and logs around the time of its run: `detected` with the rule and the alert,
    `logged-not-detected` with the line, or `not-logged`.

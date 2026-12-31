@@ -10,9 +10,9 @@ import { fileURLToPath } from 'node:url';
 
 import * as ip from '../../emberdoor-core/lib/parse/index.mjs';
 import { kernelPlaces, loadKernel } from '../lib/kernel.mjs';
-import { judge as judgeOne } from '../../emberdoor-core/lib/engagement/authorisation.mjs';
-import { judgeTargets, parseTarget } from '../../emberdoor-core/lib/engagement/targets.mjs';
-import { systemsIn } from '../../emberdoor-core/lib/engagement/words.mjs';
+import { judge as judgeOne } from '../../emberdoor-core/lib/test-authorization/authorisation.mjs';
+import { judgeTargets, parseTarget } from '../../emberdoor-core/lib/test-authorization/targets.mjs';
+import { systemsIn } from '../../emberdoor-core/lib/test-authorization/words.mjs';
 import { run } from '../scripts/check-test-authorisation.mjs';
 
 const PLUGIN = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');

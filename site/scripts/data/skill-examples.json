@@ -143,7 +143,7 @@
   "emberdoor-security:plan-security-programme": "",
   "emberdoor-security:rehearse-an-attack": "",
   "emberdoor-security:run-test-phase": "",
-  "emberdoor-security:write-engagement-rules": "",
+  "emberdoor-security:write-test-rules": "",
   "emberdoor-service:review-service": "",
   "emberdoor-infra:audit-windows-policy": "exports/srv-files-01"
 }

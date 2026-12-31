@@ -16,7 +16,7 @@ export function readRuns(file) {
   let lines;
   try { lines = fs.readFileSync(file, 'utf8').split('\n').filter((l) => l.trim()); } catch (e) { return e.code === 'ENOENT' ? { runs: [], unread: 0 } : { error: `the record of the runs cannot be read (${e.code})` }; }
   const rows = lines.map((l) => { try { return JSON.parse(l); } catch { return null; } });
-  return { runs: rows.filter((r) => r?.source === 'engagement-gate'), unread: rows.filter((r) => r === null).length };
+  return { runs: rows.filter((r) => r?.source === 'test-authorization-gate'), unread: rows.filter((r) => r === null).length };
 }
 
 const inside = (text, scope, kernel) => {
@@ -31,7 +31,7 @@ export function trail(f, { runs, permission, kernel }) {
     if (!inside(f.target, permission.inScope, kernel)) return { problem: `${f.target} is not in the scope of the permission` };
     return { command: kernel.shownByHand(f.command), at: f.runAt, target: f.target, from: `by hand, shown by ${f.proof.path}` };
   }
-  const mine = runs.filter((r) => r.ts === f.runAt && r.engagementId === permission.id && (f.program === undefined || r.program === f.program));
+  const mine = runs.filter((r) => r.ts === f.runAt && r.authorizationId === permission.id && (f.program === undefined || r.program === f.program));
   if (!mine.length) return { problem: `no line of the record says ${f.runAt} under the permission ${permission.id}${f.program ? ` for ${f.program}` : ''}` };
   if (mine.length > 1) return { problem: 'the command started more than one program: write which one in "program"' };
   const [run] = mine;
@@ -42,7 +42,7 @@ export function trail(f, { runs, permission, kernel }) {
 }
 
 export const toFinding = (row, t) => ({
-  schema: 'finding.v1', producedBy: 'emberdoor-security:write-engagement-rules', id: row.id, severity: row.severity, category: 'security', title: row.title, summary: row.summary, failureScenario: row.failureScenario,
+  schema: 'finding.v1', producedBy: 'emberdoor-security:write-test-rules', id: row.id, severity: row.severity, category: 'security', title: row.title, summary: row.summary, failureScenario: row.failureScenario,
   location: { component: t.target }, ...(row.weakness ? { standard: row.weakness } : {}), remediation: row.remediation, confidence: row.confidence,
   evidence: [{ kind: 'command', ref: `${t.at} on ${t.target} (${t.from})`, excerpt: String(t.command).slice(0, 600) }],
 });

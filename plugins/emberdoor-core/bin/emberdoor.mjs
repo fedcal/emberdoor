@@ -44,7 +44,7 @@ import { profileConfig, ownPlugin } from '../lib/names.mjs';
 import { stateBases } from '../lib/state-folders.mjs';
 import { MarketplaceUnknown, declareMarketplace, marketplaceInUse, marketplaceLines, offForPerson, offLines, pluginIdsToAdd, userPlugins } from '../lib/marketplace.mjs';
 import { eagerSurface } from '../lib/eager-surface.mjs';
-import { engagementChecks } from '../lib/engagement.mjs';
+import { authorizationChecks } from '../lib/test-authorization.mjs';
 import { notInstalled, notInstalledChecks, notInstalledLines } from '../lib/not-loaded.mjs';
 import { overheadCommand } from '../lib/token-overhead.mjs';
 import { packsCommand } from '../lib/packs-cli.mjs';
@@ -347,7 +347,7 @@ async function doctor() {
       detail.filter(Boolean).join('\n         '));
   }
 
-  checks.push(...engagementChecks(ROOT));
+  checks.push(...authorizationChecks(ROOT));
   checks.push(...refusalChecks(ROOT), ...learningKeyChecks(cfg));
   checks.push(...notInstalledChecks(notInstalled({ root: ROOT })));
   // M15: a signal nobody answered (lib/signals.mjs).

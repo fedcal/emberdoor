@@ -1,7 +1,7 @@
 /**
  * The rules of engagement of a security test: the document two sides sign, and whether the permission says the same.
  *
- *   sections()                                    data/rules-of-engagement.json
+ *   sections()                                    data/test-rules.json
  *   judgeRules(row, { permission, kernel })       findings about one row: a scope that cannot be read, a permission that differs
  *   ruleDocument(row)                             the document to sign, as Markdown
  *
@@ -11,7 +11,7 @@
 import fs from 'node:fs';
 
 
-export const sections = (url = new URL('../data/rules-of-engagement.json', import.meta.url)) => JSON.parse(fs.readFileSync(url, 'utf8'));
+export const sections = (url = new URL('../data/test-rules.json', import.meta.url)) => JSON.parse(fs.readFileSync(url, 'utf8'));
 
 const list = (v) => (Array.isArray(v) ? v : v === undefined ? [] : [v]);
 const same = (a, b, normal) => {

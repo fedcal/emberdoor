@@ -28,7 +28,7 @@ const MODULES = {
   'safe-write.mjs': ['safeAppend', 'safeMkdir'],
   'state-folders.mjs': ['stateBase'],
   // The gate of active tests lives in the kernel, with the two registers of permissions it reads.
-  'engagement.mjs': ['auditFile', 'covers', 'gateStatus', 'judgePlannedTest', 'parseExclusion', 'parseTarget', 'gateRegisters', 'shownByHand'],
+  'test-authorization.mjs': ['auditFile', 'covers', 'gateStatus', 'judgePlannedTest', 'parseExclusion', 'parseTarget', 'gateRegisters', 'shownByHand'],
 };
 
 /** The lib folders to try, in order. A PATH entry that is not absolute is skipped: it depends on where we stand. */

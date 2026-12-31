@@ -230,7 +230,7 @@ da un file, uno script di `nmap` fuori dal suo breve elenco, un programma interm
 manuale, chiedere a un programma l'aiuto o la versione e guardare un container non sono rifiutati.
 
 Non ha eccezioni, e `enforcement` non lo cambia. Per un laboratorio di esercizio su una rete isolata, scrivi
-`"engagementGate": {"disabled": true, "reason": "…", "since": "AAAA-MM-GG"}` in `.emberdoor/config.json`: ogni esecuzione è allora registrata con
+`"testAuthorizationGate": {"disabled": true, "reason": "…", "since": "AAAA-MM-GG"}` in `.emberdoor/config.json`: ogni esecuzione è allora registrata con
 quel motivo, e ogni sessione e `emberdoor doctor` dicono che il gate è spento, da quando, e quante esecuzioni sono state registrate.
 
 È una cintura di sicurezza. Non vede:
@@ -246,7 +246,7 @@ quel motivo, e ogni sessione e `emberdoor doctor` dicono che il gate è spento, 
 
 ## Accordarsi su un test, e farne il rapporto
 
-- `/emberdoor-security:write-engagement-rules` prepara il documento che le due parti firmano, con ogni sezione dell'Appendice B di NIST
+- `/emberdoor-security:write-test-rules` prepara il documento che le due parti firmano, con ogni sezione dell'Appendice B di NIST
   SP 800-115. Una bozza non permette nulla. Dopo il test scrive il rapporto, con il comando, l'ora e il sistema di ogni rilievo.
 - `/emberdoor-security:run-test-phase` guida una di cinque fasi: che cosa chiarire, coprire, registrare e quando fermarsi. Non dice nulla finché
   nessun permesso copre il test. Non contiene comandi né payload.

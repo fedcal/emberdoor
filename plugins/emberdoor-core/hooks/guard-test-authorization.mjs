@@ -8,14 +8,14 @@
  * its hours, and every target of the command is inside both and outside what is excluded. The answer is then no opinion:
  * whatever asks a person for a command still asks. Every other command is not looked at.
  *
- * VERIFIABLE BEHAVIOUR CONTRACT, each line pinned by test/guard-engagement.test.mjs:
+ * VERIFIABLE BEHAVIOUR CONTRACT, each line pinned by test/guard-test-authorization.test.mjs:
  *  1. A listed program with no permission that covers it: exit 2, the reasons on stderr, nothing on stdout.
- *  2. Covered: exit 0, silence, and one line in .emberdoor/audit/actions.jsonl with the engagementId. If that line cannot be
+ *  2. Covered: exit 0, silence, and one line in .emberdoor/audit/actions.jsonl with the authorizationId. If that line cannot be
  *     written the command is refused: a report must be able to cite it.
  *     The line holds the words of that program only, with *** for a password, a cookie, a header and each value of an address.
  *  3. A text, a file name, an argument or a heredoc that only names a program: exit 0, silence, no line.
  *  4. `enforcement: "off"` or `"warn"` and an entry of overrides.json change nothing. They are never read.
- *  5. `engagementGate.disabled` with a reason lets everything through and writes one line for each run. Without one it changes nothing.
+ *  5. `testAuthorizationGate.disabled` with a reason lets everything through and writes one line for each run. Without one it changes nothing.
  *  6. An input it cannot read is refused in a project of Emberdoor, and left alone elsewhere. A failure of the gate itself is refused.
  *
  * WHY IT IS HERE AND NOT IN emberdoor-security: docs/adr/0004-engagement-gate.md. Switching that plugin off removes no gate.
@@ -32,9 +32,9 @@
  */
 import path from 'node:path';
 
-import { findRuns, mayStart } from '../lib/engagement/command-runs.mjs';
-import { withoutQuery } from '../lib/engagement/program-words.mjs';
-import { loadPrograms } from '../lib/engagement/programs.mjs';
+import { findRuns, mayStart } from '../lib/test-authorization/command-runs.mjs';
+import { withoutQuery } from '../lib/test-authorization/program-words.mjs';
+import { loadPrograms } from '../lib/test-authorization/programs.mjs';
 
 const MAX_COMMAND = 200_000;
 const MAX_REASONS = 6;
@@ -50,7 +50,7 @@ async function stdin() {
 const refuse = (head, reasons = []) => {
   const shown = reasons.slice(0, MAX_REASONS).map((r) => `- ${plain(r).slice(0, 400)}`);
   if (reasons.length > MAX_REASONS) shown.push(`- and ${reasons.length - MAX_REASONS} more`);
-  process.stderr.write(`${[`Emberdoor gate \`guard-engagement\` refused this command: ${plain(head)}`, ...shown, WAY].join('\n')}\n`);
+  process.stderr.write(`${[`Emberdoor gate \`guard-test-authorization\` refused this command: ${plain(head)}`, ...shown, WAY].join('\n')}\n`);
   return 2;
 };
 
@@ -72,7 +72,7 @@ function record({ tools, auditFile }, { root, base }, input, runs, now, extra) {
     tools.safeAppend(root, file, `${JSON.stringify({
       ts: now.toISOString(), agent: word(input.agent_type) ?? 'main', agentId: word(input.agent_id), sessionId: word(input.session_id),
       class: 'outward', tool: word(input.tool_name), action: plain(run.shown), target: run.targets.map(withoutQuery).join(' ') || null,
-      source: 'engagement-gate', phase: 'pre', outcome: 'let-through', program: run.program, category: run.category, ...extra(run),
+      source: 'test-authorization-gate', phase: 'pre', outcome: 'let-through', program: run.program, category: run.category, ...extra(run),
     })}\n`);
   }
 }
@@ -83,7 +83,7 @@ async function main() {
   if (!problem && !mayStart(command, programs)) return 0;
   // Most commands end above: the readers of the kernel are loaded only for the others.
   const [{ gateTools: tools, readGateRegister }, { decideRun }, { auditFile, readSwitch }, { governing, outsideLink }] = await Promise.all([
-    import('../lib/engagement.mjs'), import('../lib/engagement/engagement-decision.mjs'), import('../lib/engagement/gate-switch.mjs'), import('../lib/engagement/governing.mjs'),
+    import('../lib/test-authorization.mjs'), import('../lib/test-authorization/authorization-decision.mjs'), import('../lib/test-authorization/gate-switch.mjs'), import('../lib/test-authorization/governing.mjs'),
   ]);
   const writer = { tools, auditFile };
   const cwd = typeof input?.cwd === 'string' && input.cwd ? input.cwd : undefined;
@@ -97,7 +97,7 @@ async function main() {
   const gate = readSwitch(folders);
   const place = root && { root, base: tools.stateBase(root) };
   if (gate.disabled) {
-    record(writer, place, input, runs, now, () => ({ engagementGate: 'disabled', reason: gate.reason }));
+    record(writer, place, input, runs, now, () => ({ testAuthorizationGate: 'disabled', reason: gate.reason }));
     return 0;
   }
   const what = [...new Set(runs.map((r) => `${r.program} (${r.category})`))].join(', ');
@@ -111,7 +111,7 @@ async function main() {
   const reasons = decided.flatMap((d) => d.reasons ?? []);
   if (reasons.length) return refuse(`${what} is not covered by a written permission of ${root}`, [...new Set([...(gate.problem ? [gate.problem] : []), ...reasons])]);
   const of = new Map(runs.map((run, i) => [run, decided[i].allowed]));
-  record(writer, place, input, runs, now, (run) => ({ engagementId: of.get(run).authorisation, test: of.get(run).test, authorisedBy: of.get(run).authorisation }));
+  record(writer, place, input, runs, now, (run) => ({ authorizationId: of.get(run).authorisation, test: of.get(run).test, authorisedBy: of.get(run).authorisation }));
   return 0;
 }
 

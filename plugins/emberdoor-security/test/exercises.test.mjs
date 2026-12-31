@@ -5,7 +5,7 @@ import path from 'node:path';
 import { test } from 'node:test';
 
 import { run } from '../scripts/check-exercises.mjs';
-import { at, permission, sha256 } from '../../emberdoor-core/test/engagement-fixture.mjs';
+import { at, permission, sha256 } from '../../emberdoor-core/test/authorization-fixture.mjs';
 import { answer, project, rulesOf } from './project.mjs';
 
 const now = new Date('2026-12-31T12:00:00Z');
@@ -64,14 +64,14 @@ test('an old exercise is found with its age; no limit and no runbook are not mea
 });
 
 const RUN_AT = at(-1);
-const FIND = { id: 'find-1', engagement: 'eng-1', title: 'x', severity: 'high', summary: 'x', failureScenario: 'x', remediation: 'x', confidence: 'high', foundBy: 'gate-record', runAt: RUN_AT };
+const FIND = { id: 'find-1', rules: 'rules-1', title: 'x', severity: 'high', summary: 'x', failureScenario: 'x', remediation: 'x', confidence: 'high', foundBy: 'gate-record', runAt: RUN_AT };
 const alertAt = (hours) => ({ id: 'a-1', source: 'host', rule: 'r', receivedAt: at(hours), disposition: 'true-positive', evidence: 'x' });
-/** A signed engagement with one run in the record, as the gate writes it, and what somebody said about its detection. */
-function loop(results, { alert = alertAt(-0.95), tolerance = 15, engagementId = 'auth-1', programme = null } = {}) {
-  const rules = { ...described('engagement-rules'), id: 'eng-1', state: 'signed', authorisation: 'auth-1' };
-  const line = { ts: RUN_AT, source: 'engagement-gate', engagementId, program: 'nmap', category: 'network-scanning', action: 'nmap 192.0.2.5', target: '192.0.2.5' };
+/** Signed rules with one run in the record, as the gate writes it, and what somebody said about its detection. */
+function loop(results, { alert = alertAt(-0.95), tolerance = 15, authorizationId = 'auth-1', programme = null } = {}) {
+  const rules = { ...described('test-rules'), id: 'rules-1', state: 'signed', authorisation: 'auth-1' };
+  const line = { ts: RUN_AT, source: 'test-authorization-gate', authorizationId, program: 'nmap', category: 'network-scanning', action: 'nmap 192.0.2.5', target: '192.0.2.5' };
   return project({ 'docs/permission.txt': 'x', '.emberdoor/config.json': tolerance ? { security: { purpleLoop: { toleranceMinutes: tolerance } } } : {}, '.emberdoor/audit/actions.jsonl': `${JSON.stringify(line)}\n` },
-    { 'engagement-rules': [rules], 'test-authorisations': [permission()], 'test-findings': [FIND], 'alert-queue': [alert], ...(results ? { 'purple-results': results } : {}), ...(programme ? { 'security-programme': programme } : {}) });
+    { 'test-rules': [rules], 'test-authorisations': [permission()], 'test-findings': [FIND], 'alert-queue': [alert], ...(results ? { 'purple-results': results } : {}), ...(programme ? { 'security-programme': programme } : {}) });
 }
 const SEEN = { id: 'pr-1', finding: 'find-1', result: 'detected', rule: 'port scan', alert: 'a-1' };
 const live = (root) => ask(root, 'purple', { now: new Date() });
@@ -100,7 +100,7 @@ test('a finding nobody compared, a run under no permission, no tolerance and no 
   const root = loop([SEEN]);
   fs.writeFileSync(path.join(root, '.emberdoor/registers/test-findings.json'), JSON.stringify({ register: 'test-findings', rows: [FIND, other] }));
   assert.deepEqual(rulesOf(await live(root)), ['not-replayed']);
-  assert.deepEqual(rulesOf(await live(loop([SEEN], { engagementId: null }))), ['no-trail']);
+  assert.deepEqual(rulesOf(await live(loop([SEEN], { authorizationId: null }))), ['no-trail']);
   assert.equal((await live(loop([SEEN], { tolerance: null }))).code, 2);
   assert.equal((await live(loop(null))).code, 2);
   assert.equal((await answer(run, ['--root', root])).code, 2);

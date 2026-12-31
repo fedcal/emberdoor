@@ -1,5 +1,5 @@
 ---
-name: write-engagement-rules
+name: write-test-rules
 description: Draft the rules of engagement of a security test for two sides to sign (scope, days and hours, people, stop rules, what happens to the data), check that nothing is missing, then write the report with the command, time and system of each finding and close the work. Use before a penetration test or a red-team exercise is agreed, when somebody asks for rules of engagement, and when a test ends. It signs nothing, permits nothing and runs no test.
 allowed-tools: Read Grep Glob Bash(emberdoor.mjs register show *) Bash(emberdoor.mjs register check *) Bash(emberdoor.mjs register example *)
 user-invocable: true
@@ -7,7 +7,7 @@ model: sonnet
 effort: medium
 metadata:
   emberdoor.vertical: security
-  emberdoor.io: "answers of the two sides, record of the runs -> engagement-rules and test-findings registers, document to sign, report"
+  emberdoor.io: "answers of the two sides, record of the runs -> test-rules and test-findings registers, document to sign, report"
 license: Apache-2.0
 ---
 
@@ -25,8 +25,8 @@ add to it. Whether the signed text is legally sufficient is for a lawyer, and yo
 
 ## Before: the document
 
-1. `emberdoor.mjs register show engagement-rules` lists every part. Write one row in
-   `.emberdoor/registers/engagement-rules.json` with `state` `draft`.
+1. `emberdoor.mjs register show test-rules` lists every part. Write one row in
+   `.emberdoor/registers/test-rules.json` with `state` `draft`.
    - Systems go in `inScope` and `outOfScope`, one by one, in the forms the register describes. "All our servers" is a
      question for the owner.
    - On the machines of a provider, `hosting` is `third-party`. Read its rules on testing:
@@ -34,8 +34,8 @@ add to it. Whether the signed text is legally sufficient is for a lawyer, and yo
 2. Check it, then print the text to sign:
 
    ```bash
-   node "${CLAUDE_PLUGIN_ROOT}/scripts/engagement-rules.mjs" --engagement <row id>
-   node "${CLAUDE_PLUGIN_ROOT}/scripts/engagement-rules.mjs" --engagement <row id> --document
+   node "${CLAUDE_PLUGIN_ROOT}/scripts/test-rules.mjs" --rules <row id>
+   node "${CLAUDE_PLUGIN_ROOT}/scripts/test-rules.mjs" --rules <row id> --document
    ```
 
 3. Give the text to the two people it names. They read it, have it read by a lawyer where needed, and sign it.
@@ -47,13 +47,13 @@ add to it. Whether the signed text is legally sufficient is for a lawyer, and yo
 
 Each finding is a row of `.emberdoor/registers/test-findings.json`.
 
-- `gate-record`: a command that the gate `guard-engagement` let through. `runAt` is the `ts` of its line in
+- `gate-record`: a command that the gate `guard-test-authorization` let through. `runAt` is the `ts` of its line in
   `.emberdoor/audit/actions.jsonl`. The command and the system are taken from that line, so do not write the command.
 - `by-hand`: work in a browser or in another tool. It needs the steps, the system and a saved proof.
 - `failureScenario` says who does what and what goes wrong. Without it, it is a guess: leave it out of the report.
 
 ```bash
-node "${CLAUDE_PLUGIN_ROOT}/scripts/engagement-rules.mjs" --engagement <row id> --report
+node "${CLAUDE_PLUGIN_ROOT}/scripts/test-rules.mjs" --rules <row id> --report
 ```
 
 No report is printed while one finding lacks a command, a time or a system. It names what is missing.
@@ -73,4 +73,4 @@ past the agreed day, and a closing with a part missing.
 | 2 | could not tell: no row, an unreadable file, or nothing was recorded | say what is missing. It is not a clean result |
 
 These rows name people, systems and weaknesses: keep them, the document and the report out of git unless the user decides otherwise.
-The lines for their ignore file are `.emberdoor/registers/engagement-rules.*` and `.emberdoor/registers/test-findings.*`.
+The lines for their ignore file are `.emberdoor/registers/test-rules.*` and `.emberdoor/registers/test-findings.*`.

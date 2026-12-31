@@ -8,14 +8,14 @@
  *   tabletop   exercises and exercise-decisions: is the newest one recent enough, are its actions done, do its steps exist?
  *   purple     purple-results: does each finding of an authorised test have an alert, a log line, or a task to detect it?
  *
- * For purple, --id is a row of engagement-rules; for the others, a row of hunts or exercises.
+ * For purple, --id is a row of test-rules; for the others, a row of hunts or exercises.
  * EXIT CODES: 0 nothing to correct · 1 findings · 2 could not measure. It searches no log, replays nothing and starts nothing.
  */
 import fs from 'node:fs';
 import path from 'node:path';
 
 import { checkScript, startCheck, wrongIn } from '../lib/check-run.mjs';
-import { readRuns, trail } from '../lib/engagement-report.mjs';
+import { readRuns, trail } from '../lib/test-report.mjs';
 import { startedDirectly } from '../lib/entry.mjs';
 import { judgeExercise, judgeHunt, judgePurple } from '../lib/exercises.mjs';
 
@@ -53,7 +53,7 @@ function tabletop({ read, kernel, args, root, now }) {
 }
 
 function purple({ read, kernel, args, root }) {
-  const of = Object.fromEntries(['engagement-rules', 'test-authorisations', 'test-findings', 'purple-results', 'alert-queue'].map((id) => [id, read(id)]));
+  const of = Object.fromEntries(['test-rules', 'test-authorisations', 'test-findings', 'purple-results', 'alert-queue'].map((id) => [id, read(id)]));
   // The state of an alert or an ended permission is not what is asked here. Only the shape of our own rows is.
   const { findings } = wrongIn({ 'purple-results': of['purple-results'], 'test-findings': of['test-findings'] });
   const needed = Object.entries(of).filter(([id]) => id !== 'alert-queue' || of['purple-results'].rows.some((r) => r.result === 'detected'));
@@ -64,12 +64,12 @@ function purple({ read, kernel, args, root }) {
   const { runs = [], unread, error } = readRuns(kernel.auditFile(kernel.stateBase(root)));
   if (error || unread) return { findings, unmeasured: [error ?? `${unread} lines of the record of the runs cannot be read`] };
   const risks = of['purple-results'].rows.some((r) => r.acceptedRisk) ? read('security-programme').rows : [];
-  const works = only(of['engagement-rules'].rows, args.id).filter((r) => ['signed', 'closed'].includes(r.state));
-  if (!works.length) return { findings, unmeasured: ['no engagement is signed or closed under that name'] };
+  const works = only(of['test-rules'].rows, args.id).filter((r) => ['signed', 'closed'].includes(r.state));
+  if (!works.length) return { findings, unmeasured: ['no rules are signed or closed under that name'] };
   const counts = { detected: 0, 'logged-not-detected': 0, 'not-logged': 0 };
   for (const work of works) {
     const permission = of['test-authorisations'].rows.find((p) => p.id === work.authorisation);
-    const mine = of['test-findings'].rows.filter((f) => f.engagement === work.id);
+    const mine = of['test-findings'].rows.filter((f) => f.rules === work.id);
     if (!permission || !mine.length) { unmeasured.push(`${work.id} has no ${permission ? 'finding' : 'permission'} to compare`); continue; }
     for (const f of mine) {
       const t = trail(f, { runs, permission, kernel });

@@ -143,7 +143,7 @@ export const STRICTEST = Object.freeze({
   runtime: (cfgs) => ({ unsupported: cfgs.some((c) => c.runtime?.unsupported === 'block') ? 'block' : 'warn' }),
   stacks,
   // The gate of active tests is off only when every vote says so, each with its reason; the first reason is kept.
-  engagementGate: (cfgs) => (cfgs.every((c) => c.engagementGate?.disabled === true) ? cfgs[0].engagementGate : undefined),
+  testAuthorizationGate: (cfgs) => (cfgs.every((c) => c.testAuthorizationGate?.disabled === true) ? cfgs[0].testAuthorizationGate : undefined),
 });
 
 /** `own` with each setting of `keys` replaced by the strictest vote of `cfgs`. An unset result is left out. */

@@ -346,8 +346,8 @@ const CONFIG_RULES = {
     expected: 'an object { "level": "off"|"warn", "failFirst": true|false } ("gate" is not accepted: test-order evidence warns, it never blocks)',
   },
   // M34: the one way to turn the gate of active tests off, and never without a reason (docs/adr/0004). The gate reads the
-  // files itself (lib/engagement/gate-switch.mjs): this rule only tells a person that a value is not what it looks like.
-  engagementGate: {
+  // files itself (lib/test-authorization/gate-switch.mjs): this rule only tells a person that a value is not what it looks like.
+  testAuthorizationGate: {
     check: (v) => isPlainObject(v) && Object.keys(v).every((k) => ['disabled', 'reason', 'since'].includes(k)) && typeof v.disabled === 'boolean'
       && (!v.disabled || (typeof v.reason === 'string' && (v.reason.match(/\p{L}/gu) ?? []).length >= 3)),
     expected: 'an object of the form { "disabled": true, "reason": "<why, in words>", "since": "YYYY-MM-DD" }; without a reason the gate stays on',

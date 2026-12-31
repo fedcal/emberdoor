@@ -1,8 +1,8 @@
 /**
- * The gate of active security tests, as other plugins use it (docs/adr/0004-engagement-gate.md). The work is in lib/engagement/;
+ * The gate of active security tests, as other plugins use it (docs/adr/0004-engagement-gate.md). The work is in lib/test-authorization/;
  * plugins load this file through their own loader and never reach into that folder.
  *
- *   gateTools                          the readers of the kernel that lib/engagement/ is given
+ *   gateTools                          the readers of the kernel that lib/test-authorization/ is given
  *   gateRegisters()                    their descriptions, for a register of another plugin that points at them
  *   readGateRegister(id, opts)         one of the two registers of permissions, from the description this plugin ships
  *   judgePlannedTest(test, opts)       judgePlanned, with `unsure` on each reason that means "could not tell"
@@ -25,15 +25,15 @@ import { normalisePwsh } from './shell-pwsh.mjs';
 import { shownCommand, withoutSecrets } from './shown-command.mjs';
 import { stateBase, stateBases } from './state-folders.mjs';
 import { quoteReadings, tokenize } from './switchboard-write.mjs';
-import { UNCLEAR } from './engagement/authorisation.mjs';
-import { findRuns } from './engagement/command-runs.mjs';
-import { judgePlanned } from './engagement/planned-test.mjs';
-import { maskAddress } from './engagement/program-words.mjs';
-import { loadPrograms } from './engagement/programs.mjs';
-import { gateStatus as statusWith } from './engagement/gate-status.mjs';
+import { UNCLEAR } from './test-authorization/authorisation.mjs';
+import { findRuns } from './test-authorization/command-runs.mjs';
+import { judgePlanned } from './test-authorization/planned-test.mjs';
+import { maskAddress } from './test-authorization/program-words.mjs';
+import { loadPrograms } from './test-authorization/programs.mjs';
+import { gateStatus as statusWith } from './test-authorization/gate-status.mjs';
 
-export { auditFile } from './engagement/gate-switch.mjs';
-export { covers, parseExclusion, parseTarget } from './engagement/targets.mjs';
+export { auditFile } from './test-authorization/gate-switch.mjs';
+export { covers, parseExclusion, parseTarget } from './test-authorization/targets.mjs';
 
 const GATE_REGISTERS = Object.freeze(['test-authorisations', 'security-tests']);
 
@@ -59,7 +59,7 @@ export const gateTools = Object.freeze({
 export const gateStatus = (cwd, now) => statusWith(cwd, gateTools, now);
 
 /** What `emberdoor doctor` says: nothing while the gate is on and no permission is open. */
-export const engagementChecks = (root) => gateStatus(root).lines.map((label) => ({ status: 'note', label, detail: '' }));
+export const authorizationChecks = (root) => gateStatus(root).lines.map((label) => ({ status: 'note', label, detail: '' }));
 
 export function judgePlannedTest(planned, { tests, authorisations, now }) {
   const verdict = judgePlanned(planned, { tests, authorisations, now, kernel: gateTools });

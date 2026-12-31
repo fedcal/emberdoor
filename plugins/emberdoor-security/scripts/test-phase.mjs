@@ -53,7 +53,7 @@ export async function run(argv, { now = new Date(), out = console.log, env = pro
   if (kernel.error) return stop(kernel.error);
   const [tests, authorisations] = ['security-tests', 'test-authorisations'].map((id) => readRegister(kernel, id, { root: root.dir, now }));
   const unread = [...tests.unmeasured.map((u) => `security-tests: ${u}`), ...authorisations.unmeasured.map((u) => `test-authorisations: ${u}`)];
-  if (unread.length) return stop(`no active engagement can be read: ${unread.join('; ')}`);
+  if (unread.length) return stop(`no active test-authorization can be read: ${unread.join('; ')}`);
   const planned = tests.rows.find((t) => kernel.normal(String(t.id)) === kernel.normal(args.test));
   if (!planned) return stop(`no test is named "${args.test}"`);
   const verdict = kernel.judgePlannedTest(planned, { tests, authorisations, now });

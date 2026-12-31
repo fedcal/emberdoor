@@ -24,7 +24,7 @@
             "timeout": 15,
             "command": "node",
             "args": [
-              "${CLAUDE_PLUGIN_ROOT}/hooks/announce-engagement.mjs"
+              "${CLAUDE_PLUGIN_ROOT}/hooks/announce-test-authorization.mjs"
             ]
           }
         ]
@@ -116,7 +116,7 @@
             "onFailure": "block",
             "command": "node",
             "args": [
-              "${CLAUDE_PLUGIN_ROOT}/hooks/guard-engagement.mjs"
+              "${CLAUDE_PLUGIN_ROOT}/hooks/guard-test-authorization.mjs"
             ]
           }
         ]
@@ -131,7 +131,7 @@
             "onFailure": "block",
             "command": "node",
             "args": [
-              "${CLAUDE_PLUGIN_ROOT}/hooks/guard-engagement.mjs"
+              "${CLAUDE_PLUGIN_ROOT}/hooks/guard-test-authorization.mjs"
             ]
           }
         ]
@@ -178,7 +178,7 @@
             "onFailure": "block",
             "command": "node",
             "args": [
-              "${CLAUDE_PLUGIN_ROOT}/hooks/guard-engagement.mjs"
+              "${CLAUDE_PLUGIN_ROOT}/hooks/guard-test-authorization.mjs"
             ]
           }
         ]
@@ -193,7 +193,7 @@
             "onFailure": "block",
             "command": "node",
             "args": [
-              "${CLAUDE_PLUGIN_ROOT}/hooks/guard-engagement.mjs"
+              "${CLAUDE_PLUGIN_ROOT}/hooks/guard-test-authorization.mjs"
             ]
           }
         ]
