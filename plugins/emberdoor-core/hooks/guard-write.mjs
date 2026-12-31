@@ -117,7 +117,7 @@ if (names.some(isSwitchboardFile) || isSwitchboardFile(file) || hardLinkedSettin
 }
 
 // The settings of Claude Code can switch every hook off, and with them these gates (lib/hooks-off.mjs).
-if (settingsHere({ cwd: sessionCwd })(where.target)) {
+if (settingsHere({ cwd: sessionCwd })(where.target) === 'file') {
   const before = textOf(where.target);
   const after = afterTool(before, ti);
   const off = after === null ? null : switchedOff(before, after);

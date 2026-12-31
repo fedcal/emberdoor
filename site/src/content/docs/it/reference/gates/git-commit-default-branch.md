@@ -26,7 +26,7 @@ Il progetto sceglie con `defaultBranchCommit` in `.emberdoor/config.json`: `"ask
 
 In modalità headless (`claude -p`) nessuno può rispondere, quindi la domanda è un rifiuto: fai il commit su un ramo di lavoro, oppure imposta `"off"` in un progetto dove i commit vanno su quel ramo.
 
-Non viene chiesto per il primo commit di un repository, per ogni altro ramo, per una copia di lavoro senza ramo, per `--dry-run`. Quando non si può sapere qual è il ramo predefinito (un repository senza remoto, una cartella tenuta in una variabile) il commit passa, ed Emberdoor lo dice una volta nella sessione. `git remote set-head origin --auto` registra il ramo predefinito.
+Non viene chiesto per il primo commit di un repository, per ogni altro ramo, per una copia di lavoro senza ramo, per `git commit --dry-run` o il suo aiuto. Quando non si può sapere qual è il ramo predefinito (un repository senza remoto, una cartella tenuta in una variabile) il commit passa, ed Emberdoor lo dice una volta nella sessione. Dove c'è un remoto, `git remote set-head origin --auto` registra il ramo predefinito.
 
 ## Esempio
 
@@ -44,4 +44,4 @@ Risultato (exit 0, stdout):
 
 ## Cosa non intercetta
 
-I commit fatti in altro modo: `git merge`, `cherry-pick`, `revert`, `rebase`, `am`, `pull`, un alias, uno script, uno strumento grafico. Un push sul ramo predefinito. Un repository che conserva i riferimenti nel formato `reftable`: il commit passa ed Emberdoor lo dice.
+I commit fatti in altro modo: `git merge`, `cherry-pick`, `revert`, `rebase`, `am`, `pull`, un alias, uno script, un programma che avvia git, uno strumento grafico, o git chiamato con una variabile. Un cambio di ramo scritto prima nel comando conta anche se non avviene. Un push sul ramo predefinito. Un repository che conserva i riferimenti nel formato `reftable`: il commit passa ed Emberdoor lo dice.

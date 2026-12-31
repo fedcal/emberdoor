@@ -424,8 +424,8 @@ function personQuestion() {
 
 /** A write to the settings of Claude Code that switches the hooks off, or does not say what it writes, or null. */
 function hooksOffQuestion() {
-  const [first] = writeVerdicts.flatMap((v) => v.watched).flatMap(({ target, rel, contents }) => {
-    const off = shellSwitchesOff(command, textOf(target), contents);
+  const [first] = writeVerdicts.flatMap((v) => v.watched).flatMap(({ target, rel, contents, what }) => {
+    const off = shellSwitchesOff(command, what === 'file' ? textOf(target) : '', contents, what);
     return off ? [{ off, rel }] : [];
   });
   if (!first) return null;

@@ -463,7 +463,7 @@ function readsInside({ words, targets, heredocs }) {
 }
 /**
  * Is every command of `text` proven to only read, also the ones in a double-quoted `$(…)` (issue #230)? Those are not
- * parsed by lib/switchboard-write.mjs, so fewer programs count in there: none that copies or records something.
+ * parsed by lib/switchboard-write.mjs, so fewer programs count, in there and beside it: none that writes a file.
  */
 export function provenToRead(text, cwd = '') {
   if (text.includes('`') || IN_STATE_DIR.test(foldName(toPosix(cwd)))) return false;
@@ -471,5 +471,5 @@ export function provenToRead(text, cwd = '') {
   if (!ok) return false;
   const commands = withKnownPaths(found);
   if (commands.some((c) => c.words.some((w) => w.text === 'cd')) || storesName(commands)) return false;
-  return commands.every((c) => onlyReads(c, false) && (!c.inside || readsInside(c)));
+  return commands.every((c) => onlyReads(c, false) && (readsInside(c) || (!c.targets.length && c.words.every((w) => ASSIGNMENT.test(w.text)))));
 }

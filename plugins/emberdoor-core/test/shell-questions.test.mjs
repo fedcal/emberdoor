@@ -108,7 +108,7 @@ describe('a commit on the default branch', () => {
   test('another branch, a worktree on one and a detached checkout are not asked about', () => {
     const tree = path.join(TOP, 'tree');
     git(HOME, 'worktree', 'add', '-q', '-b', 'side', tree);
-    for (const [c, cwd] of [['git commit -m a', tree], [`cd ${tree} && git commit -m a`, HOME], [`git -C ${tree} commit -m a`, HOME], ['git commit --dry-run', HOME], ['git log', HOME]]) {
+    for (const [c, cwd] of [['git commit -m a', tree], [`cd ${tree} && git commit -m a`, HOME], [`git -C ${tree} commit -m a`, HOME], ['git commit --dry-run', HOME], ['git commit -h', HOME], ['git log', HOME]]) {
       assert.deepEqual(place(c, cwd), { questions: [], untold: false }, c);
     }
     const loose = project('loose');
@@ -170,4 +170,9 @@ test('every question of one command is in one answer, and a skill that cannot as
 test('a name of a branch cannot write into the message', () => {
   const odd = project('odd', { branch: 'a`b(c)' });
   assert.match(shellQuestions('git commit -m a', { cwd: odd, roots: [], commitLevel: 'ask' }).questions[0].why, /`a\?b\?c\?`/);
+});
+
+test('an option that commits nothing counts only as an option, and quotes in a name change nothing', () => {
+  for (const c of ['git commit -m x -- -h', 'git commit -m --help', 'git commit -am -h', 'git commit --message --dry-run', 'g"i"t commit -m x', 'git com"mit" -m x']) assert.deepEqual(gates(c), [COMMIT], c);
+  assert.match(NOT_TOLD, /where the repository has a remote, `git remote set-head origin --auto`/);
 });

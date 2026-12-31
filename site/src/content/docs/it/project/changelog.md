@@ -55,9 +55,10 @@ lockstep: un solo numero di rilascio, un solo tag `vX.Y.Z`.
   and names that begin with the server's own, such as `slack_read_channel`.
 - A database address with a placeholder as its whole password is no longer refused as a secret: `REDACTED`,
   `<your-password>`, `${DB_PASSWORD}`, `$DB_PASSWORD`. The refusal of a real one now shows an example that passes (#314).
-- A copy to a name with a variable in it, beside a command that reads Emberdoor's settings, is judged by the name it
-  gives: `v=1.2; cp a "dist-$v"` is no longer refused (#294).
-- Reading Emberdoor's settings inside a double-quoted `$(…)` is no longer refused when the whole command only reads (#230).
+- Fewer honest commands are refused because they name Emberdoor's settings beside other work: a target with a variable in
+  it passes when the gate can prove that it is another file (#294), and so does a read inside a double-quoted `$(…)` when
+  the whole command only reads (#230). What cannot be proved stays refused; the
+  [gates page](https://emberdoor.federicocalo.dev/en/reference/gates/) says what to write instead.
 
 ## [0.3.9] — 2026-12-31
 

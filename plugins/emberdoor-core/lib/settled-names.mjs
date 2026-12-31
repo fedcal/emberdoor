@@ -8,6 +8,9 @@
  * spell out (`eval`, `.`, `read "$x"`), makes the answer null; so does a value that the shell could split, match
  * against files, or cut.
  *
+ * That an assignment is written does not say that it happens, or that it has happened yet. So every name can be
+ * empty as well, and every value that the command gives it anywhere counts everywhere.
+ *
  * A variable that the command only uses comes from the environment. It is SUBST in the answer, and only where text
  * stands before it in the same part of the path: `dist-$v`.
  * Linear in the command's length. Reads nothing from disk. Node standard library only.
@@ -66,8 +69,8 @@ function givenValues(segments, meta) {
 
 /**
  * @param {string} text the command, as segments, meta and values were read from it
- * @param {(name: string, values: string[]) => void} onSettled told the values of each variable that an answer rests on
- * @returns {(word: string) => string[] | null}
+ * @param {(name: string, values: string[]) => void} onSettled told the values of each variable that an answered word holds
+ * @returns {(word: string, options?: { tell?: boolean }) => string[] | null} `tell: false`: the caller's word is no target
  */
 export function settledNames(text, { segments, meta }, values, onSettled = () => {}) {
   let given = null;
@@ -83,11 +86,11 @@ export function settledNames(text, { segments, meta }, values, onSettled = () =>
     const uses = mentions.filter((m) => text[m.index - 1] === '$' || (text.slice(m.index - 2, m.index) === '${' && text[m.index + name.length] === '}'));
     const { places, entries } = given.get(name) ?? { places: 0, entries: [] };
     if (mentions.length - uses.length !== places || OF_THE_SHELL.test(name)) return null;
-    const found = !places ? [SUBST] : entries.flatMap(({ value, format }) => {
+    const found = !places ? ['', SUBST] : ['', ...entries.flatMap(({ value, format }) => {
       const texts = namesOf(value) ?? [null];
-      return format === undefined ? texts : texts.map((t) => (t === null ? null : printed(format, t)));
-    });
-    known.set(name, found.includes(null) || !found.length || found.length > MOST ? null : [...new Set(found)]);
+      return format === undefined ? texts : texts.filter((t) => t !== '').map((t) => (t === null ? null : printed(format, t)));
+    })];
+    known.set(name, found.includes(null) || found.length > MOST ? null : [...new Set(found)]);
     return known.get(name);
   };
 
@@ -108,13 +111,13 @@ export function settledNames(text, { segments, meta }, values, onSettled = () =>
     return texts.every((t) => t.length <= MAX_CHARS && PLAIN.test(t)) ? texts : null;
   };
 
-  return (word) => {
+  return (word, { tell = true } = {}) => {
     if (!word.includes('$') || blocked()) return null;
     given ??= givenValues(segments, meta);
     const names = namesOf(word);
     if (!names) return null;
     if (!names.every((t) => !t.includes(SUBST) || NAMED_BEFORE.test(t.slice(0, t.indexOf(SUBST))))) return null;
-    for (const [name, texts] of known) if (texts && !texts.some((t) => t.includes(SUBST))) onSettled(name, texts);
+    if (tell) for (const m of word.matchAll(REFERENCE)) { const name = m[1] ?? m[2]; if (!known.get(name).some((t) => t.includes(SUBST))) onSettled(name, known.get(name)); }
     return names;
   };
 }

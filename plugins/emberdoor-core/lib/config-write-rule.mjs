@@ -4,8 +4,9 @@
  * proof of lib/switchboard-reads.mjs that a command which names the files only reads them.
  *
  * A target with a variable in it was refused as soon as the command named the files. Where the command itself settles
- * the variable (lib/settled-names.mjs), the command is judged a second time with the value in its place, by both
- * answers: it passes only when the same command, written out, passes (issue #294).
+ * the variable (lib/settled-names.mjs), the command is judged again with the values in place, by both answers: it
+ * passes only when it passes written out with every combination of them, the empty value included, which can take a
+ * whole word away. With more than MOST_TEXTS combinations it stays refused (issue #294).
  * Node standard library only.
  */
 import { step } from './judge-budget.mjs';
@@ -13,14 +14,18 @@ import { shellReadings } from './shell-comments.mjs';
 import { namesWithoutProof, provenToRead } from './switchboard-reads.mjs';
 import { writesSwitchboard } from './switchboard-write.mjs';
 
-/** The text with the values of `settled` for its variables: as many texts as the name with most values has. */
-function writtenOut(text, settled) {
-  const most = Math.max(...[...settled.values()].map((v) => v.length));
-  return Array.from({ length: most }, (_, i) => {
-    step(text.length);
-    return text.replace(/\$(?:\{([A-Za-z_]\w*)\}|([A-Za-z_]\w*))/g, (typed, a, b) => { const values = settled.get(a ?? b); return values ? values[i % values.length] : typed; });
-  });
+const MOST_TEXTS = 64;
+
+/** Every way to give each name of `settled` one of its values, or null when there are too many. */
+function combinations(settled) {
+  let all = [new Map()];
+  for (const [name, values] of settled) {
+    if (all.length * values.length > MOST_TEXTS) return null;
+    all = all.flatMap((one) => values.map((value) => new Map([...one, [name, value]])));
+  }
+  return all;
 }
+const writtenOut = (text, values) => step(text.length) ?? text.replace(/\$(?:\{([A-Za-z_]\w*)\}|([A-Za-z_]\w*))/g, (typed, a, b) => values.get(a ?? b) ?? typed);
 
 /**
  * @param {string} command the command as the tool received it
@@ -34,6 +39,6 @@ export function writesOwnConfig(command, { text = command, cwd = '', pwsh = fals
   })) || namesWithoutProof(typed, { pwsh, text: read, cwd });
   if (judge(command, text)) return true;
   if (!settled.size) return false;
-  const texts = writtenOut(text, settled);
-  return writtenOut(command, settled).some((typed, i) => judge(typed, texts[i]));
+  const all = combinations(new Map(settled));
+  return !all || all.some((values) => judge(writtenOut(command, values), writtenOut(text, values)));
 }

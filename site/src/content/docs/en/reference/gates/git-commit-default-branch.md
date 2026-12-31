@@ -26,7 +26,7 @@ The project chooses with `defaultBranchCommit` in `.emberdoor/config.json`: `"as
 
 In headless mode (`claude -p`) nobody can answer, so the question is a refusal: commit on a work branch, or set `"off"` in a project where commits belong on that branch.
 
-Not asked: the first commit of a repository, any other branch, a checkout on no branch, `--dry-run`. When the default branch cannot be told (a repository with no remote, a folder held in a variable), the commit passes, and Emberdoor says so once in the session. `git remote set-head origin --auto` records the default branch.
+Not asked: the first commit of a repository, any other branch, a checkout on no branch, `git commit --dry-run` or its help. When the default branch cannot be told (a repository with no remote, a folder held in a variable), the commit passes, and Emberdoor says so once in the session. Where there is a remote, `git remote set-head origin --auto` records the default branch.
 
 ## Example
 
@@ -44,4 +44,4 @@ Result (exit 0, stdout):
 
 ## Does not catch
 
-Commits made in another way: `git merge`, `cherry-pick`, `revert`, `rebase`, `am`, `pull`, an alias, a script, a graphical tool. A push to the default branch. A repository that stores its references in the `reftable` format: the commit passes and Emberdoor says so.
+Commits made in another way: `git merge`, `cherry-pick`, `revert`, `rebase`, `am`, `pull`, an alias, a script, a program that starts git, a graphical tool, or git named through a variable. A branch change written earlier in the command counts even if it does not happen. A push to the default branch. A repository that stores its references in the `reftable` format: the commit passes and Emberdoor says so.

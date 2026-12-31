@@ -13,13 +13,22 @@ import { step } from './judge-budget.mjs';
 const PROGRAM = String.raw`(?:\S*\/)?(?:python[\d.]*|node|nodejs|deno|bun|ruby|perl|php)`;
 const IS_PROGRAM = new RegExp(`^${PROGRAM}$`);
 const HOLDS_PROGRAM = /\b(?:python|node|deno|bun|ruby|perl|php)/;
+/** Options that take a value of their own before the code, by program. In php `-r` is the code. */
+const WITH_VALUE = [[/python/, /^-[A-Za-z]*[WX]$/], [/node|bun|deno/, /^(?:-r|-C|--(?:require|import|conditions|loader|experimental-loader|input-type|env-file))$/], [/ruby/, /^-[rICEF]$/], [/perl/, /^-I$/], [/php/, /^-[dcz]$/]];
 /** The option whose value is code: `-c`, `-e`, `-pe`, `--eval`; `-r` for php. */
 const CODE_NEXT = /^(?:-[A-Za-z]*[ceEpr]|--(?:eval|print)|eval)$/;
 const CODE_JOINED = /^(?:-[ceEr]|--(?:eval|print)=)([\s\S]+)$/;
 /** A heredoc on the line of such a program, with a delimiter in any form. */
-const READS_HEREDOC = new RegExp(String.raw`(?:^|[;&|(]|\s)${PROGRAM}(?:\s[^;&|]*)?<<(-?)[ \t]*(?:'([^'\n]+)'|"([^"\n]+)"|\\?([\w.-]+))`);
+const MARK = String.raw`<<(-?)[ \t]*(?:'([^'\n]+)'|"([^"\n]+)"|\\?([\w.-]+))`;
+const READS_HEREDOC = new RegExp(String.raw`(?:^|[;&|(]|\s)${PROGRAM}(?:\s[^;&|]*)?(?<!<)${MARK}`);
+/** `cat <<E | python3`: the program gets it through a pipe. */
+const PIPED_HEREDOC = new RegExp(String.raw`(?<!<)${MARK}[^;&|]*\|[ \t]*${PROGRAM}(?:[ \t]+-[^;&|]*)?[ \t]*(?:$|[;&|)])`);
+/** `python3 <<< '…'` */
+const HERE_STRING = new RegExp(String.raw`(?:^|[;&|(]|\s)${PROGRAM}(?:[ \t]+-[^\s;&|<]*)*[ \t]*<<<[ \t]*(?:'([^']*)'|"((?:[^"\\]|\\[\s\S])*)")`, 'g');
 
-const CALL = /\b(?:system|p?open[23]?|Popen|getoutput|getstatusoutput|exec\w*|spawn\w*|run|call|check_call|check_output|create_subprocess_\w+|Command|capture\w*|passthru|shell_exec|qx)\b(?:Sync)?\s*(?=[(\s'"\x60])/g;
+const CALL = /\b(?:system|p?open[23]?|Popen|getoutput|getstatusoutput|exec\w*|spawn\w*|run|call|check_call|check_output|create_subprocess_\w+|Command|capture\w*|passthru|shell_exec)\b(?:Sync)?\s*(?=[(\s'"\x60])/g;
+/** Ruby's and Perl's own quotes for a command: `%x(…)`, `qx{…}`. */
+const QUOTED_COMMAND = /(?:%x|\bqx)\s?(?:\(([^()\n]{0,400})\)|\{([^{}\n]{0,400})\}|\[([^[\]\n]{0,400})\])/g;
 /** Names that any code may give to a function of its own: they start a program only in one of the usual forms. */
 const COMMON = /^(?:run|call|Command)$/;
 const USUAL_FORM = /^\(\s*(?:args\s*=\s*)?[[(]|^[^\n;]{0,400}\bshell\s*=\s*True\b/;
@@ -28,6 +37,8 @@ const MAX_WORDS = 200;
 const ESCAPED = { n: '\n', t: '\t', r: '\r' };
 /** The words after these are the text of a message, and no command. */
 const MESSAGE = /^(?:-[aqsSv]*m|--(?:message|body|title|subject|notes|description|reason|comment|grep|trailer))$/;
+/** Programs that run nothing of what they are given. */
+const TAKES_TEXT = /^(?:\S*\/)?(?:echo|printf|grep|egrep|fgrep|rg|ag|ack|logger|say)$/;
 const SHELL = /^(?:\S*\/)?(?:(?:ba|z|da|k)?sh|cmd(?:\.exe)?|pwsh|powershell)$/;
 
 /** The string that opens at `i`, and where it ends; null when it does not end. */
@@ -54,7 +65,7 @@ function wordsOf(code, from) {
       if (!found) return { words, next: end };
       words.push(found.text);
       i = found.next - 1;
-      if (!open.length) break; // `system 'a'` with no parentheses holds one text, or a list with commas
+      if (!open.length && !/^\s*,/.test(code.slice(i + 1, i + 40))) break; // `system 'a', 'b'`, with no parentheses
     } else if (ch === '(' || ch === '[') open.push(ch);
     else if (ch === ')' || ch === ']') {
       open.pop();
@@ -63,12 +74,13 @@ function wordsOf(code, from) {
       const list = /^\{\s*args\s*:\s*(?=\[)/.exec(code.slice(i, i + 200));
       if (!list) break;
       i += list[0].length - 1;
-    } else if (ch === '%' && /^%w[[({<|]/.test(code.slice(i, i + 3))) {
+    } else if (/^(?:%w|qw)[[({<|]/.test(code.slice(i, i + 3))) {
       const close = /[\])}>|]/g;
       close.lastIndex = i + 3;
       const at = close.exec(code)?.index ?? end;
       words.push(...code.slice(i + 3, Math.min(at, end)).split(/\s+/).filter(Boolean));
       i = at;
+      if (!open.length) { i += 1; break; }
     } else if (/[\w$]/.test(ch)) {
       const start = i;
       const name = /^[\w$.]+/.exec(code.slice(i, i + 200))[0];
@@ -90,13 +102,15 @@ function asCommands(words) {
   // `execvp('a', ['a', '-b'])`: the name, then the list that begins with it.
   if (own.length > 1 && own[1].split('/').at(-1) === own[0].split('/').at(-1)) own = own.slice(1);
   const texts = SHELL.test(own[0]) ? own.slice(1).filter((w) => /\s/.test(w)) : [];
-  return [own.map((w, i) => (MESSAGE.test(own[i - 1] ?? '') ? 'message' : w)).join(' '), ...texts];
+  // What such a program is given is a text to print or to look for, whatever words it holds.
+  const shown = TAKES_TEXT.test(own[0]) || (/(?:^|\/)git$/.test(own[0]) && own[1] === 'grep');
+  return [own.map((w, i) => (MESSAGE.test(own[i - 1] ?? '') || (shown && /\s/.test(w)) ? 'message' : w)).join(' '), ...texts];
 }
 
 /** The commands started by calls that stand in `code`. */
 export function startedBy(code) {
   step(code.length);
-  const found = [];
+  const found = [...code.matchAll(QUOTED_COMMAND)].map((m) => m[1] ?? m[2] ?? m[3]).filter(Boolean);
   let from = 0;
   for (const m of code.matchAll(CALL)) {
     if (m.index < from) continue;
@@ -122,7 +136,9 @@ export function shellTextIn(words) {
 export function codeIn(words) {
   const at = words.findIndex((w) => IS_PROGRAM.test(w));
   if (at === -1) return [];
+  const withValue = WITH_VALUE.find(([program]) => program.test(words[at]))?.[1];
   for (let i = at + 1; i < words.length; i += 1) {
+    if (withValue?.test(words[i])) { i += 1; continue; }
     if (CODE_NEXT.test(words[i])) return words.slice(i + 1, i + 2);
     const joined = CODE_JOINED.exec(words[i]);
     if (joined) return [joined[1]];
@@ -131,14 +147,15 @@ export function codeIn(words) {
   return [];
 }
 
-/** The heredocs that such a program reads: with no file to run, or `-`, it runs them. */
+/** The heredocs and here-strings that such a program reads: with no file to run, or `-`, it runs them. */
 export function heredocCode(command) {
   if (!command.includes('<<')) return [];
   const lines = command.split('\n');
-  const found = [];
+  const found = step(command.length) ?? [...command.matchAll(HERE_STRING)].map((m) => m[1] ?? m[2].replace(/\\([\\"$`])/g, '$1'));
   for (let i = 0; i < lines.length; i += 1) {
     step(lines[i].length);
-    const m = READS_HEREDOC.exec(lines[i].slice(0, MAX_CALL));
+    const line = lines[i].slice(0, MAX_CALL);
+    const m = READS_HEREDOC.exec(line) ?? PIPED_HEREDOC.exec(line);
     if (!m) continue;
     const name = m[2] ?? m[3] ?? m[4];
     const end = lines.findIndex((l, k) => k > i && (m[1] ? l.replace(/^\t+/, '') : l) === name);

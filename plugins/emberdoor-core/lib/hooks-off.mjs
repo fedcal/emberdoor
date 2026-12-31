@@ -5,7 +5,8 @@
  * It ASKS. A person can have a reason, and says so in one answer; what is lost otherwise is every protection of the
  * session, in silence. There is no override: an override would switch off the rule that watches the switch.
  * Only the settings files that hold in this session are watched, and only a change that switches something off, or one
- * whose result cannot be read. Not seen: a file written by a program that the command starts, and `--settings` given
+ * whose result cannot be read; and a command that replaces, fills or takes away the folder that holds them as a whole.
+ * Not seen: a link to that folder, a patch, an archive unpacked into it, a file written by a program that the command starts, and `--settings` given
  * to another session. Node standard library only.
  */
 import fs from 'node:fs';
@@ -25,25 +26,35 @@ export const HOOKS_OFF_WHY = Object.freeze({
   all: (rel) => `This change to \`${rel}\` sets \`disableAllHooks\`. ${STOPS} ${NO_WAY_OUT}`,
   plugin: (rel) => `This change to \`${rel}\` switches a plugin of Emberdoor off. Its gates then check nothing, and nothing says so. ${NO_WAY_OUT}`,
   unread: (rel) => `This change to \`${rel}\` is not valid JSON, so the gate cannot tell whether it switches the hooks off. Write the whole file as valid JSON. ${NO_WAY_OUT}`,
+  folder: (rel) => `This command changes the folder \`${rel}\` as a whole, and the settings of Claude Code are in it, so the gate cannot tell whether it switches the hooks off. Name the files that it changes. ${NO_WAY_OUT}`,
   shell: (rel) => `This command changes \`${rel}\`, the settings of Claude Code, and does not say what the file will hold, so the gate cannot tell whether it switches the hooks off. Make the change with the Write or Edit tool. ${NO_WAY_OUT}`,
 });
 
-/** `(file) => boolean`: is it one of the settings files that hold in this session, by its name or by where it really is? */
+/**
+ * `(file) => 'file' | 'folder' | null`: is it one of the settings files that hold in this session, or the folder that
+ * holds one, by its name or by where it really is?
+ */
 export function settingsHere({ cwd, projectDir = process.env.CLAUDE_PROJECT_DIR || null }) {
   const seen = newPlaces();
   const both = (file) => [file, realPlace(file, seen) ?? file].map((f) => foldName(path.resolve(f)));
-  let files = null;
+  const own = new Set(['.claude', foldName(path.basename(process.env.CLAUDE_CONFIG_DIR || '.claude'))]);
+  const isFolderName = (n) => own.has(path.basename(n));
+  let places = null;
   return (file) => {
     // Cheap first: the settings files are looked for on the disk only for a name that can be one, or a link.
     const names = both(file);
-    if (!names.some((n) => /settings[^/\\]*\.json$/.test(n))) return false;
-    files ??= new Set(settingsFiles({ cwd, projectDir }).flatMap(both));
-    return names.some((n) => files.has(n));
+    if (!names.some((n) => /settings[^/\\]*\.json$/.test(n) || isFolderName(n))) return null;
+    if (!places) {
+      const files = settingsFiles({ cwd, projectDir }).flatMap(both);
+      places = { files: new Set(files), folders: new Set(files.map((f) => path.dirname(f)).filter(isFolderName)) };
+    }
+    if (names.some((n) => places.files.has(n))) return 'file';
+    return names.some((n) => places.folders.has(n)) ? 'folder' : null;
   };
 }
 
 const parsed = (text) => { try { return { data: JSON.parse(text) }; } catch { return { broken: true }; } };
-const pluginsOff = (data) => Object.entries(data?.enabledPlugins ?? {}).filter(([key, on]) => on === false && isOwnPluginKey(key)).map(([key]) => key);
+const pluginsOff = (data) => Object.entries(data?.enabledPlugins ?? {}).filter(([key, on]) => !on && isOwnPluginKey(key)).map(([key]) => key);
 
 /** Which of HOOKS_OFF_WHY a file that goes from `before` to `after` deserves, or null. */
 export function switchedOff(before, after) {
@@ -73,7 +84,8 @@ export function afterTool(before, input) {
 }
 
 /** The same question for a shell write with this inline content. Only one plain text, not added to a file, is known. */
-export function shellSwitchesOff(command, before, contents) {
+export function shellSwitchesOff(command, before, contents, what = 'file') {
+  if (what === 'folder') return 'folder';
   const plain = contents.length === 1 && !/>>|\btee\b[^|;&\n]*\s-\w*a|--append|add-content/i.test(command) && !/[%$`\\]/.test(contents[0]);
   if (!plain || parsed(contents[0]).broken) return 'shell';
   return switchedOff(before, contents[0]);

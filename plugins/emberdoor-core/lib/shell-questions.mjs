@@ -41,7 +41,7 @@ export const COMMIT_WHY = (branch) => `This commit goes to \`${branch}\`, the de
   + 'A project where commits belong on this branch sets `"defaultBranchCommit": "off"` in its Emberdoor configuration, which a person edits.';
 export const REMOVAL_WHY = 'It deletes or moves the folder that holds this project, with its Emberdoor settings and memory. Name what is to be removed inside the folder instead, or let the person do it.';
 export const NOT_TOLD = 'Emberdoor could not tell whether a commit in this session goes to the default branch, so it let it pass and did not ask. '
-  + 'Either the command does not say which folder it commits in, or the repository does not say which branch is its default. For the second, `git remote set-head origin --auto` records it.';
+  + 'Either the command does not say which folder it commits in, or the repository does not say which branch is its default. For the second, where the repository has a remote, `git remote set-head origin --auto` records it.';
 
 const WORTH_READING = /\b(?:git|rm|mv|rmdir|rd|ri|del|erase|mi|move|ren|rni)\b|remove-item|move-item|rename-item/i;
 const GLOBAL_WITH_VALUE = new Set(['-c', '--namespace', '--exec-path', '--config-env']);
@@ -131,6 +131,12 @@ class Branches {
   }
 }
 
+/** Options of `git commit` whose next word is their value. */
+const COMMIT_VALUE = /^(?:-[A-Za-z]*[mFCct]|--(?:message|file|author|date|template|reuse-message|reedit-message|fixup|squash|trailer|cleanup|pathspec-from-file))$/;
+/** `--dry-run` and the help, where they are options: not the text of a message, nor a file after `--`. */
+const commitsNothing = (args) => (args.includes('--') ? args.slice(0, args.indexOf('--')) : args)
+  .some((a, i, all) => /^(?:--dry-run|--help|-h)$/.test(a) && !COMMIT_VALUE.test(all[i - 1] ?? ''));
+
 const REMOVERS = new Set(['rm', 'rmdir', 'rd', 'ri', 'del', 'erase', 'remove-item']);
 const MOVERS = new Set(['mv', 'move', 'mi', 'move-item', 'ren', 'rni', 'rename-item']);
 const same = (p) => (FOLD_CASE ? foldName(p) : p);
@@ -160,7 +166,8 @@ function takesAway({ name, args, cwd }, roots, seen, pwsh) {
  * `roots`: the folders that hold the project's state. `commitLevel`: `off`, `ask` or `deny`.
  */
 export function shellQuestions(command, { cwd, roots, commitLevel, pwsh = false }) {
-  if (!WORTH_READING.test(command)) return { questions: [], untold: false };
+  // Also without quotes and escapes: `g"i"t` is git.
+  if (!WORTH_READING.test(command) && !WORTH_READING.test(command.replace(/["'\\]/g, ''))) return { questions: [], untold: false };
   const found = new Map();
   const seen = newPlaces();
   const real = roots.map((r) => same(realPlace(r, seen) ?? r));
@@ -173,7 +180,7 @@ export function shellQuestions(command, { cwd, roots, commitLevel, pwsh = false 
     branches.follow(call);
     const lost = discards(call);
     if (lost && !found.has(DISCARD)) found.set(DISCARD, { gate: DISCARD, why: DISCARD_WHY[lost], level: 'ask' });
-    if (call.sub !== 'commit' || commitLevel === 'off' || found.has(COMMIT) || call.args.some((a) => /^(?:--dry-run|--help|-h)$/.test(a))) continue;
+    if (call.sub !== 'commit' || commitLevel === 'off' || found.has(COMMIT) || commitsNothing(call.args)) continue;
     const { state, branch } = branches.place(call.cwd);
     if (state === 'default') found.set(COMMIT, { gate: COMMIT, why: COMMIT_WHY(shownBranch(branch)), level: commitLevel });
     untold ||= state === 'unknown';

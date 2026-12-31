@@ -5,7 +5,7 @@
 import { describe, test } from 'node:test';
 import assert from 'node:assert/strict';
 
-import { ask, failing, STATE } from './shell-gate-fixture.mjs';
+import { ask, failing, ROOT, STATE } from './shell-gate-fixture.mjs';
 
 const FILE = `${STATE}/config.json`;
 const passes = (said) => said === '';
@@ -29,6 +29,33 @@ describe('#294 a target with a variable is judged by the name it gives', () => {
   });
 });
 
+/** Assignments of `v=w` that do not reach the command after them, or not with this value. */
+const NOT_REACHING = [(v, w) => `(${v}=${w})`, (v, w) => `${v}=${w} true`, (v, w) => `${v}=${w} | true`, (v, w) => `${v}=${w} &`, (v, w) => `false && ${v}=${w}`, (v, w) => `true || ${v}=${w}`, (v, w) => `if false; then ${v}=${w}; fi`,
+  (v, w) => `while false; do ${v}=${w}; done`, (v, w) => `f() { ${v}=${w}; }`, (v, w) => `(for ${v} in ${w}; do true; done)`, (v, w) => `'${v}'=${w}`, (v) => `(printf -v ${v} '%d' 4)`, (v) => `for ${v} in; do true; done`];
+const [HEAD, TAIL] = [STATE.slice(0, 4), STATE.slice(4)];
+const after = (setup) => (setup.endsWith('&') ? `${setup} ` : `${setup}; `);
+describe('#294 an assignment that may not have happened proves nothing', () => {
+  test('the variable is also judged empty, wherever the assignment stands', async () => {
+    const parts = `${READ}; a=${HEAD}; c=${TAIL}/config.json; `;
+    const all = [...NOT_REACHING.flatMap((f) => [`${parts}${after(f('b', 'x'))}cp z "$a$b$c"`, `${parts}${after(f('b', 'x'))}echo 1 > "\${a}\${b}\${c}"`]), `${parts}cp z "$a$b$c"; b=x`, `${parts}b=x cp z "$a$b$c"`, `${parts}cp z "$a$b$c"`,
+      `${parts}(b=x); t=$a$b$c; cp z "$t"`, `${READ}; a=${HEAD}; c=${TAIL}; f=config.json; (b=x); cp z "$a$b$c/$f"`, `${READ}; a=${HEAD}; c=${TAIL}/config.json; (a=x); cp z "$a$c"`, `${READ}; a=${HEAD}; c=${TAIL}/config.json; cp z "$a$c"; c=y`];
+    assert.deepEqual(await failing(all, (said) => !refused(said)), []);
+  });
+
+  test('an empty word is no word: the one before it is the target', async () => {
+    const all = [...NOT_REACHING.map((f) => `${after(f('v', 'x'))}cp z ${FILE} $v`), `D=${STATE}; (v=x); cp z $D/config.json $v`, `D=${STATE}; (v=x); (w=y); cp z $D/config.json $v $w`, `(v=x); cp -t $v ${STATE} config.json`];
+    assert.deepEqual(await failing(all, (said) => !refused(said)), []);
+  });
+
+  test('a folder that a variable names is not taken for another one', async () => {
+    const all = [`v=${STATE}; cd "$v"; v=config.json; cp z "./$v"; ${READ}`, `v=${STATE}; cd "$v"; v=.; rm -r "$v"; ${READ}`, `v=${STATE}; cd $v; for v in a config.json; do cp z ./$v; done`, `(x=a); cd $x ${STATE}; v=config; cp z "./$v.json"`,
+      `v=config.json; for d in a ${STATE}; do cp z "./$v"; cd "$d"; done`, `g() { cd ${STATE}; }; g; v=config.json; cp z "./$v"`, `d=${STATE}; v=config.json; git -C "$d" checkout "$v"`, `d=${STATE}; v=config.json; tar xf a.tar -C "$d" "$v"`,
+      `${READ}; cd "$1"; v=config.json; cp z "./$v"`, `${READ}; cd "$x"; v=config.json; cp z "./$v"`, `${READ}; x=/tmp/y; cd "$x"; v=config.json; cp z "./$v"`];
+    assert.deepEqual(await failing(all, (said) => !refused(said)), []);
+    assert.deepEqual(await failing(['cp z "$v"', 'v=.; rm -r "$v"', 'v=config.json; cp z "./$v"'].map((c) => `x=scratch; cd "$x"; ${c}; cat ../config.json`), (said) => !refused(said), { cwd: `${ROOT}/${STATE}` }), []);
+  });
+});
+
 describe('#230 a read inside a double-quoted substitution', () => {
   test('passes when all of the command only reads', async () => {
     const all = [`echo "$(${READ})"`, `echo "level: $(jq -r .enforcement ${FILE})"`, `echo "$(ls ${STATE} | head -3)"; git status`, `[ "$(jq -r .a ${FILE} 2>/dev/null)" = x ] && echo yes`, `echo "$(grep -c a ~/${FILE})"`];
@@ -38,7 +65,7 @@ describe('#230 a read inside a double-quoted substitution', () => {
   test('is refused as soon as something in it, or beside it, can write', async () => {
     const all = [`echo "$(cp a ${FILE})"`, `echo "$(echo x > ${FILE})"`, `echo "$(${READ} | tee ${STATE}/overrides.json)"`, `echo "$(rm ${FILE})"`, `echo "$(${READ})" > ${STATE}/overrides.json`, `echo "$(cd ${STATE}; cp a config.json)"`,
       `D=${STATE}; echo "$(cp a "$D/config.json")"`, `echo "$(sed -i s/a/b/ ${FILE})"`, `echo "$(${READ})"; node x.mjs "$(ls ${STATE})"`, `echo "\`echo x > ${FILE}\`"`, `echo "$(python3 -c "open('${FILE}','w')")"`,
-      `echo "$(cp a n.md; ${READ})"`, `echo "$(${READ} > n.txt)"`, `echo "$(${READ})" | sh`, `F="$(echo ${FILE})"; cp a "$F"`, `F="$(echo ${FILE})"; echo x > "$F"`, `cp a "$(echo ${FILE})"`];
+      `echo "$(cp a n.md; ${READ})"`, `echo "$(${READ} > n.txt)"`, `echo "$(${READ})" | sh`, `F="$(echo ${FILE})"; cp a "$F"`, `F="$(echo ${FILE})"; echo x > "$F"`, `cp a "$(echo ${FILE})"`, `echo "$(${READ})"; mkdir -p a`, `echo "$(${READ})"; cp a b`, `echo "$(${READ})"; tar cf a.tar b`];
     assert.deepEqual(await failing(all, (said) => !refused(said)), []);
   });
 });

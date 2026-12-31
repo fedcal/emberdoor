@@ -739,9 +739,15 @@ function readingWritesSwitchboard(text, cwd, reading, { depth, from, onlyReads, 
   // With the variable's value in place, a target is judged like any other, also beside a command that names the files.
   const settled = depth || !onSettled ? () => null : settledNames(text, { segments, meta }, values, onSettled);
   const settledState = Object.create(filledState, { mentionsSwitchboard: { value: false } });
+  // Nothing is settled beside a `cd`, anywhere in the text, that can lead to the folder of the settings: a loop or a
+  // function runs in another order than it is written.
+  const toFolder = (o) => o.split('/').some(couldBeStateDir);
+  const lost = once(() => segments.map(parse).some(({ name, operands }) => CD.has(name) && (cwdPlace({ ...state, cwd: start || null }) !== null || operands.some(toFolder)
+    || (operands.some((o) => /[$`\ufffe]/.test(o)) && (operands.length > 1 || !(settled(operands[0], { tell: false }) ?? [SUBST]).every((to) => !to.includes(SUBST) && !toFolder(to)))))));
   const typedIsProtected = (t, from) => {
-    const names = state.mentionsSwitchboard ? settled(t) : null;
+    const names = state.mentionsSwitchboard && t.includes('$') && !/[$\ufffe]/.test(from ?? '') && !lost('all') ? settled(t) : null;
     if (!names) return isProtected(t, state, from);
+    if (from === null && names.some((n) => !isAbsolute(n) && SWITCHBOARD_FILES.includes(foldName(path.posix.basename(n))))) return true;
     // A value from the environment can end in the folder itself: what comes after it must be none of the files.
     const after = names.filter((n) => n.includes(SUBST)).map((n) => n.slice(n.lastIndexOf(SUBST) + 1).replace(/^[^/]*\/?/, '')).filter(Boolean);
     return [...names, ...after.map((rest) => `${STATE_DIRS[0]}/${rest}`)].some((n) => isProtected(n, settledState, from));
