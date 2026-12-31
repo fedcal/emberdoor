@@ -15,7 +15,7 @@ for (const id of ['eu', 'it', 'uk', 'us']) {
   test(`the ${id} pack says who read it, who reports that, and what was not reread`, () => {
     const { pack: header, data } = pack(id);
     const said = data.professionalReading[`${id}-tax`];
-    for (const fact of [/Italian chartered accountant \(dottore commercialista\) read this list on 2026-12-31/, /The maintainer reports/, /Corrections made after that reading were not reread/, /not a legal or tax opinion/, /does not cover your own case/]) assert.match(said, fact);
+    for (const fact of [/Italian commercialista read this list on 2026-12-31/, /The maintainer reports/, /Corrections made after that reading were not reread/, /not a legal or tax opinion/, /does not cover your own case/]) assert.match(said, fact);
     assert.equal(/qualified in Italy/.test(said), ['uk', 'us'].includes(id));
     assert.doesNotMatch(said, TOO_MUCH);
     assert.ok(header.verificationRequired.startsWith(said));
@@ -27,12 +27,12 @@ test('the answer of a check repeats it for the pack it used, and not for its par
   const said = month('uk-chain').run('check-records-chain.mjs', '--jurisdiction', 'uk', '--on', '2027-01-20').report.notes;
   assert.equal(said.filter((n) => n === pack('uk').data.professionalReading['uk-tax']).length, 1);
   const it = month('eu-invoices').run('check-invoice-rules.mjs', '--jurisdiction', 'it', '--on', '2027-01-20').report.notes;
-  assert.equal(it.filter((n) => /chartered accountant/.test(n)).length, 1);
+  assert.equal(it.filter((n) => /commercialista/.test(n)).length, 1);
 });
 
 const FACTS = {
-  en: [/Italian chartered accountant/, /31 December 2026/, /maintainer reports/, /after that reading were not reread/, /not a legal or tax opinion/, /your own case/, /qualified in Italy/],
-  it: [/dottore commercialista/, /31 dicembre 2026/, /il maintainer riferisce/i, /dopo quella lettura non sono state rilette/, /non è un parere legale o fiscale/, /tuo caso/, /abilitato in Italia/],
+  en: [/Italian commercialista/, /31 December 2026/, /maintainer reports/, /after that reading were not reread/, /not a legal or tax opinion/, /your own case/, /qualified in Italy/],
+  it: [/commercialista italiano/, /31 dicembre 2026/, /il maintainer riferisce/i, /dopo quella lettura non sono state rilette/, /non è un parere legale o fiscale/, /tuo caso/, /abilitato in Italia/],
 };
 for (const [lang, facts] of Object.entries(FACTS)) {
   for (const page of ['how-to/prepare-invoices-and-tax-facts.md', 'plugins/accounting.md', 'start/limits.md']) {

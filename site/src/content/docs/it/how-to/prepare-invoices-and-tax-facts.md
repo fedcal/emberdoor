@@ -31,7 +31,7 @@ direttiva: con `eu` non vengono controllate.
 Un agente software ha confrontato ogni elenco con la pagina ufficiale. Ogni elenco porta il giorno entro cui qualcuno deve rileggerlo. Dopo quel giorno il
 controllo esce con 2, invece di usare un elenco vecchio.
 
-Il maintainer riferisce che un dottore commercialista italiano ha letto i quattro elenchi il 31 dicembre 2026. Le correzioni fatte
+Il maintainer riferisce che un commercialista italiano ha letto i quattro elenchi il 31 dicembre 2026. Le correzioni fatte
 dopo quella lettura non sono state rilette. La lettura non è un parere legale o fiscale e non riguarda il tuo caso. Per il Regno Unito
 e gli Stati Uniti, tieni conto che chi li ha letti è abilitato in Italia.
 

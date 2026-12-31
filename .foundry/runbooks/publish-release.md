@@ -209,7 +209,7 @@ Expected, in order:
 - Unit tests: `fail 0`. At 0.3.1 the count was 2669 passing; it only grows. The figure is typed by hand in `README.md`, `README.it.md` and the two `start/why-emberdoor` pages, and `npm run gen` fails until they match `npm run refresh:tests` (found on 0.3.1).
 - `gen-plugin-readmes --check`: exit 0. If it fails, run it without `--check`, commit, run again
   (two test files fail until the READMEs are regenerated).
-- `release-tags --check`: "31 plugins, marketplace and CHANGELOG agree on X.Y.Z (working tree)".
+- `release-tags --check`: "32 plugins, marketplace and CHANGELOG agree on X.Y.Z (working tree)".
   Exit 1 names the offending file; exit 2 means nothing could be read.
 - Site: `npm run gen` runs 32 generators; `gen:check` ends clean; the build ends with "Complete!". The
   build runs `check-meta` as part of it; `check:links` is the separate last command and exits 0.

@@ -18,7 +18,9 @@
  * Node standard library only. Reads the disk (realpath, lstat, readlink); never writes.
  */
 import { step } from './judge-budget.mjs';
+import os from 'node:os';
 import path from 'node:path';
+import { isPlain, knownFolders, toolPath } from './drive-folder.mjs';
 import { SECRETS, holdsSecret } from './secrets.mjs';
 import { foldName } from './fold-name.mjs';
 import { newPlaces, realPlace, realRoot } from './real-place.mjs';
@@ -109,6 +111,25 @@ export function writeNames({ policy, stateRoot, cwd, file, seen = newPlaces() })
     realRel: realRelative(policy.root, target, seen),
   };
 }
+
+/**
+ * writeNames() for the file that a Write or an Edit names. On Windows `/c/p` can be a folder of a drive or the drive
+ * itself, so both are judged: `names` and `targets` hold what each gives. `plain`: false for a name that can stand for
+ * another file (lib/drive-folder.mjs).
+ */
+export function toolWrite({ policy, stateRoot, cwd, file }) {
+  const places = [...new Set([file, toolPath(file)])].map((one) => writeNames({ policy, stateRoot, cwd, file: one }));
+  return {
+    ...places.at(-1),
+    names: [...new Set(places.flatMap((p) => p.names))],
+    targets: places.map((p) => p.target),
+    plain: isPlain(file, knownFolders([cwd, policy.root, stateRoot, os.tmpdir(), os.homedir()])),
+  };
+}
+/** The reason for asking about such a name. There is no override: it can be a file that no override covers. */
+export const unplainReason = (what) =>
+  `${what} by a name that Windows can read as another file: a part of it ends with a dot or a space, holds a second colon or is a short name such as \`PROGRA~1\`, or it starts with two slashes. ` +
+  'So the gate cannot tell whether a protected file is written. Write the full plain path, on a drive or from the current folder, or confirm that this is the file you mean.';
 
 /**
  * The one kind of path the secret scan skips: an `.example`, `.sample` or `.template` file.

@@ -175,7 +175,7 @@ This plugin registers no hooks.
 
 - A clean check says the figures agree with each other. It does not say an entry is right, complete or allowed.
 - Four tax lists ship with the plugin: EU, Italy, United Kingdom and United States. No tax rate does, and no US state is covered.
-- The maintainer reports that an Italian chartered accountant (dottore commercialista) read the four lists on 31 December 2026.
+- The maintainer reports that an Italian commercialista read the four lists on 31 December 2026.
   Corrections made after that reading were not reread. The reading is not a legal or tax opinion and does not cover your own case.
   For the United Kingdom and the United States, note that the reader is qualified in Italy.
 - One journal, one currency. Amounts are read as `1234.50`; an export that writes `1.234,50` has to be prepared first.

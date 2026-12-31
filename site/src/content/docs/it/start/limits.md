@@ -341,7 +341,7 @@ agenti di ruolo o controlli in funzione; un reparto può ancora ricevere altri a
   condizioni di supporto di un fornitore senza una fonte datata che puoi aprire. Non accede a un tenant.
 - **Contabilità** (`emberdoor-accounting`). Non emette mai un bilancio, una relazione professionale o una
   fattura, e non dice mai che i conti sono corretti o revisionati.
-  Il maintainer riferisce che un dottore commercialista italiano ha letto i suoi quattro elenchi fiscali il 31 dicembre 2026. Le
+  Il maintainer riferisce che un commercialista italiano ha letto i suoi quattro elenchi fiscali il 31 dicembre 2026. Le
   correzioni fatte dopo quella lettura non sono state rilette. La lettura non è un parere legale o fiscale e non riguarda il tuo caso. Per il Regno Unito
   e gli Stati Uniti, tieni conto che chi li ha letti è abilitato in Italia.
 - **Finanza e bandi** (`emberdoor-economics`). Non dice mai che un'azienda è solvente o insolvente, né quale

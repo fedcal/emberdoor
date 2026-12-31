@@ -178,7 +178,7 @@ Questo plugin non registra hook.
 - Un controllo pulito dice che le cifre concordano tra loro. Non dice che una scrittura è giusta, completa o permessa.
 - Il plugin contiene quattro elenchi fiscali: UE, Italia, Regno Unito e Stati Uniti. Non contiene aliquote, e nessuno stato degli
   Stati Uniti è coperto.
-- Il maintainer riferisce che un dottore commercialista italiano ha letto i quattro elenchi il 31 dicembre 2026. Le correzioni fatte
+- Il maintainer riferisce che un commercialista italiano ha letto i quattro elenchi il 31 dicembre 2026. Le correzioni fatte
   dopo quella lettura non sono state rilette. La lettura non è un parere legale o fiscale e non riguarda il tuo caso. Per il Regno Unito
   e gli Stati Uniti, tieni conto che chi li ha letti è abilitato in Italia.
 - Un giornale, una valuta. Gli importi si leggono come `1234.50`; un'esportazione che scrive `1.234,50` va preparata prima.
