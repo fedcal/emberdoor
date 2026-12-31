@@ -1,8 +1,8 @@
 # US healthcare rules (HIPAA): a research brief
 
 **Status on 2026-12-31: every statement read a second time at its source.** Software took the 51 statements
-from the official text. Then an agent that had not written them read each one at the source and confirmed all
-51, on the GovInfo text of the eCFR of 2026-12-30 and on the Federal Register (ROADMAP M133, decision D85).
+from the official text. Then the agent `evidence-verifier`, which had not written them, read each one at the source and
+confirmed all 51, on the GovInfo text of the eCFR of 2026-12-30 and on the Federal Register (ROADMAP M133, decision D85).
 Its remarks are worked in: six statements were made more exact, and one of them, H38, now cites the guidance that
 replaced the first one. No person and no practitioner of US health law has read this brief. Until a US pack exists,
 Emberdoor does not cover US healthcare rules. This brief is not legal advice.
@@ -13,7 +13,7 @@ Emberdoor does not cover US healthcare rules. This brief is not legal advice.
 |---|---|---|
 | eCFR, 45 CFR Parts 160, 162 and 164, and 45 CFR 102.3 | as of 2026-12-28 for the first reading; as of 2026-12-30 for the second, from [GovInfo, title 45](https://www.govinfo.gov/bulkdata/ECFR/title-45/ECFR-title45.xml) | 2026-12-31 |
 | HHS documents in the Federal Register: 91 FR 74848, 90 FR 898, 84 FR 18151, 74 FR 42740 | full text from federalregister.gov and GovInfo, read in the parts cited | 2026-12-31 |
-| The judgment *Purl v. HHS*, N.D. Tex., No. 2:24-cv-00228-Z, document 110 of 2025-06-18, pages 63 and 64 | from GovInfo, in the second reading only | 2026-12-31 |
+| The judgment *Purl v. HHS*, N.D. Tex., No. 2:24-cv-00228-Z, document 110 of 2025-06-18, pages 1, 63 and 64 | from [GovInfo, court opinions](https://www.govinfo.gov/content/pkg/USCOURTS-txnd-2_24-cv-00228/pdf/USCOURTS-txnd-2_24-cv-00228-2.pdf) | 2026-12-31 |
 
 Not read:
 
@@ -84,7 +84,7 @@ The wording is ours. The place says where the official text is.
 | Id | Statement | Place | Source | Read | Second reading |
 |---|---|---|---|---|---|
 | H31 | An acquisition, access, use or disclosure the Privacy Rule does not permit is presumed to be a breach, unless a risk assessment of at least four named factors shows a low probability that the information was compromised. Three exclusions apply. | 45 CFR 164.402, "Breach" | [eCFR 164.402](https://www.ecfr.gov/current/title-45/section-164.402) | 2026-12-31 | confirmed, wording corrected after it |
-| H32 | The affected persons are told without unreasonable delay and at most 60 calendar days after discovery, unless a law enforcement official asks for a delay. | 45 CFR 164.404(b), 164.412 | [eCFR 164.404](https://www.ecfr.gov/current/title-45/section-164.404) | 2026-12-31 | confirmed, wording corrected after it |
+| H32 | The affected persons are told without unreasonable delay and at most 60 calendar days after discovery. If a law enforcement official states that a notice would impede a criminal investigation or damage national security, it waits: for the time a written statement gives, or at most 30 days after an oral one, which is documented. | 45 CFR 164.404(b), 164.412 | [eCFR 164.404](https://www.ecfr.gov/current/title-45/section-164.404) | 2026-12-31 | confirmed, wording corrected after it |
 | H33 | A breach counts as discovered on the first day it is known, or would have been known with reasonable diligence. | 45 CFR 164.404(a)(2) | [eCFR 164.404](https://www.ecfr.gov/current/title-45/section-164.404) | 2026-12-31 | confirmed |
 | H34 | Prominent media are told when more than 500 residents of a State or jurisdiction are involved, within the same limit and with the same exception. | 45 CFR 164.406, 164.412 | [eCFR 164.406](https://www.ecfr.gov/current/title-45/section-164.406) | 2026-12-31 | confirmed, wording corrected after it |
 | H35 | The Secretary is told at the same time as the persons when 500 or more individuals are involved. Smaller breaches are logged and reported within 60 days after the end of the calendar year. | 45 CFR 164.408 | [eCFR 164.408](https://www.ecfr.gov/current/title-45/section-164.408) | 2026-12-31 | confirmed |
@@ -112,7 +112,7 @@ The wording is ours. The place says where the official text is.
 | H47 | A covered entity that charges for copies posts a fee schedule on its website, if it has one. | 91 FR 74848, new 45 CFR 164.525 | [91 FR 74848](https://www.federalregister.gov/documents/2026/11/19/2026-23429/hipaa-privacy-rule-changes-to-support-coordinated-care-and-individual-engagement-and-reduce) | 2026-12-31 | confirmed |
 | H48 | It forbids unreasonable measures to verify the identity of a person who exercises a right. | 91 FR 74848, new 45 CFR 164.514(h)(2)(v) | [91 FR 74848](https://www.federalregister.gov/documents/2026/11/19/2026-23429/hipaa-privacy-rule-changes-to-support-coordinated-care-and-individual-engagement-and-reduce) | 2026-12-31 | confirmed |
 | H49 | A business associate contract in place before 2026-11-19 that complied on that date is deemed compliant until 2028-01-18 at the latest, if it is not renewed or modified from 2027-01-19 until 2027-07-19. | 91 FR 74848, new 45 CFR 164.532(e) | [91 FR 74848](https://www.federalregister.gov/documents/2026/11/19/2026-23429/hipaa-privacy-rule-changes-to-support-coordinated-care-and-individual-engagement-and-reduce) | 2026-12-31 | confirmed |
-| H50 | Most of the 2024 rule on reproductive health care was vacated by a federal court on 2025-06-18, and HHS says that it is not enforcing the vacated provisions. The changes to the notice of privacy practices in 164.520 stand, except (b)(1)(ii)(F), (G) and (H). The eCFR still printed 45 CFR 164.509 on 2026-12-30. | 91 FR 74848, at 74860 and 74861, notes 145 and 146; 45 CFR 164.509 | [eCFR 164.509](https://www.ecfr.gov/current/title-45/section-164.509), [91 FR 74848](https://www.federalregister.gov/documents/2026/11/19/2026-23429/hipaa-privacy-rule-changes-to-support-coordinated-care-and-individual-engagement-and-reduce) | 2026-12-31 | confirmed, wording corrected after it |
+| H50 | Most of the 2024 rule on reproductive health care was vacated by a federal court on 2025-06-18, and HHS says that it is not enforcing the vacated provisions. The changes to the notice of privacy practices in 164.520 stand, except (b)(1)(ii)(F), (G) and (H). The eCFR still printed 45 CFR 164.509 on 2026-12-30. | 91 FR 74848, at 74860 and 74861, notes 145 and 146; *Purl v. HHS*, document 110, pages 63 and 64; 45 CFR 164.509 | [judgment](https://www.govinfo.gov/content/pkg/USCOURTS-txnd-2_24-cv-00228/pdf/USCOURTS-txnd-2_24-cv-00228-2.pdf), [eCFR 164.509](https://www.ecfr.gov/current/title-45/section-164.509), [91 FR 74848](https://www.federalregister.gov/documents/2026/11/19/2026-23429/hipaa-privacy-rule-changes-to-support-coordinated-care-and-individual-engagement-and-reduce) | 2026-12-31 | confirmed, wording corrected after it |
 | H51 | HHS proposed on 2025-01-06 to change the Security Rule. Among other things the proposal removes the distinction between required and addressable. The Federal Register listed no final rule for it on 2026-12-31. | 90 FR 898, preamble on proposed 45 CFR 164.306(c); Federal Register search on 45 CFR Part 164 | [90 FR 898](https://www.federalregister.gov/documents/2025/01/06/2024-30983/hipaa-security-rule-to-strengthen-the-cybersecurity-of-electronic-protected-health-information) | 2026-12-31 | confirmed |
 
 ## What this means for the three controls that exist

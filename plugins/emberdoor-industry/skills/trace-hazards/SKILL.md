@@ -24,7 +24,8 @@ The file is `hazards.json`, `risk-file.json` or `pericoli.json`, anywhere in the
 ```
 
 A control that is a safety function of a machine also has `"safetyFunction": true`, `requirements`, `paths` and a
-`review` with `by`, `on` and `commit`. `verifiedBy` holds a test file, `file#name`, or an identifier that a test carries.
+`review` with `by`, `on` and `commit`. `verifiedBy` holds a test file, `file#name`, an identifier that a test
+carries, or the title of a test.
 
 1. If there is no file, ask the risk owner for the hazards. Offer the shape above; do not fill the list yourself.
 2. Run `emberdoor.mjs industry hazards`.

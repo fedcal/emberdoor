@@ -22,7 +22,7 @@ describe('hazards (REQ-CONS-IND-036)', () => {
     const found = async (control, files = accepted) => (await trace(['healthcare'], { ...hazards([one({}, control)]), ...TEST, ...files })).out;
     assert.match(await found({ verifiedBy: [] }), /HZ-1 \/ C1: nothing verifies this control/);
     assert.match(await found({ verifiedBy: ['test/none.test.js'] }), /does not exist/);
-    assert.match(await found({ verifiedBy: ['test/dose.test.js#other'] }), /holds no "other"/);
+    assert.match(await found({ verifiedBy: ['test/dose.test.js#other'] }), /holds no test "other"/);
     assert.match(await found({}, {}), /nobody has accepted the risk that is left/);
     assert.match(await found({}, decision('healthcare', 'd4', 'not-accepted', 'HZ-1')), /did not accept/);
   });
@@ -30,7 +30,11 @@ describe('hazards (REQ-CONS-IND-036)', () => {
     const files = { ...TEST, ...accepted, 'test/empty.test.js': 'const a = 1;', 'test/ten.test.js': "test('REQ-010 logs the dose', () => {});" };
     const found = async (ref) => (await trace(['healthcare'], { ...hazards([one({}, { verifiedBy: [ref] })]), ...files })).out;
     for (const ref of ['t', 'TODO', 'test', 'a', 'TODO write the test']) assert.match(await found(ref), /missing verification: ".*" is not a test file, an identifier or the name of a test/, ref);
-    for (const [ref, says] of [['test/dose.test.js#war', /holds no "war"/], ['test/empty.test.js', /holds no test/], ['REQ-01', /no test names "REQ-01"/], ['REQ-0', /no test names/]]) assert.match(await found(ref), says, ref);
+    for (const [ref, says] of [['test/dose.test.js#war', /holds no test "war"/], ['test/empty.test.js', /holds no test/], ['REQ-01', /no test names "REQ-01"/], ['REQ-0', /no test names/]]) assert.match(await found(ref), says, ref);
+    files['test/more.test.js'] = "import assert from 'node:assert';\nconst limit = readLimit();\ntest(\n  'refuses a wrong unit', () => assert.ok(limit));\n";
+    files['test/test_pump.py'] = 'def test_pump_stops_on_alarm():\n    assert pump.stopped\n';
+    for (const ref of ['import assert', 'const limit', 'test/more.test.js#import']) assert.match(await found(ref), /missing verification/, ref);
+    for (const ref of ['refuses a wrong unit', 'test_pump_stops_on_alarm', 'test/test_pump.py#test_pump_stops_on_alarm']) assert.doesNotMatch(await found(ref), /missing verification/, ref);
     for (const ref of ['REQ-001', 'REQ_001', 'warns above the maximum', 'test/dose.test.js', 'REQ-010']) assert.doesNotMatch(await found(ref), /missing verification/, ref);
   });
   test('an empty list is for the risk owner, no file is not measured, and a file that is not JSON neither', async () => {

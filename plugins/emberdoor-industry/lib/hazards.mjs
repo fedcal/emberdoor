@@ -27,14 +27,20 @@ const holds = (text, name) => new RegExp(`(?<![\\p{L}\\p{N}])${esc(name)}(?![\\p
 const namesATest = (ref) => !/^\s*(?:todo|tbd)\b/i.test(ref) && ((ref.trim().length >= 4 && /\p{L}/u.test(ref) && /\d/.test(ref)) || /\p{L}{2,}[\s_-]+\S*\p{L}{2,}/u.test(ref));
 const A_TEST = /\b(?:test|tests|it|describe|scenario|scenarios|def test\w*|assert\w*|expect|TEST\w*|Scenario|should)\b|@Test|#\[test\]|\bfunc Test/;
 
+/** A line that begins a test, in the usual languages; the title can stand on the next line. */
+const TITLE = /\b(?:test|it|describe|context|scenario|specify|TEST\w*)(?:\.\w+)*\s*\(|\b(?:def|func|fn|fun|void|class|function)\s+\w+|\bScenario(?: Outline)?:|@(?:DisplayName|Test)\b|\b(?:it|test|describe|scenario|specify|should)\s+["'`]/;
+/** Words count only as the title of a test: "import assert" stands in every test file. An identifier counts anywhere in it. */
+const titled = (text, name) => (/\d/.test(name) ? holds(text, name) || holds(normal(text), normal(name))
+  : text.split('\n').some((line, i, all) => (holds(line, name) || holds(normal(line), normal(name))) && (TITLE.test(line) || /(?:\(|@Test\b.*)\s*$/.test(all[i - 1] ?? ''))));
+
 function verified(ref, { root, tests }) {
   const [file, name] = String(ref).split('#');
   const inTests = tests.find((t) => t.file === file.replace(/^\.\//, ''));
   if (inTests && !name) return A_TEST.test(inTests.text) ? null : `${file} holds no test`;
-  if (inTests) return holds(inTests.text, name) ? null : `${file} holds no "${name}"`;
+  if (inTests) return titled(inTests.text, name) ? null : `${file} holds no test "${name}"`;
   if (/[\\/]|\.\w{1,5}$/.test(file)) return fs.existsSync(path.join(root, file)) ? `${file} exists and is not a test file this check reads` : `${file} does not exist`;
   if (!namesATest(ref)) return `"${ref}" is not a test file, an identifier or the name of a test`;
-  return tests.some((t) => holds(t.text, ref) || holds(normal(t.text), normal(ref))) ? null : `no test names "${ref}"`;
+  return tests.some((t) => titled(t.text, ref)) ? null : `no test names "${ref}"`;
 }
 
 /** The pack whose decisions belong to this file: the one of the chosen packs with a decision per hazard. */
