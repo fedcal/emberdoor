@@ -2660,7 +2660,7 @@ pilot agents, with paired confidence intervals per stratum. Today there is no ev
 
 - [x] The spike's four answers are recorded as `fact.v1` entries of type `constraint` through
       `memory_write`. (The answers are in §4.1; the facts are not written yet.)
-      **Met:** facts in `.foundry/memory/facts`, 0251 to 0254 (review of the branch) (2026-12-31).
+      **Met:** memory facts of this repository, 0251 to 0254 (review of the branch) (2026-12-31).
 - [x] `node scripts/sync-lateral-card.mjs --check` exits 0 on the pilot set, and exits 1 after a
       one-character edit to a block. Verified by `plugins/emberdoor-core/test/lateral.test.mjs`,
       2026-11-30.
@@ -2935,7 +2935,7 @@ Today there is no registry, no audit and no rule for `fable`, `inherit` or pinne
 - [x] The five spike answers are recorded as `constraint` facts through `memory_write`, each with its
       source URL or binary version. A question the sources cannot settle is recorded as unsettled,
       not answered.
-      **Met:** facts in `.foundry/memory/facts`, 0241 to 0245 (review of the branch) (2026-12-31).
+      **Met:** memory facts of this repository, 0241 to 0245 (review of the branch) (2026-12-31).
 - [x] `node plugins/emberdoor-core/bin/emberdoor.mjs models audit` **(new)** exits 0 at the release
       commit. A deviation counts as clean only when the agent body carries its one-line
       justification (`AUTHORING.md` §2), and the output lists every such justified deviation by
@@ -3022,7 +3022,7 @@ Only the boxes marked **(source path)** below are skipped on that path. The spik
 
 - [x] The five spike answers are recorded as `constraint` facts through `memory_write`, each with its
       source.
-      **Met:** facts in `.foundry/memory/facts`, 0246 to 0250 (review of the branch) (2026-12-31).
+      **Met:** memory facts of this repository, 0246 to 0250 (review of the branch) (2026-12-31).
 - [x] With no measured source configured, `emberdoor tokens` labels every figure `estimated` and prints
       why, and every figure in the `token_report` response carries `"basis": "estimated"`. A test
       fails on any unlabelled figure.
