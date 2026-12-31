@@ -9,7 +9,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { deadline, readSettings, scan, untrackedByGit, CouldNotMeasure } from './scope.mjs';
+import { changedBetween, deadline, readSettings, scan, untrackedByGit, CouldNotMeasure } from './scope.mjs';
 import { build, serialise } from './build.mjs';
 import { buildIncremental, manifestOf, stampState } from './incremental.mjs';
 import { graphRel, readGraph, readText, writeGraph } from './store.mjs';
@@ -22,7 +22,7 @@ import { hasState } from './state-folders.mjs';
 
 const SCRIPT = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'scripts', 'graph.mjs');
 /** Each question and how many names it takes. */
-const QUESTIONS = { importers: [1, 1], imports: [1, 1], impact: [1, Infinity], show: [1, 1], outline: [1, 1], find: [1, 1], path: [2, 2], neighbours: [1, 1], stats: [0, 0], report: [0, 0], export: [0, 0] };
+const QUESTIONS = { importers: [1, 1], imports: [1, 1], impact: [1, Infinity], show: [1, 1], outline: [1, 1], find: [1, 1], path: [2, 2], neighbours: [1, 1], stats: [0, 0], report: [0, 0], export: [0, 0], 'review-scope': [1, 1] };
 /** Options of one question, and which: elsewhere they are refused, not ignored. */
 const ONLY = { map: ['report'], groups: ['stats', 'export'], format: ['export'] };
 export const USAGE = `emberdoor graph: what is in this project and what depends on what
@@ -31,6 +31,8 @@ export const USAGE = `emberdoor graph: what is in this project and what depends 
   imports <file>                     files and packages the file imports
   impact <file>... | -               what a change to these files touches, step by step (- reads the
                                      names from standard input: git diff --name-only | ... impact -)
+  review-scope <commit>..<commit>    what to open to review it: the changed files, what depends on them
+                                     directly, their tests, the records that name them
   path <a> <b>                       one shortest chain of edges from a to b
   neighbours <file> [--depth <n>]    what is within n edges of the file, in either direction (default 1)
   show <file>                        every edge into and out of the file
@@ -230,8 +232,9 @@ const searchCommand = (graph, root) => (files) => {
 };
 
 function ask(root, settings, command, o, out) {
-  const texts = names(root, o.args.slice(1));
-  if (!texts.length && command === 'impact') { out('no changed file'); return 0; }
+  const range = command === 'review-scope' ? changedBetween(root, o.args[1], settings.deadlineSeconds) : null;
+  const texts = range ? range.files : names(root, o.args.slice(1));
+  if (!texts.length && (range || command === 'impact')) { out('no changed file'); return 0; }
   const live = o.live ? build(root, settings) : null;
   const state = live ? { fresh: true, built: live.graph, dangling: live.dangling, open: live.open, gone: live.gone, unopened: live.unopened } : compare(root, settings);
   if (!state.fresh && !o.allowStale) {
@@ -243,7 +246,7 @@ function ask(root, settings, command, o, out) {
   // Answers come from the graph just built. The stored one is used only when asked for, stale.
   const graph = state.fresh ? state.built : state.stored;
   const places = (files, uses) => concerning(files, { graph, uses, open: state.fresh ? state.open : [], unopened: state.unopened, each: (f) => scan(root, settings, f), check: deadline(settings.deadlineSeconds) });
-  const result = answer(graph, command, texts, { gone: state.fresh ? state.gone : [], groups: o.groups, onlyMap: o.map, format: o.format, places, search: searchCommand(graph, root), maybe: state.fresh ? state.open.filter((x) => x.files) : [], budget: o.budget ?? settings.queryBudget, depth: o.depth ?? settings.queryDepth, dangling: state.fresh ? state.dangling : [] });
+  const result = answer(graph, command, texts, { gone: state.fresh ? state.gone : [], below: range?.below, groups: o.groups, onlyMap: o.map, format: o.format, places, search: searchCommand(graph, root), maybe: state.fresh ? state.open.filter((x) => x.files) : [], budget: o.budget ?? settings.queryBudget, depth: o.depth ?? settings.queryDepth, dangling: state.fresh ? state.dangling : [] });
   record(root, 'graph_lookup', { results: result.lines.length });
   if (o.json) out(printable(JSON.stringify({ fresh: state.fresh, code: result.code, results: result.results ?? [], possible: result.possible ?? [], messages: [...(o.budget ? ['note: --budget does not shorten --json'] : []), ...(result.results ? (result.notes ?? []) : result.lines)] })));
   else [...(state.fresh ? [] : ['STALE', 'from the stored graph, which was not verified against the tree']), ...result.lines].forEach((l) => out(l));

@@ -1,0 +1,69 @@
+/** review-scope (REQ-GRAPH-016): what a reviewer of a commit range has to open, and what could not be told. */
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import path from 'node:path';
+import { execFileSync } from 'node:child_process';
+import { project, graph, write } from './helpers.mjs';
+
+const commit = (root, message) => { for (const a of [['add', '-A'], ['-c', 'user.name=t', '-c', 'user.email=t@example.invalid', 'commit', '-qm', message]]) execFileSync('git', ['-C', root, ...a]); };
+const repo = (files, change) => { const root = project(files, { git: true }); commit(root, 'one'); change(root); commit(root, 'two'); return root; };
+const TREE = { '.gitignore': '.emberdoor/graph\n', 'a.mjs': '', 'b.mjs': "import './a.mjs';\n", 'c.mjs': "import './b.mjs';\n", 'a.test.mjs': "import './a.mjs';\n", 'alone.mjs': '', 'docs/adr/0001-a.md': '# A\nabout `a.mjs`\n' };
+const edit = (...names) => (root) => names.forEach((n) => fs.appendFileSync(path.join(root, n), '// edited\n'));
+/** The rows under one title. */
+const under = (r, title) => { const at = r.lines.findIndex((l) => l.startsWith(`${title} (`)); const rest = r.lines.slice(at + 1); const end = rest.findIndex((l) => !l.startsWith('  ')); return rest.slice(0, end === -1 ? undefined : end).map((l) => l.trim()); };
+
+test('REQ-GRAPH-016: four lists: what changed, what depends on it directly, its tests, its records', () => {
+  const r = graph(repo(TREE, edit('a.mjs')), 'review-scope', 'HEAD~1..HEAD', '--live');
+  assert.equal(r.code, 0, r.text);
+  assert.deepEqual(under(r, 'changed'), ['a.mjs']);
+  assert.deepEqual(under(r, 'dependents'), ['b.mjs:1  imports  a.mjs  [matched]']);
+  assert.deepEqual(under(r, 'tests'), ['a.test.mjs:1  imports  a.mjs  [matched]']);
+  assert.deepEqual(under(r, 'records'), ['docs/adr/0001-a.md:2  constrains  a.mjs  [matched]  0001 A']);
+  assert.match(r.text, /a place to look, not proof/);
+  assert.match(r.text, /the tree as it is now/);
+});
+
+test('REQ-GRAPH-016: a changed file nothing was found for has empty lists, exit 0, and the search to run', () => {
+  const r = graph(repo(TREE, edit('alone.mjs')), 'review-scope', 'HEAD~1..HEAD', '--live');
+  assert.equal(r.code, 0, r.text);
+  assert.match(r.text, /^dependents \(0\): none found in what was read$/m);
+  assert.match(r.text, /search the text: git -C /);
+});
+
+test('REQ-GRAPH-016: a place that may hold a use, a possible import and a deleted file are each said', () => {
+  const r = graph(repo({ ...TREE, 'x.vue': "import './alone.mjs'\n" }, edit('alone.mjs')), 'review-scope', 'HEAD~1..HEAD', '--live');
+  assert.equal(r.code, 2, r.text);
+  assert.match(r.text, /x\.vue:1 {2}names it/);
+  const gone = graph(repo(TREE, (root) => fs.rmSync(path.join(root, 'a.mjs'))), 'review-scope', 'HEAD~1..HEAD', '--live');
+  assert.equal(gone.code, 1, gone.text);
+  assert.deepEqual(under(gone, 'changed'), ['a.mjs  not in the graph (deleted, ignored or not read)']);
+  assert.match(gone.text, /b\.mjs:1 {2}imports {2}a\.mjs {2}\[target missing\]/);
+  const maybe = graph(repo({ ...TREE, 'y.ts': '', 'y.js': '', 'z.mjs': "import './y';\n" }, edit('y.ts')), 'review-scope', 'HEAD~1..HEAD', '--live');
+  assert.equal(maybe.code, 2);
+  assert.match(maybe.text, /z\.mjs:1 {2}imports {2}y\.ts {2}\[possible: /);
+});
+
+test('REQ-GRAPH-016: names are taken from git as they are, below the folder asked about', () => {
+  const root = repo({ ...TREE, 'sub/è è.mjs': '', 'sub/u.mjs': "import './è è.mjs';\n" }, edit('sub/è è.mjs', 'a.mjs'));
+  assert.match(graph(root, 'review-scope', 'HEAD~1..HEAD', '--live').text, /sub\/u\.mjs:1 {2}imports {2}sub\/è è\.mjs/);
+  const sub = graph(path.join(root, 'sub'), 'review-scope', 'HEAD~1..HEAD', '--live');
+  assert.deepEqual(under(sub, 'changed'), ['è è.mjs']);
+  assert.match(sub.text, /only changes below this folder/);
+});
+
+test('REQ-GRAPH-016: a range that is an option, unknown or outside a repository is could not measure, and nothing is run or written', () => {
+  const root = repo(TREE, edit('a.mjs'));
+  for (const range of ['nowhere..HEAD', 'HEAD~1..HEAD;touch x', '$(touch x)']) {
+    const r = graph(root, 'review-scope', range, '--live');
+    assert.equal(r.code, 2, range);
+    assert.match(r.text, /could not measure/);
+  }
+  assert.equal(graph(root, 'review-scope', '--live', '--', `--output=${path.join(root, 'x')}`).code, 2);
+  assert.equal(fs.existsSync(path.join(root, 'x')), false);
+  assert.equal(graph(project(TREE), 'review-scope', 'HEAD~1..HEAD', '--live').code, 2);
+  const same = graph(root, 'review-scope', 'HEAD..HEAD', '--live');
+  assert.deepEqual([same.code, same.lines[0]], [0, 'no changed file']);
+  write(root, 'a.mjs', '// not committed\n');
+  assert.equal(graph(root, 'review-scope', 'HEAD~1..HEAD').code, 2, 'a stored graph that is absent or stale gives no scope');
+});

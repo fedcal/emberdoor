@@ -156,7 +156,7 @@ function touched(graph, texts, ask) {
   const absent = [];
   for (const text of texts) {
     const exact = graph.nodes.find((n) => isFile(n) && n.path === text);
-    const found = exact ? { node: exact } : texts.length === 1 && !dangling.some((d) => wouldBe(d.base, text)) ? one(graph, text) : { absent: text };
+    const found = exact ? { node: exact } : texts.length === 1 && !ask.exact && !dangling.some((d) => wouldBe(d.base, text)) ? one(graph, text) : { absent: text };
     if (found.refusal) return found.refusal;
     if (found.node) nodes.push(found.node); else absent.push(text);
   }
@@ -169,7 +169,7 @@ function touched(graph, texts, ask) {
   const gone = absent.map((file) => clean(`not in the graph (deleted, ignored or not read): ${file}`));
   if (nodes.length && !files.size && !further.length && !broken.length && !blind.length) {
     const none = nothing(graph, nodes, 'use', ask, { budget, before: gone });
-    return { ...none, code: none.code || (absent.length ? 1 : 0), results: { files: [], steps, absent, broken } };
+    return { ...none, code: none.code || (absent.length ? 1 : 0), results: { files: [], steps, absent, broken }, further, after: none.notes.slice(gone.length) };
   }
   // A document that names a file does not say who loads it: the changed files nobody imports are asked about as `importers` does.
   const carried = new Set(steps.filter((x) => x.edge.kind === 'imports').map((x) => x.edge.to));
@@ -203,7 +203,25 @@ function touched(graph, texts, ask) {
     results: { files: [...reached].sort(), tests: [...reached].filter(isTest).sort(), records: steps.filter((x) => x.edge.kind === 'constrains').map((x) => x.edge.from), steps, absent, broken },
     possible: further.map(({ distance, edge: e }) => ({ distance, path: e.evidence.path, line: e.evidence.line, to: label(e.to), basis: e.basis })),
     notes: [...notes, ...keep],
+    further,
+    after: [...head.slice(0, unmeasured ? 1 : 0), ...notes, ...keep],
   };
+}
+
+const NOW = 'note: dependents, tests and records come from the tree as it is now, not from the commits of the range';
+
+/** What a reviewer opens for a list of changed files: they, what depends on them directly, the tests, the records. */
+function reviewScope(graph, changed, ask) {
+  const { code, results: { steps, absent, broken }, further, after } = touched(graph, changed, { ...ask, depth: 1, budget: undefined, exact: true });
+  const row = (x) => step(labels(graph), '', names(graph))(x).replace(/^1 {2}/, '').replace(/ test$/, '');
+  const kindOf = (x) => (x.edge.kind === 'constrains' ? 'records' : isTest(x.edge.evidence.path) ? 'tests' : 'dependents');
+  const lists = { changed: changed.map((f) => clean(`${f}${absent.includes(f) ? '  not in the graph (deleted, ignored or not read)' : ''}`)), dependents: [], tests: [], records: [] };
+  for (const d of broken) lists[isTest(d.path) ? 'tests' : 'dependents'].push(clean(`${d.path}:${d.line}  imports  ${d.file}  [target missing]`));
+  for (const x of [...steps, ...further]) lists[kindOf(x)].push(row(x));
+  const rows = Object.entries(lists).flatMap(([title, l]) => (l.length ? [`${title} (${l.length})`, ...l.map((r) => `  ${r}`)] : [`${title} (0): none found in what was read`]));
+  const notes = [...after.filter((l) => l !== PROOF), NOW, PROOF, ...(ask.below ? ['note: only changes below this folder are listed'] : [])];
+  const keep = notes.filter((l) => l.includes('search the text: '));
+  return { code, lines: withinBudget([], rows, notes.filter((l) => !keep.includes(l)), ask.budget, keep), results: lists, notes };
 }
 
 function chain(graph, from, to, { search, maybe }) {
@@ -249,8 +267,9 @@ function stats(graph) {
  * empty answer, `places(files, uses)` lists what could hold an import of them and `search(files)` gives the command to look.
  * `maybe` are the imports that may be one of some files (lib/resolve.mjs).
  */
-export function answer(graph, command, texts, { budget, depth = Infinity, dangling = [], places = () => [], search = () => '', maybe = [], gone = [], groups = false, onlyMap = false, format }) {
-  const ask = { budget, depth, dangling, places, search, maybe };
+export function answer(graph, command, texts, { budget, depth = Infinity, dangling = [], places = () => [], search = () => '', maybe = [], gone = [], below = false, groups = false, onlyMap = false, format }) {
+  const ask = { budget, depth, dangling, places, search, maybe, below };
+  if (command === 'review-scope') return reviewScope(graph, texts, ask);
   if (command === 'stats') return groups ? { code: 0, lines: withinBudget([], groupStats(graph), [], budget) } : stats(graph);
   if (command === 'export') return exported(graph, format, groups);
   if (command === 'report') return onlyMap ? map(graph, caveats(graph), budget) : report(graph, { gone, counts: stats(graph).lines.slice(0, 3), notes: caveats(graph), budget });

@@ -133,6 +133,20 @@ export function untrackedByGit(root, seconds) {
   try { return gitOf(fs.realpathSync(root), seconds).others(); } catch { throw new CouldNotMeasure('git could not list the files it does not track'); }
 }
 
+/**
+ * The files that differ between two commits, below `root`: `{ files, below }`, `below` when the repository is larger than
+ * `root`. Two commits, never one and the files on disk: comparing those may start a filter the checkout names.
+ */
+export function changedBetween(root, range, seconds) {
+  if (!/^[\p{L}\p{N}_@][\p{L}\p{N}_@./~^{}+#-]*$/u.test(range) || !/[^.]\.\.\.?[^.]/.test(range)) throw new CouldNotMeasure('a range is written <commit>..<commit>');
+  if (!insideGitTree(root)) throw new CouldNotMeasure('this is not a git repository, so there is no range to read');
+  const { git } = gitOf(fs.realpathSync(root), seconds);
+  try {
+    const out = git(['diff', '--name-only', '-z', '--no-renames', '--no-ext-diff', '--no-textconv', '--ignore-submodules=all', '--relative', '--end-of-options', range, '--']);
+    return { files: out.split('\0').filter(Boolean), below: git(['rev-parse', '--show-prefix']).trim() !== '' };
+  } catch { throw new CouldNotMeasure(`git could not compare the range ${range}`); }
+}
+
 function ignoredByGit(root, seconds) {
   if (!insideGitTree(root)) return { rules: 'none', ignored: new Set() };
   const { git, others } = gitOf(root, seconds);
