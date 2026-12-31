@@ -11,6 +11,7 @@ import { clean, cleanDeep } from './text.mjs';
 import { check } from './check.mjs';
 import { evidence, renderEvidence } from './evidence-command.mjs';
 import { say } from './messages.mjs';
+import { area, clean as cleanTask, renderArea } from './area.mjs';
 import { artifact, renderArtifact } from './artifact.mjs';
 import { observe, renderObserve } from './observe.mjs';
 import { oneBuild, renderOneBuild } from './one-build.mjs';
@@ -89,6 +90,12 @@ export const USAGE = `emberdoor delivery: check and record the way to production
   emberdoor delivery pick <item> [--files <a,b>] [--to <folder>] [--as <account id>] [--remote <name>] [--json]
         a branch, a worktree and a brief for an item that is assigned. No model is started. Refused in a
         shell that holds a credential of an environment. --files: what the work will touch
+  emberdoor delivery area <item> [--json] [-- <command>]
+        a database and a folder of its own for one item, by the patterns under tasks.throwaway. With a
+        command, that runs there: two items can run their tests at once
+  emberdoor delivery clean <item> [--json]
+        remove the database, the folder and the worktree of an item. Work that is not committed stays, and
+        is named; the branch stays always
   emberdoor delivery start <item> [--model <id>] [--json]
         start Claude Code on one item without a person, on your account. First it prints what that will
         use, then waits for a yes. With nobody there it starts only when the delivery file sets a limit
@@ -100,6 +107,7 @@ export const USAGE = `emberdoor delivery: check and record the way to production
  * `flags` stand alone, `values` take the next argument, `key` is the one word a command may take.
  * `always`: it needs no switch (lib/experimental.mjs), because it only looks and nothing of the cycle is in it.
  * `anybody`: it may run in a worktree whose item somebody else has now.
+ * `rest`: what stands after `--` is a command of the person, given on as it is.
  * `coded`: the `reason` of its JSON is a message with a code; in the other commands it is a sentence.
  */
 const COMMANDS = {
@@ -118,6 +126,8 @@ const COMMANDS = {
   'one-build': { key: 'required', run: oneBuild, render: renderOneBuild },
   evidence: { values: ['commit', 'remote'], run: evidence, render: renderEvidence },
   pick: { values: ['files', 'to', 'as', 'remote'], key: 'required', run: pick, render: renderPick, anybody: true },
+  area: { key: 'required', rest: true, run: area, render: renderArea },
+  clean: { key: 'required', run: cleanTask, render: renderArea, anybody: true },
   stack: { flags: ['yes'], values: ['file'], run: stack, render: renderStack },
   start: { values: ['model'], key: 'required', run: start, render: renderStart },
   'verify-ledger': { flags: ['fetch'], values: ['remote'], run: verifyLedger, render: renderVerify },
@@ -128,11 +138,13 @@ export const USAGE_COMMANDS = Object.freeze(Object.keys(COMMANDS));
 /** The arguments of one command as options, or null when one of them is not known. */
 function parse(command, args) {
   const options = {};
-  for (let i = 0; i < args.length; i += 1) {
-    const name = args[i].startsWith('--') ? args[i].slice(2) : null;
+  const own = command.rest && args.includes('--') ? args.slice(0, args.indexOf('--')) : args;
+  if (own !== args) options.rest = args.slice(own.length + 1);
+  for (let i = 0; i < own.length; i += 1) {
+    const name = own[i].startsWith('--') ? own[i].slice(2) : null;
     if (name === 'json' || command.flags?.includes(name)) options[name] = true;
-    else if (command.values?.includes(name) && args[i + 1] !== undefined && !args[i + 1].startsWith('-')) options[name] = args[i += 1];
-    else if (name === null && command.key && options.key === undefined && args[i] !== '' && !args[i].startsWith('-')) options.key = args[i];
+    else if (command.values?.includes(name) && own[i + 1] !== undefined && !own[i + 1].startsWith('-')) options[name] = own[i += 1];
+    else if (name === null && command.key && options.key === undefined && own[i] !== '' && !own[i].startsWith('-')) options.key = own[i];
     else return null;
   }
   if (command.key === 'required' && options.key === undefined) return null;

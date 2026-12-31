@@ -40,7 +40,7 @@ export const EMBERDOOR_PARTS = Object.freeze([
   { id: 'promotion-rule', state: 'available' },
   { id: 'plan-and-cost-check', state: 'available' },
   { id: 'machine-gates', state: 'available' },
-  { id: 'throwaway-data', state: 'not-built' },
+  { id: 'throwaway-data', state: 'available' },
 ]);
 
 /** What a step of the record holds, beside the name of its format. */

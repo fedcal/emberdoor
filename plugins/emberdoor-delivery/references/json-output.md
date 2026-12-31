@@ -291,6 +291,21 @@ never "independent approval". It is null when somebody approved and who wrote ev
 
 `passed` is said only when the stack is gone too. Whether each test passed is for `results end-to-end`, which reads the result files.
 
+## `area` and `clean`
+
+| Field | Type | Meaning |
+|---|---|---|
+| `command`, `format` | string, number | `area` or `clean`, `1` |
+| `item` | string or null | the key of the item |
+| `database` | object or null | `area`: `{ name, status, variable }`; `clean`: `{ name, status, reason }`. Null when the delivery file marks none. The address is never in it |
+| `files` | object, list or null | `area`: `{ path, status }`; `clean`: a list of `{ path, status, reason }`, one for each worktree that had the folder |
+| `worktrees[]` | `{ path, status, reason }` | only `clean`. `status` is `removed` or `kept` |
+| `exit` | number or null | only `area` with a command: how that command ended |
+| `verdict` | string | `area`: `ready`, `passed`, `failed`, `refused`, `could-not-measure`. `clean`: `cleaned`, `kept`, `refused`, `could-not-measure` |
+
+`status` of a database or a folder is `made`, `there`, `removed` or `absent`; `refused` when it was not made for this task, and then it is left alone;
+`could-not-measure` when nobody could say.
+
 ## `hotfix`
 
 | Field | Type | Meaning |
@@ -458,7 +473,7 @@ waits for a yes at a terminal. Without a terminal it starts only when the delive
 | `part-promotion-rule` |  | May this exact version go to this environment? `promote --check` answers, with every reason against it. It deploys nothing: a pipeline has to ask it and stop on its no. |
 | `part-plan-and-cost-check` |  | This command. |
 | `part-machine-gates` |  | Claude asks you before it writes the delivery file with a file tool or a command that names it. |
-| `part-throwaway-data` |  | A database and files for each task. It comes with a later version of this plugin. |
+| `part-throwaway-data` |  | A database and files for each task: emberdoor delivery area and clean. |
 | `cost-ci` |  | Paid by your account. This check did not read whether a budget is set: set one that stops usage on the platform. Emberdoor does not count minutes. |
 | `cost-ci-public` |  | The repository is public: the facts about plans say what is free. Paid by your account beyond that. Emberdoor does not count minutes. |
 | `cost-vendor-agents` |  | Spent on the vendor's side. Emberdoor cannot see it and cannot stop it. |

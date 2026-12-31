@@ -51,7 +51,6 @@ Quando una esecuzione ha sia segnalazioni sia qualcosa che non ha potuto misurar
 
 - Non può riempire il registro da una piattaforma reale: `emberdoor delivery reconcile` risponde `unsupported`, codice di uscita 2. `read` mostra la piattaforma e non conserva nulla.
 - Non rifiuta una build che non è stata provata. Finché non lo farà, la produzione è protetta solo dalle regole della tua piattaforma del codice.
-- Non dà un database o dei file separati a ogni attività.
 - `--online` e `read` conoscono solo il sito pubblico di GitHub. Con GitLab, Azure DevOps, un tuo server o un'altra pipeline il codice di uscita è 2.
 - Non legge se le automazioni del tracker e della chat sono attive. Le elenca perché tu le guardi.
 - Accetta un solo ambiente di produzione.
@@ -336,6 +335,29 @@ services:
 ```
 
 `emberdoor delivery stack` lo avvia con i digest della build, esegue `endToEnd.command` e rimuove i container con i loro volumi, anche quando i test falliscono o qualcuno li ferma. Se una tua immagine ha un tag al posto della variabile, non parte nulla e il codice di uscita è 1. Se sulla macchina resta qualcosa, il codice di uscita è 2, anche se i test sono riusciti. Il tuo comando riceve le immagini e il nome dello stack, e nessuna credenziale. Non vede i container che i tuoi test avviano in un altro modo. Con quel file la pipeline stampata usa questo comando; senza, una nota dice che nessuno ha controllato quali immagini sono state provate. Lo abbiamo provato una volta con Docker Compose su un Mac, e mai su GitHub.
+
+**Un database e una cartella per ogni attività.** Due attività sulla stessa macchina non dovrebbero leggere i dati di prova l'una dell'altra. Scrivi nel file della consegna quale server è usa e getta, con il nome della variabile che ne contiene l'indirizzo, e dai un modello con `{item}`:
+
+```json
+"tasks": {
+  "throwaway": {
+    "databaseUrl": "TEST_DATABASE_URL",
+    "database": "orders_{item}",
+    "files": "tmp/tasks/{item}"
+  }
+}
+```
+
+```bash
+emberdoor delivery area ORD-142 -- npm test
+emberdoor delivery clean ORD-142
+```
+
+`area` crea il database e la cartella, o ritrova quelli che ha già creato, e lì esegue il tuo comando. In quel comando `TEST_DATABASE_URL` è l'indirizzo del database dell'attività ed `EMBERDOOR_TASK_FILES` è la cartella. L'indirizzo non viene mai mostrato. Rifiuta un server usato da un ambiente e una shell che contiene la credenziale di un ambiente.
+
+`clean` rimuove il database, la cartella e il worktree dell'attività, e solo ciò che `area` ha segnato per quell'attività. Un worktree con lavoro non salvato in un commit resta, e viene indicato. Il branch resta sempre. I file che git ignora vanno via con il worktree, per esempio un file di impostazioni locali: copiali prima. `clean` non chiede al tuo tracker se l'attività è chiusa.
+
+Funziona con PostgreSQL, tramite `psql` sulla tua macchina. Lo abbiamo provato una volta su PostgreSQL 16. Aggiungi la cartella a `.gitignore`.
 
 **`observe` chiede prima di eseguire il tuo comando.** Il file della consegna può indicare un comando che dice quale versione gira in un ambiente. Quel comando sta in un file del repository: per questo `emberdoor delivery observe` lo mostra, con i nomi delle variabili che riceve, e lo esegue solo se scrivi `yes`. In una pipeline nessuno può rispondere: lì scrivi `--yes`, come fa la pipeline stampata. Senza risposta il codice di uscita è 2.
 Il comando riceve le variabili normali del sistema, i nomi dell'ambiente e del componente, e le variabili che `credentials` indica per quell'ambiente. Se gliene serve un'altra, indicala lì, anche se non è un segreto. Questo non lo isola: gira con il tuo account e può leggere i tuoi file.

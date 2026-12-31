@@ -71,7 +71,7 @@ describe('projects that fit', () => {
     t.environments[0].extra = { region: 'eu' };
   }, (r) => {
     // `start` reads the limit of a run, `pick` the rule on overlaps and `status` the labels: those three are not in the list.
-    assert.deepEqual([...r.data.ignored].sort(), ['environments.0.extra.region', 'extra.costCentre', 'limits.confirmPaidCi', 'tasks.throwaway']);
+    assert.deepEqual([...r.data.ignored].sort(), ['environments.0.extra.region', 'extra.costCentre', 'limits.confirmPaidCi']);
   });
   complete('labels in its own language', (t) => { env(t, 'acceptance').label = 'Collaudo'; }, (r) => {
     assert.equal(cap(r, 'environment:acceptance').label, 'Collaudo');

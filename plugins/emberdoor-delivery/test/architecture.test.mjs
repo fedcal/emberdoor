@@ -77,8 +77,8 @@ function reached(from) {
 }
 const WRITES = /writeFile|appendFile|mkdir|\brmSync|\bunlink|createWriteStream|renameSync|O_WRONLY|O_RDWR|O_CREAT/;
 
-test('programs are started where it is known: git and gh, two more ways to the network; Claude Code in one file, after its cost was said; the project own `observe` in one and its end-to-end tests in one, which never start `deploy`; the container tool of this machine in one', () => {
-  assert.deepEqual(holding(/node:child_process/).sort(), ['lib/adapters/container-stack.mjs', 'lib/adapters/github-cli.mjs', 'lib/observe.mjs', 'lib/stack.mjs', 'lib/start.mjs']);
+test('programs are started where it is known: git and gh, two more ways to the network; Claude Code in one file, after its cost was said; the project own `observe` in one and its end-to-end tests in one, which never start `deploy`; the container tool of this machine in one, the client of a throwaway database in one, and what a person writes after `area --` in one', () => {
+  assert.deepEqual(holding(/node:child_process/).sort(), ['lib/adapters/container-stack.mjs', 'lib/adapters/github-cli.mjs', 'lib/adapters/postgres-data.mjs', 'lib/area.mjs', 'lib/observe.mjs', 'lib/stack.mjs', 'lib/start.mjs']);
   assert.deepEqual(files.filter((f) => f.rel === 'lib/observe.mjs' && /commands\??\.(?!observe\b)/.test(f.text)), []);
   assert.deepEqual(files.filter((f) => f.rel === 'lib/stack.mjs' && /\.commands\b/.test(f.text)), []);
   assert.deepEqual(holding(/planSpawn\(/), ['lib/start.mjs']);
@@ -87,8 +87,8 @@ test('programs are started where it is known: git and gh, two more ways to the n
   assert.deepEqual(holding(/--force|--mirror|'\+refs/), []);
 });
 
-test('files are written in one place, the record (its temporary files, and the mark of the last reading in the git folder), and nothing runs in another thread', () => {
-  assert.deepEqual(holding(WRITES), ['lib/record-git.mjs']);
+test('files are written in two places, the record (its temporary files, and the mark of the last reading in the git folder) and the throwaway folder of a task, and nothing runs in another thread', () => {
+  assert.deepEqual(holding(WRITES).sort(), ['lib/record-git.mjs', 'lib/task-folder.mjs']);
   assert.deepEqual(holding(/node:worker_threads/), []);
 });
 

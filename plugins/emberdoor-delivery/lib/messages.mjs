@@ -109,7 +109,7 @@ export const MESSAGES = Object.freeze({
   'part-promotion-rule': () => 'May this exact version go to this environment? `promote --check` answers, with every reason against it. It deploys nothing: a pipeline has to ask it and stop on its no.',
   'part-plan-and-cost-check': () => 'This command.',
   'part-machine-gates': () => 'Claude asks you before it writes the delivery file with a file tool or a command that names it.',
-  'part-throwaway-data': () => 'A database and files for each task. It comes with a later version of this plugin.',
+  'part-throwaway-data': () => 'A database and files for each task: emberdoor delivery area and clean.',
   // Costs
   'cost-ci': () => 'Paid by your account. This check did not read whether a budget is set: set one that stops usage on the platform. Emberdoor does not count minutes.',
   'cost-ci-public': () => 'The repository is public: the facts about plans say what is free. Paid by your account beyond that. Emberdoor does not count minutes.',

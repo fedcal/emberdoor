@@ -79,10 +79,10 @@ describe('who does the work (-067) and with which account (-065)', () => {
     assert.deepEqual(own, ['machine-gates', 'plan-and-cost-check', 'promotion-rule', 'record', 'throwaway-data']);
   });
 
-  test('a part that is not built says so', () => {
+  test('every part says whether it is built', () => {
     const r = check(tenant());
     assert.equal(cap(r, 'promotion-rule').state, 'available');
-    assert.equal(cap(r, 'throwaway-data').state, 'not-built');
+    assert.equal(cap(r, 'throwaway-data').state, 'available');
   });
 });
 

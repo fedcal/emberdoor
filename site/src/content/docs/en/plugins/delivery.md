@@ -51,7 +51,6 @@ When a run has both findings and something it could not measure, it exits 1.
 
 - It cannot fill the record from a real platform: `emberdoor delivery reconcile` answers `unsupported`, exit code 2. `read` shows the platform, and keeps nothing.
 - It does not refuse a build that was not tested. Until it does, only the rules of your code platform protect production.
-- It gives no database or files to each task.
 - `--online` and `read` know GitHub's public site only. GitLab, Azure DevOps, a server of your own and another pipeline give exit code 2.
 - It does not read whether the automations of your tracker and your chat are active. It lists them for you to look at.
 - It accepts one production environment.
@@ -335,6 +334,29 @@ services:
 ```
 
 `emberdoor delivery stack` starts it with the digests of the build, runs `endToEnd.command`, and removes the containers with their volumes, also when the tests fail or somebody stops them. If one of your images has a tag in place of the variable, nothing starts and the exit code is 1. If something is left on the machine, the exit code is 2, even when the tests passed. Your command gets the images and the name of the stack, and no credential. It does not see containers that your tests start in another way. With that file the printed pipeline uses this command; without it, a note says that nothing checked which images were tested. We tried it once with Docker Compose on a Mac, and never on GitHub.
+
+**A database and a folder for each task.** Two tasks on one machine should not read each other's test data. Say in the delivery file which server is throwaway, by the name of the variable that holds its address, and give a pattern with `{item}`:
+
+```json
+"tasks": {
+  "throwaway": {
+    "databaseUrl": "TEST_DATABASE_URL",
+    "database": "orders_{item}",
+    "files": "tmp/tasks/{item}"
+  }
+}
+```
+
+```bash
+emberdoor delivery area ORD-142 -- npm test
+emberdoor delivery clean ORD-142
+```
+
+`area` makes the database and the folder, or finds the ones it made before, and runs your command there. In that command `TEST_DATABASE_URL` is the address of the task's own database, and `EMBERDOOR_TASK_FILES` is the folder. The address is never printed. It refuses a server that an environment uses, and a shell that holds the credential of an environment.
+
+`clean` removes the database, the folder and the worktree of the item, and only what `area` marked for that item. A worktree with work that is not committed stays, and is named. The branch always stays. Files that git ignores go with the worktree, for example a local settings file: copy them first. `clean` does not ask your tracker whether the item is closed.
+
+This works with PostgreSQL, through `psql` on your machine. We tried it once on PostgreSQL 16. Add the folder to `.gitignore`.
 
 **`observe` asks before it runs your command.** The delivery file can name a command that says which version runs in an environment. That command is in a file of the repository, so `emberdoor delivery observe` shows it and the names of the variables it gets, and runs it only if you write `yes`. In a pipeline nobody can answer: write `--yes` there, as the printed pipeline does. Without an answer the exit code is 2.
 The command gets the ordinary variables of the system, the names of the environment and of the component, and the variables that `credentials` names for that environment. If it needs another one, name it there, even if it is not a secret. This does not close it in: it runs with your account and can read your files.

@@ -38,6 +38,7 @@ import * as githubPipeline from './github-pipeline.mjs';
 import { createVersions } from './github-versions.mjs';
 import * as githubWorkflows from './github-workflows.mjs';
 import { createGhSend } from './github-cli.mjs';
+import { SCHEMES, postgresData } from './postgres-data.mjs';
 import { TOOL_VARIABLES, containerStack } from './container-stack.mjs';
 import { joinParts } from '../platform-parts.mjs';
 
@@ -57,6 +58,9 @@ export function pipelineAdapter(tenant) {
 /** The throwaway stack of the end-to-end tests, on the container tool of this machine: container-stack.mjs. No platform is asked. */
 export const openStack = containerStack;
 export const STACK_VARIABLES = TOOL_VARIABLES;
+
+/** The server where each task has its own database, by the scheme of its address; null for a kind that no adapter knows. */
+export const openTaskDatabase = ({ url, env }) => (SCHEMES.includes(url.protocol) ? postgresData({ url, env }) : null);
 
 const no = (status, code, values) => ({ adapter: null, status, reason: say(code, values) });
 
