@@ -124,6 +124,9 @@ competence, audit programme, management reviews and nonconformities. `/emberdoor
 files and fills them in with you. The scripts below read them, and the registers of the other plugins. Run each one with
 `node <plugin folder>/scripts/<name> --root .`.
 
+A competence that already stands in the skills register of [`emberdoor-people`](/en/plugins/people/) is not written twice: the row of
+`competence.json` has `evidenceIn: skills-register` and the id of the row in `skill`. A row held by an agent does not count.
+
 | Script | What it answers |
 |---|---|
 | `ims-check.mjs` | Are the nine shared records there, complete and in date? |

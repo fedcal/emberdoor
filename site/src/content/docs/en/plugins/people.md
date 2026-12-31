@@ -93,6 +93,8 @@ They are plain files under `.emberdoor/registers/`. You can fill them by hand or
 | `skill-holders` | one person or one agent the plan counts on | a person who was not told, or more people than you allowed |
 | `skills-held` | one need that one holder says they can meet | a need nobody holds, or a statement with nothing to show |
 
+The competence record of [`emberdoor-standards`](/en/plugins/standards/) points at rows of `skills-held` and does not copy them.
+
 ```bash
 emberdoor.mjs register check skills-held
 ```

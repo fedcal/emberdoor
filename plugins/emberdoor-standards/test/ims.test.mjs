@@ -67,6 +67,48 @@ test('I1: the scope names the adopted standards, no more and no less', () => {
   assert.equal(run({ '.emberdoor/compliance/profile.json': null }, 'I1').exit, 2, 'without a profile nobody knows what was adopted');
 });
 
+const PEOPLE = path.join(PLUGINS, 'emberdoor-people', 'registers');
+const skills = (held = {}, holder = {}) => ({
+  '.emberdoor/registers/skill-needs.json': register('skill-needs', read(path.join(PEOPLE, 'skill-needs.json')).example),
+  '.emberdoor/registers/skill-holders.json': register('skill-holders', [{ id: 'ae', kind: 'person', toldOn: '2026-12-01', ...holder }]),
+  '.emberdoor/registers/skills-held.json': register('skills-held', [{ ...read(path.join(PEOPLE, 'skills-held.json')).example[0], ...held }]),
+});
+const pointing = (more = {}) => ({ [`${IMS}/competence.json`]: register('competence', [{ id: 'comp-db', role: 'Database owner', requirement: 'Tunes the database', person: 'Ada Example', evidenceIn: 'skills-register', skill: 'ae-postgres', checkedOn: '2026-12-10', ...more }]) });
+
+test('I6: a competence that stands in the skills register is read there, and is never written twice', () => {
+  const whole = run({ ...skills(), ...pointing() }, 'I6');
+  assert.deepEqual([whole.exit, whole.state], [0, 'evidence-complete'], whole.why.join());
+  assert.ok(whole.records.some((f) => f.endsWith('skills-held.json')), 'the record shown is the row of the skills register');
+  for (const [over, why] of [
+    [{ ...skills(), ...pointing({ evidence: 'docs/restore-test.md' }) }, /two places/],
+    [{ ...skills(), ...pointing({ skill: undefined }) }, /comp-db: skill/],
+    [{ ...skills(), ...pointing({ checkedOn: undefined }) }, /comp-db: checkedOn/],
+    [{ ...skills(), ...pointing({ skill: 'nobody' }) }, /not in the register skills-held/],
+    [{ ...skills({ evidence: undefined }), ...pointing() }, /ae-postgres: evidence is empty/],
+    [{ ...skills({}, { kind: 'agent', toldOn: undefined }), ...pointing() }, /held by an agent/],
+  ]) {
+    const r = run(over, 'I6');
+    assert.deepEqual([r.exit, r.state], [1, 'gap'], r.why.join());
+    assert.match(r.why.join(), why);
+  }
+  const newer = run({ ...skills({ statedOn: '2026-12-20' }), ...pointing() }, 'I6');
+  assert.deepEqual([newer.exit, newer.state], [0, 'undetermined'], newer.why.join());
+  assert.match(newer.ask.join(), /changed on 2026-12-20/);
+  for (const over of [pointing(), { ...skills(), ...pointing(), '.emberdoor/registers/skills-held.json': BROKEN }, { ...skills(), ...pointing(), '.emberdoor/registers/skill-needs.json': BROKEN }]) {
+    const r = run(over, 'I6');
+    assert.deepEqual([r.exit, r.state], [2, 'could-not-measure'], r.why.join());
+    assert.match(r.why.join(), /skills-held|skill-needs/);
+  }
+});
+
+test('there is one register of who holds which skill, and one record of competence that points at it', () => {
+  const all = [...fs.readdirSync(PLUGINS).flatMap((p) => ['registers', 'ims'].map((d) => path.join(PLUGINS, p, d)))].filter((d) => fs.existsSync(d))
+    .flatMap((d) => fs.readdirSync(d).filter((f) => f.endsWith('.json')).map((f) => read(path.join(d, f))));
+  const holds = (d) => Object.values(d.fields).some((f) => f.type === 'ref' && ['skill-holders', 'skill-needs'].includes(f.to)) || d.id === 'competence';
+  assert.deepEqual(all.filter(holds).map((d) => d.id).sort(), ['competence', 'skills-held']);
+  assert.equal(all.find((d) => d.id === 'competence').fields.skill.to, 'skills-held');
+});
+
 test('I4: two lists of objectives are a gap', () => {
   const r = run({ '.emberdoor/registers/objectives.json': register('objectives', [], { emptyBecause: 'x' }) }, 'I4');
   assert.equal(r.exit, 1);

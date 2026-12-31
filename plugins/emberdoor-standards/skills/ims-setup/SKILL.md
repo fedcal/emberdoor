@@ -41,6 +41,8 @@ knows stays out, and the check reports it.
 
 - An auditor never owns the area they audit.
 - Evidence of competence stays where it is. Write the place and the reference, never the certificate or personal data.
+- When the project keeps the register `skills-held` of emberdoor-people, do not copy it: write `evidenceIn: skills-register`,
+  the id of its row in `skill`, and the day somebody looked in `checkedOn`.
 - A nonconformity is closed only after somebody looked whether the action worked.
 
 ## 4. Check

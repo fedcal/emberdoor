@@ -127,6 +127,10 @@ applicazione, politiche, obiettivi, competenze, programma di audit, riesami dell
 `/emberdoor-standards:ims-setup` scrive i file vuoti e li compila con te. Gli script qui sotto leggono queste registrazioni e
 i registri degli altri plugin. Si avviano con `node <cartella del plugin>/scripts/<nome> --root .`.
 
+Una competenza che è già nel registro delle competenze di [`emberdoor-people`](/it/plugins/people/) non si scrive due volte: la riga di
+`competence.json` ha `evidenceIn: skills-register` e, in `skill`, l'identificativo della riga del registro. Se a coprirla è
+un agente, non vale.
+
 | Script | A che cosa risponde |
 |---|---|
 | `ims-check.mjs` | Le nove registrazioni comuni ci sono, sono complete e non sono scadute? |

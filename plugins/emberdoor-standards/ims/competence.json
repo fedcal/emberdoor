@@ -29,6 +29,7 @@
       "required": true,
       "values": [
         "project",
+        "skills-register",
         "elsewhere",
         "missing"
       ]
@@ -36,6 +37,11 @@
     "evidence": {
       "type": "evidence",
       "about": "The file in the project."
+    },
+    "skill": {
+      "type": "ref",
+      "to": "skills-held",
+      "about": "The row of the register skills-held of emberdoor-people that shows it. The evidence stays there."
     },
     "keptAt": {
       "type": "text",
@@ -71,6 +77,29 @@
         "checkedOn"
       ],
       "why": "The evidence is said to be in the project."
+    },
+    {
+      "id": "skills-without-row",
+      "kind": "need",
+      "when": {
+        "evidenceIn": "skills-register"
+      },
+      "fields": [
+        "skill",
+        "checkedOn"
+      ],
+      "why": "Name the row, and the day somebody looked at what it shows."
+    },
+    {
+      "id": "written-twice",
+      "kind": "forbid",
+      "when": {
+        "evidenceIn": "skills-register",
+        "evidence": {
+          "filled": true
+        }
+      },
+      "why": "The evidence would stand in two places, and one of them would grow old."
     },
     {
       "id": "elsewhere-without-place",

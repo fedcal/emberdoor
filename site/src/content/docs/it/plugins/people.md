@@ -94,6 +94,8 @@ Sono file semplici in `.emberdoor/registers/`. Puoi compilarli a mano o da un fo
 | `skill-holders` | una persona o un agente su cui il piano conta | una persona non informata, o più persone di quante ne hai ammesse |
 | `skills-held` | un bisogno che qualcuno dichiara di poter coprire | un bisogno che nessuno copre, o una dichiarazione senza niente da mostrare |
 
+La registrazione delle competenze di [`emberdoor-standards`](/it/plugins/standards/) rimanda alle righe di `skills-held` e non le copia.
+
 ```bash
 emberdoor.mjs register check skills-held
 ```

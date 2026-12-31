@@ -79,11 +79,25 @@ function documents(project) {
   return joined([...headers(project, files), ...loose.map((f) => gap(`${shown(project, f)} is not kept by git, so no version of it can be shown`, f))]);
 }
 
+/** What a row of the skills register shows for one competence. That register keeps the evidence, and this record points at it. */
+function heldSkill(project, r, held) {
+  if (held.unmeasured.length) return unread(held.unmeasured);
+  const row = held.rows.find((h) => h.id === r.skill);
+  if (!row) return state('gap', { records: held.file }); // the check of the record has named it
+  const wrong = held.findings.filter((f) => f.id === row.id).map((f) => `skills-held, ${row.id}: ${f.field ? `${f.field} ` : ''}${f.message}${f.why ? ` (${f.why})` : ''}`);
+  if (wrong.length) return gap(wrong, held.file);
+  if (readRegister(project, 'skill-holders').rows.some((h) => h.id === row.holder && h.kind === 'agent')) return gap(`${r.id}: ${row.id} is held by an agent, and this record is about people`, held.file);
+  if (row.statedOn > r.checkedOn) return state('undetermined', { ask: `${r.id}: ${row.id} changed on ${row.statedOn}, after somebody looked on ${r.checkedOn}. Does it still show that this person can do it?`, records: held.file });
+  return state('evidence-complete', { records: held.file });
+}
+
 function competence(project) {
   const { read, state: kept } = own(project, 'competence');
   if (!measured(kept)) return kept;
   const elsewhere = read.rows.filter((r) => r.evidenceIn === 'elsewhere');
-  return joined([kept, ...elsewhere.map((r) => state('undetermined', { ask: `${r.id} (${r.role}): who looked at the evidence that is kept outside the project, and does it still show that this person can do it?` }))]);
+  const inSkills = read.rows.filter((r) => r.evidenceIn === 'skills-register' && r.skill && r.checkedOn);
+  const held = inSkills.length ? readRegister(project, 'skills-held') : null;
+  return joined([kept, ...inSkills.map((r) => heldSkill(project, r, held)), ...elsewhere.map((r) => state('undetermined', { ask: `${r.id} (${r.role}): who looked at the evidence that is kept outside the project, and does it still show that this person can do it?` }))]);
 }
 
 function audits(project) {
