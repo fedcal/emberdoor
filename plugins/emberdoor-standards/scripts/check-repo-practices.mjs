@@ -10,32 +10,11 @@
 // over 1, and what was found is still printed.
 import { startedDirectly } from '../lib/entry.mjs';
 import { readArgs, report, runCommand } from '../lib/check-command.mjs';
-import { listFiles, realPathOf, textOf } from '../lib/files.mjs';
+import { listFiles } from '../lib/files.mjs';
+import { context } from '../lib/repo-context.mjs';
 import { PRACTICES } from '../lib/repo-practices.mjs';
 
 const BOUNDARY = 'this reads the files that git knows, by their names and words. It does not see a setting of the platform, another build system than GitHub Actions, or whether a step does what it is named after. A person judges a result of 0 before it counts.';
-
-/** The files and three ways to read one: `read` reports what it cannot read, `peek` does not. */
-function context(root, files, unmeasured) {
-  const texts = new Map();
-  const failed = new Set();
-  const load = (file) => {
-    if (!texts.has(file)) {
-      const place = realPathOf(root, file);
-      texts.set(file, place.why ? { why: place.why } : textOf(place.file));
-    }
-    return texts.get(file);
-  };
-  const complain = (file, why) => { if (!failed.has(file)) { failed.add(file); unmeasured.push(`${file} ${why}`); } };
-  const read = (file) => { const { text, why } = load(file); if (why) { complain(file, why); return null; } return text; };
-  const parse = (text) => { try { return JSON.parse(text.replace(/^\uFEFF/, '')); } catch { return undefined; } };
-  return {
-    files, read, unread: () => failed.size > 0,
-    peek: (file) => { const { text, why } = load(file); return why ? null : text; },
-    json: (file) => { const text = read(file); if (text === null) return null; const v = parse(text); if (v === undefined) { complain(file, 'is not JSON'); return null; } return v; },
-    quietJson: (file) => parse(load(file).text ?? '') ?? null,
-  };
-}
 
 export function run(argv) {
   const args = readArgs(argv, { values: ['--only'] });

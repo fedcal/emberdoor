@@ -5,10 +5,12 @@
  */
 import fs from 'node:fs';
 import path from 'node:path';
+import { artefacts } from './artefacts.mjs';
 import { state } from './flow-state.mjs';
 import { textOf } from './files.mjs';
 import { sections } from './ims-documents.mjs';
 import { readRegister } from './kernel.mjs';
+import { isNonFunctional, withoutTarget } from './nfr-targets.mjs';
 import { CATALOGUE, readJson } from './standards-catalogue.mjs';
 
 const gap = (why, records) => state('gap', { why, records });
@@ -34,6 +36,14 @@ function table(project, name) {
   if (!parsed.ok) return { why: `${name}: ${parsed.reason}` };
   const [header = [], ...rows] = parsed.value.rows ?? parsed.value;
   return { header: header.map((h) => h.trim()), rows: rows.filter((r) => r.some((c) => c.trim() !== '')) };
+}
+
+/** F01: a requirement of quality says how much. */
+function nfrHasANumber(project) {
+  const all = artefacts(project, ['requirement.v1']).filter((a) => a.value);
+  const quality = all.filter((a) => isNonFunctional(a.value));
+  if (all.length && !quality.length) return [open('No requirement says how well the system must work (kind "non-functional"). Which qualities matter, and how much of each?')];
+  return quality.filter((a) => withoutTarget(a.value)).map((a) => gap(`${path.relative(project.root, a.file)}: ${a.value.id} gives no number and no level that can be measured`, a.file));
 }
 
 /** F11: a statement claims a level for a page. Some test must have looked at that page at that level or a higher one. */
@@ -210,6 +220,7 @@ function aRunbookHasAnOwner(project, reads) {
 }
 
 export const RULES = Object.freeze({
+  'nfr-has-a-number': nfrHasANumber,
   'claims-are-tested': claimsAreTested,
   'masvs-edition-was-read': masvsEditionWasRead,
   'leavers-are-gone': leaversAreGone,

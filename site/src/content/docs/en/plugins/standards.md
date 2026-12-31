@@ -126,7 +126,8 @@ files and fills them in with you. The scripts below read them, and the registers
 | Script | What it answers |
 |---|---|
 | `ims-check.mjs` | Are the nine shared records there, complete and in date? |
-| `flow-map-check.mjs --domain infra` | Did the work leave its records? Domains: product, infra, finance, customers, people, leadership. |
+| `flow-map-check.mjs --domain infra` | Did the work leave its records? Domains: sdlc, product, infra, finance, customers, people, leadership. |
+| `evidence-index.mjs --period 2026-01-01..2026-12-31` | For each control, which records does the period hold? Merged pull requests and releases come from exports that you save. |
 | `gap-analysis.mjs` | For each control of the adopted standards: a record, a gap, a statement of a person, or an open question. |
 | `soa-build.mjs --check` | Is every control of Annex A of ISO/IEC 27001 decided, and every one left out explained? |
 | `evidence-pack.mjs --out <new folder>` | Five documents, copies of the records, and an index with a SHA-256 for each file. |

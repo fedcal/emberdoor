@@ -3,21 +3,21 @@
  * their exit codes stand in flow-state.mjs. A register that no enabled plugin describes is "could-not-measure": the flow
  * was not looked at, and nobody may read that as a pass. Node standard library only.
  */
-import fs from 'node:fs';
 import path from 'node:path';
 import { profileOf } from './adopted.mjs';
+import { artefactState } from './artefacts.mjs';
 import { excludedControls } from './annex.mjs';
 import { RULES } from './flow-rules.mjs';
 import { joined, registerState, state } from './flow-state.mjs';
 import { ELEMENTS } from './ims-elements.mjs';
 import { readRegister } from './kernel.mjs';
-import { runGit } from './safe-git.mjs';
+import { TRACES } from './sdlc.mjs';
 import { siblingPlugin } from './siblings.mjs';
 import { CATALOGUE, PLUGIN_ROOT, readJson } from './standards-catalogue.mjs';
 
 export const FLOWS = path.join(PLUGIN_ROOT, 'data', 'flows.json');
 const OBSERVABLE = ['full', 'partial', 'none'];
-const RECORDS = ['register', 'ims', 'artefact', 'attestation'];
+const RECORDS = ['register', 'ims', 'artefact', 'attestation', 'trace'];
 
 /** Map of control id to control, from our packs and those of the plugins that may be installed beside. */
 export function controlsOf(kernel) {
@@ -35,6 +35,7 @@ export function wrongFlows(rows, controls, standards) {
     ...['domain', 'flow', 'trigger', 'mechanism', 'owner', 'milestone'].filter((k) => typeof r[k] !== 'string' || !r[k]).map((k) => `it has no ${k}`),
     ...(OBSERVABLE.includes(r.repoObservable) ? [] : ['repoObservable must be full, partial or none']),
     ...(r.records?.length && r.records.every((x) => RECORDS.some((k) => x[k])) ? [] : ['it names no record, or one of an unknown kind']),
+    ...(r.records ?? []).filter((x) => x.trace && !Object.hasOwn(TRACES, x.trace)).map((x) => `the trace ${x.trace} does not exist`),
     ...(r.rules ?? []).filter((k) => !Object.hasOwn(RULES, k)).map((k) => `the rule ${k} does not exist`),
     ...(r.controls ?? []).filter((c) => !controls.has(c)).map((c) => `no installed pack holds the control ${c}`),
     ...(r.standards ?? []).filter((s) => !standards.has(s)).map((s) => `the catalogue has no row ${s}`),
@@ -47,44 +48,6 @@ function applies(row, facts) {
   const values = (row.appliesWhen?.anyOf ?? []).map((f) => facts[f]);
   if (!values.length || values.includes(true)) return true;
   return values.every((v) => v === false) ? false : null;
-}
-
-/** The day git last recorded a file, or null when git does not keep it. */
-function recordedOn(root, file) {
-  try { return runGit(root, ['ls-files', '--', file]).trim() && runGit(root, ['log', '-1', '--format=%cs', '--', file]).trim() || null; } catch { return null; }
-}
-
-/** Contracts of some kinds, wherever the project keeps them: on the blackboard, or in docs/. */
-function artefacts(project, schemas) {
-  const found = [];
-  const walk = (dir) => {
-    for (const e of fs.existsSync(dir) ? fs.readdirSync(dir, { withFileTypes: true }) : []) {
-      const file = path.join(dir, e.name);
-      if (e.isDirectory()) walk(file);
-      else if (e.isFile() && e.name.endsWith('.json')) {
-        const { value, why } = readJson(file);
-        if (why) { if (schemas.some((s) => e.name.includes(s.replace(/\.v\d+$/, '')))) found.push({ file, why }); } else if (schemas.includes(value?.schema)) found.push({ file, value });
-      }
-    }
-  };
-  [path.join(project.base, 'blackboard'), path.join(project.root, 'docs')].forEach(walk);
-  return found;
-}
-
-function artefactState(project, schemas) {
-  const found = artefacts(project, schemas);
-  const name = schemas.join(' or ');
-  if (!found.length) return state('gap', { why: `no ${name} in .emberdoor/blackboard or docs` });
-  const dir = path.join(siblingPlugin('emberdoor-core'), 'schemas');
-  const parts = found.map(({ file, value, why }) => {
-    if (why) return state('could-not-measure', { why });
-    const wrong = project.kernel.core.validate(project.kernel.core.loadSchema(value.schema, dir).schema, value, { schemaDir: dir });
-    if (wrong.length) return state('gap', { why: `${path.relative(project.root, file)} is not a valid ${value.schema}: ${wrong[0]}`, records: file });
-    const day = recordedOn(project.root, file);
-    if (!day) return state('undetermined', { ask: `When was ${path.relative(project.root, file)} written? Git does not keep it, so nothing dates it.`, records: file });
-    return day >= project.from && day <= project.on ? state('evidence-complete', { records: file }) : state('no-occurrence', { why: `${path.relative(project.root, file)} was last recorded on ${day}`, records: file });
-  });
-  return joined(parts);
 }
 
 /** One control that leaves no trace: attested by a named person, or a question. */
@@ -110,6 +73,7 @@ function attestationStates(project, row) {
 
 function recordStates(project, row, reads) {
   return row.records.map((r) => {
+    if (r.trace) return TRACES[r.trace](project);
     if (r.artefact) return artefactState(project, r.artefact);
     if (r.ims) return { ...ELEMENTS[r.ims].run(project), element: r.ims };
     const read = readRegister(project, r.register);

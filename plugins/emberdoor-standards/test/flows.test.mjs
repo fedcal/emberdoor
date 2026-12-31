@@ -1,9 +1,11 @@
-/** The flows of the work and the records they leave (M74 to M79). */
+/** The flows of the work and the records they leave (M73 to M79). */
 import assert from 'node:assert/strict';
+import { spawnSync } from 'node:child_process';
+import fs from 'node:fs';
 import path from 'node:path';
 import { test } from 'node:test';
 
-import { checkFlows, company, flowRecords, row, rows } from './flow-project.mjs';
+import { checkFlows, company, flowRecords, pluginsDir, pull, release, row, rows } from './flow-project.mjs';
 import { profile, register, reviewBody, document, REVIEW } from './ims-project.mjs';
 import { PLUGIN, folder, git, json, read } from './search.mjs';
 
@@ -23,6 +25,14 @@ const statement = (more) => ({ '.emberdoor/ims/attestations.json': register('att
 
 /** Per flow: a gap, and the record that cannot be read. */
 const CASES = {
+  F01: [{ 'docs/quality/fast.json': flowRecords()['docs/quality/fast.json'].replace('95% of the answers take less than 300 ms', 'the answer is fast') }, 'requirement'],
+  F02: [{ 'docs/adr/0001-one-database.md': '# 0001. One database\n\n- **Date:** 2026-10-01\n' }, 'adr'],
+  F03: [{ '.emberdoor/exports/pull-requests.json': JSON.stringify([pull(1), pull(2, { reviews: [] })]) }, 'pull-requests'],
+  F04: [Object.fromEntries(['unit-tests', 'codeql', 'dependency-audit', 'secret-scan'].map((id) => [`docs/checks/${id}.json`, null])), 'build'],
+  F05: [{ '.emberdoor/exports/releases.json': JSON.stringify([release({ assets: [] })]) }, 'releases'],
+  F06: [{ 'docs/changes/price.json': null }, 'change-impact'],
+  F07: [{ 'docs/postmortems/inc-1.md': null }, 'incidents'],
+  F08: [{ 'docs/sbom/app.cdx.json': '{"licences":["MIT"]}' }, 'vendors'],
   F09: [rows('ai-systems', row('ai-systems', { evalResults: undefined })), 'ai-systems'],
   F10: [rows('datasets', row('datasets', { removal: undefined })), 'datasets'],
   F11: [rows('accessibility-claims', row('accessibility-claims', { level: 'AAA' })), 'accessibility-tests'],
@@ -57,10 +67,14 @@ const CASES = {
   F40: [{ 'docs/plans/site.json': null }, 'enterprise-risks'],
   F41: [statement({ about: 'F41', validUntil: '2026-12-01' }), 'attestations'],
 };
-const broken = (id) => (id === 'attestations' ? { '.emberdoor/ims/attestations.json': BROKEN } : id === 'change-impact' ? { 'docs/changes/change-impact-2.json': BROKEN } : { [file(id)]: BROKEN });
+const UNREADABLE = {
+  requirement: { 'docs/quality/requirement-2.json': BROKEN }, adr: { 'docs/adr/0001-one-database.md': null, 'docs/adr/0001-shop.md': null, 'docs/adr': 'a file, not a folder' }, build: { '.emberdoor/blackboard': 'a file, not a folder' },
+  'pull-requests': { '.emberdoor/exports/pull-requests.json': BROKEN }, releases: { '.emberdoor/exports/releases.json': BROKEN },
+};
+const broken = (id) => UNREADABLE[id] ?? (id === 'attestations' ? { '.emberdoor/ims/attestations.json': BROKEN } : id === 'change-impact' ? { 'docs/changes/change-impact-2.json': BROKEN } : { [file(id)]: BROKEN });
 
-test('the table has the flows F09 to F41, each with a case below', () => {
-  assert.deepEqual(FLOWS.map((r) => r.id), Array.from({ length: 33 }, (_, i) => `F${String(i + 9).padStart(2, '0')}`));
+test('the table has the flows F01 to F41, each with a case below', () => {
+  assert.deepEqual(FLOWS.map((r) => r.id), Array.from({ length: 41 }, (_, i) => `F${String(i + 1).padStart(2, '0')}`));
   assert.deepEqual(Object.keys(CASES), FLOWS.map((r) => r.id));
 });
 
@@ -98,10 +112,93 @@ test('a register with no rows and the reason is "nothing happened", not a pass a
 });
 
 test('a row of the table that names a control no pack holds ends with 1', () => {
-  const table = path.join(folder({ 'f.json': JSON.stringify({ rows: [{ ...FLOWS[1], controls: ['std-gone-1'] }] }) }, { git: false }), 'f.json');
+  const table = path.join(folder({ 'f.json': JSON.stringify({ rows: [{ ...FLOWS.find((r) => r.id === 'F10'), controls: ['std-gone-1'] }] }) }, { git: false }), 'f.json');
   const r = checkFlows(company(), '--flows', table, '--flow', 'F10');
   assert.equal(r.status, 1, r.stdout + r.stderr);
   assert.match(r.stdout, /no installed pack holds the control std-gone-1/);
+});
+
+/* ------------------------------------------------------------------ M73 */
+
+test('F03: only the approval of another person before the merge counts, and a list that may be cut is asked about', () => {
+  const of = (...all) => flow('F03', { '.emberdoor/exports/pull-requests.json': JSON.stringify(all) });
+  const review = (more) => [{ author: { login: 'bruno' }, state: 'APPROVED', submittedAt: '2026-12-02T09:00:00Z', ...more }];
+  for (const more of [{ author: { login: 'ada' } }, { state: 'COMMENTED' }, { submittedAt: '2026-12-03T09:00:00Z' }]) {
+    const r = of(pull(7, { reviews: review(more) }));
+    assert.equal(r.exit, 1, JSON.stringify(more));
+    assert.match(r.text, /without the approval of another person: #7/);
+    assert.doesNotMatch(r.text, /\bada\b|bruno/);
+  }
+  assert.equal(of(pull(7, { reviews: undefined })).exit, 2);
+  assert.equal(of(...Array.from({ length: 30 }, (_, i) => pull(i + 1))).state, 'undetermined');
+  assert.equal(of(pull(7, { mergedAt: '2024-12-02T10:00:00Z' })).state, 'no-occurrence');
+  assert.equal(flow('F03', { '.emberdoor/exports/pull-requests.json': null }).exit, 1);
+});
+
+test('F04: a check that ran and could not measure is a question, not a result', () => {
+  const id = 'docs/checks/codeql.json';
+  assert.equal(flow('F04', { [id]: flowRecords()[id].replace('"status":"pass","exitCode":0', '"status":"could-not-measure","exitCode":2') }).state, 'undetermined');
+});
+
+test('F06: an action that names no authorisation is a question, and a broken ledger could not be measured', () => {
+  const file = '.emberdoor/audit/actions.jsonl';
+  assert.equal(flow('F06', { [file]: flowRecords()[file].replace('"ADR-0001"', 'null') }).state, 'undetermined');
+  assert.equal(flow('F06', { [file]: null }).state, 'undetermined');
+  assert.equal(flow('F06', { [file]: 'not json\n' }).exit, 2);
+});
+
+test('F05: each thing that a release lacks is named with its tag', () => {
+  const of = (more) => flow('F05', { '.emberdoor/exports/releases.json': JSON.stringify([release(more)]) }).text;
+  assert.match(of({ assets: [{ name: 'app.intoto.jsonl' }] }), /without a software bill of materials: v1\.2\.0/);
+  assert.match(of({ assets: [{ name: 'app.cdx.json' }] }), /where it was built/);
+  assert.match(of({ body: '' }), /without notes/);
+  assert.match(flow('F05', { '.github/rulesets/ruleset-tags.json': null }).text, /protects the tags/);
+  assert.match(flow('F05', { 'SECURITY.md': 'Write to us.\n' }).text, /for how long/);
+});
+
+test('F07 and F08: without the plugin that keeps the other part, that part is a question and the flow is never complete', () => {
+  const less = folder({}, { git: false });
+  for (const name of fs.readdirSync(pluginsDir()).filter((n) => !['emberdoor-security', 'emberdoor-procurement'].includes(n))) fs.cpSync(path.join(pluginsDir(), name), path.join(less, name), { recursive: true });
+  for (const id of ['F07', 'F08']) {
+    const r = checkFlows(company(), '--flow', id, '--json', '--plugins-dir', less);
+    assert.deepEqual([r.status, json(r).results[0].state], [0, 'undetermined'], id);
+    assert.match(json(r).results[0].ask.join(), /No enabled plugin records/);
+  }
+});
+
+test('F08: a list of parts older than the change of the dependencies is a gap', () => {
+  const root = company();
+  fs.writeFileSync(path.join(root, 'package-lock.json'), '{"lockfileVersion":3,"packages":{"a":{}}}');
+  const when = { ...process.env, GIT_AUTHOR_DATE: '2026-12-28T10:00:00Z', GIT_COMMITTER_DATE: '2026-12-28T10:00:00Z' };
+  assert.equal(spawnSync('git', ['-C', root, '-c', 'user.name=E', '-c', 'user.email=e@example.com', '-c', 'commit.gpgsign=false', 'commit', '-qam', 'More'], { env: when }).status, 0);
+  const r = checkFlows(root, '--flow', 'F08');
+  assert.equal(r.status, 1);
+  assert.match(r.stdout, /changed on 2026-12-28, and docs\/sbom\/app\.cdx\.json is older/);
+});
+
+function index(root, ...more) {
+  const r = spawnSync(process.execPath, [path.join(PLUGIN, 'scripts', 'evidence-index.mjs'), '--root', root, '--plugins-dir', pluginsDir(), '--period', '2026-01-01..2026-12-31', '--json', ...more], { encoding: 'utf8', timeout: 60_000 });
+  return { exit: r.status, text: r.stdout + r.stderr, ...(r.stdout ? json(r) : {}) };
+}
+
+test('the evidence index lists every pull request merged in the period for each control of F03, with its approval', () => {
+  const inside = Array.from({ length: 12 }, (_, i) => pull(i + 1));
+  const root = company({ '.emberdoor/exports/pull-requests.json': JSON.stringify([...inside, pull(99, { mergedAt: '2025-12-31T10:00:00Z' })]) });
+  const all = index(root);
+  assert.equal(all.exit, 0, all.text);
+  const dated = new Set(all.controls.flatMap((c) => c.items).filter((i) => /^\d{4}-\d{2}-\d{2}$/.test(i.on)).map((i) => i.flow));
+  for (const { id } of FLOWS.filter((r) => r.domain === 'sdlc')) assert.ok(dated.has(id), `${id} has a dated record`);
+  for (const control of FLOWS.find((r) => r.id === 'F03').controls) {
+    const items = all.controls.find((c) => c.control === control).items.filter((i) => i.flow === 'F03');
+    assert.equal(items.length, inside.length, control);
+    assert.ok(items.every((i) => i.approvedOn === '2026-12-02' && i.on === '2026-12-02'));
+  }
+  assert.doesNotMatch(all.text, /bruno|"ada"/);
+  const alone = company({ '.emberdoor/exports/pull-requests.json': JSON.stringify([pull(1, { reviews: [] })]) });
+  assert.equal(index(alone, '--control', 'std-ssdf-1-1-ps-1-1-code-access').exit, 1);
+  assert.equal(index(company({ '.emberdoor/exports/pull-requests.json': BROKEN })).exit, 2);
+  assert.equal(index(folder()).exit, 2, 'no record at all');
+  assert.equal(index(root, '--control', 'gone').exit, 2);
 });
 
 /* ------------------------------------------------------------------ M74 */

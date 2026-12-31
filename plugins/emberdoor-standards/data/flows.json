@@ -1,7 +1,247 @@
 {
   "register": "flows",
-  "about": "What leaves which record, for the controls of our packs. A row names control ids and catalogue ids only, never the text of a standard. F01 to F08 are not here yet: they belong to milestone M73.",
+  "about": "What leaves which record, for the controls of our packs. A row names control ids and catalogue ids only, never the text of a standard.",
   "rows": [
+    {
+      "id": "F01",
+      "domain": "sdlc",
+      "area": "Software",
+      "flow": "Requirements",
+      "trigger": "A requirement is written",
+      "mechanism": "emberdoor-pmo:write-requirements",
+      "owner": "product and engineering",
+      "repoObservable": "full",
+      "records": [
+        {
+          "artefact": [
+            "requirement.v1"
+          ]
+        }
+      ],
+      "rules": [
+        "nfr-has-a-number"
+      ],
+      "controls": [
+        "std-iso25010-2023-nfr-target",
+        "std-iso25010-2023-coverage",
+        "std-iso15288-2023-needs",
+        "std-iso9001-2026-requirements"
+      ],
+      "standards": [
+        "iso-25010",
+        "iso-29148",
+        "iso-9001"
+      ],
+      "milestone": "M73"
+    },
+    {
+      "id": "F02",
+      "domain": "sdlc",
+      "area": "Software",
+      "flow": "Design decisions",
+      "trigger": "A decision about the design is taken",
+      "mechanism": "emberdoor-dev:write-adr",
+      "owner": "engineering",
+      "repoObservable": "full",
+      "records": [
+        {
+          "trace": "decisions"
+        }
+      ],
+      "controls": [
+        "std-iso15288-2023-decisions"
+      ],
+      "standards": [
+        "iso-12207",
+        "iso-15288",
+        "iso-27001",
+        "iso-42010"
+      ],
+      "milestone": "M73"
+    },
+    {
+      "id": "F03",
+      "domain": "sdlc",
+      "area": "Software",
+      "flow": "Pull requests",
+      "trigger": "A change is proposed",
+      "mechanism": "review and rules of the forge, saved as an export",
+      "owner": "engineering",
+      "repoObservable": "full",
+      "records": [
+        {
+          "trace": "pull-requests"
+        }
+      ],
+      "controls": [
+        "gbl-iso27001-a8-25-sdlc",
+        "std-iso27001-2022-a8-4-source",
+        "std-ssdf-1-1-ps-1-1-code-access",
+        "std-soc2-2017-cc8-change"
+      ],
+      "standards": [
+        "aicpa-soc2",
+        "iso-27001",
+        "iso-9001",
+        "nist-ssdf"
+      ],
+      "milestone": "M73"
+    },
+    {
+      "id": "F04",
+      "domain": "sdlc",
+      "area": "Software",
+      "flow": "Checks of a build",
+      "trigger": "The continuous integration runs",
+      "mechanism": "the check runner of emberdoor-core",
+      "owner": "engineering",
+      "repoObservable": "full",
+      "records": [
+        {
+          "trace": "build-checks"
+        }
+      ],
+      "controls": [
+        "std-iso29119-2021-records",
+        "std-ssdf-1-1-pw-8-2-tests",
+        "std-ssdf-1-1-pw-4-4-updates",
+        "std-asvs-5-0-0-13-3-1-secrets"
+      ],
+      "standards": [
+        "iso-29119-2",
+        "iso-29119-3",
+        "iso-29119-4",
+        "nist-ssdf",
+        "owasp-asvs",
+        "owasp-top10"
+      ],
+      "milestone": "M73"
+    },
+    {
+      "id": "F05",
+      "domain": "sdlc",
+      "area": "Software",
+      "flow": "Releases",
+      "trigger": "A version is published",
+      "mechanism": "emberdoor-oss:version-bump and the release workflow, saved as an export",
+      "owner": "release manager",
+      "repoObservable": "full",
+      "records": [
+        {
+          "trace": "releases"
+        }
+      ],
+      "controls": [
+        "gbl-sbom-generate",
+        "gbl-sbom-retain",
+        "gbl-supplychain-provenance",
+        "eu-cra-essential-requirements",
+        "std-ssdf-1-1-ps-3-2-provenance",
+        "std-iso9001-2026-release"
+      ],
+      "standards": [
+        "cyclonedx",
+        "eu-cra",
+        "iso-5962",
+        "nist-ssdf",
+        "slsa"
+      ],
+      "milestone": "M73"
+    },
+    {
+      "id": "F06",
+      "domain": "sdlc",
+      "area": "Software",
+      "flow": "Changes to production",
+      "trigger": "A change goes to production",
+      "mechanism": "change-impact.v1, the ledger of actions and the plan",
+      "owner": "engineering and operations",
+      "repoObservable": "partial",
+      "records": [
+        {
+          "artefact": [
+            "change-impact.v1"
+          ]
+        },
+        {
+          "trace": "way-back"
+        }
+      ],
+      "controls": [
+        "gbl-iso27001-a8-31-envsep",
+        "std-soc2-2017-cc8-change",
+        "std-iso20000-1-2018-change",
+        "std-iso12207-2026-configuration"
+      ],
+      "standards": [
+        "aicpa-soc2",
+        "iso-20000-1",
+        "iso-27001"
+      ],
+      "milestone": "M73"
+    },
+    {
+      "id": "F07",
+      "domain": "sdlc",
+      "area": "Software",
+      "flow": "Incidents",
+      "trigger": "Something goes wrong in production",
+      "mechanism": "emberdoor-quality:postmortem and the registers of emberdoor-security",
+      "owner": "reliability and security",
+      "repoObservable": "partial",
+      "records": [
+        {
+          "trace": "incidents"
+        }
+      ],
+      "controls": [
+        "gbl-iso27001-a5-24-incident",
+        "eu-nis2-incident-reporting",
+        "std-iso27035-2023-lessons",
+        "std-iso20000-1-2018-incidents"
+      ],
+      "standards": [
+        "eu-gdpr",
+        "eu-nis2",
+        "iso-20000-1",
+        "iso-27035-1",
+        "iso-27035-2",
+        "iso-27035-3"
+      ],
+      "milestone": "M73"
+    },
+    {
+      "id": "F08",
+      "domain": "sdlc",
+      "area": "Software",
+      "flow": "Dependencies",
+      "trigger": "A dependency or a component of a supplier is added",
+      "mechanism": "emberdoor-dev:supply-chain-guardian and emberdoor-legal:licence-audit",
+      "owner": "engineering and procurement",
+      "repoObservable": "full",
+      "records": [
+        {
+          "trace": "dependencies"
+        }
+      ],
+      "controls": [
+        "gbl-licence-inventory-notice",
+        "gbl-iso27001-a5-19-suppliers",
+        "std-ssdf-1-1-pw-4-1-components",
+        "std-asvs-5-0-0-15-1-2-inventory",
+        "eu-cra-vulnerability-handling"
+      ],
+      "standards": [
+        "eu-cra",
+        "iso-18974",
+        "iso-27036-1",
+        "iso-27036-2",
+        "iso-27036-3",
+        "iso-5230",
+        "nist-ssdf"
+      ],
+      "milestone": "M73"
+    },
     {
       "id": "F09",
       "domain": "product",

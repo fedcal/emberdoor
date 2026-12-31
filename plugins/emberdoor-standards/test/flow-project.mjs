@@ -43,6 +43,26 @@ const sha256 = crypto.createHash('sha256').update(HASHED).digest('hex');
 /** The files that a row points at, so that they exist. */
 const pointed = (value) => (typeof value === 'string' && /^[\w.-]+(\/[\w.-]+)+\.\w+$/.test(value) ? [value] : value && typeof value === 'object' ? Object.values(value).flatMap(pointed) : []);
 
+const check = (checkId) => JSON.stringify({ schema: 'check-result.v1', producedBy: 'example', checkId, plugin: 'example', kind: 'script', target: 'scripts/x.mjs', status: 'pass', exitCode: 0, reason: null, evidence: [], startedAt: '2026-12-01T10:00:00Z', finishedAt: '2026-12-01T10:01:00Z', durationMs: 60000, tool: { name: 'example', version: '1.0.0' } });
+export const pull = (number, more = {}) => ({ number, url: `https://example.com/pull/${number}`, author: { login: 'ada' }, mergedAt: '2026-12-02T10:00:00Z', reviews: [{ author: { login: 'bruno' }, state: 'APPROVED', submittedAt: '2026-12-02T09:00:00Z' }], ...more });
+export const release = (more = {}) => ({ tag_name: 'v1.2.0', published_at: '2026-12-05T10:00:00Z', draft: false, body: 'What is new', assets: [{ name: 'app.cdx.json' }, { name: 'app.intoto.jsonl' }], ...more });
+const ruleset = (target) => JSON.stringify({ name: target, target, enforcement: 'active', rules: [{ type: 'deletion' }] });
+/** What the work on code left: F01 to F08. */
+const CODE = {
+  'docs/quality/fast.json': JSON.stringify({ schema: 'requirement.v1', producedBy: 'example', id: 'REQ-1', kind: 'non-functional', title: 'Pages answer fast', priority: 'must', acceptanceCriteria: [{ given: 'a normal day', when: 'a page is asked for', then: '95% of the answers take less than 300 ms' }] }),
+  '.emberdoor/audit/actions.jsonl': `${JSON.stringify({ ts: '2026-12-02T11:00:00Z', agent: 'main', class: 'irreversible', tool: 'Bash', outcome: 'ok', authorisedBy: 'ADR-0001' })}\n`,
+  'docs/adr/0001-shop.md': '# 0001. The shop\n\n- **Date:** 2026-09-01\n\n## Fitness function\n\nA test opens the shop.\n',
+  'docs/adr/0001-one-database.md': '# 0001. One database\n\n- **Date:** 2026-10-01\n\n## Fitness function\n\nA test counts the connections.\n',
+  '.emberdoor/exports/pull-requests.json': JSON.stringify([pull(1), pull(2)]),
+  '.emberdoor/exports/releases.json': JSON.stringify([release()]),
+  '.github/CODEOWNERS': '* @example/team\n', '.github/rulesets/ruleset-main.json': ruleset('branch'), '.github/rulesets/ruleset-tags.json': ruleset('tag'),
+  'SECURITY.md': 'Each version is supported for 12 months.\n',
+  ...Object.fromEntries(['unit-tests', 'codeql', 'dependency-audit', 'secret-scan'].map((id) => [`docs/checks/${id}.json`, check(id)])),
+  'docs/postmortems/inc-1.md': '# What we learnt\n',
+  'package-lock.json': '{"lockfileVersion":3,"packages":{}}', 'docs/sbom/app.cdx.json': '{"bomFormat":"CycloneDX","specVersion":"1.7"}',
+  'docs/reviews/licences.json': JSON.stringify({ schema: 'review.v1', producedBy: 'example', target: 'app', dimension: 'licence', verdict: 'pass', findings: [], summary: 'Looked at.' }),
+};
+
 const REVIEW = '.emberdoor/ims/management-reviews/2026-11-20.md';
 const EXAMPLES = {
   'ai-systems': {}, datasets: {}, 'accessibility-tests': {}, 'accessibility-claims': {}, 'personal-data-uses': {}, 'app-releases': {},
@@ -52,6 +72,7 @@ const EXAMPLES = {
   'obligation-controls': { controls: ['gbl-iso27001-a5-24-incident'] },
   obligations: { department: 'emberdoor-tax', obligation: 'File the yearly return', source: { title: 'Example page', url: 'https://example.com/filing', checkedOn: '2026-12-24' } },
   processes: { runbook: '.emberdoor/runbooks/invoices.md' },
+  incidents: { state: 'closed', closedAt: '2026-12-24T10:00:00Z', closedBy: 'Ada Example', review: 'docs/postmortems/inc-1.md' }, 'incident-notices': {},
   contracts: { obligations: undefined },
   services: { restoreProcedure: '.emberdoor/runbooks/invoices.md' },
   'test-authorisations': { document: { path: 'docs/security/permission.pdf', sha256 }, validFrom: '2026-12-10T08:00:00Z', validTo: '2027-01-15T17:00:00Z', signedOn: '2026-12-01' },
@@ -68,13 +89,14 @@ export function flowRecords() {
   return {
     ...base,
     ...files,
+    ...CODE,
     ...Object.assign({}, ...kept.map(([id, all]) => rows(id, ...all))),
     'docs/security/permission.pdf': HASHED,
     'exports/repo-accounts.csv': 'login,owner,last_used\nada,Ada Example,2026-12-10\n',
     'docs/support/q4.csv': 'answer;score\n1;5\n2;4,5\n3;4\n4;2\n5;\n',
     'docs/holidays.txt': '# covers: 2026-2027\n2026-12-08 Holiday\n2026-12-25 Christmas\n',
     'docs/changes/price.json': JSON.stringify({ schema: 'change-impact.v1', producedBy: 'Ada Example', id: 'price-1', change: { event: 'pricing-change', summary: 'New price' }, departments: [{ department: 'sales', artefacts: [{ path: 'docs/prices.md' }] }] }),
-    'docs/plans/site.json': JSON.stringify({ schema: 'plan.v1', producedBy: 'Ada Example', goal: 'A new site', waves: [{ id: 'w1', tasks: [{ id: 't1', description: 'Draw the pages', agent: 'design' }], gate: {} }] }),
+    'docs/plans/site.json': JSON.stringify({ schema: 'plan.v1', producedBy: 'Ada Example', goal: 'A new site', rollback: 'Put the old site back.', waves: [{ id: 'w1', tasks: [{ id: 't1', description: 'Draw the pages', agent: 'design' }], gate: {} }] }),
     '.emberdoor/runbooks/invoices.md': '---\ntitle: Invoices\nowner: Ada Example\nlastVerified: 2026-11-30\n---\n\nSteps.\n',
     '.emberdoor/ims/objectives.json': null,
     '.emberdoor/ims/attestations.json': register('attestations', ['F33', 'F36', 'F41'].map((about) => ({ ...read(path.join(PLUGIN, 'ims', 'attestations.json')).example[0], id: `att-${about}`, about }))),
