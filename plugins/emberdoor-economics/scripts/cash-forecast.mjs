@@ -62,7 +62,7 @@ function main() {
   const weeks = weeksWanted(root);
   if (weeks.error) return stop(weeks.error);
   if (!Number.isInteger(weeks.value) || weeks.value < 1 || weeks.value > MAX_WEEKS) return stop(`how many weeks ahead do you want to see, from 1 to ${MAX_WEEKS}? (--weeks, or finance.treasury.horizonWeeks in .emberdoor/config.json)`);
-  const opening = readOpening(root, got.value.bank, got.value.start, decimalsOf(got.value));
+  const opening = readOpening(root, got.value.bank, got.value.start, decimalsOf(got.value), got.value.currency);
   if (opening.error) return stop(opening.error);
 
   const { forecast, notes } = buildForecast(got.value, opening, weeks.value);
