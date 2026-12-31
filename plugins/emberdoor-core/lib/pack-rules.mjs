@@ -77,6 +77,14 @@ export function predicateFacts(pred) {
   return ['allOf', 'anyOf', 'noneOf'].flatMap((k) => (Array.isArray(pred[k]) ? pred[k] : []));
 }
 
+/** True when the condition cannot hold unless some adopts.* fact is true. Naming one in anyOf beside another fact, or in noneOf, is not enough. */
+function needsAdoption(pred) {
+  if (!pred || typeof pred !== 'object' || pred.always === true) return false;
+  const adopted = (f) => String(f).startsWith('adopts.');
+  const listed = (k) => (Array.isArray(pred[k]) ? pred[k] : []);
+  return listed('allOf').some(adopted) || (listed('anyOf').length > 0 && listed('anyOf').every(adopted));
+}
+
 export function factKnown(fact, format = 'pack.v1') {
   const [ns, name, ...rest] = String(fact).split('.');
   if (rest.length) return false;
@@ -180,9 +188,8 @@ function v2Problems(doc, id) {
   if (header.parent && header.parent === header.id) out.push({ level: 'error', message: 'a pack cannot be its own parent' });
   predicateProblems(header.appliesWhen, 'pack', 'pack.v2', out);
   if (header.kind === 'standard') {
-    const facts = predicateFacts(header.appliesWhen);
-    if (!header.appliesWhen || header.appliesWhen.always === true || !facts.some((f) => f.startsWith('adopts.'))) {
-      out.push({ level: 'error', message: 'a standard pack applies by adoption: pack.appliesWhen must name an adopts.* fact and never use always' });
+    if (!needsAdoption(header.appliesWhen)) {
+      out.push({ level: 'error', message: 'a standard pack applies by adoption: pack.appliesWhen must need an adopts.* fact, in allOf or as every fact of anyOf, and never use always' });
     }
   }
   const seen = new Set();
