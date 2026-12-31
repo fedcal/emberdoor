@@ -74,7 +74,15 @@ Read the two or three best ones, and their callers. For each, one of four answer
 3. **Write new code**, because it differs in something that matters: name what.
 4. **Replace it**, if it is wrong for its present callers too. That is a change of its own.
 
-This advises and does not block. The person who writes the code decides.
+**The default is to refactor, not to copy.** When what you are about to write repeats something, name the place and
+propose the change in a sentence that somebody can carry out: "call `prettyDay` (src/ui/labels.js:2) from the new page",
+"give `prettyDay` a locale, its three callers accept it", "extract the rounding of both into `roundMoney`".
+
+- It is in the scope of the task: refactor it in the same task, with the tests of every place that changes.
+- It is not: write your code, and record a follow-up (an issue, a task) with both places. Do not widen the task on your own.
+- They look alike and change for different reasons: leave them apart, and say why (Step 4).
+
+This stops nobody. It blocks only where a project asks for it (Step 5).
 
 ## Step 3 — Copies that already exist
 
@@ -87,7 +95,7 @@ same, or the same with other names or values. Generated, vendored and fixture fi
 counted. Exit 0 none, 1 found, 2 none found but some code was not read, or no file was long enough to
 compare. Style sheets match only when the rules are the very same.
 
-A copy is a question and not a defect. Take it to Step 4.
+A copy with one reason to change is refactored. Whether it has one is the question of Step 4.
 
 ## Step 4 — Share, or leave apart
 
@@ -96,7 +104,8 @@ A copy is a question and not a defect. Take it to Step 4.
 1. The copies change for the same reason. Check it: `git log --oneline -- <file>` for each place, and look
    for changes that were made twice.
 2. They are used in at least three places, **or** they are one decision that must never differ (a tax
-   rule, a permission check, a date format in a contract).
+   rule, a permission check, a date format in a contract), **or** one of them is not written yet: for new code the
+   second use is enough (`"newCode": true` in the case below).
 3. The shared thing has a name in the words of the domain. `netPrice` is a name. `handleData`, `utils` and
    `processItems` say that no shared idea was found.
 
@@ -138,6 +147,8 @@ Put this in the hand-over or the pull request when a component, a helper or a to
 ```text
 Looked for: format date; formatDate(value: Date): string
 Found: src/ui/labels.js:2 prettyDay — not used: always Italian, this page follows the reader's language
+Found: src/orders.js:9 roundTotal — refactored: both now call roundMoney in src/money.js
+Found: src/old/table.js:4 sortRows — not used: outside this task; follow-up: issue #412
 Not searched: 3 Ruby files
 ```
 
@@ -147,13 +158,14 @@ With no candidates, write `Found: nothing`, and keep the other two lines. Then c
 node "${CLAUDE_SKILL_DIR}/scripts/check-reuse-note.mjs" --note handover.md --base main
 ```
 
-It searches for each new component, function and token of the change. Exit 1 names a candidate that the note leaves out or
-gives without a reason. It advises; a project that wants it to stop a merge puts it in its own CI.
+It searches for each new component, function and token of the change. Exit 1 names a candidate that the note leaves out,
+with the refactor to do, or an answer with no reason, or a refactor put off with no follow-up. It stops nothing by itself:
+a project that wants it to stop a merge puts it in its own CI.
 
 ## Exit criteria
 
 1. The search ran with words and with a signature, and its exit code was read.
-2. Every candidate that was opened has a reason for being used or not.
+2. Every candidate that was opened was reused or refactored, or has a reason and, when the work was put off, a follow-up.
 3. Languages that were not searched are named.
 4. A decision to extract names the reason to change, the uses and the domain name.
 5. A decision to wait names what would change it.

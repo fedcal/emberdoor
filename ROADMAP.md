@@ -112,7 +112,7 @@ and alerts, colour coding, glassmorphism, mobile first, reusable code and advanc
 asked that the existing assets be strengthened (D121). Seven milestones, M145 to M151, hold them (§5.20),
 all inside `emberdoor-dev`; the 81 requirements are in
 [`docs/requirements/design-and-craft.md`](docs/requirements/design-and-craft.md). What the planner assumed
-is in questions Q180 to Q185. Ids M137 to M144 and revisions 2j to 2m are used or reserved by other
+is in questions Q180 to Q185; Q183 and Q185 were answered on 2026-12-31. Ids M137 to M144 and revisions 2j to 2m are used or reserved by other
 branches of the same day.
 
 **Revision 2o, 2026-12-24: from the tracker to production, on the user's own platforms.** The maintainer asked
@@ -10109,7 +10109,7 @@ glassmorphism was in no asset and no line of this file) to **every recipe listed
 
 **Scope.** The `apply-visual-style` skill; the glassmorphism recipe with `check-glass.mjs`, which measures
 text over the darkest and lightest background a translucent surface can meet; then the styles that have
-a real use (Q185), each with the same parts.
+a real use, layered elevation and dark first (Q185, closed on 2026-12-31), each with the same parts.
 
 **What the user configures:** the backgrounds a surface can meet; the contrast required; whether the product offers its own reduced-transparency setting.
 
@@ -10174,7 +10174,7 @@ of M107 when they exist; a duplicate detector that also finds copies with rename
 for extracting and for waiting; the interface of a shared component; the path from a folder to a
 published package.
 
-**What the user configures:** the folders that hold shared code; the paths left out; the length under which a copy is not reported; whether the search advises or blocks (it advises until Q183 is answered).
+**What the user configures:** the folders that hold shared code; the paths left out; the length under which a copy is not reported; whether the check of the note stops a merge: it does only where a project puts it in its own CI (Q183, closed on 2026-12-31: always try to refactor, avoiding duplicated code).
 
 **Exit criteria:**
 
@@ -12605,9 +12605,7 @@ are questions, and neither is the other. Always write the letter.
 | Q180 | In what order do M145 to M151 start, and do they start now? M148 started with D130, M149 and M150 with D148 as the coordinator applies it; the question is open for the other four | M145 to M151, §5.14.1 | Now: M145, M147 and the defects of M151, which are partly built; then M146, M148, M149, M150 |
 | Q181 | Two state colours count as separate at a distance of 0.08 in OKLab, for typical and simulated vision. No standard sets a number. Is this default right? | M145 | 0.08: common red and green pairs measure about 0.05 for simulated deutan vision; a project can change it |
 | Q182 | Does "palettes for logos" mean colour variants of an existing logo, or also the design of a logo? | M146 | Variants of an existing logo; Emberdoor draws none |
-| Q183 | When new code duplicates something that exists, does Emberdoor advise or block? | M149 | Advise; block only where a project asks for it |
 | Q184 | Do palettes, styles and patterns need role agents of their own, or are skills enough? | M145, M147, M150 | Skills; an agent only when requests are seen to reach nobody, because a name in a stable plugin is frozen |
-| Q185 | Which styles after glassmorphism do you use in real projects? | M147 | Layered elevation and dark-first; the others wait for a named use |
 
 *Raised by revision 2j: adopting an existing repository.* Each view below names a default that a
 setting or a later release can change.
@@ -12697,6 +12695,13 @@ study was read) and none is a decision. Open since revision 2o and needed **befo
 | Q213 | When do games start? | D148, as the coordinator applies it | Now, with M184 only; its row in the stack data waits for M94 |
 | Q200 | Which of the three proposals is the logo? | D153 | The second, "La soglia". Each file made from it is approved on its own |
 | Q201 | D25 puts the public launch after 10 interviews and 5 followed installations. The post of D146 comes before them. Is it the launch? `fact-0024` asks for a recorded decision to change that | D154 | No: it is an invitation to try. D25 and `fact-0024` do not change |
+
+**Closed on 2026-12-31** (questions of revision 2n):
+
+| # | Question, as it was asked | Closed by | Answer |
+|---|---|---|---|
+| Q183 | When new code duplicates something that exists, does Emberdoor advise or block? | the maintainer, 2026-12-31, relayed by the coordinator | **Always try to refactor, avoiding duplicated code.** The place to reuse is named and the refactor is proposed concretely: call what exists, extend it, or extract the common part. It is carried through in the same task when it is within its scope, and recorded as a follow-up otherwise. It does not block, except where a project asks for it (M149) |
+| Q185 | Which styles after glassmorphism do you use in real projects? | the maintainer, 2026-12-31, relayed by the coordinator | **Layered elevation and dark first.** Both are recipes like glassmorphism, with limits and contrast measured; the other candidates stay refused, with the reason (M147) |
 
 ### 7.3 Research unknowns carried forward
 

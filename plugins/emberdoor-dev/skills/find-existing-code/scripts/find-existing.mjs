@@ -178,6 +178,7 @@ function describe(r, sources, blind) {
   const lines = [r.candidates.length ? `${r.total} possible matches for: ${asked}` : `${none}: ${asked}`];
   for (const c of r.candidates) lines.push(`  ${c.file}:${c.line}  ${c.name}${c.params ? `(${c.params.slice(0, 80)})` : ''}${c.shared ? '  [shared]' : ''}${c.test ? '  [test]' : ''}\n      its name appears ${c.uses} more times, in ${c.usedIn} files; ${c.why.join('; ')}`);
   if (r.total > r.candidates.length) lines.push(`  and ${r.total - r.candidates.length} weaker ones (--top)`);
+  if (r.candidates.length) lines.push('Reuse before writing: call it, extend it, or extract the part that both need, in the same task when it is in its scope.');
   if (r.notRead.length) {
     lines.push(`NOT READ: these words also stand in code whose form was not recognised. Open it (${r.notRead.length}):`);
     for (const p of r.notRead.slice(0, PLACES_SHOWN)) lines.push(`  ${p.file}:${p.line}  ${p.name}`);

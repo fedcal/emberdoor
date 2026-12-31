@@ -1,9 +1,9 @@
 ---
 title: Guardare prima di scrivere codice nuovo
-description: Trova che cosa fa già il lavoro nel tuo repository, trova le copie con i nomi cambiati e decidi se condividerle.
+description: Trova che cosa fa già il lavoro nel tuo repository, trova le copie con i nomi cambiati e fai refactor invece di copiare.
 sidebar:
   order: 4
-last_reviewed: "2026-12-24"
+last_reviewed: "2026-12-31"
 ---
 
 Usa questa pagina prima di scrivere una funzione di supporto, un componente o un design token, e quando la
@@ -27,6 +27,7 @@ candidati migliori. La ricerca stampa questo:
       its name appears 3 more times, in 1 files; "pretty" in its name (for "format"); "day" in its name (for "date")
   src/orders.js:2  row(o)
       its name appears 0 more times, in 0 files; "pretty" in its body (for "format"); "day" in its body (for "date")
+Reuse before writing: call it, extend it, or extract the part that both need, in the same task when it is in its scope.
 Read 3 files (3 .js).
 Looked at 3 functions, types, named values and design tokens.
 ```
@@ -53,15 +54,41 @@ Riporta i tratti di almeno 80 token, circa otto righe, che sono uguali, anche qu
 stati cambiati. I file generati, quelli di terze parti e i dati di prova sono esclusi e contati. I fogli
 di stile coincidono solo quando le regole sono identiche.
 
-## Decidi
+## Fai refactor, o spiega perché no
 
-Condividi le copie solo se è vero tutto questo:
+Quando il codice nuovo ripete qualcosa che esiste, la skill propone un refactor. Indica il punto e uno di tre modi:
+
+- **Chiamare** ciò che esiste.
+- **Estenderlo**, se la modifica va bene a tutti quelli che lo usano.
+- **Estrarre** la parte uguale e chiamarla da entrambi i punti.
+
+Se il lavoro rientra nella tua attività, si fa in quella stessa attività. Altrimenti si annota come lavoro successivo,
+con entrambi i punti. Non viene bloccato nulla.
+
+A volte è giusto tenere separati due pezzi che si somigliano. Condividili se è vero tutto questo:
 
 1. Cambiano per lo stesso motivo.
-2. Sono usate in tre punti, oppure sono una sola decisione che non deve mai differire, come una regola fiscale.
+2. Uno dei due non è ancora scritto, oppure sono usati in tre punti, oppure sono una sola decisione che non deve mai
+   differire, come una regola fiscale.
 3. La parte condivisa ha un nome nelle parole del tuo dominio.
 
-Altrimenti lasciale separate e scrivi che cosa ti farebbe cambiare idea. La skill consiglia e non blocca.
+Altrimenti lasciali separati e scrivi che cosa ti farebbe cambiare idea.
+
+## Lascia una nota e controllala
+
+Metti le risposte nella tua pull request. Le parole prima dei due punti restano in inglese, perché il controllo le cerca:
+
+```text title="note.md"
+Looked for: format date; round a total
+Found: src/ui/labels.js:2 prettyDay, not used: always Italian, this page follows the reader's language
+Found: src/orders.js:9 roundTotal, refactored: both now call roundMoney in src/money.js
+Found: src/old/table.js:4 sortRows, not used: outside this task; follow-up: issue #412
+```
+
+Chiedi a Claude Code di controllarla con `check-reuse-note.mjs`. Il controllo confronta la nota con la tua modifica. Segnala un
+candidato che la nota non nomina, una risposta senza motivo e un refactor rimandato senza dire dove è annotato.
+
+Da solo non ferma nulla. Per fermare un merge, eseguilo nella tua CI: quando trova qualcosa esce con 1.
 
 ## Che cosa non fa
 

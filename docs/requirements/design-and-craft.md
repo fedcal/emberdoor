@@ -29,16 +29,17 @@ The maintainer, 2026-12-17, relayed by the coordinator:
 
 ## What is an assumption, and whose
 
-None of these was said by the maintainer. Each is a question in `ROADMAP.md` §7.2.
+None of these was said by the maintainer when it was written. Each is a question in `ROADMAP.md` §7.2; two were answered on
+2026-12-31, and the row says how.
 
 | Assumption | Whose | Question |
 |---|---|---|
 | The order: colour, then styles and the existing assets, then mobile, reuse and patterns | planner | Q180 |
 | Two state colours are "separate" at a distance of 0.08 or more. No standard sets a value; the default is Emberdoor's own and a project can change it | planner | Q181 |
 | "Palettes for logos" means colour variants of a logo that exists. Emberdoor does not draw a logo | planner | Q182 |
-| The check before writing new code advises; it does not block | planner | Q183 |
+| When new code repeats something that exists, always try to refactor: carried through in the same task when it is within its scope, recorded as a follow-up otherwise. It does not block, except where a project asks for it | maintainer, 2026-12-31 | Q183, closed |
 | Skills first, no new role agent until one is shown to be needed, because a name in a stable plugin is frozen (D95) | planner | Q184 |
-| Which styles after glassmorphism have a real use | planner | Q185 |
+| The styles after glassmorphism that have a real use are layered elevation and dark first | maintainer, 2026-12-31 | Q185, closed |
 
 ## Words used here
 
@@ -497,7 +498,8 @@ Priority: should · Milestone: M149 · State: planned
 
 As a reviewer, I want the search to be visible.
 
-- **Given** a change that adds a component, a utility or a token, **when** it is handed over, **then** it names the candidates found and why each was not used. Whether this advises or blocks is Q183; it advises until that is answered.
+- **Given** a change that adds a component, a utility or a token, **when** it is handed over, **then** it names the candidates found and why each was not used.
+- **Given** new code that repeats something that exists, **when** it is found, **then** the place to reuse is named and the refactor is proposed concretely (call, extend or extract). It is carried through in the same task when it is within its scope, and recorded as a follow-up otherwise. It does not block, except where a project asks for it (Q183).
 
 ## M150: choosing a software pattern
 

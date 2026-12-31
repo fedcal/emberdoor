@@ -6,6 +6,8 @@
 //
 // case.json: { "name": "netPrice", "copies": ["src/cart.js:12", "src/invoice.js:40"], "sameReason": true,
 //   "because": "both follow the tax rule", "oneDecision": true, "flags": [], "deployables": 1, "repositories": 1 }
+// `newCode: true` when one of the copies is about to be written: the second use is then enough, because not writing a copy
+// costs less than joining two later.
 // `flags` are the switches of a piece that is shared already: [{ "name": "forInvoice", "callers": ["invoice"] }].
 // `sameReason` is a person's reading. With a git history the script adds how often the copies changed together, which
 // supports the reading or speaks against it, and never replaces it.
@@ -44,10 +46,10 @@ export function judgeSharing(c) {
   else if (!text(c.because)) missing.push('Why do you say so? One sentence in "because".');
   if (missing.length) return { answer: 'ask', reasons: missing, changes: null };
   if (!c.sameReason) return { answer: 'leave', reasons: [`they look alike and change for different reasons: ${c.because}`], changes: 'The first time the same change has to be made in both.' };
-  if (copies.length < PLACES && c.oneDecision !== true) return { answer: 'leave', reasons: [`${copies.length} places, and it is not one decision that must never differ`], changes: 'A third place that uses it, or a rule that says that they must agree.' };
+  if (copies.length < PLACES && c.oneDecision !== true && c.newCode !== true) return { answer: 'leave', reasons: [`${copies.length} places, and it is not one decision that must never differ`], changes: 'A third place that uses it, or a rule that says that they must agree.' };
   if (!isDomainName(c.name)) return { answer: 'leave', reasons: [`"${c.name ?? ''}" says no idea of the domain, so nobody will know what belongs in it`], changes: 'A name in the words of the people who use the product.' };
   const step = stepFor(c);
-  return { answer: 'extract', reasons: [c.because, c.oneDecision ? 'it is one decision that must never differ' : `${copies.length} places use it`, `it has a name: ${c.name}`], changes: null, step: `Next step: ${STEPS[step]}.` };
+  return { answer: 'extract', reasons: [c.because, c.oneDecision ? 'it is one decision that must never differ' : copies.length < PLACES ? 'new code would be the second copy' : `${copies.length} places use it`, `it has a name: ${c.name}`], changes: null, step: `Next step: ${STEPS[step]}.` };
 }
 
 /** How often two or more of the files changed in one commit, or null with no history. */
