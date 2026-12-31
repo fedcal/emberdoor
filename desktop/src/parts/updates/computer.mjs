@@ -33,7 +33,8 @@ export function updateCommands(ready, { openPage, showFile, now = () => performa
   const state = async () => {
     const { updater, config } = await ready();
     const [feed, downloads] = [config.feedBase, config.downloadBase].map((address) => new URL(address).hostname);
-    return { ...updater.state(), asks: { feed, downloads } };
+    // A build that downloads nothing names no place a file would come from.
+    return { ...updater.state(), asks: config.install === 'notice' ? { feed } : { feed, downloads } };
   };
   return {
     'updates.read': state,

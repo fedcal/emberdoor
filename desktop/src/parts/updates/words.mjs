@@ -3,6 +3,7 @@ export default {
   en: {
     'updates.title': 'Updates',
     'updates.what-is-sent': 'When it looks for a new version, this app asks {feed} and, to download, {downloads}. GitHub sees your internet address, the time, that this is {app}, and which file is asked for. The app sends no identifier, no data about you or your projects, and no statistics.',
+    'updates.what-is-asked': 'When it looks for a new version, this app asks {feed} for a signed list of versions, and nothing else: it downloads no update. The site that answers sees your internet address, the time, that this is {app}, and which file is asked for. The app sends no identifier, no data about you or your projects, and no statistics.',
     'updates.installed': 'Installed version: {version}',
     'updates.automatic': 'Look for updates by itself',
     'updates.automatic.yes': 'Yes, at start and every four hours',
@@ -59,6 +60,7 @@ export default {
   it: {
     'updates.title': 'Aggiornamenti',
     'updates.what-is-sent': 'Quando cerca una nuova versione, l’app chiede a {feed} e, per scaricare, a {downloads}. GitHub vede il tuo indirizzo internet, l’ora, che si tratta di {app} e quale file viene chiesto. L’app non invia identificativi, dati su di te o sui tuoi progetti, né statistiche.',
+    'updates.what-is-asked': 'Quando cerca una nuova versione, l’app chiede a {feed} un elenco firmato delle versioni, e nient’altro: non scarica alcun aggiornamento. Il sito che risponde vede il tuo indirizzo internet, l’ora, che si tratta di {app} e quale file viene chiesto. L’app non invia identificativi, dati su di te o sui tuoi progetti, né statistiche.',
     'updates.installed': 'Versione installata: {version}',
     'updates.automatic': 'Cerca gli aggiornamenti da sola',
     'updates.automatic.yes': 'Sì, all’avvio e ogni quattro ore',

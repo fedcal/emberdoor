@@ -29,6 +29,12 @@ const IN_THE_WINDOW = new Set(['form-places', 'next-step', 'when'].map((name) =>
 /** The switches of a package are the committed ones, whatever a developer chose for a run of the sources. */
 const committedIn = (app) => readSwitches(JSON.parse(readFileSync(path.join(app, 'src', 'data', 'switches.json'), 'utf8')));
 export const COMMITTED = committedIn(APP);
+/** The code that fetches and installs an update goes only into a build marked to install its own: a preview does not hold it. */
+const FETCHING = new Set(['downloads', 'squirrel'].map((name) => `/src/computer/update/${name}.mjs`));
+export function keptOut(file, app = APP) {
+  const mark = path.join(app, 'src', 'data', 'build.json');
+  return FETCHING.has(file) && !(existsSync(mark) && JSON.parse(readFileSync(mark, 'utf8')).install === 'auto');
+}
 /** By the name alone: no hidden file, and no kind of file that the app does not read. A name without an ending is a folder. */
 export const shippedWith = (on, ids) => (file) => !isLeftOut(file, on, ids) && SHIPPED.test(file) && !IN_THE_WINDOW.has(file) && !/\/\./.test(file) && (!file.startsWith('/src/') || /^(?:|\.mjs|\.cjs|\.json)$/.test(path.posix.extname(file)));
 export const isShipped = shippedWith(COMMITTED, idsOf(SWITCHED));
@@ -172,7 +178,7 @@ async function build() {
     dir: APP, out: path.join(APP, 'out'), overwrite: true, asar: true, prune: true, quiet: true,
     platform: TARGET.platform, arch: TARGET.arch, name: manifest.productName, executableName: manifest.productName,
     appBundleId: APP_IDENTITY.id, appCopyright: COPYRIGHT, electronVersion: manifest.devDependencies.electron,
-    icon: systemIcon(TARGET.platform), ignore: (file) => !isShipped(file),
+    icon: systemIcon(TARGET.platform), ignore: (file) => !isShipped(file) || keptOut(file),
     afterCopy: [async ({ buildPath }) => {
       await slimDown(path.join(buildPath, 'src'));
       await emptyLists(path.join(buildPath, 'src'), COMMITTED);

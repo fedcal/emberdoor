@@ -1,10 +1,11 @@
 /** The updater as a part of the app: its commands, its texts, what it keeps, the organisation's file and the Mac feed. */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
+import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { keptOut } from '../../scripts/package.mjs';
 import { squirrelFeed } from '../../src/computer/update/squirrel.mjs';
 import { createBucket, organisationFile, organisationForbids, replaceable } from '../../src/computer/update/system.mjs';
 import { allowHosts } from '../../src/computer/update/transport.mjs';
@@ -143,7 +144,9 @@ test('the Mac feed names the verified file on this disk', () => {
 
 test('what is shipped points at this repository over https, and its keys can be read', async () => {
   const config = readUpdateConfig(fileURLToPath(new URL('../../src/', import.meta.url)));
-  const allow = allowHosts(config.hosts);
+  // What is shipped downloads nothing: the list is all it reaches. The other two addresses are for the page a person opens and for a build that installs.
+  assert.deepEqual([config.install, config.hosts], ['notice', [new URL(config.feedBase).hostname]]);
+  const allow = allowHosts([new URL(config.feedBase).hostname, 'github.com']);
   for (const address of [config.feedBase, config.downloadBase, config.page]) assert.ok(allow(address), address);
   assert.match(config.downloadBase, /github\.com\/fedcal\/emberdoor\/releases\/download\/$/);
   assert.doesNotThrow(() => createVerify(config.keys));
@@ -158,4 +161,19 @@ test('there is a text for every reason the page can be given', async () => {
   const phases = [...code.matchAll(/phase: '([a-z]+)'|\? '(ready)' : '(downloaded)'/g)].flatMap((m) => m.slice(1).filter(Boolean)).filter((phase) => !['off', 'failed', 'blocked'].includes(phase)).map((phase) => `phase.${phase}`);
   assert.ok(failures.length > 8 && off.length === 5 && refused.length === 3 && phases.length > 6);
   for (const key of [...failures, ...off, ...refused, ...phases, 'blocked.read-only']) assert.ok(`updates.${key}` in TEXTS.en, key);
+});
+
+test('a build that only says that there is a newer version holds no code that could fetch one', async () => {
+  const app = await mkdtemp(path.join(os.tmpdir(), 'emberdoor-mark-'));
+  const files = ['/src/computer/update/downloads.mjs', '/src/computer/update/squirrel.mjs', '/src/computer/update/transport.mjs'];
+  const out = () => files.map((file) => keptOut(file, app));
+  assert.deepEqual(out(), [true, true, false], 'not marked at all');
+  await mkdir(path.join(app, 'src', 'data'), { recursive: true });
+  for (const [install, expected] of [['notice', [true, true, false]], ['auto', [false, false, false]]]) {
+    await writeFile(path.join(app, 'src', 'data', 'build.json'), JSON.stringify({ release: true, distribution: 'direct', install }));
+    assert.deepEqual(out(), expected, install);
+  }
+  await rm(app, { recursive: true, force: true });
+  // Loaded only on the way that downloads: a static import would not start without the files.
+  for (const file of ['computer/update/assemble.mjs', 'parts/updates/computer.mjs', 'main/main.mjs', 'core/update/updater.mjs']) assert.doesNotMatch(await source(file), /^import .*(?:downloads|squirrel)\.mjs/m, file);
 });
