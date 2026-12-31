@@ -516,7 +516,8 @@ Kind: functional · Priority: must · Milestone: M156 · Source: failure path "f
 
 - **Given** a rollback that fails or whose digest cannot be observed, **when** it ends, **then** the run fails, the release is `rollback-failed`, the environment is `halted`, and every promotion to it is refused. The run's title and summary give the digests observed and the runbook's path, so the chat app that shows the run shows them.
 - **Given** a halted environment, **when** a person starts the pipeline's `resume` job on the platform with a reason (it runs `emberdoor delivery observe <environment>` and the environment's `verify`), **then** the digests are observed first, and promotions are examined again only if they are wholly the ones of before or wholly the ones that were being deployed.
-- **Given** a failed run that the platform dates later than the clock here, **when** a promotion is examined, **then** the environment is halted all the same, and the difference is said.
+- **Given** a fact that the platform dates later than the clock here, **when** a promotion is examined, **then** a bad one (a failed test, run or deployment, a rejection) refuses, a good one is `could-not-measure`, no step is recorded with that date, and the difference is said.
+- **Given** a failed run that was started again under its own number, **when** a promotion is examined, **then** the environment is still halted (ADR-0009, R10).
 - **Given** a failed run that only the record still has, **when** a promotion is examined, **then** the environment is still halted and the check exits 2 with the name of the run (ADR-0009, R6).
 
 ### REQ-DELIV-047 · A release that cannot go back is said to be so

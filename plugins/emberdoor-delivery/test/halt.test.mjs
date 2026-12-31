@@ -1,6 +1,6 @@
 /** A halt ends only by a person who looked: not because the platform forgot the run, and not on a version nobody knows (REQ-DELIV-046). */
 import assert from 'node:assert/strict';
-import { after, afterEach, beforeEach, test } from 'node:test';
+import { after, afterEach, beforeEach, describe, test } from 'node:test';
 
 import { haltOf } from '../lib/environment-runs.mjs';
 import { nextRelease } from '../lib/release-rules.mjs';
@@ -78,6 +78,33 @@ test('a failed run that is later than the clock of this computer halts all the s
   const [exit, check] = await reasonAt(602);
   assert.deepEqual([exit, check.status], [1, 'fail']);
   assert.match(check.reason, /halted.*2 minute\(s\) later than the clock of this computer/);
-  const [, good] = await reasonAt(602, { ended: 'good', after: NEW });
-  assert.deepEqual([good.status, /set the clock/.test(good.reason)], ['pass', true]);
+});
+
+test('a resume that is later than the clock of this computer ends nothing yet', async () => {
+  c.upTo(145);
+  production(run(100), resume(602, OLD));
+  assert.deepEqual((await halted()).slice(0, 2), [1, 'fail']);
+  production(run(100), resume(599, OLD));
+  assert.equal((await halted())[1], 'pass');
+});
+
+describe('R10: a failed run that is started again keeps its number on some platforms, and the halt with it', () => {
+  const again = { 'it deployed nothing': { asked: null, before: NEW, after: null }, 'it went well': { ended: 'good', after: NEW }, 'it came back to the old version': { after: OLD } };
+  for (const [name, more] of Object.entries(again)) {
+    test(`${name}: still halted, and not measured until a person starts resume`, async () => {
+      c.upTo(145);
+      production(run(100));
+      await c.reconcile({ release: 'r-7' });
+      const second = { ...run(105, more), ref: run(100).ref };
+      production(second);
+      assert.deepEqual(await halted(), [2, 'could-not-measure', 'run/2100']);
+      production(second, resume(110, OLD));
+      assert.equal((await halted())[1], 'pass');
+    });
+  }
+  test('a platform that gives every attempt as a run of its own shows both, and the first one halts', async () => {
+    c.upTo(145);
+    production({ ...run(100), ref: 'run/2100/attempts/1' }, { ...run(105, { ended: 'good', after: NEW }), ref: 'run/2100/attempts/2' });
+    assert.deepEqual(await halted(), [1, 'fail', 'run/2100/attempts/1']);
+  });
 });

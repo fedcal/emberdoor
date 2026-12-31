@@ -19,18 +19,19 @@
  * A COPY IN THE RECORD MAY CLOSE, AND NEVER OPEN. A failed run that the platform no longer gives still halts the environment, and the
  * answer is then "not measured": somebody can have deleted that run, or somebody can have written the copy. A rehearsal, a deployment that
  * went well or the end of a halt that only the record has is as if it were not there. So when the platform has forgotten both a failed run
- * and the resume that ended it, a person starts `resume` once more.
+ * and the resume that ended it, a person starts `resume` once more. "The platform gives it" means that very run: the same reference, time,
+ * end and digests. An adapter gives every attempt of a run as a run of its own, with the attempt in `ref` (run/123/attempts/2).
  *
  * `past`: the question is what a step of the record rested on when it was written, and not whether something may be deployed now. Then the
  * copies stand in for the runs that the platform has forgotten, or no old step could be asked again. They never stand against a run that it
  * still gives. Nothing is deployed on that answer: `promote` asks for now, without `past`.
  */
 import { bytesOf, hashOf } from './advance.mjs';
+import { aheadOf, clockProblem, clockWords } from './clock.mjs';
 import { lastOf, problemIn, sameDigests } from './facts.mjs';
 import { componentsOf } from './deploy-job.mjs';
 
 const DAY = 86_400_000;
-const MINUTE = 60_000;
 const check = (id, status, reason = null, ref = null) => ({ id, status, reason, ref });
 
 /** Why the last deployment leaves the environment in a state that nobody can go on from, or null. */
@@ -46,7 +47,12 @@ function brokenBy(run) {
 /** A person started it on the platform, from the pipeline of the default branch, and the digests could be seen. */
 const resumes = (run) => run.job === 'resume' && run.ended === 'good' && run.onMain && Boolean(run.by) && Boolean(run.after?.length);
 
-const sameRun = (a, b) => a.ref === b.ref && a.job === b.job;
+const versionOf = (list) => list && JSON.stringify(list.map((d) => `${d.component} ${d.digest}`).sort());
+/**
+ * The very run, and not only its number: a run that is started again keeps its number on some platforms, and then the platform shows the
+ * last attempt where the failed one was. The copy of the failed one still halts (R10).
+ */
+const sameRun = (a, b) => ['ref', 'job', 'at', 'ended'].every((k) => a[k] === b[k]) && ['before', 'asked', 'after'].every((k) => versionOf(a[k]) === versionOf(b[k]));
 /** It ends a halt only when one version is there, whole: the one of before, or the one that was being deployed. */
 const looked = (run, halt) => resumes(run) && halt.versions.some((v) => v && sameDigests(run.after, v));
 
@@ -99,6 +105,8 @@ function rehearsalFor(input) {
   const good = lastOf(runs, (r) => !r.why);
   if (good) return check('rehearsal', 'pass', null, good.run.ref);
   if (unread) return check('rehearsal', 'could-not-measure', unread);
+  const late = past ? null : clockProblem(others.flatMap((e) => runsOf(e.id).filter((r) => r.job === 'rehearsal')), input.at);
+  if (late) return check('rehearsal', 'could-not-measure', late.reason, late.ref);
   const last = lastOf(runs);
   return check('rehearsal', 'fail', last ? `the last rehearsal of the way back does not count: ${last.why}` : 'the way back was never rehearsed', last?.run.ref ?? null);
 }
@@ -117,20 +125,18 @@ export function wayBack(input) {
   return { possible: true, rehearsal: run ? { at: run.at, ref: run.ref } : null, checks: [found] };
 }
 
-/** How far the platform's clock is ahead of the one that asks, in words, or an empty text. */
-function clockNote(runs, at) {
-  const ahead = Math.max(0, ...runs.map((r) => Date.parse(r.at) - Date.parse(at)));
-  return ahead > 0 ? `the platform shows a run that is ${ahead < MINUTE ? `${Math.ceil(ahead / 1000)} second(s)` : `${Math.ceil(ahead / MINUTE)} minute(s)`} later than the clock of this computer: set the clock` : '';
-}
-
-/** Asked for now, every run counts, whatever the clock here says: a clock that is behind must not hide a halt. Asked for the past, only what was there. */
+/**
+ * Asked for now, every run counts, whatever the clock here says: a clock that is behind must not hide a halt. Only a `resume` that is later
+ * than this clock ends nothing yet (lib/clock.mjs). Asked for the past, only what was there.
+ */
 function haltCheck({ to, environments, at, copies = [], past = false }) {
   const read = environments.get(to.id);
   if (!read?.runs) return check('not-halted', 'could-not-measure', read?.reason ?? `nobody read what happened in ${to.id}`);
-  const before = (list) => (past ? list.filter((r) => r.at <= at) : list);
-  const note = past ? '' : clockNote([...read.runs, ...copiesOf(copies, to.id)], at);
+  const before = (list) => list.filter((r) => r.at <= at || (!past && r.job !== 'resume'));
+  const [ahead] = past ? [] : aheadOf([...read.runs, ...copiesOf(copies, to.id)], at);
+  const note = ahead ? `the platform dates a run ${clockWords(ahead.at, at)}: set the clock` : '';
   const halt = haltOf(before(read.runs), before(copiesOf(copies, to.id)), { past });
-  if (halt?.onlyCopied) return check('not-halted', 'could-not-measure', `the record says that ${to.id} was halted: ${halt.reason}. The platform no longer gives that run, so nobody can say. A person looks at it and starts \`resume\` on the platform${note && `. Also, ${note}`}`, halt.ref);
+  if (halt?.onlyCopied) return check('not-halted', 'could-not-measure', `the record says that ${to.id} was halted: ${halt.reason}. The platform no longer gives that run as it was, so nobody can say. It was removed, or started again under its number. A person looks at it and starts \`resume\` on the platform${note && `. Also, ${note}`}`, halt.ref);
   return halt ? check('not-halted', 'fail', `${to.id} is halted: ${halt.reason}. A person looks at it and starts \`resume\` on the platform${note && `. Also, ${note}`}`, halt.ref) : check('not-halted', 'pass', note || null);
 }
 export const environmentChecks = (input) => (input.to ? [haltCheck(input), ...wayBack(input).checks] : []);

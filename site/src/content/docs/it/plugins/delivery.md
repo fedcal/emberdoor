@@ -300,7 +300,9 @@ L'esecuzione successiva aggiunge un passo che indica il fatto in ritardo, e rica
 **Quando le versioni sono diverse.** Il registro dice quale formato ha. Una versione di Emberdoor che ne trova uno più nuovo non legge nulla, termina con codice di uscita 2 e lo dice: aggiorna Emberdoor lì, oppure il commit che usa la tua pipeline. Non vuol dire che il registro è danneggiato.
 
 **Quando una distribuzione ha rotto un ambiente.** Lì non si distribuisce più nulla finché una persona non ha guardato e avvia `resume` sulla tua piattaforma. Conta solo se c'è una versione sola, intera: quella di prima, o quella che si stava distribuendo.
-Se la tua piattaforma ha eliminato l'esecuzione fallita, il registro la ricorda ancora: il codice di uscita è 2 e serve un nuovo `resume`.
+Se la tua piattaforma ha eliminato l'esecuzione fallita, o qualcuno l'ha riavviata con lo stesso numero, il registro la ricorda ancora: il codice di uscita è 2 e serve un nuovo `resume`.
+
+**Quando gli orologi sono diversi.** Un esito negativo che la tua piattaforma data dopo l'orologio del computer fa rifiutare la promozione. Uno positivo con una data simile non dimostra ancora nulla: il codice di uscita è 2 e la risposta dice quanto è grande la differenza.
 
 **Quando la nuova versione non dà prova di funzionare.** Dove il file della consegna dice `previous-digest`, solo un esito pulito del comando `verify` conserva la nuova versione. Ogni altra fine riporta la versione di prima: un codice di uscita diverso da 0, un limite di tempo, un comando interrotto, o un'esecuzione che qualcuno annulla durante la verifica.
 C'è un'eccezione: quando nessuno può dire che cosa gira lì, non si distribuisce più nulla e una persona deve guardare.

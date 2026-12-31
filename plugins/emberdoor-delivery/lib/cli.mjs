@@ -146,22 +146,24 @@ export async function run(args, { root, kernel, env = process.env, out = console
     }
     if (!json) errOut(EXPERIMENTAL);
   }
+  // Every answer of the cycle carries the mark, also a refusal and a crash.
+  const marked = command.always ? {} : { experimental: true };
   let report;
   try {
     const gone = command.anybody ? null : await takenOver({ root, kernel, env, http });
     if (gone) {
       const reason = command.coded ? say('taken-over', { detail: gone }) : gone;
-      out(json ? JSON.stringify({ command: name, format: 1, verdict: 'refused', exitCode: 1, reason }, null, 2) : `Refused: ${gone} (exit 1)`);
+      out(json ? JSON.stringify({ command: name, format: 1, verdict: 'refused', exitCode: 1, ...marked, reason }, null, 2) : `Refused: ${gone} (exit 1)`);
       return 1;
     }
     report = await command.run({ root, kernel, env, http, person, tell: json ? errOut : out, quiet: Boolean(json) }, options);
   } catch (err) {
     // A crash is never a finding: nothing was measured.
     const reason = say('unexpected-error', { detail: clean(err?.message ?? 'unknown', 300) });
-    if (json) out(JSON.stringify({ command: name, format: 1, verdict: 'could-not-measure', exitCode: 2, reason: command.coded ? reason : reason.text }, null, 2));
+    if (json) out(JSON.stringify({ command: name, format: 1, verdict: 'could-not-measure', exitCode: 2, ...marked, reason: command.coded ? reason : reason.text }, null, 2));
     else errOut(`emberdoor delivery ${name}: ${reason.text} (exit 2)`);
     return 2;
   }
-  out(json ? JSON.stringify(cleanDeep(command.always ? report : { ...report, experimental: true }), null, 2) : command.render(report, options, kernel));
+  out(json ? JSON.stringify(cleanDeep({ ...report, ...marked }), null, 2) : command.render(report, options, kernel));
   return report.exitCode;
 }

@@ -299,7 +299,9 @@ The next run adds one step that names the late fact, and computes the state agai
 **When versions differ.** The record says which format it has. A version of Emberdoor that meets a newer one reads nothing, ends with exit code 2 and says so: update Emberdoor there, or the commit that your pipeline uses. It does not mean that the record is damaged.
 
 **When a deployment broke an environment.** Nothing more is deployed there until a person has looked and starts `resume` on your platform. It counts only when one version is there, whole: the one of before, or the one that was being deployed.
-If your platform has deleted the failed run, the record still remembers it: the exit code is 2, and a new `resume` is needed.
+If your platform has deleted the failed run, or somebody started it again under the same number, the record still remembers it: the exit code is 2, and a new `resume` is needed.
+
+**When the clocks differ.** A bad result that your platform dates later than the clock of the computer refuses the promotion. A good one with such a date proves nothing yet: the exit code is 2, and the answer says how large the difference is.
 
 **When the new version does not prove itself.** Where the delivery file says `previous-digest`, only a clean pass of the `verify` command keeps the new version. Any other end brings the version of before back: an exit code other than 0, a limit of time, a stopped command, or a run that somebody cancels during the verification.
 There is one exception: when nobody can say what runs there, nothing is deployed again and a person has to look.

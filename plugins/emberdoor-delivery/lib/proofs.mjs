@@ -1,12 +1,13 @@
 /**
  * The real answers behind the two seams of the rules (lib/seams.mjs), for one run. Node standard library only.
  *
- *   createProofs({ git, root, kernel, main }) ->
+ *   createProofs({ git, root, kernel, main, fileOf, now }) ->
  *     read(kind, id, facts)     facts that this run read from the platforms; the rules see nothing else
  *     environment(id, answer)   what happened in one environment: { runs } or { reason }
  *     extra(tenant, to, at, ledger)     the checks that are about the environment and not about the release
  *     live(id, answer)          the facts of a release that ran in production before the one that is judged
  *     hotfix(ledger, tenant, release, at)   lib/hotfix.mjs for that release: does it skip development, and what does it owe?
+ *     clock(ledger, release)    the checks on what the platforms date later than `now`: lib/clock.mjs
  *     runsRead()                [{ environment, run }] that this run read
  *     seams(ledger)             { receipt, promotion, times } for the record as it is now
  *     candidates(ledger)        lib/candidate.mjs for the same record
@@ -16,6 +17,7 @@
  * lib/plan.mjs reads them first. An item that could not be read is null, and gives could-not-measure.
  */
 import { createCandidates } from './candidate.mjs';
+import { clockProblem } from './clock.mjs';
 import { createLook } from './contains.mjs';
 import { environmentChecks, wayBack } from './environment-runs.mjs';
 import { viewAt } from './facts.mjs';
@@ -28,7 +30,7 @@ const STATUS = { allowed: 'pass', refused: 'fail', 'could-not-measure': 'could-n
 /** The environments of development that a hotfix did not go through, for the step of the record. */
 const skippedBy = (tenant, { from }) => tenant.environments.filter((e) => e.role === 'development').map((e) => ({ ref: `release/${from}`, environment: e.id, status: 'hotfix' }));
 
-export function createProofs({ git, root, kernel, main, fileOf }) {
+export function createProofs({ git, root, kernel, main, fileOf, now }) {
   const tasks = new Map();
   const environments = new Map();
   const lives = new Map();
@@ -54,15 +56,25 @@ export function createProofs({ git, root, kernel, main, fileOf }) {
     return hotfixPart({ release, tasks: items, live, production, line: mainLine() ?? { commits: [], complete: false }, landed: landedOf(release), fresh, git, look });
   }
 
+  /** The items of a release, and the release that ran before it: what they say later than the clock here is not left out. */
+  function clock(ledger, release) {
+    const before = lives.get(liveAt(ledger.subjects.release, now, release.id))?.facts;
+    const found = [...release.items.map((id) => [`clock:${id}`, clockProblem(tasks.get(id), now)]), ['clock:running-release', before && clockProblem(before, now)]];
+    // A bad result of the running release does not refuse the next one, which may be its repair.
+    return found.filter(([, p]) => p).map(([id, p]) => ({ id, status: id === 'clock:running-release' ? 'could-not-measure' : p.status, reason: p.reason, ref: p.ref }));
+  }
+
   function seams(ledger) {
     const own = candidates(ledger);
     return {
-      times: () => [...[...(ledger.evidence?.values() ?? [])].map((e) => e.publishedAt), ...[...environments.values()].flatMap((e) => (e.runs ?? []).map((r) => r.at))],
+      // No step is written with a moment that has not come yet on the clock here.
+      times: () => [...[...(ledger.evidence?.values() ?? [])].map((e) => e.publishedAt), ...[...environments.values()].flatMap((e) => (e.runs ?? []).map((r) => r.at))].filter((t) => t <= now),
       receipt: (candidate, { at }) => own.receipt(candidate, at),
       promotion(release, role, { tenant, at, cutAt }) {
         const to = tenant.environments.find((e) => e.role === role) ?? null;
-        const path = hotfix(ledger, tenant, release, at, isNew(ledger, release));
-        const extra = [...path.checks, ...environmentChecks({ ...input(tenant, to, at, ledger), past: true })];
+        const fresh = isNew(ledger, release);
+        const path = hotfix(ledger, tenant, release, at, fresh);
+        const extra = [...(fresh ? clock(ledger, release) : []), ...path.checks, ...environmentChecks({ ...input(tenant, to, at, ledger), past: true })];
         const checks = judgeRelease({ tenant, to, name: role, release, tasks: tasksOf(release, at), candidates: own, at, cutAt, skipDevelopment: path.hotfix, extra });
         return { status: STATUS[verdictOf(checks)], reason: firstReason(checks), ref: `promotion/${release.id}`, ...(path.hotfix ? { skipped: skippedBy(tenant, path) } : {}) };
       },
@@ -70,7 +82,7 @@ export function createProofs({ git, root, kernel, main, fileOf }) {
   }
   return {
     live: (id, answer) => { lives.set(id, answer); },
-    hotfix,
+    hotfix, clock,
     environment: (id, answer) => { environments.set(id, answer); },
     extra: (tenant, to, at, ledger) => environmentChecks(input(tenant, to, at, ledger)),
     wayBack: (tenant, to, at, ledger) => wayBack(input(tenant, to, at, ledger)),

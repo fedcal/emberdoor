@@ -55,6 +55,7 @@ test('the worktree of the first person is refused, with who has the item now', a
     assert.equal(r.code, 1, args.join(' '));
     assert.match(r.out, /557058:bb/, args.join(' '));
   }
+  assert.equal(JSON.parse((await command(worktree, ['status', '--json'])).out).experimental, true, 'a refusal carries the mark too');
   assert.equal((await command(first, ['status'])).code, 0, 'the rest of their clone is their own');
   const again = await picks(first);
   assert.deepEqual([again.exitCode, /--as/.test(again.reason)], [1, true], 'picking it again does not take it back');

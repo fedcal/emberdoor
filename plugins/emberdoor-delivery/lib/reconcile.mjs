@@ -49,6 +49,7 @@ import { isSuccess } from './results.mjs';
 import { sentenceOf } from './messages.mjs';
 import { entryOf, fileOfRun } from './environment-runs.mjs';
 import { liveAt } from './hotfix.mjs';
+import { clockProblem } from './clock.mjs';
 import { publishable } from './publish.mjs';
 
 const PUSHES = 5;
@@ -102,7 +103,7 @@ function carriedByNobody(r, results, tenant) {
 }
 
 /** The facts of one subject, read once in a run, and refused unless they have the agreed shape. */
-function factReader(adapter, tenant) {
+function factReader(adapter, tenant, now) {
   const kept = new Map();
   const read = async (kind, id) => {
     const answer = await (kind === 'task' ? adapter.readTask(id) : adapter.readRelease(id));
@@ -112,6 +113,8 @@ function factReader(adapter, tenant) {
     const bad = problemIn(kind, answer.facts);
     if (bad) return { outcome: 'could-not-measure', reason: `the answer of the platform has not the expected shape at ${bad}` };
     if (answer.facts.id !== id) return { outcome: 'could-not-measure', reason: `the platform answered about another ${kind}` };
+    const clock = clockProblem(answer.facts, now);
+    if (clock) return { outcome: clock.status === 'fail' ? 'refused' : 'could-not-measure', reason: clock.reason, facts: answer.facts };
     // What the other platforms said still counts for a release that carries this task. The task itself changes no state.
     if (notRead.length) return { outcome: 'could-not-measure', reason: `${notRead.join(' and ')}: could-not-measure (${sentenceOf(answer.reason)})`, facts: answer.facts };
     if (kind === 'task' && answer.facts.project !== (tenant.tracker?.project ?? null)) {
@@ -165,7 +168,7 @@ function withItems(read, proofs, readEnvironments, ledgerNow) {
       }
     }
     const answer = await read(kind, id);
-    if (answer.outcome !== 'ok') return answer;
+    if (!answer.facts) return answer;
     proofs.read(kind, id, answer.facts);
     if (kind === 'release') await itemsOf(answer.facts);
     return answer;
@@ -384,12 +387,13 @@ export async function reconcile(ctx, given = {}) {
   const { tenant } = from;
   const opened = openAdapter('facts', tenant, ctx);
   if (!opened.adapter) return end(opened.status, sentenceOf(opened.reason), { tenant: tenant.tenant });
-  const proofs = createProofs({ git, root: ctx.root, kernel: ctx.kernel, main: () => record.mainLine(from.commit), fileOf: (commit) => tenantAt(commit) });
+  const proofs = createProofs({ git, root: ctx.root, kernel: ctx.kernel, now, main: () => record.mainLine(from.commit), fileOf: (commit) => tenantAt(commit) });
   let ledgerRead = EMPTY;
   const readAll = environmentReader(opened.adapter, proofs);
   const readEnvironments = () => readAll(tenant);
   if (ctx.inspect) await readEnvironments();
-  const readFacts = ctx.seams && !ctx.inspect ? factReader(opened.adapter, tenant) : withItems(factReader(opened.adapter, tenant), proofs, readEnvironments, () => ledgerRead);
+  const facts = factReader(opened.adapter, tenant, now);
+  const readFacts = ctx.seams && !ctx.inspect ? facts : withItems(facts, proofs, readEnvironments, () => ledgerRead);
   const first = record.refresh(now);
   const run = opened.adapter.runRef?.(ctx.env) ?? null;
   const actor = { kind: 'engine', ...(run ? { run } : {}), tenantFileCommit: from.commit };

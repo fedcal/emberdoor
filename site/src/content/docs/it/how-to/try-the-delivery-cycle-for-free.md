@@ -1,6 +1,6 @@
 ---
 title: Provare il ciclo di consegna con i piani gratuiti
-description: Passo per passo, senza scrivere codice e senza pagare, guarda che cosa fanno davvero GitHub, Jira e Slack in una consegna, e che cosa ne sa leggere Emberdoor.
+description: Passo per passo, senza scrivere codice, con i piani gratuiti delle tre piattaforme, guarda che cosa fanno davvero GitHub, Jira e Slack in una consegna, e che cosa ne sa leggere Emberdoor.
 sidebar:
   order: 6.1
 last_reviewed: "2026-12-31"
@@ -12,11 +12,13 @@ Il ciclo di consegna è sperimentale: mai provato su piattaforme reali. Con ques
 
 Crei un repository di prova, una board di prova e una chat di prova, e guardi che cosa fa ogni piattaforma. Non serve saper programmare. Ogni passo dice che cosa dimostra. Quasi tutto dimostra qualcosa sulle piattaforme, e non ancora su Emberdoor.
 
-**Costo: nulla,** se scegli ogni volta il piano gratuito e non dai una carta di pagamento. Se una pagina chiede una carta, o offre la prova di un piano a pagamento, fermati e torna indietro.
+**Costo su GitHub, Jira e Slack: nulla,** se scegli ogni volta il piano gratuito e non dai una carta di pagamento. Se una pagina chiede una carta, o offre la prova di un piano a pagamento, fermati e torna indietro.
+
+**Claude Code è un caso a parte.** Serve per il passo 4, perché Emberdoor si installa da lì, e richiede un proprio account. Leggi prima [quali account accetta](https://code.claude.com/docs/en/setup#authenticate): questa guida non dice quanto costano. Gli altri passi funzionano senza.
 
 ## Prima di iniziare
 
-Servono un computer con [Emberdoor installato](/it/start/installation/), il plugin [`emberdoor-delivery`](/it/plugins/delivery/) abilitato, e un indirizzo e-mail. Tre parole tornano spesso:
+Servono un computer e un indirizzo e-mail. Per il passo 4 servono anche Claude Code e Node.js, nelle versioni indicate nella [pagina di installazione](/it/start/installation/). Tre parole tornano spesso:
 
 - un **repository** è una cartella che GitHub conserva per te;
 - un **ambiente** è un posto dove gira un'applicazione. Qui è solo un nome;
@@ -55,7 +57,17 @@ A Emberdoor serve un solo token, per GitHub, che può soltanto leggere. Non ne s
 
 ## 4. Confrontare Emberdoor con la pagina di GitHub
 
-1. In una cartella vuota del computer crea una cartella chiamata `.emberdoor`, e dentro un file chiamato `delivery.json` con questo testo. Metti il tuo nome di GitHub al posto di `YOUR-NAME`:
+1. Installa Emberdoor. Avvia Claude Code e scrivi queste righe una alla volta, come nella [pagina di installazione](/it/start/installation/):
+
+```text
+/plugin marketplace add fedcal/emberdoor
+/plugin install emberdoor-core@emberdoor
+/plugin install emberdoor-delivery@emberdoor
+/plugin enable emberdoor-delivery@emberdoor
+/reload-plugins
+```
+
+2. In una cartella vuota del computer crea una cartella chiamata `.emberdoor`, e dentro un file chiamato `delivery.json` con questo testo. Metti il tuo nome di GitHub al posto di `YOUR-NAME`:
 
 ```json title=".emberdoor/delivery.json"
 {
@@ -86,15 +98,15 @@ A Emberdoor serve un solo token, per GitHub, che può soltanto leggere. Non ne s
 
 `FORGE_READ_TOKEN` resta così com'è: è il nome di una variabile, non il token.
 
-2. Apri un terminale in quella cartella (su Windows, Git Bash). Scrivi la prima riga, premi Invio, incolla il token e premi di nuovo Invio. Mentre incolli non appare nulla: è giusto così. Poi scrivi le altre due righe.
+3. Apri un terminale in quella cartella (su Windows, Git Bash), non in Claude Code. Scrivi la prima riga, premi Invio, incolla il token e premi di nuovo Invio. Mentre incolli non appare nulla: è giusto così. Poi scrivi le altre due righe.
 
 ```bash
 read -rs FORGE_READ_TOKEN
 export FORGE_READ_TOKEN
-emberdoor delivery check --online
+node ~/.claude/plugins/marketplaces/emberdoor/plugins/emberdoor-core/bin/emberdoor.mjs delivery check --online
 ```
 
-3. Cerca la riga `approval:production`. Dovrebbe dire `enforced`, indicare il numero del tuo account e dire `tags that may deploy to "production": v*`. Confrontala con la pagina del passo 2.
+4. Cerca la riga `approval:production`. Dovrebbe dire `enforced`, indicare il numero del tuo account e dire `tags that may deploy to "production": v*`. Confrontala con la pagina del passo 2.
 
 Il comando termina con codice di uscita 1, perché il file non contiene i comandi e le altre parti di un vero progetto. Qui è previsto. La variabile sparisce quando chiudi il terminale.
 
@@ -169,7 +181,7 @@ Fallo in quest'ordine, così nulla conserva un accesso che hai dimenticato.
 3. **Slack.** Se lo spazio di lavoro è nato per questa prova, il proprietario può [eliminarlo](https://slack.com/help/articles/204067366-Delete-a-Slack-workspace). Non si può tornare indietro. In uno spazio che avevi già, scrivi `/github unsubscribe YOUR-NAME/delivery-trial workflows`.
 4. **Jira.** [Disattiva l'abbonamento](https://support.atlassian.com/subscriptions-and-billing/docs/cancel-a-subscription/). La pagina di Atlassian dice quando vengono eliminati i dati.
 5. **Repository.** Per ultimo: **Settings**, **Danger Zone**, **Delete this repository** ([pagina di GitHub](https://docs.github.com/en/repositories/creating-and-managing-repositories/deleting-a-repository)). Alcuni repository eliminati si possono ripristinare per 90 giorni, quindi non considerarlo cancellato subito.
-6. Elimina la cartella sul computer.
+6. Elimina la cartella sul computer. Per togliere il plugin, apri `/plugin` in Claude Code.
 
 ## Che cosa non dimostra questa prova
 

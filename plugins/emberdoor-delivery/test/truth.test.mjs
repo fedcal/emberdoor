@@ -267,4 +267,7 @@ test('a crash is never a finding: exit 2, in text and in JSON, and the message i
     assert.ok(!lines[0].includes('\u001b') && !lines[0].includes('\\u001b'));
     if (args.length === 2) assert.deepEqual([JSON.parse(lines[0]).verdict, JSON.parse(lines[0]).reason.code], ['could-not-measure', 'unexpected-error']);
   }
+  const lines = [];
+  await run(['status', '--json'], { root: project(tenant()), kernel: broken, env: {}, out: (s) => lines.push(s), errOut: () => {} });
+  assert.deepEqual([JSON.parse(lines[0]).verdict, JSON.parse(lines[0]).experimental], ['could-not-measure', true], 'the mark is there in a crash too');
 });

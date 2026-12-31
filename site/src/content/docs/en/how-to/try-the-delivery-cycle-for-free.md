@@ -1,6 +1,6 @@
 ---
 title: Try the delivery cycle on free plans
-description: Step by step, with no code to write and nothing to pay, see what GitHub, Jira and Slack really do in a delivery, and what Emberdoor can read of it.
+description: Step by step, with no code to write, on the free plans of the three platforms, see what GitHub, Jira and Slack really do in a delivery, and what Emberdoor can read of it.
 sidebar:
   order: 6.1
 last_reviewed: "2026-12-31"
@@ -12,11 +12,13 @@ The delivery cycle is experimental: never tried on real platforms. This trial is
 
 You make one test repository, one test board and one test chat, and look at what each platform does. You do not need to program. Each step says what it proves. Most of it proves something about the platforms and not yet about Emberdoor.
 
-**Cost: nothing,** if you choose the free plan each time and give no payment card. If a page asks for a card, or offers a trial of a paid plan, stop and go back.
+**Cost on GitHub, Jira and Slack: nothing,** if you choose the free plan each time and give no payment card. If a page asks for a card, or offers a trial of a paid plan, stop and go back.
+
+**Claude Code is apart.** Step 4 needs it, because Emberdoor installs through it, and it needs an account of its own. Read [which accounts it accepts](https://code.claude.com/docs/en/setup#authenticate) first: this guide says nothing about what they cost. The other steps work without it.
 
 ## Before you begin
 
-You need a computer with [Emberdoor installed](/en/start/installation/), the plugin [`emberdoor-delivery`](/en/plugins/delivery/) enabled, and an e-mail address. Three words come back often:
+You need a computer and an e-mail address. For step 4 you also need Claude Code and Node.js, in the versions that [the installation page](/en/start/installation/#requirements) names. Three words come back often:
 
 - a **repository** is a folder that GitHub keeps for you;
 - an **environment** is a place where an application runs. Here it is only a name;
@@ -55,7 +57,17 @@ Emberdoor needs one token, for GitHub, that can only read. It needs none for Jir
 
 ## 4. Compare Emberdoor with GitHub's page
 
-1. In an empty folder on your computer, make a folder called `.emberdoor`, and in it a file called `delivery.json` with this text. Put your GitHub name in place of `YOUR-NAME`:
+1. Install Emberdoor. Start Claude Code and type these lines one at a time, as on [the installation page](/en/start/installation/):
+
+```text
+/plugin marketplace add fedcal/emberdoor
+/plugin install emberdoor-core@emberdoor
+/plugin install emberdoor-delivery@emberdoor
+/plugin enable emberdoor-delivery@emberdoor
+/reload-plugins
+```
+
+2. In an empty folder on your computer, make a folder called `.emberdoor`, and in it a file called `delivery.json` with this text. Put your GitHub name in place of `YOUR-NAME`:
 
 ```json title=".emberdoor/delivery.json"
 {
@@ -86,15 +98,15 @@ Emberdoor needs one token, for GitHub, that can only read. It needs none for Jir
 
 `FORGE_READ_TOKEN` stays as it is: it is the name of a variable, not the token.
 
-2. Open a terminal in that folder (on Windows, Git Bash). Write the first line, press Enter, paste the token, and press Enter again. Nothing appears while you paste: that is right. Then write the other two lines.
+3. Open a terminal in that folder (on Windows, Git Bash), and not in Claude Code. Write the first line, press Enter, paste the token, and press Enter again. Nothing appears while you paste: that is right. Then write the other two lines.
 
 ```bash
 read -rs FORGE_READ_TOKEN
 export FORGE_READ_TOKEN
-emberdoor delivery check --online
+node ~/.claude/plugins/marketplaces/emberdoor/plugins/emberdoor-core/bin/emberdoor.mjs delivery check --online
 ```
 
-3. Look for the line `approval:production`. It should say `enforced`, name your account number, and say `tags that may deploy to "production": v*`. Compare it with the page of step 2.
+4. Look for the line `approval:production`. It should say `enforced`, name your account number, and say `tags that may deploy to "production": v*`. Compare it with the page of step 2.
 
 The command ends with exit code 1, because the file leaves out the commands and the other parts of a real project. That is expected here. The variable is gone when you close the terminal.
 
@@ -169,7 +181,7 @@ Do it in this order, so that nothing keeps an access that you forgot.
 3. **Slack.** If the workspace was made for this trial, its owner can [delete it](https://slack.com/help/articles/204067366-Delete-a-Slack-workspace). This cannot be undone. In a workspace that you already had, write `/github unsubscribe YOUR-NAME/delivery-trial workflows`.
 4. **Jira.** [Deactivate the subscription](https://support.atlassian.com/subscriptions-and-billing/docs/cancel-a-subscription/). Atlassian's page says when the data is deleted.
 5. **Repository.** Last: **Settings**, **Danger Zone**, **Delete this repository** ([GitHub's page](https://docs.github.com/en/repositories/creating-and-managing-repositories/deleting-a-repository)). Some deleted repositories can be restored for 90 days, so do not think of it as erased at once.
-6. Delete the folder on your computer.
+6. Delete the folder on your computer. To remove the plugin, open `/plugin` in Claude Code.
 
 ## What this trial does not prove
 

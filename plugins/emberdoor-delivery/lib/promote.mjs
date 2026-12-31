@@ -73,7 +73,7 @@ function judgedRelease({ tenant, proofs, now, ledger }, result, { name, commit, 
   const candidates = proofs.candidates(ledger);
   const same = commit && commit !== release.commit ? [{ id: 'asked-commit', status: 'fail', reason: 'the pipeline runs on another commit than the one of this release', ref: null }] : [];
   const path = proofs.hotfix(ledger, tenant, release, now);
-  const extra = [...path.checks, ...proofs.extra(tenant, to, now, ledger)];
+  const extra = [...proofs.clock(ledger, release), ...path.checks, ...proofs.extra(tenant, to, now, ledger)];
   const checks = [...same, ...judgeRelease({ tenant, to, name: clean(name), release, tasks, candidates, at: now, cutAt: cutAt(steps), skipDevelopment: path.hotfix, extra })];
   const found = verdictOf(checks);
   const approval = to?.role === 'production' ? approvalOf(release, to, state, tasks) : null;
