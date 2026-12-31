@@ -60,8 +60,8 @@ grep -rhoE "^\s*--[a-z0-9-]+" "$SRC" --include=*.scss --include=*.css | sort -u 
 
 `SRC` is the folder that holds the styles, `src` when you do not say. **Token adoption** is the share of
 declarations that take their value from a token, for colour, spacing, radius, shadow and motion. The script
-reads CSS, SCSS, Less, the styles of HTML, Vue, Svelte and Astro files, and styled templates and style
-objects in JavaScript and TypeScript. `--list colour` prints each value written in place with its line, and
+reads CSS, SCSS, Less, the styles of HTML, Vue, Svelte, Astro and server templates, and styled templates and style
+objects in JavaScript and TypeScript. In classes of Tailwind `p-[13px]` is written in place and `p-4` is a token. `--list colour` prints each value written in place with its line, and
 `--min colour=90,spacing=90,radius=80,motion=80` makes it a gate for CI: exit 1 under a limit, 2 when
 there was nothing to read. Record the five numbers. Those limits are the exit criteria; they only ever
 ratchet upward.

@@ -236,3 +236,31 @@ describe('each asset takes the figure from its tool', () => {
     assert.doesNotMatch(r.all, /MenuComponent/);
   });
 });
+
+describe('classes of Tailwind in the adoption measure', () => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'emberdoor-tailwind-'));
+  after(() => fs.rmSync(root, { recursive: true, force: true }));
+  let k = 0;
+  const measured = (files, ...args) => { const dir = path.join(root, `t${k += 1}`); for (const [f, text] of Object.entries(files)) { fs.mkdirSync(path.dirname(path.join(dir, f)), { recursive: true }); fs.writeFileSync(path.join(dir, f), text); } const r = spawnSync(process.execPath, [path.join(PLUGIN, 'skills/design-tokens/scripts/measure-adoption.mjs'), dir, ...args], { encoding: 'utf8' }); return { code: r.status, all: r.stdout + r.stderr }; };
+  test('a value in square brackets is written in place, with its line', () => {
+    const r = measured({ 'A.tsx': 'export const A = () => (\n  <p className="text-[#ff0000] hover:bg-[rgb(1,2,3)] p-[13px] -mt-[2px] rounded-[5px] duration-[250ms] w-[300px] text-[13px]" />\n);\n' }, '--list', 'spacing', '--min', 'colour=90');
+    assert.equal(r.code, 1, r.all);
+    assert.match(r.all, /colour +0% {2}\(0 with a token, 2 written in place\)/);
+    assert.match(r.all, /spacing +0% {2}\(0 with a token, 2 written in place\)/);
+    assert.match(r.all, /radius +0%.*\n.*\n?.*motion +0%/);
+    assert.match(r.all, /A\.tsx:2 {2}p-\[13px\]/);
+  });
+  test('in a project with Tailwind the classes of the theme count as tokens, and a variable in brackets too', () => {
+    const r = measured({ 'app.css': '@import "tailwindcss";\n', 'a.html': '<p class="p-4 gap-2 bg-brand-500 text-center text-[var(--ink)] m-[7px] rounded-md">x</p>\n' });
+    assert.match(r.all, /colour +100% {2}\(2 with a token/);
+    assert.match(r.all, /spacing +66\.6% {2}\(2 with a token, 1 written in place\)/);
+    assert.match(r.all, /Tailwind/);
+  });
+  test('the classes of another library are not taken for Tailwind', () => assert.match(measured({ 'a.html': '<p class="p-4 m-2">x</p><style>a { color: red }</style>\n' }).all, /spacing +nothing to measure/));
+  test('a template of a server is read, and an unread language is said', () => {
+    assert.match(measured({ 'a.php': '<p style="color: #ff0000" class="p-[3px]">x</p>\n' }).all, /colour +0%[\s\S]*spacing +0%/);
+    const r = measured({ 'a.css': 'a { color: red }\n', 'b.pug': 'p(style="color: red")\n' });
+    assert.equal(r.code, 2, r.all);
+    assert.match(r.all, /NOT READ {2}b\.pug/);
+  });
+});
