@@ -140,8 +140,8 @@ function appendForOwner(root, file, data) {
 }
 
 /** What to say of a notes file that git tracks, or null. */
-const trackedText = ({ state, name }) => (state !== 'tracked' ? null
-  : `${name} is tracked by git, so a commit can carry your private notes. In the project folder run \`git rm --cached -- ${name}\` and commit: the file stays on this computer. What was committed before stays in the history.`);
+const trackedText = ({ state, name, untrack }) => (state !== 'tracked' ? null
+  : `${name} is tracked by git, so a commit can carry your private notes. In the project folder run \`${untrack}\` and commit there: the file stays on this computer. What was committed before stays in the history.`);
 
 function note(root, args) {
   const text = args.join(' ').trim();

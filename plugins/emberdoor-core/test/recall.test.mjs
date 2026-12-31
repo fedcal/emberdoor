@@ -255,6 +255,31 @@ test('a note that git would carry is not written, and the command that stops it 
   assert.ok(!fs.readFileSync(file, 'utf8').includes('one more'));
 });
 
+test('a state folder that is a repository of its own and tracks the notes is noticed', () => {
+  const s = setup({ on: false });
+  const at = path.join(s.root, '.emberdoor');
+  const file = path.join(at, 'scratch', 'notes.jsonl');
+  const git = (cwd, ...args) => {
+    const r = spawnSync('git', ['-c', 'user.name=t', '-c', 'user.email=t@example.invalid', '-c', 'commit.gpgsign=false', ...args], { cwd, encoding: 'utf8' });
+    assert.equal(r.status, 0, r.stderr);
+    return r.stdout;
+  };
+  git(s.root, 'init', '-q');
+  git(at, 'init', '-q');
+  assert.equal(s.recall('note', 'the zebra idea').status, 0);
+  git(at, 'add', '-f', 'scratch/notes.jsonl');
+  git(at, 'commit', '-q', '-m', 'by mistake');
+  const before = fs.readFileSync(file, 'utf8');
+  const refused = s.recall('note', 'the private okapi');
+  assert.equal(refused.status, 1, refused.stdout);
+  assert.equal(fs.readFileSync(file, 'utf8'), before);
+  assert.match(s.recall('notes').stdout, /tracked by git/);
+  const [, command] = /run `git ([^`]+)`/.exec(refused.stdout);
+  git(s.root, ...command.split(' '));
+  assert.equal(git(at, 'ls-files'), '', 'the command it names is enough');
+  assert.equal(s.recall('note', 'the private okapi').status, 0);
+});
+
 test('where git cannot be asked, the answer does not say that git ignores the note', () => {
   const r = setup({ on: false }).recall('note', 'the zebra idea');
   assert.equal(r.status, 0);
