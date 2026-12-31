@@ -232,6 +232,15 @@ describe('claims', () => {
     assert.deepEqual(figuresIn('We are the number one tool. Trusted by Acme').map((c) => c.kind), ['ranking', 'endorsement']);
     assert.deepEqual(figuresIn('Siamo il numero uno. Scelto da Acme').map((c) => c.kind), ['ranking', 'endorsement']);
   });
+  test('a first place or a trusted name that is not about what is offered passes', () => {
+    const honest = ['Our number one goal is a clear page.', 'Il problema numero uno resta la chiarezza.', 'We are not the number one tool.', "It isn't the number one choice.", 'Non siamo il numero uno.',
+      'A certificate trusted by Windows is needed.', 'A folder trusted by Claude Code runs its hooks.', 'Un certificato scelto da Windows si rinnova.', "Un'autorità scelta da Windows firma il file.", 'We are not trusted by Acme.'];
+    for (const text of honest) assert.deepEqual(figuresIn(text), [], text);
+    const claims = ['We are the number one tool.', 'Not only a tool: the number one tool.', 'Why not choose the number one tool?', 'Siamo il numero uno in Italia.', 'Trusted by Acme.', 'A tool trusted by Acme.', 'An open source tool trusted by Acme.', 'The app trusted by Acme.',
+      'Uno strumento scelto da Acme.', "Un'applicazione scelta da Acme.", 'It is not hard. Trusted by Acme.', 'The number one reason teams switch.'];
+    for (const text of claims) assert.equal(figuresIn(text).length, 1, text);
+    expect(checkPost(postPackage({ text: honest.join('\n') })), 0);
+  });
   test('rating, vague quantity and attributed quotation', () => {
     assert.deepEqual(figuresIn('Rated 4.8/5 by thousands of users').map((c) => c.kind), ['rating', 'vague quantity']);
     assert.deepEqual(figuresIn('«Ci ha cambiato il lavoro di ogni giorno» — Ada Rossi').map((c) => c.kind), ['quotation']);

@@ -100,6 +100,18 @@ const magnitude = (number, text, at) => {
   return value >= 100 || /\+|\d\s?(k|M)\b|mila|milion|billion|miliard/.test(number) || /(?:over|more than|oltre|più di)\s*$/i.test(text.slice(Math.max(0, at - 12), at));
 };
 
+// A first place or a name lent as proof is a claim when it is about what is offered. "We are not the number one tool",
+// "our number one goal" and "a certificate trusted by Windows" are not.
+const DENIED = /(?:\b(?:not|never|non|mai)|n['’]t)(?:\s+(?:yet|be|been|an?|the|your|our|un[oa]?|il|lo|la|ancora|essere|stat[oaie]|siamo|sono|è))*\s*$/iu;
+const AIM = 'goal|aim|priority|problem|rule|question|mistake|worry|task|obiettivo|priorità|problema|regola|domanda|errore|preoccupazione|compito';
+const AIM_BEFORE = new RegExp(`(?<![\\p{L}])(?:${AIM})\\s+$`, 'iu');
+const AIM_AFTER = new RegExp(`^\\s+(?:${AIM})(?![\\p{L}])`, 'iu');
+const OFFERED = 'app|application|tool|product|platform|plugin|service|software|framework|library|solution|system|company|team|partner|brand|agency|studio|applicazione|strumento|prodotto|piattaforma|servizio|libreria|soluzione|sistema|azienda|impresa|squadra|marchio|agenzia';
+/** "A folder trusted by …", "un certificato scelto da …": any one thing of a kind, and not a word for what is offered. */
+const OTHER_THING = new RegExp(`(?<![\\p{L}])(?:an?|any|every|each|un[oa]?|ogni|qualsiasi)\\s+(?!(?:[\\p{L}-]+\\s+)?(?:${OFFERED})\\s+$)[\\p{L}-]+(?:\\s+[\\p{L}-]+)?\\s+$|(?<![\\p{L}])un['’](?!(?:${OFFERED})\\s+$)[\\p{L}-]+\\s+$`, 'iu');
+const notFirst = (m, text) => DENIED.test(text.slice(0, m.index)) || AIM_BEFORE.test(text.slice(0, m.index)) || AIM_AFTER.test(text.slice(m.index + m[0].length));
+const notLent = (m, text) => DENIED.test(text.slice(0, m.index)) || OTHER_THING.test(text.slice(0, m.index));
+
 /** Each rule: a pattern over one block, and a reason to let a match go. */
 const PROOF = [
   {
@@ -128,6 +140,7 @@ const PROOF = [
   {
     kind: 'ranking', what: 'a first place',
     pattern: /(?:\b(?:the|il|la)\s+(?:#\s?1|n\.\s?°?\s?1)(?![\d.,])|#1\s+(?:for|choice|rated|ranked)\b|\b(?:number one|numero uno)\b)/gi,
+    ignore: notFirst,
   },
   { kind: 'ranking', what: 'a first place', pattern: /#1\s+[Ii]n\s+(?=\p{Lu})/gu },
   { kind: 'rating', what: 'a score out of five', pattern: /(?<![\d/])[0-5](?:[.,]\d{1,2})?\s*(?:\/|out of|su)\s*5(?![\d/])/gi, ignore: (m, text) => !/[.,]\d/.test(m[0]) && !STARS_CONTEXT.test(text) },
@@ -135,6 +148,7 @@ const PROOF = [
   {
     kind: 'endorsement', what: 'a name lent as proof',
     pattern: /\b(?:[Tt]rusted|[Ll]oved) by (?=\p{Lu})[\p{L}\p{N}&.\- ]{2,40}|\b[Ss]celt[oaie] da (?=\p{Lu})[\p{L}\p{N}&.\- ]{2,40}/gu,
+    ignore: notLent,
   },
 ];
 
