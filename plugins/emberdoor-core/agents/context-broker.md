@@ -46,8 +46,9 @@ UNKNOWNS: <what could not be established>
    ```
 
    Exit 2 means the graph has no answer: it is absent, stale, cannot see that language, or found nothing
-   while files that could hold the answer were not read. Go back to `Glob` and `Grep`, do not build it,
-   and say so on the `PATH` line. A symbol inside a file is not in the graph: that is always `Grep`.
+   while a place that may hold a use was not read. Go back to `Glob` and `Grep`, do not build it, and
+   say so on the `PATH` line. Exit 0 with nothing found is no proof either: never report a file as unused
+   without a `Grep` for its name. A symbol inside a file is not in the graph: that is always `Grep`.
 2. **Weigh what comes back, memory first.** Recorded decisions outrank anything you would infer
    from the code. If a runbook's trigger matches, name it and stop looking for alternatives — a
    documented procedure that exists must be followed, not re-derived. Issue a second, narrower

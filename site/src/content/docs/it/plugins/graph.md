@@ -68,12 +68,26 @@ Lo script del plugin dà le stesse risposte senza il kernel: `node scripts/graph
 |---|---|
 | 0 | risposta data; `status`: aggiornato |
 | 1 | nessun file con quel nome, o più di uno; un file modificato che non è nel grafo; `status`: vecchio |
-| 2 | non misurabile: nessun grafo, albero cambiato, un linguaggio di cui non si leggono gli import, una parte che non è stato possibile leggere, oppure nessun risultato mentre qualcosa che poteva contenerlo non è stato letto |
+| 2 | non misurabile: nessun grafo, albero cambiato, un linguaggio di cui non si leggono gli import, una parte che non è stato possibile leggere, oppure nessun risultato mentre un punto che può contenere un uso non è stato letto o seguito |
 
-"0 file(s) reached" e "no file in the graph imports it" compaiono solo quando ogni file che poteva contenere l'import è stato
-letto fino in fondo. Basta un import calcolato, un alias non indicato o una cartella esclusa perché una risposta vuota diventi
-uscita 2, con il motivo nelle note. Una lacuna in un linguaggio non tocca le domande su un altro: un import JavaScript non può
-nasconderne uno Python.
+## Quando non si trova nulla
+
+Il grafo non dice mai che nessuno usa un file. Una risposta vuota è di due tipi:
+
+- **Uscita 0**, "no import was found in what was read": nessun import in ciò che è stato letto. Un caricamento con un nome
+  calcolato, dalla configurazione o da uno strumento non si può escludere.
+- **Uscita 2**, quando un punto che può contenere un uso proprio di quel file non è stato letto o seguito: una riga che nomina
+  il file e non ha dato relazioni, un import non seguito che potrebbe essere questo, un file o una cartella non aperti. Ne
+  vengono elencati al massimo cinque, con la riga. Una lacuna che non riguarda il file non conta.
+
+Entrambe finiscono con il comando che cerca il nome nel testo. Eseguilo prima di cancellare o spostare un file, qualunque sia
+il codice di uscita.
+
+```text title="Una risposta vuota"
+could not measure: no import of src/worker.ts was found, and 1 place(s) that may hold one were not read or not followed:
+  src/pool.ts:7  names it, and nothing was followed there
+next: search the text: git grep --untracked -nF -e "worker"
+```
 
 ## Salvare il grafo, oppure no
 
@@ -93,7 +107,7 @@ cambiano: `emberdoor graph build --check` nella CI trova un grafo non aggiornato
 git imposta `graph.artifact` su `ignored`.
 
 `emberdoor doctor` non legge nessun file dell'albero. Confronta dimensione e data dei file elencati nel grafo con quelle
-dell'ultima costruzione, quindi non vede i file aggiunti dopo; `emberdoor graph status` sì.
+dell'ultima costruzione, e le impostazioni, quindi non vede i file aggiunti dopo; `emberdoor graph status` sì.
 
 ## Impostazioni
 
@@ -102,7 +116,7 @@ In `.emberdoor/config.json`, sotto `graph`:
 | Chiave | Effetto |
 |---|---|
 | `include`, `exclude` | i glob di ciò che entra nel grafo e di ciò che resta fuori |
-| `aliases` | dal prefisso di un import a una cartella, per esempio `{ "@/": "src/" }`, per JavaScript e TypeScript |
+| `aliases` | dal prefisso di un import a una cartella, per esempio `{ "@/": "src/" }`, per JavaScript e TypeScript. `baseUrl` e `paths` di un tsconfig o jsconfig, e `$lib` di SvelteKit, vengono letti senza indicarli |
 | `artifact` | `tracked` (predefinito) oppure `ignored` |
 | `queryBudget`, `queryDepth` | il valore predefinito di `--budget` e `--depth` |
 | `maxFileBytes`, `maxFiles`, `deadlineSeconds` | i limiti: 1000000 byte per file, 20000 file, 60 secondi. Un progetto può abbassarli, non alzarli |
@@ -126,13 +140,13 @@ Ogni limite è mostrato da un test con quel nome in [`limits.test.mjs`](https://
 
 | Limite | Test |
 |---|---|
-| Le relazioni vengono da uno scanner e da espressioni, non da un albero sintattico, e possono sbagliare in entrambi i sensi: un import con un altro nome sfugge, e una frase che nomina un file diventa una relazione. | `edges can be wrong in both directions` |
-| Gli import vengono letti per JavaScript, TypeScript, Python e Java. Chi importa un file Go o C# risulta non misurabile. Un file `.vue`, `.svelte`, `.astro` o HTML può importare e non viene letto: la risposta li conta. | `imports are read for JavaScript, TypeScript, Python and Java only` |
+| Le relazioni vengono da uno scanner e da espressioni, non da un albero sintattico, e possono sbagliare in entrambi i sensi: un import attraverso un oggetto che contiene `require` sfugge, e una frase che nomina un file diventa una relazione. | `edges can be wrong in both directions` |
+| Gli import vengono letti per JavaScript, TypeScript, Python e Java. Chi importa un file Go o C# risulta non misurabile. Un file `.vue`, `.svelte`, `.astro` o HTML può importare e non viene letto: la risposta li conta, e una vuota elenca quelli che nominano il file. | `imports are read for JavaScript, TypeScript, Python and Java only` |
 | Non esistono relazioni di simboli, chiamate o ereditarietà. | `there is no symbol, call or inheritance edge` |
 | La ricerca per nome non capisce il significato: `find authentication` non trova `login.mjs`. | `a name search has no notion of meaning` |
-| Un elenco di impatto dice dove guardare, non prova che il resto funzioni ancora. Il codice che apre un file con un nome calcolato non c'è. | `an impact list is a place to look, not proof that nothing else breaks` |
-| Un import calcolato, un alias che non hai indicato, un carattere jolly, un nome presente in due cartelle o un nome Python trovato solo dentro un package viene contato in una nota, non seguito. Una risposta che non trova nulla risulta allora non misurabile. | `an import that cannot be proven is counted, not followed` |
-| Le classi Java dello stesso package si usano senza import, e quell'uso non si vede: se accanto c'è un'altra classe, una risposta vuota risulta non misurabile. | `Java classes of one package use each other without an import` |
+| Un elenco di impatto dice dove guardare, non prova che il resto funzioni ancora. Il codice che apre un file con un nome calcolato non c'è, e un elenco vuoto lo dice. | `an impact list is a place to look, not proof that nothing else breaks` |
+| Un import calcolato, un alias che non hai indicato, un carattere jolly, un nome presente in due cartelle o un nome Python trovato solo dentro un package viene contato in una nota, non seguito. Se potrebbe essere il file di cui chiedi, una risposta vuota risulta non misurabile e lo elenca. | `an import that cannot be proven is counted, not followed` |
+| Le classi Java dello stesso package si usano senza import, e quell'uso non è una relazione: una risposta vuota elenca i file del package che nominano la classe. | `Java classes of one package use each other without an import` |
 | Due percorsi diversi solo per maiuscole e minuscole sono due file, e un import con le maiuscole sbagliate viene contato come `similar-name`. Un sistema che non le distingue ne tiene uno solo, quindi il suo grafo è diverso da quello di Linux. | `two paths that differ only by case are two files, and a system that ignores case keeps one` |
 | I fine riga fanno parte del file. Un checkout che li riscrive dà un altro grafo: se il grafo è nel repository, fissali in `.gitattributes`. | `line endings are part of a file, so a checkout that rewrites them gives another graph` |
 | Fuori da un repository git non si applicano regole di esclusione. | `outside a git repository no ignore rules apply` |

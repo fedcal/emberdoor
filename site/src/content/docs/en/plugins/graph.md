@@ -68,11 +68,24 @@ four. `--json` gives the same edges with their evidence, all of them: `--budget`
 |---|---|
 | 0 | answered; `status`: fresh |
 | 1 | no file of that name, or several; a changed file that is not in the graph; `status`: stale |
-| 2 | could not measure: no graph, a changed tree, a language whose imports are not read, a scope that could not be read whole, or nothing found while something that could hold the answer was not read |
+| 2 | could not measure: no graph, a changed tree, a language whose imports are not read, a scope that could not be read whole, or nothing found while a place that may hold a use was not read or not followed |
 
-"0 files reached" and "no file imports it" are said only when every file that could hold the import was read to its end. One
-computed import, one unmapped alias or one excluded folder is enough to turn an empty answer into exit 2, with the reason in
-its notes. A gap in one language does not affect a question about another: a JavaScript import cannot hide a Python one.
+## When nothing is found
+
+The graph never says that nothing uses a file. An empty answer is one of two:
+
+- **Exit 0**, "no import was found in what was read". A load by a computed name, configuration or a tool cannot be excluded.
+- **Exit 2**, when a place that may hold a use of this very file was not read or not followed: a line that names the file and
+  gave no edge, an import that was not followed and could be this one, or a file or folder that was not opened. Up to five
+  places are listed, with their line. A gap that does not concern the file does not count.
+
+Both end with the command that searches the text for the name. Run it before you delete or move a file, whatever the exit code.
+
+```text title="An empty answer"
+could not measure: no import of src/worker.ts was found, and 1 place(s) that may hold one were not read or not followed:
+  src/pool.ts:7  names it, and nothing was followed there
+next: search the text: git grep --untracked -nF -e "worker"
+```
 
 ## Store the graph, or do not
 
@@ -91,7 +104,7 @@ and in nobody's clone, so the check would fail there: `build` names such files. 
 `graph.artifact` to `ignored`.
 
 `emberdoor doctor` reads no file of the tree. It compares the size and time of the files the graph lists with those of the last
-build, so it does not see files added since; `emberdoor graph status` does.
+build, and the settings, so it does not see files added since; `emberdoor graph status` does.
 
 ## Settings
 
@@ -100,7 +113,7 @@ In `.emberdoor/config.json`, under `graph`:
 | Key | Effect |
 |---|---|
 | `include`, `exclude` | globs of what enters the graph and what does not |
-| `aliases` | import prefix to folder, for example `{ "@/": "src/" }`, for JavaScript and TypeScript |
+| `aliases` | import prefix to folder, for example `{ "@/": "src/" }`, for JavaScript and TypeScript. `baseUrl` and `paths` of a tsconfig or jsconfig, and `$lib` of SvelteKit, are read without it |
 | `artifact` | `tracked` (default) or `ignored` |
 | `queryBudget`, `queryDepth` | the default of `--budget` and `--depth` |
 | `maxFileBytes`, `maxFiles`, `deadlineSeconds` | limits: 1000000 bytes a file, 20000 files, 60 seconds. A project can lower them, not raise them |
@@ -123,13 +136,13 @@ Each limit is shown by a test of that name in [`limits.test.mjs`](https://github
 
 | Limit | Test |
 |---|---|
-| Edges come from a scanner and patterns, not from a syntax tree, so they can be wrong in both directions: an import under another name is missed, and a sentence that names a file is an edge. | `edges can be wrong in both directions` |
-| Imports are read for JavaScript, TypeScript, Python and Java. A question about the importers of a Go or C# file is could-not-measure. A `.vue`, `.svelte`, `.astro` or HTML file can import and is not read: the answer counts them. | `imports are read for JavaScript, TypeScript, Python and Java only` |
+| Edges come from a scanner and patterns, not from a syntax tree, so they can be wrong in both directions: an import through an object that holds `require` is missed, and a sentence that names a file is an edge. | `edges can be wrong in both directions` |
+| Imports are read for JavaScript, TypeScript, Python and Java. A question about the importers of a Go or C# file is could-not-measure. A `.vue`, `.svelte`, `.astro` or HTML file can import and is not read: the answer counts them, and an empty one lists those that name the file. | `imports are read for JavaScript, TypeScript, Python and Java only` |
 | There is no symbol, call or inheritance edge. | `there is no symbol, call or inheritance edge` |
 | Name matching has no notion of meaning: `find authentication` does not find `login.mjs`. | `a name search has no notion of meaning` |
-| An impact list is a place to look, not proof that nothing else breaks. Code that opens a file by a computed name is not in it. | `an impact list is a place to look, not proof that nothing else breaks` |
-| A computed import, an alias you have not mapped, a wildcard, a name that two folders hold or a Python name found only inside a package is counted in a note, not followed. An answer that finds nothing is then could-not-measure. | `an import that cannot be proven is counted, not followed` |
-| Java classes of one package use each other without an import, and that use is not seen: with another class beside it, an empty answer is could-not-measure. | `Java classes of one package use each other without an import` |
+| An impact list is a place to look, not proof that nothing else breaks. Code that opens a file by a computed name is not in it, and an empty list says so. | `an impact list is a place to look, not proof that nothing else breaks` |
+| A computed import, an alias you have not mapped, a wildcard, a name that two folders hold or a Python name found only inside a package is counted in a note, not followed. When it could be the file you ask about, an empty answer is could-not-measure and lists it. | `an import that cannot be proven is counted, not followed` |
+| Java classes of one package use each other without an import, and that use is no edge: an empty answer lists the files of the package that name the class. | `Java classes of one package use each other without an import` |
 | Two paths that differ only by case are two files, and an import with the wrong case is counted as `similar-name`. A system that ignores case keeps only one of them, so its graph differs from the one Linux gives. | `two paths that differ only by case are two files, and a system that ignores case keeps one` |
 | Line endings are part of a file. A checkout that rewrites them gives another graph, so with a tracked graph set them in `.gitattributes`. | `line endings are part of a file, so a checkout that rewrites them gives another graph` |
 | Outside a git repository no ignore rules apply. | `outside a git repository no ignore rules apply` |
