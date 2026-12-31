@@ -6175,6 +6175,7 @@ positioning.md §5.
 |---|---|---|
 | Eager tokens added at session start with **every plugin enabled** (D58, revision 2i; until then: by `emberdoor-core`, `emberdoor-dev` and `emberdoor-quality`) | ≤ 5,000, configurable (D57; until then ≤ 1,000) | not restated by D57 (until then > 1,500): Q154 |
 | Recall injection on an irrelevant prompt (mean over 20 fixture prompts) | ≤ 150 | > 600 (today's estimate) |
+| MCP tool names, descriptions and schemas, by plugin (M108, 2026-12-31) | reported by `emberdoor tokens` and `emberdoor tokens --budget`, not added to the eager figure; `emberdoor-graph` ≤ 900, held by its own test | none set |
 | B1 ÷ B0 input tokens per passing item (M84) | reported | > 1.5 with an M84 verdict of "within noise": cut eager context before launch |
 
 **Exit criteria:**

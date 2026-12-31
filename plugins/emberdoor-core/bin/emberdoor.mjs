@@ -45,6 +45,7 @@ import { stateBases } from '../lib/state-folders.mjs';
 import { MarketplaceUnknown, declareMarketplace, marketplaceInUse, marketplaceLines, offForPerson, offLines, pluginIdsToAdd, userPlugins } from '../lib/marketplace.mjs';
 import { eagerSurface } from '../lib/eager-surface.mjs';
 import { overheadCommand } from '../lib/token-overhead.mjs';
+import { mcpLines, mcpSurface } from '../lib/mcp-surface.mjs';
 import { packsCommand } from '../lib/packs-cli.mjs';
 import { eolCommand } from '../lib/eol-cli.mjs';
 import { proposeStacks, stacksCommand } from '../lib/stacks-cli.mjs';
@@ -565,8 +566,8 @@ function pluginSurface() {
   return { ...eagerSurface({ enabled }), scoped: Boolean(enabled) };
 }
 
-function tokens(args = []) {
-  if (args.length) { process.exitCode = overheadCommand(args, { root: ROOT }); return; }
+async function tokens(args = []) {
+  if (args.length) { process.exitCode = await overheadCommand(args, { root: ROOT }); return; }
   const cfg = config(ROOT);
   const idx = fs.existsSync(P.index) ? fs.readFileSync(P.index, 'utf8') : '';
   const facts = activeFacts(ROOT);
@@ -588,6 +589,9 @@ function tokens(args = []) {
     console.log(`  plugin surface (upper bound)    ~${surface.total} tokens — ${surface.agents} agent and ${surface.skills} skill descriptions across all ${surface.plugins} plugins in the tree [estimated]`);
     console.log('                                 no settings file names an enabled plugin, so this is a ceiling, not a measurement');
   }
+  const [mcp, ...more] = mcpLines(await mcpSurface({ root: ROOT, enabled: enabledPluginNames() }));
+  console.log(`  MCP tool descriptions          ${mcp}`);
+  for (const line of more) console.log(`                                 ${line}`);
   console.log('');
   const eager = factTokens + runbookTokens + bbTokens;
   const lazy = estimateTokens(idx);

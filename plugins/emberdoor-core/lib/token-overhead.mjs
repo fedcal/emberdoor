@@ -3,6 +3,9 @@
  *
  *   eager    once per session: the names and descriptions of every agent and skill, plus the text
  *            the SessionStart hook injects in a project that has no facts yet
+ *   mcp      names, descriptions and schemas of the tools of the plugins' MCP servers, by plugin
+ *            (lib/mcp-surface.mjs). Reported with no ceiling here, and apart from the eager figure,
+ *            because Claude Code loads a description only when it needs it
  *   recall   per prompt: what the UserPromptSubmit hook injects on a prompt no recorded fact
  *            answers, as the mean over the 20 frozen prompts of data/irrelevant-prompts.json
  *
@@ -18,6 +21,7 @@ import { fileURLToPath } from 'node:url';
 import { activeFacts, config, estimateTokens, emberdoorInitialised, OVERHEAD_BUDGET } from './emberdoor.mjs';
 import { eagerSurface } from './eager-surface.mjs';
 import { enabledPluginNames } from './plugins.mjs';
+import { mcpLines, mcpSurface } from './mcp-surface.mjs';
 import { recallText } from './prompt-recall.mjs';
 import { PRODUCT_NAMES } from './names.mjs';
 import { NEW_STATE_DIR, stateName } from './state-folders.mjs';
@@ -29,7 +33,7 @@ const HOOK_TIMEOUT_MS = 30_000;
 // A variable under any name we have had would change what the hook says.
 const OWN_VARIABLE = new RegExp(`^(CLAUDE|${PRODUCT_NAMES.join('|')})_`, 'i');
 const USAGE = 'usage: emberdoor tokens --budget [--enabled] [--json]';
-export const NOT_COUNTED = 'MCP tool names and schemas, and facts, runbooks and CLAUDE.md text of your own project';
+export const NOT_COUNTED = 'facts, runbooks and CLAUDE.md text of your own project';
 
 const readJson = (file) => JSON.parse(fs.readFileSync(file, 'utf8'));
 
@@ -92,8 +96,16 @@ export function measureOverhead(root, { enabledOnly = false, home = os.homedir()
   return { date: today, scope: enabledOnly ? 'enabled' : 'all', eager, recall: measureRecall(budget.recallTokens, root) };
 }
 
-export function overheadExit({ eager, recall }) {
-  const states = [eager.status, recall.status];
+/** The third figure of the report. It starts the servers, so it is asked for apart from the two that are read from files. */
+export async function measureMcp(root, { enabledOnly = false, home = os.homedir(), pluginsDir } = {}) {
+  const enabled = enabledOnly ? enabledPluginNames({ root, home }) : null;
+  if (enabledOnly && !enabled) return { tokens: null, status: 'could-not-measure', unread: [{ plugin: 'every plugin', reason: 'no settings file names an enabled plugin' }] };
+  const surface = await mcpSurface({ root, enabled, ...(pluginsDir ? { pluginsDir } : {}) });
+  return surface.unread.length ? { ...surface, tokens: null, status: 'could-not-measure' } : { ...surface, status: 'reported', basis: 'estimated' };
+}
+
+export function overheadExit({ eager, recall, mcp }) {
+  const states = [eager.status, recall.status, mcp?.status];
   if (states.includes('over')) return 1;
   return states.includes('could-not-measure') ? 2 : 0;
 }
@@ -115,6 +127,10 @@ export function renderOverhead(m, { stateDir = NEW_STATE_DIR } = {}) {
       `      largest: ${m.eager.byPlugin.slice(0, 3).map((p) => `${p.plugin} ~${count(p.tokens)}`).join(', ')}`,
     );
   }
+  if (m.mcp) {
+    const [first, ...rest] = mcpLines(m.mcp);
+    lines.push('', `  ${'MCP tools, no ceiling'.padEnd(34)}${first}`, ...rest.map((l) => `      ${l}`));
+  }
   lines.push('', headline('recall, per irrelevant prompt', m.recall));
   if (m.recall.tokens !== null) {
     lines.push(m.recall.facts
@@ -126,10 +142,11 @@ export function renderOverhead(m, { stateDir = NEW_STATE_DIR } = {}) {
 }
 
 /** The command. Returns the exit code. */
-export function overheadCommand(args, { root }) {
+export async function overheadCommand(args, { root }) {
   const unknown = args.filter((a) => !['--budget', '--enabled', '--json'].includes(a));
   if (unknown.length || !args.includes('--budget')) { console.error(USAGE); return 2; }
-  const m = measureOverhead(root, { enabledOnly: args.includes('--enabled') });
+  const enabledOnly = args.includes('--enabled');
+  const m = { ...measureOverhead(root, { enabledOnly }), mcp: await measureMcp(root, { enabledOnly }) };
   console.log(args.includes('--json') ? JSON.stringify(m, null, 2) : renderOverhead(m, { stateDir: stateName(root) }));
   return overheadExit(m);
 }

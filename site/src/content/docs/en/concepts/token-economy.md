@@ -155,12 +155,18 @@ The mechanisms above save tokens. The plugins also cost some, and this is the fi
 emberdoor tokens --budget
 ```
 
-It measures two things and compares each with a ceiling:
+It measures two things and compares each with a ceiling, and reports a third that has none:
 
 | Figure | Ceiling | Measured on 2026-12-25 | Verdict |
 |---|---:|---:|---|
 | **Eager**: names and descriptions of every agent and skill, plus the session-start text, once per session | 5,000 | about 30,600 with all 31 plugins; about 1,370 with `emberdoor-core` alone | **over by about 25,600** with everything enabled; within with the kernel alone |
 | **Recall**: what is added to a prompt that no recorded fact answers | 150 | about 127, the mean of 20 fixed prompts against this repository's 44 facts (534 with the scoring of 0.3.7) | within |
+| **MCP tools**: names, descriptions and schemas of the tools of the plugins' MCP servers | none | on 2026-12-31 about 1,500 with `emberdoor-core`, and about 600 more with `emberdoor-graph` | reported |
+
+For the third figure the command starts each server and asks for its tools. By default Claude Code loads only the tool names and the
+instructions of a server at the start of a session, and a description
+[when it needs one](https://code.claude.com/docs/en/mcp) (read on 2026-12-31), so the figure is not added to the first. A plugin that is off
+adds nothing. `emberdoor tokens` prints the same figure.
 
 The exit code is `0` within both ceilings, `1` over one, `2` when a figure could not be measured. By default every
 plugin found is counted; `--enabled` counts only the plugins your settings enable, and `--json` prints the figures as
@@ -209,7 +215,7 @@ warning there, not a failure.
 `claude --plugin-dir plugins/<name> plugin details <name>`; the second is names, `description` and `when_to_use` at four
 characters per token. Both are **estimates**: the tokens a real session is billed for were **not measured**. A session
 can also carry less: Claude Code [shortens the skill list](https://code.claude.com/docs/en/skills#skill-descriptions-are-cut-short)
-once it passes 1% of the model's context window. MCP tool names and schemas are in neither column.
+once it passes 1% of the model's context window. MCP tools are in neither column: they have a figure of their own.
 
 ## What is recorded
 
