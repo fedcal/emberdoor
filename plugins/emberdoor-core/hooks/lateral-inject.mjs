@@ -12,13 +12,20 @@
  * an isolated context (ROADMAP §4.1 spike answer 1, from a static read, not yet observed live).
  * Such an agent works as it always did; `emberdoor doctor` cannot see that, the eval will.
  */
-import { readHookInput, projectRoot, config, addContext, noOpinion, emberdoorInitialised } from '../lib/emberdoor.mjs';
+import { readHookInput, projectRoot, config, addContext, noOpinion, recordMetric, emberdoorInitialised } from '../lib/emberdoor.mjs';
 import { cardFor } from '../lib/lateral.mjs';
 import { folderNote } from '../lib/state-folder-rules.mjs';
+import { mainCheckout, startIds } from '../lib/orchestration/stops.mjs';
 
 const input = await readHookInput();
 const root = projectRoot(input.cwd);
 if (!emberdoorInitialised(root)) noOpinion();
+// M101: one line per dispatch, so that `emberdoor orchestration report` can tell a subagent that never
+// came back from one that was never sent. Ids and the agent's name only.
+if (input.agent_type && config(root).enforcement !== 'off') {
+  const kept = mainCheckout(root);
+  recordMetric(emberdoorInitialised(kept) ? kept : root, { kind: 'subagent_start', agent: input.agent_type, ...startIds(input) });
+}
 
 const card = cardFor(input.agent_type, { lateralEnabled: config(root).lateral?.enabled === true });
 // Said to every agent, and only in a project whose state folder has an earlier name.

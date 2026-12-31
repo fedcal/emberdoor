@@ -7,10 +7,13 @@
  * the returned summary and sends the agent back to write an artifact instead.
  */
 import { readHookInput, projectRoot, config, estimateTokens, decide, noOpinion, recordMetric, emberdoorInitialised } from '../lib/emberdoor.mjs';
+import { describeStop, mainCheckout } from '../lib/orchestration/stops.mjs';
 
 const input = await readHookInput();
 const message = String(input.last_assistant_message || '');
-if (!message) noOpinion();
+// An empty last message is still a return, and may be the one worth recording: a subagent cut off in
+// the middle of its work has no closing text. It is never read as a short report.
+if (!message && !input.agent_type) noOpinion();
 
 const root = projectRoot(input.cwd);
 // SubagentStop carries no matcher, so without this guard installing emberdoor-core armed a hard
@@ -33,7 +36,9 @@ const tokens = estimateTokens(message);
 const budget = cfg.handoffSummaryTokenBudget;
 const hardLimit = budget * HARD_LIMIT_MULTIPLIER;
 
-recordMetric(root, { kind: 'subagent_return', agent: input.agent_type, tokens });
+// M101: why it stopped and whether its work was on disk, in the log of the checkout that lives on.
+const kept = mainCheckout(root);
+recordMetric(emberdoorInitialised(kept) ? kept : root, { kind: 'subagent_return', agent: input.agent_type, tokens, ...describeStop(input, { root }) });
 
 if (tokens <= hardLimit) noOpinion();
 
