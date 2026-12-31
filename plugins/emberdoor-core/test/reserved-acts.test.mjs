@@ -136,3 +136,22 @@ test('bare notice lists the acts, --json for a program, and a file name cannot r
 test('a letter written in another width is the same letter', () => {
   assert.equal(findClaims('this clause is \uff45nforceable').length, 1);
 });
+
+test('#442: a tax amount or a deduction is found in the usual wordings, and honest sentences are left alone', () => {
+  const { claims, honest } = JSON.parse(fs.readFileSync(new URL('./fixtures/tax-sentences.json', import.meta.url), 'utf8'));
+  const found = (t) => findClaims(`# Notes\n\n${t}\n`);
+  assert.deepEqual(claims.filter((t) => found(t).length !== 1 || found(t)[0].act !== 'tax-return-filing'), []);
+  assert.deepEqual(honest.filter((t) => found(t).length), []);
+  assert.deepEqual(findClaims(honest.join('\n')), [], 'nor one after the other');
+  assert.equal(findClaims(claims.join('\n\n')).length, claims.length);
+  assert.doesNotMatch(found('You owe 1200 EUR of VAT.')[0].phrase, /1200/, 'the phrase names the gap, not the figure');
+  assert.equal(run(['check', put('owed.md', 'You owe 1200 EUR of VAT.\n')]).code, 1);
+});
+
+test('#442: a sentence with a gap nobody knows is refused, and a long text is read in time', () => {
+  const at = doc.acts.findIndex((a) => a.id === 'tax-return-filing');
+  for (const mustNeverSay of [['you owe {money}'], [''], 'you owe', [1]]) assert.match(actProblems(change(at, { mustNeverSay }), today()).join(), /mustNeverSay/);
+  const start = Date.now();
+  findClaims(`${'tax due for 1 1 1 1 you can deduct x '.repeat(20_000)}\n${'1,'.repeat(100_000)}`);
+  assert.ok(Date.now() - start < 3_000, `${Date.now() - start} ms`);
+});

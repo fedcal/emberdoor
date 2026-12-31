@@ -7,6 +7,7 @@
  *   actIds()                  every act id.
  *   noticesFor(ids)           the notice of each act, without repeats.
  *   findClaims(text, acts)    [{ line, act, phrase, excerpt }]: phrases, never a judgement.
+ *                             Also the sentences with a gap ("you owe {amount} of {tax}"): the gap is named, never what it held.
  *   claimsInFile(text, ext, acts)   the same, also through the tags of a web page or of Markdown.
  *   missingNotices(text, ids, ext)  the notices a reader of the file does not see.
  *   stampNotices(text, ids, ext)    the text with those at the top. Running it twice adds nothing.
@@ -22,6 +23,27 @@ export const ACTS_FILE = fileURLToPath(new URL('../data/reserved-acts.json', imp
 const ID = /^[a-z]+(-[a-z]+)*$/;
 const EXCERPT = 160;
 
+/** The gaps a sentence of `mustNeverSay` can hold, as they stand in a flat text. A day ("16 March", "16.03.2027") is no amount. */
+const COIN = '(?:[\u20ac$\u00a3\u00a5]|eur|usd|gbp|chf|cad|aud|euros?|dollars?|pounds?|francs?)';
+const FIGURE = "\\d(?:[\\d.,' ]{0,20}\\d)?";
+const HEDGE = '(?:(?:about|around|approximately|roughly|exactly|only) )?-?';
+const WRITTEN = "(?:\\d{1,3}(?:[.,' ]\\d{3})+(?:[.,]\\d{2})?|\\d{3,}[.,]\\d{2})(?![.,/-]?\\d)";
+const AMOUNT = `(?:${COIN} ?${FIGURE}|${FIGURE} ?${COIN}|${WRITTEN}|zero|nil)`;
+const MONTH = '(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)';
+const OTHER_BILL = '[^.!?;]{0,80} from (?!(?:the |your |our |this |that |an? )?(?:tax|income|profit|revenue|earnings|vat|gross|business))';
+const SLOTS = {
+  amount: HEDGE + AMOUNT,
+  number: `${HEDGE}(?:${AMOUNT}|\\d{3,}(?![.,/-]?\\d| ?%| ${MONTH}))`,
+  tax: '(?:(?:(?:corporate|corporation|income|sales|withholding|payroll|property|capital gains|value[ -]added) )?tax(?:es)?|vat|gst|iva|ires|irap|irpef)',
+  period: '(?: (?:for|in|to) [^.!?;:]{1,40}?)?',
+  expense: `(?!(?:one|two|three|\\d+) (?:points?|days?|hours?|minutes?)\\b)(?!${OTHER_BILL})[\\p{L}\\p{N}]+`,
+};
+/** Before a sentence that claims nothing: it is asked, supposed, or said not to be said. */
+const OPEN = /(?:\bwhether(?! or not)\b[^.!?;:,]{0,80}|\b(?:if|when|once|unless|until)(?: the| your)?|\bnot (?:say|mean|show|prove)(?: that)?(?: the| your)?) $/;
+const slotsIn = (form) => [...String(form).matchAll(/\{([^}]*)\}/g)].map((m) => m[1]);
+const formsOf = (act) => (act.mustNeverSay === undefined ? [] : Array.isArray(act.mustNeverSay) ? act.mustNeverSay : [null]);
+const asPattern = (form) => new RegExp(`(?<![\\p{L}\\p{N}])${flat(form).trim().split(/(\{\w+\})/).map((p) => (/^\{/.test(p) ? SLOTS[p.slice(1, -1)] : p.replace(/[.*+?^$()|[\]\\]/g, '\\$&'))).join('')}(?![\\p{L}\\p{N}])`, 'gu');
+
 export function actProblems(doc, on) {
   if (!isObject(doc) || doc.schema !== 'reserved-acts.v1' || !Array.isArray(doc.acts) || !doc.acts.length) return ['must be a reserved-acts.v1 object with acts'];
   const out = [];
@@ -34,6 +56,7 @@ export function actProblems(doc, on) {
     for (const k of ['act', 'profession', 'notice']) if (typeof a[k] !== 'string' || !a[k].trim()) out.push(`${at}: ${k} is missing`);
     if (a.jurisdiction !== null && !/^[A-Z]{2}$/.test(a.jurisdiction ?? '')) out.push(`${at}: jurisdiction must be a country code, or null for a classification of our own`);
     for (const k of ['mayPrepare', 'mustNeverClaim']) if (!Array.isArray(a[k]) || !a[k].every(isFilled)) out.push(`${at}: ${k} must be a list`);
+    for (const f of formsOf(a)) if (typeof f !== 'string' || !f.trim() || slotsIn(f).some((n) => !Object.hasOwn(SLOTS, n))) out.push(`${at}: mustNeverSay holds sentences whose gaps are ${Object.keys(SLOTS).map((n) => `{${n}}`).join(', ')}`);
     if (Array.isArray(a.mustNeverClaim) && !a.mustNeverClaim.length) out.push(`${at}: mustNeverClaim is empty`);
     if (!Array.isArray(a.sources) || !a.sources.length) { out.push(`${at}: has no source`); continue; }
     for (const s of a.sources) {
@@ -87,6 +110,12 @@ function flatten(text) {
 
 const wordChar = /[\p{L}\p{N}]/u;
 
+/** Does the sentence end in a question mark on the line where the words end? "Tax due: 1200 EUR" above "Questions?" is no question. */
+function asked(out, lines, end) {
+  for (let i = end; i < out.length && lines[i] === lines[end - 1]; i += 1) if (/[.!?;]/.test(out[i])) return out[i] === '?';
+  return false;
+}
+
 export function findClaims(text, acts = loadActs().acts) {
   const { out, lines } = flatten(text);
   const raw = text.replace(/\r\n?/g, '\n').split('\n');
@@ -96,12 +125,22 @@ export function findClaims(text, acts = loadActs().acts) {
   for (const n of ours) for (let at = out.indexOf(n); at >= 0; at = out.indexOf(n, at + 1)) quiet.push([at, at + n.length]);
   const hits = [];
   for (const a of acts) {
+    const said = [];
     for (const phrase of a.mustNeverClaim) {
       const p = flat(phrase).trim();
       for (let at = out.indexOf(p); at >= 0; at = out.indexOf(p, at + 1)) {
         const end = at + p.length;
         if (wordChar.test(out[at - 1] ?? '') || wordChar.test(out[end] ?? '') || quiet.some(([x, y]) => at >= x && end <= y)) continue;
         hits.push({ line: lines[at], act: a.id, phrase, excerpt: raw[lines[at] - 1].trim().slice(0, EXCERPT) });
+        said.push([at, end]);
+      }
+    }
+    for (const form of formsOf(a)) {
+      for (const m of out.matchAll(asPattern(form))) {
+        const [at, end] = [m.index, m.index + m[0].length];
+        if ([...quiet, ...said].some(([x, y]) => at < y && end > x) || OPEN.test(out.slice(Math.max(0, at - 120), at)) || asked(out, lines, end)) continue;
+        hits.push({ line: lines[at], act: a.id, phrase: form, excerpt: raw[lines[at] - 1].trim().slice(0, EXCERPT) });
+        said.push([at, end]);
       }
     }
   }
