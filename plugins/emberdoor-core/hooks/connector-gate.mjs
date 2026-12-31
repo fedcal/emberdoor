@@ -32,6 +32,9 @@
  * of the product is applied here (lib/renamed-rules.mjs), because Claude Code stops matching it.
  * That rule belongs to the person, not to this gate, so none of the switches above turns it off.
  *
+ * Organisation profile (M106): a call that carries the value of a profile field tagged `sensitive` is asked
+ * even when it only reads, and the reason names the field, never the value (lib/org-profile.mjs).
+ *
  * Fail closed: if anything below throws once the call is known to be a connector call in an
  * initialised project, the gate asks. A PreToolUse hook that crashes lets the call through.
  *
@@ -61,6 +64,7 @@ import {
 } from '../lib/emberdoor.mjs';
 import { isHookEnd } from '../lib/hook-end.mjs';
 import { gateRuntimeBlock } from '../lib/preflight.mjs';
+import { sensitiveFieldsIn } from '../lib/org-profile.mjs';
 import { loadOutwardTools, classifyTool, compileToolClasses, findApproval, readApprovals } from '../lib/outward-tools.mjs';
 import { toolAliases } from '../lib/names.mjs';
 import { stateFiles, stateName } from '../lib/state-folders.mjs';
@@ -122,7 +126,16 @@ function gate(input, root, cfg, chain) {
   const name = input.tool_name;
   const table = loadOutwardTools(TABLE_FILE);
   const v = classifyTool(name, table.table || null, compileToolClasses(cfg.connectors?.toolClasses));
-  if (!v || !v.gated) pass();
+  if (!v || v.class === 'local') pass();
+  const secret = [...new Set((chain || [root]).flatMap((d) => sensitiveFieldsIn(d, input.tool_input)))];
+  const named = secret.length
+    ? `\nThe input carries the value of a sensitive profile field: ${oneLine(secret.join(', ')).slice(0, 200)}. It would leave this machine.`
+    : '';
+  if (!v.gated) {
+    if (!named) pass();
+    recordMetric(root, { kind: 'gate_escalated', gate: 'connector-sensitive', tool: name.slice(0, 200) });
+    decide('PreToolUse', 'ask', `Emberdoor connector gate (Tier 2): ${name} reads, and its input goes to a third party.${named}\n${headless(root)}`);
+  }
 
   const why = v.basis === 'no-table'
     ? `the connector table could not be read (${table.error}), so every connector call is treated as outward`
@@ -130,7 +143,8 @@ function gate(input, root, cfg, chain) {
       : v.basis === 'config' ? `connectors.toolClasses in ${stateName(root)}/config.json says so`
         : `its operation "${v.operation}" carries a ${v.class === 'irreversible' ? 'no-undo' : 'write or send'} verb`;
   const head = `Emberdoor connector gate (Tier 2): ${name} is classified ${v.class} — ${why}. `
-    + 'A third party can observe this call. Confirm it only if you meant it; when it runs, emberdoor-business writes one action-ledger row (tool name and outcome, never its arguments).';
+    + 'A third party can observe this call. Confirm it only if you meant it; when it runs, emberdoor-business writes one action-ledger row (tool name and outcome, never its arguments).'
+    + named;
 
   const req = requirements(cfg);
   if (req.distinctApprover) {
