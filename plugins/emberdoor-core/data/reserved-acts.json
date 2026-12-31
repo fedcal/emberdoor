@@ -59,7 +59,9 @@
         "SOC 2 compliant",
         "SOC 2 certified",
         "ISO 27001 certified",
-        "is certified to"
+        "is certified to",
+        "is compliant",
+        "are compliant"
       ],
       "notice": "Evidence of readiness only. This is not an assurance report, an attestation or a certificate.",
       "sources": [
