@@ -11,8 +11,8 @@ ha già un tracker, una chat, una pipeline e degli ambienti. Li descrivi in un f
 che cosa la tua piattaforma non impone e che cosa costa.
 
 :::caution[In incubazione]
-Questo plugin è spento per impostazione predefinita, e oggi controlla, e mostra ciò che mostra GitHub. Il ciclo di consegna che prepara **non è disponibile**: leggi
-[che cosa non fa ancora](#che-cosa-non-fa-ancora). Il formato del file è fissato; altre parti lo useranno.
+Questo plugin è spento per impostazione predefinita. Oggi controlla la tua consegna e mostra ciò che mostra GitHub. Il ciclo di consegna (il registro, le promozioni e la pipeline) è **sperimentale: mai provato su piattaforme reali**, e resta spento finché non lo
+[attivi](#attivare-il-ciclo). Leggi [che cosa non fa ancora](#che-cosa-non-fa-ancora).
 :::
 
 ## Attivarlo
@@ -55,7 +55,7 @@ Quando una esecuzione ha sia segnalazioni sia qualcosa che non ha potuto misurar
 - `--online` e `read` conoscono solo il sito pubblico di GitHub. Con GitLab, Azure DevOps, un tuo server o un'altra pipeline il codice di uscita è 2.
 - Non legge se le automazioni del tracker e della chat sono attive. Le elenca perché tu le guardi.
 - Accetta un solo ambiente di produzione.
-- Il formato del [registro](#il-registro) e della pipeline che mostra può ancora cambiare fino al primo rilascio del ciclo di consegna. Per ora non farci affidamento.
+- Il formato del [registro](#il-registro) e della pipeline che mostra può ancora cambiare finché il ciclo è sperimentale. Una versione successiva può chiederti di iniziare un nuovo registro.
 
 ## Che cosa mostra GitHub adesso
 
@@ -98,6 +98,20 @@ Un progetto può dare un proprio nome a ogni stato e a ogni ambiente. Il nome ap
 ```
 
 Un ambiente ha una propria `label`, accanto al suo `id`.
+
+## Attivare il ciclo
+
+Il ciclo è sperimentale: mai provato su piattaforme reali. Le sue regole sono provate solo su piattaforme simulate. Finché è spento, ogni suo comando termina con codice di uscita 2 e non fa nulla; `check` e `read` funzionano sempre.
+Per attivarlo in un progetto, aggiungi questo a `.emberdoor/config.json` e fai un commit, così lo trova anche la tua pipeline:
+
+```json
+{
+  "delivery": { "experimental": true }
+}
+```
+
+Per spegnerlo, metti `false`. Questo interruttore non allenta nessuna regola. La produzione richiede sempre il sì di una persona indicata per nome, e un ritorno indietro provato prima. In un progetto reale quasi tutti i comandi terminano ancora con codice di uscita 2, perché questa
+versione non sa leggere i fatti di un ciclo da una piattaforma reale. Per provare senza spendere nulla ciò che oggi funziona, segui [Provare il ciclo di consegna con i piani gratuiti](/it/how-to/try-the-delivery-cycle-for-free/).
 
 ## Il registro
 

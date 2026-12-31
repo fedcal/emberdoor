@@ -117,6 +117,7 @@ commit, release }` with `status` one of `succeeded`, `failed`, `started`, `waiti
 | `tenant` | string or null | null when no valid tenant file was read |
 | `record` | object | `{ branch, tip, fetchedAt }`: the branch, its last commit, and when this clone last read it. `reconcile` has no `fetchedAt` |
 | `reason` | string or null | one sentence when the command could not do its work |
+| `experimental` | `true` | every command but `check` and `read`: the cycle was never tried on real platforms. Say so to the person. With exit code 2 and a `reason` that begins with "the delivery cycle is off", nothing was looked at: only the person turns it on |
 | `notice` | string or null | `reconcile`, `status`, `verify-ledger`: the record comes near the number of files above which nothing reads it. Show it; the exit code does not change |
 | `problems[]` | `{ path, message }` | what is wrong in the record. `message` is a sentence, like `reason` |
 

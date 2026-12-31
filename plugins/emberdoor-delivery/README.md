@@ -18,7 +18,8 @@ Version 0.3.9 (from `.claude-plugin/plugin.json`). Status: incubating. Licence: 
 
 - Deploying, approving or writing pipelines. Your CI and your forge do that; pipelines belong to `emberdoor-ops`.
 - Moving tickets or sending messages. The vendors' own apps do that.
-- A finished delivery cycle. This plugin is incubating: today it is a check. It keeps no history of releases and refuses no build.
+- A finished delivery cycle. The check works today. The cycle itself (the record, promotions, the pipeline) is **experimental and was never tried on real platforms**. It is off until `config.json` says `"delivery": { "experimental": true }`.
+  Turning it on loosens no rule: production always needs the yes of a named person and a way back that was rehearsed. No version can read the facts of a cycle from a real platform yet, so there it ends with exit code 2.
 
 ## Install
 

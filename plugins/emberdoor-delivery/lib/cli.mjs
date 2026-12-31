@@ -27,6 +27,7 @@ import { renderRead } from './render-read.mjs';
 import { renderStart } from './render-start.mjs';
 import { renderCheck, renderReconcile, renderStatus, renderVerify, renderWhy } from './render.mjs';
 import { atTerminal } from './person.mjs';
+import { EXPERIMENTAL, OFF, isOn } from './experimental.mjs';
 import { start } from './start.mjs';
 import { renderResults, results } from './results-command.mjs';
 import { status } from './status.mjs';
@@ -34,6 +35,9 @@ import { verifyLedger } from './verify-ledger.mjs';
 import { why } from './why.mjs';
 
 export const USAGE = `emberdoor delivery: check and record the way to production that your own platforms run
+
+  Everything but check and read is experimental and was never tried on real platforms. It is off until
+  config.json says "delivery": { "experimental": true }. That loosens no rule.
 
   emberdoor delivery check [--online] [--plans] [--json]
         what is configured, what is missing, what your platform does not enforce and what costs money.
@@ -88,12 +92,13 @@ export const USAGE = `emberdoor delivery: check and record the way to production
 
 /**
  * `flags` stand alone, `values` take the next argument, `key` is the one word a command may take.
+ * `always`: it needs no switch (lib/experimental.mjs), because it only looks and nothing of the cycle is in it.
  * `anybody`: it may run in a worktree whose item somebody else has now.
  * `coded`: the `reason` of its JSON is a message with a code; in the other commands it is a sentence.
  */
 const COMMANDS = {
-  check: { flags: ['online', 'plans'], run: check, render: renderCheck, coded: true },
-  read: { values: ['repository'], key: 'optional', run: read, render: renderRead },
+  check: { flags: ['online', 'plans'], run: check, render: renderCheck, coded: true, always: true },
+  read: { values: ['repository'], key: 'optional', run: read, render: renderRead, always: true },
   reconcile: { values: ['task', 'release', 'branch', 'remote'], run: reconcile, render: renderReconcile },
   status: { flags: ['fetch'], values: ['remote'], key: 'optional', run: status, render: renderStatus },
   why: { flags: ['fetch'], values: ['remote'], key: 'required', run: why, render: renderWhy },
@@ -134,6 +139,13 @@ export async function run(args, { root, kernel, env = process.env, out = console
   const parsed = command ? parse(command, rest) : null;
   if (!parsed) { errOut(`Unknown argument.\n\n${USAGE}`); return 2; }
   const { json, ...options } = parsed;
+  if (!command.always) {
+    if (!isOn(root, kernel)) {
+      out(json ? JSON.stringify({ command: name, format: 1, verdict: 'could-not-measure', exitCode: 2, experimental: true, reason: OFF }, null, 2) : `Not measured: ${OFF} (exit 2)`);
+      return 2;
+    }
+    if (!json) errOut(EXPERIMENTAL);
+  }
   let report;
   try {
     const gone = command.anybody ? null : await takenOver({ root, kernel, env, http });
@@ -150,6 +162,6 @@ export async function run(args, { root, kernel, env = process.env, out = console
     else errOut(`emberdoor delivery ${name}: ${reason.text} (exit 2)`);
     return 2;
   }
-  out(json ? JSON.stringify(cleanDeep(report), null, 2) : command.render(report, options, kernel));
+  out(json ? JSON.stringify(cleanDeep(command.always ? report : { ...report, experimental: true }), null, 2) : command.render(report, options, kernel));
   return report.exitCode;
 }

@@ -6,7 +6,7 @@ must do so that a task goes from the tracker to production. The architecture is
 proposals are in [`delivery-cycle-contracts.md`](delivery-cycle-contracts.md), and the slices are in
 §5.21 of [`ROADMAP.md`](../../ROADMAP.md) (M152 to M164; the names used before are in
 [`delivery-cycle-milestones.md`](delivery-cycle-milestones.md)). The slices are built first and tried at the end: M163 by
-script, M164 with real accounts. Both block the first release, not the building.
+script, M164 with real accounts. Both block the first release that is not experimental, not the building (`ROADMAP.md` D-next, 2026-12-31).
 
 ## What was asked
 

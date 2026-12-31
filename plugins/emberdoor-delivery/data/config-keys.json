@@ -1,0 +1,11 @@
+{
+  "_comment": "The .emberdoor/config.json keys this plugin reads. The kernel loads this file from enabled plugins and type-checks the keys in `emberdoor doctor` (emberdoor-core/lib/plugin-config.mjs).",
+  "namespace": "delivery",
+  "keys": {
+    "experimental": {
+      "type": "boolean",
+      "readBy": ["lib/experimental.mjs"],
+      "description": "Turns the delivery cycle on. It is experimental and was never tried on real platforms. No default but off: without true, every command of the cycle ends with exit code 2 and does nothing. It loosens no rule: production needs a named person's yes and a rehearsed way back either way."
+    }
+  }
+}

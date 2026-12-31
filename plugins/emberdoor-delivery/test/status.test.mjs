@@ -25,7 +25,7 @@ after(async () => { await p.close(); cleanTemps(); });
 /** The command in this process, in both forms, with the clock of the fixture. */
 async function both(...args) {
   const said = [];
-  const go = (more) => run([...args, ...more], { ...p.ctx(root), out: (s) => said.push(s), errOut: (s) => said.push(s) });
+  const go = (more) => run([...args, ...more], { ...p.ctx(root), out: (s) => said.push(s), errOut: () => {} });
   const codes = [await go([]), await go(['--json'])];
   return { codes, text: said[0], data: JSON.parse(said[1]) };
 }
@@ -120,9 +120,10 @@ describe('the command line', () => {
     const said = [];
     const io = { ...ctx, http: { adapters: { facts } }, out: (s) => said.push(s), errOut: (s) => said.push(s) };
     assert.deepEqual([await run(['reconcile'], io), await run(['reconcile', '--json'], io)], [2, 2]);
-    assert.match(said[0], /broken\?adapter/);
-    assert.doesNotMatch(said[0], /\n\s+at /);
-    assert.equal(JSON.parse(said[1]).verdict, 'could-not-measure');
+    const text = said.slice(0, 2).join('\n');
+    assert.match(text, /broken\?adapter/);
+    assert.doesNotMatch(text, /\n\s+at /);
+    assert.equal(JSON.parse(said[2]).verdict, 'could-not-measure');
   });
 
   test('verify-ledger and reconcile have the same two forms', async () => {

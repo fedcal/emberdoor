@@ -121,7 +121,7 @@ provides the integration only, the user's platforms do the work at the user's co
 production. Thirteen milestones hold it (M152 to M164, §5.21). Seven hold the desktop application and the integration
 guides (M165 to M171, §5.22; D128, D129), and two more its design and who made it (M173, M174; D135, D136). Five ideas for the sites made with Emberdoor are a box on M25, a box on M148 and
 one milestone, M172 (§5.23; D130). Everything is built first; one closing trial, by script and then with real accounts,
-blocks the first release of the cycle (D131, D132). The guides, the cycle and the application are released each on its own,
+blocks the first release of the cycle (D131, D132); since 2026-12-31 it blocks only the release without the word "experimental" (D-next). The guides, the cycle and the application are released each on its own,
 and none waits for the others. The application's interface is written in React Native (D133). **None of it is available today.**
 Emberdoor prepares and checks the platforms' own automations; it moves no task and sends no message itself (D134).
 What the maintainer has still to decide is in Q186 to Q193, Q195 to Q197 and Q199.
@@ -159,7 +159,7 @@ follows; recount with the same rule at each release). No tick state changed in r
 | **Revision 2k milestone** (§5.18, M139) | 0 of 10 | 0% | added by revision 2k (D103); when it starts is Q164 |
 | **Revision 2l milestone** (§5.19, M140) | 0 of 5 | 0% | added by revision 2l; when it starts is Q170 |
 | **Revision 2n milestones** (§5.20, M145–M151) | 18 of 51 | 35% | added by revision 2n (D120, D121); boxes of M145, M147, M148 and M151 are ticked on tests in the tree; when the rest starts is Q180. Revision 2o added 1 box to M148 |
-| **Revision 2o · Delivery cycle** (§5.21, M152–M164) | 9 of 88 | 10% | added by revision 2o (D122 to D127, D131, D132, D134); built first, tried at the end; nothing is available until M163 and M164 have passed |
+| **Revision 2o · Delivery cycle** (§5.21, M152–M164) | 9 of 88 | 10% | added by revision 2o (D122 to D127, D131, D132, D134); built first, tried at the end; until M163 and M164 have passed it may be released only as experimental, off until the user turns it on (D-next) |
 | **Revision 2o · Guides and desktop application** (§5.22, M165–M171, M173, M174) | 16 of 52 | 31% | added by revision 2o (D128, D129, D133, D135, D136); the guides are published when their review is clean, the stable version of the application when M170 is met, neither waits for the cycle; revision 2p added 1 box to M170; the application and the guides are in `main` since 2026-12-25; the pull request that prepares the preview (#405) is open. On 2026-12-25 one box was added to M168 (REQ-DESK-044), and that of ADR-0010 in M165 was ticked |
 | **Revision 2o · Direction, type and look** (§5.23, M172) | 4 of 5 | 80% | added by revision 2o (D130); four boxes are ticked, each on its test file |
 | **Revision 2p · The preview, and the application after it** (§5.24, M175–M178) | 1 of 36 | 3% | added by revision 2p (D137 to D141, D143, D144, D146, D147, D149 to D152, D154, D155); M175 is a pre-release and comes before M170, the stable version; the application is in `main`; the pull request that prepares the preview (#405) is open |
@@ -1361,7 +1361,7 @@ The 5 + 3 open verdicts from 2026-10-29 (`v2` candidates `adr`, `estimate`, `req
 and `tracker-item`, plus non-breaking additions to `finding`, `review` and `plan`) are decided in M63.
 
 **Revision 2o** adds the four rows above. Their formats can change until the closing trial and are frozen at the first
-release of the cycle (D132). `tracker-item.v2` is not among them: M63 decides whether there is one, and there must be only
+release of the cycle that is not experimental (D132, D-next). `tracker-item.v2` is not among them: M63 decides whether there is one, and there must be only
 one. A contract for messages was drafted and withdrawn, because Emberdoor sends none.
 
 Revision 2c adds no row either: the standards catalogue and the flow register (§4.14) are data
@@ -2093,7 +2093,7 @@ It shipped:
 | **Revision 2k milestone** (§5.18) | no gate and no minor of its own; a patch | M139 | Adapting a project to a new version of a platform it depends on, proved first on Claude Code (D103). When it starts is Q164 |
 | **Revision 2l milestone** (§5.19) | no gate and no minor of its own; a patch | M140 | Proof that a passing test run means something: no test ran, tests were removed, a test cannot fail, or the change loosened its own rules. When it starts is Q170 |
 | **Revision 2n milestones** (§5.20) | no gate and no minor of their own; patches | M145 to M151 | Visual design and engineering craft: palettes and state colours, visual styles, mobile first, reuse, the choice of a pattern, and the existing frontend assets strengthened (D120, D121). When they start is Q180 |
-| **Revision 2o milestones** (§5.21 to §5.23) | no gate and no minor of their own; three separate releases: the guides (M166), the cycle after M163 and M164, the stable version of the application after M170 | M152 to M174 | The end-to-end delivery cycle on the user's own platforms, with one record and a refusal to promote what was not tested; the integration guides; the desktop application; a direction, type and look for the sites made with Emberdoor (D122 to D136) |
+| **Revision 2o milestones** (§5.21 to §5.23) | no gate and no minor of their own; three separate releases: the guides (M166), the cycle, as experimental before M163 and M164 and without that word after them (D-next), the stable version of the application after M170 | M152 to M174 | The end-to-end delivery cycle on the user's own platforms, with one record and a refusal to promote what was not tested; the integration guides; the desktop application; a direction, type and look for the sites made with Emberdoor (D122 to D136) |
 | **Revision 2p milestones** (§5.24 to §5.26) | no gate and no minor of their own; the preview of the application is a pre-release with its own number | M175 to M186 | The first public preview of the application; its window, the office of agents and the conversation, the stores; Emberdoor's logo and kits; the check of interface details; first slices for posts, images, video, games, office files and the surfaces of the Claude suite (D137 to D152) |
 | **Revision 2q milestones** (§5.27) | no gate and no minor of their own; released with the application after its preview, M191 and M194 with the framework | M187 to M194 | The application as a platform of tasks: a task taken or created, analysed in a document, approved by a person, developed, merged, published, tried and closed; the agents as workers in a workspace; the page of the plugins; an agent for TypeScript in general (D157 to D160) |
 | **2. Business departments** | the Phase 2 gate | M66, M18–M33 | Every department as incubating checks: accounting (IT, EU, UK, US), finance, sales, marketing, social, support, HR, procurement, legal, product, strategy, operations |
@@ -5472,7 +5472,7 @@ M152 → M153 → M154 → M155 → M156 ;  M94 → M154 (receipt boxes) ;  M95 
 M153 + M154 → M162 ;  M156 → M160 ;  M156 + M157 → M161
 M165 + M166 → M167 ;  M165 + M152 → M168 ;  M168 + M153 + M162 → M169 ;  M165 + M167 + M174 → M170 ;  M165 + M66 → M171
 M173 → the screens of M165, M167, M168, M169 and M171 ;  M165 → M174 (the application's page)
-M152 to M159 + M162 → M163 → M164 → the first release of the cycle ;  M145 → M172
+M152 to M159 + M162 → M163 → M164 → the first release of the cycle that is not experimental (D-next) ;  M145 → M172
 M166 → the guides are published ;  M170 → the stable version of the application
 ```
 
@@ -6701,7 +6701,7 @@ Counted by command on 2026-12-25: `now` 164, `later` 14, `open` 11, `after-m107-
 | M161 | later | D123, D132 | added by revision 2o; after the pilot; needs M156 and M157 |
 | M162 | now | D123, D128, D132 | added by revision 2o; after M153 and M154 |
 | M163 | later | D131, D132 | added by revision 2o; the closing trial of the cycle only, when the pilot slices are built |
-| M164 | later | D132 | added by revision 2o; after M163; needs the maintainer's accounts (Q186); the cycle is released after it |
+| M164 | later | D132 | added by revision 2o; after M163; needs the maintainer's accounts (Q186); after it the cycle is released without the word "experimental" (D-next) |
 | M165 | now | D128, D132, D133 | added by revision 2o; React Native (D133); built on branches; its route is confirmed (D149) |
 | M166 | now | D122, D129, D131 | added by revision 2o; built on a branch; published when its review is clean, without waiting for the cycle or the application |
 | M167 | now | D128, D129 | added by revision 2o; after M165 and M166 |
@@ -10342,10 +10342,12 @@ file whose tests are all skipped, so its exit code alone proves nothing.
 1. M152 to M162 are built first. Unit tests, the checks before a commit, independent review and CI stay with
    each slice.
 2. The closing trial follows: **M163** by script, then **M164** with real accounts.
-3. The trial blocks **the first release of the cycle**, not the building. That release needs every *Account* box met, or,
+3. **Changed on 2026-12-31 (D-next).** The cycle may be released before the trial, as **experimental**: off until the user turns it on, with the words "experimental, never tried on real platforms" on every page
+   that describes it, in the README of the plugin, in `status` and in the first output of each command. No gate is looser: production always needs the yes of a named person and a rehearsed way back. Every *Account* box stays open.
+   The trial blocks **the first release that drops the word**, called "the first release of the cycle" in the rest of this section, and not the building. That release needs every *Account* box met, or,
    for each one left open, a decision of the maintainer with his name and the date. The release notes and the limits page show
    those decisions (M164). Until the trial has passed, the formats of
-   the cycle (tenant file, record, state names) can still change, and no page describes the cycle as available.
+   the cycle (tenant file, record, state names) can still change, and no page describes the cycle as available without saying that it is experimental.
    The formats are frozen at that release, because a published contract is never edited.
 4. The first release is the pilot (D123): Jira, Slack, GitHub, Spring Boot, Angular. M160 and M161 follow it, and
    each passes M163 again for what it adds.
@@ -10369,7 +10371,7 @@ silence. Whoever applies it is the maintainer (Q193).
 M152 → M153 → M154 → M155 → M156 ;  M94 → the receipt boxes of M154 ;  M95 → one box of M156
 M153 → M157 ;  M155 → M158, M159
 M153 + M154 → M162 ;  M156 → M160 ;  M156 + M157 → M161
-M152 to M159, M162 → M163 → M164 → the first release of the cycle
+M152 to M159, M162 → M163 → M164 → the first release of the cycle that is not experimental
 ```
 
 **What waits, and for what.**
@@ -10757,7 +10759,7 @@ difference between the two runs is what Emberdoor adds.
 - [ ] *Person.* The maintainer accepts or refuses ADR-0009 (Q192) with both results in front of him.
 
 **Owner.** The maintainer, who holds the accounts; an agent writes the page.
-**If not met:** the first release of the cycle waits. What is built stays in `main`, in the delivery plugin, off by default; no box of this milestone is ticked, and nothing is announced.
+**If not met:** the first release of the cycle that is not experimental waits (D-next). What is built stays in `main`, in the delivery plugin, off by default; no box of this milestone is ticked, and nothing is announced.
 
 **Agents:** `evidence-verifier` (the page), `tracker-operator`, `github-operator`, `slack-operator` (instructions).
 
@@ -12245,6 +12247,7 @@ revision.
 | D163 | Merge, trial, production and approvals (maintainer, revision 2q, 2026-12-25, relayed by the coordinator) | **Work is merged into a development branch, published for a trial and tried; then it goes to production.** The main branch is separate, and the application brings the development branch into it when production is approved. **The approvals are given in the application**, with the person's account, and by someone other than the author when the group has at least two people. Who works alone can approve, and that is recorded. | M188, M190, Q223 |
 | D164 | Two choices that differ from the advice (maintainer, revision 2q, 2026-12-25, relayed by the coordinator) | **A task may also live only on this computer. The agents are drawn as human figures.** No photograph, no real face and always the label "agent" are the coordinator's conditions. | M187, M192 |
 | D165 | Claude in the application, when (maintainer, revision 2q, 2026-12-25, relayed by the coordinator) | **It is built now, with the Claude Code installed on the computer, and is not published until Anthropic answers.** That this moves M177 to `now` is the planner's reading. | M177, M187 to M189, M192, Q203 |
+| D-next | The delivery cycle may be released before its trial, as experimental (maintainer, 2026-12-31, answered in an interactive question, relayed by the coordinator) | **"Experimental, and trials on the free plans."** (translated) It changes the rule of D132 that nothing of the cycle is released before M164. The cycle is off until the user turns it on. Every page about it, the README of the plugin, `status` and the first output of each command say "experimental, never tried on real platforms". No gate is looser: production always needs the yes of a named person and a rehearsed way back. Every *Account* box stays open, and the trials on free plans spend nothing. ADR-0009 stays proposed: the maintainer was not asked to accept it. The number is given when the branches are joined. | §5.21, M163, M164, Q186, Q192, Q193 |
 
 **The words of D135 and D136, as the maintainer wrote them** (2026-12-24, in Italian, relayed by the coordinator):
 
@@ -12642,14 +12645,14 @@ column says what happens if there is no answer.
 
 | # | Question | Blocks | The planner's view, if asked; and what holds with no answer |
 |---|---|---|---|
-| Q186 | The closing trial needs a paid Jira plan for about a month and some use of a model, both at the maintainer's cost. Is that approved, and with which limit? | M164, and the *Account* boxes of M157 | Yes, with a limit in writing before the start. With no answer: nothing is bought, M164 does not start, and the cycle is not released |
+| Q186 | The closing trial needs a paid Jira plan for about a month and some use of a model, both at the maintainer's cost. Is that approved, and with which limit? | M164, and the *Account* boxes of M157 | Yes, with a limit in writing before the start. With no answer: nothing is bought, M164 does not start, and the cycle is released only as experimental (D-next, 2026-12-31). The maintainer wants trials on the free plans first, with no spending; a guide for them is in the documentation, and they do not replace M164 |
 | Q187 | Is the pilot repository public or private? | M155, M156 | Public: real approvals are available on any plan. A private fixture shows the other case, where production is manual. With no answer: the private fixture only, so the enforced approval stays unproven |
 | Q188 | Who accepts and who approves production in the pilot, and where does it run? | M155, M156, M164 | The maintainer for both, on a small host he already has or can delete. With no answer: the cycle stops at development |
 | Q189 | A pull request made without Emberdoor has no receipt, so it can never be promoted. Is that kept, or may a named person accept it, recorded as `no receipt`? | M154, M156 | Keep it in the pilot and decide after the trial, with the number of cases seen. With no answer: it stays refused |
 | Q190 | How long may the record keep the account ids of the people who worked and approved? A lawyer answers this, not Emberdoor | use by any team other than the maintainer | Ask before the first outside user. With no answer: the maintainer's own data only, and the limits page says so |
 | Q191 | Is the cycle a new plugin, `emberdoor-delivery`, or part of `emberdoor-ops`? | M152, §3.3 | A new plugin: not everyone who uses the kernel needs it, and a name is never changed later. With no answer: it is built under that name on its branch, and no release holds it |
-| Q192 | Is ADR-0009 accepted: the platforms run the delivery, Emberdoor keeps one record and refuses what was not tested? | the first release of the cycle | Decide after M163 and M164, with both results. With no answer: the formats stay open and nothing is released |
-| Q193 | The study's rule, written before the test, says to stop if the platforms alone leave two steps or fewer, or only settings. Now that the cycle is built first, does the rule still hold, and what does it stop? | M164, the first release | Keep it, and let it decide what is released: the set-up instructions alone, or the whole cycle. The maintainer applies it. With no answer: the cycle is not released |
+| Q192 | Is ADR-0009 accepted: the platforms run the delivery, Emberdoor keeps one record and refuses what was not tested? | the first release of the cycle | Decide after M163 and M164, with both results. With no answer: the formats stay open and the cycle is released only as experimental (D-next, 2026-12-31). The maintainer was not asked to accept ADR-0009 then: it stays proposed |
+| Q193 | The study's rule, written before the test, says to stop if the platforms alone leave two steps or fewer, or only settings. Now that the cycle is built first, does the rule still hold, and what does it stop? | M164, the first release | Keep it, and let it decide what is released: the set-up instructions alone, or the whole cycle. The maintainer applies it. With no answer: the cycle is released only as experimental (D-next, 2026-12-31), and the rule still decides what drops that word |
 | Q195 | The enrolment with Apple comes later (D150): when? And which way for Windows, where the maintainer needs an account too? | macOS and Windows, in M170 and in later previews | macOS: soon after the post. Windows: the Microsoft Store first, where [Microsoft signs an MSIX package](https://learn.microsoft.com/en-us/windows/apps/package-and-deploy/code-signing-options); a certificate or a free programme for open source later. With no answer: the application stays on Linux only |
 | Q196 | The four legal questions of the application (REQ-DESK-036) go to a lawyer. Who asks, and when? The preview is a download too, so it needs them as much as the stable version | M170, M175 | The maintainer, now. With no answer: no download of either kind, unless the maintainer waives this for the preview, in writing, with the date |
 | Q197 | When are the name of the application and its identifier made public, and who searches the trademark registers first? The identifier can never change once a copy is installed | M170, M175, M179 | Decided so far (D155): not "Emberdoor Desktop"; an English name, similar to Emberdoor, with the same concept; no trademark registration for now. Our view on the rest: Emberdoor in the line below the name, and an identifier built on the maintainer's own domain, which stays right if the name changes. The name is chosen and is not written here, because a name nobody has registered can be taken. Searching the trademark registers is a separate thing from registering, and nobody has done it. With no answer: no installer leaves the project, so no preview |

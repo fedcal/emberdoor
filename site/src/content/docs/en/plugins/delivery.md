@@ -11,8 +11,8 @@ chat, pipeline and environments already exist. You describe them in one file. On
 what your platform does not enforce and what costs money.
 
 :::caution[Incubating]
-This plugin is off by default, and today it checks, and shows what GitHub shows. The delivery cycle it prepares is **not available**: see
-[what it does not do yet](#what-it-does-not-do-yet). The format of the file is fixed; more parts will use it.
+This plugin is off by default. Today it checks your delivery and shows what GitHub shows. The delivery cycle (the record, promotions and the pipeline) is **experimental: never tried on real platforms**, and off until you
+[turn it on](#turn-the-cycle-on). See [what it does not do yet](#what-it-does-not-do-yet).
 :::
 
 ## Enable it
@@ -55,7 +55,7 @@ When a run has both findings and something it could not measure, it exits 1.
 - `--online` and `read` know GitHub's public site only. GitLab, Azure DevOps, a server of your own and another pipeline give exit code 2.
 - It does not read whether the automations of your tracker and your chat are active. It lists them for you to look at.
 - It accepts one production environment.
-- The format of [the record](#the-record) and of the pipeline that it prints may still change until the first release of the delivery cycle. Do not rely on either yet.
+- The format of [the record](#the-record) and of the pipeline that it prints may still change while the cycle is experimental. A later version may ask you to begin a new record.
 
 ## What GitHub shows now
 
@@ -98,6 +98,20 @@ A project can give its own name to each state and to each environment. The name 
 ```
 
 An environment takes a `label` of its own, next to its `id`.
+
+## Turn the cycle on
+
+The cycle is experimental: never tried on real platforms. Its rules are tested against simulated ones only. While it is off, each of its commands ends with exit code 2 and does nothing; `check` and `read` always work.
+To turn it on for a project, add this to `.emberdoor/config.json` and commit it, so that your pipeline finds it too:
+
+```json
+{
+  "delivery": { "experimental": true }
+}
+```
+
+To turn it off, set it to `false`. This switch loosens no rule. Production always needs the yes of a named person, and a way back that was rehearsed before. On a real project most commands still end with exit code 2, because this version cannot read the facts of
+a cycle from a real platform. To try what works today without spending anything, follow [Try the delivery cycle on free plans](/en/how-to/try-the-delivery-cycle-for-free/).
 
 ## The record
 

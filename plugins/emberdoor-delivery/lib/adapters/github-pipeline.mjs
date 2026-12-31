@@ -197,6 +197,6 @@ export function render(jobs, { tenant, actions, emberdoorAt, emberdoorFrom = nul
     permissions: {},
     jobs: Object.fromEntries(jobs.map((j) => [j.id, jobOf(j, { tenant, actions, emberdoorAt, emberdoorFrom })])),
   };
-  const head = ['Made by `emberdoor delivery pipeline` from the delivery file. Make it again after a change of that file.', 'It has no schedule and calls no paid service of its own. Your platform holds production, not this file.', ...(version ? [`Emberdoor ${version} is commit ${emberdoorAt}.`] : []), ...notes];
+  const head = ['Made by `emberdoor delivery pipeline` from the delivery file. Make it again after a change of that file.', 'Experimental: never tried on real platforms.', 'It has no schedule and calls no paid service of its own. Your platform holds production, not this file.', ...(version ? [`Emberdoor ${version} is commit ${emberdoorAt}.`] : []), ...notes];
   return `${head.map((l) => `# ${l.replace(/[\r\n]+/g, ' ')}`).join('\n')}\n${yaml(body)}\n`;
 }

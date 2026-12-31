@@ -14,7 +14,7 @@ import { spawnSync } from 'node:child_process';
 import { pathToFileURL } from 'node:url';
 import { recordingServer, fakeTime } from './server.mjs';
 import { kernel } from './kernel.mjs';
-import { MARKER_TOKEN, cleanEnv, tempDir, tenant as example } from './project.mjs';
+import { CONFIG_FILE, MARKER_TOKEN, ON, cleanEnv, tempDir, tenant as example } from './project.mjs';
 import { PASSING, rehearsal } from './history.mjs';
 import { TENANT_FILE } from '../../lib/tenant.mjs';
 
@@ -99,6 +99,7 @@ function remoteWith(tenant) {
   git(dir, ['init', '-q', '-b', 'main', work]);
   fs.mkdirSync(path.join(work, '.emberdoor'));
   fs.writeFileSync(path.join(work, '.emberdoor', 'delivery.json'), JSON.stringify(tenant));
+  fs.writeFileSync(path.join(work, ...CONFIG_FILE.split('/')), ON);
   git(work, ['add', '-A']);
   git(work, ['commit', '-q', '-m', 'seed']);
   git(work, ['push', '-q', bare, 'main']);

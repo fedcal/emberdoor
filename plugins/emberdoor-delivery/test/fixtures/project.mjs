@@ -54,10 +54,16 @@ export function files(...tenants) {
   };
 }
 
+export const STATE_DIR = '.emberdoor';
+export const CONFIG_FILE = `${STATE_DIR}/config.json`;
+/** The switch of the cycle, as a person turns it on. */
+export const ON = JSON.stringify({ delivery: { experimental: true } });
+
 /** A project directory holding `file` (an object or raw text) as .emberdoor/delivery.json, and what the example names. */
-export function project(file, { files: named = true } = {}) {
+export function project(file, { files: named = true, on = true } = {}) {
   const dir = tempDir();
-  fs.mkdirSync(path.join(dir, '.emberdoor'));
+  fs.mkdirSync(path.join(dir, STATE_DIR));
+  if (on) fs.writeFileSync(path.join(dir, ...CONFIG_FILE.split('/')), ON);
   if (named) {
     for (const f of NAMED.folders) fs.mkdirSync(path.join(dir, f));
     for (const f of NAMED.files) {

@@ -31,7 +31,7 @@ Requirements: [`delivery-cycle.md`](delivery-cycle.md). Architecture:
 DC-0, the test with real accounts, was written to come first and to stop everything if the platforms alone were
 enough. On the same day the maintainer asked for everything to be built first and tried at the end (`ROADMAP.md` §7.2,
 D132). So the slices are built now, on a decision record that is still proposed; the trial by script (M163) and the one
-with real accounts (M164) come last. They block the first release of the cycle, not the building. The rule for stopping is
+with real accounts (M164) come last. They block the first release of the cycle that is not experimental, not the building (`ROADMAP.md` D-next, 2026-12-31). The rule for stopping is
 kept, and the maintainer applies it (Q193).
 
 ## Accounts, and what each one is for

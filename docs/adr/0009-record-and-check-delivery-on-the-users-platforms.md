@@ -8,10 +8,10 @@
 - **Decision class:** one-way door (the tenant file, the layout of the record and the state names become things users' repositories contain)
 - **Supersedes:** —
 - **Superseded by:** —
-- **Review by:** the end of the closing trial (M163 by script, M164 with real accounts), before the first release of the cycle
+- **Review by:** the end of the closing trial (M163 by script, M164 with real accounts), before the first release of the cycle that is not experimental
 - **Reviewed:** on 2026-12-31 an agent in the role `solution-architect`, which wrote neither, judged two designs of this record as they were in commit `34c306f3e`: how the pipeline fetches Emberdoor (section 2), and `resume` (section 11).
   Both stand, with nine changes, R1 to R9, which are marked where they are made. The code follows each of them, and the architect has still to read that
-- **Building before the decision:** on 2026-12-24 the maintainer said "develop everything, at the end we do the tests" (relayed by the coordinator, who read it as leave to build on this record now). That is not an acceptance: the status stays `proposed`, the formats can change, and they are frozen only at the first release, after the trial (`ROADMAP.md` D132, Q192)
+- **Building before the decision:** on 2026-12-24 the maintainer said "develop everything, at the end we do the tests" (relayed by the coordinator, who read it as leave to build on this record now). On 2026-12-31 the maintainer allowed a release before the trial, as experimental and off until the user turns it on (D-next). That is not an acceptance: the status stays `proposed`, the formats can change, and they are frozen only at the first release, after the trial (`ROADMAP.md` D132, Q192)
 
 Number 0008 is taken by a record on branch `wave1/m95`, not merged when this was written. A first draft
 of this record proposed an engine that moved the board, sent messages and deployed.
@@ -457,7 +457,7 @@ environments/<name>/<sha256>.json  copy of a run: deployment, rehearsal, end of 
 
 **The format has a number (R2).** The record lives in the user's repository and is read by versions that nobody can update from here: a pipeline holds one commit of Emberdoor, and each person's machine another. The number is raised with every new kind of file, step or move.
 A version that meets a higher one than it knows reads nothing and ends with exit 2, "written by a newer version of Emberdoor". Exit 1 stays for damage: what a version does not know in a record of its own format. A file of the record is never changed, so each number is a file of its own.
-This has to be there before the first release, because a pin already in use cannot learn it. Until that release the format may still change without a new number.
+This has to be there before the first release, also an experimental one, because a pin already in use cannot learn it. Until that release the format may still change without a new number. After it every change raises the number, also while the cycle is experimental, and what an older record needs then (to be read, or to begin a new one) is said in the release notes.
 
 **The record has an end.** Above 50,000 files no version reads it, and every command ends with exit 2. From 40,000 on `reconcile`, `status` and `verify-ledger` say so. At 200 files a day the end comes after 250 days. A new start from a snapshot is **not built**, and how long a large record takes to read was not measured.
 
@@ -611,7 +611,7 @@ checks, attestations and environments already come close. Emberdoor would then b
 that the record is worth something only **across** vendors and across clients, and that is not proven. **So M164 runs the same
 ticket twice, first with the platforms alone. If the steps they leave are two or fewer, or are all settings
 of a platform, choose option D and release the set-up instructions only.** This test was to come before any code;
-since D132 it comes before the first release, so what it can save is the upkeep, not the building.
+since D132 it comes before the first release that is not experimental, so what it can save is the upkeep, not the building.
 
 **Risks**
 

@@ -3,6 +3,7 @@
  * say different things. In `check`, what to do comes first. Everything that came from outside passes through `clean`.
  */
 import { stateWords } from './confirmations.mjs';
+import { EXPERIMENTAL } from './experimental.mjs';
 import { unprovenLines } from './render-unproven.mjs';
 import { WITH_WORDS } from './tenant.mjs';
 import { clean } from './text.mjs';
@@ -49,6 +50,7 @@ function openLines(r) {
   if (!r.tenant) return [];
   const notBuilt = r.capabilities.filter((c) => c.state === 'not-built').map((c) => c.id);
   return [
+    'The cycle itself (the record, promotions, the pipeline) is experimental, was never tried on real platforms, and is off until you turn it on',
     r.mode === 'offline' && 'Offline, an approval is only what the file says: --online asks your platform',
     r.notCheckable.length && `Look at these yourself, no program checked them: ${r.notCheckable.join(', ')}`,
     notBuilt.length && `Not in this version of Emberdoor: ${notBuilt.join(', ')}`,
@@ -156,7 +158,7 @@ const overlapLines = ({ overlaps, notCompared }) => [
 export function renderStatus(r) {
   // Every release ever rejected stays in the record: only the one that was asked for opens the text.
   const asked = r.releases.length === 1 && !r.tasks.length ? r.releases : [];
-  const out = [...rejectedLines(asked), ...heading(r, 'Recorded state'), ...problemLines(r.problems, r.notice)];
+  const out = [EXPERIMENTAL, ...rejectedLines(asked), ...heading(r, 'Recorded state'), ...problemLines(r.problems, r.notice)];
   for (const [title, list] of [['Tasks', r.tasks], ['Releases', r.releases]]) {
     if (!list.length) continue;
     out.push(title);
