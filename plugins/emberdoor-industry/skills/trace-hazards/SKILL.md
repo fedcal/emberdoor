@@ -24,7 +24,7 @@ The file is `hazards.json`, `risk-file.json` or `pericoli.json`, anywhere in the
 ```
 
 A control that is a safety function of a machine also has `"safetyFunction": true`, `requirements`, `paths` and a
-`review` with `by`, `on` and `commit`.
+`review` with `by`, `on` and `commit`. `verifiedBy` holds a test file, `file#name`, or an identifier that a test carries.
 
 1. If there is no file, ask the risk owner for the hazards. Offer the shape above; do not fill the list yourself.
 2. Run `emberdoor.mjs industry hazards`.
@@ -40,8 +40,9 @@ A control that is a safety function of a machine also has `"safetyFunction": tru
 
 ## What this does not do
 
-It never adds, removes, ranks or accepts a hazard. A level such as "SIL 2" or a stop time that no person recorded is
-reported, not judged.
+It never adds, removes, ranks or accepts a hazard. With a pack for machines, a level such as
+"SIL 2" or "category 3", or a stop time, that no person recorded is reported and not judged. It looks in the hazard
+files, the requirements, the README and the Markdown files of `docs/`, and nowhere else: a value in the code is not seen.
 
 The command comes from `emberdoor-core` and is on PATH as `emberdoor.mjs`. If it does not know `industry`, or says
 that the plugin is not enabled, say so and stop: nothing was checked.

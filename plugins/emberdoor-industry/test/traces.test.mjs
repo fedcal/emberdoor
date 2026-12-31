@@ -26,6 +26,13 @@ describe('hazards (REQ-CONS-IND-036)', () => {
     assert.match(await found({}, {}), /nobody has accepted the risk that is left/);
     assert.match(await found({}, decision('healthcare', 'd4', 'not-accepted', 'HZ-1')), /did not accept/);
   });
+  test('a verification that names no test does not count', async () => {
+    const files = { ...TEST, ...accepted, 'test/empty.test.js': 'const a = 1;', 'test/ten.test.js': "test('REQ-010 logs the dose', () => {});" };
+    const found = async (ref) => (await trace(['healthcare'], { ...hazards([one({}, { verifiedBy: [ref] })]), ...files })).out;
+    for (const ref of ['t', 'TODO', 'test', 'a', 'TODO write the test']) assert.match(await found(ref), /missing verification: ".*" is not a test file, an identifier or the name of a test/, ref);
+    for (const [ref, says] of [['test/dose.test.js#war', /holds no "war"/], ['test/empty.test.js', /holds no test/], ['REQ-01', /no test names "REQ-01"/], ['REQ-0', /no test names/]]) assert.match(await found(ref), says, ref);
+    for (const ref of ['REQ-001', 'REQ_001', 'warns above the maximum', 'test/dose.test.js', 'REQ-010']) assert.doesNotMatch(await found(ref), /missing verification/, ref);
+  });
   test('an empty list is for the risk owner, no file is not measured, and a file that is not JSON neither', async () => {
     const empty = await trace(['healthcare'], hazards([]));
     assert.equal(empty.code, 1);
@@ -51,6 +58,26 @@ describe('safety functions (REQ-CONS-IND-053)', () => {
     assert.equal(withIt.code, 0, withIt.out);
   });
   test('another value than the decided one is named', async () => assert.match((await trace(['robotics'], { ...hazards([stop]), ...TEST, ...req('The arm stops in 500 ms.'), ...d4, ...d3 })).out, /"500 ms"/));
+  test('a value inside a longer one is not the decided one, and a time in other words is', async () => {
+    const say = async (text) => (await trace(['robotics'], { ...hazards([stop]), ...TEST, ...req(text), ...d4, ...d3 })).out;
+    assert.match(await say('The arm stops in 20 ms.'), /states "20 ms"/);
+    assert.doesNotMatch(await say('The arm stops in 0,2 seconds, performance level d.'), /no human decision/);
+  });
+  test('levels in words, and a stop time in a control nobody marked or in a document, are found', async () => {
+    const root = project(['robotics'], { ...hazards([one({}, { description: 'The gripper stops within 50 ms, category 3' })]), ...TEST, ...d4, 'docs/design.md': 'We aim at Performance Level d.\n\nIl braccio si ferma in 80 ms. The log is kept for 30 s.\n', 'README.md': 'It is built to safety integrity level 2 and PL e.' });
+    const { out, code } = await run(root, ['hazards']);
+    assert.equal(code, 1);
+    for (const re of [/states "50 ms" for a stop and is not marked a safety function/, /category 3: a level/, /docs\/design\.md +Performance Level d: a level/, /docs\/design\.md +80 ms: a time for a stop/, /README\.md +safety integrity level 2: a level/, /README\.md +PL e: a level/]) assert.match(out, re);
+    assert.doesNotMatch(out, /30 s:/);
+  });
+  test('no control marked and nobody who said that there is none is an open question', async () => {
+    const files = { ...hazards([one()]), ...TEST, ...d4 };
+    const open = await trace(['robotics'], files);
+    assert.equal(open.code, 1);
+    assert.match(open.out, /no control is marked a safety function, and no person has said that there is none/);
+    assert.match((await trace(['robotics'], { ...files, ...fact({ 'product.safety-function': true }) })).out, /something here keeps people safe, and no control is marked/);
+    assert.doesNotMatch((await trace(['healthcare'], { ...hazards([one()]), ...TEST, ...accepted })).out, /safety function/);
+  });
   test('"none", recorded by a person, is said with the name', async () => {
     const r = await trace(['robotics'], { ...hazards([one()]), ...TEST, ...d4, ...fact({ 'product.safety-function': false }) });
     assert.equal(r.code, 0, r.out);

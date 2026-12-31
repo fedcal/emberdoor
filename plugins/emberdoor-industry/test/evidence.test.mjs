@@ -161,6 +161,15 @@ describe('decisions (REQ-CONS-IND-010, -025)', () => {
 });
 
 describe('claims (REQ-CONS-IND-009, -034)', () => {
+  test('a robot called safe and a level called met are found in plain words, and a sentence that denies them is not', async () => {
+    const robot = async (text, packs = ['robotics']) => run(project(packs, { 'README.md': text }), ['claims']);
+    const r = await robot('This robot is safe and SIL 3 compliant. Certified safe for people.\n');
+    assert.equal(r.code, 1);
+    for (const p of [/"robot is safe"/, /"SIL 3 compliant"/, /"certified safe"/i]) assert.match(r.out, p);
+    for (const text of ['Il robot è sicuro.', 'PL d certified', 'Performance level d compliant', 'The arm is safe around people']) assert.equal((await robot(text)).code, 1, text);
+    for (const text of ['This robot is not certified safe.', 'We save the safe position.', 'SIL 3 needs an assessor.']) assert.equal((await robot(text)).code, 0, text);
+    assert.equal((await robot('ASIL B compliant', ['automotive'])).code, 1);
+  });
   const at = async (text, files = {}, industry = {}) => run(project(['healthcare'], { 'README.md': text, ...files }, { industry }), ['claims']);
   test('a claim is found with file and line; quoted with its source or denied, it is listed and not counted', async () => {
     const r = await at('# App\n\nIt diagnoses flu.\n');

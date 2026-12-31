@@ -13,18 +13,28 @@ import path from 'node:path';
 import { EXIT } from './project.mjs';
 import { normal } from './ids.mjs';
 import { allRequirements, readAll, TESTS } from './lifecycle.mjs';
+import { levelsIn, once, stopTimesIn, valuesIn } from './safety-words.mjs';
 
 const GLOBS = ['**/{hazards,risk-file,pericoli}.json'];
-const TARGET = /\b(?:PL ?[a-e]|SIL ?[1-4]|ASIL ?[A-D])\b/g;
-const VALUE = /(?<![\w.,])\d+(?:[.,]\d+)?\s?(?:ms|s|sec|N|mm\/s|m\/s|kg|°C|bar)\b(?!\/)/g;
+/** Text where a level or a stop time is looked for, beside the hazard files and the requirements. */
+const PROSE = ['README*.md', 'docs/**/*.{md,mdx}'];
+const FACT = 'product.safety-function';
 const isList = Array.isArray;
+const esc = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+/** Is `name` in the text as whole words? "stops" is not found in "nonstops", and REQ-1 not in REQ-10. */
+const holds = (text, name) => new RegExp(`(?<![\\p{L}\\p{N}])${esc(name)}(?![\\p{L}\\p{N}])`, 'u').test(text);
+/** An identifier with a number, or a name of two words or more. "t" and "TODO" name no test. */
+const namesATest = (ref) => !/^\s*(?:todo|tbd)\b/i.test(ref) && ((ref.trim().length >= 4 && /\p{L}/u.test(ref) && /\d/.test(ref)) || /\p{L}{2,}[\s_-]+\S*\p{L}{2,}/u.test(ref));
+const A_TEST = /\b(?:test|tests|it|describe|scenario|scenarios|def test\w*|assert\w*|expect|TEST\w*|Scenario|should)\b|@Test|#\[test\]|\bfunc Test/;
 
 function verified(ref, { root, tests }) {
   const [file, name] = String(ref).split('#');
   const inTests = tests.find((t) => t.file === file.replace(/^\.\//, ''));
-  if (inTests) return !name || inTests.text.includes(name) ? null : `${file} holds no "${name}"`;
+  if (inTests && !name) return A_TEST.test(inTests.text) ? null : `${file} holds no test`;
+  if (inTests) return holds(inTests.text, name) ? null : `${file} holds no "${name}"`;
   if (/[\\/]|\.\w{1,5}$/.test(file)) return fs.existsSync(path.join(root, file)) ? `${file} exists and is not a test file this check reads` : `${file} does not exist`;
-  return tests.some((t) => t.text.includes(ref) || normal(t.text).includes(normal(ref))) ? null : `no test names "${ref}"`;
+  if (!namesATest(ref)) return `"${ref}" is not a test file, an identifier or the name of a test`;
+  return tests.some((t) => holds(t.text, ref) || holds(normal(t.text), normal(ref))) ? null : `no test names "${ref}"`;
 }
 
 /** The pack whose decisions belong to this file: the one of the chosen packs with a decision per hazard. */
@@ -37,7 +47,7 @@ export function traceHazards(project, kernel, file = null) {
   const pack = ownerPack(project);
   const { texts: tests } = readAll(project, kernel, TESTS);
   const requirements = allRequirements(readAll(project, kernel, ['**/{requirements,requisiti}/**/*.{json,md,csv}', '**/{requirements,requisiti,srs}.{json,md,csv}']).texts);
-  const ctx = { ...project, tests, requirements, pack };
+  const ctx = { ...project, tests, requirements, pack, decided: decidedKeys(project) };
   const all = { files: found, hazards: 0, links: 0, findings: [], safetyFunctions: 0, notes: [], unmeasured: [] };
   for (const f of found) {
     const { value, problem } = kit.readJson(root, path.resolve(root, f));
@@ -59,6 +69,7 @@ export function traceHazards(project, kernel, file = null) {
     }
   }
   targets(ctx, found, all, kernel);
+  asked(ctx, all);
   return all;
 }
 
@@ -67,7 +78,9 @@ function controlFindings(ctx, h, c, say, all) {
   const refs = isList(c?.verifiedBy) ? c.verifiedBy.filter((x) => typeof x === 'string' && x.trim()) : [];
   if (!refs.length) say('nothing verifies this control', name);
   for (const r of refs) { all.links += 1; const why = verified(r, ctx); if (why) say(`missing verification: ${why}`, name); }
-  if (c?.safetyFunction === true) safety(ctx, c, name, say, all);
+  if (c?.safetyFunction === true) { safety(ctx, c, name, say, all); return; }
+  if (!asksSafety(ctx) || ctx.kit.decidedNo(ctx.profile, FACT)) return;
+  for (const v of once(stopTimesIn(String(c?.description ?? '')))) if (!ctx.decided.has(v.key)) say(`states "${v.said}" for a stop and is not marked a safety function, and that value has no human decision behind it (decision robotics d3)`, name);
 }
 
 function safety(ctx, c, name, say, all) {
@@ -79,16 +92,15 @@ function safety(ctx, c, name, say, all) {
   if (d3.state !== 'recorded') say(`no person has recorded what this safety function must do (decision robotics d3): ${d3.problem}`, name);
   const ids = isList(c.requirements) ? c.requirements.map(normal) : [];
   if (!ids.length) say('a safety function with no requirement', name);
-  const decided = `${d3.record?.answer ?? ''} ${(d3.record?.basis ?? []).join?.(' ') ?? ''}`.replace(/\s/g, '').toLowerCase();
-  const said = (t) => decided.includes(t.replace(/\s/g, '').toLowerCase());
+  const said = keysOf(`${d3.record?.answer ?? ''} ${[d3.record?.basis ?? []].flat().join(' ')}`);
   for (const id of ids) {
     all.links += 1;
     const r = requirements.get(id);
     if (!r) { say(`names requirement ${id}, which does not exist`, name); continue; }
     if (!ctx.tests.some((t) => normal(t.text).includes(id))) say(`requirement ${id} has no test that carries it`, name);
-    for (const v of new Set(r.body.match(VALUE) ?? [])) if (d3.state !== 'recorded' || !said(v)) say(`requirement ${id} states "${v}", and that value has no human decision behind it`, name);
+    for (const v of once(valuesIn(r.body))) if (d3.state !== 'recorded' || !said.has(v.key)) say(`requirement ${id} states "${v.said}", and that value has no human decision behind it`, name);
   }
-  for (const v of new Set(String(c.description ?? '').match(VALUE) ?? [])) if (d3.state !== 'recorded' || !said(v)) say(`states "${v}", and that value has no human decision behind it`, name);
+  for (const v of once(valuesIn(String(c.description ?? '')))) if (d3.state !== 'recorded' || !said.has(v.key)) say(`states "${v.said}", and that value has no human decision behind it`, name);
   if (!isList(c.paths) || !c.paths.length) return;
   const by = c.review;
   if (kit.personProblem(by?.by) || kit.dayProblem(by?.on, ctx.today) || !/^[0-9a-f]{7,40}$/.test(by?.commit ?? '')) { say('its code has no review record with a person, a day and a commit', name); return; }
@@ -109,19 +121,41 @@ function residual({ kit, root, pack, today }, h, controls, say, all) {
   say(controls.length ? `nobody has accepted the risk that is left (decision ${pack} d4 about ${h.id}: ${d.problem})` : `has no control, and nobody has accepted it without one (decision ${pack} d4 about ${h.id}: ${d.problem})`);
 }
 
-/** An integrity or performance level is a person's: it stands in a D3 record or it is reported. */
+const keysOf = (text) => new Set([...levelsIn(text), ...valuesIn(text)].map((x) => x.key));
+/** The levels and values that a person recorded in any D3 record: for the machine, or for one control. */
+function decidedKeys({ kit, root }) {
+  const dir = path.join(kit.stateBase(root), ...kit.DECISIONS_DIR);
+  let names = [];
+  try { names = fs.readdirSync(dir).filter((f) => /^robotics\.d3(?:\..+)?\.json$/.test(f)); } catch { /* no decision yet */ }
+  const records = names.map((f) => kit.readDecision(root, 'robotics', 'd3', { about: f.split('.').length > 3 ? f.split('.').slice(2, -1).join('.') : null }));
+  return keysOf(records.filter((d) => d.state === 'recorded').map((d) => `${d.record.answer} ${[d.record.basis ?? []].flat().join(' ')}`).join('\n'));
+}
+/** Does a chosen pack ask whether something here keeps people safe? */
+const asksSafety = ({ packs }) => packs.some((p) => p.doc.questions?.some((q) => q.fact === FACT));
+
+/** An integrity or performance level, and a stop time, are a person's: they stand in a D3 record or they are reported. */
 function targets(ctx, files, all, kernel) {
-  if (ctx.kit.decidedNo(ctx.profile, 'product.safety-function')) {
-    const by = ctx.profile.provenance['product.safety-function'];
+  if (ctx.kit.decidedNo(ctx.profile, FACT)) {
+    const by = ctx.profile.provenance[FACT];
     all.notes.push(`safety functions: not applicable, ${by.decidedBy} recorded on ${by.decidedOn} that there is none`);
     return;
   }
-  const dir = path.join(ctx.kit.stateBase(ctx.root), ...ctx.kit.DECISIONS_DIR);
-  let decided = '';
-  try { decided = fs.readdirSync(dir).filter((f) => /^robotics\.d3(?:\..+)?\.json$/.test(f)).map((f) => ctx.kit.readDecision(ctx.root, 'robotics', 'd3', { about: f.split('.').length > 3 ? f.split('.').slice(2, -1).join('.') : null })).filter((d) => d.state === 'recorded').map((d) => JSON.stringify(d.record)).join(' '); } catch { /* no decision yet */ }
-  const known = decided.replace(/\s/g, '').toLowerCase();
-  const sources = [...files.map((f) => ({ file: f, text: kernel.readInside(ctx.root, path.resolve(ctx.root, f)) ?? '' })), ...[...ctx.requirements].map(([id, r]) => ({ file: `${r.file} ${id}`, text: r.body }))];
-  for (const s of sources) for (const t of new Set(s.text.match(TARGET) ?? [])) if (!known.includes(t.replace(/\s/g, '').toLowerCase())) all.findings.push({ file: s.file, id: t, text: 'a level with no human decision behind it (decision robotics d3)' });
+  const machine = asksSafety(ctx);
+  const requirementFiles = new Set([...ctx.requirements.values()].map((r) => r.file));
+  const prose = machine ? readAll(ctx, kernel, PROSE).texts.filter((t) => !requirementFiles.has(t.file)) : [];
+  const sources = [...files.map((f) => ({ file: f, text: kernel.readInside(ctx.root, path.resolve(ctx.root, f)) ?? '', levelsOnly: true })), ...[...ctx.requirements].map(([id, r]) => ({ file: `${r.file} ${id}`, text: r.body, about: `requirement ${id} states` })), ...prose];
+  for (const s of sources) {
+    for (const t of once(levelsIn(s.text))) if (!ctx.decided.has(t.key)) all.findings.push({ file: s.file, id: t.said, text: 'a level with no human decision behind it (decision robotics d3)' });
+    // The controls were read one by one, and a requirement of a safety function was reported with it.
+    if (machine && !s.levelsOnly) for (const v of once(stopTimesIn(s.text))) if (!ctx.decided.has(v.key) && !(s.about && all.findings.some((f) => f.text.startsWith(`${s.about} "${v.said}"`)))) all.findings.push({ file: s.file, id: v.said, text: 'a time for a stop with no human decision behind it (decision robotics d3)' });
+  }
+}
+
+/** Nobody marked a control and nobody said that there is nothing to mark: that is an open question, not a clean result. */
+function asked(ctx, all) {
+  if (!asksSafety(ctx) || all.safetyFunctions || !all.hazards || ctx.kit.decidedNo(ctx.profile, FACT)) return;
+  const yes = ctx.kit.factValue(ctx.profile, FACT) === true;
+  all.findings.push({ file: all.files[0], id: FACT, text: yes ? 'the profile says that something here keeps people safe, and no control is marked "safetyFunction": true' : 'no control is marked a safety function, and no person has said that there is none' });
 }
 
 export function hazardsCommand(project, kernel, file, { json }, out, errOut) {
