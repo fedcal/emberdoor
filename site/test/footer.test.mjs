@@ -24,12 +24,12 @@ function run(files) {
   return { code: r.status, out: r.stdout + r.stderr };
 }
 
-const GOOD = { 'en/index.html': page('Created by', 'en'), 'it/index.html': page('Creato da', 'it'), 'index.html': 'x' };
+const GOOD = { 'en/index.html': page('Created by', 'en'), 'it/index.html': page('Creata da', 'it'), 'index.html': 'x' };
 
 test('both languages with the line: exit 0', () => assert.equal(run(GOOD).code, 0));
 
 test('a page without the line, or with another link, is named: exit 1', () => {
-  const r = run({ ...GOOD, 'en/a/index.html': '<footer></footer>', 'it/b/index.html': page('Creato da', 'en') });
+  const r = run({ ...GOOD, 'en/a/index.html': '<footer></footer>', 'it/b/index.html': page('Creata da', 'en') });
   assert.equal(r.code, 1, r.out);
   assert.match(r.out, /en\/a\/index\.html/);
   assert.match(r.out, /it\/b\/index\.html/);
@@ -50,6 +50,10 @@ test('the check runs after every build, and the footer of the site holds the lin
   assert.match(scripts.postbuild, /check-footer\.mjs/);
   const footer = fs.readFileSync(path.join(site, 'src/components/Footer.astro'), 'utf8');
   assert.match(footer, /built: 'Created by '/);
-  assert.match(footer, /built: 'Creato da '/);
+  assert.match(footer, /built: 'Creata da '/);
   assert.match(footer, /href=\{`https:\/\/federicocalo\.dev\/\$\{lang\}\/`\}/);
+});
+
+test('the Italian line is the one the roadmap words, not the masculine one', () => {
+  assert.equal(run({ ...GOOD, 'it/index.html': page('Creato da', 'it') }).code, 1);
 });

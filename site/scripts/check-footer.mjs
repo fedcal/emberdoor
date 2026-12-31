@@ -11,7 +11,7 @@ import { startedDirectly } from '../../scripts/lib/entry.mjs';
 
 export const LINES = {
   en: { words: 'Created by', href: 'https://federicocalo.dev/en/' },
-  it: { words: 'Creata da|Creato da', href: 'https://federicocalo.dev/it/' },
+  it: { words: 'Creata da', href: 'https://federicocalo.dev/it/' },
 };
 
 const escape = (s) => s.replace(/[.*+?^${}()[\]\\/]/g, '\\$&');

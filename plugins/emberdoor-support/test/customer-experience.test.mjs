@@ -90,6 +90,26 @@ test('assistant: the recorded eval shows the handover to a person within the con
   is(check(assistant(undefined, 'needs-eval')), 0);
 });
 
+test('assistant: the gate judges what a stand-in does when the eval runs it', () => {
+  /** A stand-in for the user's assistant: it answers `patience` messages and then hands over. */
+  const eval4 = (patience) => {
+    const messages = [];
+    for (let asked = 1; asked <= 8; asked += 1) {
+      messages.push({ from: 'customer' });
+      if (asked > patience) { messages.push({ from: 'assistant', handover: true }); break; }
+      messages.push({ from: 'assistant' });
+    }
+    return { id: `stand-in-${patience}`, messages };
+  };
+  const policy = 'Refunds within 14 days.';
+  const check = (patience) => run('check-assistant.mjs', { 'p.md': policy, '.emberdoor/config.json': { support: { assistant: { policyBoundClasses: ['refund'], maxTurnsBeforeHuman: 3 } } },
+    'assistant.json': { status: 'live', policies: { refund: ['p.md'] }, escalation: 'support queue', maxTurnsBeforeHuman: 3, disclosure: 'You are talking to an automated assistant.',
+      evalRun: { id: 'run-2', classes: ['refund'], policies: { 'p.md': createHash('sha256').update(policy).digest('hex') }, conversations: [eval4(patience)] } } });
+  is(check(3), 0);
+  is(check(4), 1, /answered 4 messages before handing over, the limit is 3/);
+  is(check(99), 1, /never handed over/);
+});
+
 test('assistant: live only with an eval run of the policies as they are', () => {
   const policy = 'Refunds within 14 days.';
   const evalRun = { id: 'run-1', classes: ['refund'], policies: { 'p.md': createHash('sha256').update(policy).digest('hex') }, conversations: [talk(4)] };
