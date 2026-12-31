@@ -58,14 +58,26 @@ const REPAIR_SCHEMA = {
   type: 'object',
   required: ['fixed', 'disputed', 'summary'],
   properties: {
-    fixed: { type: 'array', items: { type: 'string' }, description: 'ids whose test failed before the repair and passes now' },
+    fixed: { type: 'array', items: { type: 'object', required: ['id', 'test'], properties: { id: { type: 'string' }, test: { type: 'string', description: 'the name of the test that failed before the repair and passes now' } } } },
     disputed: { type: 'array', items: { type: 'object', required: ['id', 'evidence'], properties: { id: { type: 'string' }, evidence: { type: 'string', maxLength: 300 } } } },
     summary: { type: 'string', maxLength: 600 },
   },
 }
 
+/** Why a review cannot be used, or null. Its verdict is never believed against its own list. */
+const unusable = (r) => {
+  if (!r || r.verdict === 'not-reviewable') return 'the review could not be made'
+  if (!Array.isArray(r.findings)) return 'the review has no list of findings'
+  if (r.verdict === 'findings' && !r.findings.length) return 'the review says that there are findings and lists none'
+  if (!/^[0-9a-f]{7,64}$/.test(r.head ?? '')) return 'the review does not name the commit it read'
+  if (!r.record?.trim()) return 'the review left no record'
+  return null
+}
+
 const history = []
 let open = []
+let clean = false
+const seen = new Map()
 let stopped = null
 for (let round = 1; round <= limits.rounds; round += 1) {
   const known = open.map((f) => f.id)
@@ -76,11 +88,13 @@ for (let round = 1; round <= limits.rounds; round += 1) {
     `If you cannot read the commits, the verdict is "not-reviewable".`,
     { label: `review:${round}`, phase: 'Review', model: 'opus', effort: 'high', schema: REVIEW_SCHEMA },
   )
-  if (!review || review.verdict === 'not-reviewable') { stopped = 'the review could not be made'; history.push({ round, open: null }); break }
+  stopped = unusable(review)
+  if (stopped) { history.push({ round, open: null }); break }
   open = review.findings
+  open.forEach((f) => seen.set(f.id, f))
   history.push({ round, head: review.head, record: review.record, open: open.map((f) => f.id) })
   log(`Round ${round}: ${open.length} open`)
-  if (!open.length) return { status: 'clean', rounds: round, limits, source, history, head: review.head }
+  if (!open.length) { clean = true; break }
   if (round === limits.rounds) break
   const strong = round >= limits.escalate
   const repair = await agent(
@@ -91,6 +105,33 @@ for (let round = 1; round <= limits.rounds; round += 1) {
     { label: `repair:${round}`, phase: 'Repair', model: strong ? 'opus' : 'sonnet', effort: strong ? 'high' : 'medium', schema: REPAIR_SCHEMA },
   )
   history[history.length - 1].repair = repair ?? null
+}
+
+// A finding that the last review no longer has was repaired or refuted. Which one, and with what evidence, goes into a
+// copy of that review, where review-status.mjs looks for it. With neither, nobody can say why it went: a person decides.
+const said = (key, id) => history.findLast((h) => h.repair?.[key]?.some((x) => x.id === id))?.repair[key].findLast((x) => x.id === id)
+const gone = [...seen.values()].filter((f) => !open.some((o) => o.id === f.id))
+const fixed = gone.filter((f) => said('fixed', f.id)?.test?.trim())
+const refuted = gone.filter((f) => !fixed.includes(f) && said('disputed', f.id)?.evidence?.trim())
+const unexplained = gone.filter((f) => !fixed.includes(f) && !refuted.includes(f))
+const dispositions = {
+  ...(fixed.length && { fixed: fixed.map((f) => ({ findingId: f.id, testName: said('fixed', f.id).test, decidedBy: 'agent' })) }),
+  ...(refuted.length && { rejected: refuted.map((f) => ({ findingId: f.id, evidence: said('disputed', f.id).evidence, decidedBy: 'agent' })) }),
+}
+const latest = history.findLast((h) => h.record)
+let recorded = null
+if (fixed.length || refuted.length) {
+  const copy = await agent(
+    `Read the review in ${latest.record}. Write it again with blackboard_write (mcp__plugin_emberdoor-core_emberdoor__blackboard_write), wave "${wave}-r${latest.round}", agent "dispositions", schema "review.v2", ` +
+    `with every field as it is and this key added exactly, and return the path it prints. Decide nothing yourself.\n\n${JSON.stringify({ dispositions }, null, 2)}`,
+    { label: 'dispositions', phase: 'Adjudication', model: 'haiku', effort: 'low', schema: { type: 'object', required: ['path'], properties: { path: { type: 'string' } } } },
+  )
+  recorded = copy?.path ?? null
+  if (!recorded) log('The dispositions were not written: review-status.mjs will still call those findings open.')
+}
+if (clean && !unexplained.length) {
+  const written = recorded !== null || !gone.length
+  return { status: written ? 'clean' : 'clean, not recorded', rounds: history.length, limits, source, history, head: latest.head, dispositions, recorded }
 }
 
 phase('Adjudication')
@@ -108,11 +149,15 @@ const record = {
   status: 'awaiting-reply',
   requestedAction: 'Decide each open finding: repair it by hand, reject it with evidence, or accept it and say why. Then record it in the review as a disposition with decidedBy human.',
   expectedOutput: 'one decision for each open finding',
-  artifacts: history.filter((h) => h.record).map((h) => ({ path: h.record, schema: 'review.v2' })),
-  summary: cut(stopped
+  // The contract wants one artifact; with no usable review, what there is to look at is the range itself.
+  artifacts: latest ? history.filter((h) => h.record).map((h) => ({ path: h.record, schema: 'review.v2' })) : [{ path: `${base}..${branch}` }],
+  summary: cut(clean
+    ? `The last review of ${branch} found nothing, and ${unexplained.length} earlier finding(s) went away with no test and no evidence.`
+    : stopped
     ? `The fix loop on ${branch} stopped in round ${rounds}: ${stopped}. ${open.length} finding(s) were open before it.`
     : `The fix loop on ${branch} stopped at its limit of ${limits.rounds} round(s) with ${open.length} finding(s) open. ${again.length} of them came back after a repair.`, 1200),
   openQuestions: [
+    ...unexplained.map((f) => cut(`${f.id} [${f.severity}] ${f.where}: ${f.what} The last review no longer has it, and there is no test and no evidence that says why.`, 400)),
     ...open.map((f) => cut(`${f.id} [${f.severity}] ${f.where}: ${f.what}`, 400)),
     ...disputes.map((d) => cut(`${d.id} is disputed by the agent that repairs: ${d.evidence}`, 400)),
   ],
@@ -123,4 +168,4 @@ const written = await agent(
 )
 if (!written?.path) log('The adjudication record was not written: it is in this result under `record`.')
 
-return { status: stopped ? 'not reviewed' : 'needs a person', rounds, limits, source, open, history, adjudication: written?.path ?? null, record }
+return { status: stopped ? 'not reviewed' : 'needs a person', rounds, limits, source, open, unexplained, dispositions, recorded, history, adjudication: written?.path ?? null, record }
