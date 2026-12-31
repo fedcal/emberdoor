@@ -5,7 +5,7 @@
   "buildTools": ["bazel", "make", "tox"],
   "stacks": [
     { "id": "node-typescript", "name": "Node.js and TypeScript", "planned": "M46", "pack": { "plugin": "emberdoor-dev", "id": "node-typescript" }, "detect": { "stacks": ["node"] } },
-    { "id": "java", "name": "Java and the JVM", "planned": "M49", "detect": { "stacks": ["maven", "gradle"] } },
+    { "id": "java", "name": "Java and the JVM", "planned": "M49", "pack": { "plugin": "emberdoor-dev", "id": "jvm" }, "detect": { "stacks": ["maven", "gradle"] } },
     { "id": "go", "name": "Go", "planned": "M47", "pack": { "plugin": "emberdoor-dev", "id": "go" }, "detect": { "stacks": ["go"] } },
     { "id": "dotnet", "name": ".NET and C#", "planned": "M48", "pack": { "plugin": "emberdoor-dev", "id": "dotnet" }, "detect": { "stacks": ["dotnet"] } },
     { "id": "python", "name": "Python", "planned": "M50", "pack": { "plugin": "emberdoor-dev", "id": "python" }, "detect": { "stacks": ["python"] } },
@@ -21,7 +21,7 @@
       ] }
     },
     {
-      "id": "angular", "name": "Angular", "planned": null,
+      "id": "angular", "name": "Angular", "planned": null, "pack": { "plugin": "emberdoor-dev", "id": "angular" },
       "detect": { "stacks": ["node"], "evidence": [{ "kind": "json-path", "target": "package.json", "path": "$.dependencies['@angular/core']" }] }
     },
     {

@@ -276,8 +276,9 @@ not relitigate it.
   emberdoor-dev / emberdoor-quality. This agent enforces "no secret in the response body" and
   "endpoints are authenticated", nothing deeper.
 - **Kubernetes manifests, CI pipelines, observability backends** → emberdoor-ops.
-- **Kotlin idioms** — the guidance is Java-first; Kotlin-specific null-safety and coroutine
-  patterns are not covered.
+- **Kotlin idioms** — the guidance here is Java-first. No agent owns Kotlin null-safety and
+  coroutine patterns yet. The build of a Kotlin, Quarkus or Jakarta EE project is checked by
+  `emberdoor stacks check jvm`, and the JDK licence question goes to `emberdoor-legal`.
 
 ## Exit criteria (all must hold before you report `pass`)
 
