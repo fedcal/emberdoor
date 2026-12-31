@@ -1,0 +1,118 @@
+{
+  "schema": "pack.v6",
+  "pack": {
+    "id": "vue",
+    "kind": "stack",
+    "name": "Vue and Nuxt",
+    "scope": "A Vue or Nuxt project: what vue-tsc and the ESLint of the project report about its components, and what only a reader can judge.",
+    "lastReviewed": null
+  },
+  "boundary": {
+    "never": [
+      "says that code is correct or secure: it reports what these checks can see",
+      "asks for a download, runs nuxt prepare, or gives a tool an option that changes a file of the project",
+      "calls a project clean when a tool read no component, or could not read one",
+      "turns an item of the reading list into a finding: no tool looked at it"
+    ],
+    "notCovered": [
+      "What the ESLint configuration, its plugins and the plugins in vueCompilerOptions do when they are loaded: they are programs, and could change a file or use the network",
+      "Components that tsconfig.json leaves out while it takes others, and those the ESLint configuration ignores: neither tool says what it did not read",
+      "Types in a project without tsconfig.json, and templates written in Pug without its plugin",
+      "Whether every finding of vue-tsc was read against a total: it prints none. A line with an error in another form makes the answer could-not-measure",
+      "Lockfile, CI install and Node.js version: the Node.js and TypeScript pack checks them, and runs beside this one",
+      "How the pages behave in a browser: hydration, speed and accessibility",
+      "Support dates of Vue and Nuxt: the dated table of Emberdoor does not hold them"
+    ]
+  },
+  "stack": {
+    "detect": { "stacks": ["node"], "evidence": [{ "kind": "json-path", "target": "package.json", "path": "$.dependencies.vue" }, { "kind": "json-path", "target": "package.json", "path": "$.dependencies.nuxt" }, { "kind": "json-path", "target": "package.json", "path": "$.devDependencies.vue" }, { "kind": "json-path", "target": "package.json", "path": "$.devDependencies.nuxt" }] },
+    "runsCode": "ESLint loads the configuration file of the project and the plugins it names, and vue-tsc loads the plugins that vueCompilerOptions names: those are programs. Neither runs the components.",
+    "verify": [
+      { "kind": "typecheck", "command": "npx --no-install nuxt typecheck", "needs": [{ "kind": "json-path", "target": "package.json", "path": "$.dependencies.nuxt" }, { "kind": "json-path", "target": "package.json", "path": "$.devDependencies.nuxt" }] },
+      { "kind": "typecheck", "command": "npx --no-install vue-tsc --noEmit", "needs": [{ "kind": "json-path", "target": "package.json", "path": "$.devDependencies['vue-tsc']" }] },
+      { "kind": "lint", "command": "npm run lint", "needs": [{ "kind": "json-path", "target": "package.json", "path": "$.scripts.lint" }] },
+      { "kind": "test", "command": "npm test", "needs": [{ "kind": "json-path", "target": "package.json", "path": "$.scripts.test" }] },
+      { "kind": "build", "command": "npm run build", "needs": [{ "kind": "json-path", "target": "package.json", "path": "$.scripts.build" }] }
+    ],
+    "lifecycle": [],
+    "checks": [
+      {
+        "id": "types",
+        "title": "vue-tsc reports an error in a component or in the code it uses",
+        "severity": "high",
+        "kind": "script",
+        "target": "scripts/vue/check.mjs",
+        "args": ["types"],
+        "starts": "vue-tsc --project <each project> --noEmit --listFiles",
+        "needs": [{ "kind": "glob", "target": "tsconfig.json" }],
+        "failureMode": "A component gets a prop, an event or a value of another type than it expects, in the script or in the template: it fails, or shows something wrong, when that part is drawn.",
+        "remedy": "Correct the code at the line. A build with Vite does not check types, so run vue-tsc in CI too.",
+        "source": { "title": "Vue: using Vue with TypeScript", "url": "https://vuejs.org/guide/typescript/overview.html", "checkedOn": "2026-12-31" }
+      },
+      {
+        "id": "eslint",
+        "title": "ESLint reports a problem in a component",
+        "severity": "medium",
+        "kind": "script",
+        "target": "scripts/vue/check.mjs",
+        "args": ["eslint"],
+        "starts": "eslint --format json **/*.vue",
+        "needs": [{ "kind": "glob", "target": "eslint.config.{js,mjs,cjs,ts,mts,cts}" }, { "kind": "glob", "target": ".eslintrc.{js,cjs,json,yml,yaml}" }, { "kind": "glob", "target": ".eslintrc" }, { "kind": "json-path", "target": "package.json", "path": "$.eslintConfig" }],
+        "failureMode": "The component breaks a rule the project has chosen; what goes wrong is what the named rule guards against.",
+        "remedy": "Correct the line. When ESLint cannot read a component with TypeScript, give its configuration the parser of typescript-eslint.",
+        "source": { "title": "eslint-plugin-vue: user guide", "url": "https://eslint.vuejs.org/user-guide/", "checkedOn": "2026-12-31" }
+      }
+    ],
+    "tools": [],
+    "reading": [
+      {
+        "id": "state-between-requests",
+        "title": "State in a module is shared by all requests",
+        "severity": "high",
+        "look": "Only with server-side rendering: ref, reactive or a store created at the top of a module and changed while a page is made.",
+        "failureMode": "One person sees data of another, because the server keeps the module between requests.",
+        "source": { "title": "Vue: server-side rendering, cross-request state pollution", "url": "https://vuejs.org/guide/scaling-up/ssr.html", "checkedOn": "2026-12-31" }
+      },
+      {
+        "id": "secret-in-public",
+        "title": "A secret is sent to the browser",
+        "severity": "high",
+        "look": "What stands under runtimeConfig.public in nuxt.config. Private keys stay outside public and are read in server code.",
+        "failureMode": "Whoever opens the page finds the key in it, and uses the service in the name of the project.",
+        "source": { "title": "Nuxt: runtime config", "url": "https://nuxt.com/docs/4.x/guide/going-further/runtime-config", "checkedOn": "2026-12-31" }
+      },
+      {
+        "id": "secret-in-vite",
+        "title": "An environment variable with a secret has the prefix that Vite publishes",
+        "severity": "high",
+        "look": "Names that start with VITE_ in the .env files and in import.meta.env, or with the envPrefix of vite.config: Vite writes their values into the code of the page.",
+        "failureMode": "Whoever opens the page finds the key in its code, and uses the service in the name of the project.",
+        "source": { "title": "Vite: env variables and modes", "url": "https://vite.dev/guide/env-and-mode", "checkedOn": "2026-12-31" }
+      },
+      {
+        "id": "html-of-others",
+        "title": "HTML or an address written by a user reaches the page",
+        "severity": "high",
+        "look": "v-html and innerHTML with content a person can write, and href or src bound to such a value. The rule vue/no-v-html names each v-html; where the content comes from is for a reader.",
+        "failureMode": "A script of the writer runs in the browser of the reader, with the rights of the reader.",
+        "source": { "title": "Vue: security", "url": "https://vuejs.org/guide/best-practices/security.html", "checkedOn": "2026-12-31" }
+      },
+      {
+        "id": "late-answer",
+        "title": "An old answer replaces a newer one",
+        "severity": "medium",
+        "look": "A request inside watch or watchEffect without onWatcherCleanup, an AbortController or a check that the value is still the same.",
+        "failureMode": "The first request is slower than the second, arrives last, and the page shows data for something the person has already left.",
+        "source": { "title": "Vue: watchers, side effect cleanup", "url": "https://vuejs.org/guide/essentials/watchers.html", "checkedOn": "2026-12-31" }
+      },
+      {
+        "id": "lost-reactivity",
+        "title": "A value is taken out of a reactive object and no longer follows it",
+        "severity": "medium",
+        "look": "const { a } = reactive(...), a primitive property of a reactive object passed to a function, and a reactive variable that is assigned again.",
+        "failureMode": "The page keeps the first value: the state changes and nothing on the page does.",
+        "source": { "title": "Vue: reactivity fundamentals", "url": "https://vuejs.org/guide/essentials/reactivity-fundamentals.html", "checkedOn": "2026-12-31" }
+      }
+    ]
+  }
+}

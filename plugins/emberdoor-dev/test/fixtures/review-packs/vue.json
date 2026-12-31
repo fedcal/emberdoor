@@ -1,0 +1,357 @@
+{
+  "note": "Recorded by running the pack on these files with the real tool, in a container with no network. {project} stands for the folder of the project, {temp} for the temporary folder of the run.",
+  "recordedOn": "2026-12-31",
+  "tools": [
+    {
+      "name": "vue-tsc",
+      "package": true,
+      "version": "3.4.5, with TypeScript 5.9.3 and Vue 3.5.48",
+      "image": "node@sha256:94e2ee3f505eff24c7ce2b866a6df9285f9652c42c9beefd1070ec3effc13e1f"
+    },
+    {
+      "name": "eslint",
+      "package": true,
+      "version": "10.17.0, with eslint-plugin-vue 10.14.0 and typescript-eslint 8.79.0",
+      "image": "node@sha256:94e2ee3f505eff24c7ce2b866a6df9285f9652c42c9beefd1070ec3effc13e1f"
+    }
+  ],
+  "cases": {
+    "clean": {
+      "files": {
+        "package.json": "{ \"name\": \"shop\", \"private\": true, \"type\": \"module\", \"dependencies\": { \"vue\": \"^3\" }, \"devDependencies\": { \"eslint\": \"^10\", \"vue-tsc\": \"^3\" } }\n",
+        ".gitignore": "node_modules\n",
+        "tsconfig.json": "{\n  \"compilerOptions\": { \"strict\": true, \"module\": \"esnext\", \"moduleResolution\": \"bundler\", \"target\": \"esnext\", \"jsx\": \"preserve\", \"lib\": [\"esnext\", \"dom\"], \"skipLibCheck\": true, \"types\": [] },\n  \"include\": [\"src/**/*.ts\", \"src/**/*.vue\"]\n}\n",
+        "eslint.config.js": "import vue from \"eslint-plugin-vue\";\nimport tseslint from \"typescript-eslint\";\n\nexport default [\n  ...vue.configs[\"flat/essential\"],\n  { files: [\"**/*.vue\"], languageOptions: { parserOptions: { parser: tseslint.parser } } },\n];\n",
+        "src/AppRoot.vue": "<script setup lang=\"ts\">\nconst count: number = 1\n</script>\n\n<template>\n  <p>{{ count }}</p>\n</template>\n"
+      },
+      "runs": [
+        {
+          "tool": "vue-tsc",
+          "args": [
+            "--project",
+            "tsconfig.json",
+            "--noEmit",
+            "--pretty",
+            "false",
+            "--listFiles",
+            "--incremental",
+            "--tsBuildInfoFile",
+            "{temp}/tsbuildinfo"
+          ],
+          "code": 0,
+          "stdout": "{project}/node_modules/typescript/lib/lib.es5.d.ts\n{project}/node_modules/typescript/lib/lib.es2015.d.ts\n{project}/node_modules/typescript/lib/lib.es2016.d.ts\n{project}/node_modules/typescript/lib/lib.es2017.d.ts\n{project}/node_modules/typescript/lib/lib.es2018.d.ts\n{project}/node_modules/typescript/lib/lib.es2019.d.ts\n{project}/node_modules/typescript/lib/lib.es2020.d.ts\n{project}/node_modules/typescript/lib/lib.es2021.d.ts\n{project}/node_modules/typescript/lib/lib.es2022.d.ts\n{project}/node_modules/typescript/lib/lib.es2023.d.ts\n{project}/node_modules/typescript/lib/lib.es2024.d.ts\n{project}/node_modules/typescript/lib/lib.esnext.d.ts\n{project}/node_modules/typescript/lib/lib.dom.d.ts\n{project}/node_modules/typescript/lib/lib.es2015.core.d.ts\n{project}/node_modules/typescript/lib/lib.es2015.collection.d.ts\n{project}/node_modules/typescript/lib/lib.es2015.generator.d.ts\n{project}/node_modules/typescript/lib/lib.es2015.iterable.d.ts\n{project}/node_modules/typescript/lib/lib.es2015.promise.d.ts\n{project}/node_modules/typescript/lib/lib.es2015.proxy.d.ts\n{project}/node_modules/typescript/lib/lib.es2015.reflect.d.ts\n{project}/node_modules/typescript/lib/lib.es2015.symbol.d.ts\n{project}/node_modules/typescript/lib/lib.es2015.symbol.wellknown.d.ts\n{project}/node_modules/typescript/lib/lib.es2016.array.include.d.ts\n{project}/node_modules/typescript/lib/lib.es2016.intl.d.ts\n{project}/node_modules/typescript/lib/lib.es2017.arraybuffer.d.ts\n{project}/node_modules/typescript/lib/lib.es2017.date.d.ts\n{project}/node_modules/typescript/lib/lib.es2017.object.d.ts\n{project}/node_modules/typescript/lib/lib.es2017.sharedmemory.d.ts\n{project}/node_modules/typescript/lib/lib.es2017.string.d.ts\n{project}/node_modules/typescript/lib/lib.es2017.intl.d.ts\n{project}/node_modules/typescript/lib/lib.es2017.typedarrays.d.ts\n{project}/node_modules/typescript/lib/lib.es2018.asyncgenerator.d.ts\n{project}/node_modules/typescript/lib/lib.es2018.asynciterable.d.ts\n{project}/node_modules/typescript/lib/lib.es2018.intl.d.ts\n{project}/node_modules/typescript/lib/lib.es2018.promise.d.ts\n{project}/node_modules/typescript/lib/lib.es2018.regexp.d.ts\n{project}/node_modules/typescript/lib/lib.es2019.array.d.ts\n{project}/node_modules/typescript/lib/lib.es2019.object.d.ts\n{project}/node_modules/typescript/lib/lib.es2019.string.d.ts\n{project}/node_modules/typescript/lib/lib.es2019.symbol.d.ts\n{project}/node_modules/typescript/lib/lib.es2019.intl.d.ts\n{project}/node_modules/typescript/lib/lib.es2020.bigint.d.ts\n{project}/node_modules/typescript/lib/lib.es2020.date.d.ts\n{project}/node_modules/typescript/lib/lib.es2020.promise.d.ts\n{project}/node_modules/typescript/lib/lib.es2020.sharedmemory.d.ts\n{project}/node_modules/typescript/lib/lib.es2020.string.d.ts\n{project}/node_modules/typescript/lib/lib.es2020.symbol.wellknown.d.ts\n{project}/node_modules/typescript/lib/lib.es2020.intl.d.ts\n{project}/node_modules/typescript/lib/lib.es2020.number.d.ts\n{project}/node_modules/typescript/lib/lib.es2021.promise.d.ts\n{project}/node_modules/typescript/lib/lib.es2021.string.d.ts\n{project}/node_modules/typescript/lib/lib.es2021.weakref.d.ts\n{project}/node_modules/typescript/lib/lib.es2021.intl.d.ts\n{project}/node_modules/typescript/lib/lib.es2022.array.d.ts\n{project}/node_modules/typescript/lib/lib.es2022.error.d.ts\n{project}/node_modules/typescript/lib/lib.es2022.intl.d.ts\n{project}/node_modules/typescript/lib/lib.es2022.object.d.ts\n{project}/node_modules/typescript/lib/lib.es2022.string.d.ts\n{project}/node_modules/typescript/lib/lib.es2022.regexp.d.ts\n{project}/node_modules/typescript/lib/lib.es2023.array.d.ts\n{project}/node_modules/typescript/lib/lib.es2023.collection.d.ts\n{project}/node_modules/typescript/lib/lib.es2023.intl.d.ts\n{project}/node_modules/typescript/lib/lib.es2024.arraybuffer.d.ts\n{project}/node_modules/typescript/lib/lib.es2024.collection.d.ts\n{project}/node_modules/typescript/lib/lib.es2024.object.d.ts\n{project}/node_modules/typescript/lib/lib.es2024.promise.d.ts\n{project}/node_modules/typescript/lib/lib.es2024.regexp.d.ts\n{project}/node_modules/typescript/lib/lib.es2024.sharedmemory.d.ts\n{project}/node_modules/typescript/lib/lib.es2024.string.d.ts\n{project}/node_modules/typescript/lib/lib.esnext.array.d.ts\n{project}/node_modules/typescript/lib/lib.esnext.collection.d.ts\n{project}/node_modules/typescript/lib/lib.esnext.intl.d.ts\n{project}/node_modules/typescript/lib/lib.esnext.disposable.d.ts\n{project}/node_modules/typescript/lib/lib.esnext.promise.d.ts\n{project}/node_modules/typescript/lib/lib.esnext.decorators.d.ts\n{project}/node_modules/typescript/lib/lib.esnext.iterator.d.ts\n{project}/node_modules/typescript/lib/lib.esnext.float16.d.ts\n{project}/node_modules/typescript/lib/lib.esnext.error.d.ts\n{project}/node_modules/typescript/lib/lib.esnext.sharedmemory.d.ts\n{project}/node_modules/typescript/lib/lib.decorators.d.ts\n{project}/node_modules/typescript/lib/lib.decorators.legacy.d.ts\n{project}/node_modules/@vue/language-core/types/template-helpers.d.ts\n{project}/node_modules/@vue/language-core/types/props-fallback.d.ts\n{project}/node_modules/@vue/shared/dist/shared.d.ts\n{project}/node_modules/@babel/types/lib/index.d.ts\n{project}/node_modules/@babel/parser/typings/babel-parser.d.ts\n{project}/node_modules/@vue/compiler-core/dist/compiler-core.d.ts\n{project}/node_modules/@vue/compiler-dom/dist/compiler-dom.d.ts\n{project}/node_modules/@vue/reactivity/dist/reactivity.d.ts\n{project}/node_modules/@vue/runtime-core/dist/runtime-core.d.ts\n{project}/node_modules/csstype/index.d.ts\n{project}/node_modules/@vue/runtime-dom/dist/runtime-dom.d.ts\n{project}/node_modules/vue/dist/vue.d.mts\n{project}/node_modules/vue/jsx-runtime/index.d.ts\n{project}/src/AppRoot.vue\n",
+          "stderr": ""
+        },
+        {
+          "tool": "eslint",
+          "args": [
+            "--format",
+            "json",
+            "**/*.vue"
+          ],
+          "code": 0,
+          "stdout": "[{\"filePath\":\"{project}/src/AppRoot.vue\",\"messages\":[],\"suppressedMessages\":[],\"errorCount\":0,\"fatalErrorCount\":0,\"warningCount\":0,\"fixableErrorCount\":0,\"fixableWarningCount\":0,\"usedDeprecatedRules\":[]}]\n",
+          "stderr": ""
+        }
+      ],
+      "exit": 0
+    },
+    "faulty": {
+      "files": {
+        "package.json": "{ \"name\": \"shop\", \"private\": true, \"type\": \"module\", \"dependencies\": { \"vue\": \"^3\" }, \"devDependencies\": { \"eslint\": \"^10\", \"vue-tsc\": \"^3\" } }\n",
+        ".gitignore": "node_modules\n",
+        "tsconfig.json": "{\n  \"compilerOptions\": { \"strict\": true, \"module\": \"esnext\", \"moduleResolution\": \"bundler\", \"target\": \"esnext\", \"jsx\": \"preserve\", \"lib\": [\"esnext\", \"dom\"], \"skipLibCheck\": true, \"types\": [] },\n  \"include\": [\"src/**/*.ts\", \"src/**/*.vue\"]\n}\n",
+        "eslint.config.js": "import vue from \"eslint-plugin-vue\";\nimport tseslint from \"typescript-eslint\";\n\nexport default [\n  ...vue.configs[\"flat/essential\"],\n  { files: [\"**/*.vue\"], languageOptions: { parserOptions: { parser: tseslint.parser } } },\n];\n",
+        "src/AppRoot.vue": "<script setup lang=\"ts\">\nconst count: number = 1\n</script>\n\n<template>\n  <p>{{ count }}</p>\n</template>\n",
+        "src/PriceList.vue": "<script setup lang=\"ts\">\nconst props = defineProps<{ price: number }>()\nprops.price = 2\n</script>\n\n<template>\n  <li v-for=\"x in 3\">{{ x.name }}</li>\n</template>\n"
+      },
+      "runs": [
+        {
+          "tool": "vue-tsc",
+          "args": [
+            "--project",
+            "tsconfig.json",
+            "--noEmit",
+            "--pretty",
+            "false",
+            "--listFiles",
+            "--incremental",
+            "--tsBuildInfoFile",
+            "{temp}/tsbuildinfo"
+          ],
+          "code": 2,
+          "stdout": "src/PriceList.vue(3,7): error TS2540: Cannot assign to 'price' because it is a read-only property.\nsrc/PriceList.vue(7,27): error TS2339: Property 'name' does not exist on type 'number'.\n{project}/node_modules/typescript/lib/lib.es5.d.ts\n{project}/node_modules/typescript/lib/lib.es2015.d.ts\n{project}/node_modules/typescript/lib/lib.es2016.d.ts\n{project}/node_modules/typescript/lib/lib.es2017.d.ts\n{project}/node_modules/typescript/lib/lib.es2018.d.ts\n{project}/node_modules/typescript/lib/lib.es2019.d.ts\n{project}/node_modules/typescript/lib/lib.es2020.d.ts\n{project}/node_modules/typescript/lib/lib.es2021.d.ts\n{project}/node_modules/typescript/lib/lib.es2022.d.ts\n{project}/node_modules/typescript/lib/lib.es2023.d.ts\n{project}/node_modules/typescript/lib/lib.es2024.d.ts\n{project}/node_modules/typescript/lib/lib.esnext.d.ts\n{project}/node_modules/typescript/lib/lib.dom.d.ts\n{project}/node_modules/typescript/lib/lib.es2015.core.d.ts\n{project}/node_modules/typescript/lib/lib.es2015.collection.d.ts\n{project}/node_modules/typescript/lib/lib.es2015.generator.d.ts\n{project}/node_modules/typescript/lib/lib.es2015.iterable.d.ts\n{project}/node_modules/typescript/lib/lib.es2015.promise.d.ts\n{project}/node_modules/typescript/lib/lib.es2015.proxy.d.ts\n{project}/node_modules/typescript/lib/lib.es2015.reflect.d.ts\n{project}/node_modules/typescript/lib/lib.es2015.symbol.d.ts\n{project}/node_modules/typescript/lib/lib.es2015.symbol.wellknown.d.ts\n{project}/node_modules/typescript/lib/lib.es2016.array.include.d.ts\n{project}/node_modules/typescript/lib/lib.es2016.intl.d.ts\n{project}/node_modules/typescript/lib/lib.es2017.arraybuffer.d.ts\n{project}/node_modules/typescript/lib/lib.es2017.date.d.ts\n{project}/node_modules/typescript/lib/lib.es2017.object.d.ts\n{project}/node_modules/typescript/lib/lib.es2017.sharedmemory.d.ts\n{project}/node_modules/typescript/lib/lib.es2017.string.d.ts\n{project}/node_modules/typescript/lib/lib.es2017.intl.d.ts\n{project}/node_modules/typescript/lib/lib.es2017.typedarrays.d.ts\n{project}/node_modules/typescript/lib/lib.es2018.asyncgenerator.d.ts\n{project}/node_modules/typescript/lib/lib.es2018.asynciterable.d.ts\n{project}/node_modules/typescript/lib/lib.es2018.intl.d.ts\n{project}/node_modules/typescript/lib/lib.es2018.promise.d.ts\n{project}/node_modules/typescript/lib/lib.es2018.regexp.d.ts\n{project}/node_modules/typescript/lib/lib.es2019.array.d.ts\n{project}/node_modules/typescript/lib/lib.es2019.object.d.ts\n{project}/node_modules/typescript/lib/lib.es2019.string.d.ts\n{project}/node_modules/typescript/lib/lib.es2019.symbol.d.ts\n{project}/node_modules/typescript/lib/lib.es2019.intl.d.ts\n{project}/node_modules/typescript/lib/lib.es2020.bigint.d.ts\n{project}/node_modules/typescript/lib/lib.es2020.date.d.ts\n{project}/node_modules/typescript/lib/lib.es2020.promise.d.ts\n{project}/node_modules/typescript/lib/lib.es2020.sharedmemory.d.ts\n{project}/node_modules/typescript/lib/lib.es2020.string.d.ts\n{project}/node_modules/typescript/lib/lib.es2020.symbol.wellknown.d.ts\n{project}/node_modules/typescript/lib/lib.es2020.intl.d.ts\n{project}/node_modules/typescript/lib/lib.es2020.number.d.ts\n{project}/node_modules/typescript/lib/lib.es2021.promise.d.ts\n{project}/node_modules/typescript/lib/lib.es2021.string.d.ts\n{project}/node_modules/typescript/lib/lib.es2021.weakref.d.ts\n{project}/node_modules/typescript/lib/lib.es2021.intl.d.ts\n{project}/node_modules/typescript/lib/lib.es2022.array.d.ts\n{project}/node_modules/typescript/lib/lib.es2022.error.d.ts\n{project}/node_modules/typescript/lib/lib.es2022.intl.d.ts\n{project}/node_modules/typescript/lib/lib.es2022.object.d.ts\n{project}/node_modules/typescript/lib/lib.es2022.string.d.ts\n{project}/node_modules/typescript/lib/lib.es2022.regexp.d.ts\n{project}/node_modules/typescript/lib/lib.es2023.array.d.ts\n{project}/node_modules/typescript/lib/lib.es2023.collection.d.ts\n{project}/node_modules/typescript/lib/lib.es2023.intl.d.ts\n{project}/node_modules/typescript/lib/lib.es2024.arraybuffer.d.ts\n{project}/node_modules/typescript/lib/lib.es2024.collection.d.ts\n{project}/node_modules/typescript/lib/lib.es2024.object.d.ts\n{project}/node_modules/typescript/lib/lib.es2024.promise.d.ts\n{project}/node_modules/typescript/lib/lib.es2024.regexp.d.ts\n{project}/node_modules/typescript/lib/lib.es2024.sharedmemory.d.ts\n{project}/node_modules/typescript/lib/lib.es2024.string.d.ts\n{project}/node_modules/typescript/lib/lib.esnext.array.d.ts\n{project}/node_modules/typescript/lib/lib.esnext.collection.d.ts\n{project}/node_modules/typescript/lib/lib.esnext.intl.d.ts\n{project}/node_modules/typescript/lib/lib.esnext.disposable.d.ts\n{project}/node_modules/typescript/lib/lib.esnext.promise.d.ts\n{project}/node_modules/typescript/lib/lib.esnext.decorators.d.ts\n{project}/node_modules/typescript/lib/lib.esnext.iterator.d.ts\n{project}/node_modules/typescript/lib/lib.esnext.float16.d.ts\n{project}/node_modules/typescript/lib/lib.esnext.error.d.ts\n{project}/node_modules/typescript/lib/lib.esnext.sharedmemory.d.ts\n{project}/node_modules/typescript/lib/lib.decorators.d.ts\n{project}/node_modules/typescript/lib/lib.decorators.legacy.d.ts\n{project}/node_modules/@vue/language-core/types/template-helpers.d.ts\n{project}/node_modules/@vue/language-core/types/props-fallback.d.ts\n{project}/node_modules/@vue/shared/dist/shared.d.ts\n{project}/node_modules/@babel/types/lib/index.d.ts\n{project}/node_modules/@babel/parser/typings/babel-parser.d.ts\n{project}/node_modules/@vue/compiler-core/dist/compiler-core.d.ts\n{project}/node_modules/@vue/compiler-dom/dist/compiler-dom.d.ts\n{project}/node_modules/@vue/reactivity/dist/reactivity.d.ts\n{project}/node_modules/@vue/runtime-core/dist/runtime-core.d.ts\n{project}/node_modules/csstype/index.d.ts\n{project}/node_modules/@vue/runtime-dom/dist/runtime-dom.d.ts\n{project}/node_modules/vue/dist/vue.d.mts\n{project}/node_modules/vue/jsx-runtime/index.d.ts\n{project}/src/AppRoot.vue\n{project}/src/PriceList.vue\n",
+          "stderr": ""
+        },
+        {
+          "tool": "eslint",
+          "args": [
+            "--format",
+            "json",
+            "**/*.vue"
+          ],
+          "code": 1,
+          "stdout": "[{\"filePath\":\"{project}/src/AppRoot.vue\",\"messages\":[],\"suppressedMessages\":[],\"errorCount\":0,\"fatalErrorCount\":0,\"warningCount\":0,\"fixableErrorCount\":0,\"fixableWarningCount\":0,\"usedDeprecatedRules\":[]},{\"filePath\":\"{project}/src/PriceList.vue\",\"messages\":[{\"ruleId\":\"vue/no-mutating-props\",\"severity\":2,\"message\":\"Unexpected mutation of \\\"price\\\" prop.\",\"line\":3,\"column\":1,\"messageId\":\"unexpectedMutation\",\"endLine\":3,\"endColumn\":16},{\"ruleId\":\"vue/require-v-for-key\",\"severity\":2,\"message\":\"Elements in iteration expect to have 'v-bind:key' directives.\",\"line\":7,\"column\":3,\"messageId\":\"requireKey\",\"endLine\":7,\"endColumn\":22}],\"suppressedMessages\":[],\"errorCount\":2,\"fatalErrorCount\":0,\"warningCount\":0,\"fixableErrorCount\":0,\"fixableWarningCount\":0,\"source\":\"<script setup lang=\\\"ts\\\">\\nconst props = defineProps<{ price: number }>()\\nprops.price = 2\\n</script>\\n\\n<template>\\n  <li v-for=\\\"x in 3\\\">{{ x.name }}</li>\\n</template>\\n\",\"usedDeprecatedRules\":[]}]\n",
+          "stderr": ""
+        }
+      ],
+      "exit": 1
+    },
+    "no-component": {
+      "files": {
+        "package.json": "{ \"name\": \"shop\", \"private\": true, \"type\": \"module\", \"dependencies\": { \"vue\": \"^3\" }, \"devDependencies\": { \"eslint\": \"^10\", \"vue-tsc\": \"^3\" } }\n",
+        ".gitignore": "node_modules\n",
+        "tsconfig.json": "{\n  \"compilerOptions\": { \"strict\": true, \"module\": \"esnext\", \"moduleResolution\": \"bundler\", \"target\": \"esnext\", \"jsx\": \"preserve\", \"lib\": [\"esnext\", \"dom\"], \"skipLibCheck\": true, \"types\": [] },\n  \"include\": [\"src/**/*.ts\"]\n}\n",
+        "src/a.ts": "export const a = 1;\n",
+        "eslint.config.js": "export default [{ ignores: [\"**/*.vue\"] }];\n",
+        "src/AppRoot.vue": "<script setup lang=\"ts\">\nconst count: number = 1\n</script>\n\n<template>\n  <p>{{ count }}</p>\n</template>\n"
+      },
+      "runs": [
+        {
+          "tool": "vue-tsc",
+          "args": [
+            "--project",
+            "tsconfig.json",
+            "--noEmit",
+            "--pretty",
+            "false",
+            "--listFiles",
+            "--incremental",
+            "--tsBuildInfoFile",
+            "{temp}/tsbuildinfo"
+          ],
+          "code": 0,
+          "stdout": "{project}/node_modules/typescript/lib/lib.es5.d.ts\n{project}/node_modules/typescript/lib/lib.es2015.d.ts\n{project}/node_modules/typescript/lib/lib.es2016.d.ts\n{project}/node_modules/typescript/lib/lib.es2017.d.ts\n{project}/node_modules/typescript/lib/lib.es2018.d.ts\n{project}/node_modules/typescript/lib/lib.es2019.d.ts\n{project}/node_modules/typescript/lib/lib.es2020.d.ts\n{project}/node_modules/typescript/lib/lib.es2021.d.ts\n{project}/node_modules/typescript/lib/lib.es2022.d.ts\n{project}/node_modules/typescript/lib/lib.es2023.d.ts\n{project}/node_modules/typescript/lib/lib.es2024.d.ts\n{project}/node_modules/typescript/lib/lib.esnext.d.ts\n{project}/node_modules/typescript/lib/lib.dom.d.ts\n{project}/node_modules/typescript/lib/lib.es2015.core.d.ts\n{project}/node_modules/typescript/lib/lib.es2015.collection.d.ts\n{project}/node_modules/typescript/lib/lib.es2015.generator.d.ts\n{project}/node_modules/typescript/lib/lib.es2015.iterable.d.ts\n{project}/node_modules/typescript/lib/lib.es2015.promise.d.ts\n{project}/node_modules/typescript/lib/lib.es2015.proxy.d.ts\n{project}/node_modules/typescript/lib/lib.es2015.reflect.d.ts\n{project}/node_modules/typescript/lib/lib.es2015.symbol.d.ts\n{project}/node_modules/typescript/lib/lib.es2015.symbol.wellknown.d.ts\n{project}/node_modules/typescript/lib/lib.es2016.array.include.d.ts\n{project}/node_modules/typescript/lib/lib.es2016.intl.d.ts\n{project}/node_modules/typescript/lib/lib.es2017.arraybuffer.d.ts\n{project}/node_modules/typescript/lib/lib.es2017.date.d.ts\n{project}/node_modules/typescript/lib/lib.es2017.object.d.ts\n{project}/node_modules/typescript/lib/lib.es2017.sharedmemory.d.ts\n{project}/node_modules/typescript/lib/lib.es2017.string.d.ts\n{project}/node_modules/typescript/lib/lib.es2017.intl.d.ts\n{project}/node_modules/typescript/lib/lib.es2017.typedarrays.d.ts\n{project}/node_modules/typescript/lib/lib.es2018.asyncgenerator.d.ts\n{project}/node_modules/typescript/lib/lib.es2018.asynciterable.d.ts\n{project}/node_modules/typescript/lib/lib.es2018.intl.d.ts\n{project}/node_modules/typescript/lib/lib.es2018.promise.d.ts\n{project}/node_modules/typescript/lib/lib.es2018.regexp.d.ts\n{project}/node_modules/typescript/lib/lib.es2019.array.d.ts\n{project}/node_modules/typescript/lib/lib.es2019.object.d.ts\n{project}/node_modules/typescript/lib/lib.es2019.string.d.ts\n{project}/node_modules/typescript/lib/lib.es2019.symbol.d.ts\n{project}/node_modules/typescript/lib/lib.es2019.intl.d.ts\n{project}/node_modules/typescript/lib/lib.es2020.bigint.d.ts\n{project}/node_modules/typescript/lib/lib.es2020.date.d.ts\n{project}/node_modules/typescript/lib/lib.es2020.promise.d.ts\n{project}/node_modules/typescript/lib/lib.es2020.sharedmemory.d.ts\n{project}/node_modules/typescript/lib/lib.es2020.string.d.ts\n{project}/node_modules/typescript/lib/lib.es2020.symbol.wellknown.d.ts\n{project}/node_modules/typescript/lib/lib.es2020.intl.d.ts\n{project}/node_modules/typescript/lib/lib.es2020.number.d.ts\n{project}/node_modules/typescript/lib/lib.es2021.promise.d.ts\n{project}/node_modules/typescript/lib/lib.es2021.string.d.ts\n{project}/node_modules/typescript/lib/lib.es2021.weakref.d.ts\n{project}/node_modules/typescript/lib/lib.es2021.intl.d.ts\n{project}/node_modules/typescript/lib/lib.es2022.array.d.ts\n{project}/node_modules/typescript/lib/lib.es2022.error.d.ts\n{project}/node_modules/typescript/lib/lib.es2022.intl.d.ts\n{project}/node_modules/typescript/lib/lib.es2022.object.d.ts\n{project}/node_modules/typescript/lib/lib.es2022.string.d.ts\n{project}/node_modules/typescript/lib/lib.es2022.regexp.d.ts\n{project}/node_modules/typescript/lib/lib.es2023.array.d.ts\n{project}/node_modules/typescript/lib/lib.es2023.collection.d.ts\n{project}/node_modules/typescript/lib/lib.es2023.intl.d.ts\n{project}/node_modules/typescript/lib/lib.es2024.arraybuffer.d.ts\n{project}/node_modules/typescript/lib/lib.es2024.collection.d.ts\n{project}/node_modules/typescript/lib/lib.es2024.object.d.ts\n{project}/node_modules/typescript/lib/lib.es2024.promise.d.ts\n{project}/node_modules/typescript/lib/lib.es2024.regexp.d.ts\n{project}/node_modules/typescript/lib/lib.es2024.sharedmemory.d.ts\n{project}/node_modules/typescript/lib/lib.es2024.string.d.ts\n{project}/node_modules/typescript/lib/lib.esnext.array.d.ts\n{project}/node_modules/typescript/lib/lib.esnext.collection.d.ts\n{project}/node_modules/typescript/lib/lib.esnext.intl.d.ts\n{project}/node_modules/typescript/lib/lib.esnext.disposable.d.ts\n{project}/node_modules/typescript/lib/lib.esnext.promise.d.ts\n{project}/node_modules/typescript/lib/lib.esnext.decorators.d.ts\n{project}/node_modules/typescript/lib/lib.esnext.iterator.d.ts\n{project}/node_modules/typescript/lib/lib.esnext.float16.d.ts\n{project}/node_modules/typescript/lib/lib.esnext.error.d.ts\n{project}/node_modules/typescript/lib/lib.esnext.sharedmemory.d.ts\n{project}/node_modules/typescript/lib/lib.decorators.d.ts\n{project}/node_modules/typescript/lib/lib.decorators.legacy.d.ts\n{project}/src/a.ts\n",
+          "stderr": ""
+        },
+        {
+          "tool": "eslint",
+          "args": [
+            "--format",
+            "json",
+            "**/*.vue"
+          ],
+          "code": 2,
+          "stdout": "",
+          "stderr": "\nOops! Something went wrong! :(\n\nESLint: 10.17.0\n\nYou are linting \"**/*.vue\", but all of the files matching the glob pattern \"**/*.vue\" are ignored.\n\nIf you don't want to lint these files, remove the pattern \"**/*.vue\" from the list of arguments passed to ESLint.\n\nIf you do want to lint these files, explicitly list one or more of the files from this glob that you'd like to lint to see more details about why they are ignored.\n\n  * If the file is ignored because of a matching ignore pattern, check global ignores in your config file.\n    https://eslint.org/docs/latest/use/configure/ignore\n\n  * If the file is ignored because no matching configuration was supplied, check file patterns in your config file.\n    https://eslint.org/docs/latest/use/configure/configuration-files#specify-files-with-arbitrary-extensions\n\n  * If the file is ignored because it is located outside of the base path, change the location of your config file to be in a parent directory.\n\n"
+        }
+      ],
+      "exit": 2
+    },
+    "no-parser": {
+      "files": {
+        "package.json": "{ \"name\": \"shop\", \"private\": true, \"type\": \"module\", \"dependencies\": { \"vue\": \"^3\" }, \"devDependencies\": { \"eslint\": \"^10\", \"vue-tsc\": \"^3\" } }\n",
+        ".gitignore": "node_modules\n",
+        "tsconfig.json": "{\n  \"compilerOptions\": { \"strict\": true, \"module\": \"esnext\", \"moduleResolution\": \"bundler\", \"target\": \"esnext\", \"jsx\": \"preserve\", \"lib\": [\"esnext\", \"dom\"], \"skipLibCheck\": true, \"types\": [] },\n  \"include\": [\"src/**/*.ts\", \"src/**/*.vue\"]\n}\n",
+        "eslint.config.js": "import vue from \"eslint-plugin-vue\";\n\nexport default [...vue.configs[\"flat/essential\"]];\n",
+        "src/AppRoot.vue": "<script setup lang=\"ts\">\nconst count: number = 1\n</script>\n\n<template>\n  <p>{{ count }}</p>\n</template>\n"
+      },
+      "runs": [
+        {
+          "tool": "vue-tsc",
+          "args": [
+            "--project",
+            "tsconfig.json",
+            "--noEmit",
+            "--pretty",
+            "false",
+            "--listFiles",
+            "--incremental",
+            "--tsBuildInfoFile",
+            "{temp}/tsbuildinfo"
+          ],
+          "code": 0,
+          "stdout": "{project}/node_modules/typescript/lib/lib.es5.d.ts\n{project}/node_modules/typescript/lib/lib.es2015.d.ts\n{project}/node_modules/typescript/lib/lib.es2016.d.ts\n{project}/node_modules/typescript/lib/lib.es2017.d.ts\n{project}/node_modules/typescript/lib/lib.es2018.d.ts\n{project}/node_modules/typescript/lib/lib.es2019.d.ts\n{project}/node_modules/typescript/lib/lib.es2020.d.ts\n{project}/node_modules/typescript/lib/lib.es2021.d.ts\n{project}/node_modules/typescript/lib/lib.es2022.d.ts\n{project}/node_modules/typescript/lib/lib.es2023.d.ts\n{project}/node_modules/typescript/lib/lib.es2024.d.ts\n{project}/node_modules/typescript/lib/lib.esnext.d.ts\n{project}/node_modules/typescript/lib/lib.dom.d.ts\n{project}/node_modules/typescript/lib/lib.es2015.core.d.ts\n{project}/node_modules/typescript/lib/lib.es2015.collection.d.ts\n{project}/node_modules/typescript/lib/lib.es2015.generator.d.ts\n{project}/node_modules/typescript/lib/lib.es2015.iterable.d.ts\n{project}/node_modules/typescript/lib/lib.es2015.promise.d.ts\n{project}/node_modules/typescript/lib/lib.es2015.proxy.d.ts\n{project}/node_modules/typescript/lib/lib.es2015.reflect.d.ts\n{project}/node_modules/typescript/lib/lib.es2015.symbol.d.ts\n{project}/node_modules/typescript/lib/lib.es2015.symbol.wellknown.d.ts\n{project}/node_modules/typescript/lib/lib.es2016.array.include.d.ts\n{project}/node_modules/typescript/lib/lib.es2016.intl.d.ts\n{project}/node_modules/typescript/lib/lib.es2017.arraybuffer.d.ts\n{project}/node_modules/typescript/lib/lib.es2017.date.d.ts\n{project}/node_modules/typescript/lib/lib.es2017.object.d.ts\n{project}/node_modules/typescript/lib/lib.es2017.sharedmemory.d.ts\n{project}/node_modules/typescript/lib/lib.es2017.string.d.ts\n{project}/node_modules/typescript/lib/lib.es2017.intl.d.ts\n{project}/node_modules/typescript/lib/lib.es2017.typedarrays.d.ts\n{project}/node_modules/typescript/lib/lib.es2018.asyncgenerator.d.ts\n{project}/node_modules/typescript/lib/lib.es2018.asynciterable.d.ts\n{project}/node_modules/typescript/lib/lib.es2018.intl.d.ts\n{project}/node_modules/typescript/lib/lib.es2018.promise.d.ts\n{project}/node_modules/typescript/lib/lib.es2018.regexp.d.ts\n{project}/node_modules/typescript/lib/lib.es2019.array.d.ts\n{project}/node_modules/typescript/lib/lib.es2019.object.d.ts\n{project}/node_modules/typescript/lib/lib.es2019.string.d.ts\n{project}/node_modules/typescript/lib/lib.es2019.symbol.d.ts\n{project}/node_modules/typescript/lib/lib.es2019.intl.d.ts\n{project}/node_modules/typescript/lib/lib.es2020.bigint.d.ts\n{project}/node_modules/typescript/lib/lib.es2020.date.d.ts\n{project}/node_modules/typescript/lib/lib.es2020.promise.d.ts\n{project}/node_modules/typescript/lib/lib.es2020.sharedmemory.d.ts\n{project}/node_modules/typescript/lib/lib.es2020.string.d.ts\n{project}/node_modules/typescript/lib/lib.es2020.symbol.wellknown.d.ts\n{project}/node_modules/typescript/lib/lib.es2020.intl.d.ts\n{project}/node_modules/typescript/lib/lib.es2020.number.d.ts\n{project}/node_modules/typescript/lib/lib.es2021.promise.d.ts\n{project}/node_modules/typescript/lib/lib.es2021.string.d.ts\n{project}/node_modules/typescript/lib/lib.es2021.weakref.d.ts\n{project}/node_modules/typescript/lib/lib.es2021.intl.d.ts\n{project}/node_modules/typescript/lib/lib.es2022.array.d.ts\n{project}/node_modules/typescript/lib/lib.es2022.error.d.ts\n{project}/node_modules/typescript/lib/lib.es2022.intl.d.ts\n{project}/node_modules/typescript/lib/lib.es2022.object.d.ts\n{project}/node_modules/typescript/lib/lib.es2022.string.d.ts\n{project}/node_modules/typescript/lib/lib.es2022.regexp.d.ts\n{project}/node_modules/typescript/lib/lib.es2023.array.d.ts\n{project}/node_modules/typescript/lib/lib.es2023.collection.d.ts\n{project}/node_modules/typescript/lib/lib.es2023.intl.d.ts\n{project}/node_modules/typescript/lib/lib.es2024.arraybuffer.d.ts\n{project}/node_modules/typescript/lib/lib.es2024.collection.d.ts\n{project}/node_modules/typescript/lib/lib.es2024.object.d.ts\n{project}/node_modules/typescript/lib/lib.es2024.promise.d.ts\n{project}/node_modules/typescript/lib/lib.es2024.regexp.d.ts\n{project}/node_modules/typescript/lib/lib.es2024.sharedmemory.d.ts\n{project}/node_modules/typescript/lib/lib.es2024.string.d.ts\n{project}/node_modules/typescript/lib/lib.esnext.array.d.ts\n{project}/node_modules/typescript/lib/lib.esnext.collection.d.ts\n{project}/node_modules/typescript/lib/lib.esnext.intl.d.ts\n{project}/node_modules/typescript/lib/lib.esnext.disposable.d.ts\n{project}/node_modules/typescript/lib/lib.esnext.promise.d.ts\n{project}/node_modules/typescript/lib/lib.esnext.decorators.d.ts\n{project}/node_modules/typescript/lib/lib.esnext.iterator.d.ts\n{project}/node_modules/typescript/lib/lib.esnext.float16.d.ts\n{project}/node_modules/typescript/lib/lib.esnext.error.d.ts\n{project}/node_modules/typescript/lib/lib.esnext.sharedmemory.d.ts\n{project}/node_modules/typescript/lib/lib.decorators.d.ts\n{project}/node_modules/typescript/lib/lib.decorators.legacy.d.ts\n{project}/node_modules/@vue/language-core/types/template-helpers.d.ts\n{project}/node_modules/@vue/language-core/types/props-fallback.d.ts\n{project}/node_modules/@vue/shared/dist/shared.d.ts\n{project}/node_modules/@babel/types/lib/index.d.ts\n{project}/node_modules/@babel/parser/typings/babel-parser.d.ts\n{project}/node_modules/@vue/compiler-core/dist/compiler-core.d.ts\n{project}/node_modules/@vue/compiler-dom/dist/compiler-dom.d.ts\n{project}/node_modules/@vue/reactivity/dist/reactivity.d.ts\n{project}/node_modules/@vue/runtime-core/dist/runtime-core.d.ts\n{project}/node_modules/csstype/index.d.ts\n{project}/node_modules/@vue/runtime-dom/dist/runtime-dom.d.ts\n{project}/node_modules/vue/dist/vue.d.mts\n{project}/node_modules/vue/jsx-runtime/index.d.ts\n{project}/src/AppRoot.vue\n",
+          "stderr": ""
+        },
+        {
+          "tool": "eslint",
+          "args": [
+            "--format",
+            "json",
+            "**/*.vue"
+          ],
+          "code": 1,
+          "stdout": "[{\"filePath\":\"{project}/src/AppRoot.vue\",\"messages\":[{\"ruleId\":null,\"fatal\":true,\"severity\":2,\"message\":\"Parsing error: Missing initializer in const declaration\",\"line\":2,\"column\":11}],\"suppressedMessages\":[],\"errorCount\":1,\"fatalErrorCount\":1,\"warningCount\":0,\"fixableErrorCount\":0,\"fixableWarningCount\":0,\"source\":\"<script setup lang=\\\"ts\\\">\\nconst count: number = 1\\n</script>\\n\\n<template>\\n  <p>{{ count }}</p>\\n</template>\\n\",\"usedDeprecatedRules\":[]}]\n",
+          "stderr": ""
+        }
+      ],
+      "exit": 2
+    },
+    "wrong-config": {
+      "files": {
+        "package.json": "{ \"name\": \"shop\", \"private\": true, \"type\": \"module\", \"dependencies\": { \"vue\": \"^3\" }, \"devDependencies\": { \"eslint\": \"^10\", \"vue-tsc\": \"^3\" } }\n",
+        ".gitignore": "node_modules\n",
+        "tsconfig.json": "{\n  \"compilerOptions\": { \"strict\": true, \"module\": \"esnext\", \"moduleResolution\": \"bundler\", \"target\": \"esnext\", \"jsx\": \"preserve\", \"lib\": [\"esnext\", \"dom\"], \"skipLibCheck\": true, \"types\": [] },\n  \"include\": [\"src/**/*.vue\"], \"references\": 3\n}\n",
+        "eslint.config.js": "export default [{ rules: { \"no/such-rule\": \"error\" }, files: [\"**/*.vue\"] }];\n",
+        "src/AppRoot.vue": "<script setup lang=\"ts\">\nconst count: number = 1\n</script>\n\n<template>\n  <p>{{ count }}</p>\n</template>\n"
+      },
+      "runs": [
+        {
+          "tool": "vue-tsc",
+          "args": [
+            "--project",
+            "tsconfig.json",
+            "--noEmit",
+            "--pretty",
+            "false",
+            "--listFiles",
+            "--incremental",
+            "--tsBuildInfoFile",
+            "{temp}/tsbuildinfo"
+          ],
+          "code": 2,
+          "stdout": "tsconfig.json(3,46): error TS5024: Compiler option 'references' requires a value of type Array.\n{project}/node_modules/typescript/lib/lib.es5.d.ts\n{project}/node_modules/typescript/lib/lib.es2015.d.ts\n{project}/node_modules/typescript/lib/lib.es2016.d.ts\n{project}/node_modules/typescript/lib/lib.es2017.d.ts\n{project}/node_modules/typescript/lib/lib.es2018.d.ts\n{project}/node_modules/typescript/lib/lib.es2019.d.ts\n{project}/node_modules/typescript/lib/lib.es2020.d.ts\n{project}/node_modules/typescript/lib/lib.es2021.d.ts\n{project}/node_modules/typescript/lib/lib.es2022.d.ts\n{project}/node_modules/typescript/lib/lib.es2023.d.ts\n{project}/node_modules/typescript/lib/lib.es2024.d.ts\n{project}/node_modules/typescript/lib/lib.esnext.d.ts\n{project}/node_modules/typescript/lib/lib.dom.d.ts\n{project}/node_modules/typescript/lib/lib.es2015.core.d.ts\n{project}/node_modules/typescript/lib/lib.es2015.collection.d.ts\n{project}/node_modules/typescript/lib/lib.es2015.generator.d.ts\n{project}/node_modules/typescript/lib/lib.es2015.iterable.d.ts\n{project}/node_modules/typescript/lib/lib.es2015.promise.d.ts\n{project}/node_modules/typescript/lib/lib.es2015.proxy.d.ts\n{project}/node_modules/typescript/lib/lib.es2015.reflect.d.ts\n{project}/node_modules/typescript/lib/lib.es2015.symbol.d.ts\n{project}/node_modules/typescript/lib/lib.es2015.symbol.wellknown.d.ts\n{project}/node_modules/typescript/lib/lib.es2016.array.include.d.ts\n{project}/node_modules/typescript/lib/lib.es2016.intl.d.ts\n{project}/node_modules/typescript/lib/lib.es2017.arraybuffer.d.ts\n{project}/node_modules/typescript/lib/lib.es2017.date.d.ts\n{project}/node_modules/typescript/lib/lib.es2017.object.d.ts\n{project}/node_modules/typescript/lib/lib.es2017.sharedmemory.d.ts\n{project}/node_modules/typescript/lib/lib.es2017.string.d.ts\n{project}/node_modules/typescript/lib/lib.es2017.intl.d.ts\n{project}/node_modules/typescript/lib/lib.es2017.typedarrays.d.ts\n{project}/node_modules/typescript/lib/lib.es2018.asyncgenerator.d.ts\n{project}/node_modules/typescript/lib/lib.es2018.asynciterable.d.ts\n{project}/node_modules/typescript/lib/lib.es2018.intl.d.ts\n{project}/node_modules/typescript/lib/lib.es2018.promise.d.ts\n{project}/node_modules/typescript/lib/lib.es2018.regexp.d.ts\n{project}/node_modules/typescript/lib/lib.es2019.array.d.ts\n{project}/node_modules/typescript/lib/lib.es2019.object.d.ts\n{project}/node_modules/typescript/lib/lib.es2019.string.d.ts\n{project}/node_modules/typescript/lib/lib.es2019.symbol.d.ts\n{project}/node_modules/typescript/lib/lib.es2019.intl.d.ts\n{project}/node_modules/typescript/lib/lib.es2020.bigint.d.ts\n{project}/node_modules/typescript/lib/lib.es2020.date.d.ts\n{project}/node_modules/typescript/lib/lib.es2020.promise.d.ts\n{project}/node_modules/typescript/lib/lib.es2020.sharedmemory.d.ts\n{project}/node_modules/typescript/lib/lib.es2020.string.d.ts\n{project}/node_modules/typescript/lib/lib.es2020.symbol.wellknown.d.ts\n{project}/node_modules/typescript/lib/lib.es2020.intl.d.ts\n{project}/node_modules/typescript/lib/lib.es2020.number.d.ts\n{project}/node_modules/typescript/lib/lib.es2021.promise.d.ts\n{project}/node_modules/typescript/lib/lib.es2021.string.d.ts\n{project}/node_modules/typescript/lib/lib.es2021.weakref.d.ts\n{project}/node_modules/typescript/lib/lib.es2021.intl.d.ts\n{project}/node_modules/typescript/lib/lib.es2022.array.d.ts\n{project}/node_modules/typescript/lib/lib.es2022.error.d.ts\n{project}/node_modules/typescript/lib/lib.es2022.intl.d.ts\n{project}/node_modules/typescript/lib/lib.es2022.object.d.ts\n{project}/node_modules/typescript/lib/lib.es2022.string.d.ts\n{project}/node_modules/typescript/lib/lib.es2022.regexp.d.ts\n{project}/node_modules/typescript/lib/lib.es2023.array.d.ts\n{project}/node_modules/typescript/lib/lib.es2023.collection.d.ts\n{project}/node_modules/typescript/lib/lib.es2023.intl.d.ts\n{project}/node_modules/typescript/lib/lib.es2024.arraybuffer.d.ts\n{project}/node_modules/typescript/lib/lib.es2024.collection.d.ts\n{project}/node_modules/typescript/lib/lib.es2024.object.d.ts\n{project}/node_modules/typescript/lib/lib.es2024.promise.d.ts\n{project}/node_modules/typescript/lib/lib.es2024.regexp.d.ts\n{project}/node_modules/typescript/lib/lib.es2024.sharedmemory.d.ts\n{project}/node_modules/typescript/lib/lib.es2024.string.d.ts\n{project}/node_modules/typescript/lib/lib.esnext.array.d.ts\n{project}/node_modules/typescript/lib/lib.esnext.collection.d.ts\n{project}/node_modules/typescript/lib/lib.esnext.intl.d.ts\n{project}/node_modules/typescript/lib/lib.esnext.disposable.d.ts\n{project}/node_modules/typescript/lib/lib.esnext.promise.d.ts\n{project}/node_modules/typescript/lib/lib.esnext.decorators.d.ts\n{project}/node_modules/typescript/lib/lib.esnext.iterator.d.ts\n{project}/node_modules/typescript/lib/lib.esnext.float16.d.ts\n{project}/node_modules/typescript/lib/lib.esnext.error.d.ts\n{project}/node_modules/typescript/lib/lib.esnext.sharedmemory.d.ts\n{project}/node_modules/typescript/lib/lib.decorators.d.ts\n{project}/node_modules/typescript/lib/lib.decorators.legacy.d.ts\n{project}/node_modules/@vue/language-core/types/template-helpers.d.ts\n{project}/node_modules/@vue/language-core/types/props-fallback.d.ts\n{project}/node_modules/@vue/shared/dist/shared.d.ts\n{project}/node_modules/@babel/types/lib/index.d.ts\n{project}/node_modules/@babel/parser/typings/babel-parser.d.ts\n{project}/node_modules/@vue/compiler-core/dist/compiler-core.d.ts\n{project}/node_modules/@vue/compiler-dom/dist/compiler-dom.d.ts\n{project}/node_modules/@vue/reactivity/dist/reactivity.d.ts\n{project}/node_modules/@vue/runtime-core/dist/runtime-core.d.ts\n{project}/node_modules/csstype/index.d.ts\n{project}/node_modules/@vue/runtime-dom/dist/runtime-dom.d.ts\n{project}/node_modules/vue/dist/vue.d.mts\n{project}/node_modules/vue/jsx-runtime/index.d.ts\n{project}/src/AppRoot.vue\n",
+          "stderr": ""
+        },
+        {
+          "tool": "eslint",
+          "args": [
+            "--format",
+            "json",
+            "**/*.vue"
+          ],
+          "code": 2,
+          "stdout": "",
+          "stderr": "\nOops! Something went wrong! :(\n\nESLint: 10.17.0\n\nA configuration object specifies rule \"no/such-rule\", but could not find plugin \"no\".\n\nCommon causes of this problem include:\n\n1. The \"no\" plugin is not defined in your configuration file.\n2. The \"no\" plugin is not defined within the same configuration object in which the \"no/such-rule\" rule is applied.\n\n"
+        }
+      ],
+      "exit": 2
+    },
+    "listed": {
+      "files": {
+        "package.json": "{ \"name\": \"shop\", \"private\": true, \"type\": \"module\", \"dependencies\": { \"vue\": \"^3\" }, \"devDependencies\": { \"eslint\": \"^10\", \"vue-tsc\": \"^3\" } }\n",
+        ".gitignore": "node_modules\n",
+        "eslint.config.js": "import vue from \"eslint-plugin-vue\";\nimport tseslint from \"typescript-eslint\";\n\nexport default [\n  ...vue.configs[\"flat/essential\"],\n  { files: [\"**/*.vue\"], languageOptions: { parserOptions: { parser: tseslint.parser } } },\n];\n",
+        "src/AppRoot.vue": "<script setup lang=\"ts\">\nconst count: number = 1\n</script>\n\n<template>\n  <p>{{ count }}</p>\n</template>\n",
+        "src/PriceList.vue": "<script setup lang=\"ts\">\nconst props = defineProps<{ price: number }>()\nprops.price = 2\n</script>\n\n<template>\n  <li v-for=\"x in 3\">{{ x.name }}</li>\n</template>\n",
+        "tsconfig.json": "{ \"files\": [], \"references\": [{ \"path\": \"./tsconfig.app.json\" }, { \"path\": \"./tsconfig.node.json\" }] }\n",
+        "tsconfig.app.json": "{\n  \"compilerOptions\": { \"strict\": true, \"module\": \"esnext\", \"moduleResolution\": \"bundler\", \"target\": \"esnext\", \"jsx\": \"preserve\", \"lib\": [\"esnext\", \"dom\"], \"skipLibCheck\": true, \"types\": [] },\n  \"include\": [\"src/**/*.ts\", \"src/**/*.vue\"]\n}\n",
+        "tsconfig.node.json": "{\n  \"compilerOptions\": { \"strict\": true, \"module\": \"esnext\", \"moduleResolution\": \"bundler\", \"target\": \"esnext\", \"jsx\": \"preserve\", \"lib\": [\"esnext\", \"dom\"], \"skipLibCheck\": true, \"types\": [] },\n  \"include\": [\"vite.config.ts\"]\n}\n",
+        "vite.config.ts": "export default {};\n"
+      },
+      "runs": [
+        {
+          "tool": "vue-tsc",
+          "args": [
+            "--project",
+            "tsconfig.app.json",
+            "--noEmit",
+            "--pretty",
+            "false",
+            "--listFiles",
+            "--incremental",
+            "--tsBuildInfoFile",
+            "{temp}/tsbuildinfo"
+          ],
+          "code": 2,
+          "stdout": "src/PriceList.vue(3,7): error TS2540: Cannot assign to 'price' because it is a read-only property.\nsrc/PriceList.vue(7,27): error TS2339: Property 'name' does not exist on type 'number'.\n{project}/node_modules/typescript/lib/lib.es5.d.ts\n{project}/node_modules/typescript/lib/lib.es2015.d.ts\n{project}/node_modules/typescript/lib/lib.es2016.d.ts\n{project}/node_modules/typescript/lib/lib.es2017.d.ts\n{project}/node_modules/typescript/lib/lib.es2018.d.ts\n{project}/node_modules/typescript/lib/lib.es2019.d.ts\n{project}/node_modules/typescript/lib/lib.es2020.d.ts\n{project}/node_modules/typescript/lib/lib.es2021.d.ts\n{project}/node_modules/typescript/lib/lib.es2022.d.ts\n{project}/node_modules/typescript/lib/lib.es2023.d.ts\n{project}/node_modules/typescript/lib/lib.es2024.d.ts\n{project}/node_modules/typescript/lib/lib.esnext.d.ts\n{project}/node_modules/typescript/lib/lib.dom.d.ts\n{project}/node_modules/typescript/lib/lib.es2015.core.d.ts\n{project}/node_modules/typescript/lib/lib.es2015.collection.d.ts\n{project}/node_modules/typescript/lib/lib.es2015.generator.d.ts\n{project}/node_modules/typescript/lib/lib.es2015.iterable.d.ts\n{project}/node_modules/typescript/lib/lib.es2015.promise.d.ts\n{project}/node_modules/typescript/lib/lib.es2015.proxy.d.ts\n{project}/node_modules/typescript/lib/lib.es2015.reflect.d.ts\n{project}/node_modules/typescript/lib/lib.es2015.symbol.d.ts\n{project}/node_modules/typescript/lib/lib.es2015.symbol.wellknown.d.ts\n{project}/node_modules/typescript/lib/lib.es2016.array.include.d.ts\n{project}/node_modules/typescript/lib/lib.es2016.intl.d.ts\n{project}/node_modules/typescript/lib/lib.es2017.arraybuffer.d.ts\n{project}/node_modules/typescript/lib/lib.es2017.date.d.ts\n{project}/node_modules/typescript/lib/lib.es2017.object.d.ts\n{project}/node_modules/typescript/lib/lib.es2017.sharedmemory.d.ts\n{project}/node_modules/typescript/lib/lib.es2017.string.d.ts\n{project}/node_modules/typescript/lib/lib.es2017.intl.d.ts\n{project}/node_modules/typescript/lib/lib.es2017.typedarrays.d.ts\n{project}/node_modules/typescript/lib/lib.es2018.asyncgenerator.d.ts\n{project}/node_modules/typescript/lib/lib.es2018.asynciterable.d.ts\n{project}/node_modules/typescript/lib/lib.es2018.intl.d.ts\n{project}/node_modules/typescript/lib/lib.es2018.promise.d.ts\n{project}/node_modules/typescript/lib/lib.es2018.regexp.d.ts\n{project}/node_modules/typescript/lib/lib.es2019.array.d.ts\n{project}/node_modules/typescript/lib/lib.es2019.object.d.ts\n{project}/node_modules/typescript/lib/lib.es2019.string.d.ts\n{project}/node_modules/typescript/lib/lib.es2019.symbol.d.ts\n{project}/node_modules/typescript/lib/lib.es2019.intl.d.ts\n{project}/node_modules/typescript/lib/lib.es2020.bigint.d.ts\n{project}/node_modules/typescript/lib/lib.es2020.date.d.ts\n{project}/node_modules/typescript/lib/lib.es2020.promise.d.ts\n{project}/node_modules/typescript/lib/lib.es2020.sharedmemory.d.ts\n{project}/node_modules/typescript/lib/lib.es2020.string.d.ts\n{project}/node_modules/typescript/lib/lib.es2020.symbol.wellknown.d.ts\n{project}/node_modules/typescript/lib/lib.es2020.intl.d.ts\n{project}/node_modules/typescript/lib/lib.es2020.number.d.ts\n{project}/node_modules/typescript/lib/lib.es2021.promise.d.ts\n{project}/node_modules/typescript/lib/lib.es2021.string.d.ts\n{project}/node_modules/typescript/lib/lib.es2021.weakref.d.ts\n{project}/node_modules/typescript/lib/lib.es2021.intl.d.ts\n{project}/node_modules/typescript/lib/lib.es2022.array.d.ts\n{project}/node_modules/typescript/lib/lib.es2022.error.d.ts\n{project}/node_modules/typescript/lib/lib.es2022.intl.d.ts\n{project}/node_modules/typescript/lib/lib.es2022.object.d.ts\n{project}/node_modules/typescript/lib/lib.es2022.string.d.ts\n{project}/node_modules/typescript/lib/lib.es2022.regexp.d.ts\n{project}/node_modules/typescript/lib/lib.es2023.array.d.ts\n{project}/node_modules/typescript/lib/lib.es2023.collection.d.ts\n{project}/node_modules/typescript/lib/lib.es2023.intl.d.ts\n{project}/node_modules/typescript/lib/lib.es2024.arraybuffer.d.ts\n{project}/node_modules/typescript/lib/lib.es2024.collection.d.ts\n{project}/node_modules/typescript/lib/lib.es2024.object.d.ts\n{project}/node_modules/typescript/lib/lib.es2024.promise.d.ts\n{project}/node_modules/typescript/lib/lib.es2024.regexp.d.ts\n{project}/node_modules/typescript/lib/lib.es2024.sharedmemory.d.ts\n{project}/node_modules/typescript/lib/lib.es2024.string.d.ts\n{project}/node_modules/typescript/lib/lib.esnext.array.d.ts\n{project}/node_modules/typescript/lib/lib.esnext.collection.d.ts\n{project}/node_modules/typescript/lib/lib.esnext.intl.d.ts\n{project}/node_modules/typescript/lib/lib.esnext.disposable.d.ts\n{project}/node_modules/typescript/lib/lib.esnext.promise.d.ts\n{project}/node_modules/typescript/lib/lib.esnext.decorators.d.ts\n{project}/node_modules/typescript/lib/lib.esnext.iterator.d.ts\n{project}/node_modules/typescript/lib/lib.esnext.float16.d.ts\n{project}/node_modules/typescript/lib/lib.esnext.error.d.ts\n{project}/node_modules/typescript/lib/lib.esnext.sharedmemory.d.ts\n{project}/node_modules/typescript/lib/lib.decorators.d.ts\n{project}/node_modules/typescript/lib/lib.decorators.legacy.d.ts\n{project}/node_modules/@vue/language-core/types/template-helpers.d.ts\n{project}/node_modules/@vue/language-core/types/props-fallback.d.ts\n{project}/node_modules/@vue/shared/dist/shared.d.ts\n{project}/node_modules/@babel/types/lib/index.d.ts\n{project}/node_modules/@babel/parser/typings/babel-parser.d.ts\n{project}/node_modules/@vue/compiler-core/dist/compiler-core.d.ts\n{project}/node_modules/@vue/compiler-dom/dist/compiler-dom.d.ts\n{project}/node_modules/@vue/reactivity/dist/reactivity.d.ts\n{project}/node_modules/@vue/runtime-core/dist/runtime-core.d.ts\n{project}/node_modules/csstype/index.d.ts\n{project}/node_modules/@vue/runtime-dom/dist/runtime-dom.d.ts\n{project}/node_modules/vue/dist/vue.d.mts\n{project}/node_modules/vue/jsx-runtime/index.d.ts\n{project}/src/AppRoot.vue\n{project}/src/PriceList.vue\n",
+          "stderr": ""
+        },
+        {
+          "tool": "vue-tsc",
+          "args": [
+            "--project",
+            "tsconfig.node.json",
+            "--noEmit",
+            "--pretty",
+            "false",
+            "--listFiles",
+            "--incremental",
+            "--tsBuildInfoFile",
+            "{temp}/tsbuildinfo"
+          ],
+          "code": 0,
+          "stdout": "{project}/node_modules/typescript/lib/lib.es5.d.ts\n{project}/node_modules/typescript/lib/lib.es2015.d.ts\n{project}/node_modules/typescript/lib/lib.es2016.d.ts\n{project}/node_modules/typescript/lib/lib.es2017.d.ts\n{project}/node_modules/typescript/lib/lib.es2018.d.ts\n{project}/node_modules/typescript/lib/lib.es2019.d.ts\n{project}/node_modules/typescript/lib/lib.es2020.d.ts\n{project}/node_modules/typescript/lib/lib.es2021.d.ts\n{project}/node_modules/typescript/lib/lib.es2022.d.ts\n{project}/node_modules/typescript/lib/lib.es2023.d.ts\n{project}/node_modules/typescript/lib/lib.es2024.d.ts\n{project}/node_modules/typescript/lib/lib.esnext.d.ts\n{project}/node_modules/typescript/lib/lib.dom.d.ts\n{project}/node_modules/typescript/lib/lib.es2015.core.d.ts\n{project}/node_modules/typescript/lib/lib.es2015.collection.d.ts\n{project}/node_modules/typescript/lib/lib.es2015.generator.d.ts\n{project}/node_modules/typescript/lib/lib.es2015.iterable.d.ts\n{project}/node_modules/typescript/lib/lib.es2015.promise.d.ts\n{project}/node_modules/typescript/lib/lib.es2015.proxy.d.ts\n{project}/node_modules/typescript/lib/lib.es2015.reflect.d.ts\n{project}/node_modules/typescript/lib/lib.es2015.symbol.d.ts\n{project}/node_modules/typescript/lib/lib.es2015.symbol.wellknown.d.ts\n{project}/node_modules/typescript/lib/lib.es2016.array.include.d.ts\n{project}/node_modules/typescript/lib/lib.es2016.intl.d.ts\n{project}/node_modules/typescript/lib/lib.es2017.arraybuffer.d.ts\n{project}/node_modules/typescript/lib/lib.es2017.date.d.ts\n{project}/node_modules/typescript/lib/lib.es2017.object.d.ts\n{project}/node_modules/typescript/lib/lib.es2017.sharedmemory.d.ts\n{project}/node_modules/typescript/lib/lib.es2017.string.d.ts\n{project}/node_modules/typescript/lib/lib.es2017.intl.d.ts\n{project}/node_modules/typescript/lib/lib.es2017.typedarrays.d.ts\n{project}/node_modules/typescript/lib/lib.es2018.asyncgenerator.d.ts\n{project}/node_modules/typescript/lib/lib.es2018.asynciterable.d.ts\n{project}/node_modules/typescript/lib/lib.es2018.intl.d.ts\n{project}/node_modules/typescript/lib/lib.es2018.promise.d.ts\n{project}/node_modules/typescript/lib/lib.es2018.regexp.d.ts\n{project}/node_modules/typescript/lib/lib.es2019.array.d.ts\n{project}/node_modules/typescript/lib/lib.es2019.object.d.ts\n{project}/node_modules/typescript/lib/lib.es2019.string.d.ts\n{project}/node_modules/typescript/lib/lib.es2019.symbol.d.ts\n{project}/node_modules/typescript/lib/lib.es2019.intl.d.ts\n{project}/node_modules/typescript/lib/lib.es2020.bigint.d.ts\n{project}/node_modules/typescript/lib/lib.es2020.date.d.ts\n{project}/node_modules/typescript/lib/lib.es2020.promise.d.ts\n{project}/node_modules/typescript/lib/lib.es2020.sharedmemory.d.ts\n{project}/node_modules/typescript/lib/lib.es2020.string.d.ts\n{project}/node_modules/typescript/lib/lib.es2020.symbol.wellknown.d.ts\n{project}/node_modules/typescript/lib/lib.es2020.intl.d.ts\n{project}/node_modules/typescript/lib/lib.es2020.number.d.ts\n{project}/node_modules/typescript/lib/lib.es2021.promise.d.ts\n{project}/node_modules/typescript/lib/lib.es2021.string.d.ts\n{project}/node_modules/typescript/lib/lib.es2021.weakref.d.ts\n{project}/node_modules/typescript/lib/lib.es2021.intl.d.ts\n{project}/node_modules/typescript/lib/lib.es2022.array.d.ts\n{project}/node_modules/typescript/lib/lib.es2022.error.d.ts\n{project}/node_modules/typescript/lib/lib.es2022.intl.d.ts\n{project}/node_modules/typescript/lib/lib.es2022.object.d.ts\n{project}/node_modules/typescript/lib/lib.es2022.string.d.ts\n{project}/node_modules/typescript/lib/lib.es2022.regexp.d.ts\n{project}/node_modules/typescript/lib/lib.es2023.array.d.ts\n{project}/node_modules/typescript/lib/lib.es2023.collection.d.ts\n{project}/node_modules/typescript/lib/lib.es2023.intl.d.ts\n{project}/node_modules/typescript/lib/lib.es2024.arraybuffer.d.ts\n{project}/node_modules/typescript/lib/lib.es2024.collection.d.ts\n{project}/node_modules/typescript/lib/lib.es2024.object.d.ts\n{project}/node_modules/typescript/lib/lib.es2024.promise.d.ts\n{project}/node_modules/typescript/lib/lib.es2024.regexp.d.ts\n{project}/node_modules/typescript/lib/lib.es2024.sharedmemory.d.ts\n{project}/node_modules/typescript/lib/lib.es2024.string.d.ts\n{project}/node_modules/typescript/lib/lib.esnext.array.d.ts\n{project}/node_modules/typescript/lib/lib.esnext.collection.d.ts\n{project}/node_modules/typescript/lib/lib.esnext.intl.d.ts\n{project}/node_modules/typescript/lib/lib.esnext.disposable.d.ts\n{project}/node_modules/typescript/lib/lib.esnext.promise.d.ts\n{project}/node_modules/typescript/lib/lib.esnext.decorators.d.ts\n{project}/node_modules/typescript/lib/lib.esnext.iterator.d.ts\n{project}/node_modules/typescript/lib/lib.esnext.float16.d.ts\n{project}/node_modules/typescript/lib/lib.esnext.error.d.ts\n{project}/node_modules/typescript/lib/lib.esnext.sharedmemory.d.ts\n{project}/node_modules/typescript/lib/lib.decorators.d.ts\n{project}/node_modules/typescript/lib/lib.decorators.legacy.d.ts\n{project}/vite.config.ts\n",
+          "stderr": ""
+        },
+        {
+          "tool": "eslint",
+          "args": [
+            "--format",
+            "json",
+            "**/*.vue"
+          ],
+          "code": 1,
+          "stdout": "[{\"filePath\":\"{project}/src/AppRoot.vue\",\"messages\":[],\"suppressedMessages\":[],\"errorCount\":0,\"fatalErrorCount\":0,\"warningCount\":0,\"fixableErrorCount\":0,\"fixableWarningCount\":0,\"usedDeprecatedRules\":[]},{\"filePath\":\"{project}/src/PriceList.vue\",\"messages\":[{\"ruleId\":\"vue/no-mutating-props\",\"severity\":2,\"message\":\"Unexpected mutation of \\\"price\\\" prop.\",\"line\":3,\"column\":1,\"messageId\":\"unexpectedMutation\",\"endLine\":3,\"endColumn\":16},{\"ruleId\":\"vue/require-v-for-key\",\"severity\":2,\"message\":\"Elements in iteration expect to have 'v-bind:key' directives.\",\"line\":7,\"column\":3,\"messageId\":\"requireKey\",\"endLine\":7,\"endColumn\":22}],\"suppressedMessages\":[],\"errorCount\":2,\"fatalErrorCount\":0,\"warningCount\":0,\"fixableErrorCount\":0,\"fixableWarningCount\":0,\"source\":\"<script setup lang=\\\"ts\\\">\\nconst props = defineProps<{ price: number }>()\\nprops.price = 2\\n</script>\\n\\n<template>\\n  <li v-for=\\\"x in 3\\\">{{ x.name }}</li>\\n</template>\\n\",\"usedDeprecatedRules\":[]}]\n",
+          "stderr": ""
+        }
+      ],
+      "exit": 1
+    },
+    "not-prepared": {
+      "files": {
+        "package.json": "{ \"name\": \"shop\", \"private\": true, \"type\": \"module\", \"dependencies\": { \"vue\": \"^3\" }, \"devDependencies\": { \"eslint\": \"^10\", \"vue-tsc\": \"^3\" } }\n",
+        ".gitignore": "node_modules\n",
+        "eslint.config.js": "import vue from \"eslint-plugin-vue\";\nimport tseslint from \"typescript-eslint\";\n\nexport default [\n  ...vue.configs[\"flat/essential\"],\n  { files: [\"**/*.vue\"], languageOptions: { parserOptions: { parser: tseslint.parser } } },\n];\n",
+        "src/AppRoot.vue": "<script setup lang=\"ts\">\nconst count: number = 1\n</script>\n\n<template>\n  <p>{{ count }}</p>\n</template>\n",
+        "tsconfig.json": "{ \"files\": [], \"references\": [{ \"path\": \"./.nuxt/tsconfig.app.json\" }, { \"path\": \"./.nuxt/tsconfig.server.json\" }] }\n"
+      },
+      "runs": [
+        {
+          "tool": "eslint",
+          "args": [
+            "--format",
+            "json",
+            "**/*.vue"
+          ],
+          "code": 0,
+          "stdout": "[{\"filePath\":\"{project}/src/AppRoot.vue\",\"messages\":[],\"suppressedMessages\":[],\"errorCount\":0,\"fatalErrorCount\":0,\"warningCount\":0,\"fixableErrorCount\":0,\"fixableWarningCount\":0,\"usedDeprecatedRules\":[]}]\n",
+          "stderr": ""
+        }
+      ],
+      "exit": 2
+    },
+    "unknown-option": {
+      "files": {
+        "package.json": "{ \"name\": \"shop\", \"private\": true, \"type\": \"module\", \"dependencies\": { \"vue\": \"^3\" }, \"devDependencies\": { \"eslint\": \"^10\", \"vue-tsc\": \"^3\" } }\n",
+        ".gitignore": "node_modules\n",
+        "eslint.config.js": "import vue from \"eslint-plugin-vue\";\nimport tseslint from \"typescript-eslint\";\n\nexport default [\n  ...vue.configs[\"flat/essential\"],\n  { files: [\"**/*.vue\"], languageOptions: { parserOptions: { parser: tseslint.parser } } },\n];\n",
+        "src/AppRoot.vue": "<script setup lang=\"ts\">\nconst count: number = 1\n</script>\n\n<template>\n  <p>{{ count }}</p>\n</template>\n",
+        "tsconfig.json": "{ \"compilerOptions\": { \"strict\": true, \"nope\": 1, \"module\": \"esnext\", \"moduleResolution\": \"bundler\", \"types\": [] }, \"include\": [\"src\"] }\n"
+      },
+      "runs": [
+        {
+          "tool": "vue-tsc",
+          "args": [
+            "--project",
+            "tsconfig.json",
+            "--noEmit",
+            "--pretty",
+            "false",
+            "--listFiles",
+            "--incremental",
+            "--tsBuildInfoFile",
+            "{temp}/tsbuildinfo"
+          ],
+          "code": 1,
+          "stdout": "",
+          "stderr": "{project}/node_modules/vue-tsc/index.js:71\n                throw err;\n                ^\n\nTypeError: Cannot read properties of undefined (reading 'fileName')\n    at {project}/node_modules/@volar/typescript/lib/node/decorateProgram.js:72:72\n    at Array.filter (<anonymous>)\n    at program.getBindAndCheckDiagnostics ({project}/node_modules/@volar/typescript/lib/node/decorateProgram.js:72:18)\n    at getBinderAndCheckerDiagnosticsOfFile ({project}/node_modules/typescript/lib/_tsc.js:126301:37)\n    at getSemanticDiagnosticsOfFile ({project}/node_modules/typescript/lib/_tsc.js:126290:5)\n    at getSemanticDiagnosticsOfNextAffectedFile ({project}/node_modules/typescript/lib/_tsc.js:127050:20)\n    at Object.getSemanticDiagnostics ({project}/node_modules/typescript/lib/_tsc.js:127087:30)\n    at emitFilesAndReportErrors ({project}/node_modules/typescript/lib/_tsc.js:128801:42)\n    at emitFilesAndReportErrorsAndGetExitStatus ({project}/node_modules/typescript/lib/_tsc.js:128844:39)\n    at performIncrementalCompilation ({project}/node_modules/typescript/lib/_tsc.js:129069:22)\n\nNode.js v24.24.0\n"
+        },
+        {
+          "tool": "eslint",
+          "args": [
+            "--format",
+            "json",
+            "**/*.vue"
+          ],
+          "code": 0,
+          "stdout": "[{\"filePath\":\"{project}/src/AppRoot.vue\",\"messages\":[],\"suppressedMessages\":[],\"errorCount\":0,\"fatalErrorCount\":0,\"warningCount\":0,\"fixableErrorCount\":0,\"fixableWarningCount\":0,\"usedDeprecatedRules\":[]}]\n",
+          "stderr": ""
+        }
+      ],
+      "exit": 2
+    },
+    "not-vue": {
+      "files": {
+        "package.json": "{ \"name\": \"shop\", \"private\": true, \"type\": \"module\", \"dependencies\": { \"vue\": \"^3\" }, \"devDependencies\": { \"eslint\": \"^10\", \"vue-tsc\": \"^3\" } }\n",
+        ".gitignore": "node_modules\n",
+        "tsconfig.json": "{\n  \"compilerOptions\": { \"strict\": true, \"module\": \"esnext\", \"moduleResolution\": \"bundler\", \"target\": \"esnext\", \"jsx\": \"preserve\", \"lib\": [\"esnext\", \"dom\"], \"skipLibCheck\": true, \"types\": [] },\n  \"include\": [\"src/**/*.ts\", \"src/**/*.vue\"]\n}\n",
+        "eslint.config.js": "import vue from \"eslint-plugin-vue\";\nimport tseslint from \"typescript-eslint\";\n\nexport default [\n  ...vue.configs[\"flat/essential\"],\n  { files: [\"**/*.vue\"], languageOptions: { parserOptions: { parser: tseslint.parser } } },\n];\n",
+        "src/a.ts": "export const a = 1;\n"
+      },
+      "runs": [],
+      "exit": 2
+    }
+  }
+}

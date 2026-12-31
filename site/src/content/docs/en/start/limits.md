@@ -110,7 +110,7 @@ A stack pack holds the checks for one technology. `emberdoor init` proposes the 
 
 Generated from the `packs/` directories, `data/known-stacks.json` and `data/stacks.json`. "No pack" means that the stack is recognised and named, and that no check of its own runs: agents that know the stack may still exist. "Not recognised" means that `init` does not name it either.
 
-14 of 19 known stacks have a pack. A stack that is not in this table is not recognised at all.
+15 of 19 known stacks have a pack. A stack that is not in this table is not recognised at all.
 
 | Stack | Pack | Plugin | Planned in |
 |---|---|---|---|
@@ -122,6 +122,7 @@ Generated from the `packs/` directories, `data/known-stacks.json` and `data/stac
 | Django | `django` | `emberdoor-dev` | shipped |
 | React and Next.js | `react-next` | `emberdoor-dev` | shipped |
 | Angular | `angular` | `emberdoor-dev` | shipped |
+| Vue and Nuxt | `vue` | `emberdoor-dev` | shipped |
 | Rust | `rust` | `emberdoor-dev` | shipped |
 | PHP | `php` | `emberdoor-dev` | shipped |
 | Ruby and Rails | `ruby` | `emberdoor-dev` | shipped |
@@ -132,7 +133,6 @@ Generated from the `packs/` directories, `data/known-stacks.json` and `data/stac
 | Deno | no pack |  | not planned |
 | Elixir | no pack |  | not planned |
 | React Native | no pack |  | M53 |
-| Vue and Nuxt | no pack |  | M104 |
 
 <!-- gen:stacks:end -->
 

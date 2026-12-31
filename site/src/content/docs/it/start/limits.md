@@ -112,7 +112,7 @@ repository, e [`emberdoor stacks check`](/it/how-to/check-a-stack/) ne esegue un
 
 Generata dalle cartelle `packs/`, da `data/known-stacks.json` e da `data/stacks.json`. "Nessun pacchetto" significa che lo stack è riconosciuto e nominato, e che nessun controllo suo viene eseguito: possono comunque esistere agenti che lo conoscono. "Non riconosciuto" significa che nemmeno `init` lo nomina.
 
-14 dei 19 stack conosciuti hanno un pacchetto. Uno stack che non è in questa tabella non viene riconosciuto affatto.
+15 dei 19 stack conosciuti hanno un pacchetto. Uno stack che non è in questa tabella non viene riconosciuto affatto.
 
 | Stack | Pacchetto | Plugin | Previsto in |
 |---|---|---|---|
@@ -124,6 +124,7 @@ Generata dalle cartelle `packs/`, da `data/known-stacks.json` e da `data/stacks.
 | Django | `django` | `emberdoor-dev` | distribuito |
 | React and Next.js | `react-next` | `emberdoor-dev` | distribuito |
 | Angular | `angular` | `emberdoor-dev` | distribuito |
+| Vue and Nuxt | `vue` | `emberdoor-dev` | distribuito |
 | Rust | `rust` | `emberdoor-dev` | distribuito |
 | PHP | `php` | `emberdoor-dev` | distribuito |
 | Ruby and Rails | `ruby` | `emberdoor-dev` | distribuito |
@@ -134,7 +135,6 @@ Generata dalle cartelle `packs/`, da `data/known-stacks.json` e da `data/stacks.
 | Deno | nessun pacchetto |  | non previsto |
 | Elixir | nessun pacchetto |  | non previsto |
 | React Native | nessun pacchetto |  | M53 |
-| Vue and Nuxt | nessun pacchetto |  | M104 |
 
 <!-- gen:stacks:end -->
 

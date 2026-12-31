@@ -106,6 +106,7 @@ rust runs code of this project: Cargo compiles and runs the build scripts (build
 | `swift` | `swiftlint lint` | none |
 | `php` | `php -l`, and the PHPStan in `vendor/bin` | the Composer autoloader, and the bootstrap files and extensions that the PHPStan configuration names |
 | `ruby` | `ruby`, which compiles each file and runs none; the RuboCop and the Brakeman of the bundle | the Gemfile, and the extensions and files that the RuboCop configuration requires |
+| `vue` | the `vue-tsc` and the ESLint of the project | the ESLint configuration and its plugins, and the plugins that `vueCompilerOptions` names |
 | `django` | `manage.py check`, with the Python of the project | the settings, the apps, the models and the URLs of the project. It serves no request and opens no database by itself |
 | `go` | `go vet`; the `golangci-lint` on `PATH`, when the project has a configuration for it | nothing of the project, except the C compiler for a package with cgo, with the options in its files, and the plugins that the golangci-lint configuration names |
 | `angular`, `dotnet`, `jvm`, `python`, `react-next` | no tool, only the checks of the pack | none |
@@ -231,6 +232,16 @@ The same list, in the words of the pack, is printed by `stacks show`. A clean an
 - Ruby inside ERB, Haml and Slim templates: only Brakeman reads it, for security.
 - Known vulnerabilities in the gems. `stacks show` prints the audit command, which asks a database.
 - The support dates of Ruby and Rails.
+
+### Vue and Nuxt (`vue`)
+
+- What the ESLint configuration, its plugins and the plugins in `vueCompilerOptions` do.
+- Components that `tsconfig.json` leaves out while it takes others, and those that the ESLint configuration ignores: neither tool says what it did not read. When no component was read, the answer is UNKNOWN.
+- Types in a project without `tsconfig.json`, and templates written in Pug without its plugin.
+- A total to compare the findings of `vue-tsc` with: it prints none. A line with an error in another form makes the answer UNKNOWN.
+- Lockfile, CI install and Node.js version. The Node.js and TypeScript pack checks them, and runs beside this one.
+- How the pages behave in a browser: hydration, speed and accessibility.
+- The support dates of Vue and Nuxt.
 
 ### Django (`django`)
 

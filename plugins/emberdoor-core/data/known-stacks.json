@@ -33,10 +33,12 @@
       "detect": { "stacks": ["gradle"], "evidence": [{ "kind": "glob", "target": "app/src/main/AndroidManifest.xml" }] }
     },
     {
-      "id": "vue", "name": "Vue and Nuxt", "planned": "M104",
+      "id": "vue", "name": "Vue and Nuxt", "planned": "M104", "pack": { "plugin": "emberdoor-dev", "id": "vue" },
       "detect": { "stacks": ["node"], "evidence": [
         { "kind": "json-path", "target": "package.json", "path": "$.dependencies.vue" },
-        { "kind": "json-path", "target": "package.json", "path": "$.dependencies.nuxt" }
+        { "kind": "json-path", "target": "package.json", "path": "$.dependencies.nuxt" },
+        { "kind": "json-path", "target": "package.json", "path": "$.devDependencies.vue" },
+        { "kind": "json-path", "target": "package.json", "path": "$.devDependencies.nuxt" }
       ] }
     },
     { "id": "rust", "name": "Rust", "planned": "M104", "pack": { "plugin": "emberdoor-dev", "id": "rust" }, "detect": { "stacks": ["rust"] } },

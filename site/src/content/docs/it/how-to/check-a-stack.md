@@ -107,6 +107,7 @@ rust runs code of this project: Cargo compiles and runs the build scripts (build
 | `swift` | `swiftlint lint` | nessuno |
 | `php` | `php -l`, e il PHPStan in `vendor/bin` | l'autoloader di Composer, e i file di bootstrap e le estensioni che la configurazione di PHPStan nomina |
 | `ruby` | `ruby`, che compila ogni file e non ne esegue nessuno; il RuboCop e il Brakeman del bundle | il Gemfile, e le estensioni e i file che la configurazione di RuboCop richiede |
+| `vue` | il `vue-tsc` e l'ESLint del progetto | la configurazione di ESLint e i suoi plugin, e i plugin che `vueCompilerOptions` nomina |
 | `django` | `manage.py check`, con il Python del progetto | le impostazioni, le app, i modelli e gli URL del progetto. Da solo non risponde a richieste e non apre database |
 | `go` | `go vet`; il `golangci-lint` nel `PATH`, quando il progetto ha una sua configurazione | niente del progetto, tranne il compilatore C per un pacchetto con cgo, con le opzioni nei suoi file, e i plugin che la configurazione di golangci-lint nomina |
 | `angular`, `dotnet`, `jvm`, `python`, `react-next` | nessuno strumento, solo i controlli del pacchetto | nessuno |
@@ -234,6 +235,16 @@ Lo stesso elenco, con le parole del pacchetto, è stampato da `stacks show`. Una
 - Il Ruby dentro i template ERB, Haml e Slim: lo legge solo Brakeman, per la sicurezza.
 - Le vulnerabilità note nelle gem. `stacks show` stampa il comando di audit, che interroga un database.
 - Le date di supporto di Ruby e Rails.
+
+### Vue e Nuxt (`vue`)
+
+- Che cosa fanno la configurazione di ESLint, i suoi plugin e i plugin in `vueCompilerOptions`.
+- I componenti che `tsconfig.json` esclude mentre ne prende altri, e quelli che la configurazione di ESLint ignora: nessuno dei due strumenti dice che cosa non ha letto. Quando non è stato letto nessun componente, la risposta è UNKNOWN.
+- I tipi in un progetto senza `tsconfig.json`, e i template scritti in Pug senza il suo plugin.
+- Un totale con cui confrontare i problemi di `vue-tsc`: non ne stampa. Una riga con un errore in un'altra forma rende la risposta UNKNOWN.
+- Lockfile, installazione in CI e versione di Node.js. Le controlla il pacchetto Node.js e TypeScript, che gira accanto a questo.
+- Come si comportano le pagine in un browser: idratazione, velocità e accessibilità.
+- Le date di supporto di Vue e Nuxt.
 
 ### Django (`django`)
 
