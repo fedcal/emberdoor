@@ -26,6 +26,10 @@ const FORMAT = 'emberdoor-bench-hooks';
 const SHORT = 'stop-verify, 50-line transcript';
 const LONG = 'stop-verify, 20 MB transcript';
 const LONG_BYTES = 20 * 2 ** 20;
+const CLAIM = 'All tests pass.';
+/** Loaded before a hook whose processor time is taken: it writes what the process used when it ends. */
+const CPU_FILE = 'EMBERDOOR_BENCH_CPU';
+const CPU_PROBE = `data:text/javascript,${encodeURIComponent(`import fs from 'node:fs'; process.on('exit', () => { const u = process.cpuUsage(); fs.writeFileSync(process.env.${CPU_FILE}, String((u.user + u.system) / 1000)); });`)}`;
 
 /** One representative payload per timed hook. The state directory name is built, not written. */
 const payloads = (root) => ({
@@ -36,10 +40,10 @@ const payloads = (root) => ({
   'prompt-context': { hook_event_name: 'UserPromptSubmit', session_id: 'bench', prompt: 'hello' },
   'session-start': { hook_event_name: 'SessionStart', session_id: 'bench', source: 'startup' },
   'stop-verify': { hook_event_name: 'Stop', session_id: 'bench', last_assistant_message: 'ok' },
-  // M94: the same turn at the end of a short and of a long session. The message claims nothing: one that
-  // holds a phrase the gate of 0.3.5 knew makes it read the whole file, as that release did.
-  [SHORT]: { hook_event_name: 'Stop', session_id: 'bench', last_assistant_message: 'ok', transcript_path: path.join(root, 'short.jsonl') },
-  [LONG]: { hook_event_name: 'Stop', session_id: 'bench', last_assistant_message: 'ok', transcript_path: path.join(root, 'long.jsonl') },
+  // M94: the same turn at the end of a short and of a long session. The message holds a phrase the gate of
+  // 0.3.5 knew, so that both readings of the transcript are timed.
+  [SHORT]: { hook_event_name: 'Stop', session_id: 'bench', last_assistant_message: CLAIM, transcript_path: path.join(root, 'short.jsonl') },
+  [LONG]: { hook_event_name: 'Stop', session_id: 'bench', last_assistant_message: CLAIM, transcript_path: path.join(root, 'long.jsonl') },
 });
 
 /** A command and its result, as Claude Code records them: two lines. */
@@ -51,7 +55,7 @@ const turn = (id, command) => [
 /** What a person asks opens a turn. Both end with the same turn of 50 lines; the long one has 20 MB of earlier turns before it. */
 function writeTranscripts(root) {
   const asked = `${JSON.stringify({ type: 'user', message: { role: 'user', content: 'Please go on.' } })}\n`;
-  const tail = asked + Array.from({ length: 24 }, (_, i) => turn(`t${i}`, `ls ${i}`)).join('') + `${JSON.stringify({ message: { role: 'assistant', content: [{ type: 'text', text: 'ok' }] } })}\n`;
+  const tail = asked + turn('t0', 'npm test') + Array.from({ length: 23 }, (_, i) => turn(`t${i + 1}`, `ls ${i}`)).join('') + `${JSON.stringify({ message: { role: 'assistant', content: [{ type: 'text', text: CLAIM }] } })}\n`;
   const before = asked + turn('old', `echo ${'x'.repeat(2_000)}`);
   fs.writeFileSync(path.join(root, 'short.jsonl'), tail);
   fs.writeFileSync(path.join(root, 'long.jsonl'), before.repeat(Math.ceil(LONG_BYTES / before.length)) + tail);
@@ -66,14 +70,18 @@ export function percentile(values, p) {
 
 const round = (x) => Math.round(x * 100) / 100;
 
-function timeOnce(script, input, root) {
+/** One run: `{ ms, cpu }`, the wall time and, with `probe`, the processor time of the hook's process. */
+function timeOnce({ script, input, probe }, root) {
+  const cpuFile = path.join(root, 'cpu.txt');
+  const args = probe ? ['--import', CPU_PROBE, script] : [script];
+  const env = probe ? { ...process.env, [CPU_FILE]: cpuFile } : process.env;
   const start = performance.now();
-  const r = spawnSync(process.execPath, [script], { input: JSON.stringify({ cwd: root, ...input }), cwd: root, encoding: 'utf8', timeout: 30_000 });
+  const r = spawnSync(process.execPath, args, { input: JSON.stringify({ cwd: root, ...input }), cwd: root, env, encoding: 'utf8', timeout: 30_000 });
   const ms = performance.now() - start;
   // Every payload here is an ordinary call each hook lets through (exit 0). Any other exit means
   // the hook did not run as measured (it failed to load, crashed or blocked): not a timing (F6).
   if (r.error || r.status !== 0) throw new Error('hook did not run');
-  return ms;
+  return { ms, cpu: probe ? Number(fs.readFileSync(cpuFile, 'utf8')) : null };
 }
 
 /** Measure every hook `n` times in a throwaway project: `{ format, version, n, node, platform, hooks }`. */
@@ -87,12 +95,13 @@ export function measureHooks(n) {
     fs.writeFileSync(path.join(root, 'bench-new.txt'), 'x\n');
     writeTranscripts(root);
     const hooks = {};
-    const cases = Object.entries(payloads(root)).map(([name, input]) => ({ name, input, script: path.join(HOOKS, `${name.split(',')[0]}.mjs`), samples: [] }));
-    for (const c of cases) timeOnce(c.script, c.input, root); // one warm-up run each, not counted
+    const cases = Object.entries(payloads(root)).map(([name, input]) => ({ name, input, script: path.join(HOOKS, `${name.split(',')[0]}.mjs`), probe: name === SHORT || name === LONG, runs: [] }));
+    for (const c of cases) timeOnce(c, root); // one warm-up run each, not counted
     // In turn, so that a change in the load of the machine falls on every case alike.
-    for (let i = 0; i < n; i += 1) for (const c of cases) c.samples.push(timeOnce(c.script, c.input, root));
-    for (const { name, samples } of cases) {
-      hooks[name] = { p50: round(percentile(samples, 50)), p95: round(percentile(samples, 95)), max: round(Math.max(...samples)), n };
+    for (let i = 0; i < n; i += 1) for (const c of cases) c.runs.push(timeOnce(c, root));
+    for (const { name, runs, probe } of cases) {
+      const samples = runs.map((r) => r.ms);
+      hooks[name] = { p50: round(percentile(samples, 50)), p95: round(percentile(samples, 95)), max: round(Math.max(...samples)), n, ...(probe ? { cpu50: round(percentile(runs.map((r) => r.cpu), 50)) } : {}) };
     }
     return { format: FORMAT, version: 1, n, node: process.version, platform: process.platform, hooks };
   } finally {
@@ -100,11 +109,11 @@ export function measureHooks(n) {
   }
 }
 
-/** M94: what a long transcript adds to the Stop gate, at the median. */
+/** M94: what a long transcript adds to the Stop gate, in processor time at the median. */
 function transcriptLine({ hooks }) {
-  const [long, short] = [hooks[LONG]?.p50, hooks[SHORT]?.p50];
+  const [long, short] = [hooks[LONG]?.cpu50, hooks[SHORT]?.cpu50];
   if (long === undefined || short === undefined) return [];
-  return [`stop-verify: p50 ${long} ms on a 20 MB transcript, ${short} ms on one of 50 lines (difference ${round(long - short)} ms)`];
+  return [`stop-verify: median processor time ${long} ms on a 20 MB transcript, ${short} ms on one of 50 lines (difference ${round(long - short)} ms)`];
 }
 
 export function renderHooks(m) {

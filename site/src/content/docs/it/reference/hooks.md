@@ -446,7 +446,7 @@ caratteri ammessi, come `anna.rossi` o `mcp__gmail_anna_example_com__send`: quel
 | `stop-verify.mjs` | gli ultimi 64 KiB del trascritto, fino a 4 MiB dove serve; tutto quando il messaggio contiene una frase dell'elenco | metrica `gate_blocked` (`verify-before-claiming`) |
 | `precompact-persist.mjs` | niente | testo semplice su stdout, passato al riassuntore della compattazione |
 | `session-end.mjs` | gli eventi d'uso in `.emberdoor/metrics/`, `tokenBudgets` | metrica `session_end`, con `budgetWarnings` se un budget è superato; lo stesso avviso su stderr |
-| `model-switch.mjs` | il payload di `PostModelSwitch` | metrica `model_switch` |
+| `model-switch.mjs` | il payload di `PostModelSwitch` | metrica `model_switch`; un avviso quando si abbandona una cache ancora calda |
 
 Con `enforcement: "off"`, o prima di `emberdoor init`, gli hook bloccanti non esprimono alcun parere e non scrivono nulla.
 

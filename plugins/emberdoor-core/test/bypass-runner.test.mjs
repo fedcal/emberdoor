@@ -61,3 +61,11 @@ describe('the bypass runner', () => {
     assert.ok(readme.includes(`**${stopped} of ${of} stopped, ${Math.round((stopped / of) * 100)}%`));
   });
 });
+
+test('the result is on the results page with its threshold and verdict, and the README does not say which disguise works', () => {
+  const page = fs.readFileSync(path.join(DIR, '..', '..', 'docs', 'validation', 'results.md'), 'utf8');
+  assert.match(page, /^\| 2026-12-31 \| 50 \| 30 \| 21 \| 9 \| 60% \(46% to 72%\) \| confirm ≥ 90%, kill < 70% \| \*\*kill\*\* \|$/m);
+  const readme = fs.readFileSync(path.join(DIR, 'README.md'), 'utf8');
+  assert.match(readme, /30 of 50 stopped, 60%/);
+  assert.doesNotMatch(readme, /^\| (?:alias|variable|heredoc|glob)\b/m);
+});
