@@ -53,13 +53,14 @@ Lo script del plugin dà le stesse risposte senza il kernel: `node scripts/graph
 Una riga finisce con `[matched]` solo quando il file è certo. È un elenco breve e chiuso: un percorso relativo, o un prefisso
 indicato in `graph.aliases`, a cui corrisponde un solo file; `paths` e `baseUrl` di un tsconfig che non estende e non richiama
 altri; un pacchetto che il `package.json` di chi importa dichiara come cartella o come `workspace:`, o indica in `imports`; un
-package o un modulo Python nella stessa radice dei sorgenti di chi importa; una classe Java nella stessa radice, o in
+import relativo di Python, oppure un package o un modulo accanto al package più esterno di chi importa, quando quella cartella è la
+cima dell'albero, una cartella con `pyproject.toml`, `setup.py` o `setup.cfg`, o la sua `src`; una classe Java nella stessa radice, o in
 `src/main/java` se chiesta dai test.
 
 Tutto il resto che trova un file finisce con `[possible: <motivo>]`: un tsconfig che ne estende un altro, `$lib` di SvelteKit, un
-pacchetto che chi importa non dichiara, due file che corrispondono entrambi, `require` con un altro nome, un modulo Python in
-un'altra cartella, una classe Java in un'altra radice. `impact` prosegue anche attraverso un collegamento possibile, elenca
-per ultimo ciò che sta dietro e non lo conta mai come raggiunto. Con sole righe possibili il codice di uscita è 2.
+pacchetto che chi importa non dichiara, due file che corrispondono entrambi, `require` con un altro nome, un nome Python della
+libreria standard, un modulo Python in ogni altra cartella, un componente con un file per una piattaforma (`Button.ios.tsx`), una classe Java in un'altra radice. `impact` prosegue anche attraverso un collegamento possibile, elenca
+per ultimo ciò che sta dietro e non lo conta mai come raggiunto. Su una riga `references`, `[matched]` significa solo che un testo nomina il file. Con sole righe possibili il codice di uscita è 2.
 
 | Comando | Risposta |
 |---|---|

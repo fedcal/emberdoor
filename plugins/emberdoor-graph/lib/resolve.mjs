@@ -16,7 +16,7 @@ import path from 'node:path';
 import { builtinModules } from 'node:module';
 
 /** Raised when a rule below changes: what an earlier build resolved is then not taken over (lib/incremental.mjs). */
-export const RESOLVER = '3';
+export const RESOLVER = '4';
 
 const BUILTINS = new Set(builtinModules);
 const JS_FIRST = ['.js', '.mjs', '.cjs', '.jsx', '.json', '.ts', '.tsx', '.mts', '.cts', '.d.ts'];
@@ -64,6 +64,18 @@ const notThere = (base, shape) => ({ reason: shape.stems.has(base.toLowerCase())
 export const possible = (files, why) => ({ reason: 'possible', files: [...new Set(files)], why });
 const isTs = (f) => /\.(?:[cm]?ts|tsx)$/i.test(f);
 
+const PLATFORM = /\.(?:ios|android|native|web|windows|macos)(?=\.(?:[cm]?[jt]sx?|json)$)/;
+const byTree = new WeakMap();
+/** `Button.ios.tsx`, `Button.android.tsx`: a bundler of React Native takes them for `./Button`, by the platform it builds for. */
+function forPlatforms(prefix, files) {
+  if (!byTree.has(files)) {
+    const map = new Map();
+    for (const f of files) if (PLATFORM.test(f)) { const plain = f.replace(PLATFORM, '').replace(/\.[^.]+$/, ''); map.set(plain, [...(map.get(plain) ?? []), f]); }
+    byTree.set(files, map);
+  }
+  return byTree.get(files).get(prefix) ?? [];
+}
+
 /** Every file a path may name, the likeliest first; more than one when only a tool's settings would say which. */
 function fitting(from, base, files) {
   const ts = isTs(from);
@@ -76,7 +88,8 @@ function fitting(from, base, files) {
     const all = there((ts ? TS_FIRST : JS_FIRST).map((e) => prefix + e));
     // Every tool takes code before data, and a declaration is never what JavaScript loads.
     const code = all.filter((f) => !f.endsWith('.json') && (ts || !f.endsWith('.d.ts')));
-    return code.length ? code : all;
+    const some = forPlatforms(prefix, files);
+    return [...(code.length ? code : all), ...some];
   };
   const files1 = base === '.' ? [] : beside(base);
   return files1.length ? files1 : beside(base === '.' ? 'index' : `${base}/index`);
@@ -94,7 +107,11 @@ function fittingRelative(from, base, files, known) {
   return target === null ? [] : fitting(from, target, files);
 }
 
-const certain = (hits) => (hits.length === 1 ? { file: hits[0] } : possible(hits, 'several files fit'));
+const certain = (hits, base = '') => {
+  if (hits.length > 1) return possible(hits, 'several files fit');
+  const only = PLATFORM.exec(hits[0]);
+  return only && !base.includes(only[0]) ? possible(hits, 'a file for one platform') : { file: hits[0] };
+};
 
 /** Files of a package of this tree: its entry, or the one `sub` names. */
 function inPackage(from, pkg, sub, files) {
@@ -211,7 +228,7 @@ export function resolveSpecifier(from, specifier, files, known = manifests([]), 
   const to = relative ? join(path.posix.dirname(from), before(specifier, /[?#]/)) : aliased(specifier, aliases);
   if (to !== null) {
     const hits = fittingRelative(from, to, files, known);
-    return hits.length ? certain(hits) : notThere(to, shape);
+    return hits.length ? certain(hits, to) : notThere(to, shape);
   }
   if (relative) return { reason: 'outside-root' };
   const set = configured(from, specifier, files, known, shape);

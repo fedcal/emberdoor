@@ -249,6 +249,12 @@ export function answer(graph, command, texts, { budget, depth = Infinity, dangli
     const steps = neighbours(graph, node, Number.isFinite(depth) ? depth : 1);
     const possible = [...possibleLinks(maybe, node.path, 'in'), ...possibleLinks(maybe, node.path, 'out')];
     if (!steps.length && !possible.length) return nothing(graph, [node], 'use', ask, { budget });
+    if (!steps.length) {
+      const head = [clean(`could not measure: no certain edge of ${node.path} was found, and ${possible.length} possible:`)];
+      const notes = caveats(graph, [node]);
+      const keep = [`next: search the text: ${search([node.path])}`];
+      return { code: 2, lines: withinBudget(head, possible.map(possibleRow), notes, budget, keep), results: [], possible, notes: [...head, ...notes, ...keep] };
+    }
     const label = labels(graph);
     const rows = steps.map(({ distance, edge: e }) => clean(`${distance}  ${e.evidence.path}:${e.evidence.line}  ${label(e.from)}  ${e.kind}  ${label(e.to)}  [${e.basis}]`));
     const notes = caveats(graph, [node]);

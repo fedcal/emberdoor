@@ -83,6 +83,9 @@ function openImport(o, target) {
 const ENDS = Uint8Array.from({ length: 128 }, (_, c) => (/[\s'"`()<>{}[\],;=|\\]/.test(String.fromCharCode(c)) ? 1 : 0));
 const ends = (text, i) => { const c = text.charCodeAt(i); return c < 128 ? ENDS[c] === 1 : c === 160 || c === 8232 || c === 8233; };
 const QUOTE = /['"`]/;
+const ROOT_DIR = '<rootDir>';
+/** A program that is given a file to run, and its options: the file may be written without its ending. */
+const RUNS = /\b(?:node|nodemon|tsx|ts-node|bun|python3?)(?:\s{1,4}-{1,2}[\w=-]{1,60}){0,8}\s{1,4}$/;
 const PER_PASS = 25;
 /** A word longer than this is no path anybody wrote. */
 const MAX_WORD = 1000;
@@ -116,14 +119,18 @@ function mention({ rel, text }, targets, patterns, { files, failed, computed, se
       reach = end;
       if (end - start >= MAX_WORD) continue;
       const word = text.slice(start, end);
-      const quoted = QUOTE.test(text[start - 1] ?? '') && QUOTE.test(text[end] ?? '');
+      const inRoot = text.startsWith(ROOT_DIR, start - ROOT_DIR.length); // the folder of the project, as jest writes it
+      const quoted = (inRoot || QUOTE.test(text[start - 1] ?? '')) && QUOTE.test(text[end] ?? '');
       const low = m[0].toLowerCase();
       if (computed && quoted) for (let n = text.indexOf('\n', at); n !== -1 && n < start; n = text.indexOf('\n', at)) { line += 1; at = n + 1; }
       if (settings) {
-        // The whole path, from the root or from the folder of the file: a bare name in a settings file says little.
-        const said = word.replace(/^\/+/, '').replace(/:\d*$/, ''); // after `<rootDir>` a slash is left
+        // The whole path, from the root or from the folder of the file, with the ending or without: a bare name in a settings
+        // file says little, unless a program is told to run it. `shop.cli:main` is a path of Python.
+        const said = word.replace(/^\/+/, '').replace(/:\d*$/, '');
         const to = [join('.', said), join(path.posix.dirname(rel), said)].filter((p) => p !== null);
-        if (targets.some((t) => t.file !== rel && to.includes(t.file))) return { line: text.slice(0, start).split('\n').length, why: 'names it, in a settings file' };
+        const whole = said.includes('/') || RUNS.test(lineAt(text, start));
+        const meant = (t) => to.includes(t.file) || (whole && t.paths.some((p) => to.includes(p.join('/')))) || (language(t.file) === 'python' && sameModule(said.split(':')[0], t, false));
+        if (targets.some((t) => t.file !== rel && meant(t))) return { line: text.slice(0, start).split('\n').length, why: 'names it, in a settings file' };
         continue;
       }
       const loose = !read || (computed?.has(line) ?? false);
@@ -132,9 +139,9 @@ function mention({ rel, text }, targets, patterns, { files, failed, computed, se
         if (spoken !== 'other' && spoken === language(t.file)) {
           if (!read) return sameModule(word, t, true);
           if (spoken === 'java') return sameModule(word, t, path.posix.dirname(rel) === path.posix.dirname(t.file)) && !/^\s*import\b/.test(lineAt(text, start));
-          if (quoted && /import/.test(lineAt(text, start))) return sameModule(word, t, true);
+          if (quoted && sameModule(word, t, /import/.test(lineAt(text, start)))) return true;
         }
-        return (quoted || !read) && samePath(word, rel, t, files, quoted && loose ? 'bare' : '');
+        return (quoted || !read) && samePath(inRoot ? word.replace(/^\/+/, '') : word, rel, t, files, quoted && (loose || inRoot) ? 'bare' : '');
       });
       if (!found) continue;
       for (let n = text.indexOf('\n', at); n !== -1 && n < start; n = text.indexOf('\n', at)) { line += 1; at = n + 1; }
