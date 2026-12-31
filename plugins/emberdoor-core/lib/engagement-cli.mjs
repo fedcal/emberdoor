@@ -21,6 +21,7 @@ import { FAILING, signOffs } from './engagement-reviews.mjs';
 import { describeRules, loadRules } from './engagement-rules.mjs';
 import { closingFindings, engagementState, invalidArtifacts, wavesOf } from './engagement-state.mjs';
 import { sweep } from './engagement-sweep.mjs';
+import { projectActs } from './project-acts.mjs';
 import { readText, why } from './read-whole.mjs';
 import { clean, isFilled, isObject, printJson } from './register-values.mjs';
 import { today } from './registers.mjs';
@@ -335,8 +336,9 @@ function stamp(root, { rest: [id] }, { out }) {
     if (!['.md', '.markdown', '.txt'].includes(ext)) throw new Stop(2, `could not measure: ${line(d.path)} is not Markdown or plain text: put the notice in it by hand (emberdoor notice show)`);
     try { return { file: path.join(root, d.path), name: d.path, ext, text: readText(path.join(root, d.path)) }; } catch (e) { throw new Stop(2, `could not measure: ${line(d.path)} cannot be read (${why(e)})`); }
   });
+  const { acts } = projectActs(root);
   for (const t of texts) {
-    const next = stampNotices(t.text, doc.boundary, t.ext);
+    const next = stampNotices(t.text, doc.boundary, t.ext, acts);
     if (next !== t.text) safeWrite(root, t.file, next);
     out(`${line(t.name)}: ${next === t.text ? 'had every notice' : 'notice written'}`);
   }
@@ -379,12 +381,14 @@ function closing(root, doc, opt, { now }) {
   const { values } = rules(root);
   const state = engagementState(doc, { root, now });
   const missing = learned(opt, values);
+  const notices = values.boundaryNotice !== 'off';
+  const off = notices ? [] : ['the notice of a reserved act is switched off in this project (boundaryNotice): nobody checked that the files carry it'];
   const waves = wavesOf(root, doc.id);
   const rows = reviewsOf(root, doc);
   const open = queue(root).waiting.filter((i) => i.kind === 'budget' && i.subject === doc.id).map((i) => `${i.id} waits for a person: ${i.question}`);
   const say = (r) => `${r.id}, the review of ${r.about}, is ${r.state}${r.why ? ` (${r.why})` : ''}`;
   const notes = [...rows.filter((r) => !stops(r) && (FAILING.includes(r.state) || r.state === 'could-not-measure')).map((r) => `not reviewed: ${say(r)}`), ...rows.filter((r) => r.waiver).map((r) => `waived: ${r.id}, by ${r.waiver.by}, until ${r.waiver.expires}`)];
-  return { state, rows, waves, notes: [...notes, ...missing.filter((m) => m.startsWith('note'))], findings: [...closingFindings(doc, state, { root }), ...invalidArtifacts(waves), ...open, ...rows.filter(stops).map(say), ...missing.filter((m) => m.startsWith('found: ')).map((m) => m.slice(7))] };
+  return { state, rows, waves, switchedOff: notices ? [] : ['boundaryNotice'], notes: [...off, ...notes, ...missing.filter((m) => m.startsWith('note'))], findings: [...closingFindings(doc, state, { root, notices }), ...invalidArtifacts(waves), ...open, ...rows.filter(stops).map(say), ...missing.filter((m) => m.startsWith('found: ')).map((m) => m.slice(7))] };
 }
 
 function accepting(root, doc) {
@@ -397,7 +401,7 @@ function accepting(root, doc) {
 function snapshot(root, doc, look, opt) {
   const knowledge = isFilled(opt.learned) ? { learned: opt.learned } : { nothingLearned: opt['nothing-learned'] ?? null };
   const commits = { from: doc.history.find((h) => h.to === 'accepted')?.commit ?? null, to: head(root) ?? null };
-  keepSnapshot(root, snapshotOf(doc, look.state, { root, rows: look.rows, waves: look.waves, knowledge, commits }));
+  keepSnapshot(root, snapshotOf(doc, look.state, { root, rows: look.rows, waves: look.waves, knowledge, commits, switchedOff: look.switchedOff }));
 }
 
 /** The closing, looked at by anybody: the same answer the person will get, with nothing asked and nothing written. */

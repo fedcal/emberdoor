@@ -45,6 +45,16 @@
       "enterprise": "always",
       "about": "when somebody outside the work must review it before it closes; auto: a reserved act is near, or something cannot be undone"
     },
+    "boundaryNotice": {
+      "choices": [
+        "on",
+        "off"
+      ],
+      "solo": "on",
+      "sme": "on",
+      "enterprise": "on",
+      "about": "whether work near a reserved act closes only when its files carry the notice; it is on at every scale, and each closing says when it is off"
+    },
     "learn": {
       "choices": [
         "warn",

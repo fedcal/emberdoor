@@ -11,6 +11,7 @@
  */
 import { lintFiles } from '../lib/claims-lint.mjs';
 import { projectRoot } from '../lib/emberdoor.mjs';
+import { projectActs } from '../lib/project-acts.mjs';
 import { brief, printJson } from '../lib/register-values.mjs';
 import { today } from '../lib/registers.mjs';
 import { ACTS_FILE, actProblems, loadActs } from '../lib/reserved-acts.mjs';
@@ -28,18 +29,20 @@ function parse(argv) {
   return opt.files.length && opt.acts ? opt : null;
 }
 
-function register(file) {
+/** Our register, or the one that was named; to ours the acts of the project are added. */
+function register(file, root) {
   try {
     const doc = loadActs(file);
-    const wrong = actProblems(doc, today());
-    return wrong.length ? { problem: wrong.join('; ') } : { doc };
+    const own = file === ACTS_FILE ? projectActs(root) : { acts: doc.acts, problems: [] };
+    const wrong = [...actProblems(doc, today()), ...own.problems];
+    return wrong.length ? { problem: wrong.join('; ') } : { doc: { ...doc, acts: own.acts } };
   } catch (e) { return { problem: e.code ?? 'it is not a register of acts' }; }
 }
 
 function main(argv) {
   const opt = parse(argv);
   if (!opt) { console.error(USAGE); return 2; }
-  const { doc, problem } = register(opt.acts);
+  const { doc, problem } = register(opt.acts, projectRoot(process.cwd()));
   if (problem) { console.error(`could not measure: the register of reserved acts cannot be used: ${brief(problem)}`); return 2; }
   const { findings, unmeasured } = lintFiles(opt.files, { root: projectRoot(process.cwd()), doc });
   const code = unmeasured.length ? 2 : findings.length ? 1 : 0;

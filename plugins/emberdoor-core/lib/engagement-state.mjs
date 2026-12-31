@@ -6,7 +6,7 @@
  * a field the sender must fill is forgotten.
  *
  *   engagementState(doc, { root, on })   { waves, departments, handoffs, waiting, spend, unmeasured, ... }
- *   closingFindings(doc, state, { root }) what stands between the work and its end
+ *   closingFindings(doc, state, { root, notices }) what stands between the work and its end; `notices` false: switched off
  */
 
 import crypto from 'node:crypto';
@@ -19,6 +19,7 @@ import { loadSchema, paths } from './emberdoor.mjs';
 import { agentsHere, departmentOf, undeclared } from './engagement-intake.mjs';
 import { entry, readBytes, why } from './read-whole.mjs';
 import { DAY_MS, agentSlug, clean, instant, isObject } from './register-values.mjs';
+import { projectActs } from './project-acts.mjs';
 import { missingNotices } from './reserved-acts.mjs';
 import { readEvents } from './usage.mjs';
 
@@ -124,22 +125,24 @@ export function engagementState(doc, { root, now = new Date(), agents = agentsHe
 }
 
 /** What is wrong with the finished files: not there, or without the notice of a reserved act. */
-function deliverableFindings(doc, root) {
+function deliverableFindings(doc, root, notices) {
+  const near = notices ? doc.boundary ?? [] : [];
+  const { acts } = projectActs(root);
   const listed = (doc.deliverables ?? []).filter((d) => d.path);
   const missing = (doc.deliverables ?? []).filter((d) => !d.path).map((d) => `${d.id}: no file is named for it`);
   const each = listed.flatMap((d) => {
     let text;
     try { text = readBytes(path.join(root, d.path)).toString('utf8'); } catch (e) { return [`${d.id}: ${d.path} cannot be read (${why(e)})`]; }
     if (!text.trim()) return [`${d.id}: ${d.path} is empty`];
-    return (doc.boundary ?? []).filter((act) => missingNotices(text, [act], path.extname(d.path)).length).map((act) => `${d.path} does not show the notice of ${act}: emberdoor engagement stamp ${doc.id}`);
+    return near.filter((act) => missingNotices(text, [act], path.extname(d.path), acts).length).map((act) => `${d.path} does not show the notice of ${act}: emberdoor engagement stamp ${doc.id}`);
   });
-  const none = doc.boundary?.length && !doc.deliverables?.length ? ['could not measure the notices: a reserved act is near, and no deliverable is listed'] : [];
-  return [...missing, ...each, ...none, ...undeclared(doc)];
+  const none = near.length && !doc.deliverables?.length ? ['could not measure the notices: a reserved act is near, and no deliverable is listed'] : [];
+  return [...missing, ...each, ...none, ...(notices ? undeclared(doc) : [])];
 }
 
-export function closingFindings(doc, state, { root }) {
+export function closingFindings(doc, state, { root, notices = true }) {
   return [
-    ...deliverableFindings(doc, root),
+    ...deliverableFindings(doc, root, notices),
     ...state.handoffs.map((h) => `${h.file} is ${h.status}, for ${h.to.join(', ') || 'nobody'}, for ${h.days} days`),
     ...state.signals.filter((s) => !s.answered).map((s) => `${s.file}: the signal ${s.id} has no disposition`),
     ...state.waiting.map((w) => `${w.id} waits for a person: ${w.question}`),

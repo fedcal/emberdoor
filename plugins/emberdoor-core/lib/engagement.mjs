@@ -24,6 +24,7 @@ import { loadSchema, paths, validate } from './emberdoor.mjs';
 import { entry, readText, why } from './read-whole.mjs';
 import { DAY_MS, instant, isDate, isFilled, isObject, valueProblems } from './register-values.mjs';
 import { agentNames, today } from './registers.mjs';
+import { projectActs } from './project-acts.mjs';
 import { actIds } from './reserved-acts.mjs';
 import { safeWrite } from './safe-write.mjs';
 
@@ -91,7 +92,8 @@ function historyProblems(doc, agents) {
   return out;
 }
 
-export function engagementProblems(doc, { agents } = {}) {
+/** `acts`: the ids of the acts that may be declared; without a project, ours. */
+export function engagementProblems(doc, { agents, acts: known } = {}) {
   if (!isObject(doc)) return [];
   const out = [];
   for (const key of ['opened', 'reviewOn', 'closed']) if (doc[key] !== undefined && !isDate(doc[key])) out.push(`#/${key}: is not a day that exists`);
@@ -109,7 +111,7 @@ export function engagementProblems(doc, { agents } = {}) {
   if (isDate(doc.closed) && isDate(doc.opened) && doc.closed < doc.opened) out.push('#/closed: is before the day it was opened');
   if (isDate(doc.reviewOn) && isDate(doc.opened) && doc.reviewOn < doc.opened) out.push('#/reviewOn: is before the day it was opened');
   if (isFilled(doc.outcome) && doc.status !== 'closed') out.push('#/outcome: is known only when the engagement is closed');
-  const acts = list(doc.boundary).length ? actIds() : [];
+  const acts = list(doc.boundary).length ? known ?? actIds() : [];
   list(doc.boundary).forEach((id, i) => { if (!acts.includes(id)) out.push(`#/boundary/${i}: is not an act of the register (emberdoor notice list)`); });
   out.push(...repeated(list(doc.departments)).map((d) => `#/departments: ${d} is there twice`));
   out.push(...repeated(list(doc.deliverables).map((d) => d?.id)).map((d) => `#/deliverables: the id ${d} is there twice`));
@@ -120,7 +122,7 @@ export function engagementProblems(doc, { agents } = {}) {
 }
 
 const place = (root, id) => path.join(paths(root).base, FOLDER, `${id}.json`);
-const problemsOf = (doc, agents) => [...validate(loadSchema('engagement.v1', SCHEMAS).schema, doc), ...engagementProblems(doc, { agents })];
+const problemsOf = (root, doc, agents) => [...validate(loadSchema('engagement.v1', SCHEMAS).schema, doc), ...engagementProblems(doc, { agents, ...(list(doc?.boundary).length ? { acts: projectActs(root).acts.map((a) => a.id) } : {}) })];
 
 export function readEngagement(root, id, { agents } = {}) {
   if (!ENGAGEMENT_ID.test(id ?? '')) throw new Error(`${JSON.stringify(id ?? null)} is not the id of an engagement, such as eng-0001`);
@@ -129,7 +131,7 @@ export function readEngagement(root, id, { agents } = {}) {
   let doc;
   try { doc = JSON.parse(text.replace(/^\uFEFF/, '')); } catch { throw new Error(`${id} is not JSON`); }
   if (doc?.id !== id) throw new Error(`the file ${id}.json holds another id`);
-  return { doc, problems: problemsOf(doc, agents) };
+  return { doc, problems: problemsOf(root, doc, agents) };
 }
 
 function idsKept(root) {
@@ -165,7 +167,7 @@ export function openEngagement(root, fields, { on, agents } = {}) {
   // Two sessions can ask for the same number: the file is made only if it is not there, and the next is tried.
   for (let n = highest + 1; n < highest + 50; n += 1) {
     const doc = { schema: 'engagement.v1', producedBy: 'emberdoor', id: `eng-${String(n).padStart(4, '0')}`, status: 'proposed', opened: on, ...fields };
-    const problems = problemsOf(doc, agents);
+    const problems = problemsOf(root, doc, agents);
     if (problems.length) return { problems };
     try { safeWrite(root, place(root, doc.id), textOf(doc), { exclusive: true }); return { doc }; } catch (e) { if (e.code !== 'EEXIST') throw e; }
   }
@@ -185,7 +187,7 @@ export function move(doc, verb, { at, by, reason, commit, agents } = {}) {
 }
 
 export function keepEngagement(root, doc, { agents } = {}) {
-  const problems = problemsOf(doc, agents);
+  const problems = problemsOf(root, doc, agents);
   if (problems.length) return { problems };
   safeWrite(root, place(root, doc.id), textOf(doc));
   return { doc };

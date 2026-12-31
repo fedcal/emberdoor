@@ -167,12 +167,14 @@ contract with legal effect.
 node "${CLAUDE_PLUGIN_ROOT}/scripts/engagement.mjs" needed plan.json   # is this request worth one?
 node "${CLAUDE_PLUGIN_ROOT}/scripts/engagement.mjs" open request.json  # title, request, departments
 node "${CLAUDE_PLUGIN_ROOT}/scripts/engagement.mjs" check eng-0001     # before: can it be done here? after: is it reviewed?
-node "${CLAUDE_PLUGIN_ROOT}/scripts/engagement.mjs" staff eng-0001     # who would work on it
+node "${CLAUDE_PLUGIN_ROOT}/scripts/engagement.mjs" staff eng-0001     # who would work on it, and who reviews it
+node "${CLAUDE_PLUGIN_ROOT}/scripts/engagement.mjs" ready tax          # may this department start?
 node "${CLAUDE_PLUGIN_ROOT}/scripts/engagement.mjs" status eng-0001    # waves, open hand-overs, spending
 node "${CLAUDE_PLUGIN_ROOT}/scripts/engagement.mjs" stamp eng-0001     # notices on regulated deliverables
 node "${CLAUDE_PLUGIN_ROOT}/scripts/engagement.mjs" sweep              # unanswered hand-overs and signals, reviews due
 node "${CLAUDE_PLUGIN_ROOT}/scripts/engagement.mjs" needed             # what waits for a person
 node "${CLAUDE_PLUGIN_ROOT}/scripts/engagement.mjs" causes             # what went wrong in several closed ones
+node "${CLAUDE_PLUGIN_ROOT}/scripts/engagement.mjs" audit              # how far work follows these rules, in eight measures
 ```
 
 `accept`, `close` and `decline` belong to the person named in the request. The command refuses them in a shell
@@ -195,6 +197,18 @@ line reads `unverified producer`. A line is a review by a named agent, never an 
 **What waits for a person** is in one queue, with the other decisions: a proposal to accept, a review to waive (with
 a reason and a last day), a budget that was passed. `emberdoor decide` answers it. A waiver holds for the state that
 the person saw: a review that was missing and is now blocked is asked again.
+
+`ready` is the first question of a department's skill. With no accepted engagement for the department it ends with 2
+and lists what one must say: who asks, for what, for which company, countries, period and readers, and which
+reserved acts are near. `audit` gives each measure as two numbers with the percentage beside them.
+
+A project can add reserved acts of its own in `.emberdoor/boundaries.json`: `{ "acts": [...] }`, each with `id`,
+`act`, `profession`, `mayPrepare`, `mustNeverClaim` and `notice`. It cannot change or empty one of ours. Work on
+which a regulated department is listed closes only when it declares a reserved act. `{ "boundaryNotice": "off" }`
+in the rules below switches the notices off, and every closing then says so.
+
+Each evidence index carries one fixed statement of its limits.
+`node "${CLAUDE_PLUGIN_ROOT}/scripts/industry-claims.mjs" <file>` tells whether it is there, letter for letter.
 
 How strict this is follows the scale of the project (`engagement.mjs rules`). To change a value, write it in
 `.emberdoor/engagement-rules.json`, for example `{ "intake": "require" }`. A key that nothing reads is an error.

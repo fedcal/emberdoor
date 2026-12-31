@@ -14,7 +14,7 @@ import { directory } from './departments.mjs';
 import { defaultPluginsDir, pluginRoots } from './plugins.mjs';
 import { readText } from './read-whole.mjs';
 import { agentSlug } from './register-values.mjs';
-import { loadActs } from './reserved-acts.mjs';
+import { projectActs } from './project-acts.mjs';
 
 const data = (name) => JSON.parse(fs.readFileSync(new URL(`../data/${name}`, import.meta.url), 'utf8'));
 export const intakeRules = () => data('engagement-intake.json').conditions;
@@ -93,11 +93,13 @@ export function acceptance(doc, { root, ...where } = {}) {
   const out = doc.scope?.out ?? [];
   const gaps = doc.departments.map((id) => ({ id, why: absent(id, rows) })).filter((g) => g.why)
     .map((g) => ({ ...g, leftOut: out.some((line) => saysWord(line, g.id)) }));
-  const acts = loadActs().acts.filter((a) => (doc.boundary ?? []).includes(a.id));
+  const { acts: known, problems } = projectActs(root);
+  const acts = known.filter((a) => (doc.boundary ?? []).includes(a.id));
   const notes = acts.map((a) => `${a.id}: ${a.act}. Reserved to ${a.profession}. We may prepare: ${a.mayPrepare.join(', ')}. ${a.notice}`);
   const findings = [
     ...gaps.filter((g) => !g.leftOut).map((g) => `${g.id} ${g.why}: say in scope.out what will not be done`),
     ...undeclared(doc),
+    ...problems,
     ...(acts.length && !doc.jurisdictions?.length ? ['a reserved act is near, and no country is named in jurisdictions'] : []),
     ...(doc.jurisdictions?.length === 0 && !acts.length ? ['jurisdictions is there and names no country'] : []),
   ];

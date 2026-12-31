@@ -1,0 +1,6 @@
+{
+  "_comment": "The sentence that every evidence index, every page made from one and every trace report carries, letter for letter. lib/evidence-index.mjs writes it and scripts/industry-claims.mjs looks for it. Nobody writes it in other words, so a reader finds the same limit everywhere. The phrases a text must never claim are in reserved-acts.json (scripts/claims-lint.mjs).",
+  "schema": "claim-rules.v1",
+  "source": "docs/research/consulting/industries.md, REQ-CONS-IND-018",
+  "statement": "This index lists records and says which of them are present. It is not a statement of safety, clinical validity, conformity or clearance, and it does not say that what a record contains is right. Emberdoor is not a qualified or validated tool under any standard named here. The people named as owners decide."
+}

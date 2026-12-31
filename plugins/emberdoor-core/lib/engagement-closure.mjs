@@ -71,9 +71,9 @@ function causesOf(waves, rows) {
   ])];
 }
 
-export function snapshotOf(doc, state, { root, rows, waves, knowledge, commits }) {
+export function snapshotOf(doc, state, { root, rows, waves, knowledge, commits, switchedOff = [] }) {
   return {
-    engagement: doc.id, closed: doc.closed, knowledge, commits,
+    engagement: doc.id, closed: doc.closed, knowledge, commits, switchedOff,
     artifacts: waves.flatMap((w) => w.files.map((f) => ({ file: f.file, sha256: f.sha256, schemas: [...new Set(f.docs.map((d) => d.schema))] }))),
     reviews: rows, unreviewed: rows.filter((r) => FAILING.includes(r.state) || r.state === 'could-not-measure').map((r) => r.id),
     causes: causesOf(waves, rows), indicators: indicators(doc, state, { root, rows, waves }), state,

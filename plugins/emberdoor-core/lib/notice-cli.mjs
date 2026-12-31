@@ -15,6 +15,7 @@ import path from 'node:path';
 import { entry, readText, why } from './read-whole.mjs';
 import { brief, printJson } from './register-values.mjs';
 import { today } from './registers.mjs';
+import { projectActs } from './project-acts.mjs';
 import { ACTS_FILE, actProblems, claimsInFile, loadActs, missingNotices, stampNotices } from './reserved-acts.mjs';
 
 const USAGE = `usage: emberdoor notice [list] [--json]
@@ -46,7 +47,9 @@ export function noticeCommand(args, { root, out = console.log, errOut = console.
   }
   let doc;
   try { doc = loadActs(actsFile); } catch (e) { errOut(`could not measure: the register of reserved acts cannot be read (${e.code ?? 'not a register of acts'})`); return 2; }
-  const problems = actProblems(doc, on);
+  const own = actsFile === ACTS_FILE ? projectActs(root) : { acts: doc.acts, problems: [] };
+  const problems = [...actProblems(doc, on), ...own.problems];
+  doc = { ...doc, acts: own.acts };
   if (problems.length) { errOut(`could not measure: the register of reserved acts cannot be used: ${problems.join('; ')}`); return 2; }
   const strange = acts.filter((a) => !doc.acts.some((x) => x.id === a));
   if (strange.length) wrong = `not a reserved act: ${strange.map(brief).join(', ')} (see emberdoor notice list)`;
@@ -70,13 +73,13 @@ export function noticeCommand(args, { root, out = console.log, errOut = console.
     try { text = readText(file); refused = sub === 'stamp' ? notOurs(root, file) : null; } catch (e) { refused = `cannot be read as text (${why(e)})`; }
     if (refused) { unmeasured.push(`${f}: ${refused}`); continue; }
     if (sub === 'stamp') {
-      const next = stampNotices(text, acts, ext);
+      const next = stampNotices(text, acts, ext, doc.acts);
       if (next !== text) fs.writeFileSync(file, next);
       out(next === text ? `${f}: the notice was already there` : `${f}: notice added`);
       continue;
     }
     for (const c of claimsInFile(text, ext, doc.acts)) findings.push({ file: f, ...c });
-    const missing = missingNotices(text, acts, ext);
+    const missing = missingNotices(text, acts, ext, doc.acts);
     if (missing.length) findings.push({ file: f, line: 1, act: acts.join(','), phrase: null, excerpt: `the notice is missing: ${missing.join(' ')}` });
   }
   const code = unmeasured.length ? 2 : findings.length ? 1 : 0;

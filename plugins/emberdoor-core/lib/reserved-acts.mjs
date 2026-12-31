@@ -56,11 +56,12 @@ export function loadActs(file = ACTS_FILE) {
 
 export const actIds = () => loadActs().acts.map((a) => a.id);
 
-export function noticesFor(ids = []) {
+/** `acts` are those of the project when it added some (lib/project-acts.mjs). */
+export function noticesFor(ids = [], acts = null) {
   if (!ids?.length) return [];
-  const { acts } = loadActs();
+  const all = acts ?? loadActs().acts;
   return [...new Set(ids.map((id) => {
-    const act = acts.find((a) => a.id === id);
+    const act = all.find((a) => a.id === id);
     if (!act) throw new Error(`"${id}" is not a reserved act`);
     return act.notice;
   }))];
@@ -137,13 +138,13 @@ export function claimsInFile(text, ext, acts) {
 }
 
 /** The notices a reader of the file does not see: a comment, front matter or an attribute shows nothing. */
-export function missingNotices(text, ids, ext = '.md') {
+export function missingNotices(text, ids, ext = '.md', acts = null) {
   const have = visible(text, kindOf(ext)).map((t) => flatten(t).out);
-  return noticesFor(ids).filter((n) => !have.some((h) => h.includes(flat(n))));
+  return noticesFor(ids, acts).filter((n) => !have.some((h) => h.includes(flat(n))));
 }
 
-export function stampNotices(text, ids, ext = '.md') {
-  const missing = missingNotices(text, ids, ext);
+export function stampNotices(text, ids, ext = '.md', acts = null) {
+  const missing = missingNotices(text, ids, ext, acts);
   if (!missing.length) return text;
   const eol = text.includes('\r\n') ? '\r\n' : '\n';
   const block = missing.map((n) => `> **Notice.** ${n}${eol}`).join(`>${eol}`) + eol;

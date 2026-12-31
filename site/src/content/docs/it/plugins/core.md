@@ -168,12 +168,14 @@ contratto con valore legale.
 node "${CLAUDE_PLUGIN_ROOT}/scripts/engagement.mjs" needed plan.json   # la richiesta ne merita uno?
 node "${CLAUDE_PLUGIN_ROOT}/scripts/engagement.mjs" open request.json  # title, request, departments
 node "${CLAUDE_PLUGIN_ROOT}/scripts/engagement.mjs" check eng-0001     # prima: si può fare qui? dopo: è stato riletto?
-node "${CLAUDE_PLUGIN_ROOT}/scripts/engagement.mjs" staff eng-0001     # chi ci lavorerebbe
+node "${CLAUDE_PLUGIN_ROOT}/scripts/engagement.mjs" staff eng-0001     # chi ci lavorerebbe e chi rilegge
+node "${CLAUDE_PLUGIN_ROOT}/scripts/engagement.mjs" ready tax          # questo reparto può iniziare?
 node "${CLAUDE_PLUGIN_ROOT}/scripts/engagement.mjs" status eng-0001    # fasi, passaggi aperti, spesa
 node "${CLAUDE_PLUGIN_ROOT}/scripts/engagement.mjs" stamp eng-0001     # avvisi sui documenti regolati
 node "${CLAUDE_PLUGIN_ROOT}/scripts/engagement.mjs" sweep              # passaggi e segnali senza risposta, verifiche scadute
 node "${CLAUDE_PLUGIN_ROOT}/scripts/engagement.mjs" needed             # che cosa aspetta una persona
 node "${CLAUDE_PLUGIN_ROOT}/scripts/engagement.mjs" causes             # che cosa è andato storto in più incarichi chiusi
+node "${CLAUDE_PLUGIN_ROOT}/scripts/engagement.mjs" audit              # quanto il lavoro segue queste regole, in otto misure
 ```
 
 `accept`, `close` e `decline` spettano alla persona nominata nella richiesta. Il comando li rifiuta in una shell
@@ -198,6 +200,18 @@ agente con un nome, mai un giudizio di attestazione.
 **Che cosa aspetta una persona** sta in un'unica coda, insieme alle altre decisioni: una proposta da accettare, una
 revisione a cui rinunciare (con un motivo e un ultimo giorno), un budget superato. Si risponde con `emberdoor decide`.
 Una rinuncia vale per lo stato che la persona ha visto: se la revisione mancava e ora è bloccata, la domanda torna.
+
+`ready` è la prima domanda di una skill di reparto. Se non c'è un incarico accettato per quel reparto, finisce con 2
+ed elenca che cosa l'incarico deve dire: chi chiede, a che scopo, per quale azienda, paesi, periodo e lettori, e quali
+atti riservati sono vicini. `audit` dà ogni misura come due numeri, con la percentuale accanto.
+
+Un progetto può aggiungere atti riservati propri in `.emberdoor/boundaries.json`: `{ "acts": [...] }`, ciascuno con
+`id`, `act`, `profession`, `mayPrepare`, `mustNeverClaim` e `notice`. Non può cambiare o svuotare uno dei nostri. Un
+lavoro con un reparto regolato si chiude solo se dichiara un atto riservato. `{ "boundaryNotice": "off" }` nelle
+regole qui sotto spegne gli avvisi, e da allora ogni chiusura lo dice.
+
+Ogni indice delle prove porta una dichiarazione fissa dei suoi limiti.
+`node "${CLAUDE_PLUGIN_ROOT}/scripts/industry-claims.mjs" <file>` dice se c'è, lettera per lettera.
 
 Il rigore dipende dalla scala del progetto (`engagement.mjs rules`). Per cambiare un valore, scrivilo in
 `.emberdoor/engagement-rules.json`, per esempio `{ "intake": "require" }`. Una chiave che nessuno legge è un errore.
