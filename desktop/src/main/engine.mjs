@@ -62,7 +62,7 @@ export async function createEngineSide({ electron, dataStore, workbench, tasks, 
   const engineCheck = createEngineCheck({ describe });
   const directory = () => path.join(electron.app.getPath('userData'), 'engine-processes');
   const factsOf = (id) => tasks.facts.read(id);
-  /** For what no page waits for, and what the delivery record can stop. */
+  /** For the seats, which have no page in front of them. */
   const wholeFactsOf = (id) => tasks.facts.read(id, { waits: true });
   const approved = createApproved(factsOf, readApproved);
   const { program, port } = createPort({ describe, directory, engineCheck, approved, asks, start });
@@ -73,7 +73,7 @@ export async function createEngineSide({ electron, dataStore, workbench, tasks, 
   const number = (value) => new Intl.NumberFormat(settings.get().language, { maximumFractionDigits: 10 }).format(value);
   const engine = Object.freeze({
     ...port,
-    start: createStart({ port, ...createPlace({ describe }), factsOf: wholeFactsOf, approved, dataStore, askToConfirm, number, note }),
+    start: createStart({ port, ...createPlace({ describe }), factsOf: (id) => tasks.facts.read(id, { fresh: true }), approved, dataStore, askToConfirm, number, note }),
     answer: createAnswer({ engine: port, askToConfirm }),
     release: createRelease({ engine: port, history: tasks.history, dataStore, askToConfirm, person: about.person, now, time }),
   });

@@ -253,7 +253,7 @@ test('put together: the worktree of the task starts, the main checkout does not,
   await writeFile(path.join(it.folder, STATE, 'config.json'), '{}');
   assert.equal((await it.engine.start(it.order('analysis'))).state, 'started');
   assert.match(it.shown[0].detail, /switched off/);
-  assert.ok(asked.length > 0 && asked.every((how) => how?.waits === true), 'a start waits for the delivery record');
+  assert.ok(asked.length > 0 && asked.every((how) => how?.fresh === true), 'a start asks for the delivery as it is now, on GitHub too');
   await until(() => it.engine.holds().length === 0);
 });
 
@@ -294,19 +294,35 @@ test('nobody starts on a task whose work is merged, or that is cancelled, and no
 
 test('a delivery that could not be read holds nobody back, and the question says so', async () => {
   const unread = { delivery: null, unread: ['delivery'] };
-  const SAYS = { en: /delivery record could not be read.*may be merged already/, it: /registro della consegna non si è potuto leggere.*potrebbe essere già unito/ };
-  for (const [language, says] of Object.entries(SAYS)) for (const facts of [unread, { delivery: { state: 'a word of tomorrow', since: null } }]) {
+  const SAYS = { en: /does not know how far the delivery of this task is.*may be merged already/, it: /non sa a che punto è la consegna di questa attività.*potrebbe essere già unito/ };
+  // The last one: GitHub has merged it, and the record is behind.
+  const behind = { ...unread, deliveryRead: { answer: 'contradictory', change: 'merged' } };
+  for (const [language, says] of Object.entries(SAYS)) for (const facts of [unread, behind, { delivery: { state: 'a word of tomorrow', since: null } }]) {
     const it = alone([true], { factsOf: async () => ({ ...FACTS, ...facts }) }, language);
     assert.equal((await it.start(ORDER)).state, 'started');
     assert.match(it.shown[0].detail, says);
   }
   const none = alone([true], { factsOf: async () => ({ ...FACTS, delivery: null, deliveryRead: { answer: 'no-record' } }) });
   await none.start(ORDER);
-  assert.doesNotMatch(none.shown[0].detail, /delivery record/, 'a task without a record was read');
+  assert.doesNotMatch(none.shown[0].detail, /delivery/, 'a task without a record was read');
 });
 
-test('a task that is merged while the question is open does not start', async () => {
-  let facts = delivered('in_development');
-  const it = alone([() => { facts = delivered('merged'); return true; }], { factsOf: async () => facts });
-  assert.deepEqual([await it.start(ORDER), it.started], [no('changed'), []]);
+/** What the delivery says when the question opens, and at the yes. */
+async function meanwhile(before, after, order = ORDER) {
+  let facts = before;
+  const it = alone([() => { facts = after; return true; }], { factsOf: async () => facts });
+  const answer = await it.start(order);
+  return { reason: answer.reason ?? null, started: it.started.length };
+}
+const UNREAD = { ...FACTS, delivery: null, unread: ['delivery'] };
+test('a task that is merged or cancelled while the question is open does not start, and that is what is said', async () => {
+  for (const before of [delivered('in_development'), UNREAD]) {
+    assert.deepEqual(await meanwhile(before, delivered('merged')), { reason: 'already-merged', started: 0 });
+    assert.deepEqual(await meanwhile(before, delivered('cancelled')), { reason: 'task-cancelled', started: 0 });
+  }
+});
+test('a delivery that can be read again is no change, and one that cannot any more is: the question did not say it', async () => {
+  assert.deepEqual(await meanwhile(UNREAD, delivered('in_development')), { reason: null, started: 1 });
+  assert.deepEqual(await meanwhile(delivered('in_development'), UNREAD), { reason: 'changed', started: 0 });
+  assert.deepEqual(await meanwhile(UNREAD, delivered('in_development', { analysis: { version: 4 } }), { ...ORDER, phase: 'analysis-changes', approval: null }), { reason: 'changed', started: 0 }, 'good news hides no other change');
 });

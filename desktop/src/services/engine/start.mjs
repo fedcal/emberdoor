@@ -6,7 +6,8 @@
  *     no-limit      the order has no limit of cost
  *     wrong-folder  the folder is not a worktree of this task, on a branch of this task
  *     unknown-run   what it wants to go on with was not started here for this task and folder
- *     already-merged, task-cancelled   by the delivery record. One that could not be read stops nobody, and the dialog says it
+ *     already-merged, task-cancelled   by the delivery record, also after the yes. One that could not be read, or that GitHub does
+ *                   not agree with, stops nobody, and the dialog says it
  *     changed       the folder, its gates or the analysis are not any more what the dialog said
  *     declined      the person said no, or closed the dialog
  *
@@ -79,9 +80,12 @@ function createConversations(dataStore) {
   };
 }
 
+/** Whether what the person said yes to is still so. A delivery that can be read by now is no change: the dialog had said the worse. */
+const isAsAgreed = (seen, now) => JSON.stringify({ ...now, isDeliveryRead: seen.isDeliveryRead && now.isDeliveryRead }) === JSON.stringify(seen);
+
 /**
  *   placeOf(folder), gatesAt(folder, place)    computer/engine/place.mjs
- *   factsOf(taskId), approved(order)           the facts of the task, and services/engine/approved.mjs
+ *   factsOf(taskId), approved(order)           the facts of the task as they are now, and services/engine/approved.mjs
  *   number(value)                              a number as the person reads it
  */
 export function createStart({ port, placeOf, gatesAt, factsOf, approved, dataStore, askToConfirm, number, note }) {
@@ -94,7 +98,7 @@ export function createStart({ port, placeOf, gatesAt, factsOf, approved, dataSto
     if (!isPlaceOf(order, place)) return { reason: 'wrong-folder' };
     const [gates, facts] = await Promise.all([gatesAt(order.folder, place).catch(() => { note('gates-not-read'); return { state: 'not-read', exempt: [] }; }), factsOf(order.taskId)]);
     const ended = facts && whyNoWork(facts);
-    if (ended && ended !== 'not-read') return { reason: ended };
+    if (ended && ended !== 'not-read') return { reason: ended, isOver: true };
     return { place, gates, version: analysisBefore(order, facts), isDeliveryRead: ended !== 'not-read' };
   }
 
@@ -115,7 +119,9 @@ export function createStart({ port, placeOf, gatesAt, factsOf, approved, dataSto
     if (reason) return no(reason);
     if (!await askToConfirm(dialogOf(order, { ...seen, isKnown }, number))) return no('declined');
     if (!isKnown) await keep('explanation-not-kept', () => projects.save(seen.place.main, { explained: true }));
-    if (JSON.stringify(await look(order)) !== JSON.stringify(seen)) return no('changed');
+    const now = await look(order);
+    if (now.isOver) return no(now.reason);
+    if (!isAsAgreed(seen, now)) return no('changed');
     const answer = await port.start(order);
     if (answer.state === 'started') await keep('run-not-recorded', () => conversations.keep(order, answer.runId));
     return answer;
