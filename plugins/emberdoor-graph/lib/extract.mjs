@@ -7,25 +7,29 @@ import { tokenize } from './lex.mjs';
 import { redact } from './redact.mjs';
 import { javaImports, pythonImports } from './extract-langs.mjs';
 
+/** `bin/www`, `configure`: the first line says whether it is source, see `readers`. */
+const noEnding = (rel) => !/\.[^/]*$/.test(rel);
+const FIRST_LINE = { 'js-imports': /^#!.*\b(?:node|bun|deno|tsx|ts-node)\b/, 'python-imports': /^#!.*(?:\bpython[\d.]*\b|\buv\s+run\b)/ };
+
 export const EXTRACTORS = Object.freeze([
   {
     id: 'fs', version: '1', tier: 1, handles: () => true,
     blind: 'anything inside a file',
   },
   {
-    id: 'js-imports', version: '1', tier: 1, handles: (rel) => /\.(?:[cm]?js|jsx|[cm]?ts|tsx)$/i.test(rel),
-    blind: 'computed specifiers; path aliases that graph.aliases does not map (tsconfig paths, bundler aliases); bundler resolution; generated code; require through another name; files named by new URL(), as in workers; imports in .vue, .svelte, .astro and HTML files; anything written after the first JSX tag of a file (not followed, counted); symbols and calls',
+    id: 'js-imports', version: '1', tier: 1, handles: (rel) => /\.(?:[cm]?js|jsx|es6|[cm]?ts|tsx)$/i.test(rel) || noEnding(rel),
+    blind: 'computed specifiers; aliases other than graph.aliases, tsconfig baseUrl and paths, and $lib of SvelteKit; bundler resolution; generated code; other ways to load a file (new URL(), AMD, importScripts, require.context); imports in .vue, .svelte, .astro and HTML files; anything written after the first JSX tag of a file (not followed, counted); symbols and calls',
   },
   {
-    id: 'python-imports', version: '1', tier: 1, handles: (rel) => /\.pyi?$/i.test(rel),
-    blind: 'importlib and __import__; modules outside the folders above the importer and their src; whether such a folder is on the module path when the program runs; names a package re-exports; whether a name not in the tree is a library or a mistake; symbols and calls',
+    id: 'python-imports', version: '1', tier: 1, handles: (rel) => /\.pyi?$/i.test(rel) || noEnding(rel),
+    blind: 'importlib and __import__; modules outside the folders above the importer, their src and the packages of a monorepo that have a pyproject.toml or setup.py; whether such a folder is on the module path when the program runs; names a package re-exports; whether a name not in the tree is a library or a mistake; symbols and calls',
   },
   {
     id: 'java-imports', version: '1', tier: 1, handles: (rel) => /\.java$/i.test(rel),
     blind: 'classes used from the same package or by their full name, which need no import; wildcard imports (counted); reflection and injection by name; a class in a file of another name or folder; Kotlin, Scala and Groovy; symbols and calls',
   },
   {
-    id: 'json-manifest', version: '1', tier: 1, handles: (rel) => /(?:^|\/)package\.json$|(?:^|\/)\.claude-plugin\/plugin\.json$/.test(rel),
+    id: 'json-manifest', version: '1', tier: 1, handles: (rel) => /(?:^|\/)(?:package|[jt]sconfig[^/]*)\.json$|(?:^|\/)\.claude-plugin\/plugin\.json$/.test(rel),
     blind: 'manifests of other ecosystems (pom.xml, build.gradle, pyproject.toml, go.mod); the packages pnpm-workspace.yaml lists; export patterns with a wildcard',
   },
   {
@@ -40,6 +44,9 @@ export const EXTRACTORS = Object.freeze([
 
 /** What each extractor runs on the text of a file. `fs` reads nothing. */
 export const RUN = Object.freeze({ 'js-imports': jsImports, 'python-imports': pythonImports, 'java-imports': javaImports, 'json-manifest': jsonManifest, markdown, yaml });
+
+/** The extractors that read a file, by its name and, when that has no ending, by its first line. */
+export const readers = (rel, text) => EXTRACTORS.filter((x) => x.id !== 'fs' && x.handles(rel) && (!noEnding(rel) || FIRST_LINE[x.id].test((text ?? '').slice(0, 200).split('\n')[0])));
 
 const MAX_RECORDS = 5000;
 const MAX_CLAUSE = 2000;
@@ -66,9 +73,43 @@ export function jsImports(text, rel, check) {
   let tagSeen = null; // the token of the first tag
   let at = 0; // the token being looked at
   // An escape is not decoded: such a specifier counts as computed.
-  const add = (specifier, line, typeOnly = false, isStatic = false) => {
+  const add = (specifier, line, typeOnly = false, isStatic = false, folder = null) => {
     const unproven = tagSeen !== null || (isStatic && depth > 0) || at >= unsure.rest || (at >= unsure.first && unsure.lines.has(line));
-    found.push({ specifier: specifier?.includes('\\') ? null : specifier, line, typeOnly, ...(unproven ? { unproven: true } : {}) });
+    found.push({ specifier: specifier?.includes('\\') ? null : specifier, line, typeOnly, ...(unproven ? { unproven: true } : {}), ...(specifier === null && folder ? { folder } : {}) });
+  };
+  /** A call that loads what its first argument names. Of a computed name the folder it starts with is kept. */
+  const load = (k, line) => {
+    const to = argument(k);
+    if (to === undefined) return;
+    const known = tk[k + 1]?.t === 'str' ? tk[k + 1].v : tk[k + 1]?.text;
+    add(to, line, false, false, known?.slice(0, known.lastIndexOf('/') + 1));
+  };
+  /** Where the arguments of a call open, after a name that ends before `k`: `f(`, `f?.(` or `f<T>(`; -1 when it is no call. */
+  const opens = (k) => {
+    let j = k;
+    if (is(k, '?') && is(k + 1, '.')) j = k + 2;
+    else if (is(k, '<')) {
+      let open = 0;
+      for (; j < k + 60; j += 1) {
+        if (is(j, '<')) open += 1;
+        else if (is(j, '>') && !is(j - 1, '=') && (open -= 1) === 0) break;
+      }
+      j += 1;
+    }
+    return is(j, '(') ? j : -1;
+  };
+  // `const load = createRequire(import.meta.url)` and `const load = require`: from then on a call of `load` with a
+  // relative path is an import. False when it loads from somewhere else.
+  const renamed = new Map();
+  const nameGiven = (k) => (is(k - 1, '=') && tk[k - 2]?.t === 'id' ? tk[k - 2].v : null);
+  const createRequire = (k, start) => {
+    let end = k + 1;
+    for (let open = 0; end < k + 200 && end < tk.length; end += 1) {
+      if (is(end, '(')) open += 1;
+      else if (is(end, ')') && (open -= 1) === 0) break;
+    }
+    const here = tk.slice(k + 1, end).some((t, i, all) => t.t === 'id' && (t.v === '__filename' || (t.v === 'url' && all[i - 2]?.v === 'meta')));
+    if (is(end + 1, '(')) { if (here) load(end + 1, tk[k].line); else add(null, tk[k].line); } else if (nameGiven(start)) renamed.set(nameGiven(start), here);
   };
   /** The one string a call at `k` takes first, or null when it is computed; undefined when it takes nothing. */
   const argument = (k) => (tk[k + 1]?.t === 'str' && (is(k + 2, ')') || is(k + 2, ',')) ? tk[k + 1].v : is(k + 1, ')') ? undefined : null);
@@ -97,16 +138,24 @@ export function jsImports(text, rel, check) {
     if (tk[k].t !== 'id' || is(k - 1, '#')) continue;
     const word = tk[k].v;
     if (is(k - 1, '.') && !is(k - 2, '.')) { // a property; after `...` it is not
-      const loads = is(k + 1, '(') && LOADERS.get(word)?.includes(tk[k - 2]?.v);
-      if (loads && argument(k + 1) !== undefined) add(argument(k + 1), tk[k].line);
-      else if (/^glob(?:Eager)?$/.test(word) && is(k - 2, 'meta') && is(k + 1, '(')) add(null, tk[k].line);
+      if (LOADERS.get(word)?.includes(tk[k - 2]?.v) && opens(k + 1) !== -1) load(opens(k + 1), tk[k].line);
+      else if (word === 'createRequire' && is(k + 1, '(')) createRequire(k, k - 2);
+      else if (is(k + 1, '(') && ((/^glob(?:Eager)?$/.test(word) && is(k - 2, 'meta')) || (word === 'context' && is(k - 2, 'require')))) {
+        const path = tk[k + 2]?.t === 'str' ? tk[k + 2].v : '';
+        add(null, tk[k].line, false, false, word === 'context' ? `${path}/` : path.split('*')[0].replace(/[^/]*$/, ''));
+      }
       continue;
     }
-    if (word === 'require' || (word === 'import' && is(k + 1, '('))) {
-      if (!is(k + 1, '(')) continue;
+    if (word === 'createRequire' && is(k + 1, '(')) createRequire(k, k);
+    else if (renamed.has(word) && is(k + 1, '(')) {
+      const to = argument(k + 1);
+      if (/^\.{1,2}\//.test(to ?? '')) add(renamed.get(word) ? to : null, tk[k].line);
+    } else if (word === 'require' || (word === 'import' && is(k + 1, '('))) {
+      const open = opens(k + 1);
+      if (open === -1) { if (nameGiven(k) && !is(k + 1, '.')) renamed.set(nameGiven(k), true); continue; }
       // `require(x) {` and `import(x) {` are method declarations, not calls.
       if (is(k + 3, ')') && is(k + 4, '{')) continue;
-      if (argument(k + 1) !== undefined) add(argument(k + 1), tk[k].line);
+      load(open, tk[k].line);
     } else if (word === 'import') {
       if (tk[k + 1]?.t === 'str') { add(tk[k + 1].v, tk[k].line, false, true); continue; }
       if (is(k + 1, '.')) continue;
@@ -150,10 +199,28 @@ function keyLines(lines) {
   };
 }
 
+/** JSON with comments and trailing commas, as a tsconfig may have. What never closes runs to the end, once. */
+const plainJson = (text) => text
+  .replace(/"(?:[^"\\]|\\[^])*"?|\/\/[^\n]*|\/\*(?:[^]*?\*\/|[^]*$)/g, (m) => (m[0] === '"' ? m : ' '))
+  .replace(/"(?:[^"\\]|\\[^])*"?|,(?=\s*[}\]])/g, (m) => (m[0] === '"' ? m : ''));
+
+/** `baseUrl`, `paths` and `extends` of a tsconfig or jsconfig. */
+function compilerPaths(doc) {
+  const o = isObject(doc.compilerOptions) ? doc.compilerOptions : {};
+  const strings = (v) => (Array.isArray(v) ? v : [v]).filter((x) => typeof x === 'string' && x.length <= 300).slice(0, 20);
+  return {
+    baseUrl: typeof o.baseUrl === 'string' ? o.baseUrl : null,
+    paths: isObject(o.paths) ? Object.entries(o.paths).slice(0, 500).map(([k, v]) => [k, strings(v)]) : null,
+    extends: strings(doc.extends),
+  };
+}
+
 export function jsonManifest(text, rel) {
+  const config = /(?:^|\/)[jt]sconfig[^/]*$/.test(rel);
   let doc;
-  try { doc = JSON.parse(text); } catch { return { error: 'not valid JSON' }; }
+  try { doc = JSON.parse(config ? plainJson(text) : text); } catch { return { error: 'not valid JSON' }; }
   if (!isObject(doc)) return { error: 'not a JSON object' };
+  if (config) return { dependencies: [], entries: [], config: compilerPaths(doc) };
   const lineOf = keyLines(text.split('\n'));
   const dependencies = [];
   const entries = [];

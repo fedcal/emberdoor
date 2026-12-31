@@ -4,17 +4,18 @@
  *
  * Exit codes: 0 answered (status: fresh; build: written) · 1 no match, an ambiguous name, a changed file
  * that is not in the graph (status: stale; build --check: the stored graph differs) · 2 could not measure, and
- * nothing found while something that could hold it was not read.
+ * nothing found while a place that may hold a use of the file was not read or not followed.
  */
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { readSettings, untrackedByGit, CouldNotMeasure } from './scope.mjs';
+import { deadline, readSettings, scan, untrackedByGit, CouldNotMeasure } from './scope.mjs';
 import { build, serialise } from './build.mjs';
 import { buildIncremental, manifestOf, stampState } from './incremental.mjs';
 import { graphRel, readGraph, readText, writeGraph } from './store.mjs';
 import { changes, freshness } from './fresh.mjs';
 import { answer } from './answer.mjs';
+import { concerning, searchNames } from './concerns.mjs';
 import { clean } from './query.mjs';
 import { record } from './metrics.mjs';
 import { hasState } from './state-folders.mjs';
@@ -42,7 +43,8 @@ export const USAGE = `emberdoor graph: what is in this project and what depends 
   --allow-stale  answer from the stored graph although the tree changed
 
 exit 0 answered | 1 no match, ambiguous, stale, or a file that is not in the graph | 2 could not measure, which
-includes finding nothing while a file that could hold the answer was not read to its end`;
+includes finding nothing while a place that may hold a use of the file was not read or not followed
+An empty answer never means that nothing uses the file: search the text before you delete or move it.`;
 
 const LISTED = 10;
 const some = (list) => list.slice(0, LISTED).map(clean).join(', ') + (list.length > LISTED ? `, … ${list.length - LISTED} more` : '');
@@ -188,7 +190,7 @@ function status(root, settings, out) {
 
 /**
  * For `emberdoor doctor`, from the stamp of the last build and not from the tree: `{ state, why, hint }` with state
- * 'absent', 'unchanged' (the files it lists, not files added since), 'stale', 'unknown' (no stamp of this machine) or
+ * 'absent', 'unchanged' (size and time of the files it lists, and the settings; not files added since), 'stale', 'unknown' (no stamp of this machine) or
  * 'could-not-measure'. Never throws, writes nothing, opens no file of the tree.
  */
 export function graphState(root) {
@@ -196,11 +198,11 @@ export function graphState(root) {
   try {
     const text = hasState(root) ? readText(root) : null;
     if (text === null) return { state: 'absent', why: '', hint };
-    readSettings(root); // settings that cannot be read leave every question unanswered
-    const s = stampState(root, text);
+    const s = stampState(root, text, readSettings(root));
     if (!s.known || !s.same) readGraph(root, text);
     if (!s.known) return { state: 'unknown', why: 'it was not built on this machine, so nothing says whether the files it lists changed', hint };
     if (!s.same) return { state: 'stale', why: 'the graph file is not the one the last build wrote', hint: buildHint(root, true) };
+    if (!s.set) return { state: 'stale', why: 'the graph settings changed since the last build', hint };
     const why = [['changed or touched', s.moved], ['removed', s.gone], ['extractor updated', s.updated]].filter(([, l]) => l.length).map(([k, l]) => `${k}: ${some(l)}`).join('; ');
     return { state: why ? 'stale' : 'unchanged', why, hint };
   } catch (err) {
@@ -211,11 +213,18 @@ export function graphState(root) {
 // JSON escapes only the first 32 control characters; the others move a cursor all the same.
 const printable = (json) => json.replace(/[\u007f-\u009f\u2028\u2029\u202a-\u202e\u2066-\u2069]/g, (c) => `\\u${c.charCodeAt(0).toString(16).padStart(4, '0')}`);
 
+/** The text search an empty answer ends with. */
+const searchCommand = (graph) => (files) => {
+  const names = searchNames(files);
+  const words = names.slice(0, 5).map((n) => `-e ${quoted(n)}`).join(' ') + (names.length > 5 ? ` (and ${names.length - 5} more names)` : '');
+  return graph.build.ignoreRules === 'git' ? `git grep --untracked -nF ${words}` : `grep -rnF ${words} .`;
+};
+
 function ask(root, settings, command, o, out) {
   const texts = names(root, o.args.slice(1));
   if (!texts.length && command === 'impact') { out('no changed file'); return 0; }
   const live = o.live ? build(root, settings) : null;
-  const state = live ? { fresh: true, built: live.graph, dangling: live.dangling } : compare(root, settings);
+  const state = live ? { fresh: true, built: live.graph, dangling: live.dangling, open: live.open, unopened: live.unopened } : compare(root, settings);
   if (!state.fresh && !o.allowStale) {
     record(root, 'graph_stale');
     out(`could not measure: the stored graph is not what the tree gives (${state.moved.join('; ') || 'no file changed, so the graph file itself differs'})`);
@@ -223,7 +232,9 @@ function ask(root, settings, command, o, out) {
     return 2;
   }
   // Answers come from the graph just built. The stored one is used only when asked for, stale.
-  const result = answer(state.fresh ? state.built : state.stored, command, texts, { budget: o.budget ?? settings.queryBudget, depth: o.depth ?? settings.queryDepth, dangling: state.fresh ? state.dangling : [] });
+  const graph = state.fresh ? state.built : state.stored;
+  const places = (files) => concerning(files, { graph, open: state.fresh ? state.open : [], unopened: state.unopened, each: (f) => scan(root, settings, f), check: deadline(settings.deadlineSeconds) });
+  const result = answer(graph, command, texts, { places, search: searchCommand(graph), budget: o.budget ?? settings.queryBudget, depth: o.depth ?? settings.queryDepth, dangling: state.fresh ? state.dangling : [] });
   record(root, 'graph_lookup', { results: result.lines.length });
   if (o.json) out(printable(JSON.stringify({ fresh: state.fresh, code: result.code, results: result.results ?? [], messages: [...(o.budget ? ['note: --budget does not shorten --json'] : []), ...(result.results ? (result.notes ?? []) : result.lines)] })));
   else [...(state.fresh ? [] : ['STALE', 'from the stored graph, which was not verified against the tree']), ...result.lines].forEach((l) => out(l));

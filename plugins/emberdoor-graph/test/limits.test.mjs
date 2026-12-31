@@ -16,7 +16,7 @@ const built = (files, options) => { const root = project(files, options); assert
 
 limit('edges can be wrong in both directions', () => {
   const root = built({
-    'a.mjs': '', 'renamed.cjs': "const load = require;\nload('./a.mjs');\n", 'dead.mjs': "if (false) import('./a.mjs');\n",
+    'a.mjs': '', 'renamed.cjs': "const { load } = { load: require };\nload('./a.mjs');\n", 'dead.mjs': "if (false) import('./a.mjs');\n",
     'note.yml': 'message: nothing here runs a.mjs any more\n',
   });
   const text = graph(root, 'show', 'a.mjs').text;
@@ -45,7 +45,9 @@ limit('an impact list is a place to look, not proof that nothing else breaks', (
   const root = built({ 'prices.json': '{}\n', 'reader.mjs': "import fs from 'node:fs';\nfs.readFileSync(['prices', 'json'].join('.'));\n" });
   const r = graph(root, 'impact', 'prices.json');
   assert.doesNotMatch(r.text, /reader\.mjs/, 'it reads the file and is not listed');
-  assert.match(r.text, /not proof that nothing else breaks/);
+  assert.match(r.text, /^no use of prices\.json was found in what was read\n.*computed name.* cannot be excluded/);
+  const some = graph(built({ 'a.mjs': '', 'b.mjs': "import './a.mjs';\n" }), 'impact', 'a.mjs');
+  assert.match(some.text, /not proof that nothing else breaks/);
 });
 
 limit('an import that cannot be proven is counted, not followed', () => {

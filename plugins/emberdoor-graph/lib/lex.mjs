@@ -20,7 +20,7 @@ const LOADS = /\b(?:import|require)\s{0,20}\(|\b(?:import|from)\s{0,20}['"]/;
 const MAX_TOKENS = 400_000;
 
 /**
- * `tokens`: `{ t: 'id'|'str'|'punct'|'tpl', v, line }`, 'tpl' where a `${` opens and a backtick mark where such a
+ * `tokens`: `{ t: 'id'|'str'|'punct'|'tpl', v, line }`, 'tpl' where a `${` opens (`text`: what stands before the first one) and a backtick mark where such a
  * template ends. `hidden`: `{ at, line }`, before which token a comment, string or template holds words that load
  * a file; `either` when it is a regular expression that may be a division. `unsure`: slashes that could be read two ways: the token of the first, the lines that depend on
  * one, and the token from which everything does.
@@ -104,7 +104,7 @@ export function tokenize(src, { jsx = false, check = () => {} } = {}) {
       conceal(from, i, at);
       // A template with no substitution is a literal; `value` keeps it usable as a specifier.
       if (braces.length === depth) push('str', src.slice(from, i - 1), at);
-      else push('tpl', '', at);
+      else { push('tpl', '', at); out[out.length - 1].text = src.slice(from, i - 2); }
       continue;
     }
     if (c === '{') { braces.push(false); push('punct', c); i += 1; continue; }

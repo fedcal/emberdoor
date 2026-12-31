@@ -46,6 +46,8 @@ const DOTTED = new RegExp(`^${NAME}(?:\\.${NAME})*$`, 'u');
 const ONE_NAME = new RegExp(`^${NAME}$`, 'u');
 /** A statement longer than this is not read. */
 const MAX_STATEMENT = 20_000;
+/** A path is not longer than this, so a longer Java name is no file. */
+const MAX_NAME = 1000;
 
 /** Statements over several lines, joined: an open bracket or a final backslash continues a line. */
 function* pythonStatements(text) {
@@ -135,7 +137,7 @@ export function javaImports(source, rel, check) {
     if (end === -1) end = Infinity; // none is left: do not look again
     const s = end - m.index > 2000 ? '' : text.slice(m.index + 'import'.length, end).replace(/\s+/g, ' ').replace(/ ?\. ?/g, '.').trim();
     const [, isStatic, name] = /^(static )?(\S+)$/.exec(s) ?? [];
-    if (name !== undefined && DOTTED.test(name.replace(/\.\*$/, ''))) found.push({ name, isStatic: isStatic !== undefined, line });
+    if (name !== undefined && name.length <= MAX_NAME && DOTTED.test(name.replace(/\.\*$/, ''))) found.push({ name, isStatic: isStatic !== undefined, line });
     else if (!/^module (?:java|jdk)\./.test(s)) found.push({ unread: true, line });
     if (found.length > MAX_RECORDS) return { error: `more than ${MAX_RECORDS} imports` };
   }

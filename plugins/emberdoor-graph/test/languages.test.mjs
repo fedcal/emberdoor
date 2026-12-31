@@ -62,7 +62,8 @@ test('Java: classes, static members, nested classes; wildcards and libraries are
   assert.deepEqual(reasons(g, `${J}/order/Order.java`), ['5 wildcard', '7 not-in-tree']);
   assert.deepEqual(targets(g, 'src/test/java/com/acme/order/OrderTest.java'), [`2 ${J}/money/Price.java`]);
   const r = graph(root, 'importers', `${J}/order/Order.java`);
-  assert.equal(r.code, 2, 'a wildcard may be the import');
+  assert.equal(r.code, 0);
+  assert.match(r.text, /was found in what was read/);
   assert.match(r.text, /Java classes of one package use each other without an import/);
 });
 

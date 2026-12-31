@@ -207,9 +207,10 @@ export function scan(root, settings, onFile) {
   const includes = settings.includes.filter((list) => list.length).map((list) => list.map(nameKey));
   const exclude = settings.exclude.map(nameKey);
 
-  const skip = (reason, rel, printable = reason !== 'unusable-name') => {
+  const unopened = [];
+  const skip = (reason, rel, printable = reason !== 'unusable-name', dir = false) => {
     skipped[reason] += 1;
-    if (reason !== 'ignored') left.add(rel);
+    if (reason !== 'ignored') { left.add(rel); unopened.push({ path: rel, reason, dir, printable }); }
     if (printable) shown.push({ path: rel, reason });
   };
 
@@ -220,7 +221,7 @@ export function scan(root, settings, onFile) {
       entries = fs.readdirSync(path.join(realRoot, dirRel), { withFileTypes: true });
     } catch (err) {
       if (!dirRel) throw new CouldNotMeasure(`cannot read the project folder (${err.code})`);
-      skip('unreadable', dirRel);
+      skip('unreadable', dirRel, true, true);
       return;
     }
     entriesSeen += entries.length;
@@ -242,16 +243,16 @@ export function scan(root, settings, onFile) {
       // itself, and counting it would make the first build differ from every later one.
       if (STATE_DIRS.includes(key) && e.isDirectory() && onlyMachinery(path.join(realRoot, rel))) continue;
       if (inDirList(LISTS.excludedDirs, key, name)) { skip('builtin-excluded', rel); continue; }
-      if (sensitive) { skip('sensitive', rel, false); continue; }
+      if (sensitive) { skip('sensitive', rel, false, e.isDirectory()); continue; }
       if (e.isSymbolicLink()) {
         let target = null;
         try { target = fs.realpathSync(full); } catch { /* dangling or a loop: it leads nowhere we read */ }
         skip(target !== null && target !== realRoot && !target.startsWith(realRoot + path.sep) ? 'outside-root' : 'symlink', rel);
         continue;
       }
-      if (matchesAny(exclude, key)) { skip('excluded', rel); continue; }
+      if (matchesAny(exclude, key)) { skip('excluded', rel, true, e.isDirectory()); continue; }
       if (e.isDirectory()) {
-        if (fs.existsSync(path.join(full, '.git'))) { skip('nested-repository', rel); continue; }
+        if (fs.existsSync(path.join(full, '.git'))) { skip('nested-repository', rel, true, true); continue; }
         if (depth >= MAX_DEPTH) throw new CouldNotMeasure(`folders nested more than ${MAX_DEPTH} deep`);
         walk(rel, depth + 1);
         continue;
@@ -271,7 +272,7 @@ export function scan(root, settings, onFile) {
   };
   walk('', 0);
   const { ignored, ...others } = skipped;
-  return { skipped: others, ignored, shown, left, ignoreRules: git.rules };
+  return { skipped: others, ignored, shown, left, unopened, ignoreRules: git.rules };
 }
 
 export function treeDigest(files) {

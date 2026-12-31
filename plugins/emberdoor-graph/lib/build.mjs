@@ -9,7 +9,7 @@
  */
 import path from 'node:path';
 import { scan, treeDigest, CouldNotMeasure, deadline } from './scope.mjs';
-import { EXTRACTORS, RUN } from './extract.mjs';
+import { EXTRACTORS, RUN, readers } from './extract.mjs';
 import { PACKAGE, javaIndex, join, manifests, resolveJava, resolveLink, resolvePython, resolveSpecifier, shapeOf } from './resolve.mjs';
 import { redact } from './redact.mjs';
 
@@ -45,8 +45,7 @@ const compareEdges = (a, b) => cmp(a.from, b.from) || cmp(a.kind, b.kind) || cmp
 function extract(f, check) {
   const records = [];
   const errors = [];
-  for (const x of EXTRACTORS) {
-    if (x.id === 'fs' || !x.handles(f.rel)) continue;
+  for (const x of readers(f.rel, f.text)) {
     let result;
     if (f.binary) result = { error: 'read as binary (UTF-16 looks like this)' };
     else {
@@ -67,7 +66,7 @@ function extract(f, check) {
 /** Collects what a file adds: a repeated edge of one line is one edge. */
 function contribution(file, { records, errors, weight }) {
   const edges = new Map();
-  const c = { nodes: [], unresolved: [], dangling: [], errors, redacted: 0, weight, edges: [] };
+  const c = { nodes: [], unresolved: [], open: [], dangling: [], errors, redacted: 0, weight, edges: [] };
   const from = fileId(file);
   const edge = (to, kind, basis, line, extractor, extra = {}) => {
     const key = `${to}\0${kind}\0${extractor}\0${line}\0${extra.group ?? ''}`;
@@ -95,7 +94,7 @@ function within(left, rel) {
 /** Resolves the records of one file against the tree. */
 function relate(file, extracted, tree, check) {
   const { c, edge, pkg, records, finish } = contribution(file, extracted);
-  const imported = (to, line, extractor, extra = {}) => {
+  const imported = (to, line, extractor, extra = {}, asked = {}) => {
     if (to.file !== undefined) edge(fileId(to.file), 'imports', 'matched', line, extractor, extra);
     else if (to.package !== undefined) {
       const id = pkg('npm', to.package);
@@ -103,21 +102,23 @@ function relate(file, extracted, tree, check) {
     } else {
       const outside = to.reason === 'missing' && to.base !== undefined && within(tree.left, to.base);
       c.unresolved.push({ path: file, line, reason: outside ? 'excluded' : to.reason });
+      c.open.push({ path: file, line, reason: to.reason, ...asked });
       if (to.base !== undefined) c.dangling.push({ path: file, line, base: to.base });
     }
   };
   for (const r of records) {
     check();
     for (const i of r.imports ?? []) {
-      imported(i.unproven ? { reason: 'unproven' } : resolveSpecifier(file, i.specifier, tree.files, tree.known, tree.aliases, tree.shape), i.line, r.extractor, i.typeOnly ? { typeOnly: true } : {});
+      imported(i.unproven ? { reason: 'unproven' } : resolveSpecifier(file, i.specifier, tree.files, tree.known, tree.aliases, tree.shape), i.line, r.extractor, i.typeOnly ? { typeOnly: true } : {}, { specifier: i.specifier, folder: i.folder });
     }
     for (const i of r.python ?? []) {
       check();
-      for (const to of i.unread ? [{ reason: 'unread' }] : resolvePython(file, i, tree.files, tree.shape.folders)) imported(to, i.line, r.extractor);
+      for (const to of i.unread ? [{ reason: 'unread' }] : resolvePython(file, i, tree.files, tree.shape)) imported(to, i.line, r.extractor, {}, { python: i });
     }
     for (const i of r.java ?? []) {
+      check();
       const to = i.unread ? { reason: 'unread' } : resolveJava(i, tree.java);
-      if (to !== null && to.file !== file) imported(to, i.line, r.extractor);
+      if (to !== null && to.file !== file) imported(to, i.line, r.extractor, {}, { java: i });
     }
     const ecosystem = file.endsWith('.claude-plugin/plugin.json') ? 'claude-plugin' : 'npm';
     for (const d of r.dependencies ?? []) {
@@ -178,9 +179,9 @@ function structure(read, add) {
 }
 
 /**
- * `{ graph, shown, ignored, dangling, parts, times }`: the graph; what was left out, by path; how many entries git
+ * `{ graph, shown, ignored, dangling, open, unopened, parts, times }`: the graph; what was left out, by path; how many entries git
  * ignores, which is a fact of this machine and so is not in the graph; the imports whose target is not
- * there; what each file added; and when each file was last written, for the stamp and never for the graph. `reuse(file)` may give what an unchanged file added last time.
+ * there; every import with no edge and what it asked for; every path passed over; what each file added; and when each file was last written, for the stamp and never for the graph. `reuse(file)` may give what an unchanged file added last time.
  */
 export function build(root, settings, { maxRecords = MAX_TOTAL_RECORDS, reuse = () => null } = {}) {
   const read = [];
@@ -188,8 +189,8 @@ export function build(root, settings, { maxRecords = MAX_TOTAL_RECORDS, reuse = 
   const parts = new Map();
   const check = deadline(settings.deadlineSeconds);
   let held = 0;
-  const { skipped, ignored, shown, left, ignoreRules } = scan(root, settings, (f) => {
-    read.push({ path: f.rel, sha256: f.sha256, bytes: f.bytes, binary: f.binary, mtimeMs: f.mtimeMs });
+  const { skipped, ignored, shown, left, unopened, ignoreRules } = scan(root, settings, (f) => {
+    read.push({ path: f.rel, sha256: f.sha256, bytes: f.bytes, binary: f.binary, mtimeMs: f.mtimeMs, by: readers(f.rel, f.text).map((x) => x.id) });
     const before = reuse(f);
     if (before) parts.set(f.rel, before); else extracted.set(f.rel, extract(f, check));
     held += (before ?? extracted.get(f.rel)).weight;
@@ -206,7 +207,7 @@ export function build(root, settings, { maxRecords = MAX_TOTAL_RECORDS, reuse = 
   for (const p of all) { p.nodes.forEach(add); for (const e of p.edges) edges.push(e); }
   const errors = all.flatMap((p) => p.errors).sort((a, b) => cmp(a.path, b.path) || cmp(a.extractor, b.extractor));
   const failed = new Set(errors.map((e) => `${e.path}\0${e.extractor}`));
-  const covered = (x) => read.filter((f) => x.handles(f.path) && !failed.has(`${f.path}\0${x.id}`)).length;
+  const covered = (x) => read.filter((f) => (x.id === 'fs' || f.by.includes(x.id)) && !failed.has(`${f.path}\0${x.id}`)).length;
 
   return {
     shown,
@@ -214,6 +215,8 @@ export function build(root, settings, { maxRecords = MAX_TOTAL_RECORDS, reuse = 
     parts,
     times: new Map(read.map((f) => [f.path, f.mtimeMs])),
     dangling: all.flatMap((p) => p.dangling),
+    open: all.flatMap((p) => p.open ?? []),
+    unopened,
     graph: {
       schema: 'graph.v1',
       producedBy: 'emberdoor-graph',

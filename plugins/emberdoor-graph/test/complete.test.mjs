@@ -1,6 +1,6 @@
 /**
- * An import that is missed must be counted, and an answer that says nothing depends on a file may only be given
- * when every file that could was read to its end.
+ * An import statement that is there is followed or counted. What an answer says when it found nothing is in
+ * absence.test.mjs.
  */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -69,47 +69,11 @@ test('a slash that may divide or open a regular expression is said when it decid
   assert.deepEqual(m("{}\n/`/.test(y);\nrequire('./a.js');\n").reasons, ['unproven'], 'a backtick may open a text of many lines');
 });
 
-test('"0 files reached" and "no file imports it" are said only when everything that could was read', () => {
-  const nothing = { 'a.mjs': '', 'b.mjs': 'export const b = 1;\n' };
-  for (const command of ['impact', 'importers']) {
-    assert.equal(live(nothing, command, 'a.mjs').code, 0, `${command}: every file was read`);
-    const gaps = {
-      'computed import': { 'c.mjs': 'import(x);\n' },
-      'unreadable file': { 'c.mjs': 'const s = "never closed;\n' },
-      'component file': { 'c.vue': "<script>import './a.mjs'</script>\n" },
-      'similar name': { 'c.mjs': "import './b/../A';\n" },
-      'excluded folder': { 'old/c.mjs': "import '../a.mjs';\n", '.emberdoor/config.json': '{"graph":{"exclude":["old"]}}' },
-      'large file': { 'c.mjs': `import './a.mjs';\n//${'x'.repeat(200)}\n`, '.emberdoor/config.json': '{"graph":{"maxFileBytes":150}}' },
-    };
-    for (const [gap, more] of Object.entries(gaps)) {
-      const r = live({ ...nothing, ...more }, command, 'a.mjs');
-      assert.equal(r.code, 2, `${command}, ${gap}: ${r.text}`);
-      assert.match(r.lines[0], /^could not measure/, gap);
-      assert.doesNotMatch(r.text, /0 file\(s\) reached|no file in the graph imports it/, gap);
-      assert.match(r.text, /note: .*(not followed|not read|could not be read)/, gap);
-    }
-  }
-});
-
-test('a gap in one language does not take away an answer about another', () => {
-  const files = { 'a.py': '', 'b.py': 'import os\n', 'x/A.java': 'package x;\nclass A {}\n', 'c.mjs': 'import(x);\n' };
-  assert.equal(live(files, 'importers', 'a.py').code, 0);
-  assert.equal(live(files, 'importers', 'c.mjs').code, 2);
-});
-
 test('what a file imports is could-not-measure when that file was not read to its end', () => {
   assert.equal(live({ 'a.mjs': 'const s = "never closed;\n' }, 'imports', 'a.mjs').code, 2);
   assert.equal(live({ 'a.mjs': 'import(x);\n' }, 'imports', 'a.mjs').code, 2);
   assert.equal(live({ 'a.mjs': '', 'b.mjs': 'import(x);\n' }, 'imports', 'a.mjs').code, 0, 'another file does not matter');
   const os = live({ 'a.py': 'import os\n' }, 'imports', 'a.py');
   assert.equal(os.code, 0);
-  assert.match(os.text, /imports nothing that is in the tree\n.*line 1 not-in-tree/);
-});
-
-test('an empty chain and an empty list of edges follow the same rule', () => {
-  const files = { 'a.mjs': '', 'b.mjs': '' };
-  assert.equal(live(files, 'path', 'a.mjs', 'b.mjs').code, 1);
-  assert.equal(live({ ...files, 'c.mjs': 'import(x);\n' }, 'path', 'a.mjs', 'b.mjs').code, 2);
-  assert.equal(live({ ...files, 'c.mjs': 'import(x);\n' }, 'show', 'a.mjs').code, 2);
-  assert.equal(live({ ...files, 'c.mjs': 'import(x);\n' }, 'neighbours', 'a.mjs').code, 2);
+  assert.match(os.text, /no import of a\.py names a file of the tree\n.*line 1 not-in-tree/);
 });

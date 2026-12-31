@@ -172,6 +172,9 @@ test('the time limit holds inside one file: small files made to be slow are read
     'thousands of names in a deep folder': { [`${deep}m.py`]: `${`from a import ${Array.from({ length: 900 }, (_, i) => `n${i}`).join(', ')}\n`.repeat(5)}` },
     'Java imports that never end': { 'm.java': 'import a\n'.repeat(100_000) },
     'doubtful slashes': { 'm.js': `${"}/'/\n".repeat(100_000)}${"require('a');".repeat(4000)}\n` },
+    'Java names of a thousand parts': { ...Object.fromEntries(Array.from({ length: 200 }, (_, i) => [`x${i}/d.java`, ''])), 'M.java': `import d${'.d'.repeat(995)};\n`.repeat(110) },
+    'long Java names under the limit': { ...Object.fromEntries(Array.from({ length: 200 }, (_, i) => [`x${i}/d.java`, ''])), 'M.java': `import d${'.d'.repeat(400)};\n`.repeat(1200) },
+    'a tsconfig': { 'tsconfig.json': `{"a":${'/*'.repeat(200_000)}`, 'jsconfig.json': `{${','.repeat(100_000)}${' '.repeat(100_000)}"${'\\'.repeat(100_001)}` },
     'a heading': { 'm.md': `# ${'# '.repeat(200_000)}${ls}x\n` },
     'a long link': { 'm.md': `[a](${'#'.repeat(400_000)}${ls}\n`, 'm.yml': `a: ${'a.'.repeat(400_000)}\n` },
   };
@@ -189,4 +192,20 @@ test('an extractor asks for the time while it reads one file', () => {
   for (const [id, text] of [['js-imports', 'a;'.repeat(9000)], ['python-imports', 'import a\n'.repeat(900)], ['java-imports', 'import a.B;\n'], ['markdown', 'x\n'.repeat(900)], ['yaml', 'a: b\n'.repeat(900)]]) {
     assert.throws(() => RUN[id](text, 'a.js', over), CouldNotMeasure, id);
   }
+});
+
+test('the search behind an empty answer is linear, and stops at the time limit', () => {
+  const root = project({ 'a.mjs': '', 'b.vue': `${'a'.repeat(900_000)}\n`, 'c.vue': `${'a.b/'.repeat(200_000)}\n`, 'd.vue': `${"'x/a' ".repeat(100_000)}\n`.replaceAll("'x/a'", 'x_a a'), 'e.vue': `${'a.'.repeat(400_000)}\n` });
+  const started = performance.now();
+  assert.equal(graph(root, 'importers', 'a.mjs', '--live').code, 0);
+  assert.ok(performance.now() - started < 5000, `${Math.round(performance.now() - started)} ms`);
+});
+
+test('the time limit is asked for at every Java import', () => {
+  const root = project({ 'x/A.java': '', 'M.java': 'import x.A;\n'.repeat(50) });
+  const { now } = performance;
+  let asked = 0;
+  performance.now = () => { asked += 1; return now.call(performance); };
+  try { graph(root, 'stats', '--live'); } finally { performance.now = now; }
+  assert.ok(asked > 100, `${asked}`);
 });

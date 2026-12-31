@@ -31,13 +31,16 @@ function contextOf(graph, settings) {
   ]));
 }
 
+/** The settings that decide what a graph holds; the limits of a question do not. */
+const settingsHash = (s) => sha(JSON.stringify([s.includes, s.exclude, Object.entries(s.aliases).sort(), s.maxFileBytes, s.maxFiles, s.artifact]));
+
 /** The text of `manifest.json` for a finished build. One file per line. */
 export function manifestOf({ graph, parts, times }, text, settings) {
   const rows = graph.nodes.filter((n) => n.kind === 'file').map((n) => {
     const { weight, redacted } = parts.get(n.path);
     return `    ${JSON.stringify(n.path)}: ${JSON.stringify({ sha256: n.sha256, bytes: n.bytes, mtimeMs: times.get(n.path), extractors: readBy(n.path), weight, redacted })}`;
   });
-  return `{\n  "schema": "emberdoor-graph-manifest",\n  "graph": "${sha(text)}",\n  "context": "${contextOf(graph, settings)}",\n  "files": {\n${rows.join(',\n')}\n  }\n}\n`;
+  return `{\n  "schema": "emberdoor-graph-manifest",\n  "graph": "${sha(text)}",\n  "context": "${contextOf(graph, settings)}",\n  "settings": "${settingsHash(settings)}",\n  "files": {\n${rows.join(',\n')}\n  }\n}\n`;
 }
 
 /** What each file added to the stored graph, by path. */
@@ -69,7 +72,7 @@ function parsed(text) {
  * What the stamp of the last build says, for `emberdoor doctor`: the size and the time of each file it lists, asked
  * to the file system without opening one. A file added since is not seen, which only a build can tell.
  */
-export function stampState(root, text) {
+export function stampState(root, text, settings) {
   const manifest = parsed(readManifestText(root) ?? '');
   if (manifest === null) return { known: false };
   const moved = [];
@@ -82,7 +85,7 @@ export function stampState(root, text) {
     else if (stat.size !== m.bytes || stat.mtimeMs !== m.mtimeMs) moved.push(rel);
     for (const [id, version] of Object.entries(readBy(rel))) if (m.extractors[id] !== version) updated.add(id);
   }
-  return { known: true, same: sha(text) === manifest.graph, moved, gone, updated: [...updated] };
+  return { known: true, same: sha(text) === manifest.graph, set: settingsHash(settings) === manifest.settings, moved, gone, updated: [...updated] };
 }
 
 /** The previous graph and its manifest, or `{ reason }` why they cannot be used. */
