@@ -20,6 +20,13 @@ test('each control of the three instruments has its day and its CELEX address, a
   }
 });
 
+test('EN 301 549 has the day and the text its legal status was read in, and still says that its clauses were not', () => {
+  const c = controls.find((x) => x.controlId === 'eu-en301549-conformance');
+  assert.deepEqual([c.checkedOn, c.source, c.unverifiedCitation], ['2026-12-24', 'https://publications.europa.eu/resource/celex/02018D2048-20220212', true]);
+  const source = pack.sources.find((s) => s.url === c.source && s.checkedOn === c.checkedOn);
+  assert.match(source.note, /eu-en301549-conformance.*clauses of the standard were not read/);
+});
+
 test('DORA was read whole in the articles its controls rest on, and they say the duties found there', () => {
   const source = pack.sources.find((s) => s.checkedOn === '2026-12-31' && s.url.endsWith(CELEX.dora));
   assert.match(source.note, /Art\. 2, 5 to 16, 24 to 30 and 64, every paragraph/);
@@ -27,6 +34,6 @@ test('DORA was read whole in the articles its controls rest on, and they say the
   for (const [id, said] of Object.entries({
     'eu-dora-ict-risk': [/management body.*Art\. 5\(2\)/, /once a year.*microenterprise.*Art\. 6\(5\)/, /once a year.*Art\. 11\(6\)/],
     'eu-dora-third-party': [/hard to replace.*subcontracting.*Art\. 29/],
-    'eu-dora-resilience-testing': [/at least once a year.*Art\. 24\(6\)/, /Art\. 27\(1\).*approval of the authority.*Art\. 27\(2\)/],
+    'eu-dora-resilience-testing': [/at least once a year.*Art\. 24\(6\)/, /Art\. 27\(1\).*approval of the authority.*Art\. 27\(2\)/, /internal testers contracts external ones every three tests/],
   })) for (const s of said) assert.match(text(id), s, id);
 });

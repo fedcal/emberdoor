@@ -21,7 +21,9 @@ unchanged and still loaded; the schema is `schemas/pack.v4.schema.json` of the `
 - `checkedOn` and `source` go together. One without the other rejects the pack.
 - Both are left out when nobody has read the text. A control with no `checkedOn` is **not dated**, and a report says so:
   never fill the day from the day the pack was written.
-- A control with `unverifiedCitation: true` carries neither.
+- A control with `unverifiedCitation: true` carries neither, unless one of the texts it rests on was read. Then the day and the
+  address are those of that text, the flag stays, and the `note` of the source says what was not read. In `eu`, the control on
+  EN 301 549 has the day of the decision that names the standard; its clauses were not read.
 - `checkedOn` is a day of reading by software or by a person. It is not a review by a lawyer: that is `lastReviewed` of the
   pack, which stays `null` until a qualified person does it.
 

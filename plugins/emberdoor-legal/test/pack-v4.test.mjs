@@ -45,11 +45,14 @@ test('every pack loads through the kernel loader, and no control id of 0.3.9 was
   }
 });
 
-test('a day of reading is a past day, and a control marked unverified carries none', () => {
+test('a day of reading is a past day, and a control marked unverified has one only when its source says what was not read', () => {
   const today = new Date().toISOString().slice(0, 10);
   for (const [id, { pack, controls }] of Object.entries(packs)) {
     for (const c of controls) {
-      if (c.unverifiedCitation) assert.equal(c.checkedOn, undefined, c.controlId);
+      if (c.unverifiedCitation && c.checkedOn) {
+        const note = pack.sources.find((s) => s.url === c.source && s.checkedOn === c.checkedOn)?.note ?? '';
+        assert.ok(note.includes(c.controlId) && /not read/.test(note), `${c.controlId}: a day beside unverifiedCitation needs a source that says what was not read`);
+      }
       if (c.checkedOn) assert.ok(c.checkedOn <= today, c.controlId);
     }
     for (const s of pack.sources) assert.ok(s.checkedOn === null || s.checkedOn <= today, `${id}: ${s.url}`);

@@ -990,7 +990,7 @@
       "controlId": "eu-dora-resilience-testing",
       "theme": "resilience",
       "instrument": "DORA (Regulation (EU) 2022/2554) Art. 24 to 27 — digital operational resilience testing",
-      "requirement": "Financial entities other than microenterprises establish a resilience testing programme, proportionate to size and risk profile (Art. 24(1)), with appropriate tests such as vulnerability assessments and scenario-based tests (Art. 25(1)). The programme tests, at least once a year, every ICT system and application that supports a critical or important function (Art. 24(6)). Microenterprises need no such programme but still perform the tests, with a risk-based approach (Art. 25(3)). The entities the authority identifies carry out threat-led penetration testing at least every three years, a frequency the authority may ask them to reduce or increase; microenterprises and the entities of Art. 16(1) are excepted from it (Art. 26(1)). Its testers meet the conditions of Art. 27(1); internal ones also need the approval of the authority (Art. 27(2)), and significant credit institutions use external ones only (Art. 26(8)). Applies since 17 January 2025 (Art. 64).",
+      "requirement": "Financial entities other than microenterprises establish a resilience testing programme, proportionate to size and risk profile (Art. 24(1)), with appropriate tests such as vulnerability assessments and scenario-based tests (Art. 25(1)). The programme tests, at least once a year, every ICT system and application that supports a critical or important function (Art. 24(6)). Microenterprises need no such programme but still perform the tests, with a risk-based approach (Art. 25(3)). The entities the authority identifies carry out threat-led penetration testing at least every three years, a frequency the authority may ask them to reduce or increase; microenterprises and the entities of Art. 16(1) are excepted from it (Art. 26(1)). Its testers meet the conditions of Art. 27(1); internal ones also need the approval of the authority (Art. 27(2)). An entity that uses internal testers contracts external ones every three tests, and significant credit institutions use external ones only (Art. 26(8)). Applies since 17 January 2025 (Art. 64).",
       "appliesWhen": {
         "allOf": [
           "markets.eu"
@@ -1113,6 +1113,8 @@
       ],
       "severity": "high",
       "unverifiedCitation": true,
+      "checkedOn": "2026-12-24",
+      "source": "https://publications.europa.eu/resource/celex/02018D2048-20220212",
       "normative": "requirement",
       "repoObservable": "partial"
     },
