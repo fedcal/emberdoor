@@ -829,7 +829,7 @@
       "controlId": "na-sec-8k-cyber-incident",
       "theme": "resilience",
       "instrument": "SEC Form 8-K Item 1.05 — material cybersecurity incidents (Release No. 33-11216, 88 FR 51896)",
-      "requirement": "A registrant that determines a cybersecurity incident to be material describes the material aspects of its nature, scope and timing, and its material or reasonably likely impact, in a Form 8-K. The materiality determination is made without unreasonable delay after discovery, and information that is missing at the filing is stated as missing and filed by amendment. Item 1.05 allows a delay only in the cases it names. Whether an incident is material is a decision of the registrant with its counsel, never of a tool.",
+      "requirement": "A registrant that determines a cybersecurity incident to be material describes the material aspects of its nature, scope and timing, and its material or reasonably likely impact, in a Form 8-K filed within four business days of that determination. The materiality determination is made without unreasonable delay after discovery, and information that is missing at the filing is stated as missing and filed by amendment within four business days after it is determined or becomes available. Item 1.05 allows a delay only in the cases it names. Whether an incident is material is a decision of the registrant with its counsel, never of a tool.",
       "appliesWhen": {
         "allOf": [
           "org.us-public-company"

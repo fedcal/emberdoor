@@ -10,6 +10,8 @@ const field = (doc, name) => {
   return EMPTY.includes(v) ? null : v;
 };
 const numberOf = (s) => { const m = /(\d+)/.exec(String(s ?? '')); return m ? Number(m[1]) : null; };
+/** "0009, 0001" and "ADR-0009; ADR-0001" are two decisions. A date in the line is none. */
+const numbersOf = (s) => [...String(s ?? '').replace(/\d{4}-\d{2}-\d{2}/g, ' ').matchAll(/\d+/g)].map((m) => Number(m[0]));
 const baseName = (file) => file.split(/[\\/]/).at(-1);
 
 function released(old, next) {
@@ -31,7 +33,10 @@ export function lockProblems(docs, on, dayNumber) {
     const until = dayNumber(lockedUntil);
     const number = numberOf(baseName(old.file));
     if (until === null || number === null) { unmeasured.push({ path: old.file, reason: until === null ? 'lockedUntil is not a YYYY-MM-DD date' : 'the file name has no number, so nothing can name it' }); continue; }
-    for (const next of docs.filter((d) => d !== old && numberOf(field(d, 'supersedes')) === number)) {
+    // The link may be written in the new decision, in the old one, or in the status of the old one.
+    const status = /superseded by\s+(.+)|sostituit[ao] da\s+(.+)/i.exec(field(old, 'status') ?? '');
+    const heirs = numbersOf(field(old, 'supersededBy') ?? field(old, 'superseded by') ?? status?.[1] ?? status?.[2]);
+    for (const next of docs.filter((d) => d !== old && (numbersOf(field(d, 'supersedes')).includes(number) || heirs.includes(numberOf(baseName(d.file)))))) {
       const day = dayNumber(field(next, 'date') ?? on);
       if (day === null) { unmeasured.push({ path: next.file, reason: 'its date is not a YYYY-MM-DD date' }); continue; }
       const problem = day < until ? released(old, next) : null;

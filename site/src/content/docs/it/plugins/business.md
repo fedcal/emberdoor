@@ -380,7 +380,7 @@ questo è consulenza finanziaria, legale o fiscale.
 
 Ogni controllo esce con `0` se non ha trovato nulla, `1` se indica qualcosa, `2` se non ha potuto misurare.
 
-- Un risultato chiave come "Valutare la soddisfazione dei clienti" è un'attività: `okr-lint.mjs` chiede che cosa sarà cambiato. I voti
+- Un risultato chiave come "Valutare la soddisfazione dei clienti" è un'attività, anche con "nel Q1" o un anno accanto: `okr-lint.mjs` chiede che cosa sarà cambiato. I voti
   sono calcolati dai tre numeri e mai scritti a mano. Quanti obiettivi ammetti lo dice `business.okrRange`, senza valore predefinito.
 - `deliberation-lint.mjs` confronta i pareri. Ti mostra dieci parole di fila presenti in due pareri e assenti dalla scheda iniziale e dalle
   prove. Indica anche un dissenso perso nella sintesi e una decisione che nessuna persona ha preso. Ogni parere è l'esecuzione di un

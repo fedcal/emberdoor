@@ -146,7 +146,7 @@ emberdoor.mjs register check contracts
 ```
 
 Esce con **1** quando l'ultimo giorno per la disdetta è passato, o arriva entro `legal.noticeWindowDays` giorni, e nessuno ha
-deciso. Quel numero di giorni lo scegli tu: senza, la risposta è **2**. Il giorno della disdetta lo ricava una persona dalla clausola; il controllo conta e basta.
+deciso. Una decisione vale solo per il giorno di disdetta scritto in `decisionFor`: quella di un periodo precedente viene segnalata, mai usata. Quel numero di giorni lo scegli tu: senza, la risposta è **2**. Il giorno della disdetta lo ricava una persona dalla clausola; il controllo conta e basta.
 
 La skill `/emberdoor-legal:review-contract` confronta una bozza con le tue posizioni, tenute nell'elenco `contract-playbook`:
 che cosa chiedi, che cosa accetti e dove ti fermi. Senza queste posizioni non procede. Ogni rilievo cita la clausola e finisce

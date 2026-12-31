@@ -25,11 +25,23 @@ const { subjects } = JSON.parse(fs.readFileSync(new URL('../data/impact-terms.js
 const CITED = /impact:\s?(none\s*:\s*[^\n]+|[A-Za-z0-9][A-Za-z0-9._-]*)/gi;
 const escape = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&').replace(/ /g, '\\s+');
 
+/** Every country and region the runtime names, in English and Italian, and the wider areas people sell to. */
+const COUNTRIES = (() => {
+  const letters = [...'ABCDEFGHIJKLMNOPQRSTUVWXYZ'];
+  const codes = letters.flatMap((a) => letters.map((b) => a + b));
+  const names = ['en', 'it'].flatMap((l) => { const of = new Intl.DisplayNames([l], { type: 'region', fallback: 'none' }); return codes.map((c) => of.of(c)); });
+  return [...new Set([...names.filter(Boolean), 'Europe', 'Europa', 'the EU', 'EU', 'UE', 'UK', 'USA', 'US', 'Asia', 'Africa', 'Latin America', 'America', 'Middle East', 'Medio Oriente'])].sort((a, b) => b.length - a.length);
+})();
+/** Without regard to case, except the name of a country: "us" and "it" are words. */
+const patternsOf = (s) => (s.patterns ?? []).map((p) => (p.includes('<country>') ? new RegExp(p.replace(/launch|open|expand|sell|shipping|ship|enter|available|roll|deliver|lanci|apri|vend|espand|spedi|entra|disponibil/g, (w) => `[${w[0].toUpperCase()}${w[0]}]${w.slice(1)}`).replace('<country>', `(${COUNTRIES.map(escape).join('|')})`), 'u') : new RegExp(p, 'iu')));
+
 /** The subjects a text touches, each with the word that says so. */
 export function touched(text) {
   return subjects.flatMap((s) => {
     const m = new RegExp(`(?<!\\p{L})(${s.terms.map(escape).join('|')})(?!\\p{L})`, 'iu').exec(text);
-    return m ? [{ ...s, word: m[1].toLowerCase() }] : [];
+    if (m) return [{ ...s, word: m[1].toLowerCase() }];
+    const other = patternsOf(s).map((re) => re.exec(text)).find(Boolean);
+    return other ? [{ ...s, word: other[0].replace(/\s+/g, ' ') }] : [];
   });
 }
 
@@ -54,9 +66,16 @@ function manifests(check, kernel, root, folder) {
     try { doc = JSON.parse(read.text); } catch { check.unmeasured(read.error ?? `${rel} is not JSON`); continue; }
     if (doc?.schema !== 'change-impact.v1') continue;
     const wrong = kernel.contractProblems('change-impact.v1', doc);
-    known.set(doc.id, { file: rel, event: doc.change?.event, wrong });
+    known.set(doc.id, { file: rel, event: doc.change?.event, departments: (doc.departments ?? []).map((d) => d?.department), wrong, links: kernel.data('change-links') });
   }
   return known;
+}
+
+/** A project may name a department of its own, so this is for a person to read: it never changes the exit code. */
+function checkDepartments(check, id, { departments, event, links }) {
+  for (const d of departments) if (!links.departments.some((x) => x.id === d)) check.fact(`to look at  impact:${id}: ${d} is not a department of the change table. Is it one of yours, or a mistake?`);
+  const absent = (links.events.find((e) => e.id === event)?.act ?? []).filter((d) => !departments.includes(d));
+  if (absent.length) check.fact(`to look at  impact:${id} leaves out ${absent.join(', ')}, which usually must act on ${event}`);
 }
 
 function checkItem(check, item, known, folder) {
@@ -70,6 +89,7 @@ function checkItem(check, item, known, folder) {
     if (!m) check.find('manifest-missing', `${item.name} cites impact:${id}, and ${folder}/ has no manifest with that id`);
     else if (m.wrong.length) check.find('manifest-not-valid', `${m.file}: ${m.wrong.slice(0, 3).join('; ')}`);
   }
+  for (const [id, m] of cited) if (m && !m.wrong.length) checkDepartments(check, id, m);
   for (const s of subjectsHere) {
     if (!cites.length) check.find('no-manifest', `${item.name} touches ${s.id} ("${s.word}") and names no manifest: write the departments that must act in ${folder}/, and cite impact:<id>`);
     else if (s.events && cited.every(([, m]) => m && !s.events.includes(m.event))) check.find('another-change', `${item.name} touches ${s.id} ("${s.word}") and no manifest it cites is about ${s.events.join(' or ')}`);

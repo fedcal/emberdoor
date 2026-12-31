@@ -42,7 +42,7 @@ qualcosa, **2** se non ha potuto misurare, per esempio perché l'elenco `vendors
 
 | Script | Che cosa confronta |
 |---|---|
-| `dpa-check.mjs --document <file>` | i sub-responsabili nominati in un documento sulla privacy, in una tabella o in un elenco, con le righe che hanno un accordo |
+| `dpa-check.mjs --document <file>` | i sub-responsabili nominati in un documento sulla privacy, in una tabella o in un elenco, con le righe che hanno un accordo. Un nome in una frase o in HTML dà **2** |
 | `vendor-score.mjs --spend <csv> --availability <csv>` | ciò che paghi con l'elenco, e la disponibilità misurata con le condizioni registrate. Stampa il rimborso. Un mese scritto due volte, o `0.999` dove serve una percentuale, non viene indovinato |
 
 La skill li esegue entrambi. Due fornitori nella stessa categoria vengono elencati, non segnalati come problema: uno può essere la riserva dell'altro.

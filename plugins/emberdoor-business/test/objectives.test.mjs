@@ -20,7 +20,9 @@ const okr = ({ objectives = [TOP], results = [KR], config = RANGE, ...more } = {
 test('M32: a key result that is an activity with no number exits 1, and one with a figure does not', () => {
   assert.equal(okr().code, 0);
   assert.deepEqual(rules(okr({ results: [{ ...KR, keyResult: 'Assess customer satisfaction' }] })), ['activity']);
-  assert.deepEqual(rules(okr({ results: [{ ...KR, keyResult: 'Valutare la soddisfazione dei clienti' }] })), ['activity']);
+  for (const keyResult of ['Valutare la soddisfazione dei clienti', 'Assess customer satisfaction in Q1', 'Assess B2B customers', 'Assessing customer satisfaction', 'Assess customers by 2027-03-31', 'Assess customers in 2027',
+    'Valutiamo la soddisfazione nel 2027', 'Valutazione dei clienti B2B']) assert.deepEqual(rules(okr({ results: [{ ...KR, keyResult }] })), ['activity'], keyResult);
+  assert.deepEqual(rules(okr({ results: [{ ...KR, keyResult: 'Aiutare 40 scuole ad aprire nel Q1' }] })), []);
   assert.equal(okr({ results: [{ ...KR, keyResult: 'Help 40 schools open' }] }).code, 0);
   const { baseline, target, ...bare } = KR;
   assert.equal(okr({ results: [{ ...bare, keyResult: 'Assess customer satisfaction' }] }).code, 1, 'no number anywhere');
@@ -139,6 +141,10 @@ const locks = (next, old = OLD) => due(project({ files: { 'docs/adr/0003-price.m
 test('REQ-K410B-005: a locked decision is reopened early only with a reason on record', () => {
   assert.equal(locks('').code, 1);
   assert.equal(locks('').found[0].supersedes, 'docs/adr/0003-price.md');
+  const written = (old, next) => due(project({ files: { 'docs/adr/0003-price.md': old, 'docs/adr/0004-again.md': `# 0004. Price again\n\n- **Date:** 2027-01-10\n${next}` } }).root, '--check-locks').code;
+  assert.equal(written(OLD, '- **Supersedes:** 0009, 0003\n'), 1, 'the second number too');
+  assert.equal(written(`${OLD}- **Status:** superseded by 0004\n`, ''), 1, 'written in the old one only');
+  assert.equal(written(`${OLD}- **Status:** accepted\n`, ''), 0);
   assert.equal(locks('releaseReason: the law changed\n').code, 0);
   assert.equal(locks('triggerFired: churn above 8%, 9.1% on 2027-01-09\n').code, 0);
   assert.equal(locks('triggerFired: we changed our mind\n').code, 1);

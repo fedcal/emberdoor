@@ -374,7 +374,7 @@ nothing here is investment, legal or tax advice.
 
 Each check exits `0` when it found nothing, `1` when it names something, `2` when it could not measure.
 
-- A key result such as "Assess customer satisfaction" is an activity: `okr-lint.mjs` asks what will have changed. Grades are
+- A key result such as "Assess customer satisfaction" is an activity, also with "in Q1" or a year in it: `okr-lint.mjs` asks what will have changed. Grades are
   computed from the three numbers and never typed. How many goals you allow is `business.okrRange`, with no default.
 - `deliberation-lint.mjs` compares the views. Ten words in a row that two of them share, and that are not in the brief or in the
   evidence, are shown to you. It also names a dissent that the synthesis lost, and a decision that no person took. Each view is

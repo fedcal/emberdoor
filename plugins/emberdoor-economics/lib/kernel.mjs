@@ -53,6 +53,8 @@ export async function loadKernel(opts = {}) {
   /** What is wrong with a contract artifact, as a list; empty when it is valid. */
   const dir = path.join(lib, '..', 'schemas');
   out.contractProblems = (name, data) => out.artifactProblems(name, { dir, schema: JSON.parse(fs.readFileSync(path.join(dir, `${name}.schema.json`), 'utf8')) }, data);
+  /** A data file the kernel ships, for example `change-links`. */
+  out.data = (name) => JSON.parse(fs.readFileSync(path.join(lib, '..', 'data', `${name}.json`), 'utf8'));
   return out;
 }
 

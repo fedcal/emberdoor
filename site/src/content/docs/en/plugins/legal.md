@@ -145,7 +145,7 @@ emberdoor.mjs register check contracts
 ```
 
 It exits **1** when the last day to give notice has passed, or comes within `legal.noticeWindowDays`, and nobody has
-decided. You choose that number of days: without it the answer is **2**. A person works out the notice day from the clause; the check only counts.
+decided. A decision counts only for the notice day written in `decisionFor`: one for an earlier term is reported, never used. You choose that number of days: without it the answer is **2**. A person works out the notice day from the clause; the check only counts.
 
 Skill `/emberdoor-legal:review-contract` reads a draft against your own positions, kept in the list `contract-playbook`:
 what you ask for, what you accept, and where you walk away. Without a playbook it stops. Each finding quotes the clause

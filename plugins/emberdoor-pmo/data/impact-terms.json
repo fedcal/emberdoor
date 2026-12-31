@@ -1,5 +1,5 @@
 {
-  "_comment": "Words that say a requirement or a backlog item touches a price, personal data, a market or a policy, in English and Italian. A list of ours: a miss is possible, so the skills also ask. `events` are rows of emberdoor-core data/change-links.json; null accepts any event.",
+  "_comment": "Words that say a requirement or a backlog item touches a price, personal data, a market or a policy, in English and Italian. A list of ours: a miss is possible, so the skills also ask. `patterns` are regular expressions; <country> stands for the name of a country or region in English or Italian. `events` are rows of emberdoor-core data/change-links.json; null accepts any event.",
   "subjects": [
     {
       "id": "pricing",
@@ -22,7 +22,19 @@
         "sconti",
         "tariffa",
         "tariffe",
-        "canone"
+        "canone",
+        "fee",
+        "fees",
+        "monthly cost",
+        "yearly cost",
+        "costo mensile",
+        "costo annuale",
+        "rincaro",
+        "rincari"
+      ],
+      "patterns": [
+        "[€£$]\\s?\\d[\\d.,]*",
+        "\\d[\\d.,]*\\s?(?:€|euros?|EUR|USD|GBP|CHF|dollars?|dollari|pounds?|sterline)(?!\\p{L})"
       ]
     },
     {
@@ -43,6 +55,9 @@
         "data di nascita",
         "codice fiscale",
         "dati sanitari"
+      ],
+      "patterns": [
+        "(?<!\\p{L})(?:collect|ask|store|save|record|request|require|need|raccogli\\p{L}*|racc\\p{L}*|chied\\p{L}*|richied\\p{L}*|salva\\p{L}*|registra\\p{L}*|memorizza\\p{L}*)(?!\\p{L})[^.\\n]{0,60}(?<!\\p{L})(?:e-?mail|phone|address|birthda\\p{L}+|birth date|full name|surname|last name|gender|nationality|salary|telefono|cellulare|indirizz\\p{L}+|cognome|sesso|genere|nazionalità|stipendio|nascita)(?!\\p{L})"
       ]
     },
     {
@@ -59,6 +74,9 @@
         "nuovi mercati",
         "nuovo paese",
         "nuovi paesi"
+      ],
+      "patterns": [
+        "(?<!\\p{L})(?:launch|open|expand|sell|ship|shipping|enter|available|roll\\s?out|deliver|lanci\\p{L}*|apri\\p{L}*|vend\\p{L}*|espand\\p{L}*|spedi\\p{L}*|entra\\p{L}*|disponibil\\p{L}+)(?!\\p{L})[^.\\n]{0,40}?(?<!\\p{L})(?:in|into|to|across|a|nel|nella|nell'|negli|nei)\\s*(?:the\\s+|gli\\s+)?<country>(?!\\p{L})"
       ]
     },
     {

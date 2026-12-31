@@ -158,7 +158,7 @@ sessione, o quando un partecipante è scritto con il nome. Esce con `2` quando n
 ## Note di posizione
 
 `write-policy-brief` scrive la risposta a una consultazione pubblica in quattro parti: la domanda, le prove, la posizione, che cosa non si
-sa. `node scripts/brief-lint.mjs brief.md` esce con `1` quando manca una parte, quando una prova non ha livello della fonte, link o date, o
+sa. `node scripts/brief-lint.mjs brief.md` esce con `1` quando manca una parte, quando la posizione afferma una cifra che nelle prove non c'è, quando una prova non ha livello della fonte, link o date, o
 quando una frase dice che cosa richiede una legge fuori da una citazione. Non apre le fonti.
 
 ## Hook

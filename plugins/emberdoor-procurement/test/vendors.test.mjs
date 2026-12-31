@@ -58,7 +58,13 @@ test('a sub-processor named in a privacy document without a DPA row exits 1', ()
   assert.deepEqual(rules(run([MAIL, HOST, { ...HOST, id: 'c', name: 'Example Chat' }])), ['not-disclosed']);
   assert.equal(run([MAIL, HOST], '# Privacy\n\nWe use Example Mail.\n').code, 2, 'no list: not measured');
   assert.equal(run([MAIL, HOST], '# Privacy\n## Sub-processors\nWe use Example Mail.\n').code, 2, 'prose is not read');
-  assert.deepEqual(namedIn('## Sub-responsabili\n1. **Example Mail** (IE)\n- Example Hosting SA: server\n### Dettagli\n- Terzo – altro\n# Fine\n- no'), ['Example Mail', 'Example Hosting SA', 'Terzo']);
+  const purposeFirst = '## Sub-processors\n| Purpose | Provider |\n|---|---|\n| mail | Example Mail |\n| servers | Example Hosting SA |\n';
+  assert.equal(run([MAIL, HOST], purposeFirst).code, 0, 'the column of the names, not the first one');
+  assert.equal(run([MAIL, HOST], '## Sub-responsabili\n| Finalità | Fornitore |\n|---|---|\n| posta | Example Mail |\n| server | Example Hosting SA |\n').code, 0);
+  for (const s of ['We also use Example Chat Ltd for support.', 'Usiamo anche Example Chat per il supporto.', '<table><tr><td>Example Chat</td></tr></table>']) assert.equal(run([MAIL, HOST], page.replace('## Your rights', `${s}\n\n## Your rights`)).code, 2, s);
+  assert.equal(run([MAIL, HOST], page.replace('| Name', 'These companies process data for us in the EU.\n\n| Name')).code, 0);
+  assert.deepEqual(rules(run([MAIL, HOST, without({ ...MAIL, id: 'mail-2', name: 'Example Mail Two', alsoKnownAs: ['Example Mail'] }, 'dpa')])), ['no-dpa', 'vendor-twice']);
+  assert.deepEqual(namedIn('## Sub-responsabili\n1. **Example Mail** (IE)\n- Example Hosting SA: server\n### Dettagli\n- Terzo – altro\n# Fine\n- no').names, ['Example Mail', 'Example Hosting SA', 'Terzo']);
 });
 
 const score = (files, rows = {}, config = {}) => project({ rows: { vendors: [MAIL, HOST], 'service-terms': [TERM, { ...TERM, id: 'mail-99', below: 99, creditPercent: 25 }], ...rows }, files, config })

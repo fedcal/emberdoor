@@ -15,17 +15,28 @@ import path from 'node:path';
 
 import { args, createCheck } from '../lib/check.mjs';
 import { startedDirectly } from '../lib/entry.mjs';
+import { figures } from '../lib/figures.mjs';
 import { loadKernel, readRegister } from '../lib/kernel.mjs';
 
 const LIMIT = 'It does not say whether an objective is worth reaching.';
 const GUIDANCE = JSON.parse(fs.readFileSync(new URL('../data/okr-guidance.json', import.meta.url), 'utf8'));
 const VERBS = [...GUIDANCE.activityVerbs.fromSource, ...GUIDANCE.activityVerbs.added];
 
+/** assess, assesses, assessed, assessing; valutare, valuta, valutiamo, valutando, valutazione. */
+const FORMS = new Map(VERBS.flatMap((v) => {
+  const it = /^(\p{L}{4,})(?:are|ere|ire)$/u.exec(v);
+  if (it) return ['are', 'ere', 'ire', 'a', 'e', 'o', 'i', 'iamo', 'ano', 'ono', 'ando', 'endo', 'ato', 'azione', 'iremo', 'eremo'].map((end) => [it[1] + end, v]);
+  const root = v.replace(/e$/, '');
+  return [v, `${v}s`, `${v}es`, `${root}ed`, `${root}ing`].map((w) => [w, v]);
+}));
+
+/** A figure one can count: not a year, a quarter (Q1), a day or a name such as B2B. */
+const counted = (text) => figures(text).some((f) => f.kind === 'figure' && !(f.unit === null && f.readings.every((n) => Number.isInteger(n) && n >= 1900 && n <= 2100)));
+
 /** An activity word with no figure beside it. A figure turns "help 40 schools open" into something one can count. */
 export function activity(text) {
-  if (/\p{N}/u.test(text)) return null;
-  const words = text.normalize('NFC').toLowerCase().split(/[^\p{L}]+/u);
-  return VERBS.find((v) => words.includes(v)) ?? null;
+  if (counted(text)) return null;
+  return text.normalize('NFC').toLowerCase().split(/[^\p{L}]+/u).map((w) => FORMS.get(w)).find(Boolean) ?? null;
 }
 
 /** 0 at the starting value, 1 at the target, by proportion, and never outside. */

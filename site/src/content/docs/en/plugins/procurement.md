@@ -42,7 +42,7 @@ something was, **2** when it could not measure, for example because there is no 
 
 | Script | What it compares |
 |---|---|
-| `dpa-check.mjs --document <file>` | the sub-processors named in a privacy document, in a table or a list, with the rows that have an agreement |
+| `dpa-check.mjs --document <file>` | the sub-processors named in a privacy document, in a table or a list, with the rows that have an agreement. A name in a sentence or in HTML gives **2** |
 | `vendor-score.mjs --spend <csv> --availability <csv>` | what you pay with the list, and the measured availability with the recorded terms. It prints the credit. A month that is there twice, or `0.999` where a per cent is expected, is not guessed |
 
 The skill runs both. Two suppliers in one category are listed, not reported: one may be there in case the other fails.

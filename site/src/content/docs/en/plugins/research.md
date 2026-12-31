@@ -158,7 +158,7 @@ participant is written as a name. It exits `2` when it cannot read a transcript,
 ## Policy briefs
 
 `write-policy-brief` writes an answer to a public consultation in four parts: the question asked, the evidence, the position, what is not
-known. `node scripts/brief-lint.mjs brief.md` exits `1` when a part is missing, when a piece of evidence has no source tier, link or dates,
+known. `node scripts/brief-lint.mjs brief.md` exits `1` when a part is missing, when the position states a figure that the evidence does not hold, when a piece of evidence has no source tier, link or dates,
 or when a sentence says what a law requires outside a quotation. It does not open the sources.
 
 ## Hooks

@@ -19,6 +19,21 @@ test('a pricing requirement without a manifest is rejected, with one it passes',
   assert.equal(run([{ ...REQ, title: 'Export to CSV', userStory: 'As a user, I want a file' }]).code, 0);
 });
 
+test('a price, a field, a country said in other words, in English and Italian', () => {
+  const says = (title) => run([{ number: 1, title, body: '' }]);
+  const pairs = [['The Pro plan goes from €10 to €12', 'pricing'], ['Raise the monthly fee', 'pricing'], ['Il piano Pro passa da 10 a 12 euro', 'pricing'], ['Aumentare il canone mensile', 'pricing'],
+    ["Collect the customer's email", 'data'], ['Ask for a phone number', 'data'], ["Raccogliere l'email del cliente", 'data'], ['Chiedere il cognome', 'data'],
+    ['Launch in Germany', 'markets'], ['Open the shop to the United States', 'markets'], ['Lanciare in Germania', 'markets'], ['Vendere anche in Francia', 'markets']];
+  for (const [title, subject] of pairs) assert.match(says(title).findings[0]?.message ?? 'nothing', new RegExp(`touches ${subject}`), title);
+  for (const title of ['Send an email when the export ends', 'Launch in a new tab', 'Open the file in the editor', 'Aprire in una nuova scheda']) assert.equal(says(title).code, 0, title);
+});
+
+test('a department the change table does not know, or one it expects and the manifest leaves out, is said', () => {
+  const r = run(citing('impact:CHG-7'), { 'yearly.json': { ...MANIFEST, departments: [{ department: 'banana', artefacts: [{ path: 'a.md' }] }] } });
+  assert.match(r.facts.join('\n'), /banana is not a department of the change table/);
+  assert.match(r.facts.join('\n'), /leaves out .*finance/);
+});
+
 test('the manifest it cites exists, validates and is about that change', () => {
   assert.deepEqual(rules(run(citing('impact:CHG-8'), { 'yearly.json': MANIFEST })), ['manifest-missing']);
   assert.deepEqual(rules(run(citing('impact:CHG-7'), { 'yearly.json': { ...MANIFEST, departments: [] } })), ['manifest-not-valid']);

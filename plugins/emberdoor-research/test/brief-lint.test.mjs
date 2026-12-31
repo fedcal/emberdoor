@@ -25,8 +25,18 @@ test('a missing part, an empty one, evidence with no source or one date', () => 
 test('what a law requires is a quotation in the evidence, or it is refused', () => {
   assert.deepEqual(rules(run(BRIEF.replace('We ask', 'The regulation requires consent. We ask'))), ['says-what-a-law-requires']);
   assert.deepEqual(rules(run(BRIEF.replace('We ask', 'La legge impone il consenso. We ask'))), ['says-what-a-law-requires']);
+  for (const s of ['The GDPR requires consent.', 'Il GDPR impone il consenso.', 'Under the law, schools must get consent.', 'Secondo la legge le scuole devono chiedere il consenso.', 'DORA obliges banks to test.', 'La direttiva prevede una multa.']) {
+    assert.deepEqual(rules(run(BRIEF.replace('We ask', `${s} We ask`))), ['says-what-a-law-requires'], s);
+  }
+  assert.deepEqual(rules(run(BRIEF.replace('We ask for one format.', 'We must change the law. We ask that the regulation is clear.'))), []);
   const quoted = '- "The regulation requires that consent is given" (S1, https://example.org/law, published 2016-04-27, read 2026-12-31).';
   assert.deepEqual(rules(run(BRIEF.replace(ITEM, `${ITEM}\n${quoted}`))), []);
+});
+
+test('a figure in the position stands in the evidence too, or it is asked for', () => {
+  const position = (s) => run(BRIEF.replace('We ask for one format.', s).replace('Half of', '50% of'));
+  for (const s of ['70% of teachers agree.', 'Il 70% dei docenti è d\'accordo.', 'It would cost 12.000 euro.', '300 schools already share data.']) assert.deepEqual(rules(position(s)), ['figure-without-source'], s);
+  for (const s of ['50% of the schools cannot pay for it.', 'We ask for a limit of 30 days.', 'Chiediamo un termine di 30 giorni.', 'Schools need one format by 2028.', '70% agree (https://example.org/s).']) assert.deepEqual(rules(position(s)), [], s);
 });
 
 test('nothing to read is 2', () => {
