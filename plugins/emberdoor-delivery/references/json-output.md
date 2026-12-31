@@ -469,6 +469,7 @@ waits for a yes at a terminal. Without a terminal it starts only when the delive
 | `platform-not-supported` | `platform` | this version cannot read &lt;platform> |
 | `own-server-not-supported` | `platform` | this version reads only the public site of &lt;platform>, so your server was not asked |
 | `no-code-platform` |  | the delivery file names no code platform |
+| `no-site-named` | `part` | &lt;part>.site names no address |
 | `no-tracker` |  | the delivery file names no tracker |
 | `no-variable-named` | `part` | forge.credentials.token names no variable |
 | `variable-not-set` | `variable`, `platform` | the variable &lt;variable> is not set, so &lt;platform> was not asked |
@@ -507,6 +508,8 @@ waits for a yes at a terminal. Without a terminal it starts only when the delive
 | `record-if-public` |  | If the repository is public, the record is public. |
 | `record-fields` | `fields` | It holds &lt;fields>: keys, commits, digests, references and account ids, and no name, address or message. |
 | `record-permission` | `permission` | The job that writes it needs the permission to write to the repository (&lt;permission>), and nothing more. That permission is not limited to one branch: it covers every branch without protection, so protect the main one and keep that job apart from build and test. |
+| `item-history-does-not-lead` | `platform`, `item` | what &lt;platform> says happened to item &lt;item> does not lead to where it is now: something is missing, or it changed in between |
+| `item-history-cut` | `platform`, `item` | &lt;platform> has more changes of item &lt;item> than this version reads, so what happened is not known |
 | `facts-not-supported` | `platform` | this version cannot read tasks and releases from &lt;platform> |
 | `client-only-reads` | `program` | this version only reads through &lt;program> |
 | `client-of-another-host` | `program`, `host` | &lt;program> is asked about &lt;host> only |
