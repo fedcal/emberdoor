@@ -1,4 +1,5 @@
 /** The calendar of what falls due (ROADMAP M114, REQ-CONS-FIN-044 and -003): a date with no dated source is no deadline. */
+import './fixtures/own-home.mjs';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { test } from 'node:test';

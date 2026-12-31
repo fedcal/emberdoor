@@ -1,4 +1,5 @@
 /** separation-check (ROADMAP M124, REQ-CONS-FIN-007, -016.1, -039.3, -040.2). */
+import './fixtures/own-home.mjs';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';

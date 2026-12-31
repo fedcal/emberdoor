@@ -22,6 +22,7 @@ import { fileURLToPath } from 'node:url';
 
 import { writesLayer } from '../lib/layer-command.mjs';
 import * as corpus from './fixtures/layer-command-corpus.mjs';
+import { besidesMessageNote } from './message-note.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const GUARD_BASH = path.join(HERE, '..', 'hooks', 'guard-bash.mjs');
@@ -108,7 +109,7 @@ function guard({ root, env, name }, command, tool = 'Bash') {
     child.on('close', (status) => {
       // A folder under the other name of ours beside the one in use is refused as a second folder: the same file is not written.
       if (status === 2) resolve(/emberdoor-config-write|would create a second folder/.test(err) ? 'deny' : `deny by another rule: ${err.split('\n')[0]}`);
-      else if (status === 0) resolve(out.trim() && !OTHER_QUESTION.test(out) ? `ask: ${out.slice(0, 120)}` : 'pass');
+      else if (status === 0) resolve(besidesMessageNote(out).trim() && !OTHER_QUESTION.test(out) ? `ask: ${out.slice(0, 120)}` : 'pass');
       else resolve(`exit ${status}: ${err.slice(0, 200)}`);
     });
     child.stdin.on('error', () => {});

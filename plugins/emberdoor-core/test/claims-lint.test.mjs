@@ -1,4 +1,5 @@
 /** claims-lint (ROADMAP M112, REQ-CONS-FIN-002): a finished work product claims no act that belongs to a profession. */
+import './fixtures/own-home.mjs';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';

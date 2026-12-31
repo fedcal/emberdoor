@@ -1,4 +1,5 @@
 /** claims-bind (ROADMAP M113, REQ-CONS-STRAT-003): a number in a deliverable is tied to a graded claim. */
+import './fixtures/own-home.mjs';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';

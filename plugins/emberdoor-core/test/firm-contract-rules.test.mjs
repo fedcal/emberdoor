@@ -1,4 +1,5 @@
 /** The rules of workpaper.v1, evidence-index.v1 and engagement.v1 hold wherever an artifact is written or validated. */
+import './fixtures/own-home.mjs';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';

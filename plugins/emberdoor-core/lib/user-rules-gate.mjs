@@ -68,7 +68,8 @@ function denyBroken({ root, top }, broken, tool) {
  *        rules file does not stand in the way of its own correction. The other files hold all the same.
  */
 export function applyUserRules(policy, { tool, read, configuration = false }) {
-  const files = rulesFiles(policy.chain, policy.root);
+  const { root } = policy;
+  const files = rulesFiles(policy.chain, root);
   let known = null;
   const call = () => (known ??= listed(read()));
   const judged = [files.filter((f) => f.own), files.filter((f) => !f.own)].map((some) => judgeRules(policy, some, { tool, call, configuration }));
@@ -77,10 +78,10 @@ export function applyUserRules(policy, { tool, read, configuration = false }) {
   return {
     finish() {
       if (unseen) {
-        recordMetric(policy.root, { kind: 'gate_escalated', gate: 'protected-path', tool });
+        recordMetric(root, { kind: 'gate_escalated', gate: 'protected-path', tool });
         decide('PreToolUse', 'ask', `This command writes more files than the gate can list, so nothing shows that it keeps this project's own rules. Confirm that it does.`);
       }
-      for (const n of notes.slice(0, MAX_RECORDED)) recordMetric(policy.root, { kind: 'gate_warned', gate: n.gate, tool, ...n.file });
+      for (const n of notes.slice(0, MAX_RECORDED)) recordMetric(root, { kind: 'gate_warned', gate: n.gate, tool, ...n.file });
       const left = notes.length - MAX_NOTES;
       return [...notes.slice(0, MAX_NOTES).map((n) => n.text), ...(left > 0 ? [`${left} more rule(s) have a note about this call that is not shown here.`] : [])];
     },

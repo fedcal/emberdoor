@@ -1,4 +1,5 @@
 /** brief.v1 (ROADMAP M128, REQ-CONS-MKT-003, and the box "copy is refused its check when no brief exists"). */
+import './fixtures/own-home.mjs';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';

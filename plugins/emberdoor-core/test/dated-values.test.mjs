@@ -1,4 +1,5 @@
 /** dated-values-check (ROADMAP M112 and M114, REQ-CONS-FIN-003): a rate, a limit, a day or an article has a dated source beside it. */
+import './fixtures/own-home.mjs';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';

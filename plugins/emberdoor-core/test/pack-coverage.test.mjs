@@ -1,4 +1,5 @@
 /** A country with no pack is said to be not covered, never passed over (ROADMAP M112, REQ-CONS-FIN-009). */
+import './fixtures/own-home.mjs';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';

@@ -1,4 +1,5 @@
 /** workpaper.v1 (ROADMAP M113, REQ-CONS-FIN-004): prepared work, its files by fingerprint, and who reviewed it. */
+import './fixtures/own-home.mjs';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';

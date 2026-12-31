@@ -158,7 +158,7 @@
     "lib/transcript.mjs": "ef9bcddb3a9bece328d982630a1fbc8f417ccf0159d3b5a67c2828c108803809",
     "lib/tree-change.mjs": "46d522d476d9bcb322d314ffd5b92bb41851db4d6a22f6ae53f17f5ea2c1aae9",
     "lib/usage.mjs": "0f6adb645eff5e857d6be9506a71cac254e8543025f8eec0c4d30aea9a43527d",
-    "lib/user-rules-gate.mjs": "5b733823588cfa124e8ed07cd081c99a0b01bec206b52fcee7e6a7337c6994e6",
+    "lib/user-rules-gate.mjs": "bdc75ebf4eca01daa55257201cd2ccd5725e0b32c67dd95972af22349d19fff3",
     "lib/user-rules.mjs": "05aab555472a7f86c30b8c10350256ae3283a9098ce65ad4f6dd8feffb1b2345",
     "lib/verify-phrase.mjs": "3da3348b9080fdf4ae5172433d87c0d20fe9f795a4ac6390946c61402c326e39",
     "lib/walked-files.mjs": "71d4685989f5aac49c0065d940743d6473034869350e8a00dbcf749d4dff85e5",

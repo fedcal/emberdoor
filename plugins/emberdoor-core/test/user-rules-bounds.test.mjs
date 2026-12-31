@@ -3,6 +3,7 @@
  * command run without end, or be escaped through a link, a nested folder or a broken file. The gate
  * half spawns the real hooks; user-rules.test.mjs holds what a rule does.
  */
+import './fixtures/own-home.mjs';
 import { test, describe, after } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';

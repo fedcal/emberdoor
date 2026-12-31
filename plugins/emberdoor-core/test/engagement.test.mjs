@@ -1,4 +1,5 @@
 /** The engagement record (ROADMAP M110): its shape, its states and the ids. */
+import './fixtures/own-home.mjs';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';

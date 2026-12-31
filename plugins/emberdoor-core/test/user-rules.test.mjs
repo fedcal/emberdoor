@@ -2,6 +2,7 @@
  * M98: a project's own rules, enforced. The gate half spawns the real hooks and reads the wire;
  * the file half and the matcher are tested directly.
  */
+import './fixtures/own-home.mjs';
 import { test, describe, after } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';

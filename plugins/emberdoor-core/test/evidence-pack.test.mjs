@@ -1,4 +1,5 @@
 /** evidence-index.v1 and evidence-pack (ROADMAP M113, REQ-CONS-FIN-006, REQ-CONS-IND-026 and -008). */
+import './fixtures/own-home.mjs';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
