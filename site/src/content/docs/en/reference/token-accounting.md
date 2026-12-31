@@ -120,7 +120,10 @@ emberdoor usage ingest --rebuild <file>...
 ```
 
 It moves the earlier records into a dated folder, deletes nothing, keeps the gate events in place, and refuses,
-changing nothing, when a recorded session is in none of the files.
+changing nothing, when a recorded session or subagent file is not among them. When a recorded reading is held by
+none of the files, for instance one rewritten since, add `--accept-loss` to count only what is there. Wave and
+workflow names are not carried over: they stay in that folder. While it runs, a second one is refused; after a
+killed run `emberdoor tokens` says the totals are incomplete until you run it again.
 
 ## Labels and the cache-read ratio
 

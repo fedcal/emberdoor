@@ -1,6 +1,7 @@
 // #423: a total recorded by the earlier version is put right by the one command the texts name.
 import { after, describe, test } from 'node:test';
 import assert from 'node:assert/strict';
+import crypto from 'node:crypto';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
@@ -34,8 +35,10 @@ const total = (d) => { const t = summarizeUsage(readEvents(d)).total; return [t.
 function oldStore() {
   const d = project();
   const file = path.join(d, 't.jsonl');
-  fs.writeFileSync(file, `${reply('s', 'a', 10, 100)}\n${reply('s', 'b', 5, 50)}\n`);
-  for (const [batch, input, output] of [['aaaa', 10, 100], ['bbbb', 15, 150]]) {
+  const readings = [`${reply('s', 'a', 10, 100)}\n`, `${reply('s', 'a', 10, 100)}\n${reply('s', 'b', 5, 50)}\n`];
+  fs.writeFileSync(file, readings[1]);
+  for (const [at, input, output] of [[0, 10, 100], [1, 15, 150]]) {
+    const batch = crypto.createHash('sha256').update(readings[at]).digest('hex').slice(0, 16);
     recordMetric(d, { kind: 'usage', session: 's', model: 'm', source: 'transcript', batch, input, output });
   }
   recordMetric(d, { kind: 'gate_denied', gate: 'kept' });
@@ -60,7 +63,7 @@ describe('counting again from the start', () => {
     assert.deepEqual(total(d), [15, 150]);
     const aside = fs.readdirSync(metrics(d)).filter((n) => n.startsWith('aside-'));
     assert.equal(aside.length, 1);
-    assert.match(fs.readFileSync(path.join(metrics(d), aside[0], 'events.jsonl'), 'utf8'), /"batch":"aaaa"/);
+    assert.match(fs.readFileSync(path.join(metrics(d), aside[0], 'events.jsonl'), 'utf8'), /"input":10,/);
     assert.ok(readEvents(d).some((e) => e.gate === 'kept'), 'gate events stay');
     assert.doesNotMatch(cli(d, ['tokens']).stdout, /may be too high/);
     assert.equal(cli(d, ['usage', 'ingest', file]).status, 0);
@@ -93,5 +96,54 @@ describe('counting again from the start', () => {
       ingestUsageFile(d, file);
     }
     assert.deepEqual(total(d), [2, 2]);
+  });
+});
+
+describe('what a rebuild refuses, and two at once', () => {
+  const lock = (d) => path.join(metrics(d), 'rebuild.lock');
+
+  test('a recorded subagent file that is not among the files is named and stops it', () => {
+    const d = project();
+    const main = path.join(d, 's.jsonl');
+    const sub = path.join(d, 's', 'subagents', 'agent-a.jsonl');
+    fs.mkdirSync(path.dirname(sub), { recursive: true });
+    fs.writeFileSync(main, `${reply('s', 'a', 10, 100)}\n`);
+    fs.writeFileSync(sub, `${reply('s', 'z', 3, 30)}\n`);
+    ingestUsageFile(d, main);
+    ingestUsageFile(d, sub);
+    const before = total(d);
+    const r = cli(d, ['usage', 'ingest', '--rebuild', main]);
+    assert.equal(r.status, 2);
+    assert.match(r.stderr, /agent-a\.jsonl/);
+    assert.deepEqual(total(d), before);
+    assert.equal(cli(d, ['usage', 'ingest', '--rebuild', main, sub]).status, 0);
+    assert.deepEqual(total(d), before);
+  });
+
+  test('a reading that no file holds stops it unless the loss is accepted', () => {
+    const { d, file } = oldStore();
+    recordMetric(d, { kind: 'usage', session: 's', model: 'm', source: 'transcript', batch: 'dddd', input: 9, output: 9 });
+    const r = cli(d, ['usage', 'ingest', '--rebuild', file]);
+    assert.equal(r.status, 2);
+    assert.match(r.stderr, /none of the files holds.*--accept-loss/);
+    assert.equal(cli(d, ['usage', 'ingest', '--rebuild', '--accept-loss', file]).status, 0);
+    assert.deepEqual(total(d), [15, 150]);
+  });
+
+  test('a second one is refused while the first runs; a lock of a dead process is taken over', () => {
+    const { d, file } = oldStore();
+    fs.writeFileSync(lock(d), `${process.pid}\n`);
+    for (const args of [['usage', 'ingest', '--rebuild', file], ['usage', 'ingest', file]]) {
+      const r = cli(d, args);
+      assert.equal(r.status, 2, args.join(' '));
+      assert.match(r.stderr, new RegExp(`process ${process.pid}`));
+    }
+    assert.match(cli(d, ['tokens']).stdout, /incomplete/);
+    const dead = spawnSync('node', ['-e', '']).pid;
+    fs.writeFileSync(lock(d), `${dead}\n`);
+    assert.match(cli(d, ['tokens']).stdout, /incomplete/);
+    assert.equal(cli(d, ['usage', 'ingest', '--rebuild', file]).status, 0);
+    assert.ok(!fs.existsSync(lock(d)));
+    assert.doesNotMatch(cli(d, ['tokens']).stdout, /incomplete/);
   });
 });

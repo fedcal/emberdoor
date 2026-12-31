@@ -13,7 +13,8 @@ lockstep: one release number, one tag `vX.Y.Z`.
   was rewritten or compacted, added its earlier replies a second time. **Token totals recorded before this release may
   be too high.** To count again from the start, run `emberdoor usage ingest --rebuild <file>...` with every
   transcript or export of the sessions recorded. It moves the earlier records into a dated folder, deletes nothing,
-  and refuses when a recorded session is in none of the files.
+  and refuses when a recorded session or subagent file is not among them; `--accept-loss` goes on past a reading
+  that no file holds. Wave and workflow names are not carried over: they stay in that folder.
 
 ## [0.3.9] — 2026-12-31
 

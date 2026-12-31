@@ -123,7 +123,11 @@ emberdoor usage ingest --rebuild <file>...
 ```
 
 Sposta le registrazioni precedenti in una cartella con la data, non cancella nulla, lascia al loro posto gli eventi
-dei gate e rifiuta, senza cambiare nulla, quando una sessione registrata non è in nessuno dei file.
+dei gate e rifiuta, senza cambiare nulla, quando una sessione o un file di subagente registrato non è tra questi. Quando una lettura
+registrata non è contenuta in nessun file, per esempio in uno riscritto nel frattempo, aggiungi `--accept-loss` per
+contare solo ciò che c'è. I nomi di ondata e di flusso non vengono riportati: restano in quella cartella. Mentre è
+in corso un secondo comando viene rifiutato; dopo un'interruzione `emberdoor tokens` dice che i totali sono
+incompleti finché non lo esegui di nuovo.
 
 ## Etichette e rapporto di cache-read
 
