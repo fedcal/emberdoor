@@ -13,6 +13,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 
+import { json, oneLine, runCheck, unread } from '../lib/check-frame.mjs';
 import { stateBase } from '../lib/state-folders.mjs';
 
 const SKIP = new Set(['node_modules', 'vendor', 'dist', 'build', 'target', 'coverage', 'test', 'tests', 'fixtures']);
@@ -21,10 +22,7 @@ const MAX_FILES = 20_000;
 /** A key that names a region, and its value. `location` means a place only in Terraform and Bicep. */
 const REGION = /^\s*(?:-\s*)?["']?(?:[a-z0-9]{1,30}[_-]){0,5}regions?["']?\s*[:=]\s*(.+)$/i;
 const LOCATION = /^\s*(?:param\s+)?(?:location|region)\b[^=:]*[:=]\s*(.+)$/i;
-const oneLine = (s) => String(s).replace(/[\p{Cc}\p{Cf}\u2028\u2029]+/gu, ' ').slice(0, 200);
-const unread = (s) => { console.error(`could not measure: ${oneLine(s)}`); return 2; };
 const same = (s) => String(s).trim().toLowerCase().replace(/\s+/g, '');
-const json = (file) => JSON.parse(fs.readFileSync(file, 'utf8').replace(/^\uFEFF/, ''));
 
 function files(dir, out = []) {
   for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
@@ -87,4 +85,4 @@ function main(argv) {
   return 0;
 }
 
-try { process.exitCode = main(process.argv.slice(2)); } catch (e) { process.exitCode = unread(e.code ? `a file cannot be read (${e.code})` : e instanceof SyntaxError ? 'a file is not JSON' : e.message); }
+runCheck(main);

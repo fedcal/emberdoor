@@ -16,16 +16,13 @@
 import fs from 'node:fs';
 import path from 'node:path';
 
+import { json, oneLine, runCheck, text, unread } from '../lib/check-frame.mjs';
 import { runGit } from '../lib/safe-git.mjs';
 
 const CHOICES = ['keep', 'rehost', 'replatform', 'refactor', 'rearchitect', 'replace', 'retire'];
 const LARGE = ['rearchitect', 'replace'];
 const MANIFEST = /^(package\.json|pyproject\.toml|requirements\.txt|setup\.py|go\.mod|Cargo\.toml|pom\.xml|build\.gradle(\.kts)?|Gemfile|composer\.json|mix\.exs|CMakeLists\.txt|Makefile|pubspec\.yaml|Package\.swift|.+\.(csproj|vbproj|fsproj|sln))$/;
 const SHA = /^[0-9a-f]{7,64}$/;
-const oneLine = (s) => String(s).replace(/[\p{Cc}\p{Cf}\u2028\u2029]+/gu, ' ').slice(0, 200);
-const json = (file) => JSON.parse(fs.readFileSync(file, 'utf8').replace(/^\uFEFF/, ''));
-const text = (v) => typeof v === 'string' && v.trim() !== '';
-const unread = (s) => { console.error(`could not measure: ${oneLine(s)}`); return 2; };
 const answer = (found, clean) => { for (const f of found.length ? found : [clean]) console.log(oneLine(f)); return found.length ? 1 : 0; };
 
 /** Does the evidence point at something? A file inside the application, or a command with what it printed. */
@@ -92,4 +89,4 @@ function main([verb, file, flag, other, ...rest]) {
   return verb === 'assessment' ? assessment(file, path.resolve(other)) : baseline(file, other);
 }
 
-try { process.exitCode = main(process.argv.slice(2)); } catch (e) { process.exitCode = unread(e instanceof SyntaxError ? 'a file is not JSON' : e.syscall && e.path ? `a file cannot be read (${e.code})` : 'git could not answer here'); }
+runCheck(main, { other: 'git could not answer here' });

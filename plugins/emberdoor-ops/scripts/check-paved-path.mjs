@@ -12,10 +12,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 
-const oneLine = (s) => String(s).replace(/[\p{Cc}\p{Cf}\u2028\u2029]+/gu, ' ').slice(0, 220);
-const unread = (s) => { console.error(`could not measure: ${oneLine(s)}`); return 2; };
-const text = (v) => typeof v === 'string' && v.trim() !== '';
-const json = (file) => JSON.parse(fs.readFileSync(file, 'utf8').replace(/^\uFEFF/, ''));
+import { json, oneLine, runCheck, text, unread } from '../lib/check-frame.mjs';
 
 /** Lines that only one side has, counted with repeats. A line that only moved is not counted. */
 function changedLines(a, b) {
@@ -68,4 +65,4 @@ function main(argv) {
   return 0;
 }
 
-try { process.exitCode = main(process.argv.slice(2)); } catch (e) { process.exitCode = unread(e.code ? `a file cannot be read (${e.code})` : e instanceof SyntaxError ? 'a file is not JSON' : e.message); }
+runCheck(main);

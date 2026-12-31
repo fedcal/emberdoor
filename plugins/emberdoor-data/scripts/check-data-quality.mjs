@@ -12,11 +12,9 @@
 import fs from 'node:fs';
 import path from 'node:path';
 
+import { isObject, oneLine, runCheck, unread } from '../lib/check-frame.mjs';
 import { parseCsv } from '../lib/csv.mjs';
 
-const isObject = (v) => v !== null && typeof v === 'object' && !Array.isArray(v);
-const oneLine = (s) => String(s).replace(/[\p{Cc}\p{Cf}\u2028\u2029]+/gu, ' ').slice(0, 200);
-const unread = (list) => { for (const s of list) console.error(`could not measure: ${oneLine(s)}`); return 2; };
 const empty = (v) => v === undefined || v === null || v === '';
 const number = (v) => (typeof v === 'number' ? v : /^-?\d+(\.\d+)?$/.test(String(v)) ? Number(v) : NaN);
 
@@ -59,4 +57,4 @@ function main(argv) {
   return 0;
 }
 
-try { process.exitCode = main(process.argv.slice(2)); } catch (e) { process.exitCode = unread([e.code ? `a file cannot be read (${e.code})` : e instanceof SyntaxError ? 'a file is not JSON' : e.message]); }
+runCheck(main);

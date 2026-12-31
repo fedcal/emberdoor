@@ -9,13 +9,11 @@
  * Only loads that ended well count for the age. Exit 0: each product is in time and adds up. 1: one is late, or its rows do
  * not add up. 2: could not measure: a product has no load, or a time has no zone.
  */
-import fs from 'node:fs';
+import { json, oneLine, runCheck } from '../lib/check-frame.mjs';
 
 const ZONED = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(:\d{2}(\.\d+)?)?(Z|[+-]\d{2}:\d{2})$/;
-const oneLine = (s) => String(s).replace(/[\p{Cc}\p{Cf}\u2028\u2029]+/gu, ' ').slice(0, 200);
 const time = (v) => (typeof v === 'string' && ZONED.test(v) ? Date.parse(v) : NaN);
 const count = (v) => Number.isInteger(v) && v >= 0;
-const json = (file) => JSON.parse(fs.readFileSync(file, 'utf8').replace(/^\uFEFF/, ''));
 
 function judge(product, loads, now) {
   const mine = loads.filter((l) => l?.product === product.id && l.ok === true);
@@ -50,4 +48,4 @@ function main(argv) {
   return 0;
 }
 
-try { process.exitCode = main(process.argv.slice(2)); } catch (e) { console.error(`could not measure: ${e.code ? `a file cannot be read (${e.code})` : 'a file is not JSON'}`); process.exitCode = 2; }
+runCheck(main);

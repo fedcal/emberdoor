@@ -15,9 +15,7 @@ import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 
-const oneLine = (s) => String(s).replace(/[\p{Cc}\p{Cf}\u2028\u2029]+/gu, ' ').slice(0, 200);
-const unread = (list) => { for (const s of list) console.error(`could not measure: ${oneLine(s)}`); return 2; };
-const isObject = (v) => v !== null && typeof v === 'object' && !Array.isArray(v);
+import { isObject, oneLine, runCheck, unread } from '../lib/check-frame.mjs';
 
 function shape(doc) {
   if (!isObject(doc)) return ['the file is not an object'];
@@ -49,4 +47,4 @@ function main([file, ...rest]) {
   return 0;
 }
 
-try { process.exitCode = main(process.argv.slice(2)); } catch (e) { process.exitCode = unread([e.code ? `the file cannot be read (${e.code})` : 'the file is not JSON']); }
+runCheck(main, { unreadable: 'the file cannot be read', notJson: 'the file is not JSON' });

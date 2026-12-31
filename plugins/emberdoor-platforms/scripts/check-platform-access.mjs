@@ -14,11 +14,10 @@
  */
 import fs from 'node:fs';
 
+import { oneLine, runCheck, unread } from '../lib/check-frame.mjs';
 import { parseCsv } from '../lib/csv.mjs';
 
 const DAY = 86_400_000;
-const oneLine = (s) => String(s).replace(/[\p{Cc}\p{Cf}\u2028\u2029]+/gu, ' ').slice(0, 200);
-const unread = (list) => { for (const s of list) console.error(`could not measure: ${oneLine(s)}`); return 2; };
 const day = (v) => { const m = /^\d{4}-\d{2}-\d{2}/.exec(String(v ?? '')); const t = m ? Date.parse(`${m[0]}T00:00:00Z`) : NaN; return !Number.isNaN(t) && new Date(t).toISOString().startsWith(m[0]) ? t : NaN; };
 const same = (s) => String(s).trim().toLowerCase();
 const texts = (v) => Array.isArray(v) && v.length > 0 && v.every((x) => typeof x === 'string' && x.trim());
@@ -84,4 +83,4 @@ function main(argv) {
   return 0;
 }
 
-try { process.exitCode = main(process.argv.slice(2)); } catch (e) { process.exitCode = unread([e.code ? `a file cannot be read (${e.code})` : e instanceof SyntaxError ? 'the policy is not JSON' : e.message]); }
+runCheck(main, { notJson: 'the policy is not JSON' });

@@ -13,12 +13,11 @@
 import fs from 'node:fs';
 import path from 'node:path';
 
+import { oneLine, runCheck, unread } from '../lib/check-frame.mjs';
 import { stateBase } from '../lib/state-folders.mjs';
 
 const USAGE = 'usage: plan-platform-release.mjs --release <name> [--out <plan.json>] [--root <project>]';
 const RUNS = ['extension-code', 'integration'];
-const oneLine = (s) => String(s).replace(/[\p{Cc}\p{Cf}\u2028\u2029]+/gu, ' ').slice(0, 300);
-const unread = (s) => { console.error(`could not measure: ${oneLine(s)}`); return 2; };
 
 function rowsOf(root, id) {
   const file = path.join(stateBase(root), 'registers', `${id}.json`);
@@ -65,4 +64,4 @@ function main(argv) {
   return 0;
 }
 
-try { process.exitCode = main(process.argv.slice(2)); } catch (e) { process.exitCode = unread(e.code ? `a file cannot be read or written (${e.code})` : e instanceof SyntaxError ? 'a register is not JSON' : e.message); }
+runCheck(main, { unreadable: 'a file cannot be read or written', notJson: 'a register is not JSON' });

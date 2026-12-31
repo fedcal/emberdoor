@@ -20,6 +20,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 
+import { oneLine } from '../lib/check-frame.mjs';
 import { parseCsv } from '../lib/csv.mjs';
 import { runGit } from '../lib/safe-git.mjs';
 import { stateBase } from '../lib/state-folders.mjs';
@@ -42,7 +43,6 @@ const COUNTED = /^\s?(?:\u20ac|\$|\u00a3|%|(?:eur|euro|usd|gbp|chf|visits?|visit
 const RUN = /(?<![\p{L}\p{N}])[+(]{0,2}\d(?:(?![.,] )[ \u00a0().,/-]{0,3}\d){6,24}(?![\p{L}\p{N}])/gu;
 const AMOUNT = /^\d{1,3}(?:[.,]\d{3})+(?:[.,]\d{1,2})?$/;
 const QUOTED = /["\u201c\u201e\u00ab]([^"\u201c\u201d\u00ab\u00bb]{2,600})["\u201d\u201c\u00bb]|(?<![\p{L}\p{N}])['\u2018]((?:[^'\u2018\u2019\n]|['\u2019](?=\p{L})){2,600})['\u2019](?!\p{L})/gu;
-const oneLine = (s) => String(s).replace(/[\p{Cc}\p{Cf}\u2028\u2029]+/gu, ' ').slice(0, 200);
 const words = (s) => String(s).toLowerCase().normalize('NFKC').match(/[\p{L}\p{N}]+/gu) ?? [];
 
 function parse(argv) {

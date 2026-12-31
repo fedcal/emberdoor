@@ -51,7 +51,8 @@ test('an old report, no policy and a setting the report leaves out are not measu
 });
 
 test('it starts no program and opens no connection', () => {
-  const source = fs.readFileSync(new URL('../scripts/check-workstation.mjs', import.meta.url), 'utf8');
-  assert.deepEqual([...source.matchAll(/^import .* from '(.*)';$/gm)].map((m) => m[1]), ['node:fs']);
-  assert.doesNotMatch(source, /fetch\(|import\(|require\(/);
+  const [script, frame] = ['../scripts/check-workstation.mjs', '../lib/check-frame.mjs'].map((f) => fs.readFileSync(new URL(f, import.meta.url), 'utf8'));
+  const loads = (source) => [...source.matchAll(/^import .* from '(.*)';$/gm)].map((m) => m[1]);
+  assert.deepEqual([loads(script), loads(frame)], [['../lib/check-frame.mjs'], ['node:fs']]);
+  for (const source of [script, frame]) assert.doesNotMatch(source, /fetch\(|import\(|require\(/);
 });

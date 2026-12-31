@@ -16,17 +16,13 @@
 import fs from 'node:fs';
 import path from 'node:path';
 
+import { day, json, oneLine, runCheck, text, unread } from '../lib/check-frame.mjs';
 import { stateBase } from '../lib/state-folders.mjs';
 
 const DAY = 86_400_000;
 const KINDS = ['prepare', 'cutover', 'verify', 'rollback', 'data-reconcile'];
 const ZONED = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(:\d{2}(\.\d+)?)?(Z|[+-]\d{2}:\d{2})$/;
-const oneLine = (s) => String(s).replace(/[\p{Cc}\p{Cf}\u2028\u2029]+/gu, ' ').slice(0, 220);
-const unread = (s) => { console.error(`could not measure: ${oneLine(s)}`); return 2; };
-const text = (v) => typeof v === 'string' && v.trim() !== '';
-const json = (file) => JSON.parse(fs.readFileSync(file, 'utf8').replace(/^\uFEFF/, ''));
 const time = (v) => (ZONED.test(v ?? '') ? Date.parse(v) : NaN);
-const day = (v) => { const t = /^\d{4}-\d{2}-\d{2}$/.test(v ?? '') ? Date.parse(`${v}T00:00:00Z`) : NaN; return !Number.isNaN(t) && new Date(t).toISOString().startsWith(v) ? t : NaN; };
 
 function planned(w, on) {
   const has = (kind) => w.steps.some((s) => s.kind === kind);
@@ -87,4 +83,4 @@ function main([file, ...more]) {
   return 0;
 }
 
-try { process.exitCode = main(process.argv.slice(2)); } catch (e) { process.exitCode = unread(e.code ? `a file cannot be read (${e.code})` : e instanceof SyntaxError ? 'a file is not JSON' : e.message); }
+runCheck(main);

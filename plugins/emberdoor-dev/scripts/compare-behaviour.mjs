@@ -23,12 +23,10 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { isDeepStrictEqual } from 'node:util';
 
+import { isObject, oneLine, runCheck, text, unread } from '../lib/check-frame.mjs';
+
 const LIMIT_MS = 60_000;
 const NOT_A_PERSON = /^((the|our|il|la|un|an?) )?(claude|chatgpt|gpt|codex|gemini|copilot|cursor|emberdoor|ai|llm|agent|agente|assistant|assistente|bot|model|team|user|utente|owner|somebody|someone|nobody|none|tbd|n\/a)\b/i;
-const oneLine = (s) => String(s).replace(/[\p{Cc}\p{Cf}\u2028\u2029]+/gu, ' ').slice(0, 200);
-const unread = (list) => { for (const s of list) console.error(`could not measure: ${oneLine(s)}`); return 2; };
-const text = (v) => typeof v === 'string' && v.trim() !== '';
-const isObject = (v) => v !== null && typeof v === 'object' && !Array.isArray(v);
 const command = (v) => v === null || v === undefined || (Array.isArray(v) && v.length > 0 && v.every(text));
 const realDay = (v) => /^\d{4}-\d{2}-\d{2}$/.test(v ?? '') && !Number.isNaN(Date.parse(v)) && new Date(v).toISOString().startsWith(v);
 const person = (v) => text(v) && /\p{L}{2}/u.test(v) && !NOT_A_PERSON.test(v.trim());
@@ -151,4 +149,4 @@ function main([file, flag, on = new Date().toISOString().slice(0, 10), ...rest])
   return count('different') + count('missing') ? 1 : 0;
 }
 
-try { process.exitCode = main(process.argv.slice(2)); } catch (e) { process.exitCode = unread([e.code ? `a file or folder cannot be read (${e.code})` : e instanceof SyntaxError ? 'the file is not JSON' : e.message]); }
+runCheck(main, { unreadable: 'a file or folder cannot be read', notJson: 'the file is not JSON' });

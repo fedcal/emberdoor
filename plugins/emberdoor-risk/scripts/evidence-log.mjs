@@ -16,14 +16,14 @@ import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 
+import { oneLine, runCheck, unread } from '../lib/check-frame.mjs';
+
 const LOG = 'evidence-log.jsonl';
 const FIELDS = ['seq', 'time', 'collector', 'source', 'path', 'sha256', 'previous'];
 const START = '0'.repeat(64);
 const USAGE = `usage: evidence-log.mjs add <case folder> <file> --collector "<person>" --source "<where it came from>" [--last <fingerprint>]
        evidence-log.mjs check <case folder> --last <fingerprint>`;
 const hash = (data) => crypto.createHash('sha256').update(data).digest('hex');
-const oneLine = (s) => String(s).replace(/[\p{Cc}\p{Cf}\u2028\u2029]+/gu, ' ').slice(0, 200);
-const unread = (s) => { console.error(`could not measure: ${oneLine(s)}`); return 2; };
 
 /** The file inside the case folder, links resolved, or the reason why it cannot be used. */
 function locate(folder, rel) {
@@ -97,4 +97,4 @@ function main([verb, folder, ...rest]) {
   return add(folder, file, { collector, source, last });
 }
 
-try { process.exitCode = main(process.argv.slice(2)); } catch (e) { process.exitCode = unread(e.code ? `the case folder or its log cannot be read (${e.code})` : e.message); }
+runCheck(main, { unreadable: 'the case folder or its log cannot be read' });
