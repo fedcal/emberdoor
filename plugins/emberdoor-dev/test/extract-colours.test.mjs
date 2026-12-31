@@ -179,7 +179,7 @@ a:not(#beef), #cafe:hover { grid-area: tan; font-family: Tan; --empty: ; }
     assert.ok(run({ 'a.js': "const G = 'linear-gradient(red, blue)';\nf(G);\n" }).colour('#0000ff'), 'in a program too');
   });
   test('a string that cannot be decided is named, and is no colour', () => {
-    for (const text of ['{"x":"1px solid blue"}', '{"label":"The red button"}', '{"primaryLabel":"The red button"}', '{"theme":{"animation":"red 2s"}}', '{"css":"a{color:red}"}', '{"note":"see #1234"}', '{"x":"red/blue"}', '{"#abc":"x"}', '{"border":"1px solid color-mix(in srgb, #fff, #000)"}']) {
+    for (const text of ['{"x":"1px solid blue"}', '{"label":"The red button"}', '{"label":"No red: it alarms"}', '{"primaryLabel":"The red button"}', '{"theme":{"animation":"red 2s"}}', '{"css":"a{color:red}"}', '{"note":"see #1234"}', '{"x":"red/blue"}', '{"#abc":"x"}', '{"border":"1px solid color-mix(in srgb, #fff, #000)"}']) {
       const r = run({ 'x.json': text, 'b.css': 'a{color:#111}' });
       assert.equal(r.code, 2, `${text}: ${r.all}`);
       assert.match(r.all, /NOT READ .*x\.json:1/, text);
@@ -267,6 +267,16 @@ describe('what it cannot read is named, with exit 2', () => {
     assert.equal(r.code, 0, r.all);
     assert.equal(r.colour('#ee2222').uses.length, 2);
   });
+});
+test('a second run does not read the report of the first', () => {
+  const root = fs.mkdtempSync(path.join(tmp, 'again-'));
+  fs.writeFileSync(path.join(root, 'a.css'), 'a{color:#123456}');
+  const go = () => spawnSync(process.execPath, [SCRIPT, '.', '--json', 'colours.json'], { cwd: root, encoding: 'utf8' });
+  go();
+  const r = go();
+  assert.equal(r.status, 0, r.stdout + r.stderr);
+  assert.match(r.stdout, /#123456 {2}1 use/);
+  assert.match(r.stdout, /Left out: 1 report of this check/);
 });
 test('vendored files are left out and counted', () => {
   const r = run({ 'node_modules/x/a.css': 'a{color:#123456}', 'a.css': 'a{color:#111111}' });

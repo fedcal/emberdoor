@@ -214,7 +214,7 @@ function fromText(value, from, name, says, at, note) {
   const computed = COMPUTED.exec(rest);
   if (computed) doubt('computed colour or another colour space', computed.index, value.slice(0, 50));
   for (const m of rest.matchAll(/(?<![\w/&#?=-])#[0-9a-f]{3,4}(?![\w-])/gi)) doubt('code that may be a colour', m.index, m[0]);
-  for (const m of rest.matchAll(/(?<![\w$@.-])[a-z]{3,}(?![\w(-]|["']?\s*:)/gi)) if (named(m[0])) doubt('word that is also a colour name', m.index, m[0]);
+  for (const m of rest.matchAll(/(?<![\w$@.-])[a-z]{3,}(?![\w(-])/gi)) if (named(m[0])) doubt('word that is also a colour name', m.index, m[0]);
 }
 
 function fromScript(text, at, note) {
@@ -280,10 +280,11 @@ function readerOf(file) {
 }
 
 /** Everything the folder says about colour. */
-export function extract(root, { exclude = [] } = {}) {
+export function extract(root, { exclude = [], json = '' } = {}) {
   const drop = exclude.map(pathMatcher);
   const colours = new Map(); const names = new Map(); const references = []; const unread = new Map(); const left = {}; const classes = []; const parts = new Map(); const system = [];
   const project = projectFolders(root);
+  const own = json ? path.relative(root, path.resolve(json)).split(path.sep).join('/') : null; // written by the last run
   const { files, closed } = listFiles(root);
   const say = (what, where, text) => unread.set(what, [...(unread.get(what) ?? []), text ? `${text} at ${where}` : where]);
   closed.forEach((dir) => say('folder that could not be opened', dir));
@@ -293,7 +294,7 @@ export function extract(root, { exclude = [] } = {}) {
     const ext = path.extname(file).toLowerCase();
     const reader = readerOf(file);
     if (project.excluded(file)) continue;
-    const skip = leftOut(file, { drop });
+    const skip = file === own ? 'report of this check' : leftOut(file, { drop });
     if (skip) { left[skip] = (left[skip] ?? 0) + 1; continue; }
     const full = path.join(root, file);
     let text;
