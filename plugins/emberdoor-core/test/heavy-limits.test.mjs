@@ -58,7 +58,7 @@ describe('scripts/heavy.sh, the limits', { skip }, () => {
     const r = q.run('sh', '-c', STUBBORN, 'stubborn', q.home);
     assert.equal(r.status, 124, r.stderr);
     assert.match(r.stderr, /stopped after \d+ s.*limit of 5 s/);
-    assert.match(r.stderr, /command: sh -c/);
+    assert.match(r.stderr, /command: sh -c …/);
     assert.match(r.stderr, /HEAVY_LIMIT=<seconds>/);
     assert.equal(q.pids().length, 3);
     await q.none();
@@ -184,6 +184,45 @@ describe('scripts/heavy.sh, the limits', { skip }, () => {
     q.free();
   });
 
+  // A shell whose command is ended goes on to the next one, unless it is stopped before it can notice.
+  const SHELLS = ['sh', 'bash', '/bin/bash', 'zsh', 'dash'].filter((s) => spawnSync(s, ['-c', ':'], { timeout: 20_000 }).status === 0);
+  for (const [why, code] of [['limit', 124], ['SIGTERM', 143]]) {
+    test(`the next step of a script never runs after the stop (${why})`, async () => {
+      const each = 6;
+      const q = limits({ HEAVY_PLACES: String(SHELLS.length * each), HEAVY_LIMIT: why === 'limit' ? '3' : '0' });
+      const runs = SHELLS.flatMap((shell) => Array.from({ length: each }, (_, i) => {
+        const id = `${shell.replaceAll('/', '_')}-${i}`;
+        const text = `echo $$ >>"$1/pids"; echo >"$1/on-${id}"; sleep 116; echo "${id}" >>"$1/next"; sleep 116`;
+        if (i % 2) { fs.writeFileSync(q.at(`${id}.sh`), text); return { id, ...q.start([shell, q.at(`${id}.sh`), q.home]) }; }
+        return { id, ...q.start([shell, '-c', text, 'steps', q.home]) };
+      }));
+      if (why !== 'limit') {
+        await until('all of them run', () => runs.every((r) => fs.existsSync(q.at(`on-${r.id}`))));
+        for (const r of runs) process.kill(r.pid, why);
+      }
+      assert.deepEqual([...new Set(await Promise.all(runs.map((r) => r.done)))], [code]);
+      assert.equal(fs.existsSync(q.at('next')) ? fs.readFileSync(q.at('next'), 'utf8') : '', '');
+      await q.none();
+    });
+  }
+
+  test('a command that ends with 255 was not killed: what it leaves running stays', async () => {
+    const q = limits();
+    const r = q.run('sh', '-c', 'sleep 120 >/dev/null 2>&1 & echo $! >"$1/pids"; exit 255', 'leaves', q.home);
+    assert.equal(r.status, 255);
+    assert.match(r.stderr, /left these processes running/);
+    assert.ok(lives(q.pids()[0]));
+    process.kill(q.pids()[0], 'SIGKILL');
+  });
+
+  test('HEAVY_KEEP also outlives a terminal that closes', async () => {
+    const q = limits({ HEAVY_KEEP: '1' });
+    const a = q.start(['sh', '-c', 'echo >"$1/ready"; sleep 3; exit 5', 'kept', q.home]);
+    await until('it runs', () => fs.existsSync(q.at('ready')));
+    process.kill(a.pid, 'SIGHUP');
+    assert.equal(await a.done, 5);
+  });
+
   test('where the processes cannot be listed, the group of the command still ends at the limit', async () => {
     const q = limits({ HEAVY_LIMIT: '3' });
     fs.mkdirSync(q.at('bin'));
@@ -229,6 +268,26 @@ describe('scripts/heavy.sh, the limits', { skip }, () => {
   });
 });
 
+describe('scripts/heavy.sh, what it says about a command', { skip }, () => {
+  test('the program and the script are named, and no argument is printed or written down', async () => {
+    const q = limits({ HEAVY_STUCK: '2', HEAVY_LIMIT: '9' });
+    const script = q.at('job.sh');
+    fs.writeFileSync(script, 'sleep 299; :\n');
+    const args = ['sh', script, '--token=FAKE-SECRET-1', '-H', 'Authorization: Bearer FAKE-SECRET-2', 'https://u:FAKE-SECRET-3@x.invalid'];
+    const a = q.start(args);
+    let seen = '';
+    await until('it is marked', () => { seen += q.run('--status').stdout; return /perhaps stuck/.test(seen); });
+    const b = q.start(args, { HEAVY_WAIT: '2' });
+    await until('the other waits', () => q.tickets().length === 1);
+    seen += q.run('--status').stdout + fs.readFileSync(q.at('heavy-line', q.tickets()[0]), 'utf8');
+    assert.equal(await b.done, 75);
+    assert.equal(await a.done, 124);
+    const all = seen + a.said + b.said;
+    assert.doesNotMatch(all, /FAKE-SECRET|Authorization|x\.invalid/);
+    for (const text of [seen, a.said, b.said]) assert.match(text, /sh job\.sh …/);
+  });
+});
+
 describe('scripts/heavy.sh, the input of the command', { skip }, () => {
   const COUNT = ['sh', '-c', 'cat | wc -c | tr -d " "'];
   const with_ = (stdio, more = {}) => {
@@ -244,10 +303,33 @@ describe('scripts/heavy.sh, the input of the command', { skip }, () => {
     });
   };
 
-  test('an input left open is not passed on: the command does not wait for it, and it is said', async () => {
+  test('an open input that says nothing is refused before anything runs: it is never taken for an empty one', async () => {
     const r = await with_('pipe');
-    assert.deepEqual([r.code, r.out], [0, '0\n']);
-    assert.match(r.err, /HEAVY_STDIN=1/);
+    assert.deepEqual([r.code, r.out], [64, '']);
+    assert.match(r.err, /not started.*< \/dev\/null.*HEAVY_STDIN=1/s);
+    r.q.free();
+  });
+
+  // The exit code of what comes in through the input: 7 is right, 0 means that nothing ran.
+  const FORMS = {
+    'a here-document': '"$1" "$2" "$1" <<X\nexit 7\nX',
+    'a here-string': '"$1" "$2" "$1" <<<"exit 7"',
+    'a pipe': 'printf "exit 7" | "$1" "$2" "$1"',
+    'a pipe that takes its time': '{ sleep 1; echo "exit 7"; } | "$1" "$2" "$1"',
+  };
+  for (const [name, line] of Object.entries(FORMS)) {
+    test(`${name} reaches the command`, () => {
+      const q = limits({ HEAVY_LIMIT: '20' });
+      const r = spawnSync(BASH, ['-c', line, 'caller', BASH, SCRIPT], { env: q.env, stdio: 'ignore', timeout: 30_000, killSignal: 'SIGKILL' });
+      assert.equal(r.status, 7);
+    });
+  }
+
+  test('no input at all, and an empty one that has ended, start the command', () => {
+    const q = limits({ HEAVY_LIMIT: '20' });
+    for (const line of ['"$1" "$2" sh -c "cat; exit 7" <&-', ': | "$1" "$2" sh -c "cat; exit 7"']) {
+      assert.equal(spawnSync(BASH, ['-c', line, 'caller', BASH, SCRIPT], { env: q.env, stdio: 'ignore', timeout: 30_000, killSignal: 'SIGKILL' }).status, 7, line);
+    }
   });
 
   test('HEAVY_STDIN=1 passes it, and a file is always passed', async () => {
@@ -274,6 +356,13 @@ describe('scripts/heavy.sh --status', { skip }, () => {
     await a.done;
   });
 
+  test('a command whose work is done by short-lived children is not', async () => {
+    const q = limits({ HEAVY_STUCK: '4' });
+    const a = q.start(['sh', '-c', 'i=0; while [ $i -lt 30 ]; do "$1" -e "const e = Date.now() + 250; while (Date.now() < e);"; i=$((i+1)); done', 'short', process.execPath]);
+    assert.equal(await a.done, 0);
+    assert.doesNotMatch(a.said, /perhaps stuck/);
+  });
+
   test('a command that works is not', async () => {
     // The locale of the maintainer's Mac, where a decimal point is not one.
     const q = limits({ HEAVY_STUCK: '5', LC_ALL: 'it_IT.UTF-8' });
@@ -283,5 +372,46 @@ describe('scripts/heavy.sh --status', { skip }, () => {
     assert.match(stdout, new RegExp(`place 1: pid ${a.pid} `));
     assert.doesNotMatch(stdout, /perhaps stuck/);
     assert.equal(await a.done, 0);
+  });
+});
+
+/** A terminal, by way of Python: Node has none of its own. */
+const PTY = `
+import os, pty, select, sys, time
+answer, marker, argv = sys.argv[1].encode().decode('unicode_escape').encode(), sys.argv[2].encode(), sys.argv[3:]
+pid, fd = pty.fork()
+if pid == 0: os.execvp(argv[0], argv)
+out, sent, end = b'', False, time.time() + 25
+while time.time() < end:
+    if select.select([fd], [], [], 0.2)[0]:
+        try: d = os.read(fd, 4096)
+        except OSError: break
+        if not d: break
+        out += d
+    if marker in out and not sent: os.write(fd, answer); sent = True
+else: os.kill(pid, 9)
+print(os.waitstatus_to_exitcode(os.waitpid(pid, 0)[1])); print(out.decode(errors='replace'))
+`;
+const noPython = skip || (spawnSync('python3', ['-c', 'import pty, os; os.waitstatus_to_exitcode'], { timeout: 20_000 }).status !== 0 && 'python3 3.9 or newer is needed for a terminal');
+
+describe('scripts/heavy.sh at a terminal', { skip: noPython }, () => {
+  const at = (answer, marker, ...command) => {
+    const q = limits({ HEAVY_LIMIT: '12' });
+    const r = spawnSync('python3', ['-c', PTY, answer, marker, BASH, SCRIPT, ...command, q.home], { env: q.env, encoding: 'utf8', timeout: 40_000, killSignal: 'SIGKILL', stdio: ['ignore', 'pipe', 'pipe'] });
+    return { q, code: Number(r.stdout.split('\n')[0]), out: r.stdout + r.stderr };
+  };
+
+  test('a question asked on the terminal can be answered, from the input and from /dev/tty', () => {
+    for (const from of ['', '</dev/tty']) {
+      const r = at('hi\\n', 'Password:', 'sh', '-c', `printf "Password:"; read x ${from}; [ "$x" = hi ] && exit 5`, 'asks');
+      assert.equal(r.code, 5, r.out);
+    }
+  });
+
+  test('Ctrl-C ends the command', async () => {
+    const r = at('\\x03', 'started', 'sh', '-c', 'echo $$ >>"$1/pids"; echo started; sleep 116; echo >"$1/next"', 'steps');
+    assert.equal(r.code, 130, r.out);
+    await r.q.none();
+    assert.ok(!fs.existsSync(r.q.at('next')));
   });
 });

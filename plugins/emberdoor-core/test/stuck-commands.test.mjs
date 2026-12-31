@@ -6,7 +6,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { spawn, spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
-import { judge, parseTable, secondsOf } from '../../../scripts/stuck-commands.mjs';
+import { judge, nameOf, parseTable, secondsOf } from '../../../scripts/stuck-commands.mjs';
 
 const SCRIPT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..', '..', 'scripts', 'stuck-commands.mjs');
 const skip = process.platform === 'win32' && 'it reads the processes of macOS and Linux';
@@ -59,14 +59,55 @@ describe('what one look says', () => {
   });
 
   test('what waits by trade or in line is left out, and a loop around sleep has an hour', () => {
-    const quiet = (list, now) => look(list, { before: look(list).after, now });
+    const quiet = (list, now) => { let r = look(list); for (let t = 10_600; t < now + 600; t += 600) r = look(list, { before: r.after, now: Math.min(t, now) }); return r; };
     const list = [SHELL, [20, 10, 9000, 1, 'claude'], [21, 20, 9000, 1, 'node /x/mcp/server.mjs'], [22, 20, 9000, 0, 'bash scripts/heavy.sh npm test'], [23, 22, 1, 0, 'sleep 2'],
       [24, 20, 9000, 0, 'bash watch.sh'], [25, 24, 1, 0, 'sleep 60']];
     assert.deepEqual(why(quiet(list, 11_000)), []);
     assert.deepEqual(why(quiet(list, 14_000)), ['24 perhaps stuck: no processor used for 66 min']);
     const holder = [SHELL, [22, 10, 9000, 0, 'bash scripts/heavy.sh npm test'], [23, 22, 9000, 0, 'node --test a']];
     assert.deepEqual(why(quiet(holder, 11_000)), ['22 perhaps stuck: no processor used for 16 min'], 'one that holds a place does not wait in line');
-    assert.deepEqual(why(look(holder, { before: look(holder).after, now: 11_000, ignore: /npm test/ })), []);
+    assert.deepEqual(why(quiet([...holder, [24, 22, 9000, 0, 'bash scripts/heavy.sh npm test'], [25, 24, 1, 0, 'sleep 5']], 11_000)), ['22 perhaps stuck: no processor used for 16 min'], 'the watcher of the queue sleeps, not the command');
+    const inShell = [SHELL, [19, 10, 9000, 0, 'sh -c scripts/heavy.sh npm test; echo'], ...[[22, 19, 9000, 0, 'bash scripts/heavy.sh npm test'], [24, 22, 9000, 0, 'bash scripts/heavy.sh npm test'], [25, 24, 1, 0, 'sleep 5']]];
+    assert.deepEqual(why(quiet([...inShell, [23, 22, 9000, 0, 'node --test a']], 11_000)), ['19 perhaps stuck: no processor used for 16 min']);
+    assert.deepEqual(why(quiet(inShell.slice(0, 3).concat([[26, 22, 1, 0, 'sleep 2']]), 11_000)), [], 'a shell whose command waits in line');
+    assert.deepEqual(why(look(holder, { before: look(holder).after, now: 10_600, ignore: /npm test/ })), []);
+  });
+
+  test('children that come and go are work, except a sleep', () => {
+    const list = (child) => [SHELL, [20, 10, 900, 0.1, 'sh build.sh'], [child, 20, 0, 0.1, 'cc -c a.c']];
+    assert.deepEqual(why(look(list(31), { before: look(list(30)).after, now: 10_400 })), []);
+    assert.deepEqual(why(look(list(30), { before: look(list(30)).after, now: 10_400 })), ['20 perhaps stuck: no processor used for 6 min']);
+  });
+
+  test('two looks too far apart are not compared: the computer may have been asleep in between', () => {
+    const list = [SHELL, [20, 10, 900, 0.1, 'node a.mjs']];
+    const seen = look(list, { before: look(list).after, now: 40_000 });
+    assert.deepEqual([why(seen), seen.unjudged.length], [[], 1]);
+  });
+
+  test('only the program decides what waits by trade, not a word in its arguments', () => {
+    const left = ['tmux', '/Applications/Docker.app/Contents/x serve', 'node /p/emberdoor-core/mcp/server.mjs', 'node /c/cli/mcp-server-wrapper.js', '/x/Python.app/Contents/MacOS/Python /b/analytics-mcp', 'git -C /r for-each-ref --format=x', '-zsh', 'node /n/typescript-language-server --stdio'];
+    const kept = ['node --test plugins/x/test/mcp-server.test.mjs', 'docker run --rm x', 'open /Applications/X.app', 'node build.mjs --out mcp/server.mjs', 'cat claude', 'git push', 'bash -c x', '/x/Python.app/Contents/MacOS/Python a.py'];
+    const judged = (command) => { const list = [SHELL, [20, 10, 900, 0, command]]; return why(look(list, { before: look(list).after, now: 10_400 })).length; };
+    assert.deepEqual([left.filter(judged), kept.filter((c) => !judged(c))], [[], []]);
+    const server = [SHELL, [20, 10, 900, 0, 'node /c/mcp-server-wrapper.js'], [21, 20, 900, 0, 'node /c/dist/run.js']];
+    assert.deepEqual(why(look(server, { before: look(server).after, now: 10_400 })), [], 'nor what a server starts for itself');
+  });
+
+  test('a command is named by its program and script, never by its arguments', () => {
+    const names = {
+      'node --test plugins/a/test/b.test.mjs --token=S3': 'node --test b.test.mjs …',
+      'curl -H Authorization: S3 https://u:S3@h': 'curl …',
+      '/usr/bin/env API_KEY=S3 npm test': 'env …',
+      'npm run build': 'npm run build',
+      'npm publish --otp S3': 'npm publish …',
+      'mysql S3': 'mysql …',
+      'sh -c export KEY=S3; run': 'sh -c …',
+      'bash scripts/heavy.sh git push https://S3@h': 'heavy.sh: git push …',
+      'sleep 30': 'sleep 30',
+      eza: 'eza',
+    };
+    for (const [command, name] of Object.entries(names)) assert.equal(nameOf(command), name);
   });
 
   test('inside the shell of the assistant, the command is what is named', () => {
@@ -104,6 +145,21 @@ describe('the command', { skip }, () => {
     assert.equal(cat.exitCode, null);
     process.kill(cat.pid, 0);
     cat.kill('SIGKILL');
+  });
+
+  test('a command that is stuck in the queue is found, by name and without its arguments', async () => {
+    const heavy = path.resolve(path.dirname(SCRIPT), 'heavy.sh');
+    const env = { ...process.env, HEAVY_HOME: path.join(dir, 'queue'), HEAVY_TICK: '1', HEAVY_GRACE: '1', HEAVY_LIMIT: '100' };
+    const q = spawn('bash', [heavy, process.execPath, '-e', 'setInterval(() => {}, 1e6)', '--', '--token=FAKE-SECRET'], { cwd: repo, env, stdio: 'ignore' });
+    const ended = new Promise((r) => { q.on('exit', r); });
+    started.push(q.pid);
+    let r = run(['--minutes', '0.05']);
+    for (const end = Date.now() + 40_000; r.code !== 1 && Date.now() < end; r = run(['--minutes', '0.05'])) await new Promise((go) => { setTimeout(go, 1000); });
+    q.kill('SIGTERM');
+    assert.equal(await ended, 143);
+    assert.equal(r.code, 1, r.out + r.err);
+    assert.match(r.out, new RegExp(`perhaps stuck: .*pid ${q.pid}, .*heavy\\.sh: node -e …`));
+    assert.doesNotMatch(r.out, /FAKE-SECRET/);
   });
 
   test('2 when it could not measure: no repository, no list of processes, a wrong option', () => {

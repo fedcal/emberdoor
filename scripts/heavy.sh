@@ -8,14 +8,17 @@
 # is 124. The same happens, with another code, when this script gets INT, TERM or HUP (130, 143, 129) or
 # when the shell that started it goes away (129). A command that is killed takes with it what it started;
 # one that ends by itself and leaves processes behind is only reported. Waiting longer than HEAVY_WAIT ends with 75: the
-# command never started. Other codes of this script: 64 a wrong use, 73 a queue folder it cannot use.
-# The command reads /dev/null unless its input is a file (`heavy.sh wc < list`): an input that was only
-# left open, such as a terminal or the pipe of whoever started the shell, would be waited for for ever.
+# command never started. Other codes of this script: 64 a wrong use or an unclear input, 73 a queue folder it cannot use.
+# With everything it started: not a container, which its client only asked for.
+# Input: a file, a here-document, a pipe with something in it and a terminal reach the command. An open
+# input with nothing in it is refused (64) before anything runs, because it may be the one that whoever
+# started the shell left open: add `< /dev/null`, or HEAVY_STDIN=1 to pass it on.
+# Commands are named by program and script; their arguments, which may hold a secret, are never shown.
 #
 # HEAVY_LIMIT=1800      seconds a command may run, the wait in line not counted; 0: no limit
 # HEAVY_WAIT=14400      seconds to wait in line; 0: no limit
-# HEAVY_STDIN=1         pass the input on, whatever it is: `tar -c . | HEAVY_STDIN=1 heavy.sh gzip`
-# HEAVY_KEEP=1          go on when the shell that started this goes away
+# HEAVY_STDIN=1         pass the input on, also when nothing has come through it yet
+# HEAVY_KEEP=1          go on when the shell that started this goes away, or its terminal closes (HUP)
 # HEAVY_STUCK=300       seconds without use of the processor after which a command is "perhaps stuck"
 # HEAVY_GRACE=10        seconds between the polite stop and the forced one
 # HEAVY_TICK=5          seconds between two looks at the running command
@@ -129,7 +132,7 @@ attended() {
 known='' gain=0 job=''
 look() {
   local rows
-  rows=$(LC_ALL=C TZ=UTC0 ps -axo pid=,ppid=,pgid=,stat=,time=,lstart= 2>/dev/null) && [ -n "$rows" ] || return 1
+  rows=$(LC_ALL=C TZ=UTC0 ps -axo pid=,ppid=,pgid=,stat=,time=,lstart=,comm= 2>/dev/null) && [ -n "$rows" ] || return 1
   # LC_ALL for awk too: where the decimal separator is a comma it reads "2.77" as 2.
   rows=$(echo "$rows" | LC_ALL=C awk -v known="$known" -v job="$job" -v proc="$([ -r /proc/self/stat ] && echo 1)" '
     function hundredths(t,  d, p, n, i, s) {
@@ -145,7 +148,7 @@ look() {
       close("/proc/" p "/stat"); sub(/^.*[)] /, "", l); split(l, f, " ")
       return f[20]
     }
-    $4 !~ /^Z/ { up[$1] = $2; group[$1] = $3; cpu[$1] = hundredths($5); at[$1] = $6 "_" $7 "_" $8 "_" $9 "_" $10 }
+    $4 !~ /^Z/ { up[$1] = $2; group[$1] = $3; cpu[$1] = hundredths($5); at[$1] = $6 "_" $7 "_" $8 "_" $9 "_" $10; name[$1] = $11 }
     END {
       n = split(known, k, " ")
       for (i = 1; i <= n; i++) {
@@ -162,6 +165,8 @@ look() {
       for (p in mine) {
         if ((s = start(p)) == "") continue
         used = cpu[p] - was[p]; if (used > 0) gain += used
+        # The time of a child that has ended is lost, so a new one counts as work. Not a `sleep`: a loop waits with it.
+        if (!(p in was) && name[p] !~ /(^|\/)sleep$/) gain += 100
         list = list " " p "=" s "=" cpu[p]
       }
       print gain list
@@ -170,33 +175,61 @@ look() {
   known=${rows#"$gain"}
 }
 
-# Ends every process of $known, politely and then by force. Before each signal the start time is read
-# again: a process that took over a number is not touched.
-stop_tree() {
-  local e p s from=$SECONDS told=' ' round=0
-  trap '' PIPE
-  while look; do
-    [ -n "${known// /}" ] || return 0
+# tell SIGNAL ENTRY: signals one process of $known. Its start time is read again first: a process that took
+# over a number is not touched.
+tell() {
+  local p=${2%%=*} s=${2#*=}
+  [ "$(born "$p")" = "${s%=*}" ] && kill -s "$1" "$p" 2>/dev/null
+}
+
+# Halts every process of $known, and looks again until there is no new one. A shell whose command ends first
+# would go on to the next line of its script; halted, it cannot. Fails when the processes cannot be listed.
+freeze() {
+  local e new halted=' ' round=0
+  while [ "$round" -lt 50 ]; do
+    round=$((round + 1)) new=
+    look || return 1
     for e in $known; do
-      p=${e%%=*} s=${e#*=}
-      s=${s%=*}
-      if [ $((SECONDS - from)) -ge "$grace" ]; then
-        [ "$(born "$p")" = "$s" ] && kill -KILL "$p" 2>/dev/null
-      else
-        case $told in *" $p=$s "*) continue ;; esac
-        told="$told$p=$s "
-        # CONT: a process that is suspended hears nothing before it goes on.
-        [ "$(born "$p")" = "$s" ] && kill -TERM "$p" 2>/dev/null && kill -CONT "$p" 2>/dev/null
-      fi
+      case $halted in *" ${e%=*} "*) continue ;; esac
+      halted="$halted${e%=*} " new=1
+      tell STOP "$e"
     done
-    [ $((SECONDS - from)) -ge "$grace" ] && round=$((round + 1))
-    [ "$round" -gt 20 ] && return 1
+    [ -n "$new" ] || return 0
+  done
+}
+
+# The same for the group of the command, or for the command alone when it has no group of its own.
+group() { kill -s "$1" -- "-$job" 2>/dev/null || kill -s "$1" "$job" 2>/dev/null; }
+
+# Ends every process of $known, politely and then by force. TERM reaches all of them while they are halted, so
+# it is the first thing each one finds when it goes on.
+stop_tree() {
+  local e from told=' ' round=0
+  trap '' PIPE
+  if ! freeze; then
+    # The processes cannot be listed (a sandbox).
+    group STOP && group TERM && group CONT || return 0
+    sleep "$grace"
+    group KILL
+    return 0
+  fi
+  for e in $known; do tell TERM "$e" && told="$told${e%=*} "; done
+  for e in $known; do tell CONT "$e"; done
+  from=$SECONDS
+  while look && [ -n "${known// /}" ]; do
+    if [ $((SECONDS - from)) -ge "$grace" ]; then
+      round=$((round + 1))
+      [ "$round" -gt 20 ] && return 1
+      freeze
+      for e in $known; do tell KILL "$e"; done
+    else
+      for e in $known; do
+        case $told in *" ${e%=*} "*) continue ;; esac
+        tell TERM "$e" && told="$told${e%=*} "
+      done
+    fi
     sleep 0.2
   done
-  # The processes cannot be listed (a sandbox): the group of the command is all that can be reached.
-  kill -TERM -- "-$job" 2>/dev/null || return 0
-  sleep "$grace"
-  kill -KILL -- "-$job" 2>/dev/null
 }
 
 # 1-minute load, whole part. Empty when it cannot be read.
@@ -223,10 +256,30 @@ stamp() {
   esac
 }
 
+# An awk function that names a command by its program and script. The rest may hold a secret, and is an ellipsis.
+# The same rules as nameOf() in stuck-commands.mjs.
+naming='
+  function base(p) { sub(/^.*\//, "", p); return p }
+  function short(line,  w, n, i, out, used, at) {
+    at = match(line, /(^|[ \/])heavy[.]sh /)
+    if (at) return "heavy.sh: " short(substr(line, RSTART + RLENGTH))
+    n = split(line, w, /[ \t\n]+/); out = base(w[1]); used = 1
+    if (out ~ /^(npm|npx|pnpm|yarn|bun|git|gh|docker|cargo|go|make|gradle|mvn|dotnet)$/ && w[2] ~ /^[a-z][a-z-]*$/) {
+      out = out " " w[2]; used = 2
+      if (w[2] == "run" && out !~ /^docker/ && w[3] ~ /^[a-z][a-z0-9:_-]*$/) { out = out " " w[3]; used = 3 }
+    } else if (out == "sleep" && w[2] ~ /^[0-9.]+$/) { out = out " " w[2]; used = 2 }
+    else {
+      if (w[2] ~ /^(--test|-c|-e)$/) { out = out " " w[2]; used = 2 }
+      if (w[2] !~ /^-[ce]$/) for (i = used + 1; i <= n; i++) if (w[i] ~ /^[A-Za-z0-9_.\/@*+-]+[.](mjs|cjs|js|ts|sh|py|rb|pl)$/) { out = out " " base(w[i]); used++; break }
+    }
+    return out (n > used ? " \342\200\246" : "")
+  }'
+short() { printf '%s' "$*" | tr '\n' ' ' | LC_ALL=C awk "$naming"' { sub(/ +$/, ""); print short($0) }'; }
+
 # The processes under a pid, indented, with age and processor time.
 show_tree() {
-  LC_ALL=C ps -axww -o pid=,ppid=,etime=,time=,command= 2>/dev/null | awk -v root="$1" '
-    { p = $1; kids[$2] = kids[$2] " " p; row = $1 " " $3 " " $4; $1 = $2 = $3 = $4 = ""; sub(/^ +/, ""); text[p] = row " " substr($0, 1, 140) }
+  LC_ALL=C ps -axww -o pid=,ppid=,etime=,time=,command= 2>/dev/null | LC_ALL=C awk -v root="$1" "$naming"'
+    { p = $1; kids[$2] = kids[$2] " " p; row = $1 " " $3 " " $4; $1 = $2 = $3 = $4 = ""; sub(/^ +/, ""); text[p] = row " " short($0) }
     function show(p, pad,  k, n, i) {
       n = split(kids[p], k, " ")
       for (i = 1; i <= n; i++) { print pad text[k[i]]; show(k[i], pad "  ") }
@@ -255,7 +308,7 @@ status() {
     else
       note=' (dead, the next in line takes it)'
     fi
-    echo "place ${p##*/}: pid $o for $(age "$o")$note: $(ps -o command= -p "$o" | head -1 | cut -c1-160)"
+    echo "place ${p##*/}: pid $o for $(age "$o")$note: $(short "$(ps -ww -o command= -p "$o")")"
     case $note in *'perhaps stuck'*) show_tree "$o" ;; esac
   done
   for t in "$line"/*; do
@@ -263,12 +316,33 @@ status() {
     o=${t##*-}
     note=
     owner_alive "$o" || note=' (dead, will be dropped)'
-    echo "waiting: pid $o for $(age "$o")$note: $(head -1 "$t" | cut -c1-160)"
+    echo "waiting: pid $o for $(age "$o")$note: $(short "$(head -1 "$t")")"
   done
 }
 
 if [ "$1" = --status ]; then status; exit 0; fi
 if [ $# -eq 0 ]; then echo "usage: heavy.sh <command...> | --status" >&2; exit 64; fi
+
+# Is there something to read, or an end? Bash 3.2 cannot tell, and macOS, which ships it, has perl.
+readable() {
+  if [ "${BASH_VERSINFO[0]}" -ge 4 ]; then read -r -t 0; else
+    perl -e 'my $r = ""; vec($r, 0, 1) = 1; exit(select($r, undef, undef, 0) > 0 ? 0 : 1)' 2>/dev/null
+  fi
+}
+if ! { : <&0; } 2>/dev/null; then
+  exec </dev/null # it was closed
+elif [ -z "$HEAVY_STDIN" ] && { [ -p /dev/stdin ] || [ -S /dev/stdin ]; }; then
+  tries=0
+  until readable; do
+    tries=$((tries + 1))
+    if [ "$tries" -gt 30 ]; then
+      echo '[heavy] not started: the input is open and nothing has come through it in 3 s, so it may be one that nobody writes to.' >&2
+      echo '[heavy] Add < /dev/null when the command needs no input, or HEAVY_STDIN=1 to pass it on. Exit 64.' >&2
+      exit 64
+    fi
+    sleep 0.1
+  done
+fi
 
 # Folders of copies that ended without tidying up.
 for old in "$runs"/*; do
@@ -292,7 +366,7 @@ rank=5
 [ -n "$HEAVY_FIRST" ] && rank=1
 ticket=$line/$rank-$(stamp)-$$
 held='' watcher=''
-asked="$*"
+asked=$(short "$*")
 echo "$asked" >"$ticket"
 
 # shellcheck disable=SC2329 # called by the EXIT trap
@@ -307,7 +381,8 @@ leave() {
 trap leave EXIT
 trap 'ended INT 130' INT
 trap 'ended TERM 143' TERM
-trap 'ended HUP 129' HUP
+# Ignored rather than caught with HEAVY_KEEP, so that the command ignores it too, as under nohup.
+if [ -n "$HEAVY_KEEP" ]; then trap '' HUP; else trap 'ended HUP 129' HUP; fi
 
 say() { echo "[heavy] $*" >&2; }
 
@@ -339,13 +414,13 @@ watch() {
   local ran=0 idle=0 used=0 step last now why='' warned=
   set +m
   trap '' PIPE
+  last=$SECONDS
   while [ -z "$why" ]; do
     look && { echo "$known" >"$me/tree.new" && mv "$me/tree.new" "$me/tree"; } 2>/dev/null
     step=$tick
     [ "$run_limit" -gt 0 ] && [ $((run_limit - ran)) -lt "$step" ] && step=$((run_limit - ran))
-    last=$SECONDS
     sleep "$step"
-    now=$((SECONDS - last))
+    now=$((SECONDS - last)) last=$SECONDS
     [ "$now" -lt "$step" ] && now=$step
     [ "$now" -gt $((tick * 6)) ] && now=$((tick * 6))
     ran=$((ran + now)) idle=$((idle + now))
@@ -370,23 +445,16 @@ watch() {
 run() {
   local code e p why='' own=1
   # `set -m` gives what is started next a group of its own. Only for that moment: left on, bash hands the
-  # terminal to other groups and Ctrl-C does not reach this script. Not for a command that was given a
-  # terminal, which only the first group may read.
-  [ -n "$HEAVY_STDIN" ] && [ -t 0 ] && own=
+  # terminal to other groups and Ctrl-C does not reach this script. With a terminal the command stays in our
+  # group: the system halts a program of any other group that asks something there (sudo, ssh, git).
+  { : </dev/tty; } 2>/dev/null && own=
   [ -n "$own" ] && set -m
-  if [ -n "$HEAVY_STDIN" ] || [ -f /dev/stdin ]; then
-    (exec "$@") <&0 &
-  else
-    if [ -p /dev/stdin ] || [ -S /dev/stdin ]; then
-      say 'the command gets no input: what was given is not a file (HEAVY_STDIN=1 passes it on)'
-    fi
-    (exec "$@") </dev/null &
-  fi
+  (trap - INT QUIT; exec "$@") <&0 &
   job=$!
   set +m
   known="$job=$(born "$job")=0"
   echo "$known" >"$me/tree"
-  [ -n "$own" ] && set -m
+  set -m
   watch </dev/null >/dev/null &
   watcher=$!
   set +m
@@ -399,7 +467,8 @@ run() {
     { look; } 2>/dev/null
     if [ -n "${known// /}" ]; then
       # A command that was killed could not end what it had started: the workers of a test runner go on alone.
-      if [ "$code" -gt 128 ]; then
+      # 129 to 192 are signals; 255 is an ordinary code, that ssh uses.
+      if [ "$code" -gt 128 ] && [ "$code" -le 192 ]; then
         { stop_tree; } 2>/dev/null
         say "the command was killed (exit $code); what it had started has been stopped too"
       else

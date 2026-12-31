@@ -36,8 +36,8 @@ validator run do not.
 | `HEAVY_FIRST=1` | priority lane, release work only |
 | `HEAVY_LIMIT` | seconds a command may run, 1800 (30 minutes) by default, the wait in line not counted; `0` for no limit |
 | `HEAVY_WAIT` | seconds to wait in line, 14400 (4 hours) by default |
-| `HEAVY_STDIN=1` | pass the standard input on. Without it the command reads `/dev/null`, unless its input is a file |
-| `HEAVY_KEEP=1` | the command goes on when the shell that started it goes away |
+| `HEAVY_STDIN=1` | pass on an open input through which nothing has come yet. Without it such an input is refused |
+| `HEAVY_KEEP=1` | the command goes on when the shell that started it goes away or its terminal closes |
 | `HEAVY_STUCK` | seconds without processor after which it is "perhaps stuck", 300 by default |
 | `scripts/stuck-commands.mjs` | reports the stuck and orphaned processes of this repository; stops nothing |
 
@@ -65,7 +65,8 @@ Everyone who should wait in one line must see the same folder. Processes with a 
 
 ### 1. Write the command so that it cannot wait for you
 
-- Add `< /dev/null` to anything that may read input: `cat < /dev/null` returns at once with `exit 0`.
+- Add `< /dev/null` to anything that may read input: `cat < /dev/null` returns at once with `exit 0`. Before
+  `heavy.sh` it is needed: the assistant's shell leaves an input open, and the queue refuses it (exit `64`).
 - List with `/bin/ls`, not `ls`: `eza` with no path and an open input waits for ever.
 - Use absolute paths, or `git -C <path> status --short`. A `cd` moves the session itself.
 - Quote patterns, or use `find`. In zsh `ls dir/*.nothing` stops with `no matches found`, while
@@ -89,7 +90,7 @@ explained in the log by a line that starts with `[heavy]`:
 | `124` | it ran for `HEAVY_LIMIT` and was stopped with everything it started | find what it waited for; raise the limit only if it was really working |
 | `75` | it waited for `HEAVY_WAIT` and never started | `--status` shows who holds the places |
 | `129`, `130`, `143` | the shell that started it is gone, or it got HUP, INT or TERM; its processes ended with it | start it again if it is still wanted |
-| `64`, `73` | wrong use; a queue folder that cannot be used | read the message |
+| `64`, `73` | wrong use, or an open input that says nothing (nothing ran); a queue folder that cannot be used | read the message: `< /dev/null`, or `HEAVY_STDIN=1` |
 
 Every `node --test` carries `--test-timeout=600000`: it fails, by name, a test that waits for ten minutes (the
 slowest test measured takes 4; on Node 22 the option bounds a whole file, and the slowest file takes 3.5).
@@ -135,6 +136,9 @@ five minutes as "perhaps stuck", with its processes. For everything of this repo
 ```bash
 node scripts/stuck-commands.mjs < /dev/null; echo exit $?
 ```
+
+Both name a command by its program and script, never by its arguments: they may hold a secret, and this output
+ends in logs. For the whole line, `ps -o command= -p PID`, and do not paste it.
 
 `0`: measured, nothing found. `1`: a line for each orphan or idle command. `2`: could not measure, or
 "not judged yet": idle time needs two looks, so repeat it after five minutes. It never stops anything.
@@ -183,8 +187,8 @@ left the group of its parent.
    worktree, the start time which session.
 2. Not yours: write to its owner and leave it alone.
 3. Yours: what does it still have under it? `ps -axo pid,ppid,pgid,command | awk -v g=PGID '$3==g'`.
-4. Compare the start time once more, because a pid is given again to later processes, then `kill PID` for each,
-   and `kill -9 PID` ten seconds later for what is still there.
+4. Compare the start time once more, because a pid is given again to later processes. Then `kill -STOP` for each,
+   parents first, `kill` for each, `kill -CONT` for each, and `kill -9` ten seconds later for what is still there.
 5. Expected: `node scripts/stuck-commands.mjs` does not name it any more.
 
 ### 7. Answer "what is that command from 15:09?"
@@ -242,7 +246,15 @@ was not run while writing; `gh run list` was.)
   exit 0: "nothing wrong".
 - Prove that it measured: `stuck-commands.mjs` must find itself in the list of processes, or it exits 2.
 - Name the shell in the first line of the file and start it by that name. Try it once on a case that must be
-  found (a throwaway `sleep 240 | cat`), before trusting its silence.
+  found, before trusting its silence. For `stuck-commands.mjs` (a `sleep` will not do: it is given an hour):
+
+  ```bash
+  S=$(mktemp -d); node -e 'setTimeout(() => {}, 300000)' < /dev/null & j=$!
+  node scripts/stuck-commands.mjs --minutes 1 --state "$S/state" < /dev/null; sleep 70
+  node scripts/stuck-commands.mjs --minutes 1 --state "$S/state" < /dev/null; echo exit $?; kill $j
+  ```
+
+  Expected: `perhaps stuck: ... node -e …` with the pid of `$j` in the second answer, and `exit 1`.
 - Give it an end, and make it say that it has ended.
 
 ## Gates
@@ -294,11 +306,19 @@ Check the files it touches (`git -C <path> status --short`) before running it ag
 12. **A time limit that kills only the runner.** `perl -e 'alarm 110; exec @ARGV' node --test ...` ended the runner
     and left its worker blocked in `spawnSync`, with parent 1. Fix: `heavy.sh`, which ends the whole tree, or
     `node scripts/run-box-tests.mjs --limit <seconds> <files>` for a few files.
-13. **An input that was meant is not passed.** `tar -c . | scripts/heavy.sh gzip` gets nothing, and the log says so.
-    Fix: `HEAVY_STDIN=1`, or give a file.
+13. **An input taken for an empty one.** The first version of the limits gave the command `/dev/null` in place of a
+    pipe. Bash 5.1 and later make a short here-document a pipe, so `heavy.sh bash <<X` ran nothing and ended with 0.
+    Fix: what has something in it is passed on, and an open silent input is refused with `64`, never replaced.
 14. **`--test-force-exit` loses results in silence.** On 24 files with 36,001 tests it reported 92 to 217 fewer, on
     Node 22, 24 and 26, and at times no summary at all; a full run of this suite with it counted 112 tests too few
     and ended with exit 0. Fix: do not use it; compare the number of tests with the last run.
+15. **Ending a script lets it go on.** When the command inside `npm test; git push` is ended first, the shell goes on to
+    `git push`. `heavy.sh` halts the whole tree before it ends it. By hand, `kill -STOP` the shell first (step 6).
+16. **What "everything it started" leaves out.** A container goes on when its `docker run` is ended: `docker ps`. A
+    daemon that the command started and others now use (Gradle, adb) ends with it: start it outside the queue. Copies
+    of `heavy.sh` from before 2026-12-31 in other worktrees share the line and have no limits until they are updated.
+17. **An exit 124 of the command's own** (`timeout` gives it) looks like that of the queue: only the `[heavy]` line
+    `stopped after` tells them apart.
 
 ## Definition of done
 
@@ -309,11 +329,13 @@ Check the files it touches (`git -C <path> status --short`) before running it ag
 
 ## Changelog
 
-- 2026-12-31 - Limits, stopping with the whole tree, closed input and "perhaps stuck" in `heavy.sh`;
+- 2026-12-31 - Limits, stopping with the whole tree, refused silent input and "perhaps stuck" in `heavy.sh`;
   `stuck-commands.mjs`; time limit on every `node --test`; orphans and watchers. Executed: the two scripts and
   their tests on macOS (bash 5.3 and 3.2) and, `heavy.sh` only, on Linux in a container; the full suite with the
-  time limit, through the queue; steps 5 and 6 on an orphan. **Not verified:** the container checks under
-  `HEAVY_LIMIT=7200`, and what of 2026-12-24 was not verified then, except Linux.
+  time limit, through the queue; the self-test of the watcher; finding and ending an orphan of our own (without the
+  `STOP` of step 6). **Not verified:** the container checks under `HEAVY_LIMIT=7200`, `sudo` and `ssh` prompts (a
+  plain prompt on the terminal was), trap 16, and what of 2026-12-24 was not verified then, except Linux.
+
 - 2026-12-24 - Created, with `scripts/heavy.sh` and its tests. Executed on macOS: the queue and its
   status, the check, `ps` and `lsof` on a throwaway stuck task, stopping it by task id, the shell
   behaviours of steps 1 to 3; the full suite and the site build ran through the queue. **Not verified:**

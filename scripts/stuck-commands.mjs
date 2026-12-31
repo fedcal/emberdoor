@@ -10,9 +10,12 @@
  *   orphan          its parent is gone, for a minute or more: the shell that wanted the result has ended
  *   perhaps stuck   with everything under it, it used less than 1% of a processor for `--minutes` (5)
  *
+ * Commands are named by program and script. Their arguments, which may hold a secret, are never shown.
+ *
  * One look cannot tell "idle now" from "idle for five minutes", so each run leaves its numbers in the
  * state file (one per repository, in the temporary folder) and the next one compares. A command that is
- * old enough to be stuck and was never looked at before is "not judged yet".
+ * old enough to be stuck and was never looked at before is "not judged yet". Looks more than 15 minutes apart
+ * (three times `--minutes`, if that is more) are not compared: the computer may have been asleep.
  *
  *   0   measured, nothing found
  *   1   something found: one line for each, and the processes under it
@@ -20,8 +23,8 @@
  *
  * A watcher repeats it every minute or so and treats 2 that lasts as a failure of the watcher. What it
  * cannot see: a command that uses the processor for ever (scripts/heavy.sh has a time limit for that).
- * Programs that wait by trade are left out (WAITS_BY_TRADE), and a shell loop around `sleep` is given an
- * hour. Node standard library only; macOS and Linux.
+ * Programs that wait by trade are left out (waitsByTrade), and a shell loop around `sleep` is given an
+ * hour. A command that waits for the network is "perhaps stuck" too: read what it is before you stop it. Node standard library only; macOS and Linux.
  */
 import fs from 'node:fs';
 import os from 'node:os';
@@ -35,11 +38,49 @@ const ASLEEP_AFTER = 60 * 60;
 const LEAST_SHARE = 0.01;
 const LEAST_SECONDS = 0.5;
 const PATIENCE_MS = 20_000;
-/** The assistant itself, its servers, editors, desktop apps, terminals and git's own helpers. */
-const WAITS_BY_TRADE = /(^|\/)(claude|tmux|screen|login|sshd|caffeinate|docker|code|vim?|nvim|emacs)(:? |$)|\/Applications\/|\.app\/Contents\/(MacOS\/(?!Python)|Frameworks\/(?!Python))|\bmcp\b|mcp[-/]|\/server\.mjs|language-?server|tsserver|fsmonitor--daemon|for-each-ref|cat-file --batch|^-?(\/bin\/)?(ba|z|fi)?sh( -[il]+)?$/;
+const LOOKS_APART = 15 * 60;
+/** The assistant, editors, terminals, desktop apps and git's own helpers, by the program and not by a word of its arguments. */
+const PROGRAMS = /^(claude|tmux|screen|login|sshd|caffeinate|code|vim?|nvim|emacs|tsserver|[\w-]*language-?server)$/;
+const DESKTOP_APP = /^\/Applications\/|^\S*\.app\/Contents\/(?!MacOS\/Python)/;
+const IDLE_SHELL = /^-?(\S*\/)?(ba|z|fi|da)?sh( -[il]+)?$/;
+const GIT_HELPER = /^(\S*\/)?git .*\b(fsmonitor--daemon|for-each-ref|cat-file --batch)/;
+/** A script that is a server of the assistant or of an editor: it waits for requests, and so do its own children. */
+const SERVER = /(^|\/)(mcp\/[^/]+|[^/]*mcp-server[^/]*|[^/]+-mcp|[^/]*language-?server[^/]*)$/;
+const INTERPRETER = /^(node|bun|deno|python[\d.]*|uv)$/i;
+const base = (p) => p.slice(p.lastIndexOf('/') + 1);
+
+/** What a server started belongs to it; the children of the other programs are looked at. */
+function waitsByTrade(command) {
+  const [program, first = ''] = command.split(/\s+/);
+  if (INTERPRETER.test(base(program)) && SERVER.test(first)) return 'server';
+  return PROGRAMS.test(base(program)) || DESKTOP_APP.test(command) || IDLE_SHELL.test(command) || GIT_HELPER.test(command) ? 'program' : null;
+}
+
+const WITH_SUBCOMMAND = /^(npm|npx|pnpm|yarn|bun|git|gh|docker|cargo|go|make|gradle|mvn|dotnet)$/;
+const SCRIPT_FILE = /^[\w./@*+-]+\.(mjs|cjs|js|ts|sh|py|rb|pl)$/;
+
+/** The program and the script of a command, and an ellipsis for the rest. The same rules as short() in heavy.sh. */
+export function nameOf(command) {
+  const queued = /(?:^|[ /])heavy\.sh /.exec(command);
+  if (queued) return `heavy.sh: ${nameOf(command.slice(queued.index + queued[0].length))}`;
+  const [program, ...rest] = command.trim().split(/\s+/);
+  const shown = [base(program)];
+  if (WITH_SUBCOMMAND.test(shown[0]) && /^[a-z][a-z-]*$/.test(rest[0] ?? '')) {
+    shown.push(rest[0]);
+    if (rest[0] === 'run' && shown[0] !== 'docker' && /^[a-z][a-z0-9:_-]*$/.test(rest[1] ?? '')) shown.push(rest[1]);
+  } else if (shown[0] === 'sleep' && /^[\d.]+$/.test(rest[0] ?? '')) shown.push(rest[0]);
+  else {
+    if (/^(--test|-c|-e)$/.test(rest[0] ?? '')) shown.push(rest[0]);
+    const script = /^-[ce]$/.test(rest[0] ?? '') ? undefined : rest.find((w) => SCRIPT_FILE.test(w));
+    if (script) shown.push(base(script));
+  }
+  return shown.join(' ') + (rest.length + 1 > shown.length ? ' …' : '');
+}
+
 /** The shell that the assistant wraps around each command: what counts is what runs inside it. */
 const WRAPPER = /shell-snapshots\//;
-const QUEUE = /(^|\/| )heavy\.sh( |$)/;
+const QUEUE = /^(\S*\/)?((ba|z|da)?sh (\S*\/)?)?heavy\.sh( |$)/;
+const SLEEP = /^(\S*\/)?sleep /;
 
 /** `[[dd-]hh:]mm:ss[.cc]` in seconds. */
 export function secondsOf(text) {
@@ -59,12 +100,13 @@ export function parseTable(text) {
   return rows;
 }
 
+/** Under a copy of heavy.sh, the watcher that it starts beside its command, and what it sleeps with, are not the command. */
+const commandsUnder = (rows, kids, pid) => (kids.get(pid) ?? []).filter((k) => !QUEUE.test(rows.get(pid).command) || !(QUEUE.test(rows.get(k).command) || SLEEP.test(rows.get(k).command)));
+
 /** A process and everything under it, the nearest first: [{ row, depth }]. */
 function treeOf(rows, kids, pid, depth = 0) {
-  return [{ row: rows.get(pid), depth }, ...(kids.get(pid) ?? []).flatMap((k) => treeOf(rows, kids, k, depth + 1))];
+  return [{ row: rows.get(pid), depth }, ...commandsUnder(rows, kids, pid).flatMap((k) => treeOf(rows, kids, k, depth + 1))];
 }
-
-const waitsInLine = (tree) => tree.every(({ row }) => QUEUE.test(row.command) || /^sleep /.test(row.command)) && QUEUE.test(tree[0].row.command);
 
 /**
  * What one look says. `folders` maps a pid to its working folder, `roots` are the worktrees, `before` is
@@ -77,7 +119,9 @@ export function judge({ rows, folders, roots, before = {}, now, self, minutes = 
   for (let pid = self; rows.has(pid) && !mine.has(pid); pid = rows.get(pid).parent) mine.add(pid);
   const inside = (p) => p !== undefined && roots.some((r) => p === r || p.startsWith(`${r}/`));
   const ours = ({ pid, command }) => inside(folders.get(pid)) || roots.some((r) => command.includes(`${r}/`));
-  const counts = (row) => !mine.has(row.pid) && ours(row) && !WAITS_BY_TRADE.test(row.command) && !ignore?.test(row.command);
+  const counts = (row) => !mine.has(row.pid) && ours(row) && !waitsByTrade(row.command) && !ignore?.test(row.command);
+  // In line, meant to do nothing, and with a limit of its own.
+  const waitsInLine = (tree) => tree.some(({ row }) => QUEUE.test(row.command) && !commandsUnder(rows, kids, row.pid).length);
   // On Linux a user's systemd, not process 1, takes over what lost its parent.
   const alone = ({ parent }) => parent === 1 || !rows.has(parent) || /^(\S*\/)?systemd --user/.test(rows.get(parent).command);
 
@@ -86,6 +130,7 @@ export function judge({ rows, folders, roots, before = {}, now, self, minutes = 
   const unjudged = [];
   let looked = 0;
   const visit = (row) => {
+    if (waitsByTrade(row.command) === 'server') return;
     const isWrapper = WRAPPER.test(row.command);
     const below = kids.get(row.pid) ?? [];
     if (!counts(row) || (isWrapper && below.length)) { for (const k of below) visit(rows.get(k)); return; }
@@ -94,15 +139,17 @@ export function judge({ rows, folders, roots, before = {}, now, self, minutes = 
     const tree = treeOf(rows, kids, row.pid);
     const key = `${row.pid} ${row.born}`;
     const cpu = Object.fromEntries(tree.map(({ row: r }) => [`${r.pid} ${r.born}`, r.cpu]));
-    const last = before[key];
+    const last = now - (before[key]?.at ?? -Infinity) <= Math.max(LOOKS_APART, 3 * 60 * minutes) ? before[key] : undefined;
     const used = last ? last.used + Object.entries(cpu).reduce((sum, [k, v]) => sum + Math.max(0, v - (last.cpu[k] ?? 0)), 0) : 0;
     const since = last ? last.since : now;
-    const moved = used >= Math.max(LEAST_SECONDS, (now - since) * LEAST_SHARE);
-    after[key] = moved ? { since: now, used: 0, cpu } : { since, used, cpu };
+    // The time of a child that has ended is lost, so a new one counts as work. Not a `sleep`: a loop waits with it.
+    const comes = Boolean(last) && tree.some(({ row: r }) => !(`${r.pid} ${r.born}` in last.cpu) && !SLEEP.test(r.command));
+    const moved = comes || used >= Math.max(LEAST_SECONDS, (now - since) * LEAST_SHARE);
+    after[key] = moved ? { since: now, used: 0, cpu, at: now } : { since, used, cpu, at: now };
     const idle = now - after[key].since;
-    const limit = tree.some(({ row: r }) => /^sleep /.test(r.command)) ? Math.max(ASLEEP_AFTER, minutes * 60) : minutes * 60;
+    const limit = tree.some(({ row: r }) => SLEEP.test(r.command)) ? Math.max(ASLEEP_AFTER, minutes * 60) : minutes * 60;
     if (alone(row) && row.age >= ORPHAN_AFTER) found.push({ why: 'orphan: its parent is gone', row, tree });
-    else if (waitsInLine(tree)) return; // it has a limit of its own, and is meant to do nothing
+    else if (waitsInLine(tree)) return;
     else if (idle >= limit) found.push({ why: `perhaps stuck: no processor used for ${Math.floor(idle / 60)} min`, row, tree });
     else if (!last && row.age >= limit) unjudged.push({ row, wait: limit });
   };
@@ -172,10 +219,10 @@ function main(argv) {
   try { seen = look(argv); } catch (err) { console.error(`stuck-commands: could not measure: ${err.message}`); return 2; }
   const { found, unjudged, looked } = seen;
   for (const { why, row, tree } of found) {
-    console.log(`${why}: pid ${row.pid}, ${minutesOf(row.age)} old: ${row.command.slice(0, 200)}`);
-    for (const { row: r, depth } of tree.slice(1)) console.log(`${'  '.repeat(depth)}${r.pid} ${minutesOf(r.age)} ${r.cpu.toFixed(1)} s ${r.command.slice(0, 140)}`);
+    console.log(`${why}: pid ${row.pid}, ${minutesOf(row.age)} old: ${nameOf(row.command)}`);
+    for (const { row: r, depth } of tree.slice(1)) console.log(`${'  '.repeat(depth)}${r.pid} ${minutesOf(r.age)} ${r.cpu.toFixed(1)} s ${nameOf(r.command)}`);
   }
-  for (const { row, wait } of unjudged) console.log(`not judged yet, seen for the first time: pid ${row.pid}, ${minutesOf(row.age)} old: ${row.command.slice(0, 200)} (look again in ${minutesOf(wait)})`);
+  for (const { row, wait } of unjudged) console.log(`not judged yet, seen for the first time: pid ${row.pid}, ${minutesOf(row.age)} old: ${nameOf(row.command)} (look again in ${minutesOf(wait)})`);
   console.log(`stuck-commands: ${looked} commands of this repository looked at, ${found.length} found, ${unjudged.length} not judged yet`);
   if (found.length) return 1;
   return unjudged.length ? 2 : 0;
