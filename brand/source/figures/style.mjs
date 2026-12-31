@@ -43,12 +43,14 @@ const HOMES = {
 const homeOf = (state) => ({ e: [0, 0], ...HOMES[state] });
 
 /**
- * In a large window, marked `data-large`, the two walks of the portrait are slower, and on its feet the body stays at one
- * height: at twice the size the bobbing flashes over too much of a field of view (WCAG 2.3.1, scripts/check-flashes.mjs).
+ * In a large window, marked `data-large`, the two walks of the portrait are slower, and on foot the body stays at one low
+ * height and goes half the way: at twice the size the walk flashes over too much of a field of view (WCAG 2.3.1,
+ * scripts/check-flashes.mjs).
  * A desk is small enough at every zoom, and walks as it does.
  */
 const SLOWER = 1.25;
-const level = (score) => score.replace(/g(-?[\d.]+),-(?:1[2-9]|20),/g, 'g$1,-14,');
+const ON_FOOT = /g(-?[\d.]+),-(?:1[2-9]|20)(?![\d.])/g;
+const level = (score) => (score.search(ON_FOOT) < 0 ? score : score.replace(ON_FOOT, 'g$1,-8').replace(/g(-?[\d.]+),(-?[\d.]+),(\d+)/g, (_, turn, down, right) => `g${turn},${down},${right / 2}`));
 
 /**
  * The rules of one score. Three movements may lie on a piece: what goes round (--l), the breath (--a) and what is done

@@ -23,7 +23,7 @@ const FPS = 30;
 /** By the width of a figure: what draws it, and its width at 100% zoom. */
 export const DRAWN = Object.freeze({ 200: ['desk', 200], 400: ['desk', 200], 330: ['portrait', 330], 412: ['portrait', 330], 495: ['portrait', 330], 577: ['portrait', 330], 660: ['portrait', 330] });
 /** The picture, and the space around a figure in it, which holds what a movement draws outside of its own box. */
-const PICTURE = { width: 840, height: 760 };
+const PICTURE = { width: 860, height: 760 };
 const GAP = 32;
 /** What goes round begins when what is done once is over, as in motion.mjs. */
 const LEAD = { sit: 1950, working: 900, asking: 1100, waiting: 1400, delivered: 3300, resting: 4700, stopped: 2000 };

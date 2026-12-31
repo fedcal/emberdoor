@@ -187,9 +187,9 @@ and, to sweep all of them, a scale (`… all 660 0.25`).
 
 **Large windows.** A walk grows with the zoom, and the field of view does not. The largest figure is the portrait of an
 agent's page, 330 px, which is 660 at the largest zoom, 200%. There the walk in and the walk out, as approved, flashed
-over up to 132% of the limit. From 175% zoom on (`LARGE_ZOOM`, `src/core/zoom.mjs`) the portrait walks 1.25 times as long
-and does not bob on its feet; the path, the gestures and the poses at the end are the same. Desks walk as they do at every
-zoom. `test/e2e/flashes.test.mjs` holds the worst known cases to 80% of the limit.
+over up to 132% of the limit. From 175% zoom on (`LARGE_ZOOM`, `src/core/zoom.mjs`) the portrait walks 1.25 times as long,
+and on foot it rises less, does not bob and comes from half as far (a wheelchair rolls the same way). The gestures and the
+poses at the end are the same. Desks walk as they do at every zoom. `test/e2e/flashes.test.mjs` holds the worst known cases to 80% of the limit.
 
 ## Window, width and zoom
 

@@ -273,9 +273,11 @@ test('in a large window the portrait walks slower and level, and at a usual size
   }
   // Every piece that a walk moves is slower, so that they stay together.
   assert.deepEqual(lines.map((line) => piece.exec(line.slice('[data-large] .fg-portrait'.length))[1]).toSorted(), [...usual.keys()].filter((where) => /^\[data-move=(sit|leave)\]/.test(where)).toSorted());
-  // The body goes level: on its feet it stays at one height.
+  // On foot the body goes level, not so high, and over half the way.
   for (const name of ['sit-level', 'leave-level']) {
-    const steps = [...new RegExp(`@keyframes ${name}\\{((?:[^{}]*\\{[^{}]*\\})*)\\}`).exec(CSS)[1].matchAll(/translate\([^,]+,(-?[\d.]+)px\)/g)].map(([, down]) => Number(down));
-    assert.deepEqual([...new Set(steps.filter((down) => down <= -12))], [-14], name);
+    const steps = [...new RegExp(`@keyframes ${name}\\{((?:[^{}]*\\{[^{}]*\\})*)\\}`).exec(CSS)[1].matchAll(/translate\((-?[\d.]+)px,(-?[\d.]+)px\)/g)].map(([, right, down]) => [Number(right), Number(down)]);
+    assert.deepEqual([...new Set(steps.map(([, down]) => down).filter((down) => down <= -6))], [-8], name);
+    // A little further than half the way at most: a step goes past its mark and comes back.
+    assert.ok(Math.max(...steps.map(([right]) => right)) <= 31, name);
   }
 });
