@@ -7,6 +7,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { startedDirectly } from './lib/entry.mjs';
 
 const MISSION = {
   en: 'The departments of a large IT consulting company, working together on your project.',
@@ -26,7 +27,7 @@ export const checkPages = (root) => PAGES.flatMap(([page, language]) => {
   return found.startsWith(MISSION[language]) ? [] : [`${page}: leads with "${found.slice(0, 80)}"`];
 });
 
-if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+if (startedDirectly(import.meta.url)) {
   try {
     const found = checkPages(process.cwd());
     console.log(found.length ? found.join('\n') : 'The four pages open with the mission.');

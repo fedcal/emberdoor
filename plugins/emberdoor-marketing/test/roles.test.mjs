@@ -4,7 +4,7 @@ import fs from 'node:fs';
 import { test } from 'node:test';
 
 const PLUGIN = 'emberdoor-marketing';
-const ROLES = ['content-editor', 'marketing-planner', 'social-manager', 'media-analyst', 'search-analyst', 'tracking-architect', 'communications-officer'];
+const ROLES = ['content-editor', 'marketing-planner', 'social-manager', 'media-analyst', 'search-analyst', 'tracking-architect', 'communications-lead'];
 const read = (p) => fs.readFileSync(new URL(p, import.meta.url), 'utf8');
 const data = (name) => JSON.parse(read(`../../emberdoor-core/data/${name}.json`));
 

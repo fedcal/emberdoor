@@ -537,7 +537,7 @@
       "blind": false,
       "note": "Added 2026-12-31 (M128-M130). independentClass was set with the declaration visible, so it is not a blind label."
     },
-    "communications-officer": {
+    "communications-lead": {
       "class": "implementation",
       "independentClass": "implementation",
       "blind": false,

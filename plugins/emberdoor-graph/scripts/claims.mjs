@@ -10,6 +10,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { startedDirectly } from '../lib/entry.mjs';
 
 const NAMES_GRAPH = /\bgraph|\bgrafo/i;
 const OWN_PAGE = /(?:^|\/)emberdoor-graph\/|\/plugins\/graph\.mdx?$/;
@@ -93,7 +94,7 @@ export function repositoryTexts(root) {
   return walk('').filter((f) => read(f) || f === '.claude-plugin/marketplace.json');
 }
 
-if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+if (startedDirectly(import.meta.url)) {
   const i = process.argv.indexOf('--root');
   const root = path.resolve(i === -1 ? '.' : process.argv[i + 1]);
   const files = repositoryTexts(root);

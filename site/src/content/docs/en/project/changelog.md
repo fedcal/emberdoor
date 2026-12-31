@@ -20,7 +20,7 @@ cannot lag the file. All plugins and the marketplace move in lockstep: one relea
 - **`emberdoor-graph`, a new incubating plugin (M107).** It answers what depends on a file and what a change
   touches, with the line behind every edge, and gives no answer when the graph is stale. A link that is not certain
   is printed as possible. `python -m` in a shell script and an import through a link of another name are not
-  followed. No token saving has been measured.
+  followed. What the graph does to token use has not been measured.
 - **Adopting a repository (M137 to M139).** `emberdoor inventory` reads documents, stack and history, a preview and
   an apply step convert documents without losing words or links, and `emberdoor platform` records what a new
   version of a platform changes for the project.

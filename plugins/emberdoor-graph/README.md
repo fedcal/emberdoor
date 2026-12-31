@@ -78,7 +78,7 @@ emberdoor-graph has no configuration file of its own. It reads `graph.include`, 
 - A computed import, an alias you have not mapped or a name two folders hold is counted, not followed.
 - Java classes of one package use each other without an import, and that use is not seen.
 - Name matching has no notion of meaning.
-- An impact list is a place to look, not proof that nothing else breaks.
+- An impact list is a place to look: something outside it may still break.
 - Outside a git repository no ignore rules apply.
 
 ## Documentation

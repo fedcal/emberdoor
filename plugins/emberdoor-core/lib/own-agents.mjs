@@ -48,7 +48,7 @@ export const OWN_AGENTS = Object.freeze({
     'licence-analyst', 'privacy-engineer',
   ],
   marketing: [
-    'communications-officer', 'content-editor', 'marketing-planner', 'media-analyst', 'search-analyst',
+    'communications-lead', 'content-editor', 'marketing-planner', 'media-analyst', 'search-analyst',
     'social-manager', 'tracking-architect',
   ],
   mobile: [

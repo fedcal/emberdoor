@@ -164,8 +164,8 @@ Each limit is shown by a test of that name in [`limits.test.mjs`](https://github
 Nothing is claimed about what a session spends with the graph: no model run has measured it.
 
 Two cases are not in the table: `python -m <module>` in a shell script, and an import through a link of another
-name, are not followed, and the graph still exits 0 on them, with a warning and the text search. No token saving
-has been measured.
+name, are not followed, and the graph still exits 0 on them, with a warning and the text search. What the graph does to
+token use has not been measured.
 
 ## Agents
 
@@ -189,7 +189,7 @@ instruction to an agent, not a gate.
 
 | Skill | Model | Effort | Invoked by | Tools | Declared agent | Forks |
 |---|---|---|---|---|---|---|
-| `query-project-graph` | `sonnet` | `low` | you or Claude | Allowed tools: `Read`, `Bash` |  | no |
+| `query-project-graph` | `sonnet` | `low` | you or Claude | Allowed tools: `Read`, `Bash(node "${CLAUDE_PLUGIN_ROOT}/scripts/graph.mjs" *)` |  | no |
 
 Claude Code reads `agent` together with `context: fork`. Where the Forks column says no, the skill only names the agent in its own text.
 <!-- gen:skills:end -->

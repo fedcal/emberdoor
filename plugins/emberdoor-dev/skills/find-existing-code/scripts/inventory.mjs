@@ -4,7 +4,9 @@
 // The inventory belongs to the plugin emberdoor-core. This plugin works without it, so it reads the file and imports
 // nothing: `{ format, complete, entries: [{ path, git: 'unchanged', id }] }`, where `id` is the id git gives a file.
 import { lstatSync, readFileSync } from 'node:fs';
+import fs from 'node:fs';
 import path from 'node:path';
+import { createHash } from 'node:crypto';
 import { STATE_DIRS } from '../../../lib/names.mjs';
 import { runGitWhole } from '../../../lib/safe-git.mjs';
 
@@ -27,13 +29,25 @@ export function readInventory(root) {
   return null;
 }
 
+/** Whether the file on the disk is still the blob `id`, with or without the line ends Git rewrites on checkout. */
+function holds(root, file, id) {
+  let bytes;
+  try {
+    const full = path.join(root, file);
+    bytes = fs.lstatSync(full).isSymbolicLink() ? Buffer.from(fs.readlinkSync(full)) : fs.readFileSync(full);
+  } catch { return false; }
+  const blob = (b) => createHash(id.length === 64 ? 'sha256' : 'sha1').update(`blob ${b.length}\0`).update(b).digest('hex');
+  return blob(bytes) === id || blob(Buffer.from(bytes.toString('latin1').replaceAll('\r\n', '\n'), 'latin1')) === id;
+}
+
 /** `{ changed, added, removed, unknown }` against what git has now, or null when git cannot say. */
 export function compareInventory(root, inventory) {
   let ids; let dirty; let others;
   try {
     const git = (...args) => runGitWhole(root, args, LIMITS).output.toString('utf8');
     ids = new Map(git('ls-files', '-s', '-z').split('\0').filter(Boolean).map((l) => { const [meta, file] = l.split('\t'); return [file, meta.split(' ')[1]]; }));
-    dirty = new Set(git('diff', '--name-only', '-z', '--relative').split('\0').filter(Boolean));
+    // The content is hashed here: `git diff` would run the filters that the project names.
+    dirty = new Set([...ids].filter(([file, id]) => !holds(root, file, id)).map(([file]) => file));
     others = git('ls-files', '-z', '--others', '--exclude-standard').split('\0').filter(Boolean);
   } catch { return null; }
   const known = new Map(inventory.entries.map((e) => [e.path, e]));

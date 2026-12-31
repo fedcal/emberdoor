@@ -924,6 +924,6 @@ Claude Code legge `agent` insieme a `context: fork`. Dove la colonna Fork dice n
 
 | Skill | Modello | Effort | Invocata da | Strumenti | Agente dichiarato | Fork |
 |---|---|---|---|---|---|---|
-| `query-project-graph` | `sonnet` | `low` | tu o Claude | Strumenti consentiti: `Read`, `Bash` |  | no |
+| `query-project-graph` | `sonnet` | `low` | tu o Claude | Strumenti consentiti: `Read`, `Bash(node "${CLAUDE_PLUGIN_ROOT}/scripts/graph.mjs" *)` |  | no |
 
 Claude Code legge `agent` insieme a `context: fork`. Dove la colonna Fork dice no, la skill nomina l'agente soltanto nel proprio testo.

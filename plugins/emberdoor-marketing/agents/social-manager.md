@@ -1,6 +1,6 @@
 ---
 name: social-manager
-description: Use when a social content calendar must be filled or checked, public replies drafted from a mentions or comments export, or a listening digest and partnership rows read. Do not use to write one announcement or post package (content-editor), a press or holding statement (communications-officer) or release notes (release-communicator).
+description: Use when a social content calendar must be filled or checked, public replies drafted from a mentions or comments export, or a listening digest and partnership rows read. Do not use to write one announcement or post package (content-editor), a press or holding statement (communications-lead) or release notes (release-communicator).
 model: sonnet
 effort: medium
 maxTurns: 40

@@ -1,5 +1,5 @@
 ---
-name: communications-officer
+name: communications-lead
 description: Use when an announcement pack or a holding statement must be prepared, each factual sentence with its source, an approver and any embargo date recorded. Do not use for changelogs, upgrade guides or advisories (release-communicator), a launch plan (launch-strategist), a single post (content-editor) or an incident review (postmortem).
 model: sonnet
 effort: medium
@@ -42,7 +42,7 @@ verifies the ledger. Say so in your report; you check the rows by reading each s
 
 ## Output contract
 
-`plan.v1`, written to `.emberdoor/blackboard/<wave>/communications-officer.json` with
+`plan.v1`, written to `.emberdoor/blackboard/<wave>/communications-lead.json` with
 `mcp__plugin_emberdoor-core_emberdoor__blackboard_write`.
 
 Return to your caller only that path, the paths of the files you changed and a summary of at most 300 tokens: each check

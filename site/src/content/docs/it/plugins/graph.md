@@ -171,7 +171,8 @@ Non affermiamo nulla su quanto spende una sessione con il grafo: nessuna esecuzi
 
 Due casi non sono nella tabella: `python -m <modulo>` in uno script di shell, e un import attraverso un
 collegamento con un altro nome, non sono seguiti, e il grafo esce comunque con 0, con un avviso e la ricerca di
-testo. Nessun risparmio di token è stato misurato.
+testo. Non è stato misurato
+che effetto abbia il grafo sul consumo di token.
 
 ## Agenti
 
@@ -195,7 +196,7 @@ seguito. È un'istruzione data a un agente, non un gate.
 
 | Skill | Modello | Effort | Invocata da | Strumenti | Agente dichiarato | Fork |
 |---|---|---|---|---|---|---|
-| `query-project-graph` | `sonnet` | `low` | tu o Claude | Strumenti consentiti: `Read`, `Bash` |  | no |
+| `query-project-graph` | `sonnet` | `low` | tu o Claude | Strumenti consentiti: `Read`, `Bash(node "${CLAUDE_PLUGIN_ROOT}/scripts/graph.mjs" *)` |  | no |
 
 Claude Code legge `agent` insieme a `context: fork`. Dove la colonna Fork dice no, la skill nomina l'agente soltanto nel proprio testo.
 <!-- gen:skills:end -->

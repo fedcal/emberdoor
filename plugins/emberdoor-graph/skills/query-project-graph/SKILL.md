@@ -1,7 +1,7 @@
 ---
 name: query-project-graph
 description: Answer "what depends on this file", "what does this change touch", "what does this file import" and "where is this file or heading" from a graph of the project's files that is checked to be fresh, with the file and line behind every edge. Use before moving, deleting or changing a file others may import, before reading many files to orient, or to list what a branch reaches. Imports are read for JavaScript, TypeScript, Python and Java. Not for symbol or call analysis; an empty answer is not proof that nothing depends on a file.
-allowed-tools: Read Bash
+allowed-tools: Read Bash(node "${CLAUDE_PLUGIN_ROOT}/scripts/graph.mjs" *)
 argument-hint: "impact <file>... | importers|imports|show|outline <file> | path <a> <b> | find <text> | stats | status | build"
 user-invocable: true
 model: sonnet

@@ -300,7 +300,7 @@
         {"agent": "emberdoor-marketing:media-analyst", "reason": "Reads spend exports against the media plan; finops-analyst reads cloud costs only."},
         {"agent": "emberdoor-marketing:search-analyst", "reason": "Sorts built-site findings by template and reach; no shipped agent does lint triage of search findings."},
         {"agent": "emberdoor-marketing:tracking-architect", "reason": "Settles system of record and conversion definitions across tools that no single engineer owns."},
-        {"agent": "emberdoor-marketing:communications-officer", "reason": "Prepares announcement packs and holding statements; release-communicator covers changelogs and advisories."}
+        {"agent": "emberdoor-marketing:communications-lead", "reason": "Prepares announcement packs and holding statements; release-communicator covers changelogs and advisories."}
       ]
     },
     {

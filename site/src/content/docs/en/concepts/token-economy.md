@@ -159,7 +159,7 @@ It measures two things and compares each with a ceiling:
 
 | Figure | Ceiling | Measured on 2026-12-31 | Verdict |
 |---|---:|---:|---|
-| **Eager**: names and descriptions of every agent and skill, plus the session-start text, once per session | 5,000 | about 31,100 with all 33 plugins; about 1,370 with `emberdoor-core` alone | **over by about 26,100** with everything enabled; within with the kernel alone |
+| **Eager**: names and descriptions of every agent and skill, plus the session-start text, once per session | 5,000 | about 32,200 with all 33 plugins; about 1,370 with `emberdoor-core` alone | **over by about 27,200** with everything enabled; within with the kernel alone |
 | **Recall**: what is added to a prompt that no recorded fact answers | 150 | about 131, the mean of 20 fixed prompts against this repository's 45 facts (534 with the scoring of 0.3.7) | within |
 
 The exit code is `0` within both ceilings, `1` over one, `2` when a figure could not be measured. By default every
@@ -172,9 +172,9 @@ warning there, not a failure.
 
 | Plugin | Claude Code's own estimate | `emberdoor tokens --budget` |
 |---|---:|---:|
-| `emberdoor-dev` | 6,713 | 6,008 |
+| `emberdoor-dev` | 6,713 | 6,192 |
 | `emberdoor-pmo` | 3,694 | 2,819 |
-| `emberdoor-growth` | 3,266 | 2,731 |
+| `emberdoor-growth` | 3,266 | 2,756 |
 | `emberdoor-legal` | 1,853 | 1,719 |
 | `emberdoor-business` | 2,118 | 1,676 |
 | `emberdoor-research` | 1,582 | 1,567 |
@@ -184,33 +184,34 @@ warning there, not a failure.
 | `emberdoor-core` | 1,623 | 1,279 |
 | `emberdoor-ai` | 1,568 | 1,187 |
 | `emberdoor-oss` | 1,373 | 1,059 |
+| `emberdoor-marketing` | 1,264 | 1,053 |
 | `emberdoor-ops` | 1,273 | 979 |
 | `emberdoor-assurance` | 797 | 659 |
 | `emberdoor-security` | 782 | 626 |
 | `emberdoor-risk` | 698 | 559 |
-| `emberdoor-marketing` | 623 | 495 |
 | `emberdoor-accounting` | 496 | 412 |
 | `emberdoor-workflow` | 452 | 358 |
+| `emberdoor-sales` | 349 | 298 |
+| `emberdoor-support` | 336 | 285 |
 | `emberdoor-infra` | 369 | 281 |
 | `emberdoor-mobile` | 329 | 260 |
 | `emberdoor-platforms` | 325 | 256 |
 | `emberdoor-people` | 320 | 244 |
 | `emberdoor-deals` | 255 | 214 |
-| `emberdoor-sales` | 234 | 197 |
 | `emberdoor-tax` | 244 | 194 |
 | `emberdoor-service` | 193 | 166 |
+| `emberdoor-graph` | 182 | 142 |
 | `emberdoor-games` | 179 | 141 |
 | `emberdoor-standards` | 171 | 138 |
 | `emberdoor-delivery` | 176 | 137 |
-| `emberdoor-support` | 160 | 130 |
 | `emberdoor-office` | 146 | 117 |
-| **All 33 plugins** | **37,301** | **31,069** |
+| **All 33 plugins** | **38,415** | **32,234** |
 
 *Method.* 2026-12-31, Emberdoor 0.3.10 plus the changes not yet released, Claude Code 2.1.358 on macOS. The first column is the `Always-on` line of
 `claude --plugin-dir plugins/<name> plugin details <name>`; the second is names, `description` and `when_to_use` at four
 characters per token. Both are **estimates**: the tokens a real session is billed for were **not measured**. A session
 can also carry less: Claude Code [shortens the skill list](https://code.claude.com/docs/en/skills#skill-descriptions-are-cut-short)
-once it passes 1% of the model's context window. MCP tool names and schemas are in neither column. The `emberdoor-mobile` figure of the first column was read on 2026-12-31; the others are those of 2026-12-25, seven of them read again with no difference.
+once it passes 1% of the model's context window. MCP tool names and schemas are in neither column. In the first column the figures of `emberdoor-mobile`, `emberdoor-graph`, `emberdoor-marketing`, `emberdoor-sales` and `emberdoor-support` were read on 2026-12-31; the others are those of 2026-12-25, some of them read again with no difference.
 
 ## What is recorded
 
