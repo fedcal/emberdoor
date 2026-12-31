@@ -89,6 +89,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
 import { endHook, isHookEnd, writeAll } from './hook-end.mjs';
+import { DRAFT_FIGURES, DRAFT_QUOTATION } from '../lib/claim-rule.mjs';
 import { STATE_DIRS } from './names.mjs';
 import { safeAppend, readPlain } from './safe-write.mjs';
 import { hasState, stateBase, stateFiles, stateName } from './state-folders.mjs';
@@ -168,12 +169,7 @@ const RULES = [
       'a vaguer version of the same unverified claim. If the figure is a projection rather than a ' +
       'measurement, that is a different fix: link the model or assumption set it comes out of, and let ' +
       'emberdoor-economics (business-case-analyst) own the arithmetic.',
-    patterns: [
-      /\b\d{1,3}(?:\.\d{1,2})?\s?%/g,
-      /\b\d{1,4}(?:\.\d{1,2})?x\b/gi,
-      /[$€£]\s?\d[\d,.]{0,15}(?:\s?[kmb]\b)?/gi,
-      /\b(?:over|more than|upwards of)?\s?\d[\d,.]{0,12}(?:\s?[km]\+?)?\s+(?:users?|customers?|downloads?|installs?|stars?|developers?|companies|teams?|subscribers?|sign-?ups?|readers?|clients?)\b/gi,
-    ],
+    patterns: DRAFT_FIGURES,
     // A number is only a finding when nothing around it says where it came from.
     accept: (text, at, len) => !CITED.test(text.slice(Math.max(0, at - WINDOW), at + len + WINDOW)),
   },
@@ -210,7 +206,7 @@ const RULES = [
       /\bas seen (?:in|on)\b|\bfeatured (?:in|on)\b/gi,
       /\bbacked by\b|\bin partnership with\b|\bendorsed by\b/gi,
       /\blogo (?:wall|list|strip)\b|\bcustomer logos\b/gi,
-      /[“”"][^“”"\n]{20,240}[“”"]\s*[—–-]{1,2}\s*[A-Z][a-zA-Z.]/g,
+      DRAFT_QUOTATION,
     ],
   },
   {

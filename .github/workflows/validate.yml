@@ -39,6 +39,9 @@ jobs:
         # Exit 1 on a static block in an agent file or an oversized Card or reference. The Card
         # reaches agents only through hooks/lateral-inject.mjs, and only when lateral.enabled is true.
         run: node scripts/sync-lateral-card.mjs --check
+      - name: What needs a source is one rule, and its copy is current (ROADMAP M181)
+        # Exit 1 when the copy in emberdoor-growth differs from emberdoor-marketing's file, or another script holds a piece of it.
+        run: node scripts/sync-claim-rule.mjs --check
       - name: Real-task coverage per plugin (ROADMAP 2.2)
         # Exit 1 when a tasks.json entry points at an asset or test that no longer exists, 2 when
         # nothing could be measured. Plugins without a catalogue are listed, not failed.
