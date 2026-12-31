@@ -62,6 +62,11 @@ lockstep: one release number, one tag `vX.Y.Z`.
   would have counted, and `emberdoor doctor` and `emberdoor memory candidates` give the reason. The sessions already
   stored are kept, where the next correction used to empty them. A key cut short is replaced; before, it switched the
   learning off for good.
+- **Lines of body text on the documentation site stay within 80 characters** (#313), in lists, asides, tabs and the
+  footer too; tables and code keep their width. Thanks to
+  [@riteshyadav33302111-cell](https://github.com/riteshyadav33302111-cell), who measured the problem in English and
+  Italian and proposed the fix (#319).
+- **The home page no longer scrolls sideways in a window 320 px wide.**
 
 ## [0.3.9] — 2026-12-31
 
