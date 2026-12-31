@@ -160,8 +160,22 @@ describe('actions that a read verb leads (M70)', () => {
     assert.equal(of('mcp__mcp-server-bwt__fetch_url'), 'outward');
     assert.equal(of('mcp__web-fetch__fetch_url'), 'read');
   });
+  test('starting a workflow and Atlassian\'s destructive path cannot be taken back (#303)', () => {
+    for (const n of ['mcp__github__actions_run_trigger', 'mcp__plugin_github_github__actions_run_trigger', 'mcp__gh-tools__actions_run_trigger', 'mcp__claude_ai_Atlassian__executeDestructive', 'mcp__a__execute_destructive', 'mcp__github__run_workflow']) assert.equal(of(n), 'irreversible', n);
+  });
+  test('readings whose name does not begin with a read verb are read, on the servers they were checked on (#303)', () => {
+    const READS = ['github__issue_read', 'github__pull_request_read', 'plugin_github_github__issue_read', 'claude_ai_GitHub__actions_list', 'github__actions_get', 'claude_ai_Atlassian_Rovo__discover', 'atlassian__executeRead',
+      'claude_ai_Slack__slack_read_channel', 'slack__slack_search_public', 'notion__notion-fetch', 'plugin_github_github__github_list_issues'];
+    for (const n of READS) assert.equal(of(`mcp__${n}`), 'read', n);
+    for (const n of ['acme__issue_read', 'acme__discover', 'githubber__issue_read', 'mail__message_read', 'atlassian__executeWrite', 'github__issue_write', 'github__mark_all_notifications_read']) assert.equal(of(`mcp__${n}`), 'outward', n);
+  });
+  test('the name of the server before the verb hides no action', () => {
+    for (const n of ['slack__slack_send_message', 'slack__slack_schedule_message', 'slack__slack_read_or_create_channel', 'post_office__post_read_receipt', 'acme__slack_read_channel', 'slack__slack', 'slack__slack_slack_x']) assert.equal(of(`mcp__${n}`), 'outward', n);
+    assert.equal(of('mcp__delete__delete_read_marks'), 'irreversible');
+    assert.equal(of('mcp__slack__slack_delete_file'), 'irreversible');
+  });
   test('a malformed entry, or a server expression that does not compile, is rejected', () => {
-    for (const actions of [[{ class: 'outward' }], [{ operation: 'x', class: 'read' }], [{ operation: 'x', class: 'outward', server: '(' }]]) {
+    for (const actions of [[{ class: 'outward' }], [{ operation: 'x', class: 'read' }], [{ operation: 'x', class: 'read', server: '' }], [{ operation: 'x', class: 'local', server: 'a' }], [{ operation: 'x', class: 'outward', server: '(' }]]) {
       assert.notDeepEqual(validateOutwardTools({ ...table, actions }), [], JSON.stringify(actions));
     }
   });

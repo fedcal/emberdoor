@@ -40,6 +40,10 @@ cannot lag the file. All plugins and the marketplace move in lockstep: one relea
 
 ### Fixed
 
+- The connector gate classes by what they do some tools it had wrong (#303). GitHub's `actions_run_trigger` and Atlassian's
+  `executeDestructive` are now `irreversible`. Readings are no longer asked about: `issue_read`, `pull_request_read`,
+  `actions_get` and `actions_list` on a server named for GitHub, `discover` and `executeRead` on one named for Atlassian,
+  and names that begin with the server's own, such as `slack_read_channel`.
 - A database address with a placeholder as its whole password is no longer refused as a secret: `REDACTED`,
   `<your-password>`, `${DB_PASSWORD}`, `$DB_PASSWORD`. The refusal of a real one now shows an example that passes (#314).
 
