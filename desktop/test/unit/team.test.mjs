@@ -71,6 +71,9 @@ test('the team is changed only while the task is assigned', () => {
   assert.equal(stageOf(step('in-analysis', 'agents'), [], { phase: 'analysis' }), 'before');
   assert.equal(stageOf(step('merged', 'merged')), 'after');
   assert.equal(stageOf(step('in-development', 'to-develop'), ['delivery']), 'unknown');
+  // Before the approval the page only reads, so a record that was not read does not hide who writes the analysis.
+  assert.equal(stageOf(step('analysis-ready', 'to-approve'), ['delivery']), 'before');
+  assert.equal(stageOf(step('analysis-ready', 'to-approve'), ['delivery', 'approvals']), 'unknown');
   assert.equal(stageOf(step('to-do', 'differs')), 'unknown');
 });
 

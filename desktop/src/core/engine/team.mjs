@@ -64,10 +64,12 @@ export function membersOf({ proposal, change }, saved) {
 /** The team is changed only while the task is assigned. `before` it there is only who writes the analysis. */
 export function stageOf(step, unread = [], run = null) {
   const why = step.why[0];
-  if (['analysis', 'approvals', 'delivery', 'run'].some((fact) => unread.includes(fact)) || why === 'task.why.differs' || !step.step) return 'unknown';
-  if (run) return ['to-do', 'in-analysis'].includes(step.step) ? 'before' : 'after';
-  if (step.step === 'in-development' && why === 'task.why.to-develop' && !step.lapsed) return 'assigned';
-  return ['to-do', 'in-analysis', 'analysis-ready'].includes(step.step) ? 'before' : 'after';
+  if (['analysis', 'approvals', 'run'].some((fact) => unread.includes(fact)) || why === 'task.why.differs' || !step.step) return 'unknown';
+  const early = ['to-do', 'in-analysis'].includes(step.step) || (!run && step.step === 'analysis-ready');
+  const assigned = !run && step.step === 'in-development' && why === 'task.why.to-develop' && !step.lapsed;
+  const stage = early ? 'before' : assigned ? 'assigned' : 'after';
+  // Without the delivery record the task may be merged already. Before the approval the page only reads, so that stage stays.
+  return unread.includes('delivery') && stage !== 'before' ? 'unknown' : stage;
 }
 
 export const choiceFile = (key, analysis, changes) => ({ schema: SCHEMA, task: key, analysis, changes });

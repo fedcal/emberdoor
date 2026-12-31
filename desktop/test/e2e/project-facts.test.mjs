@@ -8,6 +8,7 @@ import { DELIVERY_NAME } from '../../src/core/delivery-file.mjs';
 import { FORMER } from '../../src/core/identity.mjs';
 import { loadAxe, runAxe } from './axe.mjs';
 import { launch } from './launch.mjs';
+import { ON } from '../../src/parts/index.mjs';
 import { NO_STAND_IN } from './start.mjs';
 
 const FIXTURE = fileURLToPath(new URL('../delivery.fixture.json', import.meta.url));
@@ -127,7 +128,8 @@ describe('a project that has a delivery file', () => {
     await s.page.waitForFunction(() => innerWidth === 640, null, { timeout: 5000 });
     const lines = await s.page.locator('[id^=view-]').evaluateAll((all) => all.map((one) => { const words = [...one.querySelectorAll('*')].findLast((e) => e.children.length === 0 && e.textContent.trim() !== '' && !/^\d+$/.test(e.textContent)); return [words.textContent, Math.round(words.getBoundingClientRect().height / Number.parseFloat(getComputedStyle(words).lineHeight))]; }));
     assert.deepEqual(lines.filter(([, count]) => count !== 1), []);
-    assert.equal(lines.length, 9);
+    // The switches add entries to the menu: tasks one, the engine two.
+    assert.equal(lines.length, 9 + (ON.tasks ? 1 : 0) + (ON.engine ? 2 : 0));
     await size(1280, 800, 1);
     await s.page.locator('#language-en').click();
   });

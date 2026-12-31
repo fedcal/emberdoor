@@ -51,14 +51,13 @@ describe('the page of a task', { skip }, () => {
   });
   after(() => s?.close());
 
-  test('it opens from the list with the keyboard, on its title, and going back starts at the title of the list', async () => {
+  test('it opens from the list with the keyboard, on its title, and going back lands on the task one came from', async () => {
     await open(TITLE);
     await focusIs('title');
     assert.match(await textOf('title'), new RegExp(TITLE));
     await s.page.locator('#view-tasks').press('Enter');
-    await s.page.getByRole('link', { name: TITLE }).first().waitFor();
-    await focusIs('title');
-    assert.doesNotMatch(await textOf('title'), new RegExp(TITLE));
+    // Who comes back from a task lands on it, not on the title of the list.
+    await s.page.waitForFunction((title) => document.activeElement?.id.startsWith('tasks-row-') && document.activeElement.textContent.includes(title), TITLE, { timeout: 5000 });
   });
 
   test('its facts are there, and one that nobody could read says so', async () => {
@@ -113,7 +112,7 @@ describe('the page of a task', { skip }, () => {
     const stops = await stopsOf(s);
     assert.deepEqual(stops.filter(({ free }) => !free), []);
     // The panels of the other parts come after.
-    const first = ['open-task-page', ...(await s.page.locator('#next').count() ? ['next'] : []), 'read-task', 'task-text-words-more', 'answer-task'];
+    const first = ['open-task-page', ...(await s.page.locator('#next').count() ? ['next'] : []), 'read-task', 'task-text-words-more', ...(await s.page.locator('#split-task').count() ? ['split-task'] : []), 'answer-task'];
     assert.deepEqual(stops.slice(0, first.length).map(({ id }) => id), first);
   });
 
