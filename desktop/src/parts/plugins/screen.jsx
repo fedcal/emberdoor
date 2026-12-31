@@ -85,7 +85,7 @@ function OurSection({ plugins }) {
 
 function OtherSection({ plugins }) {
   const { t } = useInterface();
-  const line = (plugin, i) => ({ key: i, data: { other: plugin.name, state: plugin.state }, content: <><Words strong>{plugin.name}</Words><Known plugin={plugin} /></> });
+  const line = (plugin, i) => ({ key: i, data: { other: plugin.name, state: plugin.state }, content: <><Words strong>{plugin.name}</Words><Known plugin={plugin} /><Words quiet>{t('plugins.newer.unknown')}</Words></> });
   return (
     <Section id="plugins-others" title={t('plugins.others', { count: plugins.length })}>
       {plugins.length > 0 ? <List kind="lines" items={plugins.map(line)} /> : <Words>{t('plugins.others.none')}</Words>}

@@ -149,3 +149,9 @@ test('Home and this page say in both languages that ours is off, or that it is n
     assert.equal(sentence.test(home), state !== 'on', `Home, ${language} ${state}`);
   }
 });
+
+test('of a plugin that is not ours the page says that a newer version is not known, and never that there is none', async () => {
+  const page = wordsOf(await draw(read([entry(CORE), entry('formatter@tools'), entry('notes@synced')])));
+  // One for ours, one for each of the others.
+  assert.equal([...page.matchAll(/Whether a newer version exists is not known\./g)].length, 3);
+});

@@ -100,3 +100,16 @@ test('the team and the departments have every text, in both languages', { skip: 
     }
   }
 });
+
+test('a planned department has no date and no button, and Claude Code that does not answer is "not known", never off', { skip: OFF }, async () => {
+  const rows = proposeTeam({ touches: {} }, { rules, installed }).departments;
+  const real = rows.find((one) => one.department.endsWith('-quality'));
+  for (const [language, soon, unknown, off] of [['en', /No date\./, /Not known/, /Switched off/], ['it', /Nessuna data\.|Senza data\./, /Non noto/, /Spento/]]) {
+    const planned = await page('departments', language, { departments: { view: { departments: [{ ...real, status: 'planned', agents: [], room: null }] } } });
+    assert.match(planned, soon);
+    assert.doesNotMatch(planned, /departments-switch-|20[2-9][0-9]/);
+    const silent = await page('departments', language, { departments: { view: { departments: [{ ...real, state: 'not-known', room: null }] } } });
+    assert.match(silent, unknown);
+    assert.doesNotMatch(silent, off);
+  }
+});
