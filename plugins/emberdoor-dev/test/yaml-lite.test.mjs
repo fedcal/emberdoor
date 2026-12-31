@@ -9,7 +9,7 @@ test('a document it can read is a map of plain keys, one to a line', () => {
 });
 
 test('every other form is named, whatever it holds', () => {
-  const forms = ['{ a: 1 }\n', '{\n  a: 1\n}\n', '--- { a: 1 }\n', '--- {\n  a: 1 }\n', '--- a: 1\n', '--- !!map\na: 1\n', '&x\na: 1\n', '&x a: 1\n', '!!str a: 1\n', '*x : 1\n', '? a\n: 1\n', '<<: *x\n',
+  const forms = ['a: 1\rb: 1\n', 'a: 1\u2028b: 1\n', 'a: x\u0085b: 1\n', '# c\rb: 1\n', '{ a: 1 }\n', '{\n  a: 1\n}\n', '--- { a: 1 }\n', '--- {\n  a: 1 }\n', '--- a: 1\n', '--- !!map\na: 1\n', '&x\na: 1\n', '&x a: 1\n', '!!str a: 1\n', '*x : 1\n', '? a\n: 1\n', '<<: *x\n',
     '  a: 1\n', '"\\u0061": 1\n', '${A}: 1\n', 'a: 1\n---\nb: 1\n', 'a: 1\n...\nb: 1\n', '---\n%YAML 1.2\na: 1\n', 'a: 1\na: 2\n', '- a\n', '[a]\n', 'text\n'];
   for (const text of forms) assert.notEqual(unreadable(text), null, text);
 });

@@ -17,6 +17,7 @@ import { packProblems, packFormat, V1_FACTS, V1_THEMES } from '../lib/pack-rules
 import { packSources, pluginRoots, enabledPluginNames, defaultPluginsDir } from '../lib/plugins.mjs';
 import { checkResultProblems } from '../lib/checks.mjs';
 import { validate, loadSchema } from '../lib/emberdoor.mjs';
+import { stackPack } from './stack-pack-helpers.mjs';
 import { checkPacks } from '../../../scripts/lib/pack-gate.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
@@ -66,6 +67,18 @@ describe('the five shipped legal packs load through the kernel loader', () => {
       assert.deepEqual(p.controls.map((c) => c.controlId), disk.controls.map((c) => c.controlId));
       assert.equal(p.format, 'pack.v4');
       assert.equal(p.kind, 'jurisdiction');
+    }
+  });
+
+  test('one pack of every published or experimental format loads, from pack.v3 on', () => {
+    const formats = fs.readdirSync(SCHEMA_DIR).map((f) => /^(pack\.v\d+)\.schema\.json$/.exec(f)?.[1]).filter((f) => f && f !== 'pack.v2').sort();
+    for (const needed of ['pack.v3', 'pack.v4', 'pack.v6']) assert.ok(formats.includes(needed), `${needed} has lost its schema`);
+    const older = loadPacks({ sources: packSources({ pluginsDir: pluginsDir({ 'older/example.json': stackPack() }) }) });
+    const read = [...loaded.packs, ...older.packs];
+    for (const format of formats) {
+      assert.equal(packFormat({ schema: format }), format, `${format} has a schema and no reader`);
+      const one = read.find((p) => p.format === format);
+      assert.ok(one, `no pack in ${format} was loaded: ${JSON.stringify([...loaded.problems, ...older.problems])}`);
     }
   });
 

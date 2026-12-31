@@ -19,7 +19,7 @@
       "Known vulnerabilities in the crates: the audit command is shown, and it asks a database, so the pack does not run it",
       "What a build script or a procedural macro does: it is a program, and could change a file or use the network",
       "A crate below this folder that is not a member of its workspace, such as one for fuzzing: run the pack there with --at",
-      "A single lint that is allowed in the sources, in the lints table of Cargo.toml or in rustflags: Clippy does not report it, and does not say so"
+      "A lint, or a group of lints such as clippy::style, that is allowed in the sources, in the lints table of Cargo.toml or in rustflags: Clippy does not report it, and does not say so"
     ]
   },
   "stack": {

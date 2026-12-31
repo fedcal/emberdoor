@@ -16,51 +16,40 @@ import path from 'node:path';
 import { nothing, run, unknown } from '../shared/answer.mjs';
 import { upwards } from '../shared/settings.mjs';
 import { readText } from '../node-typescript/project.mjs';
+import { settingsIn } from './toml.mjs';
 
-const KEY = (names) => new RegExp(`(?:^|[\\s.{,])["']?(${names})["']?\\s*=`, 'm');
-/** The strings of a value: one, or a list over any number of lines. */
-const VALUE = /^\s*(?:\[[^\]]*\]|"(?:[^"\\\n]|\\.)*"|'[^'\n]*')/;
-const STRINGS = /"((?:[^"\\\n]|\\.)*)"|'([^'\n]*)'/g;
+const GROUPS = ['style', 'complexity', 'perf', 'correctness', 'suspicious'].map((name) => `clippy::${name}`);
 
 /** Why these flags leave no warning to report, or null. An argument file (@name) is not opened. */
 function hiding(flags) {
   const line = flags.join(' ');
-  if (/--cap-lints|(?:-A|--allow)[\s=]*(?:warnings|clippy::all)\b/.test(line)) return 'rustflags that hide warnings';
-  return /(?:^|\s)@|\\/.test(line) ? 'rustflags in a form this check does not read, which could hide warnings' : null;
+  const allowed = [...line.matchAll(/(?:^|\s)(?:-A|--allow)[\s=]*([\w:-]+)/g)].map((m) => m[1]);
+  if (/(?:^|\s)--cap-lints/.test(line) || allowed.some((lint) => ['warnings', 'clippy::all'].includes(lint)) || GROUPS.every((group) => allowed.includes(group))) return 'rustflags that hide warnings';
+  return /(?:^|\s)@/.test(line) ? NOT_READ : null;
 }
 
-/** Every value of a key, as lists of strings; null for one that is not a string or a list of strings. */
-function valuesOf(text, key) {
-  return [...text.matchAll(new RegExp(KEY(key), 'gm'))].map((m) => {
-    const value = VALUE.exec(text.slice(m.index + m[0].length))?.[0];
-    return value === undefined ? null : [...value.matchAll(STRINGS)].map(([, a, b]) => a ?? b);
-  });
-}
-
-const named = (key, why) => (text) => { const m = KEY(key).exec(text); return m ? [why(m[1])] : []; };
+const NOT_READ = 'rustflags in a form this check does not read, which could hide warnings';
+const named = (names, why) => ({ name }) => (names.includes(name) ? why(name) : null);
 /** What makes the silence of Clippy worth nothing. */
 const SILENT = [
-  named('clippy', () => 'an alias named clippy, which is run in place of Clippy'),
-  named('include', () => 'include, which brings in settings this check does not read'),
-  (text) => (/"[^"\n]*\\[^"\n]*"\s*[=.\]]/.test(text) ? ['a key written with an escape, which this check does not read'] : []),
-  (text) => valuesOf(text, 'rustflags').map((flags) => (flags ? hiding(flags) : 'rustflags in a form this check does not read, which could hide warnings')).filter(Boolean),
-  (text) => (valuesOf(text, 'warnings').some((v) => !/^(?:warn|deny)$/.test(v?.join(' ') ?? '')) ? ['build.warnings, which hides warnings'] : []),
+  named(['clippy'], () => 'an alias named clippy, which is run in place of Clippy'),
+  named(['include'], () => 'include, which brings in settings this check does not read'),
+  ({ name, value }) => (name === 'rustflags' ? (value ? hiding(value) : NOT_READ) : null),
+  ({ name, value }) => (name === 'warnings' && !/^(?:warn|deny)$/.test(value?.join(' ') ?? '') ? 'build.warnings, which hides warnings' : null),
 ];
-const PROGRAM = [named('rustc|rustc-wrapper|rustc-workspace-wrapper', (key) => `${key}, a program that is run in place of the compiler`)];
-const TOOLCHAIN = [named('path', () => 'a toolchain by its path, which is run in place of the installed one')];
+const PROGRAM = [named(['rustc', 'rustc-wrapper', 'rustc-workspace-wrapper'], (name) => `${name}, a program that is run in place of the compiler`)];
+const TOOLCHAIN = [named(['path'], () => 'a toolchain by its path, which is run in place of the installed one')];
 const CONFIGS = ['.cargo/config.toml', '.cargo/config'];
+/** The older rust-toolchain may hold a bare name, such as nightly-2026-12-01, and then no key. */
 const TOOLCHAINS = ['rust-toolchain.toml', 'rust-toolchain'];
-
-/** Without comments: a # outside quotes. It works on one line at a time, so a string over several lines is not read. */
-const uncommented = (text) => text.split(/\r?\n/).map((l) => /^(?:"(?:[^"\\]|\\.)*"|'[^']*'|[^"'#]|["'])*/.exec(l)[0]).join('\n');
 
 function reasonsOf(file, shown, rules) {
   const { text, missing, problem } = readText(file);
   if (missing) return [];
   if (text === undefined) return [`${shown}: ${problem}`];
-  const plain = uncommented(text);
-  if (/"""|'''/.test(plain)) return [`${shown} holds a string over several lines, which this check does not read`];
-  return rules.flatMap((rule) => rule(plain)).map((why) => `${shown} sets ${why}`);
+  const settings = settingsIn(text);
+  if (typeof settings === 'string') return [`${shown} ${settings}`];
+  return [...new Set(settings.flatMap((setting) => rules.map((rule) => rule(setting))).filter(Boolean))].map((why) => `${shown} sets ${why}`);
 }
 
 /** The folders above the repository, which Cargo reads too. */

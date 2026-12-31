@@ -43,6 +43,7 @@ function plainMap(lines) {
 }
 
 export function unreadable(text) {
+  if (/\r(?!\n)|[\u0085\u2028\u2029]/.test(text)) return 'it breaks a line with a character that is not a line feed';
   const all = documentLines(text);
   if (all.filter((l) => /^---/.test(l)).some((l) => l !== '---')) return 'the document starts on the line of its mark';
   const start = all.findIndex((l) => !l.startsWith('%'));

@@ -57,8 +57,11 @@ test('what hides every warning is refused, in the settings and in the environmen
   for (const text of ['[build]\nrustflags = ["--cap-lints=allow"]\n', '[target."cfg(all())"]\nrustflags = "--cap-lints warn"\n', '[build]\nrustflags = ["-A", "warnings"]\n', '[build]\nrustflags = ["-Aclippy::all"]\n', '[build]\nrustflags = [\n  "--allow",\n  "warnings",\n]\n', '[build]\nwarnings = "allow"\n']) {
     assert.match(String(at(text)), /hides? warnings/, text);
   }
+  const groups = ['style', 'complexity', 'perf', 'correctness', 'suspicious'].map((g) => `"-Aclippy::${g}"`);
+  for (const text of ['[build]\nrustflags = ["\\u002d-cap-lints=allow"]\n', '[build]\nrustflags = ["\\x2d-cap-lints=allow"]\n', '[build]\nrustflags = ["--cfg=a[1]", "--cap-lints=allow"]\n', 'build = { rustflags = ["--cfg", "a=\\"]\\"", "--cap-lints=allow"] }\n', `[build]\nrustflags = [${groups}]\n`]) assert.match(String(at(text)), /hide warnings/, text);
+  for (const text of ['[build]\nrustflags = ["--cfg", "getrandom_backend=\\"wasm_js\\""]\n', '[alias]\nx = "run --config \'a=\\"b\\"\'"\n', '[target.\'cfg(all(target_os = "macos"))\']\nrustflags = ["-C", "link-arg=-ObjC"]\n', `[build]\nrustflags = [${groups.slice(1)}]\n`]) assert.equal(at(text), true, text);
   for (const env of [{ RUSTFLAGS: '--cap-lints=allow' }, { CARGO_BUILD_RUSTFLAGS: '-Awarnings' }, { CARGO_ENCODED_RUSTFLAGS: '-A\u001fwarnings' }, { CARGO_BUILD_WARNINGS: 'allow' }]) assert.match(String(at('', env)), /hides? warnings/, JSON.stringify(env));
-  for (const text of ['[build]\nrustflags = ["@args"]\n', '[build]\nrustflags = ["\\u002d-cap-lints=allow"]\n', '[build]\nrustflags = 1\n']) assert.match(String(at(text)), /does not read, which could hide warnings/, text);
+  for (const text of ['[build]\nrustflags = ["@args"]\n', '[build]\nrustflags = 1\n']) assert.match(String(at(text)), /does not read, which could hide warnings/, text);
   for (const env of [{ CARGO_TARGET_AARCH64_UNKNOWN_LINUX_GNU_RUSTFLAGS: '--cap-lints=allow' }, { RUSTFLAGS: '@args' }]) assert.match(String(at('', env)), /hides warnings or could/);
   assert.match(String(at('', { CARGO_ALIAS_CLIPPY: 'check' })), /in place of Clippy/);
   const home = project({ 'config.toml': '[build]\nrustc-wrapper = "sccache"\n' });

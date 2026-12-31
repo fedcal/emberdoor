@@ -180,7 +180,7 @@ The same list, in the words of the pack, is printed by `stacks show`. A clean an
 - Known vulnerabilities in the crates. `stacks show` prints the audit command, which asks a database.
 - What a build script or a procedural macro does.
 - A crate below the folder that is not a member of its workspace, such as one for fuzzing: check it with `--at`.
-- A single lint that is allowed in the sources, in the `lints` table of `Cargo.toml` or in `rustflags`: Clippy does not report it, and does not say so.
+- A lint, or a group of lints such as `clippy::style`, that is allowed in the sources, in the `lints` table of `Cargo.toml` or in `rustflags`: Clippy does not report it, and does not say so.
 
 ### C and C++ (`cpp`)
 

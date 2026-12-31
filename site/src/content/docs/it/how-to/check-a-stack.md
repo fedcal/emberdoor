@@ -183,7 +183,7 @@ Lo stesso elenco, con le parole del pacchetto, è stampato da `stacks show`. Una
 - Le vulnerabilità note nei crate. `stacks show` stampa il comando di audit, che interroga un database.
 - Che cosa fa uno script di build o una macro procedurale.
 - Un crate sotto la cartella che non è membro del suo workspace, per esempio uno per il fuzzing: controllalo con `--at`.
-- Una singola regola permessa nei sorgenti, nella tabella `lints` di `Cargo.toml` o in `rustflags`: Clippy non la segnala, e non lo dice.
+- Le regole permesse nei sorgenti, nella tabella `lints` di `Cargo.toml` o in `rustflags`, una o un gruppo come `clippy::style`: Clippy non le segnala, e non lo dice.
 
 ### C e C++ (`cpp`)
 
