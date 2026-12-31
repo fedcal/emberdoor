@@ -1,0 +1,14 @@
+{
+  "_comment": "The tools of mcp/server.mjs. `budget` is the most tokens, at four characters each, that names, descriptions, schemas and instructions may take together: test/mcp.test.mjs fails above it.",
+  "budget": 900,
+  "instructions": "Who imports a file, what a change touches, how two files connect: from the project's stored graph, with the line behind each answer. Use these before searching the text for importers. No answer means that nothing uses a file: search the text before deleting one. The first line names the tree that was read; for another git worktree use the command `emberdoor graph`.",
+  "tools": [
+    { "name": "importers", "description": "Files that import this file, each with the importing line.", "properties": { "file": "string" }, "required": ["file"] },
+    { "name": "imports", "description": "Files and packages this file imports.", "properties": { "file": "string" }, "required": ["file"] },
+    { "name": "impact", "description": "What a change to these files touches, nearest first: importers step by step, tests, and the decisions, facts and requirements that name them.", "properties": { "files": "strings", "depth": "integer" }, "required": ["files"] },
+    { "name": "path", "description": "One shortest chain of dependencies from one file to another.", "properties": { "from": "string", "to": "string" }, "required": ["from", "to"] },
+    { "name": "outline", "description": "Headings of a Markdown file with their line ranges, to read one section instead of the file.", "properties": { "file": "string" }, "required": ["file"] },
+    { "name": "find", "description": "Files, folders, packages and headings by the words of their name.", "properties": { "text": "string" }, "required": ["text"] },
+    { "name": "status", "description": "Is the graph up to date, what was left out of it and what it cannot see.", "properties": {}, "required": [] }
+  ]
+}

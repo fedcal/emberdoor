@@ -27,7 +27,7 @@ This page is generated from [`ROADMAP.md`](https://github.com/fedcal/emberdoor/b
 
 ## Progress
 
-517 of 1172 exit-criteria boxes are ticked (44%).
+524 of 1172 exit-criteria boxes are ticked (45%).
 
 The count follows the roadmap's own rule: every line that starts, after optional spaces, with `- [x]` or `- [ ]`, counted under the `### 5.n` heading it follows. Gate boxes belong to their section, so the milestone column is lower than the section column.
 
@@ -43,7 +43,7 @@ The count follows the roadmap's own rule: every line that starts, after optional
 | 5.9 Track E: real-world evidence (parallel; gates stable promotions and 1.0.0) | 1 | 9 | 11% | — |
 | 5.10 1.0.0: Declare stability | 0 | 6 | 0% | — |
 | 5.13 Track V: market validation (revision 2d; gates Phases 2–5, the standards work and multi-harness breadth) | 36 | 93 | 39% | 36 / 88 |
-| 5.14 Revision 2e milestones: owned disciplines, evidence and trust (M92–M110) | 58 | 193 | 30% | 58 / 193 |
+| 5.14 Revision 2e milestones: owned disciplines, evidence and trust (M92–M110) | 65 | 193 | 34% | 65 / 193 |
 | 5.15 Revision 2g milestones: the firm layer and the departments (M111–M134) | 44 | 138 | 32% | 44 / 138 |
 | 5.16 Revision 2i milestones: what the analyses declined, and unattended runs (M135–M136) | 0 | 10 | 0% | 0 / 10 |
 | 5.17 Revision 2j milestones: adopting an existing repository (M137–M138) | 18 | 26 | 69% | 18 / 26 |
@@ -57,18 +57,17 @@ The count follows the roadmap's own rule: every line that starts, after optional
 | 5.25 Revision 2p milestones: Emberdoor's own mark, and every detail of an interface (M179–M180) | 5 | 14 | 36% | 5 / 14 |
 | 5.26 Revision 2p milestones: posts, images, video, games, office files, and where Emberdoor works (M181–M186) | 37 | 47 | 79% | 37 / 47 |
 | 5.27 Revision 2q milestones: the application as a platform of tasks, and a TypeScript agent (M187–M194) | 3 | 61 | 5% | 3 / 61 |
-| **All of section 5** | **517** | **1172** | **44%** | **504 / 1115** |
+| **All of section 5** | **524** | **1172** | **45%** | **511 / 1115** |
 
 ## Being worked on now
 
-164 of 190 milestones are current work. The start-now table of ROADMAP.md (section 5.14.1) is the one place that says so; whether a milestone is finished is read from its boxes, not from that table.
+165 of 190 milestones are current work. The start-now table of ROADMAP.md (section 5.14.1) is the one place that says so; whether a milestone is finished is read from its boxes, not from that table.
 
 | Order | Milestones | Count |
 | --- | --- | --- |
-| current work | M01–M62, M66, M68–M104, M106, M107, M109–M134, M148–M150, M152–M159, M162, M165–M169, M172–M177, M179–M181, M184–M193 | 164 |
+| current work | M01–M62, M66, M68–M104, M106–M134, M148–M150, M152–M159, M162, M165–M169, M172–M177, M179–M181, M184–M193 | 165 |
 | later, ordered by its own gate or trigger | M63–M65, M67, M105, M160, M161, M163, M164, M170, M171, M178, M182, M183 | 14 |
 | order is an open question | M135–M140, M145–M147, M151, M194 | 11 |
-| after the token measurement of M107 | M108 | 1 |
 
 ### What orders the current work
 
@@ -98,6 +97,7 @@ The count follows the roadmap's own rule: every line that starts, after optional
 | D26, D28 | M93 |
 | D26, D28, D33 | M92 |
 | D26, D29, D34 | M95 |
+| D31, changed 2026-12-31 | M108 |
 | D32, D92 | M109 |
 | D120, D148 | M149, M150 |
 | D157, D162, D165 | M188, M189 |
@@ -259,7 +259,7 @@ The P0 set, marked in the milestone headings: M92–M95, M100.
 
 ### 5.14 Revision 2e milestones: owned disciplines, evidence and trust (M92–M110)
 
-19 milestones; 58 of 193 milestone boxes ticked.
+19 milestones; 65 of 193 milestone boxes ticked.
 
 | Id | Milestone | Status | Order | Target | Depends on | GitHub |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -279,7 +279,7 @@ The P0 set, marked in the milestone headings: M92–M95, M100.
 | <a id="m105"></a>**M105** | Pilot harness, and the portability decision | not started, 0 of 4 | later, ordered by its own gate or trigger | unassigned (not started: D54, Claude Code only for now) | [M103](#m103), [M96](#m96) | [Issue search](https://github.com/fedcal/emberdoor/issues?q=in%3Atitle+%22M105+%C2%B7%22) · [Section](https://github.com/fedcal/emberdoor/blob/main/ROADMAP.md#m105--pilot-harness-and-the-portability-decision--target-unassigned-not-started-d54-claude-code-only-for-now) |
 | <a id="m106"></a>**M106** | Business shared context: organisation profile, metric registry, readable artefacts | in progress, 5 of 6 | current work | unassigned (D39: starts now; opens Phase 2) | [M16](#m16), [M17](#m17), [M24](#m24), [M27](#m27), [M31](#m31), [M32](#m32) | [Issue search](https://github.com/fedcal/emberdoor/issues?q=in%3Atitle+%22M106+%C2%B7%22) · [Section](https://github.com/fedcal/emberdoor/blob/main/ROADMAP.md#m106--business-shared-context-organisation-profile-metric-registry-readable-artefacts--target-unassigned-d39-starts-now-opens-phase-2) |
 | <a id="m107"></a>**M107** | Project graph, the walking skeleton (`emberdoor-graph`) | in progress, 11 of 16 | current work | unassigned (D31: starts now) | [M04](#m04), [M06](#m06), [M07](#m07), [M10](#m10), [M11](#m11), [M69](#m69), [M95](#m95), [M82](#m82) | [Issue search](https://github.com/fedcal/emberdoor/issues?q=in%3Atitle+%22M107+%C2%B7%22) · [Section](https://github.com/fedcal/emberdoor/blob/main/ROADMAP.md#m107--project-graph-the-walking-skeleton-emberdoor-graph--target-unassigned-d31-starts-now) |
-| <a id="m108"></a>**M108** | Project graph: depth, consumers and outputs | not started, 0 of 14 | after the token measurement of M107 | unassigned (D31: after M107's token measurement) | [M107](#m107), [M82](#m82), [M95](#m95), [M100](#m100), [M93](#m93), [M13](#m13), [M14](#m14), [M66](#m66), [M15](#m15) | [Issue search](https://github.com/fedcal/emberdoor/issues?q=in%3Atitle+%22M108+%C2%B7%22) · [Section](https://github.com/fedcal/emberdoor/blob/main/ROADMAP.md#m108--project-graph-depth-consumers-and-outputs--target-unassigned-d31-after-m107s-token-measurement) |
+| <a id="m108"></a>**M108** | Project graph: depth, consumers and outputs | in progress, 7 of 14 | current work | unassigned (D31, changed 2026-12-31: starts now) | [M107](#m107), [M82](#m82), [M95](#m95), [M100](#m100), [M93](#m93), [M13](#m13), [M14](#m14), [M66](#m66), [M15](#m15) | [Issue search](https://github.com/fedcal/emberdoor/issues?q=in%3Atitle+%22M108+%C2%B7%22) · [Section](https://github.com/fedcal/emberdoor/blob/main/ROADMAP.md#m108--project-graph-depth-consumers-and-outputs--target-unassigned-d31-changed-2026-12-31-starts-now) |
 | <a id="m109"></a>**M109** | Project graph: the rest of the source's surface, with consented sending | not started, 0 of 18 | current work | unassigned (D92: starts with M107 and M108) | [M107](#m107), [M108](#m108), [M95](#m95), [M17](#m17), [M100](#m100), [M102](#m102), [M105](#m105) | [Issue search](https://github.com/fedcal/emberdoor/issues?q=in%3Atitle+%22M109+%C2%B7%22) · [Section](https://github.com/fedcal/emberdoor/blob/main/ROADMAP.md#m109--project-graph-the-rest-of-the-sources-surface-with-consented-sending--target-unassigned-d92-starts-with-m107-and-m108) |
 | <a id="m110"></a>**M110** | How the departments work together: the operating model | not started, 0 of 8 | current work | unassigned (D38, D39: starts now) | [M82](#m82), [M93](#m93), [M94](#m94), [M95](#m95), [M101](#m101), [M103](#m103), [M15](#m15), [M16](#m16), [M34](#m34) | [Issue search](https://github.com/fedcal/emberdoor/issues?q=in%3Atitle+%22M110+%C2%B7%22) · [Section](https://github.com/fedcal/emberdoor/blob/main/ROADMAP.md#m110--how-the-departments-work-together-the-operating-model--target-unassigned-d38-d39-starts-now) |
 
@@ -497,7 +497,7 @@ The P0 set, marked in the milestone headings: M92–M95, M100.
 | The items the analyses themselves declined: cross-provider commands that send code to other vendors; skills with payment authority, one-time-code reading or people scraping; executive personas and self-grading; composite readiness scores; instinct export, import and promotion; persuasion principles as a design method; and the others listed row by row in each analysis's appendix (revision 2e) | **deliberately deferred trade**: each conflicts with a pillar (evidence over claims, mechanisms over prompts, no data leaving the machine) | the maintainer names one to reopen (Q86, closed by D84); each is input to the limits page (M89) **No longer "not now": superseded by D84 (revision 2i).** Every item is a requirement in M135, under D51 and the scraping boundary. |
 | Stack packs, the pilot harness and the business shared context (M104, M105, M106), and the revision 2e boxes on M66, M24–M33, M39 and M71 (revision 2e) | **deliberately deferred trade** (D24, kept by D26): catalogue breadth | the Track V gate passes **Superseded in part by D39 (revision 2f):** M104, M106 and those boxes are current work; M105 stays here: it does not start (D54, revision 2i). |
 | The 29 graphify capabilities its analysis declined (`graphify.md` §3.3) (revision 2e) | **No longer "not now": superseded by D32 (revision 2f).** All 29 are requirements REQ-GRAPH-034 to -062 in M109. The row is kept so that the reversal can be read | not applicable; M109 starts with M107 and M108 (D92, revision 2i) |
-| The breadth of the project graph (M108) (revision 2e) | **No longer "not now": superseded by D31 (revision 2f).** M108 starts after M107's token measurement and does not wait for the Track V gate | not applicable |
+| The breadth of the project graph (M108) (revision 2e) | **No longer "not now": superseded by D31 (revision 2f).** M108 starts now (D31, changed 2026-12-31): it waits neither for M107's token measurement nor for the Track V gate | not applicable |
 | Firm functions that need more than one client: a conflict-of-interest register, utilisation targets for roles, commercial pricing of a mandate (REQ-CONS-ORG-043, -044, -045) (revision 2g) | **deliberately deferred trade**: the operating-model analysis records them as excluded; Emberdoor serves one person's projects | Emberdoor serves more than one client in one installation |
 | Connected devices and embedded firmware as a plugin of its own (`emberdoor-embedded`; REQ-CONS-TECH-080, -081) (revisions 2g and 2g-a) | **insufficient evidence of value** (D44): the technology analysis that named it records it as not to be built now, and no device project exists | a device project exists; until then the embedded roles are in `emberdoor-robotics` (M134) |
 | The offerings the strategy and finance analyses mark out of reach or outside personal-project scale (REQ-CONS-STRAT-009, REQ-CONS-FIN-010), and every inventory row with the verdict OUT OF REACH in the six analyses (revision 2g) | **deliberately deferred trade**: a coding agent cannot perform them, or they have no meaning for a personal project; the two requirements are the record of that | the maintainer names one to reopen; they feed the limits page (M89) |

@@ -280,6 +280,8 @@ Linux. L'obiettivo del progetto per tutto quel percorso è cinque minuti; non es
      blackboard artifacts           ~0 tokens (never loaded wholesale) [estimated]
      plugin surface (upper bound)    ~35824 tokens — 121 agent and 163 skill descriptions across all 35 plugins in the tree [estimated]
                                     no settings file names an enabled plugin, so this is a ceiling, not a measurement
+     MCP tool descriptions          ~2096 tokens in 16 tools: emberdoor-core ~1499, emberdoor-graph ~597 [estimated]
+                                    at session start Claude Code loads ~342 of names and instructions, and a description when it needs one, unless tool search is off
 
      eager loading would cost       ~61 tokens per session [estimated]
      index-first costs              ~78 tokens per session [estimated]

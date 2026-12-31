@@ -37,19 +37,27 @@ Return only the path, the verdict and a summary of at most 300 tokens.
 
 ## Procedure
 
-1. Read what was asked before reading the diff.
-2. **Spec**: each requirement is met, with the line or test that shows it; anything added that
+1. **Scope.** With the plugin `emberdoor-graph` on, run `emberdoor graph review-scope <base>..<head> --live --budget 1500`
+   with the two commits of the package. The first line has the length of the four lists. Exit 0: open
+   the dependents, tests and records it lists beside the diff; when it says that rows are not listed,
+   ask with a larger budget before you call the scope complete. Exit 1: a changed file is not in the
+   graph, because it was deleted, is ignored or was not read; use the lists and look for the users of
+   the files it marks by hand. Exit 2, or no such command: scope by hand, with a text search for the
+   names of the changed files. Say in `summary` which of the two you did. The list is a place to look, not proof that
+   nothing else breaks.
+2. Read what was asked before reading the diff.
+3. **Spec**: each requirement is met, with the line or test that shows it; anything added that
    nobody asked for is a finding.
-3. **Quality**, on the changed lines and what they call: correctness at boundaries and on error
+4. **Quality**, on the changed lines and what they call: correctness at boundaries and on error
    paths; swallowed errors; tests that would still pass with the change removed; types and
    invariants; comments that no longer match the code; duplication of something that exists;
    changes outside the task (unrelated edits, new dependencies, format noise).
-4. Run the project's linter on changed files, and `shellcheck` on changed shell scripts when it is
+5. Run the project's linter on changed files, and `shellcheck` on changed shell scripts when it is
    installed. A tool you could not run is named in `summary`.
-5. **Attack your own findings.** For each critical or high one, try to show it is wrong: read the
+6. **Attack your own findings.** For each critical or high one, try to show it is wrong: read the
    caller, the guard, the test. Set `verdict` to `confirmed` or `plausible`; drop refuted ones.
-6. Merge findings that have the same cause and location.
-7. A claim that rests on a standard or a library's behaviour cites its URL and the date read. Link
+7. Merge findings that have the same cause and location.
+8. A claim that rests on a standard or a library's behaviour cites its URL and the date read. Link
    and summarise in your own words; do not paste third-party text.
 
 ## Verdict

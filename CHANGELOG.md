@@ -124,6 +124,10 @@ lockstep: one release number, one tag `vX.Y.Z`.
   and what followed a gate question is recorded.
 - **Two checks of the validator.** A pricing change needs all five records it owes, and no business check may hold a
   rate, a threshold or a deadline as a literal.
+- **The project graph, second part (M108).** Links from facts, runbooks, decisions and requirements to the paths they
+  constrain, grouping, `emberdoor graph impact`, `graph review-scope` for a reviewer, a local page with a text
+  equivalent, `graph report --map`, and the size of the plugins' MCP tools in `emberdoor tokens`. No saving of tokens
+  has been measured.
 
 ### Changed
 

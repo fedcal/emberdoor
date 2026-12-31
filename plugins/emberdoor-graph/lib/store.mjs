@@ -14,8 +14,8 @@ import { checkWritable, safeWrite } from './safe-write.mjs';
 export const graphRel = (root) => `${stateName(root)}/graph/graph.json`;
 const at = (root, name) => path.join(stateBase(root), 'graph', name);
 
-/** What git leaves out of the folder. A tracked graph leaves out only the manifest, which each machine makes. */
-const IGNORED = { tracked: 'manifest.json\n', ignored: '*\n' };
+/** What git leaves out of the folder. A tracked graph leaves out the manifest and the page, which each machine makes. */
+const IGNORED = { tracked: 'manifest.json\nview.html\n', ignored: '*\n' };
 
 /**
  * Writes the graph, then the manifest that describes it, each to a new file renamed over the old one: an
@@ -33,6 +33,18 @@ export function writeGraph(root, text, { manifest = null, artifact = 'tracked' }
   } catch (err) {
     throw new CouldNotMeasure(`cannot write ${graphRel(root)}: ${err.message}`);
   }
+}
+
+/** Writes the page of `view` beside the graph, and returns the path to show. */
+export function writeView(root, text, artifact) {
+  if (Buffer.byteLength(text) > MAX_GRAPH_BYTES) throw new CouldNotMeasure(`the page would exceed ${MAX_GRAPH_BYTES} bytes; set graph.exclude`);
+  try {
+    if (readSmall(at(root, '.gitignore')) !== IGNORED[artifact]) safeWrite(root, at(root, '.gitignore'), IGNORED[artifact]);
+    safeWrite(root, at(root, 'view.html'), text);
+  } catch (err) {
+    throw new CouldNotMeasure(`cannot write the page: ${err.message}`);
+  }
+  return at(root, 'view.html');
 }
 
 const readSmall = (file) => { try { return fs.lstatSync(file).isFile() ? fs.readFileSync(file, 'utf8') : null; } catch { return null; } };

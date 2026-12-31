@@ -157,7 +157,7 @@ follows; recount with the same rule at each release). No tick state changed in r
 | Released (`0.2.0`, `0.2.1`, §5.0) | 5 of 5 | 100% | |
 | Phase 1 · Foundation | 89 of 111 | 80% | `0.2.4`–`0.2.10` and `0.3.0` were released on `main` (see `CHANGELOG.md` for what each carried); an unticked box is not met |
 | **Track V · Market validation** (§5.13) | 36 of 93 | 39% | current work. Since D39 it gates the launch (M91) and every claim about outcomes, not the phases. By 2026-12-08 the ticked ones were two of M87 and six of M82; the rest were ticked on 2026-12-25 with their evidence beside each box. 54 boxes at revision 2d; 27 added by 2e; 8 more in 2f: seven pilot-readiness boxes on M84 (D35), and M90 has 7 boxes where it had 6 (three superseded by D30 and kept as text, four written for D30) |
-| **Revision 2e milestones** (§5.14, M92–M110) | 58 of 193 | 30% | M92–M104, M106, M107 and M110 are current work (D26, D31, D39; the start-now table, §5.14.1); M108 follows M107's token measurement; M105 (pilot harness) does not start (D54); M109 starts with M107 and M108 (D92); 140 boxes at revision 2e; 2 added to M95 (D34) and 18 on M109 (D32) in 2f Revision 2g filled M110 with 8 boxes. Revision 2o added 2 boxes to M96. Revision 2q added 1 box to M93. |
+| **Revision 2e milestones** (§5.14, M92–M110) | 65 of 193 | 34% | M92–M104, M106, M107 and M110 are current work (D26, D31, D39; the start-now table, §5.14.1); M108 goes ahead of M107's token measurement (D31 as changed on 2026-12-31); M105 (pilot harness) does not start (D54); M109 starts with M107 and M108 (D92); 140 boxes at revision 2e; 2 added to M95 (D34) and 18 on M109 (D32) in 2f Revision 2g filled M110 with 8 boxes. Revision 2o added 2 boxes to M96. Revision 2q added 1 box to M93. |
 | **Revision 2g milestones** (§5.15, M111–M134) | 44 of 138 | 32% | the firm layer (M111–M114) and the departments (M115–M134), all current work (D38, D39); every department depends on the firm layer, and the firm layer on M82, M93, M94, M95, M101 and M103 |
 | **Revision 2i milestones** (§5.16, M135–M136) | 0 of 10 | 0% | added by revision 2i (D84, D81); when they start is Q152 |
 | **Revision 2j milestones** (§5.17, M137–M138) | 18 of 26 | 69% | added by revision 2j (D100 to D102); three boxes of the inventory of M137 are ticked; when the rest starts is Q155 |
@@ -178,7 +178,7 @@ follows; recount with the same rule at each release). No tick state changed in r
 | Phase 6 · Stabilisation | 1 of 5 | 20% | |
 | Track E · Real-world evidence | 1 of 9 | 11% | E3 met |
 | `1.0.0` | 0 of 6 | 0% | |
-| **All of §5** | 517 of 1172 | 44% | 74 of 374 at revision 2d; 74 of 558 at revision 2e; 81 of 586 once the M95 version-preflight box and M82's six boxes were ticked, recounted on 2026-12-08 81 of 730 after revision 2g added 144 boxes (8 on M110, 136 in §5.15). 81 of 762 after revision 2i: 24 boxes added to 18 milestones, 10 in §5.16, and 2 removed (M112, M132; D55). 87 of 798 after revision 2j added 26 boxes in §5.17 and revision 2k 10 in §5.18. 87 of 863 after revision 2l added 11 boxes to seven milestones and 5 in §5.19 (95 of 863 once M100's eight boxes were ticked; 94 of 863 after its benign-corpus box was unticked, review F6), and revision 2n 49 in §5.20. 87 of 1007 after revision 2o added 85 boxes in §5.21, 50 in §5.22, 5 in §5.23 and 4 to M25, M96 and M148. 87 of 1106 after revision 2p added 36 boxes in §5.24, 14 in §5.25, 47 in §5.26 and 1 each to M66 and M170. 100 of 1106 on 2026-12-24, with five boxes of M96 ticked; its exit-code box stays unticked until an independent review confirms the fixes. 103 of 1106 once three boxes of M94 were ticked as well; its other five stay unticked. 106 of 1106 with three boxes of M137. 112 of 1106 with four boxes of M104 and two of M46. The department work, joined to it, adds four ticked boxes (two in §5.14, two in §5.15), the first box of M39, six boxes of M40 and M43, and one new box on each of those two: 123 of 1108, counted from the ticks. 123 of 1170 after revision 2q added 61 boxes in §5.27 and 1 to M93. One box of ADR-0010 (M165) was then ticked and one added to M168 for REQ-DESK-044, both on 2026-12-25. 151 of 1172 with two boxes of M194. 248 of 1172 on the same day, with ninety boxes ticked on proof already in the tree and seven of small steps, counted from the ticks. 277 of 1172 on the same day, after the branches of M15, M66, M70, M88 to M90, the Track V fixes and eight small boxes were joined. 280 of 1172 with the 22 role agents (M118, M120, M124). 316 of 1172 on 2026-12-31, with 20 boxes of the support, sales and marketing checks and 16 of accounting, finance and tax; 334 with 10 of the spend ceilings, posts and videos and 8 already proven on main. 356 of 1172 with 22 of the stack packs and mobile. 87 of 1172 as recorded before; the second group of 2026-12-31 (code graph, adoption, design and the customer roles) added 60, to 416.
+| **All of §5** | 524 of 1172 | 45% | 74 of 374 at revision 2d; 74 of 558 at revision 2e; 81 of 586 once the M95 version-preflight box and M82's six boxes were ticked, recounted on 2026-12-08 81 of 730 after revision 2g added 144 boxes (8 on M110, 136 in §5.15). 81 of 762 after revision 2i: 24 boxes added to 18 milestones, 10 in §5.16, and 2 removed (M112, M132; D55). 87 of 798 after revision 2j added 26 boxes in §5.17 and revision 2k 10 in §5.18. 87 of 863 after revision 2l added 11 boxes to seven milestones and 5 in §5.19 (95 of 863 once M100's eight boxes were ticked; 94 of 863 after its benign-corpus box was unticked, review F6), and revision 2n 49 in §5.20. 87 of 1007 after revision 2o added 85 boxes in §5.21, 50 in §5.22, 5 in §5.23 and 4 to M25, M96 and M148. 87 of 1106 after revision 2p added 36 boxes in §5.24, 14 in §5.25, 47 in §5.26 and 1 each to M66 and M170. 100 of 1106 on 2026-12-24, with five boxes of M96 ticked; its exit-code box stays unticked until an independent review confirms the fixes. 103 of 1106 once three boxes of M94 were ticked as well; its other five stay unticked. 106 of 1106 with three boxes of M137. 112 of 1106 with four boxes of M104 and two of M46. The department work, joined to it, adds four ticked boxes (two in §5.14, two in §5.15), the first box of M39, six boxes of M40 and M43, and one new box on each of those two: 123 of 1108, counted from the ticks. 123 of 1170 after revision 2q added 61 boxes in §5.27 and 1 to M93. One box of ADR-0010 (M165) was then ticked and one added to M168 for REQ-DESK-044, both on 2026-12-25. 151 of 1172 with two boxes of M194. 248 of 1172 on the same day, with ninety boxes ticked on proof already in the tree and seven of small steps, counted from the ticks. 277 of 1172 on the same day, after the branches of M15, M66, M70, M88 to M90, the Track V fixes and eight small boxes were joined. 280 of 1172 with the 22 role agents (M118, M120, M124). 316 of 1172 on 2026-12-31, with 20 boxes of the support, sales and marketing checks and 16 of accounting, finance and tax; 334 with 10 of the spend ceilings, posts and videos and 8 already proven on main. 356 of 1172 with 22 of the stack packs and mobile. 87 of 1172 as recorded before; the second group of 2026-12-31 (code graph, adoption, design and the customer roles) added 60, to 416.
 
 
 ---
@@ -2148,8 +2148,8 @@ It shipped:
     department milestone needs the Phase 1 pieces it depends on (M04, M10, M11, M12 and the ones
     its own "Depends on" names), whatever the sponsor order says.
   - **Parity and kernel work alongside Track V (D26, revision 2e; D31, revision 2f)**: thirteen
-    milestones of §5.14 became current work by these two decisions; M108 follows M107's token
-    measurement.
+    milestones of §5.14 became current work by these two decisions; M108 followed on
+    2026-12-31, ahead of M107's token measurement.
   - *Superseded by D39 (revision 2f), kept:* **Validation before breadth (D24, revision 2d)** is a **sponsor decision, not a dependency**.
     No technical edge runs from Track V into Phases 2–5; the gate is chosen because building
     breadth for a segment that may not exist is the costliest way to learn that it does not.
@@ -6439,6 +6439,7 @@ positioning.md §5.
 |---|---|---|
 | Eager tokens added at session start with **every plugin enabled** (D58, revision 2i; until then: by `emberdoor-core`, `emberdoor-dev` and `emberdoor-quality`) | ≤ 5,000, configurable (D57; until then ≤ 1,000) | not restated by D57 (until then > 1,500): Q154 |
 | Recall injection on an irrelevant prompt (mean over 20 fixture prompts) | ≤ 150 | > 600 (today's estimate) |
+| MCP tool names, descriptions and schemas, by plugin (M108, 2026-12-31) | reported by `emberdoor tokens` and `emberdoor tokens --budget`, not added to the eager figure; `emberdoor-graph` ≤ 900, held by its own test | none set |
 | B1 ÷ B0 input tokens per passing item (M84) | reported | > 1.5 with an M84 verdict of "within noise": cut eager context before launch |
 
 **Exit criteria:**
@@ -6767,7 +6768,7 @@ every weakness found, with the milestone that removes it or the limit that is pu
 - **D26 and D31, ordering.** The P0 parity work starts **now, alongside Track V** (D26):
   superpowers independence, verification receipts, the Claude Code version preflight, and gate
   fixes including false-block fixes and telemetry. **M96, M97, M98, M99, M101, M102, M103 and M107
-  also start now, in parallel with that set** (D31). M108 starts after M107's token measurement.
+  also start now, in parallel with that set** (D31). M108 goes ahead of M107's token measurement (D31 as changed on 2026-12-31).
 - **D39, everything now.** Research and construction of all departments start now: Phases 2–5,
   M104 (stack packs) and M106 (business shared context) are current work, and M110 opens the
   firm layer that revision 2g specified (§5.15). D39 supersedes the breadth clause of D24, D26 and D31. M105 (pilot harness)
@@ -6794,7 +6795,7 @@ read by a program (the site's roadmap page reads it): **one row per milestone id
 M01 to M140 and M145 to M194, no ranges**, and a `State` taken from five values only.
 
 - `now`: current work. Whether it is finished is read from its boxes, not from this table.
-- `after-m107-measurement`: starts when M107's token measurement has a run file.
+- `after-m107-measurement`: starts when M107's token measurement has a run file. No milestone has it since 2026-12-31.
 - `after-track-v-gate`: starts when the Track V gate (§5.13) passes.
 - `later`: ordered by a gate or a trigger of its own, named in the last column.
 - `open`: the order is an open question, named in the last column.
@@ -6804,7 +6805,7 @@ comes first; Phase 6 comes last), which no numbered decision changed. A state sa
 worked on. It does not remove a technical dependency: a `now` milestone still waits for what its
 "Depends on" names (§5.11).
 
-Counted by command on 2026-12-25: `now` 164, `later` 14, `open` 11, `after-m107-measurement` 1.
+Counted by command on 2026-12-31: `now` 165, `later` 14, `open` 11, `after-m107-measurement` 0.
 
 | Id | State | Decision | Note |
 |---|---|---|---|
@@ -6915,7 +6916,7 @@ Counted by command on 2026-12-25: `now` 164, `later` 14, `open` 11, `after-m107-
 | M105 | later | D54 | Claude Code only for now: it does not start until the maintainer reopens portability |
 | M106 | now | D39 | until revision 2f it waited for the Track V gate |
 | M107 | now | D31 |  |
-| M108 | after-m107-measurement | D31 |  |
+| M108 | now | D31, changed 2026-12-31 | the token measurement of M107 stays open (Q109) |
 | M109 | now | D32, D92 | starts together with M107 and M108, in parallel |
 | M110 | now | D38, D39 | the firm layer, first of five; depends on M82, M93, M94, M95, M101, M103 |
 | M111 | now | D38, D39 | firm layer; depends on M110 |
@@ -8380,8 +8381,8 @@ is Q114, closed by D91, because a plugin name is public surface and is never ren
 
 **Decided (D31, D32).** M107 **starts now**, in parallel with the P0 set. It is the analysis's
 first slice (14 requirements): everything in it runs without a model, a network, an external tool
-or a renderer, which is the line between M107 and M108. M108 starts after M107's token
-measurement. **All of graphify's functionality enters the roadmap** (D32): the 29 capabilities the
+or a renderer, which is the line between M107 and M108. M108 waited for M107's token
+measurement until 2026-12-31, and no longer does (D31). **All of graphify's functionality enters the roadmap** (D32): the 29 capabilities the
 analysis declined are requirements REQ-GRAPH-034 to -062, in M109. Ten of them send project
 content or a request off the machine; the maintainer accepted them knowing that, on the condition
 that the sending is explicit and consented. Nothing of the source is left declined.
@@ -8525,7 +8526,7 @@ the plugin's own entry point):
 
 **Owner.** Agents build and review; the maintainer approves the cost of the measurement (Q109).
 **If not met:** the plugin is described by what it does, never by what it saves; this alone does not
-keep it incubating (D170, 2026-12-31). M108 starts after the measurement has a run file (D31); what a result of "no gain" or
+keep it incubating (D170, 2026-12-31). M108 no longer waits for the measurement (D31, changed 2026-12-31); what a result of "no gain" or
 "could not measure" changes for M108 and M109 is part of Q109.
 
 **Agents:** `solution-architect` (`graph.v1`), `test-strategist`, `llm-evaluator` (the token
@@ -8537,7 +8538,7 @@ its per-subagent figures real). Not on M95, M82 or any Track V milestone.
 
 **Carries:** CL-56, CL-57, CL-58 and CL-59 (14 rows, all P0 in the analysis).
 
-#### M108 · Project graph: depth, consumers and outputs · target: unassigned (D31: after M107's token measurement)
+#### M108 · Project graph: depth, consumers and outputs · target: unassigned (D31, changed 2026-12-31: starts now)
 
 **Revision 2i (D90, D67).** The live overlay of agents on the project map is accepted. No latency
 budget gates the dirty-marking hook; its latency is measured and published (M100).
@@ -8549,8 +8550,10 @@ impact for the lateral scan, the protected-path blast radius, review scoping, th
 that read the graph moving from **1 of 6** (M107: `context-broker`) to **6 of 6**, each with a
 stated behaviour when the graph is absent.
 
-**Order (D31):** M108 starts after M107's token measurement has a run file. It does not wait for
-the Track V gate.
+**Order (D31, changed by the maintainer on 2026-12-31):** M108 starts now. It waits neither for M107's
+token measurement nor for the Track V gate, because the map already serves to know what a change
+touches. No token saving has been measured, and the plugin's pages say so; the measurement stays an
+open box of M107 and needs its own approval of the cost (Q109).
 
 **What the user configures** (no key has a value yet, Q111): the symbol tier on or off, with
 its measured precision and recall published (Q118); which external-index importers may run
@@ -8588,30 +8591,37 @@ locks on `semantic`, `importers`, `exclude`, `gate` and `artifact`.
 - [ ] An importer reads an index produced by a tool on the user's machine, marks its edges
       `parsed`, runs only when the project turned it on, and installs nothing; with the tool
       absent the command exits 2 and says which tool was not found.
-- [ ] A `constrains` edge links a fact, runbook, ADR or requirement to a path; a test asserts
+- [x] A `constrains` edge links a fact, runbook, ADR or requirement to a path; a test asserts
       `fact.v1.schema.json` is byte-identical to its published state.
-- [ ] Two runs of grouping on one tree give the same groups; the limit that declared boundaries
+      **Met:** the tests of `plugins/emberdoor-graph/test/` (review of the branch) (2026-12-31).
+- [x] Two runs of grouping on one tree give the same groups; the limit that declared boundaries
       find no cross-cutting subsystem is published.
+      **Met:** the tests of `plugins/emberdoor-graph/test/` (review of the branch) (2026-12-31).
 - [ ] The reading pass is off by default, refuses to run when the team layer locks it off,
       records measured usage, and every edge it adds is `inferred` and removable in one command.
-- [ ] `emberdoor graph impact <path>` **(new)** prints dependents, tests and records to the
+- [x] `emberdoor graph impact <path>` **(new)** prints dependents, tests and records to the
       configured depth, with the sentence that an impact list is a place to look, not proof.
+      **Met:** the tests of `plugins/emberdoor-graph/test/` (review of the branch) (2026-12-31).
 - [ ] With `graph.gate` on, a write to a file whose dependents include a protected path is
       escalated by `guard-write`; with the graph missing or stale the gate makes **no decision**,
       writes a could-not-measure event, and `emberdoor doctor` shows it. That behaviour is declared
       in the hook registry of M95 and on the limits page: deleting the graph silences this gate.
 - [ ] The lateral eval (M13) gains one arm in which the probe is a graph lookup, and the gate is
       not relied on by the lateral protocol before that arm has a result.
-- [ ] `emberdoor graph review-scope <range>` **(new)** prints changed files, direct dependents,
+- [x] `emberdoor graph review-scope <range>` **(new)** prints changed files, direct dependents,
       tests and records; the `code-reviewer` of M93 reads it when the graph is fresh and scopes by
       hand when it is not.
-- [ ] The MCP tools' description size is printed by `emberdoor tokens` when the plugin is enabled
+      **Met:** the tests of `plugins/emberdoor-graph/test/`; no reviewer session was run (review of the branch) (2026-12-31).
+- [x] The MCP tools' description size is printed by `emberdoor tokens` when the plugin is enabled
       and joins M88's budget table; it is zero when the plugin is disabled.
-- [ ] The viewer opens from local files with the network disabled, has a text equivalent, and
+      **Met:** the tests of `plugins/emberdoor-graph/test/` (review of the branch) (2026-12-31).
+- [x] The viewer opens from local files with the network disabled, has a text equivalent, and
       shows no live overlay of agents on files until `privacy-engineer` has defined the event allowlist; the overlay itself is accepted
       (D90, revision 2i), with file paths recorded in events, locally only.
-- [ ] `emberdoor graph report --map` **(new)** stays inside its token bound and cites the node
+      **Met:** the tests of `plugins/emberdoor-graph/test/` (review of the branch) (2026-12-31).
+- [x] `emberdoor graph report --map` **(new)** stays inside its token bound and cites the node
       behind each line; exports validate against each format's fixture.
+      **Met:** the tests of `plugins/emberdoor-graph/test/` (review of the branch) (2026-12-31).
 - [ ] `emberdoor bench` (M100) reports build time, memory and graph size for the fixture sizes the
       maintainer sets (Q111) on three operating systems; past the limit the build writes a graph
       labelled partial and says what was left out.
@@ -12437,7 +12447,7 @@ bands are re-scored at every phase gate.
 | R35 | the analysed sources and the platform move: the sources release often, and the platform already ships a user-rule plugin and a plugin eval command | a first-party feature covers a §5.14 milestone, or a source changes what "parity" meant | a milestone is built that users already have, or the headline is signable by a first-party plugin (V5) | Almost certain 0.85 over the horizon | the requirements are Emberdoor's own, not a parity tracker; the comparator arm (M83); the quarterly watch (M91) | T19; the watch script's diff |
 | R36 | receipts and usage ingest read the Claude Code transcript, whose format is observed, not documented | a release changes the transcript shape | the receipt gate blocks every completion, or passes every one, until fixed | Likely 0.60 over the horizon | fixture transcripts per supported version; a clear reason on failure; the preflight's runtime-support data (M95); T14 and T20 | the M83 deterministic replay in CI; the validator pin bump |
 | R37 | the analyses carry legal values, third-party counts and prices stated by their sources | one is copied into a pack, a page or a threshold unverified | wrong guidance with a confident tone (R4) | Unlikely 0.15 while the rule holds | this file asserts none; `evidence-verifier` at S1 before any becomes data (Q76, answered as proposed) | a `checkedOn`-less value in a pack; a review finding |
-| R38 | the project-graph plugin starts now (D31) and is a fourteenth plugin reviewed by the same person (R1, R2, R28) | M107 takes review time from Track V and the P0 set, or its paid measurement shows no token gain after the plugin is built | Track V or the P0 set slips; or a plugin ships whose headline benefit is unproven | Possible 0.35 | the contract and the frozen question set first; "no claim before a run" enforced by a check; M108 starts only after the measurement has a run file (D31) | T16; the `evals/graph` run verdict |
+| R38 | the project-graph plugin starts now (D31) and is a fourteenth plugin reviewed by the same person (R1, R2, R28) | M107 takes review time from Track V and the P0 set, or its paid measurement shows no token gain after the plugin is built | Track V or the P0 set slips; or a plugin ships whose headline benefit is unproven | Possible 0.35 | the contract and the frozen question set first; "no claim before a run" enforced by a check; since 2026-12-31 M108 does not wait for the measurement (D31), so the check on claims is what holds until there is a run | T16; the `evals/graph` run verdict |
 | R39 | the graph's source changed licence between the two versions read (MIT, then Apache-2.0, per `graphify.md` §1.1), and "all of graphify's functionality" invites close imitation | an implementation is judged a derivative work, or copies a data structure | attribution and notice obligations Emberdoor did not plan for, or a forced rewrite | Unlikely 0.15 while the clean-room rule holds | REQ-GRAPH-033: no text, code or data structure taken; the allowed-mentions test; a `licence-analyst` review before the first commit of the plugin (Q120) | the allowed-files test; the review artifact |
 | R40 | D32 accepts ten graph capabilities that send project content or a request off the machine, in a product whose first pain cluster is trust and privacy | one of them is on by default, is switched on by a credential found in the environment, or sends more than it showed | project content leaves a user's machine without their agreement: the failure mode the positioning research ranks first | Possible 0.35 | off by default; a person turns each on in a configuration layer; the destination and the content are shown before a send; a test per capability; a team lock; `privacy-engineer` reviews each before it ships (M109) | the M109 consent tests; any issue reporting an unexpected request |
 | R41 | D34 lets a personal layer switch `enforcement` off, and with enforcement off no gate gives an opinion, the gate on configuration writes included | an agent finds a way to write a configuration layer (#169 is such a way and is open) | every gate is off on that machine, silently, by an agent's own edit | Likely 0.60 until #169 is fixed and the write gate ships; Unlikely 0.15 after | #169 first; the write gate on every layer before the layers (D34); `emberdoor doctor` prints a switched-off `enforcement` and its layer; team locks | an `emberdoor config show --origin` line for `enforcement`; a `gate_*` event for a configuration write |
@@ -12500,7 +12510,7 @@ revision.
 | D28 | superpowers (revision 2e) | **Total removal, not optional interop.** Emberdoor absorbs every superpowers capability in detail, improved and integrated into the framework, and removes all references. The dependency-removal and discipline-pipeline milestones are P0 and cover every superpowers skill one by one. **No coexistence testing.** This reverses `fact-0004` and the §1 pillar. | §1, §5.14.3, M92, M93, M84, §9 |
 | D29 | Configuration for teams (revision 2e) | **Three user-facing layers** over the framework defaults: global (per machine), team (per project, tracked) and local (per user, untracked). Precedence defaults < global < team < local, **but the team layer can lock keys** that neither global nor local may loosen. Loosening is a human action only. An inspection command, `emberdoor init` scaffolding, alignment with Claude Code's own settings layers, an ADR and a migration from today's single file. P0, in the set that starts now. | M95, REQ-EXT-CFG-001. **Amended by D34 (revision 2f).** |
 | D30 | Identity (revision 2f, 2026-12-08) | **Mission:** Emberdoor was born as a framework that reproduces all the departments of a large IT consulting company (the technical, the economic, the social and the others) and makes them communicate with one another, to develop and strengthen personal projects; it is built on Claude and integrates ideas from other plugins. **Vision:** "the framework that makes every project stronger", worded as the aim; no outcome is claimed until M84 has run. **Home page:** the mission leads, "rules applied, not suggested" is the proof (how Emberdoor guarantees that work), and the home shows all departments. **Supersedes D22 (headline) and D23 (three-plugin showcase).** | §1, §3, M90, §5.14.2, §10.0 |
-| D31 | Ordering of the rest of §5.14 (revision 2f) | **M96, M97, M98, M99, M101, M102, M103 and M107 start now**, in parallel with the P0 set of D26. **M108 after M107's token measurement.** Breadth (M104–M106 and Phases 2–5) still waits for the Track V gate. Answers Q82, Q83 and Q107. | §5.14.1, §5.1, §5.11, M96–M103, M107, M108. **Its breadth clause is superseded by D39 (revision 2f).** |
+| D31 | Ordering of the rest of §5.14 (revision 2f) | **M96, M97, M98, M99, M101, M102, M103 and M107 start now**, in parallel with the P0 set of D26. **M108 after M107's token measurement.** Breadth (M104–M106 and Phases 2–5) still waits for the Track V gate. Answers Q82, Q83 and Q107. **Changed by the maintainer on 2026-12-31: M108 goes ahead of the measurement.** Reason: the map already serves to know what a change touches. No token saving has been measured, and none is claimed; the measurement stays an open box of M107 and needs its own approval of the cost (Q109). | §5.14.1, §5.1, §5.11, M96–M103, M107, M108. **Its breadth clause is superseded by D39 (revision 2f).** |
 | D32 | graphify (revision 2f) | **All 29 capabilities the analysis declined enter the roadmap as requirements.** The ten that send content off the machine are requirements whose design must make the sending **explicit and consented**; the maintainer accepted them knowing it, and that constraint is part of each requirement. Answers Q106. | M109, REQ-GRAPH-034 to -062, §9 |
 | D33 | The superpowers name (revision 2f) | **No Emberdoor asset may invoke or require superpowers.** The name may appear only in comparison pages, as the comparison arm of the outcome eval, and in the `NOTICE` attribution. A comparison page, `project/emberdoor-and-superpowers`, is published with the site rebuild. Answers Q33, Q74 and the competitor part of Q32. | M92, M84, §9 |
 | D34 | Configuration layers (revision 2f; amends D29) | **Local (personal, untracked) always wins, for gate keys too, except keys the team locks.** A gate key the team does not mention is free. A personal layer may always set `enforcement: off` unless the team locks it. The global file is `~/.config/emberdoor/config.json`. **Binding consequence:** the write gate on every configuration layer is the only barrier between an agent and switched-off gates, so it ships before the layers, and #169 is fixed first. ADR-0006 records it. Answers Q44. | M95, R41 |
@@ -12734,7 +12744,7 @@ written; this table says what replaced them.
 | "M107's order and its 29 declines are open" (revision 2e) | M107, §9 | **D31 and D32** | every design decision of M107 that D32 does not touch: no parser dependency, a derived cache, nothing eager |
 | M92's exit criterion that allowed the name on comparison pages "as the planner's reading" (revision 2e) | M92 | **D33** | the rule is now the maintainer's, and it adds the eval arm and `NOTICE` |
 | D24, breadth clause: "every standards milestone, every multi-harness wave beyond 1–2 pilot harnesses, and the Phase 2 department expansion start only after the Track V gate passes" (2026-12-05) | §7.2, §5.1, §5.2, §5.4–§5.7, §5.13, §9 | **D39**, for the phases and the standards milestones | the multi-harness limit, until Q131 is answered; Track V's tests, thresholds and what it gates for the launch |
-| D26 and D31, breadth clause: "catalogue breadth (stacks, business, more skills and agents; M104–M106 and Phases 2–5) waits for the Track V gate" (2026-12-08) | §5.14.1 | **D39** | everything D26 and D31 start now; M108 after M107's token measurement |
+| D26 and D31, breadth clause: "catalogue breadth (stacks, business, more skills and agents; M104–M106 and Phases 2–5) waits for the Track V gate" (2026-12-08) | §5.14.1 | **D39** | everything D26 and D31 start now, and M108 with them, ahead of M107's token measurement (D31, changed on 2026-12-31) |
 | `fact-0019`, "the business plugin ships machinery, not role files", and the sentences of §1 and §2 that used it to keep role agents out | memory; §1, §2.2 | **D40** | the lesson, as a measured risk: a stated reason and a usage signal per role agent, unused ones reported (§2.7). `fact-0011` is untouched |
 | D40, "a complete department per service line (own role agents, skills, hooks, contracts)", for the industries line (2026-12-08) | §1, §2.7 | **D43, for industries only** | D40 for every other service line; `emberdoor-industry` and `emberdoor-robotics` are complete departments |
 | D34's answer to Q44, "no absolute floor: a personal layer may set `enforcement: off` unless the team locks it" (revision 2f) | M95, the "Closed by revision 2f" table | **D45, as far as ADR-0005 decides the floors** | local wins except team locks; the write gate on every configuration layer ships before the layers |
@@ -12897,7 +12907,7 @@ are questions, and neither is the other. Always write the letter.
 | Q83 | Is M101 in the set that starts now? | D31 | Yes |
 | Q105 | Does the approved pilot wait for M82? | D35 | Yes, and for six security preconditions |
 | Q106 | Do the analysis's 29 declines stand against "all of graphify's functionality"? | D32 | No: all 29 are requirements (M109) |
-| Q107 | Does M107 start now, and does M108 wait for the gate or for M107's measurement? | D31 | M107 starts now; M108 after M107's token measurement |
+| Q107 | Does M107 start now, and does M108 wait for the gate or for M107's measurement? | D31 | M107 starts now; M108 after M107's token measurement. Changed on 2026-12-31: M108 starts now too (D31) |
 
 *Order, scope and Track V.*
 
@@ -13443,7 +13453,7 @@ response within 7 days. Everything else is best effort. The policy is `SECURITY.
 | The items the analyses themselves declined: cross-provider commands that send code to other vendors; skills with payment authority, one-time-code reading or people scraping; executive personas and self-grading; composite readiness scores; instinct export, import and promotion; persuasion principles as a design method; and the others listed row by row in each analysis's appendix (revision 2e) | **deliberately deferred trade**: each conflicts with a pillar (evidence over claims, mechanisms over prompts, no data leaving the machine) | the maintainer names one to reopen (Q86, closed by D84); each is input to the limits page (M89) **No longer "not now": superseded by D84 (revision 2i).** Every item is a requirement in M135, under D51 and the scraping boundary. |
 | Stack packs, the pilot harness and the business shared context (M104, M105, M106), and the revision 2e boxes on M66, M24–M33, M39 and M71 (revision 2e) | **deliberately deferred trade** (D24, kept by D26): catalogue breadth | the Track V gate passes **Superseded in part by D39 (revision 2f):** M104, M106 and those boxes are current work; M105 stays here: it does not start (D54, revision 2i). |
 | The 29 graphify capabilities its analysis declined (`graphify.md` §3.3) (revision 2e) | **No longer "not now": superseded by D32 (revision 2f).** All 29 are requirements REQ-GRAPH-034 to -062 in M109. The row is kept so that the reversal can be read | not applicable; M109 starts with M107 and M108 (D92, revision 2i) |
-| The breadth of the project graph (M108) (revision 2e) | **No longer "not now": superseded by D31 (revision 2f).** M108 starts after M107's token measurement and does not wait for the Track V gate | not applicable |
+| The breadth of the project graph (M108) (revision 2e) | **No longer "not now": superseded by D31 (revision 2f).** M108 starts now (D31, changed 2026-12-31): it waits neither for M107's token measurement nor for the Track V gate | not applicable |
 | Firm functions that need more than one client: a conflict-of-interest register, utilisation targets for roles, commercial pricing of a mandate (REQ-CONS-ORG-043, -044, -045) (revision 2g) | **deliberately deferred trade**: the operating-model analysis records them as excluded; Emberdoor serves one person's projects | Emberdoor serves more than one client in one installation |
 | Connected devices and embedded firmware as a plugin of its own (`emberdoor-embedded`; REQ-CONS-TECH-080, -081) (revisions 2g and 2g-a) | **insufficient evidence of value** (D44): the technology analysis that named it records it as not to be built now, and no device project exists | a device project exists; until then the embedded roles are in `emberdoor-robotics` (M134) |
 | The offerings the strategy and finance analyses mark out of reach or outside personal-project scale (REQ-CONS-STRAT-009, REQ-CONS-FIN-010), and every inventory row with the verdict OUT OF REACH in the six analyses (revision 2g) | **deliberately deferred trade**: a coding agent cannot perform them, or they have no meaning for a personal project; the two requirements are the record of that | the maintainer names one to reopen; they feed the limits page (M89) |

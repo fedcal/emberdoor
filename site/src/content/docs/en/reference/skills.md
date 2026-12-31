@@ -1012,7 +1012,7 @@ Claude Code reads `agent` together with `context: fork`. Where the Forks column 
 
 | Skill | Invocation | Example |
 |---|---|---|
-| `query-project-graph` | `/emberdoor-graph:query-project-graph impact <file>... \| importers\|imports\|show\|outline <file> \| path <a> <b> \| find <text> \| stats \| status \| build` | `/emberdoor-graph:query-project-graph impact src/orders.ts` |
+| `query-project-graph` | `/emberdoor-graph:query-project-graph impact <file>... \| importers\|imports\|show\|outline <file> \| path <a> <b> \| find <text> \| review-scope <a>..<b> \| report [--map] \| stats \| status \| build` | `/emberdoor-graph:query-project-graph impact src/orders.ts` |
 
 | Skill | Use it when | Input → output |
 |---|---|---|

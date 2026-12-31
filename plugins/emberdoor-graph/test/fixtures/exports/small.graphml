@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<graphml xmlns="http://graphml.graphdrawing.org/xmlns">
+  <key id="node-id" for="node" attr.name="id" attr.type="string"/>
+  <key id="node-kind" for="node" attr.name="kind" attr.type="string"/>
+  <key id="node-name" for="node" attr.name="name" attr.type="string"/>
+  <key id="node-path" for="node" attr.name="path" attr.type="string"/>
+  <key id="edge-kind" for="edge" attr.name="kind" attr.type="string"/>
+  <key id="edge-basis" for="edge" attr.name="basis" attr.type="string"/>
+  <key id="edge-evidence" for="edge" attr.name="evidence" attr.type="string"/>
+  <graph id="project" edgedefault="directed">
+    <node id="n0"><data key="node-id">directory:root/docs</data><data key="node-kind">directory</data><data key="node-name">docs</data><data key="node-path">docs</data></node>
+    <node id="n1"><data key="node-id">directory:root/src</data><data key="node-kind">directory</data><data key="node-name">src</data><data key="node-path">src</data></node>
+    <node id="n2"><data key="node-id">file:root/docs/d.md</data><data key="node-kind">file</data><data key="node-name">d.md</data><data key="node-path">docs/d.md</data></node>
+    <node id="n3"><data key="node-id">file:root/src/a.mjs</data><data key="node-kind">file</data><data key="node-name">a.mjs</data><data key="node-path">src/a.mjs</data></node>
+    <node id="n4"><data key="node-id">file:root/src/b&amp;&quot;&lt;c&gt;.mjs</data><data key="node-kind">file</data><data key="node-name">b&amp;&quot;&lt;c&gt;.mjs</data><data key="node-path">src/b&amp;&quot;&lt;c&gt;.mjs</data></node>
+    <node id="n5"><data key="node-id">heading:root/docs/d.md#D</data><data key="node-kind">heading</data><data key="node-name">D</data><data key="node-path">docs/d.md</data></node>
+    <edge id="e0" source="n0" target="n2"><data key="edge-kind">contains</data><data key="edge-basis">matched</data><data key="edge-evidence">docs/d.md:0</data></edge>
+    <edge id="e1" source="n1" target="n3"><data key="edge-kind">contains</data><data key="edge-basis">matched</data><data key="edge-evidence">src/a.mjs:0</data></edge>
+    <edge id="e2" source="n1" target="n4"><data key="edge-kind">contains</data><data key="edge-basis">matched</data><data key="edge-evidence">src/b&amp;&quot;&lt;c&gt;.mjs:0</data></edge>
+    <edge id="e3" source="n2" target="n5"><data key="edge-kind">contains</data><data key="edge-basis">matched</data><data key="edge-evidence">docs/d.md:1</data></edge>
+    <edge id="e4" source="n2" target="n3"><data key="edge-kind">references</data><data key="edge-basis">matched</data><data key="edge-evidence">docs/d.md:2</data></edge>
+    <edge id="e5" source="n4" target="n3"><data key="edge-kind">imports</data><data key="edge-basis">matched</data><data key="edge-evidence">src/b&amp;&quot;&lt;c&gt;.mjs:1</data></edge>
+  </graph>
+</graphml>

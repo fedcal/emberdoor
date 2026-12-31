@@ -180,6 +180,7 @@ un'impostazione sconosciuta, e lo è anche una chiave dichiarata il cui plugin �
 | `graph.deadlineSeconds` | `number` | `emberdoor-graph` | `lib/scope.mjs` | `config.json: "graph.deadlineSeconds" must be a number, got null — declared by emberdoor-graph` |
 | `graph.queryBudget` | `number` | `emberdoor-graph` | `lib/cli.mjs` | `config.json: "graph.queryBudget" must be a number, got null — declared by emberdoor-graph` |
 | `graph.queryDepth` | `number` | `emberdoor-graph` | `lib/cli.mjs` | `config.json: "graph.queryDepth" must be a number, got null — declared by emberdoor-graph` |
+| `graph.viewNodeLimit` | `number` | `emberdoor-graph` | `lib/cli.mjs` | `config.json: "graph.viewNodeLimit" must be a number, got null — declared by emberdoor-graph` |
 | `growth.claimGuard` | `boolean` | `emberdoor-growth` | `hooks/guard-claims.mjs` | `config.json: "growth.claimGuard" must be true or false, got null — declared by emberdoor-growth` |
 | `infra.backups` | `object` | `emberdoor-infra` | `registers/backups.json` | `config.json: "infra.backups" must be an object, got null — declared by emberdoor-infra` |
 | `legal.noticeWindowDays` | `number` | `emberdoor-legal` | `registers/contracts.json` | `config.json: "legal.noticeWindowDays" must be a number, got null — declared by emberdoor-legal` |

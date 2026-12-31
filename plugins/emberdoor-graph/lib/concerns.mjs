@@ -6,7 +6,8 @@
 import path from 'node:path';
 import fs from 'node:fs';
 import { readers } from './extract.mjs';
-import { findFile, join } from './resolve.mjs';
+import { otherDecision } from './records.mjs';
+import { findFile, join, upwards } from './resolve.mjs';
 
 const LANGUAGES = JSON.parse(fs.readFileSync(new URL('../data/languages.json', import.meta.url), 'utf8'));
 export const ext = (p) => path.posix.extname(p).toLowerCase();
@@ -96,7 +97,8 @@ function mention({ rel, text }, targets, patterns, { files, failed, computed, se
   const by = readers(rel, text);
   const read = !failed.has(rel) && by.some((x) => IMPORTS.has(x.id));
   const source = by.some((x) => IMPORTS.has(x.id));
-  const settings = !source && (LANGUAGES.settings.endings.includes(ext(rel)) || LANGUAGES.settings.names.includes(path.posix.basename(rel).toLowerCase()));
+  const decision = !source && otherDecision(rel);
+  const settings = !source && (decision || LANGUAGES.settings.endings.includes(ext(rel)) || LANGUAGES.settings.names.includes(path.posix.basename(rel).toLowerCase()));
   if (!source && (settings ? !uses : LANGUAGES.notCode.includes(ext(rel)) || ext(rel) === '')) return null;
   const spoken = by[0]?.id === 'python-imports' ? 'python' : language(rel);
   let turn = 0;
@@ -126,11 +128,11 @@ function mention({ rel, text }, targets, patterns, { files, failed, computed, se
       if (settings) {
         // The whole path, from the root or from the folder of the file, with the ending or without: a bare name in a settings
         // file says little, unless a program is told to run it. `shop.cli:main` is a path of Python.
-        const said = word.replace(/^\/+/, '').replace(/:\d*$/, '');
-        const to = [join('.', said), join(path.posix.dirname(rel), said)].filter((p) => p !== null);
+        const said = word.replace(/^\/+/, '').replace(/:\d*$/, '').replace(/\.{1,100}$/, '');
+        const to = (decision ? upwards(path.posix.dirname(rel)) : ['.', path.posix.dirname(rel)]).map((d) => join(d, said)).filter((p) => p !== null);
         const whole = said.includes('/') || RUNS.test(lineAt(text, start));
         const meant = (t) => to.includes(t.file) || (whole && t.paths.some((p) => to.includes(p.join('/')))) || (language(t.file) === 'python' && sameModule(said.split(':')[0], t, false));
-        if (targets.some((t) => t.file !== rel && meant(t))) return { line: text.slice(0, start).split('\n').length, why: 'names it, in a settings file' };
+        if (targets.some((t) => t.file !== rel && meant(t))) return { line: text.slice(0, start).split('\n').length, why: decision ? 'names it, in a decision record that is not Markdown' : 'names it, in a settings file' };
         continue;
       }
       const loose = !read || (computed?.has(line) ?? false);

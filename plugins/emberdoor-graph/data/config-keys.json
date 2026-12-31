@@ -10,6 +10,7 @@
     "maxFiles": { "type": "number", "readBy": ["lib/scope.mjs"], "description": "A tree with more files is not measured (exit 2). 20000, which the project cannot raise." },
     "deadlineSeconds": { "type": "number", "readBy": ["lib/scope.mjs"], "description": "A build or freshness check that takes longer is not measured (exit 2). 60, which the project cannot raise." },
     "queryBudget": { "type": "number", "readBy": ["lib/cli.mjs"], "description": "Estimated tokens an answer may take; --budget wins. Default: no limit." },
-    "queryDepth": { "type": "number", "readBy": ["lib/cli.mjs"], "description": "How many steps impact and neighbours go; --depth wins. Default: impact without a limit, neighbours one step." }
+    "queryDepth": { "type": "number", "readBy": ["lib/cli.mjs"], "description": "How many steps impact and neighbours go; --depth wins. Default: impact without a limit, neighbours one step." },
+    "viewNodeLimit": { "type": "number", "readBy": ["lib/cli.mjs"], "description": "How many boxes one drawing of the page of `view` holds; a graph with more files, packages and records opens on its groups. Default 150." }
   }
 }

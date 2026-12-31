@@ -48,6 +48,7 @@ import { MarketplaceUnknown, declareMarketplace, marketplaceInUse, marketplaceLi
 import { eagerSurface } from '../lib/eager-surface.mjs';
 import { notInstalled, notInstalledChecks, notInstalledLines } from '../lib/not-loaded.mjs';
 import { overheadCommand } from '../lib/token-overhead.mjs';
+import { mcpLines, mcpSurface } from '../lib/mcp-surface.mjs';
 import { packsCommand } from '../lib/packs-cli.mjs';
 import { eolCommand } from '../lib/eol-cli.mjs';
 import { proposeStacks, stacksCommand } from '../lib/stacks-cli.mjs';
@@ -610,9 +611,9 @@ function usageRow(name, t) {
   console.log(`  ${name.padEnd(30)} in ${t.input}  out ${t.output}  cache-read ${t.cacheRead}  cache-write ${t.cacheCreation}  cache-read ratio ${t.cacheReadRatio} [measured]`);
 }
 
-function tokens(args = []) {
+async function tokens(args = []) {
   if (args[0] === '--wave') { process.exitCode = tokensOfWave(args[1]); return; }
-  if (args.length) { process.exitCode = overheadCommand(args, { root: ROOT }); return; }
+  if (args.length) { process.exitCode = await overheadCommand(args, { root: ROOT }); return; }
   const cfg = config(ROOT);
   const idx = fs.existsSync(P.index) ? fs.readFileSync(P.index, 'utf8') : '';
   const facts = activeFacts(ROOT);
@@ -638,6 +639,9 @@ function tokens(args = []) {
     console.log(`  plugin surface (upper bound)    ~${surface.total} tokens — ${surface.agents} agent and ${surface.skills} skill descriptions across all ${surface.plugins} plugins in the tree [estimated]`);
     console.log('                                 no settings file names an enabled plugin, so this is a ceiling, not a measurement');
   }
+  const [mcp, ...more] = mcpLines(await mcpSurface({ root: ROOT, enabled: enabledPluginNames() }));
+  console.log(`  MCP tool descriptions          ${mcp}`);
+  for (const line of more) console.log(`                                 ${line}`);
   console.log('');
   const eager = factTokens + runbookTokens + bbTokens;
   const lazy = estimateTokens(idx);

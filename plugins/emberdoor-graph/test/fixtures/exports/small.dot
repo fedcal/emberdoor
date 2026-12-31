@@ -1,0 +1,14 @@
+digraph project {
+  "directory:root/docs" [label="docs", kind="directory"];
+  "directory:root/src" [label="src", kind="directory"];
+  "file:root/docs/d.md" [label="docs/d.md", kind="file"];
+  "file:root/src/a.mjs" [label="src/a.mjs", kind="file"];
+  "file:root/src/b&\"<c>.mjs" [label="src/b&\"<c>.mjs", kind="file"];
+  "heading:root/docs/d.md#D" [label="docs/d.md", kind="heading"];
+  "directory:root/docs" -> "file:root/docs/d.md" [kind="contains", basis="matched"];
+  "directory:root/src" -> "file:root/src/a.mjs" [kind="contains", basis="matched"];
+  "directory:root/src" -> "file:root/src/b&\"<c>.mjs" [kind="contains", basis="matched"];
+  "file:root/docs/d.md" -> "heading:root/docs/d.md#D" [kind="contains", basis="matched"];
+  "file:root/docs/d.md" -> "file:root/src/a.mjs" [kind="references", basis="matched"];
+  "file:root/src/b&\"<c>.mjs" -> "file:root/src/a.mjs" [kind="imports", basis="matched"];
+}

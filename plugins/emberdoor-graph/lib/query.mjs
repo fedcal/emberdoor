@@ -2,6 +2,7 @@
  * Questions about a graph. Matching is code, every candidate is a node of the graph, and each answer
  * line carries the file and line it was read from. No synonym, no stemming, no guess.
  */
+import { RECORD_KINDS, titleOf } from './records.mjs';
 
 export const estimateTokens = (text) => (text ? Math.ceil(text.length / 4) : 0);
 
@@ -11,6 +12,9 @@ export const clean = (s) => String(s).replace(/[\u0000-\u001f\u007f-\u009f\u2028
 
 const words = (s) => s.replace(/([a-z0-9])([A-Z])/g, '$1 $2').toLowerCase().split(/[^a-z0-9]+/).filter(Boolean);
 const label = (n) => n.path ?? n.name;
+const isRecord = (n) => RECORD_KINDS.includes(n.kind);
+/** What stands for a node in a drawing or a list of nodes: a record is not its document, and its name says if it still holds. */
+export const titled = (n) => (isRecord(n) ? n.name : label(n));
 
 /**
  * Exact path, then path suffix, then case-folded name, then the words of the name. The first rule
@@ -23,8 +27,8 @@ export function match(graph, text, { kinds = null } = {}) {
   const rules = [
     (n) => label(n) === text,
     (n) => n.path !== undefined && n.path.endsWith(`/${text}`) && n.kind !== 'heading',
-    (n) => n.name.toLowerCase() === low,
-    (n) => want !== '' && words(n.name).join(' ') === want,
+    (n) => titleOf(n).toLowerCase() === low || (isRecord(n) && n.name.toLowerCase().startsWith(`${low} `) && !/\s/.test(low)),
+    (n) => want !== '' && words(titleOf(n)).join(' ') === want,
   ];
   for (const rule of rules) {
     const hits = pool.filter(rule);
@@ -52,7 +56,7 @@ export function suggest(graph, text, { kinds = null, limit = 5 } = {}) {
     .map((x) => x.n);
 }
 
-const describe = (n) => clean(n.kind === 'heading' ? `${n.path}:${n.line}  heading  ${n.name}` : `${label(n)}  ${n.kind}`);
+const describe = (n) => clean(n.kind === 'heading' || isRecord(n) ? `${n.path}:${n.line}  ${n.kind}  ${n.name}` : `${label(n)}  ${n.kind}`);
 
 export const candidates = (nodes, limit = 20) => [
   ...nodes.slice(0, limit).map((n) => `  ${describe(n)}`),
@@ -72,8 +76,8 @@ export function links(graph, node, direction, kinds) {
 
 /** `path:line  kind  name  [basis]`: where it was read, and the other end when that is another file. */
 export const line = ({ edge, other }) => {
-  const name = label(other) === edge.evidence.path ? '' : `  ${label(other)}`;
-  return clean(`${edge.evidence.path}:${edge.evidence.line}  ${edge.kind}${name}  [${edge.basis}]${edge.typeOnly ? ' type-only' : ''}`);
+  const name = edge.kind === 'constrains' ? `  ${other.name}` : label(other) === edge.evidence.path ? '' : `  ${label(other)}`;
+  return clean(`${edge.evidence.path}:${edge.evidence.line}  ${edge.kind}${name}  [${edge.basis}${edge.through ? `, through ${edge.through}/` : ''}]${edge.typeOnly ? ' type-only' : ''}`);
 };
 
 /**
@@ -90,5 +94,6 @@ export function withinBudget(head, rows, foot, budget, keep = []) {
   let high = rows.length - 1;
   while (low < high) { const mid = Math.ceil((low + high) / 2); if (cost(cut(mid, foot)) <= budget) low = mid; else high = mid - 1; }
   if (rows.length && cost(cut(low, foot)) <= budget) return cut(low, foot);
-  return [...(keep.length ? head : []), `… all ${rows.length} result(s) and ${foot.length} note(s) omitted (budget ${budget})`, ...keep];
+  const least = [...(keep.length ? head : []), `… all ${rows.length} result(s) and ${foot.length} note(s) omitted (budget ${budget})`, ...keep];
+  return keep.length || cost(least) <= budget ? least : [`… all omitted (budget ${budget})`];
 }

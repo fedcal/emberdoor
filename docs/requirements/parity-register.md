@@ -14,7 +14,8 @@ security preconditions), **D28** and **D33** (superpowers is removed totally; no
 invoke or require it; the name appears only on comparison pages, as the comparison arm of the
 outcome eval and in the `NOTICE` attribution), **D29** and **D34** (configuration in global, team
 and local layers; local wins except for keys the team locks), **D31** (M96, M97, M98, M99, M101,
-M102, M103 and M107 start now, in parallel with the P0 set; M108 after M107's token measurement),
+M102, M103 and M107 start now, in parallel with the P0 set; M108 goes ahead of M107's token
+measurement, as changed on 2026-12-31),
 **D39** (research and construction of all departments start now: Phases 2–5, M104 and M106 no
 longer wait for the Track V gate) and **D32** (all 29 graphify capabilities the analysis declined are
 requirements; the ten that send content off the machine must make the sending explicit and
