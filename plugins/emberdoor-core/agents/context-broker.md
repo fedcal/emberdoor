@@ -25,6 +25,7 @@ of **at most 300 tokens** in this shape:
 FACTS: <the 3-5 recorded facts that constrain this task, by id>
 RUNBOOK: <slug if one applies, else "none">
 CODE: <the 3-5 files that matter, with one clause each on why>
+PATH: <graph | search: how you located the code; "search, graph refused: <reason>" when it did not answer>
 UNKNOWNS: <what could not be established>
 ```
 
@@ -35,6 +36,18 @@ UNKNOWNS: <what could not be established>
    symbols the task names — are mutually independent: none consumes another's output. Issue them as
    parallel tool calls in a **single message**. Run one per turn and you spend four of your twelve
    turns on an agent whose entire purpose is being cheap.
+
+   **When the skill `emberdoor-graph:query-project-graph` is available to you**, the structural probes
+   are graph lookups in place of `Glob` and `Grep`, in the same single message:
+
+   ```bash
+   node "${CLAUDE_PLUGIN_ROOT}/bin/emberdoor.mjs" graph impact <file> --depth 1 --budget 400
+   node "${CLAUDE_PLUGIN_ROOT}/bin/emberdoor.mjs" graph find <name> --budget 200
+   ```
+
+   Exit 2 means the graph was not used: it is absent, stale or cannot see that language. Go back to
+   `Glob` and `Grep`, do not build it, and say so on the `PATH` line. A symbol inside a file is not in
+   the graph: that is always `Grep`.
 2. **Weigh what comes back, memory first.** Recorded decisions outrank anything you would infer
    from the code. If a runbook's trigger matches, name it and stop looking for alternatives — a
    documented procedure that exists must be followed, not re-derived. Issue a second, narrower
@@ -54,7 +67,7 @@ UNKNOWNS: <what could not be established>
        wave: "context",          // you run outside any numbered wave; "context" is your wave
        status: "complete" | "partial",
        artifacts: [{ path: ".emberdoor/blackboard/context/context-broker.json", schema: "handoff.v2" }],
-       summary: "<the FACTS / RUNBOOK / CODE / UNKNOWNS block, verbatim>"
+       summary: "<the FACTS / RUNBOOK / CODE / PATH / UNKNOWNS block, verbatim>"
      })
    ```
 
