@@ -160,6 +160,8 @@ export function runValidator(project, kernel, spawn) {
   const { kit, root, cfg } = project;
   const command = cfg.industry?.healthcare?.validatorCommand;
   if (!command) return { unmeasured: ['industry.healthcare.validatorCommand is not set: Emberdoor ships no validator of health messages'] };
+  const [reaches] = kit.commandReaches(root, command);
+  if (reaches) return { unmeasured: [`industry.healthcare.validatorCommand can reach a machine ("${reaches.program}" ${reaches.what}), so it was not started`] };
   const r = spawn(command, { cwd: root, shell: true, encoding: 'utf8', timeout: 300_000, maxBuffer: 20_000_000, env: { ...process.env } });
   if (r.error || r.status === null || r.status === 126 || r.status === 127) return { unmeasured: [`the validator did not run (${r.error?.code ?? r.signal ?? `exit ${r.status}`})`] };
   const output = `${r.stdout ?? ''}${r.stderr ? `\n[stderr]\n${r.stderr}` : ''}`;

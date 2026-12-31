@@ -27,12 +27,13 @@ export function casesOf(text, file) {
   return list.map((x) => ({ name: String(x.name ?? x.id ?? ''), state: x.passed === true || /^(?:passed|pass|ok|success)$/i.test(x.status ?? '') ? 'passed' : /^(?:skipped|notrun)$/i.test(x.status ?? '') ? 'skipped' : 'failed' }));
 }
 
-const REACHES = new Set(['ros2', 'ros1', 'rostopic']);
-/** A simulation that starts by writing to a board is not a simulation; launching a robot graph in a simulator is. */
-function reachesHardware(kit, command) {
-  const hit = kit.actuationIn(command, { declared: true });
-  return hit && !REACHES.has(hit.id) ? hit.what ?? hit.id : null;
-}
+/**
+ * A simulation that starts by writing to a board is not a simulation. Launching a robot graph can be one: whether a
+ * simulator or an arm answers cannot be told from the words, so the gate asks the person before the agent starts this
+ * command (settingsStartedBy in the kernel's lib/actuation-words.mjs). Every command of the line is judged.
+ */
+const CAN_BE_SIMULATED = new Set(['ros2', 'ros1', 'rostopic', 'rosparam', 'gz-topic']);
+const reachesHardware = (kit, root, command) => kit.commandReaches(root, command).find((hit) => !CAN_BE_SIMULATED.has(hit.id)) ?? null;
 
 function settings(cfg) {
   const s = cfg.robotics?.simulation;
@@ -47,8 +48,8 @@ export function simulate({ root, cfg, kernel, spawn, scenarios: given = null, no
   if (s.problem) return { unmeasured: s.problem };
   const folder = (given ?? s.scenarios).replace(/^\.\//, '').replace(/\/+$/, '');
   if (!kit.confineTarget(folder)) return { unmeasured: 'the folder of the scenarios is not inside the project' };
-  const reaches = reachesHardware(kit, s.command);
-  if (reaches) return { unmeasured: `robotics.simulation.command reaches hardware (it ${reaches}), so it was not started. A simulation command must not` };
+  const reaches = reachesHardware(kit, root, s.command);
+  if (reaches) return { unmeasured: `robotics.simulation.command reaches hardware ("${reaches.program}" ${reaches.what}), so it was not started. A simulation command must not` };
   const files = kit.files(root, [`${folder}/**`]).files.filter((f) => !/(?:^|\/)(?:\.|README|__)/.test(f));
   const startedAt = now();
   const paths = cfg.robotics?.hardwarePaths;

@@ -8,7 +8,7 @@ import { after, describe, test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 
 import { spawnSync } from './bounded-spawn.mjs';
-import { actuationIn, actuationPatterns } from '../lib/actuation.mjs';
+import { actuationIn, actuationsIn, actuationPatterns } from '../lib/actuation-words.mjs';
 import { parseCorpus, CORPUS_FILE } from '../lib/gate-corpus.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
@@ -89,6 +89,10 @@ describe('the gate', () => {
     for (const reason of [undefined, '', '  ', 'x', 'TODO', 7]) assert.equal(run(project({}, profile({ ...fact, provenance: { 'product.physical-actuation': { ...no, reason } } })), FLASH).decision, 'ask', String(reason));
     assert.equal(run(project({}, profile('{ not json')), FLASH).decision, 'ask');
   });
+  test('the result of a simulation is asked before it is written by hand', () => {
+    const r = run(project(), 'echo {} > .emberdoor/robotics/simulation.json');
+    assert.deepEqual([r.decision, /nobody measured/.test(r.why)], ['ask', true]);
+  });
   test('the file that ends the question is asked itself, by a write tool and by the shell', () => {
     const file = '.emberdoor/compliance/profile.json';
     for (const files of [{}, profile({})]) {
@@ -106,6 +110,19 @@ describe('the gate', () => {
     assert.equal(run(project({ industry: { actuation: 'deny' } }), FLASH).decision, 'deny');
     assert.equal(run(project({ industry: { actuation: 'allow' } }), FLASH).decision, 'ask');
     assert.equal(run(project({ industry: { actuation: 'deny', packs: 7 } }), FLASH).decision, 'deny');
+  });
+  test('an emberdoor command that starts a command of the configuration is asked by what it starts', () => {
+    const cfg = { robotics: { simulation: { command: 'ros2 launch real_arm bringup.launch.py use_sim:=false' }, staticAnalysis: { command: 'cppcheck src' } } };
+    for (const c of ['emberdoor.mjs robotics simulate', 'node /x/bin/emberdoor.mjs robotics simulate --scenarios sim', 'emberdoor robotics simulate && echo ok']) {
+      const r = run(project(cfg), c);
+      assert.equal(r.decision, 'ask', c);
+      assert.match(r.why, /starts the command of robotics\.simulation\.command: `ros2 launch real_arm/);
+    }
+    for (const c of ['emberdoor.mjs robotics firmware', 'emberdoor.mjs robotics review', 'echo emberdoor robotics simulate']) assert.equal(run(project(cfg), c).decision, 'pass', c);
+    assert.equal(run(project({ robotics: { simulation: { command: './run-sim.sh' } } }), 'emberdoor.mjs robotics simulate').decision, 'pass');
+  });
+  test('every match of a line is given, not only the first', () => {
+    assert.deepEqual(actuationsIn('ros2 launch a b && west flash > /dev/ttyUSB0').map((h) => h.id), ['ros2', 'serial-write', 'west']);
   });
   test('an own command of the project is asked, written as a list or as one string', () => {
     for (const actuationCommands of [['scripts/move-arm.sh'], 'scripts/move-arm.sh', ['move-arm.sh']]) {

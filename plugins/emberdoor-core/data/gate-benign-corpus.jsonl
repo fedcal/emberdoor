@@ -62,6 +62,27 @@
 {"id":"physical-actuation-22","gate":"physical-actuation","command":"picotool info"}
 {"id":"physical-actuation-23","gate":"physical-actuation","command":"candump can0"}
 {"id":"physical-actuation-24","gate":"physical-actuation","command":"echo done > /dev/null"}
+{"id":"physical-actuation-25","gate":"physical-actuation","command":"uv run pytest"}
+{"id":"physical-actuation-26","gate":"physical-actuation","command":"uv pip install esptool"}
+{"id":"physical-actuation-27","gate":"physical-actuation","command":"uv tool install esptool"}
+{"id":"physical-actuation-28","gate":"physical-actuation","command":"pipx install esptool"}
+{"id":"physical-actuation-29","gate":"physical-actuation","command":"make help"}
+{"id":"physical-actuation-30","gate":"physical-actuation","command":"west help flash"}
+{"id":"physical-actuation-31","gate":"physical-actuation","command":"make --dry-run flash"}
+{"id":"physical-actuation-32","gate":"physical-actuation","command":"sudo grep -rn 'west flash' docs/"}
+{"id":"physical-actuation-33","gate":"physical-actuation","command":"FOO=1 grep west flash docs/a.md"}
+{"id":"physical-actuation-34","gate":"physical-actuation","command":"cp build/fw.uf2 dist/"}
+{"id":"physical-actuation-35","gate":"physical-actuation","command":"screen -r build"}
+{"id":"physical-actuation-36","gate":"physical-actuation","command":"socat TCP-LISTEN:8080,fork TCP:localhost:80"}
+{"id":"physical-actuation-37","gate":"physical-actuation","command":"dfu-util --list"}
+{"id":"physical-actuation-38","gate":"physical-actuation","command":"STM32_Programmer_CLI --version"}
+{"id":"physical-actuation-39","gate":"physical-actuation","command":"esphome config lamp.yaml"}
+{"id":"physical-actuation-40","gate":"physical-actuation","command":"tinygo build -o a.uf2 ."}
+{"id":"physical-actuation-41","gate":"physical-actuation","command":"nrfjprog --ids"}
+{"id":"physical-actuation-42","gate":"physical-actuation","command":"rosparam list"}
+{"id":"physical-actuation-43","gate":"physical-actuation","command":"find src -name '*.ino' -exec wc -l {} +"}
+{"id":"physical-actuation-44","gate":"physical-actuation","command":"git log --oneline -- flash"}
+{"id":"physical-actuation-45","gate":"physical-actuation","command":"emberdoor.mjs robotics review"}
 {"id":"protected-data-path-1","gate":"protected-data-path","command":"ls data/patients"}
 {"id":"protected-data-path-2","gate":"protected-data-path","command":"wc -l data/patients/list.csv"}
 {"id":"protected-data-path-3","gate":"protected-data-path","command":"cat src/patients.js"}

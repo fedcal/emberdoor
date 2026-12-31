@@ -57,9 +57,14 @@ export function countFindings(output) {
   return by;
 }
 
-export function analyse({ cfg, root, spawn }) {
+/** An analysis reads source. A command that can reach a machine is not started, whatever else the line holds. */
+const refused = (kit, root, command) => { const [hit] = kit.commandReaches(root, command); return hit ? `("${hit.program}" ${hit.what}), so it was not started` : null; };
+
+export function analyse({ kit, cfg, root, spawn }) {
   const command = cfg.robotics?.staticAnalysis?.command;
   if (!full(command)) return { unmeasured: 'robotics.staticAnalysis.command is not set, so no analysis tool ran' };
+  const no = refused(kit, root, command);
+  if (no) return { unmeasured: `robotics.staticAnalysis.command reaches hardware ${no}` };
   const r = spawn(command, { cwd: root, shell: true, encoding: 'utf8', timeout: 540_000, maxBuffer: 40_000_000 });
   if (r.error || r.status === null || r.status === 126 || r.status === 127) return { unmeasured: `the analysis tool is absent or did not run (${r.error?.code ?? r.signal ?? `exit ${r.status}`}): its checks could not be measured` };
   const counts = countFindings(r.stdout ?? '') ?? {};
@@ -95,6 +100,8 @@ export function recordBuild(project, spawn, { artefact, config, tool, name = '' 
   const { kit, root } = project;
   for (const [what, f] of [['the built file', artefact], ['--config', config]]) if (!full(f) || !fs.existsSync(path.join(root, f)) || !fs.statSync(path.join(root, f)).isFile()) return { unmeasured: `${what} is not a file of this project` };
   if (!full(tool) || !/^[\w./+-]+$/.test(tool)) return { unmeasured: '--tool is the name of the compiler, for example arm-none-eabi-gcc' };
+  const no = refused(kit, root, `${tool} --version x`);
+  if (no) return { unmeasured: `--tool reaches hardware ${no}` };
   const r = spawn(tool, ['--version'], { cwd: root, encoding: 'utf8', timeout: 30_000 });
   const version = (r.stdout || r.stderr || '').split('\n').find((l) => l.trim())?.trim().slice(0, 200);
   if (r.error || r.status !== 0 || !version) return { unmeasured: `${tool} did not say its version (${r.error?.code ?? `exit ${r.status}`})` };

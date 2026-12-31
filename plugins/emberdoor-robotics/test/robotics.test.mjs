@@ -4,11 +4,14 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { after, describe, test } from 'node:test';
 
+import * as industry from '../../emberdoor-core/lib/industry-kit.mjs';
+import { readInside } from '../../emberdoor-core/lib/safe-write.mjs';
 import { controlFiles } from '../../emberdoor-core/lib/simulation-state.mjs';
 import { validate, loadSchema } from '../../emberdoor-core/lib/emberdoor.mjs';
 import { cleanUp, decision, fact, git, project, put, run as runAny } from '../../emberdoor-industry/test/helpers.mjs';
 import { countFindings, reviewFirmwareSource } from '../lib/firmware.mjs';
 import { reviewSource } from '../lib/review.mjs';
+import { run as runCli } from '../lib/cli.mjs';
 import { casesOf } from '../lib/simulate.mjs';
 import { releaseStatus } from '../lib/workspace.mjs';
 
@@ -72,6 +75,15 @@ describe('robot source (REQ-CONS-IND-044)', () => {
   test('no robot source is not measured', async () => assert.equal((await run(make({ 'a.py': 'print(1)' }), ['review'])).code, 2));
 });
 
+/** The commands of this plugin with a `spawn` that starts nothing and says what it was given. */
+async function stopped(root, args) {
+  const started = [];
+  const lines = [];
+  const spawn = (command, rest) => { started.push([command, ...(Array.isArray(rest) ? rest : [])].join(' ')); return { status: 0, stdout: 'x 1.0\n', stderr: '' }; };
+  const code = await runCli(args, { root, kernel: { industry, readInside, loadSchema, validate }, out: (l) => lines.push(l), errOut: (l) => lines.push(l), spawn });
+  return { r: { code, out: lines.join('\n') }, started };
+}
+
 describe('simulation (REQ-CONS-IND-046 to -048, -052)', () => {
   const RESULT = '<testsuite><testcase classname="cup" name="empty table"/><testcase name="full table"></testcase></testsuite>';
   const sim = (xmlText = RESULT, over = {}, files = {}) => make({ 'src/c.py': '1', 'sim/scenarios/a.yaml': 'a', 'sim/scenarios/b.yaml': 'b', 'r.txt': xmlText, 'run.mjs': "import fs from 'node:fs'; fs.mkdirSync('sim/results', { recursive: true }); fs.copyFileSync('r.txt', 'sim/results/r.xml'); fs.utimesSync('sim/results/r.xml', new Date(), new Date());", ...files }, { hardwarePaths: ['src'], simulation: { command: 'node run.mjs', scenarios: 'sim/scenarios', resultGlob: 'sim/results/*.xml', ...over } });
@@ -110,7 +122,20 @@ describe('simulation (REQ-CONS-IND-046 to -048, -052)', () => {
     fs.utimesSync(path.join(old, 'sim/results/r.xml'), new Date('2020-01-01'), new Date('2020-01-01'));
     assert.match((await run(old, ['simulate'])).out, /wrote no result/);
     assert.equal((await run(sim(RESULT, { command: 'no-such-simulator-here' }), ['simulate'])).code, 2);
-    assert.match((await run(sim(RESULT, { command: 'pio run -t upload' }), ['simulate'])).out, /reaches hardware/);
+  });
+  test('every command of the line is judged before it starts: with one that writes to a board, nothing runs', async () => {
+    for (const command of ['pio run -t upload', 'node run.mjs && west flash', 'ros2 launch sim up.launch.py && west flash', 'uv run idf.py flash', 'node run.mjs; bash -c "esptool.py write_flash 0x0 a.bin"', 'node run.mjs > /dev/ttyUSB0', '$FLASHER --all']) {
+      const root = sim(RESULT, { command });
+      const { r, started } = await stopped(root, ['simulate']);
+      assert.deepEqual([r.code, started], [2, []], command);
+      assert.match(r.out, /reaches hardware .*was not started/, command);
+    }
+  });
+  test('a robot graph is started, because the gate asked before; the words of the project count as well', async () => {
+    const { started } = await stopped(sim(RESULT, { command: 'ros2 launch sim up.launch.py' }), ['simulate']);
+    assert.deepEqual(started, ['ros2 launch sim up.launch.py']);
+    const own = project(['robotics'], { 'src/c.py': '1', 'sim/scenarios/a.yaml': 'a' }, { industry: { actuationCommands: ['./arm-up.sh'] }, extra: { robotics: { simulation: { command: './arm-up.sh', scenarios: 'sim/scenarios', resultGlob: 'r/*.xml' } } } });
+    assert.deepEqual((await stopped(own, ['simulate'])).started, []);
   });
   test('JSON results are read, other files are refused', () => {
     assert.deepEqual(casesOf('{"scenarios":[{"name":"a","passed":true},{"name":"b","status":"FAILED"}]}', 'r.json').map((c) => c.state), ['passed', 'failed']);
@@ -135,6 +160,16 @@ describe('firmware (REQ-CONS-IND-045, -055)', () => {
       assert.match(r.out, /2 places to look at without a tool/);
       assert.match(r.out, /could-not-measure: .*(?:staticAnalysis\.command is not set|absent or did not run)/);
     }
+  });
+  test('an analysis command or a compiler that reaches a machine is not started', async () => {
+    for (const command of ['west flash', 'cppcheck fw; west flash', 'ros2 launch arm up.launch.py', 'uv run idf.py flash']) {
+      const { r, started } = await stopped(make(FW, { staticAnalysis: { command } }), ['firmware']);
+      assert.deepEqual([r.code, started], [2, []], command);
+      assert.match(r.out, /reaches hardware/, command);
+    }
+    const root = make({ 'a.bin': 'x', sdkconfig: 'x' });
+    for (const tool of ['JLinkExe', 'openocd', 'cansend']) assert.deepEqual((await stopped(root, ['build', 'a.bin', '--config', 'sdkconfig', '--tool', tool])).started, [], tool);
+    assert.deepEqual((await stopped(root, ['build', 'a.bin', '--config', 'sdkconfig', '--tool', 'arm-none-eabi-gcc'])).started, ['arm-none-eabi-gcc --version']);
   });
   test('the tool is reported in its own words and kept for the index', async () => {
     assert.deepEqual(countFindings('a.c:3:1: warning: x\na.c:4:1: error: y\na.c:4:1: note: z\n'), { warning: 1, error: 1 });

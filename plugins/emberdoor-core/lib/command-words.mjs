@@ -5,14 +5,14 @@
  *   commandsOf(text)   [{ words: [{ text, quoted }], writes: [file], reads: [file] }], one for each simple command
  *                      in the line, those inside `bash -c`, `ssh`, `eval`, `$( )` and backticks included.
  *
- * It reads quotes, escapes, comments and redirections. It expands no variable and runs nothing, so a program
- * named only by a variable is not seen: the rules that use it say so.
+ * It reads quotes, escapes, comments and redirections, and runs nothing. A variable that gets its value in the same
+ * line (`D=data; cat $D/a`, `for f in a b; do cat $f; done`) is replaced by it; any other stays as it is written.
  */
 import { step } from './judge-budget.mjs';
 
 const MAX_DEPTH = 4;
-/** Programs whose quoted argument is a command line of its own. */
-const RUNS_TEXT = new Set(['bash', 'sh', 'zsh', 'dash', 'ksh', 'ash', 'fish', 'eval', 'ssh', 'su', 'watch', 'sudo', 'doas', 'docker', 'podman', 'kubectl', 'nerdctl', 'tmux', 'screen', 'script', 'nohup', 'timeout', 'env', 'xargs', 'parallel', 'pwsh', 'powershell', 'cmd', 'distrobox', 'toolbox', 'lxc', 'nix-shell', 'make', 'trap', 'expect']);
+/** Programs whose quoted argument is a command line of its own. `sudo` and `docker exec` are not: they start one program. */
+const RUNS_TEXT = new Set(['bash', 'sh', 'zsh', 'dash', 'ksh', 'ash', 'fish', 'eval', 'ssh', 'su', 'watch', 'tmux', 'screen', 'script', 'env', 'parallel', 'pwsh', 'powershell', 'cmd', 'distrobox', 'toolbox', 'lxc', 'nix-shell', 'make', 'trap', 'expect', 'npx', 'npm', 'pnpm', 'yarn', 'bunx', 'concurrently', 'flock', 'runuser', 'adb', 'vagrant', 'start']);
 export const baseName = (word) => word.split(/[\\/]/).pop().replace(/\.(?:exe|cmd|bat|ps1)$/i, '').toLowerCase();
 
 /** One level: the simple commands of `text`, and the texts of the substitutions found in it. */
@@ -71,13 +71,40 @@ function split(text) {
   return { commands, inner };
 }
 
-export function commandsOf(text, depth = 0) {
+const MAX_VALUES = 20;
+/** { NAME: [values] } of the assignments and the `for` loops of the line. */
+function valuesIn(commands) {
+  const values = new Map();
+  const add = (name, value) => { const list = values.get(name) ?? []; if (list.length < MAX_VALUES && !list.includes(value)) values.set(name, [...list, value]); };
+  for (const { words } of commands) {
+    const at = /^(?:export|declare|local|readonly|typeset)$/.test(words[0]?.text) ? 1 : 0;
+    for (const w of words.slice(at)) { const m = /^(\w+)=(.*)$/s.exec(w.text); if (m) add(m[1], m[2]); else if (!at || !w.text.startsWith('-')) break; }
+    const loop = words[0]?.text === 'for' && words[2]?.text === 'in';
+    if (loop) for (const w of words.slice(3)) add(words[1].text, w.text);
+  }
+  return values;
+}
+
+/** The commands with the values of the line in place of its variables: one command for each value a variable takes. */
+function withValues(commands) {
+  const values = valuesIn(commands);
+  if (!values.size) return commands;
+  const used = (c) => [...values.keys()].filter((n) => [...c.words.map((w) => w.text), ...c.writes, ...c.reads].some((t) => new RegExp(`\\$(?:${n}\\b|\\{${n}\\})`).test(t)));
+  const put = (t, n, v) => t.replace(new RegExp(`\\$(?:${n}\\b|\\{${n}\\})`, 'g'), () => v);
+  const words = (w, n, v) => { const text = put(w.text, n, v); return text === w.text || w.quoted ? [{ ...w, text }] : text.split(/\s+/).filter(Boolean).map((t) => ({ text: t, quoted: false })); };
+  const each = (c, names) => names.reduce((list, n) => list.flatMap((x) => values.get(n).map((v) => ({ words: x.words.flatMap((w) => words(w, n, v)), writes: x.writes.map((t) => put(t, n, v)), reads: x.reads.map((t) => put(t, n, v)) }))).slice(0, MAX_VALUES), [c]);
+  // Twice: a value can name another variable of the line.
+  return commands.flatMap((c) => each(c, used(c))).flatMap((c) => each(c, used(c)));
+}
+export const commandsOf = (text) => { const all = commandsIn(text); step(all.length); return withValues(all); };
+
+function commandsIn(text, depth = 0) {
   step(text.length);
   const { commands, inner } = split(text);
   if (depth >= MAX_DEPTH) return commands;
   const nested = commands.flatMap((c) => {
     if (!c.words.some((w) => RUNS_TEXT.has(baseName(w.text)))) return [];
-    return c.words.filter((w) => w.quoted && /\s/.test(w.text)).flatMap((w) => commandsOf(w.text, depth + 1));
+    return c.words.filter((w) => w.quoted && /\s/.test(w.text)).flatMap((w) => commandsIn(w.text, depth + 1));
   });
-  return [...commands, ...nested, ...inner.flatMap((t) => commandsOf(t, depth + 1))];
+  return [...commands, ...nested, ...inner.flatMap((t) => commandsIn(t, depth + 1))];
 }

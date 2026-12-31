@@ -12,7 +12,7 @@ import { safeWrite } from './safe-write.mjs';
 export { matchFiles, confineTarget } from './check-kinds.mjs';
 export { config } from './emberdoor.mjs';
 export { chosenPacks, dayProblem, decidedNo, DECISIONS_DIR, decisionName, factValue, localToday, personProblem, PROFILE, readDecision, readFacts, readJson, reasonProblem, the } from './industry.mjs';
-export { actuationIn } from './actuation.mjs';
+export { commandReaches } from './actuation.mjs';
 export { evidenceOf, suggestedPacks } from './industry-evidence.mjs';
 export { decisionsOf, industryPacks, openDecisions, packsById, settledFacts } from './industry-packs.mjs';
 export { evaluatePredicate } from './packs.mjs';

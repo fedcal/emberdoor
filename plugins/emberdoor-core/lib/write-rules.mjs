@@ -41,9 +41,10 @@ export const isSwitchboardFile = (name) => SWITCHBOARD.test(foldName(name));
 /**
  * The same files as globs, one per name and file: protected by the code, whatever a config lists. With them the answers
  * of a person on the industry (M132): a fact that says "no" ends the question before a hardware command or a release.
+ * The last is the result of a simulation, which the hardware question repeats: only `emberdoor robotics simulate` writes it.
  */
 export const ALWAYS_PROTECTED = Object.freeze(
-  STATE_DIRS.flatMap((dir) => ['config.json', 'overrides.json', 'approvals.json', 'decisions.jsonl', 'industry/decisions/**', 'compliance/profile.json'].map((file) => `**/${dir}/${file}`)));
+  STATE_DIRS.flatMap((dir) => ['config.json', 'overrides.json', 'approvals.json', 'decisions.jsonl', 'industry/decisions/**', 'compliance/profile.json', 'robotics/simulation.json'].map((file) => `**/${dir}/${file}`)));
 
 const EXAMPLE_FILE = /\.(example|sample|template)$/;
 
@@ -213,10 +214,13 @@ export function protectedFinder(globs) {
 export const protectedGlob = (globs, names) => protectedFinder(globs)(names);
 
 const ANSWERS = /(?:compliance\/profile\.json|industry\/decisions\/\*\*)$/;
+const SIMULATION = /robotics\/simulation\.json$/;
 const whyProtected = (hit) => (isAlwaysAsked(hit)
   ? 'This file names the programs a pipeline runs, the environments they reach and the people who approve, so a change to it is always confirmed by a person. Confirm only if you asked for this change.'
   : ANSWERS.test(hit)
     ? 'It holds what a person answered about this project, and a "false" in it can end the question before a command that reaches a machine or before a release. Read the change, and confirm only if these are your answers.'
+    : SIMULATION.test(hit)
+      ? 'It holds the result of the last simulation, which `emberdoor robotics simulate` writes and the question before a hardware command repeats. A change by hand makes that question say something nobody measured.'
     : 'Changes here affect CI, dependency integrity, applied migrations or the checks that judge the code (lint, format, coverage thresholds). Confirm this is intended.');
 /** The reason for a protected-path escalation: the path, where it really lands, and the pattern. */
 export function protectedReason({ rel, realRel, hit }) {
