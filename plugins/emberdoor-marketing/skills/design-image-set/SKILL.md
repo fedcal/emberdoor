@@ -1,6 +1,6 @@
 ---
 name: design-image-set
-description: Make one message into a set of images, one SVG per format (release cover, social card, chart, poster, announcement), then measure each from its source for size, text readable on a phone, contrast, safe area, rights of embedded pictures and fonts, figures with a source, and export up to date. Use when images leave the project to be looked at. It calls no image generator. Not for interface design (emberdoor-dev), a logo or brand direction, video, or print colour.
+description: Makes one message into images for release, social card, chart or poster, and measures each. Use when images leave the project. Not for interfaces, logos or video; it generates no image.
 allowed-tools: Read Grep Glob Bash(emberdoor.mjs register show *) Bash(emberdoor.mjs register check *) Bash(emberdoor.mjs register example *)
 disallowed-tools: mcp__*
 argument-hint: "[image set folder]"
@@ -17,6 +17,10 @@ license: Apache-2.0
 
 Draw each format again. Do not stretch one drawing into another shape. Reuse the project's tokens,
 logo and chart colours where they exist. Never call a service that generates pictures.
+
+## What it covers and when to use it
+
+Make one message into a set of images, one SVG per format (release cover, social card, chart, poster, announcement), then measure each from its source for size, text readable on a phone, contrast, safe area, rights of embedded pictures and fonts, figures with a source, and export up to date. Use when images leave the project to be looked at. It calls no image generator. Not for interface design (emberdoor-dev), a logo or brand direction, video, or print colour.
 
 ## The folder
 

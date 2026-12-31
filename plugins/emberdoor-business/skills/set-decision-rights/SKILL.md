@@ -1,6 +1,6 @@
 ---
 name: set-decision-rights
-description: Write down who takes each type of decision, who is asked first, who steps in when that person is away and what an agent may decide alone, then compare it with the recorded decisions. Use when two people think a decision is theirs, when nobody does, when everything waits for one person, or before agents get more freedom. Never gives a right to anybody by itself. Not for permissions in software (emberdoor-dev identity-engineer), for open source governance (emberdoor-oss governance-architect), or for designing agent roles (design-role-fleet).
+description: Writes who takes each decision, who is asked and what an agent may decide alone. Use when two people, or nobody, think it is theirs. Not for software permissions (identity-engineer).
 argument-hint: "[--check]"
 user-invocable: true
 model: sonnet
@@ -14,6 +14,10 @@ license: Apache-2.0
 # Who decides what
 
 `--check` runs step 3 only.
+
+## What it covers and when to use it
+
+Write down who takes each type of decision, who is asked first, who steps in when that person is away and what an agent may decide alone, then compare it with the recorded decisions. Use when two people think a decision is theirs, when nobody does, when everything waits for one person, or before agents get more freedom. Never gives a right to anybody by itself. Not for permissions in software (emberdoor-dev identity-engineer), for open source governance (emberdoor-oss governance-architect), or for designing agent roles (design-role-fleet).
 
 ## 1. Start from real decisions
 

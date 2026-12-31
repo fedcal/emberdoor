@@ -1,6 +1,6 @@
 ---
 name: set-objectives
-description: Write the objectives of a period and their key results so that each can be measured - a number today, a number to reach, a day, a person, the source - then check them and compute the grades. Use when a team sets or reviews goals or OKRs, when a goal has no number, or when nobody can say which goal a piece of work serves. Never chooses a goal, and never types a grade. Not for choosing a direction (frame-strategy), for defining a metric (compute-metrics), for a delivery plan (emberdoor-pmo roadmap), or for rating people.
+description: Writes objectives and key results (OKRs) that can be measured, and computes the grades. Use when setting or reviewing goals. Not to choose a direction (frame-strategy) or rate people.
 argument-hint: "[--period <name>] [--check]"
 user-invocable: true
 model: sonnet
@@ -19,6 +19,10 @@ license: Apache-2.0
 |---|---|
 | `objectives` | what must be true at the end of a period, whom it serves, who answers, the day you look again |
 | `key-results` | the number that says it was reached: from, to, by when, measured where |
+
+## What it covers and when to use it
+
+Write the objectives of a period and their key results so that each can be measured - a number today, a number to reach, a day, a person, the source - then check them and compute the grades. Use when a team sets or reviews goals or OKRs, when a goal has no number, or when nobody can say which goal a piece of work serves. Never chooses a goal, and never types a grade. Not for choosing a direction (frame-strategy), for defining a metric (compute-metrics), for a delivery plan (emberdoor-pmo roadmap), or for rating people.
 
 ## 1. Objectives
 

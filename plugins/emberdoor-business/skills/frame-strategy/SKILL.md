@@ -1,6 +1,6 @@
 ---
 name: frame-strategy
-description: Lay out a strategic choice as options a named person can compare - one question, "carry on as today" plus real alternatives, criteria and weights fixed before any score, a source behind each score - then record what the person chose, what result to expect and the day to read it. Use when someone asks which market, customer, product or direction to pick, whether to stop something, or wants to see an earlier choice and its reason. Never chooses, and never signs for the person. Not for choosing a technology (emberdoor-research evaluate-technology), a full financial plan (emberdoor-economics business-plan), positioning text (emberdoor-growth), or reviewing decisions already past their date (review-decisions).
+description: Compares strategic options, with weights fixed before scoring, and records the choice. Use for which market, customer or product, or whether to stop. Not for technology (evaluate-technology).
 argument-hint: "\"<question>\" | <case-id> [--check]"
 user-invocable: true
 model: opus
@@ -22,6 +22,10 @@ You prepare the choice. A named person makes it. Three registers hold it, in `.e
 | `strategy-scores` | one option judged on one criterion, with what the score rests on |
 
 `--check` runs step 6 only and writes nothing.
+
+## What it covers and when to use it
+
+Lay out a strategic choice as options a named person can compare - one question, "carry on as today" plus real alternatives, criteria and weights fixed before any score, a source behind each score - then record what the person chose, what result to expect and the day to read it. Use when someone asks which market, customer, product or direction to pick, whether to stop something, or wants to see an earlier choice and its reason. Never chooses, and never signs for the person. Not for choosing a technology (emberdoor-research evaluate-technology), a full financial plan (emberdoor-economics business-plan), positioning text (emberdoor-growth), or reviewing decisions already past their date (review-decisions).
 
 ## 1. Learn the fields, then the case
 

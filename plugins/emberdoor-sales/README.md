@@ -18,13 +18,6 @@ Version 0.3.10 (from `.claude-plugin/plugin.json`). Status: incubating. Licence:
 - Deciding what to charge. That is `emberdoor-economics`.
 - Saying an offer is lawful. It never does.
 
-What the agents themselves say they are not for:
-
-<!-- gen:notfor:start -->
-- `pricing-analyst`: Do not use to model a price already chosen (business-case-analyst), to check a price list or discount (revenue-analyst) or to position the product (positioning-strategist).
-- `revenue-analyst`: Do not use to choose a price or a way of charging (pricing-analyst, business-case-analyst) or write the announcement.
-<!-- gen:notfor:end -->
-
 ## Install
 
 <!-- gen:install:start -->
@@ -56,8 +49,8 @@ Declared input → output: `price list and offers -> registers, checked`.
 <!-- gen:agents:start -->
 | Agent | Use it when | Model | Effort | Tools | Writes |
 |---|---|---|---|---|---|
-| `pricing-analyst` | Use when a project is about to charge for the first time or to change how it charges, to compare charging models on the same assumptions and record the choice. Do not use to model a price already chosen (business-case-analyst), to check a price list or discount (revenue-analyst) or to position the product (positioning-strategist). | `opus` | `high` | all tools except `NotebookEdit` | `adr.v1` → `.emberdoor/blackboard/<wave>/pricing-analyst.json` |
-| `revenue-analyst` | Use when a price list, promotion or product export must be read before a discount or price change, saying which findings matter and what else the change touches. Do not use to choose a price or a way of charging (pricing-analyst, business-case-analyst) or write the announcement. | `sonnet` | `medium` | all tools | `handoff.v2` → `.emberdoor/blackboard/<wave>/revenue-analyst.json` |
+| `pricing-analyst` | Use when a project starts to charge or changes how. Not to model a price already chosen (business-case-analyst) or check discounts (revenue-analyst). | `opus` | `high` | all tools except `NotebookEdit` | `adr.v1` → `.emberdoor/blackboard/<wave>/pricing-analyst.json` |
+| `revenue-analyst` | Use before a discount or price change. Not to choose a price or a way of charging (pricing-analyst). | `sonnet` | `medium` | all tools | `handoff.v2` → `.emberdoor/blackboard/<wave>/revenue-analyst.json` |
 <!-- gen:agents:end -->
 
 ## Skills
@@ -65,7 +58,7 @@ Declared input → output: `price list and offers -> registers, checked`.
 <!-- gen:skills:start -->
 | Invocation | What it does | Input → output |
 |---|---|---|
-| `/emberdoor-sales:check-promotions [shop export file]` | Record a price list and its promotions, then check that no combination of offers goes under your price floor, that no ended offer is still live, and that a shop's product export shows the same prices. | price list and offers -> registers, checked |
+| `/emberdoor-sales:check-promotions [shop export file]` | Checks that no mix of offers goes under the price floor and that no ended offer is live. | price list and offers -> registers, checked |
 <!-- gen:skills:end -->
 
 ## Hooks

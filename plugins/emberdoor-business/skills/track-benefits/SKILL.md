@@ -1,6 +1,6 @@
 ---
 name: track-benefits
-description: Tie each initiative to the benefit it was paid for and to the number that shows it, measure after delivery, and check a status report against the commands that prove it. Use when a programme is approved, when a milestone is called done, or when somebody asks whether a finished project was worth it. Keeps delivered and worked as two facts. Never reports a benefit nobody measured as met. Not for writing a status report (emberdoor-pmo status-report), for goals with no initiative (set-objectives), or for the money model (emberdoor-economics business-plan).
+description: Ties each initiative to its benefit and measures it after delivery. Use when a programme is approved, or when asked if it was worth it. Not for a status report (status-report).
 argument-hint: "[--health] [--check]"
 user-invocable: true
 model: sonnet
@@ -14,6 +14,10 @@ license: Apache-2.0
 # Delivered is not the same as worked
 
 `--check` runs the checks and writes nothing.
+
+## What it covers and when to use it
+
+Tie each initiative to the benefit it was paid for and to the number that shows it, measure after delivery, and check a status report against the commands that prove it. Use when a programme is approved, when a milestone is called done, or when somebody asks whether a finished project was worth it. Keeps delivered and worked as two facts. Never reports a benefit nobody measured as met. Not for writing a status report (emberdoor-pmo status-report), for goals with no initiative (set-objectives), or for the money model (emberdoor-economics business-plan).
 
 ## 1. When the initiative is approved
 

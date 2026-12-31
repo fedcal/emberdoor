@@ -1,6 +1,6 @@
 ---
 name: prepare-fundraise
-description: Decide whether to raise at all, and only then get ready to ask — a readiness verdict built from an evidence inventory of the repository's real numbers, the right funding type for this shape of project, funder targeting verified live from each programme's own page, a narrative and a deck argument in which every figure carries its source and measurement date, a data-room checklist and a rehearsed diligence interrogation. Use before approaching any funder, when a grant call or programme is being considered, when a deck exists but has never been stress-tested, or when someone asks "are we ready to raise". Produces docs/growth/fundraising/.
+description: Checks if a project is ready to raise, then prepares funder type, deck and data-room list. Use before approaching a funder or investor. Not for the index of documents (build-data-room).
 allowed-tools: Read Grep Glob Bash Write Edit WebFetch WebSearch mcp__plugin_emberdoor-core_emberdoor__blackboard_write mcp__plugin_emberdoor-core_emberdoor__contract_validate mcp__plugin_emberdoor-core_emberdoor__memory_search
 argument-hint: "[--type grant|angel|vc|sponsorship|bootstrap]"
 user-invocable: true
@@ -45,6 +45,10 @@ countable fact that nobody counted — and then reprices every other line beside
 heavier than the rest of `emberdoor-growth`: this run informs a capital-structure decision that is not
 undone cheaply, and most of its work is adversarial checking of the caller's own claims against the
 repository.
+
+## What it covers and when to use it
+
+Decide whether to raise at all, and only then get ready to ask — a readiness verdict built from an evidence inventory of the repository's real numbers, the right funding type for this shape of project, funder targeting verified live from each programme's own page, a narrative and a deck argument in which every figure carries its source and measurement date, a data-room checklist and a rehearsed diligence interrogation. Use before approaching any funder, when a grant call or programme is being considered, when a deck exists but has never been stress-tested, or when someone asks "are we ready to raise". Produces docs/growth/fundraising/.
 
 ## When not to use this
 

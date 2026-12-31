@@ -1,6 +1,6 @@
 ---
 name: check-change-message
-description: Check that every text about one change - for staff, customers, partners, the press - gives the same figures and dates as one fact sheet, in English and Italian, and name each line that says something else. Use before a reorganisation, a price change, a move, an incident note or a launch is announced to more than one audience. Sends nothing. Not for proving a marketing claim (emberdoor-growth check-claim-sources), or for finding which departments a change touches (emberdoor-core impact).
+description: Checks that every text about one change gives the same figures and dates. Use before a reorganisation, price change or launch is told to several audiences. Not to prove a claim.
 argument-hint: "<fact-sheet> [<variants glob>]"
 user-invocable: true
 model: sonnet
@@ -12,6 +12,10 @@ license: Apache-2.0
 ---
 
 # One change, the same facts for everybody
+
+## What it covers and when to use it
+
+Check that every text about one change - for staff, customers, partners, the press - gives the same figures and dates as one fact sheet, in English and Italian, and name each line that says something else. Use before a reorganisation, a price change, a move, an incident note or a launch is announced to more than one audience. Sends nothing. Not for proving a marketing claim (emberdoor-growth check-claim-sources), or for finding which departments a change touches (emberdoor-core impact).
 
 ## 1. The fact sheet
 

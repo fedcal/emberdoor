@@ -1,6 +1,6 @@
 ---
 name: report-experience
-description: Compute customer satisfaction, recommendation and effort figures from the raw answers, each printed with its number of answers, period and response rate, and withheld when too few people answered. Use before quoting a satisfaction score in a report, a page or a message, after exporting survey answers, or when someone gives a score with no file behind it. It sends no survey and contacts no customer. Not for research with a brief and a sample (emberdoor-research report-survey).
+description: Computes satisfaction, NPS and effort scores from raw answers, with their response rate. Use before quoting a score. Not for research with a brief and a sample (report-survey).
 allowed-tools: Read Grep Glob Bash(emberdoor.mjs register show *) Bash(emberdoor.mjs register check *) Bash(emberdoor.mjs register example *)
 disallowed-tools: mcp__*
 argument-hint: "[study file]"
@@ -17,6 +17,10 @@ license: Apache-2.0
 
 A figure exists only if the script printed it. Never estimate, round up, fill a gap or repeat a
 score typed somewhere else.
+
+## What it covers and when to use it
+
+Compute customer satisfaction, recommendation and effort figures from the raw answers, each printed with its number of answers, period and response rate, and withheld when too few people answered. Use before quoting a satisfaction score in a report, a page or a message, after exporting survey answers, or when someone gives a score with no file behind it. It sends no survey and contacts no customer. Not for research with a brief and a sample (emberdoor-research report-survey).
 
 ## When not to use
 

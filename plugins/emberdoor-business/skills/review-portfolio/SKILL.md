@@ -1,6 +1,6 @@
 ---
 name: review-portfolio
-description: Put every project beside the hours it takes and decide, on a fixed day, whether to invest, hold, stop or hand over; keep the list of ideas under test with the result that stops each one. Use when somebody has more projects than hours, when a project continues out of habit, or when an idea is being built and nobody tested it. Never decides, and never ranks people. Not for choosing between options of one question (frame-strategy), for a delivery backlog (emberdoor-pmo groom-backlog), or for the design of an experiment (emberdoor-data run-experiment).
+description: Compares projects with the hours they take and decides invest, hold, stop or hand over. Use when there are more projects than hours. Not for one question's options (frame-strategy).
 argument-hint: "[--ideas] [--check]"
 user-invocable: true
 model: sonnet
@@ -14,6 +14,10 @@ license: Apache-2.0
 # Decide where the hours go
 
 `--check` runs the two checks and writes nothing. Look at the fields first: `emberdoor.mjs register show portfolio`.
+
+## What it covers and when to use it
+
+Put every project beside the hours it takes and decide, on a fixed day, whether to invest, hold, stop or hand over; keep the list of ideas under test with the result that stops each one. Use when somebody has more projects than hours, when a project continues out of habit, or when an idea is being built and nobody tested it. Never decides, and never ranks people. Not for choosing between options of one question (frame-strategy), for a delivery backlog (emberdoor-pmo groom-backlog), or for the design of an experiment (emberdoor-data run-experiment).
 
 ## 1. The projects
 

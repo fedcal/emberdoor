@@ -1,6 +1,6 @@
 ---
 name: grade-evidence
-description: Grade the evidence behind business claims on the A to E scale (A observed or verifiably measured, B first-hand account, C stated intent, D opinion, E supposition), exclude synthetic or model-generated input from grading altogether, and report UNKNOWN wherever no valid evidence exists, each with the observation that would raise its grade. Use before a claim about market size, demand, competitors or a pricing assumption is used to decide anything, when an evidence list is being assembled or reviewed, or when a claim's source is unclear. Not for substantiating outbound marketing copy (the emberdoor-growth guard-claims hook), statistical analysis (emberdoor-data) or running interviews.
+description: Grades the evidence behind claims from A to E and says what would raise each grade. Use before market size, demand or a price assumption decides anything. Not for marketing copy.
 allowed-tools: Read Grep Glob Bash
 disallowed-tools: Write Edit
 argument-hint: "<claims.json>"
@@ -25,6 +25,10 @@ The scale and its worked examples are in `references/grade-scale.md`. This file 
 **Read-only.** `disallowed-tools` denies `Write` and `Edit`. The table is returned in the
 conversation. It is not written as an artifact, because `finding.v1`, the schema the evidence grader
 agent names as its output, has no grade field and forbids extra properties.
+
+## What it covers and when to use it
+
+Grade the evidence behind business claims on the A to E scale (A observed or verifiably measured, B first-hand account, C stated intent, D opinion, E supposition), exclude synthetic or model-generated input from grading altogether, and report UNKNOWN wherever no valid evidence exists, each with the observation that would raise its grade. Use before a claim about market size, demand, competitors or a pricing assumption is used to decide anything, when an evidence list is being assembled or reviewed, or when a claim's source is unclear. Not for substantiating outbound marketing copy (the emberdoor-growth guard-claims hook), statistical analysis (emberdoor-data) or running interviews.
 
 ## Input
 

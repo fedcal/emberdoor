@@ -1,6 +1,6 @@
 ---
 name: review-decisions
-description: Run the recurring review of business decisions whose reviewOn date has passed - take each overdue item from review-due.mjs, measure its expectedResult with the command the decision named, then close it, renew it with a dated reason, or open a superseding decision. Use on a weekly schedule, when review-due reports overdue items, or before a decision is cited as settled. Writes nothing without a measurement. Not for authoring architecture decisions (emberdoor-dev write-adr), legal conclusions (emberdoor-legal) or financial verification (emberdoor-economics).
+description: Measures business decisions whose review day has passed, then closes or replaces them. Use as a weekly review, or before calling a decision settled. Not for architecture decisions (write-adr).
 allowed-tools: Read Grep Glob Bash Write Edit mcp__plugin_emberdoor-core_emberdoor__memory_write
 argument-hint: "[--root <project>] [--on YYYY-MM-DD]"
 user-invocable: true
@@ -22,6 +22,10 @@ when it is delegated to, and both use the vocabulary in `references/decision-fie
 In the audited fleet, 280 of 408 decision headings carried an expected result, 17 of 272 decision
 records held a real outcome, and 5 held a lesson (measured, n=408 headings and n=272 records).
 Fields with no driver stayed empty. This skill is the driver.
+
+## What it covers and when to use it
+
+Run the recurring review of business decisions whose reviewOn date has passed - take each overdue item from review-due.mjs, measure its expectedResult with the command the decision named, then close it, renew it with a dated reason, or open a superseding decision. Use on a weekly schedule, when review-due reports overdue items, or before a decision is cited as settled. Writes nothing without a measurement. Not for authoring architecture decisions (emberdoor-dev write-adr), legal conclusions (emberdoor-legal) or financial verification (emberdoor-economics).
 
 ## Step 1 — Get the due list, and read all three exit codes
 

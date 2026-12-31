@@ -1,6 +1,6 @@
 ---
 name: plan-combination
-description: Prepare day one when two projects or teams become one, when somebody takes over a project, when a fork is absorbed or when one project becomes two - names, access, licences, contributors, releases, announcements, expected benefits and what can still be undone. Use before a merger of projects, a maintainer hand-over or a split. Never transfers a name, a repository or an access by itself, and never values the deal. Not for the records of a company transaction (emberdoor-deals), for extracting a service from code (emberdoor-dev decompose-service), or for finding the partner (emberdoor-growth find-collaborators).
+description: Prepares day one of a merger, take-over or split of projects, with names, access and licences. Use before a maintainer hand-over. Not for company sale records (build-data-room).
 argument-hint: "\"<what becomes what>\" [--check]"
 user-invocable: true
 model: sonnet
@@ -14,6 +14,10 @@ license: Apache-2.0
 # Ready on day one
 
 `--check` runs step 3 only.
+
+## What it covers and when to use it
+
+Prepare day one when two projects or teams become one, when somebody takes over a project, when a fork is absorbed or when one project becomes two - names, access, licences, contributors, releases, announcements, expected benefits and what can still be undone. Use before a merger of projects, a maintainer hand-over or a split. Never transfers a name, a repository or an access by itself, and never values the deal. Not for the records of a company transaction (emberdoor-deals), for extracting a service from code (emberdoor-dev decompose-service), or for finding the partner (emberdoor-growth find-collaborators).
 
 ## 1. One list, eight groups
 

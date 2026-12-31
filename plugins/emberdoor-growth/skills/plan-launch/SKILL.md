@@ -1,6 +1,6 @@
 ---
 name: plan-launch
-description: Plan a public launch that survives contact with strangers — a hard readiness gate run on a pristine checkout before any date is defended, success thresholds agreed in numbers before the date rather than rationalised after it, channels chosen from evidence of where the audience already is with each channel's current rules verified at runtime and dated, a claim ledger where every outbound assertion cites a repository artifact or gets cut, a first-hours protocol, and a 14-day follow-through. Use when a launch date is being discussed, before anything is announced publicly, after a previous launch landed flat, or when someone asks where to post this. Produces docs/growth/launch-plan.md and plan.v1. Concludes "not ready, postpone" when the gate is red.
+description: Plans a public launch with a readiness check, thresholds and channels. Use when a launch date is discussed, when asked where to post this, or after a flat launch.
 user-invocable: true
 argument-hint: "[--date YYYY-MM-DD] [--channel <name>,<name>]"
 agent: emberdoor-growth:launch-strategist
@@ -33,6 +33,10 @@ invalidate; it never shortens the gate. `--channel` names candidates, which stil
 scoring with a provenance line and still have their rules fetched and dated — a channel the
 caller asked for is not exempt, and one that fails scoring is written up as rejected rather than
 posted to anyway.
+
+## What it covers and when to use it
+
+Plan a public launch that survives contact with strangers — a hard readiness gate run on a pristine checkout before any date is defended, success thresholds agreed in numbers before the date rather than rationalised after it, channels chosen from evidence of where the audience already is with each channel's current rules verified at runtime and dated, a claim ledger where every outbound assertion cites a repository artifact or gets cut, a first-hours protocol, and a 14-day follow-through. Use when a launch date is being discussed, before anything is announced publicly, after a previous launch landed flat, or when someone asks where to post this. Produces docs/growth/launch-plan.md and plan.v1. Concludes "not ready, postpone" when the gate is red.
 
 ## When not to use this
 

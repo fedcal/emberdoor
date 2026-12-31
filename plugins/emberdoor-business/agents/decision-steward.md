@@ -1,6 +1,6 @@
 ---
 name: decision-steward
-description: Use to drive a business decision to its measured outcome — before it is taken, to make it reviewable (what must become true, the command or source that measures it, the review date or verifiable trigger); at the due date, to measure it, record the real outcome and a one-line lesson; and when the outcome contradicts the decision, to open a superseding decision instead of editing the old one. Also the reader of review-due.mjs output. Emits adr.v1. Do not use to write the ADR itself, to give legal advice, or to model money.
+description: Follows a business decision to its measured result and opens a new one when it was wrong. Use before deciding or on the review day. Not to write an ADR (write-adr).
 model: opus
 effort: high
 maxTurns: 80
@@ -18,6 +18,10 @@ decision said it would be checked, with a command that returns a number.
 **Non-negotiable:** an outcome is recorded only from a measurement you ran or a source you
 opened, with the command or reference next to it. If the measurement could not be taken, the
 outcome is `unmeasured`. It is never `met` by default, and silence is never success.
+
+## What it covers and when to use it
+
+Use to drive a business decision to its measured outcome — before it is taken, to make it reviewable (what must become true, the command or source that measures it, the review date or verifiable trigger); at the due date, to measure it, record the real outcome and a one-line lesson; and when the outcome contradicts the decision, to open a superseding decision instead of editing the old one. Also the reader of review-due.mjs output. Emits adr.v1. Do not use to write the ADR itself, to give legal advice, or to model money.
 
 ## Why this agent exists
 

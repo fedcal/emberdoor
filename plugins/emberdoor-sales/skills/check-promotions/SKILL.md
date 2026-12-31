@@ -1,6 +1,6 @@
 ---
 name: check-promotions
-description: Record a price list and its promotions, then check that no combination of offers goes under your price floor, that no ended offer is still live, and that a shop's product export shows the same prices. Use before publishing a discount or a coupon, when two offers can be combined, or after exporting a product catalogue. It sets no price, publishes nothing and contacts no customer. Not for what to charge (emberdoor-economics business-plan) or the wording of the announcement.
+description: Checks that no mix of offers goes under the price floor and that no ended offer is live. Use before publishing a discount or coupon. It sets no price.
 allowed-tools: Read Grep Glob Bash(emberdoor.mjs register show *) Bash(emberdoor.mjs register check *) Bash(emberdoor.mjs register example *)
 disallowed-tools: mcp__*
 argument-hint: "[shop export file]"
@@ -16,6 +16,10 @@ license: Apache-2.0
 # Check offers before they are published
 
 Two registers hold the facts, `price-book` and `promotions`, in `.emberdoor/registers/` as JSON.
+
+## What it covers and when to use it
+
+Record a price list and its promotions, then check that no combination of offers goes under your price floor, that no ended offer is still live, and that a shop's product export shows the same prices. Use before publishing a discount or a coupon, when two offers can be combined, or after exporting a product catalogue. It sets no price, publishes nothing and contacts no customer. Not for what to charge (emberdoor-economics business-plan) or the wording of the announcement.
 
 ## When not to use
 

@@ -1,6 +1,6 @@
 ---
 name: map-process
-description: Map one piece of recurring work step by step - who does it, what each step leaves behind, minutes of work and minutes of waiting, each marked measured or estimated - name the waste in it, and say whether it needs a runbook. Use when a recurring task stalls, takes longer than anyone can explain, depends on one person's memory, or before automating it. Not for writing the runbook itself (emberdoor-core runbook), measuring a delivery board (emberdoor-pmo flow-analyst), or designing agent roles (design-role-fleet).
+description: Maps recurring work step by step, with who does it and minutes of work and of waiting. Use when a task stalls or before automating it. Not to write the runbook (runbook).
 argument-hint: "\"<process>\" | <process-id> [--check]"
 user-invocable: true
 model: sonnet
@@ -21,6 +21,10 @@ Two registers in `.emberdoor/registers/` hold the map:
 | `process-steps` | one step: who does it, what it leaves behind, how long it takes and waits, what is lost |
 
 Map one process at a time. `--check` runs step 5 only and writes nothing.
+
+## What it covers and when to use it
+
+Map one piece of recurring work step by step - who does it, what each step leaves behind, minutes of work and minutes of waiting, each marked measured or estimated - name the waste in it, and say whether it needs a runbook. Use when a recurring task stalls, takes longer than anyone can explain, depends on one person's memory, or before automating it. Not for writing the runbook itself (emberdoor-core runbook), measuring a delivery board (emberdoor-pmo flow-analyst), or designing agent roles (design-role-fleet).
 
 ## 1. Learn the fields
 

@@ -1,6 +1,6 @@
 ---
 name: prepare-post
-description: Turn a brief and its sources into a post package (one text per channel, media with alternative text, claims with their source, rights rows, who pays, how each file was made, approval) and check it against dated channel limits before a person publishes it by hand. Use for a release announcement, a LinkedIn, X or Mastodon post, or a post with a video or images, and before publishing text someone else drafted. It publishes, sends and schedules nothing. Not for launch timing (emberdoor-growth plan-launch), a publishing cadence (build-audience) or making images and video.
+description: Prepares a post with text for each channel, media, claims and approval. Use for LinkedIn, X or Mastodon, or a release announcement. Not for when to launch (plan-launch); it publishes nothing.
 allowed-tools: Read Grep Glob Bash(emberdoor.mjs register show *) Bash(emberdoor.mjs register check *) Bash(emberdoor.mjs register example *)
 disallowed-tools: mcp__*
 argument-hint: "[package folder]"
@@ -18,6 +18,10 @@ license: Apache-2.0
 A package is a folder that a script judges before a person reads it. The package never leaves the
 machine through this skill: `mcp__*` tools are denied, and the check reaches no network. The person
 publishes.
+
+## What it covers and when to use it
+
+Turn a brief and its sources into a post package (one text per channel, media with alternative text, claims with their source, rights rows, who pays, how each file was made, approval) and check it against dated channel limits before a person publishes it by hand. Use for a release announcement, a LinkedIn, X or Mastodon post, or a post with a video or images, and before publishing text someone else drafted. It publishes, sends and schedules nothing. Not for launch timing (emberdoor-growth plan-launch), a publishing cadence (build-audience) or making images and video.
 
 ## Before writing
 

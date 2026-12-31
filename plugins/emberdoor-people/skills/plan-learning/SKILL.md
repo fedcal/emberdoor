@@ -1,6 +1,6 @@
 ---
 name: plan-learning
-description: Turn one skills gap of the plan into a short learning plan whose every step is an exercise in this repository with a command that shows it done. Use when plan-capacity named a skill nobody holds and somebody has chosen to learn it. Stops when the skill has no recorded gap. It rates nobody and recommends no course as a requirement. Not for finding the gaps (plan-capacity) or a person who already has the skill (emberdoor-growth find-collaborators).
+description: Turns one skills gap into exercises in this repository, each with a command that proves it. Use when somebody chose to learn a missing skill. Not to find the gaps (plan-capacity).
 argument-hint: "<id of the need>"
 user-invocable: true
 model: sonnet
@@ -12,6 +12,10 @@ license: Apache-2.0
 ---
 
 # Plan how to close one gap
+
+## What it covers and when to use it
+
+Turn one skills gap of the plan into a short learning plan whose every step is an exercise in this repository with a command that shows it done. Use when plan-capacity named a skill nobody holds and somebody has chosen to learn it. Stops when the skill has no recorded gap. It rates nobody and recommends no course as a requirement. Not for finding the gaps (plan-capacity) or a person who already has the skill (emberdoor-growth find-collaborators).
 
 ## 1. Is there a gap?
 

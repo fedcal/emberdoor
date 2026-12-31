@@ -1,6 +1,6 @@
 ---
 name: build-audience
-description: Turn work that already happened into a publishing cadence that survives — measure the real hours available, mine the repository for artifacts that are already 70% written (ADRs, reverts, incidents, benchmarks, deletions, hard bugs), convert that inventory into a dated editorial backlog, size the cadence to the worst recent week and refuse to plan beyond it, pick one signal metric per objective with the question it cannot answer written next to it, verify the owned site's discoverability by command output, and treat the email list as a consent obligation handed to emberdoor-legal. Use when a project has shipped and nobody knows it exists, when publishing started and then stopped, when someone asks what to write about, or when nobody can say which number would prove the publishing is working. Produces docs/growth/audience-plan.md and plan.v1.
+description: Turns finished work into a publishing calendar that lasts. Use when nobody knows the project exists, when publishing stopped, or when asked what to write about.
 allowed-tools: Read Grep Glob Bash Write Edit WebFetch WebSearch mcp__plugin_emberdoor-core_emberdoor__blackboard_write mcp__plugin_emberdoor-core_emberdoor__contract_validate mcp__plugin_emberdoor-core_emberdoor__memory_search mcp__plugin_emberdoor-core_emberdoor__memory_write mcp__plugin_emberdoor-core_emberdoor__runbook_list mcp__plugin_emberdoor-core_emberdoor__runbook_get
 user-invocable: true
 argument-hint: "[--hours-per-week N] [--horizon 12w] [--no-list]"
@@ -28,6 +28,10 @@ it produces an enthusiastic month and a publicly dated dead blog.
 **This skill is willing to output "publish less" or "stop publishing".** A plan of one piece a
 month, held for two years, is a better result than a weekly plan abandoned in week five, and a
 recommendation to fix the funnel instead of feeding it is a complete answer.
+
+## What it covers and when to use it
+
+Turn work that already happened into a publishing cadence that survives — measure the real hours available, mine the repository for artifacts that are already 70% written (ADRs, reverts, incidents, benchmarks, deletions, hard bugs), convert that inventory into a dated editorial backlog, size the cadence to the worst recent week and refuse to plan beyond it, pick one signal metric per objective with the question it cannot answer written next to it, verify the owned site's discoverability by command output, and treat the email list as a consent obligation handed to emberdoor-legal. Use when a project has shipped and nobody knows it exists, when publishing started and then stopped, when someone asks what to write about, or when nobody can say which number would prove the publishing is working. Produces docs/growth/audience-plan.md and plan.v1.
 
 ## When not to use this
 

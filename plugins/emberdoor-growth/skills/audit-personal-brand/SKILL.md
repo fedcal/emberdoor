@@ -1,6 +1,6 @@
 ---
 name: audit-personal-brand
-description: A reproducible audit of what a stranger actually finds when they look you up, run against one named audience and one named decision — surface enumeration in two passes (an unpersonalised one you run, a logged-out one the person runs), a claim ledger in which every assertion is either backed by an artifact a reader can open or cut, an inventory of the strongest evidence you own that is currently invisible, the NDA and private-repository case, and a prioritised list of at most five actions. Use before a job search, a funding round, a CFP submission or a collaboration approach, when what a stranger finds no longer matches what you can do, or when your best work is invisible. Produces docs/growth/personal-brand.md.
+description: Audits what a stranger finds when they look a person up, and what they cannot see. Use before a job search, a funding round or a talk proposal.
 allowed-tools: Read Grep Glob Bash Write Edit WebFetch WebSearch mcp__plugin_emberdoor-core_emberdoor__blackboard_write mcp__plugin_emberdoor-core_emberdoor__contract_validate mcp__plugin_emberdoor-core_emberdoor__memory_search mcp__plugin_emberdoor-core_emberdoor__memory_write
 argument-hint: "[--for hiring|clients|collaborators|speaking]"
 user-invocable: true
@@ -29,6 +29,10 @@ reverse. Write a bio before the ledger and you have written a claim looking for 
 `EVIDENCED` — a URL a stranger can open, without an account, that substantiates it — or `CUT`.
 There is no third state. "Soften it" is not available: a vaguer version of an unsupported
 assertion is the same assertion, harder to falsify.
+
+## What it covers and when to use it
+
+A reproducible audit of what a stranger actually finds when they look you up, run against one named audience and one named decision — surface enumeration in two passes (an unpersonalised one you run, a logged-out one the person runs), a claim ledger in which every assertion is either backed by an artifact a reader can open or cut, an inventory of the strongest evidence you own that is currently invisible, the NDA and private-repository case, and a prioritised list of at most five actions. Use before a job search, a funding round, a CFP submission or a collaboration approach, when what a stranger finds no longer matches what you can do, or when your best work is invisible. Produces docs/growth/personal-brand.md.
 
 ## When not to use this
 

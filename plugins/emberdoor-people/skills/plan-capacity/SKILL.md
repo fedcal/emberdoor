@@ -1,6 +1,6 @@
 ---
 name: plan-capacity
-description: Compare what a plan needs people and agents to be able to do with what they can show, and with the hours the project has - name each skill nobody holds, each one a single holder carries, and each period that asks for more hours than there are. Use before committing to a milestone, when a plan leans on one person, or when someone asks what is missing to deliver it. Never rates, ranks or compares people, and never says who to hire, keep or let go. Not for finding a collaborator (emberdoor-growth find-collaborators), forecasting a date (emberdoor-pmo forecast-delivery), or designing agent roles (emberdoor-business design-role-fleet).
+description: Finds the skills nobody holds, or only one person, and the periods with too few hours. Use before committing to a milestone. Not to forecast a date (forecast-delivery).
 argument-hint: "[--plan <path>] [--check]"
 user-invocable: true
 model: sonnet
@@ -23,6 +23,10 @@ You compare a plan with what the project can do. You do not assess anybody. Thre
 | `skills-held` | one need that one holder says they can meet, with work that shows it |
 
 `--check` runs step 5 only and writes nothing.
+
+## What it covers and when to use it
+
+Compare what a plan needs people and agents to be able to do with what they can show, and with the hours the project has - name each skill nobody holds, each one a single holder carries, and each period that asks for more hours than there are. Use before committing to a milestone, when a plan leans on one person, or when someone asks what is missing to deliver it. Never rates, ranks or compares people, and never says who to hire, keep or let go. Not for finding a collaborator (emberdoor-growth find-collaborators), forecasting a date (emberdoor-pmo forecast-delivery), or designing agent roles (emberdoor-business design-role-fleet).
 
 ## 1. Learn the fields
 

@@ -21,8 +21,8 @@ Version 0.3.10 (from `.claude-plugin/plugin.json`). Status: incubating. Licence:
 What the agents themselves say they are not for:
 
 <!-- gen:notfor:start -->
-- `journey-designer`: Do not use for the flow inside an interface (ux-architect) or to learn an unfamiliar business domain (domain-researcher).
-- `support-analyst`: Do not use for repository issues and pull requests (issue-triager) or public social replies (social-manager).
+- `journey-designer`: Not for a flow inside an interface (ux-architect).
+- `support-analyst`: Not for repository issues (issue-triager) or social replies (social-manager).
 <!-- gen:notfor:end -->
 
 ## Install
@@ -56,8 +56,8 @@ Declared input → output: `raw answers and study -> figures with their base`.
 <!-- gen:agents:start -->
 | Agent | Use it when | Model | Effort | Tools | Writes |
 |---|---|---|---|---|---|
-| `journey-designer` | Use when a customer journey map or service blueprint is created or revised across departments, each stage with an owner, a metric and graded evidence, each step with a failure path. Do not use for the flow inside an interface (ux-architect) or to learn an unfamiliar business domain (domain-researcher). | `sonnet` | `medium` | all tools except `NotebookEdit` | `review.v1` → `.emberdoor/blackboard/<wave>/journey-designer.json` |
-| `support-analyst` | Use when a support-ticket export needs triage, ticket service levels checking, or customer replies drafting from a versioned policy. Do not use for repository issues and pull requests (issue-triager) or public social replies (social-manager). | `sonnet` | `medium` | all tools except `NotebookEdit` | `review.v1` → `.emberdoor/blackboard/<wave>/support-analyst.json` |
+| `journey-designer` | Use when a service crosses departments. Not for a flow inside an interface (ux-architect). | `sonnet` | `medium` | all tools except `NotebookEdit` | `review.v1` → `.emberdoor/blackboard/<wave>/journey-designer.json` |
+| `support-analyst` | Use when a ticket export arrives. Not for repository issues (issue-triager) or social replies (social-manager). | `sonnet` | `medium` | all tools except `NotebookEdit` | `review.v1` → `.emberdoor/blackboard/<wave>/support-analyst.json` |
 <!-- gen:agents:end -->
 
 ## Skills
@@ -65,7 +65,7 @@ Declared input → output: `raw answers and study -> figures with their base`.
 <!-- gen:skills:start -->
 | Invocation | What it does | Input → output |
 |---|---|---|
-| `/emberdoor-support:report-experience [study file]` | Compute customer satisfaction, recommendation and effort figures from the raw answers, each printed with its number of answers, period and response rate, and withheld when too few people answered. | raw answers and study -> figures with their base |
+| `/emberdoor-support:report-experience [study file]` | Computes satisfaction, NPS and effort scores from raw answers, with their response rate. | raw answers and study -> figures with their base |
 <!-- gen:skills:end -->
 
 ## Hooks

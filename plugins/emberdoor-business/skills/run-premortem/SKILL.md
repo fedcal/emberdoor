@@ -1,6 +1,6 @@
 ---
 name: run-premortem
-description: Assume a plan has already failed, find the assumptions that would explain it, and write each one with what would prove it false, who looks, where and on which day; an assumption on weak evidence also becomes a risk. Use before committing to a plan, a launch, a price or a budget, or when a plan rests on something nobody checked. Never says that a plan will work. Not for a security threat model (emberdoor-dev threat-model), for the regular review of known risks (emberdoor-pmo risk-review), or for an incident that happened (emberdoor-quality postmortem).
+description: Assumes a plan has failed and finds the assumptions that would explain it. Use before committing to a plan, launch or budget. Not for known risks (risk-review) or a past incident (postmortem).
 argument-hint: "<plan or ADR> [--check]"
 user-invocable: true
 model: opus
@@ -14,6 +14,10 @@ license: Apache-2.0
 # Look for what would make the plan fail
 
 `--check` runs step 4 only and writes nothing.
+
+## What it covers and when to use it
+
+Assume a plan has already failed, find the assumptions that would explain it, and write each one with what would prove it false, who looks, where and on which day; an assumption on weak evidence also becomes a risk. Use before committing to a plan, a launch, a price or a budget, or when a plan rests on something nobody checked. Never says that a plan will work. Not for a security threat model (emberdoor-dev threat-model), for the regular review of known risks (emberdoor-pmo risk-review), or for an incident that happened (emberdoor-quality postmortem).
 
 ## 1. Set the scene
 

@@ -1,6 +1,6 @@
 ---
 name: transition-to-run
-description: Define what a running service promises (owner, hours, objectives, support path, restore runbook) and review the seven things it needs before somebody relies on it. Use before declaring a system in service, or when a system others use has no written contract. Not for writing the objectives (use define-slo), deploying, or running an incident.
+description: Writes what a service promises and checks what it needs before people rely on it. Use before declaring a system in service. Not for objectives (define-slo) or deploying.
 allowed-tools: Read Grep Glob Bash(emberdoor.mjs register show *) Bash(emberdoor.mjs register check *) Bash(emberdoor.mjs register example *)
 user-invocable: true
 model: sonnet
@@ -26,6 +26,10 @@ Needs the `landscape` register of `emberdoor-dev` (skill `keep-technology-regist
    `acceptedUntil`. You never accept one.
 5. `emberdoor.mjs register check services` and `emberdoor.mjs register check readiness`. Set `state` to `in-service` only when
    the user says so and both answer 0.
+
+## What it covers and when to use it
+
+Define what a running service promises (owner, hours, objectives, support path, restore runbook) and review the seven things it needs before somebody relies on it. Use before declaring a system in service, or when a system others use has no written contract. Not for writing the objectives (use define-slo), deploying, or running an incident.
 
 ## Read the result
 

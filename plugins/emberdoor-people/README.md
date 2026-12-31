@@ -22,12 +22,6 @@ Version 0.3.10 (from `.claude-plugin/plugin.json`). Status: incubating. Licence:
 - Finding the person who closes a gap. `find-collaborators` in `emberdoor-growth` does that.
 - Payroll, contracts and staff files.
 
-What the agents themselves say they are not for:
-
-<!-- gen:notfor:start -->
-- `capability-planner`: Do not use to rate or compare people, to choose who to hire or keep, to find a collaborator (collaborator-scout), or to forecast a date (flow-analyst).
-<!-- gen:notfor:end -->
-
 ## Install
 
 <!-- gen:install:start -->
@@ -59,7 +53,7 @@ Declared input → output: `a plan + what holders can show -> skill-needs, skill
 <!-- gen:agents:start -->
 | Agent | Use it when | Model | Effort | Tools | Writes |
 |---|---|---|---|---|---|
-| `capability-planner` | Use to compare the skills and hours a plan asks for with what its holders can show, naming gaps and single holders. Do not use to rate or compare people, to choose who to hire or keep, to find a collaborator (collaborator-scout), or to forecast a date (flow-analyst). | `sonnet` | `medium` | all tools | `handoff.v2` → `.emberdoor/blackboard/<wave>/capability-planner.json` |
+| `capability-planner` | Use to find gaps and single holders. It rates nobody. Not to find a collaborator (collaborator-scout). | `sonnet` | `medium` | all tools | `handoff.v2` → `.emberdoor/blackboard/<wave>/capability-planner.json` |
 <!-- gen:agents:end -->
 
 ## Skills
@@ -67,10 +61,10 @@ Declared input → output: `a plan + what holders can show -> skill-needs, skill
 <!-- gen:skills:start -->
 | Invocation | What it does | Input → output |
 |---|---|---|
-| `/emberdoor-people:check-hiring [ad.md ...] [--screening <folder>]` | Check job ads for pay information and for a range outside the band of the role, and find scripts or prompts that rank, score or filter applicants, sending what was seen to emberdoor-legal as a question before anybody uses them. | job ads, pay-bands register, hiring scripts -> findings and signal.v1 |
-| `/emberdoor-people:plan-capacity [--plan <path>] [--check]` | Compare what a plan needs people and agents to be able to do with what they can show, and with the hours the project has - name each skill nobody holds, each one a single holder carries, and each period that asks for more hours than there are. | a plan + what holders can show -> skill-needs, skill-holders and skills-held, checked |
-| `/emberdoor-people:plan-learning <id of the need>` | Turn one skills gap of the plan into a short learning plan whose every step is an exercise in this repository with a command that shows it done. | one gap of skills-held -> plan.v1 with exercises and checks |
-| `/emberdoor-people:review-access [--campaign <name>] [--check]` | Keep the record of what joiners get and leavers give back, report access still open after the last day, and run an access review in which every account of an export needs a decision and a person who answers for it. | account exports + decisions -> joiners-leavers, access-campaigns and access-decisions, checked |
+| `/emberdoor-people:check-hiring [ad.md ...] [--screening <folder>]` | Checks job ads for pay information, and finds tools that rank or filter applicants. | job ads, pay-bands register, hiring scripts -> findings and signal.v1 |
+| `/emberdoor-people:plan-capacity [--plan <path>] [--check]` | Finds the skills nobody holds, or only one person, and the periods with too few hours. | a plan + what holders can show -> skill-needs, skill-holders and skills-held, checked |
+| `/emberdoor-people:plan-learning <id of the need>` | Turns one skills gap into exercises in this repository, each with a command that proves it. | one gap of skills-held -> plan.v1 with exercises and checks |
+| `/emberdoor-people:review-access [--campaign <name>] [--check]` | Records what joiners get and leavers give back, and reviews who still has access. | account exports + decisions -> joiners-leavers, access-campaigns and access-decisions, checked |
 <!-- gen:skills:end -->
 
 ## Hooks

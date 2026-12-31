@@ -1,6 +1,6 @@
 ---
 name: position-project
-description: Decide who a project is for, the one sentence that claims it, what it is deliberately not, how it differs from the real alternatives including doing nothing, and the messaging hierarchy underneath — starting from what the repository actually does rather than what its author says it does, and ending with every superiority word traced to an evidence artifact or cut. Use before a landing page, launch, pitch or README rewrite, when the current description would fit three other projects, or when two people on the team answer "who is this for" differently. Produces docs/growth/positioning.md and an adr.v1.
+description: Decides who a project is for, its one sentence and what it is not. Use before a landing page, pitch or README rewrite, or when the text would fit other projects too.
 argument-hint: "[--against <alternative>] [--audience <segment>]"
 user-invocable: true
 agent: emberdoor-growth:positioning-strategist
@@ -23,6 +23,10 @@ fourth, non-goals fifth, name checks sixth, hierarchy seventh, evidence audit la
 the order of work `positioning-strategist` refuses to reverse. Writing the claim before reading
 the repository produces a sentence about the project someone wishes they had built. Running the
 evidence audit before the claim exists gives it nothing to audit.
+
+## What it covers and when to use it
+
+Decide who a project is for, the one sentence that claims it, what it is deliberately not, how it differs from the real alternatives including doing nothing, and the messaging hierarchy underneath — starting from what the repository actually does rather than what its author says it does, and ending with every superiority word traced to an evidence artifact or cut. Use before a landing page, launch, pitch or README rewrite, when the current description would fit three other projects, or when two people on the team answer "who is this for" differently. Produces docs/growth/positioning.md and an adr.v1.
 
 ## When not to use this
 

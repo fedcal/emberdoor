@@ -1,6 +1,6 @@
 ---
 name: check-claim-sources
-description: Check that a built page or its source carries no number used as proof, customer quotation, customer logo or rating without a source, and that empty proof slots stay visibly empty. English and Italian. Use before a landing page is published, when a page or template was filled with sample figures or testimonials, or when asked whether the site invents numbers or reviews. Not for judging whether a claim is true, legal advice or outbound text as it is written (the guard-claims hook).
+description: Finds numbers, quotes, logos and ratings with no source on a page. Use before a landing page goes out, or when asked if a site invents reviews. It does not judge if a claim is true.
 user-invocable: true
 argument-hint: "<file or folder> [--sources claims.json]"
 model: sonnet
@@ -20,6 +20,10 @@ them easily.
 **In the making of a site.** Before this: the page was opened in a browser and what was broken is fixed
 (`check-rendered-page`, in the `emberdoor-dev` plugin). Next: the last step of `design-direction`, also in
 `emberdoor-dev`, lists the signs of a default look as advice. Without that plugin, stop here: nothing required is missing.
+
+## What it covers and when to use it
+
+Check that a built page or its source carries no number used as proof, customer quotation, customer logo or rating without a source, and that empty proof slots stay visibly empty. English and Italian. Use before a landing page is published, when a page or template was filled with sample figures or testimonials, or when asked whether the site invents numbers or reviews. Not for judging whether a claim is true, legal advice or outbound text as it is written (the guard-claims hook).
 
 ## The rule when you write a page
 

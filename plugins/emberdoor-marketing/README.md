@@ -23,13 +23,13 @@ Version 0.3.10 (from `.claude-plugin/plugin.json`). Status: incubating. Licence:
 What the agents themselves say they are not for:
 
 <!-- gen:notfor:start -->
-- `communications-lead`: Do not use for changelogs, upgrade guides or advisories (release-communicator), a launch plan (launch-strategist), a single post (content-editor) or an incident review (postmortem).
-- `content-editor`: Do not use to set positioning (positioning-strategist), time a launch, fill a calendar or draft replies (social-manager), prepare an announcement pack, embargoed or holding statement (communications-lead), or publish anything.
-- `marketing-planner`: Do not use for one person's publishing cadence (audience-builder), one launch (launch-strategist) or a delivery roadmap (roadmap-planner).
-- `media-analyst`: Do not use for cloud or model costs (finops-analyst, ai-cost-controller) or the period marketing plan (marketing-planner).
-- `search-analyst`: Do not use to plan what to publish (audience-builder), to fix page speed (frontend-performance-engineer) or to write pages (technical-writer).
-- `social-manager`: Do not use to write one announcement or post package (content-editor), a press or holding statement (communications-lead) or release notes (release-communicator).
-- `tracking-architect`: Do not use to design a database schema (database-architect) or to review how code handles personal data (privacy-engineer).
+- `communications-lead`: Not for release notes (release-communicator) or one post (content-editor).
+- `content-editor`: Not for the calendar or replies (social-manager) or the press (communications-lead).
+- `marketing-planner`: Not for one launch (launch-strategist) or one person's posts (audience-builder).
+- `media-analyst`: Not for cloud or AI costs (finops-analyst, ai-cost-controller).
+- `search-analyst`: Not for page speed (frontend-performance-engineer) or what to publish.
+- `social-manager`: Not for one post (content-editor) or a press statement (communications-lead).
+- `tracking-architect`: Not for a database schema (database-architect) or privacy review.
 <!-- gen:notfor:end -->
 
 ## Install
@@ -63,13 +63,13 @@ Declared input → output: `brief and sources -> post package, checked`.
 <!-- gen:agents:start -->
 | Agent | Use it when | Model | Effort | Tools | Writes |
 |---|---|---|---|---|---|
-| `communications-lead` | Use when an announcement pack or a holding statement must be prepared, each factual sentence with its source, an approver and any embargo date recorded. Do not use for changelogs, upgrade guides or advisories (release-communicator), a launch plan (launch-strategist), a single post (content-editor) or an incident review (postmortem). | `sonnet` | `medium` | all tools except `NotebookEdit` | `plan.v1` → `.emberdoor/blackboard/<wave>/communications-lead.json` |
-| `content-editor` | Use when outbound copy (a post, a short release announcement) must be drafted or revised from a brief with sourced claims and checked against channel limits. Do not use to set positioning (positioning-strategist), time a launch, fill a calendar or draft replies (social-manager), prepare an announcement pack, embargoed or holding statement (communications-lead), or publish anything. | `sonnet` | `medium` | all tools | `handoff.v2` → `.emberdoor/blackboard/<wave>/content-editor.json` |
-| `marketing-planner` | Use when a period marketing plan must be built or revised from positioning, segments and a budget split across channels, with a registered metric and a baseline per objective. Do not use for one person's publishing cadence (audience-builder), one launch (launch-strategist) or a delivery roadmap (roadmap-planner). | `sonnet` | `medium` | all tools except `NotebookEdit` | `plan.v1` → `.emberdoor/blackboard/<wave>/marketing-planner.json` |
-| `media-analyst` | Use when an advertising spend or performance export has arrived, or a media plan is drafted, to compare it with the plan and propose a reallocation with its arithmetic. Do not use for cloud or model costs (finops-analyst, ai-cost-controller) or the period marketing plan (marketing-planner). | `sonnet` | `medium` | all tools except `Write`, `Edit`, `NotebookEdit` | `review.v1` → `.emberdoor/blackboard/<wave>/media-analyst.json` |
-| `search-analyst` | Use when the built-site check or a saved search export has many findings to sort, grouping them by page template and ranking by affected URLs. Do not use to plan what to publish (audience-builder), to fix page speed (frontend-performance-engineer) or to write pages (technical-writer). | `haiku` | `low` | all tools except `Write`, `Edit`, `NotebookEdit` | `review.v1` → `.emberdoor/blackboard/<wave>/search-analyst.json` |
-| `social-manager` | Use when a social content calendar must be filled or checked, public replies drafted from a mentions or comments export, or a listening digest and partnership rows read. Do not use to write one announcement or post package (content-editor), a press or holding statement (communications-lead) or release notes (release-communicator). | `sonnet` | `medium` | all tools except `NotebookEdit` | `plan.v1` → `.emberdoor/blackboard/<wave>/social-manager.json` |
-| `tracking-architect` | Use when a tool that holds customer data is added, or a conversion is defined or redefined, to settle the system of record per customer field and each conversion across tools. Do not use to design a database schema (database-architect) or to review how code handles personal data (privacy-engineer). | `sonnet` | `medium` | all tools except `NotebookEdit` | `review.v1` → `.emberdoor/blackboard/<wave>/tracking-architect.json` |
+| `communications-lead` | Use for the press. Not for release notes (release-communicator) or one post (content-editor). | `sonnet` | `medium` | all tools except `NotebookEdit` | `plan.v1` → `.emberdoor/blackboard/<wave>/communications-lead.json` |
+| `content-editor` | Use for outbound copy. Not for the calendar or replies (social-manager) or the press (communications-lead). | `sonnet` | `medium` | all tools | `handoff.v2` → `.emberdoor/blackboard/<wave>/content-editor.json` |
+| `marketing-planner` | Use for a quarter or a year. Not for one launch (launch-strategist) or one person's posts (audience-builder). | `sonnet` | `medium` | all tools except `NotebookEdit` | `plan.v1` → `.emberdoor/blackboard/<wave>/marketing-planner.json` |
+| `media-analyst` | Use when an ads export arrives. Not for cloud or AI costs (finops-analyst, ai-cost-controller). | `sonnet` | `medium` | all tools except `Write`, `Edit`, `NotebookEdit` | `review.v1` → `.emberdoor/blackboard/<wave>/media-analyst.json` |
+| `search-analyst` | Use when a site check has many findings. Not for page speed (frontend-performance-engineer) or what to publish. | `haiku` | `low` | all tools except `Write`, `Edit`, `NotebookEdit` | `review.v1` → `.emberdoor/blackboard/<wave>/search-analyst.json` |
+| `social-manager` | Use for comments and mentions. Not for one post (content-editor) or a press statement (communications-lead). | `sonnet` | `medium` | all tools except `NotebookEdit` | `plan.v1` → `.emberdoor/blackboard/<wave>/social-manager.json` |
+| `tracking-architect` | Use when adding analytics or a CRM. Not for a database schema (database-architect) or privacy review. | `sonnet` | `medium` | all tools except `NotebookEdit` | `review.v1` → `.emberdoor/blackboard/<wave>/tracking-architect.json` |
 <!-- gen:agents:end -->
 
 ## Skills
@@ -77,9 +77,9 @@ Declared input → output: `brief and sources -> post package, checked`.
 <!-- gen:skills:start -->
 | Invocation | What it does | Input → output |
 |---|---|---|
-| `/emberdoor-marketing:design-image-set [image set folder]` | Make one message into a set of images, one SVG per format (release cover, social card, chart, poster, announcement), then measure each from its source for size, text readable on a phone, contrast, safe area, rights of embedded pictures and fonts, figures with a source, and export up to date. | message and formats -> SVG sources, exports, measurements |
-| `/emberdoor-marketing:prepare-post [package folder]` | Turn a brief and its sources into a post package (one text per channel, media with alternative text, claims with their source, rights rows, who pays, how each file was made, approval) and check it against dated channel limits before a person publishes it by hand. | brief and sources -> post package, checked |
-| `/emberdoor-marketing:prepare-video [video folder or subtitle file]` | Take a video from brief to delivery (script, storyboard table, subtitles) and check the finished file whatever tool made it, for duration and size against the channel, subtitles present and readable, words and numbers against the approved script, rights of each asset, consent for each recognisable person, loudness if the user's ffmpeg is there, and disclosures. | brief and finished file -> script, storyboard, subtitles, delivery checks |
+| `/emberdoor-marketing:design-image-set [image set folder]` | Makes one message into images for release, social card, chart or poster, and measures each. | message and formats -> SVG sources, exports, measurements |
+| `/emberdoor-marketing:prepare-post [package folder]` | Prepares a post with text for each channel, media, claims and approval. | brief and sources -> post package, checked |
+| `/emberdoor-marketing:prepare-video [video folder or subtitle file]` | Prepares script, storyboard and subtitles of a video, and checks the finished file. | brief and finished file -> script, storyboard, subtitles, delivery checks |
 <!-- gen:skills:end -->
 
 ## Hooks

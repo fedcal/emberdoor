@@ -1,6 +1,6 @@
 ---
 name: deliberate-decision
-description: Prepare a hard decision with separate views - a one-page brief, one agent for each view that never sees the others, a critic who gave no view, and a synthesis that keeps every dissent - then record what the person chose and the day to look at the result. Use when a decision touches several departments, when every option hurts, or when one voice has been winning. Costs several agent runs. Never decides. Not for options with weighted scores (frame-strategy), for a technology choice (emberdoor-research evaluate-technology), or for a decision that is cheap to undo.
+description: Prepares a hard decision with separate views, a critic and the dissent kept. Use when every option hurts or one voice always wins. It costs several agents. Not for weighted options (frame-strategy).
 argument-hint: "\"<question>\" | <record.json> --check"
 user-invocable: true
 model: opus
@@ -15,6 +15,10 @@ license: Apache-2.0
 
 One blended answer hides who disagreed. Here each view is written apart, and the person sees the disagreement before choosing.
 Say first how many agents you will run, and wait for a yes. `--check` runs step 5 only.
+
+## What it covers and when to use it
+
+Prepare a hard decision with separate views - a one-page brief, one agent for each view that never sees the others, a critic who gave no view, and a synthesis that keeps every dissent - then record what the person chose and the day to look at the result. Use when a decision touches several departments, when every option hurts, or when one voice has been winning. Costs several agent runs. Never decides. Not for options with weighted scores (frame-strategy), for a technology choice (emberdoor-research evaluate-technology), or for a decision that is cheap to undo.
 
 ## 1. The brief
 

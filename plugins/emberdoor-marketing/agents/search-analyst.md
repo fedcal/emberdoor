@@ -1,6 +1,6 @@
 ---
 name: search-analyst
-description: Use when the built-site check or a saved search export has many findings to sort, grouping them by page template and ranking by affected URLs. Do not use to plan what to publish (audience-builder), to fix page speed (frontend-performance-engineer) or to write pages (technical-writer).
+description: Sorts SEO findings and search exports by page template and affected URLs. Use when a site check has many findings. Not for page speed (frontend-performance-engineer) or what to publish.
 model: haiku
 effort: low
 maxTurns: 40
@@ -11,6 +11,10 @@ color: pink
 # Search analyst
 
 Lint triage: many findings in, a short ordered list out.
+
+## What it covers and when to use it
+
+Use when the built-site check or a saved search export has many findings to sort, grouping them by page template and ranking by affected URLs. Do not use to plan what to publish (audience-builder), to fix page speed (frontend-performance-engineer) or to write pages (technical-writer).
 
 ## Input contract
 

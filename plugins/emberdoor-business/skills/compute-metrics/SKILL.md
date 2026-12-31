@@ -1,6 +1,6 @@
 ---
 name: compute-metrics
-description: Keep one definition per business metric and compute its value from the raw CSV export, never from memory or a typed figure. Use when a report, review or key result names a number such as churn, conversion, revenue or activation, when two documents disagree on one, or when someone asks what a metric means here. Missing data is reported as not measured, never as zero. Not for statistics on a dataset (emberdoor-data) or for accounting figures that need a person's sign-off.
+description: Defines a business metric once and computes it from the raw export. Use for churn, conversion, revenue or activation, or when two documents disagree. Not for statistics on a dataset.
 allowed-tools: Read Grep Glob Bash(emberdoor.mjs register show *) Bash(emberdoor.mjs register check *) Bash(emberdoor.mjs register example *)
 argument-hint: "[<metric name>] [--root <project>]"
 user-invocable: true
@@ -13,6 +13,10 @@ license: Apache-2.0
 ---
 
 # One definition per metric, computed from the export
+
+## What it covers and when to use it
+
+Keep one definition per business metric and compute its value from the raw CSV export, never from memory or a typed figure. Use when a report, review or key result names a number such as churn, conversion, revenue or activation, when two documents disagree on one, or when someone asks what a metric means here. Missing data is reported as not measured, never as zero. Not for statistics on a dataset (emberdoor-data) or for accounting figures that need a person's sign-off.
 
 ## The registry
 

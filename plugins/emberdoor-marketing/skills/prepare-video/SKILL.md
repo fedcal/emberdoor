@@ -1,6 +1,6 @@
 ---
 name: prepare-video
-description: Take a video from brief to delivery (script, storyboard table, subtitles) and check the finished file whatever tool made it, for duration and size against the channel, subtitles present and readable, words and numbers against the approved script, rights of each asset, consent for each recognisable person, loudness if the user's ffmpeg is there, and disclosures. Use for a demo, a release or vertical video, or to check SRT and VTT files. It renders, generates and publishes nothing. Not for a post's text (prepare-post) or images (design-image-set).
+description: Prepares script, storyboard and subtitles of a video, and checks the finished file. Use for a demo or vertical video, or to check SRT and VTT files. It renders nothing.
 allowed-tools: Read Grep Glob Bash(emberdoor.mjs register show *) Bash(emberdoor.mjs register check *) Bash(emberdoor.mjs register example *)
 disallowed-tools: mcp__*
 argument-hint: "[video folder or subtitle file]"
@@ -17,6 +17,10 @@ license: Apache-2.0
 
 Write the brief, the script, a storyboard table and the subtitles. The person films, records voices,
 gets consent and watches the result. Never imitate a real person's face or voice.
+
+## What it covers and when to use it
+
+Take a video from brief to delivery (script, storyboard table, subtitles) and check the finished file whatever tool made it, for duration and size against the channel, subtitles present and readable, words and numbers against the approved script, rights of each asset, consent for each recognisable person, loudness if the user's ffmpeg is there, and disclosures. Use for a demo, a release or vertical video, or to check SRT and VTT files. It renders, generates and publishes nothing. Not for a post's text (prepare-post) or images (design-image-set).
 
 ## Before choosing a tool
 

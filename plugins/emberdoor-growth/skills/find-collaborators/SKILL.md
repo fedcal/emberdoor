@@ -1,6 +1,6 @@
 ---
 name: find-collaborators
-description: Find the right person to work with in your own field, in the order that actually works — the gap named as exactly one of skill, capacity, credibility or access with evidence from this repository, the offer and the non-negotiable terms written down before any name is looked at, candidates derived from artifacts they actually shipped, wrote, maintained, answered or spoke rather than from a list of platforms, each person's current situation and stated availability verified at runtime and dated, one rewritten message per person, the fit conversation including the questions people skip, a trial capped in hours with a calendar end date, and ownership, credit, decision rights and exit agreed before real work starts. Use when a project has outgrown one person, when a needed skill is missing, when looking for a co-founder, co-maintainer, co-author or research partner, before sending any outreach, or when a previous collaboration ended badly and the next one must not. Produces docs/growth/collaborators.md. Refuses scraped lists and mass identical messages, and hands contracts, IP assignment and employment classification to emberdoor-legal.
+description: Finds one person to work with, from the missing skill to a trial with an end date. Use to look for a co-founder, co-maintainer, co-author or research partner, or before outreach.
 user-invocable: true
 argument-hint: "[--gap skill|capacity|credibility|access] [--trial]"
 agent: emberdoor-growth:collaborator-scout
@@ -32,6 +32,10 @@ only when the caller reports them, and a row with no reported outcome stays `awa
 for `access`. Passing it does not skip Step 1 — it is a hypothesis the evidence must confirm.
 `--trial` enters at Step 8 for a candidate whose Steps 1–7 are already in the document; it still
 refuses to run if the gap statement or the non-negotiables are missing.
+
+## What it covers and when to use it
+
+Find the right person to work with in your own field, in the order that actually works — the gap named as exactly one of skill, capacity, credibility or access with evidence from this repository, the offer and the non-negotiable terms written down before any name is looked at, candidates derived from artifacts they actually shipped, wrote, maintained, answered or spoke rather than from a list of platforms, each person's current situation and stated availability verified at runtime and dated, one rewritten message per person, the fit conversation including the questions people skip, a trial capped in hours with a calendar end date, and ownership, credit, decision rights and exit agreed before real work starts. Use when a project has outgrown one person, when a needed skill is missing, when looking for a co-founder, co-maintainer, co-author or research partner, before sending any outreach, or when a previous collaboration ended badly and the next one must not. Produces docs/growth/collaborators.md. Refuses scraped lists and mass identical messages, and hands contracts, IP assignment and employment classification to emberdoor-legal.
 
 ## When not to use this
 

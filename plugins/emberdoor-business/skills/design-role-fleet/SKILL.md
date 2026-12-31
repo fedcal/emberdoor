@@ -1,6 +1,6 @@
 ---
 name: design-role-fleet
-description: Turn a project's real business functions into the smallest set of agent roles, each with a declared write perimeter, a named escalation target and, when dormant, a falsifiable trigger built from a verify clause. Use before adding, splitting or merging roles in a multi-agent setup, when a business function has no owner, or when a proposed role cannot name the artifact it will produce this month. Not for writing role files, hiring people, orchestrating waves or auditing an existing fleet (use audit-agent-fleet).
+description: Turns business functions into the smallest set of agent roles with limits and an owner. Use before adding, splitting or merging roles. Not to audit existing ones (audit-agent-fleet).
 allowed-tools: Read Grep Glob Bash mcp__plugin_emberdoor-core_emberdoor__blackboard_write
 disallowed-tools: Write Edit
 argument-hint: "[--wave <id>] [--functions <file>]"
@@ -23,6 +23,10 @@ producing an artifact.
 
 **Design only.** `disallowed-tools` denies `Write` and `Edit`, so this skill never writes a role file.
 The plan is written through the `emberdoor` tool `blackboard_write`, which validates it before writing.
+
+## What it covers and when to use it
+
+Turn a project's real business functions into the smallest set of agent roles, each with a declared write perimeter, a named escalation target and, when dormant, a falsifiable trigger built from a verify clause. Use before adding, splitting or merging roles in a multi-agent setup, when a business function has no owner, or when a proposed role cannot name the artifact it will produce this month. Not for writing role files, hiring people, orchestrating waves or auditing an existing fleet (use audit-agent-fleet).
 
 ## Rules that decide the design
 

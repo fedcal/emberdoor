@@ -1,6 +1,6 @@
 ---
 name: check-hiring
-description: Check job ads for pay information and for a range outside the band of the role, and find scripts or prompts that rank, score or filter applicants, sending what was seen to emberdoor-legal as a question before anybody uses them. Use before publishing a job ad, before using a tool or a prompt in hiring, and when pay bands change. It never reads, ranks or compares applicants, and never says who to hire. Not for an opinion on employment law, or for assessing the whole project against a law (emberdoor-legal compliance-scan). Not legal advice.
+description: Checks job ads for pay information, and finds tools that rank or filter applicants. Use before publishing a job ad or using AI in hiring. It never compares applicants; not legal advice.
 argument-hint: "[ad.md ...] [--screening <folder>]"
 user-invocable: true
 model: sonnet
@@ -15,6 +15,10 @@ license: Apache-2.0
 
 You look at ads, scripts and prompts. You never look at an applicant. If somebody gives you a CV or a list of
 candidates to compare, say that this plugin does not do it, and stop.
+
+## What it covers and when to use it
+
+Check job ads for pay information and for a range outside the band of the role, and find scripts or prompts that rank, score or filter applicants, sending what was seen to emberdoor-legal as a question before anybody uses them. Use before publishing a job ad, before using a tool or a prompt in hiring, and when pay bands change. It never reads, ranks or compares applicants, and never says who to hire. Not for an opinion on employment law, or for assessing the whole project against a law (emberdoor-legal compliance-scan). Not legal advice.
 
 ## 1. Job ads
 

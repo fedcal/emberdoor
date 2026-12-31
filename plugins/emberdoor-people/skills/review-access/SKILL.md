@@ -1,6 +1,6 @@
 ---
 name: review-access
-description: Keep the record of what joiners get and leavers give back, report access still open after the last day, and run an access review in which every account of an export needs a decision and a person who answers for it. Use when somebody joins or leaves, before an audit, or when a review period you set has passed. It opens no system and revokes nothing. Not for file permissions of a server (emberdoor-infra), for access control in code (emberdoor-dev appsec-reviewer), or for rating people.
+description: Records what joiners get and leavers give back, and reviews who still has access. Use when somebody joins or leaves, or before an audit. Not for access control in code (appsec-reviewer).
 argument-hint: "[--campaign <name>] [--check]"
 user-invocable: true
 model: sonnet
@@ -14,6 +14,10 @@ license: Apache-2.0
 # Review who can still get in
 
 `--check` runs the two checks and writes nothing.
+
+## What it covers and when to use it
+
+Keep the record of what joiners get and leavers give back, report access still open after the last day, and run an access review in which every account of an export needs a decision and a person who answers for it. Use when somebody joins or leaves, before an audit, or when a review period you set has passed. It opens no system and revokes nothing. Not for file permissions of a server (emberdoor-infra), for access control in code (emberdoor-dev appsec-reviewer), or for rating people.
 
 ## 1. Somebody joins or leaves
 

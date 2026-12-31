@@ -1,6 +1,6 @@
 ---
 name: audit-agent-fleet
-description: Audit an existing fleet of agent role definitions (a project's .claude/agents tree or any agents directory) and return measured drift instead of impressions - roster against disk, dormancy consistency, falsifiable triggers, discarded frontmatter keys, template completeness, rules with no runner, uniform tool grants and the share of role text that will rot, each with its sample size. Use when you inherit or review a multi-agent setup, before adding roles, after a protocol change to check how many files still carry the old rule, or on a schedule. Not for permission rules, hooks or MCP configuration (use emberdoor-core audit-agent-surface), application code, or designing new roles (use design-role-fleet).
+description: Measures drift in a set of agent role files, such as roster against disk and stale rules. Use when you inherit agents or before adding one. Not for permissions or hooks (audit-agent-surface).
 allowed-tools: Read Grep Glob Bash
 disallowed-tools: Write Edit
 argument-hint: "[<agents-dir>...] [--roster <file>] [--root <project>] [--names <file>]"
@@ -23,6 +23,10 @@ give an opinion about how good the fleet is.
 **Read-only by intent.** `disallowed-tools` denies `Write` and `Edit`. It does not deny `Bash`,
 which can still redirect output into a file, so this skill writes nothing on its own initiative.
 The report is returned in the conversation.
+
+## What it covers and when to use it
+
+Audit an existing fleet of agent role definitions (a project's .claude/agents tree or any agents directory) and return measured drift instead of impressions - roster against disk, dormancy consistency, falsifiable triggers, discarded frontmatter keys, template completeness, rules with no runner, uniform tool grants and the share of role text that will rot, each with its sample size. Use when you inherit or review a multi-agent setup, before adding roles, after a protocol change to check how many files still carry the old rule, or on a schedule. Not for permission rules, hooks or MCP configuration (use emberdoor-core audit-agent-surface), application code, or designing new roles (use design-role-fleet).
 
 ## Honesty rules
 
