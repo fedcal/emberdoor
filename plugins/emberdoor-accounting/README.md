@@ -16,7 +16,7 @@ Version 0.3.10 (from `.claude-plugin/plugin.json`). Status: incubating. Licence:
 ## Not for
 
 - Replacing the accounting program or the accountant. What it holds is a preparation.
-- Tax rates or filing. Its tax packs for the EU, Italy, the United Kingdom and the United States hold short lists and dates. The maintainer reports that an Italian chartered accountant read them on 31 December 2026; later corrections were not reread, and the reading is no legal or tax opinion.
+- Tax rates or filing. Its tax packs for the EU, Italy, the United Kingdom and the United States hold short lists and dates. The maintainer reports that an Italian commercialista read them on 31 December 2026; later corrections were not reread, and the reading is no legal or tax opinion.
 - Several currencies in one journal.
 
 What the agents themselves say they are not for:

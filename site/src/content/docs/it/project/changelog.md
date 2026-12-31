@@ -26,7 +26,7 @@ lockstep: un solo numero di rilascio, un solo tag `vX.Y.Z`.
   what a customer-facing assistant declares. Nothing runs an assistant, so its handover to a person is only declared.
 - **Sales checks (M24, M129).** `emberdoor-sales` now checks the pipeline, hands a won deal to an invoice intent,
   backtests the forecast, and checks discounts, proposal amounts, price versions, willingness to pay, questionnaire
-  answers and monetisation options. `check-calendar` and the forecast are stricter than before: the forecast needs
+  answers and monetisation options. The forecast needs
   `sales.forecast.backtestCategory`, and an amount that reads two ways needs `--decimal`.
 - **Marketing checks (M25, M26, M128).** `emberdoor-marketing` now checks campaign links, segments and their consent
   basis, the calendar with the dated channel limits, asset use, the plan, the brand kit, the content inventory, public
@@ -40,7 +40,7 @@ lockstep: un solo numero di rilascio, un solo tag `vX.Y.Z`.
   copied from the authority. The Italian pack names the FatturaPA version valid on each day, and
   `check-invoice-statuses.mjs` finds a program that counts an invoice as issued before the SdI receipt.
   `check-records-chain.mjs` finds typed or pasted steps before a UK VAT return. `check-nexus-facts.mjs` collects the
-  facts about US sales tax by state; no state is covered. The maintainer reports that an Italian chartered accountant (dottore commercialista) read the four lists on 31 December 2026; corrections made after that reading were not reread.
+  facts about US sales tax by state; no state is covered. The maintainer reports that an Italian commercialista read the four lists on 31 December 2026; corrections made after that reading were not reread.
   A new page in both languages, "Prepare invoices and tax facts".
 - **Books and grants (M23, M122).** `emberdoor-economics` compares a budget report with the ledger, finds invoices in
   the wrong month and missing accruals, lists late debts with the EU rule and no rate, has a cash-flow statement
@@ -59,9 +59,8 @@ lockstep: un solo numero di rilascio, un solo tag `vX.Y.Z`.
 - **`emberdoor-mobile`, a new incubating plugin (M51 to M54).** Android, iOS, React Native, Flutter, store listing and
   release plan checks, with the agent `mobile-engineer` and pipeline templates for each. A store release plan's
   `rollback` field takes a closed list of values. The workflows have not run on GitHub.
-- **Stack packs (M45, M47 to M50).** New packs `react-next`, `jvm` and `angular`, the agent `react-next-engineer`, and
-  checks and pipeline templates for Go, .NET and Python. The Python pack no longer reports `-e .[dev]` as unpinned, and
-  the React advisory refresh refuses an answer that would empty or shrink the table.
+- **Stack packs (M45, M47 to M50).** New packs `react-next`, `jvm`, `angular`, `go`, `dotnet` and `python`, with
+  their checks and pipeline templates, and the agent `react-next-engineer`.
 
 ### Changed
 

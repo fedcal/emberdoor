@@ -194,7 +194,7 @@ function options(argv) {
     root: { type: 'string' }, snapshot: { type: 'string', default: DEFAULT_SNAPSHOT }, on: { type: 'string' }, soon: { type: 'string' },
     only: { type: 'string' }, exclude: { type: 'string' }, json: { type: 'boolean' },
   } });
-  const today = values.on ?? new Date().toISOString().slice(0, 10);
+  const today = values.on ?? (process.env.EMBERDOOR_TODAY || new Date().toISOString().slice(0, 10));
   if (!isDay(today)) throw new Error('--on must be a day, YYYY-MM-DD');
   if (values.soon !== undefined && !/^\d{1,4}$/.test(values.soon)) throw new Error('--soon must be a whole number of days');
   if (positionals.length !== ARGUMENTS[sub]) throw new Error(USAGE);
