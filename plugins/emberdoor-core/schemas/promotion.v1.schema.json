@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://emberdoor.federicocalo.dev/schemas/promotion.v1.schema.json",
   "title": "Promotion",
-  "description": "The answer to: may these digests go to this environment? Written by `emberdoor delivery promote --check` and read by the pipeline that asked; never emitted by an agent. It names every check that was made and what each gave. The facts were read again from the platforms that own them when it was written, so an old copy proves nothing: ask again. Incubating: the format may still change until the delivery cycle is released.",
+  "description": "The answer to: may these digests go to this environment? Written by `emberdoor delivery promote --check` and read by the pipeline that asked; never emitted by an agent. It names every check that was made and what each gave. The facts were read again from the platforms that own them when it was written, so an old copy proves nothing: ask again. EXPERIMENTAL, as the delivery cycle is: this contract is outside the promise that a published version never changes, and may change until the first release in which the cycle is no longer experimental.",
   "type": "object",
   "additionalProperties": false,
   "required": ["schema", "tenant", "to", "source", "components", "tasks", "checks", "provenance", "approval", "verdict", "checkedAt"],

@@ -10,7 +10,8 @@
 - **Superseded by:** —
 - **Review by:** the end of the closing trial (M163 by script, M164 with real accounts), before the first release of the cycle that is not experimental
 - **Reviewed:** on 2026-12-31 an agent in the role `solution-architect`, which wrote neither, judged two designs of this record as they were in commit `34c306f3e`: how the pipeline fetches Emberdoor (section 2), and `resume` (section 11).
-  Both stand, with nine changes, R1 to R9, which are marked where they are made. The code follows each of them, and the architect has still to read that
+  Both stand, with ten changes, R1 to R10, which are marked where they are made. The same reviewer read R1 to R9 again on the same day, in the text and in the code of commit `4d0978ee6`, and found R10, which completes R6
+- **Open, for the maintainer:** which contracts an experimental release freezes. The reviewer recommends: `tenant.v2` is frozen; `delivery-step.v1` and `promotion.v1` are experimental and outside the promise of `CLAUDE.md` and `AUTHORING.md` that a published version is never edited. That needs one exception in that rule, checked by the validator: a schema that says in its own text that it is experimental, and that loses the word once, at the first release of the cycle without it. The texts of the schemas and of the pages are written for this answer, and nobody has given it yet
 - **Building before the decision:** on 2026-12-24 the maintainer said "develop everything, at the end we do the tests" (relayed by the coordinator, who read it as leave to build on this record now). On 2026-12-31 the maintainer allowed a release before the trial, as experimental and off until the user turns it on (D-next). That is not an acceptance: the status stays `proposed`, the formats can change, and they are frozen only at the first release, after the trial (`ROADMAP.md` D132, Q192)
 
 Number 0008 is taken by a record on branch `wave1/m95`, not merged when this was written. A first draft
@@ -349,6 +350,8 @@ stateDiagram-v2
   again before it is `live`. The job looks, runs the environment's `verify`, and deploys nothing.
 - **A copy in the record may close, and never open (R6).** Anyone who can write to a repository may delete a run there, and a platform keeps runs and their files for a limited time. So a failed run that only the record still has halts the environment, and the answer is exit 2 with its name.
   Only a later `resume` that the platform gives ends it. The cost: once the platform has forgotten both the failed run and the `resume` that ended it, a person starts `resume` again, each time that happens. A forged copy causes a delay and no release.
+  **A copy counts unless the platform still gives that very run, with the same time, end and digests (R10).** A run that is started again keeps its number on some platforms (GitHub: the run number "does not change if you re-run the workflow run", https://docs.github.com/en/actions/reference/workflows-and-actions/variables, read 2026-12-31), so the platform then shows the last attempt where the failed one was. The number alone would end the halt with nobody having looked.
+  So an adapter hands over every attempt of a run as a run of its own, with the attempt in its `ref` (`run/123/attempts/2`).
   For an old step the copies do stand in, because the question there is what the step rested on when it was written. Nothing is deployed on that answer: the promotion rule asks for now.
 - **What cannot be asked again is not a contradiction.** When a recorded step rests on the promotion rule or on a receipt, and the rule cannot tell now because an item or an environment cannot be read, the answer is exit 2 and names what was not read. Exit 1 stays for a platform that answers something else.
 

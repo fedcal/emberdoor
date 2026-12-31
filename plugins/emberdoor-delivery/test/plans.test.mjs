@@ -3,6 +3,7 @@
 // The answers below are NOT recordings of a live account. They are written from the response schema in
 // https://docs.github.com/en/rest/deployments/environments (read 2026-12-24). The comparison with a
 // real repository is the *Account* box of M152 and stays open until the closing trial (M164).
+import { approval } from '../lib/approvals.mjs';
 import { test, describe, after } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -146,6 +147,9 @@ describe('the refs that may deploy', () => {
     const r = await onlineJson({ ...answers({ isPrivate: true, production }), ...(policies ? { [POLICIES]: policies } : {}) });
     const c = r.cap('approval:production');
     assert.equal(c.state, 'enforced');
+    // A rule that refuses every release is wrong, and not only worth knowing.
+    const stops = c.notes.some((n) => n.code === 'refs-no-tag');
+    assert.deepEqual([Boolean(c.finding), r.data.exitCode === 1], [stops, stops]);
     return c.notes.filter((n) => n.code.startsWith('refs-')).map((n) => [n.code, n.values.tags ?? null]);
   };
   test('every ref, no tag, the tags by name, and what was not read', async () => {
@@ -155,6 +159,14 @@ describe('the refs that may deploy', () => {
     assert.deepEqual(await notesOf(CUSTOM, list(['branch', 'main'], ['tag', 'v*'])), [['refs-tags', ['v*']]]);
     for (const bad of [{ status: 403, json: {} }, { json: { total_count: 31, branch_policies: [] } }, { json: { total_count: 1, branch_policies: [{ name: 'x', type: 'odd' }] } }]) assert.deepEqual(await notesOf(CUSTOM, bad), [['refs-not-read', null]]);
     assert.deepEqual(await notesOf(undefined), [['refs-not-read', null]]);
+  });
+  test('without a reviewer too, and an environment that no release goes to may name branches only', async () => {
+    const refs = { any: false, tags: [] };
+    const found = ['development', 'acceptance', 'production'].map((role) => {
+      const seen = { facts: [], name: { name: 'GitHub' }, online: { private: true, environments: { [role]: { status: 'ok', approval: { enforced: false }, refs } } } };
+      return Boolean(approval({ forge: { provider: 'github', repository: 'example/orders' } }, { id: role, role, forgeEnvironment: role, approval: 'manual' }, seen).finding);
+    });
+    assert.deepEqual(found, [false, true, true]);
   });
 });
 

@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://emberdoor.federicocalo.dev/schemas/tenant.v2.schema.json",
   "title": "Delivery of a project, with the words of people",
-  "description": "tenant.v1 with two more lists, `reconciliations` and `confirmations`, and nothing else changed. tenant.v1 stays valid, and a file that needs neither list has no reason to change. The rules that need more than one field or a list of known values are the ones of tenant.v1, with two more: the state of a label is one of the cycle, and a confirmation names the other task only when that one replaced it. They are enforced by emberdoor-delivery (lib/tenant.mjs). INCUBATING: this contract may change until the first release that ships it; after that a change is a v3",
+  "description": "tenant.v1 with two more lists, `reconciliations` and `confirmations`, and with `ci.credentials`, the name of the variable that holds the read-only token of a pipeline that is not the code platform's own. Nothing else changed. tenant.v1 stays valid, and a file that needs none of the three has no reason to change. The rules that need more than one field or a list of known values are the ones of tenant.v1, with two more: the state of a label is one of the cycle, and a confirmation names the other task only when that one replaced it. They are enforced by emberdoor-delivery (lib/tenant.mjs). INCUBATING: this contract may change until the first release that ships it; after that a change is a v3",
   "type": "object",
   "additionalProperties": false,
   "required": [

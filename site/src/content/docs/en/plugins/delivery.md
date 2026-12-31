@@ -311,7 +311,7 @@ Emberdoor cannot see work that was never on another branch, or that somebody wro
 
 **Your platform may ask for the approval of production twice.** In the pipeline that `emberdoor delivery pipeline` prints, the deployment and the second look after the tests both use the secrets of production, so your platform can hold each of them for a person. This is safe: the second one deploys nothing. It only looks whether the same version is still there.
 
-**Which refs may deploy.** The pipeline deploys to production from a published release. On GitHub the rule of the environment has to name the tags of your releases, and your default branch for `resume`. A rule with branches only stops every release.
+**Which refs may deploy.** The pipeline deploys to production from a published release. On GitHub the rule of the environment has to name the tags of your releases, and your default branch for `resume`. A rule with branches only stops every release: for acceptance and production `check --online` reports it and ends with exit code 1.
 Also limit who may create those tags: whoever can create one chooses the commit.
 
 **What it holds.** Keys, commits, digests, references and account ids; no name, address or message. On a public repository the record is public.
@@ -358,8 +358,8 @@ command, or when git changes it (`git apply`, `git checkout`). Review the file l
 
 ## Contracts
 
-The file follows `tenant.v1`, or `tenant.v2` when it has `reconciliations` or `confirmations`: change the value of `schema`, and nothing else. Each
-environment in it follows `environment.v1`. A step of the record follows `delivery-step.v1`. The fields are in
+The file follows `tenant.v1`, or `tenant.v2` when it has `reconciliations`, `confirmations` or `ci.credentials`: change the value of `schema`, and nothing else. Each
+environment in it follows `environment.v1`. A step of the record follows `delivery-step.v1`, and the answer of `promote --check` follows `promotion.v1`. These two are experimental, as the cycle is: they may change in an update. When the record changes, an older Emberdoor says that it is newer and reads nothing, and you may have to begin a new record. The fields are in
 [Contracts](/en/reference/contracts/). `tenant.v1` and `environment.v1` are published: a change to them is a new version. For a field they do not
 have, use `extra`: nothing reads it, and the check names it. An example for Spring Boot, Angular and three environments is in
 `plugins/emberdoor-delivery/examples/spring-boot-angular/delivery.json`. The output of `--json` is described in

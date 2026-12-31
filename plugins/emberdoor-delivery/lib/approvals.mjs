@@ -40,13 +40,15 @@ function known(t, env, { facts, online, name }) {
   }
   const asked = say('approval-asked', { platform: name.name, repository: t.forge.repository, environment: env.forgeEnvironment });
   const refs = refsNote(read.refs ?? null, { platform: name.name, environment: env.forgeEnvironment });
+  // A release goes to these two, from its tag. So a rule that names no tag refuses every release, and that is a finding.
+  const stops = refs.code === 'refs-no-tag' && (env.role === 'acceptance' || env.role === 'production');
   if (!read.approval.enforced) {
     return manual({
-      finding: broken, plan: offered,
+      finding: broken || stops, plan: offered,
       notes: [...byTicket, say('anyone-can-deploy'), ...(broken ? [say('no-required-reviewer')] : []), ...(online.private === false ? [say('public-can-add-reviewer')] : []), asked, refs],
     });
   }
-  return cap(id, 'enforced', name, { ...base, notes: [asked, say('only-named-jobs-wait'), ...enforcedNotes(t, env, read.approval), refs] });
+  return cap(id, 'enforced', name, { ...base, ...(stops ? { finding: true } : {}), notes: [asked, say('only-named-jobs-wait'), ...enforcedNotes(t, env, read.approval), refs] });
 }
 
 /** Which branches and tags may deploy there: a release is deployed from its tag, so a rule without tags stops every one. */

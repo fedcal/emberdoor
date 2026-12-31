@@ -312,7 +312,7 @@ Emberdoor non può vedere il lavoro che non è mai stato in un altro branch, o c
 
 **La tua piattaforma può chiedere due volte l'approvazione della produzione.** Nella pipeline che `emberdoor delivery pipeline` mostra, la distribuzione e il secondo controllo dopo i test usano entrambi i segreti della produzione, quindi la piattaforma può fermare ciascuno dei due in attesa di una persona. È sicuro: il secondo non distribuisce nulla. Guarda solo se c'è ancora la stessa versione.
 
-**Da dove si può distribuire.** La pipeline distribuisce in produzione da un rilascio pubblicato. Su GitHub la regola dell'ambiente deve nominare i tag dei tuoi rilasci, e il branch predefinito per `resume`. Una regola con soli branch ferma ogni rilascio.
+**Da dove si può distribuire.** La pipeline distribuisce in produzione da un rilascio pubblicato. Su GitHub la regola dell'ambiente deve nominare i tag dei tuoi rilasci, e il branch predefinito per `resume`. Una regola con soli branch ferma ogni rilascio: per accettazione e produzione `check --online` lo segnala e termina con codice di uscita 1.
 Limita anche chi può creare quei tag: chi ne crea uno sceglie il commit.
 
 **Che cosa contiene.** Chiavi, commit, digest, riferimenti e id di account; nessun nome, indirizzo o messaggio. Su un repository pubblico il registro è pubblico.
@@ -360,8 +360,8 @@ da un altro comando, o quando lo cambia git (`git apply`, `git checkout`). Rived
 
 ## Contratti
 
-Il file segue `tenant.v1`, o `tenant.v2` quando ha `reconciliations` o `confirmations`: cambia il valore di `schema`, e nient'altro. Ogni
-suo ambiente segue `environment.v1`. Un passo del registro segue `delivery-step.v1`. I campi sono in
+Il file segue `tenant.v1`, o `tenant.v2` quando ha `reconciliations`, `confirmations` o `ci.credentials`: cambia il valore di `schema`, e nient'altro. Ogni
+suo ambiente segue `environment.v1`. Un passo del registro segue `delivery-step.v1`, e la risposta di `promote --check` segue `promotion.v1`. Questi due sono sperimentali, come il ciclo: possono cambiare con un aggiornamento. Quando il registro cambia, un Emberdoor più vecchio dice che è più recente e non legge nulla, e potresti dover iniziare un registro nuovo. I campi sono in
 [Contratti](/it/reference/contracts/). `tenant.v1` ed `environment.v1` sono pubblicati: una modifica è una nuova versione. Per un campo che non hanno,
 usa `extra`: nulla lo legge, e il controllo lo nomina. Un esempio per Spring Boot, Angular e tre ambienti è in
 `plugins/emberdoor-delivery/examples/spring-boot-angular/delivery.json`. L'output di `--json` è descritto in

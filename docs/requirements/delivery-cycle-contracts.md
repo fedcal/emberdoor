@@ -12,7 +12,7 @@ schema is edited (fact-0003).
 | Proposal | Slice | Nearest contract | Why that one is not enough |
 |---|---|---|---|
 | `tenant.v1` | M152 | `.emberdoor/tracker.json` (named in prose, no schema, no reader); the *engagement* of M110 | the first holds a provider and a state map only, and is absorbed. The engagement says who asked for the work and who accepts it; it may point to a tenant by id |
-| `tenant.v2` | M153 | `tenant.v1` | closed (`additionalProperties: false`), and it has no place for what people say of the record: `reconciliations` and `confirmations`. Everything else is the same, and `tenant.v1` stays valid |
+| `tenant.v2` | M153 | `tenant.v1` | closed (`additionalProperties: false`), and it has no place for what people say of the record: `reconciliations` and `confirmations`, nor for `ci.credentials`. Everything else is the same, and `tenant.v1` stays valid |
 | `environment.v1` | M152 | none | a part of `tenant.v1` with its own id, so that a promotion can point to it |
 | `delivery-step.v1` | M153 | `.emberdoor/audit/actions.jsonl` (fact-0013) | the audit file records what a session did on one machine. A step is one transition, shared, in order |
 | `promotion.v1` | M154 | `receipt.v1` (`wave1/m94`), `check-result.v1` | the receipt has no digest, environment or approval. Check results are referenced, not copied |

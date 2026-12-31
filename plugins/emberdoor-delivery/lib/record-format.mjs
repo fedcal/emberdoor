@@ -10,7 +10,7 @@
  * Emberdoor, and a person's machine another. So a version that meets a higher number than its own reads nothing, says so and measures
  * nothing (exit 2). What it does not know in a record of its own format is damage (exit 1).
  *
- * RAISE THE NUMBER with every new kind of file, of step or of move. A file of the record is never changed, so each number is a file of
+ * RAISE THE NUMBER with every new kind of file, of step or of move, and with every change of delivery-step.v1: test/record-format.test.mjs fails until it is done. A file of the record is never changed, so each number is a file of
  * its own, added by the first version that writes it, and the highest one counts. Whoever may write to the branch can add a high one:
  * that stops the work and opens nothing.
  */

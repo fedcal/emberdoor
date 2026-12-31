@@ -450,7 +450,7 @@ waits for a yes at a terminal. Without a terminal it starts only when the delive
 | `variable-holds-something-else` | `variable`, `platform` | the variable &lt;variable> does not hold a credential of &lt;platform>, so nothing was sent |
 | `refs-not-read` | `platform`, `environment` | which branches and tags may deploy to "&lt;environment>" was not read from &lt;platform> |
 | `refs-any` | `platform`, `environment` | every branch and every tag may deploy to "&lt;environment>" |
-| `refs-no-tag` | `platform`, `environment` | the rule of "&lt;environment>" names no tag: a deployment that starts from a published release has the ref of its tag, so &lt;platform> refuses it |
+| `refs-no-tag` | `platform`, `environment` | the rule of "&lt;environment>" names no tag: a deployment that starts from a published release has the ref of its tag, so &lt;platform> refuses it. For acceptance and production this is a finding, exit 1 |
 | `refs-tags` | `platform`, `environment`, `tags` | tags that may deploy to "&lt;environment>": &lt;tags>. Whoever may create one chooses what is deployed, and who may do that was not read |
 | `repository-not-found` |  | the repository was not found, or the credential may not see it |
 | `answer-about-another` | `platform`, `asked` | &lt;platform> answered about something other than &lt;asked> |
