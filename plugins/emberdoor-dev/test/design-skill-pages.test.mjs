@@ -130,17 +130,28 @@ describe('design-mobile-first, as printed', () => {
 describe('design-palette, where a palette can start, as printed', () => {
   test('every command runs on the examples of the page', () => {
     const text = page('design-palette/references/starting-points.md');
-    const [seeds, states] = blocks(text, 'json');
+    const [seeds, settings, states] = blocks(text, 'json');
     const root = fs.mkdtempSync(path.join(tmp, 's-'));
     const put = (f, body) => { fs.mkdirSync(path.dirname(path.join(root, f)), { recursive: true }); fs.writeFileSync(path.join(root, f), body); };
     put('logo.svg', '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1 1"><path fill="#0b5fff" d="M0 0h1z"/></svg>');
     put('brief.md', 'We run a night pharmacy. It must feel calm and awake. No red: it looks like an emergency room.');
     put('seeds.json', seeds);
     put('states.json', states);
+    put('.emberdoor/config.json', settings);
+    put('backend/Main.java', 'class Main {}\n');
     put('src/styles/palette.css', ':root{--color-surface-default:#fff}[data-theme=dark]{--color-surface-default:#111}.is-paid::before{content:"ok";color:var(--color-text-success)}');
     const lines = [...commands(text), ...commands(page('design-palette/SKILL.md')).filter((l) => l.includes('check-state-map'))];
     assert.equal(lines.length, 8);
-    for (const line of lines) { const r = runPrinted('design-palette', line, root); assert.equal(r.status, 0, `${line}\n${r.stdout}${r.stderr}`); }
+    for (const line of lines) {
+      const r = runPrinted('design-palette', line, root);
+      const reads = line.includes('extract-colours');
+      assert.equal(r.status, reads ? 2 : 0, `${line}\n${r.stdout}${r.stderr}`);
+      if (!reads) continue;
+      assert.deepEqual(r.stderr.trim().split('\n').map((l) => l.replace(/:.*/s, '')), ['NOT READ  word that is also a colour name'], 'only the sentences of seeds.json');
+      assert.doesNotMatch(r.stderr.replace(/seeds\.json:\d+/g, ''), /\.(json|css|svg|java)\b/);
+      const without = runPrinted('design-palette', `${line} --exclude seeds.json`, root);
+      assert.equal(without.status, 0, without.stdout + without.stderr);
+    }
   });
   test('the page explains every line that asks for an answer', () => {
     const text = page('design-palette/references/starting-points.md');

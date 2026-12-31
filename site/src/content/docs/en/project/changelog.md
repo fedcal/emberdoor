@@ -42,8 +42,10 @@ cannot lag the file. All plugins and the marketplace move in lockstep: one relea
   an apply step convert documents without losing words or links, and `emberdoor platform` records what a new
   version of a platform changes for the project.
 - **Design and craft checks (M146 to M151)** in `emberdoor-dev`: colours and logo variants, visual style recipes,
-  small screens and targets, reuse of what exists, pattern choice and usability review. Extracting the colours of a
-  project does not yet name every file it cannot read.
+  small screens and targets, reuse of what exists, pattern choice and usability review. Listing the colours of a
+  project exits 2 whenever a file that can draw was not read whole, so expect 2 on an application. Translation files
+  whose values are colour words ("red", "orange", "gold") end with 2 as well: leave their folder out by naming it in
+  `architecture.foldersWithoutInterface` (for example `locales`), or with `--exclude`; it is listed as left out.
 - **Role agents of the customer departments (M128 to M130):** nine new agents in marketing, sales, support and
   growth.
 - **Support checks (M27, M130).** `emberdoor-support` now checks policy references, SLA breaches in business hours,

@@ -261,7 +261,7 @@ export async function collect(options) {
     // Slides: each part fits by itself and they stand side by side. A low box counts only for the running text in it.
     const parts = (el) => (el.getBoundingClientRect().width > area.clientWidth + 1 ? [...el.children] : [el]).filter((c) => c.getClientRects().length > 0);
     const slides = outer.length > 0 && outer.every((el) => { const p = parts(el); return p.length > 0 && p.every((c) => c.getBoundingClientRect().width <= area.clientWidth + 1) && (p[0] === el || (p.length > 1 && Math.abs(p[0].getBoundingClientRect().top - p[1].getBoundingClientRect().top) < 2)); });
-    const prose = over.some((el) => ownText(el).some((t) => t.textContent.trim().length > 80) && !el.closest('table, pre, code, svg') && linesOf(el).some((r) => r.width > width));
+    const prose = over.some((el) => ownText(el).length > 0 && !el.closest('table, pre, code, svg') && linesOf(el).some((r) => r.width > width));
     if (area.clientHeight < height() * 0.5 && !prose) return null;
     return { slides, el: nameOf(area), width: area.clientWidth, scrollWidth: area.scrollWidth, allowed: allowedBy(area), wide: outer.slice(0, 10).map((el) => ({ el: nameOf(el), right: reach(el), allowed: allowedBy(el) })) };
   }).filter(Boolean);

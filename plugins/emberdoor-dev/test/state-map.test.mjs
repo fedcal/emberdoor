@@ -128,6 +128,19 @@ describe('a state written as a constant', () => {
     assert.match(r.all, /TWO TOKENS {2}paid: .*danger at a\.ts:1/);
   });
   test('a class of a CSS module and a property are not a constant', () => assert.doesNotMatch(run(MAP, { 'a.tsx': "const a = <b className={styles.paid} title=\"danger\" />;\n" }).all, /danger at/));
+  test('a back end is named, exit 2, until the project says that it holds no interface', () => {
+    const css = '.is-paid { color: var(--color-text-success); }\n.is-paid::before { content: "x"; }\n';
+    const alone = run(MAP, { 'b.css': css });
+    const files = { 'b.css': css, 'api/Main.java': 'class Main {}\n', Dockerfile: 'FROM x\n' };
+    const r = run(MAP, files);
+    assert.equal(r.code, 2, r.all);
+    assert.match(r.all, /NOT READ .*api\/Main\.java/);
+    const said = run(MAP, { ...files, '.emberdoor/config.json': '{"architecture":{"foldersWithoutInterface":["api"]}}' });
+    assert.equal(said.code, alone.code, said.all);
+    assert.match(said.all, /Excluded by the project.*api \(1 file\)/);
+    assert.match(said.all, /No reader, and no colour noticed.*Dockerfile/);
+    assert.match(run(MAP, { 'b.css': css, 'c.css': 'a{}\0' }).all, /NOT READ .*c\.css \(file with a NUL byte\)/);
+  });
   test('a language that is not read is named, exit 2', () => {
     const r = run(MAP, { 'b.css': '.is-paid { color: var(--color-text-success); }\n', 'Badge.kt': 'PAID -> Color.Red\n' });
     assert.equal(r.code, 2, r.all);

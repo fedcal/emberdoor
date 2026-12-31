@@ -163,6 +163,7 @@ un'impostazione sconosciuta, e lo è anche una chiave dichiarata il cui plugin �
 | `inventory.maxFileBytes` | `number` | `emberdoor-core` | `lib/inventory/cli.mjs` | `config.json: "inventory.maxFileBytes" must be a number, got null — declared by emberdoor-core` |
 | `deals.dataRoomFiles` | `array` | `emberdoor-deals` | `registers/data-room.json` | `config.json: "deals.dataRoomFiles" must be an array, got null — declared by emberdoor-deals` |
 | `architecture.deployableUnits` | `array` | `emberdoor-dev` | `registers/landscape.json` | `config.json: "architecture.deployableUnits" must be an array, got null — declared by emberdoor-dev` |
+| `architecture.foldersWithoutInterface` | `array` | `emberdoor-dev` | `skills/design-palette/scripts/project-folders.mjs` | `config.json: "architecture.foldersWithoutInterface" must be an array, got null — declared by emberdoor-dev` |
 | `finance.treasury` | `object` | `emberdoor-economics` | `scripts/cash-forecast.mjs` | `config.json: "finance.treasury" must be an object, got null — declared by emberdoor-economics` |
 | `finance.grants` | `object` | `emberdoor-economics` | `scripts/timesheet-check.mjs` | `config.json: "finance.grants" must be an object, got null — declared by emberdoor-economics` |
 | `finance.tolerances` | `object` | `emberdoor-economics` | `scripts/cash-forecast-check.mjs`, `scripts/reconcile-ledger-budget.mjs` | `config.json: "finance.tolerances" must be an object, got null — declared by emberdoor-economics` |

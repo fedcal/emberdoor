@@ -267,7 +267,7 @@ Questo plugin non registra hook propri. Questi gate di `emberdoor-core` agiscono
 
 ## Configurazione
 
-Nessuna chiave è specifica di questo plugin. Il comportamento segue le chiavi di core `enforcement`, `protectedPaths`, `secretScan`, `readBeforeWrite` e `handoffSummaryTokenBudget` ([riferimento configurazione](/it/reference/configuration/)). `references/stack-versions.json` è un resolver, descritto sotto.
+`architecture.foldersWithoutInterface` indica le cartelle che non contengono interfacce: i controlli su colori, token e stati le lasciano fuori e le elencano ([guida](/it/how-to/choose-a-palette/)). `architecture.deployableUnits` elenca i file che segnano ciascuno qualcosa di rilasciato, per il registro del landscape. Per il resto il comportamento segue le chiavi di core `enforcement`, `protectedPaths`, `secretScan`, `readBeforeWrite` e `handoffSummaryTokenBudget` ([riferimento configurazione](/it/reference/configuration/)). `references/stack-versions.json` è un resolver, descritto sotto.
 
 ## Che cos'altro contiene
 
