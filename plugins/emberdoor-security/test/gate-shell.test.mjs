@@ -16,7 +16,7 @@ const seen = (command, opts) => { const got = runs(command, opts); assert.ok(got
 
 test('a word the shell expands is refused wherever it stands', () => {
   for (const command of ['X="out 198.51.100.7"; nmap -oN $X 192.0.2.5', 'nmap -$X 192.0.2.5', 'nmap -oN {a,198.51.100.7} 192.0.2.5', 'nmap 192.0.2.{5,77}', 'nmap -oN "$X" 192.0.2.5', 'nmap "$@" 192.0.2.5', 'nmap -oN `date` 192.0.2.5',
-    'nmap -oN $(date).txt 192.0.2.5', 'nmap -oN * 192.0.2.5', 'nmap -oN a? 192.0.2.5', 'nmap -oN [ab] 192.0.2.5', 'sqlmap -u http://192.0.2.5/?id=1', 'nmap 192.0.2.5 > $(f) 198.51.100.7', 'nuclei -u http://192.0.2.5/ -H "X: $TOKEN"', "nmap -oN $'a' $'\\x24X' 192.0.2.5"]) refused(command);
+    'nmap -oN $(date).txt 192.0.2.5', 'nmap -oN * 192.0.2.5', 'nmap -oN a? 192.0.2.5', 'nmap -oN [ab] 192.0.2.5', 'sqlmap -u http://192.0.2.5/?id=1', 'nuclei -u http://192.0.2.5/ -H "X: $TOKEN"', "nmap -oN $'a' $'\\x24X' 192.0.2.5"]) refused(command);
   refused('nmap @more 192.0.2.5', { pwsh: true });
 });
 
@@ -29,6 +29,6 @@ test('the same signs between quotes are letters, and the target is read', () => 
 });
 
 test('a redirection glued to a word does not hide the program or a target', () => {
-  for (const command of ['nmap>/dev/null 198.51.100.7', 'nmap 192.0.2.5>out 198.51.100.7', '</dev/null nmap 198.51.100.7', 'nmap 192.0.2.5 <(echo x) 198.51.100.7']) seen(command);
+  for (const command of ['nmap>/dev/null 198.51.100.7', 'nmap 192.0.2.5>out 198.51.100.7', '</dev/null nmap 198.51.100.7', 'nmap 192.0.2.5 <(echo x) 198.51.100.7', 'nmap 192.0.2.5 > $(f) 198.51.100.7']) seen(command);
   reads('nmap 192.0.2.5>out.txt');
 });

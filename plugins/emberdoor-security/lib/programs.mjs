@@ -1,7 +1,7 @@
 /**
  * The programs of data/active-test-programs.json, and what makes that file unusable.
  *
- *   loadPrograms(doc)       Map: a name in small letters -> { name, category, reads, dashes, scripts, takes, alone, glued, to, from, skip }
+ *   loadPrograms(doc)       Map: a name in small letters -> { name, category, reads, dashes, scripts, takes, alone, glued, to, from, skip, ordinary }
  *   programProblems(doc)    every reason the file cannot be used, as sentences; empty when there is none
  *   plainName(word)         the name a shell would look for: no folder, no .exe, .cmd, .bat or .ps1, small letters
  *
@@ -47,6 +47,7 @@ export function programProblems(doc) {
       if (new Set(options).size !== options.length) out.push(`${p.names[0]}: one option stands in two lists`);
     }
   }
+  for (const name of doc?.ordinary ?? []) if (!seen.has(name)) out.push(`${name} is called an ordinary word and is not in the list`);
   return out;
 }
 
@@ -54,5 +55,5 @@ export function loadPrograms(doc = readFile()) {
   const problems = programProblems(doc);
   if (problems.length) throw new Error(`the list of programs cannot be used: ${problems[0]}`);
   const none = { dashes: 'exact', scripts: null, takes: [], alone: [], glued: [], to: [], from: [], skip: [] };
-  return new Map(Object.entries(doc.categories).flatMap(([category, { programs }]) => programs.flatMap(({ names, ...spec }) => names.map((name) => [name, { ...none, ...spec, name, category }]))));
+  return new Map(Object.entries(doc.categories).flatMap(([category, { programs }]) => programs.flatMap(({ names, ...spec }) => names.map((name) => [name, { ...none, ...spec, name, category, ordinary: (doc.ordinary ?? []).includes(name) }]))));
 }
