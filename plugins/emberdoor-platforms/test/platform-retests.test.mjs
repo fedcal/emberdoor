@@ -7,12 +7,13 @@ import { spawnSync } from 'node:child_process';
 import { after, test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 
-import { contractProblems } from '../../emberdoor-core/lib/contract-rules.mjs';
+import { loadSchema, validate } from '../../emberdoor-core/lib/emberdoor.mjs';
 import { checkRegister, checkRows, loadDescriptions } from '../../emberdoor-core/lib/registers.mjs';
 
 const PLUGINS = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 const loaded = loadDescriptions({ pluginsDir: PLUGINS, enabled: null });
 const d = (id) => loaded.registers.get(id).d;
+const SCHEMAS = path.join(PLUGINS, 'emberdoor-core', 'schemas');
 const ON = '2026-12-31';
 const made = [];
 after(() => made.forEach((dir) => fs.rmSync(dir, { recursive: true, force: true })));
@@ -31,6 +32,8 @@ const rules = (r) => [...new Set(r.findings.map((f) => f.rule))].sort();
 /** The rules a changed first example row breaks. Other registers and files are not asked about here. */
 const broken = (id, change, on = ON) => rules(checkRows(d(id), [{ ...d(id).example[0], ...change }, ...d(id).example.slice(1)], { on, files: false }));
 
+/** What the published schema says of a document; validate gives a list, or { errors }. */
+const schemaErrors = (doc) => { const { schema, dir } = loadSchema(doc.schema, SCHEMAS); const r = validate(schema, doc, { schemaDir: dir }); return Array.isArray(r) ? r : r.errors; };
 const id = 'platform-retests';
 const [row] = d(id).example;
 const others = { customisations: [{ ...d('customisations').example[0], id: row.customisation }], 'platform-profile': d('platform-profile').example };
@@ -80,7 +83,7 @@ test('the plan has one task per customisation, and is not written while one has 
   fs.writeFileSync(path.join(root, 'order.test.js'), "test('cust-2: order')");
   assert.equal(go().code, 0, go().text);
   const doc = JSON.parse(fs.readFileSync(path.join(root, 'plan.json'), 'utf8'));
-  assert.deepEqual(contractProblems('plan.v1', doc) ?? [], []);
+  assert.deepEqual(schemaErrors(doc), []);
   assert.equal(doc.waves[0].tasks.length, 2);
   assert.equal(doc.waves[0].gate.releaseOn, row.releaseOn);
   assert.equal(plan('--release', 'Another').code, 2);

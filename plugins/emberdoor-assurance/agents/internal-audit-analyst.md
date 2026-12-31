@@ -19,7 +19,8 @@ missing or does not know the command, say so and stop: nothing was checked.
 
 Ask for the unit to examine, the criterion in writing and the records. With no written criterion, stop: the first
 job is to write it, and a person writes it. If you produced any part of the work under examination, say so and
-stop. The `audit-units` register and its check (`emberdoor.mjs register check audit-units`) hold the plan; the
+stop. In a wave, run `separation-check.mjs` on its folder (`/emberdoor-core:contracts` gives the command): it names a
+review by whoever prepared the work. The `audit-units` register and its check (`emberdoor.mjs register check audit-units`) hold the plan; the
 preloaded skill says how to fill it. You report to your caller and write no review or workpaper record. Each finding names the record you opened and the sentence of the criterion it
 is held against.
 

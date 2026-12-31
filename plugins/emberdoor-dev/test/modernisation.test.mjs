@@ -7,9 +7,10 @@ import path from 'node:path';
 import { after, test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 
-import { contractProblems } from '../../emberdoor-core/lib/contract-rules.mjs';
+import { loadSchema, validate } from '../../emberdoor-core/lib/emberdoor.mjs';
 import { checkRows } from '../../emberdoor-core/lib/registers.mjs';
 
+const SCHEMAS = fileURLToPath(new URL('../../emberdoor-core/schemas/', import.meta.url));
 const made = [];
 after(() => made.forEach((dir) => fs.rmSync(dir, { recursive: true, force: true })));
 /** A folder with the given files; objects are written as JSON. */
@@ -66,12 +67,14 @@ test('residency: no policy, no register or no row is 2, and no verdict about the
   assert.deepEqual(checkRows(residency, [{ ...row, legalEntity: undefined }], { on: '2026-12-31', files: false }).findings.map((f) => f.rule), ['missing-field']);
 });
 
+/** What the published schema says of a document; validate gives a list, or { errors }. */
+const schemaErrors = (doc) => { const { schema, dir } = loadSchema(doc.schema, SCHEMAS); const r = validate(schema, doc, { schemaDir: dir }); return Array.isArray(r) ? r : r.errors; };
 const finding = (evidence) => ({ schema: 'finding.v1', producedBy: 'x', id: 'f-1', severity: 'info', title: 't', summary: 's', failureScenario: 'n', confidence: 'high', evidence });
 const review = (metrics, evidence = [{ kind: 'file', ref: 'app/main.py:3' }]) => ({ schema: 'review.v1', producedBy: 'x', target: 'app', dimension: 'legacy', verdict: 'pass', summary: 's', metrics, findings: [finding(evidence)] });
 const assess = (doc, files = { 'requirements.txt': 'flask' }) => run('check-modernisation', folder({ 'r.json': doc, 'old/app/main.py': 'x', ...Object.fromEntries(Object.entries(files).map(([k, v]) => [`old/${k}`, v])) }), 'assessment', 'r.json', '--app', 'old');
 
 test('assessment: one choice with evidence that is there 0; a large one with too few alternatives 1', () => {
-  assert.deepEqual(contractProblems('review.v1', review({ disposition: 'rehost' })) ?? [], []);
+  assert.deepEqual(schemaErrors(review({ disposition: 'rehost' })), []);
   assert.equal(assess(review({ disposition: 'rehost' })).code, 0, assess(review({ disposition: 'rehost' })).text);
   assert.equal(assess(review({ disposition: 'replace', alternatives: ['rehost', 'replace'] })).code, 1, 'the choice is not its own alternative');
   assert.equal(assess(review({ disposition: 'replace', alternatives: ['rehost', 'refactor'] })).code, 0);
@@ -102,6 +105,8 @@ function repository() {
   git('commit', '-q', '--allow-empty', '-m', 'new');
   return { dir, base, side };
 }
+
+test('the plan of these tests is a valid plan.v1', () => assert.deepEqual(schemaErrors(PLAN), []));
 
 test('baseline: a later task may start only after the old code passed, on this history', () => {
   const { dir, base, side } = repository();

@@ -68,6 +68,19 @@ concrete failure path is speculation, not a finding. Fix the content, not the sc
    Over-required schemas get worked around.
 3. Never edit a published `vN` schema. Add `vN+1` and migrate consumers deliberately.
 
+## Check finished work
+
+Any department can run these before work leaves its hands. Each exits 0, 1 for a finding, or 2 when it could not measure.
+
+```bash
+node "${CLAUDE_PLUGIN_ROOT}/scripts/claims-lint.mjs" <file>...                    # phrases only a professional may write (English)
+node "${CLAUDE_PLUGIN_ROOT}/scripts/claims-bind.mjs" <case folder>                # a number with no claim, or no evidence
+node "${CLAUDE_PLUGIN_ROOT}/scripts/dated-values-check.mjs" <workpaper.json>      # a rate or a legal day with no dated source
+node "${CLAUDE_PLUGIN_ROOT}/scripts/workpaper-verify.mjs" <workpaper.json>        # inputs that changed, a missing review
+node "${CLAUDE_PLUGIN_ROOT}/scripts/evidence-pack.mjs" --verify <folder>          # a pack that changed after it was made
+node "${CLAUDE_PLUGIN_ROOT}/scripts/separation-check.mjs" <wave folder> --escalate-at high   # work reviewed by who prepared it
+```
+
 ## Design rule
 
 A field exists to be acted on. If no consumer reads it, delete it. The most common contract defect

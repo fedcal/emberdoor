@@ -65,7 +65,7 @@ person committed an offence: whoever concludes is named in `concludedBy`, with t
 
 - [ ] Both checks exit 0, or each finding is listed.
 - [ ] The last fingerprint was given to a person.
-- [ ] The run of `claims-lint.mjs` over any report exits 0.
+- [ ] `claims-lint.mjs` over any report exits 0. It ships with the kernel: `/emberdoor-core:contracts` gives the command.
 
 ## Names of people
 

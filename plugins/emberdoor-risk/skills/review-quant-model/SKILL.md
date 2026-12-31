@@ -57,3 +57,4 @@ that no row declares; what was not tried. Never that reserves are adequate, a pr
 
 - [ ] Both checks were run and their exit codes are in the answer.
 - [ ] The second computation is printed with its command.
+- [ ] In a wave, `separation-check.mjs` was run on its folder: `/emberdoor-core:contracts` gives the command.
