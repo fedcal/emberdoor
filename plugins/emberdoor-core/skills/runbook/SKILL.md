@@ -1,6 +1,6 @@
 ---
 name: runbook
-description: Find, follow, create or revise an operational runbook. Use BEFORE starting any recurring or error-prone task (deploy, release, migration, incident, audit), and immediately AFTER finishing one that someone will repeat.
+description: Finds, follows, writes or corrects a runbook. Use before a recurring or error-prone task (deploy, release, migration, incident), and right after one.
 argument-hint: "list | get <slug> | write <slug>"
 metadata:
   emberdoor.vertical: core
@@ -11,6 +11,10 @@ metadata:
 
 A procedure that exists must be followed rather than re-derived. Re-deriving is how a team pays
 for the same mistake twice.
+
+## What it covers and when to use it
+
+Find, follow, create or revise an operational runbook. Use BEFORE starting any recurring or error-prone task (deploy, release, migration, incident, audit), and immediately AFTER finishing one that someone will repeat.
 
 ## Before the work: check
 

@@ -1,6 +1,6 @@
 ---
 name: orchestrate
-description: Run multi-agent work in waves against an Emberdoor playbook — delivery, audit, research or migration. Use when a task needs several specialists working in parallel with gates between stages, or when the user asks to orchestrate, fan out, or run a full cycle.
+description: Runs a task with several specialists in waves, with gates. Use when work can go in parallel, or when asked to orchestrate or fan out.
 argument-hint: "[playbook] [goal]"
 metadata:
   emberdoor.vertical: core
@@ -10,6 +10,10 @@ metadata:
 # Orchestrate a multi-agent run
 
 Turns a goal into waves of specialists, with a validated contract between each wave.
+
+## What it covers and when to use it
+
+Run multi-agent work in waves against an Emberdoor playbook — delivery, audit, research or migration. Use when a task needs several specialists working in parallel with gates between stages, or when the user asks to orchestrate, fan out, or run a full cycle.
 
 ## Decide first whether to orchestrate at all
 

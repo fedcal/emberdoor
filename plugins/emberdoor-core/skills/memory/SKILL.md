@@ -1,6 +1,6 @@
 ---
 name: memory
-description: Capture, recall, curate and prune Emberdoor project memory. Use when a decision or constraint has just been established, when you need to know what was decided before, or when the memory index exceeds its token budget.
+description: Saves, finds and prunes project facts. Use when a decision was just settled, or to know what was decided before.
 argument-hint: "capture | recall <query> | prune | index"
 metadata:
   emberdoor.vertical: core
@@ -21,6 +21,10 @@ Four tiers, one purpose: make the next session cheaper and better informed than 
 Only `INDEX.md` is loaded into context by default, capped at 4000 tokens. Everything else is
 retrieved on demand. This is the single biggest token saving Emberdoor makes, and it only works if
 nobody bypasses it by reading fact files directly.
+
+## What it covers and when to use it
+
+Capture, recall, curate and prune Emberdoor project memory. Use when a decision or constraint has just been established, when you need to know what was decided before, or when the memory index exceeds its token budget.
 
 ## capture
 

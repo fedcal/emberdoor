@@ -1,6 +1,6 @@
 ---
 name: contracts
-description: Work with Emberdoor I/O contracts — validate an artifact, choose the right schema for a handoff, or add a new contract version. Use when writing to the blackboard, when a contract validation error appears, or when designing a new agent's output.
+description: Validates an Emberdoor artifact, picks the schema for a handoff or adds a contract version. Use when writing to the blackboard or when validation fails. For an HTTP API use design-api-contract.
 argument-hint: "list | validate <schema> <path> | new <name>"
 model: haiku
 effort: low
@@ -13,6 +13,10 @@ metadata:
 
 Contracts are what let twelve plugins written by different authors interoperate. An agent's output is
 not "some markdown" — it is a named, versioned, machine-checkable artifact.
+
+## What it covers and when to use it
+
+Work with Emberdoor I/O contracts — validate an artifact, choose the right schema for a handoff, or add a new contract version. Use when writing to the blackboard, when a contract validation error appears, or when designing a new agent's output.
 
 ## Available contracts
 

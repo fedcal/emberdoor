@@ -1,6 +1,6 @@
 ---
 name: token-budget
-description: Measure and reduce what a Claude Code session costs — where tokens go, which levers actually move the number, and how much Emberdoor's memory system is saving. Use when a session feels expensive, before starting long work, or when the user asks about cost, token usage or context pressure.
+description: Shows where the tokens of a Claude Code session go and what lowers them. Use when a session feels expensive, before long work or under context pressure. For a spend report use ai-spend-report.
 argument-hint: "[report | plan | audit]"
 model: haiku
 effort: low
@@ -12,6 +12,10 @@ metadata:
 # Token budget
 
 Cost control is an engineering problem with measurable levers, not an attitude. Measure first.
+
+## What it covers and when to use it
+
+Measure and reduce what a Claude Code session costs — where tokens go, which levers actually move the number, and how much Emberdoor's memory system is saving. Use when a session feels expensive, before starting long work, or when the user asks about cost, token usage or context pressure.
 
 ## Measured figures first
 

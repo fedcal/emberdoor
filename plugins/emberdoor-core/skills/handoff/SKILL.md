@@ -1,6 +1,6 @@
 ---
 name: handoff
-description: Hand work from one agent or session to the next without dumping context — write the artifact, summarise inside budget, and state what is unresolved. Use when finishing a delegated task, ending a wave, or pausing work that someone else will resume.
+description: Passes work to the next agent or session as a written artifact. Use when finishing a delegated task, ending a wave or pausing work.
 model: haiku
 effort: low
 metadata:
@@ -15,6 +15,10 @@ The rule: **artifacts travel by path, understanding travels by summary.**
 A subagent runs in its own context window. Everything it read was paid for once, in its own
 context. Pasting that material into the reply makes the parent pay for it a second time and throws
 away the entire benefit of isolation. Emberdoor enforces this at `SubagentStop`.
+
+## What it covers and when to use it
+
+Hand work from one agent or session to the next without dumping context — write the artifact, summarise inside budget, and state what is unresolved. Use when finishing a delegated task, ending a wave, or pausing work that someone else will resume.
 
 ## Procedure
 

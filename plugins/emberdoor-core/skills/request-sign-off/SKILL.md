@@ -1,6 +1,6 @@
 ---
 name: request-sign-off
-description: Put a finished document before the person who must sign it, with the notice a regulated text carries, and check that the signed text has not changed. Use when terms, a tax or legal draft or any outward text is ready, or when someone asks who approved a document. Not for code review.
+description: Puts a finished document before its signer and checks that the signed text has not changed. Use when terms, a tax or legal draft is ready, or to know who approved one. Not for code review.
 allowed-tools: Read Bash(emberdoor.mjs notice list) Bash(emberdoor.mjs notice check *) Bash(emberdoor.mjs register check *) Bash(emberdoor.mjs register example *) Bash(emberdoor.mjs signoff check *) Bash(emberdoor.mjs decisions)
 disallowed-tools: Bash(emberdoor decide *) Bash(emberdoor.mjs decide *)
 argument-hint: "<file>"
@@ -13,6 +13,10 @@ metadata:
 
 You prepare the document and the question. A person answers, in their own terminal. Nothing you write
 counts as their answer.
+
+## What it covers and when to use it
+
+Put a finished document before the person who must sign it, with the notice a regulated text carries, and check that the signed text has not changed. Use when terms, a tax or legal draft or any outward text is ready, or when someone asks who approved a document. Not for code review.
 
 ## Steps
 

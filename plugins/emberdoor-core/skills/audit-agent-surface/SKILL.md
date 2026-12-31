@@ -1,6 +1,6 @@
 ---
 name: audit-agent-surface
-description: Audit the coding agent's own configuration as an attack surface — permission rules and mode, every hook command and the writability of the script it executes, MCP servers and what they expose, installed plugins and marketplace provenance, and credentials reachable from any of them. Treats settings.json, hooks.json and .mcp.json as executable configuration rather than preferences, because each one runs code the user did not type. Use before trusting a machine with autonomous work, before or after installing a plugin or MCP server from anywhere, when permission mode has been loosened, or as a periodic check. Not for auditing application code, dependencies or infrastructure.
+description: Audits the coding agent's own setup (permissions, hooks, MCP servers, plugins) for ways in. Use before autonomous work or after installing a plugin. Not for application code.
 argument-hint: "[--scope user|project|all] [--path <dir>] [--fix] [--json]"
 user-invocable: true
 model: sonnet
@@ -22,6 +22,10 @@ fix first and says what the scanner could not see. Do not rebuild its findings b
 files yourself: the same configuration must give the same answer every time.
 
 **Read-only by default.** `--fix` proposes exact edits and applies none without approval.
+
+## What it covers and when to use it
+
+Audit the coding agent's own configuration as an attack surface — permission rules and mode, every hook command and the writability of the script it executes, MCP servers and what they expose, installed plugins and marketplace provenance, and credentials reachable from any of them. Treats settings.json, hooks.json and .mcp.json as executable configuration rather than preferences, because each one runs code the user did not type. Use before trusting a machine with autonomous work, before or after installing a plugin or MCP server from anywhere, when permission mode has been loosened, or as a periodic check. Not for auditing application code, dependencies or infrastructure.
 
 ## Step 1 — Run the scanner
 
