@@ -100,16 +100,16 @@ function required(row, f, doc) {
 /* ------------------------------------------------------------ who reviewed */
 
 /** `emberdoor-dev:accessibility-engineer.review` -> { name, signed }: an agent signs a review under its own name. */
-function signer(producedBy) {
+export function signer(producedBy) {
   const [, base, signed] = /^(.*?)(\.review)?$/.exec(String(producedBy ?? '').replace(/\s+/g, ' '));
   return { name: agentSlug(base), signed: Boolean(signed) };
 }
-const isReview = (d) => /^review\.v\d+$/.test(d.schema) && ['pass', 'pass-with-comments', 'block'].includes(d.verdict);
+export const isReview = (d) => /^review\.v\d+$/.test(d.schema) && ['pass', 'pass-with-comments', 'block'].includes(d.verdict);
 const isCheck = (d) => d.schema === 'compliance-check.v1';
-const isSerious = (d) => d.schema === 'finding.v1' && ['critical', 'high'].includes(d.severity) && d.verdict !== 'refuted';
+export const isSerious = (d) => d.schema === 'finding.v1' && ['critical', 'high'].includes(d.severity) && d.verdict !== 'refuted';
 
 /** The writes a hook saw: `<file> <sha256>` -> the events. */
-const witnesses = (root) => Map.groupBy(readEvents(root).filter((e) => e.kind === 'artifact_written' && typeof e.observed === 'string'), (e) => `${e.file} ${e.sha256}`);
+export const witnesses = (root) => Map.groupBy(readEvents(root).filter((e) => e.kind === 'artifact_written' && typeof e.observed === 'string'), (e) => `${e.file} ${e.sha256}`);
 
 /** What the checks of one agent say together: no evidence is never a pass. */
 function checksState(docs) {
@@ -125,7 +125,7 @@ function took(x, row, matrix) {
 }
 
 /** What one listed agent said, and whether it counts. `at`: the last change that made the review necessary. */
-function assess(agent, how, row, { files, at, seen, matrix }) {
+export function assess(agent, how, row, { files, at, seen, matrix }) {
   const name = agentSlug(agent.split(':')[1]);
   const mine = files.flatMap((f) => f.docs.map((d) => ({ f, d, by: signer(d.producedBy) }))).filter((x) => x.by.name === name).sort((a, b) => a.f.at - b.f.at);
   const reviews = mine.filter((x) => isReview(x.d) && (how === 'native' || x.by.signed));
@@ -146,7 +146,7 @@ function assess(agent, how, row, { files, at, seen, matrix }) {
   if (!known && mine.some((x) => isSerious(x.d) || (reviews.includes(x) && x.d.verdict === 'block'))) return { ...said, state: 'blocked', why: `${name}: no hook saw who wrote the later pass` };
   if (given.some((g) => g.state === 'undetermined')) return { ...said, state: 'undetermined' };
   const others = mine.filter((x) => x.f.at <= when && !from.includes(x));
-  if (matrix.neverEligible.includes(name) || others.some((x) => took(x, row, matrix))) return { ...said, state: 'missing', took: true, why: `reviewer took part: ${name}` };
+  if (matrix.neverEligible.includes(name) || others.some((x) => took(x, row, matrix))) return { ...said, state: 'missing', took: true, seen: known, why: `reviewer took part: ${name}` };
   if (when < at) return { ...said, state: 'stale' };
   return { ...said, state: known ? 'satisfied' : 'unverified producer' };
 }

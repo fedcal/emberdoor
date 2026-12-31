@@ -105,7 +105,9 @@ specialist to use it — but the gate is yours to close.
 Re-dispatch the offending agent with the exact errors `contract_validate` returned, rather than
 fixing its artifact yourself.
 
-Apply the wave's gate conditions from the plan. If a gate fails twice, stop dispatching and return
+Run `node ${CLAUDE_PLUGIN_ROOT}/scripts/playbook-gate.mjs <plan.json> <wave>` for the wave's gate
+conditions, and do not judge a key yourself: 1 is a failed gate, and 2 was not measured, which is not a
+pass. If a gate fails twice, stop dispatching and return
 control (see below). Do not silently lower the bar.
 
 ### 5. Answer the signals of the wave

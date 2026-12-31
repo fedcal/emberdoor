@@ -61,8 +61,10 @@ gate nobody could ever execute.
 4. **Gate.** When the wave's agents have reported, call `contract_validate` yourself for every
    artifact they name. Do not wait to be told by the `validate-contract` hook: it is a `PostToolUse`
    hook and it injects its violations into the context of the agent that made the write, not into
-   yours. Re-dispatch a failing agent with the errors `contract_validate` returned, then return to
-   step 3 for the next wave.
+   yours. Re-dispatch a failing agent with the errors `contract_validate` returned. Then run
+   `node ${CLAUDE_PLUGIN_ROOT}/scripts/playbook-gate.mjs <plan.json> <wave>`: it answers each key of the
+   wave's gate, so do not judge a key yourself. 0 goes on to step 3 for the next wave, 1 is a failed
+   gate, 2 was not measured and is not a pass: say which key and why.
 5. **Answer the signals.** An agent that noticed a consequence for another domain wrote at most 3
    `signal.v1` under `<agent>.signals`; ask for that in the dispatch. Give each one a `disposition`
    (`dispatched` to its owner, `finding`, or `discarded` with a reason) and write the whole list back.

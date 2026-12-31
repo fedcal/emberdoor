@@ -28,6 +28,7 @@ import { findArgumentPlaceholders } from './lib/skill-placeholders.mjs';
 import { loadPluginConfigKeys } from '../plugins/emberdoor-core/lib/plugin-config.mjs';
 import { KERNEL_CONFIG_KEYS } from '../plugins/emberdoor-core/lib/emberdoor.mjs';
 import { pluginFolders } from '../plugins/emberdoor-core/lib/plugins.mjs';
+import { gateKeys, gateRules } from '../plugins/emberdoor-core/lib/playbook-gates.mjs';
 import { directory } from '../plugins/emberdoor-core/lib/departments.mjs';
 import { workflowSyntaxError } from './lib/workflow-syntax.mjs';
 import { loadModelRules, checkModelDeclaration } from './lib/model-gate.mjs';
@@ -673,6 +674,14 @@ const driftGates = [
   try {
     for (const problem of directory({ root: ROOT, pluginsDir: PLUGINS, enabled: null, source: true }).problems) err(file, problem);
   } catch (e) { err(file, e.message); }
+}
+// ROADMAP M111 (REQ-CONS-ORG-017): a gate key that nobody registered is a gate that nothing evaluates.
+for (const plugin of fs.readdirSync(PLUGINS)) {
+  const dir = path.join(PLUGINS, plugin, 'playbooks');
+  if (!fs.existsSync(dir)) continue;
+  for (const f of fs.readdirSync(dir).filter((x) => /\.ya?ml$/.test(x))) {
+    for (const key of gateKeys(fs.readFileSync(path.join(dir, f), 'utf8'))) if (!Object.hasOwn(gateRules(), key)) err(path.join(dir, f), `the gate key "${key}" is not in data/playbook-gates.json, so nothing evaluates it`);
+  }
 }
 // Issue #164: a plugin's data/config-keys.json must load, or doctor refuses it at the user's desk.
 for (const p of loadPluginConfigKeys({ pluginsDir: PLUGINS, enabled: null, reserved: KERNEL_CONFIG_KEYS }).problems) {

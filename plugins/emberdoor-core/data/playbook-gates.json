@@ -1,0 +1,20 @@
+{
+  "_comment": "What each gate key of a playbook means, and who answers it (ROADMAP M111, REQ-CONS-ORG-017). `computed`: lib/playbook-gates.mjs reads the artifacts of the wave. `attested`: a passing review.v1 of the named agent in that wave, seen being written by a hook. scripts/validate-assets.mjs refuses a playbook that uses a key that is not here. The split is our proposal, from the requirement.",
+  "schema": "playbook-gates.v1",
+  "source": "docs/research/consulting/operating-model.md, REQ-CONS-ORG-017",
+  "checkedOn": "2026-12-31",
+  "gates": {
+    "all_artifacts_valid": { "kind": "computed", "says": "every artifact of the wave is valid against the contract it names" },
+    "every_signal_has_a_disposition": { "kind": "computed", "says": "every signal of the wave was answered, turned into a finding or discarded" },
+    "requirements_have_acceptance_criteria": { "kind": "computed", "says": "every requirement of the wave has at least one acceptance criterion" },
+    "every_finding_has_a_failure_scenario": { "kind": "computed", "says": "every finding of the wave says what goes wrong" },
+    "no_critical_or_high_findings_open": { "kind": "computed", "says": "every serious finding was refuted, or its author passed the work afterwards" },
+    "only_unrefuted_findings_advance": { "kind": "computed", "says": "every finding of the wave has a verdict; the refuted ones are named, and go no further" },
+    "project_test_command_passes": { "kind": "computed", "says": "the newest receipt is of this commit, and its tests passed after the last edit" },
+    "every_threat_has_a_mitigation_and_a_test": { "kind": "attested", "by": "emberdoor-dev:security-architect", "says": "each threat has a mitigation and a test that proves it" },
+    "tests_written_before_implementation": { "kind": "attested", "by": "emberdoor-quality:test-strategist", "says": "the tests came before the code" },
+    "no_stubbed_acceptance_criteria": { "kind": "attested", "by": "emberdoor-quality:test-strategist", "says": "no acceptance criterion is met by a stub" },
+    "acceptance_criteria_verified_end_to_end": { "kind": "attested", "by": "emberdoor-quality:e2e-engineer", "says": "each acceptance criterion was exercised from end to end" },
+    "scope_is_bounded": { "kind": "attested", "by": "emberdoor-core:context-broker", "says": "what is looked at, and what is not, is written" }
+  }
+}

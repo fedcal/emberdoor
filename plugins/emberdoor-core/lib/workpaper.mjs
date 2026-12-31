@@ -103,6 +103,9 @@ function askedByWork(root, doc) {
   return reader && !doc.professionalReview.required ? { finding: `${doc.engagement} is for ${reader}, so professionalReview.required must be true` } : {};
 }
 
+/** The same as a list of problems, for the check of an artifact that is being kept. */
+export const readersProblems = (root, doc) => { const { finding, unread } = askedByWork(root, doc); return [finding, unread].filter(Boolean).map((m) => `#/engagement: ${m}`); };
+
 export function verifyWorkpaper(doc, { root, on }) {
   const findings = [];
   const unmeasured = [];

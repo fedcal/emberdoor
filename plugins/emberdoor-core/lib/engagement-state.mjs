@@ -36,6 +36,8 @@ function artifacts(bytes, unmeasured, name) {
 
 /** The folders of the blackboard whose name starts with the id and a dot. */
 export const wavesOf = (root, id, unmeasured = []) => wavesWhere(root, (name) => name.startsWith(`${id}.`), unmeasured);
+/** The wave with this name, or null. */
+export const readWave = (root, name, unmeasured = []) => wavesWhere(root, (n) => n === name, unmeasured)[0] ?? null;
 /** Every folder of the blackboard: a loose file beside them belongs to no wave. */
 export const allWaves = (root, unmeasured = []) => wavesWhere(root, () => true, unmeasured, { folders: true });
 

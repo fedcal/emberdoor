@@ -166,7 +166,7 @@ const codeOf = (r) => (r.state === 'could-not-measure' ? 2 : FAILING.includes(r.
 function checkReviews(root, doc, { json }, { out }) {
   const since = new Date();
   const rows = reviewsOf(root, doc);
-  for (const r of rows) keepResult(root, { id: doc.id, name: `review-${doc.id}-${r.id}`, code: codeOf(r), said: `${r.id} ${r.state}: ${r.about}${r.why ? `: ${r.why}` : ''}`, since });
+  for (const r of rows) keepResult(root, { name: `engagement-review-${doc.id}-${r.id}`, args: ['check', doc.id], code: codeOf(r), said: `${r.id} ${r.state}: ${r.about}${r.why ? `: ${r.why}` : ''}`, since });
   if (json) out(printJson(rows));
   else {
     rows.forEach((r) => out(line(`${r.id}  ${r.state}  ${r.about}${r.waiver ? `: ${r.waiver.by}, until ${r.waiver.expires}: ${r.waiver.reason}` : r.why && r.state !== 'satisfied' ? `: ${r.why}` : ''}${FAILING.includes(r.state) ? ` (${r.disposition === 'gate' ? 'stops the closing' : 'said at the closing'})` : ''}`)));
@@ -178,7 +178,7 @@ function checkReviews(root, doc, { json }, { out }) {
 function check(root, opt, ctx) {
   const since = new Date();
   const [id] = opt.rest;
-  const keepIt = (code, said) => { if (ENGAGEMENT_ID.test(id ?? '')) keepResult(root, { id, name: `acceptance-${id}`, code, said, since }); };
+  const keepIt = (code, said) => { if (ENGAGEMENT_ID.test(id ?? '')) keepResult(root, { name: `engagement-acceptance-${id}`, args: ['check', id], code, said, since }); };
   let doc;
   let found;
   try {
