@@ -4,6 +4,7 @@ import path from 'node:path';
 
 import { parseCsv } from './csv.mjs';
 import { startedDirectly } from './entry.mjs';
+import { stateBase } from './state-folders.mjs';
 import { createReport, defect, isDay, parseArgs, print, program, readConfig, today, unmeasured } from './report.mjs';
 
 export const isText = (v) => typeof v === 'string' && v.trim() !== '';
@@ -61,3 +62,18 @@ export function check(moduleUrl, { title, notCovered, values = [], flags = [] },
 }
 
 export { isDay };
+
+/** true, false or 'unknown': one fact of .emberdoor/compliance/profile.json. */
+export function profileFact(root, fact) {
+  let profile;
+  try { profile = JSON.parse(fs.readFileSync(path.join(stateBase(root), 'compliance', 'profile.json'), 'utf8')); } catch { return 'unknown'; }
+  const [family, name] = fact.split('.');
+  const v = profile?.[fact] ?? profile?.[family]?.[name];
+  return typeof v === 'boolean' ? v : 'unknown';
+}
+
+/** Every .html file under a folder, as paths relative to it with "/". */
+export function pages(dir) {
+  const walk = (d) => fs.readdirSync(d, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? walk(path.join(d, e.name)) : [path.join(d, e.name)]));
+  return walk(dir).filter((f) => /\.html?$/i.test(f)).map((f) => path.relative(dir, f).split(path.sep).join('/')).sort();
+}
