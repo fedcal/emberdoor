@@ -30,13 +30,18 @@ async function placeOn(given, folder, provider) {
   return (await placesIn(given, folder))[provider];
 }
 
-/** What is not over: `{ writeId, id, key, title, provider, account, at, outcome, calls }`, only of the tasks of the project that is open. */
-async function unfinished({ store, history }, writes) {
+/** The task of a write, as the project that is open has it, or null. The list of the writes is one for all the projects. */
+const recordOf = async ({ store, history }, task) => (task?.startsWith('local:') ? store.read(await idNow(history, task)).catch(() => null) : null);
+
+/**
+ * What is not over: `{ writeId, id, key, title, provider, account, at, outcome, calls }`, only of the tasks of the project that is open. One
+ * that is all done is here only while its task has no place under its number: after that nothing of it is left to say.
+ */
+async function unfinished(services, writes) {
   const found = [];
   for (const { task, ...write } of writes) {
-    if (!task?.startsWith('local:')) continue;
-    const record = await store.read(await idNow(history, task)).catch(() => null);
-    if (record) found.push({ ...write, id: record.id, key: record.key, title: record.fields.title.read, provider: sourceAt(write.place).provider });
+    const record = await recordOf(services, task);
+    if (record && (write.outcome !== 'done' || isOnlyHere(record))) found.push({ ...write, id: record.id, key: record.key, title: record.fields.title.read, provider: sourceAt(write.place).provider });
   }
   return found;
 }
@@ -64,9 +69,16 @@ async function wholeOf({ tasks }, { id, split, typed = '' }, isThere) {
   return { task, parts: partsOf(split, conditions) };
 }
 
+const fresh = (records, of = null) => ({ records, of, isSaved: false, isOut: false });
+/** The page can still be about a task that has just taken its number: it is told which one. */
+async function movedOn(road, id) {
+  const made = id.startsWith('local:') ? await road.already(id, road.withGuard()) : null;
+  if (!made) throw new CommandError('unexpected');
+  return { state: 'no', reason: 'not-allowed', detail: 'made-already', ...made };
+}
+
 function preparing(given, road, draw) {
   const { project, tasks } = given;
-  const fresh = (records, of = null) => ({ records, of, isSaved: false, isOut: false });
   const recordsFor = async (folder, parts) => {
     const keys = await freeKeys(folder, tasks.store, { count: parts.length, draw });
     project.need();
@@ -83,8 +95,10 @@ function preparing(given, road, draw) {
         const record = localTask(key, { ...request.draft, kind: null });
         return road.prepare(folder, record, fresh([record]), choice);
       }
-      const record = await tasks.store.read(String(request.id));
-      if (!record || !isOnlyHere(record)) throw new CommandError('unexpected');
+      const id = String(request.id);
+      const record = await tasks.store.read(id);
+      if (!record) return movedOn(road, id);
+      if (!isOnlyHere(record)) throw new CommandError('unexpected');
       return road.prepare(folder, record, { ...fresh([]), isSaved: true, isOut: true }, choice);
     },
     /** All the parts are read and shown together; each is sent with a yes of its own. */
@@ -122,14 +136,29 @@ async function lookedAt({ tasks }, folder, id) {
   return { task, papers: isThere ? papers : null };
 }
 
-/** The writes that are not over, and the three things that a person can do with one. Each names it by its `writeId`. */
-function finishing({ tasks: { store, history, writes } = {} }, road) {
+/** The write of a new task that a request names. */
+function finding({ store, history, writes }) {
   async function find(writeId) {
     const open = await writes.open();
     const one = open.state === 'ok' ? open.writes.find((write) => write.writeId === writeId && write.kind === 'create') : null;
     if (!one) throw new CommandError('unexpected');
     return one;
   }
+  /**
+   * The same, only when the open project has its task: for what sends, and for what says which number the task has, because only the
+   * tasks of the open project are compared then. A write of another one can hold a task here, so it can be looked at and let go from here.
+   */
+  async function findOwn(writeId) {
+    const one = await find(writeId);
+    if (!await recordOf({ store, history }, one.task)) throw new CommandError('unexpected');
+    return one;
+  }
+  return { find, findOwn };
+}
+
+/** The writes that are not over, and the three things that a person can do with one. Each names it by its `writeId`. */
+function finishing({ tasks: { store, history, writes } = {} }, road) {
+  const { find, findOwn } = finding({ store, history, writes });
   return {
     async all() {
       const answer = await writes.open();
@@ -142,7 +171,7 @@ function finishing({ tasks: { store, history, writes } = {} }, road) {
     },
     /** What is left of one that stopped half way, shown again. The task has its number already. */
     async resume(folder, writeId) {
-      const { task, place } = await find(writeId);
+      const { task, place } = await findOwn(writeId);
       const answer = await writes.resume(writeId);
       if (answer.state !== 'ready') return answer;
       road.previews.set(answer.preview.id, { folder, group: { records: [], of: null, isSaved: true, isOut: true }, id: task, place });
@@ -158,7 +187,7 @@ function finishing({ tasks: { store, history, writes } = {} }, road) {
     },
     /** The person points at one that looks the same. `said` and `ended` are the only answers after which the task may have a number. */
     async itIsThis(writeId, number) {
-      const { task, place } = await find(writeId);
+      const { task, place } = await findOwn(writeId);
       const guarded = road.withGuard();
       const { answer, result } = await writes.itIsThis(writeId, number);
       const known = ['said', 'ended'].includes(answer) ? await after(task, place, result, guarded) : { placed: null };
@@ -170,6 +199,20 @@ function finishing({ tasks: { store, history, writes } = {} }, road) {
   };
 }
 
+/**
+ * A refusal that names a write to look at first, with `elsewhere`: the folder of the project that has its task, when the open one does not.
+ * It can be decided only there. Without one that is known the answer stays as it was: this only tells. What another project can hold here is
+ * a new task without a number, so the one of that write is still under its key of this computer.
+ */
+async function withFolder({ tasks: { store, writes } }, folder, answer) {
+  if (!answer.writeId) return answer;
+  try {
+    const { task } = (await writes.open()).writes.find(({ writeId }) => writeId === answer.writeId);
+    const having = (await store.folders()).filter(({ tasks }) => tasks.some(({ id }) => id === task)).map((one) => one.folder);
+    return having.length === 0 || having.includes(folder) ? answer : { ...answer, elsewhere: having[0] };
+  } catch { return answer; }
+}
+
 /** `places`, `platforms` and `draw` are for the tests. */
 export function commands(given, { places = createGithubPlaces(given), platforms = { github: createGithubRead(given), jira: createJiraProgram(given) }, draw } = {}) {
   const { project, openListed } = given;
@@ -177,12 +220,13 @@ export function commands(given, { places = createGithubPlaces(given), platforms 
   const prepare = preparing(given, road, draw);
   const finish = finishing(given, road);
   const here = (act) => async (request) => act(project.seen(request), request);
+  const told = (act) => async (folder, request) => withFolder(given, folder, await act(request));
   return {
     'taskCreate.ways': limited(here((folder) => waysOf(given, folder, { places, jira: platforms.jira })), SELDOM),
     'taskCreate.task': here((folder, { id }) => lookedAt(given, folder, id)),
     'taskCreate.open': here(() => finish.all()),
-    'taskCreate.prepare': limited(prepare.one, SELDOM),
-    'taskCreate.prepareParts': limited(prepare.parts, SELDOM),
+    'taskCreate.prepare': limited(here(told(prepare.one)), SELDOM),
+    'taskCreate.prepareParts': limited(here(told(prepare.parts)), SELDOM),
     'taskCreate.keepParts': project.changing(limited(prepare.partsHere, SELDOM)),
     'taskCreate.send': project.changing(here((folder, { previewId }) => road.send(folder, previewId))),
     'taskCreate.resume': here((folder, { writeId }) => finish.resume(folder, writeId)),

@@ -845,8 +845,27 @@ Rules that W1 proves once, for everybody:
 
 - `done` needs a `readBack` equal to `after`. The only other `done` is that of `itIsThis`, which has `saidBy` and no `readBack`; no adapter can answer it. The outcome of the whole is `unknown` or `partly` if one call is.
 - After `unknown` nothing is sent for that task, nor for that thing on the platform, until `look` has found out or the person has let it go. The rest of the app goes on writing (changed on 2026-12-25: before, it stopped everything). A new task that is unknown has no name on the platform yet, so it also stops every other new task in the same place, unless both say their own local task and have different titles. When the list of the open writes cannot be read, nothing at all is sent. Resuming sends only the calls that are `not-sent`, or that `look` found not done.
+- **A task of this computer is made once** (agreed on 2026-12-25). As soon as one `create` for a `local:` task has a `made` in its first call, by the history of the task or by the list of the open writes, every other `create` for that task is refused, in every place and on every platform. It is asked at the preview, before the dialog and before each call.
+  The answer is `not-allowed` with one of two details:
+  - `made-already`: it has a number. The page shows that number and offers no second write.
+  - `made-not-known`: the history of the task could not be read, so it may have one. Nothing is sent. The person looks on the platform, and can write the task anew.
+  `resume` of the write that made it goes on, because its calls that are done count. An `unknown` write that never had a number and was let go does not count: the person has said that they looked.
+- **A new task on GitHub that is not as it was sent is `unknown`, and keeps its number.** The reason is `changed`, and the detail names what is different: `text-differs`, `kind-differs`, `person-differs`, or `several-differ` for more than one. When the title is another one it stays `read-back-differs`. The page says that the task was made, with its number.
 - **`because` is the name of a rule, and never a yes** (D7). The names are the four of `automatic` in `task-rules.v1`. Only `taking` lets something go, for `assignee` and `state` (REQ-DESK-195): what the other three are about is not decided. Any other name, or another kind, is refused with `no-rule`, and what only a person does with `never-by-rule`.
   When it is sent, the service `automatic` fetches the rules from the main branch and says whether it goes without the dialog. Then `by` is `rule`. In every other case the dialog asks as for a press, and `by` is `press`. The rest of the path is the same: the second reading, one call once, the reading back and the history.
+- **A rule moves a card only from what was read for that change** (agreed on 2026-12-25). The parts of the service, all in `desktop/src`:
+
+```ts
+/** computer/tasks/main-branch-file.mjs. Every name out of one fetch and one commit. `read(project, name)` stays as it was: its tracker.json may be an older copy. */
+latest(project: string, names: ('tasks.json' | 'tracker.json')[]): Promise<Record<string, Found>>;
+/** core/tasks/automatic.mjs, pure. `maps` is the answer of mapsOf. `people` are the ids of who has the task now, null when that is not known. */
+howOf(given: { rules, kept, change: Change, task: string, account: string, maps, people: string[] | null }): 'alone' | 'first' | 'ask';
+/** services/tasks/automatic.mjs. `githubRead` took the place of `delivery`: the delivery file of this computer never decides here. */
+createAutomatic(given: { dataStore, project, mainBranchFile, githubRead, tasks: { writes }, now? });
+```
+
+  A `state` goes by itself only out of a state that `tracker.json` matches to "to do" and to no other step, only to the one of the step, only when its `provider` is the platform of the task, and only when the person has the task and nobody else does. A card without a state asks. On Jira every change asks. What is not known asks.
+- **Whoever sends the `state` of a taken task reads who has it once more right after**, by a rule and by a press, because the write of a state does not look at it. When they are others, or it could not be read, the page says so and does not say that the task is the person's. Nothing is undone. `taskTake.take` answers it in `holders`: the names, or null for not read, and absent when nothing changed.
 - `account` of the reading before the dialog, of the reading after it, and of the platform's answer are one, or the write is not `done`.
 - `not-sent` needs a proof: nothing left the computer, or nothing arrived. Everything else is `unknown`, and an `unknown` write is never sent again by itself. An adapter that ended without an answer is `unknown`.
 - **A `look` on GitHub says `not-sent` only of a value for which GitHub shows when it was last touched**: a state, people, a title, a text, labels, a status. A comment, a new task, a branch, a commit and a place in a Project may have been there and be gone again, so a look finds them or answers `unknown`. For a comment and a new task W1 holds this for every platform: a `not-sent` of a look becomes `unknown`, `not-seen`.
@@ -862,6 +881,7 @@ Rules that W1 proves once, for everybody:
 - The **task** is the `task` of the preview. The **item** is `place` and `target`. For `merge` the branch that receives it (`with.base`) and the one that it comes from (`with.source`) are items too, also when no task was said, for `start-deployment` and `answer-deployment` the environment, for `move-main` the main branch: several tasks share these, and a second write would start from a state that nobody knows. Two writes for one item are never under way together either, also when they are for two tasks.
 - A `create` has no item yet, so it holds every `create` in that `place`: a second one could be the same task twice, and nobody could tell. Only two that each name their own local task, and that have different titles, can go side by side. Letter case and spaces around a title make no difference.
 - What is held is refused by `prepare`, and again by `send` and `resume`, with the detail `one-is-unknown`, and the page names the write that has to be looked at. Reading is never held.
+  That write can be of another project, because the list is one for all of them. `taskCreate.prepare` and `.prepareParts` then add `elsewhere`, the folder of the project that has its task, and the page says to open it. Without `elsewhere` the open project has the task too, or no folder is known to have it. From another project a person can `look` and `letGo`; `resume` and `itIsThis` are refused there.
 - It ends with `look` or with `letGo`. No time ends it. An attempt that lies more than five minutes in the future was saved with a wrong clock: its time is not known. Then no look says `not-sent`, whichever the platform, the detail is `time-not-known`, and `letGo` does not wait for that day: the dialog says it.
 - While a program with the number of the one that sent is there, `letGo` answers `still-running` until this run of the app is an hour old by a clock that nobody can set, whatever the saved date says, and after that its dialog says that the program is there.
 - **One case still stops everything:** the list of the open writes cannot be read. Then nobody knows which tasks and items are held (`list-not-read`).
@@ -917,7 +937,7 @@ type SentAt = null | { first: string, last: string };
 interface TaskEngine {
   /** Without starting a model. Each piece: 'ok' | 'missing' | 'too-old' | 'not-known'. */
   check(project: string): Promise<{ program: Piece, signedIn: Piece, plugins: Piece, version: string | null }>;
-  /** One phase of one task. The caller has already checked the approval. Asks the person before the first run in a project. */
+  /** One phase of one task. The caller has already checked the approval. Asks the person each time (3.8). */
   start(order: PhaseOrder): Promise<{ state: 'started', runId: string } | { state: 'no', reason: EngineReason }>;
   /** What a question is about. Null as soon as the person has answered, when it is closed or its run is over, and for an id nobody asked. */
   question(questionId: string): Promise<Question | null>;
@@ -933,7 +953,7 @@ interface TaskEngine {
   /** The events of every run, and `holds-changed`, which is of no run. */
   subscribe(listener: (event: EngineEvent | HoldsChanged) => void): () => void;
 }
-type EngineReason = 'switched-off' | 'program-missing' | 'too-old' | 'signed-out' | 'plugins-missing' | 'mode' | 'not-approved' | 'running' | 'may-still-run' | 'declined' | 'failed';
+type EngineReason = 'switched-off' | 'program-missing' | 'too-old' | 'signed-out' | 'plugins-missing' | 'mode' | 'not-approved' | 'running' | 'may-still-run' | 'declined' | 'no-limit' | 'wrong-folder' | 'unknown-run' | 'changed' | 'failed';
 /** Null only for what an earlier start of the app has left and could not be read (3.9). `runId` is never null: then the port gives a name. */
 type Hold = { folder: string | null, taskId: string | null, phase: string | null, runId: string, since: string | null, state: 'running' | 'may-still-run' };
 
@@ -997,12 +1017,12 @@ interface EngineLooks {
   "properties": {
     "taskId": { "type": "string" },
     "phase": { "enum": ["draft", "analysis", "analysis-changes", "tests", "code", "documents", "checks", "changes", "prepare-release"] },
-    "folder": { "type": "string", "description": "The worktree of the task, made by the app, as its real path. Never the folder where the person works" },
+    "folder": { "type": "string", "description": "The worktree of the task, made by the app, as its real path, on a branch that carries the key of the task. Never the folder where the person works: anything else is refused as wrong-folder. Only a draft may be in a worktree without a branch" },
     "team": { "type": "array", "items": { "type": "string" }, "description": "Names of agents of the plugins" },
     "materials": { "type": "array", "items": { "type": "object", "additionalProperties": false, "required": ["what", "outside"], "properties": { "what": { "type": "string" }, "outside": { "type": "boolean", "description": "true: written by somebody else. The adapter marks it as data" } } } },
     "approval": { "type": ["string", "null"], "description": "Path of the approval.v1 that allows it. null only for draft, analysis and analysis-changes" },
-    "resume": { "type": ["string", "null"] },
-    "limitUsd": { "type": ["number", "null"], "minimum": 0.01 },
+    "resume": { "type": ["string", "null"], "description": "The first run of the conversation to go on with. It has to be one that was started here for this task and folder: anything else is refused as unknown-run" },
+    "limitUsd": { "type": ["number", "null"], "minimum": 0.01, "description": "Without it, or with null, the start is refused as no-limit" },
     "depth": { "enum": ["short", "full", "deep", null], "description": "Only for analysis and analysis-changes: how deep, in the words of K2. null or absent: nobody chose, and the skill takes full" }
   }
 }
@@ -1040,7 +1060,7 @@ interface EngineLooks {
   "materials": [{ "what": "docs/tasks/PRE-70/analisi.md", "outside": false }, { "what": "text of the task", "outside": true }],
   "approval": "docs/tasks/PRE-70/approvals/1.json",
   "resume": null,
-  "limitUsd": null
+  "limitUsd": 5
 }
 ```
 
@@ -1229,7 +1249,9 @@ The limits are the port's, and each has one timer that ends with the call:
 | `stop` | 10 s | `not-known`. A second stop can be asked for |
 
 - The adapter **always** says `run-ended` when its process is gone, however it went, and ends by force what does not leave.
-- The person's yes for the first run in a project is asked by `main/engine.mjs` before the port is called, and a no is `declined`. So the approval is looked at after the dialog, however long that was open.
+- **Every start asks the person** (`services/engine/start.mjs`), before the port is called: there is no lasting yes for a project. The dialog names the task, the phase, the folder, the version of the analysis, the account and the limit, and says in one line when the project has Emberdoor's gates off or no settings of it; the tools that the project lets through without a check (`connectors.toolClasses`) are named. The yes is spent by that one start. A no is `declined`. In full, what the project brings and what still reaches the agents is said the first time in a project only.
+- Before the dialog the folder, the approval and `resume` are looked at, so nobody is asked about a start that cannot be. After the yes the folder, the gates and the version of the analysis are looked at again: when one is another, the start is `changed`. The port looks at the approval once more, however long the dialog was open.
+- The first message of the program has to name the version that was checked. Another one gets no work, and the start is `changed` too. When the check could not say the version, that is not looked at.
 - What a program says before its `start` has answered is held, 200 news at most; what is beyond leaves its number out, except `run-ended`, which is always kept and told last. A program asks nothing before that moment. What comes after a refused or a late start is dropped, but a `run-ended` is read first, also one that was held: it says that the program is gone.
 
 ### 3.9 One program in a folder
@@ -1294,11 +1316,12 @@ interface EngineSide {
     of(taskId: string): { phase: string, waiting: number } | null;   // `run` of TaskFacts: all that core/tasks ever gets
     watch(listener: (taskId: string) => void): () => void;           // something changed for this task: ask again
     seats(listener: (news: SeatTaken | SeatFreed) => void): () => void;   // `seat-taken` and `seat-freed` (3.2)
+    homeOf(folder: string): Promise<string>;   // the main checkout of a worktree: the project that a run in it belongs to. It fails when git cannot say
   };
 }
 ```
 
-- `no-engine.mjs` answers when the engine is switched off: `start` with `switched-off`, `check` with `not-known` for each piece, `question` and `of` with null, `answer` with `too-late`, `tell` and `stop` with `over`, `holds` with an empty list, `release` with `free`; `seats` never tells anything. It imports nothing; a test compares its parts and its reason with those of the port.
+- `no-engine.mjs` answers when the engine is switched off: `start` with `switched-off`, `check` with `not-known` for each piece, `question` and `of` with null, `answer` with `too-late`, `tell` and `stop` with `over`, `holds` with an empty list, `release` with `free`; `seats` never tells anything, and `homeOf` gives back the folder. It imports nothing; a test compares its parts and its reason with those of the port.
 - `desktop/src/main/wiring.mjs` takes one or the other, by the switch, and hands it to the parts. It loads `main/engine.mjs`, `services/tasks/index.mjs` and the adapters of `computer/tasks/index.mjs` by a name made while the app runs, as `commands.mjs` loads the `computer.mjs` of a part, and only when their switch is on. No other file does this.
 - The services of the tasks are made first and given `of`; the engine is made after them, because it needs their approvals.
 - **Code that only the engine uses is named `engine`,** also when it is about a task: `core/engine/`, `computer/engine/`, `services/engine/`. It may import `core/tasks/`, and it leaves the package with the engine.
@@ -1381,7 +1404,7 @@ Its exit code is 0 when the task was read, also when nothing is kept of it yet, 
 
 - **For the end of a phase** the last valid handoff that names the run counts. With none, `missing`. When a newer file than it, or any new file when there is none, cannot be read at all, nobody can say whose it is: `delivered` fails, and row 11 of 3.5 follows.
 - `handoff.file` of the event is the `file` of the trace, letter by letter: C10 finds the open document by it. A test writes one with the real server and reads it with both readers.
-- The event `handoff` is told by C3 for each new file that names this run, after the program has read it, and for each new one that is not valid, with `valid: false`. A figure carries a document only when it is `true`.
+- The event `handoff` is told by C3 for each new file that names this run, after the program has read it, and for each new one that is not valid, with `valid: false`. A figure carries a document only when it is `true`. Its `worker` is the one whose call of `blackboard_write` was answered with the name of that file, never `producedBy`, which an agent writes. When nobody can tell who, the event names no worker, and then no desk of that run is said to have delivered nothing.
 - **Limit:** these files are a record, not a proof against the agent. An agent that can run commands can read the variable and write in the folder by hand. That is why the approval, the branch and the artifacts are looked at by the app itself, and why no file here opens a next phase.
 
 **Who builds it.** K4: the field `run` with its hash, the option `run` of `writeHandoff`, the check of the task, the second state folder. K5: everything else in the plugin. C3: the variable, the refusal of a project that sets it, `resultsNow`, `delivered` and the event.

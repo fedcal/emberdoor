@@ -228,7 +228,7 @@ test('when the program is gone nobody is at work and nobody has finished', async
 
 test('a document has passed only when its file is valid, and the end of a worker passes nothing', async () => {
   const it = await started({ run: ANALYSIS });
-  await it.clock.advance(29_600);
+  await it.clock.advance(31_600);
   assert.deepEqual([it.person('t-1').status, it.now().handoffs], ['completed', []]);
   await it.clock.advance(LONG);
   assert.deepEqual(it.now().handoffs.map(({ file, valid, worker }) => [file, valid, worker]), [[HANDOFF, true, 't-1']]);
@@ -277,6 +277,7 @@ test('a phase starts only with an approval that holds, once for a task, and each
   assert.deepEqual(await Promise.all([it.engine.start(ORDER), it.engine.start(ORDER)]), [{ state: 'started', runId: 'r-1' }, no('running')]);
   await it.clock.advance(1_000);
   assert.deepEqual(await it.engine.start(ORDER), { state: 'started', runId: 'r-2' }, 'when it is over the next can start');
+  for (const none of [null, undefined]) assert.deepEqual(await createStandIn({ run: NO_GATES }).engine.start({ ...ORDER, limitUsd: none }), no('no-limit'));
   for (const wrong of [null, {}, { ...ORDER, phase: 'deploy' }, { ...ORDER, folder: 'orders' }, { ...ORDER, team: ['--model x'] }, { ...ORDER, limitUsd: 0 }, { ...ORDER, extra: 1 }, { ...ORDER, resume: '--print' }, { ...ORDER, materials: [{ what: 'x' }] }, { ...ORDER, approval: '/etc/passwd' }]) assert.deepEqual(await createStandIn().engine.start(wrong), no('failed'), JSON.stringify(wrong));
 });
 

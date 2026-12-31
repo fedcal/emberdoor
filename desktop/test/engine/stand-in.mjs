@@ -26,7 +26,7 @@ export async function agree(engine, id, yes) {
 export const ORDER = Object.freeze({
   taskId: 'jira:example.atlassian.net/PRE#PRE-70', phase: 'code', folder: '/Users/example/work/orders-pre-70', team: TEAM,
   materials: [{ what: 'docs/tasks/PRE-70/analisi.md', outside: false }, { what: 'text of the task', outside: true }],
-  approval: 'docs/tasks/PRE-70/approvals/1.json', resume: null, limitUsd: null,
+  approval: 'docs/tasks/PRE-70/approvals/1.json', resume: null, limitUsd: 2,
 });
 const READY = Object.freeze({ program: 'ok', signedIn: 'ok', plugins: 'ok', version: '2.1.358' });
 

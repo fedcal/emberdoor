@@ -1,8 +1,7 @@
 /** One set of tests for every `DataStore`, and for what is built on it. A new store is one more line in STORES. */
 import { after, describe, test } from 'node:test';
 import assert from 'node:assert/strict';
-import { createHash } from 'node:crypto';
-import { mkdir, mkdtemp, readdir, readFile, rename, rm, stat, unlink, writeFile } from 'node:fs/promises';
+import { mkdtemp, readdir, readFile, rename, rm, stat, writeFile } from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
 import { createJsonStore } from '../../src/computer/json-store.mjs';
@@ -10,6 +9,7 @@ import { defaultPreferences } from '../../src/core/preferences.mjs';
 import { createLog } from '../../src/services/log.mjs';
 import { createRecords, losesFrom, NewerFormat } from '../../src/services/records.mjs';
 import { createSettings } from '../../src/services/settings.mjs';
+import { createFilesIn } from '../files-store.mjs';
 import { createMemoryStore } from '../memory-store.mjs';
 
 const root = await mkdtemp(path.join(os.tmpdir(), 'emberdoor-store-'));
@@ -18,15 +18,7 @@ let made = 0;
 
 function createFiles() {
   made += 1;
-  const directory = path.join(root, String(made));
-  const fileOf = (collection, id) => (id === undefined ? path.join(directory, `${collection}.json`) : path.join(directory, collection, `${createHash('sha256').update(id).digest('hex').slice(0, 32)}.json`));
-  return {
-    directory, store: createJsonStore(directory),
-    async plant(collection, id, text) { await mkdir(path.dirname(fileOf(collection, id)), { recursive: true }); await writeFile(fileOf(collection, id), text); },
-    lose: (collection, id) => unlink(fileOf(collection, id)),
-    raw: (collection, id) => readFile(fileOf(collection, id), 'utf8').catch(() => null),
-    aside: async () => Promise.all((await readdir(directory, { recursive: true })).filter((name) => name.endsWith('.kept')).map((name) => readFile(path.join(directory, name), 'utf8'))),
-  };
+  return createFilesIn(path.join(root, String(made)));
 }
 
 const STORES = { 'files': createFiles, 'memory': createMemoryStore };

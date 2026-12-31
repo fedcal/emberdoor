@@ -4,6 +4,7 @@ For every slice that changes something on GitHub or Jira. This is slice W1 of [t
 [interface 2.2](../../../docs/requirements/app-tasks-interfaces.md). The service is `tasks.writes`, and no other file calls an adapter that writes.
 
 `prepare` reads and says what would change. `send` asks the person in a dialog, reads again, sends each call once and reads it back.
+The dialog is left out only for a change that names a rule in `because`, and only when the group and the person agreed to that rule: [automatic.md](automatic.md).
 
 | Outcome of a call | What is proven |
 |---|---|
@@ -28,6 +29,10 @@ A call is saved as `unknown` before its program starts. So a crash, a full disk 
 | every other new task in that place, unless both are of a local task of their own and have different titles | `create`, until it has a number. Then that number |
 
 A change that does not say these is refused with `bad-change`. A held one is refused with `one-is-unknown`, and `prepare` and `resume` say in `writeId` which write has to be looked at.
+**A task of this computer is made once.** When a `create` of it was given a number, by the history of the task or by the open list, every other one is refused with `made-already`, in whichever place and also when all of that write is over. When the history cannot be read it is refused with `made-not-known`. It is looked at for the preview, before the question and right before the call. The rest of the write that made it can go on.
+
+**The limit of that.** It is known only from the files of this computer. When the history of the task was deleted with all that lay beside it, or replaced by an older one that is whole, or when all the data of the app was put back from a copy made before the sending, nothing here can tell that the task was made. If the task is still listed under its key of this computer, the app lets it be made again, after the dialog. So after putting data back, look on the platform before sending a task that is only here.
+
 Two writes that hold the same thing are never under way together. **When the list of the open writes cannot be read, nothing at all is sent**, because nobody knows what is held.
 
 There are three ways out, and no time ends it:
@@ -38,14 +43,14 @@ There are three ways out, and no time ends it:
    **Without the number nothing is recognised by its words**: those that look the same are in `candidates`, for the person to look at, and the write stays `unknown`. The numbers
    that other open writes, or earlier ones of the same task, have made are left out. One made for another task, and finished, may be among them.
 2. `itIsThis(writeId, candidate)`: the person says that one of the `candidates` is what was sent. The app looks again first, so only one that the platform shows at that moment can be chosen, and
-   then asks in a dialog. One that another task of this computer has is refused (`taken`), and so is one of which that cannot be read (`taken-not-known`). An imported task that is only a copy of it is no obstacle. The call becomes `done` with `saidBy: 'person'` and
+   then asks in a dialog. One that another task of this computer has is refused (`taken`), and so is one of which that cannot be read (`taken-not-known`). An imported task that is only a copy of it is no obstacle. Only the tasks of the open project are compared, so whoever calls it first makes sure that the write is of that project. The call becomes `done` with `saidBy: 'person'` and
    without `readBack`: **said, and not proven**, on the page and in the history. Nothing is sent, and what is left of the write can go on. The app never chooses by itself, also when there is only one.
 3. `letGo(writeId)`: the person looked on the platform and says so in a dialog. After that the app can write the same thing a second time.
 
 A clock that was ahead does not lock a person out. When the attempt lies more than five minutes in the future, nobody knows when it began: a look answers `time-not-known`, and a person can let go
 at once when no program is there any more, with a line in the dialog that says why. Nothing is sent by that.
 
-A line of the history that cannot be read stays in the file. `history.read` says `damaged` and gives the others, and a look says `historyNotRead`: draw it with `task.write.history-not-read`.
+A line of the history that cannot be read stays in the file. When it is the whole file, or the file is gone and only an older copy lies beside it, an empty line stays in its place, so adding to it never makes it look whole. `history.read` says `damaged` and gives the others, and a look says `historyNotRead`: draw it with `task.write.history-not-read`.
 
 While a program from before a restart is there, `look` and `letGo` answer `still-running`: it may be ours and still sending. When this run of the app is an hour old, its number may be of
 another program: a look still says the same, and a person can let go, in a dialog that says that the program is there. The saved date is not looked at, because the clock can have moved.

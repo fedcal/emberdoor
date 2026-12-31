@@ -17,11 +17,14 @@ const ANALYST_AGAIN = worker('t-1', 'emberdoor-pmo:requirements-analyst', null, 
 /** Who may have a name in these runs: the team of the order. */
 export const TEAM = Object.freeze([ANALYST.agent, ARCHITECT.agent, TESTER.agent, ...Array.from({ length: 7 }, (_, i) => `emberdoor-dev:trade-${i + 1}`)]);
 
-const who = ({ id, run }) => ({ worker: { id, run } });
+/** Each piece of news says who the worker is in full, as the adapter for Claude Code does (claude-handoffs.checks.mjs). */
+const who = (one) => ({ worker: one });
 const start = (one, after = 1_000) => step(after, 'worker-started', { worker: one });
 const uses = (one, tool, after = 2_000) => step(after, 'worker-busy', { ...who(one), tool });
 const ends = (one, status, after = 3_000) => step(after, 'worker-ended', { ...who(one), status });
-export const HANDOFF = '.emberdoor/blackboard/PRE-70/requirements-analyst.json';
+export const HANDOFF = '.emberdoor/blackboard/tasks/PRE-70/0001.json';
+/** The tool of the plugin with which a document is delivered. */
+export const WRITES = 'mcp__plugin_emberdoor-core_emberdoor__blackboard_write';
 const RESULT = step(500, 'phase-ended', { status: 'completed' });
 const FINISHED = step(100, 'run-ended', { ended: 'finished' });
 
@@ -30,7 +33,7 @@ export const ANALYSIS = Object.freeze([
   step(500, 'ready'),
   start(ANALYST), uses(ANALYST, 'Read'), uses(ANALYST, 'Grep'),
   step(1_000, 'waiting-for-service'),
-  uses(ANALYST, 'Write', 20_000), ends(ANALYST, 'completed'),
+  uses(ANALYST, 'Write', 20_000), uses(ANALYST, WRITES), ends(ANALYST, 'completed'),
   step(200, 'handoff', { ...who(ANALYST), handoff: { file: HANDOFF, valid: true } }),
   start(ARCHITECT), uses(ARCHITECT, 'mcp__plugin_emberdoor-core_emberdoor__memory_search'), ends(ARCHITECT, 'completed'),
   RESULT, FINISHED,
@@ -78,7 +81,7 @@ export const UNTIDY = Object.freeze([
   uses(ANALYST, 'Read'), uses(TESTER, 'Grep', 100),
   asks(ANALYST, 'q-1', PERMISSION, 500), meanwhile(uses(TESTER, 'Read')), meanwhile(asks(ARCHITECT, 'q-2', PERMISSION, 500)), meanwhile(uses(TESTER, 'Grep')),
   uses(ARCHITECT, 'Bash'), ends(ANALYST, 'completed'), RESULT,
-  ends(TESTER, 'completed'), ends(TESTER, 'completed', 5), start(ANALYST_AGAIN), ends(ANALYST, 'completed', 5), uses(ANALYST_AGAIN, 'Edit'), RESULT,
+  ends(TESTER, 'completed'), ends(TESTER, 'completed', 5), start(ANALYST_AGAIN), ends(ANALYST, 'completed', 5), uses(ANALYST_AGAIN, 'Edit'), uses(ANALYST_AGAIN, WRITES, 100), RESULT,
   ends(ARCHITECT, 'completed'), ends(ANALYST_AGAIN, 'completed'),
   step(200, 'handoff', { ...who(ANALYST_AGAIN), handoff: { file: HANDOFF, valid: true } }), RESULT, FINISHED,
 ]);

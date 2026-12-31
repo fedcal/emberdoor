@@ -44,7 +44,7 @@ test('it is shown, asked for each thing, sent once each, and the copy here has w
   const view = await run('read');
   assert.deepEqual([view.state, view.account, view.rows], ['ready', 'Mia', [{ what: 'assignees', before: '', after: 'Mia' }, { what: 'state', before: 'To Do', after: 'In Progress' }]]);
   assert.equal(it.site.writes(), 0);
-  assert.deepEqual(await run('take'), { outcome: 'done', done: ['assignee', 'state'] });
+  assert.deepEqual(await run('take'), { outcome: 'done', done: ['assignee', 'state'], alone: [] });
   assert.deepEqual([it.said.dialogs.length, it.site.writes(), it.site.jira.assignee, it.site.jira.status], [2, 2, ME, 'In Progress']);
   const { fields } = await it.store.read(JIRA_TASK);
   assert.deepEqual([fields.assignees.read, fields.state.read], [[ME], 'In Progress']);

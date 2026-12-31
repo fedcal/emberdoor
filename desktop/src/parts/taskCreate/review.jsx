@@ -3,7 +3,7 @@ import { shownKey } from '../../core/tasks/create.mjs';
 import { visibleText } from '../../core/tasks/suspect-text.mjs';
 import { Button, Facts, Message, Panel, Panels, Row, Section, Words } from '../../ui/kit.jsx';
 import { WriteReview } from '../../ui/task-pieces.jsx';
-import { isOut, pendingIn } from './flow.mjs';
+import { isOut, numberIn, pendingIn } from './flow.mjs';
 import { useSay } from './say.jsx';
 
 /** The call that makes a task is `issue` on GitHub and `create` on Jira. */
@@ -41,7 +41,7 @@ export function Review({ view: { items, task, mode } }) {
           {calls > 1 && <Message tone="info">{t('taskCreate.review.calls', { count: calls })}</Message>}
         </Section>
         {mode === 'split' && <Section id="whole" title={t('taskCreate.whole')}><Words>{t('taskCreate.whole.stays', { key: task.key })}</Words></Section>}
-        {there.length > 0 && <Section id="there" title={t('taskCreate.there')}><Facts pairs={there.map((item) => [visibleText(item.title), item.placed ? shownKey(item.placed.key) : t('taskCreate.there.not-over')])} /></Section>}
+        {there.length > 0 && <Section id="there" title={t('taskCreate.there')}><Facts pairs={there.map((item) => [visibleText(item.title), numberIn(item) ? shownKey(numberIn(item)) : t('taskCreate.there.not-over')])} /></Section>}
       </Panel>
     </Panels>
   );

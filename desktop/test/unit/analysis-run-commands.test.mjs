@@ -7,6 +7,7 @@ import { commands } from '../../src/parts/analysisRun/computer.mjs';
 import part from '../../src/parts/analysisRun/part.mjs';
 import { createAnalysisBranch } from '../../src/computer/tasks/analysis-branch.mjs';
 import { readOrder } from '../../src/core/engine/events.mjs';
+import { REASONS } from '../../src/core/engine/starts.mjs';
 import { createDrafts } from '../../src/services/tasks/drafts.mjs';
 import { bundled, FOLDER, panel } from '../engine/run-page.mjs';
 import { createMemoryStore } from '../memory-store.mjs';
@@ -94,6 +95,11 @@ describe('the analysis made by the team', { skip: process.platform === 'win32' &
     const s = await open({ engine: { start: async () => ({ state: 'no', reason: 'declined' }) } });
     assert.deepEqual(await s.start(), { outcome: 'declined' });
     assert.equal((await s.read()).run, null);
+  });
+
+  test('every reason for which the engine starts nothing has its words, in both languages', () => {
+    // A no in the dialog is an outcome of its own.
+    for (const reason of REASONS.filter((one) => one !== 'declined')) for (const language of ['en', 'it']) assert.ok(part.words[language][`analysisRun.no.${reason}`], `${language} ${reason}`);
   });
 
   test('a complete document becomes version 1, says what was left out, and the folder goes on from it', async () => {
