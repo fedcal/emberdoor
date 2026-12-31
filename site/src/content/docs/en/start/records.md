@@ -84,7 +84,9 @@ earlier version, which starts neither `git`, `ps` nor `taskkill` and no program 
 | `CLAUDE_PLUGIN_DATA/events.jsonl` | the office plugin's record, in the data folder Claude Code gives the plugin |
 
 Besides these, a command writes the output file or folder you name, and uses temporary folders it creates itself.
-`prove-rule.mjs` leaves its temporary folder, with two copies of the repository, until you run its `record` or `drop`. Two commands change
+`prove-rule.mjs` leaves its temporary folder, with two copies of the repository, until you run its `record` or `drop`.
+`run-game.mjs` leaves a list of the changed files in a temporary folder when a run changed more than ten of one kind, and says where. It also
+compares the names, sizes and times of your saved games of that game, and never reads what is in them. Two commands change
 files of yours: `doc-normalise.mjs apply` rewrites the documents of the plan you read, and the mockup page of
 emberdoor-office writes the approach you choose into the design record you opened. One script,
 `collect-host.sh`, is made to be copied to a server: a person runs it there, and it writes one new folder.

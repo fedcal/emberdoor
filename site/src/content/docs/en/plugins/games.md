@@ -70,9 +70,16 @@ node <plugin>/scripts/run-game.mjs my-game --allow-this-project
 ```
 
 The answer is kept in your home folder, for that project and that engine path. It is a record of your
-decision, not a sandbox. The engine is given a temporary home folder and few environment variables;
-that this keeps your saved games out of reach has not been measured on a real engine. The import
-rewrites files in the project, and the result lists them.
+decision, not a sandbox. The engine is given a temporary home folder and few environment variables, so a game that
+saves in the usual way (`user://`) does not touch your saved games.
+
+**A game that writes to a full path still reaches them, and this check cannot stop it.** It notices: it compares the
+names, sizes and times of this game's saved files before and after, and reports a difference as a defect, after it has
+happened. It looks in the folder where Godot keeps the saves of this game and nowhere else on your computer. If you care about
+your saves, copy them first. All this was measured with Godot 4.8 on Linux only.
+
+The import writes files in the project (`.import` and `.uid`), and gdUnit4 leaves its report in `reports/`. The result names every file that was changed, created or
+deleted; above ten of one kind it gives the number and the path of a list, outside the project, that holds them all.
 
 ## Every asset has a right to be there
 

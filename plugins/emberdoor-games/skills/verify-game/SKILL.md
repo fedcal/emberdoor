@@ -76,8 +76,13 @@ node ${CLAUDE_PLUGIN_ROOT}/scripts/run-game.mjs <project>            # run and t
 node ${CLAUDE_PLUGIN_ROOT}/scripts/run-game.mjs <project> --run-only # the run alone; no test is run
 ```
 
-The engine gets a temporary home folder and few environment variables. It writes its import files in
-the project: the result lists every file that changed. Show that list.
+The engine gets a temporary home folder and few environment variables, so `user://` does not lead to the saved games
+of the person. **A game that writes to a full path still reaches them, and nothing here can stop it**: say so before the
+first run, and suggest a copy. The check compares names, sizes and times of this game's saves before and after, and a
+difference is a defect. It looks in no other folder of the computer.
+
+The engine writes import files in the project, and gdUnit4 leaves its report in `reports/`. The result names every file that changed; above ten of one kind it gives
+the number and the path of a list that holds them all. Show the names, or read that list and show it.
 
 ## 2. The assets
 

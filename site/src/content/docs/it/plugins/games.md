@@ -72,9 +72,16 @@ node <plugin>/scripts/run-game.mjs il-mio-gioco --allow-this-project
 ```
 
 La risposta è conservata nella cartella personale, per quel progetto e quel percorso del motore. È la
-registrazione di una decisione, non un recinto di sicurezza. Il motore riceve una cartella personale
-temporanea e poche variabili d'ambiente; che questo tenga al riparo i salvataggi non è stato misurato
-con un motore vero. L'importazione riscrive file del progetto, e il risultato li elenca.
+registrazione di una decisione, non un recinto di sicurezza. Il motore riceve una cartella personale temporanea e poche
+variabili d'ambiente, quindi un gioco che salva nel modo consueto (`user://`) non tocca i tuoi salvataggi.
+
+**Un gioco che scrive a un percorso completo li raggiunge lo stesso, e questo controllo non può impedirlo.** Se ne accorge:
+confronta nomi, dimensioni e orari dei file salvati di questo gioco prima e dopo, e segnala una differenza come difetto, a cose
+fatte. Guarda nella cartella in cui Godot tiene i salvataggi di questo gioco e in nessun altro posto del computer. Se tieni ai
+tuoi salvataggi, copiali prima. Tutto questo è stato misurato solo con Godot 4.8 su Linux.
+
+L'importazione scrive file nel progetto (`.import` e `.uid`), e gdUnit4 lascia il suo rapporto in `reports/`. Il risultato nomina ogni file cambiato, creato o cancellato; sopra
+i dieci dello stesso tipo dà il numero e il percorso di un elenco, fuori dal progetto, che li contiene tutti.
 
 ## Ogni risorsa ha diritto di esserci
 

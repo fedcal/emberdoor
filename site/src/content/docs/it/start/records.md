@@ -84,7 +84,9 @@ versione precedente, che non avvia `git`, `ps` né `taskkill` e nessun programma
 | `CLAUDE_PLUGIN_DATA/events.jsonl` | la registrazione del plugin office, nella cartella dati che Claude Code assegna al plugin |
 
 Oltre a questi, un comando scrive il file o la cartella di uscita che indichi e usa cartelle temporanee che crea da sé.
-`prove-rule.mjs` lascia la sua cartella temporanea, con due copie del repository, finché non esegui il suo `record` o `drop`. Due comandi
+`prove-rule.mjs` lascia la sua cartella temporanea, con due copie del repository, finché non esegui il suo `record` o `drop`.
+`run-game.mjs` lascia in una cartella temporanea l'elenco dei file cambiati quando un avvio ne ha cambiati più di dieci dello stesso tipo, e dice dove.
+Confronta anche nomi, dimensioni e orari dei tuoi salvataggi di quel gioco, e non ne legge mai il contenuto. Due comandi
 cambiano file tuoi: `doc-normalise.mjs apply` riscrive i documenti del piano che hai letto, e la pagina dei bozzetti di
 emberdoor-office scrive l'approccio che scegli nel documento di design che hai aperto. Uno script,
 `collect-host.sh`, è fatto per essere copiato su un server: lo esegue lì una persona, e scrive una sola cartella nuova.
