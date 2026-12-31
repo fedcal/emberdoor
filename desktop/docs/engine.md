@@ -80,7 +80,7 @@ task and the run.
    that it names (`approved-files.mjs`). Anything else is `not-approved`.
    Before that the platform is asked for the branch of the analysis and the main one (`tasks.approvals.latest`), so that a yes which a colleague took
    back stops the phase without a `git fetch`. When it does not answer, nothing starts, and the reason is `platform-not-read`: the page that starts phases has
-   to say so. When an answer that is known here is not on the platform any more (`gone`), it is `not-approved`. A run that goes on is not stopped. The phases that make the analysis need no approval, and ask nothing.
+   to say so. When the platform lost a withdrawal or a no that is known here (`gone`), or has no analysis any more (`analysis-gone`), it is `not-approved`. A run that goes on is not stopped. The phases that make the analysis need no approval, and ask nothing.
 4. The first message: another mode is `mode`. Without the plugin that has the gates, or when the program lists its commands and the skill of the
    phase is not one of them, it is `plugins-missing`. The work is given after that.
 

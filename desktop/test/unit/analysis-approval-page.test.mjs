@@ -1,84 +1,15 @@
 /** The page of the answer to an analysis (E-16 and E-17): what a person reads and presses. The commands and the service are the real ones. */
-import { after, before, describe, test } from 'node:test';
+import { describe, test } from 'node:test';
 import assert from 'node:assert/strict';
-import { mkdtemp, rm, writeFile } from 'node:fs/promises';
-import os from 'node:os';
-import path from 'node:path';
-import { fileURLToPath, pathToFileURL } from 'node:url';
-import { rolldown } from 'rolldown';
 import { createAskToConfirm } from '../../src/main/confirm.mjs';
 import { CommandError } from '../../src/core/command-error.mjs';
 import { STATED } from '../../src/core/tasks/may-approve.mjs';
-import { definePart } from '../../src/core/part.mjs';
-import { defaultPreferences } from '../../src/core/preferences.mjs';
-import { createSession } from '../../src/core/session.mjs';
-import { TEXTS } from '../../src/locales/index.mjs';
-import { commands } from '../../src/parts/analysisApproval/computer.mjs';
-import approvalPart from '../../src/parts/analysisApproval/part.mjs';
 import approvalWords, { OWN_REASONS } from '../../src/parts/analysisApproval/words.mjs';
-import analysisPart from '../../src/parts/analysis/part.mjs';
-import taskPart from '../../src/parts/task/part.mjs';
 import { whole } from '../tasks/analysis-text.mjs';
 import { approvalsWorld, LUCA, MARTA, withTable } from '../tasks/approvals.mjs';
 import { taskFrom } from '../tasks/platform.mjs';
+import { page, speak } from '../tasks/approval-page.mjs';
 
-const at = (name) => fileURLToPath(new URL(name, import.meta.url));
-const FOLDER = '/work/orders';
-let directory;
-let ui;
-before(async () => {
-  directory = await mkdtemp(path.join(os.tmpdir(), 'approval-page-'));
-  const input = path.join(directory, 'entry.jsx');
-  await writeFile(input, `export { default as Screen } from ${JSON.stringify(at('../../src/parts/analysisApproval/screen.jsx'))};
-export { lookFor } from ${JSON.stringify(at('../../src/ui/theme.mjs'))};
-export { mount } from ${JSON.stringify(at('../native/mounted.mjs'))};`);
-  const mounted = path.join(directory, 'mounted.mjs');
-  await writeFile(mounted, `export * from ${JSON.stringify(at('../native/mounted.mjs'))};
-export const useEffect = () => {};
-export const useMemo = (make) => make();
-export const memo = (one) => one;
-export const useRef = () => { throw new Error('useRef'); };
-export const useWindowDimensions = () => ({ width: 1280, height: 800 });
-export const ScrollView = 'ScrollView';`);
-  const bundle = await rolldown({ input, platform: 'node', resolve: { alias: { 'react/jsx-runtime': mounted, react: mounted, 'react-native': mounted }, modules: [at('../../node_modules')] }, onLog: () => {} });
-  await bundle.write({ file: path.join(directory, 'out.mjs'), format: 'esm', codeSplitting: false });
-  await bundle.close();
-  ui = await import(pathToFileURL(path.join(directory, 'out.mjs')).href);
-});
-after(() => rm(directory, { recursive: true, force: true }));
-
-/** Strict: a key that is not there, or a place that nobody filled, is an error. */
-const speak = (language) => (key, values = {}) => {
-  const texts = { ...TEXTS[language], ...taskPart.words[language], ...analysisPart.words[language], ...approvalWords[language] };
-  if (!Object.hasOwn(texts, key)) throw new Error(`no text: ${key}`);
-  const said = texts[key].replace(/\{(\w+)\}/g, (all, name) => String(values[name] ?? all));
-  if (/\{\w+\}/.test(said)) throw new Error(`${key} was not given ${/\{\w+\}/.exec(said)[0]}`);
-  return said;
-};
-
-async function page(world = approvalsWorld(), { language = 'en' } = {}) {
-  const news = [];
-  const project = { need: () => FOLDER, folder: () => FOLDER, seen: () => FOLDER, changing: (act) => act };
-  const all = commands({ project, tasks: world.services(), tell: (name) => news.push(name) });
-  const ask = async (command, input) => {
-    if (command === 'app.state') return { ok: true, data: { settings: defaultPreferences(language), person: 'marta', version: '1', project: { name: 'orders', path: FOLDER } } };
-    try { return { ok: true, data: structuredClone(await all[command](structuredClone(input))) }; } catch (error) { if (!(error instanceof CommandError)) throw error; return { ok: false, error: error.message }; }
-  };
-  const session = createSession({ ask, listen: () => {}, parts: [definePart({ id: 'app', commands: ['app.state'] }), approvalPart] });
-  await session.start();
-  await session.readApproval(world.task.id);
-  const platform = { semantics: (given) => given, Radio: 'Radio', Select: 'Select', Icon: 'Icon', monospace: 'monospace', focus() {} };
-  const value = { ...ui.lookFor({ dark: false, width: 1280, settings: { density: 'comfortable' }, less: { motion: false } }), platform, t: speak(language), session, parts: [{ id: 'taskApprovers', place: 'page' }], get state() { return session.getState(); } };
-  const screen = ui.mount(ui.Screen, { taskId: world.task.id }, value);
-  const byId = (id) => screen.find((node) => node.props?.id === id)[0];
-  const words = () => {
-    const ids = screen.find((node) => node.props?.id).map((node) => node.props.id);
-    assert.equal(new Set(ids).size, ids.length, `an id that is there twice: ${ids.filter((id, i) => ids.indexOf(id) !== i)}`);
-    return screen.find((node) => node.text !== undefined).map(({ text }) => text).join('\n');
-  };
-  const press = async (id) => { assert.ok(byId(id), `no ${id}`); assert.ok(!byId(id).props.disabled, `${id} cannot be pressed`); await byId(id).props.onPress(); };
-  return { world, session, byId, words, press, news, read: () => session.readApproval(world.task.id), type: (id, text) => byId(id).props.onChangeText(text), focus: () => session.getState().focus.id, status: () => session.getState().status?.key };
-}
 const LOCAL = () => taskFrom({ provider: 'local', place: '', sourceId: 'LOCAL-t7kq2m' });
 
 describe('before a yes', () => {
@@ -229,83 +160,6 @@ describe('after a yes', () => {
     s.world.agreed = true;
     await s.press('send-withdrawal');
     assert.match(s.words(), /The approval no longer counts[\s\S]*It was taken back[\s\S]*I read it wrong[\s\S]*Approve version 1/);
-  });
-
-  test('after the merge a withdrawal has to be merged too, and the page says so before it and until it is, in both languages', async () => {
-    const SAID = {
-      en: [/The main branch has a yes to this version already\. The withdrawal goes on the branch analysis\/70, which has to be merged too/, /The withdrawal is not on the main branch yet\. Merge the branch analysis\/70/],
-      it: [/Sul ramo principale c’è già un sì a questa versione\. Il ritiro va sul ramo analysis\/70, e anche quel ramo va unito/, /Il ritiro non è ancora sul ramo principale\. Unisci il ramo analysis\/70/],
-    };
-    for (const [language, [before, until]] of Object.entries(SAID)) {
-      const world = approvalsWorld();
-      await world.approve();
-      const s = await page(world, { language });
-      const isSaid = () => [before, until].map((one) => one.test(s.words()));
-      await s.press('withdraw-approval');
-      assert.deepEqual(isSaid(), [false, false], 'before the merge there is nothing to say');
-      world.onMain = ['1.json'];
-      await s.read();
-      assert.deepEqual(isSaid(), [true, false]);
-      s.type('approval-reason', 'Wrong');
-      world.outcome = 'cancelled';
-      await s.press('send-withdrawal');
-      assert.deepEqual(isSaid(), [false, false], 'as long as it is not sent there is nothing to merge');
-      world.outcome = 'done';
-      await s.press('write-withdrawal');
-      assert.deepEqual(isSaid(), [false, true]);
-      world.onMain = ['1.json', '2.json'];
-      await s.read();
-      assert.deepEqual(isSaid(), [false, false]);
-    }
-  });
-
-  test('nothing is said about merging when the main branch has the yes and its withdrawal, and only a second yes is on the branch', async () => {
-    const world = approvalsWorld();
-    await world.approve();
-    await world.withdraw();
-    await world.approve();
-    world.onMain = ['1.json', '2.json'];
-    const s = await page(world);
-    await s.press('withdraw-approval');
-    assert.doesNotMatch(s.words(), /has to be merged too/);
-    s.type('approval-reason', 'Wrong');
-    await s.press('send-withdrawal');
-    assert.match(s.words(), /It was taken back/);
-    assert.doesNotMatch(s.words(), /not on the main branch yet/);
-  });
-
-  test('when the platform lost the answers the page says so, does not name a branch to merge, and offers to write them again, in both languages', async () => {
-    for (const [language, gone] of [['en', /The platform does not have all these answers any more/], ['it', /La piattaforma non ha più tutte queste risposte/]]) {
-      const world = approvalsWorld();
-      await world.approve();
-      await world.withdraw();
-      // Those who ask within ten seconds share one answer.
-      Object.assign(world, { onMain: ['1.json'], latest: 'gone', now: new Date(world.now.getTime() + 11_000) });
-      const s = await page(world, { language });
-      assert.match(s.words(), gone);
-      assert.equal(s.byId('approval-to-merge'), undefined);
-      assert.ok(s.byId('approve-analysis').props.disabled);
-      await s.press('restore-answers');
-      assert.doesNotMatch(s.words(), gone);
-      assert.ok(s.byId('approval-to-merge'), 'the branch is there again, to be merged');
-      await s.press('approve-analysis');
-      assert.ok(s.byId('approval-given'));
-    }
-  });
-
-  test('the yes to a later version, which the main branch does not have, is taken back without a word about merging', async () => {
-    const world = approvalsWorld();
-    await world.approve();
-    world.save(whole({ changes: withTable({}), risks: 'Newer.' }));
-    await world.approve();
-    world.onMain = ['1.json'];
-    const s = await page(world);
-    await s.press('withdraw-approval');
-    assert.doesNotMatch(s.words(), /has to be merged too/);
-    s.type('approval-reason', 'Wrong');
-    await s.press('send-withdrawal');
-    assert.match(s.words(), /It was taken back/);
-    assert.doesNotMatch(s.words(), /not on the main branch yet/);
   });
 
   test('one that is not written yet says that the others do not see it, and can be written or dropped', async () => {

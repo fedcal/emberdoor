@@ -39,6 +39,8 @@ const ISSUE = { number: 70, repository_url: `https://api.github.com/repos/${PLAC
 const RULES = JSON.stringify({ schema: 'task-rules.v1', members: [LUCA], approvers: { analysis: [MARTA] } });
 /** The app looks at the branches again after two seconds (FRESH_MS in computer/tasks/analysis-branch.mjs). */
 const LOOKED_MS = 2_100;
+/** The app opens five dialogs in ten seconds and no more (core/limit.mjs). A person never needs that many, and this story asks for them faster. */
+const DIALOGS_MS = 10_100;
 const analysis = (outcome) => whole({ outcome, changes: withTable({}) });
 
 /** What the platform says of the account, of the task and of the branch, which is where the folder has it at that moment. */
@@ -190,6 +192,7 @@ describe('the answer to an analysis', { skip }, () => {
   });
 
   test('a yes taken back without a network holds the task at once, and after a restart', async () => {
+    await sleep(DIALOGS_MS);
     await open('approval-press');
     await answer(1, 1);
     await press('approve-analysis');

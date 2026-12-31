@@ -30,6 +30,7 @@ import { branchOf, fileIn, folderOf, LANGUAGES, pathOf } from '../../core/tasks/
 import { LARGEST } from '../../core/tasks/document/read.mjs';
 import { createDigest } from './digest.mjs';
 import { createGitObjects } from './git-objects.mjs';
+import { listedIn } from './answer-files.mjs';
 import { createBringing } from './latest-branches.mjs';
 import { createOwnGit, HOOKS_OFF, isNoRepository, no, whyNotMove } from './git-own.mjs';
 import { lastFetch } from './last-fetch.mjs';
@@ -117,11 +118,7 @@ async function tipOf(own, known, key) {
 /** The one file of the analysis at `tip`. A link, two languages, or a name that is nearly ours is never read. */
 async function fileAt(ask, { tip, key, prefix }) {
   const folder = `${prefix}${folderOf(key)}/`;
-  const listed = (await ask(['--literal-pathspecs', 'ls-tree', '-z', '-l', '--full-tree', tip, '--', folder])).split('\0').filter(Boolean).map((line) => {
-    const [facts, name] = line.split('\t');
-    const [mode, , id, size] = facts.split(/ +/);
-    return { name: name.slice(folder.length), mode, id, size: Number(size) };
-  });
+  const listed = await listedIn(ask, tip, folder);
   const { state, path, language } = fileIn(key, listed.map(({ name }) => name));
   if (state !== 'found') return state === 'absent' ? null : stop(state);
   const { mode, id, size } = listed.find(({ name }) => path.endsWith(`/${name}`));

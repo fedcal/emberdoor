@@ -3,7 +3,10 @@
  *
  *   judging(folder, task, { fresh })   the `given` of core/tasks/may-approve.mjs. The rules are fetched from the platform's main branch: those who
  *                                      ask together, or within a few seconds, share one answer, and `fresh` asks again
- *   shown(of).look(task)               for the page. A thing that nobody can say is null
+ *   shown(of).look(task, { ask })      for the page. A thing that nobody can say is null. It says at once what this computer knows; with `ask` the
+ *                                      platform is asked first for the answers of the task, which can take as long as its network does
+ *   lost(folder, task, { fresh })      why no yes counts now, whatever is known here: `answers-gone`, `analysis-gone` (latest-branches.mjs), or null,
+ *                                      also when nobody could say. `fresh` is for a press, which always asks again
  */
 import { markBetween, withoutMark } from '../../core/byte-order-mark.mjs';
 import { changesIn } from '../../core/line-changes.mjs';
@@ -21,7 +24,7 @@ export const isLocal = ({ source }) => source.provider === 'local';
 export const isReadAgain = ({ source }) => source.provider === 'github';
 export const isSame = (one, other) => Boolean(one && other) && one.provider === other.provider && one.accountId === other.accountId;
 /** Whether a write is on the branch of the analysis, and not on another one of the same task, or in the delivery record. */
-export const isAnswerTo = ({ key }, { kind, target }) => ['commit', 'branch'].includes(kind) && target === branchOf(key);
+export const isAnswerTo = ({ key }, { kind, target }) => kind === 'commit' && target === branchOf(key);
 /** A name is only for the eye. An account that the record has no name for keeps its number. */
 const nameIn = (task, { provider, accountId }) => (provider === task.source.provider && task.names?.[accountId]) || null;
 export const nameOf = (task, account) => nameIn(task, account) ?? account.accountId;
@@ -35,13 +38,13 @@ export function whyNotAfter(task, found) {
 }
 
 /** The first thing that stops a yes, or null. The page and the press ask the same question. */
-export function whyNotYes({ facts, found, right, isHeld, isGone = false }) {
+export function whyNotYes({ facts, found, right, isHeld, lost = null }) {
   const { task, analysis, approvals } = facts;
   if (!analysis) return 'analysis-not-read';
   const { last, lapsed, answers } = answerOn(facts);
   const rows = [
     [analysis.blocking > 0, 'open-question'], [analysis.missing.length > 0, 'incomplete'], [analysis.approvable !== true, 'not-certain'], [!right.may, right.reason], [approvals === null, 'approvals-not-read'],
-    [isHeld, 'withdrawal-waits'], [isGone, 'answers-gone'], [lackingFor(APPROVE, facts, answers).length > 0, 'facts-not-read'], [last?.answer === 'yes' && !lapsed, 'already'], [found.isMerged, 'merged'],
+    [isHeld, 'withdrawal-waits'], [lost !== null, lost], [lackingFor(APPROVE, facts, answers).length > 0, 'facts-not-read'], [last?.answer === 'yes' && !lapsed, 'already'], [found.isMerged, 'merged'],
   ];
   return rows.find(([is]) => is)?.[1] ?? whyNotAfter(task, found);
 }
@@ -53,18 +56,23 @@ function briefOf({ text, language }) {
   return { outcome: wordsIn('outcome'), estimate: wordsIn('estimate'), outside: wordsIn('outside') };
 }
 
-/** One question for all who ask together. What was not read is not kept: who asks again after the network is back gets another answer. */
+/**
+ * One question for all who ask together. What was not read is not kept, unless `wasRead` says otherwise: who asks again after the network is back
+ * gets another answer. `known(folder)` is the last answer that came, however old, or null: it asks nobody.
+ */
 function shared(ask, now, wasRead) {
   let last = null;
-  return function read(folder, fresh = false) {
+  let came = null;
+  async function read(folder, fresh = false) {
     if (fresh || last?.folder !== folder || now().getTime() - last.at > SHARED_MS) {
       const one = { folder, at: now().getTime(), answer: ask(folder) };
       last = one;
       const forget = () => { if (last === one) last = null; };
-      one.answer.then((value) => { if (!wasRead(value)) forget(); }, forget);
+      one.answer.then((value) => { if (last === one) came = { folder, value }; if (!wasRead(value)) forget(); }, forget);
     }
     return last.answer;
-  };
+  }
+  return Object.assign(read, { known: (folder) => (came?.folder === folder ? came.value : null) });
 }
 
 const linesOf = ({ title, text, conditions }) => [title, text, ...conditions.map((one) => (typeof one === 'string' ? one : JSON.stringify(one)))].map((one) => one ?? '').join('\n');
@@ -122,6 +130,32 @@ const createOwnYes = ({ filesOf, waiting }) => async function ownYes(folder, tas
   return JSON.parse(yes.text);
 };
 
+/** `lost` asks the platform, and `lostAsKnown` says what it answered last. */
+function createLost(analysisBranch, now) {
+  /** That it could not be asked is kept as well: a page that is read again would wait for the same network each time. */
+  const askedOf = shared((id) => analysisBranch.latest(...JSON.parse(id)).catch(() => 'not-fetched'), now, () => true);
+  const lostBy = (state) => ({ gone: 'answers-gone', 'analysis-gone': 'analysis-gone' })[state] ?? null;
+  const idOf = (folder, task) => JSON.stringify([folder, task.key]);
+  return {
+    lost: async (folder, task, { fresh = false } = {}) => (isLocal(task) ? null : lostBy(await askedOf(idOf(folder, task), fresh))),
+    lostAsKnown: (folder, task) => (isLocal(task) ? null : lostBy(askedOf.known(idOf(folder, task)))),
+  };
+}
+
+/**
+ * What the page is made of, all of one moment. A question to the platform, a press, or the person's own git can move the branches while this reads:
+ * then the version of before would stand beside the answers of after, so it is read again. After a few times the last one is taken.
+ */
+const createTogether = ({ analysisBranch, tasks, waiting }, { judging, answersIn }) => async function together(folder, task, left = 3) {
+  const found = await analysisBranch.read(folder, task.key);
+  if (found.state !== 'found') return { found };
+  const [given, facts, held, open] = [await judging(folder, task), await tasks.facts.read(task.id), await waiting.read(folder, task.id).catch(() => null), await tasks.writes.open()];
+  const read = { found, given, facts, held, open, answers: await answersIn(folder, task) };
+  const placeOf = ({ commit, here, there, start }) => JSON.stringify([commit, here, there, start]);
+  const isOneMoment = placeOf(await analysisBranch.read(folder, task.key)) === placeOf(found) && (!facts?.analysis || facts.analysis.document === found.document);
+  return isOneMoment || left <= 1 ? read : together(folder, task, left - 1);
+};
+
 export function createLooking({ digest, filesOf, analysisBranch, mainBranchFile, githubRead, delivery, project, tasks, waiting, now }) {
   const rulesOf = shared(async (folder) => taskRulesOf(await mainBranchFile.read(folder, RULES_NAME)), now, (rules) => rules.wasRead);
   /** The account on the forge, for a task of any platform: only those count for an approval. */
@@ -132,52 +166,42 @@ export function createLooking({ digest, filesOf, analysisBranch, mainBranchFile,
     return read.state === 'ok' ? read.value.account : null;
   }, now, (me) => me !== null);
 
-  const askedOf = shared((id) => analysisBranch.latest(...JSON.parse(id)).catch(() => 'not-fetched'), now, (state) => ['ok', 'gone'].includes(state));
-  /** Asks the platform now, for the page too: what it says next is from after this. */
-  const asked = (folder, task) => askedOf(JSON.stringify([folder, task.key]), true);
-  /** Whether the platform lost an answer that is known here. It is asked only when there is one, and without its answer this is not said. */
-  async function isGone(folder, task, { fresh = false } = {}) {
-    if (isLocal(task) || !(await filesOf(folder, task.key)).there?.length) return false;
-    return await askedOf(JSON.stringify([folder, task.key]), fresh) === 'gone';
-  }
-
   async function judging(folder, task, { fresh = false } = {}) {
     const [rules, me, author, found] = await Promise.all([rulesOf(folder, fresh), meOf(folder, fresh).catch(() => null), emailOf(analysisBranch, folder), analysisBranch.read(folder, task.key)]);
     return { rules, me, ...author, work: found.versions ?? [], task };
   }
 
   const answersIn = createAnswers({ filesOf, now }, judging);
-
   const ownYes = createOwnYes({ filesOf, waiting });
-
+  const { lost, lostAsKnown } = createLost(analysisBranch, now);
+  const together = createTogether({ analysisBranch, tasks, waiting }, { judging, answersIn });
   const shown = (of) => ({
-    async look(task) {
+    async look(task, { ask = false } = {}) {
       const folder = project.need();
       // First: what the platform has now is what all the rest is read from.
-      const gone = await isGone(folder, task);
-      const found = await analysisBranch.read(folder, task.key);
-      if (found.state !== 'found') return { state: found.state };
-      const [given, facts, held, open] = [await judging(folder, task), await tasks.facts.read(task.id), await waiting.read(folder, task.id).catch(() => null), await tasks.writes.open()];
+      const gone = ask ? await lost(folder, task) : lostAsKnown(folder, task);
+      const read = await together(folder, task);
+      if (read.found.state !== 'found') return { state: read.found.state };
+      const { found, given, facts, held, open, answers: { strange, unclear, onMain } } = read;
       const { last, lapsed, notValid } = answerOn(facts);
       const own = await ownYes(folder, task, last);
       const yes = await waiting.yes(folder, task.id);
-      const { strange, unclear, onMain } = await answersIn(folder, task);
       const right = mayApprove(given);
       const person = (account) => ({ name: nameIn(task, account), account: account.accountId, isMe: isSame(account, given.me) });
       return {
         state: 'found', isLocal: isLocal(task), version: found.versions.length, document: found.document, taskNow: facts.taskNow, path: found.path, folder: `${folderOf(task.key)}/approvals`, branch: branchOf(task.key), readsAgain: isReadAgain(task), readAt: task.readAt ?? null, brief: briefOf(found),
-        stop: whyNotYes({ facts, found, right, isHeld: Boolean(held), isGone: gone }),
+        stop: whyNotYes({ facts, found, right, isHeld: Boolean(held), lost: gone }),
         gaps: facts.analysis && { open: facts.analysis.blocking, missing: facts.analysis.missing }, letting: lettingGo(touchesIn(found.text).touches),
         right, me: given.me && person(given.me), approvers: given.rules.wasRead ? given.rules.approvers.map(person) : null, rules: given.rules.state,
         isRead: facts.approvals !== null && (!held || given.rules.wasRead), notValid, strange, unclear, lapsed,
         last: last && { answer: last.answer, ...person(last.by), at: last.at, version: last.subject.version, document: last.subject.document, ownWork: last.ownWork, isStated: last.reason === STATED, reason: last.reason === STATED ? null : last.reason ?? null },
         change: last && lapsed ? changeOf({ lapsed, last, found, task, yes, digest }) : null,
         canWithdraw: !held && (facts.approvals === null ? own !== null : last?.answer === 'yes' && !lapsed && (isSame(last.by, given.me) || own !== null)),
-        isGone: gone, toMerge: !gone && !held && !isLocal(task) && isYesAloneOnMain(facts, last, onMain),
+        lost: gone, asks: !ask && !isLocal(task), toMerge: !gone && !held && !isLocal(task) && isYesAloneOnMain(facts, last, onMain),
         waits: held ? { reason: JSON.parse(held.text).reason ?? '' } : null,
         isUnknown: open.state !== 'ok' || open.writes.some((one) => one.task === task.id && isAnswerTo(task, one)),
       };
     },
   });
-  return { folder: () => project.need(), me: (folder) => meOf(folder, true).catch(() => null), judging, answersIn, shown, ownYes, isGone, asked };
+  return { folder: () => project.need(), me: (folder) => meOf(folder, true).catch(() => null), judging, answersIn, shown, ownYes, lost };
 }

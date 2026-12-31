@@ -4,14 +4,15 @@
  *
  *   of(task)                   every answer of this task as the step takes it (interface 1.3): `{ file, approval, valid }`. It throws when nobody can say
  *   latest(taskId)             asks the platform for the answers that others gave or took back, before a phase starts: 'ok', or why nobody can say.
- *                              `gone` when an answer that is known here is not on the platform any more: then no approval holds until `restore`
+ *                              `gone` when the platform lost something that takes a yes away and that is known here: no approval holds until `restore`.
+ *                              `analysis-gone` when it has no analysis of the task any more: no approval holds either
  *                              A task that is only here, or that is not here any more, needs no question
- *   look(task)                 all that the page shows: see approval-look.mjs
+ *   look(task)                 all that the page shows, `{ ask }` after the platform was asked: see approval-look.mjs
  *   approve(task, seen)        a yes to the version that was seen, and to no other
  *   withdraw(task, { reason }) takes one's own yes back. It holds the app at once, also when it cannot be written yet
  *   finish(task)               writes a withdrawal that waits, or looks whether an answer that nobody knows about has arrived
  *   drop(task)                 forgets a withdrawal that was never sent
- *   restore(task)              writes the answers there again that are known here and that the platform lost: see approval-restore.mjs
+ *   restore(task)              writes there again what takes a yes away, is known here, and that the platform lost: see approval-restore.mjs
  *
  *   answerTrial(task, seen)    a yes or a no to the version on trial, or one's own yes to it taken back: see approval-trial.mjs
  *
@@ -44,9 +45,9 @@ function createSending({ write, analysisBranch, delivery, tasks, now }) {
       throw error;
     }
   }
-  async function send(folder, task, { made, target, expected, base = null, isWhole = false, noted = async () => {} }) {
+  async function send(folder, task, { made, target, expected, base = null, noted = async () => {} }) {
     const { state, repository } = await delivery.read(folder);
-    const change = { kind: isWhole ? 'branch' : 'commit', place: repository, target, with: isWhole ? { commit: made.commit } : { commit: made.commit, expected, base }, because: '' };
+    const change = { kind: 'commit', place: repository, target, with: { commit: made.commit, expected, base }, because: '' };
     const prepared = state === 'found' && repository ? await tasks.writes.prepare(change, { task: task.id }) : { state: 'no', reason: 'not-allowed' };
     if (prepared.state !== 'ready') return refused(prepared.reason, prepared.detail);
     const { outcome, calls } = await sent(prepared.preview.id, made);
@@ -78,8 +79,8 @@ function createSending({ write, analysisBranch, delivery, tasks, now }) {
   }
   /** What the platform lost: `made` is made already, and the person has seen what it is. */
   function putAgain(folder, task, { made, author }) {
-    const { tip, main, isWhole } = made;
-    return send(folder, task, { made, isWhole, target: branchOf(task.key), expected: tip, base: tip ? null : main, noted: () => analysisBranch.sent(folder, { key: task.key, commit: made.commit, author }) });
+    const { tip, main } = made;
+    return send(folder, task, { made, target: branchOf(task.key), expected: tip, base: tip ? null : main, noted: () => analysisBranch.sent(folder, { key: task.key, commit: made.commit, author }) });
   }
   return { put, putInRecord, putAgain, makeAgain: (folder, given) => write(folder, { ...given, again: true }) };
 }

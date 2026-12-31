@@ -16,6 +16,18 @@ async function load(kit, id, answer = null) {
   const reply = await kit.request('analysisApproval.read', { project: project.path, id });
   if (!isFor(kit, project, id)) return;
   merged(kit, { ...(reply.ok ? { state: 'read', data: reply.data, error: null } : { state: 'failed', data: null, error: reply.error }), ...(answer ? { answer } : {}) });
+  if (reply.ok && reply.data.asks) hear(kit, project, id);
+}
+
+/**
+ * The same once more, after the platform was asked what it has now. Nobody waits for it: what this computer knows is on the page by then, and
+ * stays when this fails. Only the last one that was asked for counts.
+ */
+async function hear(kit, project, id) {
+  const asked = {};
+  merged(kit, { asked });
+  const reply = await kit.request('analysisApproval.ask', { project: project.path, id });
+  if (reply.ok && isFor(kit, project, id) && kit.get().analysisApproval.asked === asked) merged(kit, { state: 'read', data: reply.data, error: null });
 }
 
 const SAID = ['done', 'cancelled', 'waits', 'unknown'];
@@ -36,14 +48,15 @@ function press(kit, command, more = () => ({})) {
 
 /**
  * The answer to an analysis (E-16), and why one no longer counts (E-17). `analysisApproval` is `{ id, state: 'reading' | 'read' |
- * 'failed', data, error, answer, reason, isAsking }`: `answer` is what the last press came to, `reason` the words of a withdrawal.
+ * 'failed', data, error, answer, reason, isAsking, asked }`: `answer` is what the last press came to, `reason` the words of a withdrawal, and
+ * `asked` the reading after the platform that is still to come.
  */
 export default definePart({
   id: 'analysisApproval', place: 'task', words, screen: () => import('./screen.jsx'),
   // Until the end, and for a task that is stopped or that nobody will do: a yes can be taken back, and a withdrawal that waits is shown.
   panel: { steps: [...LINE.filter((step) => step !== 'to-do'), ...HALTS], order: 30 },
-  commands: ['analysisApproval.read', 'analysisApproval.approve', 'analysisApproval.withdraw', 'analysisApproval.finish', 'analysisApproval.drop', 'analysisApproval.restore'],
-  quiet: ['analysisApproval.read'],
+  commands: ['analysisApproval.read', 'analysisApproval.ask', 'analysisApproval.approve', 'analysisApproval.withdraw', 'analysisApproval.finish', 'analysisApproval.drop', 'analysisApproval.restore'],
+  quiet: ['analysisApproval.read', 'analysisApproval.ask'],
   perProject: { analysisApproval: null },
   onNews: { task: (kit) => load(kit, kit.get().analysisApproval?.id) },
   actions: (kit) => ({

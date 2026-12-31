@@ -27,7 +27,8 @@ export async function whyNotMove(askTheirs, ref) {
   const folder = (await askTheirs(['for-each-ref', '--format=%(worktreepath)', ref])).replace(/\n$/, '');
   return folder === '' ? null : { ...no('not-allowed', 'branch-in-use'), folder };
 }
-class GitFailed extends Error {}
+/** git did not answer, or its answer is not understood: `inOwn` then says that nothing was read. */
+export class GitFailed extends Error {}
 
 /** Whether git itself said that the folder is no repository. It says so in English when it is asked with `LC_ALL=C`. */
 export const isNoRepository = ({ code, stderr }) => code === 128 && stderr.includes('not a git repository');

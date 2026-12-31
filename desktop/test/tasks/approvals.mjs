@@ -43,7 +43,7 @@ function portsOf(world, { store, isLocal }) {
       abilities: async () => (world.me ? { state: 'ok', value: { account: world.me } } : { state: 'not-read', reason: 'no-network' }),
       read: async () => (world.platformTask ? { state: 'ok', value: world.platformTask } : { state: 'not-read', reason: 'no-network' }),
     },
-    mainBranchFile: { read: async () => { world.fetched += 1; return world.rules; } },
+    mainBranchFile: { read: async () => { world.fetched += 1; world.onRules(); return world.rules; } },
     analysisBranch: {
       read: async () => ({ state: 'found', language: 'en', path: 'docs/tasks/70/analysis.md', commit: latest(world).commit, text: latest(world).text, document: digest.sha256(latest(world).text), versions: world.versions, relation: world.relation, isMerged: world.isMerged, unsent: world.unsent, there: isLocal ? null : id(9), start: id(8) }),
       author: async () => world.author(),
@@ -73,9 +73,9 @@ function portsOf(world, { store, isLocal }) {
 export function approvalsWorld({ task = taskFrom(), approvers = [MARTA], members = [LUCA], writer = LUCAS, text = whole({ changes: withTable({}) }), store = createMemoryStore().store, unread = {} } = {}) {
   const isLocal = task.source.provider === 'local';
   const world = {
-    task, store, now: new Date(NOW), agreed: true, dialogs: [], me: MARTA, onMain: null, latest: 'ok', asked: 0, agains: 0, again: { ok: true, commit: id(70), tip: null, main: id(8), isWhole: false, count: 1, isOther: false }, rules: { state: 'read', branch: 'main', commit: id(1), text: rulesText(approvers, members) },
+    task, store, now: new Date(NOW), agreed: true, dialogs: [], me: MARTA, onMain: null, latest: 'ok', asked: 0, agains: 0, again: { ok: true, commit: id(70), tip: null, main: id(8), count: 1, isOther: false }, rules: { state: 'read', branch: 'main', commit: id(1), text: rulesText(approvers, members) },
     versions: [{ number: 1, commit: id(1), by: 'Luca', email: writer, at: NOW, text }], there: [], here: [], strange: [], records: [], trial: null, trialFails: false, made: new Map(), openIn: null, unsent: [], relation: 'same', isMerged: false,
-    outcome: 'done', looked: 'unknown', open: [], sent: [], fetched: 0, platformTask: task, onAsk: () => {}, onLatest: () => {}, delivery: null, author: () => ({ name: 'Marta Riva', email: 'marta@example.invalid' }), isNoted: true, ...unread,
+    outcome: 'done', looked: 'unknown', open: [], sent: [], fetched: 0, platformTask: task, onAsk: () => {}, onLatest: () => {}, onRules: () => {}, delivery: null, author: () => ({ name: 'Marta Riva', email: 'marta@example.invalid' }), isNoted: true, ...unread,
   };
   const ports = portsOf(world, { store, isLocal });
   const writes = writesOf(world);
@@ -88,7 +88,7 @@ export function approvalsWorld({ task = taskFrom(), approvers = [MARTA], members
   /** The app starts again: what is on the disk stays. */
   const restart = (more = {}) => { service = createApprovals({ ...ports, ...more, tasks }); return service; };
   restart();
-  const look = () => service.look(task);
+  const look = (how) => service.look(task, how);
   return Object.assign(world, {
     restart, look, services: () => ({ ...tasks, approvals: service }), facts: () => tasks.facts.read(task.id), step: async () => stepOf(await tasks.facts.read(task.id)),
     approve: async (more = {}) => { const { version, document, taskNow } = await look(); return service.approve(task, { version, document, taskNow, ...more }); },

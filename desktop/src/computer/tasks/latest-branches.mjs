@@ -2,22 +2,26 @@
  * Asks the platform where the branch of an analysis and the main branch are now, and brings both here, as `git fetch` does for these two alone.
  * Without it an answer that a colleague took back is seen only after somebody runs that command.
  *
- *   bring(project, key)   `{ state, known, tip, main }`. The state is 'ok' when both are as the platform said in this call; `gone` when the platform does not have any more what this clone
- *                         knows: the branch, and no analysis on the main one, or an answer to it, such as a withdrawal. Then nothing
- *                         moves, `known` is the commit here that has it, and `tip` (null without a branch) and `main` are where the platform is:
- *                         their objects are here. Any other word of main-branch-file.mjs is why nobody can say
+ *   bring(project, key)   `{ state, tip, main }`, where `tip` (null without a branch) and `main` are where the platform is. The state is
+ *                         'ok' when both are here as the platform said in this call. With `gone` it does not have, in its place, something that
+ *                         takes a yes away and that is known here, such as a withdrawal; with `analysis-gone` it has no analysis of the task any
+ *                         more. Then nothing moves, and `lost`, `last` and `isOther` say what lost-answers.mjs needs to write it there again.
+ *                         Any other word of main-branch-file.mjs is why nobody can say
  *
  * What the platform names is fetched into a repository of our own, empty but for the commits that are here already, over the store of objects of
  * the project. So nothing of the project runs, and only what is new comes. Then the two notes of the clone, `refs/remotes/origin/…`, go
  * from where they were to where the platform is. No branch of the person moves, and no file. After a merge that took the branch away,
- * its note goes as with `git fetch --prune`: the answers are then those of the main branch, when it has every one that is known here.
+ * its note goes as with `git fetch --prune`: the answers are then those of the main branch, when it has all that takes a yes away here.
  */
 import { constants } from 'node:fs';
 import { copyFile, mkdtemp, rm } from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
 import { PRODUCT } from '../../core/identity.mjs';
-import { branchOf, folderOf } from '../../core/tasks/analysis.mjs';
+import { branchOf, folderOf, LANGUAGES, pathOf } from '../../core/tasks/analysis.mjs';
+import { comparedWith } from '../../core/tasks/lost-answers.mjs';
+import { filesAt } from './answer-files.mjs';
+import { GitFailed } from './git-own.mjs';
 import { addressOf, mainOf, NOT_IDLE, settingsOf, signInOf, SILENT, starterOf, Stop, stop, whole } from './main-branch-file.mjs';
 
 /** Twice, and what comes after it, fit in what the port of the engine gives to this question. */
@@ -61,18 +65,19 @@ async function move(git, { name, from, to }) {
   if (code !== 0 && await tipOf(git, name) !== to) stop('not-fetched');
 }
 
-/** The ids of the bytes of the answers. What has no number for its name counts for nothing, so it is not missed. */
-const ANSWER = /^\d+ blob ([0-9a-f]+)\t.*\/[1-9][0-9]{0,5}\.json$/;
-
 /**
- * Whether each answer that is read here now is still read once the notes have moved: the same bytes, also under another number
- * (lost-answers.mjs). Answers are never changed or deleted, so one that is missing was lost with its branch, and without it a yes that was
- * taken back would hold again.
+ * `commit => { files, document }` for core/tasks/lost-answers.mjs: the answers there, and which text the analysis has. Each commit is read once.
+ * What cannot be listed stops it all, because it could be a withdrawal.
  */
-async function hasAllAnswers(own, folder, before, after) {
-  const answersAt = async (commit) => (commit ? (await whole(own('ls-tree', '-r', commit, '--', `${folder}/approvals/`))).split('\n').map((line) => ANSWER.exec(line)?.[1]).filter(Boolean) : []);
-  const [known, there] = [await answersAt(before), new Set(await answersAt(after))];
-  return known.every((one) => there.has(one));
+function createReading(own, { prefix, key }) {
+  const tools = { own: (args) => own(...args), ask: (args) => whole(own(...args)) };
+  const paths = LANGUAGES.map((language) => `${prefix}${pathOf(key, language)}`);
+  async function read(commit) {
+    const files = await filesAt(tools, commit, `${prefix}${folderOf(key)}/approvals/`).catch((error) => { throw error instanceof GitFailed ? new Stop('unreadable') : error; });
+    return { files: files ?? stop('unreadable'), document: await tools.ask(['--literal-pathspecs', 'ls-tree', '-z', '--full-tree', commit, '--', ...paths]) };
+  }
+  const known = new Map();
+  return (commit) => { if (commit && !known.has(commit)) known.set(commit, read(commit)); return commit ? known.get(commit) : null; };
 }
 
 async function bringInto(copy, { start, git, project, key, protocols, networkMs, signIn }) {
@@ -90,13 +95,13 @@ async function bringInto(copy, { start, git, project, key, protocols, networkMs,
   const moves = [{ name: main.branch, from: main.commit, to: there.main }, { name: branch, from: tip, to: there.tip }].filter(({ from, to }) => from !== to);
   const wanted = moves.filter(({ to }) => to);
   if (wanted.length > 0) await fetchAll({ ask, own }, wanted, [main.commit, tip]);
-  const folder = `${prefix}${folderOf(key)}`;
-  const gone = { state: 'gone', known: tip ?? main.commit, tip: there.tip, main: there.main };
-  if (tip && !there.tip && (await whole(own('ls-tree', '--name-only', there.main, '--', folder))) === '') return gone;
-  if (!await hasAllAnswers(own, folder, gone.known, there.tip ?? there.main)) return gone;
+  const reading = createReading(own, { prefix, key });
+  const [hereTip, hereMain, thereTip, thereMain] = [await reading(tip), await reading(main.commit), await reading(there.tip), await reading(there.main)];
+  const found = comparedWith({ here: { tip: hereTip, main: hereMain }, there: { tip: thereTip, main: thereMain } });
+  if (found.state !== 'ok') return { ...found, ...there, isOther: (hereTip ?? hereMain).document !== (thereTip ?? thereMain).document };
   const signed = start(['-C', project], { env: SIGNED });
   for (const one of moves) await move(signed, one);
-  return { state: 'ok', known: there.tip ?? there.main, tip: there.tip, main: there.main };
+  return { state: 'ok', ...there };
 }
 
 /** For the tests: `protocols` are those by which the platform may be asked, and `startProgram` starts git. */
