@@ -16,7 +16,8 @@
  * know that the program finds a problem in every place of the branch that it does not know.
  *
  * A folder that is new each time cannot tell that the branch was written again. So the last commit that was read is kept while the
- * app runs, and a branch that does not have it is `rewritten`. It is not kept on the disk: a team that starts its record
+ * app runs, and a branch that does not have it is `rewritten`. When another reading ended in between, this one looks again, for
+ * what both have seen: else each would find its own commit there, and neither that one of them was lost. It is not kept on the disk: a team that starts its record
  * again, as it may, would find every task closed for good.
  */
 import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
@@ -34,6 +35,8 @@ import { runProgram } from './program.mjs';
 /** The folders of the branch that somebody reads besides the steps. None yet. */
 const ALSO = Object.freeze([]);
 const NETWORK_MS = 30_000;
+/** How often one reading looks, when others end while it goes on. */
+const MOST_LOOKS = 4;
 /** Each is read by a git of its own. */
 const MOST_FILES = 500;
 /** What the sign-in of the person needs, for git and for `gh`. The workbench passes no more than a program without a network needs. */
@@ -90,34 +93,62 @@ async function othersAt(git, tip, folders) {
   return Object.fromEntries(all);
 }
 
-/** Whether the branch no longer has the commit that was read before. A commit that is not there at all is one that it does not have. */
-async function isRewritten(git, seen, tip) {
-  if (!seen || seen === tip) return false;
-  if (tip === null) return true;
-  const { code } = await git('merge-base', '--is-ancestor', seen, tip);
-  return code === null ? stop('unreadable') : code !== 0;
+/** The first of the commits that were read before which the branch no longer has, or null. One that is not there at all is one that it does not have. */
+async function lostOf(git, commits, tip) {
+  for (const seen of commits) {
+    if (seen === tip) continue;
+    if (tip === null) return seen;
+    const { code } = await git('merge-base', '--is-ancestor', seen, tip);
+    if (code === null) stop('unreadable');
+    if (code !== 0) return seen;
+  }
+  return null;
+}
+
+/** `lookAt(given, before)`: one look in a folder of its own, as `{ lost, answer }`. `before` are the commits that the branch has to have. */
+function createLooking(workbench, online, { temporary, also }) {
+  async function readIn(copy, { project, file, remote }, before) {
+    const start = await gitReaderOf(project, workbench.describe) ?? stop('no-git');
+    await prepare(copy, { start, project, file, remote });
+    const printed = await workbench.delivery(project, ['status', '--fetch', '--json'], { ...online, cwd: copy });
+    if (printed.refused) stop(printed.refused);
+    const record = recordIn(printed) ?? stop('no-answer');
+    const git = start(['-C', copy]);
+    const lost = await lostOf(git, before, record.tip);
+    return { lost, answer: Object.freeze({ state: 'read', file: file.text, rewritten: lost !== null, ...record, others: await othersAt(git, record.tip, also) }) };
+  }
+
+  return async function lookAt(given, before) {
+    const copy = await mkdtemp(path.join(temporary, `${PRODUCT.command}-record-`)).catch(() => stop('unreadable'));
+    // What cannot be removed is left to the system, which empties that folder: the answer is still the right one.
+    try { return await readIn(copy, given, before); } finally { await rm(copy, { recursive: true, force: true, maxRetries: 3 }).catch(() => {}); }
+  };
 }
 
 /** For the tests: `temporary` is where the folder is made, and `also` the other folders of the branch that are read. */
 export function createDeliveryRecord({ workbench, mainBranchFile, env = {} }, { temporary = os.tmpdir(), also = ALSO } = {}) {
   const signIn = Object.fromEntries(SIGN_IN.map((key) => [key, readVariable(env, key)]).filter(([, value]) => value !== undefined));
   const online = Object.freeze({ env: signIn, timeoutMs: NETWORK_MS, start: runProgram });
+  const lookAt = createLooking(workbench, online, { temporary, also });
   const lastSeen = new Map();
 
-  async function readIn(copy, { project, file, remote }) {
-    const start = await gitReaderOf(project, workbench.describe) ?? stop('no-git');
-    // Another reading can end while this one goes on, and see a commit that this one does not have.
-    const place = `${project}\0${remote.address}`;
-    const seen = lastSeen.get(place);
-    await prepare(copy, { start, project, file, remote });
-    const printed = await workbench.delivery(project, ['status', '--fetch', '--json'], { ...online, cwd: copy });
-    if (printed.refused) stop(printed.refused);
-    const record = recordIn(printed) ?? stop('no-answer');
-    const git = start(['-C', copy]);
-    const rewritten = await isRewritten(git, seen, record.tip);
-    const others = await othersAt(git, record.tip, also);
-    if (!rewritten && record.tip && lastSeen.get(place) === seen) lastSeen.set(place, record.tip);
-    return Object.freeze({ state: 'read', file: file.text, rewritten, ...record, others });
+  /** One answer that takes in what every other reading has seen until it ends. */
+  async function readAll(given) {
+    const place = `${given.project}\0${given.remote.address}`;
+    let mine = null;
+    for (let i = 0; i < MOST_LOOKS; i += 1) {
+      const seen = lastSeen.get(place) ?? null;
+      const { lost, answer } = await lookAt(given, [seen, mine].filter((one) => one !== null));
+      const now = lastSeen.get(place) ?? null;
+      // What was lost is kept, so that it is still missing the next time.
+      if (lost !== null || now === seen || now === answer.tip) {
+        const kept = lost ?? answer.tip;
+        if (kept !== null) lastSeen.set(place, kept);
+        return answer;
+      }
+      mine = answer.tip ?? mine;
+    }
+    return stop('unreadable');
   }
 
   return Object.freeze({
@@ -127,14 +158,9 @@ export function createDeliveryRecord({ workbench, mainBranchFile, env = {} }, { 
       if (file.state !== 'read') return { state: 'not-read', reason: file.state };
       const remote = await mainBranchFile.remote(project);
       if (remote.state !== 'read') return { state: 'not-read', reason: remote.state };
-      const copy = await mkdtemp(path.join(temporary, `${PRODUCT.command}-record-`)).catch(() => null);
-      if (!copy) return { state: 'not-read', reason: 'unreadable' };
-      try { return await readIn(copy, { project, file, remote }); } catch (error) {
+      try { return await readAll({ project, file, remote }); } catch (error) {
         if (error instanceof Stop) return { state: 'not-read', reason: error.message };
         throw error;
-      } finally {
-        // What cannot be removed is left to the system, which empties that folder: the answer is still the right one.
-        await rm(copy, { recursive: true, force: true, maxRetries: 3 }).catch(() => {});
       }
     },
     change: (project, repository, key) => workbench.delivery(project, ['read', key, '--repository', repository, '--json'], online),

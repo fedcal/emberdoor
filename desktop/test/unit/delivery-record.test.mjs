@@ -146,9 +146,36 @@ describe('the record on the remote', { skip: untilRenamed }, () => {
     sending(p, () => {});
     const quick = await app.read(project);
     letGo();
-    assert.deepEqual([(await slow).rewritten, quick.rewritten, (await slow).tip !== quick.tip, (await app.read(project)).rewritten], [false, false, true, false]);
+    assert.deepEqual([(await slow).rewritten, quick.rewritten, (await slow).tip === quick.tip, (await app.read(project)).rewritten], [false, false, true, false], 'the slow one looks again');
     git(p.remote, ['update-ref', REF, git(p.remote, ['commit-tree', '-m', 'x', git(p.remote, ['rev-parse', `${REF}^{tree}`])])]);
     assert.equal((await app.read(project)).rewritten, true, 'and what was lost is still seen');
+  });
+  /** A gate for each reading: `[asked, open]`, when it has fetched, and what lets it go on. */
+  const gatesFor = (numbers) => new Map(numbers.map((number) => {
+    const gate = {};
+    gate.asked = new Promise((resolve) => { gate.isAsked = resolve; });
+    gate.opened = new Promise((resolve) => { gate.open = resolve; });
+    return [number, gate];
+  }));
+  test('that is written again between two that look together is damaged for the one that ends last, and from then on', async () => {
+    for (const before of [0, 1]) for (const order of [[0, 1], [1, 0]]) {
+      const p = await group();
+      const project = p.clone();
+      const gates = gatesFor([before + 1, before + 2]);
+      const app = readerFor(p, { held: (number) => { gates.get(number)?.isAsked(); return gates.get(number)?.opened; } });
+      if (before > 0) await app.read(project);
+      // Both come from what was there, so only the other reading can tell that the first of them was lost.
+      const base = git(p.remote, ['rev-parse', REF]);
+      const readings = [];
+      for (const [i, message] of ['lost', 'new'].entries()) {
+        git(p.remote, ['update-ref', REF, git(p.remote, ['commit-tree', '-p', base, '-m', message, `${base}^{tree}`])]);
+        readings.push(app.read(project));
+        await gates.get(before + 1 + i).asked;
+      }
+      const ended = [];
+      for (const i of order) { gates.get(before + 1 + i).open(); ended.push((await readings[i]).rewritten); }
+      assert.deepEqual([ended, (await app.read(project)).rewritten], [[false, true], true], `${before} read before, ${order} end`);
+    }
   });
   test('is asked for with the sign-in of the person, and with nothing else of this computer', async () => {
     const p = await group({ isEmpty: true });
