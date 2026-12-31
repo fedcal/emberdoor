@@ -141,7 +141,7 @@ Claude Code legge `agent` insieme a `context: fork`. Dove la colonna Fork dice n
 
 Venticinque file JSON Schema 2020-12 in `plugins/emberdoor-core/schemas/`: `adr.v1`, `check-result.v1`,
 `compliance-check.v1`, `estimate.v1`, `fact.v1`, `finding.v1`, `handoff.v1`, `handoff.v2`, `pack.v2`, `pack.v3`,
-`plan.v1`, `requirement.v1`, `review.v1`, `risk.v1`, `strike.v1`, `tracker-item.v1`, `design.v1`, `plan.v2`, `debug.v1`, `review.v2`, `tenant.v1`, `environment.v1`, `signal.v1`, `change-impact.v1` e `receipt.v1`. Gli agenti
+`plan.v1`, `requirement.v1`, `review.v1`, `risk.v1`, `strike.v1`, `tracker-item.v1`, `design.v1`, `plan.v2`, `debug.v1`, `review.v2`, `tenant.v1`, `tenant.v2`, `environment.v1`, `delivery-step.v1`, `signal.v1`, `change-impact.v1` e `receipt.v1`. Gli agenti
 `context-broker` e `emberdoor-orchestrator` restituiscono `handoff.v2`; gli altri agenti del core
 scrivono voci `fact.v1` o un file di runbook. L'elenco dei campi è in
 [Contratti](/it/reference/contracts/).

@@ -71,9 +71,11 @@ Vivono in `plugins/emberdoor-core/schemas/` come JSON Schema 2020-12, con nome
 | `debug.v1` | Un record di debug: riproduzione, ipotesi con il loro esito, causa radice, test di regressione | `symptom`, `reproduction`, `hypotheses`, `status` |
 | `review.v2` | La revisione di un intervallo di commit, con ciò che non è stato giudicato e una disposizione per ogni finding; `review.v1` resta valido | `target`, `base`, `head`, `dimension`, `mergeVerdict`, `findings`, `declinedToJudge`, `summary` |
 | `tenant.v1` | Il file di consegna di un progetto, `.emberdoor/delivery.json`, scritto da una persona e letto da `emberdoor-delivery` (niente `producedBy`) | `tenant`, `components`, `environments` |
+| `tenant.v2` | In incubazione. `tenant.v1` con ciò che le persone dicono del registro della consegna, `reconciliations` e `confirmations`; `tenant.v1` resta valido (niente `producedBy`) | `tenant`, `components`, `environments` |
 | `environment.v1` | Un ambiente dentro `tenant.v1`: il ruolo, l'ordine, i comandi e l'approvazione che usa (niente `producedBy`) | `id`, `role`, `order` |
 | `signal.v1` | Una conseguenza per un altro ambito, posta come domanda a chi ne risponde. Al massimo 3 per agente in un'ondata | `id`, `domain`, `suggestedOwner`, `claim` (≤300), `basis`, `evidence`, `asksFor`, `urgency`, `trigger` |
 | `change-impact.v1` | I file che ogni reparto deve cambiare per una modifica voluta, letti da [`emberdoor impact check`](/it/how-to/trace-a-change/) | `id`, `change`, `departments` (**almeno 1**) |
+| `delivery-step.v1` | In incubazione. Un passo di un'attività o di un rilascio nel registro di `emberdoor-delivery`. Dichiara ciò che è stato letto e non lo dimostra (niente `producedBy`) | `subject`, `seq`, `previous`, `from`, `to`, `at`, `cause`, `actor`, `evidence` |
 
 Tre di questi codificano una regola più che una forma. `adr.v1` richiede almeno due opzioni, perché
 un record di decisione con una sola opzione è una giustificazione scritta a posteriori.

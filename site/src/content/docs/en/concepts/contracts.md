@@ -71,9 +71,11 @@ They live in `plugins/emberdoor-core/schemas/` as JSON Schema 2020-12, named
 | `debug.v1` | A debugging record: reproduction, hypotheses with their results, root cause, regression test | `symptom`, `reproduction`, `hypotheses`, `status` |
 | `review.v2` | The review of one commit range, with what was not judged and a disposition per finding; `review.v1` stays valid | `target`, `base`, `head`, `dimension`, `mergeVerdict`, `findings`, `declinedToJudge`, `summary` |
 | `tenant.v1` | The delivery file of a project, `.emberdoor/delivery.json`, written by a person and read by `emberdoor-delivery` (no `producedBy`) | `tenant`, `components`, `environments` |
+| `tenant.v2` | Incubating. `tenant.v1` with what people say of the delivery record, `reconciliations` and `confirmations`; `tenant.v1` stays valid (no `producedBy`) | `tenant`, `components`, `environments` |
 | `environment.v1` | One environment inside `tenant.v1`: its role, its order, and the commands and approval it uses (no `producedBy`) | `id`, `role`, `order` |
 | `signal.v1` | A consequence for another domain, asked as a question to its owner. At most 3 for one agent in one wave | `id`, `domain`, `suggestedOwner`, `claim` (≤300), `basis`, `evidence`, `asksFor`, `urgency`, `trigger` |
 | `change-impact.v1` | The files each department must change because of one deliberate change, read by [`emberdoor impact check`](/en/how-to/trace-a-change/) | `id`, `change`, `departments` (**at least 1**) |
+| `delivery-step.v1` | Incubating. One step of a task or a release in the record of `emberdoor-delivery`. It states what was read and does not prove it (no `producedBy`) | `subject`, `seq`, `previous`, `from`, `to`, `at`, `cause`, `actor`, `evidence` |
 
 Three of these encode a rule rather than a shape. `adr.v1` requires at least two options, because a
 decision record with one option is a justification written after the fact. `compliance-check.v1`

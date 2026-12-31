@@ -213,13 +213,15 @@ stateDiagram-v2
   dev_queued --> in_development: deployment failed
   in_functional_test --> in_development: tests failed
   in_functional_test --> mergeable: tests passed on the observed digest
-  mergeable --> in_verification: new commit, or main moved and the tree differs
+  mergeable --> in_verification: new commit, main moved and the tree differs, or its tests ran again and failed
   mergeable --> merged: merged on the forge
   merged --> in_release: a release contains it
   in_release --> delivered: the release is live
+  in_release --> replaced: it is live, and a person says that another task took the place of this one
   in_release --> merged: the release was superseded, expired or rolled back
   in_release --> in_development: the release was rejected
   delivered --> [*]
+  replaced --> [*]
 ```
 
 - **`blocked`** (read from the tracker) and **`cancelled`** can come from any state before `merged`.
@@ -233,14 +235,16 @@ stateDiagram-v2
 stateDiagram-v2
   [*] --> cut
   cut --> in_acceptance: digests chosen by source tree, deployed, observed, tests passed
-  cut --> rejected: deploy or tests failed
+  cut --> rejected: deploy or tests failed, or somebody rejects
   in_acceptance --> cut: displaced by a hotfix
-  in_acceptance --> accepted: a named person accepts on the platform, or acceptance is manual
-  in_acceptance --> rejected: a named person rejects
+  in_acceptance --> accepted: a named person accepts, on the platform or, when acceptance is manual, by a word that is only stated
+  in_acceptance --> rejected: somebody rejects, or a test fails
   accepted --> awaiting_approval: rollback rehearsed, promotion allowed
+  accepted --> rejected: somebody rejects, or a test of acceptance fails
   awaiting_approval --> approval_expired: the platform's limit passed
   approval_expired --> awaiting_approval: started again, all checks repeated
-  awaiting_approval --> rejected: approval refused
+  approval_expired --> rejected: somebody rejects, or a test of acceptance fails
+  awaiting_approval --> rejected: approval refused, somebody rejects, or a test of acceptance fails
   awaiting_approval --> deploying: approved on the platform, or done by hand
   deploying --> verifying: new digest observed
   deploying --> rolling_back: failed, or old or mixed digests observed
@@ -254,7 +258,69 @@ stateDiagram-v2
   rejected --> [*]
 ```
 
-- **`accepted` by a manual acceptance** is marked so. The promotion then answers "evidence complete, acceptance not enforced" (REQ-DELIV-041).
+- **A yes opens one step:** the one of the environment it names, given by a named account after what it approves was there. Where the delivery
+  file says that the platform holds the job, only the platform's own answer counts.
+- **Who may approve is read for each environment,** in the `approvers` of `environment.v1`. A list that is missing, empty or unreadable means nobody: no yes counts there, not even an enforced one,
+  nobody may confirm for production, and `reconcile` ends with exit 2 and the reason. It never means anybody. No command writes the list or a confirmation, and an agent must not sign either.
+  **"An agent never confirms" holds only where the platform enforces it:** when every change of the delivery file on the default branch needs the review of a person whom production lists, and nobody can go around that. Without such a rule, whoever can write to the branch can write an entry, an agent too, and an agent that works
+  with the account of a listed person is that person for the platform. So a confirmation counts only while `reconcile` sees the rule. Not seen, or not enforced, is "not measured", exit 2, for the task; `check` reads no such rule yet and answers exit 2 for a file with a confirmation. What is read is the rule of today, not the one when the entry was merged. While it is not seen, every run that names nothing looks again at the finished tasks that rest on a confirmation, and their `success` becomes `pending`, also when the platform only failed to answer once: each task then has to be named to get it back. `status` asks no platform, so it shows the recorded words and says that it did not look at the rule. When the rule is seen, that costs one question for the whole run. A run that names a task or a release looks only at that, so its exit code does not depend on another task. The scheduled run is the one that names nothing.
+- **A manual acceptance waits for a person too.** Tests alone accept nothing. A word that was only stated counts when it comes from an account that the
+  environment lists, and it is marked `stated`. It never opens production: `status` says so, and the promotion answers "evidence complete, acceptance not enforced" (REQ-DELIV-041).
+- **A no closes** from the cut until production is being changed, whenever it was given and whoever gave it. In the same second as a yes, it wins.
+- **Tested** means that every kind of test the environment names is there and passed: `functional` and `commands.verify`. One that names none never counts.
+- **Every result is recorded once,** the first time a run of `reconcile` sees it: whatever it says, however late it came, whether the steps could be written or not, for tasks and releases alike.
+  One result is one kind of test in one attempt of a run. It has a file of its own beside the steps, named after its content, so two runs that see it write the same file. It is no step: it changes no state.
+- **One rule decides what the results allow.** A release does not become `live`, and a task does not become `mergeable` or go further, while the record holds a result that the platform no longer gives as it was,
+  or one that is not good and that no later complete run made up for. A complete run is a pass that ran at least one test and skipped none, of the same kind in the same environment: for a release on the same
+  digests, for a task on the same commit or a later one of its change. The answer is exit 1 for a red result and exit 2 for the others. Exit 1 says that a test is red, also of a task somebody still works on, and not that the command failed. A kind of test that the delivery file does not name counts too. For a release, a result on wholly other
+  digests is about another build, and one without digests counts.
+- **A pass on another change of the same task counts only when the facts show that it ran on code that holds what the result was about:** after that change was merged, on a later merge or on a source tree given from the merge on.
+  Two trees in the second of the merge show nothing, and neither does a pass with no known tree. Nothing of a change that was closed without a merge goes on, so there a later commit is enough. For a result on a commit that nobody knows, the pass has to hold the last commit of every change.
+- **The results of a release count for its tasks too,** for the last step only: a task is written `in_release`, because that is so, and does not become `delivered` while a result stands against its release.
+- **A newer release can deliver a task whose release went wrong in production.** It has to be live with nothing against it by the rule above, and to hold every merged change of the task. The earliest live release for which both are true
+  delivers the task, also when a later one goes wrong. While there is none, the results of one release count: of the latest live one that holds the changes or may hold them, or else of the first one that was live with the task. What stands against the old release stays with the old release, exit code included, and
+  `status` and `reconcile` show it in the history of the task: "release 1.5.0 failed verify in production; delivered with release 1.5.1". A release that is live but cannot be judged is exit 2.
+- **A change that is merged later is part of the task too.** Each release is asked for all the merged changes that are known at the time of the look, so also for one that was merged after that release was live. While one is missing, the task does not become `delivered`, and `reconcile` names the change and the release.
+  A task that was recorded as `delivered` before that merge keeps its step, because the record is history. Its exit code and its check are the same as if nobody had looked before. When nothing went wrong in the first release, the task only waits for the next one, with exit 0.
+- **That a release holds a change is proven with git,** not with the list of items of the platform. The merge has to be in the history of the commit of the release, and everything that the change did has to stand: each line as it was written, each name and mode of a file, and nothing that it took out may be there again at its place.
+  Lines that it took out and that are back at another place of the file are not looked for.
+  Only another merged change of the same task may write on those lines, because that one is asked for as well. "It does not hold it" needs a proof too: every place is again what it was before. Everything else is "could not measure".
+  So work of somebody else on the very lines of the change is exit 2, also when it is a repair: a repair, and a revert with other work on top, can leave the same files and, when they were merged as one commit, the same history. The same answer is given when a file is gone, or when the clone has not the commits or left files out. Nothing is fetched for it.
+  A second change that does the work in another way after a revert of the first one is not enough: that a part of the task is missing looks the same. That the lines stand does not say that they still run: code around them can turn them off, and only the tests of the release can show it.
+  A copy of the change on another branch is another commit and is not recognised. When a merge puts several commits on the branch without a commit of its own, only the last one is compared. For the first release that goes live with the task, the list of the platform is still believed for the changes that were merged before it was live.
+- **Where other work is on the lines of a change, a person can say what git cannot.** `reconcile` names the file, the lines, each later commit with its task and change when the record holds them, and the release it looked at. It gives one cause for each place, and prints the entry to write.
+  The entry goes into the delivery file (`confirmations`, which like `reconciliations` needs `tenant.v2`), so it counts only from the default branch, and only from an account that the production environment lists, like a stated approval. Claude is always asked before it writes there. The account is what the file says; no text calls it proven.
+  - It is bound to the task, to the release with its commit, and to the complete list of the later commits on those lines. Another commit of the release, or another list, counts for nothing.
+  - "Still there" delivers the task, and every text says "delivered, confirmed by" and the account. "Replaced" names the task that did it, and gives a state of its own, `replaced`, which is an end and is not `delivered`. Both give exit 0. The check on the tested commit is `success` for the first and `neutral` for the second, also when the task had been delivered before it was replaced: what the commit was tested for is no longer what runs in production.
+  - It answers that one question. A merge that is not in the release, a change that was taken back whole, a clone that cannot tell and a result that failed, was skipped or was deleted stay what they are, also for `replaced`.
+  - It stops to count when a later live release has one more commit on the same lines, or one that this clone has not. A step that was recorded with it stays, because the record is history; the exit code and the check follow the later release, which can be confirmed on its own.
+  - The step names the release, its commit, the account and the meaning. The reason is free text, so it stays in the delivery file of the commit that the step names. After that the entry may leave the file.
+  - An accepted trial of a release is not such a word. It could count only if the record held the conditions of the task itself and the exact release that was tried. It holds neither today: an acceptance is about a release and an environment.
+- **`success` belongs to the commit that was tested,** the one that a recorded `mergeable` step names. Any other commit of the task is `pending`, also when the task is merged or delivered and also when that commit is tested later: more work needs a task of its own.
+  After `replaced`, every tested or merged commit is `neutral`. An open commit that was not tested stays `pending`, because a platform can count `neutral` like `success` for a required check.
+- **Evidence comes from one repository.** The address of the remote, after what git makes of it, has to be an https or ssh address of the repository that the delivery file names, and the file on its default branch has to name the same one. The name of the remote and `--remote` say nothing about that. Otherwise the answer is exit 2 and `success` becomes `pending`.
+  - The address is accepted by a closed form, one for https and one for ssh with its two spellings, not by a list of bad characters: programs do not agree on where a host ends. What the form lets through has one reading, so the host that is compared is the one git connects to; the tests ask git itself. The cost: an address with an encoded character in the user or the password, or a repository name with an accent, is refused.
+  - git reads the objects of the commit, not what the clone shows in their place: replaced objects and grafts are switched off for every call. A clone that borrows objects from another folder (`objects/info/alternates`, or a link in the store) is exit 2 for every command of the record. **Accepted limit:** the objects in the clone's own store are relied on, because git does not check them again when it reads them; the page asks for a new clone that only the user or the pipeline can write to.
+- **The repository's own git settings are let through by a closed list,** not refused by a list of bad ones: git learns new settings that start programs. The names are read before each call to the remote, never the values, with every file that they include. A name that is not in the list is exit 2 with the name. The list holds what `git clone` and `actions/checkout` with its default token write, each with its reason
+  (`plugins/emberdoor-core/lib/reach-remote.mjs`); a header is let through only for the host of the repository over https. The settings of the person's own account stay, and hooks, signing of a push, bundles, alternate refs, a file monitor and submodules are switched off on every call. Between the question and the call, somebody who can write to `.git` can still change it.
+- **A `success` can always be taken away.** Without a written record no check gets better, but one that says `success` is lowered when it is not proven now: a result is bad, or the record was changed, was rewritten or is incomplete.
+  This holds for the last commit of every change of the task, because each can be merged on its own. The check follows the change that was opened last, and on the others it is never raised.
+- **Nothing makes up for a result that is gone,** in the task or the release that it belongs to. A task whose release lost a result can still be delivered by a newer release, which stands on results of its own. A state that was already recorded stays, because the record is history, but the check on the commit is no longer `success`. The subject can still end without success, by a rejection or a cancelled item.
+  An adapter therefore hands over every attempt of a run, and none that has not ended.
+- **A red run of a named kind ends a release** that is not in production yet, also after a pass: a step `rejected` names the run, a new pass does not bring it back, and the way out is a new release. A task that was `mergeable` goes back.
+  Once production is being changed, a red run of acceptance rolls nothing back: the rule above keeps the release from `live`. After a result that proved nothing, the acceptance and the approval are given again on the new pass.
+- **Old records stay readable.** An earlier form of this record wrote a step from a state to itself for a result that held a release. Nothing writes it any more; where it is there, its result has to be there still.
+- **A recorded step counts only while the platforms give it again,** with its accounts, verdicts and digests. One step that differs stops the run.
+- **Each step is judged with the delivery file of the commit it names,** so a later change of the file stops no record. Only commits that the default branch itself went
+  through count, by first parent: a file that was only on another branch never judges. A step may not name an older file than the step before.
+  A new step asks again whose word the acceptance is, with the file of today: a reference says nothing about who spoke, and an account can be taken off the list.
+  What this cannot show: whoever may write to the record can add a step that names an older file of the default branch, as long as no newer one was used. The facts still have to give that step.
+- **A deleted fact is "could not measure".** No word in the delivery file makes up for it: anybody who can change the default branch could write one, and bring back a pass that a
+  deleted red run had ended. A release has a way out: a new release. A task has none in this version, not even new tests (M154): its item can only be cancelled.
+- **A late fact is asked for by a person.** When a fact arrives after later steps were recorded, the run stops and names it. A request in the delivery file
+  (`reconciliations`) then adds one step, `reconciled`: it names the late facts and the last step that all the facts still give, and the state is computed from there. The old steps stay
+  and no longer count. The request cannot choose the state, and it covers nothing but the facts it names: without them, the whole old record has to be given again,
+  at every later run too. The account in the request is what the file says, not something proven.
 - **`superseded`** ends a release that has not reached `deploying` when a newer one is cut. An accepted one is superseded only by a person.
 - **The pivot is `deploying` in production.** Everything before it can be dropped unseen by users. After it, the only automatic
   way back is the previous digest. A `forward-only` release has none and must name a repair path first (REQ-DELIV-047).
@@ -349,12 +415,14 @@ Branch `emberdoor/delivery`, with no common history with the code, protected aga
 ```text
 tasks/<item>/<seq>.json        one step of a task
 releases/<id>/<seq>.json       one step of a release
+<the folder of either>/results/<sha256>.json  one result that was seen
 evidence/<commit>/<kind>.json  reduced receipt, test results, candidate
 environments/<name>/<seq>.json deployments, rehearsals, halts
 ```
 
 One file per step: two subjects never conflict, and two writers of the same step always do. Each entry holds the hash of the one
-before it for the same subject.
+before it for the same subject. A result is chained to nothing: its name is the hash of what it says, and the history of the branch shows when one was taken out.
+`reconcile` reads that history too, and adds nothing to a record from which a file was removed.
 
 The record never overrides a platform. Before a promotion the tree, the digests, the CI results and the approval are read again from their owners
 (REQ-DELIV-040), so a forged entry about them causes nothing but a delay.

@@ -70,6 +70,7 @@ emberdoor — Emberdoor for Claude Code
   emberdoor delivery check        what is configured and missing on the way to production, from .emberdoor/delivery.json
                                 (plugin emberdoor-delivery, incubating; exit 0 complete, 1 something to fix, 2 could-not-measure)
                                 [--online] asks your forge with your read-only token [--json]
+  emberdoor delivery read         what your platform shows now, writing nothing; also status, why, verify-ledger, reconcile and help
   emberdoor packs [list]          every pack the kernel loader reads from enabled plugins
   emberdoor packs show <ref>      one resolved pack as JSON [--profile <file>] [--control <id>]
   emberdoor packs check <ref>     run its checks[] into check-result.v1 (exit 0 clean, 1 failed,
@@ -603,11 +604,18 @@ o un nome in un'altra lingua.
 
 ```
 emberdoor delivery check [--online] [--plans] [--json]
+emberdoor delivery read [<item or release>] [--repository <owner/name>] [--json]
+emberdoor delivery reconcile [--task <key>] [--release <id>] [--remote <name>] [--json]
+emberdoor delivery status [<item or release>] [--fetch] [--remote <name>] [--json]
+emberdoor delivery why <digest, commit, item or release> [--fetch] [--remote <name>] [--json]
+emberdoor delivery verify-ledger [--fetch] [--remote <name>] [--json]
 ```
 
 Lo fornisce il plugin [`emberdoor-delivery`](/it/plugins/delivery/), in incubazione e spento per impostazione predefinita. Il kernel
 lo avvia solo se il plugin è installato e attivo; altrimenti lo dice ed esce con `2`. La pagina
-[Controllare una consegna](/it/how-to/check-a-delivery/) mostra come usarlo.
+[Controllare una consegna](/it/how-to/check-a-delivery/) mostra come usare `check`, e
+[che cosa mostra GitHub adesso](/it/plugins/delivery/#che-cosa-mostra-github-adesso) spiega `read`. Gli altri quattro lavorano sul registro; in questa
+versione `reconcile` risponde `unsupported` con codice `2` su un progetto reale, perché nessuna piattaforma può ancora essere letta nel registro.
 
 ## `emberdoor packs`
 

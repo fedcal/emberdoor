@@ -51,6 +51,7 @@ node plugins/emberdoor-core/bin/emberdoor.mjs validate finding.v1 .emberdoor/bla
 | `pack.v3` | Un pacchetto di stack: come si riconosce lo stack, i controlli e gli strumenti del progetto che esegue, e che cosa lascia a chi legge | la cartella `packs/` di un plugin, letta da `lib/packs.mjs` ed eseguita da `emberdoor stacks` |
 | `strike.v1` | La traccia di un passaggio "Scan wide, strike narrow"; pilota opzionale, spento per default | un agente pilota, con `blackboard_write` sotto `<agente>.strike` |
 | `tenant.v1` | Il file di consegna di un progetto | una persona; lo legge `emberdoor-delivery` |
+| `tenant.v2` | In incubazione. `tenant.v1` con ciò che le persone dicono del registro della consegna | una persona; lo legge `emberdoor-delivery` |
 | `environment.v1` | Un ambiente dentro `tenant.v1` | una persona; lo legge `emberdoor-delivery` |
 | `signal.v1` | Una conseguenza per un altro ambito, come domanda a chi ne risponde | qualsiasi agente di un'ondata, con `blackboard_write` sotto `<agente>.signals`; l'orchestratore aggiunge `disposition` |
 | `change-impact.v1` | I file che ogni reparto deve cambiare per una modifica voluta | una persona o un agente; letto da `emberdoor impact check` |
@@ -652,6 +653,53 @@ lo legge, vi si cercano comunque le credenziali, e il controllo ne elenca le chi
 }
 ```
 
+## `delivery-step.v1`
+
+**In incubazione.** Un passo di un'attività o di un rilascio: un file sul branch `emberdoor/delivery`, legato al passo precedente dal suo hash.
+Contiene chiavi, commit, digest, riferimenti e id di account, e nessun nome, indirizzo o messaggio. Un passo dichiara ciò che è stato letto dalle
+piattaforme. Da solo non è una prova, perché chi può scrivere sul branch può aggiungerne uno.
+
+```json
+{
+  "schema": "delivery-step.v1",
+  "tenant": "orders",
+  "subject": { "kind": "task", "id": "ORD-142" },
+  "seq": 1,
+  "previous": null,
+  "from": null,
+  "to": "planned",
+  "assignment": 0,
+  "at": "2026-12-01T08:00:00Z",
+  "cause": { "kind": "item", "ref": "item/ORD-142" },
+  "actor": { "kind": "engine" },
+  "evidence": [{ "kind": "item", "ref": "item/ORD-142" }]
+}
+```
+
+## `tenant.v2`
+
+**In incubazione.** `tenant.v1` con due elenchi in più, `reconciliations` e `confirmations`: ciò che una persona dice del registro della
+consegna. Un file `tenant.v1` resta valido, e cambia solo il valore di `schema` quando gli serve uno dei due elenchi. La
+[pagina del plugin](/it/plugins/delivery/) dice quando ciascuno conta.
+
+```json
+{
+  "schema": "tenant.v2",
+  "tenant": "orders",
+  "components": [{ "id": "api", "path": "backend", "stack": "maven" }],
+  "environments": [{ "schema": "environment.v1", "id": "development", "role": "development", "order": 1 }],
+  "confirmations": [{
+    "task": "ORD-142",
+    "release": { "id": "r-8", "commit": "1111111111111111111111111111111111111111" },
+    "laterCommits": ["2222222222222222222222222222222222222222"],
+    "meaning": "still-there",
+    "by": { "provider": "github", "accountId": "1002" },
+    "at": "2026-12-24T10:00:00Z",
+    "reason": "Ho fatto un ordine in produzione e parte come prima"
+  }]
+}
+```
+
 ## `environment.v1`
 
 Un ambiente dentro `tenant.v1`. Obbligatori: `schema`, `id`, `role`, `order`. Un comando è un elenco di argomenti, mai una riga
@@ -749,6 +797,7 @@ tutti gli schemi della directory; `handoff.v1` resta valido accanto a `handoff.v
 | `check-result.v1` | `schemas/check-result.v1.schema.json` | `schema`, `producedBy`, `checkId`, `plugin`, `kind`, `target`, `status`, `exitCode`, `reason`, `evidence`, `startedAt`, `finishedAt`, `durationMs`, `tool` | 20 |
 | `compliance-check.v1` | `schemas/compliance-check.v1.schema.json` | `schema`, `producedBy`, `controlId`, `jurisdiction`, `instrument`, `requirement`, `status`, `rationale`, `assessedOn`, `disclaimer` | 13 |
 | `debug.v1` | `schemas/debug.v1.schema.json` | `schema`, `producedBy`, `symptom`, `reproduction`, `hypotheses`, `status` | 10 |
+| `delivery-step.v1` | `schemas/delivery-step.v1.schema.json` | `schema`, `tenant`, `subject`, `seq`, `previous`, `from`, `to`, `at`, `cause`, `actor`, `evidence` | 12 |
 | `design.v1` | `schemas/design.v1.schema.json` | `schema`, `producedBy`, `intent`, `why`, `size`, `goals`, `approaches` | 15 |
 | `environment.v1` | `schemas/environment.v1.schema.json` | `schema`, `id`, `role`, `order` | 17 |
 | `estimate.v1` | `schemas/estimate.v1.schema.json` | `schema`, `producedBy`, `scope`, `items`, `assumptions` | 9 |
@@ -768,6 +817,7 @@ tutti gli schemi della directory; `handoff.v1` resta valido accanto a `handoff.v
 | `signal.v1` | `schemas/signal.v1.schema.json` | `schema`, `producedBy`, `id`, `domain`, `suggestedOwner`, `claim`, `basis`, `evidence`, `asksFor`, `urgency`, `trigger` | 12 |
 | `strike.v1` | `schemas/strike.v1.schema.json` | `schema`, `producedBy`, `mode`, `class`, `why` | 13 |
 | `tenant.v1` | `schemas/tenant.v1.schema.json` | `schema`, `tenant`, `components`, `environments` | 14 |
+| `tenant.v2` | `schemas/tenant.v2.schema.json` | `schema`, `tenant`, `components`, `environments` | 16 |
 | `tracker-item.v1` | `schemas/tracker-item.v1.schema.json` | `schema`, `producedBy`, `provider`, `sourceId`, `title`, `type`, `state`, `nativeState` | 21 |
 <!-- /gen:index -->
 
@@ -867,6 +917,25 @@ proprietà aggiuntive rifiutate.
 | `rootCause` | `string` | no | length 1–∞ |
 | `regressionTest` | `object` | no | — |
 | `layersValidated` | `array<string>` | no | — |
+
+### `delivery-step.v1` campi
+
+proprietà aggiuntive rifiutate.
+
+| Campo | Tipo | Obbligatorio | Vincoli |
+|---|---|---|---|
+| `schema` | `const "delivery-step.v1"` | sì | — |
+| `tenant` | `string` | sì | pattern `^[a-z0-9][a-z0-9-]{0,62}$` |
+| `subject` | `object` | sì | — |
+| `seq` | `integer` | sì | 1–∞ |
+| `previous` | `string\|null` | sì | pattern `^sha256:[a-f0-9]{64}$` |
+| `from` | `string\|null` | sì | pattern `^[a-z][a-z_]{1,30}$` |
+| `to` | `string` | sì | pattern `^[a-z][a-z_]{1,30}$` |
+| `assignment` | `integer` | no | 0–∞ |
+| `at` | `string` | sì | pattern `^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z$` |
+| `cause` | `object` | sì | — |
+| `actor` | `object` | sì | — |
+| `evidence` | `array<object>` | sì | items 0–1000 |
 
 ### `design.v1` campi
 
@@ -1234,6 +1303,29 @@ proprietà aggiuntive rifiutate.
 | `tasks` | `object` | no | — |
 | `stateLabels` | `array<object>` | no | items 0–60 |
 | `extra` | `object` | no | — |
+
+### `tenant.v2` campi
+
+proprietà aggiuntive rifiutate.
+
+| Campo | Tipo | Obbligatorio | Vincoli |
+|---|---|---|---|
+| `schema` | `const "tenant.v2"` | sì | — |
+| `tenant` | `string` | sì | pattern `^[a-z0-9][a-z0-9-]{0,62}$` |
+| `tracker` | `object` | no | — |
+| `chat` | `array<object>` | no | items 0–10 |
+| `forge` | `object` | no | — |
+| `ci` | `object` | no | — |
+| `components` | `array<object>` | sì | items 1–50 |
+| `endToEnd` | `object` | no | — |
+| `environments` | `array<$ref environment.v1>` | sì | items 0–50 |
+| `notUsed` | `array<object>` | no | items 0–3 |
+| `limits` | `object` | no | — |
+| `tasks` | `object` | no | — |
+| `stateLabels` | `array<object>` | no | items 0–60 |
+| `extra` | `object` | no | — |
+| `reconciliations` | `array<object>` | no | items 0–200 |
+| `confirmations` | `array<object>` | no | items 0–200 |
 
 ### `tracker-item.v1` campi
 

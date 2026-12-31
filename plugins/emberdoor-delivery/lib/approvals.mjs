@@ -3,6 +3,7 @@
  * says (REQ-DELIV-006). Only a rule that was read is `enforced`; no answer is never turned into one.
  */
 import { PERSON, cap } from './capability.mjs';
+import { approversOf } from './decisions.mjs';
 import { say } from './messages.mjs';
 
 /** Acceptance and production always have one; another environment when the file gives it one. */
@@ -13,7 +14,13 @@ const planOf = (facts, provider) => {
   return f ? { id: f.id, offeredBy: f.offeredBy, statement: f.statement, source: f.source, readOn: f.readOn } : null;
 };
 
-export function approval(t, env, { facts, online, name }) {
+/** What is known of the approval, and a note when the file lists nobody who may give it. A note is no finding. */
+export function approval(t, env, seen) {
+  const part = known(t, env, seen);
+  return approversOf(env).length ? part : { ...part, notes: [...part.notes, say('nobody-may-approve')] };
+}
+
+function known(t, env, { facts, online, name }) {
   const id = `approval:${env.id}`;
   const stated = env.approval ?? 'manual';
   const base = { role: env.role, label: env.label ?? null };
