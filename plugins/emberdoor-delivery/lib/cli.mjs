@@ -8,6 +8,7 @@
  * documented in references/json-output.md, because other programs read it.
  */
 import { clean, cleanDeep } from './text.mjs';
+import { assign, renderAssign } from './assign.mjs';
 import { check } from './check.mjs';
 import { evidence, renderEvidence } from './evidence-command.mjs';
 import { say } from './messages.mjs';
@@ -80,6 +81,9 @@ export const USAGE = `emberdoor delivery: check and record the way to production
   emberdoor delivery evidence [--commit <id>] [--remote <name>] [--json]
         add the receipt of a commit to the record, without paths, names or arguments. It opens nothing
         alone: the run of your own CI on that commit has to be green as well
+  emberdoor delivery assign <item> (--rules <file> [--role <role>] [--component <a,b>] | --to <account id>) [--json]
+        who could get the item, by the rules that a person wrote in that file or by your own choice, with
+        the rule as the reason. It looks at nobody's speed or past work, and writes nothing
   emberdoor delivery pick <item> [--files <a,b>] [--to <folder>] [--as <account id>] [--remote <name>] [--json]
         a branch, a worktree and a brief for an item that is assigned. No model is started. Refused in a
         shell that holds a credential of an environment. --files: what the work will touch
@@ -111,6 +115,7 @@ const COMMANDS = {
   lines: { values: ['environment'], key: 'required', run: lines, render: renderLines },
   'one-build': { key: 'required', run: oneBuild, render: renderOneBuild },
   evidence: { values: ['commit', 'remote'], run: evidence, render: renderEvidence },
+  assign: { values: ['rules', 'role', 'component', 'to'], key: 'required', run: assign, render: renderAssign, anybody: true },
   pick: { values: ['files', 'to', 'as', 'remote'], key: 'required', run: pick, render: renderPick, anybody: true },
   start: { values: ['model'], key: 'required', run: start, render: renderStart },
   'verify-ledger': { flags: ['fetch'], values: ['remote'], run: verifyLedger, render: renderVerify },
@@ -132,7 +137,7 @@ function parse(command, args) {
   return options.remote === undefined || isRemoteName(options.remote) ? options : null;
 }
 
-export async function run(args, { root, kernel, env = process.env, out = console.log, errOut = console.error, http = {}, person = atTerminal() }) {
+export async function run(args, { root, kernel, env = process.env, out = console.log, errOut = console.error, http = {}, person = atTerminal(), now = Date.now }) {
   const [name, ...rest] = args;
   if (name === undefined || name === 'help' || name === '--help' || name === '-h') { out(USAGE); return 0; }
   const command = Object.hasOwn(COMMANDS, name) ? COMMANDS[name] : null;
@@ -156,7 +161,7 @@ export async function run(args, { root, kernel, env = process.env, out = console
       out(json ? JSON.stringify({ command: name, format: 1, verdict: 'refused', exitCode: 1, ...marked, reason }, null, 2) : `Refused: ${gone} (exit 1)`);
       return 1;
     }
-    report = await command.run({ root, kernel, env, http, person, tell: json ? errOut : out, quiet: Boolean(json) }, options);
+    report = await command.run({ root, kernel, env, http, person, now, tell: json ? errOut : out, quiet: Boolean(json) }, options);
   } catch (err) {
     // A crash is never a finding: nothing was measured.
     const reason = say('unexpected-error', { detail: clean(err?.message ?? 'unknown', 300) });
