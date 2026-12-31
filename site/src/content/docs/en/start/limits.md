@@ -374,6 +374,23 @@ These were proposed as requirements and are not planned. The [requirements regis
 | `REQ-K410B-031` | Systematic review of the literature | not enough evidence of value | a user asks for it |
 | `REQ-MKT-015` | Using another method as an optional input | declined for good for that plugin | for other methods, only as a new requirement after market validation |
 
+### Not yet: what the analyses declined
+
+Seven comparisons with other tools declined 431 rows. They are now 350 requirements, each with an id in
+[section 7 of the register](https://github.com/fedcal/emberdoor/blob/main/docs/requirements/parity-register.md). **None of this is built as a result**, and none has acceptance criteria yet. Most have a milestone.
+These groups have none:
+
+| Group | Not yet |
+|---|---|
+| `NEW-PERSONA` | Answers in the voice of a persona or of a panel, a model that grades itself, one score made of many |
+| `NEW-PERSONAL` | Personal productivity, coaching, learning, the home and its network |
+| `NEW-MEDIA` | Making video, slides, images and icons |
+| `NEW-SCRAPE` | Reading web pages by program. No source has been checked for its terms or the law |
+| `NEW-MONEY` | Actions with money: wallets, investments, markets |
+| `NEW-NETWORK` | Checks on network devices |
+| `NEW-RUNTIME` | Other runtimes, control panels and workers on other machines |
+| `NEW-REPO` | Guards against abuse of a repository |
+
 ## What Emberdoor is not
 
 - **Not a sandbox.** See the bypass classes above.

@@ -391,6 +391,23 @@ Sono stati proposti come requisiti e non sono previsti. Il [registro dei requisi
 | `REQ-K410B-031` | Revisione sistematica della letteratura | prove di valore insufficienti | la chiede un utente |
 | `REQ-MKT-015` | Usare un altro metodo come ingresso facoltativo | rifiutato in via definitiva per quel plugin | per altri metodi, solo come nuovo requisito dopo la validazione di mercato |
 
+### Non ancora: ciò che le analisi avevano rifiutato
+
+Sette confronti con altri strumenti avevano rifiutato 431 righe. Ora sono 350 requisiti, ciascuno con un id nella
+[sezione 7 del registro](https://github.com/fedcal/emberdoor/blob/main/docs/requirements/parity-register.md). **Questo non significa che siano costruiti**, e nessuno ha ancora criteri di accettazione. La maggior parte ha una milestone.
+Questi gruppi non ne hanno una:
+
+| Gruppo | Non ancora |
+|---|---|
+| `NEW-PERSONA` | Personaggi, gruppi di personaggi, un modello che valuta sé stesso, un solo punteggio fatto di molti |
+| `NEW-PERSONAL` | Produttività personale, coaching, studio, la casa e la sua rete |
+| `NEW-MEDIA` | Produrre video, presentazioni, immagini e icone |
+| `NEW-SCRAPE` | Leggere pagine web con un programma. Di nessuna fonte sono stati controllati i termini o la legge |
+| `NEW-MONEY` | Azioni con denaro: portafogli, investimenti, mercati |
+| `NEW-NETWORK` | Controlli sugli apparati di rete |
+| `NEW-RUNTIME` | Altri ambienti, pannelli di controllo e lavoratori su altre macchine |
+| `NEW-REPO` | Protezioni contro l'abuso di un repository |
+
 ## Che cosa Emberdoor non è
 
 - **Non è una sandbox.** Vedi le classi di aggiramento qui sopra.
