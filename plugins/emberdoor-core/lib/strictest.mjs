@@ -128,6 +128,7 @@ export const STRICTEST = Object.freeze({
   secretScan: onSomewhere((c) => c.secretScan),
   verifyOnStop: onSomewhere((c) => c.verifyOnStop),
   defaultBranchCommit: highest('defaultBranchCommit', ['off', 'ask', 'deny']),
+  commitMessage: highest('commitMessage', ['off', 'warn', 'deny']),
   verify,
   tdd: (cfgs) => ({ level: cfgs.some((c) => c.tdd?.level !== 'off') ? 'warn' : 'off', failFirst: cfgs.some((c) => c.tdd?.failFirst !== false) }),
   disciplines: strictestDisciplines,

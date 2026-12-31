@@ -60,6 +60,7 @@
         "secretScan",
         "runtime.unsupported",
         "defaultBranchCommit",
+        "commitMessage",
         "secretPaths",
         "securityLevels.shell",
         "securityLevels.git",

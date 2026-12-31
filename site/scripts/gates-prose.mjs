@@ -304,6 +304,20 @@ export const GATES = {
     },
     input: 'git worktree remove ../feature',
   },
+  'commit-message': {
+    kind: 'note-commit', script: 'guard-bash.mjs', override: 'commit-message',
+    en: {
+      summary: 'Tells Claude when the subject of a commit does not follow Conventional Commits. A project can make it a refusal, or switch it off.',
+      fires: 'A Bash or PowerShell command runs `git commit` with a message whose first line does not have the form of [Conventional Commits 1.0.0](https://www.conventionalcommits.org/en/v1.0.0/): a type, a scope in brackets if there is one, a colon and a description. The commit runs, and Claude gets a note that says so. Only the form is read: the specification lets a project use types of its own, so no list of types is applied.\n\nThe message is read from `-m`, `--message`, a file given with `-F`, and one here-document.\n\nThe project chooses with `commitMessage` in `.emberdoor/config.json`: `"warn"` is the default, `"deny"` refuses the commit, `"off"` says nothing. With several governing projects the strictest value holds.\n\nLeft alone: the subjects that git writes for a merge, a revert or a fixup, `git commit --amend --no-edit`, and `git commit --dry-run`.',
+      miss: 'A message that the command does not tell: one written in the editor, held in a variable, made by another command, or in a file that the same command writes. `git merge -m`, `git tag -m`, an alias, a script. Whether the type fits the change.',
+    },
+    it: {
+      summary: 'Dice a Claude quando il titolo di un commit non segue Conventional Commits. Un progetto può farne un rifiuto, o spegnerlo.',
+      fires: 'Un comando Bash o PowerShell esegue `git commit` con un messaggio la cui prima riga non ha la forma di [Conventional Commits 1.0.0](https://www.conventionalcommits.org/en/v1.0.0/): un tipo, un ambito tra parentesi se c\'è, i due punti e una descrizione. Il commit viene eseguito e Claude riceve una nota che lo dice. Si legge solo la forma: la specifica permette a un progetto di usare tipi propri, quindi non si applica nessun elenco di tipi.\n\nIl messaggio si legge da `-m`, da `--message`, da un file indicato con `-F` e da un here-document.\n\nIl progetto sceglie con `commitMessage` in `.emberdoor/config.json`: `"warn"` è il valore predefinito, `"deny"` rifiuta il commit, `"off"` non dice nulla. Con più progetti che governano vale il valore più severo.\n\nNon si dice nulla per i titoli che git scrive per un merge, un revert o un fixup, per `git commit --amend --no-edit` e per `git commit --dry-run`.',
+      miss: 'Un messaggio che il comando non dice: scritto nell\'editor, tenuto in una variabile, prodotto da un altro comando, o in un file che lo stesso comando scrive. `git merge -m`, `git tag -m`, un alias, uno script. Se il tipo è adatto alla modifica.',
+    },
+    input: 'git commit -m "changes"',
+  },
   'project-folder-removal': {
     kind: 'ask-shell', script: 'guard-bash.mjs', override: null,
     en: {

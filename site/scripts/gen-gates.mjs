@@ -11,6 +11,7 @@ import { SECRETS } from '../../plugins/emberdoor-core/lib/secrets.mjs';
 import { recordStateReason } from '../../plugins/emberdoor-core/lib/record-states.mjs';
 import { STATES } from '../../plugins/emberdoor-core/lib/evidence-index.mjs';
 import { secondFolderReason } from '../../plugins/emberdoor-core/lib/state-folder-rules.mjs';
+import { MESSAGE_WHY } from '../../plugins/emberdoor-core/lib/commit-message.mjs';
 import { COMMIT_WHY, DISCARD_WHY, REMOVAL_WHY, UNWATCHED } from '../../plugins/emberdoor-core/lib/shell-questions.mjs';
 import { HOOKS_OFF_WHY } from '../../plugins/emberdoor-core/lib/hooks-off.mjs';
 import { worktreeWhy } from '../../plugins/emberdoor-core/lib/worktree-files.mjs';
@@ -72,6 +73,7 @@ const askedOut = (id, why) => ({ exit: 0, ch: 'stdout', text: JSON.stringify({ h
 const OUT = {
   'git-discard-work': askedOut('git-discard-work', DISCARD_WHY.branch),
   'git-commit-default-branch': askedOut('git-commit-default-branch', COMMIT_WHY('main')),
+  'commit-message': { exit: 0, ch: 'stdout', text: JSON.stringify({ hookSpecificOutput: { hookEventName: 'PreToolUse', additionalContext: `Emberdoor gate \`commit-message\` let this command run and has a note about it.\n${MESSAGE_WHY}` } }) },
   'hooks-off': askedOut('hooks-off', HOOKS_OFF_WHY.all('.claude/settings.local.json')),
   'git-hook-bypass': askedOut('git-hook-bypass', BYPASS_WHY.option),
   'secret-path-read': askedOut('secret-path-read', SECRET_READ_WHY('`.env`')),

@@ -11,11 +11,14 @@
  *  - `project-folder-removal` ASKS, with no override: `rm -r` or `mv` of the folder that holds the project takes the
  *    settings of every gate with it, and those are never covered by an override.
  *
+ * It also hands on the subjects of the commits, which lib/commit-message.mjs judges: they are read in the same pass.
+ *
  * In a session that nobody watches a question is a refusal, so every message says how to go on without an answer.
  * Reads the disk only to tell branches and folders. Node standard library only.
  */
 import { step } from './judge-budget.mjs';
 import path from 'node:path';
+import { commitSubject } from './commit-message.mjs';
 import { commitPlace, gitFolders, isFolder, knowsBranch } from './default-branch.mjs';
 import { foldName } from './fold-name.mjs';
 import { placedCommands } from './placed-commands.mjs';
@@ -164,30 +167,39 @@ function takesAway({ name, args, cwd }, roots, seen, pwsh) {
 
 /**
  * What a person is asked about `command`: `questions`, each `{ gate, why, level }` with the level `ask` or `deny`, one
- * per gate; and `untold`, true when a commit was let pass because its branch could not be told.
+ * per gate; `untold`, true when a commit was let pass because its branch could not be told; and `subjects`, the first
+ * lines of the messages that the command tells.
  * `roots`: the folders that hold the project's state. `commitLevel`: `off`, `ask` or `deny`.
+ * `typed`: the command as it was typed, with its line ends, where `command` is a reading of it.
  */
-export function shellQuestions(command, { cwd, roots, commitLevel, pwsh = false }) {
+export function shellQuestions(command, { cwd, roots, commitLevel, pwsh = false, typed = command }) {
   // Also without quotes and escapes: `g"i"t` is git.
-  if (!WORTH_READING.test(command) && !WORTH_READING.test(command.replace(/["'\\]/g, ''))) return { questions: [], untold: false };
+  if (!WORTH_READING.test(command) && !WORTH_READING.test(command.replace(/["'\\]/g, ''))) return { questions: [], untold: false, subjects: [] };
   const found = new Map();
   const seen = newPlaces();
   const real = roots.map((r) => same(realPlace(r, seen) ?? r));
   const branches = new Branches();
   let untold = false;
+  let files = true;
+  const commits = [];
   for (const placed of placedCommands(command, cwd, { pwsh })) {
+    files &&= !placed.writes?.length;
     if (!found.has(REMOVAL) && takesAway(placed, real, seen, pwsh)) found.set(REMOVAL, { gate: REMOVAL, why: REMOVAL_WHY, level: 'ask' });
     const call = commandName(placed.name) === 'git' ? gitCall(placed) : null;
     if (!call) continue;
     branches.follow(call);
     const lost = discards(call);
     if (lost && !found.has(DISCARD)) found.set(DISCARD, { gate: DISCARD, why: DISCARD_WHY[lost], level: 'ask' });
-    if (call.sub !== 'commit' || commitLevel === 'off' || found.has(COMMIT) || commitsNothing(call.args)) continue;
+    if (call.sub !== 'commit' || commitsNothing(call.args)) continue;
+    commits.push(call);
+    if (commitLevel === 'off' || found.has(COMMIT)) continue;
     const { state, branch } = branches.place(call.cwd);
     if (state === 'default') found.set(COMMIT, { gate: COMMIT, why: COMMIT_WHY(shownBranch(branch)), level: commitLevel });
     untold ||= state === 'unknown';
   }
-  return { questions: [...found.values()], untold };
+  // With two commits, a here-document does not say which of them it belongs to.
+  const text = commits.length === 1 ? typed : '';
+  return { questions: [...found.values()], untold, subjects: commits.map(({ args, cwd: at }) => commitSubject({ args, command: text, cwd: at, files })).filter(Boolean) };
 }
 
 /** The name of a branch is text from outside: only its usual characters reach the message. */

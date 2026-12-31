@@ -75,7 +75,7 @@ test('ordinary long commands pass, with less than half the steps there are', asy
   const text = many('A line of text that says what the change does, and why. #\n', 60_000);
   const code = many("export const a# = (b) => b.map((c) => c.x ?? 'y').filter(Boolean); // $# { a: [1, 2] }\n", 90_000);
   for (const command of [
-    `cat > docs/a.md <<'EOF'\n${text}EOF`, `git commit -m '${text}'`, many('ls docs/a#; ', 60_000), `git add ${many('docs/a#.md ', 60_000)}`,
+    `cat > docs/a.md <<'EOF'\n${text}EOF`, `git commit -m 'docs: ${text}'`, many('ls docs/a#; ', 60_000), `git add ${many('docs/a#.md ', 60_000)}`,
     `find ${many('d# ', 12)}${many('-name a# ', 60)}-delete`, `sort ${many('docs/a#.md ', 60_000)}`,
     `cat > docs/a.mjs <<'EOF'\n${code}EOF`, many('grep -n "a#" "$PWD/docs/a#.md" | head -5 && echo "done: a#"; ', 60_000),
   ]) {

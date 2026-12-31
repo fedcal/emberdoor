@@ -39,6 +39,7 @@ export const KERNEL_KEYS = Object.freeze([
   gate('connectors.gate', 'true', { absent: true }),
   gate('lateral.enabled', 'true'),
   gate('defaultBranchCommit', Object.freeze(['off', 'ask', 'deny'])),
+  gate('commitMessage', Object.freeze(['off', 'warn', 'deny'])),
   // A lesson written with no review: 0 is never, then the more sessions it takes the stricter.
   gate('learning.correctionSessions', 'zero-then-more'),
   gate('runtime.unsupported', Object.freeze(['warn', 'block'])),

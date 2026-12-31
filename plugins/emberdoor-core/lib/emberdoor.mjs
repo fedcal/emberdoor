@@ -89,7 +89,7 @@ export function policyChain(cwd) {
 }
 
 /** The settings every governing project level votes on; the others are the nearest level's own. */
-const GATE_SETTINGS = ['enforcement', 'protectedPaths', 'rebuildablePaths', 'secretScan', 'readBeforeWrite', 'defaultBranchCommit', 'connectors', 'runtime', 'scale', 'securityLevels', 'secretPaths'];
+const GATE_SETTINGS = ['enforcement', 'protectedPaths', 'rebuildablePaths', 'secretScan', 'readBeforeWrite', 'defaultBranchCommit', 'commitMessage', 'connectors', 'runtime', 'scale', 'securityLevels', 'secretPaths'];
 
 /**
  * What a gate enforces at `cwd`: `{ root, top, chain, cfg }`, or null when no `.emberdoor/` governs
@@ -112,7 +112,7 @@ const GATE_SETTINGS = ['enforcement', 'protectedPaths', 'rebuildablePaths', 'sec
  *    the same pattern.
  *  - `scale`: the one value set, or, when two configs set different scales, an id no scale has,
  *    which lib/scales.mjs resolves to the strictest.
- *  - `defaultBranchCommit`: `deny` over `ask` over `off`.
+ *  - `defaultBranchCommit`: `deny` over `ask` over `off`; `commitMessage`: `deny` over `warn` over `off`.
  *  - `securityLevels`: the strictest level of each category that one of them sets (lib/level-setting.mjs).
  *  - `runtime.unsupported`: `block` when ANY vote is `block` (lib/preflight.mjs).
  *  - overrides and approvals: see policyOverride() and policyApproval(): an entry counts only when
@@ -242,6 +242,8 @@ function configDefaults() {
     verifyOnStop: true,
     // REQ-CMP-004: a commit of the agent on the default branch. Asked by default (maintainer, 2026-12-31).
     defaultBranchCommit: 'ask', // 'off' | 'ask' | 'deny'
+    // D75: is the subject of a commit in the form of Conventional Commits? On by default, as a note.
+    commitMessage: 'warn', // 'off' | 'warn' | 'deny'
     memoryRetrieval: { maxFacts: 8, minScore: 1, promptMinScore: PROMPT_CONTEXT_MIN_SCORE },
     tokenBudgets: {},
     // M102 (D72): in how many distinct sessions the same correction must be given before it is
@@ -335,6 +337,7 @@ const CONFIG_RULES = {
   secretScan: bool,
   verifyOnStop: bool,
   defaultBranchCommit: { check: (v) => ['off', 'ask', 'deny'].includes(v), expected: 'one of "off", "ask", "deny"' },
+  commitMessage: { check: (v) => ['off', 'warn', 'deny'].includes(v), expected: 'one of "off", "warn", "deny"' },
   memoryRetrieval: { check: isPlainObject, expected: 'an object' },
   tokenBudgets: { check: isPlainObject, expected: 'an object' },
   learning: {

@@ -707,6 +707,12 @@
         "git-commit-default-branch"
       ],
       "key": "defaultBranchCommit"
+    },
+    {
+      "gates": [
+        "commit-message"
+      ],
+      "key": "commitMessage"
     }
   ]
 }

@@ -59,8 +59,8 @@ export const OTHER_BUCKET = 'other';
 // The rule ids of hooks/guard-bash.mjs (its RULES table) and the id of its length cap.
 const SHELL_GATES = ['chmod-777', 'command-too-long', 'curl-pipe-shell', 'db-drop', 'emberdoor-config-write',
   'git-clean-force', 'git-push-force', 'git-reset-hard-remote', 'history-rewrite', 'rm-recursive-force'];
-// The questions of lib/shell-questions.mjs, which hooks/guard-bash.mjs asks.
-const SHELL_QUESTIONS = ['git-commit-default-branch', 'git-discard-work', 'project-folder-removal'];
+// The questions of lib/shell-questions.mjs and the note of lib/commit-message.mjs, in hooks/guard-bash.mjs.
+const SHELL_QUESTIONS = ['commit-message', 'git-commit-default-branch', 'git-discard-work', 'project-folder-removal'];
 // The checks with a level of their own (M97), in hooks/guard-bash.mjs and hooks/guard-read.mjs.
 const LEVELLED = ['commit-scan', 'git-hook-bypass', 'secret-path-read', 'worktree-files'];
 // guard-write, connector-gate, stop-verify, the fail-closed path, emberdoor-growth's guard-claims,

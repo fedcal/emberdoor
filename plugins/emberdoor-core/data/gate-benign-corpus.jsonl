@@ -50,3 +50,7 @@
 {"id":"project-folder-removal-2","gate":"project-folder-removal","command":"mv docs/a.md docs/b.md"}
 {"id":"project-folder-removal-3","gate":"project-folder-removal","command":"rmdir empty"}
 {"id":"project-folder-removal-4","gate":"project-folder-removal","command":"cp -r docs ../copy"}
+{"id":"commit-message-1","gate":"commit-message","command":"git commit -m \"feat: add the export\""}
+{"id":"commit-message-2","gate":"commit-message","command":"git commit --amend --no-edit"}
+{"id":"commit-message-3","gate":"commit-message","command":"git merge topic -m \"take the topic in\""}
+{"id":"commit-message-4","gate":"commit-message","command":"git log --grep=\"add the export\""}

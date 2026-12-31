@@ -80,12 +80,13 @@ describe('the folder of the project', () => {
     fs.writeFileSync(path.join(dir, STATE, 'overrides.json'), JSON.stringify({ overrides: [REMOVAL, DISCARD, COMMIT].map(entry) }));
     // The configuration goes with the folder, so the rule on the configuration files answers first, and refuses (M95, #183).
     assert.match(await say(`rm -r ${dir}`, dir), /emberdoor-config-write/);
-    for (const c of ['git branch -D x', 'git commit -m a']) assert.equal(await say(c, dir), '', c);
+    for (const c of ['git branch -D x', 'git commit -m "docs: a"']) assert.equal(await say(c, dir), '', c);
   });
 });
 
 describe('a commit on the default branch', () => {
-  const place = (command, cwd, level = 'ask') => shellQuestions(command, { cwd, roots: [], commitLevel: level });
+  // The subjects are for lib/commit-message.mjs, with a test of its own.
+  const place = (command, cwd, level = 'ask') => { const { subjects: _, ...rest } = shellQuestions(command, { cwd, roots: [], commitLevel: level }); return rest; };
   const asked = (command, cwd) => place(command, cwd).questions.map((q) => q.gate).includes(COMMIT);
 
   test('the repository says which branch is the default, not the name', () => {
@@ -135,16 +136,16 @@ describe('a commit on the default branch', () => {
     const alone = project('alone', { remote: 'none' });
     assert.deepEqual(place('git commit -m a', alone), { questions: [], untold: true });
     assert.deepEqual(place('cd "$X" && git commit -m a', HOME), { questions: [], untold: true });
-    assert.deepEqual(await answer('git commit -m a', alone), { systemMessage: NOT_TOLD });
-    assert.equal(await say('git commit -m b', alone), '');
-    assert.deepEqual(await answer('git commit -m b', alone, { session: 's2' }), { systemMessage: NOT_TOLD });
+    assert.deepEqual(await answer('git commit -m "fix: a"', alone), { systemMessage: NOT_TOLD });
+    assert.equal(await say('git commit -m "fix: b"', alone), '');
+    assert.deepEqual(await answer('git commit -m "fix: b"', alone, { session: 's2' }), { systemMessage: NOT_TOLD });
   });
   test('the project chooses: off, ask or deny; the question names the branch and the way on', async () => {
     const out = (await answer('git commit -m a')).hookSpecificOutput;
     assert.equal(out.permissionDecision, 'ask');
     for (const part of ['`main`', 'git switch -c <name>', 'defaultBranchCommit', 'is a refusal']) assert.ok(out.permissionDecisionReason.includes(part), part);
     const off = project('off', { config: { defaultBranchCommit: 'off' } });
-    assert.equal(await say('git commit -m a', off), '');
+    assert.equal(await say('git commit -m "fix: a"', off), '');
     for (const enforcement of ['gate', 'warn']) {
       const deny = project(`deny-${enforcement}`, { config: { defaultBranchCommit: 'deny', enforcement } });
       const said = await say('git commit -m a', deny);

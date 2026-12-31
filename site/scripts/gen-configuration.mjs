@@ -46,7 +46,7 @@ const defaults = withConfig(null, (d) => readConfig(d).config);
 const KEYS = ruleKeys();
 const TYPE = {
   indexTokenBudget: 'number', handoffSummaryTokenBudget: 'number', enforcement: 'string', protectedPaths: 'string[]', secretPaths: 'string[]', rebuildablePaths: 'string[]',
-  readBeforeWrite: 'boolean', defaultBranchCommit: 'string', hookTiming: 'boolean', hookStdin: 'object', secretScan: 'boolean', securityLevels: 'object', verifyOnStop: 'boolean', memoryRetrieval: 'object',
+  readBeforeWrite: 'boolean', defaultBranchCommit: 'string', commitMessage: 'string', hookTiming: 'boolean', hookStdin: 'object', secretScan: 'boolean', securityLevels: 'object', verifyOnStop: 'boolean', memoryRetrieval: 'object',
   tokenBudgets: 'object', scale: 'string', lateral: 'object', lateralStrike: 'string', connectors: 'object', runtime: 'object', diagnose: 'object', learning: 'object', overheadBudget: 'object', verify: 'object', tdd: 'object', disciplines: 'object',
   stacks: 'object',
 };
@@ -62,6 +62,7 @@ const READERS = {
   rebuildablePaths: { files: ['hooks/guard-bash.mjs'], en: 'guard-bash hook ([worktree-files](/en/reference/gates/worktree-files/) gate)', it: 'hook guard-bash (gate [worktree-files](/it/reference/gates/worktree-files/))' },
   readBeforeWrite: { files: ['hooks/guard-write.mjs'], en: 'guard-write hook (read-before-write gate)', it: 'hook guard-write (gate read-before-write)' },
   defaultBranchCommit: { files: ['hooks/guard-bash.mjs'], en: 'guard-bash hook ([git-commit-default-branch](/en/reference/gates/git-commit-default-branch/) gate)', it: 'hook guard-bash (gate [git-commit-default-branch](/it/reference/gates/git-commit-default-branch/))' },
+  commitMessage: { files: ['hooks/guard-bash.mjs'], en: 'guard-bash hook ([commit-message](/en/reference/gates/commit-message/) gate)', it: 'hook guard-bash (gate [commit-message](/it/reference/gates/commit-message/))' },
   verifyOnStop: { files: ['hooks/stop-verify.mjs', 'hooks/receipt-relay.mjs'], en: 'stop-verify and receipt-relay hooks', it: 'hook stop-verify e receipt-relay' },
   verify: { files: ['hooks/stop-verify.mjs', 'hooks/receipt-relay.mjs', 'lib/receipt-build.mjs', 'lib/stacks.mjs'], en: 'stop-verify hook (`verify.gate`, `verify.claims`, `verify.unrecognised`, `verify.refuse`, `verify.warnings`, `verify.subagents`) and receipt-relay hook; `emberdoor doctor` (`verify.profiles`, the `verify profile` line); `lib/stacks.mjs` (`verify.stacks`)', it: 'hook stop-verify (`verify.gate`, `verify.claims`, `verify.unrecognised`, `verify.refuse`, `verify.warnings`, `verify.subagents`) e hook receipt-relay; `emberdoor doctor` (`verify.profiles`, la riga `verify profile`); `lib/stacks.mjs` (`verify.stacks`)' },
   disciplines: { files: ['hooks/guard-write.mjs'], en: 'guard-write hook, through `lib/disciplines.mjs` ([below](#disciplines); it warns and never blocks)', it: 'hook guard-write, tramite `lib/disciplines.mjs` ([sotto](#disciplines); avvisa e non blocca mai)' },
@@ -102,6 +103,7 @@ const ALLOWED = {
   rebuildablePaths: () => expectedOf('rebuildablePaths'),
   readBeforeWrite: () => expectedOf('readBeforeWrite'),
   defaultBranchCommit: () => expectedOf('defaultBranchCommit'),
+  commitMessage: () => expectedOf('commitMessage'),
   hookTiming: () => expectedOf('hookTiming'),
   hookStdin: () => expectedOf('hookStdin'),
   secretScan: () => expectedOf('secretScan'),

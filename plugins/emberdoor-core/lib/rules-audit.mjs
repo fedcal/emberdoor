@@ -216,6 +216,7 @@ function gateByKey(policy, table, gate, name = gate) {
   const off = cfg.enforcement === 'off';
   if (gate === 'verify-before-claiming') return { decision: !off && cfg.verifyOnStop !== false ? 'deny' : 'none', gate: name };
   if (gate === 'git-commit-default-branch') return { decision: off || cfg.defaultBranchCommit === 'off' ? 'none' : cfg.defaultBranchCommit, gate: name };
+  if (gate === 'commit-message') return { decision: !off && cfg.commitMessage === 'deny' ? 'deny' : 'none', gate: name };
   if (!BUILT_IN_GATES.includes(gate) || !table) return { decision: 'none', gate: name };
   const said = decisionFor(table, cfg, { gate, override: Boolean(policyOverride(policy, gate)), pinned: policy.pinned ?? [] });
   return { decision: ['deny', 'ask'].includes(said) ? said : 'none', gate: name };

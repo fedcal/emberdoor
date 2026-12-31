@@ -40,7 +40,7 @@ after(() => { for (const d of made) fs.rmSync(d, { recursive: true, force: true 
 
 const LOOSE = {
   securityLevels: { git: 'relaxed', secrets: 'relaxed' },
-  enforcement: 'off', secretScan: false, readBeforeWrite: false, defaultBranchCommit: 'off', verifyOnStop: false, protectedPaths: [],
+  enforcement: 'off', secretScan: false, readBeforeWrite: false, defaultBranchCommit: 'off', commitMessage: 'off', verifyOnStop: false, protectedPaths: [],
   indexTokenBudget: 90000, handoffSummaryTokenBudget: 90000, lateral: { enabled: false }, lateralStrike: 'off',
   memoryRetrieval: { maxFacts: 90, minScore: 0, promptMinScore: 0 }, tokenBudgets: { audit: { tokens: 900000 } },
   scale: 'solo', runtime: { unsupported: 'warn' }, hookTiming: true, diagnose: { maxFieldChars: 2000, export: true },
@@ -50,7 +50,7 @@ const LOOSE = {
 };
 const STRICT = {
   securityLevels: { git: 'locked', connectors: 'strict' },
-  enforcement: 'gate', secretScan: true, readBeforeWrite: true, defaultBranchCommit: 'deny', verifyOnStop: true, protectedPaths: ['only/here/**'],
+  enforcement: 'gate', secretScan: true, readBeforeWrite: true, defaultBranchCommit: 'deny', commitMessage: 'deny', verifyOnStop: true, protectedPaths: ['only/here/**'],
   indexTokenBudget: 100, handoffSummaryTokenBudget: 50, lateral: { enabled: true }, lateralStrike: 'block',
   memoryRetrieval: { maxFacts: 1, minScore: 5, promptMinScore: 9 }, tokenBudgets: { audit: { tokens: 10 } },
   scale: 'enterprise', runtime: { unsupported: 'block' }, hookTiming: false, diagnose: { maxFieldChars: 100, export: false },
@@ -59,7 +59,7 @@ const STRICT = {
   disciplines: { design: 'warn', debug: 'warn', routing: 'off', failedFixes: 2, fixRounds: 2, escalateRound: 2, smallChange: { files: 1, lines: 1 } }, tdd: { level: 'warn', failFirst: true }, stacks: { packs: ['two'] },
 };
 const MIXED = {
-  securityLevels: { git: 'strict', shell: 'relaxed' }, ...LOOSE, enforcement: 'warn', secretScan: true, scale: 'sme', lateralStrike: 'warn', defaultBranchCommit: 'ask' };
+  securityLevels: { git: 'strict', shell: 'relaxed' }, ...LOOSE, enforcement: 'warn', secretScan: true, scale: 'sme', lateralStrike: 'warn', defaultBranchCommit: 'ask', commitMessage: 'warn' };
 
 /** What a state folder can look like on disk. `other` is the sibling folder's name. */
 const SHAPES = {
@@ -111,6 +111,7 @@ const AT_LEAST = {
   rebuildablePaths: (pair, one) => subset(pair, one),
   readBeforeWrite: stillOn,
   defaultBranchCommit: notLower('off', 'ask', 'deny'),
+  commitMessage: notLower('off', 'warn', 'deny'),
   secretScan: stillOn,
   verifyOnStop: stillOn,
   verify: (pair, one) => notLowerIn('gate', 'phrase', 'receipt')(pair, one) && notLowerIn('refuse', 'phrases', 'claims')(pair, one) && notLowerIn('unrecognised', 'silent', 'claim')(pair, one)

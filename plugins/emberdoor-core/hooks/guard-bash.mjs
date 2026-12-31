@@ -80,6 +80,7 @@ import { RECORD_STATE, isRecordFile, recordStateReason, strangeState } from '../
 import { SECRET_READ, SECRET_READ_WHY, secretRead, fromProject } from '../lib/secret-paths.mjs';
 import { levelFor, levelNote } from '../lib/security-levels.mjs';
 import { COMMIT, DISCARD, NOT_TOLD, REMOVAL, UNWATCHED, shellQuestions } from '../lib/shell-questions.mjs';
+import { MESSAGE, MESSAGE_WHY, isConventional } from '../lib/commit-message.mjs';
 
 // bash executes `r\m -rf x` as `rm -rf x`, so the escapes come out before anything matches.
 const unescape = (cmd) => cmd.replace(/\\(?=[A-Za-z])/g, '');
@@ -562,7 +563,7 @@ function hooksOffQuestion() {
 }
 
 // What is ordinary work and can cost some: asked, not refused (lib/shell-questions.mjs says why, for each).
-const work = shellQuestions(text, { cwd: sessionCwd, roots: [...new Set([...policy.chain, ...(hasState(stateRoot) ? [stateRoot] : [])])], commitLevel: cfg.defaultBranchCommit, pwsh: tool === POWERSHELL });
+const work = shellQuestions(text, { cwd: sessionCwd, roots: [...new Set([...policy.chain, ...(hasState(stateRoot) ? [stateRoot] : [])])], commitLevel: cfg.defaultBranchCommit, pwsh: tool === POWERSHELL, typed: command });
 
 /** The questions about ordinary work that no override covers. A commit that the project denies ends the run. */
 function workQuestions() {
@@ -587,6 +588,7 @@ function workQuestions() {
  * why). A command that only mentions things is read without its quoted text: a commit message is not a command.
  */
 let own = null;
+let message = null;
 const ownRules = () => applyUserRules(policy, { tool, read: () => {
   const lists = [...new Set([full, command])].map((reading) => judgeShellWrites(reading, { policy, stateRoot, cwd: sessionCwd, dialect, listed: true }));
   return {
@@ -594,6 +596,19 @@ const ownRules = () => applyUserRules(policy, { tool, read: () => {
     writes: lists.flatMap((l) => l.writes), unchecked: lists.some((l) => l.unchecked),
   };
 } });
+
+/** The subject of a commit that does not follow the form of the project: refused where it says `deny`, else a note. */
+function messageNote() {
+  if (cfg.commitMessage === 'off' || work.subjects.every(isConventional)) return null;
+  const override = policyOverride(policy, MESSAGE);
+  if (override) { recordMetric(root, { kind: 'gate_override_used', gate: 'commit-message', reason: override.reason }); return null; }
+  if (cfg.commitMessage === 'deny') {
+    recordMetric(root, { kind: 'gate_blocked', gate: 'commit-message', tool, ...skillFields });
+    decide('PreToolUse', 'deny', `Emberdoor gate \`commit-message\` blocked this command, as this project's \`commitMessage\` says.\n${MESSAGE_WHY}\n\n${overrideHint(MESSAGE)}`);
+  }
+  recordMetric(root, { kind: 'gate_warned', gate: 'commit-message', tool, ...skillFields });
+  return `Emberdoor gate \`commit-message\` let this command run and has a note about it.\n${MESSAGE_WHY}`;
+}
 
 /** Everything a person must be asked about this command, in one question; ends the run when there is something. */
 function escalate(first = null) {
@@ -607,6 +622,7 @@ function escalate(first = null) {
       `Emberdoor gate \`${q.gate}\` blocked a shell command that skill \`${skill}\` injected while loading.\n${q.why}\n${CANNOT_PROMPT}${q.wayOut ? `\n\n${q.wayOut}` : ''}`).join('\n\n'));
   };
   if (fromSkill) ask(); // nobody can be asked, so this is a deny too
+  message = messageNote();
   own = ownRules();
   ask();
 }
@@ -615,7 +631,7 @@ const finish = () => {
   // Said once in a session, and only here: a commit was let pass because nothing told which branch it goes to.
   const untold = work.untold && !fromSkill && !policyOverride(policy, COMMIT) && tellOncePerSession(root, input.session_id, NOT_TOLD) ? NOT_TOLD : null;
   const unread = commit?.unread ? UNREAD_NOTE({ ...commit.unread, files: commit.unread.files.map(shown) }) : null;
-  const notes = [spared, unread, ...own.finish()].filter(Boolean);
+  const notes = [spared, unread, message, ...own.finish()].filter(Boolean);
   const told = [untold, unread].filter(Boolean); // to the person; the notes are for the model
   if (told.length) emit({ systemMessage: told.join('\n\n'), ...(notes.length && { hookSpecificOutput: { hookEventName: 'PreToolUse', additionalContext: notes.join('\n\n') } }) });
   if (notes.length) addContext('PreToolUse', notes.join('\n\n'));
