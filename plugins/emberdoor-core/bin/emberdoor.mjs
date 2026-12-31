@@ -1187,7 +1187,9 @@ function help() {
                                 tracks (exit 0 everything was read, 2 something could not be read whole)
   emberdoor inventory status [--all]  is the inventory still true (exit 0 no file git can compare changed, 1 a file
                                 changed, 2 no git, none usable or not complete)
-  emberdoor inventory show [modules|env|reading|files|ignored]   what was found [--json]
+  emberdoor inventory show [modules|interfaces|env|reading|files|ignored]   what was found [--json]
+  emberdoor inventory read [status|next|done <path>]   continue a reading pass over the reading list
+  emberdoor inventory history [--json]   what the git history says, with no author, message or diff
   emberdoor impact check <manifest>   did every file a change-impact.v1 manifest lists change on this branch, or
                                 carry a waiver (exit 0 yes, 1 one did not, 2 could-not-measure)
                                 [--base <branch or commit>] [--on YYYY-MM-DD]
