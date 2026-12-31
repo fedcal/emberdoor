@@ -165,6 +165,8 @@ Per la ricevuta legge gli ultimi 64 KiB del trascritto, e fino a 4 MiB dove quel
 
 Quattro registrazioni `PreToolUse` e le due `PreSkillShellCommand` in `hooks.json` del kernel, e il gate sulle affermazioni di `emberdoor-growth`, portano `"onFailure": "block"`: matcher `Bash`, `PowerShell`, `Write|Edit|NotebookEdit` e `mcp__.*` su `PreToolUse`, e `Bash` e `PowerShell` su `PreSkillShellCommand`. Se uno di questi hook va in crash o in timeout, Claude Code blocca la chiamata. Gli altri hook (`Stop`, `SubagentStop`, `PostToolUse`, `UserPromptSubmit`, `SessionStart`) non hanno `onFailure`, quindi un crash lì lascia passare l'azione.
 
+**Quanto costa un gate.** Claude Code avvia il gate della shell come processo nuovo prima di ogni comando della shell. Misurato il 2026-12-31 su una sola macchina (Apple M6, Node.js 26.13.1, mediana di 21 esecuzioni, letta a passi di 10 ms), ha usato circa 80 ms di processore per un comando breve e 90 ms per `git commit`; circa 20 ms sono l'avvio di Node.js. Prima dei livelli di configurazione, dei livelli di sicurezza e delle regole sui worktree e sugli hook saltati, gli stessi comandi richiedevano circa 60 ms. La maggior parte dell'aumento è il caricamento di più moduli. Su una macchina carica l'attesa è più lunga. `emberdoor bench hooks` la misura sulla tua.
+
 ## Scritture di file tramite la shell: che cosa è giudicato e che cosa no
 
 Le modalità auto e bypassPermissions di Claude Code instradano molte modifiche tramite Bash
