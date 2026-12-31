@@ -1,6 +1,6 @@
 ---
 name: run-sourcing-event
-description: Compare the offers of several suppliers by criteria and weights that a person fixed before anybody read an offer, check that no offer lacks something it must have, and record the choice with its cost over the years. Use before buying a service or changing supplier, when one offer is on the table and nobody asked for another, or when somebody must explain a choice later. Never orders, pays, or writes to a supplier. Not for choosing a technology (emberdoor-research evaluate-technology), for reading the contract (emberdoor-legal review-contract), or for the supplier list (keep-vendors).
+description: Compares suppliers' offers by weights fixed before reading them. Use before buying a service or changing supplier. Not for a technology (evaluate-technology) or the supplier list (keep-vendors).
 argument-hint: "\"<what you need>\" [--check]"
 user-invocable: true
 model: sonnet
@@ -14,6 +14,10 @@ license: Apache-2.0
 # Criteria first, offers after
 
 `--check` runs step 4 only.
+
+## What it covers and when to use it
+
+Compare the offers of several suppliers by criteria and weights that a person fixed before anybody read an offer, check that no offer lacks something it must have, and record the choice with its cost over the years. Use before buying a service or changing supplier, when one offer is on the table and nobody asked for another, or when somebody must explain a choice later. Never orders, pays, or writes to a supplier. Not for choosing a technology (emberdoor-research evaluate-technology), for reading the contract (emberdoor-legal review-contract), or for the supplier list (keep-vendors).
 
 ## 1. The need and the criteria, before any offer
 

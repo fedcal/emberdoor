@@ -1,6 +1,6 @@
 ---
 name: budget-tracking
-description: Set up and run budget-versus-actual tracking with earned-value variance analysis, forecast at completion, and an agreed escalation threshold. Use when a project has a budget and someone must know whether it will hold, when a monthly cost review is due, when a variance needs explaining, or when a re-baseline is being proposed. Turns a one-off estimate into a control instrument.
+description: Compares budget and actual cost with earned value and a forecast at completion. Use when a project budget may not hold, a variance needs explaining or a monthly cost review is due.
 user-invocable: true
 argument-hint: "[setup|review] [--period YYYY-MM]"
 agent: emberdoor-economics:cost-engineer
@@ -19,6 +19,10 @@ the estimate a **control instrument**: measured every period, with a variance ex
 forecast, and a pre-agreed threshold at which someone is told.
 
 **Not financial advice.** Analytical decision support, not statutory reporting.
+
+## What it covers and when to use it
+
+Set up and run budget-versus-actual tracking with earned-value variance analysis, forecast at completion, and an agreed escalation threshold. Use when a project has a budget and someone must know whether it will hold, when a monthly cost review is due, when a variance needs explaining, or when a re-baseline is being proposed. Turns a one-off estimate into a control instrument.
 
 ## Two modes
 

@@ -1,6 +1,6 @@
 ---
 name: plan-continuity
-description: Record what a business cannot stop doing, how fast each activity must come back, what it depends on, what people do meanwhile, and when somebody last tried a real recovery. Use when someone asks "what happens if the supplier, the server or the only person who knows goes away", for a continuity plan a customer asked for, or when a recovery exercise is old. Not for service targets of software (emberdoor-quality define-slo), an incident that is happening now, or backup configuration.
+description: Writes a business continuity plan with recovery times. Use when a supplier, a server or the only person who knows could go, or a customer asks for the plan. Not for SLOs (define-slo).
 allowed-tools: Read Grep Glob Bash(emberdoor.mjs register show *) Bash(emberdoor.mjs register check *) Bash(emberdoor.mjs register example *)
 disallowed-tools: mcp__*
 argument-hint: "[activity]"
@@ -14,6 +14,10 @@ license: Apache-2.0
 ---
 
 # Plan for the day something stops
+
+## What it covers and when to use it
+
+Record what a business cannot stop doing, how fast each activity must come back, what it depends on, what people do meanwhile, and when somebody last tried a real recovery. Use when someone asks "what happens if the supplier, the server or the only person who knows goes away", for a continuity plan a customer asked for, or when a recovery exercise is old. Not for service targets of software (emberdoor-quality define-slo), an incident that is happening now, or backup configuration.
 
 ## Fill it
 

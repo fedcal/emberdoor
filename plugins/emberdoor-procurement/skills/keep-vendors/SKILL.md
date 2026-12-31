@@ -1,6 +1,6 @@
 ---
 name: keep-vendors
-description: Keep one list of suppliers with owner, data, agreement, renewal and notice, and report the renewals that need a decision now, sub-processors without a data agreement, suppliers paid but not listed, and the credit a missed service level is worth. Use when someone asks "what renews soon", "who has our customers' data", "what do we pay for twice", before publishing a list of sub-processors, or once a month. It cancels, pays and claims nothing. Not for reading a contract against your positions (emberdoor-legal review-contract), or for choosing a technology (emberdoor-research evaluate-technology).
+description: Keeps the list of suppliers with owner, data, renewal and notice. Use for what renews soon, who has customer data, or sub-processors. Not to read a contract (review-contract).
 allowed-tools: Read Grep Glob Bash(emberdoor.mjs register show *) Bash(emberdoor.mjs register check *) Bash(emberdoor.mjs register example *) Bash(node ${CLAUDE_PLUGIN_ROOT}/scripts/dpa-check.mjs *) Bash(node ${CLAUDE_PLUGIN_ROOT}/scripts/vendor-score.mjs *)
 disallowed-tools: mcp__*
 argument-hint: "[--check] [--spend file.csv] [--availability file.csv]"
@@ -16,6 +16,10 @@ license: Apache-2.0
 # Keep the vendor list
 
 One row for each supplier you pay or give data to. `--check` runs only section 3.
+
+## What it covers and when to use it
+
+Keep one list of suppliers with owner, data, agreement, renewal and notice, and report the renewals that need a decision now, sub-processors without a data agreement, suppliers paid but not listed, and the credit a missed service level is worth. Use when someone asks "what renews soon", "who has our customers' data", "what do we pay for twice", before publishing a list of sub-processors, or once a month. It cancels, pays and claims nothing. Not for reading a contract against your positions (emberdoor-legal review-contract), or for choosing a technology (emberdoor-research evaluate-technology).
 
 ## 1. Fill the list
 

@@ -1,6 +1,6 @@
 ---
 name: cash-forecast
-description: Forecast cash week by week from the balance your bank shows and the receipts and payments you expect, each with the reason it moves. Says which week is the lowest, how much of the receipts may be missing before cash is used up, and keeps the list of who is owed what. Use when asked "how long does our money last", "can we pay salaries in March", "what if a client pays less", or before a hire, a purchase or a loan talk. Every sum is made by a tested script, never by the model.
+description: Forecasts cash week by week from the bank balance. Use when asked how long the money lasts, if salaries can be paid, or before a hire, a purchase or a loan.
 user-invocable: true
 argument-hint: "[--weeks N]"
 model: sonnet
@@ -18,6 +18,10 @@ Profit is spread over the year. Cash runs out in one week. This skill finds that
 **Not financial advice.** You collect the facts, the script does the sums, a person decides. Never add,
 subtract or round an amount yourself, and never say that anyone is solvent or insolvent: that is a
 question for an insolvency professional.
+
+## What it covers and when to use it
+
+Forecast cash week by week from the balance your bank shows and the receipts and payments you expect, each with the reason it moves. Says which week is the lowest, how much of the receipts may be missing before cash is used up, and keeps the list of who is owed what. Use when asked "how long does our money last", "can we pay salaries in March", "what if a client pays less", or before a hire, a purchase or a loan talk. Every sum is made by a tested script, never by the model.
 
 ## When not to use it
 

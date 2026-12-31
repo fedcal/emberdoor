@@ -1,6 +1,6 @@
 ---
 name: business-plan
-description: Assemble a financial plan — P&L projection, cash flow, break-even, unit economics, NPV/IRR at a stated discount rate — with coherent scenarios and a sensitivity table, closing with the switching value of the assumption that decides the conclusion. Use for build-or-not decisions, board and funding papers, new product lines, and any argument that ends in "it will pay for itself".
+description: Builds a financial plan with P&L, cash flow, break-even and scenarios. Use for a new product line, a build decision, or a board or funding paper.
 user-invocable: true
 argument-hint: "[venture or product name] [--horizon 5] [--rate 0.12]"
 agent: emberdoor-economics:business-case-analyst
@@ -21,6 +21,10 @@ model has failed regardless of how many tabs it has.
 **Not financial, tax or investment advice.** Analytical decision support. Investment
 decisions, fundraising materials and statutory reporting require a qualified professional and
 independent review.
+
+## What it covers and when to use it
+
+Assemble a financial plan — P&L projection, cash flow, break-even, unit economics, NPV/IRR at a stated discount rate — with coherent scenarios and a sensitivity table, closing with the switching value of the assumption that decides the conclusion. Use for build-or-not decisions, board and funding papers, new product lines, and any argument that ends in "it will pay for itself".
 
 ## The rule that governs everything here
 

@@ -1,6 +1,6 @@
 ---
 name: prepare-tax-questions
-description: Go to the tax adviser with a list instead of a shoebox. Records each choice that touches tax with its facts, the official text read today and the question the adviser must answer, and puts the tax dates on the project's one calendar with the page each date comes from. Use when someone asks "what do I have to pay and when", "can I deduct this", "do I charge VAT to this customer", before a meeting with the accountant, or at the first sale, employee or server in a new country.
+description: Prepares questions and tax dates for the tax adviser. Use for what to pay and when, deductions, VAT for a customer, or a first sale or employee in a new country.
 user-invocable: true
 argument-hint: "[year or period]"
 model: sonnet
@@ -16,6 +16,10 @@ license: Apache-2.0
 **Not tax advice, and nothing is filed.** You write down facts, texts, dates and questions. You never say that tax is
 due, that a cost can be deducted, how much to pay, or that an authority will accept something. You never open a tax
 portal, send a return or make a payment. When the user asks for the answer itself, record it as a question.
+
+## What it covers and when to use it
+
+Go to the tax adviser with a list instead of a shoebox. Records each choice that touches tax with its facts, the official text read today and the question the adviser must answer, and puts the tax dates on the project's one calendar with the page each date comes from. Use when someone asks "what do I have to pay and when", "can I deduct this", "do I charge VAT to this customer", before a meeting with the accountant, or at the first sale, employee or server in a new country.
 
 ## When not to use it
 

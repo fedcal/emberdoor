@@ -1,6 +1,6 @@
 ---
 name: ai-spend-report
-description: Produce a report of AI and token spend for this project from real metrics — per-agent and per-feature attribution, retry waste, prompt-cache economics, token budgets, and the measured saving from the Emberdoor memory system. Use when asked what Claude Code is costing, which agent is expensive, whether a model downgrade is safe, or whether the memory system pays for itself. Reads prices only from pricing.json and reports token counts with no money when it is absent.
+description: Writes a report of AI and token spend from real metrics. Use when asked what Claude Code costs, which agent is expensive, or whether a cheaper model is safe.
 user-invocable: true
 argument-hint: "[--since YYYY-MM-DD] [--until YYYY-MM-DD] [--model <id>]"
 context: fork
@@ -20,6 +20,10 @@ Measures what the AI system costs **from files that exist in this repository**. 
 this skill estimates, extrapolates or recalls a price.
 
 **Not financial advice.** Analytical decision support only.
+
+## What it covers and when to use it
+
+Produce a report of AI and token spend for this project from real metrics — per-agent and per-feature attribution, retry waste, prompt-cache economics, token budgets, and the measured saving from the Emberdoor memory system. Use when asked what Claude Code is costing, which agent is expensive, whether a model downgrade is safe, or whether the memory system pays for itself. Reads prices only from pricing.json and reports token counts with no money when it is absent.
 
 ## Step 0 — Locate prices, or declare their absence
 

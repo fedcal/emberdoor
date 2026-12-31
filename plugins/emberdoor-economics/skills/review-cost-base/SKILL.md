@@ -1,6 +1,6 @@
 ---
 name: review-cost-base
-description: Go through everything that is paid for every month, quarter or year, say what each line is for, and record what a person decides - keep, cut, renegotiate, replace - with a day to look again. Use when costs grew and nobody knows why, before a budget, or when money is short. Totals stay apart by currency. Never cancels or cuts anything. Not for the cloud bill in detail (finops-analyst), for a budget against actuals (budget-tracking), or for the weekly cash position (prepare-cash-forecast).
+description: Goes through every recurring cost and records keep, cut or renegotiate. Use when costs grew or money is short. Not for cloud detail (finops-analyst) or budget against actuals (budget-tracking).
 argument-hint: "[--check]"
 user-invocable: true
 model: sonnet
@@ -14,6 +14,10 @@ license: Apache-2.0
 # What are we paying for?
 
 `--check` runs step 3 only.
+
+## What it covers and when to use it
+
+Go through everything that is paid for every month, quarter or year, say what each line is for, and record what a person decides - keep, cut, renegotiate, replace - with a day to look again. Use when costs grew and nobody knows why, before a budget, or when money is short. Totals stay apart by currency. Never cancels or cuts anything. Not for the cloud bill in detail (finops-analyst), for a budget against actuals (budget-tracking), or for the weekly cash position (prepare-cash-forecast).
 
 ## 1. The lines
 

@@ -1,6 +1,6 @@
 ---
 name: plan-internal-audit
-description: List every part of a business that can be examined, rate how much each matters, and plan who examines what, against what and by when, with a person's reason for every part left out. Use for a yearly internal audit plan, when someone asks "what should we check first", or when a planned examination is late. Not for testing one control (test-controls), for the documents an examiner asked for (prepare-audit-file) or for a review of code (emberdoor-core audit sweep).
+description: Plans who examines which part of the business, against what and by when. Use for a yearly internal audit plan or when asked what to check first. Not to test one control (test-controls).
 allowed-tools: Read Grep Glob Bash(emberdoor.mjs register show *) Bash(emberdoor.mjs register check *) Bash(emberdoor.mjs register example *)
 disallowed-tools: mcp__*
 argument-hint: "[year]"
@@ -17,6 +17,10 @@ license: Apache-2.0
 
 A plan is a list of everything that could be examined, with a decision on each. What is left out needs a
 reason and a name, the same as what is in.
+
+## What it covers and when to use it
+
+List every part of a business that can be examined, rate how much each matters, and plan who examines what, against what and by when, with a person's reason for every part left out. Use for a yearly internal audit plan, when someone asks "what should we check first", or when a planned examination is late. Not for testing one control (test-controls), for the documents an examiner asked for (prepare-audit-file) or for a review of code (emberdoor-core audit sweep).
 
 ## List the units
 

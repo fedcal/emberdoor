@@ -23,7 +23,7 @@ Version 0.3.10 (from `.claude-plugin/plugin.json`). Status: incubating. Licence:
 What the agents themselves say they are not for:
 
 <!-- gen:notfor:start -->
-- `sourcing-analyst`: Do not use to choose a technology (tech-scout), price one option (cost-engineer), read the contract (contract-reviewer) or keep the supplier list (keep-vendors).
+- `sourcing-analyst`: Not for a technology (tech-scout), one price (cost-engineer) or the contract (contract-reviewer).
 <!-- gen:notfor:end -->
 
 ## Install
@@ -57,7 +57,7 @@ Declared input → output: `contracts, invoices and exports -> vendors and servi
 <!-- gen:agents:start -->
 | Agent | Use it when | Model | Effort | Tools | Writes |
 |---|---|---|---|---|---|
-| `sourcing-analyst` | Use when several suppliers' offers must be compared by criteria and weights a person fixed first, or a supplier is to be replaced. Do not use to choose a technology (tech-scout), price one option (cost-engineer), read the contract (contract-reviewer) or keep the supplier list (keep-vendors). | `sonnet` | `medium` | all tools | `adr.v1` → `.emberdoor/blackboard/<wave>/sourcing-analyst.json` |
+| `sourcing-analyst` | Use when a supplier is chosen or replaced. Not for a technology (tech-scout), one price (cost-engineer) or the contract (contract-reviewer). | `sonnet` | `medium` | all tools | `adr.v1` → `.emberdoor/blackboard/<wave>/sourcing-analyst.json` |
 <!-- gen:agents:end -->
 
 ## Skills
@@ -65,8 +65,8 @@ Declared input → output: `contracts, invoices and exports -> vendors and servi
 <!-- gen:skills:start -->
 | Invocation | What it does | Input → output |
 |---|---|---|
-| `/emberdoor-procurement:keep-vendors [--check] [--spend file.csv] [--availability file.csv]` | Keep one list of suppliers with owner, data, agreement, renewal and notice, and report the renewals that need a decision now, sub-processors without a data agreement, suppliers paid but not listed, and the credit a missed service level is worth. | contracts, invoices and exports -> vendors and service-terms registers, checked |
-| `/emberdoor-procurement:run-sourcing-event "<what you need>" [--check]` | Compare the offers of several suppliers by criteria and weights that a person fixed before anybody read an offer, check that no offer lacks something it must have, and record the choice with its cost over the years. | a need + offers -> four sourcing registers, checked |
+| `/emberdoor-procurement:keep-vendors [--check] [--spend file.csv] [--availability file.csv]` | Keeps the list of suppliers with owner, data, renewal and notice. | contracts, invoices and exports -> vendors and service-terms registers, checked |
+| `/emberdoor-procurement:run-sourcing-event "<what you need>" [--check]` | Compares suppliers' offers by weights fixed before reading them. | a need + offers -> four sourcing registers, checked |
 <!-- gen:skills:end -->
 
 ## Hooks

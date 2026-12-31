@@ -23,8 +23,7 @@ Version 0.3.10 (from `.claude-plugin/plugin.json`). Status: incubating. Licence:
 What the agents themselves say they are not for:
 
 <!-- gen:notfor:start -->
-- `obligations-analyst`: Do not use to decide what a law requires, assess code against a packaged law (compliance-engine) or keep due dates.
-- `resilience-planner`: Do not use for software service targets (sre-planner), a live incident or backup configuration.
+- `resilience-planner`: Not for software targets (sre-planner) or a live incident.
 <!-- gen:notfor:end -->
 
 ## Install
@@ -58,8 +57,8 @@ Declared input → output: `the owner's answers + project files -> .emberdoor/re
 <!-- gen:agents:start -->
 | Agent | Use it when | Model | Effort | Tools | Writes |
 |---|---|---|---|---|---|
-| `obligations-analyst` | Use to tie each rule a business must follow to a control, an owner and evidence, and list the rules with nothing behind them. Do not use to decide what a law requires, assess code against a packaged law (compliance-engine) or keep due dates. | `sonnet` | `medium` | all tools | `handoff.v2` → `.emberdoor/blackboard/<wave>/obligations-analyst.json` |
-| `resilience-planner` | Use to record what a business cannot stop doing, how fast each activity must return, what it depends on and when a recovery was last tried. Do not use for software service targets (sre-planner), a live incident or backup configuration. | `sonnet` | `medium` | all tools | `handoff.v2` → `.emberdoor/blackboard/<wave>/resilience-planner.json` |
+| `obligations-analyst` | Use to find rules with nothing behind them. Not to assess code against a law (compliance-engine). | `sonnet` | `medium` | all tools | `handoff.v2` → `.emberdoor/blackboard/<wave>/obligations-analyst.json` |
+| `resilience-planner` | Use for continuity and recovery tests. Not for software targets (sre-planner) or a live incident. | `sonnet` | `medium` | all tools | `handoff.v2` → `.emberdoor/blackboard/<wave>/resilience-planner.json` |
 <!-- gen:agents:end -->
 
 ## Skills
@@ -67,9 +66,9 @@ Declared input → output: `the owner's answers + project files -> .emberdoor/re
 <!-- gen:skills:start -->
 | Invocation | What it does | Input → output |
 |---|---|---|
-| `/emberdoor-risk:enterprise-risk-register [--review]` | Build or review the register of what could hurt the business as a whole (money, law, suppliers, people, reputation), with a cause that is true today, an owner, a treatment and a review day a check can read. | the owner's answers + project files -> .emberdoor/registers/enterprise-risks.json, checked |
-| `/emberdoor-risk:map-obligations [law, contract or area]` | Tie each rule a business must follow (law, contract, standard) to what it does about it, who answers for it and what shows it, and list the rules with nothing behind them. | sources read today + the owner's answers -> .emberdoor/registers/obligation-controls.json, checked |
-| `/emberdoor-risk:plan-continuity [activity]` | Record what a business cannot stop doing, how fast each activity must come back, what it depends on, what people do meanwhile, and when somebody last tried a real recovery. | the owner's answers + exercise records -> .emberdoor/registers/critical-activities.json, checked |
+| `/emberdoor-risk:enterprise-risk-register [--review]` | Keeps the register of what could hurt the whole business. | the owner's answers + project files -> .emberdoor/registers/enterprise-risks.json, checked |
+| `/emberdoor-risk:map-obligations [law, contract or area]` | Ties laws, contracts and standards to controls and owners. | sources read today + the owner's answers -> .emberdoor/registers/obligation-controls.json, checked |
+| `/emberdoor-risk:plan-continuity [activity]` | Writes a business continuity plan with recovery times. | the owner's answers + exercise records -> .emberdoor/registers/critical-activities.json, checked |
 <!-- gen:skills:end -->
 
 ## Hooks

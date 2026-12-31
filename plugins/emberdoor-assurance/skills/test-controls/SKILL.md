@@ -1,6 +1,6 @@
 ---
 name: test-controls
-description: Test whether a control really ran over a period, and record it so that a second person can repeat the test - the full list of cases, the cases a person chose, what each one showed, and every exception. Use when someone asks "does this approval really happen", "test our controls", or before an examiner tests them. The person chooses the sample; this skill never picks or sizes one. Not for collecting requested documents (prepare-audit-file), for deciding what to examine (plan-internal-audit) or for testing software (emberdoor-quality test-plan).
+description: Tests whether a control really ran over a period, so that a second person can repeat it. Use when asked if an approval really happens. Not for software (test-plan); a person picks the sample.
 allowed-tools: Read Grep Glob Bash(emberdoor.mjs register show *) Bash(emberdoor.mjs register check *) Bash(emberdoor.mjs register example *)
 disallowed-tools: mcp__*
 argument-hint: "[control]"
@@ -16,6 +16,10 @@ license: Apache-2.0
 # Test a control and record the test
 
 One row is one test of one control over one period. Someone who was not there must be able to repeat it.
+
+## What it covers and when to use it
+
+Test whether a control really ran over a period, and record it so that a second person can repeat the test - the full list of cases, the cases a person chose, what each one showed, and every exception. Use when someone asks "does this approval really happen", "test our controls", or before an examiner tests them. The person chooses the sample; this skill never picks or sizes one. Not for collecting requested documents (prepare-audit-file), for deciding what to examine (plan-internal-audit) or for testing software (emberdoor-quality test-plan).
 
 ## Before testing
 

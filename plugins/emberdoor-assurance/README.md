@@ -20,14 +20,6 @@ Version 0.3.10 (from `.claude-plugin/plugin.json`). Status: incubating. Licence:
 - Choosing or sizing a sample.
 - Assessing code against a law (`emberdoor-legal`).
 
-What the agents themselves say they are not for:
-
-<!-- gen:notfor:start -->
-- `audit-file-preparer`: Do not use to test a control (controls-tester), to plan examinations (internal-audit-analyst), or to send anything.
-- `controls-tester`: Do not use to choose or size a sample (a person does), to plan what gets examined (internal-audit-analyst), or to test software.
-- `internal-audit-analyst`: Do not use to test one control over a period (controls-tester), to assemble an examiner's request list (audit-file-preparer), or to review code.
-<!-- gen:notfor:end -->
-
 ## Install
 
 <!-- gen:install:start -->
@@ -59,9 +51,9 @@ Declared input → output: `request list + project files -> .emberdoor/registers
 <!-- gen:agents:start -->
 | Agent | Use it when | Model | Effort | Tools | Writes |
 |---|---|---|---|---|---|
-| `audit-file-preparer` | Use when an auditor, grant examiner or customer sent a list of requested documents and each item needs its file and fingerprint, or a reason. Do not use to test a control (controls-tester), to plan examinations (internal-audit-analyst), or to send anything. | `sonnet` | `medium` | all tools | `handoff.v2` → `.emberdoor/blackboard/<wave>/audit-file-preparer.json` |
-| `controls-tester` | Use to re-perform one control over one period from the records and write the test down so a second person can repeat it. Do not use to choose or size a sample (a person does), to plan what gets examined (internal-audit-analyst), or to test software. | `sonnet` | `medium` | all tools | `handoff.v2` → `.emberdoor/blackboard/<wave>/controls-tester.json` |
-| `internal-audit-analyst` | Use to examine another team's work against a named written criterion that you did not help produce, or to plan which areas are examined. Do not use to test one control over a period (controls-tester), to assemble an examiner's request list (audit-file-preparer), or to review code. | `sonnet` | `medium` | all tools | `handoff.v2` → `.emberdoor/blackboard/<wave>/internal-audit-analyst.json` |
+| `audit-file-preparer` | Use when a request list arrives. Not to test a control (controls-tester); it sends nothing. | `sonnet` | `medium` | all tools | `handoff.v2` → `.emberdoor/blackboard/<wave>/audit-file-preparer.json` |
+| `controls-tester` | Use to show that a control ran. Not to choose the sample, plan audits (internal-audit-analyst) or test software. | `sonnet` | `medium` | all tools | `handoff.v2` → `.emberdoor/blackboard/<wave>/controls-tester.json` |
+| `internal-audit-analyst` | Use for internal audit. Not to test one control (controls-tester) or review code. | `sonnet` | `medium` | all tools | `handoff.v2` → `.emberdoor/blackboard/<wave>/internal-audit-analyst.json` |
 <!-- gen:agents:end -->
 
 ## Skills
@@ -69,9 +61,9 @@ Declared input → output: `request list + project files -> .emberdoor/registers
 <!-- gen:skills:start -->
 | Invocation | What it does | Input → output |
 |---|---|---|
-| `/emberdoor-assurance:plan-internal-audit [year]` | List every part of a business that can be examined, rate how much each matters, and plan who examines what, against what and by when, with a person's reason for every part left out. | the owner's answers + project files -> .emberdoor/registers/audit-units.json, checked |
-| `/emberdoor-assurance:prepare-audit-file [request list file]` | Turn the list of documents an auditor, a grant examiner or a customer asked for into a register with a file and a fingerprint, or a reason, for each item, and check what is still missing before they open it. | request list + project files -> .emberdoor/registers/audit-requests.json, checked |
-| `/emberdoor-assurance:test-controls [control]` | Test whether a control really ran over a period, and record it so that a second person can repeat the test - the full list of cases, the cases a person chose, what each one showed, and every exception. | one control + its records -> .emberdoor/registers/control-tests.json, checked |
+| `/emberdoor-assurance:plan-internal-audit [year]` | Plans who examines which part of the business, against what and by when. | the owner's answers + project files -> .emberdoor/registers/audit-units.json, checked |
+| `/emberdoor-assurance:prepare-audit-file [request list file]` | Turns an examiner's request list (PBC) into a register of files and gaps. | request list + project files -> .emberdoor/registers/audit-requests.json, checked |
+| `/emberdoor-assurance:test-controls [control]` | Tests whether a control really ran over a period, so that a second person can repeat it. | one control + its records -> .emberdoor/registers/control-tests.json, checked |
 <!-- gen:skills:end -->
 
 ## Hooks

@@ -1,6 +1,6 @@
 ---
 name: estimate-project
-description: Run a structured estimation session that produces a valid estimate.v1 artifact — decompose the work, collect three-point ranges, compute PERT expected value and p50/p80/p95, sanity-check against the project's own delivery history, and declare a confidence class. Use when asked how much something will cost or how long it will take, when a plan needs numbers before commitment, or when an existing estimate must be re-baselined.
+description: Runs an estimation session with three-point ranges and percentiles. Use when asked what a project costs or how long it takes, or when an estimate must be redone.
 user-invocable: true
 argument-hint: "[scope or path to plan.v1] [--class order-of-magnitude|budgetary|definitive]"
 agent: emberdoor-economics:cost-engineer
@@ -19,6 +19,10 @@ artifact that a sceptical reader can reconstruct from the worksheet by hand.
 
 **Not financial advice.** Analytical decision support. Contractual commitments need
 professional review.
+
+## What it covers and when to use it
+
+Run a structured estimation session that produces a valid estimate.v1 artifact — decompose the work, collect three-point ranges, compute PERT expected value and p50/p80/p95, sanity-check against the project's own delivery history, and declare a confidence class. Use when asked how much something will cost or how long it will take, when a plan needs numbers before commitment, or when an existing estimate must be re-baselined.
 
 ## The rule that makes this skill worth using
 

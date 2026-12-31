@@ -1,6 +1,6 @@
 ---
 name: prepare-audit-file
-description: Turn the list of documents an auditor, a grant examiner or a customer asked for into a register with a file and a fingerprint, or a reason, for each item, and check what is still missing before they open it. Use when someone sends a request list ("prepared by client", PBC list, documents for the audit, documents for the grant check) or when an examination has a date. It sends nothing and gives no opinion. Not for testing whether a control works (test-controls), for deciding what to examine (plan-internal-audit) or for checking code against a law (emberdoor-legal compliance-scan).
+description: Turns an examiner's request list (PBC) into a register of files and gaps. Use before an audit or grant check. Not to test a control (test-controls) or check code against a law.
 allowed-tools: Read Grep Glob Bash(emberdoor.mjs register show *) Bash(emberdoor.mjs register check *) Bash(emberdoor.mjs register example *)
 disallowed-tools: mcp__*
 argument-hint: "[request list file]"
@@ -17,6 +17,10 @@ license: Apache-2.0
 
 The examiner should spend the visit on the substance, not on missing documents. This skill says which
 item has its document, which has a reason, and which has neither.
+
+## What it covers and when to use it
+
+Turn the list of documents an auditor, a grant examiner or a customer asked for into a register with a file and a fingerprint, or a reason, for each item, and check what is still missing before they open it. Use when someone sends a request list ("prepared by client", PBC list, documents for the audit, documents for the grant check) or when an examination has a date. It sends nothing and gives no opinion. Not for testing whether a control works (test-controls), for deciding what to examine (plan-internal-audit) or for checking code against a law (emberdoor-legal compliance-scan).
 
 ## Before writing
 

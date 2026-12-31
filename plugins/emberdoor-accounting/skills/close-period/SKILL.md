@@ -1,6 +1,6 @@
 ---
 name: close-period
-description: Close a month, a quarter or a year in order: the journal balances, the trial balance ties out account by account, and every open account with entries is compared with a statement. Then a person closes the period, and a later entry is found as long as the last seal is kept somewhere else. Use when someone asks "close January", "is the month ready for the accountant", "reconcile the bank", or "why does the trial balance differ". Every sum is made by a tested script, never by the model.
+description: Closes a month, quarter or year with trial balance and bank reconciliation. Use when someone asks to close January, or if the month is ready for the accountant.
 user-invocable: true
 argument-hint: "<period, for example 2026-01>"
 model: sonnet
@@ -18,6 +18,10 @@ license: Apache-2.0
 **A preparation for your accountant.** A closed period here means that its figures agree with each other and that a
 later change is found, as long as the last seal is kept somewhere else. It does not mean the accounts are correct, and nothing is filed. Never add, subtract or
 round an amount yourself.
+
+## What it covers and when to use it
+
+Close a month, a quarter or a year in order: the journal balances, the trial balance ties out account by account, and every open account with entries is compared with a statement. Then a person closes the period, and a later entry is found as long as the last seal is kept somewhere else. Use when someone asks "close January", "is the month ready for the accountant", "reconcile the bank", or "why does the trial balance differ". Every sum is made by a tested script, never by the model.
 
 ## When not to use it
 

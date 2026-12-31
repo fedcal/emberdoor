@@ -18,12 +18,6 @@ Version 0.3.10 (from `.claude-plugin/plugin.json`). Status: incubating. Licence:
 - Keeping the books or closing a period.
 - Deciding what is due or deductible. That is the adviser's answer, and it is recorded as theirs.
 
-What the agents themselves say they are not for:
-
-<!-- gen:notfor:start -->
-- `tax-position-analyst`: Do not use to give tax advice, fill or file a return, or assess code against a law (compliance-engine).
-<!-- gen:notfor:end -->
-
 ## Install
 
 <!-- gen:install:start -->
@@ -55,7 +49,7 @@ Declared input → output: `contracts + official pages -> tax-positions + obliga
 <!-- gen:agents:start -->
 | Agent | Use it when | Model | Effort | Tools | Writes |
 |---|---|---|---|---|---|
-| `tax-position-analyst` | Use when a choice touches tax and an adviser needs the facts, the official text read today and the question to answer. Do not use to give tax advice, fill or file a return, or assess code against a law (compliance-engine). | `opus` | `high` | all tools | `handoff.v2` → `.emberdoor/blackboard/<wave>/tax-position-analyst.json` |
+| `tax-position-analyst` | Use when a choice touches tax. It gives no tax advice and files no return. | `opus` | `high` | all tools | `handoff.v2` → `.emberdoor/blackboard/<wave>/tax-position-analyst.json` |
 <!-- gen:agents:end -->
 
 ## Skills
@@ -63,7 +57,7 @@ Declared input → output: `contracts + official pages -> tax-positions + obliga
 <!-- gen:skills:start -->
 | Invocation | What it does | Input → output |
 |---|---|---|
-| `/emberdoor-tax:prepare-tax-questions [year or period]` | Go to the tax adviser with a list instead of a shoebox. Records each choice that touches tax with its facts, the official text read today and the question the adviser must answer, and puts the tax dates on the project's one calendar with the page each date comes from. | contracts + official pages -> tax-positions + obligations registers |
+| `/emberdoor-tax:prepare-tax-questions [year or period]` | Prepares questions and tax dates for the tax adviser. | contracts + official pages -> tax-positions + obligations registers |
 <!-- gen:skills:end -->
 
 ## Hooks

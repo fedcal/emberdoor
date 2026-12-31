@@ -1,6 +1,6 @@
 ---
 name: keep-journal
-description: Turn invoices, receipts, bank lines or an export of the accounting program into a double-entry journal and check it to the last cent. Every entry balances, points to its document and lies in an open period, and a mistake is corrected by a new entry, never by an edit. Use when someone asks "record these invoices", "check my bookkeeping before I send it to the accountant", "why does this not balance", "correct this entry", or hands over a pile of receipts. Every sum is made by a tested script, never by the model.
+description: Records invoices, receipts and bank lines in a double-entry journal and checks it. Use for bookkeeping, a pile of receipts, or an entry that does not balance.
 user-invocable: true
 argument-hint: "[folder of documents, or an export]"
 model: sonnet
@@ -18,6 +18,10 @@ license: Apache-2.0
 **A preparation for your accountant, not the books of record.** You copy facts from documents into rows; a
 script does the sums; a person answers for each entry. Never add, subtract, round or convert an amount
 yourself, and never say that an entry is right, that a tax is due or that a cost can be deducted.
+
+## What it covers and when to use it
+
+Turn invoices, receipts, bank lines or an export of the accounting program into a double-entry journal and check it to the last cent. Every entry balances, points to its document and lies in an open period, and a mistake is corrected by a new entry, never by an edit. Use when someone asks "record these invoices", "check my bookkeeping before I send it to the accountant", "why does this not balance", "correct this entry", or hands over a pile of receipts. Every sum is made by a tested script, never by the model.
 
 ## When not to use it
 

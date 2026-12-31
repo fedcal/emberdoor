@@ -1,6 +1,6 @@
 ---
 name: build-data-room
-description: Build the index of a data room before a sale, a purchase or a funding round. Starts from a list of what the other side will ask, and for every item records the document with its fingerprint or the name of the person who says that none exists, who may open it, and whether it shows personal data. Finds the items nobody answered, the documents that changed after indexing and the files nobody meant to share. Use when someone says "we are selling", "a buyer wants to look at our documents", "prepare the data room" or "are we ready for due diligence".
+description: Builds and checks the index of a data room. Use when selling a company, when a buyer or investor wants documents, or when asked if we are ready for due diligence.
 user-invocable: true
 argument-hint: "[sale|purchase|funding]"
 model: sonnet
@@ -17,6 +17,10 @@ The other side will find the gap. This skill lets the owner find it first.
 
 **You prepare; you do not deal.** Never send a document, open a share, write to the other side, state a
 price or a value, or say that the company is ready. A person does each of these.
+
+## What it covers and when to use it
+
+Build the index of a data room before a sale, a purchase or a funding round. Starts from a list of what the other side will ask, and for every item records the document with its fingerprint or the name of the person who says that none exists, who may open it, and whether it shows personal data. Finds the items nobody answered, the documents that changed after indexing and the files nobody meant to share. Use when someone says "we are selling", "a buyer wants to look at our documents", "prepare the data room" or "are we ready for due diligence".
 
 ## When not to use it
 

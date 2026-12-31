@@ -1,6 +1,6 @@
 ---
 name: enterprise-risk-register
-description: Build or review the register of what could hurt the business as a whole (money, law, suppliers, people, reputation), with a cause that is true today, an owner, a treatment and a review day a check can read. Use when someone asks "what could go wrong with the company", before a board meeting, a loan, an insurance renewal or a new market, and when a review day has passed. Not for the risks of one project's delivery (emberdoor-pmo risk-review), for security threats in a system (emberdoor-dev threat-model) or for deciding whether a law applies.
+description: Keeps the register of what could hurt the whole business. Use before a board, loan, insurance or new market. Not for one project (risk-review) or security threats (threat-model).
 allowed-tools: Read Grep Glob Bash(emberdoor.mjs register show *) Bash(emberdoor.mjs register check *) Bash(emberdoor.mjs register example *)
 disallowed-tools: mcp__*
 argument-hint: "[--review]"
@@ -17,6 +17,10 @@ license: Apache-2.0
 
 A risk nobody owns, or nobody looks at again, is only a worry. Here every row has a person, a
 treatment and a day.
+
+## What it covers and when to use it
+
+Build or review the register of what could hurt the business as a whole (money, law, suppliers, people, reputation), with a cause that is true today, an owner, a treatment and a review day a check can read. Use when someone asks "what could go wrong with the company", before a board meeting, a loan, an insurance renewal or a new market, and when a review day has passed. Not for the risks of one project's delivery (emberdoor-pmo risk-review), for security threats in a system (emberdoor-dev threat-model) or for deciding whether a law applies.
 
 ## Fill it
 

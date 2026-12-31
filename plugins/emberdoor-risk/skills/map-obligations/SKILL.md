@@ -1,6 +1,6 @@
 ---
 name: map-obligations
-description: Tie each rule a business must follow (law, contract, standard) to what it does about it, who answers for it and what shows it, and list the rules with nothing behind them. Use when someone asks "which rules apply to us and are we doing something about each", before an inspection, a big customer's questionnaire or a new market, or when a law or a contract changed. Not for assessing code against a packaged law (emberdoor-legal compliance-scan), for due dates (the obligations calendar) or for deciding what a law requires. Not legal advice.
+description: Ties laws, contracts and standards to controls and owners. Use before an inspection or a big customer's questionnaire. Not for code (compliance-scan) or due dates.
 allowed-tools: Read Grep Glob Bash(emberdoor.mjs register show *) Bash(emberdoor.mjs register check *) Bash(emberdoor.mjs register example *)
 disallowed-tools: mcp__*
 argument-hint: "[law, contract or area]"
@@ -20,6 +20,10 @@ license: Apache-2.0
 
 This map has no due dates. A rule with a date also gets a row in the one calendar, `obligations`
 (described by the kernel). Name the row here in its `notes`.
+
+## What it covers and when to use it
+
+Tie each rule a business must follow (law, contract, standard) to what it does about it, who answers for it and what shows it, and list the rules with nothing behind them. Use when someone asks "which rules apply to us and are we doing something about each", before an inspection, a big customer's questionnaire or a new market, or when a law or a contract changed. Not for assessing code against a packaged law (emberdoor-legal compliance-scan), for due dates (the obligations calendar) or for deciding what a law requires. Not legal advice.
 
 ## Fill it
 

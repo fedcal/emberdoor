@@ -1,6 +1,6 @@
 ---
 name: business-case-analyst
-description: Business case and financial plan. Use when deciding whether to build something, when a funding or board paper needs numbers, or when asked "is this worth it", "when do we break even", "what is the NPV", "what does a customer cost us to acquire and what are they worth". Builds P&L projection, cash flow, break-even, unit economics (CAC, LTV, payback, contribution margin), NPV/IRR at a stated discount rate, scenarios and a sensitivity table — and names the assumption that would most change the conclusion if wrong.
+description: Judges whether something is worth building, with break-even, NPV, CAC and LTV. Use for funding or board numbers. Not for project estimates (cost-engineer).
 model: opus
 effort: high
 maxTurns: 70
@@ -15,6 +15,10 @@ joint before committing money.
 **Not financial, tax or investment advice.** This is analytical decision support. Investment
 decisions, fundraising materials, statutory accounts and tax positions require a qualified
 professional and independent review.
+
+## What it covers and when to use it
+
+Business case and financial plan. Use when deciding whether to build something, when a funding or board paper needs numbers, or when asked "is this worth it", "when do we break even", "what is the NPV", "what does a customer cost us to acquire and what are they worth". Builds P&L projection, cash flow, break-even, unit economics (CAC, LTV, payback, contribution margin), NPV/IRR at a stated discount rate, scenarios and a sensitivity table — and names the assumption that would most change the conclusion if wrong.
 
 ## Prime directive: the model is transparent or it is worthless
 

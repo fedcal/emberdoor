@@ -21,7 +21,7 @@ Version 0.3.10 (from `.claude-plugin/plugin.json`). Status: incubating. Licence:
 What the agents themselves say they are not for:
 
 <!-- gen:notfor:start -->
-- `transaction-coordinator`: Do not use for valuation, negotiation, or to share files.
+- `transaction-coordinator`: Not for valuation; it shares no files.
 <!-- gen:notfor:end -->
 
 ## Install
@@ -55,7 +55,7 @@ Declared input → output: `project documents -> .emberdoor/registers/data-room.
 <!-- gen:agents:start -->
 | Agent | Use it when | Model | Effort | Tools | Writes |
 |---|---|---|---|---|---|
-| `transaction-coordinator` | Use to keep a data room index consistent before a sale, purchase or funding round: each requested item with its document and fingerprint or the person who says none exists. Do not use for valuation, negotiation, or to share files. | `sonnet` | `medium` | all tools | `handoff.v2` → `.emberdoor/blackboard/<wave>/transaction-coordinator.json` |
+| `transaction-coordinator` | Use before a sale, purchase or funding round, when requested items need a document or an owner. Not for valuation; it shares no files. | `sonnet` | `medium` | all tools | `handoff.v2` → `.emberdoor/blackboard/<wave>/transaction-coordinator.json` |
 <!-- gen:agents:end -->
 
 ## Skills
@@ -63,7 +63,7 @@ Declared input → output: `project documents -> .emberdoor/registers/data-room.
 <!-- gen:skills:start -->
 | Invocation | What it does | Input → output |
 |---|---|---|
-| `/emberdoor-deals:build-data-room [sale\|purchase\|funding]` | Build the index of a data room before a sale, a purchase or a funding round. Starts from a list of what the other side will ask, and for every item records the document with its fingerprint or the name of the person who says that none exists, who may open it, and whether it shows personal data. Finds the items nobody answered, the documents that changed after indexing and the files nobody meant to share. | project documents -> .emberdoor/registers/data-room.json |
+| `/emberdoor-deals:build-data-room [sale\|purchase\|funding]` | Builds and checks the index of a data room. | project documents -> .emberdoor/registers/data-room.json |
 <!-- gen:skills:end -->
 
 ## Hooks

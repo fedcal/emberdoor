@@ -1,6 +1,6 @@
 ---
 name: tco-model
-description: Build a multi-year total cost of ownership model covering build, run, maintain and decommission over a stated horizon, with discounting and the cost lines teams routinely forget — observability, backups, egress, on-call, licences, certificate and dependency upkeep, and decommissioning. Use for build-vs-buy decisions, vendor comparisons, architecture choices with different run-cost profiles, and any time someone quotes a build cost as if it were the cost.
+description: Models the total cost of ownership over years, from build to decommission. Use to compare vendors, build or buy, or architectures, or when a build cost is quoted as the whole cost.
 user-invocable: true
 argument-hint: "[system or option name] [--horizon 5] [--rate 0.08]"
 agent: emberdoor-economics:cost-engineer
@@ -19,6 +19,10 @@ whole horizon so that a build-vs-buy or architecture decision is made on the num
 actually be paid.
 
 **Not financial advice.** Analytical decision support only.
+
+## What it covers and when to use it
+
+Build a multi-year total cost of ownership model covering build, run, maintain and decommission over a stated horizon, with discounting and the cost lines teams routinely forget — observability, backups, egress, on-call, licences, certificate and dependency upkeep, and decommissioning. Use for build-vs-buy decisions, vendor comparisons, architecture choices with different run-cost profiles, and any time someone quotes a build cost as if it were the cost.
 
 ## Provenance rule
 

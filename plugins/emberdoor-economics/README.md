@@ -24,7 +24,10 @@ Version 0.3.10 (from `.claude-plugin/plugin.json`). Status: stable. Licence: Apa
 What the agents themselves say they are not for:
 
 <!-- gen:notfor:start -->
-- `treasury-analyst`: Do not use for a multi-year business case (business-case-analyst), cloud spend (finops-analyst), or to move money.
+- `business-case-analyst`: Not for project estimates (cost-engineer).
+- `cost-engineer`: Not for cloud bills (finops-analyst).
+- `finops-analyst`: Not for the cost of AI (ai-cost-controller).
+- `treasury-analyst`: Not for a business case (business-case-analyst); it moves no money.
 <!-- gen:notfor:end -->
 
 ## Install
@@ -58,12 +61,12 @@ Declared input → output: `events.jsonl + pricing.json -> estimate.v1`.
 <!-- gen:agents:start -->
 | Agent | Use it when | Model | Effort | Tools | Writes |
 |---|---|---|---|---|---|
-| `ai-cost-controller` | Use when asked "what is Claude Code costing us", "which model should this agent use", "is prompt caching worth it", "what token budget should this workflow get", or "is the Emberdoor memory system paying for itself". Attributes token spend per session, per feature and per agent from real metrics, treats model choice as an economic decision, computes cache break-even, and measures the memory system's saving. Reads prices only from pricing.json — never from memory. | `sonnet` | `medium` | all tools | `estimate.v1` → `.emberdoor/blackboard/<wave>/ai-cost-controller.json` |
-| `business-case-analyst` | Use when deciding whether to build something, when a funding or board paper needs numbers, or when asked "is this worth it", "when do we break even", "what is the NPV", "what does a customer cost us to acquire and what are they worth". Builds P&L projection, cash flow, break-even, unit economics (CAC, LTV, payback, contribution margin), NPV/IRR at a stated discount rate, scenarios and a sensitivity table — and names the assumption that would most change the conclusion if wrong. | `opus` | `high` | all tools | `estimate.v1` → `.emberdoor/blackboard/<wave>/business-case-analyst.json` |
-| `cost-engineer` | Use when someone asks "how much will this cost", "how long will this take", "what is the TCO", "are we on budget", or wants a build-vs-buy number. Decomposes work into costed items, runs three-point PERT with explicit ranges, applies a reference-class sanity check against the project's own history, prices cost of delay, models multi-year TCO, and tracks consumption against budget with earned-value maths. Produces estimate.v1. | `opus` | `high` | all tools | `estimate.v1` → `.emberdoor/blackboard/<wave>/cost-engineer.json` |
-| `finops-analyst` | Use when the bill is rising, when someone asks "why is our cloud spend up", "what does a request cost us", "should we buy reserved capacity", "can we cut this environment", or when cost per tenant is needed for pricing. Builds unit economics, identifies the real cost drivers per service class, evaluates commitment vs on-demand, detects waste, sets up tagging and showback, and prices the operational risk that each saving buys. | `opus` | `high` | all tools | `estimate.v1` → `.emberdoor/blackboard/<wave>/finops-analyst.json` |
-| `funding-analyst` | Use when preparing a grant budget, structuring a project for a public call, setting up timesheets and evidence, planning milestone reporting, preparing for audit, or assessing whether work plausibly meets an R&D-type definition. Covers eligible vs ineligible cost structure, co-funding and aid intensity, audit trail and record retention. States the general principles and the questions to ask — never the current rates, thresholds or deadlines of any specific programme. | `opus` | `high` | all tools | `compliance-check.v1` → `.emberdoor/blackboard/<wave>/funding-analyst.json` |
-| `treasury-analyst` | Use when someone asks how long the money lasts, which week is lowest, or who is owed what, from a bank balance and expected receipts and payments. Do not use for a multi-year business case (business-case-analyst), cloud spend (finops-analyst), or to move money. | `sonnet` | `medium` | all tools | `handoff.v2` → `.emberdoor/blackboard/<wave>/treasury-analyst.json` |
+| `ai-cost-controller` | Use for token budgets, which model an agent should use, or whether prompt caching pays. | `sonnet` | `medium` | all tools | `estimate.v1` → `.emberdoor/blackboard/<wave>/ai-cost-controller.json` |
+| `business-case-analyst` | Use for funding or board numbers. Not for project estimates (cost-engineer). | `opus` | `high` | all tools | `estimate.v1` → `.emberdoor/blackboard/<wave>/business-case-analyst.json` |
+| `cost-engineer` | Use for build or buy, or when asked if we are on budget. Not for cloud bills (finops-analyst). | `opus` | `high` | all tools | `estimate.v1` → `.emberdoor/blackboard/<wave>/cost-engineer.json` |
+| `finops-analyst` | Use when cloud spend rises, or before reserved capacity. Not for the cost of AI (ai-cost-controller). | `opus` | `high` | all tools | `estimate.v1` → `.emberdoor/blackboard/<wave>/finops-analyst.json` |
+| `funding-analyst` | Use when applying, reporting milestones or facing a grant audit. Not to raise from investors (fundraising-strategist). | `opus` | `high` | all tools | `compliance-check.v1` → `.emberdoor/blackboard/<wave>/funding-analyst.json` |
+| `treasury-analyst` | Use when asked about the lowest week or late payers. Not for a business case (business-case-analyst); it moves no money. | `sonnet` | `medium` | all tools | `handoff.v2` → `.emberdoor/blackboard/<wave>/treasury-analyst.json` |
 <!-- gen:agents:end -->
 
 ## Skills
@@ -71,13 +74,13 @@ Declared input → output: `events.jsonl + pricing.json -> estimate.v1`.
 <!-- gen:skills:start -->
 | Invocation | What it does | Input → output |
 |---|---|---|
-| `/emberdoor-economics:ai-spend-report [--since YYYY-MM-DD] [--until YYYY-MM-DD] [--model <id>]` | Produce a report of AI and token spend for this project from real metrics — per-agent and per-feature attribution, retry waste, prompt-cache economics, token budgets, and the measured saving from the Emberdoor memory system. | events.jsonl + pricing.json -> estimate.v1 |
-| `/emberdoor-economics:budget-tracking [setup\|review] [--period YYYY-MM]` | Set up and run budget-versus-actual tracking with earned-value variance analysis, forecast at completion, and an agreed escalation threshold. | estimate.v1 -> estimate.v1 + risk.v1 |
-| `/emberdoor-economics:business-plan [venture or product name] [--horizon 5] [--rate 0.12]` | Assemble a financial plan — P&L projection, cash flow, break-even, unit economics, NPV/IRR at a stated discount rate — with coherent scenarios and a sensitivity table, closing with the switching value of the assumption that decides the conclusion. | estimate.v1 -> estimate.v1 + risk.v1 |
-| `/emberdoor-economics:cash-forecast [--weeks N]` | Forecast cash week by week from the balance your bank shows and the receipts and payments you expect, each with the reason it moves. Says which week is the lowest, how much of the receipts may be missing before cash is used up, and keeps the list of who is owed what. | bank export + cash-plan.json -> cash-forecast.json + cash-forecast.md |
-| `/emberdoor-economics:estimate-project [scope or path to plan.v1] [--class order-of-magnitude\|budgetary\|definitive]` | Run a structured estimation session that produces a valid estimate.v1 artifact — decompose the work, collect three-point ranges, compute PERT expected value and p50/p80/p95, sanity-check against the project's own delivery history, and declare a confidence class. | plan.v1 -> estimate.v1 |
-| `/emberdoor-economics:review-cost-base [--check]` | Go through everything that is paid for every month, quarter or year, say what each line is for, and record what a person decides - keep, cut, renegotiate, replace - with a day to look again. | a spend export -> cost-lines register, checked, with yearly totals by class |
-| `/emberdoor-economics:tco-model [system or option name] [--horizon 5] [--rate 0.08]` | Build a multi-year total cost of ownership model covering build, run, maintain and decommission over a stated horizon, with discounting and the cost lines teams routinely forget — observability, backups, egress, on-call, licences, certificate and dependency upkeep, and decommissioning. | estimate.v1 -> estimate.v1 |
+| `/emberdoor-economics:ai-spend-report [--since YYYY-MM-DD] [--until YYYY-MM-DD] [--model <id>]` | Writes a report of AI and token spend from real metrics. | events.jsonl + pricing.json -> estimate.v1 |
+| `/emberdoor-economics:budget-tracking [setup\|review] [--period YYYY-MM]` | Compares budget and actual cost with earned value and a forecast at completion. | estimate.v1 -> estimate.v1 + risk.v1 |
+| `/emberdoor-economics:business-plan [venture or product name] [--horizon 5] [--rate 0.12]` | Builds a financial plan with P&L, cash flow, break-even and scenarios. | estimate.v1 -> estimate.v1 + risk.v1 |
+| `/emberdoor-economics:cash-forecast [--weeks N]` | Forecasts cash week by week from the bank balance. | bank export + cash-plan.json -> cash-forecast.json + cash-forecast.md |
+| `/emberdoor-economics:estimate-project [scope or path to plan.v1] [--class order-of-magnitude\|budgetary\|definitive]` | Runs an estimation session with three-point ranges and percentiles. | plan.v1 -> estimate.v1 |
+| `/emberdoor-economics:review-cost-base [--check]` | Goes through every recurring cost and records keep, cut or renegotiate. | a spend export -> cost-lines register, checked, with yearly totals by class |
+| `/emberdoor-economics:tco-model [system or option name] [--horizon 5] [--rate 0.08]` | Models the total cost of ownership over years, from build to decommission. | estimate.v1 -> estimate.v1 |
 <!-- gen:skills:end -->
 
 ## Hooks
