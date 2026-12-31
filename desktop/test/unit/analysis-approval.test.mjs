@@ -163,7 +163,9 @@ describe('a yes', () => {
     }
     const noText = approvalsWorld();
     noText.task.fields.text.read = null;
-    for (const world of [noText, approvalsWorld({ unread: { delivery: 'unread' } })]) assert.deepEqual([(await world.look()).stop, (await world.approve()).reason, (await world.step()).action], ['facts-not-read', 'facts-not-read', null]);
+    for (const world of [noText, approvalsWorld({ unread: { run: 'unread' } })]) assert.deepEqual([(await world.look()).stop, (await world.approve()).reason, (await world.step()).action], ['facts-not-read', 'facts-not-read', null]);
+    const offline = approvalsWorld({ unread: { delivery: 'unread' } });
+    assert.deepEqual([(await offline.look()).stop, (await offline.approve()).outcome, (await offline.facts()).unread], [null, 'done', ['delivery']], 'a delivery record that was not read stops no approval, and the page says it');
     assert.equal((await approvalsWorld().approve({ version: 2 })).reason, 'changed');
     assert.equal((await approvalsWorld().approve({ taskNow: `sha256:${'0'.repeat(64)}` })).reason, 'changed');
   });

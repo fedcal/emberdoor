@@ -91,10 +91,8 @@ const WITHHELD = [
   ['production, the approvals were not read', { delivery: 'accepted', approvals: null, unread: ['approvals'] }, 'ready-for-production', ['approvals']],
   ['a rollback that failed, the approvals were not read', { delivery: 'rollback_failed', approvals: null, unread: ['approvals'] }, 'stopped', ['approvals']],
   ['starting again after a stop, the approvals were not read', { delivery: 'blocked', approvals: null, unread: ['approvals'] }, 'stopped', ['approvals']],
-  ['the first analysis, and nobody could read whether there is one', { mapped: 'planned', unread: ['analysis', 'delivery'] }, 'to-do', ['analysis', 'delivery']],
-  ['taking a task whose record was not read', { mapped: 'planned', task: taskOf({ assignees: [] }), unread: ['delivery'] }, 'to-do', ['delivery']],
-  ['a blocked task whose record was not read', { mapped: 'blocked', unread: ['delivery'] }, 'stopped', ['delivery']],
-  ['an approval, the record and the run were not read', { analysis, unread: ['delivery', 'run'] }, 'analysis-ready', ['delivery', 'run']],
+  ['the first analysis, and nobody could read whether there is one', { mapped: 'planned', unread: ['analysis', 'delivery'] }, 'to-do', ['analysis']],
+  ['an approval, the record and the run were not read', { analysis, unread: ['delivery', 'run'] }, 'analysis-ready', ['run']],
   ['bringing two sides together, and one was not read whole', { mapped: 'in_development', delivery: 'merged', unread: ['analysis', 'run'] }, 'in-development', ['analysis', 'run']],
   ['bringing two sides together without the record', { mapped: 'planned', run: 'code', unread: ['delivery', 'approvals'] }, 'to-do', ['approvals', 'delivery']],
   ['a draft that was not read', { mapped: 'in_analysis', unread: ['analysis'] }, 'in-analysis', ['analysis']],
@@ -107,6 +105,31 @@ for (const [what, given, step, missing] of WITHHELD) {
     assert.deepEqual([...short(found), found.missing], [step, 'not-known', null, missing]);
   });
 }
+
+/** Decision of the maintainer, 31 December 2026: before the merge the work goes on, and the page says what was not read. */
+const GOES_ON = [
+  ['taking a task', { mapped: 'planned', task: taskOf({ assignees: [] }) }, ['to-do', 'me', 'taskTake']],
+  ['the first analysis', { mapped: 'planned' }, ['to-do', 'me', 'analysis']],
+  ['an analysis that goes on', { mapped: 'in_analysis' }, ['in-analysis', 'me', 'analysis']],
+  ['an approval', { analysis, mapped: 'analysis_ready' }, ['analysis-ready', 'me', 'analysisApproval']],
+  ['a task that waits, which goes back to work', { mapped: 'blocked' }, ['stopped', 'me', 'taskBack']],
+];
+for (const [what, given, expected] of GOES_ON) {
+  test(`before the merge the work goes on when the delivery record was not read: ${what}`, () => {
+    const found = stepOf(facts({ ...given, unread: ['delivery'] }));
+    assert.deepEqual([...short(found), found.missing], [...expected, []]);
+  });
+}
+
+test('from the merge on, a record that the platform did not confirm offers nothing, and the reason says so', () => {
+  const given = (delivery, confirmed) => facts({ delivery, deliveryRead: { answer: 'known', confirmed } });
+  for (const [state, [step, , action]] of Object.entries(BY_STATE).filter(([, [, , one]]) => NEEDS_RECORD.includes(one))) {
+    const held = stepOf(given(state, false));
+    assert.deepEqual([...short(held), held.missing, held.why], [step, 'not-known', null, ['delivery'], ['task.why.record-only', {}]], state);
+    for (const fine of [true, null]) assert.equal(stepOf(given(state, fine)).action, action, `${state}: ${fine === null ? 'nobody asked yet, and the panel asks' : 'confirmed'}`);
+  }
+  assert.equal(stepOf(given('in_development', false)).action, 'result', 'before the merge nothing is held back');
+});
 
 test('a step that only the platform says is said to be its word, and what was read is not named as missing', () => {
   assert.deepEqual(stepOf(facts({ mapped: 'accepted' })).why, ['task.why.platform-only', { state: 'In Progress' }]);

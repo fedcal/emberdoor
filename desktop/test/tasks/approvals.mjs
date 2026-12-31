@@ -37,7 +37,7 @@ function portsOf(world, { store, isLocal }) {
   const listed = (files) => files.map((one, i) => ({ number: i + 1, name: `${i + 1}.json`, text: one }));
   const project = { need: () => '/work/orders', folder: () => '/work/orders', changing: (act) => act };
   return {
-    project, digest, dataStore: store, runOf: () => null, now: () => world.now,
+    project, digest, dataStore: store, runOf: () => { if (world.run === 'unread') throw new Error('unread'); return null; }, now: () => world.now,
     delivery: { read: async () => ({ state: 'found', repository: 'example/orders' }) },
     githubRead: {
       abilities: async () => (world.me ? { state: 'ok', value: { account: world.me } } : { state: 'not-read', reason: 'no-network' }),

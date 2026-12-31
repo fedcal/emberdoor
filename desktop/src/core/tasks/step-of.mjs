@@ -152,6 +152,8 @@ function actionOf(row, waitsFor, task) {
 /** Whether a fact is there, for those of `NEEDS` that are more than "not null". */
 const IS_THERE = {
   analysis: ({ analysis }) => isWhole(analysis),
+  // `confirmed` is null when the platform was not asked: the button opens a panel, and that one asks before it does anything.
+  delivery: ({ delivery, deliveryRead }) => delivery !== null && deliveryRead?.confirmed !== false,
   text: ({ task: { fields } }) => [fields.title, fields.text, fields.conditions].every((field) => !field || field.read !== null),
 };
 const isThere = (name, facts) => (IS_THERE[name] ? IS_THERE[name](facts) : facts[name] !== null);
@@ -166,6 +168,12 @@ export function lackingFor(action, facts, answers) {
 /** Why nobody knows whose turn it is, where a fact would say it. */
 const lackingForTurn = ({ task, me, approvals, analysis }) => [[!me, 'me'], [task.fields.assignees.read === null, 'assignees'], [analysis && approvals === null, 'approvals']].filter(([is]) => is).map(([, name]) => name);
 
+/** Why an action that needs the record is held back: only the platform says it, or only the record does. A record that was not read is named by the page. */
+function whyHeld(row, { task, delivery, unread }) {
+  if (delivery !== null) return why('record-only');
+  return unread.includes('delivery') ? row.why : why('platform-only', { state: nativeOf(task) ?? '' });
+}
+
 /** The step as it is given back. An action that lacks a fact is taken away, and nobody knows whose turn it is. */
 function told(row, facts, { lapsed, notValid, answers }) {
   const { task } = facts;
@@ -175,7 +183,7 @@ function told(row, facts, { lapsed, notValid, answers }) {
   const isHeld = Boolean(wanted) && missing.length > 0;
   return {
     step: row.step, at: isOnLine(row) ? row.step : row.at, waitsFor: isHeld && turn === 'me' ? 'not-known' : turn, action: isHeld ? null : wanted, missing,
-    why: isHeld && missing.includes('delivery') && !facts.unread.includes('delivery') ? why('platform-only', { state: nativeOf(task) ?? '' }) : row.why, lapsed, notValid,
+    why: isHeld && missing.includes('delivery') ? whyHeld(row, facts) : row.why, lapsed, notValid,
   };
 }
 
