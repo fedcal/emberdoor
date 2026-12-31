@@ -4,9 +4,11 @@
 import fs from 'node:fs';
 import path from 'node:path';
 
+import { isDay, isObject, today } from './plain-values.mjs';
 import { visibleLine, printJson } from './printable.mjs';
 import { stateBase, stateName } from './state-folders.mjs';
 
+export { isDay, today };
 export const createReport = () => ({ findings: [], unmeasured: [], notes: [] });
 
 export const defect = (report, where, message) => report.findings.push({ where, message });
@@ -61,11 +63,6 @@ export function program(work) {
   }
 }
 
-export const today = () => new Date().toISOString().slice(0, 10);
-
-export const isDay = (s) => typeof s === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(s)
-  && !Number.isNaN(Date.parse(`${s}T00:00:00Z`)) && new Date(`${s}T00:00:00Z`).toISOString().startsWith(s);
-
 /**
  * A file named by a package file, kept inside the package folder. A link that leads outside is
  * refused too. Returns { file } or { error }.
@@ -106,7 +103,7 @@ const KEYS = JSON.parse(fs.readFileSync(new URL('../data/config-keys.json', impo
 const IS = {
   number: (v) => Number.isFinite(v),
   array: (v) => Array.isArray(v) && v.every((x) => typeof x === 'string'),
-  object: (v) => v !== null && typeof v === 'object' && !Array.isArray(v),
+  object: isObject,
 };
 
 /** A setting of the wrong type is reported and left out: "360px" must not switch a measure off. */

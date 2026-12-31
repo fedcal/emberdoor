@@ -11,14 +11,12 @@ import path from 'node:path';
 import { parseCsv } from '../lib/csv.mjs';
 import { KINDS, round } from '../lib/metrics.mjs';
 import { startedDirectly } from '../lib/entry.mjs';
+import { isDay, isObject } from '../lib/plain-values.mjs';
 import { visibleLine, printJson } from '../lib/printable.mjs';
 import { stateBase } from '../lib/state-folders.mjs';
 
 const BOUNDARY = 'Boundary: each figure describes the people who answered in that window. It says nothing about those who did not answer, and no change between two windows is tested here.';
 const COLUMNS = ['date', 'question', 'score'];
-const DAY = /^\d{4}-\d{2}-\d{2}$/;
-const isObject = (v) => v !== null && typeof v === 'object' && !Array.isArray(v);
-const isDay = (s) => typeof s === 'string' && DAY.test(s) && !Number.isNaN(Date.parse(s)) && new Date(s).toISOString().startsWith(s);
 const whole = (v) => Number.isInteger(v) && v > 0;
 
 function readJson(file) {

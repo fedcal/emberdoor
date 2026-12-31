@@ -2,15 +2,13 @@
 // An argument that is not understood, or a crash, is "could not measure" (2), never 0 or 1.
 import fs from 'node:fs';
 import path from 'node:path';
+import { isDay, today } from './plain-values.mjs';
 import { createReport, print, unmeasured } from './report.mjs';
 
 export const RULES = JSON.parse(fs.readFileSync(new URL('../data/rules.json', import.meta.url), 'utf8'));
-const DAY = /^\d{4}-\d{2}-\d{2}$/;
-
-const isDay = (s) => DAY.test(s) && !Number.isNaN(Date.parse(s)) && new Date(s).toISOString().startsWith(s);
 
 export function parseArgs(argv, flags = []) {
-  const out = { target: undefined, on: new Date().toISOString().slice(0, 10), json: false };
+  const out = { target: undefined, on: today(), json: false };
   for (let i = 0; i < argv.length; i += 1) {
     const arg = argv[i];
     if (arg === '--json') out.json = true;

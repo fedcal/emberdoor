@@ -3,14 +3,12 @@ import path from 'node:path';
 
 import { parseCsv } from './csv.mjs';
 import { startedDirectly } from './entry.mjs';
+import { isDay, isNumber, isObject, isText } from './plain-values.mjs';
 import { visibleLine, printJson } from './printable.mjs';
-import { finish, isObject, readJson, salesConfig } from './report.mjs';
+import { finish, readJson, salesConfig } from './report.mjs';
 import fs from 'node:fs';
 
-export const isText = (v) => typeof v === 'string' && v.trim() !== '';
-export const isNumber = (v) => typeof v === 'number' && Number.isFinite(v);
-export const isDay = (s) => typeof s === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(s)
-  && !Number.isNaN(Date.parse(s)) && new Date(s).toISOString().startsWith(s);
+export { isDay, isNumber, isText };
 /**
  * An amount written as digits with a point. "1,000" or "" is not a number, and neither is "1.000":
  * a dot before groups of three digits separates thousands in one country and decimals in another.

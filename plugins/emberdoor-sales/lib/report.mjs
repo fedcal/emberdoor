@@ -3,10 +3,11 @@
 import fs from 'node:fs';
 import path from 'node:path';
 
+import { isObject } from './plain-values.mjs';
 import { visibleLine, printJson } from './printable.mjs';
 import { stateBase } from './state-folders.mjs';
 
-export const isObject = (v) => v !== null && typeof v === 'object' && !Array.isArray(v);
+export { isObject };
 export const isFile = (f) => { try { return fs.statSync(f).isFile(); } catch { return false; } };
 
 export function parseArgs(argv) {

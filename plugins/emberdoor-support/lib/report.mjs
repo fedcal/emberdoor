@@ -6,12 +6,7 @@ import path from 'node:path';
 import { startedDirectly } from './entry.mjs';
 import { visibleLine, printJson } from './printable.mjs';
 
-export const isObject = (v) => v !== null && typeof v === 'object' && !Array.isArray(v);
-export const isText = (v) => typeof v === 'string' && v.trim() !== '';
-export const isNumber = (v) => typeof v === 'number' && Number.isFinite(v);
-export const isDay = (s) => typeof s === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(s)
-  && !Number.isNaN(Date.parse(s)) && new Date(s).toISOString().startsWith(s);
-export const today = () => new Date().toISOString().slice(0, 10);
+export { isDay, isNumber, isObject, isText, today } from './plain-values.mjs';
 
 export function readText(file) {
   try { return { value: fs.readFileSync(file, 'utf8').replace(/^\uFEFF/, '') }; } catch (e) {

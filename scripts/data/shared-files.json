@@ -11,6 +11,7 @@
     "plugins/emberdoor-core/lib/printable.mjs": "text of others, as a report may print it",
     "scripts/lib/entry.mjs": "was this script started as a program",
     "plugins/emberdoor-marketing/lib/csv.mjs": "a CSV export with a header",
+    "plugins/emberdoor-marketing/lib/plain-values.mjs": "is a value there, and of the right kind; a real day; today",
     "plugins/emberdoor-marketing/lib/statements.mjs": "prices, terms and dates in a text",
     "plugins/emberdoor-sales/lib/contracts.mjs": "the fields of adr.v1 and change-impact.v1",
     "plugins/emberdoor-economics/lib/kernel.mjs": "the kernel found beside the plugin, for the scripts of the departments",
