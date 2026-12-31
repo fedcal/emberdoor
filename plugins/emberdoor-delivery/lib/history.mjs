@@ -9,6 +9,10 @@
  * result held the release there. Such a record is still read. The release entered no state with that step,
  * and its results are among the ones that have to be there still (lib/results.mjs).
  *
+ * One `reconciled` step is written by the engine by itself: when the platform shows late that the checks of a task were not as
+ * a step said, it takes the task back to `in_verification` or `in_development`. It names no account, and needs none: it gives nothing.
+ *
+ *   isAutomatic(step)  -> boolean
  *   isHeld(step)       -> boolean
  *   entries(steps)     -> the steps with which a state began
  *   isReconciled(step) -> boolean
@@ -29,6 +33,9 @@ export function keptBy(step) {
   const m = STEP.exec(markOf(step)?.ref ?? '');
   return m ? Number(m[1]) : null;
 }
+
+export const AUTOMATIC = 'observed';
+export const isAutomatic = (step) => isReconciled(step) && markOf(step)?.status === AUTOMATIC && !markOf(step).account && ['in_development', 'in_verification'].includes(step.to);
 
 export const counting = (steps) => steps.reduce((kept, s) => (isReconciled(s) ? kept.filter((k) => k.seq <= keptBy(s)) : [...kept, s]), []);
 

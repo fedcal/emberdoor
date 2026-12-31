@@ -122,6 +122,10 @@ A check of another app can keep the task back and is never the pass.
 - A run that was cancelled gives no pass.
 - A task that is `mergeable` goes back to `in_verification` when a run is made again, a new pipeline or check begins or a status is pending, and `status` names it. It is
   `mergeable` again when all has passed. A red result sends it to `in_development`, whatever else runs. So the record holds both moves also when nobody looked in between.
+- A check that GitHub shows late, with a beginning before steps that are recorded, still counts: a red or unfinished one takes a `mergeable` task back, and a green one changes
+  nothing. Nothing is removed: a `reconciled` step that names no account says what was seen. After the merge the task stays where it is, `reconcile` exits with 1, and `status`
+  names the red result and does not exit with 0.
+- A workflow that starts when the change is closed and fails keeps the task from `merged` until it passes. A task that was `mergeable` stays so although the change is merged.
 - A pipeline that ended without a job, red, cancelled or waiting for an approval, keeps the task back, also one of another app.
 - After a branch is renamed, GitHub may no longer list its earlier pushes: the exit code is then 2.
 

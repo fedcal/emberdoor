@@ -332,6 +332,56 @@ describe('after ready to merge, a red result sends the task back whatever else g
   });
 });
 
+// An app says itself when its check began, so one that is shown late can say a time before what is recorded already.
+describe('a check of another app that is shown late, with a beginning before the steps already written', () => {
+  const late = (x, conclusion, to) => {
+    const app = { check_suite: { id: 902 }, app: { id: 7, slug: 'some-app' } };
+    x.data.suites.two.push(suite(902, 41, { app: app.app, ...(to === null ? { status: 'in_progress', conclusion: null } : { conclusion }) }));
+    x.data.runs.two.push(run(9, 'scan', conclusion, 48, to, app));
+  };
+  const asked = async (conclusion, to, before = () => {}) => {
+    const x = await project();
+    await x.ask();
+    before(x);
+    if (x.data.pulls[318].state === 'closed') await x.ask();
+    late(x, conclusion, to);
+    const r = await x.ask();
+    const again = await x.ask();
+    return { x, r, again, recorded: (await statusOf(x.ctx(), {})) };
+  };
+  test('a red one sends the task back, and nothing that was written is changed', async () => {
+    const x = await project();
+    await x.ask();
+    const first = x.p.record();
+    late(x, 'failure', 50);
+    const r = await x.ask();
+    assert.deepEqual([r.exitCode, r.subjects[0].state, steps(r)], [1, 'in_development', ['in_verification', 'in_development']], JSON.stringify(r));
+    for (const [file, bytes] of Object.entries(first)) assert.deepEqual(x.p.record()[file], bytes, file);
+    const again = await x.ask();
+    assert.deepEqual([again.subjects[0].outcome, steps(again)], ['ok', []], JSON.stringify(again));
+  });
+  test('one that still runs takes the task out of ready to merge', async () => {
+    const { r, recorded } = await asked(null, null);
+    assert.deepEqual([r.subjects[0].state, recorded.tasks[0].state], ['in_verification', 'in_verification'], JSON.stringify(r));
+  });
+  test('a green one does not block the record', async () => {
+    const { r, again } = await asked('success', 58);
+    assert.deepEqual([r.exitCode, r.subjects[0].state], [0, 'mergeable'], JSON.stringify(r));
+    assert.deepEqual([again.exitCode, steps(again)], [0, []], JSON.stringify(again));
+  });
+  test('a green one after the merge does not block it either', async () => {
+    const { r, again } = await asked('success', 58, (x) => merged(x.data));
+    assert.deepEqual([r.exitCode, r.subjects[0].state], [0, 'merged'], JSON.stringify(r));
+    assert.deepEqual([again.exitCode, steps(again)], [0, []], JSON.stringify(again));
+  });
+  test('a red one after the merge leaves the record, and status says so and does not end with 0', async () => {
+    const { r, recorded } = await asked('failure', 50, (x) => merged(x.data));
+    assert.deepEqual([r.exitCode, r.subjects[0].state], [1, 'merged'], JSON.stringify(r));
+    assert.deepEqual([recorded.exitCode, recorded.tasks[0].red], [1, 'check/9'], JSON.stringify(recorded));
+    assert.match(renderStatus(recorded), /a red result is on record: check\/9/);
+  });
+});
+
 describe('a job that is listed again without having run again', () => {
   // GitHub lists the jobs that were not run again once more: a new id, the same times.
   const copy = (id, from) => ({ ...from, id, attempt: (from.attempt ?? 1) + 1 });

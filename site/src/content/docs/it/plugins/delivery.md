@@ -122,6 +122,10 @@ Un controllo di un'altra app può trattenere l'attività e non vale mai come sup
 - Un'esecuzione annullata non vale come superata.
 - Un'attività `mergeable` torna a `in_verification` quando un'esecuzione viene rilanciata, comincia una nuova pipeline o un nuovo controllo, o uno stato è in attesa, e `status` lo nomina. Torna
   `mergeable` quando tutto è passato. Un esito rosso la manda a `in_development`, qualunque cosa stia girando. Il registro contiene i due passaggi anche se nessuno ha guardato nel frattempo.
+- Un controllo che GitHub mostra in ritardo, con un inizio precedente a passaggi già registrati, conta comunque: se è rosso o non finito toglie l'attività da `mergeable`, se è verde
+  non cambia nulla. Nulla viene rimosso: un passaggio `reconciled` senza account dice che cosa è stato visto. Dopo l'unione l'attività resta dov'è, `reconcile` esce con 1, e `status`
+  nomina l'esito rosso e non esce con 0.
+- Un workflow che parte quando la modifica viene chiusa e fallisce impedisce all'attività di diventare `merged` finché non passa. Se era `mergeable` resta tale anche se la modifica è unita.
 - Una pipeline finita senza alcun job, rossa, annullata o in attesa di un'approvazione, trattiene l'attività, anche se è di un'altra app.
 - Dopo che un branch è stato rinominato, GitHub può non elencare più i push precedenti: il codice di uscita è allora 2.
 

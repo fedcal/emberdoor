@@ -22,6 +22,8 @@ lockstep: one release number, one tag `vX.Y.Z`.
   the branches a person may merge into, or say that there is one environment only. The answer of a trial given in the app is read from the record: it is always
   `stated` and never opens production. `.emberdoor/tracker.json` counts for the states of the tracker, and a different one in the delivery file is an error. A project
   with none of these keeps its order. `reconcile` reads these facts from GitHub (below).
+- A check that the platform shows late takes a task out of `mergeable` with a `reconciled` step that names no account, and nothing recorded is changed. `status` names
+  a red result that stands against a recorded state, and exits with 1.
 - `emberdoor delivery reconcile` reads tasks and releases from GitHub, with GET only, through your own `gh` or the token that the delivery file names: the issue, its
   changes with every push, every attempt of every check on each commit, the analysis with its versions and answers, releases and deployments. A list that is not
   given whole is exit code 2, never a shorter history. A receipt is now what GitHub says of the checks on that very commit. How many tests ran is known only where the

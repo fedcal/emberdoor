@@ -14,7 +14,8 @@ import { counting, entries, reconciledIn } from './history.mjs';
 import { releaseRef } from './late.mjs';
 import { recordedIn } from './confirmations.mjs';
 import { deliveredBy, isInRelease, lists, storyOf } from './production.mjs';
-import { recordedProblems } from './results.mjs';
+import { isSuccess, recordedProblems } from './results.mjs';
+import { isAfter, passed } from './facts.mjs';
 import { clean } from './text.mjs';
 
 /**
@@ -22,6 +23,17 @@ import { clean } from './text.mjs';
  * when it began; `reconcile` asks the platform what has become of it.
  */
 const unsettledBy = ({ from, to, cause }) => (from === 'mergeable' && to === 'in_verification' && cause.ref.startsWith('unsettled/') ? cause.ref.slice('unsettled/'.length) : null);
+
+/**
+ * A red result that stands against a task whose record says that all went well: it was seen, and the steps could not be
+ * computed again. It is of a commit that the task was ready to merge with, and no later pass of the same test followed.
+ */
+function redAgainst(steps, results = []) {
+  if (!isSuccess('task', steps.at(-1).to)) return null;
+  const tested = new Set(steps.filter((s) => s.to === 'mergeable').flatMap((s) => s.evidence).filter((e) => e.kind === 'candidate').map((e) => e.commit));
+  const madeUp = (red) => results.some((r) => passed(r) && r.test === red.test && r.commit === red.commit && r.environment === red.environment && isAfter(r, red));
+  return results.find((r) => r.status === 'fail' && tested.has(r.commit) && !madeUp(r))?.ref ?? null;
+}
 
 /** What only a release has: its items, whose word it rests on, and whether that word is enough for production. */
 function releasePart(steps, tenant) {
@@ -62,7 +74,7 @@ function entry(kind, id, recorded, { tenant, now, ledger }) {
     waitsFor: waitsFor(kind, last.to), cause: { ...last.cause, link: linkFor(tenant, last.cause.ref) }, steps: recorded.length,
     link: linkFor(tenant, kind === 'task' ? item?.ref ?? `item/${id}` : `release/${id}`),
     reconciled: reconciledIn(recorded),
-    ...(kind === 'task' ? { assignment: last.assignment ?? 0, assignee, unsettled: unsettledBy(last), confirmed: wordsOf(last), production: productionPart(id, recorded, ledger) } : releasePart(steps, tenant)),
+    ...(kind === 'task' ? { assignment: last.assignment ?? 0, assignee, unsettled: unsettledBy(recorded.at(-1)), red: redAgainst(steps, ledger.results.task.get(id)), confirmed: wordsOf(last), production: productionPart(id, recorded, ledger) } : releasePart(steps, tenant)),
   };
 }
 
@@ -78,5 +90,5 @@ export function status(ctx, { key = null, ...options } = {}) {
     .map((p) => ({ path: clean(p.path), message: p.message }));
   const report = { ...base, tenant: o.tenant.tenant, record: { branch: RECORD_BRANCH, tip: o.tip, fetchedAt: o.fetchedAt }, problems, tasks: list('task'), releases: list('release') };
   if (key !== null && !report.tasks.length && !report.releases.length) return { ...report, verdict: 'unknown', exitCode: 1, reason: `the record holds no task and no release called ${clean(key)}` };
-  return problems.length ? { ...report, verdict: 'findings', exitCode: 1, reason: null } : { ...report, verdict: 'shown', exitCode: 0, reason: null };
+  return problems.length || report.tasks.some((t) => t.red) ? { ...report, verdict: 'findings', exitCode: 1, reason: null } : { ...report, verdict: 'shown', exitCode: 0, reason: null };
 }
