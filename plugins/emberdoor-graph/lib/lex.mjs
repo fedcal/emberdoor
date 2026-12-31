@@ -22,7 +22,8 @@ const MAX_TOKENS = 400_000;
 /**
  * `tokens`: `{ t: 'id'|'str'|'punct'|'tpl', v, line }`, 'tpl' where a `${` opens and a backtick mark where such a
  * template ends. `hidden`: `{ at, line }`, before which token a comment, string or template holds words that load
- * a file. `unsure`: the first line where a slash could be read two ways and what follows depends on it.
+ * a file; `either` when it is a regular expression that may be a division. `unsure`: slashes that could be read two ways: the token of the first, the lines that depend on
+ * one, and the token from which everything does.
  * `{ error }` when the file cannot be followed. `check` throws when the time is over.
  */
 export function tokenize(src, { jsx = false, check = () => {} } = {}) {
@@ -36,7 +37,7 @@ export function tokenize(src, { jsx = false, check = () => {} } = {}) {
   let afterCondition = false; // the last token is the `)` of a condition
   const push = (t, v, at = line) => { out.push({ t, v, line: at }); afterCondition = false; };
   const hidden = [];
-  let unsure = null;
+  const unsure = { first: Infinity, lines: new Set(), rest: Infinity };
   const conceal = (from, to, at = line) => { if (LOADS.test(src.slice(from, to))) hidden.push({ at: out.length, line: at }); };
   const parens = []; // one entry per open `(`: true when it opens a condition
   const opensCondition = () => {
@@ -135,7 +136,12 @@ export function tokenize(src, { jsx = false, check = () => {} } = {}) {
         }
         if (src[j] === '/') {
           const inside = src.slice(i + 1, j);
-          if (prev?.t === 'punct' && EITHER.has(prev.v) && (/["'`]/.test(inside) || LOADS.test(inside))) unsure ??= line;
+          if (prev?.t === 'punct' && EITHER.has(prev.v) && /["'`]/.test(inside)) {
+            unsure.first = Math.min(unsure.first, out.length);
+            unsure.lines.add(line);
+            if (inside.includes('`')) unsure.rest = Math.min(unsure.rest, out.length);
+          }
+          if (prev?.t === 'punct' && EITHER.has(prev.v) && LOADS.test(inside)) hidden.push({ at: out.length, line, either: true });
           push('punct', 'regex');
           i = j + 1;
           continue;

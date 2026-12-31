@@ -62,10 +62,11 @@ for (const [name, [files, from, reasons]] of Object.entries(COUNTED)) {
 }
 
 test('a slash that may divide or open a regular expression is said when it decides what is read', () => {
-  const r = read({ 'a.js': '', 'm.js': "const n = {}/'/.length; const z = require('./a.js'); const k = '/';\n" }, 'm.js');
-  assert.equal(r.errors.length, 1);
-  assert.match(r.errors[0], /slash/);
-  assert.deepEqual(read({ 'm.js': 'function f() {}\n/x/.test(y);\n' }, 'm.js').errors, []);
+  const m = (text) => read({ 'a.js': '', 'm.js': text }, 'm.js');
+  assert.deepEqual(m("const n = {}/'/.length; const z = require('./a.js'); const k = '/';\n"), { to: [], reasons: ['unproven'], errors: [] });
+  assert.deepEqual(m("n++ /require('./a.js')/ 2;\n").reasons, ['unproven'], 'words inside what was taken for a regular expression');
+  assert.deepEqual(m("{}\n/'/.test(y);\nrequire('./a.js');\n"), { to: ['a.js'], reasons: [], errors: [] }, 'the next line is read either way');
+  assert.deepEqual(m("{}\n/`/.test(y);\nrequire('./a.js');\n").reasons, ['unproven'], 'a backtick may open a text of many lines');
 });
 
 test('"0 files reached" and "no file imports it" are said only when everything that could was read', () => {

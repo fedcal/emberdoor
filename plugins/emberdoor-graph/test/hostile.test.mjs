@@ -171,6 +171,7 @@ test('the time limit holds inside one file: small files made to be slow are read
     'dots after from': { 'm.py': `from ${'.'.repeat(15_000)}! import x\n` },
     'thousands of names in a deep folder': { [`${deep}m.py`]: `${`from a import ${Array.from({ length: 900 }, (_, i) => `n${i}`).join(', ')}\n`.repeat(5)}` },
     'Java imports that never end': { 'm.java': 'import a\n'.repeat(100_000) },
+    'doubtful slashes': { 'm.js': `${"}/'/\n".repeat(100_000)}${"require('a');".repeat(4000)}\n` },
     'a heading': { 'm.md': `# ${'# '.repeat(200_000)}${ls}x\n` },
     'a long link': { 'm.md': `[a](${'#'.repeat(400_000)}${ls}\n`, 'm.yml': `a: ${'a.'.repeat(400_000)}\n` },
   };

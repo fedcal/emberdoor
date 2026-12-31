@@ -57,15 +57,19 @@ export function jsImports(text, rel, check) {
   const jsx = /\.(?:jsx|tsx|js)$/i.test(rel);
   const lexed = tokenize(text, { jsx, check });
   if (lexed.error) return { error: lexed.error };
-  const tk = lexed.tokens;
+  const { tokens: tk, hidden, unsure } = lexed;
   const found = [];
   const is = (k, v) => tk[k] !== undefined && tk[k].t !== 'str' && tk[k].v === v;
   // Text inside markup reads like code to a scanner. After the first tag of a file, or inside any
   // bracket for a static import, nothing proves that the words are an import.
   let depth = 0;
   let tagSeen = null; // the token of the first tag
+  let at = 0; // the token being looked at
   // An escape is not decoded: such a specifier counts as computed.
-  const add = (specifier, line, typeOnly = false, isStatic = false) => found.push({ specifier: specifier?.includes('\\') ? null : specifier, line, typeOnly, ...(tagSeen !== null || (isStatic && depth > 0) ? { unproven: true } : {}) });
+  const add = (specifier, line, typeOnly = false, isStatic = false) => {
+    const unproven = tagSeen !== null || (isStatic && depth > 0) || at >= unsure.rest || (at >= unsure.first && unsure.lines.has(line));
+    found.push({ specifier: specifier?.includes('\\') ? null : specifier, line, typeOnly, ...(unproven ? { unproven: true } : {}) });
+  };
   /** The one string a call at `k` takes first, or null when it is computed; undefined when it takes nothing. */
   const argument = (k) => (tk[k + 1]?.t === 'str' && (is(k + 2, ')') || is(k + 2, ',')) ? tk[k + 1].v : is(k + 1, ')') ? undefined : null);
 
@@ -84,6 +88,7 @@ export function jsImports(text, rel, check) {
 
   for (let k = 0; k < tk.length && found.length <= MAX_RECORDS; k += 1) {
     if (k % 1024 === 0) check?.();
+    at = k;
     if (tk[k].t === 'punct') {
       if (tk[k].v === '{' || tk[k].v === '(') depth += 1;
       else if (tk[k].v === '}' || tk[k].v === ')') depth -= 1;
@@ -110,17 +115,18 @@ export function jsImports(text, rel, check) {
       else if (src) add(src.v, src.line, is(k + 1, 'type') && !is(k + 2, 'from') && !is(k + 2, ','), true);
     } else if (word === 'export') {
       const typeOnly = is(k + 1, 'type');
-      const at = typeOnly ? k + 2 : k + 1;
-      if (!is(at, '{') && !is(at, '*')) continue;
-      const src = fromClause(at);
+      const clause = typeOnly ? k + 2 : k + 1;
+      if (!is(clause, '{') && !is(clause, '*')) continue;
+      const src = fromClause(clause);
       if (src === false) add(null, tk[k].line);
       else if (src) add(src.v, src.line, typeOnly, true);
     }
   }
-  // After a tag, a quote or a slash of the running text may have hidden code from the scanner.
-  if (tagSeen !== null) for (const h of lexed.hidden) if (h.at > tagSeen) add(null, h.line);
+  // After a tag, or a slash that may divide, a quote may have hidden code from the scanner. So may that slash.
+  const doubt = Math.min(tagSeen ?? Infinity, unsure.first);
+  for (const h of hidden) if (h.at >= doubt || h.either) found.push({ specifier: null, line: h.line, typeOnly: false, unproven: true });
   if (found.length > MAX_RECORDS) return { error: `more than ${MAX_RECORDS} imports` };
-  return { imports: found, ...(lexed.unsure === null ? {} : { partial: `line ${lexed.unsure}: a slash that may divide or open a regular expression` }) };
+  return { imports: found };
 }
 
 const DEPENDENCY_GROUPS = ['dependencies', 'devDependencies', 'peerDependencies', 'optionalDependencies'];
