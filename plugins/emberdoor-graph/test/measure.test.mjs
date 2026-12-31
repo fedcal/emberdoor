@@ -111,10 +111,11 @@ test('REQ-GRAPH-011: a saving is a claim in other words too (a list of words, no
   const claims = [
     'The graph decreases tokens by a lot.', 'The graph shrinks your token use.', 'The graph minimises tokens.', 'The graph spares you tokens.', 'The graph is token-efficient.', 'The graph is lighter on tokens.',
     'The graph spends a tenth of the tokens.', 'The graph keeps token use low.', 'Il grafo usa un decimo dei token.', 'Con il grafo i token calano.', 'Il grafo fa spendere pochi token.',
+    'No token saving has been measured below 50%, says the graph.', 'With the graph no token saving has been measured, only guessed.',
     'The graph lowers token use.', 'The graph trims tokens.', 'The graph saves tokens.', 'Tokens drop with the graph.',
     'Il grafo abbassa i token.', 'Il grafo taglia i token.', 'Con il grafo i token costano la metà.', 'Il grafo diminuisce i token.', 'Con il grafo spendi meno token.', 'Il grafo risparmia token.', 'Il grafo dimezza i token.', 'Il grafo riduce i token.', 'Il grafo alleggerisce il consumo di token.',
   ];
-  const fair = ['The graph counts tokens as characters divided by four.', '`--budget` caps an answer of the graph at so many tokens.', 'Il grafo stima i token.', 'Nothing is claimed about the tokens a session spends with the graph.'];
+  const fair = ['The graph counts tokens as characters divided by four.', '`--budget` caps an answer of the graph at so many tokens.', 'Il grafo stima i token.', 'No token saving has been measured.', 'Nessun risparmio di token è stato misurato.', 'Nothing is claimed about the tokens a session spends with the graph.'];
   const root = project({ 'README.md': `${[...claims, ...fair].join('\n\n')}\n` });
   assert.deepEqual(unbackedClaims(root, ['README.md']), claims.map((_, i) => `README.md:${i * 2 + 1}`));
   const text = '{ "a": "The project graph reduces tokens by 70%." }\n';

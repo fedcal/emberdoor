@@ -16,7 +16,7 @@ const NETWORK = /(?:from|import|import\(|require\()\s*['"](?:node:)?(?:http2?|ht
 
 /** An import that runs when the file is loaded, on one line or several; `import('...')` runs when it is asked for. */
 const STATIC = /^(?:import|export)\b(?!\s*\()[^'"();]*['"][^'"]*outward\//m;
-const sources = () => ['lib', 'scripts'].flatMap((d) => fs.readdirSync(path.join(PLUGIN, d), { recursive: true }).map((f) => path.join(PLUGIN, d, String(f)))).filter((f) => f.endsWith('.mjs'));
+const sources = () => ['lib', 'scripts', 'mcp'].flatMap((d) => fs.readdirSync(path.join(PLUGIN, d), { recursive: true }).map((f) => path.join(PLUGIN, d, String(f)))).filter((f) => f.endsWith('.mjs'));
 
 test('no source outside lib/outward names a network module or loads that folder before it is asked to', () => {
   const inside = (f) => f.startsWith(OUTWARD + path.sep);

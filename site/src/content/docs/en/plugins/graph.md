@@ -48,6 +48,9 @@ The first number is the distance from the change. Imports are followed step by s
 file is listed and not followed. If the change deletes a file, the imports that still point at it are listed as
 `target missing`.
 
+Files that are tests by their name end with `test`, and the first line counts them. A fact, a runbook, a decision record or a
+requirement that names one of the files, or a folder it lies in, is a `constrains` line with the id and title of the record.
+
 The plugin's own script gives the same answers without the kernel: `node scripts/graph.mjs --help`.
 
 ### Certain and possible
@@ -66,13 +69,18 @@ never counts it as reached. On a `references` line `[matched]` means that a text
 | Command | Answer |
 |---|---|
 | `impact <file>...` | the files a change reaches, nearest first; `-` reads the names from standard input |
+| `review-scope <commit>..<commit>` | what to open to review a range: the changed files, what depends on them directly, their tests, the records that name them. The first line has the length of each list; under a `--budget` every list shows its first lines and what is left out is counted. Exit 1: a changed file is not in the graph, because it was deleted, is ignored or was not read, for example for its size |
 | `importers <file>`, `imports <file>` | import edges into or out of a file |
 | `path <a> <b>` | one shortest chain of edges from one file to another |
 | `neighbours <file>` | what is one step away, in either direction; `--depth` goes further |
 | `show <file>` | every edge of a file, with workflow, manifest and document references |
 | `outline <file>` | headings of a Markdown file with their line ranges |
 | `find <text>` | files, folders, packages and headings by name |
-| `stats` | counts by kind, and the files most others import |
+| `stats` | counts by kind, and the files most others import; `--groups` gives files, edges and cohesion for each group |
+| `report` | import cycles, the most imported files, the busiest groups, and the records that name a path which is not there |
+| `report --map` | the groups and what leads from one to another, inside `--budget` (2000 when you give none) |
+| `export --format <format>` | the graph as `graphml`, `dot`, `mermaid` or `svg` on standard output |
+| `view` | writes one page to open in a browser; it needs a stored graph |
 | `status` | fresh or stale, what was left out and why, what each extractor cannot see |
 | `build` | stores the graph; `--check` writes nothing and exits 1 with the first path that differs |
 
@@ -102,6 +110,78 @@ could not measure: no import of src/worker.ts was found, and 1 place(s) that may
   src/pool.ts:7  names it, and nothing was followed there
 next: search the text: git -C "/work/shop" grep --untracked -nF -e "worker"
 ```
+
+## Records that name your files
+
+Facts and runbooks of the state folder, decision records in a folder called `adr` or `decisions`, and requirements whose
+heading or front matter starts with `REQ-` are read for the paths they name. `show`, `impact` and `review-scope` print the
+record, its title and the line; the text of the record stays where it is, and nothing is written to it.
+
+```text title="Records of a file"
+docs/adr/0003-api.md:12  constrains  0003 One API (accepted)  [matched, through src/api/]
+docs/adr/0002-store.md:9  constrains  0002 One store (superseded)  [matched]
+packages/a/docs/adr/0001-pay.md:7  constrains  0001 Pay (status not read)  [possible: `src/pay.mjs` could be packages/a/src/pay.mjs or src/pay.mjs]
+```
+
+After the title of a decision stands the status its front matter, its `Status:` line or its `Status` heading begins with, when that is an
+English word for one (proposed, draft, accepted, approved, rejected, deprecated, superseded, withdrawn, obsolete); otherwise
+`status not read`. A fact with a last day shows `until` or, past that day (UTC), `expired`. A fact that a newer one replaces is not marked.
+
+A path is `[matched]` when one file or folder fits it, from the folder of the record or from one of the folders above it. It is
+`[possible]`, with what it could be, when two fit, when it is only the end of a longer path, when it is a name without a folder that
+several files have, when it may be a part of a longer name (`my b.mjs`, `src/a,b.mjs`), and when it is a pattern such as `src/*.test.mjs` or `docs/<name>.md`. A pattern or a name that fits more than 50 files is
+counted in one note and not listed for each file. `status` counts the words with no certain file, and `report` names the first ten, with the
+patterns that fit nothing. When a record that may name the file is all that was found, the exit code is 2.
+
+Naming a path is all that is proven. Open the record before you rely on it. A decision in another format than Markdown is not
+read as a record: the answers count those files, and an empty answer names the ones that contain the path.
+
+## Tools for the model
+
+With the plugin on, Claude Code starts a local MCP server, `graph`, with seven tools that only read: `importers`, `imports`,
+`impact`, `path`, `outline`, `find` and `status`. They give the same answers as the commands, from the stored graph, and
+never build it, store anything or send anything. Every answer starts with a line that says whether the graph is fresh and which
+folder was read:
+
+```text title="First line of an answer"
+fresh: true  tree: /work/shop
+```
+
+Read that folder. A session that works in another checkout of the project, such as an agent in its own worktree, would get answers
+about the wrong files: use the command there. A stale or missing graph is an error with the command that builds it.
+
+The names, descriptions and schemas of the seven tools are about 600 tokens, estimated at four characters per token. By default Claude
+Code loads only the names and the instructions of a server at the start of a session, and a definition
+[when it needs one](https://code.claude.com/docs/en/mcp) (read on 2026-12-31). With the plugin off they cost nothing.
+`emberdoor tokens` prints the figure for your plugins. No session with these tools was compared with one without them, so
+nothing is known about their effect on the cost of real work.
+
+## Groups, map and exports
+
+A group is the nearest folder with the manifest of a package, else the folder of the first level. Groups depend on the list of
+files only, so two builds of one tree give the same groups. Cohesion is the share of a group's edges that stay inside it, and
+`n/a` where there is none.
+
+`mermaid` and `svg` draw at most 60 nodes. A larger graph, or `--groups`, gives a drawing of the groups, and the file says so.
+`graphml` and `dot` hold every node and edge with its kind and basis. The exports are compared with stored examples; they
+were not opened in Graphviz, Mermaid or a graph editor. Each file names what the graph could not read or follow; possible links are counted there, not drawn.
+
+## See it in a browser
+
+`emberdoor graph view` writes `view.html` beside the stored graph and prints its path. Open the file: it needs no server and no
+network. Its own policy tells the browser to run only the scripts inside it and to make no request.
+
+- **The drawing** goes from what uses to what is used. A dashed line is only possible.
+- **The lists** under it hold the same boxes and lines as text, with the file and line that prove each one. Every entry is a
+  button that opens what touches it, so the page works without a mouse and without the drawing.
+- **Folders and search** reach every file.
+
+A folder is drawn only where a record names it. With more than 150 files, packages, records and such folders (`graph.viewNodeLimit`) the page opens on the groups and says so. A view with
+more boxes than that draws the first ones, says how many are left, and lists them all. The page was opened in Chrome on macOS;
+other browsers and screen readers were not tried.
+
+The page holds the names of your files: git ignores it, and you decide who gets a copy. A build never writes it. It is a
+picture of one moment, so run `view` again after a build, and it shows nothing of what agents are doing.
 
 ## Store the graph, or do not
 
@@ -136,6 +216,7 @@ In `.emberdoor/config.json`, under `graph`:
 | `sources` | `"tracked"` lets [documents from outside](#documents-from-outside) into git and the graph. Not from the settings of the project |
 | `outward` | [what can send something](#what-can-send-something) |
 | `tools`, `transcriptionModel` | whole paths of your programs, and the model for `transcribe`. A path in the settings of the project is refused |
+| `viewNodeLimit` | how many boxes one drawing of `view` holds: 150 |
 | `maxFileBytes`, `maxFiles`, `deadlineSeconds` | limits: 1000000 bytes a file, 20000 files, 60 seconds. A project can lower them, not raise them |
 
 ## What is never read
@@ -229,7 +310,7 @@ There is no hosted service. Not built yet: the read guard (a hook that suggests 
 
 ### Query log
 
-The query log is off, and only your local or global settings turn it on, never those of a project. With `"queryLog": true` under `graph`, each question is written to `.emberdoor/metrics/graph-queries.jsonl`: the day, the command, the files of the graph it named, the exit code and the number of results. Other words become `(text)`, a path elsewhere `(outside the project)`. `"queryLog": "text"` keeps the words too.
+The query log is off, and only your local or global settings turn it on, never those of a project. With `"queryLog": true` under `graph`, each question is written to `.emberdoor/metrics/graph-queries.jsonl`: the day, the command, the files of the graph it named, the exit code and the number of results. Other words become `(text)`, a path elsewhere `(outside the project)`. `"queryLog": "text"` keeps the words too. A question the model asks through the [tools](#tools-for-the-model) is not in it.
 
 At 5 MB the file is renamed to `graph-queries.1.jsonl`, in place of the one before. There is no time limit: delete both files when you like. `emberdoor doctor` prints whether the log is on and where it is.
 
@@ -248,11 +329,15 @@ Each limit is shown by a test of that name in [`limits.test.mjs`](https://github
 | Java classes of one package use each other without an import, and that use is no edge: an empty answer lists the files of the package that name the class. | `Java classes of one package use each other without an import` |
 | Two paths that differ only by case are two files, and an import with the wrong case is counted as `similar-name`. A system that ignores case keeps only one of them, so its graph differs from the one Linux gives. | `two paths that differ only by case are two files, and a system that ignores case keeps one` |
 | Line endings are part of a file. A checkout that rewrites them gives another graph, so with a tracked graph set them in `.gitattributes`. | `line endings are part of a file, so a checkout that rewrites them gives another graph` |
+| A group follows declared packages and folders. A subsystem that cuts across folders is not found. | `a group follows declared packages and folders, so a subsystem across folders is not one` |
+| A record that names a path may be out of date, or name it only as an example. | `a record that names a path is not proof that it rules the path or still holds` |
+| A test is known by its name or folder. A check called otherwise is listed as any other file. | `a test is known by its name, not by what it runs` |
 | Outside a git repository no ignore rules apply. | `outside a git repository no ignore rules apply` |
 
 [Support the project](https://github.com/fedcal/emberdoor) on its page. This link is also in the help, and never in an answer.
 
-Nothing is claimed about what a session spends with the graph: no model run has measured it.
+No token saving has been measured. Nothing is claimed about what a session spends with the graph, because no model run has compared
+a session with it and one without.
 
 ## Agents
 

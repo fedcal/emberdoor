@@ -12,6 +12,8 @@ import { scan, treeDigest, CouldNotMeasure, deadline } from './scope.mjs';
 import { EXTRACTORS, RUN, readers } from './extract.mjs';
 import { PACKAGE, join, manifests, possible, resolveLink, resolveSpecifier, shapeOf } from './resolve.mjs';
 import { javaIndex, resolveJava, resolvePython } from './resolve-langs.mjs';
+import { groupFiles } from './group.mjs';
+import { isList, longerNames, pointed, shown } from './naming.mjs';
 import { redact } from './redact.mjs';
 import { isAddressList, isSourceList, listedSources, sourceMap } from './sources.mjs';
 
@@ -26,6 +28,7 @@ export const cmp = (a, b) => (a < b ? -1 : a > b ? 1 : 0);
 const part = (s) => s.normalize('NFC').replace(/[%#~]/g, (c) => `%${c.charCodeAt(0).toString(16).toUpperCase()}`);
 export const fileId = (rel) => `file:${ROOT_ID}/${part(rel)}`;
 export const conceptId = (name) => `concept:${ROOT_ID}/${part(name.replace(/^[/\\]+/, '') || '-')}`;
+export const folderId = (rel) => `directory:${ROOT_ID}/${part(rel)}`;
 
 /** Names are free text; a graph string never looks like an absolute path. */
 const safeName = (name) => {
@@ -69,14 +72,14 @@ function extract(f, check) {
 /** Collects what a file adds: a repeated edge of one line is one edge. */
 function contribution(file, { records, errors, weight }) {
   const edges = new Map();
-  const c = { nodes: [], unresolved: [], open: [], dangling: [], errors, redacted: 0, weight, edges: [] };
+  const c = { nodes: [], unresolved: [], open: [], dangling: [], gone: [], doubts: [], errors, redacted: 0, weight, edges: [] };
   const from = fileId(file);
   const edge = (to, kind, basis, line, extractor, extra = {}) => {
-    const key = `${to}\0${kind}\0${extractor}\0${line}\0${extra.group ?? ''}`;
+    const key = `${to}\0${kind}\0${extractor}\0${line}\0${extra.group ?? ''}\0${extra.source ?? ''}`;
     // Type-only when every import of that target on that line is.
     const typeOnly = extra.typeOnly && (edges.get(key)?.typeOnly ?? !edges.has(key));
-    const { typeOnly: _ignored, ...rest } = extra;
-    edges.set(key, { from, to, kind, basis, evidence: { path: file, line }, extractor, ...rest, ...(typeOnly ? { typeOnly: true } : {}) });
+    const { typeOnly: _ignored, source = from, ...rest } = extra;
+    edges.set(key, { from: source, to, kind, basis, evidence: { path: file, line }, extractor, ...rest, ...(typeOnly ? { typeOnly: true } : {}) });
   };
   /** The id of a package node; null, and counted, when the name has the shape of a credential. */
   const pkg = (ecosystem, name) => {
@@ -109,6 +112,7 @@ function relate(file, extracted, tree, check) {
       if (to.base !== undefined) c.dangling.push({ path: file, line, base: to.base });
     }
   };
+  const record = records.some((r) => r.records?.length);
   for (const r of records) {
     check();
     for (const i of r.imports ?? []) {
@@ -137,6 +141,40 @@ function relate(file, extracted, tree, check) {
       const to = join(path.posix.dirname(file), w.target);
       if (to !== null && to !== file && tree.files.has(to)) edge(fileId(to), 'references', 'matched', w.line, r.extractor);
     }
+    const ids = new Map();
+    for (const x of r.records ?? []) {
+      const times = (ids.get(x.rid) ?? 0) + 1;
+      ids.set(x.rid, times);
+      const title = redact(x.name);
+      if (title.redacted) c.redacted += 1;
+      const id = `${x.kind}:${ROOT_ID}/${part(file)}#${part(x.rid)}${times > 1 ? `~${times}` : ''}`;
+      c.nodes.push({ id, kind: x.kind, path: file, name: safeName(`${`${x.rid} ${title.text.slice(0, 200)}`.trim()}${x.standing ?? ''}`), line: x.line });
+      const to = new Set();
+      const certain = (t, line) => { const end = t.file === undefined ? folderId(t.folder) : fileId(t.file); if (!to.has(end)) { to.add(end); edge(end, 'constrains', 'matched', line, r.extractor, { source: id }); } }; // the first line that names it is enough
+      const row = (m) => ({ path: file, line: m.line, rid: x.rid, kind: 'constrains', source: id });
+      const parted = new Set(); // longer texts whose pieces are no names of their own, or may not be
+      const whole = new Set(); // those that are one file
+      for (const m of x.mentions) {
+        const longer = (m.within ?? []).filter((w) => parted.has(`${m.line}\0${w}`));
+        if (longer.some((w) => whole.has(`${m.line}\0${w}`))) continue;
+        const t = pointed(file, m.target, tree, { check });
+        if (m.pieces) {
+          const one = t?.file !== undefined;
+          if (one || !(m.command || isList(file, m.pieces, tree))) parted.add(`${m.line}\0${m.target}`);
+          if (one) whole.add(`${m.line}\0${m.target}`);
+          if (!one && !t?.files) continue;
+        }
+        const near = longer.length ? [] : longerNames(file, m, tree);
+        if (t === null && !near.length) continue;
+        const part = longer[0] ?? (near.length ? path.posix.basename(near[0]) : null);
+        if (t === null) c.doubts.push({ ...row(m), files: near, folders: [], why: `${shown(m.target)} may be part of the name ${shown(part)}` });
+        else if (t.gone !== undefined) { if (part === null && !within(tree.left, t.gone)) c.gone.push({ path: file, line: m.line, rid: x.rid, target: t.gone }); }
+        else if (t.lost !== undefined) c.doubts.push({ ...row(m), why: t.lost, ...(t.wide ? { wide: t.wide } : {}) });
+        else if (t.files) c.doubts.push({ ...row(m), files: t.files, folders: t.folders, why: t.why });
+        else if (part !== null) c.doubts.push({ ...row(m), files: [...new Set([...(t.file === undefined ? [] : [t.file]), ...near])], folders: t.folder === undefined ? [] : [t.folder], why: `${shown(m.target)} may be part of the name ${shown(part)}` });
+        else certain(t, m.line);
+      }
+    }
     const seen = new Map();
     for (const h of r.headings ?? []) {
       const name = safeName(h.name);
@@ -149,8 +187,10 @@ function relate(file, extracted, tree, check) {
       edge(id, 'contains', 'matched', h.line, r.extractor);
     }
     for (const l of r.links ?? []) {
-      const to = resolveLink(file, l.target, tree.files);
-      if (to !== null) edge(fileId(to), 'references', 'matched', l.line, r.extractor);
+      const near = l.how === 'link' ? resolveLink(file, l.target, tree.files, { near: true }) : null;
+      const t = r.extractor !== 'markdown' || near !== null ? { file: near ?? resolveLink(file, l.target, tree.files) ?? undefined } : pointed(file, l.target, tree, { loose: true });
+      if (t?.file !== undefined) edge(fileId(t.file), 'references', 'matched', l.line, r.extractor);
+      else if (t?.files && !record) c.doubts.push({ path: file, line: l.line, kind: 'references', source: fileId(file), files: t.files, folders: [], why: t.why });
     }
   }
   return finish();
@@ -180,7 +220,7 @@ function structure(read, add, sources, listed) {
     let childId = add(f.node ?? { ...fileNode({ ...f, rel: f.path }), ...(sources.has(f.path) ? { sourceUrl: sources.get(f.path) } : {}) });
     while (child.includes('/')) {
       const dir = path.posix.dirname(child);
-      const id = add({ id: `directory:${ROOT_ID}/${part(dir)}`, kind: 'directory', path: dir, name: safeName(path.posix.basename(dir)) });
+      const id = add({ id: folderId(dir), kind: 'directory', path: dir, name: safeName(path.posix.basename(dir)) });
       if (edges.has(childId)) break;
       edges.set(childId, { from: id, to: childId, kind: 'contains', basis: 'matched', evidence: { path: child, line: 0 }, extractor: 'fs' });
       child = dir;
@@ -191,9 +231,9 @@ function structure(read, add, sources, listed) {
 }
 
 /**
- * `{ graph, shown, ignored, dangling, open, unopened, parts, times }`: the graph; what was left out, by path; how many entries git
+ * `{ graph, shown, ignored, dangling, open, gone, unopened, parts, times }`: the graph; what was left out, by path; how many entries git
  * ignores, which is a fact of this machine and so is not in the graph; the imports whose target is not
- * there; every import with no edge and what it asked for; every path passed over; what each file added; and when each file was last written, for the stamp and never for the graph. `reuse(file)` may give what an unchanged file added last time.
+ * there; every import with no edge and what it asked for; every path passed over; the paths a record names that are not there; what each file added; and when each file was last written, for the stamp and never for the graph. `reuse(file)` may give what an unchanged file added last time.
  */
 export function build(root, settings, { maxRecords = MAX_TOTAL_RECORDS, reuse = () => null } = {}) {
   const read = [];
@@ -215,7 +255,9 @@ export function build(root, settings, { maxRecords = MAX_TOTAL_RECORDS, reuse = 
   if (!read.length) throw new CouldNotMeasure('no file is in scope: nothing to build, and no graph was written');
 
   const files = new Set(read.map((f) => f.path));
-  const tree = { files, known: manifests([...extracted.values()].flatMap((x) => x.records)), java: javaIndex(files), shape: shapeOf(files), aliases: settings.aliases, left };
+  const folders = new Set();
+  for (const f of files) for (let dir = path.posix.dirname(f); dir !== '.' && !folders.has(dir); dir = path.posix.dirname(dir)) folders.add(dir);
+  const tree = { files, folders, known: manifests([...extracted.values()].flatMap((x) => x.records)), java: javaIndex(files), shape: shapeOf(files), aliases: settings.aliases, left };
   const { nodes, add } = nodeSet();
   const edges = structure(read, add, sources, listed.filter((p) => !files.has(p)));
   for (const [file, x] of extracted) parts.set(file, relate(file, x, tree, check));
@@ -232,6 +274,8 @@ export function build(root, settings, { maxRecords = MAX_TOTAL_RECORDS, reuse = 
     times: new Map(read.map((f) => [f.path, f.mtimeMs])),
     dangling: all.flatMap((p) => p.dangling),
     open: all.flatMap((p) => p.open ?? []),
+    gone: all.flatMap((p) => p.gone ?? []).sort((a, b) => cmp(a.path, b.path) || a.line - b.line || cmp(a.target, b.target)),
+    doubts: all.flatMap((p) => p.doubts ?? []).sort((a, b) => cmp(a.path, b.path) || a.line - b.line || cmp(a.why, b.why)),
     unopened,
     graph: {
       schema: 'graph.v1',
@@ -251,7 +295,7 @@ export function build(root, settings, { maxRecords = MAX_TOTAL_RECORDS, reuse = 
       },
       nodes: [...nodes.values()].sort((a, b) => cmp(a.id, b.id)),
       edges: edges.sort(compareEdges),
-      groups: [],
+      groups: groupFiles([...files], fileId, (dir) => { const name = tree.known.manifests.get(`${dir}/package.json`)?.name; return typeof name === 'string' && name ? safeName(redact(name).text.slice(0, 200)) : null; }),
     },
   };
 }

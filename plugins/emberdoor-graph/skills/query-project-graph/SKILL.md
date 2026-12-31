@@ -2,7 +2,7 @@
 name: query-project-graph
 description: Answer "what depends on this file", "what does this change touch", "what does this file import" and "where is this file or heading" from a graph of the project's files that is checked to be fresh, with the file and line behind every edge. Use before moving, deleting or changing a file others may import, before reading many files to orient, or to list what a branch reaches. Imports are read for JavaScript, TypeScript, Python and Java. Not for symbol or call analysis; an empty answer is not proof that nothing depends on a file.
 allowed-tools: Read Bash
-argument-hint: "impact <file>... | importers|imports|show|outline <file> | path <a> <b> | find <text> | stats | status | build"
+argument-hint: "impact <file>... | importers|imports|show|outline <file> | path <a> <b> | find <text> | review-scope <a>..<b> | report [--map] | stats | status | build"
 user-invocable: true
 model: sonnet
 effort: low
@@ -60,6 +60,21 @@ workflow that names a file is listed and not followed. Lines reached through a p
 first line counts them apart. Open the lines at distance 1 before you change
 anything, and say how many files lie further away.
 
+A line that ends in `test` is a test by its name. A `constrains` line is a fact, runbook, decision or requirement that
+names the file or a folder above it: open the record before you change what it is about, because naming a path is
+all that is proven. The status after its title is the one it states: do not rely on a decision that is `superseded`,
+`rejected` or `status not read`, or on a fact that is `expired`, before you read it. A `[possible]` line gives the other
+paths or the pattern the words could mean.
+
+To review a range of commits, `review-scope main..HEAD --live` prints the changed files, their direct dependents, their
+tests and those records, after a first line with the length of each list. With `--budget` it lists the first lines of each
+and counts the rest. It exits 1 when a changed file is not in the graph (deleted, ignored or not read) and 2 when no certain import was
+found and a place is left to look: read those places, and scope by hand what it could not see.
+
+To get to know a project, `report --map --live --budget 800` lists its groups and what leads from one to another.
+When a person wants to see the graph, `view` writes one local page and prints its path (it needs a stored graph). Give them the
+path; do not read the page yourself, because it repeats the graph.
+
 ## What an answer does not say
 
 - It never says that nothing uses a file. A load by a computed name, configuration or a tool cannot be
@@ -75,5 +90,5 @@ anything, and say how many files lie further away.
 ## Settings
 
 Under `graph` in `config.json` of the state folder: `include`, `exclude`, `aliases`, `artifact`,
-`maxFileBytes`, `maxFiles`, `deadlineSeconds`, `queryBudget`, `queryDepth`. Files ignored by git, names
+`maxFileBytes`, `maxFiles`, `deadlineSeconds`, `queryBudget`, `queryDepth`, `viewNodeLimit`. Files ignored by git, names
 that usually hold secrets, links and nested repositories are never read; `status` counts them.

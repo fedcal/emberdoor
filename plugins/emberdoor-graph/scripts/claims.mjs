@@ -21,6 +21,8 @@ const SAVES = [
 ].join('|');
 const TOKENS = /(?<!\p{L})tokens?(?!\p{L})/iu;
 const SAVING = new RegExp(`(?<!\\p{L})(?:${SAVES})(?!\\p{L})|\\d\\s?%|(?<![\\p{L}\\d])\\d+(?:x|×)`, 'iu');
+/** The two sentences that say the opposite, whole and in these words only: anything added to one is judged as any other. */
+const DENIAL = /^(?:No token saving has been measured|Nessun risparmio di token è stato misurato)\.$/;
 const RUN = /evals\/runs\/graph-[A-Za-z0-9._-]+\.json/;
 
 /** A run backs a claim only when both arms reported usage for at least nine items in ten. */
@@ -69,7 +71,7 @@ export function unbackedClaims(root, files) {
   const out = [];
   for (const rel of files) {
     for (const s of sentences(fs.readFileSync(path.join(root, rel), 'utf8'), rel.endsWith('.json'))) {
-      if (!TOKENS.test(s.text) || !SAVING.test(s.text) || !(OWN_PAGE.test(rel) || NAMES_GRAPH.test(s.text))) continue;
+      if (DENIAL.test(s.text.trim()) || !TOKENS.test(s.text) || !SAVING.test(s.text) || !(OWN_PAGE.test(rel) || NAMES_GRAPH.test(s.text))) continue;
       const run = RUN.exec(s.text)?.[0];
       if (!run || !measured(path.join(root, run))) out.push(`${rel}:${s.n}`);
     }

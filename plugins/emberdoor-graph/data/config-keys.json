@@ -15,6 +15,7 @@
     "sources": { "type": "string", "readBy": ["lib/sources.mjs"], "description": "\"tracked\" lets documents from outside into git and the graph, once the ignore file of their folder is deleted. Read from the local, global and managed settings only." },
     "outward": { "type": "object", "readBy": ["lib/outward/consent.mjs"], "description": "The capabilities that send something, each off until a person writes { \"on\": true, \"to\": \"<address>\" } under its name. data/outward.json lists them." },
     "tools": { "type": "object", "readBy": ["lib/outward/programs.mjs"], "description": "Name of a program to its whole path. Read from the local, global and managed settings only: a project may not choose a program." },
-    "transcriptionModel": { "type": "string", "readBy": ["lib/outward/programs.mjs"], "description": "The model passed to the transcription program when --model is not given." }
+    "transcriptionModel": { "type": "string", "readBy": ["lib/outward/programs.mjs"], "description": "The model passed to the transcription program when --model is not given." },
+    "viewNodeLimit": { "type": "number", "readBy": ["lib/cli.mjs"], "description": "How many boxes one drawing of the page of `view` holds; a graph with more files, packages and records opens on its groups. Default 150." }
   }
 }

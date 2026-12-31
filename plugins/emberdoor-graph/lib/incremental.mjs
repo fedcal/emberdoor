@@ -15,6 +15,7 @@ import path from 'node:path';
 import { build, fileId } from './build.mjs';
 import { EXTRACTORS } from './extract.mjs';
 import { RESOLVER } from './resolve.mjs';
+import { RECORD_KINDS } from './records.mjs';
 import { INSIDE, readGraph, readManifestText, readText } from './store.mjs';
 
 const sha = (text) => crypto.createHash('sha256').update(text).digest('hex');
@@ -49,11 +50,11 @@ export function manifestOf({ graph, parts, times }, text, settings) {
 function partsOf(graph, manifest) {
   const nodes = new Map(graph.nodes.map((n) => [n.id, n]));
   const parts = new Map(Object.entries(manifest.files).map(([p, m]) => [p, { nodes: [], edges: [], unresolved: [], dangling: [], errors: [], redacted: m.redacted, weight: m.weight }]));
-  for (const n of graph.nodes) if (n.kind === 'heading') parts.get(n.path)?.nodes.push(n);
+  for (const n of graph.nodes) if (n.kind === 'heading' || RECORD_KINDS.includes(n.kind)) parts.get(n.path)?.nodes.push(n);
   for (const e of graph.edges) {
     if (e.extractor === 'fs') continue;
     const part = parts.get(e.evidence.path);
-    if (!part || e.from !== fileId(e.evidence.path)) continue;
+    if (!part || (e.from !== fileId(e.evidence.path) && !(RECORD_KINDS.includes(nodes.get(e.from).kind) && nodes.get(e.from).path === e.evidence.path))) continue;
     part.edges.push(e);
     if (e.to.startsWith('package:')) part.nodes.push(nodes.get(e.to));
   }

@@ -39,6 +39,13 @@ for (const inGit of [true, false]) {
     const o = graph(root, 'outline', n.path);
     assert.equal(o.code, 2, 'a text that was not read is not a text without headings');
     assert.match(o.text, /its text is kept out of the graph/);
+    for (const args of [['report'], ['report', '--map'], ['stats', '--groups'], ['export', '--format', 'dot'], ['export', '--format', 'graphml'], ['view']]) {
+      const x = graph(root, ...args);
+      assert.equal(x.code, 0, `${args.join(' ')}: ${x.text}`);
+      assert.doesNotMatch(x.text, /Carla|mario|undefined|NaN/, args.join(' '));
+    }
+    const page = fs.readdirSync(path.join(root, '.emberdoor', 'graph')).find((f) => f.endsWith('.html'));
+    assert.doesNotMatch(text(root, '.emberdoor', 'graph', page), /Carla|mario\.rossi/);
     if (inGit) {
       git(root, 'add', '-A');
       git(root, 'commit', '-qm', 'x');

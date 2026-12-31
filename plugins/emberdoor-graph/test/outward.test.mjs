@@ -199,11 +199,14 @@ test('REQ-GRAPH-037: with keys in the environment and no setting, every command 
     assert.equal(r.status, 2, args.join(' '));
     assert.match(r.stdout, / is off/, args.join(' '));
   }
-  const pass = [['build'], ['status'], ['importers', 'a.mjs'], ['imports', 'b.mjs'], ['impact', 'a.mjs'], ['path', 'b.mjs', 'a.mjs'], ['neighbours', 'a.mjs'], ['show', 'a.mjs'], ['outline', 'a.md'], ['find', 'a.mjs'], ['stats', '--html', '--confidence'], ['help'],
+  const pass = [['build'], ['status'], ['importers', 'a.mjs'], ['imports', 'b.mjs'], ['impact', 'a.mjs'], ['path', 'b.mjs', 'a.mjs'], ['neighbours', 'a.mjs'], ['show', 'a.mjs'], ['outline', 'a.md'], ['find', 'a.mjs'], ['stats', '--html', '--confidence'], ['stats', '--groups'], ['report'], ['report', '--map'], ['export', '--format', 'dot'], ['view'], ['help'],
     ['cypher'], ['vault', 'notes'], ['together', '.', 'two'], ['save', '--question', 'q', '--answer', 'x', '--file', 'a.mjs'], ['save', '--question', 'q2', '--answer', 'x', '--file', 'a.mjs'], ['lessons'], ['revoke'], ['hook-check'], ['merge-files', '.emberdoor/graph/graph.json', '.emberdoor/graph/graph.json', '.emberdoor/graph/graph.json']];
   for (const args of pass) { const r = go(...args); assert.equal(r.status, 0, `${args.join(' ')}: ${r.stdout}${r.stderr}`); }
   // These two show a change and wait for a person: with none, nothing is written.
-  spawnSync('git', ['init', '-q'], { cwd: root });
+  const git = (...args) => spawnSync('git', ['-c', 'user.name=t', '-c', 'user.email=t@example.org', '-c', 'commit.gpgsign=false', ...args], { cwd: root });
+  git('init', '-q');
+  for (const m of ['one', 'two']) git('commit', '-q', '--allow-empty', '-m', m);
+  assert.match(go('review-scope', 'HEAD~1..HEAD').stdout, /no changed file/);
   for (const args of [['instructions'], ['merge-driver']]) { const r = go(...args); assert.equal(r.status, 2, args[0]); assert.match(r.stdout, /nothing was written: nobody could be asked/); }
   assert.match(go('tools', 'find').stdout, /git: /);
   assert.deepEqual(new Set([...off, ...pass, ['instructions'], ['merge-driver'], ['tools']].map((a) => a[0]).filter((c) => Object.hasOwn(MORE, c))), new Set(Object.keys(MORE)), 'every command was run');

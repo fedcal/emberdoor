@@ -161,12 +161,18 @@ I meccanismi qui sopra fanno risparmiare token. Anche i plugin ne costano, e que
 emberdoor tokens --budget
 ```
 
-Misura due cose e confronta ciascuna con un tetto:
+Misura due cose e confronta ciascuna con un tetto, e ne riporta una terza che non ne ha:
 
 | Cifra | Tetto | Misurata il 2026-12-25 | Esito |
 |---|---:|---:|---|
 | **Fissa**: nomi e descrizioni di ogni agente e skill, più il testo di avvio, una volta per sessione | 5.000 | circa 30.600 con tutti i 31 plugin; circa 1.370 con il solo `emberdoor-core` | **oltre di circa 25.600** con tutto abilitato; entro il tetto con il solo kernel |
 | **Richiamo**: ciò che si aggiunge a un prompt a cui nessun fatto registrato risponde | 150 | circa 127, media di 20 prompt fissi sui 44 fatti di questo repository (534 con il punteggio di 0.3.7) | entro il tetto |
+| **Strumenti MCP**: nomi, descrizioni e schemi degli strumenti dei server MCP dei plugin | nessuno | il 2026-12-31 circa 1.500 con `emberdoor-core`, e circa 600 in più con `emberdoor-graph` | riportata |
+
+Per la terza cifra il comando avvia ogni server e gli chiede i suoi strumenti. Di norma Claude Code carica all'avvio di una sessione solo i
+nomi degli strumenti e le istruzioni di un server, e una descrizione
+[quando serve](https://code.claude.com/docs/en/mcp) (letto il 2026-12-31), quindi la cifra non è sommata alla prima. Un plugin spento non
+aggiunge nulla. `emberdoor tokens` stampa la stessa cifra.
 
 Il codice di uscita è `0` entro entrambi i tetti, `1` oltre uno dei due, `2` quando una cifra non si è potuta misurare. Di
 norma si contano tutti i plugin trovati; `--enabled` conta solo quelli abilitati nelle tue impostazioni e `--json` stampa
@@ -204,18 +210,19 @@ lì il superamento è un avviso, non un errore.
 | `emberdoor-sales` | 234 | 197 |
 | `emberdoor-tax` | 244 | 194 |
 | `emberdoor-service` | 193 | 166 |
+| `emberdoor-graph` | 182 | 142 |
 | `emberdoor-games` | 179 | 141 |
 | `emberdoor-standards` | 171 | 138 |
 | `emberdoor-delivery` | 176 | 137 |
 | `emberdoor-support` | 160 | 130 |
 | `emberdoor-office` | 146 | 117 |
-| **Tutti i 31 plugin** | **36.972** | **30.561** |
+| **Tutti i 32 plugin** | **37.154** | **30.703** |
 
-*Metodo.* 2026-12-25, Emberdoor 0.3.7 più le modifiche non ancora rilasciate, Claude Code 2.1.358 su macOS. La prima colonna è la riga `Always-on` di
+*Metodo.* 2026-12-25, Emberdoor 0.3.7 più le modifiche non ancora rilasciate, Claude Code 2.1.358 su macOS; la riga di `emberdoor-graph` è stata misurata il 2026-12-31 con 0.3.9 ed è nel totale. La prima colonna è la riga `Always-on` di
 `claude --plugin-dir plugins/<nome> plugin details <nome>`; la seconda conta nomi, `description` e `when_to_use` a quattro
 caratteri per token. Sono entrambe **stime**: i token fatturati di una sessione reale **non sono stati misurati**. Una
 sessione può anche portarne meno: Claude Code [accorcia l'elenco delle skill](https://code.claude.com/docs/en/skills#skill-descriptions-are-cut-short)
-quando supera l'1% della finestra di contesto del modello. Nomi e schemi degli strumenti MCP non sono in nessuna delle due colonne.
+quando supera l'1% della finestra di contesto del modello. Gli strumenti MCP non sono in nessuna delle due colonne: hanno una cifra loro.
 
 ## Che cosa viene registrato
 

@@ -9,33 +9,46 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { deadline, readSettings, scan, untrackedByGit, CouldNotMeasure } from './scope.mjs';
+import { changedBetween, deadline, readSettings, scan, untrackedByGit, CouldNotMeasure } from './scope.mjs';
 import { build, serialise } from './build.mjs';
 import { buildIncremental, manifestOf, stampState } from './incremental.mjs';
-import { graphRel, readGraph, readText, writeGraph } from './store.mjs';
+import { graphRel, readGraph, readText, writeGraph, writeView } from './store.mjs';
 import { changes, freshness } from './fresh.mjs';
-import { answer } from './answer.mjs';
+import { answer, caveats } from './answer.mjs';
+import { viewPage } from './view.mjs';
 import { concerning, searchNames } from './concerns.mjs';
 import { clean } from './query.mjs';
+import { onDay } from './records.mjs';
+import { doubtful } from './report.mjs';
 import { logQuery, queryLog, record } from './metrics.mjs';
 import { hasState } from './state-folders.mjs';
 import { MORE, runMore } from './more.mjs';
 
 const SCRIPT = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'scripts', 'graph.mjs');
 /** Each question and how many names it takes. */
-const QUESTIONS = { importers: [1, 1], imports: [1, 1], impact: [1, Infinity], show: [1, 1], outline: [1, 1], find: [1, 1], path: [2, 2], neighbours: [1, 1], stats: [0, 0] };
+const QUESTIONS = { importers: [1, 1], imports: [1, 1], impact: [1, Infinity], show: [1, 1], outline: [1, 1], find: [1, 1], path: [2, 2], neighbours: [1, 1], stats: [0, 0], report: [0, 0], export: [0, 0], 'review-scope': [1, 1] };
+/** Options of one question, and which: elsewhere they are refused, not ignored. */
+const ONLY = { map: ['report'], groups: ['stats', 'export'], format: ['export'] };
 export const USAGE = `emberdoor graph: what is in this project and what depends on what
 
   importers <file>                   files that import the file
   imports <file>                     files and packages the file imports
   impact <file>... | -               what a change to these files touches, step by step (- reads the
                                      names from standard input: git diff --name-only | ... impact -)
+  review-scope <commit>..<commit>    what to open to review it: the changed files, what depends on them
+                                     directly, their tests, the records that name them
   path <a> <b>                       one shortest chain of edges from a to b
   neighbours <file> [--depth <n>]    what is within n edges of the file, in either direction (default 1)
   show <file>                        every edge into and out of the file
   outline <file>                     headings of a Markdown file, with their line ranges
   find <text>                        files, folders, packages and headings by name
-  stats                              counts by kind and basis, and the most imported files
+  stats [--groups]                   counts by kind and basis, and the most imported files; or the groups
+  report [--map]                     cycles, the most used files, records that name a missing path; or a
+                                     map of the groups and what leads from one to another
+  export --format graphml|dot|mermaid|svg [--groups]
+                                     the graph as text on standard output
+  view                               write one page to open in a browser: the drawing, the folders, a search,
+                                     and the same as text; it makes no request (needs a stored graph)
   status                             is the graph fresh, what was left out, what it cannot see
   build [--full] [--check] [--show-skipped]
                                      read the tree and store the graph (--check writes nothing)
@@ -71,8 +84,8 @@ An empty answer never means that nothing uses the file: search the text before y
 
 const LISTED = 10;
 const some = (list) => list.slice(0, LISTED).map(clean).join(', ') + (list.length > LISTED ? `, … ${list.length - LISTED} more` : '');
-const FLAGS = { '--allow-stale': 'allowStale', '--json': 'json', '--check': 'check', '--full': 'full', '--live': 'live', '--show-skipped': 'showSkipped', '--confidence': 'confidence', '--html': 'html', '--help': 'help', '-h': 'help' };
-const VALUES = { '--root': 'root', '--budget': 'budget', '--depth': 'depth' };
+const FLAGS = { '--allow-stale': 'allowStale', '--json': 'json', '--check': 'check', '--full': 'full', '--live': 'live', '--show-skipped': 'showSkipped', '--map': 'map', '--groups': 'groups', '--confidence': 'confidence', '--html': 'html', '--help': 'help', '-h': 'help' };
+const VALUES = { '--root': 'root', '--budget': 'budget', '--depth': 'depth', '--format': 'format' };
 
 function parse(argv) {
   const o = { args: [] };
@@ -82,8 +95,8 @@ function parse(argv) {
     if (Object.hasOwn(VALUES, a)) {
       const v = argv[i += 1];
       if (v === undefined) throw new CouldNotMeasure(`${a} needs a value`);
-      if (a !== '--root' && !/^[1-9]\d{0,8}$/.test(v)) throw new CouldNotMeasure(`${a} must be a positive whole number`);
-      o[VALUES[a]] = a === '--root' ? v : Number(v);
+      if (!['--root', '--format'].includes(a) && !/^[1-9]\d{0,8}$/.test(v)) throw new CouldNotMeasure(`${a} must be a positive whole number`);
+      o[VALUES[a]] = ['--root', '--format'].includes(a) ? v : Number(v);
     } else if (Object.hasOwn(FLAGS, a)) o[FLAGS[a]] = true;
     else if (a.startsWith('-') && a !== '-') throw new CouldNotMeasure(`unknown option ${clean(a)}`);
     else o.args.push(a);
@@ -95,7 +108,7 @@ function parse(argv) {
  * Without --root: the nearest folder upwards that holds a state folder or a repository, else the current one.
  * The project root the kernel knows is not used: in a worktree it is the main checkout, with other files.
  */
-function projectRoot(given) {
+export function projectRoot(given) {
   if (given !== undefined) return path.resolve(given);
   for (let dir = process.cwd(); ; dir = path.dirname(dir)) {
     if (hasState(dir) || fs.existsSync(path.join(dir, '.git'))) return dir;
@@ -165,7 +178,7 @@ function doBuild(root, settings, o, out) {
   const text = serialise(graph);
   writeGraph(root, text, { manifest: manifestOf(made, text, settings), artifact: settings.artifact });
   const files = graph.nodes.filter((n) => n.kind === 'file').length;
-  record(root, 'graph_build', { files, extracted });
+  if (o.count) record(root, 'graph_build', { files, extracted });
   const { changed, added, removed } = changes(before, graph);
   const [nodes, edges] = keyed(graph);
   const [oldNodes, oldEdges] = keyed(before);
@@ -199,14 +212,16 @@ function compare(root, settings) {
   return { ...state, stored, moved, hint: buildHint(root, !state.fresh && !moved.length) };
 }
 
-function status(root, settings, out) {
+function status(root, settings, o, out) {
   const s = compare(root, settings);
+  o.seen(s.fresh);
   out(s.fresh ? 'fresh' : 'STALE');
   s.moved.forEach((m) => out(m));
   // Counts and blind spots of the tree as it is now, not as the stored file says it was.
   out(`${s.built.nodes.filter((n) => n.kind === 'file').length} files, ${s.built.edges.length} edges, ${s.built.build.unresolved.length} unresolved imports; tree ${s.built.build.digest.slice(0, 12)}`);
   out(skippedLine(s.built.build.skipped, s.ignored));
   coverage(s.built).forEach((l) => out(l));
+  doubtful(s.doubts).forEach((l) => out(l));
   if (!s.fresh) out(s.hint);
   return s.fresh ? 0 : 1;
 }
@@ -259,23 +274,47 @@ const numbered = (graph) => ({ ...graph, edges: graph.edges.map((e) => (e.confid
 const possibleOnes = (state, o) => (state.fresh ? state.open.filter((x) => x.files) : [])
   .map((x) => (o.confidence ? { ...x, why: `${x.why}; confidence ${Number((1 / x.files.length).toFixed(2))}, assigned by the program: ${x.files.length} file(s) fit` } : x));
 
+/** The names of records read on this day: a fact whose last day is past has expired. The stored graph keeps the date. */
+const asOfToday = (graph) => { const today = new Date().toISOString().slice(0, 10); return { ...graph, nodes: graph.nodes.map((n) => (n.kind === 'fact' ? { ...n, name: onDay(n.name, today) } : n)) }; };
+
+/** Says why the stored graph gives no answer. */
+function refuseStale(root, state, o, out) {
+  if (o.count) record(root, 'graph_stale');
+  out(`could not measure: the stored graph is not what the tree gives (${state.moved.join('; ') || 'no file changed, so the graph file itself differs'})`);
+  out(state.hint);
+  return 2;
+}
+
+function view(root, settings, o, out) {
+  if (o.live) throw new CouldNotMeasure('view writes its page beside the stored graph, and --live stores nothing');
+  const state = compare(root, settings);
+  if (!state.fresh && !o.allowStale) return refuseStale(root, state, o, out);
+  const graph = asOfToday(state.fresh ? state.built : state.stored);
+  const page = viewPage(graph, {
+    possible: state.fresh ? state.open.filter((x) => x.files) : [], doubts: state.fresh ? state.doubts : [], limit: settings.viewNodeLimit,
+    notes: [...(state.fresh ? doubtful(state.doubts) : ['STALE: from the stored graph, which was not verified against the tree; possible links are not in it']), ...caveats(graph)],
+  });
+  out(clean(`wrote ${writeView(root, page, settings.artifact)} (${Math.ceil(Buffer.byteLength(page) / 1024)} KB): open it in a browser. It makes no request, and it holds the names of your files`));
+  return 0;
+}
+
 function ask(root, settings, command, o, out) {
-  const texts = names(root, o.args.slice(1));
-  if (!texts.length && command === 'impact') { out('no changed file'); return 0; }
+  const range = command === 'review-scope' ? changedBetween(root, o.args[1], settings.deadlineSeconds) : null;
+  const texts = range ? range.files : names(root, o.args.slice(1));
+  if (!texts.length && (range || command === 'impact')) { out('no changed file'); return 0; }
   const live = o.live ? build(root, settings) : null;
-  const state = live ? { fresh: true, built: live.graph, dangling: live.dangling, open: live.open, unopened: live.unopened } : compare(root, settings);
-  if (!state.fresh && !o.allowStale) {
-    record(root, 'graph_stale');
-    out(`could not measure: the stored graph is not what the tree gives (${state.moved.join('; ') || 'no file changed, so the graph file itself differs'})`);
-    out(state.hint);
-    return 2;
-  }
+  const state = live ? { fresh: true, built: live.graph, dangling: live.dangling, open: live.open, gone: live.gone, doubts: live.doubts, unopened: live.unopened } : compare(root, settings);
+  o.seen(state.fresh);
+  if (!state.fresh && !o.allowStale) return refuseStale(root, state, o, out);
   // Answers come from the graph just built. The stored one is used only when asked for, stale.
-  const graph = o.confidence ? numbered(state.fresh ? state.built : state.stored) : state.fresh ? state.built : state.stored;
+  const today = asOfToday(state.fresh ? state.built : state.stored);
+  const graph = o.confidence ? numbered(today) : today;
   const places = (files, uses) => concerning(files, { graph, uses, open: state.fresh ? state.open : [], unopened: state.unopened, each: (f) => scan(root, settings, f), check: deadline(settings.deadlineSeconds) });
-  const result = answer(graph, command, texts, { places, search: searchCommand(graph, root), maybe: possibleOnes(state, o), budget: o.budget ?? settings.queryBudget, depth: o.depth ?? settings.queryDepth, dangling: state.fresh ? state.dangling : [] });
-  record(root, 'graph_lookup', { results: result.lines.length });
-  logQuery(root, graph, command, texts, result);
+  const result = answer(graph, command, texts, { gone: state.fresh ? state.gone : [], doubts: state.fresh ? state.doubts : [], below: range?.below, groups: o.groups, onlyMap: o.map, format: o.format, places, search: searchCommand(graph, root), maybe: possibleOnes(state, o), budget: o.budget ?? settings.queryBudget, depth: o.depth ?? settings.queryDepth, dangling: state.fresh ? state.dangling : [] });
+  if (o.count) {
+    record(root, 'graph_lookup', { results: result.lines.length });
+    logQuery(root, graph, command, texts, result);
+  }
   if (o.json) out(printable(JSON.stringify({ fresh: state.fresh, code: result.code, results: result.results ?? [], possible: result.possible ?? [], messages: [...(o.budget ? ['note: --budget does not shorten --json'] : []), ...(result.results ? (result.notes ?? []) : result.lines)] })));
   else [...(state.fresh ? [] : ['STALE', 'from the stored graph, which was not verified against the tree']), ...result.lines].forEach((l) => out(l));
   return result.code;
@@ -288,20 +327,25 @@ function toStdout() {
 }
 const stopped = (err) => { if (err.code !== 'EPIPE') throw err; };
 
-/** An exit code; a promise of one for the commands of lib/more.mjs, which come first on the line. */
-export function run(argv, { out = toStdout(), seam } = {}) {
+/**
+ * An exit code; a promise of one for the commands of lib/more.mjs, which come first on the line.
+ * `count: false` writes nothing about the question, and `seen` is told whether the stored graph is fresh: for mcp/server.mjs.
+ */
+export function run(argv, { out = toStdout(), count = true, seen = () => {}, seam } = {}) {
   if (Object.hasOwn(MORE, argv[0] ?? '') && !argv.includes('--help')) return runMore(argv, { out, projectRoot, seam });
   try {
-    const o = parse(argv);
+    const o = { ...parse(argv), count, seen };
     const [command, ...rest] = o.args;
     if (o.help || command === 'help') { out(USAGE); return 0; }
-    const [least, most] = Object.hasOwn(QUESTIONS, command ?? '') ? QUESTIONS[command] : ['build', 'status'].includes(command) ? [0, 0] : [1, 0];
+    const [least, most] = Object.hasOwn(QUESTIONS, command ?? '') ? QUESTIONS[command] : ['build', 'status', 'view'].includes(command) ? [0, 0] : [1, 0];
     if (rest.length < least || rest.length > most) { out(USAGE); return 2; }
+    for (const [key, where] of Object.entries(ONLY)) if (o[key] !== undefined && !where.includes(command)) throw new CouldNotMeasure(`--${key} is for ${where.join(' and ')}`);
     const root = projectRoot(o.root);
     if (!fs.existsSync(root) || !fs.statSync(root).isDirectory()) throw new CouldNotMeasure('--root is not a folder');
     const settings = readSettings(root);
     if (command === 'build') return doBuild(root, settings, o, out);
-    if (command === 'status') return status(root, settings, out);
+    if (command === 'status') return status(root, settings, o, out);
+    if (command === 'view') return view(root, settings, o, out);
     return ask(root, settings, command, o, out);
   } catch (err) {
     out(`could not measure: ${clean(err instanceof CouldNotMeasure ? err.message : err.code || err.message)}`);
