@@ -44,7 +44,7 @@ lockstep: one release number, one tag `vX.Y.Z`.
 - A database address with a placeholder as its whole password is no longer refused as a secret: `REDACTED`,
   `<your-password>`, `${DB_PASSWORD}`, `$DB_PASSWORD`. The refusal of a real one now shows an example that passes (#314).
 - Fewer honest commands are refused because they name Emberdoor's settings beside other work: a target with a variable in
-  it passes when the gate can prove that it is another file (#294), and so does a read inside a double-quoted `$(…)` when
+  it passes when every value that the command gives the variable leads to another file (#294), and so does a read inside a double-quoted `$(…)` when
   the whole command only reads (#230). What cannot be proved stays refused; the
   [gates page](https://emberdoor.federicocalo.dev/en/reference/gates/) says what to write instead.
 
