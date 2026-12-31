@@ -38,6 +38,8 @@ export const bashShapes = (write) => Object.fromEntries(Object.entries({
   'sort: options and files': `sort ${many('$a ', half)}${many('f# ', half)}`,
   'cp: folders times files': `cp ${many('-t d# ', half)}${many('f# ', half)}`,
   'cp: a long folder and many files': `cp ${many('a# ', half)}${'d/'.repeat(half / 2)}`,
+  'move: one name many times': `move ${many('a ')}`,
+  'move: many names': `move ${many('a# ')}`,
   'mv: many files': `mv ${many('a# ')}d`,
   'options of a program': `curl ${many('-o# ')}`,
   'git: operands': `git checkout -- ${many('a# ')}`,

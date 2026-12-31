@@ -17,6 +17,7 @@ import { tokenize } from '../lib/switchboard-write.mjs';
 import { valuesOf } from '../lib/shell-values.mjs';
 import { NO_CLOCK, ROOT, STATE, askHook, askInTime, askWithWork, failing } from './shell-gate-fixture.mjs';
 import { actuationsIn, settingsStartedBy } from '../lib/actuation-words.mjs';
+import { placedFolders } from '../lib/placed-folders.mjs';
 import { protectedInCommand, protectedSets } from '../lib/protected-data.mjs';
 import { isRelease } from '../lib/release-decisions.mjs';
 import { bashShapes, many, pwshShapes, wordShapes } from './large-command-shapes.mjs';
@@ -65,6 +66,12 @@ describe('the rules that read programs and words', () => {
       assert.deepEqual(wrong, []);
     });
   }
+  test(`folders that are moved: ${TIMES} times as many take about ${TIMES} times the work`, () => {
+    for (const unit of ['a ', 'a# ']) for (const name of ['move', 'cp']) {
+      const [a, b] = [12_000, 12_000 * TIMES].map((size) => { const args = many(unit, size).trim().split(' '); return cost(() => placedFolders({ name, args, operands: args }, { cwd: null })); });
+      assert.ok(b <= Math.max(a, 2) * TIMES * 3, `${name} ${unit}: ${a.toFixed(1)} ms, then ${b.toFixed(1)} ms`);
+    }
+  });
   test('every one of these loops is counted', () => {
     try {
       for (const [rule, judge] of Object.entries(judges)) for (const [name, text] of Object.entries(wordShapes(30_000))) {

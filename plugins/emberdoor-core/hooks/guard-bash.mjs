@@ -386,7 +386,7 @@ if (secretWrite) {
 const personal = protectedInCommand({ texts, cwd: sessionCwd || root, sets: protectedSets(policy) });
 if (personal) {
   recordMetric(root, { kind: 'gate_blocked', gate: PROTECTED_DATA, tool, ...skillFields });
-  decide('PreToolUse', 'deny', readReason(personal.declared, 'what this shell command reads'));
+  decide('PreToolUse', 'deny', readReason(personal.declared, 'what this shell command reads', personal.untold));
 }
 
 // A second state folder beside the project's own, refused as guard-write refuses it.

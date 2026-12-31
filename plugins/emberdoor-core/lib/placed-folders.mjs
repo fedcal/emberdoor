@@ -62,13 +62,17 @@ export function placedFolders({ name, args, operands }, state) {
   if (PWSH.has(name) || (name === 'new-item' || name === 'ni') || name === 'mklink') {
     if (/^n/.test(name) && !args.some((a) => LINKS.test(a))) return [];
     // The parameters can stand in any order (-Destination, -Path), so every name counts as the place.
-    return operands.flatMap((to) => operands.filter((s) => s !== to).slice(0, 1).flatMap((s) => landings(s, to, cwd, true)));
+    step(operands.length);
+    const [first] = operands;
+    const other = operands.find((s) => s !== first);
+    return operands.flatMap((to) => { const from = to === first ? other : first; return from === undefined ? [] : landings(from, to, cwd, true); });
   }
   if (!DEST_LAST.has(name) && name !== 'mv') return [];
   const dirs = optionValues(args, ['-t', '--target-directory']);
+  const named = new Set(dirs);
   const dest = dirs.at(-1) ?? operands.at(-1);
   if (dest === undefined) return [];
-  const sources = dirs.length ? operands.filter((o) => !dirs.includes(o)) : operands.slice(0, -1);
+  const sources = dirs.length ? operands.filter((o) => !named.has(o)) : operands.slice(0, -1);
   const folders = name === 'cp' ? args.some((a) => isOption(a) && RECURSIVE.test(a)) : name !== 'install';
   return sources.flatMap((s) => landings(s, dest, cwd, folders));
 }

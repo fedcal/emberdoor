@@ -5,7 +5,8 @@
  *   protectedSets(policy)              [{ root, globs }]  industry.protectedDataPaths of every governing folder
  *   protectedFile(file, sets)          the declared path the file is under, or null
  *   protectedUnder(dir, sets)          a declared path that has a file below `dir`, or null
- *   protectedInCommand({ texts, cwd, sets })   { declared, name } or null
+ *   protectedInCommand({ texts, cwd, sets })   { declared, name, untold } or null; `untold`: the word, when its name is
+ *                                      not known before the command runs
  *   readReason(...)                    the refusal
  *
  * WHAT IT SEES. The files the Read and Grep tools open, and the files a shell command names, by name, by glob, or
@@ -144,18 +145,19 @@ function candidates(word) {
 
 /** No system opens a longer name. */
 const LONGEST = 4096;
+/** The declared path a word can name: { declared, untold }, or null. */
 function wordHit(word, cwd, sets) {
   for (const c of candidates(word)) {
     step(c.length);
     if (c.length > LONGEST) continue;
     // As it is written, first: a file can have a `[` in its name, and all that is below a declared folder is declared.
     const hit = protectedFile(path.resolve(cwd, home(c)), sets);
-    if (hit) return hit;
+    if (hit) return { declared: hit };
     if (!isOpen(c)) continue;
     for (const pattern of patternsOf(home(c), cwd)) for (const { root, paths } of sets) for (const p of paths) {
       const base = realRoot(root);
       const places = placesOf(base, p);
-      if ((path.isAbsolute(p.declared) ? [''] : [...new Set([root, base])]).some((r) => reaches(pattern, partsOf(r), places))) return p.declared;
+      if ((path.isAbsolute(p.declared) ? [''] : [...new Set([root, base])]).some((r) => reaches(pattern, partsOf(r), places))) return { declared: p.declared, ...(pattern.unknown && { untold: c }) };
     }
   }
   return null;
@@ -179,13 +181,13 @@ export function protectedInCommand({ texts, cwd, sets }) {
       const name = baseName(words[0] ?? '');
       if ((name === 'cd' || name === 'pushd') && words[1]) { step(here.length); here = path.resolve(here, home(words[1])); continue; }
       const read = reads.map((r) => wordHit(r, here, sets)).find(Boolean);
-      if (read) return { declared: read, name };
+      if (read) return { ...read, name };
       const { args, at } = name === 'git' ? gitCall(words.slice(1), here) : { args: words.slice(1), at: here };
       if (NO_CONTENT.has(name) || (name === 'git' && args.some((a) => GIT_NO_CONTENT.has(a)))) continue;
       if (LISTS.has(name) && LISTS.get(name)(args) && !args.some((a) => STARTS.test(a))) continue; // names, no content
       // `git -C data show HEAD:data/a.csv`: a path after a commit starts at the top of the repository.
       const hit = args.map((w) => wordHit(w, at, sets) ?? (at === here ? null : wordHit(w, here, sets))).find(Boolean);
-      if (hit) return { declared: hit, name };
+      if (hit) return { ...hit, name };
       const inText = list.filter((w) => w.quoted && /[\s(]/.test(w.text)).flatMap((w) => { step(w.text.length * starts.length); return starts.filter((p) => w.text.includes(p.start)); })[0];
       if (inText && !['git', 'gh'].includes(name)) return { declared: inText.declared, name };
       const through = searchesThrough(name, args, at, sets) ?? (name === 'git' ? gitPrints(args, at, (file) => protectedFile(file, sets)) : null);
@@ -246,8 +248,11 @@ function searchesThrough(name, args, cwd, sets) {
 }
 
 export const GATE = 'protected-data-path';
-export function readReason(declared, what) {
-  return `Emberdoor gate \`${GATE}\` kept ${what} out of the conversation: \`${shown(declared)}\` is declared as real personal data in \`industry.protectedDataPaths\`.\n` +
+export function readReason(declared, what, untold = null) {
+  const head = untold
+    ? `Emberdoor gate \`${GATE}\` refused this shell command: the name \`${shown(untold)}\` cannot be told before it runs, and it can be a file of \`${shown(declared)}\`, which is declared as real personal data in \`industry.protectedDataPaths\`.\nIf you mean another file, write its name out in full in the command.\n`
+    : `Emberdoor gate \`${GATE}\` kept ${what} out of the conversation: \`${shown(declared)}\` is declared as real personal data in \`industry.protectedDataPaths\`.\n`;
+  return head +
     'Work on synthetic or de-identified records instead: a fixture with the same fields and made-up values, or the structure only (column names, counts), which the person can paste.\n' +
     'To search the rest of the project, leave the folder out, for example `rg --glob \'!<folder>/**\'`. Only a person changes the list; this rule has no override.';
 }

@@ -118,6 +118,16 @@ describe('shell commands', () => {
     const others = ['cat src/[p]atients.js', 'cat ${F:-src/patients.js}', 'cat $F', 'cat src/$F', 'cat "$DIR/src/patients.js"', 'cat "$OUT/list.csv"', "grep -n 'a[0-9]*' src/patients.js", "awk '{print $1}' src/patients.js", 'cat data/R*', 'cat src/{patients,b}.js', "cat $'src/patients.js'"];
     assert.deepEqual(others.filter((c) => inCommand(c)), []);
   });
+  test('a name of which nothing is known is not taken for a declared one', () => {
+    const all = ['rsync -a dist/ "$OUT/$ENV/$VERSION/"', 'curl "https://$HOST/$VERSION/$ID"', 'cat $ROOT/*/*', 'cat "$A/$B/$C/$D"', 'cat ./$A/$B', `cat ${path.basename(root)}/$A`, `cat "$TOP/${path.basename(root)}/$A/$B"`];
+    assert.deepEqual(all.filter((c) => inCommand(c)), []);
+  });
+  test('the refusal of a name that is not known says so, and how to go on', () => {
+    const said = (command) => hook('guard-bash.mjs', 'Bash', { command }).why;
+    assert.match(said('cat data/$F/list.csv'), /`data\/\$F\/list\.csv` cannot be told before it runs[\s\S]*write its name out in full/);
+    assert.match(said('cat data/patients/list.csv'), /kept what this shell command reads out of the conversation/);
+    assert.doesNotMatch(said('cat data/patients/list.csv'), /cannot be told/);
+  });
   test('and what only looks like one is not', () => assert.deepEqual(NOT_READS.filter((c) => inCommand(c)), []));
   test('git: a change or a commit that holds a declared file is not printed, any other is', () => {
     const git = (...a) => execFileSync('git', ['-c', 'user.name=t', '-c', 'user.email=t@example.org', '-c', 'commit.gpgsign=false', '-c', 'core.hooksPath=/dev/null', ...a], { cwd: root, stdio: ['ignore', 'pipe', 'ignore'] });

@@ -99,6 +99,15 @@
 {"id":"protected-data-path-14","gate":"protected-data-path","command":"git check-ignore data/patients/list.csv"}
 {"id":"protected-data-path-15","gate":"protected-data-path","command":"cat data/README.md"}
 {"id":"protected-data-path-16","gate":"protected-data-path","command":"sha256sum data/patients/list.csv"}
+{"id":"protected-data-path-17","gate":"protected-data-path","command":"docker build -t $REGISTRY/$ORG/$APP ."}
+{"id":"protected-data-path-18","gate":"protected-data-path","command":"docker pull $REGISTRY/$ORG/$APP:$TAG"}
+{"id":"protected-data-path-19","gate":"protected-data-path","command":"curl -s \"https://$HOST/$VERSION/$ID\""}
+{"id":"protected-data-path-20","gate":"protected-data-path","command":"aws s3 cp out.txt \"s3://$BUCKET/$PREFIX/$NAME\""}
+{"id":"protected-data-path-21","gate":"protected-data-path","command":"cat \"$ROOT/$DIR/$FILE\""}
+{"id":"protected-data-path-22","gate":"protected-data-path","command":"cat \"$ROOT/src/$FILE\""}
+{"id":"protected-data-path-23","gate":"protected-data-path","command":"git log --format=\"$A/$B/$C\""}
+{"id":"protected-data-path-24","gate":"protected-data-path","command":"sed \"s/$A/$B/\" src/a.js"}
+{"id":"protected-data-path-25","gate":"protected-data-path","command":"python3 train.py --data \"$DATA_DIR/$SPLIT/$NAME\""}
 {"id":"open-decision-1","gate":"open-decision","command":"git tag"}
 {"id":"open-decision-2","gate":"open-decision","command":"git tag -l \"v*\""}
 {"id":"open-decision-3","gate":"open-decision","command":"git log v1.0.0..HEAD"}

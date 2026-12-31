@@ -1,10 +1,12 @@
 /**
  * Can a word of a shell command open one of these places? `*`, `?`, `[…]`, `{a,b}` and `**` are read as a shell reads
- * them, and an expansion whose value is not known (`$F`, `${F%x}`) as anything: what cannot be told counts as yes.
+ * them, and an expansion whose value is not known (`$F`, `${F%x}`) as anything. A name with such a part counts only when
+ * a part that is written out fits one of the places too: nothing says what `$A/$B/$C` is.
  * Node standard library only.
  *
  *   isOpen(word)                      does the word hold a pattern or an expansion?
- *   patternsOf(word, cwd)             the names the word can stand for, each as a list of path parts
+ *   patternsOf(word, cwd)             the names the word can stand for: { parts, unknown }, `unknown` when a variable of
+ *                                     unknown value is in it
  *   reaches(pattern, base, places)    can it name one of `places.names` below the folder `base`?
  *
  * `places`: { names, open }, the names of the files and of every folder above them, folders first. `open`: there are
@@ -42,9 +44,10 @@ export function patternsOf(word, cwd) {
     return names.map(withSubst).flatMap((name) => {
       const parts = partsOf(name);
       if (!parts.length) return [];
-      if (parts[0] !== SUBST) return [partsOf(path.resolve(cwd, name))];
+      const unknown = name.includes(SUBST);
+      if (parts[0] !== SUBST) return [{ parts: partsOf(path.resolve(cwd, name)), unknown }];
       // `$DIR/patients/list.csv`: the folder is not known, and two names of the path are enough to recognise it.
-      return parts.length > 2 ? [['**', ...parts.slice(1)]] : [];
+      return parts.length > 2 ? [{ parts: ['**', ...parts.slice(1)], unknown }] : [];
     });
   });
 }
@@ -66,9 +69,13 @@ function advance(pattern, at, name) {
   return after(pattern, next);
 }
 
-export function reaches(pattern, base, { names, open }) {
+/** Does a part hold a letter that is written out, and not only `*` or a variable? */
+const isWritten = (part) => part.replace(/\[[^\]]*\]|[*?]/g, '').replaceAll(SUBST, '') !== '';
+
+export function reaches({ parts: pattern, unknown }, base, { names, open }) {
   let start = after(pattern, [0]);
   for (const name of base) start = advance(pattern, start, name);
+  if (unknown) { const last = pattern.findLastIndex(isWritten); start = new Set([...start].filter((i) => i <= last)); }
   if (!start.size) return false;
   const seen = new Map([['', start]]);
   for (const name of names) {
