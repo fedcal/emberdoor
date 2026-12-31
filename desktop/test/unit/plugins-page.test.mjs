@@ -33,7 +33,7 @@ const read = (list, more) => ({ ...ABOUT, state: 'read', reason: null, ...readPl
 const unknown = (reason, claude = '2.1.358') => ({ ...ABOUT, claude, state: 'unknown', reason, plugins: [], unreadable: 0 });
 
 async function draw(plugins, language = 'en') {
-  const answers = { 'app.state': { settings: defaultPreferences(language), person: 'maria', version: '0.0.0', project: null }, 'plugins.look': plugins };
+  const answers = { 'jira.read': { state: 'none' }, 'app.state': { settings: defaultPreferences(language), person: 'maria', version: '0.0.0', project: null }, 'plugins.look': plugins };
   const ask = async (command) => ({ ok: true, data: answers[command] });
   const session = createSession({ ask, parts: PARTS });
   await session.start();
@@ -43,7 +43,7 @@ async function draw(plugins, language = 'en') {
 /** Home on an open project, where the plugin was found like this. */
 async function drawHome(emberdoor, language, claude = null) {
   const other = { state: 'found', version: '99.0.0' };
-  const answers = { 'app.state': { settings: defaultPreferences(language), person: 'maria', version: '0.0.0', project: null }, 'project.choose': { name: 'payments', path: '/work/payments' }, 'project.inspect': { claude: claude ?? other, emberdoor, node: other }, 'delivery.read': readDelivery(null) };
+  const answers = { 'jira.read': { state: 'none' }, 'app.state': { settings: defaultPreferences(language), person: 'maria', version: '0.0.0', project: null }, 'project.choose': { name: 'payments', path: '/work/payments' }, 'project.inspect': { claude: claude ?? other, emberdoor, node: other }, 'delivery.read': readDelivery(null) };
   const ask = async (command) => ({ ok: true, data: answers[command] });
   const session = createSession({ ask, parts: PARTS });
   await session.start();

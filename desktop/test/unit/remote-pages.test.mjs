@@ -30,7 +30,7 @@ const factsOf = (file) => ({ ...readDelivery(file), folder: '.emberdoor', other:
 /** The three pages with this answer; `null` is before anybody asked. `after` is what the file says when it was changed after the reading. */
 async function pages(remote, { language = 'en', file = fileOf(remote), after = file } = {}) {
   const answers = {
-    'app.state': { settings: defaultPreferences(language), person: 'maria', version: '0.0.0', project: null }, 'guides.read': guides, 'cycle.read': createDemoCycle().read(), 'display.read': { zoom: 100, zooms: [100], fullScreen: false },
+    'jira.read': { state: 'none' }, 'app.state': { settings: defaultPreferences(language), person: 'maria', version: '0.0.0', project: null }, 'guides.read': guides, 'cycle.read': createDemoCycle().read(), 'display.read': { zoom: 100, zooms: [100], fullScreen: false },
     'project.choose': { name: 'rooms', path: '/work/rooms' }, 'project.inspect': { claude: found, emberdoor: found, node: found }, 'delivery.read': factsOf(file), 'config.open': openForm(file), 'remote.ask': remote,
   };
   const ask = async (command) => ({ ok: true, data: answers[command] });
@@ -124,7 +124,7 @@ test('beside what waits it is said that nobody has seen a real one here, also wh
 
 test('a reading asked too often is refused with how long to wait, and the one that is shown stays', async () => {
   let refuse = false;
-  const session = createSession({ parts: PARTS, ask: async (command) => (command === 'remote.ask' && refuse ? { ok: false, error: 'too-often' } : { ok: true, data: { 'app.state': { settings: defaultPreferences('en'), person: '', version: '', project: null }, 'project.choose': { name: 'rooms', path: '/work/rooms' }, 'delivery.read': readDelivery(FILE), 'remote.ask': EXAMPLE }[command] }) });
+  const session = createSession({ parts: PARTS, ask: async (command) => (command === 'remote.ask' && refuse ? { ok: false, error: 'too-often' } : { ok: true, data: { 'jira.read': { state: 'none' }, 'app.state': { settings: defaultPreferences('en'), person: '', version: '', project: null }, 'project.choose': { name: 'rooms', path: '/work/rooms' }, 'delivery.read': readDelivery(FILE), 'remote.ask': EXAMPLE }[command] }) });
   await session.start();
   await session.chooseProject();
   await session.askRemote();
