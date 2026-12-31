@@ -15,15 +15,14 @@
  * Who listens is told `holds-changed` whenever `holds` answers another thing, unless an event of the run says it at once.
  */
 import { holdsChanged, isName, readLeft, readOrder, readRelease, timeOf } from './events.mjs';
+import { needsApproval } from './order-rules.mjs';
 import { answerOf, branchOf, createRun, inTime, LONGEST_STOP_MS } from './run.mjs';
 
-export const REASONS = Object.freeze(['switched-off', 'program-missing', 'too-old', 'signed-out', 'plugins-missing', 'mode', 'not-approved', 'running', 'may-still-run', 'declined', 'failed']);
+export const REASONS = Object.freeze(['switched-off', 'program-missing', 'too-old', 'signed-out', 'plugins-missing', 'mode', 'not-approved', 'running', 'may-still-run', 'declined', 'no-limit', 'wrong-folder', 'unknown-run', 'changed', 'failed']);
 /** The program can need this long to start; nobody is asked anything in this time. */
 export const LONGEST_START_MS = 10 * 60_000;
 /** These may not change the branch, and an analysis nothing but its own folder, which `branchNow` leaves out for it. */
 const BRANCH_STAYS = Object.freeze(['draft', 'analysis', 'analysis-changes', 'checks', 'prepare-release']);
-/** These make or change the analysis, so no approval of it can be asked for. */
-const BEFORE_APPROVAL = Object.freeze(['draft', 'analysis', 'analysis-changes']);
 const DOUBT = 'may-still-run';
 
 const no = (reason) => Object.freeze({ state: 'no', reason: REASONS.includes(reason) ? reason : 'failed' });
@@ -170,7 +169,7 @@ async function lookBefore(given, order) {
   const branch = stays ? await branchOf(given, order) : null;
   // Without it nobody could say at the end that the branch is the same.
   if (stays && branch === null) return { reason: 'failed' };
-  const isApproved = BEFORE_APPROVAL.includes(order.phase) || (order.approval !== null && (await answerOf(given, () => given.approved(order))) === true);
+  const isApproved = !needsApproval(order.phase) || (order.approval !== null && (await answerOf(given, () => given.approved(order))) === true);
   if (!isApproved) return { reason: 'not-approved' };
   const results = await answerOf(given, () => given.resultsNow(order));
   // Without them nobody could tell the result of this run from an older one.
@@ -240,6 +239,7 @@ export function createStarts({ given, runs, tell }) {
     async start(raw) {
       const order = readOrder(raw);
       if (order === null) return no('failed');
+      if (order.limitUsd === null) return no('no-limit');
       if (!left.isKnown()) await left.ask();
       const inTheWay = holds.against(order);
       if (inTheWay !== null) return no(inTheWay);

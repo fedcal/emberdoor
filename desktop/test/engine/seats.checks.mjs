@@ -46,7 +46,7 @@ test('an agent that a person brought in takes a seat once, and a team that nobod
   assert.deepEqual(it.told(), []);
   await it.set({ team: [added(LAWYER)] });
   assert.deepEqual(it.seats, [{ v: 1, kind: 'seat-taken', taskId: TASK, agent: LAWYER, at: '2026-12-25T10:00:00Z' }]);
-  assert.equal(shownOf(enter(emptyPlaces(), it.seats[0]), () => true).desks.length, 1, 'the page takes it');
+  assert.equal(shownOf(enter(emptyPlaces(), it.seats[0])).desks.length, 1, 'the page takes it');
   it.told();
   await it.set({ team: [added(LAWYER)] });
   await it.set({ team: [added(LAWYER), added(LAWYER, 'stands-in')] });

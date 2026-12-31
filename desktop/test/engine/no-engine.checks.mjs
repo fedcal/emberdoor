@@ -20,7 +20,7 @@ test('without the engine every part of the port is there, and nothing starts', a
   assert.deepEqual([await engine.question('q'), await engine.answer('q', { allow: true }), await engine.tell('r', 'x'), await engine.stop('r', 'now')], [null, 'too-late', 'over', 'over']);
   assert.deepEqual([engine.holds(), await engine.release('/p', { runId: 'r', by: 'example', at: '2026-12-25T10:00:00Z' })], [[], 'free']);
   assert.equal(engine.subscribe(() => { throw new Error('nobody calls this'); })(), undefined);
-  assert.deepEqual([runs.of(ORDER.taskId), runs.watch(() => {})(), runs.seats(() => {})(), Object.keys(runs)], [null, undefined, undefined, ['of', 'watch', 'seats']]);
+  assert.deepEqual([runs.of(ORDER.taskId), runs.watch(() => {})(), runs.seats(() => {})(), await runs.homeOf('/p'), Object.keys(runs)], [null, undefined, undefined, '/p', ['of', 'watch', 'seats', 'homeOf']]);
   assert.ok(Object.isFrozen(engine) && Object.isFrozen(runs));
 });
 

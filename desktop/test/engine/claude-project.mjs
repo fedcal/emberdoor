@@ -49,7 +49,7 @@ export async function createProject(t) {
   return {
     home, main, folder, place, describe, readerFor, git: (...args) => git(folder, ...args), put: (name, text) => put(path.join(folder, name), text),
     results: createResults({ branch, readerFor }), branch,
-    order: (phase) => ({ taskId: TASK, phase, folder, team: [], materials: [], approval: null, resume: null, limitUsd: null }),
+    order: (phase) => ({ taskId: TASK, phase, folder, team: [], materials: [], approval: null, resume: null, limitUsd: 2 }),
     hand: (number, more = {}) => put(path.join(place, `000${number}.json`), JSON.stringify({ schema: 'handoff.v3', producedBy: 'emberdoor-dev:spring-engineer', to: ['next'], wave: 'one', status: 'complete', artifacts: [{ path: 'src/a.txt' }], summary: 'Done.', task: 'PRE-70', run: RUN, ...more })),
     commit: (text) => { git(folder, 'add', '-A'); git(folder, 'commit', '-q', '-m', text); },
   };

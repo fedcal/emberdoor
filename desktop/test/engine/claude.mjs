@@ -9,10 +9,11 @@
  *   { "wait": ms }          nothing for a while             { "exit": code }      ends
  *   { "crash": true }       ends by a signal                { "hush": true }      closes its output, and stays
  *   { "leave": true }       ends when its input is closed   { "child": "group" | "own" }   starts a program that hears no signal
+ *                                                         `"helped"`: in a group of its own, by a helper that has ended
  *   { "tool": {…} }         gives this to the question tool of the run, and writes what it answered
  * Without a step that ends it, it stays, as one that hangs.
  */
-import { spawn } from 'node:child_process';
+import { execFileSync, spawn } from 'node:child_process';
 import { appendFileSync, readFileSync } from 'node:fs';
 import { createInterface } from 'node:readline';
 import { callTool } from './claude-tool.mjs';
@@ -30,6 +31,11 @@ const STAYS = "process.on('SIGINT', () => {}); process.on('SIGTERM', () => {}); 
 let isClosed;
 const closed = new Promise((resolve) => { isClosed = resolve; });
 
+function startOne(where) {
+  const child = spawn(process.execPath, ['-e', STAYS], { stdio: 'ignore', detached: where === 'own' });
+  child.unref();
+  note({ child: child.pid });
+}
 const ACTS = {
   say: (line) => { process.stdout.write(`${JSON.stringify(line)}\n`); },
   raw: (text) => { process.stdout.write(`${text}\n`); },
@@ -38,7 +44,11 @@ const ACTS = {
   crash: () => { process.kill(process.pid, 'SIGKILL'); return later(60_000); },
   hush: () => { process.stdout.end(); },
   leave: async () => { await closed; process.exit(0); },
-  child: (where) => { const child = spawn(process.execPath, ['-e', STAYS], { stdio: 'ignore', detached: where === 'own' }); child.unref(); note({ child: child.pid }); },
+  child: (where) => {
+    if (where !== 'helped') { startOne(where); return; }
+    const helper = `const { spawn } = require('node:child_process'); const child = spawn(process.execPath, ['-e', ${JSON.stringify(STAYS)}], { stdio: 'ignore', detached: true }); child.unref(); console.log(child.pid);`;
+    note({ child: Number(execFileSync(process.execPath, ['-e', helper], { encoding: 'utf8' })) });
+  },
   tool: async (given) => { note({ tool: await callTool(args, given) }); },
 };
 async function play(steps) {

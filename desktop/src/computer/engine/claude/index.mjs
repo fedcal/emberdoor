@@ -22,24 +22,26 @@ function refusedBy({ program, signedIn, plugins }) {
   return plugins === 'missing' ? 'plugins-missing' : null;
 }
 
-/** What has to be true before a process is started, and the program to start: `{ reason }` or `{ program, env }`. */
+/** What has to be true before a process is started, and the program to start: `{ reason }` or `{ program, env, version }`. */
 async function lookBefore({ check, describe }, { runId, order }) {
   if (!isSession(runId) || (order.resume !== null && !isSession(order.resume))) return { reason: 'failed' };
-  const reason = refusedBy(await check(order.folder));
+  const ready = await check(order.folder);
+  const reason = refusedBy(ready);
   if (reason) return { reason };
   const machine = await describe({ project: order.folder });
   const { program = null } = await locateClaude(machine);
-  return program === null ? { reason: 'program-missing' } : { program, env: machine.env };
+  return program === null ? { reason: 'program-missing' } : { program, env: machine.env, version: ready.version ?? null };
 }
 
 /** One run with what it has besides its process: its workers, its questions and the handoffs that it writes. */
-function assemble({ marks, note, limits, questions, handoffs }, { runId, order, say: tell }) {
-  const watching = handoffs?.watch({ runId, order, say: tell }) ?? null;
-  const { say, over } = watching === null ? { say: tell, over: async () => {} } : inOrder({ say: tell, look: watching.look });
+function assemble({ marks, note, limits, questions, handoffs }, { runId, order, version, say: tell }) {
+  // The workers are made after it, and nothing is heard before both are there.
+  const watching = handoffs?.watch({ runId, order, say: tell, workerOf: (call) => workers.ofCall(call) }) ?? null;
+  const { say, over } = watching === null ? { say: tell, over: async () => {} } : inOrder({ say: tell, look: () => watching.look(true) });
   const workers = createWorkers({ say });
   const asked = questions?.open({ runId, workerOf: workers.ofCall, say }) ?? null;
   const close = async (isCut) => { await asked?.close(); await over(isCut); await watching?.close(isCut); };
-  const run = createRun({ runId, order, say, marks, note, limits, follow: (message) => { workers.hear(message); watching?.hear(message); }, close });
+  const run = createRun({ runId, order, version, say, marks, note, limits, follow: (message) => { workers.hear(message); watching?.hear(message); }, close });
   /** What has to be there before the launch, and the file of the question tool. */
   const prepare = async () => { await watching?.ready; return await asked?.config() ?? null; };
   return { run, close, prepare };
@@ -56,9 +58,9 @@ function createStarting(given, { runs, spent }) {
   }
   return async (asked) => {
     const { runId, order } = asked;
-    const { reason, program, env } = await lookBefore(given, asked);
+    const { reason, program, env, version } = await lookBefore(given, asked);
     if (reason) return no(reason);
-    const { run, close, prepare } = assemble(given, asked);
+    const { run, close, prepare } = assemble(given, { ...asked, version });
     let isLaunched = false;
     try {
       const args = argumentsOf({ runId, order, config: await prepare() });
@@ -83,12 +85,13 @@ function createStarting(given, { runs, spent }) {
 export function createClaudeProgram({ check, directory, questions = null, handoffs = null, ...given }) {
   const marks = createMarks(directory);
   const [used, spent, runs] = [new Set(), new Set(), new Map()];
+  let isClosed = false;
   const begin = createStarting({ ...given, check, marks, questions, handoffs }, { runs, spent });
 
   return Object.freeze({
     check,
     async start(asked) {
-      if (used.has(asked.runId) || spent.has(asked.runId)) return no('failed');
+      if (isClosed || used.has(asked.runId) || spent.has(asked.runId)) return no('failed');
       used.add(asked.runId);
       return begin(asked);
     },
@@ -104,7 +107,11 @@ export function createClaudeProgram({ check, directory, questions = null, handof
     /** Those of this start of the app are not named: the port holds them itself. */
     left: async () => (await marks.left()).filter(({ runId }) => !runs.has(runId)),
     forget: (runId) => marks.forget(runId),
-    /** When the app closes: what it has started ends with it. */
-    async close() { await Promise.allSettled([...runs].map(([runId, run]) => { spent.add(runId); return run.end('stopped'); })); },
+    /** When the app closes: what it has started ends with it, and a start that is still being looked at starts nothing any more. */
+    async close() {
+      isClosed = true;
+      for (const runId of used) spent.add(runId);
+      await Promise.allSettled([...runs.values()].map((run) => run.end('stopped')));
+    },
   });
 }

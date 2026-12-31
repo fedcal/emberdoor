@@ -1,4 +1,5 @@
 import { Button, ExampleNote, Message, OpenProject, Panel, Panels, Row, Section, Words } from '../../ui/kit.jsx';
+import { visible } from '../../core/plain.mjs';
 import { shownKey } from '../../core/tasks/create.mjs';
 import { useInterface } from '../../ui/platform.mjs';
 import { PageState } from '../../ui/task-pieces.jsx';
@@ -53,6 +54,7 @@ function Note({ note }) {
       <>
         <Words strong>{t(isStopped ? 'taskCreate.note.cancelled' : `taskCreate.note.${note.of}`)}</Words>
         {!isStopped && <Why call={call ?? {}} />}
+        {note.elsewhere && <Words>{t('taskCreate.note.elsewhere', { folder: visible(note.elsewhere) })}</Words>}
         {note.writeId && <Row><Button id="look-first" starts="taskCreate.look" onPress={() => session.lookForCreate(note.writeId)}>{t('taskCreate.look')}</Button></Row>}
       </>
     )} />

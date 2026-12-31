@@ -12,6 +12,8 @@
  * `walk` ('sit', 'leave' or null) and `fresh`, a state that has just begun, belong to the news of `at` and go with the next
  * news of that desk: a page starts a movement for these only. `key` names one piece of work, a run of a worker in a run of
  * the engine, so what moved for an earlier one never goes on in a later one.
+ *
+ * `unsure`: a document of its run was delivered and no event says by whom, so it is not said that this desk has none.
  */
 import { isHoldsChanged, isName, isObject, isSilent, isTaskId, readEvent, timeOf } from './events.mjs';
 import { emptyRoom, enter as enterRoom } from './room.mjs';
@@ -20,7 +22,7 @@ const NONE = Object.freeze([]);
 const MOST_PAST = 50;
 export const emptyPlaces = () => Object.freeze({ made: 0, tasks: Object.freeze({}), last: null });
 const EMPTY_TASK = Object.freeze({ room: emptyRoom(), past: NONE, desks: NONE });
-const NOBODY = Object.freeze({ state: 'seated', status: null, tool: null, caller: null, document: null, handed: false, over: false, late: false, at: null, walk: null, fresh: false, left: false, worker: null });
+const NOBODY = Object.freeze({ state: 'seated', status: null, tool: null, caller: null, document: null, handed: false, over: false, late: false, unsure: false, at: null, walk: null, fresh: false, left: false, worker: null });
 
 const newDesk = (places, taskId, agent, more) => {
   const id = `desk-${places.made + 1}`;
@@ -114,11 +116,18 @@ const TOLD = Object.freeze(['worker-started', 'worker-ended', 'question', 'hando
 function toldOf(event, before, desks) {
   const { kind, taskId, at } = event;
   if (kind === 'run-ended') return Object.freeze({ kind, taskId, agent: null, at, ended: event.ended });
+  if (kind === 'handoff' && !event.worker) return Object.freeze({ kind, taskId, agent: null, unnamed: true, at, document: event.handoff.file, valid: event.handoff.valid });
   if (!TOLD.includes(kind) || !event.worker) return null;
   const desk = desks.find((one) => isAt(one, event.runId, event.worker));
   if (!desk || desk.left || (before.includes(desk) && (desk.over || kind !== 'handoff'))) return null;
   const more = { 'worker-ended': { status: event.status }, handoff: { document: event.handoff?.file, valid: event.handoff?.valid } }[kind] ?? {};
   return Object.freeze({ kind, taskId, agent: desk.agent, at, ...more });
+}
+
+/** Once a document of the run has no name, nobody of that run is said to have none: also who comes later, or has ended. */
+function inDoubt(desks, { runId, handoffs }) {
+  if (!handoffs.some(({ worker, valid }) => valid && worker === null)) return desks;
+  return desks.map((desk) => (desk.worker?.runId === runId && !desk.unsure ? Object.freeze({ ...desk, unsure: true }) : desk));
 }
 
 function hear(places, event) {
@@ -135,7 +144,7 @@ function hear(places, event) {
   const desk = comes ? deskFor(places, desks, event, room.workers.find(({ id }) => id === event.worker.id), room.workers) : null;
   const all = desk ? withDesk(desks, desk) : desks;
   const last = toldOf(event, task.desks, all) ?? places.last;
-  return withTask(places, taskId, { ...task, room, desks: all }, { made: places.made + (all.length > desks.length ? 1 : 0), last });
+  return withTask(places, taskId, { ...task, room, desks: inDoubt(all, room) }, { made: places.made + (all.length > desks.length ? 1 : 0), last });
 }
 
 /** The places after one piece of news. What is none, or has no meaning for a desk, changes nothing. */
@@ -158,12 +167,30 @@ export function alreadySeated(places, seats) {
 }
 
 /* ---------- For the page ---------- */
-const FOR_THE_PAGE = Object.freeze(['id', 'key', 'taskId', 'agent', 'state', 'status', 'tool', 'caller', 'document', 'at', 'walk', 'fresh', 'left']);
+const FOR_THE_PAGE = Object.freeze(['id', 'key', 'taskId', 'agent', 'state', 'status', 'tool', 'caller', 'document', 'unsure', 'at', 'walk', 'fresh', 'left']);
 const pageOf = (desk) => Object.fromEntries(FOR_THE_PAGE.map((name) => [name, desk[name]]));
-/** What the window is given: the desks of the tasks that `isHere` lets through, and the last thing that happened to them. */
-export function shownOf({ tasks, last }, isHere = () => true) {
-  const desks = Object.entries(tasks).filter(([taskId]) => isHere(taskId)).flatMap(([, task]) => task.desks.map(pageOf));
-  return { desks, last: last && isHere(last.taskId) ? last : null };
+
+/** Whether agents of a run are at work: `some`, or `none-now` when somebody has a desk and none works in it, or `none-yet`. */
+function agentsOf(tasks, { taskId, runId }) {
+  const desks = tasks[taskId]?.desks ?? [];
+  if (desks.some((desk) => isBusyIn(desk, runId))) return 'some';
+  return desks.some(({ left, worker }) => !left || worker?.runId === runId) ? 'none-now' : 'none-yet';
+}
+const programOf = (tasks, { taskId, phase, since, state, runId }) => ({ taskId, phase, since, state, agents: agentsOf(tasks, { taskId, runId }) });
+
+/** The questions that no desk shows: they name no worker, or one that nobody heard begin. */
+function asksOf([taskId, { room, desks }]) {
+  const hasDesk = ({ worker: id }) => id !== null && desks.some(({ worker, left }) => !left && worker?.runId === room.runId && worker.id === id);
+  return room.questions.filter((one) => !hasDesk(one)).map(() => ({ taskId }));
+}
+
+/**
+ * What the window is given of one project: the desks, the last thing that happened, the programs that are at work or may
+ * be (`held`, those of `engine.holds()` that are of this project), and the open questions that no desk shows.
+ */
+export function shownOf({ tasks, last }, held = []) {
+  const all = Object.entries(tasks);
+  return { desks: all.flatMap(([, task]) => task.desks.map(pageOf)), last, programs: held.map((one) => programOf(tasks, one)), asks: all.flatMap(asksOf) };
 }
 
 const NEEDS_NEWS = Object.freeze(['working', 'waiting']);

@@ -24,7 +24,9 @@ was tried against a program that stands for it (`test/engine/claude.mjs`). Of th
 | `trace.mjs`, `handoffs.mjs`, `in-order.mjs`, `branch.mjs`, `results.mjs` | what a phase has delivered |
 | `marks.mjs` | what a start of the app that crashed has left |
 | `src/computer/engine/approved-files.mjs` | the analysis and the answer that the folder of an order has |
-| `src/services/engine/` | the dialogs, whether the approval holds, and what the tasks know of a run |
+| `src/computer/engine/place.mjs`, `src/core/engine/gates.mjs` | whose worktree a folder is, and whether the project has the gates on there |
+| `src/services/engine/start.mjs` | what is looked at before a start, and the dialog that each start has |
+| `src/services/engine/` | the other dialogs, whether the approval holds, and what the tasks know of a run |
 | `src/main/engine.mjs` | all of it put together |
 
 ## What it is started with
@@ -39,7 +41,7 @@ was tried against a program that stands for it (`test/engine/claude.mjs`). Of th
 | `--permission-prompts none` | what needs a yes is refused; from 2.1.259. Used while the questions are off | [headless](https://code.claude.com/docs/en/headless#turn-off-permission-prompts-in-unattended-runs) |
 | `--mcp-config`, `--permission-prompt-tool mcp__emberdoor-app__ask` | the question goes to the app. Used when the questions are on | [CLI reference](https://code.claude.com/docs/en/cli-reference) |
 | `--session-id` or `--resume` | the conversation has the id of the run | [CLI reference](https://code.claude.com/docs/en/cli-reference) |
-| `--max-budget-usd` | when the person gave a limit. It is the program's own estimate | [CLI reference](https://code.claude.com/docs/en/cli-reference) |
+| `--max-budget-usd` | always: a start without a limit is refused. It is the program's own estimate, and it can go a little over. What a conversation has cost before it is gone on with is not in it | [CLI reference](https://code.claude.com/docs/en/cli-reference) |
 | `--setting-sources user` | always. What the project brings is left out: see below | [CLI reference](https://code.claude.com/docs/en/cli-reference), [permissions](https://code.claude.com/docs/en/permissions#what-runs-before-you-trust-a-folder) |
 
 **Nothing that a project brings for Claude Code is used.** Without a screen the program asks nobody about it
@@ -54,6 +56,9 @@ skills, commands, agents, `CLAUDE.md` and rules of the project under the source 
 - the agents do not get the instructions of the project, unless they open the file themselves;
 - our plugins have to be on for the person (scope `user`). One that is on for a single project does not load, and the run ends as
   `plugins-missing` before it gets work. The check before the start does not look at that yet.
+
+Two things of the project still reach the agents, because our own plugin gives them at the start of a session: the index of the project's memory and the
+names of its runbooks (`hooks/session-start.mjs` of `emberdoor-core`). The settings of Emberdoor in the project count too, and they can switch its gates off.
 
 Two messages go in. The first has the facts of the order and asks for nothing (`shouldQuery: false`), so no model is asked before the
 first message of the program was read. It has `client_composed: true`, from 2.1.248: a `/` or an `@` in it stays text. Both are on the page
@@ -74,11 +79,21 @@ task and the run.
 
 1. The one check of the app (`src/computer/engine/check.mjs`): what is known to be wrong refuses, and what is not known does not. Below 2.1.337
    the program is too old. The page and a start that ask together start one `claude auth status`.
-2. The person is asked once, before the first run in a project. The dialog says that what the project brings is left out.
-3. For a phase that needs it, whether the approval holds now (`approved.mjs`): the last valid answer is a yes to the analysis and the text
+2. The folder is a worktree of the task: never the main checkout, and on a branch that carries the key of the task. The branches of an analysis,
+   `analysis/<key>` and `analysis-work/<key>`, are for the phases of an analysis only. A draft may be in a worktree without a branch: **then only the dialog says
+   whose it is.** Anything else is `wrong-folder`.
+3. A conversation is gone on with only when it was started here for the same task and folder (the collection `engine-conversations`, the last 200 of a task).
+   Claude Code itself looks for the id in every project of the computer. Anything else is `unknown-run`.
+4. For a phase that needs it, whether the approval holds now (`approved.mjs`): the last valid answer is a yes to the analysis and the text
    of now, and the order names the file of that answer. The folder of the order has to have that same answer, and the analysis with the digest
    that it names (`approved-files.mjs`). Anything else is `not-approved`.
-4. The first message: another mode is `mode`. Without the plugin that has the gates, or when the program lists its commands and the skill of the
+5. **The person is asked, each time** (`services/engine/start.mjs`). The dialog names the task, the phase, the folder, the version of the analysis, the account and
+   the limit. The app does not know which account it is, and says so. When the project has gates of Emberdoor off, or no settings of it, one line says it, and the person decides;
+   another line names the tools that the project lets through without a check (`connectors.toolClasses`, the classes `read` and `local`). The app changes nothing there. All of it is read from the commit of the folder and from the disk, and the worse of the two counts. The long
+   explanation of what is left out is in the first dialog of a project only (`engine-projects` keeps that it was read, which allows nothing).
+6. After the yes the folder, the gates and the version of the analysis are looked at again. When one is another, it is `changed`, and nothing starts. The port looks at the
+   approval once more too. The yes is spent by this one start.
+7. The first message: another mode is `mode`. Another version of Claude Code than the one of point 1 is `changed`; when that was not known, nobody compares. Without the plugin that has the gates, or when the program lists its commands and the skill of the
    phase is not one of them, it is `plugins-missing`. The work is given after that.
 
 ## The end
@@ -88,8 +103,14 @@ task and the run.
 also when the program ignores both signals.
 
 The app looks each second at what the program has started, also while nothing is wrong, so when it ends by itself or crashes its children are
-ended too, and only then is the folder free. **Limit:** a child that leaves the group of the program within the last second before a crash is not
-seen. On Windows nobody looks, so there a crash can leave one.
+ended too, and only then is the folder free. One whose helper was gone before anybody looked is found at the end by the order of its run, which is still in its
+environment (`EMBERDOOR_TASK_ORDER`). Only programs that have this very run in it are ended.
+
+**Limits.** Such a program is not seen when it was given another environment, or when macOS does not show its environment, as with the programs that come with
+the system. When `ps` does not answer ten times, only the group and what was seen before count. **On Windows nobody looks**: there a folder can be called free while
+something that Claude Code has started is still at work.
+
+When the app closes, everything that it started is ended, and a start that is still being looked at starts nothing any more.
 
 An id works once. After a stop, or a start that was asked with it, nothing is started with it again.
 
@@ -97,7 +118,9 @@ A handoff is read by another program, a moment after it was written. The end of 
 (`in-order.mjs`): the port believes no good end that is followed by more work. When a person stops the run nobody waits.
 
 When the app crashes, a file in its own folder says which process was there. At the next start the app looks whether it is still there, by its number and the
-time it began, and **never ends it**: the number can belong to another program by then. The folder stays held until it is gone or the person frees it.
+time it began, and **never ends it**: the number can belong to another program by then. It looks for what that program had started too, by the order of the run.
+The folder stays held until all of it is gone or the person frees it. When `ps` does not answer three times nobody knows, and that holds the folder as well: a stop
+looks again, and the person can free it in the dialog of the system. On Windows only the number is looked at.
 
 ## The dialogs
 
@@ -107,7 +130,7 @@ Each is a dialog of the system, with the safe button first. The page can show th
   folder. A no, a closed dialog and a line that cannot be written free nothing.
 - **To allow something:** the text and the `shown` of the yes come from one reading. A long question has up to five dialogs one after the
   other; a longer one can only be refused. There is no "always".
-- **Before the first run in a project:** above.
+- **Before each start:** above. A second start for the same task or folder is `running` while the dialog is open.
 
 A no in a dialog is `declined`.
 
@@ -176,6 +199,9 @@ needs `emberdoor-core` in a version with the skill `analyse-task`, and `emberdoo
 When something is missing it says what, and starts nothing. It works in a project of its own in the temporary
 folder, and says where. Nobody else has to run it, and no agent may.
 
+Ctrl-C, or closing the window, ends the program too: wait until it says `Nothing of it is left.` To go on with a run it needs the project and the id of the run; without them, or
+with a run that it did not start there, it starts nothing. Each part, also one that goes on, has 2 USD of its own.
+
 ```bash
 cd desktop
 node scripts/engine-trial.mjs                  # says what the parts are, and starts nothing
@@ -204,7 +230,7 @@ what the agents wrote, and is not to be sent to anybody without reading it. On W
 ## Try it
 
 ```bash
-node --test test/unit/claude-adapter.test.mjs test/unit/engine-release.test.mjs
+node --test test/unit/claude-adapter.test.mjs test/unit/engine-start.test.mjs test/unit/engine-release.test.mjs
 ```
 
 They start only the stand-in, and use no network. The parts that need a script of a shell are not run on Windows.

@@ -51,7 +51,7 @@ export async function createBench(t, { first: opening = [first()], work = WELL, 
     times, limits, ...given,
   });
   const runId = randomUUID();
-  const order = { taskId: 'jira:example.atlassian.net/PRE#PRE-70', phase: 'code', folder, team: ['emberdoor-dev:spring-engineer'], materials: [{ what: 'text of the task', outside: true }], approval: null, resume: null, limitUsd: null, ...more };
+  const order = { taskId: 'jira:example.atlassian.net/PRE#PRE-70', phase: 'code', folder, team: ['emberdoor-dev:spring-engineer'], materials: [{ what: 'text of the task', outside: true }], approval: null, resume: null, limitUsd: 2, ...more };
   t.after(async () => { await program.close(); await rm(home, { recursive: true, force: true, maxRetries: 5 }); });
   const seenLines = async () => (await readFile(seen, 'utf8').catch(() => '')).split('\n').filter(Boolean).map((line) => JSON.parse(line));
   return {

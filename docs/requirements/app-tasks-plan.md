@@ -84,7 +84,7 @@ flowchart LR
 | **2** | T1, T2, T4, T6, W1, C0, K5 | **make a task on this computer, import from GitHub, read a task and the project's documents** |
 | **3** | T3, T7, T8, W2, W3, W4 | **match the states, write and approve an analysis, take a task, create it on GitHub**. Useful without Claude and without Jira |
 | **4** | J2, D7, K1, K2 | the same with Jira |
-| **5** | R1, D1, D2, D3, D4, D5, D6 | from the merge to production |
+| **5** | K6, R1, D1, D2, D3, D4, D5, D6 | from the merge to production |
 | **6** | C2 to C12 | the work of the agents, seen in the app. Not published |
 
 Slices of one wave can go side by side as soon as the ones named under *After* are merged into `work/app-tasks`. Each has a branch and a worktree of its own, and is reviewed by somebody who did not write it.
@@ -293,9 +293,9 @@ F3 adds all the contracts of the first waves at once. J1 and K3 add no contract,
 - **Outcome:** I see what was asked, its two proofs, and what changed outside the analysis.
 - **Covers:** 228, 229, 230, 231, 233 · screens E-21, E-22
 - **Owns:** `src/parts/result/`, `src/core/tasks/result.mjs`, `src/computer/tasks/delivery-program.mjs`, `test/unit/result.test.mjs`
-- **Contracts:** reads the output of the delivery program and the conditions of T7
+- **Contracts:** reads the output of the delivery program, the conditions of T7 and the proofs of K6 (1.5)
 - **Proof:** code written by somebody who stood in says so, with who chose; zero tests is not a pass; code, functional and checks never add up into one number; a file outside the analysis is named; no proof for a condition is "not proven"
-- **After:** T7, K1 · **Needs:** the delivery branch · **Size:** L
+- **After:** T7, K1, K6 · **Needs:** the delivery branch · **Size:** L
 
 #### D1. Merge
 - **Outcome:** I merge the exact commit I saw into a branch that is allowed.
@@ -409,6 +409,14 @@ F3 adds all the contracts of the first waves at once. J1 and K3 add no contract,
 - **Contracts:** interface 3.12. Changes shared files: `mcp/server.mjs`, `.mcp.json`, the four gates with `hooks/integrity.json`, and the skill `handoff`
 - **Proof:** without an order, every answer and every file of the server and the gates is the same as before, byte for byte but for the times; each row of the three tables of 3.12; a record that fails leaves the `deny` as it was; a refused handoff is counted once; an order for one repository writes nothing in another that the agent has entered; the time of a gate stays in its limit
 - **After:** K4 · **Needs:** nothing · **Size:** M
+
+#### K6. Where the proofs of each condition are
+- **Outcome:** the development of a task leaves a file that says, for each condition of the analysis, which test or which step by hand proves it, or why nothing does.
+- **Covers:** part of 228 and 229
+- **Owns:** `/plugins/emberdoor-core/schemas/task-proofs.v1.schema.json`, `/plugins/emberdoor-core/skills/develop-task/scripts/proofs.mjs`, `/plugins/emberdoor-core/skills/develop-task/scripts/stored.mjs`, `/plugins/emberdoor-core/test/task-proofs.test.mjs`
+- **Contracts:** interface 1.5: adds `task-proofs.v1`, and the program that compares the file with a commit. Changes `skills/develop-task/`, which is of K2
+- **Proof:** the file has no field for a result; a condition without a proof for the code and one for the product is named; a file or a test that is not in the commit is named; proofs of another version of the analysis do not count; a file that nobody could read is not a yes
+- **After:** K2, T7 · **Needs:** nothing · **Size:** S
 
 #### C2. Ask for the analysis and follow it
 - **Outcome:** I start the analysis with a depth, see what it will read, answer its questions, and can stop it.
@@ -562,8 +570,8 @@ The ids are those of the approved screens. This table is their only public copy,
 | 225 | A question waits for me and I answer in the page | C6 |
 | 226 | I stop and resume when I want | C3, C6 |
 | 227 | If it breaks off, I know why and what is left | C3, C6 |
-| 228 | The result is read condition by condition | R1 |
-| 229 | Tests of the code, functional tests and checks stay apart | R1 |
+| 228 | The result is read condition by condition | K6, R1 |
+| 229 | Tests of the code, functional tests and checks stay apart | K6, R1 |
 | 230 | A file changed outside the analysis is noticed at once | R1 |
 | 231 | Documents, procedures and memory are brought up to date with the task | R1 |
 | 232 | I ask for changes on precise points | C7 |
