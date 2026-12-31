@@ -6,7 +6,7 @@ import path from 'node:path';
 
 import { ADAPTERS } from '../lib/adapters/index.mjs';
 import * as jira from '../lib/adapters/jira-tracker.mjs';
-import { loadOperations } from '../lib/data.mjs';
+import { loadOperations, loadPlatforms } from '../lib/data.mjs';
 import { problemIn } from '../lib/facts.mjs';
 import { createClient } from '../lib/http.mjs';
 import { sentenceOf } from '../lib/messages.mjs';
@@ -170,4 +170,21 @@ describe('Jira, beside what every tracker does', () => {
   test('the brief: the title, the words of the description and the components', async () => {
     assert.deepEqual(await (await read()).readItem(KEY), { status: 'ok', item: { title: 'x', text: 'One\ntwo\nthree', requirement: null, criteria: [], components: ['api'] } });
   });
+});
+
+describe('a tracker that no adapter reads (-011)', () => {
+  const others = Object.keys(loadPlatforms().tracker).filter((p) => !Object.hasOwn(ADAPTERS.facts.tracker, p));
+  for (const provider of others) {
+    test(`"${provider}" is said not to be read, exit 2: no state is guessed for its items, and none is recorded`, async () => {
+      c = await cycle({ tenant: tenant((t) => { t.tracker.provider = provider; delete t.tracker.site; }) });
+      c.upTo(60);
+      const ctx = c.ctx();
+      const facts = { ...ctx.http.adapters.facts, tracker: ADAPTERS.facts.tracker };
+      const r = await reconcile({ ...ctx, http: { ...ctx.http, adapters: { facts } } }, { task: KEY });
+      assert.equal(r.exitCode, 2, JSON.stringify(r));
+      assert.match(renderReconcile(r), new RegExp(`cannot read tasks and releases from ${loadPlatforms().tracker[provider].name}`));
+      assert.deepEqual([r.subjects[0].state ?? null, r.subjects[0].added], [null, []]);
+    });
+  }
+  test('GitHub is one of them in this version', () => assert.ok(others.includes('github')));
 });
