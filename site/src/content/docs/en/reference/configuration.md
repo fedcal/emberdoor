@@ -130,7 +130,7 @@ hook, named by its id as `emberdoor hooks list` prints it. `idleMs` is the longe
 Two ceilings hold whatever you write. The wait is at most half of the timeout Claude Code gives the hook, because a gate that
 Claude Code stops lets the call through, and the input is at most 268435456 bytes. `emberdoor doctor` says when a ceiling applies, and
 fails on a name that is no hook. A stop gate (`stop-verify`,
-`strike-check`, `subagent-firewall`) gives no opinion at its limit, so its limits can only be raised. The hook of `emberdoor-office` reads no configuration, so its limits are fixed.
+`strike-check`, `subagent-firewall`) gives no opinion at its limit: a lower one would switch it off, so its limits can only be raised. `emberdoor doctor` says so when you set a lower one. The hook of `emberdoor-office` reads no configuration, so its limits are fixed.
 
 ### `securityLevels`
 
@@ -169,6 +169,7 @@ The network rule reads the text of a command. It is not an egress firewall.
 
 Names of files that hold credentials in this project, added to the built-in list of the gate
 [`secret-path-read`](/en/reference/gates/secret-path-read/). A name can only be added, never taken from the built-in list.
+A folder's name covers everything in it.
 
 ```json
 { "secretPaths": ["**/vault.yml", "config/credentials/**"] }

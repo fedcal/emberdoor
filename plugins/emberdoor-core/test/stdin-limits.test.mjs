@@ -65,7 +65,7 @@ describe('the rules', () => {
     const setting = { 'stop-verify': { idleMs: 1, maxBytes: 64 * 1024 * 1024 } };
     assert.deepEqual(stdinLimitsOf(CORE, 'stop-verify.mjs', () => setting), { idleMs: 2000, maxBytes: 64 * 1024 * 1024 });
     const { notes } = stdinFindings(setting, loadHookRegistry({ pluginsDir: PLUGINS }).registrations);
-    assert.match(notes.join(), /stop-verify\.idleMs" is 1; 2000 is in force/);
+    assert.match(notes.join(), /stop-verify\.idleMs" is 1; 2000 is in force, because a stop gate gives no opinion at its limit: a lower one would switch it off/);
   });
   test('several folders: the lower limit, hook by hook', () => {
     assert.deepEqual(lowestStdin([{ a: { idleMs: 5 } }, undefined, { a: { idleMs: 3, maxBytes: 9 }, b: { maxBytes: 1 } }]), { a: { idleMs: 3, maxBytes: 9 }, b: { maxBytes: 1 } });

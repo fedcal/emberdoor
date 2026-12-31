@@ -133,7 +133,7 @@ hook, nominato con il suo id come lo stampa `emberdoor hooks list`. `idleMs` è 
 Due tetti valgono qualunque cosa scrivi. L'attesa è al massimo metà del timeout che Claude Code dà all'hook, perché un gate che
 Claude Code ferma lascia passare la chiamata, e l'input è al massimo 268435456 byte. `emberdoor doctor` dice quando vale un tetto, e
 fallisce su un nome che non è un hook. Un gate di fine turno (`stop-verify`,
-`strike-check`, `subagent-firewall`) al suo limite non dà un parere, quindi i suoi limiti si possono solo alzare. L'hook di `emberdoor-office` non legge la configurazione, quindi i suoi limiti sono fissi.
+`strike-check`, `subagent-firewall`) al suo limite non dà un parere: uno più basso lo spegnerebbe, quindi i suoi limiti si possono solo alzare. `emberdoor doctor` lo dice quando ne imposti uno più basso. L'hook di `emberdoor-office` non legge la configurazione, quindi i suoi limiti sono fissi.
 
 ### `securityLevels`
 
@@ -172,6 +172,7 @@ La regola sulla rete legge il testo di un comando. Non è un firewall in uscita.
 
 Nomi di file che contengono credenziali in questo progetto, aggiunti all'elenco predefinito del gate
 [`secret-path-read`](/it/reference/gates/secret-path-read/). Un nome si può solo aggiungere, mai togliere dall'elenco predefinito.
+Il nome di una cartella vale per tutto quello che contiene.
 
 ```json
 { "secretPaths": ["**/vault.yml", "config/credentials/**"] }

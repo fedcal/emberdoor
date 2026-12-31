@@ -109,7 +109,7 @@ export function stdinFindings(setting, registrations) {
     if (regs[0].stdin?.fixed) { issues.push(`"hookStdin" names "${id}", whose limits are fixed: it reads no configuration`); continue; }
     const out = stdinInForce(regs[0], registrations, setting);
     for (const field of out.held) notes.push(`"hookStdin.${id}.${field}" is ${wanted[field]}; ${out[field]} is in force, because Claude Code stops a hook at its timeout and a stopped gate lets the call through`);
-    for (const field of out.kept) notes.push(`"hookStdin.${id}.${field}" is ${wanted[field]}; ${out[field]} is in force, because a stop gate gives no opinion at its limit, so its limits can only be raised`);
+    for (const field of out.kept) notes.push(`"hookStdin.${id}.${field}" is ${wanted[field]}; ${out[field]} is in force, because a stop gate gives no opinion at its limit: a lower one would switch it off, so its limits can only be raised`);
   }
   return { issues, notes };
 }
