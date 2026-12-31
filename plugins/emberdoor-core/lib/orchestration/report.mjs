@@ -11,10 +11,11 @@
  *   turn limit      subagents stopped at their turn limit at least once / dispatched
  *   salvage         interrupted subagents whose work was taken up without starting over / interrupted:
  *                   the same subagent was sent a message and completed, or it left a `partial` handoff
- *                   and a later one of the same type in the wave completed in fewer turns. And the work is
- *                   there today: a commit of it is on a branch, by its id or by its content, or an artifact
- *                   of it is on the blackboard.
- *                   Finished with nothing left on disk, gone since, and not checkable are said apart
+ *                   and a later one of the same type in the wave completed in fewer turns. And all the
+ *                   work is there today: each commit on a branch, by its id or by its content (work.mjs), and
+ *                   each artifact on the blackboard. A part of it, nothing left on disk, gone since: said apart
+ *
+ * A run of which nobody can tell whether, or what, it committed is counted, said, and left out of the percentage.
  *
  * What came first is read from the moment of each stop, not from the order of the log, which has them
  * as they were recorded.
@@ -29,7 +30,8 @@ import { readGateLog } from '../gates-report.mjs';
 import { realInside } from '../safe-write.mjs';
 import { recordedEscapes } from './escapes.mjs';
 import { INTERRUPTED, STOP_REASONS } from './stops.mjs';
-import { stateOfCommits } from './work.mjs';
+import { KEEP_COMMITS } from './run.mjs';
+import { startOf, stateOfCommit } from './work.mjs';
 
 const NAME = /^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$/;
 const name = (v) => (typeof v === 'string' && NAME.test(v) ? v : null);
@@ -52,10 +54,10 @@ const byMoment = (a, b) => (a.time !== null && b.time !== null && a.time !== b.t
 
 const COMMIT = /^[0-9a-f]{7,64}$/;
 const ARTIFACT = /^[A-Za-z0-9][A-Za-z0-9._-]{0,63}\/[A-Za-z0-9][A-Za-z0-9._-]{0,63}$/;
-const listOf = (v, shape) => (Array.isArray(v) ? v.filter((x) => typeof x === 'string' && shape.test(x)).slice(0, 8) : []);
+const listOf = (v, shape) => (Array.isArray(v) ? v.filter((x) => typeof x === 'string' && shape.test(x)).slice(0, KEEP_COMMITS) : []);
 
 const newEntry = (e) => ({
-  agent: name(e.agent) ?? '(unnamed)', session: name(e.session), wave: null, returned: false, recorded: false, stopReason: null,
+  agent: name(e.agent) ?? '(unnamed)', id: name(e.agentId), session: name(e.session), wave: null, returned: false, recorded: false, stopReason: null,
   durable: false, partial: false, turns: null, maxTurns: null, reasons: [], order: e.order, time: e.time,
   stop: null, finished: false, undecided: false, commits: [], artifacts: [],
 });
@@ -64,11 +66,13 @@ function applyReturn(run, e) {
   const reason = STOP_REASONS.includes(e.stopReason) ? e.stopReason : null;
   const turns = whole(e.turns);
   const interrupted = INTERRUPTED.has(reason);
+  // Each event covers the whole run up to its moment, so the last one says what was committed.
+  const undecided = reason === null ? run.undecided : typeof e.artifactWritten !== 'boolean' || e.commitsKnown === false;
+  const commits = listOf(e.commits, COMMIT);
   return {
     ...run, returned: true, recorded: run.recorded || reason !== null, stopReason: reason ?? run.stopReason, order: e.order, time: e.time,
     ...(interrupted && { stop: { order: e.order, time: e.time } }), finished: reason === 'completed' || (interrupted ? e.later === 'completed' : run.finished),
-    undecided: run.undecided || (reason !== null && typeof e.artifactWritten !== 'boolean'),
-    commits: [...new Set([...run.commits, ...listOf(e.commits, COMMIT)])], artifacts: [...new Set([...run.artifacts, ...listOf(e.artifacts, ARTIFACT)])],
+    undecided, commits: undecided || reason === null ? [...new Set([...run.commits, ...commits])] : commits, artifacts: [...new Set([...run.artifacts, ...listOf(e.artifacts, ARTIFACT)])],
     reasons: reason ? [...run.reasons, reason] : run.reasons, turns: turns ?? run.turns, maxTurns: whole(e.maxTurns) ?? run.maxTurns,
     // A second return of the same agent does not undo what the first one had put on disk.
     durable: run.durable || e.artifactWritten === true, partial: e.handoff === undefined ? run.partial : e.handoff === 'partial', wave: name(e.wave) ?? run.wave,
@@ -105,15 +109,20 @@ const takenUp = (r, runs) => r.finished
     && later.finished && later.turns !== null && r.turns !== null && later.turns < r.turns));
 
 /**
- * `(run) => 'there' | 'gone' | 'nothing' | 'unknown'`: is the work of this run in `root` now? `unknown`: nobody can
- * tell whether the agent committed, or whether its commit is inside another one (work.mjs).
+ * `(run) => { state, saved, of }`: is the work of this run in `root` now? `state` is `there`, `part` (`saved` of its
+ * `of` commits and artifacts), `gone`, `nothing`, or `unknown`: nobody can tell what the agent committed, or whether
+ * one of its commits is inside another (work.mjs).
  */
 export function workIn(root) {
   const stored = (name) => { const file = path.join(paths(root).blackboard, `${name}.json`); return fs.existsSync(file) && realInside(root, file) !== null; };
   return (r) => {
-    if (r.artifacts.some(stored)) return 'there';
-    const state = r.commits.length ? stateOfCommits(root, r.commits) : r.artifacts.length ? 'gone' : 'nothing';
-    return state !== 'there' && (r.undecided || r.durable && state === 'nothing') ? 'unknown' : state;
+    if (r.undecided) return { state: 'unknown' };
+    const start = r.commits.length ? startOf(root, { session_id: r.session, agent_id: r.id }) : null;
+    const each = [...r.artifacts.map((a) => (stored(a) ? 'there' : 'gone')), ...r.commits.map((id) => stateOfCommit(root, id, start))].filter((x) => x !== 'empty');
+    if (!each.length) return { state: r.durable ? 'unknown' : 'nothing' };
+    if (each.includes('unknown')) return { state: 'unknown' };
+    const saved = each.filter((x) => x === 'there').length;
+    return { state: saved === each.length ? 'there' : saved ? 'part' : 'gone', saved, of: each.length };
   };
 }
 
@@ -126,13 +135,15 @@ export function summariseWave(wave, runs, workOf) {
   const known = runs.filter((r) => r.recorded);
   const stopped = known.filter(wasInterrupted);
   const works = stopped.filter((r) => takenUp(r, runs)).map(workOf);
-  const worksThat = (state) => works.filter((w) => w === state).length;
+  const worksThat = (state) => works.filter((w) => w.state === state).length;
+  const parts = works.filter((w) => w.state === 'part');
+  const sum = (key) => parts.reduce((n, w) => n + w[key], 0);
   return {
     wave, dispatched: runs.length, noReturn: runs.filter((r) => !r.returned).length, notRecorded: runs.filter((r) => r.returned && !r.recorded).length,
     ended: Object.fromEntries(STOP_REASONS.map((reason) => [reason, known.filter((r) => r.stopReason === reason).length])),
     durable: known.filter((r) => r.durable).length, durableNotKnown: known.filter((r) => !r.durable && r.undecided).length, turnLimit: known.filter((r) => r.reasons.includes('turn-limit')).length,
     interrupted: stopped.length, salvaged: worksThat('there'),
-    lost: worksThat('gone'), nothingLeft: worksThat('nothing'), notChecked: worksThat('unknown'), turns: spread(known),
+    partly: parts.length, partlySaved: sum('saved'), partlyOf: sum('of'), lost: worksThat('gone'), nothingLeft: worksThat('nothing'), notChecked: worksThat('unknown'), turns: spread(known),
   };
 }
 
@@ -146,16 +157,18 @@ export function turnsPerAgent(runs) {
   });
 }
 
+const leftOut = (n) => (n ? `; ${n} not known and left out` : '');
 const rate = (n, of) => (of ? `${n} of ${of} (${Math.round((100 * n) / of)}%)` : `${n} of ${of}`);
 
 function renderWave(w) {
   return [
     `wave ${w.wave}: ${w.dispatched} subagent(s)`,
-    `  durable output  ${rate(w.durable, w.dispatched)}${w.durableNotKnown ? `; ${w.durableNotKnown} not known: nobody can tell whether they committed` : ''}`,
+    `  durable output  ${rate(w.durable, w.dispatched - w.durableNotKnown)}${leftOut(w.durableNotKnown)}`,
     `  turn limit      ${rate(w.turnLimit, w.dispatched)}`,
-    `  salvage         ${w.interrupted ? rate(w.salvaged, w.interrupted) : 'nothing was interrupted'}`,
+    `  salvage         ${w.interrupted ? `${rate(w.salvaged, w.interrupted - w.notChecked)}${leftOut(w.notChecked)}` : 'nothing was interrupted'}`,
+    ...(w.partly ? [`                  ${w.partly} more finished after the stop with a part of its work: ${w.partlySaved} of ${w.partlyOf} commits and artifacts are there`] : []),
     ...(w.lost ? [`                  ${w.lost} more finished after the stop, but its commit or artifact is not there any more`] : []),
-    ...(w.nothingLeft ? [`                  ${w.nothingLeft} more finished after the stop and left nothing on disk`] : []),
+    ...(w.nothingLeft ? [`                  ${w.nothingLeft} more finished after the stop and left nothing of its own on disk`] : []),
     ...(w.notChecked ? [`                  ${w.notChecked} more finished after the stop; whether its work is there is not known`] : []),
     `  ended           ${STOP_REASONS.map((reason) => `${reason} ${w.ended[reason]}`).join(', ')}`,
     ...(w.noReturn ? [`  no return       ${w.noReturn}: still running, or stopped with no notice yet`] : []),

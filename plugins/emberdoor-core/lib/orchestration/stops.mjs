@@ -56,14 +56,17 @@ function worktreeOf(transcript, agentId) {
   return usual && path.isAbsolute(said) ? said : null;
 }
 
-/** `root`: where the state is kept. `artifactWritten` is absent when nobody can tell whether the agent committed. */
+/**
+ * `root`: where the state is kept. `artifactWritten` is absent when nobody can tell whether the agent committed, and
+ * `commitsKnown: false` says that it may have made others than `commits`.
+ */
 function facts(run, { root, input, transcript }) {
   const { commits, known } = commitsOf(run, { root, input, worktree: worktreeOf(transcript, input.agent_id) });
   const written = run.artifactWritten || commits.length > 0;
   return {
     turns: run.turns, ...((written || known) && { artifactWritten: written }),
     ...(run.wave && { wave: run.wave }), ...(run.handoff && { handoff: run.handoff }),
-    ...(commits.length && { commits }), ...(run.artifacts.length && { artifacts: run.artifacts }),
+    ...(commits.length && { commits }), ...(!known && { commitsKnown: false }), ...(run.artifacts.length && { artifacts: run.artifacts }),
   };
 }
 const momentOf = (time) => (Number.isFinite(Date.parse(time ?? '')) ? { at: new Date(time).toISOString() } : {});

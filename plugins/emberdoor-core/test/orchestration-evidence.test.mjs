@@ -155,6 +155,141 @@ describe('salvaged work', () => {
     }
   });
 
+  /** The line git prints for a commit. */
+  const printed = (...ids) => ids.map((id) => `[main ${id}] work\n`).join('');
+  const worktree = (root, id = 'a1') => {
+    const tree = path.join(root, '.claude', 'worktrees', `agent-${id}`);
+    git(root, 'worktree', 'add', '-q', '-b', `worktree-agent-${id}`, tree);
+    return tree;
+  };
+
+  test('of two commits one is thrown away: a part, with both numbers, and not counted as saved', () => {
+    const away = {
+      reset: (root) => git(root, 'reset', '-q', '--hard', 'HEAD~1'),
+      rebase: (root) => git(root, 'rebase', '-q', '--onto', 'HEAD~2', 'HEAD~1'),
+    };
+    for (const [how, then] of Object.entries(away)) {
+      const root = repository();
+      start(root);
+      salvagedRun(root, ran(root, printed(change(root), change(root, 'more.txt'))));
+      assert.equal(counts(root).salvaged, 1, how);
+      then(root);
+      const r = report(root);
+      assert.deepEqual([r.salvaged, r.lost, r.partly, r.partlySaved, r.partlyOf], [0, 0, 1, 1, 2], how);
+      assert.match(cli(root, 'report').stdout, /salvage {9}0 of 1 \(0%\)[\s\S]*a part of its work: 1 of 2 commits/, how);
+    }
+  });
+
+  test('a commit it only pulled in is not its own', () => {
+    const root = repository();
+    const tree = worktree(root);
+    start(tree);
+    change(root, 'other.txt');
+    git(tree, 'merge', '-q', '--ff-only', git(root, 'rev-parse', 'HEAD'));
+    salvagedRun(root, ran(tree, 'Updating'), { meta: { worktreePath: tree } });
+    assert.deepEqual(counts(root), UNKNOWN);
+  });
+
+  test('content that was on another branch before it started, or that it picked from somebody else, is not its own', () => {
+    for (const thrown of [true, false]) {
+      const root = repository();
+      const base = git(root, 'branch', '--show-current');
+      git(root, 'switch', '-q', '-c', 'old');
+      change(root, 'work.txt', 'one\n', 0);
+      git(root, 'switch', '-q', base);
+      start(root);
+      salvagedRun(root, ran(root, printed(change(root, 'work.txt', 'one\n'))));
+      if (thrown) git(root, 'reset', '-q', '--hard', 'HEAD~1');
+      assert.deepEqual([counts(root).salvaged, counts(root).durable], [0, 0], `thrown away: ${thrown}`);
+    }
+    const root = repository();
+    const tree = worktree(root);
+    start(tree);
+    change(root, 'other.txt', 'x\n', 20);
+    change(root, 'work.txt', 'theirs\n', 20);
+    gitAt(tree, 3, 'cherry-pick', git(root, 'rev-parse', 'HEAD'));
+    salvagedRun(root, ran(tree, printed(git(tree, 'rev-parse', '--short', 'HEAD'))), { meta: { worktreePath: tree } });
+    assert.deepEqual([counts(root).salvaged, counts(root).durable], [0, 0]);
+  });
+
+  test('a commit in a nested repository is not known, printed or quiet', () => {
+    for (const quiet of [true, false]) {
+      const root = repository();
+      const inner = path.join(root, 'vendor', 'inner');
+      fs.mkdirSync(inner, { recursive: true });
+      git(inner, 'init', '-q');
+      change(inner, 'z.txt', '0\n', 0);
+      start(root);
+      const id = change(inner, 'z.txt', '1\n');
+      salvagedRun(root, ran(root, quiet ? '' : printed(id)));
+      assert.deepEqual(counts(root), UNKNOWN, `quiet: ${quiet}`);
+    }
+  });
+
+  test('a quiet commit thrown away before the agent stopped is not known, and not "nothing"', () => {
+    const root = repository();
+    start(root);
+    change(root);
+    git(root, 'reset', '-q', '--hard', 'HEAD~1');
+    salvagedRun(root, ran(root, ''));
+    assert.deepEqual(counts(root), UNKNOWN);
+  });
+
+  test('beside a commit git named, a quiet one that may be its own too leaves the whole not known', () => {
+    const root = repository();
+    start(root);
+    const id = change(root);
+    change(root, 'quiet.txt');
+    salvagedRun(root, ran(root, printed(id)));
+    assert.deepEqual([counts(root).salvaged, counts(root).unknown], [0, 1]);
+  });
+
+  test('what the agent itself amended before it ended is one piece of work, not two', () => {
+    const root = repository();
+    start(root);
+    const first = change(root);
+    fs.writeFileSync(path.join(root, 'work.txt'), 'better\n');
+    gitAt(root, 3, 'commit', '-q', '-a', '--amend', '-m', 'work');
+    salvagedRun(root, ran(root, printed(first, git(root, 'rev-parse', '--short', 'HEAD'))));
+    assert.equal(counts(root).salvaged, 1);
+  });
+
+  test('in its own worktree: rebased by itself it is there, squashed into main it is there, removed with its branch it is lost', () => {
+    const run = (between, after) => {
+      const root = repository();
+      const tree = worktree(root);
+      start(tree);
+      change(tree);
+      between?.(root, tree);
+      salvagedRun(root, ran(tree, ''), { meta: { worktreePath: tree } });
+      after?.(root, tree);
+      return counts(root);
+    };
+    const remove = (root, tree) => { git(root, 'worktree', 'remove', '--force', tree); git(root, 'branch', '-D', 'worktree-agent-a1'); };
+    assert.equal(run((root, tree) => { change(root, 'other.txt', 'x\n', 20); gitAt(tree, 3, 'rebase', '-q', git(root, 'rev-parse', 'HEAD')); }).salvaged, 1);
+    assert.equal(run(null, (root, tree) => { git(root, 'merge', '-q', '--squash', 'worktree-agent-a1'); git(root, 'commit', '-q', '-m', 'all'); remove(root, tree); }).salvaged, 1);
+    assert.equal(run(null, remove).lost, 1);
+    assert.deepEqual(run(remove), UNKNOWN, 'removed before the stop was recorded: its log is gone with it');
+  });
+
+  test('what another agent commits in its own worktree at the same moment does not make this one unknown', () => {
+    const root = repository();
+    const [tree, other] = [worktree(root), worktree(root, 'b2')];
+    start(tree);
+    change(tree);
+    change(other, 'theirs.txt');
+    salvagedRun(root, ran(tree, ''), { meta: { worktreePath: tree } });
+    assert.equal(counts(root).salvaged, 1);
+  });
+
+  test('a case that is not known is said and left out of both percentages', () => {
+    const root = repository();
+    salvagedRun(root, commit(root, { quiet: true }));
+    const { stdout } = cli(root, 'report');
+    assert.match(stdout, /durable output {2}0 of 0; 1 not known and left out/);
+    assert.match(stdout, /salvage {9}0 of 0; 1 not known and left out/);
+  });
+
   test('is looked for on the blackboard, and an agent that finished with nothing on disk is said, not counted', () => {
     const root = repository();
     const write = uses('mcp__plugin_emberdoor-core_emberdoor__blackboard_write', { wave: 'w7', agent: 'scout-one', schema: 'handoff.v2', data: { status: 'partial' } });
@@ -166,7 +301,7 @@ describe('salvaged work', () => {
     const none = repository();
     salvagedRun(none, uses('Read'));
     assert.deepEqual([report(none).salvaged, report(none).nothingLeft], [0, 1]);
-    assert.match(cli(none, 'report').stdout, /finished after the stop and left nothing on disk/);
+    assert.match(cli(none, 'report').stdout, /finished after the stop and left nothing of its own on disk/);
   });
 
   test('is not counted when nobody finished it', () => {

@@ -32,7 +32,7 @@ const MAX_LINE = 8 * 1024 * 1024;
 export const SLUG = /^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$/;
 const HANDOFF_STATUS = new Set(['complete', 'partial', 'awaiting-reply', 'blocked', 'in-progress']);
 const KEEP_IDS = 8;
-const KEEP_COMMITS = 32;
+export const KEEP_COMMITS = 64;
 
 const isObject = (v) => v !== null && typeof v === 'object' && !Array.isArray(v);
 const blocksOf = (r) => (Array.isArray(r.message?.content) ? r.message.content.filter(isObject) : []);
@@ -83,7 +83,7 @@ export function readSince(file, offset, each, counted = () => {}, most = MAX_TRA
 }
 
 /** Changes when a stored run would be missing something: it is then read again from the start. */
-export const RUN_FORMAT = 3;
+export const RUN_FORMAT = 4;
 export const newRun = () => ({
   format: RUN_FORMAT, offset: 0, turns: 0, ids: [], end: 'none', artifactWritten: false, wave: null, handoff: null,
   contextTokens: 0, handoffTokens: 0, handoffs: 0, starts: 0, pending: {},
