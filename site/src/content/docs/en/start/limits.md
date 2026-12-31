@@ -288,6 +288,23 @@ does not understand them.
 - Reads of a variable are matched text, so its two mismatch lists are a place to look, not a proof.
 - Public interfaces are not measured, and commands are read from `package.json` only.
 
+## What `emberdoor platform` does not do
+
+It fetches nothing and runs no file of the project: the changelog is a file you save, and an installed
+version is asked only of a short list of programs. It reads versions written as numbers under a
+Markdown heading. `places` looks only at lines that name the platform. A class given to an entry is the judgement of a model or a person; the check confirms
+that each entry has one, is quoted as written and is backed, not that the class is right.
+
+## What the document converter does not do
+
+The `docs-site` skill converts a document to Markdown only when every construct in it is in the
+[published list](https://github.com/fedcal/emberdoor/blob/main/plugins/emberdoor-research/skills/docs-site/references/constructs.md).
+Anything else leaves the whole document as it is. HTML leaves most real pages that way: a `<title>`
+element or an attribute on `<meta>` is enough. The preview masks a value only when a key containing
+`password`, `passwd`, `pwd`, `passphrase`, `secret`, `token` or `api_key` is followed by `:`, `=`,
+`:=`, `==` or `=>`, or when it follows `Bearer`. An unquoted value is masked up to the first space.
+A secret written any other way, in a sentence or a table for example, is printed.
+
 ## What provenance does not show
 
 A signature, an attestation or a chained record can show where a file or a record came from, and that

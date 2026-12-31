@@ -304,6 +304,25 @@ comprende.
   guardare, non sono una prova.
 - Le interfacce pubbliche non sono misurate, e i comandi sono letti solo da `package.json`.
 
+## Che cosa `emberdoor platform` non fa
+
+Non scarica nulla e non esegue file del progetto: il changelog è un file che salvi tu, e la versione
+installata viene chiesta solo a un breve elenco di programmi. Legge versioni scritte come numeri sotto
+un titolo Markdown. `places` guarda solo le righe che nominano la piattaforma. La classe data a una voce è il giudizio di un modello o di una persona; il controllo
+conferma che ogni voce ne abbia una, sia citata com'è scritta e sia sostenuta, non che la classe sia
+giusta.
+
+## Che cosa il convertitore di documenti non fa
+
+La skill `docs-site` converte un documento in Markdown solo quando ogni suo costrutto è
+nell'[elenco pubblicato](https://github.com/fedcal/emberdoor/blob/main/plugins/emberdoor-research/skills/docs-site/references/constructs.md).
+Qualsiasi altra cosa lascia l'intero documento com'è. Con HTML succede alla maggior parte delle pagine
+reali: basta un elemento `<title>` o un attributo su `<meta>`. L'anteprima maschera un valore solo
+quando una chiave che contiene `password`, `passwd`, `pwd`, `passphrase`, `secret`, `token` o `api_key`
+è seguita da `:`, `=`, `:=`, `==` o `=>`, oppure quando segue `Bearer`. Un valore senza virgolette è
+mascherato fino al primo spazio. Un segreto scritto in altro modo, per esempio in una frase o in una
+tabella, viene stampato.
+
 ## Che cosa la provenienza non dimostra
 
 Una firma, un'attestazione o un registro concatenato possono mostrare da dove viene un file o una

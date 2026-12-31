@@ -41,7 +41,7 @@ Each plugin is a department with its own agents and skills; all share the kernel
 - Anyone who needs Cursor, Codex, Gemini CLI or Copilot. Emberdoor targets Claude Code only.
 - Anyone who needs a sandbox or a certified control. Hooks are a seatbelt: use a container or a VM.
 - Anyone who needs more than one maintainer behind a tool. Emberdoor has one.
-- Anyone who wants proof that sessions produce better work. The outcome evaluation is designed and has not been run.
+- Anyone who wants proof that the work of a session improves with it. The outcome evaluation is designed and has not been run.
 
 Emberdoor also does not turn the text of your `CLAUDE.md` into rules: it enforces its own gates, listed next.
 

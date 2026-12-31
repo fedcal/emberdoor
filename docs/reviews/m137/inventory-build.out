@@ -1,0 +1,15 @@
+# emberdoor inventory build, this repository, 2026-12-31, tree of d571060d3
+# git ls-files --cached --others --exclude-standard | wc -l: 3012; ignored environment files: 0
+3012 files: 2912 scanned, 100 skipped (list from git).
+  skipped 100: is a picture, sound, video, font or archive; its contents are out of scope
+  not for the reading list 3: the secret scanner found something in it
+  not for the reading list 1: is not text
+3 ignored paths, one line for a whole folder.
+Classes: document 935, source 909, test 653, data 382, licence 42, other 41, build 13, issue-template 12, decision-record 11, ci 9, changelog 4, agent-instructions 1.
+6 modules, 2 entry points. See: emberdoor inventory show modules
+100 environment variables, names only: 49 read and not declared, 26 declared and not read (both may be incomplete). See: emberdoor inventory show env
+935 documents listed. Existing documents are listed and not converted.
+Not measured: public interfaces of shell: no extractor.
+Written to .foundry/inventory/inventory.json, which git does not track.
+Reading list: not made: no budget is set. 2908 files can be read, about 6838051 tokens (estimated).
+  Set "inventory": { "readingBudget": <tokens> } in config.json, or run emberdoor inventory build --budget <tokens>.

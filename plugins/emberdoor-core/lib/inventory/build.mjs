@@ -21,10 +21,11 @@ import { envReads, composeReads, workflowReads, shellCandidates } from './env-re
 import { isReadManifest, readManifest, findModules } from './modules.mjs';
 import { readingList } from './reading-list.mjs';
 import { isMedia } from './media.mjs';
+import { hasExtractor, interfacesOf } from './interfaces.mjs';
 import { isAsRecorded, isLinkMode, linkBytes, recordTime, sameAsBlobs, isResized } from './git-state.mjs';
 
 export { classOf, loadRules };
-export const FORMAT = 4;
+export const FORMAT = 5;
 export const DEFAULT_MAX_FILE_BYTES = 4_000_000;
 const DEADLINE_MS = 300_000;
 /** How many bytes wait in memory to be laid beside git's. */
@@ -205,7 +206,7 @@ export function scanEntries(root, { maxFileBytes = DEFAULT_MAX_FILE_BYTES } = {}
     const text = decode(got.buffer);
     const { fact, manifest, leftOut } = look({ path: file.path, cls, language, text, tracked: file.git !== undefined }, rules);
     if (manifest) manifests.set(file.path, manifest);
-    if (fact.env.cut || manifest?.cut) failures.push({ path: file.path, reason: CUT });
+    if (fact.env.cut || fact.interfaces.cut || manifest?.cut) failures.push({ path: file.path, reason: CUT });
     entries.push({
       ...base, state: 'scanned', ...(cls === 'build' ? { manifest: true } : {}), ...(fact.partly ? { partlyUnderstood: true } : {}),
       ...(leftOut ? { leftOut } : { tokens: estimateTokens(text) }),
@@ -239,10 +240,13 @@ function look({ path: rel, cls, language, text, tracked }, rules) {
   const binary = text.includes('\0');
   const env = environmentOf(rel, text, { cls, language, rules });
   const partly = env.malformed.length > 0 || env.unread.length > 0 || (binary && language !== null);
+  const leftOut = cls === 'environment' ? 'environment' : !tracked ? 'untracked' : binary ? 'binary' : hasCredential(text) ? 'credential' : null;
+  // A test or an example exports to nobody, and a file with a credential gives no name at all.
+  const interfaces = cls === 'source' && !binary && leftOut !== 'credential' ? interfacesOf(text, language) : { names: [], cut: false };
   return {
-    fact: { path: rel, language, env, partly },
+    fact: { path: rel, language, env, partly, interfaces },
     manifest: isReadManifest(rel) && !binary ? readManifest(rel, text) : null,
-    leftOut: cls === 'environment' ? 'environment' : !tracked ? 'untracked' : binary ? 'binary' : hasCredential(text) ? 'credential' : null,
+    leftOut,
   };
 }
 
@@ -270,8 +274,9 @@ export function buildInventory(root, { budget = null, maxFileBytes, stacksIn }) 
     format: FORMAT, rules: rules.version, complete: failures.length === 0, basis, maxFileBytes: maxFileBytes ?? DEFAULT_MAX_FILE_BYTES,
     notMeasured: [
       ...(basis === 'git' ? [] : ['what git ignores, tracks or does not track', 'whether the inventory is still fresh: that takes the ids of git']),
-      `public interfaces of ${Object.keys(languages).join(', ') || 'any language'}: no extractor yet`,
+      ...Object.keys(languages).filter((l) => !hasExtractor(l)).map((l) => `public interfaces of ${l}: no extractor`),
     ],
+    interfaces: facts.flatMap((f) => f.interfaces.names.map((n) => ({ path: f.path, line: n.line, name: n.name, language: f.language, basis: 'matched' }))),
     counts: { entries: entries.length, scanned: scanned.length, skipped: entries.length - scanned.length, skippedBy: count(entries.filter((e) => e.state === 'skipped'), 'reason'), classes: count(entries, 'class'), languages, leftOut: count(entries.filter((e) => e.leftOut), 'leftOut'), partlyUnderstood: entries.filter((e) => e.partlyUnderstood).length },
     failures, ignored, modules, manifestProblems: problems,
     environment: joinVariables(facts, gapsOf(entries, failures)),

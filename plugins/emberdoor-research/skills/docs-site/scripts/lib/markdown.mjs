@@ -112,3 +112,29 @@ export function anchorsOf(blocks) {
   for (const m of blocks.matchAll(/<[a-z][^>]*?\s(?:id|name)=["']([^"']+)["']/gi)) anchors.add(normaliseAnchor(m[1]));
   return anchors;
 }
+
+const ITEM = /^\s*(?:[-*+]|\d+[.)])\s+(.*)$/;
+
+/**
+ * The text in order, one entry for each heading, list item, paragraph and line of code:
+ * `{ line, kind: 'heading'|'item'|'text'|'code', text, level }`. For a check that reads steps.
+ */
+export function blocksOf(source) {
+  const out = [];
+  let fence = null;
+  let open = null;
+  const add = (line, kind, words, level = 0) => { open = { line, kind, text: words.trim(), level }; out.push(open); };
+  const text = source.replace(/^\uFEFF/, '').replace(/^---\r?\n[\s\S]*?\r?\n---(?=\r?\n|$)|<!--[\s\S]*?-->/g, blank);
+  text.split(/\r?\n/).forEach((line, i) => {
+    const mark = /^\s*(`{3,}|~{3,})/.exec(line)?.[1];
+    if (mark && (!fence || mark.startsWith(fence))) { fence = fence ? null : mark; open = null; return; }
+    if (fence) { if (line.trim() && !/^\s*#/.test(line)) add(i + 1, 'code', line); open = null; return; }
+    const heading = /^ {0,3}(#{1,6})\s+(.*)$/.exec(line);
+    const item = ITEM.exec(line);
+    if (!line.trim()) open = null;
+    else if (heading) { add(i + 1, 'heading', heading[2], heading[1].length); open = null; } else if (item) add(i + 1, 'item', item[1]);
+    else if (open) open.text += ` ${line.trim()}`;
+    else add(i + 1, 'text', line);
+  });
+  return out;
+}
