@@ -9,6 +9,8 @@ import { createReport, defect, isDay, parseArgs, print, program, readConfig, tod
 
 export const isText = (v) => typeof v === 'string' && v.trim() !== '';
 export const isNumber = (v) => typeof v === 'number' && Number.isFinite(v);
+/** A text that states something: "none" or "TBD" in a basis or a way to delete states that there is none. */
+export const isStated = (v) => isText(v) && !/^\s*(none|no|n\/?a|not available|nessun[oa]?|no path|tbd|todo|-|\?)\s*\.?\s*$/i.test(v);
 export const isObject = (v) => v !== null && typeof v === 'object' && !Array.isArray(v);
 
 /**

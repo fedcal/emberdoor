@@ -9,7 +9,7 @@
 // a `channel:` line in their front matter is the channel of use. It interprets no licence.
 import fs from 'node:fs';
 import path from 'node:path';
-import { check, isText } from '../lib/inputs.mjs';
+import { check, isDay, isText } from '../lib/inputs.mjs';
 import { stateBase } from '../lib/state-folders.mjs';
 
 const SOCIAL = ['linkedin', 'x', 'twitter', 'instagram', 'facebook', 'threads', 'tiktok', 'youtube', 'mastodon', 'bluesky', 'reddit', 'pinterest'];
@@ -56,7 +56,8 @@ check(import.meta.url, {
     if (!isText(file)) continue;
     const row = rights.get(file);
     if (!row) { found(at, `${file} has no row in the asset rights register`); continue; }
-    if (row.expires && row.expires < on) found(at, `the right to ${file} ended on ${row.expires}`);
+    if (row.expires && !isDay(row.expires)) missing(at, `${file}: the expiry "${row.expires}" is not a day written YYYY-MM-DD`);
+    else if (row.expires && row.expires < on) found(at, `the right to ${file} ended on ${row.expires}`);
     if (channel && !permits(row, channel.toLowerCase())) found(at, `${file} is not permitted on ${channel}`);
   }
 });

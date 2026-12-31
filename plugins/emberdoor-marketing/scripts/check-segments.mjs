@@ -5,7 +5,7 @@
 //
 // { "segments": [ { "id", "rule", "size", "sizeSource", "sizeOn", "grade": "A".."E", "synthetic",
 // "mailing", "consentBasis" } ] }. markets.eu is read from .emberdoor/compliance/profile.json.
-import { check, isDay, isNumber, isText, profileFact } from '../lib/inputs.mjs';
+import { check, isDay, isNumber, isStated, isText, profileFact } from '../lib/inputs.mjs';
 
 check(import.meta.url, {
   title: 'audience segments',
@@ -27,6 +27,6 @@ check(import.meta.url, {
     if (typeof s?.mailing !== 'boolean') { missing(at, 'say "mailing" as true or false'); continue; }
     if (!s.mailing) continue;
     if (eu === 'unknown') missing(at, 'is mailed, and the profile does not say whether markets.eu applies');
-    else if (eu && !isText(s.consentBasis)) found(at, 'is mailed in the EU and records no consent basis');
+    else if (eu && !isStated(s.consentBasis)) found(at, 'is mailed in the EU and records no consent basis');
   }
 });

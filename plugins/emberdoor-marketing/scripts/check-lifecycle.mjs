@@ -7,7 +7,7 @@
 // "frequencyCap", "stop", "owner" } ] }. markets.eu is read from the compliance profile.
 import fs from 'node:fs';
 import path from 'node:path';
-import { check, isText, profileFact } from '../lib/inputs.mjs';
+import { check, isStated, isText, profileFact } from '../lib/inputs.mjs';
 
 check(import.meta.url, {
   title: 'lifecycle messages',
@@ -26,7 +26,7 @@ check(import.meta.url, {
     for (const k of ['trigger', 'segment', 'frequencyCap']) if (!isText(String(m?.[k] ?? ''))) found(at, `has no ${k}`);
     if (!isText(m?.stop)) found(at, 'has no stop mechanism');
     if (!isText(m?.owner)) found(at, 'has no owner');
-    if (eu === true && !isText(m?.consentBasis)) found(at, 'markets.eu applies and no consent basis is recorded');
+    if (eu === true && !isStated(m?.consentBasis)) found(at, 'markets.eu applies and no consent basis is recorded');
     if (!exists(m?.template)) found(at, 'the template file does not exist');
     if (!exists(m?.claimLedger)) found(at, 'the template has no claim ledger');
   }
