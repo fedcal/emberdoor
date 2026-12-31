@@ -47,7 +47,7 @@ const KEYS = ruleKeys();
 const TYPE = {
   indexTokenBudget: 'number', handoffSummaryTokenBudget: 'number', enforcement: 'string', protectedPaths: 'string[]', secretPaths: 'string[]',
   readBeforeWrite: 'boolean', defaultBranchCommit: 'string', hookTiming: 'boolean', hookStdin: 'object', secretScan: 'boolean', securityLevels: 'object', verifyOnStop: 'boolean', memoryRetrieval: 'object',
-  tokenBudgets: 'object', scale: 'string', lateral: 'object', lateralStrike: 'string', connectors: 'object', runtime: 'object', diagnose: 'object', learning: 'object', overheadBudget: 'object', verify: 'object', tdd: 'object',
+  tokenBudgets: 'object', scale: 'string', lateral: 'object', lateralStrike: 'string', connectors: 'object', runtime: 'object', diagnose: 'object', learning: 'object', overheadBudget: 'object', verify: 'object', tdd: 'object', disciplines: 'object',
   stacks: 'object',
 };
 for (const k of KEYS) if (!TYPE[k]) throw new Error(`gen-configuration: add a type for new config key "${k}"`);
@@ -63,6 +63,7 @@ const READERS = {
   defaultBranchCommit: { files: ['hooks/guard-bash.mjs'], en: 'guard-bash hook ([git-commit-default-branch](/en/reference/gates/git-commit-default-branch/) gate)', it: 'hook guard-bash (gate [git-commit-default-branch](/it/reference/gates/git-commit-default-branch/))' },
   verifyOnStop: { files: ['hooks/stop-verify.mjs', 'hooks/receipt-relay.mjs'], en: 'stop-verify and receipt-relay hooks', it: 'hook stop-verify e receipt-relay' },
   verify: { files: ['hooks/stop-verify.mjs', 'hooks/receipt-relay.mjs', 'lib/receipt-build.mjs', 'lib/stacks.mjs'], en: 'stop-verify hook (`verify.gate`, `verify.claims`, `verify.unrecognised`, `verify.refuse`, `verify.warnings`, `verify.subagents`) and receipt-relay hook; `emberdoor doctor` (`verify.profiles`, the `verify profile` line); `lib/stacks.mjs` (`verify.stacks`)', it: 'hook stop-verify (`verify.gate`, `verify.claims`, `verify.unrecognised`, `verify.refuse`, `verify.warnings`, `verify.subagents`) e hook receipt-relay; `emberdoor doctor` (`verify.profiles`, la riga `verify profile`); `lib/stacks.mjs` (`verify.stacks`)' },
+  disciplines: { files: ['hooks/guard-write.mjs'], en: 'guard-write hook, through `lib/disciplines.mjs` ([below](#disciplines); it warns and never blocks)', it: 'hook guard-write, tramite `lib/disciplines.mjs` ([sotto](#disciplines); avvisa e non blocca mai)' },
   tdd: { files: ['lib/receipt-build.mjs'], en: 'stop-verify hook, through `lib/receipt-build.mjs` (`tdd.level`, `tdd.failFirst`; recorded in the receipt; never blocks)', it: 'hook stop-verify, tramite `lib/receipt-build.mjs` (`tdd.level`, `tdd.failFirst`; registrato nella ricevuta; non blocca mai)' },
   hookTiming: { files: ['lib/emberdoor.mjs'], en: 'every hook (hook_timing event, lib/emberdoor.mjs)', it: 'ogni hook (evento hook_timing, lib/emberdoor.mjs)' },
   hookStdin: { files: ['lib/emberdoor.mjs'], en: 'every hook, before it reads its input ([hookStdin](#hookstdin)); `emberdoor doctor`', it: 'ogni hook, prima di leggere il suo input ([hookStdin](#hookstdin)); `emberdoor doctor`' },
@@ -115,6 +116,7 @@ const ALLOWED = {
   runtime: () => expectedOf('runtime'),
   verify: () => expectedOf('verify'),
   tdd: () => expectedOf('tdd'),
+  disciplines: () => expectedOf('disciplines'),
   stacks: () => expectedOf('stacks'),
   diagnose: () => expectedOf('diagnose'),
 };

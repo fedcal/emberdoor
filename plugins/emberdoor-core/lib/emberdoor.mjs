@@ -6,6 +6,7 @@
  * JSON Schema (2020-12 subset) validator, and token accounting.
  */
 
+import { DISCIPLINES_RULE, withDefaults } from './discipline-setting.mjs';
 import fs from 'node:fs';
 import { endHook, hookEnded, settleHook, writeAll } from './hook-end.mjs';
 import { validateTokenBudgets } from './token-budgets.mjs';
@@ -263,6 +264,7 @@ function configDefaults() {
     verify: { gate: 'receipt', profiles: {}, stacks: [], claims: {}, unrecognised: 'claim', refuse: 'phrases', warnings: false, subagents: true },
     // M94: test-order evidence. It warns and never blocks (maintainer decision, 2026-12-08).
     tdd: { level: 'warn', failFirst: true },
+    disciplines: withDefaults(),
     // M100: write a `hook_timing` event (duration only, no command, no path) per hook run.
     hookTiming: true,
   };
@@ -378,6 +380,8 @@ const CONFIG_RULES = {
     check: validTdd,
     expected: 'an object { "level": "off"|"warn", "failFirst": true|false } ("gate" is not accepted: test-order evidence warns, it never blocks)',
   },
+  // M93: habits that warn before a write (lib/discipline-setting.mjs).
+  disciplines: DISCIPLINES_RULE,
   // M104: the stack packs this project chose. Absent means none: a pack that matches is proposed, never run.
   stacks: {
     check: (v) => isPlainObject(v) && Object.keys(v).every((k) => k === 'packs') && Array.isArray(v.packs)
@@ -453,6 +457,7 @@ export function readConfig(root, { pluginIssues = null, file = paths(root).confi
   // A partial object keeps the defaults of the sub-keys it does not name.
   merged.verify = { ...defaults.verify, ...merged.verify };
   merged.tdd = { ...defaults.tdd, ...merged.tdd };
+  merged.disciplines = withDefaults(merged.disciplines);
   merged.memoryRetrieval = { ...defaults.memoryRetrieval, ...(checked.set.memoryRetrieval || {}) };
   issues.push(...checked.issues);
   return { config: merged, issues, set: checked.set, locks: raw[LOCKS_KEY] };

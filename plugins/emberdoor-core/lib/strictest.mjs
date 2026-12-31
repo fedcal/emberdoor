@@ -9,6 +9,7 @@
  * this table does not. Each entry is associative: merging a level first and the levels after gives
  * the same result as merging everything at once.
  */
+import { strictestDisciplines } from './discipline-setting.mjs';
 import { strictestLevels } from './level-setting.mjs';
 import { lowestStdin } from './stdin-limits.mjs';
 
@@ -128,6 +129,7 @@ export const STRICTEST = Object.freeze({
   defaultBranchCommit: highest('defaultBranchCommit', ['off', 'ask', 'deny']),
   verify,
   tdd: (cfgs) => ({ level: cfgs.some((c) => c.tdd?.level !== 'off') ? 'warn' : 'off', failFirst: cfgs.some((c) => c.tdd?.failFirst !== false) }),
+  disciplines: strictestDisciplines,
   memoryRetrieval,
   tokenBudgets,
   overheadBudget,

@@ -48,6 +48,7 @@ writes them. Edit the file in your editor or in a reviewed commit.
 | `runtime` | `object` | `{"unsupported":"warn"}` | an object of the form { "unsupported": "warn" } or { "unsupported": "block" } | session-start hook (the preflight message); guard-bash, guard-write and connector-gate hooks (the block); `emberdoor doctor` |
 | `verify` | `object` | `{"gate":"receipt","profiles":{},"stacks":[],"claims":{},"unrecognised":"claim","refuse":"phrases","warnings":false,"subagents":true}` | an object { "gate": "receipt"|"phrase", "stacks": [{ "id": "<id>", "markers": ["<file>"], "profile": { "<kind>": "<command>" }, "recognise": { "<kind>": ["<command>"] } }], "profiles": { "test"|"build"|"lint"|"typecheck": ["<command>", ...] }, "claims": { "test"|"build"|"lint"|"typecheck"|"done": ["test"|"build"|"lint"|"typecheck", ...] }, "unrecognised": "claim"|"silent", "refuse": "phrases"|"claims", "warnings": true|false, "subagents": true|false } | stop-verify hook (`verify.gate`, `verify.claims`, `verify.unrecognised`, `verify.refuse`, `verify.warnings`, `verify.subagents`) and receipt-relay hook; `emberdoor doctor` (`verify.profiles`, the `verify profile` line); `lib/stacks.mjs` (`verify.stacks`) |
 | `tdd` | `object` | `{"level":"warn","failFirst":true}` | an object { "level": "off"|"warn", "failFirst": true|false } ("gate" is not accepted: test-order evidence warns, it never blocks) | stop-verify hook, through `lib/receipt-build.mjs` (`tdd.level`, `tdd.failFirst`; recorded in the receipt; never blocks) |
+| `disciplines` | `object` | `{"design":"warn","debug":"warn","failedFixes":3,"smallChange":{"files":2,"lines":60}}` | an object { "design": "off"|"warn", "debug": "off"|"warn", "failedFixes": 1 to 1000, "smallChange": { "files": n, "lines": n } } ("gate" is not accepted: a discipline advises, it never blocks; the order of tests is set by `tdd.level`) | guard-write hook, through `lib/disciplines.mjs` ([below](#disciplines); it warns and never blocks) |
 | `stacks` | `object` | unset (no pack runs by itself) | an object of the form { "packs": ["<pack id>", ...] } | `emberdoor stacks check` without a name: `stacks.packs`, the packs to run. With two state folders, only a pack that both name |
 <!-- /gen:keys -->
 
@@ -61,6 +62,23 @@ always-loaded memory index. Neither is a model context limit. See [Token account
 | `"gate"` (default) | Every blocking hook acts: `guard-bash` denies, `guard-write` denies or asks, `connector-gate` asks, `subagent-firewall` blocks, `stop-verify` blocks a short list of phrases, and more with `verify.refuse`. |
 | `"warn"` | Only `guard-bash` changes: a rule that would deny the command asks instead. A command that a skill injects while loading cannot be asked, so it is still denied. `guard-write` secret detection still denies and its path gates still ask. |
 | `"off"` | Every blocking hook returns no opinion. `emberdoor uninstall --apply` requires this (see the [CLI](/en/reference/cli/#emberdoor-uninstall-and-emberdoor-repair)). |
+
+### `disciplines`
+
+Working habits that Emberdoor mentions to the agent before a Write or an Edit of a source file. They **never block**:
+the write goes on, and each is said once in a session. `"gate"` is refused with a message.
+
+| Key | Default | What it does |
+|---|---|---|
+| `disciplines.design` | `"warn"` | Warns when the session changes source and no approved `design.v1` record covers it. An approval stops counting when the design changes, and one that names a branch counts on that branch only. |
+| `disciplines.debug` | `"warn"` | Warns before one more fix after `failedFixes` in a row that left the same tests failing, and asks for a `debug.v1` record with a hypothesis. |
+| `disciplines.failedFixes` | `3` | How many failed fixes come before that warning. |
+| `disciplines.smallChange.files` | `2` | The size a session may change at the `solo` scale with no design: this many source files, and no more lines than the next key says. At any other scale there is no such exemption. Both numbers are a starting point, not a measured value. |
+| `disciplines.smallChange.lines` | `60` | The lines of source that go with it. |
+
+The order of tests has its own key, `tdd.level`. `emberdoor doctor` prints every discipline with its level, its key and
+the layer it came from. What it misses: a file written by a shell command, a failed fix of an earlier turn that no
+`debug.v1` records, and whether a person really gave the approval, because the record says only what its writer put.
 
 ### `memoryRetrieval`
 
@@ -442,6 +460,7 @@ one of these messages per mistake. The probe value is what the generator wrote t
 | `runtime` has the wrong type (probe value: `null`) | `config.json: "runtime" must be an object of the form { "unsupported": "warn" } or { "unsupported": "block" }, got null — using the built-in default instead` |
 | `verify` has the wrong type (probe value: `null`) | `config.json: "verify" must be an object { "gate": "receipt"|"phrase", "stacks": [{ "id": "<id>", "markers": ["<file>"], "profile": { "<kind>": "<command>" }, "recognise": { "<kind>": ["<command>"] } }], "profiles": { "test"|"build"|"lint"|"typecheck": ["<command>", ...] }, "claims": { "test"|"build"|"lint"|"typecheck"|"done": ["test"|"build"|"lint"|"typecheck", ...] }, "unrecognised": "claim"|"silent", "refuse": "phrases"|"claims", "warnings": true|false, "subagents": true|false }, got null — using the built-in default instead` |
 | `tdd` has the wrong type (probe value: `null`) | `config.json: "tdd" must be an object { "level": "off"|"warn", "failFirst": true|false } ("gate" is not accepted: test-order evidence warns, it never blocks), got null — using the built-in default instead` |
+| `disciplines` has the wrong type (probe value: `null`) | `config.json: "disciplines" must be an object { "design": "off"|"warn", "debug": "off"|"warn", "failedFixes": 1 to 1000, "smallChange": { "files": n, "lines": n } } ("gate" is not accepted: a discipline advises, it never blocks; the order of tests is set by `tdd.level`), got null — using the built-in default instead` |
 | `stacks` has the wrong type (probe value: `null`) | `config.json: "stacks" must be an object of the form { "packs": ["<pack id>", ...] }, got null — using the built-in default instead` |
 | an unknown key under `memoryRetrieval` | `config.json: unknown setting "memoryRetrieval.maxFact" — Emberdoor reads none of it` |
 | `memoryRetrieval.maxFacts` out of range (probe value: `-1`) | `config.json: "memoryRetrieval.maxFacts" must be a positive number, got -1 — using the built-in default instead` |

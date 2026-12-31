@@ -10,7 +10,7 @@
  *
  * The secret and protected-path rules themselves live in lib/write-rules.mjs, which guard-bash
  * applies to shell writes too (ROADMAP M82): one rule list, two gates. Read-before-write is
- * applied here only.
+ * applied here only. A write that goes on may carry the advice of the disciplines (lib/disciplines.mjs, M93).
  */
 import fs from 'node:fs';
 import path from 'node:path';
@@ -30,6 +30,8 @@ import { levelFor, levelNote } from '../lib/security-levels.mjs';
 import { HOOKS_OFF_WHY, afterTool, settingsHere, switchedOff, textOf } from '../lib/hooks-off.mjs';
 import { UNWATCHED } from '../lib/shell-questions.mjs';
 import { expandHome, hardLinkedSwitchboard, personalLayerHit } from '../lib/config-layers.mjs';
+
+import { disciplineAdvice } from '../lib/disciplines.mjs';
 
 failClosedOnCrash('guard-write');
 const { input, problem, tooLarge } = await readGateInput();
@@ -172,6 +174,14 @@ if (hit && (isAlwaysAsked(hit) || !policyOverride(policy, 'protected-path'))) {
   decide('PreToolUse', 'ask', protectedReason({ ...where, hit }));
 }
 
+const goesOn = async (...said) => {
+  const { design, debug, failedFixes, smallChange: { files, lines } } = cfg.disciplines;
+  const set = { design, debug, failedFixes, small: { files, lines } };
+  const all = [...said, ...await disciplineAdvice({ root: stateRoot, set, scale: cfg.scale, input, ti, file: path.resolve(sessionCwd, file), rel })];
+  if (all.length) addContext('PreToolUse', all.join('\n'));
+  noOpinion();
+};
+
 // A level set for the category answers instead of the flag (ADR-0005, R5 and R6).
 const unreadLevel = levelFor(policy, 'read-before-write');
 if ((unreadLevel || cfg.readBeforeWrite !== false) && sessionDirName(input.session_id)) {
@@ -182,7 +192,7 @@ if ((unreadLevel || cfg.readBeforeWrite !== false) && sessionDirName(input.sessi
   if (exists && !isKnownAnywhere(stateRoot, input.session_id, target) && (unreadLevel?.override === false || !policyOverride(policy, 'read-before-write'))) {
     if (unreadLevel?.decision === 'record') {
       recordMetric(root, { kind: 'gate_recorded', gate: 'read-before-write', file: rel });
-      noOpinion();
+      await goesOn();
     }
     if (unreadLevel?.decision === 'deny') {
       recordMetric(root, { kind: 'gate_blocked', gate: 'read-before-write', file: rel });
@@ -196,7 +206,7 @@ if ((unreadLevel || cfg.readBeforeWrite !== false) && sessionDirName(input.sessi
     const namesItsText = (e) => typeof e?.old_string === 'string' && e.old_string !== '' && (e.replace_all === undefined || e.replace_all === false);
     if (tool === 'Edit' && (editEntries ?? [ti]).every(namesItsText)) {
       recordMetric(root, { kind: 'gate_warned', gate: 'read-before-write', file: rel });
-      addContext('PreToolUse', `Emberdoor gate \`read-before-write\`: \`${rel}\` was not read in this session. This Edit replaces only the exact text it names, so it proceeds; read the file first if you are unsure of its content.`);
+      await goesOn(`Emberdoor gate \`read-before-write\`: \`${rel}\` was not read in this session. This Edit replaces only the exact text it names, so it proceeds; read the file first if you are unsure of its content.`);
     }
     recordMetric(root, { kind: 'gate_escalated', gate: 'read-before-write', file: rel });
     // A linked ledger folder is never written, so reading the file would not help: say so.
@@ -206,4 +216,4 @@ if ((unreadLevel || cfg.readBeforeWrite !== false) && sessionDirName(input.sessi
       `Read the file first, or confirm the overwrite. To switch this check off for a while, add an expiring override for the gate \`read-before-write\` in ${stateName(root)}/overrides.json.${refused ? `\nEmberdoor cannot record what this session reads: ${refused}` : ''}`);
   }
 }
-noOpinion();
+await goesOn();

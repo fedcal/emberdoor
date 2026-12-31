@@ -96,7 +96,13 @@
         "readBeforeWrite",
         "runtime.unsupported",
         "securityLevels.fileWrites",
-        "securityLevels.secrets"
+        "securityLevels.secrets",
+        "disciplines.design",
+        "disciplines.debug",
+        "disciplines.failedFixes",
+        "disciplines.smallChange.files",
+        "disciplines.smallChange.lines",
+        "scale"
       ],
       "failure": {
         "crash": "deny",
