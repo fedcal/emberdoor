@@ -1,0 +1,8 @@
+seccomp.json is Docker's default seccomp profile, changed. It is used by run.sh only and is not part of the app.
+
+Source:  https://github.com/moby/profiles, seccomp/default.json, main at 8c7b0d245fcc96dcb12ded02e1c2a976933cda90
+         (compared on 2026-12-31)
+Licence: Apache License 2.0, https://github.com/moby/profiles/blob/8c7b0d245fcc96dcb12ded02e1c2a976933cda90/LICENSE
+
+Changes: chroot, clone, clone3, mount, pivot_root, sethostname, setns, umount, umount2 and unshare are allowed to any
+program in the container, and the rules that allowed some of them only with a capability, or refused clone3, are gone.
