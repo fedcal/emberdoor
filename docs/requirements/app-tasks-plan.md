@@ -6,15 +6,15 @@ signatures in [the interfaces](app-tasks-interfaces.md). The screens (E-01 to E-
 
 ## 1. Apart from the preview
 
-The first preview of the app (milestone M175) does not change and holds nothing of this. Three separations, each with its proof:
+The first preview of the app (milestone M175) holds nothing of this that a person can reach, and no file of it. Three separations, each with its proof:
 
 | Separation | How | Proof |
 |---|---|---|
-| **Preview** | everything below goes to the branch `work/app-tasks`, taken from `main`, also what is in a plugin. Nothing of it is merged into `main` before the preview is published. `main` is merged *into* the branch often | on the tag of the preview: `git ls-tree -r --name-only <tag> desktop/src` has no line with `/tasks/`, `/engine/` or a part named in section 5 |
+| **Preview** | the preview is cut from `wave/app`, where the task work is joined, **with the two switches below off** as they are committed. It was to be kept apart on `work/app-tasks`; decided on 2026-12-31 instead: the repairs the preview needs are made on `wave/app` and would have to be carried to another branch one by one, while a switch is read when the app is built and leaves the files out of the package | on the file that is offered: the list of its archive holds no file of a part named in section 5 and nothing of `tasks/` or `engine/` (`leftOut` in `desktop/scripts/package.mjs` names what was left out; `npm run test:switches` tries both positions) |
 | **Task pages**, after the preview | the switch `tasks` in `desktop/src/data/switches.json`, off when committed, read when the app is *built*. A packaged app takes no argument or variable that changes it | with it off: no page, command, news or text of these parts, and none of their files in the package (slice F1) |
 | **Engine** | a second switch, `engine`, which needs the first | the same check, and the release check refuses a tag with it on until a file in the repository names Anthropic's answer (slice F1) |
 
-`main` can take the branch with both switches off once the preview is out. Turning `tasks` on is a release decision, after the trial X1.
+`main` takes the branch with both switches off. Turning `tasks` on is a release decision, after the trial X1.
 
 ## 2. Who may do what: the three processes
 
