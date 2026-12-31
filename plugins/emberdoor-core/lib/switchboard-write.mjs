@@ -659,7 +659,7 @@ export function writeTargets(seg, state) {
   }
   if (name === 'git') {
     const g = gitParts(args, state);
-    if (g.sub === 'mv' && g.operands.length) add(g.operands[g.operands.length - 1], g.cwd);
+    if (g.sub === 'mv') for (const o of g.operands) add(o, g.cwd); // each source leaves its place, as with mv
     // `clean` deletes the untracked paths it is given: `git clean -fdx .emberdoor` (issue #169).
     const dryRun = g.sub === 'clean' && g.rest.some((a) => a === '--dry-run' || /^-[A-Za-z]*n/.test(a));
     if (['checkout', 'restore', 'rm', 'reset', 'clean'].includes(g.sub) && !dryRun) for (const t of g.operands) add(t, g.cwd);

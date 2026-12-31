@@ -41,6 +41,29 @@ describe('#269 Write and Edit', () => {
     assert.equal(asked(await write('docs/x/.claude/settings.json', OFF)), false);
   });
 
+  test('taking the entry of a plugin away switches it off too: a plugin with no entry at any scope stays off', async () => {
+    const on = '{\n  "enabledPlugins": {\n    "emberdoor-core@emberdoor": true,\n    "a@b": true\n  }\n}\n';
+    put('.claude/settings.json', on);
+    const wrong = await all(['{}', '{"enabledPlugins":{}}', '{"enabledPlugins":{"a@b":true}}', '{"model":"a"}'], (text) => write('.claude/settings.json', text), (said) => !asked(said));
+    assert.deepEqual(wrong, []);
+    assert.ok(asked(await edit('.claude/settings.json', { old_string: '    "emberdoor-core@emberdoor": true,\n', new_string: '' })));
+    assert.ok(asked(await shell("echo '{}' > .claude/settings.json")));
+    const gone = ['rm .claude/settings.json', 'mv .claude/settings.json a.json', 'rm -f .claude/settings*.json', 'truncate -s 0 .claude/settings.json', ': > .claude/settings.json', 'git rm .claude/settings.json', 'git mv .claude/settings.json b.json', 'ln -sf ../a.json .claude/settings.json', 'unlink .claude/settings.json', 'find .claude -name settings.json -delete', 'cd .claude && rm settings.json'];
+    assert.deepEqual((await all(gone, shell, (said) => !asked(said))).map(([c, said]) => [c, said.slice(0, 160)]), []);
+    assert.equal(asked(await write('.claude/settings.json', on.replace('"a@b": true', '"a@b": false'))), false, 'another plugin');
+    assert.equal(asked(await edit('.claude/settings.json', { old_string: ',\n    "a@b": true', new_string: '' })), false);
+    fs.rmSync(at('.claude/settings.json'));
+  });
+
+  test('a file whose text before the change cannot be read: nobody knows what it enabled, so it is asked about', async () => {
+    put('.claude/settings.json', `{"enabledPlugins":{"emberdoor-core@emberdoor":true},"x":"${'a'.repeat(1_000_001)}"}`);
+    assert.ok(asked(await write('.claude/settings.json', '{"model":"a"}')));
+    assert.ok(asked(await edit('.claude/settings.json', { old_string: '"emberdoor-core@emberdoor":true', new_string: '' })));
+    assert.ok(asked(await shell("echo '{}' > .claude/settings.json")));
+    assert.equal(asked(await write('.claude/settings.json', '{"enabledPlugins":{"emberdoor-core@emberdoor":true}}')), false, 'it is on afterwards');
+    fs.rmSync(at('.claude/settings.json'));
+  });
+
   test('a file that is off already is not asked about again', async () => {
     put(FILE, OFF);
     assert.equal(asked(await write(FILE, '{"disableAllHooks": true, "model": "a"}')), false);
@@ -54,6 +77,13 @@ describe('#269 the shell', () => {
       `echo '${PLUGIN}' | tee ${FILE}`, `echo '{}' >> ${FILE}`, `jq '.disableAllHooks=true' ${FILE} > n; mv n ${FILE}`, `echo '${OFF}' > "${HOME}/settings.json"`];
     assert.deepEqual(await all(list, shell, (said) => !asked(said)), []);
     assert.ok(asked(await shell(`Set-Content -Path ${FILE} -Value '${OFF}'`, 'PowerShell')));
+  });
+
+  test('is asked about when the program of Claude Code switches a plugin off or takes it away', async () => {
+    const list = ['claude plugin disable emberdoor-core@emberdoor', 'claude plugin disable emberdoor-core', 'claude plugin uninstall --scope user emberdoor-core@emberdoor', 'claude plugins remove emberdoor-core', 'claude plugin marketplace remove emberdoor', 'claude plugin marketplace rm emberdoor', 'claude plugin disable --all', 'cd docs; claude plugin disable -s project emberdoor-growth@emberdoor'];
+    assert.deepEqual(await all(list, shell, (said) => !asked(said)), []);
+    const fine = ['claude plugin list', 'claude plugin disable other@market', 'claude plugin update emberdoor-core@emberdoor', 'claude plugin enable emberdoor-core@emberdoor', 'claude plugin marketplace update emberdoor', 'echo claude plugin disable emberdoor-core', 'claude plugin uninstall emberdoor-tools@other'];
+    assert.deepEqual(await all(fine, shell, asked), []);
   });
 
   test('is asked about when it replaces, fills or takes away the folder as a whole', async () => {
