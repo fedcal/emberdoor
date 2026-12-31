@@ -98,14 +98,11 @@ function messagesOf({ kind, worker, tool, status, handoff }, i) {
   return kind === 'run-ended' ? [{ leave: true }] : [];
 }
 
-test('the stand-in tells exactly what the adapter tells, and at the desk its worker has delivered', async (t) => {
-  const work = ANALYSIS.flatMap(({ news }, i) => messagesOf(news, i)).map(({ file: _file, ...step }) => step);
+/** A run of the adapter under the port, from its start to its last event. `ready(bench)` is given the bench before the start. */
+async function runWith(t, given, ready = () => {}) {
   const events = [];
-  // As the program of the plugin: it needs a moment, and in that time the worker ends.
-  const hasEnded = () => events.some(({ kind }) => kind === 'worker-ended');
-  let isFirst = true;
-  const readerFor = () => async () => { if (isFirst) { isFirst = false; return []; } await until(hasEnded); return [row(1, { handoff: { run: bench.runId } })]; };
-  const bench = await createBench(t, { work, handoffs: createHandoffs({ readerFor, note: (name) => assert.fail(name) }) });
+  const bench = await createBench(t, given);
+  ready(bench, events);
   const engine = createEngine({
     program: bench.program, clock: { now: Date.now, after: (ms, act) => { const timer = setTimeout(act, ms); return () => clearTimeout(timer); } }, newId: () => bench.runId, print,
     approved: async () => true, resultsNow: async () => 'none', delivered: async () => 'passed', branchNow: async () => 'one', note: () => {},
@@ -113,8 +110,78 @@ test('the stand-in tells exactly what the adapter tells, and at the desk its wor
   engine.subscribe((event) => { if (event.kind !== 'holds-changed') events.push(event); });
   assert.equal((await engine.start({ ...ORDER, team: TEAM, folder: bench.folder })).state, 'started');
   await until(() => events.at(-1)?.kind === 'run-ended');
+  return { events };
+}
+
+test('the stand-in tells exactly what the adapter tells, and at the desk its worker has delivered', async (t) => {
+  const work = ANALYSIS.flatMap(({ news }, i) => messagesOf(news, i)).map(({ file: _file, ...step }) => step);
+  let [bench, heard] = [null, []];
+  // As the program of the plugin: it needs a moment, and in that time the worker ends.
+  const hasEnded = () => heard.some(({ kind }) => kind === 'worker-ended');
+  let isFirst = true;
+  const readerFor = () => async () => { if (isFirst) { isFirst = false; return []; } await until(hasEnded); return [row(1, { handoff: { run: bench.runId } })]; };
+  const { events } = await runWith(t, { work, handoffs: createHandoffs({ readerFor, note: (name) => assert.fail(name) }) }, (...given) => { [bench, heard] = given; });
   const told = events.map(({ v: _v, runId: _runId, taskId: _taskId, seq: _seq, at: _at, ...news }) => news);
   assert.deepEqual(told, ANALYSIS.map(({ news }) => news));
   const { desks } = shownOf(events.reduce(enter, emptyPlaces()));
   assert.deepEqual(desks.map(({ agent, state, document }) => [agent, state, document]), [[ANALYST.agent, 'delivered', nameOf(1)], [ARCHITECT.agent, 'ended', null]]);
+});
+
+/** As `listening`, over a reader that answers what `next()` gives: rows, or an error. The first look is that of the start. */
+async function reading(next) {
+  const workers = createWorkers({ say: () => {} });
+  const watching = createHandoffs({ readerFor: () => next, note: () => {} }).watch({ runId: RUN, order: ORDER, say: () => {}, workerOf: workers.ofCall });
+  await watching.ready;
+  return { watching, hear(...messages) { for (const message of messages) { workers.hear(message); watching.hear(message); } } };
+}
+const WRITTEN = [starts(ANALYST), uses(ANALYST, 'c1'), answered('c1', keptAs(1))];
+
+test('the end says when a document was named and never read, or when the last look failed', async () => {
+  const failed = () => { throw new Error('no answer'); };
+  const cases = {
+    'all was read': [[], async () => [row(1)], WRITTEN, false],
+    'nothing was written': [[], async () => [], [starts(ANALYST)], false],
+    'the reader fails until the end': [[], failed, WRITTEN, true],
+    'the reader fails and no call was heard': [[], failed, [starts(ANALYST)], true],
+    'the answer names a document that is not there': [[], async () => [], WRITTEN, true],
+    'the document that was named is of another run': [[], async () => [row(1, { handoff: { run: 'r-0' } })], WRITTEN, true],
+    'nobody knows what was there before': [null, async () => [row(1)], WRITTEN, true],
+  };
+  for (const [name, [before, then, messages, isUnread]] of Object.entries(cases)) {
+    let isFirst = true;
+    const it = await reading(async () => { if (!isFirst) return then(); isFirst = false; if (before === null) failed(); return before; });
+    it.hear(...messages);
+    await later(5);
+    await it.watching.close(false);
+    assert.equal(it.watching.isUnread(), isUnread, name);
+  }
+});
+
+test('a look that failed once and then answers leaves no doubt', async () => {
+  const answers = [[], new Error('no answer'), [row(1)]];
+  const it = await reading(async () => { const one = answers.shift(); if (one instanceof Error) throw one; return one; });
+  it.hear(...WRITTEN);
+  await later(5);
+  await it.watching.close(false);
+  assert.equal(it.watching.isUnread(), false);
+});
+
+test('a person who stops the run while a document is read, or while a call has no answer, leaves the doubt', async () => {
+  const slow = () => { let isFirst = true; return async () => { if (isFirst) { isFirst = false; return []; } return new Promise(() => {}); }; };
+  for (const [name, messages, isUnread] of [['while it is read', WRITTEN, true], ['a call without an answer', WRITTEN.slice(0, 2), true], ['nothing was written', WRITTEN.slice(0, 1), false]]) {
+    const it = await reading(slow());
+    it.hear(...messages);
+    await it.watching.close(true);
+    assert.equal(it.watching.isUnread(), isUnread, name);
+  }
+});
+
+test('the end of a run whose documents could not be read says it, and its desks do not say that there is none', async (t) => {
+  let isFirst = true;
+  const readerFor = () => async () => { if (isFirst) { isFirst = false; return []; } throw new Error('no answer'); };
+  const work = ANALYSIS.flatMap(({ news }, i) => messagesOf(news, i)).map(({ file: _file, ...step }) => step);
+  const { events } = await runWith(t, { work, handoffs: createHandoffs({ readerFor, note: () => {} }) });
+  assert.deepEqual([events.at(-1).kind, events.at(-1).unread], ['run-ended', true]);
+  const { desks } = shownOf(events.reduce(enter, emptyPlaces()));
+  assert.deepEqual(desks.map(({ state, document, unread }) => [state, document, unread]), [['ended', null, true], ['ended', null, true]]);
 });

@@ -225,7 +225,7 @@ test('the end of the phase is told after the handoffs that were there by then, a
 
 test('a stop that comes when the process is gone and the handoffs are being read waits for nobody', async (t) => {
   let isLast = false;
-  const slow = { watch: () => ({ ready: Promise.resolve(), hear() {}, look: async () => {}, close: (isCut) => { isLast = true; return isCut ? Promise.resolve() : new Promise(() => {}); } }) };
+  const slow = { watch: () => ({ ready: Promise.resolve(), hear() {}, look: async () => {}, close: (isCut) => { isLast = true; return isCut ? Promise.resolve() : new Promise(() => {}); }, isUnread: () => false }) };
   const bench = await createBench(t, { handoffs: slow });
   await bench.start();
   await until(() => isLast);

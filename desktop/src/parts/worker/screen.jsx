@@ -33,10 +33,10 @@ function Now({ desk, inDoubt }) {
 }
 
 /** It has delivered nothing: whether it still can is what differs. */
-function Awaited({ desk: { state, left, unsure } }) {
+function Awaited({ desk: { state, left, unsure, unread } }) {
   const { t } = useInterface();
   const isOver = left || ['ended', 'stopped'].includes(state);
-  return <Section id="worker-will" title={t('worker.will')}><Words>{t(`worker.will.${isOver ? (unsure ? 'unsure' : 'over') : state === 'seated' ? 'nothing' : 'awaits'}`)}</Words></Section>;
+  return <Section id="worker-will" title={t('worker.will')}><Words>{t(`worker.will.${isOver ? (unsure ? 'unsure' : unread ? 'unread' : 'over') : state === 'seated' ? 'nothing' : 'awaits'}`)}</Words></Section>;
 }
 
 function Delivered({ desk, paper }) {

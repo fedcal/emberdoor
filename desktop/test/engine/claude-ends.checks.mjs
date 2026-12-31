@@ -156,7 +156,7 @@ test('its input stays open while an agent works behind the conversation', async 
 });
 
 /** The app always looks for handoffs, and a look takes a moment: the ends are the same with it. */
-const slowly = { watch: () => ({ ready: Promise.resolve(), hear() {}, look: () => later(400), close: async (isCut) => { if (!isCut) await later(400); } }) };
+const slowly = { watch: () => ({ ready: Promise.resolve(), hear() {}, look: () => later(400), close: async (isCut) => { if (!isCut) await later(400); }, isUnread: () => false }) };
 
 for (const [what, more] of [['', {}], [', also while handoffs are read slowly, as in the app', { handoffs: slowly }]]) test(`a stop settles within 9 seconds when both signals are ignored, and nothing that it started is left${what}`, { skip: WINDOWS, timeout: 30_000 }, async (t) => {
   const bench = await createBench(t, { deaf: ['SIGINT', 'SIGTERM'], times: TIMES, ...more, work: [{ child: 'group' }, { child: 'own' }] });

@@ -1053,7 +1053,8 @@ interface EngineLooks {
     "cause": { "enum": ["branch-changed", "program-failed", "cut-short", "not-told", "news-lost", "work-not-over", "no-result", "result-invalid", "blocked", "could-not-check"], "description": "Only with phase-ended, and always when its status is failed or not-known" },
     "question": { "type": "object", "additionalProperties": false, "required": ["id", "about"], "properties": { "id": { "type": "string" }, "about": { "enum": ["permission", "choice"] } } },
     "handoff": { "type": "object", "additionalProperties": false, "required": ["file", "valid"], "properties": { "file": { "type": "string" }, "valid": { "type": "boolean" } } },
-    "ended": { "enum": ["finished", "stopped", "limit", "signed-out", "no-network", "program-ended", "plugins-missing", "mode", "refused", "given-up"], "description": "given-up: a person released the folder, and nobody knows whether the program is gone" }
+    "ended": { "enum": ["finished", "stopped", "limit", "signed-out", "no-network", "program-ended", "plugins-missing", "mode", "refused", "given-up"], "description": "given-up: a person released the folder, and nobody knows whether the program is gone" },
+    "unread": { "const": true, "description": "Only with run-ended, and only when it is so: the app could not read every document that the run has kept, so of no worker is it said that it has none" }
   }
 }
 ```

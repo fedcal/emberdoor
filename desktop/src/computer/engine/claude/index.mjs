@@ -41,7 +41,7 @@ function assemble({ marks, note, limits, questions, handoffs }, { runId, order, 
   const workers = createWorkers({ say });
   const asked = questions?.open({ runId, workerOf: workers.ofCall, say }) ?? null;
   const close = async (isCut) => { await asked?.close(); await over(isCut); await watching?.close(isCut); };
-  const run = createRun({ runId, order, version, say, marks, note, limits, follow: (message) => { workers.hear(message); watching?.hear(message); }, close });
+  const run = createRun({ runId, order, version, say, marks, note, limits, follow: (message) => { workers.hear(message); watching?.hear(message); }, close, isUnread: () => watching?.isUnread() ?? false });
   /** What has to be there before the launch, and the file of the question tool. */
   const prepare = async () => { await watching?.ready; return await asked?.config() ?? null; };
   return { run, close, prepare };

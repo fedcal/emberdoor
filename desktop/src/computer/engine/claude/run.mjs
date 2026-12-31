@@ -91,9 +91,9 @@ function endedBy({ forced, isLast }, said) {
 
 const whyNot = (message, skill, version) => (message === null ? 'failed' : wrongIn(message, skill, version));
 
-function sayEnd({ state, say }, said) {
+function sayEnd({ state, say, isUnread }, said) {
   if (state.forced === 'stopped' && state.isAtWork) say({ kind: 'phase-ended', status: 'stopped' });
-  say({ kind: 'run-ended', ended: endedBy(state, said) });
+  say({ kind: 'run-ended', ended: endedBy(state, said), ...(isUnread() ? { unread: true } : {}) });
 }
 
 /** A stop can also come when the process is gone and the last handoffs are being read: nobody waits for them then. */
@@ -105,9 +105,10 @@ function createClosing(close) {
 /**
  * `follow(message)` is told every line after the work was given, and `close(isCut)` when nothing is left, where
  * `isCut` says that a person waits for the end: they are for what a run
- * has besides its process, such as its workers. `say` is the one of the port.
+ * has besides its process, such as its workers. `isUnread()` is asked after it: whether documents may be there that were
+ * not told. `say` is the one of the port.
  */
-export function createRun({ runId, order, version = null, say, marks, note, follow, close, limits = LIMITS }) {
+export function createRun({ runId, order, version = null, say, marks, note, follow, close, isUnread = () => false, limits = LIMITS }) {
   /** `forced`: why this app ends it. `isLast`: the person wants no phase after this one. */
   const state = { forced: null, isAtWork: false, isLast: false, isOver: false };
   let [process, gone, closing] = [null, null, createClosing(close)];
@@ -124,7 +125,7 @@ export function createRun({ runId, order, version = null, say, marks, note, foll
     hearing.end();
     await closing.close(state.forced === 'stopped').catch(() => note('not-closed'));
     await marks.forget(runId).catch(() => note('mark-not-deleted'));
-    sayEnd({ state, say }, hearing.ended(code));
+    sayEnd({ state, say, isUnread }, hearing.ended(code));
   }
 
   return Object.freeze({

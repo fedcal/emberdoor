@@ -265,6 +265,18 @@ test('a document that nobody is named for is told, and no desk of that run says 
   assert.deepEqual([one(refused).unsure, shownOf(refused).last.valid], [false, false], 'one that is not valid is delivered by nobody');
 });
 
+test('when the app could not read what a run has kept, no desk of that run is said to have no document', () => {
+  for (const status of ['completed', 'failed']) {
+    const tell = run('r-1');
+    const ended = after([tell('worker-started', starts('t-1', DEVELOPER)), tell('worker-ended', { ...who(), status })]);
+    const over = (more) => one(after([tell('run-ended', { ended: 'finished', ...more })], ended));
+    assert.deepEqual([one(ended).unread, over({ unread: true }).unread, over({}).unread], [false, true, false], status);
+    const next = run('r-2', 20);
+    const again = after([tell('run-ended', { ended: 'finished', unread: true }), next('ready'), next('worker-started', starts('t-1', DEVELOPER))], ended);
+    assert.equal(one(again).unread, false, 'a new work begins without the doubt');
+  }
+});
+
 test('a program that is held is there with its phase, and with whether an agent of its run is at work', () => {
   const tell = run('r-1');
   const agents = (places, more) => shownOf(places, [hold(more)]).programs.map((one) => one.agents);

@@ -36,6 +36,9 @@ function createCalls(workerOf) {
       for (const file of filesIn(block)) writers.set(file, [...writers.get(file) ?? [], { call, by }]);
       return true;
     },
+    /** A call whose answer has not come. */
+    areOpen: () => open.size > 0,
+    files: () => [...writers.keys()],
     isKnown: (file) => writers.has(file) || open.size === 0,
     /** `{ worker }`, or nothing when nobody can tell. The news of an earlier run of a worker counts as nothing (port.mjs). */
     writerOf(file) {
@@ -50,23 +53,28 @@ export function createHandoffs({ readerFor, note }) {
   function watch({ runId, order, say, workerOf = () => null }) {
     const read = readerFor(order.folder);
     const told = new Set();
+    const said = new Set();
     const calls = createCalls(workerOf);
     let going = null;
     let isAsked = false;
     let isAll = false;
     let isOver = false;
+    /** Whether the reading that was the last to end has failed, and whether a person did not wait for the last one. */
+    let [hasFailed, wasCut] = [false, false];
     /** What was there before the start is of an earlier run. Without it nobody can say what is new, and nothing is told. */
-    const ready = read(order.taskId).then((all) => { for (const { file } of all) told.add(file); return true; }, () => { note('trace-not-read'); return false; });
+    const ready = read(order.taskId).then((all) => { for (const { file } of all) told.add(file); return true; }, () => { note('trace-not-read'); hasFailed = true; return false; });
 
     async function lookOnce() {
       if (!await ready) return;
       const isLast = isAll;
       isAll = false;
-      const all = await read(order.taskId).catch(() => { note('trace-not-read'); return []; });
+      const all = await read(order.taskId).catch(() => { note('trace-not-read'); return null; });
+      hasFailed = all === null;
+      if (hasFailed) return;
       for (const { file, valid, handoff } of all) {
         if (isOver || told.has(file) || (valid && handoff.run === runId && !isLast && !calls.isKnown(file))) continue;
         told.add(file);
-        if ((!valid || handoff.run === runId) && isInside(file)) say({ kind: 'handoff', ...(valid ? calls.writerOf(file) : {}), handoff: { file, valid } });
+        if ((!valid || handoff.run === runId) && isInside(file)) { said.add(file); say({ kind: 'handoff', ...(valid ? calls.writerOf(file) : {}), handoff: { file, valid } }); }
       }
     }
     /** One reading at a time. What is written while one goes on is seen by the next. `last`: no answer is waited for. */
@@ -84,7 +92,9 @@ export function createHandoffs({ readerFor, note }) {
         if (blocksOf(message, 'tool_result').filter(calls.end).length > 0) look();
       },
       /** `isCut`: somebody waits for the end, so nothing more is looked for. */
-      async close(isCut) { if (!isCut) await look(true); isOver = true; },
+      async close(isCut) { wasCut ||= isCut; if (!isCut) await look(true); isOver = true; },
+      /** After `close`: whether a document may be there that was not told, so of nobody can it be said that there is none. */
+      isUnread: () => hasFailed || calls.files().some((file) => !said.has(file)) || (wasCut && (going !== null || calls.areOpen())),
     });
   }
   return Object.freeze({ watch });

@@ -264,3 +264,22 @@ test('a document that nobody is named for is told as such, and its desk is not s
     assert.match((await page(told([...list, unnamed(false)]))).words(), /docs\/a\.md was written, and cannot be verified: it is not delivered/);
   }
 });
+
+test('an agent that has delivered and goes on is not said to be nobody', async () => {
+  const goesOn = told(TEAM.slice(0, 2));
+  assert.deepEqual(goesOn.desks.map(({ state }) => state), ['delivered']);
+  const lead = (...agents) => workspacePart.heading({ workspace: { ...goesOn, programs: agents.map((one) => ({ ...PROGRAM, agents: one })) } }).lead;
+  assert.deepEqual([lead('some'), lead('none-now', 'some'), lead('none-now')], [['workspace.lead.handed'], ['workspace.lead.handed'], ['workspace.lead.program']]);
+  assert.match(speak('en')('workspace.lead.handed'), /has not ended yet/);
+  assert.match(speak('it')('workspace.lead.handed'), /non ha ancora finito/);
+});
+
+test('when the app could not read the documents of a run it says so, and not that there is none', async () => {
+  for (const status of ['completed', 'failed']) {
+    const list = [starts('t-1', ANALYST), ['worker-ended', { worker: { id: 't-1', run: 1 }, status }], ['run-ended', { ended: 'finished', unread: true }]];
+    const { words } = await page(told(list));
+    assert.match(words(), /The app could not read every document of this work/);
+    assert.doesNotMatch(words(), /without a document/);
+    assert.match((await page(told(list), { language: 'it' })).words(), /L’app non è riuscita a leggere tutti i documenti di questo lavoro/);
+  }
+});

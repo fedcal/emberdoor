@@ -1,6 +1,9 @@
 /** What the workspace hears for as long as the app is open (src/parts/workspace/computer.mjs), and to which project it belongs. */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { execFileSync } from 'node:child_process';
+import { rm } from 'node:fs/promises';
+import path from 'node:path';
 import { commands } from '../../src/parts/workspace/computer.mjs';
 import { createProject } from '../engine/claude-project.mjs';
 
@@ -108,13 +111,61 @@ test('while a program is held the window is told each minute, and not after', as
   assert.equal(it.state.ticks.size, 0);
 });
 
-test('when nobody can say of which checkout a folder is, the folder counts as itself, and is asked about again', async () => {
+test('when git answers for no folder at all, the desks and the programs are shown all the same, and it is asked again', async () => {
   let asked = 0;
   const it = open({ homeOf: async () => { asked += 1; throw new Error('no git'); } });
   it.hold(hold('/a'));
   it.say('worker-started', 'r-1', starts(DEVELOPER));
   assert.deepEqual(await it.agentsIn('/a'), [DEVELOPER]);
+  assert.equal((await it.read()).programs.length, 1);
   assert.ok(asked > 1);
+});
+
+/** Git fails for `/a.wt` as long as `state.isDown`, and only for that one. */
+function failing() {
+  const git = { isDown: true };
+  return { git, homeOf: async (folder) => { if (git.isDown && folder === '/a.wt') throw new Error('no git'); return folder.replace(/\.wt$/, ''); } };
+}
+
+test('a run whose project nobody can say is shown in every project, with its desks and its program', async () => {
+  const { homeOf } = failing();
+  const it = open({ homeOf });
+  it.hold(hold('/a.wt'));
+  it.say('worker-started', 'r-1', starts(DEVELOPER));
+  for (const folder of ['/a', '/b']) {
+    it.state.folder = folder;
+    const { desks, programs } = await it.read();
+    assert.deepEqual([desks.map(({ agent, state }) => [agent, state]), programs.map(({ agents }) => agents)], [[[DEVELOPER, 'working']], ['some']], folder);
+  }
+});
+
+test('when git answers again the news that waited go to the one project, in their order, and to no other', async () => {
+  const { git, homeOf } = failing();
+  const it = open({ homeOf });
+  it.hold(hold('/a.wt'));
+  it.say('worker-started', 'r-1', starts(DEVELOPER));
+  assert.deepEqual(await it.agentsIn('/b'), [DEVELOPER]);
+  git.isDown = false;
+  it.say('handoff', 'r-1', { worker: { id: 't-1', run: 1 }, handoff: { file: 'a/1.json', valid: true } });
+  it.say('worker-ended', 'r-1', { worker: { id: 't-1', run: 1 }, status: 'completed' });
+  assert.deepEqual(await it.agentsIn('/b'), []);
+  it.state.folder = '/a';
+  const { desks, programs } = await it.read();
+  assert.deepEqual([desks.map(({ agent, state, document }) => [agent, state, document]), programs.length], [[[DEVELOPER, 'delivered', 'a/1.json']], 1]);
+  git.isDown = true;
+  assert.deepEqual([await it.agentsIn('/a'), await it.agentsIn('/b')], [[DEVELOPER], []], 'and what was once known stays');
+});
+
+test('a page of a project that git cannot say either does not say that nobody works', async () => {
+  const it = open({ homeOf: async (folder) => { if (folder === '/a') throw new Error('no git'); return folder.replace(/\.wt$/, ''); } });
+  it.hold(hold('/a.wt'));
+  assert.equal((await it.read()).programs.length, 1);
+});
+
+test('the change of a team that waits for git is shown only where it was made', async () => {
+  const it = open({ homeOf: async () => { throw new Error('no git'); } });
+  it.seat(WRITER);
+  assert.deepEqual([await it.agentsIn('/a'), await it.agentsIn('/b')], [[WRITER], []]);
 });
 
 test('one piece of news that could not be taken stops neither the next nor the page', async () => {
@@ -130,8 +181,25 @@ test('one piece of news that could not be taken stops neither the next nor the p
 
 test('a real worktree and its main checkout are one project', async (t) => {
   const { main, folder, branch } = await createProject(t);
-  const it = open({ homeOf: branch.mainOf, folder: main });
+  const it = open({ homeOf: branch.homeOf, folder: main });
   it.hold(hold(folder));
   it.say('worker-started', 'r-1', starts(DEVELOPER));
   assert.deepEqual([await it.agentsIn(main), await it.agentsIn(folder)], [[DEVELOPER], [DEVELOPER]]);
+});
+
+test('a worktree that was removed by hand hides no program, and one of a repository whose git folder is elsewhere has its project', async (t) => {
+  const { home, main, folder, branch } = await createProject(t);
+  await rm(folder, { recursive: true, force: true });
+  const gone = open({ homeOf: branch.homeOf, folder: main });
+  gone.hold(hold(folder, 'left-1', { state: 'may-still-run' }));
+  assert.deepEqual((await gone.read()).programs.map(({ state }) => state), ['may-still-run']);
+
+  const [apart, work] = [path.join(home, 'apart'), path.join(home, 'apart-work')];
+  const at = (...args) => execFileSync('git', ['-C', main, ...args], { stdio: 'ignore' });
+  at('clone', '-q', '--separate-git-dir', path.join(home, 'elsewhere'), main, apart);
+  execFileSync('git', ['-C', apart, 'worktree', 'add', '-q', '-b', 'work', work], { stdio: 'ignore' });
+  const it = open({ homeOf: branch.homeOf, folder: apart });
+  it.hold(hold(work));
+  it.say('worker-started', 'r-1', starts(DEVELOPER));
+  assert.deepEqual([await it.agentsIn(apart), (await it.read()).programs.length, await it.agentsIn(main)], [[DEVELOPER], 1, []]);
 });

@@ -40,7 +40,8 @@ const FIELDS = Object.freeze({
   'waiting-for-service': { needs: [], may: ['worker'] },
   quiet: { needs: [], may: ['worker'] },
   'phase-ended': { needs: ['status'], may: [] },
-  'run-ended': { needs: ['ended'], may: [] },
+  /** `unread`: the app could not read every document that the run has kept, so of no worker may it be said that it has none. */
+  'run-ended': { needs: ['ended'], may: ['unread'] },
 });
 
 /** A name, never a sentence, a path or an option: it begins with a letter or a digit, and has no space and no slash. */
@@ -80,6 +81,7 @@ const CHECKS = Object.freeze({
   question: (value) => isObject(value) && onlyHas(value, ['id', 'about'], []) && isName(value.id) && ABOUT.includes(value.about),
   handoff: (value) => isObject(value) && onlyHas(value, ['file', 'valid'], []) && isInside(value.file) && typeof value.valid === 'boolean',
   ended: (value) => ENDINGS.includes(value),
+  unread: (value) => value === true,
 });
 const copied = (value) => (isObject(value) ? Object.freeze({ ...value }) : value);
 

@@ -14,6 +14,7 @@
  * the engine, so what moved for an earlier one never goes on in a later one.
  *
  * `unsure`: a document of its run was delivered and no event says by whom, so it is not said that this desk has none.
+ * `unread`: the app could not read every document of its run, so that is not said either.
  */
 import { isHoldsChanged, isName, isObject, isSilent, isTaskId, readEvent, timeOf } from './events.mjs';
 import { emptyRoom, enter as enterRoom } from './room.mjs';
@@ -22,7 +23,7 @@ const NONE = Object.freeze([]);
 const MOST_PAST = 50;
 export const emptyPlaces = () => Object.freeze({ made: 0, tasks: Object.freeze({}), last: null });
 const EMPTY_TASK = Object.freeze({ room: emptyRoom(), past: NONE, desks: NONE });
-const NOBODY = Object.freeze({ state: 'seated', status: null, tool: null, caller: null, document: null, handed: false, over: false, late: false, unsure: false, at: null, walk: null, fresh: false, left: false, worker: null });
+const NOBODY = Object.freeze({ state: 'seated', status: null, tool: null, caller: null, document: null, handed: false, over: false, late: false, unsure: false, unread: false, at: null, walk: null, fresh: false, left: false, worker: null });
 
 const newDesk = (places, taskId, agent, more) => {
   const id = `desk-${places.made + 1}`;
@@ -130,6 +131,9 @@ function inDoubt(desks, { runId, handoffs }) {
   return desks.map((desk) => (desk.worker?.runId === runId && !desk.unsure ? Object.freeze({ ...desk, unsure: true }) : desk));
 }
 
+/** The last word on the documents of a run that could not all be read. */
+const leftUnread = (desks, { runId, unread }) => (unread ? desks.map((desk) => (desk.worker?.runId === runId ? Object.freeze({ ...desk, unread }) : desk)) : desks);
+
 function hear(places, event) {
   const { taskId, runId } = event;
   const known = places.tasks[taskId] ?? EMPTY_TASK;
@@ -144,7 +148,7 @@ function hear(places, event) {
   const desk = comes ? deskFor(places, desks, event, room.workers.find(({ id }) => id === event.worker.id), room.workers) : null;
   const all = desk ? withDesk(desks, desk) : desks;
   const last = toldOf(event, task.desks, all) ?? places.last;
-  return withTask(places, taskId, { ...task, room, desks: inDoubt(all, room) }, { made: places.made + (all.length > desks.length ? 1 : 0), last });
+  return withTask(places, taskId, { ...task, room, desks: leftUnread(inDoubt(all, room), event) }, { made: places.made + (all.length > desks.length ? 1 : 0), last });
 }
 
 /** The places after one piece of news. What is none, or has no meaning for a desk, changes nothing. */
@@ -167,7 +171,7 @@ export function alreadySeated(places, seats) {
 }
 
 /* ---------- For the page ---------- */
-const FOR_THE_PAGE = Object.freeze(['id', 'key', 'taskId', 'agent', 'state', 'status', 'tool', 'caller', 'document', 'unsure', 'at', 'walk', 'fresh', 'left']);
+const FOR_THE_PAGE = Object.freeze(['id', 'key', 'taskId', 'agent', 'state', 'status', 'tool', 'caller', 'document', 'unsure', 'unread', 'at', 'walk', 'fresh', 'left']);
 const pageOf = (desk) => Object.fromEntries(FOR_THE_PAGE.map((name) => [name, desk[name]]));
 
 /** Whether agents of a run are at work: `some`, or `none-now` when somebody has a desk and none works in it, or `none-yet`. */

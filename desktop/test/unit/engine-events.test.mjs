@@ -37,7 +37,7 @@ const FULL = {
   handoff: { worker: ANALYST, handoff: { file: HANDOFF, valid: true } }, 'waiting-for-service': { worker: ANALYST }, quiet: { worker: ANALYST },
   'phase-ended': { status: 'completed' }, 'run-ended': { ended: 'finished' },
 };
-const EVERY = [...Object.entries(FULL).map(([kind, more], i) => event(i + 1, kind, more)), event(12, 'phase-ended', { status: 'failed', cause: 'blocked' })];
+const EVERY = [...Object.entries(FULL).map(([kind, more], i) => event(i + 1, kind, more)), event(12, 'phase-ended', { status: 'failed', cause: 'blocked' }), event(13, 'run-ended', { ended: 'finished', unread: true })];
 
 test('the closed lists are those of the interface, and its example is an event', () => {
   const { kind, status, ended, question, cause } = EVENT_SCHEMA.properties;
@@ -48,6 +48,7 @@ test('the closed lists are those of the interface, and its example is an event',
   assert.deepEqual(readEvent(EXAMPLE), EXAMPLE);
   assert.deepEqual(readOrder(JSON.parse(block('example=phase-order'))), JSON.parse(block('example=phase-order')));
   assert.deepEqual(EVERY.map(readEvent), EVERY);
+  assert.equal(readEvent(event(1, 'run-ended', { ended: 'finished', unread: false })), null, 'it is said, or it is not there');
   assert.deepEqual(Object.keys(FULL), KINDS);
 });
 
@@ -111,7 +112,7 @@ test('an event that is cut short, unknown or malformed is refused', () => {
     const shorter = value !== null && typeof value === 'object' ? cuts(value) : [];
     return [{ key, cut: rest }, ...shorter.map((one) => ({ key: `${key}.${one.key}`, cut: { ...whole, [key]: one.cut } }))];
   });
-  const MAY_MISS = ['tool', 'worker.agent', 'worker.parent'];
+  const MAY_MISS = ['tool', 'unread', 'worker.agent', 'worker.parent'];
   const mayMiss = (kind, key) => MAY_MISS.includes(key) || (key === 'worker' && !kind.startsWith('worker-'));
   const tried = EVERY.flatMap((whole) => cuts(whole).map(({ key, cut }) => {
     assert.equal(readEvent(cut) === null, !mayMiss(whole.kind, key), `${whole.kind} without ${key}`);

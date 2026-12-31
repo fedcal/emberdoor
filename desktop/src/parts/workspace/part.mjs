@@ -21,6 +21,8 @@ function countsIn({ workspace }) {
 /** "Nobody" is said only when no program is at work either, nor may be. */
 function quietLead({ programs = [] }) {
   if (programs.length === 0) return ['workspace.lead.nobody'];
+  // Whoever has handed over a document is in none of the counts, and may go on.
+  if (programs.some(({ state, agents }) => state === 'running' && agents === 'some')) return ['workspace.lead.handed'];
   return [programs.some(({ state }) => state === 'running') ? 'workspace.lead.program' : 'workspace.lead.doubt'];
 }
 

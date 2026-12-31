@@ -76,5 +76,5 @@ export async function createEngineSide({ electron, dataStore, workbench, tasks, 
     engine: port, factsOf, teamOf, note,
     onRecord: (listener) => dataStore.subscribe(({ collection, id }) => { if (TASKS.test(collection) && typeof id === 'string') listener(id); }),
   });
-  return { engine, runs: Object.freeze({ ...runs, homeOf: createBranch({ describe }).mainOf }), engineCheck };
+  return { engine, runs: Object.freeze({ ...runs, homeOf: createBranch({ describe }).homeOf }), engineCheck };
 }
