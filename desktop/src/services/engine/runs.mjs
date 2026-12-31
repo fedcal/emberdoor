@@ -26,18 +26,25 @@ function createListeners() {
   return { add(listener) { all.add(listener); return () => { all.delete(listener); }; }, tell(news) { for (const listener of [...all]) listener(news); }, isEmpty: () => all.size === 0 };
 }
 
-/** What the changes of `team.json` say of each agent, the last one of each: `in` or `off`. */
-const teamFrom = (changes) => new Map(changes.map(({ agent, change }) => [agent, change === 'removed' ? 'off' : 'in']));
+/** Nobody chose: the team as proposed, of which nothing was asked. */
+const NOBODY_CHOSE = Object.freeze({ team: [], brought: [], off: [] });
 
-/** `seat-…` for each thing that is another now. A `removed` that was taken back brings its agent in again. */
+/** Of one agent whom a person's change is about, or was about. Whoever is in the team by rule keeps the desk. */
+function moveOf(agent, before, now) {
+  if (now.off.includes(agent)) return before.off.includes(agent) ? null : 'seat-freed';
+  if (now.brought.includes(agent)) return before.brought.includes(agent) ? null : 'seat-taken';
+  const isIn = now.team.includes(agent);
+  if (before.off.includes(agent)) return isIn ? 'seat-taken' : null;
+  return isIn ? null : 'seat-freed';
+}
+
+/** `seat-…` for each thing that is another now. An entry that is gone was taken back: the file has no other way to say it. */
 function movesBetween(before, now) {
   if (before.isOver === false && now.isOver) return [{ kind: 'seat-freed', agent: null, because: 'task-ended' }];
   if (now.isOver !== false || before.team === null || now.team === null) return [];
-  return [...new Set([...before.team.keys(), ...now.team.keys()])].flatMap((agent) => {
-    const [was, is] = [before.team.get(agent), now.team.get(agent)];
-    if (is === 'off') return was === 'off' ? [] : [{ kind: 'seat-freed', agent, because: 'taken-off' }];
-    return was !== 'in' && (is === 'in' || was === 'off') ? [{ kind: 'seat-taken', agent }] : [];
-  });
+  const about = new Set([before.team, now.team].flatMap(({ brought, off }) => [...brought, ...off]));
+  return [...about].map((agent) => ({ agent, kind: moveOf(agent, before.team, now.team) })).filter(({ kind }) => kind !== null)
+    .map(({ agent, kind }) => ({ kind, agent, ...(kind === 'seat-freed' ? { because: 'taken-off' } : {}) }));
 }
 
 function createSeats({ isHeld, factsOf, teamOf, now, note }) {
@@ -55,7 +62,8 @@ function createSeats({ isHeld, factsOf, teamOf, now, note }) {
     if (!facts) return null;
     // A fact that was not read could be the one that says something else.
     const isOver = facts.unread.length > 0 ? null : OVER.includes(stepOf(facts).step);
-    const team = await teamOf(facts.task).then((changes) => teamFrom(changes ?? []), () => null);
+    // Nobody moves for the team of a task that is over, and to know a team can start a program.
+    const team = isOver ? null : await teamOf(facts.task).then((members) => members ?? NOBODY_CHOSE, () => null);
     return { isOver, team };
   }
   async function look(taskId) {
@@ -86,8 +94,9 @@ function createSeats({ isHeld, factsOf, teamOf, now, note }) {
 /**
  *   engine            the port: its events and its holds
  *   factsOf(taskId)   the facts of the task as the services read them, or null
- *   teamOf(task)      the changes of its `team.json`, or null when there is no such file. It fails when nobody can say, also
- *                     while a write of it is not known to have arrived
+ *   teamOf(task)      `{ team, brought, off }` by the program of the plugin (computer/engine/team-of.mjs), or null when nobody
+ *                     chose. It fails when nobody can say, when the program refuses the choice, and while a write of it is not
+ *                     known to have arrived
  *   onRecord(listener)   calls it with the id of a task whose records in the app were written
  */
 export function createRuns({ engine, factsOf, teamOf, onRecord, now = Date.now, note = () => {} }) {

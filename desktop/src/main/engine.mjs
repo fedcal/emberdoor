@@ -51,8 +51,11 @@ export function createPort({ describe, directory, engineCheck, approved, asks, s
   return { program, port: createEngine({ program, clock, newId: randomUUID, print, approved, ...results, note }) };
 }
 
-/** Until slice C11 reads the file of the team nobody can say who was brought into a team, so no seat is taken or freed for it. */
-const teamOf = async () => { throw new Error('nobody reads the team yet'); };
+/**
+ * Who was brought into a team or taken out of it, as the team file of the task says. The reader is given by the part of the
+ * team when its commands are made; with that part switched off nobody can say, and no seat is taken or freed.
+ */
+const teamOf = async (task) => (await import('../computer/engine/team-of.mjs')).teamOf(task);
 
 export async function createEngineSide({ electron, dataStore, workbench, tasks, about, askToConfirm, settings, onQuit }, { asks = ASKS, start } = {}) {
   const describe = (about) => workbench.describe(about);

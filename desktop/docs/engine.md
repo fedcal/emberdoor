@@ -164,7 +164,8 @@ can name in its settings.
 - 60 seconds without a word are shown as "quiet". That does not mean that nothing is going on.
 - Files that git ignores, and changes inside a submodule, are not compared.
 - A program of the same person can read the file with the mark. It protects from others, not from the person's own programs.
-- Nobody reads `team.json` yet (slice C11), so no figure takes or leaves a desk because the team changed. The end of a task does free the desks.
+- The team of a task (`parts/team/`) gives the reader of `team.json`. A choice is also a line in the history of the task, and that line is when the file is looked at again. An entry that is gone frees its desk, because the file cannot say in another way that an addition or a stand-in was taken back.
+- That reader asks the program of the plugin who is in the team. A choice that the program refuses, or that it cannot be asked about, moves nobody until one can be read.
 - **While the questions are off no phase can deliver.** To write a file, to start the programs of a skill, to commit and to write the
   handoff each need a yes in this mode ([headless](https://code.claude.com/docs/en/headless)), and without questions the answer is no, unless the
   person's own settings allow it. The phase then ends as `no-result`.
