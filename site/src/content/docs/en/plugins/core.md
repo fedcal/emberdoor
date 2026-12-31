@@ -175,6 +175,8 @@ Dynamic workflows in `workflows/`, for work where the item list is only known at
 | `feature-delivery.js` | `emberdoor-feature-delivery` | Analysis, Implementation, Convergence | A feature spanning architecture, frontend, backend and data, where parts can be built in parallel once contracts are agreed. |
 | `audit-sweep.js` | `emberdoor-audit-sweep` | Scope, Audit, Verify, Synthesise | Codebase audits where the item list is discovered at runtime and every finding must survive an attempt to refute it. |
 | `compliance-sweep.js` | `emberdoor-compliance-sweep` | Profile, Assess, Report | Compliance gap analysis where each control is assessed against real evidence rather than assumed. |
+| `execute-plan.js` | `emberdoor-execute-plan` | Tasks, Closing checks | An agreed `plan.v2`: one fresh agent for each task, closed by its own check. A run cut short goes on from the [ledger](/en/reference/cli/#emberdoor-plan-next-and-emberdoor-plan-done). |
+| `fix-loop.js` | `emberdoor-fix-loop` | Review, Repair, Adjudication | A branch with findings to repair: review and repair in turn, at most `disciplines.fixRounds` rounds, then a record that asks a person to decide. |
 
 Workflow files run under the Claude Code workflow runtime: `Date.now()`, `new Date()` and
 `Math.random()` throw, so timestamps must be passed through `args`.

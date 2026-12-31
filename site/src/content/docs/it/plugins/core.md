@@ -177,6 +177,8 @@ runtime.
 | `feature-delivery.js` | `emberdoor-feature-delivery` | Analysis, Implementation, Convergence | Una funzionalità che tocca architettura, frontend, backend e dati, dove le parti possono essere costruite in parallelo una volta concordati i contratti. |
 | `audit-sweep.js` | `emberdoor-audit-sweep` | Scope, Audit, Verify, Synthesise | Audit di codebase in cui l'elenco degli elementi si scopre a runtime e ogni risultato deve sopravvivere a un tentativo di confutazione. |
 | `compliance-sweep.js` | `emberdoor-compliance-sweep` | Profile, Assess, Report | Analisi dei gap di conformità in cui ogni controllo viene valutato su evidenze reali anziché presunte. |
+| `execute-plan.js` | `emberdoor-execute-plan` | Tasks, Closing checks | Un `plan.v2` concordato: un agente nuovo per ogni attività, chiusa dal suo controllo. Un'esecuzione interrotta riprende dal [registro](/it/reference/cli/#emberdoor-plan-next-e-emberdoor-plan-done). |
+| `fix-loop.js` | `emberdoor-fix-loop` | Review, Repair, Adjudication | Un branch con problemi da correggere: revisione e correzione a turno, al massimo `disciplines.fixRounds` giri, poi un record che chiede a una persona di decidere. |
 
 I file di workflow girano nel runtime dei workflow di Claude Code: `Date.now()`, `new Date()` e
 `Math.random()` sollevano un'eccezione, quindi i timestamp vanno passati tramite `args`.

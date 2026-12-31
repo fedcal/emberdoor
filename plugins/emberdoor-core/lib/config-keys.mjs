@@ -51,6 +51,8 @@ export const KERNEL_KEYS = Object.freeze([
   gate('disciplines.design', Object.freeze(['off', 'warn'])),
   gate('disciplines.debug', Object.freeze(['off', 'warn'])),
   gate('disciplines.failedFixes', 'smaller'),
+  gate('disciplines.fixRounds', 'smaller'),
+  gate('disciplines.escalateRound', 'smaller'),
   gate('disciplines.smallChange.files', 'smaller'),
   gate('disciplines.smallChange.lines', 'smaller'),
   gate('handoffSummaryTokenBudget', 'smaller'),

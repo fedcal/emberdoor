@@ -46,7 +46,7 @@ const LOOSE = {
   scale: 'solo', runtime: { unsupported: 'warn' }, hookTiming: true, diagnose: { maxFieldChars: 2000, export: true },
   connectors: { gate: false, toolClasses: { read: ['^mcp__chat__send'], local: ['^mcp__mail__'] } },
   verify: { gate: 'phrase', refuse: 'phrases', unrecognised: 'silent', subagents: false, profiles: { test: ['true'] }, claims: { done: ['test', 'lint'] }, stacks: [{ id: 'mine', markers: ['x'], recognise: { test: ['true'] } }] },
-  disciplines: { design: 'off', debug: 'off', routing: 'on', failedFixes: 9, smallChange: { files: 9, lines: 9 } }, tdd: { level: 'off', failFirst: false }, stacks: { packs: ['one', 'two'] },
+  disciplines: { design: 'off', debug: 'off', routing: 'on', failedFixes: 9, fixRounds: 9, escalateRound: 9, smallChange: { files: 9, lines: 9 } }, tdd: { level: 'off', failFirst: false }, stacks: { packs: ['one', 'two'] },
 };
 const STRICT = {
   securityLevels: { git: 'locked', connectors: 'strict' },
@@ -56,7 +56,7 @@ const STRICT = {
   scale: 'enterprise', runtime: { unsupported: 'block' }, hookTiming: false, diagnose: { maxFieldChars: 100, export: false },
   connectors: { gate: true, toolClasses: { irreversible: ['^mcp__chat__'], outward: ['^mcp__notes__'] } },
   verify: { gate: 'receipt', refuse: 'claims', unrecognised: 'claim', subagents: true, profiles: { test: ['npm test'] }, claims: { done: ['test'] } },
-  disciplines: { design: 'warn', debug: 'warn', routing: 'off', failedFixes: 2, smallChange: { files: 1, lines: 1 } }, tdd: { level: 'warn', failFirst: true }, stacks: { packs: ['two'] },
+  disciplines: { design: 'warn', debug: 'warn', routing: 'off', failedFixes: 2, fixRounds: 2, escalateRound: 2, smallChange: { files: 1, lines: 1 } }, tdd: { level: 'warn', failFirst: true }, stacks: { packs: ['two'] },
 };
 const MIXED = {
   securityLevels: { git: 'strict', shell: 'relaxed' }, ...LOOSE, enforcement: 'warn', secretScan: true, scale: 'sme', lateralStrike: 'warn', defaultBranchCommit: 'ask' };
@@ -116,7 +116,7 @@ const AT_LEAST = {
     && stillOn(pair.subagents, one.subagents)
     && Object.entries(pair.profiles).every(([kind, list]) => subset(list, one.profiles[kind])) && pair.stacks.every((s) => one.stacks.some((o) => o.id === s.id))
     && ['test', 'done'].every((kind) => subset(backing(pair, kind), backing(one, kind))),
-  disciplines: (a, b) => ['design', 'debug'].every((k) => a[k] === 'warn' || b[k] === 'off') && (a.routing === 'off' || b.routing === 'on') && a.failedFixes <= b.failedFixes && ['files', 'lines'].every((k) => a.smallChange[k] <= b.smallChange[k]),
+  disciplines: (a, b) => ['design', 'debug'].every((k) => a[k] === 'warn' || b[k] === 'off') && (a.routing === 'off' || b.routing === 'on') && ['failedFixes', 'fixRounds', 'escalateRound'].every((k) => a[k] <= b[k]) && ['files', 'lines'].every((k) => a.smallChange[k] <= b.smallChange[k]),
   tdd: (pair, one) => notLowerIn('level', 'off', 'warn')(pair, one) && stillOn(pair.failFirst, one.failFirst),
   memoryRetrieval: (pair, one) => pair.maxFacts <= one.maxFacts && pair.minScore >= one.minScore && pair.promptMinScore >= one.promptMinScore,
   // 0 writes nothing without review; else a higher number writes later.
