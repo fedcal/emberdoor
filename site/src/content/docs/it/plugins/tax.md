@@ -52,6 +52,26 @@ non si è potuto misurare.
 
 Il calendario `obligations` arriva con `emberdoor-core`, che l'installazione ha già portato con sé.
 
+## Preparare le cifre e i documenti
+
+`prepare-tax-workpapers` prende le cifre che il tuo consulente chiede dalla contabilità chiusa, o da un documento che indichi tu:
+
+```bash
+node scripts/tax-figures.mjs 2026 --workpaper --root /percorso/del/progetto
+node scripts/tax-workpaper-check.mjs .emberdoor/workpapers/tax-figures-2026.json --root /percorso/del/progetto
+```
+
+Prima la contabilità va chiusa con [`emberdoor-accounting`](/it/plugins/accounting/): senza fascicolo di chiusura la risposta è 2.
+Un'aliquota vuota non viene mai presa per zero. Se il bilancio di verifica cambia dopo la chiusura, i due script escono con 1. Il documento
+chiede la revisione di un professionista e non calcola nessuna imposta.
+
+`personal-tax-pack` è per chi ha un'attività in proprio. Elenca ogni file di un anno con la sua impronta e dice quale tipo di documento è
+vuoto. Un mese mancante non lo può vedere.
+
+```bash
+node scripts/records-index.mjs 2026 --folder records --need income,expenses,bank --workpaper --root /percorso/del/progetto
+```
+
 ## Agenti
 
 <!-- gen:agents:start -->

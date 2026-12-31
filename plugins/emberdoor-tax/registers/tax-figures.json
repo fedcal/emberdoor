@@ -1,0 +1,31 @@
+{
+  "format": "register.1",
+  "id": "tax-figures",
+  "title": "Figures for the tax adviser",
+  "purpose": "Which figures does the adviser need for this period, and which accounts or which document does each come from?",
+  "boundary": "A clean check says each figure has an origin. It does not say that a figure belongs in a return, that a rate is right, or how much tax there is.",
+  "requirements": ["REQ-CONS-FIN-024"],
+  "regulated": ["tax-return-filing"],
+  "fields": {
+    "line": { "type": "text", "about": "What the figure is, in the words the adviser uses.", "required": true },
+    "country": { "type": "text", "about": "The country whose tax it is about, as two capital letters.", "required": true, "pattern": "[A-Z]{2}" },
+    "period": { "type": "text", "about": "The tax period, for example 2026.", "required": true },
+    "accounts": { "type": "list", "of": { "type": "text" }, "about": "The accounts whose balances make the figure. A script adds them up." },
+    "closedPeriod": { "type": "text", "about": "The accounting period whose trial balance is used, as in its close file: 2026-12." },
+    "amount": { "type": "text", "about": "Only for a figure that is in no account: the amount in the document, as text with a point before the decimals.", "pattern": "-?[0-9]+([.][0-9]+)?" },
+    "document": { "type": "evidence", "about": "The document that shows that amount." },
+    "needsRate": { "type": "boolean", "about": "true when the adviser needs a rate beside this figure.", "required": true },
+    "rate": { "type": "text", "about": "The rate in percent, as text, copied from the source. Never from memory.", "pattern": "[0-9]+([.][0-9]+)?" },
+    "rateSource": { "type": "source", "about": "The official page of the rate, the day it was read, and the day to read it again as expires." },
+    "question": { "type": "text", "about": "What the adviser has to decide about this figure." }
+  },
+  "rules": [
+    { "id": "accounts-of-no-period", "kind": "need", "when": { "accounts": { "filled": true } }, "fields": ["closedPeriod"], "why": "A balance is the balance of a closed period." },
+    { "id": "amount-without-document", "kind": "need", "when": { "accounts": { "filled": false } }, "fields": ["amount", "document"], "why": "A figure comes from accounts or from a document." },
+    { "id": "rate-without-source", "kind": "need", "when": { "rate": { "filled": true } }, "fields": ["rateSource"], "why": "A rate that nobody can look up may be last year's." },
+    { "id": "line-twice", "kind": "unique", "fields": ["country", "period", "line"], "why": "Two figures for one line can disagree." }
+  ],
+  "example": [
+    { "id": "sales", "line": "Sales of the year", "country": "XX", "period": "2026", "accounts": ["4000"], "closedPeriod": "2026-12", "needsRate": false }
+  ]
+}

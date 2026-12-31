@@ -22,10 +22,11 @@ import { today } from './registers.mjs';
 import { claimsInFile, loadActs, stampNotices } from './reserved-acts.mjs';
 import { safeWrite } from './safe-write.mjs';
 import { fileURLToPath } from 'node:url';
-import { fingerprint, keepWorkpaper, needsReview, readersProblems, workpaperProblems } from './workpaper.mjs';
+import { fingerprint, keepWorkpaper, needsReview, readWorkpaper, readersProblems, workpaperProblems } from './workpaper.mjs';
 
 const SCHEMAS = fileURLToPath(new URL('../schemas/', import.meta.url));
 const VERSIONS = 99;
+const LONGEST_ID = 76;
 /** What scripts/dated-values-check.mjs asks for at least. */
 const MARK_SIGNS = 12;
 const slashes = (p) => p.split(path.sep).join('/');
@@ -98,6 +99,29 @@ export function withPaper({ paper, ...report }, { root, args, on }, home) {
     ...report, findings: made.findings.map((message) => ({ at: 'workpaper', rule: 'not-kept', message })), unmeasured: made.unmeasured,
     notes: [...notes, ...(made.code === 0 ? [`workpaper: ${made.paper}`, `document: ${made.body}`] : [])], ...(made.code === 0 ? { workpaper: made.paper } : {}),
   };
+}
+
+/** Words as the id of a workpaper. */
+export const paperId = (...words) => words.join(' ').toLowerCase().replace(/[^a-z0-9]+/g, '-').slice(0, LONGEST_ID).replace(/^-|-$/g, '');
+
+/**
+ * The newest version of the workpaper `id` about `period`: { path, doc, problems } or { path, unread }, and null when there is
+ * none. One that nobody can read is said, never passed over for an older one.
+ */
+export function latestWorkpaper(root, id, period) {
+  const { base } = paths(root);
+  const folder = path.join(base, 'workpapers');
+  const version = (name) => (name === `${id}.json` ? 1 : Number(name.startsWith(`${id}-`) ? /^(\d+)\.json$/.exec(name.slice(id.length + 1))?.[1] ?? 0 : 0));
+  const names = fs.existsSync(folder) ? fs.readdirSync(folder).filter(version).sort((a, b) => version(b) - version(a)) : [];
+  for (const name of names) {
+    const file = path.join(folder, name);
+    const at = slashes(path.relative(root, file));
+    try {
+      const { doc, problems } = readWorkpaper(file);
+      if (doc.period === period) return { path: at, doc, problems }; // "2026-1", version 2, and "2026-1-2" have one name
+    } catch (e) { return { path: at, unread: e.message }; }
+  }
+  return null;
 }
 
 /** A cell of a table: a bar or a line break in a name would move the figures to another column. */

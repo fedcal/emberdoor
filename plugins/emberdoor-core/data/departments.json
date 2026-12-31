@@ -623,7 +623,8 @@
       "emits": [],
       "accepts": [],
       "roles": [
-        {"agent": "emberdoor-tax:tax-position-analyst", "reason": "Prepares facts, source and question for an adviser; funding-analyst covers incentive principles only."}
+        {"agent": "emberdoor-tax:tax-position-analyst", "reason": "Prepares facts, source and question for an adviser; funding-analyst covers incentive principles only."},
+        {"agent": "emberdoor-tax:tax-compliance-preparer", "reason": "Prepares figures from the closed books and the index of a year's records; tax-position-analyst prepares questions, not figures."}
       ]
     },
     {

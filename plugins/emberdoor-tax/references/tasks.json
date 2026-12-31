@@ -44,18 +44,64 @@
       "title": "Show in a workpaper how a tax figure was reached",
       "driver": "R",
       "source": "ROADMAP.md, M123 (REQ-CONS-FIN-024)",
-      "covered": false,
-      "reason": "Not built in this plugin. The contract workpaper.v1 exists in emberdoor-core.",
-      "assets": []
+      "covered": true,
+      "assets": [
+        {
+          "type": "check",
+          "path": "scripts/tax-figures.mjs"
+        },
+        {
+          "type": "check",
+          "path": "scripts/tax-workpaper-check.mjs"
+        },
+        {
+          "type": "skill",
+          "path": "skills/prepare-tax-workpapers/SKILL.md"
+        }
+      ],
+      "tests": [
+        "test/workpapers.test.mjs"
+      ]
+    },
+    {
+      "id": "index-the-records-of-a-year",
+      "title": "List every record of a person's tax year with its fingerprint, and say which kind is missing",
+      "driver": "R",
+      "source": "ROADMAP.md, M123 (REQ-CONS-FIN-024)",
+      "covered": true,
+      "assets": [
+        {
+          "type": "check",
+          "path": "scripts/records-index.mjs"
+        },
+        {
+          "type": "skill",
+          "path": "skills/personal-tax-pack/SKILL.md"
+        }
+      ],
+      "tests": [
+        "test/workpapers.test.mjs"
+      ]
     },
     {
       "id": "record-cross-border-facts",
       "title": "Record the facts of a sale, an employee or a server in another country, each with its source",
       "driver": "R",
       "source": "ROADMAP.md, M123 (REQ-CONS-FIN-025)",
-      "covered": false,
-      "reason": "Not built. The skill asks for the country, but no register holds the facts apart from the position.",
-      "assets": []
+      "covered": true,
+      "assets": [
+        {
+          "type": "check",
+          "path": "scripts/crossborder-facts-check.mjs"
+        },
+        {
+          "type": "check",
+          "path": "registers/cross-border-facts.json"
+        }
+      ],
+      "tests": [
+        "test/crossborder.test.mjs"
+      ]
     }
   ]
 }

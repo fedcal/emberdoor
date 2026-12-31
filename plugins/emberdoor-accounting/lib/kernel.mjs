@@ -34,7 +34,7 @@ const PARTS = ['emberdoor.mjs', 'registers.mjs', 'register-values.mjs', 'registe
   'parse/csv.mjs', 'workpaper.mjs', 'workpaper-make.mjs'];
 /** What is called here. A kernel without one of them would break half way, with the exit code of a finding. */
 const USED = ['agentNames', 'brief', 'cell', 'checkRegister', 'checkRows', 'clean', 'config', 'coverage', 'cut', 'defaultPluginsDir', 'isDate', 'isFilled', 'isObject',
-  'keptRegisters', 'loadDescriptions', 'loadPacks', 'normal', 'noticesFor', 'parseCsv', 'paths', 'printJson', 'readRows', 'readWorkpaper', 'resolvePack', 'rowsFile', 'safeWrite', 'show',
+  'keptRegisters', 'loadDescriptions', 'loadPacks', 'normal', 'noticesFor', 'parseCsv', 'paths', 'printJson', 'latestWorkpaper', 'paperId', 'readRows', 'resolvePack', 'rowsFile', 'safeWrite', 'show',
   'stateBase', 'stateBases', 'stateName', 'today', 'valueProblems', 'verifyWorkpaper', 'withPaper'];
 
 async function loadKernel() {

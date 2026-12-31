@@ -102,7 +102,7 @@ export const OWN_AGENTS = Object.freeze({
     'sustainability-analyst',
   ],
   tax: [
-    'tax-position-analyst',
+    'tax-compliance-preparer', 'tax-position-analyst',
   ],
   workflow: [
     'code-reviewer',

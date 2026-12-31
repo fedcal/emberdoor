@@ -52,6 +52,26 @@ not measure.
 
 The calendar `obligations` ships with `emberdoor-core`, which the install already brought in.
 
+## Prepare the figures and the records
+
+`prepare-tax-workpapers` takes the figures your adviser asks for from the closed books, or from a document you name:
+
+```bash
+node scripts/tax-figures.mjs 2026 --workpaper --root /path/to/project
+node scripts/tax-workpaper-check.mjs .emberdoor/workpapers/tax-figures-2026.json --root /path/to/project
+```
+
+The books are closed with [`emberdoor-accounting`](/en/plugins/accounting/) first: without a close file the answer is 2. An empty rate is
+never taken for zero. If the trial balance changes after the close, both scripts exit 1. The document asks for the review of a professional
+and works out no tax.
+
+`personal-tax-pack` is for a person with a trade of their own. It lists every file of a year with its fingerprint, and says which kind of
+record has nothing in it. It cannot see a missing month.
+
+```bash
+node scripts/records-index.mjs 2026 --folder records --need income,expenses,bank --workpaper --root /path/to/project
+```
+
 ## Agents
 
 <!-- gen:agents:start -->

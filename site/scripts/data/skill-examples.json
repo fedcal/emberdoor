@@ -99,6 +99,8 @@
   "emberdoor-sustainability:set-sustainability-targets": "--check",
   "emberdoor-sustainability:inventory-emissions": "data/activity-2026.csv",
   "emberdoor-tax:prepare-tax-questions": "2026",
+  "emberdoor-tax:prepare-tax-workpapers": "2026",
+  "emberdoor-tax:personal-tax-pack": "2026 records",
   "emberdoor-economics:ai-spend-report": "--since 2026-11-01 --until 2026-11-30",
   "emberdoor-economics:budget-tracking": "review --period 2026-11",
   "emberdoor-economics:business-plan": "\"Acme Invoicing\" --horizon 5 --rate 0.12",

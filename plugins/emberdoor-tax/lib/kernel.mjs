@@ -22,9 +22,11 @@ function kernelRoot() {
   return [path.join(ROOT, '..', KERNEL), ...names.map((v) => path.join(versions, v))].find((dir) => fs.existsSync(path.join(dir, 'lib', 'registers.mjs'))) ?? null;
 }
 
-const PARTS = ['emberdoor.mjs', 'registers.mjs', 'register-values.mjs', 'register-rows.mjs', 'reserved-acts.mjs', 'plugins.mjs', 'state-folders.mjs', 'printable.mjs'];
+const PARTS = ['emberdoor.mjs', 'registers.mjs', 'register-values.mjs', 'register-rows.mjs', 'reserved-acts.mjs', 'plugins.mjs', 'state-folders.mjs', 'printable.mjs',
+  'workpaper.mjs', 'workpaper-make.mjs'];
 /** What is called here. A kernel without one of them would break half way, with the exit code of a finding. */
-const USED = ['brief', 'checkRegister', 'clean', 'config', 'cut', 'defaultPluginsDir', 'isDate', 'loadDescriptions', 'noticesFor', 'printJson', 'readRows', 'rowsFile', 'stateName', 'today'];
+const USED = ['brief', 'cell', 'checkRegister', 'claimsInFile', 'clean', 'config', 'cut', 'defaultPluginsDir', 'fingerprint', 'isDate', 'isObject', 'latestWorkpaper', 'loadActs', 'loadDescriptions',
+  'noticesFor', 'paperId', 'printJson', 'readRows', 'readWorkpaper', 'rowsFile', 'stateName', 'today', 'verifyWorkpaper', 'withPaper'];
 
 async function loadKernel() {
   const root = kernelRoot();
