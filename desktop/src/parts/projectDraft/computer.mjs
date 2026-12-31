@@ -3,8 +3,10 @@ import { createRecords } from '../../services/records.mjs';
 import { CommandError } from '../../core/command-error.mjs';
 import { fromStored, namesIn, problemsOf, toStored, typed } from '../../core/project-draft.mjs';
 
+const COLLECTION = 'project-drafts';
+
 export function commands({ project, dataStore, askToConfirm }) {
-  const records = createRecords(dataStore, { collection: 'project-drafts', format: 1 });
+  const records = createRecords(dataStore, { collection: COLLECTION, format: 1 });
   const read = async (folder) => {
     const { state, value } = await records.load(folder);
     if (state === 'newer' || state === 'damaged') throw new CommandError('not-read');
@@ -27,7 +29,9 @@ export function commands({ project, dataStore, askToConfirm }) {
       if (!yes) return { outcome: 'cancelled' };
       // The question may have been there for long.
       project.seen(request);
-      await records.save(folder, toStored(draft));
+      // Emptied, nothing of it stays: a document with two empty fields would still hold the path of the folder.
+      if (empty) await dataStore.remove(COLLECTION, folder);
+      else await records.save(folder, toStored(draft));
       return { outcome: empty ? 'removed' : 'saved', draft };
     },
   };

@@ -33,6 +33,8 @@ The app saves its data in one folder, `~/.config/dev.federicocalo.emberdoor`, or
 - a random number made for updates. This version does not use it and never sends it;
 - if you save one, the draft of a project: the idea, the names of its people as you wrote them, and
   the path of its folder. To remove it, empty both fields and save.
+- while it runs, a small file named `running`, taken away when it closes in the usual way. One that
+  is left behind holds at most why that run ended, as an error or an exit code, and its time.
 
 Electron and Chromium, on which the app is built, keep files of their own in the same folder.
 

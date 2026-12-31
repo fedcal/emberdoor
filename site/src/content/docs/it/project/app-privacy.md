@@ -34,6 +34,8 @@ L'app salva i suoi dati in una cartella, `~/.config/dev.federicocalo.emberdoor`,
 - un numero casuale fatto per gli aggiornamenti. Questa versione non lo usa e non lo invia mai;
 - se ne salvi una, la bozza di un progetto: l'idea, i nomi delle persone come li hai scritti e il
   percorso della sua cartella. Per toglierla, svuota i due campi e salva.
+- mentre è aperta, un piccolo file di nome `running`, tolto quando si chiude nel modo consueto. Uno che
+  resta contiene al massimo perché quell'esecuzione è finita, come errore o codice di uscita, e la sua ora.
 
 Electron e Chromium, su cui l'app è costruita, tengono nella stessa cartella anche file loro.
 

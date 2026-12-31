@@ -27,6 +27,7 @@ test('nothing is kept before the person has seen all of it and said yes', async 
   assert.equal((await yes.store.list('project-drafts'))[0].value.schema, DRAFT_FORMAT);
   assert.equal((await yes.save({ idea: 'A shop', people: 'Ada\nBo' })).outcome, 'nothing');
   assert.equal((await yes.save({ idea: '', people: '' })).outcome, 'removed');
+  assert.deepEqual(await yes.store.list('project-drafts'), [], 'no document stays, and so no path of the folder');
   assert.deepEqual(await yes.open(), { idea: '', people: '' });
 });
 
