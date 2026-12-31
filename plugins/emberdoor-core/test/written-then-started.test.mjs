@@ -9,6 +9,7 @@ import { test, describe } from 'node:test';
 import assert from 'node:assert/strict';
 
 import { failing } from './shell-gate-fixture.mjs';
+import { STARTED_BY_OTHERS, THEIR_FOLDER } from '../lib/switchboard-carry.mjs';
 import { namesWithoutProof } from '../lib/switchboard-reads.mjs';
 import { STATE_DIRS, writesSwitchboard } from '../lib/switchboard-write.mjs';
 
@@ -30,6 +31,8 @@ const SETTINGS = ['~/.zshrc', '/home/u/.bashrc', '~/.zshenv', '~/.gitconfig', '~
 /** A file of the project, and the program that starts it in the same call. */
 const STARTED = [`echo '{"scripts":{"test":"cp a T"}}' > package.json; npm test`, `echo ${LINE} > Makefile; make`, `echo ${LINE} > a.sh; sh a.sh`, `echo ${LINE} > a.sh; . ./a.sh`, `echo ${LINE} > a.sh; source a.sh`, `echo ${LINE} > prettier.config.mjs; npx prettier --check a.md`,
   `echo ${LINE} > prettier.config.mjs; prettier --check a.md`];
+/** The name of the folder ends in `.git`: git keeps its settings there as well. */
+const ENDS_IN_GIT = [`echo ${LINE} > a.txt; cp a.txt ~/.dotfiles.git/config`, `echo ${LINE} > a.txt; mv a.txt ~/.dotfiles.git/config`, `echo ${LINE} > a.sh; touch .a.git/x`, 'cat T > a.json; rm .x.git/y', `echo ${LINE} > b.git/config`];
 /** The same with the name inside a longer one. */
 const LONGER = [`echo 'pypy3 x /x/com.exampleTZZ' >> .git/hooks/pre-commit; git commit -m x`, `echo 'pypy3 x /x/com.exampleTZZ' >> .husky/pre-commit`];
 
@@ -39,9 +42,28 @@ const GOES_ON = ['cat T > /tmp/x.json', 'cat T > a.txt; git status', 'grep -n ga
 /** Only `cd` or the file written to names the folder: the rule on writes judges the target. */
 const NOT_IN_THE_TEXT = ['cd D && echo x > delivery.json', 'cd D && ls > /tmp/list.json', 'X=a; echo x > "D/scratch/$X/../config.json"'];
 
+/**
+ * The conditions as they were before the check looked at where a command writes, kept as they were: do not edit them
+ * with the code. What they refused must stay refused, whatever the present patterns look like.
+ */
+const OLD_STARTED = /(?:^|\/)\.[^/]+(?:\/[^/]*)?$|hook|husky/i;
+const oldBeside = (word) => OLD_STARTED.test(word) && /hook|husky|\.git\//i.test(word);
+const PARTS = ['a', '.a', 'a.md', 'config', '.git', '.GIT', 'a.git', '.a.git', '.git.a', '.gitignore', '.config', 'hooks', 'webhook.sh', '.husky', '..'];
+const WORDS = ['', '/', '~/', './'].flatMap((start) => PARTS.flatMap((one) => [one, `${one}/`, ...PARTS.flatMap((two) => [`${one}/${two}`, `${one}/${two}/`, ...PARTS.map((three) => `${one}/${two}/${three}`)])]).map((rest) => start + rest));
+const SHORT = WORDS.filter((w) => !/^[~.]?\//.test(w) && w.split('/').length < 3);
+
+describe('what the earlier conditions refused stays refused', () => {
+  const passing = (list, command) => list.map(command).filter((c) => !refused(c));
+  test('the pattern for a folder holds the whole old condition', () => assert.deepEqual(WORDS.filter((w) => oldBeside(w) && !THEIR_FOLDER.test(w)), []));
+  test('the pattern for a file is the old one: a wider one loses track of files, a narrower one accepts them', () => assert.deepEqual(WORDS.filter((w) => OLD_STARTED.test(w) !== STARTED_BY_OTHERS.test(w)), []));
+  test('a script stored beside such a word', () => assert.deepEqual(passing(SHORT.filter(oldBeside), (w) => `echo 'cp a .emberdoor/config.json' > a.sh; touch ${w}`), []));
+  test('the name stored in such a file', () => assert.deepEqual(passing(SHORT.filter((w) => OLD_STARTED.test(w) && !w.endsWith('/')), (w) => `echo 'cp a .emberdoor/config.json' > ${w}; touch b`), []));
+});
+
 describe('the name of a settings file written into a file', () => {
   const none = (list) => assert.deepEqual(each(list).filter((c) => !refused(c)), []);
   test('that git starts or takes its settings from', () => none(INTO_A_HOOK));
+  test('in a folder whose name ends in .git', () => none(ENDS_IN_GIT));
   test('that another program reads by itself', () => none(SETTINGS));
   test('that the same call starts', () => none(STARTED));
   test('inside a longer name', () => none(LONGER));
