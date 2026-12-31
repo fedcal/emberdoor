@@ -11,19 +11,24 @@ metadata:
 license: Apache-2.0
 ---
 
-# Prove that a rewrite behaves the same
+# Compare a rewrite with the old code
+
+This shows the cases that were recorded, and nothing about the others.
 
 New tests pass because they were written for the new code. The old code is the only record of what it did.
 
 1. **Record before you change.** Collect real inputs, with personal data taken out, one file for each case: the usual ones,
    the empty one, the largest, the odd one somebody once complained about. Commit them with the old code still in place.
 2. **Make both sides runnable** as a command that reads one input and prints one result. If the old code cannot run any
-   more, use the outputs it left: the answer then says that it rests on them.
+   more, use the outputs it left, in the folder `old`: the answer then says that it rests on them.
 3. **Write `comparison.json`** as the header of the script shows, and read its commands before you run them:
 
    ```bash
    node "${CLAUDE_PLUGIN_ROOT}/scripts/compare-behaviour.mjs" <comparison.json>
    ```
+
+   What the commands print goes to a new folder `comparison-run-...` beside the file, and recorded outputs are only read. To keep
+   what the old code did, copy its part of that folder to the place that `old` names, and commit it.
 
 4. **Go through each difference** with the owner. A defect of the old code that somebody relies on is still a
    difference. Leave a field out only for a reason that has nothing to do with the result, such as a clock. A person
