@@ -9,6 +9,7 @@ import { spawnSync } from './bounded-spawn.mjs';
 import { fileURLToPath } from 'node:url';
 import { codeOf, loads, waysIn } from './connections.mjs';
 import { startsIn } from './started.mjs';
+import { FILL, rowsFor } from './inventory-rows.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const REPO = path.resolve(HERE, '..', '..', '..');
@@ -32,19 +33,24 @@ describe('the inventory is complete', () => {
   test('every script that writes a file is in the inventory, and nothing listed is gone', () => {
     const listed = [...inventory.records.flatMap((r) => r.writers), ...inventory.temporary, ...inventory.onRequest,
       ...inventory.writeHelpers, ...inventory.maintainerOnly];
-    assert.deepEqual(files.filter(writes).map(short).filter((f) => !listed.includes(f)), [], 'writes a file and is not in the inventory');
+    const missing = files.filter(writes).filter((f) => !listed.includes(short(f)));
+    assert.deepEqual(missing, [], rowsFor('writers', missing.map((rel) => ({ rel, name: short(rel), text: read(rel), re: WRITES }))));
     assert.deepEqual(listed.filter((f) => !fs.existsSync(path.join(REPO, `plugins/emberdoor-${f}`))), [], 'listed and gone');
   });
 
   test('every script that can start a program is listed', () => {
-    const found = files.filter((f) => loads(read(f), 'child_process')).map(short).sort();
-    assert.deepEqual(found, Object.keys(inventory.programs).sort());
+    const starting = files.filter((f) => loads(read(f), 'child_process'));
+    const missing = starting.filter((f) => !Object.hasOwn(inventory.programs, short(f)));
+    assert.deepEqual(missing, [], rowsFor('programs', missing.map((rel) => ({ rel, name: short(rel), text: read(rel) }))));
+    assert.deepEqual(starting.map(short).sort(), Object.keys(inventory.programs).sort());
   });
 
   test('every script that opens a connection is listed with the ways it uses, and named on the pages', () => {
     const all = [...files, ...sources('desktop/src')];
     const found = Object.fromEntries(all.map((rel) => [rel, waysIn(read(rel), inventory.ways, { electron: rel.startsWith('desktop/') })]).filter(([, ways]) => ways.length));
     const listed = { ...inventory.network, ...Object.fromEntries(Object.entries(inventory.noConnection).map(([rel, { ways }]) => [rel, ways])) };
+    const missing = Object.entries(found).filter(([rel, ways]) => JSON.stringify(ways) !== JSON.stringify(listed[rel]));
+    assert.deepEqual(missing, [], rowsFor('network', missing.map(([rel, ways]) => ({ rel, name: rel, text: read(rel), ways }))));
     assert.deepEqual(found, listed);
     assert.deepEqual(Object.keys(inventory.network).filter((rel) => rel in inventory.noConnection), []);
     for (const { why } of Object.values(inventory.noConnection)) assert.ok(why.length > 20);
@@ -52,6 +58,22 @@ describe('the inventory is complete', () => {
       const page = read(`site/src/content/docs/${lang}/start/records.md`);
       for (const rel of Object.keys(inventory.network)) assert.ok(page.includes(path.posix.basename(rel)), `${lang}: ${rel}`);
     }
+  });
+
+  test('what is missing is printed as rows to fill in, with the lines to read, and a row left unfilled is refused', () => {
+    const text = "import { spawn } from 'node:child_process';\n// writeFileSync(\nfs.writeFileSync(out, text);\nspawn(tool, []);\nawait fetch(url);\n";
+    const one = { rel: 'plugins/emberdoor-x/lib/a.mjs', name: 'x/lib/a.mjs', text };
+    const written = rowsFor('writers', [{ ...one, re: WRITES }]);
+    const row = JSON.parse(written.split('\n').find((l) => l.startsWith('{"path"')).replace(/,$/, ''));
+    assert.deepEqual([Object.keys(row), row.writers], [['path', 'writers', 'en', 'it'], ['x/lib/a.mjs']]);
+    assert.match(written, /plugins\/emberdoor-x\/lib\/a\.mjs:3 {2}fs\.writeFileSync\(out, text\);/);
+    assert.doesNotMatch(written, /a\.mjs:2/);
+    assert.match(rowsFor('programs', [one]), /"x\/lib\/a\.mjs": "FILL IN[^"]*",\n.*a\.mjs:4 {2}spawn/s);
+    const network = rowsFor('network', [{ ...one, name: one.rel, ways: ['fetch'] }]);
+    assert.match(network, /"plugins\/emberdoor-x\/lib\/a\.mjs": \["fetch"\],/);
+    assert.match(network, /en\/start\/records\.md: \| `a\.mjs` \| FILL IN.*\n.*it\/start\/records\.md: \| `a\.mjs` \| FILL IN/);
+    assert.ok(!JSON.stringify(inventory).includes(FILL));
+    for (const lang of ['en', 'it']) assert.ok(!read(`site/src/content/docs/${lang}/start/records.md`).includes(FILL), lang);
   });
 
   test('a new connection is noticed in every spelling, in the plugins and in the application', () => {
@@ -85,10 +107,10 @@ describe('the inventory is complete', () => {
   });
 
   for (const lang of ['en', 'it']) {
-    test(`${lang}: the page names every record and the three network clients`, () => {
+    test(`${lang}: the page names every record and the network clients`, () => {
       const page = read(`site/src/content/docs/${lang}/start/records.md`);
       for (const r of inventory.records) assert.ok(page.includes(`| \`${r.path}\` | ${r[lang]} |`), r.path);
-      for (const client of ['perf-probe.mjs', 'lib/http.mjs', 'jira-read.mjs']) assert.ok(page.includes(client), client);
+      for (const client of ['perf-probe.mjs', 'lib/http.mjs', 'jira-read.mjs', 'edition-watch.mjs']) assert.ok(page.includes(client), client);
     });
   }
 });
