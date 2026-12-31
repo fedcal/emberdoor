@@ -6,7 +6,7 @@ import { cleanup, normalise, project } from './normalise-helpers.mjs';
 after(cleanup);
 
 test('every changed line of a long document is printed, tabs as tabs', () => {
-  const rst = `Title\n=====\n\n${Array.from({ length: 1500 }, (_, i) => `Part ${i}\n------\n\ntext ${i}\n`).join('\n')}\n::\n\n  a\tb\n`.replace('  a\tb', '  a b');
+  const rst = `Title\n=====\n\n${Array.from({ length: 1500 }, (_, i) => `Part ${i}\n----------\n\ntext ${i}\n`).join('\n')}\n::\n\n  a\tb\n`.replace('  a\tb', '  a b');
   const root = project({ 'long.rst': rst, 'short.rst': 'S\r\n=\r\n\r\nx\r\n' });
   const r = normalise(root, 'plan');
   assert.equal(r.code, 0, r.err);
