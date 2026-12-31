@@ -156,3 +156,25 @@ test('a name is not a place on disk, and a time is written in one form', () => {
   assert.equal(readEvent(line(0, 'PreToolUse', { agent_type: 'emberdoor-dev:spring-engineer' })).agent_type, 'emberdoor-dev:spring-engineer');
   assert.equal(readEvent({ ...line(0, 'Stop'), ts: '2026-12-25 (after the call with a client)' }), null);
 });
+
+test('calls at the same time: each keeps its own tool and its own beginning, and the oldest is the one shown', () => {
+  const calls = [line(0, 'SubagentStart', agent), line(1, 'PreToolUse', { ...agent, tool_name: 'Read', tool_use_id: 'r' }), line(20, 'PreToolUse', { ...agent, tool_name: 'Bash', tool_use_id: 'b' })];
+  const said = (events, seconds) => { const one = person(replay(events), 'a-1', seconds); return [one.tool, doingOf(one, START + seconds * 1000)]; };
+  assert.deepEqual(said(calls, 30), ['Read', 'for 29 s, and 1 more call']);
+  assert.deepEqual(said([...calls, line(25, 'PostToolUse', { ...agent, tool_name: 'Bash', tool_use_id: 'b', duration_ms: 5000 })], 30), ['Read', 'for 29 s']);
+  assert.deepEqual(said([...calls, line(25, 'PostToolUse', { ...agent, tool_name: 'Read', tool_use_id: 'r', duration_ms: 24_000 })], 30), ['Bash', 'for 10 s']);
+  assert.deepEqual(person(replay(calls), 'a-1', 30).open, [{ id: 'r', tool: 'Read', at: at(1) }, { id: 'b', tool: 'Bash', at: at(20) }]);
+});
+
+test('a question about one of several calls takes no time from another', () => {
+  const asked = person(replay([line(0, 'SubagentStart', agent), line(1, 'PreToolUse', { ...agent, tool_name: 'Read', tool_use_id: 'r' }), line(20, 'PreToolUse', { ...agent, tool_name: 'Bash', tool_use_id: 'b' }), line(21, 'PermissionRequest', { ...agent, tool_name: 'Bash' })]), 'a-1', 30);
+  assert.deepEqual([asked.tool, asked.calledAt, doingOf(asked, START + 30_000)], ['Bash', null, '']);
+});
+
+test('a main conversation of which only its agents speak has no beginning, so no clock runs for it', () => {
+  const heardOf = replay([line(0, 'SubagentStart', agent), line(5, 'PreToolUse', { ...agent, tool_name: 'Bash', tool_use_id: 't' })]);
+  assert.deepEqual([stateOf(person(heardOf, 'main', 309)), timeOf(person(heardOf, 'main', 309), START + 309_000)], ['heard of', 'start not seen']);
+  const spoke = apply(heardOf, readEvent(line(10, 'PreToolUse', { tool_name: 'Read', tool_use_id: 'm' })));
+  assert.equal(timeOf(person(spoke, 'main', 20), START + 20_000), 'start not seen');
+  assert.equal(timeOf(person(apply(heardOf, readEvent(line(10, 'SessionStart'))), 'main', 20), START + 20_000), '10 s');
+});

@@ -2,7 +2,7 @@
  * The plan of the office for one session: rooms, desks and what each person at a desk is doing. A plain
  * function of the state, used by the page and by the pane, so both draw the same plan.
  */
-import { MAIN } from './office.mjs';
+import { MAIN, oldestOf } from './office.mjs';
 import { doingOf, nameOf, roomOf, stateOf, timeOf } from './text-view.mjs';
 
 /** The six things a figure can show. None says "busy" on silence, and none says that somebody still waits. */
@@ -25,7 +25,22 @@ export function poseOf(agent, { gate = null, handoff = null } = {}) {
 
 const latestOf = (list) => list.reduce((last, one) => (last && Date.parse(last.ts) > Date.parse(one.ts) ? last : one), null);
 /** A gate stops counting as "what holds this agent" once the agent has made another call. */
-const holds = (gate, agent) => Boolean(gate) && (!agent.calledAt || Date.parse(gate.ts) >= Date.parse(agent.calledAt));
+const holds = (gate, agent) => Boolean(gate) && (!agent.lastCallAt || Date.parse(gate.ts) >= Date.parse(agent.lastCallAt));
+
+/** A call that a gate stopped never ran, and no event ends it before its batch is over: it is taken out of the open ones. */
+function withoutStopped(agent, gates) {
+  const stopped = new Set(gates.filter((g) => g.kind === 'gate_blocked' && g.call).map((g) => g.call));
+  const left = agent.open.filter((c) => !stopped.has(c.id));
+  if (left.length === agent.open.length || agent.before !== 'tool') return agent;
+  const free = (state) => (left.length === 0 && state === 'tool' ? 'active' : state);
+  return { ...agent, ...oldestOf(left), shown: free(agent.shown), before: free(agent.before) };
+}
+/** The tool on a desk and the words beside it. Whether a call goes on after a gate asked a person is not known. */
+function callOf(agent, seen, gate, now) {
+  if (gate?.kind === 'gate_escalated') return { tool: seen.tool, call: '' };
+  if (gate && agent.tool && !seen.tool) return { tool: agent.tool, call: 'stopped' };
+  return { tool: seen.tool, call: doingOf(seen, now) };
+}
 
 const GATE_SAYS = { gate_blocked: 'stopped by a gate', gate_escalated: 'a gate asked a person' };
 /** The words beside the pose. A gate or a handoff that holds the agent is said instead of the call it stopped. */
@@ -60,14 +75,15 @@ export function floorOf(session, now, panels = null) {
   const marks = marksOf(session.agents);
   const desks = session.agents.map((agent) => {
     const gates = panels?.gates.filter((g) => g.agent === agent.id) ?? [];
+    const seen = withoutStopped(agent, gates);
     const gate = latestOf(gates);
     const handoff = panels?.memory.handoffs?.filter((h) => h.fromId === agent.id).at(-1) ?? null;
     const holding = holds(gate, agent) ? gate : null;
-    const pose = poseOf(agent, { gate: holding, handoff });
+    const pose = poseOf(seen, { gate: holding, handoff });
     const [kind, mark] = [nameOf(agent), marks.get(agent.id)];
     return {
       id: agent.id, room: roomOf(agent), name: mark ? `${kind} ${mark}` : kind, kind, mark, seed: agent.type ?? agent.id, pose, main: agent.id === MAIN,
-      says: wordsOf(agent, pose, holding, handoff), asked: agent.before === 'asked', tool: agent.tool, time: timeOf(agent, now), call: doingOf(agent, now), parent: agent.parent,
+      says: wordsOf(seen, pose, holding, handoff), asked: agent.before === 'asked', ...callOf(agent, seen, holding, now), time: timeOf(agent, now), parent: agent.parent,
       gates: gates.length, gate: gate?.gate ?? null, handoff: handoff ? { to: handoff.to, status: handoff.status } : null,
     };
   });

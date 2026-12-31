@@ -17,6 +17,14 @@ export function switchedOff({ project = null, home = process.env.CLAUDE_CONFIG_D
   return said.at(-1) === false;
 }
 
+/** With a page open but nothing recorded for this long, the page was forgotten. */
+export const SILENT_MS = 3_600_000;
+const writtenAt = (data) => { try { return fs.statSync(path.join(data, 'events.jsonl')).mtimeMs; } catch { return 0; } };
+export function silent({ data, now = Date.now }) {
+  const since = now();
+  return () => (now() - Math.max(since, writtenAt(data)) >= SILENT_MS ? 'nothing was recorded for an hour' : null);
+}
+
 /** A question for the server to ask now and then: why it should end, or null. */
 export function gone({ data, project, home }) {
   const own = fileURLToPath(import.meta.url);

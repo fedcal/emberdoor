@@ -5,6 +5,7 @@
  *
  * Nobody reports that the person answered, so no sentence says that an agent waits.
  */
+import { readRecord } from './office-event.mjs';
 import { MAIN } from './office.mjs';
 import { budgetSentence } from './panel-text.mjs';
 import { clockOf, nameOf } from './text-view.mjs';
@@ -61,6 +62,24 @@ export function budgetNotices(metrics, { told = new Set(), from = 0 } = {}) {
   return metrics.filter((m) => m.what === 'budget' && Date.parse(m.ts) >= from)
     .flatMap((m) => m.passed.map((b, i) => ({ key: `${m.ts}/budget/${i}`, kind: 'budget', text: `${budgetSentence(b)}, said at the end of ${m.session ? `session ${idOf(m.session)}` : 'a session'}.` })))
     .filter(({ key }) => !told.has(key));
+}
+
+/**
+ * The part of a record that can hold a question that is still open: for each agent that asked in the last hour, its
+ * last question and what it did after it, and the ends of its session. The rest cannot change the count, and a status
+ * line has no time to go through it.
+ */
+export function openQuestions(text, now) {
+  const inOrder = (lines) => readRecord(lines.join('\n')).events.sort((a, b) => Date.parse(a.ts) - Date.parse(b.ts));
+  const lines = text.split('\n');
+  const whoOf = (e) => `${e.session_id} ${e.agent_id ?? MAIN}`;
+  const asked = inOrder(lines.filter((l) => l.includes('"PermissionRequest"'))).filter((e) => e.event === 'PermissionRequest' && now - Date.parse(e.ts) <= STALE_MS);
+  if (asked.length === 0) return [];
+  const last = new Map(asked.map((e) => [whoOf(e), Date.parse(e.ts)]));
+  const sessions = [...new Set(asked.map((e) => JSON.stringify(e.session_id)))];
+  const from = Math.min(...last.values());
+  return inOrder(lines.filter((l) => sessions.some((id) => l.includes(id))))
+    .filter((e) => Date.parse(e.ts) >= from && (e.event === 'SessionEnd' || Date.parse(e.ts) >= (last.get(whoOf(e)) ?? Infinity)));
 }
 
 /** How many asked the person in the last hour and were not heard of since, for a status line. */

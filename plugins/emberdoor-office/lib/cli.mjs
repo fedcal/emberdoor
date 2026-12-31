@@ -5,12 +5,12 @@
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { AFTER_SECONDS, askedNow, readHours } from './attention.mjs';
+import { AFTER_SECONDS, askedNow, openQuestions, readHours } from './attention.mjs';
 import { diskReader } from './disk.mjs';
 import { notifierOf, tell, watchRecord } from './notify.mjs';
 import { apply, emptyOffice, view } from './office.mjs';
 import { readSettings } from './project.mjs';
-import { readEvents } from './record.mjs';
+import { readFiles } from './record.mjs';
 import { gone } from './still-on.mjs';
 
 export { notifierOf };
@@ -29,8 +29,8 @@ export function dataFolderOf(env = process.env, home = os.homedir()) {
 /** How many agents asked the person and were not heard of since, or null when there is no record to read. */
 export function askedCount({ data = dataFolderOf(), now = Date.now() } = {}) {
   if (!data) return null;
-  const { events } = readEvents(data);
-  return events.length === 0 ? null : askedNow(view(events.reduce(apply, emptyOffice()), now).sessions, now);
+  const text = readFiles(data).map((f) => f.text).join('\n');
+  return text.trim() === '' ? null : askedNow(view(openQuestions(text, now).reduce(apply, emptyOffice()), now).sessions, now);
 }
 
 /** The settings of the project as the notifier uses them. */

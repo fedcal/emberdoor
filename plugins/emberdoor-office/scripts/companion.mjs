@@ -2,7 +2,7 @@
 /**
  * Shows the approaches of a design record as mockups, on this computer, and marks in it the one that is chosen.
  *
- *   node companion.mjs --design <record.json> --mockups <folder> [--port <n>] [--idle-minutes <n>]
+ *   node companion.mjs --design <record.json> --mockups <folder> [--project <folder>] [--port <n>] [--idle-minutes <n>]
  *
  * The mockup of an approach is <folder>/<its name in lower case, with dashes>.html; what it may hold is the list in
  * lib/drawing.mjs. It prints one address and
@@ -15,10 +15,10 @@ import { startServer } from '../lib/server.mjs';
 import { gone } from '../lib/still-on.mjs';
 import { untilStopped, why } from './office.mjs';
 
-const USE = 'Use: companion.mjs --design <record.json> --mockups <folder> [--port <number>] [--idle-minutes <number>]';
+const USE = 'Use: companion.mjs --design <record.json> --mockups <folder> [--project <folder>] [--port <number>] [--idle-minutes <number>]';
 
 export function readArguments(argv) {
-  const names = { '--design': 'file', '--mockups': 'mockups', '--port': 'port', '--idle-minutes': 'idle', '--host': 'host' };
+  const names = { '--design': 'file', '--mockups': 'mockups', '--project': 'project', '--port': 'port', '--idle-minutes': 'idle', '--host': 'host' };
   const options = { port: 0, idle: 10 };
   for (let i = 0; i < argv.length; i += 2) {
     if (!Object.hasOwn(names, argv[i]) || !argv[i + 1]) throw new CannotShow(USE);
@@ -36,7 +36,7 @@ async function main(argv) {
     const { approaches } = readDesign(options.file);
     const server = await startServer({
       host: options.host, port: options.port, idleMs: options.idle * 60_000, methods: ['GET', 'POST'], route: companionRoute(options),
-      watch: gone({ data: options.mockups }),
+      watch: gone({ data: options.mockups, project: options.project }),
       onStop: (reason) => console.log(`The mockups are closed: ${reason}.`),
     });
     untilStopped(server);

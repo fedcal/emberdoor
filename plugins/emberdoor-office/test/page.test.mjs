@@ -42,6 +42,7 @@ test('the page asks nobody but this server, and nothing private is in it', { ski
   assert.doesNotMatch(await page.run('document.documentElement.outerHTML'), /MARKER/);
   const panels = await page.run("document.getElementById('panels').innerText");
   for (const said of [/rm-recursive-force stopped spring-engineer/, /1,200 in, 340 out, 56,000 from cache \(measured\)/, /cost UNPRICED/, /Context: not measured/, /Lessons to look at: 4/, /Handoff spring-engineer to test-strategist: awaiting-reply/]) assert.match(panels, said);
+  assert.match(await page.run("document.getElementById('people').innerText"), /Bash, stopped/, 'a call that a gate stopped has no time');
   assert.ok(page.requests.length >= 8, `${page.requests.length} requests were seen`);
   assert.deepEqual(page.requests.filter((u) => !u.startsWith(server.url)), []);
   assert.deepEqual(page.problems, []);
@@ -79,6 +80,7 @@ test('what is not known of a question is written beside it, and only then', { sk
   assert.match(text, /asked you at \d\d:\d\d/);
   assert.doesNotMatch(text, /waiting|waits/);
   assert.equal(await page.run("document.getElementById('news').textContent"), 'appsec-reviewer asked for a permission.');
+  await picture(page, 'asked-desktop');
 });
 
 test('a replay ends where the live view is, and says that it is the past', { skip }, async (t) => {

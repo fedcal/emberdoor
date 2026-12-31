@@ -39,10 +39,13 @@ export function timeOf(agent, now) {
   const until = (last) => lasting(last - Date.parse(agent.since));
   return agent.shown === 'unknown' ? `at least ${until(Date.parse(agent.heardAt))}` : until(agent.endedAt ? Date.parse(agent.endedAt) : now);
 }
-/** How long the call it is in has lasted, or how long the last one took. Empty when neither is known. */
+/** How long the oldest open call has lasted and how many others are open, or how long the last one took. Empty when neither is known. */
 export function doingOf(agent, now) {
   if (agent.shown === 'unknown' || agent.shown === 'asked') return '';
-  if (agent.tool && agent.calledAt) return `for ${lasting(now - Date.parse(agent.calledAt))}`;
+  if (agent.calledAt) {
+    const others = agent.open.length - 1;
+    return `for ${lasting(now - Date.parse(agent.calledAt))}${others > 0 ? `, and ${others} more call${others === 1 ? '' : 's'}` : ''}`;
+  }
   return agent.tookMs === null || agent.tookMs === undefined ? '' : `last call ${lasting(agent.tookMs)}`;
 }
 

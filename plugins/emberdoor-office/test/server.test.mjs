@@ -2,12 +2,13 @@
 import assert from 'node:assert/strict';
 import { spawn, spawnSync } from 'node:child_process';
 import fs from 'node:fs';
+import http from 'node:http';
 import net from 'node:net';
 import path from 'node:path';
 import { test } from 'node:test';
 import { SERVED } from '../lib/live.mjs';
 import { refusal, startServer } from '../lib/server.mjs';
-import { switchedOff } from '../lib/still-on.mjs';
+import { SILENT_MS, silent, switchedOff } from '../lib/still-on.mjs';
 import { emptyTimeline, feed } from '../lib/timeline.mjs';
 import { readEvents } from '../lib/record.mjs';
 import { apply, emptyOffice } from '../lib/office.mjs';
@@ -144,4 +145,29 @@ test('the check of a request does not depend on what Node lets through', () => {
   assert.equal(refusal({ method: 'GET', url: '/k/', headers: {} }, rules), 'host');
   assert.equal(refusal({ method: 'GET', url: '*', headers: { host: '127.0.0.1:80' } }, rules), 'key');
   assert.equal(refusal({ method: 'GET', url: '/k/', headers: { host: 'localhost:80' } }, rules), null);
+});
+
+test('a page left open does not keep the office alive when nothing has been recorded for an hour', async (t) => {
+  const data = dataFolder(t);
+  const home = dataFolder(t);
+  fs.writeFileSync(recordOf(data), line(0, 'SessionStart'));
+  const clock = { now: Date.now() };
+  const ended = silent({ data, now: () => clock.now });
+  assert.equal(ended(), null);
+  clock.now += SILENT_MS - 1000;
+  assert.equal(ended(), null);
+  fs.utimesSync(recordOf(data), new Date(clock.now), new Date(clock.now));
+  clock.now += 2000;
+  assert.equal(ended(), null, 'something was recorded in between');
+  clock.now += SILENT_MS;
+  assert.equal(ended(), 'nothing was recorded for an hour');
+  let why = null;
+  const watched = silent({ data, now: () => clock.now });
+  const server = await open(t, { data, watch: watched, watchMs: 20, idleMs: 60_000, onStop: (reason) => { why = reason; } });
+  const messages = await hear(server, (m) => m.some((x) => x.name === 'record'));
+  assert.ok(messages.length > 0);
+  const reader = http.get(`${server.url}events`, (response) => { response.resume(); clock.now += SILENT_MS + 1000; });
+  await new Promise((resolve) => { reader.on('close', resolve); reader.on('error', resolve); });
+  await server.close('unused');
+  assert.equal(why, 'nothing was recorded for an hour');
 });

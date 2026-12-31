@@ -1,6 +1,6 @@
 /** The mockups of a design decision: who may ask, what a mockup may do, and what is written when a person chooses. */
 import assert from 'node:assert/strict';
-import { spawnSync } from 'node:child_process';
+import { spawn, spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import net from 'node:net';
 import path from 'node:path';
@@ -190,4 +190,21 @@ test('in a browser: when the record was changed under the page, the person sees 
   assert.equal(await page.run("document.getElementById('choose-0').textContent"), 'Choose Pagine separate, più ordine');
   assert.match(await page.run("document.getElementById('state').textContent"), /changed.*Choose again/);
   assert.deepEqual(now(), turned);
+});
+
+test('switched off in the settings of the project, the mockups close too', async (t) => {
+  const { file, dir } = await open(t);
+  const project = dataFolder(t);
+  const child = spawn(process.execPath, [PROGRAM, '--design', file, '--mockups', dir, '--project', project], { env: { ...process.env, CLAUDE_CONFIG_DIR: dataFolder(t) }, stdio: ['ignore', 'pipe', 'pipe'] });
+  t.after(() => child.kill());
+  let said = '';
+  child.stdout.on('data', (d) => {
+    said += d;
+    if (!/closes by itself/.test(said) || fs.existsSync(path.join(project, '.claude'))) return;
+    fs.mkdirSync(path.join(project, '.claude'));
+    fs.writeFileSync(path.join(project, '.claude', 'settings.local.json'), JSON.stringify({ enabledPlugins: { 'emberdoor-office@emberdoor': false } }));
+  });
+  const code = await new Promise((resolve) => { child.on('close', resolve); });
+  assert.equal(code, 0);
+  assert.match(said, /The mockups are closed: the plugin was switched off/);
 });

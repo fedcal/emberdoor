@@ -6,6 +6,8 @@
  * when nothing more is heard, `view` shows it as `unknown`, with what it was doing before. `asked` is the same:
  * that an agent asked the person is a fact with a time; that it still waits is not, because no event says that
  * the person answered. So whatever the agent does next ends the question.
+ *
+ * `calls` are the calls with no result yet, each with its own tool and its own beginning: an agent can make several at once.
  */
 export const QUIET_AFTER_MS = 60_000;
 export const MAIN = 'main';
@@ -14,10 +16,10 @@ const MOST_AGENTS = 500;
 
 export const emptyOffice = () => Object.freeze({ sessions: Object.freeze({}) });
 
-const newcomer = (id) => ({ id, type: null, parent: null, since: null, endedAt: null, heardAt: null, state: 'known', calls: {}, askedFor: null, askedTool: null, outcome: null, runs: 0, trouble: null, calledAt: null, tookMs: null, askedAt: null, turnAt: null, stoppedAt: null });
+const newcomer = (id) => ({ id, type: null, parent: null, since: null, endedAt: null, heardAt: null, state: 'known', calls: {}, askedFor: null, askedTool: null, outcome: null, runs: 0, trouble: null, lastCallAt: null, tookMs: null, askedAt: null, turnAt: null, stoppedAt: null });
 const without = (calls, id) => Object.fromEntries(Object.entries(calls).filter(([key]) => key !== id));
 const working = (calls) => ({ calls, state: Object.keys(calls).length > 0 ? 'tool' : 'active', askedFor: null, askedTool: null });
-const over = (state) => (agent, event) => ({ state, calls: {}, calledAt: null, askedFor: null, askedTool: null, outcome: event.outcome ?? null, endedAt: state === 'ended' ? event.ts : null, stoppedAt: event.ts });
+const over = (state) => (agent, event) => ({ state, calls: {}, lastCallAt: null, askedFor: null, askedTool: null, outcome: event.outcome ?? null, endedAt: state === 'ended' ? event.ts : null, stoppedAt: event.ts });
 
 function begin(agent, event) {
   // Told twice of the same start, the agent has still started once; after an end it has been called again.
@@ -25,13 +27,13 @@ function begin(agent, event) {
   return { ...working(agent.calls), since: same ? agent.since : event.ts, runs: same ? agent.runs : agent.runs + 1, parent: event.parent_agent_id ?? agent.parent, outcome: null, endedAt: null, trouble: null };
 }
 /** A new call after an end means that the end was refused: a gate can send an agent back to work. */
-const call = (agent, event) => ({ ...working({ ...agent.calls, [event.tool_use_id ?? event.tool_name ?? '']: event.tool_name ?? null }), calledAt: event.ts, trouble: null, outcome: null });
+const call = (agent, event) => ({ ...working({ ...agent.calls, [event.tool_use_id ?? event.tool_name ?? '']: { tool: event.tool_name ?? null, at: event.ts } }), lastCallAt: event.ts, trouble: null, outcome: null });
 /** `trouble` is how the last call ended when it did not go well. The next call takes it away. A result that comes after the end wakes nobody. */
 const returned = (trouble) => (agent, event) => ({ ...(agent.state === 'ended' ? {} : { ...working(without(agent.calls, event.tool_use_id ?? event.tool_name ?? '')), trouble }), tookMs: event.duration_ms ?? null });
 
 /** What each event changes in the agent it is about. An event that is not here is a sign of life, and ends a question. */
 const CHANGES = {
-  SessionStart: () => ({ state: 'idle', outcome: null }),
+  SessionStart: (agent, event) => ({ state: 'idle', outcome: null, since: agent.since ?? event.ts }),
   UserPromptSubmit: (agent, event) => ({ ...working(agent.calls), outcome: null, trouble: null, turnAt: event.ts, stoppedAt: null }),
   SubagentStart: begin,
   PreToolUse: call,
@@ -60,7 +62,7 @@ const latest = (one, other) => (one && Date.parse(one) > Date.parse(other) ? one
 
 /** The office after one event made by `readEvent`. */
 export function apply(office, event) {
-  const session = own(office.sessions, event.session_id) ?? { id: event.session_id, project: null, agents: { [MAIN]: { ...newcomer(MAIN), since: event.ts, heardAt: event.ts } } };
+  const session = own(office.sessions, event.session_id) ?? { id: event.session_id, project: null, agents: { [MAIN]: { ...newcomer(MAIN), since: event.agent_id ? null : event.ts, heardAt: event.ts } } };
   const id = event.agent_id ?? MAIN;
   const agent = own(session.agents, id) ?? newcomer(id);
   const change = CHANGES[event.event]?.(agent, event) ?? {};
@@ -76,10 +78,16 @@ export function apply(office, event) {
   return Object.freeze({ sessions: Object.freeze(Object.fromEntries(makeRoom(sessions, MOST_SESSIONS, (s) => s.agents[MAIN]?.state === 'ended'))) });
 }
 
+/** The call to show is the oldest one, with its own beginning. */
+export const oldestOf = (open) => ({ open, tool: open[0]?.tool ?? null, calledAt: open[0]?.at ?? null });
+
 function show({ calls, state, askedTool, ...agent }, now, quietAfter) {
   const quiet = state !== 'ended' && now - Date.parse(agent.heardAt) >= quietAfter;
   const goesOn = ['active', 'tool', 'asked'].includes(state);
-  return { ...agent, shown: quiet && goesOn ? 'unknown' : state, before: state, quiet, tool: askedTool ?? Object.values(calls).find(Boolean) ?? null };
+  const open = Object.entries(calls).map(([id, { tool, at }]) => ({ id, tool, at })).sort((a, b) => Date.parse(a.at) - Date.parse(b.at));
+  // A question names a tool and not a call, so no call lends it a time.
+  const call = askedTool ? { open, tool: askedTool, calledAt: null } : oldestOf(open);
+  return { ...agent, ...call, shown: quiet && goesOn ? 'unknown' : state, before: state, quiet };
 }
 
 /** What can be said at the moment `now`, in milliseconds. After `quietAfter` without news, neither work nor a question is claimed to go on. */

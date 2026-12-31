@@ -71,7 +71,7 @@ export function panelsFor(session, events, project) {
   const returns = (project?.metrics ?? []).filter((m) => m.what === 'return' && m.session === session.id && m.tokens !== null);
   return {
     measured: { gates: Array.isArray(project?.metrics), usage: rows.length > 0, context: context !== null, memory: project?.state === 'read' },
-    gates: metrics.filter((m) => m.what === 'gate').map((g) => ({ ts: g.ts, kind: g.kind, gate: g.gate, agentType: g.agentType, agent: deskOf(g, session, callers), page: pageOf(g.gate) })),
+    gates: metrics.filter((m) => m.what === 'gate').map((g) => ({ ts: g.ts, kind: g.kind, gate: g.gate, agentType: g.agentType, agent: deskOf(g, session, callers), call: g.toolUseId, page: pageOf(g.gate) })),
     tokens: {
       session: spent(rows, project?.prices ?? null),
       agents: agents.map((name) => ({ name, ...spent(rows.filter((r) => r.agent === name), project?.prices ?? null) })),

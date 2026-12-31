@@ -5,7 +5,7 @@
  *   node office.mjs --data <folder> [--project <folder>] [--port <n>] [--idle-minutes <n>]
  *
  * It prints one address and starts no browser. It ends by itself: after some minutes with nobody looking, when
- * the plugin is switched off or removed, or with Ctrl+C. Exit 0 when it was closed, 2 when it could not open.
+ * nothing was recorded for an hour, when the plugin is switched off or removed, or with Ctrl+C. Exit 0 when it was closed, 2 when it could not open.
  */
 import { startedDirectly } from '../lib/entry.mjs';
 import { readInstalled } from '../lib/installed.mjs';
@@ -13,7 +13,7 @@ import { liveRoute } from '../lib/live.mjs';
 import { noticeSettings } from '../lib/cli.mjs';
 import { watchRecord } from '../lib/notify.mjs';
 import { startServer } from '../lib/server.mjs';
-import { gone } from '../lib/still-on.mjs';
+import { gone, silent } from '../lib/still-on.mjs';
 
 const USE = 'Use: office.mjs --data <folder> [--project <folder>] [--port <number>] [--idle-minutes <number>]';
 const IDLE_MINUTES = 10;
@@ -46,11 +46,12 @@ export function untilStopped(server) {
 async function main(argv) {
   const options = readArguments(argv);
   if (options.problem) { console.error(options.problem); process.exitCode = 2; return; }
+  const [ended, forgotten] = [gone(options), silent(options)];
   let server;
   let quiet = () => {};
   try {
     server = await startServer({
-      host: options.host, port: options.port, idleMs: options.idle * 60_000, watch: gone(options),
+      host: options.host, port: options.port, idleMs: options.idle * 60_000, watch: () => ended() ?? forgotten(),
       route: liveRoute({ data: options.data, project: options.project, streams: () => server.streams, inventory: () => readInstalled({ project: options.project }) }),
       onStop: (reason) => { quiet(); console.log(`The office is closed: ${reason}.`); },
     });
@@ -59,6 +60,6 @@ async function main(argv) {
   const notice = options.project ? await noticeSettings(options.project) : { on: false };
   if (notice.on) quiet = watchRecord({ data: options.data, project: options.project, afterMs: notice.afterMs, hours: notice.hours });
   console.log(`The office is open on this computer only: ${server.url}`);
-  console.log(`Open the whole address in a browser. It closes by itself after ${options.idle} minutes with nobody looking.`);
+  console.log(`Open the whole address in a browser. It closes by itself after ${options.idle} minutes with nobody looking, or after an hour with nothing recorded.`);
 }
 if (startedDirectly(import.meta.url)) await main(process.argv.slice(2));

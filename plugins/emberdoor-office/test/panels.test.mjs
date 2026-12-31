@@ -140,3 +140,27 @@ test('under a desk, what tells two agents apart is never cut', () => {
   assert.deepEqual([labelOf({ kind: 'spring-engineer', mark: null }, 12), labelOf({ kind: 'Explore', mark: null }, 12)], [['spring-', 'engineer'], ['Explore', '']]);
   for (const kind of ['spring-engineer', 'averyveryverylongname', 'one-two-three-four-five-six']) for (const words of labelOf({ kind, mark: null }, 12)) assert.ok(words.length <= 12, words);
 });
+
+const deskWith = (events, gates, now) => floorOf(view(events.reduce(apply, emptyOffice()), now).sessions[0], now, { gates, memory: { handoffs: null } }).flatMap((r) => r.desks).find((d) => d.id === 'a-0');
+const stopped = (seconds, call) => ({ ts: before(seconds), kind: 'gate_blocked', gate: 'rm-recursive-force', agent: 'a-0', call });
+
+test('a call that a gate stopped is not going on: no time is counted for it', () => {
+  const now = Date.now();
+  const one = deskWith(LIVE, [stopped(4.9, 't-0')], now);
+  assert.deepEqual([one.pose, one.says, one.tool, one.call], ['blocked', 'stopped by a gate', 'Bash', 'stopped']);
+  const other = { ...spring, tool_name: 'Read', tool_use_id: 't-9' };
+  const goesOn = deskWith([...LIVE, line(3, 'PreToolUse', other)], [stopped(4.9, 't-0')], now);
+  assert.deepEqual([goesOn.pose, goesOn.tool], ['working', 'Read']);
+  assert.match(goesOn.call, /^for 3 s$/);
+  const free = deskWith([...LIVE, line(3, 'PreToolUse', other), line(1, 'PostToolUse', { ...other, duration_ms: 2000 })], [stopped(4.9, 't-0')], now);
+  assert.deepEqual([free.pose, free.says, free.tool], ['working', 'at work', null]);
+});
+
+test('a gate that asked a person: whether the call goes on is not known, so no time is said', () => {
+  const desk = deskWith(LIVE, [{ ...stopped(4.9, 't-0'), kind: 'gate_escalated' }], Date.now());
+  assert.deepEqual([desk.pose, desk.tool, desk.call], ['blocked', 'Bash', '']);
+});
+
+test('the gate on a panel names the call it stopped, so that the desk can leave it out', async (t) => {
+  assert.equal((await panels(projectFolder(t))).gates[0].call, 't-0');
+});

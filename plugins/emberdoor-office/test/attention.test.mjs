@@ -8,6 +8,7 @@ import { askedCount, dataFolderOf, noticeSettings } from '../lib/cli.mjs';
 import { notifierOf, tell, watchRecord } from '../lib/notify.mjs';
 import { apply, emptyOffice, view } from '../lib/office.mjs';
 import { readMetric } from '../lib/project.mjs';
+import { readEvents } from '../lib/record.mjs';
 import { clockOf } from '../lib/text-view.mjs';
 import { at, dataFolder, START } from './helpers.mjs';
 import { putIn } from './project-folder.mjs';
@@ -135,4 +136,37 @@ test('following a project, a budget passed while it is watched is told once', as
   await wait(200);
   assert.equal(said.length, 1);
   assert.match(said[0], /\(estimated\)/);
+});
+
+/** Repeatable numbers, so that a failure can be seen again. */
+const dice = (seed) => () => { seed = (seed * 1103515245 + 12345) % 2147483648; return seed / 2147483648; };
+
+test('the quick count for the status line is the count of the whole office, whatever is in the record', (t) => {
+  const kinds = ['PreToolUse', 'PostToolUse', 'PermissionRequest', 'PermissionRequest', 'SubagentStart', 'SubagentStop', 'Stop', 'PostToolBatch', 'SessionEnd', 'TaskCreated'];
+  const counts = new Set();
+  for (let seed = 1; seed <= 150; seed += 1) {
+    const roll = dice(seed);
+    const pick = (list) => list[Math.floor(roll() * list.length)];
+    const events = Array.from({ length: 5 + Math.floor(roll() * 25) }, () => ({ ...line(Math.floor(roll() * 5000), pick(kinds), { tool_name: 'Bash', tool_use_id: pick(['x', 'y']) }), session_id: pick(['s-1', 's-2']), ...pick([{}, { agent_id: 'a-1' }, { agent_id: 'a-2' }]) }));
+    const data = dataFolder(t);
+    fs.writeFileSync(path.join(data, 'events.jsonl'), events.map((e) => `${JSON.stringify(e)}\n`).join(''));
+    const now = START + 5_000_000;
+    const slow = askedNow(view(readEvents(data).events.reduce(apply, emptyOffice()), now).sessions, now);
+    assert.equal(askedCount({ data, now }), slow, `seed ${seed}`);
+    counts.add(slow);
+  }
+  assert.ok(counts.size >= 3, 'the samples are not all alike');
+});
+
+test('a full record is counted in a small part of the time that the whole office takes', (t) => {
+  const data = dataFolder(t);
+  const many = Array.from({ length: 12_000 }, (_, i) => line(i / 10, i % 2 ? 'PostToolUse' : 'PreToolUse', { agent_id: `a-${i % 40}`, tool_name: 'Bash', tool_use_id: `t-${i >> 1}` }));
+  fs.writeFileSync(path.join(data, 'events.jsonl'), [...many, line(1201, 'PermissionRequest', { agent_id: 'a-1' })].map((e) => `${JSON.stringify(e)}\n`).join(''));
+  const now = START + 1_205_000;
+  const timed = (work) => { const began = performance.now(); assert.equal(work(), 1); return performance.now() - began; };
+  const best = (work) => Math.min(...[1, 2, 3].map(() => timed(work)));
+  const slow = best(() => askedNow(view(readEvents(data).events.reduce(apply, emptyOffice()), now).sessions, now));
+  const quick = best(() => askedCount({ data, now }));
+  t.diagnostic(`${process.platform}: 12,001 events, whole office ${slow.toFixed(0)} ms, quick count ${quick.toFixed(0)} ms`);
+  assert.ok(quick < slow / 2, `${quick} ms against ${slow} ms`);
 });
