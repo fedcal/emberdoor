@@ -60,7 +60,7 @@ for (let i = 0; i < MAX_STEPS && state.state === 'ready'; i += 1) {
     `Follow its steps in order: the failing test first, seen to fail, then the code. Touch only the files it names; if it needs another, stop and say so.\n` +
     (last?.task === task.id ? `An earlier attempt did not pass: ${last.report?.summary ?? 'no report'}\nFind the cause before you change code.\n` : '') +
     `Commit the task. Then run this line exactly as it is, in one call:\n\n    ${finish}\n\n` +
-    `It writes the ledger only if the check passes. ${CLI} Never run the part after the last && by itself, and never change the check to make it pass.`,
+    `It records how each check ended, and the ledger entry only if all of them passed. ${CLI} Never run \`plan ran\` or \`plan done\` by itself, and never change the check to make it pass.`,
     { label: `task:${task.id}`, phase: 'Tasks', model: 'sonnet', effort: 'medium', schema: BUILD_SCHEMA },
   )
   last = { task: task.id, report }
@@ -72,18 +72,32 @@ if (state.state !== 'complete') {
   return { status: 'stopped', reason: state.why ?? `more than ${MAX_STEPS} steps`, done: state.done ?? null, total: state.total ?? null }
 }
 
+const CLOSING_SCHEMA = {
+  type: 'object',
+  required: ['results'],
+  properties: { results: { type: 'array', items: { type: 'object', required: ['exitCode', 'output'], properties: { exitCode: { type: 'integer' }, output: { type: 'string', maxLength: 1200 } } } } },
+}
+
 phase('Closing checks')
-const closing = state.closingChecks.length
+const checks = state.closingChecks
+if (state.closingProblem) return { status: 'closing checks not run', reason: state.closingProblem, done: state.done, total: state.total, closing: null }
+const closing = checks.length
   ? await agent(
-      `Every task of the plan in ${plan} is recorded as done. Run its closing checks and report the real output of each; change nothing:\n` +
-      state.closingChecks.map((c) => `- \`${c.command}\` (expected: ${c.expected})`).join('\n'),
-      { label: 'closing', phase: 'Closing checks', model: 'sonnet', effort: 'low', schema: { type: 'object', required: ['passed', 'output'], properties: { passed: { type: 'boolean' }, output: { type: 'string', maxLength: 1200 } } } },
+      `Every task of the plan in ${plan} is recorded as done. Run its closing checks, each in a call of its own, and report for each, in this order, the exit code and the real end of its output; change nothing:\n` +
+      checks.map((c) => `- \`${c.command.includes('|') ? `set -o pipefail; ${c.command}` : c.command}\` (expected: ${c.expected})`).join('\n'),
+      { label: 'closing', phase: 'Closing checks', model: 'sonnet', effort: 'low', schema: CLOSING_SCHEMA },
     )
   : null
-if (!closing) log('The plan has no closing check: nothing says that the whole works together.')
+// One result for each check, or the plan is not closed: a missing one is not a pass.
+const results = closing?.results ?? []
+const ended = !checks.length ? 'complete, not checked as a whole'
+  : results.some((r) => r.exitCode !== 0) ? 'closing checks failed'
+    : results.length === checks.length ? 'complete' : 'closing checks not run'
+if (!checks.length) log('The plan has no closing check: nothing says that the whole works together.')
+else if (ended === 'closing checks not run') log(`Results came back for ${results.length} of ${checks.length} closing checks.`)
 
 return {
-  status: closing ? (closing.passed ? 'complete' : 'closing checks failed') : 'complete, not checked as a whole',
+  status: ended,
   done: state.done,
   total: state.total,
   closing,

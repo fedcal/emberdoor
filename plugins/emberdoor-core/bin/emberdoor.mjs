@@ -1253,8 +1253,8 @@ function help() {
                                 [--base <branch or commit>] [--on YYYY-MM-DD]
   emberdoor plan lint <plan.json> what can be computed about a plan.v2: a task with no test, a step that cannot be run, a
                                 task against a recorded decision (exit 0 none, 1 findings, 2 could-not-measure)
-  emberdoor plan next <plan.json> the first task not done yet, and the line that closes it; plan done <plan.json> <task>
-                                writes it in the ledger (exit 0, 1 stuck or refused, 2 could-not-measure)
+  emberdoor plan next <plan.json> the first task not done yet, and the line that closes it: plan ran records how each check
+                                ended, plan done writes the task in the ledger if all passed (exit 0, 1 stuck or refused, 2 could-not-measure)
   emberdoor impact links [<event>]    which departments a change touches: a price, a market, a policy
   emberdoor stacks [list]         the stacks this repository uses, the files that show it, the pack for each
   emberdoor stacks show <pack>    what a stack pack runs here, and what it leaves to a reader

@@ -59,6 +59,17 @@ describe('plan lint', () => {
     assert.equal(lint(root, adds('Remove lodash from the list.')).status, 0, 'taking it out follows the decision');
     assert.equal(lint(root, (p) => { p.tasks[0].steps[1].command = 'npm install lodash@4'; }).status, 1, 'in a command too');
   });
+  test('a decision is matched by its own condition; one that only shares words is a note and fails nothing', () => {
+    const root = project([['convention', 'Published schemas are never edited; a change adds a version'], ['constraint', 'The kernel has zero runtime dependencies'], ['convention', 'Actions are pinned by SHA, never by moving tag'], DEP]);
+    for (const text of ['Edit the README.', 'Fix the lodash comparison page.', 'Print the dependency list at runtime.', 'Add a table of the runtime dependencies to the desktop page.', 'Update the test that reads package-lodash.json.']) {
+      const r = lint(root, adds(text));
+      assert.equal(r.status, 0, `${text}\n${r.out}`);
+      assert.match(r.out, /0 finding\(s\)/, text);
+    }
+    assert.match(lint(root, adds('Edit the published schemas in place.')).out, /^T1 {2}note {2}"Edit the published schemas/m);
+    assert.equal(lint(root, adds('Add zod as a runtime dependency of the kernel.')).status, 1);
+    for (const text of ['Aggiungi lodash al pacchetto.', 'Switch to lodash.', 'Import the lodash helpers.', 'Run npm install -D lodash']) assert.equal(lint(root, adds(text)).status, 1, text);
+  });
   test('a decision that expired or was replaced is not compared; a glossary word is', () => {
     assert.equal(lint(project([[DEP[0], DEP[1], 'expires: 2020-01-01\n']]), adds('Add lodash.')).status, 0);
     assert.equal(lint(project([DEP, ['decision', 'lodash is allowed', 'supersedes: fact-0001\n']]), adds('Add lodash.')).status, 0);

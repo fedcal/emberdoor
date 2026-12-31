@@ -115,8 +115,8 @@ emberdoor — Emberdoor for Claude Code
                                 [--base <branch or commit>] [--on YYYY-MM-DD]
   emberdoor plan lint <plan.json> what can be computed about a plan.v2: a task with no test, a step that cannot be run, a
                                 task against a recorded decision (exit 0 none, 1 findings, 2 could-not-measure)
-  emberdoor plan next <plan.json> the first task not done yet, and the line that closes it; plan done <plan.json> <task>
-                                writes it in the ledger (exit 0, 1 stuck or refused, 2 could-not-measure)
+  emberdoor plan next <plan.json> the first task not done yet, and the line that closes it: plan ran records how each check
+                                ended, plan done writes the task in the ledger if all passed (exit 0, 1 stuck or refused, 2 could-not-measure)
   emberdoor impact links [<event>]    which departments a change touches: a price, a market, a policy
   emberdoor stacks [list]         the stacks this repository uses, the files that show it, the pack for each
   emberdoor stacks show <pack>    what a stack pack runs here, and what it leaves to a reader
@@ -340,14 +340,15 @@ pubbliche non sono misurate. Vedi
 ## `emberdoor plan lint`
 
 Legge un file `plan.v2` e dice ciò che si può calcolare prima che cominci la prima attività: un'attività senza un passo di
-test, un passo `run` o `verify` senza comando o senza risultato atteso, una dipendenza che manca o gira in tondo, e un'attività che fa ciò che una decisione registrata rifiuta. Non scrive nulla.
+test, un passo `run` o `verify` senza comando o senza risultato atteso, un controllo il cui codice di uscita è nascosto da altro, una dipendenza che manca o gira in tondo, e un'attività che fa ciò che una decisione registrata rifiuta. Non scrive nulla.
 
 | Comando | Cosa fa | Uscita |
 |---|---|---|
 | `plan lint <plan.json> [--json]` | stampa ogni problema con l'attività e la regola | 0 nessuno, 1 problemi, 2 non misurabile |
 
 Il confronto con le decisioni legge i titoli dei fatti attivi, e solo quelli che rifiutano qualcosa a chiare lettere, come
-"non usiamo X" o "Y, non X". Non capisce il significato: l'ultima riga dice quante decisioni sono state confrontate e
+"non usiamo X" o "Y, non X". Per un problema serve un verbo come aggiungere o usare subito prima della cosa rifiutata;
+un'attività che ha solo parole in comune con una decisione riceve una `note`, che non cambia il codice di uscita. Non capisce il significato: l'ultima riga dice quante decisioni sono state confrontate e
 quante richiedono un lettore. Un'attività che nomina l'id del fatto lo ha già affrontato. Un'attività che cambia solo
 documenti richiede un controllo, non un test.
 
@@ -358,12 +359,14 @@ Tengono il segno in un `plan.v2`, così un'esecuzione interrotta riprende da dov
 | Comando | Cosa fa | Uscita |
 |---|---|---|
 | `plan next <plan.json> [--json]` | stampa la prima attività non finita che non aspetta nulla, e la riga che la chiude | 0 un'attività, o il piano è completo; 1 bloccato; 2 non misurabile |
-| `plan done <plan.json> <id attività>` | scrive l'attività nel registro, `.emberdoor/scratch/plans/` | 0 scritta, 1 rifiutata, 2 non misurabile |
+| `plan ran <plan.json> <id attività> <numero del controllo> <codice di uscita>` | registra com'è finito un controllo dell'attività | 0 è passato, 1 è fallito o viene rifiutato, 2 non misurabile |
+| `plan done <plan.json> <id attività>` | scrive l'attività nel registro, `.emberdoor/scratch/plans/`, se l'ultimo risultato registrato di ogni suo controllo è 0 | 0 scritta, 1 rifiutata, 2 non misurabile |
 
-La riga che chiude un'attività è `( il suo controllo ) && emberdoor plan done ...`, per una shell POSIX. La voce viene scritta solo se il
-controllo è finito con 0, e il controllo resta visibile ai gate della shell. Anche `plan done` da solo scrive la voce: il
-registro dice a che punto è un'esecuzione, non prova che il lavoro sia giusto. Un'attività cambiata dopo essere stata
-finita è da rifare. Il workflow `emberdoor-execute-plan` usa i due comandi, con un agente nuovo per ogni attività.
+La riga che chiude un'attività esegue ogni controllo, passa il suo codice di uscita a `plan ran` e poi chiama `plan done`. È per una
+shell POSIX, e i controlli restano visibili ai gate della shell. `plan done` da solo viene rifiutato se non c'è un risultato registrato. Un
+controllo viene rifiutato quando qualcosa ne nasconde il codice di uscita: `;`, `||`, `&`, una seconda riga, un commento o
+un'altra shell; `&&` e una pipe vanno bene. Emberdoor crede al codice che riceve: il registro dice a che punto è un'esecuzione, non
+prova che il lavoro sia giusto. Un'attività cambiata dopo essere stata finita è da rifare. Il workflow `emberdoor-execute-plan` usa questi comandi, con un agente nuovo per ogni attività.
 
 ## `emberdoor impact`
 

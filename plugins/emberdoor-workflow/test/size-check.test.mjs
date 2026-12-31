@@ -64,6 +64,15 @@ describe('size-check', () => {
     assert.deepEqual(check('side-by-side', (p) => p.tasks[1].files.modify.push('SRC\\parse.js')), [['T1', 'shared-file']]);
     assert.deepEqual(check('in-order', (p) => p.tasks[1].files.modify.push('app/models.py')), [], 'T2 waits for T1');
   });
+  test('a wait through another task is a wait', () => {
+    const chain = (p) => {
+      const last = structuredClone(p.tasks[1]);
+      Object.assign(last, { id: 'T3', dependsOn: ['T2'], files: { create: [], modify: [p.tasks[0].files.create[0] ?? p.tasks[0].files.modify[0]], test: [] }, interfaces: { consumes: p.tasks[0].interfaces.produces, produces: [] } });
+      p.tasks.push(last);
+    };
+    assert.deepEqual(check('in-order', chain).filter(([id]) => id === 'T3' || id === 'T1'), []);
+    assert.deepEqual(check('in-order', (p) => { chain(p); p.tasks[2].dependsOn = []; }).map(([, rule]) => rule).filter((r) => r !== 'closing-check').sort(), ['missing-order', 'shared-file']);
+  });
   test('closing-check: run by a task that does not wait for the others', () => {
     const early = (p) => { p.tasks[0].steps.find((s) => s.kind === 'verify').command = 'npm test'; };
     assert.deepEqual(check('side-by-side', early), [['T1', 'closing-check']]);

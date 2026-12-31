@@ -124,8 +124,8 @@ emberdoor — Emberdoor for Claude Code
                                 [--base <branch or commit>] [--on YYYY-MM-DD]
   emberdoor plan lint <plan.json> what can be computed about a plan.v2: a task with no test, a step that cannot be run, a
                                 task against a recorded decision (exit 0 none, 1 findings, 2 could-not-measure)
-  emberdoor plan next <plan.json> the first task not done yet, and the line that closes it; plan done <plan.json> <task>
-                                writes it in the ledger (exit 0, 1 stuck or refused, 2 could-not-measure)
+  emberdoor plan next <plan.json> the first task not done yet, and the line that closes it: plan ran records how each check
+                                ended, plan done writes the task in the ledger if all passed (exit 0, 1 stuck or refused, 2 could-not-measure)
   emberdoor impact links [<event>]    which departments a change touches: a price, a market, a policy
   emberdoor stacks [list]         the stacks this repository uses, the files that show it, the pack for each
   emberdoor stacks show <pack>    what a stack pack runs here, and what it leaves to a reader
@@ -343,15 +343,16 @@ not measured. See [Inventory an existing repository](/en/how-to/inventory-a-repo
 ## `emberdoor plan lint`
 
 Reads one `plan.v2` file and says what can be computed about it before the first task starts: a task with no test step, a
-`run` or `verify` step with no command or no expected result, a dependency that is missing or goes in a circle, and
-a task that does what a recorded decision rejects. It writes nothing.
+`run` or `verify` step with no command or no expected result, a check whose exit code something else hides, a dependency that is missing or goes in a
+circle, and a task that does what a recorded decision rejects. It writes nothing.
 
 | Command | Does | Exit |
 |---|---|---|
 | `plan lint <plan.json> [--json]` | prints each finding with its task and rule | 0 none, 1 findings, 2 could not measure |
 
 The comparison with the decisions reads the titles of the active facts, and only those that reject something in so many
-words, such as "does not depend on X" or "Y, not X". It does not understand meaning: the last line says how many
+words, such as "does not depend on X" or "Y, not X". A finding needs a verb such as add or use just before the thing that is
+rejected; a task that only shares words with a decision gets a `note`, which does not change the exit code. It does not understand meaning: the last line says how many
 decisions were compared and how many need a reader. A task that names the fact id has dealt with it. A task that changes
 documents only needs a check, not a test.
 
@@ -362,11 +363,14 @@ They keep the place in a `plan.v2`, so a run that was cut short goes on where it
 | Command | Does | Exit |
 |---|---|---|
 | `plan next <plan.json> [--json]` | prints the first task that is not done and waits for nothing, and the line that closes it | 0 a task, or the plan is complete; 1 stuck; 2 could not measure |
-| `plan done <plan.json> <task id>` | writes the task in the ledger, `.emberdoor/scratch/plans/` | 0 written, 1 refused, 2 could not measure |
+| `plan ran <plan.json> <task id> <check number> <exit code>` | records how one check of the task ended | 0 it passed, 1 it failed or is refused, 2 could not measure |
+| `plan done <plan.json> <task id>` | writes the task in the ledger, `.emberdoor/scratch/plans/`, if the last recorded result of each of its checks is 0 | 0 written, 1 refused, 2 could not measure |
 
-The line that closes a task is `( its check ) && emberdoor plan done ...`, for a POSIX shell. The entry is written only if the check ended
-with 0, and the check stays in sight of the shell gates. Running `plan done` by itself writes the entry too: the ledger
-says where a run is, it does not prove that the work is right. A task changed after it was done is to be done again.
+The line that closes a task runs each check, passes its exit code to `plan ran`, and then calls `plan done`. It is for a POSIX
+shell, and the checks stay in sight of the shell gates. `plan done` by itself is refused when no result is recorded. A check is
+refused when something hides its exit code: `;`, `||`, `&`, a second line, a comment or another shell; `&&` and a
+pipe are fine. Emberdoor believes the exit code it is given, so the ledger says where a run is and does not prove that the work is
+right. A task changed after it was done is to be done again.
 The `emberdoor-execute-plan` workflow uses both commands, with a new agent for each task.
 
 ## `emberdoor impact`
