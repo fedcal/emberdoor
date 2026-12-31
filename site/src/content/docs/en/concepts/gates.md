@@ -68,7 +68,9 @@ is never executed (a heredoc body written to a file, a JavaScript string, a look
 Measured on 2026-12-08 on one macOS machine: with M82 alone, 60 of the 68 got no decision and the
 other 8 were denied by older rules that read never-executed text as commands (a phrase inside a
 heredoc body being written to a file, a property named `emberdoor` in `node -e` code). Since the
-heredoc fix (issue #166) all 68 get no decision. These are counts on that
+heredoc fix (issue #166) all 68 get no decision. Three were added later: a folder with a similar name, and
+two forms of `node -e` or `python3` code that can only print the name of a settings file. On 2026-12-31 all 71 get
+no decision. Code in any form that the gate cannot read to the end is still refused when it names one of those files. These are counts on that
 corpus, not a guarantee about commands outside it.
 
 **What is not judged (the residual).** The hook receives the command string and nothing else. The

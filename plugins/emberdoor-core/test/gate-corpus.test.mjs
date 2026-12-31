@@ -24,14 +24,12 @@ describe('gate benign corpus', () => {
     assert.equal(rejected, 0);
   });
 
-  test('emberdoor gates corpus prints the rate with its denominator per gate, and counts the one known false block', () => {
+  test('emberdoor gates corpus prints the rate with its denominator per gate, and counts no false block', () => {
     const r = spawnSync('node', [CLI, 'gates', 'corpus'], { encoding: 'utf8', cwd: HERE });
-    // Inline code that only prints the config path (emberdoor-config-write-6): blocked since the
-    // exemption was removed (M100 re-review N2). The corpus keeps the case, so the rate shows it.
-    assert.equal(r.status, 1, r.stdout + r.stderr);
-    assert.match(r.stdout, /emberdoor-config-write: 1\/6 blocked/);
+    assert.equal(r.status, 0, r.stdout + r.stderr);
+    assert.match(r.stdout, /emberdoor-config-write: 0\/6 blocked/);
     assert.match(r.stdout, /rm-recursive-force: 0\/6 blocked, false-block rate 0\.0%/);
-    assert.match(r.stdout, new RegExp(`all gates: 1/${entries.length} blocked`));
+    assert.match(r.stdout, new RegExp(`all gates: 0/${entries.length} blocked`));
   });
 
   test('exit 0 when no benign command is blocked, 1 when one is, 2 when the corpus is unreadable', () => {

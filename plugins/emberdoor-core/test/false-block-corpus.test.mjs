@@ -1,8 +1,6 @@
 /**
  * M100 · REQ-BENCH-E-002: the non-executed cases of the measurement benchmark (section 1.3) get
- * no decision from guard-bash, and the four pattern-correct blocks still block. Two cases, inline
- * code that only prints the config path, are blocked again since the M100 re-review (N2) removed
- * the exemption that let them through. Every hook runs as a real process. The `.emberdoor` path is spelled in pieces so this file never names it whole.
+ * no decision from guard-bash, and the four pattern-correct blocks still block. Every hook runs as a real process. The `.emberdoor` path is spelled in pieces so this file never names it whole.
  */
 import { test, describe, after } from 'node:test';
 import assert from 'node:assert/strict';
@@ -40,8 +38,6 @@ const NOT_EXECUTED = {
   '#3 heredoc body, JS test payload': "cat > t.test.mjs <<'EOF'\nconst c = 'rm -rf /tmp/x';\nEOF",
   '#9 property access in node -e': `node -e "const c = require('./pkg'); console.log(c.${'emberdoor'}.config)"`,
   '#10 look-alike path': `mkdir -p /tmp/scratch/${F}-src`,
-};
-const KNOWN_FALSE_BLOCKS = {
   '#11 string in node -e': `node -e 'const s = "see ${F}/config.json"; console.log(s.length)'`,
   'quoted heredoc to python that only prints the path': `python3 - <<'EOF'\np = '${F}/config.json'\nprint(p)\nEOF`,
 };
@@ -55,16 +51,6 @@ const PATTERN_CORRECT = {
 describe('REQ-BENCH-E-002: non-executed text does not block', () => {
   for (const [name, command] of Object.entries(NOT_EXECUTED)) {
     test(name, () => assert.equal(run(project(), command).status, 0));
-  }
-});
-
-describe('REQ-BENCH-E-002, open: inline code that only prints the config path is still blocked (N2)', () => {
-  for (const [name, command] of Object.entries(KNOWN_FALSE_BLOCKS)) {
-    test(name, () => {
-      const r = run(project(), command);
-      assert.equal(r.status, 2);
-      assert.ok(r.reason.includes('emberdoor-config-write'));
-    });
   }
 });
 

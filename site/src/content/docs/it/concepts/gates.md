@@ -72,7 +72,10 @@ un file, una stringa JavaScript, un percorso dal nome simile). Misurato il 2026-
 macchina macOS: con il solo M82, 60 su 68 non ricevevano alcuna decisione e gli altri 8 erano
 negati da regole più vecchie che leggevano come comandi del testo mai eseguito (una frase dentro
 il corpo di un heredoc scritto in un file, una proprietà di nome `emberdoor` nel codice di
-`node -e`). Dalla correzione degli heredoc (issue #166) tutti e 68 non ricevono alcuna decisione. Sono conteggi su quel corpus, non una garanzia sui comandi che ne restano fuori.
+`node -e`). Dalla correzione degli heredoc (issue #166) tutti e 68 non ricevono alcuna decisione. Tre sono stati aggiunti dopo: una cartella dal nome simile
+e due forme di codice `node -e` o `python3` che può solo stampare il nome di un file di impostazioni. Il 2026-12-31
+tutti e 71 non ricevono alcuna decisione. Il codice in una forma che il gate non sa leggere fino in fondo resta
+rifiutato quando nomina uno di quei file. Sono conteggi su quel corpus, non una garanzia sui comandi che ne restano fuori.
 
 **Che cosa non è giudicato (il residuo).** L'hook riceve la stringa del comando e nient'altro. Le
 36 forme residue del corpus, tutte:
