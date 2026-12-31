@@ -5,7 +5,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { checkPages } from '../../../scripts/home-mission-check.mjs';
+import { checkPages, checkPromise } from '../../../scripts/home-mission-check.mjs';
 
 const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', '..', '..');
 const PAGES = ['README.md', 'README.it.md', 'site/src/content/docs/en/index.mdx', 'site/src/content/docs/it/index.mdx'];
@@ -24,6 +24,30 @@ test('every one of the four pages opens with the mission, and a page that does n
   fs.writeFileSync(path.join(root, 'README.md'), read('README.md').replace('**The departments', '**Rules applied, not suggested.** The departments'));
   fs.writeFileSync(path.join(root, PAGES[3]), read(PAGES[3]).replace(/^ {2}title: .*$/m, '  title: Regole applicate.'));
   assert.deepEqual(checkPages(root).map((f) => f.split(':')[0]), ['README.md', PAGES[3]]);
+});
+
+test('a first heading that leads with something else is named', () => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'heading-'));
+  made.push(root);
+  for (const rel of PAGES) {
+    fs.mkdirSync(path.dirname(path.join(root, rel)), { recursive: true });
+    fs.writeFileSync(path.join(root, rel), read(rel));
+  }
+  fs.writeFileSync(path.join(root, 'README.md'), read('README.md').replace('# Emberdoor', '# Rules applied, not suggested'));
+  assert.deepEqual(checkPages(root).map((f) => f.split(':')[0]), ['README.md']);
+});
+
+test('what stands under the promise is a rule that is on by default and refuses, and one that asks says so', () => {
+  const page = (body) => `## The gates\n\nRules applied, not suggested: the gates below.\n\n${body}\n\n## Next\n\nMemory is governed, and there are 22 gates.\n`;
+  const row = (id, more = '') => `| [\`${id}\`](https://x.invalid/en/reference/gates/${id}/) | ${more} |`;
+  assert.deepEqual(checkPromise(page([row('secrets'), row('git-push-force'), row('verify-before-claiming'), row('connector', 'asks first')].join('\n'))), []);
+  for (const [text, what] of [
+    [page(row('strike-check')), /strike-check is off by default/],
+    [page(row('connector')), /connector asks and is not named as asking/],
+    [page('| [Contract validation](https://x.invalid/en/concepts/contracts/) | x |').replace('| [C', '| Gate |\n|---|\n| [C'), /a row names no gate/],
+    [page(row('secrets')).replace('the gates below.', 'gates deny and memory is governed.'), /memory is not a gate/],
+    ['## Rules applied, not suggested\n\nEmberdoor enforces {status.gates} gates.\n', /counts every gate/],
+  ]) assert.match(checkPromise(text).join('\n'), what, text);
 });
 
 // The box also asks the claim gate to be silent on these pages. It is not: see the area's ledger.
