@@ -473,7 +473,8 @@
       "roles": [
         {"agent": "emberdoor-risk:obligations-analyst", "reason": "Starts from the organisation's own obligations; compliance-engine starts from a pack."},
         {"agent": "emberdoor-risk:resilience-planner", "reason": "Plans business continuity; sre-planner plans the reliability of a service."},
-        {"agent": "emberdoor-pmo:risk-manager", "reason": "REQ-CONS-FIN-030 reuses it for identifying and scoring risks, so no second risk agent is written; the enterprise register is kept by its own skill."}
+        {"agent": "emberdoor-pmo:risk-manager", "reason": "REQ-CONS-FIN-030 reuses it for identifying and scoring risks, so no second risk agent is written; the enterprise register is kept by its own skill."},
+        {"agent": "emberdoor-risk:investigation-analyst", "reason": "Tries to refute each finding about money or records before it is recorded; evidence-verifier takes one claim at a time and appsec-reviewer reads code."}, { "agent": "emberdoor-risk:quantitative-model-reviewer", "reason": "Performs a pricing, reserving or credit model again by its own route and challenges its assumptions; model-evaluator scores a trained classifier." }
       ]
     },
     {
@@ -497,7 +498,8 @@
       "emits": [],
       "accepts": [],
       "roles": [
-        {"agent": "emberdoor-deals:transaction-coordinator", "reason": "Keeps a transaction's data room index consistent; no other agent keeps a transaction's records."}
+        {"agent": "emberdoor-deals:transaction-coordinator", "reason": "Keeps a transaction's data room index consistent; no other agent keeps a transaction's records."},
+        {"agent": "emberdoor-deals:diligence-analyst", "reason": "Holds two documents of a target against each other and ties each red flag to a page; transaction-coordinator indexes our own documents."}, { "agent": "emberdoor-deals:valuation-modeler", "reason": "Chooses a method and shows how wide a value is, for the owner only; business-case-analyst judges a project, not the worth of a company." }
       ]
     },
     {

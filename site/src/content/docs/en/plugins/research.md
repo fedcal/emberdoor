@@ -139,8 +139,22 @@ your text that no computation gives exits 1.
 
 Limits: no weighting, no margin of error, no multiple-choice questions. A suppressed group can
 sometimes be worked out from the total and the other groups. A typed percentage that happens to
-equal another figure passes. The research brief, the questionnaire check and the study data sheet
-are not built.
+equal another figure passes.
+
+## Before you ask people anything
+
+`/emberdoor-research:plan-study` keeps two registers: `studies` (the decision, the objectives, the consent text, where answers live
+and when they are deleted) and `study-questions` (each question with the objective it serves and who read its wording).
+
+```bash
+emberdoor.mjs register check studies
+emberdoor.mjs register check study-questions
+node <plugin>/scripts/check-study.mjs --study st-1 --answers raw.csv --report report.md
+```
+
+The last one finds a question that serves no objective, raw answers that git keeps, and an answer of five words or more copied into
+the report. It gives the line and never prints the answer. It cannot see a person who can be recognised from an answer told in
+other words, and a leading question is for a person to notice.
 
 ## Hooks
 

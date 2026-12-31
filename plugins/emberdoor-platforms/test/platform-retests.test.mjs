@@ -3,9 +3,11 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
+import { spawnSync } from 'node:child_process';
 import { after, test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 
+import { contractProblems } from '../../emberdoor-core/lib/contract-rules.mjs';
 import { checkRegister, checkRows, loadDescriptions } from '../../emberdoor-core/lib/registers.mjs';
 
 const PLUGINS = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
@@ -57,4 +59,29 @@ test('a late retest, a failed one, one in production and a result with no output
   assert.deepEqual(broken(id, { ...ran, ranIn: 'production' }), ['ran-in-production']);
   assert.deepEqual(broken(id, { ...ran, state: 'failed' }), ['retest-failed']);
   assert.deepEqual(broken(id, { state: 'passed' }), ['no-result']);
+});
+
+test('the plan has one task per customisation, and is not written while one has no retest or no test that names it', () => {
+  const root = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'rel-')));
+  made.push(root);
+  const put = (name, rows) => { const file = path.join(root, '.emberdoor', 'registers', `${name}.json`); fs.mkdirSync(path.dirname(file), { recursive: true }); fs.writeFileSync(file, JSON.stringify({ register: name, rows })); };
+  const plan = (...args) => { const r = spawnSync(process.execPath, [path.join(PLUGINS, 'emberdoor-platforms/scripts/plan-platform-release.mjs'), ...args], { cwd: root, encoding: 'utf8', timeout: 30_000 }); return { code: r.status, text: r.stdout + r.stderr }; };
+  const go = () => plan('--release', row.release, '--out', 'plan.json');
+  const code = { ...others.customisations[0], id: 'cust-2', kind: 'extension-code' };
+  const setting = { ...others.customisations[0], kind: 'configuration' };
+  assert.equal(go().code, 2, 'no register');
+  put('customisations', [setting, code]);
+  put('platform-retests', [row]);
+  assert.match(go().text, /cust-2 has no retest/);
+  put('platform-retests', [row, { ...row, id: 'rt-2', customisation: 'cust-2', testFile: 'order.test.js' }]);
+  fs.writeFileSync(path.join(root, 'order.test.js'), "test('cust-20 order')");
+  assert.equal(go().code, 1, 'the test names another customisation');
+  assert.equal(fs.existsSync(path.join(root, 'plan.json')), false);
+  fs.writeFileSync(path.join(root, 'order.test.js'), "test('cust-2: order')");
+  assert.equal(go().code, 0, go().text);
+  const doc = JSON.parse(fs.readFileSync(path.join(root, 'plan.json'), 'utf8'));
+  assert.deepEqual(contractProblems('plan.v1', doc) ?? [], []);
+  assert.equal(doc.waves[0].tasks.length, 2);
+  assert.equal(doc.waves[0].gate.releaseOn, row.releaseOn);
+  assert.equal(plan('--release', 'Another').code, 2);
 });

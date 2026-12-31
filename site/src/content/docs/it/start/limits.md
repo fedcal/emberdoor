@@ -325,6 +325,14 @@ loro agenti di ruolo.
   o una conclusione, e non sceglie mai un campione.
 - **Piattaforme** (`emberdoor-platforms`). Non afferma mai quali siano le licenze, la roadmap o le
   condizioni di supporto di un fornitore senza una fonte datata che puoi aprire. Non accede a un tenant.
+- **Rischi** (`emberdoor-risk`). Non dice mai che sei in regola, che una persona ha commesso un fatto, o che la
+  cifra di un modello è attuariale o regolamentare.
+- **Operazioni societarie** (`emberdoor-deals`). Non dà mai una valutazione su cui altri possano contare, un
+  parere di congruità o un consiglio di investimento, e non negozia.
+- **Tecnologia** (`emberdoor-dev`, `emberdoor-data`). Non dice mai che una migrazione è sicura: la scelta su un
+  sistema è un consiglio con le sue prove, e un controllo confronta solo ciò che è stato registrato.
+- **Ricerca** (`emberdoor-research`). Non fa mai entrare una risposta creata da un modello in una cifra sulle
+  persone, e non copia mai la risposta di un partecipante in un rapporto.
 
 Queste righe sono istruzioni date agli agenti, non un gate, quindi il risultato va comunque controllato da una persona.
 

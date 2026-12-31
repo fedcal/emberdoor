@@ -245,6 +245,22 @@ A limit below the default needs a record of who decided it: a name, a past date 
 
 `/emberdoor-dev:design-palette` shows options with their numbers and writes files only after you choose one. `/emberdoor-dev:apply-visual-style` offers a plain option next to the style and waits for your choice.
 
+## Old code and new code
+
+`/emberdoor-dev:prove-same-behaviour` runs both on the same recorded inputs before you replace one with the other.
+
+```bash
+node <plugin>/scripts/compare-behaviour.mjs comparison.json
+```
+
+It exits `0` when each case is the same or a named person accepted its difference, `1` when one differs or is missing, `2` with no
+recorded input or no output of the old code. Fields left out are listed with their reason. It runs the commands you wrote in the file.
+
+## Your computer, from a report you saved
+
+`node <plugin>/scripts/check-workstation.mjs --report report.json --policy policy.json` compares the settings you saved with the ones
+you want. It runs no command, sends nothing and never looks at the computer itself.
+
 ## Hooks
 
 <!-- gen:hooks:start -->

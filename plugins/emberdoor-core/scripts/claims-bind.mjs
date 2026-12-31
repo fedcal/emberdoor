@@ -20,6 +20,8 @@ import { today } from '../lib/registers.mjs';
 const USAGE = 'usage: claims-bind.mjs <case folder> [--on YYYY-MM-DD]';
 const MARK = /\[\[claim:([^\]\s]+)\]\]/g;
 const GRADED = ['observed', 'account', 'intent'];
+/** A source that is somebody's memory, or a model's. */
+const REMEMBERED = /^\s*(?:recalled|remembered|(?:from\s+)?memory|general knowledge)\s*$/i;
 /** A count of something, beside the rates and amounts of bound-text: "4 billion", "300 customers". */
 const COUNT = /(?<![\p{L}\p{N}.,])\d[\d.,\u00a0\u202f]{0,30}(?:\s?(?:thousand|million|billion|trillion|mila|milioni|miliardi|bn|mln)|\s?(?:km|kg|kWh|GB|TB|MB|ms|m²)|\s(?:people|users?|customers?|clients?|companies|firms|teams?|employees|developers|downloads|visits|orders|seats|units|hours?|persone|utenti|clienti|aziende|imprese|dipendenti|ordini|unità|ore))(?![\p{L}\p{N}])/giu;
 const unread = (s) => { console.error(`could not measure: ${brief(s)}`); return 2; };
@@ -35,6 +37,7 @@ function numbersIn(text) {
 function claimProblem(id, claims, on) {
   const c = claims.get(id);
   if (!c) return ['UNKNOWN_CLAIM', 'is not in claims.json'];
+  if ([c.source, c.source?.title].some((x) => typeof x === 'string' && REMEMBERED.test(x))) return ['NO_SOURCE', 'was remembered, and nobody can open a memory'];
   const items = Array.isArray(c.evidence) ? c.evidence.filter(isObject) : [];
   const real = items.filter((e) => e.kind !== 'synthetic');
   if (c.synthetic === true || (items.length && !real.length)) return ['SYNTHETIC_EVIDENCE', 'rests on something a model made'];

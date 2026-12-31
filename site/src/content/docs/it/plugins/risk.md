@@ -49,6 +49,37 @@ non c'è un valore predefinito:
 
 Finché non scrivi un numero il controllo risponde 2. Il 180 qui sopra mostra solo la forma.
 
+## I controlli sui pagamenti funzionano
+
+Skill `/emberdoor-risk:keep-screening-rules`, elenco `financial-crime-rules`. Ogni regola del codice che ferma o segnala un pagamento è
+legata al suo obbligo, alla persona che ne ha scelto il limite e a un test. Una regola senza un test superato viene segnalata.
+Se questi obblighi valgono per te lo decide una persona.
+
+## Quando qualcosa non torna nei soldi o nei registri
+
+Skill `/emberdoor-risk:open-investigation-file`, elenco `investigation-findings`. Tiene separati ciò che è stato segnalato, ciò che è
+stato raccolto e ciò che si è trovato.
+
+```bash
+node <plugin>/scripts/evidence-log.mjs add <cartella del caso> <file> --collector "<persona>" --source "<da dove viene>"
+node <plugin>/scripts/evidence-log.mjs check <cartella del caso>
+```
+
+Ogni riga del registro contiene l'impronta della riga precedente, quindi un file o una riga cambiati si vedono. Chi può
+scrivere nella cartella può anche ricostruire tutto il registro: annota l'ultima impronta altrove. Di ogni conclusione si
+scrive come si è provato a smentirla, e una riga con dati personali esce solo se lo decide una persona.
+
+## Ci si può fidare di questo modello
+
+Skill `/emberdoor-risk:review-quant-model`, elenco `model-assumptions`. Ogni ipotesi ha una fonte, oppure una persona e un motivo.
+`check-model-runs.mjs` confronta due esecuzioni con lo stesso seme e gli stessi dati. Chi non ha costruito il modello rifà il
+calcolo per un'altra strada.
+
+## Che cosa non fa mai
+
+Non dice mai che sei in regola, che una persona ha commesso un fatto, o che la cifra di un modello è attuariale o
+regolamentare. Sono istruzioni date agli agenti, e il risultato lo legge comunque una persona.
+
 ## Abilitarlo
 
 <!-- gen:enable:start -->

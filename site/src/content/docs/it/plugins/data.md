@@ -118,6 +118,20 @@ Output: `docs/data/orders.profile.md` (ecosistema, provenienza, tabella per colo
 
 Output: `.emberdoor/runbooks/churn-monitoring.md` (che cosa si monitora, soglie e metodo, chi viene avvisato, quale riaddestramento o rollback innesca ogni allarme), `docs/models/churn.production.md` (destinazione, packaging, posizione del lockfile, test di riproducibilità, link al runbook) e un `plan.v1` in `.emberdoor/blackboard/<wave>/productionise-notebook.json`. La model card in ingresso è `docs/models/<model>.card.md`.
 
+## I dati su cui altri costruiscono
+
+`/emberdoor-data:keep-data-products` tiene il registro `data-products`: responsabile, schema, chi li legge, quanto devono essere recenti.
+
+```bash
+emberdoor.mjs register check data-products
+node <plugin>/scripts/check-data-quality.mjs --rules rules.json --data snapshot.csv
+node <plugin>/scripts/check-data-loads.mjs --products .emberdoor/registers/data-products.json --loads loads.json
+```
+
+Il secondo conta le righe che violano una regola scritta da te (`notNull`, `unique`, `range`, `enum`) e indica la prima, mai il suo
+valore. Il terzo confronta l'ultimo caricamento con l'obiettivo del responsabile e trova le righe lette e mai scritte. Una colonna
+che manca, un file vuoto e un prodotto senza caricamenti rispondono 2. Nessuno dei tre dice che i dati sono giusti.
+
 ## Hook
 
 <!-- gen:hooks:start -->

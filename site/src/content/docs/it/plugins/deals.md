@@ -3,12 +3,12 @@ title: emberdoor-deals
 description: "Prepara una vendita, un acquisto o una raccolta di fondi: l'indice della data room, con una risposta per ogni documento. In incubazione."
 sidebar:
   order: 7.2
-last_reviewed: "2026-12-24"
+last_reviewed: "2026-12-31"
 ---
 
-`emberdoor-deals` è **in incubazione** e spento di default. La sua prima parte fa una cosa sola: prima che un
-acquirente o un investitore guardi i tuoi documenti, trova che cosa manca, che cosa è cambiato e che cosa non
-dovrebbe esserci.
+`emberdoor-deals` è **in incubazione** e spento di default. Prima che un acquirente o un investitore guardi i tuoi
+documenti, trova che cosa manca, che cosa è cambiato e che cosa non dovrebbe esserci. Quando sei tu a comprare,
+tiene le tue domande e le risposte.
 
 Non dà mai una valutazione, un parere di congruità o un consiglio di investimento, e non negozia. Non invia
 nulla: è una persona ad aprire la stanza.
@@ -71,6 +71,39 @@ potuto misurare, per esempio con un elenco vuoto o senza una cartella scelta.
 
 Quando una esecuzione ha sia segnalazioni sia qualcosa che non ha potuto misurare, esce con 2 e le segnalazioni vengono comunque stampate.
 
+## Esaminare una società da comprare
+
+`/emberdoor-deals:run-diligence` scrive le domande prima che qualcuno legga, nelle stesse sei parti, e mette a confronto un
+documento con un altro: i conti con la banca, l'elenco dei contratti con le fatture. Una risposta ha bisogno di un documento
+e del punto in cui si trova. Un segnale di allarme ha bisogno anche di una persona e di un prossimo passo. Ciò che nessuno ti
+ha dato è `not-provided`, mai a posto.
+
+```bash
+emberdoor.mjs register check diligence-items
+```
+
+## Controllare i conti di chiusura
+
+`/emberdoor-deals:check-completion-statement` lega ogni riga del conto a una definizione del contratto. Il controllo trova la
+riga che nessuna definizione ammette, quella senza un documento che la mostri e due valute nello stesso conto. Non fa la
+somma: la fa la skill con un comando, e mostra i due totali.
+
+```bash
+emberdoor.mjs register check completion-definitions
+emberdoor.mjs register check completion-lines
+```
+
+## Un valore per te
+
+`/emberdoor-deals:indicative-valuation` dà un minimo e un massimo, mai una cifra sola. Ogni ipotesi ha una fonte con il giorno in
+cui è stata letta, oppure il nome di chi l'ha scelta. Se il numero lo leggerà un acquirente, un giudice, una banca o il
+fisco, la skill si ferma: quel lavoro è di un professionista.
+
+```bash
+emberdoor.mjs register check valuation-ranges
+emberdoor.mjs register check valuation-assumptions
+```
+
 ## Agenti
 
 <!-- gen:agents:start -->
@@ -112,4 +145,7 @@ Questo plugin non registra hook.
 - Un controllo pulito non dice che i documenti siano giusti, né che non verrà chiesto altro.
 - Tiene l'indice. Non ospita la stanza, e `mayOpen` è una nota, non una serratura.
 - Se un documento mostra dati personali è ciò che hai scritto tu, non qualcosa che rileva da solo.
-- L'esame di una società da comprare, i conti di chiusura e i fogli di valutazione non ci sono ancora.
+- `diligence-analyst` e `valuation-modeler` seguono istruzioni. Nessuna misura dice ancora quanto spesso si lascino sfuggire
+  qualcosa.
+- Nulla ferma una cifra di valutazione in un documento che salta questi passi. `claims-lint.mjs` di `emberdoor-core`, quando lo
+  lanci, trova le frasi inglesi tipiche di un parere.

@@ -42,6 +42,30 @@ I controlli escono con 0 se sono puliti, 1 con rilievi e 2 quando non possono mi
 
 Quando una esecuzione ha sia segnalazioni sia qualcosa che non ha potuto misurare, esce con 2 e le segnalazioni vengono comunque stampate.
 
+## Chi ha quali permessi
+
+Esporta dalla piattaforma l'elenco degli utenti, poi:
+
+```bash
+node <plugin>/scripts/check-platform-access.mjs --users users.csv --policy access-policy.json
+```
+
+Scrivi tu quali due ruoli una persona non deve mai avere insieme, quali ruoli sono da amministratore e dopo quanti giorni senza
+accessi il loro account va segnalato. Non si collega a nulla. Un elenco più vecchio di quanto accetti risponde 2.
+
+## Prima della prossima versione del fornitore
+
+Il registro `platform-retests` tiene una nuova prova per ogni personalizzazione, con la pagina del fornitore che dà il giorno.
+
+```bash
+emberdoor.mjs register check platform-retests
+node <plugin>/scripts/plan-platform-release.mjs --release "<nome>" --out plan.json
+```
+
+Il controllo trova la personalizzazione che nessuno riprova, la prova in ritardo o fallita e quella eseguita in produzione. Lo
+script scrive il piano solo quando ogni personalizzazione ha la sua prova, e ogni estensione o integrazione ha un file di test
+che la nomina.
+
 ## Agenti
 
 <!-- gen:agents:start -->
@@ -84,6 +108,3 @@ Questo plugin non registra hook.
 
 Non afferma mai quali siano le licenze, la roadmap o le condizioni di supporto di un fornitore senza una fonte
 datata che puoi aprire. Non accede a un tenant, e il registro non viene confrontato con il tenant.
-
-Non ci sono ancora: il controllo degli accessi da un elenco esportato, il piano di rilascio e la raccolta dei test
-di regressione.

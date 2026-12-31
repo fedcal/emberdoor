@@ -62,3 +62,13 @@ test('with no number there is nothing to tie, and what cannot be read is 2', () 
   const none = spawnSync(process.execPath, [SCRIPT, path.join(tmp, 'nothing')], { encoding: 'utf8', timeout: 30_000 });
   assert.equal(none.status, 2);
 });
+
+test('a benchmark somebody remembered is not evidence, whatever is recorded beside it', () => {
+  const text = 'The sector median is 12% [[claim:C-1]].';
+  for (const source of ['recalled', 'From memory', { title: 'recalled' }]) {
+    const r = check(text, [claim('C-1', [item('observed')], { source })]);
+    assert.equal(r.code, 1);
+    assert.match(r.text, /NO_SOURCE/);
+  }
+  assert.equal(check(text, [claim('C-1', [item('observed')], { source: { title: 'Memory prices 2026', url: 'https://example.com/m' } })]).code, 0);
+});
