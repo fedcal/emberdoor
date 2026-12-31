@@ -1,8 +1,9 @@
-// What the sales checks read, and how each answers. 2 (could not measure) wins over 1.
+// What the sales checks read, and how each answers (exit codes: report.mjs).
 import path from 'node:path';
 
 import { parseCsv } from './csv.mjs';
 import { startedDirectly } from './entry.mjs';
+import { visibleLine, printJson } from './printable.mjs';
 import { finish, isObject, readJson, salesConfig } from './report.mjs';
 import fs from 'node:fs';
 
@@ -49,7 +50,7 @@ export function csv(args, out, name, columns) {
   return null;
 }
 
-/** `work(args, out, config)` fills out.findings and out.unmeasured. Whatever stops it answers 2. */
+/** `work(args, out, config)` fills out.findings and out.unmeasured. Whatever stops it is not measured. */
 export function program(moduleUrl, names, boundary, work) {
   if (!startedDirectly(moduleUrl)) return;
   const args = { root: process.cwd(), json: false };
@@ -67,7 +68,10 @@ export function program(moduleUrl, names, boundary, work) {
   } catch (e) {
     out.unmeasured.push(e.message);
   }
-  if (!args.json) for (const l of out.lines) console.log(l);
+  if (!args.json) {
+    if (out.document) console.log(printJson(out.document));
+    for (const l of out.lines) console.log(visibleLine(l));
+  }
   process.exitCode = finish(out, args.json);
 }
 

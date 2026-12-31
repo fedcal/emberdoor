@@ -9,6 +9,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { parseCsv } from '../lib/csv.mjs';
 import { startedDirectly } from '../lib/entry.mjs';
+import { visibleLine, printJson } from '../lib/printable.mjs';
 import { stateBase } from '../lib/state-folders.mjs';
 
 const ORIGINS = ['human', 'synthetic'];
@@ -131,12 +132,12 @@ export function report(opts) {
 
 function print(out) {
   for (const t of out.tables) {
-    if (t.suppressed) console.log(`${t.question} [${t.group}]: suppressed, base ${t.base} is under the minimum`);
-    else for (const a of t.answers) console.log(`${t.question} [${t.group}] ${a.option}: ${a.percent}% (n=${a.n}, base=${t.base})`);
+    if (t.suppressed) console.log(visibleLine(`${t.question} [${t.group}]: suppressed, base ${t.base} is under the minimum`));
+    else for (const a of t.answers) console.log(visibleLine(`${t.question} [${t.group}] ${a.option}: ${a.percent}% (n=${a.n}, base=${t.base})`));
   }
-  for (const n of out.notes) console.log(n);
-  for (const f of out.findings) console.log(`finding: ${f}`);
-  for (const u of out.unmeasured) console.log(`could not measure: ${u}`);
+  for (const n of out.notes) console.log(visibleLine(n));
+  for (const f of out.findings) console.log(`finding: ${visibleLine(f)}`);
+  for (const u of out.unmeasured) console.log(`could not measure: ${visibleLine(u)}`);
 }
 
 export function run(argv) {
@@ -149,7 +150,7 @@ export function run(argv) {
     else unknown.push(argv[i]);
   }
   const out = unknown.length ? { code: 2, tables: [], notes: [], findings: [], unmeasured: unknown.map((a) => `unknown argument ${a}`) } : report(opts);
-  if (json) console.log(JSON.stringify(out, null, 2)); else print(out);
+  if (json) console.log(printJson(out)); else print(out);
   return out.code;
 }
 

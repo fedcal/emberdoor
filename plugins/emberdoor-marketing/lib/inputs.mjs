@@ -15,14 +15,14 @@ export const isObject = (v) => v !== null && typeof v === 'object' && !Array.isA
 
 /**
  * A check run as a program. `work(c)` gets { args, root, on, config, found, missing, file, json, csv }.
- * `found` is a defect (exit 1), `missing` could not be measured (exit 2).
+ * `found` is a defect (exit 1), `missing` could not be measured (exit 2 when there is no defect).
  */
 export function check(moduleUrl, { title, notCovered, values = [], flags = [] }, work) {
   if (!startedDirectly(moduleUrl)) return;
   program(() => {
     const args = parseArgs(process.argv.slice(2), ['json', ...flags], ['root', 'on', ...values]);
     const root = path.resolve(args.root ?? process.cwd());
-    const report = createReport({ unmeasuredWins: true });
+    const report = createReport();
     const missing = (where, message) => unmeasured(report, where, message);
     const file = (name, shown = name) => {
       try { return fs.readFileSync(path.resolve(root, name), 'utf8').replace(/^\uFEFF/, ''); } catch (e) {

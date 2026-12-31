@@ -1,0 +1,37 @@
+{
+  "about": "Each shared file by its source; every other file of the same name is a copy that scripts/sync-shared.mjs keeps equal. namesakes: same name, another job.",
+  "sources": {
+    "plugins/emberdoor-core/lib/safe-git.mjs": "git started without the settings of the project it reads (security)",
+    "plugins/emberdoor-core/scripts/win-spawn.mjs": "programs started on Windows without a shell or a planted file (security)",
+    "plugins/emberdoor-core/lib/safe-write.mjs": "a write that follows no link (security)",
+    "plugins/emberdoor-core/lib/outward-tools.mjs": "which tools send something out",
+    "plugins/emberdoor-core/lib/hook-end.mjs": "how a hook ends",
+    "plugins/emberdoor-core/lib/names.mjs": "the names of the product",
+    "plugins/emberdoor-core/lib/state-folders.mjs": "the state folder of a project",
+    "plugins/emberdoor-core/lib/printable.mjs": "text of others, as a report may print it",
+    "scripts/lib/entry.mjs": "was this script started as a program",
+    "plugins/emberdoor-marketing/lib/csv.mjs": "a CSV export with a header",
+    "plugins/emberdoor-marketing/lib/statements.mjs": "prices, terms and dates in a text",
+    "plugins/emberdoor-sales/lib/contracts.mjs": "the fields of adr.v1 and change-impact.v1",
+    "plugins/emberdoor-economics/lib/kernel.mjs": "the kernel found beside the plugin, for the scripts of the departments",
+    "plugins/emberdoor-economics/lib/kernel-live.mjs": "the kernel found on the disk or on PATH, for economics and tax",
+    "plugins/emberdoor-procurement/lib/check.mjs": "the library of the department scripts",
+    "plugins/emberdoor-core/lib/secrets.mjs": "the known formats of secrets"
+  },
+  "namesakes": {
+    "plugins/emberdoor-accounting/lib/kernel.mjs": "loads more parts of the kernel",
+    "plugins/emberdoor-infra/lib/kernel.mjs": "loads the parsers and the register engine",
+    "plugins/emberdoor-security/lib/kernel.mjs": "also looks for the kernel on PATH",
+    "plugins/emberdoor-core/lib/inventory/names.mjs": "names that may leave a scanned file",
+    "plugins/emberdoor-core/lib/parse/csv.mjs": "the strict CSV parser of the registers",
+    "plugins/emberdoor-core/lib/scan/contracts.mjs": "review.v1 and check-result.v1 from a scan",
+    "plugins/emberdoor-delivery/lib/check.mjs": "the checks of a delivery run",
+    "plugins/emberdoor-dev/scripts/angular/check.mjs": "the checks of the angular stack",
+    "plugins/emberdoor-dev/scripts/dotnet/check.mjs": "the checks of the dotnet stack",
+    "plugins/emberdoor-dev/scripts/go/check.mjs": "the checks of the go stack",
+    "plugins/emberdoor-dev/scripts/jvm/check.mjs": "the checks of the jvm stack",
+    "plugins/emberdoor-dev/scripts/node-typescript/check.mjs": "the checks of the node-typescript stack",
+    "plugins/emberdoor-dev/scripts/python/check.mjs": "the checks of the python stack",
+    "plugins/emberdoor-dev/scripts/react-next/check.mjs": "the checks of the react-next stack"
+  }
+}

@@ -92,7 +92,7 @@ test('M9: a value nobody recognises is never read as fine', () => {
   const field = { name: 'email', personal: true, systemOfRecord: true, deletion: 'None' };
   const map = { 'marketing/customer-data-map.json': { tools: [{ id: 'crm', fields: [field] }] } };
   is(at('check-data-map.mjs', { ...map, 'c.json': { connectors: [{ id: 'crm' }] } }, {}, '--catalogue', 'c.json'), 1, /no deletion path/);
-  is(at('check-data-map.mjs', { ...map, 'c.json': { crm: {} } }, {}, '--catalogue', 'c.json'), 2, /connectors/);
+  is(at('check-data-map.mjs', { ...map, 'c.json': { crm: {} } }, {}, '--catalogue', 'c.json'), 1, /UNMEASURED .*connectors/);
   const head = 'date,slot,channel,owner,status,asset,text,sponsored,disclosure';
   const cal = (...rows) => at('check-calendar.mjs', { 'content-calendar.csv': table(head, ...rows) }, { channelLimits: { x2: 100 } }, '--on', '2026-12-31');
   is(cal('2026-12-01,09:00,x2,Ada,Scheduled,a,t,no,'), 1, /past-scheduled/);

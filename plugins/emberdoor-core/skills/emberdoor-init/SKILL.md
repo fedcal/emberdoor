@@ -55,7 +55,7 @@ Ask the user once, then write it to `.emberdoor/config.json`:
 
 | Level | Behaviour |
 |---|---|
-| `gate` (default) | Destructive commands and secret writes are blocked; protected paths escalate to the user |
+| `gate` (default) | Commands it recognises as destructive, and writes of secrets in formats it knows, are blocked; protected paths escalate to the user |
 | `warn` | The same checks run but ask instead of denying |
 | `off` | Hooks observe and record only |
 

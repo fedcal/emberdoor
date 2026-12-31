@@ -710,6 +710,25 @@ Requirements for a hook test:
 | `claude plugin validate --strict` | present; treats warnings as errors | run as a release gate; it passes on every plugin and the marketplace (2026-12-17) |
 | `claude plugin validate --profile directory` | present; adds checks for Anthropic's plugin directory | not a gate yet: every plugin gets one warning, a missing `.claude-plugin/icon.png` (square, 512 to 2048 px, under 2 MB). The directory itself runs more checks than this command |
 
+#### 1.9 What a checking script prints, and how it ends
+
+**Text of others.** A name, a title, a cell, a path or an argument can hold a line break or an escape code, and
+then prints a line that reads like the result of the check. Print it only through `visibleLine` of
+`plugins/emberdoor-core/lib/printable.mjs` (one line, hidden characters written out, length limited) and JSON
+through its `printJson`. A plugin that lacks the file copies it; `scripts/sync-shared.mjs --check` holds the copies
+equal. The test uses a line break and an escape code.
+
+**Exit codes of a new script.**
+
+| Code | When |
+|---|---|
+| 0 | everything was measured and nothing was found |
+| 1 | at least one finding, also when something else was not measured: the output then says what was not |
+| 2 | nothing was found, and something was not measured |
+
+An older script may give 2 where both hold. Changing a published code is a visible change: it needs a line in the
+changelog.
+
 ---
 
 ### 2. Model and effort routing (token economy)
