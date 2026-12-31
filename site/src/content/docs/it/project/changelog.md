@@ -19,6 +19,18 @@ lockstep: un solo numero di rilascio, un solo tag `vX.Y.Z`.
 
 ## [Unreleased]
 
+### Security
+
+- The shell check on Emberdoor's own settings is stricter, so a harmless call can be refused more often. The refusal says
+  how to go on with a copy such as `config.json.bak`. It is still a guard, not a wall
+  ([limits](https://emberdoor.federicocalo.dev/en/start/limits/)).
+
+### Changed
+
+- The refusal of `emberdoor-config-write` now also says how to read a file in another program's folder whose name only
+  ends in `.emberdoor`, such as `com.example.emberdoor`: with the Read tool or a plain `cat` (#408). A `python3 -c` or
+  `node -e` that names a settings file there is still refused, also when it only reads.
+
 ## [0.3.9] — 2026-12-31
 
 ### Added
