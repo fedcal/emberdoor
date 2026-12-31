@@ -1,0 +1,184 @@
+#!/usr/bin/env node
+/**
+ * Report the processes of this repository that nobody waits for any more, or that do nothing.
+ *
+ *   node scripts/stuck-commands.mjs [--minutes <n>] [--ignore <pattern>] [--state <file>]
+ *
+ * It only reports: it never stops anything. "Of this repository" means that the process works in one of
+ * its worktrees, or names one in its command.
+ *
+ *   orphan          its parent is gone, for a minute or more: the shell that wanted the result has ended
+ *   perhaps stuck   with everything under it, it used less than 1% of a processor for `--minutes` (5)
+ *
+ * One look cannot tell "idle now" from "idle for five minutes", so each run leaves its numbers in the
+ * state file (one per repository, in the temporary folder) and the next one compares. A command that is
+ * old enough to be stuck and was never looked at before is "not judged yet".
+ *
+ *   0   measured, nothing found
+ *   1   something found: one line for each, and the processes under it
+ *   2   could not measure: the processes or their folders cannot be read, or something is not judged yet
+ *
+ * A watcher repeats it every minute or so and treats 2 that lasts as a failure of the watcher. What it
+ * cannot see: a command that uses the processor for ever (scripts/heavy.sh has a time limit for that).
+ * Programs that wait by trade are left out (WAITS_BY_TRADE), and a shell loop around `sleep` is given an
+ * hour. Node standard library only; macOS and Linux.
+ */
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import { createHash } from 'node:crypto';
+import { spawnSync } from 'node:child_process';
+import { startedDirectly } from './lib/entry.mjs';
+
+const ORPHAN_AFTER = 60;
+const ASLEEP_AFTER = 60 * 60;
+const LEAST_SHARE = 0.01;
+const LEAST_SECONDS = 0.5;
+const PATIENCE_MS = 20_000;
+/** The assistant itself, its servers, editors, desktop apps, terminals and git's own helpers. */
+const WAITS_BY_TRADE = /(^|\/)(claude|tmux|screen|login|sshd|caffeinate|docker|code|vim?|nvim|emacs)(:? |$)|\/Applications\/|\.app\/Contents\/(MacOS\/(?!Python)|Frameworks\/(?!Python))|\bmcp\b|mcp[-/]|\/server\.mjs|language-?server|tsserver|fsmonitor--daemon|for-each-ref|cat-file --batch|^-?(\/bin\/)?(ba|z|fi)?sh( -[il]+)?$/;
+/** The shell that the assistant wraps around each command: what counts is what runs inside it. */
+const WRAPPER = /shell-snapshots\//;
+const QUEUE = /(^|\/| )heavy\.sh( |$)/;
+
+/** `[[dd-]hh:]mm:ss[.cc]` in seconds. */
+export function secondsOf(text) {
+  const [, days = 0, rest] = /^(?:(\d+)-)?([\d:.]+)$/.exec(text) ?? [];
+  if (rest === undefined) throw new Error(`not a duration: ${text}`);
+  return Number(days) * 86_400 + rest.split(':').reduce((sum, part) => sum * 60 + Number(part), 0);
+}
+
+/** The table of `ps -o pid=,ppid=,stat=,etime=,time=,lstart=,command=` as a Map, without what has already ended. */
+export function parseTable(text) {
+  const rows = new Map();
+  for (const line of text.split('\n')) {
+    const m = /^\s*(\d+)\s+(\d+)\s+(\S+)\s+(\S+)\s+(\S+)\s+(\w+\s+\w+\s+\d+\s+[\d:]+\s+\d+)\s+(.*)$/.exec(line);
+    if (!m || m[3].startsWith('Z')) continue;
+    rows.set(Number(m[1]), { pid: Number(m[1]), parent: Number(m[2]), age: secondsOf(m[4]), cpu: secondsOf(m[5]), born: m[6].replace(/\s+/g, '_'), command: m[7] });
+  }
+  return rows;
+}
+
+/** A process and everything under it, the nearest first: [{ row, depth }]. */
+function treeOf(rows, kids, pid, depth = 0) {
+  return [{ row: rows.get(pid), depth }, ...(kids.get(pid) ?? []).flatMap((k) => treeOf(rows, kids, k, depth + 1))];
+}
+
+const waitsInLine = (tree) => tree.every(({ row }) => QUEUE.test(row.command) || /^sleep /.test(row.command)) && QUEUE.test(tree[0].row.command);
+
+/**
+ * What one look says. `folders` maps a pid to its working folder, `roots` are the worktrees, `before` is
+ * what the last look returned as `after`, `now` is in seconds, `self` is a pid to leave out with its ancestors.
+ */
+export function judge({ rows, folders, roots, before = {}, now, self, minutes = 5, ignore = null }) {
+  const kids = new Map();
+  for (const { pid, parent } of rows.values()) if (rows.has(parent)) kids.set(parent, [...(kids.get(parent) ?? []), pid]);
+  const mine = new Set();
+  for (let pid = self; rows.has(pid) && !mine.has(pid); pid = rows.get(pid).parent) mine.add(pid);
+  const inside = (p) => p !== undefined && roots.some((r) => p === r || p.startsWith(`${r}/`));
+  const ours = ({ pid, command }) => inside(folders.get(pid)) || roots.some((r) => command.includes(`${r}/`));
+  const counts = (row) => !mine.has(row.pid) && ours(row) && !WAITS_BY_TRADE.test(row.command) && !ignore?.test(row.command);
+  // On Linux a user's systemd, not process 1, takes over what lost its parent.
+  const alone = ({ parent }) => parent === 1 || !rows.has(parent) || /^(\S*\/)?systemd --user/.test(rows.get(parent).command);
+
+  const after = {};
+  const found = [];
+  const unjudged = [];
+  let looked = 0;
+  const visit = (row) => {
+    const isWrapper = WRAPPER.test(row.command);
+    const below = kids.get(row.pid) ?? [];
+    if (!counts(row) || (isWrapper && below.length)) { for (const k of below) visit(rows.get(k)); return; }
+    if (isWrapper) return;
+    looked += 1;
+    const tree = treeOf(rows, kids, row.pid);
+    const key = `${row.pid} ${row.born}`;
+    const cpu = Object.fromEntries(tree.map(({ row: r }) => [`${r.pid} ${r.born}`, r.cpu]));
+    const last = before[key];
+    const used = last ? last.used + Object.entries(cpu).reduce((sum, [k, v]) => sum + Math.max(0, v - (last.cpu[k] ?? 0)), 0) : 0;
+    const since = last ? last.since : now;
+    const moved = used >= Math.max(LEAST_SECONDS, (now - since) * LEAST_SHARE);
+    after[key] = moved ? { since: now, used: 0, cpu } : { since, used, cpu };
+    const idle = now - after[key].since;
+    const limit = tree.some(({ row: r }) => /^sleep /.test(r.command)) ? Math.max(ASLEEP_AFTER, minutes * 60) : minutes * 60;
+    if (alone(row) && row.age >= ORPHAN_AFTER) found.push({ why: 'orphan: its parent is gone', row, tree });
+    else if (waitsInLine(tree)) return; // it has a limit of its own, and is meant to do nothing
+    else if (idle >= limit) found.push({ why: `perhaps stuck: no processor used for ${Math.floor(idle / 60)} min`, row, tree });
+    else if (!last && row.age >= limit) unjudged.push({ row, wait: limit });
+  };
+  for (const row of rows.values()) if (!rows.has(row.parent)) visit(row);
+  return { found, unjudged, looked, after };
+}
+
+function output(program, args, options = {}) {
+  const r = spawnSync(program, args, { encoding: 'utf8', timeout: PATIENCE_MS, killSignal: 'SIGKILL', maxBuffer: 64 * 1024 * 1024, stdio: ['ignore', 'pipe', 'pipe'], ...options });
+  if (r.error) throw new Error(`${program}: ${r.error.message}`);
+  return r;
+}
+
+/** The working folder of every process that this user may ask about. */
+function foldersOf(rows) {
+  const folders = new Map();
+  if (fs.existsSync('/proc/self/cwd')) {
+    for (const pid of rows.keys()) try { folders.set(pid, fs.readlinkSync(`/proc/${pid}/cwd`)); } catch { /* of another user, or gone */ }
+    return folders;
+  }
+  // lsof also ends with 1 when it could not read one process out of many.
+  let pid;
+  for (const line of output('lsof', ['-a', '-u', String(process.getuid()), '-d', 'cwd', '-Fpn']).stdout.split('\n')) {
+    if (line[0] === 'p') pid = Number(line.slice(1));
+    else if (line[0] === 'n') folders.set(pid, line.slice(1));
+  }
+  return folders;
+}
+
+const optionsOf = (argv) => {
+  const options = {};
+  for (let i = 0; i < argv.length; i += 2) {
+    const name = argv[i].replace(/^--/, '');
+    if (!['--minutes', '--ignore', '--state'].includes(argv[i]) || argv[i + 1] === undefined) throw new Error('usage: stuck-commands.mjs [--minutes <n>] [--ignore <pattern>] [--state <file>]');
+    options[name] = argv[i + 1];
+  }
+  const minutes = Number(options.minutes ?? 5);
+  if (!(minutes > 0)) throw new Error(`--minutes is a number above 0, not ${options.minutes}`);
+  return { minutes, ignore: options.ignore ? new RegExp(options.ignore) : null, state: options.state };
+};
+
+function look(argv) {
+  const { minutes, ignore, state } = optionsOf(argv);
+  if (process.platform === 'win32') throw new Error('this reads the processes of macOS and Linux');
+  const git = output('git', ['worktree', 'list', '--porcelain']);
+  const roots = git.stdout.split('\n').filter((l) => l.startsWith('worktree ')).map((l) => l.slice(9));
+  if (git.status !== 0 || !roots.length) throw new Error(`no repository here: ${git.stderr.trim()}`);
+  const table = output('ps', ['-axww', '-o', 'pid=,ppid=,stat=,etime=,time=,lstart=,command='], { env: { ...process.env, LC_ALL: 'C', TZ: 'UTC0' } });
+  const rows = parseTable(table.stdout);
+  const folders = foldersOf(rows);
+  // The proof that both lists were really read: this process is in them.
+  if (!rows.has(process.pid) || !folders.has(process.pid)) throw new Error(`the processes could not be listed: ${table.stderr.trim()}`);
+  const name = createHash('sha256').update(roots[0]).digest('hex').slice(0, 12);
+  const file = state ?? path.join(os.tmpdir(), `emberdoor-stuck-${process.getuid()}-${name}.json`);
+  let before = {};
+  try { before = JSON.parse(fs.readFileSync(file, 'utf8')); } catch { /* the first look, or a damaged file: nothing to compare with */ }
+  const seen = judge({ rows, folders, roots, before, now: Date.now() / 1000, self: process.pid, minutes, ignore });
+  fs.writeFileSync(`${file}.${process.pid}`, JSON.stringify(seen.after), { mode: 0o600, flag: 'wx' });
+  fs.renameSync(`${file}.${process.pid}`, file);
+  return seen;
+}
+
+const minutesOf = (s) => `${Math.floor(s / 60)} min`;
+
+function main(argv) {
+  let seen;
+  try { seen = look(argv); } catch (err) { console.error(`stuck-commands: could not measure: ${err.message}`); return 2; }
+  const { found, unjudged, looked } = seen;
+  for (const { why, row, tree } of found) {
+    console.log(`${why}: pid ${row.pid}, ${minutesOf(row.age)} old: ${row.command.slice(0, 200)}`);
+    for (const { row: r, depth } of tree.slice(1)) console.log(`${'  '.repeat(depth)}${r.pid} ${minutesOf(r.age)} ${r.cpu.toFixed(1)} s ${r.command.slice(0, 140)}`);
+  }
+  for (const { row, wait } of unjudged) console.log(`not judged yet, seen for the first time: pid ${row.pid}, ${minutesOf(row.age)} old: ${row.command.slice(0, 200)} (look again in ${minutesOf(wait)})`);
+  console.log(`stuck-commands: ${looked} commands of this repository looked at, ${found.length} found, ${unjudged.length} not judged yet`);
+  if (found.length) return 1;
+  return unjudged.length ? 2 : 0;
+}
+
+if (startedDirectly(import.meta.url)) process.exitCode = main(process.argv.slice(2));
