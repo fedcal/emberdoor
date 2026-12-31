@@ -1,6 +1,6 @@
 {
   "plugin": "emberdoor-infra",
-  "updated": "2026-12-24",
+  "updated": "2026-12-31",
   "coverageRule": "A task is covered when a check or a skill exists for it and a listed test exercises it on a fixture (ROADMAP 2.2, strict reading: a hook alone does not cover a task). Uncovered tasks stay listed with a reason.",
   "tasks": [
     {
@@ -33,10 +33,12 @@
       "title": "Harden a rented server at first boot from a cloud-init file, without locking its owner out",
       "driver": "H",
       "source": "ROADMAP.md, M42",
-      "covered": false,
-      "reason": "Not built. The rules of the host check exist; the template and the check of its command order do not.",
-      "assets": [],
-      "tests": []
+      "covered": true,
+      "assets": [
+        { "type": "check", "path": "scripts/check-first-boot.mjs" },
+        { "type": "skill", "path": "skills/prepare-first-boot/SKILL.md" }
+      ],
+      "tests": ["test/first-boot.test.mjs"]
     },
     {
       "id": "audit-windows-server-policy",
