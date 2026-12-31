@@ -1,0 +1,76 @@
+{
+  "plugin": "emberdoor-assurance",
+  "updated": "2026-12-31",
+  "coverageRule": "A task is covered when a check or a skill exists for it and a listed test exercises it on a fixture (ROADMAP 2.2). A skill with no such test does not cover its task. Uncovered tasks stay listed with a reason.",
+  "tasks": [
+    {
+      "id": "answer-a-request-list",
+      "title": "Give each document an examiner asked for its file and fingerprint, or a reason",
+      "driver": "R",
+      "source": "ROADMAP.md, M124 (REQ-CONS-FIN-014)",
+      "covered": true,
+      "assets": [
+        {
+          "type": "check",
+          "path": "registers/audit-requests.json"
+        },
+        {
+          "type": "skill",
+          "path": "skills/prepare-audit-file/SKILL.md"
+        }
+      ],
+      "tests": [
+        "test/registers.test.mjs"
+      ]
+    },
+    {
+      "id": "test-a-control-over-a-period",
+      "title": "Perform a control again over a period, on cases a person chose, and record every exception",
+      "driver": "R",
+      "source": "ROADMAP.md, M124 (REQ-CONS-FIN-014)",
+      "covered": true,
+      "assets": [
+        {
+          "type": "check",
+          "path": "registers/control-tests.json"
+        },
+        {
+          "type": "skill",
+          "path": "skills/test-controls/SKILL.md"
+        }
+      ],
+      "tests": [
+        "test/registers.test.mjs"
+      ]
+    },
+    {
+      "id": "plan-internal-audits",
+      "title": "List what can be examined, rate it, and plan who examines what, with a reason for what is left out",
+      "driver": "R",
+      "source": "ROADMAP.md, M124 (REQ-CONS-FIN-014)",
+      "covered": true,
+      "assets": [
+        {
+          "type": "check",
+          "path": "registers/audit-units.json"
+        },
+        {
+          "type": "skill",
+          "path": "skills/plan-internal-audit/SKILL.md"
+        }
+      ],
+      "tests": [
+        "test/registers.test.mjs"
+      ]
+    },
+    {
+      "id": "examine-work-against-a-criterion",
+      "title": "Examine another team's work against a written criterion, each finding with the record that was opened",
+      "driver": "H",
+      "source": "agents/internal-audit-analyst.md",
+      "covered": false,
+      "reason": "Agent only. The plan has a check; the examination itself has no skill and no fixture test.",
+      "assets": []
+    }
+  ]
+}

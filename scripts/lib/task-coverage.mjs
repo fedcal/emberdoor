@@ -7,7 +7,7 @@
  *
  * A task is COVERED when a check or a skill exists for it (assets[] of type check or skill; the
  * strict reading of §2.2, so a hook or an agent alone never covers a task) AND a test exercises it: at least one listed test file exists and mentions one of those
- * assets by file name (for a skill, by its directory name; for a register, also by its id in quotes, as the command takes it). The mention is an approximation of
+ * assets by file name (for a skill, by its directory name; for a check, also by its name without the ending, in quotes, as the tests call it). The mention is an approximation of
  * "exercises it on a fixture"; it catches a test that was renamed away from its asset.
  *
  * Statuses per plugin: 'measured' (errors[] may be non-empty), 'no-catalogue', 'could-not-measure'.
@@ -59,12 +59,12 @@ function checkAsset(pluginDir, asset, where, errors) {
   return full;
 }
 
-/** The names of an asset, one of which a test must mention to count as exercising it. A register is called by its id. */
+/** The names of an asset, one of which a test must mention to count as exercising it. A test often calls a check without its ending. */
 function mentionsOf(asset) {
   if (asset.type === 'skill') return [path.posix.basename(path.posix.dirname(asset.path))];
   const file = path.posix.basename(asset.path);
-  const id = path.posix.basename(asset.path, '.json');
-  return asset.path.startsWith('registers/') ? [file, `'${id}'`, `"${id}"`] : [file];
+  const name = file.slice(0, file.length - path.posix.extname(file).length);
+  return asset.type === 'check' ? [file, `'${name}'`, `"${name}"`] : [file];
 }
 
 function checkTests(pluginDir, task, where, errors) {

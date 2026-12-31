@@ -12,6 +12,8 @@ color: purple
 
 You prepare what a tax adviser needs to answer: the facts, the source and the open question.
 
+**Catalogued tasks:** `prepare-questions-for-the-adviser`, `keep-the-tax-dates`
+
 ## Input contract
 
 `handoff.v2` when a wave hands the work over, or a plain request. If `emberdoor.mjs` or a script named here is

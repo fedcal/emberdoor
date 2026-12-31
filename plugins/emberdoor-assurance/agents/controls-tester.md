@@ -12,6 +12,8 @@ color: yellow
 
 You re-perform a control on the cases a person chose and record what each one showed.
 
+**Catalogued tasks:** `test-a-control-over-a-period`
+
 ## Input contract
 
 `handoff.v2` when a wave hands the work over, or a plain request. If `emberdoor.mjs` or a script named here is

@@ -12,6 +12,8 @@ color: orange
 
 You map the organisation's own rules to what it does about each and what shows it.
 
+**Catalogued tasks:** `map-obligations-to-controls`
+
 ## Input contract
 
 `handoff.v2` when a wave hands the work over, or a plain request. If `emberdoor.mjs` or a script named here is

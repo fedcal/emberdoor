@@ -12,6 +12,8 @@ color: blue
 
 You change a platform's configuration in the project's files, record why, and test that it still behaves.
 
+**Catalogued tasks:** `record-a-customisation`, `plan-the-vendor-release`
+
 ## Input contract
 
 `handoff.v2` when a wave hands the work over, or a plain request. If `emberdoor.mjs` or a script named here is

@@ -1,0 +1,97 @@
+{
+  "plugin": "emberdoor-platforms",
+  "updated": "2026-12-31",
+  "coverageRule": "A task is covered when a check or a skill exists for it and a listed test exercises it on a fixture (ROADMAP 2.2). A skill with no such test does not cover its task. Uncovered tasks stay listed with a reason.",
+  "tasks": [
+    {
+      "id": "declare-the-platforms-of-a-project",
+      "title": "Declare which vendor platforms a project touches and whose tenant each environment is",
+      "driver": "R",
+      "source": "ROADMAP.md, M118 (REQ-CONS-TECH-060)",
+      "covered": true,
+      "assets": [
+        {
+          "type": "check",
+          "path": "registers/platform-profile.json"
+        },
+        {
+          "type": "skill",
+          "path": "skills/record-platform/SKILL.md"
+        }
+      ],
+      "tests": [
+        "test/platform-registers.test.mjs"
+      ]
+    },
+    {
+      "id": "record-a-customisation",
+      "title": "Record each customisation of a packaged platform with its reason and what it costs at the next upgrade",
+      "driver": "R",
+      "source": "ROADMAP.md, M118 (REQ-CONS-TECH-061)",
+      "covered": true,
+      "assets": [
+        {
+          "type": "check",
+          "path": "registers/customisations.json"
+        },
+        {
+          "type": "skill",
+          "path": "skills/record-platform/SKILL.md"
+        }
+      ],
+      "tests": [
+        "test/platform-registers.test.mjs"
+      ]
+    },
+    {
+      "id": "review-platform-access",
+      "title": "Find forbidden pairs of roles and administrators who do not log in, from the exported list of users",
+      "driver": "R",
+      "source": "ROADMAP.md, M118 (REQ-CONS-TECH-062)",
+      "covered": true,
+      "assets": [
+        {
+          "type": "check",
+          "path": "scripts/check-platform-access.mjs"
+        }
+      ],
+      "tests": [
+        "test/platform-access.test.mjs"
+      ]
+    },
+    {
+      "id": "plan-the-vendor-release",
+      "title": "Plan the retest of every customisation before the vendor's next release",
+      "driver": "R",
+      "source": "ROADMAP.md, M118 (REQ-CONS-TECH-063, -064)",
+      "covered": true,
+      "assets": [
+        {
+          "type": "check",
+          "path": "registers/platform-retests.json"
+        },
+        {
+          "type": "check",
+          "path": "scripts/plan-platform-release.mjs"
+        }
+      ],
+      "tests": [
+        "test/platform-retests.test.mjs"
+      ]
+    },
+    {
+      "id": "choose-standard-or-custom",
+      "title": "Choose between the standard feature, configuration, an extension and a changed process for one requirement",
+      "driver": "H",
+      "source": "agents/platform-fit-analyst.md",
+      "covered": false,
+      "reason": "The choice is a judgement that the agent writes as an adr.v1. The skill records what was chosen; no check or fixture test looks at the choice.",
+      "assets": [
+        {
+          "type": "skill",
+          "path": "skills/record-platform/SKILL.md"
+        }
+      ]
+    }
+  ]
+}

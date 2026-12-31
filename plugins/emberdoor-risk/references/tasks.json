@@ -1,0 +1,166 @@
+{
+  "plugin": "emberdoor-risk",
+  "updated": "2026-12-31",
+  "coverageRule": "A task is covered when a check or a skill exists for it and a listed test exercises it on a fixture (ROADMAP 2.2). A skill with no such test does not cover its task. Uncovered tasks stay listed with a reason.",
+  "tasks": [
+    {
+      "id": "keep-the-enterprise-risks",
+      "title": "Keep the register of what could hurt the business as a whole, with owner, treatment and review day",
+      "driver": "R",
+      "source": "ROADMAP.md, M125 (REQ-CONS-FIN-029 to -031)",
+      "covered": true,
+      "assets": [
+        {
+          "type": "check",
+          "path": "registers/enterprise-risks.json"
+        },
+        {
+          "type": "skill",
+          "path": "skills/enterprise-risk-register/SKILL.md"
+        }
+      ],
+      "tests": [
+        "test/registers.test.mjs"
+      ]
+    },
+    {
+      "id": "map-obligations-to-controls",
+      "title": "Tie each rule a business must follow to a control, an owner and evidence, and list those with nothing behind them",
+      "driver": "R",
+      "source": "ROADMAP.md, M125 (REQ-CONS-FIN-029 to -031)",
+      "covered": true,
+      "assets": [
+        {
+          "type": "check",
+          "path": "registers/obligation-controls.json"
+        },
+        {
+          "type": "skill",
+          "path": "skills/map-obligations/SKILL.md"
+        }
+      ],
+      "tests": [
+        "test/registers.test.mjs"
+      ]
+    },
+    {
+      "id": "plan-business-continuity",
+      "title": "Record what the business cannot stop doing, how fast it must return and when a recovery was last tried",
+      "driver": "R",
+      "source": "ROADMAP.md, M125 (REQ-CONS-FIN-029 to -031)",
+      "covered": true,
+      "assets": [
+        {
+          "type": "check",
+          "path": "registers/critical-activities.json"
+        },
+        {
+          "type": "skill",
+          "path": "skills/plan-continuity/SKILL.md"
+        }
+      ],
+      "tests": [
+        "test/registers.test.mjs"
+      ]
+    },
+    {
+      "id": "keep-screening-rules-tested",
+      "title": "Record the screening rules of a product that handles money, with who set each limit and the test that shows it runs",
+      "driver": "R",
+      "source": "skills/keep-screening-rules/SKILL.md",
+      "covered": true,
+      "assets": [
+        {
+          "type": "check",
+          "path": "registers/financial-crime-rules.json"
+        },
+        {
+          "type": "skill",
+          "path": "skills/keep-screening-rules/SKILL.md"
+        }
+      ],
+      "tests": [
+        "test/risk-files.test.mjs"
+      ]
+    },
+    {
+      "id": "keep-an-evidence-log",
+      "title": "Keep the evidence of an investigation in a log where a later change shows",
+      "driver": "R",
+      "source": "ROADMAP.md, M125 (REQ-CONS-FIN-035 to -037)",
+      "covered": true,
+      "assets": [
+        {
+          "type": "check",
+          "path": "scripts/evidence-log.mjs"
+        },
+        {
+          "type": "skill",
+          "path": "skills/open-investigation-file/SKILL.md"
+        }
+      ],
+      "tests": [
+        "test/risk-scripts.test.mjs"
+      ]
+    },
+    {
+      "id": "record-investigation-findings",
+      "title": "Record each finding of an investigation with its evidence and the attempt to prove it wrong",
+      "driver": "R",
+      "source": "ROADMAP.md, M125 (REQ-CONS-FIN-035 to -037)",
+      "covered": true,
+      "assets": [
+        {
+          "type": "check",
+          "path": "registers/investigation-findings.json"
+        },
+        {
+          "type": "skill",
+          "path": "skills/open-investigation-file/SKILL.md"
+        }
+      ],
+      "tests": [
+        "test/risk-files.test.mjs"
+      ]
+    },
+    {
+      "id": "review-a-quantitative-model",
+      "title": "Review a model somebody else built: its assumptions, and two runs with the same seed and inputs",
+      "driver": "R",
+      "source": "ROADMAP.md, M125 (REQ-CONS-FIN-038 to -040)",
+      "covered": true,
+      "assets": [
+        {
+          "type": "check",
+          "path": "registers/model-assumptions.json"
+        },
+        {
+          "type": "check",
+          "path": "scripts/check-model-runs.mjs"
+        },
+        {
+          "type": "skill",
+          "path": "skills/review-quant-model/SKILL.md"
+        }
+      ],
+      "tests": [
+        "test/risk-files.test.mjs",
+        "test/risk-scripts.test.mjs"
+      ]
+    },
+    {
+      "id": "compute-a-model-result-again",
+      "title": "Compute the result of a model again by another route, and find the formula that explains the gap",
+      "driver": "H",
+      "source": "agents/quantitative-model-reviewer.md",
+      "covered": false,
+      "reason": "The second route is written for each model by the reviewer; there is no fixture test of it.",
+      "assets": [
+        {
+          "type": "skill",
+          "path": "skills/review-quant-model/SKILL.md"
+        }
+      ]
+    }
+  ]
+}

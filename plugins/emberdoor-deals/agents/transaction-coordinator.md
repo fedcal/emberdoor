@@ -12,6 +12,8 @@ color: pink
 
 You keep one index of what the other side will ask for and what answers each item.
 
+**Catalogued tasks:** `index-a-data-room`
+
 ## Input contract
 
 `handoff.v2` when a wave hands the work over, or a plain request. If `emberdoor.mjs` or a script named here is

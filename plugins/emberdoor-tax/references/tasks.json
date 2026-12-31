@@ -1,0 +1,61 @@
+{
+  "plugin": "emberdoor-tax",
+  "updated": "2026-12-31",
+  "coverageRule": "A task is covered when a check or a skill exists for it and a listed test exercises it on a fixture (ROADMAP 2.2). A skill with no such test does not cover its task. Uncovered tasks stay listed with a reason.",
+  "tasks": [
+    {
+      "id": "prepare-questions-for-the-adviser",
+      "title": "Record a choice that touches tax with its facts, the official text read today and the question for the adviser",
+      "driver": "R",
+      "source": "ROADMAP.md, M123 (REQ-CONS-FIN-023)",
+      "covered": true,
+      "assets": [
+        {
+          "type": "check",
+          "path": "registers/tax-positions.json"
+        },
+        {
+          "type": "skill",
+          "path": "skills/prepare-tax-questions/SKILL.md"
+        }
+      ],
+      "tests": [
+        "test/tax-registers.test.mjs"
+      ]
+    },
+    {
+      "id": "keep-the-tax-dates",
+      "title": "Keep the tax dates on the project's one calendar, each with the page it comes from and the evidence of filing",
+      "driver": "R",
+      "source": "ROADMAP.md, M123 (REQ-CONS-FIN-023)",
+      "covered": true,
+      "assets": [
+        {
+          "type": "skill",
+          "path": "skills/prepare-tax-questions/SKILL.md"
+        }
+      ],
+      "tests": [
+        "test/tax-registers.test.mjs"
+      ]
+    },
+    {
+      "id": "prepare-a-tax-workpaper",
+      "title": "Show in a workpaper how a tax figure was reached",
+      "driver": "R",
+      "source": "ROADMAP.md, M123 (REQ-CONS-FIN-024)",
+      "covered": false,
+      "reason": "Not built in this plugin. The contract workpaper.v1 exists in emberdoor-core.",
+      "assets": []
+    },
+    {
+      "id": "record-cross-border-facts",
+      "title": "Record the facts of a sale, an employee or a server in another country, each with its source",
+      "driver": "R",
+      "source": "ROADMAP.md, M123 (REQ-CONS-FIN-025)",
+      "covered": false,
+      "reason": "Not built. The skill asks for the country, but no register holds the facts apart from the position.",
+      "assets": []
+    }
+  ]
+}

@@ -1,12 +1,10 @@
 { "_comment": "These agents cite no catalogued task: they were here before the rule. The box of M110 on the directory of departments (REQ-CONS-MKT-001) closes when this list is empty. It only shrinks: put the task in references/tasks.json of the plugin, cite it in the agent, take the agent off and lower atMost.",
-  "atMost": 101,
+  "atMost": 92,
   "agents": [
     "emberdoor-ai:agent-architect",
     "emberdoor-ai:llm-evaluator",
     "emberdoor-ai:prompt-engineer",
     "emberdoor-ai:rag-engineer",
-    "emberdoor-assurance:audit-file-preparer",
-    "emberdoor-assurance:controls-tester",
     "emberdoor-assurance:internal-audit-analyst",
     "emberdoor-business:decision-steward",
     "emberdoor-core:context-broker",
@@ -18,7 +16,6 @@
     "emberdoor-data:mlops-engineer",
     "emberdoor-data:model-evaluator",
     "emberdoor-deals:diligence-analyst",
-    "emberdoor-deals:transaction-coordinator",
     "emberdoor-deals:valuation-modeler",
     "emberdoor-dev:accessibility-engineer",
     "emberdoor-dev:angular-engineer",
@@ -70,8 +67,6 @@
     "emberdoor-oss:governance-architect",
     "emberdoor-oss:issue-triager",
     "emberdoor-oss:release-communicator",
-    "emberdoor-platforms:platform-configuration-engineer",
-    "emberdoor-platforms:platform-fit-analyst",
     "emberdoor-pmo:backlog-manager",
     "emberdoor-pmo:delivery-reporter",
     "emberdoor-pmo:flow-analyst",
@@ -95,12 +90,8 @@
     "emberdoor-research:technical-writer",
     "emberdoor-research:technology-strategist",
     "emberdoor-risk:investigation-analyst",
-    "emberdoor-risk:obligations-analyst",
     "emberdoor-risk:quantitative-model-reviewer",
-    "emberdoor-risk:resilience-planner",
     "emberdoor-sales:revenue-analyst",
-    "emberdoor-service:service-manager",
-    "emberdoor-tax:tax-position-analyst",
     "emberdoor-workflow:code-reviewer"
   ]
 }

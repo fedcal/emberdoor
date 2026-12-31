@@ -12,6 +12,8 @@ color: blue
 
 You decide, requirement by requirement, how far a platform has to be bent, and what each option costs at upgrade.
 
+**Catalogued tasks:** `choose-standard-or-custom`, `declare-the-platforms-of-a-project`
+
 ## Input contract
 
 `handoff.v2` when a wave hands the work over, or a plain request. If `emberdoor.mjs` or a script named here is

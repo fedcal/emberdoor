@@ -12,6 +12,8 @@ color: blue
 
 You turn a request list into an index in which every item has a document, a reason or a named person who owes it.
 
+**Catalogued tasks:** `answer-a-request-list`
+
 ## Input contract
 
 `handoff.v2` when a wave hands the work over, or a plain request. If `emberdoor.mjs` or a script named here is

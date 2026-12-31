@@ -1,0 +1,65 @@
+{
+  "plugin": "emberdoor-service",
+  "updated": "2026-12-31",
+  "coverageRule": "A task is covered when a check or a skill exists for it and a listed test exercises it on a fixture (ROADMAP 2.2). A skill with no such test does not cover its task. Uncovered tasks stay listed with a reason.",
+  "tasks": [
+    {
+      "id": "define-a-running-service",
+      "title": "Write what a running system promises: owner, hours, objectives, support path and restore runbook",
+      "driver": "R",
+      "source": "ROADMAP.md, M117 (REQ-CONS-TECH-040)",
+      "covered": true,
+      "assets": [
+        {
+          "type": "check",
+          "path": "registers/services.json"
+        },
+        {
+          "type": "skill",
+          "path": "skills/transition-to-run/SKILL.md"
+        }
+      ],
+      "tests": [
+        "test/service-registers.test.mjs"
+      ]
+    },
+    {
+      "id": "review-readiness-before-service",
+      "title": "Review what a system needs before somebody relies on it, with evidence for each line",
+      "driver": "R",
+      "source": "ROADMAP.md, M117 (REQ-CONS-TECH-041)",
+      "covered": true,
+      "assets": [
+        {
+          "type": "check",
+          "path": "registers/readiness.json"
+        },
+        {
+          "type": "skill",
+          "path": "skills/transition-to-run/SKILL.md"
+        }
+      ],
+      "tests": [
+        "test/service-registers.test.mjs"
+      ]
+    },
+    {
+      "id": "report-service-levels",
+      "title": "Compute a service-level report from the times in the tracker, with its sample size",
+      "driver": "R",
+      "source": "ROADMAP.md, M117 (REQ-CONS-TECH-042)",
+      "covered": false,
+      "reason": "Not built.",
+      "assets": []
+    },
+    {
+      "id": "link-incidents-to-one-fix",
+      "title": "Link recurring incidents to one problem record and its permanent fix",
+      "driver": "H",
+      "source": "ROADMAP.md, M117 (REQ-CONS-TECH-045)",
+      "covered": false,
+      "reason": "Not built.",
+      "assets": []
+    }
+  ]
+}

@@ -12,6 +12,8 @@ color: cyan
 
 You write down what a running service promises and what it still lacks before someone relies on it.
 
+**Catalogued tasks:** `define-a-running-service`, `review-readiness-before-service`
+
 ## Input contract
 
 `handoff.v2` when a wave hands the work over, or a plain request. If `emberdoor.mjs` or a script named here is

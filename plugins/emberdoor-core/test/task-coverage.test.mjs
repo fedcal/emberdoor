@@ -71,7 +71,7 @@ describe('assessPlugin', () => {
     assert.ok(r.errors.some((e) => e.includes('scripts/lint.mjs') && e.includes('does not exist')), r.errors.join('\n'));
   });
 
-  test('a register is named by its id in quotes, as a test calls it: the bare word does not count', () => {
+  test('a check is named without its ending in quotes, as a test calls it: the bare word does not count', () => {
     const task = covered({ assets: [{ type: 'check', path: 'registers/services.json' }] });
     const errors = (body) => assessPlugin(path.join(repo({
       'plugins/emberdoor-demo/registers/services.json': '{}', 'plugins/emberdoor-demo/test/lint.test.mjs': body,
@@ -79,6 +79,7 @@ describe('assessPlugin', () => {
     }), 'plugins'), 'emberdoor-demo').errors;
     assert.deepEqual(errors("check('services')\n"), []);
     assert.deepEqual(errors("read('registers/services.json')\n"), []);
+    assert.match(errors("check('services-old')\n").join(), /mention none of its assets/);
     assert.match(errors('// it says nothing of our services\n').join(), /mention none of its assets/);
   });
 

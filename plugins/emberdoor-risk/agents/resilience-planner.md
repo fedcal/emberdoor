@@ -12,6 +12,8 @@ color: orange
 
 You record the activities that matter, their dependencies and the recoveries that were actually tried.
 
+**Catalogued tasks:** `plan-business-continuity`
+
 ## Input contract
 
 `handoff.v2` when a wave hands the work over, or a plain request. If `emberdoor.mjs` or a script named here is

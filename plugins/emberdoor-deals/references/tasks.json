@@ -1,0 +1,99 @@
+{
+  "plugin": "emberdoor-deals",
+  "updated": "2026-12-31",
+  "coverageRule": "A task is covered when a check or a skill exists for it and a listed test exercises it on a fixture (ROADMAP 2.2). A skill with no such test does not cover its task. Uncovered tasks stay listed with a reason.",
+  "tasks": [
+    {
+      "id": "index-a-data-room",
+      "title": "Index a data room: each requested item with its document and fingerprint, or the person who says none exists",
+      "driver": "R",
+      "source": "ROADMAP.md, M126 (REQ-CONS-FIN-032)",
+      "covered": true,
+      "assets": [
+        {
+          "type": "check",
+          "path": "registers/data-room.json"
+        },
+        {
+          "type": "check",
+          "path": "scripts/index-data-room.mjs"
+        },
+        {
+          "type": "skill",
+          "path": "skills/build-data-room/SKILL.md"
+        }
+      ],
+      "tests": [
+        "test/data-room.test.mjs"
+      ]
+    },
+    {
+      "id": "examine-a-target",
+      "title": "Run the question list over the documents of a target and tie each red flag to a page",
+      "driver": "R",
+      "source": "ROADMAP.md, M126 (REQ-CONS-FIN-032)",
+      "covered": true,
+      "assets": [
+        {
+          "type": "check",
+          "path": "registers/diligence-items.json"
+        },
+        {
+          "type": "skill",
+          "path": "skills/run-diligence/SKILL.md"
+        }
+      ],
+      "tests": [
+        "test/deal-registers.test.mjs"
+      ]
+    },
+    {
+      "id": "check-a-completion-statement",
+      "title": "Check that each line of a completion statement follows from a definition and a record, and add it up",
+      "driver": "R",
+      "source": "ROADMAP.md, M126 (REQ-CONS-FIN-032)",
+      "covered": true,
+      "assets": [
+        {
+          "type": "check",
+          "path": "registers/completion-definitions.json"
+        },
+        {
+          "type": "check",
+          "path": "registers/completion-lines.json"
+        },
+        {
+          "type": "skill",
+          "path": "skills/check-completion-statement/SKILL.md"
+        }
+      ],
+      "tests": [
+        "test/deal-registers.test.mjs"
+      ]
+    },
+    {
+      "id": "give-a-value-range",
+      "title": "Give the owner a low and a high value with every assumption sourced or signed",
+      "driver": "R",
+      "source": "ROADMAP.md, M126 (REQ-CONS-FIN-034)",
+      "covered": true,
+      "assets": [
+        {
+          "type": "check",
+          "path": "registers/valuation-ranges.json"
+        },
+        {
+          "type": "check",
+          "path": "registers/valuation-assumptions.json"
+        },
+        {
+          "type": "skill",
+          "path": "skills/indicative-valuation/SKILL.md"
+        }
+      ],
+      "tests": [
+        "test/deal-registers.test.mjs"
+      ]
+    }
+  ]
+}
