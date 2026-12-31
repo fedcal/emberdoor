@@ -79,7 +79,7 @@ describe('a full context', () => {
   test('the main run is told once, and again only after a compaction', () => {
     const root = project();
     const s = session([prompt(), uses('Read', {}, { tokens: 820 })]);
-    assert.match(watch(root, s, window), /82% full[\s\S]*no subagent can be sent out/);
+    assert.match(watch(root, s, window), /82% full[\s\S]*the next step is refused/);
     assert.equal(watch(root, s, window), null);
     s.add(compacted(), uses('Read', {}, { tokens: 200 }));
     assert.equal(watch(root, s, window), null);

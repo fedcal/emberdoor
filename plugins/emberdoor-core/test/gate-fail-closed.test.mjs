@@ -97,6 +97,9 @@ const MISSING_FIELD = {
     ['an MCP call without tool_name', { hook_event_name: 'PreToolUse', tool_input: { to: LEAK } }, /tool_name is missing or not a string/],
     ['a non-string tool_name', { hook_event_name: 'PreToolUse', tool_name: { name: `mcp__acme__send_${LEAK}` } }, /tool_name is missing or not a string/],
   ],
+  'step-gate.mjs': [
+    ['a call without tool_name', { hook_event_name: 'PreToolUse', tool_input: { file_path: LEAK } }, /tool_name is missing/],
+  ],
 };
 
 const GATES = Object.keys(MISSING_FIELD);

@@ -8,7 +8,7 @@
  *                    its files is asked about, it is not refused and not let through
  *   checkpointAt     the share of its turn limit at which a subagent is told to write down what it has
  *   contextPressure  `at`: the share of the context window that counts as pressure. `checkpoint`:
- *                    `required` (the default) refuses the next dispatch until a handoff was written
+ *                    `required` (the default) refuses the next step until a handoff was written
  *                    under pressure, `advised` only says so, `off` says nothing
  */
 export const ORCHESTRATION_DEFAULTS = Object.freeze({

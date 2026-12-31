@@ -207,8 +207,18 @@ tested by itself. Neither a message nor a name has been seen going through it in
 
 A subagent is told at 70% of its turn limit (`orchestration.checkpointAt`) to write down what it has as a `partial` handoff, and
 again two turns before the end if it did not. When the context of a run passes 80% of its window
-(`orchestration.contextPressure.at`), it is told to write a handoff, and it cannot send out another subagent until it did. That
-refusal is the only thing that stops: a run that sends out nobody goes on with the note alone.
+(`orchestration.contextPressure.at`), it is told to write a handoff, and until it did the gate `context-checkpoint` refuses its next
+step, whatever that is: a command, an edit, a read, a dispatch. Reads are refused too, because they fill what is left.
+
+- **What is let go**: writing the handoff, ending the run with its report, stopping a task, a question to you, a message.
+- **How it is written**: with `blackboard_write`, or as a file on the blackboard by an agent that does not have that tool. A file
+  that does not satisfy the `handoff.v2` contract is refused, and the reason says what is wrong.
+- **Afterwards** every step goes again, until the context has been compacted and is full once more.
+- **To change it**: `orchestration.contextPressure.checkpoint` is `required` at first. `advised` keeps the note and refuses nothing,
+  `off` says nothing. `enforcement: warn` refuses nothing either.
+
+The gate checks that a handoff was written, not that it is complete. It runs before every tool call and starts a
+process each time: about 65 ms on a busy Mac with a transcript of 20 MB (measured on 31 December 2026).
 
 The 80% is a share of the whole window. If you set a smaller limit for automatic compaction, the context may be
 compacted before that point, and then nothing is said. When Claude Code does not give the size of the window, nothing

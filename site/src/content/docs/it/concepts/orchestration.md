@@ -220,9 +220,19 @@ L'hook è stato provato da solo. In una sessione reale non si è ancora visto pa
 
 Al 70% del suo limite di turni (`orchestration.checkpointAt`) un subagente viene invitato a mettere per iscritto ciò che ha, come
 handoff `partial`, e di nuovo due turni prima della fine se non l'ha fatto. Quando il contesto di un'esecuzione supera
-l'80% della sua finestra (`orchestration.contextPressure.at`), le viene chiesto di scrivere un handoff, e finché non lo fa non
-può lanciare altri subagenti. Quel rifiuto è l'unica cosa che ferma: un'esecuzione che non lancia nessuno va
-avanti con la sola nota.
+l'80% della sua finestra (`orchestration.contextPressure.at`), le viene chiesto di scrivere un handoff, e finché non lo fa il gate
+`context-checkpoint` rifiuta il suo passo successivo, qualunque sia: un comando, una modifica, una lettura, un lancio. Anche le
+letture, perché riempiono lo spazio che resta.
+
+- **Che cosa passa**: la scrittura dell'handoff, la chiusura con il resoconto, l'arresto di un'attività, una domanda a te, un messaggio.
+- **Come si scrive**: con `blackboard_write`, oppure come file sulla blackboard per un agente che non ha quello strumento. Un file
+  che non rispetta il contratto `handoff.v2` viene rifiutato, e il motivo dice che cosa non va.
+- **Dopo**, ogni passo passa di nuovo, finché il contesto non è stato compattato e si è riempito un'altra volta.
+- **Per cambiarlo**: `orchestration.contextPressure.checkpoint` parte da `required`. `advised` lascia la nota e non rifiuta nulla,
+  `off` non dice nulla. Neanche `enforcement: warn` rifiuta.
+
+Il gate controlla che un handoff sia stato scritto, non che sia completo. Gira prima di ogni chiamata a uno strumento e ogni
+volta avvia un processo: circa 65 ms su un Mac carico, con una trascrizione di 20 MB (misurato il 31 dicembre 2026).
 
 L'80% si riferisce all'intera finestra. Se imposti un limite più basso per la compattazione automatica, il contesto può
 essere compattato prima di quel punto, e allora non viene detto nulla. Quando Claude Code non comunica la dimensione

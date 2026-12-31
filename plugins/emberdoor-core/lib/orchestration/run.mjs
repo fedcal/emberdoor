@@ -23,6 +23,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { parseFrontmatter } from '../emberdoor.mjs';
 import { defaultPluginsDir, pluginRoots } from '../plugins.mjs';
+import { handoffFile } from './checkpoint.mjs';
 
 const CHUNK = 1024 * 1024;
 /** Never read more than this in one go; the largest local transcript was 53 MB. */
@@ -83,7 +84,7 @@ export function readSince(file, offset, each, counted = () => {}, most = MAX_TRA
 }
 
 /** Changes when a stored run would be missing something: it is then read again from the start. */
-export const RUN_FORMAT = 4;
+export const RUN_FORMAT = 5;
 export const newRun = () => ({
   format: RUN_FORMAT, offset: 0, turns: 0, ids: [], end: 'none', artifactWritten: false, wave: null, handoff: null,
   contextTokens: 0, handoffTokens: 0, handoffs: 0, starts: 0, pending: {},
@@ -108,6 +109,8 @@ function describeCall(block) {
     const named = SLUG.test(input.wave ?? '') && SLUG.test(input.agent ?? '');
     return { what: 'artifact', ...(named && { artifact: `${input.wave}/${input.agent}` }), ...(SLUG.test(input.wave ?? '') && { wave: input.wave }), ...(HANDOFF_STATUS.has(status) && { handoff: status }) };
   }
+  const file = block.name === 'Write' ? handoffFile(input) : null;
+  if (file && HANDOFF_STATUS.has(file.data.status)) return { what: 'artifact', artifact: `${file.wave}/${file.agent}`, wave: file.wave, handoff: file.data.status };
   const shell = block.name === 'Bash' || block.name === 'PowerShell';
   return { what: 'other', ...(shell && { shell }) };
 }

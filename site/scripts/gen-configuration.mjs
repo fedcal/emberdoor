@@ -68,7 +68,7 @@ const READERS = {
   memoryRetrieval: { files: ['lib/prompt-recall.mjs', 'mcp/server.mjs'], en: '`maxFacts`: prompt-context hook, `memory_search`. `minScore`: `memory_search` only. `promptMinScore`: prompt-context hook only', it: '`maxFacts`: hook prompt-context, `memory_search`. `minScore`: solo `memory_search`. `promptMinScore`: solo hook prompt-context' },
   tokenBudgets: { files: ['hooks/session-end.mjs'], en: 'session-end hook (warn only)', it: 'hook session-end (solo avviso)' },
   learning: { files: ['hooks/prompt-context.mjs', 'bin/emberdoor.mjs'], en: 'prompt-context and session-end hooks; `emberdoor memory`', it: 'hook prompt-context e session-end; `emberdoor memory`' },
-  orchestration: { files: ['hooks/dispatch-gate.mjs', 'hooks/turn-watch.mjs'], en: 'dispatch-gate and turn-watch hooks', it: 'hook dispatch-gate e turn-watch' },
+  orchestration: { files: ['hooks/dispatch-gate.mjs', 'hooks/step-gate.mjs', 'hooks/turn-watch.mjs'], en: 'dispatch-gate, step-gate and turn-watch hooks', it: 'hook dispatch-gate, step-gate e turn-watch' },
   overheadBudget: { files: ['lib/token-overhead.mjs'], en: '`emberdoor tokens --budget`', it: '`emberdoor tokens --budget`' },
   scale: { files: ['hooks/connector-gate.mjs', 'bin/emberdoor.mjs'], en: 'connector-gate hook; `emberdoor doctor`, `emberdoor profile --scale`', it: 'hook connector-gate; `emberdoor doctor`, `emberdoor profile --scale`' },
   lateral: { files: ['hooks/strike-check.mjs', 'hooks/lateral-inject.mjs'], en: 'lateral-inject and strike-check hooks', it: 'hook lateral-inject e strike-check' },

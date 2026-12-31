@@ -118,7 +118,7 @@ write a `partial` `handoff.v2`. When it was stopped:
 `emberdoor orchestration report` prints, per wave, how many agents left their work on disk, how many
 were stopped at the limit and how much of that was taken up, and the turns each agent type used.
 
-When your own context is over 80% full, the next dispatch is refused until you have written a handoff.
+When your own context is over 80% full, every next step is refused until you have written a handoff.
 
 ## Loops
 

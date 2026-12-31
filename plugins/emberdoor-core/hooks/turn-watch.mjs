@@ -8,7 +8,7 @@
  *     allows is told, once per start, to write down what it has as a `partial` handoff. It is told
  *     again two turns before the limit when it has written none since.
  *  2. A run whose context passed `orchestration.contextPressure.at` is told to write a handoff, once
- *     until the context is compacted. The refusal of the next dispatch is hooks/dispatch-gate.mjs.
+ *     until the context is compacted. The refusal of the next step is hooks/step-gate.mjs, of a dispatch hooks/dispatch-gate.mjs.
  *  3. A file that an isolated subagent changed outside its worktree is reported with both paths, to
  *     the subagent, and kept for `emberdoor orchestration report`.
  *  4. Nothing is said of a limit that is not declared or a context window the runtime does not name.
@@ -20,6 +20,7 @@ import path from 'node:path';
 import { addContext, config, emberdoorInitialised, noOpinion, oneLine, paths, readHookInput, recordMetric } from '../lib/emberdoor.mjs';
 import { sessionDirName } from '../lib/read-ledger.mjs';
 import { safeAppend } from '../lib/safe-write.mjs';
+import { HOW_TO_CHECKPOINT } from '../lib/orchestration/checkpoint.mjs';
 import { ESCAPES_FILE, escapesOf } from '../lib/orchestration/escapes.mjs';
 import { declaredTurns } from '../lib/orchestration/run.mjs';
 import { orchestrationSettings } from '../lib/orchestration/settings.mjs';
@@ -27,7 +28,7 @@ import { mainCheckout, startIds } from '../lib/orchestration/stops.mjs';
 import { currentRun, keepRun, pressureOf, stateHome, windowOf } from '../lib/orchestration/watch.mjs';
 
 const LAST_TURNS = 2;
-const HANDOFF = 'Call `blackboard_write` with schema `handoff.v2` and status `partial`: what is done, the paths and commits that hold it, and what is left, so that another run can take up only the rest. Commit what is worth keeping. Then go on.';
+const HANDOFF = `${HOW_TO_CHECKPOINT} Commit what is worth keeping. Then go on.`;
 
 /** `{ notes, told }` for the turns `run` used of `max`. */
 function turnNote(run, max, at) {
@@ -64,7 +65,7 @@ try {
     const { at, checkpoint } = settings.contextPressure;
     const pressure = pressureOf(run, windowOf(input), at);
     if (pressure.under && !pressure.checkpointed && checkpoint !== 'off' && !told.pressure) {
-      notes.push(`Emberdoor: the context is ${Math.round(pressure.share * 100)}% full, and it is compacted when it is full. ${HANDOFF}${checkpoint === 'required' ? ' Until then no subagent can be sent out.' : ''}`);
+      notes.push(`Emberdoor: the context is ${Math.round(pressure.share * 100)}% full, and it is compacted when it is full. ${HANDOFF}${checkpoint === 'required' ? ' Until then the next step is refused.' : ''}`);
       told = { ...told, pressure: true };
     } else if (pressure.measured && !pressure.under) told = { ...told, pressure: false };
     keepRun(root, input, { ...run, told });
