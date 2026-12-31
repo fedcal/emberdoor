@@ -37,7 +37,8 @@ import { foldName, plainLetters } from './fold-name.mjs';
 import { readShell } from './shell-plain-reading.mjs';
 import { archivePlaces, bulkOf, copyPlaces, patchPlaces } from './bulk-contents.mjs';
 import { BODY_MARK, splitHeredocs, withoutMessages, withoutStoredText } from './layer-text.mjs';
-import { rewritesLayerTree } from './git-tree-writes.mjs';
+import { gitSteps } from './git-steps.mjs';
+import { changesNothing } from './git-worlds.mjs';
 import { findReaches, withoutFindExclusions } from './find-removals.mjs';
 import { riskyVariable } from './program-environment.mjs';
 import { PLAIN_READERS, onlyAsksAbout, producesNames, readsOnly } from './read-only-commands.mjs';
@@ -75,6 +76,8 @@ const MAX_PATH = 4096;
 class TooMuchToCheck extends Error {}
 /** writesLayer()'s answer when the command names more paths than it may compare: the caller denies. */
 export const UNCHECKED = 'unchecked';
+/** writesLayer()'s answer when only what git, a patch or an index would do to a layer is in doubt: the caller asks a person. */
+export const ASK = 'ask';
 
 /* ------------------------------------------------------------------ is a path a layer? */
 
@@ -559,13 +562,49 @@ function copiesElsewhere(words, action, dirs, env) {
   return !touches(operands[1], dirs, env) && [...dirs].every((d) => isAbsolute(d) && !isFolder(under(d, operands[1])));
 }
 
+/** Where a command runs: `env -C DIR` and `sudo -D DIR` run it in another directory. */
+const placesOf = (inner, dirs, env) => (inner.dir === null ? dirs : new Set(formsOf(inner.dir, dirs, env).flatMap((f) => [...dirs].map((d) => under(d, toPosix(f))))));
+
+/** Programs that run the words they are given, or a text; and those that unpack files nobody listed. */
+const RUNS_WORDS = new Set([...SHELL_PROGRAMS, 'eval', 'source', '.', 'xargs', 'find', 'parallel', 'watch']);
+const UNPACKS = new Set(['tar', 'gtar', 'bsdtar', 'unzip', 'cpio', 'patch', 'gpatch']);
+const IN_GIT_DIR = /(?:^|\/)\.git(?:\/|$)/;
+
+/** The commands of the text as steps for lib/git-steps.mjs. */
+function stepsOf(segments, places, env, pwsh) {
+  return segments.map((ws, i) => {
+    const inner = proper(ws, pwsh);
+    const { found } = parsed(ws);
+    const args = inner.words.slice(1);
+    const name = commandName(formsOf(inner.words[0] ?? '', places[i], env)[0] ?? '');
+    if (found.some((t) => IN_GIT_DIR.test(toPosix(t)))) return 'unknown';
+    if (name === 'git') {
+      const here = placesOf(inner, places[i], env);
+      const git = gitParts(args, { cwd: [...here][0] });
+      if (here.size > 1) return changesNothing(git.sub, git.rest) ? 'other' : 'unknown';
+      return { git, args, prefix: inner.prefix, unknown: args.some((a) => IN_GIT_DIR.test(a)) };
+    }
+    if (readsOnly({ name, args, operands: args.filter((a) => !isOption(a)) }, { pwsh })) return 'other';
+    return UNPACKS.has(name) || args.some((a) => IN_GIT_DIR.test(toPosix(a)) || (RUNS_WORDS.has(name) && /\bgit\b/.test(a))) ? 'unknown' : 'other';
+  });
+}
+
+/** Can the commands run in another order than the one they are written in, or run a git command that is not among them? */
+function outOfOrder(segments, meta, { bodies, heredocs, pwsh, depth }) {
+  if (depth > 0) return true;
+  if (segments.some((ws, i) => /^(?:for|foreach|foreach-object|%|while|until|select|function|trap|alias|switch)$/i.test(ws[0] ?? '') || meta[i].pre.includes('()'))) return true;
+  const runsGit = (text) => quoteReadings(text).some((reading) => tokenize(text, { ...reading, names: true }).segments
+    .some((ws) => ws.some((w, i) => commandName(w) === 'git' && !changesNothing(ws[i + 1] ?? '', ws.slice(i + 2)))));
+  if (bodies.some((b) => runsGit(splitHeredocs(b).text))) return true;
+  return heredocs.some(({ body }) => /\bgit\b/.test(body)) && segments.some((ws) => RUNS_TEXT(commandName(proper(ws, pwsh).words[0] ?? ''), ''));
+}
+
 /** One command of the text: `{ deny }`, and whether it hands a layer's name to the next one. */
-function judgeSegment(ws, dirs, env, { piped, pwsh, afterParen }) {
+function judgeSegment(ws, dirs, env, { piped, pwsh, afterParen, i }) {
   const { ctx } = env;
   const raw = parsed(ws);
   const inner = proper(ws, pwsh);
-  let here = dirs;
-  if (inner.dir !== null) here = new Set(formsOf(inner.dir, dirs, env).flatMap((f) => [...dirs].map((d) => under(d, toPosix(f)))));
+  const here = placesOf(inner, dirs, env);
   const typed = inner.words[0] ?? '';
   const readings = formsOf(typed, here, env);
   const name = commandName(readings[0] ?? '');
@@ -579,8 +618,10 @@ function judgeSegment(ws, dirs, env, { piped, pwsh, afterParen }) {
   if (ARCHIVERS.has(name) && [name === 'zip' ? seg.operands[0] : tarFile(args)].some((w) => w && touches(w, here, env) === 'file')) return { deny: true };
   const opaque = (w) => (env.cuts && w.includes('$')) || (takesOutput(w, env) || /\$\{/.test(w)) && formsOf(w, here, env).some((f) => f.includes(SUBST));
   if (env.nameFlow && raw.found.some(opaque)) return { deny: true };
-  if (bulkHits(seg, git, here, env) || tampersWithIndex(seg, git, here, env)) return { deny: true };
-  if (name === 'git' && [...here].some((d) => rewritesLayerTree({ git: gitParts(args, { cwd: d }), args, prefix: inner.prefix, dir: d, lone: env.lone && here.size === 1, ctx }))) return { deny: true };
+  if (bulkHits(seg, git, here, env)) { if (bulkOf(seg, git).kind !== 'patch') return { deny: true }; ctx.ask = true; }
+  // What git would do to a layer nobody named is asked, not refused.
+  if (tampersWithIndex(seg, git, here, env)) ctx.ask = true;
+  if (name === 'git' && (here.size === 1 ? env.gitWrites(i) : [...here].some((d) => gitSteps([{ git: gitParts(args, { cwd: d }), args, prefix: inner.prefix }], [''], { followed: false, assigned: [], ctx })(0)))) ctx.ask = true;
   for (const dir of here) {
     const expanded = { ...seg, operands: seg.operands.flatMap((o) => formsOf(o, here, env)), args: seg.args.flatMap((a) => formsOf(a, here, env)) };
     if (removesContainer(expanded, { personal: ctx.personal, governing: ctx.all ? ctx.governing : [], pcwd: isAbsolute(dir) ? dir : null, cwd: isAbsolute(dir) ? dir : null })) return { deny: true };
@@ -684,9 +725,11 @@ function judgeText(command, dirs, ctx, { pwsh, depth, vars = null }) {
     if (bodiesWrite(heredocs, segments, env.visited, ctx, { depth, vars: env.vars })) return true;
     const bodies = dqSubst ? quotedSubstitutions(text) ?? looseSubstitutions(text) : [];
     if (bodies === null) return true;
-    // What git says about the tree holds when git runs only if nothing else of the text runs first.
-    env.lone = depth === 0 && !heredocs.length && !bodies.length && !dqSubst
-      && segments.filter((ws) => !CD.has(commandName(parsed(ws).words[0] ?? ''))).length === 1;
+    let writesTree = null;
+    env.gitWrites = (i) => {
+      writesTree ??= gitSteps(stepsOf(segments, places, env, pwsh), meta.map((m) => m.end), { followed: !outOfOrder(segments, meta, { bodies, heredocs, pwsh, depth }), assigned: [...env.vars.keys()], ctx });
+      return writesTree(i);
+    };
     for (const body of bodies) if (judge(body, env.visited, ctx, { pwsh, depth: depth + 1, vars: env.vars })) return true;
     // A name handed on, by a variable or a substitution, reaches every command of the text.
     const flowsOut = (ws, at) => {
@@ -704,8 +747,9 @@ function judgeText(command, dirs, ctx, { pwsh, depth, vars = null }) {
     for (let i = 0; i < segments.length; i += 1) {
       const joined = i > 0 && (meta[i - 1].end === '|' || (pwsh && ['(', ')', '|'].includes(meta[i - 1].end)));
       if (!joined) { piped = false; group = []; }
-      const how = { piped, pwsh, afterParen: meta[i].pre.includes(')') };
-      const same = `judged ${env.nameFlow} ${piped} ${how.afterParen} ${JSON.stringify(segments[i])}`;
+      const how = { piped, pwsh, afterParen: meta[i].pre.includes(')'), i };
+      // The same git command answers otherwise after another one.
+      const same = `judged ${env.nameFlow} ${piped} ${how.afterParen} ${segments[i].some((w) => w.includes('git')) ? i : ''} ${JSON.stringify(segments[i])}`;
       const verdict = told(memory, places[i], same, () => {
         const said = judgeSegment(segments[i], places[i], env, how);
         return said.deny || !nestedCommands(segments[i], pwsh).some((c) => judge(c, places[i], ctx, { pwsh: false, depth: depth + 1, vars: env.vars })) ? said : { deny: true };
@@ -714,7 +758,7 @@ function judgeText(command, dirs, ctx, { pwsh, depth, vars = null }) {
       group.push(i);
       // In PowerShell a parenthesis is an argument: the command around it receives the name too.
       if (verdict.flows && pwsh && meta[i].pre.includes('(')) {
-        for (const j of group.slice(0, -1)) if (judgeSegment(segments[j], places[j], env, { piped: true, pwsh, afterParen: false }).deny) return true;
+        for (const j of group.slice(0, -1)) if (judgeSegment(segments[j], places[j], env, { piped: true, pwsh, afterParen: false, i: j }).deny) return true;
       }
       piped = piped || Boolean(verdict.flows);
     }
@@ -728,13 +772,15 @@ function judgeText(command, dirs, ctx, { pwsh, depth, vars = null }) {
  * @param {{scope?: 'all'|'personal', governing?: string[], pwsh?: boolean}} [options] as for
  *   writesLayerTarget(): with scope "personal" the team files and the plain making or removing of
  *   `.emberdoor/` are left alone, for a project that never ran `emberdoor init`.
- * @returns {boolean | 'unchecked'} true when it may write a layer file
+ * @returns {boolean | 'ask' | 'unchecked'} true when it may write a layer file, ASK when only git or a patch might
  */
 export function writesLayer(cmd, cwd = '', options = {}) {
   const text = String(cmd);
   // A name spelled with look-alike letters opens the plain one on some volumes: both are judged.
   const plain = plainLetters(text);
-  return writesLayerAs(text, cwd, options) || (plain !== text && writesLayerAs(plain, cwd, options));
+  const typed = writesLayerAs(text, cwd, options);
+  if (plain === text || (typed && typed !== ASK)) return typed;
+  return writesLayerAs(plain, cwd, options) || typed;
 }
 
 function writesLayerAs(cmd, cwd, { scope = 'all', governing = [], pwsh = false }) {
@@ -746,7 +792,7 @@ function writesLayerAs(cmd, cwd, { scope = 'all', governing = [], pwsh = false }
   if (plain !== text && writesLayerTarget(plain, cwd, { scope, governing, personal, pwsh })) return true;
   const ctx = layerContext({ personal, cwd, scope, governing: governing.filter((d) => typeof d === 'string' && d) });
   try {
-    return judge(text, new Set([ctx.start ?? UNKNOWN_DIR]), ctx, { pwsh, depth: 0 });
+    return judge(text, new Set([ctx.start ?? UNKNOWN_DIR]), ctx, { pwsh, depth: 0 }) || (ctx.ask ? ASK : false);
   } catch (err) {
     if (err instanceof TooMuchToCheck) return UNCHECKED;
     throw err;

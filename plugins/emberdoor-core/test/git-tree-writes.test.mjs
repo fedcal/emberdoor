@@ -1,10 +1,10 @@
 /**
  * Git commands that rewrite the working tree, against a real repository, through the real
- * guard-bash (lib/git-tree-writes.mjs; security review of 2026-12-17).
+ * guard-bash (lib/git-steps.mjs; security review of 2026-12-17).
  *
- * The gate asks git what a covered layer file would become and denies only a change: with no
- * edit to a layer, `git reset --hard` and `git checkout -- .` pass, because a gate that blocks
- * them gets switched off. The commands are only read by the hook, never executed: the
+ * The gate asks git what a covered layer file would become and asks a person only about a change:
+ * with no edit to a layer, `git reset --hard` and `git checkout -- .` pass, alone and after other
+ * git commands, because a gate that stops them gets switched off. The commands are only read by the hook, never executed: the
  * repository, its commits and its stashes are built here with plumbing commands.
  */
 import './fixtures/own-home.mjs';
@@ -93,7 +93,8 @@ function guard({ root, env }, command) {
     child.stderr.on('data', (d) => { err += d; });
     child.on('error', reject);
     child.on('close', (status) => {
-      if (status === 2) resolve(/emberdoor-config-write/.test(err) ? 'deny' : `deny by another rule: ${err.split('\n')[0]}`);
+      if (status === 0 && /"ask"/.test(out) && /gate `emberdoor-config-write`/.test(out)) resolve('ask');
+      else if (status === 2) resolve(/emberdoor-config-write/.test(err) ? 'deny' : `deny by another rule: ${err.split('\n')[0]}`);
       else if (status === 0) resolve(out.trim() && !OTHER_QUESTION.test(out) ? `ask: ${out.slice(0, 120)}` : 'pass');
       else resolve(`exit ${status}: ${err.slice(0, 200)}`);
     });
@@ -119,21 +120,21 @@ describe('git commands that rewrite the working tree, against a real repository'
     ]), 'pass'), []);
   });
 
-  test('a commit or a stash with another team file, or a removed local file, is denied', async () => {
+  test('a commit or a stash with another team file, or a removed local file, is asked about', async () => {
     const where = repository({ lifted: ['git-reset-hard-remote'] });
     assert.deepEqual(not(await verdicts(where, [
-      'git checkout HEAD~1 -- .', 'git checkout HEAD~1 -- .emberdoor', 'git restore --source HEAD~1 .',
-      'git restore --source=HEAD~1 -- .emberdoor/', 'git reset --hard HEAD~1', 'git checkout -f HEAD~1',
+      'git checkout HEAD~1 -- .', 'git restore --source HEAD~1 .', 'git reset --hard HEAD~1', 'git checkout -f HEAD~1',
       'git stash apply stash@{1}', 'git stash pop 1', 'git stash branch b stash@{1}',
-      'git stash -a', 'git stash push --all', 'git rm -r .', 'git rm -r --force .emberdoor',
-    ]), 'deny'), []);
+      'git stash -a', 'git stash push --all', 'git rm -r .',
+    ]), 'ask'), []);
+    assert.deepEqual(not(await verdicts(where, ['git rm -r --force .emberdoor', 'git checkout HEAD~1 -- .emberdoor', 'git restore --source=HEAD~1 -- .emberdoor/']), 'deny'), [], 'a command that names the folder is refused, as before');
   });
 
-  test('git clean that would delete the ignored local file is denied; one that leaves it passes the layer gate', async () => {
+  test('git clean that would delete the ignored local file is asked about; one that leaves it passes the layer gate', async () => {
     const where = repository({ lifted: ['git-clean-force'] });
-    assert.equal(await guard(where, 'git clean -fdx'), 'deny');
-    assert.equal(await guard(where, 'git clean -fX'), 'deny');
-    assert.notEqual(await guard(where, 'git clean -fd'), 'deny', 'the local file is ignored, so -fd leaves it');
+    assert.equal(await guard(where, 'git clean -fdx'), 'ask');
+    assert.equal(await guard(where, 'git clean -fX'), 'ask');
+    assert.notEqual(await guard(where, 'git clean -fd'), 'ask', 'the local file is ignored, so -fd leaves it');
   });
 
   test('where a rule of its own refuses the command, that rule answers', async () => {
@@ -142,26 +143,27 @@ describe('git commands that rewrite the working tree, against a real repository'
     assert.match(await guard(where, 'git clean -fdx'), /git-clean-force/);
   });
 
-  test('a replaced object or a graft file: git may put another content in place, so the command is denied', async () => {
+  test('a replaced object or a graft file: git may put another content in place, so the command is asked about', async () => {
     const replaced = repository();
     replaced.g(['replace', replaced.g(['rev-parse', 'HEAD']), replaced.g(['rev-parse', 'HEAD~1'])]);
-    assert.deepEqual(not(await verdicts(replaced, ['git checkout HEAD -- .', 'git reset --hard']), 'deny'), []);
+    assert.deepEqual(not(await verdicts(replaced, ['git checkout HEAD -- .', 'git reset --hard']), 'ask'), []);
     const grafted = repository();
     fs.mkdirSync(path.join(grafted.root, '.git', 'info'), { recursive: true });
     fs.writeFileSync(path.join(grafted.root, '.git', 'info', 'grafts'), `${grafted.g(['rev-parse', 'HEAD'])}\n`);
-    assert.deepEqual(not(await verdicts(grafted, ['git checkout HEAD -- .', 'git reset --hard']), 'deny'), []);
+    assert.deepEqual(not(await verdicts(grafted, ['git checkout HEAD -- .', 'git reset --hard']), 'ask'), []);
   });
 
-  test('an uncommitted edit to the team file: every form that would discard it is denied', async () => {
+  test('an uncommitted edit to the team file: every form that would discard it is asked about', async () => {
     const where = repository({ editTeam: true });
     assert.deepEqual(not(await verdicts(where, [
-      'git checkout -- .', 'git checkout -- .emberdoor', 'cd src && git checkout -- ..', 'git checkout HEAD -- .',
+      'git checkout -- .', 'cd src && git checkout -- ..', 'git checkout HEAD -- .',
       "git checkout -- '*.json'", 'git checkout -- :/', "git checkout -- ':(top,icase).EMBERDOOR'", 'git restore .',
       'git restore --worktree --staged .', 'git restore --staged --work .', 'git restore -S --wor .', 'git restore --staged -qW .', 'git restore --staged --no-staged .',
       'git restore -sSTABLE .', 'git reset --har', 'git reset --mer', 'git switch --disc other', 'git checkout --forc other', 'git reset --hard', 'git reset --merge', 'git stash', 'git stash -u',
       'git stash push', 'git stash save wip', 'git checkout -f other', 'git switch --discard-changes other',
       'git -C src checkout -- ..', 'git checkout-index -a -f',
-    ]), 'deny'), []);
+      'npm test && git stash', 'git add src/app.js && git stash', 'git stash && git stash pop', 'git fetch && git reset --hard other', 'git switch other && git restore .',
+    ]), 'ask'), []);
   });
 
   test('an uncommitted edit to the team file: the forms that leave it alone pass', async () => {
@@ -173,14 +175,47 @@ describe('git commands that rewrite the working tree, against a real repository'
     ]), 'pass'), []);
   });
 
-  test('what git cannot be trusted to answer for is denied once a layer is covered', async () => {
+  test('what git cannot be trusted to answer for, or is not followed, is asked about once a layer is covered', async () => {
     const where = repository();
     assert.deepEqual(not(await verdicts(where, [
       'git reset --soft HEAD~1 && git reset --hard', 'git update-ref HEAD HEAD~1; git checkout -- .',
       'GIT_INDEX_FILE=/tmp/x git checkout -- .', 'git --git-dir=.git --work-tree=. checkout -- .',
       'git -c core.worktree=/tmp checkout -- .', 'git checkout --pathspec-from-file=list',
-      'cd "$(mktemp -d)" && git checkout -- .', 'git read-tree -u --reset HEAD~1',
-    ]), 'deny'), []);
+      'cd "$(mktemp -d)" && git checkout -- .', 'git read-tree -u --reset HEAD~1', 'export GIT_INDEX_FILE=/tmp/x; git checkout -- .',
+      'for x in a b; do git stash; done', 'f() { git stash; }; f', 'git stash & git stash pop', 'git bisect start && git checkout -- .', 'git config filter.x.smudge cat; git checkout -- .',
+      'git -c user.name=x -c core.worktree=/tmp stash', 'echo x > .git/refs/stash; git stash pop', 'tar xf a.tar && git checkout -- .', 'bash -c "git update-ref HEAD HEAD~1"; git reset --hard',
+      'git fetch . other:main -u && git reset --hard', 'git pull . other:main && git stash', 'git stash drop 1; git stash drop 1; git stash pop 1', 'git commit -m "$(git update-ref HEAD HEAD~1)"; git reset --hard',
+    ]), 'ask'), []);
+  });
+
+  test('with no edit to a layer, everyday chains pass: each git command is followed', async () => {
+    const where = repository({ lifted: ['git-reset-hard-remote', 'git-commit-default-branch'] });
+    assert.deepEqual(not(await verdicts(where, [
+      'git stash && git stash pop', 'git stash; git stash pop', 'npm test && git stash', 'git add src/app.js && git stash', 'git stash && git switch other', 'git fetch && git reset --hard other',
+      'git stash && git pull --rebase && git stash pop', 'git pull && git stash pop', 'git stash && git checkout other && git pull && git checkout main && git stash pop',
+      'git add -A && git commit -m "fix: wait for foo()" && git stash', 'git commit -am "fix: x" && git checkout other && git reset --hard', 'git switch -c x && git commit -am "fix: y" && git switch - && git merge x && git reset --hard',
+      'git status && git diff && git log -1 && git stash', 'cd src && git stash', '(git stash && git stash pop)', 'if git stash; then git stash pop; fi', 'git merge other; git stash', 'git rebase --abort; git reset --hard',
+      'git branch backup && git reset --hard backup', 'git tag v1 && git reset --hard v1', 'git -c user.name=x stash', 'git worktree add ../w && git stash', 'git reset src && git stash',
+      'git config user.name x && git stash', 'git stash drop; git stash list', 'git stash clear; git stash pop', "git commit -m \"$(cat <<'EOF'\nfix: git for x\nEOF\n)\" && git stash",
+    ]), 'pass'), []);
+  });
+
+  test('a step before changes what the next one brings back: asked, though each alone passes', async () => {
+    const where = repository({ lifted: ['git-reset-hard-remote', 'git-commit-default-branch'] });
+    assert.deepEqual(not(await verdicts(where, ['git stash pop', 'git stash drop', 'git reset --soft HEAD~1', 'git reset --hard', 'git reset HEAD~1', 'git restore .', 'git switch other', 'git reset --hard other']), 'pass'), []);
+    assert.deepEqual(not(await verdicts(where, [
+      'git stash pop && git stash pop', 'git stash drop && git stash pop', 'git reset --soft HEAD~1 && git reset --hard', 'git reset HEAD~1; git restore .', 'git reset HEAD~1 -- . && git checkout -- .',
+      'git restore --staged --source HEAD~1 . && git restore .', 'git switch --detach HEAD~1 && git reset --hard other', 'git branch -f other HEAD~1; git reset --hard other', 'git tag -f other HEAD~1; git reset --hard tags/other',
+      'git update-index --cacheinfo 100644,0,a; git stash', 'git commit -am "fix: x" && git reset --hard HEAD~2',
+    ]), 'ask'), []);
+  });
+
+  test('with enforcement off it is asked all the same, and only then', async () => {
+    const where = repository();
+    fs.writeFileSync(path.join(where.root, TEAM), '{"enforcement":"off"}\n');
+    assert.equal(await guard(where, 'git reset --hard'), 'ask');
+    where.g(['commit', '-q', '-am', 'off']);
+    assert.equal(await guard(where, 'git reset --hard && git stash'), 'pass');
   });
 });
 
@@ -203,8 +238,8 @@ describe('git commands where there is no repository', () => {
     assert.deepEqual(not(await verdicts(noRepository(), ['git checkout -- .', 'git reset --hard', 'git stash -u', 'git restore .']), 'pass'), []);
   });
 
-  test('after a command that could make a repository, it is denied', async () => {
-    assert.deepEqual(not(await verdicts(noRepository(), ['git init && git checkout FETCH_HEAD -- .', 'git init; git reset --hard']), 'deny'), []);
+  test('after a command that could make a repository, it is asked about', async () => {
+    assert.deepEqual(not(await verdicts(noRepository(), ['git init && git checkout FETCH_HEAD -- .', 'git init; git reset --hard']), 'ask'), []);
   });
 });
 

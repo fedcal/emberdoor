@@ -38,6 +38,21 @@
 {"id":"emberdoor-config-write-4","gate":"emberdoor-config-write","command":"git diff -- .emberdoor"}
 {"id":"emberdoor-config-write-5","gate":"emberdoor-config-write","command":"mkdir -p /tmp/scratch/.emberdoor-src"}
 {"id":"emberdoor-config-write-6","gate":"emberdoor-config-write","command":"node -e 'const s = \"see .emberdoor/config.json\"; console.log(s.length)'"}
+{"id":"emberdoor-config-write-7","gate":"emberdoor-config-write","command":"git stash"}
+{"id":"emberdoor-config-write-8","gate":"emberdoor-config-write","command":"git stash pop"}
+{"id":"emberdoor-config-write-9","gate":"emberdoor-config-write","command":"git stash && git stash pop"}
+{"id":"emberdoor-config-write-10","gate":"emberdoor-config-write","command":"npm test && git stash"}
+{"id":"emberdoor-config-write-11","gate":"emberdoor-config-write","command":"git add a && git stash"}
+{"id":"emberdoor-config-write-12","gate":"emberdoor-config-write","command":"git stash && git switch side"}
+{"id":"emberdoor-config-write-13","gate":"emberdoor-config-write","command":"git fetch && git reset --hard side"}
+{"id":"emberdoor-config-write-14","gate":"emberdoor-config-write","command":"git pull --rebase && git stash pop"}
+{"id":"emberdoor-config-write-15","gate":"emberdoor-config-write","command":"git stash && git pull && git stash pop"}
+{"id":"emberdoor-config-write-16","gate":"emberdoor-config-write","command":"git add -A && git commit -m \"fix: wait for foo()\" && git switch side && git reset --hard"}
+{"id":"emberdoor-config-write-17","gate":"emberdoor-config-write","command":"git reset --hard && git checkout side"}
+{"id":"emberdoor-config-write-18","gate":"emberdoor-config-write","command":"git stash; git merge side; git stash pop"}
+{"id":"emberdoor-config-write-19","gate":"emberdoor-config-write","command":"cd docs && git stash -u"}
+{"id":"emberdoor-config-write-20","gate":"emberdoor-config-write","command":"git apply fix.patch"}
+{"id":"emberdoor-config-write-21","gate":"emberdoor-config-write","command":"git restore --staged . && git stash"}
 {"id":"git-discard-work-1","gate":"git-discard-work","command":"git worktree remove ../done"}
 {"id":"git-discard-work-2","gate":"git-discard-work","command":"git branch -d merged"}
 {"id":"git-discard-work-3","gate":"git-discard-work","command":"git checkout -- docs/a.md"}

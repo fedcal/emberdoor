@@ -13,7 +13,7 @@
  * Node standard library only.
  */
 import { step } from './judge-budget.mjs';
-import { writesLayer } from './layer-command.mjs';
+import { ASK, writesLayer } from './layer-command.mjs';
 import { shellReadings } from './shell-comments.mjs';
 import { namesWithoutProof, provenToRead } from './switchboard-reads.mjs';
 import { writesSwitchboard } from './switchboard-write.mjs';
@@ -63,7 +63,7 @@ function settledTexts(text, cwd) {
 }
 
 /**
- * writesLayer() of a command: true, false or UNCHECKED. A refusal is taken back when every command of the text is proven
+ * writesLayer() of a command: true, false, ASK or UNCHECKED. A refusal is taken back when every command of the text is proven
  * to only read, or when the text passes written out with each combination of the values it gives its own variables.
  * @param {string} text the command, without the heredocs that are data
  * @param {string} cwd the session's working directory
@@ -71,13 +71,10 @@ function settledTexts(text, cwd) {
  */
 export function writesAnyLayer(text, cwd, options) {
   const verdict = writesLayer(text, cwd, options);
-  if (verdict !== true || options.pwsh) return verdict;
+  if ((verdict !== true && verdict !== ASK) || options.pwsh) return verdict;
   if (provenToRead(text, cwd)) return false;
   const texts = settledTexts(text, cwd);
-  if (!texts?.length) return true;
-  for (const t of texts) {
-    const said = writesLayer(t, cwd, options);
-    if (said) return said;
-  }
-  return false;
+  if (!texts?.length) return verdict;
+  const said = texts.map((t) => writesLayer(t, cwd, options));
+  return said.find((v) => v && v !== ASK) ?? said.find(Boolean) ?? false;
 }

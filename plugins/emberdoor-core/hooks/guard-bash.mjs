@@ -62,7 +62,7 @@ import {
 import { gateRuntimeBlock, tellOncePerSession } from '../lib/preflight.mjs';
 import { PWSH_TWINS, normalisePwsh, isPwshMentionOnly } from '../lib/shell-pwsh.mjs';
 import { writesAnyLayer, writesOwnConfig } from '../lib/config-write-rule.mjs';
-import { UNCHECKED } from '../lib/layer-command.mjs';
+import { ASK, UNCHECKED } from '../lib/layer-command.mjs';
 import { judgeShellWrites } from '../lib/shell-writes.mjs';
 import { HOOKS_OFF_WHY, endsPlugin, settingsHere, shellSwitchesOff, textOf } from '../lib/hooks-off.mjs';
 import { ALWAYS_PROTECTED, isAlwaysAsked, isSwitchboardFile, secretReason, secretsScanned, protectedReason, shown } from '../lib/write-rules.mjs';
@@ -210,7 +210,7 @@ let governing = [];
 let sessionCwd = '';
 /** Does it write one of the project's own files, or name one without a proof that it only reads it? */
 const writesTeamFiles = (text, typed) => writesOwnConfig(typed, { pwsh: tool === POWERSHELL, text, cwd: sessionCwd });
-/** What the layer rule answers for a text: true, false or UNCHECKED. Asked once for each text. */
+/** What the layer rule answers for a text: true, false, ASK or UNCHECKED. Asked once for each text. */
 const layerVerdicts = new Map();
 function layerVerdict(text, scope) {
   if (!layerVerdicts.has(text)) layerVerdicts.set(text, writesAnyLayer(text, sessionCwd, { scope, governing, pwsh: tool === POWERSHELL }));
@@ -289,6 +289,9 @@ const WARN_CANNOT_PROMPT =
 
 const CANNOT_PROMPT =
   'A command a skill injects while loading cannot prompt: Claude Code treats ask as deny on PreSkillShellCommand, so this is a deny.';
+/** Asked, not refused: git, a patch or an index can change these files without naming them, in everyday commands too. */
+const GIT_MAY_WRITE = 'This git command can put back, change or remove a configuration file of Emberdoor (the files in .emberdoor/ that switch the gates on and off), or start tracking your personal one, ' +
+  'or the gate cannot tell. Say yes if you expect that. To leave the files alone, run it on the other paths, for example `git stash push -- src`, or commit them first.';
 const UNCHECKED_WRITE =
   'This shell command names more write targets, a wider glob or more deeply nested shell commands than the gate can check, ' +
   'so it cannot tell whether a protected path is written. Confirm this is intended, or write the files one at a time.';
@@ -366,9 +369,14 @@ function judgeLayersOnly(scope) {
   const read = tool === POWERSHELL ? normalisePwsh(commandField) : commandRulesText(commandField);
   const verdict = layerVerdict(read, scope);
   if (verdict === UNCHECKED) unread(TOO_MANY_PATHS);
-  if (verdict || (scope === 'all' && writesTeamFiles(read, commandField))) {
+  if ((verdict && verdict !== ASK) || (scope === 'all' && writesTeamFiles(read, commandField))) {
     if (governed) recordMetric(governed, { kind: 'gate_blocked', gate: 'emberdoor-config-write', tool });
     decide('PreToolUse', 'deny', blockReason(CONFIG_RULE, fromSkill, fromSkill ? skillName(input.command_name) : null, false));
+  }
+  if (verdict === ASK) {
+    if (governed) recordMetric(governed, { kind: 'gate_escalated', gate: CONFIG_RULE.id, tool });
+    const why = `Emberdoor gate \`${CONFIG_RULE.id}\`: ${GIT_MAY_WRITE}`;
+    decide('PreToolUse', fromSkill ? 'deny' : 'ask', fromSkill ? `${why}\n${CANNOT_PROMPT}` : why);
   }
 }
 if (!policy || policy.cfg.enforcement === 'off') {
@@ -610,9 +618,16 @@ function messageNote() {
   return `Emberdoor gate \`commit-message\` let this command run and has a note about it.\n${MESSAGE_WHY}`;
 }
 
+/** What git, a patch or an index would do to a configuration file that the command does not name. */
+function gitQuestion() {
+  if (layerVerdict(text, 'all') !== ASK) return null;
+  recordMetric(root, { kind: 'gate_escalated', gate: CONFIG_RULE.id, tool, ...skillFields });
+  return { gate: CONFIG_RULE.id, why: GIT_MAY_WRITE, wayOut: null };
+}
+
 /** Everything a person must be asked about this command, in one question; ends the run when there is something. */
 function escalate(first = null) {
-  const questions = [...levelledQuestions(), ...workQuestions(), hooksOffQuestion(), personQuestion(), protectedQuestion()].filter(Boolean);
+  const questions = [...levelledQuestions(), ...workQuestions(), hooksOffQuestion(), gitQuestion(), personQuestion(), protectedQuestion()].filter(Boolean);
   const asked = questions.map((q) => `Emberdoor gate \`${q.gate}\`: ${q.why}`);
   if (first) asked.unshift(first);
   const ask = () => {

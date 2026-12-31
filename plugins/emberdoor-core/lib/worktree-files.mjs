@@ -4,7 +4,8 @@
  * local `.env`, notes or the output of another session, nor about commits that only its detached HEAD holds.
  *
  * The worktree is the one git would take: its list is asked, and a name is matched as git matches it, by the last parts
- * of a path first and as a path second. A name that is not one worktree is refused, because nobody then knows what goes.
+ * of a path first and as a path second. A name that no worktree has removes nothing, for git stops there. When it cannot
+ * be told which one goes, that is asked. What is refused is a loss that was seen: files in no commit, or commits on no branch.
  *
  * A worktree that the same command makes is not there yet. It is clean when all that runs before its removal is known
  * to write nothing in it, a job left running before included; else that is asked, and a removal in a command of its
@@ -76,10 +77,14 @@ function noRepository(cwd) {
 }
 
 const same = (p) => (FOLD_CASE ? foldName(p) : p);
+const endsIn = (list, name) => {
+  const parts = same(name.replaceAll('\\', '/'));
+  return list.filter(({ dir }) => { const d = same(dir.replaceAll('\\', '/')); return d === parts || d.endsWith(`/${parts}`); });
+};
+const several = (list, name) => /[$`*?[]/.test(name) || endsIn(list, name).length > 1;
 /** The worktrees that `name` can mean from `cwd`: the only one whose path ends in those parts, and the one at that path. */
 function meant(list, name, cwd) {
-  const parts = same(name.replaceAll('\\', '/'));
-  const ending = list.filter(({ dir }) => { const d = same(dir.replaceAll('\\', '/')); return d === parts || d.endsWith(`/${parts}`); });
+  const ending = endsIn(list, name);
   const at = path.resolve(cwd, name);
   const place = same(realPlace(at) ?? at);
   return [...new Set([...(ending.length === 1 ? ending : []), ...list.filter(({ dir }) => same(realPlace(dir) ?? dir) === place)])];
@@ -140,13 +145,14 @@ function lostWith({ dir, detached, head }, main, rebuildable) {
 
 /**
  * The first `git worktree remove` of the command that would lose something: `{ dir, files, commits }`, or
- * `{ dir, problem }` when the worktree cannot be told. `{ dir, spared }` when all that goes is on the
- * project's list, which is said and not refused; `ask` when it is a question and not a refusal. Else null.
+ * `{ dir, problem, ask }` when the worktree cannot be told, which is a question and not a refusal.
+ * `{ dir, spared }` when all that goes is on the project's list, which is said and not refused. Else null.
  */
 export function worktreeLoss(command, placed, rebuildable = []) {
   if (!/worktree/.test(command.replace(/["'\\]/g, ''))) return null;
   let told = null;
   let asked = null;
+  const doubt = (dir, problem) => { asked ??= { dir, problem, ask: true }; };
   let made = []; // by this same command: `{ dir, from }`
   const all = placed();
   for (const [i, at] of all.entries()) {
@@ -161,22 +167,24 @@ export function worktreeLoss(command, placed, rebuildable = []) {
     const names = end === -1 ? rest.filter((a) => !a.startsWith('-')) : [...rest.slice(0, end).filter((a) => !a.startsWith('-')), ...rest.slice(end + 1)];
     if (!names.length) continue; // git prints how it is used
     const [name] = names;
-    if (names.length > 1 || names.includes('')) return { dir: name, problem: 'untold' };
-    if (!call.cwd) return { dir: name, problem: 'folder' };
+    if (names.length > 1 || names.includes('')) { doubt(name, 'untold'); continue; }
+    if (!call.cwd) { doubt(name, 'folder'); continue; }
     const list = worktrees(call.cwd);
     if (!list && !/GIT_|--git-dir/.test(command) && noRepository(call.cwd)) continue;
-    if (!list) return { dir: name, problem: 'list' };
+    if (!list) { doubt(name, 'list'); continue; }
     const found = [...meant(list, name, call.cwd), ...meant(made, name, call.cwd)];
-    if (!found.length) return { dir: name, problem: 'none' };
+    // Only a command before this one could have made or named it.
+    if (!found.length) { if (several(list, name) || all.slice(0, i).some((c) => mayWriteIn(path.resolve(call.cwd, name), c))) doubt(name, 'none'); continue; }
     for (const tree of found) {
       if (tree === list[0]) continue; // the main one: git refuses it
       if (made.includes(tree)) {
         const middle = all.slice(tree.from, i);
-        if (RENAMES.test(command) || middle.some((c) => mayWriteIn(tree.dir, c)) || reachesInto(tree.dir, all.slice(0, tree.from - 1), middle, command)) asked ??= { dir: name, problem: 'between', ask: true };
+        if (RENAMES.test(command) || middle.some((c) => mayWriteIn(tree.dir, c)) || reachesInto(tree.dir, all.slice(0, tree.from - 1), middle, command)) doubt(name, 'between');
         continue;
       }
       const { files, commits, spared } = lostWith(tree, list[0].dir, rebuildable);
-      if (files === null || files.length || commits !== 0) return { dir: name, files, commits };
+      if (files?.length || commits) return { dir: name, files: files ?? [], commits };
+      if (files === null || commits === null) asked ??= { dir: name, files, commits, ask: true };
       if (spared) told ??= { dir: name, spared };
     }
   }

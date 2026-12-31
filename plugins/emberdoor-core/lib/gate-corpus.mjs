@@ -15,6 +15,7 @@ import path from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { wilson } from './gate-labels.mjs';
+import { findProgram } from '../scripts/win-spawn.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 export const CORPUS_FILE = path.join(HERE, '..', 'data', 'gate-benign-corpus.jsonl');
@@ -48,14 +49,28 @@ function blocked(root, command) {
   return r.status === 2 || /"permissionDecision"\s*:\s*"(?:ask|deny)"/.test(r.stdout);
 }
 
+/**
+ * A repository in `root` on the branch `work`, with everything committed and a branch `side`: a git command means
+ * nothing to a gate in a folder that is no repository. Throws when git cannot make one: then nothing is measured.
+ */
+function repository(root) {
+  const env = { ...Object.fromEntries(Object.entries(process.env).filter(([k]) => !/^GIT_/i.test(k))), GIT_CONFIG_NOSYSTEM: '1', GIT_CONFIG_GLOBAL: path.join(root, 'none') };
+  for (const args of [['init', '-q', '--template=', '-b', 'work'], ['add', '-A', '-f'], ['-c', 'user.name=t', '-c', 'user.email=t@example.invalid', 'commit', '-q', '-m', 'x'], ['branch', 'side']]) {
+    const r = spawnSync(findProgram('git', { avoid: root }), args, { cwd: root, env, stdio: 'ignore', timeout: 20_000, windowsHide: true });
+    if (r.error || r.status !== 0) throw new Error('git made no repository');
+  }
+}
+
 /** `{ rows: [{ gate, blocked, total }], total, blockedTotal }`; throws when the hook cannot run. */
 export function measure(entries) {
   const root = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'emberdoor-corpus-')));
   try {
-    fs.mkdirSync(path.join(root, '.git'));
     const state = path.join(root, `.${'emberdoor'}`);
     fs.mkdirSync(state);
     fs.writeFileSync(path.join(state, 'config.json'), '{"hookTiming":false}');
+    fs.mkdirSync(path.join(root, 'docs'));
+    fs.writeFileSync(path.join(root, 'docs', 'a.md'), 'a\n');
+    repository(root);
     // Positive control: a command every install must block. If it passes, the hook is not judging
     // anything and a 0 false-block rate would be meaningless.
     if (!blocked(root, ['git', 'push', '--force', 'origin', 'main'].join(' '))) throw new Error('control not blocked');

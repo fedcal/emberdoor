@@ -1,6 +1,6 @@
 /**
- * Git commands that rewrite files of the working tree, and so can put back or remove a layer file
- * without naming it (security review of 2026-12-17, the working-tree payloads of F3):
+ * What a git command writes into the working tree, read from its words alone (security review of
+ * 2026-12-17, the working-tree payloads of F3): which files, and from where.
  *
  *  - from the index: `git checkout -- PATHS`, `git restore PATHS`, `git checkout-index`;
  *  - from a commit: `git checkout REV -- PATHS`, `git restore --source REV`, `git reset --hard`,
@@ -9,30 +9,18 @@
  *  - deleting: `git clean -f`, `git rm`.
  *
  * Switching branches without force is not one of them: git keeps an uncommitted change across the
- * switch, and a gate that denies `git switch` gets switched off. The team file of the new branch
+ * switch, and a gate that stops `git switch` gets switched off. The team file of the new branch
  * applies, as it does after a pull; it is reviewed in commits.
  *
- * A command whose pathspecs cannot cover a layer file passes without asking git. One that covers
- * one asks git what the layer would become: the blob in the index, in the commit or in the stash,
- * against the file now. It is denied only when a layer would change, so `git reset --hard` with
- * no edit to a layer passes. Anything git cannot answer, and any command where another part could
- * move HEAD, the index or a stash before this one runs, is denied once a layer is covered.
+ * What such a command would do to a configuration layer is lib/git-steps.mjs.
+ * Node standard library only.
  */
-import fs from 'node:fs';
 import path from 'node:path';
-import { repositoryOf } from './config-layers.mjs';
 import { foldName } from './fold-name.mjs';
-import { STATE_DIRS } from './names.mjs';
-import { FILTERS, namedByProject, runGitWhole } from './safe-git.mjs';
-import { GIT_EXCLUDE, isAbsolute, isOption, toPosix } from './shell-tokens.mjs';
-
-const GIT_TIMEOUT_MS = 2000;
-// Variables and options that point git at another repository, index or work tree.
-const ELSEWHERE_ENV = /^GIT_(?:DIR|WORK_TREE|INDEX_FILE|OBJECT_DIRECTORY|ALTERNATE_OBJECT_DIRECTORIES|COMMON_DIR|NAMESPACE|GRAFT_FILE|REPLACE_REF_BASE)$/;
-const ELSEWHERE_OPTION = /^(?:-c|--git-dir|--work-tree|--namespace|--super-prefix|--exec-path|--config-env)(?:=|$)/;
+import { isOption, toPosix } from './shell-tokens.mjs';
 
 // Options that take the next word as their value, per subcommand.
-const VALUED = {
+export const VALUED = {
   checkout: ['-b', '-B', '--orphan', '--conflict', '--pathspec-from-file'],
   switch: ['-c', '-C', '--create', '--force-create', '--orphan', '--conflict'],
   restore: ['-s', '--source', '--conflict', '--pathspec-from-file'],
@@ -42,13 +30,15 @@ const VALUED = {
   reset: ['--pathspec-from-file'],
   'checkout-index': ['--prefix', '--stage'],
   'read-tree': ['--prefix', '--index-output', '--exclude-per-directory'],
+  add: ['--chmod', '--pathspec-from-file'],
+  commit: ['-m', '--message', '-F', '--file', '-C', '--reuse-message', '-c', '--reedit-message', '-t', '--template', '--author', '--date', '--fixup', '--squash', '--cleanup', '--trailer', '--pathspec-from-file'],
 };
 
 /**
  * Flags, option values, the words before `--` and the words after it. Git accepts a long option
  * shortened to any unique beginning, and the value of a short one glued to it.
  */
-function options(args, valued = []) {
+export function options(args, valued = []) {
   const shorts = new Set();
   const longs = new Set();
   const values = new Map();
@@ -184,7 +174,7 @@ function matches(p, rel) {
  * The layer files `specs` cover, read from `cwd`; `top` is the repository's top, asked for only
  * when a pathspec is written from it. null when that cannot be known.
  */
-function coveredBy(specs, files, cwd, topOf) {
+export function coveredBy(specs, files, cwd, topOf) {
   const parsed = specs === null ? [{ pattern: '', top: true }] : specs.map(pathspec);
   const positives = parsed.filter((p) => !p.exclude);
   const excludes = parsed.filter((p) => p.exclude);
@@ -196,164 +186,3 @@ function coveredBy(specs, files, cwd, topOf) {
   const inRepo = (p, f) => !p.top || !relFrom(p, f).startsWith('../');
   return files.filter((f) => positives.some((p) => inRepo(p, f) && matches(p, relFrom(p, f) || '.')) && !excludes.some((p) => inRepo(p, f) && matches(p, relFrom(p, f) || '.')));
 }
-
-/* ------------------------------------------------------------------ asking git */
-
-/** One question to git, by the one way that starts no program of the project (lib/safe-git.mjs). */
-function git(cwd, args, input = '') {
-  try {
-    return { status: 0, out: runGitWhole(cwd, args, { input, timeoutMs: GIT_TIMEOUT_MS }).output.toString('utf8') };
-  } catch (err) {
-    return { status: Number.isInteger(err.status) ? err.status : -1, out: '' };
-  }
-}
-
-/**
- * Can the answers above differ from what the command would really put in place? They are asked with the project's
- * filters off and with objects and parents as recorded. A project that has a filter of its own, a replaced object or a
- * graft file gets no prediction: the command is refused once a layer is covered.
- */
-function unpredictable(cwd) {
-  if (namedByProject(cwd, FILTERS)) return true;
-  const replaced = git(cwd, ['for-each-ref', '--count=1', 'refs/replace']);
-  if (replaced.status !== 0 || replaced.out.trim() !== '') return true;
-  const common = git(cwd, ['rev-parse', '--git-common-dir']);
-  return common.status !== 0 || fs.existsSync(path.resolve(cwd, common.out.trim(), 'info', 'grafts'));
-}
-
-/** Object ids of `names` (`REV:path`, `:0:path`, `REV^{commit}`), null for each one missing; throws when git fails. */
-function lookup(cwd, names) {
-  if (!names.length) return [];
-  const r = git(cwd, ['cat-file', '--batch-check=%(objectname)'], `${names.join('\n')}\n`);
-  const lines = r.out.split('\n').slice(0, names.length);
-  if (r.status !== 0 || lines.length !== names.length) throw new Error('git cat-file failed');
-  return lines.map((l) => (/^[0-9a-f]{40,64}$/.test(l) ? l : null));
-}
-
-/** What git would store for each file as it is now; null when absent, '' for what is not a file. */
-function hashesNow(cwd, files) {
-  const kinds = files.map((f) => { try { return fs.lstatSync(f).isFile() ? 'file' : 'other'; } catch { return null; } });
-  const present = files.filter((_, i) => kinds[i] === 'file');
-  const r = present.length ? git(cwd, ['hash-object', '--', ...present]) : { status: 0, out: '' };
-  const ids = r.out.split('\n').filter(Boolean);
-  if (r.status !== 0 || ids.length !== present.length) throw new Error('git hash-object failed');
-  let k = 0;
-  return kinds.map((kind) => (kind === 'file' ? ids[k++] : kind === null ? null : ''));
-}
-
-function ignoredNow(cwd, files) {
-  if (!files.length) return new Set();
-  const r = git(cwd, ['check-ignore', '-z', '--stdin', '--no-index'], `${files.join('\0')}\0`);
-  if (r.status !== 0 && r.status !== 1) throw new Error('git check-ignore failed');
-  return new Set(r.out.split('\0').filter(Boolean).map((f) => path.posix.resolve(cwd, toPosix(f))));
-}
-
-const revName = (rev) => (typeof rev === 'string' && rev && !rev.startsWith('-') && !/[\s\0]/.test(rev) ? rev : null);
-
-/** Would the planned write change any of `files` (top-relative `rels`)? Throws when git cannot say. */
-function changes(plan, files, rels, cwd) {
-  const now = hashesNow(cwd, files);
-  const at = (prefix) => lookup(cwd, rels.map((r) => `${prefix}:${r}`));
-  const index = at(':0');
-  if (plan.source === 'index') return files.some((_, i) => index[i] !== null && index[i] !== now[i]);
-  if (plan.source === 'rev') {
-    const rev = revName(plan.rev);
-    if (!rev || lookup(cwd, [`${rev}^{commit}`])[0] === null) return true;
-    const target = at(rev);
-    return files.some((_, i) => (target[i] !== null ? target[i] !== now[i] : !plan.overlay && index[i] !== null && now[i] !== null));
-  }
-  if (plan.source === 'push') {
-    const head = at('HEAD');
-    const ignored = ignoredNow(cwd, files.filter((_, i) => index[i] === null && head[i] === null && now[i] !== null));
-    return files.some((f, i) => {
-      if (plan.staged) return index[i] !== head[i];
-      if (index[i] !== null || head[i] !== null) return plan.keep ? now[i] !== index[i] : now[i] !== head[i];
-      return now[i] !== null && (plan.all || (plan.untracked && !ignored.has(f)));
-    });
-  }
-  if (plan.source === 'stash') {
-    const ref = revName(plan.ref);
-    if (!ref || lookup(cwd, [`${ref}^{commit}`])[0] === null) return true;
-    const [base, tree, staged, untracked] = [at(`${ref}^1`), at(ref), at(`${ref}^2`), at(`${ref}^3`)];
-    return files.some((_, i) => tree[i] !== base[i] || untracked[i] !== null || (plan.index && staged[i] !== base[i]) || (plan.branch && now[i] !== base[i]));
-  }
-  if (plan.source === 'clean') {
-    const loose = files.filter((_, i) => index[i] === null && now[i] !== null);
-    const ignored = ignoredNow(cwd, loose);
-    return loose.some((f) => (plan.onlyIgnored ? ignored.has(f) : plan.ignored || !ignored.has(f)));
-  }
-  if (plan.source === 'rm') return files.some((_, i) => index[i] !== null && now[i] !== null);
-  return true;
-}
-
-/* ------------------------------------------------------------------ the decision */
-
-/** The layer files of every project around: `.emberdoor/NAME` in each state folder that exists. */
-function layerFiles(ctx) {
-  const out = new Set();
-  for (const root of new Set([...ctx.roots, ...ctx.governing.map(toPosix)])) {
-    if (!isAbsolute(root)) continue;
-    for (const state of STATE_DIRS) {
-      let real;
-      try { real = toPosix(fs.realpathSync.native(path.join(root, state))); } catch { continue; }
-      for (const name of ctx.files) out.add(path.posix.join(real, name));
-    }
-  }
-  return [...out];
-}
-
-/**
- * Does this git command rewrite or remove a layer file? `git` is gitParts() read from `dir`, `args`
- * the words after `git`, `prefix` the assignments before it, `lone` whether it is the only command
- * of the text that can run (`cd` aside), so that what git says now still holds when it runs.
- */
-export function rewritesLayerTree({ git: parts, args, prefix, dir, lone, ctx }) {
-  let plan = treeWrite(parts.sub, parts.rest);
-  if (!plan) return false;
-  const files = layerFiles(ctx);
-  if (!files.length) return false;
-  const cwd = parts.cwd !== null && isAbsolute(parts.cwd) ? realDir(toPosix(parts.cwd)) : null;
-  if (!cwd) return true;
-  const elsewhere = Object.keys(process.env).some((k) => ELSEWHERE_ENV.test(k)) || prefix.length > 0
-    || args.slice(0, args.indexOf(parts.sub)).some((a) => ELSEWHERE_OPTION.test(a));
-  const trusted = lone && !elsewhere && dir !== null;
-  // No repository around: git fails and writes nothing. An empty `.git` directory is none, for git
-  // too. Only alone: `git init` earlier in the text would make one.
-  if (trusted && !repositoryOf(cwd)) return false;
-  let top;
-  const topOf = () => {
-    if (top === undefined) { const r = git(cwd, ['rev-parse', '--show-toplevel']); top = r.status === 0 && r.out.trim() ? toPosix(r.out.trim()) : null; }
-    return top;
-  };
-  if (plan.source === 'branch-or-path') {
-    const asPath = coveredBy(plan.specs, files, cwd, topOf);
-    if (asPath === null) return true;
-    if (asPath.length) plan = { source: 'index', specs: plan.specs };
-    else if (plan.force) plan = { source: 'rev', rev: plan.word, specs: null, overlay: false };
-    else return false;
-  }
-  const covered = coveredBy(plan.specs, files, cwd, topOf);
-  if (covered === null) return true;
-  if (!covered.length) return false;
-  if (!trusted || !topOf() || unpredictable(cwd)) return true;
-  try {
-    let decided = plan;
-    let mine = covered;
-    if (plan.source === 'rev-or-index') {
-      const isRev = revName(plan.rev) && lookup(cwd, [`${plan.rev}^{commit}`])[0] !== null;
-      decided = isRev ? { source: 'rev', rev: plan.rev, overlay: true } : { source: 'index' };
-      mine = isRev ? coveredBy(plan.specs.slice(1), files, cwd, topOf) : covered;
-      if (mine === null) return true;
-    }
-    mine = mine.filter((f) => !path.posix.relative(top, f).startsWith('../'));
-    return mine.length > 0 && changes(decided, mine, mine.map((f) => path.posix.relative(top, f)), cwd);
-  } catch {
-    return true;
-  }
-}
-
-function realDir(d) {
-  try { return toPosix(fs.realpathSync.native(d)); } catch { return null; }
-}
-
-export { GIT_EXCLUDE };

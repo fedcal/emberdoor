@@ -94,30 +94,36 @@ describe('the worktree is the one git would take', () => {
       assert.match((await remove(root, command)).reason ?? '', /worktree-files[\s\S]*`\.env`/, command);
     }
   });
-  test('a name that no worktree has, that several have, or that the command does not tell is refused', async () => {
+  test('a name that several worktrees have, or that the command does not tell, is asked about', async () => {
     const { root } = project();
     more(root, 'wt/a/same');
     git(root, 'worktree', 'add', '-q', '-b', 'other', 'wt/b/same');
-    for (const command of ['git worktree remove missing', 'git worktree remove same', 'git worktree remove "$(pwd)/wt"', 'git worktree remove "$WT"', 'cd "$X" && git worktree remove wt']) {
-      assert.match((await remove(root, command)).reason ?? '', /worktree-files[\s\S]*git worktree list/, command);
+    for (const command of ['mv a b; git worktree remove missing', 'git worktree remove same', 'git worktree remove "$(pwd)/wt"', 'git worktree remove "$WT"', 'cd "$X" && git worktree remove wt']) {
+      const said = await remove(root, command);
+      assert.match(said.reason ?? '', /worktree-files[\s\S]*git worktree list/, command);
+      assert.equal(said.decision, 'ask', command);
     }
     assert.equal((await remove(root, 'git worktree remove a/same')).decision, 'none');
   });
-  test('where there is no repository git removes nothing; with one it cannot read, or one that the command names, it is refused', async () => {
+  test('a name that no worktree has removes nothing: git stops there', async () => {
+    const { root } = project();
+    for (const command of ['git worktree remove missing', 'git worktree remove ../done', 'git status && git worktree remove missing']) assert.equal((await remove(root, command)).decision, 'none', command);
+  });
+  test('where there is no repository git removes nothing; with one it cannot read, or one that the command names, it is asked about', async () => {
     const root = makeRoot({});
     made.push(root);
     assert.equal((await remove(root, 'git worktree remove ../done')).decision, 'none');
-    assert.equal((await remove(root, 'GIT_DIR=/elsewhere/.git git worktree remove ../done')).decision, 'deny');
+    assert.equal((await remove(root, 'GIT_DIR=/elsewhere/.git git worktree remove ../done')).decision, 'ask');
     const { root: real, wt } = project();
     put(wt, '.env');
     for (const command of [`git --git-dir=${real}/.git worktree remove ${wt}`, `git --git-dir ${real}/.git worktree remove --force ${wt}`]) assert.match((await remove(root, command)).reason ?? '', /worktree-files/, command);
     put(root, '.git/config', '[core');
-    assert.equal((await remove(root, 'git worktree remove ../done')).decision, 'deny');
+    assert.equal((await remove(root, 'git worktree remove ../done')).decision, 'ask');
   });
   test('every removal of a command is looked at', async () => {
     const { root } = project();
     put(more(root, 'wt/second'), 'notes/a.md');
-    assert.match((await remove(root, 'git worktree remove a/none; git worktree remove second')).reason, /worktree-files/);
+    assert.match((await remove(root, 'git worktree remove a/none; git worktree remove "$X"; git worktree remove second')).reason, /worktree-files/);
     assert.match((await remove(root, 'git worktree remove wt/second && git worktree remove wt')).reason, /`notes\/a\.md`/);
     const { root: again } = project();
     more(again, 'wt/clean');
@@ -167,11 +173,11 @@ describe('a worktree made earlier in the same command', () => {
     put(wt, '.env');
     assert.equal((await remove(root, 'git worktree add wt side; git worktree remove wt')).decision, 'deny');
     assert.equal((await between(root, 'cp a wt/tmp', 'wt/tmp', '; git worktree remove wt')).decision, 'deny');
-    assert.equal((await between(root, 'ls', 'wt/other')).decision, 'deny');
+    assert.equal((await between(root, 'ls', 'wt/other')).decision, 'none', 'git finds no worktree of that name');
   });
   test('a full path that no worktree has is not asked for again', async () => {
     const { root } = project();
-    const { reason } = await remove(root, `git worktree remove ${root}/wt/none`);
+    const { reason } = await remove(root, `mv a b; git worktree remove ${root}/wt/none`);
     assert.match(reason, /worktree-files[\s\S]*git worktree list/);
     assert.doesNotMatch(reason, /in full/);
   });
@@ -204,7 +210,7 @@ describe('what is lost without being a new file', () => {
     git(wt, 'branch', 'kept');
     assert.equal((await remove(root, 'git worktree remove loose')).decision, 'none');
   });
-  test('a worktree whose files git cannot list is refused, and the reason says what was not read', async () => {
+  test('a worktree whose files git cannot list is asked about, and the reason says what was not read', async () => {
     const { root, wt } = project();
     fs.writeFileSync(path.join(wt, '.git'), 'gitdir: /nowhere/at/all\n');
     assert.match((await remove(root)).reason, /worktree-files[\s\S]*could not list/);

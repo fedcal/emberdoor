@@ -30,7 +30,7 @@ describe('gate benign corpus', () => {
     // Inline code that only prints the config path (emberdoor-config-write-6): blocked since the
     // exemption was removed (M100 re-review N2). The corpus keeps the case, so the rate shows it.
     assert.equal(r.status, 1, r.stdout + r.stderr);
-    assert.match(r.stdout, /emberdoor-config-write: 1\/6 blocked/);
+    assert.match(r.stdout, /emberdoor-config-write: 1\/21 blocked/);
     assert.match(r.stdout, /rm-recursive-force: 0\/6 blocked, false-block rate 0\.0%/);
     assert.match(r.stdout, new RegExp(`all gates: 1/${entries.length} blocked`));
   });
