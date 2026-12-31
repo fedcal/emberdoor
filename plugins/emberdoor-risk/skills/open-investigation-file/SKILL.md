@@ -30,12 +30,13 @@ Three things stay apart: what was alleged, what was collected, what was found.
 Copy each record into the case folder, never move it, and log it at once:
 
 ```bash
-node "${CLAUDE_PLUGIN_ROOT}/scripts/evidence-log.mjs" add <case folder> <file> --collector "<person>" --source "<system, export, filter, day>"
+node "${CLAUDE_PLUGIN_ROOT}/scripts/evidence-log.mjs" add <case folder> <file> --collector "<person>" --source "<system, export, filter, day>" --last <fingerprint>
 node "${CLAUDE_PLUGIN_ROOT}/scripts/evidence-log.mjs" check <case folder> --last <fingerprint>
 ```
 
 Both print the last fingerprint. Ask the owner to note it outside this computer after each `add`: whoever can change the log
-can rebuild it, and only that note shows a change in the last line. Without `--last` the check answers 2. It also names the
+can rebuild it, and only that note shows a change in the last line. The first file has no `--last`; after it, both commands need
+the note, and without it answer 2. Never take the fingerprint from the log itself: ask the owner. It also names the
 files of the folder that nobody logged.
 Collect what the allegation needs and nothing more about people.
 

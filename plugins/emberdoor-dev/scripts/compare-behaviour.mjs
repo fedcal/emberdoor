@@ -14,9 +14,11 @@
  * hold outputs recorded before: this script only reads them. A recorded output is used when there is no command, and for
  * the old code also when its command fails; the answer says so each time. Outputs that are JSON are compared by value, with
  * every digit of a number, others by text. Exit 0: every case is the same, or its difference was accepted by a person. 1: one is
- * different or missing. 2: could not measure. It runs the commands of the file, with your rights: read them first.
+ * different or missing. 2: could not measure, also when an entry of `cases` is no plain file or when a command changed a
+ * recorded input or output while it ran. It runs the commands of the file, with your rights: read them first.
  */
 import { spawnSync } from 'node:child_process';
+import { createHash } from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import { isDeepStrictEqual } from 'node:util';
@@ -102,6 +104,12 @@ function sideOf(base, c, side, names, cases, run) {
   };
 }
 
+/** Every recorded file with its fingerprint, so that one a command changed while it ran is seen. */
+function recorded(folders) {
+  return new Map(folders.filter((dir) => fs.existsSync(dir)).flatMap((dir) => fs.readdirSync(dir, { recursive: true, withFileTypes: true }).filter((e) => e.isFile())
+    .map((e) => path.join(e.parentPath, e.name)).map((f) => [f, createHash('sha256').update(fs.readFileSync(f)).digest('hex')])));
+}
+
 function judge(a, b, fields, by) {
   if (a === null || b === null) return 'missing';
   if (isDeepStrictEqual(comparable(a, fields), comparable(b, fields))) return a.trim() ? 'same' : 'empty';
@@ -117,12 +125,18 @@ function main([file, flag, on = new Date().toISOString().slice(0, 10), ...rest])
   const cases = inside(base, c.cases);
   const folders = [cases, ...['old', 'new'].filter((s) => text(c[s])).map((s) => inside(base, c[s]))];
   if (new Set(folders).size < folders.length) return unread(['cases, old and new must be different folders']);
-  const names = fs.readdirSync(cases, { withFileTypes: true }).filter((e) => e.isFile() && !e.name.startsWith('.')).map((e) => e.name).sort();
+  const entries = fs.readdirSync(cases, { withFileTypes: true }).filter((e) => !e.name.startsWith('.'));
+  const names = entries.filter((e) => e.isFile()).map((e) => e.name).sort();
+  const skipped = entries.filter((e) => !e.isFile()).map((e) => `${e.name} in the cases is a folder or a link, and was not run`);
   if (!names.length) return unread(['no input is recorded']);
+  const before = recorded(folders);
   const run = c.oldCommand || c.newCommand ? fs.mkdtempSync(path.join(base, 'comparison-run-')) : null;
   const [old, now] = ['old', 'new'].map((side) => sideOf(base, c, side, names, cases, run));
   for (const s of [...old.lines, ...now.lines]) console.log(oneLine(s));
-  if (run) console.log(oneLine(`outputs of this run: ${path.basename(run)}. Nothing recorded before was changed.`));
+  if (run) console.log(oneLine(`outputs of this run: ${path.basename(run)}`));
+  const after = recorded(folders);
+  const touched = [...new Set([...before.keys(), ...after.keys()])].filter((f) => before.get(f) !== after.get(f)).map((f) => `a command changed ${path.relative(base, f)} while it ran, so the recording can no longer be trusted: take it back from your copy`);
+  if (touched.length) return unread(touched);
   if (names.every((n) => old.of(n) === null)) return unread(['there is no output of the old code, recorded or run']);
   const fields = (c.exclude ?? []).map((x) => x.field);
   const accepted = c.accepted ?? [];
@@ -133,6 +147,7 @@ function main([file, flag, on = new Date().toISOString().slice(0, 10), ...rest])
   const count = (state) => judged.filter((j) => j.state === state).length;
   console.log(`${names.length} cases: ${count('same')} same, ${count('accepted')} accepted, ${count('different')} different, ${count('missing')} missing${count('empty') ? `, ${count('empty')} with no output on either side` : ''}`);
   if (count('empty') === names.length) return unread(['neither side printed anything, so nothing was compared']);
+  if (skipped.length) return unread(skipped);
   return count('different') + count('missing') ? 1 : 0;
 }
 

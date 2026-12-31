@@ -64,13 +64,13 @@ Skill `/emberdoor-risk:open-investigation-file`, elenco `investigation-findings`
 stato raccolto e ciò che si è trovato.
 
 ```bash
-node <plugin>/scripts/evidence-log.mjs add <cartella del caso> <file> --collector "<persona>" --source "<da dove viene>"
+node <plugin>/scripts/evidence-log.mjs add <cartella del caso> <file> --collector "<persona>" --source "<da dove viene>" --last <impronta>
 node <plugin>/scripts/evidence-log.mjs check <cartella del caso> --last <impronta>
 ```
 
 Ogni riga del registro contiene l'impronta della riga precedente, quindi un file cambiato si vede, e anche una riga, tranne l'ultima.
 Chi può scrivere nella cartella può anche ricostruire tutto il registro. Perciò annota altrove l'ultima impronta ogni volta che aggiungi un
-file, e dalla a `check`: senza, la risposta è 2, non misurato. Un file che nessuno ha registrato viene indicato. Di ogni conclusione si
+file, e dalla a entrambi i comandi (il primo file non ne ha): senza, la risposta è 2, non misurato. Un file che nessuno ha registrato viene indicato. Di ogni conclusione si
 scrive come si è provato a smentirla, e una riga con dati personali esce solo se lo decide una persona.
 
 ## Ci si può fidare di questo modello

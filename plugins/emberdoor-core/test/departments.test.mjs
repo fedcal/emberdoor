@@ -47,7 +47,7 @@ test('an agent that no department gives a reason to exist is named, and so are t
   assert.deepEqual(change((roles) => roles.filter((r) => r.agent !== 'emberdoor-dev:spring-engineer')), ['the agent emberdoor-dev:spring-engineer has no reason: give it a row in the roles of a department']);
   const [a, b] = doc.departments.find((r) => r.id === 'emberdoor-ops').roles;
   assert.match(change((roles) => roles.map((r) => (r.agent === b.agent ? { ...r, reason: `${a.reason.toUpperCase()} ` } : r))).join(), /have the same reason/);
-  for (const r of doc.departments.flatMap((d) => d.roles ?? [])) assert.ok(r.reason.length <= 200, r.agent);
+  assert.match(change((roles) => roles.map((r) => (r.agent === b.agent ? { ...r, reason: 'x'.repeat(201) } : r))).join(), /more than 200 characters/);
 });
 
 test('the research desk is the three agents the requirement names, and no new one', () => {

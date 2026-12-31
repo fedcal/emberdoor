@@ -2,12 +2,13 @@
 /**
  * The log of what an investigation collected: who, when, from where, and the fingerprint of each file.
  *
- *   node evidence-log.mjs add <case folder> <file> --collector "<person>" --source "<where it came from>"
+ *   node evidence-log.mjs add <case folder> <file> --collector "<person>" --source "<where it came from>" [--last <fingerprint>]
  *   node evidence-log.mjs check <case folder> --last <fingerprint>
  *
  * The log is <case folder>/evidence-log.jsonl. Each line holds the fingerprint of the line before, so a change in the
  * middle shows in the next line. Nothing follows the LAST line: a change in it, or lines taken off the end, show only
- * against the last fingerprint, which `add` prints and a person notes somewhere else. Without --last the answer is 2.
+ * against the last fingerprint, which `add` prints and a person notes somewhere else. Without --last the answer is 2,
+ * and `add` asks for it too from the second file on: otherwise a new line would hide what was taken off before it.
  * Files are named from the case folder and must lie in it: copy them there first. A file of the folder that is not in the
  * log is named. Exit 0: every line and file is as it was collected. 1: one is not, and it is named. 2: could not measure.
  */
@@ -18,7 +19,7 @@ import path from 'node:path';
 const LOG = 'evidence-log.jsonl';
 const FIELDS = ['seq', 'time', 'collector', 'source', 'path', 'sha256', 'previous'];
 const START = '0'.repeat(64);
-const USAGE = `usage: evidence-log.mjs add <case folder> <file> --collector "<person>" --source "<where it came from>"
+const USAGE = `usage: evidence-log.mjs add <case folder> <file> --collector "<person>" --source "<where it came from>" [--last <fingerprint>]
        evidence-log.mjs check <case folder> --last <fingerprint>`;
 const hash = (data) => crypto.createHash('sha256').update(data).digest('hex');
 const oneLine = (s) => String(s).replace(/[\p{Cc}\p{Cf}\u2028\u2029]+/gu, ' ').slice(0, 200);
@@ -73,13 +74,16 @@ function check(folder, last) {
   return 0;
 }
 
-function add(folder, name, { collector, source }) {
+function add(folder, name, { collector, source, last }) {
   const file = locate(folder, name);
   if (file.problem) return unread(`${name} ${file.problem}`);
   if (file.rel === LOG) return unread('the log does not list itself');
   const log = path.join(folder, LOG);
   const lines = fs.existsSync(log) ? readLines(folder) : [];
   if (problemsIn(folder, lines).length) return unread('nothing is added to a log that is broken');
+  if (lines.length && !last) return unread(`the end of the log before this file: give --last <the fingerprint you noted when the last file was added>`);
+  if (lines.length && hash(lines.at(-1)) !== last.toLowerCase()) return unread('nothing is added: the log does not end with the fingerprint you noted, so its last line was changed, or lines were added or taken off');
+  if (!lines.length && last) return unread('nothing is added: you noted a fingerprint, and the log has no line');
   const row = { seq: lines.length + 1, time: new Date().toISOString(), collector, source, path: file.rel, sha256: hash(fs.readFileSync(file.real)), previous: lines.length ? hash(lines.at(-1)) : START };
   fs.appendFileSync(log, `${JSON.stringify(row)}\n`);
   console.log(`line ${row.seq}: ${oneLine(file.rel)}. Last fingerprint: ${hash(JSON.stringify(row))}`);
@@ -88,9 +92,9 @@ function add(folder, name, { collector, source }) {
 
 function main([verb, folder, ...rest]) {
   if (verb === 'check' && folder && (!rest.length || (rest.length === 2 && rest[0] === '--last' && /^[0-9a-f]{64}$/i.test(rest[1])))) return check(folder, rest[1]);
-  const [file, a, collector, b, source] = rest;
-  if (verb !== 'add' || !file || a !== '--collector' || !collector?.trim() || b !== '--source' || !source?.trim() || rest.length !== 5) { console.error(USAGE); return 2; }
-  return add(folder, file, { collector, source });
+  const [file, a, collector, b, source, c, last] = rest;
+  if (verb !== 'add' || !file || a !== '--collector' || !collector?.trim() || b !== '--source' || !source?.trim() || ![5, 7].includes(rest.length) || (rest.length === 7 && (c !== '--last' || !/^[0-9a-f]{64}$/i.test(last)))) { console.error(USAGE); return 2; }
+  return add(folder, file, { collector, source, last });
 }
 
 try { process.exitCode = main(process.argv.slice(2)); } catch (e) { process.exitCode = unread(e.code ? `the case folder or its log cannot be read (${e.code})` : e.message); }

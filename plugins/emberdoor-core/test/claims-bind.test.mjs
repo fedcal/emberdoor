@@ -18,6 +18,7 @@ function check(text, claims, { on = '2026-12-31', name = 'deck.md' } = {}) {
   fs.mkdirSync(path.join(dir, 'deliverables'), { recursive: true });
   fs.mkdirSync(path.join(dir, 'notes'));
   fs.writeFileSync(path.join(dir, 'notes/a.md'), 'What we saw.\n');
+  fs.writeFileSync(path.join(dir, 'notes/empty.md'), ' \n');
   if (text !== null) fs.writeFileSync(path.join(dir, 'deliverables', name), text);
   if (claims) fs.writeFileSync(path.join(dir, 'claims.json'), typeof claims === 'string' ? claims : JSON.stringify({ claims }));
   const r = spawnSync(process.execPath, [SCRIPT, dir, '--on', on], { cwd: tmp, encoding: 'utf8', timeout: 30_000 });
@@ -93,4 +94,16 @@ test('amounts in any currency need a claim, and a number of no known unit is nev
   const r = check('We counted 412 vans.', []);
   assert.equal(r.code, 2);
   assert.match(r.text, /deck\.md:1: 412/);
+});
+
+test('an empty file, the list of claims and the document that states the number are no record of it', () => {
+  const text = 'The sector median is 12% [[claim:C-1]].';
+  const go = (ref) => check(text, [claim('C-1', [item('observed', { ref })])]);
+  for (const ref of ['claims.json', 'deliverables/deck.md', './deliverables/../claims.json']) assert.match(go(ref).text, /NO_SOURCE/, ref);
+  assert.equal(go('notes/a.md').code, 0);
+  assert.match(go('notes/empty.md').text, /NO_SOURCE/);
+});
+
+test('a mark after the full stop belongs to the sentence before it', () => {
+  assert.equal(check('The sector median is 12%. [[claim:C-1]] It grew.', [claim('C-1', [item('observed', { ref: 'notes/a.md' })])]).code, 0);
 });

@@ -21,27 +21,41 @@ const ENGLISH = new Set('the of and to is for that this with are be or not by on
 const OTHER = new Set('il lo gli di che è della del dei delle per sono non una un alla nel dal les des est et une pour dans sur pas el los las y una con para der die und das ist nicht mit den ein eine'.split(' '));
 const ENOUGH = 5;
 
-/** A few words with no common one among them: too short for the rule above, and still not read as English. */
-const SHORT = 4;
-const VOWELS = 0.6;
+/** Words above which a text is a page and no longer a note. */
+const LONG = 60;
+/** English words that end like Italian and Spanish ones, and the endings only English has. */
+const PLAIN = new Set(('data schema media area via info no so also who quota criteria idea agenda pro video photo audio radio zero ratio portfolio api ai ui two go do logo demo memo '
+  + 'code price size name note file table page type sale source service invoice issue scope purpose response role rule time title line article finance database income three five one more before where due able expense revenue release change reference see').split(' '));
+const ENDING = /(?:ate|i[sz]e|ive|ure|age|[ae]nce|[abdgpt]le|ee|ue)$/;
 
 /**
  * Another language than English, where the phrases cannot be found: more common words of another one, or none of English
- * and a word of another, or mostly words that end in a vowel, as in Italian and Spanish ("Parere positivo sul bilancio").
+ * and a word of another, or words that mostly end as in Italian and Spanish ("Parere positivo"). Names are left out: a
+ * word with a capital counts only at the start. A single word says nothing of its language, so it is not read as English.
+ * In a long text (`strict`) a heading of a few odd words is common, so both signs have to be there.
  */
-function notEnglish(text) {
-  const words = text.toLowerCase().split(/[^\p{L}]+/u).filter((w) => w.length > 1);
-  const [en, other] = [ENGLISH, OTHER].map((set) => words.filter((w) => set.has(w)).length);
+function notEnglish(text, strict = false) {
+  const words = text.split(/[^\p{L}]+/u).filter(Boolean);
+  const small = words.map((w) => w.toLowerCase());
+  const [en, other] = [ENGLISH, OTHER].map((set) => small.filter((w) => set.has(w)).length);
   if (other >= ENOUGH && other > en) return true;
-  return !en && words.length >= SHORT && (other > 0 || words.filter((w) => /[aeioàèéìòù]$/.test(w)).length >= VOWELS * words.length);
+  const plain = small.filter((w, i) => w.length > 1 && (i === 0 || w === words[i]));
+  if (en || !plain.length || (plain.length < 2 && !other)) return false;
+  const strange = plain.filter((w) => /[aeio\u00e0\u00e8\u00e9\u00ec\u00f2\u00f9]$/.test(w) && !PLAIN.has(w) && !ENDING.test(w));
+  // An "e" alone at the end is English as well ("close checklist"): there every word has to end so.
+  const sure = strange.filter((w) => !w.endsWith('e')).length;
+  const looks = sure * 2 >= plain.length || (sure > 0 && strange.length * 3 >= plain.length * 2);
+  return strict ? other > 0 && looks : other > 0 || looks || strange.length === plain.length;
 }
 
 /** What part of a text the phrases cannot be found in, in words, or null. A page may hold two languages. */
 function unread(text) {
+  const count = (text.match(/\p{L}{2,}/gu) ?? []).length;
   if (notEnglish(text)) return 'is mostly not in English';
+  if (count === 1) return 'is one word, so its language is not known';
   let line = 1;
   for (const block of text.split(/(\n\s*\n)/)) {
-    if (notEnglish(block)) return `is in part not in English (line ${line})`;
+    if ([block, ...block.split(/(?<=[.!?:])\s+|\n/)].some((part) => notEnglish(part, count > LONG))) return `is in part not in English (line ${line})`;
     line += block.split('\n').length - 1;
   }
   return null;

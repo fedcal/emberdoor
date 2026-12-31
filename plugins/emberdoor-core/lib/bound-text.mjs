@@ -43,7 +43,7 @@ function* sentences(text) {
   let from = 0;
   for (const m of text.matchAll(/[.!?](?=\s)/g)) {
     if (m.index < from || (m[0] === '.' && SHORT.test(text.slice(from, m.index)))) continue;
-    const after = /^(\s*\[(?:src:|computed)[^\]]*\]\.?)*/.exec(text.slice(m.index + 1))[0].length;
+    const after = /^(\s*(?:\[(?:src:|computed)[^\]]*\]|\[\[claim:[^\]]*\]\])\.?)*/.exec(text.slice(m.index + 1))[0].length;
     const end = m.index + 1 + after;
     yield { at: from, text: text.slice(from, end) };
     from = end;

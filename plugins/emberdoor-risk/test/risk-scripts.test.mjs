@@ -14,15 +14,14 @@ const script = (name) => fileURLToPath(new URL(`../scripts/${name}.mjs`, import.
 const run = (name, ...args) => { const r = spawnSync(process.execPath, [script(name), ...args], { cwd: tmp, encoding: 'utf8', timeout: 30_000 }); return { code: r.status, text: `${r.stdout}${r.stderr}` }; };
 let n = 0;
 const folder = (files) => { const dir = path.join(tmp, `c${n += 1}`); for (const [rel, text] of Object.entries(files)) { fs.mkdirSync(path.dirname(path.join(dir, rel)), { recursive: true }); fs.writeFileSync(path.join(dir, rel), text); } return dir; };
-const add = (dir, file) => run('evidence-log', 'add', dir, file, '--collector', 'Ada Example', '--source', 'Bank portal, export of March');
+const lastOf = (dir) => { try { return createHash('sha256').update(fs.readFileSync(path.join(dir, 'evidence-log.jsonl'), 'utf8').trimEnd().split('\n').at(-1)).digest('hex'); } catch { return null; } };
+const add = (dir, file, last = lastOf(dir)) => run('evidence-log', 'add', dir, file, '--collector', 'Ada Example', '--source', 'Bank portal, export of March', ...(last ? ['--last', last] : []));
 
 function collected(count) {
   const dir = folder(Object.fromEntries(Array.from({ length: count }, (_, i) => [`file-${i + 1}.csv`, `row ${i + 1}`])));
   for (let i = 1; i <= count; i += 1) assert.equal(add(dir, `file-${i}.csv`).code, 0);
   return dir;
 }
-
-const lastOf = (dir) => createHash('sha256').update(fs.readFileSync(path.join(dir, 'evidence-log.jsonl'), 'utf8').trimEnd().split('\n').at(-1)).digest('hex');
 
 test('the end of the log is held against the fingerprint somebody noted: with none, 2', () => {
   const dir = collected(3);
@@ -104,4 +103,21 @@ test('with no seed, a changed input, one run, or one file named twice there is n
   assert.equal(model({ runs: [{ outputs: ['1/out.csv'] }, { outputs: ['./1/out.csv'] }] }).code, 2);
   assert.equal(model({ runs: [{ outputs: ['1/out.csv'] }, { outputs: ['3/out.csv'] }] }).code, 2);
   assert.equal(run('check-model-runs').code, 2);
+});
+
+test('a file taken off the end is not hidden by adding another: add asks for the fingerprint that was noted', () => {
+  const dir = collected(3);
+  const noted = lastOf(dir);
+  const log = path.join(dir, 'evidence-log.jsonl');
+  fs.writeFileSync(log, fs.readFileSync(log, 'utf8').replace(/[^\n]+\n$/, ''));
+  fs.rmSync(path.join(dir, 'file-3.csv'));
+  fs.writeFileSync(path.join(dir, 'other.csv'), 'x');
+  const before = fs.readFileSync(log, 'utf8');
+  const blind = add(dir, 'other.csv', '');
+  assert.equal(blind.code, 2);
+  assert.ok(!blind.text.includes(lastOf(dir)), 'it does not hand over the answer');
+  assert.match(add(dir, 'other.csv', noted).text, /does not end with the fingerprint you noted/);
+  assert.equal(fs.readFileSync(log, 'utf8'), before);
+  fs.rmSync(log);
+  assert.equal(add(dir, 'other.csv', noted).code, 2, 'a log that is gone');
 });

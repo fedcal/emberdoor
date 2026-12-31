@@ -127,3 +127,15 @@ test('only a person accepts a difference, on a day that has been', () => {
   assert.equal(by({}), 0);
   for (const more of [{ by: 'claude' }, { by: 'Claude Opus' }, { by: 'the team' }, { by: '1' }, { on: '2099-99-99' }, { on: '2099-01-01' }, { on: '2026-02-30' }]) assert.equal(by(more), 2, JSON.stringify(more));
 });
+
+test('a command that writes over a recording is seen, and an entry that was not run is named', () => {
+  const twice = PROGRAM('console.log(JSON.stringify({ twice: n * 2, at: 1 }))');
+  const recordings = { 'was/a.json': { twice: 2, at: 1 }, 'was/b.json': { twice: 4, at: 1 } };
+  const r = compare({ 'new.cjs': `require('node:fs').writeFileSync('was/a.json', '{"twice":2,"at":1}\\n'); ${twice}`, ...recordings }, { old: 'was', oldCommand: null });
+  assert.equal(r.code, 2, r.text);
+  assert.match(r.text, /a command changed was\/a\.json/);
+  const more = compare({ 'new.cjs': twice, 'cases/more/c.json': { n: 3 }, ...recordings }, { old: 'was', oldCommand: null });
+  assert.equal(more.code, 2);
+  assert.match(more.text, /more in the cases is a folder or a link/);
+  assert.match(more.text, /2 cases: 2 same/);
+});

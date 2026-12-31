@@ -64,13 +64,13 @@ Skill `/emberdoor-risk:open-investigation-file`, list `investigation-findings`. 
 what was found.
 
 ```bash
-node <plugin>/scripts/evidence-log.mjs add <case folder> <file> --collector "<person>" --source "<where from>"
+node <plugin>/scripts/evidence-log.mjs add <case folder> <file> --collector "<person>" --source "<where from>" --last <fingerprint>
 node <plugin>/scripts/evidence-log.mjs check <case folder> --last <fingerprint>
 ```
 
 Each line of the log holds the fingerprint of the line before it, so a changed file shows, and a changed line too, except the last.
 Whoever can write to the folder can also rebuild the whole log. So note the last fingerprint somewhere else each time you add a file,
-and give it to `check`: without it the answer is 2, not measured. A file that nobody logged is named. A finding needs an attempt to refute it,
+and give it to both commands (the first file has none): without it the answer is 2, not measured. A file that nobody logged is named. A finding needs an attempt to refute it,
 and a row with personal data needs a person's decision before it leaves.
 
 ## Can we trust this model

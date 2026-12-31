@@ -26,6 +26,8 @@ import { brief, isFilled, isObject, printJson } from './register-values.mjs';
 
 const FILE = fileURLToPath(new URL('../data/departments.json', import.meta.url));
 const SCHEMAS = fileURLToPath(new URL('../schemas/', import.meta.url));
+/** A reason is one sentence. */
+const LONGEST = 200;
 const ID = /^[a-z][a-z0-9]*(-[a-z0-9]+)*$/;
 function read(f) {
   let text;
@@ -47,6 +49,7 @@ function rowProblems(r, lines, own) {
   for (const role of r.roles ?? []) {
     if (!/^[a-z0-9-]+:[a-z0-9-]+$/.test(role?.agent ?? '')) out.push(`has a role whose agent is not written plugin:name: ${JSON.stringify(role?.agent)}`);
     else if (!isFilled(role.reason)) out.push(`names the role agent ${role.agent} with no reason`);
+    else if (role.reason.length > LONGEST) out.push(`gives ${role.agent} a reason of more than ${LONGEST} characters`);
   }
   return out.map((m) => `${r.id} ${m}`);
 }

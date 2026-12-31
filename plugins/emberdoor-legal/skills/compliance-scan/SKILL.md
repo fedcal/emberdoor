@@ -66,6 +66,10 @@ markets.* all unknown  -> load global-baseline only, and say the scan is scope-b
 Never load a pack in order to mark its controls `not-applicable`. That manufactures the appearance
 of coverage. Either the market is in scope or the pack stays out.
 
+**A country with no pack is never passed over.** For the countries of `markets.*` and any other the user names, run the
+check `pack-coverage` with the skill `/emberdoor-core:contracts` (`--kind jurisdiction --jurisdictions <codes>`). Write each
+country it has no pack for as `not covered: <country>`, and never use the pack of another country, or the baseline, in its place.
+
 ### Step 3 — Validate the packs
 
 Reject and report, rather than guessing, when: `pack.id` differs from the filename; a `controlId`
@@ -118,7 +122,8 @@ Never order by finding count. Twelve low-severity items do not outrank one missi
 A duty that applies from <day>, later than today, is outside this ranking and is never a gap: it goes in its
 own section, by day (`references/evidence-standards.md`).
 
-The report opens with, in this order: the disclaimer; the statement that all packs are
+The report opens with, in this order: the disclaimer; the countries that are not covered (step 2), or that each one
+named has a pack; the statement that all packs are
 `lastReviewed: null` and unverified; the profile used, including which facts were `"unknown"`; then
 the status counts; then the ranked gaps.
 

@@ -98,3 +98,16 @@ test('a short text in Italian or Spanish is not read as clean English', () => {
   assert.match(mixed.text, /line 3/);
   for (const text of ['Ledger, bank statements, invoices, contracts, payroll.', 'Draft list.', '# Close checklist\n\n- Bank statements received\n- Payroll totals agreed\n']) assert.equal(lint(put('en.md', `${text}\n`)).code, 0, text);
 });
+
+test('three words or fewer in Italian, and one such sentence in an English page, are not read as clean', () => {
+  for (const text of ['Il bilancio è conforme.', 'Bilancio conforme.', 'Parere positivo', 'Tutto regolare.', 'Imposte dovute: nessuna.', 'Conforme.', 'We read the file. Bilancio conforme. It is in the folder.']) {
+    assert.equal(lint(put('few.md', `${text}\n`)).code, 2, text);
+  }
+  const mixed = lint(put('mix.md', 'Bilancio conforme. Parere positivo. Azienda certificata ISO 27001. We have audited.\n'));
+  assert.equal(mixed.code, 2);
+  assert.match(mixed.text, /audit-opinion/, 'what was found is still said');
+  for (const text of ['Area code. Sale price. Database size.', 'Written by Federico Rossi in Milano.', 'Author: Maria Bianchi\n\nReviewed on Monday.', '| Name | Value |\n|---|---|\n| Total | 12 |', 'Invoice date, due date, balance due.']) {
+    const r = lint(put('english.md', `${text}\n`));
+    assert.equal(r.code, 0, `${text} ${r.text}`);
+  }
+});

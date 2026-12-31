@@ -8,7 +8,7 @@
  * A number with a unit, a currency or a percent sign has [[claim:<id>]] in its sentence or table row. The claim needs
  * evidence that was observed, told first-hand or intended (grades A, B, C), with a day that has been, and with a record:
  * `ref`, or `record` when `ref` is a command or an address, names a file that is there, in the case or in the project.
- * What somebody remembers has no such file. A claim may say `synthetic: true`, and an `expires` day.
+ * An empty file, claims.json itself and a deliverable are no record. What somebody remembers has none. A claim may say `synthetic: true`, and an `expires` day.
  * Exit 0: each number is tied, which a person still has to review. 1: one is not. 2: not measured.
  */
 import fs from 'node:fs';
@@ -40,13 +40,18 @@ function numbersIn(text) {
 }
 
 /** Does the evidence name a file that is there? A line or a heading may follow the name: notes/a.md:12, notes/a.md#costs. */
-function onRecord(e, roots) {
+function onRecord(e, { roots, own }) {
   const given = isFilled(e.record) ? e.record : e.ref;
   if (!isFilled(given) || typeof given !== 'string') return false;
-  return [given, given.replace(/(#[^/]*|:\d+(-\d+)?)$/, '')].some((name) => roots.some((root) => Boolean(fingerprint(root, name).file)));
+  return [given, given.replace(/(#[^/]*|:\d+(-\d+)?)$/, '')].some((name) => roots.some((root) => {
+    const { file } = fingerprint(root, name);
+    if (!file || readText(file).trim() === '') return false;
+    const real = fs.realpathSync(file);
+    return !own.some((o) => real === o || real.startsWith(o + path.sep));
+  }));
 }
 
-function claimProblem(id, claims, { on, roots }) {
+function claimProblem(id, claims, { on, ...places }) {
   const c = claims.get(id);
   if (!c) return ['UNKNOWN_CLAIM', 'is not in claims.json'];
   if ([c.source, c.source?.title].some((x) => typeof x === 'string' && REMEMBERED.test(x))) return ['NO_SOURCE', 'was remembered, and nobody can open a memory'];
@@ -55,7 +60,7 @@ function claimProblem(id, claims, { on, roots }) {
   if (c.synthetic === true || (items.length && !real.length)) return ['SYNTHETIC_EVIDENCE', 'rests on something a model made'];
   const graded = real.filter((e) => GRADED.includes(e.kind) && isDate(e.date) && e.date <= on);
   if (!graded.length) return ['WEAK_EVIDENCE', 'has no evidence that was observed, told first-hand or intended, on a day that has been'];
-  if (!graded.some((e) => onRecord(e, roots))) return ['NO_SOURCE', 'names no file that is there: save the page or the output of the command in the case, and name that file in "record"'];
+  if (!graded.some((e) => onRecord(e, places))) return ['NO_SOURCE', 'names no record that is there and says something of its own: save the page or the output of the command in the case, and name that file in "record"'];
   const until = c.expires ?? c.source?.expires;
   if (isFilled(until) && !isDate(until)) return ['EVIDENCE_EXPIRED', 'has a last day that is not written as YYYY-MM-DD'];
   return isFilled(until) && until < on ? ['EVIDENCE_EXPIRED', `was good until ${until}`] : null;
@@ -97,9 +102,10 @@ function main([dir, flag, on = today(), ...rest]) {
   const files = documents(folder);
   if (!files.length) return unread('the deliverables folder is empty');
   const claims = readClaims(path.join(base, 'claims.json'));
+  const own = [folder, path.join(base, 'claims.json')].filter((f) => fs.existsSync(f)).map((f) => fs.realpathSync(f));
   const name = (file) => path.relative(base, file).split(path.sep).join('/');
   const other = files.filter((f) => path.extname(f).toLowerCase() !== '.md');
-  const read = files.filter((f) => !other.includes(f)).map((f) => ({ name: name(f), ...readDocument(f, claims, { on, roots: [base, projectRoot(process.cwd())] }) }));
+  const read = files.filter((f) => !other.includes(f)).map((f) => ({ name: name(f), ...readDocument(f, claims, { on, roots: [base, projectRoot(process.cwd())], own }) }));
   for (const d of read) for (const f of d.findings) console.log(brief(`${d.name}:${f.line}  ${f.code}  ${f.text}`));
   for (const f of other) unread(`${name(f)} is not Markdown, so its numbers were not looked at`);
   if (other.length) return 2;
