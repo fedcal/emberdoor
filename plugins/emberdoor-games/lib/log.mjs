@@ -26,7 +26,8 @@ export function testCounts(output, runner) {
   if (runner.broken.some((s) => output.includes(s))) return { state: 'broken' };
   if (runner.noTests.some((s) => output.includes(s))) return { state: 'none' };
   if (runner.summary) {
-    const m = last(output, runner.summary);
+    // Over the whole text: a summary of gdUnit4 4.x counts only with the closing line after it.
+    const m = [...output.matchAll(new RegExp(runner.summary, 'gm'))].pop();
     if (!m) return { state: 'unread' };
     const { total, errors, failed, skipped } = Object.fromEntries(Object.entries(m.groups).map(([k, v]) => [k, Number(v)]));
     const bad = errors + failed;

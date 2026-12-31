@@ -23,6 +23,7 @@
   ],
   "wrappers": [
     ["xvfb-run"],
+    ["flatpak", "run"],
     [
       "npx"
     ],
@@ -1183,7 +1184,7 @@
   ],
   "runners": {
     "gut": {"passed": "^Passing Tests[ \\t]{1,40}(\\d{1,9})[ \\t]*$", "failed": "^Failing Tests[ \\t]{1,40}(\\d{1,9})[ \\t]*$", "skipped": "^Risky/Pending[ \\t]{1,40}(\\d{1,9})[ \\t]*$", "failedPackage": "^SCRIPT ERROR: Parse Error:", "alwaysPrints": true},
-    "gdunit4": {"summary": "^[ \\t]{0,8}Overall Summary:[ \\t]{0,8}(?<total>\\d{1,9}) test cases \\| (?<errors>\\d{1,9}) errors \\| (?<failed>\\d{1,9}) failures \\| \\d{1,9} flaky \\| (?<skipped>\\d{1,9}) skipped", "failedPackage": "^Script errors were detected during test discovery!", "alwaysPrints": true},
+    "gdunit4": {"summary": "^[ \\t]{0,8}(?:Overall Summary:|Statistics: \\|(?=[^\\n]{0,200}\\n\\s{0,8}Executed test suites:))[ \\t]{0,8}(?<total>\\d{1,9}) tests? cases \\| (?<errors>\\d{1,9}) errors? \\| (?<failed>\\d{1,9}) (?:failures|failed) \\| (?:\\d{1,9} flaky \\| )?(?<skipped>\\d{1,9}) skipped", "failedPackage": "^Script errors were detected during test discovery!", "alwaysPrints": true},
     "node-test": {
       "after": "^(?:#|ℹ) (?:cancelled|skipped|todo|duration_ms) [\\d.]+$",
       "passed": "^(?:#|ℹ) pass (\\d{1,9})",
@@ -1661,7 +1662,7 @@
     }
   },
   "programNames": {
-    "godot": "^(?!.*\\.(?:sh|bash|py|bat|cmd|ps1|js|mjs)$)(?:godot(?:[._-]?v?\\d[\\w.-]{0,80}|[._-](?:linux|macos|osx|windows|win\\d|web|mono|editor|stable|console|x11)[\\w.-]{0,80})?|\\$\\{?godot(?:_bin|_path|4)?\\}?)$"
+    "godot": "^(?!.*\\.(?:sh|bash|py|bat|cmd|ps1|js|mjs)$)(?:org\\.godotengine\\.godot|godot(?:[._-]?v?\\d[\\w.-]{0,80}|[._-](?:linux|macos|osx|windows|win\\d|web|mono|editor|stable|console|x11)[\\w.-]{0,80})?|\\$\\{?godot(?:_bin|_path|4)?\\}?)$"
   },
   "valueOptions": {
     "godot": ["--path", "--remote-debug", "--display-driver", "--audio-driver", "--rendering-driver", "--rendering-method", "--text-driver", "--gpu-index", "--log-file", "--fixed-fps", "--max-fps", "--quit-after", "--time-scale", "--resolution", "--position", "--screen", "-l", "--language", "-b", "--breakpoints"],

@@ -27,7 +27,7 @@ This page is generated from [`ROADMAP.md`](https://github.com/fedcal/emberdoor/b
 
 ## Progress
 
-524 of 1172 exit-criteria boxes are ticked (45%).
+532 of 1172 exit-criteria boxes are ticked (45%).
 
 The count follows the roadmap's own rule: every line that starts, after optional spaces, with `- [x]` or `- [ ]`, counted under the `### 5.n` heading it follows. Gate boxes belong to their section, so the milestone column is lower than the section column.
 
@@ -38,11 +38,11 @@ The count follows the roadmap's own rule: every line that starts, after optional
 | 5.4 Phase 2: Business departments | 64 | 80 | 80% | 62 / 74 |
 | 5.5 Phase 3: Security and infrastructure | 13 | 40 | 33% | 13 / 35 |
 | 5.6 Phase 4: Stacks and mobile | 26 | 29 | 90% | 22 / 23 |
-| 5.7 Phase 5: Standards | 36 | 61 | 59% | 35 / 53 |
+| 5.7 Phase 5: Standards | 44 | 61 | 72% | 43 / 53 |
 | 5.8 Phase 6: Stabilisation | 1 | 5 | 20% | 1 / 5 |
 | 5.9 Track E: real-world evidence (parallel; gates stable promotions and 1.0.0) | 1 | 9 | 11% | — |
 | 5.10 1.0.0: Declare stability | 0 | 6 | 0% | — |
-| 5.13 Track V: market validation (revision 2d; gates Phases 2–5, the standards work and multi-harness breadth) | 36 | 93 | 39% | 36 / 88 |
+| 5.13 Track V: market validation (revision 2d; gates Phases 2–5, the standards work and multi-harness breadth) | 35 | 93 | 38% | 35 / 88 |
 | 5.14 Revision 2e milestones: owned disciplines, evidence and trust (M92–M110) | 65 | 193 | 34% | 65 / 193 |
 | 5.15 Revision 2g milestones: the firm layer and the departments (M111–M134) | 44 | 138 | 32% | 44 / 138 |
 | 5.16 Revision 2i milestones: what the analyses declined, and unattended runs (M135–M136) | 0 | 10 | 0% | 0 / 10 |
@@ -55,9 +55,9 @@ The count follows the roadmap's own rule: every line that starts, after optional
 | 5.23 Revision 2o milestones: a direction before the code, type, and the generated look (M172) | 4 | 5 | 80% | 4 / 5 |
 | 5.24 Revision 2p milestones: the first preview of the application, and what follows it (M175–M178) | 1 | 36 | 3% | 1 / 36 |
 | 5.25 Revision 2p milestones: Emberdoor's own mark, and every detail of an interface (M179–M180) | 5 | 14 | 36% | 5 / 14 |
-| 5.26 Revision 2p milestones: posts, images, video, games, office files, and where Emberdoor works (M181–M186) | 37 | 47 | 79% | 37 / 47 |
+| 5.26 Revision 2p milestones: posts, images, video, games, office files, and where Emberdoor works (M181–M186) | 38 | 47 | 81% | 38 / 47 |
 | 5.27 Revision 2q milestones: the application as a platform of tasks, and a TypeScript agent (M187–M194) | 3 | 61 | 5% | 3 / 61 |
-| **All of section 5** | **524** | **1172** | **45%** | **511 / 1115** |
+| **All of section 5** | **532** | **1172** | **45%** | **519 / 1115** |
 
 ## Being worked on now
 
@@ -207,17 +207,17 @@ The P0 set, marked in the milestone headings: M92–M95, M100.
 
 ### 5.7 Phase 5: Standards
 
-18 milestones; 35 of 53 milestone boxes ticked.
+18 milestones; 43 of 53 milestone boxes ticked.
 
 | Id | Milestone | Status | Order | Target | Depends on | GitHub |
 | --- | --- | --- | --- | --- | --- | --- |
 | <a id="m55"></a>**M55** | Secure development standards | done | current work | `0.7.7` | [M12](#m12) | [Issue search](https://github.com/fedcal/emberdoor/issues?q=in%3Atitle+%22M55+%C2%B7%22) · [Section](https://github.com/fedcal/emberdoor/blob/main/ROADMAP.md#m55--secure-development-standards--target-077) |
-| <a id="m56"></a>**M56** | Information security | not started, 0 of 2 | current work | `0.4.0` or later | [M55](#m55) | [Issue search](https://github.com/fedcal/emberdoor/issues?q=in%3Atitle+%22M56+%C2%B7%22) · [Section](https://github.com/fedcal/emberdoor/blob/main/ROADMAP.md#m56--information-security--target-040-or-later) |
-| <a id="m57"></a>**M57** | Assurance schemes | not started, 0 of 2 | current work | `0.4.0` or later | [M55](#m55) | [Issue search](https://github.com/fedcal/emberdoor/issues?q=in%3Atitle+%22M57+%C2%B7%22) · [Section](https://github.com/fedcal/emberdoor/blob/main/ROADMAP.md#m57--assurance-schemes--target-040-or-later) |
-| <a id="m58"></a>**M58** | Quality and engineering | not started, 0 of 1 | current work | `0.4.0` or later | [M55](#m55) | [Issue search](https://github.com/fedcal/emberdoor/issues?q=in%3Atitle+%22M58+%C2%B7%22) · [Section](https://github.com/fedcal/emberdoor/blob/main/ROADMAP.md#m58--quality-and-engineering--target-040-or-later) |
-| <a id="m59"></a>**M59** | Continuity and risk | not started, 0 of 1 | current work | `0.4.0` or later | [M55](#m55), [M43](#m43) | [Issue search](https://github.com/fedcal/emberdoor/issues?q=in%3Atitle+%22M59+%C2%B7%22) · [Section](https://github.com/fedcal/emberdoor/blob/main/ROADMAP.md#m59--continuity-and-risk--target-040-or-later) |
-| <a id="m60"></a>**M60** | AI management | in progress, 1 of 2 | current work | `0.4.0` or later | [M55](#m55), [M01](#m01) | [Issue search](https://github.com/fedcal/emberdoor/issues?q=in%3Atitle+%22M60+%C2%B7%22) · [Section](https://github.com/fedcal/emberdoor/blob/main/ROADMAP.md#m60--ai-management--target-040-or-later) |
-| <a id="m61"></a>**M61** | ESG and integrity | not started, 0 of 1 | current work | `0.4.0` or later | [M55](#m55) | [Issue search](https://github.com/fedcal/emberdoor/issues?q=in%3Atitle+%22M61+%C2%B7%22) · [Section](https://github.com/fedcal/emberdoor/blob/main/ROADMAP.md#m61--esg-and-integrity--target-040-or-later) |
+| <a id="m56"></a>**M56** | Information security | done | current work | `0.4.0` or later | [M55](#m55) | [Issue search](https://github.com/fedcal/emberdoor/issues?q=in%3Atitle+%22M56+%C2%B7%22) · [Section](https://github.com/fedcal/emberdoor/blob/main/ROADMAP.md#m56--information-security--target-040-or-later) |
+| <a id="m57"></a>**M57** | Assurance schemes | done | current work | `0.4.0` or later | [M55](#m55) | [Issue search](https://github.com/fedcal/emberdoor/issues?q=in%3Atitle+%22M57+%C2%B7%22) · [Section](https://github.com/fedcal/emberdoor/blob/main/ROADMAP.md#m57--assurance-schemes--target-040-or-later) |
+| <a id="m58"></a>**M58** | Quality and engineering | done | current work | `0.4.0` or later | [M55](#m55) | [Issue search](https://github.com/fedcal/emberdoor/issues?q=in%3Atitle+%22M58+%C2%B7%22) · [Section](https://github.com/fedcal/emberdoor/blob/main/ROADMAP.md#m58--quality-and-engineering--target-040-or-later) |
+| <a id="m59"></a>**M59** | Continuity and risk | done | current work | `0.4.0` or later | [M55](#m55), [M43](#m43) | [Issue search](https://github.com/fedcal/emberdoor/issues?q=in%3Atitle+%22M59+%C2%B7%22) · [Section](https://github.com/fedcal/emberdoor/blob/main/ROADMAP.md#m59--continuity-and-risk--target-040-or-later) |
+| <a id="m60"></a>**M60** | AI management | done | current work | `0.4.0` or later | [M55](#m55), [M01](#m01) | [Issue search](https://github.com/fedcal/emberdoor/issues?q=in%3Atitle+%22M60+%C2%B7%22) · [Section](https://github.com/fedcal/emberdoor/blob/main/ROADMAP.md#m60--ai-management--target-040-or-later) |
+| <a id="m61"></a>**M61** | ESG and integrity | done | current work | `0.4.0` or later | [M55](#m55) | [Issue search](https://github.com/fedcal/emberdoor/issues?q=in%3Atitle+%22M61+%C2%B7%22) · [Section](https://github.com/fedcal/emberdoor/blob/main/ROADMAP.md#m61--esg-and-integrity--target-040-or-later) |
 | <a id="m62"></a>**M62** | EU instruments re-read | not started, 0 of 1 | current work | `0.8.3` | [M30](#m30) | [Issue search](https://github.com/fedcal/emberdoor/issues?q=in%3Atitle+%22M62+%C2%B7%22) · [Section](https://github.com/fedcal/emberdoor/blob/main/ROADMAP.md#m62--eu-instruments-re-read--target-083) |
 | <a id="m71"></a>**M71** | Standards catalogue | done | current work | `0.8.4` | [M55](#m55), [M12](#m12) | [Issue search](https://github.com/fedcal/emberdoor/issues?q=in%3Atitle+%22M71+%C2%B7%22) · [Section](https://github.com/fedcal/emberdoor/blob/main/ROADMAP.md#m71--standards-catalogue--target-084) |
 | <a id="m72"></a>**M72** | Integrated management system core | in progress, 5 of 6 | current work | `0.8.5` | [M71](#m71), [M32](#m32), [M33](#m33), [M59](#m59), [M17](#m17) | [Issue search](https://github.com/fedcal/emberdoor/issues?q=in%3Atitle+%22M72+%C2%B7%22) · [Section](https://github.com/fedcal/emberdoor/blob/main/ROADMAP.md#m72--integrated-management-system-core--target-085) |
@@ -242,13 +242,13 @@ The P0 set, marked in the milestone headings: M92–M95, M100.
 
 ### 5.13 Track V: market validation (revision 2d; gates Phases 2–5, the standards work and multi-harness breadth)
 
-10 milestones; 36 of 88 milestone boxes ticked.
+10 milestones; 35 of 88 milestone boxes ticked.
 
 | Id | Milestone | Status | Order | Target | Depends on | GitHub |
 | --- | --- | --- | --- | --- | --- | --- |
 | <a id="m82"></a>**M82** | Shell writes judged by the same rules as Write/Edit | done | current work | the first Track V patch (Q130, answered: it is in the release numbered `0.3.0`, D46) | [M05](#m05) | [Issue search](https://github.com/fedcal/emberdoor/issues?q=in%3Atitle+%22M82+%C2%B7%22) · [Section](https://github.com/fedcal/emberdoor/blob/main/ROADMAP.md#m82--shell-writes-judged-by-the-same-rules-as-writeedit--target-the-first-track-v-patch-q130-answered-it-is-in-the-release-numbered-030-d46) |
 | <a id="m83"></a>**M83** | Rule-enforcement proof | in progress, 2 of 9 | current work | the second Track V patch | [M82](#m82) | [Issue search](https://github.com/fedcal/emberdoor/issues?q=in%3Atitle+%22M83+%C2%B7%22) · [Section](https://github.com/fedcal/emberdoor/blob/main/ROADMAP.md#m83--rule-enforcement-proof--target-the-second-track-v-patch) |
-| <a id="m84"></a>**M84** | Outcome eval at about 50 items, run | in progress, 6 of 24 | current work | the third Track V patch | [M82](#m82) | [Issue search](https://github.com/fedcal/emberdoor/issues?q=in%3Atitle+%22M84+%C2%B7%22) · [Section](https://github.com/fedcal/emberdoor/blob/main/ROADMAP.md#m84--outcome-eval-at-about-50-items-run--target-the-third-track-v-patch) |
+| <a id="m84"></a>**M84** | Outcome eval at about 50 items, run | in progress, 5 of 24 | current work | the third Track V patch | [M82](#m82) | [Issue search](https://github.com/fedcal/emberdoor/issues?q=in%3Atitle+%22M84+%C2%B7%22) · [Section](https://github.com/fedcal/emberdoor/blob/main/ROADMAP.md#m84--outcome-eval-at-about-50-items-run--target-the-third-track-v-patch) |
 | <a id="m85"></a>**M85** | First gate in five minutes, on three operating systems | in progress, 2 of 6 | current work | the fourth Track V patch | [M04](#m04) | [Issue search](https://github.com/fedcal/emberdoor/issues?q=in%3Atitle+%22M85+%C2%B7%22) · [Section](https://github.com/fedcal/emberdoor/blob/main/ROADMAP.md#m85--first-gate-in-five-minutes-on-three-operating-systems--target-the-fourth-track-v-patch) |
 | <a id="m86"></a>**M86** | Thirty-second demo | in progress, 2 of 3 | current work | the fifth Track V patch | [M83](#m83), [M85](#m85) | [Issue search](https://github.com/fedcal/emberdoor/issues?q=in%3Atitle+%22M86+%C2%B7%22) · [Section](https://github.com/fedcal/emberdoor/blob/main/ROADMAP.md#m86--thirty-second-demo--target-the-fifth-track-v-patch) |
 | <a id="m87"></a>**M87** | Interview kit and tester kit | in progress, 3 of 4 | current work | the sixth Track V patch | [M85](#m85) | [Issue search](https://github.com/fedcal/emberdoor/issues?q=in%3Atitle+%22M87+%C2%B7%22) · [Section](https://github.com/fedcal/emberdoor/blob/main/ROADMAP.md#m87--interview-kit-and-tester-kit--target-the-sixth-track-v-patch) |
@@ -428,14 +428,14 @@ The P0 set, marked in the milestone headings: M92–M95, M100.
 
 ### 5.26 Revision 2p milestones: posts, images, video, games, office files, and where Emberdoor works (M181–M186)
 
-6 milestones; 37 of 47 milestone boxes ticked.
+6 milestones; 38 of 47 milestone boxes ticked.
 
 | Id | Milestone | Status | Order | Target | Depends on | GitHub |
 | --- | --- | --- | --- | --- | --- | --- |
 | <a id="m181"></a>**M181** | A post that a program can judge before a person publishes it | in progress, 9 of 10 | current work | unassigned (D142, D148) | none | [Issue search](https://github.com/fedcal/emberdoor/issues?q=in%3Atitle+%22M181+%C2%B7%22) · [Section](https://github.com/fedcal/emberdoor/blob/main/ROADMAP.md#m181--a-post-that-a-program-can-judge-before-a-person-publishes-it--target-unassigned-d142-d148) |
 | <a id="m182"></a>**M182** | One message as a set of images, each measured | in progress, 5 of 6 | later, ordered by its own gate or trigger | unassigned (D142) | [M181](#m181) | [Issue search](https://github.com/fedcal/emberdoor/issues?q=in%3Atitle+%22M182+%C2%B7%22) · [Section](https://github.com/fedcal/emberdoor/blob/main/ROADMAP.md#m182--one-message-as-a-set-of-images-each-measured--target-unassigned-d142) |
 | <a id="m183"></a>**M183** | A video and its subtitles, checked before delivery | in progress, 6 of 8 | later, ordered by its own gate or trigger | unassigned (D142) | [M181](#m181) | [Issue search](https://github.com/fedcal/emberdoor/issues?q=in%3Atitle+%22M183+%C2%B7%22) · [Section](https://github.com/fedcal/emberdoor/blob/main/ROADMAP.md#m183--a-video-and-its-subtitles-checked-before-delivery--target-unassigned-d142) |
-| <a id="m184"></a>**M184** | A game that is said to run, runs | in progress, 5 of 9 | current work | unassigned (D142, D148) | [M94](#m94) | [Issue search](https://github.com/fedcal/emberdoor/issues?q=in%3Atitle+%22M184+%C2%B7%22) · [Section](https://github.com/fedcal/emberdoor/blob/main/ROADMAP.md#m184--a-game-that-is-said-to-run-runs--target-unassigned-d142-d148) |
+| <a id="m184"></a>**M184** | A game that is said to run, runs | in progress, 6 of 9 | current work | unassigned (D142, D148) | [M94](#m94) | [Issue search](https://github.com/fedcal/emberdoor/issues?q=in%3Atitle+%22M184+%C2%B7%22) · [Section](https://github.com/fedcal/emberdoor/blob/main/ROADMAP.md#m184--a-game-that-is-said-to-run-runs--target-unassigned-d142-d148) |
 | <a id="m185"></a>**M185** | One page that says where Emberdoor works, and where it only advises | in progress, 6 of 7 | current work | unassigned (D142, D148) | none | [Issue search](https://github.com/fedcal/emberdoor/issues?q=in%3Atitle+%22M185+%C2%B7%22) · [Section](https://github.com/fedcal/emberdoor/blob/main/ROADMAP.md#m185--one-page-that-says-where-emberdoor-works-and-where-it-only-advises--target-unassigned-d142-d148) |
 | <a id="m186"></a>**M186** | What an office file still holds, before it is sent | in progress, 6 of 7 | current work | unassigned (D142, D148) | [M11](#m11) | [Issue search](https://github.com/fedcal/emberdoor/issues?q=in%3Atitle+%22M186+%C2%B7%22) · [Section](https://github.com/fedcal/emberdoor/blob/main/ROADMAP.md#m186--what-an-office-file-still-holds-before-it-is-sent--target-unassigned-d142-d148) |
 
@@ -525,4 +525,4 @@ The P0 set, marked in the milestone headings: M92–M95, M100.
 
 ## Open questions
 
-100 questions are open. Each is stated as a question with the milestone it blocks; none is answered until the maintainer answers it. They are listed in [section 7.2 of ROADMAP.md](https://github.com/fedcal/emberdoor/blob/main/ROADMAP.md#72-maintainer-decisions-and-remaining-open-questions).
+99 questions are open. Each is stated as a question with the milestone it blocks; none is answered until the maintainer answers it. They are listed in [section 7.2 of ROADMAP.md](https://github.com/fedcal/emberdoor/blob/main/ROADMAP.md#72-maintainer-decisions-and-remaining-open-questions).

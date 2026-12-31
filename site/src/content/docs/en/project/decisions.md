@@ -180,4 +180,4 @@ This page is generated from section 7.2 of [`ROADMAP.md`](https://github.com/fed
 
 ## Open questions
 
-100 questions are open; see [section 7.2 of ROADMAP.md](https://github.com/fedcal/emberdoor/blob/main/ROADMAP.md#72-maintainer-decisions-and-remaining-open-questions).
+99 questions are open; see [section 7.2 of ROADMAP.md](https://github.com/fedcal/emberdoor/blob/main/ROADMAP.md#72-maintainer-decisions-and-remaining-open-questions).

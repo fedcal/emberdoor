@@ -133,7 +133,7 @@ data. After it come the window and its menus (M176), the office of agents and th
 Emberdoor's own logo and kits (M179) and the check of menus, buttons and labels (M180), in §5.25; and one small first slice for each
 new sector (M181 to M186, §5.26). Those are built in parallel, now (D148), and the preview keeps priority over them. **None of it is available today.** The first preview
 is for Linux only (D150). The legal questions and when the name is made public were settled on 2026-12-31 (Q196, Q197). The logo is chosen (D153). The
-other open points are Q195 and those from Q202 to Q221, without Q208 and Q213, which are closed. Target dates are on GitHub's release milestones, not in this file.
+other open points are Q195 and those from Q202 to Q221, without Q208, Q213 and Q214, which are closed. Target dates are on GitHub's release milestones, not in this file.
 
 **Revision 2q, 2026-12-25: the application as a platform of tasks.** The maintainer put the task at the centre of the application (D157): taken from Jira or from a
 GitHub project, or created there; analysed in a document that a person corrects or approves; developed on a branch with its tests; merged, published, tried and closed. The
@@ -169,16 +169,16 @@ follows; recount with the same rule at each release). No tick state changed in r
 | **Revision 2o · Direction, type and look** (§5.23, M172) | 4 of 5 | 80% | added by revision 2o (D130); four boxes are ticked, each on its test file |
 | **Revision 2p · The preview, and the application after it** (§5.24, M175–M178) | 1 of 36 | 3% | added by revision 2p (D137 to D141, D143, D144, D146, D147, D149 to D152, D154, D155); M175 is a pre-release and comes before M170, the stable version; the application is in `main`; the pull request that prepares the preview (#405) is open |
 | **Revision 2p · Logo, kits and interface details** (§5.25, M179, M180) | 5 of 14 | 36% | added by revision 2p (D143, D145); work has started on branches |
-| **Revision 2p · First slices of the new sectors** (§5.26, M181–M186) | 37 of 47 | 79% | added by revision 2p (D142); built in parallel, first slices only (D148), behind the preview (T45); the ticked boxes are proven by tests in the tree |
+| **Revision 2p · First slices of the new sectors** (§5.26, M181–M186) | 38 of 47 | 81% | added by revision 2p (D142); built in parallel, first slices only (D148), behind the preview (T45); the ticked boxes are proven by tests in the tree |
 | **Revision 2q · The application as a platform of tasks** (§5.27, M187–M194) | 3 of 61 | 5% | added by revision 2q (D157 to D160, D162 to D165); the screens of M187 to M193 are approved and their code may start, outside the preview (M175), which goes first; two boxes of M194, the TypeScript agent, and one of M193 are ticked; its routing run and its reading by a person are open |
 | Phase 2 · Business departments | 64 of 80 | 80% | current work since D39 (revision 2f); until then it waited on the Track V gate (D24). Revision 2o added 1 box to M25, revision 2p 1 to M66 |
 | Phase 3 · Security and infrastructure | 13 of 40 | 33% | current work since D39 (revision 2f). Six are boxes of M40 and M43, ticked on 2026-12-24 with tests on invented output; the seventh is the box of the incident calculator; six boxes of M37, M39 and M41 were ticked on 2026-12-25. One box was added to each on the same day, for a real host and a real restore; M40's infra agent is not built |
 | Phase 4 · Stacks and mobile | 26 of 29 | 90% | current work since D39 (revision 2f) |
-| Phase 5 · Standards | 36 of 61 | 59% | current work since D39 (revision 2f); M73 is in Phase 1 |
+| Phase 5 · Standards | 44 of 61 | 72% | current work since D39 (revision 2f); M73 is in Phase 1 |
 | Phase 6 · Stabilisation | 1 of 5 | 20% | |
 | Track E · Real-world evidence | 1 of 9 | 11% | E3 met |
 | `1.0.0` | 0 of 6 | 0% | |
-| **All of §5** | 523 of 1172 | 45% | 74 of 374 at revision 2d; 74 of 558 at revision 2e; 81 of 586 once the M95 version-preflight box and M82's six boxes were ticked, recounted on 2026-12-08 81 of 730 after revision 2g added 144 boxes (8 on M110, 136 in §5.15). 81 of 762 after revision 2i: 24 boxes added to 18 milestones, 10 in §5.16, and 2 removed (M112, M132; D55). 87 of 798 after revision 2j added 26 boxes in §5.17 and revision 2k 10 in §5.18. 87 of 863 after revision 2l added 11 boxes to seven milestones and 5 in §5.19 (95 of 863 once M100's eight boxes were ticked; 94 of 863 after its benign-corpus box was unticked, review F6), and revision 2n 49 in §5.20. 87 of 1007 after revision 2o added 85 boxes in §5.21, 50 in §5.22, 5 in §5.23 and 4 to M25, M96 and M148. 87 of 1106 after revision 2p added 36 boxes in §5.24, 14 in §5.25, 47 in §5.26 and 1 each to M66 and M170. 100 of 1106 on 2026-12-24, with five boxes of M96 ticked; its exit-code box stays unticked until an independent review confirms the fixes. 103 of 1106 once three boxes of M94 were ticked as well; its other five stay unticked. 106 of 1106 with three boxes of M137. 112 of 1106 with four boxes of M104 and two of M46. The department work, joined to it, adds four ticked boxes (two in §5.14, two in §5.15), the first box of M39, six boxes of M40 and M43, and one new box on each of those two: 123 of 1108, counted from the ticks. 123 of 1170 after revision 2q added 61 boxes in §5.27 and 1 to M93. One box of ADR-0010 (M165) was then ticked and one added to M168 for REQ-DESK-044, both on 2026-12-25. 151 of 1172 with two boxes of M194. 248 of 1172 on the same day, with ninety boxes ticked on proof already in the tree and seven of small steps, counted from the ticks. 277 of 1172 on the same day, after the branches of M15, M66, M70, M88 to M90, the Track V fixes and eight small boxes were joined. 280 of 1172 with the 22 role agents (M118, M120, M124). 316 of 1172 on 2026-12-31, with 20 boxes of the support, sales and marketing checks and 16 of accounting, finance and tax; 334 with 10 of the spend ceilings, posts and videos and 8 already proven on main. 356 of 1172 with 22 of the stack packs and mobile. 87 of 1172 as recorded before; the second group of 2026-12-31 (code graph, adoption, design and the customer roles) added 60, to 416.
+| **All of §5** | 532 of 1172 | 45% | 74 of 374 at revision 2d; 74 of 558 at revision 2e; 81 of 586 once the M95 version-preflight box and M82's six boxes were ticked, recounted on 2026-12-08 81 of 730 after revision 2g added 144 boxes (8 on M110, 136 in §5.15). 81 of 762 after revision 2i: 24 boxes added to 18 milestones, 10 in §5.16, and 2 removed (M112, M132; D55). 87 of 798 after revision 2j added 26 boxes in §5.17 and revision 2k 10 in §5.18. 87 of 863 after revision 2l added 11 boxes to seven milestones and 5 in §5.19 (95 of 863 once M100's eight boxes were ticked; 94 of 863 after its benign-corpus box was unticked, review F6), and revision 2n 49 in §5.20. 87 of 1007 after revision 2o added 85 boxes in §5.21, 50 in §5.22, 5 in §5.23 and 4 to M25, M96 and M148. 87 of 1106 after revision 2p added 36 boxes in §5.24, 14 in §5.25, 47 in §5.26 and 1 each to M66 and M170. 100 of 1106 on 2026-12-24, with five boxes of M96 ticked; its exit-code box stays unticked until an independent review confirms the fixes. 103 of 1106 once three boxes of M94 were ticked as well; its other five stay unticked. 106 of 1106 with three boxes of M137. 112 of 1106 with four boxes of M104 and two of M46. The department work, joined to it, adds four ticked boxes (two in §5.14, two in §5.15), the first box of M39, six boxes of M40 and M43, and one new box on each of those two: 123 of 1108, counted from the ticks. 123 of 1170 after revision 2q added 61 boxes in §5.27 and 1 to M93. One box of ADR-0010 (M165) was then ticked and one added to M168 for REQ-DESK-044, both on 2026-12-25. 151 of 1172 with two boxes of M194. 248 of 1172 on the same day, with ninety boxes ticked on proof already in the tree and seven of small steps, counted from the ticks. 277 of 1172 on the same day, after the branches of M15, M66, M70, M88 to M90, the Track V fixes and eight small boxes were joined. 280 of 1172 with the 22 role agents (M118, M120, M124). 316 of 1172 on 2026-12-31, with 20 boxes of the support, sales and marketing checks and 16 of accounting, finance and tax; 334 with 10 of the spend ceilings, posts and videos and 8 already proven on main. 356 of 1172 with 22 of the stack packs and mobile. 87 of 1172 as recorded before; the second group of 2026-12-31 (code graph, adoption, design and the customer roles) added 60, to 416.
 
 
 ---
@@ -4843,8 +4843,10 @@ the clause 4–10 management-system evidence. This is measured by missing 27001 
 
 **Exit criteria:**
 
-- [ ] `gbl-iso27001-*` IDs are unchanged and linked through `mapsTo`.
-- [ ] Any "93 controls" style count stays `[UNVERIFIED]` until verified.
+- [x] `gbl-iso27001-*` IDs are unchanged and linked through `mapsTo`.
+      **Met:** `plugins/emberdoor-standards/test/packs.test.mjs` (review of the branch) (2026-12-31).
+- [x] Any "93 controls" style count stays `[UNVERIFIED]` until verified.
+      **Met:** `plugins/emberdoor-standards/test/packs.test.mjs` (review of the branch) (2026-12-31).
 
 **Agents:** `compliance-engine`, `security-architect`, `evidence-verifier`.
 
@@ -4868,8 +4870,10 @@ evidence. This is measured by schemes covered moving from **2 partial to 3 editi
 
 **Exit criteria:**
 
-- [ ] A PAN-like fixture that passes Luhn exits 1.
-- [ ] A random 16-digit fixture that fails Luhn exits 0.
+- [x] A PAN-like fixture that passes Luhn exits 1.
+      **Met:** `plugins/emberdoor-standards/test/card-numbers.test.mjs` (review of the branch) (2026-12-31).
+- [x] A random 16-digit fixture that fails Luhn exits 0.
+      **Met:** `plugins/emberdoor-standards/test/card-numbers.test.mjs` (review of the branch) (2026-12-31).
 
 **Agents:** `compliance-engine`, `appsec-reviewer`.
 
@@ -4894,7 +4898,8 @@ repository evidence. This is measured by quality standards with a pack moving fr
 
 **Exit criteria:**
 
-- [ ] An NFR without a measurable target exits 1 under the 25010 check.
+- [x] An NFR without a measurable target exits 1 under the 25010 check.
+      **Met:** `plugins/emberdoor-standards/test/nfr-targets.test.mjs` (review of the branch) (2026-12-31).
 
 **Agents:** `compliance-engine`, `test-strategist`, `requirements-analyst`.
 
@@ -4913,7 +4918,8 @@ editions under revision. This is measured by the packs covering 22301 (under rev
 
 **Exit criteria:**
 
-- [ ] Every revised standard carries `watch.checkedOn`.
+- [x] Every revised standard carries `watch.checkedOn`.
+      **Met:** `plugins/emberdoor-standards/test/packs.test.mjs` (review of the branch) (2026-12-31).
 
 **Agents:** `compliance-engine`, `risk-manager`.
 
@@ -4944,7 +4950,8 @@ moving from **0 ISO** (AI RMF only) **to 4**.
 
 **Exit criteria:**
 
-- [ ] `eu.json` and `std-ai` agree on every date, checked by a test that reads both.
+- [x] `eu.json` and `std-ai` agree on every date, checked by a test that reads both.
+      **Met:** `plugins/emberdoor-standards/test/ai-act-dates.test.mjs` (review of the branch) (2026-12-31).
 - [x] Added by revision 2l: a test fails when a point of Article 5(1) of the AI Act, as amended, has
       no entry with its date of application in `eu.json` (REQ-CMP-005). The two points missing today
       are a defect of the released pack, fixed without waiting for this milestone. **Met:**
@@ -4971,7 +4978,8 @@ false pass. This is measured by packs moving from **0 to 5**: 14001:2026, 45001 
 
 **Exit criteria:**
 
-- [ ] With no `site.*` facts, every 14001 / 45001 / 50001 control reports `undetermined`.
+- [x] With no `site.*` facts, every 14001 / 45001 / 50001 control reports `undetermined`.
+      **Met:** `plugins/emberdoor-standards/test/packs.test.mjs` (review of the branch) (2026-12-31).
 
 **Agents:** `compliance-engine`.
 
@@ -11785,7 +11793,7 @@ analyses of 2026-12-24, kept outside this repository, studied them. Each gives a
 those are milestones here; what comes after is in the table at the end of this section and starts when a first slice has been used.
 
 **None of this is needed for the preview, and none may delay it.** The six are built in parallel with the departments, now (D148), and the preview goes
-first whenever both wait for the same person (T45). Parts of M181 and M185 are on branches that are not merged, so no box is ticked here. Questions Q207 to Q220 are the analysts' (Q208 and Q213 are closed), each with the answer we would give.
+first whenever both wait for the same person (T45). Parts of M181 and M185 are on branches that are not merged, so no box is ticked here. Questions Q207 to Q220 are the analysts' (Q208, Q213 and Q214 are closed), each with the answer we would give.
 
 **What is the same in all six.** Node's own library only. Local files; no network, no model and no account in a check. Exit 0, 1 and 2 as in
 §5.21; with both faults and things not measured the exit is 1 and both lists are printed. Every run ends with what it does **not**
@@ -11912,7 +11920,8 @@ the data that recognises stacks (M94), one command and one skill, in a plugin of
 
 **Exit criteria:** unless it says otherwise, a *Script* box runs `node scripts/run-box-tests.mjs plugins/emberdoor-games/test/game-run.test.mjs` **(new)**.
 
-- [ ] *Script.* With a stand-in that replays recorded logs, each of the six faults exits 1 or 2 with the reason written beside it in the fixture, and the healthy game exits 0.
+- [x] *Script.* With a stand-in that replays recorded logs, each of the six faults exits 1 or 2 with the reason written beside it in the fixture, and the healthy game exits 0.
+      **Met:** `plugins/emberdoor-games/test/game-run.test.mjs` (review of the branch) (2026-12-31).
 - [x] *Script.* No engine, a wrong path, another major version and the end of the time each exit 2, with four different reasons. **Met:** `plugins/emberdoor-games/test/game-run.test.mjs`.
 - [x] *Script.* A log that does not reach its end is never clean, even with exit code 0 and no error in it. **Met:** `plugins/emberdoor-games/test/game-run.test.mjs`.
 - [x] *Script, the tests of M94's stack data.* A Godot project is recognised; the counts of its test runners GUT and gdUnit4 are read; "no test cases found" counts as no test.
@@ -13057,8 +13066,7 @@ study was read) and none is a decision. Q196 and Q197, open since revision 2o an
 | Q210 | Which channels are really used, and which announcement is the first test? | M181 | Two channels, and the first release after the preview. With no answer: LinkedIn only |
 | Q211 | On Emberdoor's own content, is the use of a model declared also where no rule asks for it? | M179, M181 | Always recorded in the file; shown where a rule asks or the maintainer decides. With no answer: so |
 | Q212 | Are games a new plugin, `emberdoor-games`, off by default, or part of `emberdoor-quality`? | M184 | A new one, with one skill and no agent: its user is someone no plugin serves today. With no answer: built under that name on its branch, in no release |
-| Q214 | May the CI of Emberdoor download the real Godot, at one version and with its checksum, in a job of its own? | M184 | Yes: it is free, and nothing else proves that the stand-in tells the truth. With no answer: the *Engine* boxes stay open |
-| Q215 | `AUTHORING.md` says that all executable code is Node.js. May a small file in Godot's own language be copied into the user's project? | M184, perhaps | Yes, as a template like the pipeline files, after the user says yes, and with the rule changed to say so. With no answer: what needs it waits |
+| Q215 | `AUTHORING.md` says that all executable code is Node.js. May a small file in Godot's own language be copied into the user's project? | M184 | **Answered: no**, decided by the coordinating agent on 2026-12-31; the maintainer can object. Godot 4.8 leaves no line of its own at the end of a healthy run (measured on Linux arm64), so the user adds one `print` where it matters to them, and the page and the skill show which, with an example. Emberdoor puts no file in the project, and `AUTHORING.md` does not change. Not chosen, and to be looked at again if users get stuck at that step: a template, copied after a yes, that prints the end after a number of frames. It would prove that time passed, not that the game got anywhere |
 | Q216 | On which real game is it tried, and who plays it? | leaving `incubating` | A small Godot game and one person who did not make it. With no answer: it stays `incubating` |
 | Q217 | Is D54 made clearer with these words? "Emberdoor is supported on Claude Code. Other vendors' programs stay out until M105 starts. Anthropic's other surfaces are listed in the surface table with what is documented and what is measured; a surface is called supported only when its rules have been measured there." | M185 | Yes: D142 names the whole suite and D54 says "Claude Code only". With no answer: D54 stays as it is, and the page only lists what is documented |
 | Q218 | D137 answers for `desktop/`. May plugins use packages from npm too? | M186 and what follows | Not now: nobody has to run an install to use a plugin (`AUTHORING.md`, `fact-0002`). With no answer: no |
@@ -13100,6 +13108,7 @@ study was read) and none is a decision. Q196 and Q197, open since revision 2o an
 |---|---|---|---|
 | Q183 | When new code duplicates something that exists, does Emberdoor advise or block? | D167 | **"Cercare sempre di fare refactor evitando la duplicazione del codice."** How far that goes (from the second copy on, one exception, only what the task touches, never blocking) is the coordinator's reading, marked as such in that row (M149) |
 | Q185 | Which styles after glassmorphism do you use in real projects? | D168 | **Layered elevation and dark first.** Both are recipes like glassmorphism, with limits and contrast measured; the other candidates stay refused, with the reason (M147) |
+| Q214 | May the CI of Emberdoor download the real Godot, at one version and with its checksum, in a job of its own? | the maintainer, relayed by the coordinator | **Yes.** `.github/workflows/godot-engine.yml` downloads one version and compares its SHA-512 before opening it. It has not run yet, so the *Engine* boxes of M184 stay open |
 
 ### 7.3 Research unknowns carried forward
 

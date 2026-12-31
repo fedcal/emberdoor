@@ -59,5 +59,10 @@
     "PS": "ps",
     "path.win32.join(process.env.SYSTEMROOT ?? 'C:\\\\Windows', 'System32', 'taskkill.exe')": "taskkill"
   },
+  "handedOn": {
+    "desktop/src/computer/connections.mjs": { "name": "name", "why": "the names of its own list of checks, each read as a name" },
+    "desktop/src/computer/own-program.mjs": { "name": "name", "why": "the finder itself: the name is the caller's" },
+    "desktop/src/computer/tasks/program.mjs": { "name": "name", "why": "the finder itself: the name is the caller's" }
+  },
   "starters": ["desktop/src/computer/run.mjs", "desktop/src/computer/engine/check.mjs", "desktop/src/computer/tasks/program.mjs"]
 }

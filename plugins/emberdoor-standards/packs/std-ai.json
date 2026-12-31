@@ -31,6 +31,11 @@
         "instrument": "EU AI Act, consolidated version of 27 July 2026 (CELEX 02024R1689-20260727): Art. 111 and 113",
         "url": "https://publications.europa.eu/resource/celex/02024R1689-20260727",
         "checkedOn": "2026-12-25"
+      },
+      {
+        "instrument": "EU AI Act, the same consolidated version on EUR-Lex (CELEX 02024R1689-20260727): Art. 111 and 113, and the titles of Art. 102 to 110",
+        "url": "https://eur-lex.europa.eu/legal-content/EN/TXT/HTML/?uri=CELEX:02024R1689-20260727",
+        "checkedOn": "2026-12-31"
       }
     ],
     "verificationRequired": "Automated technical assessment. Not legal advice, and not an audit. lastReviewed is null: no qualified person has confirmed this pack. Clause numbers and requirements of a standard whose text is sold were not read; each control that rests on one says so and carries unverifiedCitation. Check them in the edition you own before relying on any of them.",
@@ -248,6 +253,12 @@
       "sourceDate": "2026-12-25"
     },
     {
+      "date": "2026-07-27",
+      "description": "Art. 113, point (d): Art. 102 to 110, which amend other acts of the Union, apply.",
+      "source": "https://eur-lex.europa.eu/legal-content/EN/TXT/HTML/?uri=CELEX:02024R1689-20260727",
+      "sourceDate": "2026-12-31"
+    },
+    {
       "date": "2026-08-02",
       "description": "Art. 113: the general day of application; the transparency duties of Art. 50 apply.",
       "source": "https://publications.europa.eu/resource/celex/02024R1689-20260727",
@@ -288,6 +299,12 @@
       "description": "Art. 111(2): high-risk systems intended for public authorities, already on the market before their day of application, comply.",
       "source": "https://publications.europa.eu/resource/celex/02024R1689-20260727",
       "sourceDate": "2026-12-25"
+    },
+    {
+      "date": "2030-12-31",
+      "description": "Art. 111(1): AI systems that are components of the large-scale IT systems of Annex X, placed on the market or put into service before 2 August 2027, comply.",
+      "source": "https://eur-lex.europa.eu/legal-content/EN/TXT/HTML/?uri=CELEX:02024R1689-20260727",
+      "sourceDate": "2026-12-31"
     }
   ]
 }

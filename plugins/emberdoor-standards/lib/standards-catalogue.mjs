@@ -7,6 +7,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { isDay } from './catalogue.mjs';
 import { textOf } from './files.mjs';
+import { repositoryOf } from './edition-watch.mjs';
 
 export const PLUGIN_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 export const CATALOGUE = path.join(PLUGIN_ROOT, 'data', 'standards-catalogue.json');
@@ -69,11 +70,14 @@ function wrongPack(row, packs) {
   ];
 }
 
+/** A program asks these addresses, so each is written out, and on a service this plugin knows. */
+const wrongTags = (row) => (row.edition?.tags === undefined || repositoryOf(row) ? [] : ['edition: "tags" is not an address of the version tags of a public repository']);
+
 function wrongRow(row, { ids, sources, domains, packs, legal }) {
   if (!isObject(row)) return ['is not an object'];
   const wrong = ['id', 'publisher', 'number', 'title'].filter((k) => !isText(row[k])).map((k) => `has no ${k}`);
   if (ids.filter((id) => id === row.id).length > 1) wrong.push('has the id of another row');
-  wrong.push(...wrongValue('edition', row.edition, sources), ...wrongValue('class', row.class, sources, CLASSES), ...wrongValue('certifiable', row.certifiable, sources, CERTIFIABLE));
+  wrong.push(...wrongValue('edition', row.edition, sources), ...wrongTags(row), ...wrongValue('class', row.class, sources, CLASSES), ...wrongValue('certifiable', row.certifiable, sources, CERTIFIABLE));
   if (!isTexts(row.domains) || !row.domains.length) wrong.push('has no domain');
   else wrong.push(...row.domains.filter((d) => !domains.includes(d)).map((d) => `names the domain "${d}", which the file does not list`));
   if (!isText(row.owner?.value)) wrong.push('has no owner');

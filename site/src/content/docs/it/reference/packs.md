@@ -16,12 +16,12 @@ Il loader del kernel (`plugins/emberdoor-core/lib/packs.mjs`) legge la directory
 | `it-tax` | emberdoor-accounting | pack.v2 | 4 | `eu-tax` | non impostata | 6 |
 | `uk-tax` | emberdoor-accounting | pack.v2 | 3 |  | non impostata | 3 |
 | `us-tax` | emberdoor-accounting | pack.v2 | 2 |  | non impostata | 5 |
-| `eu` | emberdoor-legal | pack.v4 | 47 |  | non impostata | 28 |
+| `eu` | emberdoor-legal | pack.v4 | 47 |  | non impostata | 29 |
 | `global-baseline` | emberdoor-legal | pack.v4 | 40 |  | non impostata | 11 |
 | `it` | emberdoor-legal | pack.v4 | 16 |  | non impostata | 25 |
 | `north-america` | emberdoor-legal | pack.v4 | 28 |  | non impostata | 37 |
 | `uk-apac-latam` | emberdoor-legal | pack.v4 | 26 |  | non impostata | 33 |
-| `std-ai` | emberdoor-standards | pack.v2 | 6 |  | non impostata | 5 |
+| `std-ai` | emberdoor-standards | pack.v2 | 6 |  | non impostata | 6 |
 | `std-iso12207` | emberdoor-standards | pack.v2 | 3 |  | non impostata | 1 |
 | `std-iso14001` | emberdoor-standards | pack.v2 | 3 |  | non impostata | 1 |
 | `std-iso15288` | emberdoor-standards | pack.v2 | 2 |  | non impostata | 1 |

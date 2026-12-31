@@ -33,18 +33,35 @@ another major version, a time limit reached, a runner that found no test or prin
 a run whose end marker is missing. When a run has both a defect and something not measured, the result is 1
 and both lists are printed.
 
+Godot reports a file it cannot import only once: the next time it prints nothing (seen with 4.8 on Linux, for
+an image and a model). The check reads the mark the engine leaves in the `.import` file and reports it every time.
+
 You choose, in `.emberdoor/config.json`:
 
 ```json
 { "games": {
     "engine": "/path/to/godot",
-    "run": { "frames": 600, "endMarker": "GAME REACHED END" }
+    "run": { "frames": 600, "fps": 60, "endMarker": "GAME REACHED END" }
 } }
 ```
 
 The **end marker** is a line your game prints when it has reached the point you care about. There is
 no default, because Godot prints no line of its own when it stops at the requested frame (seen with 4.8 on
 Linux).
+
+You add that line yourself: Emberdoor puts no file in your game. A good place is after the first level has loaded
+and has run for a while, in the script of the scene that starts:
+
+```gdscript
+extends Node
+
+func _ready() -> void:
+	# your own lines, for example the ones that load the first level
+	await get_tree().create_timer(5.0).timeout
+	print("GAME REACHED END")
+```
+
+With `fps` at 60, five seconds are 300 frames, so 600 are enough. If the game ends before the line, the result is 2.
 
 **The first run needs a person.** Opening a project runs its code. In your own terminal:
 
@@ -53,9 +70,18 @@ node <plugin>/scripts/run-game.mjs my-game --allow-this-project
 ```
 
 The answer is kept in your home folder, for that project and that engine path. It is a record of your
-decision, not a sandbox. The engine is given a temporary home folder and few environment variables;
-that this keeps your saved games out of reach has not been measured on a real engine. The import
-rewrites files in the project, and the result lists them.
+decision, not a sandbox. The engine is given a temporary home folder and few environment variables, so a game that
+saves in the usual way (`user://`) does not touch your saved games.
+
+**A game that writes to a full path still reaches them, and this check cannot stop it.** It compares the
+names, sizes and times of this game's saved files before and after, and reports a difference as a defect, after it has
+happened. A cloud folder that syncs, a backup or another copy of the game can make a difference too. When the folder cannot
+be compared, the answer is "not measured" (exit 2) with the reason. It looks in the folder where Godot keeps the saves of this game and nowhere else on your computer. If you care about
+your saves, copy them first. All this was measured with Godot 4.8 on Linux only.
+
+The import writes files in the project (`.import` and `.uid`), and gdUnit4 leaves its report in `reports/`. The result names every file that was changed, created or
+deleted; above ten of one kind it gives the number and the path of a list, outside the project, that holds them all. Links are followed, as Godot does. What lies outside the project behind a link is compared by size and time
+and not read, except the `.import` files of the engine. Above 20,000 folders the files are not measured (exit 2).
 
 ## Every asset has a right to be there
 

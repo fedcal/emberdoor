@@ -43,10 +43,24 @@ Ask the user for what is missing and write it in `.emberdoor/config.json`:
 
 - `frames`: how long the game runs. No default.
 - `endMarker`: a line **their** game prints once it has reached the point they care about, late enough
-  that an early end loses it. Without it the answer is 2: that Godot prints a line of its own when it
-  stops at the requested frame has not been established. Do not add code to their game without a yes.
+  that an early end loses it. Without it the answer is 2: Godot prints no line of its own when it stops
+  at the requested frame (seen with 4.8 on Linux). It is one `print` that the user adds; see below.
 - `scene` defaults to the main scene, `timeoutSeconds` (600) stops a hang, `fps` adds `--fixed-fps`.
 - `tests`: GUT or gdUnit4, already installed in the project. Emberdoor installs neither.
+
+Show the user where the line goes: after the first level has loaded and has run for a while, in the script of the
+scene that starts. Emberdoor puts no file of its own in their game, and you do not add the line without a yes.
+
+```gdscript
+extends Node
+
+func _ready() -> void:
+	# your own lines, for example the ones that load the first level
+	await get_tree().create_timer(5.0).timeout
+	print("GAME REACHED END")
+```
+
+With `"fps": 60` five seconds are 300 frames, so 600 are enough.
 
 Opening a project runs its code, so the first run is a person's decision. Never do this step
 yourself, and never write the consent file: give the user the command to run in their own terminal.
@@ -62,8 +76,15 @@ node ${CLAUDE_PLUGIN_ROOT}/scripts/run-game.mjs <project>            # run and t
 node ${CLAUDE_PLUGIN_ROOT}/scripts/run-game.mjs <project> --run-only # the run alone; no test is run
 ```
 
-The engine gets a temporary home folder and few environment variables. It writes its import files in
-the project: the result lists every file that changed. Show that list.
+The engine gets a temporary home folder and few environment variables, so `user://` does not lead to the saved games
+of the person. **A game that writes to a full path still reaches them, and nothing here can stop it**: say so before the
+first run, and suggest a copy. The check compares names, sizes and times of this game's saves before and after, and a
+difference is a defect, also when a cloud folder or a backup made it. A folder it cannot compare is exit 2. It looks in no
+other folder of the computer. Files behind a link that leaves the project are compared by size and time, never read,
+except the `.import` files of the engine.
+
+The engine writes import files in the project, and gdUnit4 leaves its report in `reports/`. The result names every file that changed; above ten of one kind it gives
+the number and the path of a list that holds them all. Show the names, or read that list and show it.
 
 ## 2. The assets
 

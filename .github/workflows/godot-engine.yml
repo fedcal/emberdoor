@@ -1,58 +1,88 @@
 name: Godot engine trial
 
-# OFF. Downloading a real engine in CI waits for the maintainer's yes. It has never run.
-# To turn it on: set the repository variable EMBERDOOR_GODOT_ENGINE to `on`, then start it by hand.
-# The names of the programs inside each archive (`binary`) are NOT verified: no archive was opened.
-# Version, archive names and SHA-256 digests read on 2026-12-24 from
-# https://api.github.com/repos/godotengine/godot/releases/tags/4.8-stable
+# Runs the check of emberdoor-games against the REAL Godot, on small invented projects. The maintainer agreed to the
+# download on 2026-12-31 (ROADMAP Q214): one version, from its official release, compared with its SHA-512 before it is
+# opened. A download that fails ends with 2, which is red: nothing was tried. Nothing is cached, so the comparison is made
+# every time. It has not run yet.
+#
+# Read on 2026-12-31, for the release below:
+#   version and archive names  https://github.com/godotengine/godot/releases/tag/4.8-stable (published 2026-12-10)
+#   SHA-512                    https://github.com/godotengine/godot/releases/download/4.8-stable/SHA512-SUMS.txt
+#   program in each archive    from the list of files inside the archive
+# For another version change RELEASE, the names and the digests together, and record the engine again (test/engine/trial.mjs).
 # Actions are pinned by commit SHA: a moving tag is a supply-chain hole.
 
 on:
+  push:
+    branches: [main]
+    paths: ['plugins/emberdoor-games/**', '.github/workflows/godot-engine.yml']
+  pull_request:
+    paths: ['plugins/emberdoor-games/**', '.github/workflows/godot-engine.yml']
+  schedule:
+    - cron: '23 4 * * 1' # every Monday
   workflow_dispatch:
+    inputs:
+      every-system:
+        description: 'Also on macOS and Windows, where it was never tried'
+        type: boolean
+        default: false
 
 permissions:
   contents: read
 
+concurrency:
+  group: godot-engine-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  RELEASE: 4.8-stable
+
 jobs:
   trial:
-    name: Run check against Godot 4.8 (${{ matrix.os }})
-    if: ${{ vars.EMBERDOOR_GODOT_ENGINE == 'on' }}
+    name: Run check against the real Godot (${{ matrix.os }})
     runs-on: ${{ matrix.os }}
     timeout-minutes: 20
     strategy:
       fail-fast: false
       matrix:
-        include:
-          - os: ubuntu-latest
-            file: Godot_v4.8-stable_linux.x86_64.zip
-            sha256: df6cc1aa1dab73ae61bfe9607a4cbcd8e9d8312f1c2792bc7234c2c3bb3b8893
-            binary: Godot_v4.8-stable_linux.x86_64
-          - os: macos-latest
-            file: Godot_v4.8-stable_macos.arm64.zip
-            sha256: dfeed8673bc0795672fd895cec7ec0b0a7fe11185b1bff75cfe9883af6f1868a
-            binary: Godot.app/Contents/MacOS/Godot
-          - os: windows-latest
-            file: Godot_v4.8-stable_win64.exe.zip
-            sha256: a7e86c1dcbf8a1846f5f26c3d35a2bdd222459b5fc74c52f13f4422941e38001
-            binary: Godot_v4.8-stable_win64_console.exe
+        os: ${{ fromJSON(inputs.every-system && '["ubuntu-latest","macos-latest","windows-latest"]' || '["ubuntu-latest"]') }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 22
-      - name: Download one release and verify it before opening it
+      - name: Download one release and check it before opening it
         shell: bash
-        env:
-          FILE: ${{ matrix.file }}
-          SHA256: ${{ matrix.sha256 }}
         run: |
           set -euo pipefail
+          case "$RUNNER_OS" in
+            Linux)
+              file=Godot_v4.8-stable_linux.x86_64.zip
+              sha512=3b56f9fe8f0ea24c9af9ed820d6f7897664aef4aa0fba5fa8cfc2ed6022782bba1a7a1ca69b940e680b0e942b3e154c651db1609c9eb9c96f31f2fad8352193b
+              program=Godot_v4.8-stable_linux.x86_64 ;;
+            macOS)
+              file=Godot_v4.8-stable_macos.arm64.zip
+              sha512=3df1db4f3b3ecfaf9d759166e3129881a3cf88e3c2ad9190cbd6d7831c42826aa13aa468e71d83c27368c6fabd0f5689b6902ce3ce350e60a04ac081ae8991b5
+              program=Godot.app/Contents/MacOS/Godot ;;
+            Windows)
+              file=Godot_v4.8-stable_win64.exe.zip
+              sha512=77434f7784af1cdec189904028a8ba1fe491c101d95eed480f9fe09d960eb33c06bd1115b03f5ad70a644315973b869296eb1cc9b8be45940b0acce4a0dd9b7a
+              program=Godot_v4.8-stable_win64_console.exe ;;
+          esac
           mkdir godot
-          curl -fsSL -o "godot/$FILE" "https://github.com/godotengine/godot/releases/download/4.8-stable/$FILE"
-          node -e 'const [f, want] = process.argv.slice(1); const got = require("node:crypto").createHash("sha256").update(require("node:fs").readFileSync(f)).digest("hex"); if (got !== want) { console.error(`digest ${got}, expected ${want}`); process.exit(1); }' "godot/$FILE" "$SHA256"
-          unzip -q "godot/$FILE" -d godot
-      - name: Plant the faults and compare with the stand-in
+          curl -fsSL --proto '=https' --proto-redir '=https' --retry 3 --max-time 300 -o "godot/$file" "https://github.com/godotengine/godot/releases/download/$RELEASE/$file" \
+            || { echo "::error::could not measure: $file was not downloaded, so nothing was tried"; exit 2; }
+          found=$(node -e 'process.stdout.write(require("node:crypto").createHash("sha512").update(require("node:fs").readFileSync(process.argv[1])).digest("hex"))' "godot/$file")
+          [ "$found" = "$sha512" ] || { echo "::error::$file is not the file that was checked: SHA-512 $found"; exit 1; }
+          unzip -q "godot/$file" -d godot
+          echo "GODOT=godot/$program" >> "$GITHUB_ENV"
+      - name: The planted faults, and what a healthy run leaves at the end of its log
         shell: bash
-        env:
-          BINARY: ${{ matrix.binary }}
-        run: node plugins/emberdoor-games/test/engine/trial.mjs "godot/$BINARY"
+        run: node plugins/emberdoor-games/test/engine/trial.mjs "$GODOT"
+      - name: The user's files and saved games are as before
+        # Also when the step above found something: the two answer different questions.
+        if: ${{ !cancelled() && env.GODOT != '' }}
+        shell: bash
+        run: node plugins/emberdoor-games/test/engine/files-trial.mjs "$GODOT"

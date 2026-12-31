@@ -16,12 +16,12 @@ The kernel loader (`plugins/emberdoor-core/lib/packs.mjs`) reads the `packs/` di
 | `it-tax` | emberdoor-accounting | pack.v2 | 4 | `eu-tax` | not set | 6 |
 | `uk-tax` | emberdoor-accounting | pack.v2 | 3 |  | not set | 3 |
 | `us-tax` | emberdoor-accounting | pack.v2 | 2 |  | not set | 5 |
-| `eu` | emberdoor-legal | pack.v4 | 47 |  | not set | 28 |
+| `eu` | emberdoor-legal | pack.v4 | 47 |  | not set | 29 |
 | `global-baseline` | emberdoor-legal | pack.v4 | 40 |  | not set | 11 |
 | `it` | emberdoor-legal | pack.v4 | 16 |  | not set | 25 |
 | `north-america` | emberdoor-legal | pack.v4 | 28 |  | not set | 37 |
 | `uk-apac-latam` | emberdoor-legal | pack.v4 | 26 |  | not set | 33 |
-| `std-ai` | emberdoor-standards | pack.v2 | 6 |  | not set | 5 |
+| `std-ai` | emberdoor-standards | pack.v2 | 6 |  | not set | 6 |
 | `std-iso12207` | emberdoor-standards | pack.v2 | 3 |  | not set | 1 |
 | `std-iso14001` | emberdoor-standards | pack.v2 | 3 |  | not set | 1 |
 | `std-iso15288` | emberdoor-standards | pack.v2 | 2 |  | not set | 1 |

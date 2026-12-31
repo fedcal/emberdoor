@@ -34,18 +34,35 @@ maggiore, tempo massimo raggiunto, nessun test trovato o nessun riepilogo, e un 
 segnale di fine. Se ci sono insieme un difetto e qualcosa di non misurato, il risultato è 1 e vengono
 stampati entrambi gli elenchi.
 
+Godot segnala una sola volta un file che non riesce a importare: la volta dopo non stampa nulla (visto con la 4.8 su
+Linux, per un'immagine e un modello). Il controllo legge il segno che il motore lascia nel file `.import` e lo riporta ogni volta.
+
 Le scelte stanno in `.emberdoor/config.json`:
 
 ```json
 { "games": {
     "engine": "/percorso/di/godot",
-    "run": { "frames": 600, "endMarker": "GAME REACHED END" }
+    "run": { "frames": 600, "fps": 60, "endMarker": "GAME REACHED END" }
 } }
 ```
 
 Il **segnale di fine** (`endMarker`) è una riga che il gioco scrive quando è arrivato al punto che
 interessa. Non ha un valore predefinito, perché Godot non scrive una riga propria quando si ferma al
 fotogramma richiesto (visto con la 4.8 su Linux).
+
+La riga la aggiungi tu: Emberdoor non mette nessun file nel tuo gioco. Un buon punto è dopo che il primo livello è stato
+caricato e ha girato per un po', nello script della scena che si avvia:
+
+```gdscript
+extends Node
+
+func _ready() -> void:
+	# your own lines, for example the ones that load the first level
+	await get_tree().create_timer(5.0).timeout
+	print("GAME REACHED END")
+```
+
+Con `fps` a 60, cinque secondi sono 300 fotogrammi, quindi 600 bastano. Se il gioco finisce prima della riga, il risultato è 2.
 
 **Il primo avvio richiede una persona.** Aprire un progetto ne esegue il codice. Nel proprio
 terminale:
@@ -55,9 +72,19 @@ node <plugin>/scripts/run-game.mjs il-mio-gioco --allow-this-project
 ```
 
 La risposta è conservata nella cartella personale, per quel progetto e quel percorso del motore. È la
-registrazione di una decisione, non un recinto di sicurezza. Il motore riceve una cartella personale
-temporanea e poche variabili d'ambiente; che questo tenga al riparo i salvataggi non è stato misurato
-con un motore vero. L'importazione riscrive file del progetto, e il risultato li elenca.
+registrazione di una decisione, non un recinto di sicurezza. Il motore riceve una cartella personale temporanea e poche
+variabili d'ambiente, quindi un gioco che salva nel modo consueto (`user://`) non tocca i tuoi salvataggi.
+
+**Un gioco che scrive a un percorso completo li raggiunge lo stesso, e questo controllo non può impedirlo.** Confronta
+nomi, dimensioni e orari dei file salvati di questo gioco prima e dopo, e segnala una differenza come difetto, a cose fatte.
+Anche una cartella che si sincronizza con il cloud, un backup o un'altra copia del gioco possono causarla. Quando la cartella non
+si può confrontare, la risposta è «non misurato» (uscita 2) con il motivo. Guarda nella cartella in cui Godot tiene i salvataggi di questo gioco e in nessun altro posto del computer. Se tieni ai
+tuoi salvataggi, copiali prima. Tutto questo è stato misurato solo con Godot 4.8 su Linux.
+
+L'importazione scrive file nel progetto (`.import` e `.uid`), e gdUnit4 lascia il suo rapporto in `reports/`. Il risultato nomina ogni file cambiato, creato o cancellato; sopra
+i dieci dello stesso tipo dà il numero e il percorso di un elenco, fuori dal progetto, che li contiene tutti. I collegamenti sono seguiti, come fa Godot. Ciò che sta fuori dal progetto dietro un collegamento è
+confrontato per dimensione e orario e non viene letto, tranne i file `.import` del motore. Oltre 20.000 cartelle i file non sono
+misurati (uscita 2).
 
 ## Ogni risorsa ha diritto di esserci
 

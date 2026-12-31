@@ -2,12 +2,14 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { runEngine, withTempHome } from './engine.mjs';
+import { SHOWN, namesOf } from './changed-files.mjs';
+import { silentFailures } from './imports.mjs';
 import { errorLines, hasMarker, testCounts } from './log.mjs';
 import { defect, note, unmeasured } from './report.mjs';
+import { differences, look, savesFolder } from './saves.mjs';
 import { changes, snapshot } from './snapshot.mjs';
 
 export const PATTERNS = JSON.parse(fs.readFileSync(new URL('../data/godot.json', import.meta.url), 'utf8'));
-const SHOWN = 10;
 
 const listErrors = (report, where, found) => {
   for (const line of found.slice(0, SHOWN)) defect(report, where, line);
@@ -42,8 +44,10 @@ async function checkVersion(report, s, home) {
 async function checkImport(report, s, home) {
   const r = await runEngine(s.engine, ['--headless', '--path', s.root, '--import'], { home, timeoutMs: s.timeoutSeconds * 1000 });
   if (stopped(report, 'import', r, s.timeoutSeconds)) return false;
-  const found = errorLines(r.output, PATTERNS.errorLine, s.allowed);
-  listErrors(report, 'import', found);
+  let earlier = [];
+  try { earlier = silentFailures(s.root, r.output); } catch (e) { unmeasured(report, 'import', `imports that failed in an earlier run were not looked for: ${e.code ?? e.message}`); }
+  const said = [r.output, ...earlier].join('\n');
+  listErrors(report, 'import', errorLines(said, PATTERNS.errorLine, s.allowed));
   if (r.signal || r.code !== 0) unmeasured(report, 'import', `the import did not finish (${r.signal ?? `exit ${r.code}`})`);
   return !r.signal && r.code === 0;
 }
@@ -85,9 +89,43 @@ async function checkTests(report, s, home) {
   }
 }
 
-/** Runs the steps in order and lists the files of the project the engine changed. */
+/** What the run did to the files of the project: every one is named, and one that is gone or empty is a fault. */
+function reportFiles(report, { changed, created, removed, emptied }) {
+  // The engine drops its own import files; anything else that is gone or empty was somebody's work.
+  const own = (f) => !/\.(import|uid)$/.test(f);
+  const lost = [['deleted', removed.filter(own)], ['emptied', emptied.filter(own)]].filter(([, files]) => files.length);
+  const noted = [['changed', changed], ['created', created], ['removed', removed.filter((f) => !own(f))], ['emptied', emptied.filter((f) => !own(f))]].filter(([, files]) => files.length);
+  const names = namesOf([...lost, ...noted]);
+  for (const [word, files] of lost) {
+    // A file left with nothing in it is as lost as a deleted one.
+    for (const said of files.length > SHOWN ? [names(files)] : files) defect(report, 'files', `${word} by this run: ${said}`);
+  }
+  for (const [word, files] of noted) note(report, `${word} by this run: ${names(files)}`);
+}
+
+/** The saved games of the person: a game that writes to a full path reaches them, whatever home the engine was given. */
+function reportSaves(report, { folder, why }, before) {
+  const after = why ? { why } : look(folder);
+  if (before.why ?? after.why) return void unmeasured(report, 'saved games', `they were not compared: ${before.why ?? after.why}`);
+  const groups = differences(before.files, after.files);
+  const names = namesOf(groups);
+  for (const [word, files] of groups) {
+    defect(report, 'saved games', `${word} while the check ran: ${names(files)}, in ${folder}. The game may write there by its full path, or another program did: another copy of the game, a cloud folder that syncs, a backup`);
+  }
+  if (!groups.length) note(report, `saved games of this game on this computer: ${before.files.size ? `${before.files.size} files, with the names, sizes and times they had` : 'none'}, in ${folder}`);
+  return undefined;
+}
+
+/** The files of the project, or why they cannot be compared. */
+function filesOf(root) {
+  try { return { files: snapshot(path.resolve(root)) }; } catch (e) { return { why: e.code ?? e.message }; }
+}
+
+/** Runs the steps in order and says what the engine did to the files of the project and to the saved games. */
 export async function verifyRun(report, settings) {
-  const before = snapshot(settings.root);
+  const before = filesOf(settings.root);
+  const saves = savesFolder(settings.root);
+  const saved = saves.why ? { why: saves.why } : look(saves.folder);
   await withTempHome(async (home) => {
     if (!await checkVersion(report, settings, home)) return;
     if (!await checkImport(report, settings, home)) return;
@@ -95,15 +133,8 @@ export async function verifyRun(report, settings) {
     if (settings.tests) await checkTests(report, settings, home);
     else if (settings.runOnly) note(report, 'TESTS: not asked for. Nothing was tested.');
   });
-  const diff = changes(before, snapshot(path.resolve(settings.root)));
-  // The engine drops its own import files; anything else that is gone or empty was somebody's work.
-  const own = (f) => !/\.(import|uid)$/.test(f);
-  // A file left with nothing in it is as lost as a deleted one.
-  for (const [word, files] of [['deleted', diff.removed.filter(own)], ['emptied', diff.emptied.filter(own)]]) {
-    for (const file of files.slice(0, SHOWN)) defect(report, 'files', `${word} by this run: ${file}`);
-    if (files.length > SHOWN) defect(report, 'files', `${files.length - SHOWN} more files ${word} by this run`);
-  }
-  for (const [word, files] of Object.entries(diff)) {
-    if (files.length) note(report, `${word} by this run: ${files.slice(0, SHOWN).join(', ')}${files.length > SHOWN ? ` and ${files.length - SHOWN} more` : ''}`);
-  }
+  const after = before.why ? before : filesOf(settings.root);
+  if (after.why) unmeasured(report, 'files', `what this run changed was not compared: ${after.why}`);
+  else reportFiles(report, changes(before.files, after.files));
+  reportSaves(report, saves, saved);
 }
