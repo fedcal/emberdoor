@@ -39,6 +39,9 @@ export function createAsk({ repository, client }) {
       const got = isObject(data) || Array.isArray(data) ? pick(data) : null;
       if (!Array.isArray(got)) unknown('answer-shape');
       all = [...all, ...got];
+      // A list that moved between two pages shows one entry twice, and hides another: the count would still agree.
+      const ids = all.map((x) => x?.id).filter((id) => Number.isSafeInteger(id));
+      if (new Set(ids).size !== ids.length) unknown('facts-not-whole', { what });
       if (got.length < SIZE || until(all)) return all;
     }
     return unknown('facts-not-whole', { what });

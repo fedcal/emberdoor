@@ -4,6 +4,8 @@
  *   repos/repos#list-repository-activities            each push of a branch, with the time of the platform
  *   checks/runs#list-check-runs-for-a-git-reference   `filter=all` gives every attempt
  *   checks/suites#list-check-suites-for-a-git-reference
+ *   actions/workflow-runs#list-workflow-runs-for-a-repository, #get-a-workflow-run-attempt
+ *   actions/workflow-jobs#list-jobs-for-a-workflow-run          `filter=all` gives the jobs of every attempt
  *   commits/statuses#list-commit-statuses-for-a-reference   the newest first
  *   commits/commits#list-commits, #compare-two-commits
  *   repos/contents#get-repository-content             a folder is a list, a file has its content in base64
@@ -58,6 +60,23 @@ export const merged = (d) => {
 };
 
 const NAMES = ['one', 'two', 'three', 'merge', ...Array.from({ length: 9 }, (_, i) => `a${i + 1}`)];
+const RED = ['failure', 'timed_out', 'startup_failure'];
+/**
+ * The runs of GitHub Actions behind the suites and checks of a commit, as its own API shows them: one for each suite of Actions,
+ * with the id of the suite. A check with `attempt` is a job of that attempt, else of the first. `d.workflows` replaces them.
+ */
+function workflowsOf(d, commit) {
+  const checks = d.runs[commit] ?? [];
+  return (d.suites[commit] ?? []).filter((s) => s.app.slug === 'github-actions').map((s) => {
+    const mine = checks.filter((c) => c.check_suite.id === s.id && c.app.slug === 'github-actions');
+    const jobs = mine.map((c) => ({ id: 5000 + c.id, run_id: s.id, run_attempt: c.attempt ?? 1, status: c.status, conclusion: c.conclusion, completed_at: c.completed_at, check_run_url: `https://api.github.com${REPO}/check-runs/${c.id}` }));
+    const attempts = Math.max(1, ...jobs.map((j) => j.run_attempt));
+    const run = { id: s.id, check_suite_id: s.id, run_attempt: attempts, head_sha: sha(commit), status: s.status, conclusion: s.status === 'completed' ? s.conclusion : null, created_at: s.created_at, updated_at: s.updated_at };
+    const earlier = (n) => ({ ...run, run_attempt: n, status: 'completed', conclusion: jobs.some((j) => j.run_attempt === n && RED.includes(j.conclusion)) ? 'failure' : 'success' });
+    return { run, jobs, earlier };
+  });
+}
+
 const nameOf = (value) => NAMES.find((n) => sha(n) === value) ?? value;
 const blob = (text) => createHash('sha1').update(`blob ${Buffer.byteLength(text)}\0`).update(text).digest('hex');
 /** Base64 with a line end after each 60 characters, as the platform sends it. */
@@ -92,6 +111,13 @@ export function routes(d, over = () => null) {
     if (kind === 'activity') return give((d.activity[q.ref.replace('refs/heads/', '')] ?? []).slice(0, Number(q.per_page)));
     if (kind === 'commits' && rest === 'check-runs') { const all = d.runs[nameOf(id)] ?? []; return give({ total_count: all.length, check_runs: page(q.filter === 'all' ? all : []) }); }
     if (kind === 'commits' && rest === 'check-suites') { const all = d.suites[nameOf(id)] ?? []; return give({ total_count: all.length, check_suites: page(all) }); }
+    if (kind === 'actions') {
+      const [, run, what, n] = /^(\d+)\/(jobs|attempts)(?:\/(\d+))?$/.exec(rest) ?? [];
+      if (!run) { const all = workflowsOf(d, nameOf(q.head_sha)).map((w) => w.run); return give({ total_count: all.length, workflow_runs: page(all) }); }
+      const found = Object.keys(d.suites).flatMap((c) => workflowsOf(d, c)).find((w) => w.run.id === Number(run));
+      if (!found) return undefined;
+      return give(what === 'jobs' ? { total_count: found.jobs.length, jobs: page(found.jobs) } : found.earlier(Number(n)));
+    }
     if (kind === 'commits' && rest === 'statuses') return give(page(d.statuses[nameOf(id)] ?? []));
     if (kind === 'commits' && !id) return give(page(d.commits[nameOf(q.sha)]?.[q.path] ?? []));
     if (kind === 'contents') return give(contents(d, path.slice('/contents/'.length), q.ref));

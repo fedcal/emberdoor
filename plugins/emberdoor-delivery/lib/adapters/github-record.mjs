@@ -19,7 +19,7 @@
  */
 import { isReleaseId } from '../ids.mjs';
 import { loadPlatforms } from '../data.mjs';
-import { changeOf, deploymentOf, isCommit, isObject, isTime, issueOf, itemHistory, releaseOf } from './github-facts.mjs';
+import { changeOf, deploymentOf, isCommit, isId, isObject, isTime, issueOf, itemHistory, releaseOf } from './github-facts.mjs';
 import { checksOf, commitBefore, deploymentSteps, headsOf, mentionsIn } from './github-history.mjs';
 import { readAnalysis } from './github-analysis.mjs';
 import { Unknown, createAsk, unknown } from './github-ask.mjs';
@@ -30,7 +30,7 @@ export { createGhSend as createSend } from './github-cli.mjs';
 export const READ_ONLY = true;
 
 const PAGE = 100;
-const MOST = Object.freeze({ changes: 20, heads: 25, deployments: 10 });
+const MOST = Object.freeze({ changes: 20, heads: 25, deployments: 10, workflows: 30, attempts: 10 });
 const NOT_FOUND = Object.freeze({ status: 'not-found' });
 const shape = () => unknown('answer-shape');
 const same = (a, b) => typeof a === 'string' && a.toLowerCase() === b.toLowerCase();
@@ -53,16 +53,34 @@ export function create({ tenant, client, kernel, now = null }) {
     return list.length === total ? list : unknown('facts-not-whole', { what });
   }
 
+  /** Each run of a workflow on the commit, with the jobs of every attempt and the conclusion of each earlier one. */
+  async function workflowsOn(commit) {
+    const what = `runs of the pipelines on ${commit}`;
+    const found = await counted(`/actions/runs?head_sha=${commit}`, 'workflow_runs', what);
+    if (found.length > MOST.workflows) unknown('facts-not-whole', { what });
+    const workflows = [];
+    for (const run of found) {
+      if (!isId(run?.id) || !isId(run.run_attempt) || run.head_sha !== commit) shape();
+      if (run.run_attempt > MOST.attempts) unknown('facts-not-whole', { what: `attempts of run ${run.id}` });
+      const jobs = await counted(`/actions/runs/${run.id}/jobs?filter=all`, 'jobs', `jobs of run ${run.id}`);
+      const earlier = [];
+      for (let n = 1; n < run.run_attempt; n += 1) earlier.push(await ask.one('task.read', `/actions/runs/${run.id}/attempts/${n}`));
+      workflows.push({ run, jobs, earlier });
+    }
+    return workflows;
+  }
+
   const checked = new Map();
   /** What the platform says of one commit, and the candidate that it makes. */
   function commitClosely(commit) {
     if (!checked.has(commit)) checked.set(commit, (async () => {
       const at = `/commits/${commit}`;
-      // The pipelines first: one that says it has ended then has all its jobs in the list that is read after it.
+      // The pipelines first: one that says it has ended then has all its jobs in the lists that are read after it.
       const suites = await counted(`${at}/check-suites`, 'check_suites', `checks on ${commit}`);
+      const workflows = await workflowsOn(commit);
       const runs = await counted(`${at}/check-runs?filter=all`, 'check_runs', `checks on ${commit}`);
       const statuses = await ask.list('task.read', `${at}/statuses`, `statuses on ${commit}`);
-      const { tests, receipt } = checksOf({ runs, suites, statuses }, commit) ?? shape();
+      const { tests, receipt } = checksOf({ runs, suites, workflows, statuses }, commit) ?? shape();
       if (!receipt) return { tests, candidates: [] };
       const tree = (await ask.one('task.read', `/git/commits/${commit}`))?.tree?.sha;
       return { tests, candidates: [{ commit, tree: isCommit(tree) ? tree : shape(), digests: [], at: receipt.at, ref: `commit/${commit}`, receipt }] };

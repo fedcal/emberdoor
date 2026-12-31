@@ -3,7 +3,7 @@ title: emberdoor-delivery
 description: "Incubating. Checks the delivery your own platforms run: what is configured, what is missing, what your platform does not enforce and what costs money."
 sidebar:
   order: 6.5
-last_reviewed: "2026-12-24"
+last_reviewed: "2026-12-31"
 ---
 
 `emberdoor-delivery` answers one question in one place: is a person really asked before production? It is for a team whose tracker,
@@ -91,7 +91,7 @@ An item is linked to a change by GitHub's closing keywords in the change's descr
 `emberdoor delivery reconcile --task 142` reads the history of an issue and writes what it proves into [the record](#the-record). It asks like `read`: GET only, through your own `gh`,
 or with the token in the variable that the delivery file names. When that variable is set, `gh` is not used. The token that [Check a delivery](/en/how-to/check-a-delivery/) describes, with **Metadata** and **Actions**, is not enough here, and GitHub's list of permissions for
 a fine-grained personal token names none for checks. So leave the variable empty and use `gh`, or use the token of a workflow
-with `contents: write` for the record and `checks`, `statuses`, `issues`, `pull-requests` and `deployments` on `read`.
+with `contents: write` for the record and `actions`, `checks`, `statuses`, `issues`, `pull-requests` and `deployments` on `read`.
 
 | State | When it is reached |
 |---|---|
@@ -103,36 +103,35 @@ with `contents: write` for the record and `checks`, `statuses`, `issues`, `pull-
 | `cut` | a release was published. It stops here |
 
 **A green check does not say how many tests ran,** and a run in which none ran is green as well. So the task waits until your pipeline says the count, with a status on the commit that
-it tested. The context is `emberdoor/tests/` and the kind of test, one for each kind that the delivery file names, plus `unit`, and `end-to-end` unless it is skipped there:
+it tested. [Get delivery records from GitHub](/en/how-to/check-a-delivery/#get-delivery-records-from-github) sets this up in four steps.
 
-```yaml
-permissions:
-  statuses: write
-steps:
-  - env:
-      GH_TOKEN: ${{ github.token }}
-      COMMIT: ${{ github.event.pull_request.head.sha || github.sha }}
-      COUNTS: ${{ steps.unit.outputs.counts }} # for example: ran 120, failed 0, skipped 0
-    run: gh api "repos/$GITHUB_REPOSITORY/statuses/$COMMIT" -f state=success -f context=emberdoor/tests/unit -f description="$COUNTS"
-```
-
-Here the step `unit` read the three numbers from the report of your test runner. Written by hand they prove nothing. One test skipped or none run is not a pass.
-
-**The counts are what somebody said.** Whoever can write a status on the repository can state any count, and Emberdoor does not look at who posted it. A kind of test cannot begin with `check-` or `status-`.
+**The counts are what somebody said.** Whoever can write a status on the repository can state any count, and Emberdoor does not look at who posted it. A kind of test cannot begin with `check-`, `pipeline-` or `status-`.
+A status under `emberdoor/tests/` whose kind is not a valid name, such as `e2e_ui`, keeps the task back.
 
 **Not known from GitHub, and never guessed:** which build runs in an environment, who approved a deployment and when, a change that was linked to the issue by hand, and whether the target branch
 moved on after the checks. For the last one, turn on *Require branches to be up to date before merging*. A task with more than 25 pushes, or a list that is longer than one run reads, is
 exit code 2. One run makes at most 100 calls, so name one task at a time in a project with many.
 
-A check that failed is made up for by a later pass of the check with the same name, in the same pipeline. A check that you rename while it is red keeps the task back.
-A pipeline of GitHub Actions that ended without a job, with an error or waiting for an approval, keeps it back too. After you run a red pipeline again, the task waits until the whole pipeline has ended.
+**When the checks count as passed.** Every pipeline on the commit has ended, the last attempt of each run of GitHub Actions ended as success, neutral or skipped with no red job,
+no commit status is pending, and at least one job of GitHub Actions passed. Neutral and skipped do not block, because a job with a condition ends so; they are never the pass.
+A check of another app can keep the task back and is never the pass.
+
+- A red run is made up for only by a later attempt of the same run.
+- A red check of another app stays red for that commit: push a new commit.
+- A run that was cancelled gives no pass. When it is cancelled after the task was already `mergeable`, the record is not rewritten: `reconcile` shows the result as unproven and exits 1.
+- A pipeline that ended without a job, red, cancelled or waiting for an approval, keeps the task back, also one of another app.
+- After a branch is renamed, GitHub may no longer list its earlier pushes: the exit code is then 2.
 
 **What `mergeable` does not say:**
 
 - that GitHub lets the change be merged: a draft, or a change with conflicts, can reach it;
 - that the pipeline of another app has run: one that is queued and has shown no check is not waited for;
+- that a workflow which did not start at all, for example because of a filter on paths, would pass;
+- that a run which somebody deleted was green: a deleted run leaves nothing to read;
 - that somebody with the right to write opened the change. In a public repository of an organisation a member who can only read may open one from an existing branch, with `Closes #70` in it;
 - that the counts came before the merge: counts said after it give `mergeable` and `merged`, dated at the counts.
+
+**The yes to an analysis is what the file says.** The account in the approval file is not compared with who committed it, so whoever can write on the analysis branch can write the yes of another person.
 
 With `tasks.json`, a credential that may not read the contents of the repository looks the same as a task without an analysis. A yes is not judged when GitHub names no account for who wrote the analysis
 and more than one person is known, and a document larger than 64 KiB is not read: both are exit code 2.

@@ -3,7 +3,7 @@ title: Controllare una consegna
 description: Descrivere tracker, chat, pipeline e ambienti in un solo file, e leggere cosa manca, cosa la tua piattaforma non impone e cosa costa.
 sidebar:
   order: 6
-last_reviewed: "2026-12-24"
+last_reviewed: "2026-12-31"
 ---
 
 Usa questa pagina per sapere se la strada da un'attività alla produzione è descritta per intero, prima del primo rilascio o quando
@@ -113,6 +113,86 @@ pagina del fornitore. Il tracker e la chat sono facoltativi.
 
 Sono le automazioni delle piattaforme a spostare i ticket e a inviare gli avvisi; Emberdoor non fa né l'uno né l'altro. Le righe `automation:tracker` e `automation:chat` dicono come attivarle e
 quale permesso serve. Sono `configured`, `missing`, oppure `not-checkable` quando nessun programma ha potuto leggerle. Questa versione non ne legge alcuna, quindi controllale tu: il controllo le elenca alla fine.
+
+## Ottenere il registro delle consegne da GitHub
+
+`emberdoor delivery reconcile` scrive il registro di un'attività a partire da ciò che GitHub mostra. Un progetto si prepara in
+quattro passi, in quest'ordine. La prova è stata fatta solo contro un GitHub simulato.
+
+### Passo 1. Metti il file di consegna nel ramo predefinito
+
+Questo è un file piccolo con cui un'attività arriva a `mergeable`. Scrivici i tuoi nomi, il tuo repository e il numero del tuo account.
+
+```json title=".emberdoor/delivery.json"
+{
+  "schema": "tenant.v2",
+  "tenant": "orders",
+  "components": [{ "id": "api", "path": "backend", "stack": "maven" }],
+  "tracker": { "provider": "github", "project": "example/orders" },
+  "forge": { "provider": "github", "repository": "example/orders", "credentials": { "token": "FORGE_READ_TOKEN" } },
+  "oneEnvironment": true,
+  "environments": [
+    { "schema": "environment.v1", "id": "production", "role": "production", "order": 1, "approvers": [{ "provider": "github", "accountId": "1002" }] }
+  ]
+}
+```
+
+`oneEnvironment` dice che la produzione è l'unico ambiente. Se c'è un ramo in cui il lavoro viene unito prima di essere provato,
+indicalo invece in `branches.development`. Con un ambiente di sviluppo un'attività si ferma a `dev_queued`.
+
+### Passo 2. Fai dire alla pipeline quanti test sono stati eseguiti
+
+Un controllo verde non lo dice. Per ogni commit pubblica uno stato `emberdoor/tests/<tipo>` per `unit`, per `end-to-end` (a meno
+che `endToEnd.skip` dica perché no) e per ogni tipo che i componenti indicano in `results`. La descrizione è
+`ran N, failed 0, skipped 0`, con i numeri riportati dal tuo esecutore di test. Questa è la parte per `unit`:
+
+```yaml
+permissions:
+  contents: read # for actions/checkout in a private repository
+  statuses: write
+steps:
+  - uses: actions/checkout@<SHA> # <TAG>
+    with:
+      ref: ${{ github.event.pull_request.head.sha || github.sha }}
+  - id: unit
+    run: ./scripts/unit-tests.sh # yours: writes counts=ran N, failed N, skipped N to $GITHUB_OUTPUT
+  - if: ${{ !cancelled() }}
+    env:
+      GH_TOKEN: ${{ github.token }}
+      COMMIT: ${{ github.event.pull_request.head.sha || github.sha }}
+      COUNTS: ${{ steps.unit.outputs.counts }}
+    run: gh api "repos/$GITHUB_REPOSITORY/statuses/$COMMIT" -f state=success -f context=emberdoor/tests/unit -f description="$COUNTS"
+```
+
+Sostituisci `<SHA>` e `<TAG>` con il commit e la versione del rilascio di `actions/checkout` che usi.
+
+- Indicare un permesso porta tutti gli altri a nessuno: in un repository privato per il checkout serve `contents: read`
+  ([GitHub: permessi](https://docs.github.com/en/actions/writing-workflows/workflow-syntax-for-github-actions#permissions),
+  [actions/checkout](https://github.com/actions/checkout#recommended-permissions)).
+- `ref` scarica il commit della pull request. Senza, il job prova il commit che risulterebbe dall'unione e dichiara i
+  conteggi per un altro.
+- In una pull request da un fork il token può solo leggere: lo stato non viene pubblicato e l'attività aspetta.
+
+### Passo 3. Dai a `reconcile` il modo di leggere GitHub e di scrivere il registro
+
+Sul tuo computer esegui `gh auth login` con un account che può scrivere nel repository e lascia vuota `FORGE_READ_TOKEN`. Anche
+git deve poter fare push nel repository (`gh auth setup-git` usa lo stesso accesso).
+
+In un workflow imposta `GH_TOKEN: ${{ github.token }}`, fai il checkout con `fetch-depth: 0` e dai al job questi permessi e nessun altro:
+`contents: write`, e `actions`, `checks`, `statuses`, `issues`, `pull-requests` e `deployments` in `read`.
+
+### Passo 4. Esegui un'attività
+
+Assegna la issue. Apri una pull request da un ramo dello stesso repository, con `Closes #142` nella descrizione. Quando la
+pipeline è terminata:
+
+```bash
+emberdoor delivery reconcile --task 142
+emberdoor delivery status
+```
+
+Dopo un rilascio aggiungi `--release <tag>`. Un rilascio resta `cut`. Che cosa significa `mergeable` e che cosa non significa è
+nella [pagina del plugin](/it/plugins/delivery/#che-cosa-riceve-il-registro-da-github).
 
 ## Per un altro programma
 

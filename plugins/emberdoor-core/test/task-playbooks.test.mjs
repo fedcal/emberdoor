@@ -106,6 +106,16 @@ describe('the document', () => {
 
 /* ------------------------------------------------------------------ who works on the analysis */
 
+test('a very long line is read in no time: the text can come from anybody who writes on the branch', () => {
+  const lines = ANALYSIS_EN.split('\n');
+  const start = performance.now();
+  for (const unit of ['[', ' ', '[](']) {
+    for (const i of [0, 6]) readAnalysis(lines.map((line, at) => (at === i ? `${line}${unit.repeat(20_000)}x` : line)).join('\n'), { language: 'en' });
+  }
+  // The six readings take some milliseconds; before, more than ten seconds.
+  assert.ok(performance.now() - start < 3000);
+});
+
 describe('who works on the analysis', () => {
   test('is what interface 3.3 says for each depth', () => {
     const line = interfaces.split('\n').join(' ').match(/`full` and `deep`: (.*?)\. `short`: the same without the (.*?);/);

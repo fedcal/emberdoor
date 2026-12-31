@@ -612,7 +612,7 @@ Provided by the plugin [`emberdoor-delivery`](/en/plugins/delivery/), which is i
 starts it only when the plugin is installed and enabled; otherwise it says so and exits `2`. The page
 [Check a delivery](/en/how-to/check-a-delivery/) shows how to use `check`, and
 [what GitHub shows now](/en/plugins/delivery/#what-github-shows-now) explains `read`. The other four work on the record; in this version
-`reconcile` answers `unsupported` with exit `2` on a real project, because no platform can be read into the record yet.
+`reconcile` reads GitHub only, with GET; [the page](/en/plugins/delivery/#what-the-record-gets-from-github) says which states it reaches. For another platform it answers with exit `2`.
 
 ## `emberdoor packs`
 

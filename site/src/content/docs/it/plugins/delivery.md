@@ -3,7 +3,7 @@ title: emberdoor-delivery
 description: "In incubazione. Controlla la consegna che le tue piattaforme eseguono: cosa è configurato, cosa manca, cosa la tua piattaforma non impone e cosa costa."
 sidebar:
   order: 6.5
-last_reviewed: "2026-12-24"
+last_reviewed: "2026-12-31"
 ---
 
 `emberdoor-delivery` risponde in un solo posto a una domanda: prima della produzione viene davvero chiesto a una persona? È per un gruppo che
@@ -91,7 +91,7 @@ Un ticket è collegato a una modifica dalle parole chiave di GitHub nella descri
 `emberdoor delivery reconcile --task 142` legge la storia di una issue e scrive nel [registro](#il-registro) ciò che essa dimostra. Chiede come `read`: solo GET, dal tuo `gh` oppure con
 il token nella variabile che il file della consegna indica. Se quella variabile è impostata, `gh` non viene usato. Il token descritto in [Controllare una consegna](/it/how-to/check-a-delivery/), con **Metadata** e **Actions**, qui non basta, e l'elenco dei permessi
 di GitHub per i token personali fine-grained non ne nomina uno per i controlli. Quindi lascia vuota la variabile e usa `gh`, o usa il token di un workflow con
-`contents: write` per il registro e `checks`, `statuses`, `issues`, `pull-requests` e `deployments` in `read`.
+`contents: write` per il registro e `actions`, `checks`, `statuses`, `issues`, `pull-requests` e `deployments` in `read`.
 
 | Stato | Quando si raggiunge |
 |---|---|
@@ -103,36 +103,35 @@ di GitHub per i token personali fine-grained non ne nomina uno per i controlli. 
 | `cut` | un rilascio è stato pubblicato. Si ferma qui |
 
 **Un controllo verde non dice quanti test sono stati eseguiti,** ed è verde anche quando non ne è partito nessuno. Perciò l'attività aspetta che la tua pipeline dica il conteggio, con uno
-stato sul commit che ha provato. Il contesto è `emberdoor/tests/` più il tipo di test, uno per ogni tipo che il file della consegna nomina, più `unit`, e `end-to-end` se lì non è saltato:
+stato sul commit che ha provato. [Ottenere il registro delle consegne da GitHub](/it/how-to/check-a-delivery/#ottenere-il-registro-delle-consegne-da-github) lo prepara in quattro passi.
 
-```yaml
-permissions:
-  statuses: write
-steps:
-  - env:
-      GH_TOKEN: ${{ github.token }}
-      COMMIT: ${{ github.event.pull_request.head.sha || github.sha }}
-      COUNTS: ${{ steps.unit.outputs.counts }} # per esempio: ran 120, failed 0, skipped 0
-    run: gh api "repos/$GITHUB_REPOSITORY/statuses/$COMMIT" -f state=success -f context=emberdoor/tests/unit -f description="$COUNTS"
-```
-
-Qui il passo `unit` ha letto i tre numeri dal rapporto del programma che esegue i test. Scritti a mano non dimostrano nulla. Un test saltato o nessun test eseguito non valgono come superati.
-
-**I conteggi sono quello che qualcuno ha detto.** Chiunque possa scrivere uno stato sul repository può dichiarare qualsiasi conteggio, ed Emberdoor non guarda chi l'ha scritto. Un tipo di test non può cominciare con `check-` o `status-`.
+**I conteggi sono quello che qualcuno ha detto.** Chiunque possa scrivere uno stato sul repository può dichiarare qualsiasi conteggio, ed Emberdoor non guarda chi l'ha scritto. Un tipo di test non può cominciare con `check-`, `pipeline-` o `status-`.
+Uno stato sotto `emberdoor/tests/` con un tipo che non è un nome valido, come `e2e_ui`, trattiene l'attività.
 
 **Non noti da GitHub, e mai indovinati:** quale build gira in un ambiente, chi ha approvato un deployment e quando, una modifica collegata a mano alla issue, e se il branch di destinazione è
 andato avanti dopo i controlli. Per quest'ultimo attiva *Require branches to be up to date before merging*. Un'attività con più di 25 push, o un elenco più lungo di quanto una esecuzione
 legge, dà codice di uscita 2. Una esecuzione fa al massimo 100 chiamate, quindi in un progetto con molte attività indicane una alla volta.
 
-Un controllo fallito è recuperato da un successivo esito positivo del controllo con lo stesso nome, nella stessa pipeline. Un controllo che rinomini mentre è rosso trattiene l'attività.
-Anche una pipeline di GitHub Actions finita senza alcun job, per un errore o in attesa di un'approvazione, la trattiene. Se rilanci una pipeline rossa, l'attività aspetta che tutta la pipeline sia finita.
+**Quando i controlli valgono come superati.** Tutte le pipeline sul commit sono finite, l'ultimo tentativo di ogni esecuzione di GitHub Actions è finito con success, neutral o skipped e senza job rossi,
+nessuno stato del commit è in attesa e almeno un job di GitHub Actions è passato. Neutral e skipped non bloccano, perché un job con una condizione finisce così; non valgono mai come superati.
+Un controllo di un'altra app può trattenere l'attività e non vale mai come superato.
+
+- Un'esecuzione rossa è recuperata solo da un tentativo successivo della stessa esecuzione.
+- Un controllo rosso di un'altra app resta rosso per quel commit: fai push di un nuovo commit.
+- Un'esecuzione annullata non vale come superata. Se viene annullata quando l'attività era già `mergeable`, il registro non viene riscritto: `reconcile` mostra l'esito come non provato ed esce con 1.
+- Una pipeline finita senza alcun job, rossa, annullata o in attesa di un'approvazione, trattiene l'attività, anche se è di un'altra app.
+- Dopo che un branch è stato rinominato, GitHub può non elencare più i push precedenti: il codice di uscita è allora 2.
 
 **Che cosa `mergeable` non dice:**
 
 - che GitHub permetta di unire la modifica: una bozza, o una modifica con conflitti, può raggiungerlo;
 - che la pipeline di un'altra app sia stata eseguita: una in coda che non ha ancora mostrato controlli non viene aspettata;
+- che un workflow che non è partito affatto, per esempio per un filtro sui percorsi, passerebbe;
+- che un'esecuzione che qualcuno ha cancellato fosse verde: di un'esecuzione eliminata non resta nulla da leggere;
 - che la modifica l'abbia aperta qualcuno con il diritto di scrivere. In un repository pubblico di un'organizzazione un membro che può solo leggere può aprirne una da un branch esistente, con `Closes #70`;
 - che i conteggi siano arrivati prima dell'unione: se arrivano dopo danno `mergeable` e `merged`, con la data dei conteggi.
+
+**Il sì a un'analisi è quello che dice il file.** L'account nel file di approvazione non viene confrontato con chi l'ha committato: chi può scrivere sul branch dell'analisi può scrivere il sì di un'altra persona.
 
 Con `tasks.json`, una credenziale che non può leggere il contenuto del repository appare come un'attività senza analisi. Un sì non viene giudicato quando GitHub non indica alcun account per chi ha scritto l'analisi
 e le persone note sono più di una, e un documento più grande di 64 KiB non viene letto: in entrambi i casi il codice di uscita è 2.

@@ -1,7 +1,7 @@
 // What GitHub shows of a task and a release as facts for the record, read only: from its answers to a recorded step.
 // The answers have the shape of its documentation: fixtures/github-history.mjs names each page.
+import { readFileSync } from 'node:fs';
 import { test, describe, after } from 'node:test';
-import { createHash } from 'node:crypto';
 import assert from 'node:assert/strict';
 
 import { reconcile } from '../lib/reconcile.mjs';
@@ -52,6 +52,24 @@ async function told(edit, more = {}) {
   const r = await x.ask();
   return { ...x, r, s: r.subjects[0] };
 }
+
+describe('the delivery file of the how-to', () => {
+  const written = (language) => {
+    const page = readFileSync(new URL(`../../../site/src/content/docs/${language}/how-to/check-a-delivery.md`, import.meta.url), 'utf8');
+    const section = page.slice(page.search(/^## (Get delivery records|Ottenere il registro)/m));
+    return JSON.parse(/```json title="\.emberdoor\/delivery\.json"\n([\s\S]*?)\n```/.exec(section)[1]);
+  };
+  test('is the same in both languages, and a task reaches ready to merge and then merged with exactly that file', async () => {
+    const delivery = written('en');
+    assert.deepEqual(written('it'), delivery);
+    const x = await project({ delivery, edit: (d) => { d.pulls[318].base.ref = 'main'; } });
+    const r = await x.ask();
+    assert.deepEqual([r.exitCode, steps(r)], [0, TO_MERGEABLE], JSON.stringify(r));
+    merged(x.data);
+    const after = await x.ask();
+    assert.deepEqual([after.exitCode, steps(after)], [0, ['merged']], JSON.stringify(after));
+  });
+});
 
 describe('a task', () => {
   test('goes from its issue to ready to merge, and to merged, and each run gives the same steps again', async () => {
@@ -141,7 +159,7 @@ describe('what a green check says, and what it does not', () => {
   test('a red check sends it back; run again and green, it goes on, and the red one stays in the history', async () => {
     const x = await project({ edit: (d) => { d.runs.two[0] = run(3, 'lint', 'failure', 45, 50); } });
     assert.deepEqual((await x.ask()).subjects[0].state, 'in_development');
-    x.data.runs.two.unshift(run(4, 'lint', 'success', 55, 60));
+    x.data.runs.two.unshift(run(4, 'lint', 'success', 55, 60, { attempt: 2 }));
     const r = await x.ask();
     assert.deepEqual([r.exitCode, r.subjects[0].state], [0, 'mergeable'], JSON.stringify(r));
     assert.deepEqual((await x.ask()).exitCode, 0);
@@ -171,7 +189,7 @@ describe('what is not shown whole is not known: exit 2, and nothing is added', (
 
   test('the events of the issue, the checks, the statuses', async () => {
     await unknown((d) => { d.timelines[70].push(...long(600, () => ({ event: 'subscribed', created_at: at(6) }))); }, /more events of item 70/);
-    await unknown((d) => { d.runs.two = long(400, (i) => run(i + 1, `job ${i}`, 'success', 41, 45)); }, /more checks/);
+    await unknown((d) => { d.runs.two = long(400, (i) => run(i + 1, `job ${i}`, 'success', 41, 45)); }, /more jobs of run 900/);
     await unknown((d) => { d.statuses.two.push(...long(400, (i) => status(100 + i, `s/${i}`, null, 44))); }, /more statuses/);
   });
   test('the pushes: too many of them, or not up to the commit that the change has', async () => {
@@ -187,7 +205,7 @@ describe('what is not shown whole is not known: exit 2, and nothing is added', (
   });
   test('an entry between two pushes is not listed', () => unknown((d) => { d.activity['feature/70'][0].before = sha('other'); }, /pushes of change 318/));
   test('one call that is refused', async () => {
-    for (const part of ['/timeline', '/pulls/318', '/activity', '/check-runs', '/check-suites', '/statuses', '/git/commits/']) {
+    for (const part of ['/timeline', '/pulls/318', '/activity', '/check-runs', '/check-suites', '/actions/runs', '/statuses', '/git/commits/']) {
       await unknown(undefined, /403/, { over: (url) => (url.includes(part) ? { status: 403, json: {} } : null) });
     }
   });
@@ -207,7 +225,7 @@ describe('what is not shown whole is not known: exit 2, and nothing is added', (
 });
 
 describe('a pipeline that did not finish its work gives no receipt', () => {
-  const unstarted = (conclusion) => (d) => { d.suites.two.push(suite(901, 42, { conclusion, latest_check_runs_count: 0 })); };
+  const unstarted = (conclusion) => (d) => { d.suites.two.push(suite(901, 42, { conclusion, status: conclusion === null ? 'queued' : 'completed', latest_check_runs_count: 0 })); };
   test('one that ended without a job, on an error or waiting for an approval, holds it', async () => {
     for (const conclusion of ['startup_failure', 'action_required', 'failure', 'cancelled', null]) {
       const { s, r } = await told(unstarted(conclusion));
@@ -222,14 +240,15 @@ describe('a pipeline that did not finish its work gives no receipt', () => {
   const again = (...more) => (d) => {
     d.runs.two = [...more, run(3, 'scan', 'skipped', 45, 45), run(2, 'build', 'failure', 41, 45)];
   };
+  const built = run(4, 'build', 'success', 46, 48, { attempt: 2 });
   test('run again after a failure, it waits until the pipeline says that it is done', async () => {
-    const { s, r } = await told((d) => { again(run(4, 'build', 'success', 46, 48))(d); d.suites.two[0].status = 'in_progress'; });
+    const { s, r } = await told((d) => { again(built)(d); d.suites.two[0].status = 'in_progress'; });
     assert.notEqual(s.state, 'mergeable', JSON.stringify(r));
   });
-  test('and then it is ready, or goes back, by the last attempt of each job', async () => {
-    const good = await told(again(run(5, 'scan', 'success', 53, 60), run(4, 'build', 'success', 46, 48)));
+  test('and then it is ready, or goes back, by the last attempt', async () => {
+    const good = await told(again(run(5, 'scan', 'success', 53, 60, { attempt: 2 }), built));
     assert.deepEqual([good.s.state, good.s.added.at(-1).at], ['mergeable', at(60)], JSON.stringify(good.r));
-    const bad = await told(again(run(5, 'scan', 'failure', 53, 60), run(4, 'build', 'success', 46, 48)));
+    const bad = await told((d) => { again(run(5, 'scan', 'failure', 53, 60, { attempt: 2 }), built)(d); d.suites.two[0].conclusion = 'failure'; });
     assert.equal(bad.s.state, 'in_development', JSON.stringify(bad.r));
   });
   test('two jobs with one name side by side are not a run made again', async () => {
@@ -239,11 +258,15 @@ describe('a pipeline that did not finish its work gives no receipt', () => {
     });
     assert.equal(s.state, 'in_verification', JSON.stringify(r));
   });
-  test('a green run that is made again keeps the time at which it was ready', async () => {
+  test('a run made again holds the record until it has ended, and then keeps the time at which it was ready', async () => {
     const x = await project();
     await x.ask();
-    x.data.runs.two.unshift(run(20, 'lint', null, 70, null));
+    x.data.runs.two.unshift(run(20, 'lint', null, 70, null, { attempt: 2 }));
     x.data.suites.two[0].status = 'in_progress';
+    const during = await x.ask();
+    assert.deepEqual([during.exitCode, steps(during)], [1, []], JSON.stringify(during));
+    x.data.runs.two[0] = run(20, 'lint', 'success', 70, 75, { attempt: 2 });
+    x.data.suites.two[0].status = 'completed';
     const r = await x.ask();
     assert.deepEqual([r.exitCode, r.subjects[0].state, steps(r)], [0, 'mergeable', []], JSON.stringify(r));
   });
@@ -267,12 +290,12 @@ describe('a pipeline that did not finish its work gives no receipt', () => {
 
 describe('a job that is listed again without having run again', () => {
   // GitHub lists the jobs that were not run again once more: a new id, the same times.
-  const copy = (id, from) => ({ ...from, id });
+  const copy = (id, from) => ({ ...from, id, attempt: (from.attempt ?? 1) + 1 });
   test('after ready to merge, one job run again keeps the record as it is', async () => {
     const x = await project();
     await x.ask();
     const [lint, build] = x.data.runs.two;
-    x.data.runs.two.unshift(run(20, build.name, 'success', 70, 75), copy(21, lint));
+    x.data.runs.two.unshift(run(20, build.name, 'success', 70, 75, { attempt: 2 }), copy(21, lint));
     for (let i = 0; i < 2; i += 1) {
       const r = await x.ask();
       assert.deepEqual([r.exitCode, r.subjects[0].state, steps(r)], [0, 'mergeable', []], JSON.stringify(r));
@@ -282,32 +305,124 @@ describe('a job that is listed again without having run again', () => {
     const x = await project();
     await x.ask();
     const [lint, build] = x.data.runs.two;
-    x.data.runs.two.unshift(run(20, lint.name, 'failure', 70, 75), copy(21, build));
+    x.data.runs.two.unshift(run(20, lint.name, 'failure', 70, 75, { attempt: 2 }), copy(21, build));
+    x.data.suites.two[0].conclusion = 'failure';
     const r = await x.ask();
-    assert.deepEqual([r.exitCode, r.subjects[0].state, r.subjects[0].problems.map((p) => p.ref)], [1, 'in_development', ['check/20']], JSON.stringify(r));
+    assert.deepEqual([r.exitCode, r.subjects[0].state, r.subjects[0].problems.map((p) => p.ref)], [1, 'in_development', ['run/900/2']], JSON.stringify(r));
+  });
+  test('a run that was cancelled when it was made again does not stay ready', async () => {
+    const x = await project();
+    await x.ask();
+    const [lint, build] = x.data.runs.two;
+    x.data.runs.two.unshift(run(20, lint.name, 'cancelled', 70, 75, { attempt: 2 }), copy(21, build));
+    x.data.suites.two[0].conclusion = 'cancelled';
+    const r = await x.ask();
+    // The record is not rewritten, and the run cannot be taken for passed: a person sees why.
+    assert.deepEqual([r.exitCode, steps(r)], [1, []], JSON.stringify(r));
+    // Somebody who reads the platform for the first time does not get the receipt at all.
+    const { s } = await told((d) => { d.runs.two = [...x.data.runs.two]; d.suites.two[0].conclusion = 'cancelled'; });
+    assert.notEqual(s.state, 'mergeable');
   });
   test('two red jobs run again one after the other are both made up for', async () => {
-    const build = run(4, 'build', 'success', 55, 60);
-    const lintRed = run(3, 'lint', 'failure', 45, 50);
+    const red = [run(3, 'lint', 'failure', 45, 50), run(2, 'build', 'failure', 41, 45)];
+    const build = run(4, 'build', 'success', 55, 60, { attempt: 2 });
     const { s, r } = await told((d) => {
-      d.runs.two = [copy(7, build), run(6, 'lint', 'success', 65, 70), copy(5, lintRed), build, lintRed, run(2, 'build', 'failure', 41, 45)];
+      d.runs.two = [run(6, 'lint', 'success', 65, 70, { attempt: 3 }), { ...copy(7, build), attempt: 3 }, build, copy(5, red[0]), ...red];
     });
     assert.equal(s.state, 'mergeable', JSON.stringify(r));
+  });
+});
+
+describe('a pipeline that ended red, or is between two jobs, gives no receipt whatever its jobs look like', () => {
+  const not = async (edit) => {
+    const x = await project({ edit });
+    const r = await x.ask();
+    assert.notEqual(r.subjects[0].state, 'mergeable', JSON.stringify(r));
+  };
+  const two = (first, second) => (d) => { d.runs.two = [run(3, 'test', second, 46, 50), run(2, 'test', first, 41, 45)]; };
+  const ended = (conclusion, edit = () => {}) => (d) => { edit(d); d.suites.two[0].conclusion = conclusion; };
+
+  test('every job green and the run red, cancelled, never started or waiting', async () => {
+    for (const conclusion of ['failure', 'cancelled', 'startup_failure', 'action_required', 'stale', null]) await not(ended(conclusion));
+  });
+  test('a red job and a later green one with its name, in one attempt', async () => {
+    await not(ended('failure', two('failure', 'success')));
+    await not(ended('failure', two('cancelled', 'success')));
+    // Also where the run says that it went well, as with a job that may fail.
+    await not(two('failure', 'success'));
+  });
+  test('two red jobs that look the same, one of them run again', () => not(ended('failure', (d) => {
+    d.runs.two = [run(4, 'test', 'success', 55, 60, { attempt: 2 }), run(5, 'test', 'failure', 41, 45, { attempt: 2 }), run(3, 'test', 'failure', 41, 45), run(2, 'test', 'failure', 41, 45)];
+  })));
+  test('two jobs with one name one after the other, and the pipeline still runs', () => not((d) => {
+    two('success', 'success')(d);
+    d.suites.two[0].status = 'in_progress';
+  }));
+  test('a pipeline of another app that ended red and shows no check', () => not((d) => { d.suites.two.push(suite(902, 41, { conclusion: 'failure', app: { id: 7, slug: 'some-app' } })); }));
+  test('a check of another app that is red or running, beside green jobs', async () => {
+    const other = { check_suite: { id: 902 }, app: { id: 7, slug: 'some-app' } };
+    const app = (conclusion, to) => (d) => {
+      d.runs.two.push(run(9, 'scan', conclusion, 42, to, other));
+      d.suites.two.push(suite(902, 41, { app: other.app, status: to === null ? 'in_progress' : 'completed', conclusion: to === null ? null : conclusion }));
+    };
+    await not(app('failure', 45));
+    await not(app(null, null));
+  });
+  test('a count under a name that is no kind of test, with a failure or without one', async () => {
+    for (const name of ['e2e_ui', 'check-x', 'status-x', 'pipeline-900', 'Unit Tests']) {
+      for (const text of ['ran 9, failed 3, skipped 0', 'ran 9, failed 0, skipped 0']) {
+        await not((d) => { d.statuses.two.push(status(30, `emberdoor/tests/${name}`, text, 53)); });
+      }
+    }
+  });
+  test('a check that is no job of a pipeline is not the pipeline', async () => {
+    const other = { check_suite: { id: 902 }, app: { id: 7, slug: 'some-app' } };
+    await not((d) => {
+      d.suites.two = [suite(902, 41, { app: other.app })];
+      d.runs.two = [run(9, 'licence', 'success', 42, 45, other)];
+    });
+    // Nor where GitHub shows the checks of Actions and no run of it.
+    const x = await project({ over: (url) => (url.includes(`/actions/runs?head_sha=${sha('two')}`) ? { status: 200, json: { total_count: 0, workflow_runs: [] } } : null) });
+    const r = await x.ask();
+    assert.notEqual(r.subjects[0].state, 'mergeable', JSON.stringify(r));
+  });
+  test('a status of another service that is still pending', () => not((d) => { d.statuses.two.unshift(status(30, 'ci/other', null, 60, 'pending')); }));
+  test('merged with a pipeline that is red or still runs, or with no pipeline on the commit that was merged', async () => {
+    await not((d) => { merged(d); d.runs.two[0] = run(3, 'lint', 'failure', 45, 50); d.suites.two[0].conclusion = 'failure'; });
+    await not((d) => { merged(d); d.suites.two[0].status = 'in_progress'; });
+    await not((d) => { merged(d); d.suites.two = []; d.runs.two = []; });
+  });
+  test('green once, red when it was run again, and the counts come later', async () => {
+    const x = await project({ edit: (d) => {
+      const [lint, build] = d.runs.two;
+      d.runs.two.unshift(run(20, lint.name, 'failure', 55, 60, { attempt: 2 }), { ...build, id: 21, attempt: 2 });
+      d.suites.two[0].conclusion = 'failure';
+      d.statuses.two = [status(12, 'emberdoor/tests/end-to-end', 'ran 8, failed 0, skipped 0', 72), status(11, 'emberdoor/tests/unit', 'ran 120, failed 0, skipped 0', 71)];
+    } });
+    const r = await x.ask();
+    assert.equal(r.subjects[0].state, 'in_development', JSON.stringify(r));
+  });
+  test('a list in which one entry is there twice', async () => {
+    const { r, p } = await told((d) => { d.statuses.two.push(d.statuses.two[0]); });
+    assert.equal(r.exitCode, 2, JSON.stringify(r));
+    assert.deepEqual(p.record(), {});
   });
 });
 
 test('a status cannot take the kind of a check, and so cannot hide a red one', async () => {
   const x = await project();
   await x.ask();
-  const kind = `check-${createHash('sha256').update('15368 lint').digest('hex').slice(0, 16)}`;
-  x.data.runs.two.unshift(run(20, 'lint', 'failure', 70, 75));
+  const kind = 'pipeline-900';
+  const [, build] = x.data.runs.two;
+  x.data.runs.two.unshift(run(20, 'lint', 'failure', 70, 75, { attempt: 2 }), { ...build, id: 21, attempt: 2 });
+  x.data.suites.two[0].conclusion = 'failure';
   x.data.statuses.two.unshift(status(40, `emberdoor/tests/${kind}`, 'ran 1, failed 0, skipped 0', 80));
   const r = await x.ask();
   assert.notEqual(r.subjects[0].state, 'mergeable', JSON.stringify(r));
 });
 
 test('a count of checks that does not match the list is not known', async () => {
-  for (const [part, field] of [['/check-runs', 'check_runs'], ['/check-suites', 'check_suites']]) {
+  for (const [part, field] of [['/check-runs', 'check_runs'], ['/check-suites', 'check_suites'], ['/actions/runs?', 'workflow_runs'], ['/jobs?', 'jobs']]) {
     const { r, p } = await told(undefined, { over: (url) => (url.includes(part) ? { status: 200, json: { total_count: 5, [field]: [] } } : null) });
     assert.equal(r.exitCode, 2, `${part}: ${JSON.stringify(r)}`);
     assert.deepEqual(p.record(), {});

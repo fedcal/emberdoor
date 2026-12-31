@@ -63,7 +63,13 @@ export function analysisTeam(depth, { installed = null, rules = loadTeamRules() 
 /* ------------------------------------------------------------------ the lines of the document */
 
 const BLANK = /^[ \t]*$/;
-const trim = (text) => text.replace(/^[ \t]+|[ \t]+$/g, '');
+/** By hand: a search for blanks at the end takes time with the square of a long run of blanks. */
+function trim(text) {
+  let [from, to] = [0, text.length];
+  while (from < to && (text[from] === ' ' || text[from] === '\t')) from += 1;
+  while (to > from && (text[to - 1] === ' ' || text[to - 1] === '\t')) to -= 1;
+  return text.slice(from, to);
+}
 
 /** What is seen of a line, and whether a comment is still open after it. Code between backticks opens none. */
 function seen(raw, inside) {
@@ -184,7 +190,7 @@ export const touchesIn = (text) => touchesOf(touchesTable(linesOf(text)));
 const HAS_WORDS = /[\p{L}\p{N}]/u;
 const LATER = /^(?:todo|tbd|to do|to be done|da fare|da scrivere)\W*$/i;
 const BARE_NONE = /^(?:none|no|nothing|n\/a|nessuna|nessuno|niente)\W*$/i;
-const plain = (text) => trim(text.replace(/!?\[([^\]]*)\]\([^)]*\)/g, '$1').replace(/[*`]/g, ''));
+const plain = (text) => trim(text.replace(/!?\[([^[\]]*)\]\([^()]*\)/g, '$1').replace(/[*`]/g, ''));
 const isWritten = (text) => HAS_WORDS.test(text) && !LATER.test(text);
 const ITEM = /^([ \t]*)(?:[-*+]|\d{1,9}[.)])[ \t]+(?:\[([ xX])\][ \t]+)?(.*)$/;
 const wordsOf = (text) => plain(text.replace(/^[ \t>]+/, '').replace(ITEM, '$3').replaceAll('|', ' '));
@@ -194,8 +200,9 @@ const sameName = (text) => plain(text).toLowerCase().normalize('NFC').replace(/\
 function headingsIn(lines) {
   return lines.flatMap(({ text, code }, at) => {
     if (code) return [];
-    const [, marks, name] = /^ {0,3}(#{1,6})(?:[ \t]+(.*?))?(?:[ \t]+#+)?[ \t]*$/.exec(text) ?? [];
-    if (marks) return [{ at, to: at + 1, level: marks.length, name: sameName(name ?? '') }];
+    const [, marks, rest] = /^ {0,3}(#{1,6})(?![^ \t])(.*)$/.exec(text) ?? [];
+    // The marks that close a heading are not part of its name.
+    if (marks) return [{ at, to: at + 1, level: marks.length, name: sameName(trim(rest).replace(/(^|[ \t])#+$/, '')) }];
     const under = lines[at + 1];
     const line = under && !under.code ? /^ {0,3}(=+|-+)[ \t]*$/.exec(under.text)?.[1] : null;
     return line && HAS_WORDS.test(text) && !/^(?: {4}|\t|[ \t]*(?:[-*+>|]|\d+[.)]))/.test(text) ? [{ at, to: at + 2, level: line[0] === '=' ? 1 : 2, name: sameName(text) }] : [];

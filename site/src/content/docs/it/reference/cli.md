@@ -615,7 +615,7 @@ Lo fornisce il plugin [`emberdoor-delivery`](/it/plugins/delivery/), in incubazi
 lo avvia solo se il plugin è installato e attivo; altrimenti lo dice ed esce con `2`. La pagina
 [Controllare una consegna](/it/how-to/check-a-delivery/) mostra come usare `check`, e
 [che cosa mostra GitHub adesso](/it/plugins/delivery/#che-cosa-mostra-github-adesso) spiega `read`. Gli altri quattro lavorano sul registro; in questa
-versione `reconcile` risponde `unsupported` con codice `2` su un progetto reale, perché nessuna piattaforma può ancora essere letta nel registro.
+versione `reconcile` legge solo GitHub, con richieste GET; [la pagina](/it/plugins/delivery/#che-cosa-riceve-il-registro-da-github) dice quali stati raggiunge. Per un'altra piattaforma risponde con codice `2`.
 
 ## `emberdoor packs`
 

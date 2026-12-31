@@ -3,7 +3,7 @@ title: Check a delivery
 description: Describe your tracker, chat, pipeline and environments in one file, and read what is missing, what your platform does not enforce and what costs money.
 sidebar:
   order: 6
-last_reviewed: "2026-12-24"
+last_reviewed: "2026-12-31"
 ---
 
 Use this page to find out whether the way from a task to production is described completely, before the first release or
@@ -113,6 +113,86 @@ create and links to the vendor's page. The tracker and the chat are optional.
 
 The platforms' own automations move the items and send the notices; Emberdoor does neither. The lines `automation:tracker` and `automation:chat` say how to set them up and
 which permission that needs. They are `configured`, `missing`, or `not-checkable` when no program could read them. This version can read none, so look at them yourself: the check lists them at the end.
+
+## Get delivery records from GitHub
+
+`emberdoor delivery reconcile` writes the record of a task from what GitHub shows. Four steps set a project up, in this order.
+This was tested against a simulated GitHub only.
+
+### Step 1. Commit the delivery file on the default branch
+
+This is a small file with which a task reaches `mergeable`. Put your own names, repository and account number in it.
+
+```json title=".emberdoor/delivery.json"
+{
+  "schema": "tenant.v2",
+  "tenant": "orders",
+  "components": [{ "id": "api", "path": "backend", "stack": "maven" }],
+  "tracker": { "provider": "github", "project": "example/orders" },
+  "forge": { "provider": "github", "repository": "example/orders", "credentials": { "token": "FORGE_READ_TOKEN" } },
+  "oneEnvironment": true,
+  "environments": [
+    { "schema": "environment.v1", "id": "production", "role": "production", "order": 1, "approvers": [{ "provider": "github", "accountId": "1002" }] }
+  ]
+}
+```
+
+`oneEnvironment` says that production is the only environment. With a branch where work is merged before it is tried, name it in
+`branches.development` instead. With an environment of development a task stops at `dev_queued`.
+
+### Step 2. Make the pipeline say how many tests ran
+
+A green check does not say it. For each commit, post one status `emberdoor/tests/<kind>` for `unit`, for `end-to-end` (unless
+`endToEnd.skip` says why not) and for each kind that your components name in `results`. The description is
+`ran N, failed 0, skipped 0`, with the numbers that your test runner reported. This is the part for `unit`:
+
+```yaml
+permissions:
+  contents: read # for actions/checkout in a private repository
+  statuses: write
+steps:
+  - uses: actions/checkout@<SHA> # <TAG>
+    with:
+      ref: ${{ github.event.pull_request.head.sha || github.sha }}
+  - id: unit
+    run: ./scripts/unit-tests.sh # yours: writes counts=ran N, failed N, skipped N to $GITHUB_OUTPUT
+  - if: ${{ !cancelled() }}
+    env:
+      GH_TOKEN: ${{ github.token }}
+      COMMIT: ${{ github.event.pull_request.head.sha || github.sha }}
+      COUNTS: ${{ steps.unit.outputs.counts }}
+    run: gh api "repos/$GITHUB_REPOSITORY/statuses/$COMMIT" -f state=success -f context=emberdoor/tests/unit -f description="$COUNTS"
+```
+
+Replace `<SHA>` and `<TAG>` with the commit and the version of the release of `actions/checkout` that you use.
+
+- Naming one permission sets all the others to none, so a private repository needs `contents: read` for the checkout
+  ([GitHub: permissions](https://docs.github.com/en/actions/writing-workflows/workflow-syntax-for-github-actions#permissions),
+  [actions/checkout](https://github.com/actions/checkout#recommended-permissions)).
+- `ref` checks out the commit of the pull request. Without it, the job tests the commit that a merge would give, and states
+  the counts for another one.
+- In a pull request from a fork the token can only read, so the status is not posted and the task waits.
+
+### Step 3. Give `reconcile` a way to read GitHub and to write the record
+
+On your computer, run `gh auth login` with an account that may write to the repository, and leave `FORGE_READ_TOKEN` empty. Git must
+be able to push to the repository too (`gh auth setup-git` uses the same sign-in).
+
+In a workflow, set `GH_TOKEN: ${{ github.token }}`, check out with `fetch-depth: 0`, and give the job these permissions and no others:
+`contents: write`, and `actions`, `checks`, `statuses`, `issues`, `pull-requests` and `deployments` on `read`.
+
+### Step 4. Run a task
+
+Assign the issue. Open a pull request from a branch of the same repository, with `Closes #142` in its description. When the
+pipeline has ended:
+
+```bash
+emberdoor delivery reconcile --task 142
+emberdoor delivery status
+```
+
+After a release, add `--release <tag>`. A release stays `cut`. What `mergeable` means and what it does not is on
+[the page of the plugin](/en/plugins/delivery/#what-the-record-gets-from-github).
 
 ## For another program
 

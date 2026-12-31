@@ -27,7 +27,8 @@ lockstep: one release number, one tag `vX.Y.Z`.
   given whole is exit code 2, never a shorter history. A receipt is now what GitHub says of the checks on that very commit. How many tests ran is known only where the
   pipeline says it with a status, `emberdoor/tests/<kind>`. A task can reach `mergeable`, `merged` and `in_release`. With an environment of development it stops at
   `dev_queued`, and a release stays at `cut`. No check is written on a commit. Whoever can write a status on the repository can state any count of tests, and who
-  posted it is not looked at.
+  posted it is not looked at. A receipt needs every pipeline on the commit to have ended well on its last attempt, so the token needs `actions: read` as well. A red check of an
+  app other than GitHub Actions stays red for its commit. A very long line in an analysis no longer takes seconds to read.
 - `emberdoor delivery reconcile`, `status`, `why` and `verify-ledger`: one record of tasks and releases on the branch
   `emberdoor/delivery` of the user's repository, computed from facts and never merged or forced. Every recorded step is
   compared with the facts again, with the delivery file it was written with, and one that differs stops the run. A
