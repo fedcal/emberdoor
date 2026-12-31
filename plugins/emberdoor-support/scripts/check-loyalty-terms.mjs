@@ -10,6 +10,7 @@
 import path from 'node:path';
 import { json } from '../lib/inputs.mjs';
 import { program, readJson, readText } from '../lib/report.mjs';
+import { manifestProblems } from '../lib/contracts.mjs';
 
 const BOUNDARY = 'Boundary: outstanding points are not valued, and whether the terms are lawful is not said.';
 const DEPARTMENTS = ['accounting', 'legal', 'support'];
@@ -30,7 +31,8 @@ program(import.meta.url, ['terms'], BOUNDARY, (args, out) => {
     : [];
   if (!changed.length) return;
   const manifest = typeof doc.impact === 'string' ? readJson(path.resolve(args.root, doc.impact)).value : null;
-  if (manifest?.schema !== 'change-impact.v1') { out.findings.push(`changed rule(s) ${changed.join(', ')} with no change-impact.v1 manifest`); return; }
-  const text = JSON.stringify(manifest).toLowerCase();
-  for (const d of DEPARTMENTS) if (!text.includes(d)) out.findings.push(`changed rule(s) ${changed.join(', ')}: the manifest touches nothing of ${d}`);
+  const wrong = manifest ? manifestProblems(manifest) : ['it cannot be read'];
+  if (wrong.length) { out.findings.push(`changed rule(s) ${changed.join(', ')} with no change-impact.v1 manifest (${wrong.join('; ')})`); return; }
+  const reached = new Set(manifest.departments.map((d) => d.department));
+  for (const d of DEPARTMENTS) if (!reached.has(d)) out.findings.push(`changed rule(s) ${changed.join(', ')}: the manifest touches nothing of ${d}`);
 });

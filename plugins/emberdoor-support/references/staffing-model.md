@@ -11,4 +11,5 @@ queue, identical people, nobody gives up while waiting.
   waiting-time distribution of the same queue. The page above does not state this one.
 - Occupancy `a / n` must not exceed the cap. People to roster: `n / (1 - shrinkage)`, rounded up.
 
-The model overstates the need when callers hang up, and understates it when arrivals come in bursts.
+The waiting-time formula and what the model does when its assumptions fail were not checked against a
+source: compare the result with what your queue did.

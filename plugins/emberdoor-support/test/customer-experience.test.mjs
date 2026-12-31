@@ -64,7 +64,7 @@ test('loyalty terms: a clause for each rule, and a manifest for a change', () =>
   is(check({ rules: [{ ...rule, clause: '4' }] }), 1, /not in terms\.md/);
   const changed = { previous: [{ ...rule, value: '24 months' }] };
   is(check(changed), 1, /no change-impact\.v1/);
-  is(check({ ...changed, impact: 'i.json' }, { 'i.json': { schema: 'change-impact.v1', files: ['accounting/a', 'legal/b', 'support/c'] } }), 0);
+  is(check({ ...changed, impact: 'i.json' }, { 'i.json': { schema: 'change-impact.v1', producedBy: 'Ada', id: 'c1', change: { event: 'policy-change', summary: 's' }, departments: ['accounting', 'legal', 'support'].map((department) => ({ department, artefacts: [{ path: `${department}.md` }] })) } }), 0);
   is(check({ termsFile: 'gone.md' }), 2);
 });
 

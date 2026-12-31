@@ -32,7 +32,7 @@ program(import.meta.url, ['assistant'], BOUNDARY, (args, out) => {
   }
   if (!isText(doc.escalation)) out.findings.push('no escalation path to a person');
   if (!(doc.maxTurnsBeforeHuman >= 1) || doc.maxTurnsBeforeHuman > config.maxTurnsBeforeHuman) out.findings.push(`hands to a person after ${doc.maxTurnsBeforeHuman ?? 'no number of'} turns, the limit is ${config.maxTurnsBeforeHuman}`);
-  for (const a of doc.actions ?? []) if (a.class === 'irreversible' || IRREVERSIBLE.test(a.tool ?? '')) out.findings.push(`the action ${a.tool} is irreversible and may not be given to the assistant`);
+  for (const a of doc.actions ?? []) if (String(a.class).toLowerCase() === 'irreversible' || IRREVERSIBLE.test(a.tool ?? '')) out.findings.push(`the action ${a.tool} is irreversible and may not be given to the assistant`);
   const run = isObject(doc.evalRun) && isText(doc.evalRun.id) ? doc.evalRun : null;
   if (doc.status === 'live' && !run) out.findings.push('status is live with no eval run');
   if (doc.status === 'live' && !isText(doc.disclosure)) out.findings.push('status is live with no line telling the customer it is an automated assistant');

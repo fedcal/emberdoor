@@ -65,6 +65,14 @@ program(import.meta.url, ['tickets', 'calendar', 'now'], BOUNDARY, (args, out) =
   const now = moment(args.now ?? localNow());
   if (!now) { out.unmeasured.push('--now must be "YYYY-MM-DD HH:MM"'); return; }
   let measured = 0;
+  const KEYS = ['firstResponseHours', 'resolutionHours'];
+  for (const [priority, target] of Object.entries(cal.value.targets)) {
+    const names = Object.keys(isObject(target) ? target : {});
+    if (!names.some((k) => KEYS.includes(k)) || !names.every((k) => KEYS.includes(k) && isNumber(target[k]) && target[k] > 0)) {
+      out.unmeasured.push(`the target of "${priority}" must give ${KEYS.join(' or ')} as a number of hours, and nothing else (it has: ${names.join(', ') || 'nothing'})`);
+    }
+  }
+  if (out.unmeasured.length) return;
   for (const r of csv.rows) {
     const target = cal.value.targets[r.priority];
     const opened = moment(r.opened);
@@ -72,6 +80,7 @@ program(import.meta.url, ['tickets', 'calendar', 'now'], BOUNDARY, (args, out) =
     if (!isObject(target)) { out.unmeasured.push(`${r.id}: no target for priority "${r.priority}"`); continue; }
     for (const [column, key, label] of [['firstResponse', 'firstResponseHours', 'first response'], ['resolved', 'resolutionHours', 'resolution']]) {
       if (!isNumber(target[key])) continue;
+      if (column === 'firstResponse' && r.firstResponse === '' && r.resolved !== '') { out.unmeasured.push(`${r.id}: resolved, and the first response is not recorded`); continue; }
       const end = r[column] === '' ? now : moment(r[column]);
       if (!end || end.key < opened.key) { out.unmeasured.push(`${r.id}: "${column}" is not a moment after "opened"`); continue; }
       const spent = worked(cal.value, opened, end);
@@ -80,5 +89,6 @@ program(import.meta.url, ['tickets', 'calendar', 'now'], BOUNDARY, (args, out) =
       if (spent > target[key] * 60) out.findings.push(`${r.id}: ${label} took ${+(spent / 60).toFixed(2)} business hours${r[column] === '' ? ' and is still open' : ''}, the target is ${target[key]}`);
     }
   }
+  if (csv.rows.length && !measured && !out.unmeasured.length) out.unmeasured.push('no time of any ticket was measured');
   out.lines.push(`${csv.rows.length} ticket(s), ${measured} time(s) measured`);
 });

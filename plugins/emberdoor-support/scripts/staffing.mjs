@@ -29,6 +29,9 @@ function need(m, contacts) {
   return null;
 }
 
+// "1.000" is a thousand in one country and one in another: it is not read.
+const count = (s) => (/^\d+(\.\d+)?$/.test(s) && !/^[1-9]\d{0,2}(\.\d{3})+$/.test(s) ? Number(s) : NaN);
+
 function modelProblems(m) {
   const share = (v) => isNumber(v) && v > 0 && v <= 1;
   const checks = {
@@ -54,12 +57,12 @@ program(import.meta.url, ['arrivals', 'model'], BOUNDARY, (args, out) => {
   if (!csv.header.includes('interval') || !csv.header.includes('contacts') || !csv.rows.length) { out.unmeasured.push(`${args.arrivals} needs the columns interval and contacts, and at least one row`); return; }
   out.lines.push(`assumed: interval ${m.intervalMinutes} min, handling ${m.ahtSeconds} s, answer ${m.serviceLevel.share * 100}% within ${m.serviceLevel.withinSeconds} s, shrinkage ${m.shrinkage}, occupancy cap ${m.occupancyCap}`);
   for (const r of csv.rows) {
-    const contacts = r.contacts === '' ? NaN : Number(r.contacts);
+    const contacts = count(r.contacts);
     const n = contacts >= 0 ? need(m, contacts) : null;
     if (!n) { out.unmeasured.push(`${r.interval}: "contacts" cannot be staffed (${r.contacts || 'empty'})`); continue; }
     out.lines.push(`${r.interval}: ${contacts} contacts, load ${n.load.toFixed(2)}, ${n.people} on the queue (answers ${(n.serviceLevel * 100).toFixed(1)}%, occupancy ${(n.occupancy * 100).toFixed(1)}%), ${n.rostered} to roster`);
-    const have = r.scheduled === undefined || r.scheduled === '' ? null : Number(r.scheduled);
-    if (have !== null && !(have >= 0)) out.unmeasured.push(`${r.interval}: "scheduled" is not a number`);
+    const have = r.scheduled === undefined || r.scheduled === '' ? null : count(r.scheduled);
+    if (have !== null && !(have >= 0)) out.unmeasured.push(`${r.interval}: "scheduled" is not a number (${r.scheduled})`);
     else if (have !== null && have < n.rostered) out.findings.push(`${r.interval}: ${have} rostered, ${n.rostered} needed`);
   }
 });

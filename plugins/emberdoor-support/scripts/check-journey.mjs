@@ -28,7 +28,8 @@ program(import.meta.url, ['journey', 'departments'], BOUNDARY, (args, out) => {
     if (!known.has(s.metric)) out.findings.push(`${s.at}: the metric "${s.metric ?? ''}" is not in the registry`);
     for (const t of s.touchpoints ?? []) if (!departments.has(t.owner)) out.findings.push(`${s.at}: the touchpoint ${t.name} is owned by no department of the register`);
     for (const p of s.pains ?? []) {
-      if (p.synthetic === true) out.findings.push(`${s.at}: the pain point "${p.text}" rests on synthetic input`);
+      if (![undefined, true, false].includes(p.synthetic)) out.unmeasured.push(`${s.at}: "synthetic" is ${JSON.stringify(p.synthetic)}: say true or false`);
+      else if (p.synthetic === true) out.findings.push(`${s.at}: the pain point "${p.text}" rests on synthetic input`);
       else if (!p.evidence || !/^[A-E]$/.test(p.grade ?? '')) out.findings.push(`${s.at}: the pain point "${p.text}" has no graded evidence`);
     }
   }
