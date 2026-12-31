@@ -8,26 +8,14 @@ const WIDTHS = [{ width: 390, height: 844, mobile: true }, { width: 1280, height
 export const BOX = 'data-emberdoor-box';
 
 /** Sent to the page as its own source text: it may use nothing outside itself. */
-export function collectControls({ box }) {
-  const TARGETS = 'a[href], button, input:not([type="hidden"]), select, textarea, summary, [role="button"], [role="link"], [role="menuitem"], [role="tab"], [role="switch"], [role="checkbox"], [role="radio"], [role="combobox"], [role="option"]';
-  // A browser lays out in fractions: 23.98 is a 24 px target. One decimal is what the report prints, so it is what is judged.
+export function collectControls({ box, selector, rows }) {
   const near = (n) => Math.round(n * 10) / 10;
-  const place = (el) => { const r = el.getBoundingClientRect(); return { x: r.left + window.scrollX, y: r.top + window.scrollY, w: near(r.width), h: near(r.height) }; };
-  const shown = [...document.querySelectorAll(TARGETS)].map((el) => ({ el, ...place(el) })).filter((t) => t.w > 0 && t.h > 0 && getComputedStyle(t.el).visibility === 'visible');
-  const small = (t) => t.w < 24 || t.h < 24;
-  // SC 2.5.8, spacing: a circle of 24 px on the middle of a small target meets no other target and no other such circle.
-  const gap = (t, o) => {
-    const [cx, cy] = [t.x + t.w / 2, t.y + t.h / 2];
-    if (small(o) && Math.hypot(cx - (o.x + o.w / 2), cy - (o.y + o.h / 2)) < 24) return false;
-    return Math.hypot(Math.max(o.x - cx, 0, cx - o.x - o.w), Math.max(o.y - cy, 0, cy - o.y - o.h)) >= 12;
-  };
   const marked = [];
   const mark = (node, value) => { marked.push(node); node.setAttribute(box, value); };
-  for (const node of document.querySelectorAll(`${TARGETS}, label`)) {
-    const p = place(node);
-    const t = shown.find((s) => s.el === node);
-    const spaced = t && small(t) && shown.every((o) => o === t || o.el.contains(t.el) || t.el.contains(o.el) || gap(t, o));
-    mark(node, `${p.w} ${p.h}${spaced ? ' spaced' : ''}`);
+  const pressed = [...document.querySelectorAll(selector)];
+  for (const node of document.querySelectorAll(`${selector}, label`)) {
+    const r = node.getBoundingClientRect();
+    mark(node, `${near(r.width)} ${near(r.height)}${rows[pressed.indexOf(node)]?.spaced ? ' spaced' : ''}`);
   }
   const unread = [];
   const text = (sheet) => {
@@ -41,9 +29,9 @@ export function collectControls({ box }) {
   return { html, sheets, unread, shadows: [...document.querySelectorAll('*')].filter((e) => e.shadowRoot).length };
 }
 
-async function look(client, visit, spec, size) {
+async function look(client, { visit, selector, min, readTargets }, spec, size) {
   return visit(client, spec, size, {}, async ({ watched, evaluate }) => {
-    const value = await evaluate(collectControls, { box: BOX });
+    const value = await evaluate(collectControls, { box: BOX, selector, rows: await evaluate(readTargets, { selector, min }) });
     const blocked = watched.events.filter((e) => ['resource', 'blocked'].includes(e.kind) && /stylesheet/i.test(e.type ?? '')).map((e) => e.url);
     return { width: size.width, ...value, unread: [...value.unread, ...blocked] };
   });
@@ -53,18 +41,18 @@ async function look(client, visit, spec, size) {
 export async function openPage(input, { root, base, browser: explicit } = {}) {
   const from = '../../check-rendered-page/scripts';
   let parts;
-  try { parts = await Promise.all(['browser', 'page', 'check-page'].map((f) => import(`${from}/${f}.mjs`))); } catch (e) {
+  try { parts = await Promise.all(['browser', 'page', 'check-page', 'targets'].map((f) => import(`${from}/${f}.mjs`))); } catch (e) {
     if (e.code !== 'ERR_MODULE_NOT_FOUND') throw e;
     return { why: 'the skill check-rendered-page, which drives the browser, is not installed' };
   }
-  const [{ findBrowser, launch }, { visit }, { target }] = parts;
+  const [{ findBrowser, launch }, { visit }, { target }, { TARGETS: selector, MIN_TARGET: min, readTargets }] = parts;
   const found = findBrowser({ explicit });
   if (found.error) return { why: found.error };
   const spec = target(input, { root, base });
   const browser = await launch(found, { offline: spec.offline });
   try {
     const views = [];
-    for (const size of WIDTHS) views.push(await look(browser.client, visit, spec, size));
+    for (const size of WIDTHS) views.push(await look(browser.client, { visit, selector, min, readTargets }, spec, size));
     return { views, browser: found.path };
   } finally { await browser.close(); }
 }

@@ -110,6 +110,23 @@ describe('design-direction, as printed', () => {
   });
 });
 
+describe('design-mobile-first, as printed', () => {
+  test('the record and every command of the page run, and the page explains every line', () => {
+    const text = page('design-mobile-first/SKILL.md');
+    const root = fs.mkdtempSync(path.join(tmp, 'm-'));
+    const put = (f, body) => { fs.mkdirSync(path.dirname(path.join(root, f)), { recursive: true }); fs.writeFileSync(path.join(root, f), body); };
+    put('docs/content-order.md', blocks(text, 'markdown')[0]);
+    put('src/a.css', blocks(page('design-mobile-first/references/containers.md'), 'css').join('\n'));
+    put('dist/index.html', '<!doctype html><html lang="en"><meta name="viewport" content="width=device-width"><title>t</title><p>Words</p>');
+    const [order, source, built] = commands(text).map((line) => runPrinted('design-mobile-first', line, root));
+    assert.equal(order.status, 0, order.stderr);
+    assert.equal(source.status, 2, 'no page was given, so a part is not measured');
+    assert.match(source.stdout, /source: 1 file/);
+    assert.ok([0, 2].includes(built.status), built.stdout + built.stderr);
+    for (const rule of ['base-undone', 'full-height', 'safe-area', 'keyboard', 'autofill', 'target-size', 'sideways-scroll', 'CANNOT TELL']) assert.ok(text.includes(`\`${rule}\``), rule);
+  });
+});
+
 describe('design-palette, where a palette can start, as printed', () => {
   test('every command runs on the examples of the page', () => {
     const text = page('design-palette/references/starting-points.md');

@@ -3,6 +3,8 @@
 // The collector returns facts. Every threshold and every excuse is here, so that they are tested on
 // every platform, with or without a browser.
 
+import { judgeTargets } from './targets.mjs';
+
 /** Text from a page is data. It is cut short, stripped of control and direction characters, and quoted. */
 export function clean(value, max = 60) {
   const flat = String(value ?? '')
@@ -75,23 +77,28 @@ const counted = (counts) => Object.entries(counts ?? {}).filter(([, count]) => c
 /** One width: `{ findings, excused, notes, unmeasured, elsewhere, blank }`. */
 export function judgeWidth(facts, events = []) {
   const raw = [
+    ...(facts.refresh ? [{ kind: 'timed-redirect', element: 'meta[http-equiv="refresh"]', detail: `the page sends the visitor on by itself: ${quoted(facts.refresh, 120)}` }] : []),
     ...facts.texts.flatMap(textFindings),
     ...sidewaysFindings(facts),
     ...facts.images.map((i) => ({ kind: 'broken-image', element: clean(i.el, 160), excuse: i.allowed ? `allowed by ${clean(i.allowed, 120)}` : null, detail: `source ${quoted(i.src, 120)} did not load as an image` })),
     ...events.filter((e) => eventFinding[e.kind]).map((e) => eventFinding[e.kind](e)),
   ];
+  const pressed = facts.targets ? judgeTargets(facts.targets, clean) : null;
   const notes = events.filter((e) => e.kind === 'console').map((e) => `console error ${quoted(e.message, 160)}`);
   if (facts.hasViewportMeta === false && facts.mobile) notes.push('no viewport meta tag: a phone lays the page out 980 px wide and shrinks it');
   // Small frames and web components are never read and the skill says so; one that fills the window is the page.
   notes.push(...counted(facts.notRead).map((what) => `not read: ${what}`));
+  if (pressed) notes.push(...(pressed.measured ? pressed.advice : ['no target was shown, so none was measured']));
   const elsewhere = movedAway(facts.asked, facts.final);
   if (!elsewhere && facts.asked && facts.final && new URL(facts.asked).href !== new URL(facts.final).href) notes.push(`the address became ${shown(facts.final)}: if that is another page, such as a login, the one you asked for was not measured`);
   const stillLoading = facts.open?.length && facts.stillLoading ? [{ kind: 'still-loading', element: 'the page', excuse: `--still-loading: ${clean(facts.stillLoading, 120)}. Not waited for: ${addresses(facts.open, 20)}` }] : [];
   return {
     unmeasured: unmeasuredIn(facts, events, elsewhere),
     elsewhere,
-    findings: raw.filter((f) => !f.excuse),
-    excused: [...raw.filter((f) => f.excuse), ...stillLoading],
+    findings: [...raw.filter((f) => !f.excuse), ...(pressed?.findings ?? [])],
+    excused: [...raw.filter((f) => f.excuse), ...(pressed?.excused ?? []), ...stillLoading],
+    ...(pressed ? { targets: { measured: pressed.measured, findings: pressed.findings.length, exceptions: pressed.excused.length } } : {}),
+    reflow: { window: facts.viewportWidth, page: Math.round(facts.scrollWidth), causes: facts.wide.map((w) => ({ element: clean(w.el, 160), claimed: Boolean(w.allowed) })) },
     notes,
     blank: !(facts.visibleChars > 0) && !(facts.visibleMedia > 0),
   };

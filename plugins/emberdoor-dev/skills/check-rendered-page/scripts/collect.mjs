@@ -1,8 +1,24 @@
 // Emberdoor: the part of the page check that runs inside the page, in an isolated world, so that the
 // page's scripts cannot replace what it calls. Apache-2.0.
 //
-// `collect` is sent to the browser as its own source text: it may use nothing outside itself.
+// `collect` is sent to the browser as its own source text, with `nameOf` beside it: it may use nothing else outside itself.
 // It returns facts only. judge.mjs decides what they mean.
+
+/** A short path to an element, for a person to find it. Sent to the page beside the function that uses it. */
+export function nameOf(el) {
+  const one = (n) => {
+    if (n.id) return `${n.localName}#${n.id}`;
+    const classes = [...n.classList].slice(0, 2).map((c) => `.${c}`).join('');
+    const twins = n.parentElement ? [...n.parentElement.children].filter((c) => c.localName === n.localName) : [];
+    return `${n.localName}${classes}${twins.length > 1 ? `:nth-of-type(${twins.indexOf(n) + 1})` : ''}`;
+  };
+  const parts = [];
+  for (let n = el; n && n !== document.body && n !== document.documentElement && parts.length < 4; n = n.parentElement) {
+    parts.unshift(one(n));
+    if (n.id) break;
+  }
+  return parts.join(' > ') || el.localName;
+}
 
 export async function collect(options) {
   const { width, allow = [], maxElements = 4000, maxSteps = 150, settleMs = 150 } = options;
@@ -11,21 +27,6 @@ export async function collect(options) {
   const style = (el) => getComputedStyle(el);
   const root = document.documentElement;
   const chain = (el) => { const out = []; for (let n = el; n && n.nodeType === 1; n = n.parentElement) out.push(n); return out; };
-
-  const name = (el) => {
-    const one = (n) => {
-      if (n.id) return `${n.localName}#${n.id}`;
-      const classes = [...n.classList].slice(0, 2).map((c) => `.${c}`).join('');
-      const twins = n.parentElement ? [...n.parentElement.children].filter((c) => c.localName === n.localName) : [];
-      return `${n.localName}${classes}${twins.length > 1 ? `:nth-of-type(${twins.indexOf(n) + 1})` : ''}`;
-    };
-    const parts = [];
-    for (let n = el; n && n !== document.body && n !== root && parts.length < 4; n = n.parentElement) {
-      parts.unshift(one(n));
-      if (n.id) break;
-    }
-    return parts.join(' > ') || el.localName;
-  };
 
   const allowedBy = (el) => {
     const hit = allow.find((a) => { try { return el.closest(a.selector); } catch { return false; } });
@@ -135,7 +136,7 @@ export async function collect(options) {
       const cover = [0.15, 0.5, 0.85].map((f) => r.left + r.width * f).filter((x) => x >= 0 && x < width)
         .map((x) => coverAt(item.el, x, y)).find(Boolean);
       if (!cover) item.clear.set(i, true);
-      else { item.clear.set(i, item.clear.get(i) === true); item.coveredBy = name(cover); }
+      else { item.clear.set(i, item.clear.get(i) === true); item.coveredBy = nameOf(cover); }
     }
   };
   const isCovered = (item) => [...item.clear.values()].includes(false);
@@ -200,7 +201,7 @@ export async function collect(options) {
           if (worst.px > 0) {
             const clamp = [el, n].some((e) => style(e).textOverflow === 'ellipsis' || !['none', ''].includes(style(e).webkitLineClamp || 'none'));
             const excused = clamp ? 'shortened on purpose (ellipsis or line clamp)' : transformed ? 'inside a moved track (a carousel)' : moving(el) ? 'in an endless animation' : excusedAs(el);
-            return { ...worst, by: name(n), excused };
+            return { ...worst, by: nameOf(n), excused };
           }
         }
       }
@@ -218,7 +219,7 @@ export async function collect(options) {
     const cut = item.shown ? cutOf(item.el) : null;
     if (!(item.seen && !item.shown) && !covered && !cut) return null;
     return {
-      el: name(item.el), text: ownText(item.el).map((n) => n.textContent).join(' ').slice(0, 200),
+      el: nameOf(item.el), text: ownText(item.el).map((n) => n.textContent).join(' ').slice(0, 200),
       seen: item.seen, shown: item.shown, how: item.how, covered, coveredBy: item.coveredBy, cut,
       outOfFlow: outOfFlow(item.el), excused: excusedAs(item.el), allowed: allowedBy(item.el),
     };
@@ -230,7 +231,7 @@ export async function collect(options) {
   for (const img of pictures) {
     if (!img.complete || img.naturalWidth > 0 || img.getClientRects().length === 0) continue;
     const ok = await Promise.race([img.decode().then(() => true, () => false), wait(1000).then(() => false)]);
-    if (!ok) broken.push({ el: name(img), src: img.getAttribute('src') ?? '', allowed: allowedBy(img) });
+    if (!ok) broken.push({ el: nameOf(img), src: img.getAttribute('src') ?? '', allowed: allowedBy(img) });
   }
 
   const scrollWidth = Math.max(root.scrollWidth, document.body?.scrollWidth ?? 0);
@@ -240,7 +241,7 @@ export async function collect(options) {
     const held = (el) => chain(el).slice(1).some((n) => n !== document.body && n !== root && style(n).overflowX !== 'visible');
     const over = [...document.body.querySelectorAll('*')].filter((el) => el.getClientRects().length > 0 && style(el).position !== 'fixed' && reach(el) > width + 1 && !held(el));
     const set = new Set(over);
-    wide = over.filter((el) => !chain(el).slice(1).some((n) => set.has(n))).slice(0, 10).map((el) => ({ el: name(el), right: reach(el), allowed: allowedBy(el) }));
+    wide = over.filter((el) => !chain(el).slice(1).some((n) => set.has(n))).slice(0, 10).map((el) => ({ el: nameOf(el), right: reach(el), allowed: allowedBy(el) }));
   }
 
   const visibleMedia = [...document.querySelectorAll('img, svg, video, canvas, iframe')].filter((el) => {
@@ -260,6 +261,7 @@ export async function collect(options) {
   return {
     viewportWidth: width, scrollWidth, scrollHeight: root.scrollHeight,
     hasViewportMeta: Boolean(document.querySelector('meta[name="viewport"]')),
+    refresh: [...document.querySelectorAll('meta')].filter((m) => /^refresh$/i.test(m.getAttribute('http-equiv') ?? '')).map((m) => m.getAttribute('content') ?? '').find((c) => /url/i.test(c)) ?? null,
     texts, images: broken, wide,
     visibleChars: watched.filter((i) => i.shown).reduce((n, i) => n + ownText(i.el).reduce((m, t) => m + t.textContent.trim().length, 0), 0),
     visibleMedia,

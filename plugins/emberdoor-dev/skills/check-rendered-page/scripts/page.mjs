@@ -6,7 +6,8 @@
 
 import fs from 'node:fs';
 import path from 'node:path';
-import { collect } from './collect.mjs';
+import { collect, nameOf } from './collect.mjs';
+import { MIN_TARGET, TARGETS, readTargets } from './targets.mjs';
 
 // https, so that the page is a secure context, as it will be where it is published. Requests are answered
 // before any connection is made, so no certificate is involved.
@@ -136,6 +137,9 @@ async function picture(client, sessionId, size, facts, file) {
   return { file, cut: height > MAX_PICTURE_HEIGHT };
 }
 
+/** What the browser is given: the text of one function, with the only helper it may call beside it. */
+export const sentToPage = (fn, argument) => `(() => { ${nameOf.toString()}\nreturn (${fn.toString()})(${JSON.stringify(argument)}); })()`;
+
 /**
  * Opens the page at one size in a session of its own, waits for quiet, and gives it to `work`. Everything that needs
  * the page in a browser goes through here: `evaluate(fn, argument)` runs a function in a world the page cannot reach.
@@ -155,7 +159,7 @@ export async function visit(client, spec, size, { loadMs = 30_000, quietMs = 500
       const { frameTree } = await send('Page.getFrameTree', {});
       const world = await send('Page.createIsolatedWorld', { frameId: frameTree.frame.id, worldName: 'emberdoor' });
       const evaluate = async (fn, argument) => {
-        const answer = await send('Runtime.evaluate', { expression: `(${fn.toString()})(${JSON.stringify(argument)})`, contextId: world.executionContextId, awaitPromise: true, returnByValue: true }, 90_000);
+        const answer = await send('Runtime.evaluate', { expression: sentToPage(fn, argument), contextId: world.executionContextId, awaitPromise: true, returnByValue: true }, 90_000);
         if (answer.exceptionDetails || !answer.result?.value) throw new Error(`the page could not be measured: ${answer.exceptionDetails?.exception?.description?.slice(0, 200) ?? 'no result'}`);
         return answer.result.value;
       };
@@ -168,17 +172,23 @@ export async function visit(client, spec, size, { loadMs = 30_000, quietMs = 500
   }
 }
 
+/** Targets are measured under this width: a finger is what the size is for. */
+export const PHONE_BELOW = 600;
+
 /** Facts, events and the picture for one width. Throws when the page cannot be measured. */
-export async function measure(client, spec, size, { allow, out, loadMs = 30_000, quietMs = 5000, stillLoading = null }) {
-  return visit(client, spec, size, { loadMs, quietMs }, async ({ send, sessionId, watched, stillOpen, frameTree, evaluate }) => {
+export async function measure(client, spec, size, { allow, out, loadMs = 30_000, quietMs = 5000, stillLoading = null, targets = false, dark = false, stayMs = 0 }) {
+  const media = dark ? [{ name: 'prefers-color-scheme', value: 'dark' }] : [];
+  return visit(client, spec, size, { loadMs, quietMs, media }, async ({ send, sessionId, watched, stillOpen, frameTree, evaluate }) => {
     const read = () => evaluate(collect, { width: size.width, allow });
     let value = await read();
     // Scrolling can make a page ask for more. What arrives in time is looked at in a second reading.
     const { inflight } = watched.state;
     if (inflight.size && !stillOpen.length && await until(() => inflight.size === 0, quietMs)) value = await read();
     const open = inflight.size ? [...new Set([...stillOpen, ...watched.waiting()])] : stillOpen;
-    const measured = { ...value, mobile: size.mobile };
+    const pressed = targets && size.width < PHONE_BELOW ? await evaluate(readTargets, { selector: TARGETS, min: MIN_TARGET, allow }) : null;
+    const measured = { ...value, mobile: size.mobile, ...(pressed ? { targets: pressed } : {}) };
     const shot = await picture(client, sessionId, size, measured, path.join(out, `${size.label}-${size.width}.png`));
+    if (stayMs) await wait(stayMs);
     const { frameTree: { frame } } = await send('Page.getFrameTree', {});
     if (frame.loaderId !== frameTree.frame.loaderId) throw new Error(`the page was replaced while it was measured, by ${frame.url}`);
     const facts = { ...measured, asked: spec.url, final: `${frame.url}${frame.urlFragment ?? ''}`, open, stillLoading };
