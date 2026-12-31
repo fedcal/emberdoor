@@ -12,11 +12,11 @@
  */
 import { step } from './judge-budget.mjs';
 
-const HEREDOC = /<<(-?)[ \t]*((?:'[^'\n]*'|"[^"\n]*"|\\.|[^\s;&|<>()'"\\])+)/y;
+export const HEREDOC = /<<(-?)[ \t]*((?:'[^'\n]*'|"[^"\n]*"|\\.|[^\s;&|<>()'"\\])+)/y;
 const AFTER_WHAT = /[\s;|&()<>]/;
 
 /** The index just past the bodies of the heredocs opened on the line that ends before `from`. */
-function skipBodies(cmd, from, pending) {
+export function skipBodies(cmd, from, pending) {
   let at = from;
   for (const { delim, strip } of pending) {
     while (at < cmd.length) {

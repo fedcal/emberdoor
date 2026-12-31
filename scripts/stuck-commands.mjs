@@ -2,7 +2,7 @@
 /**
  * Report the processes of this repository that nobody waits for any more, or that do nothing.
  *
- *   node scripts/stuck-commands.mjs [--minutes <n>] [--ignore <pattern>] [--state <file>]
+ *   node scripts/stuck-commands.mjs [--minutes <n>] [--ignore <text>] [--state <file>]
  *
  * It only reports: it never stops anything. "Of this repository" means that the process works in one of
  * its worktrees, or names one in its command.
@@ -127,7 +127,7 @@ export function judge({ rows, folders, roots, before = {}, now, self, minutes = 
   for (let pid = self; rows.has(pid) && !mine.has(pid); pid = rows.get(pid).parent) mine.add(pid);
   const inside = (p) => p !== undefined && roots.some((r) => p === r || p.startsWith(`${r}/`));
   const ours = ({ pid, command }) => inside(folders.get(pid)) || roots.some((r) => command.includes(`${r}/`));
-  const counts = (row) => !mine.has(row.pid) && ours(row) && !waitsByTrade(row.command) && !ignore?.test(row.command);
+  const counts = (row) => !mine.has(row.pid) && ours(row) && !waitsByTrade(row.command) && !(ignore && row.command.includes(ignore));
   // In line, meant to do nothing, and with a limit of its own.
   // Not one under a command that holds a place: the queue inside the queue waits for itself.
   const waitsInLine = (tree) => {
@@ -202,12 +202,12 @@ const optionsOf = (argv) => {
   const options = {};
   for (let i = 0; i < argv.length; i += 2) {
     const name = argv[i].replace(/^--/, '');
-    if (!['--minutes', '--ignore', '--state'].includes(argv[i]) || argv[i + 1] === undefined) throw new Error('usage: stuck-commands.mjs [--minutes <n>] [--ignore <pattern>] [--state <file>]');
+    if (!['--minutes', '--ignore', '--state'].includes(argv[i]) || argv[i + 1] === undefined) throw new Error('usage: stuck-commands.mjs [--minutes <n>] [--ignore <text>] [--state <file>]');
     options[name] = argv[i + 1];
   }
   const minutes = Number(options.minutes ?? 5);
   if (!(minutes > 0)) throw new Error(`--minutes is a number above 0, not ${options.minutes}`);
-  return { minutes, ignore: options.ignore ? new RegExp(options.ignore) : null, state: options.state };
+  return { minutes, ignore: options.ignore ?? null, state: options.state };
 };
 
 function look(argv) {

@@ -1,6 +1,8 @@
 // Where JavaScript is code, where it is a comment and where it is text inside quotes. Not a parser:
 // a quote ends at the end of its line, so an apostrophe in a page's text spoils one line at most.
 
+import { withoutComments } from './comments.mjs';
+
 /** { code: comments blanked, bare: comments and the content of strings blanked }, offsets unchanged. */
 export function scan(source) {
   const code = [...source];
@@ -35,9 +37,9 @@ export function scan(source) {
 /** The pieces of a file that hold code: all of a script; of a page, its scripts and event attributes. */
 export function sources(file, text) {
   if (!/\.(html?|vue|svelte|astro)$/i.test(file)) return [scan(text)];
-  const page = text.replace(/<!--[\s\S]*?-->/g, ' ');
-  const scripts = [...page.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script>/gi)].map((m) => scan(m[1]));
-  const rest = page.replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, ' ');
+  const page = withoutComments(text);
+  const scripts = [...page.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script\b[^>]*>/gi)].map((m) => scan(m[1]));
+  const rest = page.replace(/<script\b[^>]*>[\s\S]*?<\/script\b[^>]*>/gi, ' ');
   const inline = /\.html?$/i.test(file) ? [...rest.matchAll(/\son\w+\s*=\s*(?:"([^"]*)"|'([^']*)')/gi)].map((m) => m[1] ?? m[2]) : [rest];
   return [...scripts, ...inline.map((t) => ({ code: t, bare: t }))];
 }

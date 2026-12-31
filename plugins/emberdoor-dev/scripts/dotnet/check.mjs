@@ -48,7 +48,7 @@ function suppressed(project) {
   return project.files.flatMap((f) => {
     const raw = readText(path.join(project.dir, ...f.name.split('/'))).text ?? '';
     return [...raw.matchAll(/<NuGetAuditSuppress\b/g)]
-      .filter((m) => !/-->\s*$/.test(raw.slice(0, m.index)) && !/<NuGetAuditSuppress\b[^>]*>\s*$/.test(raw.slice(0, m.index)))
+      .filter((m) => !raw.slice(0, m.index).trimEnd().endsWith('-->') && !/<NuGetAuditSuppress\b[^>]*>\s*$/.test(raw.slice(0, m.index)))
       .map((m) => ({ file: f.name, line: lineAt(raw, m.index), text: 'an advisory is suppressed and no comment says why or until when' }));
   });
 }

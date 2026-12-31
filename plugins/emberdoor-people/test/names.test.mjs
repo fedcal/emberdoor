@@ -4,11 +4,17 @@ import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { test } from 'node:test';
+import { after, test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 
 const SCRIPT = fileURLToPath(new URL('../scripts/check-names.mjs', import.meta.url));
 const HOLDERS = '.emberdoor/registers/skill-holders.json';
+
+// An empty file, not os.devNull: git on Windows cannot read its configuration from the null device.
+const CONFIG_DIR = fs.mkdtempSync(path.join(os.tmpdir(), 'people-gitconfig-'));
+const EMPTY_CONFIG = path.join(CONFIG_DIR, 'gitconfig');
+fs.writeFileSync(EMPTY_CONFIG, '');
+after(() => fs.rmSync(CONFIG_DIR, { recursive: true, force: true }));
 
 function project({ git = true, ignore, holders = true } = {}) {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'people-'));
@@ -19,7 +25,7 @@ function project({ git = true, ignore, holders = true } = {}) {
   return root;
 }
 const run = (root) => {
-  const r = spawnSync(process.execPath, [SCRIPT, '--root', root], { encoding: 'utf8', env: { ...process.env, GIT_CEILING_DIRECTORIES: path.dirname(root), GIT_CONFIG_GLOBAL: os.devNull } });
+  const r = spawnSync(process.execPath, [SCRIPT, '--root', root], { encoding: 'utf8', env: { ...process.env, GIT_CEILING_DIRECTORIES: path.dirname(root), GIT_CONFIG_GLOBAL: EMPTY_CONFIG } });
   return { status: r.status, out: r.stdout };
 };
 

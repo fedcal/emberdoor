@@ -80,7 +80,7 @@ missing.
   "license": "Apache-2.0",
   "keywords": ["claude-code", "..."],
   "metadata": { "emberdoor": { "status": "incubating" } },
-  "dependencies": [{ "name": "emberdoor-core", "version": "^0.3.0" }],
+  "dependencies": [{ "name": "emberdoor-core", "version": "^0.4.0" }],
   "defaultEnabled": false
 }
 ```

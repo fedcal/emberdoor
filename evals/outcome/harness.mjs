@@ -75,13 +75,21 @@ const ENV_ALLOWED = ['PATH', 'SystemRoot', 'SystemDrive', 'ComSpec', 'PATHEXT', 
 /** The variables that authenticate `claude`. Only the `claude` processes are given them. */
 export const CREDENTIAL_VARS = ['CLAUDE_CODE_OAUTH_TOKEN', 'ANTHROPIC_API_KEY'];
 
-let emptyHome = null;
-function throwawayHome() {
-  if (!emptyHome) {
-    emptyHome = scratchDir('outcome-home-');
-    process.on('exit', () => fs.rmSync(emptyHome, { recursive: true, force: true }));
+let runDir = null;
+/**
+ * The home and the global git configuration of a child, both empty, in a folder of this run. The
+ * configuration is a file and not the null device, which git on Windows cannot read; it is emptied
+ * on every call, so that what one child wrote with `git config --global` never reaches the next.
+ */
+function throwaway() {
+  if (!runDir) {
+    runDir = scratchDir('outcome-home-');
+    fs.mkdirSync(path.join(runDir, 'home'));
+    process.on('exit', () => fs.rmSync(runDir, { recursive: true, force: true }));
   }
-  return emptyHome;
+  const gitconfig = path.join(runDir, 'gitconfig');
+  fs.writeFileSync(gitconfig, '');
+  return { home: path.join(runDir, 'home'), gitconfig };
 }
 
 const pick = (env, names) => Object.fromEntries(Object.entries(env)
@@ -89,8 +97,8 @@ const pick = (env, names) => Object.fromEntries(Object.entries(env)
 
 /** The environment of the grader, `git` and `emberdoor init`: an allowlist, an empty home, no git configuration. */
 export function childEnv(env = process.env) {
-  const home = throwawayHome();
-  return { ...pick(env, ENV_ALLOWED), HOME: home, USERPROFILE: home, GIT_CONFIG_GLOBAL: os.devNull, GIT_CONFIG_NOSYSTEM: '1' };
+  const { home, gitconfig } = throwaway();
+  return { ...pick(env, ENV_ALLOWED), HOME: home, USERPROFILE: home, GIT_CONFIG_GLOBAL: gitconfig, GIT_CONFIG_NOSYSTEM: '1' };
 }
 
 /** The environment of a `claude` process: the same, plus the credential. */

@@ -20,7 +20,7 @@ Emberdoor è un framework costruito su Claude. Riproduce i reparti tecnici, econ
 </div>
 
 
-Versione 0.3.10, pre-1.0, un solo maintainer.
+Versione 0.4.0, pre-1.0, un solo maintainer.
 
 ## I reparti
 
@@ -41,13 +41,13 @@ Ogni plugin è un reparto con i propri agenti e le proprie skill; tutti condivid
 - Chi usa Cursor, Codex, Gemini CLI o Copilot. Emberdoor è solo per Claude Code.
 - Chi ha bisogno di una sandbox o di un controllo certificato. Gli hook sono una cintura di sicurezza: usa un container o una VM.
 - Chi vuole più di un maintainer dietro uno strumento. Emberdoor ne ha uno.
-- Chi vuole la prova che le sessioni producano lavoro migliore. La valutazione degli esiti è progettata e non è stata eseguita.
+- Chi vuole la prova che le sessioni diano risultati migliori. La valutazione degli esiti è progettata e non è stata eseguita.
 
 Emberdoor inoltre non trasforma il testo del tuo `CLAUDE.md` in regole: fa rispettare i propri gate, elencati qui sotto.
 
 ## I gate
 
-Regole applicate, non suggerite: così è garantito il lavoro dei reparti. I gate negano, i contratti tra agenti sono validati e la memoria è governata.
+Regole applicate, non suggerite: ogni gate di questa tabella è attivo di default e rifiuta ciò che riconosce. Un gate legge un comando o un file come testo, quindi non è una sandbox: vedi [che cosa sfugge a ciascuno](https://emberdoor.federicocalo.dev/it/start/limits/). Quante violazioni fermino in una sessione vera non è ancora stato misurato.
 
 | Gate | Scatta quando | Non rileva |
 |---|---|---|
@@ -55,7 +55,8 @@ Regole applicate, non suggerite: così è garantito il lavoro dei reparti. I gat
 | Le nove regole Bash, da [`rm-recursive-force`](https://emberdoor.federicocalo.dev/it/reference/gates/rm-recursive-force/) a [`git-push-force`](https://emberdoor.federicocalo.dev/it/reference/gates/git-push-force/) | Un comando Bash o PowerShell corrisponde nel testo a un pattern distruttivo | Indirezione tramite variabile, alias o heredoc; ciò che fa un processo figlio |
 | [`secrets`](https://emberdoor.federicocalo.dev/it/reference/gates/secrets/) | Il contenuto di Write, Edit o NotebookEdit, o il contenuto che un comando di shell scrive in linea (`echo`, `printf`, un heredoc, uno script di `sed -i`), corrisponde a uno di dieci formati di segreto | Un segreto in un altro formato; il contenuto che un comando di shell prende da una variabile, da un file o da un processo figlio |
 | [`subagent-firewall`](https://emberdoor.federicocalo.dev/it/reference/gates/subagent-firewall/) | La risposta di un subagente supera 900 token stimati (tre volte `handoffSummaryTokenBudget`, predefinito 300) | Una risposta sotto quella soglia, per quanto lunga sembri |
-| [Validazione dei contratti](https://emberdoor.federicocalo.dev/it/concepts/contracts/) | `blackboard_write` riceve un artefatto che non rispetta il suo JSON Schema versionato (ventisette schemi) | Se un artefatto valido è vero |
+
+I contratti non sono un gate: `blackboard_write` non scrive un artefatto che non rispetta il suo [JSON Schema](https://emberdoor.federicocalo.dev/it/concepts/contracts/) versionato. Non giudica se un artefatto valido è vero.
 
 Tutti i 22 gate sono elencati in [Gate](https://emberdoor.federicocalo.dev/it/reference/gates/). Leggi i [Limiti](https://emberdoor.federicocalo.dev/it/start/limits/) prima di affidarti a uno di essi: le regole Bash cercano nel testo grezzo del comando, e le modalità auto e bypassPermissions di Claude Code instradano molte modifiche tramite Bash ([anthropics/claude-code#89251](https://github.com/anthropics/claude-code/issues/89251), aperta). Un file scritto tramite la shell è giudicato dalle regole dei segreti e dei percorsi protetti solo quando il comando stesso nomina la destinazione e il contenuto (`sed -i`, un heredoc, `tee`, una redirezione, `cp`, `mv`); una scrittura fatta da un processo figlio (`npm install`, uno script, `make`), dal codice in linea di un altro programma o tramite una variabile non è giudicata.
 

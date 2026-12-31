@@ -72,7 +72,7 @@ blocked. The [changelog](/en/project/changelog/) says what each release changed.
 Append `#<ref>` to the marketplace source to pin it to a branch or tag:
 
 ```bash
-claude plugin marketplace add fedcal/emberdoor#v0.3.10
+claude plugin marketplace add fedcal/emberdoor#v0.4.0
 ```
 
 You then read the catalog as it stood at that tag, and install the versions it lists. Emberdoor's own
@@ -83,7 +83,7 @@ that the tag installs. To change the pin, remove the marketplace with
 ## What the per-plugin tags are for
 
 Every plugin but the kernel declares a dependency on the kernel with a version range:
-`emberdoor-core` `^0.3.0`. Claude Code resolves a range against git tags named
+`emberdoor-core` `^0.4.0`. Claude Code resolves a range against git tags named
 `<plugin-name>--v<version>` on the repository that hosts the plugin. Emberdoor's plugins use
 relative-path sources, so those tags live in `fedcal/emberdoor`, beside the release tag `vX.Y.Z`:
 
@@ -218,5 +218,5 @@ Note that `repair --apply` exits `1` after restoring the deleted file, because t
 |---|---|---|
 | `already at the latest version` but the repository has a newer release | The marketplace is pinned to a tag with `#ref` | Re-add it with the newer ref, or without a ref to follow the default branch |
 | The version did not change after an update | The plugin loads in place from a local-path marketplace; `version` does not control that | Use the git source `fedcal/emberdoor` |
-| Installing a vertical fails or is disabled with `Requires "emberdoor-core@emberdoor"` | The kernel version is outside the `^0.3.0` range | Update `emberdoor-core` to the same release |
+| Installing a vertical fails or is disabled with `Requires "emberdoor-core@emberdoor"` | The kernel version is outside the `^0.4.0` range | Update `emberdoor-core` to the same release |
 | Clone fails over SSH | No GitHub SSH key | Set `CLAUDE_CODE_PLUGIN_PREFER_HTTPS=1` |
