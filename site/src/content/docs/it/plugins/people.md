@@ -1,6 +1,6 @@
 ---
 title: emberdoor-people
-description: "Competenze mancanti e piani di apprendimento, retribuzione negli annunci, strumenti che classificano i candidati e revisione degli accessi. Non valuta mai una persona e non dice chi assumere."
+description: "Competenze mancanti, piani di apprendimento, paga negli annunci, selezione dei candidati e revisione degli accessi. Non valuta persone né dice chi assumere."
 sidebar:
   order: 10.1
 last_reviewed: "2026-12-31"

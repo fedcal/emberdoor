@@ -1,6 +1,6 @@
 ---
 title: emberdoor-office
-description: "Quali agenti lavorano nelle tue sessioni di Claude Code, con quale strumento, da quanto tempo e quale ti ha chiesto qualcosa, da un registro locale che non contiene testi."
+description: "Quali agenti lavorano nelle tue sessioni di Claude Code, con quale strumento, da quanto tempo e quale ti ha chiesto qualcosa, da un registro locale senza testi."
 sidebar:
   order: 17
 last_reviewed: "2026-12-31"
