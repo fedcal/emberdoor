@@ -43,7 +43,7 @@
 import { deletedByFind } from './find-delete.mjs';
 import { step } from './judge-budget.mjs';
 import path from 'node:path';
-import { driveFolder, driveWord, quotedDrive } from './drive-folder.mjs';
+import { driveFolder, driveWord, folderReadings, folderWord, quotedDrive } from './drive-folder.mjs';
 import { SETTINGS_FILES, hardLinkedSettings } from './settings-link.mjs';
 import { foldName } from './fold-name.mjs';
 import { newPlaces, realPlace } from './real-place.mjs';
@@ -505,8 +505,8 @@ function isProtected(target, state, cwd = state.cwd) {
 export function changeDirectory(arg, state) {
   if (arg && CD_HINT.test(arg)) state.cdMentionedEmberdoor = true;
   if (!arg || arg === '-' || arg.startsWith('~') || /[$`￾]/.test(arg)) { state.cwd = null; return; }
-  // In PowerShell a backslash parts folders; elsewhere it is an escape.
-  const a = toPosix(state.pwsh ? arg : arg.replace(/\\(?=[^\\/])/g, ''));
+  // In PowerShell a backslash parts folders; elsewhere it is an escape, or on Windows either (folderReadings).
+  const a = toPosix(folderWord(arg, state, state.pwsh ? arg : arg.replace(/\\(?=[^\\/])/g, '')));
   if (state.cwd === null && !isAbsolute(a)) return;
   const next = resolveAgainst(state.cwd, a, state);
   state.cwd = next.length > MAX_CWD ? null : next;
@@ -585,7 +585,7 @@ export function gitParts(args, state) {
   let i = 0;
   while (i < args.length && args[i].startsWith('-')) {
     if (args[i] === '-C' && args[i + 1] !== undefined) {
-      const d = toPosix(args[i + 1]);
+      const d = folderWord(args[i + 1], state, toPosix(args[i + 1]));
       cwd = cwd === null && !isAbsolute(d) ? null : resolveAgainst(cwd, d, state);
       i += 2;
     } else if (args[i] === '-c') i += 2;
@@ -716,10 +716,10 @@ export function writesSwitchboard(cmd, cwd = '', depth = 0, from = new Map(), { 
   const text = String(cmd);
   if (clearsClaudeCodeForEmberdoorCli(text)) return true;
   // Either reading of the quotes that finds a write is a write.
-  return quoteReadings(text).some((reading) => readingWritesSwitchboard(text, cwd, reading, { depth, from, onlyReads, onSettled, pwsh }));
+  return quoteReadings(text).some((reading) => folderReadings(text).some((folders) => readingWritesSwitchboard(text, cwd, reading, { depth, from, onlyReads, onSettled, pwsh, folders })));
 }
 
-function readingWritesSwitchboard(text, cwd, reading, { depth, from, onlyReads, onSettled, pwsh }) {
+function readingWritesSwitchboard(text, cwd, reading, { depth, from, onlyReads, onSettled, pwsh, folders }) {
   const start = cwd ? driveFolder(toPosix(cwd), { pwsh }) : '';
   const { segments, dqSubst, meta } = tokenize(text, reading);
   const values = valuesOf(segments, meta, from);
@@ -728,6 +728,7 @@ function readingWritesSwitchboard(text, cwd, reading, { depth, from, onlyReads, 
     cwd: start.length > MAX_CWD ? null : start,
     start,
     pwsh,
+    folders,
     hardLinked: new Map(),
     cdMentionedEmberdoor: false,
     real: new Map(),

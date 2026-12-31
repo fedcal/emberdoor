@@ -9,11 +9,14 @@ import os from 'node:os';
 import path from 'node:path';
 import { after } from 'node:test';
 
-const real = process.platform === 'win32';
+/** Is this Windows itself? */
+export const real = process.platform === 'win32';
 /** False where this Node cannot replace a module (before 22.15) and the system is not Windows. */
 export const READY = real || typeof modules.registerHooks === 'function';
-const TOP = fs.realpathSync.native(fs.mkdtempSync(path.join(os.tmpdir(), 'windows-paths-')));
-after(() => fs.rmSync(TOP, { recursive: true, force: true }));
+/** Set in a hook that a test starts with asWindows(): the folder of that test, which it removes itself. */
+const GIVEN = process.env.WINDOWS_PATHS_TOP;
+const TOP = GIVEN || fs.realpathSync.native(fs.mkdtempSync(path.join(os.tmpdir(), 'windows-paths-')));
+if (!GIVEN) after(() => fs.rmSync(TOP, { recursive: true, force: true }));
 /** The folder of the tests as Windows names it, and as this system does. */
 export const WORK = real ? TOP : 'C:\\work';
 export const HERE = real ? TOP : path.join(TOP, 'work');
@@ -33,6 +36,9 @@ export function startWindows() {
   process.cwd = () => WORK;
 }
 
+/** Options of askHook() that make the hook see the same Windows as the test. */
+export const asWindows = (env = {}) => (real ? { env } : { flags: ['--import', import.meta.url], env: { ...env, WINDOWS_PATHS_TOP: TOP } });
+
 if (!real && READY) {
   const names = Object.keys(path.win32).filter((n) => /^[a-z]\w*$/i.test(n)).join(', ');
   const source = `const paths = process.getBuiltinModule('node:path').win32; export default paths; export const { ${names} } = paths;`;
@@ -41,4 +47,9 @@ if (!real && READY) {
     resolve: (name, context, next) => (name === 'node:path' && ours(context.parentURL) ? { url: 'windows:path', format: 'module', shortCircuit: true } : next(name, context)),
     load: (url, context, next) => (url === 'windows:path' ? { format: 'module', source, shortCircuit: true } : next(url, context)),
   });
+}
+if (GIVEN && !real) {
+  // A hook has loaded its modules when it reads its input, and Node itself needs the paths of this system until then.
+  const read = process.stdin[Symbol.asyncIterator];
+  process.stdin[Symbol.asyncIterator] = function start() { startWindows(); return read.call(this); };
 }

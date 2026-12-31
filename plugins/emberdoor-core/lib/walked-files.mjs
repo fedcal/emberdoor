@@ -186,7 +186,7 @@ function leftOut(seg, shown) {
 export function walkedCommands(segments, meta, ctx) {
   const out = { at: new Map(), names: new Map() };
   if (!segments.some((ws) => ws.some((w) => A_WALK.test(w)))) return out;
-  const state = { cwd: ctx.cwd, cdMentionedEmberdoor: false, pwsh: ctx.pwsh };
+  const state = { cwd: ctx.cwd, cdMentionedEmberdoor: false, pwsh: ctx.pwsh, folders: ctx.folders };
   const run = (i, words, file) => { if (!out.at.has(i)) out.at.set(i, []); out.at.get(i).push({ words, file, cwd: state.cwd }); };
   // `C:\a\b`: on Windows, and in PowerShell, a backslash is also what stands between two folders.
   const windows = ctx.dialect === 'powershell' || process.platform === 'win32';
