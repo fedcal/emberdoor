@@ -82,7 +82,7 @@ describe('a yes', () => {
 
   test('is not asked for when something stops it', async () => {
     const rows = [
-      ['a question that is open', { text: whole({ questions: '- [ ] And then?' }) }, {}, 'open-question'], ['a document that can be read in two ways', { text: whole({ risks: 'See [the old time][x].\n\n[x]: #goal\n[x]: #risks' }) }, {}, 'not-certain'], ['a part that is missing', { text: whole({ risks: null }) }, {}, 'incomplete'],
+      ['a question that is open', { text: whole({ questions: '- [ ] And then?' }) }, {}, 'open-question'], ['a document that can be read in two ways', { text: whole({ risks: 'See [the old time][x].\n\n[x]: #goal\n[x]: #risks' }) }, {}, 'incomplete'], ['a part that is missing', { text: whole({ risks: null }) }, {}, 'incomplete'],
       ['a version that others do not see', {}, { unsent: ['x'] }, 'not-sent'], ['two branches that parted', {}, { relation: 'apart', unsent: null }, 'apart'], ['after the merge', {}, { isMerged: true }, 'merged'],
       ['the text changed on the platform', {}, { platformTask: taskFrom({ text: 'Another.' }) }, 'task-changed'], ['the platform does not answer', {}, { platformTask: null }, 'task-not-read'],
       ['their own work, in a group', { writer: 'marta@example.invalid' }, {}, 'own-work'], ['nobody is on the list', { approvers: [] }, {}, 'nobody'], ['a task only here, in a group', { task: LOCAL() }, {}, 'send-first'],
@@ -91,6 +91,7 @@ describe('a yes', () => {
       const world = Object.assign(approvalsWorld(given), state);
       assert.deepEqual([await world.approve(), world.dialogs.length, world.here], [{ outcome: 'refused', reason }, 0, []], what);
     }
+    for (const goal of ['Why.\n\n<!-- a note', '<details>\n\nWhy.', '[a][b]\n\n[b]: https://a.example\n[b]: https://b.example']) assert.equal((await approvalsWorld({ text: whole({ goal }) }).approve()).reason, 'incomplete', goal);
     const noText = approvalsWorld();
     noText.task.fields.text.read = null;
     for (const world of [noText, approvalsWorld({ unread: { run: 'unread' } })]) assert.deepEqual([(await world.look()).stop, (await world.approve()).reason, (await world.step()).action], ['facts-not-read', 'facts-not-read', null]);

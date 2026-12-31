@@ -2,7 +2,7 @@
 
 How the desktop app gets from "it shows and approves an example" to "it takes a task from Jira or GitHub to production", cut into slices that one agent or person can finish, and that several can build at the same time.
 The reasons are in [ADR-0013](../adr/0013-merge-to-a-development-branch-then-try.md) and [ADR-0014](../adr/0014-drive-the-installed-claude-code.md) (both proposed), and the shared
-signatures in [the interfaces](app-tasks-interfaces.md). The screens (E-01 to E-39) were approved on 2026-12-25. **Nothing here is available today.**
+signatures in [the interfaces](app-tasks-interfaces.md). The screens (E-01 to E-45) were approved on 2026-12-25. **Nothing here is available today.**
 
 ## 1. Apart from the preview
 
@@ -82,7 +82,7 @@ flowchart LR
 | **0, can start now** | F1, F3, T5, C1, J1, G1, K3 | nothing yet; no two of them touch a file in common |
 | **1** | F2, F4, F5, F6, K4 | see an empty task page in a build of a developer |
 | **2** | T1, T2, T4, T6, W1, C0, K5 | **make a task on this computer, import from GitHub, read a task and the project's documents** |
-| **3** | T3, T7, T8, W2, W3, W4 | **match the states, write and approve an analysis, take a task, create it on GitHub**. Useful without Claude and without Jira |
+| **3** | T3, T7, T8, A1, W2, W3, W4 | **match the states, write and approve an analysis, take a task, create it on GitHub**. Useful without Claude and without Jira |
 | **4** | J2, D7, K1, K2 | the same with Jira |
 | **5** | K6, R1, D1, D2, D3, D4, D5, D6 | from the merge to production |
 | **6** | C2 to C12 | the work of the agents, seen in the app. Not published |
@@ -220,6 +220,14 @@ F3 adds all the contracts of the first waves at once. J1 and K3 add no contract,
 - **Contracts:** writes `approval.v1`; the order of the answers, the date ahead and a withdrawal that is not written yet as in 1.2 and 1.3
 - **Proof:** every combination of one or more people, own work or not, on the list or not, list missing; a list with one name and a second person who worked is a group of two; in a group, or when that is not known, a local task answers `send-first` and nothing is written; one changed letter of the analysis or of the task lapses it; a blocking question stops it; before the yes the page names each `no` of the analysis that lets the tests or the security check go; no command approves without the dialog; a clock that is an hour ahead: its yes does not count, its withdrawal does; 10 comes after 9; without a network a withdrawal holds every step of the app for that task, also after a restart, and the page says that the others do not see it
 - **After:** T7, F4, F6 · **Needs:** nothing · **Size:** L
+
+#### A1. An analysis from nothing, in fields
+- **Outcome:** I write a whole analysis by hand, without AI and without Markdown, and I am told what is missing.
+- **Covers:** 276 to 281 · screens E-40 to E-45
+- **Owns:** `src/parts/analysisWrite/`, `src/parts/analysis/` (`forms.mjs`, `joining.mjs`, `writing.mjs`, `by-hand.jsx`, `writing-words.mjs`), `src/core/tasks/analysis-phrases.mjs`, `test/unit/analysis-forms.test.mjs`, `test/unit/analysis-joining.test.mjs`, `test/unit/analysis-writing.test.mjs`, `test/unit/analysis-write-page.test.mjs`, `test/e2e/analysis-write.test.mjs`
+- **Contracts:** the document, the draft and the branch are those of T7. Adds `held` to the draft, and the commands `analysis.form` and `analysis.fill`
+- **Proof:** a field that is written changes nothing else of the document; words that it cannot take are kept, also after a restart, and no version is made; the conditions of the platform come in only when asked for, as they were shown; two people who add a condition at once keep both, and a number of a version is not given again; an incomplete analysis is saved and cannot be approved; a version that arrived meanwhile is not written over
+- **After:** T7, T8 · **Needs:** nothing · **Size:** L
 
 #### W1. The one path for writing on a platform
 - **Outcome:** a change is seen before, sent once, read back, and written in the history.
@@ -519,6 +527,7 @@ Neither is run by an agent by itself. Until X2 the engine asks nobody and refuse
 ## 6. Requirements
 
 The ids are those of the approved screens. This table is their only public copy, one sentence each. A slice may cover a part; the last one named completes it.
+The drawing of E-40 to E-45 has no ids: 276 to 281 were numbered here on 2026-12-25, and their sentences wait for the maintainer.
 
 | REQ-DESK | In one sentence | Slices |
 |---|---|---|
@@ -618,6 +627,12 @@ The ids are those of the approved screens. This table is their only public copy,
 | 273 | I recognise an agent by its figure, and always know that it is not a person | G1, C9 |
 | 274 | If the specialist for a language is missing I read it, and decide myself whether to use another | K3, C11 |
 | 275 | When nobody knows whether a program still works, the folder stays held until it stops or I free it, with my name and the time in the history | C3, C2 |
+| 276 | I write a whole analysis by hand in three tabs, in the language of the app, without AI and without knowing its file | A1 |
+| 277 | What I type in an analysis is never lost: it is there when I come back, after a restart, and when a save was refused | A1 |
+| 278 | The conditions already written on Jira or GitHub are shown to me first, and come into the analysis only if I ask | A1 |
+| 279 | I say what the task touches with sixteen answers, and the app writes the table | A1 |
+| 280 | I can save an analysis that is not finished: nobody can approve it, and the page says what is missing and leads me there | A1 |
+| 281 | If another version arrived while I was writing I am told, nothing is written over, and the conditions of both of us stay | A1 |
 
 **Two of them cannot be met as written today.** 267 asks for the sign-in to be "not known until it starts", while the documentation has a command that answers it without starting a model: C0 follows the command and says so.
 266 asks to stop one worker: no documented way exists for another program, so C12 offers the team only until X2 has found one.

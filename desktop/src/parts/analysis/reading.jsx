@@ -6,23 +6,27 @@ import { DocumentPage } from '../../ui/document.jsx';
 import { Badge, Button, Choice, Code, Disclosure, Facts, List, Message, Row, Section, Stack, Words } from '../../ui/kit.jsx';
 import { useInterface } from '../../ui/platform.mjs';
 import { LongText, PageState } from '../../ui/task-pieces.jsx';
+import { Complete, WriteButton } from './by-hand.jsx';
 import { placeOf } from './part.mjs';
 import { Sending } from './sending.jsx';
 
 /** Past this many the versions are a list to open, and not side by side. */
 const IN_SIGHT = 7;
 
-/** A gap is `what:which`, where `which` is a part or the number of a condition. */
+/** A gap is `what:which`, where `which` is a part, the number of a condition, or a line with the sign that is on it. */
 function gapOf(t, language, gap) {
-  const [what, which] = gap.split(':');
+  const [what, which, sign] = gap.split(':');
   const part = SECTIONS.find(({ id }) => id === which);
-  return t(`analysis.gap.${what}`, { which: part ? part.title[language] : which });
+  return t(`analysis.gap.${what}`, { which: part ? part.title[language] : which, sign });
 }
 
-function Lacking({ data: { missing, language } }) {
+const canWrite = ({ number, last, relation, isWhole }) => number === last && relation !== 'apart' && isWhole;
+
+function Lacking({ data }) {
   const { t } = useInterface();
+  const { missing, open, language } = data;
   if (missing.length === 0) return null;
-  return <Message id="analysis-missing" tone="danger" body={<><Words strong>{t('analysis.missing')}</Words><List kind="bullets" items={missing.map((gap) => ({ key: gap, content: <Words>{gapOf(t, language, gap)}</Words> }))} /></>} />;
+  return <Message id="analysis-missing" tone="danger" body={<><Words strong>{t('analysis.missing')}</Words><List kind="bullets" items={missing.map((gap) => ({ key: gap, content: <Words>{gapOf(t, language, gap)}</Words> }))} />{canWrite(data) && <Complete missing={missing} open={open} />}</>} />;
 }
 
 const stateOf = ({ number, last, missing, isWhole }) => (number < last ? ['neutral', 'old'] : !isWhole ? ['unmeasured', 'not-measured'] : missing.length > 0 ? ['danger', 'lacking'] : ['warning', 'to-read']);
@@ -45,6 +49,7 @@ function Brief({ data }) {
   return (
     <Section bare level={3} id="analysis-brief" title={t('analysis.brief')} badge={<Badge tone={tone} data={{ analysis: word }}>{t(`analysis.is.${word}`)}</Badge>}>
       <Facts pairs={[[t('analysis.brief.outcome'), words('outcome')], [t('analysis.brief.estimate'), words('estimate')], [t('analysis.brief.open'), asked], [t('analysis.brief.unknown'), words('unknown')], [t('analysis.brief.touches'), <Touches key="touches" touches={touches} />]]} />
+      {canWrite(data) && touches?.unknown > 0 && <Row><WriteButton id="answer-touches" tab="touches">{t('analysis.write.answer')}</WriteButton></Row>}
     </Section>
   );
 }
@@ -82,7 +87,10 @@ function Correct({ data: { number, last, page, draft, relation } }) {
   return (
     <Stack space="tight">
       {draft.state === 'found' && <Words>{t('analysis.draft.there')}</Words>}
-      <Row><Button id="correct-analysis" starts="analysis.edit" onPress={session.correctAnalysis}>{t(draft.state === 'found' ? 'analysis.go-on' : 'analysis.correct')}</Button></Row>
+      <Row>
+        <Button id="correct-analysis" starts="analysis.edit" onPress={session.correctAnalysis}>{t(draft.state === 'found' ? 'analysis.go-on' : 'analysis.correct')}</Button>
+        <WriteButton id="write-analysis" tab="conditions">{t('analysis.write.correct')}</WriteButton>
+      </Row>
     </Stack>
   );
 }

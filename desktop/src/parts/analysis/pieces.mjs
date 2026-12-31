@@ -59,7 +59,8 @@ function cut(text, start, end) {
   return pieces;
 }
 
-function placedIn(text, language) {
+/** The parts with the places of their pieces in the text, for whoever puts something there. */
+export function placedIn(text, language) {
   const read = readAnalysis(text, { language });
   if (!read.ok) return null;
   return read.sections.filter(({ from }) => from !== null).toSorted((one, other) => one.from - other.from).map(({ id, state, from, body, to }) => ({

@@ -17,6 +17,7 @@
  *   text    the whole document as it would be saved
  *   typing  what is in an open field and was not kept yet, `{ field, text }`, or null
  *   place   the part where the person was, or null
+ *   held    only when there are any: words that the document cannot take as they are, `{ field: text }`, so that they are not lost
  */
 import { CommandError } from '../../core/command-error.mjs';
 import { LANGUAGES, SECTIONS } from '../../core/tasks/analysis.mjs';
@@ -36,8 +37,10 @@ const isBase = (value) => value === null || (hasOnly(value, ['commit', 'text']) 
 const isTyping = (value) => value === null || (hasOnly(value, ['field', 'text']) && typeof value.field === 'string' && value.field.length <= LONGEST_NAME && isText(value.text));
 const isPlace = (value) => value === null || SECTIONS.some(({ id }) => id === value);
 
+const isHeld = (value) => isObject(value) && Object.entries(value).every(([field, text]) => field.length <= LONGEST_NAME && isText(text));
+
 /** Whether the window, or the disk, gave a whole draft. */
-export const isDraft = (draft) => hasOnly(draft, ['language', 'base', 'text', 'typing', 'place']) && LANGUAGES.includes(draft.language) && isBase(draft.base) && isText(draft.text) && isTyping(draft.typing) && isPlace(draft.place);
+export const isDraft = (draft) => hasOnly(draft, ['language', 'base', 'text', 'typing', 'place', ...(isObject(draft) && 'held' in draft ? ['held'] : [])]) && (!('held' in draft) || isHeld(draft.held)) && LANGUAGES.includes(draft.language) && isBase(draft.base) && isText(draft.text) && isTyping(draft.typing) && isPlace(draft.place);
 const isKept = (value) => isObject(value) && isDraft(value.draft) && typeof value.at === 'string';
 
 export function createDrafts({ dataStore, project, now = () => new Date() }) {

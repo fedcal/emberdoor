@@ -87,13 +87,28 @@ the answer about one task is kept as long as its branches do not move.
 
 - The page says what is missing first, by name, then who else can see the analysis, the summary, the version, and the text. What the document does not say is "not said", never a guess.
 - **A link leads only to a title of the same document.** Any other address is written out and cannot be pressed.
-- The text is corrected one paragraph or list at a time, as it is written in the file. Tables, code and titles are corrected in the file: no page is drawn for them yet, nor for an analysis that begins from nothing.
+- The text is corrected one paragraph or list at a time, as it is written in the file. Code, titles and other tables are corrected in the file. The conditions and what the task touches have a page of their own, below.
 - The window sends the words of one piece, with a `stamp` of the text that it saw. When the text is another one by then, the answer is `analysis-changed`, and nothing is written.
 - A piece cannot change another part: a title of a part, a block that is not closed or a character that nobody sees is refused, and the words stay in the field.
 - What is typed is saved half a second after the first letter that is not saved yet. While that fails, the page says so, the words stay in the field, and `unsaved` is true. Another task can be opened meanwhile: the words are there again when the first one is.
-- A version that arrived meanwhile is joined part by part. Only when both changed the same part the person chooses, with both texts whole in sight.
+- **While a paragraph is kept, a part goes back, versions are joined or one is saved, no paragraph opens and no letter gets in** (`error.busy`): the page that comes back closes the field.
+- A version that arrived meanwhile is joined part by part, and the conditions one by one. Only when both changed the same part the person chooses, with both texts whole in sight.
   The choices are about one version, whose commit goes back with them (`seen`). When another one is there by then, nothing is joined: the page shows the two texts of now, and nothing is chosen.
 - The computer's side keeps the text that was opened until there is a draft. So the first letter is saved also when a version arrived, or the analysis went away or cannot be read, after the page was opened.
+
+## Written in fields
+
+`src/parts/analysisWrite` is a page of its own (E-41, E-42, E-43, E-45), with three tabs: the text, the conditions, what the task touches. The way to it and what happens after a save are in the panel (E-40, E-44).
+
+- **The document stays the only thing that is kept.** `forms.mjs` reads the fields from it and writes one field in its place, and reads back what it wrote. There is no second reader and no second draft: `analysis.form` and `analysis.fill` work on the draft of the paragraphs, in the same queue.
+- An analysis that begins from nothing has the language of the app. Until something is written nothing is kept, and its `stamp` is `new:<language>`.
+- **Words that the document cannot take are kept beside it**, in `held` of the draft, by field: the title of another part, a block or a comment that is not closed, a character that nobody sees. The field shows them with the reason. While there are any, `analysis.save` answers `analysis-held`.
+- **What is typed while a version is being saved is not in it.** It goes into a new draft, the page stays open, and it says that the version was saved without those words. What is typed in a condition while it is being taken away goes with the condition.
+- A part whose last version has titles, code or other tables is shown as it is written, and is corrected in the file or by the paragraph.
+- A new condition has the next number after every version. When the versions cannot be read, no number is given.
+- **The conditions of the platform are text from outside.** They are shown as they would come in, on one line, with the characters that nobody sees written out and what is suspect marked. They come in only at a press, with no proof, and only when they are still those that were shown.
+- When a version arrived meanwhile, conditions are joined one by one. If both sides gave the same number to a new one, the one of the draft takes the next number, and the page says so.
+- Taking away a condition that no version has as it is now asks first. A number that was taken away is not used again.
 
 ## What is missing
 
@@ -107,5 +122,13 @@ the answer about one task is kept as long as its branches do not move.
 | `no-number:<row>` | a row of a condition without a number |
 | `number-twice:<C1>` | two conditions with the same number |
 | `code-proof:<C1>`, `product-proof:<C1>` | the proof that lacks |
+| `left-open:<line>:<sign>` | the line opens a comment, or an element such as `<pre>`, `<script>` or `<details>`, and nothing closes it |
+| `shown-otherwise:` | the reader has a warning about a link: another program could show the text in another way |
 
 **What is not understood counts as missing.** A text that is not an analysis lacks all twelve parts.
+**Who approves looks at `missing`, and not at `approvable`**: the step, the approval and the check of the engine. So whatever makes `approvable` false is in this list too.
+
+`left-open` is worked out by `src/core/tasks/document/unclosed.mjs`. The app shows such a sign as a word, while a platform hides what follows it, or shows it as something else. What opens counts also when it is in doubt, and what closes
+only when it is not: an end in a block of code, between backticks, in a comment, in a value between quotes or in the cell of a table closes nothing outside it. A sign that is only text goes between backticks, or in a block of code after an empty line.
+
+The pages add one of their own (`saidGaps` in `page.mjs`): `no-words:<C1>`, a numbered condition that says nothing.

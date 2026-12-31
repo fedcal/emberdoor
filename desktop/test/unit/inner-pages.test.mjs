@@ -61,7 +61,7 @@ test('nothing is marked while the part it is reached from has no page yet', asyn
 });
 
 test('the pages of the interface have no entry, whichever of them is there already', () => {
-  assert.deepEqual(FROM, { task: 'tasks', taskImport: 'tasks', taskStates: 'tasks', engineCheck: 'workspace', worker: 'workspace', handoffs: 'workspace' });
+  assert.deepEqual(FROM, { task: 'tasks', taskImport: 'tasks', taskStates: 'tasks', analysisWrite: 'tasks', engineCheck: 'workspace', worker: 'workspace', handoffs: 'workspace' });
   for (const [id, from] of Object.entries(FROM)) {
     const part = EVERY_PART.find((one) => one.id === id);
     assert.ok(!VIEWS.includes(id) && !MORE_VIEWS.includes(id), id);

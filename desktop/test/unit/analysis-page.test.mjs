@@ -23,6 +23,12 @@ describe('reading', () => {
     assert.match(s.words(), /^✕\nSomething is missing in this analysis, so nobody can approve it\.[\s\S]*The part “Risks” is missing or empty\.[\s\S]*Not complete[\s\S]*Questions without an answer: 1\.[\s\S]*And the shop\?/);
   });
 
+  test('what is opened and never closed is named with its line, in either language', async () => {
+    const texts = [whole({ goal: 'Why.\n\n<!-- a note', risks: 'Many.\n\n<PRE>' })];
+    assert.match((await page({ texts })).words(), /nobody can approve it\.[\s\S]*Line 7 opens <!-- and nothing closes it[\s\S]*Line 29 opens <pre> and nothing closes it[\s\S]*Complete the text/);
+    assert.match((await page({ texts, language: 'it' })).words(), /La riga 7 apre <!-- e niente lo chiude/);
+  });
+
   test('an older version is read as it was, says so, and is not corrected', async () => {
     const s = await page({ texts: [whole(), whole({ risks: 'Newer.' })] });
     await s.session.showAnalysisVersion(1);
@@ -175,6 +181,38 @@ describe('correcting', () => {
     await s.press('save-analysis');
     assert.equal(s.status(), 'analysis.saved');
     assert.match(s.words(), /Longer\./);
+  });
+
+  test('while a version is saved, a part goes back or two versions are joined, no paragraph opens: its words would be lost', async () => {
+    for (const [command, name] of [['analysis.save', 'save-analysis'], ['analysis.back', 'analysis-back-risks'], ['analysis.join', 'join-analysis']]) {
+      const s = await page({ texts: [TWO] });
+      await s.press('correct-analysis');
+      await s.press('analysis-piece-risks-1-open');
+      s.type('analysis-piece-risks-1', 'Mine.');
+      await s.press('keep-piece');
+      if (command === 'analysis.join') {
+        s.branch.add(whole({ risks: 'One.\n\nTwo.', estimate: 'Longer.' }));
+        await s.press('leave-correcting');
+        await s.press('correct-analysis');
+      }
+      const seen = [];
+      s.during(command, async () => { await s.press('analysis-piece-goal-0-open'); seen.push(s.status(), s.byId('analysis-piece-goal-0')); });
+      await s.press(name);
+      assert.deepEqual(seen, ['error.busy', undefined], command);
+    }
+  });
+
+  test('while a paragraph is kept, a letter does not get into the field that is about to close', async () => {
+    const s = await page({ texts: [TWO] });
+    await s.press('correct-analysis');
+    await s.press('analysis-piece-risks-0-open');
+    s.type('analysis-piece-risks-0', 'Kept.');
+    const seen = [];
+    s.during('analysis.keep', () => { s.type('analysis-piece-risks-0', 'Kept. And more'); seen.push(s.status(), s.byId('analysis-piece-risks-0').props.value, s.session.isUnsaved()); });
+    await s.press('keep-piece');
+    assert.deepEqual(seen, ['error.busy', 'Kept.', true]);
+    assert.match(s.words(), /Kept\./);
+    assert.equal(s.session.isUnsaved(), false);
   });
 
   test('a part goes back as it was, and all of it can be thrown away', async () => {

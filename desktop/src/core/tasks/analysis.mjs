@@ -17,6 +17,7 @@ import { linesOf } from './document/lines.mjs';
 import { markdown } from './document/markdown.mjs';
 import { readWith } from './document/read.mjs';
 import { cellsOf } from './document/table.mjs';
+import { unclosedIn } from './document/unclosed.mjs';
 import { isTaskKey } from './task.mjs';
 
 export const LANGUAGES = Object.freeze(['en', 'it']);
@@ -88,7 +89,7 @@ function parse(input) {
   let source = null;
   let pieces = null;
   const read = readWith({ markdown(text) { const page = markdown(text); source = text; pieces = page.pieces; return page; } }, input);
-  return read.ok ? { ...read, source, starts: pieces.filter(({ as }) => as === 'block'), left: pieces.filter(({ as }) => as === 'left') } : read;
+  return read.ok ? { ...read, source, pieces, starts: pieces.filter(({ as }) => as === 'block'), left: pieces.filter(({ as }) => as === 'left') } : read;
 }
 
 /* ------------------------------------------------------------------ what the task touches */
@@ -101,7 +102,7 @@ const foldedArea = (name) => name.trim().toLowerCase().replace(/[\s_]+/g, '-');
 function rowOf(line) {
   const cells = cellsOf(line).cells.map(({ text }) => text.replaceAll('\\|', '|'));
   const [area = '', answer = '', where = '', kinds = ''] = cells;
-  return { area: bare(area), answer: bare(answer), point: isUsable(where) ? where : null, kinds: [...new Set(kinds.split(',').map((kind) => bare(kind.trim())).filter(Boolean))], isLong: cells.length > 4 };
+  return { area: bare(area), answer: bare(answer), point: isUsable(where) ? where : null, hasPlace: where !== '', kinds: [...new Set(kinds.split(',').map((kind) => bare(kind.trim())).filter(Boolean))], isLong: cells.length > 4 };
 }
 
 /** Why there is no table to read, or its rows. Two of them are none: nobody could say which one was meant. */
@@ -118,7 +119,8 @@ function rowsOf({ source, blocks, starts, left }) {
   let before = 0;
   const table = tablesIn(blocks).find((one) => { const isIt = before === first; before += cellsIn(one).length; return isIt; });
   if (table?.head.length !== 4) return { problem: 'other-columns' };
-  return { problem: null, table, rows: lines.slice(at + 3, at + 3 + table.rows.length).map(rowOf) };
+  const last = lines[at + 2 + table.rows.length];
+  return { problem: null, table, rows: lines.slice(at + 3, at + 3 + table.rows.length).map(rowOf), from: mark.from, to: last.at + last.text.length };
 }
 
 /** Why the answer of a row counts as not known, or null. */
@@ -162,6 +164,24 @@ function touchesOf(page) {
  * `bare` are those with a `yes` that names nothing.
  */
 export const touchesIn = (input) => touchesOf(parse(input)).found;
+
+/** What the form can write for one area, and nothing that would be read as something else. */
+export const isPlace = (point) => isUsable(cell(point));
+const isRowOfForm = ({ area, answer, point, hasPlace, kinds, isLong }) => AREAS.includes(area) && ['yes', 'no', 'not-known', ''].includes(answer) && !isLong && hasPlace === (point !== null) && kinds.every(isWholeKind);
+
+/**
+ * The same table for a form: `{ state: 'rows', from, to, rows, doubts }`, where `rows` has the answer of each area as it is written, also
+ * one that does not count. `absent` when there is none, and `in-file` when a form could not give back all that is written there.
+ */
+export function touchesForm(input) {
+  const page = parse(input);
+  if (!page.ok) return { state: 'in-file' };
+  const { problem, rows = [], from, to } = rowsOf(page);
+  if (problem) return { state: /emberdoor:touches/i.test(page.source) ? 'in-file' : 'absent' };
+  if (!rows.every(isRowOfForm) || new Set(rows.map(({ area }) => area)).size < rows.length) return { state: 'in-file' };
+  const of = (area) => { const { answer = '', point = null, kinds = [] } = rows.find((one) => one.area === area) ?? {}; return { answer: answer || 'not-known', point, kinds }; };
+  return { state: 'rows', from, to, rows: Object.fromEntries(AREAS.map((area) => [area, of(area)])), doubts: judge(rows).doubts };
+}
 
 /** One line, without what would end the cell or be read as the mark of a table. */
 const cell = (text) => text.replaceAll(TOUCHES, TOUCHES.replace(':', ' ')).replace(/\s+/g, ' ').trim().replace(/(?<!\\)\|/g, '\\|');
@@ -229,6 +249,11 @@ function openItem({ checked, blocks }) {
 /* ------------------------------------------------------------------ the conditions */
 
 const NUMBERED = /^(C[1-9][0-9]{0,2})[.:]?\s+(\S[^]*)$/;
+/** The number and the words of a first cell as it is written, for a form: there a condition can have no words yet. */
+export function numberedCell(source) {
+  const [, id = null, what = ''] = /^(?:\*\*)?(C[1-9][0-9]{0,2})(?![\p{L}\p{N}])[.:]?(?:\*\*)?[ \t]*([^]*)$/u.exec(source) ?? [];
+  return { id, what };
+}
 const isProof = (words) => isWritten(words) && !BARE_NONE.test(words);
 
 /** Every row of every table of the part is a condition: its words, the proof of the code, the proof in the product. */
@@ -274,7 +299,8 @@ export function movedNumbers(earlier, now) {
  * `{ ok: true, approvable, warning, sections, conditions, open, touches, missing }`, or `{ ok: false, reason }` as the reader of
  * documents says it. `sections` has all twelve, `{ id, state, from, body, to }` with `there`, `empty`, `absent` or `twice`.
  * `open` are the words of the questions without an answer. `missing` are codes, `what:which`: `section`, `section-twice`,
- * `no-conditions`, `no-number`, `number-twice`, `code-proof`, `product-proof`.
+ * `no-conditions`, `no-number`, `number-twice`, `code-proof`, `product-proof`, `left-open:<line>:<sign>` for what is opened and never
+ * closed, and `shown-otherwise` for any other warning of the reader. Who approves looks only at `missing`, so no warning is only a flag.
  */
 export function readAnalysis(input, { language }) {
   if (!LANGUAGES.includes(language)) throw new Error('no such language of an analysis');
@@ -285,10 +311,18 @@ export function readAnalysis(input, { language }) {
   const sections = SECTIONS.map((one) => sectionOf(one, parts, language, table));
   const { conditions, gaps } = conditionsIn(blocksOf('proofs', parts, language).filter((block) => block !== table));
   const lacking = sections.flatMap(({ id, state }) => ({ there: [], twice: [`section-twice:${id}`] })[state] ?? [`section:${id}`]);
+  const unclosed = unclosedIn(page.source, page.pieces);
   return {
-    ok: true, approvable: page.approvable, warning: page.warning ?? null, sections, conditions, open: openIn(blocksOf('questions', parts, language)), touches,
-    missing: [...lacking, ...gaps],
+    ok: true, approvable: page.approvable && unclosed.length === 0, warning: page.warning ?? (unclosed.length > 0 ? 'left-open' : null),
+    sections, conditions, open: openIn(blocksOf('questions', parts, language)), touches,
+    missing: [...lacking, ...gaps, ...unclosed.map(({ line, sign }) => `left-open:${line}:${sign}`), ...(page.approvable ? [] : ['shown-otherwise:'])],
   };
+}
+
+/** Whether these words, alone, open something that they do not close. */
+export function leavesOpen(words) {
+  const page = parse(words);
+  return page.ok && unclosedIn(page.source, page.pieces).length > 0;
 }
 
 const HEADS = Object.freeze({
@@ -296,12 +330,15 @@ const HEADS = Object.freeze({
   it: { touches: 'Che cosa tocca questa attività', conditions: ['È fatta quando', 'Prova del codice', 'Prova nel prodotto'] },
 });
 /** Words of a platform as words of the document: one line, no link, no heading, no mark of ours. */
-const asWords = (title) => cell(plain(title.replace(/\s+/g, ' '))).replaceAll('\\|', '|').replace(/[\\`*_[\]<>#|~&@]|:(?=\/\/)|(?<=www)\./gi, '\\$&');
+export const asWords = (outside) => cell(outside).replaceAll('\\|', '|').replace(/[\\`*_[\]<>#|~&@]|:(?=\/\/)|(?<=www)\./gi, '\\$&');
+
+export const touchesTitle = (language) => `### ${HEADS[language].touches}`;
+/** The conditions, each `{ id, what, code, product }`, one row for each. */
+export const conditionsTable = (language, rows = []) => [`| ${HEADS[language].conditions.join(' | ')} |`, '|---|---|---|', ...rows.map(({ id, what, code, product }) => `| **${id}.** ${cell(what)} | ${cell(code)} | ${cell(product)} |`.replace(/ {2,}\|/g, ' |'))].join('\n');
 
 export function skeletonOf({ language, title }) {
-  const { touches, conditions } = HEADS[language];
-  const under = { changes: [`### ${touches}`, touchesTable()], proofs: [`| ${conditions.join(' | ')} |\n|---|---|---|`] };
-  return `${[`# ${asWords(title)}`, ...SECTIONS.flatMap(({ id, title: names }) => [`## ${names[language]}`, ...(under[id] ?? [])])].join('\n\n')}\n`;
+  const under = { changes: [touchesTitle(language), touchesTable()], proofs: [conditionsTable(language)] };
+  return `${[`# ${asWords(plain(title.replace(/\s+/g, ' ')))}`,...SECTIONS.flatMap(({ id, title: names }) => [`## ${names[language]}`, ...(under[id] ?? [])])].join('\n\n')}\n`;
 }
 
 /* ------------------------------------------------------------------ where it is */

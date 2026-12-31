@@ -3,6 +3,7 @@ import { useEffect } from 'react';
 import { Button, Code, Message, Row, Stack, Words } from '../../ui/kit.jsx';
 import { useInterface } from '../../ui/platform.mjs';
 import { PageState } from '../../ui/task-pieces.jsx';
+import { ByHand } from './by-hand.jsx';
 import { Correcting } from './correcting.jsx';
 import { Found } from './reading.jsx';
 import { AsOf } from './sending.jsx';
@@ -22,7 +23,8 @@ function Absent({ data: { where, draft, platform }, id }) {
           {where.files.map((file) => <Code key={file}>{file}</Code>)}
         </Stack>
       </PageState>
-      {draft.state === 'found' && <Message id="analysis-orphan" tone="warning" body={<><Words>{t('analysis.orphan')}</Words><Row><Button id="correct-analysis" starts="analysis.edit" onPress={session.correctAnalysis}>{t('analysis.go-on')}</Button></Row></>} />}
+      {(draft.progress || draft.state !== 'found') && <ByHand draft={draft} />}
+      {draft.state === 'found' && !draft.progress && <Message id="analysis-orphan" tone="warning" body={<><Words>{t('analysis.orphan')}</Words><Row><Button id="correct-analysis" starts="analysis.edit" onPress={session.correctAnalysis}>{t('analysis.go-on')}</Button></Row></>} />}
     </Stack>
   );
 }
