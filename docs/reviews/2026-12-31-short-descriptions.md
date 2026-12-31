@@ -1,4 +1,4 @@
-# Short descriptions of the core, dev and quality plugins
+# Short descriptions of the plugins
 
 2026-12-31. This page lets a reviewer judge, by reading, whether two agents or two skills can still be told apart after
 their descriptions were shortened.
@@ -10,7 +10,7 @@ their descriptions were shortened.
 | Agents (32) | 4,054 | 1,631 |
 | Skills (42) | 4,930 | 2,135 |
 | **The three plugins** | **8,984** | **3,766** |
-| All 35 plugins, with the session-start text | 35,769 | 30,551 |
+| All 35 plugins, with the session-start text, after these three | 35,769 | 30,551 |
 
 Tokens are estimates at four characters each, from `emberdoor tokens --budget`. The ceiling is 5,000 and stays 5,000: with
 every plugin enabled it is not met.
@@ -131,3 +131,53 @@ agent does it in its own context. They are `threat-model` and `security-architec
 and `memory-curator`, `runbook` and `runbook-author`, `define-slo` and `sre-planner`, `perf-budget` and
 `performance-engineer`, `quarantine-flaky` and `e2e-engineer`, `test-plan` and `test-strategist`. Their descriptions do not
 say which of the two to take, and the earlier ones did not either.
+
+## The other plugins
+
+On the same day the descriptions of the other plugins were shortened in the same way: 199 files in 31 plugins.
+`emberdoor-workflow` had short ones already. `emberdoor-oss:security-advisory` and `emberdoor-ops:release` were not changed:
+the model cannot choose them.
+
+| After group | Plugins | Descriptions of all 35 plugins |
+|---|---|---:|
+| start | core, dev and quality already short | 30,464 |
+| 1 | accounting, economics, tax, deals, risk, procurement, assurance | 28,288 |
+| 2 | growth, marketing, sales, support, service, people, business | 23,224 |
+| 3 | legal, standards, sustainability, security, oss, research | 19,664 |
+| 4 | ai, data, ops, infra, platforms, delivery, mobile | 16,934 |
+| 5 | pmo, games, graph, office | 14,999 |
+
+With the session-start text: 15,086. The ceiling of 5,000 is still not met with every plugin enabled. The names alone, with no
+description, are about 2,529.
+
+**No reader has tried requests on these 199 texts yet, and no model was run.** The 40 requests above are nearly all about the first
+three plugins. A script checked that the earlier text is whole in each body and that nothing else in the 199 files changed.
+
+The closest pairs over all plugins, with a similar measure (its figures are not comparable with those of the table above):
+
+| Before | After | Kind and pair | Words in common |
+|---:|---:|---|---|
+| 0.50 | 0.53 | agent dev:fastapi-engineer / dev:python-engineer | fastapi engineer writ review any servic python |
+| 0.33 | 0.52 | agent dev:accessibility-engineer / legal:accessibility-compliance-analyst | accessibility conformanc claim complianc analyst |
+| 0.46 | 0.47 | agent dev:frontend-performance-engineer / quality:performance-engineer | frontend performanc engineer spe web pag backend |
+| 0.45 | 0.43 | agent dev:angular-engineer / dev:typescript-engineer | angular engineer writ review react next typescript |
+| 0.44 | 0.42 | skill dev:design-palette / dev:design-tokens | design palett colour dark check contrast cod token |
+| 0.42 | 0.41 | agent quality:observability-engineer / quality:sre-planner | observability engineer alert incident slo sr planner |
+| 0.43 | 0.41 | agent dev:react-next-engineer / dev:typescript-engineer | react next engineer writ tsx typescript |
+| 0.30 | 0.41 | skill dev:audit-accessibility / legal:accessibility-statement | audit accessibility publish conformanc claim statement |
+| 0.34 | 0.40 | skill legal:keep-contracts / procurement:keep-vendors | keep renewal notic renew soon |
+| 0.40 | 0.39 | agent dev:database-architect / dev:migration-engineer | databas architect design schema tabl liv migr engineer |
+| 0.31 | 0.34 | agent dev:angular-engineer / dev:react-next-engineer | engineer writ cod includ react next typescript |
+| 0.31 | 0.33 | agent dev:integration-architect / dev:protocol-engineer | integr architect wir protocol engineer |
+| 0.32 | 0.33 | skill dev:design-api-contract / dev:evolve-schema | design api contract event chang publish evolv schema |
+| 0.22 | 0.32 | agent dev:domain-modeler / research:domain-researcher | domain busines learn unknown researcher |
+| 0.32 | 0.31 | agent dev:appsec-reviewer / dev:security-architect | appsec reviewer security flaw cod design architect |
+| 0.21 | 0.31 | skill core:token-budget / economics:ai-spend-report | token claud cod expensiv spend report |
+| 0.32 | 0.31 | agent dev:service-versioning-engineer / quality:contract-tester | servic version engineer chang test contract tester |
+| 0.25 | 0.30 | agent dev:react-next-engineer / mobile:mobile-engineer | react engineer incubat chang nativ mobil |
+| 0.26 | 0.29 | agent business:strategy-analyst / procurement:sourcing-analyst | analyst criteria fix chosen |
+| 0.14 | 0.28 | skill pmo:groom-backlog / pmo:run-sprint | real clos sprint start |
+
+Two pairs came closer and do not name each other: `pmo:groom-backlog` / `pmo:run-sprint` in the first direction, and
+`business:strategy-analyst` / `procurement:sourcing-analyst`. What tells them apart is "splitting, estimating, ordering" against
+"goal, daily, review", and "strategic options" against "suppliers' offers".

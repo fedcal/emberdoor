@@ -166,7 +166,7 @@ Misura due cose e confronta ciascuna con un tetto:
 
 | Cifra | Tetto | Misurata il 2026-12-31 | Esito |
 |---|---:|---:|---|
-| **Fissa**: nomi e descrizioni di ogni agente e skill, più il testo di avvio, una volta per sessione | 5.000 | circa 30.600 con tutti i 35 plugin; circa 800 con il solo `emberdoor-core` | **oltre di circa 25.600** con tutto abilitato; entro il tetto con il solo kernel |
+| **Fissa**: nomi e descrizioni di ogni agente e skill, più il testo di avvio, una volta per sessione | 5.000 | circa 15.100 con tutti i 35 plugin; circa 800 con il solo `emberdoor-core` | **oltre di circa 10.100** con tutto abilitato; entro il tetto con il solo kernel |
 | **Richiamo**: ciò che si aggiunge a un prompt a cui nessun fatto registrato risponde | 150 | circa 131, media di 20 prompt fissi sui 45 fatti di questo repository (534 con il punteggio di 0.3.7) | entro il tetto |
 
 Il codice di uscita è `0` entro entrambi i tetti, `1` oltre uno dei due, `2` quando una cifra non si è potuta misurare. Di
@@ -176,51 +176,50 @@ repository esegue il comando a ogni modifica. Poiché la cifra fissa era già ol
 lì il superamento è un avviso, non un errore.
 
 **Con tutti i plugin abilitati il tetto di 5.000 non è rispettato**, e non è stato alzato per farcelo stare. Il 2026-12-31
-le descrizioni di `emberdoor-core`, `emberdoor-dev` ed `emberdoor-quality` sono state accorciate, da circa 8.980 token a
-circa 3.770; il testo intero è passato nel corpo di ogni file, che si legge solo quando quell'agente o quella skill viene
-usata. Gli altri plugin hanno ancora quelle lunghe. **Se Claude sceglie ancora l'agente o la skill giusta non è stato
+le descrizioni di tutti i plugin sono state accorciate, da circa 35.700 token a circa 15.000; il testo intero è passato nel
+corpo di ogni file, che si legge solo quando quell'agente o quella skill viene usata. **Se Claude sceglie ancora l'agente o la skill giusta non è stato
 misurato con un modello**: le [coppie vicine sono state confrontate sulle parole](https://github.com/fedcal/emberdoor/blob/main/docs/reviews/2026-12-31-short-descriptions.md), e questo non mostra che cosa sceglie un modello.
 
 **Il costo di ogni plugin**, in token per sessione, così puoi abilitare solo quelli che usi:
 
 | Plugin | Stima di Claude Code | `emberdoor tokens --budget` |
 |---|---:|---:|
-| `emberdoor-business` | 3.801 | 3.024 |
-| `emberdoor-pmo` | 3.694 | 2.819 |
-| `emberdoor-growth` | 3.300 | 2.756 |
 | `emberdoor-dev` | 3.393 | 2.503 |
-| `emberdoor-legal` | 2.583 | 2.103 |
-| `emberdoor-research` | 2.323 | 1.893 |
-| `emberdoor-economics` | 2.001 | 1.575 |
-| `emberdoor-data` | 1.987 | 1.571 |
-| `emberdoor-ai` | 1.568 | 1.187 |
-| `emberdoor-oss` | 1.373 | 1.059 |
-| `emberdoor-marketing` | 1.264 | 1.053 |
-| `emberdoor-ops` | 1.273 | 979 |
+| `emberdoor-business` | 1.536 | 1.214 |
+| `emberdoor-pmo` | 1.660 | 1.159 |
+| `emberdoor-research` | 1.053 | 834 |
+| `emberdoor-legal` | 1.024 | 760 |
 | `emberdoor-core` | 961 | 716 |
-| `emberdoor-assurance` | 797 | 659 |
-| `emberdoor-people` | 823 | 639 |
-| `emberdoor-security` | 782 | 626 |
-| `emberdoor-risk` | 698 | 559 |
+| `emberdoor-growth` | 869 | 693 |
+| `emberdoor-economics` | 886 | 673 |
+| `emberdoor-ops` | 819 | 604 |
+| `emberdoor-marketing` | 684 | 558 |
 | `emberdoor-quality` | 722 | 547 |
-| `emberdoor-accounting` | 496 | 412 |
-| `emberdoor-procurement` | 522 | 400 |
-| `emberdoor-sustainability` | 455 | 362 |
+| `emberdoor-oss` | 705 | 516 |
+| `emberdoor-data` | 630 | 477 |
+| `emberdoor-ai` | 564 | 414 |
 | `emberdoor-workflow` | 452 | 358 |
-| `emberdoor-sales` | 349 | 298 |
-| `emberdoor-support` | 336 | 285 |
-| `emberdoor-infra` | 369 | 281 |
-| `emberdoor-mobile` | 329 | 260 |
-| `emberdoor-platforms` | 325 | 256 |
-| `emberdoor-deals` | 255 | 214 |
-| `emberdoor-tax` | 244 | 194 |
-| `emberdoor-service` | 193 | 166 |
-| `emberdoor-office` | 183 | 152 |
-| `emberdoor-graph` | 182 | 142 |
-| `emberdoor-games` | 179 | 141 |
-| `emberdoor-standards` | 171 | 138 |
-| `emberdoor-delivery` | 176 | 137 |
-| **Tutti i 35 plugin** | **38.559** | **30.464** |
+| `emberdoor-assurance` | 411 | 333 |
+| `emberdoor-security` | 370 | 280 |
+| `emberdoor-people` | 357 | 265 |
+| `emberdoor-risk` | 348 | 261 |
+| `emberdoor-accounting` | 266 | 202 |
+| `emberdoor-platforms` | 223 | 175 |
+| `emberdoor-sustainability` | 229 | 174 |
+| `emberdoor-procurement` | 246 | 170 |
+| `emberdoor-support` | 206 | 167 |
+| `emberdoor-sales` | 200 | 156 |
+| `emberdoor-infra` | 160 | 109 |
+| `emberdoor-mobile` | 156 | 108 |
+| `emberdoor-service` | 130 | 104 |
+| `emberdoor-deals` | 132 | 102 |
+| `emberdoor-tax` | 135 | 96 |
+| `emberdoor-standards` | 83 | 57 |
+| `emberdoor-graph` | 80 | 55 |
+| `emberdoor-delivery` | 79 | 54 |
+| `emberdoor-games` | 83 | 54 |
+| `emberdoor-office` | 74 | 51 |
+| **Tutti i 35 plugin** | **19.926** | **14.999** |
 
 *Metodo.* 2026-12-31, Emberdoor 0.3.10 più le modifiche non ancora rilasciate, Claude Code 2.1.358 su macOS. La prima colonna è la riga `Always-on` di
 `claude --plugin-dir <percorso>/plugins/<nome> plugin details <nome>`, eseguita da una cartella vuota: dove il plugin è già
