@@ -57,6 +57,7 @@ import { departmentsCommand } from '../lib/departments.mjs';
 import { recordsCommand } from '../lib/records-cli.mjs';
 import { transcriptCommand } from '../lib/diagnose-session.mjs';
 import { benchCommand } from '../lib/bench-hooks.mjs';
+import { orchestrationCommand } from '../lib/orchestration/cli.mjs';
 import { scanCommand } from '../lib/scan/cli.mjs';
 import { inventoryCommand, inventoryCheck } from '../lib/inventory/cli.mjs';
 import { impactCommand } from '../lib/change-impact.mjs';
@@ -118,6 +119,7 @@ const commands = {
   records: (args) => { process.exitCode = recordsCommand(args, { root: ROOT }); },
   transcript: (args) => { process.exitCode = transcriptCommand(args, { root: ROOT }); },
   bench: (args) => { process.exitCode = benchCommand(args); },
+  orchestration: (args) => { process.exitCode = orchestrationCommand(args, { root: ROOT }); },
   scan: (args) => { process.exitCode = scanCommand(args, { root: ROOT }); },
   inventory: (args) => { process.exitCode = inventoryCommand(args, { root: ROOT }); },
   // From the folder it runs in: in a worktree, ROOT may be the main checkout, on another branch.
@@ -1158,6 +1160,7 @@ function help() {
                                 [--today YYYY-MM-DD] [--json]
   emberdoor records check         say where the chained records (actions, decisions, approvals, named files) no longer match [seal|anchor]
   emberdoor gates report          count blocked, escalated and overridden gate events per built-in gate id
+  emberdoor orchestration report [--wave w] [--json]  how the subagents of each wave ended: durable output, turn limit, salvage
   emberdoor bench hooks [--n 50] [--out f [--force]]  time every hook, print p50/p95/max (measured and published, no budget)
   emberdoor bench compare <a> <b>   exit 1 when a hook's p95 grew past the threshold (local tool, not a CI gate)
   emberdoor bench noise <runs...>   spread across runs of the same code; rejects a tighter --threshold
