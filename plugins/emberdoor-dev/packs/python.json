@@ -17,6 +17,8 @@
       "Known vulnerabilities in the installed packages: pip-audit asks a service, so the pipeline template runs it and the pack does not",
       "Style: PEP 8 was not fetched, so no rule comes from it",
       "Poetry's own dependency tables and lockfiles",
+      "pip-audit . reads only a static project.dependencies list: without one the audit command fails instead of auditing",
+      "Whether what an archive address points to can change: a URL that is not a repository counts as pinned",
       "Loads reached through another name, such as `from yaml import load`"
     ]
   },
@@ -39,7 +41,23 @@
       },
       {
         "kind": "audit",
-        "command": "pip-audit"
+        "command": "pip-audit --strict -r requirements.txt",
+        "needs": [
+          {
+            "kind": "glob",
+            "target": "requirements.txt"
+          }
+        ]
+      },
+      {
+        "kind": "audit",
+        "command": "python -c \"import sys,tomllib; sys.exit('dependencies' not in tomllib.load(open('pyproject.toml','rb')).get('project',''))\" && pip-audit --strict .",
+        "needs": [
+          {
+            "kind": "glob",
+            "target": "pyproject.toml"
+          }
+        ]
       },
       {
         "kind": "build",

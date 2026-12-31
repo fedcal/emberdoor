@@ -84,7 +84,14 @@ function logical(text) {
   return held ? [...out, held] : out;
 }
 
-const pinned = (spec) => /===?\s*[\w.!+-]+(?![\w.!+*-])/.test(spec) || /\s@\s|^[a-z+]+:\/\//i.test(spec) || /^\.{0,2}\//.test(spec);
+/** A repository address, alone or after `name @`: a branch and a tag move, a full commit hash does not. */
+const REPOSITORY = /(?:^|@\s*)(git|hg|bzr|svn)\+\S+/i;
+
+function pinned(spec) {
+  const vcs = REPOSITORY.exec(spec);
+  if (vcs) return (vcs[1].toLowerCase() === 'svn' ? /@\d+(?=#|$)/ : /@[0-9a-f]{40}(?=#|$)/i).test(spec);
+  return /===?\s*[\w.!+-]+(?![\w.!+*-])/.test(spec) || /\s@\s|^[a-z+]+:\/\//i.test(spec) || /^\.{0,2}(\/|$)/.test(spec);
+}
 
 function requirementsIn(file, all) {
   const lines = logical(file.text);
@@ -95,10 +102,11 @@ function requirementsIn(file, all) {
       const target = path.posix.join(path.posix.dirname(file.rel), include);
       return all.has(target) ? nothing : unknown(`${file.rel} includes ${include}, which was not read`);
     }
-    if (text.startsWith('-')) return nothing;
-    const spec = text.split(/\s--/)[0].split(';')[0].trim();
+    const editable = /^(?:-e|--editable)(?:\s+|=)(.*)$/.exec(text)?.[1];
+    if (text.startsWith('-') && editable === undefined) return nothing;
+    const spec = (editable ?? text).split(/\s--/)[0].split(';')[0].trim();
     if (!pinned(spec)) return found({ file: file.rel, line, text: `${spec} is not pinned to one version` });
-    return needsHash && !/--hash=/.test(text) ? found({ file: file.rel, line, text: `${spec} has no --hash, and this file uses hashes` }) : nothing;
+    return needsHash && editable === undefined && !/--hash=/.test(text) ? found({ file: file.rel, line, text: `${spec} has no --hash, and this file uses hashes` }) : nothing;
   });
   return merge(answers);
 }
@@ -151,12 +159,30 @@ function unsafeLoad(dir) {
 /* ---------------------------------------------------------- publishing */
 
 const PUBLISHES = /^(?!\s*#).*(?:pypa\/gh-action-pypi-publish@|\btwine upload\b|\b(?:uv|poetry|flit|hatch) publish\b)/;
-const TOKEN = /^(?!\s*#)\s*(?:password|TWINE_PASSWORD|UV_PUBLISH_TOKEN|POETRY_PYPI_TOKEN_PYPI|FLIT_PASSWORD|HATCH_INDEX_AUTH)\s*:\s*\S|--(?:password|token)[= ]/;
+/** Variables only a publisher reads: a token wherever in the workflow they are set. */
+const PUBLISHER_ENV = /^(?!\s*#)\s*(?:- )?(?:TWINE_PASSWORD|UV_PUBLISH_TOKEN|POETRY_PYPI_TOKEN_PYPI|FLIT_PASSWORD|HATCH_INDEX_AUTH)\s*:\s*\S/;
+/** A token only when it stands in the step that publishes: a registry login has a password too. */
+const STEP_TOKEN = /^(?!\s*#)\s*(?:- )?password\s*:\s*\S|^(?!\s*#).*--(?:password|token)[= ]/;
+
+const indent = (line) => line.length - line.trimStart().length;
+
+/** [from, to) of the list item that holds line `at`, or of the line alone when no list item does. */
+function stepAt(lines, at) {
+  let from = at;
+  while (from >= 0 && !(/^\s*- /.test(lines[from]) && (from === at || indent(lines[from]) < indent(lines[at])))) from -= 1;
+  if (from < 0) return [at, at + 1];
+  let to = from + 1;
+  while (to < lines.length && (!lines[to].trim() || indent(lines[to]) > indent(lines[from]))) to += 1;
+  return [from, to];
+}
 
 function publishingIn({ rel, text }) {
   const lines = text.split(/\r?\n/);
-  if (!lines.some((l) => PUBLISHES.test(l))) return null;
-  const held = lines.flatMap((l, i) => (TOKEN.test(l) ? [{ file: rel, line: i + 1, text: 'publishing uses a long-lived token: PyPI Trusted Publishing needs none' }] : []));
+  const steps = lines.flatMap((l, i) => (PUBLISHES.test(l) ? [stepAt(lines, i)] : []));
+  if (!steps.length) return null;
+  const inStep = (i) => steps.some(([from, to]) => i >= from && i < to);
+  const held = lines.flatMap((l, i) => (PUBLISHER_ENV.test(l) || (inStep(i) && STEP_TOKEN.test(l))
+    ? [{ file: rel, line: i + 1, text: 'publishing uses a long-lived token: PyPI Trusted Publishing needs none' }] : []));
   if (held.length) return found(...held);
   return /^\s*id-token\s*:\s*['"]?write\b/m.test(text) ? nothingSeen : unknown(`${rel} publishes with no token written in it and no id-token: write: how it signs in cannot be told`);
 }

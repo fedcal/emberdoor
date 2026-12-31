@@ -114,3 +114,9 @@ describe('govulncheck output', () => {
     assert.equal(pack(files, 'vuln').item.status, 'review');
   });
 });
+
+// The JSON form of govulncheck exits 0 whatever it finds: as an audit command it could never fail.
+test('the audit command of the pack is one that fails on a reached vulnerability', () => {
+  const pack = JSON.parse(fs.readFileSync(path.join(HERE, '..', 'packs', 'go.json'), 'utf8'));
+  assert.equal(pack.stack.verify.find((v) => v.kind === 'audit').command, 'govulncheck ./...');
+});

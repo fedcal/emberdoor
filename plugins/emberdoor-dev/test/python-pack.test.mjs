@@ -5,6 +5,7 @@
  */
 import { test, describe, after } from 'node:test';
 import assert from 'node:assert/strict';
+import fs from 'node:fs';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
@@ -73,6 +74,12 @@ describe('C18: requirements files', () => {
     const hashed = script('pins', req('a==1 --hash=sha256:aa\nb==2\n'));
     assert.deepEqual([hashed.code, places(hashed)], [1, ['requirements.txt:2']]);
   });
+  test('a repository address is pinned by a full commit hash and by nothing else', () => {
+    const sha = 'a'.repeat(40);
+    const loose = ['x @ git+https://example.test/x.git@main', 'x @ git+https://example.test/x.git', 'git+https://example.test/x.git@v1.0#egg=x', '-e git+https://example.test/x.git@main#egg=x', '--editable=git+ssh://git@example.test/x.git'];
+    for (const line of loose) assert.equal(script('pins', req(`${line}\n`)).code, 1, line);
+    for (const line of [`x @ git+https://example.test/x.git@${sha}`, `-e git+ssh://git@example.test/x.git@${sha}#egg=x`, `git+https://example.test/x.git@${sha}#subdirectory=a`, '-e .']) assert.equal(script('pins', req(`${line}\n`)).code, 0, line);
+  });
   test('an include that is missing and no requirements file are 2', () => {
     assert.deepEqual(codes('pins', [req('a==1\n-r gone.txt\n'), {}]), [2, 2]);
   });
@@ -103,4 +110,31 @@ describe('Trusted Publishing', () => {
     assert.deepEqual([trusted.code, trusted.heuristic], [0, true]);
     assert.deepEqual(codes('publishing', [release(step), release('    steps:\n      - run: echo\n')]), [2, 2]);
   });
+  const trusted = 'permissions:\n  id-token: write\n';
+  test('a password of another step, such as a registry login, is not the token that publishes', () => {
+    const login = '      - uses: docker/login-action@0000000000000000000000000000000000000000\n        with:\n          registry: ghcr.io\n          password: ${{ secrets.GITHUB_TOKEN }}\n';
+    const other = '      - run: |\n          some-tool --token "$T"\n';
+    for (const body of [`${trusted}${step}${login}`, `${trusted}    steps:\n${login}${step.replace('    steps:\n', '')}${other}`]) {
+      assert.equal(script('publishing', release(body)).code, 0, body);
+    }
+  });
+  test('a token in the step that publishes, or in an env the publisher reads, is 1', () => {
+    const cases = [
+      `${trusted}    steps:\n      - name: publish\n        with:\n          password: \${{ secrets.PYPI }}\n        uses: pypa/gh-action-pypi-publish@0000000000000000000000000000000000000000\n`,
+      `${trusted}    steps:\n      - run: |\n          python -m build\n          twine upload --password "$P" dist/*\n`,
+      `${trusted}    steps:\n      - run: uv publish\n        env:\n          UV_PUBLISH_TOKEN: \${{ secrets.PYPI }}\n`,
+      `${trusted}env:\n  TWINE_PASSWORD: \${{ secrets.PYPI }}\njobs:\n  a:\n    steps:\n      - run: twine upload dist/*\n`,
+    ];
+    assert.deepEqual(cases.map((body) => script('publishing', release(body)).code), [1, 1, 1, 1]);
+  });
+});
+
+// `pip-audit` alone audits whatever environment is active, and skips what it cannot collect.
+test('each audit command of the pack names what it audits and is strict', () => {
+  const pack = JSON.parse(fs.readFileSync(path.join(HERE, '..', 'packs', 'python.json'), 'utf8'));
+  const audits = pack.stack.verify.filter((v) => v.kind === 'audit');
+  assert.deepEqual(audits.map((v) => v.needs?.[0].target), ['requirements.txt', 'pyproject.toml']);
+  assert.match(audits[0].command, /^pip-audit --strict -r requirements\.txt$/);
+  // With no static list, `pip-audit .` audits nothing and passes: the command refuses that first.
+  assert.match(audits[1].command, /dependencies.*&& pip-audit --strict \.$/);
 });
