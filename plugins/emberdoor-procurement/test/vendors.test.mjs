@@ -18,7 +18,10 @@ test('a renewal inside its own notice window is reported; a decision closes it',
   assert.equal(at('2027-01-31').code, 0, '31 days ahead, the contract asks 30');
   assert.deepEqual(rules(at('2027-01-30')), ['inside-notice-window']);
   assert.deepEqual(rules(at('2027-01-31', { noticeDays: 31 })), ['inside-notice-window']);
-  assert.equal(at('2027-01-30', { decision: 'renew', decidedBy: 'Ada Example', decidedOn: '2026-12-30' }).code, 0);
+  assert.equal(at('2027-01-30', { decision: 'renew', decidedBy: 'Ada Example', decidedOn: '2026-12-30', decisionFor: '2027-01-30' }).code, 0);
+  const old = { decision: 'renew', decidedBy: 'Ada Example', decidedOn: '2024-12-30' };
+  assert.deepEqual(rules(at('2027-01-30', { ...old, decisionFor: '2025-01-30' })), ['decision-for-another-term'], 'a decision of 2024 says nothing about 2027');
+  assert.deepEqual(rules(at('2027-01-30', old)), ['decided-by-nobody'], 'the renewal it is about is not written');
   assert.deepEqual(rules(at('2026-12-30')), ['renewed-unseen']);
   assert.deepEqual(rules(vendors(without({ ...MAIL, renewsOn: '2027-01-30' }, 'noticeDays'))), ['renewal-without-notice']);
 });

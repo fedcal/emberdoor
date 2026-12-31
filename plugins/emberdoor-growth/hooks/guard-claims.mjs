@@ -13,7 +13,7 @@
  *    A gate that blocks honest copy gets disabled, and a disabled gate catches nothing. The one
  *    deny is for a call it cannot read at all (next point), which is not a judgement on copy.
  *  - Environmental claims are data (../data/environmental-claims.json). They ask unless an inventory of
- *    this project or a linked certificate is there, and no message says what a law allows.
+ *    this project is named in the copy (a link settles nothing), and no message says what a law allows.
  *  - It only looks at outbound copy. Source, tests, fixtures and the Emberdoor authoring tree
  *    contain these exact words as data (this file included) and must never be flagged.
  *  - It fails closed on a payload it cannot read — empty or unparseable stdin, a non-object, a
@@ -257,7 +257,7 @@ function environmentalTerms() {
     const list = JSON.parse(fs.readFileSync(new URL('../data/environmental-claims.json', import.meta.url), 'utf8'));
     const kinds = Object.entries(list.kinds).map(([id, k]) => {
       const words = [...k.read, ...k.added].sort((a, b) => b.length - a.length)
-        .map((w) => w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&').replace(/[ -]/g, '[-\\s]').replace(/'/g, "['\u2019]").replace(/CO2/, 'CO[2\u2082]'));
+        .map((w) => w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&').replace(/-/g, '[-\\s\u2010\u2011]*').replace(/ /g, '[-\\s\u2010\u2011]+').replace(/'/g, "['\u2019]").replace(/CO2/, 'CO[2\u2082]'));
       return { id, needs: k.needs, pattern: new RegExp(`(?<![\\p{L}\\p{N}])(?:${words.join('|')})(?![\\p{L}\\p{N}])`, 'giu') };
     });
     return { kinds, expires: list.expires };
@@ -266,7 +266,14 @@ function environmentalTerms() {
   }
 }
 
-const NEGATED = /(?:\b(?:not|never|non)|n['\u2019]t)\s+(?:[\p{L}]{1,12}\s+){0,2}$/iu;
+/**
+ * A denial of the claim: "not", then only words that lead straight to it. Any other word in between ("not only", "never
+ * been so", "non solo") makes it a claim, and "why not" is an invitation.
+ */
+const LEADS = 'a|an|the|yet|currently|be|to|claim|say|that|we|are|is|un|una|uno|ancora|sono|siamo|\u00e8|di|essere|dichiariamo|diciamo|che';
+const NEGATED = new RegExp(`(?<!\\bwhy\\s)(?<!\\bperch\u00e9\\s)(?:(?<![\\p{L}])(?:not|never|non)|n['\u2019]t)\\s+(?:(?:${LEADS})\\s+){0,5}$`, 'iu');
+/** Markup as blanks of the same length, so words split by a tag, by ** or by &nbsp; stand together and every place stays right. */
+const withoutMarkup = (text) => text.replace(/<[^<>]{0,500}>|&nbsp;|&#160;|[*_`~]+/g, (m) => ' '.repeat(m.length));
 
 /** What an inventory named in the copy is worth: null when it binds the claim, or what is wrong with it. */
 function inventoryProblem(haystack, roots) {
@@ -294,15 +301,13 @@ function scanEnvironment(text, haystack, roots) {
   if (!terms) return [{ rule: { id, label: 'the list of environmental claims could not be read', remedy: 'This plugin is damaged: reinstall it. Until then read the copy for claims about climate and environment yourself.' }, fragment: 'environmental-claims.json' }];
   const old = terms.expires < new Date().toISOString().slice(0, 10) ? ` The list of words was due for a new reading on ${terms.expires}.` : '';
   const out = [];
+  const problem = inventoryProblem(haystack, roots);
+  if (!problem) return out;
   for (const kind of terms.kinds) {
-    for (const m of text.matchAll(kind.pattern)) {
-      if (NEGATED.test(text.slice(Math.max(0, m.index - 40), m.index))) continue;
-      const near = text.slice(Math.max(0, m.index - WINDOW), m.index + m[0].length + WINDOW);
-      const problem = kind.id === 'inventory' ? inventoryProblem(haystack, roots) : /https?:\/\//.test(near) ? null : 'nothing is linked next to it';
-      if (!problem) continue;
-      out.push({ rule: { id, label: `an environmental claim with no ${kind.id} behind it: ${problem}`, remedy: `There is ${kind.needs}. Whether it may be said at all is a question for a person who knows the rules on such claims.${old}` }, fragment: excerpt(text, m.index, m[0].length) });
-      break; // one per kind: the same evidence settles every one of them
-    }
+    // The text as written too: a claim can stand inside a tag, in an alt or a content attribute.
+    const claim = [withoutMarkup(text), text].flatMap((t) => [...t.matchAll(kind.pattern)].filter((m) => !NEGATED.test(t.slice(Math.max(0, m.index - 80), m.index))))[0];
+    if (!claim) continue; // one per kind: the same inventory settles every one of them
+    out.push({ rule: { id, label: `an environmental claim (${kind.id}) that no inventory backs: ${problem}`, remedy: `${kind.needs} Whether it may be said at all is a question for a person who knows the rules on such claims.${old}` }, fragment: excerpt(text, claim.index, claim[0].length) });
   }
   return out;
 }

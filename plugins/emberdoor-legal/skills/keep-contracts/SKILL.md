@@ -32,7 +32,9 @@ license: Apache-2.0
    check then names the row, and the question goes to a lawyer.
 4. Each dated duty in the text (a report, a payment, an audit) is one row of `obligations`, with this contract as
    its source. Put the ids in `obligations`. Do not start a second calendar.
-5. `decision`, `decidedBy` and `decidedOn` come from the owner. Never fill them from a message you interpret.
+5. `decision`, `decidedBy` and `decidedOn` come from the owner. Never fill them from a message you interpret. Copy the
+   notice day it answers into `decisionFor`: when the contract renews and `noticeBy` moves, the old decision is reported
+   instead of hiding the new day.
 
 If `legal.noticeWindowDays` is not set in `.emberdoor/config.json`, ask how many days ahead the owner wants to hear
 about a contract with no decision. Do not propose a number as if it were a rule.

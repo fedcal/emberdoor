@@ -1,14 +1,20 @@
 {
-  "_comment": "Words of environmental claims that hooks/guard-claims.mjs asks about in outbound copy. `read` terms are named as examples in the source. `added` terms are ours, the Italian ones included. The list says nothing about what a law allows.",
-  "source": {
-    "title": "European Commission, Questions & Answers on Directive (EU) 2024/825, September 2026. The document says that it holds preliminary views and not an official position.",
-    "url": "https://commission.europa.eu/document/download/3c257883-bb2a-4dd9-a6dc-501d587bb34f_en"
-  },
+  "_comment": "Words of environmental claims that hooks/guard-claims.mjs asks about in outbound copy. `read` terms are named as examples in a source. `added` terms are ours, the Italian ones included. A hyphen also stands for nothing or a space. `green` and `verde` alone are left out: they are a build state and a colour far more often than a claim, so the phrases that make a claim are listed. The list says nothing about what a law allows.",
+  "sources": [
+    {
+      "title": "European Commission, Questions & Answers on Directive (EU) 2024/825, September 2026. The document says that it holds preliminary views and not an official position.",
+      "url": "https://commission.europa.eu/document/download/3c257883-bb2a-4dd9-a6dc-501d587bb34f_en"
+    },
+    {
+      "title": "Directive (EU) 2024/825, recitals 9 and 10 (general words named as examples)",
+      "url": "https://eur-lex.europa.eu/eli/dir/2024/825/oj"
+    }
+  ],
   "retrieved": "2026-12-31",
   "expires": "2027-12-31",
   "kinds": {
-    "inventory": {
-      "needs": "an emissions inventory of this project that is not partial, named in the copy by its path",
+    "climate": {
+      "needs": "A claim about climate needs an emissions inventory of this project that is not partial, named in the copy by its path.",
       "read": [
         "carbon neutral",
         "climate neutral",
@@ -23,22 +29,34 @@
         "climate friendly"
       ],
       "added": [
-        "net zero",
+        "net-zero",
         "climate positive",
         "carbon negative",
+        "carbon neutrality",
+        "climate neutrality",
+        "carbon-free",
+        "low-carbon",
+        "zero-carbon",
         "zero emissions",
         "zero emission",
+        "emission-free",
+        "emissions-free",
+        "offset our emissions",
         "impatto zero",
         "emissioni zero",
         "zero emissioni",
         "carbonio neutrale",
         "neutrale per il clima",
         "neutralità climatica",
-        "amico del clima"
+        "neutralità carbonica",
+        "carbon neutralità",
+        "a basse emissioni",
+        "amico del clima",
+        "senza emissioni"
       ]
     },
-    "certificate": {
-      "needs": "the certificate or label that shows it, linked next to the claim",
+    "general": {
+      "needs": "A general word such as this one needs the inventory of this project, named in the copy by its path, and the certificate or label that shows it. A link is not enough: a person reads what it leads to.",
       "read": [
         "environmentally friendly",
         "eco-friendly",
@@ -46,24 +64,72 @@
         "nature's friend",
         "environmentally correct",
         "gentle on the environment",
-        "better for the environment"
+        "better for the environment",
+        "energy-efficient",
+        "biodegradable",
+        "bio-based",
+        "sustainable"
       ],
       "added": [
         "green product",
         "green products",
         "green hosting",
         "green choice",
-        "planet friendly",
-        "earth friendly",
+        "green cloud",
+        "green app",
+        "green software",
+        "green service",
+        "green services",
+        "green energy",
+        "green company",
+        "green data centre",
+        "green data center",
+        "green delivery",
+        "green technology",
+        "green solution",
+        "green solutions",
+        "green alternative",
+        "green website",
+        "green power",
+        "green servers",
+        "we are green",
+        "go green",
+        "going green",
+        "100% green",
+        "greener",
+        "sustainably",
+        "energy efficiency",
+        "environment-friendly",
+        "planet-friendly",
+        "earth-friendly",
+        "good for the planet",
         "ecologico",
         "ecologica",
         "ecologici",
         "ecologiche",
-        "ecosostenibile",
-        "ecosostenibili",
+        "eco-sostenibile",
+        "eco-sostenibili",
+        "sostenibile",
+        "sostenibili",
+        "biodegradabile",
+        "biodegradabili",
+        "efficienza energetica",
+        "efficiente dal punto di vista energetico",
+        "a basso consumo energetico",
+        "prodotto verde",
+        "prodotti verdi",
+        "scelta verde",
+        "energia verde",
+        "hosting verde",
+        "cloud verde",
+        "servizio verde",
+        "azienda verde",
+        "siamo verdi",
         "amico dell'ambiente",
+        "amica dell'ambiente",
         "rispettoso dell'ambiente",
-        "rispettosa dell'ambiente"
+        "rispettosa dell'ambiente",
+        "rispetta l'ambiente"
       ]
     }
   }

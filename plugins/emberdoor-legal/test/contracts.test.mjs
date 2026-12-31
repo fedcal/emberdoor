@@ -12,6 +12,24 @@ const without = (row, ...fields) => Object.fromEntries(Object.entries(row).filte
 const contracts = (row, config = CONFIG) => project({ rows: { contracts: [row] }, config }).check('contracts', ON);
 const rules = (r) => r.findings.map((f) => f.rule).sort();
 
+const DECIDED = { decidedBy: 'Ada Example', decidedOn: '2026-12-01', decisionFor: '2026-12-01' };
+
+test('a decision counts for its own term only: an old one never silences the next notice date', () => {
+  const old = { ...CONTRACT, endsOn: '2027-03-31', noticeBy: '2026-12-01', decision: 'renew', decidedBy: 'Ada Example', decidedOn: '2024-11-01' };
+  assert.deepEqual(rules(contracts(old)), ['decided-by-nobody'], 'the term it is about is not written');
+  const stale = contracts({ ...old, decisionFor: '2024-12-01' });
+  assert.equal(stale.code, 1);
+  assert.deepEqual(rules(stale), ['decision-for-another-term']);
+  assert.equal(contracts({ ...old, decisionFor: '2026-12-01' }).code, 0);
+});
+
+test('an in-force contract whose last day passed is reported, however it renews', () => {
+  for (const renewal of ['automatic', 'by-agreement', 'ends', 'open-ended']) {
+    const row = { ...CONTRACT, renewal, endsOn: '2025-12-31', noticeBy: '2025-10-02', ...DECIDED, decision: 'renew', decidedOn: '2025-09-01', decisionFor: '2025-10-02' };
+    assert.deepEqual(rules(contracts(row)), ['term-over'], renewal);
+  }
+});
+
 test('a contract past its notice date with no decision exits 1; the day itself is the last useful one', () => {
   const at = (noticeBy, more = {}) => contracts({ ...CONTRACT, noticeBy, ...more });
   const late = at('2026-12-30');
@@ -20,13 +38,13 @@ test('a contract past its notice date with no decision exits 1; the day itself i
   assert.deepEqual(rules(at(ON)), ['notice-near']);
   assert.deepEqual(rules(at('2027-01-30')), ['notice-near']);
   assert.equal(at('2027-01-31').code, 0);
-  assert.equal(at('2026-12-30', { decision: 'renew', decidedBy: 'Ada Example', decidedOn: '2026-12-29' }).code, 0);
+  assert.equal(at('2026-12-30', { ...DECIDED, decision: 'renew', decisionFor: '2026-12-30' }).code, 0);
   assert.equal(at('2026-12-30', { state: 'ended' }).code, 0);
 });
 
 test('a decision names a person and a day, and one that ends the contract comes in time', () => {
-  assert.deepEqual(rules(contracts({ ...CONTRACT, decision: 'end' })), ['decided-by-nobody', 'decided-by-nobody']);
-  const end = { ...CONTRACT, noticeBy: '2026-12-01', decision: 'end', decidedBy: 'Ada Example' };
+  assert.deepEqual(rules(contracts({ ...CONTRACT, decision: 'end' })), ['decided-by-nobody', 'decided-by-nobody', 'decided-by-nobody']);
+  const end = { ...CONTRACT, noticeBy: '2026-12-01', ...DECIDED, decision: 'end' };
   assert.equal(contracts({ ...end, decidedOn: '2026-12-01' }).code, 0);
   assert.deepEqual(rules(contracts({ ...end, decidedOn: '2026-12-02' })), ['decided-too-late']);
   assert.deepEqual(rules(contracts({ ...end, decidedOn: '2026-12-01', decidedBy: 'an agent' })), ['not-a-person']);

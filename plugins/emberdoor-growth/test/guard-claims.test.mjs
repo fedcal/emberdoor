@@ -948,23 +948,45 @@ describe('environmental claims (REQ-CONS-STRAT-037)', () => {
     assert.equal(runHook(edit, root).stdout, '');
   });
 
-  test('a general claim asks for a linked certificate', () => {
+  test('a general claim is bound by the inventory alone: a link beside it settles nothing', () => {
     const root = initRoot();
-    assert.match(only(root, 'An eco-friendly tool.')[0].label, /no certificate behind it/);
-    assert.match(only(root, 'Uno strumento ecologico.')[0].label, /no certificate behind it/);
-    assert.equal(runHook(write(root, PAGE, 'An eco-friendly case, label licence: https://example.org/licence/12'), root).stdout, '');
+    for (const text of ['An eco-friendly tool.', 'Uno strumento ecologico.', 'An eco-friendly app. Read our blog https://example.org/blog', "Un'app ecologica, leggi il blog https://example.org/blog"]) {
+      const [f] = only(root, text);
+      assert.match(f.label, /names no inventory file/, text);
+      assert.match(f.remedy, /certificate/, text);
+    }
+    inventory(root);
+    assert.equal(runHook(write(root, PAGE, 'An eco-friendly case. Figures: sustainability/inventory.json'), root).stdout, '');
+  });
+
+  test('"not only" and "never so" are claims, not denials, in English and Italian', () => {
+    const root = initRoot();
+    for (const text of ['We are not only carbon neutral, we are fast.', 'Not just eco-friendly.', 'Never been so eco-friendly.', 'Why not go carbon neutral?', "Isn't it eco-friendly?",
+      'Non solo a impatto zero.', 'Non soltanto ecologico.', 'Mai stato così ecologico.', 'Non è solo ecologico, è veloce.', 'Perché non scegliere un servizio ecologico?']) {
+      assert.equal(only(root, text)[0].rule, 'environmental-claim', text);
+    }
+  });
+
+  test('a claim is found with its words joined, spaced, in another form or split by markup', () => {
+    const root = initRoot();
+    for (const text of ['Carbon neutrality since May.', 'A carbon-free service.', 'A sustainable cloud.', 'The green cloud.', 'An ecofriendly app.', 'An eco friendly app.', 'It is carbon  neutral.', 'It is carbon\nneutral.',
+      'It is carbon <b>neutral</b>.', 'It is **carbon** neutral.', 'It is carbon&nbsp;neutral.', '<img alt="carbon neutral">', 'An energy-efficient server.', 'Biodegradable box.', 'We are green.',
+      'Un servizio sostenibile.', 'Zero  emissioni.', 'A <em>impatto</em> zero.', 'Un prodotto verde.', 'Biodegradabile.', 'Efficienza energetica garantita.']) {
+      assert.equal(only(root, text)[0].rule, 'environmental-claim', text);
+    }
   });
 
   test('silent on a denial of the claim, on other words and outside outbound copy', () => {
     const root = initRoot();
-    for (const text of ['We are not carbon neutral.', 'The build is green again.', 'A gynecological study.']) assert.equal(runHook(write(root, PAGE, text), root).stdout, '', text);
+    for (const text of ['We are not carbon neutral.', 'We do not claim to be carbon neutral.', "It isn't yet eco-friendly.", 'Non siamo a impatto zero.', 'Non è ancora ecologico.', 'Non dichiariamo di essere a impatto zero.',
+      'The build is green again.', 'A green button.', 'Il pulsante verde.', 'A gynecological study.']) assert.equal(runHook(write(root, PAGE, text), root).stdout, '', text);
     assert.equal(runHook(write(root, 'docs/notes.md', 'carbon neutral'), root).stdout, '');
   });
 
   test('every word of the list is found, and the list names its source and its days', () => {
     const list = JSON.parse(fs.readFileSync(new URL('../data/environmental-claims.json', import.meta.url), 'utf8'));
-    assert.ok(list.source.url.startsWith('https://') && list.retrieved < list.expires);
+    assert.ok(list.sources.every((x) => x.url.startsWith('https://')) && list.retrieved < list.expires);
     const root = initRoot();
-    for (const kind of Object.values(list.kinds)) for (const word of [...kind.read, ...kind.added]) assert.equal(only(root, `It is ${word}.`)[0].rule, 'environmental-claim', word);
+    for (const kind of Object.values(list.kinds)) for (const word of [...kind.read, ...kind.added]) assert.ok(only(root, `It is ${word}.`).some((f) => f.rule === 'environmental-claim'), word);
   });
 });

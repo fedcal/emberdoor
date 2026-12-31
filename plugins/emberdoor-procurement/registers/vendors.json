@@ -77,7 +77,7 @@
     },
     "decision": {
       "type": "choice",
-      "about": "What the owner decided for the next term.",
+      "about": "What the owner decided for the next term. It counts only for the renewal in `decisionFor`.",
       "values": [
         "renew",
         "end",
@@ -92,6 +92,10 @@
       "type": "date",
       "about": "The day of the decision.",
       "notFuture": true
+    },
+    "decisionFor": {
+      "type": "date",
+      "about": "The renewal this decision answers, copied from `renewsOn`. A decision for an earlier renewal is reported: decide again, or clear it."
     },
     "doraScope": {
       "type": "boolean",
@@ -180,9 +184,26 @@
       },
       "fields": [
         "decidedBy",
-        "decidedOn"
+        "decidedOn",
+        "decisionFor"
       ],
-      "why": "A person decides, on a day."
+      "why": "A person decides, on a day, for one renewal."
+    },
+    {
+      "id": "decision-for-another-term",
+      "kind": "compare",
+      "field": "decisionFor",
+      "is": "=",
+      "than": {
+        "field": "renewsOn"
+      },
+      "when": {
+        "state": "active",
+        "decision": {
+          "filled": true
+        }
+      },
+      "why": "The decision is about another renewal, so it says nothing about this one."
     }
   ],
   "example": [

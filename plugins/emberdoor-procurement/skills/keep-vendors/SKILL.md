@@ -28,7 +28,8 @@ One row for each supplier you pay or give data to. `--check` runs only section 3
    gives a last day for notice instead, count the days between the two and say how you counted.
 3. `personalData` is true when the supplier stores or sees data about people for you, also in logs and backups. If you
    cannot tell, ask; do not write false.
-4. `owner` and `decision` are a person's. Never fill them from a message you interpret.
+4. `owner` and `decision` are a person's. Never fill them from a message you interpret. `decisionFor` is the renewal the
+   decision answers: a decision for an earlier one is reported, never used.
 
 ## 2. Only for a financial entity
 
