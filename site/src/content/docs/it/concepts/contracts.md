@@ -38,7 +38,7 @@ Togli `failureScenario` e l'artefatto viene rifiutato. Un finding senza scenario
 lo schema lo rifiuta — senza nessuna persona nel ciclo, perché il rifiuto torna direttamente
 all'agente che lo ha scritto.
 
-Ogni schema di artefatto richiede `schema` e `producedBy`; `pack.v2` e `pack.v3` descrivono un file di dati
+Ogni schema di artefatto richiede `schema` e `producedBy`; `pack.v2`, `pack.v3` e `pack.v4` descrivono un file di dati
 che un plugin distribuisce, quindi richiedono solo `schema`. Tutti e venticinque impostano
 `additionalProperties: false`. Un campo inatteso è un errore invece di essere ignorato in silenzio,
 quindi un refuso nel nome di una proprietà viene intercettato invece che scartato.
@@ -64,7 +64,8 @@ Vivono in `plugins/emberdoor-core/schemas/` come JSON Schema 2020-12, con nome
 | `tracker-item.v1` | Un'unità di lavoro normalizzata da uno specifico issue tracker | `provider`, `sourceId`, `title` (≤200), `type`, `state`, `nativeState` |
 | `check-result.v1` | Un'esecuzione di un controllo deterministico, con il codice di uscita tradotto in `pass`, `review`, `fail` o `could-not-measure` | `checkId`, `plugin`, `kind`, `target`, `status`, `exitCode`, `reason`, `evidence`, `startedAt`, `finishedAt`, `durationMs`, `tool` |
 | `pack.v2` | Un pacchetto di giurisdizione, fiscale o di standard letto dal loader del kernel (un file di dati, non un artefatto del blackboard; niente `producedBy`) | `pack` (`id`, `kind`, `name`, `scope`, `lastReviewed`, `sources`, `verificationRequired`), `controls` |
-| `pack.v3` | Un pacchetto senza testo di legge, anch'esso un file di dati: un pacchetto di stack, eseguito da [`emberdoor stacks`](/it/how-to/check-a-stack/). Lo schema descrive anche un pacchetto di settore, che questa versione rifiuta perché nulla ancora lo legge | `pack` (`id`, `kind`, `name`, `scope`, `lastReviewed`), `boundary` |
+| `pack.v3` | La forma precedente di un pacchetto di stack, anch'essa un file di dati, ancora eseguita da [`emberdoor stacks`](/it/how-to/check-a-stack/). Lo schema descrive anche un pacchetto di settore, che questa versione rifiuta perché nulla ancora lo legge | `pack` (`id`, `kind`, `name`, `scope`, `lastReviewed`), `boundary` |
+| `pack.v4` | Un pacchetto di stack, anch'esso un file di dati, eseguito da [`emberdoor stacks`](/it/how-to/check-a-stack/). Aggiunge quale codice del progetto viene eseguito, i controlli che uno strumento attende e i totali che uno strumento stampa | `pack` (`id`, `kind`, `name`, `scope`, `lastReviewed`), `boundary`, `stack` |
 | `strike.v1` | La traccia di un passaggio "Scan wide, strike narrow" (pilota opzionale, M13): skip o scan, gli angoli, quello scelto, i controlli di inversione | `mode`, `class`, `why` |
 | `design.v1` | Un record di design scritto prima del codice: intento, opzioni valutate, chi ha deciso, e il comportamento esistente etichettato come osservato | `intent`, `why`, `size`, `goals`, `approaches` |
 | `plan.v2` | Task ordinati con file, interfacce e passi di test; `plan.v1` (ondate e gate) resta valido e immutato | `goal`, `reuseSearch`, `tasks` |

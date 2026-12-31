@@ -1,5 +1,5 @@
 /**
- * What pack.v3.schema.json cannot say about a stack pack (ROADMAP M104). Node standard library only.
+ * What the schemas of pack.v3 and pack.v4 cannot say about a stack pack (ROADMAP M104). Node standard library only.
  *
  *   stackProblems(doc, { id, pluginRoot, today })   every rule the file breaks, as text; [] when none.
  *
@@ -52,7 +52,7 @@ function checkProblems(check, packId, pluginRoot) {
   return out;
 }
 
-function toolProblems(tool) {
+function toolProblems(tool, checks) {
   const out = [];
   const { output, exit } = tool;
   if (tool.bin && tool.from !== 'npm-package') out.push('bin belongs to an npm-package');
@@ -72,6 +72,13 @@ function toolProblems(tool) {
     const problem = regexProblem(output[k]);
     if (problem) out.push(`output.${k} ${problem}`);
   }
+  for (const [n, total] of (output.totals ?? []).entries()) {
+    const problem = regexProblem(total.pattern);
+    if (problem) out.push(`output.totals[${n}] ${problem}`);
+    else if (!total.pattern.includes('(?<count>')) out.push(`output.totals[${n}] has no group named count`);
+  }
+  if (output.totals && output.format !== 'lines') out.push(`"totals" does not belong to output in ${output.format}`);
+  for (const id of tool.after ?? []) if (!checks.some((c) => c.id === id)) out.push(`it waits for "${id}", which is not a check of this pack`);
   if (output.pattern && !output.pattern.includes('(?<message>')) out.push('output.pattern has no group named message');
   return out;
 }
@@ -96,7 +103,7 @@ export function stackProblems(doc, { id = null, pluginRoot = null, today = new D
   for (const dup of twice(items.map((x) => x.id))) out.push(`id "${dup}" is used twice`);
   if (items.some((x) => x.id === 'support')) out.push('id "support" is the kernel\'s, for the support dates');
   for (const c of stack.checks) out.push(...checkProblems(c, pack.id, pluginRoot).map((p) => `check ${c.id}: ${p}`));
-  for (const t of stack.tools) out.push(...toolProblems(t).map((p) => `tool ${t.id}: ${p}`));
+  for (const t of stack.tools) out.push(...toolProblems(t, stack.checks).map((p) => `tool ${t.id}: ${p}`));
   for (const x of items) if (x.source.checkedOn > today) out.push(`${x.id}: checkedOn ${x.source.checkedOn} is in the future`);
 
   const names = (stack.variables ?? []).map((v) => v.name);

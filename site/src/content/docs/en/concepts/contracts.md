@@ -38,7 +38,7 @@ Remove `failureScenario` and the artifact is rejected. A finding without one is 
 the schema refuses it — with no human in the loop, because the rejection goes straight back to the
 agent that wrote it.
 
-Every artifact schema requires `schema` and `producedBy`; `pack.v2` and `pack.v3` describe a data file a plugin
+Every artifact schema requires `schema` and `producedBy`; `pack.v2`, `pack.v3` and `pack.v4` describe a data file a plugin
 ships, so they require `schema` only. Every one of the twenty-five sets
 `additionalProperties: false`. An unexpected field is an error rather than a silently ignored one,
 so a typo in a property name is caught instead of dropped.
@@ -64,7 +64,8 @@ They live in `plugins/emberdoor-core/schemas/` as JSON Schema 2020-12, named
 | `tracker-item.v1` | One unit of work normalised out of a specific issue tracker | `provider`, `sourceId`, `title` (≤200), `type`, `state`, `nativeState` |
 | `check-result.v1` | One run of one deterministic check, its exit code mapped to `pass`, `review`, `fail` or `could-not-measure` | `checkId`, `plugin`, `kind`, `target`, `status`, `exitCode`, `reason`, `evidence`, `startedAt`, `finishedAt`, `durationMs`, `tool` |
 | `pack.v2` | A jurisdiction, tax or standard pack read by the kernel pack loader (a data file, not a blackboard artifact; no `producedBy`) | `pack` (`id`, `kind`, `name`, `scope`, `lastReviewed`, `sources`, `verificationRequired`), `controls` |
-| `pack.v3` | A pack with no legal text, also a data file: a stack pack, run by [`emberdoor stacks`](/en/how-to/check-a-stack/). The schema also describes an industry pack, which this version refuses because nothing reads it yet | `pack` (`id`, `kind`, `name`, `scope`, `lastReviewed`), `boundary` |
+| `pack.v3` | The older form of a stack pack, also a data file, still run by [`emberdoor stacks`](/en/how-to/check-a-stack/). The schema also describes an industry pack, which this version refuses because nothing reads it yet | `pack` (`id`, `kind`, `name`, `scope`, `lastReviewed`), `boundary` |
+| `pack.v4` | A stack pack, also a data file, run by [`emberdoor stacks`](/en/how-to/check-a-stack/). It adds what code of the project runs, the checks a tool waits for, and the totals a tool prints | `pack` (`id`, `kind`, `name`, `scope`, `lastReviewed`), `boundary`, `stack` |
 | `strike.v1` | The trace of one "Scan wide, strike narrow" pass (opt-in pilot, M13): skip or scan, the angles, the chosen one, the inversion checks | `mode`, `class`, `why` |
 | `design.v1` | A design record written before code: intent, options weighed, who decided, and as-built behaviour labelled as observed | `intent`, `why`, `size`, `goals`, `approaches` |
 | `plan.v2` | Ordered tasks with files, interfaces and test steps; `plan.v1` (waves and gates) stays valid and unchanged | `goal`, `reuseSearch`, `tasks` |

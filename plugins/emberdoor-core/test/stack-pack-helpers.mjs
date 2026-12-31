@@ -61,6 +61,9 @@ export const stackPack = (over = {}, id = 'example') => ({
   stack: { detect: { stacks: ['deno'] }, verify: [], lifecycle: [], checks: [], tools: [], reading: [], ...over },
 });
 
+/** The same in pack.v4, which says what code of the project runs. */
+export const stackPack4 = (over = {}, id = 'example') => ({ ...stackPack({ runsCode: null, ...over }, id), schema: 'pack.v4' });
+
 /** A plugins directory with one plugin, `demo`, that ships `packs` and `files`. */
 export const pluginsWith = (packs, files = {}) => tree(Object.fromEntries([
   ['demo/.claude-plugin/plugin.json', { name: 'demo', version: '1.0.0' }],

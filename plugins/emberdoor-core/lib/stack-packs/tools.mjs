@@ -12,7 +12,8 @@
  *
  * A TOOL IS NOT TRUSTED TO HAVE WORKED. "clean" needs an exit code the pack calls clean AND proof that it
  * looked at a file. A code the pack does not name, output that cannot be read, a severity the pack does not
- * know, or "findings" with none understood is could-not-measure. What was understood is still returned.
+ * know, "findings" with none understood, or fewer messages than the tool counted is could-not-measure. What was
+ * understood is still returned.
  */
 
 import fs from 'node:fs';
@@ -95,6 +96,28 @@ function readLines(output, text) {
   return out;
 }
 
+/**
+ * How many messages the tool says it has, where it is not the number that was read, else null. With `unit` a line counts one part of the
+ * project, and a message can be in several: when the pattern has `less`, the repeated ones are taken away and
+ * the rest is added up; when it has not, the largest count of each unit is what must be there at least.
+ */
+export function miscount(output, text, messages) {
+  const lines = text.replace(COLOUR, '').split(/\r?\n/);
+  for (const { pattern, said } of output.totals ?? []) {
+    const re = new RegExp(pattern);
+    const units = new Map();
+    for (const { groups } of lines.map((l) => re.exec(l)).filter(Boolean)) {
+      const count = Number(groups.count) - Number(groups.less ?? 0);
+      const before = units.get(groups.unit) ?? 0;
+      units.set(groups.unit, groups.unit === undefined || 'less' in groups ? before + count : Math.max(before, count));
+    }
+    const counted = [...units.values()].reduce((a, b) => a + b, 0);
+    const read = messages.filter((m) => said === undefined || m.said === said).length;
+    if (units.size && (units.has(undefined) ? read !== counted : read < counted)) return { counted, read };
+  }
+  return null;
+}
+
 function readJson(output, text) {
   let list;
   try { list = JSON.parse(text); } catch { return { messages: [], looked: 0, problem: 'its output is not JSON' }; }
@@ -143,9 +166,17 @@ function doubt(tool, code, read) {
   if (read.stopped) return `it stopped: ${read.stopped}`;
   const strange = read.messages.find((m) => m.severity === null);
   if (strange) return `it used a severity the pack does not know, "${strange.said}"`;
+  if (read.miscount) return `it counted ${read.miscount.counted} and ${read.miscount.read} could be read, so what it found is not all here`;
   if (!read.messages.length && !tool.exit.clean.includes(code)) return `it reported findings (exit ${code}) and none could be read`;
   if (!read.messages.length && !read.looked) return 'it ran and looked at no file of the project, so its silence proves nothing';
   return null;
+}
+
+/** A tool may name a file from a folder above, as Cargo does from the top of the workspace: the nearest that has it. */
+function placeOf(at, top, file) {
+  if (path.isAbsolute(file)) return file;
+  const home = upwards(at, top).find((d) => isFile(path.resolve(d, file)));
+  return home && home !== at ? path.relative(at, path.resolve(home, file)).split(path.sep).join('/') : file;
 }
 
 const relativeTo = (at, file) => { const full = path.resolve(at, file); return inside(at, full) ? path.relative(at, full).split(path.sep).join('/') : file; };
@@ -165,12 +196,17 @@ export async function runTool(tool, { at, top = at, env = process.env, timeoutMs
     if (ended) return { status: UNKNOWN, why: clean(ended, 300), messages: [], command: shown };
     const stream = tool.output.stream ?? 'stdout';
     const read = readOutput(tool.output, run[stream]);
-    // Some tools print the findings on one stream and the files they read on the other.
-    if (tool.output.format === 'lines' && !read.looked) read.looked = readOutput(tool.output, run[stream === 'stdout' ? 'stderr' : 'stdout']).looked;
+    if (tool.output.format === 'lines') {
+      // Some tools print the findings on one stream, and on the other the files they read, a stop or their totals.
+      const other = readOutput(tool.output, run[stream === 'stdout' ? 'stderr' : 'stdout']);
+      read.looked += other.looked;
+      read.stopped ??= other.stopped;
+      read.miscount = miscount(tool.output, `${run.stdout}\n${run.stderr}`, read.messages);
+    }
     // On macOS the temporary and home folders are links: a tool prints the real path of the project.
     const real = fs.realpathSync(at);
     const messages = read.messages.filter((m) => m.severity !== null)
-      .map((m) => (m.file ? { ...m, file: relativeTo(real, relativeTo(at, m.file)) } : m));
+      .map((m) => (m.file ? { ...m, file: placeOf(at, top, relativeTo(real, relativeTo(at, m.file))) } : m));
     const why = doubt(tool, run.code, read);
     if (why) return { status: UNKNOWN, why: clean(why, 300), messages, command: shown };
     return { status: messages.length ? 'findings' : 'clean', messages, command: shown };

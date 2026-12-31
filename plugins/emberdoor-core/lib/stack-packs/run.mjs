@@ -46,7 +46,7 @@ export function verifyCommands(stack, root, files = projectFiles(root).files) {
 
 /** One finding.v1 record. `n` keeps the ids of one item apart. */
 function finding(pack, item, hit, n, { command, base, confidence }) {
-  const file = hit.file ? clean(base ? `${base}/${hit.file}` : hit.file, 300) : null;
+  const file = hit.file ? clean(path.isAbsolute(hit.file) ? hit.file : path.posix.normalize(base ? `${base}/${hit.file}` : hit.file), 300) : null;
   const text = hit.text ? `${hit.code ? `${hit.code}: ` : ''}${hit.text}` : item.title;
   return {
     schema: 'finding.v1', producedBy: PRODUCED_BY, id: `${pack.id}-${item.id}-${n + 1}`, severity: hit.severity ?? item.severity,
@@ -139,6 +139,13 @@ async function tool(pack, item, { at, top, timeoutMs, files }) {
 
 const wanted = (n) => ({ glob: n.target, regex: `${n.target} with the text it looks for`, 'json-path': `${n.path} in ${n.target}` }[n.kind]);
 
+/** Why a tool is not started: a check it waits for found something or could not tell. Null when it may start. */
+function heldBack(item, results) {
+  const before = (item.after ?? []).map((id) => results.find((r) => r.item.id === id)).find((r) => !['clean', 'not-applicable'].includes(r?.status));
+  if (!before) return null;
+  return { item, status: UNKNOWN, why: `it was not started: ${before.why ?? before.item.title}`, hits: [] };
+}
+
 function skipped(item, answer) {
   return answer === 'no'
     ? { item, status: 'not-applicable', why: `it needs ${item.needs.map(wanted).join(', or ')}`, hits: [] }
@@ -158,7 +165,7 @@ export async function runPack(pack, { at, top = at, timeoutMs, today } = {}) {
   for (const [list, run] of [[stack.checks, check], [stack.tools, tool]]) {
     for (const item of list) {
       const answer = holds(item.needs, at, files);
-      results.push(answer === 'yes' ? await run(pack, item, { at, top, timeoutMs, files }) : skipped(item, answer));
+      results.push(answer === 'yes' ? heldBack(item, results) ?? await run(pack, item, { at, top, timeoutMs, files }) : skipped(item, answer));
     }
   }
   const findings = results.flatMap(({ item, hits, command, heuristic }) => hits

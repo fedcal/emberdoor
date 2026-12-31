@@ -3,7 +3,7 @@
  * The loader (lib/packs.mjs) and scripts/validate-assets.mjs both call packProblems(), so the
  * two can never disagree about what a valid pack is.
  *
- *   packFormat(doc)                'pack.v1' (no "schema" key), 'pack.v2', 'pack.v3', or null (rejected).
+ *   packFormat(doc)                'pack.v1' (no "schema" key), 'pack.v2' to 'pack.v4', or null (rejected).
  *   packProblems(doc, {file})      [{ level: 'error' | 'unverified' | 'warning', message }]. An error
  *                                  rejects the pack. 'unverified' loads it with the item labelled
  *                                  [UNVERIFIED] (a crosswalk without source and sourceDate);
@@ -63,13 +63,15 @@ const CHECK_ID_MAX = 80;
 
 let v2Schema = null;
 const schemaV2 = () => (v2Schema ??= loadSchema('pack.v2', SCHEMA_DIR));
-let v3Schema = null;
-const schemaV3 = () => (v3Schema ??= loadSchema('pack.v3', SCHEMA_DIR));
+const later = new Map();
+/** The schema of pack.v3 or pack.v4, read once. */
+const laterSchema = (format) => { if (!later.has(format)) later.set(format, loadSchema(format, SCHEMA_DIR)); return later.get(format); };
+const LATER = ['pack.v3', 'pack.v4'];
 
 export function packFormat(doc) {
   if (doc === null || typeof doc !== 'object' || Array.isArray(doc)) return null;
   if (!('schema' in doc)) return 'pack.v1';
-  return ['pack.v2', 'pack.v3'].includes(doc.schema) ? doc.schema : null;
+  return ['pack.v2', ...LATER].includes(doc.schema) ? doc.schema : null;
 }
 
 export function predicateFacts(pred) {
@@ -213,12 +215,12 @@ function v2Problems(doc, id) {
 }
 
 /**
- * pack.v3: the schema, then the rules of its kind. A script or a page a stack pack names is looked for in
- * the plugin that holds the file, so it needs `file`. The schema describes the industry kind too, and
+ * pack.v3 and pack.v4: the schema, then the rules of its kind. A script or a page a stack pack names is looked for in
+ * the plugin that holds the file, so it needs `file`. pack.v3 describes the industry kind too, and
  * nothing here reads one yet: such a pack is refused rather than loaded and ignored.
  */
-function v3Problems(doc, id, file) {
-  const { schema, dir } = schemaV3();
+function laterProblems(doc, id, file) {
+  const { schema, dir } = laterSchema(doc.schema);
   const shape = validate(schema, doc, { schemaDir: dir });
   if (shape.length) return shape.map((message) => ({ level: 'error', message }));
   const problems = doc.pack.kind === 'stack'
@@ -233,9 +235,9 @@ export function packProblems(doc, { file = null } = {}) {
   const format = packFormat(doc);
   if (format === null) {
     const said = doc && typeof doc === 'object' ? shownJson(doc.schema) : typeof doc;
-    return [{ level: 'error', message: `unknown pack format ${said}: this loader reads pack.v1 (no "schema" key), pack.v2 and pack.v3` }];
+    return [{ level: 'error', message: `unknown pack format ${said}: this loader reads pack.v1 (no "schema" key), pack.v2, pack.v3 and pack.v4` }];
   }
-  const problems = format === 'pack.v3' ? v3Problems(doc, id, file) : format === 'pack.v1' ? v1Problems(doc, id) : v2Problems(doc, id);
+  const problems = LATER.includes(format) ? laterProblems(doc, id, file) : format === 'pack.v1' ? v1Problems(doc, id) : v2Problems(doc, id);
   // The messages name ids and values of the pack: one that holds what looks like a credential is not repeated.
   return problems.map((p) => ({ ...p, message: shown(p.message) }));
 }

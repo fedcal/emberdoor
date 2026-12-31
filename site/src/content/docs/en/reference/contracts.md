@@ -48,7 +48,8 @@ node plugins/emberdoor-core/bin/emberdoor.mjs validate finding.v1 .emberdoor/bla
 | `tracker-item.v1` | One unit of work normalised out of a specific issue tracker into a provider-independent shape | `tracker-operator`, `github-operator` |
 | `check-result.v1` | One run of one deterministic check, its exit code mapped to a status | the kernel check runner, `lib/checks.mjs` |
 | `pack.v2` | A jurisdiction, tax or standard pack: controls, normative force, crosswalks, runnable checks, validator data | any plugin's `packs/`, read by the kernel loader `lib/packs.mjs` |
-| `pack.v3` | A stack pack: how the stack is recognised, the checks and the project's own tools it runs, and what it leaves to a reader | `packs/` of a plugin, read by `lib/packs.mjs` and run by `emberdoor stacks` |
+| `pack.v3` | The older form of a stack pack, still read; it does not say what code of the project runs | `packs/` of a plugin, read by `lib/packs.mjs` and run by `emberdoor stacks` |
+| `pack.v4` | A stack pack: how the stack is recognised, the checks and the project's own tools it runs, what code of the project that starts, and what it leaves to a reader | `packs/` of a plugin, read by `lib/packs.mjs` and run by `emberdoor stacks` |
 | `strike.v1` | The trace of one "Scan wide, strike narrow" pass; opt-in pilot, off by default | a pilot agent, through `blackboard_write` under `<agent>.strike` |
 | `tenant.v1` | The delivery file of a project | a person; read by `emberdoor-delivery` |
 | `environment.v1` | One environment inside `tenant.v1` | a person; read by `emberdoor-delivery` |

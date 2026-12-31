@@ -639,7 +639,8 @@ un controllo che non ha potuto misurare).
 ## `emberdoor stacks`
 
 Dice quali stack usa un repository ed esegue il pacchetto di uno, con gli strumenti che il progetto ha già. Non
-scarica nulla. [Come controllare un progetto Node.js](/it/how-to/check-a-stack/) spiega le risposte.
+chiede di scaricare nulla, e dice prima di partire quale codice del progetto viene eseguito. [Come controllare un
+progetto](/it/how-to/check-a-stack/) spiega le risposte e che cosa lascia fuori ogni pacchetto.
 
 | Comando | Che cosa fa |
 |---|---|

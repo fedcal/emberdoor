@@ -48,7 +48,8 @@ node plugins/emberdoor-core/bin/emberdoor.mjs validate finding.v1 .emberdoor/bla
 | `tracker-item.v1` | Un'unità di lavoro normalizzata da uno specifico issue tracker in una forma indipendente dal fornitore | `tracker-operator`, `github-operator` |
 | `check-result.v1` | Un'esecuzione di un controllo deterministico, con il codice di uscita tradotto in uno stato | il runner dei controlli del kernel, `lib/checks.mjs` |
 | `pack.v2` | Un pacchetto di giurisdizione, fiscale o di standard: controlli, forza normativa, corrispondenze, controlli eseguibili, dati per i validatori | la cartella `packs/` di qualunque plugin, letta dal loader del kernel `lib/packs.mjs` |
-| `pack.v3` | Un pacchetto di stack: come si riconosce lo stack, i controlli e gli strumenti del progetto che esegue, e che cosa lascia a chi legge | la cartella `packs/` di un plugin, letta da `lib/packs.mjs` ed eseguita da `emberdoor stacks` |
+| `pack.v3` | La forma precedente di un pacchetto di stack, ancora letta; non dice quale codice del progetto viene eseguito | la cartella `packs/` di un plugin, letta da `lib/packs.mjs` ed eseguita da `emberdoor stacks` |
+| `pack.v4` | Un pacchetto di stack: come si riconosce lo stack, i controlli e gli strumenti del progetto che esegue, quale codice del progetto fanno partire, e che cosa lascia a chi legge | la cartella `packs/` di un plugin, letta da `lib/packs.mjs` ed eseguita da `emberdoor stacks` |
 | `strike.v1` | La traccia di un passaggio "Scan wide, strike narrow"; pilota opzionale, spento per default | un agente pilota, con `blackboard_write` sotto `<agente>.strike` |
 | `tenant.v1` | Il file di consegna di un progetto | una persona; lo legge `emberdoor-delivery` |
 | `environment.v1` | Un ambiente dentro `tenant.v1` | una persona; lo legge `emberdoor-delivery` |

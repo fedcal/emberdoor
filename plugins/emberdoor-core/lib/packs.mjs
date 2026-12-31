@@ -18,7 +18,7 @@
  *
  * Identity is (kind, id): a tax pack "it" and a jurisdiction pack "it" coexist, and `parent`
  * resolves inside the same kind. A pack.v1 file is kind jurisdiction with no parent; its controls
- * are carried unchanged, so its control count is the one on disk. A pack.v3 file of kind stack has no
+ * are carried unchanged, so its control count is the one on disk. A pack.v3 or pack.v4 file of kind stack has no
  * controls: it carries `stack`, which lib/stack-packs/ reads and `stacks` runs.
  */
 

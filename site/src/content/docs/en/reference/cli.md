@@ -634,7 +634,8 @@ measure (no pack, with the reason on standard error, an unknown ref, an unreadab
 ## `emberdoor stacks`
 
 Says which stacks a repository uses and runs the pack for one, with the tools the project already has. It
-downloads nothing. [How to check a Node.js project](/en/how-to/check-a-stack/) explains the answers.
+asks for no download, and says before it starts what code of the project runs. [How to check a
+project](/en/how-to/check-a-stack/) explains the answers and what each pack leaves out.
 
 | Command | What it does |
 |---|---|

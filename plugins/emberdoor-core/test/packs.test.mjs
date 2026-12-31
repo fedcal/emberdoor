@@ -218,11 +218,12 @@ describe('formats: pack.v1 stays frozen, an unknown format is refused', () => {
     assert.equal(packFormat({ pack: {}, controls: [] }), 'pack.v1');
     assert.equal(packFormat({ schema: 'pack.v2' }), 'pack.v2');
     assert.equal(packFormat({ schema: 'pack.v3' }), 'pack.v3');
-    assert.equal(packFormat({ schema: 'pack.v4' }), null);
+    assert.equal(packFormat({ schema: 'pack.v4' }), 'pack.v4');
+    assert.equal(packFormat({ schema: 'pack.v9' }), null);
   });
 
   test('a file of a format this loader does not know is rejected, never read as another one', () => {
-    const r = loadPacks({ sources: packSources({ pluginsDir: pluginsDir({ 'p/x.json': { schema: 'pack.v4', pack: {}, controls: [] } }) }) });
+    const r = loadPacks({ sources: packSources({ pluginsDir: pluginsDir({ 'p/x.json': { schema: 'pack.v9', pack: {}, controls: [] } }) }) });
     assert.equal(r.packs.length, 0);
     assert.match(r.problems[0].message, /unknown pack format/);
   });
