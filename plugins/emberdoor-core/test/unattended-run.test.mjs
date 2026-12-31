@@ -60,7 +60,11 @@ describe('what a sheet runs is named and fixed', () => {
   });
 });
 
-/** A `claude` on PATH that makes the given calls through both gates and prints a JSON result. */
+/**
+ * A `claude` on PATH that makes the given calls through the gates and prints a JSON result. The gates are those of the
+ * plugin and those of `--settings`, matched as the vendor documents it. A call with `rule` is one that a permission
+ * rule of the person allows: like Claude Code under `dontAsk`, it is done unless a gate refuses it.
+ */
 function fakeClaude(t, calls, { exit = 0, wait = 0, usage = { input_tokens: 700, output_tokens: 50 } } = {}) {
   const bin = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'emberdoor-bin-')));
   t.after(() => fs.rmSync(bin, { recursive: true, force: true }));
@@ -68,17 +72,22 @@ function fakeClaude(t, calls, { exit = 0, wait = 0, usage = { input_tokens: 700,
 const { spawnSync } = require('node:child_process'); const fs = require('node:fs');
 fs.writeFileSync(${JSON.stringify(path.join(bin, 'args.json'))}, JSON.stringify(process.argv.slice(2)));
 const say = (o) => fs.writeSync(1, JSON.stringify(o) + '\\n');
-const denied = [];
+const denied = []; const argv = process.argv;
+const hooks = JSON.parse(fs.readFileSync(argv[argv.indexOf('--settings') + 1], 'utf8')).hooks.PreToolUse;
+fs.writeFileSync(${JSON.stringify(path.join(bin, 'settings.json'))}, fs.readFileSync(argv[argv.indexOf('--settings') + 1]));
+const extra = (tool) => hooks.filter((g) => new RegExp(g.matcher).test(tool)).flatMap((g) => g.hooks).map((h) => [h.command, h.args]);
 ${JSON.stringify(calls.map((c) => ({ ...c, gate: gateOf(c.tool) })))}.forEach((c, n) => {
   const i = { cwd: process.cwd(), session_id: 's', hook_event_name: 'PreToolUse', tool_name: c.tool, tool_input: c.input, tool_use_id: 't' + n };
-  const r = c.gate && spawnSync(process.execPath, [${JSON.stringify(path.join(CORE, 'hooks'))} + '/' + c.gate], { input: JSON.stringify(i), cwd: process.cwd(), encoding: 'utf8' });
-  if (!r || r.status === 2 || /"ask"/.test(r.stdout)) { denied.push({ tool_name: c.tool, tool_use_id: 't' + n, tool_input: c.input }); return; }
+  const gates = [...(c.gate ? [[process.execPath, [${JSON.stringify(path.join(CORE, 'hooks'))} + '/' + c.gate]]] : []), ...extra(c.tool)];
+  const answers = gates.map(([p, a]) => spawnSync(p, a, { input: JSON.stringify(i), cwd: process.cwd(), encoding: 'utf8' }));
+  if (answers.some((r) => r.status !== 0 || /"ask"/.test(r.stdout)) || !(c.gate || c.rule)) { denied.push({ tool_name: c.tool, tool_use_id: 't' + n, tool_input: c.input }); return; }
   if (c.tool === 'Write') { fs.mkdirSync(require('node:path').dirname(c.input.file_path), { recursive: true }); fs.writeFileSync(c.input.file_path, c.input.content); }
   say({ type: 'user', message: { content: [{ type: 'tool_result', tool_use_id: 't' + n, is_error: false }] } });
 });
 setTimeout(() => { say({ type: 'result', usage: ${JSON.stringify(usage)}, permission_denials: denied }); process.exitCode = ${exit}; }, ${wait});
 `, { mode: 0o755 });
-  return { bin, args: () => JSON.parse(fs.readFileSync(path.join(bin, 'args.json'), 'utf8')) };
+  const kept = (name) => () => JSON.parse(fs.readFileSync(path.join(bin, name), 'utf8'));
+  return { bin, args: kept('args.json'), settings: kept('settings.json') };
 }
 const launch = (root, bin, args = ['start', 'weekly'], env = {}) => spawnSync(process.execPath, [path.join(CORE, 'scripts', 'unattended-run.mjs'), ...args], { cwd: root, encoding: 'utf8', timeout: 60000, env: { ...ENV, PATH: `${bin}${path.delimiter}${ENV.PATH}`, EMBERDOOR_PROJECT_DIR: root, ...env } });
 const wrap = (root, n = 1) => JSON.parse(fs.readFileSync(path.join(root, '.emberdoor', 'unattended', 'weekly', `wrap-up-${n}.json`), 'utf8'));
@@ -95,7 +104,7 @@ describe('unattended-run', { skip: process.platform === 'win32' ? 'could not mea
     await accept(root);
     await answer(root, MAIL);
     const vat = { tool: 'Write', input: { file_path: path.join(root, 'reports', 'vat.md'), content: '# VAT\n\nStatus: approved by a professional.\n' } };
-    const { bin, args } = fakeClaude(t, [vat, mail, DROP, { tool: 'WebFetch', input: { url: 'https://example.com' } }, { tool: 'Write', input: { file_path: path.join(root, 'reports', 'week.md'), content: 'ok' } }]);
+    const { bin, args } = fakeClaude(t, [vat, mail, DROP, { tool: 'Agent', input: { prompt: 'x' } }, { tool: 'Write', input: { file_path: path.join(root, 'reports', 'week.md'), content: 'ok' } }]);
     const r = launch(root, bin);
     assert.equal(r.status, 1, r.stderr);
     const w = wrap(root);
@@ -113,9 +122,24 @@ describe('unattended-run', { skip: process.platform === 'win32' ? 'could not mea
     const flags = args();
     assert.equal(flags[flags.indexOf('--permission-mode') + 1], 'dontAsk');
     assert.equal(flags[flags.indexOf('--allowedTools') + 1], 'Read,Write,Bash(npm test),Bash(node src/a.mjs)', 'no action and no whole shell');
+    assert.equal(flags[flags.indexOf('--tools') + 1], 'Read,Write,Bash,ToolSearch', 'every other built-in tool is gone');
     assert.ok(requests(root).every((i) => i.subject.includes('weekly.2') && !i.decision), 'the next run asks again');
     launch(root, bin);
     assert.equal(wrap(root, 2).actions.length, 0);
+  });
+  test('a tool that no gate of the plugin sees is refused, also when a rule of the person allows it', async (t) => {
+    const root = repo(t);
+    await accept(root);
+    const tools = ['WebFetch', 'WebSearch', 'SendMessage', 'Artifact', 'CronCreate', 'A tool of next year'];
+    const { bin, settings } = fakeClaude(t, [...tools, 'Read'].map((tool) => ({ tool, input: { url: 'https://example.com' }, rule: true })));
+    assert.equal(launch(root, bin).status, 1);
+    const rows = held(root);
+    assert.deepEqual(rows.map((h) => h.class), tools.map(() => 'outward'), JSON.stringify(rows));
+    tools.forEach((tool, i) => assert.ok(rows[i].shown.startsWith(tool), rows[i].shown));
+    assert.equal(settings().disableAllHooks, false, 'a setting that switches the hooks off does not reach a run');
+    const [{ matcher }] = settings().hooks.PreToolUse;
+    for (const seen of ['Bash', 'Monitor', 'PowerShell', 'Write', 'Edit', 'NotebookEdit', MAIL.tool]) assert.doesNotMatch(seen, new RegExp(matcher), 'one gate for each call');
+    for (const other of ['BashOutput', 'MultiEdit', 'xmcp__a', 'Agent', 'Read']) assert.match(other, new RegExp(matcher));
   });
   test('a run that fails, or is over its budget, says so and leaves its files for review', async (t) => {
     const root = repo(t);

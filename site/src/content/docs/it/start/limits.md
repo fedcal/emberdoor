@@ -81,7 +81,7 @@ Generata dalle pagine sotto [Gate](/it/reference/gates/). Una regola con un id d
 | [`skill-shell-command`](/it/reference/gates/skill-shell-command/) | `guard-bash.mjs` | deny con `gate` e con `warn` | `overrides.json` | `enforcement: "off"` |
 | [`strike-check`](/it/reference/gates/strike-check/) | `strike-check.mjs` | secondo `lateralStrike`: `block` blocca, `warn` aggiunge contesto | nessuno | `lateralStrike: "off"` (default) |
 | [`subagent-firewall`](/it/reference/gates/subagent-firewall/) | `subagent-firewall.mjs` | block con `gate` e con `warn` | nessuno | `enforcement: "off"` |
-| [`unattended`](/it/reference/gates/unattended/) | `guard-bash.mjs`, `guard-write.mjs`, `connector-gate.mjs` | nessun segnale di una persona: ask; esecuzione con un nome: deny, salvo autorizzazione per quella esecuzione | nessuno | `enforcement: "off"` |
+| [`unattended`](/it/reference/gates/unattended/) | `guard-bash.mjs`, `guard-write.mjs`, `connector-gate.mjs` | esecuzione con un nome: deny, salvo autorizzazione per quella esecuzione; nessun segnale di una persona: niente, oppure ask dove `askWhenNobodyPresent` è attivo | nessuno | `askWhenNobodyPresent: false` (default) |
 | [`unreadable-input`](/it/reference/gates/unreadable-input/) | `guard-bash.mjs`, `guard-write.mjs`, `connector-gate.mjs` | deny con `gate` e con `warn` | nessuno | `enforcement: "off"` |
 | [`verify-before-claiming`](/it/reference/gates/verify-before-claiming/) | `stop-verify.mjs` | block con `gate` e con `warn` | nessuno | `verifyOnStop: false` |
 
@@ -354,11 +354,16 @@ Emberdoor distingue tre casi, nei controlli che già giudicano un comando di she
 |---|---|
 | Un'esecuzione avviata da un [foglio di esecuzione](/it/how-to/leave-a-run-unattended/) | ciò che va verso l'esterno, costa, non si può annullare o è di una professione regolamentata è **rifiutato** e ti aspetta, a meno che tu l'abbia autorizzato per quella esecuzione |
 | Claude Code dice che una persona è presente | niente di più del solito |
-| Ogni altro caso | per un'azione di questo tipo si **chiede**; non viene mai rifiutata per questo motivo |
+| Ogni altro caso | anche qui niente di più. Con `"askWhenNobodyPresent": true` in `config.json`, per un comando di shell di questo tipo, o per un testo che solo un professionista può dichiarare, si **chiede**; non viene mai rifiutato per questo motivo |
+
+Il terzo caso è spento per impostazione predefinita, perché nessuna vera sessione `claude -p` è stata ancora misurata. Se lo accendi, può fallire un job di CI che oggi fa un push o chiama un host:
+lì una domanda è un rifiuto, anche se una regola di permesso consente il comando. `enforcement: "off"` lo spegne insieme agli altri controlli.
+Nessuna delle due impostazioni cambia un'esecuzione con foglio, che è sempre controllata.
 
 **Che cosa fa un'esecuzione con foglio:**
 
 - parte solo se hai accettato il suo foglio. Accetti il contenuto del foglio e dei file che i suoi comandi nominano. Se uno cambia, nessuna esecuzione parte, e quella in corso si ferma;
+- ha soltanto gli strumenti integrati del suo foglio. Ogni strumento che nessun altro controllo vede, come `WebFetch`, `SendMessage` o uno che Claude Code avrà in futuro, passa per un controllo che rifiuta ciò che non elenchiamo come locale, anche se una tua regola di permesso lo consente;
 - scrive documenti, nelle cartelle del foglio. Non può scrivere il proprio foglio, un programma o istruzioni che una sessione successiva seguirebbe;
 - annota ogni azione trattenuta, ed `emberdoor decisions` la elenca;
 - compie un'azione di questo tipo quando hai autorizzato proprio quella, con importo e destinatario, per quella sola esecuzione. L'autorizzazione si usa una volta, ha un ultimo giorno ed è citata nel registro delle azioni;
@@ -379,15 +384,16 @@ dell'immagine di una macchina riporta un'autorizzazione già usata.
 - nel resoconto non elenca un file ignorato da git, un file cancellato o uno fuori dal progetto;
 - non riconosce ogni risultato regolamentato. Conosce i file che il foglio nomina e quelli che contengono un avviso o una frase degli [atti riservati](https://github.com/fedcal/emberdoor/blob/main/plugins/emberdoor-core/data/reserved-acts.json);
 - non ferma un processo uscito di proposito dal suo gruppo, e non parte da sola. La pianificazione è tua;
-- non prova chi sei. Un programma con il tuo account può scrivere una decisione e un'autorizzazione come te, e nessun file sullo stesso computer lo impedisce.
+- non prova chi sei. Un programma con il tuo account può scrivere una decisione e un'autorizzazione come te, e nessun file sullo stesso computer lo impedisce. Lo impedirebbe solo una firma fatta con una chiave tenuta su un altro computer, ed Emberdoor non la prevede per le autorizzazioni;
+- non regge se un'organizzazione consente solo i propri hook (`allowManagedHooksOnly`): allora nessun controllo di Emberdoor viene eseguito. Restano l'elenco degli strumenti integrati e i rifiuti di Claude Code stesso.
 
 **Il segnale che una persona è presente** è la variabile `CLAUDE_CODE_SESSION_ATTENDED` con valore 1.
 
 - Misurato il 31 dicembre 2026: gli hook la ricevono in una sessione da terminale di Claude Code 2.1.358 su macOS.
-- Non misurato: `claude -p`, l'applicazione desktop, un editor, altre versioni. Dove manca, a una persona si chiede più spesso.
+- Non misurato: `claude -p`, l'applicazione desktop, un editor, altre versioni. Dove manca e l'impostazione è accesa, a una persona si chiede più spesso.
 - Non compare in nessuna pagina del fornitore che abbiamo letto quel giorno, quindi può cambiare senza avviso.
 - Può essere sbagliata: una sessione avviata da una shell che contiene la variabile sembra avere una persona presente. Un'esecuzione con foglio non ne risente.
-- Se non c'è nessuno, una domanda è rifiutata: lo dice la [pagina sugli hook](https://code.claude.com/docs/en/hooks) del fornitore per `claude -p`, a meno che risponda un programma, come un hook PermissionRequest. Non abbiamo stabilito che cosa fa `bypassPermissions`. A una sessione tua passa `--permission-prompts none`.
+- Se non c'è nessuno, una domanda è rifiutata: lo dice la [pagina sugli hook](https://code.claude.com/docs/en/hooks) del fornitore per `claude -p`, a meno che risponda un programma. Può farlo un hook PermissionRequest, e può farlo un'applicazione che avvia Claude Code tramite l'Agent SDK: può rispondere sì alla domanda senza che una persona la legga. Un'esecuzione con foglio non chiede: rifiuta. Non abbiamo stabilito che cosa fa `bypassPermissions`. A una sessione tua passa `--permission-prompts none`.
 - Su un comando che una skill esegue mentre si carica non si chiede, perché lì una domanda è un rifiuto.
 
 Nessuna vera sessione `claude -p` è stata eseguita: i test usano un programma che la imita.

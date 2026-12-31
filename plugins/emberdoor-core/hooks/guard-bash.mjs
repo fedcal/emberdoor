@@ -54,7 +54,8 @@
  *
  * Nobody present (ROADMAP M136). In a run with a name (EMBERDOOR_RUN) what the sheet does not cover is refused and
  * written down, unless a person allowed that one command for that run; every rule here still comes first. With no name
- * and no sign of a person, a command that is outward or cannot be undone ESCALATES under the gate id `unattended`.
+ * and no sign of a person, a command that is outward or cannot be undone ESCALATES under the gate id `unattended`,
+ * only where the project set `askWhenNobodyPresent`.
  */
 import {
   readGateInput, failClosedOnCrash, setGateCwd, toolInputOf, payloadCwd, failClosed, gatePolicy, projectRoot, policyOverride, decide, noOpinion, emit, recordMetric, idText,
@@ -310,8 +311,7 @@ const MONITOR = 'Monitor';
 const tool = [POWERSHELL, MONITOR].includes(input.tool_name) ? input.tool_name : 'Bash';
 // Nobody may be there (ROADMAP M136). In a run with a name this refuses, before every switch below.
 const presence = presenceOf().state;
-const absent = presence === 'attended' ? null : await import('../lib/unattended/in-gates.mjs');
-const run = presence === 'declared' ? absent.enterRun(input, { problem, tool }) : null;
+const run = presence === 'declared' ? (await import('../lib/unattended/in-gates.mjs')).enterRun(input, { problem, tool }) : null;
 if (!problem && tool === MONITOR && commandField === undefined && toolInputOf(input)?.ws) noOpinion();
 
 // The policy root, not projectRoot(): a nested `.git` must not switch the gate off (gatePolicy).
@@ -464,12 +464,13 @@ function workQuestions() {
 }
 
 /**
- * No sign of a person, and no name of a run: what is outward or cannot be undone is asked, never refused. Not for a
- * command of a skill, where a question is a refusal and would stop a person who is there.
+ * No sign of a person, and no name of a run: what is outward or cannot be undone is asked, never refused, where the
+ * project chose that (`askWhenNobodyPresent`, off by default). Not for a command of a skill, where a question is a
+ * refusal and would stop a person who is there.
  */
+const asksAbsent = cfg.askWhenNobodyPresent === true && presence === 'unknown' && !fromSkill && await import('../lib/unattended/in-gates.mjs');
 function absentQuestion() {
-  if (presence !== 'unknown' || fromSkill) return null;
-  const why = absent.whyAsk(command, { pwsh: tool === POWERSHELL });
+  const why = asksAbsent && asksAbsent.whyAsk(command, { pwsh: tool === POWERSHELL });
   if (!why) return null;
   recordMetric(root, { kind: 'gate_escalated', gate: 'unattended', tool });
   return { gate: 'unattended', why, wayOut: null };

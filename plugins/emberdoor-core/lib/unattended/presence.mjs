@@ -7,8 +7,9 @@
  * `declared`   scripts/unattended-run.mjs started this session and named its run in EMBERDOOR_RUN: the gates refuse
  *              what is outward, paid, irreversible or regulated, unless a person allowed it for this run.
  * `attended`   CLAUDE_CODE_SESSION_ATTENDED is exactly "1": the gates say nothing more than they always did.
- * `unknown`    everything else: the gates ASK, and never refuse for this reason. A person gets a question. With
- *              nobody there the vendor documents that a question is denied in `claude -p`.
+ * `unknown`    everything else: nothing is added, unless the project set `askWhenNobodyPresent`. Then the gates ASK,
+ *              and never refuse for this reason. With nobody there the vendor documents that a question is denied
+ *              in `claude -p`. Off by default until that was measured (maintainer, 2026-12-31).
  *
  * MEASURED on 2026-12-31, Claude Code 2.1.358, a terminal session on macOS: its hooks receive the variable with the
  * value 1. NOT MEASURED: `claude -p`, the desktop app, an editor, other versions. The variable is in no page of the

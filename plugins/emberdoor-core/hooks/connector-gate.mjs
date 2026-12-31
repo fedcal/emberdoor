@@ -36,7 +36,7 @@
  * initialised project, the gate asks. A PreToolUse hook that crashes lets the call through.
  *
  * VERIFIABLE BEHAVIOUR CONTRACT — each line is checkable by piping a payload into this file:
- *  1. A tool name without the `mcp__` prefix: exit 0, no stdout. An empty or unparseable payload,
+ *  1. A tool name without the `mcp__` prefix, outside a run with a name: exit 0, no stdout. An empty or unparseable payload,
  *     a non-object, or one without a string `tool_name`: exit 2, empty stdout, and a reason on
  *     stderr saying the hook input was unreadable (fail closed; Hazard H1, 2026-12-05).
  *  2. No `.emberdoor/`, `enforcement: "off"` or `connectors.gate: false`: exit 0, no stdout — even
@@ -52,7 +52,8 @@
  *     `deny`, or `ask` unless this gate has a stricter answer; also without `.emberdoor/` and with
  *     the gate off. An allow rule is never read.
  *  8. In a run with a name (EMBERDOOR_RUN): refused, unless a person allowed this call for this run; then
- *     `allow`, once (lib/unattended/in-gates.mjs). The two-person rule and the rule in 7 still come first.
+ *     `allow`, once (lib/unattended/in-gates.mjs). There this gate also gets every tool that no gate of hooks.json
+ *     sees, WebFetch for one, from the settings that the launcher passes (lib/unattended/launch.mjs). The two-person rule and the rule in 7 still come first.
  *  9. No part of `tool_input` appears in the output or in any file this hook writes, but for a call that waits in a
  *     run with a name: a person must be able to read what waits (unattended/held.jsonl; a secret is not shown).
  */
@@ -174,10 +175,13 @@ failClosedOnCrash('connector-gate');
 const { input, problem } = await readGateInput();
 setGateCwd(payloadCwd(input));
 const unreadable = problem || (typeof input.tool_name === 'string' ? null : 'tool_name is missing or not a string');
-if (!unreadable && !input.tool_name.startsWith('mcp__')) noOpinion();
+const connector = unreadable || input.tool_name.startsWith('mcp__');
+const declared = presenceOf().state === 'declared';
+if (!connector && !declared) noOpinion();
 // A run with a name, with nobody present (ROADMAP M136): this refuses, before every switch below. In a session
 // without a sign of a person this gate asks already, as it always does.
-const run = presenceOf().state === 'declared' ? (await import('../lib/unattended/in-gates.mjs')).enterRun(input, { problem: unreadable }) : null;
+const run = declared ? (await import('../lib/unattended/in-gates.mjs')).enterRun(input, { problem: unreadable }) : null;
+if (!connector) noOpinion();
 // Before every switch below: the rule is the person's own, and they did not switch it off.
 const renamed = unreadable ? null : renamedRule(input);
 if (renamed?.decision === 'deny') decide('PreToolUse', 'deny', renamedReason(renamed, input.tool_name));

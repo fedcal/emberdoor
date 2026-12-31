@@ -2,6 +2,7 @@
  * What a run with nobody present leaves on disk (ROADMAP M136), in two places.
  *
  * IN THE PERSON'S OWN FOLDER (`~/.claude/emberdoor/unattended/<project>/<sheet>/`), what decides:
+ *   settings-<n>.json     what the session of that run is started with (lib/unattended/launch.mjs)
  *   run-<n>.json          started once, with the sheet and its digest as they were then
  *   grant-<hash>.json     one permission, not used yet. `emberdoor decide` writes it
  *   used-<hash>.json      the same file, after its one use: renamed, so of two calls one gets it
@@ -55,6 +56,14 @@ export function readRun(root, run) {
 /** Throws EEXIST when the run was started before. */
 export const startRun = (root, record) => writeOwn(runFile(root, parseRun(record.run)), record, { exclusive: true });
 export const updateRun = (root, record) => writeOwn(runFile(root, parseRun(record.run)), record);
+
+/** Writes the settings of a run and returns the file. */
+export function writeSettings(root, run, settings) {
+  const { name, n } = parseRun(run);
+  const file = path.join(ownFolder(root, name), `settings-${n}.json`);
+  writeOwn(file, settings);
+  return file;
+}
 
 export function beat(root, run) {
   const { name } = parseRun(run);

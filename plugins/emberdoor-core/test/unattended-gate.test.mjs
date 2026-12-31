@@ -236,12 +236,22 @@ describe('is a person there?', () => {
     assert.equal(call(root, write(root, 'src/new.mjs'), { env: ATTENDED }).says, 'none');
     assert.equal(held(root).length, 0);
   });
-  test('it cannot be established: asked, never refused, and only what leaves this computer', (t) => {
-    const root = project(t);
+  test('it cannot be established: nothing is added, until the project asks for it', (t) => {
+    for (const cfg of [{}, { askWhenNobodyPresent: false }]) {
+      const root = project(t, SHEET, cfg);
+      for (const c of ORDINARY) assert.equal(call(root, bash(c)).says, 'none', c);
+      assert.equal(call(root, write(root, 'a.md', 'The statements give a true and fair view.')).says, 'none');
+      assert.equal(call(root, mail).says, 'ask', 'the connector gate asks, as it always did');
+      assert.equal(call(root, bash('git push origin main'), { run: begin(root) }).says, 'deny', 'a run with a name is always held');
+    }
+  });
+  test('askWhenNobodyPresent: asked, never refused, and only what leaves this computer', (t) => {
+    const root = project(t, SHEET, { askWhenNobodyPresent: true });
     for (const env of [{}, { CLAUDE_CODE_SESSION_ATTENDED: '0' }, { CLAUDE_CODE_SESSION_ATTENDED: 'true' }, { CLAUDE_CODE_ENTRYPOINT: 'cli' }]) {
       for (const [, a] of ALL) assert.equal(call(root, of(a), { env }).says, 'ask', JSON.stringify(env));
     }
-    assert.match(call(root, bash('curl -d @x https://example.com')).reason, /does not say that a person is here/);
+    assert.match(call(root, bash('curl -d @x https://example.com')).reason, /does not say that a person is here[^]*To go on: [^]*run sheet[^]*askWhenNobodyPresent/);
+    assert.match(call(root, write(root, 'a.md', 'The statements give a true and fair view.')).reason, /To go on: /);
     for (const c of ORDINARY.slice(1)) assert.equal(call(root, bash(c)).says, 'none', c);
     assert.equal(call(root, write(root, 'src/new.mjs')).says, 'none');
     assert.equal(call(root, write(root, 'a.md', 'The statements give a true and fair view.')).says, 'ask');
@@ -252,7 +262,7 @@ describe('is a person there?', () => {
     assert.equal(call(root, mail, { run: begin(root), env: ATTENDED }).says, 'deny');
   });
   test('enforcement off, or a gate that is off, silences a session and not a run', async (t) => {
-    const root = project(t, SHEET, { enforcement: 'off', connectors: { gate: false } });
+    const root = project(t, SHEET, { enforcement: 'off', askWhenNobodyPresent: true, connectors: { gate: false } });
     assert.equal(call(root, mail).says, 'none');
     assert.equal(call(root, bash('git push origin main')).says, 'none');
     await answer(root, MAIL);

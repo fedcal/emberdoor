@@ -64,6 +64,11 @@
     "en": "What the shell gate does when Claude commits on the default branch: ask you, refuse, or say nothing.",
     "it": "Cosa fa il gate di shell quando Claude fa un commit sul ramo predefinito: chiederti, rifiutare, o non dire nulla."
   },
+  "askWhenNobodyPresent": {
+    "type": "boolean",
+    "en": "When Claude Code does not say that a person is there, ask before a shell command that is outward, paid or cannot be undone, and before a text only a professional may state. With nobody to answer, as in `claude -p`, Claude Code refuses what is asked. A run started from a run sheet is always held and does not read this key.",
+    "it": "Quando Claude Code non dice che una persona è presente, chiede prima di un comando di shell verso l'esterno, a pagamento o che non si può annullare, e prima di un testo che solo un professionista può dichiarare. Se nessuno risponde, come in `claude -p`, Claude Code rifiuta ciò che è chiesto. Un'esecuzione avviata da un foglio di esecuzione è sempre controllata e non legge questa chiave."
+  },
   "lateral": {
     "type": "{ \"enabled\": boolean }",
     "en": "Opt in to the \"Scan wide, strike narrow\" card injected into pilot subagents.",

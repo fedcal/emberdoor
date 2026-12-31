@@ -8,7 +8,7 @@
  *     (track-read.mjs keeps the ledger). Governed by `readBeforeWrite`, overridable as
  *     `read-before-write`; a new file is never gated, and without a session id it stays silent.
  *
- * With no sign that a person is there (ROADMAP M136) it also asks about a statement only a professional may make, and
+ * With no sign that a person is there (ROADMAP M136) it also asks, where `askWhenNobodyPresent` is on, about a statement only a professional may make, and
  * in a run with a name it refuses what the run sheet does not cover (lib/unattended/in-gates.mjs).
  *
  * The secret and protected-path rules themselves live in lib/write-rules.mjs, which guard-bash
@@ -71,8 +71,7 @@ const content = texts.join('\n');
 
 // Nobody may be there (ROADMAP M136). In a run with a name this refuses, before every switch below.
 const presence = presenceOf().state;
-const absent = presence === 'attended' ? null : await import('../lib/unattended/in-gates.mjs');
-const run = presence === 'declared' ? absent.enterRun(input, { problem }) : null;
+const run = presence === 'declared' ? (await import('../lib/unattended/in-gates.mjs')).enterRun(input, { problem }) : null;
 
 // Fail closed (Hazard H1, 2026-12-05), after the off-switches: see guard-bash.mjs. The policy
 // root, not projectRoot(): a nested `.git` must not switch the gate off (gatePolicy). The read
@@ -149,8 +148,8 @@ if (hit && (isAlwaysAsked(hit) || !policyOverride(policy, 'protected-path'))) {
   decide('PreToolUse', 'ask', protectedReason({ ...where, hit }));
 }
 
-// No sign of a person, and a statement that only a professional may make: asked, never refused.
-const claimed = presence === 'unknown' && content ? absent.whyAskText(content) : null;
+// No sign of a person, and a statement that only a professional may make: asked, never refused, where the project chose it.
+const claimed = cfg.askWhenNobodyPresent === true && presence === 'unknown' && content ? (await import('../lib/unattended/in-gates.mjs')).whyAskText(content) : null;
 if (claimed) {
   recordMetric(root, { kind: 'gate_escalated', gate: 'unattended', file: rel });
   decide('PreToolUse', 'ask', claimed);

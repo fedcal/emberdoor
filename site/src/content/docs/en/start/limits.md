@@ -79,7 +79,7 @@ Generated from the pages under [Gates](/en/reference/gates/). A rule with an ove
 | [`skill-shell-command`](/en/reference/gates/skill-shell-command/) | `guard-bash.mjs` | deny at `gate` and at `warn` | `overrides.json` | `enforcement: "off"` |
 | [`strike-check`](/en/reference/gates/strike-check/) | `strike-check.mjs` | by `lateralStrike`: `block` blocks, `warn` adds context | none | `lateralStrike: "off"` (default) |
 | [`subagent-firewall`](/en/reference/gates/subagent-firewall/) | `subagent-firewall.mjs` | block at `gate` and at `warn` | none | `enforcement: "off"` |
-| [`unattended`](/en/reference/gates/unattended/) | `guard-bash.mjs`, `guard-write.mjs`, `connector-gate.mjs` | no sign of a person: ask; a run with a name: deny, unless allowed for that run | none | `enforcement: "off"` |
+| [`unattended`](/en/reference/gates/unattended/) | `guard-bash.mjs`, `guard-write.mjs`, `connector-gate.mjs` | a run with a name: deny, unless allowed for that run; no sign of a person: nothing, or ask where `askWhenNobodyPresent` is on | none | `askWhenNobodyPresent: false` (default) |
 | [`unreadable-input`](/en/reference/gates/unreadable-input/) | `guard-bash.mjs`, `guard-write.mjs`, `connector-gate.mjs` | deny at `gate` and at `warn` | none | `enforcement: "off"` |
 | [`verify-before-claiming`](/en/reference/gates/verify-before-claiming/) | `stop-verify.mjs` | block at `gate` and at `warn` | none | `verifyOnStop: false` |
 
@@ -337,11 +337,16 @@ Emberdoor looks at three cases, in the gates that already judge a shell command,
 |---|---|
 | A run started from a [run sheet](/en/how-to/leave-a-run-unattended/) | what is outward, paid, irreversible or part of a regulated profession is **refused** and waits for you, unless you allowed it for that run |
 | Claude Code says that a person is there | nothing more than they always do |
-| Anything else | such an action is **asked**, never refused for this reason |
+| Anything else | nothing more either. With `"askWhenNobodyPresent": true` in `config.json`, such a shell command, or a text only a professional may state, is **asked**, never refused for this reason |
+
+The third case is off by default because no real `claude -p` has been measured yet. Switching it on can make a CI job fail that pushes or calls a host today:
+there a question is a refusal, even where a permission rule allows the command. `enforcement: "off"` silences it with the other gates.
+Neither setting changes a run with a sheet, which is always held.
 
 **A run with a sheet does this:**
 
 - it starts only when you accepted its sheet. What you accept is the content of the sheet and of the files that its commands name. If one of them changes, no run starts, and a run under way stops;
+- it has only the built-in tools of its sheet. Every tool that no other gate sees, such as `WebFetch`, `SendMessage` or one that Claude Code gets later, goes through a gate that refuses what we do not list as local, also when a permission rule of yours allows it;
 - it writes documents, in the folders of the sheet. It cannot write its sheet, a program, or instructions that a later session follows;
 - it writes down each action it held, and `emberdoor decisions` lists it;
 - it does such an action when you allowed exactly that one, with its amount and its recipient, for exactly that run. The permission is used once, has a last day, and is named in the ledger of actions;
@@ -361,15 +366,16 @@ runs that need none. What we cannot prevent: a restored backup or machine snapsh
 - list, in the wrap-up, a file that git ignores, a deleted file or one outside the project;
 - recognise every regulated output. It knows the files that the sheet names, and those that carry a notice or a phrase of the [reserved acts](https://github.com/fedcal/emberdoor/blob/main/plugins/emberdoor-core/data/reserved-acts.json);
 - stop a process that left its group on purpose, or start by itself. The scheduler is yours;
-- prove who you are. A program under your account can write a decision and a permission as you can, and no file on the same computer prevents that.
+- prove who you are. A program under your account can write a decision and a permission as you can, and no file on the same computer prevents that. Only a signature made with a key kept on another computer would, and Emberdoor does not have it for permissions;
+- hold when an organisation lets only its own hooks run (`allowManagedHooksOnly`): then no gate of Emberdoor runs. The list of built-in tools and Claude Code's own refusals remain.
 
 **The sign that a person is there** is the variable `CLAUDE_CODE_SESSION_ATTENDED` with the value 1.
 
 - Measured on 2026-12-31: hooks receive it in a terminal session of Claude Code 2.1.358 on macOS.
-- Not measured: `claude -p`, the desktop application, an editor, other versions. Where it is missing, a person is asked more often.
+- Not measured: `claude -p`, the desktop application, an editor, other versions. Where it is missing and the setting is on, a person is asked more often.
 - It is in no page of the vendor that we read that day, so it can change without notice.
 - It can be wrong: a session started from a shell that carries the variable looks as if a person were there. A run with a sheet is not affected.
-- With nobody there, a question is refused: the vendor's [hooks page](https://code.claude.com/docs/en/hooks) says so for `claude -p`, unless a program answers it, such as a PermissionRequest hook. We did not establish what `bypassPermissions` does. Give `--permission-prompts none` to a session of your own.
+- With nobody there, a question is refused: the vendor's [hooks page](https://code.claude.com/docs/en/hooks) says so for `claude -p`, unless a program answers it. A PermissionRequest hook can, and so can an application that starts Claude Code through the Agent SDK: it may say yes to the question with no person reading it. A run with a sheet does not ask, it refuses. We did not establish what `bypassPermissions` does. Give `--permission-prompts none` to a session of your own.
 - A command that a skill runs while it loads is not asked about, because there a question is a refusal.
 
 No real `claude -p` session was run: the tests use a program that plays one.

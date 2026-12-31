@@ -1,6 +1,7 @@
 /**
  * What the gates that already run do when nobody may be there (ROADMAP M136, decisions D51 and D81). There is no hook
- * of its own: guard-bash, guard-write and connector-gate load this file only when presenceOf() is not `attended`.
+ * of its own: guard-bash, guard-write and connector-gate load this file in a run with a name, and the first two also when
+ * nobody is seen and the project set `askWhenNobodyPresent`. In a run connector-gate gets every other tool too (launch.mjs).
  *
  *   enterRun(input, { problem, tool })   a run with a name. Ends the hook with a refusal when the call must not be made;
  *                                        otherwise gives { wait(why), finish() }. Called before every switch of the gate:
@@ -107,7 +108,10 @@ export function enterRun(input, { problem = null, tool = input.tool_name } = {})
   };
 }
 
-const ASKED = 'Claude Code does not say that a person is here, so this is asked before it is done. With nobody to answer, Claude Code refuses it.';
+const ASKED = 'Claude Code does not say that a person is here, so this is asked before it is done. With nobody to answer, Claude Code refuses it.\n'
+  + 'To go on: a person answers yes, or runs it in a terminal of their own. For work with nobody present, a person puts it in a run sheet and allows it for one run '
+  + '(https://emberdoor.federicocalo.dev/en/how-to/leave-a-run-unattended/). '
+  + 'This project asks because `askWhenNobodyPresent` is true in its Emberdoor configuration, which a person edits. Do not look for another way to do it.';
 export function whyAsk(command, { pwsh = false } = {}) {
   const { class: cls, why } = classifyShell(command, { pwsh, away: true });
   return HELD_CLASSES.includes(cls) ? `This command is ${cls}: ${why}. ${ASKED}` : null;

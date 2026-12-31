@@ -10,22 +10,20 @@
  * never the same run twice. When a gate finds that the sheet or a file it names changed, it ends the session.
  */
 import { spawn } from 'node:child_process';
-import fs from 'node:fs';
 import process from 'node:process';
 import { emberdoorInitialised, resolveProjectRoot } from '../lib/emberdoor.mjs';
 import { clean } from '../lib/printable.mjs';
 import { answerTo } from '../lib/decisions.mjs';
-import { loadActions } from '../lib/unattended/classify.mjs';
+import { allowedTools, builtInTools, runSettings } from '../lib/unattended/launch.mjs';
 import { RUN_ENV } from '../lib/unattended/presence.mjs';
 import { sheetItem } from '../lib/unattended/requests.mjs';
 import { sessionReader } from '../lib/unattended/session-output.mjs';
 import { readSheet } from '../lib/unattended/sheet.mjs';
-import { beat, nextNumber, readRun, startRun } from '../lib/unattended/store.mjs';
+import { beat, nextNumber, readRun, startRun, writeSettings } from '../lib/unattended/store.mjs';
 import { wrapUp } from '../lib/unattended/wrap-up.mjs';
 import { planSpawn } from './win-spawn.mjs';
 
 const AGENT_SHELL = ['CLAUDECODE', 'CLAUDE_CODE_SESSION_ID', 'AI_AGENT'];
-const GATES = ['guard-bash.mjs', 'guard-write.mjs', 'connector-gate.mjs'];
 const LOOK_MS = 1000;
 const stop = (code, message) => { console.error(message); process.exitCode = code; };
 
@@ -38,24 +36,8 @@ function promptOf(sheet) {
   ].filter(Boolean).join('\n\n');
 }
 
-/**
- * What Claude Code may run without a question. The actions of the sheet are not here: with `dontAsk` they are refused
- * unless the gate itself allows one, so a session in which the gate does not run does none of them. Nor is a whole
- * shell: each command the sheet lists is allowed by its own text.
- */
-function allowedTools(sheet) {
-  const { shellTools } = loadActions();
-  const shells = sheet.tools.filter((t) => shellTools.includes(t));
-  return [...new Set([...sheet.tools.filter((t) => !shellTools.includes(t)), ...shells.flatMap((t) => (sheet.commands ?? []).map((c) => `${t}(${c})`))])];
-}
-
-/** Are the gates registered in the plugin this script belongs to? Without them no run starts. */
-function gatesAreOn() {
-  try { const on = JSON.stringify(JSON.parse(fs.readFileSync(new URL('../hooks/hooks.json', import.meta.url), 'utf8')).hooks.PreToolUse); return GATES.every((g) => on.includes(g)); } catch { return false; }
-}
-
-function runClaude(sheet, run, root) {
-  const flags = ['--output-format', 'stream-json', '--verbose', '--permission-mode', 'dontAsk', '--allowedTools', allowedTools(sheet).join(',')];
+function runClaude(sheet, run, root, settings) {
+  const flags = ['--output-format', 'stream-json', '--verbose', '--permission-mode', 'dontAsk', '--tools', builtInTools(sheet).join(','), '--settings', settings, '--allowedTools', allowedTools(sheet).join(',')];
   const env = Object.fromEntries(Object.entries(process.env).filter(([k]) => k !== 'CLAUDE_CODE_SESSION_ATTENDED'));
   const plan = planSpawn('claude', promptOf(sheet), flags, { cwd: root });
   return new Promise((resolve, reject) => {
@@ -89,13 +71,15 @@ async function start(root, name) {
   const { sheet, problems, digest, pinned } = read;
   if (problems) return stop(2, problems.map((p) => `${name}: ${clean(p)}`).join('\n'));
   if (answerTo(root, sheetItem(name, read))?.choice !== 'accept') return stop(2, `${name}: no person accepted this sheet and the files it names as they are now, so it was not started. See emberdoor decisions`);
+  let gates;
+  try { gates = runSettings(); } catch { return stop(2, 'the gates that hold a run with nobody present are not registered in this release of emberdoor-core, so no run is started'); }
   const run = `${name}.${nextNumber(root, name)}`;
   try { startRun(root, { schema: 'unattended-run.v1', run, startedAt: new Date().toISOString(), endedAt: null, digest, pinned, sheet }); } catch (e) {
     return stop(2, e.code === 'EEXIST' ? `${run} was started by another process` : `${run} cannot be written down, so it was not started (${clean(e.message)})`);
   }
   beat(root, run);
   let ended;
-  try { ended = await runClaude(sheet, run, root); } catch (e) {
+  try { ended = await runClaude(sheet, run, root, writeSettings(root, run, gates)); } catch (e) {
     wrapUp(root, run, { exit: 127 });
     return stop(2, `claude could not be started (${clean(e.message)})`);
   }
@@ -107,7 +91,6 @@ const root = resolveProjectRoot();
 if (!['start', 'wrap-up'].includes(action) || !name || more.length) stop(2, 'usage: node unattended-run.mjs start|wrap-up <sheet>');
 else if (!emberdoorInitialised(root)) stop(2, 'this project has no Emberdoor state folder: run emberdoor init');
 else if (AGENT_SHELL.some((k) => process.env[k])) stop(2, 'this shell was opened by an agent. A run with nobody present is started by your own scheduler, or by you in a terminal of your own.');
-else if (action === 'start' && !gatesAreOn()) stop(2, 'the gates that hold a run with nobody present are not registered in this release of emberdoor-core, so no run is started');
 else if (action === 'start') await start(root, name);
 else {
   const { problems } = readSheet(root, name);
