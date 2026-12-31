@@ -1,16 +1,16 @@
 ---
 title: emberdoor-people
-description: "Quali competenze servono a un piano, chi può mostrarle, che cosa manca e se le ore bastano. Non valuta le persone e non consiglia assunzioni."
+description: "Competenze mancanti e piani di apprendimento, retribuzione negli annunci, strumenti che classificano i candidati e revisione degli accessi. Non valuta mai una persona e non dice chi assumere."
 sidebar:
   order: 10.1
-last_reviewed: "2026-12-24"
+last_reviewed: "2026-12-31"
 ---
 
 `emberdoor-people` confronta un piano con ciò che il progetto sa fare. Indica ogni competenza che nessuno
 ha, ognuna che poggia su una sola persona o un solo agente, e ogni periodo che chiede più ore di quelle che
 ci sono.
 
-È **in incubazione**: nuovo, piccolo e spento finché non lo abiliti. Contiene una skill e tre registri.
+È **in incubazione**: nuovo, piccolo e spento finché non lo abiliti.
 
 ## Abilitarlo
 
@@ -55,15 +55,24 @@ Installalo e abilitalo con le tre righe qui sotto. Il plugin ha `defaultEnabled:
 <!-- gen:skills:start -->
 | Skill | Invocazione | Esempio |
 |---|---|---|
+| `check-hiring` | `/emberdoor-people:check-hiring [ad.md ...] [--screening <folder>]` | `/emberdoor-people:check-hiring jobs/backend-engineer.md --screening prompts` |
 | `plan-capacity` | `/emberdoor-people:plan-capacity [--plan <path>] [--check]` | `/emberdoor-people:plan-capacity --plan ROADMAP.md` |
+| `plan-learning` | `/emberdoor-people:plan-learning <id of the need>` | `/emberdoor-people:plan-learning postgres-m3` |
+| `review-access` | `/emberdoor-people:review-access [--campaign <name>] [--check]` | `/emberdoor-people:review-access --campaign 2027-Q1` |
 
 | Skill | Quando usarlo | Input → output |
 |---|---|---|
+| `check-hiring` | Use before publishing a job ad, before using a tool or a prompt in hiring, and when pay bands change. It never reads, ranks or compares applicants, and never says who to hire. Not for an opinion on employment law, or for assessing the whole project against a law (emberdoor-legal compliance-scan). Not legal advice. | job ads, pay-bands register, hiring scripts -> findings and signal.v1 |
 | `plan-capacity` | Use before committing to a milestone, when a plan leans on one person, or when someone asks what is missing to deliver it. Never rates, ranks or compares people, and never says who to hire, keep or let go. Not for finding a collaborator (emberdoor-growth find-collaborators), forecasting a date (emberdoor-pmo forecast-delivery), or designing agent roles (emberdoor-business design-role-fleet). | a plan + what holders can show -> skill-needs, skill-holders and skills-held, checked |
+| `plan-learning` | Use when plan-capacity named a skill nobody holds and somebody has chosen to learn it. Stops when the skill has no recorded gap. It rates nobody and recommends no course as a requirement. Not for finding the gaps (plan-capacity) or a person who already has the skill (emberdoor-growth find-collaborators). | one gap of skills-held -> plan.v1 with exercises and checks |
+| `review-access` | Use when somebody joins or leaves, before an audit, or when a review period you set has passed. It opens no system and revokes nothing. Not for file permissions of a server (emberdoor-infra), for access control in code (emberdoor-dev appsec-reviewer), or for rating people. | account exports + decisions -> joiners-leavers, access-campaigns and access-decisions, checked |
 
 | Skill | Modello | Effort | Invocata da | Strumenti | Agente dichiarato | Fork |
 |---|---|---|---|---|---|---|
+| `check-hiring` | `sonnet` | `medium` | tu o Claude | tutti gli strumenti |  | no |
 | `plan-capacity` | `sonnet` | `medium` | tu o Claude | tutti gli strumenti |  | no |
+| `plan-learning` | `sonnet` | `medium` | tu o Claude | tutti gli strumenti |  | no |
+| `review-access` | `sonnet` | `medium` | tu o Claude | tutti gli strumenti |  | no |
 
 Claude Code legge `agent` insieme a `context: fork`. Dove la colonna Fork dice no, la skill nomina l'agente soltanto nel proprio testo.
 <!-- gen:skills:end -->
@@ -74,7 +83,7 @@ Claude Code legge `agent` insieme a `context: fork`. Dove la colonna Fork dice n
 Questo plugin non registra hook.
 <!-- gen:hooks:end -->
 
-## I tre registri
+## I tre registri delle competenze
 
 Sono file semplici in `.emberdoor/registers/`. Puoi compilarli a mano o da un foglio di calcolo:
 `emberdoor.mjs register example <id> --csv` stampa l'intestazione.
@@ -98,6 +107,41 @@ stato possibile misurare, e non vale come superato. Risponde `2` finché non sce
 | `people.hoursPerWeek` | Su quante ore a settimana può contare l'intero progetto? |
 | `people.maxPeople` | Quante persone possono comparire nei file prima che qualcuno li riveda per la privacy e il diritto del lavoro? |
 
+## Colmare una competenza mancante
+
+`/emberdoor-people:plan-learning <id>` scrive un piano breve per una competenza che nessuno ha. Ogni passo è un esercizio nel
+tuo repository, con un comando che mostra che è stato fatto. Se la competenza non manca, si ferma e non scrive nulla.
+
+## Prima di assumere
+
+`/emberdoor-people:check-hiring` esegue due controlli:
+
+| Controllo | Che cosa segnala |
+|---|---|
+| `job-ad-check.mjs <annuncio.md>` | un annuncio senza retribuzione quando l'attività opera nell'UE, una domanda sulla retribuzione passata, un intervallo fuori dal registro `pay-bands` |
+| `screening-check.mjs <cartella>` | uno script o un prompt che mette in classifica, dà punteggi o scarta candidati |
+
+La direttiva (UE) 2023/970, art. 5, dà ai candidati la retribuzione o il suo intervallo prima del colloquio, per esempio
+nell'annuncio. Che cosa ti obbliga lo decide la legge nazionale, ed Emberdoor non ne ha letta nessuna: un rilievo è una domanda.
+
+Uno strumento che classifica i candidati diventa una segnalazione a `emberdoor-legal`: che cosa è stato visto, e una domanda. Non è
+mai un giudizio. Uno strumento comprato da altri non viene visto: fatti la stessa domanda anche su quello.
+
+## Chi può ancora entrare
+
+`/emberdoor-people:review-access` tiene tre registri ed esegue due controlli:
+
+- `emberdoor.mjs register check joiners-leavers`: gli accessi rimasti aperti dopo l'ultimo giorno di qualcuno.
+- `access-review.mjs --campaign <nome>`: nell'esportazione di un sistema, ogni account senza una decisione, senza una persona che
+  ne risponde, o non usato da più tempo di quanto ammetti.
+
+Scegli tu due periodi in `.emberdoor/config.json`. Senza, la revisione risponde `2`:
+
+| Chiave | La domanda a cui risponde |
+|---|---|
+| `people.accessInactiveDays` | Dopo quanti giorni senza uso qualcuno deve scrivere perché un account resta? |
+| `people.accessReviewDays` | Quanti giorni possono passare tra due revisioni dello stesso sistema? |
+
 ## Che cosa scrive sulle persone
 
 Il minimo che serve. Un solo file elenca le persone, bastano le iniziali, e per ognuna c'è la data in cui
@@ -109,11 +153,12 @@ Oltre il numero che scegli, il controllo ti chiede di fermarti finché non li ha
 conosce la privacy e il diritto del lavoro.
 
 `node plugins/emberdoor-people/scripts/check-names.mjs` rifiuta questi file finché git non li ignora (esito 1;
-2 quando git non può dirlo). Non legge identificativi né note, quindi non vede un nome completo o un giudizio
+2 quando git non può dirlo). Indica anche chi deve leggerli prima che li veda qualcuno di esterno: `emberdoor-legal:privacy-engineer`. Non legge identificativi né note, quindi non vede un nome completo o un giudizio
 scritto lì.
 
 ## Limiti
 
 - Non confronta il livello richiesto con il lavoro mostrato. Lo giudica una persona.
 - Una competenza con un solo titolare la conta `plan-capacity` quando lo esegui. Il controllo non la segnala.
-- Non c'è ancora un piano di apprendimento, né un controllo su annunci di lavoro, ingressi e uscite.
+- I controlli sugli annunci e sulla classifica dei candidati cercano parole e cifre in inglese e in italiano.
+- La revisione degli accessi legge un'esportazione che hai salvato. Un account che non c'è nell'esportazione non viene visto.

@@ -6,7 +6,7 @@ sidebar:
 last_reviewed: "2026-12-31"
 ---
 
-9 packs with 161 controls ship today, all in `emberdoor-legal`. This page is generated from `plugins/*/packs/*.json`; do not edit it by hand. Regenerate with `node site/scripts/gen-packs.mjs`; CI runs it with `--check`.
+9 packs with 171 controls ship today, all in `emberdoor-legal`. This page is generated from `plugins/*/packs/*.json`; do not edit it by hand. Regenerate with `node site/scripts/gen-packs.mjs`; CI runs it with `--check`.
 
 The kernel loader (`plugins/emberdoor-core/lib/packs.mjs`) reads the `packs/` directory of every enabled plugin. List what it loaded with `node "${CLAUDE_PLUGIN_ROOT}/bin/emberdoor.mjs" packs list`, print one resolved pack with `packs show <kind>/<id>`, and run a control's runnable checks with `packs check <kind>/<id>`. A pack is an automated technical checklist, not legal advice; the format is in `plugins/emberdoor-legal/packs/PACK-FORMAT.v2.md`.
 
@@ -16,11 +16,11 @@ The kernel loader (`plugins/emberdoor-core/lib/packs.mjs`) reads the `packs/` di
 | `it-tax` | emberdoor-accounting | pack.v2 | 4 | `eu-tax` | not set | 6 |
 | `uk-tax` | emberdoor-accounting | pack.v2 | 3 |  | not set | 3 |
 | `us-tax` | emberdoor-accounting | pack.v2 | 2 |  | not set | 5 |
-| `eu` | emberdoor-legal | pack.v1 | 39 |  | not set | 18 |
-| `global-baseline` | emberdoor-legal | pack.v1 | 40 |  | not set | 11 |
-| `it` | emberdoor-legal | pack.v1 | 16 |  | not set | 25 |
-| `north-america` | emberdoor-legal | pack.v1 | 26 |  | not set | 33 |
-| `uk-apac-latam` | emberdoor-legal | pack.v1 | 26 |  | not set | 33 |
+| `eu` | emberdoor-legal | pack.v4 | 47 |  | not set | 28 |
+| `global-baseline` | emberdoor-legal | pack.v4 | 40 |  | not set | 11 |
+| `it` | emberdoor-legal | pack.v4 | 16 |  | not set | 25 |
+| `north-america` | emberdoor-legal | pack.v4 | 28 |  | not set | 37 |
+| `uk-apac-latam` | emberdoor-legal | pack.v4 | 26 |  | not set | 33 |
 
 ## eu-tax
 
@@ -84,9 +84,9 @@ Controls by severity: critical 0, high 1, medium 1, low 0. Themes: `records`, `t
 
 **European Union** — `plugins/emberdoor-legal/packs/eu.json`
 
-Scope: Union-level instruments that bite on a software product: GDPR and the ePrivacy rules on terminal-equipment access, the EU AI Act, NIS2, DORA, the Cyber Resilience Act, and the European Accessibility Act with EN 301 549.
+Scope: Union-level instruments that bite on a software product: GDPR and the ePrivacy rules on terminal-equipment access, the EU AI Act, NIS2, DORA, the Cyber Resilience Act, the European Accessibility Act with EN 301 549, and the business instruments a contract, an invoice, a shop, a mailing or a job ad meets: VAT invoice content, e-invoicing to public buyers, late payment, consumer rights, unfair commercial practices, unsolicited communications, pay transparency before employment and unfair data terms.
 
-Controls by severity: critical 21, high 15, medium 3, low 0. Themes: `accessibility`, `ai`, `governance`, `privacy`, `records`, `resilience`, `security`.
+Controls by severity: critical 21, high 20, medium 6, low 0. Themes: `accessibility`, `accounting`, `ai`, `consumer`, `employment`, `governance`, `marketing`, `privacy`, `records`, `resilience`, `security`.
 
 | Control | Theme | Severity | Instrument | Applies when |
 |---|---|---|---|---|
@@ -129,6 +129,14 @@ Controls by severity: critical 21, high 15, medium 3, low 0. Themes: `accessibil
 | `eu-eaa-accessibility` | accessibility | high | European Accessibility Act (Directive (EU) 2019/882) Art. 2, 4, 7, 13 and 14 as transposed nationally | all of `markets.eu`; any of `product.web-ui`, `product.mobile-app` |
 | `eu-en301549-conformance` | accessibility | high | EN 301 549 — accessibility requirements for ICT products and services | all of `markets.eu`; any of `product.web-ui`, `product.mobile-app`, `product.desktop-app`, `org.sells-to-eu-public-sector` |
 | `eu-wad-public-sector` | accessibility | high | Web Accessibility Directive (EU) 2016/2102 Art. 4, 5, 7, 9 and 12 — public sector websites and mobile applications | all of `markets.eu`; any of `org.public-body`, `org.sells-to-eu-public-sector`, `users.public-sector` |
+| `eu-vat-invoice-content` | accounting | high | VAT Directive 2006/112/EC Art. 226 — invoice content; Directive (EU) 2025/516 (VAT in the digital age) for later changes | all of `markets.eu`; any of `users.business`, `users.consumer`, `users.public-sector` |
+| `eu-einvoicing-public-procurement` | accounting | medium | Directive 2014/55/EU Art. 6 and 7 — electronic invoicing in public procurement | all of `markets.eu`, `org.sells-to-eu-public-sector` |
+| `eu-late-payment-terms` | governance | medium | Directive 2011/7/EU Art. 3, 4, 6 and 7 — late payment in commercial transactions | all of `markets.eu`; any of `users.business`, `users.public-sector` |
+| `eu-crd-distance-contracts` | consumer | high | Consumer Rights Directive 2011/83/EU Art. 6, 8, 9, 11a and 16 — distance contracts | all of `markets.eu`, `users.consumer`; any of `product.payments`, `product.web-ui`, `product.mobile-app` |
+| `eu-ucpd-unfair-practices` | consumer | high | Unfair Commercial Practices Directive 2005/29/EC Art. 5 to 9 and Annex I | all of `markets.eu`, `users.consumer` |
+| `eu-eprivacy-direct-marketing` | marketing | high | ePrivacy Directive 2002/58/EC Art. 13 — unsolicited communications | all of `markets.eu`, `product.marketing-email` |
+| `eu-pay-transparency-recruitment` | employment | high | Pay Transparency Directive (EU) 2023/970 Art. 5 — before employment | all of `org.employees-in-eu` |
+| `eu-data-act-unfair-terms` | governance | medium | Data Act (Regulation (EU) 2023/2854) Art. 13 — unfair terms on data imposed on another enterprise | all of `markets.eu`, `users.business` |
 
 ## global-baseline
 
@@ -212,9 +220,9 @@ Controls by severity: critical 1, high 10, medium 5, low 0. Themes: `accessibili
 
 **United States and Canada** — `plugins/emberdoor-legal/packs/north-america.json`
 
-Scope: United States federal and state instruments that reach a software product: the CCPA as amended by the CPRA together with the other state comprehensive privacy laws, sectoral regimes (HIPAA, GLBA, COPPA), SOX where the issuer is US-listed, biometric statutes, breach notification, ADA and Section 508 accessibility, FTC Act Section 5 as applied to AI and data claims, and emerging state AI and automated-decision rules.
+Scope: United States federal and state instruments that reach a software product: the CCPA as amended by the CPRA together with the other state comprehensive privacy laws, sectoral regimes (HIPAA, the FTC rule on breaches of personal health records, GLBA, COPPA), SOX where the issuer is US-listed, biometric statutes, breach notification, ADA and Section 508 accessibility, FTC Act Section 5 as applied to AI and data claims, and emerging state AI and automated-decision rules.
 
-Controls by severity: critical 9, high 15, medium 2, low 0. Themes: `accessibility`, `ai`, `consumer`, `governance`, `privacy`, `records`, `resilience`, `security`.
+Controls by severity: critical 10, high 16, medium 2, low 0. Themes: `accessibility`, `ai`, `consumer`, `governance`, `privacy`, `records`, `resilience`, `security`.
 
 | Control | Theme | Severity | Instrument | Applies when |
 |---|---|---|---|---|
@@ -226,9 +234,10 @@ Controls by severity: critical 9, high 15, medium 2, low 0. Themes: `accessibili
 | `na-state-health-data` | privacy | high | State consumer health data laws (for example the Washington My Health My Data Act, RCW 19.373) | all of `markets.us`; any of `data.health`, `data.location` |
 | `na-biometric-statutes` | privacy | critical | State biometric privacy statutes (Tex. Bus. & Com. Code § 503.001; Washington RCW 19.375; Illinois Biometric Information Privacy Act, read only through court opinions) | all of `markets.us`; any of `data.biometric`, `product.biometric-identification` |
 | `na-coppa-children` | privacy | critical | Children's Online Privacy Protection Act and its implementing rule | all of `markets.us`; any of `data.children`, `users.minors` |
-| `na-hipaa-security-rule` | security | critical | HIPAA Security Rule (45 CFR Part 164, Subpart C) — administrative, physical and technical safeguards | all of `markets.us`; any of `data.health`, `sector.health` |
-| `na-hipaa-privacy-baa` | governance | critical | HIPAA Privacy Rule (45 CFR Part 164, Subpart E) and business associate agreements | all of `markets.us`; any of `data.health`, `sector.health` |
-| `na-hipaa-breach-notification` | resilience | critical | HIPAA Breach Notification Rule (45 CFR 164.400 to 164.414) | all of `markets.us`; any of `data.health`, `sector.health` |
+| `na-hipaa-security-rule` | security | critical | HIPAA Security Rule (45 CFR Part 164, Subpart C) — administrative, physical and technical safeguards | all of `markets.us`, `org.us-hipaa-regulated`; any of `data.health`, `sector.health` |
+| `na-hipaa-privacy-baa` | governance | critical | HIPAA Privacy Rule (45 CFR Part 164, Subpart E) and business associate agreements | all of `markets.us`, `org.us-hipaa-regulated`; any of `data.health`, `sector.health` |
+| `na-hipaa-breach-notification` | resilience | critical | HIPAA Breach Notification Rule (45 CFR 164.400 to 164.414) | all of `markets.us`, `org.us-hipaa-regulated`; any of `data.health`, `sector.health` |
+| `na-ftc-health-breach-notification` | resilience | critical | FTC Health Breach Notification Rule (16 CFR Part 318) | all of `markets.us`, `data.health`, `org.us-health-records-vendor` |
 | `na-glba-safeguards` | security | critical | Gramm-Leach-Bliley Act — FTC Safeguards Rule (16 CFR 314.1, 314.4 and 314.6) | all of `markets.us`; any of `sector.finance`, `data.financial`, `product.payments` |
 | `na-sox-itgc` | governance | high | Sarbanes-Oxley Act Sections 302 and 404 — internal control over financial reporting and IT general controls | all of `org.us-public-company` |
 | `na-sox-records-retention` | records | high | 18 U.S.C. 1519 and 1520, 15 U.S.C. 7213 and 17 CFR 210.2-06 — destruction of records and retention of audit records (Sarbanes-Oxley Act) | all of `org.us-public-company` |
@@ -244,6 +253,7 @@ Controls by severity: critical 9, high 15, medium 2, low 0. Themes: `accessibili
 | `ca-pipeda-breach` | resilience | high | Canada — PIPEDA breach of security safeguards: reporting, notification and record-keeping | all of `data.personal`, `markets.canada` |
 | `ca-quebec-law25` | privacy | high | Quebec — Act to modernize legislative provisions as regards the protection of personal information (Law 25, S.Q. 2021, c. 25) | all of `data.personal`, `markets.canada` |
 | `ca-accessibility` | accessibility | medium | Canada — Accessible Canada Act and Regulations (SOR/2021-241, SOR/2025-255), and provincial legislation (for example Ontario Regulation 191/11, section 14) | all of `markets.canada`; any of `product.web-ui`, `product.mobile-app` |
+| `na-sec-8k-cyber-incident` | resilience | high | SEC Form 8-K Item 1.05 — material cybersecurity incidents (Release No. 33-11216, 88 FR 51896) | all of `org.us-public-company` |
 
 ## uk-apac-latam
 

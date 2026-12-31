@@ -16,7 +16,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import { readJson } from '../lib/cash-files.mjs';
-import { kernel } from '../lib/kernel.mjs';
+import { kernel } from '../lib/kernel-live.mjs';
 import { run } from '../lib/ledger-command.mjs';
 import { daysBetween } from '../lib/money.mjs';
 

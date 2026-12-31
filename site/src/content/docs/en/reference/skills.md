@@ -6,7 +6,7 @@ sidebar:
 last_reviewed: "2026-12-31"
 ---
 
-141 skills ship with the plugins. This page is generated from the frontmatter of each `plugins/<plugin>/skills/<name>/SKILL.md` and from `site/scripts/data/skill-examples.json`; do not edit it by hand. Regenerate with `node site/scripts/gen-skills.mjs`; CI runs it with `--check`.
+162 skills ship with the plugins. This page is generated from the frontmatter of each `plugins/<plugin>/skills/<name>/SKILL.md` and from `site/scripts/data/skill-examples.json`; do not edit it by hand. Regenerate with `node site/scripts/gen-skills.mjs`; CI runs it with `--check`.
 
 A skill is invoked as `/<plugin>:<skill> <arguments>`. In the invocation column, `<x>` is required and `[x]` is optional. Skills that do not set `model` or `effort` inherit them from the session.
 
@@ -57,7 +57,7 @@ Claude Code reads `agent` together with `context: fork`. Where the Forks column 
 
 ## emberdoor-research
 
-7 skills. [Plugin page](/en/plugins/research/)
+9 skills. [Plugin page](/en/plugins/research/)
 
 | Skill | Invocation | Example |
 |---|---|---|
@@ -66,7 +66,9 @@ Claude Code reads `agent` together with `context: fork`. Where the Forks column 
 | `evaluate-technology` | `/emberdoor-research:evaluate-technology <decision to make> [--candidates a,b,c] [--budget-searches N]` | `/emberdoor-research:evaluate-technology "message queue for order events" --candidates kafka,rabbitmq,sqs` |
 | `report-survey` | `/emberdoor-research:report-survey [study file]` | `/emberdoor-research:report-survey study.json` |
 | `research-domain` | `/emberdoor-research:research-domain <domain or research question> [--jurisdiction XX] [--budget-searches N]` | `/emberdoor-research:research-domain "freight invoicing" --jurisdiction IT` |
+| `synthesise-interviews` | `/emberdoor-research:synthesise-interviews <study.json> [--check]` | `/emberdoor-research:synthesise-interviews study/checkout.json --check` |
 | `technology-roadmap` | `/emberdoor-research:technology-roadmap` (no arguments) | `/emberdoor-research:technology-roadmap` |
+| `write-policy-brief` | `/emberdoor-research:write-policy-brief <consultation document or question> [--check <brief.md>]` | `/emberdoor-research:write-policy-brief consultations/data-access.md` |
 | `write-readme` | `/emberdoor-research:write-readme [path/to/README.md] [--audit]` | `/emberdoor-research:write-readme README.md --audit` |
 
 | Skill | Use it when | Input → output |
@@ -76,7 +78,9 @@ Claude Code reads `agent` together with `context: fork`. Where the Forks column 
 | `evaluate-technology` | Use when choosing a framework, database, queue, auth provider, observability vendor or any dependency that will be expensive to remove. Fixes weights before scoring, measures maintenance signals instead of citing popularity, resolves licence compatibility from the repository LICENSE, prices operational burden and exit cost in days, then attacks its own result. Not for reversible choices like a formatter or a one-file utility. | requirement.v1 -> adr.v1 + fact.v1[constraint] |
 | `report-survey` | Use when reporting a user survey, a questionnaire or a poll, or before quoting "x% of users" anywhere. It sends no survey and contacts nobody. Not for satisfaction scores tracked over time (emberdoor-support report-experience). | raw responses and study -> figures with n and base |
 | `research-domain` | Use when the team cannot name the users, the workflow being replaced, or the domain vocabulary. Fixes the questions first, searches several distinct angles, records every claim with a source tier and two dates, resolves contradictions by rule, and synthesises a domain brief plus fact.v1 entries of type domain and glossary. Not for competitor analysis, pricing, or usability research on an existing product. | research question -> domain brief + fact.v1[] |
+| `synthesise-interviews` | Use before interviews or usability sessions, when notes must become findings, or when an insight has no quote behind it. Personal data stays in the project, and participants are codes. Never invents a quote or a participant. Not for survey percentages (report-survey), for grading a business claim (emberdoor-business grade-evidence), or for learning a business domain (research-domain). | a question + transcripts -> plan and located insights, checked |
 | `technology-roadmap` | Use when a project has accepted decisions and no single plan of them, or a dependency is reaching end of life. Not for comparing candidates (use evaluate-technology) or for a delivery plan. | accepted ADRs -> technology-roadmap register |
+| `write-policy-brief` | Use when a public body asks for comments, when a team must take a public position, or when a decision maker needs two pages. The position is the user's. Never says what a law requires except as a quotation. Not for learning a domain (research-domain), for a tender answer (emberdoor-sales), or for legal advice (emberdoor-legal). | a consultation document + sources -> a brief in four parts, checked |
 | `write-readme` | Use when a project has no README, a README that is a wall of badges and marketing, or one where a newcomer cannot get a working result. Includes an anti-pattern list and a measurable first-success gate. Not for full documentation sites and not for API reference. | repository -> README.md + review.v1 |
 
 | Skill | Model | Effort | Invoked by | Tools | Declared agent | Forks |
@@ -86,7 +90,9 @@ Claude Code reads `agent` together with `context: fork`. Where the Forks column 
 | `evaluate-technology` | `opus` | `high` | you or Claude | Disallowed tools: `Write`, `Edit`, `NotebookEdit` |  | no |
 | `report-survey` | `sonnet` | `medium` | you or Claude | Allowed tools: `Read`, `Grep`, `Glob`, `Bash(emberdoor.mjs register show *)`, `Bash(emberdoor.mjs register check *)`, `Bash(emberdoor.mjs register example *)`; Disallowed tools: `mcp__*` |  | no |
 | `research-domain` | `opus` | `high` | you or Claude | Disallowed tools: `Write`, `Edit`, `NotebookEdit` | `emberdoor-research:domain-researcher` | yes |
+| `synthesise-interviews` | `opus` | `high` | you or Claude | all tools |  | no |
 | `technology-roadmap` | `sonnet` | `medium` | you or Claude | Allowed tools: `Read`, `Grep`, `Glob`, `Bash(emberdoor.mjs register show *)`, `Bash(emberdoor.mjs register check *)`, `Bash(emberdoor.mjs register example *)` |  | no |
+| `write-policy-brief` | `opus` | `high` | you or Claude | all tools |  | no |
 | `write-readme` | `sonnet` | `medium` | you or Claude | Allowed tools: `Read`, `Grep`, `Glob`, `Bash`, `Write`, `Edit` |  | no |
 
 Claude Code reads `agent` together with `context: fork`. Where the Forks column says no, the skill only names the agent in its own text.
@@ -246,13 +252,14 @@ Claude Code reads `agent` together with `context: fork`. Where the Forks column 
 
 ## emberdoor-data
 
-4 skills. [Plugin page](/en/plugins/data/)
+5 skills. [Plugin page](/en/plugins/data/)
 
 | Skill | Invocation | Example |
 |---|---|---|
 | `evaluate-model` | `/emberdoor-data:evaluate-model [model-card] [--subgroup column]` | `/emberdoor-data:evaluate-model models/churn-v3.md --subgroup region` |
 | `explore-dataset` | `/emberdoor-data:explore-dataset [dataset-path] [--question "..."]` | `/emberdoor-data:explore-dataset data/orders.csv --question "does the refund rate differ by channel?"` |
 | `productionise-notebook` | `/emberdoor-data:productionise-notebook [notebook-or-script-path] [--target batch\|service\|scheduled\|jar]` | `/emberdoor-data:productionise-notebook notebooks/churn.ipynb --target batch` |
+| `run-experiment` | `/emberdoor-data:run-experiment <registration.json> [--size \| --export <file.csv>]` | `/emberdoor-data:run-experiment experiments/signup.json --export exports/signup.csv` |
 | `train-model` | `/emberdoor-data:train-model [dataset-profile] [--task classification\|regression\|forecasting\|ranking]` | `/emberdoor-data:train-model data/orders.profile.md --task classification` |
 
 | Skill | Use it when | Input → output |
@@ -260,6 +267,7 @@ Claude Code reads `agent` together with `context: fork`. Where the Forks column 
 | `evaluate-model` | Use before a model is approved for production, before a stakeholder repeats an accuracy or R² number in a meeting, when a metric was picked before the problem was understood, or when subgroup or fairness performance has never been checked. Produces docs/models/<model>.evaluation.md. | plan.v1 (from train-model) -> review.v1 + docs/models/<model>.evaluation.md |
 | `explore-dataset` | Use when starting a new analysis or ML project, when someone hands over a dataset with no documentation, before any modelling pipeline is built on top of it, or when a model's suspiciously high accuracy needs an explanation. Produces docs/data/<dataset>.profile.md and a leakage checklist. | requirement.v1 -> plan.v1 + docs/data/<dataset>.profile.md |
 | `productionise-notebook` | Use when a notebook produces a result someone wants to rely on repeatedly, before a model or analysis moves from "someone's laptop" to a shared or scheduled environment, when a notebook cannot be re-run top-to-bottom and reproduce its own output, or when there is no plan for noticing when a shipped model goes stale. Produces src/<module>/, tests, a pinned environment manifest, and a monitoring checklist. | docs/models/<model>.card.md -> src/<module>/ + .emberdoor/runbooks/<model>-monitoring.md |
+| `run-experiment` | Use when someone plans an A/B test, asks how many users it needs, wants to stop one early, or shares a winning variant. Never gives a verdict before the registered size, and never a bare p-value. Not for exploring past data (explore-dataset), for training or judging a model (evaluate-model), or for more than two variants. | a hypothesis -> a committed registration, then an effect with its interval |
 | `train-model` | Use when a dataset has already been explored and judged sufficient, before writing "the model achieves X%" anywhere, when someone proposes adding model complexity without a baseline comparison, or when a Java data-mining pipeline (regression trees, pattern mining) needs the same rigour as a Python one. Produces docs/models/<model>.card.md and a versioned training run. | plan.v1 (from explore-dataset) -> plan.v1 + docs/models/<model>.card.md |
 
 | Skill | Model | Effort | Invoked by | Tools | Declared agent | Forks |
@@ -267,6 +275,7 @@ Claude Code reads `agent` together with `context: fork`. Where the Forks column 
 | `evaluate-model` | `sonnet` | `medium` | you or Claude | Allowed tools: `Read`, `Grep`, `Glob`, `Bash`, `Write`, `Edit`, `mcp:blackboard_read` | `emberdoor-data:model-evaluator` | yes |
 | `explore-dataset` | `sonnet` | `medium` | you or Claude | Allowed tools: `Read`, `Grep`, `Glob`, `Bash`, `Write`, `Edit` | `emberdoor-data:data-analyst` | yes |
 | `productionise-notebook` | `sonnet` | `medium` | you or Claude | Allowed tools: `Read`, `Grep`, `Glob`, `Bash`, `Write`, `Edit` | `emberdoor-data:mlops-engineer` | no |
+| `run-experiment` | `sonnet` | `medium` | you or Claude | all tools |  | no |
 | `train-model` | `sonnet` | `medium` | you or Claude | Allowed tools: `Read`, `Grep`, `Glob`, `Bash`, `Write`, `Edit` | `emberdoor-data:ml-engineer` | no |
 
 Claude Code reads `agent` together with `context: fork`. Where the Forks column says no, the skill only names the agent in its own text.
@@ -354,43 +363,67 @@ Claude Code reads `agent` together with `context: fork`. Where the Forks column 
 
 ## emberdoor-business
 
-7 skills. [Plugin page](/en/plugins/business/)
+15 skills. [Plugin page](/en/plugins/business/)
 
 | Skill | Invocation | Example |
 |---|---|---|
 | `audit-agent-fleet` | `/emberdoor-business:audit-agent-fleet [<agents-dir>...] [--roster <file>] [--root <project>] [--names <file>]` | `/emberdoor-business:audit-agent-fleet .claude/agents --roster fleet-roster.json --root .` |
+| `check-change-message` | `/emberdoor-business:check-change-message <fact-sheet> [<variants glob>]` | `/emberdoor-business:check-change-message comms/facts.md "comms/audience-*.md"` |
 | `compute-metrics` | `/emberdoor-business:compute-metrics [<metric name>] [--root <project>]` | `/emberdoor-business:compute-metrics trial-conversion --root .` |
+| `deliberate-decision` | `/emberdoor-business:deliberate-decision "<question>" \| <record.json> --check` | `/emberdoor-business:deliberate-decision "Do we raise the price in spring?"` |
 | `design-role-fleet` | `/emberdoor-business:design-role-fleet [--wave <id>] [--functions <file>]` | `/emberdoor-business:design-role-fleet --wave w1 --functions functions.json` |
 | `frame-strategy` | `/emberdoor-business:frame-strategy "<question>" \| <case-id> [--check]` | `/emberdoor-business:frame-strategy "Which customers do we build the first paid version for?"` |
 | `grade-evidence` | `/emberdoor-business:grade-evidence <claims.json>` | `/emberdoor-business:grade-evidence claims.json` |
 | `map-process` | `/emberdoor-business:map-process "<process>" \| <process-id> [--check]` | `/emberdoor-business:map-process "Send the monthly invoices"` |
+| `plan-combination` | `/emberdoor-business:plan-combination "<what becomes what>" [--check]` | `/emberdoor-business:plan-combination "tool-b into tool-a"` |
 | `review-decisions` | `/emberdoor-business:review-decisions [--root <project>] [--on YYYY-MM-DD]` | `/emberdoor-business:review-decisions --root . --on 2026-12-08` |
+| `review-portfolio` | `/emberdoor-business:review-portfolio [--ideas] [--check]` | `/emberdoor-business:review-portfolio --ideas` |
+| `run-premortem` | `/emberdoor-business:run-premortem <plan or ADR> [--check]` | `/emberdoor-business:run-premortem docs/adr/0042-raise-the-price.md` |
+| `set-decision-rights` | `/emberdoor-business:set-decision-rights [--check]` | `/emberdoor-business:set-decision-rights --check` |
+| `set-objectives` | `/emberdoor-business:set-objectives [--period <name>] [--check]` | `/emberdoor-business:set-objectives --period 2027-Q1` |
+| `track-benefits` | `/emberdoor-business:track-benefits [--health] [--check]` | `/emberdoor-business:track-benefits --health` |
 
 | Skill | Use it when | Input → output |
 |---|---|---|
 | `audit-agent-fleet` | Use when you inherit or review a multi-agent setup, before adding roles, after a protocol change to check how many files still carry the old rule, or on a schedule. Not for permission rules, hooks or MCP configuration (use emberdoor-core audit-agent-surface), application code, or designing new roles (use design-role-fleet). | agent definitions + parked items -> measured drift report |
+| `check-change-message` | Use before a reorganisation, a price change, a move, an incident note or a launch is announced to more than one audience. Sends nothing. Not for proving a marketing claim (emberdoor-growth check-claim-sources), or for finding which departments a change touches (emberdoor-core impact). | one fact sheet + texts for each audience -> figures and dates that do not agree |
 | `compute-metrics` | Use when a report, review or key result names a number such as churn, conversion, revenue or activation, when two documents disagree on one, or when someone asks what a metric means here. Missing data is reported as not measured, never as zero. Not for statistics on a dataset (emberdoor-data) or for accounting figures that need a person's sign-off. | metric registry + CSV export -> value with window, row count and file hash |
+| `deliberate-decision` | Use when a decision touches several departments, when every option hurts, or when one voice has been winning. Costs several agent runs. Never decides. Not for options with weighted scores (frame-strategy), for a technology choice (emberdoor-research evaluate-technology), or for a decision that is cheap to undo. | a question -> .emberdoor/deliberations/<name>.json, checked |
 | `design-role-fleet` | Use before adding, splitting or merging roles in a multi-agent setup, when a business function has no owner, or when a proposed role cannot name the artifact it will produce this month. Not for writing role files, hiring people, orchestrating waves or auditing an existing fleet (use audit-agent-fleet). | work inventory -> plan.v1 (roles, perimeters, dormancy) |
 | `frame-strategy` | Use when someone asks which market, customer, product or direction to pick, whether to stop something, or wants to see an earlier choice and its reason. Never chooses, and never signs for the person. Not for choosing a technology (emberdoor-research evaluate-technology), a full financial plan (emberdoor-economics business-plan), positioning text (emberdoor-growth), or reviewing decisions already past their date (review-decisions). | a question + the project's evidence -> strategy-cases, strategy-options and strategy-scores, checked |
 | `grade-evidence` | Use before a claim about market size, demand, competitors or a pricing assumption is used to decide anything, when an evidence list is being assembled or reviewed, or when a claim's source is unclear. Not for substantiating outbound marketing copy (the emberdoor-growth guard-claims hook), statistical analysis (emberdoor-data) or running interviews. | claims.json -> grade table with UNKNOWN and exclusions |
 | `map-process` | Use when a recurring task stalls, takes longer than anyone can explain, depends on one person's memory, or before automating it. Not for writing the runbook itself (emberdoor-core runbook), measuring a delivery board (emberdoor-pmo flow-analyst), or designing agent roles (design-role-fleet). | a recurring task as people describe it -> processes and process-steps, checked |
+| `plan-combination` | Use before a merger of projects, a maintainer hand-over or a split. Never transfers a name, a repository or an access by itself, and never values the deal. Not for the records of a company transaction (emberdoor-deals), for extracting a service from code (emberdoor-dev decompose-service), or for finding the partner (emberdoor-growth find-collaborators). | a decision to combine or separate -> combination-items register and a plan in waves |
 | `review-decisions` | Use on a weekly schedule, when review-due reports overdue items, or before a decision is cited as settled. Writes nothing without a measurement. Not for authoring architecture decisions (emberdoor-dev write-adr), legal conclusions (emberdoor-legal) or financial verification (emberdoor-economics). | docs/adr + parked items -> measured outcomes and dispositions |
+| `review-portfolio` | Use when somebody has more projects than hours, when a project continues out of habit, or when an idea is being built and nobody tested it. Never decides, and never ranks people. Not for choosing between options of one question (frame-strategy), for a delivery backlog (emberdoor-pmo groom-backlog), or for the design of an experiment (emberdoor-data run-experiment). | projects + hours + ideas -> portfolio and idea-funnel registers, checked |
+| `run-premortem` | Use before committing to a plan, a launch, a price or a budget, or when a plan rests on something nobody checked. Never says that a plan will work. Not for a security threat model (emberdoor-dev threat-model), for the regular review of known risks (emberdoor-pmo risk-review), or for an incident that happened (emberdoor-quality postmortem). | a plan -> assumptions register and risk.v1 files, checked |
+| `set-decision-rights` | Use when two people think a decision is theirs, when nobody does, when everything waits for one person, or before agents get more freedom. Never gives a right to anybody by itself. Not for permissions in software (emberdoor-dev identity-engineer), for open source governance (emberdoor-oss governance-architect), or for designing agent roles (design-role-fleet). | types of decision -> decision-rights register, compared with docs/adr |
+| `set-objectives` | Use when a team sets or reviews goals or OKRs, when a goal has no number, or when nobody can say which goal a piece of work serves. Never chooses a goal, and never types a grade. Not for choosing a direction (frame-strategy), for defining a metric (compute-metrics), for a delivery plan (emberdoor-pmo roadmap), or for rating people. | goals in words -> objectives and key-results registers, checked, with computed grades |
+| `track-benefits` | Use when a programme is approved, when a milestone is called done, or when somebody asks whether a finished project was worth it. Keeps delivered and worked as two facts. Never reports a benefit nobody measured as met. Not for writing a status report (emberdoor-pmo status-report), for goals with no initiative (set-objectives), or for the money model (emberdoor-economics business-plan). | plan.v1 + key-results -> benefits and programme-checks registers, checked |
 
 | Skill | Model | Effort | Invoked by | Tools | Declared agent | Forks |
 |---|---|---|---|---|---|---|
 | `audit-agent-fleet` | `sonnet` | `medium` | you or Claude | Allowed tools: `Read`, `Grep`, `Glob`, `Bash`; Disallowed tools: `Write`, `Edit` |  | no |
+| `check-change-message` | `sonnet` | `medium` | you or Claude | all tools |  | no |
 | `compute-metrics` | `sonnet` | `medium` | you or Claude | Allowed tools: `Read`, `Grep`, `Glob`, `Bash(emberdoor.mjs register show *)`, `Bash(emberdoor.mjs register check *)`, `Bash(emberdoor.mjs register example *)` |  | no |
+| `deliberate-decision` | `opus` | `high` | you or Claude | all tools |  | no |
 | `design-role-fleet` | `opus` | `high` | you or Claude | Allowed tools: `Read`, `Grep`, `Glob`, `Bash`, `mcp:blackboard_write`; Disallowed tools: `Write`, `Edit` |  | no |
 | `frame-strategy` | `opus` | `high` | you or Claude | all tools |  | no |
 | `grade-evidence` | `sonnet` | `medium` | you or Claude | Allowed tools: `Read`, `Grep`, `Glob`, `Bash`; Disallowed tools: `Write`, `Edit` |  | no |
 | `map-process` | `sonnet` | `medium` | you or Claude | all tools |  | no |
+| `plan-combination` | `sonnet` | `medium` | you or Claude | all tools |  | no |
 | `review-decisions` | `sonnet` | `medium` | you or Claude | Allowed tools: `Read`, `Grep`, `Glob`, `Bash`, `Write`, `Edit`, `mcp:memory_write` |  | no |
+| `review-portfolio` | `sonnet` | `medium` | you or Claude | all tools |  | no |
+| `run-premortem` | `opus` | `high` | you or Claude | all tools |  | no |
+| `set-decision-rights` | `sonnet` | `medium` | you or Claude | all tools |  | no |
+| `set-objectives` | `sonnet` | `medium` | you or Claude | all tools |  | no |
+| `track-benefits` | `sonnet` | `medium` | you or Claude | all tools |  | no |
 
 Claude Code reads `agent` together with `context: fork`. Where the Forks column says no, the skill only names the agent in its own text.
 
 ## emberdoor-economics
 
-6 skills. [Plugin page](/en/plugins/economics/)
+7 skills. [Plugin page](/en/plugins/economics/)
 
 | Skill | Invocation | Example |
 |---|---|---|
@@ -399,6 +432,7 @@ Claude Code reads `agent` together with `context: fork`. Where the Forks column 
 | `business-plan` | `/emberdoor-economics:business-plan [venture or product name] [--horizon 5] [--rate 0.12]` | `/emberdoor-economics:business-plan "Acme Invoicing" --horizon 5 --rate 0.12` |
 | `cash-forecast` | `/emberdoor-economics:cash-forecast [--weeks N]` | `/emberdoor-economics:cash-forecast --weeks 13` |
 | `estimate-project` | `/emberdoor-economics:estimate-project [scope or path to plan.v1] [--class order-of-magnitude\|budgetary\|definitive]` | `/emberdoor-economics:estimate-project docs/scope.md --class budgetary` |
+| `review-cost-base` | `/emberdoor-economics:review-cost-base [--check]` | `/emberdoor-economics:review-cost-base --check` |
 | `tco-model` | `/emberdoor-economics:tco-model [system or option name] [--horizon 5] [--rate 0.08]` | `/emberdoor-economics:tco-model "self-hosted Postgres" --horizon 5 --rate 0.08` |
 
 | Skill | Use it when | Input → output |
@@ -408,6 +442,7 @@ Claude Code reads `agent` together with `context: fork`. Where the Forks column 
 | `business-plan` | Use for build-or-not decisions, board and funding papers, new product lines, and any argument that ends in "it will pay for itself". | estimate.v1 -> estimate.v1 + risk.v1 |
 | `cash-forecast` | Use when asked "how long does our money last", "can we pay salaries in March", "what if a client pays less", or before a hire, a purchase or a loan talk. Every sum is made by a tested script, never by the model. | bank export + cash-plan.json -> cash-forecast.json + cash-forecast.md |
 | `estimate-project` | Use when asked how much something will cost or how long it will take, when a plan needs numbers before commitment, or when an existing estimate must be re-baselined. | plan.v1 -> estimate.v1 |
+| `review-cost-base` | Use when costs grew and nobody knows why, before a budget, or when money is short. Totals stay apart by currency. Never cancels or cuts anything. Not for the cloud bill in detail (finops-analyst), for a budget against actuals (budget-tracking), or for the weekly cash position (prepare-cash-forecast). | a spend export -> cost-lines register, checked, with yearly totals by class |
 | `tco-model` | Use for build-vs-buy decisions, vendor comparisons, architecture choices with different run-cost profiles, and any time someone quotes a build cost as if it were the cost. | estimate.v1 -> estimate.v1 |
 
 | Skill | Model | Effort | Invoked by | Tools | Declared agent | Forks |
@@ -417,6 +452,7 @@ Claude Code reads `agent` together with `context: fork`. Where the Forks column 
 | `business-plan` | `opus` | `high` | you or Claude | all tools | `emberdoor-economics:business-case-analyst` | no |
 | `cash-forecast` | `sonnet` | `medium` | you or Claude | all tools |  | no |
 | `estimate-project` | `opus` | `high` | you or Claude | all tools | `emberdoor-economics:cost-engineer` | no |
+| `review-cost-base` | `sonnet` | `medium` | you or Claude | all tools |  | no |
 | `tco-model` | `opus` | `high` | you or Claude | all tools | `emberdoor-economics:cost-engineer` | no |
 
 Claude Code reads `agent` together with `context: fork`. Where the Forks column says no, the skill only names the agent in its own text.
@@ -460,6 +496,48 @@ Claude Code reads `agent` together with `context: fork`. Where the Forks column 
 
 Claude Code reads `agent` together with `context: fork`. Where the Forks column says no, the skill only names the agent in its own text.
 
+## emberdoor-procurement
+
+2 skills. [Plugin page](/en/plugins/procurement/)
+
+| Skill | Invocation | Example |
+|---|---|---|
+| `keep-vendors` | `/emberdoor-procurement:keep-vendors [--check] [--spend file.csv] [--availability file.csv]` | `/emberdoor-procurement:keep-vendors --check --spend exports/spend.csv` |
+| `run-sourcing-event` | `/emberdoor-procurement:run-sourcing-event "<what you need>" [--check]` | `/emberdoor-procurement:run-sourcing-event "customers get every message we send"` |
+
+| Skill | Use it when | Input → output |
+|---|---|---|
+| `keep-vendors` | Use when someone asks "what renews soon", "who has our customers' data", "what do we pay for twice", before publishing a list of sub-processors, or once a month. It cancels, pays and claims nothing. Not for reading a contract against your positions (emberdoor-legal review-contract), or for choosing a technology (emberdoor-research evaluate-technology). | contracts, invoices and exports -> vendors and service-terms registers, checked |
+| `run-sourcing-event` | Use before buying a service or changing supplier, when one offer is on the table and nobody asked for another, or when somebody must explain a choice later. Never orders, pays, or writes to a supplier. Not for choosing a technology (emberdoor-research evaluate-technology), for reading the contract (emberdoor-legal review-contract), or for the supplier list (keep-vendors). | a need + offers -> four sourcing registers, checked |
+
+| Skill | Model | Effort | Invoked by | Tools | Declared agent | Forks |
+|---|---|---|---|---|---|---|
+| `keep-vendors` | `sonnet` | `medium` | you or Claude | Allowed tools: `Read`, `Grep`, `Glob`, `Bash(emberdoor.mjs register show *)`, `Bash(emberdoor.mjs register check *)`, `Bash(emberdoor.mjs register example *)`, `Bash(node ${CLAUDE_PLUGIN_ROOT}/scripts/dpa-check.mjs *)`, `Bash(node ${CLAUDE_PLUGIN_ROOT}/scripts/vendor-score.mjs *)`; Disallowed tools: `mcp__*` |  | no |
+| `run-sourcing-event` | `sonnet` | `medium` | you or Claude | all tools |  | no |
+
+Claude Code reads `agent` together with `context: fork`. Where the Forks column says no, the skill only names the agent in its own text.
+
+## emberdoor-sustainability
+
+2 skills. [Plugin page](/en/plugins/sustainability/)
+
+| Skill | Invocation | Example |
+|---|---|---|
+| `inventory-emissions` | `/emberdoor-sustainability:inventory-emissions <activity.csv> [--factors <factors.json>]` | `/emberdoor-sustainability:inventory-emissions data/activity-2026.csv` |
+| `set-sustainability-targets` | `/emberdoor-sustainability:set-sustainability-targets [--check]` | `/emberdoor-sustainability:set-sustainability-targets --check` |
+
+| Skill | Use it when | Input → output |
+|---|---|---|
+| `inventory-emissions` | Use when somebody asks for the footprint of a project, a service or a year, or before a climate claim goes into public copy. Ships no factor, converts no unit and fills no gap. Not for cloud cost (emberdoor-economics finops-analyst), for targets (set-sustainability-targets), or for the claim itself (emberdoor-growth). | activity CSV + dated factors -> an inventory with its missing rows named |
+| `set-sustainability-targets` | Use when a funder, a tender or a customer asks what you do for the environment, or before anybody writes a public target. Never says that a project follows a framework or a law. Not for the emissions figures (inventory-emissions), for a management system standard (emberdoor-standards), or for public copy (emberdoor-growth). | what the project does + evidence -> materiality-topics and reduction-targets registers, checked |
+
+| Skill | Model | Effort | Invoked by | Tools | Declared agent | Forks |
+|---|---|---|---|---|---|---|
+| `inventory-emissions` | `sonnet` | `medium` | you or Claude | all tools |  | no |
+| `set-sustainability-targets` | `sonnet` | `medium` | you or Claude | all tools |  | no |
+
+Claude Code reads `agent` together with `context: fork`. Where the Forks column says no, the skill only names the agent in its own text.
+
 ## emberdoor-deals
 
 1 skills. [Plugin page](/en/plugins/deals/)
@@ -480,31 +558,37 @@ Claude Code reads `agent` together with `context: fork`. Where the Forks column 
 
 ## emberdoor-legal
 
-5 skills. [Plugin page](/en/plugins/legal/)
+7 skills. [Plugin page](/en/plugins/legal/)
 
 | Skill | Invocation | Example |
 |---|---|---|
 | `accessibility-statement` | `/emberdoor-legal:accessibility-statement [--instrument en301549\|section508\|wcag] [--scope path-or-url-pattern] [--audit-existing]` | `/emberdoor-legal:accessibility-statement --instrument en301549 --scope https://example.com/app/*` |
 | `compliance-scan` | `/emberdoor-legal:compliance-scan [--packs eu,it,global-baseline] [--profile path] [--theme privacy\|ai\|accessibility\|licensing] [--dry-run]` | `/emberdoor-legal:compliance-scan --packs eu,it,global-baseline --theme privacy` |
 | `entity-register` | `/emberdoor-legal:entity-register [entity name]` | `/emberdoor-legal:entity-register "Example S.r.l."` |
+| `keep-contracts` | `/emberdoor-legal:keep-contracts [contract file] [--check]` | `/emberdoor-legal:keep-contracts contracts/hosting.md` |
 | `licence-audit` | `/emberdoor-legal:licence-audit [--conveyance saas\|binary\|container\|onprem\|library] [--notice-only] [--fail-on copyleft\|unknown]` | `/emberdoor-legal:licence-audit --conveyance saas --fail-on copyleft` |
 | `privacy-review` | `/emberdoor-legal:privacy-review [path] [--flow entry\|storage\|logs\|deletion\|rights\|transfers] [--store-inventory-only]` | `/emberdoor-legal:privacy-review src --flow deletion` |
+| `review-contract` | `/emberdoor-legal:review-contract <contract file> [--buying\|--selling]` | `/emberdoor-legal:review-contract drafts/supplier-agreement.md --buying` |
 
 | Skill | Use it when | Input → output |
 |---|---|---|
 | `accessibility-statement` | Use before publishing or refreshing a statement, before a tender accessibility section, or after an accessibility complaint. Not legal advice. | audit evidence -> conformance claim + accessibility statement draft |
 | `compliance-scan` | Use when asked whether a project is compliant with GDPR, the EU AI Act, SOC 2, WCAG or any packaged framework, before a tender or a security questionnaire, or after a material architecture change. Not legal advice. | project + packs/*.json -> compliance-check.v1[] + gap report |
 | `entity-register` | Use when someone asks "what does my company have to file", "when are the accounts due", after a company is formed, moved or closed, or when a new country is added. It files and signs nothing. Not for contracts, for tax returns or for checking code against a law (compliance-scan). Not legal advice. | register extracts + official pages read today -> legal-entities.json and rows of obligations.json, checked |
+| `keep-contracts` | Use when a contract is signed, when someone asks "what renews soon", "can we still cancel this" or "which law applies", and once a month as a sweep. It gives no notice, signs nothing and does not say what a clause means. Not for reading a draft against your positions (review-contract), for suppliers' data and prices (emberdoor-procurement keep-vendors), or for company filings (entity-register). Not legal advice. | signed contracts -> contracts.json and rows of obligations.json, checked |
 | `licence-audit` | Use before a release, before funding or acquisition diligence, when adding a dependency with an unfamiliar licence, or when a customer asks for a licence report. Not legal advice. | lockfiles + artefact -> SBOM + licence inventory + conflicts + NOTICE draft |
 | `privacy-review` | Use before launching a feature that touches personal data, when writing or updating a DPIA, when a data subject request cannot be fulfilled, or when preparing a record of processing activities. Not legal advice. | codebase -> store inventory + data flow map + compliance-check.v1[] |
+| `review-contract` | Use before signing a supplier or customer agreement, or when a counterparty sends its own paper. Stops when there is no playbook. It never says a clause is valid, lawful or enforceable, and it drafts nothing to sign. Not for the dates of signed contracts (keep-contracts) or for checking code against a law (compliance-scan). Not legal advice. | contract text + contract-playbook register -> review.v1, checked |
 
 | Skill | Model | Effort | Invoked by | Tools | Declared agent | Forks |
 |---|---|---|---|---|---|---|
 | `accessibility-statement` | `opus` | `high` | you or Claude | Disallowed tools: `Write`, `Edit`, `NotebookEdit` | `emberdoor-legal:accessibility-compliance-analyst` | yes |
 | `compliance-scan` | `opus` | `high` | you or Claude | Disallowed tools: `Write`, `Edit`, `NotebookEdit` | `emberdoor-legal:compliance-engine` | yes |
 | `entity-register` | `sonnet` | `medium` | you or Claude | Allowed tools: `Read`, `Grep`, `Glob`, `Bash(emberdoor.mjs register show *)`, `Bash(emberdoor.mjs register check *)`, `Bash(emberdoor.mjs register example *)`; Disallowed tools: `mcp__*` |  | no |
+| `keep-contracts` | `sonnet` | `medium` | you or Claude | Allowed tools: `Read`, `Grep`, `Glob`, `Bash(emberdoor.mjs register show *)`, `Bash(emberdoor.mjs register check *)`, `Bash(emberdoor.mjs register example *)`; Disallowed tools: `mcp__*` |  | no |
 | `licence-audit` | `opus` | `high` | you or Claude | Disallowed tools: `Write`, `Edit`, `NotebookEdit` | `emberdoor-legal:licence-analyst` | yes |
 | `privacy-review` | `opus` | `high` | you or Claude | Disallowed tools: `Write`, `Edit`, `NotebookEdit` | `emberdoor-legal:privacy-engineer` | yes |
+| `review-contract` | `opus` | `high` | you or Claude | Allowed tools: `Read`, `Grep`, `Glob`, `Bash(emberdoor.mjs register show *)`, `Bash(emberdoor.mjs register check *)`, `Bash(emberdoor.mjs notice check *)`, `Bash(node ${CLAUDE_PLUGIN_ROOT}/scripts/contract-review-check.mjs *)`, `mcp:blackboard_write` |  | no |
 
 Claude Code reads `agent` together with `context: fork`. Where the Forks column says no, the skill only names the agent in its own text.
 
@@ -546,19 +630,28 @@ Claude Code reads `agent` together with `context: fork`. Where the Forks column 
 
 ## emberdoor-people
 
-1 skills. [Plugin page](/en/plugins/people/)
+4 skills. [Plugin page](/en/plugins/people/)
 
 | Skill | Invocation | Example |
 |---|---|---|
+| `check-hiring` | `/emberdoor-people:check-hiring [ad.md ...] [--screening <folder>]` | `/emberdoor-people:check-hiring jobs/backend-engineer.md --screening prompts` |
 | `plan-capacity` | `/emberdoor-people:plan-capacity [--plan <path>] [--check]` | `/emberdoor-people:plan-capacity --plan ROADMAP.md` |
+| `plan-learning` | `/emberdoor-people:plan-learning <id of the need>` | `/emberdoor-people:plan-learning postgres-m3` |
+| `review-access` | `/emberdoor-people:review-access [--campaign <name>] [--check]` | `/emberdoor-people:review-access --campaign 2027-Q1` |
 
 | Skill | Use it when | Input → output |
 |---|---|---|
+| `check-hiring` | Use before publishing a job ad, before using a tool or a prompt in hiring, and when pay bands change. It never reads, ranks or compares applicants, and never says who to hire. Not for an opinion on employment law, or for assessing the whole project against a law (emberdoor-legal compliance-scan). Not legal advice. | job ads, pay-bands register, hiring scripts -> findings and signal.v1 |
 | `plan-capacity` | Use before committing to a milestone, when a plan leans on one person, or when someone asks what is missing to deliver it. Never rates, ranks or compares people, and never says who to hire, keep or let go. Not for finding a collaborator (emberdoor-growth find-collaborators), forecasting a date (emberdoor-pmo forecast-delivery), or designing agent roles (emberdoor-business design-role-fleet). | a plan + what holders can show -> skill-needs, skill-holders and skills-held, checked |
+| `plan-learning` | Use when plan-capacity named a skill nobody holds and somebody has chosen to learn it. Stops when the skill has no recorded gap. It rates nobody and recommends no course as a requirement. Not for finding the gaps (plan-capacity) or a person who already has the skill (emberdoor-growth find-collaborators). | one gap of skills-held -> plan.v1 with exercises and checks |
+| `review-access` | Use when somebody joins or leaves, before an audit, or when a review period you set has passed. It opens no system and revokes nothing. Not for file permissions of a server (emberdoor-infra), for access control in code (emberdoor-dev appsec-reviewer), or for rating people. | account exports + decisions -> joiners-leavers, access-campaigns and access-decisions, checked |
 
 | Skill | Model | Effort | Invoked by | Tools | Declared agent | Forks |
 |---|---|---|---|---|---|---|
+| `check-hiring` | `sonnet` | `medium` | you or Claude | all tools |  | no |
 | `plan-capacity` | `sonnet` | `medium` | you or Claude | all tools |  | no |
+| `plan-learning` | `sonnet` | `medium` | you or Claude | all tools |  | no |
+| `review-access` | `sonnet` | `medium` | you or Claude | all tools |  | no |
 
 Claude Code reads `agent` together with `context: fork`. Where the Forks column says no, the skill only names the agent in its own text.
 

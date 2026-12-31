@@ -358,6 +358,8 @@ agenti di ruolo o controlli in funzione; un reparto può ancora ricevere altri a
   dice mai chi assumere, pagare, promuovere, tenere o allontanare.
 - **Revisione interna** (`emberdoor-assurance`). Non emette mai un giudizio di revisione, un certificato
   o una conclusione, e non sceglie mai un campione.
+- **Legale e conformità** (`emberdoor-legal`). Non dice mai che una clausola, un contratto o un prodotto è
+  valido, lecito o conforme, e non firma, non deposita e non dà mai disdette.
 - **Piattaforme** (`emberdoor-platforms`). Non afferma mai quali siano le licenze, la roadmap o le
   condizioni di supporto di un fornitore senza una fonte datata che puoi aprire. Non accede a un tenant.
 - **Contabilità** (`emberdoor-accounting`). Non emette mai un bilancio, una relazione professionale o una
@@ -369,6 +371,12 @@ agenti di ruolo o controlli in funzione; un reparto può ancora ricevere altri a
   creditore viene prima. Non decide mai un finanziamento e non dice mai che un progetto è ammissibile.
 - **Fisco** (`emberdoor-tax`). Non dice mai che un'imposta è dovuta, che un costo si può dedurre, quanto pagare o
   che un'autorità accetterà qualcosa. Non invia nulla.
+- **Strategia e organizzazione** (`emberdoor-business`). Non sceglie mai al posto della persona che decide, non firma
+  mai per lei, e non dà mai consigli di investimento, legali o fiscali. Non trasferisce mai un repository, un nome o un accesso.
+- **Acquisti** (`emberdoor-procurement`). Non sceglie mai un fornitore, non ordina, non paga, non firma e non gli
+  scrive, e non dice mai che un fornitore è sicuro.
+- **Sostenibilità** (`emberdoor-sustainability`). Non dice mai che un progetto, un prodotto o un'azienda è
+  sostenibile, a impatto zero o in linea con uno standard di rendicontazione, e non riempie mai un vuoto con una stima.
 
 Queste righe sono istruzioni date agli agenti, non un gate, quindi il risultato va comunque controllato da una persona.
 

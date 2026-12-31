@@ -160,7 +160,7 @@ Questa pagina è generata dalla sezione 7.2 di [`ROADMAP.md`](https://github.com
 
 ## Registri delle decisioni architetturali
 
-7 registri su 10 sono accettati. Ogni registro è un file in [`docs/adr/`](https://github.com/fedcal/emberdoor/tree/main/docs/adr); un registro accettato non si modifica se non nella riga di stato.
+7 registri su 11 sono accettati. Ogni registro è un file in [`docs/adr/`](https://github.com/fedcal/emberdoor/tree/main/docs/adr); un registro accettato non si modifica se non nella riga di stato.
 
 | Registro | Titolo | Stato | Data | Sostituisce |
 | --- | --- | --- | --- | --- |
@@ -174,6 +174,7 @@ Questa pagina è generata dalla sezione 7.2 di [`ROADMAP.md`](https://github.com
 | [0009](https://github.com/fedcal/emberdoor/blob/main/docs/adr/0009-record-and-check-delivery-on-the-users-platforms.md) | <span lang="en">Let the user's platforms run the delivery; Emberdoor keeps one record and refuses untested promotions</span> | proposed | 2026-12-24 | — |
 | [0010](https://github.com/fedcal/emberdoor/blob/main/docs/adr/0010-write-the-desktop-interface-in-react-native.md) | <span lang="en">Write the desktop interface once in React Native, and show it in one Electron window</span> | accepted | 2026-12-24 | — |
 | [0012](https://github.com/fedcal/emberdoor/blob/main/docs/adr/0012-rename-the-product-and-read-both-names.md) | <span lang="en">Rename the product to Emberdoor and read both names</span> | proposed | 2026-12-24 | — |
+| [0015](https://github.com/fedcal/emberdoor/blob/main/docs/adr/0015-keep-one-place-for-procedures.md) | <span lang="en">Keep one place for procedures: a runbook is the SOP</span> | proposed | 2026-12-31 | — |
 
 ## Domande aperte
 

@@ -1,0 +1,33 @@
+{
+  "_comment": "What okr-lint.mjs says about objectives and key results. Google re:Work is one company's advice, not a standard. After `expires` the script says so and somebody reads the page again.",
+  "source": {
+    "title": "Google re:Work, Guide: Set goals with OKRs",
+    "url": "https://rework.withgoogle.com/intl/en/guides/set-goals-with-okrs",
+    "published": "2016",
+    "checkedOn": "2026-12-31",
+    "expires": "2027-12-31",
+    "says": "Three to five objectives and around three key results for each. A key result is graded from 0.0 to 1.0, and an objective by a rough average."
+  },
+  "activityVerbs": {
+    "fromSource": [
+      "analyze",
+      "assess",
+      "consult",
+      "help",
+      "participate"
+    ],
+    "added": [
+      "analyse",
+      "analizzare",
+      "aiutare",
+      "consultare",
+      "partecipare",
+      "valutare",
+      "supportare",
+      "explore",
+      "investigate",
+      "review",
+      "support"
+    ]
+  }
+}

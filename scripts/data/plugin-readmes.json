@@ -265,7 +265,7 @@
       "`evidence-grader` grades the evidence, not the claim. An A means the observation can be repeated by someone else, not that the inference is right.",
       "`compute-metrics` adds, averages and divides CSV columns. It does not filter the window, join exports or judge whether an export is complete."
     ],
-    "config": { "keys": ["business.actionLedger", "business.actionClasses", "business.authorisation", "business.strategyMinOptions", "business.processRunbookAbove"], "note": "`business.strategyMinOptions` and `business.processRunbookAbove` have no default: the checks that read them answer 2 until you choose. `business.actionLedger: false` switches the ledger off; `business.authorisation` is copied verbatim into `authorisedBy` and is `null` when absent." }
+    "config": { "keys": ["business.actionLedger", "business.actionClasses", "business.authorisation", "business.strategyMinOptions", "business.processRunbookAbove", "business.okrRange", "business.okrOrphans", "business.okrDepth", "business.deliberationMinViews", "business.deliberationRoles", "business.critiqueOptionalWhenReversible", "business.killCriterionGrades", "business.commsVariants", "business.scenariosMax", "business.portfolioHours", "business.healthMaxExportAgeDays"], "note": "`business.strategyMinOptions`, `business.processRunbookAbove`, `business.okrRange`, `business.deliberationMinViews`, `business.scenariosMax`, `business.portfolioHours` and `business.healthMaxExportAgeDays` have no default: the checks that read them answer 2 until you choose. `business.actionLedger: false` switches the ledger off; `business.authorisation` is copied verbatim into `authorisedBy` and is `null` when absent." }
   },
   "emberdoor-marketing": {
     "summary": "emberdoor-marketing is a plugin that checks what leaves a project to be looked at, such as a post package, an image set or a finished video, and the campaign, consent, tracking and reply data beside it. It publishes and generates nothing.",
@@ -414,12 +414,60 @@
       "note": "Packs are JSON files under the plugin; the project profile chooses which apply."
     }
   },
+  "emberdoor-procurement": {
+    "summary": "emberdoor-procurement is a plugin that keeps one list of suppliers with owner, data, agreement, renewal and notice, and names the ones that need a decision now.",
+    "forWho": [
+      "A subscription renewed and nobody had decided to keep it.",
+      "You must publish a list of sub-processors and cannot say which of them signed a data processing agreement.",
+      "A service was down and nobody checked what the contract gives back."
+    ],
+    "notFor": [
+      "Choosing a technology or a product. `evaluate-technology` in `emberdoor-research` does that.",
+      "Reading a contract against your positions. `review-contract` in `emberdoor-legal` does that.",
+      "Cancelling, paying or claiming a credit. A person does."
+    ],
+    "example": {
+      "skill": "emberdoor-procurement:keep-vendors",
+      "text": "Check the list against two exports. The answer names each renewal inside its own notice period, each supplier you pay with no row, and the credit your recorded terms give for a month below the service level."
+    },
+    "limits": [
+      "It sees only the suppliers in the list, in the privacy document and in the exports you give it.",
+      "The sub-processor check reads tables and lists in Markdown, not prose, and matches names, not agreements.",
+      "The list for a financial entity is a working list, not the official register with its templates."
+    ],
+    "config": { "keys": ["procurement.categories"], "note": "Without it any category is accepted." }
+  },
+  "emberdoor-sustainability": {
+    "summary": "emberdoor-sustainability is a plugin that records which environmental topics matter to a project, sets targets from a baseline, and computes an emissions inventory from your data and your dated factors.",
+    "forWho": [
+      "A funder, a tender or a customer asks for the footprint of your project.",
+      "Somebody wrote a target, and nobody knows from which number it starts.",
+      "You want to say something about the climate in public and must be able to show the figures."
+    ],
+    "notFor": [
+      "Saying that you comply with a standard or a law. It never says that.",
+      "A management system such as ISO 14001. `emberdoor-standards` is the place to look.",
+      "Cloud cost. `finops-analyst` in `emberdoor-economics` does that."
+    ],
+    "example": {
+      "skill": "emberdoor-sustainability:inventory-emissions",
+      "text": "Compute the inventory of a year from the bills. The answer gives a total, the source and day of each factor, and each row that could not be computed. With one row missing the total says that it is partial."
+    },
+    "limits": [
+      "No emission factor is shipped. You choose them, each with a source, the day it was read and the day it expires.",
+      "No unit is converted and no missing month is estimated.",
+      "It does not know which activities you left out."
+    ],
+    "config": { "keys": ["sustainability.factorsFile"], "note": "Without it, name the file with `--factors`." }
+  },
   "emberdoor-people": {
-    "summary": "emberdoor-people is a plugin that compares the skills and hours a plan needs with what people and agents can show, and names what is missing.",
+    "summary": "emberdoor-people is a plugin that compares the skills and hours a plan needs with what people and agents can show, and checks job ads, tools used in hiring, and the access of people who join, stay or leave.",
     "forWho": [
       "A milestone is about to be promised and nobody has asked who can do each part of it.",
       "One person or one agent holds a skill the whole plan leans on.",
-      "The plan asks for more hours in a period than the project has."
+      "The plan asks for more hours in a period than the project has.",
+      "A job ad is about to be published, or a prompt is about to sort applicants.",
+      "Somebody left and nobody can say whether every access was closed."
     ],
     "notFor": [
       "Rating, ranking or comparing people, or any advice on hiring, pay, promotion or dismissal. No field exists for it.",
@@ -433,9 +481,10 @@
     "limits": [
       "It does not compare the level a need asks for with the work shown as evidence. A person judges that.",
       "A skill held by one holder only is counted by the skill, not reported by the check.",
-      "There is no learning plan yet, and no check on job ads, onboarding or offboarding."
+      "The check on job ads and on applicant ranking reads English and Italian words. It gives no opinion on the law.",
+      "The access review reads an export you saved. It opens no system and revokes nothing."
     ],
-    "config": { "keys": ["people.maxPeople", "people.hoursPerWeek"], "note": "Neither has a default: the checks that read them answer 2 until you choose." }
+    "config": { "keys": ["people.maxPeople", "people.hoursPerWeek", "people.accessInactiveDays", "people.accessReviewDays"], "note": "None has a default: the checks that read them answer 2 until you choose." }
   },
   "emberdoor-assurance": {
     "summary": "emberdoor-assurance is a plugin that prepares work for an examination: the documents an examiner asked for, the control tests and the audit plan, each a list with a check.",

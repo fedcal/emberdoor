@@ -15,6 +15,13 @@
         "skills/docs-site/scripts/doc-normalise.mjs"
       ],
       "description": "{ \"format\": \"markdown\", \"headings\": \"atx\", \"scopes\": {}, \"never\": [] }: the target format of existing documents and the ones never to touch. Without it the project keeps its own format."
+    },
+    "insights": {
+      "type": "object",
+      "readBy": [
+        "scripts/insight-lint.mjs"
+      ],
+      "description": "{ \"minExcerpts\": 3, \"minParticipants\": 2 }: how many excerpts, from how many people, an insight needs. No default: without it insight-lint.mjs answers 2."
     }
   }
 }

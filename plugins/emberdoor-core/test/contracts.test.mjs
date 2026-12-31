@@ -152,6 +152,18 @@ const VALID = {
       }],
     },
   },
+  'pack.v4': {
+    schema: 'pack.v4',
+    pack: {
+      id: 'fx-law', kind: 'jurisdiction', name: 'Fixture law (fictitious)', scope: 'Test fixture only.', lastReviewed: null,
+      sources: [{ instrument: 'Fixture act', url: 'https://example.test/act', checkedOn: '2026-12-31', note: 'Article 1 only.' }, { instrument: 'Closed page', url: 'https://example.test/no', checkedOn: null, note: 'The host refused.' }],
+      verificationRequired: 'Fictitious fixture.',
+    },
+    controls: [{
+      controlId: 'fx-art-1', theme: 'governance', instrument: 'Fixture act Art. 1', requirement: 'A fixture duty.', appliesWhen: { always: true },
+      evidenceHints: ['doc: a policy', 'ask: who owns it'], severity: 'low', checkedOn: '2026-12-31', source: 'https://example.test/act', normative: 'requirement', repoObservable: 'partial',
+    }],
+  },
   'pack.v2': {
     schema: 'pack.v2',
     pack: {
@@ -382,6 +394,13 @@ const INVALID = {
     ['tool that would be downloaded', (d) => ({ ...d, stack: { ...d.stack, tools: [{ ...d.stack.tools[0], from: 'npx' }] } }), 'from: must be one of'],
     ['tool named by a path', (d) => ({ ...d, stack: { ...d.stack, tools: [{ ...d.stack.tools[0], name: '../bin/x' }] } }), 'does not match'],
     ['reading item with a check in it', (d) => ({ ...d, stack: { ...d.stack, reading: [{ ...d.stack.reading[0], pattern: 'x' }] } }), 'unexpected property "pattern"'],
+  ],
+  'pack.v4': [
+    ['schema is pack.v2', (d) => ({ ...d, schema: 'pack.v2' }), 'must equal "pack.v4"'],
+    ['the day of the re-read is not a day', (d) => ({ ...d, controls: [{ ...d.controls[0], checkedOn: 'in December' }] }), 'checkedOn'],
+    ['the text it was read against is not an address', (d) => ({ ...d, controls: [{ ...d.controls[0], source: 'the law' }] }), 'source'],
+    ['a source with no word on when it was read', (d) => ({ ...d, pack: { ...d.pack, sources: [{ instrument: 'X', url: 'https://example.test' }] } }), 'missing required property "checkedOn"'],
+    ['control without normative', (d) => ({ ...d, controls: [without(d.controls[0], 'normative')] }), 'missing required property "normative"'],
   ],
   'pack.v2': [
     ['schema is pack.v1', (d) => ({ ...d, schema: 'pack.v1' }), 'must equal "pack.v2"'],

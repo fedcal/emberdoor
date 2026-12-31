@@ -624,7 +624,7 @@ plugin abilitato. È così che `compliance-engine` legge i pacchetti.
 | Comando | Che cosa fa |
 |---|---|
 | `emberdoor packs [list] [--json]` | ogni pacchetto caricato (`kind/id`, formato, plugin, numero di controlli, genitore) e ogni problema di caricamento |
-| `emberdoor packs show <ref> [--profile <file>] [--control <id>]` | un pacchetto risolto in JSON: dati del genitore uniti, controlli ereditati e delle suddivisioni elencati, ciascuno con `allowedStatuses` e, con un profilo, la sua `applicability`. `in-scope` vuol dire che il profilo corrisponde; quando un obbligo inizia più avanti lo dice `applicability.start`, per esempio `scope only; from 2027-12-02` |
+| `emberdoor packs show <ref> [--profile <file>] [--control <id>]` | un pacchetto risolto in JSON: dati del genitore uniti, controlli ereditati e delle suddivisioni elencati, ciascuno con `allowedStatuses` e, con un profilo, la sua `applicability`. `in-scope` vuol dire che il profilo corrisponde; quando un obbligo inizia più avanti lo dice `applicability.start`, per esempio `scope only; from 2027-12-02`. I fatti possono stare sotto `facts` o all'inizio del file. Quando nessuno è noto, il comando lo dice, aggiunge `profileNote` ed esce con 2 |
 | `emberdoor packs check <ref> [--control <id>]` | esegue i `checks[]` dei controlli con il runner e stampa JSON `check-result.v1` |
 
 `<ref>` è `kind/id`, oppure `id` quando un solo tipo lo usa. `--plugins-dir <dir>` legge un'altra
@@ -1013,7 +1013,7 @@ INVALID against strike.v1: tmp/broken.json is not valid JSON
 [exit 1]
 
 $ emberdoor validate nope.v9 tmp/good.json
-Unknown contract "nope.v9". Available: adr.v1, change-impact.v1, check-result.v1, compliance-check.v1, debug.v1, design.v1, environment.v1, estimate.v1, fact.v1, finding.v1, graph.v1, handoff.v1, handoff.v2, pack.v2, pack.v3, plan.v1, plan.v2, receipt.v1, requirement.v1, review.v1, review.v2, risk.v1, signal.v1, strike.v1, tenant.v1, tracker-item.v1
+Unknown contract "nope.v9". Available: adr.v1, change-impact.v1, check-result.v1, compliance-check.v1, debug.v1, design.v1, environment.v1, estimate.v1, fact.v1, finding.v1, graph.v1, handoff.v1, handoff.v2, pack.v2, pack.v3, pack.v4, plan.v1, plan.v2, receipt.v1, requirement.v1, review.v1, review.v2, risk.v1, signal.v1, strike.v1, tenant.v1, tracker-item.v1
 [exit 1]
 
 $ emberdoor validate strike.v1

@@ -339,6 +339,8 @@ or checks in place, collected so far; a department can still get more role agent
   hire, pay, promote, keep or let go.
 - **Assurance** (`emberdoor-assurance`). It never issues an audit opinion, a certificate or a
   conclusion, and it never chooses a sample.
+- **Legal and compliance** (`emberdoor-legal`). It never says that a clause, a contract or a product is
+  valid, lawful or compliant, and it never signs, files or gives notice.
 - **Platforms** (`emberdoor-platforms`). It never states what a vendor's licence, roadmap or support
   terms are without a dated source you can open. It does not sign in to a tenant.
 - **Accounting** (`emberdoor-accounting`). It never issues financial statements, an accountant's report
@@ -350,6 +352,12 @@ or checks in place, collected so far; a department can still get more role agent
   creditor comes first. It never decides on funding and never says that a project is eligible.
 - **Tax** (`emberdoor-tax`). It never says that a tax is due, that a cost can be deducted, how much to pay, or
   that an authority will accept something. It files nothing.
+- **Strategy and organisation** (`emberdoor-business`). It never chooses for the person who decides, never signs
+  for them, and never gives investment, legal or tax advice. It never transfers a repository, a name or an access.
+- **Procurement** (`emberdoor-procurement`). It never chooses a supplier, orders, pays, signs or writes to one, and
+  it never says that a supplier is safe.
+- **Sustainability** (`emberdoor-sustainability`). It never says that a project, a product or a company is
+  sustainable, carbon neutral or in line with a reporting standard, and it never fills a gap with an estimate.
 
 These lines are instructions given to the agents, not a gate, so a person still checks the output.
 

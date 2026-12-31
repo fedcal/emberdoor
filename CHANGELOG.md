@@ -9,6 +9,23 @@ lockstep: one release number, one tag `vX.Y.Z`.
 
 ### Added
 
+- **`emberdoor-procurement`, a new incubating plugin (M29, M121).** It keeps one list of suppliers with owner, data,
+  agreement, renewal and notice, and compares offers by criteria and weights fixed before anybody reads them. It never
+  chooses a supplier, orders, pays, signs or writes to one.
+- **`emberdoor-sustainability`, a new incubating plugin (M121).** It computes an emissions inventory from your own
+  activity data with factors you chose, names every row it could not compute, and keeps targets that start from a
+  measured baseline. It never says that anything is sustainable or carbon neutral.
+- **Strategy and organisation (M32, M33, M119).** `emberdoor-business` checks objectives, decision rights, assumptions,
+  benefits, processes, the portfolio and a combination of two projects, and prepares a hard decision with separate views.
+  It never chooses for the person who decides. `emberdoor-economics` reviews recurring costs.
+- **People, contracts and research (M28, M30, M31, M120, M127).** Job ad pay checks, applicant ranking found and asked
+  about, access reviews and learning plans in `emberdoor-people`; a contract register and a review against your own
+  playbook in `emberdoor-legal`; experiment readouts, located insights, a policy brief check and an impact gate in
+  `emberdoor-data`, `emberdoor-research` and `emberdoor-pmo`.
+- **Role agents of the company departments (M119, M121):** `programme-assurer`, `integration-planner`,
+  `sourcing-analyst` and `sustainability-analyst`.
+- **A control for the FTC Health Breach Notification Rule (16 CFR Part 318)**, for personal health records outside HIPAA,
+  wellness and fitness apps included, with its own fact `org.us-health-records-vendor`. The packs now have 157 controls.
 - **`emberdoor-graph`, a new incubating plugin (M107).** It answers what depends on a file and what a change
   touches, with the line behind every edge, and gives no answer when the graph is stale. A link that is not certain
   is printed as possible. `python -m` in a shell script and an import through a link of another name are not
@@ -152,6 +169,19 @@ lockstep: one release number, one tag `vX.Y.Z`.
 - **On Windows, `scripts/install.mjs` and `emberdoor profile` could refuse a project as being your home directory.**
   The two folders were compared by file number as ordinary numbers, which round NTFS file numbers: two different
   folders could read as one. The numbers are now compared in full.
+- **The three HIPAA controls of the `north-america` pack no longer apply to every project with health data (#421).** HIPAA
+  binds covered entities and their business associates, so the profile has a new fact, `org.us-hipaa-regulated`. A profile
+  that has health data or the health sector, and not this fact, gets `undetermined` and the question to ask: answer it once
+  and the controls apply again, or do not. A supplier that only stores the data counts too. In the
+  controls that name the fact, and only there, a yes wins over other facts that say the opposite, and
+  `applicability.implied` shows it.
+- **The HIPAA control on breaches names the 60 calendar days a business associate has to tell the covered entity,** and the
+  delay that a law enforcement official may ask for.
+- **The time to answer a request for access under HIPAA has both periods:** 30 days until 18 July 2027, 15 calendar days from
+  19 July 2027.
+- **`emberdoor packs show --profile` reads the documented profile file (#422).** It ignored the facts written under `facts`, so
+  every control came back `undetermined` with no reason. Both shapes work now. A profile in which no fact is known is
+  reported, in the output too (`profileNote`), and the command exits 2 instead of 0.
 
 ## [0.3.9] — 2026-12-31
 

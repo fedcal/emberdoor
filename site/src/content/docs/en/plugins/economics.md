@@ -73,6 +73,7 @@ Install and enable it with the three lines below. The plugin ships `defaultEnabl
 | `business-plan` | `/emberdoor-economics:business-plan [venture or product name] [--horizon 5] [--rate 0.12]` | `/emberdoor-economics:business-plan "Acme Invoicing" --horizon 5 --rate 0.12` |
 | `cash-forecast` | `/emberdoor-economics:cash-forecast [--weeks N]` | `/emberdoor-economics:cash-forecast --weeks 13` |
 | `estimate-project` | `/emberdoor-economics:estimate-project [scope or path to plan.v1] [--class order-of-magnitude\|budgetary\|definitive]` | `/emberdoor-economics:estimate-project docs/scope.md --class budgetary` |
+| `review-cost-base` | `/emberdoor-economics:review-cost-base [--check]` | `/emberdoor-economics:review-cost-base --check` |
 | `tco-model` | `/emberdoor-economics:tco-model [system or option name] [--horizon 5] [--rate 0.08]` | `/emberdoor-economics:tco-model "self-hosted Postgres" --horizon 5 --rate 0.08` |
 
 | Skill | Use it when | Input → output |
@@ -82,6 +83,7 @@ Install and enable it with the three lines below. The plugin ships `defaultEnabl
 | `business-plan` | Use for build-or-not decisions, board and funding papers, new product lines, and any argument that ends in "it will pay for itself". | estimate.v1 -> estimate.v1 + risk.v1 |
 | `cash-forecast` | Use when asked "how long does our money last", "can we pay salaries in March", "what if a client pays less", or before a hire, a purchase or a loan talk. Every sum is made by a tested script, never by the model. | bank export + cash-plan.json -> cash-forecast.json + cash-forecast.md |
 | `estimate-project` | Use when asked how much something will cost or how long it will take, when a plan needs numbers before commitment, or when an existing estimate must be re-baselined. | plan.v1 -> estimate.v1 |
+| `review-cost-base` | Use when costs grew and nobody knows why, before a budget, or when money is short. Totals stay apart by currency. Never cancels or cuts anything. Not for the cloud bill in detail (finops-analyst), for a budget against actuals (budget-tracking), or for the weekly cash position (prepare-cash-forecast). | a spend export -> cost-lines register, checked, with yearly totals by class |
 | `tco-model` | Use for build-vs-buy decisions, vendor comparisons, architecture choices with different run-cost profiles, and any time someone quotes a build cost as if it were the cost. | estimate.v1 -> estimate.v1 |
 
 | Skill | Model | Effort | Invoked by | Tools | Declared agent | Forks |
@@ -91,10 +93,18 @@ Install and enable it with the three lines below. The plugin ships `defaultEnabl
 | `business-plan` | `opus` | `high` | you or Claude | all tools | `emberdoor-economics:business-case-analyst` | no |
 | `cash-forecast` | `sonnet` | `medium` | you or Claude | all tools |  | no |
 | `estimate-project` | `opus` | `high` | you or Claude | all tools | `emberdoor-economics:cost-engineer` | no |
+| `review-cost-base` | `sonnet` | `medium` | you or Claude | all tools |  | no |
 | `tco-model` | `opus` | `high` | you or Claude | all tools | `emberdoor-economics:cost-engineer` | no |
 
 Claude Code reads `agent` together with `context: fork`. Where the Forks column says no, the skill only names the agent in its own text.
 <!-- gen:skills:end -->
+
+## The cost base
+
+`review-cost-base` goes through what is paid for every month, quarter or year. Each row of the `cost-lines` register says what stops when
+you stop paying, and what a person decided. `node scripts/cost-base-lint.mjs` prints a yearly total for each class and currency, and never
+adds two currencies. It exits `1` for a line that stays and that nobody can explain, and `2` when a line has no readable amount or
+currency, or one that can be read two ways (`12.000`): then there is no total.
 
 ## Hooks
 

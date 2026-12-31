@@ -1,6 +1,6 @@
 ---
 title: Architecture
-description: One kernel and 32 verticals, why every vertical declares a dependency on the kernel, and what actually lives in each directory.
+description: One kernel and 34 verticals, why every vertical declares a dependency on the kernel, and what actually lives in each directory.
 sidebar:
   order: 1
 last_reviewed: "2026-12-24"
@@ -8,8 +8,8 @@ last_reviewed: "2026-12-24"
 
 import { FileTree, Aside } from '@astrojs/starlight/components';
 
-Emberdoor is one marketplace containing 33 plugins. One of them, `emberdoor-core`, owns all the
-state and all the mechanism. The other 32 verticals own their own domain and no kernel state at all.
+Emberdoor is one marketplace containing 35 plugins. One of them, `emberdoor-core`, owns all the
+state and all the mechanism. The other 34 verticals own their own domain and no kernel state at all.
 
 ## Kernel and verticals
 
@@ -51,17 +51,17 @@ working against the old kernel.
 | Plugin | Agents | Skills | Focus |
 |---|---|---|---|
 | `emberdoor-core` | 4 | 10 | Orchestration, memory curation, context brokering, runbook authoring — plus the mechanism everything else runs on |
-| `emberdoor-research` | 6 | 7 | Domain research, technology evaluation, evidence verification, documentation engineering |
+| `emberdoor-research` | 6 | 9 | Domain research, technology evaluation, evidence verification, documentation engineering |
 | `emberdoor-ai` | 4 | 4 | Retrieval pipelines measured on labelled query sets, LLM evaluation suites, agent and tool architecture, prompt engineering |
-| `emberdoor-data` | 4 | 4 | Exploratory analysis with a verdict, baselines before models, evaluation beyond accuracy, notebook-to-production MLOps |
+| `emberdoor-data` | 4 | 5 | Exploratory analysis with a verdict, baselines before models, evaluation beyond accuracy, notebook-to-production MLOps |
 | `emberdoor-dev` | 22 | 27 | Architecture, domain modelling, protocols, integrations, identity, security, supply chain, UX and accessibility, Angular, Spring Boot, databases and migrations, API versioning, colour palettes and visual styles |
 | `emberdoor-quality` | 6 | 5 | Test strategy, contract and E2E testing, performance, observability, SRE practice |
 | `emberdoor-workflow` | 1 | 7 | Design before code, plans with test steps, test-first, root-cause debugging, review with dispositions, finishing a branch |
 | `emberdoor-ops` | 6 | 5 | GitHub Actions, containers, Kubernetes, Terraform, cloud and PaaS targets, release engineering |
 | `emberdoor-pmo` | 10 | 12 | Roadmap, backlog, requirements, risk, GitHub operations, delivery reporting |
-| `emberdoor-business` | 5 | 7 | Role design with falsifiable dormancy, a machine-written ledger of outward and irreversible actions, decisions driven to their measured outcome, A-E evidence grading |
-| `emberdoor-economics` | 6 | 6 | Project cost engineering, FinOps, AI spend control, business cases, funding |
-| `emberdoor-legal` | 6 | 5 | Compliance engine plus five jurisdiction packs: `global-baseline`, `eu`, `it`, `north-america`, `uk-apac-latam` |
+| `emberdoor-business` | 7 | 15 | Role design with falsifiable dormancy, a machine-written ledger of outward and irreversible actions, decisions driven to their measured outcome, A-E evidence grading |
+| `emberdoor-economics` | 6 | 7 | Project cost engineering, FinOps, AI spend control, business cases, funding |
+| `emberdoor-legal` | 7 | 7 | Compliance engine plus five jurisdiction packs: `global-baseline`, `eu`, `it`, `north-america`, `uk-apac-latam` |
 | `emberdoor-growth` | 6 | 7 | Positioning and messaging, launch and audience, fundraising narrative and funder targeting, personal reputation, finding collaborators — plus its own advisory claim-substantiation gate |
 | `emberdoor-oss` | 4 | 5 | Governance, RFC process, issue triage, semantic versioning, security advisories, release communication |
 | `emberdoor-delivery` | 0 | 1 | Incubating: a check of the delivery that the user's own platforms run |
@@ -70,7 +70,7 @@ working against the old kernel.
 | `emberdoor-standards` | 0 | 1 | Which files still cite a withdrawn edition of a standard, with a dated list to check them against. |
 | `emberdoor-service` | 1 | 1 | Service management: service definitions and the readiness review. |
 | `emberdoor-platforms` | 2 | 1 | Vendor platforms: platform profile and customisation register. |
-| `emberdoor-people` | 1 | 1 | Skills and hours: what a plan needs, who can show it, what is missing. It never rates a person. |
+| `emberdoor-people` | 1 | 4 | Skills and hours: what a plan needs, who can show it, what is missing. It never rates a person. |
 | `emberdoor-tax` | 1 | 1 | Tax: the facts, dated texts, dates and questions to take to the adviser. It gives no tax advice. |
 | `emberdoor-deals` | 1 | 1 | Prepare a sale, a purchase or a funding round: the data room, with every document answered for. |
 | `emberdoor-accounting` | 2 | 2 | Bookkeeping checked to the last cent before the accountant sees it. It files nothing. |

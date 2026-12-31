@@ -1,0 +1,110 @@
+{
+  "format": "register.1",
+  "id": "cost-lines",
+  "title": "Cost base",
+  "purpose": "What do we pay for every period, what is each line for, and what did a person decide to do with it?",
+  "boundary": "A clean check says each line has a purpose, a decision and a day to look again. It does not say which cost is too high, and totals in different currencies are never added.",
+  "requirements": [
+    "REQ-CONS-STRAT-029"
+  ],
+  "fields": {
+    "line": {
+      "type": "text",
+      "about": "The cost.",
+      "required": true
+    },
+    "vendor": {
+      "type": "text",
+      "about": "Who is paid."
+    },
+    "amount": {
+      "type": "number",
+      "about": "The amount for one period.",
+      "required": true
+    },
+    "currency": {
+      "type": "text",
+      "about": "The currency code, for example EUR.",
+      "required": true,
+      "pattern": "[A-Z]{3}"
+    },
+    "period": {
+      "type": "choice",
+      "about": "What the amount covers.",
+      "required": true,
+      "values": [
+        "month",
+        "quarter",
+        "year"
+      ]
+    },
+    "purpose": {
+      "type": "text",
+      "about": "What stops if you stop paying.",
+      "required": true
+    },
+    "class": {
+      "type": "choice",
+      "about": "What it is for.",
+      "required": true,
+      "values": [
+        "keeps-the-lights-on",
+        "serves-the-strategy",
+        "unclear"
+      ]
+    },
+    "disposition": {
+      "type": "choice",
+      "about": "What the person decided.",
+      "required": true,
+      "values": [
+        "keep",
+        "cut",
+        "renegotiate",
+        "replace"
+      ]
+    },
+    "decidedBy": {
+      "type": "person",
+      "about": "Who decided.",
+      "required": true
+    },
+    "reviewOn": {
+      "type": "date",
+      "about": "The day you look again.",
+      "required": true
+    }
+  },
+  "rules": [
+    {
+      "id": "kept-without-purpose",
+      "kind": "forbid",
+      "when": {
+        "class": "unclear",
+        "disposition": "keep"
+      },
+      "why": "Nobody can say what it is for, and it stays."
+    },
+    {
+      "id": "review-overdue",
+      "kind": "due",
+      "field": "reviewOn",
+      "why": "The day to look at this cost again has passed."
+    }
+  ],
+  "example": [
+    {
+      "id": "l1",
+      "line": "Hosting",
+      "vendor": "Example Host",
+      "amount": 49.9,
+      "currency": "EUR",
+      "period": "month",
+      "purpose": "The site goes off",
+      "class": "keeps-the-lights-on",
+      "disposition": "keep",
+      "decidedBy": "Ada Example",
+      "reviewOn": "2099-06-30"
+    }
+  ]
+}

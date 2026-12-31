@@ -149,7 +149,8 @@
       "emits": [
         "adr.v1",
         "finding.v1",
-        "plan.v1"
+        "plan.v1",
+        "review.v1"
       ],
       "accepts": [
         "adr.v1",
@@ -158,7 +159,9 @@
       ],
       "roles": [
         {"agent": "emberdoor-business:strategy-analyst", "reason": "Builds comparable options before the choice; decision-steward starts after it."},
-        {"agent": "emberdoor-business:process-analyst", "reason": "Maps work that crosses tools as steps and waits; flow-analyst measures the board and runbook-author writes the runbook."}
+        {"agent": "emberdoor-business:process-analyst", "reason": "Maps work that crosses tools as steps and waits; flow-analyst measures the board and runbook-author writes the runbook."},
+        {"agent": "emberdoor-business:programme-assurer", "reason": "Works out a programme's state from the commands of its plan before it reads the report; delivery-reporter writes that report and evidence-verifier checks one claim."},
+        {"agent": "emberdoor-business:integration-planner", "reason": "Orders what must be true when projects join or split; transaction-coordinator indexes a data room and integration-architect connects systems."}
       ]
     },
     {
@@ -216,6 +219,7 @@
         "compliance-check.v1",
         "finding.v1",
         "handoff.v1",
+        "review.v1",
         "risk.v1"
       ],
       "accepts": [
@@ -223,10 +227,12 @@
         "finding.v1",
         "handoff.v1",
         "pack.v2",
+        "pack.v4",
         "requirement.v1"
       ],
       "roles": [
-        {"agent": "emberdoor-legal:entity-records-preparer", "reason": "Keeps the entity register and statutory dates; no other agent keeps entity records."}
+        {"agent": "emberdoor-legal:entity-records-preparer", "reason": "Keeps the entity register and statutory dates; no other agent keeps entity records."},
+        {"agent": "emberdoor-legal:contract-reviewer", "reason": "Reads a contract against positions the user approved; compliance-engine reads a project against a pack and licence-analyst reads software licences."}
       ]
     },
     {
@@ -347,8 +353,15 @@
       "owner": "procurement manager",
       "status": "planned",
       "milestone": "M29",
-      "emits": [],
-      "accepts": []
+      "emits": [
+        "adr.v1"
+      ],
+      "accepts": [
+        "handoff.v2"
+      ],
+      "roles": [
+        {"agent": "emberdoor-procurement:sourcing-analyst", "reason": "Compares suppliers' offers with criteria fixed before them; tech-scout compares technologies and cost-engineer prices one option."}
+      ]
     },
     {
       "id": "emberdoor-security",
@@ -456,8 +469,15 @@
       "owner": "sustainability lead",
       "status": "planned",
       "milestone": "M121",
-      "emits": [],
-      "accepts": []
+      "emits": [
+        "handoff.v2"
+      ],
+      "accepts": [
+        "handoff.v2"
+      ],
+      "roles": [
+        {"agent": "emberdoor-sustainability:sustainability-analyst", "reason": "Turns activity data into an inventory with its boundary and gaps; compliance-engine assesses controls and computes nothing."}
+      ]
     },
     {
       "id": "emberdoor-assurance",

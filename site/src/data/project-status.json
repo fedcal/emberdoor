@@ -3,7 +3,7 @@
   "releaseDate": "2026-12-31",
   "preRelease": true,
   "roadmap": {
-    "ticked": 416,
+    "ticked": 448,
     "total": 1172,
     "revised": "2026-12-31"
   },
@@ -16,7 +16,7 @@
     "seconds": 602
   },
   "gates": 26,
-  "pluginCount": 33,
+  "pluginCount": 35,
   "plugins": [
     {
       "id": "emberdoor-accounting",
@@ -51,8 +51,8 @@
       "version": "0.3.10",
       "status": "stable",
       "defaultEnabled": false,
-      "agents": 5,
-      "skills": 7
+      "agents": 7,
+      "skills": 15
     },
     {
       "id": "emberdoor-core",
@@ -70,7 +70,7 @@
       "status": "stable",
       "defaultEnabled": false,
       "agents": 4,
-      "skills": 4
+      "skills": 5
     },
     {
       "id": "emberdoor-deals",
@@ -106,7 +106,7 @@
       "status": "stable",
       "defaultEnabled": false,
       "agents": 6,
-      "skills": 6
+      "skills": 7
     },
     {
       "id": "emberdoor-games",
@@ -150,8 +150,8 @@
       "version": "0.3.10",
       "status": "stable",
       "defaultEnabled": false,
-      "agents": 6,
-      "skills": 5
+      "agents": 7,
+      "skills": 7
     },
     {
       "id": "emberdoor-marketing",
@@ -205,7 +205,7 @@
       "status": "incubating",
       "defaultEnabled": false,
       "agents": 1,
-      "skills": 1
+      "skills": 4
     },
     {
       "id": "emberdoor-platforms",
@@ -226,6 +226,15 @@
       "skills": 12
     },
     {
+      "id": "emberdoor-procurement",
+      "slug": "procurement",
+      "version": "0.3.10",
+      "status": "incubating",
+      "defaultEnabled": false,
+      "agents": 1,
+      "skills": 2
+    },
+    {
       "id": "emberdoor-quality",
       "slug": "quality",
       "version": "0.3.10",
@@ -241,7 +250,7 @@
       "status": "stable",
       "defaultEnabled": false,
       "agents": 6,
-      "skills": 7
+      "skills": 9
     },
     {
       "id": "emberdoor-risk",
@@ -296,6 +305,15 @@
       "defaultEnabled": false,
       "agents": 2,
       "skills": 1
+    },
+    {
+      "id": "emberdoor-sustainability",
+      "slug": "sustainability",
+      "version": "0.3.10",
+      "status": "incubating",
+      "defaultEnabled": false,
+      "agents": 1,
+      "skills": 2
     },
     {
       "id": "emberdoor-tax",

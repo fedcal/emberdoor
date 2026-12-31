@@ -25,7 +25,7 @@
         "en": "Cost, plan and govern the work.",
         "it": "Calcolano i costi, pianificano e governano il lavoro."
       },
-      "plugins": ["economics", "accounting", "tax","deals", "pmo", "business", "people"]
+      "plugins": ["economics", "accounting", "tax", "procurement", "deals", "pmo", "business", "people", "sustainability"]
     },
     {
       "id": "social",
@@ -47,9 +47,7 @@
     }
   ],
   "planned": [
-    { "slug": "procurement", "milestone": "M29" },
     { "name": { "en": "data engineering", "it": "ingegneria dei dati" }, "milestone": "M115" },
-    { "slug": "sustainability", "milestone": "M121" },
     { "slug": "industry", "milestone": "M132" },
     { "slug": "robotics", "milestone": "M134" }
   ],
@@ -129,6 +127,14 @@
       "en": "Tax: the facts, dated texts, dates and questions to take to the adviser. It gives no tax advice.",
       "it": "Fisco: i fatti, i testi datati, le scadenze e le domande da portare al consulente. Non dà pareri fiscali."
     },
+    "sustainability": {
+      "en": "Environmental topics, targets from a baseline, and an emissions inventory from your own data.",
+      "it": "Temi ambientali, obiettivi a partire da un valore misurato e un inventario delle emissioni dai tuoi dati."
+    },
+    "procurement": {
+      "en": "Suppliers: owner, data, agreement, renewal and notice, and what a missed service level is worth.",
+      "it": "Fornitori: responsabile, dati, accordo, rinnovo e preavviso, e quanto vale un livello di servizio mancato."
+    },
     "deals": {
       "en": "Prepare a sale, a purchase or a funding round: the data room, with every document answered for.",
       "it": "Prepara una vendita, un acquisto o una raccolta: la data room, con una risposta per ogni documento."
@@ -146,8 +152,8 @@
       "it": "In incubazione. Un controllo della consegna sulle piattaforme dell'utente: che cosa manca, non è imposto o si paga."
     },
     "people": {
-      "en": "Skills and hours: what a plan needs, who can show it, what is missing. It never rates a person.",
-      "it": "Competenze e ore: che cosa serve a un piano, chi può mostrarlo, che cosa manca. Non valuta mai una persona."
+      "en": "Skill gaps, learning plans, job ad pay checks and access reviews. It never rates a person.",
+      "it": "Competenze mancanti, piani di apprendimento, retribuzione negli annunci e revisione degli accessi. Non valuta mai una persona."
     },
     "growth": {
       "en": "Positioning, launch, audience and fundraising for the project around the code.",

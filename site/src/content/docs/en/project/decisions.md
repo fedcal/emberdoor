@@ -160,7 +160,7 @@ This page is generated from section 7.2 of [`ROADMAP.md`](https://github.com/fed
 
 ## Architecture decision records
 
-7 of 10 records are accepted. Each record is a file in [`docs/adr/`](https://github.com/fedcal/emberdoor/tree/main/docs/adr); an accepted record is never edited except for its status line.
+7 of 11 records are accepted. Each record is a file in [`docs/adr/`](https://github.com/fedcal/emberdoor/tree/main/docs/adr); an accepted record is never edited except for its status line.
 
 | Record | Title | Status | Date | Supersedes |
 | --- | --- | --- | --- | --- |
@@ -174,6 +174,7 @@ This page is generated from section 7.2 of [`ROADMAP.md`](https://github.com/fed
 | [0009](https://github.com/fedcal/emberdoor/blob/main/docs/adr/0009-record-and-check-delivery-on-the-users-platforms.md) | Let the user's platforms run the delivery; Emberdoor keeps one record and refuses untested promotions | proposed | 2026-12-24 | — |
 | [0010](https://github.com/fedcal/emberdoor/blob/main/docs/adr/0010-write-the-desktop-interface-in-react-native.md) | Write the desktop interface once in React Native, and show it in one Electron window | accepted | 2026-12-24 | — |
 | [0012](https://github.com/fedcal/emberdoor/blob/main/docs/adr/0012-rename-the-product-and-read-both-names.md) | Rename the product to Emberdoor and read both names | proposed | 2026-12-24 | — |
+| [0015](https://github.com/fedcal/emberdoor/blob/main/docs/adr/0015-keep-one-place-for-procedures.md) | Keep one place for procedures: a runbook is the SOP | proposed | 2026-12-31 | — |
 
 ## Open questions
 

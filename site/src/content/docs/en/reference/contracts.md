@@ -30,7 +30,7 @@ Validate anything at any time:
 node plugins/emberdoor-core/bin/emberdoor.mjs validate finding.v1 .emberdoor/blackboard/audit/appsec-reviewer.json
 ```
 
-## The twenty-five contracts
+## The twenty-seven contracts
 
 | Contract | Purpose | Typical producer |
 |---|---|---|
@@ -745,6 +745,7 @@ schema in this directory is listed; `handoff.v1` stays valid next to `handoff.v2
 | `handoff.v2` | `schemas/handoff.v2.schema.json` | `schema`, `producedBy`, `to`, `wave`, `status`, `artifacts`, `summary` | 17 |
 | `pack.v2` | `schemas/pack.v2.schema.json` | `schema`, `pack`, `controls` | 7 |
 | `pack.v3` | `schemas/pack.v3.schema.json` | `schema`, `pack`, `boundary` | 9 |
+| `pack.v4` | `schemas/pack.v4.schema.json` | `schema`, `pack`, `controls` | 7 |
 | `plan.v1` | `schemas/plan.v1.schema.json` | `schema`, `producedBy`, `goal`, `waves` | 6 |
 | `plan.v2` | `schemas/plan.v2.schema.json` | `schema`, `producedBy`, `goal`, `reuseSearch`, `tasks` | 11 |
 | `receipt.v1` | `schemas/receipt.v1.schema.json` | `schema`, `producedBy`, `createdAt`, `event`, `taskId`, `agent`, `session`, `state`, `reason`, `claim`, `git`, `lastEdit`, `commands`, `testOrder`, `failFirst`, `defects`, `limitations`, `acceptedBy` | 22 |
@@ -1043,6 +1044,20 @@ additional properties rejected.
 | `references` | `array<object>` | no | — |
 | `pendingStandards` | `array<object>` | no | — |
 | `records` | `array<object>` | no | items 1–∞ |
+
+### `pack.v4` fields
+
+additional properties rejected.
+
+| Field | Type | Required | Constraints |
+|---|---|---|---|
+| `schema` | `const "pack.v4"` | yes | — |
+| `pack` | `object` | yes | — |
+| `controls` | `array<object>` | yes | — |
+| `subdivisions` | `array<object>` | no | — |
+| `data` | `object` | no | — |
+| `changes` | `array<object>` | no | — |
+| `rateTableSource` | `object` | no | — |
 
 ### `plan.v1` fields
 

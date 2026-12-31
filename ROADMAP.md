@@ -158,7 +158,7 @@ follows; recount with the same rule at each release). No tick state changed in r
 | Phase 1 · Foundation | 80 of 111 | 72% | `0.2.4`–`0.2.10` and `0.3.0` were released on `main` (see `CHANGELOG.md` for what each carried); an unticked box is not met |
 | **Track V · Market validation** (§5.13) | 30 of 93 | 32% | current work. Since D39 it gates the launch (M91) and every claim about outcomes, not the phases. By 2026-12-08 the ticked ones were two of M87 and six of M82; the rest were ticked on 2026-12-25 with their evidence beside each box. 54 boxes at revision 2d; 27 added by 2e; 8 more in 2f: seven pilot-readiness boxes on M84 (D35), and M90 has 7 boxes where it had 6 (three superseded by D30 and kept as text, four written for D30) |
 | **Revision 2e milestones** (§5.14, M92–M110) | 51 of 193 | 26% | M92–M104, M106, M107 and M110 are current work (D26, D31, D39; the start-now table, §5.14.1); M108 follows M107's token measurement; M105 (pilot harness) does not start (D54); M109 starts with M107 and M108 (D92); 140 boxes at revision 2e; 2 added to M95 (D34) and 18 on M109 (D32) in 2f Revision 2g filled M110 with 8 boxes. Revision 2o added 2 boxes to M96. Revision 2q added 1 box to M93. |
-| **Revision 2g milestones** (§5.15, M111–M134) | 31 of 138 | 22% | the firm layer (M111–M114) and the departments (M115–M134), all current work (D38, D39); every department depends on the firm layer, and the firm layer on M82, M93, M94, M95, M101 and M103 |
+| **Revision 2g milestones** (§5.15, M111–M134) | 44 of 138 | 32% | the firm layer (M111–M114) and the departments (M115–M134), all current work (D38, D39); every department depends on the firm layer, and the firm layer on M82, M93, M94, M95, M101 and M103 |
 | **Revision 2i milestones** (§5.16, M135–M136) | 0 of 10 | 0% | added by revision 2i (D84, D81); when they start is Q152 |
 | **Revision 2j milestones** (§5.17, M137–M138) | 18 of 26 | 69% | added by revision 2j (D100 to D102); three boxes of the inventory of M137 are ticked; when the rest starts is Q155 |
 | **Revision 2k milestone** (§5.18, M139) | 7 of 10 | 70% | added by revision 2k (D103); when it starts is Q164 |
@@ -171,14 +171,14 @@ follows; recount with the same rule at each release). No tick state changed in r
 | **Revision 2p · Logo, kits and interface details** (§5.25, M179, M180) | 5 of 14 | 36% | added by revision 2p (D143, D145); work has started on branches |
 | **Revision 2p · First slices of the new sectors** (§5.26, M181–M186) | 34 of 47 | 72% | added by revision 2p (D142); built in parallel, first slices only (D148), behind the preview (T45); the ticked boxes are proven by tests in the tree |
 | **Revision 2q · The application as a platform of tasks** (§5.27, M187–M194) | 3 of 61 | 5% | added by revision 2q (D157 to D160, D162 to D165); the screens of M187 to M193 are approved and their code may start, outside the preview (M175), which goes first; two boxes of M194, the TypeScript agent, and one of M193 are ticked; its routing run and its reading by a person are open |
-| Phase 2 · Business departments | 37 of 80 | 46% | current work since D39 (revision 2f); until then it waited on the Track V gate (D24). Revision 2o added 1 box to M25, revision 2p 1 to M66 |
+| Phase 2 · Business departments | 56 of 80 | 70% | current work since D39 (revision 2f); until then it waited on the Track V gate (D24). Revision 2o added 1 box to M25, revision 2p 1 to M66 |
 | Phase 3 · Security and infrastructure | 13 of 40 | 33% | current work since D39 (revision 2f). Six are boxes of M40 and M43, ticked on 2026-12-24 with tests on invented output; the seventh is the box of the incident calculator; six boxes of M37, M39 and M41 were ticked on 2026-12-25. One box was added to each on the same day, for a real host and a real restore; M40's infra agent is not built |
 | Phase 4 · Stacks and mobile | 26 of 29 | 90% | current work since D39 (revision 2f) |
 | Phase 5 · Standards | 1 of 61 | 2% | current work since D39 (revision 2f); M73 is in Phase 1 |
 | Phase 6 · Stabilisation | 1 of 5 | 20% | |
 | Track E · Real-world evidence | 1 of 9 | 11% | E3 met |
 | `1.0.0` | 0 of 6 | 0% | |
-| **All of §5** | 416 of 1172 | 35% | 74 of 374 at revision 2d; 74 of 558 at revision 2e; 81 of 586 once the M95 version-preflight box and M82's six boxes were ticked, recounted on 2026-12-08 81 of 730 after revision 2g added 144 boxes (8 on M110, 136 in §5.15). 81 of 762 after revision 2i: 24 boxes added to 18 milestones, 10 in §5.16, and 2 removed (M112, M132; D55). 87 of 798 after revision 2j added 26 boxes in §5.17 and revision 2k 10 in §5.18. 87 of 863 after revision 2l added 11 boxes to seven milestones and 5 in §5.19 (95 of 863 once M100's eight boxes were ticked; 94 of 863 after its benign-corpus box was unticked, review F6), and revision 2n 49 in §5.20. 87 of 1007 after revision 2o added 85 boxes in §5.21, 50 in §5.22, 5 in §5.23 and 4 to M25, M96 and M148. 87 of 1106 after revision 2p added 36 boxes in §5.24, 14 in §5.25, 47 in §5.26 and 1 each to M66 and M170. 100 of 1106 on 2026-12-24, with five boxes of M96 ticked; its exit-code box stays unticked until an independent review confirms the fixes. 103 of 1106 once three boxes of M94 were ticked as well; its other five stay unticked. 106 of 1106 with three boxes of M137. 112 of 1106 with four boxes of M104 and two of M46. The department work, joined to it, adds four ticked boxes (two in §5.14, two in §5.15), the first box of M39, six boxes of M40 and M43, and one new box on each of those two: 123 of 1108, counted from the ticks. 123 of 1170 after revision 2q added 61 boxes in §5.27 and 1 to M93. One box of ADR-0010 (M165) was then ticked and one added to M168 for REQ-DESK-044, both on 2026-12-25. 151 of 1172 with two boxes of M194. 248 of 1172 on the same day, with ninety boxes ticked on proof already in the tree and seven of small steps, counted from the ticks. 277 of 1172 on the same day, after the branches of M15, M66, M70, M88 to M90, the Track V fixes and eight small boxes were joined. 280 of 1172 with the 22 role agents (M118, M120, M124). 316 of 1172 on 2026-12-31, with 20 boxes of the support, sales and marketing checks and 16 of accounting, finance and tax; 334 with 10 of the spend ceilings, posts and videos and 8 already proven on main. 356 of 1172 with 22 of the stack packs and mobile. 87 of 1172 as recorded before; the second group of 2026-12-31 (code graph, adoption, design and the customer roles) added 60, to 416.
+| **All of §5** | 448 of 1172 | 38% | 74 of 374 at revision 2d; 74 of 558 at revision 2e; 81 of 586 once the M95 version-preflight box and M82's six boxes were ticked, recounted on 2026-12-08 81 of 730 after revision 2g added 144 boxes (8 on M110, 136 in §5.15). 81 of 762 after revision 2i: 24 boxes added to 18 milestones, 10 in §5.16, and 2 removed (M112, M132; D55). 87 of 798 after revision 2j added 26 boxes in §5.17 and revision 2k 10 in §5.18. 87 of 863 after revision 2l added 11 boxes to seven milestones and 5 in §5.19 (95 of 863 once M100's eight boxes were ticked; 94 of 863 after its benign-corpus box was unticked, review F6), and revision 2n 49 in §5.20. 87 of 1007 after revision 2o added 85 boxes in §5.21, 50 in §5.22, 5 in §5.23 and 4 to M25, M96 and M148. 87 of 1106 after revision 2p added 36 boxes in §5.24, 14 in §5.25, 47 in §5.26 and 1 each to M66 and M170. 100 of 1106 on 2026-12-24, with five boxes of M96 ticked; its exit-code box stays unticked until an independent review confirms the fixes. 103 of 1106 once three boxes of M94 were ticked as well; its other five stay unticked. 106 of 1106 with three boxes of M137. 112 of 1106 with four boxes of M104 and two of M46. The department work, joined to it, adds four ticked boxes (two in §5.14, two in §5.15), the first box of M39, six boxes of M40 and M43, and one new box on each of those two: 123 of 1108, counted from the ticks. 123 of 1170 after revision 2q added 61 boxes in §5.27 and 1 to M93. One box of ADR-0010 (M165) was then ticked and one added to M168 for REQ-DESK-044, both on 2026-12-25. 151 of 1172 with two boxes of M194. 248 of 1172 on the same day, with ninety boxes ticked on proof already in the tree and seven of small steps, counted from the ticks. 277 of 1172 on the same day, after the branches of M15, M66, M70, M88 to M90, the Track V fixes and eight small boxes were joined. 280 of 1172 with the 22 role agents (M118, M120, M124). 316 of 1172 on 2026-12-31, with 20 boxes of the support, sales and marketing checks and 16 of accounting, finance and tax; 334 with 10 of the spend ceilings, posts and videos and 8 already proven on main. 356 of 1172 with 22 of the stack packs and mobile. 87 of 1172 as recorded before; the second group of 2026-12-31 (code graph, adoption, design and the customer roles) added 60, to 416.
 
 
 ---
@@ -3781,10 +3781,13 @@ Payroll is out of scope (§9). `it-worker-monitoring` stays in the IT legal pack
 
 **Exit criteria:**
 
-- [ ] Each check has fixtures for exit 0, 1 and 2.
-- [ ] A ranking prompt fixture produces a `signal.v1` addressed to `emberdoor-legal`, never a ruling.
-- [ ] Added by revision 2e: access review campaigns, with every period a required user input and
+- [x] Each check has fixtures for exit 0, 1 and 2.
+      **Met:** the tests of `emberdoor-people` (`people-checks`, `access-review`, `learning-plan`, `names`); read by a second reader (2026-12-31).
+- [x] A ranking prompt fixture produces a `signal.v1` addressed to `emberdoor-legal`, never a ruling.
+      **Met:** the tests of `emberdoor-people` (`people-checks`, `access-review`, `learning-plan`, `names`); read by a second reader (2026-12-31).
+- [x] Added by revision 2e: access review campaigns, with every period a required user input and
       never a built-in value, and a pay band register (REQ-K410B-027, -032).
+      **Met:** the tests of `emberdoor-people` (`people-checks`, `access-review`, `learning-plan`, `names`); read by a second reader (2026-12-31).
 
 **Agents:** `ai-governance-analyst` (read-only), `privacy-engineer` (read-only),
 `requirements-analyst`.
@@ -3811,11 +3814,15 @@ ISO 20400 is linked as guidance (C-27, `low`).
 
 **Exit criteria:**
 
-- [ ] A sub-processor without a DPA row exits 1.
-- [ ] A renewal inside its notice window is reported.
-- [ ] A missing `vendors.csv` exits 2.
-- [ ] Added by revision 2e: spend aggregation and vendor scorecards from exports
+- [x] A sub-processor without a DPA row exits 1.
+      **Met:** `plugins/emberdoor-procurement/test/vendors.test.mjs`; read by a second reader (2026-12-31).
+- [x] A renewal inside its notice window is reported.
+      **Met:** `plugins/emberdoor-procurement/test/vendors.test.mjs`; read by a second reader (2026-12-31).
+- [x] A missing `vendors.csv` exits 2.
+      **Met:** `plugins/emberdoor-procurement/test/vendors.test.mjs`; read by a second reader (2026-12-31).
+- [x] Added by revision 2e: spend aggregation and vendor scorecards from exports
       (REQ-K410B-033).
+      **Met:** `plugins/emberdoor-procurement/test/vendors.test.mjs`; read by a second reader (2026-12-31).
 
 **Agents:** `cost-engineer` (`tco-model` consumer), `licence-analyst` (read-only),
 `privacy-engineer`.
@@ -3849,9 +3856,12 @@ measured by binding EU business instruments missing from `eu.json` (research-03 
 
 **Exit criteria:**
 
-- [ ] `node -e` asserts the new `controlId`s exist in `eu.json`.
-- [ ] Every pack loads through the M12 loader with unchanged IDs.
-- [ ] A contract past its notice date without a decision exits 1.
+- [x] `node -e` asserts the new `controlId`s exist in `eu.json`.
+      **Met:** `pack-v4`, `contracts` and `contract-review` tests of `emberdoor-legal`, and `departments.test.mjs`; read by a second reader (2026-12-31).
+- [x] Every pack loads through the M12 loader with unchanged IDs.
+      **Met:** `pack-v4`, `contracts` and `contract-review` tests of `emberdoor-legal`, and `departments.test.mjs`; read by a second reader (2026-12-31).
+- [x] A contract past its notice date without a decision exits 1.
+      **Met:** `pack-v4`, `contracts` and `contract-review` tests of `emberdoor-legal`, and `departments.test.mjs`; read by a second reader (2026-12-31).
 
 **Agents:** `compliance-engine`, `evidence-verifier`, `domain-researcher`.
 
@@ -3869,11 +3879,14 @@ that touches pricing without one.
 
 **Exit criteria:**
 
-- [ ] A fixture pricing requirement without a manifest is rejected by the skill's own gate.
-- [ ] The manifest validates.
-- [ ] Added by revision 2e: experiment pre-registration and readout, and a user research plan
+- [x] A fixture pricing requirement without a manifest is rejected by the skill's own gate.
+      **Met:** `impact-gate`, `readout` and `insight-lint` tests; read by a second reader (2026-12-31).
+- [x] The manifest validates.
+      **Met:** `impact-gate`, `readout` and `insight-lint` tests; read by a second reader (2026-12-31).
+- [x] Added by revision 2e: experiment pre-registration and readout, and a user research plan
       and synthesis; the defaults for significance, power and evidence per insight are open
       (Q80, answered as proposed) (REQ-K410B-014, -022).
+      **Met:** `impact-gate`, `readout` and `insight-lint` tests; read by a second reader (2026-12-31).
 
 **Agents:** `requirements-analyst`, `backlog-manager`, `roadmap-planner`.
 
@@ -3901,12 +3914,16 @@ yet researched".
 
 **Exit criteria:**
 
-- [ ] "Assess customer satisfaction" with no number exits 1.
-- [ ] A KR without a source exits 1.
-- [ ] A missing OKR file exits 2.
-- [ ] Added by revision 2e: isolated multi-role deliberation with dissent preserved in its own
+- [x] "Assess customer satisfaction" with no number exits 1.
+      **Met:** the tests of `emberdoor-business` (`objectives`, `department`, `strategy-registers`, `process-registers`, `comms-check`), with `brief-lint` and `cost-base`; read by a second reader (2026-12-31).
+- [x] A KR without a source exits 1.
+      **Met:** the tests of `emberdoor-business` (`objectives`, `department`, `strategy-registers`, `process-registers`, `comms-check`), with `brief-lint` and `cost-base`; read by a second reader (2026-12-31).
+- [x] A missing OKR file exits 2.
+      **Met:** the tests of `emberdoor-business` (`objectives`, `department`, `strategy-registers`, `process-registers`, `comms-check`), with `brief-lint` and `cost-base`; read by a second reader (2026-12-31).
+- [x] Added by revision 2e: isolated multi-role deliberation with dissent preserved in its own
       record; a pre-mortem and an assumption register as `risk.v1`; a decision cooling-off lock;
       an objective cascade and cadence swept by `review-due` (REQ-K410B-003, -004, -005, -007).
+      **Met:** the tests of `emberdoor-business` (`objectives`, `department`, `strategy-registers`, `process-registers`, `comms-check`), with `brief-lint` and `cost-base`; read by a second reader (2026-12-31).
 
 **Agents:** `decision-steward`, `evidence-grader`, `business-case-analyst`.
 
@@ -3932,13 +3949,15 @@ research status of research-03 §3.10 moving from **"not yet researched"** to a 
 
 **Exit criteria:**
 
-- [ ] The brief exists.
+- [x] The brief exists.
+      **Met:** `docs/research/business-operations.md`; read by a second reader (2026-12-31).
 - [ ] An ADR records the decision.
 - [x] Either a register check with fixtures ships, or a §9 entry records the reason. (The check
       ships: the `processes` and `process-steps` registers of `emberdoor-business`, skill
       `map-process`; `plugins/emberdoor-business/test/process-registers.test.mjs`, 10 of 10,
       2026-12-25.)
-- [ ] Added by revision 2e: a change-communication consistency check (REQ-K410B-024).
+- [x] Added by revision 2e: a change-communication consistency check (REQ-K410B-024).
+      **Met:** the tests of `emberdoor-business` (`objectives`, `department`, `strategy-registers`, `process-registers`, `comms-check`), with `brief-lint` and `cost-base`; read by a second reader (2026-12-31).
 
 **Agents:** `domain-researcher`, `fleet-architect`, `runbook-author`.
 
@@ -9075,13 +9094,18 @@ this milestone adds to that asset instead of creating a second one.
 
 **Exit criteria:**
 
-- [ ] A strategy case check exits 1 on a case with fewer options than configured or with no named decision owner; an issue tree carries a hypothesis register (REQ-CONS-STRAT-010, -021, -022).
-- [ ] A market-entry assessment, a scenario set with indicators, an idea funnel with stop criteria and a portfolio review each validate on fixtures (REQ-CONS-STRAT-023 to -026).
-- [ ] An initiative and benefit register, a programme health check and a cost-base review exit 0, 1 or 2, and feed `okr-lint` (M32) instead of a second file where M32 ships first (REQ-CONS-STRAT-011, -027, -028, -029).
-- [ ] A decision-rights register, a combination and separation readiness record and a policy or consultation-response brief validate on fixtures (REQ-CONS-STRAT-012, -030, -018, -039, -019, -040).
+- [x] A strategy case check exits 1 on a case with fewer options than configured or with no named decision owner; an issue tree carries a hypothesis register (REQ-CONS-STRAT-010, -021, -022).
+      **Met:** the tests of `emberdoor-business` (`objectives`, `department`, `strategy-registers`, `process-registers`, `comms-check`), with `brief-lint` and `cost-base`; read by a second reader (2026-12-31).
+- [x] A market-entry assessment, a scenario set with indicators, an idea funnel with stop criteria and a portfolio review each validate on fixtures (REQ-CONS-STRAT-023 to -026).
+      **Met:** the tests of `emberdoor-business` (`objectives`, `department`, `strategy-registers`, `process-registers`, `comms-check`), with `brief-lint` and `cost-base`; read by a second reader (2026-12-31).
+- [x] An initiative and benefit register, a programme health check and a cost-base review exit 0, 1 or 2, and feed `okr-lint` (M32) instead of a second file where M32 ships first (REQ-CONS-STRAT-011, -027, -028, -029).
+      **Met:** the tests of `emberdoor-business` (`objectives`, `department`, `strategy-registers`, `process-registers`, `comms-check`), with `brief-lint` and `cost-base`; read by a second reader (2026-12-31).
+- [x] A decision-rights register, a combination and separation readiness record and a policy or consultation-response brief validate on fixtures (REQ-CONS-STRAT-012, -030, -018, -039, -019, -040).
+      **Met:** the tests of `emberdoor-business` (`objectives`, `department`, `strategy-registers`, `process-registers`, `comms-check`), with `brief-lint` and `cost-base`; read by a second reader (2026-12-31).
 - [x] No agent plays the accountable party: every case names a person, and a test fails on a case whose decision owner is an agent. **Met:** `node --test plugins/emberdoor-business/test/strategy-registers.test.mjs`.
-- [ ] Each role agent this department adds is in `departments.json` with its stated reason
+- [x] Each role agent this department adds is in `departments.json` with its stated reason
       (no usage signal: D52, revision 2i), and the department's "never" line is on its page and on the limits page (M89).
+      **Met:** `departments.json` names each role agent with its reason, and its "never" line is on the plugin page and in the limits (2026-12-31).
 
 **Commands and scripts its requirements name** (taken by script from the requirement texts; a name
 is fixed when the asset ships): `strategy-lint.mjs` **(new)**, `issue-tree-lint.mjs` **(new)**, `review-due.mjs`, `/emberdoor-business:open-case` **(new)**, `/emberdoor-business:frame-strategy` **(new)**, `/emberdoor-business:build-issue-tree` **(new)**, `/emberdoor-business:assess-market-entry` **(new)**, `/emberdoor-business:plan-scenarios` **(new)**, `/emberdoor-business:run-idea-funnel` **(new)**, `/emberdoor-business:review-portfolio` **(new)**, `scenario-lint.mjs` **(new)**, `market-entry-lint.mjs` **(new)**, and 24 more in the register's requirements.
@@ -9112,9 +9136,11 @@ this milestone adds to that asset instead of creating a second one.
 
 **Exit criteria:**
 
-- [ ] A skills and capacity register and a learning plan bound to a skills gap validate on fixtures (REQ-CONS-STRAT-013, -031, -032).
+- [x] A skills and capacity register and a learning plan bound to a skills gap validate on fixtures (REQ-CONS-STRAT-013, -031, -032).
+      **Met:** the tests of `emberdoor-people` (`people-checks`, `access-review`, `learning-plan`, `names`); read by a second reader (2026-12-31).
 - [ ] The register is one input to M72's competence record where M72 ships first, never a second file.
-- [ ] A register that names people is flagged for the privacy review of `privacy-engineer` before any outward use.
+- [x] A register that names people is flagged for the privacy review of `privacy-engineer` before any outward use.
+      **Met:** the tests of `emberdoor-people` (`people-checks`, `access-review`, `learning-plan`, `names`); read by a second reader (2026-12-31).
 - [x] Each role agent this department adds is in `departments.json` with its stated reason
       (no usage signal: D52, revision 2i), and the department's "never" line is on its page and on the limits page (M89). **Met:**
       `node --test plugins/emberdoor-core/test/departments.test.mjs` over the roles in `departments.json`; the
@@ -9149,11 +9175,15 @@ this milestone adds to that asset instead of creating a second one.
 
 **Exit criteria:**
 
-- [ ] A process map with a waste check and a sourcing event record validate on fixtures (REQ-CONS-STRAT-014, -033, -015, -034).
-- [ ] A materiality and target register and an emissions inventory check exit 0, 1 or 2; every factor carries a dated source (REQ-CONS-STRAT-016, -035, -036).
-- [ ] An environmental claim in outbound copy is asked by the gate of M112 unless bound to the inventory.
-- [ ] Each role agent this department adds is in `departments.json` with its stated reason
+- [x] A process map with a waste check and a sourcing event record validate on fixtures (REQ-CONS-STRAT-014, -033, -015, -034).
+      **Met:** the `department`, `process-registers`, `sourcing`, `sustainability` and `guard-claims` tests; read by a second reader (2026-12-31).
+- [x] A materiality and target register and an emissions inventory check exit 0, 1 or 2; every factor carries a dated source (REQ-CONS-STRAT-016, -035, -036).
+      **Met:** the `department`, `process-registers`, `sourcing`, `sustainability` and `guard-claims` tests; read by a second reader (2026-12-31).
+- [x] An environmental claim in outbound copy is asked by the gate of M112 unless bound to the inventory.
+      **Met:** the `department`, `process-registers`, `sourcing`, `sustainability` and `guard-claims` tests; read by a second reader (2026-12-31).
+- [x] Each role agent this department adds is in `departments.json` with its stated reason
       (no usage signal: D52, revision 2i), and the department's "never" line is on its page and on the limits page (M89).
+      **Met:** `departments.json` names each role agent with its reason, and its "never" line is on the plugin page and in the limits (2026-12-31).
 
 **Commands and scripts its requirements name** (taken by script from the requirement texts; a name
 is fixed when the asset ships): `process-lint.mjs` **(new)**, `/emberdoor-business:map-process` **(new)**, `review-due.mjs`, `sourcing-lint.mjs` **(new)**, `/emberdoor-procurement:run-sourcing-event` **(new)**, `emissions-inventory.mjs` **(new)**, `materiality-lint.mjs` **(new)**, `/emberdoor-business:assess-materiality` **(new)**, `/emberdoor-business:inventory-emissions` **(new)**, `guard-claims.mjs`.
@@ -9367,10 +9397,12 @@ this milestone adds to that asset instead of creating a second one.
 **Exit criteria:**
 
 - [x] An entity register check and a statutory calendar check exit 0, 1 or 2 on fixtures (REQ-CONS-FIN-026). **Met:** `node --test plugins/emberdoor-legal/test/registers.test.mjs`.
-- [ ] The legal-services role agents and skills ship with their reason and signal, and their gates ask before anything outward (REQ-CONS-FIN-027, -028).
+- [x] The legal-services role agents and skills ship with their reason and signal, and their gates ask before anything outward (REQ-CONS-FIN-027, -028).
+      **Met:** `pack-v4`, `contracts` and `contract-review` tests of `emberdoor-legal`, and `departments.test.mjs`; read by a second reader (2026-12-31).
 - [ ] The wording of the boundary notices of M112 is reviewed here, per class, by this department's agents (no practitioner review is required: D55).
-- [ ] Each role agent this department adds is in `departments.json` with its stated reason
+- [x] Each role agent this department adds is in `departments.json` with its stated reason
       (no usage signal: D52, revision 2i), and the department's "never" line is on its page and on the limits page (M89).
+      **Met:** `departments.json` names each role agent with its reason, and its "never" line is on the plugin page and in the limits (2026-12-31).
 
 **Commands and scripts its requirements name** (taken by script from the requirement texts; a name
 is fixed when the asset ships): `playbook-check.mjs` **(new)**, `/emberdoor-legal:review-contract` **(new)**, `claims-lint.mjs` **(new)**, `/emberdoor-risk:enterprise-risk-register` **(new)**, `/emberdoor-risk:map-obligations` **(new)**, `/emberdoor-risk:financial-crime-file` **(new)**, `/emberdoor-risk:plan-continuity` **(new)**, `scripts/risk-register-check.mjs` **(new)**, `scripts/obligations-map-check.mjs` **(new)**, `scripts/fincrime-file-check.mjs` **(new)**, `scripts/continuity-check.mjs` **(new)**.

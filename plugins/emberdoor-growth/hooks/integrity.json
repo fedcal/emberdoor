@@ -2,10 +2,11 @@
   "algorithm": "sha256",
   "normalisation": "CRLF to LF before hashing; bytes otherwise exact",
   "files": {
-    "hooks/guard-claims.mjs": "e3bf229b02de4c78f3d65d6603f463b763d933a30d84ad19181c29b5cee4a561",
+    "data/environmental-claims.json": "a15a2aacd582de54cf48cb1a2300fce27f0367c0bf868761d602c4948cdf3f70",
+    "hooks/guard-claims.mjs": "fbefec332cc414e4833e8c79e8cddf8ce9b9817d4b7ffd7754ded79a87ee3bf6",
     "hooks/hook-end.mjs": "7435541460b26cbcabcb367827b563bb3eb86168abea0b0c823dfd5c5ff772d7",
     "hooks/hooks.json": "11cc9d9126b7800d210200d55e3478164b4fccce4fb05a5e5154794d61000543",
-    "hooks/names.mjs": "54ef1216eee7fbb47e3ae0bee4d998c48d70fe72c32d6ab77b582165ea63bf82",
+    "hooks/names.mjs": "6b5d8dc9033eb4c53187de5e5d1e4794ff59ea800872f57b0a8f2ea099ae250d",
     "hooks/safe-write.mjs": "8c4f9f668395786ea4fe1a3af60cd7bc1ef7c626ef54301e9bcbae1c6a89745e",
     "hooks/state-folders.mjs": "b88feee34c6c4b1aa91327b10f78ccad00e6fa8a88b34e146afc68d7e6872a28"
   },

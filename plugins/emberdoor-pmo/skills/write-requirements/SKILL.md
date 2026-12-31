@@ -197,6 +197,15 @@ matrix that is already wrong.
 ```
 
 1. Validate each with `mcp__plugin_emberdoor-core_emberdoor__contract_validate`.
+   A requirement that touches a price, personal data, a market or a policy also needs a `change-impact.v1` manifest in
+   `changes/`: `emberdoor.mjs impact links pricing-change` proposes the departments, the user names the files each one must
+   change. Cite it in `tracesTo` as `impact:<id>`. Then run the gate on the file you wrote; `1` rejects the requirement:
+
+   ```bash
+   node "${CLAUDE_PLUGIN_ROOT}/scripts/impact-gate.mjs" .emberdoor/blackboard/<wave>/requirements-analyst.json
+   ```
+
+   If it only mentions the subject, write `impact:none: <why>` with the user's reason. `2` means it could not measure.
 2. Write via `mcp__plugin_emberdoor-core_emberdoor__blackboard_write` to
    `.emberdoor/blackboard/<wave>/requirements-analyst.json`.
 3. Render `docs/requirements/REQ-NNNN-<slug>.md` from `templates/requirement.md`.

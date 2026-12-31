@@ -146,6 +146,17 @@ un'impostazione sconosciuta, e lo è anche una chiave dichiarata il cui plugin �
 | `business.authorisation` | `string or object` | `emberdoor-business` | `hooks/action-ledger.mjs` | `config.json: "business.authorisation" must be a string or an object, got null — declared by emberdoor-business` |
 | `business.strategyMinOptions` | `number` | `emberdoor-business` | `registers/strategy-options.json` | `config.json: "business.strategyMinOptions" must be a number, got null — declared by emberdoor-business` |
 | `business.processRunbookAbove` | `number` | `emberdoor-business` | `registers/processes.json` | `config.json: "business.processRunbookAbove" must be a number, got null — declared by emberdoor-business` |
+| `business.okrRange` | `object` | `emberdoor-business` | `scripts/okr-lint.mjs` | `config.json: "business.okrRange" must be an object, got null — declared by emberdoor-business` |
+| `business.okrOrphans` | `string` | `emberdoor-business` | `scripts/okr-lint.mjs` | `config.json: "business.okrOrphans" must be a string, got null — declared by emberdoor-business` |
+| `business.okrDepth` | `number` | `emberdoor-business` | `scripts/okr-lint.mjs` | `config.json: "business.okrDepth" must be a number, got null — declared by emberdoor-business` |
+| `business.deliberationMinViews` | `number` | `emberdoor-business` | `scripts/deliberation-lint.mjs` | `config.json: "business.deliberationMinViews" must be a number, got null — declared by emberdoor-business` |
+| `business.deliberationRoles` | `object` | `emberdoor-business` | `scripts/deliberation-lint.mjs` | `config.json: "business.deliberationRoles" must be an object, got null — declared by emberdoor-business` |
+| `business.critiqueOptionalWhenReversible` | `boolean` | `emberdoor-business` | `scripts/deliberation-lint.mjs` | `config.json: "business.critiqueOptionalWhenReversible" must be true or false, got null — declared by emberdoor-business` |
+| `business.killCriterionGrades` | `array` | `emberdoor-business` | `scripts/assumption-lint.mjs` | `config.json: "business.killCriterionGrades" must be an array, got null — declared by emberdoor-business` |
+| `business.commsVariants` | `array` | `emberdoor-business` | `scripts/comms-check.mjs` | `config.json: "business.commsVariants" must be an array, got null — declared by emberdoor-business` |
+| `business.scenariosMax` | `number` | `emberdoor-business` | `registers/scenarios.json` | `config.json: "business.scenariosMax" must be a number, got null — declared by emberdoor-business` |
+| `business.portfolioHours` | `number` | `emberdoor-business` | `registers/portfolio.json` | `config.json: "business.portfolioHours" must be a number, got null — declared by emberdoor-business` |
+| `business.healthMaxExportAgeDays` | `number` | `emberdoor-business` | `registers/programme-checks.json` | `config.json: "business.healthMaxExportAgeDays" must be a number, got null — declared by emberdoor-business` |
 | `inventory.readingBudget` | `number` | `emberdoor-core` | `lib/inventory/cli.mjs` | `config.json: "inventory.readingBudget" must be a number, got null — declared by emberdoor-core` |
 | `inventory.history` | `boolean` | `emberdoor-core` | `lib/inventory/cli.mjs` | `config.json: "inventory.history" must be true or false, got null — declared by emberdoor-core` |
 | `inventory.historyCommits` | `number` | `emberdoor-core` | `lib/inventory/cli.mjs` | `config.json: "inventory.historyCommits" must be a number, got null — declared by emberdoor-core` |
@@ -170,6 +181,7 @@ un'impostazione sconosciuta, e lo è anche una chiave dichiarata il cui plugin �
 | `graph.queryDepth` | `number` | `emberdoor-graph` | `lib/cli.mjs` | `config.json: "graph.queryDepth" must be a number, got null — declared by emberdoor-graph` |
 | `growth.claimGuard` | `boolean` | `emberdoor-growth` | `hooks/guard-claims.mjs` | `config.json: "growth.claimGuard" must be true or false, got null — declared by emberdoor-growth` |
 | `infra.backups` | `object` | `emberdoor-infra` | `registers/backups.json` | `config.json: "infra.backups" must be an object, got null — declared by emberdoor-infra` |
+| `legal.noticeWindowDays` | `number` | `emberdoor-legal` | `registers/contracts.json` | `config.json: "legal.noticeWindowDays" must be a number, got null — declared by emberdoor-legal` |
 | `marketing.socialChannels` | `array` | `emberdoor-marketing` |  | `config.json: "marketing.socialChannels" must be an array, got null — declared by emberdoor-marketing` |
 | `marketing.limitMaxAgeDays` | `number` | `emberdoor-marketing` | `lib/publication.mjs` | `config.json: "marketing.limitMaxAgeDays" must be a number, got null — declared by emberdoor-marketing` |
 | `marketing.disclosureWording` | `array` | `emberdoor-marketing` | `lib/publication.mjs` | `config.json: "marketing.disclosureWording" must be an array, got null — declared by emberdoor-marketing` |
@@ -196,8 +208,12 @@ un'impostazione sconosciuta, e lo è anche una chiave dichiarata il cui plugin �
 | `marketing.allowedDestinations` | `array` | `emberdoor-marketing` | `scripts/check-paid-search.mjs` | `config.json: "marketing.allowedDestinations" must be an array, got null — declared by emberdoor-marketing` |
 | `people.maxPeople` | `number` | `emberdoor-people` | `registers/skill-holders.json` | `config.json: "people.maxPeople" must be a number, got null — declared by emberdoor-people` |
 | `people.hoursPerWeek` | `number` | `emberdoor-people` | `registers/skill-needs.json` | `config.json: "people.hoursPerWeek" must be a number, got null — declared by emberdoor-people` |
+| `people.accessInactiveDays` | `number` | `emberdoor-people` | `scripts/access-review.mjs` | `config.json: "people.accessInactiveDays" must be a number, got null — declared by emberdoor-people` |
+| `people.accessReviewDays` | `number` | `emberdoor-people` | `scripts/access-review.mjs` | `config.json: "people.accessReviewDays" must be a number, got null — declared by emberdoor-people` |
+| `procurement.categories` | `array` | `emberdoor-procurement` | `scripts/vendor-score.mjs` | `config.json: "procurement.categories" must be an array, got null — declared by emberdoor-procurement` |
 | `research.survey` | `object` | `emberdoor-research` | `scripts/report-survey.mjs` | `config.json: "research.survey" must be an object, got null — declared by emberdoor-research` |
 | `research.documents` | `object` | `emberdoor-research` | `skills/docs-site/scripts/doc-normalise.mjs` | `config.json: "research.documents" must be an object, got null — declared by emberdoor-research` |
+| `research.insights` | `object` | `emberdoor-research` | `scripts/insight-lint.mjs` | `config.json: "research.insights" must be an object, got null — declared by emberdoor-research` |
 | `risk.exerciseIntervalDays` | `number` | `emberdoor-risk` | `registers/critical-activities.json` | `config.json: "risk.exerciseIntervalDays" must be a number, got null — declared by emberdoor-risk` |
 | `sales.promotions` | `object` | `emberdoor-sales` | `scripts/check-price-floor.mjs` | `config.json: "sales.promotions" must be an object, got null — declared by emberdoor-sales` |
 | `sales.catalogue` | `object` | `emberdoor-sales` | `scripts/check-catalogue.mjs` | `config.json: "sales.catalogue" must be an object, got null — declared by emberdoor-sales` |
@@ -209,6 +225,7 @@ un'impostazione sconosciuta, e lo è anche una chiave dichiarata il cui plugin �
 | `security.incidents` | `object` | `emberdoor-security` | `scripts/check-incident.mjs` | `config.json: "security.incidents" must be an object, got null — declared by emberdoor-security` |
 | `support.experience` | `object` | `emberdoor-support` | `scripts/experience-metrics.mjs` | `config.json: "support.experience" must be an object, got null — declared by emberdoor-support` |
 | `support.assistant` | `object` | `emberdoor-support` | `scripts/check-assistant.mjs` | `config.json: "support.assistant" must be an object, got null — declared by emberdoor-support` |
+| `sustainability.factorsFile` | `string` | `emberdoor-sustainability` | `scripts/emissions-inventory.mjs` | `config.json: "sustainability.factorsFile" must be a string, got null — declared by emberdoor-sustainability` |
 <!-- /gen:pluginKeys -->
 
 ## Percorsi protetti predefiniti
