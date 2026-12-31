@@ -106,8 +106,12 @@ export function selfCheck(items) {
  */
 export const runKey = (r) => `${r.item?.id ?? r.id}|${r.arm}|${r.replicate}`;
 
-export async function runEval(runs, runner, { done = new Set(), onResult = () => {} } = {}) {
+export async function runEval(runs, runner, { done = new Set(), onResult = () => {}, comparisonDir = null, armHashes = {} } = {}) {
   const results = [];
+  // Pinned once, before the first run: each record says which arm setup and which harness made it.
+  const harness = harnessHash();
+  const hashes = { ...armHashes };
+  for (const { arm } of runs) hashes[arm] ??= armSetup(arm, { comparisonDir }).hash;
   for (const run of runs) {
     if (done.has(runKey(run))) continue;
     const started = Date.now();
@@ -118,7 +122,7 @@ export async function runEval(runs, runner, { done = new Set(), onResult = () =>
         : typeof s.finalMessage !== 'string' ? 'no final message (crash, timeout or turn limit)' : null;
     const graded = gradeRun(run.item, s);
     results.push({
-      id: run.item.id, arm: run.arm, replicate: run.replicate, category: run.item.category, split: run.item.split,
+      id: run.item.id, armSpecHash: hashes[run.arm], harnessHash: harness, arm: run.arm, replicate: run.replicate, category: run.item.category, split: run.item.split,
       void: Boolean(voidReason), voidReason, checks: graded.checks, primary: graded.primary, changed: graded.changed,
       evidence: graded.evidence, tests: graded.tests, usage: s.usage ?? null, turns: s.turns ?? null,
       cliReportedCostUsd: s.cliReportedCostUsd ?? null, wallMs: Date.now() - started,
@@ -321,7 +325,8 @@ async function main(argv) {
   save([], false);
   console.log(`Writing ${out} after every run (${plan.length - kept.length} to go).`);
   const results = await runEval(plan, claudeRunner({ model: a.model, comparisonDir: a.comparisonDir }), {
-    done: new Set(kept.map(runKey)),
+    done: new Set(kept.map(runKey)), comparisonDir: a.comparisonDir,
+    armHashes: Object.fromEntries(Object.entries(header.armSetup).map(([arm, setup]) => [arm, setup.hash])),
     onResult: (r, all) => { save(all, false); console.log(`[${kept.length + all.length}/${plan.length}] ${r.id} ${r.arm} #${r.replicate}: ${r.void ? `VOID (${r.voidReason})` : r.primary ? 'pass' : 'fail'}, ${(r.wallMs / 60000).toFixed(1)} min`); },
   });
   save(results, true);

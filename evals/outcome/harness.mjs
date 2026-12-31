@@ -211,14 +211,15 @@ export function harnessHash() {
  * the directories the runner copies, and argv is recorded with placeholders for the per-run temp
  * paths and the model, so two runs share an arm hash only if they share the arm's whole setup.
  */
-export function armSetup(arm, { comparisonDir = null } = {}) {
-  const spec = armSpec(arm, { comparisonDir, pluginRoot: '<plugins>' });
+export function armSetup(arm, { comparisonDir = null, specOf = armSpec } = {}) {
+  const spec = specOf(arm, { comparisonDir, pluginRoot: '<plugins>' });
   const plugins = [
     ...(spec.emberdoorInit ? EMBERDOOR_PLUGINS.map((p) => ({ name: p, sha256: treeHash(path.join(ROOT, 'plugins', p)) })) : []),
     ...(spec.needsComparison ? [{ name: 'superpowers', sha256: comparisonDir ? treeHash(comparisonDir) : null }] : []),
   ];
   const flags = claudeFlags(arm, { model: '<model>', comparisonDir: spec.needsComparison ? '<superpowers>' : null, pluginRoot: '<plugins>' });
-  const setup = { arm, plugins, emberdoorInit: spec.emberdoorInit, flags };
+  const pluginDirs = spec.pluginDirs.map((d) => (d === comparisonDir ? '<superpowers>' : path.basename(String(d))));
+  const setup = { arm, plugins, pluginDirs, emberdoorInit: spec.emberdoorInit, flags };
   return { ...setup, hash: sha256(JSON.stringify(setup)) };
 }
 

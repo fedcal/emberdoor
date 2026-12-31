@@ -295,6 +295,18 @@ describe('outcome harness: sessions and arms', () => {
     assert.match(harnessHash(), /^[0-9a-f]{64}$/);
   });
 
+  test('REQ-BENCH-E-018: every run record carries armSpecHash and harnessHash, and a changed arm spec changes the first', async () => {
+    const changed = armSetup('B1', { specOf: (arm, o) => ({ ...armSpec(arm, o), pluginDirs: armSpec(arm, o).pluginDirs.slice(1) }) });
+    assert.notEqual(changed.hash, armSetup('B1').hash);
+    const it = byId['ledger-split-remainder'];
+    const before = fixtureTree(it);
+    const results = await runEval(['B0', 'B1'].map((arm) => ({ item: it, arm, replicate: 0 })), async () => ({ init: null, before, after: before, commands: [] }));
+    assert.deepEqual(results.map((r) => r.armSpecHash), [armSetup('B0').hash, armSetup('B1').hash]);
+    assert.deepEqual(results.map((r) => r.harnessHash), [harnessHash(), harnessHash()]);
+    const plan = describePlan(loadDataset(), args([])).lines.join('\n');
+    assert.ok(plan.includes(`arm setup sha256 B0 ${armSetup('B0').hash.slice(0, 16)}, B1 ${armSetup('B1').hash.slice(0, 16)}`), plan);
+  });
+
   test('runEval skips finished runs and reports every result as it lands (checkpointing)', async () => {
     const it = byId['ledger-split-remainder'];
     const before = fixtureTree(it);
