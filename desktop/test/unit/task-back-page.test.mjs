@@ -63,7 +63,7 @@ describe('the window of going back', { skip: !ON.tasks }, () => {
 });
 
 /** [what, the answer of the computer, the texts that have to be there] */
-const WHY = ['not-merged', 'merge-not-known', 'merged', 'no-page', 'no-approval', 'running', 'by-record', 'local', 'other-platform', 'no-board', 'old-card', 'map-unread', 'no-map', 'shared', 'not-recorded', 'stands'];
+const WHY = ['not-merged', 'merge-not-known', 'merged', 'no-page', 'no-approval', 'running', 'by-record', 'local', 'state-unread', 'no-board', 'old-card', 'map-unread', 'no-map', 'shared', 'not-recorded', 'stands'];
 const view = (more) => ({ ...VIEW, step: 'stopped', can: [], cannot: [], ...more });
 const CASES = [
   ['paused', view({ can: [{ way: 'resume', from: 'Blocked', to: 'In Progress' }, { way: 'cancel', from: 'Blocked', to: 'Dropped' }] }), ['taskBack.resume.say', 'taskBack.or', 'taskBack.cancel.branch', 'taskBack.cancel.undo', 'taskBack.left.branch.say']],

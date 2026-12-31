@@ -1,7 +1,7 @@
 /** Going back, pausing, cancelling and opening again (screen E-29): what can be done at each step, and what is sent. Everything is invented. */
 import assert from 'node:assert/strict';
 import { describe, test } from 'node:test';
-import { changeFor, draftFor, isHalf, leftAfter, waysOf, whyNotReason } from '../../src/core/tasks/back.mjs';
+import { changeFor, draftFor, isHalf, leftAfter, referenceTo, waysOf, whyNotReason } from '../../src/core/tasks/back.mjs';
 import { LONGEST_TITLE } from '../../src/core/tasks/create.mjs';
 import { isGithubChange } from '../../src/core/tasks/github-write-paths.mjs';
 import { trackerOf } from '../../src/core/tasks/jira-task.mjs';
@@ -83,7 +83,7 @@ describe('what can be done at each step', () => {
     assert.equal(whyNot(waysAt(factsOf({ analysis, approvals: [{ ...YES, valid: false }] }))).analysis, 'no-approval');
   });
   test('when nobody knows where the task is, or a fact was not read, nothing is offered', () => {
-    for (const unread of ['approvals', 'delivery', 'mapped', 'analysis']) assert.deepEqual([waysAt(factsOf({ unread: [unread] })).can, waysAt(factsOf({ unread: [unread] })).unsure], [[], 'not-read'], unread);
+    for (const unread of ['approvals', 'delivery', 'mapped', 'analysis', 'run']) assert.deepEqual([waysAt(factsOf({ unread: [unread] })).can, waysAt(factsOf({ unread: [unread] })).unsure], [[], 'not-read'], unread);
     assert.deepEqual(waysAt(factsOf({ task: taskOf({ state: 'Odd' }) })), { can: [], cannot: [], unsure: 'not-known' });
   });
   test('while agents work on it, while a withdrawal waits, and when the record itself says that it stopped', () => {
@@ -125,7 +125,6 @@ describe('what is written on the platform', () => {
     assert.equal(stateOf({ maps: { state: 'unreadable' } }), 'map-unread');
     assert.equal(stateOf({ task: taskOf({ projectItem: null, state: 'open' }) }), 'no-board');
     assert.equal(stateOf({ task: taskOf({ projectItem: '17' }) }), 'old-card');
-    assert.equal(stateOf({ task: taskOf({ provider: 'jira' }) }), 'other-platform');
     assert.equal(stateOf({ task: taskOf({ provider: 'local' }) }), 'local');
   });
   test('a card without a column had none before', () => {
@@ -146,6 +145,9 @@ describe('the reason, what is left, and the new task', () => {
   });
   test('a comment that may have arrived is never sent again', () => {
     assert.deepEqual([leftAfter(['state', 'comment'], 'state', 'done'), leftAfter(['comment'], 'comment', 'unknown'), leftAfter(['state', 'comment'], 'state', 'unknown'), leftAfter(['comment'], 'comment', 'refused')], [['comment'], [], ['state', 'comment'], ['comment']]);
+  });
+  test('the sign that GitHub makes a link of is only for a task of GitHub', () => {
+    assert.deepEqual([taskOf(), taskOf({ provider: 'jira', key: 'PRE-70' }), taskOf({ provider: 'local', key: 'LOCAL-t1' })].map(referenceTo), ['#1', 'PRE-70', 'LOCAL-t1']);
   });
   test('the new task says which one it follows, and the old one is not touched', () => {
     const old = taskOf();

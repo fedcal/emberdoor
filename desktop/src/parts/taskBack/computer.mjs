@@ -1,12 +1,14 @@
 /**
  * Pausing, going on, cancelling and opening again a cancelled task (screen E-29). What can be done is worked out from the facts
  * of the task, again at each press: the window only names a way and a reason. Each write goes through the one path (slice W1),
- * the state before the comment, so that a comment is never sent for a state that did not change.
+ * the state before the comment, so that a comment is never sent for a state that did not change. It is the same on GitHub and on Jira,
+ * where a state is reached only by a step that Jira offers now for that task.
  *
  * A write whose end nobody knows is in the panel `taskSync`, with every other one of the task.
  */
 import { randomUUID } from 'node:crypto';
 import { isDeepStrictEqual } from 'node:util';
+import { createJiraProgram } from '../../computer/tasks/jira-program.mjs';
 import { createMainBranchFile } from '../../computer/tasks/main-branch-file.mjs';
 import { CommandError } from '../../core/command-error.mjs';
 import { limited } from '../../core/limit.mjs';
@@ -17,6 +19,7 @@ import { TRACKER_NAME } from '../../core/tasks/rules.mjs';
 import { mapsOf } from '../../core/tasks/state-map.mjs';
 import { stepOf } from '../../core/tasks/step-of.mjs';
 import { visibleText } from '../../core/tasks/suspect-text.mjs';
+import { stepChange } from '../../core/tasks/take.mjs';
 import { allKept } from '../../core/tasks/task.mjs';
 
 /** Preparing asks the platform, and it counts for the person. */
@@ -54,6 +57,24 @@ const viewOf = ({ facts, step, unsure, half, can, cannot }) => ({
   can: can.map(({ way, from, to }) => ({ way, ...(writesState(way) ? { from: from === null ? '' : plain(from), to: plain(to) } : {}) })),
 });
 
+const refused = (reason, detail = null) => ({ refused: { state: 'refused', reason, detail } });
+
+/**
+ * The ways with the change that the chosen one sends: `{ can }`, or `{ refused }`. Only Jira is asked something: which step leads
+ * there now. No other one is tried.
+ */
+async function withStep(jira, { task, can }, way) {
+  const one = can.find((found) => found.way === way);
+  if (task.source.provider !== 'jira' || !one || !writesState(way)) return { can };
+  const answer = await jira.transitions(task.id);
+  if (answer.state === 'not-read') return refused(answer.reason, answer.detail);
+  const { now, offered } = answer.value;
+  if (now === one.to) return refused('already-so');
+  if (now !== one.from) return refused('changed', 'changed-by-another');
+  const { state, changes } = stepChange(task, one.to, offered);
+  return state ? refused('not-allowed', state) : { can: [{ ...one, change: changes[0] }] };
+}
+
 /** The changes of one press, in the order in which they are sent, and the line that tells them. */
 function planOf({ task, can, half }, way, reason) {
   if (way === 'rest') {
@@ -68,10 +89,10 @@ function planOf({ task, can, half }, way, reason) {
 }
 
 /** Whether what was shown is still what this press would do. The facts may have changed while it was on the page. */
-function isStillSo({ task, can, half }, { way, state, line, made }) {
+function isStillSo({ task, can, half }, { way, state, line, one }) {
   if (task.fields.state.read !== state) return false;
   if (way === 'rest') return half?.id === line.id;
-  return isDeepStrictEqual(can.find((one) => one.way === way)?.change, made[0].change);
+  return isDeepStrictEqual(can.find((found) => found.way === way), one);
 }
 
 /** What each change would send, in order: `{ made }`, or why one of them cannot be prepared. */
@@ -114,9 +135,9 @@ async function sendAll({ tasks, tell }, { id, line, made }) {
   } finally { tell('task'); tell('tasks'); }
 }
 
-function createGoing(given, mainBranchFile) {
+function createGoing(given, { mainBranchFile, jira }) {
   const { tasks, tell } = given;
-  /** What was last shown: `{ folder, id, way, state, line, made }`. */
+  /** What was last shown: `{ folder, id, way, one, state, line, made }`: `one` is the way as it was found. */
   let shown = null;
   const now = (folder, id) => situation(given, mainBranchFile, folder, id);
 
@@ -126,10 +147,13 @@ function createGoing(given, mainBranchFile) {
     if (problem) return { state: 'reason', problem };
     const found = await now(folder, id);
     if (!found) return { state: 'gone' };
-    const { line, changes } = planOf(found, way, reason);
-    const { made, refused } = await preparedOf(tasks.writes, changes);
-    if (refused) return refused;
-    shown = { folder, id, way, state: found.task.fields.state.read, line, made };
+    const steps = await withStep(jira, found, way);
+    if (steps.refused) return steps.refused;
+    const { line, changes } = planOf({ ...found, ...steps }, way, reason);
+    const ready = await preparedOf(tasks.writes, changes);
+    if (ready.refused) return ready.refused;
+    const { made } = ready;
+    shown = { folder, id, way, one: found.can.find((each) => each.way === way), state: found.task.fields.state.read, line, made };
     return { state: 'ready', way, rows: rowsOf(made), account: plain(made[0].preview.account) };
   }
 
@@ -158,9 +182,9 @@ function createGoing(given, mainBranchFile) {
   };
 }
 
-export function commands(given, { mainBranchFile = createMainBranchFile(given) } = {}) {
+export function commands(given, { mainBranchFile = createMainBranchFile(given), jira = createJiraProgram(given) } = {}) {
   const { project } = given;
-  const going = createGoing(given, mainBranchFile);
+  const going = createGoing(given, { mainBranchFile, jira });
   const about = (act) => async (request) => { const folder = project.seen(request); if (typeof request.id !== 'string') throw new CommandError('unexpected'); return act(folder, request); };
   const changing = project.changing ?? ((act) => act);
   return {

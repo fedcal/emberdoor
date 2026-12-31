@@ -1,6 +1,6 @@
 /** Stopping, going back and opening again (screen E-29): the ways there are now, what each one does, and the review of what is written. */
 import { useEffect } from 'react';
-import { draftFor, NEEDS_REASON, writesState } from '../../core/tasks/back.mjs';
+import { draftFor, NEEDS_REASON, referenceTo, writesState } from '../../core/tasks/back.mjs';
 import { hasPage, PLATFORMS } from '../../core/tasks/page.mjs';
 import { visibleText } from '../../core/tasks/suspect-text.mjs';
 import { Button, Choice, Disclosure, Facts, Field, List, Message, Row, Section, Stack, Words } from '../../ui/kit.jsx';
@@ -48,7 +48,7 @@ function NewTask({ way, task, page }) {
     if (!session.checkBackReason()) return;
     const title = task.fields.title.read ?? task.key;
     const says = `taskBack.${way === 'revert' ? 'takes-out' : 'follows'}`;
-    const words = { title: way === 'revert' ? t('taskBack.takes-out.title', { title }) : title, follows: t(platformOf(task) ? says : `${says}.here`, { key: task.key }) };
+    const words = { title: way === 'revert' ? t('taskBack.takes-out.title', { title }) : title, follows: t(says, { key: referenceTo(task) }) };
     session.beginTask();
     for (const [name, text] of Object.entries(draftFor(words, page.reason))) session.typeCreate(name, text);
     go();

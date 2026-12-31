@@ -25,7 +25,7 @@ function assigneeChange(task, me) {
 }
 
 /** On Jira a state is reached by a step that it offers now for this task. No other one is tried: `not-offered`, or `needs-fields` when it wants something more. */
-function stepChange(task, to, offered) {
+export function stepChange(task, to, offered) {
   const from = task.fields.state.read;
   if (from === to) return { changes: [] };
   const there = offered.filter((one) => one.to === to);

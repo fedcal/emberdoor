@@ -17,8 +17,8 @@ export const writesState = (way) => Object.hasOwn(TO_STEP, way);
 /** Why is written always for these: in a month nobody remembers. */
 export const NEEDS_REASON = Object.freeze(['pause', 'cancel']);
 
-/** What a step allows is only sure when these were read: one of them may say that the task is further on. */
-const NEEDED = Object.freeze(['mapped', 'approvals', 'delivery', 'analysis']);
+/** What a step allows is only sure when these were read: one of them may say that the task is further on, or that agents work on it. */
+const NEEDED = Object.freeze(['mapped', 'approvals', 'delivery', 'analysis', 'run']);
 const isAfterMerge = (step) => LINE.indexOf(step) >= LINE.indexOf('merged');
 /** What the delivery record says of a task that is not merged: the framework stops and cancels only before the merge. A release has only merged work. */
 const NOT_MERGED = Object.freeze(['planned', 'in_analysis', 'analysis_ready', 'assigned', 'in_development', 'in_verification', 'dev_queued', 'in_functional_test', 'mergeable', 'blocked', 'cancelled']);
@@ -81,9 +81,10 @@ export function waysOf(facts, step) {
 const isIssueState = (state) => state === 'open' || /^closed(?::|$)/.test(state);
 
 /** Why no state can be written for this task at all, or null. */
-function whyNoState({ source: { provider, projectItem } }, maps) {
+function whyNoState({ source: { provider, projectItem }, fields: { state } }, maps) {
   if (provider === 'local') return 'local';
-  if (provider !== 'github') return 'other-platform';
+  // Jira has a state for every task: one that is not here was not read.
+  if (provider === 'jira') return state.read === null ? 'state-unread' : maps.state === 'known' ? null : 'map-unread';
   // An issue on no board is open or closed: neither says that it waits.
   if (!projectItem) return 'no-board';
   if (/^\d+$/.test(projectItem)) return 'old-card';
@@ -104,16 +105,20 @@ function targetOf(way, { maps, from, at }) {
   return isOwn ? { to } : { state: 'shared' };
 }
 
-/** `{ state: 'ready', from, to, change }` of interface 2.2, or `{ state }` with the reason why there is none. */
+/**
+ * `{ state: 'ready', from, to, change }` of interface 2.2, or `{ state }` with the reason why there is none. On Jira there is no
+ * `change` yet: the step that leads to `to` is asked for when the person chose the way (`stepChange` of take.mjs).
+ */
 export function changeFor(way, { task, maps, from = null, at = null }) {
   const why = whyNoState(task, maps);
   if (why) return { state: why };
   const { to, state } = targetOf(way, { maps, from, at });
   if (state) return { state };
   const read = task.fields.state.read;
-  const now = read === null || isIssueState(read) ? null : read;
+  const { provider, place, projectItem } = task.source;
+  const now = provider === 'github' && (read === null || isIssueState(read)) ? null : read;
   if (now === to) return { state: 'shared' };
-  const { place, projectItem } = task.source;
+  if (provider === 'jira') return { state: 'ready', from: now, to };
   return { state: 'ready', from: now, to, change: { kind: 'state', place, target: task.id, with: { item: projectItem, from: now, to } } };
 }
 export const commentWith = ({ id, source: { place } }, text) => ({ kind: 'comment', place, target: id, with: { text } });
@@ -144,5 +149,7 @@ export const isHalf = (line, state) => Boolean(line?.left.includes('comment')) &
 /** A comment that may have arrived is not sent again: nobody could tell two of them apart. */
 export const leftAfter = (left, kind, outcome) => (outcome === 'done' || (outcome === 'unknown' && kind === 'comment') ? left.filter((one) => one !== kind) : left);
 
-/** What the page of a new task begins with. `follows` says which task it comes after: a number that GitHub makes a link of. */
+/** How a text names a task: on GitHub with the sign that makes a link of its number. */
+export const referenceTo = ({ key, source: { provider } }) => (provider === 'github' ? `#${key}` : key);
+/** What the page of a new task begins with. `follows` says which task it comes after. */
 export const draftFor = ({ title, follows }, reason) => ({ title: [...title].slice(0, LONGEST_TITLE).join(''), text: `${follows}\n\n${reason.trim()}`, first: '', second: '' });
