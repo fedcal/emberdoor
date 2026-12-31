@@ -10,6 +10,7 @@
 import { directory } from './departments.mjs';
 import { listEngagements } from './engagement.mjs';
 import { agentsHere } from './engagement-intake.mjs';
+import { RULES_FILE } from './engagement-rules.mjs';
 import { engagementState } from './engagement-state.mjs';
 import { agentSlug } from './register-values.mjs';
 import { today } from './registers.mjs';
@@ -45,7 +46,10 @@ export function sweep(root, { rules, now = new Date() }) {
       ...pending.map((x) => `${x.file}: the signal ${x.id} has no disposition`),
       ...reviewsDue(items, today(now)).map((d) => `${d.id} is to be looked at since ${d.reviewOn}: ${d.expectedResult ?? d.title}`),
     ],
-    notes: open.filter((h) => !late.includes(h)).map((h) => `${h.file} waits for ${h.to.join(', ')}, ${h.days} days`),
+    notes: [
+      ...open.filter((h) => !late.includes(h)).map((h) => `${h.file} waits for ${h.to.join(', ')}, ${h.days} days`),
+      ...(open.length && !rules.overrides.some((o) => o.key === 'overdueDays') ? [`the limit of ${limit} days is Emberdoor's own default: no requirement sets one. To change it, write "overdueDays" in .emberdoor/${RULES_FILE}`] : []),
+    ],
     counts: [
       ['hand-overs with an addressee that exists', all.length - lost.length, all.length],
       ['questions answered', asked.length - open.length, asked.length],

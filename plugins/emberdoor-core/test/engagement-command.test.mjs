@@ -198,11 +198,13 @@ test('the sweep names what was forgotten, counts with the number of cases, with 
   const signal = { schema: 'signal.v1', producedBy: 'spring-engineer.signals', id: 's1' };
   put(root, `${wave}spring-engineer.signals.json`, [signal]);
   put(root, '.emberdoor/engagement-rules.json', { overdueDays: 10 });
-  assert.doesNotMatch((await run(root, ['sweep'])).text, /waited/);
+  const own = (await run(root, ['sweep'])).text;
+  assert.doesNotMatch(own, /waited/);
+  assert.doesNotMatch(own, /Emberdoor's own default/, 'the project chose its own');
   put(root, '.emberdoor/engagement-rules.json', {});
   const late = await run(root, ['sweep']);
   assert.equal(late.code, 1);
-  for (const re of [/no-such-agent: there is no such/, /waited 9 days for emberdoor-legal \(limit 7\)/, /signal s1 has no disposition/, /questions answered: 0 of 1/, /addressee that exists: 1 of 2/]) assert.match(late.text, re);
+  for (const re of [/no-such-agent: there is no such/, /waited 9 days for emberdoor-legal \(limit 7\)/, /limit of 7 days is Emberdoor's own default: no requirement sets one\. To change it, write "overdueDays" in \.emberdoor\/engagement-rules\.json/, /signal s1 has no disposition/, /questions answered: 0 of 1/, /addressee that exists: 1 of 2/]) assert.match(late.text, re);
   assert.doesNotMatch(late.text, /%/);
   assert.match((await run(root, ['close', 'eng-0001', ...by, '--learned', 'x'])).text, /signal s1/);
   put(root, `${wave}privacy-engineer.json`, { schema: 'review.v1', producedBy: 'emberdoor-legal:privacy-engineer' });

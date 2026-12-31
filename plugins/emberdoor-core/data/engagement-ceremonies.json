@@ -84,7 +84,7 @@
       "default": 7,
       "atLeast": 1,
       "unit": "days",
-      "about": "after how many days an unanswered hand-over is overdue"
+      "about": "after how many days an unanswered hand-over is overdue; 7 is Emberdoor's own default, no requirement sets one"
     },
     "recurrence": {
       "atLeast": 2,

@@ -213,8 +213,8 @@ reserved acts are near. `audit` gives each measure as two numbers with the perce
 A project can add reserved acts of its own in `.emberdoor/boundaries.json`: `{ "acts": [...] }`, each with `id`,
 `act`, `profession`, `mayPrepare`, `mustNeverClaim` and `notice`. It cannot change or empty one of ours. Work on
 which a regulated department is listed closes only when it declares a reserved act. `{ "boundaryNotice": "off" }`
-in the rules below switches the notices off, and every closing then says so. If the project keeps an action ledger, the
-next engagement command that writes adds a row with class `setting`: when the change was seen, not who made it.
+in the rules below switches the notices off, and every closing then says so. The next engagement
+command that writes adds a row to `.emberdoor/engagements/switches.jsonl`: when the change was seen, not who made it.
 
 Each evidence index carries one fixed statement of its limits.
 `node "${CLAUDE_PLUGIN_ROOT}/scripts/industry-claims.mjs" <file>` tells whether it is there, letter for letter.
@@ -222,8 +222,9 @@ Each evidence index carries one fixed statement of its limits.
 How strict this is follows the scale of the project (`engagement.mjs rules`). To change a value, write it in
 `.emberdoor/engagement-rules.json`, for example `{ "intake": "require" }`. A key that nothing reads is an error.
 List the files where security matters and those of your interface in `securityPaths` and `interfacePaths`: with none,
-those two reviews read `could-not-measure`. An unanswered hand-over is overdue after 7 days (`overdueDays`):
-our choice, not a measure, so change it. In how many closed engagements a cause must appear before it is listed
+those two reviews read `could-not-measure`. An unanswered hand-over is overdue after 7 days. That number
+is Emberdoor's own default: no requirement sets one, and it is not a measure. To change it, write
+`{ "overdueDays": 14 }` in that file. In how many closed engagements a cause must appear before it is listed
 (`recurrence`) has no default: until you set it, `causes` ends with 2 and says so. `reviews.add` and `reviews.remove` change the ten lines, and `rules` prints what was removed.
 The sweep recognises a reply by who wrote after the question, from the time of the files, so a fresh clone can mislead it.
 

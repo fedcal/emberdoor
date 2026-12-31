@@ -218,9 +218,9 @@ atti riservati sono vicini. `audit` dà ogni misura come due numeri, con la perc
 Un progetto può aggiungere atti riservati propri in `.emberdoor/boundaries.json`: `{ "acts": [...] }`, ciascuno con
 `id`, `act`, `profession`, `mayPrepare`, `mustNeverClaim` e `notice`. Non può cambiare o svuotare uno dei nostri. Un
 lavoro con un reparto regolato si chiude solo se dichiara un atto riservato. `{ "boundaryNotice": "off" }` nelle
-regole qui sotto spegne gli avvisi, e da allora ogni chiusura lo dice. Se il progetto tiene il registro delle
-azioni, il primo comando sugli incarichi che scrive aggiunge una riga di classe `setting`: dice quando il cambiamento è
-stato visto, non chi l'ha fatto.
+regole qui sotto spegne gli avvisi, e da allora ogni chiusura lo dice. Il primo comando sugli incarichi che
+scrive aggiunge una riga a `.emberdoor/engagements/switches.jsonl`: dice quando il cambiamento è stato visto, non chi
+l'ha fatto.
 
 Ogni indice delle prove porta una dichiarazione fissa dei suoi limiti.
 `node "${CLAUDE_PLUGIN_ROOT}/scripts/industry-claims.mjs" <file>` dice se c'è, lettera per lettera.
@@ -228,8 +228,9 @@ Ogni indice delle prove porta una dichiarazione fissa dei suoi limiti.
 Il rigore dipende dalla scala del progetto (`engagement.mjs rules`). Per cambiare un valore, scrivilo in
 `.emberdoor/engagement-rules.json`, per esempio `{ "intake": "require" }`. Una chiave che nessuno legge è un errore.
 Elenca i file dove conta la sicurezza e quelli della tua interfaccia in `securityPaths` e `interfacePaths`: senza,
-quelle due revisioni dicono `could-not-measure`. Un passaggio senza risposta è in ritardo dopo 7 giorni
-(`overdueDays`): è una nostra scelta, non una misura, quindi cambiala. In quanti incarichi chiusi deve comparire una causa
+quelle due revisioni dicono `could-not-measure`. Un passaggio senza risposta è in ritardo dopo 7 giorni.
+Questo numero è il valore predefinito di Emberdoor: nessun requisito lo fissa, e non è una misura. Per cambiarlo, scrivi
+`{ "overdueDays": 14 }` in quel file. In quanti incarichi chiusi deve comparire una causa
 per essere elencata (`recurrence`) non ha un valore predefinito: finché non lo scrivi, `causes` finisce con 2 e lo dice.
 `reviews.add` e `reviews.remove` cambiano le dieci righe, e `rules` stampa che
 cosa è stato tolto. Il controllo riconosce una risposta da chi ha scritto dopo la domanda, dall'ora dei file: un clone appena fatto può ingannarlo.

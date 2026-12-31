@@ -1,4 +1,4 @@
-/** What an engagement teaches, what is copied at its end, and the switch that the action ledger records (ROADMAP M112, M114). */
+/** What an engagement teaches, what is copied at its end, and the record of the switch (ROADMAP M112, M114). */
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
 import crypto from 'node:crypto';
@@ -14,6 +14,7 @@ after(cleanUp);
 const PERSON = 'Ada Neri';
 const RULES = '.emberdoor/engagement-rules.json';
 const LEDGER = '.emberdoor/audit/actions.jsonl';
+const SWITCHES = '.emberdoor/engagements/switches.jsonl';
 const T0 = Date.now() - 10 * 86_400_000;
 const by = ['--by', PERSON];
 const git = (root, ...a) => execFileSync('git', ['-c', 'user.name=T', '-c', 'user.email=t@example.com', '-c', 'commit.gpgsign=false', '-c', 'core.hooksPath=/dev/null', ...a], { cwd: root, stdio: 'pipe' });
@@ -129,21 +130,25 @@ test('copyArtifacts keeps the files themselves, as they were; without it only th
   }
 });
 
-test('the notice switched off is one row of the action ledger, and one more when it is on again', async () => {
+test('the notice switched off is one row of the record of the engagements, and one more when it is on again; the action ledger is not touched', async () => {
   const root = await accepted({ rules: { boundaryNotice: 'off' }, ledger: action() });
-  const rows = () => fs.readFileSync(path.join(root, LEDGER), 'utf8').trim().split('\n').map((l) => JSON.parse(l)).filter((r) => r.class === 'setting');
-  assert.deepEqual(rows().map((r) => [r.action, r.target, r.outcome, r.authorisedBy]), [['boundaryNotice: off', RULES, 'ok', null]]);
-  assert.deepEqual(Object.keys(rows()[0]), ['ts', 'agent', 'agentId', 'sessionId', 'class', 'tool', 'action', 'target', 'permissionMode', 'outcome', 'authorisedBy']);
+  const rows = () => fs.readFileSync(path.join(root, SWITCHES), 'utf8').trim().split('\n').map((l) => JSON.parse(l));
+  assert.deepEqual(rows().map(({ seen, ...r }) => [Number.isNaN(Date.parse(seen)), r]), [[false, { rule: 'boundaryNotice', value: 'off', from: RULES }]]);
   await run(root, ['hold', 'eng-0001', '--reason', 'wait']);
   assert.equal(rows().length, 1, 'the same state is not written twice');
   put(root, RULES, {});
   await run(root, ['resume', 'eng-0001']);
-  assert.deepEqual(rows().map((r) => r.action), ['boundaryNotice: off', 'boundaryNotice: on']);
+  assert.deepEqual(rows().map((r) => r.value), ['off', 'on']);
+  assert.equal(fs.readFileSync(path.join(root, LEDGER), 'utf8'), action(), 'only hooks write there');
+  assert.match((await run(root, ['status', 'eng-0001'])).text, /eng-0001/, 'the record is not read as an engagement');
 });
 
-test('a project that keeps no ledger gets none: a new empty one would say that nothing irreversible was done', async () => {
+test('a switch never touched leaves no record, a project with no ledger gets none, and a record that cannot be read is said', async () => {
+  assert.ok(!fs.existsSync(path.join(await accepted(), SWITCHES)));
   const root = await accepted({ rules: { boundaryNotice: 'off' }, ledger: null });
+  assert.ok(fs.existsSync(path.join(root, SWITCHES)));
   assert.ok(!fs.existsSync(path.join(root, LEDGER)));
+  put(root, SWITCHES, 'broken\n');
   const said = await run(root, ['hold', 'eng-0001', '--reason', 'wait']);
-  assert.match(said.text, /boundaryNotice is off, and this project keeps no action ledger/);
+  assert.match(said.text, /boundaryNotice is off, and switches\.jsonl could not be written \(a line is not JSON\)/);
 });
