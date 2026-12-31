@@ -89,8 +89,10 @@ function refusal(status, provider) {
 /** When the limit is used up: the message, or null. */
 function limitReached(response, provider) {
   if (![403, 429].includes(response.status) || response.headers.get('x-ratelimit-remaining') !== '0') return null;
-  const reset = Number(response.headers.get('x-ratelimit-reset'));
-  const until = Number.isSafeInteger(reset) && reset > 0 && reset < 1e11 ? utcSeconds(reset * 1000) : null;
+  // Seconds on some platforms, a time in UTC on others.
+  const said = response.headers.get('x-ratelimit-reset');
+  const reset = /^\d{4}-\d{2}-\d{2}T[\d:.]+Z$/.test(said ?? '') ? Date.parse(said) / 1000 : Number(said);
+  const until = reset > 0 && reset < 1e11 ? utcSeconds(reset * 1000) : null;
   return say('rate-limit', { platform: provider, until });
 }
 

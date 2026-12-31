@@ -25,7 +25,7 @@
  *                                     whether no change of that file reaches the default branch without the yes of one of
  *                                     `reviewers`, and whether anybody can go around it (null: not said). lib/review.mjs
  *   runRef(env)                    -> `run/<id>` of the CI run this is, or null
- * No part of `facts` is shipped yet, so `reconcile` can write nothing on a real project.
+ * Of `facts` only a tracker is shipped, so `reconcile` can write nothing on a real project. test/conformance.test.mjs asks every tracker the same.
  * `reader` gives what the platform shows now, for `read`: openReader(). It can only read.
  */
 import { createClient } from '../http.mjs';
@@ -35,13 +35,14 @@ import * as github from './github.mjs';
 import * as githubReader from './github-reader.mjs';
 import * as githubPipeline from './github-pipeline.mjs';
 import { createVersions } from './github-versions.mjs';
+import * as jiraTracker from './jira-tracker.mjs';
 import * as githubWorkflows from './github-workflows.mjs';
 import { createGhSend } from './github-cli.mjs';
 import { joinParts } from '../platform-parts.mjs';
 
 export const ADAPTERS = Object.freeze({
   forge: Object.freeze({ github }),
-  facts: Object.freeze({ tracker: Object.freeze({}), forge: Object.freeze({}), ci: Object.freeze({}) }),
+  facts: Object.freeze({ tracker: Object.freeze({ jira: jiraTracker }), forge: Object.freeze({}), ci: Object.freeze({}) }),
   reader: Object.freeze({ github: Object.freeze({ ...github, ...githubReader, createSend: createGhSend, sendName: 'gh' }) }),
 });
 
@@ -57,7 +58,10 @@ const no = (status, code, values) => ({ adapter: null, status, reason: say(code,
 /** The adapter of one platform with its credential in hand. `writes` only for the part that puts the check on a commit. */
 function openOne({ module, connected, platform, missing, part = 'forge', credentials = connected.credentials, writes = false }, tenant, ctx) {
   if (!module) return no('unsupported', missing, { platform });
-  if (connected.site && new URL(connected.site).hostname !== module.PUBLIC_HOST) return no('unsupported', 'own-server-not-supported', { platform });
+  // A platform where each customer has an address of their own says itself which ones are its own.
+  if (module.baseFor && !connected.site) return no('could-not-measure', 'no-site-named', { part });
+  const baseUrl = module.baseFor ? module.baseFor(connected.site) : connected.site && new URL(connected.site).hostname !== module.PUBLIC_HOST ? null : module.BASE_URL;
+  if (!baseUrl) return no('unsupported', 'own-server-not-supported', { platform });
   const variable = credentials?.token;
   if (!variable) return no('could-not-measure', 'no-variable-named', { part });
   const unset = [variable, credentials.user].find((name) => name && !ctx.env[name]);
@@ -65,7 +69,7 @@ function openOne({ module, connected, platform, missing, part = 'forge', credent
   const token = ctx.env[variable];
   if (!module.isCredential(token)) return no('could-not-measure', 'variable-holds-something-else', { variable, platform });
   const headers = module.headers(token, credentials.user ? ctx.env[credentials.user] : null);
-  const options = { provider: platform, baseUrl: module.BASE_URL, headers, operations: loadOperations(), ...ctx.http?.client, readOnly: !writes };
+  const options = { provider: platform, baseUrl, headers, operations: loadOperations(), ...ctx.http?.client, readOnly: !writes };
   const client = createClient(options);
   const asked = { host: new URL(options.baseUrl).host, repository: tenant.forge?.repository, variable };
   return { adapter: module.create({ tenant, client }), client, asked };

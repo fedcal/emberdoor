@@ -362,6 +362,9 @@ async function withoutRemote(ctx, options, record, why) {
   return { tenant: tenant.tenant, subjects: found.map(([r, check]) => shown(r, check, tenant)), calls: opened.client.log() };
 }
 
+/** The tracker's own word for where the item is, when the delivery file maps it to nothing: it moves nothing, and a person has to see it. */
+const notMapped = (facts) => { const item = lastOf(facts?.items ?? []); return item?.state === 'unmapped' ? item.native ?? 'unmapped' : null; };
+
 function shown(r, check, tenant) {
   const last = r.steps.at(-1) ?? null;
   const decisions = decisionsIn(counting(r.steps), tenant);
@@ -370,7 +373,7 @@ function shown(r, check, tenant) {
   return {
     kind: r.kind, id: r.id, asked: r.asked ?? true, outcome, reason: r.reason ?? nobody ?? check.reason ?? null, state: last?.to ?? null, cause: last?.cause ?? null,
     ...(r.kind === 'release' ? { enforcement: weakestOf(decisions), cannotPromote: cannotPromote(last?.to, decisions) }
-      : { confirmed: r.confirmed ?? null, production: r.production ?? [], missing: r.missing ?? [], unproven: r.unproven ?? null }),
+      : { confirmed: r.confirmed ?? null, production: r.production ?? [], missing: r.missing ?? [], unproven: r.unproven ?? null, notMapped: notMapped(r.facts) }),
     added: r.added.map(({ seq, from, to, at, cause }) => ({ seq, from, to, at, cause })),
     newResults: r.results.length, unconfirmed: r.unconfirmed, canReconcile: r.canReconcile, unread: r.unread ?? null, problems: r.problems, waitsFor: last ? waitsFor(r.kind, last.to) : null, check: check.status,
   };

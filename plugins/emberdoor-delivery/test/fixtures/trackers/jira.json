@@ -1,0 +1,281 @@
+{
+ "_comment": "Answers of Jira Cloud, REST API v3, to three anonymous reads of a public project on 2026-12-31: one item, its changelog, and an item that does not exist. The site, the project, the key, the title, the people and their account ids were replaced, and pictures and descriptions left out; the form, the times and the states are the ones that were answered. `limited` is the example in https://developer.atlassian.com/cloud/jira/platform/rate-limiting/, read 2026-12-31.",
+ "item": {
+  "expand": "renderedFields,names,schema,operations,editmeta,changelog,versionedRepresentations",
+  "id": "10142",
+  "self": "https://example.atlassian.net/rest/api/3/issue/10142",
+  "key": "ORD-142",
+  "fields": {
+   "summary": "Total with tax",
+   "project": {
+    "self": "https://example.atlassian.net/rest/api/3/project/10000",
+    "id": "10000",
+    "key": "ORD",
+    "name": "Orders",
+    "projectTypeKey": "software",
+    "simplified": false
+   },
+   "components": [],
+   "assignee": {
+    "self": "https://example.atlassian.net/rest/api/3/user",
+    "accountId": "557058:00000000-0000-4000-8000-000000000001",
+    "displayName": "Person 1",
+    "active": true,
+    "timeZone": "Etc/UTC",
+    "accountType": "atlassian"
+   },
+   "created": "2024-08-18T03:05:37.392-0700",
+   "status": {
+    "self": "https://example.atlassian.net/rest/api/3/status/6",
+    "name": "Closed",
+    "id": "6",
+    "statusCategory": {
+     "self": "https://example.atlassian.net/rest/api/3/statuscategory/3",
+     "id": 3,
+     "key": "done",
+     "colorName": "green",
+     "name": "Done"
+    }
+   }
+  }
+ },
+ "changelog": {
+  "self": "https://example.atlassian.net/rest/api/3/issue/ORD-142/changelog?maxResults=100&startAt=0",
+  "maxResults": 100,
+  "startAt": 0,
+  "total": 7,
+  "isLast": true,
+  "values": [
+   {
+    "id": "279421",
+    "author": {
+     "self": "https://example.atlassian.net/rest/api/3/user",
+     "accountId": "557058:00000000-0000-4000-8000-000000000001",
+     "displayName": "Person 1",
+     "active": true,
+     "timeZone": "Etc/UTC",
+     "accountType": "atlassian"
+    },
+    "created": "2024-08-18T03:05:52.966-0700",
+    "items": [
+     {
+      "field": "assignee",
+      "fieldtype": "jira",
+      "fieldId": "assignee",
+      "from": null,
+      "fromString": null,
+      "to": "557058:00000000-0000-4000-8000-000000000001",
+      "toString": "Person 1",
+      "tmpFromAccountId": null,
+      "tmpToAccountId": "557058:00000000-0000-4000-8000-000000000001"
+     }
+    ]
+   },
+   {
+    "id": "279422",
+    "author": {
+     "self": "https://example.atlassian.net/rest/api/3/user",
+     "accountId": "557058:00000000-0000-4000-8000-000000000002",
+     "displayName": "Person 2",
+     "active": true,
+     "timeZone": "Etc/UTC",
+     "accountType": "app"
+    },
+    "created": "2024-08-18T03:13:29.618-0700",
+    "items": [
+     {
+      "field": "status",
+      "fieldtype": "jira",
+      "fieldId": "status",
+      "from": "1",
+      "fromString": "Open",
+      "to": "10002",
+      "toString": "Waiting for review"
+     }
+    ],
+    "historyMetadata": {}
+   },
+   {
+    "id": "279692",
+    "author": {
+     "self": "https://example.atlassian.net/rest/api/3/user",
+     "accountId": "557058:00000000-0000-4000-8000-000000000003",
+     "displayName": "Person 3",
+     "active": true,
+     "timeZone": "Etc/UTC",
+     "accountType": "atlassian"
+    },
+    "created": "2024-08-27T04:43:25.648-0700",
+    "items": [
+     {
+      "field": "Fix Version",
+      "fieldtype": "jira",
+      "fieldId": "fixVersions",
+      "from": null,
+      "fromString": null,
+      "to": "32340",
+      "toString": "6.6.1"
+     },
+     {
+      "field": "Fix Version",
+      "fieldtype": "jira",
+      "fieldId": "fixVersions",
+      "from": null,
+      "fromString": null,
+      "to": "32327",
+      "toString": "7.0"
+     },
+     {
+      "field": "status",
+      "fieldtype": "jira",
+      "fieldId": "status",
+      "from": "10002",
+      "fromString": "Waiting for review",
+      "to": "10002",
+      "toString": "Waiting for review"
+     }
+    ]
+   },
+   {
+    "id": "280553",
+    "author": {
+     "self": "https://example.atlassian.net/rest/api/3/user",
+     "accountId": "557058:00000000-0000-4000-8000-000000000003",
+     "displayName": "Person 3",
+     "active": true,
+     "timeZone": "Etc/UTC",
+     "accountType": "atlassian"
+    },
+    "created": "2024-09-16T14:23:30.310-0700",
+    "items": [
+     {
+      "field": "Fix Version",
+      "fieldtype": "jira",
+      "fieldId": "fixVersions",
+      "from": null,
+      "fromString": null,
+      "to": "32350",
+      "toString": "6.6.2"
+     },
+     {
+      "field": "Fix Version",
+      "fieldtype": "jira",
+      "fieldId": "fixVersions",
+      "from": "32340",
+      "fromString": "6.6.1",
+      "to": null,
+      "toString": null
+     }
+    ]
+   },
+   {
+    "id": "280952",
+    "author": {
+     "self": "https://example.atlassian.net/rest/api/3/user",
+     "accountId": "557058:00000000-0000-4000-8000-000000000004",
+     "displayName": "Person 4",
+     "active": true,
+     "timeZone": "Etc/UTC",
+     "accountType": "atlassian"
+    },
+    "created": "2024-09-19T09:59:28.552-0700",
+    "items": [
+     {
+      "field": "resolution",
+      "fieldtype": "jira",
+      "fieldId": "resolution",
+      "from": null,
+      "fromString": null,
+      "to": "1",
+      "toString": "Fixed"
+     },
+     {
+      "field": "status",
+      "fieldtype": "jira",
+      "fieldId": "status",
+      "from": "10002",
+      "fromString": "Waiting for review",
+      "to": "5",
+      "toString": "Resolved"
+     }
+    ]
+   },
+   {
+    "id": "282809",
+    "author": {
+     "self": "https://example.atlassian.net/rest/api/3/user",
+     "accountId": "557058:00000000-0000-4000-8000-000000000003",
+     "displayName": "Person 3",
+     "active": true,
+     "timeZone": "Etc/UTC",
+     "accountType": "atlassian"
+    },
+    "created": "2024-11-07T08:53:28.561-0800",
+    "items": [
+     {
+      "field": "Fix Version",
+      "fieldtype": "jira",
+      "fieldId": "fixVersions",
+      "from": null,
+      "fromString": null,
+      "to": "32358",
+      "toString": "7.0.0"
+     },
+     {
+      "field": "Fix Version",
+      "fieldtype": "jira",
+      "fieldId": "fixVersions",
+      "from": "32327",
+      "fromString": "7.0",
+      "to": null,
+      "toString": null
+     }
+    ]
+   },
+   {
+    "id": "282966",
+    "author": {
+     "self": "https://example.atlassian.net/rest/api/3/user",
+     "accountId": "557058:00000000-0000-4000-8000-000000000002",
+     "displayName": "Person 2",
+     "active": true,
+     "timeZone": "Etc/UTC",
+     "accountType": "app"
+    },
+    "created": "2024-11-07T10:03:59.288-0800",
+    "items": [
+     {
+      "field": "status",
+      "fieldtype": "jira",
+      "fieldId": "status",
+      "from": "5",
+      "fromString": "Resolved",
+      "to": "6",
+      "toString": "Closed"
+     }
+    ],
+    "historyMetadata": {}
+   }
+  ]
+ },
+ "notFound": {
+  "status": 404,
+  "json": {
+   "errorMessages": [
+    "Issue does not exist or you do not have permission to see it."
+   ],
+   "errors": {}
+  }
+ },
+ "limited": {
+  "status": 429,
+  "headers": {
+   "Retry-After": "1",
+   "X-RateLimit-Limit": "350",
+   "X-RateLimit-Remaining": "0",
+   "X-RateLimit-Reset": "2026-01-01T01:01:01Z",
+   "RateLimit-Reason": "jira-burst-based"
+  },
+  "json": {}
+ }
+}

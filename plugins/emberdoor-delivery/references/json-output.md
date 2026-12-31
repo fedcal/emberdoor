@@ -209,6 +209,7 @@ that has not ended and at the release that went live last. While the review rule
 | `missing[]` | `{ change, release }` | tasks only: the merged changes that `release` does not have, or is not proven to have, while no release delivers the task as it is now. `release` is the live one that misses the least, and the latest of those. Also for a task that was recorded as `delivered` before one more change was merged. It does not change the exit code by itself |
 | `confirmed` | `{ release, commit, meaning, replacedBy, by, at, reason }` or null | tasks only, as in `status`, with the time and the reason of the entry. It can be there for a task that an older release had delivered: the state stays, and the answer of today rests on these words |
 | `unproven` | object or null | tasks only: with the code `unread`, why the live `release`, built from `commit`, cannot be said to hold the changes. The fields are below |
+| `notMapped` | string or null | tasks only: the tracker's own word for the state of the item now, when `tracker.stateMap` maps it to nothing. The task does not move for it. Text from outside; the record does not hold it |
 | `outcome` | `ok`, `refused`, `could-not-measure` | |
 | `reason` | string or null | why it was not `ok` |
 | `cause` | `{ kind, ref }` or null | the fact behind the last step |

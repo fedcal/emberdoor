@@ -106,7 +106,11 @@ describe('a real platform is only read', () => {
   test('the only call that could write is asked by reconcile, which has no adapter for a real platform', async () => {
     assert.deepEqual(holding(/\.writeCheck\(/), ['lib/reconcile.mjs']);
     const { ADAPTERS } = await import('../lib/adapters/index.mjs');
-    assert.deepEqual(ADAPTERS.facts, { tracker: {}, forge: {}, ci: {} });
+    assert.deepEqual([ADAPTERS.facts.forge, ADAPTERS.facts.ci], [{}, {}]);
+    for (const [name, m] of Object.entries(ADAPTERS.facts.tracker)) {
+      assert.equal(m.READ_ONLY, true, name);
+      assert.deepEqual(Object.keys(m.create({ tenant: { tracker: { provider: name } }, client: null })).filter((k) => !k.startsWith('read')), [], name);
+    }
   });
 
   test('every client for a real platform can only read, whatever a caller passes', () => {

@@ -15,7 +15,8 @@
  * handed over any more, is a result that can no longer be read.
  *
  * task = { id, project, items[], branches[], changes[], candidates[], tests[], deployments[], observations[] }
- *   items        { state, assignee: account|null }         state is one of ITEM_STATES, or `unmapped`
+ *   items        { state, assignee: account|null, native? }   state is one of ITEM_STATES, or `unmapped`, which moves nothing. Then
+ *                `native` is the platform's own word for it: text from outside, shown to a person and never recorded
  *   changes      { heads: [{ commit, at }], bases: [{ tree, at }], merged: { commit, at }|null, closed: { at }|null }
  *                `merged.commit`: the commit whose difference from its first parent is the whole change. After a
  *                merge that puts several commits on the branch without one of its own, git compares only that one
@@ -92,7 +93,7 @@ const SHAPES = {
   environment: shape({ id: NAME, runs: listOf(environmentRun) }),
   task: shape({
     id: isItemKey, project: maybe(re(/^[A-Za-z0-9][A-Za-z0-9._/-]{0,199}$/)),
-    items: listOf(fact({ state: oneOf(...ITEM_STATES, 'unmapped'), assignee: maybe(account) })),
+    items: listOf(fact({ state: oneOf(...ITEM_STATES, 'unmapped'), assignee: maybe(account), native: maybe(re(/^[^\u0000-\u001f\u007f]{1,255}$/)) })),
     branches: listOf(fact({})),
     changes: listOf(fact({
       heads: listOf(shape({ commit: COMMIT, at: TIME })), bases: listOf(shape({ tree: COMMIT, at: TIME })),

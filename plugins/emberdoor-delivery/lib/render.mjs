@@ -216,6 +216,7 @@ export function renderReconcile(r) {
     out.push(`  ${s.kind} ${clean(s.id)}: ${s.state ? clean(stateWords(s.state, s.confirmed)) : (s.outcome === 'ok' ? 'nothing recorded' : 'no state to show')}  [${s.outcome}]`, ...behind(s));
     for (const a of s.added) out.push(`      ${a.from ?? '(start)'} -> ${a.to}  ${a.at}  ${a.cause.kind} ${clean(a.cause.ref)}`);
     if (s.reason) out.push(`      ${clean(s.reason, 400)}`);
+    if (s.notMapped) out.push(`      the tracker says "${clean(s.notMapped, 100)}", which tracker.stateMap of the delivery file maps to nothing: the task does not move for it`);
     if (s.unconfirmed.length) out.push(`      the platforms do not give again the recorded steps ${s.unconfirmed.join(', ')}`);
     if (s.canReconcile) out.push(askLine(s.canReconcile));
     const wrong = wrongLines(s);
