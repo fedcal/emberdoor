@@ -58,8 +58,7 @@ import {
 import { shellReadings } from '../lib/shell-comments.mjs';
 import { gateRuntimeBlock, tellOncePerSession } from '../lib/preflight.mjs';
 import { PWSH_TWINS, normalisePwsh, isPwshMentionOnly } from '../lib/shell-pwsh.mjs';
-import { writesSwitchboard } from '../lib/switchboard-write.mjs';
-import { namesWithoutProof } from '../lib/switchboard-reads.mjs';
+import { writesOwnConfig } from '../lib/config-write-rule.mjs';
 import { judgeShellWrites } from '../lib/shell-writes.mjs';
 import { ALWAYS_PROTECTED, isAlwaysAsked, isSwitchboardFile, secretReason, protectedReason } from '../lib/write-rules.mjs';
 import { secondFolderReason } from '../lib/state-folder-rules.mjs';
@@ -200,7 +199,7 @@ const RULES = [
     // The session's cwd seeds the walk: Claude Code keeps a `cd .emberdoor` across Bash calls.
     // What names these files and is not proven to only read them is refused too.
     whole: true,
-    test: (c) => shellReadings(c, { pwsh: tool === POWERSHELL }).some((r) => writesSwitchboard(r, sessionCwd)) || namesWithoutProof(command, { pwsh: tool === POWERSHELL, text: c, cwd: sessionCwd })
+    test: (c) => writesOwnConfig(command, { pwsh: tool === POWERSHELL, text: c, cwd: sessionCwd })
       || writeVerdicts.some((v) => v.held && isSwitchboardFile(v.held.name)),
     // Harmless commands are refused too, and stay so: test/fixtures/known-false-alarms.json (issue #272).
     why: 'This command writes Emberdoor\'s own configuration (.emberdoor/config.json, overrides.json or approvals.json, or the .emberdoor directory itself), or the gate cannot prove that it does not, so a harmless command can be refused too. Create or edit an ordinary file whose text names these files with the Write or Edit tool; for an issue, a pull request or a commit, put the text in such a file and pass --body-file, or -F to git commit. The configuration decides whether every gate is on, so a person changes it, in an editor or in a reviewed commit. .emberdoor/decisions.jsonl is refused in the same way: only a person\'s own command writes it. To read one of these files, use the Read tool, or a plain `cat` in a command of its own; the same holds for a folder whose name only ends in `.emberdoor`. To move or remove a copy such as `config.json.bak`, do it in a call of its own, without another program.',

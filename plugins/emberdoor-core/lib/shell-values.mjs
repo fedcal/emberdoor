@@ -177,6 +177,9 @@ export function shapesOf(word, values) {
   return left.length ? unknown : [...done];
 }
 
+/** Can the command give a value to a name that it does not spell out? */
+export const anyNameOpen = (values) => Boolean(openOf.get(values)?.has(ALL));
+
 /** Is every text `word` can be among those filledIn() gives? A caller that needs to rule something out asks this. */
 export function surelyKnown(word, values) {
   const open = openOf.get(values);

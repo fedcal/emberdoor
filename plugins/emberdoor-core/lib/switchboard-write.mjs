@@ -46,7 +46,9 @@ import path from 'node:path';
 import { SETTINGS_FILES, hardLinkedSettings } from './settings-link.mjs';
 import { foldName } from './fold-name.mjs';
 import { newPlaces, realPlace } from './real-place.mjs';
-import { PRODUCT_NAMES, STATE_DIRS, envNames } from './names.mjs';
+import { STATE_DIRS } from './names.mjs';
+import { settledNames } from './settled-names.mjs';
+import { clearsClaudeCodeForEmberdoorCli } from './switchboard-cli.mjs';
 import { workOf } from './shell-cuts.mjs';
 import { cutsUnknownValue, filledIn, leftByCuts, onlyByCuts, once, valuesOf } from './shell-values.mjs';
 
@@ -693,62 +695,22 @@ function opaqueWrite(seg, state) {
   return false;
 }
 
-// `emberdoor profile` and `emberdoor uninstall --apply` write the switchboard themselves. Since the
-// re-review of f674d17 (F1c) neither has a trust path: in an initialised project a profile never
-// loosens and uninstall refuses while a gate is on, whatever the flags, terminal or environment
-// (lib/profile-guard.mjs, bin/emberdoor.mjs). The CLI is the boundary. The denials below are
-// defence in depth only, and are known to miss a CLI reached through a symlink, a variable, a
-// glob or an escape; no test may rely on them.
-// `emberdoor.mjs profile`, and the argv-list spelling `'emberdoor.mjs', 'profile'` of a wrapper.
-// `migrate --apply` adds a person's own allow rules, so it is judged the same way.
-const emberdoorCli = (verbs) => new RegExp(String.raw`(?:${PRODUCT_NAMES.join('|')})(?:\.mjs)?["']?[\s,"'\]\[]+(?:${verbs})\b`, 'i');
-const EMBERDOOR_CLI = emberdoorCli('profile|uninstall');
-const MIGRATE = emberdoorCli('migrate');
-const CLEARS_CLAUDECODE = new RegExp([
-  String.raw`\bCLAUDECODE=(?:''|""|(?=[\s;&|)]|$))`, // CLAUDECODE= node …
-  String.raw`\bunset\b[^;&|\n]*\bCLAUDECODE\b`,
-  String.raw`\b(?:export\s+-n|typeset\s+\+x|declare\s+\+x|unexport|unsetenv)\b[^;&|\n]*\bCLAUDECODE\b`,
-  String.raw`\bset\s+-e[a-z]*\s+CLAUDECODE\b`, // fish: set -e CLAUDECODE
-  String.raw`(?:-u\s*|--unset[= ])CLAUDECODE\b`,
-  String.raw`\benv\b[^;&|\n]*\s(?:-i|--ignore-environment|-)(?=\s)`,
-  String.raw`Env:\\?CLAUDECODE\b`,
-  String.raw`\$env:CLAUDECODE\s*=`,
-  String.raw`delete\s+process\.env\.CLAUDECODE|environ\.pop\(\s*['"]CLAUDECODE`,
-].join('|'), 'i');
-
-// A caller-chosen profile, --force (no longer an option; a sign of the old bypass), or a
-// pseudo-terminal wrapper of the kind that once satisfied a TTY check.
-const LOOSENS_EMBERDOOR_CLI = new RegExp([
-  String.raw`\b(?:${envNames('PROFILES_DIR').join('|')})\b`,
-  String.raw`(?:^|\s)--force\b|\b(?:script|unbuffer|expect|socat|ptyexec|pexpect|winpty|conpty)\b|\bpty\.(?:spawn|fork|openpty)|node-pty`,
-].join('|'), 'i');
-
-/**
- * `git commit -m '…'`, the message in quotes with nothing for the shell to fill in. It starts its own command and no
- * quote comes before it, so the quotes read here are the ones the shell reads.
- */
-const COMMIT_MESSAGE = /^((?:[^"'`$\\#<(]*[;&|\n])?[ \t]*git[ \t]+commit)(?:[ \t]+(?:-[A-Za-z]+|"[^"$`\\]*"|'[^'$`\\]*'))+/;
-function clearsClaudeCodeForEmberdoorCli(text) {
-  const loosens = (t) => CLEARS_CLAUDECODE.test(t) || LOOSENS_EMBERDOOR_CLI.test(t);
-  if (EMBERDOOR_CLI.test(text) && loosens(text)) return true;
-  // `migrate` is an ordinary word of a commit message.
-  const run = text.replace(COMMIT_MESSAGE, '$1');
-  return MIGRATE.test(run) && loosens(run);
-}
-
 /**
  * @param {string} cmd   the command as the tool received it
  * @param {string} [cwd] the session's working directory (absolute), so a session that already
  *                       ran `cd .emberdoor` in an earlier call is judged from there
+ * @param {{ onSettled?: (name: string, values: string[]) => void }} [call]
+ *                       `onSettled`: a caller that gives it judges the text again with these values in
+ *                       place (lib/config-write-rule.mjs); without it a target with a variable is not trusted
  */
-export function writesSwitchboard(cmd, cwd = '', depth = 0, from = new Map()) {
+export function writesSwitchboard(cmd, cwd = '', depth = 0, from = new Map(), { onSettled = null } = {}) {
   const text = String(cmd);
   if (clearsClaudeCodeForEmberdoorCli(text)) return true;
   // Either reading of the quotes that finds a write is a write.
-  return quoteReadings(text).some((reading) => readingWritesSwitchboard(text, cwd, reading, { depth, from }));
+  return quoteReadings(text).some((reading) => readingWritesSwitchboard(text, cwd, reading, { depth, from, onSettled }));
 }
 
-function readingWritesSwitchboard(text, cwd, reading, { depth, from }) {
+function readingWritesSwitchboard(text, cwd, reading, { depth, from, onSettled }) {
   const start = cwd ? toPosix(cwd) : '';
   const { segments, dqSubst, meta } = tokenize(text, reading);
   const values = valuesOf(segments, meta, from);
@@ -773,10 +735,20 @@ function readingWritesSwitchboard(text, cwd, reading, { depth, from }) {
   // The commands in a double-quoted string are not parsed here: the rest of the name in one is enough.
   if (dqSubst && state.startsName && segments.some((ws) => ws.some((w) => w.includes('$')
     && w.split(/[\s;|&<>()\uffff"'`=]+/).map(withSubst).some((t) => restOfName(t) && finishesName(t))))) return true;
+  // With the variable's value in place, a target is judged like any other, also beside a command that names the files.
+  const settled = depth || !onSettled ? () => null : settledNames(text, { segments, meta }, values, onSettled);
+  const settledState = Object.create(filledState, { mentionsSwitchboard: { value: false } });
+  const typedIsProtected = (t, from) => {
+    const names = state.mentionsSwitchboard ? settled(t) : null;
+    if (!names) return isProtected(t, state, from);
+    // A value from the environment can end in the folder itself: what comes after it must be none of the files.
+    const after = names.filter((n) => n.includes(SUBST)).map((n) => n.slice(n.lastIndexOf(SUBST) + 1).replace(/^[^/]*\/?/, '')).filter(Boolean);
+    return [...names, ...after.map((rest) => `${STATE_DIRS[0]}/${rest}`)].some((n) => isProtected(n, settledState, from));
+  };
   // A target is judged once for each folder it is written from: nothing else in the answer changes from write to write.
   const judged = once((key) => {
     const [t, from] = JSON.parse(key);
-    if (isProtected(t, state, from) || (near && cutsUnknownValue(t, values))) return true;
+    if (typedIsProtected(t, from) || (near && cutsUnknownValue(t, values))) return true;
     const filled = filledIn(t, values);
     work.names += filled.length;
     if (work.names > MAX_NAMES) return true; // refused, not left to run out of time

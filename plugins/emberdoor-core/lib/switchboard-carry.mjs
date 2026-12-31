@@ -65,6 +65,10 @@ function body(words) {
 const defines = ({ words }) => words.length === 2 && words[1].text === '()';
 const variable = (ref) => /[A-Za-z_]\w*/.exec(ref.raw)?.[0] ?? '';
 
+/** `printf -v n '%03d' 4`: a variable gets a number and text that is spelled out. A number that is not typed can run a command. */
+const givesNumber = ([option, name, format, number, ...more]) => !more.length && [option, name, format, number].every((w) => w && !w.refs.length && !w.subs.length && !w.glob)
+  && option.text === '-v' && /^[A-Za-z_]\w*$/.test(name.text) && !DECIDES.test(name.text) && /^[\w./-]*%0?\d{0,2}d[\w./-]*$/.test(format.text) && /^\d{1,9}$/.test(number.text);
+
 function changesShell({ words }) {
   const rest = after(words);
   // zsh: `while true { … }`, `if [[ 1 ]] …`.
@@ -78,7 +82,7 @@ function changesShell({ words }) {
   if (first.text === 'for' && DECIDES.test(args[0]?.text ?? '')) return true;
   if (first.text === 'set') return !args.every((a) => a.plain && SET_OPTIONS.test(a.text));
   if (first.text === 'read') return args.some((a) => DECIDES.test(a.text));
-  if (first.text === 'printf' || first.text === 'print') return /^-v/.test(args[0]?.text ?? '');
+  if (first.text === 'printf' || first.text === 'print') return /^-v/.test(args[0]?.text ?? '') && !givesNumber(args);
   // `$RUN …` can be any of these; `$DIR/run.sh` is a program.
   return CHANGES_SHELL.has(first.text) || (!first.plain && !first.text.includes('/')) || (first.glob && !/^\[\[?$/.test(first.text));
 }

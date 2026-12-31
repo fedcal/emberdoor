@@ -40,6 +40,8 @@ lockstep: one release number, one tag `vX.Y.Z`.
   and names that begin with the server's own, such as `slack_read_channel`.
 - A database address with a placeholder as its whole password is no longer refused as a secret: `REDACTED`,
   `<your-password>`, `${DB_PASSWORD}`, `$DB_PASSWORD`. The refusal of a real one now shows an example that passes (#314).
+- A copy to a name with a variable in it, beside a command that reads Emberdoor's settings, is judged by the name it
+  gives: `v=1.2; cp a "dist-$v"` is no longer refused (#294).
 
 ## [0.3.9] — 2026-12-31
 
