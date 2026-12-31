@@ -136,7 +136,7 @@
         "instrument": "Consumer rights — Directive 2011/83/EU, consolidated version of 27 September 2026 (CELEX 02011L0083-20260927)",
         "url": "https://publications.europa.eu/resource/celex/02011L0083-20260927",
         "checkedOn": "2026-12-31",
-        "note": "Read by software for eu-crd-distance-contracts: Art. 6(1), 8(1), (2) and (7), 9(1) and 11a, and the opening words of Art. 16. The list of exceptions was not checked one by one. Art. 16 was read whole on 2026-12-31."
+        "note": "Read by software for eu-crd-distance-contracts: Art. 6(1), 8(1), (2) and (7), 9(1) and 11a, and Art. 16 with its list of exceptions."
       },
       {
         "instrument": "Withdrawal function — Directive (EU) 2023/2673 (CELEX 32023L2673)",
@@ -148,7 +148,7 @@
         "instrument": "Unfair commercial practices — Directive 2005/29/EC, consolidated version of 27 September 2026 (CELEX 02005L0029-20260927)",
         "url": "https://publications.europa.eu/resource/celex/02005L0029-20260927",
         "checkedOn": "2026-12-31",
-        "note": "Read by software for eu-ucpd-unfair-practices: Art. 5, 6(1), 6(2)(a) to (d), 7(1) to (4a), 8, 9 and the list of Annex I. The guidance of the Commission was not read."
+        "note": "Read by software for eu-ucpd-unfair-practices: Art. 5, 6(1), 6(2)(a) to (c), 7(1) to (4a), 8, 9 and the list of Annex I. The guidance of the Commission was not read."
       },
       {
         "instrument": "Empowering consumers for the green transition — Directive (EU) 2024/825 (CELEX 32024L0825)",
