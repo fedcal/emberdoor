@@ -41,6 +41,10 @@ git remote -v | head -1
 | Signal | Type | Reference workflow |
 |---|---|---|
 | `angular.json` | Angular | `references/node-angular.yml` |
+| `android/` with `react-native` in `package.json` | React Native | `references/react-native.yml` |
+| `pubspec.yaml` | Flutter | `references/flutter.yml` |
+| `AndroidManifest.xml`, no `pubspec.yaml` or `react-native` | Android | `references/android.yml` |
+| `*.xcodeproj` | iOS | `references/ios.yml`, signing `references/ios-release.yml` |
 | `package.json`, no `angular.json` | Node | `references/node-angular.yml` (drop the Angular-only steps) |
 | `pom.xml` | Maven | `references/java-maven.yml` |
 | `build.gradle[.kts]` | Gradle | `references/java-gradle.yml` |
@@ -217,6 +221,11 @@ The pipeline is production for the development team.
 - `references/dotnet.yml` — .NET CI: format, build, test, NuGet audit that fails on no data.
 - `references/dotnet.Dockerfile` — ASP.NET on a chiseled image, images by digest.
 - `references/react-next.yml` — React / Next.js CI: lint, types, tests, build, npm audit.
+- `references/android.yml` — Android CI: lint, tests, unsigned release bundle.
+- `references/ios.yml` — Xcode tests on a simulator, no signing.
+- `references/ios-release.yml` — the macOS signing lane: signed archive on a tag, uploads nothing.
+- `references/react-native.yml` — lint, types, tests, Android bundle, npm audit.
+- `references/flutter.yml` — pinned SDK, locked dependencies, analyze, test, bundle.
 - `references/container-service.yml` — build, scan, SBOM, provenance, push by digest.
 - `references/reusable-deploy.yml` — `workflow_call` deploy with environment gate and rollback.
 - `references/runtime-settings.md` — one build for several environments: settings read at start,

@@ -525,7 +525,7 @@ describe('what has not been tried', () => {
 // this file, which its `test` job runs, is the only reader of the templates there. It checks the shape
 // of a workflow, the references between its parts and the shell syntax of each step. It does not check
 // expression types or the inputs of an action, which actionlint does.
-const STACK_CI = ['dotnet.yml', 'go.yml', 'python.yml', 'react-next.yml'];
+const STACK_CI = ['android.yml', 'dotnet.yml', 'flutter.yml', 'go.yml', 'ios.yml', 'python.yml', 'react-native.yml', 'react-next.yml'];
 const JOB_KEYS = new Set(['name', 'runs-on', 'needs', 'if', 'timeout-minutes', 'steps', 'permissions', 'environment', 'outputs', 'env', 'strategy', 'defaults', 'concurrency']);
 const STEP_KEYS = new Set(['id', 'name', 'uses', 'run', 'with', 'env', 'if', 'shell', 'working-directory', 'continue-on-error', 'timeout-minutes']);
 const PINNED = /^\s*(?:- )?uses: [\w.-]+\/[\w./-]+@[0-9a-f]{40} # v\d+\.\d+\.\d+\s*$/;
@@ -586,6 +586,15 @@ describe('CI templates per stack', () => {
     assert.doesNotMatch(read(path), /password:|secrets\./);
   });
 
+  test('ios-release.yml: holds, runs on a tag in a protected environment, and is never cancelled', () => {
+    const path = `${REFS}/ios-release.yml`;
+    const doc = template(path);
+    assert.deepEqual(workflowProblems(doc, read(path)), []);
+    assert.deepEqual([doc.concurrency['cancel-in-progress'], doc.concurrency.queue], [false, 'max']);
+    assert.equal(doc.jobs.archive.environment, 'app-store');
+    assert.ok(read('skills/scaffold-pipeline/SKILL.md').includes('references/ios-release.yml'));
+  });
+
   test('the checks refuse a workflow that is wrong', () => {
     const bad = 'name: x\non: push\njobs:\n  a:\n    needs: [b]\n    steps:\n      - uses: actions/checkout@v4\n        run: echo "${{ github.event.pull_request.title }}"\n      - run: if then\n        runs: no\n';
     const said = workflowProblems(parse(bad, 'bad'), bad).join('\n');
@@ -599,7 +608,7 @@ describe('CI templates per stack', () => {
 // The shape of a workflow does not show that a gate blocks. Here each job's scripts run in order, as
 // GitHub runs them (`bash -e`), with every tool replaced by a stand-in that records its arguments and
 // fails when its command line starts with what FAIL says.
-const TOOLS = ['go', 'govulncheck', 'dotnet', 'python', 'ruff', 'npm'];
+const TOOLS = ['go', 'govulncheck', 'dotnet', 'python', 'ruff', 'npm', 'gradlew', 'flutter', 'xcodebuild', 'git', 'security'];
 const standIn = (name) => `line="${name} $*"
 echo "$line" >> "$RUNNER_TEMP/ran"
 case "$line" in "python -m venv "*) mkdir -p "$3/bin"; cp "$0" "$3/bin/python";; esac
@@ -622,7 +631,8 @@ function job(file, name, { fail = '', noTests = false, files = {} } = {}) {
     return `if [ "$code" = 0 ]${always ? ' || true' : ''}; then\n${one}\n[ $? = 0 ] || code=1\nfi`;
   }).join('\n')}\ncat ran > calls\nexit $code`;
   const fakes = Object.fromEntries(TOOLS.map((tool) => [tool, standIn(tool)]));
-  return run(script, { FAIL: fail, NO_TESTS: noTests ? '1' : '' }, 'exit 1', fakes, files);
+  const vars = { GITHUB_PATH: '/dev/null', FLUTTER_VERSION: '0.0.0', SCHEME: 'App', DESTINATION: 'any', HOME: '.', BUILD_CERTIFICATE_BASE64: '', P12_PASSWORD: '', BUILD_PROVISION_PROFILE_BASE64: '', KEYCHAIN_PASSWORD: '' };
+  return run(script, { FAIL: fail, NO_TESTS: noTests ? '1' : '', ...vars }, 'exit 1', fakes, files);
 }
 
 const assets = (...codes) => ({ 'App/obj/project.assets.json': JSON.stringify({ logs: codes.map((code) => ({ code })) }, null, 2) });
@@ -646,6 +656,15 @@ const GATES = {
     'build-test': ['npm ci', 'npm run lint', 'npm run typecheck', 'npm run test', 'npm run build'],
     security: ['npm audit --audit-level=high'],
   },
+  'android.yml': { 'build-test': ['gradlew --no-daemon lint', 'gradlew --no-daemon test', 'gradlew --no-daemon bundleRelease'] },
+  'ios.yml': { 'build-test': ['xcodebuild test'] },
+  'react-native.yml': {
+    'build-test': ['npm ci', 'npm run lint', 'npm run typecheck', 'npm test'],
+    android: ['npm ci', 'gradlew --no-daemon bundleRelease'],
+    security: ['npm audit --audit-level=high'],
+  },
+  'flutter.yml': { 'build-test': ['git clone', 'flutter pub get --enforce-lockfile', 'flutter analyze', 'flutter test', 'flutter build appbundle'] },
+  'ios-release.yml': { archive: ['security import', 'xcodebuild archive', 'xcodebuild -exportArchive'] },
 };
 const FILES = { 'dotnet.yml': assets() };
 
