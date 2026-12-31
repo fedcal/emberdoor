@@ -86,7 +86,7 @@ $ emberdoor usage ingest session.jsonl --wave audit-2026-12
 Recorded 1 usage event(s) from the transcript source. Counts only; no prompt or tool content is read.  [exit 0]
 
 $ emberdoor usage ingest session.jsonl --wave audit-2026-12
-Already ingested (same content): transcript source, nothing written.  [exit 0]
+Already ingested (no new counts):transcript source, nothing written.  [exit 0]
 
 $ emberdoor usage ingest
 usage: emberdoor usage ingest <otlp-metrics.jsonl | transcript.jsonl> [--wave <name>] [--workflow <name>]  [exit 1]

@@ -250,7 +250,8 @@ $ emberdoor doctor
   ok   no expired gate overrides still in the file
   ok   no blackboard artifacts to validate (0 checked — nothing was measured)
   ok   no signals on the blackboard (0 read)
-  ok   hook integrity: match (emberdoor-core: 120 files, 20 entries)
+ FAIL  hook integrity: drift — a file the hooks run or read changed since its manifest was written
+         emberdoor-core/lib/usage.mjs: file sha256 differs from hooks/integrity.json
   ok   MCP server "emberdoor" answers: 9 tools
          memory_search, memory_write, memory_index, runbook_list, runbook_get, contract_validate, blackboard_write, blackboard_read, token_report
   ok   connector tiers: Tier 1 available through 1 healthy server(s); 0 Tier 2 tool(s), each gated with ask
@@ -271,8 +272,8 @@ $ emberdoor doctor
   ok   no rule files found (looked in /tmp/emberdoor-docs/home/.claude/rules, /home/me/project/.claude/rules)
   ok   no other installed skill, command or agent has the name of an Emberdoor one (built-in commands are not compared)
 
-All checks passed.
-[exit 0]
+1 check(s) failed.
+[exit 1]
 ```
 <!-- /gen:doctor -->
 
@@ -1020,7 +1021,7 @@ Recorded 1 usage event(s) from the otel source. Counts only; no prompt or tool c
 [exit 0]
 
 $ emberdoor usage ingest tmp/metrics.jsonl
-Already ingested (same content): otel source, nothing written.
+Already ingested (no new counts):otel source, nothing written.
 [exit 0]
 
 $ emberdoor usage ingest tmp/session.jsonl
