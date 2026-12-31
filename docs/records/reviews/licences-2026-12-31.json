@@ -1,0 +1,107 @@
+{
+  "schema": "review.v1",
+  "producedBy": "emberdoor-pmo:risk-manager",
+  "target": "site/package-lock.json and desktop/package-lock.json, as listed in docs/records/dependencies/",
+  "dimension": "licence",
+  "verdict": "pass-with-comments",
+  "findings": [
+    {
+      "schema": "finding.v1",
+      "producedBy": "emberdoor-pmo:risk-manager",
+      "id": "LIC-001",
+      "severity": "low",
+      "category": "licence",
+      "title": "The public site serves code of others and no licence text was found with it",
+      "summary": "The pages load scripts and styles that come from Astro, Starlight, Expressive Code and Pagefind, which state the MIT licence. It asks for its notice in copies of the software. In 11 files served on 2026-12-31 the words \"licence\" and \"copyright\" do not appear, and the page read links only to the licence of Emberdoor.",
+      "failureScenario": "Somebody who receives a copy of that code from the site does not receive the notice that came with it, and an author asks where it is.",
+      "confidence": "medium",
+      "remediation": "Publish a page with the notices of the packages whose code the built site contains, made from the installed licence files, and link it in the footer. The desktop app already does this in THIRD-PARTY-NOTICES.md.",
+      "evidence": [
+        {
+          "kind": "measurement",
+          "ref": "https://emberdoor.federicocalo.dev/en/start/updating/ and the 9 scripts and styles it names, with pagefind/pagefind.js and pagefind/pagefind-ui.js",
+          "excerpt": "0 matches for licen[cs]e or copyright in the 11 files"
+        },
+        {
+          "kind": "file",
+          "ref": "docs/records/dependencies/site.cdx.json"
+        }
+      ]
+    },
+    {
+      "schema": "finding.v1",
+      "producedBy": "emberdoor-pmo:risk-manager",
+      "id": "LIC-002",
+      "severity": "info",
+      "category": "licence",
+      "title": "LGPL-3.0-or-later: libvips, which sharp uses to draw pictures while the site is built",
+      "summary": "14 packages: 10 of libvips and 4 of sharp, all optional, one or two for each system. They run on the machine that builds. No release of Emberdoor and no page of the site is meant to contain them.",
+      "failureScenario": "If a container image or an archive with node_modules were published one day, people would receive libvips and the duties of its licence would have to be looked at.",
+      "confidence": "high",
+      "evidence": [
+        {
+          "kind": "file",
+          "ref": "docs/records/dependencies/site.cdx.json"
+        },
+        {
+          "kind": "command",
+          "ref": "git ls-files | grep node_modules",
+          "excerpt": "no file"
+        }
+      ]
+    },
+    {
+      "schema": "finding.v1",
+      "producedBy": "emberdoor-pmo:risk-manager",
+      "id": "LIC-003",
+      "severity": "info",
+      "category": "licence",
+      "title": "MPL-2.0: lightningcss for the site, axe-core for the tests of the app",
+      "summary": "12 packages of lightningcss, used to build, and axe-core, used in tests. Neither is changed here. The licence works file by file.",
+      "failureScenario": "If a file of one of them were changed and given to others, that file would have to be offered under the same licence.",
+      "confidence": "high",
+      "evidence": [
+        {
+          "kind": "file",
+          "ref": "docs/records/dependencies/site.cdx.json"
+        },
+        {
+          "kind": "file",
+          "ref": "docs/records/dependencies/desktop.cdx.json"
+        }
+      ]
+    }
+  ],
+  "metrics": {
+    "packages": {
+      "site": 385,
+      "desktop": 85
+    },
+    "licencesStated": {
+      "site": {
+        "MIT": 316,
+        "Apache-2.0": 16,
+        "MPL-2.0": 12,
+        "LGPL-3.0-or-later": 10,
+        "ISC": 9,
+        "BSD-2-Clause": 9,
+        "Apache-2.0 AND LGPL-3.0-or-later": 3,
+        "BlueOak-1.0.0": 3,
+        "BSD-3-Clause": 3,
+        "CC0-1.0": 2,
+        "Apache-2.0 AND LGPL-3.0-or-later AND MIT": 1,
+        "0BSD": 1
+      },
+      "desktop": {
+        "MIT": 69,
+        "BlueOak-1.0.0": 5,
+        "ISC": 4,
+        "BSD-2-Clause": 3,
+        "Apache-2.0": 3,
+        "MPL-2.0": 1
+      }
+    },
+    "withoutAStatedLicence": 0
+  },
+  "summary": "Every package states a licence, and none states GPL or AGPL. This reads what each package states in the lock file. It did not read the licence texts of the site packages, or look for code that a package copied from others. The plugins have no third-party package. Not known: which duties apply to the files the site serves (LIC-001), and whether what a package states is right. An agent wrote this. It is not legal advice, and no lawyer read it."
+}

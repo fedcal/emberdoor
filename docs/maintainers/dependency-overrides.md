@@ -25,3 +25,13 @@ None of these advisories was reachable here when the overrides were added (2026-
 2. Run `npm audit` there, and the build or the package step that uses the dependency.
 3. In `desktop/`, run `node scripts/licences.mjs` to write the third-party notices again.
 4. When the override is no longer needed, delete it and its row here.
+5. Do what the next section says: the lock file changed.
+
+## When a lock file changes, for any reason
+
+1. Run `node scripts/dependency-lists.mjs`. It writes `docs/records/dependencies/site.cdx.json` and
+   `desktop.cdx.json` from the two lock files, and a unit test fails until they are up to date.
+2. Look at the licences of the packages that are new or changed: the difference of the two lists shows
+   them, one on each line. A licence that is not in the list already is the case to stop at.
+3. Write what you found in `docs/records/reviews/licences-<date>.json` (`review.v1`, dimension
+   `licence`), and commit it with the lists or after them. State what you did not read.
