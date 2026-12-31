@@ -216,7 +216,11 @@ Expected, in order:
 - Site: `npm run gen` runs every generator, after `npm ci`; `gen:check` ends clean; the build ends with
   "Complete!". The build runs `check-meta` as part of it; `check:links` is the separate last command and
   exits 0. It also runs `check-notices`: when that names a package without a licence notice, follow the
-  commands it prints, and look at the licence before you commit.
+  commands it prints, and look at the licence before you commit. When Pagefind changes version, first run
+  `node site/scripts/fetch-pagefind-notices.mjs` (it uses the network) and read what it wrote: it takes the
+  notices of what is inside Pagefind, and stops on a hand-copied file that is not in
+  `site/scripts/lib/pagefind-parts.mjs`. That list is made by hand: when the compiler or a crate changed,
+  read the source again.
 
 Generators read review dates from git history, and the bump edits generator inputs such as
 `marketplace.json`. So after the `chore(release)` commit, run `npm run gen` in `site/` again, commit

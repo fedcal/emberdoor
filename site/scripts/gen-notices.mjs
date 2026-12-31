@@ -33,8 +33,9 @@ This page is only about the website. The desktop app has
     packages: 'Packages', within: 'Inside Starlight', pagefind: 'Inside Pagefind',
     about: (p) => `The search of this site is made by Pagefind ${p.pagefind}. The software below is compiled into its files, and
 its npm packages have no notice for it. These notices come from the published source of each one, at the
-versions that Pagefind names, read on ${day(p.read, 'en')}. The file of hifijson is one that its project
-added after that version.`,
+version that Pagefind uses, read on ${day(p.read, 'en')}. The file of hifijson is one that its project
+added after that version. The list of the parts was made by hand, so it may miss something: if you find a
+work that is not here, [tell us](https://github.com/fedcal/emberdoor/issues).`,
   },
   it: {
     title: 'Avvisi di terze parti', description: 'Il codice di altri che questo sito invia al tuo browser, con l\'avviso di licenza di ogni pacchetto.',
@@ -48,8 +49,9 @@ Questa pagina riguarda solo il sito. L'app desktop ha
     packages: 'Pacchetti', within: 'Dentro Starlight', pagefind: 'Dentro Pagefind',
     about: (p) => `La ricerca di questo sito è fatta con Pagefind ${p.pagefind}. Il software qui sotto è compilato dentro i suoi
 file, e i suoi pacchetti npm non hanno avvisi che lo riguardino. Questi avvisi vengono dai sorgenti
-pubblicati di ognuno, nelle versioni che Pagefind nomina, letti il ${day(p.read, 'it')}. Il file di hifijson è stato
-aggiunto dal suo progetto dopo quella versione.`,
+pubblicati di ognuno, nella versione che Pagefind usa, letti il ${day(p.read, 'it')}. Il file di hifijson è stato
+aggiunto dal suo progetto dopo quella versione. L'elenco delle parti è stato fatto a mano, quindi può mancare
+qualcosa: se trovi un'opera che qui non c'è, [scrivici](https://github.com/fedcal/emberdoor/issues).`,
   },
 };
 

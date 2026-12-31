@@ -9,20 +9,15 @@ import { readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { gunzipSync } from 'node:zlib';
+import { COPIED, CRATES, FILES, RUST, SCRIPTS } from './lib/pagefind-parts.mjs';
 
 const SITE = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
 export const OUT = path.join(SITE, 'src/data/pagefind-notices.json');
 const MOST = 20_000_000;
 
-/** The crates that end up in the search program. Those that only run while it is compiled, such as macros, are left out. */
-const CRATES = ['bit-set', 'bit-vec', 'cfg-if', 'hifijson', 'minicbor', 'once_cell', 'pagefind_stem', 'wasm-bindgen', 'wasm-bindgen-shared', 'write-json'];
-/** The npm packages inside the scripts, and the folder whose lock file has each. */
-const SCRIPTS = { 'pagefind_ui/default': ['svelte', 'bcp-47', 'is-alphabetical', 'is-alphanumerical', 'is-decimal'], 'pagefind_ui/component': ['adequate-little-templates'], pagefind_web_js: ['mark.js'] };
-/** What no lock file names. Read again with each version: the compiler is named inside wasm.unknown.pagefind, Snowball in pagefind_stem. */
-const ALSO = [
-  { name: 'Rust standard library', version: 'f9ceb4a4d', licence: 'MIT OR Apache-2.0', from: 'https://raw.githubusercontent.com/rust-lang/rust/f9ceb4a4d/LICENSE-MIT' },
-  { name: 'Snowball', version: '3.0.0', licence: 'BSD-3-Clause', from: 'https://raw.githubusercontent.com/snowballstem/snowball/v3.0.0/COPYING' },
-];
+/** Where Pagefind keeps the source of what a site gets. What it only uses while it is developed is left out. */
+const SHIPPED = /^(?:pagefind_web\/src|pagefind_web_js\/lib|pagefind_ui\/(?:default|modular|component)(?!\/(?:_dev_files|build\.js)))\/.*\.(?:js|ts|rs|svelte|css)$/;
+const COPY = /copyright|licen[cs]e|github\.com\/|(?:adapted|copied|ported|taken) from/i;
 /** A licence file that its project added after the version in use. */
 const LATER = { hifijson: 'https://raw.githubusercontent.com/01mf02/hifijson/91e6e0639e321f7d2d1e28c0eefb4a9fe6dbad33/LICENSE-MIT' };
 
@@ -54,10 +49,15 @@ export const cratesOf = (lock) => Object.fromEntries(lock.split('[[package]]').s
   return [value('name'), { version: value('version'), sha256: value('checksum') }];
 }));
 
-/** The licence file at the top of a package. Of two licences to choose from, the MIT one, which is the short one. */
+/** The files of the source, named from its top folder, that say they hold the work of somebody else. */
+export const copiesIn = (files) => Object.entries(files).map(([f, body]) => [f.replace(/^[^/]+\//, ''), body]).filter(([f, body]) => SHIPPED.test(f) && COPY.test(body)).map(([f]) => f).sort();
+
+/** The licence file at the top of a package. Of two licences to choose from, the MIT one, which is the short one. The Unicode one is no choice: it applies as well. */
 export function licenceText(files) {
   const names = Object.keys(files).filter((f) => /^[^/]+\/licen[cs]e([.-][^/]*)?$/i.test(f)).sort();
-  return files[names.find((f) => /mit/i.test(path.basename(f))) ?? names[0]]?.replaceAll('\r\n', '\n').trim();
+  const own = names.find((f) => /mit/i.test(path.basename(f))) ?? names[0];
+  const texts = [...new Set([own, ...names.filter((f) => /unicode/i.test(path.basename(f)))])].map((f) => files[f]?.replaceAll('\r\n', '\n').trim());
+  return texts.filter(Boolean).join('\n\n') || undefined;
 }
 /** A notice that a crate has in the comment at the head of its code. */
 export const headNotice = (code) => /\/\*\*?((?:(?!\*\/)[\s\S])*?copyright(?:(?!\*\/)[\s\S])*)\*\//i.exec(code ?? '')?.[1].split('\n').map((l) => l.replace(/^\s*\* ?/, '').trimEnd()).join('\n').trim();
@@ -88,17 +88,36 @@ async function script(name, { version, integrity, license }) {
   return { name, version, licence: license, from, text };
 }
 
+/** The parts copied by hand. A copy that is not in the list, or no longer what the list says, stops the script. */
+async function copied(source, version) {
+  const files = Object.fromEntries(Object.entries(source).map(([f, body]) => [f.replace(/^[^/]+\//, ''), body]));
+  const strange = copiesIn(source).filter((f) => !COPIED.some((c) => c.file === f));
+  if (strange.length) throw new Error(`these files of Pagefind say that they hold the work of others: ${strange.join(', ')}. Add them to scripts/lib/pagefind-parts.mjs`);
+  return Promise.all(COPIED.map(async (c) => {
+    if (!files[c.file]?.includes(c.says)) throw new Error(`${c.file} of Pagefind no longer names ${c.name}: read it again`);
+    if (c.integrity) return script(c.name, { version: c.version, integrity: c.integrity, license: c.licence });
+    const text = headNotice(files[c.file]);
+    if (!text) throw new Error(`${c.file} of Pagefind has no notice at its head: read it again`);
+    return { name: c.name, version: `copied in Pagefind ${version}`, licence: c.licence, from: `https://github.com/Pagefind/pagefind/blob/v${version}/${c.file}`, text };
+  }));
+}
+
 async function main() {
   const { version } = JSON.parse(readFileSync(path.join(SITE, 'package-lock.json'), 'utf8')).packages['node_modules/pagefind'];
-  const source = `https://raw.githubusercontent.com/Pagefind/pagefind/v${version}`;
-  const locked = cratesOf((await read(`${source}/pagefind_web/Cargo.lock`)).toString());
+  const source = filesIn(await read(`https://github.com/Pagefind/pagefind/archive/refs/tags/v${version}.tar.gz`), (f) => SHIPPED.test(f.replace(/^[^/]+\//, '')) || /\/(?:package-lock\.json|Cargo\.lock)$/.test(f));
+  const at = (file) => source[`pagefind-${version}/${file}`];
+  if (!at('pagefind_web/Cargo.lock')) throw new Error('the source of Pagefind has another form: read it again');
+  const locked = cratesOf(at('pagefind_web/Cargo.lock'));
+  const rust = cratesOf((await read(`https://raw.githubusercontent.com/rust-lang/rust/${RUST.commit}/library/Cargo.lock`)).toString());
   const parts = [];
   for (const [folder, names] of Object.entries(SCRIPTS)) {
-    const { packages } = JSON.parse(await read(`${source}/${folder}/package-lock.json`));
+    const { packages } = JSON.parse(at(`${folder}/package-lock.json`));
     for (const name of names) parts.push(await script(name, packages[`node_modules/${name}`]));
   }
+  parts.push(...await copied(source, version));
   for (const name of CRATES) parts.push(await crate(name, locked[name]));
-  for (const { from, ...one } of ALSO) parts.push({ ...one, from, text: (await read(from)).toString().trim() });
+  for (const name of RUST.crates) parts.push(await crate(name, rust[name]));
+  for (const { from, ...one } of FILES) parts.push({ ...one, from, text: (await read(from)).toString().trim() });
   writeFileSync(OUT, `${JSON.stringify({ pagefind: version, read: new Date().toISOString().slice(0, 10), parts }, null, 1)}\n`);
   console.log(`fetch-pagefind-notices: ${parts.length} notices written, for Pagefind ${version}. Read them before you commit them.`);
 }

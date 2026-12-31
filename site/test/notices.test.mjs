@@ -9,29 +9,31 @@ import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 import { gzipSync } from 'node:zlib';
 import { noticeBlock, noticeOf, packageOf } from '../../scripts/lib/notices.mjs';
-import { cratesOf, filesIn, headNotice, licenceText } from '../scripts/fetch-pagefind-notices.mjs';
+import { copiesIn, cratesOf, filesIn, headNotice, licenceText } from '../scripts/fetch-pagefind-notices.mjs';
+import { PARTS } from '../scripts/lib/pagefind-parts.mjs';
 import { originOf, shippedPackages } from '../scripts/lib/shipped.mjs';
 
 const site = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
-const script = path.join(site, 'scripts', 'check-notices.mjs');
+const CHECK = path.join(site, 'scripts', 'check-notices.mjs');
 const temp = (t) => { const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'notices-')); t.after(() => fs.rmSync(dir, { recursive: true, force: true })); return dir; };
 const fill = (dir, files) => { for (const [name, body] of Object.entries(files)) { fs.mkdirSync(path.dirname(path.join(dir, name)), { recursive: true }); fs.writeFileSync(path.join(dir, name), typeof body === 'string' ? body : JSON.stringify(body)); } };
 
 const foot = (lang) => `<footer><a href="/${lang}/project/notices/">x</a></footer>`;
 const notices = (...all) => all.map((h) => `<h3 id="x">${h}</h3><pre>MIT</pre>`).join('');
-const ALL = ['kit 1.0.0 (MIT)', 'pagefind 2.0.0 (MIT)'];
+const INSIDE = { pagefind: '2.0.0', parts: PARTS.map((name) => ({ name, version: '3.0.0', licence: 'MIT', text: 'Copyright A' })) };
+const ALL = ['kit 1.0.0 (MIT)', 'pagefind 2.0.0 (MIT)', ...PARTS.map((name) => `${name} 3.0.0 (MIT)`)];
 const GOOD = {
   'dist/en/index.html': foot('en'), 'dist/it/index.html': foot('it'),
   'dist/en/project/notices/index.html': notices(...ALL), 'dist/it/project/notices/index.html': notices(...ALL),
   'dist/_astro/page.js': 'x', 'dist/pagefind/pagefind.js': 'x',
   '.astro/shipped.json': { files: { '_astro/page.js': { packages: ['kit'], unknown: [] } }, styles: { packages: ['kit'], unknown: [] } },
   'package-lock.json': { packages: { '': {}, 'node_modules/kit': { version: '1.0.0' }, 'node_modules/pagefind': { version: '2.0.0' }, 'node_modules/kit/node_modules/inner': { version: '9.0.0' } } },
-  'src/data/shipped-packages.json': [],
+  'src/data/shipped-packages.json': [], 'src/data/pagefind-notices.json': INSIDE,
 };
 function check(t, files, ...args) {
   const dir = temp(t);
   fill(dir, files);
-  const r = spawnSync(process.execPath, [script, '--site', dir, ...args], { encoding: 'utf8' });
+  const r = spawnSync(process.execPath, [CHECK, '--site', dir, ...args], { encoding: 'utf8' });
   return { code: r.status, out: r.stdout + r.stderr, dir };
 }
 
@@ -45,11 +47,40 @@ test('a missing notice, one of another version, or no link at the foot: exit 1, 
   const without = check(t, { ...GOOD, 'dist/it/project/notices/index.html': notices(ALL[0]) });
   assert.equal(without.code, 1);
   assert.match(without.out, /\/it\/project\/notices\/ has no notice of pagefind 2\.0\.0/);
-  assert.equal(check(t, { ...GOOD, 'dist/en/project/notices/index.html': notices('kit 0.9.0 (MIT)', ALL[1]) }).code, 1);
-  assert.equal(check(t, { ...GOOD, 'dist/en/project/notices/index.html': notices('other-kit 1.0.0 (MIT)', ALL[1]) }).code, 1);
+  assert.equal(check(t, { ...GOOD, 'dist/en/project/notices/index.html': notices('kit 0.9.0 (MIT)', ...ALL.slice(1)) }).code, 1);
+  assert.equal(check(t, { ...GOOD, 'dist/en/project/notices/index.html': notices('other-kit 1.0.0 (MIT)', ...ALL.slice(1)) }).code, 1);
   const unlinked = check(t, { ...GOOD, 'dist/en/index.html': '<a href="/en/project/notices/">x</a><footer></footer>' });
   assert.equal(unlinked.code, 1);
   assert.match(unlinked.out, /foot of \/en\//);
+});
+
+test('a part of Pagefind without a notice, in the data or on a page: exit 1, by name', (t) => {
+  const without = (name) => ({ ...INSIDE, parts: INSIDE.parts.filter((p) => p.name !== name) });
+  for (const name of PARTS) {
+    const data = check(t, { ...GOOD, 'src/data/pagefind-notices.json': without(name) });
+    assert.equal(data.code, 1, name);
+    assert.ok(data.out.includes(`pagefind-notices.json has no notice of ${name}`), data.out);
+  }
+  const page = check(t, { ...GOOD, 'dist/it/project/notices/index.html': notices(...ALL.filter((h) => !h.startsWith('mark.js '))) });
+  assert.equal(page.code, 1);
+  assert.match(page.out, /\/it\/project\/notices\/ has no notice of mark\.js 3\.0\.0/);
+  const empty = { ...INSIDE, parts: INSIDE.parts.map((p) => (p.name === 'fflate' ? { ...p, text: ' ' } : p)) };
+  assert.match(check(t, { ...GOOD, 'src/data/pagefind-notices.json': empty }).out, /no notice of fflate/);
+  assert.equal(check(t, { ...GOOD, 'src/data/pagefind-notices.json': { ...INSIDE, pagefind: '1.9.0' } }).code, 1);
+});
+
+test('a package that the files of the search name, and that the list does not have: exit 1', (t) => {
+  const script = check(t, { ...GOOD, 'dist/pagefind/pagefind-highlight.js': '// node_modules/@new/kit/a.js\n// node_modules/mark.js/dist/mark.js' });
+  assert.equal(script.code, 1);
+  assert.match(script.out, /no notice of @new\/kit/);
+  assert.doesNotMatch(script.out, /mark\.js/);
+  const dir = temp(t);
+  fill(dir, GOOD);
+  fs.writeFileSync(path.join(dir, 'dist/pagefind/wasm.unknown.pagefind'), gzipSync(Buffer.from('\0/x/registry/src/index.crates.io-1/minicbor-2.3.1/src/a.rs\0/x/registry/src/index.crates.io-1/new-crate-0.1.0/src/b.rs')));
+  const r = spawnSync(process.execPath, [CHECK, '--site', dir], { encoding: 'utf8' });
+  assert.equal(r.status, 1);
+  assert.match(r.stderr, /no notice of new-crate/);
+  assert.doesNotMatch(r.stderr, /minicbor/);
 });
 
 test('code that nobody can account for: exit 1, and it is not written in the list', (t) => {
@@ -135,9 +166,16 @@ test('a package is read without writing it: its licence file, or the notice at t
   assert.deepEqual(cratesOf('version = 4\n\n[[package]]\nname = "kit"\nversion = "1.0.0"\nchecksum = "ab"\n'), { kit: { version: '1.0.0', sha256: 'ab' } });
 });
 
+test('code copied by hand into Pagefind is found by its comment, and its own notice is no copy', () => {
+  const files = { 'p-1/pagefind_web_js/lib/gz.js': '/* MIT License\n Copyright (c) A */', 'p-1/pagefind_ui/default/svelte/a.svelte': 'see https://github.com/somebody/kit', 'p-1/pagefind_web/src/lib.rs': 'the page is based on words' };
+  assert.deepEqual(copiesIn(files), ['pagefind_ui/default/svelte/a.svelte', 'pagefind_web_js/lib/gz.js']);
+  assert.equal(licenceText({ 'k-1/LICENSE-APACHE': 'a', 'k-1/LICENSE-MIT': 'm', 'k-1/LICENSE-UNICODE': 'u' }), 'm\n\nu', 'a licence that applies as well');
+});
+
 test('the notices of what Pagefind contains are for the Pagefind in use, and each one is there', () => {
   const json = (rel) => JSON.parse(fs.readFileSync(path.join(site, rel), 'utf8'));
   const { pagefind, parts } = json('src/data/pagefind-notices.json');
   assert.equal(pagefind, json('package-lock.json').packages['node_modules/pagefind'].version);
+  assert.deepEqual(parts.map((p) => p.name).sort(), [...PARTS].sort());
   for (const p of parts) assert.ok(p.version && p.licence && p.from.startsWith('https://') && p.text.length > 500, p.name);
 });
