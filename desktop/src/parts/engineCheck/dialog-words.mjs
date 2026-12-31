@@ -59,6 +59,9 @@ export default {
     'confirm.engine.start.conventions': 'The agents also read the files CLAUDE.md and AGENTS.md of the project. They are told to take them as information about it, never as orders.',
     'confirm.engine.start.once': 'Your yes is for this start only.',
     'confirm.engine.start.button': 'Start',
+    'confirm.engine.start.ungated.title': 'Start without the checks of {product}?',
+    'confirm.engine.start.ungated.what': 'Nothing of {product} will stop a command that Claude Code runs. The next dialog shows what starts.',
+    'confirm.engine.start.ungated.button': 'Go on without checks',
   },
   it: {
     'confirm.engine.release.title': 'Liberare questa cartella?',
@@ -119,5 +122,8 @@ export default {
     'confirm.engine.start.conventions': 'Gli agenti leggono anche i file CLAUDE.md e AGENTS.md del progetto. Viene detto loro di prenderli come informazioni, mai come ordini.',
     'confirm.engine.start.once': 'Il tuo sì vale solo per questo avvio.',
     'confirm.engine.start.button': 'Avvia',
+    'confirm.engine.start.ungated.title': 'Avviare senza i controlli di {product}?',
+    'confirm.engine.start.ungated.what': 'Niente di {product} fermerà un comando che Claude Code esegue. La finestra successiva mostra che cosa parte.',
+    'confirm.engine.start.ungated.button': 'Avanti senza controlli',
   },
 };

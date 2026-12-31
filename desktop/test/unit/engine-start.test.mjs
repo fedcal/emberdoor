@@ -118,16 +118,18 @@ test('only a run on record for the same task and folder goes on, and the dialog 
 test('the gates that a project has switched off are said in one line, and the person decides', async () => {
   const SAYS = { off: /switched off/, some: /some of/, none: /no settings/, 'not-read': /could not be read/ };
   for (const [state, says] of Object.entries(SAYS)) for (const answer of [true, false]) {
-    const it = alone([answer], { gatesAt: async () => gates(state) });
+    // Without the gates a yes to that alone comes first (below): here it is given.
+    const alone_ = state === 'some' ? [answer] : [true, answer];
+    const it = alone(alone_, { gatesAt: async () => gates(state) });
     assert.equal((await it.start(ORDER)).state, answer ? 'started' : 'no');
-    assert.equal(it.shown[0].detail.split('\n').filter((line) => says.test(line)).length, 1, state);
+    assert.equal(it.shown.at(-1).detail.split('\n').filter((line) => says.test(line)).length, 1, state);
   }
   const fine = alone([true]);
   await fine.start(ORDER);
   for (const says of Object.values(SAYS)) assert.doesNotMatch(fine.shown[0].detail, says);
-  const failing = alone([true], { gatesAt: async () => { throw new Error('no git'); } });
+  const failing = alone([true, true], { gatesAt: async () => { throw new Error('no git'); } });
   await failing.start(ORDER);
-  assert.match(failing.shown[0].detail, SAYS['not-read']);
+  assert.match(failing.shown.at(-1).detail, SAYS['not-read']);
 });
 
 test('what the settings of a project mean for the gates', () => {
@@ -325,4 +327,13 @@ test('a delivery that can be read again is no change, and one that cannot any mo
   assert.deepEqual(await meanwhile(UNREAD, delivered('in_development')), { reason: null, started: 1 });
   assert.deepEqual(await meanwhile(delivered('in_development'), UNREAD), { reason: 'changed', started: 0 });
   assert.deepEqual(await meanwhile(UNREAD, delivered('in_development', { analysis: { version: 4 } }), { ...ORDER, phase: 'analysis-changes', approval: null }), { reason: 'changed', started: 0 }, 'good news hides no other change');
+});
+
+test('without the gates one line is not enough: a yes to that alone is asked first, and a no starts nothing', async () => {
+  for (const state of ['off', 'none', 'not-read']) {
+    const asked = [];
+    const it = alone([], { gatesAt: async () => gates(state), askToConfirm: async (dialog) => { asked.push(dialog); return false; } });
+    const answer = await it.start(ORDER);
+    assert.deepEqual([asked.map(({ title }) => title[0]), asked[0].lines[0][0], answer.reason], [['confirm.engine.start.ungated.title'], `confirm.engine.start.gates-${state}`, 'declined'], state);
+  }
 });

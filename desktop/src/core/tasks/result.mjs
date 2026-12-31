@@ -40,6 +40,7 @@ function conditionOf({ id, text }, proofs, seen) {
 function filesOf(changed, listed) {
   const none = (state) => ({ state, changed: changed ?? [], outside: [], unchanged: [] });
   if (changed === null) return none('not-read');
+  if (listed === undefined) return none('not-compared');
   if (listed === null) return none('no-list');
   return { state: 'compared', changed, outside: changed.filter((file) => !listed.includes(file)), unchanged: listed.filter((file) => !changed.includes(file)) };
 }

@@ -148,7 +148,7 @@ test('a file has at most 400 lines and a function at most 50', () => {
 });
 
 test('how things look is in the theme only: a new design changes no screen and no logic', () => {
-  const NUMBER = /\b(?:gap|margin\w*|padding\w*|\w*[wW]idth|\w*[hH]eight|fontSize|borderRadius|flex\w*|top|left):\s*['\d-]|#[0-9a-f]{3,8}\b/;
+  const NUMBER = /\b(?:gap|margin\w*|padding\w*|\w*[wW]idth|\w*[hH]eight|rowGap|columnGap|inset|right|bottom|letterSpacing|fontSize|borderRadius|flex\w*|top|left):\s*['\d-]|#[0-9a-f]{3,8}\b/;
   /** The tokens, and the two files that make styles out of them. */
   const LOOK = ['palette.mjs', 'aspect.mjs', 'look.mjs', 'layout.mjs', 'theme.mjs', 'theme-styles.mjs'];
   assert.match("style={{ width: '100%' }}", NUMBER);
@@ -221,4 +221,10 @@ test('there is one button, one field and one message, and no screen builds a con
   for (const file of PARTS_OF_APP().filter((f) => f.endsWith('.jsx'))) assert.doesNotMatch(withoutComments(readFileSync(file, 'utf8')), OWN, file);
   const defined = [...sources(path.join(APP, 'src'))].flatMap((file) => [...readFileSync(file, 'utf8').matchAll(DEFINED)].map((found) => `${found[1]} ${path.basename(file)}`));
   assert.deepEqual(defined.sort(), ['Button controls.jsx', 'Field controls.jsx', 'Message surfaces.jsx']);
+});
+
+test('one component of the kit is the button: a second pressable button in the controls is a second button', () => {
+  const text = readFileSync(path.join(APP, 'src', 'ui', 'controls.jsx'), 'utf8');
+  assert.equal([...text.matchAll(/<Pressable role="button"/g)].length, 1);
+  for (const file of PARTS_OF_APP().filter((f) => f.endsWith('.jsx'))) assert.doesNotMatch(withoutComments(readFileSync(file, 'utf8')), /\bsize=\{\d/, file);
 });

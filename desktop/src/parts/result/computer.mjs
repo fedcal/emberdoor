@@ -58,7 +58,7 @@ async function lookAt({ tasks, branch, work, delivery }, folder, id) {
   const claims = isOld ? {} : proofs.claims;
   const checks = await checksFor({ work, delivery }, folder, task, made.commit);
   const team = await teamOf(made.fileAt, task.key);
-  const result = resultOf({ conditions: analysis.conditions, claims, has: await presenceOf(claims, made.fileAt), passes: NO_CHECK_NAMES_A_TEST, checks, changed: made.changed, listed: null, team, names: task.names ?? {} });
+  const result = resultOf({ conditions: analysis.conditions, claims, has: await presenceOf(claims, made.fileAt), passes: NO_CHECK_NAMES_A_TEST, checks, changed: made.changed, team, names: task.names ?? {} });
   return {
     state: 'read', commit: made.commit.slice(0, 7), version: found.versions.length, proofs: isOld ? 'old' : proofs.state, checks,
     conditions: result.conditions.map((one) => ({ ...one, text: plain(one.text), proofs: one.proofs.map((proof) => ({ ...proof, name: proof.name && plain(proof.name), file: proof.file && plain(proof.file), reason: proof.reason && plain(proof.reason) })) })),

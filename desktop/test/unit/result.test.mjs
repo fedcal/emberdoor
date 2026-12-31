@@ -115,3 +115,8 @@ describe('the program of the delivery record', () => {
     assert.deepEqual([answer.state, calls], ['could-not-measure', []]);
   });
 });
+
+test('files of the analysis that nobody read are not said to be none', () => {
+  const found = resultOf(facts({ changed: ['a.js'], listed: undefined })).files;
+  assert.deepEqual([found.state, found.changed, found.outside], ['not-compared', ['a.js'], []]);
+});

@@ -67,7 +67,7 @@ function Read({ view }) {
       <StoodIn stoodIn={view.stoodIn} />
       {view.conditions.map((one) => <Condition key={one.id} one={one} commit={view.commit} />)}
       <Words strong>{t('result.files')}</Words>
-      <Words quiet>{t(view.files === 'not-read' ? 'result.files.not-read' : 'result.files.no-list')}</Words>
+      <Words quiet>{t(`result.files.${['not-read', 'not-compared'].includes(view.files) ? view.files : 'no-list'}`)}</Words>
       {view.changed.map((file) => <Words key={file} small>{file}</Words>)}
       <SomethingElse />
     </>

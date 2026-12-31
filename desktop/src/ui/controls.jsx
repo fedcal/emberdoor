@@ -13,35 +13,28 @@ const KINDS = { primary: 'text-on-accent', danger: 'text-on-danger', secondary: 
  * starts: while that goes on the button looks and says so, keeps its words, its width and the focus, and pressing it
  * again says that it is still going on. A button that cannot be used now has its reason in words beside it.
  */
-export function Button({ children, id, onPress, onFocus, onBlur, primary, danger, name, disabled = false, expanded, starts, icon, wide, meaning = {} }) {
+export function Button({ children, id, onPress, onFocus, onBlur, primary, danger, name, disabled = false, expanded, starts, icon, wide, meaning = {}, foot, edged, unavailable = false }) {
   const { platform, colour, state, styles, moves } = useInterface();
   const working = Boolean(starts) && isWorking(state, starts);
   const [over, setOver] = useState(false);
   const kind = danger ? 'danger' : primary ? 'primary' : 'secondary';
   const idle = disabled || working;
   const text = idle ? 'text-muted' : KINDS[kind];
+  const look = foot
+    ? [styles.footButton, edged && styles.leave, over && !unavailable && styles.footOver]
+    : ({ pressed }) => [styles.button, wide && styles.wideButton, styles[kind], over && styles[`${kind}Over`], pressed && styles[`${kind}Down`], idle && styles.idle];
   return (
     <Pressable role="button" id={id} aria-label={name} aria-expanded={expanded} disabled={disabled} onPress={onPress} onFocus={onFocus} onBlur={onBlur}
-      onHoverIn={() => setOver(true)} onHoverOut={() => setOver(false)} {...platform.semantics({ ...meaning, working })}
-      style={({ pressed }) => [styles.button, wide && styles.wideButton, styles[kind], over && styles[`${kind}Over`], pressed && styles[`${kind}Down`], idle && styles.idle]}>
+      onHoverIn={() => setOver(true)} onHoverOut={() => setOver(false)} {...platform.semantics(foot ? { unavailable } : { ...meaning, working })} style={look}>
       {working && <View aria-hidden style={styles.busy}><ActivityIndicator size={CONTROL.busy} animating={moves} hidesWhenStopped={false} color={colour('text-muted')} /></View>}
-      <Icon path={icon} role={text} />
-      <Text style={[styles.text, styles.label, { color: colour(text) }]}>{children}</Text>
+      {!foot && <Icon path={icon} role={text} />}
+      <Text style={[styles.text, foot ? styles.small : styles.label, { color: colour(foot ? (unavailable ? 'text-muted' : 'text-default') : text) }]}>{children}</Text>
     </Pressable>
   );
 }
 
 /** A control of the foot: a line of text that is pressed. `edged` has a border, for the way out of something. */
-export function FootButton({ children, id, name, onPress, edged, unavailable = false }) {
-  const { platform, colour, styles } = useInterface();
-  const [over, setOver] = useState(false);
-  return (
-    <Pressable role="button" id={id} aria-label={name} onPress={onPress} onHoverIn={() => setOver(true)} onHoverOut={() => setOver(false)} {...platform.semantics({ unavailable })}
-      style={[styles.footButton, edged && styles.leave, over && !unavailable && styles.footOver]}>
-      <Text style={[styles.text, styles.small, { color: colour(unavailable ? 'text-muted' : 'text-default') }]}>{children}</Text>
-    </Pressable>
-  );
-}
+export const FootButton = (given) => <Button foot {...given} />;
 
 /** Goes to another place of the app, or opens something that has its own place. It looks like a link and names where it goes. */
 export function Link({ children, id, onPress, name, tone, expanded, role = 'link', meaning = {} }) {
