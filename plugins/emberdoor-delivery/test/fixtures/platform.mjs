@@ -32,7 +32,7 @@ export function adapterFor(url) {
   let kept = new Map();
   let client = null;
   const whole = (operation, at) => { if (!kept.has(at)) kept.set(at, client.request(operation, at)); return kept.get(at); };
-  const task = async (id, keys) => conclude(await whole('task.read', `/tasks/${id}`), (d) => ({ status: 'ok', ...pick(d, keys) }));
+  const task = async (id, keys) => conclude(await whole('task.read', `/tasks/${id}`), (d) => ({ status: 'ok', id: d.id, ...pick(d, keys) }));
   const base = { BASE_URL: url, isCredential: (value) => value === MARKER_TOKEN, headers: (token) => ({ authorization: `Bearer ${token}` }) };
   const tracker = {
     ...base, PUBLIC_HOST: 'example.atlassian.net',

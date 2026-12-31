@@ -20,7 +20,7 @@ const spawn = (cmd, args, opts) => {
   if (args.some((a) => WRITES.includes(a))) mayDie();
   return spawnSync(cmd, args, opts);
 };
-const kept = (id, keys) => ({ status: 'ok', ...Object.fromEntries(keys.map((k) => [k, offline[id][k]])) });
+const kept = (id, keys) => ({ status: 'ok', id: offline[id].id, ...Object.fromEntries(keys.map((k) => [k, offline[id][k]])) });
 const parts = adapterFor(url);
 const withForge = changedPart(parts, 'forge', 'github', (a) => {
   const without = offline ? { readChanges: async (id) => kept(id, ['branches', 'changes']), readCheck: async () => ({ status: 'ok', check: null }), writeCheck: async () => ({ status: 'ok' }) } : {};

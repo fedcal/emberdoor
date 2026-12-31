@@ -24,7 +24,7 @@ const three = tenant((t) => {
 const modulesFor = (tracker, forge, ci) => ({
   tracker: { jira: {
     BASE_URL: tracker, PUBLIC_HOST: 'example.atlassian.net', isCredential: (v) => v.startsWith('tracker-'), headers: (token, user) => ({ authorization: `Basic ${user}:${token}` }),
-    create: ({ client }) => ({ readItems: async (id) => { const r = await client.request('task.read', `/issue/${id}`); return r.status === 'ok' ? { status: 'ok', project: r.data.project, items: r.data.items } : r; } }),
+    create: ({ client }) => ({ readItems: async (id) => { const r = await client.request('task.read', `/issue/${id}`); return r.status === 'ok' ? { status: 'ok', id: r.data.id, project: r.data.project, items: r.data.items } : r; } }),
   } },
   forge: { github: {
     BASE_URL: forge, PUBLIC_HOST: 'github.com', isCredential: (v) => v.startsWith('forge-'), headers: (token) => ({ authorization: `Bearer ${token}` }),
@@ -124,6 +124,23 @@ describe('a part that does not answer', () => {
     const again = await run({ task: ITEM }, ctx());
     assert.equal(again.exitCode, 0, JSON.stringify(again.subjects));
     assert.ok(again.subjects.find((s) => s.kind === 'task').added.length > 5, 'what was missing is read and recorded');
+  });
+
+  test('a part that answers about another subject, or does not say which, is not measured (-012)', async () => {
+    c.upTo(200);
+    const wrong = { tracker: ['jira', 'readItems'], forge: ['github', 'readChanges'], ci: ['jenkins', 'readTaskRuns', 'readReleaseRuns'] };
+    for (const [part, [provider, ...reads]] of Object.entries(wrong)) {
+      for (const read of reads) {
+        for (const [id, words] of [['ORD-1', /answered about another/], [undefined, /did not say which/]]) {
+          const own = modulesFor(servers.tracker.url, servers.forge.url, servers.ci.url)[part][provider];
+          const module = { ...own, create: (x) => { const a = own.create(x); return { ...a, [read]: async (...args) => ({ ...(await a[read](...args)), id }) }; } };
+          const r = await run(read === 'readReleaseRuns' ? { release: 'r-7' } : { task: ITEM }, { ...ctx(), http: http({ [part]: { [provider]: module } }) });
+          assert.deepEqual([r.exitCode, r.subjects[0].added], [2, []], `${read} ${id}`);
+          assert.match(r.subjects[0].reason, words);
+        }
+      }
+    }
+    assert.deepEqual(Object.keys(c.p.record()).filter((f) => /^(tasks|releases)\//.test(f)), [], 'and nothing is recorded of either');
   });
 
   test('without the code platform or the pipeline nothing is judged', async () => {

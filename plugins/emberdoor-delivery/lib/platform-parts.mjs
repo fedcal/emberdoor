@@ -5,7 +5,9 @@
  *
  *   joinParts({ tracker, forge, ci }) -> the adapter that reconcile, pick and promote use (lib/adapters/index.mjs)
  *
- * What each part answers, always { status: 'ok', ... } or { status, reason }:
+ * What each part answers, always { status: 'ok', id, ... } or { status, reason }. `id` is the subject that the PLATFORM says the answer is
+ * about, never the one that was asked: an answer about another one, or one that does not say, is not measured.
+ * Only readRelease has it in its facts:
  *   tracker  readItem(id)                 { item }     the brief of `pick`; optional
  *            readItems(id)                { project, items }                                 who has it, and its state
  *   forge    readChanges(id)              { branches, changes }                              none is an answer, not an error
@@ -26,13 +28,16 @@ const TASK_RUNS = ['candidates', 'tests', 'deployments', 'observations'];
 const RELEASE = ['id', 'commit', 'tree', 'items', 'at', 'ref', 'successors'];
 const RELEASE_RUNS = ['digests', 'previous', 'tests', 'deployments', 'observations', 'decisions', 'displaced'];
 const failed = ({ status, reason }) => ({ status, reason });
+/** An answer that is about what was asked, or why it is none. */
+const about = (answer, id, kind, part) => (answer.status !== 'ok' || answer.id === id ? answer
+  : { status: 'could-not-measure', reason: `the ${part} ${answer.id === undefined ? `did not say which ${kind} its answer is about` : `answered about another ${kind}`}` });
 
 async function readTask({ tracker, forge, ci }, id) {
-  const item = tracker.readItems ? await tracker.readItems(id) : failed(tracker);
+  const item = tracker.readItems ? about(await tracker.readItems(id), id, 'task', 'tracker') : failed(tracker);
   if (item.status === 'not-found') return item;
-  const changes = await forge.readChanges(id);
+  const changes = about(await forge.readChanges(id), id, 'task', 'code platform');
   if (changes.status !== 'ok') return failed(changes);
-  const runs = await ci.readTaskRuns(id, changes.changes);
+  const runs = about(await ci.readTaskRuns(id, changes.changes), id, 'task', 'pipeline');
   if (runs.status !== 'ok') return failed(runs);
   const facts = { id, project: null, items: [], ...pick(changes, CHANGES), ...pick(runs, TASK_RUNS) };
   if (item.status === 'ok') return { status: 'ok', facts: { ...facts, ...pick(item, ['project', 'items']) } };
@@ -42,7 +47,7 @@ async function readTask({ tracker, forge, ci }, id) {
 async function readRelease({ forge, ci }, id) {
   const release = await forge.readRelease(id);
   if (release.status !== 'ok') return failed(release);
-  const runs = await ci.readReleaseRuns(id, release.facts);
+  const runs = about(await ci.readReleaseRuns(id, release.facts), id, 'release', 'pipeline');
   if (runs.status !== 'ok') return failed(runs);
   return { status: 'ok', facts: { ...pick(release.facts, RELEASE), ...pick(runs, RELEASE_RUNS) } };
 }
