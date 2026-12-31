@@ -213,7 +213,7 @@ jobs:
         # With this variable a missing ffmpeg fails the step: the run is never silently skipped here.
         env:
           EMBERDOOR_FFMPEG_REQUIRED: '1'
-        run: node --test plugins/emberdoor-marketing/test/check-video.test.mjs
+        run: node --test --test-timeout=600000 plugins/emberdoor-marketing/test/check-video.test.mjs
 
   token-budget:
     name: Emberdoor's own token overhead against its budget
