@@ -8,6 +8,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { readHookInput, projectRoot, paths, config, configLayers, gatePolicy, indexText, refusedState, listRunbooks, estimateTokens, emit, noOpinion } from '../lib/emberdoor.mjs';
 import { layerNotice, recordLayers } from '../lib/layer-session.mjs';
+import { logLevelChanges } from '../lib/level-log.mjs';
 import { runPreflight, sessionPreflightMessage, tellOncePerSession } from '../lib/preflight.mjs';
 import { pendingCount } from '../lib/corrections.mjs';
 import { sessionOverrideLine } from '../lib/model-routing.mjs';
@@ -42,6 +43,8 @@ if (!fs.existsSync(p.base)) {
   noOpinion();
 }
 const cfg = config(root);
+// M97: a security level that is not what it was goes to the local log. Never a reason to say less than the rest.
+try { logLevelChanges(root); } catch { /* `emberdoor doctor` reads the levels itself */ }
 
 const parts = ['# Emberdoor project state'];
 

@@ -125,6 +125,18 @@ describe('what a commit adds', () => {
     assert.equal((await commit(root, 'git commit -am x')).decision, 'none');
     assert.equal(fs.existsSync(mark), false);
   });
+  test('a filter the repository names is not run: the person is asked, and a commit in a call of its own is looked through', async () => {
+    const root = repo();
+    const mark = path.join(root, 'ran');
+    git(root, 'config', 'filter.x.clean', `touch ${mark}; cat`);
+    put(root, '.gitattributes', '* filter=x\n');
+    put(root, 'a.txt', 'one\nthree\n');
+    const r = await commit(root, 'git commit -am x');
+    assert.equal(r.decision, 'ask');
+    assert.match(r.reason, /git add` in one call/);
+    assert.equal((await commit(root)).decision, 'none');
+    assert.equal(fs.existsSync(mark), false);
+  });
   test('outside a repository there is no commit, so there is nothing to say', async () => {
     const root = makeRoot({});
     made.push(root);

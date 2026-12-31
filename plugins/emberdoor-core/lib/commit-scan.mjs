@@ -6,13 +6,14 @@
  * git says: the index, and the working tree where the same command adds files or uses `-a` or a path. The answer names
  * the file, the line and the kind, never the text.
  *
- * git runs with its own switches against running a program of the repository: no external diff, no text conversion, no
- * file monitor. Node standard library only.
+ * git runs through lib/safe-git.mjs, so it starts no program that the repository names. Where the repository names a
+ * filter, reading the working tree would start it: that part is then not looked through, and the person is asked.
+ * Node standard library only.
  */
-import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 import { timeLeft } from './judge-budget.mjs';
+import { FILTERS, namedByProject, runGit } from './safe-git.mjs';
 import { gitCall } from './shell-questions.mjs';
 import { commandName } from './shell-tokens.mjs';
 import { findSecret, secretExempt } from './write-rules.mjs';
@@ -21,6 +22,7 @@ import { findSecret, secretExempt } from './write-rules.mjs';
 export const UNSCANNED = 'commit-scan';
 export const UNSCANNED_WHY = Object.freeze({
   large: 'The lines this commit adds are too many to look through for credentials. Commit in smaller parts, or look yourself and confirm.',
+  filters: 'This repository names a program that git runs to read changed files, so Emberdoor did not look through the working tree for credentials. Run `git add` in one call and `git commit` in the next: what is staged is looked through.',
   failed: 'Emberdoor could not read what this commit adds, so nobody looked for credentials in it. Run `git status` to see what is wrong, or look yourself and confirm.',
 });
 export const COMMIT_SECRET = ({ file, line }) => `The commit would add it to the history in \`${file}\`${line ? `, line ${line}` : ''}. Take it out of the file and of the index, and replace the credential if it was real: a later commit does not remove it from the history.`;
@@ -28,15 +30,14 @@ export const COMMIT_SECRET = ({ file, line }) => `The commit would add it to the
 const MAX_BYTES = 32 * 1024 * 1024;
 const MAX_FILE = 1024 * 1024;
 const MAX_FILES = 500;
-const SAFE = ['-c', 'core.fsmonitor=false', '-c', 'core.quotePath=false', '-c', 'diff.renameLimit=2000'];
-const DIFF = ['diff', '--no-color', '--no-ext-diff', '--no-textconv', '--unified=0', '--find-renames', '--src-prefix=a/', '--dst-prefix=b/', '--submodule=short'];
+const DIFF = ['-c', 'core.quotePath=false', '-c', 'diff.renameLimit=2000', 'diff', '--no-color', '--no-ext-diff', '--no-textconv', '--unified=0', '--find-renames', '--src-prefix=a/', '--dst-prefix=b/', '--submodule=short'];
 
+/** `{ text }`, or `{ problem, status }`: `none` where there is no git or no repository, so no commit either. */
 function git(cwd, args) {
-  const r = spawnSync('git', [...SAFE, ...args], { cwd, encoding: 'utf8', maxBuffer: MAX_BYTES, timeout: Math.max(200, Math.min(4000, timeLeft() - 300)), stdio: ['ignore', 'pipe', 'ignore'], windowsHide: true, env: { ...process.env, GIT_OPTIONAL_LOCKS: '0' } });
-  if (r.error?.code === 'ENOBUFS') return { problem: 'large' };
-  // No git, or no repository here: there is no commit either.
-  if (r.error?.code === 'ENOENT' || r.status === 128) return { problem: 'none', status: r.status };
-  return r.error || r.status !== 0 ? { problem: 'failed', status: r.status } : { text: r.stdout };
+  try { return { text: runGit(cwd, args, { timeoutMs: Math.max(200, Math.min(4000, timeLeft() - 300)), maxBuffer: MAX_BYTES }) }; } catch (err) {
+    if (err.code === 'ENOBUFS') return { problem: 'large' };
+    return { problem: err.code === 'ENOENT' || err.status === 128 ? 'none' : 'failed', status: err.status };
+  }
 }
 
 /** `[{ file, lines: [{ at, text }] }]`: the added lines of a unified diff. */
@@ -105,7 +106,9 @@ function newFiles(cwd, paths) {
 function scanCommit({ cwd, args }, added) {
   const { all, paths, nothing } = commitWords(args);
   if (nothing) return {};
-  const fromTree = all || paths.length > 0 || added !== null;
+  const wantsTree = all || paths.length > 0 || added !== null;
+  const filtered = wantsTree && namedByProject(cwd, FILTERS);
+  const fromTree = wantsTree && !filtered;
   const born = git(cwd, ['rev-parse', '--verify', '--quiet', 'HEAD']);
   if (born.problem === 'none') return {};
   if (born.problem && born.status !== 1) return { problem: 'failed' };
@@ -123,13 +126,13 @@ function scanCommit({ cwd, args }, added) {
     secrets = secrets.filter((s) => isNew.has(s.file));
   }
   if (secrets.length) return { secret: secrets[0] };
-  const problem = failed?.problem ?? fresh.problem;
+  const problem = failed?.problem ?? fresh.problem ?? (filtered ? 'filters' : undefined);
   return problem ? { problem: problem === 'none' ? 'failed' : problem } : {};
 }
 
 /**
  * The first commit of the command that would add a credential, or that could not be looked through.
- * @returns {{ secret: { detector: object, file: string, line: number } } | { problem: 'large'|'failed' } | null}
+ * @returns {{ secret: { detector: object, file: string, line: number } } | { problem: 'large'|'filters'|'failed' } | null}
  */
 export function commitScan(command, placed) {
   if (!/commit/.test(command.replace(/["'\\]/g, ''))) return null;

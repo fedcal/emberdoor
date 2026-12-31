@@ -12,6 +12,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { configIssues, configLayers, policyChain, gatePolicy, paths, overrideStatus } from './emberdoor.mjs';
 import { BUILT_IN_GATES, readGateLog, classifyLine, summarise } from './gates-report.mjs';
+import { levelChangeLine } from './level-log.mjs';
 import { secretsScanned } from './write-rules.mjs';
 import { loadLevels, levelsInEffect, switchedOffBy, LEVEL_ORDER, CATEGORY_IDS } from './security-levels.mjs';
 
@@ -159,5 +160,6 @@ export function securityCommand(args, { root, out = console.log, errOut = consol
 export function doctorSecurityCheck(root) {
   const state = securityState(root);
   if (state.error) return { status: 'cnm', label: `security levels: could-not-measure (${state.error})`, detail: '' };
-  return { status: 'note', label: 'security levels in effect (all of it: emberdoor security)', detail: renderScreen(state).slice(0, 8).join('\n') };
+  const screen = renderScreen(state).slice(0, 8);
+  return { status: 'note', label: 'security levels in effect (all of it: emberdoor security)', detail: [...screen, ...(state.active ? [levelChangeLine(root)] : [])].join('\n') };
 }

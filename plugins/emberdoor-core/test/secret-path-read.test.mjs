@@ -1,5 +1,5 @@
 /** The gate `secret-path-read` (ROADMAP M97, REQ-ECCX-018): files that hold credentials, through the read tools and the shell. */
-import { OWN_HOME } from './fixtures/own-home.mjs';
+import './fixtures/own-home.mjs';
 import { test, describe, after } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -49,8 +49,8 @@ describe('a link does not hide the file', () => {
     fs.writeFileSync(path.join(dir, '.env'), 'A=1');
     fs.symlinkSync(path.join(dir, '.env'), path.join(dir, 'notes.txt'));
     assert.equal(isSecretPath('notes.txt', { cwd: dir }), true);
-    fs.mkdirSync(path.join(OWN_HOME, '.ssh'), { recursive: true });
-    fs.symlinkSync(path.join(OWN_HOME, '.ssh'), path.join(dir, 'keys'));
+    fs.mkdirSync(path.join(os.homedir(), '.ssh'), { recursive: true });
+    fs.symlinkSync(path.join(os.homedir(), '.ssh'), path.join(dir, 'keys'));
     assert.equal(isSecretPath(path.join(dir, 'keys', 'work'), {}), true);
   });
 });
