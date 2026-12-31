@@ -806,10 +806,12 @@ codice di uscita resta 2.
 ## `emberdoor statusline` ed `emberdoor notify`
 
 `statusline` legge la sessione che Claude Code passa a una barra di stato e stampa una riga di 120 caratteri al massimo: il
-livello di applicazione dei gate, chi ti aspetta (con `emberdoor-office` abilitato), quanto è pieno il contesto, l'ultimo
-gate che in questa sessione ha fermato o chiesto qualcosa, e le lezioni da guardare. Una parte che non ci sta viene tolta
-per intero. Esce sempre con 0 e scrive nelle metriche del progetto quanto è pieno il contesto, quando cambia.
-`statusline --help` stampa l'impostazione da aggiungere; Emberdoor non la aggiunge mai al posto tuo.
+livello di applicazione dei gate, quanti agenti ti hanno chiesto qualcosa senza dare altre notizie (con
+`emberdoor-office` abilitato), quanto è pieno il contesto, quanti budget di token sono stati superati e se il dato è
+misurato o stimato, l'ultimo gate che in questa sessione ha fermato o chiesto qualcosa, e le lezioni da guardare. Una
+parte che non ci sta viene tolta per intero. Esce sempre con 0 e scrive nelle metriche del progetto quanto è pieno il
+contesto, quando cambia. `statusline --help` stampa l'impostazione;
+[`emberdoor profile --statusline`](#emberdoor-profile-nome) la aggiunge.
 
 `notify` appartiene a [`emberdoor-office`](/it/plugins/office/) ed esce con 2 quando quel plugin non è abilitato. Gira
 finché non lo fermi. `notify --check` dice quale sistema di notifica c'è: 0 ne ha trovato uno, 1 usa il segnale acustico.
@@ -886,6 +888,10 @@ Un nome sconosciuto stampa `No profile "<nome>".` ed esce con `1`. Se `.claude/s
 `.claude/settings.local.json` o `config.json` non è un oggetto JSON, il comando indica il file, non
 scrive nulla ed esce con `1`. Se non può stabilire con quale nome è registrato il marketplace su questo
 computer, non scrive nulla ed esce con `2`.
+
+`--statusline`, da solo, aggiunge la riga di stato di Emberdoor a `.claude/settings.json`: stampa la modifica, poi scrive
+quella chiave e nessun'altra. Se hai già una riga di stato, nelle impostazioni del progetto, del tuo account o della tua
+organizzazione, non scrive nulla, dice dove si trova ed esce con `1`.
 
 `--scale <id>` (oppure `--scale=<id>`) scrive anche `scale` in `.emberdoor/config.json` e abilita i
 plugin che quella scala elenca in `profiles/scales.json` (`sme` ed `enterprise` aggiungono

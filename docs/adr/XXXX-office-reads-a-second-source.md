@@ -47,7 +47,7 @@ Compatibility, interaction capability, flexibility and safety were considered an
 | C. The views read the project's files too, through a closed list of fields | two sources, each with one writer, joined by the call | 4 | 4 | 5 | 4 | 4 | 410 |
 
 Evidence for the scores of 4 and 5 of option C: `plugins/emberdoor-office/test/panels.test.mjs`, `pane.test.ts`,
-`page.test.mjs` (65 to 120 ms at p95 over several runs on macOS). Option A keeps what `v0.3.9` does.
+`page.test.mjs` (65 to 319 ms at p95 over several runs on macOS, the slowest on a busy machine). Option A keeps what `v0.3.9` does.
 
 **Sensitivity.** With the highest weight moved to functional suitability, C still wins (410 to 295 for A). With each
 score of 3 lowered by one, C still wins (410 to 330). B would cost about as much to build and more to undo, because a

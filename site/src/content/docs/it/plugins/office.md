@@ -1,13 +1,13 @@
 ---
 title: emberdoor-office
-description: "Quali agenti lavorano nelle tue sessioni di Claude Code, con quale strumento, da quanto tempo e quale aspetta te, da un registro locale che non contiene testi."
+description: "Quali agenti lavorano nelle tue sessioni di Claude Code, con quale strumento, da quanto tempo e quale ti ha chiesto qualcosa, da un registro locale che non contiene testi."
 sidebar:
   order: 17
 last_reviewed: "2026-12-31"
 ---
 
 `emberdoor-office` è **in incubazione** e spento di default. Quando più agenti lavorano insieme, dice chi
-lavora, con quale strumento, da quanto tempo e chi aspetta un permesso.
+lavora, con quale strumento, da quanto tempo e chi ti ha chiesto un permesso.
 
 **Guarda e basta.** Niente qui avvia, ferma, consente o rifiuta qualcosa, e spegnerlo non cambia nulla di
 ciò che Emberdoor impone. Mostra quello che è stato riferito e non prova nulla sul lavoro.
@@ -26,7 +26,7 @@ Abilita il plugin, riavvia Claude Code, lavora, poi chiedi *"Chi sta lavorando?"
 ```text
 Session s-1, project 00aa11bb22cc33dd, last news 2 s ago
   session        main conversation  idle                              5 s
-  emberdoor-dev  spring-engineer    waiting for a permission  (Bash)  4 s
+  emberdoor-dev  spring-engineer    asked you at 18:40  (Bash)  4 s
 ```
 
 La prima colonna è la stanza: il plugin da cui viene l'agente, oppure `lobby` per gli agenti di Claude Code.
@@ -34,8 +34,10 @@ La prima colonna è la stanza: il plugin da cui viene l'agente, oppure `lobby` p
 | Dice | Significa |
 |---|---|
 | using a tool (`Bash`) | la chiamata è iniziata e il risultato non è stato riferito |
-| waiting for a permission | la sessione ti ha chiesto un permesso. Rispondi lì; se hai già detto sì, la chiamata è in corso e questa voce resta finché non finisce |
-| unknown, was using a tool | nessuna notizia da un minuto. L'agente può essere dentro un comando lungo. Il silenzio non è mai mostrato come lavoro |
+| asked you at 18:40 | a quell'ora la sessione ti ha chiesto un permesso, e da allora l'agente non ha riferito altro. Può aspettare ancora, oppure essere già al lavoro dopo il tuo sì: nessun evento dice che hai risposto. Il suo evento successivo chiude la domanda |
+| unknown, was using a tool; unknown, asked you at 18:40 | nessuna notizia da un minuto. L'agente può essere dentro un comando lungo. Il silenzio non è mai mostrato come lavoro, né come attesa |
+| at least 5 s | per quanto tempo si sono avute notizie dell'agente, quando ora non ce ne sono |
+| ended | l'agente ha riferito di aver finito. Un gate può rifiutare la fine: l'agente allora continua, e dalla chiamata successiva risulta di nuovo al lavoro |
 | start not seen | il registratore era spento quando l'agente ha iniziato |
 
 `export <session>` stampa una sessione in JSON, per la segnalazione di un difetto. Leggila prima di inviarla.
@@ -62,31 +64,46 @@ Per una sessione, entrambi mostrano anche ciò che Emberdoor ha scritto nel prog
 
 - **I gate**: quale ha fermato o chiesto, a chi, e la pagina che lo spiega. Mai il comando, il percorso o il motivo.
 - **Token e contesto**: *measured* (misurati) o *estimated* (stimati); il costo solo con il tuo listino, altrimenti
-  `UNPRICED`. Quanto è pieno il contesto si sa solo mentre `emberdoor statusline` è in uso.
+  `UNPRICED`. Quanto è pieno il contesto si sa solo mentre `emberdoor statusline` è in uso. È indicato
+  anche un budget di token che a fine sessione risulta superato.
 - **Memoria e passaggi di consegne**: quante lezioni e quanti segnali aspettano, e lo stato di ogni passaggio.
 
 Ciò che nessuno ha misurato appare come *not measured*, mai come 0.
 
 ## Essere avvisati, e la riga di stato
 
-`emberdoor notify` gira in un terminale e ti avvisa quando un agente ti aspetta da più di un minuto, o quando finisce un
-turno lungo. Usa le notifiche del sistema, oppure il segnale acustico del terminale dove non ci sono, e riporta solo nomi e
-identificativi. La pagina aperta fa lo stesso se il progetto lo chiede in `.emberdoor/config.json`:
+`emberdoor notify` gira in un terminale e ti avvisa:
+
+- quando un agente ti ha chiesto qualcosa da più di un minuto e da allora non se ne sa nulla;
+- quando un turno lungo finisce, o un turno finisce male;
+- quando una sessione si chiude con un budget di token del progetto superato.
+
+Se hai detto sì a un comando lungo l'avviso arriva lo stesso, perché nessuno riferisce il tuo sì. Se dopo la domanda
+l'agente ha fatto altro, l'avviso non arriva, anche se la domanda è ancora aperta.
+
+Usa le notifiche del sistema, oppure il segnale acustico del terminale dove non ci sono, e riporta solo nomi,
+identificativi e numeri. La pagina aperta fa lo stesso se il progetto lo chiede in `.emberdoor/config.json`:
 
 ```json
 { "office": { "notify": true, "notifyAfterSeconds": 60, "quietHours": "22:00-07:00" } }
 ```
 
-`emberdoor statusline` stampa una riga per la barra di stato di Claude Code: se i gate sono attivi, chi aspetta, quanto è
-pieno il contesto, l'ultimo gate intervenuto. `emberdoor statusline --help` stampa l'impostazione da aggiungere; la aggiungi
-tu. Funziona anche senza questo plugin, e in quel caso non dice chi aspetta.
+`emberdoor statusline` stampa una riga per la barra di stato di Claude Code: se i gate sono attivi, quanti
+agenti ti hanno chiesto qualcosa, quanto è pieno il contesto, quali budget di token sono stati superati, l'ultimo gate
+intervenuto. `emberdoor profile --statusline` mostra la modifica alle impostazioni del progetto e poi la esegue. La riga
+funziona anche senza questo plugin, e in quel caso non dice chi ti ha chiesto qualcosa.
 
 ## Scegliere tra bozze disegnate
 
 `/emberdoor-office:office mockups` mostra fianco a fianco le alternative di un documento di progetto (`design.v1`), ognuna
-con il suo disegno, e scrive in quel documento quella che scegli. I disegni non eseguono script e non chiedono nulla a
-nessuno. Scegliere non approva nulla, e un progetto già approvato non viene modificato. La pagina dimostra che la scelta
-viene da questo computer; non può provare che l'abbia fatta una persona.
+con il suo disegno, e segna in quel documento quella che scegli. Non scrive chi ha scelto: la pagina non può sapere chi
+ha premuto il pulsante, quindi dillo anche a Claude nella chat. Se il documento è cambiato mentre la pagina era aperta, non
+viene scelto nulla e lo vedi com'è adesso. Scegliere non approva nulla, e un progetto già approvato non viene modificato.
+
+Un disegno è fatto di elementi semplici e stili interni, con le immagini scritte al suo interno. C'è un elenco chiuso di
+ciò che può contenere (`lib/drawing.mjs`). Un disegno che contiene altro, per esempio un collegamento a un altro indirizzo,
+non viene mostrato, e la pagina dice perché. Due alternative devono avere nomi diversi nelle lettere o nelle cifre, perché
+il file di ogni disegno prende il nome da loro.
 
 ## Che cosa viene registrato
 
@@ -111,8 +128,8 @@ riga contiene solo ciò che è nell'elenco, **1** qualche riga no, con il suo nu
 c'è nulla da leggere o non è stato possibile leggerlo. `check` trova un campo o una frase fuori posto. Non
 può sapere che un nome è riservato.
 
-**Per cancellarlo.** Spegnere il plugin dentro una sessione aperta cancella anche il registro, dove Claude Code esegue il
-modulo del riquadro; se lo spegni in altro modo, la registrazione si ferma e i file restano. Claude Code cancella la cartella quando
+**Per cancellarlo.** Il registro è uno solo per tutti i tuoi progetti. Spegnere il plugin dentro una sessione aperta lo
+cancella per intero, dove Claude Code esegue il modulo del riquadro; se lo spegni in altro modo, la registrazione si ferma e i file restano. Claude Code cancella la cartella quando
 [disinstalli il plugin](https://code.claude.com/docs/en/plugins/cli-reference#plugin-uninstall) dall'ultimo posto
 in cui è installato, senza `--keep-data`. Per cancellare solo il registro, elimina `events.jsonl` ed `events.1.jsonl` in
 quella cartella. `emberdoor uninstall` elenca i due file ed `emberdoor uninstall --apply` li rimuove, per tutti i progetti.
@@ -121,7 +138,7 @@ quella cartella. `emberdoor uninstall` elenca i due file ed `emberdoor uninstall
 
 - Che Claude Code si è interrotto: un programma che si interrompe non riferisce nulla, quindi i suoi agenti diventano *unknown*.
 - Come è finito un agente e chi lo ha chiamato. Nessun hook lo dice. I rifiuti dei gate di Emberdoor vengono dalle metriche del progetto, e si vedono solo nella pagina e nel riquadro.
-- A quale chiamata si riferisce un permesso, quando un agente chiama più volte insieme lo stesso strumento. Se un'altra di quelle chiamate finisce prima, l'agente risulta al lavoro anche se aspetta ancora.
+- A quale chiamata si riferisce un permesso, quando un agente chiama più volte insieme lo stesso strumento. Se un'altra di quelle chiamate finisce prima, l'agente risulta al lavoro anche se la sua domanda può essere ancora aperta.
 - Gli ultimi istanti di `claude -p`, dove Claude Code ferma gli hook che girano in background.
 - Che hai detto sì a un permesso. Nessun hook lo riferisce.
 - Quando inizia e finisce l'agente `web-fetch` di Claude Code: per questi due eventi non esegue gli hook dei plugin.

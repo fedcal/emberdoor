@@ -63,9 +63,11 @@ without `--keep-data`. To delete the record alone, delete `events.jsonl` and `ev
   source that they only read, and join the two by `tool_use_id`.
 - **Which call a permission is for**, when an agent makes several calls of the same tool at once: the event
   names the tool and has no `tool_use_id`. If another of them returns first, the agent is shown at work
-  although it still waits.
-- **That you said yes to a permission.** No hook says it. The agent is shown as waiting until the call
-  returns, which can be long after your answer.
+  although its question may still be open.
+- **That you said yes to a permission.** No hook says it. So a question is shown with its time, never as a
+  wait: the agent's next event ends it, and after a minute without news the agent is `unknown`.
+- **That an end was refused.** A gate can send an agent back to work after its `SubagentStop`. It is shown as
+  ended until its next call, and at work from then on.
 - **When Claude Code's own `web-fetch` agent starts and ends**: for these two events it runs only the hooks
   that an organization manages.
 - **An order finer than some milliseconds.** The hooks run side by side in the background. Readers put the

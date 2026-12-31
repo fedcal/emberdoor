@@ -797,10 +797,11 @@ hold the sessions of every project. This happens even without an install record,
 ## `emberdoor statusline` and `emberdoor notify`
 
 `statusline` reads the session Claude Code gives a status line and prints one line of at most 120 characters: the
-enforcement level, who waits for you (with `emberdoor-office` enabled), how full the context is, the last gate that
-stopped or asked something in this session, and the lessons to look at. A part that does not fit is left out whole. It
-exits 0 always, and writes the share of the context in the project's metrics when it changes. `statusline --help`
-prints the setting to add; Emberdoor never adds it for you.
+enforcement level, how many agents asked you with no news since (with `emberdoor-office` enabled), how full the context
+is, how many token budgets were passed and whether that was measured or estimated, the last gate that stopped or asked
+something in this session, and the lessons to look at. A part that does not fit is left out whole. It exits 0 always,
+and writes the share of the context in the project's metrics when it changes. `statusline --help` prints the setting;
+[`emberdoor profile --statusline`](#emberdoor-profile-name) adds it.
 
 `notify` belongs to [`emberdoor-office`](/en/plugins/office/) and exits 2 when that plugin is not enabled. It runs until
 you stop it. `notify --check` says which notifier this system has: 0 one was found, 1 the bell is used instead.
@@ -877,6 +878,10 @@ An unknown name prints `No profile "<name>".` and exits `1`. If `.claude/setting
 `.claude/settings.local.json` or `config.json` is not a JSON object, the command names the file, writes
 nothing and exits `1`. If it cannot tell under which name the marketplace is registered on this
 computer, it writes nothing and exits `2`.
+
+`--statusline`, alone, adds the Emberdoor status line to `.claude/settings.json`: it prints the change, then writes that
+key and no other. If you already have a status line, in the settings of the project, of your account or of your
+organization, it writes nothing, says where that line is and exits `1`.
 
 `--scale <id>` (or `--scale=<id>`) also writes `scale` into `.emberdoor/config.json` and enables the
 plugins that scale lists in `profiles/scales.json` (`sme` and `enterprise` add `emberdoor-business`).
