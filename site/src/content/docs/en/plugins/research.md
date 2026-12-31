@@ -154,7 +154,8 @@ node <plugin>/scripts/check-study.mjs --study st-1 --answers raw.csv --report re
 
 The last one finds a question that serves no objective and raw answers that git keeps. In the report it looks for e-mail addresses,
 telephone numbers, the names in a column of the answers file, answers of three words or more, and quoted parts of an answer. It gives
-the line and never prints what it found. It says what it looked for, and never that nobody can be recognised: a name in no such
+the line and never prints what it found. A column it does not know gives 2, not measured: name it after its question, or look at it and add
+`--no-names-in "<column>"` when it names nobody. A text file has no columns, so it gives 2 too. It says what it looked for, and never that nobody can be recognised: a name in no such
 column, a job, a place or an answer told in other words is for a person to notice, as is a leading question.
 
 ## Hooks
