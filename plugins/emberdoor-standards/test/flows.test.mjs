@@ -331,8 +331,20 @@ test('F35: an obligation whose controls no pack holds is a gap', () => assert.ma
 /* ------------------------------------------------------------------ M79 */
 
 test('F38: a review that does not speak of the objectives is a gap', () => {
-  assert.match(flow('F38', CASES.F38[0]).text, /no management review names an objective/);
+  assert.match(flow('F38', CASES.F38[0]).text, /the latest management review, held on 2026-11-20, names no objective/);
   assert.equal(flow('F38', { [REVIEW]: document({ heldOn: '2026-11-20' }, reviewBody({ 'Objectives and their results': null })) }).exit, 1);
+});
+
+test('F38: the latest review of the period is the one judged, whatever an older one or the name of its file says', () => {
+  const says = (heldOn, text) => document({ heldOn }, reviewBody(text ? { 'Objectives and their results': text } : {}));
+  const named = 'o1: half of the customers get an answer the same day.';
+  const at = (name) => `.emberdoor/ims/management-reviews/${name}.md`;
+  const hidden = flow('F38', { [REVIEW]: says('2026-11-20', named), [at('2026-12-15')]: says('2026-12-15') });
+  assert.deepEqual([hidden.exit, hidden.state], [1, 'gap']);
+  assert.match(hidden.text, /the latest management review, held on 2026-12-15, names no objective/);
+  assert.equal(flow('F38', { [REVIEW]: says('2026-11-20'), [at('2026-12-15')]: says('2026-12-15', named) }).exit, 0);
+  assert.equal(flow('F38', { [REVIEW]: says('2026-12-15'), [at('2026-12-31')]: says('2026-11-20', named) }).exit, 1, 'the day held counts, not the name of the file');
+  assert.equal(flow('F38', { [at('part-two')]: says('2026-11-20') }).exit, 0, 'two parts held on one day are one review');
 });
 
 test('F41: with no site fact every control stays undetermined, even with a statement', () => {

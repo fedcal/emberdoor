@@ -8,7 +8,7 @@ import path from 'node:path';
 import { artefacts } from './artefacts.mjs';
 import { state } from './flow-state.mjs';
 import { textOf } from './files.mjs';
-import { sections } from './ims-documents.mjs';
+import { readDocument, sections } from './ims-documents.mjs';
 import { readRegister } from './kernel.mjs';
 import { isNonFunctional, withoutTarget } from './nfr-targets.mjs';
 import { setting } from './settings.mjs';
@@ -213,13 +213,17 @@ function obligationsReachAControl(project, reads) {
     .map((r) => gap(`${r.id}: none of its controls is the id of a control in an installed pack`));
 }
 
-/** F38: the review of the period says how the objectives went, and names them. */
+/** F38: the latest review of the period says how the objectives went, and names them. An older one does not speak for it. */
 function theReviewReadsTheObjectives(project, reads, own) {
-  const files = own.filter((s) => s.element === 'I8').flatMap((s) => s.records);
   const ids = reads.get('objectives').rows.map((r) => r.id);
-  if (!files.length || !ids.length) return [];
-  const read = files.map((f) => sections(fs.readFileSync(f, 'utf8')).get('Objectives and their results') ?? '');
-  return read.some((text) => ids.some((id) => text.split(/[^A-Za-z0-9._-]+/).includes(id))) ? [] : [gap(`no management review names an objective of the register (${ids.slice(0, 5).join(', ')})`, files)];
+  const files = [...new Set(own.filter((s) => s.element === 'I8').flatMap((s) => s.records))];
+  const held = files.map((file) => ({ file, ...readDocument(project.kernel, file) })).map((r) => ({ ...r, day: String(r.head?.heldOn ?? '') }))
+    .filter((r) => !r.why && r.day >= project.from && r.day <= project.on);
+  if (!held.length || !ids.length) return [];
+  const day = held.map((r) => r.day).sort().at(-1);
+  const latest = held.filter((r) => r.day === day);
+  const names = ({ body }) => { const words = (sections(body).get('Objectives and their results') ?? '').split(/[^A-Za-z0-9._-]+/); return ids.some((id) => words.includes(id)); };
+  return latest.some(names) ? [] : [gap(`the latest management review, held on ${day}, names no objective of the register (${ids.slice(0, 5).join(', ')})`, latest.map((r) => r.file))];
 }
 
 /** F39: a runbook says who answers for it and when somebody last followed it. */
