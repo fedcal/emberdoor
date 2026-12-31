@@ -95,5 +95,14 @@ describe('a rendered artefact', () => {
     assert.equal(fs.readFileSync(path.join(dir, 'mine.html'), 'utf8'), '<p>by hand</p>');
     assert.equal(run('missing.md').status, 2);
     assert.equal(run('note.md', '--out', 'note.md').status, 2);
+    for (const [name, content] of [['empty.md', ' \n'], ['blob.md', 'a\u0000b']]) {
+      fs.writeFileSync(path.join(dir, name), content);
+      assert.equal(run(name).status, 2, name);
+    }
+  });
+
+  test('a heading that is a link is plain text in the contents', () => {
+    const html = renderHtml('## [One](https://example.com)\n\n## Two\n');
+    assert.match(html, /<li><a href="#[^"]*">One<\/a><\/li>/);
   });
 });

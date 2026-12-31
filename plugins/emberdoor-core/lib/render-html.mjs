@@ -121,7 +121,7 @@ export function renderHtml(source, { lang = 'en' } = {}) {
   const meta = Object.entries(data).map(([k, v]) => `<dt>${escape(k)}</dt><dd>${escape(Array.isArray(v) ? v.join(', ') : v ?? '')}</dd>`);
   const listed = headings.filter((h) => h.level === 2 || h.level === 3);
   const contents = listed.length > 1
-    ? `<nav aria-label="Contents">\n<ul>\n${listed.map((h) => `<li><a href="#${h.id}">${inline(h.text)}</a></li>`).join('\n')}\n</ul>\n</nav>\n`
+    ? `<nav aria-label="Contents">\n<ul>\n${listed.map((h) => `<li><a href="#${h.id}">${inline(h.text.replace(/\[([^\]]*)\]\([^)]*\)/g, '$1'))}</a></li>`).join('\n')}\n</ul>\n</nav>\n`
     : '';
   const hash = crypto.createHash('sha256').update(STYLE).digest('base64');
   return `<!DOCTYPE html>
@@ -167,7 +167,9 @@ export function renderCommand(argv) {
     if (there && !(there.isFile() && fs.readFileSync(target, 'utf8').includes(GENERATOR))) {
       return refuse(`${target} exists and was not written by emberdoor render: it is left as it is`);
     }
-    fs.writeFileSync(target, renderHtml(fs.readFileSync(source, 'utf8'), { lang }));
+    const text = fs.readFileSync(source, 'utf8');
+    if (!text.trim() || text.includes('\u0000')) return refuse(`${source} is empty or not a text file`);
+    fs.writeFileSync(target, renderHtml(text, { lang }));
   } catch (err) {
     return refuse(`not rendered: ${err.code || err.message}`);
   }

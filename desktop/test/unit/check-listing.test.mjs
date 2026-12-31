@@ -53,6 +53,20 @@ test('each fault exits 1 and is named', () => {
   assert.match(run({ en: entry().en }).stdout, /winget\.it: the entry has no text in this language/);
 });
 
+test('what the review found: holes, claims, sources, negations and other languages', () => {
+  for (const text of ['To be confirmed', 'Da completare', 'Insert text here', 'Hello %s', 'Award-winning window', 'Number one',
+    'Trusted by thousands', 'Garantisce la sicurezza', 'The only window', 'La prima finestra']) {
+    assert.equal(changed({ shortDescription: text }).status, 1, text);
+  }
+  for (const text of ['First, open a project', 'Prima apri un progetto', 'It reads only your files', 'Needs Node.js 22']) {
+    assert.equal(changed({ shortDescription: text }).status, 0, text);
+  }
+  assert.equal(changed({ shortDescription: 'The best one', sources: { shortDescription: ['https://'] } }).status, 1);
+  assert.match(changed({ description: 'You do not need git, Node.js or Claude Code.' }).stdout, /does not name git/);
+  const three = entry();
+  assert.equal(run({ ...three, fr: three.en }).status, 2);
+});
+
 test('a claim with a source passes', () => {
   assert.equal(changed({ shortDescription: 'Shows 31 plugins.', sources: { shortDescription: ['https://example.com/count'] } }).status, 0);
 });

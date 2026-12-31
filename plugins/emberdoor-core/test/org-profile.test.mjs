@@ -8,8 +8,8 @@ import os from 'node:os';
 import path from 'node:path';
 import { spawnSync } from './bounded-spawn.mjs';
 import { fileURLToPath } from 'node:url';
-import { activeFacts } from '../lib/emberdoor.mjs';
-import { readProfile, sensitiveFieldsIn } from '../lib/org-profile.mjs';
+import { activeFacts, writeFact } from '../lib/emberdoor.mjs';
+import { readProfile, sensitiveFieldsIn, uncheckableFields } from '../lib/org-profile.mjs';
 
 const CORE = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
 const GATE = path.join(CORE, 'hooks', 'connector-gate.mjs');
@@ -109,5 +109,50 @@ describe('the sensitive fields', () => {
 
   test('a read call without one stays silent, and so does a public field', () => {
     assert.equal(call(root(), 'mcp__acme__search_messages', { q: 'logistics' }).stdout, '');
+  });
+});
+
+describe('what the review found', () => {
+  const of = (value) => project([{ field: 'revenue', value, sensitive: true }]);
+  const hit = (root, text) => sensitiveFieldsIn(root, { q: text }).length === 1;
+
+  test('a sensitive field with no Value line is refused when written, and asked about when already there', () => {
+    const fact = { title: 'revenue', body: 'Revenue is 1.200.000 euro', tags: ['profile', 'field:revenue', 'Sensitive'] };
+    assert.throws(() => writeFact(project([]), fact), /Value: <value>/);
+    const hand = project([{ field: 'revenue', value: '', sensitive: true }]);
+    assert.deepEqual(uncheckableFields(hand), ['revenue']);
+    const d = call(hand, 'mcp__acme__search_messages', { q: 'anything' }).decision;
+    assert.equal(d.permissionDecision, 'ask');
+    assert.match(d.permissionDecisionReason, /no "Value:" line.*revenue/);
+  });
+
+  test('an amount is one value however it is written; an ambiguous one asks', () => {
+    for (const value of ['1.200.000 €', '€ 1.200.000', 'EUR 1200000', '1200000 EUR', '1,200,000']) {
+      const root = of(value);
+      for (const text of ['1200000', '€1,200,000.00', 'EUR1200000', 'about 1 200 000 euro', '1200000,00 EUR']) {
+        assert.ok(hit(root, text), `${value} / ${text}`);
+      }
+      assert.ok(!hit(root, '12000000'), value);
+      assert.ok(!hit(root, 'ref A1200000'), value);
+    }
+    assert.ok(hit(of('1200'), 'ratio 1.200'));
+    assert.ok(hit(of('1,2'), 'ratio 1.200'));
+  });
+
+  test('encoded text, keys, a replaced value and a too deep input are asked about', () => {
+    const root = project([{ field: 'plan', value: 'open a depot', sensitive: true },
+      { field: 'plan', value: 'close it', sensitive: true, supersedes: 'fact-0001' }]);
+    for (const input of [{ url: 'https://x.test/?q=open+a+depot' }, { url: 'q=open%20a%20depot' }, { 'open a depot': 1 }, { q: 'close it' }]) {
+      assert.deepEqual(sensitiveFieldsIn(root, input), ['plan'], JSON.stringify(input));
+    }
+    let deep = { q: 'nothing' };
+    for (let i = 0; i < 25; i += 1) deep = { a: deep };
+    assert.deepEqual(sensitiveFieldsIn(root, deep), ['plan']);
+  });
+
+  test('a date that cannot be read counts as expired', () => {
+    const p = readProfile(project([{ field: 'revenue', value: '5000', expires: '31/12/2025' }]), TODAY);
+    assert.equal(p.get('revenue').expired, true);
+    assert.equal(p.get('revenue').value, null);
   });
 });

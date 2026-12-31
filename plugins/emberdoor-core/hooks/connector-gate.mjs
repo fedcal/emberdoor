@@ -64,7 +64,7 @@ import {
 } from '../lib/emberdoor.mjs';
 import { isHookEnd } from '../lib/hook-end.mjs';
 import { gateRuntimeBlock } from '../lib/preflight.mjs';
-import { sensitiveFieldsIn } from '../lib/org-profile.mjs';
+import { sensitiveFieldsIn, uncheckableFields } from '../lib/org-profile.mjs';
 import { loadOutwardTools, classifyTool, compileToolClasses, findApproval, readApprovals } from '../lib/outward-tools.mjs';
 import { toolAliases } from '../lib/names.mjs';
 import { stateFiles, stateName } from '../lib/state-folders.mjs';
@@ -128,9 +128,10 @@ function gate(input, root, cfg, chain) {
   const v = classifyTool(name, table.table || null, compileToolClasses(cfg.connectors?.toolClasses));
   if (!v || v.class === 'local') pass();
   const secret = [...new Set((chain || [root]).flatMap((d) => sensitiveFieldsIn(d, input.tool_input)))];
-  const named = secret.length
-    ? `\nThe input carries the value of a sensitive profile field: ${oneLine(secret.join(', ')).slice(0, 200)}. It would leave this machine.`
-    : '';
+  const blind = [...new Set((chain || [root]).flatMap((d) => uncheckableFields(d)))];
+  const listed = (fields) => oneLine(fields.join(', ')).slice(0, 200);
+  const named = (secret.length ? `\nThe input carries the value of a sensitive profile field: ${listed(secret)}. It would leave this machine.` : '')
+    + (blind.length ? `\nA sensitive profile field has no "Value:" line, so the input cannot be compared with it: ${listed(blind)}.` : '');
   if (!v.gated) {
     if (!named) pass();
     recordMetric(root, { kind: 'gate_escalated', gate: 'connector-sensitive', tool: name.slice(0, 200) });

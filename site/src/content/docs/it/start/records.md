@@ -1,6 +1,7 @@
 ---
 title: Che cosa Emberdoor registra e contatta
 description: Ogni connessione di rete dei plugin, ogni programma che avviano e ogni file che conservano.
+last_reviewed: 2026-12-31
 ---
 
 Questa pagina elenca ciò che il codice dei plugin fa sul tuo computer. Un test la confronta con il sorgente. Claude Code, il modello e i comandi che esegui usano la rete per conto proprio, e non sono elencati qui.

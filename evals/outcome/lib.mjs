@@ -23,7 +23,7 @@ export const Z_POWER_80 = 0.841621;
  */
 export const ARMS = Object.freeze({
   B0: 'plain Claude Code: no Emberdoor, no superpowers',
-  B1: 'Emberdoor only: emberdoor-core + emberdoor-dev + emberdoor-quality, project initialised with `emberdoor init`; no superpowers (Emberdoor does not depend on it)',
+  B1: 'Emberdoor only: every plugin of the marketplace, project initialised with `emberdoor init`; no superpowers (Emberdoor does not depend on it)',
   B2: 'superpowers only: optional competitor arm, never in the default plan',
 });
 export const DEFAULT_ARMS = ['B0', 'B1'];
