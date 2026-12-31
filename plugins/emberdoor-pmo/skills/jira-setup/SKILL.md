@@ -1,6 +1,6 @@
 ---
 name: jira-setup
-description: Bring a Jira Cloud project under governance with exact, idempotent REST v3 and Agile API calls — issue type scheme, a workflow whose statuses map cleanly to status categories, the field set including story points and sprint resolved by name, board and sprint configuration, saved JQL filters, and automation that does not fight the team. Reports what Jira permissions block before attempting anything. Use when starting a Jira project, when a board's states cannot be mapped, or when reports disagree with the board. Not for GitHub governance, not for deciding process, not for writing requirements.
+description: Sets up a Jira Cloud project, with workflow, fields, board, sprints, JQL filters and automation. Use when a Jira project starts or its board and reports disagree. Not for GitHub (github-setup).
 argument-hint: "[--project KEY] [--types] [--workflow] [--fields] [--board] [--filters] [--all] [--dry-run]"
 user-invocable: true
 agent: emberdoor-pmo:tracker-operator
@@ -37,6 +37,10 @@ also requires.
 
 Default posture is `--dry-run`: print the calls, apply after approval. Credentials come from
 `JIRA_BASE_URL`, `JIRA_EMAIL` and `JIRA_API_TOKEN` in the environment, and are never printed.
+
+## What it covers and when to use it
+
+Bring a Jira Cloud project under governance with exact, idempotent REST v3 and Agile API calls — issue type scheme, a workflow whose statuses map cleanly to status categories, the field set including story points and sprint resolved by name, board and sprint configuration, saved JQL filters, and automation that does not fight the team. Reports what Jira permissions block before attempting anything. Use when starting a Jira project, when a board's states cannot be mapped, or when reports disagree with the board. Not for GitHub governance, not for deciding process, not for writing requirements.
 
 ## Step 1 — Preflight, and read the permissions honestly
 

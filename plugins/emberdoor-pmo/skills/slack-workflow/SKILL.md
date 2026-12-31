@@ -1,6 +1,6 @@
 ---
 name: slack-workflow
-description: Wire delivery events into Slack without creating a channel nobody reads — channel taxonomy with owners, a suppression policy applied before any integration is built, Block Kit messages that lead with the ask, incident channel protocol, least-privilege bot scopes, and an alert-fatigue audit that measures the action rate instead of asserting noise. Use when connecting a tracker, pipeline or alerting system to Slack, before granting a bot token, or when a channel has become unreadable. Not for Slack app development, not for deciding what to build, not for reading channel history out of curiosity.
+description: Sends delivery events to Slack with few channels, clear messages and little noise. Use when connecting a tracker, pipeline or alerts, or before giving a bot token.
 argument-hint: "[--design] [--audit] [--incident] [--channel \"#alerts-api\"] [--dry-run]"
 user-invocable: true
 agent: emberdoor-pmo:slack-operator
@@ -20,6 +20,10 @@ of proof.
 
 `--dry-run` is the default for anything that writes. A posted message is not undoable in any
 meaningful sense: people have read it, and deleting it leaves a visible gap.
+
+## What it covers and when to use it
+
+Wire delivery events into Slack without creating a channel nobody reads — channel taxonomy with owners, a suppression policy applied before any integration is built, Block Kit messages that lead with the ask, incident channel protocol, least-privilege bot scopes, and an alert-fatigue audit that measures the action rate instead of asserting noise. Use when connecting a tracker, pipeline or alerting system to Slack, before granting a bot token, or when a channel has become unreadable. Not for Slack app development, not for deciding what to build, not for reading channel history out of curiosity.
 
 ## Step 0 — Preflight
 

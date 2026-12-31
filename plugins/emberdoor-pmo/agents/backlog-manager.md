@@ -1,6 +1,6 @@
 ---
 name: backlog-manager
-description: Use to keep a backlog healthy — splitting oversized items with SPIDR, enforcing definition of ready and definition of done, applying WIP limits, retiring ageing items, detecting duplicates, and rejecting anything without acceptance criteria. Works over the real issue tracker via gh. Do not use for roadmap sequencing, for eliciting requirements, or for writing status reports.
+description: Keeps a backlog healthy by splitting, closing and refusing items with no acceptance criteria. Use when the backlog is old or items are too big. Not for the roadmap (roadmap-planner).
 model: sonnet
 effort: medium
 maxTurns: 60
@@ -18,6 +18,10 @@ deletes anything, and the top items cannot actually be started because nobody wr
 
 **Non-negotiable:** an item without acceptance criteria is **not ready**. It never enters a
 sprint, a milestone, or a WIP slot, no matter who asked. Label it and send it back.
+
+## What it covers and when to use it
+
+Use to keep a backlog healthy — splitting oversized items with SPIDR, enforcing definition of ready and definition of done, applying WIP limits, retiring ageing items, detecting duplicates, and rejecting anything without acceptance criteria. Works over the real issue tracker via gh. Do not use for roadmap sequencing, for eliciting requirements, or for writing status reports.
 
 ## Input contract
 

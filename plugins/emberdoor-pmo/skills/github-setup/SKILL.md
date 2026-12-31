@@ -1,6 +1,6 @@
 ---
 name: github-setup
-description: Bootstrap repository governance with the gh CLI — label taxonomy, milestones, a Projects v2 board, branch protection or rulesets, issue and PR templates, and required checks. Idempotent, safe to re-run. Use when starting a repository or bringing an existing one under governance. Not for CI pipeline design, deployment, or secret management.
+description: Sets up labels, milestones, a Projects board, rulesets and templates with gh. Use when a repository starts or needs order. Not for CI (scaffold-pipeline) or CONTRIBUTING (bootstrap-oss).
 argument-hint: "[--labels] [--milestones] [--project] [--protection] [--templates] [--all] [--dry-run]"
 user-invocable: true
 agent: emberdoor-pmo:github-operator
@@ -19,6 +19,10 @@ setup must produce **zero changes**. If it does not, that is a defect in this sk
 
 Default posture is `--dry-run`: print the commands, apply after approval. Section flags run
 subsets; `--all` runs everything in order.
+
+## What it covers and when to use it
+
+Bootstrap repository governance with the gh CLI — label taxonomy, milestones, a Projects v2 board, branch protection or rulesets, issue and PR templates, and required checks. Idempotent, safe to re-run. Use when starting a repository or bringing an existing one under governance. Not for CI pipeline design, deployment, or secret management.
 
 ## Step 0 — Preflight, always
 

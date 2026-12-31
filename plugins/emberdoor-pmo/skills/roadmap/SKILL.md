@@ -1,6 +1,6 @@
 ---
 name: roadmap
-description: Create or revise a delivery roadmap, producing a plan.v1 artifact plus a human-readable ROADMAP.md. Use when starting a project, planning a quarter, or when a re-planning trigger has fired and the existing roadmap must be revised rather than rewritten. Not for sprint planning or task breakdown.
+description: Creates or revises a delivery roadmap as ROADMAP.md and plan.v1. Use when starting a project, planning a quarter or replanning. Not for sprint planning (run-sprint).
 argument-hint: "[--revise] [--horizon 2q] [--plan .emberdoor/blackboard/<wave>/roadmap-planner.json]"
 user-invocable: true
 agent: emberdoor-pmo:roadmap-planner
@@ -21,6 +21,10 @@ Two modes:
 - **Create** (default) — no usable prior roadmap exists.
 - **Revise** (`--revise`) — a prior `plan.v1` exists and a trigger fired. Milestone ids are
   preserved; the diff is recorded. Never regenerate from scratch.
+
+## What it covers and when to use it
+
+Create or revise a delivery roadmap, producing a plan.v1 artifact plus a human-readable ROADMAP.md. Use when starting a project, planning a quarter, or when a re-planning trigger has fired and the existing roadmap must be revised rather than rewritten. Not for sprint planning or task breakdown.
 
 ## Step 0 — Gather inputs, and record what is missing
 

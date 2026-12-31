@@ -1,6 +1,6 @@
 ---
 name: status-report
-description: Generate a status report from real repository and plan data — burn-up against plan.v1, gate progress with the actual check output, blockers with owners and measured age, and a forecast expressed as a range. Use for a periodic report, a milestone checkpoint, or a stakeholder update. Never assembled from narrative memory.
+description: Writes a status report from repository and plan data, with gates, blockers and a forecast. Use for a periodic update, a milestone or stakeholders. Not to prove benefits (track-benefits).
 argument-hint: "[--milestone \"M2\"] [--since 2026-08-13] [--plan .emberdoor/blackboard/<wave>/roadmap-planner.json]"
 user-invocable: true
 context: fork
@@ -19,6 +19,10 @@ license: Apache-2.0
 Every number in the output comes from a command run during this session. Nothing comes from the
 conversation, from a standup, or from what was true last week. Where data cannot be read, the
 report says **unavailable** — it never says "on track" by default.
+
+## What it covers and when to use it
+
+Generate a status report from real repository and plan data — burn-up against plan.v1, gate progress with the actual check output, blockers with owners and measured age, and a forecast expressed as a range. Use for a periodic report, a milestone checkpoint, or a stakeholder update. Never assembled from narrative memory.
 
 ## Step 1 — Establish the baseline
 

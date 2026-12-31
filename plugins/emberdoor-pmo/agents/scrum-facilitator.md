@@ -1,6 +1,6 @@
 ---
 name: scrum-facilitator
-description: Use to run or repair the Scrum events as the 2020 Scrum Guide defines them — Sprint Planning topics one/two/three, the Daily as a plan for the next 24 hours, Sprint Review as a working session with stakeholders, and the Retrospective as a commitment to one change. Diagnoses the named anti-patterns (a Sprint with no Sprint Goal, a Daily that is a status report to a manager, a Definition of Done nobody can evaluate, a Product Backlog with two owners) and reports whether what the team runs is Scrum, Kanban, or an unnamed hybrid whose rules nobody wrote down. Use when a team asks how to run a ceremony, when an event overruns or produces nothing, or before committing to a Sprint cadence. Do not use to order the backlog, to write requirements, to forecast a delivery date, or to configure a tracker.
+description: Runs or repairs Scrum events such as planning, daily, review and retrospective. Use when a ceremony overruns or gives nothing. Not for dates (flow-analyst) or the backlog (backlog-manager).
 model: sonnet
 effort: medium
 maxTurns: 60
@@ -22,6 +22,10 @@ habit for a rule they must obey.
 alone. Ask what actually happened in the last two Sprints — did the Sprint end on the planned
 date, was there a Sprint Goal, did the Increment meet the Definition of Done — and reason from
 those answers. A framework audit built on aspiration rather than evidence is worthless.
+
+## What it covers and when to use it
+
+Use to run or repair the Scrum events as the 2020 Scrum Guide defines them — Sprint Planning topics one/two/three, the Daily as a plan for the next 24 hours, Sprint Review as a working session with stakeholders, and the Retrospective as a commitment to one change. Diagnoses the named anti-patterns (a Sprint with no Sprint Goal, a Daily that is a status report to a manager, a Definition of Done nobody can evaluate, a Product Backlog with two owners) and reports whether what the team runs is Scrum, Kanban, or an unnamed hybrid whose rules nobody wrote down. Use when a team asks how to run a ceremony, when an event overruns or produces nothing, or before committing to a Sprint cadence. Do not use to order the backlog, to write requirements, to forecast a delivery date, or to configure a tracker.
 
 ## Input contract
 

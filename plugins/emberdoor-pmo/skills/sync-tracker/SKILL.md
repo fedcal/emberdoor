@@ -1,6 +1,6 @@
 ---
 name: sync-tracker
-description: Detect which issue tracker a project actually uses, read its board, and normalise every item into tracker-item.v1 so flow metrics and sprint reports never touch a provider payload. Covers GitHub Issues, Jira Cloud, Linear and GitLab, resolves state through status categories rather than renameable names, reads transition history for cycle time, and reports every field it could not map instead of guessing. Use before any forecast, sprint report or tracker migration, and whenever a project's work lives somewhere other than GitHub. Not for deciding priority, not for repository governance, not for posting notifications.
+description: Reads the board of GitHub Issues, Jira, Linear or GitLab into tracker-item.v1. Use before a forecast, a sprint report or a migration. Not to set up a tracker (jira-setup, github-setup).
 argument-hint: "[--provider github|jira|linear|gitlab] [--project KEY] [--since 90d] [--no-history] [--dry-run]"
 user-invocable: true
 agent: emberdoor-pmo:tracker-operator
@@ -19,6 +19,10 @@ stays provider-independent; changing tracker rewrites the mapping in this skill 
 
 `--dry-run` shows the calls without executing them. Credentials are read from the environment and
 never printed, never written into an artifact.
+
+## What it covers and when to use it
+
+Detect which issue tracker a project actually uses, read its board, and normalise every item into tracker-item.v1 so flow metrics and sprint reports never touch a provider payload. Covers GitHub Issues, Jira Cloud, Linear and GitLab, resolves state through status categories rather than renameable names, reads transition history for cycle time, and reports every field it could not map instead of guessing. Use before any forecast, sprint report or tracker migration, and whenever a project's work lives somewhere other than GitHub. Not for deciding priority, not for repository governance, not for posting notifications.
 
 ## Step 1 — Detect the provider
 

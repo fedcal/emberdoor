@@ -1,6 +1,6 @@
 ---
 name: office
-description: Show which agents are working in Claude Code sessions on this computer, on which tool, for how long, and which one asked for a permission, read from the local record of emberdoor-office. Also opens the same office as a page on this computer, shows the mockups of a design record to choose from, checks that the record holds no text, and exports one session for a bug report. Use when someone asks who is working, whether an agent is stuck or asked something, what a past session did, or to see mockups side by side. Not for judging the work of an agent, and not for commanding one.
+description: Shows which agents work in Claude Code now, on what, and which one asked for a permission. Use when asked if an agent is stuck, what a session did, or to see mockups side by side.
 allowed-tools: Bash(node ${CLAUDE_PLUGIN_ROOT}/scripts/office-record.mjs *) Bash(node ${CLAUDE_PLUGIN_ROOT}/scripts/office.mjs *) Bash(node ${CLAUDE_PLUGIN_ROOT}/scripts/companion.mjs *)
 disallowed-tools: mcp__* Write Edit NotebookEdit
 argument-hint: "[show | open | mockups | check | export <session>]"
@@ -17,6 +17,10 @@ license: Apache-2.0
 
 The plugin's hooks write one line for each event of a session: who, which tool, when. This skill reads
 that record. It starts nothing, stops nothing and answers no question for an agent.
+
+## What it covers and when to use it
+
+Show which agents are working in Claude Code sessions on this computer, on which tool, for how long, and which one asked for a permission, read from the local record of emberdoor-office. Also opens the same office as a page on this computer, shows the mockups of a design record to choose from, checks that the record holds no text, and exports one session for a bug report. Use when someone asks who is working, whether an agent is stuck or asked something, what a past session did, or to see mockups side by side. Not for judging the work of an agent, and not for commanding one.
 
 ## Run it
 

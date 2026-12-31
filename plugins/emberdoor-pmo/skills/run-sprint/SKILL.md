@@ -1,6 +1,6 @@
 ---
 name: run-sprint
-description: Run one Sprint end to end against the real board — Planning that produces a Sprint Goal before it selects items, a Daily that replans the next 24 hours, a Review that changes the Product Backlog, and a close-out that returns undone work instead of rolling it silently. Each event has an entry gate that can fail. Use to start, run or close a Sprint, or to repair one that produced no usable Increment. Not for ordering the backlog, writing requirements, forecasting a release date, or configuring a board.
+description: Runs one sprint on the real board, with goal, daily, review and close. Use to start, run or close a sprint. Not to order the backlog (groom-backlog) or forecast a date (forecast-delivery).
 argument-hint: "[--plan | --daily | --review | --close] [--sprint \"S14\"] [--dry-run]"
 user-invocable: true
 agent: emberdoor-pmo:scrum-facilitator
@@ -20,6 +20,10 @@ a decision, and the cost lands two weeks later.
 
 `--dry-run` is the default posture for every tracker mutation: show the command, apply on
 approval.
+
+## What it covers and when to use it
+
+Run one Sprint end to end against the real board — Planning that produces a Sprint Goal before it selects items, a Daily that replans the next 24 hours, a Review that changes the Product Backlog, and a close-out that returns undone work instead of rolling it silently. Each event has an entry gate that can fail. Use to start, run or close a Sprint, or to repair one that produced no usable Increment. Not for ordering the backlog, writing requirements, forecasting a release date, or configuring a board.
 
 ## Phase gates
 

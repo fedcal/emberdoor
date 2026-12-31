@@ -1,6 +1,6 @@
 ---
 name: run-retrospective
-description: Facilitate a retrospective that ends with one owned, dated change instead of a list of observations — evidence gathered from the board before opinions are collected, a format chosen for the situation rather than by habit, blameless framing that attacks the system, and a check that last cycle's action actually happened. Use at the end of a Sprint or iteration, after a painful delivery, or when the same complaint keeps returning. Not for production incident postmortems, not for evaluating people, and not for deciding scope.
+description: Runs a retrospective that ends with one change, an owner and a date. Use after a sprint or a hard delivery, or when a complaint returns. Not for a production incident (postmortem).
 argument-hint: "[--format timeline|starfish|5whys|sailboat] [--check-previous] [--dry-run]"
 user-invocable: true
 agent: emberdoor-pmo:scrum-facilitator
@@ -19,6 +19,10 @@ team that produces insight without change learns, correctly, that the meeting do
 
 The output of this skill is **one** improvement with a name and a date. Not five. One that
 happens beats five that are listed.
+
+## What it covers and when to use it
+
+Facilitate a retrospective that ends with one owned, dated change instead of a list of observations — evidence gathered from the board before opinions are collected, a format chosen for the situation rather than by habit, blameless framing that attacks the system, and a check that last cycle's action actually happened. Use at the end of a Sprint or iteration, after a painful delivery, or when the same complaint keeps returning. Not for production incident postmortems, not for evaluating people, and not for deciding scope.
 
 ## Step 0 — Check the previous action first
 

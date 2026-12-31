@@ -1,6 +1,6 @@
 ---
 name: write-requirements
-description: Elicit and record requirements as requirement.v1 artifacts with the ambiguity checklist applied — story mapping, Given/When/Then acceptance criteria, measurable non-functional targets, and requirement-to-test traceability. Use before planning or building anything whose success criteria are not yet written down. Not for roadmap sequencing or backlog mechanics.
+description: Writes requirements with user stories, Given/When/Then criteria and measurable targets. Use before building anything whose success is not written down. Not for the roadmap.
 argument-hint: "[--from docs/notes.md] [--kind nfr] [--check-only]"
 user-invocable: true
 agent: emberdoor-pmo:requirements-analyst
@@ -20,6 +20,10 @@ stand in for numbers.
 
 `--check-only` runs the ambiguity checklist over existing requirements and reports, without
 authoring anything.
+
+## What it covers and when to use it
+
+Elicit and record requirements as requirement.v1 artifacts with the ambiguity checklist applied — story mapping, Given/When/Then acceptance criteria, measurable non-functional targets, and requirement-to-test traceability. Use before planning or building anything whose success criteria are not yet written down. Not for roadmap sequencing or backlog mechanics.
 
 ## Step 0 — Read what already exists
 

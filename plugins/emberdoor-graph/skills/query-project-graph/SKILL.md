@@ -1,6 +1,6 @@
 ---
 name: query-project-graph
-description: Answer "what depends on this file", "what does this change touch", "what does this file import" and "where is this file or heading" from a graph of the project's files that is checked to be fresh, with the file and line behind every edge. Use before moving, deleting or changing a file others may import, before reading many files to orient, or to list what a branch reaches. Imports are read for JavaScript, TypeScript, Python and Java. Not for symbol or call analysis; an empty answer is not proof that nothing depends on a file.
+description: Answers what depends on a file, what it imports and what a change touches. Use before moving, deleting or changing a file. An empty answer is no proof; it reads no symbols or calls.
 allowed-tools: Read Bash(node "${CLAUDE_PLUGIN_ROOT}/scripts/graph.mjs" *)
 argument-hint: "impact <file>... | importers|imports|show|outline <file> | path <a> <b> | find <text> | stats | status | build"
 user-invocable: true
@@ -16,6 +16,10 @@ license: Apache-2.0
 
 The graph holds names and relations, never file contents. It is computed from the tree, so it can be
 deleted and rebuilt at any time. Nothing is sent anywhere and no project code is run.
+
+## What it covers and when to use it
+
+Answer "what depends on this file", "what does this change touch", "what does this file import" and "where is this file or heading" from a graph of the project's files that is checked to be fresh, with the file and line behind every edge. Use before moving, deleting or changing a file others may import, before reading many files to orient, or to list what a branch reaches. Imports are read for JavaScript, TypeScript, Python and Java. Not for symbol or call analysis; an empty answer is not proof that nothing depends on a file.
 
 ## Run it
 

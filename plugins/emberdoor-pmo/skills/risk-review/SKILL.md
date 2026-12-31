@@ -1,6 +1,6 @@
 ---
 name: risk-review
-description: Run a periodic risk review — re-score existing risk.v1 artifacts, identify new risks with category prompts, check detection signals against real repository data, and escalate everything that crossed its threshold. Use at a milestone gate, on a fixed cadence, or after any event that changed the plan. Not for security threat modelling or legal rulings.
+description: Reviews a delivery project's risks again, finds new ones and escalates. Use before a milestone, on a fixed day or after the plan changed. Not for security threats (threat-model).
 argument-hint: "[--full] [--since 2026-07-27] [--escalate-only]"
 user-invocable: true
 agent: emberdoor-pmo:risk-manager
@@ -22,6 +22,10 @@ quarter's.
 `--full` runs all eight identification prompt sets (do this quarterly and at every milestone
 gate). Default runs the update path plus the prompt sets for categories touched by changes since
 the last review. `--escalate-only` re-scores and escalates without adding new risks.
+
+## What it covers and when to use it
+
+Run a periodic risk review — re-score existing risk.v1 artifacts, identify new risks with category prompts, check detection signals against real repository data, and escalate everything that crossed its threshold. Use at a milestone gate, on a fixed cadence, or after any event that changed the plan. Not for security threat modelling or legal rulings.
 
 ## Step 1 — Load the register and the plan
 

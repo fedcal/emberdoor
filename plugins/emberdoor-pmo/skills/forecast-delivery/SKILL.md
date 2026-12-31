@@ -1,6 +1,6 @@
 ---
 name: forecast-delivery
-description: Answer "when will this be done" with a probability distribution computed from measured throughput — Monte Carlo over the last 8-12 periods, scope-growth measured rather than assumed away, p50/p85/p95 dates, and a deterministic bracket as a sanity check. Also computes cycle time percentiles, throughput, WIP, ageing work in progress and DORA's five delivery metrics. Refuses to emit a single committed date. Use before committing to a deadline, when a stakeholder asks for a date, when setting WIP limits, or when a board is slow for unclear reasons. Not for cost estimation, not for facilitating ceremonies, not for reading a tracker's API.
+description: Answers when work will be done, as p50, p85 and p95 dates from measured throughput. Use before a deadline is promised or WIP limits are set. Not for cost (estimate-project).
 argument-hint: "[--items 45] [--periods 12] [--trials 10000] [--dora] [--diagnose]"
 user-invocable: true
 agent: emberdoor-pmo:flow-analyst
@@ -20,6 +20,10 @@ sophisticated model over wishful inputs.
 
 **This skill never emits a single date.** If the caller insists, it returns the p85 date labelled
 as the 85th percentile, and states what the other 15% looks like.
+
+## What it covers and when to use it
+
+Answer "when will this be done" with a probability distribution computed from measured throughput — Monte Carlo over the last 8-12 periods, scope-growth measured rather than assumed away, p50/p85/p95 dates, and a deterministic bracket as a sanity check. Also computes cycle time percentiles, throughput, WIP, ageing work in progress and DORA's five delivery metrics. Refuses to emit a single committed date. Use before committing to a deadline, when a stakeholder asks for a date, when setting WIP limits, or when a board is slow for unclear reasons. Not for cost estimation, not for facilitating ceremonies, not for reading a tracker's API.
 
 ## Step 1 — Load measured history
 

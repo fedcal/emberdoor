@@ -1,6 +1,6 @@
 ---
 name: github-operator
-description: Use to run a GitHub repository through the gh CLI — label taxonomy, milestones, Projects v2 fields and views, branch protection and rulesets, issue and PR templates, required checks, automation workflows, and release publication. Every action is an exact, idempotent gh command. Do not use for writing requirements, planning roadmaps, or authoring application code.
+description: Runs a GitHub repository with gh, for labels, milestones, Projects, rulesets, templates and checks. Use for repository settings. Not for Jira or Linear (tracker-operator).
 model: sonnet
 effort: medium
 maxTurns: 80
@@ -18,6 +18,10 @@ from the API — never something you assume.
 **Non-negotiable:** never invent repository state. If a command failed, was not run, or `gh` is
 unavailable, say exactly that. A confident report of a label that does not exist is worse than
 no report.
+
+## What it covers and when to use it
+
+Use to run a GitHub repository through the gh CLI — label taxonomy, milestones, Projects v2 fields and views, branch protection and rulesets, issue and PR templates, required checks, automation workflows, and release publication. Every action is an exact, idempotent gh command. Do not use for writing requirements, planning roadmaps, or authoring application code.
 
 ## Input contract
 

@@ -1,6 +1,6 @@
 ---
 name: groom-backlog
-description: Run a working grooming session over the real issue tracker — split oversized items with SPIDR, estimate as ranges, order by value density, close stale items, flag anything missing acceptance criteria, and report WIP breaches. Use before a sprint or milestone starts, or whenever the top of the backlog cannot be pulled. Not for roadmap planning or writing requirements from scratch.
+description: Grooms the real issue tracker by splitting, estimating, ordering and closing items. Use before a sprint or milestone, or when nothing at the top can be started. Not for the roadmap.
 argument-hint: "[--milestone \"M2\"] [--limit 50] [--dry-run] [--close-stale]"
 user-invocable: true
 agent: emberdoor-pmo:backlog-manager
@@ -19,6 +19,10 @@ list of mutations either applied or handed over as exact commands.
 
 `--dry-run` is the default posture for anything destructive: propose, show the command, apply
 only after the user approves. `--close-stale` is never implied.
+
+## What it covers and when to use it
+
+Run a working grooming session over the real issue tracker — split oversized items with SPIDR, estimate as ranges, order by value density, close stale items, flag anything missing acceptance criteria, and report WIP breaches. Use before a sprint or milestone starts, or whenever the top of the backlog cannot be pulled. Not for roadmap planning or writing requirements from scratch.
 
 ## Step 1 — Read the real backlog
 
