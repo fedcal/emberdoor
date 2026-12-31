@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { test } from 'node:test';
 
+import { withoutComments } from '../lib/comments.mjs';
 import { put, run, tmp } from './helpers.mjs';
 
 const project = (files, config = {}) => {
@@ -137,4 +138,20 @@ test('L2: an allowed destination is a host, not the beginning of a text', () => 
 test('M8: both plugins carry the same patterns for a price, a period and a date', () => {
   const read = (p) => fs.readFileSync(new URL(p, import.meta.url), 'utf8');
   assert.equal(read('../lib/statements.mjs'), read('../../emberdoor-support/lib/statements.mjs'));
+});
+
+test('a script tag closed with a space or a word after its name closes the script', () => {
+  const tracking = { calls: ['track('], personalData: ['email'] };
+  const plan = { events: [{ name: 'signup', consent: 'a', owner: 'Ada' }] };
+  const check = (code) => at('tracking-check.mjs', { 'src/a.html': code, 'marketing/tracking-plan.json': plan }, { tracking }, '--source', 'src');
+  is(check("<script>track('signup', { email })</script >"), 1, /sends email/);
+  is(check("<script>track('signup', { email })</script data-x>"), 1, /sends email/);
+  is(check("<!-- <script>track('signup', { email })</script> --><p>"), 1, /never emitted/);
+});
+
+test('comments are read once: `--!>` ends one, an open one runs to the end, a script holds text', () => {
+  assert.equal(withoutComments('a<!-- b -->c<!-- d --!>e<!-->f<!--->g'), 'a c e f g');
+  assert.equal(withoutComments('a<!--!> b'), 'a ');
+  assert.equal(withoutComments('a<!<!-- -->-- b'), 'a<! -- b');
+  assert.equal(withoutComments('<script>"<!--"</script><!-- x -->y'), '<script>"<!--"</script> y');
 });

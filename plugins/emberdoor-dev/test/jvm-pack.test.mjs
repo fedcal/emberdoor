@@ -6,6 +6,7 @@ import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 
 import { cleanUp, cli, project } from '../../emberdoor-core/test/stack-pack-helpers.mjs';
+import { readPom } from '../scripts/jvm/pom.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 after(cleanUp);
@@ -129,4 +130,11 @@ test('a module inherits the Jakarta version of a parent POM in a sibling folder'
   const parent = `<project><groupId>g</groupId><artifactId>bom</artifactId><dependencyManagement><dependencies><dependency><groupId>jakarta.platform</groupId><artifactId>jakarta.jakartaee-bom</artifactId><version>10.0.0</version></dependency></dependencies></dependencyManagement></project>`;
   const childPom = pom('', '<parent><groupId>g</groupId><artifactId>bom</artifactId><version>1</version></parent>');
   assert.equal(script('jvm', 'javax-namespace', { 'bom/pom.xml': parent, 'app/pom.xml': childPom, 'app/src/A.java': 'import javax.persistence.Entity;\n' }).code, 1);
+});
+
+test('a POM with a comment or a section that never ends is not read, and a split comment mark is no comment', () => {
+  const read = (text) => readPom({ rel: 'pom.xml', text });
+  for (const open of ['<!-- never', '<![CDATA[never', '<?never']) assert.match(read(pom(open)).problem, /not a POM/, open);
+  assert.equal(read(pom('<<!---->!-- x -->')).problem, undefined);
+  assert.equal(read(pom('<properties><maven.compiler.release><![CDATA[2]]><!-- x -->1</maven.compiler.release></properties>')).properties['maven.compiler.release'], '21');
 });

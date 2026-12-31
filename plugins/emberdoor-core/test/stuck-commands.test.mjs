@@ -70,7 +70,8 @@ describe('what one look says', () => {
     const inShell = [SHELL, [19, 10, 9000, 0, 'sh -c scripts/heavy.sh npm test; echo'], ...[[22, 19, 9000, 0, 'bash scripts/heavy.sh npm test'], [24, 22, 9000, 0, 'bash scripts/heavy.sh npm test'], [25, 24, 1, 0, 'sleep 5']]];
     assert.deepEqual(why(quiet([...inShell, [23, 22, 9000, 0, 'node --test a']], 11_000)), ['19 perhaps stuck: no processor used for 16 min']);
     assert.deepEqual(why(quiet(inShell.slice(0, 3).concat([[26, 22, 1, 0, 'sleep 2']]), 11_000)), [], 'a shell whose command waits in line');
-    assert.deepEqual(why(look(holder, { before: look(holder).after, now: 10_600, ignore: /npm test/ })), []);
+    assert.deepEqual(why(look(holder, { before: look(holder).after, now: 10_600, ignore: 'npm test' })), []);
+    assert.equal(why(look(holder, { before: look(holder).after, now: 10_600, ignore: 'npm.test' })).length, 1, 'plain text, not a pattern');
   });
 
   test('children that come and go are work, except a sleep', () => {
