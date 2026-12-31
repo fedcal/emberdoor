@@ -14371,7 +14371,7 @@ measured (Input ledger), so there is no length for the path of §5.27. The draft
 ### Revision 2r, 2026-12-31: what the next releases carry
 
 **What caused it.** `0.3.8` and `0.3.9` were released on the same day, and `0.3.10` is the last patch before the minor rolls over. The contents of `0.3.10` and
-what moves out of it are the coordinator's decision, under the maintainer's standing authorisation to follow this roadmap. It is not a numbered decision of the maintainer. D166 is: he gave it on the same day, relayed by the coordinator.
+what moves out of it are the coordinator's decision, under the maintainer's standing authorisation to follow this roadmap. It is not a numbered decision of the maintainer. D166 is: the maintainer gave it on the same day, relayed by the coordinator.
 
 **What moved.**
 
