@@ -25,7 +25,7 @@ const joined = (list) => ` ${list.join(' ')} `;
 function quotes(text, cells) {
   const said = words(text);
   if (!said.length) return false;
-  const runs = said.length < RUN ? [] : said.slice(RUN - 1).map((_, i) => joined(said.slice(i, i + RUN)));
+  const runs = said.length < RUN ? [joined(said)] : said.slice(RUN - 1).map((_, i) => joined(said.slice(i, i + RUN)));
   return cells.some((cell) => runs.some((run) => cell.includes(run)) || joined(said).includes(cell));
 }
 

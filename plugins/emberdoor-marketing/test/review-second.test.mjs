@@ -64,3 +64,10 @@ test('N8: a quote inside a regular expression hides no call, and "to do" is no b
   is(at('tracking-check.mjs', { 'src/a.js': "const q = /[\"']/g; track('signup', { email })", 'marketing/tracking-plan.json': plan }, { tracking }, '--source', 'src'), 1, /sends email/);
   is(at('check-contacts.mjs', { 'c.csv': 'source,sourceDate,basis\nform,2026-12-01,to do\n' }, {}, 'c.csv'), 1, /no basis/);
 });
+
+test('third look: an excerpt shorter than five words is withheld', () => {
+  const r = listen('date,theme,text,paraphrase\n2026-12-01,price,Honestly my boss Carla is furious with you people,boss Carla is furious\n');
+  is(r, 0, /withheld/);
+  assert.doesNotMatch(r.out, /Carla/);
+  assert.doesNotMatch(listen('date,theme,text,paraphrase\n2026-12-01,price,この製品は本当にひどいです,ひどいで\n').out, /ひどい/);
+});

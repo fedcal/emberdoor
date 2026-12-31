@@ -28,3 +28,9 @@ test('N3: a reference in the front matter covers the whole article', () => {
   is('---\ntitle: Refunds\npolicy: policy/r.md@3\n---\n\nRefund within 14 days.\n\n## Price\n\nIt costs EUR 12.', 0);
   is('---\ntitle: Refunds\npolicy: policy/r.md@2\n---\n\nRefund within 14 days.', 1);
 });
+
+test('third look: what you may return, and "il reso", make the next period a term', () => {
+  is('You may return any unused item. It must reach us within 30 days.', 1);
+  is('Il reso è gratuito. Hai 30 giorni di tempo.', 1);
+  is('The function may return null. The cache is kept for 7 days.', 0);
+});

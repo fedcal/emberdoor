@@ -11,7 +11,7 @@ export const STRONG_TERM = /\b(refunds?|refunded|money[\s-]back|warranty|rimbors
 /** A word that does so only in the same sentence. */
 export const WEAK_TERM = /\b(return\b|returned|returns\s+(?:it|them|items?|your|unused)\b|cancel\w*|res[oi]\b|disdett\w*)/iu;
 /** "Returns" as the thing, not as what a search does. */
-export const RETURNS_NOUN = /(?:^|[.!?:]\s+|#\s+)returns\b|\b(?:the|our|your|all|free|no|of|for|on|accepts?)\s+returns\b|\breturns\s+(?:are|is|policy|must|window|period)\b/imu;
+export const RETURNS_NOUN = /(?:^|[.!?:]\s+|#\s+)returns\b|\b(?:the|our|your|all|free|no|of|for|on|accepts?)\s+returns\b|\breturns\s+(?:are|is|policy|must|window|period)\b|\byou\s+(?:may|can)\s+return\b|\b(?:il|un|i)\s+res[oi](?![\p{L}])/imu;
 
 /** Code is not a statement: `echo $1` is no price. */
 export const withoutCode = (text) => text.replace(/```[\s\S]*?```/g, ' ').replace(/`[^`\n]*`/g, ' ');
