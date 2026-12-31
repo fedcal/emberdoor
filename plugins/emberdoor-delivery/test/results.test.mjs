@@ -342,6 +342,7 @@ describe('the text', () => {
     const s = status(p.ctx(root), { key: 'r-7' });
     assert.equal(s.exitCode, 0);
     assert.equal(first(renderStatus(s)), 'REJECTED: release r-7, because of test run/1125');
+    assert.match(renderStatus(s).split('\n')[1], /^Experimental: /);
   });
 
   test('and not for any other release', async () => {
