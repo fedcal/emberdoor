@@ -186,6 +186,16 @@ describe('approval ledger', () => {
     assert.equal(send(approved(), draft, 'mcp__chat__send', { reply_broadcast: true }).decision, null);
   });
 
+  test('a number is a recipient under an address key and refused elsewhere; a list in one text is split', () => {
+    assert.match(send(approved(), draft, 'mcp__chat__send', { chat_id: 999 }).reason, /another recipient/);
+    assert.match(send(approved(), draft, 'mcp__chat__send', { template_id: 42 }).reason, /does not read/);
+    for (const [list, args] of [['123', { chat_id: 123 }], ['a@example.com,b@example.com', { to: 'a@example.com, b@example.com' }]]) {
+      const root = project({ 'marketing/draft.md': draft }, outbound);
+      approve(root, { draft: 'marketing/draft.md', channel: 'chat', to: list, by: 'Ada', preparedBy: 'agent' });
+      assert.equal(hook('guard-outbound.mjs', root, { tool_name: 'mcp__chat__send', tool_input: { text: draft, ...args } }).decision, null, list);
+    }
+  });
+
   test('a tool not declared, and a project that declares none, are left alone', () => {
     assert.equal(send(approved(), 'anything', 'mcp__chat__read').decision, null);
     assert.equal(send(project(), 'anything').decision, null);

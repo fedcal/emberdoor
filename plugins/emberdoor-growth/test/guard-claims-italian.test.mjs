@@ -1,7 +1,7 @@
 // Italian copy and the claim gate: honest sentences stay silent, a superlative about what is sold is asked about.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { BENIGN_SUPERLATIVE, DRAFT_SUPERLATIVES } from '../lib/claim-rule.mjs';
+import { DRAFT_SUPERLATIVES, isBenignSuperlative } from '../lib/claim-rule.mjs';
 
 const HONEST = [
   "L'unico modo per disdire è scrivere all'assistenza.",
@@ -35,9 +35,15 @@ const CLAIMS = [
   "L'app più semplice da usare.",
   'Il più veloce da configurare.',
   'Il migliore sul mercato.',
+  'Perché non la provi? È la migliore app.',
+  'Non lo diciamo noi: è il miglior software.',
+  'Siamo i migliori sul mercato.',
+  'Siamo le migliori.',
+  'Le più affidabili sul mercato.',
+  'Why not try it? The best app for you.',
 ];
 
-const asks = (text) => DRAFT_SUPERLATIVES.some((re) => [...text.matchAll(re)].some((m) => !BENIGN_SUPERLATIVE.test(text.slice(Math.max(0, m.index - 24), m.index + m[0].length + 24))));
+const asks = (text) => DRAFT_SUPERLATIVES.some((re) => [...text.matchAll(re)].some((m) => !isBenignSuperlative(text, m.index, m[0].length)));
 
 test('honest Italian sentences are not asked about, and each claim is', (t) => {
   const alarms = HONEST.filter(asks);

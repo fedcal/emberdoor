@@ -91,7 +91,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
 import { endHook, isHookEnd, writeAll } from './hook-end.mjs';
-import { BENIGN_SUPERLATIVE, DRAFT_FIGURES, DRAFT_QUOTATION, DRAFT_SUPERLATIVES } from '../lib/claim-rule.mjs';
+import { DRAFT_FIGURES, DRAFT_QUOTATION, DRAFT_SUPERLATIVES, isBenignSuperlative } from '../lib/claim-rule.mjs';
 import { STATE_DIRS } from './names.mjs';
 import { safeAppend, readPlain } from './safe-write.mjs';
 import { hasState, stateBase, stateFiles, stateName } from './state-folders.mjs';
@@ -176,7 +176,7 @@ const RULES = [
       'holding the result. Hedging is not a fix: "one of the fastest" with no benchmark asserts the same ' +
       'ranking as "the fastest". With no comparison artifact, cut the claim and say what the thing does.',
     patterns: DRAFT_SUPERLATIVES,
-    accept: (text, at, len) => !BENIGN_SUPERLATIVE.test(text.slice(Math.max(0, at - 24), at + len + 24)),
+    accept: (text, at, len) => !isBenignSuperlative(text, at, len),
   },
   {
     id: 'borrowed-credibility',

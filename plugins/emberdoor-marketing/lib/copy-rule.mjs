@@ -2,7 +2,7 @@
 // the competitor register. One reading for the hook (hooks/guard-copy.mjs) and the batch check (check-copy.mjs).
 // It reads words, not meaning: no finding says that a claim is false, and silence does not say that it is true.
 import path from 'node:path';
-import { BENIGN_SUPERLATIVE, DRAFT_SUPERLATIVES, figuresIn } from './claim-rule.mjs';
+import { DRAFT_SUPERLATIVES, figuresIn, isBenignSuperlative } from './claim-rule.mjs';
 import { covers } from './claims.mjs';
 import { after, expiryDaysOf } from './expiry.mjs';
 import { readPlain } from './safe-write.mjs';
@@ -75,7 +75,7 @@ function proofFindings(text, rows) {
   const claims = figuresIn(text).map((f) => ({ kind: f.kind, at: f.at, fragment: f.fragment }));
   for (const re of DRAFT_SUPERLATIVES) {
     for (const m of text.matchAll(re)) {
-      if (BENIGN_SUPERLATIVE.test(text.slice(Math.max(0, m.index - 24), m.index + m[0].length + 24))) continue;
+      if (isBenignSuperlative(text, m.index, m[0].length)) continue;
       if (!claims.some((c) => m.index < c.at + c.fragment.length && c.at < m.index + m[0].length)) claims.push({ kind: 'superlative', at: m.index, fragment: m[0] });
     }
   }

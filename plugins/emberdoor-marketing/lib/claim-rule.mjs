@@ -186,6 +186,8 @@ function italianSuperlatives() {
   return [
     new RegExp(`(?<!\\p{L})l['’]unic[oa]\\s+${thing}${end}`, 'giu'),
     new RegExp(`${article}(?:miglior[e]?\\s+${thing}|${thing}\\s+più\\s+${top})${end}`, 'giu'),
+    // Plurals only about ourselves or the market: "le migliori pratiche" is not a claim.
+    new RegExp(`(?<!\\p{L})(?:siamo\\s+(?:i|le)\\s+migliori|(?:i|le)\\s+(?:migliori|più\\s+(?:veloci|economic[ie]|semplici|sicur[ie]|affidabili|complet[ie]|avanzat[ie]|potenti))\\s+sul\\s+mercato)${end}`, 'giu'),
     new RegExp(`(?<!\\p{L})(?:il|la)\\s+(?:migliore\\s+sul\\s+mercato|più\\s+${top}\\s+(?:${thing}|da\\s+(?:usare|configurare|installare)|sul\\s+mercato))${end}`, 'giu'),
   ];
 }
@@ -198,4 +200,12 @@ export const DRAFT_SUPERLATIVES = [
   /\bnever\s+fails\b|\balways\s+(?:works|wins|correct|safe|available|up)\b/gi,
   ...italianSuperlatives(),
 ];
-export const BENIGN_SUPERLATIVE = /best[- ]effort|best practice|at best|best of|best[- ]case|guaranteed to fail|\bnot\s+(?:the\s+)?(?:best|fastest|cheapest|easiest|simplest|only)\b|\bnon\s+(?:(?:è|sono|siamo|sarà|vuole essere|pretende di essere)\s+)?(?:il\b|lo\b|la\b|i\b|le\b|l['’])|\bno\s+(?:ranking|comparison)\b/i;
+export const BENIGN_SUPERLATIVE = /best[- ]effort|best practice|at best|best of|best[- ]case|guaranteed to fail|\bno\s+(?:ranking|comparison)\b/i;
+// A negation counts only when it stands directly before the superlative, in the same sentence.
+const NEGATED = /(?<!\p{L})(?:not(?:\s+the)?|non(?:\s+(?:è|sono|siamo|sarà|vuole\s+essere|pretende\s+di\s+essere))?)\s*$/iu;
+
+/** True when the superlative found at `at` is a plain phrase or is denied by the words right before it. */
+export function isBenignSuperlative(text, at, length) {
+  if (BENIGN_SUPERLATIVE.test(text.slice(Math.max(0, at - 24), at + length + 24))) return true;
+  return NEGATED.test(text.slice(Math.max(0, at - 40), at));
+}

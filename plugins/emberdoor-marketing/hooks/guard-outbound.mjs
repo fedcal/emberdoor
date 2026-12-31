@@ -20,9 +20,9 @@ const flat = (v) => (Array.isArray(v) ? v.flatMap(flat) : [v]);
 function read(args) {
   const to = [];
   for (const [key, value] of Object.entries(args)) {
-    if (typeof value === 'boolean' || typeof value === 'number' || value === null || value === '' || (Array.isArray(value) && !value.length)) continue;
+    if (typeof value === 'boolean' || value === null || value === '' || (Array.isArray(value) && !value.length)) continue;
     if (FIELDS.includes(key) && typeof value === 'string') continue;
-    if (ADDRESS.test(key) && flat(value).every((v) => typeof v === 'string' || typeof v === 'number')) { to.push(...flat(value).map(String)); continue; }
+    if (ADDRESS.test(key) && flat(value).every((v) => typeof v === 'string' || typeof v === 'number')) { to.push(...flat(value).flatMap((v) => String(v).split(','))); continue; }
     return { unread: key };
   }
   return { text: FIELDS.map((f) => args[f]).filter((v) => typeof v === 'string' && v).join('\n'), to };
