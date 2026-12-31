@@ -11,6 +11,7 @@ What moves a figure to or from its desk is in 3.2 of [the interfaces](../../../d
 - A press counts only for the version of the analysis and of `team.json` that was on the page.
 - A `team.json` that cannot be read, or that says it is of another task, is written over by no choice. Only "Back to the proposal" takes its place, after a
   question of the system that says what it replaces, and which other task the file names. The old file stays in the history of the branch.
+  A newer format is treated the same way. In the place of a link or a folder nothing is written, so nobody is asked.
 - The engine asks the same program who is in the team. When it refuses the choice in the file, or cannot be asked, nobody moves.
 - The page reads again on news of a task only while it is shown. When the analysis, the file, the step and the choices are the same, no program is started.
 

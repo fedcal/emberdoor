@@ -213,20 +213,23 @@ describe('the team file on its branch', { skip: process.platform === 'win32' && 
     }, task70);
     s.git('update-ref', 'refs/heads/analysis/70', s.git('commit-tree', root, '-p', s.tip(), '-m', 'a link'));
     const at = s.tip();
-    assert.deepEqual([await s.change('add', { agent: ADDED }), s.now.asks], [{ outcome: 'refused', reason: 'team-file-not-read' }, []]);
-    s.now.says = () => false;
-    assert.deepEqual([await s.change('reset'), s.now.asks.length], [{ outcome: 'cancelled' }, 1]);
-    assert.equal((await s.read()).isUnreadable, true);
+    assert.deepEqual([await s.change('add', { agent: ADDED }), s.now.asks], [{ outcome: 'refused', reason: 'team-file-no-file' }, []]);
+    // Nothing can be written there, so nobody is asked for a yes that would do nothing.
+    assert.deepEqual([await s.change('reset'), s.now.asks], [{ outcome: 'refused', reason: 'team-file-no-file' }, []]);
+    assert.deepEqual([(await s.read()).isUnreadable, (await s.read()).fault], [true, 'no-file']);
     await assert.rejects(teamOf(s.task), /team-not-read/);
     assert.equal(s.tip(), at);
     const bad = await s.commit('analysis/70', { [FILE]: '{ not json' });
     assert.equal((await s.change('add', { agent: ADDED })).reason, 'team-file-not-read');
+    s.now.says = () => false;
+    assert.deepEqual([await s.change('reset'), s.now.asks.length], [{ outcome: 'cancelled' }, 1]);
     assert.equal(s.tip(), bad);
   });
 
   test('back to the proposal takes the place of a file that cannot be read, and of one of another task after saying of which', async () => {
     const other = JSON.stringify({ schema: 'task-team.v1', task: 'PRE-71', analysis: DIGEST, changes: [] });
-    for (const [text, line] of [['{ not json', ['confirm.team.reset.unreadable']], ['{}', ['confirm.team.reset.unreadable']], [other, ['confirm.team.reset.other', { task: 'PRE-71' }]]]) {
+    const newer = JSON.stringify({ schema: 'task-team.v2', task: '70', analysis: DIGEST, changes: [], more: 'x' });
+    for (const [text, line] of [['{ not json', ['confirm.team.reset.unreadable']], ['{}', ['confirm.team.reset.unreadable']], [newer, ['confirm.team.reset.newer']], [other, ['confirm.team.reset.other', { task: 'PRE-71' }]]]) {
       const s = await open({ files: { 'docs/tasks/70/analysis.md': whole(), [FILE]: text } });
       const view = await s.read();
       assert.deepEqual([view.isUnreadable, view.otherTask], [true, text === other ? 'PRE-71' : null]);

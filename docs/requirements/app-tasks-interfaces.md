@@ -956,6 +956,8 @@ interface TaskEngine {
   stop(runId: string, when: 'now' | 'after-this-phase'): Promise<'stopped' | 'asked' | 'over' | 'not-known'>;
   /** Every folder in which a program is at work, or may be (3.9). */
   holds(): Hold[];
+  /** The same, after the program has said once what an earlier start of the app has left: ten seconds at most. Before that `holds` is empty and knows nothing. */
+  heldNow(): Promise<Hold[]>;
   /** Frees a folder that `may-still-run`, after a person's confirmation. 'other-run': it was given for another run than the one that holds it now. */
   release(folder: string | null, confirmation: { runId: string, by: string, at: string }): Promise<'released' | 'free' | 'running' | 'other-run' | 'declined'>;
   /** The events of every run, and `holds-changed`, which is of no run. */

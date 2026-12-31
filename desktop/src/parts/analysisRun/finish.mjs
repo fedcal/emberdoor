@@ -8,10 +8,11 @@ import { isCleanFile } from '../../core/tasks/analysis.mjs';
 import { judged, messageOf } from '../../core/tasks/analysis-version.mjs';
 
 const MOVED = 'number-moved:';
+const HELD = 'held';
 
 export function createFinish({ tasks, branch, worktrees, texts, now }) {
   /** Why it cannot be a version, or its number. */
-  async function save(project, task, { language, text }, digest) {
+  async function save(project, task, { language, text }, digest, { mayWrite, isEndKnown }) {
     if (!isCleanFile(text)) return { why: 'hidden-signs' };
     const { versions = [] } = await branch.read(project, task.key);
     // It was saved before, and only the note of the run could not be written: that is no second version.
@@ -22,7 +23,8 @@ export function createFinish({ tasks, branch, worktrees, texts, now }) {
     if (!said.ok) return { why: 'unreadable' };
     if (said.missing.some((gap) => gap.startsWith(MOVED))) return { why: 'number-moved' };
     const number = versions.length + 1;
-    const made = await branch.save(project, { key: task.key, language, text, seen: null, message: messageOf(task, number, digest), author, at: now().toISOString() });
+    if (!mayWrite()) return { why: HELD };
+    const made = await branch.save(project, { key: task.key, language, text, seen: null, message: messageOf(task, number, digest, { isEndKnown }), author, at: now().toISOString() });
     return made.ok ? { number } : { why: 'not-saved' };
   }
 
@@ -33,18 +35,22 @@ export function createFinish({ tasks, branch, worktrees, texts, now }) {
     return tasks.drafts.save(task.id, { language, base: null, text, typing: null, place: null }).then(() => true, () => false);
   }
 
-  /** `{ state: 'saved' | 'refused', why, number, hasDraft }`. `digest` is that of the text of the task that the agents were given. It can be asked for again. */
-  return async function finish(project, task, { folder, leftOut, digest }) {
+  /**
+   * `{ state: 'saved' | 'refused', why, number, hasDraft }`. `digest` is that of the text of the task that the agents were given. It can be asked for again.
+   * `mayWrite()` is asked just before anything is written in the project or in the folder: when it says no the answer is null, and nothing has changed.
+   */
+  return async function finish(project, task, { folder, leftOut, digest }, { mayWrite = () => true, isEndKnown = true } = {}) {
     const refused = (why, hasDraft = false) => ({ state: 'refused', why, number: null, hasDraft });
     const found = await texts.read(folder, task.key);
     if (!found) return refused('no-document');
     const noted = withNotes(found.text, found.language, { leftOut });
     if (noted === null) return refused('unreadable', await keep(task, found));
     const version = { ...found, text: noted };
-    const { why = null, number = null } = await save(project, task, version, digest);
+    const { why = null, number = null } = await save(project, task, version, digest, { mayWrite, isEndKnown });
+    if (why === HELD) return null;
     if (why !== null) return refused(why, await keep(task, version));
     // The folder then has the text that was saved, so it can go on from there. When it cannot, the next start says why.
-    await texts.put(folder, task.key, version.language, version.text).then(() => worktrees.analysis(project, task.key)).catch(() => null);
+    if (mayWrite()) await texts.put(folder, task.key, version.language, version.text).then(() => worktrees.analysis(project, task.key)).catch(() => null);
     return { state: 'saved', why: null, number, hasDraft: false };
   };
 }

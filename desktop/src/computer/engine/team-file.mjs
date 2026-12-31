@@ -6,7 +6,8 @@
  *   read(project, key)     { state: 'absent' | 'found' | 'unreadable' | 'no-repository', saved, commit, tip, analysis }. It
  *                          throws when nobody can say. `analysis` is `{ text, document }` as it is at that `tip`, or null:
  *                          both come from one look, so nobody is shown a team of one version and the file of another
- *                          `otherTask`: what a file that is not of this task says of whose it is, when it says it
+ *                          `fault` of an unreadable one: `text`, `newer` (a format that this app does not know), `other-task`, and
+ *                          then `otherTask` is the one it names, or `no-file`: a link or a folder, over which nothing is written
  *   write(project, { key, choice, seen, tip, message, author, at })
  *                          one commit on the branch of this computer: `{ ok }` as `put` of analysis-branch.mjs answers.
  *                          `seen` is the version of the analysis and `tip` the commit that the file was read at: when
@@ -15,6 +16,7 @@
  * Who signs it is `author` of analysis-branch.mjs.
  */
 import { CommandError } from '../../core/command-error.mjs';
+import { SCHEMA } from '../../core/engine/team.mjs';
 import { folderOf } from '../../core/tasks/analysis.mjs';
 import { createBranchWork } from '../tasks/analysis-branch.mjs';
 
@@ -23,6 +25,8 @@ const MAX_BYTES = 64 * 1024;
 const PLAIN = ['100644', '100755'];
 const NAME = 'team.json';
 const LONGEST_KEY = 100;
+const UNREADABLE = Object.freeze({ state: 'unreadable', fault: 'text' });
+const OTHER_FORMAT = /^task-team\.v\d+$/;
 
 /** `put` compares the analysis before it asks for the files. For the person both are one thing: the branch went on. */
 const OTHER_VERSION = 'other-version';
@@ -41,9 +45,10 @@ export function createTeamFile(given, options) {
       const [line] = (await ask(['--literal-pathspecs', 'ls-tree', '-z', '-l', '--full-tree', tip, '--', file])).split('\0').filter(Boolean);
       if (!line) return { state: 'absent' };
       const [mode, , id, size] = line.split('\t')[0].split(/ +/);
-      if (!PLAIN.includes(mode) || Number(size) > MAX_BYTES) return { state: 'unreadable' };
+      if (!PLAIN.includes(mode)) return { state: 'unreadable', fault: 'no-file' };
+      if (Number(size) > MAX_BYTES) return UNREADABLE;
       const { code, stdout } = await own(['cat-file', 'blob', id]);
-      return code === 0 ? { state: 'found', text: stdout } : { state: 'unreadable' };
+      return code === 0 ? { state: 'found', text: stdout } : UNREADABLE;
     });
   }
 
@@ -55,10 +60,11 @@ export function createTeamFile(given, options) {
     const { prefix } = await work.known(project);
     const file = await textAt(project, tip, `${prefix}${folderOf(key)}/${NAME}`);
     const at = { commit: found.commit, tip, analysis: { text: found.text, document: found.document } };
-    if (file.state !== 'found') return { state: file.state, saved: null, ...at };
+    if (file.state !== 'found') return { ...file, saved: null, ...at };
     const saved = parsed(file.text);
-    if (saved?.task === key) return { state: 'found', saved, ...at };
-    return { state: 'unreadable', saved: null, otherTask: typeof saved?.task === 'string' && saved.task !== '' ? saved.task.slice(0, LONGEST_KEY) : null, ...at };
+    if (saved?.task === key) return saved.schema === SCHEMA ? { state: 'found', saved, ...at } : { ...UNREADABLE, ...(OTHER_FORMAT.test(saved.schema) ? { fault: 'newer' } : {}), saved: null, ...at };
+    if (typeof saved?.task !== 'string' || saved.task === '') return { ...UNREADABLE, saved: null, ...at };
+    return { state: 'unreadable', fault: 'other-task', saved: null, otherTask: saved.task.slice(0, LONGEST_KEY), ...at };
   }
 
   /** `put` asks for the files just before it commits, after its own look at the branch, and moves it from that place only. */

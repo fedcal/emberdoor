@@ -19,8 +19,8 @@ export default function AnalysisRunScreen({ taskId }) {
     <>
       {it.state === 'failed' && <Message tone="warning">{t('analysisRun.old')}</Message>}
       {isGoing && <Following it={it} />}
-      {isOpen && <NotClosed run={it.run} again={again} />}
-      {isLeft && <Left run={it.run} taskId={taskId} />}
+      {isOpen && <NotClosed run={it.run} />}
+      {isLeft && <Left run={it.run} />}
       {mayStart && !isLeft && it.run && <Over it={it} />}
       {it.run?.isTextChanged && <Message id="run-text-changed" tone="warning">{t('analysisRun.text-changed')}</Message>}
       {mayStart && it.askError && <PageState id="analysis-ask-failed" kind="error" title={t('analysisRun.not-counted')} actions={again}>{t(`error.${it.askError}`)}</PageState>}

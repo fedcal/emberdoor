@@ -218,3 +218,17 @@ test('that the holds have changed is no event of a run, and changes no room', as
   assert.equal(enter(room, heard[0]), room);
   assert.equal(room.workers[0].state, 'working');
 });
+
+test('who asks for the holds after a start of the app waits for what was left, once and ten seconds at most', async () => {
+  const waiting = [];
+  const it = slow({ left: () => new Promise((resolve) => { waiting.push(resolve); }) });
+  const held = it.engine.heldNow();
+  assert.deepEqual([await byNow(held), it.engine.holds()], ['pending', []]);
+  await it.settled(() => waiting[0]([LEFT]));
+  assert.deepEqual([await byNow(held), await byNow(it.engine.heldNow()), waiting.length], [[{ ...LEFT, state: DOUBT }], [{ ...LEFT, state: DOUBT }], 1]);
+  const silent = slow({ left: never });
+  const late = silent.engine.heldNow();
+  assert.equal(await byNow(late), 'pending');
+  await silent.clock.advance(LONGEST_STOP_MS);
+  assert.deepEqual(await byNow(late), [{ ...NOTHING_READ, runId: 'left-1', state: DOUBT }]);
+});

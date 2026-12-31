@@ -7,7 +7,8 @@ import { Removing, Standing } from './panels.jsx';
 import { AnalysisTeam, Gap, Member, Off, Order, useChosen, useSay } from './rows.jsx';
 import { areasSaid } from './said.mjs';
 
-const REASONS = ['no-account', 'no-author', 'no-analysis', 'not-assigned', 'team-file-not-read', 'not-allowed', 'too-many', 'branch-moved'];
+const REASONS = ['no-account', 'no-author', 'no-analysis', 'not-assigned', 'team-file-not-read', 'team-file-no-file', 'not-allowed', 'too-many', 'branch-moved'];
+const FAULTS = { 'no-file': 'team.file-no-file', newer: 'team.file-newer', 'other-task': 'team.file-of-other' };
 const FAILURES = ['team-no-program', 'team-no-answer', 'team-not-read'];
 const STAGES = { after: 'team.after', unknown: 'team.unknown-stage' };
 
@@ -18,8 +19,8 @@ function Notices({ view, can }) {
       {STAGES[view.stage] && <Message id="team-read-only" tone={view.stage === 'unknown' ? 'unmeasured' : 'info'}>{t(STAGES[view.stage])}</Message>}
       {view.isUnreadable && (
         <Stack space="tight">
-          <Message id="team-unreadable" tone="warning">{view.otherTask ? t('team.file-of-other', { task: view.otherTask }) : t('team.file-unreadable')}</Message>
-          {view.stage === 'assigned' && <Row><Button id="team-reset" starts="team.change" onPress={() => session.changeTeam({ act: 'reset' })}>{t('team.reset')}</Button></Row>}
+          <Message id="team-unreadable" tone="warning">{t(FAULTS[view.fault] ?? 'team.file-unreadable', { task: view.otherTask })}</Message>
+          {view.stage === 'assigned' && view.fault !== 'no-file' && <Row><Button id="team-reset" starts="team.change" onPress={() => session.changeTeam({ act: 'reset' })}>{t('team.reset')}</Button></Row>}
         </Stack>
       )}
       {view.state === 'cannot-propose' && (

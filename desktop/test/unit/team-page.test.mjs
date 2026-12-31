@@ -76,7 +76,11 @@ test('with a team file that cannot be read the page offers the proposal, and say
   const drawn = async (one, language = 'en') => page('team', language, { ...open, team: { id: 't', view: one } });
   assert.match(await drawn(staged(view, 'assigned')), /id="team-reset"/);
   assert.doesNotMatch(await drawn(staged(view, 'after')), /id="team-reset"/);
-  for (const [language, says] of [['en', /says that it is of another task, PRE-71/], ['it', /dice di essere di un’altra attività, PRE-71/]]) assert.match(await drawn(staged({ ...view, otherTask: 'PRE-71' }, 'assigned'), language), says);
+  const link = await drawn(staged({ ...view, fault: 'no-file' }, 'assigned'));
+  assert.match(link, /A link or a folder is in the place/);
+  assert.doesNotMatch(link, /id="team-reset"/, 'a button that could only fail is not there');
+  assert.match(await drawn(staged({ ...view, fault: 'newer' }, 'assigned')), /newer format/);
+  for (const [language, says] of [['en', /says that it is of another task, PRE-71/], ['it', /dice di essere di un’altra attività, PRE-71/]]) assert.match(await drawn(staged({ ...view, fault: 'other-task', otherTask: 'PRE-71' }, 'assigned'), language), says);
 });
 
 test('the team and the departments have every text, in both languages', { skip: OFF }, async () => {
