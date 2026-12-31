@@ -1,0 +1,25 @@
+{
+  "format": "register.1",
+  "id": "period-costs",
+  "title": "Invoices and the months they belong to",
+  "purpose": "For each invoice, received or sent: in which months was the work done or the thing used, and which journal entries carry it?",
+  "boundary": "A clean check of this register says each row is complete. Whether the entries fall in the right months is the answer of check-cutoff. It does not say the list of invoices is complete.",
+  "requirements": ["REQ-CONS-FIN-017"],
+  "regulated": ["review-or-compilation-report"],
+  "fields": {
+    "direction": { "type": "choice", "about": "received: a cost of yours. issued: your income.", "required": true, "values": ["received", "issued"] },
+    "party": { "type": "text", "about": "The supplier or the customer.", "required": true },
+    "net": { "type": "text", "about": "The amount without a tax you get back, as text with a point before the decimals: 1234.50.", "required": true, "pattern": "[0-9]+([.][0-9]+)?" },
+    "serviceFrom": { "type": "date", "about": "The first day of the work, the delivery or the use. Not the day of the invoice.", "required": true },
+    "serviceTo": { "type": "date", "about": "The last day. The same day for a single delivery.", "required": true },
+    "entries": { "type": "list", "of": { "type": "text" }, "about": "The numbers of the journal entries that carry this invoice, with any accrual, its reversal and any prepayment." },
+    "inOneMonth": { "type": "text", "about": "Only when somebody decided not to spread a small amount over the months: who decided, and why." },
+    "document": { "type": "evidence", "about": "The invoice, or the order when the invoice has not arrived.", "required": true }
+  },
+  "rules": [
+    { "id": "ends-before-it-starts", "kind": "compare", "field": "serviceTo", "is": ">=", "than": { "field": "serviceFrom" }, "why": "The last day cannot come before the first." }
+  ],
+  "example": [
+    { "id": "rent-2026-01", "direction": "received", "party": "Example Properties", "net": "800.00", "serviceFrom": "2026-01-01", "serviceTo": "2026-01-31", "entries": ["2"], "document": "documents/rent.pdf" }
+  ]
+}

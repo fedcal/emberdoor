@@ -9,8 +9,8 @@
     },
     "tolerances": {
       "type": "object",
-      "readBy": ["scripts/cash-forecast-check.mjs"],
-      "description": "bankBalance: the largest difference you accept between the forecast's opening balance and the bank export, in the currency of the forecast. No default: a difference with no limit chosen is reported as not measured."
+      "readBy": ["scripts/cash-forecast-check.mjs", "scripts/reconcile-ledger-budget.mjs"],
+      "description": "bankBalance: the largest difference you accept between the forecast's opening balance and the bank export, in the currency of the forecast. No default: a difference with no limit chosen is reported as not measured. ledgerBudget: the largest difference you accept between the budget report and the ledger, in the currency of the journal, on the same terms."
     }
   }
 }

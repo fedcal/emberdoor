@@ -1,0 +1,24 @@
+{
+  "format": "register.1",
+  "id": "budget-lines",
+  "title": "Budget lines and their accounts",
+  "purpose": "What was planned for each line and month, which accounts of the ledger hold it, and what does the budget report say was spent?",
+  "boundary": "A clean check of this register says each line is complete. Whether the report agrees with the ledger is the answer of reconcile-ledger-budget.",
+  "requirements": ["REQ-CONS-FIN-018"],
+  "regulated": ["review-or-compilation-report"],
+  "fields": {
+    "period": { "type": "text", "about": "The month, as YYYY-MM.", "required": true, "pattern": "[0-9]{4}-(0[1-9]|1[0-2])" },
+    "line": { "type": "text", "about": "The name of the line in the approved budget.", "required": true },
+    "accounts": { "type": "list", "of": { "type": "text" }, "about": "The codes of the accounts in the chart of accounts whose entries belong to this line. All of them income, or all of them expense.", "required": true },
+    "budgeted": { "type": "text", "about": "What was planned for the month, as text with a point before the decimals: 1234.50.", "required": true, "pattern": "[0-9]+([.][0-9]+)?" },
+    "reportedActual": { "type": "text", "about": "What the budget report shows as spent or earned in the month, written the same way. A minus sign is allowed.", "required": true, "pattern": "-?[0-9]+([.][0-9]+)?" },
+    "nothingBooked": { "type": "boolean", "about": "True only when you know that the ledger has no entry for this line in the month. Without it, a missing total is not taken for zero." },
+    "document": { "type": "evidence", "about": "The approved budget the line comes from.", "required": true }
+  },
+  "rules": [
+    { "id": "line-twice", "kind": "unique", "fields": ["period", "line"], "why": "A line that is there twice in one month is counted twice." }
+  ],
+  "example": [
+    { "id": "2026-01-rent", "period": "2026-01", "line": "Rent", "accounts": ["5000"], "budgeted": "800.00", "reportedActual": "800.00", "document": "documents/budget-2026.pdf" }
+  ]
+}
