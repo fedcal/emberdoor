@@ -6,22 +6,23 @@
  *
  * It joins the register `programme-checks` with the waves of each plan.v1 its rows name, and of --plan. The gate of a wave says its
  * commands in `command`, `commands`, `check` or `checks`. Every command needs a row, and every row a wave and a command of the
- * plan. The commands are not run here: a person or a verifier runs them and writes what they answered.
+ * plan. The commands are not run here: a person or a verifier runs them, and programme-record.mjs writes what they answered.
+ *
+ * It also gives the verdict of the review: `block` when anything was found, also beside something not measured; `pass` when
+ * everything was measured and nothing was found; none otherwise.
  *
  * EXIT CODES: 0 every command of the plan passed · 1 a command failed, whatever the report says, or nobody ran it, or a wave has
- * none · 2 could not measure: no register, no plan, or one that is not a valid plan.v1. Node >= 22, standard library only.
+ * none · 2 could not measure: no plan, one that is not a valid plan.v1, or no register although the plan has commands. Node >= 22,
+ * standard library only.
  */
 import path from 'node:path';
 
 import { args, createCheck } from '../lib/check.mjs';
 import { startedDirectly } from '../lib/entry.mjs';
 import { loadKernel, readRegister } from '../lib/kernel.mjs';
-import { readPlan } from '../lib/plans.mjs';
+import { commandsOf, readPlan } from '../lib/plans.mjs';
 
 const LIMIT = 'It compares what was written down: it runs no command, and it does not say that the right things are being built.';
-
-/** The commands of a gate, wherever it keeps them. */
-export const commandsOf = (gate) => ['command', 'commands', 'check', 'checks'].flatMap((k) => gate?.[k] ?? []).filter((c) => typeof c === 'string' && c.trim()).map((c) => c.trim());
 
 function checkPlan(check, file, plan, rows) {
   const waves = new Map(plan.waves.map((w) => [w.id, commandsOf(w.gate)]));
@@ -40,21 +41,36 @@ function checkPlan(check, file, plan, rows) {
 async function main(argv) {
   const o = args(argv, { values: ['plan', 'on', 'root'], flags: ['json'] });
   const check = createCheck();
-  const done = () => check.finish({ limit: LIMIT, json: o.json });
-  if (o.error) { check.unmeasured(o.error); return done(); }
+  const said = { findings: 0, unmeasured: 0 };
+  const find = (rule, message) => { said.findings += 1; check.find(rule, message); };
+  const unmeasured = (message) => { said.unmeasured += 1; check.unmeasured(message); };
+  const done = () => {
+    const verdict = said.findings ? 'block' : said.unmeasured ? null : 'pass';
+    check.fact(`verdict of the review: ${verdict ?? 'none, because something was not measured'}`);
+    return check.finish({ limit: LIMIT, json: o.json, extra: { verdict } });
+  };
+  if (o.error) { unmeasured(o.error); return done(); }
   const root = path.resolve(o.root ?? process.cwd());
   const kernel = await loadKernel();
-  if (kernel.error) { check.unmeasured(kernel.error); return done(); }
+  if (kernel.error) { unmeasured(kernel.error); return done(); }
   const now = o.on ? new Date(`${o.on}T12:00:00`) : new Date();
-  if (Number.isNaN(now.getTime())) { check.unmeasured('--on is not a date'); return done(); }
+  if (Number.isNaN(now.getTime())) { unmeasured('--on is not a date'); return done(); }
   const register = readRegister(kernel, 'programme-checks', { root, now });
-  check.register('programme-checks', register);
   const files = new Set([o.plan, ...register.rows.map((r) => r.plan)].filter(Boolean).map((f) => path.posix.normalize(f)));
-  if (!files.size) check.unmeasured('no plan is named, so no milestone was compared with it');
+  if (!files.size) unmeasured('no plan is named, so no milestone was compared with it');
+  let commands = 0;
   for (const file of files) {
     const { plan, error } = readPlan(kernel, root, file);
-    if (error) check.unmeasured(error);
-    else checkPlan(check, file, plan, register.rows.filter((r) => r.plan && path.posix.normalize(r.plan) === file));
+    if (error) { unmeasured(error); continue; }
+    commands += plan.waves.flatMap((w) => commandsOf(w.gate)).length;
+    checkPlan({ find, fact: check.fact }, file, plan, register.rows.filter((r) => r.plan && path.posix.normalize(r.plan) === file));
+  }
+  // A plan with no command at all has nothing to record: the missing register is then not a gap in the measurement.
+  if (kernel.rowsFile(root, 'programme-checks').missing && !commands && said.findings) check.fact('no programme-checks register: the plan has no command to record');
+  else {
+    check.register('programme-checks', register);
+    said.findings += register.findings.length;
+    said.unmeasured += register.unmeasured.length;
   }
   return done();
 }

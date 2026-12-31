@@ -36,16 +36,20 @@ changed.
 
 ## 3. Is the report true? (`--health`)
 
-This is done by somebody who did not write the report: start `emberdoor-business:programme-assurer`. Give it the plan and the tracker export, and **not** the status report. It runs every command in the gate of each wave of the
-`plan.v1`, and writes one row of `programme-checks` for each: the plan, the wave, the command, what it answered, the day. Only then read the report, and fill in `reported`.
+This is done by somebody who did not write the report: start `emberdoor-business:programme-assurer`. Give it
+the plan and the tracker export, and **not** the status report. It runs every command in the gate of each wave of the `plan.v1`, and
+records each answer in `programme-checks`. Only then it reads the report, and records what that says about the wave.
 
 Run only commands that read or test. One that deploys, sends or deletes is not a check: ask for another.
 
 ```bash
+node ${CLAUDE_PLUGIN_ROOT}/scripts/programme-record.mjs --plan plans/support.json --wave M2 --command "npm run test:e2e" --exit 0 --by programme-assurer --export-on 2026-12-30
+node ${CLAUDE_PLUGIN_ROOT}/scripts/programme-record.mjs --plan plans/support.json --wave M2 --reported complete
 node ${CLAUDE_PLUGIN_ROOT}/scripts/programme-health.mjs --plan plans/support.json
 ```
 
 A failed gate exits `1` whatever the report says: `complete-and-failing` when the report says done, `gate-failing` otherwise.
 `gate-not-checked` is a command of the plan with no row, and `no-verifiable-gate` a wave with no command at all: neither is healthy. `stale-export` means that the report was made from
 old data; how old you allow is `business.healthMaxExportAgeDays`. The checker then writes one `review.v1` with
-`dimension: "programme-health"`: `block` when the check answers 1, `pass` when it answers 0, and no verdict when it answers 2. Give each one to the person who answers for the milestone.
+`dimension: "programme-health"` and the verdict the check prints: `block` when it found something, also beside something not measured;
+`pass` when it measured everything and found nothing; no review otherwise. A plan with no command at all is a `block`. Give each one to the person who answers for the milestone.

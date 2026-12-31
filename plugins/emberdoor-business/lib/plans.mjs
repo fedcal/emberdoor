@@ -1,6 +1,9 @@
 /** A plan.v1 of the project, read and validated once for every check that ties a register to it. */
 import { projectText } from './check.mjs';
 
+/** The commands of the gate of a wave, wherever it keeps them. */
+export const commandsOf = (gate) => ['command', 'commands', 'check', 'checks'].flatMap((k) => gate?.[k] ?? []).filter((c) => typeof c === 'string' && c.trim()).map((c) => c.trim());
+
 /** { plan } or { error }. */
 export function readPlan(kernel, root, file) {
   const read = projectText(root, file);

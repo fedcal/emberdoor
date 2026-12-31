@@ -75,7 +75,6 @@ Installalo e abilitalo con le tre righe qui sotto. Il plugin ha `defaultEnabled:
 - Non assume persone e non organizza un'ondata. I ruoli di consegna stanno in `emberdoor-pmo`, e le
   ondate le esegue `emberdoor-core:emberdoor-orchestrator`.
 - Non misura se l'output di un ruolo sia buono. Nessuna skill di questo plugin lo misura.
-- Non sceglie mai al posto della persona che decide, non firma mai per lei e non trasferisce mai un repository, un nome o un accesso.
 
 ## Metriche
 
@@ -417,6 +416,8 @@ node scripts/decision-rights-lint.mjs
   prima del suo giorno non conta, e un beneficio che nessuno ha misurato dopo il suo giorno esce con `1`: non è raggiunto.
 - `programme-health.mjs` confronta il registro `programme-checks` con i gate del `plan.v1`. Un gate fallito esce con `1` qualunque cosa
   dica il rapporto, e così un comando che nessuno ha eseguito o una fase senza comandi. Lo script non esegue niente.
+  Stampa il giudizio della verifica: `block` quando ha trovato qualcosa, anche se altro non si è potuto misurare.
+  `programme-record.mjs` scrive le righe, e accetta solo un comando del piano.
 - `decision-rights-lint.mjs` legge le decisioni registrate che hanno la riga `decisionType:`. Indica una decisione accettata dietro cui
   non c'è una persona.
 - Un nuovo mercato non può avere `go` finché le domande sulle regole locali sono aperte.
@@ -426,7 +427,8 @@ Tre numeri li scegli tu e non hanno un valore predefinito: `business.scenariosMa
 
 ## Che cosa questo reparto non fa mai
 
-Non sceglie mai al posto della persona che decide, non firma mai per lei, e non dà mai consigli di investimento, legali o fiscali. Ogni
+Non sceglie mai al posto della persona che decide, non firma mai per lei, non trasferisce mai un repository, un nome
+o un accesso, e non dà mai consigli di investimento, legali o fiscali. Ogni
 caso e ogni decisione nomina una persona, e i controlli rifiutano lì il nome di un agente.
 
 ## Il file delle affermazioni

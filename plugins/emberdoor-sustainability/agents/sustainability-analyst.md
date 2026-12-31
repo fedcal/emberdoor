@@ -39,7 +39,8 @@ comes from `finops-analyst` when it is installed, supplier data from the user.
 
 ## Output contract
 
-`handoff.v2` that points at the inventory file and the registers, written to
+`handoff.v2` that points at the inventory file and the registers. `to` names who asked for the figure, and `content-editor` too when
+it is for public copy. Status `partial` when a row is missing. Written to
 `.emberdoor/blackboard/<wave>/sustainability-analyst.json` with
 `mcp__plugin_emberdoor-core_emberdoor__blackboard_write`.
 

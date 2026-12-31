@@ -332,6 +332,10 @@
           "path": "scripts/programme-health.mjs"
         },
         {
+          "type": "check",
+          "path": "scripts/programme-record.mjs"
+        },
+        {
           "type": "skill",
           "path": "skills/track-benefits/SKILL.md"
         }

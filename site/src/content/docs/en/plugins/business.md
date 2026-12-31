@@ -74,7 +74,6 @@ Install and enable it with the three lines below. The plugin ships `defaultEnabl
 - It does not hire people or staff a wave. `emberdoor-pmo` covers delivery roles, and
   `emberdoor-core:emberdoor-orchestrator` runs waves.
 - It does not measure whether a role's output is good. No skill in this plugin does.
-- It never chooses for the person who decides, never signs for them, and never transfers a repository, a name or an access.
 
 ## Metrics
 
@@ -410,7 +409,9 @@ node scripts/decision-rights-lint.mjs
 - A benefit points at a key result, so its numbers are written once. Its state is computed. A value measured before its day does not
   count, and a benefit nobody measured after its day exits `1`: it is not met.
 - `programme-health.mjs` compares the `programme-checks` register with the gates of the `plan.v1`. A failed gate exits `1` whatever the
-  report says, and so does a command nobody ran or a wave with no command. It runs nothing itself.
+  report says, and so does a command nobody ran or a wave with no command. It runs nothing itself. It prints the
+  verdict of the review: `block` when it found something, also when something else could not be measured. `programme-record.mjs` writes
+  the rows, and accepts only a command of the plan.
 - `decision-rights-lint.mjs` reads the decision records that carry `decisionType:`. It names an accepted one with no person behind it.
 - A new market cannot be a `go` while the questions on local rules are open.
 
@@ -419,7 +420,7 @@ Three numbers are yours and have no default: `business.scenariosMax`, `business.
 
 ## What this department never does
 
-It never chooses for the person who decides, never signs for them, and never gives investment, legal or tax advice. Every case and
+It never chooses for the person who decides, never signs for them, never transfers a repository, a name or an access, and never gives investment, legal or tax advice. Every case and
 every decision names a person, and the checks refuse the name of an agent there.
 
 ## The claims file

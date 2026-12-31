@@ -69,7 +69,7 @@ test('a row that claims one of our ids is not printed in place of ours; hostile 
 
 /** The role agents of strategy, procurement and sustainability (ROADMAP M119, M121): one skill, its checks, one register row, one limit. */
 const ROLES = {
-  'emberdoor-business:programme-assurer': ['track-benefits', 'review.v1', ['programme-health.mjs', 'benefits-lint.mjs']],
+  'emberdoor-business:programme-assurer': ['track-benefits', 'review.v1', ['programme-health.mjs', 'programme-record.mjs', 'benefits-lint.mjs']],
   'emberdoor-business:integration-planner': ['plan-combination', 'plan.v1', ['combination-lint.mjs']],
   'emberdoor-procurement:sourcing-analyst': ['run-sourcing-event', 'adr.v1', ['sourcing-lint.mjs']],
   'emberdoor-sustainability:sustainability-analyst': ['inventory-emissions', 'handoff.v2', ['emissions-inventory.mjs']],
@@ -87,6 +87,11 @@ test('each of these role agents has a row, a skill and checks that exist, and th
     for (const s of scripts) assert.ok(text.includes(s) && fs.existsSync(path.join(pluginsDir, plugin, 'scripts', s)), `${id}: ${s}`);
     for (const s of text.match(/^skills: \[(.*)\]$/m)[1].split(', ')) assert.ok(fs.existsSync(path.join(pluginsDir, plugin, 'skills', s, 'SKILL.md')), `${id}: ${s}`);
   }
+});
+
+test('the agent that checks a programme cannot write a file with a tool (REQ-CONS-STRAT-011)', () => {
+  const text = fs.readFileSync(path.join(pluginsDir, 'emberdoor-business', 'agents', 'programme-assurer.md'), 'utf8');
+  assert.match(text, /^disallowedTools: Write, Edit, NotebookEdit$/m);
 });
 
 test('what these departments never do is on the limits page and on their own page, in both languages', () => {

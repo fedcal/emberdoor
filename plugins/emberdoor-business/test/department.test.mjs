@@ -1,6 +1,8 @@
 /** M119: the records of the strategy, transformation and organisation department, each rule with a row that breaks it. */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import path from 'node:path';
 
 import { description, project } from './helpers.mjs';
 
@@ -73,6 +75,60 @@ test('REQ-CONS-STRAT-028: every gate of the plan has a row, and a failed one nev
   assert.equal(health(CHECKS, { plan: { waves: [] } }).code, 2);
   assert.equal(health(null, { argv: ['--plan', 'plans/p.json'] }).code, 2, 'no register');
   assert.equal(health([]).code, 2);
+});
+
+test('REQ-CONS-STRAT-028: the verdict of the review is given: no gate blocks, and a finding blocks beside something not measured', () => {
+  const none = { ...HEALTH, waves: [wave('M1', { acceptance: ['REQ-0001'] })] };
+  const bare = health(null, { plan: none, argv: ['--plan', 'plans/p.json'] });
+  assert.deepEqual([bare.code, rules(bare), bare.unmeasured, bare.verdict], [1, ['no-verifiable-gate'], [], 'block'], 'nobody had a command to record');
+  const unset = project({ rows: { 'programme-checks': change(CHECKS, 1, { exitCode: 1 }) }, files: { 'plans/p.json': JSON.stringify(HEALTH) } }).script('programme-health.mjs', '--on', '2026-12-31');
+  assert.deepEqual([unset.code, unset.verdict], [2, 'block'], 'the age of the export is not set, and the gate failed all the same');
+  assert.equal(health(CHECKS).verdict, 'pass');
+  assert.equal(health(null, { argv: ['--plan', 'plans/p.json'] }).verdict, 'block', 'no command was run');
+  assert.equal(health(null, { argv: ['--plan', 'plans/none.json'] }).verdict, null);
+  const quiet = project({ rows: { 'programme-checks': CHECKS }, files: { 'plans/p.json': JSON.stringify(HEALTH) } }).script('programme-health.mjs', '--on', '2026-12-31');
+  assert.deepEqual([quiet.code, quiet.findings, quiet.verdict], [2, [], null], 'nothing found and something not measured is no verdict');
+});
+
+const PLAN_FILE = { 'plans/p.json': JSON.stringify(HEALTH) };
+const recorder = (options = {}) => {
+  const p = project({ config: { business: BUSINESS }, ...options, files: { ...PLAN_FILE, ...options.files } });
+  const file = path.join(p.root, '.emberdoor', 'registers', 'programme-checks.json');
+  return { ...p, rows: () => (fs.existsSync(file) ? JSON.parse(fs.readFileSync(file, 'utf8')).rows : null), run: (...a) => p.script('programme-record.mjs', '--plan', 'plans/p.json', '--on', '2026-12-31', ...a) };
+};
+const RAN = ['--wave', 'M1', '--by', 'programme-assurer', '--export-on', '2026-12-30'];
+
+test('programme-record writes one row for a command of the plan, then what the report says, and the health check reads them', () => {
+  const p = recorder();
+  for (const [w, c, exit] of [['M1', 'npm test', '0'], ['M1', 'npm run lint', '1'], ['M2', 'npm run test:e2e', '0']]) assert.equal(p.run(...RAN, '--wave', w, '--command', c, '--exit', exit).code, 0, c);
+  assert.deepEqual(p.rows().map((r) => [r.milestone, r.command, r.exitCode, r.ranOn, r.reported]), [['M1', 'npm test', 0, '2026-12-31', undefined], ['M1', 'npm run lint', 1, '2026-12-31', undefined], ['M2', 'npm run test:e2e', 0, '2026-12-31', undefined]]);
+  assert.equal(new Set(p.rows().map((r) => r.id)).size, 3);
+  assert.equal(p.run('--wave', 'M1', '--reported', 'complete').code, 0);
+  assert.equal(p.run('--wave', 'M2', '--reported', 'in-progress').code, 0);
+  const r = p.script('programme-health.mjs', '--on', '2026-12-31');
+  assert.deepEqual([r.code, rules(r), r.verdict], [1, ['programme-checks/complete-and-failing'], 'block']);
+  const again = p.run(...RAN, '--command', 'npm run lint', '--exit', '0');
+  assert.match(again.facts.join(), /was 1/, 'a new answer over an old one is said');
+  assert.deepEqual(p.rows().map((x) => x.exitCode), [0, 0, 0]);
+  assert.equal(p.rows()[1].reported, undefined, 'a new answer is compared with the report again');
+});
+
+test('programme-record writes nothing when the row would not be true or cannot be kept', () => {
+  const p = recorder();
+  const ran = (...a) => p.run(...RAN, ...a);
+  for (const [why, r] of [
+    ['not a command of the gate', ran('--command', 'true', '--exit', '0')], ['no such wave', ran('--wave', 'M9', '--command', 'npm test', '--exit', '0')],
+    ['no exit code', ran('--command', 'npm test')], ['not a code', ran('--command', 'npm test', '--exit', 'ok')], ['a day to come', ran('--command', 'npm test', '--exit', '0', '--export-on', '2027-01-02')],
+    ['not a day', ran('--command', 'npm test', '--exit', '0', '--export-on', 'yesterday')], ['no such answer', p.run('--wave', 'M1', '--reported', 'fine')], ['no row to compare', p.run('--wave', 'M1', '--reported', 'complete')],
+    ['the report with the run', ran('--command', 'npm test', '--exit', '0', '--reported', 'complete')],
+  ]) assert.equal(r.code, 2, why);
+  assert.equal(p.rows(), null);
+  assert.equal(recorder({ files: { 'plans/p.json': '{}' } }).run(...RAN, '--command', 'npm test', '--exit', '0').code, 2, 'not a plan');
+  const csv = recorder({ files: { '.emberdoor/registers/programme-checks.csv': 'id,plan\nh1,plans/p.json\n' } });
+  assert.equal(csv.run(...RAN, '--command', 'npm test', '--exit', '0').code, 2, 'a CSV is not rewritten');
+  const broken = recorder({ files: { '.emberdoor/registers/programme-checks.json': '{ "rows": [' } });
+  assert.equal(broken.run(...RAN, '--command', 'npm test', '--exit', '0').code, 2);
+  assert.equal(fs.readFileSync(path.join(broken.root, '.emberdoor', 'registers', 'programme-checks.json'), 'utf8'), '{ "rows": [', 'the old file is whole');
 });
 
 test('REQ-CONS-STRAT-039: no group forgotten, and nobody who leaves keeps access on day one', () => {
