@@ -153,7 +153,7 @@ function build(root, args, { out, errOut }) {
   return 2;
 }
 
-const NOT_OPENED = new Set(['unreadable', 'unusable-name']);
+const NOT_OPENED = new Set(['unreadable', 'unusable-name', 'over-limit']);
 /**
  * Whether two different marks of a file show a change of it. One that could not be opened, then or now, shows none.
  * One over the limit both times shows its size or another id in git; its date alone is no change.

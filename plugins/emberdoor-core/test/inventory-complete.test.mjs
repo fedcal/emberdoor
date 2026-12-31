@@ -285,6 +285,18 @@ describe('REQ-ADOPT-006: fresh is said only of what was compared', () => {
     assert.match(grown.out, /changed +big\.txt[^]*changed +small\.txt/);
   });
 
+  test('a file over the limit committed with other content of the same size is a change; an .env of that size keeps no id', () => {
+    const root = project({ '.emberdoor/config.json': { inventory: { maxFileBytes: 40 } }, 'big.txt': 'x'.repeat(400), '.env': `A=${'1'.repeat(400)}\n` });
+    run(root, 'build');
+    assert.match(entry(stored(root), 'big.txt').id, /^[0-9a-f]{40,64}$/);
+    assert.equal(entry(stored(root), '.env').id, undefined);
+    assert.deepEqual([run(root, 'status').code, run(root, 'status').out], [2, '']);
+    fs.writeFileSync(path.join(root, 'big.txt'), 'y'.repeat(400));
+    git(root, 'commit', '-qam', 'two');
+    const s = run(root, 'status');
+    assert.deepEqual([s.code, s.out.trim()], [1, 'changed  big.txt'], s.all);
+  });
+
   test('a project that became a repository since is not called fresh', () => {
     const root = project({ 'a.js': '1;\n' }, { repository: false });
     run(root, 'build');

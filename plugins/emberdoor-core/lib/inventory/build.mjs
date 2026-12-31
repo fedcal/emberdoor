@@ -131,11 +131,13 @@ function joinVariables(files, gaps) {
   };
 }
 
-/** An entry with what git said of it. The id stays only where the file can be on the reading list. */
+/** An entry with what git said of it, and git's id where a comparison needs it. */
 function withGit(entry, state) {
   if (!state) return entry;
   const { id, ...rest } = state;
-  return { ...entry, ...rest, ...(id && entry.state === 'scanned' && !entry.leftOut ? { id } : {}) };
+  // A file over the limit keeps it too: nothing else shows other content of the same size. An environment file never does.
+  const kept = entry.state === 'scanned' ? !entry.leftOut : entry.reason === 'too-large' && entry.class !== 'environment';
+  return { ...entry, ...rest, ...(id && kept ? { id } : {}) };
 }
 
 /** What `status` compares: the state of an entry, and git's id where there is one. */

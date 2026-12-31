@@ -72,6 +72,20 @@ test('both limits, and a list of names cut short, are each counted', () => {
   assert.match(r.out, /^Partial: 1 file over the limit of 3 \(inventory\.maxFiles\) not opened; 1 file larger than .* not read; 1 file read, with a list of names cut short\./);
 });
 
+test('a file that only moved over or under the limit of files is not a change; a new one is named', () => {
+  const root = repository({ maxFiles: 3 }, ['b.mjs', 'c.mjs', 'd.mjs']);
+  assert.equal(run(root, 'inventory', 'build').code, 2);
+  fs.writeFileSync(path.join(root, 'a.mjs'), 'export const a = 1;\n');
+  const pushed = run(root, 'inventory', 'status');
+  assert.equal(pushed.code, 1, pushed.out + pushed.err);
+  assert.equal(pushed.out.trim(), 'added    a.mjs');
+  fs.rmSync(path.join(root, 'a.mjs'));
+  fs.rmSync(path.join(root, 'b.mjs'));
+  const pulled = run(root, 'inventory', 'status');
+  assert.equal(pulled.code, 1, pulled.out + pulled.err);
+  assert.equal(pulled.out.trim(), 'changed  b.mjs');
+});
+
 test('at the limit the inventory is whole', () => {
   const root = repository({ maxFiles: 3 }, ['a.mjs', 'b.mjs']);
   assert.equal(run(root, 'inventory', 'build').code, 0);
