@@ -12,7 +12,7 @@
     "issuerTaxId": { "type": "text", "about": "The tax number under which the issuer sells this, copied from its registration." },
     "customer": { "type": "text", "about": "Who receives it, with the full registered name.", "required": true },
     "customerAddress": { "type": "text", "about": "The full address of who receives it." },
-    "customerTaxId": { "type": "text", "about": "The tax number of the customer, when the rules ask for it." },
+    "customerTaxId": { "type": "text", "about": "The tax number of the customer, when the rules ask for it. In Italy it is asked for on every invoice: for a private customer write the codice fiscale here." },
     "series": { "type": "text", "about": "The number series, when there is more than one." },
     "number": { "type": "text", "about": "The number you plan to use. An invoice with several tax rates has one row for each rate, all with this number.", "required": true },
     "plannedOn": { "type": "date", "about": "The day you plan to issue it.", "required": true },

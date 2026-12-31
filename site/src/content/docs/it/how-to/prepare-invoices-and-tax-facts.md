@@ -29,11 +29,18 @@ Ogni altro valore risponde `not covered` ed esce con 2. Un paese dell'UE senza u
 direttiva: con `eu` non vengono controllate.
 
 Ogni elenco è stato letto sulla pagina ufficiale e porta il giorno entro cui qualcuno deve rileggerlo. Dopo quel giorno il
-controllo esce con 2, invece di usare un elenco vecchio.
+controllo esce con 2, invece di usare un elenco vecchio. Gli elenchi li ha letti un ingegnere: nessun professionista fiscale li ha
+letti.
 
 ## Fatture da emettere, nell'UE e in Italia
 
-1. Compila il registro `invoice-intents`. In `circumstances` indica il tipo di vendita, per esempio `reverse-charge`.
+1. Compila il registro `invoice-intents`. In `circumstances` indica che cosa ha di particolare la vendita, con una di queste parole: `none`,
+   `customer-owes-tax`, `customer-issues-invoice`, `tax-due-on-payment`, `exempt`, `goods-to-another-member-state`,
+   `new-means-of-transport`, `margin-travel-agent`, `margin-second-hand-goods`, `margin-works-of-art`,
+   `margin-collectors-items`, `tax-representative`. Per una vendita in
+   inversione contabile scrivi `customer-owes-tax`. L'Italia ne ha altre due: `customer-must-issue-invoice`, quando il cliente emette
+   la fattura per un obbligo proprio, e `customer-without-number`, quando la legge non indica un numero per quel cliente.
+   In Italia ogni altra riga richiede `customerTaxId`: la partita IVA, oppure il codice fiscale di un cliente privato.
 2. Copia ogni aliquota che usi nel registro `tax-rates`, con la pagina che hai letto. Il plugin non contiene aliquote.
 3. Esegui il controllo dalla cartella del plugin:
 
@@ -41,7 +48,9 @@ controllo esce con 2, invece di usare un elenco vecchio.
 node scripts/check-invoice-rules.mjs --root /percorso/del/progetto --jurisdiction it
 ```
 
-Il comando elenca ogni dato che manca, ogni dicitura che manca e ogni salto nella numerazione.
+Il comando elenca ogni dato che manca, ogni dicitura che manca e ogni salto nella numerazione. Trova anche l'imposta su una vendita
+che hai indicato come esente o con imposta a carico del cliente, e l'imposta che non corrisponde a imponibile e aliquota. In Italia
+segnala con una nota una fattura prevista più di dodici giorni dopo l'operazione.
 
 In Italia una fattura si considera emessa attraverso il SdI, non quando un programma la genera. Descrivi gli stati del tuo
 programma in `invoice-statuses`: `check-invoice-statuses.mjs` trova uno stato che la considera emessa prima della ricevuta. Il file
@@ -50,7 +59,8 @@ XML non viene confrontato con il suo schema.
 ## Il percorso verso la dichiarazione IVA, nel Regno Unito
 
 Descrivi ogni passaggio nel registro `records-chain`: da dove, verso dove e come. Un totale che qualcuno digita o incolla da un
-foglio di calcolo nel programma di invio è una segnalazione. Digitare un dato la prima volta non lo è.
+foglio di calcolo nel programma di invio è una segnalazione. Digitare un dato la prima volta non lo è, e non lo è
+nemmeno una rettifica calcolata fuori dal programma: la risposta nomina questi passaggi, così puoi guardarli uno per uno.
 
 Il controllo stampa anche ciò che è annunciato e non è ancora legge: fatture IVA elettroniche dal 1° aprile 2029.
 

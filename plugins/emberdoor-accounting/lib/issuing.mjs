@@ -28,13 +28,21 @@ function oneFormat(row, { schemas, format, issueWithin }) {
   };
 }
 
+/** Longer than the usual time to issue: a note, because the law has later days that nobody can see here. */
+function lateNote(row, issueWithin) {
+  const field = kernel.isDate(row.transmitOn) ? 'transmitOn' : 'plannedOn';
+  if (!issueWithin || !kernel.isDate(row.suppliedOn) || !kernel.isDate(row[field]) || row[field] <= addDays(row.suppliedOn, issueWithin.days)) return [];
+  const days = (Date.parse(row[field]) - Date.parse(row.suppliedOn)) / DAY_MS;
+  return [`${at(row)}: ${days} days from suppliedOn to ${field}. ${issueWithin.article}: ${issueWithin.rule}. The law can count from another day than suppliedOn: ask the adviser.`];
+}
+
 export function formatFindings(rows, einvoicing) {
   const each = rows.map((r) => oneFormat(r, einvoicing));
   const used = einvoicing.schemas.map((s) => [s, each.filter((e) => e.found === s).length]).filter(([, n]) => n);
   return {
     findings: each.flatMap((e) => e.finding ?? []),
     unmeasured: each.flatMap((e) => e.unmeasured ?? []),
-    notes: [...used.map(([s, n]) => `${n} ${n === 1 ? 'row' : 'rows'}: ${saidOf(s, einvoicing.format)}.`), ...each.flatMap((e) => e.note ?? [])],
+    notes: [...used.map(([s, n]) => `${n} ${n === 1 ? 'row' : 'rows'}: ${saidOf(s, einvoicing.format)}.`), ...each.flatMap((e) => e.note ?? []), ...rows.flatMap((r) => lateNote(r, einvoicing.issueWithin))],
   };
 }
 

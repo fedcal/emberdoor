@@ -4,7 +4,7 @@
     "id": "eu-tax",
     "kind": "tax",
     "name": "European Union: VAT invoices",
-    "scope": "What Directive 2006/112/EC asks an invoice to hold (Articles 217 to 230), the changes Directive (EU) 2025/516 has already dated, and two pointers: electronic invoices to public buyers and interest for late payment. It excludes: VAT rates, which are national; simplified invoices (Articles 220a and 226b); whether a sale is taxed, exempt or outside the scope; who owes the tax; the national rules that go further; returns and recapitulative statements; every direct tax.",
+    "scope": "What Directive 2006/112/EC asks an invoice to hold (Articles 217 to 230), the changes Directive (EU) 2025/516 has already dated, and two pointers: electronic invoices to public buyers and interest for late payment. It excludes: VAT rates, which are national; simplified invoices (Articles 220a and 226b); the relief of Article 226a, under which a seller not established where the tax is due may leave out points (8), (9) and (10) and give the taxable amount instead, so this check can ask such a seller for more than the Directive does; whether a sale is taxed, exempt or outside the scope; who owes the tax; the national rules that go further; returns and recapitulative statements; every direct tax.",
     "lastReviewed": null,
     "sources": [
       {
@@ -540,7 +540,7 @@
         {
           "id": "226-11",
           "article": "Art. 226(11)",
-          "detail": "for an exemption, a reference to the provision or any other reference that shows it",
+          "detail": "a reference that shows the exemption: the provision, or any other reference",
           "fields": [
             "taxNote"
           ],
@@ -611,6 +611,28 @@
           ]
         }
       ],
+      "noTaxWhen": {
+        "article": "Art. 203",
+        "rule": "whoever enters VAT on an invoice owes it",
+        "whenAny": [
+          "customer-owes-tax",
+          "exempt",
+          "goods-to-another-member-state",
+          "new-means-of-transport"
+        ],
+        "sources": [
+          {
+            "instrument": "Directive 2006/112/EC, consolidated text of 14.04.2025",
+            "url": "https://publications.europa.eu/resource/celex/02006L0112-20250414",
+            "checkedOn": "2026-12-31"
+          },
+          {
+            "instrument": "Directive 2006/112/EC, consolidated text of 01.01.2027",
+            "url": "https://publications.europa.eu/resource/celex/02006L0112-20270101",
+            "checkedOn": "2026-12-31"
+          }
+        ]
+      },
       "numbering": {
         "article": "Art. 226(2)",
         "rule": "sequential",

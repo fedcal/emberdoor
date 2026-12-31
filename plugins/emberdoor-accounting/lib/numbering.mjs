@@ -27,7 +27,8 @@ function parts(row) {
   };
 }
 
-const name = (row) => `${kernel.brief(row.issuer)}${kernel.isFilled(row.series) ? `, series ${kernel.brief(row.series)}` : ''}`;
+/** By number, never by issuer: the issuer can be a person. */
+const name = (row) => `the series of invoice ${kernel.brief(row.number)}${kernel.isFilled(row.series) ? `, series ${kernel.brief(row.series)}` : ''}`;
 
 function holes(sorted) {
   return sorted.slice(1).flatMap((n, i) => {
@@ -50,13 +51,13 @@ function oneCount(list) {
   const missing = holes(sorted);
   if (!missing.length) return {};
   const said = `${missing.slice(0, MAX_HOLES).join(', ')}${missing.length > MAX_HOLES ? ` and ${missing.length - MAX_HOLES} more` : ''}`;
-  return { finding: { at: `invoices of ${where}`, rule: 'number-gap', message: `the count goes from ${sorted[0]} to ${sorted.at(-1)}, and ${said} is not here`, why: 'The numbers of a series follow each other. Find the missing one, or write down why it was never used' } };
+  return { finding: { at: where, rule: 'number-gap', message: `the count goes from ${sorted[0]} to ${sorted.at(-1)}, and ${said} is not here`, why: 'The numbers of a series follow each other. Find the missing one, or write down why it was never used' } };
 }
 
 export function numberGaps(rows) {
   const usable = rows.filter((r) => kernel.isFilled(r.issuer) && kernel.isFilled(r.number) && kernel.isDate(r.plannedOn));
   const noDigits = usable.filter((r) => !/\d/.test(String(r.number)));
-  const counts = Map.groupBy(usable.filter((r) => /\d/.test(String(r.number))).map(parts), (p) => JSON.stringify([kernel.normal(p.row.issuer), kernel.normal(p.row.series ?? ''), p.shape, p.digits.length, p.year]));
+  const counts = Map.groupBy(usable.filter((r) => /\d/.test(String(r.number))).map(parts), (p) => JSON.stringify([kernel.normal(p.row.issuer).toLowerCase(), kernel.normal(p.row.series ?? ''), p.shape, p.digits.length, p.year]));
   const found = [...counts.values()].map(oneCount);
   return {
     findings: found.flatMap((f) => f.finding ?? []),

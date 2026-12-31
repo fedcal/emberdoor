@@ -57,10 +57,20 @@ function coverage(rows, { chart, moves }, periods) {
   });
 }
 
+/** Income that no line of the month holds: a note, because a budget for costs alone is a choice. */
+function incomeOutside(rows, { chart, moves }, periods) {
+  return periods.flatMap((period) => {
+    const held = rows.filter((r) => r.period === period).flatMap((r) => r.accounts.map((c) => String(c).trim()));
+    return [...chart].filter(([code, kind]) => kind === 'income' && !held.includes(code) && movement(moves, [code], period).lines)
+      .map(([code]) => `${period}  account ${kernel.brief(code)}: the ledger has income on it, and no budget line holds it. The report does not show it.`);
+  });
+}
+
 export function reconcile(books, { period, tolerance }) {
   const rows = books.rows['budget-lines'].filter((r) => !period || r.period === period);
   if (!rows.length) return { findings: [], unmeasured: [`no budget line${period ? ` for ${kernel.brief(period)}` : ''}, so there is nothing to compare the ledger with`], notes: [] };
   const each = rows.map((r) => oneLine(r, books, tolerance));
   const all = (name) => each.flatMap((e) => e[name] ?? []);
-  return { findings: [...all('findings'), ...coverage(rows, books, [...new Set(rows.map((r) => r.period))])], unmeasured: all('unmeasured'), notes: all('notes') };
+  const periods = [...new Set(rows.map((r) => r.period))];
+  return { findings: [...all('findings'), ...coverage(rows, books, periods)], unmeasured: all('unmeasured'), notes: [...all('notes'), ...incomeOutside(rows, books, periods)] };
 }

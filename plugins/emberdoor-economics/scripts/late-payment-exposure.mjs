@@ -22,12 +22,15 @@ import { daysBetween } from '../lib/money.mjs';
 
 const POINTER = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'data', 'late-payment.json');
 
-function exposure(rows, on, { rule, nationalRate }) {
+function exposure(all, on, { rule, nationalRate }) {
+  const rows = all.filter((r) => kernel.isDate(r.due));
+  const noDay = all.length - rows.length;
   const late = rows.filter((r) => r.state === 'open' && r.due < on).sort((a, b) => (a.due < b.due ? -1 : 1));
   const others = rows.filter((r) => ['disputed', 'agreed-later'].includes(r.state) && r.due < on).length;
   return [
     ...late.map((r) => `${kernel.brief(r.id)}: ${r.amount} ${r.currency}, due ${r.due}, ${daysBetween(r.due, on)} days late.`),
-    late.length ? `Interest may be running on ${late.length} of these debts: ${rule.statement} ${rule.article}, ${rule.source.url}` : 'No open debt in the list is past its due day.',
+    late.length ? `Interest may be running on ${late.length} of these debts: ${rule.statement} ${rule.article}, ${rule.source.url}` : `No open debt ${noDay ? 'with a usable due day' : 'in the list'} is past its due day.`,
+    ...(noDay ? [`${noDay} ${noDay === 1 ? 'row has' : 'rows have'} no usable due day, and ${noDay === 1 ? 'was' : 'were'} not compared.`] : []),
     ...(late.length ? [`When it starts: ${rule.startsWhen}`, `No rate is given here. ${nationalRate.ask} Look in: ${nationalRate.whereToLook}`] : []),
     ...(others ? [`${others} more past their day are disputed or have a later date agreed, and are not in the list.`] : []),
   ];

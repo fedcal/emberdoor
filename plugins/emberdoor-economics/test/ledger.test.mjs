@@ -182,6 +182,29 @@ test('the answers name rows by their id, never a person, a party or a free text'
   for (const script of ['check-cutoff.mjs', 'late-payment-exposure.mjs']) assert.doesNotMatch(b.run(script).said, /Secret/, script);
 });
 
+test('income on an account that no budget line holds is said', () => {
+  const r = reconcile(books().rows('budget-lines', (rows) => rows.filter((x) => !x.accounts.includes('4000'))));
+  assert.equal(r.code, 0, r.said);
+  assert.match(r.said, /2026-01 {2}account 4000: the ledger has income on it, and no budget line holds it/);
+  assert.doesNotMatch(reconcile(books()).said, /has income on it/);
+});
+
+test('a credit note is entered with a minus sign, and compared', () => {
+  const back = (net) => cutoff(books()
+    .rows('journal', (rows) => rows.flatMap((x) => (x.entry === '1' ? [x, { ...x, id: `${x.id}-c`, entry: '91', debit: x.credit, credit: x.debit }] : [x])))
+    .rows('period-costs', (rows) => [...rows, { ...rows[0], id: 'credit-note', net, entries: ['91'] }]));
+  assert.equal(back('-800.00').code, 0, back('-800.00').said);
+  assert.deepEqual(back('800.00').rules, ['amount-differs']);
+});
+
+test('a debt whose due day is no day is a finding, and is not counted as late', () => {
+  const debt = { id: 'studio', creditor: 'Example Studio', amount: 900, currency: 'EUR', due: '13/02/2026', document: 'documents/hosting.txt', state: 'open' };
+  const r = books().put('creditors', [debt]).run('late-payment-exposure.mjs');
+  assert.equal(r.code, 1);
+  assert.doesNotMatch(r.said, /NaN|No open debt in the list is past/);
+  assert.match(r.said, /1 row has no usable due day, and was not compared/);
+});
+
 test('what was not researched is listed', () => {
   const { notYetResearched } = JSON.parse(fs.readFileSync(path.join(PLUGIN, 'data', 'late-payment.json'), 'utf8'));
   for (const topic of ['COSO internal control', 'treasury practice']) assert.ok(notYetResearched.includes(topic), topic);

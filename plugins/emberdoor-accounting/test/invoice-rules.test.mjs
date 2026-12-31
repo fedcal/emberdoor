@@ -182,6 +182,78 @@ test('a clean answer never says that an invoice is valid or correct', () => {
   assert.doesNotMatch(out, /\b(compliant|certified|approved)\b/i);
 });
 
+test('tax on a sale where the customer owes it, or that is exempt: 1, and Article 203 is named', () => {
+  for (const circumstance of ['customer-owes-tax', 'exempt', 'goods-to-another-member-state']) {
+    const r = check(changed(1, { circumstances: [circumstance], tax: '22.00', total: '122.00' }));
+    assert.equal(r.exit, 1, circumstance);
+    assert.deepEqual(r.rules, ['tax-where-none-is-due'], circumstance);
+    assert.match(r.report.findings[0].message, new RegExp(`tax is 22\\.00, and circumstances says ${circumstance}`));
+    assert.match(r.report.findings[0].why, /Art\. 203/);
+  }
+});
+
+test('tax that does not follow from net and rate: one cent apart passes, two do not, unless you accept more', () => {
+  const tax = (value, total) => changed(0, { tax: value, total });
+  assert.equal(check(tax('200.01', '300.01')).exit, 0);
+  const off = check(tax('200.02', '300.02'));
+  assert.equal(off.exit, 1);
+  assert.deepEqual(off.rules, ['tax-differs-from-rate']);
+  assert.match(off.report.findings[0].message, /tax is 200\.02, and 200 percent of 100\.00 is 200\.00/);
+  const accept = (invoiceTax) => {
+    const m = tax('200.05', '300.05');
+    m.config({ version: 1, accounting: { jurisdiction: 'eu', tolerances: { invoiceTax } } });
+    return check(m);
+  };
+  assert.equal(accept('0.05').exit, 0);
+  assert.equal(accept('0.04').exit, 1);
+  const unreadable = accept('five cents');
+  assert.equal(unreadable.exit, 2);
+  assert.match(unreadable.said, /accounting\.tolerances\.invoiceTax/);
+});
+
+test('a rate with decimals and a credit note are worked out exactly', () => {
+  const rated = (taxRate, net, tax, total) => {
+    const m = changed(0, { taxRate, net, tax, total });
+    m.edit('tax-rates.json', '"200"', `"${taxRate}"`);
+    return check(m);
+  };
+  assert.equal(rated('5.5', '-99.99', '-5.50', '-105.49').exit, 0);
+  assert.deepEqual(rated('5.5', '-99.99', '5.50', '-94.49').rules, ['tax-differs-from-rate']);
+});
+
+test('a sentence that denies the reverse charge is not the mention', () => {
+  assert.deepEqual(check(changed(1, { mentions: [], taxNote: 'No reverse charge applies here' })).rules, ['missing-mention']);
+  assert.equal(check(changed(1, { mentions: [], taxNote: 'Article 196. Reverse charge.' })).exit, 0);
+});
+
+test('capitals in the name of the issuer do not start another count, and a finding does not print the name', () => {
+  const r = check(changed(1, { number: '2026-4', issuer: 'EXAMPLE TRAINING' }));
+  assert.deepEqual(r.rules, ['number-gap']);
+  assert.match(r.report.findings[0].at, /series of invoice 2026-1/);
+  assert.doesNotMatch(JSON.stringify(r.report.findings), /example training/i);
+});
+
+test('with the EU list, the country of the rates is said, because nothing here knows the Member States', () => {
+  const m = month('eu-invoices');
+  m.edit('tax-rates.json', '"xx"', '"gb"');
+  assert.match(check(m).said, /Your table holds rates of gb\. Whether that is the right Member State for the sale was not compared/);
+});
+
+test('the scope names Article 226a, which lets some sellers leave details out', () => assert.match(pack.pack.scope, /226a/));
+
+const DOCS = path.join(PLUGIN, '..', '..', 'site', 'src', 'content', 'docs');
+for (const [lang, unread] of [['en', /no tax professional has read them/], ['it', /nessun professionista fiscale li ha letti/]]) {
+  test(`every word the how-to page gives for circumstances is one the check takes (${lang})`, { skip: !fs.existsSync(DOCS) && 'an installed copy' }, () => {
+    const page = fs.readFileSync(path.join(DOCS, lang, 'how-to', 'prepare-invoices-and-tax-facts.md'), 'utf8');
+    const step = /^1\. [^\n]*invoice-intents[\s\S]*?^2\. /m.exec(page)[0];
+    const words = [...step.matchAll(/`([^`]+)`/g)].map((m) => m[1]).filter((w) => !['invoice-intents', 'circumstances', 'none', 'customerTaxId'].includes(w));
+    const italian = JSON.parse(fs.readFileSync(path.join(PLUGIN, 'packs', 'it-tax.json'), 'utf8')).data.invoice.circumstances.map((c) => c.id);
+    for (const c of italian) assert.ok(words.includes(c), `${c} is not on the page`);
+    for (const w of words) assert.ok(italian.includes(w), `${w} is refused by the check`);
+    assert.match(page.replace(/\s+/g, ' '), unread);
+  });
+}
+
 test('with the EU list, rates of two countries in the table are said to be mixed', () => {
   const m = month('eu-invoices');
   const [rate] = m.rows('tax-rates');

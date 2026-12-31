@@ -88,6 +88,22 @@ test('GB is the same country', () => {
   assert.equal(r.exit, 0, r.said);
 });
 
+test('a total typed from one program into the next and called a capture: 1', () => {
+  const r = chain(set('sheet-to-bridge', { step: 'capture', method: 'typed' }));
+  assert.equal(r.exit, 1, r.said);
+  assert.deepEqual(r.rules, ['manual-step']);
+  assert.match(r.report.findings[0].message, /VAT sheet to Filing software by typed.*not the first time/);
+});
+
+test('each step by hand that was accepted is named, and the answer does not call it a digital link', () => {
+  const r = chain();
+  assert.match(r.said, /By hand and accepted: sales-in, purchases-in \(capture, .*\); capital-goods \(adjustment, .*\)/);
+  assert.match(r.said, /every step you described is a digital link, except the ones named as by hand/);
+  const none = chain((rows) => rows.filter((x) => x.id !== 'capital-goods').map((x) => (x.step === 'capture' ? { ...x, method: 'api' } : x)));
+  assert.equal(none.exit, 0, none.said);
+  assert.doesNotMatch(none.said, /By hand and accepted/);
+});
+
 test('the check of invoices says that this pack lists nothing about them: 2', () => {
   const r = month('eu-invoices').run('check-invoice-rules.mjs', '--jurisdiction', 'uk', ...ON);
   assert.equal(r.exit, 2);

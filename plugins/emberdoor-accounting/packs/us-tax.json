@@ -80,7 +80,7 @@
       "controlId": "us-tax-record-retention",
       "theme": "records",
       "instrument": "IRS: How long should I keep records?",
-      "requirement": "How long records are kept for federal tax depends on what they prove and on the case; the page of the IRS lists the cases. A state can ask for longer.",
+      "requirement": "How long records are kept for federal tax depends on what they prove and on the case; the page of the IRS lists the cases.",
       "appliesWhen": {
         "allOf": [
           "markets.us"
@@ -88,7 +88,8 @@
       },
       "evidenceHints": [
         "doc: the rule your company follows for keeping tax records",
-        "ask: who decided how long the records are kept, and from which source?"
+        "ask: who decided how long the records are kept, and from which source?",
+        "ask: does a state you sell in ask for its own period?"
       ],
       "severity": "medium",
       "normative": "guidance",
@@ -104,7 +105,8 @@
     "taxSystem": "sales-and-use",
     "federal": {
       "valueAddedTax": false,
-      "statement": "The page of the IRS on business taxes lists five federal kinds: income, estimated, self-employment, employment and excise. A value added tax or a general sales tax is not among them; sales and use tax is run by the states.",
+      "confidence": "medium",
+      "statement": "The page of the IRS on business taxes lists five federal kinds: income, estimated, self-employment, employment and excise. A value added tax or a general sales tax is not among them. That neither exists at federal level is our inference from that list: no page read says it in a sentence.",
       "sources": [
         {
           "instrument": "IRS: Business taxes",

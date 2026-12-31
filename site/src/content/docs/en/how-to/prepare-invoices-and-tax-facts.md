@@ -29,11 +29,17 @@ Any other value answers `not covered` and exits 2. A country of the EU without a
 Directive: with `eu` they are not checked.
 
 Each list was read on the official page, and carries the day on which somebody must read it again. After that day the check
-exits 2 instead of using an old list.
+exits 2 instead of using an old list. An engineer read the lists, and no tax professional has read them.
 
 ## Planned invoices, in the EU and in Italy
 
-1. Fill the register `invoice-intents`. In `circumstances` say what kind of sale it is, such as `reverse-charge`.
+1. Fill the register `invoice-intents`. In `circumstances` say what is special about the sale, with one of these words: `none`,
+   `customer-owes-tax`, `customer-issues-invoice`, `tax-due-on-payment`, `exempt`, `goods-to-another-member-state`,
+   `new-means-of-transport`, `margin-travel-agent`, `margin-second-hand-goods`, `margin-works-of-art`,
+   `margin-collectors-items`, `tax-representative`. For a sale under the reverse
+   charge write `customer-owes-tax`. Italy has two more: `customer-must-issue-invoice`, when the customer issues the invoice under a
+   duty of its own, and `customer-without-number`, when the law names no number for the customer.
+   In Italy every other row needs `customerTaxId`: the VAT number, or the codice fiscale of a private customer.
 2. Copy each tax rate you use into the register `tax-rates`, with the page you read. No rate ships with the plugin.
 3. Run the check from the folder of the plugin:
 
@@ -41,7 +47,9 @@ exits 2 instead of using an old list.
 node scripts/check-invoice-rules.mjs --root /path/to/project --jurisdiction it
 ```
 
-It names each missing detail, each missing wording and each gap in the numbers.
+It names each missing detail, each missing wording and each gap in the numbers. It also finds tax on a sale you marked as exempt or
+owed by the customer, and tax that does not follow from net and rate. In Italy it notes an invoice planned more than twelve days
+after the supply.
 
 In Italy an invoice counts as issued through the SdI, not when a program generates it. Describe the statuses of your program in
 `invoice-statuses`; `check-invoice-statuses.mjs` finds a status that counts as issued before the receipt. The XML file is not
@@ -50,7 +58,8 @@ compared with its schema.
 ## The way to a VAT return, in the United Kingdom
 
 Describe each step in the register `records-chain`: from where, to where, and how. A total that somebody types or pastes from a
-spreadsheet into the filing software is a finding. Typing a record for the first time is not.
+spreadsheet into the filing software is a finding. Typing a record for the first time is not, and nor is
+an adjustment worked out outside the software: the answer names those steps, so that you can look at each.
 
 The check also prints what is announced and not law yet: VAT invoices as e-invoices from 1 April 2029.
 

@@ -14,19 +14,23 @@ const way = (s) => `${kernel.brief(s.from)} to ${kernel.brief(s.to)}`;
 const ids = (list) => list.map((x) => x.id);
 const place = (name) => kernel.normal(String(name)).toLowerCase();
 
-function oneStep(step, rules) {
+function oneStep(step, rules, reached) {
   const why = `${rules.article}: ${rules.rule}`;
   if (step.method === 'other') return { unmeasured: `${at(step)}, ${way(step)}: the method is other. Who or what moves the figure, and does anybody type or paste it?` };
   if (step.step === 'submission') {
     return ids(rules.submissionMethods).includes(step.method) ? {} : { finding: { at: at(step), rule: 'not-sent-by-api', message: `the return goes from ${way(step)} by ${step.method}`, why } };
   }
-  if (ids(rules.stepsThatMayBeManual).includes(step.step) || ids(rules.digitalMethods).includes(step.method)) return {};
+  if (ids(rules.digitalMethods).includes(step.method)) return {};
+  // A capture is the first time a figure is entered. What a program in this list already holds is not entered for the first time.
+  if (step.step === 'capture' && reached.has(place(step.from))) {
+    return { finding: { at: at(step), rule: 'manual-step', message: `${kernel.brief(step.carries)} goes from ${way(step)} by ${step.method}, and another step already brings figures to ${kernel.brief(step.from)}: this is not the first time they are entered`, why } };
+  }
+  if (ids(rules.stepsThatMayBeManual).includes(step.step)) return { byHand: step };
   return { finding: { at: at(step), rule: 'manual-step', message: `${kernel.brief(step.carries)} goes from ${way(step)} by ${step.method}, which is not a digital link`, why } };
 }
 
 /** A program that hands a figure on must have received it in some step of this list. */
-function loose(steps) {
-  const reached = new Set(steps.map((s) => place(s.to)));
+function loose(steps, reached) {
   return steps.filter((s) => ['transfer', 'submission'].includes(s.step) && !reached.has(place(s.from)))
     .map((s) => ({ at: at(s), rule: 'link-missing', message: `nothing in this list brings a figure to ${kernel.brief(s.from)}`, why: 'Either a step is missing here, or the same program has two names' }));
 }
@@ -48,12 +52,22 @@ function deadEnds(steps) {
     .map((s) => ({ at: at(s), rule: 'link-missing', message: `${kernel.brief(s.carries)} reaches ${kernel.brief(s.to)}, and no step takes it on to the return`, why: 'A step that nobody wrote down is often the one done by hand' }));
 }
 
+function byHandNote(steps, { stepsThatMayBeManual }) {
+  const said = stepsThatMayBeManual.flatMap(({ id, article }) => {
+    const mine = steps.filter((s) => s.step === id).map((s) => kernel.brief(s.id));
+    return mine.length ? [`${mine.join(', ')} (${id}, ${article})`] : [];
+  });
+  return said.length ? [`By hand and accepted: ${said.join('; ')}. If one of them passes on a figure that a program already held, write it as a transfer.`] : [];
+}
+
 export function chainFindings(steps, rules) {
   if (!steps.some((s) => s.step === 'submission')) return { findings: [], unmeasured: [`no step is a submission, so the chain does not reach ${rules.authority}. How does the return get there?`] };
-  const each = steps.map((s) => oneStep(s, rules));
+  const reached = new Set(steps.map((s) => place(s.to)));
+  const each = steps.map((s) => oneStep(s, rules, reached));
   return {
-    findings: [...each.flatMap((e) => e.finding ?? []), ...loose(steps), ...deadEnds(steps)],
+    findings: [...each.flatMap((e) => e.finding ?? []), ...loose(steps, reached), ...deadEnds(steps)],
     unmeasured: each.flatMap((e) => e.unmeasured ?? []),
+    notes: byHandNote(each.flatMap((e) => e.byHand ?? []), rules),
   };
 }
 

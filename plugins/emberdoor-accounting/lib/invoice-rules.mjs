@@ -2,7 +2,7 @@
  * Planned invoices against the list of a tax pack: details, mentions, rate and numbers. Node standard
  * library only.
  *
- *   ruleFindings(rows, data, { jurisdiction, rates })   { findings, unmeasured, notes }
+ *   ruleFindings(rows, data, { jurisdiction, rates, tolerance })   { findings, unmeasured, notes }
  *
  * The pack says what is asked and when; this file holds no rule of any country. A detail that depends on
  * the case is judged from the field circumstances. A row that does not fill it is not measured: whether a
@@ -11,6 +11,7 @@
 
 import { kernel } from './kernel.mjs';
 import { numberGaps } from './numbering.mjs';
+import { compareTax } from './tax-amount.mjs';
 
 const NONE = 'none';
 const at = (r) => `invoice ${kernel.brief(r.number)}  ${kernel.brief(r.id)}`;
@@ -38,10 +39,13 @@ function missingDetails(row, fields, said) {
 }
 
 function missingMentions(row, mentions, said) {
-  const written = [...[].concat(row.mentions ?? []), row.taxNote ?? ''].map(plain);
+  const written = [].concat(row.mentions ?? []).map(plain);
+  // taxNote is prose: only a whole part of it counts, so "no reverse charge applies" is not the mention.
+  const parts = String(row.taxNote ?? '').split(/[.;:,()\n]/).map(plain);
   return mentions.filter((m) => said.includes(m.when)).flatMap((m) => {
+    if (m.freeWords) return written.some(Boolean) ? [] : [{ at: at(row), rule: 'missing-mention', message: `mentions is empty. ${m.article} asks for ${m.freeWords}`, why: `The article fixes no words for it. Read ${m.sources[0].url}` }];
     const accepted = Object.values(m.texts);
-    if (accepted.some((text) => written.some((w) => w.includes(plain(text))))) return [];
+    if (accepted.map(plain).some((text) => parts.includes(text) || written.some((w) => w.includes(text)))) return [];
     return [{ at: at(row), rule: 'missing-mention', message: `the mention "${accepted[0]}" is missing. ${m.article} asks for it: ${m.when}`, why: `Accepted here: ${accepted.join('; ')}. For another language, read ${m.sources[0].url}` }];
   });
 }
@@ -67,21 +71,36 @@ function rateOf(row, field, said, { rates, jurisdiction }) {
 
 const count = (n, one, many) => `${n} ${n === 1 ? one : many}`;
 
+/** What a circumstance let a row leave out, and what was only seen to be there. */
+function excused(rows, { requiredFields, mandatoryMentions, appliesFrom }) {
+  const holding = (word) => rows.filter((r) => [].concat(r.circumstances ?? []).includes(word));
+  const early = appliesFrom ? rows.filter((r) => kernel.isDate(r.plannedOn) && r.plannedOn < appliesFrom.date).length : 0;
+  return [
+    ...requiredFields.filter((f) => f.tellWhenLeftOut).flatMap((f) => {
+      const n = f.unlessAny.flatMap(holding).filter((r) => f.fields.some((name) => !kernel.isFilled(r[name]))).length;
+      return n ? [`${count(n, 'row leaves', 'rows leave')} ${f.fields.join(', ')} empty because of ${f.unlessAny.join(', ')}. ${f.tellWhenLeftOut} That this customer has none is for the adviser to confirm.`] : [];
+    }),
+    ...mandatoryMentions.filter((m) => m.freeWords && holding(m.when).length).map((m) => `${m.article} asks for ${m.freeWords}. The words of this annotation were not compared: read what mentions holds.`),
+    ...(early ? [`${count(early, 'row is', 'rows are')} planned before ${appliesFrom.date}. ${appliesFrom.article}: ${appliesFrom.rule}.`] : []),
+  ];
+}
+
 function notesOf(rows, fields, judged) {
   const unsaid = fields.filter((f) => f.onlyNote).flatMap((f) => {
     const n = rows.filter((r) => f.fields.some((name) => !kernel.isFilled(r[name]))).length;
     return n ? [`${count(n, 'row leaves', 'rows leave')} ${f.fields.join(', ')} empty. ${f.article} asks for ${f.detail}: nobody can see here whether that is the case.`] : [];
   });
-  const [unlisted, without] = ['unlisted', 'without'].map((k) => judged.filter((j) => j[k]).length);
+  const [unlisted, without, uncompared] = ['unlisted', 'without', 'uncompared'].map((k) => judged.filter((j) => j[k]).length);
   return [
     ...unsaid,
+    ...(uncompared ? [`${count(uncompared, 'row has', 'rows have')} a tax amount that was not compared with net and rate, because of its circumstances.`] : []),
     ...(unlisted ? [`${count(unlisted, 'rate was', 'rates were')} not compared with a table: the register tax-rates has none for that day.`] : []),
     ...(without ? [`${count(without, 'row has', 'rows have')} no rate because of its circumstances. That this is right for the sale is for the adviser to confirm.`] : []),
   ];
 }
 
-export function ruleFindings(rows, data, { jurisdiction, rates = [] }) {
-  const { circumstances, requiredFields, mandatoryMentions, numbering } = data.invoice;
+export function ruleFindings(rows, data, { jurisdiction, rates = [], tolerance }) {
+  const { circumstances, requiredFields, mandatoryMentions, numbering, noTaxWhen } = data.invoice;
   const known = circumstances.map((c) => c.id);
   const rateField = requiredFields.find((f) => f.isRate);
   const judged = rows.map((row) => {
@@ -89,16 +108,18 @@ export function ruleFindings(rows, data, { jurisdiction, rates = [] }) {
     // What every invoice needs is asked for also when nobody said what is special about it.
     const always = requiredFields.filter((f) => said || (!f.whenAny && !f.unlessAny));
     const rate = said ? rateOf(row, rateField, said, { rates, jurisdiction }) : {};
+    const usable = Boolean(said && rateField && !rate.finding && kernel.isFilled(row.taxRate) && asked(rateField, said));
+    const tax = said ? compareTax(row, said, { noTaxWhen, usable, tolerance }) : {};
     return {
-      ...rate,
-      findings: [...(problem.finding ? [problem.finding] : []), ...missingDetails(row, always, said ?? []), ...(said ? missingMentions(row, mandatoryMentions, said) : []), ...(rate.finding ? [rate.finding] : [])],
-      unmeasured: [problem.unmeasured, rate.unmeasured].filter(Boolean),
+      ...rate, uncompared: tax.uncompared && !rate.finding,
+      findings: [...(problem.finding ? [problem.finding] : []), ...missingDetails(row, always, said ?? []), ...(said ? missingMentions(row, mandatoryMentions, said) : []), ...(rate.finding ? [rate.finding] : []), ...(tax.finding ? [{ at: at(row), ...tax.finding }] : [])],
+      unmeasured: [problem.unmeasured, rate.unmeasured, tax.unmeasured].filter(Boolean),
     };
   });
   const gaps = numbering ? numberGaps(rows) : { findings: [], unmeasured: [] };
   return {
     findings: [...judged.flatMap((j) => j.findings), ...gaps.findings],
-    unmeasured: [...judged.flatMap((j) => j.unmeasured), ...gaps.unmeasured],
-    notes: notesOf(rows, requiredFields, judged),
+    unmeasured: [...new Set([...judged.flatMap((j) => j.unmeasured), ...gaps.unmeasured])],
+    notes: [...notesOf(rows, requiredFields, judged), ...excused(rows, data.invoice)],
   };
 }

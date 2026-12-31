@@ -66,6 +66,12 @@ test('the pack holds the skeleton and no state', () => {
   assert.match(pack.data.recordRetention.ref, /^https:\/\/www\.irs\.gov\//);
 });
 
+test('that there is no federal VAT is said to be our inference, with confidence medium', () => {
+  assert.equal(pack.data.federal.confidence, 'medium');
+  assert.match(pack.data.federal.statement, /our inference/);
+  assert.doesNotMatch(pack.controls.find((c) => c.controlId === 'us-tax-record-retention').requirement, /state/i, 'the page of the IRS does not say what a state asks for');
+});
+
 test('the research brief lists the sources of each tier with the day they were read', { skip: !fs.existsSync(path.join(REPO, 'site')) && 'an installed copy' }, () => {
   const brief = fs.readFileSync(path.join(REPO, 'docs', 'research', 'us-sales-tax-nexus.md'), 'utf8');
   for (const tier of ['Tier 1', 'Tier 2', 'Not opened']) assert.match(brief, new RegExp(`^### ${tier}`, 'm'));

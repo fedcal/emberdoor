@@ -13,7 +13,7 @@ const IT = ['--jurisdiction', 'it', '--on', '2027-01-20'];
 /** The complete EU rows, planned for a day in Italy. */
 function planned(plannedOn, more = {}) {
   const m = month('eu-invoices');
-  m.put('invoice-intents', m.rows('invoice-intents').map((r) => ({ ...r, number: r.number.replace('2026', plannedOn.slice(0, 4)), plannedOn, suppliedOn: plannedOn, ...more })));
+  m.put('invoice-intents', m.rows('invoice-intents').map((r) => ({ customerTaxId: 'IT00000000000', ...r, number: r.number.replace('2026', plannedOn.slice(0, 4)), plannedOn, suppliedOn: plannedOn, ...more })));
   m.edit('tax-rates.json', '"xx"', '"it"');
   return m;
 }
@@ -118,4 +118,62 @@ test('a pack that does not load says so, and is not called a missing one', () =>
   const [said] = openTaxPack(tempDir(), { jurisdiction: 'it', packsDir }).unmeasured;
   assert.match(said, /it-tax cannot be used/);
   assert.doesNotMatch(said, /not covered/);
+});
+
+/** The Italian rows with only the first changed. */
+function first(change, plannedOn = '2027-01-15') {
+  const m = planned(plannedOn);
+  m.put('invoice-intents', m.rows('invoice-intents').map((r, i) => (i === 0 ? { ...r, ...change } : r)));
+  return rules(m);
+}
+
+test('Italy asks every invoice for the VAT number or the codice fiscale of the customer: Art. 72(2)(f)', () => {
+  const none = first({ customerTaxId: '' });
+  assert.equal(none.exit, 1, none.said);
+  assert.deepEqual(none.rules, ['missing-detail']);
+  assert.match(none.report.findings[0].message, /customerTaxId is empty\. Art\. 72\(2\)\(f\).*codice fiscale of a private customer/);
+  assert.equal(first({ customerTaxId: 'XXXXXX00X00X000X' }).exit, 0, 'the tax code of a private customer');
+  assert.deepEqual(first({ customerTaxId: '', circumstances: ['exempt'], taxRate: '', taxRateSource: undefined, tax: '0.00', total: '100.00', taxNote: 'Operazione esente' }).rules, ['missing-detail']);
+});
+
+test('a customer for whom the article names no number has a word of its own, and the answer says so', () => {
+  const r = first({ customerTaxId: '', circumstances: ['customer-without-number'] });
+  assert.equal(r.exit, 0, r.said);
+  assert.match(r.said, /1 row leaves customerTaxId empty because of customer-without-number\. .*for the adviser to confirm/);
+});
+
+test('a list that Italy changes keeps every other entry of the EU list', () => {
+  const eu = JSON.parse(fs.readFileSync(path.join(PLUGIN, 'packs', 'eu-tax.json'), 'utf8')).data.invoice;
+  const it = pack.data.invoice;
+  for (const list of ['requiredFields', 'circumstances']) for (const { id } of eu[list]) assert.ok(it[list].some((x) => x.id === id), id);
+  const words = it.circumstances.map((c) => c.id);
+  for (const x of [...it.requiredFields.flatMap((f) => [...(f.whenAny ?? []), ...(f.unlessAny ?? [])]), ...it.mandatoryMentions.map((m) => m.when)]) assert.ok(words.includes(x), x);
+});
+
+test('the letters of Art. 72(2) that are not compared are named in the scope', () => {
+  for (const said of [/permanent establishment/, /Article 72\(2\)\(c\) and \(e\)/, /discount or bonus/, /\(i\) and \(l\)/]) assert.match(pack.pack.scope, said);
+});
+
+test('written for the supplier needs an annotation in free words, and autofatturazione is for a duty of the customer', () => {
+  const none = first({ circumstances: ['customer-issues-invoice'] });
+  assert.deepEqual(none.rules, ['missing-mention']);
+  assert.match(none.report.findings[0].message, /Art\. 72\(2\)\(o\)/);
+  const own = first({ circumstances: ['customer-issues-invoice'], mentions: ['Emessa dal cliente per conto del fornitore'] });
+  assert.equal(own.exit, 0, own.said);
+  assert.match(own.said, /words of this annotation were not compared/);
+  assert.deepEqual(first({ circumstances: ['customer-must-issue-invoice'] }).rules, ['missing-mention']);
+  assert.equal(first({ circumstances: ['customer-must-issue-invoice'], mentions: ['Autofatturazione'] }).exit, 0);
+});
+
+test('more than twelve days between the supply and the invoice: a note, because later days exist', () => {
+  assert.doesNotMatch(first({ suppliedOn: '2027-01-03' }).said, /days from suppliedOn/);
+  const late = first({ suppliedOn: '2027-01-02' });
+  assert.equal(late.exit, 0, late.said);
+  assert.match(late.said, /invoice 2027-1 {2}training: 13 days from suppliedOn to plannedOn\. Art\. 72\(4\): within twelve days/);
+  assert.match(first({ suppliedOn: '2027-01-03', transmitOn: '2027-01-16' }).said, /13 days from suppliedOn to transmitOn/);
+});
+
+test('an invoice before the Testo unico applies is told that the older text was not read', () => {
+  assert.match(rules(planned('2026-12-31')).said, /2 rows are planned before 2027-01-01.*Article 21.*was not read/);
+  assert.doesNotMatch(rules(planned('2027-01-01')).said, /planned before/);
 });

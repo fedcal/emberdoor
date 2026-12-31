@@ -28,6 +28,11 @@ function usedPack({ pack, name }) {
   return `Compared with the tax pack ${pack.id} (${name}). Its sources were read on ${days[0]}${days.at(-1) === days[0] ? '' : ` to ${days.at(-1)}`}.`;
 }
 
+function ratesNote(names, n) {
+  if (!n) return [];
+  return [n > 1 ? `Your table holds rates of ${names}, and a rate of any of them was accepted: which country's rate a sale needs was not compared.` : `Your table holds rates of ${names}. Whether that is the right Member State for the sale was not compared.`];
+}
+
 /** The table of rates, when the project keeps one. */
 function readRates(root, jurisdiction, on) {
   const { report, rows } = openBooks(root, { need: [], may: ['tax-rates'], on, money: false });
@@ -35,7 +40,7 @@ function readRates(root, jurisdiction, on) {
   const mine = rows['tax-rates'].filter((r) => code === 'eu' || r.jurisdiction === code);
   // The EU list does not say in which country the seller is, so the rates of every country in the table pass.
   const countries = [...new Set(mine.map((r) => String(r.jurisdiction)))].sort();
-  return { report, rates: mine, mixed: code === 'eu' && countries.length > 1 ? [`Your table holds rates of ${countries.map((c) => kernel.brief(c)).join(', ')}, and a rate of any of them was accepted: which country's rate a sale needs was not compared.`] : [] };
+  return { report, rates: mine, mixed: code === 'eu' ? ratesNote(countries.map((c) => kernel.brief(c)).join(', '), countries.length) : [] };
 }
 
 export function checkInvoiceRules(root, { on, jurisdiction } = {}) {
@@ -45,7 +50,7 @@ export function checkInvoiceRules(root, { on, jurisdiction } = {}) {
   if (tax.unmeasured.length) return join(base, tax);
   if (!tax.data?.invoice) return join(base, { unmeasured: [`the tax pack ${tax.pack.id} lists nothing about the content of an invoice, so nothing was compared`] });
   const table = readRates(root, tax.pack.id, on);
-  const found = ruleFindings(intents, tax.data, { jurisdiction: tax.pack.id.replace(/-tax$/, ''), rates: table.report.unmeasured.length ? [] : table.rates });
+  const found = ruleFindings(intents, tax.data, { jurisdiction: tax.pack.id.replace(/-tax$/, ''), rates: table.report.unmeasured.length ? [] : table.rates, tolerance: kernel.config(root).accounting?.tolerances?.invoiceTax });
   const format = tax.data.einvoicing?.schemas ? formatFindings(intents, tax.data.einvoicing) : {};
   const whole = join(join(join(base, table.report), found), { ...format, notes: [...(format.notes ?? []), ...table.mixed, usedPack(tax)] });
   return { ...whole, says: intents.length ? ['This says that no row lacks a detail or a mention this list asks for, and that no number is missing between the first and the last.'] : [] };
@@ -74,7 +79,7 @@ export function checkRecordsChain(root, { on = kernel.today(), jurisdiction } = 
   const rules = tax.data?.recordsChain;
   if (!rules) return join(base, { unmeasured: [`the tax pack ${tax.pack.id} has no rule about the way from the records to the return, so nothing was compared`] });
   const whole = join(base, report.unmeasured.length ? {} : chainFindings(rows['records-chain'], rules));
-  return { ...join(whole, { notes: [usedPack(tax), ...roadmapNotes(tax.data, on)] }), says: ['This says that every transfer you described is a digital link, and that the return goes out through an API.'] };
+  return { ...join(whole, { notes: [usedPack(tax), ...roadmapNotes(tax.data, on)] }), says: ['This says that every step you described is a digital link, except the ones named as by hand, and that the return goes out through an API.'] };
 }
 
 const NO_STATE = 'No state is covered: this plugin ships no threshold and no rate of any state. It did not compare your sales with a rule, and it does not say where a tax is due or not due.';

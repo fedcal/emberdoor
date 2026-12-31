@@ -9,7 +9,7 @@
   "fields": {
     "direction": { "type": "choice", "about": "received: a cost of yours. issued: your income.", "required": true, "values": ["received", "issued"] },
     "party": { "type": "text", "about": "The supplier or the customer.", "required": true },
-    "net": { "type": "text", "about": "The amount without a tax you get back, in the currency of the journal, as text with a point before the decimals: 1234.50. For an invoice in another currency, what was booked.", "required": true, "pattern": "[0-9]+([.][0-9]+)?" },
+    "net": { "type": "text", "about": "The amount without a tax you get back, in the currency of the journal, as text with a point before the decimals: 1234.50. For an invoice in another currency, what was booked. A credit note has a minus sign: -200.00.", "required": true, "pattern": "-?[0-9]+([.][0-9]+)?" },
     "serviceFrom": { "type": "date", "about": "The first day of the work, the delivery or the use. Not the day of the invoice.", "required": true },
     "serviceTo": { "type": "date", "about": "The last day. The same day for a single delivery.", "required": true },
     "entries": { "type": "list", "of": { "type": "text" }, "about": "The numbers of the journal entries that carry this invoice, with any accrual, its reversal and any prepayment." },
