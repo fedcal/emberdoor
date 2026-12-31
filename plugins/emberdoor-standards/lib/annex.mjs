@@ -21,10 +21,15 @@ export function publicNumbers() {
 }
 
 /** Numbers after a hole: controls are numbered without one, so A.5.99 after A.5.37 is a mistake. */
-export function afterAHole(numbers) {
-  const has = new Set(numbers);
-  return numbers.filter((n) => { const [, theme, k] = n.split('.'); return Number(k) < 1 || Array.from({ length: Number(k) - 1 }, (_, i) => `A.${theme}.${i + 1}`).some((x) => !has.has(x)); });
+export const afterAHole = (numbers) => numbers.filter((n) => Number(n.split('.')[2]) < 1 || lackingBefore(n, numbers).length);
+
+/** The numbers that must come before this one and are not in the list. */
+export function lackingBefore(number, numbers) {
+  const [, theme, k] = number.split('.');
+  return Array.from({ length: Math.max(0, Number(k) - 1) }, (_, i) => `A.${theme}.${i + 1}`).filter((x) => !numbers.includes(x));
 }
+/** "A.7.6 is missing", for the message about a number after a hole. */
+export const holeBefore = (number, numbers) => { const all = lackingBefore(number, numbers); return all.length ? `${all.slice(0, 5).join(', ')}${all.length > 5 ? ` and ${all.length - 5} more` : ''} ${all.length > 1 ? 'are' : 'is'} missing` : 'controls begin at 1'; };
 
 /**
  * What the statement must decide: { numbers, open, wrong } or { why }. `open` are questions: what no public file confirms is
@@ -41,7 +46,7 @@ export function wholeAnnex(project) {
   if (lost.length) return { why: `ims/annex-controls is not the whole list: it lacks ${lost.slice(0, 10).join(', ')}${lost.length > 10 ? ` and ${lost.length - 10} more` : ''}, which a public file of NIST names` };
   const wrong = afterAHole(numbers);
   const unsure = numbers.filter((n) => !known.includes(n) && !wrong.includes(n));
-  return { numbers, wrong: wrong.map((n) => `${n} is in ims/annex-controls after a hole in the numbers`), open: unsure.length ? [`Are ${unsure.join(', ')} in your copy of Annex A? No public file that we read confirms them`] : [] };
+  return { numbers, wrong: wrong.map((n) => `${n} is in ims/annex-controls after a hole in the numbers: ${holeBefore(n, numbers)}`), open: unsure.length ? [`Are ${unsure.join(', ')} in your copy of Annex A? No public file that we read confirms them`] : [] };
 }
 
 /** The controls that the statement of applicability leaves out with a reason: Map of pack control id to the reason. */

@@ -19,8 +19,15 @@ export function joined(parts) {
   return state(worst, { why: all('why'), records: all('records'), ask: all('ask') });
 }
 
-/** 2 wins over 1, and 1 over 0. */
-export const exitOf = (states) => Math.max(0, ...states.map((s) => (s.state === 'could-not-measure' ? 2 : EXIT[s.state])));
+/** A question with no record behind it: nobody looked at anything. */
+const unlooked = (s) => s.state === 'could-not-measure' || (s.state === 'undetermined' && !s.records?.length);
+export const measured = (states) => states.some((s) => !unlooked(s));
+
+/**
+ * 2 wins over 1, and 1 over 0. A run in which nothing was measured ends with 2 (the maintainer, 2026-12-31): a 0 would read
+ * as "all fine". One open question beside what was measured does not change the code.
+ */
+export const exitOf = (states) => (measured(states) ? Math.max(...states.map((s) => EXIT[s.state])) : 2);
 
 const said = (f) => `${f.id ? `${f.id}: ` : ''}${f.field ? `${f.field} ` : ''}${f.message}${f.why ? ` (${f.why})` : ''}`;
 const inPeriod = (project, day) => typeof day === 'string' && day.slice(0, 10) >= project.from && day.slice(0, 10) <= project.on;

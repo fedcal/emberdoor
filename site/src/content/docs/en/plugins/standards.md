@@ -79,7 +79,7 @@ search with `--catalogue`.
 
 | What is read | Where |
 |---|---|
-| Editions and status of ISO standards | [ISO Open Data](https://committee.iso.org/open-data.html), deliverables metadata, licence ODC-By 1.0 |
+| Editions and status of ISO standards | ISO Open Data, deliverables metadata, under the [ODC Attribution License](https://opendatacommons.org/licenses/by/1-0/) |
 | Titles and dates of EU acts | the Publications Office of the European Union |
 | Everything else | the publisher's own page, linked in each entry |
 
@@ -132,9 +132,21 @@ files and fills them in with you. The scripts below read them, and the registers
 | `soa-build.mjs --check` | Is every control of Annex A of ISO/IEC 27001 decided, and every one left out explained? |
 | `evidence-pack.mjs --out <new folder>` | Five documents, copies of the records, and an index with a SHA-256 for each file. |
 
-Each one ends with 0 when it finds no gap, 1 when it finds one, and 2 when something could not be read. A question for a
-person ends with 0 and is always printed: a 0 does not mean that a standard is met. When no record was found at all, the report
-begins with "NOTHING MEASURED". When nobody confirmed the project profile, it begins with "DRAFT PROFILE".
+Each one ends with 0 when it finds no gap, 1 when it finds one, and 2 when something could not be read or when nothing was
+measured: the report then begins with "NOTHING MEASURED". A question for a person is always printed, and beside something that
+was measured it ends with 0: a 0 does not mean that a standard is met. When nobody confirmed the project profile, the report
+begins with "DRAFT PROFILE".
+
+The flow of a build looks for the results of four checks: the tests, weak code, weak dependencies and secrets. It knows the
+names of the usual tools. For a check with another name it asks, and you answer in `.emberdoor/config.json`; an empty list says
+that there is none:
+
+```json
+{ "standards": { "buildChecks": { "tests": ["shop-tests"], "weakCode": [], "weakDependencies": ["parts-watch"], "secrets": ["key-search"] } } }
+```
+
+**No auditor has checked this material.** The five documents were written from the records and from public pages. No lead
+auditor of ISO/IEC 27001 has looked at them, on a real organisation or on an invented one.
 
 Emberdoor does not hold Annex A, because the text of the standard is sold. It knows the 91 numbers that a public file of NIST
 names, which are not all. Write those of your own copy in `.emberdoor/ims/annex-controls.csv`, with the columns `id`,

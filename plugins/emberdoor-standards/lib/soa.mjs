@@ -1,5 +1,5 @@
 /** The statement of applicability: what is missing in it, and as a document. Numbers and the words of the project only. Node standard library only. */
-import { afterAHole, byNumber, wholeAnnex } from './annex.mjs';
+import { afterAHole, byNumber, holeBefore, wholeAnnex } from './annex.mjs';
 import { joined, registerState, state } from './flow-state.mjs';
 import { readRegister } from './kernel.mjs';
 import { quoted } from './wording.mjs';
@@ -31,7 +31,8 @@ export function soaState(project) {
   const there = new Set(read.rows.map((r) => r.control));
   const missing = annex.numbers.filter((n) => !there.has(n)).map((n) => `${n} is not in the statement`);
   const unknown = [...there].filter((n) => !annex.numbers.includes(n));
-  const strange = afterAHole([...new Set([...annex.numbers, ...unknown])]).filter((n) => unknown.includes(n)).map((n) => `${n} is in the statement, after a hole in the numbers of Annex A`);
+  const together = [...new Set([...annex.numbers, ...unknown])];
+  const strange = afterAHole(together).filter((n) => unknown.includes(n)).map((n) => `${n} is in the statement, after a hole in the numbers of Annex A: ${holeBefore(n, together)}`);
   const gaps = [...annex.wrong, ...missing, ...strange, ...emptyReasons(read.rows)].map((why) => state('gap', { why }));
   const unsure = unknown.filter((n) => !strange.some((w) => w.startsWith(`${n} `)));
   const asks = [...(unsure.length ? [`Are ${unsure.join(', ')} in your copy of Annex A? They are in the statement, and in no list that we read`] : []), ...annex.open, ...sameReason(read.rows)].map((ask) => state('undetermined', { ask }));

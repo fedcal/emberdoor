@@ -4,7 +4,8 @@
 //   node gap-analysis.mjs [--root <project>] [--on YYYY-MM-DD] [--from YYYY-MM-DD] [--markdown] [--json]
 //
 // The standards are the facts adopts.* of .emberdoor/compliance/profile.json. A standard without a pack is named with
-// "no checks". Exit 0 no gap; 1 a gap; 2 something could not be read, or nothing is adopted. 2 wins over 1.
+// "no checks". Exit 0 no gap; 1 a gap; 2 something could not be read, nothing was measured, or
+// nothing is adopted. 2 wins over 1.
 import { runCommand } from '../lib/check-command.mjs';
 import { startedDirectly } from '../lib/entry.mjs';
 import { gapAnalysis } from '../lib/gap-analysis.mjs';

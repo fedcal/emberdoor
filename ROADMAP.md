@@ -1889,11 +1889,16 @@ travels in the record's `reason`.
 | `not-applicable` | a profile fact excludes the flow (for example `product.ai-system` false) | `review` | 0 |
 | `excluded` | the organisation excluded the control in its SoA, with a justification (M80) | `review` | 0 |
 | `attested` | `repoObservable: none`; a named owner's dated attestation exists (§4.14.3) | `review` | 0 |
-| `undetermined` | `repoObservable: none` or `partial`, and no attestation; carries an `ask:` | `review` | 0 |
+| `undetermined` | `repoObservable: none` or `partial`, and no attestation; carries an `ask:` | `review` | 0, or 2 when the run measured nothing |
 | `gap` | a record the flow should have left is missing | `fail` | 1 |
 | `could-not-measure` | an input is missing, unreadable or unparseable | `could-not-measure` | 2 |
 
 None of these states is "compliant".
+
+Decided by the maintainer on 2026-12-31: a run that measured nothing ends with 2, not with 0. That is a
+run in which every state is `could-not-measure`, or `undetermined` with no record behind it. Its report
+begins with "NOTHING MEASURED", and its `check-result.v1` status is `could-not-measure`. One open
+question beside something that was measured does not change the code.
 
 The **41 flows** below, plus the 9 IMS elements of §4.14.2, are the denominators of M72–M79. Flow
 IDs are stable, as milestone IDs are.

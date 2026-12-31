@@ -25,10 +25,15 @@ export function readExport(project, name) {
   return Array.isArray(value) ? { rows: value, file } : { why: `exports/${name}.json is not a list` };
 }
 
-/** The first approval by somebody else before the merge, or null. */
+const SETTLES = ['APPROVED', 'CHANGES_REQUESTED', 'DISMISSED'];
+const isProgram = (author) => author.is_bot === true || /\[bot\]$/i.test(author.login);
+
+/** The first approval by another person that still stood at the merge, or null. A comment does not change an approval. */
 function approval(pr) {
-  const by = pr.reviews.filter((r) => r?.state === 'APPROVED' && r.author?.login && r.author.login !== pr.author?.login && isTime(r.submittedAt) && Date.parse(r.submittedAt) <= Date.parse(pr.mergedAt));
-  return by.map((r) => r.submittedAt).sort()[0] ?? null;
+  const before = pr.reviews.filter((r) => SETTLES.includes(r?.state) && r.author?.login && r.author.login !== pr.author?.login && !isProgram(r.author) && isTime(r.submittedAt) && Date.parse(r.submittedAt) <= Date.parse(pr.mergedAt));
+  const byTime = [...before].sort((a, b) => Date.parse(a.submittedAt) - Date.parse(b.submittedAt));
+  const last = Object.values(Object.groupBy(byTime, (r) => r.author.login)).map((all) => all.at(-1));
+  return last.filter((r) => r.state === 'APPROVED').map((r) => r.submittedAt).sort()[0] ?? null;
 }
 
 /** The pull requests merged in the period: { merged: [{ number, url, mergedOn, approvedOn }], file, cut } or { absent, why }. */

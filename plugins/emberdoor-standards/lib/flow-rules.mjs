@@ -11,6 +11,7 @@ import { textOf } from './files.mjs';
 import { sections } from './ims-documents.mjs';
 import { readRegister } from './kernel.mjs';
 import { isNonFunctional, withoutTarget } from './nfr-targets.mjs';
+import { setting } from './settings.mjs';
 import { CATALOGUE, readJson } from './standards-catalogue.mjs';
 
 const gap = (why, records) => state('gap', { why, records });
@@ -18,14 +19,6 @@ const unread = (why) => state('could-not-measure', { why });
 const open = (ask, records) => state('undetermined', { ask, records });
 const same = (a, b) => String(a ?? '').trim().toLowerCase() === String(b ?? '').trim().toLowerCase();
 const LEVELS = ['A', 'AA', 'AAA'];
-
-/** A setting of .emberdoor/config.json, for example "scale". Undefined when nobody wrote it. */
-function setting(project, key) {
-  const file = path.join(project.base, 'config.json');
-  if (!fs.existsSync(file)) return {};
-  const { value, why } = readJson(file);
-  return why ? { why } : { value: key.split('.').reduce((v, k) => v?.[k], value) };
-}
 
 /** A CSV of the project as { header, rows }. A European spreadsheet separates with ";". */
 function table(project, name) {
@@ -84,11 +77,13 @@ function isGone(p, e, t, { accounts, at, file }) {
   const id = p.ids[0];
   const has = (text, cols = at) => t.rows.some((r) => cols.some((i) => same(r[i], text)));
   const still = gap(`${id}: this person left on ${p.day} and still stands in ${e.export}, exported on ${e.exportedOn}`, file);
-  const logins = accounts.filter((a) => p.ids.includes(a.leaver) && same(a.system, e.system)).map((a) => a.login);
+  const known = accounts.filter((a) => p.ids.includes(a.leaver) && same(a.system, e.system));
+  const logins = known.map((a) => a.login);
   if (has(p.who) || logins.some((l) => !same(l, 'none') && has(l, [at[0]]))) return still;
+  const others = known.flatMap((a) => a.notTheirs ?? []);
+  const alike = t.rows.flatMap((r, i) => (initials(r[at[1]] ?? '') === initials(p.who) && !others.some((l) => same(l, r[at[0]])) ? [i + 2] : []));
+  if (alike.length) return open(`${id}: is line ${alike.join(', ')} of ${e.export} this person, who left on ${p.day}? The initials are the same${logins.length ? ', and the login that you wrote is not in the export' : ''}. Write the login in the register "leaver-accounts", or, when it is somebody else, under "notTheirs" there.`, file);
   if (logins.length) return state('evidence-complete', { records: file });
-  const alike = t.rows.flatMap((r, i) => (initials(r[at[1]] ?? '') === initials(p.who) ? [i + 2] : []));
-  if (alike.length) return open(`${id}: is line ${alike.join(', ')} of ${e.export} this person, who left on ${p.day}? The initials are the same. Write the login in the register "leaver-accounts".`, file);
   return open(`${id}: which account did this person have on "${e.system}"? The register of leavers holds initials only, so nobody can say that they are gone from ${e.export}. Write the login in the register "leaver-accounts".`, file);
 }
 

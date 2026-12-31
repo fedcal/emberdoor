@@ -31,15 +31,22 @@ export function artefacts(project, schemas) {
   return found;
 }
 
+/** What is wrong with one contract, by the schema of the kernel: a list of one sentence, or an empty one. */
+export function invalid(project, { file, value }) {
+  const dir = path.join(siblingPlugin('emberdoor-core'), 'schemas');
+  const { core } = project.kernel;
+  const wrong = core.validate(core.loadSchema(value.schema, dir).schema, value, { schemaDir: dir });
+  return wrong.length ? [`${path.relative(project.root, file)} is not a valid ${value.schema}: ${wrong[0]}`] : [];
+}
+
 export function artefactState(project, schemas) {
   const found = artefacts(project, schemas);
   const name = schemas.join(' or ');
   if (!found.length) return state('gap', { why: `no ${name} in .emberdoor/blackboard or docs` });
-  const dir = path.join(siblingPlugin('emberdoor-core'), 'schemas');
   const parts = found.map(({ file, value, why }) => {
     if (why) return state('could-not-measure', { why });
-    const wrong = project.kernel.core.validate(project.kernel.core.loadSchema(value.schema, dir).schema, value, { schemaDir: dir });
-    if (wrong.length) return state('gap', { why: `${path.relative(project.root, file)} is not a valid ${value.schema}: ${wrong[0]}`, records: file });
+    const [wrong] = invalid(project, { file, value });
+    if (wrong) return state('gap', { why: wrong, records: file });
     const day = recordedOn(project.root, file);
     if (!day) return state('undetermined', { ask: `When was ${path.relative(project.root, file)} written? Git does not keep it, so nothing dates it.`, records: file });
     return day >= project.from && day <= project.on ? state('evidence-complete', { records: file }) : state('no-occurrence', { why: `${path.relative(project.root, file)} was last recorded on ${day}`, records: file });

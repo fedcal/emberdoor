@@ -8,7 +8,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { after } from 'node:test';
-import { PLUGIN, folder, git, read } from './search.mjs';
+import { PLUGIN, folder, git, json, read } from './search.mjs';
 import { PLUGINS, records, register, profile } from './ims-project.mjs';
 
 export const ON = '2026-12-31';
@@ -34,6 +34,13 @@ function registersOnly() {
 let dir = null;
 export const pluginsDir = () => (dir ??= registersOnly());
 after(() => { dir = null; });
+/** The same folder without one register. */
+export function pluginsWithout(id) {
+  const less = folder({}, { git: false });
+  fs.cpSync(pluginsDir(), less, { recursive: true });
+  for (const name of fs.readdirSync(less)) fs.rmSync(path.join(less, name, 'registers', `${id}.json`), { force: true });
+  return less;
+}
 const describe = (id) => { const name = fs.readdirSync(pluginsDir()).find((n) => fs.existsSync(path.join(pluginsDir(), n, 'registers', `${id}.json`))); return read(path.join(pluginsDir(), name, 'registers', `${id}.json`)); };
 export const row = (id, more = {}) => ({ ...describe(id).example[0], ...more });
 export const rows = (id, ...all) => ({ [`${R}/${id}.json`]: register(id, all) });
@@ -66,7 +73,7 @@ const CODE = {
 const REVIEW = '.emberdoor/ims/management-reviews/2026-11-20.md';
 const EXAMPLES = {
   'ai-systems': {}, datasets: {}, 'accessibility-tests': {}, 'accessibility-claims': {}, 'personal-data-uses': {}, 'app-releases': {},
-  'service-incidents': {}, problems: {}, 'host-baselines': {}, backups: {}, 'detection-rules': {}, 'joiners-leavers': {}, 'leaver-accounts': {}, 'access-campaigns': {},
+  'service-incidents': {}, problems: {}, 'host-baselines': {}, backups: {}, 'detection-rules': {}, 'joiners-leavers': {}, 'leaver-accounts': { notTheirs: ['ada'] }, 'access-campaigns': {},
   landscape: {}, 'chart-of-accounts': {}, 'accounting-periods': {}, 'account-reconciliations': {}, 'invoice-intents': {}, 'control-matrix': {}, vendors: {}, 'sales-handovers': {}, campaigns: {}, 'social-posts': {}, complaints: {},
   'satisfaction-results': {}, objectives: {}, 'key-results': {},
   'obligation-controls': { controls: ['gbl-iso27001-a5-24-incident'] },
@@ -116,3 +123,9 @@ export function company(over = {}) {
   return root;
 }
 export const checkFlows = (root, ...more) => spawnSync(process.execPath, [SCRIPT, '--root', root, '--on', ON, '--plugins-dir', pluginsDir(), ...more], { encoding: 'utf8', timeout: 60_000 });
+/** One flow of the invented organisation, with some files changed: { exit, text, state, ... }. */
+export function flow(id, over = {}, ...more) {
+  const r = checkFlows(company(over), '--flow', id, '--json', ...more);
+  const [result] = json(r).results;
+  return { exit: r.status, text: [...result.why, ...result.ask].join('\n'), ...result };
+}

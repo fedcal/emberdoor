@@ -4,7 +4,8 @@
  */
 import fs from 'node:fs';
 import path from 'node:path';
-import { artefacts, recordedOn } from './artefacts.mjs';
+import { artefacts, invalid, recordedOn } from './artefacts.mjs';
+import { buildChecks } from './build-checks.mjs';
 import { joined, registerState, state } from './flow-state.mjs';
 import { mergedIn, releasedIn } from './forge-export.mjs';
 import { listFiles, textOf } from './files.mjs';
@@ -30,18 +31,27 @@ function repository(project) {
   return { files: listed.files, unmeasured, context: context(project.root, listed.files, unmeasured) };
 }
 
+const DECISIONS = ['docs/adr', 'docs/adrs', 'docs/decisions', 'docs/architecture/decisions', 'doc/adr'];
+/** { files } with the decisions in the folders where projects keep them, or { why }. */
+function decisionFiles(project) {
+  const files = [];
+  for (const folder of DECISIONS) {
+    try { files.push(...fs.readdirSync(path.join(project.root, folder)).filter((f) => /^(?:\d{1,4}|XXXX)-.*\.md$/.test(f)).map((f) => `${folder}/${f}`)); } catch (e) { if (e.code !== 'ENOENT') return { why: `${folder} cannot be read (${e.code})` }; }
+  }
+  return { files };
+}
+
 /** F02: a decision is dated and says how somebody will see that it still holds. */
 function decisions(project) {
-  const dir = path.join(project.root, 'docs', 'adr');
-  let names;
-  try { names = fs.readdirSync(dir).filter((f) => /^(?:\d{3,4}|XXXX)-.*\.md$/.test(f)); } catch (e) { return e.code === 'ENOENT' ? gap('there is no docs/adr, so no decision about the design is recorded') : unread(`docs/adr cannot be read (${e.code})`); }
-  if (!names.length) return gap('docs/adr holds no decision');
-  const read = names.map((name) => { const file = path.join(dir, name); const { text, why } = textOf(file); return { name, file, why, day: /^[\s>*-]*Date:?\**:?\s*(\d{4}-\d{2}-\d{2})/im.exec(text ?? '')?.[1], test: /^#+[^\n]*fitness function[^\n]*\n(?:\s*<!--[^>]*-->)?\s*[^#\s]/im.test(text ?? '') }; });
+  const { files, why: closed } = decisionFiles(project);
+  if (closed) return unread(closed);
+  if (!files.length) return gap(`no decision about the design is recorded: ${DECISIONS.join(', ')} hold none`);
+  const read = files.map((name) => { const file = path.join(project.root, name); const { text, why } = textOf(file); return { name, file, why, day: /^[\s>*-]*Date:?\**:?\s*(\d{4}-\d{2}-\d{2})/im.exec(text ?? '')?.[1], test: /^#+[^\n]*fitness function[^\n]*\n(?:\s*<!--[^>]*-->)?\s*[^#\s]/im.test(text ?? '') }; });
   const now = read.filter((d) => inPeriod(project, d.day));
   const parts = [
-    ...read.filter((d) => d.why).map((d) => unread(`docs/adr/${d.name} ${d.why}`)),
-    ...read.filter((d) => !d.why && !d.day).map((d) => gap(`docs/adr/${d.name} has no date`, d.file)),
-    ...now.map((d) => (d.test ? done(d.file) : gap(`docs/adr/${d.name} does not say what will show that the decision still holds (a part named "Fitness function")`, d.file))),
+    ...read.filter((d) => d.why).map((d) => unread(`${d.name} ${d.why}`)),
+    ...read.filter((d) => !d.why && !d.day).map((d) => gap(`${d.name} has no date`, d.file)),
+    ...now.map((d) => (d.test ? done(d.file) : gap(`${d.name} does not say what will show that the decision still holds (a part named "Fitness function")`, d.file))),
   ];
   return parts.length ? joined(parts) : nothing(`no decision is dated from ${project.from} to ${project.on}`);
 }
@@ -63,26 +73,9 @@ function pullRequests(project) {
   ]);
 }
 
-const BUILD_CHECKS = {
-  tests: /(?:^|-)(?:unit|e2e|integration)?-?tests?(?:-|$)/, 'a search for weak code': /sast|codeql|semgrep|code-scan/,
-  'a search for weak dependencies': /dependenc|deps|audit|vulnerab|advisor|osv|(?:^|-)sca(?:-|$)/, 'a search for secrets': /secret|gitleaks/,
-};
-/** F04: the build left one result for each of four checks. */
-function buildChecks(project) {
-  const found = artefacts(project, ['check-result.v1']);
-  const bad = found.filter((a) => a.why).map((a) => unread(a.why));
-  const good = found.filter((a) => a.value && inPeriod(project, a.value.finishedAt));
-  if (!found.length) return gap('no check-result.v1 in .emberdoor/blackboard or docs: no build left the result of a check');
-  return joined([...bad, ...Object.entries(BUILD_CHECKS).map(([name, re]) => {
-    const own = good.filter((a) => re.test(String(a.value.checkId)));
-    if (!own.length) return gap(`no result of ${name} from ${project.from} to ${project.on}`);
-    const ran = own.filter((a) => a.value.status !== 'could-not-measure');
-    return ran.length ? done(ran.map((a) => a.file)) : open(`Why did ${name} never give an answer? Each result says that it could not measure.`, own.map((a) => a.file));
-  })]);
-}
-
-const SBOM = /sbom|cyclonedx|\.cdx\.|spdx/i;
-const PROVENANCE = /provenance|attestation|in-?toto|\.sigstore|slsa/i;
+/** A file of a release is known by its name only, so the name must be one that the tools write, with their ending. */
+const SBOM = (name) => !/licen[cs]e/i.test(name) && /(?:^|[._-])(?:s?bom|cyclonedx|cdx|spdx)(?:[._-][\w.-]*)?\.(?:json|xml|ya?ml|rdf|spdx|tag)$|\.spdx$/i.test(name);
+const PROVENANCE = (name) => /(?:^|[._-])(?:provenance|attestations?|in-?toto|sigstore|slsa)(?:[._-][\w.-]*)?\.(?:jsonl?|sigstore|bundle)$|\.sigstore$/i.test(name);
 const SUPPORT = /support(?:ed)?\b[^\n]{0,80}(?:until|\d{4}-\d{2}|months?|years?|latest)|end of (?:life|support)/i;
 /** F05: each release carries its list of parts, its origin and its notes, and its tag is protected. */
 function releases(project) {
@@ -94,8 +87,8 @@ function releases(project) {
   const rulesets = files.filter((f) => /ruleset/i.test(f) && f.endsWith('.json')).flatMap((f) => [c.json(f)].flat());
   const policy = files.filter((f) => /^(?:\.github\/|docs\/)?(?:SECURITY|SUPPORT)\.md$/i.test(f)).some((f) => SUPPORT.test(c.read(f) ?? ''));
   return joined([done(read.file),
-    ...lacks('released without a software bill of materials', (r) => r.assets.some((a) => SBOM.test(a))),
-    ...lacks('released without a record of where it was built', (r) => r.assets.some((a) => PROVENANCE.test(a))),
+    ...lacks('released without a software bill of materials', (r) => r.assets.some((a) => SBOM(a))),
+    ...lacks('released without a record of where it was built', (r) => r.assets.some((a) => PROVENANCE(a))),
     ...lacks('released without notes', (r) => r.notes),
     ...(rulesets.some((r) => r?.target === 'tag' && r.enforcement === 'active') ? [] : [gap('no exported ruleset protects the tags of the releases')]),
     ...(policy ? [] : [gap('neither SECURITY.md nor SUPPORT.md says for how long a version is supported')]),
@@ -148,6 +141,21 @@ const LISTS = /(^|\/)(?:package-lock\.json|npm-shrinkwrap\.json|pnpm-lock\.yaml|
 const SBOM_FILE = /(?:bom|cyclonedx|\.cdx|spdx)[^/]*\.(?:json|xml|spdx)$/i;
 /** What the two formats write near their start. A list of licences with "spdx" in its name is not a list of parts. */
 const SBOM_TEXT = /"bomFormat"\s*:\s*"CycloneDX"|"spdxVersion"\s*:|^SPDXVersion:|cyclonedx\.org\/schema\/bom|spdx\.org\/rdf\/3/m;
+/** Somebody looked at the licences since the dependencies changed, and did not stop the change. */
+function licencesWereRead(project, changed) {
+  const all = artefacts(project, ['review.v1', 'review.v2']).filter((a) => /licen[cs]e/i.test(a.value?.dimension ?? ''));
+  if (!all.length) return gap('no review.v1 of the dimension "licence": nobody looked at the licences');
+  const broken = all.flatMap((a) => invalid(project, a).map((w) => gap(w, a.file)));
+  if (broken.length) return joined(broken);
+  const dated = all.map((a) => ({ ...a, day: recordedOn(project.root, a.file) })).sort((a, b) => String(a.day).localeCompare(String(b.day)));
+  const undated = dated.find((a) => !a.day);
+  if (undated) return open(`When was ${path.relative(project.root, undated.file)} written? Git does not keep it, so nothing dates it.`, undated.file);
+  const last = dated.at(-1);
+  if (last.day < changed) return gap(`the dependencies changed on ${changed}, and the last look at the licences is of ${last.day}`, last.file);
+  if (last.value.verdict === 'block') return gap('the last look at the licences ended with "block"', last.file);
+  return done(last.file);
+}
+
 /** F08: after the dependencies changed there is a new list of parts, a look at the licences, and a row for the supplier. */
 function dependencies(project) {
   const { files, unmeasured } = repository(project);
@@ -160,11 +168,10 @@ function dependencies(project) {
   if (!last) return undated.length ? joined(undated) : nothing(`no list of dependencies changed from ${project.from} to ${project.on}`);
   const parts = dated(files.filter((f) => SBOM_FILE.test(f) && SBOM_TEXT.test(textOf(path.join(project.root, f)).text ?? ''))).filter((s) => s.day);
   const fresh = parts.filter((s) => s.day >= last);
-  const licences = artefacts(project, ['review.v1', 'review.v2']).filter((a) => /licen[cs]e/i.test(a.value?.dimension ?? ''));
   const vendors = readRegister(project, 'vendors');
   return joined([...undated,
     fresh.length ? done(fresh.map((s) => s.file)) : gap(parts.length ? `the dependencies changed on ${last}, and ${parts[0].f} is older` : `the dependencies changed on ${last}, and no software bill of materials is kept`),
-    licences.length ? done(licences.map((a) => a.file)) : gap('no review.v1 of the dimension "licence": nobody looked at the licences'),
+    licencesWereRead(project, last),
     vendors.undescribed ? open('Which supplier stands behind each new component? No enabled plugin records vendors (emberdoor-procurement does).') : registerState(project, vendors, { name: 'registers/vendors' }),
   ]);
 }

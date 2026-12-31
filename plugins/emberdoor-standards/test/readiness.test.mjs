@@ -5,6 +5,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { test } from 'node:test';
 
+import { exitOf, state } from '../lib/flow-state.mjs';
 import { wrongDocument } from '../lib/wording.mjs';
 import { ON, company, flowRecords, pluginsDir } from './flow-project.mjs';
 import { profile, register } from './ims-project.mjs';
@@ -121,12 +122,22 @@ test('honest words of people do not stop the set, and a record that cannot be re
   assert.ok(fs.existsSync(path.join(broken.out, 'index.json')));
 });
 
-test('with no record at all the report says that nothing was measured', () => {
+test('a run that measured nothing ends with 2 in every report, and says so (the maintainer, 2026-12-31)', () => {
   const r = script('flow-map-check', folder(), '--flow', 'F33');
-  assert.equal(r.status, 0, 'ROADMAP 4.14.4 fixes the code');
+  assert.equal(r.status, 2);
   assert.match(r.stdout, /NOTHING MEASURED/);
+  const bare = company({ ...Object.fromEntries(Object.keys(flowRecords()).map((f) => [f, null])), '.emberdoor/compliance/profile.json': profile({ 'adopts.iso50001': true }) });
+  for (const more of [[], ['--markdown']]) assert.equal(script('gap-analysis', bare, ...more).status, 2, script('gap-analysis', bare, ...more).stdout);
+  assert.equal(script('evidence-pack', bare, '--out', path.join(folder({}, { git: false }), 'set')).status, 2);
   assert.equal(json(script('flow-map-check', folder(), '--flow', 'F33', '--json')).measured, false);
   assert.doesNotMatch(script('flow-map-check', company(), '--flow', 'F10').stdout, /NOTHING MEASURED/);
+});
+
+test('one open question beside a record that was read does not change the code, and a gap stays 1', () => {
+  const ask = state('undetermined', { ask: 'Who?' });
+  const looked = state('undetermined', { ask: 'Who?', records: ['a.json'] });
+  const cases = [[[ask], 2], [[ask, ask], 2], [[looked], 0], [[ask, looked], 0], [[ask, state('evidence-complete')], 0], [[ask, state('not-applicable')], 0], [[ask, state('gap')], 1], [[state('gap'), state('could-not-measure')], 2], [[], 2]];
+  for (const [states, code] of cases) assert.equal(exitOf(states), code, states.map((s) => s.state).join());
 });
 
 test('a control that is left out is "excluded" in the analysis, and a flow that serves only such controls too', () => {

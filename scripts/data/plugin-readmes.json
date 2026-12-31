@@ -727,7 +727,7 @@
     ],
     "config": {
       "keys": [],
-      "note": "It reads no keys. An own list lives in `.emberdoor/registers/standards.json`. Editions and status of ISO standards come from [ISO Open Data](https://committee.iso.org/open-data.html), used under the [ODC Attribution License](https://opendatacommons.org/licenses/by/1-0/)."
+      "note": "It reads no keys. An own list lives in `.emberdoor/registers/standards.json`. Editions and status of ISO standards come from ISO Open Data, used under the [ODC Attribution License](https://opendatacommons.org/licenses/by/1-0/)."
     }
   },
   "emberdoor-games": {

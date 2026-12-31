@@ -12,6 +12,7 @@ import path from 'node:path';
 import { readArgs, runCommand } from '../lib/check-command.mjs';
 import { startedDirectly } from '../lib/entry.mjs';
 import { profileNote } from '../lib/adopted.mjs';
+import { exitOf } from '../lib/flow-state.mjs';
 import { gapAnalysis } from '../lib/gap-analysis.mjs';
 import { open } from '../lib/readiness-command.mjs';
 import { documentsOf, recordsOf, writeSet, wrongDocuments, wrongSet } from '../lib/readiness.mjs';
@@ -47,7 +48,7 @@ export async function run(argv) {
   const note = profileNote(project.root);
   const count = (s) => gaps.rows.filter((r) => r.state === s).length;
   console.log([...(note ? [note] : []), `${index.files.length} files in ${args.out}, ${files.length} of them records`, `Controls: ${gaps.rows.length}, ${count('gap')} with a gap, ${count('undetermined')} with an open question, ${count('could-not-measure')} not measured`, `Statement of applicability: ${soa.state.state}`, 'The records can name people: look at the folder before you send it.', ...refused.map((r) => `not copied: ${r}`)].join('\n'));
-  return refused.length || [...gaps.rows, soa.state].some((r) => r.state === 'could-not-measure') ? 2 : 0;
+  return refused.length || [gaps.rows, [soa.state]].some((part) => exitOf(part) === 2) ? 2 : 0;
 }
 
 if (startedDirectly(import.meta.url)) runCommand(run);

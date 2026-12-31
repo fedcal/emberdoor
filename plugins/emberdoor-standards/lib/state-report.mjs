@@ -2,7 +2,7 @@
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { profileNote } from './adopted.mjs';
-import { exitOf } from './flow-state.mjs';
+import { exitOf, measured } from './flow-state.mjs';
 import { clean, cut } from './printable.mjs';
 import { siblingPlugin } from './siblings.mjs';
 import { PLUGIN_ROOT, readJson } from './standards-catalogue.mjs';
@@ -19,11 +19,11 @@ function lines(r) {
 export function print(results, { json, project, boundary, extra = [], more = {} }) {
   const code = exitOf(results);
   const profile = profileNote(project.root);
-  const measured = results.some((r) => !['undetermined', 'could-not-measure'].includes(r.state));
+  const looked = measured(results);
   const relative = results.map((r) => ({ ...r, records: r.records.map((f) => path.relative(project.root, f).split(path.sep).join('/')) }));
-  if (json) { console.log(JSON.stringify({ ...(profile ? { profile } : {}), code, measured, from: project.from, on: project.on, results: relative, ...more, boundary }, null, 2)); return code; }
+  if (json) { console.log(JSON.stringify({ ...(profile ? { profile } : {}), code, measured: looked, from: project.from, on: project.on, results: relative, ...more, boundary }, null, 2)); return code; }
   const count = Object.entries(Object.groupBy(results, (r) => r.state)).map(([s, all]) => `${all.length} ${s}`).join(', ');
-  const text = [...(profile ? [profile] : []), ...(measured ? [] : ['NOTHING MEASURED: no record was found to look at. The questions below are for a person, and the exit code is not a pass.']), `Period: ${project.from} to ${project.on}`, ...relative.flatMap(lines), ...extra, `Boundary: ${boundary}`, count];
+  const text = [...(profile ? [profile] : []), ...(looked ? [] : ['NOTHING MEASURED: no record was found to look at. The questions below are for a person, and the run ends with 2.']), `Period: ${project.from} to ${project.on}`, ...relative.flatMap(lines), ...extra, `Boundary: ${boundary}`, count];
   console.log(text.map((l) => (l.startsWith('   ') ? `   ${clean(l.slice(3))}` : clean(l))).join('\n'));
   return code;
 }

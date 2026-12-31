@@ -7,7 +7,8 @@
 // records of ims-check.mjs too. --flows <file> and --catalogue <file> read another table; --plugins-dir <folder> reads the
 // registers of every plugin of a folder.
 // Exit 0 no gap; 1 a record is missing or incomplete, or a row names a control that no pack holds; 2 something could not
-// be read. 2 wins over 1. A question for a person (undetermined) ends with 0 and is always printed.
+// be read, or nothing was measured. 2 wins over 1. A question for a person (undetermined) is always printed, and beside
+// something that was measured it ends with 0.
 import { isDay } from '../lib/catalogue.mjs';
 import { readArgs, runCommand } from '../lib/check-command.mjs';
 import { startedDirectly } from '../lib/entry.mjs';

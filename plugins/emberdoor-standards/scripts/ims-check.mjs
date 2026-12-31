@@ -6,7 +6,8 @@
 // The records stand in .emberdoor/ims/, once for all the standards a project adopted. The period is the year up to --on.
 // --write leaves one check-result.v1 per element on the blackboard. --plugins-dir <folder> reads the registers of every
 // plugin of a folder, enabled or not.
-// Exit 0 no gap; 1 a record is missing or incomplete; 2 something could not be read. 2 wins over 1.
+// Exit 0 no gap; 1 a record is missing or incomplete; 2 something could not be read, or nothing was measured.
+// 2 wins over 1.
 import { isDay } from '../lib/catalogue.mjs';
 import { readArgs, runCommand } from '../lib/check-command.mjs';
 import { startedDirectly } from '../lib/entry.mjs';

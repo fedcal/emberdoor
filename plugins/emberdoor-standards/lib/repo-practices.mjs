@@ -108,8 +108,8 @@ function testsOnPr(c) {
   return { findings: [{ file: testing[0].file, message: 'the tests run on a pull request, and no threshold makes them fail when they cover less' }] };
 }
 
-/** A ruleset as GitHub exports it: its rules, and that it is active. */
-const isRuleset = (v) => v !== null && typeof v === 'object' && Array.isArray(v.rules) && typeof v.enforcement === 'string';
+/** A ruleset for branches as GitHub exports it. One for tags or pushes does not protect the main branch. */
+const isRuleset = (v) => v !== null && typeof v === 'object' && Array.isArray(v.rules) && typeof v.enforcement === 'string' && (v.target ?? 'branch') === 'branch';
 function ownersAndRules(c) {
   const findings = [];
   const [owners] = at(c.files, /^(?:\.github\/|docs\/|\.gitlab\/)?CODEOWNERS$/);

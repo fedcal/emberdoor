@@ -73,7 +73,7 @@ function attestationStates(project, row) {
 
 function recordStates(project, row, reads) {
   return row.records.map((r) => {
-    if (r.trace) return TRACES[r.trace](project);
+    if (r.trace) return Object.hasOwn(TRACES, r.trace) ? TRACES[r.trace](project) : state('could-not-measure', { why: `the trace ${r.trace} does not exist` });
     if (r.artefact) return artefactState(project, r.artefact);
     if (r.ims) return { ...ELEMENTS[r.ims].run(project), element: r.ims };
     const read = readRegister(project, r.register);

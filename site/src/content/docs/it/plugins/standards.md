@@ -81,7 +81,7 @@ ricerca con `--catalogue`.
 
 | Che cosa si legge | Dove |
 |---|---|
-| Edizioni e stato delle norme ISO | [ISO Open Data](https://committee.iso.org/open-data.html), metadati dei documenti, licenza ODC-By 1.0 |
+| Edizioni e stato delle norme ISO | ISO Open Data, metadati dei documenti, con licenza [ODC Attribution License](https://opendatacommons.org/licenses/by/1-0/) |
 | Titoli e date degli atti UE | l'Ufficio delle pubblicazioni dell'Unione europea |
 | Tutto il resto | la pagina dell'editore, collegata in ogni voce |
 
@@ -135,10 +135,21 @@ i registri degli altri plugin. Si avviano con `node <cartella del plugin>/script
 | `soa-build.mjs --check` | Ogni controllo dell'Allegato A della ISO/IEC 27001 è stato deciso, e ogni esclusione è motivata? |
 | `evidence-pack.mjs --out <cartella nuova>` | Cinque documenti, le copie delle registrazioni e un indice con lo SHA-256 di ogni file. |
 
-Ognuno termina con 0 se non trova lacune, con 1 se ne trova e con 2 se qualcosa non si è potuto leggere. Una domanda per una
-persona termina con 0 e viene sempre stampata: uno 0 non vuol dire che la norma sia rispettata. Se non è stata trovata nessuna
-registrazione, il rapporto comincia con "NOTHING MEASURED" (non si è misurato niente). Se nessuno ha confermato il profilo del
-progetto, comincia con "DRAFT PROFILE" (profilo in bozza).
+Ognuno termina con 0 se non trova lacune, con 1 se ne trova e con 2 se qualcosa non si è potuto leggere o se non si è misurato
+niente: in quel caso il rapporto comincia con "NOTHING MEASURED". Una domanda per una persona viene sempre stampata e, accanto a
+qualcosa che è stato misurato, termina con 0: uno 0 non vuol dire che la norma sia rispettata. Se nessuno ha confermato il
+profilo del progetto, il rapporto comincia con "DRAFT PROFILE" (profilo in bozza).
+
+Il flusso di una build cerca i risultati di quattro controlli: i test, il codice debole, le dipendenze deboli e i segreti.
+Conosce i nomi degli strumenti più usati. Se un controllo ha un altro nome te lo chiede, e tu rispondi in
+`.emberdoor/config.json`; una lista vuota dice che quel controllo non c'è:
+
+```json
+{ "standards": { "buildChecks": { "tests": ["shop-tests"], "weakCode": [], "weakDependencies": ["parts-watch"], "secrets": ["key-search"] } } }
+```
+
+**Nessun auditor ha controllato questo materiale.** I cinque documenti sono stati scritti partendo dalle registrazioni e da
+pagine pubbliche. Nessun lead auditor ISO/IEC 27001 li ha esaminati, né su un'organizzazione reale né su una inventata.
 
 Emberdoor non contiene l'Allegato A, perché il testo della norma è a pagamento. Conosce i 91 numeri citati in un file pubblico
 del NIST, che non sono tutti. Scrivi quelli della tua copia in `.emberdoor/ims/annex-controls.csv`, con le colonne `id`,

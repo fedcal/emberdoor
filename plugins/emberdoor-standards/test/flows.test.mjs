@@ -5,7 +5,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { test } from 'node:test';
 
-import { checkFlows, company, flowRecords, pluginsDir, pull, release, row, rows } from './flow-project.mjs';
+import { checkFlows, company, flow, flowRecords, pluginsDir, pull, release, row, rows } from './flow-project.mjs';
 import { profile, register, reviewBody, document, REVIEW } from './ims-project.mjs';
 import { PLUGIN, folder, git, json, read } from './search.mjs';
 
@@ -14,11 +14,6 @@ const FLOWS = read(path.join(PLUGIN, 'data', 'flows.json')).rows;
 const file = (id) => `.emberdoor/registers/${id}.json`;
 const facts = (more) => ({ '.emberdoor/compliance/profile.json': profile({ ...JSON.parse(flowRecords()['.emberdoor/compliance/profile.json']).facts, ...more }) });
 const config = (change) => { const c = JSON.parse(flowRecords()['.emberdoor/config.json']); change(c); return { '.emberdoor/config.json': JSON.stringify(c) }; };
-function flow(id, over = {}, ...more) {
-  const r = checkFlows(company(over), '--flow', id, '--json', ...more);
-  const [result] = json(r).results;
-  return { exit: r.status, text: [...result.why, ...result.ask].join('\n'), ...result };
-}
 const complaint = (more) => rows('complaints', row('complaints', more));
 const openComplaint = (more) => complaint({ acknowledgedOn: undefined, assessedOn: undefined, answeredOn: undefined, closedOn: undefined, outcome: undefined, cause: undefined, state: 'open', ...more });
 const statement = (more) => ({ '.emberdoor/ims/attestations.json': register('attestations', [{ ...read(path.join(PLUGIN, 'ims', 'attestations.json')).example[0], ...more }]) });
@@ -159,9 +154,9 @@ test('F05: each thing that a release lacks is named with its tag', () => {
 test('F07 and F08: without the plugin that keeps the other part, that part is a question and the flow is never complete', () => {
   const less = folder({}, { git: false });
   for (const name of fs.readdirSync(pluginsDir()).filter((n) => !['emberdoor-security', 'emberdoor-procurement'].includes(n))) fs.cpSync(path.join(pluginsDir(), name), path.join(less, name), { recursive: true });
-  for (const id of ['F07', 'F08']) {
+  for (const [id, code] of [['F07', 2], ['F08', 0]]) { // F07 reads nothing at all then, F08 still reads the list of parts
     const r = checkFlows(company(), '--flow', id, '--json', '--plugins-dir', less);
-    assert.deepEqual([r.status, json(r).results[0].state], [0, 'undetermined'], id);
+    assert.deepEqual([r.status, json(r).results[0].state], [code, 'undetermined'], id);
     assert.match(json(r).results[0].ask.join(), /No enabled plugin records/);
   }
 });
@@ -208,7 +203,7 @@ test('F09: product.ai-system false is not-applicable; not known and no record is
   assert.equal(only.exit, 0);
   assert.equal(only.state, 'not-applicable', only.text);
   const unknown = flow('F09', { ...facts({ 'product.ai-system': 'unknown' }), [file('ai-systems')]: null });
-  assert.deepEqual([unknown.exit, unknown.state], [0, 'undetermined'], unknown.text);
+  assert.deepEqual([unknown.exit, unknown.state], [2, 'undetermined'], unknown.text);
   assert.equal(flow('F09', { [file('ai-systems')]: null }).exit, 1, 'an AI system and no row');
 });
 
@@ -302,7 +297,7 @@ test('F31: the figure is counted again; without answers it is a gap, and a word 
 
 test('F33: with no statement of a person it is a question, never a pass', () => {
   const r = flow('F33', { '.emberdoor/ims/attestations.json': null });
-  assert.deepEqual([r.exit, r.state], [0, 'undetermined']);
+  assert.deepEqual([r.exit, r.state], [2, 'undetermined']);
   assert.equal(r.ask.length, 3);
   assert.match(r.ask[0], /who can state how this is done/);
 });
@@ -318,7 +313,7 @@ test('F38: a review that does not speak of the objectives is a gap', () => {
 
 test('F41: with no site fact every control stays undetermined, even with a statement', () => {
   const r = flow('F41', { '.emberdoor/compliance/profile.json': profile({ 'adopts.iso14001': true }) });
-  assert.deepEqual([r.exit, r.state], [0, 'undetermined']);
+  assert.deepEqual([r.exit, r.state], [2, 'undetermined']);
   assert.ok(r.controls.length >= 5);
   for (const c of r.controls) assert.equal(c.state, 'undetermined', c.controlId);
 });
