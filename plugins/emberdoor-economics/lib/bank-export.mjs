@@ -6,12 +6,13 @@
  *                                 `assumed` is the sentence to print when the export does not say its currency, or null
  *     -> { error }                it cannot be read with certainty, and why
  *
- * `spec` says how this bank writes things: dateColumn, balanceColumn, dateFormat, decimal, order.
+ * `spec` says how this bank writes things: dateColumn, balanceColumn, dateFormat, decimal, order; and, where the file leaves a
+ * doubt about its currency, currency, currencyColumn, ignoreColumns, ignoreOutsideTable (lib/currency-marks.mjs).
  * Nothing is guessed: "01/02/2027" is two different days, and "1.234" two different amounts. A balance in another currency
  * than `currency` is refused: it is never added, and never called by the name of the plan's (#440).
  */
 
-import { currencyClash, currencyNotice } from './currency-marks.mjs';
+import { SETTINGS, readCurrency, settingProblems } from './currency-marks.mjs';
 import { DATE_FORMATS, bankAmount, readDay } from './money.mjs';
 
 export const ORDERS = ['oldest-first', 'newest-first'];
@@ -48,13 +49,14 @@ function table(text, spec) {
 
 export function specProblems(spec) {
   if (spec === null || typeof spec !== 'object' || Array.isArray(spec)) return ['"bank" must say which export to read: file, dateColumn, balanceColumn, dateFormat, decimal'];
-  const known = ['file', 'dateColumn', 'balanceColumn', 'dateFormat', 'decimal', 'order'];
+  const known = ['file', 'dateColumn', 'balanceColumn', 'dateFormat', 'decimal', 'order', 'currency', ...SETTINGS];
   const out = Object.keys(spec).filter((k) => !known.includes(k)).map((k) => `bank.${k} is not known`);
   for (const k of ['file', 'dateColumn', 'balanceColumn']) if (typeof spec[k] !== 'string' || !spec[k].trim()) out.push(`bank.${k} is missing`);
   if (!Object.hasOwn(DATE_FORMATS, spec.dateFormat ?? '')) out.push(`bank.dateFormat must be one of ${Object.keys(DATE_FORMATS).join(', ')}`);
   if (![',', '.'].includes(spec.decimal)) out.push('bank.decimal must be "," or ".", the sign before the cents');
   if (spec.order !== undefined && !ORDERS.includes(spec.order)) out.push(`bank.order must be ${ORDERS.join(' or ')}`);
-  return out;
+  if (spec.currency !== undefined && !/^[A-Z]{3}$/.test(spec.currency)) out.push('bank.currency must be the currency of the statement, as a three-letter code');
+  return [...out, ...settingProblems(spec).map(([k, why]) => `bank.${k} ${why}`)];
 }
 
 function orderOf(entries, declared) {
@@ -68,9 +70,9 @@ export function openingBalance(text, spec, before, decimals, currency) {
   const found = table(text.replace(/^\uFEFF/, ''), spec);
   if (!found) return { error: `no line of the bank export holds both headings "${spec.dateColumn}" and "${spec.balanceColumn}"` };
   const [dateAt, balanceAt] = found.at;
-  const seen = [{ ...found, rows: found.rows.filter((r) => r[balanceAt]) }, { amounts: [balanceAt], words: [dateAt] }, currency];
-  const other = currency ? currencyClash(...seen) : null;
-  if (other !== null) return { error: `the bank export speaks of "${other}", and the plan is in ${currency}: nothing was converted. Use the export of an account in ${currency}, or make a plan for the other currency` };
+  if (currency && spec.currency && spec.currency !== currency) return { error: `the statement is in ${spec.currency} (bank.currency) and the plan is in ${currency}: nothing was converted. Make a plan for that currency` };
+  const said = currency ? readCurrency(found, { money: [balanceAt], words: [], date: dateAt, isDay: (t) => readDay(t, spec.dateFormat) !== null }, spec, { currency, whose: `the plan is in ${currency}`, at: 'bank', certain: spec.currency !== undefined }) : { assumed: null };
+  if (said.error) return said;
   const entries = [];
   const blank = []; // days with an entry whose balance the bank left out
   for (const row of found.rows) {
@@ -89,5 +91,5 @@ export function openingBalance(text, spec, before, decimals, currency) {
   const same = usable.filter((e) => e.date === date);
   const order = orderOf(entries, spec.order);
   if (new Set(same.map((e) => e.minor)).size > 1 && order === null) return { error: `the bank export has several balances on ${date} and does not show which is last: set bank.order to ${ORDERS.join(' or ')}` };
-  return { minor: (order === 'newest-first' ? same[0] : same.at(-1)).minor, date, later: entries.length - usable.length, assumed: currency ? currencyNotice(...seen) : null };
+  return { minor: (order === 'newest-first' ? same[0] : same.at(-1)).minor, date, later: entries.length - usable.length, assumed: said.assumed };
 }

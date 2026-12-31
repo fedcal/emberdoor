@@ -263,7 +263,7 @@ test('#440: a balance in another currency is never taken for the one of the plan
     if (change.head && /\(USD\)/.test(change.head('Saldo'))) edit(root, PLAN, (p) => { p.bank.balanceColumn = 'Saldo (USD)'; });
     const r = run('cash-forecast.mjs', root);
     assert.equal(r.code, 2, `case ${i}: ${r.all}`);
-    assert.match(r.all, /USD|TRY|\$|US Dollar|Doubloons/, `case ${i}`);
+    assert.match(r.all, /USD|TRY|\$|dollari|US Dollar|Doubloons/, `case ${i}`);
     assert.match(r.all, /EUR/);
     assert.equal(fs.existsSync(path.join(root, FORECAST)), false, `case ${i} wrote a forecast`);
   }
@@ -277,6 +277,46 @@ test('#440: a balance in another currency is never taken for the one of the plan
   const none = built();
   edit(none, FORECAST, (d) => { delete d.currency; });
   assert.equal(run('cash-forecast-check.mjs', none).code, 2);
+});
+
+/** A small export: `more` is an extra column [heading, first cell, second cell]; `amount` and `balance` write a figure. */
+function small({ amount = (x) => x, balance = (x) => x, heads = ['Importo', 'Saldo'], more = null, above = '', below = '' }) {
+  const rows = [['Data', 'Descrizione', ...heads], ['01/12/2026', 'Apertura', '', balance('5.000,00')], ['15/12/2026', 'Carta USD 30', amount('-300,00'), balance('4.700,00')]];
+  return `${above}${rows.map((r, i) => [...r, ...(more ? [more[i]] : [])].join(';')).join('\n')}\n${below}`;
+}
+const opened = (made, { currency = 'EUR', ...spec } = {}) => openingBalance(small(made), { dateColumn: 'Data', balanceColumn: made.heads?.[1] ?? 'Saldo', dateFormat: 'DD/MM/YYYY', decimal: ',', ...spec }, '2027-01-04', 2, currency);
+
+test('#440: a mark of another currency, wherever it stands, is an error that names the way out', () => {
+  const inColumn = [{ amount: (x) => `${x} USD` }, { amount: (x) => `$${x}` }, { amount: (x) => `${x} TRY` }, { heads: ['Importo (USD)', 'Saldo'] }, { more: ['Cur.', 'usd', 'usd'] }, { more: ['Xyz', 'usd', 'usd'] },
+    { more: ['Currency', '840', '840'] }, { more: ['Divisa', 'EUR', 'USD'] }, { more: ['Currency', 'Doubloons', 'Doubloons'] }];
+  const inMoney = [{ heads: ['Importo', 'Saldo (usd)'] }, { heads: ['Importo', 'Saldo in dollari'] }, { heads: ['Amount', 'Balance US Dollar'] }, { balance: (x) => `${x} USD` }];
+  const outside = [{ below: 'Currency;USD\n' }, { above: 'Currency: usd\n' }, { above: 'Currency;US Dollar\n' }, { above: 'Conto USD 12345\n' }, { above: 'Conto in franchi\n' }];
+  for (const [list, way] of [[inColumn, /bank\.ignoreColumns/], [inMoney, /Use the export of an account in EUR/], [outside, /bank\.ignoreOutsideTable/]]) {
+    for (const [i, made] of list.entries()) assert.match(opened(made).error ?? 'no error', way, `${way} ${i}`);
+  }
+});
+
+test('#440: the settings make an honest export readable, and say no more than they are told', () => {
+  const card = { more: ['Divisa originale', 'EUR', 'USD'] };
+  assert.equal(opened(card, { ignoreColumns: ['Divisa originale'] }).minor, 470_000);
+  assert.match(opened(card, { ignoreColumns: ['Divisa originale'] }).assumed, /apart from what you left out, the bank export names no currency/);
+  assert.equal(opened({ more: ['Causale', 'CUP', 'TOP'] }, { ignoreColumns: ['Causale'] }).minor, 470_000);
+  assert.equal(opened({ above: 'Controvalore USD 6.000\n' }, { ignoreOutsideTable: true }).minor, 470_000);
+  const named = opened({ ...card, more: ['Div', 'EUR', 'EUR'], above: 'Controvalore USD 6.000\n', amount: (x) => `${x} USD` }, { currencyColumn: 'Div' });
+  assert.deepEqual([named.minor, named.assumed], [470_000, null]);
+  assert.match(opened(card, { currencyColumn: 'Divisa originale' }).error, /"USD"/);
+  assert.match(opened({ more: ['Div', 'EUR', ''] }, { currencyColumn: 'Div' }).error, /has no currency/);
+  assert.match(opened({ balance: (x) => `${x} USD`, more: ['Div', 'EUR', 'EUR'] }, { currencyColumn: 'Div' }).error, /"USD" in the column "Saldo"/, 'the money itself is always read');
+  assert.match(opened({}, { ignoreColumns: ['Nope'] }).error, /no column "Nope"/);
+  assert.match(opened({}, { ignoreColumns: ['Saldo'] }).error, /cannot name/);
+  const settled = { ...JSON.parse(fs.readFileSync(path.join(FIXTURE, PLAN), 'utf8')) };
+  for (const [key, value] of [['currency', 'euro'], ['ignoreColumns', 'Importo'], ['ignoreOutsideTable', 'yes'], ['currencyColumn', '']]) assert.match(planProblems({ ...settled, bank: { ...settled.bank, [key]: value } }).join(), new RegExp(`bank\\.${key}`));
+  assert.equal(opened({}, { currency: 'EUR' }).minor, 470_000);
+});
+
+test('#440: honest exports keep their figure', () => {
+  for (const made of [{}, { more: ['Divisa', 'EUR', 'eur'] }, { more: ['Currency', '978', '978'] }, { more: ['Valuta', '31/12/2026', '31/12/2026'] }, { more: ['Importo in valuta', '', '300,00'] }, { more: ['Tipo', 'POS', 'ATM'] },
+    { heads: ['Importo', 'Saldo EUR'] }, { above: 'Conto in euro\nIBAN;IT60 X054 2811 1010 0000 0123 456\nBOB SMITH;CONTO TOP\ndal 01/12 all 31/12\n' }]) assert.equal(opened(made).minor, 470_000, JSON.stringify(made));
 });
 
 test('#440: every run says when the export does not name its currency', () => {
@@ -294,7 +334,7 @@ test('#440: every run says when the export does not name its currency', () => {
     const dollars = project();
     edit(dollars, PLAN, (p) => { p.currency = currency; });
     exported(dollars, { line: (l) => l.replace(/;([^;]*)$/, ';$ $1') });
-    assert.match(run('cash-forecast.mjs', dollars).out, /writes only "\$", a sign that several currencies use/, currency);
+    assert.match(run('cash-forecast.mjs', dollars).out, /writes only "\$", which several currencies use/, currency);
     assert.match(JSON.parse(run('cash-forecast-check.mjs', dollars, '--json').out).notes.join(), /writes only "\$"/, currency);
   }
   for (const says of [{ line: (l) => l.replace(/$/, ' EUR') }, { line: (l) => l.replace(/$/, ' \u20ac') }, { above: 'Account currency;EUR\n' }]) {
