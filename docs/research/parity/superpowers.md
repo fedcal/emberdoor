@@ -441,14 +441,14 @@ lands. The counts above and in §8 are those of 2026-12-08 and were not made aga
 | Read a bounded part of a past session | episodic-memory `read` | REQ-SP-035 | `recall --read <session>:<line>` |
 | Private notes that are not project memory | private-journal-mcp `process_thoughts` | REQ-SP-036 | `emberdoor memory note` |
 | The latest notes, and a note read whole | private-journal-mcp `list_recent_entries`, `read_recent_entries`, `read_journal_entry` | REQ-SP-041 | `emberdoor memory notes` |
-| Notes that follow the person across projects | private-journal-mcp (user journal) | REQ-SP-042 | open |
+| Notes that follow the person across projects | private-journal-mcp (user journal) | REQ-SP-042 | open, put off (D172) |
 | Sections of a note (reflections, technical insights and others) | private-journal-mcp `process_thoughts` | REQ-SP-042 | open |
 | Keep an index up to date, say how much it holds, delete it | episodic-memory (background sync) | REQ-SP-037 | read on at each search; `recall --forget` |
-| Search by meaning, with embeddings | both | REQ-SP-038 | open |
+| Search by meaning, with embeddings | both | REQ-SP-038 | open; an optional module, designed, not built (D172) |
 | Summaries of past sessions | episodic-memory | REQ-SP-039 | open |
-| Transcripts of other tools (Codex, Cursor, opencode) | episodic-memory | REQ-SP-040 | open |
+| Transcripts of other tools (Codex, Cursor, opencode) | episodic-memory | REQ-SP-040 | open, put off (D172) |
 
-D59 calls all of them requirements, so what is open is work not done, not work refused. private-journal-mcp
+D59 calls all of them requirements, so what is open is work not done or put off, not work refused. private-journal-mcp
 was read on 2026-12-31: https://github.com/obra/private-journal-mcp, version 2.0.2, commit 188575f78f3e, licence MIT. Nothing of it was
 copied. It writes project notes to `.private-journal/` in the project, and neither its README nor the source files read
 (server, journal, embeddings, search, types, paths) mention a git ignore rule.
@@ -1033,10 +1033,9 @@ roots or excluded projects to configure. Test: `plugins/emberdoor-core/test/reca
 
 - **Derives from:** episodic-memory and private-journal-mcp (local embeddings).
 - **Requirement:** a question finds a session that used other words for the same thing, on this computer only.
-- **State:** open. **What it needs:** a model that turns text into vectors and a way to run it. The kernel takes no runtime
-  dependency (fact-0002), so either an optional plugin outside the kernel, or a program the person already has and names in their
-  own settings; a decision of the maintainer between the two; and labelled questions from real sessions to measure whether it
-  finds more than words do.
+- **State:** open, decided by D172 (2026-12-31): an optional module, off by default, with no dependency in the kernel and nothing
+  downloaded or sent without a yes. The design is `docs/adr/XXXX-search-past-sessions-by-meaning.md`, proposed, not built. **What it needs
+  after that:** labelled questions from real sessions, to measure whether it finds more than words do.
 - **What the two plugins use** (read on 2026-12-31 in their source and on the model pages of huggingface.co):
 
 | Plugin | Library | Model | Licence | Quantised file |
@@ -1046,7 +1045,7 @@ roots or excluded projects to configure. Test: `plugins/emberdoor-core/test/reca
 
   Both model pages give English as the only language. Sessions here are partly Italian, so a model for several languages has to be
   found and measured first. None was looked for.
-- **Home:** not decided.
+- **Home:** emberdoor-core for the call and the check of the answer; the program and its model stay outside.
 
 ### REQ-SP-039 · Summaries of past sessions
 
@@ -1061,7 +1060,7 @@ roots or excluded projects to configure. Test: `plugins/emberdoor-core/test/reca
 
 - **Derives from:** episodic-memory (Codex, Cursor, opencode, Oh My Pi).
 - **Requirement:** recall also reads the sessions of this project held by the other tools the person uses.
-- **State:** open. **What it needs:** for each tool, where it keeps its sessions and in what format, read from its documentation and tried on real
+- **State:** open, put off by the maintainer on 2026-12-31 (D172). **What it needs:** for each tool, where it keeps its sessions and in what format, read from its documentation and tried on real
   files; one reader each in place of `textOf` in `lib/recall/transcripts.mjs`; the same personal switch, one for each tool; and that D24, which
   defers other harnesses, be opened for reading alone.
 - **Where the sessions are**, as episodic-memory 1.6.0 reads them (`paths.ts`, `parser.ts`, `opencode-sync.ts`, `cursor-legacy.ts`). Not
@@ -1091,7 +1090,7 @@ roots or excluded projects to configure. Test: `plugins/emberdoor-core/test/reca
 
 - **Derives from:** private-journal-mcp (the user journal in the home folder; six named sections, usable as a filter).
 - **Requirement:** a person can keep a note that is found from every project of theirs, and can search one kind of note.
-- **State:** open. **What it needs:** a decision of the maintainer. A note written in the project of one client would be read, and sent to the
+- **State:** open. Notes across projects are put off by the maintainer on 2026-12-31 (D172); the sections were not part of that answer. **What it needs:** a decision of the maintainer. A note written in the project of one client would be read, and sent to the
   model, in the project of another, so it needs a personal switch like the one of recall and a rule on what may go in. The sections need a list
   of names, which is a choice of product.
 - **Home:** emberdoor-core. **Depends on:** REQ-SP-036.
