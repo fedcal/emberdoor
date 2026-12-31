@@ -124,7 +124,7 @@ one milestone, M172 (§5.23; D130). Everything is built first; one closing trial
 blocks the first release of the cycle (D131, D132). The guides, the cycle and the application are released each on its own,
 and none waits for the others. The application's interface is written in React Native (D133). **None of it is available today.**
 Emberdoor prepares and checks the platforms' own automations; it moves no task and sends no message itself (D134).
-What the maintainer has still to decide is in Q186 to Q193, Q195 to Q197 and Q199.
+What the maintainer has still to decide is in Q186 to Q193, Q195 and Q199.
 
 **Revision 2p, 2026-12-24: a first preview, and what comes after it.** The maintainer asked for something to show soon (D146), and for more in the
 application and in the framework (D137 to D156). **M175 holds only what the first preview needs**: open or create a project, its environments, what
@@ -132,7 +132,7 @@ GitHub says is running or waiting, the guides to connect platforms, a page with 
 data. After it come the window and its menus (M176), the office of agents and the conversation (M177) and the stores (M178), all in §5.24;
 Emberdoor's own logo and kits (M179) and the check of menus, buttons and labels (M180), in §5.25; and one small first slice for each
 new sector (M181 to M186, §5.26). Those are built in parallel, now (D148), and the preview keeps priority over them. **None of it is available today.** The first preview
-is for Linux only (D150). Before it the maintainer has two things to settle, the legal questions and when the name is made public (Q196, Q197). The logo is chosen (D153). The
+is for Linux only (D150). The legal questions and when the name is made public were settled on 2026-12-31 (Q196, Q197). The logo is chosen (D153). The
 other open points are Q195 and those from Q202 to Q221, without Q208 and Q213, which are closed. Target dates are on GitHub's release milestones, not in this file.
 
 **Revision 2q, 2026-12-25: the application as a platform of tasks.** The maintainer put the task at the centre of the application (D157): taken from Jira or from a
@@ -5621,7 +5621,7 @@ M177 + M66 + M110 → M192 ;  M154 to M156 + M169 → M190 ;  M165 → M193
 M175 → the release of M187 to M193 ;  the answer to Q203 → the release of the steps with Claude inside the window
 ```
 
-**What holds the preview back is not code alone.** It waits for two answers of the maintainer (Q196, Q197). M179, M180, M181 and M185 depend on nothing. No length is given: nothing was estimated.
+**What holds the preview back is not code alone.** The two answers it waited for came on 2026-12-31 (Q196, Q197). M179, M180, M181 and M185 depend on nothing. No length is given: nothing was estimated.
 
 **Size, said plainly.** Revision 2g adds 24 milestones and fills one: 25 in all, with 144 exit
 criteria, on top of the 586 the file already had (730 now, 81 ticked). The designs behind them,
@@ -6849,7 +6849,7 @@ Counted by command on 2026-12-25: `now` 164, `later` 14, `open` 11, `after-m107-
 | M176 | now | D143, D144 | added by revision 2p; after M165 and M173; the preview takes what is ready |
 | M177 | now | D140, D152, D165 | added by revision 2p; moved from `later` by revision 2q: built now, published only after Q203; the real trial stays after the post (D152, Q204) |
 | M178 | later | D138, D141 | added by revision 2p; after the preview, and with a Windows package; needs Q206 |
-| M179 | now | D145 | added by revision 2p; name and logo first, for the preview: the logo is chosen (D153), the name is not public yet (Q197) |
+| M179 | now | D145 | added by revision 2p; name and logo first, for the preview: the logo is chosen (D153), the name is public since 2026-12-31 (Q197) |
 | M180 | now | D143 | added by revision 2p; work has started on a branch |
 | M181 | now | D142, D148 | added by revision 2p; first slice only; behind the preview (T45) |
 | M182 | later | D142 | added by revision 2p; after M181 |
@@ -11106,7 +11106,7 @@ inside the application comes later, with M190; this milestone and its boxes stay
 measured by the systems with a verified installation on a computer that never had it, moving from **0** to **3**.
 
 **Scope.** The **stable version**: the application's own trial; signing, installers, the update channel, the notices of the licences, and the runbook for release, withdrawal and a
-lost key. The application has a name that is not public yet (D155, Q197). Its identifier is chosen before the first
+lost key. The application is named Emberdoor, public since 2026-12-31 (D155, Q197). Its identifier is chosen before the first
 installer, the preview's included (M175), because every installed copy keeps it.
 
 **How it is released (D141).** On this repository's GitHub releases, under tags of its own (`desktop-v…`) and never marked as the latest release, which belongs to the
@@ -11493,7 +11493,7 @@ script of a video, sizes for posts). Italian and English. Every graphic file wai
 
 **Exit criteria:**
 
-- [ ] *Person.* The logo is chosen (D153, 2026-12-24) and so is the name, which is not public yet (Q197). Before this box is ticked the maintainer has seen the logo at 16 and 32 pixels, in one colour, beside the marks it could be confused with and beside the name. Every graphic file made from it is approved by the maintainer in the page of the plan before it is published, and the date is written.
+- [ ] *Person.* The logo is chosen (D153, 2026-12-24) and so is the name, Emberdoor, public since 2026-12-31 (Q197). Before this box is ticked the maintainer has seen the logo at 16 and 32 pixels, in one colour, beside the marks it could be confused with and beside the name. Every graphic file made from it is approved by the maintainer in the page of the plan before it is published, and the date is written.
 - [x] *Script, `node scripts/run-box-tests.mjs plugins/emberdoor-core/test/brand-kit.test.mjs` **(new)**.* From the chosen drawing come the light, dark and one-colour variants and the icons of the three systems in each size they ask for; the drawing keeps its hash; a missing size exits 1.
       **Met:** `node scripts/run-box-tests.mjs plugins/emberdoor-core/test/brand-kit.test.mjs` (2026-12-31).
 - [ ] *Script, the checker of M145.* The mark has at least 3:1 on every background the kit allows, in the light, dark and high-contrast themes. A background that was not measured is not allowed by the kit.
@@ -12388,7 +12388,7 @@ revision.
 | D152 | The trial with the real Claude Code (maintainer, revision 2p, 2026-12-24, relayed by the coordinator) | **The real trial of the conversation is made after the post.** | M177 |
 | D153 | The logo (maintainer, revision 2p, 2026-12-24, relayed by the coordinator) | **The second proposal, "La soglia" (the threshold): an arch with a dot on its threshold.** Every graphic file made from it still waits for the maintainer's approval, in the page of the plan. | M175, M179 |
 | D154 | What the post is (maintainer, revision 2p, 2026-12-24, relayed by the coordinator) | **The post of D146 is an invitation to try the preview. It is not the launch of D25.** M91 and its conditions stay as they are. | M91, M175 |
-| D155 | The name of the application (maintainer, revision 2p, 2026-12-24, relayed by the coordinator) | **"Emberdoor Desktop" is dropped. The new name is English, similar to Emberdoor, and recalls the same concept. No trademark is registered for now.** The name was chosen the same day. It is not written here until the preview is close (Q197). | M170, M175, M179 |
+| D155 | The name of the application (maintainer, revision 2p, 2026-12-24, relayed by the coordinator) | **"Emberdoor Desktop" is dropped. The new name is English, similar to Emberdoor, and recalls the same concept. No trademark is registered for now.** The name was chosen the same day. Confirmed on 2026-12-31 and public from then on: the name is **Emberdoor** and the identifier `dev.federicocalo.emberdoor`. No trademark is registered (Q197). | M170, M175, M179 |
 | D156 | The protections of the repository (maintainer, revision 2p, 2026-12-24, relayed by the coordinator) | **Four are turned on: release tags, a pull request for every change to `main`, only trusted actions, and updates with code analysis.** What each one does is in [`SECURITY.md`](SECURITY.md). | releases, CI |
 | D157 | The application is a platform of tasks (maintainer, revision 2q, 2026-12-24, relayed by the coordinator) | **The task is at the centre.** Tasks are imported from Jira or from the GitHub project of the repository, or created by hand or with the help of Claude. Choosing one changes its state by itself. A button makes the analysis; every project is document first, and the analysis is a document shown in the application. The person says what is right and what is wrong, or approves. Then Claude creates the branch and does the task with its tests, of the code and of the behaviour. Then a button to merge, a button to deploy, and the trial, which the person does in the product. Then production, or done where there is one environment. That this replaces, for the application, a part of D134 and of the text of §5.22 on approvals is the coordinator's reading. | §5.27, M187 to M191 |
 | D158 | The framework does the work (maintainer, revision 2q, 2026-12-24, relayed by the coordinator) | **The application follows the framework and connects to the Claude Code CLI in which the Emberdoor plugins are installed**, so that specialised agents of every department do the work. They take shape in the application like workers in a workspace. | M191, M192 |
@@ -12805,12 +12805,12 @@ column says what happens if there is no answer.
 | Q192 | Is ADR-0009 accepted: the platforms run the delivery, Emberdoor keeps one record and refuses what was not tested? | the first release of the cycle | Decide after M163 and M164, with both results. With no answer: the formats stay open and nothing is released |
 | Q193 | The study's rule, written before the test, says to stop if the platforms alone leave two steps or fewer, or only settings. Now that the cycle is built first, does the rule still hold, and what does it stop? | M164, the first release | Keep it, and let it decide what is released: the set-up instructions alone, or the whole cycle. The maintainer applies it. With no answer: the cycle is not released |
 | Q195 | The enrolment with Apple comes later (D150): when? And which way for Windows, where the maintainer needs an account too? | macOS and Windows, in M170 and in later previews | macOS: soon after the post. Windows: the Microsoft Store first, where [Microsoft signs an MSIX package](https://learn.microsoft.com/en-us/windows/apps/package-and-deploy/code-signing-options); a certificate or a free programme for open source later. With no answer: the application stays on Linux only |
-| Q196 | The four legal questions of the application (REQ-DESK-036) go to a lawyer. Who asks, and when? The preview is a download too, so it needs them as much as the stable version | M170, M175 | The maintainer, now. With no answer: no download of either kind, unless the maintainer waives this for the preview, in writing, with the date |
-| Q197 | When are the name of the application and its identifier made public, and who searches the trademark registers first? The identifier can never change once a copy is installed | M170, M175, M179 | Decided so far (D155): not "Emberdoor Desktop"; an English name, similar to Emberdoor, with the same concept; no trademark registration for now. Our view on the rest: Emberdoor in the line below the name, and an identifier built on the maintainer's own domain, which stays right if the name changes. The name is chosen and is not written here, because a name nobody has registered can be taken. Searching the trademark registers is a separate thing from registering, and nobody has done it. With no answer: no installer leaves the project, so no preview |
+| Q196 | The four legal questions of the application (REQ-DESK-036) go to a lawyer. Who asks, and when? The preview is a download too, so it needs them as much as the stable version | M170, M175 | **Answered: a lawyer, 2026-12-31, as reported by the maintainer.** (1) Opening the person's own Claude Code: approved as it is, no need to accept the Commercial Terms. (2) The sentence "opens your Claude Code": approved as it is. (3) The name "Emberdoor for Claude Code": approved as it is. (4) What the page says about the app not being made or endorsed by Anthropic: the text stays as it is. The answer covers the facts put to the lawyer (ADR-0010) and not the engine, the tasks and the agents, which stay switched off in the preview until a second question is answered |
+| Q197 | When are the name of the application and its identifier made public, and who searches the trademark registers first? The identifier can never change once a copy is installed | M170, M175, M179 | **Answered on 2026-12-31 by the maintainer:** now. The name "Emberdoor" and the identifier `dev.federicocalo.emberdoor` are confirmed and public. No trademark is registered |
 | Q199 | Are these six assumptions right for the first release? One repository for each project; deployment to development before the merge; no paid model started from an event; no merge by Emberdoor; manual acceptance where the platform enforces none; no long-lived branches for each environment | M152 to M156 | Yes: each keeps the first release small, and the pilot needs none of the others. The first two are written into the formats, so they cost most to change later. With no answer: built that way |
 
 *Raised by revision 2p: the preview, the application after it, the brand and the new sectors.* Each view is ours (the planner's, or an analyst's whose
-study was read) and none is a decision. Open since revision 2o and needed **before the preview**: Q196 and Q197.
+study was read) and none is a decision. Q196 and Q197, open since revision 2o and needed before the preview, were answered on 2026-12-31.
 
 | # | Question | Blocks | Our view; and what holds with no answer |
 |---|---|---|---|
