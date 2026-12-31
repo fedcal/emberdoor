@@ -7,6 +7,79 @@ lockstep: one release number, one tag `vX.Y.Z`.
 
 ## [Unreleased]
 
+## [0.3.10] — 2026-12-31
+
+### Added
+
+- **Claude asks before it commits on the default branch (#270).** The question names the branch and says how to make a
+  work branch. The project chooses with `defaultBranchCommit`: `"ask"` (the default), `"deny"` or `"off"`. The
+  repository says which branch is the default, not the name alone; when it does not, the commit passes and Emberdoor
+  says so once in the session. The first commit of a repository is not asked about. **In a session that nobody watches
+  (`claude -p`) the question is a refusal:** a job that commits on that branch needs a work branch, or `"off"`.
+- **Two more questions of the shell gate (#270, #183).** `git-discard-work`: a forced `git worktree remove`,
+  `git branch -D`, `git checkout -- .` or `git restore .`, and `git stash -u`. `project-folder-removal`: `rm -r` or `mv`
+  of the folder that holds the project, with no override. Each message names the careful form.
+- **Claude asks before it switches the gates off in the settings of Claude Code (#269).** `hooks-off`: a Write, an Edit or
+  a shell command that sets `disableAllHooks`, or a plugin of Emberdoor to `false`, in a settings file that holds in the
+  session. A shell command that does not say what such a file will hold is asked about too. No override.
+
+### Security
+
+- **We recommend that Windows users update.** On Windows the checks on protected files now recognise a folder in more of
+  the ways its path can be written, in Bash, PowerShell, Write and Edit. When a write uses a name that Windows can read as
+  another file, Claude asks first and says how to write the path. There is no override, and `claude -p` refuses it.
+- The shell check on Emberdoor's own settings is stricter, so a harmless call can be refused more often. The refusal says
+  how to go on with a copy such as `config.json.bak`. It is still a guard, not a wall
+  ([limits](https://emberdoor.federicocalo.dev/en/start/limits/)).
+- The shell rules also read the commands that inline code of `python3`, `node`, `ruby`, `perl` or `php` starts, with
+  their words in one text or in a list, on the command line or in a heredoc the program reads (#181).
+- `emberdoor/corrections.key`, which the learning from corrections keeps in your Claude Code settings folder, now has a
+  `.gitignore` beside it, so a settings folder kept in git does not take it. A key that is already there gets one at the
+  next correction. If git already tracks yours, `emberdoor doctor` now says so: run `git rm --cached` on it, commit, then
+  delete it. Only the count of sessions starts again.
+- With a relative `CLAUDE_CONFIG_DIR`, a deny or ask rule written under a former name of Emberdoor now holds from every
+  folder of the project. `emberdoor migrate --apply` no longer writes in the folder that path names, and the key above is
+  kept in `~/.claude`, where its count starts again. `emberdoor doctor` asks for a full path.
+
+### Changed
+
+- The key is made only by a correction, and only while `learning.correctionSessions` is on. Before, reading the list of
+  candidates made it too, also with the learning off. A key you already have keeps working, with what it counted
+  ([memory](https://emberdoor.federicocalo.dev/en/concepts/memory/#a-correction-you-repeat)).
+- The refusal of `emberdoor-config-write` now also says how to read a file in another program's folder whose name only
+  ends in `.emberdoor`, such as `com.example.emberdoor`: with the Read tool or a plain `cat` (#408). A `python3 -c` or
+  `node -e` that names a settings file there is still refused, also when it only reads.
+
+### Fixed
+
+- The connector gate classes by what they do some tools it had wrong (#303). GitHub's `actions_run_trigger` and Atlassian's
+  `executeDestructive` are now `irreversible`. Readings are no longer asked about: `issue_read`, `pull_request_read`,
+  `actions_get` and `actions_list` on a server named for GitHub, `discover` and `executeRead` on one named for Atlassian,
+  and names that begin with the server's own, such as `slack_read_channel`.
+- A database address with a placeholder as its whole password is no longer refused as a secret: `REDACTED`,
+  `<your-password>`, `${DB_PASSWORD}`, `$DB_PASSWORD`. The refusal of a real one now shows an example that passes (#314).
+- Fewer honest commands are refused because they name Emberdoor's settings beside other work: a target with a variable in
+  it passes when every value that the command gives the variable leads to another file (#294), and so does a read inside
+  a double-quoted `$(…)` when the whole command only reads (#230). What cannot be proved stays refused; the
+  [gates page](https://emberdoor.federicocalo.dev/en/reference/gates/) says what to write instead.
+- One session can no longer count more than once for a repeated correction, whatever its id looks like in the stored list.
+- A `corrections.key` that cannot be read or made is no longer silent: Emberdoor says so when you give a preference that
+  would have counted, and `emberdoor doctor` and `emberdoor memory candidates` give the reason. The sessions already
+  stored are kept, where the next correction used to empty them. A key cut short is replaced; before, it switched the
+  learning off for good.
+- **Lines of body text on the documentation site stay within 80 characters** (#313), in lists, asides, tabs and the
+  footer too; tables and code keep their width. Thanks to
+  [@riteshyadav33302111-cell](https://github.com/riteshyadav33302111-cell), who measured the problem in English and
+  Italian and proposed the fix (#319).
+- **The home page no longer scrolls sideways in a window 320 px wide.**
+- **`emberdoor doctor` and `emberdoor profile` name a plugin that the settings enable and this computer has not
+  installed** (#292), with the command that installs it. Claude Code does not load such a plugin, and says nothing.
+- **`emberdoor tokens` no longer counts as zero an enabled plugin it did not find** (#356): the line says which plugin it
+  could not measure. `emberdoor models audit` in an installed plugin still finds no agent files and says so.
+- **On Windows, `scripts/install.mjs` and `emberdoor profile` could refuse a project as being your home directory.**
+  The two folders were compared by file number as ordinary numbers, which round NTFS file numbers: two different
+  folders could read as one. The numbers are now compared in full.
+
 ## [0.3.9] — 2026-12-31
 
 ### Added

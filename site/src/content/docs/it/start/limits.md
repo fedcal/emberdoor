@@ -3,7 +3,7 @@ title: Limiti
 description: "Cosa fanno rispettare i gate di Emberdoor, cosa non vedono e cosa Emberdoor non è. Un controllo sul testo non può riconoscere ogni forma."
 sidebar:
   order: 5
-last_reviewed: "2026-12-25"
+last_reviewed: "2026-12-31"
 ---
 
 Emberdoor applica un insieme fisso di regole tramite gli hook di Claude Code. Questa pagina dice dove
@@ -65,10 +65,14 @@ Generata dalle pagine sotto [Gate](/it/reference/gates/). Una regola con un id d
 | [`emberdoor-config`](/it/reference/gates/emberdoor-config/) | `guard-write.mjs` | ask con `gate` e con `warn` | nessuno | `enforcement: "off"` |
 | [`emberdoor-config-write`](/it/reference/gates/emberdoor-config-write/) | `guard-bash.mjs` | deny; con `warn` ask (comando iniettato da una skill: deny) | nessuno | `enforcement: "off"` |
 | [`git-clean-force`](/it/reference/gates/git-clean-force/) | `guard-bash.mjs` | deny; con `warn` ask (comando iniettato da una skill: deny) | `overrides.json` | `enforcement: "off"` |
+| [`git-commit-default-branch`](/it/reference/gates/git-commit-default-branch/) | `guard-bash.mjs` | secondo `defaultBranchCommit`: ask (predefinito) o deny (comando iniettato da una skill: deny) | `overrides.json` | `defaultBranchCommit: "off"` |
+| [`git-discard-work`](/it/reference/gates/git-discard-work/) | `guard-bash.mjs` | ask con `gate` e con `warn` (comando iniettato da una skill: deny) | `overrides.json` | `enforcement: "off"` |
 | [`git-push-force`](/it/reference/gates/git-push-force/) | `guard-bash.mjs` | deny; con `warn` ask (comando iniettato da una skill: deny) | `overrides.json` | `enforcement: "off"` |
 | [`git-reset-hard-remote`](/it/reference/gates/git-reset-hard-remote/) | `guard-bash.mjs` | deny; con `warn` ask (comando iniettato da una skill: deny) | `overrides.json` | `enforcement: "off"` |
 | [`history-rewrite`](/it/reference/gates/history-rewrite/) | `guard-bash.mjs` | deny; con `warn` ask (comando iniettato da una skill: deny) | `overrides.json` | `enforcement: "off"` |
+| [`hooks-off`](/it/reference/gates/hooks-off/) | `guard-write.mjs`, `guard-bash.mjs` | ask con `gate` e con `warn` (comando iniettato da una skill: deny) | nessuno | `enforcement: "off"` |
 | [`person-decision`](/it/reference/gates/person-decision/) | `guard-bash.mjs` | ask con `gate` e con `warn` | nessuno | `enforcement: "off"` |
+| [`project-folder-removal`](/it/reference/gates/project-folder-removal/) | `guard-bash.mjs` | ask con `gate` e con `warn` (comando iniettato da una skill: deny) | nessuno | `enforcement: "off"` |
 | [`protected-path`](/it/reference/gates/protected-path/) | `guard-write.mjs`, `guard-bash.mjs` | ask con `gate` e con `warn` | `overrides.json` | `protectedPaths: []` |
 | [`read-before-write`](/it/reference/gates/read-before-write/) | `guard-write.mjs` | ask con `gate` e con `warn` | `overrides.json` | `readBeforeWrite: false` |
 | [`rm-recursive-force`](/it/reference/gates/rm-recursive-force/) | `guard-bash.mjs` | deny; con `warn` ask (comando iniettato da una skill: deny) | `overrides.json` | `enforcement: "off"` |
@@ -213,9 +217,10 @@ Ogni limite indica dove il comportamento è documentato.
 - **La regola sulle impostazioni di Emberdoor è una protezione, non un muro.** Un comando di shell che nomina
   `.emberdoor/config.json`, `overrides.json` o `approvals.json` passa solo quando il gate può provare che si
   limita a leggerli, quindi rifiuta anche alcuni comandi innocui. Non vede uno script che li scrive senza
-  nominarli nella riga di comando, né un comando git che riscrive l'intero progetto. **Non vede nemmeno un
-  nome di file che il comando compone da più pezzi**, tranne quando i pezzi sono valori semplici dati
-  nello stesso comando. Attraverso un link simbolico con un altro nome rifiuta i modi consueti di scrivere e non vede
+  nominarli nella riga di comando, né uno script scritto in una chiamata e avviato in una successiva, né un
+  comando git che riscrive l'intero progetto. **Non vede nemmeno
+  tutti i nomi che il comando compone da più pezzi o ricava da un testo più lungo**. Segue i valori semplici
+  dati nello stesso comando e rifiuta le forme consuete del secondo tipo. Attraverso un link simbolico con un altro nome rifiuta i modi consueti di scrivere e non vede
   quelli più rari; un hard link vale come il file stesso. Vedi [emberdoor-config-write](/it/reference/gates/emberdoor-config-write/).
 - **Comandi iniettati dalle skill.** I comandi che una skill inietta al caricamento girano senza gate su Claude Code precedente alla 2.1.332. Dalla 2.1.332, `hooks.json` registra `PreSkillShellCommand` con un matcher `Bash` e uno `PowerShell`, e `PreToolUse` con `Bash|Monitor` e `PowerShell`, tutti con `guard-bash.mjs`. Un comando eseguito dallo strumento PowerShell è giudicato dalle stesse nove regole Bash. Vedi [Hook](/it/reference/hooks/).
 - **Code Mode.** Con il Code Mode sperimentale di Claude Code, Claude scrive del JavaScript che chiama gli strumenti. La sua documentazione dice che gli hook girano per ognuna di quelle chiamate, quindi i gate le leggono; Emberdoor non lo ha provato, e nessun gate legge il JavaScript stesso. Vedi [Hook](/it/reference/hooks/).

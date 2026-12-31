@@ -4,7 +4,7 @@ description: "Leggere un progetto Jira in un formato comune e configurarlo, tram
 sidebar:
   order: 3
   label: "Jira Cloud"
-last_reviewed: "2026-12-24"
+last_reviewed: "2026-12-31"
 ---
 
 Leggere un progetto Jira in un formato comune e configurarlo, tramite l'API REST di Jira con un tuo token API.

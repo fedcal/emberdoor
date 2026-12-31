@@ -4,7 +4,7 @@ description: "Read GitLab issues and their history into one common format, using
 sidebar:
   order: 5
   label: "GitLab"
-last_reviewed: "2026-12-24"
+last_reviewed: "2026-12-31"
 ---
 
 Read GitLab issues and their history into one common format, using GitLab's command-line tool glab.

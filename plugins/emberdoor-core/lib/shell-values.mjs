@@ -177,6 +177,27 @@ export function shapesOf(word, values) {
   return left.length ? unknown : [...done];
 }
 
+/**
+ * Every text `word` can be when some of its names got no value: each is one of its values, or empty. With too many, the
+ * word with SUBST for each name, as in shapesOf().
+ */
+export function orEmpty(word, values) {
+  let texts = [''];
+  let at = 0;
+  for (const { at: from, end, name } of references(word)) {
+    const known = new Set(['', ...filledIn(`$${name}`, values)]);
+    if (texts.length * known.size > 2 * MAX_FILLED) return [word.replace(REFERENCE, SUBST)];
+    const before = word.slice(at, from);
+    texts = texts.flatMap((t) => [...known].map((v) => t + before + v));
+    at = end;
+  }
+  step(texts.length * word.length);
+  return texts.map((t) => t + word.slice(at));
+}
+
+/** Can the command give a value to a name that it does not spell out? */
+export const anyNameOpen = (values) => Boolean(openOf.get(values)?.has(ALL));
+
 /** Is every text `word` can be among those filledIn() gives? A caller that needs to rule something out asks this. */
 export function surelyKnown(word, values) {
   const open = openOf.get(values);

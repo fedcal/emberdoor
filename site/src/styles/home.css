@@ -227,6 +227,15 @@
     font-size: 0.75rem;
   }
 }
+/* At 320 px the name furthest to the right reached past the window (WCAG 2.2 SC 1.4.10). */
+@media (max-width: 22rem) {
+  .stage__space {
+    margin-inline: 0;
+  }
+  .stage__departments a {
+    padding-inline: 0.3125rem;
+  }
+}
 
 /* The sill under the arch: what is being handed over now. */
 .stage__sill {
@@ -502,8 +511,9 @@
   font-size: var(--sl-text-sm);
   white-space: nowrap;
 }
+.departments p,
 .group__line {
-  max-width: 34rem;
+  max-width: var(--measure);
   grid-column: 1 / -1;
 }
 @media (min-width: 60rem) {
