@@ -385,6 +385,17 @@ describe('running a pack', () => {
     assert.deepEqual(bad.findings.map((f) => [f.location, f.confidence]), [[{ file: 'a.txt', line: 2 }, 'medium']]);
   });
 
+  test('what a script notes is shown beside its result, whatever the result is', async () => {
+    for (const [answer, code, status, why] of [
+      [{ findings: [], unknown: [] }, 0, 'clean', 'two checks are off'], [{ findings: [], unknown: [], heuristic: true }, 0, 'review', 'two checks are off'],
+      [{ findings: [{ file: 'example.json', text: 'seen' }], unknown: [] }, 1, 'findings', 'two checks are off'], [{ findings: [], unknown: ['no lock'] }, 2, 'could-not-measure', 'no lock; two checks are off'],
+    ]) {
+      const r = await runWith({ checks: [SCRIPT] }, {}, script({ ...answer, notes: ['two checks are off'] }, code));
+      const item = r.items.find((x) => x.id === SCRIPT.id);
+      assert.deepEqual([item.status, item.why, r.exitCode], [status, why, code]);
+    }
+  });
+
   test('a script that cannot tell gives its reason; one that crashes is could-not-measure too', async () => {
     const told = await runWith({ checks: [SCRIPT] }, {}, script({ findings: [{ file: 'example.json', text: 'seen' }], unknown: ['no lock'] }, 2));
     assert.deepEqual([told.items[0].status, told.items[0].why, told.findings.length, told.exitCode], ['could-not-measure', 'no lock', 1, 2]);

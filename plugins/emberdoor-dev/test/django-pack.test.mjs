@@ -25,6 +25,18 @@ test('a clean project is 0, and the person is told what runs', { skip: NO_STAND_
   assert.match(r.said, /django runs code of this project: manage\.py check loads the settings/);
 });
 
+test('checks that the project silences are named in the result, and what they hid is not a clean answer', { skip: NO_STAND_IN }, () => {
+  const r = replay('django', 'silenced');
+  assert.deepEqual([r.code, r.item('deploy').status, r.item('system').status], [0, 'review', 'clean']);
+  assert.match(r.item('deploy').why, /SILENCED_SYSTEM_CHECKS in shop\/settings\.py silences security\.W018: Django hid 1 issue$/);
+  assert.match(r.item('system').why, /silences security\.W018: it hid no issue in this run/);
+  assert.equal(replay('django', 'clean').item('deploy').why, undefined);
+  const doc = structuredClone(RECORDED);
+  doc.cases.clean.runs.find((x) => x.args.includes('--deploy')).stdout = 'System check identified no issues (2 silenced).\n';
+  doc.cases.clean.files['shop/settings.py'] += '# SILENCED_SYSTEM_CHECKS = ["a.W001"]\nfrom .hidden import *\n';
+  assert.match(replay('django', 'clean', doc).item('deploy').why, /^the project sets SILENCED_SYSTEM_CHECKS: Django hid 2 issues$/);
+});
+
 test('a project Django cannot load, or issues that cannot all be read, is could-not-measure, with the reason', { skip: NO_STAND_IN }, () => {
   const why = {
     'no-setting': /could not check the project \(exit 1: KeyError: 'SHOP_KEY', at shop\/settings\.py:\d+\)/, 'broken-code': /'\(' was never closed, at orders\/models\.py:5\)/,

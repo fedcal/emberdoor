@@ -63,6 +63,16 @@ function reasonOf({ code, stdout, stderr }) {
   return `exit ${code}: ${(said.at(-1) ?? 'it printed nothing').slice(0, 300)}${at ? `, at ${at.join(':')}` : ''}`;
 }
 
+/** What the project silences: { notes, hidden }. Django says how many issues it hid, and the settings name the checks. */
+function silenced(dir, settings, count) {
+  const text = readText(path.join(dir, settings)).text ?? '';
+  const list = /^[ \t]*SILENCED_SYSTEM_CHECKS\s*\+?=\s*[[(]([^\])]*)[\])]/m.exec(text)?.[1] ?? '';
+  const names = [...list.replace(/#.*$/gm, '').matchAll(/["']([^"']+)["']/g)].map((m) => m[1]).join(', ');
+  if (!count && !names) return { notes: [], hidden: false };
+  const where = names ? `SILENCED_SYSTEM_CHECKS in ${settings} silences ${names}` : 'the project sets SILENCED_SYSTEM_CHECKS';
+  return { notes: [`${where}: ${count ? `Django hid ${count} issue${count === 1 ? '' : 's'}` : 'it hid no issue in this run'}`], hidden: count > 0 };
+}
+
 function check(args) {
   return (dir) => {
     const { text: manage, missing, problem } = readText(path.join(dir, 'manage.py'));
@@ -80,7 +90,8 @@ function check(args) {
     const findings = issues.map((i) => ({ file: placeOf(dir, i.object, settings), text: i.object === '?' ? i.said : `${i.object}: ${i.said}`, code: i.code, severity: i.severity }));
     const reasons = counted === issues.length ? [] : [`Django counted ${counted} and ${issues.length} could be read`];
     if (result.code === 1 && !issues.length && !reasons.length) reasons.push('Django ended with an error and named none');
-    return { findings, unknown: reasons };
+    const { notes, hidden } = silenced(dir, settings, Number(total[2]));
+    return { findings, unknown: reasons, notes, ...(hidden ? { heuristic: true } : {}) };
   };
 }
 

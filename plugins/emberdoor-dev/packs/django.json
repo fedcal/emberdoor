@@ -17,7 +17,7 @@
     "notCovered": [
       "What the settings and the apps of the project do when Django loads them: they are programs, and could change a file, such as a log, or use the network",
       "Settings other than those read: manage.py names them, and DJANGO_SETTINGS_MODULE replaces them. With development settings the check deploy speaks of those",
-      "Checks the project switches off with SILENCED_SYSTEM_CHECKS, and checks that need a database",
+      "What Django would say of the checks that SILENCED_SYSTEM_CHECKS switches off: the result names them and how many issues they hid, and is REVIEW, not clean. Checks that need a database",
       "Whether a migration is missing: makemigrations --check may open the database, so the command is shown and not run",
       "Code the system checks do not look at: views, forms, templates and queries are in the reading list",
       "Dependencies, build and Python version: the Python pack checks them, and runs beside this one",

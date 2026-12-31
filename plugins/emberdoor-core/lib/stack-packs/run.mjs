@@ -85,12 +85,12 @@ function support(pack, { at, today }) {
   return { item: SUPPORT, status: unknown.length ? UNKNOWN : hits.length ? 'findings' : quiet, ...(why ? { why } : {}), hits, command: `eol ${argv.slice(0, 3).join(' ')}` };
 }
 
-/** What a check script prints: { findings: [{ file, line?, text }], unknown: [reason], heuristic? }. */
+/** What a check script prints: { findings: [{ file, line?, text }], unknown: [reason], heuristic?, notes?: [text] }. Notes are shown whatever the answer is. */
 function printed(stdout) {
   try {
     const doc = JSON.parse(stdout);
-    return { findings: Array.isArray(doc?.findings) ? doc.findings : [], unknown: Array.isArray(doc?.unknown) ? doc.unknown.map(String) : [] };
-  } catch { return { findings: [], unknown: [] }; }
+    return { findings: Array.isArray(doc?.findings) ? doc.findings : [], unknown: Array.isArray(doc?.unknown) ? doc.unknown.map(String) : [], notes: Array.isArray(doc?.notes) ? doc.notes.map(String) : [] };
+  } catch { return { findings: [], unknown: [], notes: [] }; }
 }
 
 /** A script has answered when it printed its object: without it, its 0 or 1 is not a result. */
@@ -117,10 +117,10 @@ async function check(pack, item, { at, top, timeoutMs }) {
   const result = await runCheck({ ...spec, plugin: pack.plugin, checkId: `${pack.id}-${id}` }, {
     pluginDir: pack.pluginRoot, cwd: at, producedBy: PRODUCED_BY, onStdout: (t) => { stdout = t; }, finished: answered, env, ...(limit ? { timeoutMs: limit } : {}),
   });
-  const said = item.kind === 'script' ? printed(stdout) : { findings: result.status === 'fail' ? placesIn(result) : [], unknown: [] };
+  const said = item.kind === 'script' ? printed(stdout) : { findings: result.status === 'fail' ? placesIn(result) : [], unknown: [], notes: [] };
   const status = STATUS[result.status];
   const hits = status === 'findings' && !said.findings.length ? [{}] : said.findings;
-  const why = status === UNKNOWN ? said.unknown.join('; ') || result.reasonDetail : null;
+  const why = [...(status === UNKNOWN ? [said.unknown.join('; ') || result.reasonDetail] : []), ...said.notes].filter(Boolean).join('; ');
   return { item, status, ...(why ? { why } : {}), hits, command: result.evidence.find((e) => e.kind === 'command')?.ref ?? item.target, heuristic: item.heuristic === true };
 }
 

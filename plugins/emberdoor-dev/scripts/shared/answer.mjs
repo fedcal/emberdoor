@@ -3,7 +3,7 @@
  *
  * A script prints { findings: [{ file, line?, text, severity? }], unknown: [reason], heuristic? } and
  * ends with 0 (nothing found), 1 (a finding) or 2 (something could not be told: 2 wins).
- * `heuristic: true` marks a 0 that a person must confirm; the pack runner reports it as review.
+ * `notes: [text]` is shown beside the result, whatever it is. `heuristic: true` marks a 0 that a person must confirm; the pack runner reports it as review.
  */
 
 export const nothing = Object.freeze({ findings: [], unknown: [] });
