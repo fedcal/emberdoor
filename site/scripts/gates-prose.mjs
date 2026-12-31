@@ -29,12 +29,12 @@ export const GATES = {
     en: {
       summary: 'Blocks `rm` carrying both a recursive and a force option.',
       fires: 'Any `rm` segment with `-r`/`-R`/`--recursive` and `-f`/`--force`, in any order, in a cluster (`-rf`) or apart, even after the operands (`rm ./build -rf`). Wrappers like `sh -c "rm -rf /"` and `$(...)` are read too.',
-      miss: 'Deletes that use another tool (`find . -delete`, `rsync --delete`, `git rm -rf` is read as `git`, not `rm`), and `rm -r` without `-f`. In another program\'s code `rm` is seen only where it stands as a word of its own: `os.system("rm -rf build")`, glued to the call, is not seen, while `cmd = "rm -rf build"` is.',
+      miss: 'Deletes that use another tool (`find . -delete`, `rsync --delete`, `git rm -rf` is read as `git`, not `rm`), and `rm -r` without `-f`. In code given to another program (`python3 -c`, `node -e`, a heredoc it reads) a call that starts `rm` is seen, with its words in one text or in a list; one whose list is kept in a variable or put together while it runs is not, nor is code in a file.',
     },
     it: {
       summary: 'Blocca `rm` con un\'opzione ricorsiva e una di forza insieme.',
       fires: 'Ogni segmento `rm` con `-r`/`-R`/`--recursive` e `-f`/`--force`, in qualsiasi ordine, in un gruppo (`-rf`) o separate, anche dopo gli operandi (`rm ./build -rf`). Vengono letti anche `sh -c "rm -rf /"` e `$(...)`.',
-      miss: 'Cancellazioni fatte con altri strumenti (`find . -delete`, `rsync --delete`; `git rm -rf` è letto come `git`, non `rm`) e `rm -r` senza `-f`. Nel codice di un altro programma `rm` è visto solo dove è una parola a sé: `os.system("rm -rf build")`, attaccato alla chiamata, non è visto, mentre `cmd = "rm -rf build"` sì.',
+      miss: 'Cancellazioni fatte con altri strumenti (`find . -delete`, `rsync --delete`; `git rm -rf` è letto come `git`, non `rm`) e `rm -r` senza `-f`. Nel codice dato a un altro programma (`python3 -c`, `node -e`, un heredoc che esso legge) una chiamata che avvia `rm` è vista, con le parole in un solo testo o in un elenco; non lo è se l\'elenco sta in una variabile o viene composto durante l\'esecuzione, né se il codice sta in un file.',
     },
     input: 'rm -rf build dist',
   },

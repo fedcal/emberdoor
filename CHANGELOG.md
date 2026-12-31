@@ -23,6 +23,8 @@ lockstep: one release number, one tag `vX.Y.Z`.
 - The shell check on Emberdoor's own settings is stricter, so a harmless call can be refused more often. The refusal says
   how to go on with a copy such as `config.json.bak`. It is still a guard, not a wall
   ([limits](https://emberdoor.federicocalo.dev/en/start/limits/)).
+- The shell rules also read the commands that inline code of `python3`, `node`, `ruby`, `perl` or `php` starts, with
+  their words in one text or in a list, on the command line or in a heredoc the program reads (#181).
 
 ### Changed
 
