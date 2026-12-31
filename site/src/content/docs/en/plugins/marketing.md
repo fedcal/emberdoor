@@ -12,8 +12,8 @@ video or voice.
 
 Every check ends the same way: **0** the checks that ran passed, **1** there are defects, **2**
 something could not be measured. A setting of the wrong type, an option nobody knows, a file that cannot be
-understood or an SVG element the check does not read is in the last group. When there are both, the result is **1** and
-both lists are printed. Each run prints what it does not cover. A clean run does not mean
+understood or an SVG element the check does not read is in the last group. When there are both, both lists are printed; the
+result is **1** for a post, a set of images or a video, and **2** for the [data checks](#more-checks). Each run prints what it does not cover. A clean run does not mean
 that a piece is lawful, true or good. This is not legal or professional advice.
 
 ## A post a person can publish
@@ -59,6 +59,10 @@ It checks duration, size and ratio from the MP4 or MOV index, subtitles (present
 fast, too long, numbers that differ from the approved script), rights and consent for each scene,
 disclosures, and loudness if you set a target and already have `ffmpeg`. Subtitle limits have an
 English starting value only: for another language set your own, or the answer is 2.
+
+A video that a model made must say so in its first scene and in its description. The check knows a fixed list of English
+and Italian wordings, such as "Made with AI" or "Realizzato con l'IA", and no setting extends it. Other languages are not
+read. It is a list of words, not a reading of the sentence: an unusual denial can still pass.
 
 ## Rights of each asset
 
@@ -128,7 +132,8 @@ This plugin registers no hooks.
 
 ## More checks
 
-Each script is in the plugin’s `scripts/` folder, runs with `node`, writes no file and answers 0, 1 or 2. Its header says which files and columns it reads.
+Each script is in the plugin’s `scripts/` folder, runs with `node`, writes no file and answers 0, 1 or 2. Its header says which files and columns it reads. When one of these has defects and also something it could not measure,
+it answers 2 and prints both.
 
 | Script | What it checks |
 |---|---|

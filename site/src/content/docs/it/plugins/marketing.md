@@ -11,8 +11,8 @@ progetto per essere guardati. Non pubblica, non programma e non invia nulla, e n
 generatore di immagini, video o voce.
 
 Ogni controllo finisce allo stesso modo: **0** i controlli eseguiti sono passati, **1** ci sono
-difetti, **2** qualcosa non si è potuto misurare. Quando ci sono entrambi, l'esito è **1** e vengono stampati
-entrambi gli elenchi. Ogni esecuzione stampa che cosa non copre. Un
+difetti, **2** qualcosa non si è potuto misurare. Quando ci sono entrambi, vengono stampati entrambi gli
+elenchi; l'esito è **1** per un post, una serie di immagini o un video, e **2** per gli [altri controlli](#altri-controlli). Ogni esecuzione stampa che cosa non copre. Un
 esito pulito non significa che un contenuto sia lecito, vero o buono. Questa non è una consulenza
 legale o professionale. I messaggi dei controlli sono in inglese.
 
@@ -63,6 +63,10 @@ troppo veloci, troppo lunghi, numeri diversi dal copione approvato), diritti e c
 scena, dichiarazioni, e il volume se imposti un obiettivo e hai già `ffmpeg`. I limiti dei
 sottotitoli hanno un valore iniziale solo per l'inglese: per l'italiano imposta i tuoi, altrimenti
 l'esito è 2.
+
+Un video fatto da un modello deve dirlo nella prima scena e nella descrizione. Il controllo conosce un elenco fisso di
+formule in inglese e in italiano, come «Made with AI» o «Realizzato con l'IA», e nessuna impostazione lo estende. Le altre
+lingue non vengono lette. È un elenco di parole, non una lettura della frase: una negazione insolita può ancora passare.
 
 ## I diritti di ogni elemento
 
@@ -132,7 +136,8 @@ Questo plugin non registra hook.
 
 ## Altri controlli
 
-Ogni script sta nella cartella `scripts/` del plugin, si esegue con `node`, non scrive alcun file e risponde 0, 1 o 2. L’intestazione dice quali file e colonne legge.
+Ogni script sta nella cartella `scripts/` del plugin, si esegue con `node`, non scrive alcun file e risponde 0, 1 o 2. L’intestazione dice quali file e colonne legge. Quando uno di questi trova difetti e anche qualcosa che non può misurare,
+risponde 2 e stampa entrambi.
 
 | Script | Che cosa controlla |
 |---|---|

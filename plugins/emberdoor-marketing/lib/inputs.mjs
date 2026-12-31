@@ -22,7 +22,7 @@ export function check(moduleUrl, { title, notCovered, values = [], flags = [] },
   program(() => {
     const args = parseArgs(process.argv.slice(2), ['json', ...flags], ['root', 'on', ...values]);
     const root = path.resolve(args.root ?? process.cwd());
-    const report = createReport();
+    const report = createReport({ unmeasuredWins: true });
     const missing = (where, message) => unmeasured(report, where, message);
     const file = (name, shown = name) => {
       try { return fs.readFileSync(path.resolve(root, name), 'utf8').replace(/^\uFEFF/, ''); } catch (e) {

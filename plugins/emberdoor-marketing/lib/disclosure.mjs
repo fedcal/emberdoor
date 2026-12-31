@@ -12,7 +12,12 @@ export const DEFAULT_WORDING = Object.freeze(Array.isArray(DATA.wording) ? [...D
 
 const AGCOM = `${DATA.source}, read ${DATA.readOn}, ${DATA.url}`;
 
-export const DEFAULT_AI_WORDING = Object.freeze(Array.isArray(DATA.aiWording) ? [...DATA.aiWording] : []);
+const EN = Array.isArray(DATA.aiWording) ? DATA.aiWording : [];
+const IT = { madeBy: DATA.aiWordingItalian?.madeBy ?? [], by: DATA.aiWordingItalian?.by ?? [] };
+/** The English wordings, then every Italian form: one "made" word followed by one way of naming the model. */
+export const DEFAULT_AI_WORDING = Object.freeze([...EN, ...IT.madeBy.flatMap((made) => IT.by.map((by) => `${made} ${by}`))]);
+/** The same list, short enough to print in a finding. */
+export const AI_WORDING_SHOWN = `${EN.join(', ')}; in Italian one of ${IT.madeBy.join(', ')} followed by one of ${IT.by.join(', ')}`;
 
 /** Platforms whose page states a labelling duty for realistic AI content, with a sentence of that page. */
 export const AI_LABEL_RULES = Object.freeze({
