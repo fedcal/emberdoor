@@ -1018,7 +1018,6 @@
     "lsm_get_self_attr",
     "lsm_list_modules",
     "lsm_set_self_attr",
-    "mount",
     "mount_setattr",
     "move_mount",
     "open_tree",
@@ -1026,10 +1025,7 @@
     "quotactl",
     "quotactl_fd",
     "setdomainname",
-    "sethostname",
-    "syslog",
-    "umount",
-    "umount2"
+    "syslog"
    ],
    "action": "SCMP_ACT_ALLOW",
    "includes": {
@@ -1178,11 +1174,16 @@
     "chroot",
     "clone",
     "clone3",
+    "mount",
+    "pivot_root",
+    "sethostname",
     "setns",
+    "umount",
+    "umount2",
     "unshare"
    ],
    "action": "SCMP_ACT_ALLOW",
-   "comment": "What Chromium needs to make its own sandbox without any capability. Added to the Docker default profile."
+   "comment": "Added to the Docker default profile, with no capability: what Chromium needs for its own sandbox, and bwrap for the image loader of GTK."
   }
  ]
 }

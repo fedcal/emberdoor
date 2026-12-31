@@ -4,7 +4,8 @@
 #   desktop/scripts/linux/trial/run.sh <folder for what comes out> [26.04|24.04] [arm64|amd64]
 #
 # It works on what is committed. Only the output folder is mounted: no login, no home, no Docker socket.
-# The sandbox of the app stays on: seccomp.json is Docker's default profile plus the five calls Chromium needs for it.
+# The sandbox of the app stays on: seccomp.json is Docker's default profile plus the calls Chromium, and the image loader of GTK (bwrap), need.
+# systempaths=unconfined lets bwrap mount /proc. No capability is added.
 # Never --privileged, never --no-sandbox. It does not prove what a real desktop, or a person, would have to.
 # The people inside are uid 10001. Docker Desktop lets them write to the output folder; on a Linux computer give it to them.
 set -euo pipefail
@@ -25,7 +26,7 @@ name=emberdoor-trial-$release-$arch
 for target in clean build; do
   timeout 1500 docker build --quiet --platform "linux/$arch" --target "$target" --build-arg "BASE=$base" --tag "$name:$target" "$here" < /dev/null
 done
-options=(--platform "linux/$arch" --cpus 3 --memory 4g --init --shm-size 1g --security-opt "seccomp=$here/seccomp.json" --volume "$out:/out")
+options=(--platform "linux/$arch" --cpus 3 --memory 4g --init --shm-size 1g --security-opt "seccomp=$here/seccomp.json" --security-opt systempaths=unconfined --volume "$out:/out")
 git -C "$root" archive HEAD | timeout 3000 docker run --rm --interactive --name "$name-build" "${options[@]}" "$name:build" \
   bash -c 'mkdir w && tar -x -C w && exec bash w/desktop/scripts/linux/trial/build.sh'
 timeout 2400 docker run --rm --name "$name-clean" "${options[@]}" --volume "$here:/trial:ro" "$name:clean" bash /trial/inside.sh < /dev/null
