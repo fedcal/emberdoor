@@ -274,3 +274,52 @@ describe('emberdoor usage ingest: unreadable, mis-detected and empty sources', (
     assert.doesNotMatch(r.stdout, /Recorded 0/);
   });
 });
+
+describe('a session with subagents (M88)', () => {
+  const line = (id, out, extra = {}) => JSON.stringify({
+    type: 'assistant', sessionId: 's9', ...extra,
+    message: { id, model: 'claude-sonnet-5-5', usage: { input_tokens: 1, output_tokens: out } },
+  });
+  /** `s9.jsonl` with two subagent transcripts beside it; one repeats a reply of the main file. */
+  function session(dir) {
+    const main = path.join(dir, 's9.jsonl');
+    const subs = path.join(dir, 's9', 'subagents');
+    fs.mkdirSync(subs, { recursive: true });
+    fs.writeFileSync(main, `${line('m1', 10)}\n${line('m2', 20)}\n`);
+    fs.writeFileSync(path.join(subs, 'agent-a.jsonl'), `${line('a1', 100, { isSidechain: true, attributionAgent: 'emberdoor-dev:python-engineer', attributionPlugin: 'emberdoor-dev' })}\n${line('m2', 20)}\n`);
+    fs.writeFileSync(path.join(subs, 'agent-b.jsonl'), `${line('b1', 1000, { isSidechain: true })}\n`);
+    return main;
+  }
+  const outputs = (byAgent) => Object.fromEntries(Object.entries(byAgent).map(([k, t]) => [k, t.output]));
+  const WANT = { main: 30, 'emberdoor-dev:python-engineer': 100, subagent: 1000 };
+
+  test('byAgent adds up to the session total, and a second ingest adds nothing', () => {
+    const d = project();
+    const main = session(d);
+    ingestUsageFile(d, main);
+    const s = summarizeUsage(readEvents(d));
+    assert.deepEqual(outputs(s.byAgent), WANT);
+    assert.equal(s.bySession.s9.output, 1130);
+    assert.equal(Object.values(s.byAgent).reduce((n, t) => n + t.input, 0), s.bySession.s9.input);
+    assert.equal(ingestUsageFile(d, main).written, 0);
+  });
+
+  test('tokens prints a byAgent block', () => {
+    const d = project();
+    ingestUsageFile(d, session(d));
+    const { stdout } = cli(d, ['tokens']);
+    assert.match(stdout, /byAgent\n[\s\S]*agent emberdoor-dev:python-engineer\s+in 1 {2}out 100 /);
+  });
+
+  test('tokens --wave reports the wave, also for a session ingested before the wave was named', () => {
+    const d = project();
+    const main = session(d);
+    ingestUsageFile(d, main);
+    assert.equal(cli(d, ['tokens', '--wave', 'w1']).status, 2);
+    ingestUsageFile(d, path.join(d, 's9', 'subagents', 'agent-a.jsonl'), { wave: 'w1' });
+    const r = cli(d, ['tokens', '--wave', 'w1']);
+    assert.equal(r.status, 0, r.stderr);
+    assert.match(r.stdout, /total\s+in 1 {2}out 100 /, "the reply the main transcript holds is not the subagent's");
+    assert.equal(summarizeUsage(readEvents(d)).total.output, 1130, 'naming the wave counts nothing twice');
+  });
+});

@@ -71,6 +71,13 @@ emberdoor tokens
 Il formato è riconosciuto dal contenuto. `--wave` e `--workflow` etichettano le righe perché un
 budget le trovi. Ingerire due volte lo stesso contenuto non scrive nulla la seconda volta.
 
+Ingerendo `<sessione>.jsonl` si leggono anche i file `<sessione>/subagents/*.jsonl` che le stanno accanto.
+Ogni riga è attribuita all'agente che il trascritto nomina (`main` per la sessione stessa, `subagent` quando
+la riga di un subagente non ne nomina nessuno), quindi il blocco `byAgent` di `emberdoor tokens` somma al
+totale della sessione. `emberdoor tokens --wave <id>` stampa il totale e gli agenti delle righe ingerite con
+quell'etichetta `--wave`, ed esce con 2 quando non ce ne sono. Per misurare solo i subagenti di un'ondata,
+si ingeriscono i loro file di trascritto con la sua etichetta.
+
 **Conteggi, mai contenuto.** Ogni riga è un evento `usage` in `.emberdoor/metrics/events.jsonl`
 costruito da una lista di chiavi ammesse: `session`, `agent`, `skill`, `plugin`, `model`, `source`,
 `wave`, `workflow`, `input`, `output`, `cacheRead`, `cacheCreation` e `batch`. I campi nome devono

@@ -119,25 +119,31 @@ export function parseOtlpMetrics(text) {
 /**
  * Parse a session transcript: only `message.id`, `message.model`, `message.usage` counts and the
  * session id of assistant lines are read. One API reply can span several lines that repeat the
- * same usage, so the last line per message id wins. Subagent transcripts live in their own
- * files and carry no agent name here, so per-agent figures need the OTLP source.
+ * same usage, so the last line per message id wins. A subagent's lines name it in
+ * `attributionAgent` (observed like the usage shape, not documented); a sidechain line without it
+ * is `subagent` and every other line is `main`, so the agents of a session add up to the session.
+ * `seen` holds the message ids another file of the same session already counted.
  */
-export function parseTranscript(text) {
+export function parseTranscript(text, seen = new Set()) {
   const byMsg = new Map();
   for (const line of text.split('\n')) {
     const o = line.trim() && tryJson(line);
     const u = o?.type === 'assistant' ? o.message?.usage : null;
-    if (!u) continue;
+    if (!u || seen.has(o.message.id)) continue;
     byMsg.set(o.message.id ?? `${o.uuid}`, {
       session: o.sessionId, model: o.message.model, source: 'transcript',
+      agent: isName(o.attributionAgent) ? o.attributionAgent : o.isSidechain ? 'subagent' : 'main',
+      plugin: isName(o.attributionPlugin) ? o.attributionPlugin : undefined,
       input: u.input_tokens, output: u.output_tokens,
       cacheRead: u.cache_read_input_tokens, cacheCreation: u.cache_creation_input_tokens,
     });
   }
   const groups = new Map();
-  for (const m of byMsg.values()) {
-    const id = `${m.session}|${m.model}`;
-    const cur = groups.get(id) ?? { session: m.session, model: m.model, source: 'transcript' };
+  for (const [messageId, m] of byMsg) {
+    seen.add(messageId);
+    const { session, model, source, agent, plugin } = m;
+    const id = `${session}|${model}|${agent}|${plugin}`;
+    const cur = groups.get(id) ?? { session, model, source, agent, plugin };
     for (const k of COUNT_KEYS) if (Number.isFinite(m[k])) cur[k] = (cur[k] ?? 0) + m[k];
     groups.set(id, cur);
   }
@@ -176,16 +182,35 @@ export function ingestUsageFile(root, file, { wave, workflow } = {}) {
   const text = fs.readFileSync(file, 'utf8');
   const format = detectUsageFormat(text);
   if (format === 'unknown') return { format, written: 0, duplicate: false };
-  const batch = crypto.createHash('sha256').update(text).digest('hex').slice(0, 16);
-  const events = format === 'otel' ? parseOtlpMetrics(text) : parseTranscript(text);
-  if (readEvents(root).some((e) => e.kind === 'usage' && e.batch === batch)) {
-    return { format, written: 0, duplicate: true };
+  const recorded = readEvents(root).filter((e) => e.kind === 'usage');
+  // A batch counted before is skipped, unless this run is the first to say which wave it belongs to.
+  const known = (batch) => recorded.some((e) => e.batch === batch) && (!wave || recorded.some((e) => e.batch === batch && e.wave));
+  // A subagent transcript read on its own still must not count what its session already holds.
+  const seen = new Set();
+  const parent = path.basename(path.dirname(file)) === 'subagents' ? `${path.dirname(path.dirname(file))}.jsonl` : null;
+  if (parent && format === 'transcript' && fs.existsSync(parent)) parseTranscript(fs.readFileSync(parent, 'utf8'), seen);
+  let written = 0;
+  let duplicates = 0;
+  const sources = format === 'transcript' ? [text, ...subagentTranscripts(file)] : [text];
+  for (const source of sources) {
+    const batch = crypto.createHash('sha256').update(source).digest('hex').slice(0, 16);
+    const events = format === 'otel' ? parseOtlpMetrics(source) : parseTranscript(source, seen);
+    if (known(batch)) { duplicates += 1; continue; }
+    if (events.length) checkWritable(root, path.join(paths(root).metrics, 'events.jsonl')); // recordMetric never throws
+    for (const e of events) recordMetric(root, toUsageEvent({ ...e, batch, wave, workflow }));
+    written += events.length;
   }
-  if (events.length) checkWritable(root, path.join(paths(root).metrics, 'events.jsonl')); // recordMetric never throws
-  for (const e of events) {
-    recordMetric(root, toUsageEvent({ ...e, batch, wave, workflow }));
-  }
-  return { format, written: events.length, duplicate: false };
+  return { format, written, duplicate: written === 0 && duplicates > 0 };
+}
+
+/** The transcripts of a session's subagents: `<session>/subagents/*.jsonl` beside `<session>.jsonl`. */
+function subagentTranscripts(file) {
+  const dir = path.join(file.replace(/\.jsonl$/, ''), 'subagents');
+  if (dir === path.join(file, 'subagents') || !fs.existsSync(dir)) return [];
+  return fs.readdirSync(dir, { withFileTypes: true })
+    .filter((e) => e.isFile() && e.name.endsWith('.jsonl'))
+    .map((e) => e.name).sort()
+    .map((name) => fs.readFileSync(path.join(dir, name), 'utf8'));
 }
 
 /* ------------------------------------------------------------ accounting */
@@ -208,7 +233,10 @@ const hasCache = (rows) => rows.some((r) => r.cacheRead !== undefined || r.cache
 export function summarizeUsage(events) {
   const usage = events.filter((e) => e.kind === 'usage');
   const otelSessions = new Set(usage.filter((e) => e.source === 'otel').map((e) => e.session));
-  const rows = usage.filter((e) => e.source !== 'transcript' || !otelSessions.has(e.session));
+  // A batch ingested again to name its wave is counted once, through the rows that carry the name.
+  const labelled = new Set(usage.filter((e) => e.wave && e.batch).map((e) => e.batch));
+  const rows = usage.filter((e) => (e.source !== 'transcript' || !otelSessions.has(e.session))
+    && (e.wave || !labelled.has(e.batch)));
   const group = (key) => {
     const m = new Map();
     for (const r of rows) { const k = r[key]; if (k) m.set(k, [...(m.get(k) ?? []), r]); }
