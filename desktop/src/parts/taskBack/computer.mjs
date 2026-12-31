@@ -13,7 +13,7 @@ import { createMainBranchFile } from '../../computer/tasks/main-branch-file.mjs'
 import { CommandError } from '../../core/command-error.mjs';
 import { limited } from '../../core/limit.mjs';
 import { plain } from '../../core/plain.mjs';
-import { changeFor, commentWith, isHalf, lastArrived, leftAfter, NEEDS_REASON, pausedFrom, WAY_BACK, waysOf, whyNotReason, writesState } from '../../core/tasks/back.mjs';
+import { changeFor, commentWith, isHalf, lastArrived, leftAfter, mergesIn, NEEDS_REASON, pausedFrom, WAY_BACK, waysOf, whyNotReason, writesState } from '../../core/tasks/back.mjs';
 import { trackerOf } from '../../core/tasks/jira-task.mjs';
 import { TRACKER_NAME } from '../../core/tasks/rules.mjs';
 import { mapsOf } from '../../core/tasks/state-map.mjs';
@@ -40,8 +40,11 @@ async function situation(given, mainBranchFile, folder, id) {
   const { task } = facts;
   const step = stepOf(facts);
   const state = task.fields.state.read;
-  const line = lastArrived((await tasks.history.read(id)).entries, state);
-  const found = waysOf(facts, step);
+  // The open writes first: one that ends in between is then in the history.
+  const open = await tasks.writes.open();
+  const history = await tasks.history.read(id);
+  const line = lastArrived(history.entries, state);
+  const found = waysOf({ ...facts, merges: mergesIn(id, history, open) }, step);
   const maps = found.can.some(writesState) ? await mapsNow(given, mainBranchFile, folder, task) : null;
   const looked = found.can.map((way) => ({ way, ...(writesState(way) ? changeFor(way, { task, maps, from: pausedFrom(line, state), at: step.at }) : { state: 'ready' }) }));
   return {

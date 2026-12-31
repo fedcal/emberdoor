@@ -22,8 +22,30 @@ const NEEDED = Object.freeze(['mapped', 'approvals', 'delivery', 'analysis', 'ru
 const isAfterMerge = (step) => LINE.indexOf(step) >= LINE.indexOf('merged');
 /** What the delivery record says of a task that is not merged: the framework stops and cancels only before the merge. A release has only merged work. */
 const NOT_MERGED = Object.freeze(['planned', 'in_analysis', 'analysis_ready', 'assigned', 'in_development', 'in_verification', 'dev_queued', 'in_functional_test', 'mergeable', 'blocked', 'cancelled']);
-/** Whether the work is merged, by the record: true, false, or null when there is none or nobody read it. The card can be behind. */
-const isMergedBy = ({ delivery }) => (delivery ? !NOT_MERGED.includes(delivery.state) : null);
+/**
+ * What the app itself knows of the merges of a task, from its history and from the writes that are open: `{ last, isUnsure }`.
+ * `last` is when the last one that arrived did, or null. One whose end nobody knows, also after it was let go, and notes that
+ * cannot all be read, leave it unsure.
+ */
+export function mergesIn(id, { state, entries }, open) {
+  const told = entries.filter(({ what, write }) => what === 'write' && write.kind === 'merge').map(({ write }) => write);
+  const waiting = open.state === 'ok' && open.writes.some(({ task, kind }) => task === id && kind === 'merge');
+  const isRead = open.state === 'ok' && ['found', 'absent'].includes(state);
+  const last = told.filter(({ outcome }) => outcome === 'done').map(({ at }) => at).toSorted((one, other) => Date.parse(one) - Date.parse(other)).at(-1) ?? null;
+  return { last, isUnsure: !isRead || waiting || told.some(({ outcome }) => !['done', 'refused', 'cancelled'].includes(outcome)) };
+}
+
+/**
+ * Whether the work is merged: true, false, or null when nobody knows. The record and the card can be behind a merge that this
+ * app has sent. A record that went on after it can be of a release that was sent back: then the app says neither.
+ */
+function isMergedBy({ delivery, merges = { last: null, isUnsure: false } }) {
+  if (delivery && !NOT_MERGED.includes(delivery.state)) return true;
+  if (merges.last !== null) return delivery && Date.parse(delivery.since) > Date.parse(merges.last) ? null : true;
+  return delivery && !merges.isUnsure ? false : null;
+}
+/** Why nobody knows: there is no record, or there is one and the notes of the app do not agree with it. */
+const whyNotKnown = ({ delivery }) => (delivery ? 'merge-unclear' : 'merge-not-known');
 const nothing = (unsure) => ({ can: [], cannot: [], unsure });
 const not = (why, ...ways) => ways.map((way) => ({ way, why }));
 
@@ -37,9 +59,9 @@ export function hasStandingYes(facts) {
  * Cancelling cannot be taken back whole, and it hides code that is merged. So it takes a record that says that it is not, and a
  * pause does not: it goes back to where it was.
  */
-const cancelling = (facts) => (isMergedBy(facts) === false ? { can: ['cancel'], cannot: [] } : { can: [], cannot: not('merge-not-known', 'cancel') });
+const cancelling = (facts) => (isMergedBy(facts) === false ? { can: ['cancel'], cannot: [] } : { can: [], cannot: not(whyNotKnown(facts), 'cancel') });
 /** What only a merged task has. */
-const notYet = (facts) => not(isMergedBy(facts) === false ? 'not-merged' : 'merge-not-known', 'previous', 'revert');
+const notYet = (facts) => not(isMergedBy(facts) === false ? 'not-merged' : whyNotKnown(facts), 'previous', 'revert');
 
 function beforeMerge(facts) {
   const out = notYet(facts);
@@ -65,14 +87,14 @@ const afterMerge = (step) => ({ can: step === 'done' ? ['reopen', 'revert'] : ['
 
 /**
  * `{ can, cannot: [{ way, why }], unsure }` for the facts of a task and its step. `unsure` says why nobody knows: then nothing
- * is offered, because something of it could not be taken back.
+ * is offered, because something of it could not be taken back. `facts.merges` is what `mergesIn` gives.
  */
 export function waysOf(facts, step) {
   if (facts.unread.some((name) => NEEDED.includes(name))) return nothing('not-read');
   if (!isPlaced(step)) return nothing('not-known');
   if (facts.approvals?.some(({ written }) => written === false)) return nothing('withdrawal');
   // The step that is shown is the earlier one: a card that was left behind does not undo a merge.
-  if (isMergedBy(facts)) return { ...afterMerge(STATES[facts.delivery.state].step), unsure: null };
+  if (isMergedBy(facts)) return { ...afterMerge(facts.delivery ? STATES[facts.delivery.state].step : step.step), unsure: null };
   const found = isAfterMerge(step.step) || isAfterMerge(step.at) ? afterMerge(step.step) : step.step === 'stopped' ? stopped(facts) : step.step === 'cancelled' ? cancelled(facts) : beforeMerge(facts);
   return { ...found, unsure: null };
 }

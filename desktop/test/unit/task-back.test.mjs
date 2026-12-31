@@ -174,6 +174,7 @@ function app({ task = taskOf(), results = {}, prepared = {}, facts = {}, stepSta
           log.prepared.push(change);
           return { state: 'ready', preview: { id: change.kind, account: 'octocat', calls: [change.kind === 'state' ? { what: 'state', before: change.with.from, after: change.with.to } : { what: 'comment', before: null, after: change.with.text }] } };
         },
+        open: async () => ({ state: 'ok', writes: [] }),
         send: async (id) => { log.sent.push(id); return { calls: [], writeId: `w-${id}`, outcome: 'done', ...results[id] }; },
       },
       history: history ?? {
