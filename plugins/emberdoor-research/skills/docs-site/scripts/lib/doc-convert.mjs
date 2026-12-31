@@ -11,7 +11,10 @@ import { HTML_PRE, MARKUP_CONVERTERS, MARKUP_TABLES } from './doc-markup.mjs';
 export const TABLES = Object.freeze({ restructuredtext: RST_CONSTRUCTS, ...MARKUP_TABLES });
 
 /** Markdown headings written in the other style: `atx` (`#`) or `setext` (underlined, levels 1 and 2). */
-export function restyleHeadings(source, style) {
+export function restyleHeadings(marked, style) {
+  // A byte order mark is put back where it was: trimming a first line would drop it.
+  const bom = marked.startsWith('\uFEFF') ? '\uFEFF' : '';
+  const source = marked.slice(bom.length);
   const eol = source.includes('\r\n') ? '\r\n' : '\n';
   const lines = source.split(/\r?\n/);
   const views = readDocument(source);
@@ -35,7 +38,7 @@ export function restyleHeadings(source, style) {
     out.push(edit ? edit[0].replaceAll('\n', eol) : lines[i]);
     if (edit) i += edit[1];
   }
-  return out.join(eol);
+  return bom + out.join(eol);
 }
 
 /** Which style most headings of a text have, or null with none. */
