@@ -87,6 +87,19 @@ for (const format of ['graphml', 'dot', 'mermaid', 'svg']) {
   });
 }
 
+test('REQ-GRAPH-021: an export and the groups say what was not read or not followed, and which links are only possible', () => {
+  const root = project({ 'a.ts': '', 'a.js': '', 'm.ts': "import './a';\nimport(x);\n", 'c.vue': '' });
+  const marks = { graphml: /<!-- not followed anywhere in the tree: .*1 possible.* import\(s\) -->/, dot: /^\/\/ not followed .*1 possible/m, mermaid: /^%% not followed .*1 possible/m, svg: /<desc>[^<]*not followed [^<]*1 possible[^<]*c?.*\.vue/ };
+  for (const [format, mark] of Object.entries(marks)) {
+    const r = graph(root, 'export', '--format', format, '--live');
+    assert.match(r.text, mark, format);
+    assert.doesNotMatch(r.text, /possible.*m\.ts.*a\.ts/, 'no edge is drawn for it');
+  }
+  assert.match(graph(root, 'stats', '--groups', '--live').text, /note: not followed .*1 possible/);
+  const forged = graph(project({ 'a.js': '', '-->\u2029x.js': "import './a.js';\n" }), 'export', '--format', 'graphml', '--live');
+  assert.doesNotMatch(forged.text, /<!--[^>]*--[^>]/);
+});
+
 test('REQ-GRAPH-021: an unknown format is refused with the four there are, and a large graph is drawn by group', () => {
   const r = graph(project(SMALL), 'export', '--format', 'png', '--live');
   assert.equal(r.code, 1);

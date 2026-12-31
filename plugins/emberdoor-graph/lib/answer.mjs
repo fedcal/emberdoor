@@ -270,8 +270,8 @@ function stats(graph) {
 export function answer(graph, command, texts, { budget, depth = Infinity, dangling = [], places = () => [], search = () => '', maybe = [], gone = [], below = false, groups = false, onlyMap = false, format }) {
   const ask = { budget, depth, dangling, places, search, maybe, below };
   if (command === 'review-scope') return reviewScope(graph, texts, ask);
-  if (command === 'stats') return groups ? { code: 0, lines: withinBudget([], groupStats(graph), [], budget) } : stats(graph);
-  if (command === 'export') return exported(graph, format, groups);
+  if (command === 'stats') return groups ? { code: 0, lines: withinBudget([], groupStats(graph, caveats(graph)), [], budget) } : stats(graph);
+  if (command === 'export') return exported(graph, format, groups, caveats(graph));
   if (command === 'report') return onlyMap ? map(graph, caveats(graph), budget) : report(graph, { gone, counts: stats(graph).lines.slice(0, 3), notes: caveats(graph), budget });
   if (command === 'path') return chain(graph, texts[0], texts[1], ask);
   if (command === 'impact') return touched(graph, texts, ask);

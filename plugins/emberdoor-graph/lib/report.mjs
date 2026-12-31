@@ -9,12 +9,12 @@ const cmp = (a, b) => (a < b ? -1 : a > b ? 1 : 0);
 const LIMIT = 'note: groups follow declared packages and folders; a subsystem across folders is not one';
 const top = (rows, all = rows.length) => [...rows.slice(0, TOP), ...(all > TOP ? [`… ${all - TOP} more`] : [])];
 
-export function groupStats(graph) {
+export function groupStats(graph, notes = []) {
   const { count } = groupEdges(graph);
   return [...graph.groups.map((g) => {
     const n = count.get(g.id);
     return clean(`${folderOfGroup(g)}  ${g.name}  ${g.nodes.length} files, ${n.inside} edges inside, ${n.across} across, cohesion ${cohesion(n)}`);
-  }), LIMIT];
+  }), LIMIT, ...notes];
 }
 
 const CODE = 'note: only imports and the entry points of a package lead from one group to another here; documents that name a file do not';
