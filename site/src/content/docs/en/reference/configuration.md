@@ -203,6 +203,9 @@ unknown setting, and so is a declared key whose plugin is disabled.
 | `marketing.site` | `object` | `emberdoor-marketing` | `scripts/check-site.mjs` | `config.json: "marketing.site" must be an object, got null — declared by emberdoor-marketing` |
 | `marketing.siteHosts` | `array` | `emberdoor-marketing` | `scripts/check-paid-search.mjs` | `config.json: "marketing.siteHosts" must be an array, got null — declared by emberdoor-marketing` |
 | `marketing.allowedDestinations` | `array` | `emberdoor-marketing` | `scripts/check-paid-search.mjs` | `config.json: "marketing.allowedDestinations" must be an array, got null — declared by emberdoor-marketing` |
+| `office.notify` | `boolean` | `emberdoor-office` | `lib/cli.mjs` | `config.json: "office.notify" must be true or false, got null — declared by emberdoor-office` |
+| `office.notifyAfterSeconds` | `number` | `emberdoor-office` | `lib/cli.mjs` | `config.json: "office.notifyAfterSeconds" must be a number, got null — declared by emberdoor-office` |
+| `office.quietHours` | `string` | `emberdoor-office` | `lib/cli.mjs` | `config.json: "office.quietHours" must be a string, got null — declared by emberdoor-office` |
 | `people.maxPeople` | `number` | `emberdoor-people` | `registers/skill-holders.json` | `config.json: "people.maxPeople" must be a number, got null — declared by emberdoor-people` |
 | `people.hoursPerWeek` | `number` | `emberdoor-people` | `registers/skill-needs.json` | `config.json: "people.hoursPerWeek" must be a number, got null — declared by emberdoor-people` |
 | `people.accessInactiveDays` | `number` | `emberdoor-people` | `scripts/access-review.mjs` | `config.json: "people.accessInactiveDays" must be a number, got null — declared by emberdoor-people` |

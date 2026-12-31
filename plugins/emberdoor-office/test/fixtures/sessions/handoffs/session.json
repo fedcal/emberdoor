@@ -1,0 +1,171 @@
+{
+  "recorded": {
+    "with": "2.1.358 (Claude Code)",
+    "on": "darwin",
+    "model": "scripted, on 127.0.0.1"
+  },
+  "truth": {
+    "session": "22071d4b-a212-4e78-8524-beb2ff05a5fd",
+    "main": {
+      "calls": [
+        {
+          "id": "toolu_9ozhk2fydpp",
+          "tool": "Agent",
+          "from": "2026-12-31T18:50:12.064Z",
+          "to": "2026-12-31T18:50:15.478Z",
+          "failed": false,
+          "behind": false
+        },
+        {
+          "id": "toolu_nhcyz0893b",
+          "tool": "Agent",
+          "from": "2026-12-31T18:50:15.689Z",
+          "to": "2026-12-31T18:50:19.920Z",
+          "failed": false,
+          "behind": false
+        },
+        {
+          "id": "toolu_f2h97ex655h",
+          "tool": "Agent",
+          "from": "2026-12-31T18:50:20.167Z",
+          "to": "2026-12-31T18:50:23.462Z",
+          "failed": false,
+          "behind": false
+        }
+      ]
+    },
+    "agents": [
+      {
+        "id": "ad64a6c1d812dbc30",
+        "type": "emberdoor-dev:domain-modeler",
+        "call": "toolu_9ozhk2fydpp",
+        "began": "2026-12-31T18:50:12.082Z",
+        "ended": "2026-12-31T18:50:15.198Z",
+        "calls": [
+          {
+            "id": "toolu_8sflmbrt1a4",
+            "tool": "Bash",
+            "from": "2026-12-31T18:50:12.432Z",
+            "to": "2026-12-31T18:50:14.597Z",
+            "failed": false,
+            "behind": false
+          },
+          {
+            "id": "toolu_tldbwyrnvyp",
+            "tool": "Write",
+            "from": "2026-12-31T18:50:14.807Z",
+            "to": "2026-12-31T18:50:14.975Z",
+            "failed": false,
+            "behind": false
+          }
+        ]
+      },
+      {
+        "id": "a3370a98fdcff0fbb",
+        "type": "emberdoor-dev:spring-engineer",
+        "call": "toolu_nhcyz0893b",
+        "began": "2026-12-31T18:50:15.692Z",
+        "ended": "2026-12-31T18:50:19.756Z",
+        "calls": [
+          {
+            "id": "toolu_jf0t4m7248",
+            "tool": "Bash",
+            "from": "2026-12-31T18:50:16.010Z",
+            "to": "2026-12-31T18:50:19.171Z",
+            "failed": false,
+            "behind": false
+          },
+          {
+            "id": "toolu_7r7y3z7bvt3",
+            "tool": "Write",
+            "from": "2026-12-31T18:50:19.383Z",
+            "to": "2026-12-31T18:50:19.526Z",
+            "failed": false,
+            "behind": false
+          }
+        ]
+      },
+      {
+        "id": "a5a5c7a561f8be2b8",
+        "type": "emberdoor-quality:test-strategist",
+        "call": "toolu_f2h97ex655h",
+        "began": "2026-12-31T18:50:20.174Z",
+        "ended": "2026-12-31T18:50:23.227Z",
+        "calls": [
+          {
+            "id": "toolu_7z25eo1sjt2",
+            "tool": "Bash",
+            "from": "2026-12-31T18:50:20.512Z",
+            "to": "2026-12-31T18:50:22.660Z",
+            "failed": false,
+            "behind": false
+          },
+          {
+            "id": "toolu_i707q4g7yga",
+            "tool": "Write",
+            "from": "2026-12-31T18:50:22.876Z",
+            "to": "2026-12-31T18:50:23.017Z",
+            "failed": false,
+            "behind": false
+          }
+        ]
+      }
+    ],
+    "handoffs": [
+      {
+        "agent": "ad64a6c1d812dbc30",
+        "from": "domain-modeler",
+        "to": [
+          "spring-engineer"
+        ],
+        "status": "complete",
+        "at": "2026-12-31T18:50:14.807Z"
+      },
+      {
+        "agent": "a3370a98fdcff0fbb",
+        "from": "spring-engineer",
+        "to": [
+          "test-strategist"
+        ],
+        "status": "awaiting-reply",
+        "at": "2026-12-31T18:50:19.383Z"
+      },
+      {
+        "agent": "a5a5c7a561f8be2b8",
+        "from": "test-strategist",
+        "to": [
+          "spring-engineer"
+        ],
+        "status": "blocked",
+        "at": "2026-12-31T18:50:22.876Z"
+      }
+    ]
+  },
+  "files": [
+    {
+      "path": "config.json",
+      "text": "{ \"enforcement\": \"gate\" }\n",
+      "at": "2026-12-31T18:50:10.897Z"
+    },
+    {
+      "path": "metrics/events.jsonl",
+      "text": "{\"ts\":\"2026-12-31T18:50:14.967Z\",\"kind\":\"contract_valid\",\"schema\":\"handoff.v2\"}\n{\"ts\":\"2026-12-31T18:50:15.297Z\",\"kind\":\"subagent_return\",\"agent\":\"emberdoor-dev:domain-modeler\",\"tokens\":2}\n{\"ts\":\"2026-12-31T18:50:19.517Z\",\"kind\":\"contract_valid\",\"schema\":\"handoff.v2\"}\n{\"ts\":\"2026-12-31T18:50:19.804Z\",\"kind\":\"subagent_return\",\"agent\":\"emberdoor-dev:spring-engineer\",\"tokens\":2}\n{\"ts\":\"2026-12-31T18:50:23.005Z\",\"kind\":\"contract_valid\",\"schema\":\"handoff.v2\"}\n{\"ts\":\"2026-12-31T18:50:23.302Z\",\"kind\":\"subagent_return\",\"agent\":\"emberdoor-quality:test-strategist\",\"tokens\":2}\n{\"ts\":\"2026-12-31T18:50:23.807Z\",\"kind\":\"session_end\",\"reason\":\"other\",\"session\":\"22071d4b-a212-4e78-8524-beb2ff05a5fd\"}\n",
+      "at": "2026-12-31T18:50:23.809Z"
+    },
+    {
+      "path": "blackboard/w1/domain-modeler.json",
+      "text": "{\n  \"schema\": \"handoff.v2\",\n  \"producedBy\": \"domain-modeler\",\n  \"to\": [\n    \"spring-engineer\"\n  ],\n  \"wave\": \"w1\",\n  \"status\": \"complete\",\n  \"artifacts\": [\n    {\n      \"path\": \"docs/domain-modeler.md\"\n    }\n  ],\n  \"summary\": \"A sample.\"\n}",
+      "at": "2026-12-31T18:50:14.900Z"
+    },
+    {
+      "path": "blackboard/w1/spring-engineer.json",
+      "text": "{\n  \"schema\": \"handoff.v2\",\n  \"producedBy\": \"spring-engineer\",\n  \"to\": [\n    \"test-strategist\"\n  ],\n  \"wave\": \"w1\",\n  \"status\": \"awaiting-reply\",\n  \"artifacts\": [\n    {\n      \"path\": \"docs/spring-engineer.md\"\n    }\n  ],\n  \"summary\": \"A sample.\"\n}",
+      "at": "2026-12-31T18:50:19.475Z"
+    },
+    {
+      "path": "blackboard/w1/test-strategist.json",
+      "text": "{\n  \"schema\": \"handoff.v2\",\n  \"producedBy\": \"test-strategist\",\n  \"to\": [\n    \"spring-engineer\"\n  ],\n  \"wave\": \"w1\",\n  \"status\": \"blocked\",\n  \"artifacts\": [\n    {\n      \"path\": \"docs/test-strategist.md\"\n    }\n  ],\n  \"summary\": \"A sample.\"\n}",
+      "at": "2026-12-31T18:50:22.961Z"
+    }
+  ]
+}

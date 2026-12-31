@@ -805,15 +805,15 @@ Claude Code reads `agent` together with `context: fork`. Where the Forks column 
 
 | Skill | Invocation | Example |
 |---|---|---|
-| `office` | `/emberdoor-office:office [show \| check \| export <session>]` | `/emberdoor-office:office show` |
+| `office` | `/emberdoor-office:office [show \| open \| mockups \| check \| export <session>]` | `/emberdoor-office:office show` |
 
 | Skill | Use it when | Input → output |
 |---|---|---|
-| `office` | Use when someone asks who is working, whether an agent is stuck or waiting, or what a past session did. Not for judging the work of an agent, and not for commanding one. | local event record -> who is working, as text (0/1/2) |
+| `office` | Use when someone asks who is working, whether an agent is stuck or asked something, what a past session did, or to see mockups side by side. Not for judging the work of an agent, and not for commanding one. | local event record -> who is working, as text (0/1/2) |
 
 | Skill | Model | Effort | Invoked by | Tools | Declared agent | Forks |
 |---|---|---|---|---|---|---|
-| `office` | `haiku` | `low` | you or Claude | Allowed tools: `Bash(node ${CLAUDE_PLUGIN_ROOT}/scripts/office-record.mjs *)`; Disallowed tools: `mcp__*`, `Write`, `Edit`, `NotebookEdit` |  | no |
+| `office` | `haiku` | `low` | you or Claude | Allowed tools: `Bash(node ${CLAUDE_PLUGIN_ROOT}/scripts/office-record.mjs *)`, `Bash(node ${CLAUDE_PLUGIN_ROOT}/scripts/office.mjs *)`, `Bash(node ${CLAUDE_PLUGIN_ROOT}/scripts/companion.mjs *)`; Disallowed tools: `mcp__*`, `Write`, `Edit`, `NotebookEdit` |  | no |
 
 Claude Code reads `agent` together with `context: fork`. Where the Forks column says no, the skill only names the agent in its own text.
 

@@ -27,7 +27,7 @@ Questa pagina è generata da [`ROADMAP.md`](https://github.com/fedcal/emberdoor/
 
 ## Progresso
 
-449 caselle dei criteri di uscita su 1172 sono spuntate (38%).
+455 caselle dei criteri di uscita su 1172 sono spuntate (39%).
 
 Il conteggio segue la regola della roadmap: ogni riga che inizia, dopo spazi facoltativi, con `- [x]` o `- [ ]`, contata sotto il titolo `### 5.n` che la precede. Le caselle dei gate appartengono alla loro sezione, quindi la colonna delle milestone è più bassa di quella delle sezioni.
 
@@ -35,7 +35,7 @@ Il conteggio segue la regola della roadmap: ogni riga che inizia, dopo spazi fac
 | --- | --- | --- | --- | --- |
 | <span lang="en">5.0 Released</span> | 5 | 5 | 100% | — |
 | <span lang="en">5.3 Phase 1: Foundation</span> | 80 | 111 | 72% | 80 / 104 |
-| <span lang="en">5.4 Phase 2: Business departments</span> | 56 | 80 | 70% | 56 / 74 |
+| <span lang="en">5.4 Phase 2: Business departments</span> | 62 | 80 | 78% | 62 / 74 |
 | <span lang="en">5.5 Phase 3: Security and infrastructure</span> | 13 | 40 | 33% | 13 / 35 |
 | <span lang="en">5.6 Phase 4: Stacks and mobile</span> | 26 | 29 | 90% | 22 / 23 |
 | <span lang="en">5.7 Phase 5: Standards</span> | 1 | 61 | 2% | 1 / 53 |
@@ -57,7 +57,7 @@ Il conteggio segue la regola della roadmap: ogni riga che inizia, dopo spazi fac
 | <span lang="en">5.25 Revision 2p milestones: Emberdoor's own mark, and every detail of an interface (M179–M180)</span> | 5 | 14 | 36% | 5 / 14 |
 | <span lang="en">5.26 Revision 2p milestones: posts, images, video, games, office files, and where Emberdoor works (M181–M186)</span> | 34 | 47 | 72% | 34 / 47 |
 | <span lang="en">5.27 Revision 2q milestones: the application as a platform of tasks, and a TypeScript agent (M187–M194)</span> | 3 | 61 | 5% | 3 / 61 |
-| **Tutta la sezione 5** | **449** | **1172** | **38%** | **439 / 1115** |
+| **Tutta la sezione 5** | **455** | **1172** | **39%** | **445 / 1115** |
 
 ## In lavorazione adesso
 
@@ -148,11 +148,11 @@ L'insieme P0, indicato nei titoli delle milestone: M92–M95, M100.
 
 ### <span lang="en">5.4 Phase 2: Business departments</span>
 
-17 milestone; 56 caselle su 74 spuntate.
+17 milestone; 62 caselle su 74 spuntate.
 
 | Id | Milestone | Stato | Ordine | Obiettivo | Dipende da | GitHub |
 | --- | --- | --- | --- | --- | --- | --- |
-| <a id="m66"></a>**M66** | <span lang="en">Agent office</span> | in corso, 2 di 15 | lavoro in corso | <span lang="en">`0.4.2`</span> | [M04](#m04), [M06](#m06), [M07](#m07) | [Ricerca issue](https://github.com/fedcal/emberdoor/issues?q=in%3Atitle+%22M66+%C2%B7%22) · [Sezione](https://github.com/fedcal/emberdoor/blob/main/ROADMAP.md#m66--agent-office--target-042) |
+| <a id="m66"></a>**M66** | <span lang="en">Agent office</span> | in corso, 8 di 15 | lavoro in corso | <span lang="en">`0.4.2`</span> | [M04](#m04), [M06](#m06), [M07](#m07) | [Ricerca issue](https://github.com/fedcal/emberdoor/issues?q=in%3Atitle+%22M66+%C2%B7%22) · [Sezione](https://github.com/fedcal/emberdoor/blob/main/ROADMAP.md#m66--agent-office--target-042) |
 | <a id="m18"></a>**M18** | <span lang="en">Accounting core</span> | completata | lavoro in corso | <span lang="en">`0.4.0`</span> | [M11](#m11), [M12](#m12) | [Ricerca issue](https://github.com/fedcal/emberdoor/issues?q=in%3Atitle+%22M18+%C2%B7%22) · [Sezione](https://github.com/fedcal/emberdoor/blob/main/ROADMAP.md#m18--accounting-core--target-040) |
 | <a id="m19"></a>**M19** | <span lang="en">Accounting EU</span> | completata | lavoro in corso | <span lang="en">`0.4.0`</span> | [M18](#m18) | [Ricerca issue](https://github.com/fedcal/emberdoor/issues?q=in%3Atitle+%22M19+%C2%B7%22) · [Sezione](https://github.com/fedcal/emberdoor/blob/main/ROADMAP.md#m19--accounting-eu--target-040) |
 | <a id="m20"></a>**M20** | <span lang="en">Accounting Italy</span> | completata | lavoro in corso | <span lang="en">`0.4.0`</span> | [M19](#m19) | [Ricerca issue](https://github.com/fedcal/emberdoor/issues?q=in%3Atitle+%22M20+%C2%B7%22) · [Sezione](https://github.com/fedcal/emberdoor/blob/main/ROADMAP.md#m20--accounting-italy--target-040) |

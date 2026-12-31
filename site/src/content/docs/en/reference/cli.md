@@ -3,7 +3,7 @@ title: CLI
 description: Every emberdoor subcommand, its flags and arguments, and the exact shape of what it prints.
 sidebar:
   order: 1
-last_reviewed: "2026-12-08"
+last_reviewed: "2026-12-31"
 ---
 
 The CLI is a Node.js script shipped as `plugins/emberdoor-core/bin/emberdoor.mjs`. It has zero runtime
@@ -76,6 +76,8 @@ emberdoor — Emberdoor for Claude Code
                                 cited diagnosis of one session (review.v1 with --json), local only: no transcript
                                 text unless --excerpts, where some credentials may still print;
                                 --out needs "diagnose": { "export": true } (exit 0 produced, 2 could-not-measure)
+  emberdoor statusline            one line for the statusLine of Claude Code; 'profile --statusline' adds it to a project
+  emberdoor notify                tell me when an agent asked me and went quiet (needs emberdoor-office); --check looks at the notifier
   emberdoor delivery check        what is configured and missing on the way to production, from .emberdoor/delivery.json
                                 (plugin emberdoor-delivery, incubating; exit 0 complete, 1 something to fix, 2 could-not-measure)
                                 [--online] asks your forge with your read-only token [--json]
@@ -129,6 +131,7 @@ emberdoor — Emberdoor for Claude Code
   emberdoor validate <id> <file>  validate a JSON artifact against a contract
   emberdoor profile [name]        list or apply a project profile
                                 [--scale solo|sme|enterprise] sets the scale axis (profiles/scales.json)
+                                [--statusline] alone: shows, then adds the Emberdoor status line to this project's settings
   emberdoor uninstall [--apply]   remove the files install.mjs recorded (dry run unless --apply; --apply only once every gate is off)
   emberdoor repair [--apply]      restore deleted recorded files; modified ones are reported as drift
   emberdoor migrate [--apply]     bring deny and ask rules and local install entries written under a former name
@@ -797,6 +800,22 @@ the settings entries.
 
 ---
 
+A last part has nothing to do with the project: when the agent office ([`emberdoor-office`](/en/plugins/office/)) has
+left its record in Claude Code's folder for plugin data, `uninstall` lists those files, and `--apply` removes them. They
+hold the sessions of every project. This happens even without an install record, and the exit code is then still 2.
+
+## `emberdoor statusline` and `emberdoor notify`
+
+`statusline` reads the session Claude Code gives a status line and prints one line of at most 120 characters: the
+enforcement level, how many agents asked you with no news since (with `emberdoor-office` enabled), how full the context
+is, how many token budgets were passed and whether that was measured or estimated, the last gate that stopped or asked
+something in this session, and the lessons to look at. A part that does not fit is left out whole. It exits 0 always,
+and writes the share of the context in the project's metrics when it changes. `statusline --help` prints the setting;
+[`emberdoor profile --statusline`](#emberdoor-profile-name) adds it.
+
+`notify` belongs to [`emberdoor-office`](/en/plugins/office/) and exits 2 when that plugin is not enabled. It runs until
+you stop it. `notify --check` says which notifier this system has: 0 one was found, 1 the bell is used instead.
+
 ## `emberdoor migrate`
 
 Brings what a project keeps under an earlier name of the plugin, or under the path of a checkout that
@@ -869,6 +888,10 @@ An unknown name prints `No profile "<name>".` and exits `1`. If `.claude/setting
 `.claude/settings.local.json` or `config.json` is not a JSON object, the command names the file, writes
 nothing and exits `1`. If it cannot tell under which name the marketplace is registered on this
 computer, it writes nothing and exits `2`.
+
+`--statusline`, alone, adds the Emberdoor status line to `.claude/settings.json`: it prints the change, then writes that
+key and no other. If you already have a status line, in the settings of the project, of your account or of your
+organization, it writes nothing, says where that line is and exits `1`.
 
 `--scale <id>` (or `--scale=<id>`) also writes `scale` into `.emberdoor/config.json` and enables the
 plugins that scale lists in `profiles/scales.json` (`sme` and `enterprise` add `emberdoor-business`).

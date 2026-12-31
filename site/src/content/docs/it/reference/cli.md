@@ -3,7 +3,7 @@ title: CLI
 description: Ogni sottocomando di emberdoor, con i suoi flag e argomenti reali e la forma esatta di ciò che stampa.
 sidebar:
   order: 1
-last_reviewed: "2026-12-08"
+last_reviewed: "2026-12-31"
 ---
 
 `emberdoor` è uno script Node.js distribuito in `plugins/emberdoor-core/bin/emberdoor.mjs`. Claude Code aggiunge la directory `bin/` di un plugin al PATH, ma non crea alias e non toglie l'estensione: sul PATH c'è `emberdoor.mjs`, mai `emberdoor`. L'invocazione che funziona sempre è quella esplicita:
@@ -67,6 +67,8 @@ emberdoor — Emberdoor for Claude Code
                                 cited diagnosis of one session (review.v1 with --json), local only: no transcript
                                 text unless --excerpts, where some credentials may still print;
                                 --out needs "diagnose": { "export": true } (exit 0 produced, 2 could-not-measure)
+  emberdoor statusline            one line for the statusLine of Claude Code; 'profile --statusline' adds it to a project
+  emberdoor notify                tell me when an agent asked me and went quiet (needs emberdoor-office); --check looks at the notifier
   emberdoor delivery check        what is configured and missing on the way to production, from .emberdoor/delivery.json
                                 (plugin emberdoor-delivery, incubating; exit 0 complete, 1 something to fix, 2 could-not-measure)
                                 [--online] asks your forge with your read-only token [--json]
@@ -120,6 +122,7 @@ emberdoor — Emberdoor for Claude Code
   emberdoor validate <id> <file>  validate a JSON artifact against a contract
   emberdoor profile [name]        list or apply a project profile
                                 [--scale solo|sme|enterprise] sets the scale axis (profiles/scales.json)
+                                [--statusline] alone: shows, then adds the Emberdoor status line to this project's settings
   emberdoor uninstall [--apply]   remove the files install.mjs recorded (dry run unless --apply; --apply only once every gate is off)
   emberdoor repair [--apply]      restore deleted recorded files; modified ones are reported as drift
   emberdoor migrate [--apply]     bring deny and ask rules and local install entries written under a former name
@@ -805,6 +808,24 @@ Un'installazione in modalità marketplace non copia file, quindi il suo registro
 
 ---
 
+Un'ultima parte non riguarda il progetto: quando l'ufficio degli agenti ([`emberdoor-office`](/it/plugins/office/)) ha
+lasciato il suo registro nella cartella dati dei plugin di Claude Code, `uninstall` elenca quei file e `--apply` li
+rimuove. Contengono le sessioni di tutti i progetti. Succede anche senza un registro di installazione, e in quel caso il
+codice di uscita resta 2.
+
+## `emberdoor statusline` ed `emberdoor notify`
+
+`statusline` legge la sessione che Claude Code passa a una barra di stato e stampa una riga di 120 caratteri al massimo: il
+livello di applicazione dei gate, quanti agenti ti hanno chiesto qualcosa senza dare altre notizie (con
+`emberdoor-office` abilitato), quanto è pieno il contesto, quanti budget di token sono stati superati e se il dato è
+misurato o stimato, l'ultimo gate che in questa sessione ha fermato o chiesto qualcosa, e le lezioni da guardare. Una
+parte che non ci sta viene tolta per intero. Esce sempre con 0 e scrive nelle metriche del progetto quanto è pieno il
+contesto, quando cambia. `statusline --help` stampa l'impostazione;
+[`emberdoor profile --statusline`](#emberdoor-profile-nome) la aggiunge.
+
+`notify` appartiene a [`emberdoor-office`](/it/plugins/office/) ed esce con 2 quando quel plugin non è abilitato. Gira
+finché non lo fermi. `notify --check` dice quale sistema di notifica c'è: 0 ne ha trovato uno, 1 usa il segnale acustico.
+
 ## `emberdoor migrate`
 
 Porta al nome attuale ciò che un progetto conserva sotto un nome precedente del plugin, o sotto il
@@ -877,6 +898,10 @@ Un nome sconosciuto stampa `No profile "<nome>".` ed esce con `1`. Se `.claude/s
 `.claude/settings.local.json` o `config.json` non è un oggetto JSON, il comando indica il file, non
 scrive nulla ed esce con `1`. Se non può stabilire con quale nome è registrato il marketplace su questo
 computer, non scrive nulla ed esce con `2`.
+
+`--statusline`, da solo, aggiunge la riga di stato di Emberdoor a `.claude/settings.json`: stampa la modifica, poi scrive
+quella chiave e nessun'altra. Se hai già una riga di stato, nelle impostazioni del progetto, del tuo account o della tua
+organizzazione, non scrive nulla, dice dove si trova ed esce con `1`.
 
 `--scale <id>` (oppure `--scale=<id>`) scrive anche `scale` in `.emberdoor/config.json` e abilita i
 plugin che quella scala elenca in `profiles/scales.json` (`sme` ed `enterprise` aggiungono

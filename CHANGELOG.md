@@ -9,6 +9,11 @@ lockstep: one release number, one tag `vX.Y.Z`.
 
 ### Added
 
+- **The agent office (M66).** `emberdoor-office` opens as a page on this computer, with gates, tokens, memory, replay and
+  what is installed, and `/office-pane` draws the session beside the chat. It only reads, and proves nothing about the
+  work. Mockups of a design record are shown side by side. `emberdoor notify` says when an agent asked you and went
+  quiet, or a session ends over a token budget; `emberdoor statusline` prints one line for Claude Code, added by
+  `emberdoor profile --statusline`. No real desktop notification was seen.
 - **`emberdoor-procurement`, a new incubating plugin (M29, M121).** It keeps one list of suppliers with owner, data,
   agreement, renewal and notice, and compares offers by criteria and weights fixed before anybody reads them. It never
   chooses a supplier, orders, pays, signs or writes to one.

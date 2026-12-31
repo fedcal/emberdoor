@@ -165,7 +165,7 @@ Misura due cose e confronta ciascuna con un tetto:
 
 | Cifra | Tetto | Misurata il 2026-12-31 | Esito |
 |---|---:|---:|---|
-| **Fissa**: nomi e descrizioni di ogni agente e skill, più il testo di avvio, una volta per sessione | 5.000 | circa 35.700 con tutti i 35 plugin; circa 1.370 con il solo `emberdoor-core` | **oltre di circa 30.700** con tutto abilitato; entro il tetto con il solo kernel |
+| **Fissa**: nomi e descrizioni di ogni agente e skill, più il testo di avvio, una volta per sessione | 5.000 | circa 35.800 con tutti i 35 plugin; circa 1.370 con il solo `emberdoor-core` | **oltre di circa 30.800** con tutto abilitato; entro il tetto con il solo kernel |
 | **Richiamo**: ciò che si aggiunge a un prompt a cui nessun fatto registrato risponde | 150 | circa 131, media di 20 prompt fissi sui 45 fatti di questo repository (534 con il punteggio di 0.3.7) | entro il tetto |
 
 Il codice di uscita è `0` entro entrambi i tetti, `1` oltre uno dei due, `2` quando una cifra non si è potuta misurare. Di
@@ -212,8 +212,8 @@ lì il superamento è un avviso, non un errore.
 | `emberdoor-games` | 179 | 141 |
 | `emberdoor-standards` | 171 | 138 |
 | `emberdoor-delivery` | 176 | 137 |
-| `emberdoor-office` | 146 | 117 |
-| **Tutti i 35 plugin** | **41.578** | **35.734** |
+| `emberdoor-office` | 183 | 152 |
+| **Tutti i 35 plugin** | **41.615** | **35.769** |
 
 *Metodo.* 2026-12-31, Emberdoor 0.3.10 più le modifiche non ancora rilasciate, Claude Code 2.1.358 su macOS. La prima colonna è la riga `Always-on` di
 `claude --plugin-dir plugins/<nome> plugin details <nome>`; la seconda conta nomi, `description` e `when_to_use` a quattro
