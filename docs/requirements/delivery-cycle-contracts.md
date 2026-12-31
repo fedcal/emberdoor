@@ -1,7 +1,8 @@
 # Contract proposals for the delivery cycle (2026-12-24)
 
-Text only. **No schema file for any of these is on `main`, and none is published** until the first release of the cycle, after the
-closing trial and once [ADR-0009](../adr/0009-record-and-check-delivery-on-the-users-platforms.md) is accepted. Each slice
+Text only. **No schema file for any of these is on `main`, and none is published** until the first release of the cycle.
+Since D-next (2026-12-31) that release may come before the closing trial, as experimental, while
+[ADR-0009](../adr/0009-record-and-check-delivery-on-the-users-platforms.md) is still proposed. Each slice
 writes its own on the branch of the cycle (`release/delivery`, `ROADMAP.md` §5.21), where it can still change: a new file in
 `plugins/emberdoor-core/schemas/` (fact-0015), JSON Schema 2020-12, `additionalProperties: false`. No published
 schema is edited (fact-0003).

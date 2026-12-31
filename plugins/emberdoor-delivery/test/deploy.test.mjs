@@ -115,6 +115,21 @@ describe('going back, where the delivery file says so', () => {
   });
 });
 
+describe('only a clean pass of the verification keeps the new version', () => {
+  const ends = { 'exit 1': 'exit 1', 'exit 2': 'exit 2', 'exit 3': 'exit 3', 'another code': 'exit 77', 'a limit of time': 'exec sleep 30', 'a kill': 'kill -9 $$', 'no such command': null };
+  for (const [name, does] of Object.entries(ends)) {
+    test(`${name}: the old digests come back, and the run is a failed one`, async () => {
+      const r = await deploy((e) => ({ ...back(e), commands: { ...e.commands, verify: does ? ['sh', '-c', does] : ['no-such-program-here'] } }));
+      assert.deepEqual(['settled', 'verify', 'back-web', 'back-api', 'returned'].map((id) => outcome(r, id)), ['good', 'bad', 'good', 'good', 'good'], JSON.stringify(r.steps));
+      assert.deepEqual([target.seen(WORK, 'web'), r.ok], [[OLD.web, OLD.web], false]);
+    });
+  }
+  test('and a clean pass keeps it', async () => {
+    const r = await deploy(back);
+    assert.deepEqual([outcome(r, 'verify'), outcome(r, 'back-web'), r.ok], ['good', 'skipped', true]);
+  });
+});
+
 test('nothing is deployed when the promotion is refused, or when nobody can say what runs there', async () => {
   c.p.state.tasks['ORD-142'].tests.find((t) => t.kind === 'unit').status = 'fail';
   assert.equal(outcome(await deploy(), 'decide'), 'bad');

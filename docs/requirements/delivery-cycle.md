@@ -507,6 +507,7 @@ Kind: functional · Priority: must · Milestone: M156 · Source: failure path "f
 
 The user's pipeline does the rollback; Emberdoor generates the step, gives it the previous digests and checks the result.
 - **Given** a deploy or verify command that fails, **when** the release is reversible, **then** the pipeline deploys the previous digests, they are observed, the release is `rolled-back`, and its digests are refused until a person clears them with a reason.
+- **Given** a `verify` command that ends in any way but a clean pass (another exit code, a limit of time, a kill, no answer, a run cancelled during it), **when** the new digests were observed, **then** the way back starts all the same. When nobody can observe what runs there, nothing is deployed and the environment is halted (REQ-DELIV-046).
 - **Given** a failure in development, **when** it ends, **then** the task returns to `in-development` with the reason.
 - **Given** two components with one deployed and one failed, **when** the rollback runs, **then** both return to their earlier digests in reverse order.
 
@@ -515,6 +516,7 @@ Kind: functional · Priority: must · Milestone: M156 · Source: failure path "f
 
 - **Given** a rollback that fails or whose digest cannot be observed, **when** it ends, **then** the run fails, the release is `rollback-failed`, the environment is `halted`, and every promotion to it is refused. The run's title and summary give the digests observed and the runbook's path, so the chat app that shows the run shows them.
 - **Given** a halted environment, **when** a person starts the pipeline's `resume` job on the platform with a reason (it runs `emberdoor delivery observe <environment>` and the environment's `verify`), **then** the digests are observed first, and promotions are examined again only if they are wholly the ones of before or wholly the ones that were being deployed.
+- **Given** a failed run that the platform dates later than the clock here, **when** a promotion is examined, **then** the environment is halted all the same, and the difference is said.
 - **Given** a failed run that only the record still has, **when** a promotion is examined, **then** the environment is still halted and the check exits 2 with the name of the run (ADR-0009, R6).
 
 ### REQ-DELIV-047 · A release that cannot go back is said to be so
@@ -527,6 +529,7 @@ Kind: functional · Priority: must · Milestone: M156 · Source: ADR-0009
 
 - **Given** a fault in production, **when** `emberdoor delivery hotfix <item>` runs, **then** the branch starts from the source commit of the digests running in production, not from the main branch.
 - **Given** a hotfix, **when** it is promoted, **then** receipt, CI tests, acceptance and production approval are still needed; only development and its wait are skipped, and the record says so.
+- **Given** a branch named `hotfix/...`, **when** it does not start from the running release, or holds a commit of the default branch or of another branch that was not released, **then** development is not skipped: the promotion is refused and the commits are named.
 - **Given** a hotfix in production whose change is not in the main branch, **when** the next normal release is examined, **then** it is refused.
 
 ### REQ-DELIV-049 · The outcome of a deployment is unknown

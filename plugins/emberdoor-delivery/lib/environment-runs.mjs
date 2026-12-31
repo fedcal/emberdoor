@@ -30,6 +30,7 @@ import { lastOf, problemIn, sameDigests } from './facts.mjs';
 import { componentsOf } from './deploy-job.mjs';
 
 const DAY = 86_400_000;
+const MINUTE = 60_000;
 const check = (id, status, reason = null, ref = null) => ({ id, status, reason, ref });
 
 /** Why the last deployment leaves the environment in a state that nobody can go on from, or null. */
@@ -116,13 +117,21 @@ export function wayBack(input) {
   return { possible: true, rehearsal: run ? { at: run.at, ref: run.ref } : null, checks: [found] };
 }
 
+/** How far the platform's clock is ahead of the one that asks, in words, or an empty text. */
+function clockNote(runs, at) {
+  const ahead = Math.max(0, ...runs.map((r) => Date.parse(r.at) - Date.parse(at)));
+  return ahead > 0 ? `the platform shows a run that is ${ahead < MINUTE ? `${Math.ceil(ahead / 1000)} second(s)` : `${Math.ceil(ahead / MINUTE)} minute(s)`} later than the clock of this computer: set the clock` : '';
+}
+
+/** Asked for now, every run counts, whatever the clock here says: a clock that is behind must not hide a halt. Asked for the past, only what was there. */
 function haltCheck({ to, environments, at, copies = [], past = false }) {
   const read = environments.get(to.id);
   if (!read?.runs) return check('not-halted', 'could-not-measure', read?.reason ?? `nobody read what happened in ${to.id}`);
-  const before = (list) => list.filter((r) => r.at <= at);
+  const before = (list) => (past ? list.filter((r) => r.at <= at) : list);
+  const note = past ? '' : clockNote([...read.runs, ...copiesOf(copies, to.id)], at);
   const halt = haltOf(before(read.runs), before(copiesOf(copies, to.id)), { past });
-  if (halt?.onlyCopied) return check('not-halted', 'could-not-measure', `the record says that ${to.id} was halted: ${halt.reason}. The platform no longer gives that run, so nobody can say. A person looks at it and starts \`resume\` on the platform`, halt.ref);
-  return halt ? check('not-halted', 'fail', `${to.id} is halted: ${halt.reason}. A person looks at it and starts \`resume\` on the platform`, halt.ref) : check('not-halted', 'pass');
+  if (halt?.onlyCopied) return check('not-halted', 'could-not-measure', `the record says that ${to.id} was halted: ${halt.reason}. The platform no longer gives that run, so nobody can say. A person looks at it and starts \`resume\` on the platform${note && `. Also, ${note}`}`, halt.ref);
+  return halt ? check('not-halted', 'fail', `${to.id} is halted: ${halt.reason}. A person looks at it and starts \`resume\` on the platform${note && `. Also, ${note}`}`, halt.ref) : check('not-halted', 'pass', note || null);
 }
 export const environmentChecks = (input) => (input.to ? [haltCheck(input), ...wayBack(input).checks] : []);
 

@@ -72,8 +72,11 @@ const FETCH = [
 function conditionOf(when) {
   if (when === 'always') return '${{ !cancelled() }}';
   if (!when || when === 'good') return null;
-  const after = `!cancelled() && steps.${when.after}.outcome == 'success'`;
-  return when.bad ? `\${{ ${after} && (${when.bad.map((id) => `steps.${id}.outputs.exit == '1'`).join(' || ')}) }}` : `\${{ ${after} }}`;
+  if (!when.found) return `\${{ !cancelled() && steps.${when.after}.outcome == 'success' }}`;
+  // `always()`: a run that is cancelled while the new version is being verified takes it back as well. The outcome is asked, and
+  // not the exit code, because a step that was stopped writes no output.
+  const unproven = when.unproven ? ` || (steps.${when.found}.outcome == 'success' && steps.${when.unproven}.outcome != 'success')` : '';
+  return `\${{ always() && steps.${when.after}.outcome == 'success' && (steps.${when.found}.outputs.exit == '1'${unproven}) }}`;
 }
 /** Run it, keep its exit code for the conditions of later steps, and end with it. */
 const kept = (command) => `code=0\n${command} || code=$?\necho "exit=$code" >> "$GITHUB_OUTPUT"\nexit "$code"`;

@@ -13,7 +13,8 @@ function wanted(when, done) {
   const good = (id) => done.find((s) => s.id === id)?.outcome === 'good';
   if (when === 'good') return done.every((s) => s.outcome !== 'bad' || s.mayFail);
   if (!good(when.after)) return false;
-  return !when.bad || when.bad.some((id) => { const s = done.find((x) => x.id === id); return s?.outcome === 'bad' && s.exit === 1; });
+  if (!when.found) return true;
+  return done.find((s) => s.id === when.found)?.exit === 1 || Boolean(when.unproven && good(when.found) && !good(when.unproven));
 }
 
 export async function runJob(job, { root, emberdoor, env, limitMs = null }) {
@@ -33,7 +34,7 @@ export async function runJob(job, { root, emberdoor, env, limitMs = null }) {
     }
     const [program, ...args] = step.command;
     const r = spawnSync(program, args, { cwd: root, env: { ...env, ...more }, timeout: limitMs ?? step.minutes * 60_000, killSignal: 'SIGKILL', stdio: 'ignore' });
-    return r.status ?? 124;
+    return r.status ?? (r.signal && !r.error ? 137 : 124);
   }
   for (const step of job.steps) {
     const exit = wanted(step.when, done) ? await run(step) : null;

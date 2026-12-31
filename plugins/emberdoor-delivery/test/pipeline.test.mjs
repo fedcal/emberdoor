@@ -224,3 +224,28 @@ test('no job waits for a run of the record that names nothing: a red test of som
     assert.ok(['--branch', '--release'].includes(deciding[0].emberdoor[1]), `${j.id}: ${JSON.stringify(deciding[0].emberdoor)}`);
   }
 });
+
+describe('the way back in the printed pipeline', () => {
+  const job = Object.values(jobs).find((j) => j.steps.some((s) => s.id === 'verify') && j.steps.some((s) => s.id?.startsWith('back-')));
+  /** The platform's expression, answered for one state of the steps. */
+  const holds = (id, steps, { cancelled = false } = {}) => {
+    const text = job.steps.find((s) => s.id === id).if.replace(/^\$\{\{|\}\}$/g, '').replace(/steps\.([a-z0-9-]+)/g, "steps['$1']");
+    return new Function('steps', 'always', 'cancelled', `return ${text}`)(steps, () => true, () => cancelled);
+  };
+  const state = (verify, settled = ['success', '0']) => ({ decide: { outcome: 'success', outputs: { exit: '0' } }, settled: { outcome: settled[0], outputs: { exit: settled[1] } }, verify: { outcome: verify[0], outputs: { exit: verify[1] } } });
+  const back = job.steps.filter((s) => s.id?.startsWith('back-') || s.id === 'returned').map((s) => s.id);
+  test('it starts at every end of the verification that is not a clean pass, also when the step wrote no exit code or the run was cancelled', () => {
+    assert.ok(back.length > 1);
+    for (const id of back) {
+      for (const end of [['failure', '1'], ['failure', '2'], ['failure', '3'], ['failure', '143'], ['failure', undefined], ['cancelled', undefined], ['skipped', undefined]]) assert.equal(holds(id, state(end), { cancelled: end[0] === 'cancelled' }), true, `${id} ${end}`);
+      assert.equal(holds(id, state(['success', '0'])), false, id);
+    }
+  });
+  test('it starts when other digests are there, and never when nobody could see what runs', () => {
+    for (const id of back) {
+      assert.equal(holds(id, state(['skipped', undefined], ['failure', '1'])), true);
+      assert.equal(holds(id, state(['skipped', undefined], ['failure', '2'])), false);
+      assert.equal(holds(id, state(['skipped', undefined], ['skipped', undefined])), false);
+    }
+  });
+});

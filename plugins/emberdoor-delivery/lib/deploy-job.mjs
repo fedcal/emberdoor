@@ -7,7 +7,9 @@
  *        | { id, when, command: [argument], component, artifactFrom, minutes, mayFail }   a command of the project
  *   when = 'good'                 everything before it went well (the default of every platform)
  *        | { after: id }          the step `id` went well, whatever happened since
- *        | { bad: [id], after }   as `after`, and one of these steps did not go well with exit 1
+ *        | { after, found, unproven }   as `after`, and either the step `found` ended with exit 1, or it went well and the step
+ *                                `unproven` did not end with exit 0: any other code, a limit of time, a kill, no answer.
+ *                                It holds also when the run is cancelled during that step
  *
  * The order is the design (REQ-DELIV-045, -046, -049):
  *   before    what runs there now. When nobody can say, nothing is deployed
@@ -17,7 +19,8 @@
  *   settled   what runs there is looked at. Only this says whether it was deployed
  *   verify    the project's own test of the environment
  *   back      where the delivery file says so: the digests of before, in the opposite order, when the new ones are not
- *             there or do not pass. Never when nobody could look: then a person has to
+ *             there, or are there and are not proven good. A verification that gives no answer is no pass: only a
+ *             clean one keeps them. Never when nobody could see what runs there: then a person has to
  *   returned  what runs there is looked at again
  * No step deploys twice, and none deploys before the environment was looked at.
  */
@@ -34,9 +37,9 @@ const deployStep = (environment, id, component, artifactFrom, when) => ({
 /** Back to the digests of before, the last component first. */
 function wayBack(environment, components) {
   if (environment.rollback?.strategy !== 'previous-digest') return [];
-  const bad = environment.commands.verify ? ['settled', 'verify'] : ['settled'];
-  const steps = [...components].reverse().map((c) => deployStep(environment, `back-${c.id}`, c, FILES.before, { after: 'decide', bad }));
-  return [...steps, { id: 'returned', when: { after: 'decide', bad }, emberdoor: ['observe', environment.id, '--expect', FILES.before, '--json'], into: FILES.returned }];
+  const when = { after: 'decide', found: 'settled', unproven: environment.commands.verify ? 'verify' : null };
+  const steps = [...components].reverse().map((c) => deployStep(environment, `back-${c.id}`, c, FILES.before, when));
+  return [...steps, { id: 'returned', when, emberdoor: ['observe', environment.id, '--expect', FILES.before, '--json'], into: FILES.returned }];
 }
 
 /**

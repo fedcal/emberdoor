@@ -302,6 +302,12 @@ L'esecuzione successiva aggiunge un passo che indica il fatto in ritardo, e rica
 **Quando una distribuzione ha rotto un ambiente.** Lì non si distribuisce più nulla finché una persona non ha guardato e avvia `resume` sulla tua piattaforma. Conta solo se c'è una versione sola, intera: quella di prima, o quella che si stava distribuendo.
 Se la tua piattaforma ha eliminato l'esecuzione fallita, il registro la ricorda ancora: il codice di uscita è 2 e serve un nuovo `resume`.
 
+**Quando la nuova versione non dà prova di funzionare.** Dove il file della consegna dice `previous-digest`, solo un esito pulito del comando `verify` conserva la nuova versione. Ogni altra fine riporta la versione di prima: un codice di uscita diverso da 0, un limite di tempo, un comando interrotto, o un'esecuzione che qualcuno annulla durante la verifica.
+C'è un'eccezione: quando nessuno può dire che cosa gira lì, non si distribuisce più nulla e una persona deve guardare.
+
+**Un hotfix salta lo sviluppo e nient'altro.** Deve partire dalla versione che gira in produzione e contenere solo la propria correzione. Un commit del branch predefinito, o il lavoro di un altro branch, che non è stato rilasciato viene indicato e rifiutato. Il registro dice che lo sviluppo è stato saltato.
+Emberdoor non può vedere il lavoro che qualcuno ha copiato a mano nel branch dell'hotfix: tocca a chi revisiona la modifica.
+
 **La tua piattaforma può chiedere due volte l'approvazione della produzione.** Nella pipeline che `emberdoor delivery pipeline` mostra, la distribuzione e il secondo controllo dopo i test usano entrambi i segreti della produzione, quindi la piattaforma può fermare ciascuno dei due in attesa di una persona. È sicuro: il secondo non distribuisce nulla. Guarda solo se c'è ancora la stessa versione.
 
 **Da dove si può distribuire.** La pipeline distribuisce in produzione da un rilascio pubblicato. Su GitHub la regola dell'ambiente deve nominare i tag dei tuoi rilasci, e il branch predefinito per `resume`. Una regola con soli branch ferma ogni rilascio.

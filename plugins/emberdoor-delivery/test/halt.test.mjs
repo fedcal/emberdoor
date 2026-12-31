@@ -69,3 +69,15 @@ test('a platform that does not answer is not a forged record', async () => {
   const r = await c.reconcile({ release: 'r-7' });
   assert.deepEqual([r.exitCode, r.subjects[0].outcome], [2, 'could-not-measure'], r.subjects[0].reason);
 });
+
+test('a failed run that is later than the clock of this computer halts all the same, and the difference is said', async () => {
+  c.upTo(145);
+  const now = Date.parse(at(600));
+  const reasonAt = async (n, more) => { production(run(n, more)); const r = await c.promote(); return [r.exitCode, r.promotion.checks.find((x) => x.id === 'not-halted')]; };
+  assert.equal(new Date(now).toISOString().slice(0, 16), at(600).slice(0, 16));
+  const [exit, check] = await reasonAt(602);
+  assert.deepEqual([exit, check.status], [1, 'fail']);
+  assert.match(check.reason, /halted.*2 minute\(s\) later than the clock of this computer/);
+  const [, good] = await reasonAt(602, { ended: 'good', after: NEW });
+  assert.deepEqual([good.status, /set the clock/.test(good.reason)], ['pass', true]);
+});

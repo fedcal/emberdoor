@@ -137,6 +137,24 @@ describe('a hotfix on its way to production', () => {
     c.p.state.tasks[FIX].candidates = [];
     assert.equal(checkOf(await promote(), `receipt:${FIX}`).status, 'fail');
   });
+  test('a branch cut from the default branch brings unreleased work: refused, and the commit is named', async () => {
+    const newer = git(c.root, ['rev-parse', 'main']);
+    release8({ start: newer });
+    const r = await promote();
+    const said = checkOf(r, 'development');
+    assert.deepEqual([r.exitCode, said.status], [1, 'fail']);
+    assert.ok(said.reason.includes(newer.slice(0, 12)), said.reason);
+  });
+  test('work of another branch that was merged into it, and never into the default branch, is refused and named too', async () => {
+    git(c.root, ['checkout', '-q', '-b', 'feature/other', c.main]);
+    const other = commitIn(c.root, 'other-item.txt', 'never tested\n');
+    git(c.root, ['checkout', '-q', '-b', 'joined', c.main]);
+    git(c.root, ['merge', '-q', '--no-ff', '-m', 'bring it along', other]);
+    release8({ start: git(c.root, ['rev-parse', 'HEAD']) });
+    const said = checkOf(await promote(), 'development');
+    assert.equal(said.status, 'fail');
+    assert.ok(said.reason.includes(other.slice(0, 12)), said.reason);
+  });
   test('a name alone skips nothing: another branch, another start or a commit of the default branch goes through development', async () => {
     const start = git(c.root, ['rev-parse', `${c.main}~1`]);
     for (const other of [{ branch: `feature/${FIX}` }, { start }]) {
