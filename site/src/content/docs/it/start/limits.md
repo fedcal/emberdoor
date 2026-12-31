@@ -314,6 +314,11 @@ la tua lettura.
 - Trova un file che cita una politica solo dal testo `policy: <file>@<versione>`. Un prezzo copiato in una pagina non viene trovato.
 - A un agente si chiedono i segnali, ma nulla lo obbliga a inviarne uno. Lo smistamento è stato provato su ondate inventate, non in un'esecuzione con un modello.
 
+## Che cosa il grafo del progetto non vede
+
+- Il [grafo del progetto](/it/plugins/graph/#limiti) (`emberdoor-graph`, in incubazione) legge gli import con delle espressioni: una relazione può essere sbagliata in entrambi i sensi, e non esistono relazioni di simboli o chiamate.
+- Il suo elenco di ciò che una modifica tocca dice dove guardare, non prova che il resto funzioni ancora. Ogni suo limite nomina il test che lo mostra.
+
 ## Che cosa un reparto non fa mai
 
 Ogni pagina di reparto dice che cosa non fa mai. Queste sono le righe dei reparti che hanno tutti i

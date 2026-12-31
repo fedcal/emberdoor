@@ -297,6 +297,11 @@ what its pages say. That is for the tests, the reviews and your own reading.
 - It finds a file that cites a policy only by the text `policy: <file>@<version>`. A price copied into a page is not found.
 - An agent is asked for signals, and nothing makes it send one. The routing was tested on invented waves, not in a run with a model.
 
+## What the project graph does not see
+
+- The [project graph](/en/plugins/graph/#limits) (`emberdoor-graph`, incubating) reads imports with patterns: an edge can be wrong in both directions, and there is no symbol or call edge.
+- Its list of what a change touches is a place to look, not proof that nothing else breaks. Each of its limits names the test that shows it.
+
 ## What a department never does
 
 Each department page states what it never does. These are the lines of the departments whose role

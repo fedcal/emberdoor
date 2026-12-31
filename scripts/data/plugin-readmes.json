@@ -841,5 +841,44 @@
       "keys": [],
       "note": "The plugin reads `.emberdoor/delivery.json` (contract `tenant.v1`)."
     }
+  },
+  "emberdoor-graph": {
+    "summary": "emberdoor-graph is an incubating plugin that answers what depends on a file and what a change touches, with the line each edge was read from.",
+    "forWho": [
+      "You are about to move, change or delete a file and need the files that depend on it.",
+      "A branch is ready for review and you want the list of files it reaches.",
+      "An agent reads many files to find out what depends on one."
+    ],
+    "notFor": [
+      "Symbols, calls or inheritance: no such edge exists.",
+      "Import analysis of languages other than JavaScript, TypeScript, Python and Java.",
+      "Proof that nothing else breaks: an impact list is a place to look."
+    ],
+    "example": {
+      "skill": "emberdoor-graph:query-project-graph",
+      "text": "Before changing `src/orders.ts`, ask what the change touches. The skill reads the tree, prints each file it reaches with the line that says why, and counts the imports it could not follow."
+    },
+    "limits": [
+      "Edges come from a scanner and patterns, not from a syntax tree: they can be wrong in both directions.",
+      "A computed import, an alias you have not mapped or a name two folders hold is counted, not followed.",
+      "Java classes of one package use each other without an import, and that use is not seen.",
+      "Name matching has no notion of meaning.",
+      "An impact list is a place to look, not proof that nothing else breaks.",
+      "Outside a git repository no ignore rules apply."
+    ],
+    "config": {
+      "keys": [
+        "graph.include",
+        "graph.exclude",
+        "graph.aliases",
+        "graph.artifact",
+        "graph.maxFileBytes",
+        "graph.maxFiles",
+        "graph.deadlineSeconds",
+        "graph.queryBudget",
+        "graph.queryDepth"
+      ],
+      "note": "Without them: every file git does not ignore, up to 1000000 bytes a file, 20000 files and 60 seconds."
+    }
   }
 }
