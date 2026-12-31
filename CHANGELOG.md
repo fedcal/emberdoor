@@ -83,6 +83,9 @@ lockstep: one release number, one tag `vX.Y.Z`.
 
 ### Fixed
 
+- **`emberdoor doctor` and `emberdoor profile` read the settings of the folder that `CLAUDE_CONFIG_DIR` names (#444).** They
+  looked for what is installed there, but read what is switched on from `~/.claude`, so a plugin that Claude Code did not
+  load got no warning.
 - **`emberdoor usage ingest` counts each reply of a transcript once** (#423). A file ingested again after it grew, or
   was rewritten or compacted, added its earlier replies a second time. **Token totals recorded before this release may
   be too high.** To count again from the start, run `emberdoor usage ingest --rebuild <file>...` with every

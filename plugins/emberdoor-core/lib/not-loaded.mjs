@@ -11,16 +11,17 @@ import os from 'node:os';
 import path from 'node:path';
 import { pluginsHome } from './marketplace.mjs';
 import { isOwnPluginKey, ownPlugin } from './names.mjs';
+import { userSettingsFile } from './renamed-rules.mjs';
 
 const isObj = (v) => Boolean(v) && typeof v === 'object' && !Array.isArray(v);
 const parsed = (file) => JSON.parse(fs.readFileSync(file, 'utf8').replace(/^\uFEFF/, ''));
 const shortName = (key) => ownPlugin(key.split('@')[0]);
 
 /** Our keys of `enabledPlugins` that are on, user then project then local; the later file wins. */
-function enabledKeys(root, home) {
+function enabledKeys(root, home, env) {
   const state = new Map();
   for (const file of [
-    path.join(home, '.claude', 'settings.json'),
+    userSettingsFile(env, home),
     path.join(root, '.claude', 'settings.json'),
     path.join(root, '.claude', 'settings.local.json'),
   ]) {
@@ -36,7 +37,7 @@ function enabledKeys(root, home) {
 
 /** `{ status: 'ok', keys }`, or `{ status: 'cnm', reason }` when the record cannot be read. */
 export function notInstalled({ root, home = os.homedir(), env = process.env }) {
-  const enabled = enabledKeys(root, home);
+  const enabled = enabledKeys(root, home, env);
   if (!enabled.length) return { status: 'ok', keys: [] };
   const file = path.join(pluginsHome(env, home), 'installed_plugins.json');
   let record = {};
