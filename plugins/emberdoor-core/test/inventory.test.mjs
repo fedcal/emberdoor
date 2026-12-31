@@ -92,7 +92,9 @@ describe('REQ-ADOPT-001: every file is accounted for once', () => {
     assert.match(r.err, /could-not-measure: a\.md/);
     assert.equal(entry(stored(root), 'b.md').state, 'scanned');
     const s = run(root, 'status');
-    assert.equal(s.code, 2, 'an incomplete inventory is never fresh');
+    assert.equal(s.code, 1, 'the file can be read now, so the inventory is out of date');
+    assert.match(s.err, /could-not-measure/);
+    assert.doesNotMatch(s.out, /fresh/);
   });
 
   for (const state of STATE_DIRS) {

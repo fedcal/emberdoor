@@ -7,7 +7,8 @@
  *
  * Exit codes. build: 0 everything was read, 2 something was not (named; the rest is written and marked
  * not complete) or nothing could be established. status: 0 no file git can compare changed (the others
- * are named), 1 a file changed (named), 2 no usable inventory, or no git to compare with. show: 0, or 2 when the inventory is not complete (it is printed) or not usable. A
+ * are named), 1 a file changed (named), also when something else was not read, 2 nothing changed and something was
+ * not read, no usable inventory, or no git to compare with. show: 0, or 2 when the inventory is not complete (it is printed) or not usable. A
  * usage error is 2.
  *
  * No message here quotes a file: an error of this program is a name and a reason it wrote itself.
@@ -30,7 +31,7 @@ const COMMAND = `${PROGRAM} inventory`;
 const VIEWS = ['modules', 'interfaces', 'env', 'reading', 'files', 'ignored'];
 export const USAGE = `usage: ${COMMAND} build [--budget <tokens>] | status [--all] | show [${VIEWS.join('|')}] [--json] | read [status | next [--count <n>] | done <path>...] | history [--json]
 build: 0 everything was read, 2 something could not be read whole (named) or nothing could be established
-status: 0 fresh for what git can compare, 1 a file changed, 2 no git, no usable inventory, or one that is not complete
+status: 0 fresh for what git can compare, 1 a file changed or came or went, also when something else was not read, 2 no change found, and no git, no usable inventory, or one that is not complete
 show: 0 printed, 2 not complete or none usable
 read: 0 the pass is complete, 1 files are still to be read, 2 no usable inventory or no reading list
 history: 0 measured, 2 not measured (no git, a shallow clone, or turned off)`;
@@ -165,9 +166,10 @@ function status(root, args, { out, errOut }) {
   if (!inv.complete || d.failures.length || d.differs) {
     const why = d.differs ?? 'something could not be read whole';
     errOut([...failureLines(d.failures.length ? d.failures : inv.failures), `could-not-measure: the inventory cannot be trusted as complete, because ${why}; run ${COMMAND} build`].join('\n'));
-    return 2;
+    // Under other rules, or with git on one side only, a difference is not a change of the file.
+    return rows.length && !d.differs ? 1 : 2;
   }
-  if (d.noGit) { errOut('could-not-measure: freshness is not measured, because there is no git repository to compare with; only paths that came and went are named'); return 2; }
+  if (d.noGit) { errOut('could-not-measure: freshness is not measured, because there is no git repository to compare with; only paths that came and went are named'); return rows.length ? 1 : 2; }
   if (rows.length) { out(`The inventory is out of date: ${plural(rows.length, 'file')} differ. Run ${COMMAND} build.`); return 1; }
   const compared = inv.entries.length - d.uncompared.length;
   out(d.uncompared.length === 0 ? `The inventory is fresh: ${plural(compared, 'file')} unchanged.` : [

@@ -119,14 +119,14 @@ emberdoor inventory status
 | Exit | Meaning |
 |---|---|
 | 0 | No file that git can compare has changed since the build |
-| 1 | A file was changed, added or removed, and is named |
-| 2 | There is no git repository, or no usable inventory, or it is not complete |
+| 1 | A file was changed, added or removed, and is named. What could not be read is named too |
+| 2 | No change was found, and there is no git repository, or no usable inventory, or it is not complete |
 
 The comparison uses git. A file with no id, because it is not committed as it is or because it cannot be on the
 reading list, is not compared in full: a change inside it can go unseen. With exit 0, `status` gives their number
 and names the first 20; `emberdoor inventory status --all` names them all. An `.env` is one of them, ignored or not.
 
-With no git, freshness is not measured. `status` names the paths that came and went, and exits 2.
+With no git, freshness is not measured. `status` names the paths that came and went and exits 1, or exits 2 when there are none.
 
 A submodule is compared by the commit git has recorded for it, once that is part of the last commit of this
 repository. One that moved to another commit, and is not staged, is not seen as changed. A change inside

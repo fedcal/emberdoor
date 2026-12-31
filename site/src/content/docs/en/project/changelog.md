@@ -59,6 +59,9 @@ cannot lag the file. All plugins and the marketplace move in lockstep: one relea
 
 ### Fixed
 
+- **`emberdoor inventory status` ends with 1 when it found a change, also when something else could not be read** (#439).
+  It ended with 2, as if nothing were known. Exit 2 now means that no change was found and something was not read. A script
+  that reads the code may need a change.
 - **`emberdoor usage ingest` counts each reply of a transcript once** (#423). A file ingested again after it grew, or
   was rewritten or compacted, added its earlier replies a second time. **Token totals recorded before this release may
   be too high.** To count again from the start, run `emberdoor usage ingest --rebuild <file>...` with every

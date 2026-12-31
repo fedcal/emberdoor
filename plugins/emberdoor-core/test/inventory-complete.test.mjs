@@ -227,9 +227,21 @@ describe('REQ-ADOPT-006: fresh is said only of what was compared', () => {
     fs.rmSync(path.join(root, 'b.js'));
     fs.writeFileSync(path.join(root, 'c.js'), '1;\n');
     const s = run(root, 'status');
-    assert.equal(s.code, 2);
+    assert.equal(s.code, 1, 'what came and went is a finding, also with no git');
+    assert.match(s.err, /could-not-measure: freshness is not measured/);
     assert.match(s.out, /added +c\.js/);
     assert.match(s.out, /removed +b\.js/);
+  });
+
+  test('a file that changed is a finding also when another could not be read: exit 1, and both are said', () => {
+    const root = project({ '.emberdoor/config.json': { inventory: { maxFileBytes: 40 } }, 'a.js': '1;\n', 'big.txt': 'x'.repeat(400) });
+    assert.equal(run(root, 'build').code, 2);
+    assert.equal(run(root, 'status').code, 2, 'nothing changed, and one file was not read');
+    fs.writeFileSync(path.join(root, 'a.js'), '2;\n');
+    const s = run(root, 'status');
+    assert.equal(s.code, 1, s.all);
+    assert.match(s.out, /changed +a\.js/);
+    assert.match(s.err, /could-not-measure: big\.txt/);
   });
 
   test('a project that became a repository since is not called fresh', () => {

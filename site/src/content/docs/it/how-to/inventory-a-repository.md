@@ -126,15 +126,16 @@ emberdoor inventory status
 | Uscita | Significato |
 |---|---|
 | 0 | Nessun file che git può confrontare è cambiato dalla creazione |
-| 1 | Un file è stato modificato, aggiunto o rimosso, ed è indicato per nome |
-| 2 | Non c'è un repository git, o un inventario utilizzabile, oppure l'inventario non è completo |
+| 1 | Un file è stato modificato, aggiunto o rimosso, ed è indicato per nome. È indicato anche ciò che non si è potuto leggere |
+| 2 | Non risulta alcuna modifica, e manca un repository git o un inventario utilizzabile, oppure l'inventario non è completo |
 
 Il confronto usa git. Un file senza identificativo, perché non è nel commit così com'è o perché non può stare
 nell'elenco di lettura, non è confrontato per intero: una modifica al suo interno può non essere vista. Con uscita 0,
 `status` ne dà il numero e indica i primi 20; `emberdoor inventory status --all` li indica tutti. Un `.env` è uno di
 loro, ignorato o no.
 
-Senza git non si misura se l'inventario è aggiornato. `status` indica i percorsi comparsi e spariti ed esce con 2.
+Senza git non si misura se l'inventario è aggiornato. `status` indica i percorsi comparsi e spariti ed esce con 1,
+o con 2 se non ce ne sono.
 
 Un sottomodulo è confrontato con il commit che git ha registrato, quando questo fa parte dell'ultimo commit del
 repository. Se si è spostato su un altro commit, non ancora nell'area di staging, non risulta cambiato. Una

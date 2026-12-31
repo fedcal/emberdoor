@@ -1263,7 +1263,7 @@ function help() {
                                 of environment variables; --budget <tokens> makes a reading list of files git
                                 tracks (exit 0 everything was read, 2 something could not be read whole)
   emberdoor inventory status [--all]  is the inventory still true (exit 0 no file git can compare changed, 1 a file
-                                changed, 2 no git, none usable or not complete)
+                                changed, 2 no change found, and no git, none usable or not complete)
   emberdoor inventory show [modules|interfaces|env|reading|files|ignored]   what was found [--json]
   emberdoor inventory read [status|next|done <path>]   continue a reading pass over the reading list
   emberdoor inventory history [--json]   what the git history says, with no author, message or diff

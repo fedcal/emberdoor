@@ -51,9 +51,20 @@ test('status prints four versions with their source, and exits 0, 1 or 2', () =>
   assert.equal(same.code, 0, same.said);
   for (const name of ['pinned', 'installed', 'last checked', 'newest']) assert.match(same.said, new RegExp(`${name} +3\\.2\\.0  \\(`));
   assert.equal(call(make(), 'status').code, 1);
-  assert.equal(call(make({ platforms: [platform({ installed: { file: 'no.txt' } })] }), 'status').code, 2);
+  assert.equal(call(make({ checked: '3.2.0', platforms: [platform({ installed: { file: 'no.txt' } })] }), 'status').code, 2);
   assert.equal(call(make({ platforms: [] }), 'status').code, 2);
-  assert.equal(call(make({ platforms: [platform({ installed: { program: 'sh' } })] }), 'status').code, 2);
+  assert.equal(call(make({ checked: '3.2.0', platforms: [platform({ installed: { program: 'sh' } })] }), 'status').code, 2);
+});
+
+test('versions that differ are a finding also when another was not read: exit 1, and both are said', () => {
+  const unread = platform({ installed: { file: 'no.txt' } });
+  const one = call(make({ platforms: [unread] }), 'status');
+  assert.equal(one.code, 1, one.said);
+  assert.match(one.said, /they differ, and a version was not read/);
+  // One platform differs, the other has nothing that differs and one version missing.
+  const agrees = platform({ id: 'other', checked: { file: 'package.json', after: '"webkit":' }, installed: { file: 'no.txt' } });
+  for (const platforms of [[platform(), agrees], [agrees, platform()]]) assert.equal(call(make({ platforms }), 'status').code, 1);
+  assert.equal(call(make({ platforms: [agrees] }), 'status').code, 2);
 });
 
 test('delta records every entry once, word for word, with its line', () => {
