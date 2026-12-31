@@ -554,7 +554,7 @@ function memory([sub = 'index', ...args]) {
     process.exitCode = r.code;
     return;
   }
-  console.error('Usage: emberdoor memory [index|search <query>|prune|candidates|review|settle|export|import|recap|recall|note]');
+  console.error('Usage: emberdoor memory [index|search <query>|prune|candidates|review|settle|export|import|recap|recall|note|notes]');
   process.exitCode = 1;
 }
 
@@ -1165,6 +1165,7 @@ function help() {
   emberdoor memory recall <words> search facts, notes, recaps and artifacts, and the project's session transcripts once
                                 you switched that on for yourself (--on | --off) [--after|--before <day>] [--limit n] | --read <session>:<line> | --forget
   emberdoor memory note <text>    keep a private note that only recall finds
+  emberdoor memory notes          print the latest private notes, whole [--days n] [--limit n]
   emberdoor memory prune          list expired, superseded and malformed facts, and the
                                 facts that fall outside the index token budget
   emberdoor tokens                report what this project's memory costs per session, each figure

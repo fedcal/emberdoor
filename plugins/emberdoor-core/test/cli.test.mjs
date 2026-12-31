@@ -636,7 +636,7 @@ describe('emberdoor memory argument handling', () => {
     runCli(dir, ['init']);
     const r = runCli(dir, ['memory', 'forget']);
     assert.equal(r.status, 1);
-    assert.match(r.stderr, /Usage: emberdoor memory \[index\|search <query>\|prune\|candidates\|review\|settle\|export\|import\|recap\|recall\|note\]/);
+    assert.match(r.stderr, /Usage: emberdoor memory \[index\|search <query>\|prune\|candidates\|review\|settle\|export\|import\|recap\|recall\|note\|notes\]/);
   });
 
   test('`memory search` with no query is rejected as an unknown subcommand rather than matching everything', () => {
