@@ -56,7 +56,7 @@ This plugin ships no agents.
 <!-- gen:skills:start -->
 | Invocation | What it does | Input → output |
 |---|---|---|
-| `/emberdoor-office:office [show \| check \| export <session>]` | Show which agents are working in Claude Code sessions on this computer, on which tool, for how long, and which one waits for a permission, read from the local record of emberdoor-office. Also checks that the record holds no text, and exports one session for a bug report. | local event record -> who is working, as text (0/1/2) |
+| `/emberdoor-office:office [show \| open \| mockups \| check \| export <session>]` | Show which agents are working in Claude Code sessions on this computer, on which tool, for how long, and which one asked for a permission, read from the local record of emberdoor-office. Also opens the same office as a page on this computer, shows the mockups of a design record to choose from, checks that the record holds no text, and exports one session for a bug report. | local event record -> who is working, as text (0/1/2) |
 <!-- gen:skills:end -->
 
 ## Hooks
