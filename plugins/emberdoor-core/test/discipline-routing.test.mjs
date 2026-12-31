@@ -16,7 +16,7 @@ const RUN = path.join(REPO, 'evals', 'discipline-routing', 'run.mjs');
 const made = [];
 after(() => { for (const r of made) fs.rmSync(r, { recursive: true, force: true }); });
 function project(config = {}, enabled = true) {
-  const root = makeRoot({ config });
+  const root = makeRoot({ config: { disciplines: { routing: 'on' }, ...config } });
   made.push(root);
   fs.mkdirSync(path.join(root, '.claude'), { recursive: true });
   fs.writeFileSync(path.join(root, '.claude', 'settings.json'), JSON.stringify({ enabledPlugins: { [`${PLUGIN}@emberdoor`]: enabled } }));
@@ -35,6 +35,7 @@ describe('the committed set', () => {
     assert.equal(a.status, 0, a.stderr);
     assert.match(a.stdout, /^held: 46 requests, precision \d+\/\d+ \([\d.]+%\), recall \d+\/31 \([\d.]+%\)$/m);
     assert.equal(a.stdout, b.stdout);
+    assert.match(a.stdout, /^review: 65 requests, precision \d+\/\d+ /m, 'the sentences of the review, which are the ones that count against it');
   });
   test('every route names a skill that ships, and no line is longer than the cap', () => {
     for (const r of loadRoutes()) {
@@ -53,7 +54,7 @@ describe('the hook', () => {
     assert.equal(text, 'Emberdoor hint: something does not behave as it should, so `emberdoor-workflow:debug-root-cause` may fit this request. Ignore this if it does not.');
   });
   test('silent: routing off, plugin off, a subagent, no Emberdoor folder, an ordinary request', () => {
-    assert.equal(said(project({ disciplines: { routing: 'off' } }), BUG), '');
+    for (const disciplines of [{}, { routing: 'off' }]) assert.equal(said(project({ disciplines }), BUG), '', 'off unless a project turns it on');
     assert.equal(said(project({}, false), BUG), '');
     assert.equal(said(project(), BUG, { agent_id: 'a1' }), '');
     assert.equal(said(project(), 'Rename the variable tmp to total in cart.js'), '');
@@ -69,7 +70,14 @@ describe('what is read', () => {
     assert.equal(routeOf('/review my branch before the merge'), null);
     assert.equal(routeOf(`${'word '.repeat(READ)} the build is broken`), null);
     assert.equal(routeOf('La pagina dà errore').skill, 'debug-root-cause');
+    assert.equal(routeOf('La pagina da\u0300 errore').skill, 'debug-root-cause', 'the accent written as a letter of its own');
     assert.equal(routingHint(BUG, { routing: 'on', enabled: null }), '', 'not known to be enabled');
+  });
+  test('what a route leaves out is left out: a title that only sounds like a request', () => {
+    const lost = loadRoutes().map((r) => ({ ...r, not: [] }));
+    for (const p of ['Say that the project is over: this feature is complete', 'Write an error handler that logs each exception', 'Aggiungi un gestore degli errori: genera errore 500 quando manca il file']) {
+      assert.notEqual(routeOf(p)?.skill, routeOf(p, lost)?.skill, p);
+    }
   });
   test('a hostile prompt takes no time', () => {
     const at = performance.now();

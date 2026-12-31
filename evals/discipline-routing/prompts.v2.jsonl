@@ -1,0 +1,65 @@
+{"id":"v001","part":"review","lang":"en","expected":"none","prompt":"Da quando lavori qui?"}
+{"id":"v002","part":"review","lang":"en","expected":"none","prompt":"Traduci \"the build is broken\" in italiano"}
+{"id":"v003","part":"review","lang":"it","expected":"none","prompt":"Scrivi un post sul blog su come gestire un crash in produzione"}
+{"id":"v004","part":"review","lang":"en","expected":"none","prompt":"What does \"not working\" mean in this ticket title?"}
+{"id":"v005","part":"review","lang":"en","expected":"none","prompt":"Add a page break to the PDF"}
+{"id":"v006","part":"review","lang":"en","expected":"none","prompt":"We need a coffee"}
+{"id":"v007","part":"review","lang":"en","expected":"none","prompt":"We want to thank Anna for her work, write a card"}
+{"id":"v008","part":"review","lang":"en","expected":"none","prompt":"Aggiungi una riga vuota alla pagina"}
+{"id":"v009","part":"review","lang":"en","expected":"none","prompt":"Fix the typo in the code review guide"}
+{"id":"v010","part":"review","lang":"en","expected":"none","prompt":"Check the changes in the exchange rate since May"}
+{"id":"v011","part":"review","lang":"it","expected":"none","prompt":"Dimmi se il test è passato"}
+{"id":"v012","part":"review","lang":"en","expected":"none","prompt":"The feedback form needs a new colour"}
+{"id":"v013","part":"review","lang":"en","expected":"none","prompt":"Mostrami i bug chiusi a dicembre"}
+{"id":"v014","part":"review","lang":"it","expected":"none","prompt":"Quanti bug aperti abbiamo?"}
+{"id":"v015","part":"review","lang":"en","expected":"none","prompt":"Is the job page done in Angular or React?"}
+{"id":"v016","part":"review","lang":"en","expected":"none","prompt":"Explain what an exception is in Java"}
+{"id":"v017","part":"review","lang":"it","expected":"none","prompt":"Rinomina la classe ErrorPage"}
+{"id":"v018","part":"review","lang":"en","expected":"none","prompt":"Make a PR template"}
+{"id":"v019","part":"review","lang":"it","expected":"none","prompt":"Crea una pagina bianca"}
+{"id":"v020","part":"review","lang":"it","expected":"none","prompt":"Verifica il codice fiscale RSSMRA80A01H501U"}
+{"id":"v021","part":"review","lang":"it","expected":"none","prompt":"Controlla il codice sconto NATALE"}
+{"id":"v022","part":"review","lang":"it","expected":"none","prompt":"Dimmi perché non usiamo Redis"}
+{"id":"v023","part":"review","lang":"en","expected":"none","prompt":"Why is the sky not green?"}
+{"id":"v024","part":"review","lang":"en","expected":"none","prompt":"Ship it to the customer address in Rome"}
+{"id":"v025","part":"review","lang":"it","expected":"none","prompt":"Perché non andiamo a pranzo?"}
+{"id":"v026","part":"review","lang":"it","expected":"none","prompt":"Il server da 16 GB costa troppo?"}
+{"id":"v027","part":"review","lang":"it","expected":"none","prompt":"Dove trovo la guida per scrivere una pull request?"}
+{"id":"v028","part":"review","lang":"en","expected":"none","prompt":"The plan is ready, send the invoice"}
+{"id":"v029","part":"review","lang":"it","expected":"none","prompt":"La stampante non funziona più"}
+{"id":"v030","part":"review","lang":"en","expected":"none","prompt":"How should I greet the new client?"}
+{"id":"v031","part":"review","lang":"en","expected":"none","prompt":"Design a logo"}
+{"id":"v032","part":"review","lang":"en","expected":"none","prompt":"Summarise the crash course on SQL"}
+{"id":"v033","part":"review","lang":"it","expected":"none","prompt":"Vorrei creare un account"}
+{"id":"v034","part":"review","lang":"en","expected":"none","prompt":"Da oggi mostra errori in italiano"}
+{"id":"v035","part":"review","lang":"en","expected":"none","prompt":"answer the comments question in the survey"}
+{"id":"v036","part":"review","lang":"it","expected":"debug-root-cause","prompt":"Non riesco più ad accedere, mi esce una schermata bianca"}
+{"id":"v037","part":"review","lang":"en","expected":"debug-root-cause","prompt":"I totali della fattura sono sbagliati"}
+{"id":"v038","part":"review","lang":"en","expected":"debug-root-cause","prompt":"The invoice total is off by one cent"}
+{"id":"v039","part":"review","lang":"en","expected":"debug-root-cause","prompt":"Something is off with the login"}
+{"id":"v040","part":"review","lang":"it","expected":"debug-root-cause","prompt":"Le mail non arrivano ai clienti"}
+{"id":"v041","part":"review","lang":"it","expected":"debug-root-cause","prompt":"il conto non torna"}
+{"id":"v042","part":"review","lang":"en","expected":"debug-root-cause","prompt":"Clicking save does nothing"}
+{"id":"v043","part":"review","lang":"en","expected":"debug-root-cause","prompt":"It worked yesterday"}
+{"id":"v044","part":"review","lang":"it","expected":"debug-root-cause","prompt":"Non salva i dati"}
+{"id":"v045","part":"review","lang":"it","expected":"shape-change","prompt":"Voglio un modo per esportare in Excel"}
+{"id":"v046","part":"review","lang":"en","expected":"shape-change","prompt":"Add dark mode"}
+{"id":"v047","part":"review","lang":"it","expected":"shape-change","prompt":"Serve la possibilità di pagare con Satispay"}
+{"id":"v048","part":"review","lang":"en","expected":"shape-change","prompt":"Can we let guests check out without an account?"}
+{"id":"v049","part":"review","lang":"it","expected":"shape-change","prompt":"Bisogna gestire gli sconti per quantità"}
+{"id":"v050","part":"review","lang":"en","expected":"shape-change","prompt":"Implement single sign-on"}
+{"id":"v051","part":"review","lang":"it","expected":"shape-change","prompt":"Fai in modo che i clienti possano annullare un ordine"}
+{"id":"v052","part":"review","lang":"it","expected":"write-plan","prompt":"Organizza il lavoro in fasi"}
+{"id":"v053","part":"review","lang":"en","expected":"write-plan","prompt":"What are the steps to get this done?"}
+{"id":"v054","part":"review","lang":"it","expected":"write-plan","prompt":"Prepara un piano per il rilascio"}
+{"id":"v055","part":"review","lang":"en","expected":"write-plan","prompt":"Split the epic"}
+{"id":"v056","part":"review","lang":"it","expected":"request-review","prompt":"Dai un occhio al mio codice"}
+{"id":"v057","part":"review","lang":"en","expected":"request-review","prompt":"Is this ready to merge? Have a look"}
+{"id":"v058","part":"review","lang":"it","expected":"request-review","prompt":"Puoi rivedere il mio lavoro?"}
+{"id":"v059","part":"review","lang":"it","expected":"receive-review","prompt":"Marco ha commentato la PR, vediamo cosa dice"}
+{"id":"v060","part":"review","lang":"en","expected":"receive-review","prompt":"Sonar complains about three things, repair them"}
+{"id":"v061","part":"review","lang":"it","expected":"finish-branch","prompt":"Ho finito, unisci tutto"}
+{"id":"v062","part":"review","lang":"it","expected":"finish-branch","prompt":"Pubblica le modifiche su main"}
+{"id":"v063","part":"review","lang":"en","expected":"finish-branch","prompt":"All done, merge"}
+{"id":"v064","part":"review","lang":"it","expected":"test-first","prompt":"Scrivi i test per il carrello e poi il codice"}
+{"id":"v065","part":"review","lang":"en","expected":"test-first","prompt":"Write tests before code"}

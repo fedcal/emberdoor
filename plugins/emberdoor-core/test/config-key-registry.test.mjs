@@ -150,6 +150,7 @@ describe('key registry: every configuration key plugin code reads', () => {
     'emberdoor-games/scripts/check-assets.mjs', 'emberdoor-marketing/lib/report.mjs', 'emberdoor-sales/lib/report.mjs',
     'emberdoor-sales/scripts/check-catalogue.mjs', 'emberdoor-sales/scripts/check-price-floor.mjs',
     'emberdoor-security/scripts/check-incident.mjs', 'emberdoor-support/scripts/experience-metrics.mjs',
+    'emberdoor-dev/scripts/check-residency.mjs', 'emberdoor-ops/scripts/check-cutover.mjs',
   ].map((f) => `plugins/${f}`);
 
   test('a plugin that parses the configuration itself reads only registered keys, whatever it names the value (#251)', () => {

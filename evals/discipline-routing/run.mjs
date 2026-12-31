@@ -15,7 +15,7 @@ import { fileURLToPath } from 'node:url';
 import { loadRoutes, routeOf } from '../../plugins/emberdoor-core/lib/discipline-routes.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
-const SET = 'prompts.v1.jsonl';
+const SETS = ['prompts.v1.jsonl', 'prompts.v2.jsonl'];
 
 export function score(rows, routes) {
   const got = rows.map((r) => ({ ...r, got: routeOf(r.prompt, routes)?.skill ?? 'none' }));
@@ -33,13 +33,16 @@ function main(args) {
   let rows;
   let routes;
   try {
-    const text = fs.readFileSync(path.join(HERE, SET), 'utf8');
-    const pinned = JSON.parse(fs.readFileSync(path.join(HERE, 'manifest.json'), 'utf8'))[SET];
-    if (crypto.createHash('sha256').update(text).digest('hex') !== pinned) { console.error(`${SET} does not match its hash in manifest.json: not measured`); return 2; }
-    rows = text.trim().split('\n').map((l) => JSON.parse(l));
+    const pinned = JSON.parse(fs.readFileSync(path.join(HERE, 'manifest.json'), 'utf8'));
+    rows = [];
+    for (const set of SETS) {
+      const text = fs.readFileSync(path.join(HERE, set), 'utf8');
+      if (crypto.createHash('sha256').update(text).digest('hex') !== pinned[set]) { console.error(`${set} does not match its hash in manifest.json: not measured`); return 2; }
+      rows.push(...text.trim().split('\n').map((l) => JSON.parse(l)));
+    }
     routes = loadRoutes();
   } catch (e) { console.error(`not measured: ${e.message}`); return 2; }
-  const parts = Object.fromEntries(['held', 'tune'].map((p) => [p, score(rows.filter((r) => r.part === p), routes)]));
+  const parts = Object.fromEntries(['held', 'tune', 'review'].map((p) => [p, score(rows.filter((r) => r.part === p), routes)]));
   if (args.includes('--json')) { console.log(JSON.stringify(parts, null, 2)); return 0; }
   for (const [name, s] of Object.entries(parts)) {
     console.log(`${name}: ${s.requests} requests, precision ${share(s.right, s.hinted)}, recall ${share(s.right, s.wanted)}`);

@@ -10,6 +10,7 @@ import { makeRoot } from './shell-corpus.mjs';
 import { configIssues } from '../lib/emberdoor.mjs';
 import { designHash } from '../lib/design-approval.mjs';
 import { failedFixes, linesTouched } from '../lib/disciplines.mjs';
+import { strictestDisciplines } from '../lib/discipline-setting.mjs';
 
 const CORE = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
 const HOOK = path.join(CORE, 'hooks', 'guard-write.mjs');
@@ -88,6 +89,13 @@ describe('debug', () => {
     const r = write(root, 'src/a.js');
     assert.equal(r.decision, 'none');
     assert.match(r.said, /3 fixes in a row failed[\s\S]*number 4[\s\S]*w1\/debug\.json` has 1 hypothesis;/);
+  });
+  test('of two projects that set different numbers, the lower one holds', () => {
+    const at = (n) => ({ disciplines: { failedFixes: n, smallChange: { files: n, lines: n } } });
+    for (const pair of [[at(5), at(2)], [at(2), at(5)]]) {
+      const joined = strictestDisciplines(pair);
+      assert.deepEqual([joined.failedFixes, joined.smallChange], [2, { files: 2, lines: 2 }]);
+    }
   });
   test('a closed record, a fix that passed since, and `off` say nothing', () => {
     for (const [doc, set] of [[debug(4, { status: 'fixed' }), {}], [debug(3, { fixAttempts: [...debug(3).fixAttempts, { change: 'c', outcome: 'passed' }] }), {}], [debug(5), { debug: 'off' }]]) {

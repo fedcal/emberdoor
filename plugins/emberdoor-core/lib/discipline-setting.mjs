@@ -5,7 +5,7 @@
  */
 export const LEVELS = Object.freeze(['off', 'warn']);
 /** `smallChange`: up to this many source files and lines a change needs no design at `solo`. Data, because the right value is open (Q35). */
-export const DISCIPLINES = Object.freeze({ design: 'warn', debug: 'warn', routing: 'on', failedFixes: 3, fixRounds: 5, escalateRound: 3, smallChange: Object.freeze({ files: 2, lines: 60 }) });
+export const DISCIPLINES = Object.freeze({ design: 'warn', debug: 'warn', routing: 'off', failedFixes: 3, fixRounds: 5, escalateRound: 3, smallChange: Object.freeze({ files: 2, lines: 60 }) });
 
 const isObject = (v) => v !== null && typeof v === 'object' && !Array.isArray(v);
 const isLevel = (v) => LEVELS.includes(v);

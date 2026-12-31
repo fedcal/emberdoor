@@ -129,7 +129,7 @@ describe('config layers: layer paths', () => {
 
   test('the gated set holds the managed file and the global file at the env-resolved AND the home-default location', () => {
     const gated = gatedLayerFiles({ platform: 'linux', env: { XDG_CONFIG_HOME: '/srv/cfg' }, homes: ['/home/ada'] });
-    assert.deepEqual(gated.files.map((f) => f.file).sort(), ['/etc/emberdoor/managed-config.json', '/home/ada/.config/emberdoor/config.json', '/srv/cfg/emberdoor/config.json']);
+    assert.deepEqual(gated.files.map((f) => f.file).sort(), ['/etc/emberdoor/managed-config.json', '/home/ada/.config/emberdoor/config.json', '/home/ada/.config/emberdoor/rules.json', '/srv/cfg/emberdoor/config.json', '/srv/cfg/emberdoor/rules.json']);
     assert.ok(gated.files.every((f) => ['global', 'managed'].includes(f.layer)));
   });
 
