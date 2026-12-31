@@ -43,6 +43,22 @@ Every rate is printed with its 95% Wilson interval. Two of two is "34-100%", not
 Change a description, a request, the model or the cap and the plan id changes, so an old approval no
 longer fits. The result is written under `evals/runs/`; `--report <file>` prints it again.
 
+## The requests that were only read
+
+`choice.v1.jsonl` holds 40 more requests, 20 in English and 20 in Italian, in the same format. They test something else: of
+all the skills and agents of the 35 plugins, which one does a request lead to? They were **judged by reading, no model was
+run**, on 2026-12-31, when the descriptions of three plugins were shortened.
+
+| Field | Meaning |
+|---|---|
+| `asset` | the right place for the request, and `also` where a second one is as right |
+| `reading` | `same`, `weaker` or `wrong`: where the first short descriptions led, against the earlier ones |
+| `read` | the place a reader was led to, when that was not `same` |
+
+Five descriptions were rewritten because of this reading, so `weaker` and `wrong` are about texts that have since changed.
+`run.mjs` does not read this file: it loads one plugin beside `emberdoor-core`, and a choice between plugins needs all of them
+loaded.
+
 ## Limits
 
 - Requests exist for `emberdoor-core`, `emberdoor-quality` and two skills of `emberdoor-dev`. `--inventory` counts

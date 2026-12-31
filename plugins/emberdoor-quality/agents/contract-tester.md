@@ -1,6 +1,6 @@
 ---
 name: contract-tester
-description: Tests the contract between two services from the consumer's side. Use when an API change is about to ship. To decide API versions use service-versioning-engineer.
+description: Tests the contract between two services, or frontend and backend, from the consumer's side. Use before an API change ships. To decide API versions use service-versioning-engineer.
 tools: Read, Grep, Glob, Bash, Write, Edit, WebSearch, WebFetch
 model: sonnet
 effort: medium

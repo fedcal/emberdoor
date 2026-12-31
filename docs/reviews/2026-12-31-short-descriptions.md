@@ -7,10 +7,10 @@ their descriptions were shortened.
 
 | | Before | After |
 |---|---:|---:|
-| Agents (32) | 4,054 | 1,607 |
+| Agents (32) | 4,054 | 1,631 |
 | Skills (42) | 4,930 | 2,135 |
-| **The three plugins** | **8,984** | **3,742** |
-| All 35 plugins, with the session-start text | 35,769 | 30,527 |
+| **The three plugins** | **8,984** | **3,766** |
+| All 35 plugins, with the session-start text | 35,769 | 30,551 |
 
 Tokens are estimates at four characters each, from `emberdoor tokens --budget`. The ceiling is 5,000 and stays 5,000: with
 every plugin enabled it is not met.
@@ -25,6 +25,16 @@ One commit for each plugin and kind, so that each can be reverted alone.
 ## What was not measured
 
 **Nobody ran a model to see whether the right agent or skill is still chosen.** The figures below compare words only.
+
+## What an independent reading found
+
+A reviewer read 40 ordinary requests, 20 in English and 20 in Italian, against the earlier descriptions and the first short
+ones. 33 led to the same right place, 4 were weaker and 3 were wrong: both questions about an OAuth flow led to
+`protocol-engineer`, and data retention led to `privacy-engineer`. Five descriptions were then rewritten:
+`identity-engineer`, `protocol-engineer`, `database-architect`, `contract-tester` and `sre-planner`. The figures on this page
+are those after the repair. The 40 requests were not read again after it.
+
+The requests are kept in `evals/activation/choice.v1.jsonl`, with that first reading, for a later measurement with a model.
 
 ## The close pairs
 
@@ -43,12 +53,12 @@ weighs more, so a rise is a reason to read the pair, not a defect.
 | skill | `dev:design-palette` | `dev:design-tokens` | 0.23 | 0.45 | "choosing colours" against "colours in code"; each names the other |
 | agent | `dev:accessibility-engineer` | `legal:accessibility-compliance-analyst` | 0.27 | 0.42 | "tests and fixes" against "legal conformance claim"; the first names the second |
 | agent | `dev:domain-modeler` | `research:domain-researcher` | 0.29 | 0.42 | "software boundaries" against "unknown business"; the first names the second |
-| agent | `dev:database-architect` | `dev:migration-engineer` | 0.19 | 0.40 | "creating a table" against "a live database"; each names the other |
+| agent | `dev:database-architect` | `dev:migration-engineer` | 0.19 | 0.39 | "creating a table" against "a live database"; each names the other |
 | agent | `dev:angular-engineer` | `dev:typescript-engineer` | 0.16 | 0.37 | "depends on @angular/core" against "without Angular"; the first names the second |
-| agent | `dev:service-versioning-engineer` | `quality:contract-tester` | 0.22 | 0.34 | "API versions, deprecation windows" against "tests from the consumer's side"; each names the other |
+| agent | `dev:service-versioning-engineer` | `quality:contract-tester` | 0.22 | 0.31 | "API versions, deprecation windows" against "tests from the consumer's side"; each names the other |
 | skill | `core:token-budget` | `economics:ai-spend-report` | 0.31 | 0.32 | "a session feels expensive" against "a spend report"; the first names the second |
 | skill | `dev:audit-accessibility` | `legal:accessibility-statement` | 0.17 | 0.31 | "audits a page" against "publish a conformance claim"; the first names the second |
-| agent | `dev:frontend-performance-engineer` | `quality:performance-engineer` | 0.10 | 0.29 | "web pages" against "backend"; each names the other |
+| agent | `dev:frontend-performance-engineer` | `quality:performance-engineer` | 0.10 | 0.28 | "web pages" against "backend"; each names the other |
 | agent | `dev:react-next-engineer` | `mobile:mobile-engineer` | 0.30 | 0.27 | "React and Next.js" against "React Native"; the first names the second |
 | agent | `core:memory-curator` | `core:runbook-author` | 0.07 | 0.27 | "project facts" against "a runbook"; what they share is the warning that neither sees the session |
 | agent | `quality:e2e-engineer` | `support:journey-designer` | 0.14 | 0.26 | "browser tests" against "customer journey map" |
@@ -62,8 +72,9 @@ weighs more, so a rise is a reason to read the pair, not a defect.
 | skill | `dev:evolve-schema` | `research:api-reference` | 0.16 | 0.22 | "without breaking consumers" against "generate reference documentation" |
 | skill | `core:token-budget` | `office:office` | 0.14 | 0.22 | "where the tokens go" against "which agents are working" |
 | skill | `core:request-sign-off` | `tax:prepare-tax-questions` | 0.19 | 0.21 | "signer, signed text" against "questions for the tax adviser" |
-| skill | `quality:define-slo` | `security:triage-alerts` | 0.20 | 0.19 | "SLO, error budget" against "security alert" |
+| skill | `quality:define-slo` | `security:triage-alerts` | 0.20 | 0.18 | "SLO, error budget" against "security alert" |
 | skill | `dev:design-mobile-first` | `mobile:check-mobile` | 0.11 | 0.19 | "a page, responsive layout" against "a mobile app, a store release"; the first names the second |
+| agent | `quality:observability-engineer` | `quality:sre-planner` | 0.12 | 0.19 | "telemetry" against "SLOs, on-call, noisy alerts"; the second names the first |
 | agent | `dev:integration-architect` | `dev:protocol-engineer` | 0.00 | 0.19 | "retries, outbox, sagas" against "wire protocol, RFC"; each names the other |
 | skill | `core:diagnose-session` | `office:office` | 0.18 | 0.19 | "finished session" against "agents working now" |
 | skill | `pmo:risk-review` | `quality:test-plan` | 0.12 | 0.19 | "risk register, milestone gate" against "test plan" |
@@ -81,12 +92,11 @@ weighs more, so a rise is a reason to read the pair, not a defect.
 | agent | `dev:frontend-performance-engineer` | `ops:pipeline-engineer` | 0.17 | 0.17 | "web pages" against "GitHub Actions pipelines" |
 | skill | `dev:security-review` | `people:review-access` | 0.12 | 0.17 | "flaws in code" against "accounts of joiners and leavers" |
 | skill | `business:audit-agent-fleet` | `core:audit-agent-surface` | 0.07 | 0.17 | "role definitions, drift" against "permissions, hooks, ways in" |
-| agent | `dev:angular-engineer` | `mobile:mobile-engineer` | 0.06 | 0.17 | "@angular/core" against "Android, iOS" |
+| agent | `dev:angular-engineer` | `mobile:mobile-engineer` | 0.06 | 0.16 | "@angular/core" against "Android, iOS" |
 | skill | `dev:check-rendered-page` | `dev:design-direction` | 0.21 | 0.16 | "finished page" against "before any code" |
 | agent | `core:memory-curator` | `economics:ai-cost-controller` | 0.20 | 0.16 | "stores and retires facts" against "what Claude Code costs" |
 | skill | `dev:design-direction` | `growth:check-claim-sources` | 0.17 | 0.16 | "before any code" against "a number without a source" |
 | skill | `dev:design-api-contract` | `research:api-reference` | 0.17 | 0.16 | "before the code" against "from the source of truth" |
-| agent | `dev:database-architect` | `dev:persistence-engineer` | 0.05 | 0.16 | "PostgreSQL schemas" against "JPA and Hibernate mappings"; the first names the second |
 | skill | `ai:build-rag-pipeline` | `dev:optimise-query` | 0.10 | 0.16 | "retrieval pipeline" against "slow query, EXPLAIN" |
 | skill | `dev:angular-component` | `dev:audit-accessibility` | 0.07 | 0.16 | "creates or reworks" against "audits against WCAG" |
 | skill | `business:track-benefits` | `core:memory` | 0.04 | 0.16 | "benefit it was paid for" against "what was decided before" |

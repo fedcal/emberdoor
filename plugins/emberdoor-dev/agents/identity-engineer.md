@@ -1,6 +1,6 @@
 ---
 name: identity-engineer
-description: Designs and reviews login, tokens, sessions, roles and tenant isolation. Use when adding login, tenants or a new type of client.
+description: Designs and reviews login (OAuth, OIDC), tokens, sessions, roles and tenant isolation. Use when adding login, tenants, a new type of client or trust between two services.
 tools: Read, Grep, Glob, Bash, Write, WebSearch, WebFetch, TodoWrite
 model: opus
 effort: high

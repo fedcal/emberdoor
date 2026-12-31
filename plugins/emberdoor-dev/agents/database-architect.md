@@ -1,6 +1,6 @@
 ---
 name: database-architect
-description: Designs PostgreSQL schemas, keys, indexes and partitions. Use before creating a table or index. To change a live schema use migration-engineer, for JPA mappings persistence-engineer.
+description: Designs PostgreSQL schemas, keys, indexes, partitions, tenant separation and retention. Use before creating a table or index. For a live schema use migration-engineer, for JPA persistence-engineer.
 model: opus
 effort: high
 maxTurns: 100

@@ -16,6 +16,7 @@ const RUN = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', '..', 
 // Frozen: a changed case is cases.v2.jsonl, or two runs cannot be compared.
 // Pinned again when the product was renamed: only the product name differs from the first freeze, and no run had used the set.
 const CASES_SHA256 = '286569881e314a27f7a522d8e4c5a00f2396cdc35eda23dc8c7567622b6ca553';
+const CHOICE_SHA256 = '1a6d600c077eb43a5d19d6b77deb77ca4fb0665cdb1c14a73fbff9f591bae8de';
 const cases = loadCases(CASES);
 const temps = [];
 after(() => temps.forEach((d) => fs.rmSync(d, { recursive: true, force: true })));
@@ -43,6 +44,24 @@ describe('cases', () => {
   });
   test('every case names a shipped asset that the model may choose', () => {
     assert.deepEqual(coverage(inventory(ROOT).assets, cases).orphan, []);
+  });
+});
+
+describe('the requests that were only read', () => {
+  const file = path.join(ROOT, 'evals', 'activation', 'choice.v1.jsonl');
+  const read = loadCases(file);
+  test('are byte-identical to the frozen version', () => {
+    assert.equal(crypto.createHash('sha256').update(fs.readFileSync(file)).digest('hex'), CHOICE_SHA256);
+  });
+  test('are 40, in the format of the cases, for assets that ship, and each says that no model was run', () => {
+    assert.deepEqual([read.length, new Set(read.map((c) => c.id)).size, new Set(read.map((c) => c.prompt)).size], [40, 40, 40]);
+    assert.deepEqual(['en', 'it'].map((l) => read.filter((c) => c.lang === l).length), [20, 20]);
+    const { assets } = inventory(ROOT);
+    assert.deepEqual(coverage(assets, read.flatMap((c) => [c, ...(c.also ?? []).map((asset) => ({ asset }))])).orphan, []);
+    for (const c of read) {
+      assert.deepEqual([c.kind, c.expect, c.origin, c.judged], [assets.find((a) => a.id === c.asset).kind, 'fires', 'generated', 'judged by reading, no model was run'], c.id);
+      assert.equal(['weaker', 'wrong'].includes(c.reading), Boolean(c.read), c.id);
+    }
   });
 });
 

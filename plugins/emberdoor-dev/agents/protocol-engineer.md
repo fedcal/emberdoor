@@ -1,6 +1,6 @@
 ---
 name: protocol-engineer
-description: Picks a wire protocol (HTTP, gRPC, GraphQL, WebSocket, Kafka, MQTT) and its TLS and OAuth, citing the RFC. Use when choosing one. For delivery and retries use integration-architect.
+description: Picks a wire protocol (HTTP, gRPC, GraphQL, WebSocket, Kafka, MQTT) and its TLS, citing the RFC. Use when choosing one. For login use identity-engineer, for retries integration-architect.
 model: sonnet
 effort: medium
 maxTurns: 60

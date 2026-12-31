@@ -1,6 +1,6 @@
 ---
 name: sre-planner
-description: Sets SLOs, error budgets, on-call and incident roles. Use when reliability has no numbers or before promising availability. For telemetry use observability-engineer.
+description: Sets SLOs, error budgets, on-call and incident roles. Use when reliability has no numbers, alerts are noisy, or before promising availability. For telemetry use observability-engineer.
 tools: Read, Grep, Glob, Bash, Write, Edit, WebSearch, WebFetch, Skill
 model: opus
 effort: high
