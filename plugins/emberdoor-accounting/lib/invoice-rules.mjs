@@ -42,7 +42,7 @@ function missingMentions(row, mentions, said) {
   return mentions.filter((m) => said.includes(m.when)).flatMap((m) => {
     const accepted = Object.values(m.texts);
     if (accepted.some((text) => written.some((w) => w.includes(plain(text))))) return [];
-    return [{ at: at(row), rule: 'missing-mention', message: `the mention "${m.texts.en ?? accepted[0]}" is missing. ${m.article} asks for it: ${m.when}`, why: `Accepted here: ${accepted.join('; ')}. For another language, read ${m.sources[0].url}` }];
+    return [{ at: at(row), rule: 'missing-mention', message: `the mention "${accepted[0]}" is missing. ${m.article} asks for it: ${m.when}`, why: `Accepted here: ${accepted.join('; ')}. For another language, read ${m.sources[0].url}` }];
   });
 }
 

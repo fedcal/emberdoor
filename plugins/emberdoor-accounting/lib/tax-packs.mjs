@@ -40,6 +40,8 @@ export function openTaxPack(root, { jurisdiction, on = kernel.today(), packsDir 
   const loaded = loadOwn(packsDir);
   const id = `${wanted.trim().toLowerCase().replace(/-tax$/, '')}${SUFFIX}`;
   const pack = loaded.packs.find((p) => p.key === `tax/${id}`);
+  const broken = loaded.problems.find((p) => path.basename(p.file, '.json') === id && p.level === 'error');
+  if (broken) return nothing(`the tax pack ${id} cannot be used: ${kernel.brief(broken.message)}`);
   if (!pack) return nothing(`not covered: no tax pack exists for ${kernel.brief(wanted)}, so none of its rules was checked. Covered: ${covered(packsDir).join(', ')}`);
   const resolved = kernel.resolvePack(loaded, pack.key);
   const old = outOfDate(resolved.data, resolved.chain, on);

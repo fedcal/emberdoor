@@ -104,8 +104,12 @@
       "title": "Resolve the Italian e-invoice schema version by date and tell generated from issued",
       "driver": "R",
       "source": "ROADMAP M20",
-      "covered": false,
-      "reason": "No Italian tax pack ships yet: it depends on the EU pack, and the official specifications must be read again."
+      "covered": true,
+      "assets": [
+        { "type": "check", "path": "scripts/check-invoice-rules.mjs" },
+        { "type": "check", "path": "scripts/check-invoice-statuses.mjs" }
+      ],
+      "tests": ["test/italy.test.mjs"]
     },
     {
       "id": "check-uk-digital-links",

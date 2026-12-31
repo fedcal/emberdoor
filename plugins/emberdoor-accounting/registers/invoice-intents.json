@@ -19,6 +19,7 @@
     "suppliedOn": { "type": "date", "about": "The day the goods or the service were delivered, when it is another day." },
     "transmitOn": { "type": "date", "about": "The day you plan to hand it to the system that delivers invoices, when it is another day." },
     "description": { "type": "text", "about": "What is sold, so that the customer recognises it.", "required": true },
+    "formatVersion": { "type": "text", "about": "The version of the electronic format you plan to write, when the country fixes one: the number of its schema." },
     "quantity": { "type": "text", "about": "How many goods, or how much of the service: 3 pieces, 2 days." },
     "basis": { "type": "evidence", "about": "The order, contract or delivery note it rests on.", "required": true },
     "currency": { "type": "text", "about": "Three capital letters.", "required": true, "pattern": "[A-Z]{3}" },

@@ -106,6 +106,8 @@ with this plugin: `taxRate` needs the official table or the adviser's letter, re
 For a seller in the European Union, `check-invoice-rules.mjs --jurisdiction eu` also compares each row with what the VAT
 Directive lists. It needs `circumstances`: ask who owes the tax and whether the sale is special, and never fill it from
 the amounts. Exit 2 means a question is open. Pass the question on; do not answer it.
+For a seller in Italy use `--jurisdiction it`; it also says which FatturaPA schema is valid on the day. With the register
+`invoice-statuses` filled, `check-invoice-statuses.mjs` finds a program that calls an invoice issued too early.
 
 ## Done when
 

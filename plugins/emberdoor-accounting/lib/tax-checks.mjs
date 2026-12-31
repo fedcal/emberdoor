@@ -6,6 +6,7 @@
 import { openBooks } from './books.mjs';
 import { checkInvoiceIntents } from './checks.mjs';
 import { ruleFindings } from './invoice-rules.mjs';
+import { formatFindings, statusFindings } from './issuing.mjs';
 import { kernel } from './kernel.mjs';
 import { openTaxPack } from './tax-packs.mjs';
 
@@ -41,6 +42,20 @@ export function checkInvoiceRules(root, { on, jurisdiction } = {}) {
   if (!tax.data?.invoice) return join(base, { unmeasured: [`the tax pack ${tax.pack.id} lists nothing about the content of an invoice, so nothing was compared`] });
   const table = readRates(root, tax.pack.id, on);
   const found = ruleFindings(intents, tax.data, { jurisdiction: tax.pack.id.replace(/-tax$/, ''), rates: table.report.unmeasured.length ? [] : table.rates });
-  const whole = join(join(base, table.report), { ...found, notes: [...found.notes, usedPack(tax)] });
+  const format = tax.data.einvoicing?.schemas ? formatFindings(intents, tax.data.einvoicing) : {};
+  const whole = join(join(join(base, table.report), found), { ...format, notes: [...(format.notes ?? []), usedPack(tax)] });
   return { ...whole, says: intents.length ? ['This says that no row lacks a detail or a mention this list asks for, and that no number is missing between the first and the last.'] : [] };
+}
+
+const STATUS_LIMIT = 'This reads the statuses you described. It does not open your program, and it does not say that any invoice was issued.';
+
+export function checkInvoiceStatuses(root, { on, jurisdiction } = {}) {
+  const { report, rows } = openBooks(root, { need: ['invoice-statuses'], on, money: false });
+  const base = { ...report, boundaries: [STATUS_LIMIT] };
+  const tax = openTaxPack(root, { jurisdiction, on });
+  if (tax.unmeasured.length) return join(base, tax);
+  const issuing = tax.data?.einvoicing?.issuing;
+  if (!issuing) return join(base, { unmeasured: [`the tax pack ${tax.pack.id} does not say when an electronic invoice counts as issued, so nothing was compared`] });
+  const whole = join(base, report.unmeasured.length ? {} : statusFindings(rows['invoice-statuses'], tax.data.einvoicing));
+  return { ...join(whole, { notes: [usedPack(tax)] }), says: ['This says that no status you described counts an invoice as issued before the receipt this pack names.'] };
 }

@@ -1,0 +1,435 @@
+{
+  "schema": "pack.v2",
+  "pack": {
+    "id": "it-tax",
+    "kind": "tax",
+    "parent": "eu-tax",
+    "name": "Italy: electronic invoices through the SdI",
+    "scope": "What Italy adds to the EU pack for an invoice between parties resident or established in Italy: the FatturaPA format and its versions by date, when an invoice counts as issued, what a rejection means, the time to issue it, and a pointer to digital preservation. It excludes: checking the XML against its schema; VAT rates; the annotations for sales that are not subject to VAT, not taxable or exempt, which the format carries as codes; invoices to consumers and health services with rules of their own; withholding tax, stamp duty and social security; income tax; returns.",
+    "lastReviewed": null,
+    "sources": [
+      {
+        "instrument": "Testo unico IVA, D.Lgs. 19 gennaio 2026, n. 10",
+        "url": "https://www.normattiva.it/uri-res/N2Ls?urn:nir:stato:decreto.legislativo:2026-01-19;10",
+        "checkedOn": "2026-12-31"
+      },
+      {
+        "instrument": "D.P.R. 26 ottobre 1972, n. 633, art. 21",
+        "url": "https://www.normattiva.it/uri-res/N2Ls?urn:nir:stato:decreto.del.presidente.della.repubblica:1972-10-26;633~art21",
+        "checkedOn": "2026-12-31"
+      },
+      {
+        "instrument": "Provvedimento Agenzia delle Entrate prot. n. 433608 del 24 novembre 2022",
+        "url": "https://www.agenziaentrate.gov.it/portale/documents/20143/4838631/Provvedimento+433608_22-11-22.pdf/dba100df-6eec-71f3-7d9c-5b7107015007",
+        "checkedOn": "2026-12-31"
+      },
+      {
+        "instrument": "Allegato A, Specifiche tecniche fatturazione elettronica, versione 1.9",
+        "url": "https://www.agenziaentrate.gov.it/portale/documents/d/guest/allegato-a-specifiche-tecniche-vers-1-9",
+        "checkedOn": "2026-12-31"
+      },
+      {
+        "instrument": "FatturaPA, documentazione del formato",
+        "url": "https://www.fatturapa.gov.it/it/norme-e-regole/documentazione-fattura-elettronica/formato-fatturapa/",
+        "checkedOn": "2026-12-31"
+      },
+      {
+        "instrument": "Specifiche tecniche del formato della FatturaPA, versione 1.5",
+        "url": "https://www.fatturapa.gov.it/export/documenti/fatturapa/v1.5/Specifiche_tecniche_del_formato_FatturaPA_V1.5.pdf",
+        "checkedOn": "2026-12-31"
+      }
+    ],
+    "verificationRequired": "Read against the official pages on 2026-12-31 by an engineer, not by a commercialista. Research gaps: the accounting articles of the Codice civile were not read (Normattiva was unreadable at the first research, and nothing in this pack rests on them); the effective date of OIC 34 is [UNVERIFIED]; how the EU changes of Directive (EU) 2025/516 combine with the Italian derogation for the SdI is open (K-05). The measure of 24 November 2022 was amended later: points 2.4, 4.1 and 4.4 were read in its first text, and the rejection rule again in the technical specifications 1.9 of 31 January 2025. The specifications for the Agenzia delle Entrate channel from 11 January 2027 were not found; the format page of FatturaPA was.",
+    "watch": {
+      "stage": "Testo unico IVA applies from 2027-01-01",
+      "nextEdition": "FatturaPA specification 1.5 from 2027-01-11",
+      "checkedOn": "2026-12-31"
+    },
+    "appliesWhen": {
+      "allOf": [
+        "markets.it"
+      ]
+    }
+  },
+  "controls": [
+    {
+      "controlId": "it-tax-invoice-issued",
+      "theme": "tax",
+      "instrument": "Testo unico IVA, D.Lgs. 19 gennaio 2026, n. 10",
+      "requirement": "Between parties resident or established in Italy only electronic invoices through the Sistema di Interscambio are issued; one issued in another way counts as not issued (Article 77(3) and (10)). A file the system rejects counts as not issued as well.",
+      "appliesWhen": {
+        "allOf": [
+          "markets.it"
+        ]
+      },
+      "evidenceHints": [
+        "config: .emberdoor/registers/invoice-statuses.json",
+        "ask: after which receipt does your program call an invoice issued?"
+      ],
+      "severity": "high",
+      "normative": "requirement",
+      "owner": "finance",
+      "repoObservable": "partial",
+      "checks": [
+        {
+          "id": "statuses",
+          "kind": "script",
+          "target": "scripts/check-invoice-statuses.mjs",
+          "args": [
+            "--jurisdiction",
+            "it"
+          ]
+        }
+      ]
+    },
+    {
+      "controlId": "it-tax-invoice-format",
+      "theme": "tax",
+      "instrument": "FatturaPA, documentazione del formato",
+      "requirement": "The file follows the version of the FatturaPA format that is valid on the day it is transmitted.",
+      "appliesWhen": {
+        "allOf": [
+          "markets.it"
+        ]
+      },
+      "evidenceHints": [
+        "config: .emberdoor/registers/invoice-intents.json",
+        "code: where the schema version is chosen, and whether it is chosen by date"
+      ],
+      "severity": "high",
+      "normative": "requirement",
+      "owner": "finance",
+      "repoObservable": "partial",
+      "checks": [
+        {
+          "id": "rows",
+          "kind": "script",
+          "target": "scripts/check-invoice-rules.mjs",
+          "args": [
+            "--jurisdiction",
+            "it"
+          ]
+        }
+      ]
+    },
+    {
+      "controlId": "it-tax-invoice-time",
+      "theme": "tax",
+      "instrument": "Testo unico IVA, D.Lgs. 19 gennaio 2026, n. 10",
+      "requirement": "An invoice is issued within twelve days of the transaction. Article 72(4) has later days for deliveries with a transport document and for some services abroad.",
+      "appliesWhen": {
+        "allOf": [
+          "markets.it"
+        ]
+      },
+      "evidenceHints": [
+        "config: .emberdoor/registers/invoice-intents.json",
+        "ask: do you use deferred invoices, and for which deliveries?"
+      ],
+      "severity": "medium",
+      "normative": "requirement",
+      "owner": "finance",
+      "repoObservable": "partial"
+    },
+    {
+      "controlId": "it-tax-invoice-preservation",
+      "theme": "records",
+      "instrument": "Testo unico IVA, D.Lgs. 19 gennaio 2026, n. 10",
+      "requirement": "Electronic invoices are preserved by law (conservazione a norma). For files transmitted through the SdI and stored by the Agenzia delle Entrate the duty counts as met (Article 77(11)); its free service needs an agreement first.",
+      "appliesWhen": {
+        "allOf": [
+          "markets.it"
+        ]
+      },
+      "evidenceHints": [
+        "doc: the agreement with the preservation service",
+        "ask: who preserves the invoices, and since when?"
+      ],
+      "severity": "medium",
+      "normative": "requirement",
+      "owner": "finance",
+      "repoObservable": "none",
+      "mapsTo": [
+        {
+          "controlId": "it-digital-preservation",
+          "relation": "related",
+          "source": "https://www.normattiva.it/uri-res/N2Ls?urn:nir:stato:decreto.legislativo:2026-01-19;10",
+          "sourceDate": "2026-12-31"
+        }
+      ]
+    }
+  ],
+  "subdivisions": [],
+  "data": {
+    "readAgainBy": {
+      "it-tax": "2027-03-31"
+    },
+    "invoice": {
+      "mandatoryMentions": [
+        {
+          "id": "226-7a",
+          "article": "Art. 226(7a)",
+          "when": "tax-due-on-payment",
+          "texts": {
+            "it": "contabilità di cassa",
+            "en": "Cash accounting"
+          },
+          "sources": [
+            {
+              "instrument": "Directive 2006/112/EC, consolidated text of 14.04.2025",
+              "url": "https://publications.europa.eu/resource/celex/02006L0112-20250414",
+              "checkedOn": "2026-12-31"
+            }
+          ]
+        },
+        {
+          "id": "226-10a",
+          "article": "Art. 226(10a)",
+          "when": "customer-issues-invoice",
+          "texts": {
+            "it": "autofatturazione",
+            "it-directive": "autofatturazione",
+            "en": "Self-billing"
+          },
+          "sources": [
+            {
+              "instrument": "Directive 2006/112/EC, consolidated text of 14.04.2025",
+              "url": "https://publications.europa.eu/resource/celex/02006L0112-20250414",
+              "checkedOn": "2026-12-31"
+            },
+            {
+              "instrument": "Testo unico IVA, D.Lgs. 19 gennaio 2026, n. 10",
+              "url": "https://www.normattiva.it/uri-res/N2Ls?urn:nir:stato:decreto.legislativo:2026-01-19;10",
+              "checkedOn": "2026-12-31"
+            }
+          ]
+        },
+        {
+          "id": "226-11a",
+          "article": "Art. 226(11a)",
+          "when": "customer-owes-tax",
+          "texts": {
+            "it": "inversione contabile",
+            "it-directive": "inversione contabile",
+            "en": "Reverse charge"
+          },
+          "sources": [
+            {
+              "instrument": "Directive 2006/112/EC, consolidated text of 14.04.2025",
+              "url": "https://publications.europa.eu/resource/celex/02006L0112-20250414",
+              "checkedOn": "2026-12-31"
+            },
+            {
+              "instrument": "Testo unico IVA, D.Lgs. 19 gennaio 2026, n. 10",
+              "url": "https://www.normattiva.it/uri-res/N2Ls?urn:nir:stato:decreto.legislativo:2026-01-19;10",
+              "checkedOn": "2026-12-31"
+            }
+          ]
+        },
+        {
+          "id": "226-13",
+          "article": "Art. 226(13)",
+          "when": "margin-travel-agent",
+          "texts": {
+            "it": "regime del margine - agenzie di viaggio",
+            "it-directive": "regime del margine — agenzie di viaggio",
+            "en": "Margin scheme — Travel agents"
+          },
+          "sources": [
+            {
+              "instrument": "Directive 2006/112/EC, consolidated text of 14.04.2025",
+              "url": "https://publications.europa.eu/resource/celex/02006L0112-20250414",
+              "checkedOn": "2026-12-31"
+            },
+            {
+              "instrument": "Testo unico IVA, D.Lgs. 19 gennaio 2026, n. 10",
+              "url": "https://www.normattiva.it/uri-res/N2Ls?urn:nir:stato:decreto.legislativo:2026-01-19;10",
+              "checkedOn": "2026-12-31"
+            }
+          ]
+        },
+        {
+          "id": "226-14-second-hand",
+          "article": "Art. 226(14)",
+          "when": "margin-second-hand-goods",
+          "texts": {
+            "it": "regime del margine - beni usati",
+            "it-directive": "regime del margine — beni di occasione",
+            "en": "Margin scheme — Second-hand goods"
+          },
+          "sources": [
+            {
+              "instrument": "Directive 2006/112/EC, consolidated text of 14.04.2025",
+              "url": "https://publications.europa.eu/resource/celex/02006L0112-20250414",
+              "checkedOn": "2026-12-31"
+            },
+            {
+              "instrument": "Testo unico IVA, D.Lgs. 19 gennaio 2026, n. 10",
+              "url": "https://www.normattiva.it/uri-res/N2Ls?urn:nir:stato:decreto.legislativo:2026-01-19;10",
+              "checkedOn": "2026-12-31"
+            }
+          ]
+        },
+        {
+          "id": "226-14-art",
+          "article": "Art. 226(14)",
+          "when": "margin-works-of-art",
+          "texts": {
+            "it": "regime del margine - oggetti d'arte",
+            "it-directive": "regime del margine — oggetti d'arte",
+            "en": "Margin scheme — Works of art"
+          },
+          "sources": [
+            {
+              "instrument": "Directive 2006/112/EC, consolidated text of 14.04.2025",
+              "url": "https://publications.europa.eu/resource/celex/02006L0112-20250414",
+              "checkedOn": "2026-12-31"
+            },
+            {
+              "instrument": "Testo unico IVA, D.Lgs. 19 gennaio 2026, n. 10",
+              "url": "https://www.normattiva.it/uri-res/N2Ls?urn:nir:stato:decreto.legislativo:2026-01-19;10",
+              "checkedOn": "2026-12-31"
+            }
+          ]
+        },
+        {
+          "id": "226-14-collectors",
+          "article": "Art. 226(14)",
+          "when": "margin-collectors-items",
+          "texts": {
+            "it": "regime del margine - oggetti di antiquariato o da collezione",
+            "it-directive": "regime del margine — oggetti da collezione e di antiquariato",
+            "en": "Margin scheme — Collector's items and antiques"
+          },
+          "sources": [
+            {
+              "instrument": "Directive 2006/112/EC, consolidated text of 14.04.2025",
+              "url": "https://publications.europa.eu/resource/celex/02006L0112-20250414",
+              "checkedOn": "2026-12-31"
+            },
+            {
+              "instrument": "Testo unico IVA, D.Lgs. 19 gennaio 2026, n. 10",
+              "url": "https://www.normattiva.it/uri-res/N2Ls?urn:nir:stato:decreto.legislativo:2026-01-19;10",
+              "checkedOn": "2026-12-31"
+            }
+          ]
+        }
+      ]
+    },
+    "einvoicing": {
+      "format": "FatturaPA",
+      "channel": "SdI",
+      "issuedWhen": "on transmission to SdI",
+      "issuing": {
+        "article": "Art. 72(1) and 77(10); points 2.4, 4.1 and 4.4 of the measure of 24 November 2022",
+        "rule": "the invoice is issued when it is transmitted, its date is the one in the field Data, and the receipt of delivery or of impossible delivery attests that it is issued",
+        "countsAsIssued": [
+          "delivered",
+          "not-delivered"
+        ],
+        "needsStatusFor": [
+          "rejected"
+        ],
+        "sources": [
+          {
+            "instrument": "Testo unico IVA, D.Lgs. 19 gennaio 2026, n. 10",
+            "url": "https://www.normattiva.it/uri-res/N2Ls?urn:nir:stato:decreto.legislativo:2026-01-19;10",
+            "checkedOn": "2026-12-31"
+          },
+          {
+            "instrument": "Provvedimento Agenzia delle Entrate prot. n. 433608 del 24 novembre 2022",
+            "url": "https://www.agenziaentrate.gov.it/portale/documents/20143/4838631/Provvedimento+433608_22-11-22.pdf/dba100df-6eec-71f3-7d9c-5b7107015007",
+            "checkedOn": "2026-12-31"
+          }
+        ]
+      },
+      "rejectionModel": {
+        "article": "Point 2.4 of the measure; paragraph 1.6 of the specifications 1.9",
+        "rule": "a rejected file (ricevuta di scarto) counts as not issued, and the receipt comes within 5 days",
+        "countsAsIssued": false,
+        "sources": [
+          {
+            "instrument": "Provvedimento Agenzia delle Entrate prot. n. 433608 del 24 novembre 2022",
+            "url": "https://www.agenziaentrate.gov.it/portale/documents/20143/4838631/Provvedimento+433608_22-11-22.pdf/dba100df-6eec-71f3-7d9c-5b7107015007",
+            "checkedOn": "2026-12-31"
+          },
+          {
+            "instrument": "Allegato A, Specifiche tecniche fatturazione elettronica, versione 1.9",
+            "url": "https://www.agenziaentrate.gov.it/portale/documents/d/guest/allegato-a-specifiche-tecniche-vers-1-9",
+            "checkedOn": "2026-12-31"
+          }
+        ]
+      },
+      "issueWithin": {
+        "article": "Art. 72(4)",
+        "rule": "within twelve days of the transaction, with later days for the cases of letters a) to d)",
+        "days": 12,
+        "sources": [
+          {
+            "instrument": "Testo unico IVA, D.Lgs. 19 gennaio 2026, n. 10",
+            "url": "https://www.normattiva.it/uri-res/N2Ls?urn:nir:stato:decreto.legislativo:2026-01-19;10",
+            "checkedOn": "2026-12-31"
+          }
+        ]
+      },
+      "schemas": [
+        {
+          "id": "fatturapa-1.4",
+          "specification": "1.4",
+          "schema": "1.2.3",
+          "simplifiedSchema": "1.0.2",
+          "from": "2025-04-01",
+          "to": "2027-01-10",
+          "sources": [
+            {
+              "instrument": "FatturaPA, documentazione del formato",
+              "url": "https://www.fatturapa.gov.it/it/norme-e-regole/documentazione-fattura-elettronica/formato-fatturapa/",
+              "checkedOn": "2026-12-31"
+            }
+          ]
+        },
+        {
+          "id": "fatturapa-1.5",
+          "specification": "1.5",
+          "schema": "1.2.4",
+          "simplifiedSchema": "1.0.3",
+          "from": "2027-01-11",
+          "to": null,
+          "sources": [
+            {
+              "instrument": "FatturaPA, documentazione del formato",
+              "url": "https://www.fatturapa.gov.it/it/norme-e-regole/documentazione-fattura-elettronica/formato-fatturapa/",
+              "checkedOn": "2026-12-31"
+            },
+            {
+              "instrument": "Specifiche tecniche del formato della FatturaPA, versione 1.5",
+              "url": "https://www.fatturapa.gov.it/export/documenti/fatturapa/v1.5/Specifiche_tecniche_del_formato_FatturaPA_V1.5.pdf",
+              "checkedOn": "2026-12-31"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "changes": [
+    {
+      "date": "2027-01-01",
+      "description": "The Testo unico IVA (D.Lgs. 10/2026) applies (Article 171). Article 21 of D.P.R. 633/1972 is repealed from the same day; its rules on the invoice are in Article 72.",
+      "source": "https://www.normattiva.it/uri-res/N2Ls?urn:nir:stato:decreto.legislativo:2026-01-19;10",
+      "sourceDate": "2026-12-31"
+    },
+    {
+      "date": "2027-01-11",
+      "description": "FatturaPA specification 1.5 with schema 1.2.4 (simplified invoice 1.0.3) replaces 1.4 with 1.2.3 (1.0.2). It adds the tax regime RF21 and the references to the Testo unico IVA.",
+      "source": "https://www.fatturapa.gov.it/it/norme-e-regole/documentazione-fattura-elettronica/formato-fatturapa/",
+      "sourceDate": "2026-12-31"
+    }
+  ],
+  "rateTableSource": {
+    "kind": "authority",
+    "ref": "Agenzia delle Entrate and the Testo unico IVA. Copy each rate you use into the register tax-rates with the page you read.",
+    "effectiveFrom": "2026-12-31",
+    "effectiveTo": null,
+    "checkedOn": "2026-12-31"
+  }
+}

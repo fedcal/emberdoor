@@ -14,7 +14,7 @@
     },
     "jurisdiction": {
       "type": "string",
-      "readBy": ["scripts/check-invoice-rules.mjs"],
+      "readBy": ["scripts/check-invoice-rules.mjs", "scripts/check-invoice-statuses.mjs"],
       "description": "Whose tax pack your planned invoices are compared with: eu or it. No default. A country with no pack is reported as not covered."
     },
     "tolerances": {
