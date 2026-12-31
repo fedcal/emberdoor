@@ -303,7 +303,8 @@ interface DeliveryRead {
   confirmed: true | false | null;               // whether GitHub says the same; null: it was not asked. Only `known` has true or false
   recorded: { state: string, since: string } | null;  // the word of the record, also when it is contradicted
   change: 'merged' | 'open' | 'none' | null;    // the word of GitHub; null: not known
-  reason: string | null;                        // of `not-read`
+  released?: boolean;                           // of `known`: whether a release of the record ever had the task, so that some of it is merged
+  reason: string | null;                        // of `not-read`; `reading`: the answer is on its way, and the window will be told
   problems: { path: string, message: string }[];      // of `damaged`: texts from outside
   readAt?: string;
 }
@@ -370,7 +371,7 @@ No action is offered on a fact that is absent or was not read (review of F2). Th
 | try, production | the delivery record | the approvals: one that could not be read may be a withdrawal |
 
 **A delivery record that was not read holds back nothing before the merge** (the maintainer, 31 December 2026): taking, the analysis, the approval, a pause and going on after it work, and the page says that it was not read. A merge, a cancelling and all that comes after the merge take a record that is `known`, confirmed by GitHub and read at that moment.
-`tasks.facts.read(id, { fresh: true })` reads it so, and `isConfirmed(facts)` of `core/tasks/delivery-answer.mjs` says whether it is. Without `fresh` GitHub is not asked and `confirmed` is null: the button may be there, because it only opens the panel that asks. Whoever can push can add a false step to the record, so the merge also asks GitHub for the pull request and its checks, always.
+`tasks.facts.read(id, { fresh: true })` reads it so, and `isConfirmed(facts)` of `core/tasks/delivery-answer.mjs` says whether it is. A cancelling needs more, `isKnownNotMerged(facts)`: GitHub has no change of the task, open or merged, and no release ever had it. Without `fresh` nothing waits for the network: the last answer is given, or `not-read` with the reason `reading`, and `task` is told to the window when there is another. GitHub is not asked and `confirmed` is null: the button may be there, because it only opens the panel that asks. Whoever can push can add a false step to the record, so the merge also asks GitHub for the pull request and its checks, always.
 
 So the word of a platform alone never offers a merge, a publication, a trial or production: a card that somebody moved is not a check that passed. The step is still the platform's, and the reason says that only the platform says it.
 
