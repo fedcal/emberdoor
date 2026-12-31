@@ -22,7 +22,7 @@ Costruiscono, collaudano, rilasciano e fanno funzionare il software.
 
 | Plugin | Che cosa copre | Stato | Abilitato all'installazione | Agenti | Skill |
 |---|---|---|---|---|---|
-| [`emberdoor-dev`](/it/plugins/dev/) | Ingegneria: architettura, progettazione delle API, sicurezza, integrazioni, UX e accessibilità. | stabile | no | 22 | 26 |
+| [`emberdoor-dev`](/it/plugins/dev/) | Ingegneria: architettura, progettazione delle API, sicurezza, integrazioni, UX e accessibilità. | stabile | no | 22 | 27 |
 | [`emberdoor-quality`](/it/plugins/quality/) | Strategia di test, test di contratto ed end-to-end, prestazioni, osservabilità e affidabilità. | stabile | no | 6 | 5 |
 | [`emberdoor-workflow`](/it/plugins/workflow/) | Abitudini di ingegneria per qualsiasi stack: design, pianificazione, test prima del codice, debug, revisione e chiusura di un branch. | in incubazione | no | 1 | 7 |
 | [`emberdoor-ops`](/it/plugins/ops/) | Consegna e rilascio: pipeline, container, Kubernetes, Terraform, cloud e rilasci. | stabile | no | 6 | 5 |
@@ -58,9 +58,9 @@ Posizionano il progetto e lo gestiscono insieme ad altre persone.
 | Plugin | Che cosa copre | Stato | Abilitato all'installazione | Agenti | Skill |
 |---|---|---|---|---|---|
 | [`emberdoor-growth`](/it/plugins/growth/) | Posizionamento, lancio, pubblico e raccolta fondi per il progetto attorno al codice. | stabile | no | 6 | 7 |
-| [`emberdoor-sales`](/it/plugins/sales/) | Controlla prezzi e offerte rispetto al minimo che scegli. In incubazione: non decide nessun prezzo. | in incubazione | no | 1 | 1 |
-| [`emberdoor-support`](/it/plugins/support/) | Indicatori di soddisfazione dalle risposte grezze, con la loro base. In incubazione: non parla con nessun cliente. | in incubazione | no | 0 | 1 |
-| [`emberdoor-marketing`](/it/plugins/marketing/) | Controlli su post, immagini e video prima che una persona li pubblichi. | in incubazione | no | 1 | 3 |
+| [`emberdoor-sales`](/it/plugins/sales/) | Controlla prezzi e offerte rispetto al minimo che scegli. In incubazione: non decide nessun prezzo. | in incubazione | no | 2 | 1 |
+| [`emberdoor-support`](/it/plugins/support/) | Indicatori di soddisfazione dalle risposte grezze, con la loro base. In incubazione: non parla con nessun cliente. | in incubazione | no | 2 | 1 |
+| [`emberdoor-marketing`](/it/plugins/marketing/) | Controlli su post, immagini e video prima che una persona li pubblichi. | in incubazione | no | 7 | 3 |
 | [`emberdoor-oss`](/it/plugins/oss/) | Governance open source: flusso di contribuzione, RFC, triage delle issue, versioning, avvisi di sicurezza. | stabile | no | 4 | 5 |
 
 ## Reparti di conoscenza e conformità

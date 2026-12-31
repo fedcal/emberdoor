@@ -53,7 +53,15 @@ Quando una esecuzione ha sia segnalazioni sia qualcosa che non ha potuto misurar
 ## Agenti
 
 <!-- gen:agents:start -->
-Questo plugin non ha agenti.
+| Agente | Modello | Effort | Turni max | Strumenti | Note |
+|---|---|---|---|---|---|
+| `journey-designer` | `sonnet` | `medium` | 40 | tutti gli strumenti tranne `NotebookEdit` |  |
+| `support-analyst` | `sonnet` | `medium` | 40 | tutti gli strumenti tranne `NotebookEdit` |  |
+
+| Agente | Quando usarlo | Scrive |
+|---|---|---|
+| `journey-designer` | Use when a customer journey map or service blueprint is created or revised across departments, each stage with an owner, a metric and graded evidence, each step with a failure path. Do not use for the flow inside an interface (ux-architect) or to learn an unfamiliar business domain (domain-researcher). | `review.v1` → `.emberdoor/blackboard/<wave>/journey-designer.json` |
+| `support-analyst` | Use when a support-ticket export needs triage, ticket service levels checking, or customer replies drafting from a versioned policy. Do not use for repository issues and pull requests (issue-triager) or public social replies (social-manager). | `review.v1` → `.emberdoor/blackboard/<wave>/support-analyst.json` |
 <!-- gen:agents:end -->
 
 ## Skill

@@ -147,6 +147,8 @@ un'impostazione sconosciuta, e lo è anche una chiave dichiarata il cui plugin �
 | `business.strategyMinOptions` | `number` | `emberdoor-business` | `registers/strategy-options.json` | `config.json: "business.strategyMinOptions" must be a number, got null — declared by emberdoor-business` |
 | `business.processRunbookAbove` | `number` | `emberdoor-business` | `registers/processes.json` | `config.json: "business.processRunbookAbove" must be a number, got null — declared by emberdoor-business` |
 | `inventory.readingBudget` | `number` | `emberdoor-core` | `lib/inventory/cli.mjs` | `config.json: "inventory.readingBudget" must be a number, got null — declared by emberdoor-core` |
+| `inventory.history` | `boolean` | `emberdoor-core` | `lib/inventory/cli.mjs` | `config.json: "inventory.history" must be true or false, got null — declared by emberdoor-core` |
+| `inventory.historyCommits` | `number` | `emberdoor-core` | `lib/inventory/cli.mjs` | `config.json: "inventory.historyCommits" must be a number, got null — declared by emberdoor-core` |
 | `inventory.maxFileBytes` | `number` | `emberdoor-core` | `lib/inventory/cli.mjs` | `config.json: "inventory.maxFileBytes" must be a number, got null — declared by emberdoor-core` |
 | `deals.dataRoomFiles` | `array` | `emberdoor-deals` | `registers/data-room.json` | `config.json: "deals.dataRoomFiles" must be an array, got null — declared by emberdoor-deals` |
 | `architecture.deployableUnits` | `array` | `emberdoor-dev` | `registers/landscape.json` | `config.json: "architecture.deployableUnits" must be an array, got null — declared by emberdoor-dev` |
@@ -186,6 +188,7 @@ un'impostazione sconosciuta, e lo è anche una chiave dichiarata il cui plugin �
 | `people.maxPeople` | `number` | `emberdoor-people` | `registers/skill-holders.json` | `config.json: "people.maxPeople" must be a number, got null — declared by emberdoor-people` |
 | `people.hoursPerWeek` | `number` | `emberdoor-people` | `registers/skill-needs.json` | `config.json: "people.hoursPerWeek" must be a number, got null — declared by emberdoor-people` |
 | `research.survey` | `object` | `emberdoor-research` | `scripts/report-survey.mjs` | `config.json: "research.survey" must be an object, got null — declared by emberdoor-research` |
+| `research.documents` | `object` | `emberdoor-research` | `skills/docs-site/scripts/doc-normalise.mjs` | `config.json: "research.documents" must be an object, got null — declared by emberdoor-research` |
 | `risk.exerciseIntervalDays` | `number` | `emberdoor-risk` | `registers/critical-activities.json` | `config.json: "risk.exerciseIntervalDays" must be a number, got null — declared by emberdoor-risk` |
 | `sales.promotions` | `object` | `emberdoor-sales` | `scripts/check-price-floor.mjs` | `config.json: "sales.promotions" must be an object, got null — declared by emberdoor-sales` |
 | `sales.catalogue` | `object` | `emberdoor-sales` | `scripts/check-catalogue.mjs` | `config.json: "sales.catalogue" must be an object, got null — declared by emberdoor-sales` |

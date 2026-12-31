@@ -21,7 +21,8 @@ Version 0.3.10 (from `.claude-plugin/plugin.json`). Status: incubating. Licence:
 What the agents themselves say they are not for:
 
 <!-- gen:notfor:start -->
-- `revenue-analyst`: Do not use to choose a price (business-case-analyst) or write the announcement.
+- `pricing-analyst`: Do not use to model a price already chosen (business-case-analyst), to check a price list or discount (revenue-analyst) or to position the product (positioning-strategist).
+- `revenue-analyst`: Do not use to choose a price or a way of charging (pricing-analyst, business-case-analyst) or write the announcement.
 <!-- gen:notfor:end -->
 
 ## Install
@@ -55,7 +56,8 @@ Declared input → output: `price list and offers -> registers, checked`.
 <!-- gen:agents:start -->
 | Agent | Use it when | Model | Effort | Tools | Writes |
 |---|---|---|---|---|---|
-| `revenue-analyst` | Use when a price list, promotion or product export must be read before a discount or price change, saying which findings matter and what else the change touches. Do not use to choose a price (business-case-analyst) or write the announcement. | `sonnet` | `medium` | all tools | `handoff.v2` → `.emberdoor/blackboard/<wave>/revenue-analyst.json` |
+| `pricing-analyst` | Use when a project is about to charge for the first time or to change how it charges, to compare charging models on the same assumptions and record the choice. Do not use to model a price already chosen (business-case-analyst), to check a price list or discount (revenue-analyst) or to position the product (positioning-strategist). | `opus` | `high` | all tools except `NotebookEdit` | `adr.v1` → `.emberdoor/blackboard/<wave>/pricing-analyst.json` |
+| `revenue-analyst` | Use when a price list, promotion or product export must be read before a discount or price change, saying which findings matter and what else the change touches. Do not use to choose a price or a way of charging (pricing-analyst, business-case-analyst) or write the announcement. | `sonnet` | `medium` | all tools | `handoff.v2` → `.emberdoor/blackboard/<wave>/revenue-analyst.json` |
 <!-- gen:agents:end -->
 
 ## Skills

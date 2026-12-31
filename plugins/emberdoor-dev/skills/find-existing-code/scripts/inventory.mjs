@@ -5,9 +5,10 @@
 // nothing: `{ format, complete, entries: [{ path, git: 'unchanged', id }] }`, where `id` is the id git gives a file.
 import { lstatSync, readFileSync } from 'node:fs';
 import path from 'node:path';
+import { STATE_DIRS } from '../../../lib/names.mjs';
 import { runGitWhole } from '../../../lib/safe-git.mjs';
 
-const FOLDERS = ['.emberdoor', '.foundry'];
+const FOLDERS = [...STATE_DIRS].reverse(); // the current name first
 const MAX_BYTES = 256 * 1024 * 1024;
 const LIMITS = { timeoutMs: 60_000, maxBuffer: 256 * 1024 * 1024 };
 const inside = (p) => typeof p === 'string' && p !== '' && !path.isAbsolute(p) && !/^[A-Za-z]:|\\/.test(p) && !p.split('/').includes('..');

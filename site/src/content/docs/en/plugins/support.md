@@ -51,7 +51,15 @@ When a run has both findings and something it could not measure, it exits 2 and 
 ## Agents
 
 <!-- gen:agents:start -->
-This plugin has no agents.
+| Agent | Model | Effort | Max turns | Tools | Notes |
+|---|---|---|---|---|---|
+| `journey-designer` | `sonnet` | `medium` | 40 | all tools except `NotebookEdit` |  |
+| `support-analyst` | `sonnet` | `medium` | 40 | all tools except `NotebookEdit` |  |
+
+| Agent | Use it when | Writes |
+|---|---|---|
+| `journey-designer` | Use when a customer journey map or service blueprint is created or revised across departments, each stage with an owner, a metric and graded evidence, each step with a failure path. Do not use for the flow inside an interface (ux-architect) or to learn an unfamiliar business domain (domain-researcher). | `review.v1` → `.emberdoor/blackboard/<wave>/journey-designer.json` |
+| `support-analyst` | Use when a support-ticket export needs triage, ticket service levels checking, or customer replies drafting from a versioned policy. Do not use for repository issues and pull requests (issue-triager) or public social replies (social-manager). | `review.v1` → `.emberdoor/blackboard/<wave>/support-analyst.json` |
 <!-- gen:agents:end -->
 
 ## Skills

@@ -36,6 +36,7 @@
   "emberdoor-dev:design-api-contract": "http orders-service --from contracts/orders.yaml",
   "emberdoor-dev:design-controls": "dist/invoice/index.html",
   "emberdoor-dev:design-direction": "\"a site for a bakery that takes orders by phone\"",
+  "emberdoor-dev:design-mobile-first": "src/ --page dist/index.html",
   "emberdoor-dev:design-palette": "--seed '#0b5fff'",
   "emberdoor-dev:design-tokens": "--audit --themes light,dark --src src/",
   "emberdoor-dev:design-typography": "--check src/styles",

@@ -97,7 +97,7 @@
       "status": "stable",
       "defaultEnabled": false,
       "agents": 22,
-      "skills": 26
+      "skills": 27
     },
     {
       "id": "emberdoor-economics",
@@ -150,7 +150,7 @@
       "version": "0.3.10",
       "status": "incubating",
       "defaultEnabled": false,
-      "agents": 1,
+      "agents": 7,
       "skills": 3
     },
     {
@@ -249,7 +249,7 @@
       "version": "0.3.10",
       "status": "incubating",
       "defaultEnabled": false,
-      "agents": 1,
+      "agents": 2,
       "skills": 1
     },
     {
@@ -285,7 +285,7 @@
       "version": "0.3.10",
       "status": "incubating",
       "defaultEnabled": false,
-      "agents": 0,
+      "agents": 2,
       "skills": 1
     },
     {
