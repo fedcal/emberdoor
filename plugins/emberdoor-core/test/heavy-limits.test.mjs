@@ -186,9 +186,9 @@ describe('scripts/heavy.sh, the limits', { skip }, () => {
 
   // A shell whose command is ended goes on to the next one, unless it is stopped before it can notice.
   const SHELLS = ['sh', 'bash', '/bin/bash', 'zsh', 'dash'].filter((s) => spawnSync(s, ['-c', ':'], { timeout: 20_000 }).status === 0);
-  for (const [why, code] of [['limit', 124], ['SIGTERM', 143]]) {
-    test(`the next step of a script never runs after the stop (${why})`, async () => {
-      const each = 6;
+  for (const [why, code, round] of ['1', '2', '3'].flatMap((n) => [['limit', 124, n], ['SIGTERM', 143, n]])) {
+    test(`the next step of a script never runs after the stop (${why}, round ${round})`, async () => {
+      const each = 2; // in rounds: on a loaded machine thirty queues at once take longer to start than the test waits
       const q = limits({ HEAVY_PLACES: String(SHELLS.length * each), HEAVY_LIMIT: why === 'limit' ? '3' : '0' });
       const runs = SHELLS.flatMap((shell) => Array.from({ length: each }, (_, i) => {
         const id = `${shell.replaceAll('/', '_')}-${i}`;

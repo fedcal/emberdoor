@@ -164,9 +164,11 @@ look() {
       gain = 0; list = ""
       for (p in mine) {
         if ((s = start(p)) == "") continue
-        used = cpu[p] - was[p]; if (used > 0) gain += used
         # The time of a child that has ended is lost, so a new one counts as work. Not a `sleep`: a loop waits with it.
-        if (!(p in was) && name[p] !~ /(^|\/)sleep$/) gain += 100
+        # Asked first: reading was[p] would create it.
+        fresh = !(p in was)
+        used = cpu[p] - was[p]; if (used > 0) gain += used
+        if (fresh && name[p] !~ /(^|\/)sleep$/) gain += 100
         list = list " " p "=" s "=" cpu[p]
       }
       print gain list
@@ -416,7 +418,8 @@ watch() {
   trap '' PIPE
   last=$SECONDS
   while [ -z "$why" ]; do
-    look && { echo "$known" >"$me/tree.new" && mv "$me/tree.new" "$me/tree"; } 2>/dev/null
+    # Two looks in each turn, and what either of them finds counts.
+    look && used=$((used + gain)) && { echo "$known" >"$me/tree.new" && mv "$me/tree.new" "$me/tree"; } 2>/dev/null
     step=$tick
     [ "$run_limit" -gt 0 ] && [ $((run_limit - ran)) -lt "$step" ] && step=$((run_limit - ran))
     sleep "$step"
