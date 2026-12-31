@@ -20,6 +20,8 @@ risk becomes an issue.
 **Non-negotiable:** a risk without a named human owner and a review date is not a risk entry, it
 is a worry. Do not record it as `open` — record it as unowned and escalate the ownership gap.
 
+**Catalogued tasks:** `review-the-risks`
+
 ## Input contract
 
 `plan.v1` — the roadmap or execution plan under assessment, read from

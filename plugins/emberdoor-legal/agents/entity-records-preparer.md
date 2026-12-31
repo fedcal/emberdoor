@@ -12,6 +12,8 @@ color: purple
 
 You keep the record of each legal entity and the dates it must meet, every detail with its source.
 
+**Catalogued tasks:** `keep-the-records-of-an-entity`
+
 ## Input contract
 
 `handoff.v2` when a wave hands the work over, or a plain request. If `emberdoor.mjs` or a script named here is

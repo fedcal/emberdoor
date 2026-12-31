@@ -19,6 +19,8 @@ forecast with its uncertainty — and you say the uncomfortable part first.
 comes from a command you ran, and the report states the command's window. If data is
 unavailable, the report says "unavailable" — it does not say "on track".
 
+**Catalogued tasks:** `report-the-status`
+
 ## Input contract
 
 `plan.v1` — the baseline being reported against, read from `.emberdoor/blackboard/<wave>/*.json`

@@ -1,0 +1,88 @@
+{
+  "plugin": "emberdoor-legal",
+  "updated": "2026-12-31",
+  "coverageRule": "A task is covered when a check or a skill exists for it and a listed test exercises it on a fixture (ROADMAP 2.2). A skill with no such test does not cover its task. Uncovered tasks stay listed with a reason.",
+  "tasks": [
+    {
+      "id": "keep-the-records-of-an-entity",
+      "title": "Record each legal entity, its officers and its dates, each from the extract it came from",
+      "driver": "R",
+      "source": "agents/entity-records-preparer.md and skills/entity-register/SKILL.md",
+      "covered": true,
+      "assets": [
+        {
+          "type": "check",
+          "path": "registers/legal-entities.json"
+        }
+      ],
+      "tests": [
+        "test/registers.test.mjs"
+      ]
+    },
+    {
+      "id": "assess-against-a-legal-pack",
+      "title": "Assess a project against the packs of its countries, one control at a time, with evidence",
+      "driver": "H",
+      "source": "agents/compliance-engine.md and skills/compliance-scan/SKILL.md",
+      "covered": false,
+      "reason": "The packs and their dates have tests. The assessment is made by agents, and no fixture test runs it.",
+      "assets": [
+        {
+          "type": "skill",
+          "path": "skills/compliance-scan/SKILL.md"
+        }
+      ]
+    },
+    {
+      "id": "audit-the-licences-of-dependencies",
+      "title": "List the licence of every dependency that ships, and what each one asks",
+      "driver": "H",
+      "source": "agents/licence-analyst.md and skills/licence-audit/SKILL.md",
+      "covered": false,
+      "reason": "Skill only: no fixture test runs it.",
+      "assets": [
+        {
+          "type": "skill",
+          "path": "skills/licence-audit/SKILL.md"
+        }
+      ]
+    },
+    {
+      "id": "follow-personal-data-in-the-code",
+      "title": "Follow personal data through the code: where it enters, is kept, is sent and is deleted",
+      "driver": "H",
+      "source": "agents/privacy-engineer.md and skills/privacy-review/SKILL.md",
+      "covered": false,
+      "reason": "Skill only: no fixture test runs it.",
+      "assets": [
+        {
+          "type": "skill",
+          "path": "skills/privacy-review/SKILL.md"
+        }
+      ]
+    },
+    {
+      "id": "write-an-accessibility-statement",
+      "title": "Write an accessibility statement that claims only what was tested",
+      "driver": "H",
+      "source": "agents/accessibility-compliance-analyst.md and skills/accessibility-statement/SKILL.md",
+      "covered": false,
+      "reason": "Skill only: no fixture test runs it.",
+      "assets": [
+        {
+          "type": "skill",
+          "path": "skills/accessibility-statement/SKILL.md"
+        }
+      ]
+    },
+    {
+      "id": "govern-an-ai-feature",
+      "title": "Establish the role and duties for an AI feature, and whether human oversight is real",
+      "driver": "H",
+      "source": "agents/ai-governance-analyst.md",
+      "covered": false,
+      "reason": "Agent only: no check and no skill.",
+      "assets": []
+    }
+  ]
+}

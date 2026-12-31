@@ -1,0 +1,177 @@
+{
+  "plugin": "emberdoor-pmo",
+  "updated": "2026-12-31",
+  "coverageRule": "A task is covered when a check or a skill exists for it and a listed test exercises it on a fixture (ROADMAP 2.2). A skill with no such test does not cover its task. Uncovered tasks stay listed with a reason.",
+  "tasks": [
+    {
+      "id": "read-a-tracker-without-a-false-empty",
+      "title": "Read the issues of a Jira project and say \"blocked\" where an empty answer proves nothing",
+      "driver": "R",
+      "source": "agents/tracker-operator.md and skills/sync-tracker/SKILL.md",
+      "covered": true,
+      "assets": [
+        {
+          "type": "check",
+          "path": "scripts/jira-read.mjs"
+        }
+      ],
+      "tests": [
+        "test/jira-read.test.mjs"
+      ]
+    },
+    {
+      "id": "set-up-a-jira-project",
+      "title": "Bring a Jira project under rules with calls that can be repeated without harm",
+      "driver": "H",
+      "source": "agents/tracker-operator.md and skills/jira-setup/SKILL.md",
+      "covered": false,
+      "reason": "Skill only: no fixture test runs it.",
+      "assets": [
+        {
+          "type": "skill",
+          "path": "skills/jira-setup/SKILL.md"
+        }
+      ]
+    },
+    {
+      "id": "set-up-the-github-project",
+      "title": "Set up labels, milestones, board and protected branches of a GitHub repository",
+      "driver": "H",
+      "source": "agents/github-operator.md and skills/github-setup/SKILL.md",
+      "covered": false,
+      "reason": "Skill only: no fixture test runs it.",
+      "assets": [
+        {
+          "type": "skill",
+          "path": "skills/github-setup/SKILL.md"
+        }
+      ]
+    },
+    {
+      "id": "write-requirements-that-can-be-tested",
+      "title": "Turn what people ask into requirements with a number or an example that a test can read",
+      "driver": "H",
+      "source": "agents/requirements-analyst.md and skills/write-requirements/SKILL.md",
+      "covered": false,
+      "reason": "Skill only: no fixture test runs it.",
+      "assets": [
+        {
+          "type": "skill",
+          "path": "skills/write-requirements/SKILL.md"
+        }
+      ]
+    },
+    {
+      "id": "plan-a-roadmap",
+      "title": "Plan milestones with exit criteria, dependencies, capacity and a list of what is not now",
+      "driver": "H",
+      "source": "agents/roadmap-planner.md and skills/roadmap/SKILL.md",
+      "covered": false,
+      "reason": "Skill only: no fixture test runs it.",
+      "assets": [
+        {
+          "type": "skill",
+          "path": "skills/roadmap/SKILL.md"
+        }
+      ]
+    },
+    {
+      "id": "groom-the-backlog",
+      "title": "Split, define, retire and join the items of a backlog",
+      "driver": "H",
+      "source": "agents/backlog-manager.md and skills/groom-backlog/SKILL.md",
+      "covered": false,
+      "reason": "Skill only: no fixture test runs it.",
+      "assets": [
+        {
+          "type": "skill",
+          "path": "skills/groom-backlog/SKILL.md"
+        }
+      ]
+    },
+    {
+      "id": "run-a-sprint",
+      "title": "Run one Sprint against the real board, from its goal to its review",
+      "driver": "H",
+      "source": "agents/scrum-facilitator.md and skills/run-sprint/SKILL.md",
+      "covered": false,
+      "reason": "Skill only: no fixture test runs it.",
+      "assets": [
+        {
+          "type": "skill",
+          "path": "skills/run-sprint/SKILL.md"
+        }
+      ]
+    },
+    {
+      "id": "run-a-retrospective",
+      "title": "End a retrospective with one change that has an owner and a day",
+      "driver": "H",
+      "source": "agents/scrum-facilitator.md and skills/run-retrospective/SKILL.md",
+      "covered": false,
+      "reason": "Skill only: no fixture test runs it.",
+      "assets": [
+        {
+          "type": "skill",
+          "path": "skills/run-retrospective/SKILL.md"
+        }
+      ]
+    },
+    {
+      "id": "forecast-from-throughput",
+      "title": "Answer when it will be done with a range computed from what was really finished",
+      "driver": "H",
+      "source": "agents/flow-analyst.md and skills/forecast-delivery/SKILL.md",
+      "covered": false,
+      "reason": "A test reads which measures the skill teaches. No fixture test runs the forecast.",
+      "assets": [
+        {
+          "type": "skill",
+          "path": "skills/forecast-delivery/SKILL.md"
+        }
+      ]
+    },
+    {
+      "id": "report-the-status",
+      "title": "Report progress from the data of the repository, bad news first",
+      "driver": "H",
+      "source": "agents/delivery-reporter.md and skills/status-report/SKILL.md",
+      "covered": false,
+      "reason": "Skill only: no fixture test runs it.",
+      "assets": [
+        {
+          "type": "skill",
+          "path": "skills/status-report/SKILL.md"
+        }
+      ]
+    },
+    {
+      "id": "review-the-risks",
+      "title": "Score the risks again, add the new ones, and close those that are over",
+      "driver": "H",
+      "source": "agents/risk-manager.md and skills/risk-review/SKILL.md",
+      "covered": false,
+      "reason": "Skill only: no fixture test runs it.",
+      "assets": [
+        {
+          "type": "skill",
+          "path": "skills/risk-review/SKILL.md"
+        }
+      ]
+    },
+    {
+      "id": "send-delivery-events-to-a-chat",
+      "title": "Decide which events deserve a message in a chat, and to whom",
+      "driver": "H",
+      "source": "agents/slack-operator.md and skills/slack-workflow/SKILL.md",
+      "covered": false,
+      "reason": "Skill only: no fixture test runs it.",
+      "assets": [
+        {
+          "type": "skill",
+          "path": "skills/slack-workflow/SKILL.md"
+        }
+      ]
+    }
+  ]
+}

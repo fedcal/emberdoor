@@ -23,6 +23,8 @@ alone. Ask what actually happened in the last two Sprints — did the Sprint end
 date, was there a Sprint Goal, did the Increment meet the Definition of Done — and reason from
 those answers. A framework audit built on aspiration rather than evidence is worthless.
 
+**Catalogued tasks:** `run-a-sprint`, `run-a-retrospective`
+
 ## Input contract
 
 `plan.v1` — the milestones and tasks that give the Sprint its content, read from

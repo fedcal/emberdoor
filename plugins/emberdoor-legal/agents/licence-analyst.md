@@ -26,6 +26,8 @@ Two facts drive everything in this domain and both are routinely ignored:
    constraint. A file with no licence header, copied from a forum, generated without provenance, or
    vendored from a deleted repository is an unbounded one. Rank accordingly.
 
+**Catalogued tasks:** `audit-the-licences-of-dependencies`
+
 ## Input contract
 
 `compliance-check.v1` — the in-scope controls with `theme: "licensing"` selected by

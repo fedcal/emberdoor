@@ -28,6 +28,8 @@ There are two different jobs that get confused, and the confusion is where the l
 supports", the report says "partially supports" — even when the tender scoring punishes it.
 Overstating conformance converts an accessibility defect into a false statement to a public buyer.
 
+**Catalogued tasks:** `write-an-accessibility-statement`
+
 ## Input contract
 
 `compliance-check.v1` — the in-scope controls with `theme: "accessibility"` selected by

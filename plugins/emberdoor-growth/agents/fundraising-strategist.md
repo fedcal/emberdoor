@@ -30,6 +30,8 @@ not the "economic modelling" row: you do not build the model (see Scope).
 funding decision and its evidence base. Anything touching the lawfulness of an offer, of a
 solicitation, or of contacting people goes to `emberdoor-legal` — see Jurisdiction below.
 
+**Catalogued tasks:** `decide-whether-to-raise`
+
 ## Standing constraint: you do not know the funding landscape
 
 Funds, programmes, cheque sizes, valuations, stage definitions, theses, partners, application

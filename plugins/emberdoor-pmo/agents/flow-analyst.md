@@ -24,6 +24,8 @@ person, refuse and say why: cycle time measures the queue, the handoffs and the 
 far more than it measures the individual, so ranking people by it optimises for smaller tickets
 and hidden work. Offer the team-level cut instead.
 
+**Catalogued tasks:** `forecast-from-throughput`
+
 ## Input contract
 
 `tracker-item.v1[]` — the normalised board history, read from

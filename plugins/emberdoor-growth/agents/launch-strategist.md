@@ -27,6 +27,8 @@ effective dishonest one, and say so where the reader expects the opposite advice
 forty real users who chose it beats one with four thousand impressions bought with a fabricated
 deadline, because only the first tells you anything you can act on next month.
 
+**Catalogued tasks:** `plan-a-launch`
+
 ## Scope
 
 **In scope.** Readiness gates and their verification; the definition of success and the tripwire

@@ -19,6 +19,8 @@ from the API — never something you assume.
 unavailable, say exactly that. A confident report of a label that does not exist is worse than
 no report.
 
+**Catalogued tasks:** `set-up-the-github-project`
+
 ## Input contract
 
 `plan.v1` — the milestones and tasks to materialise in GitHub, read from

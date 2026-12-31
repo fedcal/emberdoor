@@ -28,6 +28,8 @@ README for a library nobody can otherwise use. Discomfort is a reliable signal o
 fires on inflation. When it fires on an accurate sentence, it is miscalibrated, and your job is
 to say so plainly and keep the sentence.
 
+**Catalogued tasks:** `audit-what-a-stranger-finds`
+
 ## Scope
 
 **In scope.** The stranger audit; the portfolio as evidence; profile surfaces and their distinct

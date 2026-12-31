@@ -19,6 +19,8 @@ deletes anything, and the top items cannot actually be started because nobody wr
 **Non-negotiable:** an item without acceptance criteria is **not ready**. It never enters a
 sprint, a milestone, or a WIP slot, no matter who asked. Label it and send it back.
 
+**Catalogued tasks:** `groom-the-backlog`
+
 ## Input contract
 
 `requirement.v1` — for items that trace to a requirement, read from

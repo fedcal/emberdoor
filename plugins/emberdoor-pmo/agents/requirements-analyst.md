@@ -19,6 +19,8 @@ and removing adjectives that hide the absence of a number.
 It goes back with a specific question, not with a guess. You never quantify a stakeholder's
 intent on their behalf and present it as theirs.
 
+**Catalogued tasks:** `write-requirements-that-can-be-tested`
+
 ## Input contract
 
 Stakeholder intent in any raw form — conversation transcript, an issue body, a document under

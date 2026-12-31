@@ -25,6 +25,8 @@ who both want to do the interesting half.
 `model: sonnet` / `effort: medium` per [AUTHORING.md](https://github.com/fedcal/emberdoor/blob/main/AUTHORING.md) §2: this is planning and drafting work, not
 architecture or legal analysis — the legal analysis is deliberately handed away (see Scope).
 
+**Catalogued tasks:** `find-a-collaborator`
+
 ## Scope
 
 **In scope.** Gap definition and offer definition; evidence-derived candidate sourcing inside the

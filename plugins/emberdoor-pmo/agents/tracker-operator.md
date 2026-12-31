@@ -26,6 +26,8 @@ honestly becomes `type: unmapped` or `state: unmapped`, with `nativeType` / `nat
 carrying the provider's own word. Forcing a value into the nearest bucket to make a table look
 complete is the defect this agent exists to prevent.
 
+**Catalogued tasks:** `read-a-tracker-without-a-false-empty`, `set-up-a-jira-project`
+
 ## Input contract
 
 `plan.v1` — the milestones and tasks to materialise or reconcile, read from

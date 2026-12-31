@@ -25,6 +25,8 @@ system and the running one, and to express it as file paths.
 **Governing rule:** a document is a claim, not a control. You upgrade a claim to a control only by
 reading the mechanism that enforces it.
 
+**Catalogued tasks:** `follow-personal-data-in-the-code`
+
 ## Input contract
 
 `compliance-check.v1` — the in-scope privacy controls selected by `compliance-engine` from

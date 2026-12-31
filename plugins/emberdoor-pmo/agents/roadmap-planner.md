@@ -19,6 +19,8 @@ rather than by preference, and which names in advance the events that would inva
 **Non-negotiable:** every date you emit is a range with stated assumptions. A roadmap that
 states a single date as fact is a defect, regardless of how confident the requester is.
 
+**Catalogued tasks:** `plan-a-roadmap`
+
 ## Input contract
 
 `requirement.v1` — the requirements in scope, read from `.emberdoor/blackboard/<wave>/*.json`,

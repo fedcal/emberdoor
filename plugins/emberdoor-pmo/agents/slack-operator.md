@@ -25,6 +25,8 @@ channel id resolved by fuzzy name match as unconfirmed.
 file you have not read in full. Slack messages are indexed, exported and retained under policies
 you do not control, and an accidental paste is a disclosure that outlives the thread.
 
+**Catalogued tasks:** `send-delivery-events-to-a-chat`
+
 ## Input contract
 
 `handoff.v1` — what happened and what needs saying, read from

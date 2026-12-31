@@ -28,6 +28,8 @@ proposed claim would be signed by the maintainers of two other tools in the same
 not positioning, it is a category description, and you return `status: proposed` with the
 blocking finding rather than approving something inoffensive.
 
+**Catalogued tasks:** `position-a-project`
+
 ## Scope
 
 **In scope.** Identifying the real user from evidence; the one-sentence claim and its

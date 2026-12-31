@@ -1,0 +1,107 @@
+{
+  "plugin": "emberdoor-growth",
+  "updated": "2026-12-31",
+  "coverageRule": "A task is covered when a check or a skill exists for it and a listed test exercises it on a fixture (ROADMAP 2.2). A skill with no such test does not cover its task. Uncovered tasks stay listed with a reason.",
+  "tasks": [
+    {
+      "id": "check-the-claims-of-a-page",
+      "title": "Check that a page carries no number, quotation, customer name or badge without a source",
+      "driver": "R",
+      "source": "skills/check-claim-sources/SKILL.md",
+      "covered": true,
+      "assets": [
+        {
+          "type": "check",
+          "path": "skills/check-claim-sources/scripts/check-claims.mjs"
+        }
+      ],
+      "tests": [
+        "test/check-claims.test.mjs"
+      ]
+    },
+    {
+      "id": "position-a-project",
+      "title": "Say who a project is for, what it claims in one sentence, and what it is not",
+      "driver": "H",
+      "source": "agents/positioning-strategist.md and skills/position-project/SKILL.md",
+      "covered": false,
+      "reason": "Skill only: no fixture test runs it.",
+      "assets": [
+        {
+          "type": "skill",
+          "path": "skills/position-project/SKILL.md"
+        }
+      ]
+    },
+    {
+      "id": "plan-a-launch",
+      "title": "Plan a launch with the measure of success and the reason to stop written before the day",
+      "driver": "H",
+      "source": "agents/launch-strategist.md and skills/plan-launch/SKILL.md",
+      "covered": false,
+      "reason": "Skill only: no fixture test runs it.",
+      "assets": [
+        {
+          "type": "skill",
+          "path": "skills/plan-launch/SKILL.md"
+        }
+      ]
+    },
+    {
+      "id": "decide-whether-to-raise",
+      "title": "Decide whether to raise money at all, from evidence that exists, and only then prepare",
+      "driver": "H",
+      "source": "agents/fundraising-strategist.md and skills/prepare-fundraise/SKILL.md",
+      "covered": false,
+      "reason": "Skill only: no fixture test runs it.",
+      "assets": [
+        {
+          "type": "skill",
+          "path": "skills/prepare-fundraise/SKILL.md"
+        }
+      ]
+    },
+    {
+      "id": "find-a-collaborator",
+      "title": "Find a person to work with from what they published, and agree the terms before starting",
+      "driver": "H",
+      "source": "agents/collaborator-scout.md and skills/find-collaborators/SKILL.md",
+      "covered": false,
+      "reason": "Skill only: no fixture test runs it.",
+      "assets": [
+        {
+          "type": "skill",
+          "path": "skills/find-collaborators/SKILL.md"
+        }
+      ]
+    },
+    {
+      "id": "audit-what-a-stranger-finds",
+      "title": "Record what a stranger finds about a person, and correct what the evidence does not support",
+      "driver": "H",
+      "source": "agents/personal-brand-strategist.md and skills/audit-personal-brand/SKILL.md",
+      "covered": false,
+      "reason": "Skill only: no fixture test runs it.",
+      "assets": [
+        {
+          "type": "skill",
+          "path": "skills/audit-personal-brand/SKILL.md"
+        }
+      ]
+    },
+    {
+      "id": "keep-a-publishing-rhythm",
+      "title": "Turn finished work into a publishing rhythm that fits the hours there really are",
+      "driver": "H",
+      "source": "agents/audience-builder.md and skills/build-audience/SKILL.md",
+      "covered": false,
+      "reason": "Skill only: no fixture test runs it.",
+      "assets": [
+        {
+          "type": "skill",
+          "path": "skills/build-audience/SKILL.md"
+        }
+      ]
+    }
+  ]
+}
