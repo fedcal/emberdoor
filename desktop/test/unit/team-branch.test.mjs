@@ -34,7 +34,7 @@ describe('the team file on its branch', { skip: process.platform === 'win32' && 
     const task = taskFrom({ key: '70' });
     const facts = { task, mapped: null, delivery: null, run: null, me: null, unread: [], taskNow: 't', analysis: { version: 1, blocking: 0, missing: [], document: DIGEST }, approvals: [] };
     const yes = { valid: true, approval: { subject: { kind: 'analysis', id: task.key, version: 1, document: DIGEST, task: 't' }, by: { provider: 'github', accountId: '1' }, answer: 'yes' } };
-    const now = { facts: { ...facts, approvals: [yes] }, meanwhile: null, asked: [], history: [], isFull: false };
+    const now = { facts: { ...facts, approvals: [yes] }, meanwhile: null, asked: [], history: [], isFull: false, asks: [], says: () => true };
     const history = { add: async (id, line) => { if (now.isFull) throw new Error('no space'); now.history.push([id, line]); now.onRecord?.(id); } };
     const ask = async (folder, question) => {
       now.asked.push(question.ask);
@@ -43,7 +43,8 @@ describe('the team file on its branch', { skip: process.platform === 'win32' && 
       return JSON.parse(run.stdout);
     };
     const project = { ...repo.given.project, seen: (request) => { if (request.project !== project.folder()) throw Object.assign(new Error('other-project'), { code: 'other-project' }); return repo.folder; } };
-    const given = { ...repo.given, project, tell: () => {}, tasks: { history, store: { read: async () => task }, facts: { read: async () => now.facts } } };
+    const askToConfirm = async (question) => { now.asks.push(question); return now.says(); };
+    const given = { ...repo.given, project, askToConfirm, tell: () => {}, tasks: { history, store: { read: async () => task }, facts: { read: async () => now.facts } } };
     const delivery = { read: async () => ({ state: 'found', repository: 'example/orders' }) };
     const githubRead = { abilities: async () => ({ state: 'ok', value: { account: { provider: 'github', accountId: '583231' } } }) };
     const made_ = commands(given, { ask, delivery, githubRead, now: () => new Date('2026-12-25T10:00:00Z') });
@@ -200,7 +201,7 @@ describe('the team file on its branch', { skip: process.platform === 'win32' && 
     assert.equal(s.tip(), at);
   });
 
-  test('a team file that is a link, or that cannot be read, is never written over', async () => {
+  test('a team file that is a link, or that cannot be read, is written over by no choice, and after a yes by the proposal', async () => {
     const s = await open();
     const blob = s.git('rev-parse', 'main:README.md');
     const tree = (lines) => execFileSync('git', ['mktree'], { cwd: s.top, input: lines, encoding: 'utf8' }).trim();
@@ -212,13 +213,48 @@ describe('the team file on its branch', { skip: process.platform === 'win32' && 
     }, task70);
     s.git('update-ref', 'refs/heads/analysis/70', s.git('commit-tree', root, '-p', s.tip(), '-m', 'a link'));
     const at = s.tip();
-    for (const [act, more] of [['add', { agent: ADDED }], ['reset', {}]]) assert.deepEqual(await s.change(act, more), { outcome: 'refused', reason: 'team-file-not-read' }, act);
+    assert.deepEqual([await s.change('add', { agent: ADDED }), s.now.asks], [{ outcome: 'refused', reason: 'team-file-not-read' }, []]);
+    s.now.says = () => false;
+    assert.deepEqual([await s.change('reset'), s.now.asks.length], [{ outcome: 'cancelled' }, 1]);
     assert.equal((await s.read()).isUnreadable, true);
     await assert.rejects(teamOf(s.task), /team-not-read/);
     assert.equal(s.tip(), at);
     const bad = await s.commit('analysis/70', { [FILE]: '{ not json' });
     assert.equal((await s.change('add', { agent: ADDED })).reason, 'team-file-not-read');
     assert.equal(s.tip(), bad);
+  });
+
+  test('back to the proposal takes the place of a file that cannot be read, and of one of another task after saying of which', async () => {
+    const other = JSON.stringify({ schema: 'task-team.v1', task: 'PRE-71', analysis: DIGEST, changes: [] });
+    for (const [text, line] of [['{ not json', ['confirm.team.reset.unreadable']], ['{}', ['confirm.team.reset.unreadable']], [other, ['confirm.team.reset.other', { task: 'PRE-71' }]]]) {
+      const s = await open({ files: { 'docs/tasks/70/analysis.md': whole(), [FILE]: text } });
+      const view = await s.read();
+      assert.deepEqual([view.isUnreadable, view.otherTask], [true, text === other ? 'PRE-71' : null]);
+      const from = s.tip();
+      assert.deepEqual(await s.change('reset'), { outcome: 'saved' });
+      assert.deepEqual(s.now.asks, [{ title: ['confirm.team.reset.title'], lines: [line, ['confirm.team.reset.kept']], button: ['confirm.team.reset.button'] }]);
+      assert.equal(s.git('rev-parse', `${s.tip()}~1`), from);
+      assert.equal(s.git('diff-tree', '--no-commit-id', '--name-status', '-r', s.tip()), `M\t${FILE}`);
+      const saved = JSON.parse(s.git('show', `${s.tip()}:${FILE}`));
+      assert.deepEqual([saved.task, saved.changes], ['70', []]);
+      assert.equal((await s.read()).isUnreadable, false);
+      assert.deepEqual(await s.change('add', { agent: ADDED }), { outcome: 'saved' });
+      assert.equal(s.now.asks.length, 1, 'a file that can be read is changed without a question, as before');
+    }
+  });
+
+  test('what changes while that question is open is not written over', async () => {
+    const s = await open({ files: { 'docs/tasks/70/analysis.md': whole(), [FILE]: '{ not json' } });
+    const from = s.tip();
+    const { approvals } = s.now.facts;
+    s.now.says = () => { s.now.facts = { ...s.now.facts, approvals: [] }; return true; };
+    assert.deepEqual(await s.change('reset'), { outcome: 'refused', reason: 'not-assigned' });
+    s.now.facts = { ...s.now.facts, approvals };
+    let theirs;
+    s.now.says = async () => { theirs = await s.commit('analysis/70', { [FILE]: '{ theirs' }); await fresh(); return true; };
+    assert.deepEqual(await s.change('reset'), { outcome: 'refused', reason: 'branch-moved' });
+    assert.notEqual(theirs, from);
+    assert.equal(s.tip(), theirs);
   });
 
   test('another project on the page is refused, before and while the choice is made', async () => {

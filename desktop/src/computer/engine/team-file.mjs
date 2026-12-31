@@ -6,6 +6,7 @@
  *   read(project, key)     { state: 'absent' | 'found' | 'unreadable' | 'no-repository', saved, commit, tip, analysis }. It
  *                          throws when nobody can say. `analysis` is `{ text, document }` as it is at that `tip`, or null:
  *                          both come from one look, so nobody is shown a team of one version and the file of another
+ *                          `otherTask`: what a file that is not of this task says of whose it is, when it says it
  *   write(project, { key, choice, seen, tip, message, author, at })
  *                          one commit on the branch of this computer: `{ ok }` as `put` of analysis-branch.mjs answers.
  *                          `seen` is the version of the analysis and `tip` the commit that the file was read at: when
@@ -21,6 +22,7 @@ import { createBranchWork } from '../tasks/analysis-branch.mjs';
 const MAX_BYTES = 64 * 1024;
 const PLAIN = ['100644', '100755'];
 const NAME = 'team.json';
+const LONGEST_KEY = 100;
 
 /** `put` compares the analysis before it asks for the files. For the person both are one thing: the branch went on. */
 const OTHER_VERSION = 'other-version';
@@ -55,7 +57,8 @@ export function createTeamFile(given, options) {
     const at = { commit: found.commit, tip, analysis: { text: found.text, document: found.document } };
     if (file.state !== 'found') return { state: file.state, saved: null, ...at };
     const saved = parsed(file.text);
-    return saved?.task === key ? { state: 'found', saved, ...at } : { state: 'unreadable', saved: null, ...at };
+    if (saved?.task === key) return { state: 'found', saved, ...at };
+    return { state: 'unreadable', saved: null, otherTask: typeof saved?.task === 'string' && saved.task !== '' ? saved.task.slice(0, LONGEST_KEY) : null, ...at };
   }
 
   /** `put` asks for the files just before it commits, after its own look at the branch, and moves it from that place only. */

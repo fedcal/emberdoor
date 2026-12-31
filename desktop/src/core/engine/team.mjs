@@ -131,7 +131,7 @@ export function viewOf({ answer, saved, analysis, touches }) {
     off, others: proposal.agents.filter((one) => !shown.has(one.id)).map(({ id, department, available }) => ({ id, department, available })),
     order: isAsProposed ? proposal.order : change.order, notCalled: notCalledOf(proposal.departments, inTeam, touches),
     gaps: check.gaps, covered: check.covered, called: change?.called ?? [], refused: check.refused, missing: check.missing,
-    candidates: candidatesOf(proposal), changes: changesOf(saved.saved), isChosen: saved.state !== 'absent', isUnreadable: saved.state === 'unreadable',
+    candidates: candidatesOf(proposal), changes: changesOf(saved.saved), isChosen: saved.state !== 'absent', isUnreadable: saved.state === 'unreadable', otherTask: saved.otherTask ?? null,
     isStale: saved.state === 'found' && saved.saved.analysis !== analysis, isReady: check.state === 'ok',
   };
 }

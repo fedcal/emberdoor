@@ -70,6 +70,15 @@ test('the page says the order, when each works, how many use the plan, and which
   assert.match(await drawn(viewFor({})), /No team can be proposed.* Open the task/);
 });
 
+test('with a team file that cannot be read the page offers the proposal, and says of which other task the file is', { skip: OFF }, async () => {
+  const open = { project: { path: '/p', name: 'p' }, task: { id: 't', state: 'reading' } };
+  const view = { ...viewFor({ code: { answer: 'yes', point: 'C1', kinds: ['go'] } }), isUnreadable: true, otherTask: null };
+  const drawn = async (one, language = 'en') => page('team', language, { ...open, team: { id: 't', view: one } });
+  assert.match(await drawn(staged(view, 'assigned')), /id="team-reset"/);
+  assert.doesNotMatch(await drawn(staged(view, 'after')), /id="team-reset"/);
+  for (const [language, says] of [['en', /says that it is of another task, PRE-71/], ['it', /dice di essere di un’altra attività, PRE-71/]]) assert.match(await drawn(staged({ ...view, otherTask: 'PRE-71' }, 'assigned'), language), says);
+});
+
 test('the team and the departments have every text, in both languages', { skip: OFF }, async () => {
   const views = [viewFor({ code: { answer: 'yes', point: 'C1', kinds: ['go'] } }), viewFor({})];
   const open = { project: { path: '/p', name: 'p' }, task: { id: 't', state: 'reading' } };

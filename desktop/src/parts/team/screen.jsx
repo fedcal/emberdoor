@@ -16,7 +16,12 @@ function Notices({ view, can }) {
   return (
     <>
       {STAGES[view.stage] && <Message id="team-read-only" tone={view.stage === 'unknown' ? 'unmeasured' : 'info'}>{t(STAGES[view.stage])}</Message>}
-      {view.isUnreadable && <Message id="team-unreadable" tone="warning">{t('team.file-unreadable')}</Message>}
+      {view.isUnreadable && (
+        <Stack space="tight">
+          <Message id="team-unreadable" tone="warning">{view.otherTask ? t('team.file-of-other', { task: view.otherTask }) : t('team.file-unreadable')}</Message>
+          {view.stage === 'assigned' && <Row><Button id="team-reset" starts="team.change" onPress={() => session.changeTeam({ act: 'reset' })}>{t('team.reset')}</Button></Row>}
+        </Stack>
+      )}
       {view.state === 'cannot-propose' && (
         <Stack space="tight">
           <Message id="team-cannot" tone="unmeasured">{`${t('team.cannot')} ${t('team.base')}`}</Message>

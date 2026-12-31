@@ -85,16 +85,28 @@ async function choiceAfter(there, task, what, stamp) {
 /** Whether the person had this version on the page: the commit of the branch, and the analysis that the team comes from. */
 const isWhatWasShown = (shown, { tip, analysis }) => shown?.tip === tip && shown?.analysis === analysis;
 
+/** What is asked before a file that is not a choice about this task gives its place to the proposal. */
+const overQuestion = ({ otherTask }) => ({
+  title: ['confirm.team.reset.title'], button: ['confirm.team.reset.button'],
+  lines: [otherTask ? ['confirm.team.reset.other', { task: otherTask }] : ['confirm.team.reset.unreadable'], ['confirm.team.reset.kept']],
+});
+
+/** Why this version of the team is not changed, or null. A file that cannot be read gives its place only to the proposal. */
+function whyNot(there, { act, seen }) {
+  if (there.view.stage !== 'assigned') return 'not-assigned';
+  if (!there.saved) return 'no-analysis';
+  if (there.saved.state === 'unreadable' && act !== 'reset') return 'team-file-not-read';
+  return isWhatWasShown(seen, there.seen) ? null : 'branch-moved';
+}
+
 /** One press, written as one commit after the version that was on the page, and never after another one. */
-function createChange({ look, branch, file, meOf, tasks, project, tell, now }) {
+function createChange({ look, branch, file, meOf, tasks, project, tell, now, askToConfirm }) {
   return async function change({ folder, task }, request) {
     const { act, agent = null, kind = null } = request;
     if (!ACTS.includes(act)) throw new CommandError('team-not-read');
     const there = await look({ folder, task });
-    if (there.view.stage !== 'assigned') return refused('not-assigned');
-    if (!there.saved) return refused('no-analysis');
-    if (there.saved.state === 'unreadable') return refused('team-file-not-read');
-    if (!isWhatWasShown(request.seen, there.seen)) return refused('branch-moved');
+    const why = whyNot(there, request);
+    if (why) return refused(why);
     const me = await meOf(folder).catch(() => null);
     if (!me?.accountId) return refused('no-account');
     const author = await branch.author(folder);
@@ -103,6 +115,11 @@ function createChange({ look, branch, file, meOf, tasks, project, tell, now }) {
     const by = { provider: me.provider, accountId: me.accountId };
     const { choice, reason } = await choiceAfter(there, task, { act, agent, kind }, { by, at });
     if (reason) return refused(reason);
+    if (there.saved.state === 'unreadable') {
+      if (!await askToConfirm(overQuestion(there.saved))) return { outcome: 'cancelled' };
+      const since = whyNot(await look({ folder, task }), request);
+      if (since) return refused(since);
+    }
     // The person may have opened another project while all this was read.
     project.seen(request);
     const made = await file.write(folder, {
@@ -145,7 +162,7 @@ export function commands(given, adapters = {}) {
   const ask = adapters.ask ?? createTeamProgram({ describe: (about) => given.workbench.describe(about) });
   const look = createLook({ file, ask, stageFor: createStage({ tasks }) });
   const meOf = createAccount({ delivery: adapters.delivery ?? given.delivery, githubRead: adapters.githubRead ?? createGithubRead(given) });
-  const change = createChange({ look, branch, file, meOf, tasks, project, tell, now: adapters.now ?? (() => new Date()) });
+  const change = createChange({ look, branch, file, meOf, tasks, project, tell, askToConfirm: given.askToConfirm, now: adapters.now ?? (() => new Date()) });
   giveTeamReader(createReader({ project, file, ask }));
 
   const about = (act) => async (request) => {

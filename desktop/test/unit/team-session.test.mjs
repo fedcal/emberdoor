@@ -71,3 +71,10 @@ test('the news of the page\'s own press are not one more reading', async () => {
   assert.equal(reads.length, 1);
   assert.equal(session.getState().team.view.mark, 'two');
 });
+
+test('a no to the question of the system is neither a failure nor a write', async () => {
+  const { session } = await open({ outcome: 'cancelled' });
+  await session.changeTeam({ act: 'reset' });
+  const { team: shown, status } = session.getState();
+  assert.deepEqual([status?.key ?? null, shown.refused], [null, null]);
+});
