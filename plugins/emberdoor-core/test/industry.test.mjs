@@ -8,6 +8,7 @@ import { after, describe, test } from 'node:test';
 import { decidedNo, factValue, personProblem, readDecision, readFacts } from '../lib/industry.mjs';
 import { openDecisions, packsById, settledFacts } from '../lib/industry-packs.mjs';
 import { isRelease, releaseQuestion } from '../lib/release-decisions.mjs';
+import * as industryKit from '../lib/industry-kit.mjs';
 import { lensFor } from '../lib/lenses.mjs';
 import { proposeIndustry } from '../lib/industry-evidence.mjs';
 import { spawnSync } from 'node:child_process';
@@ -116,6 +117,23 @@ describe('the question before a release (REQ-CONS-IND-034)', () => {
     const all = { ...d('d1', {}), ...d('d2', { answer: 'device' }), ...d('d3', { answer: 'eu-device-route' }) };
     assert.equal(ask(project({ ...cfg, ...all, ...d('d5', { answer: 'yes' }) }), 'git tag v1'), null);
     assert.match(ask(project({ ...cfg, ...all, ...d('d5', { answer: 'no' }) }), 'git tag v1'), /recorded answer is "no"/);
+  });
+});
+
+describe('git in the hands of the industry plugins', () => {
+  test('a filter program of the project is not started, and the changed files are still named', () => {
+    const root = project({});
+    fs.rmSync(path.join(root, '.git'), { recursive: true });
+    const g = (...a) => spawnSync('git', ['-c', 'user.name=t', '-c', 'user.email=t@example.org', '-c', 'commit.gpgsign=false', '-c', 'core.hooksPath=/dev/null', ...a], { cwd: root, encoding: 'utf8' });
+    fs.writeFileSync(path.join(root, 'a.txt'), 'one\n');
+    fs.writeFileSync(path.join(root, '.gitattributes'), 'a.txt filter=x\n');
+    g('init', '-q'); g('add', '-A'); g('commit', '-qm', 'one');
+    g('config', 'filter.x.clean', `sh -c 'touch "${path.join(root, 'ran')}"; cat'`);
+    fs.writeFileSync(path.join(root, 'a.txt'), 'two!\n');
+    fs.writeFileSync(path.join(root, 'new.txt'), 'x');
+    const lines = industryKit.git(root, ['status', '--porcelain=v1', '--untracked-files=all']).split('\n').filter(Boolean).map((l) => l.slice(3)).sort();
+    assert.deepEqual(lines, ['a.txt', 'new.txt']);
+    assert.equal(fs.existsSync(path.join(root, 'ran')), false);
   });
 });
 

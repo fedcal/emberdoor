@@ -4,8 +4,8 @@
  *
  *   gitPrints(args, cwd, declaredOf)   what `declaredOf(file)` answers for the first such file, or null
  *
- * git itself is asked for the names, with commands that read no content: comparing with the working tree goes through
- * diff-index and diff-files, which compare dates and sizes, so no filter of the project starts (lib/safe-git.mjs).
+ * git itself is asked for the names, with the plumbing commands that read no file of the working tree: diff-tree between
+ * commits, diff-index and diff-files by dates and sizes. So no filter of the project starts (lib/safe-git.mjs).
  */
 import fs from 'node:fs';
 import path from 'node:path';
@@ -30,9 +30,12 @@ function printed(git, verb, revisions, args) {
     return log(...count, ...(args.includes('--all') ? ['--all'] : []), ...range);
   }
   if (verb === 'archive') return names(git(['ls-files', '-z']));
-  if (verb === 'stash') return names(git(['diff', '--name-only', '-z', `${revisions[1] ?? 'stash@{0}'}^1`, revisions[1] ?? 'stash@{0}']));
+  const between = (a, b) => names(git(['diff-tree', '-r', '--name-only', '-z', a, b]));
+  if (verb === 'stash') return between(`${revisions[1] ?? 'stash@{0}'}^1`, revisions[1] ?? 'stash@{0}');
   if (verb !== 'diff') return null;
-  if (revisions.length > 1 || revisions[0]?.includes('..')) return names(git(['diff', '--name-only', '-z', ...revisions]));
+  const range = /^(.*?)(\.{2,3})(.*)$/.exec(revisions[0] ?? '');
+  const [from, to] = range ? [range[1] || 'HEAD', range[3] || 'HEAD'] : revisions;
+  if (to) return between(range?.[2] === '...' ? git(['merge-base', from, to]).trim() : from, to);
   if (args.some((a) => a === '--cached' || a === '--staged')) return names(git(['diff-index', '--cached', '--name-only', '-z', revisions[0] ?? 'HEAD']));
   return names(git(revisions.length ? ['diff-index', '--name-only', '-z', revisions[0]] : ['diff-files', '--name-only', '-z']));
 }

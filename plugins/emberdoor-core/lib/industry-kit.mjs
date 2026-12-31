@@ -6,7 +6,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 
 import { matchFiles } from './check-kinds.mjs';
-import { runGit } from './safe-git.mjs';
+import { FILTERS, namedByProject, runGit } from './safe-git.mjs';
 import { safeWrite } from './safe-write.mjs';
 
 export { matchFiles, confineTarget } from './check-kinds.mjs';
@@ -21,8 +21,20 @@ export { controlFiles, simulationState } from './simulation-state.mjs';
 export { stateBase, stateName } from './state-folders.mjs';
 export { signalListProblems } from './signals.mjs';
 
-/** The output of git, or null when git cannot answer: no repository, no commit, no git. */
-export function git(root, args) { try { return runGit(root, args, { maxBuffer: 40_000_000 }); } catch { return null; } }
+/**
+ * The output of git, or null when git cannot answer: no repository, no commit, no git. `status` reads the working tree
+ * through the filters the project names, and those are programs of the project: with one of them the same list is made
+ * from dates and sizes instead (lib/safe-git.mjs). A file that was only touched is then listed as changed.
+ */
+export function git(root, args) {
+  try {
+    const ask = (a) => runGit(root, a, { maxBuffer: 40_000_000 });
+    if (args[0] !== 'status' || !namedByProject(root, FILTERS)) return ask(args);
+    const specs = args.includes('--') ? args.slice(args.indexOf('--')) : [];
+    const names = [['diff-index', '--name-only', 'HEAD'], ['ls-files', '--others', '--exclude-standard', '--full-name']].flatMap((a) => ask([...a, ...specs]).split('\n'));
+    return [...new Set(names)].filter(Boolean).map((n) => ` M ${n}\n`).join('');
+  } catch { return null; }
+}
 export const writeFile = (root, file, text, options) => { fs.mkdirSync(path.dirname(file), { recursive: true }); return safeWrite(root, file, text, options); };
 
 const braces = (g) => { const m = /^(.*?)\{([^{}]*)\}(.*)$/s.exec(g); return m ? m[2].split(',').flatMap((x) => braces(m[1] + x + m[3])) : [g]; };

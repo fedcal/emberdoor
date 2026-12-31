@@ -80,7 +80,7 @@
     "lib/project-paths.mjs": "4c8c00ea2f24d5e9a9c49257c0c3525a5161923bec20bcdfe938640bcbf7e0d6",
     "lib/prompt-recall.mjs": "9d6c1cc3dfdc580b330dcb5f4589ed74194ac316cac127d91a081babdc400f3f",
     "lib/protected-data.mjs": "f560c9eee2749e74f67d3b2497a402cbdc9c578b68723302a13b1873ac7aef64",
-    "lib/protected-git.mjs": "60449a3f59eef6c466a25bc27b360260c3580183a0b92ae6372dde0bdcd9babd",
+    "lib/protected-git.mjs": "9f857161923e417e71f0d1a2940087fba7c056e98e3301847d77d63aeb1ac113",
     "lib/protected-notice.mjs": "e5c7c780bd53e9109e85befae9df555891b6d9fcac90a296b0b0e68bc49d9a34",
     "lib/pwsh-scan.mjs": "eb2eb07e959fba6378078f9d16c81b3a90dcd9169e1d4cb4ad172c7dcde51381",
     "lib/read-ledger.mjs": "ca369abb3b54b8d051a80d4d807fa2517bc796a82e64e01f0e1317b7d9aae2e1",
