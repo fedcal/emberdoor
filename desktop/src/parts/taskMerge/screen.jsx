@@ -6,13 +6,14 @@ import { WriteReview } from '../../ui/task-pieces.jsx';
 const SHORT = 8;
 const COLUMNS = ['what', 'before', 'after'];
 const STOPPED = Object.freeze({ gone: 'taskMerge.gone', 'not-github': 'taskMerge.not-github', 'no-pull': 'taskMerge.no-pull', 'many-pulls': 'taskMerge.many-pulls' });
-const NOT_HERE = Object.freeze({ absent: 'taskMerge.not-read', unreadable: 'taskMerge.unreadable', 'no-repository': 'taskMerge.unreadable' });
-const NOT_KNOWN = ['not-computed', 'checks-not-known'];
+/** The result that a person reads is that of the branch on this computer. */
+const RESULT = Object.freeze({ 'moved-since-result': 'taskMerge.moved-since-result', 'not-read-here': 'taskMerge.not-read', 'not-readable-here': 'taskMerge.unreadable' });
+const NOT_KNOWN = ['not-computed', 'checks-not-known', 'not-read-here', 'not-readable-here'];
 
 /** Why something was not read or merged, in the words of the one path for writing. */
 function Why({ reason, detail }) {
   const { t } = useInterface();
-  if (detail === 'moved-since-result') return <Words>{t('taskMerge.moved-since-result')}</Words>;
+  if (RESULT[detail]) return <Words>{t(RESULT[detail])}</Words>;
   if (!reason) return null;
   return <><Words>{t(`task.write.reason.${reason}`)}</Words>{detail && <Words quiet>{t(`task.write.detail.${detail}`)}</Words>}</>;
 }
@@ -39,15 +40,34 @@ function Held({ writeId }) {
 /** The one thing to do about what stands in the way, when the app can take the person there. */
 function Way({ blocker }) {
   const { t, session } = useInterface();
-  if (!['moved-since-result', 'moved-head', 'checks-red'].includes(blocker.detail)) return null;
+  if (!RESULT[blocker.detail] && !['moved-head', 'checks-red'].includes(blocker.detail)) return null;
   return <Button id="merge-result" onPress={() => session.moveTo('panel-result')}>{t('taskMerge.result')}</Button>;
 }
 
-function Blocked({ blocker, conflicting }) {
+/** The task is not at the merge yet, or a fact is missing without which nobody can say that it is. */
+function NotYet({ notYet: { why: [name, values], missing } }) {
+  const { t } = useInterface();
+  if (missing.length === 0) return <Words>{t(name, values)}</Words>;
+  return <Words>{t('task.next.needs', { names: missing.map((fact) => t(`task.fact.${fact}`)).join(', ') })}</Words>;
+}
+
+function Blocked({ view: { notYet, blocker, conflicting } }) {
+  const { t } = useInterface();
+  const isUnknown = notYet?.missing.length > 0 || NOT_KNOWN.includes(blocker?.detail);
+  return (
+    <>
+      <Message id="merge-blocked" tone={isUnknown ? 'unmeasured' : 'warning'}>{t('taskMerge.blocked')}</Message>
+      {notYet && <NotYet notYet={notYet} />}
+      {blocker && <Obstacle blocker={blocker} conflicting={conflicting} />}
+    </>
+  );
+}
+
+/** What the platform, or the branch on this computer, has against it. */
+function Obstacle({ blocker, conflicting }) {
   const { t } = useInterface();
   return (
     <>
-      <Message id="merge-blocked" tone={NOT_KNOWN.includes(blocker.detail) ? 'unmeasured' : 'warning'}>{t('taskMerge.blocked')}</Message>
       <Why reason={blocker.reason} detail={blocker.detail} />
       <Way blocker={blocker} />
       {blocker.detail === 'merge-conflict' && (
@@ -80,8 +100,7 @@ function Read({ view }) {
     <>
       <Words>{t('taskMerge.intro', { number: view.number, source: view.source, base: view.base })}</Words>
       <Words>{t('taskMerge.commit', { commit: view.head.slice(0, SHORT) })}</Words>
-      {NOT_HERE[view.local] && <Message id="merge-not-read" tone="unmeasured">{t(NOT_HERE[view.local])}</Message>}
-      {view.blocker && !view.held && <Blocked blocker={view.blocker} conflicting={view.conflicting} />}
+      {(view.notYet || view.blocker) && !view.held && <Blocked view={view} />}
       {view.preview && <Ready view={view} />}
       <Words strong>{t('taskMerge.where')}</Words>
       <Words>{view.targets.length > 0 ? t('taskMerge.targets', { branches: view.targets.join(', ') }) : t('taskMerge.targets.none')}</Words>

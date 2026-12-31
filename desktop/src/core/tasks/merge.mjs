@@ -3,6 +3,7 @@
  * what the platform said goes in, and a reason to stop comes out. Nothing that is not known counts as fine.
  */
 import { carriesKey, isBranch, isSha } from './github-write-paths.mjs';
+import { stepOf } from './step-of.mjs';
 import { hasOnly, isObject } from './write-rules.mjs';
 
 /**
@@ -48,6 +49,16 @@ export function whyNotChecks(checks) {
 }
 
 const no = (reason, detail) => ({ reason, detail });
+
+/**
+ * Why the task itself is not to be merged yet, as `{ why, missing }` of its step, or null (interface 1.3). It takes the delivery
+ * record: a card that somebody moved is not a check that passed.
+ */
+export function whyNotYet(facts) {
+  const { step, action, missing, why } = stepOf(facts);
+  return step === 'ready-to-merge' && action === 'taskMerge' && missing.length === 0 ? null : { why, missing };
+}
+
 const isSamePlace = (one, other) => typeof one === 'string' && one.toLowerCase() === String(other).toLowerCase();
 
 /** Whether this is still the pull request of the change: the branches and the commit that were looked at. */

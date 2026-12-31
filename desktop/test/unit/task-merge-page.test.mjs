@@ -16,11 +16,19 @@ import { givenOf } from '../tasks/github.mjs';
 import { createMergeGithub, HEAD, NEW_HEAD, TASK } from '../tasks/merge-github.mjs';
 
 const VIEW = ANSWERS['taskMerge.read'];
-const STEP = { step: 'ready-to-merge', at: 'ready-to-merge', waitsFor: 'me', action: null, missing: ['delivery'], why: ANSWERS['task.read'].step.why, lapsed: null, notValid: 0 };
+/** Interface 1.3: the button is there only at `ready-to-merge`, with the action of this part and nothing missing. */
+const STEP = { step: 'ready-to-merge', at: 'ready-to-merge', waitsFor: 'me', action: 'taskMerge', missing: [], why: ANSWERS['task.read'].step.why, lapsed: null, notValid: 0 };
 const RECORD = { id: TASK, key: '70', source: { provider: 'github', place: 'example/orders', url: null }, fields: { title: { read: 'Invented' }, text: { read: '' }, state: { read: 'Todo' }, assignees: { read: [] } }, comments: [], unread: [], readAt: '2026-01-01T00:00:00Z' };
 
+const sha = (letter) => `sha256:${letter.repeat(64)}`;
+/** What a merge takes (interface 1.3): the delivery record says `mergeable`, and nothing that may hold it was left unread. */
+const FACTS = { task: RECORD, mapped: ['mergeable'], analysis: null, approvals: [], taskNow: sha('b'), delivery: { state: 'mergeable', since: '2026-12-25T08:00:00Z' }, run: null, me: { provider: 'github', accountId: '583231' }, unread: [] };
+const analysis = { version: 2, document: sha('a'), blocking: 0, missing: [] };
+const answered = (answer, more = {}) => ({ valid: true, approval: { subject: { kind: 'analysis', id: '70', version: 2, document: sha('a'), task: sha('b') }, answer, by: FACTS.me }, ...more });
+
 /** The computer side over an invented GitHub, with the one path for writing. `made` is the branch's commit on this computer. */
-function computer({ made = HEAD, git = 'found', press = () => true } = {}) {
+function computer({ made = HEAD, git = 'found', press = () => true, facts = {} } = {}) {
+  const [known, here] = [{ ...FACTS, ...facts }, { git, made }];
   const github = createMergeGithub();
   // The branch of a task is its key.
   github.pull = { ...github.pull, head: { ...github.pull.head, ref: '70' } };
@@ -28,16 +36,30 @@ function computer({ made = HEAD, git = 'found', press = () => true } = {}) {
   const githubMerge = createGithubMerge(givenOf(), { startProgram: github.startProgram, now, wait: async () => {} });
   const dataStore = createMemoryStore().store;
   const writes = createWrites({ dataStore, askToConfirm: async () => press(github), tasks: { history: createHistory({ dataStore, now }), store: {} }, now, githubMerge });
-  const given = { project: { seen: () => '/work/orders' }, tasks: { store: { read: async () => RECORD }, writes } };
+  const given = { project: { seen: () => '/work/orders' }, tasks: { store: { read: async () => RECORD }, facts: { read: async () => ({ ...known }) }, writes } };
   const asked = commands(given, {
     calls: createGithubCalls({ gh: { start: (args, options) => github.startProgram('gh', args, options) }, now }),
-    work: { read: async () => (git === 'found' && made ? { state: 'found', commit: made } : { state: git }) },
+    work: { read: async () => (here.git === 'found' ? { state: 'found', commit: here.made } : { state: here.git }) },
     files: async () => ['src/a.mjs'],
   });
   const read = () => asked['taskMerge.read']({ id: TASK });
   const merge = (head = HEAD) => asked['taskMerge.merge']({ id: TASK, head });
-  return { github, asked, read, merge };
+  return { github, asked, read, merge, know: (more) => Object.assign(known, more), move: (more) => Object.assign(here, more) };
 }
+
+/** [what, the facts, why it is not merged, what is missing]: requirement 234 begins at "ready to merge", and interface 1.3 says what that takes. */
+const NOT_READY = [
+  ['a task that nobody began', { mapped: ['planned'], delivery: null }, 'task.why.planned', []],
+  ['a card that somebody moved, without a record', { delivery: null }, 'task.why.platform-only', ['delivery']],
+  ['a record that says that the checks go on', { delivery: { state: 'in_verification', since: null } }, 'task.why.differs', []],
+  ['a record that could not be read', { delivery: null, unread: ['delivery'] }, 'task.why.mergeable', ['delivery']],
+  ['approvals that could not be read', { approvals: null, unread: ['approvals'] }, 'task.why.mergeable', ['approvals']],
+  ['an approval that lapsed', { analysis, approvals: [answered('yes')], taskNow: sha('c') }, 'task.why.lapsed', []],
+  ['an analysis that nobody approved', { analysis }, 'task.why.not-approved', []],
+  ['a withdrawal that waits to be written', { analysis, approvals: [answered('yes'), answered('withdrawn', { written: false })] }, 'task.why.lapsed', []],
+  ['agents at work', { run: { phase: 'code', waiting: 0 }, mapped: ['in_development'] }, 'task.why.agents', []],
+  ['an account that nobody knows', { me: null }, 'task.why.mergeable', ['me']],
+];
 
 describe('what the computer side says before and after a merge', () => {
   test('a pull request with nothing in the way comes with the whole preview, and nothing is sent', async () => {
@@ -48,13 +70,43 @@ describe('what the computer side says before and after a merge', () => {
     assert.deepEqual(view.preview.rows.map(({ what }) => what), ['merge', 'commit', 'base', 'source', 'way']);
     assert.deepEqual(s.github.sent, []);
   });
+  for (const [name, facts, why, missing] of NOT_READY) {
+    test(`${name}: nothing is prepared, the page says why, and the command merges nothing`, async () => {
+      const s = computer({ facts });
+      const view = await s.read();
+      assert.deepEqual([view.state, view.preview, view.notYet.why[0], view.notYet.missing], ['read', null, why, missing]);
+      assert.deepEqual([(await s.merge()).outcome, s.github.sent], ['stale', []]);
+    });
+    test(`${name}, only after the page was read: the press merges nothing`, async () => {
+      const s = computer();
+      assert.ok((await s.read()).preview);
+      s.know(facts);
+      assert.deepEqual([(await s.merge()).outcome, s.github.sent], ['stale', []]);
+    });
+  }
+  test('an approved analysis lets it go', async () => {
+    const s = computer({ facts: { analysis, approvals: [answered('yes')] } });
+    assert.equal((await s.read()).notYet, null);
+    assert.equal((await s.merge()).outcome, 'done');
+  });
   test('a commit that is not the one of the result stops it', async () => {
     const view = await computer({ made: NEW_HEAD }).read();
     assert.deepEqual([view.blocker.detail, view.preview], ['moved-since-result', null]);
   });
-  test('a branch that git cannot read is not the same as one that is not here', async () => {
-    assert.equal((await computer({ git: 'absent' }).read()).local, 'absent');
-    assert.equal((await computer({ git: 'unreadable' }).read()).local, 'unreadable');
+  test('a result that was never read here is not merged, and a branch that git cannot read is not the same as one that is not here (T35)', async () => {
+    for (const [git, detail] of [['absent', 'not-read-here'], ['unreadable', 'not-readable-here'], ['no-repository', 'not-readable-here']]) {
+      const s = computer({ git });
+      const view = await s.read();
+      assert.deepEqual([view.blocker.detail, view.preview, (await s.merge()).outcome, s.github.sent], [detail, null, 'stale', []], git);
+    }
+  });
+  test('a branch that changed or went away here after the page was read is not merged', async () => {
+    for (const change of [{ made: NEW_HEAD }, { git: 'absent' }, { git: 'unreadable' }]) {
+      const s = computer();
+      await s.read();
+      s.move(change);
+      assert.deepEqual([(await s.merge()).outcome, s.github.sent], ['stale', []], JSON.stringify(change));
+    }
   });
   test('a repository that only squashes is not merged from here: the commit would not be in the branch', async () => {
     const s = computer();
@@ -158,6 +210,20 @@ describe('the merge drawn', { skip: !ON.tasks }, () => {
     test(`what was merged says so, in ${language}`, async () => {
       const page = await drawn({ state: 'merged', number: 118, base: 'develop', commit: HEAD, held: null }, language);
       assert.ok(page.includes('id="merge-done"') && !pressable(page));
+    });
+  }
+  for (const language of ['en', 'it']) {
+    test(`without the delivery record there is no button, and the page names it, in ${language}`, async () => {
+      const page = await drawn({ ...VIEW, preview: null, notYet: { why: ['task.why.platform-only', { state: 'Ready' }], missing: ['delivery'] } }, language);
+      const task = EVERY_PART.find((part) => part.id === 'task').words[language];
+      assert.ok(!pressable(page) && page.includes('id="merge-blocked"'));
+      assert.ok(page.split(asDrawn(task['task.next.needs'].replace('{names}', task['task.fact.delivery']))).length > 1);
+    });
+    test(`a result that was not read here leads to it, in ${language}`, async () => {
+      for (const [detail, text] of [['not-read-here', 'taskMerge.not-read'], ['not-readable-here', 'taskMerge.unreadable']]) {
+        const page = await drawn({ ...VIEW, preview: null, blocker: { reason: 'not-allowed', detail } }, language);
+        assert.ok(!pressable(page) && page.includes('id="merge-result"') && page.includes(asDrawn(words(language)[text])), detail);
+      }
     });
   }
   test('a press that was refused never says merged', async () => {
