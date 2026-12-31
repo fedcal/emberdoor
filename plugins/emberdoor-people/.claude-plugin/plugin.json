@@ -3,7 +3,7 @@
   "name": "emberdoor-people",
   "displayName": "Emberdoor People",
   "version": "0.3.10",
-  "description": "Which skills a plan needs, who holds them and what is missing. It never rates a person or advises on hiring.",
+  "description": "Skill gaps, learning plans, job ad pay checks and access reviews. It never rates a person or advises on who to hire.",
   "author": {
     "name": "Federico Calò",
     "url": "https://federicocalo.dev"

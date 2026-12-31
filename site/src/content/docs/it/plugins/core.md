@@ -11,7 +11,7 @@ last_reviewed: "2026-12-08"
 essa.
 
 Non contiene competenza di dominio. Contiene il meccanismo su cui le verticali si appoggiano: i
-livelli di memoria, i venticinque schemi JSON che gli agenti si passano, gli hook che rifiutano "all tests pass"
+livelli di memoria, i ventotto schemi JSON che gli agenti si passano, gli hook che rifiutano "all tests pass"
 senza un controllo a sostegno e bloccano i ritorni sovradimensionati dei subagent, il server MCP che rende
 economico il recupero della memoria, e la riga di comando `emberdoor`.
 
@@ -114,13 +114,18 @@ Claude Code legge `agent` insieme a `context: fork`. Dove la colonna Fork dice n
 | Evento | Matcher | Script | Timeout | In caso di errore | Cosa fa |
 |---|---|---|---|---|---|
 | `SessionStart` | `startup\|resume\|clear\|compact\|fork` | `session-start.mjs` | 15 s |  | Inietta l'indice di memoria, l'elenco dei runbook, il numero di candidati di correzione in attesa, gli override di modello attivi e branch, file modificati e ultimo commit. Esegue prima il preflight di compatibilità: quando una protezione attiva non è in funzione o non è stata misurata sulla versione di Claude Code in esecuzione, o la versione non può essere letta, lo dice all'utente una volta per sessione e a Claude a ogni avvio; non blocca mai. |
+| `SessionStart` | `startup\|resume\|clear\|compact\|fork` | `announce-test-authorization.mjs` | 15 s |  | Dice quale permesso scritto per test attivi è aperto e fino a quando, o che il gate sui test attivi è spento, da quando e perché. Altrimenti tace. |
 | `UserPromptSubmit` | (ogni occorrenza) | `prompt-context.mjs` | 20 s |  | Recupera solo i fatti che corrispondono al prompt e segnala il runbook il cui trigger corrisponde; basato su parole chiave e offline. |
 | `PreToolUse` | `Bash\|Monitor` | `guard-bash.mjs` | 15 s | `block` | Blocca i comandi che distruggono lavoro o storia; ogni blocco nomina la regola e la via d'uscita documentata. |
 | `PreToolUse` | `PowerShell` | `guard-bash.mjs` | 15 s | `block` | Blocca i comandi che distruggono lavoro o storia; ogni blocco nomina la regola e la via d'uscita documentata. |
 | `PreToolUse` | `Write\|Edit\|NotebookEdit` | `guard-write.mjs` | 15 s | `block` | Tre gate sulle scritture: nega le credenziali scritte in file tracciati, chiede conferma sui percorsi protetti, chiede conferma alla prima scrittura su un file esistente che la sessione non ha mai letto. |
 | `PreToolUse` | `mcp__.*` | `connector-gate.mjs` | 15 s | `block` | Chiede conferma prima di uno strumento MCP che `data/outward-tools.json` classifica `outward` o `irreversible`; un nome non presente nella tabella conta come outward. |
+| `PreToolUse` | `Bash\|Monitor` | `guard-test-authorization.mjs` | 15 s | `block` | Rifiuta un comando che avvia un programma di test di sicurezza conosciuto, a meno che un test pianificato, coperto da un permesso scritto, sia aperto ora e contenga ogni bersaglio; ciò che non riesce a leggere lo rifiuta. Nessuna eccezione. |
+| `PreToolUse` | `PowerShell` | `guard-test-authorization.mjs` | 15 s | `block` | Rifiuta un comando che avvia un programma di test di sicurezza conosciuto, a meno che un test pianificato, coperto da un permesso scritto, sia aperto ora e contenga ogni bersaglio; ciò che non riesce a leggere lo rifiuta. Nessuna eccezione. |
 | `PreSkillShellCommand` | `Bash` | `guard-bash.mjs` | 15 s | `block` | Blocca i comandi che distruggono lavoro o storia; ogni blocco nomina la regola e la via d'uscita documentata. |
 | `PreSkillShellCommand` | `PowerShell` | `guard-bash.mjs` | 15 s | `block` | Blocca i comandi che distruggono lavoro o storia; ogni blocco nomina la regola e la via d'uscita documentata. |
+| `PreSkillShellCommand` | `Bash` | `guard-test-authorization.mjs` | 15 s | `block` | Rifiuta un comando che avvia un programma di test di sicurezza conosciuto, a meno che un test pianificato, coperto da un permesso scritto, sia aperto ora e contenga ogni bersaglio; ciò che non riesce a leggere lo rifiuta. Nessuna eccezione. |
+| `PreSkillShellCommand` | `PowerShell` | `guard-test-authorization.mjs` | 15 s | `block` | Rifiuta un comando che avvia un programma di test di sicurezza conosciuto, a meno che un test pianificato, coperto da un permesso scritto, sia aperto ora e contenga ogni bersaglio; ciò che non riesce a leggere lo rifiuta. Nessuna eccezione. |
 | `PostToolUse` | `Write\|Edit` | `validate-contract.mjs` | 20 s |  | Valida un file scritto sotto `.emberdoor/blackboard/` rispetto al suo contratto e riporta gli errori all'agente. |
 | `PostToolUse` | `Read\|Grep\|Write\|Edit\|NotebookEdit` | `track-read.mjs` | 10 s |  | Registra quali file la sessione ha letto o scritto, per il gate read-before-write. Non stampa nulla e non blocca mai. |
 | `PostToolUse` | `Agent\|Task` | `receipt-relay.mjs` | 10 s |  | Con `verify.warnings` o `verify.refuse: "claims"` avvisa il parent, una sola volta, quando un subagent è tornato senza una ricevuta `verified`, e perché; con le impostazioni predefinite tace, e non blocca mai. |
@@ -139,9 +144,9 @@ Claude Code legge `agent` insieme a `context: fork`. Dove la colonna Fork dice n
 
 ### Contratti
 
-Venticinque file JSON Schema 2020-12 in `plugins/emberdoor-core/schemas/`: `adr.v1`, `check-result.v1`,
+Ventotto file JSON Schema 2020-12 in `plugins/emberdoor-core/schemas/`: `adr.v1`, `check-result.v1`,
 `compliance-check.v1`, `estimate.v1`, `fact.v1`, `finding.v1`, `handoff.v1`, `handoff.v2`, `pack.v2`, `pack.v3`,
-`plan.v1`, `requirement.v1`, `review.v1`, `risk.v1`, `strike.v1`, `tracker-item.v1`, `design.v1`, `plan.v2`, `debug.v1`, `review.v2`, `tenant.v1`, `environment.v1`, `signal.v1`, `change-impact.v1` e `receipt.v1`. Gli agenti
+`plan.v1`, `requirement.v1`, `review.v1`, `risk.v1`, `strike.v1`, `tracker-item.v1`, `design.v1`, `plan.v2`, `debug.v1`, `review.v2`, `tenant.v1`, `environment.v1`, `signal.v1`, `change-impact.v1`, `graph.v1`, `pack.v4`, `test-authorization.v1` e `receipt.v1`. Gli agenti
 `context-broker` e `emberdoor-orchestrator` restituiscono `handoff.v2`; gli altri agenti del core
 scrivono voci `fact.v1` o un file di runbook. L'elenco dei campi è in
 [Contratti](/it/reference/contracts/).

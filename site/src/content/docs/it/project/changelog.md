@@ -19,6 +19,125 @@ lockstep: un solo numero di rilascio, un solo tag `vX.Y.Z`.
 
 ## [Unreleased]
 
+### Added
+
+- **The agent office (M66).** `emberdoor-office` opens as a page on this computer, with gates, tokens, memory, replay and
+  what is installed, and `/office-pane` draws the session beside the chat. It only reads, and proves nothing about the
+  work. Mockups of a design record are shown side by side. `emberdoor notify` says when an agent asked you and went
+  quiet, or a session ends over a token budget; `emberdoor statusline` prints one line for Claude Code, added by
+  `emberdoor profile --statusline`. No real desktop notification was seen.
+- **`emberdoor-procurement`, a new incubating plugin (M29, M121).** It keeps one list of suppliers with owner, data,
+  agreement, renewal and notice, and compares offers by criteria and weights fixed before anybody reads them. It never
+  chooses a supplier, orders, pays, signs or writes to one.
+- **`emberdoor-sustainability`, a new incubating plugin (M121).** It computes an emissions inventory from your own
+  activity data with factors you chose, names every row it could not compute, and keeps targets that start from a
+  measured baseline. It never says that anything is sustainable or carbon neutral.
+- **Strategy and organisation (M32, M33, M119).** `emberdoor-business` checks objectives, decision rights, assumptions,
+  benefits, processes, the portfolio and a combination of two projects, and prepares a hard decision with separate views.
+  It never chooses for the person who decides. `emberdoor-economics` reviews recurring costs.
+- **People, contracts and research (M28, M30, M31, M120, M127).** Job ad pay checks, applicant ranking found and asked
+  about, access reviews and learning plans in `emberdoor-people`; a contract register and a review against your own
+  playbook in `emberdoor-legal`; experiment readouts, located insights, a policy brief check and an impact gate in
+  `emberdoor-data`, `emberdoor-research` and `emberdoor-pmo`.
+- **Role agents of the company departments (M119, M121):** `programme-assurer`, `integration-planner`,
+  `sourcing-analyst` and `sustainability-analyst`.
+- **A control for the FTC Health Breach Notification Rule (16 CFR Part 318)**, for personal health records outside HIPAA,
+  wellness and fitness apps included, with its own fact `org.us-health-records-vendor`. The packs now have 157 controls.
+- **`emberdoor-graph`, a new incubating plugin (M107).** It answers what depends on a file and what a change
+  touches, with the line behind every edge, and gives no answer when the graph is stale. A link that is not certain
+  is printed as possible. `python -m` in a shell script and an import through a link of another name are not
+  followed. What the graph does to token use has not been measured.
+- **Adopting a repository (M137 to M139).** `emberdoor inventory` reads documents, stack and history, a preview and
+  an apply step convert documents without losing words or links, and `emberdoor platform` records what a new
+  version of a platform changes for the project.
+- **Design and craft checks (M146 to M151)** in `emberdoor-dev`: colours and logo variants, visual style recipes,
+  small screens and targets, reuse of what exists, pattern choice and usability review. Listing the colours of a
+  project exits 2 whenever a file that can draw was not read whole, so expect 2 on an application. Translation files
+  whose values are colour words ("red", "orange", "gold") end with 2 as well: leave their folder out by naming it in
+  `architecture.foldersWithoutInterface` (for example `locales`), or with `--exclude`; it is listed as left out.
+- **Role agents of the customer departments (M128 to M130):** nine new agents in marketing, sales, support and
+  growth.
+- **Support checks (M27, M130).** `emberdoor-support` now checks policy references, SLA breaches in business hours,
+  account health, queue staffing, journeys, service blueprints, interface states, the knowledge base, loyalty terms and
+  what a customer-facing assistant declares. Nothing runs an assistant, so its handover to a person is only declared.
+- **Sales checks (M24, M129).** `emberdoor-sales` now checks the pipeline, hands a won deal to an invoice intent,
+  backtests the forecast, and checks discounts, proposal amounts, price versions, willingness to pay, questionnaire
+  answers and monetisation options. The forecast needs
+  `sales.forecast.backtestCategory`, and an amount that reads two ways needs `--decimal`.
+- **Marketing checks (M25, M26, M128).** `emberdoor-marketing` now checks campaign links, segments and their consent
+  basis, the calendar with the dated channel limits, asset use, the plan, the brand kit, the content inventory, public
+  replies, listening counts, partners, conversions, the data map, lifecycle messages, contacts, paid search, the
+  campaign report, the tracking plan and the built site.
+- A research note on how the social platforms ask a paid partnership to be disclosed, and a constraint fact on the
+  HubSpot connector (`fact-0240`).
+- **Tax packs and invoice rules (M19 to M22).** `emberdoor-accounting` has `pack.v2` tax packs for the EU, Italy, the
+  United Kingdom and the United States. `check-invoice-rules.mjs` compares planned invoices with Article 226 of the EU
+  VAT Directive, and no rate ships: a row without one is not a pass. The new register `tax-rates` holds the rates you
+  copied from the authority. The Italian pack names the FatturaPA version valid on each day, and
+  `check-invoice-statuses.mjs` finds a program that counts an invoice as issued before the SdI receipt.
+  `check-records-chain.mjs` finds typed or pasted steps before a UK VAT return. `check-nexus-facts.mjs` collects the
+  facts about US sales tax by state; no state is covered. The maintainer reports that an Italian commercialista read the four lists on 31 December 2026; corrections made after that reading were not reread.
+  A new page in both languages, "Prepare invoices and tax facts".
+- **Books and grants (M23, M122).** `emberdoor-economics` compares a budget report with the ledger, finds invoices in
+  the wrong month and missing accruals, lists late debts with the EU rule and no rate, has a cash-flow statement
+  template, and checks the rules of a grant call, timesheets and claimed costs. `emberdoor-accounting` also checks the
+  steps of a close, a draft of the statements against the trial balance, and that accounting choices point to a paragraph.
+- **Cross-border facts (M123).** `emberdoor-tax` adds `crossborder-facts-check.mjs`, which lists the open questions about
+  each other country.
+- **Outcome eval.** `--execute` now needs `--max-usd-per-run` and `--max-usd-total`, every started session counts against
+  the ceiling, and the harness gives its children an allowlisted environment. Every run record carries `armSpecHash` and
+  `harnessHash`.
+- **Posts and videos (M181, M183).** A video that a model made must say so in the first scene and in the description, in
+  an English or Italian wording from a fixed list. A missing AI label is shown with a sentence quoted from the platform's
+  page and the day it was read. LinkedIn picture limits are dated data.
+- CI makes one real `ffmpeg` run and times the hooks that `bench hooks` measures on every leg; the release attaches the
+  timings. Every built site page is checked for the line that says who created the project.
+- **`emberdoor-mobile`, a new incubating plugin (M51 to M54).** Android, iOS, React Native, Flutter, store listing and
+  release plan checks, with the agent `mobile-engineer` and pipeline templates for each. A store release plan's
+  `rollback` field takes a closed list of values. The workflows have not run on GitHub.
+- **Stack packs (M45, M47 to M50).** New packs `react-next`, `jvm`, `angular`, `go`, `dotnet` and `python`, with
+  their checks and pipeline templates, and the agent `react-next-engineer`.
+- **`review-due.mjs --check-locks`** (`emberdoor-business`) reads `docs/adr` and lists a decision replaced before its
+  `lockedUntil:` day with no `releaseReason:` and no `triggerFired:`. It exits 0 with none, 1 with one, and 2 when there
+  is no decision to read.
+
+### Changed
+
+- **The `global-baseline` pack describes the controls of ISO/IEC 27001, ISO/IEC 27701 and SOC 2 in our own words.** Until now
+  it repeated the titles of 15 Annex A controls, and its sentences were close to standards that are sold. The numbers and the
+  control ids are the same, so the records you already have still match. Each of these 20 controls now says that the text was
+  not read and that the check is ours. For the exact words, use your own copy.
+- **No file of Emberdoor links to the ISO site any more.** Editions and dates of ISO standards come from ISO Open Data.
+
+### Fixed
+
+- **`emberdoor usage ingest` counts each reply of a transcript once** (#423). A file ingested again after it grew, or
+  was rewritten or compacted, added its earlier replies a second time. **Token totals recorded before this release may
+  be too high.** To count again from the start, run `emberdoor usage ingest --rebuild <file>...` with every
+  transcript or export of the sessions recorded. It moves the earlier records into a dated folder, deletes nothing,
+  and refuses when a recorded session or subagent file is not among them; `--accept-loss` goes on past a reading
+  that no file holds. A refusal exits 2 and touches nothing. After a run that was cut short, the next one must still
+  account for everything that run had moved, and the totals stay marked incomplete until it does.
+  Wave and workflow names are not carried over: they stay in that folder.
+- For contributors (#419): every test run of this repository has a time limit, the queue for heavy commands never
+  swallows an input and says what a stop left running, and `scripts/stuck-commands.mjs` reports a command that only repeats.
+- The checks of posts, images and videos in `emberdoor-marketing`, the checks of `emberdoor-games` and the document
+  check exit 1, not 2, when a fault and something not measured come together. The data checks of `emberdoor-marketing`
+  keep 2.
+- **The three HIPAA controls of the `north-america` pack no longer apply to every project with health data (#421).** HIPAA
+  binds covered entities and their business associates, so the profile has a new fact, `org.us-hipaa-regulated`. A profile
+  that has health data or the health sector, and not this fact, gets `undetermined` and the question to ask: answer it once
+  and the controls apply again, or do not. A supplier that only stores the data counts too. In the
+  controls that name the fact, and only there, a yes wins over other facts that say the opposite, and
+  `applicability.implied` shows it.
+- **The HIPAA control on breaches names the 60 calendar days a business associate has to tell the covered entity,** and the
+  delay that a law enforcement official may ask for.
+- **The time to answer a request for access under HIPAA has both periods:** 30 days until 18 July 2027, 15 calendar days from
+  19 July 2027.
+- **`emberdoor packs show --profile` reads the documented profile file (#422).** It ignored the facts written under `facts`, so
+  every control came back `undetermined` with no reason. Both shapes work now. A profile in which no fact is known is
+  reported, in the output too (`profileNote`), and the command exits 2 instead of 0.
+
 ## [0.3.10] — 2026-12-31
 
 ### Added
@@ -96,6 +215,17 @@ lockstep: un solo numero di rilascio, un solo tag `vX.Y.Z`.
 
 ### Added
 
+- **Stack packs for Go, Python and .NET** in `emberdoor-dev`, run by `emberdoor stacks check`. Each reads files and
+  starts nothing; what cannot be told exits 2. Go: the `toolchain` line, and the report of `govulncheck` with the exit
+  code of its run (`govulncheck.exit`). Python: the build table, a cap on `requires-python`, unpinned requirements,
+  possible unsafe loads and how the package is published. .NET: nullable, the NuGet audit settings and what the last
+  restore said.
+- **A stack pack for React and Next.js.** Secrets under `NEXT_PUBLIC_`, tracked `.env` files, where authorization is
+  done, image and Server Action settings, and the critical and high advisories listed in
+  `references/react-advisories.json` on the date written there. A check that reads code by its text is never a pass.
+- **CI templates for Go, Python, .NET and React** in the `scaffold-pipeline` skill, with a PyPI Trusted Publishing
+  workflow and Dockerfiles for Go and ASP.NET. They have not been run on GitHub, and no image was built from the
+  Dockerfiles. They have no secret scan, no SBOM and no coverage threshold.
 - **A preference you repeat can become a rule by itself (M102), and this is off until you turn it on.** Set
   `{ "learning": { "correctionSessions": 3 } }` in the configuration of the project. The same harmless preference
   (language, format, naming, tool), given in that many sessions on your computer, is then written to project memory, which

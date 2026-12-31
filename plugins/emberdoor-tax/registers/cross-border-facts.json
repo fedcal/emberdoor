@@ -1,0 +1,25 @@
+{
+  "format": "register.1",
+  "id": "cross-border-facts",
+  "title": "What we do in other countries",
+  "purpose": "In each country, where are the people, the servers, the stock, the customers and the contracts, and who told us?",
+  "boundary": "These are facts, not conclusions. A clean check does not say that a tax is due or not due in a country, or that the list of countries is complete.",
+  "requirements": ["REQ-CONS-FIN-025"],
+  "regulated": ["tax-return-filing", "tax-representation"],
+  "fields": {
+    "country": { "type": "text", "about": "The country, as two capital letters.", "required": true, "pattern": "[A-Z]{2}" },
+    "topic": { "type": "choice", "about": "staff: where people work, also from home. servers: where the equipment is that you own or rent. stock: goods, also at a logistics partner. customers: who buys there. contracts: who signs there in your name. entities: a company or branch. residence: where the people who run the business live.", "required": true, "values": ["staff", "servers", "stock", "customers", "contracts", "entities", "residence"] },
+    "answered": { "type": "boolean", "about": "False while nobody knows. An open question is no mistake, and leaving it out is.", "required": true },
+    "fact": { "type": "text", "about": "What is there, how many, since when. No opinion about tax." },
+    "since": { "type": "date", "about": "The first day, when it is known." },
+    "source": { "type": "evidence", "about": "The contract, the invoice or the payslip that shows it." },
+    "saidBy": { "type": "person", "about": "Who told you." }
+  },
+  "rules": [
+    { "id": "answered-without-a-fact", "kind": "need", "when": { "answered": true }, "fields": ["fact", "source", "saidBy"], "why": "An answer counts when you can show the fact, the document and the person." },
+    { "id": "topic-twice", "kind": "unique", "fields": ["country", "topic"], "why": "Two rows for one question can disagree." }
+  ],
+  "example": [
+    { "id": "xx-staff", "country": "XX", "topic": "staff", "answered": true, "fact": "One person works from home there", "since": "2026-03-01", "source": "contracts/example-work-contract.pdf", "saidBy": "Ada Example" }
+  ]
+}

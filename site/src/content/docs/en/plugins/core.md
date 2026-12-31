@@ -114,13 +114,18 @@ Claude Code reads `agent` together with `context: fork`. Where the Forks column 
 | Event | Matcher | Script | Timeout | On failure | What it does |
 |---|---|---|---|---|---|
 | `SessionStart` | `startup\|resume\|clear\|compact\|fork` | `session-start.mjs` | 15 s |  | Injects the memory index, the runbook list, the count of pending correction candidates, the active model overrides and the branch, dirty-file count and last commit. Runs the compatibility preflight first: when a protection that is on is not active or not measured on the running Claude Code version, or the version cannot be read, it says so to the user once per session and to Claude on every start; it never blocks. |
+| `SessionStart` | `startup\|resume\|clear\|compact\|fork` | `announce-test-authorization.mjs` | 15 s |  | Says which written permission for active tests is open and until when, or that the gate on active tests is off, since when and why. Silent otherwise. |
 | `UserPromptSubmit` | (every occurrence) | `prompt-context.mjs` | 20 s |  | Retrieves only the facts that match the prompt and flags a runbook whose trigger matches; keyword-based and offline. |
 | `PreToolUse` | `Bash\|Monitor` | `guard-bash.mjs` | 15 s | `block` | Blocks the commands that destroy work or history; every block names its rule and the documented way out. |
 | `PreToolUse` | `PowerShell` | `guard-bash.mjs` | 15 s | `block` | Blocks the commands that destroy work or history; every block names its rule and the documented way out. |
 | `PreToolUse` | `Write\|Edit\|NotebookEdit` | `guard-write.mjs` | 15 s | `block` | Three gates on writes: denies credentials written into tracked files, asks before protected paths, asks on the first write to an existing file this session never read. |
 | `PreToolUse` | `mcp__.*` | `connector-gate.mjs` | 15 s | `block` | Asks before an MCP tool that `data/outward-tools.json` classifies as `outward` or `irreversible`; a tool name the table does not know counts as outward. |
+| `PreToolUse` | `Bash\|Monitor` | `guard-test-authorization.mjs` | 15 s | `block` | Refuses a command that starts a known security testing program unless a planned test, covered by a written permission, is open now and holds every target; what it cannot read it refuses. No override. |
+| `PreToolUse` | `PowerShell` | `guard-test-authorization.mjs` | 15 s | `block` | Refuses a command that starts a known security testing program unless a planned test, covered by a written permission, is open now and holds every target; what it cannot read it refuses. No override. |
 | `PreSkillShellCommand` | `Bash` | `guard-bash.mjs` | 15 s | `block` | Blocks the commands that destroy work or history; every block names its rule and the documented way out. |
 | `PreSkillShellCommand` | `PowerShell` | `guard-bash.mjs` | 15 s | `block` | Blocks the commands that destroy work or history; every block names its rule and the documented way out. |
+| `PreSkillShellCommand` | `Bash` | `guard-test-authorization.mjs` | 15 s | `block` | Refuses a command that starts a known security testing program unless a planned test, covered by a written permission, is open now and holds every target; what it cannot read it refuses. No override. |
+| `PreSkillShellCommand` | `PowerShell` | `guard-test-authorization.mjs` | 15 s | `block` | Refuses a command that starts a known security testing program unless a planned test, covered by a written permission, is open now and holds every target; what it cannot read it refuses. No override. |
 | `PostToolUse` | `Write\|Edit` | `validate-contract.mjs` | 20 s |  | Validates a file written under `.emberdoor/blackboard/` against its contract and reports the errors back to the agent. |
 | `PostToolUse` | `Read\|Grep\|Write\|Edit\|NotebookEdit` | `track-read.mjs` | 10 s |  | Records which files this session has read or written, for the read-before-write gate. Never prints and never blocks. |
 | `PostToolUse` | `Agent\|Task` | `receipt-relay.mjs` | 10 s |  | With `verify.warnings` or `verify.refuse: "claims"`, tells the parent, once, when a subagent returned without a `verified` receipt, and why; silent as shipped, and never blocks. |
@@ -139,9 +144,9 @@ Claude Code reads `agent` together with `context: fork`. Where the Forks column 
 
 ### Contracts
 
-Twenty-five JSON Schema 2020-12 files in `plugins/emberdoor-core/schemas/`: `adr.v1`, `check-result.v1`,
+Twenty-eight JSON Schema 2020-12 files in `plugins/emberdoor-core/schemas/`: `adr.v1`, `check-result.v1`,
 `compliance-check.v1`, `estimate.v1`, `fact.v1`, `finding.v1`, `handoff.v1`, `handoff.v2`, `pack.v2`, `pack.v3`,
-`plan.v1`, `requirement.v1`, `review.v1`, `risk.v1`, `strike.v1`, `tracker-item.v1`, `design.v1`, `plan.v2`, `debug.v1`, `review.v2`, `tenant.v1`, `environment.v1`, `signal.v1`, `change-impact.v1` and `receipt.v1`. The
+`plan.v1`, `requirement.v1`, `review.v1`, `risk.v1`, `strike.v1`, `tracker-item.v1`, `design.v1`, `plan.v2`, `debug.v1`, `review.v2`, `tenant.v1`, `environment.v1`, `signal.v1`, `change-impact.v1`, `graph.v1`, `pack.v4`, `test-authorization.v1` and `receipt.v1`. The
 `context-broker` and `emberdoor-orchestrator` agents return `handoff.v2`; the other core agents
 write `fact.v1` entries or a runbook file. Field lists are in [Contracts](/en/reference/contracts/).
 

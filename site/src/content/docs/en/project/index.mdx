@@ -27,49 +27,50 @@ The list comes from the [README](https://github.com/fedcal/emberdoor/blob/main/R
 
 ## What exists today
 
-31 plugins ship, each one a department: 13 are stable and 18 are incubating. The stable ones and `emberdoor-workflow` have role agents. Every plugin depends on the kernel, `emberdoor-core`, which holds the gates, the contracts between agents and the governed memory. Counted on 2026-12-25 from the repository root:
+35 plugins ship, each one a department: 13 are stable and 20 are incubating. The stable ones and `emberdoor-workflow` have role agents. Every plugin depends on the kernel, `emberdoor-core`, which holds the gates, the contracts between agents and the governed memory. Counted on 2026-12-25 from the repository root:
 
 ```bash
 ls -d plugins/*/.claude-plugin | wc -l # 30
-ls -d plugins/*/agents/* | wc -l  # 105
-ls -d plugins/*/skills/* | wc -l  # 138
+ls -d plugins/*/agents/* | wc -l  # 121
+ls -d plugins/*/skills/* | wc -l  # 171
 ```
 
 | Plugin | Department | Agents | Skills |
 |---|---|---|---|
 | `emberdoor-core` | Kernel: governed memory, contracts, gates, orchestration | 4 | 10 |
-| `emberdoor-dev` | Engineering: architecture, security review, Angular, Spring Boot, databases, APIs | 21 | 26 |
+| `emberdoor-dev` | Engineering: architecture, security review, Angular, Spring Boot, databases, APIs | 22 | 27 |
 | `emberdoor-quality` | Quality: test strategy, contract and end-to-end testing, performance, observability, SRE | 6 | 5 |
 | `emberdoor-workflow` | Workflow: design, plan, test first, debugging, review, finishing a branch (incubating) | 1 | 7 |
-| `emberdoor-research` | Research and documentation: domain research, technical discovery, docs engineering | 6 | 7 |
+| `emberdoor-research` | Research and documentation: domain research, technical discovery, docs engineering | 6 | 9 |
 | `emberdoor-ai` | AI engineering: retrieval, evaluation, prompts, agent design | 4 | 4 |
-| `emberdoor-data` | Data science: analysis, model training, evaluation, ML operations | 4 | 4 |
+| `emberdoor-data` | Data science: analysis, model training, evaluation, ML operations | 4 | 5 |
 | `emberdoor-ops` | Delivery: pipelines, containers, Kubernetes, infrastructure as code, releases | 6 | 5 |
 | `emberdoor-pmo` | PMO and agile delivery: roadmaps, backlog, requirements, risk, forecasting | 10 | 12 |
-| `emberdoor-economics` | Economics: cost engineering, business cases, AI cost, public funding | 6 | 6 |
-| `emberdoor-legal` | Legal: compliance engine with jurisdiction packs, licences, IP | 6 | 5 |
+| `emberdoor-economics` | Economics: cost engineering, business cases, AI cost, public funding | 6 | 7 |
+| `emberdoor-legal` | Legal: compliance engine with jurisdiction packs, licences, IP | 7 | 7 |
 | `emberdoor-oss` | Open source: contribution workflow, RFCs, triage, releases | 4 | 5 |
 | `emberdoor-growth` | Growth: positioning, launch, audience, fundraising, reputation | 6 | 7 |
-| `emberdoor-business` | Business governance for a company run as an agent fleet | 5 | 7 |
+| `emberdoor-business` | Business governance for a company run as an agent fleet | 7 | 15 |
 | `emberdoor-delivery` | Incubating. A check of the way to production on the user's own platforms | 0 | 1 |
-| `emberdoor-security` | Defensive security operations: the alert queue, vulnerability triage, the record of an incident and a check of the written permission for an active test. (incubating) | 1 | 4 |
-| `emberdoor-infra` | Servers: backups proven by a tried restore, and what is missing on a Linux host. (incubating) | 0 | 2 |
+| `emberdoor-security` | Defensive security operations: the alert queue, vulnerability triage, the record of an incident and a check of the written permission for an active test. (incubating) | 1 | 10 |
+| `emberdoor-infra` | Servers: backups proven by a tried restore, and what is missing on a Linux host. (incubating) | 0 | 4 |
 | `emberdoor-standards` | Which files still cite a withdrawn edition of a standard, with a dated list to check them against. (incubating) | 0 | 1 |
-| `emberdoor-service` | Service management: service definitions and the readiness review. (incubating) | 1 | 1 |
+| `emberdoor-service` | Service management: service definitions and the readiness review. (incubating) | 1 | 2 |
 | `emberdoor-platforms` | Vendor platforms: platform profile and customisation register. (incubating) | 2 | 1 |
-| `emberdoor-people` | Skills and hours: what a plan needs, who can show it, what is missing. It never rates a person. (incubating) | 1 | 1 |
+| `emberdoor-people` | Skills and hours: what a plan needs, who can show it, what is missing. It never rates a person. (incubating) | 1 | 4 |
 | `emberdoor-tax` | Tax: the facts, dated texts, dates and questions to take to the adviser. It gives no tax advice. (incubating) | 1 | 1 |
 | `emberdoor-accounting` | Bookkeeping checked to the last cent before the accountant sees it. It files nothing. (incubating) | 2 | 2 |
 | `emberdoor-deals` | Prepare a sale, a purchase or a funding round: the data room, with every document answered for. (incubating) | 1 | 1 |
 | `emberdoor-assurance` | The file for an examination: requests, control tests, audit plan. (incubating) | 3 | 3 |
 | `emberdoor-risk` | Risks, obligations and continuity of the whole business. (incubating) | 2 | 3 |
-| `emberdoor-sales` | Checks prices and offers against the floor you set. It sets no price. (incubating) | 1 | 1 |
-| `emberdoor-support` | Satisfaction figures from raw answers, with their base. It speaks to no customer. (incubating) | 0 | 1 |
-| `emberdoor-marketing` | Checks for posts, images and videos before a person publishes them. (incubating) | 1 | 3 |
+| `emberdoor-sales` | Checks prices and offers against the floor you set. It sets no price. (incubating) | 2 | 1 |
+| `emberdoor-support` | Satisfaction figures from raw answers, with their base. It speaks to no customer. (incubating) | 2 | 1 |
+| `emberdoor-marketing` | Checks for posts, images and videos before a person publishes them. (incubating) | 7 | 3 |
 | `emberdoor-games` | Checks for a Godot game: a run that can be believed and a licence for every asset. (incubating) | 0 | 1 |
+| `emberdoor-mobile` | Checks for Android, iOS, React Native, Flutter, store listings and release plans. It publishes nothing. (incubating) | 1 | 1 |
 | `emberdoor-office` | Shows which agents are working, on what tool and who waits. It only looks. (incubating) | 0 | 1 |
 
-The table counts files by directory; each plugin page under [Plugins](/en/plugins/extensions/) lists them. More departments are planned and not built, among them procurement, mobile, office, graph, sustainability, industry and robotics, plus a data-engineering one that has no name yet. They are described in section 3.3 of the [roadmap](https://github.com/fedcal/emberdoor/blob/main/ROADMAP.md).
+The table counts files by directory; each plugin page under [Plugins](/en/plugins/extensions/) lists them. More departments are planned and not built, among them procurement, graph, sustainability, industry and robotics, plus a data-engineering one that has no name yet. They are described in section 3.3 of the [roadmap](https://github.com/fedcal/emberdoor/blob/main/ROADMAP.md).
 
 ## Status
 

@@ -1,0 +1,22 @@
+// The four things the check looks for, each with a twin that is right.
+.list {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  @media (max-width: 600px) {
+    grid-template-columns: 1fr;
+  }
+}
+.good { width: 100%; }
+@media (min-width: 600px) { .good { width: 50%; } }
+
+.screen { min-height: 100vh; }
+.screen-good { min-height: 100vh; min-height: 100dvh; }
+
+.bar { position: fixed; inset: auto 0 0; padding: 8px; }
+.bar-good {
+  position: fixed;
+  bottom: 0;
+  &.open { bottom: 0; }
+  padding-bottom: calc(8px + env(safe-area-inset-bottom));
+}
+.veil { position: fixed; inset: 0; }

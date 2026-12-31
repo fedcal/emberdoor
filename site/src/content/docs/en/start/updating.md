@@ -90,7 +90,7 @@ relative-path sources, so those tags live in `fedcal/emberdoor`, beside the rele
 | Tag | Meaning |
 |---|---|
 | `vX.Y.Z` | The release of the whole repository. The identity of a release; never moved. |
-| `emberdoor-core--vX.Y.Z` (and one for each of the 31 plugins) | The same commit, named so a dependency range can find it. |
+| `emberdoor-core--vX.Y.Z` (and one for each of the 35 plugins) | The same commit, named so a dependency range can find it. |
 
 What the documentation says happens, and why the tags matter:
 
@@ -173,10 +173,13 @@ Emberdoor uninstall (dry run: nothing is changed; pass --apply to act), 17 recor
   remove .claude/skills/token-budget/SKILL.md
   drift .claude/skills/runbook/SKILL.md
   edit settings.json: remove SessionStart hook
+  edit settings.json: remove SessionStart hook
   edit settings.json: remove UserPromptSubmit hook
   edit settings.json: remove PreToolUse hook
   edit settings.json: remove PreToolUse hook
   edit settings.json: remove PreToolUse hook
+  edit settings.json: remove PreToolUse hook
+  edit settings.json: remove PreSkillShellCommand hook
   edit settings.json: remove PreSkillShellCommand hook
   edit settings.json: remove PostToolUse hook
   edit settings.json: remove PostToolUse hook

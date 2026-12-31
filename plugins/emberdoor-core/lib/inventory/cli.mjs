@@ -18,15 +18,22 @@ import { CouldNotMeasure } from './files.mjs';
 import { buildInventory, isCompared, scanEntries, mark, SKIPPED } from './build.mjs';
 import { NOT_LISTED, ORDER } from './reading-list.mjs';
 import { stackFinder } from './stack-seam.mjs';
-import { initialised, readInventory, relOf, writeInventory } from './store.mjs';
+import { coverage, coverageLines } from './pass.mjs';
+import { DEFAULT_COMMITS, readHistory } from './history.mjs';
+import { readBounded, decode } from '../scan/safe-fs.mjs';
+import fs from 'node:fs';
+import path from 'node:path';
+import { initialised, readInventory, readPass, relOf, writeInventory, writePass } from './store.mjs';
 
 const PROGRAM = 'emberdoor';
 const COMMAND = `${PROGRAM} inventory`;
-const VIEWS = ['modules', 'env', 'reading', 'files', 'ignored'];
-export const USAGE = `usage: ${COMMAND} build [--budget <tokens>] | status [--all] | show [${VIEWS.join('|')}] [--json]
+const VIEWS = ['modules', 'interfaces', 'env', 'reading', 'files', 'ignored'];
+export const USAGE = `usage: ${COMMAND} build [--budget <tokens>] | status [--all] | show [${VIEWS.join('|')}] [--json] | read [status | next [--count <n>] | done <path>...] | history [--json]
 build: 0 everything was read, 2 something could not be read whole (named) or nothing could be established
 status: 0 fresh for what git can compare, 1 a file changed, 2 no git, no usable inventory, or one that is not complete
-show: 0 printed, 2 not complete or none usable`;
+show: 0 printed, 2 not complete or none usable
+read: 0 the pass is complete, 1 files are still to be read, 2 no usable inventory or no reading list
+history: 0 measured, 2 not measured (no git, a shallow clone, or turned off)`;
 
 const SHOWN = 20;
 const show = (p) => safe(p, 400);
@@ -179,10 +186,11 @@ function view(root, args, { out, errOut }) {
   if (!inv) return 2;
   const code = inv.complete ? 0 : 2;
   if (code) errOut('This inventory is not complete: something could not be read whole when it was built.');
-  if (json) { out(JSON.stringify(what === null ? inv : { modules: inv.modules, env: inv.environment, reading: inv.reading, files: inv.entries, ignored: inv.ignored }[what], null, 2)); return code; }
+  if (json) { out(JSON.stringify(what === null ? inv : { modules: inv.modules, interfaces: inv.interfaces, env: inv.environment, reading: inv.reading, files: inv.entries, ignored: inv.ignored }[what], null, 2)); return code; }
   const lines = {
     modules: () => moduleLines(inv),
     env: () => envLines(inv.environment),
+    interfaces: () => [...(inv.interfaces ?? []).map((i) => `  ${show(i.name)}  ${show(i.path)}:${i.line}, ${i.basis}`), ...(inv.notMeasured ?? []).filter((n) => n.startsWith('public interfaces')).map((n) => `  not measured: ${show(n)}`)],
     reading: () => readingLines(inv.reading, { all: true }),
     files: () => inv.entries.map((e) => `${e.state.padEnd(8)} ${show(e.class).padEnd(18)} ${show(e.path)}${e.reason ? `  (${SKIPPED[e.reason] ?? show(e.reason)})` : e.leftOut ? `  (not for the reading list: ${NOT_LISTED[e.leftOut]})` : ''}`),
     ignored: () => inv.ignored.map(show),
@@ -191,9 +199,59 @@ function view(root, args, { out, errOut }) {
   return code;
 }
 
+/** The reading pass: where it is, what comes next, and what the reader says it has read. */
+function read(root, [what = 'status', ...args], { out, errOut }) {
+  const counted = what === 'next' && args.length === 2 && args[0] === '--count' && /^[1-9]\d{0,5}$/.test(args[1]);
+  if (!['status', 'next', 'done'].includes(what) || (what === 'done' ? !args.length : args.length && !counted)) { errOut(USAGE); return 2; }
+  const inv = load(root, errOut);
+  if (!inv) return 2;
+  if (!inv.reading.read) { errOut(`could-not-measure: there is no reading list; run ${COMMAND} build --budget <tokens>`); return 2; }
+  const marks = new Map(inv.entries.map((e) => [e.path, mark(e)]));
+  let done = readPass(root);
+  if (what === 'done') {
+    const listed = new Set(inv.reading.read.map((f) => f.path));
+    const unknown = args.filter((p) => !listed.has(p));
+    if (unknown.length) { errOut(`could-not-measure: not on the reading list, so nothing was recorded: ${unknown.map(show).join(', ')}`); return 2; }
+    done = { ...done, ...Object.fromEntries(args.map((p) => [p, marks.get(p)])) };
+    writePass(root, done);
+  }
+  const c = coverage(inv, done, marks);
+  if (what === 'next') out([`Next to read (${c.left.length} left):`, ...c.left.slice(0, counted ? Number(args[1]) : SHOWN).map((p) => `    ${show(p)}`)].join('\n'));
+  else out(coverageLines(c).join('\n'));
+  return { complete: 0, 'not measured': 2 }[c.state] ?? 1;
+}
+
+function historyLines(h) {
+  const list = (rows, line) => (rows.length ? rows.map(line) : ['    none']);
+  return [
+    `History: ${h.commitsRead} commits read (merges left out, at most ${h.limit}). No author, message or diff is kept.`,
+    '  Changed most:', ...list(h.mostChanged, (f) => `    ${show(f.path)}  in ${f.commits} commits`),
+    '  Changed together:', ...list(h.changedTogether, (f) => `    ${f.paths.map(show).join(' + ')}  in ${f.commits} commits`),
+    `  Commit messages: ${h.convention.following} of ${h.convention.of} follow ${h.convention.name}.`,
+    h.releases.medianDaysBetween === null ? `  Release interval: not measured, ${plural(h.releases.tags, 'tag')}.` : `  Release interval: ${h.releases.medianDaysBetween} days, the median between tagged commits (${plural(h.releases.tags, 'tag')}).`,
+    '  Documents older than a file they name:', ...list(h.stale.slice(0, SHOWN), (s) => `    ${show(s.document)} (${s.documentCommit}) names ${show(s.path)}, changed in ${s.pathCommit}`),
+    ...(h.stale.length > SHOWN ? [`    … and ${h.stale.length - SHOWN} more: ${COMMAND} history --json`] : []),
+  ];
+}
+
+/** The git history, read again each time: nothing of it is written. */
+function history(root, args, { out, errOut }) {
+  if (args.some((a) => a !== '--json')) { errOut(USAGE); return 2; }
+  const cfg = config(root).inventory ?? {};
+  if (cfg.history === false) { errOut('could-not-measure: history not measured, inventory.history is false in the project settings'); return 2; }
+  const limit = cfg.historyCommits ?? DEFAULT_COMMITS;
+  if (!Number.isInteger(limit) || limit <= 0) throw new CouldNotMeasure('inventory.historyCommits must be a whole number above 0');
+  const real = fs.realpathSync(root);
+  const inv = readInventory(root) ?? scanEntries(root);
+  const readText = (rel) => { const got = readBounded(path.join(real, rel), real, 4_000_000); return got.status === 'ok' ? decode(got.buffer) : null; };
+  const h = readHistory(root, { entries: inv.entries, limit, readText });
+  out(args.includes('--json') ? JSON.stringify(h, null, 2) : historyLines(h).join('\n'));
+  return 0;
+}
+
 /** Returns the exit code. A failure of this program is "could not measure", with no text of a file. */
 export function inventoryCommand([sub, ...args], { root, out = console.log, errOut = console.error }) {
-  const run = { build, status, show: view }[sub];
+  const run = { build, status, show: view, read, history }[sub];
   if (!run) { (sub === '--help' ? out : errOut)(USAGE); return sub === '--help' ? 0 : 2; }
   try {
     return run(root, args, { out, errOut });

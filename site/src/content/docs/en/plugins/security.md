@@ -290,23 +290,41 @@ It is a seatbelt. It does not see:
 | Skill | Invocation | Example |
 |---|---|---|
 | `authorise-security-test` | `/emberdoor-security:authorise-security-test` (no arguments) | `/emberdoor-security:authorise-security-test` |
+| `check-cloud-and-cryptography` | `/emberdoor-security:check-cloud-and-cryptography` (no arguments) | `/emberdoor-security:check-cloud-and-cryptography` |
+| `check-detection-rules` | `/emberdoor-security:check-detection-rules` (no arguments) | `/emberdoor-security:check-detection-rules` |
+| `plan-security-programme` | `/emberdoor-security:plan-security-programme` (no arguments) | `/emberdoor-security:plan-security-programme` |
 | `record-incident` | `/emberdoor-security:record-incident [incident-id]` | `/emberdoor-security:record-incident inc-1` |
+| `rehearse-an-attack` | `/emberdoor-security:rehearse-an-attack` (no arguments) | `/emberdoor-security:rehearse-an-attack` |
+| `run-test-phase` | `/emberdoor-security:run-test-phase` (no arguments) | `/emberdoor-security:run-test-phase` |
 | `triage-alerts` | `/emberdoor-security:triage-alerts` (no arguments) | `/emberdoor-security:triage-alerts` |
 | `triage-vulnerabilities` | `/emberdoor-security:triage-vulnerabilities` (no arguments) | `/emberdoor-security:triage-vulnerabilities` |
+| `write-test-rules` | `/emberdoor-security:write-test-rules` (no arguments) | `/emberdoor-security:write-test-rules` |
 
 | Skill | Use it when | Input → output |
 |---|---|---|
 | `authorise-security-test` | Use before anybody prepares a scan, a penetration test or any test that touches a running system, and when someone asks "may we test this". Without a covered test it stops. It prepares no test, runs none and contacts nothing. Not for reviewing source code or saved files, which need no permission. | signed document, planned test -> test-authorisations and security-tests registers, covered or not with reasons |
+| `check-cloud-and-cryptography` | Use for a cloud posture review, before applying a plan, or when somebody asks which cryptography a project uses. It reads files only, never an account. | saved plan or export, source tree -> forbidden settings, inventory of cryptography, exit codes |
+| `check-detection-rules` | Use when detection rules are written, imported or changed, or when a new ATT&CK release comes out. It reads files only, downloads nothing and runs no rule. Not for judging whether a rule catches what it promises, and not for triaging the alerts it fires. | Sigma rules, saved ATT&CK release -> findings per rule file |
+| `plan-security-programme` | Use when security work is spread over several reviews, when somebody asks what to fix first or which risks we accept, and before a planning meeting. It decides nothing for the user and does not look for new problems. | risk.v1, finding.v1, review.v1 on the blackboard -> register security-programme, ordered list with exit code, plan.v1 |
 | `record-incident` | Use when an account, a machine or data may be in the wrong hands, when somebody asks "do we have to report this", or to put a finished incident in order. It changes no system, sends nothing and never decides whether a notification is due. Not for an outage with no sign of an intruder, and not for the review afterwards, which emberdoor-quality's postmortem does. | what people saw, decided and collected -> incidents, incident-timeline, incident-evidence, evidence-handling and incident-notices registers, gaps and deadlines |
+| `rehearse-an-attack` | Use for threat hunting, incident exercises and purple teaming. It attacks nothing and replays nothing on a system. | saved logs, incident runbook, findings and alerts -> hunt, exercise and detection records with exit codes, review.v1 and plan.v1 of an exercise |
+| `run-test-phase` | Use only when a written permission is recorded and a test is planned under it. A program refuses, and this skill with it, when no permission covers the test now. It gives no commands, payloads or ways to avoid detection. | planned test, phase -> checklist of the phase or a refusal, rows of test-findings |
 | `triage-alerts` | Use when alerts arrive and nobody can tell the ignored ones from the judged ones. Defensive only, it reads saved alerts and logs, changes nothing and probes nothing. Not for writing detection rules or running an incident. | saved alerts -> alert-queue register, escalations as handoffs |
 | `triage-vulnerabilities` | Use when a scanner report, a provider notice or an advisory arrives and nobody can tell which entries matter. It scans nothing, downloads nothing and changes no machine. Not for dependencies of your own code, which emberdoor-dev's supply-chain-guardian triages. | saved vulnerability report, saved KEV and EPSS lists -> vulnerabilities register, three groups, finding.v1 for what can be reached |
+| `write-test-rules` | Use before a penetration test or a red-team exercise is agreed, when somebody asks for rules of engagement, and when a test ends. It signs nothing, permits nothing and runs no test. | answers of the two sides, record of the runs -> test-rules and test-findings registers, document to sign, report |
 
 | Skill | Model | Effort | Invoked by | Tools | Declared agent | Forks |
 |---|---|---|---|---|---|---|
 | `authorise-security-test` | `sonnet` | `medium` | you or Claude | Allowed tools: `Read`, `Grep`, `Glob`, `Bash(emberdoor.mjs register show *)`, `Bash(emberdoor.mjs register check *)`, `Bash(emberdoor.mjs register example *)` |  | no |
+| `check-cloud-and-cryptography` | `sonnet` | `low` | you or Claude | Allowed tools: `Read`, `Grep`, `Glob`, `Bash(emberdoor.mjs register show *)`, `Bash(emberdoor.mjs register check *)`, `Bash(emberdoor.mjs register example *)` |  | no |
+| `check-detection-rules` | `sonnet` | `medium` | you or Claude | Allowed tools: `Read`, `Grep`, `Glob`, `Bash(emberdoor.mjs register show *)`, `Bash(emberdoor.mjs register check *)`, `Bash(emberdoor.mjs register example *)` |  | no |
+| `plan-security-programme` | `sonnet` | `medium` | you or Claude | Allowed tools: `Read`, `Grep`, `Glob`, `Bash(emberdoor.mjs register show *)`, `Bash(emberdoor.mjs register check *)`, `Bash(emberdoor.mjs register example *)`, `mcp:blackboard_write` |  | no |
 | `record-incident` | `sonnet` | `medium` | you or Claude | Allowed tools: `Read`, `Grep`, `Glob`, `Bash(emberdoor.mjs register show *)`, `Bash(emberdoor.mjs register check *)`, `Bash(emberdoor.mjs register example *)` |  | no |
+| `rehearse-an-attack` | `sonnet` | `medium` | you or Claude | Allowed tools: `Read`, `Grep`, `Glob`, `Bash(emberdoor.mjs register show *)`, `Bash(emberdoor.mjs register check *)`, `Bash(emberdoor.mjs register example *)`, `mcp:blackboard_write` |  | no |
+| `run-test-phase` | `sonnet` | `medium` | you or Claude | Allowed tools: `Read`, `Grep`, `Glob`, `Bash(emberdoor.mjs register show *)`, `Bash(emberdoor.mjs register check *)` |  | no |
 | `triage-alerts` | `sonnet` | `medium` | you or Claude | Allowed tools: `Read`, `Grep`, `Glob`, `mcp:blackboard_write`, `Bash(emberdoor.mjs register show *)`, `Bash(emberdoor.mjs register check *)`, `Bash(emberdoor.mjs register example *)` |  | no |
 | `triage-vulnerabilities` | `sonnet` | `medium` | you or Claude | Allowed tools: `Read`, `Grep`, `Glob`, `Bash(emberdoor.mjs register show *)`, `Bash(emberdoor.mjs register check *)`, `Bash(emberdoor.mjs register example *)` |  | no |
+| `write-test-rules` | `sonnet` | `medium` | you or Claude | Allowed tools: `Read`, `Grep`, `Glob`, `Bash(emberdoor.mjs register show *)`, `Bash(emberdoor.mjs register check *)`, `Bash(emberdoor.mjs register example *)` |  | no |
 
 Claude Code reads `agent` together with `context: fork`. Where the Forks column says no, the skill only names the agent in its own text.
 <!-- gen:skills:end -->

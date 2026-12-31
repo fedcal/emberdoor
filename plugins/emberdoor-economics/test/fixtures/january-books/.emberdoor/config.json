@@ -1,0 +1,1 @@
+{ "version": 1, "accounting": { "currency": "EUR", "decimals": 2 }, "finance": { "tolerances": { "ledgerBudget": "0.00" } } }

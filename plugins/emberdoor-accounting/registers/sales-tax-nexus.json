@@ -1,0 +1,27 @@
+{
+  "format": "register.1",
+  "id": "sales-tax-nexus",
+  "title": "States where we may have to collect sales tax",
+  "purpose": "For each state we sell into: what does its statute say, what did we sell there, and who decided what it means for us?",
+  "boundary": "No state is covered by this plugin. A clean check says every state here has a rule somebody read and a figure of yours. It does not say that a duty exists or does not, or that the list of states is complete.",
+  "requirements": ["REQ-CONS-FIN-025"],
+  "regulated": ["tax-return-filing"],
+  "fields": {
+    "state": { "type": "text", "about": "The two capital letters of the state, for example SD.", "required": true, "pattern": "[A-Z]{2}" },
+    "physicalPresence": { "type": "choice", "about": "Do you have people, stock, an office or a warehouse there, also at a logistics partner?", "required": true, "values": ["yes", "no", "unknown"] },
+    "ruleInItsWords": { "type": "text", "about": "What the statute says makes a seller from outside collect the tax: amount, count, period, and which sales count. In its words, not from memory.", "required": true },
+    "ourSales": { "type": "text", "about": "What you sold into the state in that period, counted the way the statute counts, with the currency.", "required": true },
+    "countedFrom": { "type": "text", "about": "The report or export the figure comes from, and its day.", "required": true },
+    "source": { "type": "source", "about": "The statute, or the page of the tax authority of that state: title, url, checkedOn, and expires as the day to read it again.", "required": true },
+    "decision": { "type": "choice", "about": "What a professional decided. open means nobody has.", "required": true, "values": ["open", "collect", "no-duty-now"] },
+    "decidedBy": { "type": "person", "about": "The professional who decided." },
+    "decidedOn": { "type": "date", "about": "The day of the decision." }
+  },
+  "rules": [
+    { "id": "decided-by-nobody", "kind": "need", "when": { "decision": ["collect", "no-duty-now"] }, "fields": ["decidedBy", "decidedOn"], "why": "Whether a state can ask you for its tax is decided by a professional, not by a form." },
+    { "id": "state-twice", "kind": "unique", "fields": ["state"], "why": "Two rows for one state can hold two answers." }
+  ],
+  "example": [
+    { "id": "invented-state", "state": "XX", "physicalPresence": "no", "ruleInItsWords": "An invented state, so that nobody copies this rule", "ourSales": "USD 0 in 2026", "countedFrom": "Example report of 2026-12-31", "source": { "title": "Example Code, section 1", "url": "https://example.org/code/1", "checkedOn": "2026-01-02" }, "decision": "open" }
+  ]
+}

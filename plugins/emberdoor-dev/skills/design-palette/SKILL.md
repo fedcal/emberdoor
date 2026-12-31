@@ -1,13 +1,13 @@
 ---
 name: design-palette
-description: Turn one brand or logo colour into a complete, measured palette — brand and neutral scales, surfaces, text, borders, control states and the five message states (success, warning, error, information, neutral) for light, dark and high-contrast themes — and check any existing palette for contrast, for state colours that merge under simulated colour-vision deficiency, and for states that only colour tells apart. Use when a product has a logo and no palette, when alert or status colours must be chosen, when dark mode needs its own colours, or when someone asks whether red and green can be told apart.
+description: Turn one brand or logo colour into a complete, measured palette — brand and neutral scales, surfaces, text, borders, control states and the five message states (success, warning, error, information, neutral) for light, dark and high-contrast themes — and check any existing palette for contrast, for state colours that merge under simulated colour-vision deficiency, and for states that only colour tells apart. Use when a product has a logo and no palette, when alert or status colours must be chosen, when dark mode needs its own colours, when someone asks whether red and green can be told apart, when a logo needs versions for dark or one-colour use, when a chart needs series colours, or when "paid" is green on one page and blue on another.
 user-invocable: true
-argument-hint: "[--seed '#rrggbb'] [--check tokens.css] [--state error=#rrggbb]"
+argument-hint: "[colour | logo.svg | brief.md | folder] [--check tokens.css]"
 model: sonnet
 effort: medium
 metadata:
   emberdoor.vertical: dev
-  emberdoor.io: "seed colour or existing tokens -> options -> chosen palette (CSS, JSON, manifest) + check report"
+  emberdoor.io: "seed colour, logo, brief or existing code -> options -> chosen palette (CSS, JSON, manifest) + check report"
 license: Apache-2.0
 ---
 
@@ -30,15 +30,25 @@ Two rules decide everything below:
 - Only contrast of declared pairs is in question: `check-token-contrast.mjs` in `design-tokens` does it.
 - The product uses a platform palette (a government design system, a vendor theme). Use theirs, and
   run only the check of Step 5 on it.
-- A chart needs colours. The message states are not a chart series: their meaning would leak into the data.
+- A chart needs colours: not the message states, whose meaning would leak into the data. Use `chart-series.mjs`,
+  in `references/starting-points.md`, and none of the steps below.
 
 ## Deliberately not covered
 
-Drawing a logo or its colour variants, a palette from a written brief, chart series, colours outside
-sRGB, print colours, and what a colour means in a given culture. Write nothing about that last one
-without a source you opened. Conformance of a whole page belongs to `audit-accessibility`.
+Drawing a logo, colours outside sRGB, print colours, and what a colour means in a given culture. Write
+nothing about that last one without a source you opened, with its address and the day; `check-colour-claims.mjs`
+finds the sentences that have none. Conformance of a whole page belongs to `audit-accessibility`.
 
 ## Step 1 — Get the seed, and say where it came from
+
+| What there is | Start with |
+|---|---|
+| A colour | this page |
+| A logo in SVG | the colour used for actions, below; `recolour-logo.mjs` writes its four versions |
+| Only a description | `check-seeds.mjs`: two or three colours, each answering a sentence of the brief |
+| A product already on sale | `extract-colours.mjs`: every colour in the code, with its places |
+
+The last three are in `references/starting-points.md`. Read the part you need.
 
 Ask for the colour, or read it. State the file and line you took it from.
 
@@ -125,13 +135,24 @@ fits its urgency (`status` for success and information, `alert` for an error tha
 The colour is the third signal; `design-controls` has such messages ready. Then take the colour away (greyscale, forced colours) and read the
 screen again.
 
+## Step 7 — Keep one meaning for each colour
+
+When the product has states of its own ("draft", "paid", "shipped"), write the map and check it, with the code:
+
+```bash
+node "${CLAUDE_SKILL_DIR}/scripts/check-state-map.mjs" states.json --source src
+```
+
+It lists a state that has two colours and a colour that has two states, with file and line. The form of
+`states.json` is in `references/starting-points.md`.
+
 ## Exit criteria
 
 1. The seed is in the output unchanged, and every `ADAPTED` line was shown to the person.
 2. A person chose the option, or nothing was written.
 3. `check-palette.mjs` exits 0 on the files in the project, and runs in CI.
 4. Each state has an icon, a shape or a word in the component, seen with colours off.
-5. The report repeats the limits: the simulation is a model, its tritan result is an approximation,
+5. The report repeats the limits: the simulation is a model and not a test with people,
    and the distance limit is Emberdoor's default and not a standard.
 
 ## Degradation
@@ -143,5 +164,6 @@ screen again.
 ## References
 
 - `references/method.md`: how a value is found, the colour science, the sources, the limits.
+- `references/starting-points.md`: from a logo, a brief or existing code; chart series; the state map.
 - `references/checking.md`: the manifest, existing palettes, products without CSS, CI.
-- `scripts/generate-palette.mjs`, `scripts/check-palette.mjs`: no dependency, Node 22 or later.
+- `scripts/`: no dependency, Node 22 or later.

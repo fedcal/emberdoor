@@ -1,0 +1,82 @@
+{
+  "format": "register.1",
+  "id": "decision-rights",
+  "title": "Decision rights",
+  "purpose": "Who takes which decision, who is asked first, who steps in, and what may an agent decide alone?",
+  "boundary": "A clean check says each type of decision has one person who answers for it. It does not say that people follow it: decision-rights-lint.mjs compares it with the decision records.",
+  "requirements": [
+    "REQ-CONS-STRAT-012",
+    "REQ-CONS-STRAT-030"
+  ],
+  "fields": {
+    "type": {
+      "type": "text",
+      "about": "The type of decision, as decision records write it in decisionType.",
+      "required": true,
+      "pattern": "[a-z0-9]+(-[a-z0-9]+)*"
+    },
+    "examples": {
+      "type": "text",
+      "about": "Two or three real ones.",
+      "required": true
+    },
+    "accountable": {
+      "type": "person",
+      "about": "The one person who answers for it.",
+      "required": true
+    },
+    "consulted": {
+      "type": "text",
+      "about": "Who is asked before."
+    },
+    "informed": {
+      "type": "text",
+      "about": "Who is told after."
+    },
+    "agentMayDecide": {
+      "type": "boolean",
+      "about": "May an agent take this decision without a person?",
+      "required": true
+    },
+    "deputy": {
+      "type": "person",
+      "about": "Who decides when that person is away."
+    }
+  },
+  "rules": [
+    {
+      "id": "accountable-not-one",
+      "kind": "unique",
+      "fields": [
+        "type"
+      ],
+      "why": "Two people answer for one type of decision, so nobody does."
+    },
+    {
+      "id": "deputy-is-the-same",
+      "kind": "compare",
+      "field": "deputy",
+      "is": "!=",
+      "than": {
+        "field": "accountable"
+      },
+      "when": {
+        "deputy": {
+          "filled": true
+        }
+      },
+      "why": "The deputy is the same person."
+    }
+  ],
+  "example": [
+    {
+      "id": "d1",
+      "type": "price",
+      "examples": "A new plan, a discount above 10%",
+      "accountable": "Ada Example",
+      "consulted": "Whoever answers customers",
+      "agentMayDecide": false,
+      "deputy": "Grace Example"
+    }
+  ]
+}

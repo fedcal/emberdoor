@@ -81,7 +81,7 @@ emberdoor-tax reads no key of its own from the project config under `.emberdoor/
 ## Limits
 
 - A clean check does not say a position is right, or that an authority will accept it.
-- No country's taxes, rates or dates ship with it, and no tax pack exists yet.
+- No country's taxes, rates or dates ship with it. The tax packs belong to `emberdoor-accounting`.
 - It reports what is late, not what is close.
 
 ## Documentation

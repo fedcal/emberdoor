@@ -1,12 +1,12 @@
 // The answer of both checks of this plugin. Node standard library only.
 // 0: what was checked is clean. 1: defects. 2: something could not be measured.
-// 2 wins over 1, as in the kernel's register engine; the defects found are still printed.
+// With both, 1 wins and both lists are printed (ROADMAP 5.26).
 
 export const createReport = () => ({ findings: [], unmeasured: [], notes: [] });
 export const defect = (report, where, message) => { report.findings.push({ where, message }); };
 export const unmeasured = (report, where, message) => { report.unmeasured.push({ where, message }); };
 export const note = (report, message) => { report.notes.push(message); };
-export const exitCode = (report) => (report.unmeasured.length ? 2 : report.findings.length ? 1 : 0);
+export const exitCode = (report) => (report.findings.length ? 1 : report.unmeasured.length ? 2 : 0);
 
 /** Names and values come from the project: none may add a line, or redraw one, in what a person reads. */
 const oneLine = (s) => s.replace(/[\p{Cc}\p{Cf}\u2028\u2029]+/gu, ' ');

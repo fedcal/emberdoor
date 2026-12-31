@@ -1,0 +1,28 @@
+{
+  "format": "register.1",
+  "id": "grant-call-rules",
+  "title": "Rules of the call, in its own words",
+  "purpose": "What does the call or the grant agreement say about each cost, limit and date, and on which page?",
+  "boundary": "A clean check says every rule has the words of the call, a page and a day to read it again. It does not say that you read all the rules, or that a project is eligible.",
+  "requirements": ["REQ-CONS-FIN-041"],
+  "regulated": ["financial-advice"],
+  "fields": {
+    "call": { "type": "text", "about": "The name or number of the call or the grant agreement.", "required": true },
+    "kind": { "type": "choice", "about": "category: a kind of cost. ceiling, rate, deadline and condition: a limit or a duty.", "required": true, "values": ["category", "ceiling", "rate", "deadline", "condition"] },
+    "name": { "type": "text", "about": "For a category, the name you use for it in grant-costs.", "required": true },
+    "eligible": { "type": "choice", "about": "For a category: what the call says about it. Choose unclear, and ask the funder, when the words leave a doubt.", "values": ["yes", "no", "unclear"] },
+    "value": { "type": "text", "about": "For a ceiling, a rate or a deadline: the value, as the call writes it." },
+    "budget": { "type": "text", "about": "For a category: what the agreement gives for it, as text with a point before the decimals.", "pattern": "[0-9]+([.][0-9]+)?" },
+    "amendment": { "type": "evidence", "about": "The written amendment, when the funder accepted another budget for the category." },
+    "words": { "type": "text", "about": "The sentence of the call that says it, copied.", "required": true },
+    "source": { "type": "source", "about": "The page or the document: title, url or path, checkedOn, and expires as the day to read it again.", "required": true }
+  },
+  "rules": [
+    { "id": "eligible-or-not", "kind": "need", "when": { "kind": "category" }, "fields": ["eligible"], "why": "Without it no cost of this kind can be compared." },
+    { "id": "no-value", "kind": "need", "when": { "kind": ["ceiling", "rate", "deadline"] }, "fields": ["value"], "why": "A limit with no value limits nothing." },
+    { "id": "category-twice", "kind": "unique", "fields": ["call", "kind", "name"], "why": "Two rows for one rule can disagree." }
+  ],
+  "example": [
+    { "id": "staff", "call": "EXAMPLE-2026", "kind": "category", "name": "staff", "eligible": "yes", "budget": "40000.00", "words": "An invented sentence, so that nobody copies this rule.", "source": { "title": "Example call, section 6", "url": "https://example.org/call", "checkedOn": "2026-01-02" } }
+  ]
+}

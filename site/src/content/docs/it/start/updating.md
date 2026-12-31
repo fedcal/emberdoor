@@ -39,7 +39,7 @@ claude plugin update emberdoor-dev@emberdoor     # un comando per ogni plugin in
 ```
 
 Claude Code installa una nuova copia **solo se è cambiata la `version` nel `plugin.json`** di quel
-plugin. Emberdoor porta tutti i 31 plugin al numero di release a ogni release, quindi ogni
+plugin. Emberdoor porta tutti i 35 plugin al numero di release a ogni release, quindi ogni
 plugin installato ha una versione nuova dopo ciascuna. Se il comando risponde
 `... is already at the latest version`, la versione più recente ce l'hai già.
 
@@ -91,7 +91,7 @@ con percorso relativo, quindi quei tag stanno in `fedcal/emberdoor`, accanto al 
 | Tag | Significato |
 |---|---|
 | `vX.Y.Z` | La release dell'intero repository. È l'identità di una release; non si sposta mai. |
-| `emberdoor-core--vX.Y.Z` (e uno per ciascuno dei 31 plugin) | Lo stesso commit, con un nome che un intervallo di dipendenza può trovare. |
+| `emberdoor-core--vX.Y.Z` (e uno per ciascuno dei 35 plugin) | Lo stesso commit, con un nome che un intervallo di dipendenza può trovare. |
 
 Che cosa dice la documentazione che succede, e perché i tag contano:
 
@@ -175,10 +175,13 @@ Emberdoor uninstall (dry run: nothing is changed; pass --apply to act), 17 recor
   remove .claude/skills/token-budget/SKILL.md
   drift .claude/skills/runbook/SKILL.md
   edit settings.json: remove SessionStart hook
+  edit settings.json: remove SessionStart hook
   edit settings.json: remove UserPromptSubmit hook
   edit settings.json: remove PreToolUse hook
   edit settings.json: remove PreToolUse hook
   edit settings.json: remove PreToolUse hook
+  edit settings.json: remove PreToolUse hook
+  edit settings.json: remove PreSkillShellCommand hook
   edit settings.json: remove PreSkillShellCommand hook
   edit settings.json: remove PostToolUse hook
   edit settings.json: remove PostToolUse hook

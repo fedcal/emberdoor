@@ -65,6 +65,7 @@ Declared input → output: `landscape, runbooks and SLO files -> services and re
 <!-- gen:skills:start -->
 | Invocation | What it does | Input → output |
 |---|---|---|
+| `/emberdoor-service:review-service` | Look back at a running service. Three uses, a service-level report from a saved tracker export with the number of cases behind each figure, a look at your own pages after a change when you turned it on, and a problem record that ties repeated incidents to one permanent fix. | tracker-item.v1 export, incident rows, addresses to look at -> report, live check, problems register, exit codes |
 | `/emberdoor-service:transition-to-run` | Define what a running service promises (owner, hours, objectives, support path, restore runbook) and review the seven things it needs before somebody relies on it. | landscape, runbooks and SLO files -> services and readiness registers |
 <!-- gen:skills:end -->
 

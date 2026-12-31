@@ -70,7 +70,7 @@ describe('one path from the request to the checked page', () => {
 
 /** Runs a printed command the way it is written, without a shell: `node "<script>" args`. */
 function runPrinted(skill, line, cwd) {
-  const words = [...line.matchAll(/"([^"]*)"|(\S+)/g)].map((m) => (m[1] ?? m[2]).replace('${CLAUDE_SKILL_DIR}', path.join(SKILLS, skill)));
+  const words = [...line.matchAll(/"([^"]*)"|'([^']*)'|(\S+)/g)].map((m) => (m[1] ?? m[2] ?? m[3]).replace('${CLAUDE_SKILL_DIR}', path.join(SKILLS, skill)));
   assert.equal(words[0], 'node');
   if (words[1].endsWith('check-look.mjs')) words.push('--today', RULES_DAY);
   return spawnSync(process.execPath, words.slice(1), { cwd, encoding: 'utf8' });
@@ -107,6 +107,55 @@ describe('design-direction, as printed', () => {
     const rules = JSON.parse(page('design-direction/data/look-rules.json')).rules;
     const text = page('design-direction/references/look-rules.md');
     for (const r of rules) { assert.ok(text.includes(`\`${r.id}\``), r.id); assert.ok(text.includes(r.expiry)); for (const s of r.source) assert.ok(text.includes(s.url), s.url); }
+  });
+});
+
+describe('design-mobile-first, as printed', () => {
+  test('the record and every command of the page run, and the page explains every line', () => {
+    const text = page('design-mobile-first/SKILL.md');
+    const root = fs.mkdtempSync(path.join(tmp, 'm-'));
+    const put = (f, body) => { fs.mkdirSync(path.dirname(path.join(root, f)), { recursive: true }); fs.writeFileSync(path.join(root, f), body); };
+    put('docs/content-order.md', blocks(text, 'markdown')[0]);
+    put('src/a.css', blocks(page('design-mobile-first/references/containers.md'), 'css').join('\n'));
+    put('dist/index.html', '<!doctype html><html lang="en"><meta name="viewport" content="width=device-width"><title>t</title><p>Words</p>');
+    const [order, source, built] = commands(text).map((line) => runPrinted('design-mobile-first', line, root));
+    assert.equal(order.status, 0, order.stderr);
+    assert.equal(source.status, 2, 'no page was given, so a part is not measured');
+    assert.match(source.stdout, /source: 1 file/);
+    assert.ok([0, 2].includes(built.status), built.stdout + built.stderr);
+    for (const rule of ['base-undone', 'full-height', 'safe-area', 'keyboard', 'autofill', 'target-size', 'sideways-scroll', 'CANNOT TELL']) assert.ok(text.includes(`\`${rule}\``), rule);
+  });
+});
+
+describe('design-palette, where a palette can start, as printed', () => {
+  test('every command runs on the examples of the page', () => {
+    const text = page('design-palette/references/starting-points.md');
+    const [seeds, settings, states] = blocks(text, 'json');
+    const root = fs.mkdtempSync(path.join(tmp, 's-'));
+    const put = (f, body) => { fs.mkdirSync(path.dirname(path.join(root, f)), { recursive: true }); fs.writeFileSync(path.join(root, f), body); };
+    put('logo.svg', '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1 1"><path fill="#0b5fff" d="M0 0h1z"/></svg>');
+    put('brief.md', 'We run a night pharmacy. It must feel calm and awake. No red: it looks like an emergency room.');
+    put('seeds.json', seeds);
+    put('states.json', states);
+    put('.emberdoor/config.json', settings);
+    put('backend/Main.java', 'class Main {}\n');
+    put('src/styles/palette.css', ':root{--color-surface-default:#fff}[data-theme=dark]{--color-surface-default:#111}.is-paid::before{content:"ok";color:var(--color-text-success)}');
+    const lines = [...commands(text), ...commands(page('design-palette/SKILL.md')).filter((l) => l.includes('check-state-map'))];
+    assert.equal(lines.length, 8);
+    for (const line of lines) {
+      const r = runPrinted('design-palette', line, root);
+      const reads = line.includes('extract-colours');
+      assert.equal(r.status, reads ? 2 : 0, `${line}\n${r.stdout}${r.stderr}`);
+      if (!reads) continue;
+      assert.deepEqual(r.stderr.trim().split('\n').map((l) => l.replace(/:.*/s, '')), ['NOT READ  word that is also a colour name'], 'only the sentences of seeds.json');
+      assert.doesNotMatch(r.stderr.replace(/seeds\.json:\d+/g, ''), /\.(json|css|svg|java)\b/);
+      const without = runPrinted('design-palette', `${line} --exclude seeds.json`, root);
+      assert.equal(without.status, 0, without.stdout + without.stderr);
+    }
+  });
+  test('the page explains every line that asks for an answer', () => {
+    const text = page('design-palette/references/starting-points.md');
+    for (const tag of ['NOT DECIDED', 'NOT RECOLOURED', 'WARNING', 'CHANGED', 'SAME INTENT?', 'NOT READ', 'TWO TOKENS', 'TWO STATES', 'NOT THE MAP', 'COLOUR ALONE', 'CANNOT TELL']) assert.ok(text.includes(tag), tag);
   });
 });
 

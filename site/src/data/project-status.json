@@ -3,20 +3,20 @@
   "releaseDate": "2026-12-31",
   "preRelease": true,
   "roadmap": {
-    "ticked": 280,
+    "ticked": 455,
     "total": 1172,
     "revised": "2026-12-31"
   },
   "tests": {
-    "passed": 10330,
+    "passed": 12001,
     "failed": 0,
     "date": "2026-12-31",
     "platform": "macOS",
     "node": "v26.13.1",
-    "seconds": 770
+    "seconds": 427
   },
   "gates": 26,
-  "pluginCount": 31,
+  "pluginCount": 35,
   "plugins": [
     {
       "id": "emberdoor-accounting",
@@ -51,8 +51,8 @@
       "version": "0.3.10",
       "status": "stable",
       "defaultEnabled": false,
-      "agents": 5,
-      "skills": 7
+      "agents": 7,
+      "skills": 15
     },
     {
       "id": "emberdoor-core",
@@ -70,7 +70,7 @@
       "status": "stable",
       "defaultEnabled": false,
       "agents": 4,
-      "skills": 4
+      "skills": 5
     },
     {
       "id": "emberdoor-deals",
@@ -96,8 +96,8 @@
       "version": "0.3.10",
       "status": "stable",
       "defaultEnabled": false,
-      "agents": 21,
-      "skills": 26
+      "agents": 22,
+      "skills": 27
     },
     {
       "id": "emberdoor-economics",
@@ -106,11 +106,20 @@
       "status": "stable",
       "defaultEnabled": false,
       "agents": 6,
-      "skills": 6
+      "skills": 7
     },
     {
       "id": "emberdoor-games",
       "slug": "games",
+      "version": "0.3.10",
+      "status": "incubating",
+      "defaultEnabled": false,
+      "agents": 0,
+      "skills": 1
+    },
+    {
+      "id": "emberdoor-graph",
+      "slug": "graph",
       "version": "0.3.10",
       "status": "incubating",
       "defaultEnabled": false,
@@ -133,7 +142,7 @@
       "status": "incubating",
       "defaultEnabled": false,
       "agents": 0,
-      "skills": 2
+      "skills": 4
     },
     {
       "id": "emberdoor-legal",
@@ -141,8 +150,8 @@
       "version": "0.3.10",
       "status": "stable",
       "defaultEnabled": false,
-      "agents": 6,
-      "skills": 5
+      "agents": 7,
+      "skills": 7
     },
     {
       "id": "emberdoor-marketing",
@@ -150,8 +159,17 @@
       "version": "0.3.10",
       "status": "incubating",
       "defaultEnabled": false,
-      "agents": 1,
+      "agents": 7,
       "skills": 3
+    },
+    {
+      "id": "emberdoor-mobile",
+      "slug": "mobile",
+      "version": "0.3.10",
+      "status": "incubating",
+      "defaultEnabled": false,
+      "agents": 1,
+      "skills": 1
     },
     {
       "id": "emberdoor-office",
@@ -187,7 +205,7 @@
       "status": "incubating",
       "defaultEnabled": false,
       "agents": 1,
-      "skills": 1
+      "skills": 4
     },
     {
       "id": "emberdoor-platforms",
@@ -208,6 +226,15 @@
       "skills": 12
     },
     {
+      "id": "emberdoor-procurement",
+      "slug": "procurement",
+      "version": "0.3.10",
+      "status": "incubating",
+      "defaultEnabled": false,
+      "agents": 1,
+      "skills": 2
+    },
+    {
       "id": "emberdoor-quality",
       "slug": "quality",
       "version": "0.3.10",
@@ -223,7 +250,7 @@
       "status": "stable",
       "defaultEnabled": false,
       "agents": 6,
-      "skills": 7
+      "skills": 9
     },
     {
       "id": "emberdoor-risk",
@@ -240,7 +267,7 @@
       "version": "0.3.10",
       "status": "incubating",
       "defaultEnabled": false,
-      "agents": 1,
+      "agents": 2,
       "skills": 1
     },
     {
@@ -250,7 +277,7 @@
       "status": "incubating",
       "defaultEnabled": false,
       "agents": 1,
-      "skills": 4
+      "skills": 10
     },
     {
       "id": "emberdoor-service",
@@ -259,7 +286,7 @@
       "status": "incubating",
       "defaultEnabled": false,
       "agents": 1,
-      "skills": 1
+      "skills": 2
     },
     {
       "id": "emberdoor-standards",
@@ -276,8 +303,17 @@
       "version": "0.3.10",
       "status": "incubating",
       "defaultEnabled": false,
-      "agents": 0,
+      "agents": 2,
       "skills": 1
+    },
+    {
+      "id": "emberdoor-sustainability",
+      "slug": "sustainability",
+      "version": "0.3.10",
+      "status": "incubating",
+      "defaultEnabled": false,
+      "agents": 1,
+      "skills": 2
     },
     {
       "id": "emberdoor-tax",

@@ -86,11 +86,14 @@ describe('limit 10: the code of the plugins sends nothing', () => {
     names.split(',').map((n) => n.trim().split(/\s+as\s+/)[0]).filter(Boolean).every((n) => ADDRESS_CHECKS.has(n)) ? '' : line));
   const connects = (text) => NETWORK.test(withoutAddressChecks(text));
 
-  /** The four clients limit 10 names. The live check of a service asks its own declared hosts, and looks their names up first. The page check opens the user's browser and loads no network module. */
+  /** The four clients limit 10 names, and the office's server, which only listens on 127.0.0.1. The live check of a service asks its own declared hosts, and looks their names up first. The page check opens the user's browser and loads no network module. */
   const PROBE = 'plugins/emberdoor-quality/skills/perf-budget/scripts/perf-probe.mjs';
   const DELIVERY = 'plugins/emberdoor-delivery/lib/http.mjs';
   const JIRA = 'plugins/emberdoor-pmo/scripts/jira-read.mjs';
   const LIVE = ['plugins/emberdoor-service/lib/public-address.mjs', 'plugins/emberdoor-service/scripts/live-verify.mjs'];
+  const OFFICE = 'plugins/emberdoor-office/lib/server.mjs';
+  /** The office's two pages, which run in the browser and ask their own server by a relative address. */
+  const PAGES = ['plugins/emberdoor-office/page/companion.mjs', 'plugins/emberdoor-office/page/page.mjs'];
 
   const scripts = (dir) => fs.readdirSync(path.join(REPO, dir), { withFileTypes: true }).flatMap((e) => {
     const rel = `${dir}/${e.name}`;
@@ -98,10 +101,12 @@ describe('limit 10: the code of the plugins sends nothing', () => {
     return /\.(?:mjs|cjs|js|ts|py|sh)$/.test(e.name) ? [rel] : [];
   });
 
-  test('only the latency probe, the delivery client, the Jira reader and the live check of a service use the network', () => {
+  test('only the latency probe, the delivery client, the Jira reader, the live check of a service and the office server use the network', () => {
     const files = scripts('plugins');
     assert.ok(files.length > 50, `${files.length} scripts found`);
-    assert.deepEqual(files.filter((f) => connects(read(...f.split('/')))), [DELIVERY, JIRA, PROBE, ...LIVE]);
+    assert.deepEqual(files.filter((f) => connects(read(...f.split('/')))), [DELIVERY, OFFICE, ...PAGES, JIRA, PROBE, ...LIVE]);
+    for (const page of PAGES) assert.doesNotMatch(read(...page.split('/')), /(?:fetch|EventSource|ask)\(\s*['"`](?:[a-z]+:|\/\/)/, `${page} asks another host`);
+    assert.doesNotMatch(read(...OFFICE.split('/')), /fetch\(|http\.(?:get|request)\(/, 'the office server opens no connection');
   });
 
   test('checking the text of an address is allowed; anything else of node:net, and a renamed fetch, is not', () => {

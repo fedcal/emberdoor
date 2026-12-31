@@ -152,6 +152,18 @@ const VALID = {
       }],
     },
   },
+  'pack.v4': {
+    schema: 'pack.v4',
+    pack: {
+      id: 'fx-law', kind: 'jurisdiction', name: 'Fixture law (fictitious)', scope: 'Test fixture only.', lastReviewed: null,
+      sources: [{ instrument: 'Fixture act', url: 'https://example.test/act', checkedOn: '2026-12-31', note: 'Article 1 only.' }, { instrument: 'Closed page', url: 'https://example.test/no', checkedOn: null, note: 'The host refused.' }],
+      verificationRequired: 'Fictitious fixture.',
+    },
+    controls: [{
+      controlId: 'fx-art-1', theme: 'governance', instrument: 'Fixture act Art. 1', requirement: 'A fixture duty.', appliesWhen: { always: true },
+      evidenceHints: ['doc: a policy', 'ask: who owns it'], severity: 'low', checkedOn: '2026-12-31', source: 'https://example.test/act', normative: 'requirement', repoObservable: 'partial',
+    }],
+  },
   'pack.v2': {
     schema: 'pack.v2',
     pack: {
@@ -192,6 +204,13 @@ const VALID = {
     inScope: ['192.0.2.0/28'], exclude: ['address:192.0.2.10'], allowedActivities: ['network-scanning'], haltingCriteria: 'A service stops answering.',
     contacts: ['owner', 'emergency', 'tester'].map((role) => ({ role, name: 'Ada Example', reach: 'ada@example.com' })),
     thirdPartyNotices: [{ party: 'Example Hosting', notice: 'https://example.com/testing-policy' }], dataHandling: 'Deleted after the report.', state: 'in-force',
+  },
+  'graph.v1': {
+    schema: 'graph.v1', producedBy: 'emberdoor-graph', roots: [{ id: 'root', label: '.' }],
+    build: { complete: true, digest: 'a'.repeat(64), extractors: [], skipped: [], extractorErrors: 0, errors: [], unresolved: [], redacted: 0 },
+    nodes: [{ id: 'file:root/a.mjs', kind: 'file', name: 'a.mjs', path: 'a.mjs' }, { id: 'file:root/b.mjs', kind: 'file', name: 'b.mjs', path: 'b.mjs' }],
+    edges: [{ from: 'file:root/b.mjs', to: 'file:root/a.mjs', kind: 'imports', basis: 'matched', evidence: { path: 'b.mjs', line: 1 }, extractor: 'js-imports' }],
+    groups: [],
   },
   'environment.v1': {
     schema: 'environment.v1', id: 'production', role: 'production', order: 3, forgeEnvironment: 'production',
@@ -384,6 +403,13 @@ const INVALID = {
     ['tool named by a path', (d) => ({ ...d, stack: { ...d.stack, tools: [{ ...d.stack.tools[0], name: '../bin/x' }] } }), 'does not match'],
     ['reading item with a check in it', (d) => ({ ...d, stack: { ...d.stack, reading: [{ ...d.stack.reading[0], pattern: 'x' }] } }), 'unexpected property "pattern"'],
   ],
+  'pack.v4': [
+    ['schema is pack.v2', (d) => ({ ...d, schema: 'pack.v2' }), 'must equal "pack.v4"'],
+    ['the day of the re-read is not a day', (d) => ({ ...d, controls: [{ ...d.controls[0], checkedOn: 'in December' }] }), 'checkedOn'],
+    ['the text it was read against is not an address', (d) => ({ ...d, controls: [{ ...d.controls[0], source: 'the law' }] }), 'source'],
+    ['a source with no word on when it was read', (d) => ({ ...d, pack: { ...d.pack, sources: [{ instrument: 'X', url: 'https://example.test' }] } }), 'missing required property "checkedOn"'],
+    ['control without normative', (d) => ({ ...d, controls: [without(d.controls[0], 'normative')] }), 'missing required property "normative"'],
+  ],
   'pack.v2': [
     ['schema is pack.v1', (d) => ({ ...d, schema: 'pack.v1' }), 'must equal "pack.v2"'],
     ['missing controls', (d) => without(d, 'controls'), 'missing required property "controls"'],
@@ -425,6 +451,23 @@ const INVALID = {
     ['an activity nobody listed', (d) => ({ ...d, allowedActivities: ['anything'] }), '#/allowedActivities/0: must be one of'],
     ['two contacts', (d) => ({ ...d, contacts: d.contacts.slice(1) }), 'needs at least 3 items'],
     ['unexpected property', (d) => ({ ...d, override: true }), 'unexpected property "override"'],
+  ],
+  'graph.v1': [
+    ['edge without evidence', (d) => ({ ...d, edges: [without(d.edges[0], 'evidence')] }), '#/edges/0: missing required property "evidence"'],
+    ['edge with a score', (d) => ({ ...d, edges: [{ ...d.edges[0], confidence: 0.9 }] }), '#/edges/0/confidence'],
+    ['basis outside enum', (d) => ({ ...d, edges: [{ ...d.edges[0], basis: 'guessed' }] }), 'must be one of'],
+    ['node kind outside enum', (d) => ({ ...d, nodes: [{ ...d.nodes[0], kind: 'thing' }] }), 'must be one of'],
+    ['node id with no kind', (d) => ({ ...d, nodes: [{ ...d.nodes[0], id: '/abs/a.mjs' }] }), 'does not match'],
+    ['digest is not a hash', (d) => ({ ...d, build: { ...d.build, digest: 'x' } }), 'does not match'],
+    ['unexpected property', (d) => ({ ...d, builtAt: '2026-12-24' }), 'unexpected property "builtAt"'],
+    ['absolute path', (d) => ({ ...d, nodes: [{ ...d.nodes[0], path: '/etc/passwd' }] }), '#/nodes/0/path: does not match'],
+    ['path that climbs out', (d) => ({ ...d, nodes: [{ ...d.nodes[0], path: '../../x' }] }), '#/nodes/0/path: does not match'],
+    ['evidence out of the project', (d) => ({ ...d, edges: [{ ...d.edges[0], evidence: { path: '../../x', line: 1 } }] }), 'does not match'],
+    ['absolute id', (d) => ({ ...d, nodes: [{ ...d.nodes[0], id: 'file:root//etc/passwd' }] }), '#/nodes/0/id: does not match'],
+    ['absolute root label', (d) => ({ ...d, roots: [{ id: 'root', label: '/home/x' }] }), '#/roots/0/label: does not match'],
+    ['edge end that is any text', (d) => ({ ...d, edges: [{ ...d.edges[0], from: 'somewhere' }] }), '#/edges/0/from: does not match'],
+    ['no redaction count', (d) => ({ ...d, build: without(d.build, 'redacted') }), 'missing required property "redacted"'],
+    ['no list of what could not be read', (d) => ({ ...d, build: without(d.build, 'errors') }), 'missing required property "errors"'],
   ],
   'environment.v1': [
     ['missing role', (d) => without(d, 'role'), 'missing required property "role"'],

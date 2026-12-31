@@ -24,7 +24,7 @@ emberdoor document check offerta.docx
 | Uscita | Significato |
 |---|---|
 | `0` | Nelle classi controllate non è stato trovato nulla, nelle parti che il comando legge (vedi sotto). L'esito è **review** (da rivedere): il file va comunque letto |
-| `1` | È stato trovato qualcosa. Ogni riga indica la classe, la parte del file e la posizione |
+| `1` | È stato trovato qualcosa. Ogni riga indica la classe, la parte del file e la posizione. Resta `1` anche se un file incorporato non è stato controllato, e la riga dell'esito dice entrambe le cose |
 | `2` | Il file, o un file incorporato in esso, non è stato controllato. Non significa che il file sia pulito |
 
 L'uscita `2` copre: un PDF, i vecchi formati `.doc`, `.xls` e `.ppt`, il formato `.xlsb`, un file protetto
@@ -58,7 +58,8 @@ e un'esecuzione interrotta dopo 60 secondi.
 
 - Testo bianco su bianco, testo dentro le immagini e tutto ciò che è coperto da un'altra forma.
 - Dati dentro oggetti incorporati, per esempio la cartella di lavoro dietro un grafico. L'output indica
-  ogni file incorporato come non controllato e il controllo esce con `2`; quanto trovato nel resto resta elencato.
+  ogni file incorporato come non controllato. Se nel resto non c'è nulla il controllo esce con `2`; se c'è
+  qualcosa esce con `1` e dice entrambe le cose.
   Controlla da solo ogni file incorporato, poi accettali con `--allow embedded-files`.
 - Metadati delle immagini, comprese le immagini in formato SVG.
 - Disegni VML, il tipo più vecchio di forma, e i dati che altri programmi conservano come XML personalizzato.

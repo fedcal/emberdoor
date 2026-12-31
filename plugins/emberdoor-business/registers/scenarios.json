@@ -1,0 +1,122 @@
+{
+  "format": "register.1",
+  "id": "scenarios",
+  "title": "Scenarios",
+  "purpose": "What could change around us, what would each change do to our options, and what would we see first?",
+  "boundary": "A clean check says there is more than one scenario and each has a sign to watch on a day. It does not say how likely any of them is.",
+  "requirements": [
+    "REQ-CONS-STRAT-024"
+  ],
+  "settings": {
+    "most": {
+      "key": "business.scenariosMax",
+      "type": "number",
+      "ask": "How many scenarios, at most, do you compare for one choice?"
+    }
+  },
+  "fields": {
+    "case": {
+      "type": "ref",
+      "about": "The id of the case.",
+      "required": true,
+      "to": "strategy-cases"
+    },
+    "scenario": {
+      "type": "text",
+      "about": "What the world looks like, in one sentence.",
+      "required": true
+    },
+    "assumptions": {
+      "type": "list",
+      "about": "The ids of the assumptions it changes.",
+      "required": true,
+      "of": {
+        "type": "ref",
+        "to": "assumptions"
+      }
+    },
+    "effect": {
+      "type": "text",
+      "about": "What it does to each option.",
+      "required": true
+    },
+    "indicator": {
+      "type": "text",
+      "about": "What you would see first.",
+      "required": true
+    },
+    "source": {
+      "type": "text",
+      "about": "The command or the named source that shows it.",
+      "required": true
+    },
+    "checkOn": {
+      "type": "date",
+      "about": "The day somebody looks.",
+      "required": true
+    },
+    "seen": {
+      "type": "text",
+      "about": "What was seen on that day."
+    }
+  },
+  "rules": [
+    {
+      "id": "single-scenario",
+      "kind": "count",
+      "by": [
+        "case"
+      ],
+      "min": 2,
+      "why": "One scenario is a forecast with another name."
+    },
+    {
+      "id": "too-many-scenarios",
+      "kind": "count",
+      "by": [
+        "case"
+      ],
+      "max": {
+        "setting": "most"
+      },
+      "why": "More scenarios than you said you would compare."
+    },
+    {
+      "id": "check-overdue",
+      "kind": "due",
+      "field": "checkOn",
+      "when": {
+        "seen": {
+          "filled": false
+        }
+      },
+      "why": "The day to look at this sign has passed."
+    }
+  ],
+  "example": [
+    {
+      "id": "s1",
+      "case": "first-market",
+      "scenario": "The large supplier gives the feature away",
+      "assumptions": [
+        "a1"
+      ],
+      "effect": "The paid version for studios loses its reason",
+      "indicator": "A free tier on their price page",
+      "source": "their price page",
+      "checkOn": "2099-06-30"
+    },
+    {
+      "id": "s2",
+      "case": "first-market",
+      "scenario": "Schools buy together through one body",
+      "assumptions": [
+        "a1"
+      ],
+      "effect": "One sale takes a year and brings many",
+      "indicator": "A published call",
+      "source": "the public call register",
+      "checkOn": "2099-06-30"
+    }
+  ]
+}

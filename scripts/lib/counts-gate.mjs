@@ -248,7 +248,7 @@ function scopeOf(relPath, perPlugin) {
 /* ------------------------------------------------------------ counts gate */
 
 /** `caret`/`tilde`/exact check of `version` against `range`; null when the range is not one of those. */
-function satisfies(version, range) {
+export function satisfies(version, range) {
   const v = /^(\d+)\.(\d+)\.(\d+)$/.exec(version);
   const r = /^([\^~]?)(\d+)\.(\d+)\.(\d+)$/.exec(String(range).trim());
   if (!v || !r) return null;

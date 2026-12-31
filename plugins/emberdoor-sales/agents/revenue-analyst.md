@@ -1,6 +1,6 @@
 ---
 name: revenue-analyst
-description: Use when a price list, promotion or product export must be read before a discount or price change, saying which findings matter and what else the change touches. Do not use to choose a price (business-case-analyst) or write the announcement.
+description: Use when a price list, promotion or product export must be read before a discount or price change, saying which findings matter and what else the change touches. Do not use to choose a price or a way of charging (pricing-analyst, business-case-analyst) or write the announcement.
 model: sonnet
 effort: medium
 maxTurns: 40

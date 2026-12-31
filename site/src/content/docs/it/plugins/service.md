@@ -61,14 +61,17 @@ Quando una esecuzione ha sia segnalazioni sia qualcosa che non ha potuto misurar
 <!-- gen:skills:start -->
 | Skill | Invocazione | Esempio |
 |---|---|---|
+| `review-service` | `/emberdoor-service:review-service` (nessun argomento) | `/emberdoor-service:review-service` |
 | `transition-to-run` | `/emberdoor-service:transition-to-run` (nessun argomento) | `/emberdoor-service:transition-to-run` |
 
 | Skill | Quando usarlo | Input → output |
 |---|---|---|
+| `review-service` | Use for a monthly service review, after a deployment, or when the same thing broke twice. It deploys and repairs nothing. | tracker-item.v1 export, incident rows, addresses to look at -> report, live check, problems register, exit codes |
 | `transition-to-run` | Use before declaring a system in service, or when a system others use has no written contract. Not for writing the objectives (use define-slo), deploying, or running an incident. | landscape, runbooks and SLO files -> services and readiness registers |
 
 | Skill | Modello | Effort | Invocata da | Strumenti | Agente dichiarato | Fork |
 |---|---|---|---|---|---|---|
+| `review-service` | `sonnet` | `medium` | tu o Claude | Strumenti consentiti: `Read`, `Grep`, `Glob`, `Bash(emberdoor.mjs register show *)`, `Bash(emberdoor.mjs register check *)`, `Bash(emberdoor.mjs register example *)` |  | no |
 | `transition-to-run` | `sonnet` | `medium` | tu o Claude | Strumenti consentiti: `Read`, `Grep`, `Glob`, `Bash(emberdoor.mjs register show *)`, `Bash(emberdoor.mjs register check *)`, `Bash(emberdoor.mjs register example *)` |  | no |
 
 Claude Code legge `agent` insieme a `context: fork`. Dove la colonna Fork dice no, la skill nomina l'agente soltanto nel proprio testo.

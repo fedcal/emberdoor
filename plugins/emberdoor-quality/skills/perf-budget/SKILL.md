@@ -24,7 +24,8 @@ The deliverable is not a document. It is a CI job that fails, which you have wat
 - You do not know where the time goes yet → attribute first (`performance-engineer`). A budget
   on an unprofiled system is a guess with a threshold attached.
 - Frontend Core Web Vitals and bundle sizes → `emberdoor-dev:frontend-performance-engineer` owns
-  those; this skill covers server-side and pipeline budgets.
+  those for Angular apps only (no asset covers them for another framework: say so); this skill covers
+  server-side and pipeline budgets.
 - You need an SLO with an error budget and burn-rate alerts → `define-slo`. A performance budget
   gates CI; an SLO governs production. They are different instruments and conflating them
   produces alerts nobody can action.

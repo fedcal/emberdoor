@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 import vm from 'node:vm';
 
 import { collect } from '../skills/check-rendered-page/scripts/collect.mjs';
+import { sentToPage } from '../skills/check-rendered-page/scripts/page.mjs';
 import { judgeWidth, verdict } from '../skills/check-rendered-page/scripts/judge.mjs';
 import { collectFrom, el, image } from './fake-page.mjs';
 
@@ -26,7 +27,7 @@ describe('a page with nothing wrong', () => {
   });
   test('the collector uses nothing outside itself: its text alone, as the browser gets it, gives the same facts', async () => {
     const content = () => [p({ id: 'gone', style: { opacity: '0' } }), p({ box: [300, 200, 200, 20] }), image({ box: [0, 300, 50, 50], attrs: { src: 'x.png' } })];
-    const alone = (options, globals) => vm.runInNewContext(`(${collect.toString()})(${JSON.stringify(options)})`, { ...globals });
+    const alone = (options, globals) => vm.runInNewContext(sentToPage(collect, options), { ...globals });
     const { facts } = await collectFrom(alone, content(), { wide: 500 });
     assert.deepEqual(JSON.parse(JSON.stringify(facts)), JSON.parse(JSON.stringify(await factsOf(content(), { wide: 500 }))));
     assert.deepEqual(judged(facts).sort(), ['broken-image', 'hidden-text', 'sideways-scroll']);

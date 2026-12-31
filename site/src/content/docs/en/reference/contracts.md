@@ -1,6 +1,6 @@
 ---
 title: Contract schemas
-description: The twenty-five versioned JSON Schemas agents use to hand work to each other, with required fields and a valid example for each.
+description: The twenty-eight versioned JSON Schemas agents use to hand work to each other, with required fields and a valid example for each.
 sidebar:
   order: 4
 last_reviewed: "2026-12-08"
@@ -30,7 +30,7 @@ Validate anything at any time:
 node plugins/emberdoor-core/bin/emberdoor.mjs validate finding.v1 .emberdoor/blackboard/audit/appsec-reviewer.json
 ```
 
-## The twenty-five contracts
+## The twenty-eight contracts
 
 | Contract | Purpose | Typical producer |
 |---|---|---|
@@ -774,10 +774,12 @@ schema in this directory is listed; `handoff.v1` stays valid next to `handoff.v2
 | `estimate.v1` | `schemas/estimate.v1.schema.json` | `schema`, `producedBy`, `scope`, `items`, `assumptions` | 9 |
 | `fact.v1` | `schemas/fact.v1.schema.json` | `schema`, `producedBy`, `id`, `type`, `scope`, `title`, `body`, `confidence`, `source`, `created` | 14 |
 | `finding.v1` | `schemas/finding.v1.schema.json` | `schema`, `producedBy`, `id`, `severity`, `title`, `summary`, `failureScenario`, `confidence` | 15 |
+| `graph.v1` | `schemas/graph.v1.schema.json` | `schema`, `producedBy`, `roots`, `build`, `nodes`, `edges`, `groups` | 7 |
 | `handoff.v1` | `schemas/handoff.v1.schema.json` | `schema`, `producedBy`, `wave`, `status`, `artifacts`, `summary` | 9 |
 | `handoff.v2` | `schemas/handoff.v2.schema.json` | `schema`, `producedBy`, `to`, `wave`, `status`, `artifacts`, `summary` | 17 |
 | `pack.v2` | `schemas/pack.v2.schema.json` | `schema`, `pack`, `controls` | 7 |
 | `pack.v3` | `schemas/pack.v3.schema.json` | `schema`, `pack`, `boundary` | 9 |
+| `pack.v4` | `schemas/pack.v4.schema.json` | `schema`, `pack`, `controls` | 7 |
 | `plan.v1` | `schemas/plan.v1.schema.json` | `schema`, `producedBy`, `goal`, `waves` | 6 |
 | `plan.v2` | `schemas/plan.v2.schema.json` | `schema`, `producedBy`, `goal`, `reuseSearch`, `tasks` | 11 |
 | `receipt.v1` | `schemas/receipt.v1.schema.json` | `schema`, `producedBy`, `createdAt`, `event`, `taskId`, `agent`, `session`, `state`, `reason`, `claim`, `git`, `lastEdit`, `commands`, `testOrder`, `failFirst`, `defects`, `limitations`, `acceptedBy` | 22 |
@@ -788,6 +790,7 @@ schema in this directory is listed; `handoff.v1` stays valid next to `handoff.v2
 | `signal.v1` | `schemas/signal.v1.schema.json` | `schema`, `producedBy`, `id`, `domain`, `suggestedOwner`, `claim`, `basis`, `evidence`, `asksFor`, `urgency`, `trigger` | 12 |
 | `strike.v1` | `schemas/strike.v1.schema.json` | `schema`, `producedBy`, `mode`, `class`, `why` | 13 |
 | `tenant.v1` | `schemas/tenant.v1.schema.json` | `schema`, `tenant`, `components`, `environments` | 14 |
+| `test-authorization.v1` | `schemas/test-authorization.v1.schema.json` | `schema`, `producedBy`, `authorizationId`, `client`, `authorizer`, `signedDocument`, `signedOn`, `window`, `inScope`, `exclude`, `allowedActivities`, `haltingCriteria`, `contacts`, `thirdPartyNotices`, `dataHandling`, `state` | 20 |
 | `tracker-item.v1` | `schemas/tracker-item.v1.schema.json` | `schema`, `producedBy`, `provider`, `sourceId`, `title`, `type`, `state`, `nativeState` | 21 |
 <!-- /gen:index -->
 
@@ -993,6 +996,20 @@ additional properties rejected.
 | `verdict` | `string` | no | `confirmed` \| `plausible` \| `refuted` |
 | `evidence` | `array<object>` | no | — |
 
+### `graph.v1` fields
+
+additional properties rejected.
+
+| Field | Type | Required | Constraints |
+|---|---|---|---|
+| `schema` | `const "graph.v1"` | yes | — |
+| `producedBy` | `string` | yes | length 1–∞ |
+| `roots` | `array<object>` | yes | items 1–∞ |
+| `build` | `object` | yes | — |
+| `nodes` | `array<object>` | yes | — |
+| `edges` | `array<object>` | yes | — |
+| `groups` | `array<object>` | yes | — |
+
 ### `handoff.v1` fields
 
 additional properties rejected.
@@ -1062,6 +1079,20 @@ additional properties rejected.
 | `references` | `array<object>` | no | — |
 | `pendingStandards` | `array<object>` | no | — |
 | `records` | `array<object>` | no | items 1–∞ |
+
+### `pack.v4` fields
+
+additional properties rejected.
+
+| Field | Type | Required | Constraints |
+|---|---|---|---|
+| `schema` | `const "pack.v4"` | yes | — |
+| `pack` | `object` | yes | — |
+| `controls` | `array<object>` | yes | — |
+| `subdivisions` | `array<object>` | no | — |
+| `data` | `object` | no | — |
+| `changes` | `array<object>` | no | — |
+| `rateTableSource` | `object` | no | — |
 
 ### `plan.v1` fields
 
@@ -1254,6 +1285,33 @@ additional properties rejected.
 | `tasks` | `object` | no | — |
 | `stateLabels` | `array<object>` | no | items 0–60 |
 | `extra` | `object` | no | — |
+
+### `test-authorization.v1` fields
+
+additional properties rejected.
+
+| Field | Type | Required | Constraints |
+|---|---|---|---|
+| `schema` | `const "test-authorization.v1"` | yes | — |
+| `producedBy` | `string` | yes | length 1–∞ |
+| `authorizationId` | `string` | yes | length 1–∞ |
+| `client` | `string` | yes | length 1–∞ |
+| `authorizer` | `object` | yes | — |
+| `signedDocument` | `object` | yes | — |
+| `signedOn` | `string` | yes | format date |
+| `window` | `object` | yes | — |
+| `inScope` | `array<string>` | yes | items 1–∞ |
+| `exclude` | `array<string>` | yes | — |
+| `addresses` | `object` | no | — |
+| `allowedActivities` | `array<string>` | yes | items 1–∞; items: `network-scanning` \| `web-scanning` \| `credential-testing` \| `exploitation` \| `wireless-testing` \| `post-exploitation` |
+| `prohibited` | `string` | no | — |
+| `haltingCriteria` | `string` | yes | length 1–∞ |
+| `contacts` | `array<object>` | yes | items 3–∞ |
+| `testers` | `array<string>` | no | — |
+| `thirdPartyNotices` | `array<object>` | yes | — |
+| `dataHandling` | `string` | yes | length 1–∞ |
+| `state` | `string` | yes | `in-force` \| `ended` \| `withdrawn` |
+| `withdrawnOn` | `string` | no | format date |
 
 ### `tracker-item.v1` fields
 

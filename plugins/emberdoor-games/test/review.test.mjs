@@ -86,7 +86,7 @@ describe('H2: a licence nobody can act on is not an accounted asset', () => {
       assert.match(r.out, /is not a day written YYYY-MM-DD/);
     }
     const r = check(project({ row: dated('next spring', '2020-01-01') }));
-    assert.equal(r.code, 2, r.out);
+    assert.equal(r.code, 1, r.out);
     assert.match(r.out, /the permission ended on 2020-01-01/);
   });
 });

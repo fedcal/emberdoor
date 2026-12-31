@@ -7,7 +7,7 @@ import { after } from 'node:test';
 import { fileURLToPath } from 'node:url';
 
 export const PLUGIN = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const MONTH = path.join(PLUGIN, 'test', 'fixtures', 'january');
+const FIXTURES = path.join(PLUGIN, 'test', 'fixtures');
 /** A script that has not answered by then hangs: spawnSync stops it, and `exit` is null. */
 const TIMEOUT_MS = 30_000;
 const made = [];
@@ -24,10 +24,10 @@ const start = (args) => spawnSync(process.execPath, args, { encoding: 'utf8', ti
 /** Run a few lines of module code in a process of its own, so that a loop without an end is stopped. */
 export const inOwnProcess = (code) => start(['--input-type=module', '-e', code]);
 
-/** A project that starts as test/fixtures/january. */
-export function month() {
+/** A project that starts as test/fixtures/january, or as another folder there. */
+export function month(fixture = 'january') {
   const root = tempDir();
-  fs.cpSync(MONTH, root, { recursive: true });
+  fs.cpSync(path.join(FIXTURES, fixture), root, { recursive: true });
   const at = (name) => path.join(root, '.emberdoor', name);
   const register = (id) => at(path.join('registers', id));
   return {

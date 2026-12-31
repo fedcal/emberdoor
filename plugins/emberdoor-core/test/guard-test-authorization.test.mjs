@@ -7,6 +7,7 @@ import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 
 import { authorizationOf, gateRegisters, gateTools, judgePlannedTest } from '../lib/test-authorization.mjs';
+import { STATE_DIRS } from '../lib/names.mjs';
 import { guardConfig } from '../lib/profile-guard.mjs';
 import { at, authorizedProject, gate, ledger, permission, planned, project } from './authorization-fixture.mjs';
 
@@ -171,7 +172,7 @@ test('a folder planted below cannot turn it off or bring its own permission, wit
 
 test('two state folders on one level: the permission counts only when one of them holds these registers', () => {
   const root = authorizedProject();
-  const old = path.join(root, '.foundry');
+  const old = path.join(root, STATE_DIRS[0]);
   fs.mkdirSync(path.join(old, 'registers'), { recursive: true });
   passes(root, COVERED);
   fs.copyFileSync(path.join(root, '.emberdoor/registers/test-authorisations.json'), path.join(old, 'registers/test-authorisations.json'));
@@ -267,8 +268,8 @@ test('a profile cannot turn the gate off, also when an old reason is still in th
 });
 
 test('a second state folder whose registers cannot be opened is not taken as empty', { skip: process.platform === 'win32' || process.getuid?.() === 0 }, () => {
-  const root = authorizedProject({ files: { '.foundry/config.json': {}, '.foundry/registers/test-authorisations.json': '{}' } });
-  const shut = path.join(root, '.foundry', 'registers');
+  const root = authorizedProject({ files: { [`${STATE_DIRS[0]}/config.json`]: {}, [`${STATE_DIRS[0]}/registers/test-authorisations.json`]: '{}' } });
+  const shut = path.join(root, STATE_DIRS[0], 'registers');
   fs.chmodSync(shut, 0o000);
   try { denied(root, COVERED, /more than one folder/); } finally { fs.chmodSync(shut, 0o755); }
 });
