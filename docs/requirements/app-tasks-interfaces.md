@@ -982,7 +982,7 @@ interface TaskEngine {
   /** The events of every run, and `holds-changed`, which is of no run. */
   subscribe(listener: (event: EngineEvent | HoldsChanged) => void): () => void;
 }
-type EngineReason = 'switched-off' | 'program-missing' | 'too-old' | 'signed-out' | 'plugins-missing' | 'mode' | 'not-approved' | 'platform-not-read' | 'running' | 'may-still-run' | 'declined' | 'no-limit' | 'wrong-folder' | 'unknown-run' | 'already-merged' | 'task-cancelled' | 'changed' | 'failed';
+type EngineReason = 'switched-off' | 'program-missing' | 'too-old' | 'signed-out' | 'plugins-missing' | 'mode' | 'no-gates' | 'not-approved' | 'platform-not-read' | 'running' | 'may-still-run' | 'declined' | 'no-limit' | 'wrong-folder' | 'unknown-run' | 'already-merged' | 'task-cancelled' | 'changed' | 'failed';
 /** Null only for what an earlier start of the app has left and could not be read (3.9). `runId` is never null: then the port gives a name. */
 type Hold = { folder: string | null, taskId: string | null, phase: string | null, runId: string, since: string | null, state: 'running' | 'may-still-run' };
 

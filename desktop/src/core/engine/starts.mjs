@@ -18,7 +18,7 @@ import { holdsChanged, isName, readLeft, readOrder, readRelease, timeOf } from '
 import { needsApproval } from './order-rules.mjs';
 import { answerOf, branchOf, createRun, inTime, LONGEST_STOP_MS } from './run.mjs';
 
-export const REASONS = Object.freeze(['switched-off', 'program-missing', 'too-old', 'signed-out', 'plugins-missing', 'mode', 'not-approved', 'platform-not-read', 'running', 'may-still-run', 'declined', 'no-limit', 'wrong-folder', 'unknown-run', 'already-merged', 'task-cancelled', 'changed', 'failed']);
+export const REASONS = Object.freeze(['switched-off', 'program-missing', 'too-old', 'signed-out', 'plugins-missing', 'mode', 'no-gates', 'not-approved', 'platform-not-read', 'running', 'may-still-run', 'declined', 'no-limit', 'wrong-folder', 'unknown-run', 'already-merged', 'task-cancelled', 'changed', 'failed']);
 /** The program can need this long to start; nobody is asked anything in this time. */
 export const LONGEST_START_MS = 10 * 60_000;
 /** These may not change the branch, and an analysis nothing but its own folder, which `branchNow` leaves out for it. */

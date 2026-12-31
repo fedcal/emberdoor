@@ -43,9 +43,8 @@ function exemptLines(exempt) {
   return all.length === 0 ? [] : [['confirm.engine.start.exempt'], ...first.map((one) => ['confirm.engine.start.exempt-tool', { tool: quoted(one) }]), ...(more === 0 ? [] : [[`confirm.engine.start.${others}`, { more: String(more) }]])];
 }
 
-/** With no check of the product at work, one line in the dialog is not enough: this is asked alone, before it. */
+/** With no check of the product at work, nothing starts: the session would have nothing to stop it. */
 const UNGATED = Object.freeze(['off', 'none', 'not-read']);
-const ungatedDialog = (state) => ({ title: ['confirm.engine.start.ungated.title'], lines: [[`confirm.engine.start.gates-${state}`], ['confirm.engine.start.ungated.what']], button: ['confirm.engine.start.ungated.button'] });
 
 function dialogOf(order, { version, gates, isKnown, isDeliveryRead }, number) {
   const { taskId, phase, folder, limitUsd, resume } = order;
@@ -121,7 +120,7 @@ export function createStart({ port, placeOf, gatesAt, factsOf, approved, dataSto
   async function ask(order) {
     const { reason, seen, isKnown } = await before(order);
     if (reason) return no(reason);
-    if (UNGATED.includes(seen.gates.state) && !await askToConfirm(ungatedDialog(seen.gates.state))) return no('declined');
+    if (UNGATED.includes(seen.gates.state)) return no('no-gates');
     if (!await askToConfirm(dialogOf(order, { ...seen, isKnown }, number))) return no('declined');
     if (!isKnown) await keep('explanation-not-kept', () => projects.save(seen.place.main, { explained: true }));
     const now = await look(order);
