@@ -88,7 +88,7 @@ describe('REQ-ADOPT-005: a reading pass can stop and go on', () => {
 describe('REQ-ADOPT-006: the assets that use the inventory', () => {
   const read = (p) => fs.readFileSync(path.join(HERE, '..', p), 'utf8');
   test('context-broker says whether it used it; emberdoor-init builds it and cites entries', () => {
-    assert.match(read('agents/context-broker.md'), /Inventory: used|used the inventory/);
+    assert.match(read('agents/context-broker.md'), /INVENTORY: used, fresh/);
     assert.match(read('agents/context-broker.md'), /without one|no inventory/);
     const init = read('skills/emberdoor-init/SKILL.md');
     assert.match(init, /inventory build/);

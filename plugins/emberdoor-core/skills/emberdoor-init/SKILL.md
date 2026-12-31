@@ -74,6 +74,10 @@ defeats the purpose.
 Good first facts: the deployment target, the test command, the branching model, the database and
 its version constraint, the authentication approach, any hard non-functional target already agreed.
 
+Then check the citations: `node "${CLAUDE_PLUGIN_ROOT}/bin/emberdoor.mjs" inventory facts`. Exit 1 names each
+fact that cites no entry, or a line its file does not have: write the fact again with the place it comes from,
+or retire it. Exit 2 is an answer only when no fact came from the code.
+
 ### 5. Wire the project
 
 Add to the project's `CLAUDE.md` (create it if absent):
@@ -130,5 +134,6 @@ Report the result honestly, including anything that failed.
 
 - `.emberdoor/` exists with a populated `INDEX.md` under budget.
 - `doctor` reports no errors.
+- `inventory facts` exits 0, or 2 because no fact was taken from the code.
 - `CLAUDE.md` references the index.
 - The user knows which enforcement level is active and how to change it.

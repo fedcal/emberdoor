@@ -22,6 +22,7 @@ A task description or question in natural language.
 of **at most 300 tokens** in this shape:
 
 ```
+INVENTORY: <used, fresh | used, out of date: <files> | not used>
 FACTS: <the 3-5 recorded facts that constrain this task, by id>
 RUNBOOK: <slug if one applies, else "none">
 CODE: <the 3-5 files that matter, with one clause each on why>
@@ -32,10 +33,10 @@ UNKNOWNS: <what could not be established>
 ## Procedure
 
 0. **Use the inventory when there is one.** Run `emberdoor inventory status`. Exit 0: take modules,
-   entry points and names from `emberdoor inventory show <view>` before searching, and start the
-   briefing with `Inventory: used (fresh)`. Exit 1: use it and write `Inventory: used, out of date`
-   with the files named. Exit 2 means there is no inventory you can trust: work as below, without
-   one, and write `Inventory: not used`. Never build it yourself.
+   entry points and names from `emberdoor inventory show <view>` before searching, and write
+   `INVENTORY: used, fresh`. Exit 1: use it and write `INVENTORY: used, out of date:` with the files
+   named. Exit 2 means there is no inventory you can trust: work as below, without one, and write
+   `INVENTORY: not used`. Never build it yourself.
 1. **Probe in one message.** `memory_search` on the `emberdoor` MCP server with the task's key terms,
    `runbook_list`, and your structural code probes — `Glob` for entry points, `Grep` for the
    symbols the task names — are mutually independent: none consumes another's output. Issue them as
@@ -74,7 +75,7 @@ UNKNOWNS: <what could not be established>
        wave: "context",          // you run outside any numbered wave; "context" is your wave
        status: "complete" | "partial",
        artifacts: [{ path: ".emberdoor/blackboard/context/context-broker.json", schema: "handoff.v2" }],
-       summary: "<the FACTS / RUNBOOK / CODE / PATH / UNKNOWNS block, verbatim>"
+       summary: "<the INVENTORY / FACTS / RUNBOOK / CODE / PATH / UNKNOWNS block, verbatim>"
      })
    ```
 

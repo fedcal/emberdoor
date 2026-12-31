@@ -147,6 +147,24 @@ può risultare cambiato anche se è stato solo salvato di nuovo, e una modifica 
 non essere vista. Anche un file che non viene letto, come `id_rsa` o uno troppo grande, può risultare cambiato dopo
 essere stato solo salvato di nuovo.
 
+## Controlla i fatti che ne derivano
+
+```bash
+emberdoor inventory facts
+```
+
+Quando `emberdoor-init` avvia la memoria del progetto a partire dal codice, ogni fatto ha `source: code` e nomina il file
+da cui è stato letto, per esempio `src/server.js:12`. Questo comando confronta quei nomi con l'inventario.
+
+| Uscita | Significato |
+|---|---|
+| 0 | Ogni fatto attivo letto dal codice nomina un file dell'inventario che è stato letto, e una riga che il file ha |
+| 1 | Un fatto non lo fa. Il comando ne mostra l'identificativo e il motivo, mai il testo |
+| 2 | Non c'è un inventario utilizzabile, o nessun fatto di quel tipo, oppure un file nominato non si può leggere |
+
+Il comando dimostra che il file e la riga esistono. Se la riga dica davvero ciò che dice il fatto, lo deve leggere una
+persona.
+
 ## Che cosa non fa
 
 - I documenti esistenti sono elencati e non convertiti.

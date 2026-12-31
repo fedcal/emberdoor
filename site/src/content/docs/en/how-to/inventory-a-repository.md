@@ -137,6 +137,23 @@ Emberdoor does not start the filters of a project. A file that a filter or a lin
 changed after it was only touched, and a change in a part that a filter removes can go unseen. A file that is not
 read, such as `id_rsa` or one that is too large, can also be called changed after it was only touched.
 
+## Check the facts that came from it
+
+```bash
+emberdoor inventory facts
+```
+
+When `emberdoor-init` starts the project memory from the code, each fact has `source: code` and names the file it was
+read from, such as `src/server.js:12`. This command compares those names with the inventory.
+
+| Exit | Meaning |
+|---|---|
+| 0 | Every active fact read from the code names a file of the inventory that was read, and a line the file has |
+| 1 | A fact does not. Its id is printed with the reason, and never its text |
+| 2 | There is no usable inventory, or no such fact, or a named file could not be read |
+
+It proves that the file and the line exist. Whether the line says what the fact says is for a person to read.
+
 ## What it does not do
 
 - Existing documents are listed and not converted.

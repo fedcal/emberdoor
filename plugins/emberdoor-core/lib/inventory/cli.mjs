@@ -4,15 +4,17 @@
  *   build [--budget <tokens>]   scan every file, write the inventory, print the reading list
  *   status [--all]              is the inventory still true? --all names every file it cannot compare
  *   show [modules|env|reading|files|ignored] [--json]
+ *   facts                       does each fact with `source: code` cite an entry of the inventory?
  *
  * Exit codes. build: 0 everything was read, 2 something was not (named; the rest is written and marked
  * not complete) or nothing could be established. status: 0 no file git can compare changed (the others
- * are named), 1 a file changed (named), 2 no usable inventory, or no git to compare with. show: 0, or 2 when the inventory is not complete (it is printed) or not usable. A
+ * are named), 1 a file changed (named), 2 no usable inventory, or no git to compare with. show: 0, or 2 when the inventory is not complete (it is printed) or not usable.
+ * facts: 0 each one cites an entry, 1 one does not (its id is printed), 2 no inventory or no such fact. A
  * usage error is 2.
  *
  * No message here quotes a file: an error of this program is a name and a reason it wrote itself.
  */
-import { config } from '../emberdoor.mjs';
+import { activeFacts, config } from '../emberdoor.mjs';
 import { safe } from '../scan/safe-text.mjs';
 import { CouldNotMeasure } from './files.mjs';
 import { buildInventory, isCompared, scanEntries, mark, SKIPPED } from './build.mjs';
@@ -20,6 +22,7 @@ import { NOT_LISTED, ORDER } from './reading-list.mjs';
 import { stackFinder } from './stack-seam.mjs';
 import { coverage, coverageLines } from './pass.mjs';
 import { DEFAULT_COMMITS, readHistory } from './history.mjs';
+import { uncitedFacts } from './facts.mjs';
 import { readBounded, decode } from '../scan/safe-fs.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -28,11 +31,12 @@ import { initialised, readInventory, readPass, relOf, writeInventory, writePass 
 const PROGRAM = 'emberdoor';
 const COMMAND = `${PROGRAM} inventory`;
 const VIEWS = ['modules', 'interfaces', 'env', 'reading', 'files', 'ignored'];
-export const USAGE = `usage: ${COMMAND} build [--budget <tokens>] | status [--all] | show [${VIEWS.join('|')}] [--json] | read [status | next [--count <n>] | done <path>...] | history [--json]
+export const USAGE = `usage: ${COMMAND} build [--budget <tokens>] | status [--all] | show [${VIEWS.join('|')}] [--json] | read [status | next [--count <n>] | done <path>...] | facts | history [--json]
 build: 0 everything was read, 2 something could not be read whole (named) or nothing could be established
 status: 0 fresh for what git can compare, 1 a file changed, 2 no git, no usable inventory, or one that is not complete
 show: 0 printed, 2 not complete or none usable
 read: 0 the pass is complete, 1 files are still to be read, 2 no usable inventory or no reading list
+facts: 0 each fact taken from the code cites an entry, 1 one does not, 2 no usable inventory, no such fact, or a cited file that cannot be read
 history: 0 measured, 2 not measured (no git, a shallow clone, or turned off)`;
 
 const SHOWN = 20;
@@ -221,6 +225,28 @@ function read(root, [what = 'status', ...args], { out, errOut }) {
   return { complete: 0, 'not measured': 2 }[c.state] ?? 1;
 }
 
+/** Each fact somebody took from the tree says where it stands. The text of a fact is not printed. */
+function facts(root, args, { out, errOut }) {
+  if (args.length) { errOut(USAGE); return 2; }
+  const inv = load(root, errOut);
+  if (!inv) return 2;
+  const taken = activeFacts(root).filter((f) => f.source === 'code');
+  if (!taken.length) { errOut('could-not-measure: there is no fact with "source: code" to check'); return 2; }
+  const listed = uncitedFacts(taken, inv.entries, lineCounter(root));
+  const wrong = listed.filter((w) => !w.unread).length;
+  out([...listed.map((w) => `${show(w.id)}  ${show(w.why)}`), `${plural(taken.length, 'fact')} taken from the code, ${wrong} without an entry that holds, ${listed.length - wrong} not checked.`].join('\n'));
+  return wrong ? 1 : listed.length ? 2 : 0;
+}
+
+function lineCounter(root) {
+  const real = fs.realpathSync(root);
+  return (rel) => {
+    const got = readBounded(path.join(real, rel), real, 4_000_000);
+    const text = got.status === 'ok' ? decode(got.buffer) : null;
+    return text === null ? null : text.split(/\r?\n/).length - (/\n$/.test(text) ? 1 : 0);
+  };
+}
+
 function historyLines(h) {
   const list = (rows, line) => (rows.length ? rows.map(line) : ['    none']);
   return [
@@ -251,7 +277,7 @@ function history(root, args, { out, errOut }) {
 
 /** Returns the exit code. A failure of this program is "could not measure", with no text of a file. */
 export function inventoryCommand([sub, ...args], { root, out = console.log, errOut = console.error }) {
-  const run = { build, status, show: view, read, history }[sub];
+  const run = { build, status, show: view, read, facts, history }[sub];
   if (!run) { (sub === '--help' ? out : errOut)(USAGE); return sub === '--help' ? 0 : 2; }
   try {
     return run(root, args, { out, errOut });

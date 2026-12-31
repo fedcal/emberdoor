@@ -110,6 +110,7 @@ emberdoor — Emberdoor for Claude Code
                                 changed, 2 no git, none usable or not complete)
   emberdoor inventory show [modules|interfaces|env|reading|files|ignored]   what was found [--json]
   emberdoor inventory read [status|next|done <path>]   continue a reading pass over the reading list
+  emberdoor inventory facts       does each fact taken from the code cite an entry (exit 0 yes, 1 one does not)
   emberdoor inventory history [--json]   what the git history says, with no author, message or diff
   emberdoor platform status | places      what version each configured platform is at, and where it is stated
   emberdoor platform delta <id> | check <record> <classes> | statements <file>   the entries of an update, checked

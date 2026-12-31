@@ -45,7 +45,8 @@ cannot lag the file. All plugins and the marketplace move in lockstep: one relea
   followed. What the graph does to token use has not been measured.
 - **Adopting a repository (M137 to M139).** `emberdoor inventory` reads documents, stack and history, a preview and
   an apply step convert documents without losing words or links, and `emberdoor platform` records what a new
-  version of a platform changes for the project.
+  version of a platform changes for the project. `emberdoor inventory facts` checks that each fact read from the code
+  names a file and a line that exist. A runbook gives the five steps for a project that does not use the command.
 - **Design and craft checks (M146 to M151)** in `emberdoor-dev`: colours and logo variants, visual style recipes,
   small screens and targets, reuse of what exists, pattern choice and usability review. Listing the colours of a
   project exits 2 whenever a file that can draw was not read whole, so expect 2 on an application. Translation files
