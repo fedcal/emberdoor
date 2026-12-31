@@ -6,6 +6,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { readHookInput, projectRoot, paths, recordMetric, config, estimateTokens, noOpinion } from '../lib/emberdoor.mjs';
+import { closeSession } from '../lib/session-close.mjs';
 import { readEvents, summarizeUsage, budgetWarnings } from '../lib/usage.mjs';
 
 const input = await readHookInput();
@@ -37,6 +38,9 @@ recordMetric(root, {
   kind: 'session_end', reason: REASONS.includes(sent) ? sent : 'other', session: input.session_id,
   ...(warnings.length ? { budgetWarnings: warnings } : {}),
 });
+
+// After the event of this session is in the log. A recap that cannot be saved must not break the end of a session.
+try { closeSession(root, config(root), input.session_id); } catch { /* nothing is kept for this session */ }
 
 function dirTokens(dir) {
   let total = 0;

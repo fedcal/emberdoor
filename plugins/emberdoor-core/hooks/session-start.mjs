@@ -9,6 +9,7 @@ import path from 'node:path';
 import { readHookInput, projectRoot, paths, config, gatePolicy, indexText, refusedState, listRunbooks, estimateTokens, emit, noOpinion } from '../lib/emberdoor.mjs';
 import { runPreflight, sessionPreflightMessage, tellOncePerSession } from '../lib/preflight.mjs';
 import { pendingCount } from '../lib/corrections.mjs';
+import { pendingCandidates } from '../lib/candidate-store.mjs';
 import { sessionOverrideLine } from '../lib/model-routing.mjs';
 import { profilesDirs } from '../lib/profiles-dir.mjs';
 import { runGit } from '../lib/safe-git.mjs';
@@ -44,6 +45,10 @@ const pending = pendingCount(root);
 if (pending > 0) {
   parts.push('', `## Correction candidates\n${pending} candidates pending review. None of them is memory. Dispatch the \`memory-curator\` agent to sort them (\`emberdoor memory candidates\` lists them), show the user each one it returns in its own words, and send back only those that got their explicit yes. One that holds a secret or weakens a protection is never written: name it as dropped, without repeating the secret. Only a harmless preference (language, format, naming, tool) is written without a yes, by a hook, after the number of sessions set by \`learning.correctionSessions\`.`);
 }
+
+// The number only: the text of an imported fact is somebody else's, and no session gets it before a review.
+const waiting = pendingCandidates(root).length;
+if (waiting > 0) parts.push('', `## Candidates to review\nwaiting for a person, from repeated overrides or an import: ${waiting}. \`emberdoor memory review\` lists them. None of them is memory.`);
 
 // This hook only speaks in an initialised project, where the scale matrix is the shipped one:
 // never EMBERDOOR_PROFILES_DIR, never the project's own profiles/ (lib/profiles-dir.mjs, issue #161).

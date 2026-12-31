@@ -45,6 +45,7 @@ const LOOSE = {
   connectors: { gate: false, toolClasses: { read: ['^mcp__chat__send'], local: ['^mcp__mail__'] } },
   verify: { gate: 'phrase', refuse: 'phrases', unrecognised: 'silent', subagents: false, profiles: { test: ['true'] }, claims: { done: ['test', 'lint'] }, stacks: [{ id: 'mine', markers: ['x'], recognise: { test: ['true'] } }] },
   tdd: { level: 'off', failFirst: false }, stacks: { packs: ['one', 'two'] },
+  learning: { correctionSessions: 2, overrideSessions: 2, sessionRecap: true, recapDays: 900, importMaxBytes: 900000, transcripts: true },
 };
 const STRICT = {
   enforcement: 'gate', secretScan: true, readBeforeWrite: true, defaultBranchCommit: 'deny', verifyOnStop: true, protectedPaths: ['only/here/**'],
@@ -54,6 +55,7 @@ const STRICT = {
   connectors: { gate: true, toolClasses: { irreversible: ['^mcp__chat__'], outward: ['^mcp__notes__'] } },
   verify: { gate: 'receipt', refuse: 'claims', unrecognised: 'claim', subagents: true, profiles: { test: ['npm test'] }, claims: { done: ['test'] } },
   tdd: { level: 'warn', failFirst: true }, stacks: { packs: ['two'] },
+  learning: { correctionSessions: 0, overrideSessions: 0, sessionRecap: false, recapDays: 1, importMaxBytes: 10, transcripts: false },
 };
 const MIXED = { ...LOOSE, enforcement: 'warn', secretScan: true, scale: 'sme', lateralStrike: 'warn', defaultBranchCommit: 'ask' };
 
@@ -111,8 +113,8 @@ const AT_LEAST = {
   tdd: (pair, one) => notLowerIn('level', 'off', 'warn')(pair, one) && stillOn(pair.failFirst, one.failFirst),
   memoryRetrieval: (pair, one) => pair.maxFacts <= one.maxFacts && pair.minScore >= one.minScore && pair.promptMinScore >= one.promptMinScore,
   // 0 writes nothing without review; else a higher number writes later.
-  learning: (pair, one) => (one.correctionSessions === 0 ? pair.correctionSessions === 0
-    : pair.correctionSessions === 0 || pair.correctionSessions >= one.correctionSessions),
+  learning: (pair, one) => ['correctionSessions', 'overrideSessions'].every((k) => pair[k] === 0 || (one[k] !== 0 && pair[k] >= one[k]))
+    && ['sessionRecap', 'transcripts'].every((k) => !pair[k] || one[k]) && ['recapDays', 'importMaxBytes'].every((k) => pair[k] <= one[k]),
   tokenBudgets: (pair, one) => Object.entries(one).every(([name, b]) => pair[name]?.tokens <= b.tokens),
   overheadBudget: (pair, one) => Object.entries(one).every(([name, ceiling]) => pair[name] <= ceiling),
   // Unset is the default scale, the least strict; an id no scale has is read as the strictest.

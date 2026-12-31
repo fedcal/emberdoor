@@ -58,6 +58,7 @@ import { recordsCommand } from '../lib/records-cli.mjs';
 import { transcriptCommand } from '../lib/diagnose-session.mjs';
 import { benchCommand } from '../lib/bench-hooks.mjs';
 import { neverRetrievedLines } from '../lib/memory-usage.mjs';
+import { REVIEW_COMMANDS, reviewCommand } from '../lib/memory-review.mjs';
 import { orchestrationCommand } from '../lib/orchestration/cli.mjs';
 import { scanCommand } from '../lib/scan/cli.mjs';
 import { inventoryCommand, inventoryCheck } from '../lib/inventory/cli.mjs';
@@ -544,7 +545,14 @@ function memory([sub = 'index', ...args]) {
       : '\nNothing becomes a rule without a review (learning.correctionSessions is 0).');
     return;
   }
-  console.error('Usage: emberdoor memory [index|search <query>|prune|candidates]');
+  if (REVIEW_COMMANDS.includes(sub)) {
+    const r = reviewCommand(ROOT, [sub, ...args]);
+    console.log(r.text);
+    if (r.note) console.error(r.note);
+    process.exitCode = r.code;
+    return;
+  }
+  console.error('Usage: emberdoor memory [index|search <query>|prune|candidates|review|settle|export|import|recap]');
   process.exitCode = 1;
 }
 
@@ -1147,6 +1155,11 @@ function help() {
   emberdoor memory index          rebuild the memory index
   emberdoor memory search <q>     search stored facts
   emberdoor memory candidates     list pending correction candidates (not memory)
+  emberdoor memory review         list the overrides that repeat and the imported facts that wait for a person
+  emberdoor memory settle <id> accepted|dropped   close one of them
+  emberdoor memory export         print the active facts as a bundle
+  emberdoor memory import <file>  turn the facts of a bundle into candidates, never into memory
+  emberdoor memory recap          print the last session recaps: ids and counts only
   emberdoor memory prune          list expired, superseded and malformed facts, and the
                                 facts that fall outside the index token budget
   emberdoor tokens                report what this project's memory costs per session, each figure

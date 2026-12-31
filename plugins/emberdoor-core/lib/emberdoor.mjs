@@ -8,6 +8,7 @@
 
 import fs from 'node:fs';
 import { endHook, hookEnded, settleHook, writeAll } from './hook-end.mjs';
+import { LEARNING_DEFAULTS, LEARNING_RULE } from './learning-settings.mjs';
 import { ORCHESTRATION_RULE, orchestrationSettings } from './orchestration/settings.mjs';
 import { validateTokenBudgets } from './token-budgets.mjs';
 import path from 'node:path';
@@ -222,7 +223,7 @@ function configDefaults() {
     // M102 (D72): in how many distinct sessions the same correction must be given before it is
     // written as a fact with no review (lib/learning.mjs). 0 = never, the curator decides: the
     // default, because a fact is committed and here nobody is asked. A person turns it on.
-    learning: { correctionSessions: 0 },
+    learning: { ...LEARNING_DEFAULTS },
     overheadBudget: { ...OVERHEAD_BUDGET },
     // "Scan wide, strike narrow" (ROADMAP §4.1): the protocol is opt-in (decision D3) and its
     // trace check ships switched off. Neither may change without the M13 eval.
@@ -303,12 +304,7 @@ const CONFIG_RULES = {
   defaultBranchCommit: { check: (v) => ['off', 'ask', 'deny'].includes(v), expected: 'one of "off", "ask", "deny"' },
   memoryRetrieval: { check: isPlainObject, expected: 'an object' },
   tokenBudgets: { check: isPlainObject, expected: 'an object' },
-  learning: {
-    // 1 is refused: a correction given once is not repeated, and it would reach memory unreviewed.
-    check: (v) => isPlainObject(v) && Object.keys(v).every((k) => k === 'correctionSessions')
-      && Number.isInteger(v.correctionSessions) && (v.correctionSessions === 0 || v.correctionSessions >= 2),
-    expected: 'an object of the form { "correctionSessions": 3 } (a whole number of 2 or more, or 0 to switch it off)',
-  },
+  learning: LEARNING_RULE,
   overheadBudget: {
     check: (v) => isPlainObject(v) && Object.entries(v).every(([k, n]) => k in OVERHEAD_BUDGET && positiveNumber.check(n)),
     expected: 'an object of the form { "eagerTokens": 5000, "recallTokens": 150 } with positive numbers',

@@ -10,6 +10,7 @@
  * the same result as merging everything at once.
  */
 
+import { strictestLearning } from './learning-settings.mjs';
 import { strictestOrchestration } from './orchestration/settings.mjs';
 
 /** M88: the ceilings of `emberdoor tokens --budget`. 5,000 eager tokens is decision D57; 150 is the pre-registered recall figure. */
@@ -130,11 +131,7 @@ export const STRICTEST = Object.freeze({
   memoryRetrieval,
   tokenBudgets,
   overheadBudget,
-  // A lesson written with no review: never, if any vote says so; else after the most sessions asked.
-  learning: (cfgs) => {
-    const n = cfgs.map((c) => c.learning.correctionSessions);
-    return { correctionSessions: n.includes(0) ? 0 : Math.max(...n) };
-  },
+  learning: strictestLearning,
   scale,
   lateral: (cfgs) => ({ enabled: cfgs.some((c) => c.lateral?.enabled === true) }),
   lateralStrike: highest('lateralStrike', ['off', 'warn', 'block']),
