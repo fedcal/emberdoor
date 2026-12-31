@@ -7,7 +7,7 @@ import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 import { CATALOGUE, controlLinks, packsIn, wrongIn } from '../lib/standards-catalogue.mjs';
 import { notOurs, PACK_PLUGINS } from '../lib/own-words.mjs';
-import { quotationsIn } from '../lib/quotation.mjs';
+import { overQuoted, quotationsIn } from '../lib/quotation.mjs';
 import { folder, json, PLUGIN, read } from './search.mjs';
 
 const REPO = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..', '..');
@@ -133,6 +133,19 @@ test('the lint: 1 for any words of a publisher whose licence does not allow it, 
   finds(lintWith((rows) => { rows[0].note = '"scope" (UNI CEI EN 27001)'; }), /may be repeated/);
   for (const from of ['(NIST SP 800-218 v1.1, PW.8.2)', '(W3C WCAG v2.2, 1.1.1)', '(OWASP SAMM v2.2, G-SM)', '(SLSA v1.2, Build L3)', '(Regulation EU 2016/679:2016, Art. 5)']) assert.equal(lintWith((rows) => { rows[0].note = `"one two three four" ${from}`; }).status, 0, from);
   assert.equal(lintWith((rows) => { rows[0].note = `The team's "scope" is a name, and it isn't a quotation`; }).status, 0);
+});
+
+test('only NIST, W3C, OWASP, SLSA and EU law may be quoted, and no shipped file quotes anybody else (the maintainer, 2026-12-31)', () => {
+  const quoting = (from) => overQuoted([{ name: 'x', value: `"one two three four" ${from}` }]);
+  for (const from of ['(NIST CSF v2.0, GV.OC-01)', '(W3C WCAG v2.2, 1.1.1)', '(WCAG v2.2, 1.1.1)', '(OWASP ASVS v5.0.0, 13.3.1)', '(SLSA v1.2, Build L3)', '(Regulation EU 2016/679:2016, Art. 5)', '(Directive EU 2022/2555:2022, Art. 21)']) assert.deepEqual(quoting(from), [], from);
+  const others = [...new Set(catalogue.rows.filter((r) => !/^(?:NIST|W3C|OWASP|SLSA|OpenSSF|European Union|EU)\b/.test(r.publisher) && r.class.value !== 'law').map((r) => r.publisher))];
+  assert.ok(others.length > 10, others.join());
+  for (const p of [...others.map((x) => x.replace(/[():]/g, ' ')), 'Regulation of a club', 'Nistor', 'ETSI', 'COSO']) assert.equal(quoting(`(${p} 1:2026, 4.1)`).length, 1, p);
+  const data = [CATALOGUE, path.join(PLUGIN, 'data', 'flows.json'), path.join(PLUGIN, 'data', 'standards.json')].map(read);
+  const all = [...data, ...PACK_PLUGINS.map((n) => packsIn(path.join(REPO, 'plugins', n, 'packs')).packs).filter(Boolean).flatMap((m) => [...m.values()])];
+  assert.ok(all.length > 30);
+  const strings = (v) => (typeof v === 'string' ? [v] : v && typeof v === 'object' ? Object.values(v).flatMap(strings) : []);
+  assert.deepEqual(all.flatMap(strings).flatMap((value) => overQuoted([{ name: value.slice(0, 80), value }])).filter((w) => /may be repeated/.test(w)), []);
 });
 
 test('the lint: a control of a sold standard says that the check is ours, in every pack of every plugin', () => {

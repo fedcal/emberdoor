@@ -8,7 +8,7 @@
 export const LIMITS = { words: 25, perRow: 1, perStandard: 10, shortest: 4 };
 
 /** The publishers whose licence was read and allows a quotation with its source. Every other one: identifiers and our own words. */
-const ALLOWED = /^(?:nist|w3c|wcag|owasp|slsa|regulation(?: eu)?|directive(?: eu)?) ?/i;
+const ALLOWED = /^(?:nist|w3c|wcag|owasp|slsa|(?:regulation|directive) (?:eu|ec))\b/i;
 const ALLOWED_NAMES = 'NIST, W3C, OWASP, SLSA and EU law';
 /** What stands in brackets after a few words when they come from a sold standard, also without its edition. */
 const SOLD = /^\s*\([^()]*\b(?:ISO|IEC|CIS|PCI|AICPA|COBIT|ITIL|BS EN|UNI|CEI|DIN|EN \d{4,})\b[^()]*\)/;

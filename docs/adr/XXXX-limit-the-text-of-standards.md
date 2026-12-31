@@ -4,7 +4,7 @@
 
 - **Status:** accepted
 - **Date:** 2026-12-31
-- **Deciders:** maintainer (the 25-word limit is his decision D20; he accepted the stricter rule for ISO, IEC and CIS on 2026-12-31, relayed by the coordinator. The list of publishers that may be quoted follows the verdict below: the coordinator asked for it, and the maintainer has not confirmed that part himself)
+- **Deciders:** maintainer (the 25-word limit is his decision D20; he accepted the stricter rule for ISO, IEC and CIS on 2026-12-31, relayed by the coordinator; he answered yes on the same day, to an interactive question, on the list of publishers that may be quoted and on who answers when a publisher objects)
 - **Decision class:** two-way door for our files; text that was published once cannot be recalled
 - **Supersedes:** —
 - **Superseded by:** —
@@ -93,8 +93,8 @@ The ISO line has a second effect: agents of this project had read pages of the I
 
 Option B, accepted on 2026-12-31, and made stricter by the verdict. The text of ISO, IEC and CIS standards is never copied: only
 identifiers and our own descriptions. ISO facts come only from ISO Open Data. The ceiling of D20 holds only for publishers whose
-licence was read and allows a quotation: NIST, W3C, OWASP, SLSA and EU law. Every other publisher is treated as ISO is, and PCI SSC
-and AICPA by name.
+licence was read and allows a quotation. **Decided by the maintainer on 2026-12-31:** short passages may be quoted, with their source,
+only from NIST, W3C, OWASP, SLSA and EU law. Every other standard is described only in our own words, PCI SSC and AICPA included.
 
 The rule covers every pack of every plugin. In `emberdoor-standards` no file holds a quotation, and no row of the catalogue has a page
 of the ISO site as its source. The checks of a sold standard are sentences of ours. Their labels are two to six ordinary words, and
@@ -124,8 +124,8 @@ are not covered by the Apache License 2.0. It gives the address of the data file
 
 ### When a publisher objects
 
-The maintainer answers, and the text goes out of the next release while the question is open. The author of this record proposes
-this rule: the maintainer has not confirmed it yet.
+**Decided by the maintainer on 2026-12-31:** the maintainer answers, and the contested text is left out of the next release until the
+matter is settled.
 
 ## Consequences
 
@@ -148,6 +148,8 @@ node plugins/emberdoor-standards/scripts/catalogue-lint.mjs
 It ends with 0 when nothing breaks the rules, with 1 when something does, and with 2 when a file cannot be read.
 
 ## Questions for a lawyer
+
+All five are open. Nobody has answered them.
 
 1. Do the sentences and names of ISO controls that were already published infringe a right, and is correcting them forward enough?
 2. Are short control names, or a list of them, protected in Italy and in the EU?
