@@ -96,7 +96,8 @@
       "fields": [
         "factSource"
       ],
-      "why": "Product and edition are facts of the vendor: record where you read them, and on which day."
+      "advice": true,
+      "why": "Product and edition are facts of the vendor. Add to the row: \"factSource\": { \"title\": \"<the page>\", \"url\": \"https://...\", \"checkedOn\": \"YYYY-MM-DD\" }. From the next minor release a row without it is a finding."
     },
     {
       "id": "no-authorisation-for-client-tenant",

@@ -44,7 +44,8 @@ The check does not compare the register with the tenant or with the branch you c
 The user exports the list of users; you never do. Ask which two roles one person must never hold, which roles are an
 administrator's and how many days without a login are too many, and write them in the policy file the header shows:
 `node "${CLAUDE_PLUGIN_ROOT}/scripts/check-platform-access.mjs" --users <export.csv> --policy <policy.json>`.
-The export names people: keep it out of git.
+A role of the policy that nobody in the export holds gives 2: check with the user how the platform writes it, and add it to
+`unusedRoles` only when they confirm that nobody has it. The export names people: keep it out of git.
 
 ## Read the result
 

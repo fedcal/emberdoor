@@ -19,8 +19,9 @@ evidence and the registers are kept by whoever opened the case.
 `handoff.v2` when a wave hands the work over, or a plain request with the case folder. If `emberdoor.mjs` or a script
 named here is missing or does not know the command, say so and stop: nothing was checked.
 
-First run `node "${CLAUDE_PLUGIN_ROOT}/scripts/evidence-log.mjs" check <case folder>`. On 1 or 2, stop and report it:
-a finding on evidence that changed is worth nothing.
+First run `node "${CLAUDE_PLUGIN_ROOT}/scripts/evidence-log.mjs" check <case folder> --last <fingerprint>`,
+with the fingerprint the owner noted outside this computer; ask for it if it is not in the request. On 1 or 2, stop and
+report it: a finding on evidence that changed is worth nothing.
 
 ## How you work
 

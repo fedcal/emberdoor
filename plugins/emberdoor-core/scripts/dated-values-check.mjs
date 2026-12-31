@@ -6,13 +6,15 @@
  *   node dated-values-check.mjs <document> --sources <sources.json> [--on YYYY-MM-DD]   a list, or an object with sources[]
  *
  * In the same sentence or table row: [src:<id>] for a published value, whose source has publisher, url, retrieved and
- * expires; [computed:<first 12 signs of the sha256>] for a figure from one of the inputs. A mark in the heading row of
- * a table holds for the table. Exit 0: every value found has one, which a person still has to review. 1: one has none,
- * or its source is missing, incomplete or expired. 2: could not measure. Patterns find values: some they do not see.
+ * expires; [computed:<first 12 signs of the sha256>] for a figure from one of the inputs, which must not have changed. A mark
+ * in the heading row of a table holds for its column. One mark stands for every value of its sentence: write one value in a
+ * sentence when they come from two places. Exit 0: every value found has one, which a person still has to review. 1: one
+ * has none, or its source is missing, incomplete or expired. 2: could not measure, also when the only numbers of the
+ * document are of a kind these patterns do not know.
  */
 import path from 'node:path';
 
-import { markProblems, statements, statutoryValues } from '../lib/bound-text.mjs';
+import { markProblems, marksFor, otherNumbers, statements, statutoryValues } from '../lib/bound-text.mjs';
 import { projectRoot } from '../lib/emberdoor.mjs';
 import { readText, why } from '../lib/read-whole.mjs';
 import { brief, isDate, isObject } from '../lib/register-values.mjs';
@@ -43,7 +45,7 @@ function load({ file, sources }, root) {
   if (problems.length) throw new Error(`${file} is not a valid workpaper (workpaper-verify.mjs says why)`);
   const body = fingerprint(root, doc.body);
   if (!body.file) throw new Error(`${doc.body} ${body.problem}`);
-  return { name: doc.body, file: body.file, sources: doc.sources, inputs: doc.inputs, own: [doc.preparedOn, doc.professionalReview.date] };
+  return { name: doc.body, file: body.file, sources: doc.sources, inputs: doc.inputs, changed: doc.inputs.filter((x) => fingerprint(root, x.path).sha256 !== x.sha256), own: [doc.preparedOn, doc.professionalReview.date] };
 }
 
 function main(argv) {
@@ -59,15 +61,20 @@ function main(argv) {
   let values = 0;
   let findings = 0;
   const say = (line, message) => { findings += 1; console.log(`${brief(ctx.name)}:${line}  ${brief(message)}`); };
+  const other = [];
   for (const s of statements(text)) {
     const found = statutoryValues(s.text).filter((v) => !ctx.own.includes(v.text));
     values += found.length;
     for (const p of markProblems(s.marks, { ...ctx, on: opt.on })) say(s.line, p);
-    if (!s.marks.length) for (const v of found) say(s.line, `${v.text}: no source beside it`);
+    for (const m of s.marks.filter((x) => x.kind === 'computed' && x.id)) for (const x of ctx.changed ?? []) if (x.sha256.startsWith(m.id)) say(s.line, `the input ${x.path} is not as it was when the figure was calculated`);
+    for (const v of found) if (!marksFor(s, v).length) say(s.line, `${v.text}: no source beside it`);
+    other.push(...otherNumbers(s.text).map((n) => `${s.line}: ${n}`));
   }
+  if (other.length) (values ? console.log : console.error)(brief(`${values ? 'not judged' : 'could not measure'}: ${other.length} number${other.length === 1 ? '' : 's'} of a kind this check does not know (line ${other.slice(0, 5).join(', line ')}${other.length > 5 ? ', ...' : ''})`));
   if (findings) return 1;
-  console.log(values ? `review: ${values} value${values === 1 ? '' : 's'}, each with a source or an input beside it. Whether the source says that value is for a person to read.`
-    : 'review: no rate, amount, day or article was found. A value written in words is not seen.');
+  if (!values && other.length) return 2;
+  console.log(values ? `review: ${values} value${values === 1 ? '' : 's'}, each with a mark in its sentence, row or column. One mark stands for every value there: whether the source says that value is for a person to read.`
+    : 'review: no rate, amount, day or article was found, and no other number. A value written in words is not seen.');
   return 0;
 }
 

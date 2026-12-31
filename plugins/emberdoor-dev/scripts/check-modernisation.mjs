@@ -83,7 +83,7 @@ function baseline(file, runsFile) {
     ...strangers.map((r) => `baseline-not-on-this-history: the run on ${r.commit.slice(0, 12)}`),
     ...early.map((t) => `${t.id} was started, and the baseline has no passing run on ${base}`),
   ];
-  return answer(found, good ? `The baseline passed on ${base}, before the change. It says nothing about behaviour that no test of it reaches.` : 'The baseline has not passed yet, and no later task was started.');
+  return answer(found, good ? `The baseline is recorded as passed on ${base}, before the change. This script did not run it: it read the runs file, which somebody wrote. It says nothing about behaviour that no test of it reaches.` : 'The baseline has not passed yet, and no later task was started.');
 }
 
 function main([verb, file, flag, other, ...rest]) {

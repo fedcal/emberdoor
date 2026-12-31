@@ -87,3 +87,14 @@ test('a file of an investigation does not say that a person committed a fraud (R
   assert.equal(r.code, 1);
   assert.match(r.text, /committed fraud/);
 });
+
+test('a short text in Italian or Spanish is not read as clean English', () => {
+  for (const text of ['Bilancio conforme. Parere positivo.', 'Bilancio conforme. Parere positivo. Nessuna riserva.', 'El informe cumple.\nBalance conforme, dictamen favorable.', 'Der Bericht ist richtig.']) {
+    const r = lint(put('short.md', `${text}\n`));
+    assert.equal(r.code, 2, text);
+  }
+  const mixed = lint(put('mixed.md', `The list of the documents is with the auditor.\n\nBilancio conforme, parere positivo, imposte pagate.\n`));
+  assert.equal(mixed.code, 2);
+  assert.match(mixed.text, /line 3/);
+  for (const text of ['Ledger, bank statements, invoices, contracts, payroll.', 'Draft list.', '# Close checklist\n\n- Bank statements received\n- Payroll totals agreed\n']) assert.equal(lint(put('en.md', `${text}\n`)).code, 0, text);
+});

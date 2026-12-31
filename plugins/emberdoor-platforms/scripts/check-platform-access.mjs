@@ -8,7 +8,8 @@
  * { "columns": { "user": "Username", "roles": "Profile", "lastLogin": "Last Login" }, "roleSeparator": ";",
  *   "neverTogether": [["Create supplier", "Approve payment"]], "adminRoles": ["System Administrator"],
  *   "adminMaxIdleDays": 60, "exportedOn": "2026-12-20", "exportMaxAgeDays": 30 }
- * One user may be on several rows. The last login starts with a day as YYYY-MM-DD; an empty one means never.
+ * A role of the policy that nobody in the export holds may be written differently there, or the separator may be another:
+ * that is not measured, unless "unusedRoles": ["..."] says that you looked and nobody holds it. One user may be on several rows. The last login starts with a day as YYYY-MM-DD; an empty one means never.
  * Exit 0: neither was found. 1: each account is named with the rule. 2: could not measure: no policy, an old export.
  */
 import fs from 'node:fs';
@@ -28,6 +29,7 @@ function policyProblems(p) {
   if (!['user', 'roles', 'lastLogin'].every((k) => typeof p?.columns?.[k] === 'string')) out.push('the policy does not name the columns user, roles and lastLogin');
   if (!Array.isArray(p?.neverTogether) || !p.neverTogether.length || !p.neverTogether.every((x) => texts(x) && x.length === 2)) out.push('which two roles must one person never hold? (neverTogether)');
   if (!texts(p?.adminRoles)) out.push('which roles are those of an administrator? (adminRoles)');
+  if (p?.unusedRoles !== undefined && !(Array.isArray(p.unusedRoles) && p.unusedRoles.every((x) => typeof x === 'string'))) out.push('unusedRoles is a list of roles');
   if (!days(p?.adminMaxIdleDays)) out.push('after how many days without a login is an administrator account a finding? (adminMaxIdleDays)');
   if (!days(p?.exportMaxAgeDays) || Number.isNaN(day(p?.exportedOn))) out.push('when was the list exported, and how old may it be? (exportedOn, exportMaxAgeDays)');
   return out;
@@ -72,10 +74,11 @@ function main(argv) {
   if (strange >= 0) return unread([`data row ${strange + 1} has no user, or a last login that does not start with a day as YYYY-MM-DD`]);
   const users = usersOf(rows, p);
   const known = new Set(users.flatMap((u) => u.roles));
-  const absent = [...new Set([...p.neverTogether.flat(), ...p.adminRoles])].filter((r) => !known.has(same(r)));
+  const unused = new Set((p.unusedRoles ?? []).map(same));
+  const absent = [...new Set([...p.neverTogether.flat(), ...p.adminRoles])].filter((r) => !known.has(same(r)) && !unused.has(same(r)));
   const findings = users.flatMap((u) => findingsOf(u, p, on));
   for (const f of findings) console.log(oneLine(f));
-  for (const r of absent) console.log(oneLine(`note: nobody in the export holds "${r}": check how the platform writes it`));
+  if (absent.length) return unread(absent.map((r) => `nobody in the export holds "${r}": check how the platform writes it and what separates two roles; if nobody has it, add it to unusedRoles`));
   if (findings.length) return 1;
   console.log(`${users.length} user${users.length === 1 ? '' : 's'}, no pair of roles and no idle administrator found. A right given outside these roles is not in the export.`);
   return 0;

@@ -170,3 +170,16 @@ test('the receipt of M94, the workpaper and the index share only the fields list
   assert.deepEqual(names('evidence-index.v1').filter((f) => names('workpaper.v1').includes(f)), ['schema', 'producedBy']);
   assert.match(fs.readFileSync(path.resolve(SCHEMAS, '../../../AUTHORING.md'), 'utf8'), /`limitations` of a receipt/);
 });
+
+test('fingerprints taken out of the index of a pack: a file that has none was not compared, 2', () => {
+  const p = project(three());
+  p.build();
+  const index = path.join(p.root, 'pack', 'index.json');
+  const doc = JSON.parse(fs.readFileSync(index, 'utf8'));
+  fs.chmodSync(index, 0o644);
+  fs.writeFileSync(index, JSON.stringify({ ...doc, rows: doc.rows.map((r) => ({ ...r, sha256: null })) }));
+  const r = p.run('--verify', 'pack');
+  assert.equal(r.code, 2, r.text);
+  assert.match(r.text, /no fingerprint/);
+  assert.doesNotMatch(r.text, /No file differs/);
+});

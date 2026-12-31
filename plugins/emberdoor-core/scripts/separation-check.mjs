@@ -38,6 +38,8 @@ function targetOf(folder, target) {
 function judge(folder, review, handoffs, level) {
   const work = targetOf(folder, review.doc.target);
   if (!isObject(work) || !isFilled(work.producedBy) || !isFilled(review.doc.producedBy)) return { unread: `${review.name}: who prepared the work it reviews is not known` };
+  const strange = (review.doc.findings ?? []).filter((f) => !LEVELS.includes(f?.severity)).length;
+  if (strange) return { unread: `${review.name}: ${strange} finding${strange === 1 ? '' : 's'} with a severity that is not one of ${LEVELS.join(', ')}` };
   const [preparer, reviewer] = [agent(work.producedBy), agent(review.doc.producedBy)];
   const serious = (review.doc.findings ?? []).filter((f) => LEVELS.includes(f?.severity) && LEVELS.indexOf(f.severity) <= level);
   const told = handoffs.some(({ doc }) => (doc.to ?? []).some((to) => agent(to) === preparer) && (doc.artifacts ?? []).some((a) => path.basename(String(a?.path ?? a)) === review.name));

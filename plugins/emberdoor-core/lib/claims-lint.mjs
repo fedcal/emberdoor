@@ -21,11 +21,19 @@ const ENGLISH = new Set('the of and to is for that this with are be or not by on
 const OTHER = new Set('il lo gli di che è della del dei delle per sono non una un alla nel dal les des est et une pour dans sur pas el los las y una con para der die und das ist nicht mit den ein eine'.split(' '));
 const ENOUGH = 5;
 
-/** More common words of another language than of English: the phrases cannot be found there. */
+/** A few words with no common one among them: too short for the rule above, and still not read as English. */
+const SHORT = 4;
+const VOWELS = 0.6;
+
+/**
+ * Another language than English, where the phrases cannot be found: more common words of another one, or none of English
+ * and a word of another, or mostly words that end in a vowel, as in Italian and Spanish ("Parere positivo sul bilancio").
+ */
 function notEnglish(text) {
-  const words = text.toLowerCase().split(/[^\p{L}]+/u);
+  const words = text.toLowerCase().split(/[^\p{L}]+/u).filter((w) => w.length > 1);
   const [en, other] = [ENGLISH, OTHER].map((set) => words.filter((w) => set.has(w)).length);
-  return other >= ENOUGH && other > en;
+  if (other >= ENOUGH && other > en) return true;
+  return !en && words.length >= SHORT && (other > 0 || words.filter((w) => /[aeioàèéìòù]$/.test(w)).length >= VOWELS * words.length);
 }
 
 /** What part of a text the phrases cannot be found in, in words, or null. A page may hold two languages. */

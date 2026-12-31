@@ -4,7 +4,8 @@
  *   evidenceIndexProblems(doc)          the rules that tie two fields together; the schema has the others.
  *   rollupOf(rows)                      evidence-complete, or evidence-incomplete when a row is still open.
  *   readIndex(file)                     { doc, problems }; throws when there is no index to read.
- *   indexFindings(doc, root)            { findings, unmeasured }: each file a row names, held against its fingerprint.
+ *   indexFindings(doc, root)            { findings, unmeasured, bare }: each file a row names, held against its
+ *                                       fingerprint. `bare` are those there with none, so only their presence is known.
  *   planPack(root, {engagement, period, on})  { code, rows, openDecisions } or { code, messages } when none can be made.
  *   writePack(out, root, plan, on)      the copies, read-only, and index.json. All of it or nothing.
  *   strangers(dir, doc)                 the files of a pack that its index does not name.
@@ -62,12 +63,14 @@ export function readIndex(file) {
 export function indexFindings(doc, root) {
   const findings = [];
   const unmeasured = [];
+  const bare = [];
   for (const r of doc.rows.filter((x) => isFilled(x.path))) {
     const now = fingerprint(root, r.path);
     if (now.problem) (now.unread ? unmeasured : findings).push(`${r.path} ${now.problem}`);
-    else if (r.sha256 && now.sha256 !== r.sha256) findings.push(`${r.path} changed after the index was made`);
+    else if (!r.sha256) bare.push(r.path);
+    else if (now.sha256 !== r.sha256) findings.push(`${r.path} changed after the index was made`);
   }
-  return { findings, unmeasured };
+  return { findings, unmeasured, bare };
 }
 
 function tryWorkpaper(file) {

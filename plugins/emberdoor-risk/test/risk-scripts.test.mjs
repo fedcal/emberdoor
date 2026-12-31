@@ -22,8 +22,27 @@ function collected(count) {
   return dir;
 }
 
+const lastOf = (dir) => createHash('sha256').update(fs.readFileSync(path.join(dir, 'evidence-log.jsonl'), 'utf8').trimEnd().split('\n').at(-1)).digest('hex');
+
+test('the end of the log is held against the fingerprint somebody noted: with none, 2', () => {
+  const dir = collected(3);
+  const noted = lastOf(dir);
+  const log = path.join(dir, 'evidence-log.jsonl');
+  const whole = fs.readFileSync(log, 'utf8');
+  assert.equal(run('evidence-log', 'check', dir).code, 2);
+  assert.equal(run('evidence-log', 'check', dir, '--last', noted).code, 0);
+  fs.writeFileSync(log, whole.replace(/[^\n]+\n$/, ''));
+  const cut = run('evidence-log', 'check', dir, '--last', noted);
+  assert.equal(cut.code, 1, 'the last line taken off');
+  assert.match(cut.text, /file-3\.csv is in the folder and not in the log/);
+  fs.writeFileSync(log, whole.replace(/Ada Example(?![\s\S]*Ada Example)/, 'Bob Example'));
+  assert.equal(run('evidence-log', 'check', dir, '--last', noted).code, 1, 'the last line changed');
+  assert.equal(run('evidence-log', 'check', dir, '--last', 'abc').code, 2);
+});
+
 test('a log with one line and its file is whole', () => {
-  const r = run('evidence-log', 'check', collected(1));
+  const dir = collected(1);
+  const r = run('evidence-log', 'check', dir, '--last', lastOf(dir));
   assert.equal(r.code, 0, r.text);
   assert.match(r.text, /Last fingerprint: [0-9a-f]{64}/);
 });

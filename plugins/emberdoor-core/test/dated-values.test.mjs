@@ -108,3 +108,40 @@ test('a document with no such value is 0 and says that it found none', () => {
   assert.equal(r.code, 0);
   assert.match(r.text, /no rate, amount, day or article/);
 });
+
+test('other currencies, short days, basis points and gg are seen; words that look like a currency are not', () => {
+  const seen = (text) => statutoryValues(text).map((v) => v.text);
+  assert.deepEqual(seen('Pay AUD 4.000.000, 300 CAD, PLN 12,50, 5 million SEK, ₹500 or 40 zł.'), ['AUD 4.000.000', '300 CAD', 'PLN 12,50', '5 million SEK', '₹500', '40 zł']);
+  assert.deepEqual(seen('Entro il 31.12.26 o il 31/12/26, entro 30 gg, 5 pct, 50 basis points, 25 bps, 2 punti percentuali.'), ['31.12.26', '31/12/26', '30 gg', '5 pct', '50 basis points', '25 bps', '2 punti percentuali']);
+  assert.deepEqual(seen('Try 3 times, see ALL 4 files of version 1.2.26 at 10.0.0.1.'), []);
+});
+
+test('a mark over one column says nothing about the others', () => {
+  const r = check(`| Month | Share [computed:${HASH}] | VAT rate set by law |\n|---|---|---|\n| 11 | 12% | 22% |\n`);
+  assert.equal(r.code, 1);
+  assert.match(r.text, /22%/);
+  assert.doesNotMatch(r.text, / 12%/);
+});
+
+test('the file behind a calculated figure is compared: changed or gone, the figure has no input', () => {
+  const file = path.join(root, 'books/ledger.csv');
+  const was = fs.readFileSync(file);
+  const text = `The margin was 31% [computed:${HASH.slice(0, 12)}].`;
+  assert.equal(check(text).code, 0);
+  try {
+    fs.appendFileSync(file, 'x');
+    const r = check(text);
+    assert.equal(r.code, 1);
+    assert.match(r.text, /books\/ledger\.csv is not as it was/);
+  } finally { fs.writeFileSync(file, was); }
+});
+
+test('a number of a kind the patterns do not know is named, and alone it is not measured', () => {
+  const alone = check('The company has 412 vans.');
+  assert.equal(alone.code, 2);
+  assert.match(alone.text, /line 1: 412/);
+  const beside = check('The rate is 22% [src:s1]. The company has 412 vans.');
+  assert.equal(beside.code, 0);
+  assert.match(beside.text, /not judged: 1 number/);
+  assert.equal(check('# 2. Method\n\nIn 2026 we used B2B data.\n').code, 0, 'a chapter, a year, a name');
+});

@@ -14,7 +14,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 
-import { statements, statutoryValues } from '../lib/bound-text.mjs';
+import { otherNumbers, statements, statutoryValues } from '../lib/bound-text.mjs';
 import { projectRoot } from '../lib/emberdoor.mjs';
 import { readText, why } from '../lib/read-whole.mjs';
 import { brief, isDate, isFilled, isObject } from '../lib/register-values.mjs';
@@ -35,7 +35,8 @@ function numbersIn(text) {
   const bare = text.replace(MARK, (m) => ' '.repeat(m.length)).replace(/^(#{1,6}\s+)\d+(\.\d+)*\.?(?=\s+\p{Lu})/u, '$1');
   const seen = statutoryValues(bare).filter((v) => ['rate', 'amount', 'span'].includes(v.kind));
   const inside = (at) => seen.some((v) => at >= v.index && at < v.index + v.text.length);
-  return [...seen.map((v) => v.text), ...[...bare.matchAll(COUNT)].filter((m) => !inside(m.index)).map((m) => m[0])];
+  const counts = [...bare.matchAll(COUNT)].filter((m) => !inside(m.index)).map((m) => ({ text: m[0], index: m.index }));
+  return { found: [...seen, ...counts].map((v) => v.text), other: otherNumbers(bare, [...statutoryValues(bare), ...counts]) };
 }
 
 /** Does the evidence name a file that is there? A line or a heading may follow the name: notes/a.md:12, notes/a.md#costs. */
@@ -76,14 +77,16 @@ function documents(folder) {
 function readDocument(file, claims, ctx) {
   const findings = [];
   let numbers = 0;
+  const other = [];
   for (const s of statements(readText(file))) {
-    const found = numbersIn(s.text);
+    const { found, other: more } = numbersIn(s.text);
+    if (!s.text.includes('[[claim:')) other.push(...more.map((n) => `${s.line}: ${n}`));
     const ids = [...s.text.matchAll(MARK)].map((m) => m[1]);
     numbers += found.length;
     if (!ids.length) findings.push(...found.map((text) => ({ line: s.line, code: 'UNBOUND_NUMBER', text })));
     findings.push(...ids.map((id) => ({ id, bad: claimProblem(id, claims, ctx) })).filter((x) => x.bad).map(({ id, bad }) => ({ line: s.line, code: bad[0], text: `the claim ${id} ${bad[1]}` })));
   }
-  return { findings, numbers };
+  return { findings, numbers, other };
 }
 
 function main([dir, flag, on = today(), ...rest]) {
@@ -100,9 +103,12 @@ function main([dir, flag, on = today(), ...rest]) {
   for (const d of read) for (const f of d.findings) console.log(brief(`${d.name}:${f.line}  ${f.code}  ${f.text}`));
   for (const f of other) unread(`${name(f)} is not Markdown, so its numbers were not looked at`);
   if (other.length) return 2;
-  if (read.some((d) => d.findings.length)) return 1;
   const numbers = read.reduce((sum, d) => sum + d.numbers, 0);
-  console.log(numbers ? `review: ${numbers} number${numbers === 1 ? '' : 's'}, each tied to a claim with evidence. Whether the evidence supports it is for a person to read.` : 'review: no number with a unit, a currency or a percent sign was found.');
+  const unknown = read.flatMap((d) => d.other.map((n) => `${d.name}:${n}`));
+  if (unknown.length) (numbers ? console.log : console.error)(brief(`${numbers ? 'not judged' : 'could not measure'}: ${unknown.length} number${unknown.length === 1 ? '' : 's'} with no unit this check knows (${unknown.slice(0, 5).join(', ')}${unknown.length > 5 ? ', ...' : ''})`));
+  if (read.some((d) => d.findings.length)) return 1;
+  if (!numbers && unknown.length) return 2;
+  console.log(numbers ? `review: ${numbers} number${numbers === 1 ? '' : 's'}, each tied to a claim with evidence. Whether the evidence supports it is for a person to read.` : 'review: no number was found.');
   return 0;
 }
 

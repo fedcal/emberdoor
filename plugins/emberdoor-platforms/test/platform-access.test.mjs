@@ -24,7 +24,7 @@ function run(script, cwd, ...args) {
   return { code: r.status, text: `${r.stdout}${r.stderr}` };
 }
 
-const POLICY = { columns: { user: 'User', roles: 'Role', lastLogin: 'Last login' }, neverTogether: [['Create supplier', 'Approve payment']], adminRoles: ['Admin'], adminMaxIdleDays: 60, exportedOn: '2026-12-20', exportMaxAgeDays: 30 };
+const POLICY = { columns: { user: 'User', roles: 'Role', lastLogin: 'Last login' }, neverTogether: [['Create supplier', 'Approve payment']], adminRoles: ['Admin'], unusedRoles: ['Create supplier', 'Approve payment', 'Admin'], adminMaxIdleDays: 60, exportedOn: '2026-12-20', exportMaxAgeDays: 30 };
 const check = (csv, policy = POLICY, on = '2026-12-31') => run('check-platform-access', folder({ 'u.csv': csv, ...(policy ? { 'p.json': policy } : {}) }), '--users', 'u.csv', '--policy', 'p.json', '--on', on);
 const HEAD = 'User,Role,Last login\n';
 
@@ -58,4 +58,15 @@ test('an old export, no policy, a missing column or a day written another way is
   assert.equal(check('User,Role\nada,Read\n').code, 2);
   assert.equal(check(HEAD).code, 2);
   assert.equal(check(`${HEAD}root,Admin,31/12/2026\n`).code, 2);
+});
+
+test('a role of the policy that nobody holds, or a separator we do not know, is not measured', () => {
+  const strict = { ...POLICY, unusedRoles: [] };
+  const r = check(`${HEAD}ada,"Create supplier, Approve payment",2026-12-01\nroot,Admin,2026-12-19\n`, strict);
+  assert.equal(r.code, 2, r.text);
+  assert.match(r.text, /nobody in the export holds "Create supplier"/);
+  assert.equal(check(`${HEAD}ada,"Create supplier, Approve payment",2026-12-01\nroot,Admin,2026-12-19\n`, { ...strict, roleSeparator: ',' }).code, 1);
+  assert.equal(check(`${HEAD}root,Admin,2026-01-19\n`, { ...strict, unusedRoles: ['approve payment'] }).code, 2, 'one still unknown');
+  assert.equal(check(`${HEAD}root,Admin,2026-01-19\n`, { ...strict, unusedRoles: ['approve payment', 'Create supplier'] }).code, 1);
+  assert.equal(check(`${HEAD}root,Admin,2026-01-19\n`, { ...strict, unusedRoles: 'x' }).code, 2);
 });

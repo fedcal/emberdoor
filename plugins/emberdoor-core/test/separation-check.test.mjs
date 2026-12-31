@@ -55,3 +55,7 @@ test('no review, no producer, no target and broken JSON are 2', () => {
   assert.equal(check({ 'review.json': '{' }).code, 2);
   assert.equal(check({ 'wp.json': work, 'review.json': review('a') }, 'severe').code, 2);
 });
+
+test('a finding with a severity this check does not know is not passed over: 2', () => {
+  for (const level of ['severe', 'HIGH', undefined]) assert.equal(check({ 'wp.json': work, 'review.json': review('internal-audit-analyst', [finding(level)]) }).code, 2, String(level));
+});

@@ -52,6 +52,8 @@ node <plugin>/scripts/check-platform-access.mjs --users users.csv --policy acces
 
 Scrivi tu quali due ruoli una persona non deve mai avere insieme, quali ruoli sono da amministratore e dopo quanti giorni senza
 accessi il loro account va segnalato. Non si collega a nulla. Un elenco più vecchio di quanto accetti risponde 2.
+Lo stesso vale per un ruolo indicato da te che nell'elenco non ha nessuno, perché lì potrebbe essere scritto in un altro modo: mettilo in
+`unusedRoles` dopo aver controllato.
 
 ## Prima della prossima versione del fornitore
 

@@ -2,9 +2,12 @@
  * The values of a finished document, and what each one is tied to (ROADMAP M112, M113).
  * Node standard library only. Patterns find values: they never say that a value is right.
  *
- *   statements(text)                  [{ line, text, marks }]: sentences and table rows, without code, comments and
- *                                     link targets. `marks` are the references beside it, a heading row's included.
+ *   statements(text)                  [{ line, text, marks, columns }]: sentences and table rows, without code, comments
+ *                                     and link targets. `marks` are the references in it; `columns` those of the heading
+ *                                     row of its table, one list for each column.
+ *   marksFor(statement, value)        the references of a value: its sentence's or row's, else those over its column.
  *   statutoryValues(text)             [{ kind, text, index }]: rates, amounts, days, spans of time, articles.
+ *   otherNumbers(text, values)        the numbers that are none of these, so that a check can say it did not judge them.
  *   markProblems(marks, ctx)          what is wrong with the references. ctx: { sources, inputs, on }.
  *
  * A MARK stands in the same sentence or row: [src:<id>] is a published value, with a dated source;
@@ -48,6 +51,10 @@ function* sentences(text) {
   if (text.slice(from).trim()) yield { at: from, text: text.slice(from) };
 }
 
+/** The cells of a table row, the empty one before the first bar included. */
+const cells = (row) => row.split(/(?<!\\)\|/);
+export const marksFor = (s, v) => (s.marks.length ? s.marks : s.columns[cells(s.text.slice(0, v.index)).length - 1] ?? []);
+
 export function statements(text) {
   const lines = readable(text).split('\n');
   const out = [];
@@ -58,8 +65,8 @@ export function statements(text) {
     const start = i;
     if (ROW.test(lines[i])) {
       while (i < lines.length && ROW.test(lines[i])) i += 1;
-      const head = i > start + 1 && RULE.test(lines[start + 1]) ? marksIn(lines[start]) : [];
-      lines.slice(start, i).forEach((row, n) => { if (!RULE.test(row)) out.push({ line: start + n + 1, text: row, marks: [...marksIn(row), ...(n > 1 ? head : [])] }); });
+      const columns = i > start + 1 && RULE.test(lines[start + 1]) ? cells(lines[start]).map(marksIn) : [];
+      lines.slice(start, i).forEach((row, n) => { if (!RULE.test(row)) out.push({ line: start + n + 1, text: row, marks: marksIn(row), columns: n > 1 ? columns : [] }); });
       continue;
     }
     // A paragraph ends at an empty line, a table, or the start of another item or heading.
@@ -68,7 +75,7 @@ export function statements(text) {
     const body = lines.slice(start, i).join('\n');
     for (const s of sentences(body)) {
       const lead = s.text.length - s.text.trimStart().length;
-      out.push({ line: lineOf(start + 1, body, s.at + lead), text: s.text.trim(), marks: marksIn(s.text) });
+      out.push({ line: lineOf(start + 1, body, s.at + lead), text: s.text.trim(), marks: marksIn(s.text), columns: [] });
     }
   }
   return out;
@@ -77,19 +84,35 @@ export function statements(text) {
 /** Bounded, so that a line with thousands of digits takes no longer than its length. */
 const NUMBER = '\\d(?:[\\d.,\\u00a0\\u202f\']{0,30}\\d)?';
 const SCALE = '(?:\\s?(?:thousand|million|billion|mila|milioni|miliardi|bn|mln|k)\\b(?:\\s(?:di|of))?)?';
-const MONEY = '(?:€|\\$|£|¥|EUR|USD|GBP|CHF|JPY|INR)';
+const MONEY = '(?:\\p{Sc}|EUR|USD|GBP|CHF|JPY|INR|zł|Kč|kr\\.?)';
 const MONTH = '(?:january|february|march|april|may|june|july|august|september|october|november|december|gennaio|febbraio|marzo|aprile|maggio|giugno|luglio|agosto|settembre|ottobre|novembre|dicembre)';
 const KINDS = Object.entries({
-  day: `\\b\\d{4}-\\d{2}-\\d{2}\\b|\\b\\d{1,2}[/.]\\d{1,2}[/.]\\d{4}\\b|\\b\\d{1,2}(?:st|nd|rd|th|º|°)?\\s${MONTH}(?:\\s\\d{4})?\\b|\\b${MONTH}\\s\\d{1,2}(?:st|nd|rd|th)?(?:,?\\s\\d{4})?\\b`,
+  day: `\\b\\d{4}-\\d{2}-\\d{2}\\b|\\b\\d{1,2}[/.-]\\d{1,2}[/.-]\\d{4}\\b|\\b(?:0[1-9]|[12]\\d|3[01])[/.](?:0[1-9]|1[0-2])[/.]\\d{2}\\b(?![/.]\\d)|\\b\\d{1,2}(?:st|nd|rd|th|º|°)?\\s${MONTH}(?:\\s\\d{4})?\\b|\\b${MONTH}\\s\\d{1,2}(?:st|nd|rd|th)?(?:,?\\s\\d{4})?\\b`,
   article: '(?:\\b(?:articles?|articol[oi]|artt?\\.|sections?|sezion[ei]|sec\\.|paragraphs?|paragraf[oi]|comm[ai])|§§?)\\s?\\d{1,9}(?:[.\\-/]\\d{1,9}){0,6}(?:\\([a-z0-9]{1,9}\\)){0,6}',
-  rate: `${NUMBER}\\s?(?:%|‰|per\\s?cent(?:o|age points)?\\b)`,
-  amount: `${MONEY}\\s?${NUMBER}${SCALE}|${NUMBER}${SCALE}\\s?(?:€|\\$|£|¥|(?:EUR|USD|GBP|CHF|JPY|INR|euros?|dollars?|dollari|pounds?|sterline)\\b)`,
-  span: '\\b\\d{1,9}\\s(?:working\\s|calendar\\s|business\\s)?(?:days?|weeks?|months?|years?|giorni|giorno|settimane|mesi|mese|ann[io])\\b',
+  rate: `${NUMBER}\\s?(?:%|‰|(?:per\\s?cent(?:o|age points?)?|pct|bps|p\\.p|basis points?|punt[oi] (?:base|percentual[ei]))(?![\\p{L}\\p{N}]))`,
+  amount: `${MONEY}\\s?${NUMBER}${SCALE}|${NUMBER}${SCALE}\\s?(?:\\p{Sc}|(?:EUR|USD|GBP|CHF|JPY|INR|zł|Kč|kr|euros?|dollars?|dollari|pounds?|sterline|francs?|franchi)(?![\\p{L}\\p{N}]))`,
+  span: '\\b\\d{1,9}\\s(?:working\\s|calendar\\s|business\\s)?(?:days?|weeks?|months?|years?|giorni|giorno|gg|settimane|settimana|mesi|mese|ann[io])\\b',
 });
 const VALUES = new RegExp(KINDS.map(([k, re]) => `(?<${k}>${re})`).join('|'), 'giu');
 
-export const statutoryValues = (text) => [...text.replace(MARK, blank).matchAll(VALUES)]
-  .map((m) => ({ kind: KINDS.find(([k]) => m.groups[k])[0], text: m[0].trim().replace(/\s+/g, ' '), index: m.index }));
+/** Every other currency, only in capital letters: "try 3 times" is no amount of Turkish lira. ALL and TOP are words. */
+const CODES = Intl.supportedValuesOf('currency').filter((c) => !['ALL', 'TOP'].includes(c)).join('|');
+const CODED = new RegExp(`(?<![\\p{L}\\p{N}])(?:${CODES})\\s?${NUMBER}|${NUMBER}(?:\\s(?:thousand|million|billion|mila|milioni|miliardi|bn|mln))?\\s?(?:${CODES})(?![\\p{L}\\p{N}])`, 'gu');
+
+export function statutoryValues(text) {
+  const bare = text.replace(MARK, blank);
+  const as = (kind, m) => ({ kind, text: m[0].trim().replace(/\s+/g, ' '), index: m.index });
+  const found = [...bare.matchAll(VALUES)].map((m) => as(KINDS.find(([k]) => m.groups[k])[0], m));
+  const free = found.reduce((rest, v) => rest.slice(0, v.index) + blank(rest.slice(v.index, v.index + v.text.length)) + rest.slice(v.index + v.text.length), bare);
+  return [...found, ...[...free.matchAll(CODED)].map((m) => as('amount', m))].sort((a, b) => a.index - b.index);
+}
+
+/** A year, the number of a list item or of a chapter, and the digits of a name (B2B, v1.2) are no figures. */
+export function otherNumbers(text, values = statutoryValues(text)) {
+  const bare = text.replace(MARK, blank).replace(/\[\[claim:[^\]]*\]\]/g, blank).replace(/^\s*(?:#{1,6}\s+\d+(?:\.\d+)*[.)]?|\d+(?:\.\d+)*[.)])(?=\s|$)/, blank);
+  const inside = (at) => values.some((v) => at >= v.index && at < v.index + v.text.length);
+  return [...bare.matchAll(/(?<![\p{L}\p{N}_.,/#-])\d[\d.,\u00a0\u202f]*(?![\p{L}_-])/gu)].filter((m) => !inside(m.index)).map((m) => m[0].replace(/[.,\s]+$/, '')).filter((n) => !/^(?:19|20)\d\d$/.test(n));
+}
 
 function sourceProblem(id, { sources, on }) {
   const s = sources.find((x) => x?.id === id);

@@ -87,3 +87,10 @@ test('the record of the evidence is a file that is there: a memory, a model, an 
   assert.match(go({ date: '2027-06-01' }).text, /WEAK_EVIDENCE/, 'a day that has not been');
   assert.match(check(text, [claim('C-1', [item('observed', { ref: 'recalled' }), item('opinion')])]).text, /NO_SOURCE/, 'the record of an opinion does not back the observation');
 });
+
+test('amounts in any currency need a claim, and a number of no known unit is never a clean answer', () => {
+  for (const text of ['The market is AUD 4.000.000.', 'It costs 300 CAD.', 'Rates rose 50 basis points.']) assert.equal(check(text, []).code, 1, text);
+  const r = check('We counted 412 vans.', []);
+  assert.equal(r.code, 2);
+  assert.match(r.text, /deck\.md:1: 412/);
+});

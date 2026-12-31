@@ -7,7 +7,8 @@
  * The regions come from `architecture.residency.allowedRegions` in .emberdoor/config.json: your own policy, not a law. It
  * reads the register `data-residency`, then Terraform, Bicep, TOML and YAML files. A Terraform variable is followed to its
  * default or to a .tfvars file; one with no value in the project is not measured. Exit 0: each region is accepted. 1: one
- * is not; the row, or the file and line, is named. 2: could not measure.
+ * is not; the row, or the file and line, is named. 2: could not measure. It does not read an availability zone
+ * ("us-east-1a"), a region inside an address, a CloudFormation file in JSON, a Dockerfile or an .env file, and says so.
  */
 import fs from 'node:fs';
 import path from 'node:path';
@@ -82,7 +83,7 @@ function main(argv) {
   for (const p of unknown) unread(`${p.at}: the region has no value that can be read here`);
   if (unknown.length) return 2;
   if (outside.length) return 1;
-  console.log(`${rows.length} rows and ${places.length - rows.length} regions in ${sources.length} infrastructure files, each one you accept. Where a provider really keeps the data was not looked at.`);
+  console.log(`${rows.length} rows and ${places.length - rows.length} regions in ${sources.length} infrastructure files, each one you accept. Not read: availability zones, regions inside an address, JSON templates, Dockerfiles, .env files. Where a provider really keeps the data was not looked at.`);
   return 0;
 }
 

@@ -52,6 +52,8 @@ node <plugin>/scripts/check-platform-access.mjs --users users.csv --policy acces
 
 You write which two roles one person must never hold, which roles are those of an administrator, and after how many days
 without a login their account is a finding. It connects to nothing. An export older than you allow answers 2.
+So does a role of yours that nobody in the export holds, because it may be written another way there: list it in `unusedRoles` once you
+have checked.
 
 ## Before the vendor's next version
 

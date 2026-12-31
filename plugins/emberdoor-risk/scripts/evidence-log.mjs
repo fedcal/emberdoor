@@ -3,12 +3,13 @@
  * The log of what an investigation collected: who, when, from where, and the fingerprint of each file.
  *
  *   node evidence-log.mjs add <case folder> <file> --collector "<person>" --source "<where it came from>"
- *   node evidence-log.mjs check <case folder>
+ *   node evidence-log.mjs check <case folder> --last <fingerprint>
  *
- * The log is <case folder>/evidence-log.jsonl. Each line holds the fingerprint of the line before, so a line changed, taken
- * out or moved afterwards shows. Whoever can rewrite the file can rewrite every line: note the last fingerprint, which
- * both commands print, somewhere else. Files are named from the case folder and must lie in it: copy them there first.
- * Exit 0: every line and file is as it was collected. 1: one is not, and it is named. 2: could not measure.
+ * The log is <case folder>/evidence-log.jsonl. Each line holds the fingerprint of the line before, so a change in the
+ * middle shows in the next line. Nothing follows the LAST line: a change in it, or lines taken off the end, show only
+ * against the last fingerprint, which `add` prints and a person notes somewhere else. Without --last the answer is 2.
+ * Files are named from the case folder and must lie in it: copy them there first. A file of the folder that is not in the
+ * log is named. Exit 0: every line and file is as it was collected. 1: one is not, and it is named. 2: could not measure.
  */
 import crypto from 'node:crypto';
 import fs from 'node:fs';
@@ -18,7 +19,7 @@ const LOG = 'evidence-log.jsonl';
 const FIELDS = ['seq', 'time', 'collector', 'source', 'path', 'sha256', 'previous'];
 const START = '0'.repeat(64);
 const USAGE = `usage: evidence-log.mjs add <case folder> <file> --collector "<person>" --source "<where it came from>"
-       evidence-log.mjs check <case folder>`;
+       evidence-log.mjs check <case folder> --last <fingerprint>`;
 const hash = (data) => crypto.createHash('sha256').update(data).digest('hex');
 const oneLine = (s) => String(s).replace(/[\p{Cc}\p{Cf}\u2028\u2029]+/gu, ' ').slice(0, 200);
 const unread = (s) => { console.error(`could not measure: ${oneLine(s)}`); return 2; };
@@ -49,12 +50,24 @@ function lineProblems(folder, text, n, previous) {
   return out;
 }
 
-function check(folder) {
+const problemsIn = (folder, lines) => lines.flatMap((text, i) => lineProblems(folder, text, i + 1, i ? hash(lines[i - 1]) : START).map((p) => `line ${i + 1} ${p}`));
+
+/** The files of the case folder that no line of the log names. */
+function notLogged(folder, lines) {
+  const known = new Set([LOG, ...lines.map((l) => { try { return String(JSON.parse(l).path); } catch { return ''; } })]);
+  return fs.readdirSync(folder, { recursive: true, withFileTypes: true }).filter((e) => !e.isDirectory())
+    .map((e) => path.relative(folder, path.join(e.parentPath, e.name)).split(path.sep).join('/')).filter((f) => !known.has(f)).sort();
+}
+
+function check(folder, last) {
   const lines = readLines(folder);
   if (!lines.length) return unread(`${LOG} has no line`);
-  const found = lines.flatMap((text, i) => lineProblems(folder, text, i + 1, i ? hash(lines[i - 1]) : START).map((p) => `line ${i + 1} ${p}`));
+  const found = problemsIn(folder, lines);
+  if (last && hash(lines.at(-1)) !== last.toLowerCase()) found.push('the log does not end with the fingerprint you noted: the last line was changed, or lines were added or taken off');
   for (const f of found) console.log(f);
+  for (const f of notLogged(folder, lines)) console.log(`note: ${oneLine(f)} is in the folder and not in the log`);
   if (found.length) return 1;
+  if (!last) return unread(`the end of the log: give --last <the fingerprint you noted when the last file was added>. The ${lines.length} lines follow from each other, and the log now ends with ${hash(lines.at(-1))}`);
   console.log(`${lines.length} file${lines.length === 1 ? '' : 's'} as collected. Last fingerprint: ${hash(lines.at(-1))}`);
   console.log('This says that nothing changed since it was collected, not that it was collected well or that it proves anything.');
   return 0;
@@ -66,7 +79,7 @@ function add(folder, name, { collector, source }) {
   if (file.rel === LOG) return unread('the log does not list itself');
   const log = path.join(folder, LOG);
   const lines = fs.existsSync(log) ? readLines(folder) : [];
-  if (lines.length && check(folder) !== 0) return unread('nothing is added to a log that is broken');
+  if (problemsIn(folder, lines).length) return unread('nothing is added to a log that is broken');
   const row = { seq: lines.length + 1, time: new Date().toISOString(), collector, source, path: file.rel, sha256: hash(fs.readFileSync(file.real)), previous: lines.length ? hash(lines.at(-1)) : START };
   fs.appendFileSync(log, `${JSON.stringify(row)}\n`);
   console.log(`line ${row.seq}: ${oneLine(file.rel)}. Last fingerprint: ${hash(JSON.stringify(row))}`);
@@ -74,7 +87,7 @@ function add(folder, name, { collector, source }) {
 }
 
 function main([verb, folder, ...rest]) {
-  if (verb === 'check' && folder && !rest.length) return check(folder);
+  if (verb === 'check' && folder && (!rest.length || (rest.length === 2 && rest[0] === '--last' && /^[0-9a-f]{64}$/i.test(rest[1])))) return check(folder, rest[1]);
   const [file, a, collector, b, source] = rest;
   if (verb !== 'add' || !file || a !== '--collector' || !collector?.trim() || b !== '--source' || !source?.trim() || rest.length !== 5) { console.error(USAGE); return 2; }
   return add(folder, file, { collector, source });

@@ -58,7 +58,9 @@ function compare(file, root, { folder = null } = {}) {
   let read;
   try { read = readIndex(file); } catch (e) { return unread(`${path.basename(file)} ${e.code ? `cannot be read (${why(e)})` : e.message}`); }
   if (read.problems.length) { for (const p of read.problems) say(p); return 1; }
-  const { findings, unmeasured } = indexFindings(read.doc, root);
+  const { findings, unmeasured: unsure, bare } = indexFindings(read.doc, root);
+  // A pack is made with a fingerprint for each file: one that has none was taken out, and nothing can be said about the file.
+  const unmeasured = folder ? [...unsure, ...bare.map((f) => `${f}: the index has no fingerprint of it, so it was not compared`)] : unsure;
   const all = folder ? [...findings, ...strangers(folder, read.doc).map((f) => `${f} is not in the index`)] : findings;
   for (const f of all) say(f);
   for (const u of unmeasured) unread(u);
@@ -67,7 +69,7 @@ function compare(file, root, { folder = null } = {}) {
   const { rows, rollup } = read.doc;
   const count = (state) => rows.filter((r) => r.state === state).length;
   if (!rows.length) say('The index has no row, so there was no file to compare.');
-  else say(`${rollup}: ${count('present')} present, ${count('attested')} attested, ${rows.length - count('present') - count('attested')} other. No file differs from the index.`);
+  else say(`${rollup}: ${count('present')} present, ${count('attested')} attested, ${rows.length - count('present') - count('attested')} other. ${bare.length ? `${bare.length} without a fingerprint: they are there, and whether they changed is not known.` : 'No file differs from the index.'}`);
   if (folder) say(`fingerprint of index.json: ${fingerprint(root, 'index.json').sha256}`);
   console.log(read.doc.statement);
   return 0;

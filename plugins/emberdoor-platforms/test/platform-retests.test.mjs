@@ -91,7 +91,16 @@ test('the plan has one task per customisation, and is not written while one has 
 
 test('no register of this plugin takes a fact of the vendor without the page and the day it was read', () => {
   assert.deepEqual(broken('platform-profile', {}), []);
-  assert.deepEqual(broken('platform-profile', { factSource: undefined }), ['vendor-fact-without-source']);
+  assert.deepEqual(broken('platform-profile', { factSource: undefined }), [], 'a profile written for 0.3.9 is still accepted, with advice');
   assert.equal(broken('platform-profile', { factSource: { title: 'Editions', url: 'https://example.com/e' } }).length, 1, 'a page with no day');
   assert.deepEqual(broken(id, { vendorSource: undefined }), ['missing-field']);
+});
+
+test('a profile written for 0.3.9, with no page of its own, passes and is told the line to add', () => {
+  const old = { id: 'crm-test', family: 'salesforce', vendor: 'Salesforce', product: 'Sales Cloud', edition: 'as shown in your tenant', environment: 'uat', purpose: 'test', tenantOwner: 'Example Company', tenantIsMine: true, exportTool: 'the export command your team uses' };
+  const r = checkRows(d('platform-profile'), [old], { on: ON, files: false });
+  assert.equal(r.code, 0, JSON.stringify(r));
+  assert.deepEqual(r.advice.map((a) => a.rule), ['vendor-fact-without-source']);
+  assert.match(r.advice[0].why, /"factSource": \{ "title"/);
+  assert.equal(checkRows(d('platform-profile'), [{ ...old, factSource: { title: 'Page', url: 'https://example.com/e', checkedOn: '2026-12-24' } }], { on: '2026-12-31', files: false }).advice, undefined);
 });
