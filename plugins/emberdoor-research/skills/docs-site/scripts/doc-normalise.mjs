@@ -117,15 +117,22 @@ function convert(doc, source, style, moves, converters) {
 /** A message of the consistency check, comparable across the rename of a document. */
 const key = (file, message) => `${file} ${message.replace(/\.rst\b/g, '.md')}`;
 
+/** The text of bytes that are UTF-8, or null: what cannot be written back as it was is never rewritten. */
+function utf8(bytes) {
+  if (bytes.includes(0)) return null; // UTF-16 and binary
+  try { return new TextDecoder('utf-8', { fatal: true, ignoreBOM: true }).decode(bytes); } catch { return null; }
+}
+
 /** Everything a run would do. Reads only. */
 export function plan(root, { converters = CONVERTERS } = {}) {
   const inventory = readJson(path.join(stateBase(root), 'inventory', 'inventory.json'), 'there is no inventory; run `emberdoor inventory build`');
   if (!Array.isArray(inventory.entries)) throw new CouldNotMeasure('the inventory has no entries');
   const settings = settingsOf(root);
   const { documents, scopes, conflicts } = detect(root, inventory, settings);
-  const sources = new Map(documents.map((d) => [d.path, readText(root, d.path)]).filter(([, b]) => b));
+  const bytesOf = new Map(documents.map((d) => [d.path, readText(root, d.path)]).filter(([, b]) => b));
+  const sources = new Map([...bytesOf].map(([file, b]) => [file, utf8(b)]).filter(([, t]) => t !== null));
   const markdown = documents.filter((d) => d.format === 'markdown' && sources.has(d.path));
-  const styles = markdown.map((d) => headingStyle(sources.get(d.path).toString('utf8'))).filter(Boolean);
+  const styles = markdown.map((d) => headingStyle(sources.get(d.path))).filter(Boolean);
   const style = settings.headings ?? (styles.filter((s) => s === 'setext').length * 2 > styles.length ? 'setext' : 'atx');
   const styleStep = settings.headings ? 'setting' : styles.length ? 'majority' : 'default';
 
@@ -135,6 +142,7 @@ export function plan(root, { converters = CONVERTERS } = {}) {
     const target = scopes.get(d.scope).format;
     if (d.protected) leave(d, d.protected);
     else if (!target) leave(d, 'the declarations of its scope disagree');
+    else if (bytesOf.has(d.path) && !sources.has(d.path)) leave(d, 'it is not UTF-8 text, so it is never rewritten; save it as UTF-8 first', true);
     else if (d.ambiguous) leave(d, `ambiguous: ${d.evidence.join(', ')}`, true);
     else if (target !== 'markdown') { if (d.format !== target) leave(d, `the target of its scope is ${target}, not Markdown`); }
     else if (d.format !== 'markdown' && !converters[d.format]) leave(d, `no converter for ${d.format}`, true);
@@ -150,7 +158,7 @@ export function plan(root, { converters = CONVERTERS } = {}) {
     else moves.set(d.path, renamed(d));
   }
 
-  const texts = new Map(markdown.map((d) => [d.path, sources.get(d.path).toString('utf8')]));
+  const texts = new Map(markdown.map((d) => [d.path, sources.get(d.path)]));
   const paths = inventory.entries.map((e) => e.path);
   let changes;
   let lost;
@@ -160,7 +168,7 @@ export function plan(root, { converters = CONVERTERS } = {}) {
     lost = [];
     let again = false;
     for (const d of candidates.filter((c) => !left.has(c.path))) {
-      const source = sources.get(d.path).toString('utf8');
+      const source = sources.get(d.path);
       const result = convert(d, source, style, moves, converters);
       if (result.lost) lost.push(result.lost);
       else if (result.left) { leave(d, result.left, true); again = moves.delete(d.path) || again; }
@@ -187,7 +195,7 @@ export function plan(root, { converters = CONVERTERS } = {}) {
     }
   }
   if (!documents.length) throw new CouldNotMeasure('the inventory lists no document, so nothing was measured');
-  for (const c of changes) Object.assign(c, { before: sha(c.source), after: sha(c.text), committed: isCommitted(c.entry, sources.get(c.from)) });
+  for (const c of changes) Object.assign(c, { before: sha(c.source), after: sha(c.text), committed: isCommitted(c.entry, bytesOf.get(c.from)) });
   return { documents, conflicts, changes, lost, left: [...left.values()], scopes: Object.fromEntries(scopes), headings: { style, step: styleStep } };
 }
 
