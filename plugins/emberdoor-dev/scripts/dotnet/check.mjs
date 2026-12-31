@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 /**
- * The checks of the dotnet pack. Node standard library only, no network, and no program is started.
+ * The checks of the dotnet pack that read files; build.mjs has the one that starts dotnet. Node standard library only,
+ * no network.
  *
  *   node check.mjs nullable | audit-settings | audit-report      in the directory of the solution
  *

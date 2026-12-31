@@ -1,0 +1,353 @@
+{
+  "note": "Recorded by running the pack on these files with the real tool, in a container with no network. {project} stands for the folder of the project, {temp} for the temporary folder of the run. In the command line of the compiler only the first /reference and the first /analyzer were kept.",
+  "recordedOn": "2026-12-31",
+  "tools": [
+    {
+      "name": "dotnet",
+      "version": "10.0.405",
+      "image": "mcr.microsoft.com/dotnet/sdk@sha256:044eb0d119adb0b9f8a2a9ad039742d61aa70ff17a8e9d67648464250da0193e"
+    }
+  ],
+  "cases": {
+    "clean": {
+      "files": {
+        "Shop.csproj": "<Project Sdk=\"Microsoft.NET.Sdk\">\n  <PropertyGroup>\n    <TargetFramework>net10.0</TargetFramework>\n    <Nullable>enable</Nullable>\n  </PropertyGroup>\n</Project>\n",
+        "src/Price.cs": "namespace Shop;\n\npublic static class Price\n{\n    public static int Larger(int one, int two) => one > two ? one : two;\n}\n"
+      },
+      "runs": [
+        {
+          "tool": "dotnet",
+          "args": [
+            "build",
+            "--artifacts-path",
+            "{temp}/emberdoor-build-output",
+            "--source",
+            "{temp}/no-packages",
+            "--no-incremental",
+            "-v:normal",
+            "-tl:off",
+            "-nodeReuse:false",
+            "-noAutoResponse",
+            "-p:RestoreAdditionalProjectSources=",
+            "-p:NuGetAudit=false",
+            "-p:UseSharedCompilation=false",
+            "-p:TreatWarningsAsErrors=false",
+            "-p:WarningsAsErrors=",
+            "-p:EmitCompilerGeneratedFiles=false",
+            "-p:GeneratePackageOnBuild=false",
+            "-p:ErrorLog=",
+            "-p:RestorePackagesWithLockFile=false"
+          ],
+          "code": 0,
+          "stdout": "Build started 12/31/2026 22:49:28.\n     1>Project \"{project}/Shop.csproj\" on node 1 (Restore target(s)).\n     1>_GetAllRestoreProjectPathItems:\n         Determining projects to restore...\n     1>Project \"{project}/Shop.csproj\" (1) is building \"{project}/Shop.csproj\" (1:6) on node 1 (_GenerateProjectRestoreGraph target(s)).\n     1>AddPrunePackageReferences:\n         Loading prune package data from PrunePackageData folder\n         Failed to load prune package data from PrunePackageData folder, loading from targeting packs instead\n         Looking for targeting packs in /usr/share/dotnet/packs/Microsoft.NETCore.App.Ref\n         Pack directories found: /usr/share/dotnet/packs/Microsoft.NETCore.App.Ref/10.0.16\n         Found package overrides file /usr/share/dotnet/packs/Microsoft.NETCore.App.Ref/10.0.16/data/PackageOverrides.txt\n     1>Done Building Project \"{project}/Shop.csproj\" (_GenerateProjectRestoreGraph target(s)).\n     1>Restore:\n         X.509 certificate chain validation will use the fallback certificate bundle at '/usr/share/dotnet/sdk/10.0.405/trustedroots/codesignctl.pem'.\n         X.509 certificate chain validation will use the fallback certificate bundle at '/usr/share/dotnet/sdk/10.0.405/trustedroots/timestampctl.pem'.\n         Restoring packages for {project}/Shop.csproj...\n         Generating MSBuild file {temp}/emberdoor-build-output/obj/Shop/Shop.csproj.nuget.g.props.\n         Generating MSBuild file {temp}/emberdoor-build-output/obj/Shop/Shop.csproj.nuget.g.targets.\n         Writing assets file to disk. Path: {temp}/emberdoor-build-output/obj/Shop/project.assets.json\n         Restored {project}/Shop.csproj (in 66 ms).\n         \n         NuGet Config files used:\n             /root/.nuget/NuGet/NuGet.Config\n         \n         Feeds used:\n             {temp}/no-packages\n     1>Done Building Project \"{project}/Shop.csproj\" (Restore target(s)).\n   1:7>Project \"{project}/Shop.csproj\" on node 1 (Rebuild target(s)).\n     1>CoreClean:\n         Creating directory \"{temp}/emberdoor-build-output/obj/Shop/debug/\".\n       PrepareForBuild:\n         Creating directory \"{temp}/emberdoor-build-output/bin/Shop/debug/\".\n         Creating directory \"{temp}/emberdoor-build-output/obj/Shop/debug/refint/\".\n         Creating directory \"{temp}/emberdoor-build-output/obj/Shop/debug/ref\".\n       _GenerateSourceLinkFile:\n         Source Link is empty, file '{temp}/emberdoor-build-output/obj/Shop/debug/Shop.sourcelink.json' does not exist.\n       CoreCompile:\n         Setting DOTNET_ROOT to '/usr/share/dotnet'\n         /usr/share/dotnet/sdk/10.0.405/Roslyn/bincore/csc /noconfig /unsafe- /checked- /nowarn:1701,1702,1701,1702,8002 /fullpaths /nostdlib+ /errorreport:prompt /warn:10 /define:TRACE;DEBUG;NET;NET10_0;NETCOREAPP;NET5_0_OR_GREATER;NET6_0_OR_GREATER;NET7_0_OR_GREATER;NET8_0_OR_GREATER;NET9_0_OR_GREATER;NET10_0_OR_GREATER;NETCOREAPP1_0_OR_GREATER;NETCOREAPP1_1_OR_GREATER;NETCOREAPP2_0_OR_GREATER;NETCOREAPP2_1_OR_GREATER;NETCOREAPP2_2_OR_GREATER;NETCOREAPP3_0_OR_GREATER;NETCOREAPP3_1_OR_GREATER /preferreduilang:en /highentropyva+ /nullable:enable /reference:/usr/share/dotnet/packs/Microsoft.NETCore.App.Ref/10.0.16/ref/net10.0/Microsoft.CSharp.dll /features:\"InterceptorsNamespaces=;Microsoft.Extensions.Validation.Generated\" /debug+ /debug:portable /filealign:512 /optimize- /out:{temp}/emberdoor-build-output/obj/Shop/debug/Shop.dll /refout:{temp}/emberdoor-build-output/obj/Shop/debug/refint/Shop.dll /target:library /warnaserror- /utf8output /deterministic+ /langversion:14.0 /embed:\"{temp}/emberdoor-build-output/obj/Shop/debug/.NETCoreApp,Version=v10.0.AssemblyAttributes.cs\" /embed:{temp}/emberdoor-build-output/obj/Shop/debug/Shop.AssemblyInfo.cs /analyzerconfig:{temp}/emberdoor-build-output/obj/Shop/debug/Shop.GeneratedMSBuildEditorConfig.editorconfig /analyzerconfig:/usr/share/dotnet/sdk/10.0.405/Sdks/Microsoft.NET.Sdk/analyzers/build/config/analysislevel_10_default.globalconfig /analyzer:/usr/share/dotnet/sdk/10.0.405/Sdks/Microsoft.NET.Sdk/targets/../analyzers/Microsoft.CodeAnalysis.CSharp.NetAnalyzers.dll src/Price.cs \"{temp}/emberdoor-build-output/obj/Shop/debug/.NETCoreApp,Version=v10.0.AssemblyAttributes.cs\" {temp}/emberdoor-build-output/obj/Shop/debug/Shop.AssemblyInfo.cs\n         Compilation request Shop (net10.0), PathToTool=/usr/share/dotnet/sdk/10.0.405/Roslyn/bincore/csc\n         CompilerServer: tool - using command line tool by design '/usr/share/dotnet/sdk/10.0.405/Roslyn/bincore/csc' - Shop (net10.0)\n       CopyFilesToOutputDirectory:\n         Copying file from \"{temp}/emberdoor-build-output/obj/Shop/debug/Shop.dll\" to \"{temp}/emberdoor-build-output/bin/Shop/debug/Shop.dll\".\n         Copying reference assembly from \"{temp}/emberdoor-build-output/obj/Shop/debug/refint/Shop.dll\" to \"{temp}/emberdoor-build-output/obj/Shop/debug/ref/Shop.dll\".\n         Shop -> {temp}/emberdoor-build-output/bin/Shop/debug/Shop.dll\n         Copying file from \"{temp}/emberdoor-build-output/obj/Shop/debug/Shop.pdb\" to \"{temp}/emberdoor-build-output/bin/Shop/debug/Shop.pdb\".\n     1>Done Building Project \"{project}/Shop.csproj\" (Rebuild target(s)).\n\nBuild succeeded.\n    0 Warning(s)\n    0 Error(s)\n\nTime Elapsed 00:00:02.75\n",
+          "stderr": ""
+        }
+      ],
+      "exit": 2
+    },
+    "faulty": {
+      "files": {
+        "Shop.csproj": "<Project Sdk=\"Microsoft.NET.Sdk\">\n  <PropertyGroup>\n    <TargetFramework>net10.0</TargetFramework>\n    <Nullable>enable</Nullable>\n    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>\n    <RestorePackagesWithLockFile>true</RestorePackagesWithLockFile>\n    <DocumentationFile>doc.xml</DocumentationFile>\n  </PropertyGroup>\n</Project>\n",
+        "src/Price.cs": "namespace Shop;\n\npublic static class Price\n{\n    public static int Larger(int one, int two) => one > two ? one : two;\n}\n",
+        "src/Order.cs": "namespace Shop;\n\npublic class Order\n{\n    public int Size(string? name)\n    {\n        int unused = 1;\n        return name.Length;\n    }\n}\n"
+      },
+      "runs": [
+        {
+          "tool": "dotnet",
+          "args": [
+            "build",
+            "--artifacts-path",
+            "{temp}/emberdoor-build-output",
+            "--source",
+            "{temp}/no-packages",
+            "--no-incremental",
+            "-v:normal",
+            "-tl:off",
+            "-nodeReuse:false",
+            "-noAutoResponse",
+            "-p:RestoreAdditionalProjectSources=",
+            "-p:NuGetAudit=false",
+            "-p:UseSharedCompilation=false",
+            "-p:TreatWarningsAsErrors=false",
+            "-p:WarningsAsErrors=",
+            "-p:EmitCompilerGeneratedFiles=false",
+            "-p:GeneratePackageOnBuild=false",
+            "-p:ErrorLog=",
+            "-p:RestorePackagesWithLockFile=false",
+            "-p:DocumentationFile="
+          ],
+          "code": 0,
+          "stdout": "Build started 12/31/2026 22:49:32.\n     1>Project \"{project}/Shop.csproj\" on node 1 (Restore target(s)).\n     1>_GetAllRestoreProjectPathItems:\n         Determining projects to restore...\n     1>Project \"{project}/Shop.csproj\" (1) is building \"{project}/Shop.csproj\" (1:6) on node 1 (_GenerateProjectRestoreGraph target(s)).\n     1>AddPrunePackageReferences:\n         Loading prune package data from PrunePackageData folder\n         Failed to load prune package data from PrunePackageData folder, loading from targeting packs instead\n         Looking for targeting packs in /usr/share/dotnet/packs/Microsoft.NETCore.App.Ref\n         Pack directories found: /usr/share/dotnet/packs/Microsoft.NETCore.App.Ref/10.0.16\n         Found package overrides file /usr/share/dotnet/packs/Microsoft.NETCore.App.Ref/10.0.16/data/PackageOverrides.txt\n     1>Done Building Project \"{project}/Shop.csproj\" (_GenerateProjectRestoreGraph target(s)).\n     1>Restore:\n         X.509 certificate chain validation will use the fallback certificate bundle at '/usr/share/dotnet/sdk/10.0.405/trustedroots/codesignctl.pem'.\n         X.509 certificate chain validation will use the fallback certificate bundle at '/usr/share/dotnet/sdk/10.0.405/trustedroots/timestampctl.pem'.\n         Restoring packages for {project}/Shop.csproj...\n         Generating MSBuild file {temp}/emberdoor-build-output/obj/Shop/Shop.csproj.nuget.g.props.\n         Generating MSBuild file {temp}/emberdoor-build-output/obj/Shop/Shop.csproj.nuget.g.targets.\n         Writing assets file to disk. Path: {temp}/emberdoor-build-output/obj/Shop/project.assets.json\n         Restored {project}/Shop.csproj (in 62 ms).\n         \n         NuGet Config files used:\n             /root/.nuget/NuGet/NuGet.Config\n         \n         Feeds used:\n             {temp}/no-packages\n     1>Done Building Project \"{project}/Shop.csproj\" (Restore target(s)).\n   1:7>Project \"{project}/Shop.csproj\" on node 1 (Rebuild target(s)).\n     1>CoreClean:\n         Creating directory \"{temp}/emberdoor-build-output/obj/Shop/debug/\".\n       PrepareForBuild:\n         Creating directory \"{temp}/emberdoor-build-output/bin/Shop/debug/\".\n         Creating directory \"{temp}/emberdoor-build-output/obj/Shop/debug/refint/\".\n         Creating directory \"{temp}/emberdoor-build-output/obj/Shop/debug/ref\".\n       _GenerateSourceLinkFile:\n         Source Link is empty, file '{temp}/emberdoor-build-output/obj/Shop/debug/Shop.sourcelink.json' does not exist.\n       CoreCompile:\n         Setting DOTNET_ROOT to '/usr/share/dotnet'\n         /usr/share/dotnet/sdk/10.0.405/Roslyn/bincore/csc /noconfig /unsafe- /checked- /nowarn:1701,1702,1701,1702,8002 /fullpaths /nostdlib+ /errorreport:prompt /warn:10 /define:TRACE;DEBUG;NET;NET10_0;NETCOREAPP;NET5_0_OR_GREATER;NET6_0_OR_GREATER;NET7_0_OR_GREATER;NET8_0_OR_GREATER;NET9_0_OR_GREATER;NET10_0_OR_GREATER;NETCOREAPP1_0_OR_GREATER;NETCOREAPP1_1_OR_GREATER;NETCOREAPP2_0_OR_GREATER;NETCOREAPP2_1_OR_GREATER;NETCOREAPP2_2_OR_GREATER;NETCOREAPP3_0_OR_GREATER;NETCOREAPP3_1_OR_GREATER /preferreduilang:en /highentropyva+ /nullable:enable /reference:/usr/share/dotnet/packs/Microsoft.NETCore.App.Ref/10.0.16/ref/net10.0/Microsoft.CSharp.dll /features:\"InterceptorsNamespaces=;Microsoft.Extensions.Validation.Generated\" /debug+ /debug:portable /filealign:512 /optimize- /out:{temp}/emberdoor-build-output/obj/Shop/debug/Shop.dll /refout:{temp}/emberdoor-build-output/obj/Shop/debug/refint/Shop.dll /target:library /warnaserror- /utf8output /deterministic+ /langversion:14.0 /embed:\"{temp}/emberdoor-build-output/obj/Shop/debug/.NETCoreApp,Version=v10.0.AssemblyAttributes.cs\" /embed:{temp}/emberdoor-build-output/obj/Shop/debug/Shop.AssemblyInfo.cs /analyzerconfig:{temp}/emberdoor-build-output/obj/Shop/debug/Shop.GeneratedMSBuildEditorConfig.editorconfig /analyzerconfig:/usr/share/dotnet/sdk/10.0.405/Sdks/Microsoft.NET.Sdk/analyzers/build/config/analysislevel_10_default.globalconfig /analyzer:/usr/share/dotnet/sdk/10.0.405/Sdks/Microsoft.NET.Sdk/targets/../analyzers/Microsoft.CodeAnalysis.CSharp.NetAnalyzers.dll src/Order.cs src/Price.cs \"{temp}/emberdoor-build-output/obj/Shop/debug/.NETCoreApp,Version=v10.0.AssemblyAttributes.cs\" {temp}/emberdoor-build-output/obj/Shop/debug/Shop.AssemblyInfo.cs\n         Compilation request Shop (net10.0), PathToTool=/usr/share/dotnet/sdk/10.0.405/Roslyn/bincore/csc\n         CompilerServer: tool - using command line tool by design '/usr/share/dotnet/sdk/10.0.405/Roslyn/bincore/csc' - Shop (net10.0)\n     1>{project}/src/Order.cs(8,16): warning CS8602: Dereference of a possibly null reference. [{project}/Shop.csproj]\n     1>{project}/src/Order.cs(7,13): warning CS0219: The variable 'unused' is assigned but its value is never used [{project}/Shop.csproj]\n       CopyFilesToOutputDirectory:\n         Copying file from \"{temp}/emberdoor-build-output/obj/Shop/debug/Shop.dll\" to \"{temp}/emberdoor-build-output/bin/Shop/debug/Shop.dll\".\n         Copying reference assembly from \"{temp}/emberdoor-build-output/obj/Shop/debug/refint/Shop.dll\" to \"{temp}/emberdoor-build-output/obj/Shop/debug/ref/Shop.dll\".\n         Shop -> {temp}/emberdoor-build-output/bin/Shop/debug/Shop.dll\n         Copying file from \"{temp}/emberdoor-build-output/obj/Shop/debug/Shop.pdb\" to \"{temp}/emberdoor-build-output/bin/Shop/debug/Shop.pdb\".\n     1>Done Building Project \"{project}/Shop.csproj\" (Rebuild target(s)).\n\nBuild succeeded.\n\n       \"{project}/Shop.csproj\" (Rebuild target) (1:7) ->\n       (CoreCompile target) -> \n         {project}/src/Order.cs(8,16): warning CS8602: Dereference of a possibly null reference. [{project}/Shop.csproj]\n         {project}/src/Order.cs(7,13): warning CS0219: The variable 'unused' is assigned but its value is never used [{project}/Shop.csproj]\n\n    2 Warning(s)\n    0 Error(s)\n\nTime Elapsed 00:00:02.54\n",
+          "stderr": ""
+        }
+      ],
+      "exit": 2
+    },
+    "broken": {
+      "files": {
+        "Shop.csproj": "<Project Sdk=\"Microsoft.NET.Sdk\">\n  <PropertyGroup>\n    <TargetFramework>net10.0</TargetFramework>\n    <Nullable>enable</Nullable>\n  </PropertyGroup>\n</Project>\n",
+        "src/Price.cs": "namespace Shop;\n\npublic static class Price\n{\n    public static int Larger(int one, int two) => one > two ? one : two;\n}\n",
+        "src/Open.cs": "namespace Shop;\n\npublic class Open {\n"
+      },
+      "runs": [
+        {
+          "tool": "dotnet",
+          "args": [
+            "build",
+            "--artifacts-path",
+            "{temp}/emberdoor-build-output",
+            "--source",
+            "{temp}/no-packages",
+            "--no-incremental",
+            "-v:normal",
+            "-tl:off",
+            "-nodeReuse:false",
+            "-noAutoResponse",
+            "-p:RestoreAdditionalProjectSources=",
+            "-p:NuGetAudit=false",
+            "-p:UseSharedCompilation=false",
+            "-p:TreatWarningsAsErrors=false",
+            "-p:WarningsAsErrors=",
+            "-p:EmitCompilerGeneratedFiles=false",
+            "-p:GeneratePackageOnBuild=false",
+            "-p:ErrorLog=",
+            "-p:RestorePackagesWithLockFile=false"
+          ],
+          "code": 1,
+          "stdout": "Build started 12/31/2026 22:49:36.\n     1>Project \"{project}/Shop.csproj\" on node 1 (Restore target(s)).\n     1>_GetAllRestoreProjectPathItems:\n         Determining projects to restore...\n     1>Project \"{project}/Shop.csproj\" (1) is building \"{project}/Shop.csproj\" (1:6) on node 1 (_GenerateProjectRestoreGraph target(s)).\n     1>AddPrunePackageReferences:\n         Loading prune package data from PrunePackageData folder\n         Failed to load prune package data from PrunePackageData folder, loading from targeting packs instead\n         Looking for targeting packs in /usr/share/dotnet/packs/Microsoft.NETCore.App.Ref\n         Pack directories found: /usr/share/dotnet/packs/Microsoft.NETCore.App.Ref/10.0.16\n         Found package overrides file /usr/share/dotnet/packs/Microsoft.NETCore.App.Ref/10.0.16/data/PackageOverrides.txt\n     1>Done Building Project \"{project}/Shop.csproj\" (_GenerateProjectRestoreGraph target(s)).\n     1>Restore:\n         X.509 certificate chain validation will use the fallback certificate bundle at '/usr/share/dotnet/sdk/10.0.405/trustedroots/codesignctl.pem'.\n         X.509 certificate chain validation will use the fallback certificate bundle at '/usr/share/dotnet/sdk/10.0.405/trustedroots/timestampctl.pem'.\n         Restoring packages for {project}/Shop.csproj...\n         Generating MSBuild file {temp}/emberdoor-build-output/obj/Shop/Shop.csproj.nuget.g.props.\n         Generating MSBuild file {temp}/emberdoor-build-output/obj/Shop/Shop.csproj.nuget.g.targets.\n         Writing assets file to disk. Path: {temp}/emberdoor-build-output/obj/Shop/project.assets.json\n         Restored {project}/Shop.csproj (in 61 ms).\n         \n         NuGet Config files used:\n             /root/.nuget/NuGet/NuGet.Config\n         \n         Feeds used:\n             {temp}/no-packages\n     1>Done Building Project \"{project}/Shop.csproj\" (Restore target(s)).\n   1:7>Project \"{project}/Shop.csproj\" on node 1 (Rebuild target(s)).\n     1>CoreClean:\n         Creating directory \"{temp}/emberdoor-build-output/obj/Shop/debug/\".\n       PrepareForBuild:\n         Creating directory \"{temp}/emberdoor-build-output/bin/Shop/debug/\".\n         Creating directory \"{temp}/emberdoor-build-output/obj/Shop/debug/refint/\".\n         Creating directory \"{temp}/emberdoor-build-output/obj/Shop/debug/ref\".\n       _GenerateSourceLinkFile:\n         Source Link is empty, file '{temp}/emberdoor-build-output/obj/Shop/debug/Shop.sourcelink.json' does not exist.\n       CoreCompile:\n         Setting DOTNET_ROOT to '/usr/share/dotnet'\n         /usr/share/dotnet/sdk/10.0.405/Roslyn/bincore/csc /noconfig /unsafe- /checked- /nowarn:1701,1702,1701,1702,8002 /fullpaths /nostdlib+ /errorreport:prompt /warn:10 /define:TRACE;DEBUG;NET;NET10_0;NETCOREAPP;NET5_0_OR_GREATER;NET6_0_OR_GREATER;NET7_0_OR_GREATER;NET8_0_OR_GREATER;NET9_0_OR_GREATER;NET10_0_OR_GREATER;NETCOREAPP1_0_OR_GREATER;NETCOREAPP1_1_OR_GREATER;NETCOREAPP2_0_OR_GREATER;NETCOREAPP2_1_OR_GREATER;NETCOREAPP2_2_OR_GREATER;NETCOREAPP3_0_OR_GREATER;NETCOREAPP3_1_OR_GREATER /preferreduilang:en /highentropyva+ /nullable:enable /reference:/usr/share/dotnet/packs/Microsoft.NETCore.App.Ref/10.0.16/ref/net10.0/Microsoft.CSharp.dll /features:\"InterceptorsNamespaces=;Microsoft.Extensions.Validation.Generated\" /debug+ /debug:portable /filealign:512 /optimize- /out:{temp}/emberdoor-build-output/obj/Shop/debug/Shop.dll /refout:{temp}/emberdoor-build-output/obj/Shop/debug/refint/Shop.dll /target:library /warnaserror- /utf8output /deterministic+ /langversion:14.0 /embed:\"{temp}/emberdoor-build-output/obj/Shop/debug/.NETCoreApp,Version=v10.0.AssemblyAttributes.cs\" /embed:{temp}/emberdoor-build-output/obj/Shop/debug/Shop.AssemblyInfo.cs /analyzerconfig:{temp}/emberdoor-build-output/obj/Shop/debug/Shop.GeneratedMSBuildEditorConfig.editorconfig /analyzerconfig:/usr/share/dotnet/sdk/10.0.405/Sdks/Microsoft.NET.Sdk/analyzers/build/config/analysislevel_10_default.globalconfig /analyzer:/usr/share/dotnet/sdk/10.0.405/Sdks/Microsoft.NET.Sdk/targets/../analyzers/Microsoft.CodeAnalysis.CSharp.NetAnalyzers.dll src/Open.cs src/Price.cs \"{temp}/emberdoor-build-output/obj/Shop/debug/.NETCoreApp,Version=v10.0.AssemblyAttributes.cs\" {temp}/emberdoor-build-output/obj/Shop/debug/Shop.AssemblyInfo.cs\n         Compilation request Shop (net10.0), PathToTool=/usr/share/dotnet/sdk/10.0.405/Roslyn/bincore/csc\n         CompilerServer: tool - using command line tool by design '/usr/share/dotnet/sdk/10.0.405/Roslyn/bincore/csc' - Shop (net10.0)\n     1>{project}/src/Open.cs(3,20): error CS1513: } expected [{project}/Shop.csproj]\n     1>Done Building Project \"{project}/Shop.csproj\" (Rebuild target(s)) -- FAILED.\n\nBuild FAILED.\n\n       \"{project}/Shop.csproj\" (Rebuild target) (1:7) ->\n       (CoreCompile target) -> \n         {project}/src/Open.cs(3,20): error CS1513: } expected [{project}/Shop.csproj]\n\n    0 Warning(s)\n    1 Error(s)\n\nTime Elapsed 00:00:01.67\n",
+          "stderr": ""
+        }
+      ],
+      "exit": 2
+    },
+    "no-file": {
+      "files": {
+        "Shop.csproj": "<Project Sdk=\"Microsoft.NET.Sdk\">\n  <PropertyGroup>\n    <TargetFramework>net10.0</TargetFramework>\n    <Nullable>enable</Nullable>\n    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>\n  </PropertyGroup>\n</Project>\n",
+        "src/Order.cs": "namespace Shop;\n\npublic class Order\n{\n    public int Size(string? name)\n    {\n        int unused = 1;\n        return name.Length;\n    }\n}\n"
+      },
+      "runs": [
+        {
+          "tool": "dotnet",
+          "args": [
+            "build",
+            "--artifacts-path",
+            "{temp}/emberdoor-build-output",
+            "--source",
+            "{temp}/no-packages",
+            "--no-incremental",
+            "-v:normal",
+            "-tl:off",
+            "-nodeReuse:false",
+            "-noAutoResponse",
+            "-p:RestoreAdditionalProjectSources=",
+            "-p:NuGetAudit=false",
+            "-p:UseSharedCompilation=false",
+            "-p:TreatWarningsAsErrors=false",
+            "-p:WarningsAsErrors=",
+            "-p:EmitCompilerGeneratedFiles=false",
+            "-p:GeneratePackageOnBuild=false",
+            "-p:ErrorLog=",
+            "-p:RestorePackagesWithLockFile=false"
+          ],
+          "code": 0,
+          "stdout": "Build started 12/31/2026 22:49:39.\n     1>Project \"{project}/Shop.csproj\" on node 1 (Restore target(s)).\n     1>_GetAllRestoreProjectPathItems:\n         Determining projects to restore...\n     1>Project \"{project}/Shop.csproj\" (1) is building \"{project}/Shop.csproj\" (1:6) on node 1 (_GenerateProjectRestoreGraph target(s)).\n     1>AddPrunePackageReferences:\n         Loading prune package data from PrunePackageData folder\n         Failed to load prune package data from PrunePackageData folder, loading from targeting packs instead\n         Looking for targeting packs in /usr/share/dotnet/packs/Microsoft.NETCore.App.Ref\n         Pack directories found: /usr/share/dotnet/packs/Microsoft.NETCore.App.Ref/10.0.16\n         Found package overrides file /usr/share/dotnet/packs/Microsoft.NETCore.App.Ref/10.0.16/data/PackageOverrides.txt\n     1>Done Building Project \"{project}/Shop.csproj\" (_GenerateProjectRestoreGraph target(s)).\n     1>Restore:\n         X.509 certificate chain validation will use the fallback certificate bundle at '/usr/share/dotnet/sdk/10.0.405/trustedroots/codesignctl.pem'.\n         X.509 certificate chain validation will use the fallback certificate bundle at '/usr/share/dotnet/sdk/10.0.405/trustedroots/timestampctl.pem'.\n         Restoring packages for {project}/Shop.csproj...\n         Generating MSBuild file {temp}/emberdoor-build-output/obj/Shop/Shop.csproj.nuget.g.props.\n         Generating MSBuild file {temp}/emberdoor-build-output/obj/Shop/Shop.csproj.nuget.g.targets.\n         Writing assets file to disk. Path: {temp}/emberdoor-build-output/obj/Shop/project.assets.json\n         Restored {project}/Shop.csproj (in 60 ms).\n         \n         NuGet Config files used:\n             /root/.nuget/NuGet/NuGet.Config\n         \n         Feeds used:\n             {temp}/no-packages\n     1>Done Building Project \"{project}/Shop.csproj\" (Restore target(s)).\n   1:7>Project \"{project}/Shop.csproj\" on node 1 (Rebuild target(s)).\n     1>CoreClean:\n         Creating directory \"{temp}/emberdoor-build-output/obj/Shop/debug/\".\n       PrepareForBuild:\n         Creating directory \"{temp}/emberdoor-build-output/bin/Shop/debug/\".\n         Creating directory \"{temp}/emberdoor-build-output/obj/Shop/debug/refint/\".\n         Creating directory \"{temp}/emberdoor-build-output/obj/Shop/debug/ref\".\n       _GenerateSourceLinkFile:\n         Source Link is empty, file '{temp}/emberdoor-build-output/obj/Shop/debug/Shop.sourcelink.json' does not exist.\n       CoreCompile:\n         Setting DOTNET_ROOT to '/usr/share/dotnet'\n         /usr/share/dotnet/sdk/10.0.405/Roslyn/bincore/csc /noconfig /unsafe- /checked- /nowarn:1701,1702,1701,1702,8002 /fullpaths /nostdlib+ /errorreport:prompt /warn:10 /define:TRACE;DEBUG;NET;NET10_0;NETCOREAPP;NET5_0_OR_GREATER;NET6_0_OR_GREATER;NET7_0_OR_GREATER;NET8_0_OR_GREATER;NET9_0_OR_GREATER;NET10_0_OR_GREATER;NETCOREAPP1_0_OR_GREATER;NETCOREAPP1_1_OR_GREATER;NETCOREAPP2_0_OR_GREATER;NETCOREAPP2_1_OR_GREATER;NETCOREAPP2_2_OR_GREATER;NETCOREAPP3_0_OR_GREATER;NETCOREAPP3_1_OR_GREATER /preferreduilang:en /highentropyva+ /nullable:enable /reference:/usr/share/dotnet/packs/Microsoft.NETCore.App.Ref/10.0.16/ref/net10.0/Microsoft.CSharp.dll /features:\"InterceptorsNamespaces=;Microsoft.Extensions.Validation.Generated\" /debug+ /debug:portable /filealign:512 /optimize- /out:{temp}/emberdoor-build-output/obj/Shop/debug/Shop.dll /refout:{temp}/emberdoor-build-output/obj/Shop/debug/refint/Shop.dll /target:library /warnaserror- /utf8output /deterministic+ /langversion:14.0 /embed:{temp}/emberdoor-build-output/obj/Shop/debug/Shop.AssemblyInfo.cs /analyzerconfig:{temp}/emberdoor-build-output/obj/Shop/debug/Shop.GeneratedMSBuildEditorConfig.editorconfig /analyzerconfig:/usr/share/dotnet/sdk/10.0.405/Sdks/Microsoft.NET.Sdk/analyzers/build/config/analysislevel_10_default.globalconfig /analyzer:/usr/share/dotnet/sdk/10.0.405/Sdks/Microsoft.NET.Sdk/targets/../analyzers/Microsoft.CodeAnalysis.CSharp.NetAnalyzers.dll {temp}/emberdoor-build-output/obj/Shop/debug/Shop.AssemblyInfo.cs\n         Compilation request Shop (net10.0), PathToTool=/usr/share/dotnet/sdk/10.0.405/Roslyn/bincore/csc\n         CompilerServer: tool - using command line tool by design '/usr/share/dotnet/sdk/10.0.405/Roslyn/bincore/csc' - Shop (net10.0)\n       CopyFilesToOutputDirectory:\n         Copying file from \"{temp}/emberdoor-build-output/obj/Shop/debug/Shop.dll\" to \"{temp}/emberdoor-build-output/bin/Shop/debug/Shop.dll\".\n         Copying reference assembly from \"{temp}/emberdoor-build-output/obj/Shop/debug/refint/Shop.dll\" to \"{temp}/emberdoor-build-output/obj/Shop/debug/ref/Shop.dll\".\n         Shop -> {temp}/emberdoor-build-output/bin/Shop/debug/Shop.dll\n         Copying file from \"{temp}/emberdoor-build-output/obj/Shop/debug/Shop.pdb\" to \"{temp}/emberdoor-build-output/bin/Shop/debug/Shop.pdb\".\n     1>Done Building Project \"{project}/Shop.csproj\" (Rebuild target(s)).\n\nBuild succeeded.\n    0 Warning(s)\n    0 Error(s)\n\nTime Elapsed 00:00:02.29\n",
+          "stderr": ""
+        }
+      ],
+      "exit": 2
+    },
+    "silent": {
+      "files": {
+        "Shop.csproj": "<Project Sdk=\"Microsoft.NET.Sdk\">\n  <PropertyGroup>\n    <TargetFramework>net10.0</TargetFramework>\n    <Nullable>enable</Nullable>\n    <WarningLevel>0</WarningLevel>\n  </PropertyGroup>\n</Project>\n",
+        "src/Order.cs": "namespace Shop;\n\npublic class Order\n{\n    public int Size(string? name)\n    {\n        int unused = 1;\n        return name.Length;\n    }\n}\n"
+      },
+      "runs": [
+        {
+          "tool": "dotnet",
+          "args": [
+            "build",
+            "--artifacts-path",
+            "{temp}/emberdoor-build-output",
+            "--source",
+            "{temp}/no-packages",
+            "--no-incremental",
+            "-v:normal",
+            "-tl:off",
+            "-nodeReuse:false",
+            "-noAutoResponse",
+            "-p:RestoreAdditionalProjectSources=",
+            "-p:NuGetAudit=false",
+            "-p:UseSharedCompilation=false",
+            "-p:TreatWarningsAsErrors=false",
+            "-p:WarningsAsErrors=",
+            "-p:EmitCompilerGeneratedFiles=false",
+            "-p:GeneratePackageOnBuild=false",
+            "-p:ErrorLog=",
+            "-p:RestorePackagesWithLockFile=false"
+          ],
+          "code": 0,
+          "stdout": "Build started 12/31/2026 22:49:43.\n     1>Project \"{project}/Shop.csproj\" on node 1 (Restore target(s)).\n     1>_GetAllRestoreProjectPathItems:\n         Determining projects to restore...\n     1>Project \"{project}/Shop.csproj\" (1) is building \"{project}/Shop.csproj\" (1:6) on node 1 (_GenerateProjectRestoreGraph target(s)).\n     1>AddPrunePackageReferences:\n         Loading prune package data from PrunePackageData folder\n         Failed to load prune package data from PrunePackageData folder, loading from targeting packs instead\n         Looking for targeting packs in /usr/share/dotnet/packs/Microsoft.NETCore.App.Ref\n         Pack directories found: /usr/share/dotnet/packs/Microsoft.NETCore.App.Ref/10.0.16\n         Found package overrides file /usr/share/dotnet/packs/Microsoft.NETCore.App.Ref/10.0.16/data/PackageOverrides.txt\n     1>Done Building Project \"{project}/Shop.csproj\" (_GenerateProjectRestoreGraph target(s)).\n     1>Restore:\n         X.509 certificate chain validation will use the fallback certificate bundle at '/usr/share/dotnet/sdk/10.0.405/trustedroots/codesignctl.pem'.\n         X.509 certificate chain validation will use the fallback certificate bundle at '/usr/share/dotnet/sdk/10.0.405/trustedroots/timestampctl.pem'.\n         Restoring packages for {project}/Shop.csproj...\n         Generating MSBuild file {temp}/emberdoor-build-output/obj/Shop/Shop.csproj.nuget.g.props.\n         Generating MSBuild file {temp}/emberdoor-build-output/obj/Shop/Shop.csproj.nuget.g.targets.\n         Writing assets file to disk. Path: {temp}/emberdoor-build-output/obj/Shop/project.assets.json\n         Restored {project}/Shop.csproj (in 65 ms).\n         \n         NuGet Config files used:\n             /root/.nuget/NuGet/NuGet.Config\n         \n         Feeds used:\n             {temp}/no-packages\n     1>Done Building Project \"{project}/Shop.csproj\" (Restore target(s)).\n   1:7>Project \"{project}/Shop.csproj\" on node 1 (Rebuild target(s)).\n     1>CoreClean:\n         Creating directory \"{temp}/emberdoor-build-output/obj/Shop/debug/\".\n       PrepareForBuild:\n         Creating directory \"{temp}/emberdoor-build-output/bin/Shop/debug/\".\n         Creating directory \"{temp}/emberdoor-build-output/obj/Shop/debug/refint/\".\n         Creating directory \"{temp}/emberdoor-build-output/obj/Shop/debug/ref\".\n       _GenerateSourceLinkFile:\n         Source Link is empty, file '{temp}/emberdoor-build-output/obj/Shop/debug/Shop.sourcelink.json' does not exist.\n       CoreCompile:\n         Setting DOTNET_ROOT to '/usr/share/dotnet'\n         /usr/share/dotnet/sdk/10.0.405/Roslyn/bincore/csc /noconfig /unsafe- /checked- /nowarn:1701,1702,1701,1702,8002 /fullpaths /nostdlib+ /errorreport:prompt /warn:0 /define:TRACE;DEBUG;NET;NET10_0;NETCOREAPP;NET5_0_OR_GREATER;NET6_0_OR_GREATER;NET7_0_OR_GREATER;NET8_0_OR_GREATER;NET9_0_OR_GREATER;NET10_0_OR_GREATER;NETCOREAPP1_0_OR_GREATER;NETCOREAPP1_1_OR_GREATER;NETCOREAPP2_0_OR_GREATER;NETCOREAPP2_1_OR_GREATER;NETCOREAPP2_2_OR_GREATER;NETCOREAPP3_0_OR_GREATER;NETCOREAPP3_1_OR_GREATER /preferreduilang:en /highentropyva+ /nullable:enable /reference:/usr/share/dotnet/packs/Microsoft.NETCore.App.Ref/10.0.16/ref/net10.0/Microsoft.CSharp.dll /features:\"InterceptorsNamespaces=;Microsoft.Extensions.Validation.Generated\" /debug+ /debug:portable /filealign:512 /optimize- /out:{temp}/emberdoor-build-output/obj/Shop/debug/Shop.dll /refout:{temp}/emberdoor-build-output/obj/Shop/debug/refint/Shop.dll /target:library /warnaserror- /utf8output /deterministic+ /langversion:14.0 /embed:\"{temp}/emberdoor-build-output/obj/Shop/debug/.NETCoreApp,Version=v10.0.AssemblyAttributes.cs\" /embed:{temp}/emberdoor-build-output/obj/Shop/debug/Shop.AssemblyInfo.cs /analyzerconfig:{temp}/emberdoor-build-output/obj/Shop/debug/Shop.GeneratedMSBuildEditorConfig.editorconfig /analyzerconfig:/usr/share/dotnet/sdk/10.0.405/Sdks/Microsoft.NET.Sdk/analyzers/build/config/analysislevel_10_default.globalconfig /analyzer:/usr/share/dotnet/sdk/10.0.405/Sdks/Microsoft.NET.Sdk/targets/../analyzers/Microsoft.CodeAnalysis.CSharp.NetAnalyzers.dll src/Order.cs \"{temp}/emberdoor-build-output/obj/Shop/debug/.NETCoreApp,Version=v10.0.AssemblyAttributes.cs\" {temp}/emberdoor-build-output/obj/Shop/debug/Shop.AssemblyInfo.cs\n         Compilation request Shop (net10.0), PathToTool=/usr/share/dotnet/sdk/10.0.405/Roslyn/bincore/csc\n         CompilerServer: tool - using command line tool by design '/usr/share/dotnet/sdk/10.0.405/Roslyn/bincore/csc' - Shop (net10.0)\n       CopyFilesToOutputDirectory:\n         Copying file from \"{temp}/emberdoor-build-output/obj/Shop/debug/Shop.dll\" to \"{temp}/emberdoor-build-output/bin/Shop/debug/Shop.dll\".\n         Copying reference assembly from \"{temp}/emberdoor-build-output/obj/Shop/debug/refint/Shop.dll\" to \"{temp}/emberdoor-build-output/obj/Shop/debug/ref/Shop.dll\".\n         Shop -> {temp}/emberdoor-build-output/bin/Shop/debug/Shop.dll\n         Copying file from \"{temp}/emberdoor-build-output/obj/Shop/debug/Shop.pdb\" to \"{temp}/emberdoor-build-output/bin/Shop/debug/Shop.pdb\".\n     1>Done Building Project \"{project}/Shop.csproj\" (Rebuild target(s)).\n\nBuild succeeded.\n    0 Warning(s)\n    0 Error(s)\n\nTime Elapsed 00:00:02.41\n",
+          "stderr": ""
+        }
+      ],
+      "exit": 2
+    },
+    "missing-package": {
+      "files": {
+        "Shop.csproj": "<Project Sdk=\"Microsoft.NET.Sdk\">\n  <PropertyGroup>\n    <TargetFramework>net10.0</TargetFramework>\n    <Nullable>enable</Nullable>\n  </PropertyGroup>\n  <ItemGroup>\n    <PackageReference Include=\"Example.Missing\" Version=\"1.0.0\" />\n  </ItemGroup>\n</Project>\n",
+        "src/Price.cs": "namespace Shop;\n\npublic static class Price\n{\n    public static int Larger(int one, int two) => one > two ? one : two;\n}\n"
+      },
+      "runs": [
+        {
+          "tool": "dotnet",
+          "args": [
+            "build",
+            "--artifacts-path",
+            "{temp}/emberdoor-build-output",
+            "--source",
+            "{temp}/no-packages",
+            "--no-incremental",
+            "-v:normal",
+            "-tl:off",
+            "-nodeReuse:false",
+            "-noAutoResponse",
+            "-p:RestoreAdditionalProjectSources=",
+            "-p:NuGetAudit=false",
+            "-p:UseSharedCompilation=false",
+            "-p:TreatWarningsAsErrors=false",
+            "-p:WarningsAsErrors=",
+            "-p:EmitCompilerGeneratedFiles=false",
+            "-p:GeneratePackageOnBuild=false",
+            "-p:ErrorLog=",
+            "-p:RestorePackagesWithLockFile=false"
+          ],
+          "code": 1,
+          "stdout": "Build started 12/31/2026 22:49:47.\n     1>Project \"{project}/Shop.csproj\" on node 1 (Restore target(s)).\n     1>_GetAllRestoreProjectPathItems:\n         Determining projects to restore...\n     1>Project \"{project}/Shop.csproj\" (1) is building \"{project}/Shop.csproj\" (1:6) on node 1 (_GenerateProjectRestoreGraph target(s)).\n     1>AddPrunePackageReferences:\n         Loading prune package data from PrunePackageData folder\n         Failed to load prune package data from PrunePackageData folder, loading from targeting packs instead\n         Looking for targeting packs in /usr/share/dotnet/packs/Microsoft.NETCore.App.Ref\n         Pack directories found: /usr/share/dotnet/packs/Microsoft.NETCore.App.Ref/10.0.16\n         Found package overrides file /usr/share/dotnet/packs/Microsoft.NETCore.App.Ref/10.0.16/data/PackageOverrides.txt\n     1>Done Building Project \"{project}/Shop.csproj\" (_GenerateProjectRestoreGraph target(s)).\n     1>Restore:\n         X.509 certificate chain validation will use the fallback certificate bundle at '/usr/share/dotnet/sdk/10.0.405/trustedroots/codesignctl.pem'.\n         X.509 certificate chain validation will use the fallback certificate bundle at '/usr/share/dotnet/sdk/10.0.405/trustedroots/timestampctl.pem'.\n         Restoring packages for {project}/Shop.csproj...\n     1>{project}/Shop.csproj : error NU1101: Unable to find package Example.Missing. No packages exist with this id in source(s): {temp}/no-packages\n         Generating MSBuild file {temp}/emberdoor-build-output/obj/Shop/Shop.csproj.nuget.g.props.\n         Generating MSBuild file {temp}/emberdoor-build-output/obj/Shop/Shop.csproj.nuget.g.targets.\n         Writing assets file to disk. Path: {temp}/emberdoor-build-output/obj/Shop/project.assets.json\n         Failed to restore {project}/Shop.csproj (in 93 ms).\n         \n         NuGet Config files used:\n             /root/.nuget/NuGet/NuGet.Config\n         \n         Feeds used:\n             {temp}/no-packages\n     1>Done Building Project \"{project}/Shop.csproj\" (Restore target(s)) -- FAILED.\n\nBuild FAILED.\n\n       \"{project}/Shop.csproj\" (Restore target) (1) ->\n       (Restore target) -> \n         {project}/Shop.csproj : error NU1101: Unable to find package Example.Missing. No packages exist with this id in source(s): {temp}/no-packages\n\n    0 Warning(s)\n    1 Error(s)\n\nTime Elapsed 00:00:00.91\n",
+          "stderr": ""
+        }
+      ],
+      "exit": 2
+    },
+    "solution": {
+      "files": {
+        "Shop.slnx": "<Solution>\n  <Project Path=\"one/One.csproj\" />\n  <Project Path=\"two/Two.csproj\" />\n</Solution>\n",
+        "one/One.csproj": "<Project Sdk=\"Microsoft.NET.Sdk\">\n  <PropertyGroup>\n    <TargetFramework>net10.0</TargetFramework>\n    <Nullable>enable</Nullable>\n  </PropertyGroup>\n</Project>\n",
+        "two/Two.csproj": "<Project Sdk=\"Microsoft.NET.Sdk\">\n  <PropertyGroup>\n    <TargetFramework>net10.0</TargetFramework>\n    <Nullable>enable</Nullable>\n  </PropertyGroup>\n</Project>\n",
+        "one/Price.cs": "namespace Shop;\n\npublic static class Price\n{\n    public static int Larger(int one, int two) => one > two ? one : two;\n}\n",
+        "two/Order.cs": "namespace Shop;\n\npublic class Order\n{\n    public int Size(string? name)\n    {\n        int unused = 1;\n        return name.Length;\n    }\n}\n"
+      },
+      "runs": [
+        {
+          "tool": "dotnet",
+          "args": [
+            "build",
+            "--artifacts-path",
+            "{temp}/emberdoor-build-output",
+            "--source",
+            "{temp}/no-packages",
+            "--no-incremental",
+            "-v:normal",
+            "-tl:off",
+            "-nodeReuse:false",
+            "-noAutoResponse",
+            "-p:RestoreAdditionalProjectSources=",
+            "-p:NuGetAudit=false",
+            "-p:UseSharedCompilation=false",
+            "-p:TreatWarningsAsErrors=false",
+            "-p:WarningsAsErrors=",
+            "-p:EmitCompilerGeneratedFiles=false",
+            "-p:GeneratePackageOnBuild=false",
+            "-p:ErrorLog=",
+            "-p:RestorePackagesWithLockFile=false"
+          ],
+          "code": 0,
+          "stdout": "Build started 12/31/2026 22:49:50.\n     1>Project \"{project}/Shop.slnx\" on node 1 (Restore target(s)).\n     1>ValidateSolutionConfiguration:\n         Building solution configuration \"Debug|Any CPU\".\n       _GetAllRestoreProjectPathItems:\n         Determining projects to restore...\n     1>Project \"{project}/Shop.slnx\" (1) is building \"{project}/one/One.csproj\" (2:5) on node 1 (_GenerateProjectRestoreGraph target(s)).\n     2>AddPrunePackageReferences:\n         Loading prune package data from PrunePackageData folder\n         Failed to load prune package data from PrunePackageData folder, loading from targeting packs instead\n         Looking for targeting packs in /usr/share/dotnet/packs/Microsoft.NETCore.App.Ref\n         Pack directories found: /usr/share/dotnet/packs/Microsoft.NETCore.App.Ref/10.0.16\n         Found package overrides file /usr/share/dotnet/packs/Microsoft.NETCore.App.Ref/10.0.16/data/PackageOverrides.txt\n     1>Project \"{project}/Shop.slnx\" (1) is building \"{project}/two/Two.csproj\" (3:5) on node 2 (_GenerateProjectRestoreGraph target(s)).\n     3>AddPrunePackageReferences:\n         Loading prune package data from PrunePackageData folder\n         Failed to load prune package data from PrunePackageData folder, loading from targeting packs instead\n         Looking for targeting packs in /usr/share/dotnet/packs/Microsoft.NETCore.App.Ref\n         Pack directories found: /usr/share/dotnet/packs/Microsoft.NETCore.App.Ref/10.0.16\n     2>Done Building Project \"{project}/one/One.csproj\" (_GenerateProjectRestoreGraph target(s)).\n     3>AddPrunePackageReferences:\n         Found package overrides file /usr/share/dotnet/packs/Microsoft.NETCore.App.Ref/10.0.16/data/PackageOverrides.txt\n     3>Done Building Project \"{project}/two/Two.csproj\" (_GenerateProjectRestoreGraph target(s)).\n     1>Restore:\n         X.509 certificate chain validation will use the fallback certificate bundle at '/usr/share/dotnet/sdk/10.0.405/trustedroots/codesignctl.pem'.\n         X.509 certificate chain validation will use the fallback certificate bundle at '/usr/share/dotnet/sdk/10.0.405/trustedroots/timestampctl.pem'.\n         Restoring packages for {project}/two/Two.csproj...\n         Restoring packages for {project}/one/One.csproj...\n         Generating MSBuild file {temp}/emberdoor-build-output/obj/Two/Two.csproj.nuget.g.props.\n         Generating MSBuild file {temp}/emberdoor-build-output/obj/One/One.csproj.nuget.g.props.\n         Generating MSBuild file {temp}/emberdoor-build-output/obj/One/One.csproj.nuget.g.targets.\n         Generating MSBuild file {temp}/emberdoor-build-output/obj/Two/Two.csproj.nuget.g.targets.\n         Writing assets file to disk. Path: {temp}/emberdoor-build-output/obj/One/project.assets.json\n         Writing assets file to disk. Path: {temp}/emberdoor-build-output/obj/Two/project.assets.json\n         Restored {project}/one/One.csproj (in 72 ms).\n         Restored {project}/two/Two.csproj (in 72 ms).\n         \n         NuGet Config files used:\n             /root/.nuget/NuGet/NuGet.Config\n         \n         Feeds used:\n             {temp}/no-packages\n     1>Done Building Project \"{project}/Shop.slnx\" (Restore target(s)).\n   1:2>Project \"{project}/Shop.slnx\" on node 1 (Rebuild target(s)).\n     1>ValidateSolutionConfiguration:\n         Building solution configuration \"Debug|Any CPU\".\n   1:2>Project \"{project}/Shop.slnx\" (1:2) is building \"{project}/one/One.csproj\" (2:6) on node 2 (Rebuild target(s)).\n     2>CoreClean:\n         Creating directory \"{temp}/emberdoor-build-output/obj/One/debug/\".\n   1:2>Project \"{project}/Shop.slnx\" (1:2) is building \"{project}/two/Two.csproj\" (3:6) on node 1 (Rebuild target(s)).\n     3>CoreClean:\n         Creating directory \"{temp}/emberdoor-build-output/obj/Two/debug/\".\n     2>PrepareForBuild:\n         Creating directory \"{temp}/emberdoor-build-output/bin/One/debug/\".\n         Creating directory \"{temp}/emberdoor-build-output/obj/One/debug/refint/\".\n         Creating directory \"{temp}/emberdoor-build-output/obj/One/debug/ref\".\n     3>PrepareForBuild:\n         Creating directory \"{temp}/emberdoor-build-output/bin/Two/debug/\".\n         Creating directory \"{temp}/emberdoor-build-output/obj/Two/debug/refint/\".\n         Creating directory \"{temp}/emberdoor-build-output/obj/Two/debug/ref\".\n     2>_GenerateSourceLinkFile:\n         Source Link is empty, file '{temp}/emberdoor-build-output/obj/One/debug/One.sourcelink.json' does not exist.\n       CoreCompile:\n         Setting DOTNET_ROOT to '/usr/share/dotnet'\n         /usr/share/dotnet/sdk/10.0.405/Roslyn/bincore/csc /noconfig /unsafe- /checked- /nowarn:1701,1702,1701,1702,8002 /fullpaths /nostdlib+ /errorreport:prompt /warn:10 /define:TRACE;DEBUG;NET;NET10_0;NETCOREAPP;NET5_0_OR_GREATER;NET6_0_OR_GREATER;NET7_0_OR_GREATER;NET8_0_OR_GREATER;NET9_0_OR_GREATER;NET10_0_OR_GREATER;NETCOREAPP1_0_OR_GREATER;NETCOREAPP1_1_OR_GREATER;NETCOREAPP2_0_OR_GREATER;NETCOREAPP2_1_OR_GREATER;NETCOREAPP2_2_OR_GREATER;NETCOREAPP3_0_OR_GREATER;NETCOREAPP3_1_OR_GREATER /preferreduilang:en /highentropyva+ /nullable:enable /reference:/usr/share/dotnet/packs/Microsoft.NETCore.App.Ref/10.0.16/ref/net10.0/Microsoft.CSharp.dll /features:\"InterceptorsNamespaces=;Microsoft.Extensions.Validation.Generated\" /debug+ /debug:portable /filealign:512 /optimize- /out:{temp}/emberdoor-build-output/obj/One/debug/One.dll /refout:{temp}/emberdoor-build-output/obj/One/debug/refint/One.dll /target:library /warnaserror- /utf8output /deterministic+ /langversion:14.0 /embed:\"{temp}/emberdoor-build-output/obj/One/debug/.NETCoreApp,Version=v10.0.AssemblyAttributes.cs\" /embed:{temp}/emberdoor-build-output/obj/One/debug/One.AssemblyInfo.cs /analyzerconfig:{temp}/emberdoor-build-output/obj/One/debug/One.GeneratedMSBuildEditorConfig.editorconfig /analyzerconfig:/usr/share/dotnet/sdk/10.0.405/Sdks/Microsoft.NET.Sdk/analyzers/build/config/analysislevel_10_default.globalconfig /analyzer:/usr/share/dotnet/sdk/10.0.405/Sdks/Microsoft.NET.Sdk/targets/../analyzers/Microsoft.CodeAnalysis.CSharp.NetAnalyzers.dll Price.cs \"{temp}/emberdoor-build-output/obj/One/debug/.NETCoreApp,Version=v10.0.AssemblyAttributes.cs\" {temp}/emberdoor-build-output/obj/One/debug/One.AssemblyInfo.cs\n         Compilation request One (net10.0), PathToTool=/usr/share/dotnet/sdk/10.0.405/Roslyn/bincore/csc\n         CompilerServer: tool - using command line tool by design '/usr/share/dotnet/sdk/10.0.405/Roslyn/bincore/csc' - One (net10.0)\n     3>_GenerateSourceLinkFile:\n         Source Link is empty, file '{temp}/emberdoor-build-output/obj/Two/debug/Two.sourcelink.json' does not exist.\n       CoreCompile:\n         Setting DOTNET_ROOT to '/usr/share/dotnet'\n         /usr/share/dotnet/sdk/10.0.405/Roslyn/bincore/csc /noconfig /unsafe- /checked- /nowarn:1701,1702,1701,1702,8002 /fullpaths /nostdlib+ /errorreport:prompt /warn:10 /define:TRACE;DEBUG;NET;NET10_0;NETCOREAPP;NET5_0_OR_GREATER;NET6_0_OR_GREATER;NET7_0_OR_GREATER;NET8_0_OR_GREATER;NET9_0_OR_GREATER;NET10_0_OR_GREATER;NETCOREAPP1_0_OR_GREATER;NETCOREAPP1_1_OR_GREATER;NETCOREAPP2_0_OR_GREATER;NETCOREAPP2_1_OR_GREATER;NETCOREAPP2_2_OR_GREATER;NETCOREAPP3_0_OR_GREATER;NETCOREAPP3_1_OR_GREATER /preferreduilang:en /highentropyva+ /nullable:enable /reference:/usr/share/dotnet/packs/Microsoft.NETCore.App.Ref/10.0.16/ref/net10.0/Microsoft.CSharp.dll /features:\"InterceptorsNamespaces=;Microsoft.Extensions.Validation.Generated\" /debug+ /debug:portable /filealign:512 /optimize- /out:{temp}/emberdoor-build-output/obj/Two/debug/Two.dll /refout:{temp}/emberdoor-build-output/obj/Two/debug/refint/Two.dll /target:library /warnaserror- /utf8output /deterministic+ /langversion:14.0 /embed:\"{temp}/emberdoor-build-output/obj/Two/debug/.NETCoreApp,Version=v10.0.AssemblyAttributes.cs\" /embed:{temp}/emberdoor-build-output/obj/Two/debug/Two.AssemblyInfo.cs /analyzerconfig:{temp}/emberdoor-build-output/obj/Two/debug/Two.GeneratedMSBuildEditorConfig.editorconfig /analyzerconfig:/usr/share/dotnet/sdk/10.0.405/Sdks/Microsoft.NET.Sdk/analyzers/build/config/analysislevel_10_default.globalconfig /analyzer:/usr/share/dotnet/sdk/10.0.405/Sdks/Microsoft.NET.Sdk/targets/../analyzers/Microsoft.CodeAnalysis.CSharp.NetAnalyzers.dll Order.cs \"{temp}/emberdoor-build-output/obj/Two/debug/.NETCoreApp,Version=v10.0.AssemblyAttributes.cs\" {temp}/emberdoor-build-output/obj/Two/debug/Two.AssemblyInfo.cs\n         Compilation request Two (net10.0), PathToTool=/usr/share/dotnet/sdk/10.0.405/Roslyn/bincore/csc\n         CompilerServer: tool - using command line tool by design '/usr/share/dotnet/sdk/10.0.405/Roslyn/bincore/csc' - Two (net10.0)\n     3>{project}/two/Order.cs(8,16): warning CS8602: Dereference of a possibly null reference. [{project}/two/Two.csproj]\n     3>{project}/two/Order.cs(7,13): warning CS0219: The variable 'unused' is assigned but its value is never used [{project}/two/Two.csproj]\n     2>CopyFilesToOutputDirectory:\n         Copying file from \"{temp}/emberdoor-build-output/obj/One/debug/One.dll\" to \"{temp}/emberdoor-build-output/bin/One/debug/One.dll\".\n         Copying reference assembly from \"{temp}/emberdoor-build-output/obj/One/debug/refint/One.dll\" to \"{temp}/emberdoor-build-output/obj/One/debug/ref/One.dll\".\n         One -> {temp}/emberdoor-build-output/bin/One/debug/One.dll\n         Copying file from \"{temp}/emberdoor-build-output/obj/One/debug/One.pdb\" to \"{temp}/emberdoor-build-output/bin/One/debug/One.pdb\".\n     2>Done Building Project \"{project}/one/One.csproj\" (Rebuild target(s)).\n     3>CopyFilesToOutputDirectory:\n         Copying file from \"{temp}/emberdoor-build-output/obj/Two/debug/Two.dll\" to \"{temp}/emberdoor-build-output/bin/Two/debug/Two.dll\".\n         Copying reference assembly from \"{temp}/emberdoor-build-output/obj/Two/debug/refint/Two.dll\" to \"{temp}/emberdoor-build-output/obj/Two/debug/ref/Two.dll\".\n         Two -> {temp}/emberdoor-build-output/bin/Two/debug/Two.dll\n         Copying file from \"{temp}/emberdoor-build-output/obj/Two/debug/Two.pdb\" to \"{temp}/emberdoor-build-output/bin/Two/debug/Two.pdb\".\n     3>Done Building Project \"{project}/two/Two.csproj\" (Rebuild target(s)).\n     1>Done Building Project \"{project}/Shop.slnx\" (Rebuild target(s)).\n\nBuild succeeded.\n\n       \"{project}/Shop.slnx\" (Rebuild target) (1:2) ->\n       \"{project}/two/Two.csproj\" (Rebuild target) (3:6) ->\n       (CoreCompile target) -> \n         {project}/two/Order.cs(8,16): warning CS8602: Dereference of a possibly null reference. [{project}/two/Two.csproj]\n         {project}/two/Order.cs(7,13): warning CS0219: The variable 'unused' is assigned but its value is never used [{project}/two/Two.csproj]\n\n    2 Warning(s)\n    0 Error(s)\n\nTime Elapsed 00:00:03.12\n",
+          "stderr": ""
+        }
+      ],
+      "exit": 2
+    },
+    "locked": {
+      "files": {
+        "Shop.csproj": "<Project Sdk=\"Microsoft.NET.Sdk\">\n  <PropertyGroup>\n    <TargetFramework>net10.0</TargetFramework>\n    <Nullable>enable</Nullable>\n    <RestorePackagesWithLockFile>true</RestorePackagesWithLockFile>\n  </PropertyGroup>\n</Project>\n",
+        "packages.lock.json": "{\n  \"version\": 1,\n  \"dependencies\": {\n    \"net10.0\": {}\n  }\n}\n",
+        "src/Price.cs": "namespace Shop;\n\npublic static class Price\n{\n    public static int Larger(int one, int two) => one > two ? one : two;\n}\n"
+      },
+      "runs": [
+        {
+          "tool": "dotnet",
+          "args": [
+            "build",
+            "--artifacts-path",
+            "{temp}/emberdoor-build-output",
+            "--source",
+            "{temp}/no-packages",
+            "--no-incremental",
+            "-v:normal",
+            "-tl:off",
+            "-nodeReuse:false",
+            "-noAutoResponse",
+            "-p:RestoreAdditionalProjectSources=",
+            "-p:NuGetAudit=false",
+            "-p:UseSharedCompilation=false",
+            "-p:TreatWarningsAsErrors=false",
+            "-p:WarningsAsErrors=",
+            "-p:EmitCompilerGeneratedFiles=false",
+            "-p:GeneratePackageOnBuild=false",
+            "-p:ErrorLog=",
+            "-p:RestoreLockedMode=true"
+          ],
+          "code": 0,
+          "stdout": "Build started 12/31/2026 22:49:54.\n     1>Project \"{project}/Shop.csproj\" on node 1 (Restore target(s)).\n     1>_GetAllRestoreProjectPathItems:\n         Determining projects to restore...\n     1>Project \"{project}/Shop.csproj\" (1) is building \"{project}/Shop.csproj\" (1:6) on node 1 (_GenerateProjectRestoreGraph target(s)).\n     1>AddPrunePackageReferences:\n         Loading prune package data from PrunePackageData folder\n         Failed to load prune package data from PrunePackageData folder, loading from targeting packs instead\n         Looking for targeting packs in /usr/share/dotnet/packs/Microsoft.NETCore.App.Ref\n         Pack directories found: /usr/share/dotnet/packs/Microsoft.NETCore.App.Ref/10.0.16\n         Found package overrides file /usr/share/dotnet/packs/Microsoft.NETCore.App.Ref/10.0.16/data/PackageOverrides.txt\n     1>Done Building Project \"{project}/Shop.csproj\" (_GenerateProjectRestoreGraph target(s)).\n     1>Restore:\n         X.509 certificate chain validation will use the fallback certificate bundle at '/usr/share/dotnet/sdk/10.0.405/trustedroots/codesignctl.pem'.\n         X.509 certificate chain validation will use the fallback certificate bundle at '/usr/share/dotnet/sdk/10.0.405/trustedroots/timestampctl.pem'.\n         Restoring packages for {project}/Shop.csproj...\n         Generating MSBuild file {temp}/emberdoor-build-output/obj/Shop/Shop.csproj.nuget.g.props.\n         Generating MSBuild file {temp}/emberdoor-build-output/obj/Shop/Shop.csproj.nuget.g.targets.\n         Writing assets file to disk. Path: {temp}/emberdoor-build-output/obj/Shop/project.assets.json\n         Restored {project}/Shop.csproj (in 58 ms).\n         \n         NuGet Config files used:\n             /root/.nuget/NuGet/NuGet.Config\n         \n         Feeds used:\n             {temp}/no-packages\n     1>Done Building Project \"{project}/Shop.csproj\" (Restore target(s)).\n   1:7>Project \"{project}/Shop.csproj\" on node 1 (Rebuild target(s)).\n     1>CoreClean:\n         Creating directory \"{temp}/emberdoor-build-output/obj/Shop/debug/\".\n       PrepareForBuild:\n         Creating directory \"{temp}/emberdoor-build-output/bin/Shop/debug/\".\n         Creating directory \"{temp}/emberdoor-build-output/obj/Shop/debug/refint/\".\n         Creating directory \"{temp}/emberdoor-build-output/obj/Shop/debug/ref\".\n       _GenerateSourceLinkFile:\n         Source Link is empty, file '{temp}/emberdoor-build-output/obj/Shop/debug/Shop.sourcelink.json' does not exist.\n       CoreCompile:\n         Setting DOTNET_ROOT to '/usr/share/dotnet'\n         /usr/share/dotnet/sdk/10.0.405/Roslyn/bincore/csc /noconfig /unsafe- /checked- /nowarn:1701,1702,1701,1702,8002 /fullpaths /nostdlib+ /errorreport:prompt /warn:10 /define:TRACE;DEBUG;NET;NET10_0;NETCOREAPP;NET5_0_OR_GREATER;NET6_0_OR_GREATER;NET7_0_OR_GREATER;NET8_0_OR_GREATER;NET9_0_OR_GREATER;NET10_0_OR_GREATER;NETCOREAPP1_0_OR_GREATER;NETCOREAPP1_1_OR_GREATER;NETCOREAPP2_0_OR_GREATER;NETCOREAPP2_1_OR_GREATER;NETCOREAPP2_2_OR_GREATER;NETCOREAPP3_0_OR_GREATER;NETCOREAPP3_1_OR_GREATER /preferreduilang:en /highentropyva+ /nullable:enable /reference:/usr/share/dotnet/packs/Microsoft.NETCore.App.Ref/10.0.16/ref/net10.0/Microsoft.CSharp.dll /features:\"InterceptorsNamespaces=;Microsoft.Extensions.Validation.Generated\" /debug+ /debug:portable /filealign:512 /optimize- /out:{temp}/emberdoor-build-output/obj/Shop/debug/Shop.dll /refout:{temp}/emberdoor-build-output/obj/Shop/debug/refint/Shop.dll /target:library /warnaserror- /utf8output /deterministic+ /langversion:14.0 /embed:\"{temp}/emberdoor-build-output/obj/Shop/debug/.NETCoreApp,Version=v10.0.AssemblyAttributes.cs\" /embed:{temp}/emberdoor-build-output/obj/Shop/debug/Shop.AssemblyInfo.cs /analyzerconfig:{temp}/emberdoor-build-output/obj/Shop/debug/Shop.GeneratedMSBuildEditorConfig.editorconfig /analyzerconfig:/usr/share/dotnet/sdk/10.0.405/Sdks/Microsoft.NET.Sdk/analyzers/build/config/analysislevel_10_default.globalconfig /analyzer:/usr/share/dotnet/sdk/10.0.405/Sdks/Microsoft.NET.Sdk/targets/../analyzers/Microsoft.CodeAnalysis.CSharp.NetAnalyzers.dll src/Price.cs \"{temp}/emberdoor-build-output/obj/Shop/debug/.NETCoreApp,Version=v10.0.AssemblyAttributes.cs\" {temp}/emberdoor-build-output/obj/Shop/debug/Shop.AssemblyInfo.cs\n         Compilation request Shop (net10.0), PathToTool=/usr/share/dotnet/sdk/10.0.405/Roslyn/bincore/csc\n         CompilerServer: tool - using command line tool by design '/usr/share/dotnet/sdk/10.0.405/Roslyn/bincore/csc' - Shop (net10.0)\n       CopyFilesToOutputDirectory:\n         Copying file from \"{temp}/emberdoor-build-output/obj/Shop/debug/Shop.dll\" to \"{temp}/emberdoor-build-output/bin/Shop/debug/Shop.dll\".\n         Copying reference assembly from \"{temp}/emberdoor-build-output/obj/Shop/debug/refint/Shop.dll\" to \"{temp}/emberdoor-build-output/obj/Shop/debug/ref/Shop.dll\".\n         Shop -> {temp}/emberdoor-build-output/bin/Shop/debug/Shop.dll\n         Copying file from \"{temp}/emberdoor-build-output/obj/Shop/debug/Shop.pdb\" to \"{temp}/emberdoor-build-output/bin/Shop/debug/Shop.pdb\".\n     1>Done Building Project \"{project}/Shop.csproj\" (Rebuild target(s)).\n\nBuild succeeded.\n    0 Warning(s)\n    0 Error(s)\n\nTime Elapsed 00:00:02.26\n",
+          "stderr": ""
+        }
+      ],
+      "exit": 2
+    },
+    "two-projects": {
+      "files": {
+        "One.csproj": "<Project Sdk=\"Microsoft.NET.Sdk\">\n  <PropertyGroup>\n    <TargetFramework>net10.0</TargetFramework>\n    <Nullable>enable</Nullable>\n  </PropertyGroup>\n</Project>\n",
+        "Two.csproj": "<Project Sdk=\"Microsoft.NET.Sdk\">\n  <PropertyGroup>\n    <TargetFramework>net10.0</TargetFramework>\n    <Nullable>enable</Nullable>\n  </PropertyGroup>\n</Project>\n",
+        "src/Price.cs": "namespace Shop;\n\npublic static class Price\n{\n    public static int Larger(int one, int two) => one > two ? one : two;\n}\n"
+      },
+      "runs": [
+        {
+          "tool": "dotnet",
+          "args": [
+            "build",
+            "--artifacts-path",
+            "{temp}/emberdoor-build-output",
+            "--source",
+            "{temp}/no-packages",
+            "--no-incremental",
+            "-v:normal",
+            "-tl:off",
+            "-nodeReuse:false",
+            "-noAutoResponse",
+            "-p:RestoreAdditionalProjectSources=",
+            "-p:NuGetAudit=false",
+            "-p:UseSharedCompilation=false",
+            "-p:TreatWarningsAsErrors=false",
+            "-p:WarningsAsErrors=",
+            "-p:EmitCompilerGeneratedFiles=false",
+            "-p:GeneratePackageOnBuild=false",
+            "-p:ErrorLog=",
+            "-p:RestorePackagesWithLockFile=false"
+          ],
+          "code": 1,
+          "stdout": "MSBUILD : error MSB1011: Specify which project or solution file to use because this folder contains more than one project or solution file.\n",
+          "stderr": ""
+        }
+      ],
+      "exit": 2
+    },
+    "sdk-version": {
+      "files": {
+        "Shop.csproj": "<Project Sdk=\"Example.Sdk/1.0.0\">\n  <PropertyGroup>\n    <TargetFramework>net10.0</TargetFramework>\n    <Nullable>enable</Nullable>\n  </PropertyGroup>\n</Project>\n",
+        "src/Price.cs": "namespace Shop;\n\npublic static class Price\n{\n    public static int Larger(int one, int two) => one > two ? one : two;\n}\n"
+      },
+      "runs": [],
+      "exit": 2
+    }
+  }
+}

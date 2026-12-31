@@ -110,7 +110,8 @@ rust runs code of this project: Cargo compiles and runs the build scripts (build
 | `vue` | il `vue-tsc` e l'ESLint del progetto | la configurazione di ESLint e i suoi plugin, e i plugin che `vueCompilerOptions` nomina |
 | `django` | `manage.py check`, con il Python del progetto | le impostazioni, le app, i modelli e gli URL del progetto. Da solo non risponde a richieste e non apre database |
 | `go` | `go vet`; il `golangci-lint` nel `PATH`, quando il progetto ha una sua configurazione | niente del progetto, tranne il compilatore C per un pacchetto con cgo, con le opzioni nei suoi file, e i plugin che la configurazione di golangci-lint nomina |
-| `angular`, `dotnet`, `jvm`, `python`, `react-next` | nessuno strumento, solo i controlli del pacchetto | nessuno |
+| `dotnet` | `dotnet build`, con il risultato in una cartella temporanea | ciò che i file di progetto dicono alla build di fare: target, comandi prima e dopo, analizzatori e generatori di sorgenti. L'applicazione non viene avviata |
+| `angular`, `jvm`, `python`, `react-next` | nessuno strumento, solo i controlli del pacchetto | nessuno |
 
 Emberdoor non passa alcuna opzione che modifichi un file, e non chiede agli strumenti di scaricare nulla. Non può
 promettere lo stesso per il codice del progetto: uno script di build, o una configurazione che è un programma, può
@@ -126,6 +127,7 @@ programma al suo posto, non lo avvia. La risposta è UNKNOWN, codice di uscita 2
 | `swift` | un `.swiftlint.yml` prende `parent_config` o `child_config` da un indirizzo, ne indica uno che non c'è, o imposta `write_baseline` o `check_for_updates` |
 | `ruby` | un file `.rubocop` o `RUBOCOP_OPTS` contiene un'opzione che potrebbe riscrivere file o cambiare ciò che viene segnalato; un `.rubocop.yml` eredita da un indirizzo o da un file che non c'è, o contiene ERB; `config/brakeman.yml` imposta `output_files`; `.bundle/config` permette a Bundler di installare gem o scrivere `Gemfile.lock` |
 | `go` | `GOFLAGS` contiene `-mod=mod`; `.golangci.yml` imposta `output.formats`, che può scrivere rapporti nel progetto, oppure esclude ogni file Go o ogni testo; la configurazione è in TOML o JSON |
+| `dotnet` | un file di progetto, o `global.json`, indica un SDK con la sua versione, che dotnet chiede a un server; un progetto imposta dove scrive la build, per esempio `OutputPath`; la build scriverebbe un `packages.lock.json` che non c'è |
 
 Le impostazioni in YAML vengono lette quando sono semplici: una chiave per riga, con valori ed elenchi semplici.
 Un'ancora, un alias, un tag, una mappa fra parentesi graffe o una variabile non vengono letti, e ciò che non viene letto
@@ -250,7 +252,7 @@ Lo stesso elenco, con le parole del pacchetto, è stampato da `stacks show`. Una
 
 - Che cosa fanno le impostazioni e le app quando Django le carica: sono programmi, e potrebbero scrivere un file, per esempio un log.
 - Impostazioni diverse da quelle lette. Le indica `manage.py`, e `DJANGO_SETTINGS_MODULE` le sostituisce. Con le impostazioni di sviluppo, il controllo `deploy` parla di quelle.
-- I controlli che il progetto spegne con `SILENCED_SYSTEM_CHECKS`, e quelli che hanno bisogno di un database.
+- Che cosa direbbe Django dei controlli che `SILENCED_SYSTEM_CHECKS` spegne. Il risultato li nomina e dice quanti problemi hanno nascosto, ed è REVIEW, non pulito. Restano fuori anche i controlli che hanno bisogno di un database.
 - Una migrazione che manca. `stacks show` stampa il comando, che può aprire il database.
 - Viste, form, template e query: sono nella lista di lettura.
 - Dipendenze, build e versione di Python. Le controlla il pacchetto Python, che gira accanto a questo.
@@ -306,3 +308,7 @@ Lo stesso elenco, con le parole del pacchetto, è stampato da `stacks show`. Una
 - Una fonte di audit non definita: un ripristino silenzioso può non aver avuto dati.
 - Se `obj/project.assets.json` viene dal commit che si controlla.
 - Le proprietà che solo MSBuild può calcolare.
+- Che cosa il progetto fa fare alla sua build: target, comandi, analizzatori e generatori di sorgenti sono programmi, e potrebbero cambiare un file o usare la rete. I pacchetti che non sono su questa macchina non vengono scaricati, e la risposta è UNKNOWN.
+- Gli avvisi che il progetto spegne, con `NoWarn`, `#pragma` o `.editorconfig`, e quelli sulla documentazione quando imposta `DocumentationFile`. Con `WarningLevel` 0 la risposta è UNKNOWN.
+- I progetti nella cartella che la soluzione lascia fuori, e F#: un progetto solo in F# risponde UNKNOWN.
+- Le impostazioni in un file importato da fuori della cartella, tranne i file `Directory.Build` sopra di essa.

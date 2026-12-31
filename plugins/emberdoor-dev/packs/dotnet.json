@@ -4,14 +4,15 @@
     "id": "dotnet",
     "kind": "stack",
     "name": ".NET and C#",
-    "scope": "A .NET solution: the frameworks it targets, nullable analysis, how NuGet audits it and what the last restore said.",
+    "scope": "A .NET solution: the frameworks it targets, nullable analysis, how NuGet audits it and what the last restore said; and what the compiler and the analyzers of the project report.",
     "lastReviewed": null
   },
   "boundary": {
     "never": [
       "says that code is correct or secure: it reports what these checks can see",
-      "starts dotnet or MSBuild, restores a package or changes a file of the project",
-      "reads NuGet's silence as no vulnerabilities: a restore with no warning is review, and one with no data is could-not-measure"
+      "downloads a package or an SDK, or gives dotnet an option that changes a file of the project: the output of the build goes to a temporary folder",
+      "reads NuGet's silence as no vulnerabilities: a restore with no warning is review, and one with no data is could-not-measure",
+      "calls code clean when the compiler got no file, had its warnings off, or counted more than could be read"
     ],
     "notCovered": [
       "C# coding conventions: not fetched, so no rule comes from them",
@@ -19,7 +20,11 @@
       "packages.config projects",
       "An audit source left undefined: NuGet then suppresses NU1905, so a silent restore may have had no data",
       "Whether obj/project.assets.json is from the commit that is checked",
-      "Properties that only an evaluation by MSBuild gives"
+      "Properties that only an evaluation by MSBuild gives",
+      "What the project makes its build do: targets, commands before and after the build, analyzers and source generators are programs, and could change a file or use the network",
+      "Warnings the project switches off, with NoWarn, #pragma or .editorconfig, and those about documentation when it sets DocumentationFile",
+      "Projects in this folder that the solution leaves out, and F#: a project in F# alone answers could-not-measure",
+      "Settings in a file imported from outside this folder, except the Directory.Build files above it"
     ]
   },
   "stack": {
@@ -28,7 +33,7 @@
         "dotnet"
       ]
     },
-    "runsCode": null,
+    "runsCode": "dotnet build runs what the project files tell it to: targets, commands before and after the build, analyzers and source generators. It does not start the application.",
     "verify": [
       {
         "kind": "build",
@@ -118,6 +123,30 @@
           "title": "Auditing package dependencies, NuGet",
           "url": "https://learn.microsoft.com/en-us/nuget/concepts/auditing-packages",
           "checkedOn": "2026-12-25"
+        }
+      },
+      {
+        "id": "build",
+        "title": "The compiler or an analyzer reports a problem",
+        "severity": "medium",
+        "kind": "script",
+        "target": "scripts/dotnet/build.mjs",
+        "args": [
+          "build"
+        ],
+        "starts": "dotnet build --artifacts-path <temporary folder>",
+        "needs": [
+          {
+            "kind": "glob",
+            "target": "*.{sln,slnx,csproj,vbproj,fsproj}"
+          }
+        ],
+        "failureMode": "The code does something else than it says at this place, such as reading a value that may be null, or it does not compile at all.",
+        "remedy": "Correct the line. The code in the finding, such as CS8602, has a page in the documentation of the compiler or of the analyzer.",
+        "source": {
+          "title": "C# compiler options for errors and warnings",
+          "url": "https://learn.microsoft.com/en-us/dotnet/csharp/language-reference/compiler-options/errors-warnings",
+          "checkedOn": "2026-12-31"
         }
       }
     ],

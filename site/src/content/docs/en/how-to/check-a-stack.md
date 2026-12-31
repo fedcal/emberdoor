@@ -109,7 +109,8 @@ rust runs code of this project: Cargo compiles and runs the build scripts (build
 | `vue` | the `vue-tsc` and the ESLint of the project | the ESLint configuration and its plugins, and the plugins that `vueCompilerOptions` names |
 | `django` | `manage.py check`, with the Python of the project | the settings, the apps, the models and the URLs of the project. It serves no request and opens no database by itself |
 | `go` | `go vet`; the `golangci-lint` on `PATH`, when the project has a configuration for it | nothing of the project, except the C compiler for a package with cgo, with the options in its files, and the plugins that the golangci-lint configuration names |
-| `angular`, `dotnet`, `jvm`, `python`, `react-next` | no tool, only the checks of the pack | none |
+| `dotnet` | `dotnet build`, with its output in a temporary folder | what the project files tell the build to do: targets, commands before and after it, analyzers and source generators. The application is not started |
+| `angular`, `jvm`, `python`, `react-next` | no tool, only the checks of the pack | none |
 
 Emberdoor passes no option that changes a file, and asks the tools for no download. It cannot promise the same for
 code of the project: a build script or a configuration that is a program can write a file or use the network.
@@ -124,6 +125,7 @@ its place, it does not start it. The answer is UNKNOWN, exit code 2, with the se
 | `swift` | a `.swiftlint.yml` takes its `parent_config` or `child_config` from an address, names one that is not there, or sets `write_baseline` or `check_for_updates` |
 | `ruby` | a file `.rubocop` or `RUBOCOP_OPTS` holds an option that could rewrite files or change what is reported; a `.rubocop.yml` inherits from an address or from a file that is not there, or holds ERB; `config/brakeman.yml` sets `output_files`; `.bundle/config` lets Bundler install gems or write `Gemfile.lock` |
 | `go` | `GOFLAGS` holds `-mod=mod`; `.golangci.yml` sets `output.formats`, which can write reports into the project, or leaves out every Go file or every text; the configuration is in TOML or JSON |
+| `dotnet` | a project file, or `global.json`, names an SDK with its version, which dotnet asks of a server; a project sets where the build writes, such as `OutputPath`; the build would write a `packages.lock.json` that is not there |
 
 The settings in YAML are read when they are plain: one key on each line, with plain values and lists. An anchor, an
 alias, a tag, a map in braces or a variable is not read, and what is not read counts as unknown: exit code 2, before
@@ -247,7 +249,7 @@ The same list, in the words of the pack, is printed by `stacks show`. A clean an
 
 - What the settings and the apps do when Django loads them: they are programs, and could write a file, such as a log.
 - Settings other than those read. `manage.py` names them, and `DJANGO_SETTINGS_MODULE` replaces them. With development settings, the check `deploy` speaks of those.
-- Checks the project switches off with `SILENCED_SYSTEM_CHECKS`, and checks that need a database.
+- What Django would say of the checks that `SILENCED_SYSTEM_CHECKS` switches off. The result names them and how many issues they hid, and is REVIEW, not clean. Checks that need a database are left out too.
 - A migration that is missing. `stacks show` prints the command, which may open the database.
 - Views, forms, templates and queries: they are in the reading list.
 - Dependencies, build and Python version. The Python pack checks them, and runs beside this one.
@@ -303,3 +305,7 @@ The same list, in the words of the pack, is printed by `stacks show`. A clean an
 - An audit source left undefined: a silent restore may have had no data.
 - Whether `obj/project.assets.json` is from the commit that is checked.
 - Properties that only MSBuild can work out.
+- What the project makes its build do: targets, commands, analyzers and source generators are programs, and could change a file or use the network. Packages that are not on this machine are not fetched, and the answer is UNKNOWN.
+- Warnings the project switches off, with `NoWarn`, `#pragma` or `.editorconfig`, and those about documentation when it sets `DocumentationFile`. With `WarningLevel` 0 the answer is UNKNOWN.
+- Projects in the folder that the solution leaves out, and F#: a project in F# alone answers UNKNOWN.
+- Settings in a file imported from outside the folder, except the `Directory.Build` files above it.
