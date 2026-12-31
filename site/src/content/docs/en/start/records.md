@@ -37,8 +37,10 @@ Some of these can use the network on their own:
 
 ### Programs the desktop application starts
 
-It starts your own programs, with the sign-in they already have: it gives them no token and asks you for none. A version
-without tasks starts neither `git`, `ps` nor `taskkill`.
+It starts your own programs, with the sign-in they already have: it gives them no token and asks you for none.
+
+Tasks and Jira come with the version of the application that has them. What a row says of them does not happen in an
+earlier version, which starts neither `git`, `ps` nor `taskkill` and no program for Jira.
 
 | Program | When | Network |
 |---|---|---|

@@ -112,9 +112,10 @@ describe('what the desktop application keeps', () => {
 
   /** What this text starts and the list does not have. */
   const unlisted = (rel, text) => {
-    const { loads: own_, names, values } = startsIn(text);
+    const { loads: own_, names, values, held } = startsIn(text);
     return [...(own_ && !app.starters.includes(rel) ? [`${rel} loads child_process`] : []),
-      ...names.filter((n) => !app.programs.some((p) => p.name === n)), ...values.filter((v) => !Object.hasOwn(app.startValues, v))];
+      ...names.filter((n) => !app.programs.some((p) => p.name === n)), ...values.filter((v) => !Object.hasOwn(app.startValues, v)),
+      ...held.filter((v) => app.handedOn[rel]?.name !== v)];
   };
 
   test('every program it starts is in the list, and the list is on both pages', () => {
@@ -134,9 +135,16 @@ describe('what the desktop application keeps', () => {
     const at = 'desktop/src/computer/run.mjs';
     for (const text of ["const start = await ownProgram('curl', given);", "ownWriter('svn', given)", "await findProgram(['python3'], machine)", "findProgram([machine.platform === 'win32' ? 'hg.exe' : 'hg'], machine)",
       "import { run } from './run.mjs';\nawait run('/usr/bin/curl', []);", "import { runProgram as run } from '../tasks/program.mjs';\nrun(tool.path, [])", "await machine.run(other, ['--version'])",
-      "import { spawn } from 'node:child_process';\nspawn('open', [])", "export const CHECKS = { x: { program: 'bb', args: [] } };"]) assert.equal(unlisted(at, text).length, 1, text);
+      "import { spawn } from 'node:child_process';\nspawn('open', [])", "export const CHECKS = { x: { program: 'bb', args: [] } };",
+      // The name in a variable, and the starters imported as one object.
+      "const tool = 'curl';\nconst start = await ownProgram(tool, given);", 'const name = pick();\nownWriter(name, given)', 'await findProgram(names, machine)', "findProgram([machine.platform === 'win32' ? `${tool}.exe` : tool], machine)",
+      "import * as r from './run.mjs';\nawait r.run(tool.path, []);"]) assert.equal(unlisted(at, text).length, 1, text);
     assert.deepEqual(unlisted('desktop/src/web/new.mjs', "import { x } from 'node:child_process';"), ['desktop/src/web/new.mjs loads child_process']);
-    for (const text of ["// ownProgram('curl')", "list.find((one) => one.id === 'x')", 'await run([...options], more)']) assert.deepEqual(unlisted(at, text), [], text);
+    for (const text of ["// ownProgram('curl')", "list.find((one) => one.id === 'x')", 'await run([...options], more)', 'export async function ownProgram(name, { env }) {', 'export async function findProgram(names, { files }) {']) assert.deepEqual(unlisted(at, text), [], text);
+  });
+
+  test('both pages say that tasks and Jira belong to the version of the application that has them', () => {
+    for (const [lang, said] of [['en', /Tasks and Jira come with the version of the application that has them\./], ['it', /Le attività e Jira arrivano con la versione dell'applicazione che le ha\./]]) assert.match(read(`site/src/content/docs/${lang}/start/records.md`), said);
   });
 
   test('the pages say which files, in which folder, and how to delete them', async () => {

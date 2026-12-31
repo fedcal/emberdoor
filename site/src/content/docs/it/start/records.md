@@ -37,8 +37,10 @@ Alcuni di questi possono usare la rete per conto proprio:
 
 ### Programmi avviati dall'applicazione per computer
 
-Avvia i tuoi programmi, con l'accesso che hanno già: non dà loro nessun token e non te ne chiede. Una versione senza
-attività non avvia `git`, `ps` né `taskkill`.
+Avvia i tuoi programmi, con l'accesso che hanno già: non dà loro nessun token e non te ne chiede.
+
+Le attività e Jira arrivano con la versione dell'applicazione che le ha. Ciò che una riga ne dice non accade in una
+versione precedente, che non avvia `git`, `ps` né `taskkill` e nessun programma per Jira.
 
 | Programma | Quando | Rete |
 |---|---|---|
