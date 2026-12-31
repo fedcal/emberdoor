@@ -15,7 +15,10 @@ async function load(kit) {
   const said = reply.ok ? reply.data : { state: 'failed', error: reply.error };
   const before = kit.get().jiraLink;
   const isSame = Boolean(before?.form) && before.said.site === said.site;
-  kit.change({ jiraLink: { ...FRESH, view: viewOf(said), ...before, ...aboutOf(said), form: said.state === 'found' ? (isSame ? before.form : formFor(said)) : null } });
+  // Both are about an answer of Jira, which may be gone by now: a page about nothing cannot be drawn.
+  const view = before && before.view !== 'linked' ? before.view : viewOf(said);
+  const shown = before?.shown && before.shown !== 'pasted' ? shownOf(said) : before?.shown ?? null;
+  kit.change({ jiraLink: { ...FRESH, ...before, ...aboutOf(said), view, shown, form: said.state === 'found' ? (isSame ? before.form : formFor(said)) : null } });
 }
 
 /** The page as it opens: what the last check came to decides which of the two it is. */

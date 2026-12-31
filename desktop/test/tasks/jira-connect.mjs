@@ -35,9 +35,12 @@ const plainOf = (markup) => markup.replace(/<[^>]*>/g, '\n').replace(/&#x27;/g, 
 /**
  * One app with the connections and the page of Jira. `platform` is the system it runs on, `more` what the part is given in another
  * way. `sent` has every request of the window, `texts()` what is on the page, and is strict about every text and every id.
+ * `broken` says which steps on the way could not be drawn.
  */
 export async function pages(draw, { language = 'it', faults, signIn = null, more = {}, ...options } = {}) {
   const it = await onJira({ faults, signIn, ...options });
+  // The page says "today" by the clock of this computer, so the invented Jira answers by it too.
+  it.site.jira.now = Date.now();
   const [sent, copied, opened] = [[], [], []];
   const jiraSeen = createJiraSeen({ dataStore: it.given.dataStore }, { now: it.site.now });
   const given = { ...it.given, jiraSeen, copyText: (text) => copied.push(text), openListed: async (page) => opened.push(page), ...more };
@@ -61,11 +64,13 @@ export async function pages(draw, { language = 'it', faults, signIn = null, more
     assert.doesNotMatch(markup, /undefined|\[object/);
     return { markup, ids, text: plainOf(markup) };
   }
+  const broken = [];
+  session.subscribe(() => { if (['connect', 'jira'].includes(session.getState().view)) try { texts(); } catch (error) { broken.push(error.message); } });
   /** Only the card of Jira. */
   function card() {
     const { markup } = texts('connect');
     const from = markup.indexOf('id="platform-jira"');
     return plainOf(markup.slice(from, markup.indexOf('id="toggle-jira"', from)));
   }
-  return { it, session, sent, copied, opened, jiraSeen, texts, card, link: () => session.getState().jiraLink, asked: () => it.site.asked.length, close: it.close };
+  return { it, session, broken, sent, copied, opened, jiraSeen, texts, card, link: () => session.getState().jiraLink, asked: () => it.site.asked.length, close: it.close };
 }

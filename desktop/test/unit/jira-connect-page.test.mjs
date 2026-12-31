@@ -10,7 +10,8 @@ let made;
 before(async () => { made = await drawing(); });
 after(() => made.remove());
 
-const withApp = (options, body) => async () => { const app = await pages(made.draw, options); try { await body(app); } finally { app.close(); } };
+/** The page is drawn at every step on the way, not only where it ends: a step that cannot be drawn leaves an empty window. */
+const withApp = (options, body) => async () => { const app = await pages(made.draw, options); try { await body(app); assert.deepEqual(app.broken, []); } finally { app.close(); } };
 /** Every sentence is there, one after the other or not. */
 const says = ({ text }, ...all) => { for (const one of all) assert.ok(text.includes(one), `the page does not say "${one}":\n${text}`); };
 const silentAbout = ({ text }, ...all) => { for (const one of all) assert.ok(!text.includes(one), `the page says "${one}"`); };
@@ -97,6 +98,14 @@ for (const [shown, options, words, card] of FAILED) {
     assert.match(app.card(), card);
   }));
 }
+
+test('a second try after a failed one goes well', withApp({ faults: { 'GET /myself': answers({}, 401) } }, async (app) => {
+  await connected(app);
+  assert.equal(app.link().shown, 'refused');
+  delete app.it.site.jira.faults['GET /myself'];
+  await app.session.connectJira();
+  assert.deepEqual([app.link().view, app.link().shown], ['linked', null]);
+}));
 
 test('no key under that name: Jira was asked nothing, and the place where it was looked for is said', withApp({ ends: () => ({ code: 2, stdout: JSON.stringify({ state: 'not-read', reason: 'not-signed-in', detail: 'key-not-found' }), stderr: '', reason: null }) }, async (app) => {
   await app.session.show('jira');
