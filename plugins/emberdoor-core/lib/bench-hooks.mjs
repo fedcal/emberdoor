@@ -23,6 +23,9 @@ const DEFAULT_N = 50;
 const MAX_N = 1000;
 const DEFAULT_THRESHOLD = 20;
 const FORMAT = 'emberdoor-bench-hooks';
+const SHORT = 'stop-verify, 50-line transcript';
+const LONG = 'stop-verify, 20 MB transcript';
+const LONG_BYTES = 20 * 2 ** 20;
 
 /** One representative payload per timed hook. The state directory name is built, not written. */
 const payloads = (root) => ({
@@ -33,7 +36,26 @@ const payloads = (root) => ({
   'prompt-context': { hook_event_name: 'UserPromptSubmit', session_id: 'bench', prompt: 'hello' },
   'session-start': { hook_event_name: 'SessionStart', session_id: 'bench', source: 'startup' },
   'stop-verify': { hook_event_name: 'Stop', session_id: 'bench', last_assistant_message: 'ok' },
+  // M94: the same turn at the end of a short and of a long session. The message claims nothing: one that
+  // holds a phrase the gate of 0.3.5 knew makes it read the whole file, as that release did.
+  [SHORT]: { hook_event_name: 'Stop', session_id: 'bench', last_assistant_message: 'ok', transcript_path: path.join(root, 'short.jsonl') },
+  [LONG]: { hook_event_name: 'Stop', session_id: 'bench', last_assistant_message: 'ok', transcript_path: path.join(root, 'long.jsonl') },
 });
+
+/** A command and its result, as Claude Code records them: two lines. */
+const turn = (id, command) => [
+  { message: { role: 'assistant', content: [{ type: 'tool_use', id, name: 'Bash', input: { command } }] } },
+  { message: { role: 'user', content: [{ type: 'tool_result', tool_use_id: id, is_error: false, content: '' }] } },
+].map((l) => `${JSON.stringify(l)}\n`).join('');
+
+/** What a person asks opens a turn. Both end with the same turn of 50 lines; the long one has 20 MB of earlier turns before it. */
+function writeTranscripts(root) {
+  const asked = `${JSON.stringify({ type: 'user', message: { role: 'user', content: 'Please go on.' } })}\n`;
+  const tail = asked + Array.from({ length: 24 }, (_, i) => turn(`t${i}`, `ls ${i}`)).join('') + `${JSON.stringify({ message: { role: 'assistant', content: [{ type: 'text', text: 'ok' }] } })}\n`;
+  const before = asked + turn('old', `echo ${'x'.repeat(2_000)}`);
+  fs.writeFileSync(path.join(root, 'short.jsonl'), tail);
+  fs.writeFileSync(path.join(root, 'long.jsonl'), before.repeat(Math.ceil(LONG_BYTES / before.length)) + tail);
+}
 
 /** Nearest-rank percentile of a numeric array (p in 0..100). */
 export function percentile(values, p) {
@@ -63,11 +85,13 @@ export function measureHooks(n) {
     fs.mkdirSync(state);
     fs.writeFileSync(path.join(state, 'config.json'), '{"hookTiming":false}');
     fs.writeFileSync(path.join(root, 'bench-new.txt'), 'x\n');
+    writeTranscripts(root);
     const hooks = {};
-    for (const [name, input] of Object.entries(payloads(root))) {
-      const script = path.join(HOOKS, `${name}.mjs`);
-      timeOnce(script, input, root); // one warm-up run, not counted
-      const samples = Array.from({ length: n }, () => timeOnce(script, input, root));
+    const cases = Object.entries(payloads(root)).map(([name, input]) => ({ name, input, script: path.join(HOOKS, `${name.split(',')[0]}.mjs`), samples: [] }));
+    for (const c of cases) timeOnce(c.script, c.input, root); // one warm-up run each, not counted
+    // In turn, so that a change in the load of the machine falls on every case alike.
+    for (let i = 0; i < n; i += 1) for (const c of cases) c.samples.push(timeOnce(c.script, c.input, root));
+    for (const { name, samples } of cases) {
       hooks[name] = { p50: round(percentile(samples, 50)), p95: round(percentile(samples, 95)), max: round(Math.max(...samples)), n };
     }
     return { format: FORMAT, version: 1, n, node: process.version, platform: process.platform, hooks };
@@ -76,12 +100,20 @@ export function measureHooks(n) {
   }
 }
 
+/** M94: what a long transcript adds to the Stop gate, at the median. */
+function transcriptLine({ hooks }) {
+  const [long, short] = [hooks[LONG]?.p50, hooks[SHORT]?.p50];
+  if (long === undefined || short === undefined) return [];
+  return [`stop-verify: p50 ${long} ms on a 20 MB transcript, ${short} ms on one of 50 lines (difference ${round(long - short)} ms)`];
+}
+
 export function renderHooks(m) {
   const w = Math.max(...Object.keys(m.hooks).map((k) => k.length)) + 2;
   return [
     `Emberdoor hook runtime cost: ${m.n} runs per hook, wall time in ms including Node start-up (${m.platform}, node ${m.node})`,
     `${'hook'.padEnd(w)}${'p50'.padStart(8)}${'p95'.padStart(8)}${'max'.padStart(8)}`,
     ...Object.entries(m.hooks).map(([k, v]) => `${k.padEnd(w)}${String(v.p50).padStart(8)}${String(v.p95).padStart(8)}${String(v.max).padStart(8)}`),
+    ...transcriptLine(m),
     'Measured and published; there is no latency budget and no gate on these figures.',
   ].join('\n');
 }

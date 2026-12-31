@@ -67,7 +67,9 @@ describe('emberdoor bench hooks', () => {
     assert.match(r.stdout, /guard-bash\s+[\d.]+\s+[\d.]+\s+[\d.]+/);
     assert.match(r.stdout, /no latency budget and no gate/);
     const m = JSON.parse(fs.readFileSync(out, 'utf8'));
-    assert.deepEqual(Object.keys(m.hooks).sort(), ['connector-gate', 'guard-bash', 'guard-write', 'prompt-context', 'session-start', 'stop-verify', 'track-read']);
+    assert.deepEqual(Object.keys(m.hooks).sort(), ['connector-gate', 'guard-bash', 'guard-write', 'prompt-context', 'session-start', 'stop-verify', 'stop-verify, 20 MB transcript', 'stop-verify, 50-line transcript', 'track-read']);
+    // M94: the two transcripts differ in length only, and the line that compares them is printed.
+    assert.match(r.stdout, /stop-verify: p50 [\d.]+ ms on a 20 MB transcript, [\d.]+ ms on one of 50 lines \(difference -?[\d.]+ ms\)/);
     for (const h of Object.values(m.hooks)) assert.ok(h.p50 > 0 && h.p95 >= h.p50 && h.max >= h.p95 && h.n === 2);
     assert.notEqual(bench('hooks', '--budget').status, 0, 'there is no --budget flag');
   });
