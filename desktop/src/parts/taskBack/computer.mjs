@@ -139,7 +139,7 @@ async function sendAll({ tasks, tell }, { id, line, made }, isStill) {
 }
 
 function createGoing(given, { mainBranchFile, jira }) {
-  const { tasks, tell } = given;
+  const { project, tasks, tell } = given;
   /** What was last shown: `{ folder, id, way, one, state, line, made }`: `one` is the way as it was found. */
   let shown = null;
   const now = (folder, id) => situation(given, mainBranchFile, folder, id);
@@ -164,7 +164,9 @@ function createGoing(given, { mainBranchFile, jira }) {
     if (shown?.folder !== folder || shown.id !== id) return { outcome: 'stale' };
     const plan = shown;
     shown = null;
-    const isStill = async (line) => { const found = await now(folder, id); return found !== null && isStillSo(found, { ...plan, line }); };
+    // Read of the open project, which can be another copy of the same repository by then.
+    const isOpen = () => project.folder() === folder;
+    const isStill = async (line) => { const found = isOpen() ? await now(folder, id) : null; return found !== null && isOpen() && isStillSo(found, { ...plan, line }); };
     if (!await isStill(plan.line)) return { outcome: 'stale' };
     // Before anything leaves, so that the reason is there whatever happens next.
     await tasks.history.add(id, plan.line);

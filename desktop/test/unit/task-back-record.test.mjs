@@ -29,18 +29,27 @@ describe('cancelling', () => {
   });
   test('says for each answer what is in the way, and the other ways after a merge give the same reason', () => {
     const rows = [
-      [factsOf({ read: known({ change: 'open' }) }), 'change-open'], [factsOf({ read: known({ released: true }) }), 'was-released'],
-      ...['in_verification', 'dev_queued', 'in_functional_test', 'mergeable'].map((state) => [factsOf({ state, read: known({ confirmed: false }) }), 'change-gone']),
+      [factsOf({ read: known({ change: 'open' }) }), 'change-open', 'still-open'], [factsOf({ read: known({ released: true }) }), 'was-released'],
+      ...['in_verification', 'dev_queued', 'in_functional_test', 'mergeable'].map((state) => [factsOf({ state, read: known({ confirmed: false }) }), 'change-gone', 'not-found']),
       [factsOf({ read: known({ confirmed: false, change: null }) }), 'not-confirmed'], [factsOf({ read: known({ confirmed: null, change: null }) }), 'not-confirmed'],
       [factsOf({ read: null }), 'not-confirmed'], [factsOf({ state: null, read: null }), 'merge-not-known'],
       ...['no-record', 'not-used', 'not-of-this-project', 'not-read', 'damaged', 'contradictory'].map((answer) => [notRead(answer), answer]),
       [notRead('contradictory', { change: 'merged' }), 'merged-there'],
+      // From there the record does not move any more, so waiting and checks change nothing.
+      [notRead('contradictory', { change: 'merged', recorded: { state: 'cancelled', since: null } }), 'contradictory'],
     ];
-    for (const [facts, reason] of rows) {
+    for (const [facts, reason, after = reason] of rows) {
       const { can, why } = at(facts);
-      assert.deepEqual([can.includes('cancel'), why.cancel, why.previous, why.revert], [false, reason, reason, reason], reason);
-      for (const language of ['en', 'it']) assert.ok(words[language][`taskBack.why.${reason}`], `${language} ${reason}`);
+      assert.deepEqual([can.includes('cancel'), why.cancel, why.previous, why.revert], [false, reason, after, after], reason);
+      for (const language of ['en', 'it']) for (const one of [reason, after]) assert.ok(words[language][`taskBack.why.${one}`], `${language} ${one}`);
     }
+  });
+  test('how to cancel is said beside the cancelling only', () => {
+    for (const reason of ['still-open', 'not-found']) for (const language of ['en', 'it']) assert.doesNotMatch(words[language][`taskBack.why.${reason}`], /cancel|annull/i, `${language} ${reason}`);
+  });
+  test('a release that does not list its tasks may have had this one, and the words say no more', () => {
+    assert.match(words.en['taskBack.why.was-released'], /may already have been.*may be merged/);
+    assert.match(words.it['taskBack.why.was-released'], /potrebbe essere già stata.*potrebbe essere già unita/);
   });
   test('with an open pull request the way out is to close it and the issue, which the record then follows', () => {
     for (const reason of ['change-open', 'change-gone']) {

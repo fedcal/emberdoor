@@ -102,7 +102,7 @@ async function preparedOf(writes, change, id) {
   return { preview: { id: preview.id, account: plain(preview.account), rows }, blocker: null };
 }
 
-function createMerging({ tasks, tell }, used) {
+function createMerging({ project, tasks, tell }, used) {
   /** What was last shown and may be merged: `{ folder, id, key, head, previewId }`. */
   let shown = null;
 
@@ -125,7 +125,9 @@ function createMerging({ tasks, tell }, used) {
     const { previewId, key } = shown;
     shown = null;
     // Both may have changed while the page was there, and again while the question of the system is: an approval that was taken back, a new commit on this computer.
-    const stillAllowed = async () => !await notYetOf(tasks, id) && !whyNotRead(await used.work.read(folder, key), head);
+    // The facts are those of the open project, which can be another copy of the same repository by then: so it is looked at before and after them.
+    const isOpen = () => project.folder() === folder;
+    const stillAllowed = async () => isOpen() && !await notYetOf(tasks, id) && !whyNotRead(await used.work.read(folder, key), head) && isOpen();
     if (!await stillAllowed()) return { outcome: 'stale' };
     const result = await tasks.writes.send(previewId, { stillAllowed }).finally(() => tell('task'));
     const failed = result.calls?.find(({ outcome }) => outcome !== 'done');

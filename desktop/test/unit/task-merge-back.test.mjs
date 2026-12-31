@@ -24,19 +24,20 @@ function page({ press = () => true } = {}) {
   const facts = { task: RECORD, mapped: ['mergeable'], analysis: null, approvals: [], taskNow: `sha256:${'b'.repeat(64)}`, delivery: { state: 'mergeable', since: '2026-12-25T08:00:00Z' }, deliveryRead: { answer: 'known', confirmed: true, change: 'none', released: false }, run: null, me: { provider: 'github', accountId: '583231' }, unread: [] };
   const github = createMergeGithub();
   const asked = [];
+  const here = { folder: '/work/orders' };
   github.pull = { ...github.pull, head: { ...github.pull.head, ref: '70' } };
   const now = () => new Date('2026-12-25T10:00:00Z');
   const { store: dataStore } = createMemoryStore();
   const history = createHistory({ dataStore, now });
   const writes = createWrites({ dataStore, askToConfirm: async () => press(), tasks: { history, store: {} }, now, githubMerge: createGithubMerge(givenOf(), { startProgram: github.startProgram, now, wait: async () => {} }) });
-  const given = { project: { seen: () => '/work/orders' }, tell: () => {}, delivery: { text: async () => null }, tasks: { store: { read: async () => RECORD }, facts: { read: async (id, how) => { asked.push(how); return { ...facts }; } }, history, writes } };
+  const given = { project: { seen: () => '/work/orders', folder: () => here.folder }, tell: () => {}, delivery: { text: async () => null }, tasks: { store: { read: async () => RECORD }, facts: { read: async (id, how) => { asked.push(how); here.onRead?.(); return { ...facts }; } }, history, writes } };
   const all = {
     ...backCommands(given, { mainBranchFile: { read: async () => ({ state: 'read', text: JSON.stringify({ stepStates: STATES }) }) } }),
     ...mergeCommands(given, { calls: createGithubCalls({ gh: { start: (args, options) => github.startProgram('gh', args, options) }, now }), work: { read: async () => ({ state: 'found', commit: HEAD }) }, files: async () => [] }),
   };
   const back = async () => { const { can, cannot } = await all['taskBack.read']({ id: TASK }); return { can: can.map(({ way }) => way), why: Object.fromEntries(cannot.map(({ way, why }) => [way, why])) }; };
   async function merge() { await all['taskMerge.read']({ id: TASK }); return all['taskMerge.merge']({ id: TASK, head: HEAD }); }
-  return { all, back, merge, facts, github, history, writes, asked };
+  return { all, back, merge, facts, github, history, writes, asked, here };
 }
 
 test('after a merge from this page the task is not cancelled, though the record still says that it can be merged', async () => {
@@ -129,4 +130,16 @@ for (const [name, more] of Object.entries(MEANWHILE)) {
 test('and when it cannot be read again at all, nothing is merged either', async () => {
   const s = page({ press: () => { s.facts.task = null; return true; } });
   assert.deepEqual([(await s.merge()).outcome, s.github.sent], ['refused', []]);
+});
+
+test('and when another copy of the same repository was opened, whose facts would let it go, nothing is merged', async () => {
+  const s = page({ press: () => { s.here.folder = '/work/orders-too'; return true; } });
+  const { outcome, reason, detail } = await s.merge();
+  assert.deepEqual([outcome, reason, detail, s.github.sent], ['refused', 'changed', 'changed-since', []]);
+});
+test('nor when that copy is opened while everything is read again, or was there for a part of it', async () => {
+  for (const after of ['/work/orders-too', '/work/orders']) {
+    const s = page({ press: () => { s.here.folder = after === '/work/orders' ? '/work/orders-too' : '/work/orders'; s.here.onRead = () => { s.here.folder = after; }; return true; } });
+    assert.deepEqual([(await s.merge()).outcome, s.github.sent], ['refused', []], after);
+  }
 });

@@ -37,7 +37,7 @@ function computer({ made = HEAD, git = 'found', press = () => true, facts = {} }
   const dataStore = createMemoryStore().store;
   const writes = createWrites({ dataStore, askToConfirm: async () => press(github), tasks: { history: createHistory({ dataStore, now }), store: {} }, now, githubMerge });
   const told = [];
-  const given = { project: { seen: () => '/work/orders' }, tell: (name) => told.push(name), tasks: { store: { read: async () => RECORD }, facts: { read: async () => ({ ...known }) }, writes } };
+  const given = { project: { seen: () => '/work/orders', folder: () => '/work/orders' }, tell: (name) => told.push(name), tasks: { store: { read: async () => RECORD }, facts: { read: async () => ({ ...known }) }, writes } };
   const asked = commands(given, {
     calls: createGithubCalls({ gh: { start: (args, options) => github.startProgram('gh', args, options) }, now }),
     work: { read: async () => (here.git === 'found' ? { state: 'found', commit: here.made } : { state: here.git }) },

@@ -45,8 +45,8 @@ function isMergedBy({ delivery, merges = { last: null, isUnsure: false } }) {
   return delivery && !merges.isUnsure ? false : null;
 }
 const saysMergedThere = ({ deliveryRead }) => deliveryRead?.answer === 'contradictory' && deliveryRead.change === 'merged';
-/** Why there is no record to rest on, by the answer that there was. */
-const whyNoRecord = (facts) => (saysMergedThere(facts) ? 'merged-there' : facts.deliveryRead?.answer ?? 'merge-not-known');
+/** Why there is no record to rest on, by the answer that there was. One that says "cancelled" does not follow the merge by itself, as the others do. */
+const whyNoRecord = (facts) => (saysMergedThere(facts) && facts.deliveryRead.recorded?.state !== 'cancelled' ? 'merged-there' : facts.deliveryRead?.answer ?? 'merge-not-known');
 /**
  * Two things have to say that nothing is merged: the record with GitHub (`isKnownNotMerged`), and the notes of the app, which know
  * of a merge that it has sent also when GitHub does not tie that pull request to the task. Null when both do, or what is in the way.
@@ -77,14 +77,19 @@ function cancelling(facts) {
   const why = whyNotKnown(facts);
   return why === null ? { can: ['cancel'], cannot: [] } : { can: [], cannot: not(why, 'cancel') };
 }
+/** Two reasons say how to cancel too, which is no way to these. */
+const WITHOUT_CANCELLING = Object.freeze({ 'change-open': 'still-open', 'change-gone': 'not-found' });
 /** What only a merged task has. */
-const notYet = (facts) => not(whyNotKnown(facts) ?? 'not-merged', 'previous', 'revert');
+function notYet(facts) {
+  const why = whyNotKnown(facts) ?? 'not-merged';
+  return not(WITHOUT_CANCELLING[why] ?? why, 'previous', 'revert');
+}
 
 function beforeMerge(facts) {
   const out = notYet(facts);
   if (facts.run) return { can: [], cannot: [...not('running', 'pause', 'analysis', 'cancel'), ...out] };
   // GitHub says that the work is merged: a pause would stop something that is over.
-  if (saysMergedThere(facts)) return { can: [], cannot: [...not('merged-there', 'pause', 'analysis', 'cancel'), ...out] };
+  if (saysMergedThere(facts)) return { can: [], cannot: [...not(whyNoRecord(facts), 'pause', 'analysis', 'cancel'), ...out] };
   const cancel = cancelling(facts);
   const hasYes = hasStandingYes(facts);
   return { can: ['pause', ...(hasYes ? ['analysis'] : []), ...cancel.can], cannot: [...(hasYes ? [] : not('no-approval', 'analysis')), ...cancel.cannot, ...out] };

@@ -163,10 +163,11 @@ describe('the reason, what is left, and the new task', () => {
 function app({ task = taskOf(), results = {}, prepared = {}, facts = {}, stepStates = STATES, disk = false, file = null, history = null, during = () => {} } = {}) {
   const records = new Map([[task.id, structuredClone(task)]]);
   const log = { sent: [], told: [], prepared: [] };
+  const here = { folder: '/work/orders' };
   const lines = [];
   const own = mapsWith(stepStates);
   const given = {
-    project: { seen: () => '/work/orders' }, tell: (name) => log.told.push(name), delivery: { text: async () => file },
+    project: { seen: () => '/work/orders', folder: () => here.folder }, tell: (name) => log.told.push(name), delivery: { text: async () => file },
     tasks: {
       writes: {
         prepare: async (change) => {
@@ -195,7 +196,7 @@ function app({ task = taskOf(), results = {}, prepared = {}, facts = {}, stepSta
   };
   const all = commands(given, { mainBranchFile: { read: async () => ({ state: 'read', text: JSON.stringify({ stepStates }) }) } });
   const run = (name, input = {}) => all[`taskBack.${name}`]({ id: task.id, ...input });
-  return { run, log, lines, now: () => records.get(task.id).fields.state.read, move: (state) => records.set(task.id, taskOf({ state })) };
+  return { run, log, lines, here, now: () => records.get(task.id).fields.state.read, move: (state) => records.set(task.id, taskOf({ state })) };
 }
 const REASON = { way: 'pause', reason: 'We wait for the customer' };
 
@@ -220,6 +221,15 @@ describe('the panel, on the computer', () => {
     await host.run('prepare', { way: 'resume' });
     assert.deepEqual([(await host.run('send')).outcome, host.now(), host.log.sent], ['done', 'In Progress', ['state', 'comment', 'state']]);
     assert.ok(host.log.told.includes('tasks'));
+  });
+  test('nothing is sent when another copy of the same repository was opened while the system asked', async () => {
+    const host = app({ facts: { delivery: 'in_development' }, during: () => { host.here.folder = '/work/orders-too'; } });
+    for (const input of [REASON, { ...REASON, way: 'cancel' }]) {
+      host.here.folder = '/work/orders';
+      await host.run('prepare', input);
+      const { outcome, reason, detail } = await host.run('send');
+      assert.deepEqual([outcome, reason, detail, host.log.sent, host.now()], ['refused', 'changed', 'changed-since', [], 'In Progress'], input.way);
+    }
   });
   test('half done: only the part that is missing is done again, also after a restart', async () => {
     const results = { comment: { outcome: 'refused', calls: [{ what: 'comment', outcome: 'refused', reason: 'no-right' }] } };
