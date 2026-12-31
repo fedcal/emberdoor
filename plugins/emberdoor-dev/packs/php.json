@@ -20,6 +20,7 @@
       "The cache of PHPStan when the configuration sets tmpDir: it is written there, also inside the project",
       "Known vulnerabilities in the packages: the audit command is shown, and it asks a registry, so the pack does not run it",
       "Templates of Blade or Twig, and PHP in files with another ending than .php and .phtml",
+      "Whether the PHP on PATH is the version the project runs on: php -l judges by the one it finds",
       "Types and calls in a project that does not have PHPStan: there only php -l runs",
       "Psalm, PHP_CodeSniffer and PHP-CS-Fixer: run the ones the project has"
     ]

@@ -1,0 +1,116 @@
+{
+  "schema": "pack.v6",
+  "pack": {
+    "id": "ruby",
+    "kind": "stack",
+    "name": "Ruby and Rails",
+    "scope": "A Ruby project, with or without Rails: what Ruby, RuboCop and Brakeman report, and what only a reader can judge.",
+    "lastReviewed": null
+  },
+  "boundary": {
+    "never": [
+      "says that code is correct or secure: it reports what these checks can see",
+      "installs a gem, asks for a download, or gives a tool an option that changes a file of the project",
+      "starts RuboCop when a file of options could make it rewrite the code, or its settings come from an address",
+      "calls a project clean when a tool read no file, stopped early or counted more than could be read",
+      "turns an item of the reading list into a finding: no tool looked at it"
+    ],
+    "notCovered": [
+      "What the Gemfile and the extensions of RuboCop do: they are programs, and could change a file or use the network",
+      "Problems the project tells RuboCop or Brakeman to leave out: disabled cops, .rubocop_todo.yml, Exclude, skipped checks and config/brakeman.ignore",
+      "What a configuration taken from a gem with inherit_gem asks for: the pack does not open the gem",
+      "Security checks in an application without Brakeman in its bundle, and in an engine or a part that is not the folder of the application",
+      "Whether the Ruby on PATH is the one of the project, when neither .ruby-version nor .tool-versions says it",
+      "Ruby inside ERB, Haml and Slim templates, which only Brakeman reads, for security",
+      "Known vulnerabilities in the gems: the audit command is shown, and it asks a database, so the pack does not run it",
+      "Support dates of Ruby and Rails: the dated table of Emberdoor does not hold them"
+    ]
+  },
+  "stack": {
+    "detect": { "stacks": ["ruby"] },
+    "runsCode": "Bundler runs the Gemfile, and RuboCop loads the extensions and the files that its configuration requires: those are programs of the project and of its gems. Ruby compiles the other files and runs none, and Brakeman reads them.",
+    "verify": [
+      { "kind": "test", "command": "bin/rails test", "needs": [{ "kind": "glob", "target": "bin/rails" }] },
+      { "kind": "test", "command": "bundle exec rspec", "needs": [{ "kind": "glob", "target": "{.rspec,spec/spec_helper.rb}" }] },
+      { "kind": "test", "command": "bundle exec rake test", "needs": [{ "kind": "glob", "target": "Rakefile" }] },
+      { "kind": "lint", "command": "bundle exec rubocop", "needs": [{ "kind": "glob", "target": ".rubocop.yml" }] },
+      { "kind": "audit", "command": "bundle exec bundler-audit check --update" }
+    ],
+    "lifecycle": [],
+    "checks": [
+      {
+        "id": "syntax",
+        "title": "Ruby cannot read a file",
+        "severity": "high",
+        "kind": "script",
+        "target": "scripts/ruby/check.mjs",
+        "args": ["syntax"],
+        "starts": "ruby -e, which compiles each file with RubyVM::InstructionSequence and runs none",
+        "failureMode": "The program stops with a SyntaxError when it loads the file, which can be long after the start.",
+        "remedy": "Correct the line Ruby names, or the block that is left open above it.",
+        "source": { "title": "Ruby documentation: RubyVM::InstructionSequence", "url": "https://docs.ruby-lang.org/en/3.4/RubyVM/InstructionSequence.html", "checkedOn": "2026-12-31" }
+      },
+      {
+        "id": "rubocop",
+        "title": "RuboCop reports an offense",
+        "severity": "low",
+        "kind": "script",
+        "target": "scripts/ruby/check.mjs",
+        "args": ["rubocop"],
+        "starts": "bundle exec rubocop --format json --cache false --no-server",
+        "needs": [{ "kind": "glob", "target": ".rubocop.yml" }, { "kind": "regex", "target": "Gemfile.lock", "pattern": "^ {4}rubocop \\(", "flags": "m" }],
+        "failureMode": "The code breaks a rule the project has chosen. A Lint rule names code that does not do what it seems to do.",
+        "remedy": "Correct the line, or change the rule in .rubocop.yml if the project does not want it.",
+        "source": { "title": "RuboCop documentation: command-line reference", "url": "https://docs.rubocop.org/rubocop/latest/usage/cli_reference.html", "checkedOn": "2026-12-31" }
+      },
+      {
+        "id": "brakeman",
+        "title": "Brakeman reports a possible vulnerability",
+        "severity": "medium",
+        "kind": "script",
+        "target": "scripts/ruby/check.mjs",
+        "args": ["brakeman"],
+        "starts": "bundle exec brakeman --quiet --no-pager --format json",
+        "needs": [{ "kind": "regex", "target": "Gemfile.lock", "pattern": "^ {4}brakeman \\(", "flags": "m" }, { "kind": "glob", "target": "config/brakeman.yml" }],
+        "failureMode": "Data of a request reaches a query, a command, a page or a redirect without a check: whoever sends it decides what happens.",
+        "remedy": "Follow the value from the request to the line. Brakeman says how sure it is, and the severity here follows that.",
+        "source": { "title": "Brakeman: options", "url": "https://brakemanscanner.org/docs/options/", "checkedOn": "2026-12-31" }
+      }
+    ],
+    "tools": [],
+    "reading": [
+      {
+        "id": "record-of-another",
+        "title": "A record is loaded by its id alone",
+        "severity": "high",
+        "look": "Model.find(params[:id]) in a controller, with no check of who asks. The query belongs behind the user, such as current_user.projects.find(params[:id]), or behind a policy that runs for every action.",
+        "failureMode": "A user who changes the number in the address reads or changes a record of someone else.",
+        "source": { "title": "Rails guides: Securing Rails Applications", "url": "https://guides.rubyonrails.org/security.html", "checkedOn": "2026-12-31" }
+      },
+      {
+        "id": "permitted-too-much",
+        "title": "A form may set an attribute it should not",
+        "severity": "high",
+        "look": "The lists in expect and permit: role, admin, owner or account identifiers, prices and states. Such an attribute is set by the code, after a check, and not taken from the form.",
+        "failureMode": "Whoever sends the form adds the attribute by hand and gives themselves the right or the price.",
+        "source": { "title": "Rails guides: strong parameters", "url": "https://guides.rubyonrails.org/action_controller_overview.html", "checkedOn": "2026-12-31" }
+      },
+      {
+        "id": "query-per-record",
+        "title": "A query runs once for each record",
+        "severity": "medium",
+        "look": "A loop or a template that calls an association of each record, over a query without includes, preload or eager_load.",
+        "failureMode": "The page is quick with ten records and stops answering with ten thousand.",
+        "source": { "title": "Rails guides: N + 1 queries", "url": "https://guides.rubyonrails.org/active_record_querying.html", "checkedOn": "2026-12-31" }
+      },
+      {
+        "id": "outside-before-commit",
+        "title": "Something outside the database happens before the commit",
+        "severity": "medium",
+        "look": "after_save, after_create and after_destroy, and code inside a transaction, that send a message, call a service, delete a file or start a job with the record. after_commit runs when the change is there.",
+        "failureMode": "The transaction is rolled back and the message is already sent, or a job looks for a record that is not there yet.",
+        "source": { "title": "Rails guides: Active Record callbacks", "url": "https://guides.rubyonrails.org/active_record_callbacks.html", "checkedOn": "2026-12-31" }
+      }
+    ]
+  }
+}

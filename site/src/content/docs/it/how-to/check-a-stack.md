@@ -106,6 +106,7 @@ rust runs code of this project: Cargo compiles and runs the build scripts (build
 | `flutter` | `dart analyze` | nessuno: con un plugin dell'analizzatore non parte |
 | `swift` | `swiftlint lint` | nessuno |
 | `php` | `php -l`, e il PHPStan in `vendor/bin` | l'autoloader di Composer, e i file di bootstrap e le estensioni che la configurazione di PHPStan nomina |
+| `ruby` | `ruby`, che compila ogni file e non ne esegue nessuno; il RuboCop e il Brakeman del bundle | il Gemfile, e le estensioni e i file che la configurazione di RuboCop richiede |
 | `angular`, `dotnet`, `go`, `jvm`, `python`, `react-next` | nessuno strumento, solo i controlli del pacchetto | nessuno |
 
 Emberdoor non passa alcuna opzione che modifichi un file, e non chiede agli strumenti di scaricare nulla. Non può
@@ -120,6 +121,7 @@ programma al suo posto, non lo avvia. La risposta è UNKNOWN, codice di uscita 2
 | `rust` | `.cargo/config.toml` ha un alias di nome `clippy`, un `rustc`, `rustc-wrapper` o `rustc-workspace-wrapper`, o un `include`; oppure `rust-toolchain.toml` indica una toolchain con `path`; oppure i flag di Rust, `build.warnings` o un alias nasconderebbero ogni avviso, anche nell'ambiente, in una cartella superiore o in quella di Cargo |
 | `flutter` | un `analysis_options.yaml`, o un file che include, nomina un plugin dell'analizzatore o potrebbe farlo |
 | `swift` | un `.swiftlint.yml` prende `parent_config` o `child_config` da un indirizzo, ne indica uno che non c'è, o imposta `write_baseline` o `check_for_updates` |
+| `ruby` | un file `.rubocop` o `RUBOCOP_OPTS` contiene un'opzione che potrebbe riscrivere file o cambiare ciò che viene segnalato; un `.rubocop.yml` eredita da un indirizzo o da un file che non c'è, o contiene ERB; `config/brakeman.yml` imposta `output_files`; `.bundle/config` permette a Bundler di installare gem o scrivere `Gemfile.lock` |
 
 Le impostazioni in YAML vengono lette quando sono semplici: una chiave per riga, con valori ed elenchi semplici.
 Un'ancora, un alias, un tag, una mappa fra parentesi graffe o una variabile non vengono letti, e ciò che non viene letto
@@ -215,8 +217,20 @@ Lo stesso elenco, con le parole del pacchetto, è stampato da `stacks show`. Una
 - La cache di PHPStan quando la configurazione imposta `tmpDir`: PHPStan scrive lì, anche dentro il progetto.
 - Le vulnerabilità note nei pacchetti. `stacks show` stampa il comando di audit, che interroga un registro.
 - I template di Blade o Twig, e il PHP nei file che non finiscono in `.php` o `.phtml`.
+- Se il PHP nel `PATH` è la versione su cui gira il progetto: `php -l` giudica con quello che trova.
 - Tipi e chiamate in un progetto che non ha PHPStan: lì gira solo `php -l`.
 - Psalm, PHP_CodeSniffer e PHP-CS-Fixer.
+
+### Ruby e Rails (`ruby`)
+
+- Che cosa fanno il Gemfile e le estensioni di RuboCop.
+- I problemi che il progetto dice a RuboCop o a Brakeman di tralasciare: cop disattivati, `.rubocop_todo.yml`, `Exclude`, controlli saltati e `config/brakeman.ignore`.
+- Che cosa chiede una configurazione presa da una gem con `inherit_gem`: il pacchetto non apre la gem.
+- I controlli di sicurezza in un'applicazione senza Brakeman nel bundle, e in un engine. Controlla la cartella dell'applicazione, con `--at`.
+- Se il Ruby nel `PATH` è quello del progetto, quando né `.ruby-version` né `.tool-versions` lo dicono. Quando indicano un'altra versione, la risposta è UNKNOWN.
+- Il Ruby dentro i template ERB, Haml e Slim: lo legge solo Brakeman, per la sicurezza.
+- Le vulnerabilità note nelle gem. `stacks show` stampa il comando di audit, che interroga un database.
+- Le date di supporto di Ruby e Rails.
 
 ### Angular (`angular`)
 

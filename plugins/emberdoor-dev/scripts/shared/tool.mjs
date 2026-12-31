@@ -4,6 +4,7 @@
  *   onPath(name)                  the file of a program on PATH, from an absolute entry outside the repository; or null.
  *   start(command, args, { env }) { code, stdout, stderr }, or { problem } when it did not end by itself.
  *   inTemp(work)                  work(folder) with a new temporary folder, removed afterwards.
+ *   reportIn(stdout, isIt)       the last line that is a JSON object of the wanted kind; or null. Code of the project may print before it.
  *   reasonOf(run)                 the line of a failed run that says why, with the next one when it ends in a colon.
  *   relative(file)                a path the tool printed, from the current folder.
  *   notOnPath(name)               the reason to give when it is missing.
@@ -44,6 +45,13 @@ export function start(command, args, { env = {} } = {}) {
 export function inTemp(work) {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'stack-tool-'));
   try { return work(dir); } finally { fs.rmSync(dir, { recursive: true, force: true, maxRetries: 3 }); }
+}
+
+export function reportIn(stdout, isIt) {
+  for (const line of stdout.split(/\r?\n/).reverse()) {
+    try { const doc = JSON.parse(line); if (doc && isIt(doc)) return doc; } catch { /* a line of something else */ }
+  }
+  return null;
 }
 
 export function reasonOf({ code, stdout, stderr }) {

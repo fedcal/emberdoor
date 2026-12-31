@@ -96,6 +96,11 @@ const VARS = [
     it: 'Il tempo, in millisecondi, che `emberdoor stacks check` dà a uno script di un pacchetto per il suo strumento. Segue `--timeout`.',
   },
   {
+    name: 'RUBOCOP_OPTS', audience: 'user',
+    en: 'Options that RuboCop adds to every run. The Ruby pack of `emberdoor stacks check` does not start RuboCop when one could rewrite files or change what is reported.',
+    it: 'Opzioni che RuboCop aggiunge a ogni esecuzione. Il pacchetto Ruby di `emberdoor stacks check` non avvia RuboCop quando una potrebbe riscrivere file o cambiare ciò che viene segnalato.',
+  },
+  {
     name: 'CARGO_HOME', audience: 'user',
     en: 'The folder of Cargo. The Rust pack of `emberdoor stacks check` reads `config.toml` there, to see whether a setting hides the warnings of Clippy. Without it: `.cargo` in your home folder.',
     it: 'La cartella di Cargo. Il pacchetto Rust di `emberdoor stacks check` legge lì `config.toml`, per vedere se un\'impostazione nasconde gli avvisi di Clippy. Se manca: `.cargo` nella tua cartella personale.',

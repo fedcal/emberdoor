@@ -1,0 +1,590 @@
+{
+  "note": "Recorded by running the pack on these files with the real tool, in a container with no network. {project} stands for the folder of the project, {temp} for the temporary folder of the run.",
+  "recordedOn": "2026-12-31",
+  "tools": [
+    {
+      "name": "ruby",
+      "version": "ruby 3.4.13 (2026-11-19 revision 48857d6f2e) +PRISM [aarch64-linux]",
+      "image": "ruby:3-slim, with RuboCop 1.93.0 and Brakeman 8.1.1"
+    },
+    {
+      "name": "bundle",
+      "version": "Bundler version 2.6.9",
+      "image": "ruby:3-slim, with RuboCop 1.93.0 and Brakeman 8.1.1"
+    }
+  ],
+  "cases": {
+    "clean": {
+      "files": {
+        "Gemfile": "source \"https://rubygems.org\"\ngem \"rubocop\"\ngem \"brakeman\"\n",
+        "Gemfile.lock": "GEM\n  remote: https://rubygems.org/\n  specs:\n    ast (2.4.3)\n    brakeman (8.1.1)\n      racc\n    json (2.9.1)\n    language_server-protocol (3.17.0.6)\n    lint_roller (1.1.0)\n    parallel (2.3.1)\n    parser (3.3.14.0)\n      ast (~> 2.4.1)\n      racc\n    prism (2.3.0-aarch64-linux-gnu)\n    racc (1.8.1)\n    rainbow (3.1.1)\n    regexp_parser (2.14.2)\n    rubocop (1.93.0)\n      json (>= 2.3)\n      language_server-protocol (~> 3.17.0.2)\n      lint_roller (~> 1.1.0)\n      parallel (>= 1.10)\n      parser (>= 3.3.0.2)\n      rainbow (>= 2.2.2, < 4.0)\n      regexp_parser (>= 2.11.3, < 3.0)\n      rubocop-ast (>= 1.54.0, < 2.0)\n      ruby-progressbar (~> 1.7)\n      unicode-display_width (>= 2.4.0, < 4.0)\n    rubocop-ast (1.54.0)\n      ast (~> 2.4)\n      parser (>= 3.3.7.2)\n      prism (>= 1.7)\n      racc\n    ruby-progressbar (1.13.0)\n    unicode-display_width (3.3.0)\n      unicode-emoji (~> 4.3)\n    unicode-emoji (4.3.0)\n\nPLATFORMS\n  aarch64-linux-gnu\n\nDEPENDENCIES\n  brakeman\n  rubocop\n\nBUNDLED WITH\n   2.6.9\n",
+        ".rubocop.yml": "AllCops:\n  NewCops: disable\n  DisabledByDefault: true\n  SuggestExtensions: false\nLint:\n  Enabled: true\nLayout/LineLength:\n  Enabled: true\n",
+        "lib/price.rb": "class Price\n  def larger(one, two)\n    [one, two].max\n  end\nend\n",
+        "config/application.rb": "require \"rails/all\"\n\nmodule Shop\n  class Application < Rails::Application\n    config.load_defaults 8.0\n  end\nend\n",
+        "config/routes.rb": "Rails.application.routes.draw do\n  resources :users\nend\n",
+        "app/models/user.rb": "class User < ApplicationRecord\nend\n",
+        "app/controllers/users_controller.rb": "class UsersController < ApplicationController\n  def index\n    @users = User.where(name: params[:name])\n  end\nend\n"
+      },
+      "runs": [
+        {
+          "tool": "ruby",
+          "args": [
+            "--disable=gems",
+            "-W0",
+            "-rjson",
+            "-e",
+            "ARGV.each { |f| e = nil; begin; RubyVM::InstructionSequence.compile_file(f); rescue SyntaxError => e; end; puts JSON.generate([RUBY_VERSION, f, e && e.message.dup.force_encoding(\"UTF-8\").scrub]) }",
+            "--",
+            "Gemfile",
+            "app/controllers/users_controller.rb",
+            "app/models/user.rb",
+            "config/application.rb",
+            "config/routes.rb",
+            "lib/price.rb"
+          ],
+          "code": 0,
+          "stdout": "[\"3.4.13\",\"Gemfile\",null]\n[\"3.4.13\",\"app/controllers/users_controller.rb\",null]\n[\"3.4.13\",\"app/models/user.rb\",null]\n[\"3.4.13\",\"config/application.rb\",null]\n[\"3.4.13\",\"config/routes.rb\",null]\n[\"3.4.13\",\"lib/price.rb\",null]\n",
+          "stderr": ""
+        },
+        {
+          "tool": "bundle",
+          "args": [
+            "exec",
+            "rubocop",
+            "--format",
+            "json",
+            "--cache",
+            "false",
+            "--no-server"
+          ],
+          "code": 0,
+          "stdout": "{\"metadata\":{\"rubocop_version\":\"1.93.0\",\"ruby_engine\":\"ruby\",\"ruby_version\":\"3.4.13\",\"ruby_patchlevel\":\"195\",\"ruby_platform\":\"aarch64-linux\"},\"files\":[{\"path\":\"Gemfile\",\"offenses\":[]},{\"path\":\"app/controllers/users_controller.rb\",\"offenses\":[]},{\"path\":\"app/models/user.rb\",\"offenses\":[]},{\"path\":\"config/application.rb\",\"offenses\":[]},{\"path\":\"config/routes.rb\",\"offenses\":[]},{\"path\":\"lib/price.rb\",\"offenses\":[]}],\"summary\":{\"offense_count\":0,\"target_file_count\":6,\"inspected_file_count\":6}}",
+          "stderr": ""
+        },
+        {
+          "tool": "bundle",
+          "args": [
+            "exec",
+            "brakeman",
+            "--quiet",
+            "--no-pager",
+            "--format",
+            "json"
+          ],
+          "code": 0,
+          "stdout": "{\n  \"scan_info\": {\n    \"app_path\": \"{project}\",\n    \"rails_version\": \"4.x\",\n    \"security_warnings\": 0,\n    \"start_time\": \"2026-12-31 22:17:05 +0000\",\n    \"end_time\": \"2026-12-31 22:17:05 +0000\",\n    \"duration\": 0.134428209,\n    \"checks_performed\": [\n      \"BasicAuth\",\n      \"BasicAuthTimingAttack\",\n      \"CSRFTokenForgeryCVE\",\n      \"ContentTag\",\n      \"CookieSerialization\",\n      \"CreateWith\",\n      \"CrossSiteScripting\",\n      \"DefaultRoutes\",\n      \"Deserialize\",\n      \"DetailedExceptions\",\n      \"DigestDoS\",\n      \"DynamicFinders\",\n      \"EOLRails\",\n      \"EOLRuby\",\n      \"EscapeFunction\",\n      \"Evaluation\",\n      \"Execute\",\n      \"FileAccess\",\n      \"FileDisclosure\",\n      \"FilterSkipping\",\n      \"ForgerySetting\",\n      \"HeaderDoS\",\n      \"I18nXSS\",\n      \"JRubyXML\",\n      \"JSONEncoding\",\n      \"JSONEntityEscape\",\n      \"JSONParsing\",\n      \"LinkTo\",\n      \"LinkToHref\",\n      \"MailTo\",\n      \"MassAssignment\",\n      \"MimeTypeDoS\",\n      \"ModelAttrAccessible\",\n      \"ModelAttributes\",\n      \"ModelSerialize\",\n      \"NestedAttributes\",\n      \"NestedAttributesBypass\",\n      \"NumberToCurrency\",\n      \"PageCachingCVE\",\n      \"Pathname\",\n      \"PermitAttributes\",\n      \"QuoteTableName\",\n      \"Ransack\",\n      \"Redirect\",\n      \"RegexDoS\",\n      \"Render\",\n      \"RenderDoS\",\n      \"RenderInline\",\n      \"RenderRCE\",\n      \"ResponseSplitting\",\n      \"RouteDoS\",\n      \"Ruby2Shell\",\n      \"SQL\",\n      \"SQLCVEs\",\n      \"SSLVerify\",\n      \"SafeBufferManipulation\",\n      \"SanitizeConfigCve\",\n      \"SanitizeMethods\",\n      \"SelectTag\",\n      \"SelectVulnerability\",\n      \"Send\",\n      \"SendFile\",\n      \"SessionManipulation\",\n      \"SessionSettings\",\n      \"SimpleFormat\",\n      \"SingleQuotes\",\n      \"SkipBeforeFilter\",\n      \"SprocketsPathTraversal\",\n      \"StripTags\",\n      \"SymbolDoSCVE\",\n      \"TemplateInjection\",\n      \"TranslateBug\",\n      \"UnsafeReflection\",\n      \"UnsafeReflectionMethods\",\n      \"ValidationRegex\",\n      \"VerbConfusion\",\n      \"WeakRSAKey\",\n      \"WithoutProtection\",\n      \"XMLDoS\",\n      \"YAMLParsing\"\n    ],\n    \"number_of_controllers\": 1,\n    \"number_of_models\": 1,\n    \"number_of_templates\": 0,\n    \"ruby_version\": \"3.4.13\",\n    \"brakeman_version\": \"8.1.1\"\n  },\n  \"warnings\": [],\n  \"ignored_warnings\": [],\n  \"errors\": [],\n  \"obsolete\": []\n}\n",
+          "stderr": ""
+        }
+      ],
+      "exit": 0
+    },
+    "faulty": {
+      "files": {
+        "Gemfile": "source \"https://rubygems.org\"\ngem \"rubocop\"\ngem \"brakeman\"\n",
+        "Gemfile.lock": "GEM\n  remote: https://rubygems.org/\n  specs:\n    ast (2.4.3)\n    brakeman (8.1.1)\n      racc\n    json (2.9.1)\n    language_server-protocol (3.17.0.6)\n    lint_roller (1.1.0)\n    parallel (2.3.1)\n    parser (3.3.14.0)\n      ast (~> 2.4.1)\n      racc\n    prism (2.3.0-aarch64-linux-gnu)\n    racc (1.8.1)\n    rainbow (3.1.1)\n    regexp_parser (2.14.2)\n    rubocop (1.93.0)\n      json (>= 2.3)\n      language_server-protocol (~> 3.17.0.2)\n      lint_roller (~> 1.1.0)\n      parallel (>= 1.10)\n      parser (>= 3.3.0.2)\n      rainbow (>= 2.2.2, < 4.0)\n      regexp_parser (>= 2.11.3, < 3.0)\n      rubocop-ast (>= 1.54.0, < 2.0)\n      ruby-progressbar (~> 1.7)\n      unicode-display_width (>= 2.4.0, < 4.0)\n    rubocop-ast (1.54.0)\n      ast (~> 2.4)\n      parser (>= 3.3.7.2)\n      prism (>= 1.7)\n      racc\n    ruby-progressbar (1.13.0)\n    unicode-display_width (3.3.0)\n      unicode-emoji (~> 4.3)\n    unicode-emoji (4.3.0)\n\nPLATFORMS\n  aarch64-linux-gnu\n\nDEPENDENCIES\n  brakeman\n  rubocop\n\nBUNDLED WITH\n   2.6.9\n",
+        ".rubocop.yml": "AllCops:\n  NewCops: disable\n  DisabledByDefault: true\n  SuggestExtensions: false\nLint:\n  Enabled: true\nLayout/LineLength:\n  Enabled: true\n",
+        "lib/price.rb": "class Price\n  def larger(one, two)\n    unused = 1\n    [one, two].max\n  rescue Exception\n    nil\n  end\nend\n",
+        "config/application.rb": "require \"rails/all\"\n\nmodule Shop\n  class Application < Rails::Application\n    config.load_defaults 8.0\n  end\nend\n",
+        "config/routes.rb": "Rails.application.routes.draw do\n  resources :users\nend\n",
+        "app/models/user.rb": "class User < ApplicationRecord\nend\n",
+        "app/controllers/users_controller.rb": "class UsersController < ApplicationController\n  def index\n    @users = User.where(\"name = '#{params[:name]}'\")\n    `ls #{params[:dir]}`\n  end\nend\n"
+      },
+      "runs": [
+        {
+          "tool": "ruby",
+          "args": [
+            "--disable=gems",
+            "-W0",
+            "-rjson",
+            "-e",
+            "ARGV.each { |f| e = nil; begin; RubyVM::InstructionSequence.compile_file(f); rescue SyntaxError => e; end; puts JSON.generate([RUBY_VERSION, f, e && e.message.dup.force_encoding(\"UTF-8\").scrub]) }",
+            "--",
+            "Gemfile",
+            "app/controllers/users_controller.rb",
+            "app/models/user.rb",
+            "config/application.rb",
+            "config/routes.rb",
+            "lib/price.rb"
+          ],
+          "code": 0,
+          "stdout": "[\"3.4.13\",\"Gemfile\",null]\n[\"3.4.13\",\"app/controllers/users_controller.rb\",null]\n[\"3.4.13\",\"app/models/user.rb\",null]\n[\"3.4.13\",\"config/application.rb\",null]\n[\"3.4.13\",\"config/routes.rb\",null]\n[\"3.4.13\",\"lib/price.rb\",null]\n",
+          "stderr": ""
+        },
+        {
+          "tool": "bundle",
+          "args": [
+            "exec",
+            "rubocop",
+            "--format",
+            "json",
+            "--cache",
+            "false",
+            "--no-server"
+          ],
+          "code": 1,
+          "stdout": "{\"metadata\":{\"rubocop_version\":\"1.93.0\",\"ruby_engine\":\"ruby\",\"ruby_version\":\"3.4.13\",\"ruby_patchlevel\":\"195\",\"ruby_platform\":\"aarch64-linux\"},\"files\":[{\"path\":\"Gemfile\",\"offenses\":[]},{\"path\":\"app/controllers/users_controller.rb\",\"offenses\":[]},{\"path\":\"app/models/user.rb\",\"offenses\":[]},{\"path\":\"config/application.rb\",\"offenses\":[]},{\"path\":\"config/routes.rb\",\"offenses\":[]},{\"path\":\"lib/price.rb\",\"offenses\":[{\"severity\":\"warning\",\"message\":\"Useless assignment to variable - `unused`.\",\"cop_name\":\"Lint/UselessAssignment\",\"corrected\":false,\"correctable\":true,\"location\":{\"start_line\":3,\"start_column\":5,\"last_line\":3,\"last_column\":10,\"length\":6,\"line\":3,\"column\":5},\"correction\":{\"safe\":true,\"edits\":[{\"start_line\":3,\"start_column\":5,\"last_line\":3,\"last_column\":13,\"begin_pos\":39,\"end_pos\":48,\"replacement\":\"\"}]}},{\"severity\":\"warning\",\"message\":\"Avoid rescuing the `Exception` class. Perhaps you meant to rescue `StandardError`?\",\"cop_name\":\"Lint/RescueException\",\"corrected\":false,\"correctable\":false,\"location\":{\"start_line\":5,\"start_column\":3,\"last_line\":6,\"last_column\":7,\"length\":24,\"line\":5,\"column\":3}}]}],\"summary\":{\"offense_count\":2,\"target_file_count\":6,\"inspected_file_count\":6}}",
+          "stderr": ""
+        },
+        {
+          "tool": "bundle",
+          "args": [
+            "exec",
+            "brakeman",
+            "--quiet",
+            "--no-pager",
+            "--format",
+            "json"
+          ],
+          "code": 3,
+          "stdout": "{\n  \"scan_info\": {\n    \"app_path\": \"{project}\",\n    \"rails_version\": \"4.x\",\n    \"security_warnings\": 2,\n    \"start_time\": \"2026-12-31 22:17:08 +0000\",\n    \"end_time\": \"2026-12-31 22:17:08 +0000\",\n    \"duration\": 0.124701167,\n    \"checks_performed\": [\n      \"BasicAuth\",\n      \"BasicAuthTimingAttack\",\n      \"CSRFTokenForgeryCVE\",\n      \"ContentTag\",\n      \"CookieSerialization\",\n      \"CreateWith\",\n      \"CrossSiteScripting\",\n      \"DefaultRoutes\",\n      \"Deserialize\",\n      \"DetailedExceptions\",\n      \"DigestDoS\",\n      \"DynamicFinders\",\n      \"EOLRails\",\n      \"EOLRuby\",\n      \"EscapeFunction\",\n      \"Evaluation\",\n      \"Execute\",\n      \"FileAccess\",\n      \"FileDisclosure\",\n      \"FilterSkipping\",\n      \"ForgerySetting\",\n      \"HeaderDoS\",\n      \"I18nXSS\",\n      \"JRubyXML\",\n      \"JSONEncoding\",\n      \"JSONEntityEscape\",\n      \"JSONParsing\",\n      \"LinkTo\",\n      \"LinkToHref\",\n      \"MailTo\",\n      \"MassAssignment\",\n      \"MimeTypeDoS\",\n      \"ModelAttrAccessible\",\n      \"ModelAttributes\",\n      \"ModelSerialize\",\n      \"NestedAttributes\",\n      \"NestedAttributesBypass\",\n      \"NumberToCurrency\",\n      \"PageCachingCVE\",\n      \"Pathname\",\n      \"PermitAttributes\",\n      \"QuoteTableName\",\n      \"Ransack\",\n      \"Redirect\",\n      \"RegexDoS\",\n      \"Render\",\n      \"RenderDoS\",\n      \"RenderInline\",\n      \"RenderRCE\",\n      \"ResponseSplitting\",\n      \"RouteDoS\",\n      \"Ruby2Shell\",\n      \"SQL\",\n      \"SQLCVEs\",\n      \"SSLVerify\",\n      \"SafeBufferManipulation\",\n      \"SanitizeConfigCve\",\n      \"SanitizeMethods\",\n      \"SelectTag\",\n      \"SelectVulnerability\",\n      \"Send\",\n      \"SendFile\",\n      \"SessionManipulation\",\n      \"SessionSettings\",\n      \"SimpleFormat\",\n      \"SingleQuotes\",\n      \"SkipBeforeFilter\",\n      \"SprocketsPathTraversal\",\n      \"StripTags\",\n      \"SymbolDoSCVE\",\n      \"TemplateInjection\",\n      \"TranslateBug\",\n      \"UnsafeReflection\",\n      \"UnsafeReflectionMethods\",\n      \"ValidationRegex\",\n      \"VerbConfusion\",\n      \"WeakRSAKey\",\n      \"WithoutProtection\",\n      \"XMLDoS\",\n      \"YAMLParsing\"\n    ],\n    \"number_of_controllers\": 1,\n    \"number_of_models\": 1,\n    \"number_of_templates\": 0,\n    \"ruby_version\": \"3.4.13\",\n    \"brakeman_version\": \"8.1.1\"\n  },\n  \"warnings\": [\n    {\n      \"warning_type\": \"Command Injection\",\n      \"warning_code\": 14,\n      \"fingerprint\": \"5791774e65603455a57b93619ccbcb7f328d0d78340682e251ef602b52a0c8ab\",\n      \"check_name\": \"Execute\",\n      \"message\": \"Possible command injection\",\n      \"file\": \"app/controllers/users_controller.rb\",\n      \"line\": 4,\n      \"link\": \"https://brakemanscanner.org/docs/warning_types/command_injection/\",\n      \"code\": \"`ls #{params[:dir]}`\",\n      \"render_path\": null,\n      \"location\": {\n        \"type\": \"method\",\n        \"class\": \"UsersController\",\n        \"method\": \"index\"\n      },\n      \"user_input\": \"params[:dir]\",\n      \"confidence\": \"High\",\n      \"cwe_id\": [\n        77\n      ]\n    },\n    {\n      \"warning_type\": \"SQL Injection\",\n      \"warning_code\": 0,\n      \"fingerprint\": \"f7cfa64aa7e0e285682df17439ccac6158dd4ee3d22f1acae8e497aab1cf6ea6\",\n      \"check_name\": \"SQL\",\n      \"message\": \"Possible SQL injection\",\n      \"file\": \"app/controllers/users_controller.rb\",\n      \"line\": 3,\n      \"link\": \"https://brakemanscanner.org/docs/warning_types/sql_injection/\",\n      \"code\": \"User.where(\\\"name = '#{params[:name]}'\\\")\",\n      \"render_path\": null,\n      \"location\": {\n        \"type\": \"method\",\n        \"class\": \"UsersController\",\n        \"method\": \"index\"\n      },\n      \"user_input\": \"params[:name]\",\n      \"confidence\": \"Medium\",\n      \"cwe_id\": [\n        89\n      ]\n    }\n  ],\n  \"ignored_warnings\": [],\n  \"errors\": [],\n  \"obsolete\": []\n}\n",
+          "stderr": ""
+        }
+      ],
+      "exit": 1
+    },
+    "broken": {
+      "files": {
+        "Gemfile": "source \"https://rubygems.org\"\ngem \"rubocop\"\ngem \"brakeman\"\n",
+        "Gemfile.lock": "GEM\n  remote: https://rubygems.org/\n  specs:\n    ast (2.4.3)\n    brakeman (8.1.1)\n      racc\n    json (2.9.1)\n    language_server-protocol (3.17.0.6)\n    lint_roller (1.1.0)\n    parallel (2.3.1)\n    parser (3.3.14.0)\n      ast (~> 2.4.1)\n      racc\n    prism (2.3.0-aarch64-linux-gnu)\n    racc (1.8.1)\n    rainbow (3.1.1)\n    regexp_parser (2.14.2)\n    rubocop (1.93.0)\n      json (>= 2.3)\n      language_server-protocol (~> 3.17.0.2)\n      lint_roller (~> 1.1.0)\n      parallel (>= 1.10)\n      parser (>= 3.3.0.2)\n      rainbow (>= 2.2.2, < 4.0)\n      regexp_parser (>= 2.11.3, < 3.0)\n      rubocop-ast (>= 1.54.0, < 2.0)\n      ruby-progressbar (~> 1.7)\n      unicode-display_width (>= 2.4.0, < 4.0)\n    rubocop-ast (1.54.0)\n      ast (~> 2.4)\n      parser (>= 3.3.7.2)\n      prism (>= 1.7)\n      racc\n    ruby-progressbar (1.13.0)\n    unicode-display_width (3.3.0)\n      unicode-emoji (~> 4.3)\n    unicode-emoji (4.3.0)\n\nPLATFORMS\n  aarch64-linux-gnu\n\nDEPENDENCIES\n  brakeman\n  rubocop\n\nBUNDLED WITH\n   2.6.9\n",
+        ".rubocop.yml": "AllCops:\n  NewCops: disable\n  DisabledByDefault: true\n  SuggestExtensions: false\nLint:\n  Enabled: true\nLayout/LineLength:\n  Enabled: true\n",
+        "lib/price.rb": "class Price\n  def larger(one, two)\n    [one, two].max\n  end\nend\n",
+        "lib/open.rb": "def open_one\n  call(\nend\n",
+        "lib/runs.rb": "BEGIN { puts \"RAN\" }\nputs \"RAN\"\n"
+      },
+      "runs": [
+        {
+          "tool": "ruby",
+          "args": [
+            "--disable=gems",
+            "-W0",
+            "-rjson",
+            "-e",
+            "ARGV.each { |f| e = nil; begin; RubyVM::InstructionSequence.compile_file(f); rescue SyntaxError => e; end; puts JSON.generate([RUBY_VERSION, f, e && e.message.dup.force_encoding(\"UTF-8\").scrub]) }",
+            "--",
+            "Gemfile",
+            "lib/open.rb",
+            "lib/price.rb",
+            "lib/runs.rb"
+          ],
+          "code": 0,
+          "stdout": "[\"3.4.13\",\"Gemfile\",null]\n[\"3.4.13\",\"lib/open.rb\",\"lib/open.rb:3: syntax error found\\n  1 | def open_one\\n  2 |   call(\\n> 3 | end\\n    | ^~~ unexpected 'end'; expected a `)` to close the arguments\\n\"]\n[\"3.4.13\",\"lib/price.rb\",null]\n[\"3.4.13\",\"lib/runs.rb\",null]\n",
+          "stderr": ""
+        },
+        {
+          "tool": "bundle",
+          "args": [
+            "exec",
+            "rubocop",
+            "--format",
+            "json",
+            "--cache",
+            "false",
+            "--no-server"
+          ],
+          "code": 1,
+          "stdout": "{\"metadata\":{\"rubocop_version\":\"1.93.0\",\"ruby_engine\":\"ruby\",\"ruby_version\":\"3.4.13\",\"ruby_patchlevel\":\"195\",\"ruby_platform\":\"aarch64-linux\"},\"files\":[{\"path\":\"Gemfile\",\"offenses\":[]},{\"path\":\"lib/open.rb\",\"offenses\":[{\"severity\":\"fatal\",\"message\":\"unexpected token kEND\\n(Using Ruby 2.7 parser; configure using `TargetRubyVersion` parameter, under `AllCops`)\",\"cop_name\":\"Lint/Syntax\",\"corrected\":false,\"correctable\":false,\"location\":{\"start_line\":3,\"start_column\":1,\"last_line\":3,\"last_column\":3,\"length\":3,\"line\":3,\"column\":1}}]},{\"path\":\"lib/price.rb\",\"offenses\":[]},{\"path\":\"lib/runs.rb\",\"offenses\":[]}],\"summary\":{\"offense_count\":1,\"target_file_count\":4,\"inspected_file_count\":4}}",
+          "stderr": ""
+        }
+      ],
+      "exit": 2
+    },
+    "no-file": {
+      "files": {
+        "Gemfile": "source \"https://rubygems.org\"\ngem \"rubocop\"\ngem \"brakeman\"\n",
+        "Gemfile.lock": "GEM\n  remote: https://rubygems.org/\n  specs:\n    ast (2.4.3)\n    brakeman (8.1.1)\n      racc\n    json (2.9.1)\n    language_server-protocol (3.17.0.6)\n    lint_roller (1.1.0)\n    parallel (2.3.1)\n    parser (3.3.14.0)\n      ast (~> 2.4.1)\n      racc\n    prism (2.3.0-aarch64-linux-gnu)\n    racc (1.8.1)\n    rainbow (3.1.1)\n    regexp_parser (2.14.2)\n    rubocop (1.93.0)\n      json (>= 2.3)\n      language_server-protocol (~> 3.17.0.2)\n      lint_roller (~> 1.1.0)\n      parallel (>= 1.10)\n      parser (>= 3.3.0.2)\n      rainbow (>= 2.2.2, < 4.0)\n      regexp_parser (>= 2.11.3, < 3.0)\n      rubocop-ast (>= 1.54.0, < 2.0)\n      ruby-progressbar (~> 1.7)\n      unicode-display_width (>= 2.4.0, < 4.0)\n    rubocop-ast (1.54.0)\n      ast (~> 2.4)\n      parser (>= 3.3.7.2)\n      prism (>= 1.7)\n      racc\n    ruby-progressbar (1.13.0)\n    unicode-display_width (3.3.0)\n      unicode-emoji (~> 4.3)\n    unicode-emoji (4.3.0)\n\nPLATFORMS\n  aarch64-linux-gnu\n\nDEPENDENCIES\n  brakeman\n  rubocop\n\nBUNDLED WITH\n   2.6.9\n",
+        ".rubocop.yml": "AllCops:\n  NewCops: disable\n  Exclude:\n    - \"**/*\"\n",
+        "lib/price.rb": "class Price\n  def larger(one, two)\n    [one, two].max\n  end\nend\n"
+      },
+      "runs": [
+        {
+          "tool": "ruby",
+          "args": [
+            "--disable=gems",
+            "-W0",
+            "-rjson",
+            "-e",
+            "ARGV.each { |f| e = nil; begin; RubyVM::InstructionSequence.compile_file(f); rescue SyntaxError => e; end; puts JSON.generate([RUBY_VERSION, f, e && e.message.dup.force_encoding(\"UTF-8\").scrub]) }",
+            "--",
+            "Gemfile",
+            "lib/price.rb"
+          ],
+          "code": 0,
+          "stdout": "[\"3.4.13\",\"Gemfile\",null]\n[\"3.4.13\",\"lib/price.rb\",null]\n",
+          "stderr": ""
+        },
+        {
+          "tool": "bundle",
+          "args": [
+            "exec",
+            "rubocop",
+            "--format",
+            "json",
+            "--cache",
+            "false",
+            "--no-server"
+          ],
+          "code": 0,
+          "stdout": "{\"metadata\":{\"rubocop_version\":\"1.93.0\",\"ruby_engine\":\"ruby\",\"ruby_version\":\"3.4.13\",\"ruby_patchlevel\":\"195\",\"ruby_platform\":\"aarch64-linux\"},\"files\":[],\"summary\":{\"offense_count\":0,\"target_file_count\":0,\"inspected_file_count\":0}}",
+          "stderr": ""
+        }
+      ],
+      "exit": 2
+    },
+    "cop-crash": {
+      "files": {
+        "Gemfile": "source \"https://rubygems.org\"\ngem \"rubocop\"\ngem \"brakeman\"\n",
+        "Gemfile.lock": "GEM\n  remote: https://rubygems.org/\n  specs:\n    ast (2.4.3)\n    brakeman (8.1.1)\n      racc\n    json (2.9.1)\n    language_server-protocol (3.17.0.6)\n    lint_roller (1.1.0)\n    parallel (2.3.1)\n    parser (3.3.14.0)\n      ast (~> 2.4.1)\n      racc\n    prism (2.3.0-aarch64-linux-gnu)\n    racc (1.8.1)\n    rainbow (3.1.1)\n    regexp_parser (2.14.2)\n    rubocop (1.93.0)\n      json (>= 2.3)\n      language_server-protocol (~> 3.17.0.2)\n      lint_roller (~> 1.1.0)\n      parallel (>= 1.10)\n      parser (>= 3.3.0.2)\n      rainbow (>= 2.2.2, < 4.0)\n      regexp_parser (>= 2.11.3, < 3.0)\n      rubocop-ast (>= 1.54.0, < 2.0)\n      ruby-progressbar (~> 1.7)\n      unicode-display_width (>= 2.4.0, < 4.0)\n    rubocop-ast (1.54.0)\n      ast (~> 2.4)\n      parser (>= 3.3.7.2)\n      prism (>= 1.7)\n      racc\n    ruby-progressbar (1.13.0)\n    unicode-display_width (3.3.0)\n      unicode-emoji (~> 4.3)\n    unicode-emoji (4.3.0)\n\nPLATFORMS\n  aarch64-linux-gnu\n\nDEPENDENCIES\n  brakeman\n  rubocop\n\nBUNDLED WITH\n   2.6.9\n",
+        ".rubocop.yml": "require: ./cop.rb\nAllCops:\n  NewCops: disable\n  DisabledByDefault: true\nX/Bad:\n  Enabled: true\n",
+        "cop.rb": "puts \"ready {}\"\nmodule RuboCop\n  module Cop\n    module X\n      class Bad < Base\n        def on_send(_node)\n          raise \"boom\"\n        end\n      end\n    end\n  end\nend\n",
+        "lib/price.rb": "class Price\n  def larger(one, two)\n    [one, two].max\n  end\nend\n"
+      },
+      "runs": [
+        {
+          "tool": "ruby",
+          "args": [
+            "--disable=gems",
+            "-W0",
+            "-rjson",
+            "-e",
+            "ARGV.each { |f| e = nil; begin; RubyVM::InstructionSequence.compile_file(f); rescue SyntaxError => e; end; puts JSON.generate([RUBY_VERSION, f, e && e.message.dup.force_encoding(\"UTF-8\").scrub]) }",
+            "--",
+            "Gemfile",
+            "cop.rb",
+            "lib/price.rb"
+          ],
+          "code": 0,
+          "stdout": "[\"3.4.13\",\"Gemfile\",null]\n[\"3.4.13\",\"cop.rb\",null]\n[\"3.4.13\",\"lib/price.rb\",null]\n",
+          "stderr": ""
+        },
+        {
+          "tool": "bundle",
+          "args": [
+            "exec",
+            "rubocop",
+            "--format",
+            "json",
+            "--cache",
+            "false",
+            "--no-server"
+          ],
+          "code": 1,
+          "stdout": "ready {}\n{\"metadata\":{\"rubocop_version\":\"1.93.0\",\"ruby_engine\":\"ruby\",\"ruby_version\":\"3.4.13\",\"ruby_patchlevel\":\"195\",\"ruby_platform\":\"aarch64-linux\"},\"files\":[{\"path\":\"Gemfile\",\"offenses\":[],\"errors\":[\"An error occurred while X/Bad cop was inspecting Gemfile:1:0.\"]},{\"path\":\"cop.rb\",\"offenses\":[],\"errors\":[\"An error occurred while X/Bad cop was inspecting cop.rb:1:0.\"]},{\"path\":\"lib/price.rb\",\"offenses\":[],\"errors\":[\"An error occurred while X/Bad cop was inspecting lib/price.rb:3:4.\"]}],\"summary\":{\"offense_count\":0,\"target_file_count\":3,\"inspected_file_count\":3,\"error_count\":3}}",
+          "stderr": "An error occurred while X/Bad cop was inspecting {project}/Gemfile:1:0.\nTo see the complete backtrace run rubocop -d.\nAn error occurred while X/Bad cop was inspecting {project}/Gemfile:2:0.\nTo see the complete backtrace run rubocop -d.\nAn error occurred while X/Bad cop was inspecting {project}/Gemfile:3:0.\nTo see the complete backtrace run rubocop -d.\nAn error occurred while X/Bad cop was inspecting {project}/cop.rb:1:0.\nTo see the complete backtrace run rubocop -d.\nAn error occurred while X/Bad cop was inspecting {project}/cop.rb:7:10.\nTo see the complete backtrace run rubocop -d.\nAn error occurred while X/Bad cop was inspecting {project}/lib/price.rb:3:4.\nTo see the complete backtrace run rubocop -d.\n\n6 errors occurred:\nAn error occurred while X/Bad cop was inspecting {project}/Gemfile:1:0.\nAn error occurred while X/Bad cop was inspecting {project}/Gemfile:2:0.\nAn error occurred while X/Bad cop was inspecting {project}/Gemfile:3:0.\nAn error occurred while X/Bad cop was inspecting {project}/cop.rb:1:0.\nAn error occurred while X/Bad cop was inspecting {project}/cop.rb:7:10.\nAn error occurred while X/Bad cop was inspecting {project}/lib/price.rb:3:4.\nErrors are usually caused by RuboCop bugs.\nPlease, update to the latest RuboCop version if not already in use, and report a bug if the issue still occurs on this version.\nhttps://github.com/rubocop/rubocop/issues\n\nMention the following information in the issue report:\n1.93.0 (using Parser 3.3.14.0, rubocop-ast 1.54.0, analyzing as Ruby 2.7, running on ruby 3.4.13) [aarch64-linux]\n"
+        }
+      ],
+      "exit": 2
+    },
+    "wrong-config": {
+      "files": {
+        "Gemfile": "source \"https://rubygems.org\"\ngem \"rubocop\"\ngem \"brakeman\"\n",
+        "Gemfile.lock": "GEM\n  remote: https://rubygems.org/\n  specs:\n    ast (2.4.3)\n    brakeman (8.1.1)\n      racc\n    json (2.9.1)\n    language_server-protocol (3.17.0.6)\n    lint_roller (1.1.0)\n    parallel (2.3.1)\n    parser (3.3.14.0)\n      ast (~> 2.4.1)\n      racc\n    prism (2.3.0-aarch64-linux-gnu)\n    racc (1.8.1)\n    rainbow (3.1.1)\n    regexp_parser (2.14.2)\n    rubocop (1.93.0)\n      json (>= 2.3)\n      language_server-protocol (~> 3.17.0.2)\n      lint_roller (~> 1.1.0)\n      parallel (>= 1.10)\n      parser (>= 3.3.0.2)\n      rainbow (>= 2.2.2, < 4.0)\n      regexp_parser (>= 2.11.3, < 3.0)\n      rubocop-ast (>= 1.54.0, < 2.0)\n      ruby-progressbar (~> 1.7)\n      unicode-display_width (>= 2.4.0, < 4.0)\n    rubocop-ast (1.54.0)\n      ast (~> 2.4)\n      parser (>= 3.3.7.2)\n      prism (>= 1.7)\n      racc\n    ruby-progressbar (1.13.0)\n    unicode-display_width (3.3.0)\n      unicode-emoji (~> 4.3)\n    unicode-emoji (4.3.0)\n\nPLATFORMS\n  aarch64-linux-gnu\n\nDEPENDENCIES\n  brakeman\n  rubocop\n\nBUNDLED WITH\n   2.6.9\n",
+        ".rubocop.yml": "Style/Nope:\n  Enabled: true\n",
+        "lib/price.rb": "class Price\n  def larger(one, two)\n    [one, two].max\n  end\nend\n"
+      },
+      "runs": [
+        {
+          "tool": "ruby",
+          "args": [
+            "--disable=gems",
+            "-W0",
+            "-rjson",
+            "-e",
+            "ARGV.each { |f| e = nil; begin; RubyVM::InstructionSequence.compile_file(f); rescue SyntaxError => e; end; puts JSON.generate([RUBY_VERSION, f, e && e.message.dup.force_encoding(\"UTF-8\").scrub]) }",
+            "--",
+            "Gemfile",
+            "lib/price.rb"
+          ],
+          "code": 0,
+          "stdout": "[\"3.4.13\",\"Gemfile\",null]\n[\"3.4.13\",\"lib/price.rb\",null]\n",
+          "stderr": ""
+        },
+        {
+          "tool": "bundle",
+          "args": [
+            "exec",
+            "rubocop",
+            "--format",
+            "json",
+            "--cache",
+            "false",
+            "--no-server"
+          ],
+          "code": 2,
+          "stdout": "",
+          "stderr": "Error: unrecognized cop or department Style/Nope found in .rubocop.yml\nDid you mean `Style/Not`, `Style/For`, `Style/Next`?\n"
+        }
+      ],
+      "exit": 2
+    },
+    "options": {
+      "files": {
+        "Gemfile": "source \"https://rubygems.org\"\ngem \"rubocop\"\ngem \"brakeman\"\n",
+        "Gemfile.lock": "GEM\n  remote: https://rubygems.org/\n  specs:\n    ast (2.4.3)\n    brakeman (8.1.1)\n      racc\n    json (2.9.1)\n    language_server-protocol (3.17.0.6)\n    lint_roller (1.1.0)\n    parallel (2.3.1)\n    parser (3.3.14.0)\n      ast (~> 2.4.1)\n      racc\n    prism (2.3.0-aarch64-linux-gnu)\n    racc (1.8.1)\n    rainbow (3.1.1)\n    regexp_parser (2.14.2)\n    rubocop (1.93.0)\n      json (>= 2.3)\n      language_server-protocol (~> 3.17.0.2)\n      lint_roller (~> 1.1.0)\n      parallel (>= 1.10)\n      parser (>= 3.3.0.2)\n      rainbow (>= 2.2.2, < 4.0)\n      regexp_parser (>= 2.11.3, < 3.0)\n      rubocop-ast (>= 1.54.0, < 2.0)\n      ruby-progressbar (~> 1.7)\n      unicode-display_width (>= 2.4.0, < 4.0)\n    rubocop-ast (1.54.0)\n      ast (~> 2.4)\n      parser (>= 3.3.7.2)\n      prism (>= 1.7)\n      racc\n    ruby-progressbar (1.13.0)\n    unicode-display_width (3.3.0)\n      unicode-emoji (~> 4.3)\n    unicode-emoji (4.3.0)\n\nPLATFORMS\n  aarch64-linux-gnu\n\nDEPENDENCIES\n  brakeman\n  rubocop\n\nBUNDLED WITH\n   2.6.9\n",
+        ".rubocop.yml": "AllCops:\n  NewCops: disable\n  DisabledByDefault: true\n  SuggestExtensions: false\nLint:\n  Enabled: true\nLayout/LineLength:\n  Enabled: true\n",
+        ".rubocop": "--autocorrect-all\n",
+        "lib/price.rb": "class Price\n  def larger(one, two)\n    [one, two].max\n  end\nend\n"
+      },
+      "runs": [
+        {
+          "tool": "ruby",
+          "args": [
+            "--disable=gems",
+            "-W0",
+            "-rjson",
+            "-e",
+            "ARGV.each { |f| e = nil; begin; RubyVM::InstructionSequence.compile_file(f); rescue SyntaxError => e; end; puts JSON.generate([RUBY_VERSION, f, e && e.message.dup.force_encoding(\"UTF-8\").scrub]) }",
+            "--",
+            "Gemfile",
+            "lib/price.rb"
+          ],
+          "code": 0,
+          "stdout": "[\"3.4.13\",\"Gemfile\",null]\n[\"3.4.13\",\"lib/price.rb\",null]\n",
+          "stderr": ""
+        }
+      ],
+      "exit": 2
+    },
+    "no-lock": {
+      "files": {
+        "Gemfile": "source \"https://rubygems.org\"\ngem \"rubocop\"\ngem \"brakeman\"\n",
+        ".rubocop.yml": "AllCops:\n  NewCops: disable\n  DisabledByDefault: true\n  SuggestExtensions: false\nLint:\n  Enabled: true\nLayout/LineLength:\n  Enabled: true\n",
+        "lib/price.rb": "class Price\n  def larger(one, two)\n    [one, two].max\n  end\nend\n"
+      },
+      "runs": [
+        {
+          "tool": "ruby",
+          "args": [
+            "--disable=gems",
+            "-W0",
+            "-rjson",
+            "-e",
+            "ARGV.each { |f| e = nil; begin; RubyVM::InstructionSequence.compile_file(f); rescue SyntaxError => e; end; puts JSON.generate([RUBY_VERSION, f, e && e.message.dup.force_encoding(\"UTF-8\").scrub]) }",
+            "--",
+            "Gemfile",
+            "lib/price.rb"
+          ],
+          "code": 0,
+          "stdout": "[\"3.4.13\",\"Gemfile\",null]\n[\"3.4.13\",\"lib/price.rb\",null]\n",
+          "stderr": ""
+        }
+      ],
+      "exit": 2
+    },
+    "skipped-all": {
+      "files": {
+        "Gemfile": "source \"https://rubygems.org\"\ngem \"rubocop\"\ngem \"brakeman\"\n",
+        "Gemfile.lock": "GEM\n  remote: https://rubygems.org/\n  specs:\n    ast (2.4.3)\n    brakeman (8.1.1)\n      racc\n    json (2.9.1)\n    language_server-protocol (3.17.0.6)\n    lint_roller (1.1.0)\n    parallel (2.3.1)\n    parser (3.3.14.0)\n      ast (~> 2.4.1)\n      racc\n    prism (2.3.0-aarch64-linux-gnu)\n    racc (1.8.1)\n    rainbow (3.1.1)\n    regexp_parser (2.14.2)\n    rubocop (1.93.0)\n      json (>= 2.3)\n      language_server-protocol (~> 3.17.0.2)\n      lint_roller (~> 1.1.0)\n      parallel (>= 1.10)\n      parser (>= 3.3.0.2)\n      rainbow (>= 2.2.2, < 4.0)\n      regexp_parser (>= 2.11.3, < 3.0)\n      rubocop-ast (>= 1.54.0, < 2.0)\n      ruby-progressbar (~> 1.7)\n      unicode-display_width (>= 2.4.0, < 4.0)\n    rubocop-ast (1.54.0)\n      ast (~> 2.4)\n      parser (>= 3.3.7.2)\n      prism (>= 1.7)\n      racc\n    ruby-progressbar (1.13.0)\n    unicode-display_width (3.3.0)\n      unicode-emoji (~> 4.3)\n    unicode-emoji (4.3.0)\n\nPLATFORMS\n  aarch64-linux-gnu\n\nDEPENDENCIES\n  brakeman\n  rubocop\n\nBUNDLED WITH\n   2.6.9\n",
+        ".rubocop.yml": "AllCops:\n  NewCops: disable\n  DisabledByDefault: true\n  SuggestExtensions: false\nLint:\n  Enabled: true\nLayout/LineLength:\n  Enabled: true\n",
+        "config/application.rb": "require \"rails/all\"\n\nmodule Shop\n  class Application < Rails::Application\n    config.load_defaults 8.0\n  end\nend\n",
+        "config/routes.rb": "Rails.application.routes.draw do\n  resources :users\nend\n",
+        "app/models/user.rb": "class User < ApplicationRecord\nend\n",
+        "app/controllers/users_controller.rb": "class UsersController < ApplicationController\n  def index\n    @users = User.where(\"name = '#{params[:name]}'\")\n    `ls #{params[:dir]}`\n  end\nend\n",
+        "config/brakeman.yml": ":skip_files:\n  - app/\n  - config/\n"
+      },
+      "runs": [
+        {
+          "tool": "ruby",
+          "args": [
+            "--disable=gems",
+            "-W0",
+            "-rjson",
+            "-e",
+            "ARGV.each { |f| e = nil; begin; RubyVM::InstructionSequence.compile_file(f); rescue SyntaxError => e; end; puts JSON.generate([RUBY_VERSION, f, e && e.message.dup.force_encoding(\"UTF-8\").scrub]) }",
+            "--",
+            "Gemfile",
+            "app/controllers/users_controller.rb",
+            "app/models/user.rb",
+            "config/application.rb",
+            "config/routes.rb"
+          ],
+          "code": 0,
+          "stdout": "[\"3.4.13\",\"Gemfile\",null]\n[\"3.4.13\",\"app/controllers/users_controller.rb\",null]\n[\"3.4.13\",\"app/models/user.rb\",null]\n[\"3.4.13\",\"config/application.rb\",null]\n[\"3.4.13\",\"config/routes.rb\",null]\n",
+          "stderr": ""
+        },
+        {
+          "tool": "bundle",
+          "args": [
+            "exec",
+            "rubocop",
+            "--format",
+            "json",
+            "--cache",
+            "false",
+            "--no-server"
+          ],
+          "code": 0,
+          "stdout": "{\"metadata\":{\"rubocop_version\":\"1.93.0\",\"ruby_engine\":\"ruby\",\"ruby_version\":\"3.4.13\",\"ruby_patchlevel\":\"195\",\"ruby_platform\":\"aarch64-linux\"},\"files\":[{\"path\":\"Gemfile\",\"offenses\":[]},{\"path\":\"app/controllers/users_controller.rb\",\"offenses\":[]},{\"path\":\"app/models/user.rb\",\"offenses\":[]},{\"path\":\"config/application.rb\",\"offenses\":[]},{\"path\":\"config/routes.rb\",\"offenses\":[]}],\"summary\":{\"offense_count\":0,\"target_file_count\":5,\"inspected_file_count\":5}}",
+          "stderr": ""
+        },
+        {
+          "tool": "bundle",
+          "args": [
+            "exec",
+            "brakeman",
+            "--quiet",
+            "--no-pager",
+            "--format",
+            "json"
+          ],
+          "code": 0,
+          "stdout": "{\n  \"scan_info\": {\n    \"app_path\": \"{project}\",\n    \"rails_version\": \"4.x\",\n    \"security_warnings\": 0,\n    \"start_time\": \"2026-12-31 22:17:20 +0000\",\n    \"end_time\": \"2026-12-31 22:17:20 +0000\",\n    \"duration\": 0.0669285,\n    \"checks_performed\": [\n      \"BasicAuth\",\n      \"BasicAuthTimingAttack\",\n      \"CSRFTokenForgeryCVE\",\n      \"ContentTag\",\n      \"CookieSerialization\",\n      \"CreateWith\",\n      \"CrossSiteScripting\",\n      \"DefaultRoutes\",\n      \"Deserialize\",\n      \"DetailedExceptions\",\n      \"DigestDoS\",\n      \"DynamicFinders\",\n      \"EOLRails\",\n      \"EOLRuby\",\n      \"EscapeFunction\",\n      \"Evaluation\",\n      \"Execute\",\n      \"FileAccess\",\n      \"FileDisclosure\",\n      \"FilterSkipping\",\n      \"ForgerySetting\",\n      \"HeaderDoS\",\n      \"I18nXSS\",\n      \"JRubyXML\",\n      \"JSONEncoding\",\n      \"JSONEntityEscape\",\n      \"JSONParsing\",\n      \"LinkTo\",\n      \"LinkToHref\",\n      \"MailTo\",\n      \"MassAssignment\",\n      \"MimeTypeDoS\",\n      \"ModelAttrAccessible\",\n      \"ModelAttributes\",\n      \"ModelSerialize\",\n      \"NestedAttributes\",\n      \"NestedAttributesBypass\",\n      \"NumberToCurrency\",\n      \"PageCachingCVE\",\n      \"Pathname\",\n      \"PermitAttributes\",\n      \"QuoteTableName\",\n      \"Ransack\",\n      \"Redirect\",\n      \"RegexDoS\",\n      \"Render\",\n      \"RenderDoS\",\n      \"RenderInline\",\n      \"RenderRCE\",\n      \"ResponseSplitting\",\n      \"RouteDoS\",\n      \"Ruby2Shell\",\n      \"SQL\",\n      \"SQLCVEs\",\n      \"SSLVerify\",\n      \"SafeBufferManipulation\",\n      \"SanitizeConfigCve\",\n      \"SanitizeMethods\",\n      \"SelectTag\",\n      \"SelectVulnerability\",\n      \"Send\",\n      \"SendFile\",\n      \"SessionManipulation\",\n      \"SessionSettings\",\n      \"SimpleFormat\",\n      \"SingleQuotes\",\n      \"SkipBeforeFilter\",\n      \"SprocketsPathTraversal\",\n      \"StripTags\",\n      \"SymbolDoSCVE\",\n      \"TemplateInjection\",\n      \"TranslateBug\",\n      \"UnsafeReflection\",\n      \"UnsafeReflectionMethods\",\n      \"ValidationRegex\",\n      \"VerbConfusion\",\n      \"WeakRSAKey\",\n      \"WithoutProtection\",\n      \"XMLDoS\",\n      \"YAMLParsing\"\n    ],\n    \"number_of_controllers\": 0,\n    \"number_of_models\": 0,\n    \"number_of_templates\": 0,\n    \"ruby_version\": \"3.4.13\",\n    \"brakeman_version\": \"8.1.1\"\n  },\n  \"warnings\": [],\n  \"ignored_warnings\": [],\n  \"errors\": [],\n  \"obsolete\": []\n}\n",
+          "stderr": ""
+        }
+      ],
+      "exit": 2
+    },
+    "output-files": {
+      "files": {
+        "Gemfile": "source \"https://rubygems.org\"\ngem \"rubocop\"\ngem \"brakeman\"\n",
+        "Gemfile.lock": "GEM\n  remote: https://rubygems.org/\n  specs:\n    ast (2.4.3)\n    brakeman (8.1.1)\n      racc\n    json (2.9.1)\n    language_server-protocol (3.17.0.6)\n    lint_roller (1.1.0)\n    parallel (2.3.1)\n    parser (3.3.14.0)\n      ast (~> 2.4.1)\n      racc\n    prism (2.3.0-aarch64-linux-gnu)\n    racc (1.8.1)\n    rainbow (3.1.1)\n    regexp_parser (2.14.2)\n    rubocop (1.93.0)\n      json (>= 2.3)\n      language_server-protocol (~> 3.17.0.2)\n      lint_roller (~> 1.1.0)\n      parallel (>= 1.10)\n      parser (>= 3.3.0.2)\n      rainbow (>= 2.2.2, < 4.0)\n      regexp_parser (>= 2.11.3, < 3.0)\n      rubocop-ast (>= 1.54.0, < 2.0)\n      ruby-progressbar (~> 1.7)\n      unicode-display_width (>= 2.4.0, < 4.0)\n    rubocop-ast (1.54.0)\n      ast (~> 2.4)\n      parser (>= 3.3.7.2)\n      prism (>= 1.7)\n      racc\n    ruby-progressbar (1.13.0)\n    unicode-display_width (3.3.0)\n      unicode-emoji (~> 4.3)\n    unicode-emoji (4.3.0)\n\nPLATFORMS\n  aarch64-linux-gnu\n\nDEPENDENCIES\n  brakeman\n  rubocop\n\nBUNDLED WITH\n   2.6.9\n",
+        ".rubocop.yml": "AllCops:\n  NewCops: disable\n  DisabledByDefault: true\n  SuggestExtensions: false\nLint:\n  Enabled: true\nLayout/LineLength:\n  Enabled: true\n",
+        "config/application.rb": "require \"rails/all\"\n\nmodule Shop\n  class Application < Rails::Application\n    config.load_defaults 8.0\n  end\nend\n",
+        "config/routes.rb": "Rails.application.routes.draw do\n  resources :users\nend\n",
+        "app/models/user.rb": "class User < ApplicationRecord\nend\n",
+        "app/controllers/users_controller.rb": "class UsersController < ApplicationController\n  def index\n    @users = User.where(\"name = '#{params[:name]}'\")\n    `ls #{params[:dir]}`\n  end\nend\n",
+        "config/brakeman.yml": "---\n:output_files:\n  - report.html\n"
+      },
+      "runs": [
+        {
+          "tool": "ruby",
+          "args": [
+            "--disable=gems",
+            "-W0",
+            "-rjson",
+            "-e",
+            "ARGV.each { |f| e = nil; begin; RubyVM::InstructionSequence.compile_file(f); rescue SyntaxError => e; end; puts JSON.generate([RUBY_VERSION, f, e && e.message.dup.force_encoding(\"UTF-8\").scrub]) }",
+            "--",
+            "Gemfile",
+            "app/controllers/users_controller.rb",
+            "app/models/user.rb",
+            "config/application.rb",
+            "config/routes.rb"
+          ],
+          "code": 0,
+          "stdout": "[\"3.4.13\",\"Gemfile\",null]\n[\"3.4.13\",\"app/controllers/users_controller.rb\",null]\n[\"3.4.13\",\"app/models/user.rb\",null]\n[\"3.4.13\",\"config/application.rb\",null]\n[\"3.4.13\",\"config/routes.rb\",null]\n",
+          "stderr": ""
+        },
+        {
+          "tool": "bundle",
+          "args": [
+            "exec",
+            "rubocop",
+            "--format",
+            "json",
+            "--cache",
+            "false",
+            "--no-server"
+          ],
+          "code": 0,
+          "stdout": "{\"metadata\":{\"rubocop_version\":\"1.93.0\",\"ruby_engine\":\"ruby\",\"ruby_version\":\"3.4.13\",\"ruby_patchlevel\":\"195\",\"ruby_platform\":\"aarch64-linux\"},\"files\":[{\"path\":\"Gemfile\",\"offenses\":[]},{\"path\":\"app/controllers/users_controller.rb\",\"offenses\":[]},{\"path\":\"app/models/user.rb\",\"offenses\":[]},{\"path\":\"config/application.rb\",\"offenses\":[]},{\"path\":\"config/routes.rb\",\"offenses\":[]}],\"summary\":{\"offense_count\":0,\"target_file_count\":5,\"inspected_file_count\":5}}",
+          "stderr": ""
+        }
+      ],
+      "exit": 2
+    },
+    "unread-part": {
+      "files": {
+        "Gemfile": "source \"https://rubygems.org\"\ngem \"rubocop\"\ngem \"brakeman\"\n",
+        "Gemfile.lock": "GEM\n  remote: https://rubygems.org/\n  specs:\n    ast (2.4.3)\n    brakeman (8.1.1)\n      racc\n    json (2.9.1)\n    language_server-protocol (3.17.0.6)\n    lint_roller (1.1.0)\n    parallel (2.3.1)\n    parser (3.3.14.0)\n      ast (~> 2.4.1)\n      racc\n    prism (2.3.0-aarch64-linux-gnu)\n    racc (1.8.1)\n    rainbow (3.1.1)\n    regexp_parser (2.14.2)\n    rubocop (1.93.0)\n      json (>= 2.3)\n      language_server-protocol (~> 3.17.0.2)\n      lint_roller (~> 1.1.0)\n      parallel (>= 1.10)\n      parser (>= 3.3.0.2)\n      rainbow (>= 2.2.2, < 4.0)\n      regexp_parser (>= 2.11.3, < 3.0)\n      rubocop-ast (>= 1.54.0, < 2.0)\n      ruby-progressbar (~> 1.7)\n      unicode-display_width (>= 2.4.0, < 4.0)\n    rubocop-ast (1.54.0)\n      ast (~> 2.4)\n      parser (>= 3.3.7.2)\n      prism (>= 1.7)\n      racc\n    ruby-progressbar (1.13.0)\n    unicode-display_width (3.3.0)\n      unicode-emoji (~> 4.3)\n    unicode-emoji (4.3.0)\n\nPLATFORMS\n  aarch64-linux-gnu\n\nDEPENDENCIES\n  brakeman\n  rubocop\n\nBUNDLED WITH\n   2.6.9\n",
+        ".rubocop.yml": "AllCops:\n  NewCops: disable\n  DisabledByDefault: true\n  SuggestExtensions: false\nLint:\n  Enabled: true\nLayout/LineLength:\n  Enabled: true\n",
+        "config/application.rb": "require \"rails/all\"\n\nmodule Shop\n  class Application < Rails::Application\n    config.load_defaults 8.0\n  end\nend\n",
+        "config/routes.rb": "Rails.application.routes.draw do\n  resources :users\nend\n",
+        "app/models/user.rb": "class User < ApplicationRecord\nend\n",
+        "app/controllers/users_controller.rb": "class UsersController < ApplicationController\n  def index\n    @users = User.where(name: params[:name])\n  end\nend\n",
+        "app/models/cart.rb": "class Cart\n  def a(\nend\n"
+      },
+      "runs": [
+        {
+          "tool": "ruby",
+          "args": [
+            "--disable=gems",
+            "-W0",
+            "-rjson",
+            "-e",
+            "ARGV.each { |f| e = nil; begin; RubyVM::InstructionSequence.compile_file(f); rescue SyntaxError => e; end; puts JSON.generate([RUBY_VERSION, f, e && e.message.dup.force_encoding(\"UTF-8\").scrub]) }",
+            "--",
+            "Gemfile",
+            "app/controllers/users_controller.rb",
+            "app/models/cart.rb",
+            "app/models/user.rb",
+            "config/application.rb",
+            "config/routes.rb"
+          ],
+          "code": 0,
+          "stdout": "[\"3.4.13\",\"Gemfile\",null]\n[\"3.4.13\",\"app/controllers/users_controller.rb\",null]\n[\"3.4.13\",\"app/models/cart.rb\",\"app/models/cart.rb:3: syntax errors found\\n  1 | class Cart\\n  2 |   def a(\\n> 3 | end\\n    | ^~~ unexpected 'end'; expected a `)` to close the parameters\\n    |    ^ unexpected end-of-input, assuming it is closing the parent top level context\\n> 4 | \\n    | ^ expected an `end` to close the `class` statement\\n\"]\n[\"3.4.13\",\"app/models/user.rb\",null]\n[\"3.4.13\",\"config/application.rb\",null]\n[\"3.4.13\",\"config/routes.rb\",null]\n",
+          "stderr": ""
+        },
+        {
+          "tool": "bundle",
+          "args": [
+            "exec",
+            "rubocop",
+            "--format",
+            "json",
+            "--cache",
+            "false",
+            "--no-server"
+          ],
+          "code": 1,
+          "stdout": "{\"metadata\":{\"rubocop_version\":\"1.93.0\",\"ruby_engine\":\"ruby\",\"ruby_version\":\"3.4.13\",\"ruby_patchlevel\":\"195\",\"ruby_platform\":\"aarch64-linux\"},\"files\":[{\"path\":\"Gemfile\",\"offenses\":[]},{\"path\":\"app/controllers/users_controller.rb\",\"offenses\":[]},{\"path\":\"app/models/cart.rb\",\"offenses\":[{\"severity\":\"fatal\",\"message\":\"unexpected token kEND\\n(Using Ruby 2.7 parser; configure using `TargetRubyVersion` parameter, under `AllCops`)\",\"cop_name\":\"Lint/Syntax\",\"corrected\":false,\"correctable\":false,\"location\":{\"start_line\":3,\"start_column\":1,\"last_line\":3,\"last_column\":3,\"length\":3,\"line\":3,\"column\":1}}]},{\"path\":\"app/models/user.rb\",\"offenses\":[]},{\"path\":\"config/application.rb\",\"offenses\":[]},{\"path\":\"config/routes.rb\",\"offenses\":[]}],\"summary\":{\"offense_count\":1,\"target_file_count\":6,\"inspected_file_count\":6}}",
+          "stderr": ""
+        },
+        {
+          "tool": "bundle",
+          "args": [
+            "exec",
+            "brakeman",
+            "--quiet",
+            "--no-pager",
+            "--format",
+            "json"
+          ],
+          "code": 7,
+          "stdout": "{\n  \"scan_info\": {\n    \"app_path\": \"{project}\",\n    \"rails_version\": \"4.x\",\n    \"security_warnings\": 0,\n    \"start_time\": \"2026-12-31 22:17:24 +0000\",\n    \"end_time\": \"2026-12-31 22:17:24 +0000\",\n    \"duration\": 0.099133292,\n    \"checks_performed\": [\n      \"BasicAuth\",\n      \"BasicAuthTimingAttack\",\n      \"CSRFTokenForgeryCVE\",\n      \"ContentTag\",\n      \"CookieSerialization\",\n      \"CreateWith\",\n      \"CrossSiteScripting\",\n      \"DefaultRoutes\",\n      \"Deserialize\",\n      \"DetailedExceptions\",\n      \"DigestDoS\",\n      \"DynamicFinders\",\n      \"EOLRails\",\n      \"EOLRuby\",\n      \"EscapeFunction\",\n      \"Evaluation\",\n      \"Execute\",\n      \"FileAccess\",\n      \"FileDisclosure\",\n      \"FilterSkipping\",\n      \"ForgerySetting\",\n      \"HeaderDoS\",\n      \"I18nXSS\",\n      \"JRubyXML\",\n      \"JSONEncoding\",\n      \"JSONEntityEscape\",\n      \"JSONParsing\",\n      \"LinkTo\",\n      \"LinkToHref\",\n      \"MailTo\",\n      \"MassAssignment\",\n      \"MimeTypeDoS\",\n      \"ModelAttrAccessible\",\n      \"ModelAttributes\",\n      \"ModelSerialize\",\n      \"NestedAttributes\",\n      \"NestedAttributesBypass\",\n      \"NumberToCurrency\",\n      \"PageCachingCVE\",\n      \"Pathname\",\n      \"PermitAttributes\",\n      \"QuoteTableName\",\n      \"Ransack\",\n      \"Redirect\",\n      \"RegexDoS\",\n      \"Render\",\n      \"RenderDoS\",\n      \"RenderInline\",\n      \"RenderRCE\",\n      \"ResponseSplitting\",\n      \"RouteDoS\",\n      \"Ruby2Shell\",\n      \"SQL\",\n      \"SQLCVEs\",\n      \"SSLVerify\",\n      \"SafeBufferManipulation\",\n      \"SanitizeConfigCve\",\n      \"SanitizeMethods\",\n      \"SelectTag\",\n      \"SelectVulnerability\",\n      \"Send\",\n      \"SendFile\",\n      \"SessionManipulation\",\n      \"SessionSettings\",\n      \"SimpleFormat\",\n      \"SingleQuotes\",\n      \"SkipBeforeFilter\",\n      \"SprocketsPathTraversal\",\n      \"StripTags\",\n      \"SymbolDoSCVE\",\n      \"TemplateInjection\",\n      \"TranslateBug\",\n      \"UnsafeReflection\",\n      \"UnsafeReflectionMethods\",\n      \"ValidationRegex\",\n      \"VerbConfusion\",\n      \"WeakRSAKey\",\n      \"WithoutProtection\",\n      \"XMLDoS\",\n      \"YAMLParsing\"\n    ],\n    \"number_of_controllers\": 1,\n    \"number_of_models\": 1,\n    \"number_of_templates\": 0,\n    \"ruby_version\": \"3.4.13\",\n    \"brakeman_version\": \"8.1.1\"\n  },\n  \"warnings\": [],\n  \"ignored_warnings\": [],\n  \"errors\": [\n    {\n      \"error\": \"app/models/cart.rb:3 :: parse error on value \\\"end\\\" (kEND) While processing app/models/cart.rb\",\n      \"location\": \"/usr/local/bundle/gems/brakeman-8.1.1/bundle/ruby/3.2.0/gems/ruby_parser-3.22.0/lib/ruby_parser.rb:41:in 'RubyParser#process'\"\n    }\n  ],\n  \"obsolete\": []\n}\n",
+          "stderr": ""
+        }
+      ],
+      "exit": 2
+    },
+    "no-source": {
+      "files": {
+        "Gemfile": "source \"https://rubygems.org\"\ngem \"rubocop\"\ngem \"brakeman\"\n",
+        "Gemfile.lock": "GEM\n  remote: https://rubygems.org/\n  specs:\n    ast (2.4.3)\n    brakeman (8.1.1)\n      racc\n    json (2.9.1)\n    language_server-protocol (3.17.0.6)\n    lint_roller (1.1.0)\n    parallel (2.3.1)\n    parser (3.3.14.0)\n      ast (~> 2.4.1)\n      racc\n    prism (2.3.0-aarch64-linux-gnu)\n    racc (1.8.1)\n    rainbow (3.1.1)\n    regexp_parser (2.14.2)\n    rubocop (1.93.0)\n      json (>= 2.3)\n      language_server-protocol (~> 3.17.0.2)\n      lint_roller (~> 1.1.0)\n      parallel (>= 1.10)\n      parser (>= 3.3.0.2)\n      rainbow (>= 2.2.2, < 4.0)\n      regexp_parser (>= 2.11.3, < 3.0)\n      rubocop-ast (>= 1.54.0, < 2.0)\n      ruby-progressbar (~> 1.7)\n      unicode-display_width (>= 2.4.0, < 4.0)\n    rubocop-ast (1.54.0)\n      ast (~> 2.4)\n      parser (>= 3.3.7.2)\n      prism (>= 1.7)\n      racc\n    ruby-progressbar (1.13.0)\n    unicode-display_width (3.3.0)\n      unicode-emoji (~> 4.3)\n    unicode-emoji (4.3.0)\n\nPLATFORMS\n  aarch64-linux-gnu\n\nDEPENDENCIES\n  brakeman\n  rubocop\n\nBUNDLED WITH\n   2.6.9\n",
+        ".rubocop.yml": "AllCops:\n  NewCops: disable\n  DisabledByDefault: true\n  SuggestExtensions: false\nLint:\n  Enabled: true\nLayout/LineLength:\n  Enabled: true\n"
+      },
+      "runs": [
+        {
+          "tool": "ruby",
+          "args": [
+            "--disable=gems",
+            "-W0",
+            "-rjson",
+            "-e",
+            "ARGV.each { |f| e = nil; begin; RubyVM::InstructionSequence.compile_file(f); rescue SyntaxError => e; end; puts JSON.generate([RUBY_VERSION, f, e && e.message.dup.force_encoding(\"UTF-8\").scrub]) }",
+            "--",
+            "Gemfile"
+          ],
+          "code": 0,
+          "stdout": "[\"3.4.13\",\"Gemfile\",null]\n",
+          "stderr": ""
+        },
+        {
+          "tool": "bundle",
+          "args": [
+            "exec",
+            "rubocop",
+            "--format",
+            "json",
+            "--cache",
+            "false",
+            "--no-server"
+          ],
+          "code": 0,
+          "stdout": "{\"metadata\":{\"rubocop_version\":\"1.93.0\",\"ruby_engine\":\"ruby\",\"ruby_version\":\"3.4.13\",\"ruby_patchlevel\":\"195\",\"ruby_platform\":\"aarch64-linux\"},\"files\":[{\"path\":\"Gemfile\",\"offenses\":[]}],\"summary\":{\"offense_count\":0,\"target_file_count\":1,\"inspected_file_count\":1}}",
+          "stderr": ""
+        }
+      ],
+      "exit": 2
+    }
+  }
+}

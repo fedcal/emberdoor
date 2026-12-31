@@ -15,7 +15,7 @@ import path from 'node:path';
 
 import { found, nothing, run, unknown } from '../shared/answer.mjs';
 import { filesNamed, upwards } from '../shared/settings.mjs';
-import { inTemp, notOnPath, onPath, reasonOf, relative, start } from '../shared/tool.mjs';
+import { inTemp, notOnPath, onPath, reasonOf, relative, reportIn, start } from '../shared/tool.mjs';
 import { readJson } from '../node-typescript/project.mjs';
 
 const BATCH = 100;
@@ -71,14 +71,6 @@ function installed(dir) {
   return null;
 }
 
-/** The report: the last line that is a JSON object with totals. */
-function report(stdout) {
-  for (const line of stdout.split(/\r?\n/).reverse()) {
-    try { const doc = JSON.parse(line); if (doc?.totals && doc.files) return doc; } catch { /* a line of a bootstrap file */ }
-  }
-  return null;
-}
-
 /** A message in a trait names the class too: `T.php (in context of class A)`. */
 const plainFile = (name) => relative(name.replace(/ \(in context of .+\)$/, ''));
 
@@ -90,7 +82,7 @@ function phpstan(dir) {
   const result = inTemp((temp) => start(php, [program, 'analyse', '--no-progress', '--no-ansi', '--error-format=json'], { env: { TMPDIR: temp, TMP: temp, TEMP: temp } }));
   if (result.problem) return unknown(`PHPStan: ${result.problem}`);
   if (/No files found/i.test(`${result.stderr}${result.stdout}`)) return unknown('PHPStan found no file to analyse: its paths and excludePaths leave none');
-  const doc = report(result.stdout);
+  const doc = reportIn(result.stdout, (d) => d.totals && d.files);
   if (!doc || ![0, 1].includes(result.code)) return unknown(`PHPStan could not do its work (${reasonOf(result)})`);
   const findings = Object.entries(doc.files).flatMap(([file, { messages }]) => messages.map((m) => ({
     file: plainFile(file), ...(m.line ? { line: m.line } : {}), text: m.message.split(/\r?\n/)[0],

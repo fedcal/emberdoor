@@ -19,7 +19,7 @@ const bare = (line) => /^((?:"(?:[^"\\]|\\.)*"|'[^']*'|(?<=\S)#|[^"'#]|["'])*)/.
 const indentOf = (line) => line.length - line.trimStart().length;
 /** An alias, an anchor, a tag, a map, a list or a block of text where a plain value is expected. */
 const SPECIAL = /^[[\]{}&*!|>?@`%]/;
-const KEY = /^\s*("[^"\\]+"|'[^']+'|[A-Za-z0-9_][A-Za-z0-9_./ -]*?)\s*:(?:\s|$)/;
+const KEY = /^\s*("[^"\\]+"|'[^']+'|:?[A-Za-z0-9_][A-Za-z0-9_./ -]*?)\s*:(?:\s|$)/;
 const unquote = (s) => (QUOTED.test(s) ? s.slice(1, -1) : s);
 const keyOf = (line) => { const m = KEY.exec(line); return m ? unquote(m[1]) : null; };
 
