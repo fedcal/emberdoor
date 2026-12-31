@@ -425,7 +425,7 @@ Only `superpowers` and `episodic-memory` are installed in the cache; the other e
 | superpowers-developing-for-claude-code | 0.3.1 | Plugin/skill/MCP development docs with self-update | DECLINE | Emberdoor's `AUTHORING.md` and `emberdoor-ai:design-agent-tools` are the owned equivalents; vendored official docs violate §0.2 |
 | superpowers-dev | 0.0.2026021001 | Dev-branch channel of superpowers | DECLINE | Distribution channel, not capability |
 | claude-session-driver | 4.0.1 | Launch and monitor other Claude Code sessions as tmux workers | DECLINE | Re-check later; Emberdoor orchestrates with subagents and workflows; process-level workers are a harness concern |
-| private-journal-mcp | 2.0.2 | Private journaling MCP with local embeddings | DECLINE; **GAP** since D59 | REQ-SP-036, without the embeddings (known from its description only, not read) |
+| private-journal-mcp | 2.0.2 | Private journaling MCP with local embeddings | DECLINE; **GAP** since D59 | REQ-SP-036 and REQ-SP-041; the embeddings and the notes across projects are open (REQ-SP-038, REQ-SP-042) |
 | double-shot-latte | 1.2.0 | Auto-decides whether Claude should continue instead of asking "continue?" (model-judged) | **GAP** | REQ-SP-020 (P1) continuous-execution rule (deterministic stop conditions, not a model judge) |
 | superpowers (core) | 7.0.2 | §3.1 | — | — |
 
@@ -439,14 +439,19 @@ lands. The counts above and in §8 are those of 2026-12-08 and were not made aga
 | Search past sessions by words, with a date range | episodic-memory `search` | REQ-SP-030 | `emberdoor memory recall`, over Emberdoor's records and, when switched on, the project's transcripts |
 | Several words that must all be there | episodic-memory `search` | REQ-SP-035 | same command |
 | Read a bounded part of a past session | episodic-memory `read` | REQ-SP-035 | `recall --read <session>:<line>` |
-| Private notes that are not project memory | private-journal-mcp | REQ-SP-036 | `emberdoor memory note` |
+| Private notes that are not project memory | private-journal-mcp `process_thoughts` | REQ-SP-036 | `emberdoor memory note` |
+| The latest notes, and a note read whole | private-journal-mcp `list_recent_entries`, `read_recent_entries`, `read_journal_entry` | REQ-SP-041 | `emberdoor memory notes` |
+| Notes that follow the person across projects | private-journal-mcp (user journal) | REQ-SP-042 | open |
+| Sections of a note (reflections, technical insights and others) | private-journal-mcp `process_thoughts` | REQ-SP-042 | open |
 | Keep an index up to date, say how much it holds, delete it | episodic-memory (background sync) | REQ-SP-037 | read on at each search; `recall --forget` |
 | Search by meaning, with embeddings | both | REQ-SP-038 | open |
 | Summaries of past sessions | episodic-memory | REQ-SP-039 | open |
 | Transcripts of other tools (Codex, Cursor, opencode) | episodic-memory | REQ-SP-040 | open |
 
-D59 calls all of them requirements, so what is open is work not done, not work refused. private-journal-mcp was not read: its
-capabilities come from its marketplace description, and reading it is part of REQ-SP-038.
+D59 calls all of them requirements, so what is open is work not done, not work refused. private-journal-mcp
+was read on 2026-12-31: https://github.com/obra/private-journal-mcp, version 2.0.2, commit 188575f78f3e, licence MIT. Nothing of it was
+copied. It writes project notes to `.private-journal/` in the project, and neither its README nor the source files read
+(server, journal, embeddings, search, types, paths) mention a git ignore rule.
 
 ### 3.5 Verdict counts by command
 
@@ -1009,7 +1014,7 @@ roots or excluded projects to configure. Test: `plugins/emberdoor-core/test/reca
 
 ### REQ-SP-036 · Private notes that are not memory
 
-- **Derives from:** private-journal-mcp, known from its marketplace description only.
+- **Derives from:** private-journal-mcp 2.0.2.
 - **Requirement:** a note is kept in a file git ignores, is given to no session, is not found by `memory_search`, and is found by
   recall. A note with a recognised secret is refused.
 - **Acceptance criteria:** `recall.test.mjs`, seventh test.
@@ -1030,8 +1035,17 @@ roots or excluded projects to configure. Test: `plugins/emberdoor-core/test/reca
 - **Requirement:** a question finds a session that used other words for the same thing, on this computer only.
 - **State:** open. **What it needs:** a model that turns text into vectors and a way to run it. The kernel takes no runtime
   dependency (fact-0002), so either an optional plugin outside the kernel, or a program the person already has and names in their
-  own settings; a decision of the maintainer between the two; the licence and size of the model; labelled questions to measure whether it
-  finds more than words do; and a reading of private-journal-mcp, which nobody has done.
+  own settings; a decision of the maintainer between the two; and labelled questions from real sessions to measure whether it
+  finds more than words do.
+- **What the two plugins use** (read on 2026-12-31 in their source and on the model pages of huggingface.co):
+
+| Plugin | Library | Model | Licence | Quantised file |
+|---|---|---|---|---|
+| episodic-memory 1.6.0 | `@huggingface/transformers`, `better-sqlite3` | bge-small-en-v1.5 | MIT | 34 MB |
+| private-journal-mcp 2.0.2 | `@xenova/transformers` | all-MiniLM-L6-v2 | Apache-2.0 | 23 MB |
+
+  Both model pages give English as the only language. Sessions here are partly Italian, so a model for several languages has to be
+  found and measured first. None was looked for.
 - **Home:** not decided.
 
 ### REQ-SP-039 · Summaries of past sessions
@@ -1050,7 +1064,37 @@ roots or excluded projects to configure. Test: `plugins/emberdoor-core/test/reca
 - **State:** open. **What it needs:** for each tool, where it keeps its sessions and in what format, read from its documentation and tried on real
   files; one reader each in place of `textOf` in `lib/recall/transcripts.mjs`; the same personal switch, one for each tool; and that D24, which
   defers other harnesses, be opened for reading alone.
+- **Where the sessions are**, as episodic-memory 1.6.0 reads them (`paths.ts`, `parser.ts`, `opencode-sync.ts`, `cursor-legacy.ts`). Not
+  checked against the documentation of each tool, nor on real files:
+
+| Tool | Place | Format |
+|---|---|---|
+| Codex | `~/.codex/sessions` (`CODEX_HOME`) | JSON lines: `session_meta`, `turn_context`, `response_item`, `event_msg` |
+| Cursor | `~/.cursor/projects/<project>/agent-transcripts` (`CURSOR_HOME`) | JSON lines with `role` and `message` |
+| Cursor, before 2026 | `state.vscdb` in the settings folder of the app | SQLite, table `cursorDiskKV` |
+| opencode | `~/.local/share/opencode/opencode.db` (`XDG_DATA_HOME`) | SQLite, tables `message` and `part` |
+| Oh My Pi | `~/.omp/agent/sessions` (`OMP_HOME`) | JSON lines: `session`, `message` |
+
+  The two SQLite stores need no native module: Node has `node:sqlite` since 22.5.0, still "active development" in the documentation of
+  Node 22 (https://nodejs.org/docs/latest-v22.x/api/sqlite.html, read on 2026-12-31).
 - **Home:** emberdoor-core. **Depends on:** REQ-SP-030, D24.
+
+### REQ-SP-041 · The latest private notes, each one whole
+
+- **Derives from:** private-journal-mcp (`list_recent_entries`, `read_recent_entries`, `read_journal_entry`).
+- **Requirement:** one command prints the latest notes of the project, whole, newest first, by days and by number. What it prints is
+  marked as quoted text, and lines it cannot read are counted.
+- **Acceptance criteria:** `recall.test.mjs`, the test of `notes`.
+- **Home:** emberdoor-core. **Depends on:** REQ-SP-036.
+
+### REQ-SP-042 · Notes that follow the person, and sections
+
+- **Derives from:** private-journal-mcp (the user journal in the home folder; six named sections, usable as a filter).
+- **Requirement:** a person can keep a note that is found from every project of theirs, and can search one kind of note.
+- **State:** open. **What it needs:** a decision of the maintainer. A note written in the project of one client would be read, and sent to the
+  model, in the project of another, so it needs a personal switch like the one of recall and a rule on what may go in. The sections need a list
+  of names, which is a choice of product.
+- **Home:** emberdoor-core. **Depends on:** REQ-SP-036.
 
 ### REQ-SP-031 · Discipline assets are harness-neutral in wording
 
@@ -1242,7 +1286,7 @@ Counts produced by script over this file (2026-12-08):
 - skills: 15 rows, {'GAP': 12, 'EXISTS': 3}
 - mechanisms: 39 rows, {'GAP': 22, 'DECLINE': 14, 'EXISTS': 3}
 - sister plugins (excluding core): 9 rows, {'GAP': 2, 'DECLINE': 7}
-- requirements: 31 (REQ-SP-001 … REQ-SP-034)
+- requirements: 31 (REQ-SP-001 … REQ-SP-034). On 2026-12-31: 39 headings, up to REQ-SP-042
 - dependency sites: 421 lines in 180 files
 
 
