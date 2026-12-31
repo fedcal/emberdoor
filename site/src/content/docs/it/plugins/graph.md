@@ -79,6 +79,7 @@ per ultimo ciò che sta dietro e non lo conta mai come raggiunto. Su una riga `r
 | `report` | cicli di import, file più importati, gruppi con più relazioni verso l'esterno, e documenti che nominano un percorso che non c'è |
 | `report --map` | i gruppi e che cosa porta dall'uno all'altro, entro `--budget` (2000 se non lo indichi) |
 | `export --format <formato>` | il grafo come `graphml`, `dot`, `mermaid` o `svg` sullo standard output |
+| `view` | scrive una pagina da aprire nel browser; serve un grafo salvato |
 | `status` | aggiornato o vecchio, che cosa è rimasto fuori e perché, che cosa ogni estrattore non vede |
 | `build` | salva il grafo; `--check` non scrive nulla ed esce con 1 e il primo percorso diverso |
 
@@ -132,7 +133,24 @@ di un gruppo che restano al suo interno, e `n/a` dove non ce ne sono.
 
 `mermaid` e `svg` disegnano al massimo 60 nodi. Un grafo più grande, o `--groups`, dà il disegno dei gruppi, e il file lo dice.
 `graphml` e `dot` contengono ogni nodo e ogni relazione con tipo e base. Le esportazioni vengono confrontate con esempi salvati;
-non sono state aperte in Graphviz, in Mermaid o in un editor di grafi.
+non sono state aperte in Graphviz, in Mermaid o in un editor di grafi. Ogni file nomina che cosa il grafo non ha potuto leggere o seguire; i collegamenti possibili sono contati lì, non disegnati.
+
+## Vederlo nel browser
+
+`emberdoor graph view` scrive `view.html` accanto al grafo salvato e ne stampa il percorso. Apri il file: non servono né un server
+né la rete. La pagina stessa dice al browser di eseguire solo gli script che contiene e di non fare richieste.
+
+- **Il disegno** va da chi usa a ciò che è usato. Una linea tratteggiata è solo possibile.
+- **Gli elenchi** sotto il disegno contengono gli stessi riquadri e le stesse linee come testo, con il file e la riga che provano
+  ciascuna. Ogni voce è un pulsante che apre ciò che la tocca, quindi la pagina si usa anche senza mouse e senza il disegno.
+- **Cartelle e ricerca** arrivano a ogni file.
+
+Con più di 150 file, pacchetti e documenti (`graph.viewNodeLimit`) la pagina si apre sui gruppi e lo dice. Una vista con più
+riquadri disegna i primi, dice quanti ne restano e li elenca tutti. La pagina è stata aperta in Chrome su macOS; altri browser e
+lettori di schermo non sono stati provati.
+
+La pagina contiene i nomi dei tuoi file: git la ignora, e decidi tu a chi darne una copia. Una costruzione non la scrive mai. È
+l'immagine di un momento, quindi ripeti `view` dopo una costruzione, e non mostra nulla di ciò che fanno gli agenti.
 
 ## Salvare il grafo, oppure no
 
@@ -164,6 +182,7 @@ In `.emberdoor/config.json`, sotto `graph`:
 | `aliases` | dal prefisso di un import a una cartella, per esempio `{ "@/": "src/" }`, per JavaScript e TypeScript. Rende certo un import che un tsconfig rende solo possibile |
 | `artifact` | `tracked` (predefinito) oppure `ignored` |
 | `queryBudget`, `queryDepth` | il valore predefinito di `--budget` e `--depth` |
+| `viewNodeLimit` | quanti riquadri contiene un disegno di `view`: 150 |
 | `maxFileBytes`, `maxFiles`, `deadlineSeconds` | i limiti: 1000000 byte per file, 20000 file, 60 secondi. Un progetto può abbassarli, non alzarli |
 
 ## Che cosa non viene mai letto

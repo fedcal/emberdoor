@@ -42,7 +42,7 @@ test('show names the records of a file, those of its folder too, and prints no t
   assert.equal(pay.code, 0, pay.text);
   assert.match(pay.text, /^\.emberdoor\/memory\/facts\/fact-0007\.md:8 {2}constrains {2}fact-0007 Amounts are integers of cents {2}\[matched\]$/m);
   assert.doesNotMatch(pay.text, /rounding/);
-  assert.match(graph(root, 'show', 'src/api/order.mjs', '--live').text, /^docs\/adr\/0003-api\.md:3 {2}constrains {2}0003 3\. One API {2}\[matched, through src\/api\/\]$/m);
+  assert.match(graph(root, 'show', 'src/api/order.mjs', '--live').text, /^docs\/adr\/0003-api\.md:3 {2}constrains {2}0003 One API {2}\[matched, through src\/api\/\]$/m);
 });
 
 test('impact lists the records of what changed and of what it reaches, to the depth asked', () => {
@@ -51,7 +51,7 @@ test('impact lists the records of what changed and of what it reaches, to the de
   assert.equal(r.code, 0, r.text);
   assert.match(r.text, /^1 {2}src\/api\/order\.mjs:1 {2}imports/m);
   assert.match(r.text, /^1 {2}docs\/spec\.md:5 {2}constrains {2}src\/api\/pay\.mjs {2}\[matched\] {2}REQ-PAY-001 Paying$/m);
-  assert.match(r.text, /^1 {2}docs\/adr\/0003-api\.md:3 {2}constrains {2}src\/api {2}\[matched\] {2}0003 3\. One API$/m);
+  assert.match(r.text, /^1 {2}docs\/adr\/0003-api\.md:3 {2}constrains {2}src\/api {2}\[matched\] {2}0003 One API$/m);
   assert.match(r.text, /a place to look, not proof/);
   const line = r.lines.filter((l) => l.includes('docs/spec.md:5'));
   assert.equal(line.length, 1, 'one line of a document is one line of the answer');

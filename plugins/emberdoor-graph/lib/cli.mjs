@@ -12,9 +12,10 @@ import { fileURLToPath } from 'node:url';
 import { changedBetween, deadline, readSettings, scan, untrackedByGit, CouldNotMeasure } from './scope.mjs';
 import { build, serialise } from './build.mjs';
 import { buildIncremental, manifestOf, stampState } from './incremental.mjs';
-import { graphRel, readGraph, readText, writeGraph } from './store.mjs';
+import { graphRel, readGraph, readText, writeGraph, writeView } from './store.mjs';
 import { changes, freshness } from './fresh.mjs';
-import { answer } from './answer.mjs';
+import { answer, caveats } from './answer.mjs';
+import { viewPage } from './view.mjs';
 import { concerning, searchNames } from './concerns.mjs';
 import { clean } from './query.mjs';
 import { record } from './metrics.mjs';
@@ -43,6 +44,8 @@ export const USAGE = `emberdoor graph: what is in this project and what depends 
                                      map of the groups and what leads from one to another
   export --format graphml|dot|mermaid|svg [--groups]
                                      the graph as text on standard output
+  view                               write one page to open in a browser: the drawing, the folders, a search,
+                                     and the same as text; it makes no request (needs a stored graph)
   status                             is the graph fresh, what was left out, what it cannot see
   build [--full] [--check] [--show-skipped]
                                      read the tree and store the graph (--check writes nothing)
@@ -232,18 +235,34 @@ const searchCommand = (graph, root) => (files) => {
   return graph.build.ignoreRules === 'git' ? `git -C ${quoted(root)} grep --untracked -nF ${words}${left}` : `grep -rnF ${words} ${quoted(root)}${left}`;
 };
 
+/** Says why the stored graph gives no answer. */
+function refuseStale(root, state, out) {
+  record(root, 'graph_stale');
+  out(`could not measure: the stored graph is not what the tree gives (${state.moved.join('; ') || 'no file changed, so the graph file itself differs'})`);
+  out(state.hint);
+  return 2;
+}
+
+function view(root, settings, o, out) {
+  if (o.live) throw new CouldNotMeasure('view writes its page beside the stored graph, and --live stores nothing');
+  const state = compare(root, settings);
+  if (!state.fresh && !o.allowStale) return refuseStale(root, state, out);
+  const graph = state.fresh ? state.built : state.stored;
+  const page = viewPage(graph, {
+    possible: state.fresh ? state.open.filter((x) => x.files) : [], limit: settings.viewNodeLimit,
+    notes: [...(state.fresh ? [] : ['STALE: from the stored graph, which was not verified against the tree; possible links are not in it']), ...caveats(graph)],
+  });
+  out(clean(`wrote ${writeView(root, page, settings.artifact)} (${Math.ceil(Buffer.byteLength(page) / 1024)} KB): open it in a browser. It makes no request, and it holds the names of your files`));
+  return 0;
+}
+
 function ask(root, settings, command, o, out) {
   const range = command === 'review-scope' ? changedBetween(root, o.args[1], settings.deadlineSeconds) : null;
   const texts = range ? range.files : names(root, o.args.slice(1));
   if (!texts.length && (range || command === 'impact')) { out('no changed file'); return 0; }
   const live = o.live ? build(root, settings) : null;
   const state = live ? { fresh: true, built: live.graph, dangling: live.dangling, open: live.open, gone: live.gone, unopened: live.unopened } : compare(root, settings);
-  if (!state.fresh && !o.allowStale) {
-    record(root, 'graph_stale');
-    out(`could not measure: the stored graph is not what the tree gives (${state.moved.join('; ') || 'no file changed, so the graph file itself differs'})`);
-    out(state.hint);
-    return 2;
-  }
+  if (!state.fresh && !o.allowStale) return refuseStale(root, state, out);
   // Answers come from the graph just built. The stored one is used only when asked for, stale.
   const graph = state.fresh ? state.built : state.stored;
   const places = (files, uses) => concerning(files, { graph, uses, open: state.fresh ? state.open : [], unopened: state.unopened, each: (f) => scan(root, settings, f), check: deadline(settings.deadlineSeconds) });
@@ -266,7 +285,7 @@ export function run(argv, { out = toStdout() } = {}) {
     const o = parse(argv);
     const [command, ...rest] = o.args;
     if (o.help || command === 'help') { out(USAGE); return 0; }
-    const [least, most] = Object.hasOwn(QUESTIONS, command ?? '') ? QUESTIONS[command] : ['build', 'status'].includes(command) ? [0, 0] : [1, 0];
+    const [least, most] = Object.hasOwn(QUESTIONS, command ?? '') ? QUESTIONS[command] : ['build', 'status', 'view'].includes(command) ? [0, 0] : [1, 0];
     if (rest.length < least || rest.length > most) { out(USAGE); return 2; }
     for (const [key, where] of Object.entries(ONLY)) if (o[key] !== undefined && !where.includes(command)) throw new CouldNotMeasure(`--${key} is for ${where.join(' and ')}`);
     const root = projectRoot(o.root);
@@ -274,6 +293,7 @@ export function run(argv, { out = toStdout() } = {}) {
     const settings = readSettings(root);
     if (command === 'build') return doBuild(root, settings, o, out);
     if (command === 'status') return status(root, settings, out);
+    if (command === 'view') return view(root, settings, o, out);
     return ask(root, settings, command, o, out);
   } catch (err) {
     out(`could not measure: ${clean(err instanceof CouldNotMeasure ? err.message : err.code || err.message)}`);

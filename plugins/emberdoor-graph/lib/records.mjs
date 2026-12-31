@@ -31,6 +31,11 @@ function whole(rel, front) {
 }
 
 const HEADING = /^ {0,3}(#{1,6})[ \t]+(.*)$/;
+/** The title of a decision without the number its id already says: `3. One API` of `0003` is `One API`. */
+const unnumbered = (title, rid) => {
+  const m = /^(?:ADR[- ]?)?(\d{1,6})\s*[.:)\u2013\u2014-]\s*(?=\S)/i.exec(title);
+  return m && Number(m[1]) === Number(/\d+$/.exec(rid)?.[0]) ? title.slice(m[0].length) : title;
+};
 const ends = (s) => s.replace(/^["']|["']$/g, '').trim();
 /** Words of a line that can be a path. Quotes, brackets of a link and the marks of a sentence end them. */
 const wordsOf = (line) => line.slice(0, MAX_LINE).split(/[\s`"'<>|,;=*]+|\]\(/)
@@ -55,7 +60,7 @@ export function records(text, rel, check) {
     comment = seen.open;
     if (/^\s*(?:```|~~~)/.test(seen.text)) fence = !fence;
     const h = fence ? null : HEADING.exec(seen.text);
-    if (h && one) at.name ||= h[2];
+    if (h && one) at.name ||= one.kind === 'adr' ? unnumbered(h[2], one.rid) : h[2];
     else if (h) {
       const id = REQUIREMENT.exec(h[2])?.[1];
       if (id) { at = { kind: 'requirement', rid: id, name: h[2].slice(id.length).replace(/^[\s:\u00b7\u2013\u2014-]+/, ''), line: n + 1, mentions: [] }; level = h[1].length; found.push(at); } else if (at && h[1].length <= level) at = null;

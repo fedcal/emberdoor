@@ -76,7 +76,7 @@ function checked(raw) {
     throw new CouldNotMeasure('graph.aliases must map at most 50 prefixes to folders inside the project');
   }
   out.aliases = aliases;
-  for (const key of ['queryBudget', 'queryDepth']) {
+  for (const key of ['queryBudget', 'queryDepth', 'viewNodeLimit']) {
     if (raw[key] === undefined) continue;
     if (!Number.isInteger(raw[key]) || raw[key] < 1) throw new CouldNotMeasure(`graph.${key} must be a positive whole number`);
     out[key] = raw[key];

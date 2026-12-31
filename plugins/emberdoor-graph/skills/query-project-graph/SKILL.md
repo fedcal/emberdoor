@@ -68,6 +68,8 @@ tests and those records. It exits 1 when a changed file is not in the tree any m
 found and a place is left to look: read those places, and scope by hand what it could not see.
 
 To get to know a project, `report --map --live --budget 800` lists its groups and what leads from one to another.
+When a person wants to see the graph, `view` writes one local page and prints its path (it needs a stored graph). Give them the
+path; do not read the page yourself, because it repeats the graph.
 
 ## What an answer does not say
 
@@ -84,5 +86,5 @@ To get to know a project, `report --map --live --budget 800` lists its groups an
 ## Settings
 
 Under `graph` in `config.json` of the state folder: `include`, `exclude`, `aliases`, `artifact`,
-`maxFileBytes`, `maxFiles`, `deadlineSeconds`, `queryBudget`, `queryDepth`. Files ignored by git, names
+`maxFileBytes`, `maxFiles`, `deadlineSeconds`, `queryBudget`, `queryDepth`, `viewNodeLimit`. Files ignored by git, names
 that usually hold secrets, links and nested repositories are never read; `status` counts them.

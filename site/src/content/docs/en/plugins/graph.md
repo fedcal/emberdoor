@@ -78,6 +78,7 @@ never counts it as reached. On a `references` line `[matched]` means that a text
 | `report` | import cycles, the most imported files, the busiest groups, and the records that name a path which is not there |
 | `report --map` | the groups and what leads from one to another, inside `--budget` (2000 when you give none) |
 | `export --format <format>` | the graph as `graphml`, `dot`, `mermaid` or `svg` on standard output |
+| `view` | writes one page to open in a browser; it needs a stored graph |
 | `status` | fresh or stale, what was left out and why, what each extractor cannot see |
 | `build` | stores the graph; `--check` writes nothing and exits 1 with the first path that differs |
 
@@ -128,7 +129,24 @@ files only, so two builds of one tree give the same groups. Cohesion is the shar
 
 `mermaid` and `svg` draw at most 60 nodes. A larger graph, or `--groups`, gives a drawing of the groups, and the file says so.
 `graphml` and `dot` hold every node and edge with its kind and basis. The exports are compared with stored examples; they
-were not opened in Graphviz, Mermaid or a graph editor.
+were not opened in Graphviz, Mermaid or a graph editor. Each file names what the graph could not read or follow; possible links are counted there, not drawn.
+
+## See it in a browser
+
+`emberdoor graph view` writes `view.html` beside the stored graph and prints its path. Open the file: it needs no server and no
+network. Its own policy tells the browser to run only the scripts inside it and to make no request.
+
+- **The drawing** goes from what uses to what is used. A dashed line is only possible.
+- **The lists** under it hold the same boxes and lines as text, with the file and line that prove each one. Every entry is a
+  button that opens what touches it, so the page works without a mouse and without the drawing.
+- **Folders and search** reach every file.
+
+With more than 150 files, packages and records (`graph.viewNodeLimit`) the page opens on the groups and says so. A view with
+more boxes than that draws the first ones, says how many are left, and lists them all. The page was opened in Chrome on macOS;
+other browsers and screen readers were not tried.
+
+The page holds the names of your files: git ignores it, and you decide who gets a copy. A build never writes it. It is a
+picture of one moment, so run `view` again after a build, and it shows nothing of what agents are doing.
 
 ## Store the graph, or do not
 
@@ -159,6 +177,7 @@ In `.emberdoor/config.json`, under `graph`:
 | `aliases` | import prefix to folder, for example `{ "@/": "src/" }`, for JavaScript and TypeScript. It makes such an import certain where a tsconfig only makes it possible |
 | `artifact` | `tracked` (default) or `ignored` |
 | `queryBudget`, `queryDepth` | the default of `--budget` and `--depth` |
+| `viewNodeLimit` | how many boxes one drawing of `view` holds: 150 |
 | `maxFileBytes`, `maxFiles`, `deadlineSeconds` | limits: 1000000 bytes a file, 20000 files, 60 seconds. A project can lower them, not raise them |
 
 ## What is never read
