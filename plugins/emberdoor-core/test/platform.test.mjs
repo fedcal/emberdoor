@@ -3,7 +3,7 @@ import { test, after } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
-import { cleanup } from './scan-helpers.mjs';
+import { cleanup, tmpDir } from './scan-helpers.mjs';
 import { project } from './inventory-helpers.mjs';
 import { platformCommand } from '../lib/platform/cli.mjs';
 
@@ -72,6 +72,23 @@ test('a source cut short or with a missing version exits 2, names the gap and wr
     assert.equal(r.code, 2, r.said);
     assert.match(r.said, gap);
     assert.equal(fs.existsSync(path.join(root, '.emberdoor/platform')), false);
+  }
+});
+
+test('a record file or folder that is a link is never written through', { skip: process.platform === 'win32' }, () => {
+  for (const link of ['file', 'folder']) {
+    const root = make();
+    const outside = tmpDir('outside-');
+    const victim = path.join(outside, 'victim');
+    fs.writeFileSync(victim, 'keep me\n');
+    if (link === 'file') {
+      fs.mkdirSync(path.join(root, '.emberdoor/platform'));
+      fs.symlinkSync(victim, path.join(root, '.emberdoor/platform/webkit-3.0.0-3.2.0.json'));
+    } else fs.symlinkSync(outside, path.join(root, '.emberdoor/platform'));
+    const r = call(root, 'delta', 'webkit');
+    assert.equal(r.code, 2, `${link}: ${r.said}`);
+    assert.deepEqual(fs.readdirSync(outside), ['victim']);
+    assert.equal(fs.readFileSync(victim, 'utf8'), 'keep me\n');
   }
 });
 

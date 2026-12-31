@@ -5,8 +5,8 @@
  */
 import fs from 'node:fs';
 import path from 'node:path';
-import crypto from 'node:crypto';
 import { paths } from '../emberdoor.mjs';
+import { safeWrite } from '../safe-write.mjs';
 import { CouldNotMeasure } from './files.mjs';
 import { FORMAT } from './build.mjs';
 import { NOT_LISTED } from './reading-list.mjs';
@@ -33,12 +33,6 @@ function place(root) {
   return { base, dir, file, size: st?.size ?? null };
 }
 
-function replace(file, text) {
-  const tmp = `${file}.${crypto.randomBytes(6).toString('hex')}.tmp`;
-  fs.writeFileSync(tmp, text, { flag: 'wx', mode: 0o600 });
-  fs.renameSync(tmp, file);
-}
-
 export const initialised = (root) => lstat(paths(root).base)?.isDirectory() === true;
 
 export function writeInventory(root, inventory) {
@@ -48,9 +42,8 @@ export function writeInventory(root, inventory) {
   const text = `${head},\n "entries": [\n${entries.map((e) => `  ${JSON.stringify(e)}`).join(',\n')}\n ]\n}\n`;
   if (text.length > MAX_BYTES) throw new CouldNotMeasure('the inventory is too large to write');
   try {
-    if (!fs.existsSync(dir)) fs.mkdirSync(dir);
-    if (!lstat(path.join(dir, '.gitignore'))) replace(path.join(dir, '.gitignore'), IGNORE);
-    replace(file, text); // an interrupted build leaves the previous inventory
+    if (!lstat(path.join(dir, '.gitignore'))) safeWrite(root, path.join(dir, '.gitignore'), IGNORE, { mode: 0o600 });
+    safeWrite(root, file, text, { mode: 0o600 }); // an interrupted build leaves the previous inventory
   } catch (e) {
     throw e instanceof CouldNotMeasure ? e : new CouldNotMeasure(`cannot write the inventory (${e.code ?? 'error'})`);
   }
@@ -75,7 +68,7 @@ export function readPass(root) {
 }
 
 export function writePass(root, done) {
-  replace(path.join(place(root).dir, PASS), `${JSON.stringify({ done }, null, 1)}\n`);
+  safeWrite(root, path.join(place(root).dir, PASS), `${JSON.stringify({ done }, null, 1)}\n`, { mode: 0o600 });
 }
 
 /** The inventory on disk, or null when there is none. One this version did not write is refused. */

@@ -16,6 +16,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { paths } from '../emberdoor.mjs';
+import { REFUSED, safeWrite } from '../safe-write.mjs';
 import { safe } from '../scan/safe-text.mjs';
 import { readBounded, decode } from '../scan/safe-fs.mjs';
 import { SECRETS } from '../secrets.mjs';
@@ -107,10 +108,8 @@ function delta(root, read, [id], { out, errOut }) {
   if (!entries.length) { out(`${id}: nothing after ${from}; no entry to record.`); return 0; }
   if (entries.some((e) => SECRETS.some((s) => s.re.test(e.text)))) throw new CouldNotMeasure('an entry holds what looks like a credential; no record was written');
   const dir = path.join(paths(root).base, 'platform');
-  if (fs.existsSync(dir) && !fs.lstatSync(dir).isDirectory()) throw new CouldNotMeasure('the platform folder of the state folder is a link or a file');
-  fs.mkdirSync(dir, { recursive: true });
   const file = path.join(dir, `${id}-${from}-${to}.json`);
-  fs.writeFileSync(file, `${JSON.stringify({ platform: id, from, to, source: p.changelog.file, entries }, null, 1)}\n`);
+  safeWrite(root, file, `${JSON.stringify({ platform: id, from, to, source: p.changelog.file, entries }, null, 1)}\n`);
   out(`${id}: ${entries.length} entries after ${from} up to ${to}, word for word, in ${path.relative(root, file).split(path.sep).join('/')}`);
   return 0;
 }
@@ -173,7 +172,7 @@ export function platformCommand([sub, ...args], { root, out = console.log, errOu
   try {
     return run(root, fileReader(root), args, { out, errOut });
   } catch (e) {
-    errOut(`could-not-measure: ${e instanceof CouldNotMeasure ? e.message : `emberdoor platform stopped (${/^[A-Z_0-9]{1,40}$/.test(e?.code ?? '') ? e.code : 'internal error'})`}`);
+    errOut(`could-not-measure: ${e instanceof CouldNotMeasure || e?.code === REFUSED ? show(e.message) : `emberdoor platform stopped (${/^[A-Z_0-9]{1,40}$/.test(e?.code ?? '') ? e.code : 'internal error'})`}`);
     return 2;
   }
 }
