@@ -146,6 +146,13 @@ const askLine = (c) => `      if ${factsLine(c.late.map((l) => `${l.ref} (${l.at
 const rejectedLines = (releases) => releases.filter((x) => x.state === 'rejected')
   .map((x) => `REJECTED: release ${clean(x.id)}, because of ${x.cause.kind} ${clean(x.cause.ref)}`);
 
+/** What two open tasks have in common. The first one that is merged makes the candidate of the other void. */
+const overlapLines = ({ overlaps, notCompared }) => [
+  ...overlaps.flatMap((o) => [`Both ${o.tasks.map((t) => clean(t)).join(' and ')} change:`, ...o.files.map((f) => `  ${clean(f, 500)}`)]),
+  ...(overlaps.length ? ['The first one that is merged sends the other back: it has to be updated, built and tested again', ''] : []),
+  ...(notCompared.length ? [`Not compared, because this clone has not their commits: ${notCompared.map((t) => clean(t)).join(', ')}. Fetch, then ask again`, ''] : []),
+];
+
 export function renderStatus(r) {
   // Every release ever rejected stays in the record: only the one that was asked for opens the text.
   const asked = r.releases.length === 1 && !r.tasks.length ? r.releases : [];
@@ -163,6 +170,7 @@ export function renderStatus(r) {
     }
     out.push('');
   }
+  out.push(...overlapLines(r));
   if (!r.tasks.length && !r.releases.length && r.verdict === 'shown') out.push('Nothing is recorded yet.', '');
   out.push(ending(r, { shown: 'This is what the record holds. A step states a fact and does not prove it; reconcile asks the platforms again', findings: 'The record has problems: run emberdoor delivery verify-ledger', unknown: 'Not found', 'could-not-measure': 'Could not measure' }));
   return out.join('\n');

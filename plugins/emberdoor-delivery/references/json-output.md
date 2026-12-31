@@ -137,6 +137,8 @@ names the project gave them: do not expect a fixed list.
 ## `status`
 
 `verdict` is `shown`, `findings`, `unknown` (the item asked for is not in the record) or `could-not-measure`.
+`overlaps[]` is `{ tasks: [a, b], files[] }`: two open tasks that change the same files. `notCompared[]` names the open tasks whose commits
+this clone has not: say so, because nothing is known about their files.
 `tasks[]` and `releases[]` hold:
 
 | Field | Type | Meaning |

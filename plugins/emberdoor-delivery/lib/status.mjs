@@ -9,6 +9,7 @@ import { openLedger } from './verify-ledger.mjs';
 import { waitsFor } from './states.mjs';
 import { stateLabel } from './labels.mjs';
 import { linkFor } from './links.mjs';
+import { changesIn, overlapsOf } from './overlap.mjs';
 import { cannotPromote, decisionsIn, weakestOf } from './decisions.mjs';
 import { counting, entries, reconciledIn } from './history.mjs';
 import { releaseRef } from './late.mjs';
@@ -60,8 +61,15 @@ function entry(kind, id, recorded, { tenant, now, ledger }) {
   };
 }
 
+/** The pairs of open tasks that change the same files; with a key, only the ones with that task. */
+function overlapPart({ ledger, git }, key) {
+  const { changes, notCompared } = changesIn(ledger, git);
+  const mine = (id) => key === null || id === key;
+  return { overlaps: overlapsOf(changes).filter((o) => o.tasks.some(mine)).map((o) => ({ ...o, files: o.files.map((f) => clean(f, 500)) })), notCompared: notCompared.filter(mine) };
+}
+
 export function status(ctx, { key = null, ...options } = {}) {
-  const base = { command: 'status', format: 1, tenant: null, record: { branch: RECORD_BRANCH, tip: null, fetchedAt: null }, problems: [], tasks: [], releases: [] };
+  const base = { command: 'status', format: 1, tenant: null, record: { branch: RECORD_BRANCH, tip: null, fetchedAt: null }, problems: [], tasks: [], releases: [], overlaps: [], notCompared: [] };
   const o = openLedger(ctx, options);
   if (o.problem) return { ...base, ...o.problem, verdict: 'could-not-measure' };
   const now = ctx.now?.() ?? Date.now();
@@ -70,7 +78,7 @@ export function status(ctx, { key = null, ...options } = {}) {
     .sort((a, b) => (a.since < b.since ? 1 : a.since > b.since ? -1 : a.id < b.id ? -1 : 1));
   const problems = [...(o.rewritten ? [{ path: RECORD_BRANCH, message: 'the branch was rewritten or removed since this clone last read it' }] : []), ...o.ledger.problems]
     .map((p) => ({ path: clean(p.path), message: p.message }));
-  const report = { ...base, tenant: o.tenant.tenant, record: { branch: RECORD_BRANCH, tip: o.tip, fetchedAt: o.fetchedAt }, problems, tasks: list('task'), releases: list('release') };
+  const report = { ...base, tenant: o.tenant.tenant, record: { branch: RECORD_BRANCH, tip: o.tip, fetchedAt: o.fetchedAt }, problems, tasks: list('task'), releases: list('release'), ...overlapPart(o, key) };
   if (key !== null && !report.tasks.length && !report.releases.length) return { ...report, verdict: 'unknown', exitCode: 1, reason: `the record holds no task and no release called ${clean(key)}` };
   return problems.length ? { ...report, verdict: 'findings', exitCode: 1, reason: null } : { ...report, verdict: 'shown', exitCode: 0, reason: null };
 }

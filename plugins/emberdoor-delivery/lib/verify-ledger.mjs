@@ -28,7 +28,8 @@ export const DOES_NOT_PROVE = Object.freeze([
 export function openLedger(ctx, { fetch = false, remote } = {}) {
   const own = readTenant(ctx.root, ctx.kernel);
   if (!own.tenant) return { problem: { exitCode: 2, reason: `there is no valid tenant file: ${own.problems[0].text}` } };
-  const record = openRecord({ git: createGit({ root: ctx.root, kernel: ctx.kernel, env: ctx.env, spawn: ctx.spawn }), remote, repository: repositoryOf(own.tenant.forge, loadPlatforms()) });
+  const git = createGit({ root: ctx.root, kernel: ctx.kernel, env: ctx.env, spawn: ctx.spawn });
+  const record = openRecord({ git, remote, repository: repositoryOf(own.tenant.forge, loadPlatforms()) });
   const unfit = record.unfit();
   if (unfit) return { problem: { exitCode: 2, reason: unfit } };
   let rewritten = false;
@@ -40,7 +41,7 @@ export function openLedger(ctx, { fetch = false, remote } = {}) {
   const { tip, fetchedAt } = record.lastSeen();
   if (!fetchedAt && !tip) return { problem: { exitCode: 2, reason: 'this clone never read the record: add --fetch' } };
   const ledger = readLedger(record.files(tip), { tenant: own.tenant.tenant, kernel: ctx.kernel });
-  return { tenant: own.tenant, record, tip, fetchedAt, rewritten, ledger };
+  return { tenant: own.tenant, git, record, tip, fetchedAt, rewritten, ledger };
 }
 
 const REWRITTEN = { path: RECORD_BRANCH, message: 'the branch was rewritten or removed since this clone last read it' };
