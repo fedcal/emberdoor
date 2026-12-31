@@ -222,6 +222,12 @@ const VALID = {
     limitations: ['Only one account was read.'], reservedAct: null, reliance: 'internal-use-only',
     professionalReview: { required: false, reviewerRole: null, status: 'not-requested', reviewer: null, date: null, reviewerStatement: null },
   },
+  'evidence-index.v1': {
+    schema: 'evidence-index.v1', producedBy: 'evidence-pack', pack: null, packVersion: null,
+    facts: [{ fact: 'markets.eu', value: true, source: 'project profile' }], openDecisions: [],
+    rows: [{ record: 'books/bank.csv', state: 'present', path: 'files/books/bank.csv', sha256: 'a'.repeat(64), ask: null, ownerRole: 'emberdoor-accounting', owner: null, attestedBy: null, attestedOn: null, references: ['bank-2026-11'] }],
+    rollup: 'evidence-complete', hidden: [{ reason: 'does not apply', count: 2 }], statement: 'x', generatedOn: '2026-12-31',
+  },
 };
 
 // Each case: [label, mutate(valid) -> broken, substring every report must contain]
@@ -466,6 +472,12 @@ const INVALID = {
     ['a source with no last day', (d) => ({ ...d, sources: [without(d.sources[0], 'expires')] }), 'missing required property "expires"'],
     ['a review state nobody defined', (d) => ({ ...d, professionalReview: { ...d.professionalReview, status: 'approved' } }), '#/professionalReview/status: must be one of'],
     ['a reader nobody defined', (d) => ({ ...d, intendedUsers: ['everyone'] }), '#/intendedUsers/0: must be one of'],
+    ['unexpected property', (d) => ({ ...d, verdict: 'ok' }), 'unexpected property "verdict"'],
+  ],
+  'evidence-index.v1': [
+    ['a state that is a verdict', (d) => ({ ...d, rows: [{ ...d.rows[0], state: 'compliant' }] }), '#/rows/0/state: must be one of'],
+    ['a whole that is a verdict', (d) => ({ ...d, rollup: 'certified' }), '#/rollup: must be one of'],
+    ['a row with no owner role', (d) => ({ ...d, rows: [without(d.rows[0], 'ownerRole')] }), 'missing required property "ownerRole"'],
     ['unexpected property', (d) => ({ ...d, verdict: 'ok' }), 'unexpected property "verdict"'],
   ],
 };
