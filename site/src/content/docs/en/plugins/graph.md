@@ -163,6 +163,10 @@ Each limit is shown by a test of that name in [`limits.test.mjs`](https://github
 
 Nothing is claimed about what a session spends with the graph: no model run has measured it.
 
+Two cases are not in the table: `python -m <module>` in a shell script, and an import through a link of another
+name, are not followed, and the graph still exits 0 on them, with a warning and the text search. No token saving
+has been measured.
+
 ## Agents
 
 <!-- gen:agents:start -->

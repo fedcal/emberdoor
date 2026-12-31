@@ -169,6 +169,10 @@ Ogni limite è mostrato da un test con quel nome in [`limits.test.mjs`](https://
 
 Non affermiamo nulla su quanto spende una sessione con il grafo: nessuna esecuzione con un modello lo ha misurato.
 
+Due casi non sono nella tabella: `python -m <modulo>` in uno script di shell, e un import attraverso un
+collegamento con un altro nome, non sono seguiti, e il grafo esce comunque con 0, con un avviso e la ricerca di
+testo. Nessun risparmio di token è stato misurato.
+
 ## Agenti
 
 <!-- gen:agents:start -->

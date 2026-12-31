@@ -9,6 +9,18 @@ lockstep: one release number, one tag `vX.Y.Z`.
 
 ### Added
 
+- **`emberdoor-graph`, a new incubating plugin (M107).** It answers what depends on a file and what a change
+  touches, with the line behind every edge, and gives no answer when the graph is stale. A link that is not certain
+  is printed as possible. `python -m` in a shell script and an import through a link of another name are not
+  followed. No token saving has been measured.
+- **Adopting a repository (M137 to M139).** `emberdoor inventory` reads documents, stack and history, a preview and
+  an apply step convert documents without losing words or links, and `emberdoor platform` records what a new
+  version of a platform changes for the project.
+- **Design and craft checks (M146 to M151)** in `emberdoor-dev`: colours and logo variants, visual style recipes,
+  small screens and targets, reuse of what exists, pattern choice and usability review. Extracting the colours of a
+  project does not yet name every file it cannot read.
+- **Role agents of the customer departments (M128 to M130):** nine new agents in marketing, sales, support and
+  growth.
 - **Support checks (M27, M130).** `emberdoor-support` now checks policy references, SLA breaches in business hours,
   account health, queue staffing, journeys, service blueprints, interface states, the knowledge base, loyalty terms and
   what a customer-facing assistant declares. Nothing runs an assistant, so its handover to a person is only declared.

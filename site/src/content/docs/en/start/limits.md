@@ -323,6 +323,9 @@ what its pages say. That is for the tests, the reviews and your own reading.
 
 - The [project graph](/en/plugins/graph/#limits) (`emberdoor-graph`, incubating) reads imports with patterns: an edge can be wrong in both directions, and there is no symbol or call edge.
 - Its list of what a change touches is a place to look, not proof that nothing else breaks. Each of its limits names the test that shows it.
+- `python -m <module>` in a shell script, and an import through a link of another name, are not followed. The
+  graph still exits 0 on them, with a warning and the text search to run.
+- No token saving from the graph has been measured.
 
 ## What a department never does
 

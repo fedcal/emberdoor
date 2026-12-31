@@ -342,6 +342,9 @@ la tua lettura.
 
 - Il [grafo del progetto](/it/plugins/graph/#limiti) (`emberdoor-graph`, in incubazione) legge gli import con delle espressioni: una relazione può essere sbagliata in entrambi i sensi, e non esistono relazioni di simboli o chiamate.
 - Il suo elenco di ciò che una modifica tocca dice dove guardare, non prova che il resto funzioni ancora. Ogni suo limite nomina il test che lo mostra.
+- `python -m <modulo>` in uno script di shell, e un import attraverso un collegamento con un altro nome, non sono
+  seguiti. Il grafo esce comunque con 0, con un avviso e la ricerca di testo da eseguire.
+- Nessun risparmio di token dovuto al grafo è stato misurato.
 
 ## Che cosa un reparto non fa mai
 
