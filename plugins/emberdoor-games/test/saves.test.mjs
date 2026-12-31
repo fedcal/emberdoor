@@ -50,9 +50,10 @@ describe('every changed file is named', () => {
 
 describe('the saved games of the person', () => {
   /** A game with saved games where Godot keeps them on this system; `scenario` is made from the folder. */
-  const saved = (scenario, { files = {}, project = PROJECT } = {}) => {
+  const saved = (scenario, { files = {}, project = PROJECT, extra = {} } = {}) => {
     const g = game({ files: { 'project.godot': project } });
-    const { folder } = savesFolder(g.root, { env: envOf(g.home), home: g.home });
+    const { folder } = savesFolder(game({ files: { 'project.godot': PROJECT } }).root, { env: envOf(g.home), home: g.home });
+    write(g.root, extra);
     write(folder, { 'save.json': '{"level": 7}', 'deep/slot2.save': 'gold=100', ...files });
     const s = JSON.parse(fs.readFileSync(path.join(g.bin, 'scenario.json'), 'utf8'));
     // The stand-in joins names to the project folder: a way up from there is a full path in all but the spelling.
@@ -77,7 +78,7 @@ describe('the saved games of the person', () => {
       const r = check(saved(scenario));
       assert.equal(r.code, 1, r.out);
       assert.match(r.out, said);
-      assert.match(r.out, /The game writes there by its full path, or another copy of it was open/);
+      assert.match(r.out, /or another program did: .*cloud.*backup/);
     }
   });
 
@@ -86,9 +87,24 @@ describe('the saved games of the person', () => {
     assert.match(check(g).out, /saved games of this game on this computer: none/);
   });
 
+  test('a folder that cannot be compared is not measured: 2, with the reason', () => {
+    const bySystem = check(saved(() => ({}), { project: `${PROJECT}config/name.linux="Other"\nconfig/name.macos="Other"\nconfig/name.windows="Other"\n` }));
+    assert.equal(bySystem.code, 2, bySystem.out);
+    assert.match(bySystem.out, /UNMEASURED {2}saved games: they were not compared: .*by system/);
+    const other = (text) => check(saved(() => ({}), { extra: { 'override.cfg': text } }));
+    assert.equal(other('[application]\nconfig/custom_user_dir_name="x"\n').code, 2);
+    assert.equal(other('[display]\nwindow/size/viewport_width=640\n').code, 0, 'an override of something else moves no save');
+  });
+
+  test('a folder with no access is not measured: 2', { skip: process.platform === 'win32' || process.getuid?.() === 0 }, () => {
+    const g = saved(() => ({}));
+    fs.chmodSync(path.join(g.folder, 'deep'), 0);
+    try { const r = check(g); assert.equal(r.code, 2, r.out); assert.match(r.out, /saved games: they were not compared: EACCES/); } finally { fs.chmodSync(path.join(g.folder, 'deep'), 0o755); }
+  });
+
   test('their content is not read: names, sizes and times only', () => {
     const text = fs.readFileSync(new URL('../lib/saves.mjs', import.meta.url), 'utf8');
-    assert.deepEqual(text.match(/\bfs\.\w+/g).filter((f) => !['fs.readdirSync', 'fs.lstatSync', 'fs.existsSync'].includes(f)), ['fs.readFileSync'], 'the one file read is project.godot');
+    assert.deepEqual(text.match(/\bfs\.\w+/g).filter((f) => !['fs.readdirSync', 'fs.lstatSync', 'fs.existsSync'].includes(f)), ['fs.readFileSync', 'fs.readFileSync'], 'the two files read are project.godot and override.cfg');
   });
 
   test('where Godot keeps them, by its source at 4.8', () => {

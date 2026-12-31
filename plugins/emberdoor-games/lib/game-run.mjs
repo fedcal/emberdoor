@@ -44,7 +44,9 @@ async function checkVersion(report, s, home) {
 async function checkImport(report, s, home) {
   const r = await runEngine(s.engine, ['--headless', '--path', s.root, '--import'], { home, timeoutMs: s.timeoutSeconds * 1000 });
   if (stopped(report, 'import', r, s.timeoutSeconds)) return false;
-  const said = [r.output, ...silentFailures(s.root, r.output)].join('\n');
+  let earlier = [];
+  try { earlier = silentFailures(s.root, r.output); } catch (e) { unmeasured(report, 'import', `imports that failed in an earlier run were not looked for: ${e.code ?? e.message}`); }
+  const said = [r.output, ...earlier].join('\n');
   listErrors(report, 'import', errorLines(said, PATTERNS.errorLine, s.allowed));
   if (r.signal || r.code !== 0) unmeasured(report, 'import', `the import did not finish (${r.signal ?? `exit ${r.code}`})`);
   return !r.signal && r.code === 0;
@@ -104,19 +106,24 @@ function reportFiles(report, { changed, created, removed, emptied }) {
 /** The saved games of the person: a game that writes to a full path reaches them, whatever home the engine was given. */
 function reportSaves(report, { folder, why }, before) {
   const after = why ? { why } : look(folder);
-  if (before.why ?? after.why) return void note(report, `the saved games of this game were not compared: ${before.why ?? after.why}`);
+  if (before.why ?? after.why) return void unmeasured(report, 'saved games', `they were not compared: ${before.why ?? after.why}`);
   const groups = differences(before.files, after.files);
   const names = namesOf(groups);
   for (const [word, files] of groups) {
-    defect(report, 'saved games', `${word} while the check ran: ${names(files)}, in ${folder}. The game writes there by its full path, or another copy of it was open`);
+    defect(report, 'saved games', `${word} while the check ran: ${names(files)}, in ${folder}. The game may write there by its full path, or another program did: another copy of the game, a cloud folder that syncs, a backup`);
   }
   if (!groups.length) note(report, `saved games of this game on this computer: ${before.files.size ? `${before.files.size} files, with the names, sizes and times they had` : 'none'}, in ${folder}`);
   return undefined;
 }
 
+/** The files of the project, or why they cannot be compared. */
+function filesOf(root) {
+  try { return { files: snapshot(path.resolve(root)) }; } catch (e) { return { why: e.code ?? e.message }; }
+}
+
 /** Runs the steps in order and says what the engine did to the files of the project and to the saved games. */
 export async function verifyRun(report, settings) {
-  const before = snapshot(settings.root);
+  const before = filesOf(settings.root);
   const saves = savesFolder(settings.root);
   const saved = saves.why ? { why: saves.why } : look(saves.folder);
   await withTempHome(async (home) => {
@@ -126,6 +133,8 @@ export async function verifyRun(report, settings) {
     if (settings.tests) await checkTests(report, settings, home);
     else if (settings.runOnly) note(report, 'TESTS: not asked for. Nothing was tested.');
   });
-  reportFiles(report, changes(before, snapshot(path.resolve(settings.root))));
+  const after = before.why ? before : filesOf(settings.root);
+  if (after.why) unmeasured(report, 'files', `what this run changed was not compared: ${after.why}`);
+  else reportFiles(report, changes(before.files, after.files));
   reportSaves(report, saves, saved);
 }

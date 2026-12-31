@@ -73,13 +73,15 @@ The answer is kept in your home folder, for that project and that engine path. I
 decision, not a sandbox. The engine is given a temporary home folder and few environment variables, so a game that
 saves in the usual way (`user://`) does not touch your saved games.
 
-**A game that writes to a full path still reaches them, and this check cannot stop it.** It notices: it compares the
+**A game that writes to a full path still reaches them, and this check cannot stop it.** It compares the
 names, sizes and times of this game's saved files before and after, and reports a difference as a defect, after it has
-happened. It looks in the folder where Godot keeps the saves of this game and nowhere else on your computer. If you care about
+happened. A cloud folder that syncs, a backup or another copy of the game can make a difference too. When the folder cannot
+be compared, the answer is "not measured" (exit 2) with the reason. It looks in the folder where Godot keeps the saves of this game and nowhere else on your computer. If you care about
 your saves, copy them first. All this was measured with Godot 4.8 on Linux only.
 
 The import writes files in the project (`.import` and `.uid`), and gdUnit4 leaves its report in `reports/`. The result names every file that was changed, created or
-deleted; above ten of one kind it gives the number and the path of a list, outside the project, that holds them all.
+deleted; above ten of one kind it gives the number and the path of a list, outside the project, that holds them all. Links are followed, as Godot does. What lies outside the project behind a link is compared by size and time
+and not read, except the `.import` files of the engine. Above 20,000 folders the files are not measured (exit 2).
 
 ## Every asset has a right to be there
 

@@ -31,7 +31,9 @@ function dataFolder({ platform, env, home }) {
 /** `{ folder }`, or `{ why }` when it cannot be told from the project. */
 export function savesFolder(root, { platform = process.platform, env = process.env, home = os.homedir() } = {}) {
   const project = fs.readFileSync(path.join(root, 'project.godot'), 'utf8');
-  if (new RegExp(`^config/(?:${KEYS})\\.`, 'm').test(project) || fs.existsSync(path.join(root, 'override.cfg'))) return { why: 'the project changes its settings by system or in override.cfg' };
+  if (new RegExp(`^config/(?:${KEYS})\\.`, 'm').test(project)) return { why: 'project.godot changes the name or the folder by system' };
+  const override = path.join(root, 'override.cfg');
+  if (fs.existsSync(override) && new RegExp(`^config/(?:${KEYS})\\b`, 'm').test(fs.readFileSync(override, 'utf8'))) return { why: 'override.cfg changes the name or the folder' };
   const data = dataFolder({ platform, env, home });
   if (!data) return { why: 'APPDATA is not set' };
   try {

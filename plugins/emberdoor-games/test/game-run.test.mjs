@@ -4,6 +4,8 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { describe, test } from 'node:test';
 import { askAndRecord, isAllowed } from '../lib/consent.mjs';
+import { projectFiles } from '../lib/folder.mjs';
+import { snapshot } from '../lib/snapshot.mjs';
 import { BANNER, GUT_OK, MARKER, RUN, game, script, tempDir, write } from './helpers.mjs';
 
 const check = (g, args = []) => script(RUN, [g.root, ...args], { home: g.home });
@@ -116,6 +118,29 @@ describe('the six faults of GM-1, each with exit code 0 from the engine unless i
     const r = check(round);
     is(r, 1, /res:\/\/addons\/kit\/icon\.png/);
     assert.equal(r.out.match(/Error importing/g).length, 1, r.out);
+  });
+  test('folders that all link to each other are each read once', () => {
+    const g = game();
+    const names = Array.from({ length: 8 }, (_, i) => `f${i}`);
+    for (const n of names) write(g.root, { [`${n}/icon${n}.png`]: 'x', [`${n}/icon${n}.png.import`]: '[remap]\nvalid=false\n' });
+    for (const n of names) for (const m of names) if (n !== m) fs.symlinkSync(path.join(g.root, m), path.join(g.root, n, `to-${m}`), 'junction');
+    const r = check(g);
+    is(r, 1, /res:\/\/f0\/iconf0\.png/);
+    assert.equal(r.out.match(/Error importing/g).length, 8, 'each under its own name, and not once for each way that leads to it');
+  });
+  test('more folders than the ceiling are not measured', () => {
+    const g = game({ files: { 'a/1.txt': '', 'b/2.txt': '', 'c/3.txt': '' } });
+    assert.throws(() => projectFiles(g.root, { most: 3 }), /more than 3 folders/);
+    assert.ok(projectFiles(g.root, { most: 50 }).length >= 3);
+  });
+  test('a file outside the project, reached by a link, is compared by size and time and not read', () => {
+    const kit = tempDir();
+    write(kit, { 'a.txt': 'x' });
+    const g = game({ files: { 'own.txt': 'x' } });
+    fs.symlinkSync(kit, path.join(g.root, 'kit'), 'junction');
+    const seen = snapshot(g.root);
+    assert.match(seen.get('kit/a.txt').hash, /^1 \d/);
+    assert.match(seen.get('own.txt').hash, /^[0-9a-f]{64}$/);
   });
   test('a file that the run changes, makes or deletes inside a linked folder is named too', () => {
     const kit = tempDir();
