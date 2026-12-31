@@ -3,7 +3,8 @@
  *
  * scripts/data/shared-files.json names each shared file once, by its source. The copies are not listed:
  * every other file of the same name is one, unless `namesakes` says it does another job. So a copy that
- * a new plugin brings is compared from its first day, with nothing to add by hand.
+ * a new plugin brings is compared from its first day, with nothing to add by hand. A copy that a file imports
+ * and that is not there is reported too; one that is only loaded by a path made at run time is not seen.
  *
  *   readList(root)               { list } or { error }
  *   sourceFiles(root)            path -> text of every script of the plugins, scripts/ and site/scripts/
@@ -13,6 +14,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 
 import { pluginFolders } from '../../plugins/emberdoor-core/lib/plugins.mjs';
+import { readModule, targetOf } from './module-imports.mjs';
 
 export const LIST = 'scripts/data/shared-files.json';
 const SCRIPT = /\.(mjs|cjs|js|sh|py)$/;
@@ -76,6 +78,20 @@ function unlisted(group, files) {
   return [];
 }
 
+/** The copies that a file imports and that are not there. */
+function missingCopies(files, sourceOf, namesakes) {
+  const missing = new Map();
+  for (const [file, text] of files) {
+    if (!file.endsWith('.mjs')) continue;
+    for (const { from } of readModule(text).imports ?? []) {
+      const target = targetOf(file, from);
+      const source = /^\.\.?\//.test(from) && !files.has(target) && !Object.hasOwn(namesakes, target) ? sourceOf.get(nameOf(target)) : undefined;
+      if (source && source !== target && !missing.has(target)) missing.set(target, { file: target, source, drifted: true, message: `is missing, and ${file} imports it: run node scripts/sync-shared.mjs to copy ${source}` });
+    }
+  }
+  return [...missing.values()];
+}
+
 export function sharedProblems(files, { sources, namesakes }) {
   const problems = [...Object.keys(sources), ...Object.keys(namesakes)].filter((f) => !files.has(f))
     .map((file) => ({ file, message: `is in ${LIST} and does not exist` }));
@@ -85,6 +101,7 @@ export function sharedProblems(files, { sources, namesakes }) {
     if (sourceOf.has(nameOf(source))) problems.push({ file: source, message: `${nameOf(source)} has two sources in ${LIST}` });
     else sourceOf.set(nameOf(source), source);
   }
+  problems.push(...missingCopies(files, sourceOf, namesakes));
   for (const [name, group] of byName) {
     const source = sourceOf.get(name);
     if (source) problems.push(...group.filter((f) => f !== source).flatMap((f) => copyProblem(source, f, files)));

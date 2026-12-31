@@ -22,6 +22,7 @@ import { checkLateral } from './lib/lateral-gate.mjs';
 import { checkDisciplines } from './lib/discipline-gate.mjs';
 import { checkSelfContained } from './lib/self-contained.mjs';
 import { checkRecordOnly } from './lib/record-only.mjs';
+import { checkModuleImports } from './lib/module-imports.mjs';
 import { missingWebTools } from './lib/agent-web-access.mjs';
 import { HOOK_EVENTS } from './lib/hook-events.mjs';
 import { findArgumentPlaceholders } from './lib/skill-placeholders.mjs';
@@ -665,6 +666,8 @@ const driftGates = [
   ['self-contained plugins', checkSelfContained({ root: ROOT })],
   // ROADMAP M66: the agent office looks and never decides.
   ['record-only office', checkRecordOnly({ root: ROOT })],
+  // A clean merge can still remove a name that another file imports: the program then ends with exit 1, like a finding.
+  ['module imports', checkModuleImports({ root: ROOT })],
 ];
 // Issue #164: a plugin's data/config-keys.json must load, or doctor refuses it at the user's desk.
 for (const p of loadPluginConfigKeys({ pluginsDir: PLUGINS, enabled: null, reserved: KERNEL_CONFIG_KEYS }).problems) {
@@ -720,6 +723,7 @@ for (const [name, r] of driftGates) {
       : r.pluginsChecked !== undefined ? `${r.counts.stable} stable, ${r.counts.incubating} incubating`
         : r.agentsChecked !== undefined ? `${r.agentsChecked} agents`
           : r.pluginsCompared !== undefined ? `${r.pluginsCompared} plugins, ${r.filesScanned} files`
+          : r.importsChecked !== undefined ? `${r.importsChecked} imports in ${r.filesScanned} files`
           : r.hookFiles !== undefined ? `${r.hookFiles} files`
           : r.sitesAllowed !== undefined ? `allowed sites: ${r.sitesAllowed}, ${r.filesScanned} files` : `${r.pagesChecked} pages`;
   console.log(`  ${name}: ${r.status} (${measured})`);

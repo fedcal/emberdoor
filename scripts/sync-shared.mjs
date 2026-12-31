@@ -3,12 +3,12 @@
  * Keep the copies of a shared file equal to their source. A plugin installs alone, so it carries its own
  * copy of a small helper; this makes the copies, and notices one that differs.
  *
- *   node scripts/sync-shared.mjs            # rewrite each copy that differs from its source
- *   node scripts/sync-shared.mjs --check    # write nothing; exit 1 and name each copy that differs
+ *   node scripts/sync-shared.mjs            # rewrite each copy that differs from its source, and make a missing one
+ *   node scripts/sync-shared.mjs --check    # write nothing; exit 1 and name each copy that differs or is missing
  *   node scripts/sync-shared.mjs --root DIR # operate on another checkout (tests use a copy)
  *
  * The sources are in scripts/data/shared-files.json. To give a plugin a copy, copy the file once; from
- * then on it is found by its name. A file that only shares the name is reported and never overwritten.
+ * then on it is found by its name. A copy that a file imports and that is not there is missing. A file that only shares the name is reported and never overwritten.
  * After a change to a file that a hook imports: node scripts/hook-integrity.mjs --write.
  * Exit 0 every copy is equal, 1 something is left to do, 2 nothing could be checked.
  */
@@ -28,6 +28,7 @@ function sync(list) {
   const problems = sharedProblems(files, list);
   const writable = args.includes('--check') ? [] : problems.filter((p) => p.drifted);
   for (const { file, source } of writable) {
+    fs.mkdirSync(path.dirname(path.join(root, file)), { recursive: true });
     fs.writeFileSync(path.join(root, file), files.get(source));
     console.log(`  wrote ${file} from ${source}`);
   }

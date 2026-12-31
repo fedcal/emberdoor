@@ -78,6 +78,15 @@ describe('what the check finds without being told', () => {
     assert.deepEqual(sharedProblems(same, { ...known, namesakes: { [p('x/lib/a.mjs')]: 'another job' } }), []);
   });
 
+  test('a copy that a file imports and that is not there', () => {
+    const asks = (from) => tree({ [p('new/scripts/run.mjs')]: `import { part1 } from '${from}';` });
+    const [found, ...rest] = sharedProblems(asks('../lib/a.mjs'), known);
+    assert.deepEqual([found?.file, found?.source, rest], [p('new/lib/a.mjs'), p('core/lib/a.mjs'), []]);
+    assert.match(found.message, /missing.*new\/scripts\/run\.mjs/);
+    assert.deepEqual(sharedProblems(asks('../lib/other.mjs'), known), [], 'only a listed file can be copied');
+    assert.deepEqual(sharedProblems(asks('../../emberdoor-sales/lib/a.mjs'), known), []);
+  });
+
   test('a list that names a file which is gone, or two sources of one name', () => {
     assert.match(sharedProblems(tree({}), { sources: { ...known.sources, [p('core/lib/gone.mjs')]: 'why' }, namesakes: {} })[0].message, /does not exist/);
     assert.match(sharedProblems(tree({}), { ...known, namesakes: { [p('gone/lib/a.mjs')]: 'why' } })[0].message, /does not exist/);
@@ -110,6 +119,19 @@ describe('scripts/sync-shared.mjs', () => {
     assert.equal(read(root), `${text}\nold`);
     assert.equal(sync(root).status, 0);
     assert.equal(read(root), text);
+  });
+
+  test('a missing copy: 1 with --check and nothing made; without it the copy is made', () => {
+    const root = make(text);
+    const asks = path.join(root, p('new/scripts/run.mjs'));
+    fs.mkdirSync(path.dirname(asks), { recursive: true });
+    fs.writeFileSync(asks, "import '../lib/a.mjs';\n");
+    const made = path.join(root, p('new/lib/a.mjs'));
+    const r = sync(root, '--check');
+    assert.deepEqual([r.status, fs.existsSync(made)], [1, false], r.stdout);
+    assert.match(r.stdout, /emberdoor-new\/lib\/a\.mjs: is missing/);
+    assert.equal(sync(root).status, 0);
+    assert.equal(fs.readFileSync(made, 'utf8'), text);
   });
 
   test('a file that only shares the name is never overwritten', () => {

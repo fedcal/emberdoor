@@ -154,6 +154,8 @@ cannot lag the file. All plugins and the marketplace move in lockstep: one relea
   accepted, such as `2 Mar 2027 10:00`, still is, and there a day that does not exist is not noticed.
 - For contributors (#419): every test run of this repository has a time limit, the queue for heavy commands never
   swallows an input and says what a stop left running, and `scripts/stuck-commands.mjs` reports a command that only repeats.
+- For contributors: the validator fails on an import between two files of this repository whose file or name does not
+  exist, which a merge without conflicts can leave behind, and `scripts/sync-shared.mjs` finds a missing copy.
 - The checks of posts, images and videos in `emberdoor-marketing`, the checks of `emberdoor-games` and the document
   check exit 1, not 2, when a fault and something not measured come together.
 - A line break or an escape code in the text a check reads can no longer make it print a line that looks like one of its
