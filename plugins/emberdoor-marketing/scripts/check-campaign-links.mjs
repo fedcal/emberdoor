@@ -10,17 +10,17 @@ import { missingTags } from '../lib/utm.mjs';
 
 const EMAIL = /[^\s@]+@[^\s@]+\.[a-z]{2,}/i;
 // A telephone number has nine digits or more and is written as one: a leading + or separators. A date
-// and a bare campaign number are neither. utm_id is a number by definition.
+// and a bare campaign number are neither; fifteen digits is the longest a number is taken to be. utm_id is a number by definition.
 function phone(name, value) {
-  const runs = value.replace(/\d{4}-\d{2}-\d{2}/g, '#').match(/(?:\+|^\s)?\d[\d\s().-]*\d/g) ?? [];
-  return name !== 'utm_id' && runs.some((run) => run.replace(/\D/g, '').length >= 9 && /[+\s().-]/.test(run));
+  const runs = value.replace(/\d{4}-\d{2}-\d{2}|(?<!\d)20\d{2}(?:0[1-9]|1[0-2])(?:0[1-9]|[12]\d|3[01])(?!\d)/g, '#').match(/(?:\+|^\s)?\d[\d\s().-]*\d/g) ?? [];
+  return name !== 'utm_id' && runs.some((run) => run.replace(/\D/g, '').length >= 9 && run.replace(/\D/g, '').length <= 15 && /[+\s().-]/.test(run));
 }
 const personal = (name, value) => EMAIL.test(value) || phone(name, value);
 
 check(import.meta.url, {
   title: 'campaign links',
   values: ['links'],
-  notCovered: 'names and other personal data that look like ordinary words, and what the analytics property really received.',
+  notCovered: 'a telephone number written bare, with no + or separator, names and other personal data that look like ordinary words, and what the analytics property really received.',
 }, ({ args, config, file, found, missing }) => {
   if (!args.links) { missing('--links', 'no file of links was given'); return; }
   const text = file(args.links);

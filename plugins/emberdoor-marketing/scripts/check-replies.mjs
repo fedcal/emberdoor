@@ -8,12 +8,13 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { check, isText } from '../lib/inputs.mjs';
-import { DATE, PERIOD, PRICE, STRONG_TERM, declaredVersion, withoutCode } from '../lib/statements.mjs';
+import { DATE, PERIOD, PRICE, RETURNS_NOUN, STRONG_TERM, WEAK_TERM, declaredVersion, withoutCode } from '../lib/statements.mjs';
 
 const CLAIMS = [
   ['a price', (t) => PRICE.test(t)],
   ['a refund term', (t) => STRONG_TERM.test(t)],
-  ['a period', (t) => PERIOD.test(t)],
+  // A period alone is no claim: "five years with us" promises nothing.
+  ['a period', (t) => PERIOD.test(t) && [STRONG_TERM, WEAK_TERM, RETURNS_NOUN].some((re) => re.test(t))],
   ['a date', (t) => DATE.test(t)],
 ];
 

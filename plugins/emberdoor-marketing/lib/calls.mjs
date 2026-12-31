@@ -13,6 +13,14 @@ export function scan(source) {
       else if (c === quote || (c === '\n' && quote !== '`')) quote = '';
       else if (c !== '\n') bare[i] = ' ';
     } else if (c === '"' || c === "'" || c === '`') quote = c;
+    else if (c === '/' && source[i + 1] !== '/' && source[i + 1] !== '*' && /(^|[(=,:;!&|?{}[\n]|return)[ \t]*$/.test(source.slice(Math.max(0, i - 12), i))) {
+      // A regular expression: what it holds is not code, and a quote in it opens nothing.
+      let set = false;
+      for (i += 1; i < source.length && source[i] !== '\n' && (set || source[i] !== '/'); i += 1) {
+        if (source[i] === '\\') { bare[i] = ' '; i += 1; } else if (source[i] === '[') set = true; else if (source[i] === ']') set = false;
+        if (i < source.length) bare[i] = ' ';
+      }
+    }
     else if (c === '/' && (source[i + 1] === '/' || source[i + 1] === '*')) {
       const block = source[i + 1] === '*';
       const found = source.indexOf(block ? '*/' : '\n', i + 2);
