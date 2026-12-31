@@ -24,7 +24,8 @@
  *                `authors`: who wrote each commit of the change, by the account that the platform finds for it, and null where
  *                it finds none; `at` is when the commit was pushed. A commit that only brings the default branch in is left out.
  *                Without the list nobody knows who wrote it
- *   candidates   { commit, tree, digests }
+ *   candidates   { commit, tree, digests, unsettled? }     one commit once for each time its checks changed. `unsettled`: something began on
+ *                it that has not ended well, so the last one does not count until the commit is handed over again
  *   tests        { kind, status, ran, skipped, commit, tree?, environment?, digests? }
  *                `kind` is the project's own name; with an `environment` it ran against what is deployed
  *                there, and the kinds that count are the ones of `kindsIn` (lib/tenant.mjs). With no test
@@ -102,7 +103,7 @@ const SHAPES = {
       heads: listOf(shape({ commit: COMMIT, at: TIME })), bases: listOf(shape({ tree: COMMIT, at: TIME })),
       merged: maybe(shape({ commit: COMMIT, at: TIME })), closed: maybe(shape({ at: TIME })),
     })),
-    candidates: listOf(fact({ commit: COMMIT, tree: COMMIT, digests })),
+    candidates: listOf(fact({ commit: COMMIT, tree: COMMIT, digests, unsettled: maybe((v) => typeof v === 'boolean') })),
     tests: listOf(test), deployments: listOf(deployment), observations: listOf(observation),
   }),
   release: fact({

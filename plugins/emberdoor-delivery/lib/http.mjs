@@ -4,6 +4,7 @@
  *   createClient({ provider, baseUrl, headers, operations, run }) -> { request, log }
  *   request(operationId, path, { method, body }) ->
  *     { status: 'ok', data }  { status: 'not-found' }  { status: 'could-not-measure', reason }
+ *   download(operationId, path) -> the same, with the bytes as `data`
  *
  * A `reason` is a message of lib/messages.mjs: { code, values, text }.
  *
@@ -17,7 +18,8 @@
  * - `send` replaces the network call, for a program that holds the credential itself; it gets what `fetch`
  *   gets and gives a Response. An error with `reason`, a message like the others, is final.
  * - A platform that says its rate limit is used up is not asked again in this run.
- * - Redirects are not followed, and an answer is never quoted: it is hostile text.
+ * - Redirects are not followed, and an answer is never quoted: it is hostile text. `download` is the one exception: it takes one
+ *   redirect, to where a platform keeps an archive, and asks there without any credential. The caller holds the bytes against a digest.
  *
  * Which limit stops first: `attempts` for one call, `retries` for a run whose platform is unwell,
  * `failures` for a platform that is down, `calls` and `totalMs` for everything else.
@@ -78,7 +80,15 @@ async function readBody(response) {
     if (size > LIMITS.bytes) return null;
     chunks.push(chunk);
   }
-  return Buffer.concat(chunks).toString('utf8');
+  return Buffer.concat(chunks);
+}
+
+/** Where an archive is kept, or null: an address without a credential in it, over https unless the platform itself is on this machine. */
+function placeOf(response, base) {
+  let to;
+  try { to = new URL(response.headers.get('location') ?? ''); } catch { return null; }
+  const isLocal = base.protocol === 'http:' && to.protocol === 'http:' && to.hostname === base.hostname;
+  return (to.protocol === 'https:' || isLocal) && !to.username && !to.password ? to : null;
 }
 
 function refusal(status, provider) {
@@ -95,7 +105,7 @@ function limitReached(response, provider) {
 }
 
 /** One attempt: { result } when it is final, { reason, retryAfter } when it may be tried again. */
-async function attemptOnce({ url, method, headers, body, timeoutMs, provider, now, send }) {
+async function attemptOnce({ url, method, headers, body, timeoutMs, provider, now, send, want = 'json' }) {
   const none = (reason) => ({ result: { status: 'could-not-measure', reason } });
   try {
     const response = await send(url, { method, headers, body, redirect: 'manual', timeoutMs, signal: AbortSignal.timeout(timeoutMs) });
@@ -108,12 +118,20 @@ async function attemptOnce({ url, method, headers, body, timeoutMs, provider, no
       await response.body?.cancel();
       return { reason: refusal(response.status, provider), retryAfter: retryAfterMs(response.headers.get('retry-after'), now()) };
     }
+    if (want === 'place') {
+      await response.body?.cancel();
+      const place = [302, 307].includes(response.status) ? placeOf(response, url) : null;
+      if (place) return { result: { status: 'ok', data: place } };
+      return response.status === 404 ? { result: { status: 'not-found' } } : none(refusal(response.status, provider));
+    }
     if (!response.ok) {
       await response.body?.cancel();
       return response.status === 404 ? { result: { status: 'not-found' } } : none(refusal(response.status, provider));
     }
-    const text = await readBody(response);
-    if (text === null) return none(say('answer-too-large', { platform: provider, bytes: LIMITS.bytes }));
+    const bytes = await readBody(response);
+    if (bytes === null) return none(say('answer-too-large', { platform: provider, bytes: LIMITS.bytes }));
+    if (want === 'bytes') return { result: { status: 'ok', data: bytes } };
+    const text = bytes.toString('utf8');
     if (text === '') return { result: { status: 'ok', data: null } };
     try { return { result: { status: 'ok', data: JSON.parse(text) } }; } catch { return none(say('answer-not-json', { platform: provider })); }
   } catch (err) {
@@ -168,17 +186,32 @@ export function createClient({
     }
   }
 
+  const operationOf = (id) => {
+    const operation = operations.get(id);
+    if (!operation) throw new Error(`"${id}" is not in the operation table`);
+    if (operation.performedBy && operation.performedBy !== 'engine') throw new Error(`"${id}" is not done by Emberdoor`);
+    return operation;
+  };
+  const agent = { 'user-agent': 'emberdoor-delivery' };
+
   return {
+    async download(operationId, path) {
+      const operation = operationOf(operationId);
+      if (operation.tier !== 'read') throw new Error(`"${operationId}" is not a read`);
+      const first = await attempts(operation, { url: addressOf(base, path), method: 'GET', headers: { ...agent, ...headers }, want: 'place' });
+      // The place may hold a right to read in its address, so it is neither kept nor said.
+      const second = first.result.status === 'ok' ? await attempts(operation, { url: first.result.data, method: 'GET', headers: agent, want: 'bytes' }) : { made: 0, result: first.result };
+      calls.push({ operation: operationId, host: base.host, method: 'GET', path, attempts: first.made + second.made, outcome: second.result.status });
+      return second.result;
+    },
     async request(operationId, path, { method = 'GET', body } = {}) {
-      const operation = operations.get(operationId);
-      if (!operation) throw new Error(`"${operationId}" is not in the operation table`);
-      if (operation.performedBy && operation.performedBy !== 'engine') throw new Error(`"${operationId}" is not done by Emberdoor`);
+      const operation = operationOf(operationId);
       if (operation.tier === 'read' && !READS.has(method)) throw new Error(`"${operationId}" is a read and cannot use ${method}`);
       if (readOnly && (!READS.has(method) || body !== undefined)) throw new Error(`this client only reads and cannot use ${method}`);
       const url = addressOf(base, path);
       const { made, result } = await attempts(operation, {
         url, method,
-        headers: { 'user-agent': 'emberdoor-delivery', ...headers, ...(body === undefined ? {} : { 'content-type': 'application/json' }) },
+        headers: { ...agent, ...headers, ...(body === undefined ? {} : { 'content-type': 'application/json' }) },
         body: body === undefined ? undefined : JSON.stringify(body),
       });
       calls.push({ operation: operationId, host: base.host, method, path, attempts: made, outcome: result.status });

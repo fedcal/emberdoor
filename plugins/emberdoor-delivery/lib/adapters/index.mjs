@@ -6,8 +6,8 @@
  *     `unsupported`        no adapter reads this provider: said, never replaced by something near
  *     `could-not-measure`  nothing could be asked: no credential, or one of another service
  *
- * Every client made here for a real platform can only read. The one for `facts` may also write the check on a
- * commit, and no version ships an adapter that gets it.
+ * Every client made here for a real platform can only read. A code platform for `facts` that does not say `READ_ONLY` may
+ * also write the check on a commit, and no version ships one.
  *
  * The delivery file says which variable holds the credential, and never where it is sent: the address
  * is a constant of the adapter, and a value without the form of that platform's credential stays here.
@@ -20,13 +20,13 @@
  *                                     of `pick`. All of it is text from outside, and none of it goes into the record
  *   readEnvironment(id)            -> { status: 'ok', facts: { id, runs } } | ...   optional: without it nothing goes to production
  *   readArtifact({ component, kind, name, digest })  -> { status: 'ok', artifact } | ...   optional: without it `promote` allows nothing. lib/registry.mjs
- *   readCheck(commit)              -> { status: 'ok', check: { conclusion, summary } | null } | ...
+ *   readCheck(commit)              -> { status: 'ok', check: { conclusion, summary } | null } | ...   optional, with the next: without them no check is written
  *   writeCheck(commit, check)      -> { status }
  *   readReview({ file })           -> { status: 'ok', review: { required, reviewers: [{ provider, accountId }], bypass } } | ...
  *                                     whether no change of that file reaches the default branch without the yes of one of
  *                                     `reviewers`, and whether anybody can go around it (null: not said). lib/review.mjs
  *   runRef(env)                    -> `run/<id>` of the CI run this is, or null
- * No part of `facts` is shipped yet, so `reconcile` can write nothing on a real project.
+ * Shipped for `facts`: GitHub for each of the three, never tried on the real platform. What it cannot know is said in its files.
  * `setup` answers `setup` (lib/setup.mjs): the reads of `forge`, and
  *   readLabels()                   -> { status: 'ok', names } | ...
  *   readOffers()                   -> { status: 'ok', offers: { approval, environment, record } } | ...   what the plan of this account offers
@@ -40,6 +40,9 @@ import { say } from '../messages.mjs';
 import * as github from './github.mjs';
 import * as githubReader from './github-reader.mjs';
 import * as githubPipeline from './github-pipeline.mjs';
+import * as githubTracker from './github-tracker.mjs';
+import * as githubChanges from './github-changes.mjs';
+import * as githubRuns from './github-runs.mjs';
 import { createVersions } from './github-versions.mjs';
 import * as githubWorkflows from './github-workflows.mjs';
 import { createGhSend } from './github-cli.mjs';
@@ -49,7 +52,7 @@ import { joinParts } from '../platform-parts.mjs';
 
 export const ADAPTERS = Object.freeze({
   forge: Object.freeze({ github }),
-  facts: Object.freeze({ tracker: Object.freeze({}), forge: Object.freeze({}), ci: Object.freeze({}) }),
+  facts: Object.freeze({ tracker: Object.freeze({ github: githubTracker }), forge: Object.freeze({ github: githubChanges }), ci: Object.freeze({ 'github-actions': githubRuns }) }),
   setup: Object.freeze({}),
   reader: Object.freeze({ github: Object.freeze({ ...github, ...githubReader, createSend: createGhSend, sendName: 'gh' }) }),
 });
@@ -81,7 +84,7 @@ function openOne({ module, connected, platform, missing, part = 'forge', credent
   const token = ctx.env[variable];
   if (!module.isCredential(token)) return no('could-not-measure', 'variable-holds-something-else', { variable, platform });
   const headers = module.headers(token, credentials.user ? ctx.env[credentials.user] : null);
-  const options = { provider: platform, baseUrl: module.BASE_URL, headers, operations: loadOperations(), ...ctx.http?.client, readOnly: !writes };
+  const options = { provider: platform, baseUrl: module.BASE_URL, headers, operations: loadOperations(), ...ctx.http?.client, readOnly: !writes || module.READ_ONLY === true };
   const client = createClient(options);
   const asked = { host: new URL(options.baseUrl).host, repository: tenant.forge?.repository, variable };
   return { adapter: module.create({ tenant, client }), client, asked };
@@ -92,7 +95,7 @@ const moduleOf = (table, provider) => (Object.hasOwn(table, provider ?? '') ? ta
 /** The three parts, each by its own provider. Without a code platform or a pipeline there is nothing to judge; without a tracker there is. */
 function openFacts(tenant, ctx) {
   const platforms = loadPlatforms();
-  // The tests give the adapters of the parts, which no version ships yet. The one that reads real rules is always ours.
+  // The tests can give the adapters of the parts. The one that reads real rules is always ours.
   const table = ctx.http?.adapters?.facts ?? ADAPTERS.facts;
   const own = platforms.forge[tenant.forge.provider].ci;
   const ciProvider = tenant.ci?.provider ?? own;

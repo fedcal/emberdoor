@@ -53,7 +53,7 @@ function failureOf(v, c, { head, candidate }) {
 /** in_verification: the candidate, every required kind of test, and the receipt. */
 function verified(v, c, now) {
   const { candidate } = now;
-  if (!candidate) return null;
+  if (!candidate || candidate.unsettled) return null;
   const results = c.required.map((k) => resultOf(v, k, (t) => !t.environment && t.commit === candidate.commit && (!t.tree || t.tree === candidate.tree)));
   if (!results.length || !results.every(passed)) return null;
   const receipt = c.receipt(candidate);
@@ -72,12 +72,12 @@ const commitFact = (head, base) => ['commit', { ...head, at: laterOf(head, base)
 
 /**
  * After the candidate went to development: a failure, or a new commit or source tree that leaves the
- * candidate behind, sends the task back. `forward` runs only while the candidate still counts.
+ * candidate behind, sends the task back. `forward` runs only while the candidate still counts, and no check on it began again.
  */
 function whileCurrent(v, c, now, forward) {
   const failure = failureOf(v, c, now);
   if (failure) return step('in_development', failure);
-  if (now.candidate) return forward(now.candidate);
+  if (now.candidate) return now.candidate.unsettled ? null : forward(now.candidate);
   return now.head ? step('in_development', commitFact(now.head, now.base)) : null;
 }
 
@@ -112,6 +112,8 @@ const RULES = {
     const failure = failureOf(v, c, now);
     if (failure) return step('in_verification', failure);
     if (change?.merged) return step('merged', ['change', { ...change, at: change.merged.at, commit: change.merged.commit }]);
+    // The checks of that commit stopped being good: a run that was made again, one that was cancelled or never started.
+    if (now.candidate?.unsettled) return step('in_verification', ['candidate', now.candidate]);
     return now.candidate || !head ? null : step('in_verification', commitFact(head, base));
   },
   merged: (v, c) => {
