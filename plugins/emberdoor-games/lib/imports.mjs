@@ -3,17 +3,19 @@
 import fs from 'node:fs';
 import path from 'node:path';
 
-const SKIP = new Set(['.godot', '.git', 'node_modules']);
 const FAILED = /^valid=false\s*$/m;
 
-/** `res://` paths of the sources whose last import failed. A folder with .gdignore is not the engine's to import. */
+/**
+ * `res://` paths of the sources whose last import failed. Left out is what the engine's own scan leaves out (`scan` and
+ * `_should_skip_directory` in editor_file_system.cpp, 4.8): hidden names, a folder with .gdignore, another project inside.
+ */
 export function failedImports(root) {
   const walk = (dir) => {
     const entries = fs.readdirSync(dir, { withFileTypes: true });
-    if (entries.some((e) => e.name === '.gdignore')) return [];
-    return entries.flatMap((e) => {
+    if (dir !== root && entries.some((e) => ['.gdignore', 'project.godot'].includes(e.name))) return [];
+    return entries.filter((e) => !e.name.startsWith('.')).flatMap((e) => {
       const full = path.join(dir, e.name);
-      if (e.isDirectory()) return SKIP.has(e.name) ? [] : walk(full);
+      if (e.isDirectory()) return walk(full);
       if (!e.isFile() || !e.name.endsWith('.import')) return [];
       const source = full.slice(0, -'.import'.length);
       return fs.existsSync(source) && FAILED.test(fs.readFileSync(full, 'utf8')) ? [`res://${path.relative(root, source).split(path.sep).join('/')}`] : [];

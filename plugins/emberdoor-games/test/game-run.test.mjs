@@ -80,6 +80,13 @@ describe('the six faults of GM-1, each with exit code 0 from the engine unless i
     is(check(game({ files })), 1, /DEFECT {6}import: ERROR: Error importing 'res:\/\/art\/icon\.png'\. It failed in an earlier run/);
     is(check(game({ files, config: { run: { allowedErrors: [{ line: "Error importing 'res://art/icon.png'.", reason: 'a placeholder' }] } } })), 0);
     is(check(game({ files: { ...files, 'art/.gdignore': '' } })), 0);
+    // The folders that Godot's own scan skips (editor_file_system.cpp, 4.8): hidden ones, and another project inside this one.
+    const under = (dir, more = {}) => ({ ...Object.fromEntries(Object.entries(files).map(([f, text]) => [`${dir}/${f}`, text])), ...more });
+    is(check(game({ files: under('.claude/worktrees/one', { '.claude/worktrees/one/project.godot': '' }) })), 0);
+    is(check(game({ files: under('.backup') })), 0);
+    is(check(game({ files: under('demo', { 'demo/project.godot': '' }) })), 0);
+    is(check(game({ files: { 'art/.icon.png': 'x', 'art/.icon.png.import': failed } })), 0);
+    for (const dir of ['demo', 'node_modules/kit']) is(check(game({ files: under(dir) })), 1, /It failed in an earlier run/);
     is(check(game({ files: { 'art/icon.png.import': failed } })), 0);
     is(check(game({ files: { 'art/icon.png': 'x', 'art/icon.png.import': failed.replace('valid=false\n', '') } })), 0);
     const said = check(game({ files, scenario: { import: { err: "ERROR: Error importing 'res://art/icon.png'.\n" } } }));
