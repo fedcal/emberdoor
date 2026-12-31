@@ -130,7 +130,7 @@ node <plugin>/scripts/check-data-loads.mjs --products .emberdoor/registers/data-
 
 The second counts the rows that break a rule you wrote (`notNull`, `unique`, `range`, `enum`) and names the first, never its value. The
 third compares the newest load with the owner's target and finds rows that were read and never written. A missing column, an
-empty snapshot and a product with no load answer 2. None of them says that the data are right.
+empty snapshot and a product with no load answer 2. They never say that the data are right.
 
 ## Hooks
 

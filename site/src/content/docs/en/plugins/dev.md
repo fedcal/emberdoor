@@ -245,6 +245,25 @@ A limit below the default needs a record of who decided it: a name, a past date 
 
 `/emberdoor-dev:design-palette` shows options with their numbers and writes files only after you choose one. `/emberdoor-dev:apply-visual-style` offers a plain option next to the style and waits for your choice.
 
+## An application you inherited
+
+`/emberdoor-dev:assess-legacy` gives one answer, from `keep` to `retire`, with its evidence, and records how the code behaves before it changes.
+
+```bash
+node <plugin>/scripts/check-modernisation.mjs assessment review.json --app services/orders
+node <plugin>/scripts/check-modernisation.mjs baseline plan.json --runs runs.json
+```
+
+The first finds evidence that points at nothing, and a rewrite chosen with fewer than two alternatives. The second finds work that
+started before the old behaviour was recorded, and a recording made on another history of the repository. It never says that a
+migration is safe.
+
+## Where your data live
+
+The register `data-residency` says where each class of data is stored and processed. `check-residency.mjs` compares it, and the
+regions in your Terraform, Bicep, TOML and YAML files, with the regions you accept in `architecture.residency.allowedRegions`. This is
+your own policy, not a statement about a law.
+
 ## Old code and new code
 
 `/emberdoor-dev:prove-same-behaviour` runs both on the same recorded inputs before you replace one with the other.

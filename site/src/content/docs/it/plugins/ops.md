@@ -97,6 +97,20 @@ Installalo e abilitalo con le tre righe qui sotto. Il plugin ha `defaultEnabled:
 Claude Code legge `agent` insieme a `context: fork`. Dove la colonna Fork dice no, la skill nomina l'agente soltanto nel proprio testo.
 <!-- gen:skills:end -->
 
+## Spostare un sistema in uso
+
+`/emberdoor-ops:plan-cutover` divide lo spostamento in fasi che si possono annullare una per una, e prova il passaggio prima del giorno.
+
+```bash
+node <plugin>/scripts/check-cutover.mjs migration.json
+```
+
+Trova una fase senza ritorno, dati spostati che nessuno confronta, una prova che ha saltato il ritorno indietro e una più vecchia di
+`migration.rehearsal.maxAgeDays`, che scegli tu e non ha un valore predefinito. Una prova non incontra il traffico reale.
+
+`node <plugin>/scripts/check-paved-path.mjs --provider <cartella> --consumer <cartella>` controlla che un repository usi ancora i tuoi file
+condivisi di pipeline e container identici byte per byte, o dica perché no.
+
 ## Hook
 
 <!-- gen:hooks:start -->

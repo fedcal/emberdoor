@@ -27,6 +27,11 @@ test('a missing plugin, a missing row, a plan with no milestone and an unknown c
   assert.match(withRows([{ ...core, emits: ['nothing.v9'] }, ...rest]).join(), /the contract nothing\.v9, which does not exist/);
 });
 
+test('the asset validator reads the same problems, so a department with no host plugin fails it', () => {
+  const source = fs.readFileSync(new URL('../../../scripts/validate-assets.mjs', import.meta.url), 'utf8');
+  assert.match(source, /for \(const problem of directory\(\{ root: ROOT, pluginsDir: PLUGINS, enabled: null, source: true \}\)\.problems\) err\(/);
+});
+
 test('a role agent that does not exist, or has no reason, is named', () => {
   const [core, ...rest] = doc.departments;
   const roles = (list) => withRows([{ ...core, roles: list }, ...rest]).join('\n');
