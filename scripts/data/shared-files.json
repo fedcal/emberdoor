@@ -10,6 +10,7 @@
     "plugins/emberdoor-core/lib/state-folders.mjs": "the state folder of a project",
     "plugins/emberdoor-core/lib/printable.mjs": "text of others, as a report may print it",
     "scripts/lib/entry.mjs": "was this script started as a program",
+    "plugins/emberdoor-marketing/lib/check-report.mjs": "the report of a check and how it is printed, for marketing and games",
     "plugins/emberdoor-marketing/lib/csv.mjs": "a CSV export with a header",
     "plugins/emberdoor-marketing/lib/plain-values.mjs": "is a value there, and of the right kind; a real day; today",
     "plugins/emberdoor-marketing/lib/statements.mjs": "prices, terms and dates in a text",
