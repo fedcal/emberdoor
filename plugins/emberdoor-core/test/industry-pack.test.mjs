@@ -10,6 +10,7 @@ import { fileURLToPath } from 'node:url';
 
 import { packFormat, packProblems, factKnown, V1_FACTS } from '../lib/pack-rules.mjs';
 import { evaluatePredicate, loadPacks } from '../lib/packs.mjs';
+import { checkPacks } from '../../../scripts/lib/pack-gate.mjs';
 import { INDUSTRY_FACTS } from '../lib/industry-pack.mjs';
 
 const CORE = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -115,4 +116,36 @@ test('lint does not pass what it did not read', () => {
   assert.equal(lint([text]).status, 2);
   assert.equal(lint([path.join(PLUGINS, 'emberdoor-legal', 'packs', 'eu.json')]).status, 2);
   assert.equal(lint([write(example({ lenses: [{ agent: 'nobody-by-that-name', text: 'Read it.' }] }))]).status, 1);
+});
+
+test('a lens names an agent that exists, and stays under the limit a person set', () => {
+  const doc = JSON.parse(fs.readFileSync(path.join(PLUGINS, 'emberdoor-industry', 'packs', 'media.json'), 'utf8'));
+  const [lens] = doc.lenses;
+  const unknown = lint([write({ ...doc, lenses: [{ ...lens, agent: 'nobody-here' }] }, 'media.json')]);
+  assert.equal(unknown.status, 1, unknown.stdout);
+  assert.match(unknown.stdout, /lens for "nobody-here": no installed plugin has that agent/);
+  const cwd = tmp();
+  fs.mkdirSync(path.join(cwd, '.emberdoor'));
+  fs.writeFileSync(path.join(cwd, '.emberdoor', 'config.json'), JSON.stringify({ industry: { lensMaxTokens: 5 } }));
+  const long = lint(['media'], cwd);
+  assert.equal(long.status, 1, long.stdout + long.stderr);
+  assert.match(long.stdout, /lens for "[a-z-]+": about \d+ tokens, more than the 5 of industry\.lensMaxTokens/);
+});
+
+test('a term says where its words come from', () => {
+  const g = { term: 'Lot', definition: 'What was made together.', notThis: 'A pallet.', checkedOn: '2026-12-31' };
+  assert.match(messages(example({ glossary: [g] })), /source/);
+  assert.match(messages(example({ glossary: [{ ...g, source: 'nowhere' }] })), /glossary "Lot": source "nowhere"/);
+  assert.equal(messages(example({ glossary: [{ ...g, source: 'own-words' }] })), '');
+});
+
+test('the asset check refuses a shipped lens for an agent nobody ships, naming the pack and the agent', () => {
+  assert.deepEqual(checkPacks(PLUGINS).errors, []);
+  const dir = tmp();
+  const plugin = path.join(dir, 'emberdoor-industry');
+  fs.mkdirSync(path.join(plugin, 'packs'), { recursive: true });
+  fs.mkdirSync(path.join(plugin, '.claude-plugin'));
+  fs.writeFileSync(path.join(plugin, '.claude-plugin', 'plugin.json'), JSON.stringify({ name: 'emberdoor-industry', version: '0.1.0' }));
+  fs.writeFileSync(path.join(plugin, 'packs', 'example.json'), JSON.stringify(example({ lenses: [{ agent: 'nobody-here', text: 'Look.' }] })));
+  assert.match(checkPacks(dir).errors.map((e) => e.message).join('\n'), /pack example: lens for "nobody-here"/);
 });

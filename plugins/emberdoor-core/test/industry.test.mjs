@@ -8,6 +8,10 @@ import { after, describe, test } from 'node:test';
 import { decidedNo, factValue, personProblem, readDecision, readFacts } from '../lib/industry.mjs';
 import { openDecisions, packsById, settledFacts } from '../lib/industry-packs.mjs';
 import { isRelease, releaseQuestion } from '../lib/release-decisions.mjs';
+import { lensFor } from '../lib/lenses.mjs';
+import { proposeIndustry } from '../lib/industry-evidence.mjs';
+import { spawnSync } from 'node:child_process';
+import { fileURLToPath } from 'node:url';
 import { gatePolicy, config } from '../lib/emberdoor.mjs';
 import { salvageIndustry, strictestIndustry, validIndustry } from '../lib/industry-config.mjs';
 
@@ -113,5 +117,37 @@ describe('configuration', () => {
   test('two folders: every path counts and one "deny" is enough', () => {
     const r = strictestIndustry([{ industry: { protectedDataPaths: ['a'] } }, { industry: { protectedDataPaths: ['b'], actuation: 'deny' } }, {}]);
     assert.deepEqual([r.protectedDataPaths, r.actuation], [['a', 'b'], 'deny']);
+  });
+});
+
+describe('init and lenses (REQ-CONS-IND-005, -016)', () => {
+  const CORE = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+  const bin = (cwd, file, input) => spawnSync(process.execPath, [path.join(CORE, ...file)], { cwd, encoding: 'utf8', input, env: { ...process.env, EMBERDOOR_PROJECT_DIR: cwd } });
+
+  test('init names the pack the files suggest and one file as the reason, and switches none on', () => {
+    const root = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'emberdoor-ind-')));
+    roots.push(root);
+    fs.mkdirSync(path.join(root, '.git'));
+    fs.writeFileSync(path.join(root, 'package.json'), JSON.stringify({ dependencies: { 'fhir-kit-client': '1' } }));
+    const r = spawnSync(process.execPath, [path.join(CORE, 'bin', 'emberdoor.mjs'), 'init'], { cwd: root, encoding: 'utf8', env: { ...process.env, EMBERDOOR_PROJECT_DIR: root } });
+    assert.match(r.stdout, /Industry packs the files suggest: healthcare \(for example package\.json: [^)]+\)\. None is on\./, r.stdout + r.stderr);
+    assert.equal(config(root).industry, undefined);
+    assert.equal(fs.existsSync(path.join(root, '.emberdoor', 'compliance', 'profile.json')), false);
+  });
+  test('init says nothing about industries where no file suggests one, or where the pack is already on', () => {
+    const plain = project({});
+    assert.deepEqual(proposeIndustry(plain, config(plain)), []);
+    const on = project({ 'config.json': { industry: { packs: ['healthcare'] } } });
+    fs.writeFileSync(path.join(on, 'package.json'), JSON.stringify({ dependencies: { 'fhir-kit-client': '1' } }));
+    assert.deepEqual(proposeIndustry(on, config(on)), []);
+  });
+  test('an agent that a chosen pack names is told its lines when it starts; no other agent, and nobody when the industry is ruled out', () => {
+    const root = project({ 'config.json': { industry: { packs: ['healthcare'] } } });
+    const text = lensFor(root, config(root), 'emberdoor-legal:privacy-engineer');
+    assert.match(text, /This project chose industry packs/);
+    assert.equal(lensFor(root, config(root), 'emberdoor-oss:community-manager'), null);
+    assert.equal(lensFor(project({}), {}, 'privacy-engineer'), null);
+    const hook = bin(root, ['hooks', 'lateral-inject.mjs'], JSON.stringify({ hook_event_name: 'SubagentStart', cwd: root, agent_type: 'emberdoor-legal:privacy-engineer' }));
+    assert.match(hook.stdout, /This project chose industry packs/, hook.stderr);
   });
 });

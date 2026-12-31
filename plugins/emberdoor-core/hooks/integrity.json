@@ -70,7 +70,7 @@
     "lib/own-agents.mjs": "08eebc05fe018d38156a8011cf9e37316ac5c71101f502aec81b562bd730647d",
     "lib/own-entries.mjs": "8f98c767d9c89b1da19a1be92c9fedafc8d24e3b4612d652cc8fbc49a19d534e",
     "lib/pack-rules.mjs": "38e1f380cf0fd78b991fafeec1e3c80508843872912827131abb11bd4bb87b79",
-    "lib/packs-lint.mjs": "7fb7f89f1594adca54f29c892b395b2376fd4fc65a169eb045254579e6a15703",
+    "lib/packs-lint.mjs": "ddb23960cdfdfe65544f499341ba984d5b6b686da589956a77e8730f4dc053bf",
     "lib/packs.mjs": "d0e37e4a977bf25888b9fce472c32d305e554d5ed251c937253dd01fd2b6ca89",
     "lib/plugins.mjs": "5e67b235bf9eae1e90d2acd4c4b57242a4268b4754a5d9bb6c6e8e8684d6f712",
     "lib/preflight.mjs": "8f93a12dccd011e5a2806d2e7c3e9788111c61c147f3553a67ae6088e132eeea",

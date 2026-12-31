@@ -99,7 +99,7 @@ export async function packsCommand(args, { root, out = console.log, errOut = con
     return 0;
   }
   if (resolved.stack) { errOut(`${resolved.key} is a stack pack: run it with ${COMMAND} stacks check ${resolved.id}`); return 2; }
-  if (resolved.industry) { errOut(`${resolved.key} is an industry pack and has no controls to check: ${COMMAND} industry index ${resolved.id}`); return 2; }
+  if (resolved.industry) { errOut(`${resolved.key} is an industry pack and has no controls to check: ${COMMAND} industry index --pack ${resolved.id}`); return 2; }
   const results = [];
   for (const c of controls) results.push(...await runControlChecks(c, { projectDir: root }));
   out(JSON.stringify(results, null, 2));
