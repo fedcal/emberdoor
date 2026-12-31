@@ -1,4 +1,5 @@
 /** What a person is asked about, although it is ordinary work (issues #270 and #183). No command under test is run. */
+import './fixtures/own-home.mjs';
 import { after, describe, test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -77,7 +78,8 @@ describe('the folder of the project', () => {
     const dir = project('kept');
     const entry = (gate) => ({ gate, reason: 'a test', expires: '2999-01-01' });
     fs.writeFileSync(path.join(dir, STATE, 'overrides.json'), JSON.stringify({ overrides: [REMOVAL, DISCARD, COMMIT].map(entry) }));
-    assert.equal((await answer(`rm -r ${dir}`, dir))?.hookSpecificOutput?.permissionDecision, 'ask');
+    // The configuration goes with the folder, so the rule on the configuration files answers first, and refuses (M95, #183).
+    assert.match(await say(`rm -r ${dir}`, dir), /emberdoor-config-write/);
     for (const c of ['git branch -D x', 'git commit -m a']) assert.equal(await say(c, dir), '', c);
   });
 });
@@ -162,7 +164,7 @@ describe('a commit on the default branch', () => {
 });
 
 test('every question of one command is in one answer, and a skill that cannot ask is refused', async () => {
-  const both = (await answer('git stash -u && git commit -m a')).hookSpecificOutput;
+  const both = (await answer('git branch -D x && git commit -m a')).hookSpecificOutput;
   assert.equal(both.permissionDecision, 'ask');
   for (const gate of [DISCARD, COMMIT]) assert.ok(both.permissionDecisionReason.includes(gate));
   assert.match(await say('git branch -D x', HOME, { event: 'PreSkillShellCommand' }), /cannot prompt/);

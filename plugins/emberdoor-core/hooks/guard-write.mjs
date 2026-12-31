@@ -23,14 +23,15 @@ import { refusedWrites } from '../lib/safe-write.mjs';
 import { secondFolder, secondFolderReason } from '../lib/state-folder-rules.mjs';
 import { stateName } from '../lib/state-folders.mjs';
 import {
-  isSwitchboardFile, writeNames, secretExempt, secretIn, secretReason, protectedGlob, protectedReason, switchboardReason, isAlwaysAsked,
+  isSwitchboardFile, writeNames, secretExempt, secretIn, secretReason, protectedGlob, protectedReason, switchboardReason, layerReason, isAlwaysAsked,
 } from '../lib/write-rules.mjs';
 import { hardLinkedSettings } from '../lib/settings-link.mjs';
 import { HOOKS_OFF_WHY, afterTool, settingsHere, switchedOff, textOf } from '../lib/hooks-off.mjs';
 import { UNWATCHED } from '../lib/shell-questions.mjs';
+import { expandHome, hardLinkedSwitchboard, personalLayerHit } from '../lib/config-layers.mjs';
 
 failClosedOnCrash('guard-write');
-const { input, problem } = await readGateInput();
+const { input, problem, tooLarge } = await readGateInput();
 setGateCwd(payloadCwd(input));
 const ti = toolInputOf(input);
 const pathField = [ti?.file_path, ti?.notebook_path].find((v) => typeof v === 'string');
@@ -70,9 +71,37 @@ const content = texts.join('\n');
 // ledger stays where track-read.mjs writes it, under projectRoot().
 const stateRoot = projectRoot(payloadCwd(input));
 const policy = gatePolicy(payloadCwd(input));
-if (!policy) noOpinion();
+// M95 (D34): the configuration layers. A personal layer may switch gates off, so a write to a
+// layer file is the one thing judged AHEAD of the two off-switches below, and only for a call
+// this gate could read:
+//  - the global, the managed and the local file are asked in every session, also in a project
+//    that never ran `emberdoor init` (nothing is recorded there: recording would create .emberdoor/);
+//  - every switchboard file stays asked under `enforcement: "off"`, whichever layer set it.
+// No override and no approval is consulted. Everything else keeps the off-switches.
+const sessionCwd = payloadCwd(input) || stateRoot;
+const chain = policy ? policy.chain : [];
+const targets = !unreadable && file ? [...new Set([file, expandHome(file)])].map((f) => path.resolve(sessionCwd, f)) : [];
+const personalLayer = targets.map((t) => personalLayerHit(t, undefined, chain)).find(Boolean) ?? null;
+// A hard link to a team file is that file under another name.
+const linked = targets.map((t) => hardLinkedSwitchboard(t, chain)).find(Boolean) ?? null;
+/** Is it one of the files that decide which gates are on? `at` from writeNames(). */
+const isConfiguration = (at) => Boolean(personalLayer || linked) || at.names.some(isSwitchboardFile) || isSwitchboardFile(file) || hardLinkedSettings(at.target, stateRoot);
+const configurationReason = (at) => (personalLayer ? layerReason(personalLayer) : switchboardReason(linked ?? at.rel));
+if (!policy || policy.cfg.enforcement === 'off') {
+  // A payload over the read cap names a file nobody saw (issue #229): asked here too.
+  if (tooLarge) decide('PreToolUse', 'ask', 'Emberdoor gate `guard-write` could not read this write: the call is larger than a hook may read, so nothing shows that it leaves the Emberdoor configuration files alone.');
+  if (!policy && personalLayer) decide('PreToolUse', 'ask', layerReason(personalLayer));
+  if (policy && targets.length) {
+    const at = writeNames({ policy, stateRoot, cwd: sessionCwd, file });
+    if (isConfiguration(at)) {
+      const governed = policy.root;
+      recordMetric(governed, { kind: 'gate_escalated', gate: 'emberdoor-config', file: at.rel });
+      decide('PreToolUse', 'ask', configurationReason(at));
+    }
+  }
+  noOpinion();
+}
 const { root, cfg } = policy;
-if (cfg.enforcement === 'off') noOpinion();
 // M95: at `runtime.unsupported: "block"` a Claude Code version that does not run a protection
 // this project switched on denies every gated call (lib/preflight.mjs). `enforcement: "warn"`
 // does not soften it (fact-0009); at the default "warn" this line does nothing and starts nothing.
@@ -86,7 +115,6 @@ if (!file) noOpinion();
 // Where the write lands, under every name a rule can match it by: relative to the session's
 // working directory as the tool resolves it, to every governing root, and through symlinks
 // (lib/write-rules.mjs, writeNames).
-const sessionCwd = typeof input.cwd === 'string' && input.cwd ? input.cwd : stateRoot;
 const where = writeNames({ policy, stateRoot, cwd: sessionCwd, file });
 const { rel, names } = where;
 
@@ -111,9 +139,9 @@ if (second) {
 // rule off, approvals.json satisfies the two-person rule. Each is in DEFAULT_PROTECTED_PATHS, but a
 // project's own protectedPaths replaces that list and an override for `protected-path` would
 // silence it, so they are checked here on their own: always asked, never overridable.
-if (names.some(isSwitchboardFile) || isSwitchboardFile(file) || hardLinkedSettings(where.target, stateRoot)) {
+if (isConfiguration(where)) {
   recordMetric(root, { kind: 'gate_escalated', gate: 'emberdoor-config', file: rel });
-  decide('PreToolUse', 'ask', switchboardReason(rel));
+  decide('PreToolUse', 'ask', configurationReason(where));
 }
 
 // The settings of Claude Code can switch every hook off, and with them these gates (lib/hooks-off.mjs).

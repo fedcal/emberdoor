@@ -58,8 +58,8 @@ import { step } from './judge-budget.mjs';
  * on a different line than bash does.
  */
 const WORD_END = '(?=[ \\t\\n;|&<>)]|$)';
-const DELIMITER = new RegExp(`^<<(-?)[ \\t]*(?:'([A-Za-z0-9_]+)'|"([A-Za-z0-9_]+)"|\\\\([A-Za-z0-9_]+)|([A-Za-z0-9_]+))${WORD_END}`);
-const OPERATOR_LOOKAHEAD = 128;
+export const DELIMITER = new RegExp(`^<<(-?)[ \\t]*(?:'([A-Za-z0-9_]+)'|"([A-Za-z0-9_]+)"|\\\\([A-Za-z0-9_]+)|([A-Za-z0-9_]+))${WORD_END}`);
+export const OPERATOR_LOOKAHEAD = 128;
 const FUNCTION = /^[A-Za-z_][\w-]*$/;
 const FD_DUPLICATE = new RegExp(`^(?:\\d+-?|-)${WORD_END}`);
 /** Bash splits words on space, tab and newline. Any other space or control character is refused. */
@@ -74,7 +74,7 @@ const SIMPLE_EXPANSION = /\$(?:[#+^=~]{0,2}[A-Za-z_]\w*|\{[A-Za-z_]\w*\}|[?!#$@*
 const WIDE_EXPANSION = /\$\{#?(?:[A-Za-z_]\w*|\d)(?:\[(?:\d+|[@*])\])?(?::?[-+?%#/,^][\w./:*%#@,+ -]*|:[\d: -]+)?\}/y;
 
 /** What a heredoc may be attached to. '' is a bare redirection (`> file <<EOF`). */
-const CONSUMERS = new Set(['cat', 'tee', '']);
+export const CONSUMERS = new Set(['cat', 'tee', '']);
 /** Commands that cannot run their arguments, their standard input or a file. */
 const FILE_SAFE = new Set(['cat', 'tee', 'echo', 'printf', 'cd', 'pwd', 'ls', 'mkdir', 'touch', 'cp', 'mv', 'rm', 'chmod',
   'wc', 'head', 'tail', 'true', 'false', ':', 'test', '[', 'sleep', 'date', 'basename', 'dirname']);
@@ -94,8 +94,8 @@ export const HEREDOC_MESSAGE_COMMANDS = Object.freeze([...MESSAGE_SAFE]);
 export const HEREDOC_MESSAGE_TOOLS = Object.freeze(Object.fromEntries(Object.entries(MESSAGE_TOOLS).map(([tool, subs]) => [tool, Object.freeze([...subs])])));
 const ASSIGNMENT = /^[A-Za-z_]\w*\+?=/;
 /** What the shell still expands in the body of a heredoc with an unquoted delimiter. */
-const EXPANDS = /[$`\\]/;
-const NOT_A_FILE = /^\/dev\/null$/;
+export const EXPANDS = /[$`\\]/;
+export const NOT_A_FILE = /^\/dev\/null$/;
 /** Outside quotes, what the shell replaces by names it finds, by a list or by a home directory. */
 const COMPLETED = /[*?[{~]/;
 

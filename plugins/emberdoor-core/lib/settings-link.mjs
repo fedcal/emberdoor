@@ -9,10 +9,11 @@ import { stepDisk } from './judge-budget.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
 
+import { SWITCHBOARD_FILE_NAMES } from './config-layers.mjs';
 import { STATE_DIRS } from './names.mjs';
 
 /** The files that switch the gates on and off, and the one that holds what a person decided. */
-export const SETTINGS_FILES = Object.freeze(['config.json', 'overrides.json', 'approvals.json', 'decisions.jsonl']);
+export const SETTINGS_FILES = SWITCHBOARD_FILE_NAMES;
 
 const lookAt = (file) => { stepDisk(); try { return fs.statSync(file, { bigint: true }); } catch { return null; } };
 

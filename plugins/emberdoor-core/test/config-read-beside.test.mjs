@@ -2,6 +2,7 @@
  * Honest work beside a command that reads Emberdoor's configuration: a copy to a name with a variable in it (issue
  * #294), and a read inside a double-quoted `$(…)` (issue #230). The commands under test are not run.
  */
+import './fixtures/own-home.mjs';
 import { describe, test } from 'node:test';
 import assert from 'node:assert/strict';
 
