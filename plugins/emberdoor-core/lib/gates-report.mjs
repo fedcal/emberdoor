@@ -54,9 +54,11 @@ export const OTHER_BUCKET = 'other';
 // The rule ids of hooks/guard-bash.mjs (its RULES table) and the id of its length cap.
 const SHELL_GATES = ['chmod-777', 'command-too-long', 'curl-pipe-shell', 'db-drop', 'emberdoor-config-write',
   'git-clean-force', 'git-push-force', 'git-reset-hard-remote', 'history-rewrite', 'rm-recursive-force'];
+// The questions of lib/shell-questions.mjs, which hooks/guard-bash.mjs asks.
+const SHELL_QUESTIONS = ['git-commit-default-branch', 'git-discard-work', 'project-folder-removal'];
 // guard-write, connector-gate, stop-verify, the fail-closed path, emberdoor-growth's guard-claims,
 // and the M95 preflight block shared by the three PreToolUse gates (lib/preflight.mjs).
-const FIXED_GATES = ['connector', 'connector-approver', 'second-state-folder', 'emberdoor-config', 'growth-claim-substantiation',
+const FIXED_GATES = ['connector', 'connector-approver', 'connector-sensitive', 'second-state-folder', 'emberdoor-config', 'hooks-off', 'growth-claim-substantiation',
   'person-decision', 'protected-path', 'read-before-write', 'runtime-unsupported', 'unreadable-input', 'verify-before-claiming'];
 
 /**
@@ -65,7 +67,7 @@ const FIXED_GATES = ['connector', 'connector-approver', 'second-state-folder', '
  * `recordMetric` call sites and fails when this list and the hooks disagree, in either direction.
  */
 export const BUILT_IN_GATES = Object.freeze(
-  [...SHELL_GATES, ...FIXED_GATES, ...SECRETS.map((s) => `secret:${s.id}`)].sort(),
+  [...SHELL_GATES, ...SHELL_QUESTIONS, ...FIXED_GATES, ...SECRETS.map((s) => `secret:${s.id}`)].sort(),
 );
 const BUILT_IN = new Set(BUILT_IN_GATES);
 

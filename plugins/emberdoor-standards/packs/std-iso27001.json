@@ -1,0 +1,581 @@
+{
+  "schema": "pack.v2",
+  "pack": {
+    "id": "std-iso27001",
+    "kind": "standard",
+    "name": "ISO/IEC 27001:2022 with Amendment 1:2024",
+    "scope": "For an organisation that has adopted ISO/IEC 27001:2022, with Amendment 1:2024 on climate action. It holds the evidence of the management system (clauses 4 to 10) and five Annex A controls a repository can show. The Annex A controls Emberdoor already had stay in the global-baseline pack of emberdoor-legal under their own ids, and are linked from here. It is not the whole Annex A, and it does not say that anybody is certified.",
+    "lastReviewed": null,
+    "sources": [
+      {
+        "instrument": "ISO/IEC 27001:2022: title, edition and status in ISO Open Data, file of 9 December 2026 (ODC-By 1.0)",
+        "url": "https://isopublicstorageprod.blob.core.windows.net/opendata/_latest/iso_deliverables_metadata/json/iso_deliverables_metadata.jsonl",
+        "checkedOn": "2026-12-25"
+      },
+      {
+        "instrument": "ISO/IEC 27001:2022/Amd 1:2024: title, edition and status in ISO Open Data, file of 9 December 2026 (ODC-By 1.0)",
+        "url": "https://isopublicstorageprod.blob.core.windows.net/opendata/_latest/iso_deliverables_metadata/json/iso_deliverables_metadata.jsonl",
+        "checkedOn": "2026-12-25"
+      }
+    ],
+    "verificationRequired": "Automated technical assessment. Not legal advice, and not an audit. lastReviewed is null: no qualified person has confirmed this pack. Clause numbers and requirements of a standard whose text is sold were not read; each control that rests on one says so and carries unverifiedCitation. Check them in the edition you own before relying on any of them.",
+    "edition": "2022",
+    "appliesWhen": {
+      "allOf": [
+        "adopts.iso27001"
+      ]
+    }
+  },
+  "controls": [
+    {
+      "controlId": "std-iso27001-2022-c4-scope",
+      "theme": "governance",
+      "instrument": "ISO/IEC 27001:2022 clause 4 (what the system covers), with Amendment 1:2024",
+      "requirement": "Not verified: the text is sold. Our own check, not what a clause says: a written scope of the management system names what is inside, what is outside and who has an interest in it, and says whether climate change was considered.",
+      "appliesWhen": {
+        "allOf": [
+          "adopts.iso27001"
+        ]
+      },
+      "evidenceHints": [
+        "doc: the scope statement and its date",
+        "ask: who decided what stays outside the scope, and why"
+      ],
+      "severity": "high",
+      "normative": "requirement",
+      "repoObservable": "partial",
+      "owner": "security",
+      "edition": "2022",
+      "unverifiedCitation": true,
+      "checks": [
+        {
+          "id": "ims-i1",
+          "kind": "script",
+          "target": "scripts/ims-check.mjs",
+          "args": [
+            "--only",
+            "I1"
+          ],
+          "heuristic": true
+        }
+      ]
+    },
+    {
+      "controlId": "std-iso27001-2022-c5-leadership",
+      "theme": "governance",
+      "instrument": "ISO/IEC 27001:2022 clause 5 (who answers for security, and the policy)",
+      "requirement": "Not verified: the text is sold. Our own check, not what a clause says: the information security policy is approved by top management, and each security role has a named person.",
+      "appliesWhen": {
+        "allOf": [
+          "adopts.iso27001"
+        ]
+      },
+      "evidenceHints": [
+        "doc: the policy with its approval and date",
+        "doc: the list of roles and the people who hold them"
+      ],
+      "severity": "high",
+      "normative": "requirement",
+      "repoObservable": "partial",
+      "owner": "security",
+      "edition": "2022",
+      "unverifiedCitation": true,
+      "mapsTo": [
+        {
+          "controlId": "gbl-iso27001-a5-1-policy",
+          "relation": "related",
+          "source": "https://github.com/fedcal/emberdoor/blob/main/plugins/emberdoor-legal/packs/global-baseline.json",
+          "sourceDate": "2026-12-25"
+        }
+      ],
+      "checks": [
+        {
+          "id": "ims-i2",
+          "kind": "script",
+          "target": "scripts/ims-check.mjs",
+          "args": [
+            "--only",
+            "I2"
+          ],
+          "heuristic": true
+        }
+      ]
+    },
+    {
+      "controlId": "std-iso27001-2022-c6-risk",
+      "theme": "governance",
+      "instrument": "ISO/IEC 27001:2022 clause 6 (how risks are found and weighed)",
+      "requirement": "Not verified: the text is sold. Our own check, not what a clause says: risks to information are recorded with an owner, a rating made by one written method, and a decision; security objectives have a measure and a date.",
+      "appliesWhen": {
+        "allOf": [
+          "adopts.iso27001"
+        ]
+      },
+      "evidenceHints": [
+        "doc: the risk register and the method behind the ratings",
+        "cmd: emberdoor.mjs validate risk.v1 <file>, for each risk.v1 artifact",
+        "doc: the objectives and their measures"
+      ],
+      "severity": "high",
+      "normative": "requirement",
+      "repoObservable": "partial",
+      "owner": "security",
+      "edition": "2022",
+      "unverifiedCitation": true,
+      "checks": [
+        {
+          "id": "ims-i3",
+          "kind": "script",
+          "target": "scripts/ims-check.mjs",
+          "args": [
+            "--only",
+            "I3"
+          ],
+          "heuristic": true
+        },
+        {
+          "id": "ims-i4",
+          "kind": "script",
+          "target": "scripts/ims-check.mjs",
+          "args": [
+            "--only",
+            "I4"
+          ],
+          "heuristic": true
+        }
+      ]
+    },
+    {
+      "controlId": "std-iso27001-2022-c6-applicability",
+      "theme": "governance",
+      "instrument": "ISO/IEC 27001:2022 clause 6 (what is done about the risks, control by control)",
+      "requirement": "Not verified: the text is sold. Our own check, not what a clause says: a statement of applicability lists the Annex A controls, says for each whether it is used, why, and what shows it. The fifteen controls linked from here are the ones Emberdoor can assess one by one.",
+      "appliesWhen": {
+        "allOf": [
+          "adopts.iso27001"
+        ]
+      },
+      "evidenceHints": [
+        "doc: the statement of applicability, its version and date",
+        "ask: who approved the risks that stay"
+      ],
+      "severity": "high",
+      "normative": "requirement",
+      "repoObservable": "partial",
+      "owner": "security",
+      "edition": "2022",
+      "unverifiedCitation": true,
+      "mapsTo": [
+        {
+          "controlId": "gbl-iso27001-a5-1-policy",
+          "relation": "related",
+          "source": "https://github.com/fedcal/emberdoor/blob/main/plugins/emberdoor-legal/packs/global-baseline.json",
+          "sourceDate": "2026-12-25"
+        },
+        {
+          "controlId": "gbl-iso27001-a5-15-access",
+          "relation": "related",
+          "source": "https://github.com/fedcal/emberdoor/blob/main/plugins/emberdoor-legal/packs/global-baseline.json",
+          "sourceDate": "2026-12-25"
+        },
+        {
+          "controlId": "gbl-iso27001-a5-19-suppliers",
+          "relation": "related",
+          "source": "https://github.com/fedcal/emberdoor/blob/main/plugins/emberdoor-legal/packs/global-baseline.json",
+          "sourceDate": "2026-12-25"
+        },
+        {
+          "controlId": "gbl-iso27001-a5-23-cloud",
+          "relation": "related",
+          "source": "https://github.com/fedcal/emberdoor/blob/main/plugins/emberdoor-legal/packs/global-baseline.json",
+          "sourceDate": "2026-12-25"
+        },
+        {
+          "controlId": "gbl-iso27001-a5-24-incident",
+          "relation": "related",
+          "source": "https://github.com/fedcal/emberdoor/blob/main/plugins/emberdoor-legal/packs/global-baseline.json",
+          "sourceDate": "2026-12-25"
+        },
+        {
+          "controlId": "gbl-iso27001-a5-30-continuity",
+          "relation": "related",
+          "source": "https://github.com/fedcal/emberdoor/blob/main/plugins/emberdoor-legal/packs/global-baseline.json",
+          "sourceDate": "2026-12-25"
+        },
+        {
+          "controlId": "gbl-iso27001-a5-34-pii",
+          "relation": "related",
+          "source": "https://github.com/fedcal/emberdoor/blob/main/plugins/emberdoor-legal/packs/global-baseline.json",
+          "sourceDate": "2026-12-25"
+        },
+        {
+          "controlId": "gbl-iso27001-a6-3-training",
+          "relation": "related",
+          "source": "https://github.com/fedcal/emberdoor/blob/main/plugins/emberdoor-legal/packs/global-baseline.json",
+          "sourceDate": "2026-12-25"
+        },
+        {
+          "controlId": "gbl-iso27001-a8-8-vulns",
+          "relation": "related",
+          "source": "https://github.com/fedcal/emberdoor/blob/main/plugins/emberdoor-legal/packs/global-baseline.json",
+          "sourceDate": "2026-12-25"
+        },
+        {
+          "controlId": "gbl-iso27001-a8-10-deletion",
+          "relation": "related",
+          "source": "https://github.com/fedcal/emberdoor/blob/main/plugins/emberdoor-legal/packs/global-baseline.json",
+          "sourceDate": "2026-12-25"
+        },
+        {
+          "controlId": "gbl-iso27001-a8-12-leakage",
+          "relation": "related",
+          "source": "https://github.com/fedcal/emberdoor/blob/main/plugins/emberdoor-legal/packs/global-baseline.json",
+          "sourceDate": "2026-12-25"
+        },
+        {
+          "controlId": "gbl-iso27001-a8-15-logging",
+          "relation": "related",
+          "source": "https://github.com/fedcal/emberdoor/blob/main/plugins/emberdoor-legal/packs/global-baseline.json",
+          "sourceDate": "2026-12-25"
+        },
+        {
+          "controlId": "gbl-iso27001-a8-24-crypto",
+          "relation": "related",
+          "source": "https://github.com/fedcal/emberdoor/blob/main/plugins/emberdoor-legal/packs/global-baseline.json",
+          "sourceDate": "2026-12-25"
+        },
+        {
+          "controlId": "gbl-iso27001-a8-25-sdlc",
+          "relation": "related",
+          "source": "https://github.com/fedcal/emberdoor/blob/main/plugins/emberdoor-legal/packs/global-baseline.json",
+          "sourceDate": "2026-12-25"
+        },
+        {
+          "controlId": "gbl-iso27001-a8-31-envsep",
+          "relation": "related",
+          "source": "https://github.com/fedcal/emberdoor/blob/main/plugins/emberdoor-legal/packs/global-baseline.json",
+          "sourceDate": "2026-12-25"
+        }
+      ],
+      "checks": [
+        {
+          "id": "soa",
+          "kind": "script",
+          "target": "scripts/soa-build.mjs",
+          "args": [
+            "--check"
+          ],
+          "heuristic": true
+        }
+      ]
+    },
+    {
+      "controlId": "std-iso27001-2022-c7-support",
+      "theme": "governance",
+      "instrument": "ISO/IEC 27001:2022 clause 7 (people who know their part, and papers kept in order)",
+      "requirement": "Not verified: the text is sold. Our own check, not what a clause says: people with a security role have the competence it needs, everyone knows the policy, and the documents of the system have a version, an owner and a review date.",
+      "appliesWhen": {
+        "allOf": [
+          "adopts.iso27001"
+        ]
+      },
+      "evidenceHints": [
+        "doc: the training record",
+        "code: the history of the policy documents"
+      ],
+      "severity": "medium",
+      "normative": "requirement",
+      "repoObservable": "partial",
+      "owner": "security",
+      "edition": "2022",
+      "unverifiedCitation": true,
+      "mapsTo": [
+        {
+          "controlId": "gbl-iso27001-a6-3-training",
+          "relation": "related",
+          "source": "https://github.com/fedcal/emberdoor/blob/main/plugins/emberdoor-legal/packs/global-baseline.json",
+          "sourceDate": "2026-12-25"
+        }
+      ],
+      "checks": [
+        {
+          "id": "ims-i5",
+          "kind": "script",
+          "target": "scripts/ims-check.mjs",
+          "args": [
+            "--only",
+            "I5"
+          ],
+          "heuristic": true
+        },
+        {
+          "id": "ims-i6",
+          "kind": "script",
+          "target": "scripts/ims-check.mjs",
+          "args": [
+            "--only",
+            "I6"
+          ],
+          "heuristic": true
+        }
+      ]
+    },
+    {
+      "controlId": "std-iso27001-2022-c8-operation",
+      "theme": "governance",
+      "instrument": "ISO/IEC 27001:2022 clause 8 (risks looked at again, on a rhythm)",
+      "requirement": "Not verified: the text is sold. Our own check, not what a clause says: the risk assessment is repeated at planned times and after a large change, and the result is kept.",
+      "appliesWhen": {
+        "allOf": [
+          "adopts.iso27001"
+        ]
+      },
+      "evidenceHints": [
+        "doc: the dated results of the last two assessments",
+        "code: changes of the risk register over time"
+      ],
+      "severity": "medium",
+      "normative": "requirement",
+      "repoObservable": "partial",
+      "owner": "security",
+      "edition": "2022",
+      "unverifiedCitation": true
+    },
+    {
+      "controlId": "std-iso27001-2022-c9-evaluation",
+      "theme": "governance",
+      "instrument": "ISO/IEC 27001:2022 clause 9 (own checks, and what the managers decide from them)",
+      "requirement": "Not verified: the text is sold. Our own check, not what a clause says: what is measured is written down, an internal audit was done to a plan by somebody who does not check their own work, and management reviewed the system and recorded what it decided.",
+      "appliesWhen": {
+        "allOf": [
+          "adopts.iso27001"
+        ]
+      },
+      "evidenceHints": [
+        "doc: the audit programme and the last report",
+        "doc: the minutes of the last management review",
+        "ask: who audited, and what else that person is responsible for"
+      ],
+      "severity": "high",
+      "normative": "requirement",
+      "repoObservable": "partial",
+      "owner": "security",
+      "edition": "2022",
+      "unverifiedCitation": true,
+      "checks": [
+        {
+          "id": "ims-i7",
+          "kind": "script",
+          "target": "scripts/ims-check.mjs",
+          "args": [
+            "--only",
+            "I7"
+          ],
+          "heuristic": true
+        },
+        {
+          "id": "ims-i8",
+          "kind": "script",
+          "target": "scripts/ims-check.mjs",
+          "args": [
+            "--only",
+            "I8"
+          ],
+          "heuristic": true
+        }
+      ]
+    },
+    {
+      "controlId": "std-iso27001-2022-c10-improvement",
+      "theme": "governance",
+      "instrument": "ISO/IEC 27001:2022 clause 10 (what went wrong is put right)",
+      "requirement": "Not verified: the text is sold. Our own check, not what a clause says: each nonconformity has a cause, a correction, an owner and a check that the correction worked.",
+      "appliesWhen": {
+        "allOf": [
+          "adopts.iso27001"
+        ]
+      },
+      "evidenceHints": [
+        "doc: the record of nonconformities",
+        "code: the issues that follow from an audit, and their state"
+      ],
+      "severity": "medium",
+      "normative": "requirement",
+      "repoObservable": "partial",
+      "owner": "security",
+      "edition": "2022",
+      "unverifiedCitation": true,
+      "checks": [
+        {
+          "id": "ims-i9",
+          "kind": "script",
+          "target": "scripts/ims-check.mjs",
+          "args": [
+            "--only",
+            "I9"
+          ],
+          "heuristic": true
+        }
+      ]
+    },
+    {
+      "controlId": "std-iso27001-2022-a8-4-source",
+      "theme": "security",
+      "instrument": "ISO/IEC 27001:2022 Annex A 8.4 (who can read and change the code)",
+      "requirement": "Not verified: the text is sold. Our own check, not what a clause says: who can read and who can change the source code is limited and reviewed.",
+      "appliesWhen": {
+        "allOf": [
+          "adopts.iso27001"
+        ]
+      },
+      "evidenceHints": [
+        "config: branch protection or a ruleset, exported",
+        "code: CODEOWNERS",
+        "ask: when the list of people with write access was last reviewed"
+      ],
+      "severity": "high",
+      "normative": "control",
+      "repoObservable": "partial",
+      "owner": "security",
+      "edition": "2022",
+      "unverifiedCitation": true,
+      "mapsTo": [
+        {
+          "controlId": "gbl-iso27001-a5-15-access",
+          "relation": "related",
+          "source": "https://github.com/fedcal/emberdoor/blob/main/plugins/emberdoor-legal/packs/global-baseline.json",
+          "sourceDate": "2026-12-25"
+        }
+      ]
+    },
+    {
+      "controlId": "std-iso27001-2022-a8-9-config",
+      "theme": "security",
+      "instrument": "ISO/IEC 27001:2022 Annex A 8.9 (settings are chosen, written down and compared)",
+      "requirement": "Not verified: the text is sold. Our own check, not what a clause says: the configuration of systems is written down, versioned and compared with what runs.",
+      "appliesWhen": {
+        "allOf": [
+          "adopts.iso27001"
+        ]
+      },
+      "evidenceHints": [
+        "code: infrastructure and configuration as code",
+        "cmd: the drift check of the infrastructure tool, and its last result"
+      ],
+      "severity": "medium",
+      "normative": "control",
+      "repoObservable": "partial",
+      "owner": "security",
+      "edition": "2022",
+      "unverifiedCitation": true,
+      "mapsTo": [
+        {
+          "controlId": "gbl-iso27001-a8-31-envsep",
+          "relation": "related",
+          "source": "https://github.com/fedcal/emberdoor/blob/main/plugins/emberdoor-legal/packs/global-baseline.json",
+          "sourceDate": "2026-12-25"
+        }
+      ]
+    },
+    {
+      "controlId": "std-iso27001-2022-a8-13-backup",
+      "theme": "continuity",
+      "instrument": "ISO/IEC 27001:2022 Annex A 8.13 (copies are made, and restored as a trial)",
+      "requirement": "Not verified: the text is sold. Our own check, not what a clause says: backups are made to a written plan and a restore has been tried.",
+      "appliesWhen": {
+        "allOf": [
+          "adopts.iso27001"
+        ]
+      },
+      "evidenceHints": [
+        "doc: the backup plan",
+        "cmd: the result of the last restore drill, for example from the prove-backups skill of emberdoor-infra",
+        "ask: how long a full restore took"
+      ],
+      "severity": "high",
+      "normative": "control",
+      "repoObservable": "partial",
+      "owner": "security",
+      "edition": "2022",
+      "unverifiedCitation": true,
+      "mapsTo": [
+        {
+          "controlId": "gbl-iso27001-a5-30-continuity",
+          "relation": "related",
+          "source": "https://github.com/fedcal/emberdoor/blob/main/plugins/emberdoor-legal/packs/global-baseline.json",
+          "sourceDate": "2026-12-25"
+        }
+      ]
+    },
+    {
+      "controlId": "std-iso27001-2022-a8-29-testing",
+      "theme": "security",
+      "instrument": "ISO/IEC 27001:2022 Annex A 8.29 (tests for weaknesses before a release)",
+      "requirement": "Not verified: the text is sold. Our own check, not what a clause says: security tests run before a change is accepted, and a failure stops it.",
+      "appliesWhen": {
+        "allOf": [
+          "adopts.iso27001"
+        ]
+      },
+      "evidenceHints": [
+        "config: the security jobs of the pipeline, and that they are required",
+        "code: the results kept with a release"
+      ],
+      "severity": "high",
+      "normative": "control",
+      "repoObservable": "partial",
+      "owner": "security",
+      "edition": "2022",
+      "unverifiedCitation": true,
+      "mapsTo": [
+        {
+          "controlId": "gbl-iso27001-a8-25-sdlc",
+          "relation": "related",
+          "source": "https://github.com/fedcal/emberdoor/blob/main/plugins/emberdoor-legal/packs/global-baseline.json",
+          "sourceDate": "2026-12-25"
+        },
+        {
+          "controlId": "gbl-iso27001-a8-8-vulns",
+          "relation": "related",
+          "source": "https://github.com/fedcal/emberdoor/blob/main/plugins/emberdoor-legal/packs/global-baseline.json",
+          "sourceDate": "2026-12-25"
+        }
+      ]
+    },
+    {
+      "controlId": "std-iso27001-2022-a8-30-outsourced",
+      "theme": "security",
+      "instrument": "ISO/IEC 27001:2022 Annex A 8.30 (code written by others for you)",
+      "requirement": "Not verified: the text is sold. Our own check, not what a clause says: code written by a supplier follows the same rules as our own, by contract, and is reviewed before it is accepted.",
+      "appliesWhen": {
+        "allOf": [
+          "adopts.iso27001"
+        ]
+      },
+      "evidenceHints": [
+        "doc: the security terms of the development contract",
+        "code: reviews on the changes the supplier made"
+      ],
+      "severity": "medium",
+      "normative": "control",
+      "repoObservable": "partial",
+      "owner": "security",
+      "edition": "2022",
+      "unverifiedCitation": true,
+      "mapsTo": [
+        {
+          "controlId": "gbl-iso27001-a5-19-suppliers",
+          "relation": "related",
+          "source": "https://github.com/fedcal/emberdoor/blob/main/plugins/emberdoor-legal/packs/global-baseline.json",
+          "sourceDate": "2026-12-25"
+        },
+        {
+          "controlId": "gbl-iso27001-a8-25-sdlc",
+          "relation": "related",
+          "source": "https://github.com/fedcal/emberdoor/blob/main/plugins/emberdoor-legal/packs/global-baseline.json",
+          "sourceDate": "2026-12-25"
+        }
+      ]
+    }
+  ]
+}

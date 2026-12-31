@@ -159,6 +159,23 @@ The skill runs in `requirements-analyst` (model `opus`). `--check-only` audits e
 
 Each output object is a `requirement.v1` with `id`, `kind`, `title`, `userStory`, `acceptanceCriteria[]`, `priority`, `tracesTo[]` and `owner`.
 
+## A change that other departments must know
+
+A requirement or a backlog item that touches a price, personal data, a market or a policy names the departments that must act, in a
+[`change-impact.v1` manifest](/en/how-to/trace-a-change/). `write-requirements`, `roadmap` and `groom-backlog` run one gate:
+
+```bash
+node scripts/impact-gate.mjs requirements.json --changes changes
+```
+
+| Exit | Meaning |
+|---|---|
+| 0 | Each item that touches one of the four cites a valid manifest (`impact:CHG-7`), or says `impact:none: <why>`, which is printed |
+| 1 | An item is rejected: no manifest, one that is not valid, or one about another change |
+| 2 | Could not measure: no file, no item, or a manifest that cannot be read |
+
+It finds the subjects by their words, in English and Italian. An item that says it in other words is not seen, so the skills ask as well.
+
 ## Hooks
 
 <!-- gen:hooks:start -->

@@ -1,0 +1,106 @@
+{
+  "format": "register.1",
+  "id": "competence",
+  "title": "Competence of the people who do the work",
+  "purpose": "Which competence does each role need, who has it, and where is the evidence?",
+  "boundary": "A clean check says each need has a person and a pointer to the evidence, in date. It never looks at a certificate that is kept outside the project.",
+  "requirements": [
+    "ROADMAP M72"
+  ],
+  "fields": {
+    "role": {
+      "type": "text",
+      "about": "The role that needs it.",
+      "required": true
+    },
+    "requirement": {
+      "type": "text",
+      "about": "What the person must be able to do.",
+      "required": true
+    },
+    "person": {
+      "type": "person",
+      "about": "Who has the role.",
+      "required": true
+    },
+    "evidenceIn": {
+      "type": "choice",
+      "about": "Where the evidence is kept.",
+      "required": true,
+      "values": [
+        "project",
+        "elsewhere",
+        "missing"
+      ]
+    },
+    "evidence": {
+      "type": "evidence",
+      "about": "The file in the project."
+    },
+    "keptAt": {
+      "type": "text",
+      "about": "Where the evidence is, when it is kept elsewhere: the system and the reference, no personal data."
+    },
+    "checkedOn": {
+      "type": "date",
+      "about": "The day a person looked at the evidence.",
+      "notFuture": true
+    },
+    "expires": {
+      "type": "date",
+      "about": "When it must be shown again. Leave out when it does not end."
+    }
+  },
+  "rules": [
+    {
+      "id": "no-evidence",
+      "kind": "forbid",
+      "when": {
+        "evidenceIn": "missing"
+      },
+      "why": "The role needs it and nothing shows it: plan the training, or change the role."
+    },
+    {
+      "id": "project-without-file",
+      "kind": "need",
+      "when": {
+        "evidenceIn": "project"
+      },
+      "fields": [
+        "evidence",
+        "checkedOn"
+      ],
+      "why": "The evidence is said to be in the project."
+    },
+    {
+      "id": "elsewhere-without-place",
+      "kind": "need",
+      "when": {
+        "evidenceIn": "elsewhere"
+      },
+      "fields": [
+        "keptAt"
+      ],
+      "why": "An auditor asks where it is."
+    },
+    {
+      "id": "expired",
+      "kind": "due",
+      "field": "expires",
+      "why": "The evidence is too old."
+    }
+  ],
+  "example": [
+    {
+      "id": "comp-restore",
+      "role": "Restore operator",
+      "requirement": "Restores the database from the last backup",
+      "person": "Bruno Example",
+      "evidenceIn": "elsewhere",
+      "keptAt": "HR system, record 114",
+      "checkedOn": "2026-10-01",
+      "expires": "2027-10-01"
+    }
+  ],
+  "exampleOn": "2026-12-31"
+}

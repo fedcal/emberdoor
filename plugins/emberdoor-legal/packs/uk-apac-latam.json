@@ -1,6 +1,8 @@
 {
+  "schema": "pack.v4",
   "pack": {
     "id": "uk-apac-latam",
+    "kind": "jurisdiction",
     "name": "United Kingdom, Asia-Pacific and Latin America",
     "scope": "Data protection and adjacent regimes outside the EU and North America that most often reach a product with international users: UK GDPR with the Data Protection Act 2018 and PECR, Brazil's LGPD, India's Digital Personal Data Protection Act, Japan's APPI, Australia's Privacy Act with the Australian Privacy Principles, and China's PIPL read with the Cybersecurity and Data Security Laws. Split this pack per country if your organisation operates seriously in one of them: a single file is a triage tool, not a country programme. This pack deliberately excludes: sector regulators in each jurisdiction, content and platform regulation, localisation rules beyond personal data, licensing and market-entry requirements, employment law, and every jurisdiction not named above.",
     "lastReviewed": null,
@@ -33,170 +35,170 @@
       {
         "instrument": "United Kingdom — Data (Use and Access) Act 2025 (c. 18)",
         "url": "https://www.legislation.gov.uk/ukpga/2025/18/contents",
-        "note": "Read by software for uk-gdpr-reform: the parts on data protection, with commencement in S.I. 2026/82. Sections 66 to 120 were not read one by one: they were searched for provisions that were not in force on 24 December 2026.",
-        "checkedOn": "2026-12-24"
+        "checkedOn": "2026-12-24",
+        "note": "Read by software for uk-gdpr-reform: the parts on data protection, with commencement in S.I. 2026/82. Sections 66 to 120 were not read one by one: they were searched for provisions that were not in force on 24 December 2026."
       },
       {
         "instrument": "UK GDPR Art. 30",
         "url": "https://www.legislation.gov.uk/eur/2016/679/article/30",
-        "note": "Read by software for uk-gdpr-reform: under the 2025 Act only the regulator's name changes there.",
-        "checkedOn": "2026-12-24"
+        "checkedOn": "2026-12-24",
+        "note": "Read by software for uk-gdpr-reform: under the 2025 Act only the regulator's name changes there."
       },
       {
         "instrument": "UK Data Protection Act 2018, section 164A",
         "url": "https://www.legislation.gov.uk/ukpga/2018/12/section/164A",
-        "note": "Read by software for uk-gdpr-reform: complaints by data subjects to controllers, text of 19 June 2026.",
-        "checkedOn": "2026-12-24"
+        "checkedOn": "2026-12-24",
+        "note": "Read by software for uk-gdpr-reform: complaints by data subjects to controllers, text of 19 June 2026."
       },
       {
         "instrument": "PECR regulation 6 and Schedule A1",
         "url": "https://www.legislation.gov.uk/uksi/2003/2426/schedule/A1",
-        "note": "Read by software for uk-pecr-cookies: regulation 6 and the exceptions of Schedule A1, in force since 5 February 2026.",
-        "checkedOn": "2026-12-24"
+        "checkedOn": "2026-12-24",
+        "note": "Read by software for uk-pecr-cookies: regulation 6 and the exceptions of Schedule A1, in force since 5 February 2026."
       },
       {
         "instrument": "PECR regulation 22",
         "url": "https://www.legislation.gov.uk/uksi/2003/2426/regulation/22",
-        "note": "Read by software for uk-pecr-cookies: electronic mail to individual subscribers, the soft opt-in and its version for charities.",
-        "checkedOn": "2026-12-24"
+        "checkedOn": "2026-12-24",
+        "note": "Read by software for uk-pecr-cookies: electronic mail to individual subscribers, the soft opt-in and its version for charities."
       },
       {
         "instrument": "UK GDPR Art. 44A, 45A and 46",
         "url": "https://www.legislation.gov.uk/eur/2016/679/article/46",
-        "note": "Read by software for uk-international-transfers, with /article/44A and /article/45A on the same site. The ICO's agreement, addendum and guidance were not opened, and the transitional rules of DPA 2018 Schedule 21 were not fully checked.",
-        "checkedOn": "2026-12-24"
+        "checkedOn": "2026-12-24",
+        "note": "Read by software for uk-international-transfers, with /article/44A and /article/45A on the same site. The ICO's agreement, addendum and guidance were not opened, and the transitional rules of DPA 2018 Schedule 21 were not fully checked."
       },
       {
         "instrument": "Brazil — Lei 13.709/2018 (LGPD), updated text",
         "url": "https://www2.camara.leg.br/legin/fed/lei/2018/lei-13709-14-agosto-2018-787077-normaatualizada-pl.html",
-        "note": "Read by software for br-lgpd-rights-and-dpo, br-lgpd-security-and-incidents, br-lgpd-transfers: Art. 18, 20, 33, 41, 46 and 48. Read in Portuguese; the English words in this pack are ours.",
-        "checkedOn": "2026-12-24"
+        "checkedOn": "2026-12-24",
+        "note": "Read by software for br-lgpd-rights-and-dpo, br-lgpd-security-and-incidents, br-lgpd-transfers: Art. 18, 20, 33, 41, 46 and 48. Read in Portuguese; the English words in this pack are ours."
       },
       {
         "instrument": "Brazil — Resolution CD/ANPD 2/2022",
         "url": "https://www.gov.br/anpd/pt-br/acesso-a-informacao/institucional/atos-normativos/regulamentacoes_anpd/resolucao-cd-anpd-no-2-de-27-de-janeiro-de-2022",
-        "note": "Read by software for br-lgpd-rights-and-dpo: Art. 3 and 11, small processing agents. Read in Portuguese; the English words in this pack are ours.",
-        "checkedOn": "2026-12-24"
+        "checkedOn": "2026-12-24",
+        "note": "Read by software for br-lgpd-rights-and-dpo: Art. 3 and 11, small processing agents. Read in Portuguese; the English words in this pack are ours."
       },
       {
         "instrument": "Brazil — ANPD page on communicating a security incident",
         "url": "https://www.gov.br/anpd/pt-br/canais_atendimento/agente-de-tratamento/comunicado-de-incidente-de-seguranca-cis",
-        "note": "Read by software for br-lgpd-security-and-incidents: the periods of Resolution CD/ANPD 15/2024, whose own text was not opened. Read in Portuguese; the English words in this pack are ours.",
-        "checkedOn": "2026-12-24"
+        "checkedOn": "2026-12-24",
+        "note": "Read by software for br-lgpd-security-and-incidents: the periods of Resolution CD/ANPD 15/2024, whose own text was not opened. Read in Portuguese; the English words in this pack are ours."
       },
       {
         "instrument": "Brazil — Resolution CD/ANPD 19/2024",
         "url": "https://www.gov.br/anpd/pt-br/acesso-a-informacao/institucional/atos-normativos/regulamentacoes_anpd/resolucao-cd-anpd-no-19-de-23-de-agosto-de-2024",
-        "note": "Read by software for br-lgpd-transfers: Art. 16, 18 and 21 on standard clauses. Read in Portuguese; the English words in this pack are ours.",
-        "checkedOn": "2026-12-24"
+        "checkedOn": "2026-12-24",
+        "note": "Read by software for br-lgpd-transfers: Art. 16, 18 and 21 on standard clauses. Read in Portuguese; the English words in this pack are ours."
       },
       {
         "instrument": "Brazil — Resolution 32, adequacy decision on the European Union, English version",
         "url": "https://www.gov.br/anpd/pt-br/centrais-de-conteudo/outros-documentos-e-publicacoes-institucionais/resolucao-no-32-decisao-de-adequacao-uniao-europeia-em-lingua-inglesa.pdf/@@display-file/file",
-        "note": "Read by software for br-lgpd-transfers.",
-        "checkedOn": "2026-12-24"
+        "checkedOn": "2026-12-24",
+        "note": "Read by software for br-lgpd-transfers."
       },
       {
         "instrument": "India — commencement notification G.S.R. 843(E), 13 November 2025",
         "url": "https://www.meity.gov.in/static/uploads/2025/11/c56ceae6c383460ca69577428d36828b.pdf",
-        "note": "Read by software for in-dpdp-notice-consent, in-dpdp-fiduciary-duties, in-dpdp-children, in-dpdp-breach: sections 3 to 5 and 7 to 17 of the Act start eighteen months after publication. The notification gives a term, not a date.",
-        "checkedOn": "2026-12-24"
+        "checkedOn": "2026-12-24",
+        "note": "Read by software for in-dpdp-notice-consent, in-dpdp-fiduciary-duties, in-dpdp-children, in-dpdp-breach: sections 3 to 5 and 7 to 17 of the Act start eighteen months after publication. The notification gives a term, not a date."
       },
       {
         "instrument": "India — government year review giving 13 May 2027",
         "url": "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2353332&reg=48&lang=2",
-        "note": "Read by software for in-dpdp-notice-consent, in-dpdp-fiduciary-duties, in-dpdp-children, in-dpdp-breach: the government's own reading of the eighteen-month term.",
-        "checkedOn": "2026-12-24"
+        "checkedOn": "2026-12-24",
+        "note": "Read by software for in-dpdp-notice-consent, in-dpdp-fiduciary-duties, in-dpdp-children, in-dpdp-breach: the government's own reading of the eighteen-month term."
       },
       {
         "instrument": "India — Digital Personal Data Protection Act, 2023",
         "url": "https://www.meity.gov.in/static/uploads/2024/06/2bf1f0e9f04e6fb4f8fef35e82c42aa5.pdf",
-        "note": "Read by software for in-dpdp-notice-consent, in-dpdp-fiduciary-duties, in-dpdp-children, in-dpdp-breach: sections 4, 5, 7, 8, 9, 10 and 17.",
-        "checkedOn": "2026-12-24"
+        "checkedOn": "2026-12-24",
+        "note": "Read by software for in-dpdp-notice-consent, in-dpdp-fiduciary-duties, in-dpdp-children, in-dpdp-breach: sections 4, 5, 7, 8, 9, 10 and 17."
       },
       {
         "instrument": "India — Order S.O. 5458(E) of 5 October 2026, removal of difficulties",
         "url": "https://egazette.gov.in/WriteReadData/2026/276885.pdf",
-        "note": "Read by software for in-dpdp-fiduciary-duties, in-dpdp-children: it corrects the wording of sections 9(1) and 10(2)(c)(ii) of the Act.",
-        "checkedOn": "2026-12-24"
+        "checkedOn": "2026-12-24",
+        "note": "Read by software for in-dpdp-fiduciary-duties, in-dpdp-children: it corrects the wording of sections 9(1) and 10(2)(c)(ii) of the Act."
       },
       {
         "instrument": "India — Digital Personal Data Protection Rules, 2025, G.S.R. 846(E)",
         "url": "https://www.meity.gov.in/static/uploads/2025/11/53450e6e5dc0bfa85ebd78686cadad39.pdf",
-        "note": "Read by software for in-dpdp-notice-consent, in-dpdp-fiduciary-duties, in-dpdp-children, in-dpdp-breach: rules 1(4), 3, 7, 8(3) and 12 and the Fourth Schedule.",
-        "checkedOn": "2026-12-24"
+        "checkedOn": "2026-12-24",
+        "note": "Read by software for in-dpdp-notice-consent, in-dpdp-fiduciary-duties, in-dpdp-children, in-dpdp-breach: rules 1(4), 3, 7, 8(3) and 12 and the Fourth Schedule."
       },
       {
         "instrument": "Japan — Act on the Protection of Personal Information",
         "url": "https://laws.e-gov.go.jp/law/415AC0000000057",
-        "note": "Read by software for jp-appi-purpose-and-consent, jp-appi-third-party-and-transfers, jp-appi-incident-report: Art. 17, 18, 20 to 22 and 26 to 30; and, in the version of 17 January 2027 with the first part of Act 56 of 2026, Art. 163 and 176 to 186. Read in Japanese; the English words in this pack are ours.",
-        "checkedOn": "2026-12-24"
+        "checkedOn": "2026-12-24",
+        "note": "Read by software for jp-appi-purpose-and-consent, jp-appi-third-party-and-transfers, jp-appi-incident-report: Art. 17, 18, 20 to 22 and 26 to 30; and, in the version of 17 January 2027 with the first part of Act 56 of 2026, Art. 163 and 176 to 186. Read in Japanese; the English words in this pack are ours."
       },
       {
         "instrument": "Japan — Enforcement rules of the Personal Information Protection Commission",
         "url": "https://laws.e-gov.go.jp/api/2/law_data/428M60020000003",
-        "note": "Read by software for jp-appi-third-party-and-transfers, jp-appi-incident-report: Art. 7, 8, 10 and 15. The list of countries designated as equivalent was not opened. Read in Japanese; the English words in this pack are ours.",
-        "checkedOn": "2026-12-24"
+        "checkedOn": "2026-12-24",
+        "note": "Read by software for jp-appi-third-party-and-transfers, jp-appi-incident-report: Art. 7, 8, 10 and 15. The list of countries designated as equivalent was not opened. Read in Japanese; the English words in this pack are ours."
       },
       {
         "instrument": "Australia — Privacy Act 1988, compilation 105 from 10 December 2026",
         "url": "https://www.legislation.gov.au/C2004A03712/latest/text",
-        "note": "Read by software for au-privacy-cross-border, au-notifiable-breaches, au-privacy-reform-automated-decisions: APP 1.7 to 1.9 and 8.1 to 8.3, sections 6C, 6D, 16C and 26WE to 26WL.",
-        "checkedOn": "2026-12-24"
+        "checkedOn": "2026-12-24",
+        "note": "Read by software for au-privacy-cross-border, au-notifiable-breaches, au-privacy-reform-automated-decisions: APP 1.7 to 1.9 and 8.1 to 8.3, sections 6C, 6D, 16C and 26WE to 26WL."
       },
       {
         "instrument": "Australia — Privacy and Other Legislation Amendment Act 2024 (No. 128)",
         "url": "https://www.legislation.gov.au/C2024A00128/latest/text",
-        "note": "Read by software for au-privacy-reform-automated-decisions: commencement table, item 7, and Schedule 1, Part 15.",
-        "checkedOn": "2026-12-24"
+        "checkedOn": "2026-12-24",
+        "note": "Read by software for au-privacy-reform-automated-decisions: commencement table, item 7, and Schedule 1, Part 15."
       },
       {
         "instrument": "Australia — Disability Discrimination Act 1992, compilation 41 from 8 October 2026",
         "url": "https://www.legislation.gov.au/C2004A04426/latest/text",
-        "note": "Read by software for au-disability-discrimination-web: sections 5, 6, 11, 24 and 29A. The guidelines of the Human Rights Commission were not opened.",
-        "checkedOn": "2026-12-24"
+        "checkedOn": "2026-12-24",
+        "note": "Read by software for au-disability-discrimination-web: sections 5, 6, 11, 24 and 29A. The guidelines of the Human Rights Commission were not opened."
       },
       {
         "instrument": "China — Personal Information Protection Law",
         "url": "http://www.npc.gov.cn/npc/c2/c30834/202108/t20210820_313088.html",
-        "note": "Read by software for cn-pipl-consent-and-basis, cn-pipl-cross-border, cn-pipl-impact-assessment: Art. 13, 23, 25, 26, 29, 38 to 40, 55 and 56, on the 2021 promulgation page; a consolidated text was not opened. Read in Chinese; the English words in this pack are ours.",
-        "checkedOn": "2026-12-24"
+        "checkedOn": "2026-12-24",
+        "note": "Read by software for cn-pipl-consent-and-basis, cn-pipl-cross-border, cn-pipl-impact-assessment: Art. 13, 23, 25, 26, 29, 38 to 40, 55 and 56, on the 2021 promulgation page; a consolidated text was not opened. Read in Chinese; the English words in this pack are ours."
       },
       {
         "instrument": "China — Provisions on promoting and regulating cross-border data flows, 22 March 2024",
         "url": "https://www.cac.gov.cn/2024-03/22/c_1712776611775634.htm",
-        "note": "Read by software for cn-pipl-cross-border: Art. 3 to 8 and 10. No later amendment was found, by search only. Read in Chinese; the English words in this pack are ours.",
-        "checkedOn": "2026-12-24"
+        "checkedOn": "2026-12-24",
+        "note": "Read by software for cn-pipl-cross-border: Art. 3 to 8 and 10. No later amendment was found, by search only. Read in Chinese; the English words in this pack are ours."
       },
       {
         "instrument": "China — Certification measures for cross-border provision, in force 1 January 2026",
         "url": "https://www.cac.gov.cn/2025-10/17/c_1762449728720008.htm",
-        "note": "Read by software for cn-pipl-cross-border: Art. 5. Read in Chinese; the English words in this pack are ours.",
-        "checkedOn": "2026-12-24"
+        "checkedOn": "2026-12-24",
+        "note": "Read by software for cn-pipl-cross-border: Art. 5. Read in Chinese; the English words in this pack are ours."
       },
       {
         "instrument": "China — Standard contract measures for cross-border provision",
         "url": "https://www.cac.gov.cn/2023-02/24/c_1678884830036813.htm",
-        "note": "Read by software for cn-pipl-cross-border: Art. 7. Read in Chinese; the English words in this pack are ours.",
-        "checkedOn": "2026-12-24"
+        "checkedOn": "2026-12-24",
+        "note": "Read by software for cn-pipl-cross-border: Art. 7. Read in Chinese; the English words in this pack are ours."
       },
       {
         "instrument": "China — Data Security Law",
         "url": "http://www.npc.gov.cn/npc/c2/c30834/202106/t20210610_311888.html",
-        "note": "Read by software for cn-data-security-classification: Art. 3, 21, 27, 30 and 31, on the 2021 promulgation page. Read in Chinese; the English words in this pack are ours.",
-        "checkedOn": "2026-12-24"
+        "checkedOn": "2026-12-24",
+        "note": "Read by software for cn-data-security-classification: Art. 3, 21, 27, 30 and 31, on the 2021 promulgation page. Read in Chinese; the English words in this pack are ours."
       },
       {
         "instrument": "China — Decision amending the Cybersecurity Law, in force 1 January 2026",
         "url": "http://www.npc.gov.cn/npc/c2/c30834/202510/t20251028_449048.html",
-        "note": "Read by software for cn-data-security-classification. The consolidated law was read only in a copy that disclaims its own accuracy. Read in Chinese; the English words in this pack are ours.",
-        "checkedOn": "2026-12-24"
+        "checkedOn": "2026-12-24",
+        "note": "Read by software for cn-data-security-classification. The consolidated law was read only in a copy that disclaims its own accuracy. Read in Chinese; the English words in this pack are ours."
       },
       {
         "instrument": "China — Network Data Security Management Regulation",
         "url": "https://www.gov.cn/zhengce/content/202409/content_6977766.htm",
-        "note": "Read by software for cn-pipl-cross-border, cn-data-security-classification: Art. 29, 33, 35 and 37. Read in Chinese; the English words in this pack are ours.",
-        "checkedOn": "2026-12-24"
+        "checkedOn": "2026-12-24",
+        "note": "Read by software for cn-pipl-cross-border, cn-data-security-classification: Art. 29, 33, 35 and 37. Read in Chinese; the English words in this pack are ours."
       }
     ],
     "verificationRequired": "Automated technical assessment. Not legal advice. Several instruments in this pack were recently enacted or are still being implemented through subordinate rules, and their operative detail is therefore unstable. lastReviewed is null: the pack as a whole carries no review date. Where a source note names a control, software read the articles listed there on that entry's checkedOn date; the other controls were not read again. A control flagged unverifiedCitation cites at least one text that was not opened, and a step names it. The Brazilian, Japanese and Chinese texts were read in their own language and the English words are ours. A duty that a control dates later is not due before that date, and its absence is not a gap until then; this does not change the control's other duties. None of this is legal advice. Confirm every control against the current official text in the relevant language and have qualified local counsel confirm anything consequential."
@@ -218,7 +220,9 @@
         "doc: a UK representative where the organisation has no UK establishment",
         "ask: which DPA 2018 exemptions the organisation relies on, if any"
       ],
-      "severity": "high"
+      "severity": "high",
+      "normative": "requirement",
+      "repoObservable": "partial"
     },
     {
       "controlId": "uk-gdpr-reform",
@@ -237,7 +241,11 @@
         "doc: whether notices name the Information Commission, which replaced the Commissioner on 30 September 2026",
         "ask: has anyone reviewed the documentation since 30 September 2026"
       ],
-      "severity": "medium"
+      "severity": "medium",
+      "checkedOn": "2026-12-24",
+      "source": "https://www.legislation.gov.uk/ukpga/2025/18/contents",
+      "normative": "requirement",
+      "repoObservable": "partial"
     },
     {
       "controlId": "uk-pecr-cookies",
@@ -261,7 +269,11 @@
         "code: the marketing consent record, including the source and date of each consent",
         "code: whether the soft opt-in conditions are actually met for existing customers"
       ],
-      "severity": "high"
+      "severity": "high",
+      "checkedOn": "2026-12-24",
+      "source": "https://www.legislation.gov.uk/uksi/2003/2426/schedule/A1",
+      "normative": "requirement",
+      "repoObservable": "full"
     },
     {
       "controlId": "uk-international-transfers",
@@ -286,7 +298,9 @@
         "ask: are the agreement and addendum in use the current ones; the ICO's documents and guidance were not opened for this pack"
       ],
       "severity": "high",
-      "unverifiedCitation": true
+      "unverifiedCitation": true,
+      "normative": "requirement",
+      "repoObservable": "partial"
     },
     {
       "controlId": "uk-public-sector-accessibility",
@@ -307,7 +321,9 @@
         "cmd: an audit result covering the level referenced by the regulations",
         "doc: the disproportionate burden assessment, if one is claimed"
       ],
-      "severity": "high"
+      "severity": "high",
+      "normative": "requirement",
+      "repoObservable": "partial"
     },
     {
       "controlId": "br-lgpd-legal-bases",
@@ -325,7 +341,9 @@
         "code: processing of sensitive personal data as the LGPD defines it",
         "doc: the Portuguese-language privacy notice"
       ],
-      "severity": "high"
+      "severity": "high",
+      "normative": "requirement",
+      "repoObservable": "partial"
     },
     {
       "controlId": "br-lgpd-rights-and-dpo",
@@ -344,7 +362,11 @@
         "code: the request intake channel and the implemented rights",
         "code: the review path for solely automated decisions; the law does not say that a person must do the review"
       ],
-      "severity": "high"
+      "severity": "high",
+      "checkedOn": "2026-12-24",
+      "source": "https://www2.camara.leg.br/legin/fed/lei/2018/lei-13709-14-agosto-2018-787077-normaatualizada-pl.html",
+      "normative": "requirement",
+      "repoObservable": "partial"
     },
     {
       "controlId": "br-lgpd-security-and-incidents",
@@ -365,7 +387,9 @@
         "ask: has the text of Resolution 15/2024 been checked; it was not opened for this pack"
       ],
       "severity": "high",
-      "unverifiedCitation": true
+      "unverifiedCitation": true,
+      "normative": "requirement",
+      "repoObservable": "partial"
     },
     {
       "controlId": "br-lgpd-transfers",
@@ -384,7 +408,11 @@
         "code: where consent is the ground, that it is specific and highlighted, with prior information",
         "ask: are the EU SCCs being used on the assumption they suffice for Brazil"
       ],
-      "severity": "high"
+      "severity": "high",
+      "checkedOn": "2026-12-24",
+      "source": "https://www2.camara.leg.br/legin/fed/lei/2018/lei-13709-14-agosto-2018-787077-normaatualizada-pl.html",
+      "normative": "requirement",
+      "repoObservable": "partial"
     },
     {
       "controlId": "in-dpdp-notice-consent",
@@ -402,7 +430,11 @@
         "doc: language availability of the notice",
         "code: the withdrawal mechanism, which must be as easy as giving consent"
       ],
-      "severity": "high"
+      "severity": "high",
+      "checkedOn": "2026-12-24",
+      "source": "https://www.meity.gov.in/static/uploads/2025/11/c56ceae6c383460ca69577428d36828b.pdf",
+      "normative": "requirement",
+      "repoObservable": "partial"
     },
     {
       "controlId": "in-dpdp-fiduciary-duties",
@@ -420,7 +452,11 @@
         "doc: the grievance redressal contact and its response time",
         "ask: has the government notified the organisation as a Significant Data Fiduciary, and does an exemption of section 17 apply"
       ],
-      "severity": "high"
+      "severity": "high",
+      "checkedOn": "2026-12-24",
+      "source": "https://www.meity.gov.in/static/uploads/2025/11/c56ceae6c383460ca69577428d36828b.pdf",
+      "normative": "requirement",
+      "repoObservable": "partial"
     },
     {
       "controlId": "in-dpdp-children",
@@ -442,7 +478,11 @@
         "doc: whether any processing is likely to harm a child's well-being, which section 9(2) bars",
         "doc: the exemptions the organisation relies on, if any (Fourth Schedule)"
       ],
-      "severity": "high"
+      "severity": "high",
+      "checkedOn": "2026-12-24",
+      "source": "https://www.meity.gov.in/static/uploads/2025/11/c56ceae6c383460ca69577428d36828b.pdf",
+      "normative": "requirement",
+      "repoObservable": "partial"
     },
     {
       "controlId": "in-dpdp-breach",
@@ -460,7 +500,11 @@
         "code: whether the system can enumerate affected Data Principals",
         "doc: that no materiality threshold is applied, since the Act sets none"
       ],
-      "severity": "high"
+      "severity": "high",
+      "checkedOn": "2026-12-24",
+      "source": "https://www.meity.gov.in/static/uploads/2025/11/c56ceae6c383460ca69577428d36828b.pdf",
+      "normative": "requirement",
+      "repoObservable": "partial"
     },
     {
       "controlId": "jp-appi-purpose-and-consent",
@@ -479,7 +523,11 @@
         "code: special care-required categories and the consent obtained to acquire them",
         "ask: are the exceptions that Act 56 of 2026 adds to Art. 18 and 20 in force; they start on a date set by cabinet order, at the latest 16 July 2028; the penalties it changes (Art. 176 to 186) apply from 17 January 2027"
       ],
-      "severity": "high"
+      "severity": "high",
+      "checkedOn": "2026-12-24",
+      "source": "https://laws.e-gov.go.jp/law/415AC0000000057",
+      "normative": "requirement",
+      "repoObservable": "partial"
     },
     {
       "controlId": "jp-appi-third-party-and-transfers",
@@ -500,7 +548,9 @@
         "doc: the records of provision and receipt required by the Act"
       ],
       "severity": "high",
-      "unverifiedCitation": true
+      "unverifiedCitation": true,
+      "normative": "requirement",
+      "repoObservable": "partial"
     },
     {
       "controlId": "jp-appi-incident-report",
@@ -519,7 +569,11 @@
         "doc: the periods used, a prompt first report and a full one within 30 days (60 for improper purpose)",
         "ask: who in the organisation can file in Japanese"
       ],
-      "severity": "high"
+      "severity": "high",
+      "checkedOn": "2026-12-24",
+      "source": "https://laws.e-gov.go.jp/law/415AC0000000057",
+      "normative": "requirement",
+      "repoObservable": "partial"
     },
     {
       "controlId": "au-privacy-app-handling",
@@ -537,7 +591,9 @@
         "code: whether direct marketing is separately controlled, as APP 7 requires",
         "code: the access and correction path"
       ],
-      "severity": "high"
+      "severity": "high",
+      "normative": "requirement",
+      "repoObservable": "partial"
     },
     {
       "controlId": "au-privacy-cross-border",
@@ -561,7 +617,11 @@
         "doc: contractual commitments binding overseas recipients to APP-equivalent handling, or the exception relied on",
         "doc: disclosure of the countries of overseas recipients in the privacy policy"
       ],
-      "severity": "high"
+      "severity": "high",
+      "checkedOn": "2026-12-24",
+      "source": "https://www.legislation.gov.au/C2004A03712/latest/text",
+      "normative": "requirement",
+      "repoObservable": "partial"
     },
     {
       "controlId": "au-notifiable-breaches",
@@ -580,7 +640,11 @@
         "doc: how the statement is published where notice to each individual is not practicable",
         "code: whether remedial action capable of preventing serious harm is technically possible"
       ],
-      "severity": "high"
+      "severity": "high",
+      "checkedOn": "2026-12-24",
+      "source": "https://www.legislation.gov.au/C2004A03712/latest/text",
+      "normative": "requirement",
+      "repoObservable": "partial"
     },
     {
       "controlId": "au-privacy-reform-automated-decisions",
@@ -602,7 +666,11 @@
         "code: which fields feed the decision program",
         "ask: could the decision reasonably be expected to significantly affect the individual; decisions made since 10 December 2026 count even under older arrangements"
       ],
-      "severity": "medium"
+      "severity": "medium",
+      "checkedOn": "2026-12-24",
+      "source": "https://www.legislation.gov.au/C2004A03712/latest/text",
+      "normative": "requirement",
+      "repoObservable": "partial"
     },
     {
       "controlId": "au-disability-discrimination-web",
@@ -626,7 +694,9 @@
         "doc: any government procurement accessibility requirement that also applies"
       ],
       "severity": "medium",
-      "unverifiedCitation": true
+      "unverifiedCitation": true,
+      "normative": "requirement",
+      "repoObservable": "partial"
     },
     {
       "controlId": "cn-pipl-consent-and-basis",
@@ -648,7 +718,9 @@
         "ask: has the law been amended since 2021; a consolidated text was not opened"
       ],
       "severity": "critical",
-      "unverifiedCitation": true
+      "unverifiedCitation": true,
+      "normative": "requirement",
+      "repoObservable": "partial"
     },
     {
       "controlId": "cn-pipl-cross-border",
@@ -670,7 +742,9 @@
         "ask: has the law been amended since 2021, or the exemptions since 2024; a consolidated text was not opened"
       ],
       "severity": "critical",
-      "unverifiedCitation": true
+      "unverifiedCitation": true,
+      "normative": "requirement",
+      "repoObservable": "partial"
     },
     {
       "controlId": "cn-pipl-impact-assessment",
@@ -690,7 +764,9 @@
         "ask: has the law been amended since 2021; a consolidated text was not opened"
       ],
       "severity": "high",
-      "unverifiedCitation": true
+      "unverifiedCitation": true,
+      "normative": "requirement",
+      "repoObservable": "partial"
     },
     {
       "controlId": "cn-data-security-classification",
@@ -709,7 +785,9 @@
         "ask: have the articles of the Cybersecurity Law been checked; an official consolidated text was not opened, only the amendment and a copy that disclaims its accuracy"
       ],
       "severity": "high",
-      "unverifiedCitation": true
+      "unverifiedCitation": true,
+      "normative": "requirement",
+      "repoObservable": "partial"
     },
     {
       "controlId": "apac-latam-unlisted-jurisdictions",
@@ -726,7 +804,9 @@
         "doc: the stated scope of the assessment and the jurisdictions excluded from it",
         "ask: which markets are actually being sold into, as opposed to reachable"
       ],
-      "severity": "high"
+      "severity": "high",
+      "normative": "requirement",
+      "repoObservable": "partial"
     }
   ]
 }

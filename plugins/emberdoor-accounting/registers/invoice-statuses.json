@@ -1,0 +1,19 @@
+{
+  "format": "register.1",
+  "id": "invoice-statuses",
+  "title": "Invoice statuses of our program",
+  "purpose": "Which statuses does our invoicing program give an invoice, after what, and which of them do we count as issued?",
+  "boundary": "This describes a program. It does not say that any invoice was issued.",
+  "requirements": ["REQ-CONS-FIN-019"],
+  "regulated": ["tax-return-filing"],
+  "fields": {
+    "event": { "type": "choice", "about": "What has just happened when the invoice gets this status. delivered and not-delivered are answers of the system that delivers invoices; sent means there is no answer yet.", "required": true, "values": ["written", "generated", "sent", "delivered", "not-delivered", "rejected", "cancelled"] },
+    "countsAsIssued": { "type": "boolean", "about": "Does the program, a report or a person treat the invoice as issued from here on?", "required": true },
+    "seenIn": { "type": "text", "about": "Where you saw it: the screen, the setting or the line of code.", "required": true }
+  },
+  "rules": [],
+  "example": [
+    { "id": "Generated", "event": "generated", "countsAsIssued": false, "seenIn": "List of invoices, column Status" },
+    { "id": "Delivered", "event": "delivered", "countsAsIssued": true, "seenIn": "List of invoices, column Status" }
+  ]
+}

@@ -55,11 +55,16 @@ Ask the user once, then write it to `.emberdoor/config.json`:
 
 | Level | Behaviour |
 |---|---|
-| `gate` (default) | Destructive commands and secret writes are blocked; protected paths escalate to the user |
+| `gate` (default) | Commands it recognises as destructive, and writes of secrets in formats it knows, are blocked; protected paths escalate to the user |
 | `warn` | The same checks run but ask instead of denying |
 | `off` | Hooks observe and record only |
 
 ### 4. Seed memory from what already exists
+
+First build the record of what is there: `node "${CLAUDE_PLUGIN_ROOT}/bin/emberdoor.mjs" inventory build`.
+It reads every file without running any, and writes only under `.emberdoor/inventory/`. Every fact you
+seed from the tree must cite an inventory entry, as `path` or `path:line`, in the body of the fact.
+What the inventory lists as not measured or skipped, report as not read.
 
 Read `README`, any `docs/adr/`, `CONTRIBUTING.md` and the CI configuration. For each durable
 decision you find, write a fact with `memory_write`, `source: code` and honest confidence.
@@ -99,6 +104,10 @@ the user has installed go on working.
 
 Relay what it prints about the marketplace and any plugin it `left off`. A plugin that somebody
 switched off stays off: do not turn it on yourself.
+
+Enabling is not installing: Claude Code does not load a plugin that the settings enable and the computer
+has not installed, and says nothing. Each person of the project installs it. `profile` and `doctor` list
+what is missing with the `claude plugin install` command; relay it.
 
 The profile applies only what tightens the project, in any project: it never adds `allow` rules,
 never sets a looser `defaultMode` and never lowers `enforcement`, so the project stays at `gate`.

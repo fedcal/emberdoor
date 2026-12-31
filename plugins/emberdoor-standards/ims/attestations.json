@@ -1,0 +1,78 @@
+{
+  "format": "register.1",
+  "id": "attestations",
+  "title": "Statements of a named person",
+  "purpose": "Which controls leave no trace in a project, and who says that they are kept?",
+  "boundary": "A clean check says who said it, when, and what they looked at. Nobody here verifies the statement, so the control is reported as attested and never as passed.",
+  "requirements": [
+    "ROADMAP M72"
+  ],
+  "fields": {
+    "about": {
+      "type": "text",
+      "about": "The flow or the control it speaks of, for example F33.",
+      "required": true
+    },
+    "statement": {
+      "type": "text",
+      "about": "What the person states.",
+      "required": true
+    },
+    "lookedAt": {
+      "type": "text",
+      "about": "What the person looked at before saying it.",
+      "required": true
+    },
+    "by": {
+      "type": "person",
+      "about": "Who says it.",
+      "required": true
+    },
+    "role": {
+      "type": "text",
+      "about": "The role in which they say it.",
+      "required": true
+    },
+    "on": {
+      "type": "date",
+      "about": "The day they said it.",
+      "required": true,
+      "notFuture": true
+    },
+    "validUntil": {
+      "type": "date",
+      "about": "When it must be said again. A statement counts for one year at most, also when this day is later: a default of Emberdoor, not a rule of a standard.",
+      "required": true
+    }
+  },
+  "rules": [
+    {
+      "id": "too-old",
+      "kind": "due",
+      "field": "validUntil",
+      "why": "The statement is past its day: ask the person again."
+    },
+    {
+      "id": "about-twice",
+      "kind": "unique",
+      "fields": [
+        "about",
+        "on"
+      ],
+      "why": "Two statements of one day on one subject can disagree."
+    }
+  ],
+  "example": [
+    {
+      "id": "att-1",
+      "about": "F33",
+      "statement": "The hazards of the office were assessed with the staff",
+      "lookedAt": "The assessment of 3 November and the minutes of the meeting",
+      "by": "Dora Example",
+      "role": "Health and safety officer",
+      "on": "2026-11-10",
+      "validUntil": "2027-11-10"
+    }
+  ],
+  "exampleOn": "2026-12-31"
+}

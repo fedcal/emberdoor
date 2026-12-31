@@ -1,0 +1,443 @@
+{
+  "schema": "pack.v3",
+  "pack": {
+    "id": "react-next",
+    "kind": "stack",
+    "name": "React and Next.js",
+    "scope": "A React or Next.js project: what reaches the browser, where authorization is done, what the image and action settings allow, and known advisories.",
+    "lastReviewed": null
+  },
+  "boundary": {
+    "never": [
+      "says that code is correct or secure: it reports what these checks can see",
+      "starts the project, a package manager or a browser, or changes a file",
+      "gives a verdict on authorization: what it finds there is a list for a person to review",
+      "reads an empty result of a check that reads code by its text as a pass"
+    ],
+    "notCovered": [
+      "Medium and low advisories, those published after the date in references/react-advisories.json, and those of other packages",
+      "The copy of React Server Components that Next.js carries inside itself: its advisories are matched on the version of next",
+      "Caching and hydration: no rule was read for them",
+      "Server Functions declared inside another function, and functions built by wrappers",
+      "Configuration built by code, or imported into next.config"
+    ]
+  },
+  "stack": {
+    "detect": {
+      "stacks": [
+        "node"
+      ],
+      "evidence": [
+        {
+          "kind": "json-path",
+          "target": "package.json",
+          "path": "$.dependencies.react"
+        },
+        {
+          "kind": "json-path",
+          "target": "package.json",
+          "path": "$.dependencies.next"
+        }
+      ]
+    },
+    "verify": [
+      {
+        "kind": "typecheck",
+        "command": "npm run typecheck",
+        "needs": [
+          {
+            "kind": "json-path",
+            "target": "package.json",
+            "path": "$.scripts.typecheck"
+          }
+        ]
+      },
+      {
+        "kind": "lint",
+        "command": "npm run lint",
+        "needs": [
+          {
+            "kind": "json-path",
+            "target": "package.json",
+            "path": "$.scripts.lint"
+          }
+        ]
+      },
+      {
+        "kind": "test",
+        "command": "npm run test",
+        "needs": [
+          {
+            "kind": "json-path",
+            "target": "package.json",
+            "path": "$.scripts.test"
+          }
+        ]
+      },
+      {
+        "kind": "build",
+        "command": "npm run build",
+        "needs": [
+          {
+            "kind": "json-path",
+            "target": "package.json",
+            "path": "$.scripts.build"
+          }
+        ]
+      },
+      {
+        "kind": "audit",
+        "command": "npm audit"
+      }
+    ],
+    "lifecycle": [
+      "node",
+      "react",
+      "nextjs"
+    ],
+    "checks": [
+      {
+        "id": "next-advisories",
+        "title": "The installed Next.js is in a vulnerable range",
+        "severity": "critical",
+        "kind": "script",
+        "target": "scripts/react-next/check.mjs",
+        "args": [
+          "next-advisories"
+        ],
+        "needs": [
+          {
+            "kind": "json-path",
+            "target": "package.json",
+            "path": "$.dependencies.next"
+          }
+        ],
+        "failureMode": "A published attack bypasses authorization or runs code on the server.",
+        "remedy": "Upgrade next to a fixed release of its line and commit the lockfile.",
+        "source": {
+          "title": "GitHub Advisory Database, the advisories of next",
+          "url": "https://github.com/advisories?query=ecosystem%3Anpm+next",
+          "checkedOn": "2026-12-31"
+        },
+        "heuristic": true
+      },
+      {
+        "id": "rsc-advisory",
+        "title": "A React Server Components package is in a vulnerable range",
+        "severity": "critical",
+        "kind": "script",
+        "target": "scripts/react-next/check.mjs",
+        "args": [
+          "rsc-advisory"
+        ],
+        "needs": [
+          {
+            "kind": "glob",
+            "target": "{package-lock.json,npm-shrinkwrap.json,pnpm-lock.yaml,yarn.lock}"
+          }
+        ],
+        "failureMode": "An unauthenticated request runs code on the server.",
+        "remedy": "Upgrade the react-server-dom package to a fixed release and commit the lockfile.",
+        "source": {
+          "title": "Unauthenticated Remote Code Execution in React Server Components, GHSA",
+          "url": "https://github.com/advisories/GHSA-xqc2-xf4c-x3h3",
+          "checkedOn": "2026-12-31"
+        },
+        "heuristic": true
+      },
+      {
+        "id": "public-secret",
+        "title": "A NEXT_PUBLIC_ name says it holds a secret",
+        "severity": "high",
+        "kind": "script",
+        "target": "scripts/react-next/check.mjs",
+        "args": [
+          "public-secret"
+        ],
+        "needs": [
+          {
+            "kind": "glob",
+            "target": "package.json"
+          }
+        ],
+        "failureMode": "The value is inlined into the JavaScript every visitor downloads.",
+        "remedy": "Drop the prefix and read the value on the server, then replace the secret.",
+        "source": {
+          "title": "Environment variables, Next.js",
+          "url": "https://nextjs.org/docs/app/guides/environment-variables",
+          "checkedOn": "2026-12-25"
+        },
+        "heuristic": true
+      },
+      {
+        "id": "env-tracked",
+        "title": "An environment file is tracked by git",
+        "severity": "high",
+        "kind": "script",
+        "target": "scripts/react-next/check.mjs",
+        "args": [
+          "env-tracked"
+        ],
+        "needs": [
+          {
+            "kind": "glob",
+            "target": "package.json"
+          }
+        ],
+        "failureMode": "Values meant for one machine are in the history for anyone who can read the repository.",
+        "remedy": "Remove the file from git, list it in .gitignore and replace what it held.",
+        "source": {
+          "title": "Environment variables, Next.js",
+          "url": "https://nextjs.org/docs/app/guides/environment-variables",
+          "checkedOn": "2026-12-25"
+        }
+      },
+      {
+        "id": "middleware-name",
+        "title": "The deprecated middleware file name is used",
+        "severity": "low",
+        "kind": "script",
+        "target": "scripts/react-next/check.mjs",
+        "args": [
+          "middleware-name"
+        ],
+        "needs": [
+          {
+            "kind": "json-path",
+            "target": "package.json",
+            "path": "$.dependencies.next"
+          }
+        ],
+        "failureMode": "The convention is deprecated, so a later release may stop running the file, and what it guarded is open.",
+        "remedy": "Rename the file to proxy and the function to proxy.",
+        "source": {
+          "title": "proxy.js, Next.js",
+          "url": "https://nextjs.org/docs/app/api-reference/file-conventions/proxy",
+          "checkedOn": "2026-12-25"
+        }
+      },
+      {
+        "id": "proxy-only",
+        "title": "Authorization appears to rely on Proxy alone",
+        "severity": "high",
+        "kind": "script",
+        "target": "scripts/react-next/check.mjs",
+        "args": [
+          "proxy-only"
+        ],
+        "needs": [
+          {
+            "kind": "json-path",
+            "target": "package.json",
+            "path": "$.dependencies.next"
+          }
+        ],
+        "failureMode": "A matcher change, a moved Server Function or a bypass leaves the data open to anyone.",
+        "remedy": "Check authentication and authorization inside each Server Function and Route Handler.",
+        "source": {
+          "title": "proxy.js, Next.js",
+          "url": "https://nextjs.org/docs/app/api-reference/file-conventions/proxy",
+          "checkedOn": "2026-12-25"
+        },
+        "heuristic": true
+      },
+      {
+        "id": "server-actions",
+        "title": "A Server Action calls no authentication function",
+        "severity": "high",
+        "kind": "script",
+        "target": "scripts/react-next/check.mjs",
+        "args": [
+          "server-actions"
+        ],
+        "needs": [
+          {
+            "kind": "json-path",
+            "target": "package.json",
+            "path": "$.dependencies.next"
+          }
+        ],
+        "failureMode": "Anyone who sends the POST runs the action, whatever the page around it checks.",
+        "remedy": "Authenticate, authorize and check ownership inside the action.",
+        "source": {
+          "title": "Server Actions and data security, Next.js",
+          "url": "https://nextjs.org/docs/app/guides/data-security",
+          "checkedOn": "2026-12-25"
+        },
+        "heuristic": true
+      },
+      {
+        "id": "image-config",
+        "title": "The image optimiser accepts more than the project needs",
+        "severity": "medium",
+        "kind": "script",
+        "target": "scripts/react-next/check.mjs",
+        "args": [
+          "image-config"
+        ],
+        "needs": [
+          {
+            "kind": "json-path",
+            "target": "package.json",
+            "path": "$.dependencies.next"
+          }
+        ],
+        "failureMode": "Somebody else optimises their images on your server, or fetches from addresses inside your network.",
+        "remedy": "Give each remote pattern its protocol, host and pathname, and leave the dangerous options off.",
+        "source": {
+          "title": "Image Component, Next.js",
+          "url": "https://nextjs.org/docs/app/api-reference/components/image",
+          "checkedOn": "2026-12-31"
+        },
+        "heuristic": true
+      },
+      {
+        "id": "action-origins",
+        "title": "Server Actions accept a wildcard origin",
+        "severity": "high",
+        "kind": "script",
+        "target": "scripts/react-next/check.mjs",
+        "args": [
+          "action-origins"
+        ],
+        "needs": [
+          {
+            "kind": "json-path",
+            "target": "package.json",
+            "path": "$.dependencies.next"
+          }
+        ],
+        "failureMode": "The protection against cross-site requests lets any matching site act as your user.",
+        "remedy": "List the hosts of your own proxies, each by name.",
+        "source": {
+          "title": "serverActions, Next.js",
+          "url": "https://nextjs.org/docs/app/api-reference/config/next-config-js/serverActions",
+          "checkedOn": "2026-12-25"
+        },
+        "heuristic": true
+      },
+      {
+        "id": "strict-mode",
+        "title": "React Strict Mode is switched off",
+        "severity": "low",
+        "kind": "script",
+        "target": "scripts/react-next/check.mjs",
+        "args": [
+          "strict-mode"
+        ],
+        "needs": [
+          {
+            "kind": "json-path",
+            "target": "package.json",
+            "path": "$.dependencies.next"
+          }
+        ],
+        "failureMode": "Bugs that Strict Mode shows in development reach production unseen.",
+        "remedy": "Remove reactStrictMode: false and fix what it then reports.",
+        "source": {
+          "title": "reactStrictMode, Next.js",
+          "url": "https://nextjs.org/docs/app/api-reference/config/next-config-js/reactStrictMode",
+          "checkedOn": "2026-12-25"
+        },
+        "heuristic": true
+      },
+      {
+        "id": "type-strict",
+        "title": "A strict TypeScript option is switched off",
+        "severity": "medium",
+        "kind": "script",
+        "target": "scripts/react-next/check.mjs",
+        "args": [
+          "type-strict"
+        ],
+        "needs": [
+          {
+            "kind": "glob",
+            "target": "tsconfig.json"
+          }
+        ],
+        "failureMode": "A null or an untyped value passes the compiler and fails at run time.",
+        "remedy": "Remove the false setting and fix the errors that appear.",
+        "source": {
+          "title": "TSConfig reference, strict",
+          "url": "https://www.typescriptlang.org/tsconfig/#strict",
+          "checkedOn": "2026-12-25"
+        }
+      },
+      {
+        "id": "package-manager",
+        "title": "The package manager and the lockfiles disagree",
+        "severity": "medium",
+        "kind": "script",
+        "target": "scripts/react-next/check.mjs",
+        "args": [
+          "package-manager"
+        ],
+        "needs": [
+          {
+            "kind": "glob",
+            "target": "package.json"
+          }
+        ],
+        "failureMode": "Two people install different dependency trees from the same commit.",
+        "remedy": "Keep one lockfile, the one of the package manager that packageManager names.",
+        "source": {
+          "title": "Corepack",
+          "url": "https://github.com/nodejs/corepack#readme",
+          "checkedOn": "2026-12-25"
+        }
+      },
+      {
+        "id": "hash-router",
+        "title": "Pages are routed by URL fragment",
+        "severity": "low",
+        "kind": "script",
+        "target": "scripts/react-next/check.mjs",
+        "args": [
+          "hash-router"
+        ],
+        "needs": [
+          {
+            "kind": "glob",
+            "target": "package.json"
+          }
+        ],
+        "failureMode": "A search engine cannot open the views of a public application.",
+        "remedy": "Route with the History API.",
+        "source": {
+          "title": "JavaScript SEO basics, Google Search Central",
+          "url": "https://developers.google.com/search/docs/crawling-indexing/javascript/javascript-seo-basics",
+          "checkedOn": "2026-12-25"
+        },
+        "heuristic": true
+      },
+      {
+        "id": "image-alt",
+        "title": "A next/image has no alt",
+        "severity": "medium",
+        "kind": "script",
+        "target": "scripts/react-next/check.mjs",
+        "args": [
+          "image-alt"
+        ],
+        "needs": [
+          {
+            "kind": "json-path",
+            "target": "package.json",
+            "path": "$.dependencies.next"
+          }
+        ],
+        "failureMode": "A person who uses a screen reader is not told what the image shows.",
+        "remedy": "Give each image an alt, empty when it is only decoration.",
+        "source": {
+          "title": "Image Component, Next.js",
+          "url": "https://nextjs.org/docs/app/api-reference/components/image",
+          "checkedOn": "2026-12-31"
+        },
+        "heuristic": true
+      }
+    ],
+    "tools": [],
+    "reading": []
+  }
+}

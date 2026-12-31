@@ -7,7 +7,7 @@
  *    of its program below. An option that is not there is not called dangerous: the rules then read the call.
  *  - optionCommands(): the text of an option, a setting or a variable that may be a command, whatever the
  *    program (`--to-command='…'`, `-c alias.x='!…'`, `ProxyCommand=…`, `awk 'system("…")'`), so that every
- *    rule reads it alone. Not seen: text that a program takes from a file.
+ *    rule reads it alone. Calls in the code of `python3 -c` and its like: lib/program-calls.mjs. Not seen: text that a program takes from a file.
  *
  * everyCommand() joins the three readers of the shell rules: the texts of lib/shell-comments.mjs, the commands
  * inside a command of lib/nested-commands.mjs and the ones in options, each inside the other.
@@ -17,6 +17,7 @@ import { refuseTooLarge, step } from './judge-budget.mjs';
 import { scan } from './heredoc-data.mjs';
 import { nestedCommands } from './nested-commands.mjs';
 import { shellReadings } from './shell-comments.mjs';
+import { codeIn, heredocCode, shellTextIn, startedBy } from './program-calls.mjs';
 import { notShell } from './switchboard-carry.mjs';
 
 /* ------------------------------------------------------------------ options that only read */
@@ -176,7 +177,7 @@ export function optionCommands(command) {
   let shell = false;
   const texts = []; // that a shell of this call may run
   const end = () => {
-    found.push(...numberCommands(words));
+    found.push(...numberCommands(words), ...codeIn(words).flatMap(startedBy), ...shellTextIn(words));
     shell ||= words.some((w) => SHELL_WORD.test(w));
     texts.push(...words.filter((w) => /\s/.test(w) && w.includes('print')), ...(words.includes('eval') && words.some((w) => w.includes('print')) ? [words.slice(words.indexOf('eval') + 1).join(' ')] : []));
     words = [];
@@ -218,8 +219,11 @@ function withoutOtherPrograms(text) {
 export function everyCommand(command, { pwsh = false, quotedOnly = false } = {}) {
   const typed = shellReadings(command, { pwsh });
   const all = new Set(typed);
+  // What a program reads from a heredoc is no shell text, but for the commands it starts.
+  const started = pwsh ? [] : typed.flatMap(heredocCode).flatMap(startedBy);
   // The text of a program or a page stays in what the rules read as typed, and has no commands inside it.
   const shell = new Map(pwsh ? [] : typed.map((text) => [text, withoutOtherPrograms(text)]));
+  for (const found of started) all.add(found);
   let budget = MOST_TEXT * command.length + 100_000;
   for (const text of all) {
     budget -= text.length;

@@ -3,28 +3,116 @@ title: Compliance packs
 description: "Every compliance pack the kernel loader reads: scope, sources and every control with its theme, severity and applicability, generated from the pack JSON."
 sidebar:
   order: 13
-last_reviewed: "2026-12-25"
+last_reviewed: "2026-12-31"
 ---
 
-5 packs with 147 controls ship today, all in `emberdoor-legal`. This page is generated from `plugins/*/packs/*.json`; do not edit it by hand. Regenerate with `node site/scripts/gen-packs.mjs`; CI runs it with `--check`.
+35 packs with 268 controls ship today, all in `emberdoor-legal`. This page is generated from `plugins/*/packs/*.json`; do not edit it by hand. Regenerate with `node site/scripts/gen-packs.mjs`; CI runs it with `--check`.
 
 The kernel loader (`plugins/emberdoor-core/lib/packs.mjs`) reads the `packs/` directory of every enabled plugin. List what it loaded with `node "${CLAUDE_PLUGIN_ROOT}/bin/emberdoor.mjs" packs list`, print one resolved pack with `packs show <kind>/<id>`, and run a control's runnable checks with `packs check <kind>/<id>`. A pack is an automated technical checklist, not legal advice; the format is in `plugins/emberdoor-legal/packs/PACK-FORMAT.v2.md`.
 
 | Pack | Plugin | Format | Controls | Parent | Last reviewed | Sources |
 |---|---|---|---|---|---|---|
-| `eu` | emberdoor-legal | pack.v1 | 39 |  | not set | 18 |
-| `global-baseline` | emberdoor-legal | pack.v1 | 40 |  | not set | 11 |
-| `it` | emberdoor-legal | pack.v1 | 16 |  | not set | 25 |
-| `north-america` | emberdoor-legal | pack.v1 | 26 |  | not set | 33 |
-| `uk-apac-latam` | emberdoor-legal | pack.v1 | 26 |  | not set | 33 |
+| `eu-tax` | emberdoor-accounting | pack.v2 | 5 |  | not set | 6 |
+| `it-tax` | emberdoor-accounting | pack.v2 | 4 | `eu-tax` | not set | 6 |
+| `uk-tax` | emberdoor-accounting | pack.v2 | 3 |  | not set | 3 |
+| `us-tax` | emberdoor-accounting | pack.v2 | 2 |  | not set | 5 |
+| `eu` | emberdoor-legal | pack.v4 | 47 |  | not set | 28 |
+| `global-baseline` | emberdoor-legal | pack.v4 | 40 |  | not set | 11 |
+| `it` | emberdoor-legal | pack.v4 | 16 |  | not set | 25 |
+| `north-america` | emberdoor-legal | pack.v4 | 28 |  | not set | 37 |
+| `uk-apac-latam` | emberdoor-legal | pack.v4 | 26 |  | not set | 33 |
+| `std-ai` | emberdoor-standards | pack.v2 | 6 |  | not set | 5 |
+| `std-iso12207` | emberdoor-standards | pack.v2 | 3 |  | not set | 1 |
+| `std-iso14001` | emberdoor-standards | pack.v2 | 3 |  | not set | 1 |
+| `std-iso15288` | emberdoor-standards | pack.v2 | 2 |  | not set | 1 |
+| `std-iso20000-1` | emberdoor-standards | pack.v2 | 3 |  | not set | 2 |
+| `std-iso22301` | emberdoor-standards | pack.v2 | 3 |  | not set | 2 |
+| `std-iso25010` | emberdoor-standards | pack.v2 | 2 |  | not set | 1 |
+| `std-iso25012` | emberdoor-standards | pack.v2 | 1 |  | not set | 1 |
+| `std-iso27001` | emberdoor-standards | pack.v2 | 13 |  | not set | 2 |
+| `std-iso27002` | emberdoor-standards | pack.v2 | 1 |  | not set | 1 |
+| `std-iso27005` | emberdoor-standards | pack.v2 | 2 |  | not set | 1 |
+| `std-iso27017` | emberdoor-standards | pack.v2 | 1 |  | not set | 1 |
+| `std-iso27018` | emberdoor-standards | pack.v2 | 1 |  | not set | 1 |
+| `std-iso27035` | emberdoor-standards | pack.v2 | 2 |  | not set | 3 |
+| `std-iso27701` | emberdoor-standards | pack.v2 | 1 |  | not set | 2 |
+| `std-iso29119` | emberdoor-standards | pack.v2 | 3 |  | not set | 4 |
+| `std-iso31000` | emberdoor-standards | pack.v2 | 2 |  | not set | 1 |
+| `std-iso37001` | emberdoor-standards | pack.v2 | 3 |  | not set | 1 |
+| `std-iso37301` | emberdoor-standards | pack.v2 | 3 |  | not set | 2 |
+| `std-iso45001` | emberdoor-standards | pack.v2 | 3 |  | not set | 2 |
+| `std-iso50001` | emberdoor-standards | pack.v2 | 2 |  | not set | 2 |
+| `std-iso9001` | emberdoor-standards | pack.v2 | 5 |  | not set | 1 |
+| `std-nistcsf` | emberdoor-standards | pack.v2 | 8 |  | not set | 2 |
+| `std-pcidss` | emberdoor-standards | pack.v2 | 4 |  | not set | 3 |
+| `std-secdev` | emberdoor-standards | pack.v2 | 14 |  | not set | 8 |
+| `std-soc2` | emberdoor-standards | pack.v2 | 6 |  | not set | 1 |
+
+## eu-tax
+
+**European Union: VAT invoices** — `plugins/emberdoor-accounting/packs/eu-tax.json`
+
+Scope: What Directive 2006/112/EC asks an invoice to hold (Articles 217 to 230), the changes Directive (EU) 2025/516 has already dated, and two pointers: electronic invoices to public buyers and interest for late payment.
+
+Controls by severity: critical 0, high 3, medium 2, low 0. Themes: `accounting`, `tax`.
+
+| Control | Theme | Severity | Instrument | Applies when |
+|---|---|---|---|---|
+| `eu-tax-invoice-content` | tax | high | Directive 2006/112/EC, consolidated text of 14.04.2025 | all of `markets.eu` |
+| `eu-tax-invoice-numbering` | tax | high | Directive 2006/112/EC, consolidated text of 14.04.2025 | all of `markets.eu` |
+| `eu-tax-invoice-mentions` | tax | high | Directive 2006/112/EC, consolidated text of 14.04.2025 | all of `markets.eu` |
+| `eu-tax-invoice-public-buyer` | tax | medium | Directive 2014/55/EU on electronic invoicing in public procurement | all of `markets.eu`, `org.sells-to-eu-public-sector` |
+| `eu-tax-late-payment-interest` | accounting | medium | Directive 2011/7/EU on late payment | all of `markets.eu` |
+
+## it-tax
+
+**Italy: electronic invoices through the SdI** — `plugins/emberdoor-accounting/packs/it-tax.json`
+
+Scope: What Italy adds to the EU pack for an invoice between parties resident or established in Italy: the FatturaPA format and its versions by date, when an invoice counts as issued, what a rejection means, the time to issue it, and a pointer to digital preservation.
+
+Controls by severity: critical 0, high 2, medium 2, low 0. Themes: `records`, `tax`.
+
+| Control | Theme | Severity | Instrument | Applies when |
+|---|---|---|---|---|
+| `it-tax-invoice-issued` | tax | high | Testo unico IVA, D.Lgs. 19 gennaio 2026, n. 10 | all of `markets.it` |
+| `it-tax-invoice-format` | tax | high | FatturaPA, documentazione del formato | all of `markets.it` |
+| `it-tax-invoice-time` | tax | medium | Testo unico IVA, D.Lgs. 19 gennaio 2026, n. 10 | all of `markets.it` |
+| `it-tax-invoice-preservation` | records | medium | Testo unico IVA, D.Lgs. 19 gennaio 2026, n. 10 | all of `markets.it` |
+
+## uk-tax
+
+**United Kingdom: digital VAT records** — `plugins/emberdoor-accounting/packs/uk-tax.json`
+
+Scope: The chain from VAT records to the return under Making Tax Digital for VAT: which transfers are digital links, and the announced requirement to issue VAT invoices as e-invoices.
+
+Controls by severity: critical 0, high 2, medium 0, low 1. Themes: `records`, `tax`.
+
+| Control | Theme | Severity | Instrument | Applies when |
+|---|---|---|---|---|
+| `uk-tax-digital-links` | records | high | VAT Notice 700/22: Making Tax Digital for VAT | all of `markets.uk` |
+| `uk-tax-return-by-api` | tax | high | VAT Notice 700/22: Making Tax Digital for VAT | all of `markets.uk` |
+| `uk-tax-e-invoicing-plan` | tax | low | Roadmap for e-invoicing implementation, 28 October 2026 | all of `markets.uk` |
+
+## us-tax
+
+**United States: federal skeleton for sales and use tax** — `plugins/emberdoor-accounting/packs/us-tax.json`
+
+Scope: What a seller has to find out, state by state, before it can know where it must collect sales tax, and a pointer to federal record retention.
+
+Controls by severity: critical 0, high 1, medium 1, low 0. Themes: `records`, `tax`.
+
+| Control | Theme | Severity | Instrument | Applies when |
+|---|---|---|---|---|
+| `us-tax-economic-nexus` | tax | high | South Dakota v. Wayfair, Inc., 585 U.S. 162 (2018) | all of `markets.us` |
+| `us-tax-record-retention` | records | medium | IRS: How long should I keep records? | all of `markets.us` |
 
 ## eu
 
 **European Union** — `plugins/emberdoor-legal/packs/eu.json`
 
-Scope: Union-level instruments that bite on a software product: GDPR and the ePrivacy rules on terminal-equipment access, the EU AI Act, NIS2, DORA, the Cyber Resilience Act, and the European Accessibility Act with EN 301 549.
+Scope: Union-level instruments that bite on a software product: GDPR and the ePrivacy rules on terminal-equipment access, the EU AI Act, NIS2, DORA, the Cyber Resilience Act, the European Accessibility Act with EN 301 549, and the business instruments a contract, an invoice, a shop, a mailing or a job ad meets: VAT invoice content, e-invoicing to public buyers, late payment, consumer rights, unfair commercial practices, unsolicited communications, pay transparency before employment and unfair data terms.
 
-Controls by severity: critical 21, high 15, medium 3, low 0. Themes: `accessibility`, `ai`, `governance`, `privacy`, `records`, `resilience`, `security`.
+Controls by severity: critical 21, high 20, medium 6, low 0. Themes: `accessibility`, `accounting`, `ai`, `consumer`, `employment`, `governance`, `marketing`, `privacy`, `records`, `resilience`, `security`.
 
 | Control | Theme | Severity | Instrument | Applies when |
 |---|---|---|---|---|
@@ -67,6 +155,14 @@ Controls by severity: critical 21, high 15, medium 3, low 0. Themes: `accessibil
 | `eu-eaa-accessibility` | accessibility | high | European Accessibility Act (Directive (EU) 2019/882) Art. 2, 4, 7, 13 and 14 as transposed nationally | all of `markets.eu`; any of `product.web-ui`, `product.mobile-app` |
 | `eu-en301549-conformance` | accessibility | high | EN 301 549 — accessibility requirements for ICT products and services | all of `markets.eu`; any of `product.web-ui`, `product.mobile-app`, `product.desktop-app`, `org.sells-to-eu-public-sector` |
 | `eu-wad-public-sector` | accessibility | high | Web Accessibility Directive (EU) 2016/2102 Art. 4, 5, 7, 9 and 12 — public sector websites and mobile applications | all of `markets.eu`; any of `org.public-body`, `org.sells-to-eu-public-sector`, `users.public-sector` |
+| `eu-vat-invoice-content` | accounting | high | VAT Directive 2006/112/EC Art. 226 — invoice content; Directive (EU) 2025/516 (VAT in the digital age) for later changes | all of `markets.eu`; any of `users.business`, `users.consumer`, `users.public-sector` |
+| `eu-einvoicing-public-procurement` | accounting | medium | Directive 2014/55/EU Art. 6 and 7 — electronic invoicing in public procurement | all of `markets.eu`, `org.sells-to-eu-public-sector` |
+| `eu-late-payment-terms` | governance | medium | Directive 2011/7/EU Art. 3, 4, 6 and 7 — late payment in commercial transactions | all of `markets.eu`; any of `users.business`, `users.public-sector` |
+| `eu-crd-distance-contracts` | consumer | high | Consumer Rights Directive 2011/83/EU Art. 6, 8, 9, 11a and 16 — distance contracts | all of `markets.eu`, `users.consumer`; any of `product.payments`, `product.web-ui`, `product.mobile-app` |
+| `eu-ucpd-unfair-practices` | consumer | high | Unfair Commercial Practices Directive 2005/29/EC Art. 5 to 9 and Annex I | all of `markets.eu`, `users.consumer` |
+| `eu-eprivacy-direct-marketing` | marketing | high | ePrivacy Directive 2002/58/EC Art. 13 — unsolicited communications | all of `markets.eu`, `product.marketing-email` |
+| `eu-pay-transparency-recruitment` | employment | high | Pay Transparency Directive (EU) 2023/970 Art. 5 — before employment | all of `org.employees-in-eu` |
+| `eu-data-act-unfair-terms` | governance | medium | Data Act (Regulation (EU) 2023/2854) Art. 13 — unfair terms on data imposed on another enterprise | all of `markets.eu`, `users.business` |
 
 ## global-baseline
 
@@ -78,26 +174,26 @@ Controls by severity: critical 4, high 21, medium 14, low 1. Themes: `accessibil
 
 | Control | Theme | Severity | Instrument | Applies when |
 |---|---|---|---|---|
-| `gbl-iso27001-a5-1-policy` | governance | medium | ISO/IEC 27001:2022 Annex A 5.1 (Policies for information security) | always |
-| `gbl-iso27001-a5-15-access` | security | high | ISO/IEC 27001:2022 Annex A 5.15 (Access control) | always |
-| `gbl-iso27001-a5-19-suppliers` | governance | medium | ISO/IEC 27001:2022 Annex A 5.19 (Information security in supplier relationships) | always |
-| `gbl-iso27001-a5-23-cloud` | security | medium | ISO/IEC 27001:2022 Annex A 5.23 (Information security for use of cloud services) | any of `deployment.saas`, `deployment.multi-region`, `deployment.eu`, `deployment.us` |
-| `gbl-iso27001-a5-24-incident` | resilience | high | ISO/IEC 27001:2022 Annex A 5.24 and A 5.26 (Incident management planning, preparation and response) | always |
-| `gbl-iso27001-a5-30-continuity` | resilience | high | ISO/IEC 27001:2022 Annex A 5.30 (ICT readiness for business continuity) | always |
-| `gbl-iso27001-a5-34-pii` | privacy | high | ISO/IEC 27001:2022 Annex A 5.34 (Privacy and protection of PII) | all of `data.personal` |
-| `gbl-iso27001-a6-3-training` | governance | low | ISO/IEC 27001:2022 Annex A 6.3 (Information security awareness, education and training) | always |
-| `gbl-iso27001-a8-8-vulns` | security | high | ISO/IEC 27001:2022 Annex A 8.8 (Management of technical vulnerabilities) | always |
-| `gbl-iso27001-a8-10-deletion` | privacy | high | ISO/IEC 27001:2022 Annex A 8.10 (Information deletion) | always |
-| `gbl-iso27001-a8-12-leakage` | security | high | ISO/IEC 27001:2022 Annex A 8.12 (Data leakage prevention) | any of `data.personal`, `data.financial`, `data.health` |
-| `gbl-iso27001-a8-15-logging` | security | high | ISO/IEC 27001:2022 Annex A 8.15 and A 8.16 (Logging and monitoring activities) | always |
-| `gbl-iso27001-a8-24-crypto` | security | high | ISO/IEC 27001:2022 Annex A 8.24 (Use of cryptography) | always |
-| `gbl-iso27001-a8-25-sdlc` | security | medium | ISO/IEC 27001:2022 Annex A 8.25, A 8.26 and A 8.28 (Secure development life cycle, application security requirements, secure coding) | always |
-| `gbl-iso27001-a8-31-envsep` | security | high | ISO/IEC 27001:2022 Annex A 8.31 and A 8.32 (Separation of environments, change management) | always |
-| `gbl-iso27701-role` | privacy | medium | ISO/IEC 27701:2025 (Privacy information management systems — requirements and guidance) | all of `data.personal` |
-| `gbl-iso27701-minimisation` | privacy | medium | ISO/IEC 27701:2025 (Privacy information management systems — requirements and guidance) | all of `data.personal` |
-| `gbl-soc2-cc-governance` | governance | medium | SOC 2 Trust Services Criteria — Common Criteria (control environment, risk assessment, monitoring) | any of `deployment.saas`, `org.processor`, `users.business` |
-| `gbl-soc2-cc6-logical-access` | security | high | SOC 2 Trust Services Criteria — logical and physical access controls | any of `deployment.saas`, `org.processor`, `users.business` |
-| `gbl-soc2-availability` | resilience | medium | SOC 2 Trust Services Criteria — Availability | any of `deployment.saas` |
+| `gbl-iso27001-a5-1-policy` | governance | medium | ISO/IEC 27001:2022 Annex A 5.1 (written security rules that somebody signed) | always |
+| `gbl-iso27001-a5-15-access` | security | high | ISO/IEC 27001:2022 Annex A 5.15 (who may get in, and to what) | always |
+| `gbl-iso27001-a5-19-suppliers` | governance | medium | ISO/IEC 27001:2022 Annex A 5.19 (what suppliers can put at risk) | always |
+| `gbl-iso27001-a5-23-cloud` | security | medium | ISO/IEC 27001:2022 Annex A 5.23 (cloud services, from the first day to the last) | any of `deployment.saas`, `deployment.multi-region`, `deployment.eu`, `deployment.us` |
+| `gbl-iso27001-a5-24-incident` | resilience | high | ISO/IEC 27001:2022 Annex A 5.24 and A 5.26 (ready for an incident, and acting on one) | always |
+| `gbl-iso27001-a5-30-continuity` | resilience | high | ISO/IEC 27001:2022 Annex A 5.30 (systems that come back in time) | always |
+| `gbl-iso27001-a5-34-pii` | privacy | high | ISO/IEC 27001:2022 Annex A 5.34 (personal data is known and looked after) | all of `data.personal` |
+| `gbl-iso27001-a6-3-training` | governance | low | ISO/IEC 27001:2022 Annex A 6.3 (people learn what they need for security) | always |
+| `gbl-iso27001-a8-8-vulns` | security | high | ISO/IEC 27001:2022 Annex A 8.8 (known weaknesses are found and closed) | always |
+| `gbl-iso27001-a8-10-deletion` | privacy | high | ISO/IEC 27001:2022 Annex A 8.10 (data that has served its purpose goes away) | always |
+| `gbl-iso27001-a8-12-leakage` | security | high | ISO/IEC 27001:2022 Annex A 8.12 (secrets and personal data do not slip out) | any of `data.personal`, `data.financial`, `data.health` |
+| `gbl-iso27001-a8-15-logging` | security | high | ISO/IEC 27001:2022 Annex A 8.15 and A 8.16 (a trace of what happened, and somebody watching) | always |
+| `gbl-iso27001-a8-24-crypto` | security | high | ISO/IEC 27001:2022 Annex A 8.24 (sound encryption, and keys kept safe) | always |
+| `gbl-iso27001-a8-25-sdlc` | security | medium | ISO/IEC 27001:2022 Annex A 8.25, A 8.26 and A 8.28 (security is part of making the software) | always |
+| `gbl-iso27001-a8-31-envsep` | security | high | ISO/IEC 27001:2022 Annex A 8.31 and A 8.32 (trial systems apart from live ones, and changes that are reviewed) | always |
+| `gbl-iso27701-role` | privacy | medium | ISO/IEC 27701:2025 (management of privacy, for those who decide on personal data and those who process it for others) | all of `data.personal` |
+| `gbl-iso27701-minimisation` | privacy | medium | ISO/IEC 27701:2025 (management of privacy, for those who decide on personal data and those who process it for others) | all of `data.personal` |
+| `gbl-soc2-cc-governance` | governance | medium | SOC 2 Trust Services Criteria — Common Criteria (who answers for security, what could go wrong, and whether the controls still work) | any of `deployment.saas`, `org.processor`, `users.business` |
+| `gbl-soc2-cc6-logical-access` | security | high | SOC 2 Trust Services Criteria — Common Criteria CC6 (who can get in, and for how long) | any of `deployment.saas`, `org.processor`, `users.business` |
+| `gbl-soc2-availability` | resilience | medium | SOC 2 Trust Services Criteria — Availability (the service is there when it was promised) | any of `deployment.saas` |
 | `gbl-nistcsf-govern` | governance | medium | NIST Cybersecurity Framework 2.0 — GOVERN function | always |
 | `gbl-nistcsf-detect-respond-recover` | resilience | high | NIST Cybersecurity Framework 2.0 — DETECT, RESPOND and RECOVER functions | always |
 | `gbl-nistairmf-govern` | ai | high | NIST AI Risk Management Framework 1.0 — GOVERN function | any of `product.ai-system`, `product.genai-feature` |
@@ -150,9 +246,9 @@ Controls by severity: critical 1, high 10, medium 5, low 0. Themes: `accessibili
 
 **United States and Canada** — `plugins/emberdoor-legal/packs/north-america.json`
 
-Scope: United States federal and state instruments that reach a software product: the CCPA as amended by the CPRA together with the other state comprehensive privacy laws, sectoral regimes (HIPAA, GLBA, COPPA), SOX where the issuer is US-listed, biometric statutes, breach notification, ADA and Section 508 accessibility, FTC Act Section 5 as applied to AI and data claims, and emerging state AI and automated-decision rules.
+Scope: United States federal and state instruments that reach a software product: the CCPA as amended by the CPRA together with the other state comprehensive privacy laws, sectoral regimes (HIPAA, the FTC rule on breaches of personal health records, GLBA, COPPA), SOX where the issuer is US-listed, biometric statutes, breach notification, ADA and Section 508 accessibility, FTC Act Section 5 as applied to AI and data claims, and emerging state AI and automated-decision rules.
 
-Controls by severity: critical 9, high 15, medium 2, low 0. Themes: `accessibility`, `ai`, `consumer`, `governance`, `privacy`, `records`, `resilience`, `security`.
+Controls by severity: critical 10, high 16, medium 2, low 0. Themes: `accessibility`, `ai`, `consumer`, `governance`, `privacy`, `records`, `resilience`, `security`.
 
 | Control | Theme | Severity | Instrument | Applies when |
 |---|---|---|---|---|
@@ -164,9 +260,10 @@ Controls by severity: critical 9, high 15, medium 2, low 0. Themes: `accessibili
 | `na-state-health-data` | privacy | high | State consumer health data laws (for example the Washington My Health My Data Act, RCW 19.373) | all of `markets.us`; any of `data.health`, `data.location` |
 | `na-biometric-statutes` | privacy | critical | State biometric privacy statutes (Tex. Bus. & Com. Code § 503.001; Washington RCW 19.375; Illinois Biometric Information Privacy Act, read only through court opinions) | all of `markets.us`; any of `data.biometric`, `product.biometric-identification` |
 | `na-coppa-children` | privacy | critical | Children's Online Privacy Protection Act and its implementing rule | all of `markets.us`; any of `data.children`, `users.minors` |
-| `na-hipaa-security-rule` | security | critical | HIPAA Security Rule (45 CFR Part 164, Subpart C) — administrative, physical and technical safeguards | all of `markets.us`; any of `data.health`, `sector.health` |
-| `na-hipaa-privacy-baa` | governance | critical | HIPAA Privacy Rule (45 CFR Part 164, Subpart E) and business associate agreements | all of `markets.us`; any of `data.health`, `sector.health` |
-| `na-hipaa-breach-notification` | resilience | critical | HIPAA Breach Notification Rule (45 CFR 164.400 to 164.414) | all of `markets.us`; any of `data.health`, `sector.health` |
+| `na-hipaa-security-rule` | security | critical | HIPAA Security Rule (45 CFR Part 164, Subpart C) — administrative, physical and technical safeguards | all of `markets.us`, `org.us-hipaa-regulated`; any of `data.health`, `sector.health` |
+| `na-hipaa-privacy-baa` | governance | critical | HIPAA Privacy Rule (45 CFR Part 164, Subpart E) and business associate agreements | all of `markets.us`, `org.us-hipaa-regulated`; any of `data.health`, `sector.health` |
+| `na-hipaa-breach-notification` | resilience | critical | HIPAA Breach Notification Rule (45 CFR 164.400 to 164.414) | all of `markets.us`, `org.us-hipaa-regulated`; any of `data.health`, `sector.health` |
+| `na-ftc-health-breach-notification` | resilience | critical | FTC Health Breach Notification Rule (16 CFR Part 318) | all of `markets.us`, `data.health`, `org.us-health-records-vendor` |
 | `na-glba-safeguards` | security | critical | Gramm-Leach-Bliley Act — FTC Safeguards Rule (16 CFR 314.1, 314.4 and 314.6) | all of `markets.us`; any of `sector.finance`, `data.financial`, `product.payments` |
 | `na-sox-itgc` | governance | high | Sarbanes-Oxley Act Sections 302 and 404 — internal control over financial reporting and IT general controls | all of `org.us-public-company` |
 | `na-sox-records-retention` | records | high | 18 U.S.C. 1519 and 1520, 15 U.S.C. 7213 and 17 CFR 210.2-06 — destruction of records and retention of audit records (Sarbanes-Oxley Act) | all of `org.us-public-company` |
@@ -182,6 +279,7 @@ Controls by severity: critical 9, high 15, medium 2, low 0. Themes: `accessibili
 | `ca-pipeda-breach` | resilience | high | Canada — PIPEDA breach of security safeguards: reporting, notification and record-keeping | all of `data.personal`, `markets.canada` |
 | `ca-quebec-law25` | privacy | high | Quebec — Act to modernize legislative provisions as regards the protection of personal information (Law 25, S.Q. 2021, c. 25) | all of `data.personal`, `markets.canada` |
 | `ca-accessibility` | accessibility | medium | Canada — Accessible Canada Act and Regulations (SOR/2021-241, SOR/2025-255), and provincial legislation (for example Ontario Regulation 191/11, section 14) | all of `markets.canada`; any of `product.web-ui`, `product.mobile-app` |
+| `na-sec-8k-cyber-incident` | resilience | high | SEC Form 8-K Item 1.05 — material cybersecurity incidents (Release No. 33-11216, 88 FR 51896) | all of `org.us-public-company` |
 
 ## uk-apac-latam
 
@@ -219,4 +317,387 @@ Controls by severity: critical 2, high 21, medium 3, low 0. Themes: `accessibili
 | `cn-pipl-impact-assessment` | privacy | high | China — PIPL Art. 55 and 56 (personal information protection impact assessment) | all of `data.personal`, `markets.china` |
 | `cn-data-security-classification` | security | high | China — Data Security Law Art. 21, 27, 30 and 31, Network Data Security Management Regulation, and Cybersecurity Law as amended from 1 January 2026 | all of `markets.china` |
 | `apac-latam-unlisted-jurisdictions` | governance | high | Jurisdictions not covered by any loaded pack | any of `markets.other` |
+
+## std-ai
+
+**AI management: ISO/IEC 42001:2023, 23894:2023, 22989:2022 and 42005:2025** — `plugins/emberdoor-standards/packs/std-ai.json`
+
+Scope: For an organisation that has adopted one of the four standards on artificial intelligence.
+
+Controls by severity: critical 0, high 4, medium 1, low 1. Themes: `ai`.
+
+| Control | Theme | Severity | Instrument | Applies when |
+|---|---|---|---|---|
+| `std-iso42001-2023-inventory` | ai | high | ISO/IEC 42001:2023 (AI systems in the scope of the management system) | all of `adopts.iso42001`, `product.ai-system` |
+| `std-iso42001-2023-evals` | ai | high | ISO/IEC 42001:2023 (evaluation of performance) | all of `adopts.iso42001`, `product.ai-system` |
+| `std-iso42001-2023-policy` | ai | high | ISO/IEC 42001:2023 (policy and roles) | all of `adopts.iso42001` |
+| `std-iso23894-2023-risk` | ai | medium | ISO/IEC 23894:2023 (guidance on risk management) | all of `adopts.iso23894` |
+| `std-iso22989-2022-terms` | ai | low | ISO/IEC 22989:2022 (concepts and terminology) | all of `adopts.iso22989` |
+| `std-iso42005-2025-impact` | ai | high | ISO/IEC 42005:2025 (AI system impact assessment) | all of `adopts.iso42005` |
+
+## std-iso12207
+
+**ISO/IEC/IEEE 12207:2026 — software life cycle processes** — `plugins/emberdoor-standards/packs/std-iso12207.json`
+
+Scope: For an organisation that has adopted the edition of 2026.
+
+Controls by severity: critical 0, high 1, medium 2, low 0. Themes: `quality`.
+
+| Control | Theme | Severity | Instrument | Applies when |
+|---|---|---|---|---|
+| `std-iso12207-2026-tailoring` | quality | medium | ISO/IEC/IEEE 12207:2026 (processes chosen) | all of `adopts.iso12207` |
+| `std-iso12207-2026-configuration` | quality | high | ISO/IEC/IEEE 12207:2026 (configuration management) | all of `adopts.iso12207` |
+| `std-iso12207-2026-maintenance` | quality | medium | ISO/IEC/IEEE 12207:2026 (maintenance and disposal) | all of `adopts.iso12207` |
+
+## std-iso14001
+
+**ISO 14001:2026 — environmental management systems** — `plugins/emberdoor-standards/packs/std-iso14001.json`
+
+Scope: For an organisation that has adopted ISO 14001:2026 and runs a place of work.
+
+Controls by severity: critical 0, high 1, medium 2, low 0. Themes: `environment`.
+
+| Control | Theme | Severity | Instrument | Applies when |
+|---|---|---|---|---|
+| `std-iso14001-2026-aspects` | environment | medium | ISO 14001:2026 (environmental aspects) | all of `adopts.iso14001`, `site.operates-premises` |
+| `std-iso14001-2026-objectives` | environment | medium | ISO 14001:2026 (objectives and measures) | all of `adopts.iso14001`, `site.operates-premises` |
+| `std-iso14001-2026-emergency` | environment | high | ISO 14001:2026 (emergencies) | all of `adopts.iso14001`, `site.operates-premises` |
+
+## std-iso15288
+
+**ISO/IEC/IEEE 15288:2023 — system life cycle processes** — `plugins/emberdoor-standards/packs/std-iso15288.json`
+
+Scope: For an organisation that has adopted the edition of 2023, where the product is a system and not only software.
+
+Controls by severity: critical 0, high 1, medium 1, low 0. Themes: `quality`.
+
+| Control | Theme | Severity | Instrument | Applies when |
+|---|---|---|---|---|
+| `std-iso15288-2023-needs` | quality | high | ISO/IEC/IEEE 15288:2023 (needs and requirements) | all of `adopts.iso15288` |
+| `std-iso15288-2023-decisions` | quality | medium | ISO/IEC/IEEE 15288:2023 (architecture and decisions) | all of `adopts.iso15288` |
+
+## std-iso20000-1
+
+**ISO/IEC 20000-1:2018 — service management system requirements** — `plugins/emberdoor-standards/packs/std-iso20000-1.json`
+
+Scope: For a provider of services that has adopted ISO/IEC 20000-1:2018 with Amendment 1:2024.
+
+Controls by severity: critical 0, high 2, medium 1, low 0. Themes: `service`.
+
+| Control | Theme | Severity | Instrument | Applies when |
+|---|---|---|---|---|
+| `std-iso20000-1-2018-catalogue` | service | high | ISO/IEC 20000-1:2018 (services and levels) | all of `adopts.iso20000-1` |
+| `std-iso20000-1-2018-incidents` | service | medium | ISO/IEC 20000-1:2018 (incidents, problems and requests) | all of `adopts.iso20000-1` |
+| `std-iso20000-1-2018-change` | service | high | ISO/IEC 20000-1:2018 (change and release) | all of `adopts.iso20000-1` |
+
+## std-iso22301
+
+**ISO 22301:2019 — business continuity management systems** — `plugins/emberdoor-standards/packs/std-iso22301.json`
+
+Scope: For an organisation that has adopted ISO 22301:2019 with Amendment 1:2024.
+
+Controls by severity: critical 0, high 3, medium 0, low 0. Themes: `continuity`.
+
+| Control | Theme | Severity | Instrument | Applies when |
+|---|---|---|---|---|
+| `std-iso22301-2019-impact` | continuity | high | ISO 22301:2019 (business impact analysis) | all of `adopts.iso22301` |
+| `std-iso22301-2019-plans` | continuity | high | ISO 22301:2019 (continuity plans) | all of `adopts.iso22301` |
+| `std-iso22301-2019-exercise` | continuity | high | ISO 22301:2019 (exercises and tests) | all of `adopts.iso22301` |
+
+## std-iso25010
+
+**ISO/IEC 25010:2023 — product quality model** — `plugins/emberdoor-standards/packs/std-iso25010.json`
+
+Scope: Guidance: a model of product quality with nine characteristics (the number is on the page of ISO; the names are in the standard).
+
+Controls by severity: critical 0, high 1, medium 1, low 0. Themes: `quality`.
+
+| Control | Theme | Severity | Instrument | Applies when |
+|---|---|---|---|---|
+| `std-iso25010-2023-nfr-target` | quality | high | ISO/IEC 25010:2023 (quality requirements that can be measured) | all of `adopts.iso25010` |
+| `std-iso25010-2023-coverage` | quality | medium | ISO/IEC 25010:2023 (nine characteristics) | all of `adopts.iso25010` |
+
+## std-iso25012
+
+**ISO/IEC 25012:2008 — data quality model** — `plugins/emberdoor-standards/packs/std-iso25012.json`
+
+Scope: Guidance: a model of data quality.
+
+Controls by severity: critical 0, high 0, medium 1, low 0. Themes: `quality`.
+
+| Control | Theme | Severity | Instrument | Applies when |
+|---|---|---|---|---|
+| `std-iso25012-2008-data-rules` | quality | medium | ISO/IEC 25012:2008 (quality of the data) | all of `adopts.iso25012` |
+
+## std-iso27001
+
+**ISO/IEC 27001:2022 with Amendment 1:2024** — `plugins/emberdoor-standards/packs/std-iso27001.json`
+
+Scope: For an organisation that has adopted ISO/IEC 27001:2022, with Amendment 1:2024 on climate action.
+
+Controls by severity: critical 0, high 8, medium 5, low 0. Themes: `continuity`, `governance`, `security`.
+
+| Control | Theme | Severity | Instrument | Applies when |
+|---|---|---|---|---|
+| `std-iso27001-2022-c4-scope` | governance | high | ISO/IEC 27001:2022 clause 4 (what the system covers), with Amendment 1:2024 | all of `adopts.iso27001` |
+| `std-iso27001-2022-c5-leadership` | governance | high | ISO/IEC 27001:2022 clause 5 (who answers for security, and the policy) | all of `adopts.iso27001` |
+| `std-iso27001-2022-c6-risk` | governance | high | ISO/IEC 27001:2022 clause 6 (how risks are found and weighed) | all of `adopts.iso27001` |
+| `std-iso27001-2022-c6-applicability` | governance | high | ISO/IEC 27001:2022 clause 6 (what is done about the risks, control by control) | all of `adopts.iso27001` |
+| `std-iso27001-2022-c7-support` | governance | medium | ISO/IEC 27001:2022 clause 7 (people who know their part, and papers kept in order) | all of `adopts.iso27001` |
+| `std-iso27001-2022-c8-operation` | governance | medium | ISO/IEC 27001:2022 clause 8 (risks looked at again, on a rhythm) | all of `adopts.iso27001` |
+| `std-iso27001-2022-c9-evaluation` | governance | high | ISO/IEC 27001:2022 clause 9 (own checks, and what the managers decide from them) | all of `adopts.iso27001` |
+| `std-iso27001-2022-c10-improvement` | governance | medium | ISO/IEC 27001:2022 clause 10 (what went wrong is put right) | all of `adopts.iso27001` |
+| `std-iso27001-2022-a8-4-source` | security | high | ISO/IEC 27001:2022 Annex A 8.4 (who can read and change the code) | all of `adopts.iso27001` |
+| `std-iso27001-2022-a8-9-config` | security | medium | ISO/IEC 27001:2022 Annex A 8.9 (settings are chosen, written down and compared) | all of `adopts.iso27001` |
+| `std-iso27001-2022-a8-13-backup` | continuity | high | ISO/IEC 27001:2022 Annex A 8.13 (copies are made, and restored as a trial) | all of `adopts.iso27001` |
+| `std-iso27001-2022-a8-29-testing` | security | high | ISO/IEC 27001:2022 Annex A 8.29 (tests for weaknesses before a release) | all of `adopts.iso27001` |
+| `std-iso27001-2022-a8-30-outsourced` | security | medium | ISO/IEC 27001:2022 Annex A 8.30 (code written by others for you) | all of `adopts.iso27001` |
+
+## std-iso27002
+
+**ISO/IEC 27002:2022 — information security controls** — `plugins/emberdoor-standards/packs/std-iso27002.json`
+
+Scope: Guidance on how to carry out the controls of ISO/IEC 27001:2022.
+
+Controls by severity: critical 0, high 0, medium 1, low 0. Themes: `security`.
+
+| Control | Theme | Severity | Instrument | Applies when |
+|---|---|---|---|---|
+| `std-iso27002-2022-guidance` | security | medium | ISO/IEC 27002:2022 (guidance on the controls) | all of `adopts.iso27002` |
+
+## std-iso27005
+
+**ISO/IEC 27005:2022 — guidance on managing information security risks** — `plugins/emberdoor-standards/packs/std-iso27005.json`
+
+Scope: Guidance on information security risk.
+
+Controls by severity: critical 0, high 0, medium 2, low 0. Themes: `security`.
+
+| Control | Theme | Severity | Instrument | Applies when |
+|---|---|---|---|---|
+| `std-iso27005-2022-method` | security | medium | ISO/IEC 27005:2022 (risk assessment) | all of `adopts.iso27005` |
+| `std-iso27005-2022-treatment` | security | medium | ISO/IEC 27005:2022 (risk treatment) | all of `adopts.iso27005` |
+
+## std-iso27017
+
+**ISO/IEC 27017:2026 — information security controls for cloud services** — `plugins/emberdoor-standards/packs/std-iso27017.json`
+
+Scope: Guidance for customers and providers of cloud services.
+
+Controls by severity: critical 0, high 0, medium 1, low 0. Themes: `security`.
+
+| Control | Theme | Severity | Instrument | Applies when |
+|---|---|---|---|---|
+| `std-iso27017-2026-shared-duties` | security | medium | ISO/IEC 27017:2026 (roles of customer and provider) | all of `adopts.iso27017` |
+
+## std-iso27018
+
+**ISO/IEC 27018:2025 — protection of personal data in public clouds acting as processors** — `plugins/emberdoor-standards/packs/std-iso27018.json`
+
+Scope: Guidance for a public cloud provider that processes personal data for its customers.
+
+Controls by severity: critical 0, high 0, medium 1, low 0. Themes: `privacy`.
+
+| Control | Theme | Severity | Instrument | Applies when |
+|---|---|---|---|---|
+| `std-iso27018-2025-processor` | privacy | medium | ISO/IEC 27018:2025 (processing for the customer) | all of `adopts.iso27018` |
+
+## std-iso27035
+
+**ISO/IEC 27035:2023 — information security incident management** — `plugins/emberdoor-standards/packs/std-iso27035.json`
+
+Scope: Guidance on incidents: part 1 (2023) on principles and process, part 2 (2023) on planning, part 3 (2020) on operations.
+
+Controls by severity: critical 0, high 1, medium 1, low 0. Themes: `security`.
+
+| Control | Theme | Severity | Instrument | Applies when |
+|---|---|---|---|---|
+| `std-iso27035-2023-plan` | security | high | ISO/IEC 27035:2023 part 2 (plan and prepare) | all of `adopts.iso27035` |
+| `std-iso27035-2023-lessons` | security | medium | ISO/IEC 27035:2023 part 1 (process, lessons learnt) | all of `adopts.iso27035` |
+
+## std-iso27701
+
+**ISO/IEC 27701:2025 — privacy information management systems** — `plugins/emberdoor-standards/packs/std-iso27701.json`
+
+Scope: For an organisation that has adopted ISO/IEC 27701:2025.
+
+Controls by severity: critical 0, high 1, medium 0, low 0. Themes: `privacy`.
+
+| Control | Theme | Severity | Instrument | Applies when |
+|---|---|---|---|---|
+| `std-iso27701-2025-system` | privacy | high | ISO/IEC 27701:2025 (management system for privacy) | all of `adopts.iso27701` |
+
+## std-iso29119
+
+**ISO/IEC/IEEE 29119:2021 — software testing** — `plugins/emberdoor-standards/packs/std-iso29119.json`
+
+Scope: For a team that has adopted the software testing series: part 1 (2022) on concepts, parts 2, 3 and 4 (2021) on processes, documentation and techniques.
+
+Controls by severity: critical 0, high 1, medium 1, low 1. Themes: `quality`.
+
+| Control | Theme | Severity | Instrument | Applies when |
+|---|---|---|---|---|
+| `std-iso29119-2021-strategy` | quality | high | ISO/IEC/IEEE 29119:2021 part 2 (test processes) | all of `adopts.iso29119` |
+| `std-iso29119-2021-records` | quality | medium | ISO/IEC/IEEE 29119:2021 part 3 (test documentation) | all of `adopts.iso29119` |
+| `std-iso29119-2021-techniques` | quality | low | ISO/IEC/IEEE 29119:2021 part 4 (test techniques) | all of `adopts.iso29119` |
+
+## std-iso31000
+
+**ISO 31000:2018 — risk management guidelines** — `plugins/emberdoor-standards/packs/std-iso31000.json`
+
+Scope: Guidance on risk of any kind.
+
+Controls by severity: critical 0, high 1, medium 1, low 0. Themes: `governance`.
+
+| Control | Theme | Severity | Instrument | Applies when |
+|---|---|---|---|---|
+| `std-iso31000-2018-register` | governance | high | ISO 31000:2018 (recording risks) | all of `adopts.iso31000` |
+| `std-iso31000-2018-criteria` | governance | medium | ISO 31000:2018 (criteria and treatment) | all of `adopts.iso31000` |
+
+## std-iso37001
+
+**ISO 37001:2025 — anti-bribery management systems** — `plugins/emberdoor-standards/packs/std-iso37001.json`
+
+Scope: For an organisation that has adopted ISO 37001:2025.
+
+Controls by severity: critical 0, high 3, medium 0, low 0. Themes: `integrity`.
+
+| Control | Theme | Severity | Instrument | Applies when |
+|---|---|---|---|---|
+| `std-iso37001-2025-risk` | integrity | high | ISO 37001:2025 (bribery risk) | all of `adopts.iso37001` |
+| `std-iso37001-2025-due-diligence` | integrity | high | ISO 37001:2025 (checks on partners, gifts) | all of `adopts.iso37001` |
+| `std-iso37001-2025-reporting` | integrity | high | ISO 37001:2025 (raising a concern) | all of `adopts.iso37001` |
+
+## std-iso37301
+
+**ISO 37301:2021 — compliance management systems** — `plugins/emberdoor-standards/packs/std-iso37301.json`
+
+Scope: For an organisation that has adopted ISO 37301:2021 with Amendment 1:2024.
+
+Controls by severity: critical 0, high 2, medium 1, low 0. Themes: `integrity`.
+
+| Control | Theme | Severity | Instrument | Applies when |
+|---|---|---|---|---|
+| `std-iso37301-2021-obligations` | integrity | high | ISO 37301:2021 (compliance obligations) | all of `adopts.iso37301` |
+| `std-iso37301-2021-culture` | integrity | medium | ISO 37301:2021 (leadership and culture) | all of `adopts.iso37301` |
+| `std-iso37301-2021-concerns` | integrity | high | ISO 37301:2021 (raising concerns and investigating) | all of `adopts.iso37301` |
+
+## std-iso45001
+
+**ISO 45001:2018 — occupational health and safety management systems** — `plugins/emberdoor-standards/packs/std-iso45001.json`
+
+Scope: For an organisation that has adopted ISO 45001:2018 with Amendment 1:2024 and has people who work for it.
+
+Controls by severity: critical 0, high 2, medium 1, low 0. Themes: `health-safety`.
+
+| Control | Theme | Severity | Instrument | Applies when |
+|---|---|---|---|---|
+| `std-iso45001-2018-hazards` | health-safety | high | ISO 45001:2018 (hazards and risks) | all of `adopts.iso45001`, `site.has-employees` |
+| `std-iso45001-2018-participation` | health-safety | medium | ISO 45001:2018 (consultation of workers) | all of `adopts.iso45001`, `site.has-employees` |
+| `std-iso45001-2018-incidents` | health-safety | high | ISO 45001:2018 (accidents and near misses) | all of `adopts.iso45001`, `site.has-employees` |
+
+## std-iso50001
+
+**ISO 50001:2018 — energy management systems** — `plugins/emberdoor-standards/packs/std-iso50001.json`
+
+Scope: For an organisation that has adopted ISO 50001:2018 with Amendment 1:2024 and runs a place of work.
+
+Controls by severity: critical 0, high 0, medium 2, low 0. Themes: `environment`.
+
+| Control | Theme | Severity | Instrument | Applies when |
+|---|---|---|---|---|
+| `std-iso50001-2018-review` | environment | medium | ISO 50001:2018 (energy review and baseline) | all of `adopts.iso50001`, `site.operates-premises` |
+| `std-iso50001-2018-performance` | environment | medium | ISO 50001:2018 (indicators and improvement) | all of `adopts.iso50001`, `site.operates-premises` |
+
+## std-iso9001
+
+**ISO 9001:2026 — quality management systems** — `plugins/emberdoor-standards/packs/std-iso9001.json`
+
+Scope: For an organisation that has adopted ISO 9001:2026, the edition published on 16 September 2026.
+
+Controls by severity: critical 0, high 3, medium 2, low 0. Themes: `quality`.
+
+| Control | Theme | Severity | Instrument | Applies when |
+|---|---|---|---|---|
+| `std-iso9001-2026-processes` | quality | high | ISO 9001:2026 (processes of the system) | all of `adopts.iso9001` |
+| `std-iso9001-2026-requirements` | quality | high | ISO 9001:2026 (requirements for the product) | all of `adopts.iso9001` |
+| `std-iso9001-2026-release` | quality | high | ISO 9001:2026 (release of the product) | all of `adopts.iso9001` |
+| `std-iso9001-2026-nonconformity` | quality | medium | ISO 9001:2026 (nonconforming output and correction) | all of `adopts.iso9001` |
+| `std-iso9001-2026-review` | quality | medium | ISO 9001:2026 (internal audit and management review) | all of `adopts.iso9001` |
+
+## std-nistcsf
+
+**NIST Cybersecurity Framework 2.0 — IDENTIFY and PROTECT** — `plugins/emberdoor-standards/packs/std-nistcsf.json`
+
+Scope: For an organisation that describes its security with a CSF 2.0 profile.
+
+Controls by severity: critical 0, high 4, medium 3, low 1. Themes: `security`.
+
+| Control | Theme | Severity | Instrument | Applies when |
+|---|---|---|---|---|
+| `std-nistcsf-2-0-id-am` | security | high | NIST Cybersecurity Framework 2.0 ID.AM (Asset Management) | all of `adopts.nist-csf` |
+| `std-nistcsf-2-0-id-ra` | security | high | NIST Cybersecurity Framework 2.0 ID.RA (Risk Assessment) | all of `adopts.nist-csf` |
+| `std-nistcsf-2-0-id-im` | security | medium | NIST Cybersecurity Framework 2.0 ID.IM (Improvement) | all of `adopts.nist-csf` |
+| `std-nistcsf-2-0-pr-aa` | security | high | NIST Cybersecurity Framework 2.0 PR.AA (Identity Management, Authentication, and Access Control) | all of `adopts.nist-csf` |
+| `std-nistcsf-2-0-pr-at` | security | low | NIST Cybersecurity Framework 2.0 PR.AT (Awareness and Training) | all of `adopts.nist-csf` |
+| `std-nistcsf-2-0-pr-ds` | security | high | NIST Cybersecurity Framework 2.0 PR.DS (Data Security) | all of `adopts.nist-csf` |
+| `std-nistcsf-2-0-pr-ps` | security | medium | NIST Cybersecurity Framework 2.0 PR.PS (Platform Security) | all of `adopts.nist-csf` |
+| `std-nistcsf-2-0-pr-ir` | security | medium | NIST Cybersecurity Framework 2.0 PR.IR (Technology Infrastructure Resilience) | all of `adopts.nist-csf` |
+
+## std-pcidss
+
+**PCI DSS v4.0.1** — `plugins/emberdoor-standards/packs/std-pcidss.json`
+
+Scope: For an entity that stores, processes or transmits payment card data, or can affect its security.
+
+Controls by severity: critical 1, high 3, medium 0, low 0. Themes: `security`.
+
+| Control | Theme | Severity | Instrument | Applies when |
+|---|---|---|---|---|
+| `std-pcidss-4-0-1-pan-in-files` | security | critical | PCI DSS v4.0.1 (protection of stored account data) | all of `adopts.pci-dss` |
+| `std-pcidss-4-0-1-6-4-3-scripts` | security | high | PCI DSS v4.0.1 requirement 6.4.3 (scripts of the payment page) | all of `adopts.pci-dss` |
+| `std-pcidss-4-0-1-11-6-1-tampering` | security | high | PCI DSS v4.0.1 requirement 11.6.1 (changes to the payment page) | all of `adopts.pci-dss` |
+| `std-pcidss-4-0-1-scope` | security | high | PCI DSS v4.0.1 (scope of the assessment) | all of `adopts.pci-dss` |
+
+## std-secdev
+
+**Secure development: NIST SSDF 1.1, OWASP ASVS 5.0.0, OWASP SAMM 2.2.0 and CIS Controls v8.1** — `plugins/emberdoor-standards/packs/std-secdev.json`
+
+Scope: For a team that has adopted one of the four.
+
+Controls by severity: critical 0, high 5, medium 8, low 1. Themes: `quality`, `security`.
+
+| Control | Theme | Severity | Instrument | Applies when |
+|---|---|---|---|---|
+| `std-ssdf-1-1-rv-1-3-disclosure` | security | high | NIST SP 800-218 (SSDF) version 1.1, task RV.1.3 (a policy for vulnerability disclosure) | all of `adopts.ssdf` |
+| `std-ssdf-1-1-ps-3-2-provenance` | security | high | NIST SP 800-218 (SSDF) version 1.1, task PS.3.2 (provenance data for the components of each release) | all of `adopts.ssdf` |
+| `std-ssdf-1-1-po-3-2-toolchain` | security | high | NIST SP 800-218 (SSDF) version 1.1, task PO.3.2 (secure use of tools and toolchains) | all of `adopts.ssdf` |
+| `std-ssdf-1-1-pw-4-1-components` | security | medium | NIST SP 800-218 (SSDF) version 1.1, task PW.4.1 (well-secured third-party components) | all of `adopts.ssdf` |
+| `std-ssdf-1-1-pw-4-4-updates` | security | medium | NIST SP 800-218 (SSDF) version 1.1, task PW.4.4 (components meet the requirements for their whole life) | all of `adopts.ssdf` |
+| `std-ssdf-1-1-pw-8-2-tests` | quality | medium | NIST SP 800-218 (SSDF) version 1.1, task PW.8.2 (scope, design and perform the testing) | all of `adopts.ssdf` |
+| `std-ssdf-1-1-ps-1-1-code-access` | security | high | NIST SP 800-218 (SSDF) version 1.1, task PS.1.1 (protect all forms of code by least privilege) | all of `adopts.ssdf` |
+| `std-asvs-5-0-0-13-3-1-secrets` | security | high | OWASP ASVS 5.0.0, requirement 13.3.1 (secrets are not in the source code) | all of `adopts.asvs` |
+| `std-asvs-5-0-0-2-1-1-formats` | quality | low | OWASP ASVS 5.0.0, requirement 2.1.1 (the expected structure of data is written down) | all of `adopts.asvs` |
+| `std-asvs-5-0-0-15-1-2-inventory` | security | medium | OWASP ASVS 5.0.0, requirement 15.1.2 (an inventory of the third-party libraries) | all of `adopts.asvs` |
+| `std-samm-2-2-0-secure-build` | security | medium | OWASP SAMM 2.2.0, business function Implementation, practice Secure Build | all of `adopts.samm` |
+| `std-samm-2-2-0-requirements-testing` | quality | medium | OWASP SAMM 2.2.0, business function Verification, practice Requirements-driven Testing | all of `adopts.samm`, `product.web-ui` |
+| `std-cis-8-1-control-7` | security | medium | CIS Controls v8.1, Control 7 (weaknesses are looked for all the time) | all of `adopts.cis-controls` |
+| `std-cis-8-1-control-16` | security | medium | CIS Controls v8.1, Control 16 (own software is built to resist attacks) | all of `adopts.cis-controls` |
+
+## std-soc2
+
+**SOC 2 — 2017 Trust Services Criteria with revised points of focus 2022** — `plugins/emberdoor-standards/packs/std-soc2.json`
+
+Scope: For an organisation that faces a SOC 2 examination.
+
+Controls by severity: critical 0, high 2, medium 4, low 0. Themes: `privacy`, `security`.
+
+| Control | Theme | Severity | Instrument | Applies when |
+|---|---|---|---|---|
+| `std-soc2-2017-cc7-operations` | security | high | SOC 2, 2017 Trust Services Criteria with revised points of focus 2022, common criteria CC7 (running systems are watched, and incidents handled) | all of `adopts.soc2` |
+| `std-soc2-2017-cc8-change` | security | high | SOC 2, 2017 Trust Services Criteria with revised points of focus 2022, common criteria CC8 (changes are asked for, tested and approved) | all of `adopts.soc2` |
+| `std-soc2-2017-cc9-mitigation` | security | medium | SOC 2, 2017 Trust Services Criteria with revised points of focus 2022, common criteria CC9 (suppliers and interruptions) | all of `adopts.soc2` |
+| `std-soc2-2017-pi-processing` | security | medium | SOC 2, 2017 Trust Services Criteria with revised points of focus 2022, category Processing Integrity | all of `adopts.soc2` |
+| `std-soc2-2017-c-confidentiality` | security | medium | SOC 2, 2017 Trust Services Criteria with revised points of focus 2022, category Confidentiality | all of `adopts.soc2` |
+| `std-soc2-2017-p-privacy` | privacy | medium | SOC 2, 2017 Trust Services Criteria with revised points of focus 2022, category Privacy | all of `adopts.soc2` |
 

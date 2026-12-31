@@ -1,0 +1,9 @@
+{
+  "register": "period-costs",
+  "rows": [
+    {"id": "rent-01", "direction": "received", "party": "Example Properties", "net": "800.00", "serviceFrom": "2026-01-01", "serviceTo": "2026-01-31", "entries": ["1"], "document": "documents/rent.txt"},
+    {"id": "hosting-01", "direction": "received", "party": "Example Hosting", "net": "120.50", "serviceFrom": "2026-01-01", "serviceTo": "2026-01-31", "entries": ["2", "6"], "document": "documents/hosting.txt"},
+    {"id": "licence-q1", "direction": "received", "party": "Example Software", "net": "300.00", "serviceFrom": "2026-01-01", "serviceTo": "2026-03-31", "entries": ["4", "5", "7"], "document": "documents/licence.txt"},
+    {"id": "sale-1", "direction": "issued", "party": "Example Customer", "net": "2000.00", "serviceFrom": "2026-01-12", "serviceTo": "2026-01-30", "entries": ["3"], "document": "documents/invoice-1.txt"}
+  ]
+}

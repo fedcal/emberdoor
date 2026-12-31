@@ -23,10 +23,10 @@ import vm from 'node:vm';
 
 import { confineTarget } from './check-kinds.mjs';
 import { PRODUCT_NAMES } from './names.mjs';
-import { clean, cut } from './printable.mjs';
+import { clean, cut, printJson } from './printable.mjs';
 import { readBytes, why } from './read-whole.mjs';
 
-export { clean };
+export { clean, printJson };
 
 export const DAY_MS = 86_400_000;
 const DATE = /^\d{4}-\d{2}-\d{2}$/;
@@ -50,9 +50,6 @@ export const isObject = (v) => v !== null && typeof v === 'object' && !Array.isA
 export const brief = (v) => cut(clean(v), 2 * SHOW_MAX);
 /** A value as it is printed: one line, no control character, bounded. */
 export const show = (v) => cut(clean(JSON.stringify(v) ?? 'nothing'), SHOW_MAX);
-/** JSON for a program that a person may also look at: the same characters, written as \u escapes. */
-export const printJson = (v) => JSON.stringify(v, null, 2).replace(/[^\n]/gu, (c) => (/[\p{Cc}\p{Cf}\u2028\u2029]/u.test(c)
-  ? Array.from({ length: c.length }, (_, i) => `\\u${c.charCodeAt(i).toString(16).padStart(4, '0')}`).join('') : c));
 
 export function isFilled(v) {
   if (v === undefined || v === null) return false;

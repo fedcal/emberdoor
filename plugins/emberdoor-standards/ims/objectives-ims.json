@@ -1,0 +1,99 @@
+{
+  "format": "register.1",
+  "id": "objectives-ims",
+  "title": "Objectives of the management system",
+  "purpose": "What does the system want to reach, how is it measured, by whom and by when?",
+  "boundary": "A clean check says each objective has a measure, a target, an owner and a day. It does not say that the objective was reached. A project that keeps the register \"objectives\" uses that one instead.",
+  "requirements": [
+    "ROADMAP M72"
+  ],
+  "fields": {
+    "objective": {
+      "type": "text",
+      "about": "What you want to be true.",
+      "required": true
+    },
+    "measure": {
+      "type": "text",
+      "about": "What you count or measure.",
+      "required": true
+    },
+    "target": {
+      "type": "text",
+      "about": "The value you want to reach.",
+      "required": true
+    },
+    "owner": {
+      "type": "person",
+      "about": "Who answers for it.",
+      "required": true
+    },
+    "dueOn": {
+      "type": "date",
+      "about": "By when.",
+      "required": true
+    },
+    "state": {
+      "type": "choice",
+      "about": "Where it stands.",
+      "required": true,
+      "values": [
+        "open",
+        "closed"
+      ]
+    },
+    "result": {
+      "type": "text",
+      "about": "What was measured when it was closed."
+    },
+    "reviewOn": {
+      "type": "date",
+      "about": "When you look at it again.",
+      "required": true
+    }
+  },
+  "rules": [
+    {
+      "id": "closed-without-result",
+      "kind": "need",
+      "when": {
+        "state": "closed"
+      },
+      "fields": [
+        "result"
+      ],
+      "why": "A closed objective says what was measured."
+    },
+    {
+      "id": "late",
+      "kind": "due",
+      "field": "dueOn",
+      "when": {
+        "state": "open"
+      },
+      "why": "The day of the target has passed and the objective is still open."
+    },
+    {
+      "id": "review-passed",
+      "kind": "due",
+      "field": "reviewOn",
+      "when": {
+        "state": "open"
+      },
+      "why": "The day you set to look at it has passed."
+    }
+  ],
+  "example": [
+    {
+      "id": "obj-restore",
+      "objective": "We can restore the service from a backup",
+      "measure": "Hours needed in a restore test",
+      "target": "At most 4",
+      "owner": "Ada Example",
+      "dueOn": "2027-06-30",
+      "state": "open",
+      "reviewOn": "2027-03-31"
+    }
+  ],
+  "exampleOn": "2026-12-31"
+}

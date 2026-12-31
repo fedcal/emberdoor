@@ -77,13 +77,18 @@ const VARS = [
   },
   {
     name: 'CLAUDE_CONFIG_DIR', audience: 'runtime',
-    en: 'A Claude Code setting that moves your personal settings folder. The connector gate, the `SessionStart` hook and `emberdoor migrate` read your `settings.json` from it, or from `~/.claude` when it is unset, to find permission rules written under an earlier name of the plugin. `emberdoor profile` and `scripts/install.mjs` find there, in `plugins/`, the name the marketplace is registered under. The one file written there is `emberdoor/corrections.key`, which the learning from corrections uses to tell the sessions this computer saw. `emberdoor doctor` also reads the server names, and nothing else, from the `.claude.json` in it, or in your home folder.',
-    it: 'Impostazione di Claude Code che sposta la tua cartella di impostazioni personali. Il gate dei connettori, l\'hook `SessionStart` e `emberdoor migrate` leggono da lì il tuo `settings.json`, o da `~/.claude` se non è impostata, per trovare le regole di permesso scritte con un nome precedente del plugin. `emberdoor profile` e `scripts/install.mjs` vi trovano, in `plugins/`, il nome con cui è registrato il marketplace. L\'unico file scritto lì è `emberdoor/corrections.key`, che l\'apprendimento dalle correzioni usa per riconoscere le sessioni viste da questo computer. `emberdoor doctor` legge inoltre i nomi dei server, e nient\'altro, dal `.claude.json` che vi si trova, o in quello della tua cartella utente.',
+    en: 'A Claude Code setting that moves your personal settings folder. The connector gate, the `SessionStart` hook and `emberdoor migrate` read your `settings.json` from it, or from `~/.claude` when it is unset, to find permission rules written under an earlier name of the plugin. `emberdoor profile` and `scripts/install.mjs` find there, in `plugins/`, the name the marketplace is registered under. The hooks write there only in the folder `emberdoor/`: `corrections.key`, which the learning from corrections uses to tell the sessions this computer saw, and a `.gitignore` beside it. `emberdoor migrate --apply`, when you run it, also changes your `settings.json` and can keep its former content in `before-migrate/`. Use a full path: a relative one names another folder in each place a command starts from, so the key then stays in `~/.claude`, `migrate` writes nothing there, and your deny and ask rules are looked for in every folder it can mean. `emberdoor doctor` also reads the server names, and nothing else, from the `.claude.json` in it, or in your home folder.',
+    it: 'Impostazione di Claude Code che sposta la tua cartella di impostazioni personali. Il gate dei connettori, l\'hook `SessionStart` e `emberdoor migrate` leggono da lì il tuo `settings.json`, o da `~/.claude` se non è impostata, per trovare le regole di permesso scritte con un nome precedente del plugin. `emberdoor profile` e `scripts/install.mjs` vi trovano, in `plugins/`, il nome con cui è registrato il marketplace. Gli hook vi scrivono solo nella cartella `emberdoor/`: `corrections.key`, che l\'apprendimento dalle correzioni usa per riconoscere le sessioni viste da questo computer, e un `.gitignore` accanto. `emberdoor migrate --apply`, quando lo lanci, cambia anche il tuo `settings.json` e può tenerne il contenuto precedente in `before-migrate/`. Usa un percorso completo: uno relativo indica una cartella diversa a seconda di dove parte il comando, quindi la chiave resta in `~/.claude`, `migrate` non vi scrive nulla, e le tue regole di divieto e di conferma vengono cercate in ogni cartella che può indicare. `emberdoor doctor` legge inoltre i nomi dei server, e nient\'altro, dal `.claude.json` che vi si trova, o in quello della tua cartella utente.',
   },
   {
     name: 'CLAUDE_CODE_PLUGIN_CACHE_DIR', audience: 'runtime',
     en: 'A Claude Code setting that moves its plugins folder, `~/.claude/plugins` when unset. `emberdoor profile` and `scripts/install.mjs` read there, and never write, the name the marketplace is registered under.',
     it: 'Impostazione di Claude Code che sposta la sua cartella dei plugin, `~/.claude/plugins` se non è impostata. `emberdoor profile` e `scripts/install.mjs` vi leggono, senza mai scriverci, il nome con cui è registrato il marketplace.',
+  },
+  {
+    name: 'XDG_CONFIG_HOME', audience: 'runtime',
+    en: 'The base folder of personal settings on Linux and other systems. The code graph reads `git/ignore` under it, or under `~/.config` when unset, to leave out of the graph the files your own Git ignores.',
+    it: 'La cartella base delle impostazioni personali su Linux e altri sistemi. Il grafo del codice vi legge `git/ignore`, o sotto `~/.config` se non è impostata, per lasciare fuori dal grafo i file che il tuo Git ignora.',
   },
   {
     name: 'CLAUDE_SKILL_DIR', audience: 'runtime',
@@ -109,6 +114,11 @@ const VARS = [
     name: 'EMBERDOOR_WAVE', audience: 'user',
     en: 'Read only by a command inside the `run-sprint` skill (`process.env.EMBERDOOR_WAVE || \'current\'`) to name the wave directory. No hook or CLI code reads it.',
     it: 'Letta solo da un comando nella skill `run-sprint` (`process.env.EMBERDOOR_WAVE || \'current\'`) per nominare la directory della wave. Nessun codice di hook o CLI la legge.',
+  },
+  {
+    name: 'EMBERDOOR_TODAY', audience: 'internal',
+    en: 'The date the `go` and `react-next` pack checks compare with the expiry of their dated tables; unset, it is today. The tests set it. A date in the past makes an expired table look current.',
+    it: 'La data che i controlli dei pack `go` e `react-next` confrontano con la scadenza delle loro tabelle datate; se non impostata, è oggi. La impostano le prove. Una data nel passato fa sembrare attuale una tabella scaduta.',
   },
   {
     name: 'EMBERDOOR_LIB_URL', audience: 'internal',

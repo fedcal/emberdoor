@@ -1,0 +1,89 @@
+{
+  "schema": "pack.v2",
+  "pack": {
+    "id": "std-iso12207",
+    "kind": "standard",
+    "name": "ISO/IEC/IEEE 12207:2026 — software life cycle processes",
+    "scope": "For an organisation that has adopted the edition of 2026. The one of 2017 is withdrawn.",
+    "lastReviewed": null,
+    "sources": [
+      {
+        "instrument": "ISO/IEC/IEEE 12207:2026: title, edition and status in ISO Open Data, file of 9 December 2026 (ODC-By 1.0)",
+        "url": "https://isopublicstorageprod.blob.core.windows.net/opendata/_latest/iso_deliverables_metadata/json/iso_deliverables_metadata.jsonl",
+        "checkedOn": "2026-12-25"
+      }
+    ],
+    "verificationRequired": "Automated technical assessment. Not legal advice, and not an audit. lastReviewed is null: no qualified person has confirmed this pack. Clause numbers and requirements of a standard whose text is sold were not read; each control that rests on one says so and carries unverifiedCitation. Check them in the edition you own before relying on any of them.",
+    "edition": "2026",
+    "appliesWhen": {
+      "allOf": [
+        "adopts.iso12207"
+      ]
+    }
+  },
+  "controls": [
+    {
+      "controlId": "std-iso12207-2026-tailoring",
+      "theme": "quality",
+      "instrument": "ISO/IEC/IEEE 12207:2026 (processes chosen)",
+      "requirement": "Not verified: the text is sold. Our own check, not what a clause says: the life cycle processes in use are named, with the ones left out and the reason.",
+      "appliesWhen": {
+        "allOf": [
+          "adopts.iso12207"
+        ]
+      },
+      "evidenceHints": [
+        "doc: the description of how software is made here",
+        "ask: who may change it"
+      ],
+      "severity": "medium",
+      "normative": "requirement",
+      "repoObservable": "partial",
+      "owner": "quality",
+      "edition": "2026",
+      "unverifiedCitation": true
+    },
+    {
+      "controlId": "std-iso12207-2026-configuration",
+      "theme": "quality",
+      "instrument": "ISO/IEC/IEEE 12207:2026 (configuration management)",
+      "requirement": "Not verified: the text is sold. Our own check, not what a clause says: what makes a release is identified, versioned and can be built again.",
+      "appliesWhen": {
+        "allOf": [
+          "adopts.iso12207"
+        ]
+      },
+      "evidenceHints": [
+        "code: lockfiles, tags and the build definition",
+        "cmd: building a released tag again"
+      ],
+      "severity": "high",
+      "normative": "requirement",
+      "repoObservable": "partial",
+      "owner": "quality",
+      "edition": "2026",
+      "unverifiedCitation": true
+    },
+    {
+      "controlId": "std-iso12207-2026-maintenance",
+      "theme": "quality",
+      "instrument": "ISO/IEC/IEEE 12207:2026 (maintenance and disposal)",
+      "requirement": "Not verified: the text is sold. Our own check, not what a clause says: for each product it is written who maintains it, until when, and how it ends.",
+      "appliesWhen": {
+        "allOf": [
+          "adopts.iso12207"
+        ]
+      },
+      "evidenceHints": [
+        "doc: the support policy",
+        "doc: the plan to retire a product and its data"
+      ],
+      "severity": "medium",
+      "normative": "requirement",
+      "repoObservable": "partial",
+      "owner": "quality",
+      "edition": "2026",
+      "unverifiedCitation": true
+    }
+  ]
+}

@@ -1,14 +1,17 @@
 {
+  "schema": "pack.v4",
   "pack": {
     "id": "global-baseline",
+    "kind": "jurisdiction",
     "name": "Global baseline (standards and frameworks, not law)",
     "scope": "Controls drawn from voluntary standards and frameworks that customers, auditors and procurement teams ask for everywhere: ISO/IEC 27001 Annex A, ISO/IEC 27701, SOC 2 Trust Services Criteria, NIST CSF 2.0, NIST AI RMF 1.0, OWASP ASVS, WCAG 2.2 AA, SBOM and open-source licence hygiene. These are NOT statutes. Nothing in this pack creates a legal obligation by itself; obligations arise when a contract, a certification scheme or a law incorporates one of these standards by reference. This pack deliberately excludes: national law of any kind, sector regulation, export controls, employment law, tax and corporate law.",
     "lastReviewed": null,
     "sources": [
       {
-        "instrument": "ISO/IEC 27001",
-        "url": "https://www.iso.org/standard/27001",
-        "note": "Host blocks automated requests (HTTP 403 on check); URL is the canonical entry point and was not machine-verified. The standard itself is paywalled."
+        "instrument": "ISO/IEC 27001:2022, edition 3",
+        "url": "https://isopublicstorageprod.blob.core.windows.net/opendata/_latest/iso_deliverables_metadata/json/iso_deliverables_metadata.jsonl",
+        "note": "ISO Open Data, file of 9 December 2026, under the ODC Attribution License, https://opendatacommons.org/licenses/by/1-0/: edition, day and status only. The standard is sold and was not opened. Each gbl-iso27001 control names the number of a control of Annex A; the words in brackets and the requirement are our own, not its title or its text. Read the control by its number in your own copy.",
+        "checkedOn": "2026-12-31"
       },
       {
         "instrument": "NIST Cybersecurity Framework",
@@ -23,58 +26,59 @@
       {
         "instrument": "W3C — WCAG 2.2, Recommendation of 12 December 2024",
         "url": "https://www.w3.org/TR/WCAG22/",
-        "note": "Read by software for gbl-wcag22-perceivable, gbl-wcag22-operable, gbl-wcag22-input, gbl-wcag22-robust: the thirteen success criteria they name.",
-        "checkedOn": "2026-12-24"
+        "checkedOn": "2026-12-24",
+        "note": "Read by software for gbl-wcag22-perceivable, gbl-wcag22-operable, gbl-wcag22-input, gbl-wcag22-robust: the thirteen success criteria they name."
       },
       {
         "instrument": "W3C — overview of WCAG 2, on its ISO edition",
         "url": "https://www.w3.org/WAI/standards-guidelines/wcag/",
-        "note": "Read by software for gbl-wcag22-perceivable, gbl-wcag22-operable, gbl-wcag22-input, gbl-wcag22-robust: ISO/IEC 40500:2025 is the same as the October 2023 version of WCAG 2.2, and W3C expects the December 2024 version as ISO/IEC 40500:2026. Whether that edition is out was not established.",
-        "checkedOn": "2026-12-24"
+        "checkedOn": "2026-12-24",
+        "note": "Read by software for gbl-wcag22-perceivable, gbl-wcag22-operable, gbl-wcag22-input, gbl-wcag22-robust: ISO/IEC 40500:2025 is the same as the October 2023 version of WCAG 2.2, and W3C expects the December 2024 version as ISO/IEC 40500:2026. Whether that edition is out was not established."
       },
       {
-        "instrument": "OWASP Application Security Verification Standard",
+        "instrument": "OWASP Application Security Verification Standard (CC BY-SA 4.0)",
         "url": "https://owasp.org/www-project-application-security-verification-standard/",
         "checkedOn": "2026-08-27"
       },
       {
-        "instrument": "OWASP ASVS 5.0.0",
+        "instrument": "OWASP ASVS 5.0.0 (CC BY-SA 4.0)",
         "url": "https://github.com/OWASP/ASVS/tree/v5.0.0_release/5.0/en",
-        "note": "Read by software for gbl-asvs-authn-session, gbl-asvs-access-control, gbl-asvs-validation-encoding, gbl-asvs-secrets-config: chapters V1, V2, V6, V7, V8, V13 and V15, the requirements 3.3.1 to 3.3.4, 11.4.2, 12.2.1 and 14.2.1, and the chapter on scope and levels, which covers web applications and services.",
-        "checkedOn": "2026-12-24"
+        "checkedOn": "2026-12-24",
+        "note": "Read by software for gbl-asvs-authn-session, gbl-asvs-access-control, gbl-asvs-validation-encoding, gbl-asvs-secrets-config: chapters V1, V2, V6, V7, V8, V13 and V15, the requirements 3.3.1 to 3.3.4, 11.4.2, 12.2.1 and 14.2.1, and the chapter on scope and levels, which covers web applications and services."
       },
       {
         "instrument": "ISO/IEC 40500:2025 (W3C WCAG 2.2)",
-        "url": "https://www.iso.org/standard/91029.html",
-        "note": "Edition read in the ISO catalogue on 2026-11-29 by a research sweep, not re-read when this entry was added. ISO/IEC 40500:2012 (WCAG 2.0) is withdrawn. No checkedOn: the URL was not re-checked."
+        "url": "https://isopublicstorageprod.blob.core.windows.net/opendata/_latest/iso_deliverables_metadata/json/iso_deliverables_metadata.jsonl",
+        "note": "ISO Open Data, file of 9 December 2026, under the ODC Attribution License, https://opendatacommons.org/licenses/by/1-0/: edition 2 of 24 September 2025. ISO/IEC 40500:2012 (WCAG 2.0) is withdrawn.",
+        "checkedOn": "2026-12-31"
       },
       {
-        "instrument": "ISO/IEC 27701:2025, edition 2.0",
-        "url": "https://webstore.iec.ch/en/publication/110123",
-        "note": "Read by software for gbl-iso27701-role, gbl-iso27701-minimisation: the public page only, with title, edition, date and intended readers (PII controllers and processors). The clauses are sold and were not read, so both controls keep unverifiedCitation.",
-        "checkedOn": "2026-12-24"
+        "instrument": "ISO/IEC 27701:2025, edition 2",
+        "url": "https://isopublicstorageprod.blob.core.windows.net/opendata/_latest/iso_deliverables_metadata/json/iso_deliverables_metadata.jsonl",
+        "note": "ISO Open Data, file of 9 December 2026, under the ODC Attribution License, https://opendatacommons.org/licenses/by/1-0/. Read by software for gbl-iso27701-role, gbl-iso27701-minimisation: edition, day and status only. The clauses are sold and were not read, so both controls keep unverifiedCitation.",
+        "checkedOn": "2026-12-31"
       },
       {
         "instrument": "CISA and partners — 2026 Minimum Elements for a Software Bill of Materials",
         "url": "https://www.cisa.gov/sites/default/files/2026-07/2026_cisa_sbom_minimum_elements_508c.pdf",
-        "note": "Read by software for gbl-sbom-generate: scope, component data, frequency and data formats. The document replaces the 2021 minimum elements and says that it creates no new requirements.",
-        "checkedOn": "2026-12-24"
+        "checkedOn": "2026-12-24",
+        "note": "Read by software for gbl-sbom-generate: scope, component data, frequency and data formats. The document replaces the 2021 minimum elements and says that it creates no new requirements."
       },
       {
         "instrument": "SLSA v1.2 — Build track",
         "url": "https://slsa.dev/spec/v1.2/build-track-basics",
-        "note": "Read by software for gbl-supplychain-provenance: Build L0 to L3.",
-        "checkedOn": "2026-12-24"
+        "checkedOn": "2026-12-24",
+        "note": "Read by software for gbl-supplychain-provenance: Build L0 to L3."
       }
     ],
-    "verificationRequired": "Automated technical assessment. Not legal advice. Standards are revised and clause numbering changes between editions (ISO/IEC 27001:2022, which replaced ISO/IEC 27001:2013, renumbered Annex A entirely; OWASP ASVS 5.0 renumbered chapters relative to 4.0.x). lastReviewed is null: the pack as a whole carries no review date. Where a source note names a control, software read the parts listed there on that entry's checkedOn date; the other controls were not read again. A control flagged unverifiedCitation cites a text that was not opened. None of this is legal advice. Confirm every control against the edition your organisation is actually certified or contracted against, and have a qualified professional confirm anything consequential."
+    "verificationRequired": "Automated technical assessment. Not legal advice. Standards are revised and clause numbering changes between editions (ISO/IEC 27001:2022, which replaced ISO/IEC 27001:2013, renumbered Annex A entirely; OWASP ASVS 5.0 renumbered chapters relative to 4.0.x). lastReviewed is null: the pack as a whole carries no review date. Where a source note names a control, software read the parts listed there on that entry's checkedOn date; the other controls were not read again. A control flagged unverifiedCitation cites a text that was not opened. Its requirement is our own check and does not say what the standard asks. None of this is legal advice. Confirm every control against the edition your organisation is actually certified or contracted against, and have a qualified professional confirm anything consequential."
   },
   "controls": [
     {
       "controlId": "gbl-iso27001-a5-1-policy",
       "theme": "governance",
-      "instrument": "ISO/IEC 27001:2022 Annex A 5.1 (Policies for information security)",
-      "requirement": "An information security policy set is defined, approved by management, published, communicated to relevant personnel and reviewed at planned intervals.",
+      "instrument": "ISO/IEC 27001:2022 Annex A 5.1 (written security rules that somebody signed)",
+      "requirement": "Not verified: the text is sold. Our own check, not what a control says: there is a written security policy, a named manager signed it, and the date of the next look at it has not passed.",
       "appliesWhen": {
         "always": true
       },
@@ -83,13 +87,16 @@
         "doc: evidence of management approval and a review date",
         "ask: who owns the policy set and when was it last reviewed"
       ],
-      "severity": "medium"
+      "severity": "medium",
+      "unverifiedCitation": true,
+      "normative": "control",
+      "repoObservable": "partial"
     },
     {
       "controlId": "gbl-iso27001-a5-15-access",
       "theme": "security",
-      "instrument": "ISO/IEC 27001:2022 Annex A 5.15 (Access control)",
-      "requirement": "Rules for physical and logical access to information and other associated assets are established and implemented on the basis of business and information security requirements.",
+      "instrument": "ISO/IEC 27001:2022 Annex A 5.15 (who may get in, and to what)",
+      "requirement": "Not verified: the text is sold. Our own check, not what a control says: it is written who may reach which system and which data, the code and the cloud settings follow it, and the accounts with administrator rights are listed.",
       "appliesWhen": {
         "always": true
       },
@@ -98,13 +105,16 @@
         "config: IAM policies, RBAC manifests, database grants",
         "cmd: list of accounts with administrative privileges"
       ],
-      "severity": "high"
+      "severity": "high",
+      "unverifiedCitation": true,
+      "normative": "control",
+      "repoObservable": "full"
     },
     {
       "controlId": "gbl-iso27001-a5-19-suppliers",
       "theme": "governance",
-      "instrument": "ISO/IEC 27001:2022 Annex A 5.19 (Information security in supplier relationships)",
-      "requirement": "Processes and procedures manage the information security risks associated with the use of supplier products and services.",
+      "instrument": "ISO/IEC 27001:2022 Annex A 5.19 (what suppliers can put at risk)",
+      "requirement": "Not verified: the text is sold. Our own check, not what a control says: every outside service the product calls is on a list, with what it can see and the date somebody looked at its security.",
       "appliesWhen": {
         "always": true
       },
@@ -113,13 +123,16 @@
         "config: third-party services referenced in infrastructure and application configuration",
         "ask: is there a supplier onboarding security review"
       ],
-      "severity": "medium"
+      "severity": "medium",
+      "unverifiedCitation": true,
+      "normative": "control",
+      "repoObservable": "partial"
     },
     {
       "controlId": "gbl-iso27001-a5-23-cloud",
       "theme": "security",
-      "instrument": "ISO/IEC 27001:2022 Annex A 5.23 (Information security for use of cloud services)",
-      "requirement": "Processes for acquisition, use, management and exit from cloud services are established in accordance with the organisation's information security requirements.",
+      "instrument": "ISO/IEC 27001:2022 Annex A 5.23 (cloud services, from the first day to the last)",
+      "requirement": "Not verified: the text is sold. Our own check, not what a control says: for each cloud provider it is known which account and region hold production data, who answers for them, and how the data would be moved elsewhere.",
       "appliesWhen": {
         "anyOf": [
           "deployment.saas",
@@ -133,13 +146,16 @@
         "doc: an exit or portability plan naming the data export path",
         "ask: which cloud regions actually hold production data"
       ],
-      "severity": "medium"
+      "severity": "medium",
+      "unverifiedCitation": true,
+      "normative": "control",
+      "repoObservable": "partial"
     },
     {
       "controlId": "gbl-iso27001-a5-24-incident",
       "theme": "resilience",
-      "instrument": "ISO/IEC 27001:2022 Annex A 5.24 and A 5.26 (Incident management planning, preparation and response)",
-      "requirement": "Incident management responsibilities and procedures are planned and prepared, and information security incidents are responded to in accordance with documented procedures.",
+      "instrument": "ISO/IEC 27001:2022 Annex A 5.24 and A 5.26 (ready for an incident, and acting on one)",
+      "requirement": "Not verified: the text is sold. Our own check, not what a control says: a runbook says who is called and who decides, alerts reach a person on duty, and the runbook was tried at least once.",
       "appliesWhen": {
         "always": true
       },
@@ -148,13 +164,16 @@
         "doc: evidence the plan has been exercised at least once",
         "code: alerting rules and on-call routing configuration"
       ],
-      "severity": "high"
+      "severity": "high",
+      "unverifiedCitation": true,
+      "normative": "control",
+      "repoObservable": "partial"
     },
     {
       "controlId": "gbl-iso27001-a5-30-continuity",
       "theme": "resilience",
-      "instrument": "ISO/IEC 27001:2022 Annex A 5.30 (ICT readiness for business continuity)",
-      "requirement": "ICT readiness is planned, implemented, maintained and tested against business continuity objectives and ICT continuity requirements.",
+      "instrument": "ISO/IEC 27001:2022 Annex A 5.30 (systems that come back in time)",
+      "requirement": "Not verified: the text is sold. Our own check, not what a control says: each service has a target time for coming back and a limit on lost data, and the last trial restore met both.",
       "appliesWhen": {
         "always": true
       },
@@ -163,13 +182,16 @@
         "cmd: date and outcome of the most recent restore test",
         "doc: stated RTO and RPO per service"
       ],
-      "severity": "high"
+      "severity": "high",
+      "unverifiedCitation": true,
+      "normative": "control",
+      "repoObservable": "partial"
     },
     {
       "controlId": "gbl-iso27001-a5-34-pii",
       "theme": "privacy",
-      "instrument": "ISO/IEC 27001:2022 Annex A 5.34 (Privacy and protection of PII)",
-      "requirement": "Requirements for the preservation of privacy and protection of personally identifiable information are identified and met according to applicable legislation, regulation and contractual requirements.",
+      "instrument": "ISO/IEC 27001:2022 Annex A 5.34 (personal data is known and looked after)",
+      "requirement": "Not verified: the text is sold. Our own check, not what a control says: the personal data in the models and the stores is on a list with its purpose, and somebody wrote down which privacy laws apply.",
       "appliesWhen": {
         "allOf": [
           "data.personal"
@@ -180,13 +202,16 @@
         "code: models and schemas that carry personal data fields",
         "ask: which national privacy laws the organisation considers applicable"
       ],
-      "severity": "high"
+      "severity": "high",
+      "unverifiedCitation": true,
+      "normative": "control",
+      "repoObservable": "partial"
     },
     {
       "controlId": "gbl-iso27001-a6-3-training",
       "theme": "governance",
-      "instrument": "ISO/IEC 27001:2022 Annex A 6.3 (Information security awareness, education and training)",
-      "requirement": "Personnel and relevant interested parties receive appropriate information security awareness, education and training and regular updates relevant to their job function.",
+      "instrument": "ISO/IEC 27001:2022 Annex A 6.3 (people learn what they need for security)",
+      "requirement": "Not verified: the text is sold. Our own check, not what a control says: there is a dated record of who took which security course, and developers have one about writing safe code.",
       "appliesWhen": {
         "always": true
       },
@@ -194,13 +219,16 @@
         "doc: training records with dates and completion status",
         "ask: do engineers receive secure development training distinct from generic awareness training"
       ],
-      "severity": "low"
+      "severity": "low",
+      "unverifiedCitation": true,
+      "normative": "control",
+      "repoObservable": "partial"
     },
     {
       "controlId": "gbl-iso27001-a8-8-vulns",
       "theme": "security",
-      "instrument": "ISO/IEC 27001:2022 Annex A 8.8 (Management of technical vulnerabilities)",
-      "requirement": "Information about technical vulnerabilities of information systems in use is obtained, exposure evaluated and appropriate measures taken.",
+      "instrument": "ISO/IEC 27001:2022 Annex A 8.8 (known weaknesses are found and closed)",
+      "requirement": "Not verified: the text is sold. Our own check, not what a control says: a scanner reads the dependencies in the build, each severity has a deadline, and no open advisory is past it.",
       "appliesWhen": {
         "always": true
       },
@@ -209,13 +237,16 @@
         "cmd: current count of unremediated high/critical advisories",
         "doc: a remediation SLA per severity"
       ],
-      "severity": "high"
+      "severity": "high",
+      "unverifiedCitation": true,
+      "normative": "control",
+      "repoObservable": "partial"
     },
     {
       "controlId": "gbl-iso27001-a8-10-deletion",
       "theme": "privacy",
-      "instrument": "ISO/IEC 27001:2022 Annex A 8.10 (Information deletion)",
-      "requirement": "Information stored in information systems, devices or in any other storage media is deleted when no longer required.",
+      "instrument": "ISO/IEC 27001:2022 Annex A 8.10 (data that has served its purpose goes away)",
+      "requirement": "Not verified: the text is sold. Our own check, not what a control says: a job or a lifecycle rule removes old records by itself, and it reaches backups, search indexes, caches and analytics too.",
       "appliesWhen": {
         "always": true
       },
@@ -224,13 +255,16 @@
         "config: object storage lifecycle policies, log retention settings, backup expiry",
         "ask: does deletion propagate to backups, search indexes, caches and analytics"
       ],
-      "severity": "high"
+      "severity": "high",
+      "unverifiedCitation": true,
+      "normative": "control",
+      "repoObservable": "partial"
     },
     {
       "controlId": "gbl-iso27001-a8-12-leakage",
       "theme": "security",
-      "instrument": "ISO/IEC 27001:2022 Annex A 8.12 (Data leakage prevention)",
-      "requirement": "Data leakage prevention measures are applied to systems, networks and other devices that process, store or transmit sensitive information.",
+      "instrument": "ISO/IEC 27001:2022 Annex A 8.12 (secrets and personal data do not slip out)",
+      "requirement": "Not verified: the text is sold. Our own check, not what a control says: a scan for secrets runs on the code and its history, and logs hide tokens, passwords and addresses before they are written.",
       "appliesWhen": {
         "anyOf": [
           "data.personal",
@@ -243,13 +277,16 @@
         "code: log redaction or masking helpers applied at the logging boundary",
         "cmd: grep of production logs for token, password, email or identifier patterns"
       ],
-      "severity": "high"
+      "severity": "high",
+      "unverifiedCitation": true,
+      "normative": "control",
+      "repoObservable": "full"
     },
     {
       "controlId": "gbl-iso27001-a8-15-logging",
       "theme": "security",
-      "instrument": "ISO/IEC 27001:2022 Annex A 8.15 and A 8.16 (Logging and monitoring activities)",
-      "requirement": "Logs recording activities, exceptions, faults and other relevant events are produced, stored, protected and analysed, and networks, systems and applications are monitored for anomalous behaviour.",
+      "instrument": "ISO/IEC 27001:2022 Annex A 8.15 and A 8.16 (a trace of what happened, and somebody watching)",
+      "requirement": "Not verified: the text is sold. Our own check, not what a control says: sign-ins, refusals and reads of sensitive records leave a trace that few people can touch, and an alert fires on what looks wrong.",
       "appliesWhen": {
         "always": true
       },
@@ -258,13 +295,16 @@
         "config: log retention period and access restrictions on the log store",
         "ask: can you reconstruct who accessed a given record and when"
       ],
-      "severity": "high"
+      "severity": "high",
+      "unverifiedCitation": true,
+      "normative": "control",
+      "repoObservable": "partial"
     },
     {
       "controlId": "gbl-iso27001-a8-24-crypto",
       "theme": "security",
-      "instrument": "ISO/IEC 27001:2022 Annex A 8.24 (Use of cryptography)",
-      "requirement": "Rules for the effective use of cryptography, including cryptographic key management, are defined and implemented.",
+      "instrument": "ISO/IEC 27001:2022 Annex A 8.24 (sound encryption, and keys kept safe)",
+      "requirement": "Not verified: the text is sold. Our own check, not what a control says: the algorithms and key sizes in the code are current ones, none is home-made, and keys live in a vault or a key service.",
       "appliesWhen": {
         "always": true
       },
@@ -273,13 +313,16 @@
         "config: TLS configuration, at-rest encryption settings, KMS or vault integration",
         "cmd: search for hand-rolled cryptography or deprecated primitives (MD5, SHA-1, ECB, static IVs)"
       ],
-      "severity": "high"
+      "severity": "high",
+      "unverifiedCitation": true,
+      "normative": "control",
+      "repoObservable": "full"
     },
     {
       "controlId": "gbl-iso27001-a8-25-sdlc",
       "theme": "security",
-      "instrument": "ISO/IEC 27001:2022 Annex A 8.25, A 8.26 and A 8.28 (Secure development life cycle, application security requirements, secure coding)",
-      "requirement": "Rules for secure development are established and applied, security requirements are specified for applications, and secure coding principles are applied to software development.",
+      "instrument": "ISO/IEC 27001:2022 Annex A 8.25, A 8.26 and A 8.28 (security is part of making the software)",
+      "requirement": "Not verified: the text is sold. Our own check, not what a control says: security needs are written before the work starts, a security check in the build can stop a merge, and reviewers have a list of what to look for.",
       "appliesWhen": {
         "always": true
       },
@@ -288,13 +331,16 @@
         "doc: a security review step in the pull request template or contribution guide",
         "code: presence of a threat model or abuse-case documentation"
       ],
-      "severity": "medium"
+      "severity": "medium",
+      "unverifiedCitation": true,
+      "normative": "control",
+      "repoObservable": "partial"
     },
     {
       "controlId": "gbl-iso27001-a8-31-envsep",
       "theme": "security",
-      "instrument": "ISO/IEC 27001:2022 Annex A 8.31 and A 8.32 (Separation of environments, change management)",
-      "requirement": "Development, test and production environments are separated and secured, and changes to information processing facilities and systems are subject to change management procedures.",
+      "instrument": "ISO/IEC 27001:2022 Annex A 8.31 and A 8.32 (trial systems apart from live ones, and changes that are reviewed)",
+      "requirement": "Not verified: the text is sold. Our own check, not what a control says: no password or account is shared between trial and live systems, real data is not copied to trial ones, and a deployment needs a review first.",
       "appliesWhen": {
         "always": true
       },
@@ -303,12 +349,15 @@
         "cmd: check whether production data is copied into non-production environments",
         "config: branch protection and required review before deployment"
       ],
-      "severity": "high"
+      "severity": "high",
+      "unverifiedCitation": true,
+      "normative": "control",
+      "repoObservable": "full"
     },
     {
       "controlId": "gbl-iso27701-role",
       "theme": "privacy",
-      "instrument": "ISO/IEC 27701:2025 (Privacy information management systems — requirements and guidance)",
+      "instrument": "ISO/IEC 27701:2025 (management of privacy, for those who decide on personal data and those who process it for others)",
       "requirement": "Not verified: the text is sold. Our own check, not what a clause says: the organisation's role (PII controller, PII processor or both) is documented for each processing activity.",
       "appliesWhen": {
         "allOf": [
@@ -322,12 +371,14 @@
         "ask: which edition is the organisation certified or contracted against, and what does its text say; the clauses of the 2025 edition are not verified here: the text is sold"
       ],
       "severity": "medium",
-      "unverifiedCitation": true
+      "unverifiedCitation": true,
+      "normative": "control",
+      "repoObservable": "partial"
     },
     {
       "controlId": "gbl-iso27701-minimisation",
       "theme": "privacy",
-      "instrument": "ISO/IEC 27701:2025 (Privacy information management systems — requirements and guidance)",
+      "instrument": "ISO/IEC 27701:2025 (management of privacy, for those who decide on personal data and those who process it for others)",
       "requirement": "Not verified: the text is sold. Our own check, not what a clause says: each field of personal data collected serves a purpose that is documented.",
       "appliesWhen": {
         "allOf": [
@@ -341,13 +392,15 @@
         "ask: which edition is the organisation certified or contracted against, and what does its text say on this; the clauses of the 2025 edition are not verified here: the text is sold"
       ],
       "severity": "medium",
-      "unverifiedCitation": true
+      "unverifiedCitation": true,
+      "normative": "control",
+      "repoObservable": "partial"
     },
     {
       "controlId": "gbl-soc2-cc-governance",
       "theme": "governance",
-      "instrument": "SOC 2 Trust Services Criteria — Common Criteria (control environment, risk assessment, monitoring)",
-      "requirement": "The entity demonstrates a defined control environment with assigned responsibilities, performs risk assessment covering fraud and change, and monitors the operation of its controls.",
+      "instrument": "SOC 2 Trust Services Criteria — Common Criteria (who answers for security, what could go wrong, and whether the controls still work)",
+      "requirement": "Not verified: the text belongs to its publisher and was not opened. Our own check, not what a criterion says: it is written who answers for each control, a dated list says what could go wrong, fraud and big changes included, and somebody looks whether the controls still work.",
       "appliesWhen": {
         "anyOf": [
           "deployment.saas",
@@ -360,13 +413,16 @@
         "doc: a risk register with owners and review dates",
         "ask: has a SOC 2 Type I or Type II report ever been issued, and for which criteria"
       ],
-      "severity": "medium"
+      "severity": "medium",
+      "unverifiedCitation": true,
+      "normative": "control",
+      "repoObservable": "partial"
     },
     {
       "controlId": "gbl-soc2-cc6-logical-access",
       "theme": "security",
-      "instrument": "SOC 2 Trust Services Criteria — logical and physical access controls",
-      "requirement": "Access to systems and data is authorised, provisioned, modified and removed based on role, and access is reviewed periodically. Removal on termination is timely.",
+      "instrument": "SOC 2 Trust Services Criteria — Common Criteria CC6 (who can get in, and for how long)",
+      "requirement": "Not verified: the text belongs to its publisher and was not opened. Our own check, not what a criterion says: an account is asked for and approved before it exists, its rights follow the job, somebody goes through the list on set dates, and it is closed within the written time when the person leaves.",
       "appliesWhen": {
         "anyOf": [
           "deployment.saas",
@@ -379,13 +435,16 @@
         "doc: joiner/mover/leaver procedure with a target removal window",
         "config: MFA enforcement on identity provider and cloud console"
       ],
-      "severity": "high"
+      "severity": "high",
+      "unverifiedCitation": true,
+      "normative": "control",
+      "repoObservable": "partial"
     },
     {
       "controlId": "gbl-soc2-availability",
       "theme": "resilience",
-      "instrument": "SOC 2 Trust Services Criteria — Availability",
-      "requirement": "Capacity is monitored against objectives, environmental and recovery infrastructure is maintained, and recovery procedures are tested. Only claim this category if it is in the audit scope.",
+      "instrument": "SOC 2 Trust Services Criteria — Availability (the service is there when it was promised)",
+      "requirement": "Not verified: the text belongs to its publisher and was not opened. Our own check, not what a criterion says: load is watched against a limit, backups and standby systems are looked after, and the last trial recovery has a date and a result. Use this control only if the audit covers this category.",
       "appliesWhen": {
         "anyOf": [
           "deployment.saas"
@@ -396,7 +455,10 @@
         "doc: published or contractual availability commitment",
         "cmd: most recent disaster recovery exercise report"
       ],
-      "severity": "medium"
+      "severity": "medium",
+      "unverifiedCitation": true,
+      "normative": "control",
+      "repoObservable": "partial"
     },
     {
       "controlId": "gbl-nistcsf-govern",
@@ -411,7 +473,9 @@
         "doc: supply chain risk management practice covering third-party software",
         "ask: how are cybersecurity risks escalated to leadership"
       ],
-      "severity": "medium"
+      "severity": "medium",
+      "normative": "control",
+      "repoObservable": "partial"
     },
     {
       "controlId": "gbl-nistcsf-detect-respond-recover",
@@ -426,7 +490,9 @@
         "doc: communications plan naming who tells customers and regulators",
         "cmd: mean time to detect and mean time to recover from the last incidents"
       ],
-      "severity": "high"
+      "severity": "high",
+      "normative": "control",
+      "repoObservable": "partial"
     },
     {
       "controlId": "gbl-nistairmf-govern",
@@ -444,7 +510,9 @@
         "doc: an AI use policy covering acceptable and prohibited uses",
         "ask: who can switch an AI feature off, and how fast"
       ],
-      "severity": "high"
+      "severity": "high",
+      "normative": "control",
+      "repoObservable": "partial"
     },
     {
       "controlId": "gbl-nistairmf-map",
@@ -462,7 +530,9 @@
         "code: prompt templates and system instructions, which encode the actual intended behaviour",
         "ask: which decisions about people does this system influence"
       ],
-      "severity": "high"
+      "severity": "high",
+      "normative": "control",
+      "repoObservable": "partial"
     },
     {
       "controlId": "gbl-nistairmf-measure",
@@ -480,7 +550,9 @@
         "cmd: date and result of the last evaluation run against the deployed model version",
         "doc: bias or fairness testing where the system affects people"
       ],
-      "severity": "high"
+      "severity": "high",
+      "normative": "control",
+      "repoObservable": "partial"
     },
     {
       "controlId": "gbl-nistairmf-manage",
@@ -498,7 +570,9 @@
         "doc: an AI incident procedure distinct from the generic security incident procedure",
         "code: a kill switch, feature flag or fallback path when the model is unavailable or misbehaving"
       ],
-      "severity": "high"
+      "severity": "high",
+      "normative": "control",
+      "repoObservable": "partial"
     },
     {
       "controlId": "gbl-asvs-authn-session",
@@ -518,7 +592,11 @@
         "config: rate limiting on authentication endpoints",
         "ask: which ASVS level has the organisation chosen for this application"
       ],
-      "severity": "critical"
+      "severity": "critical",
+      "checkedOn": "2026-12-24",
+      "source": "https://github.com/OWASP/ASVS/tree/v5.0.0_release/5.0/en",
+      "normative": "control",
+      "repoObservable": "partial"
     },
     {
       "controlId": "gbl-asvs-access-control",
@@ -537,7 +615,11 @@
         "code: multi-tenant queries, checking the tenant filter is not optional",
         "cmd: tests that assert a 403/404 for a foreign resource id"
       ],
-      "severity": "critical"
+      "severity": "critical",
+      "checkedOn": "2026-12-24",
+      "source": "https://github.com/OWASP/ASVS/tree/v5.0.0_release/5.0/en",
+      "normative": "control",
+      "repoObservable": "full"
     },
     {
       "controlId": "gbl-asvs-validation-encoding",
@@ -556,7 +638,11 @@
         "code: string-concatenated SQL, shell commands or template rendering",
         "config: Content-Security-Policy header for browser surfaces"
       ],
-      "severity": "critical"
+      "severity": "critical",
+      "checkedOn": "2026-12-24",
+      "source": "https://github.com/OWASP/ASVS/tree/v5.0.0_release/5.0/en",
+      "normative": "control",
+      "repoObservable": "full"
     },
     {
       "controlId": "gbl-asvs-secrets-config",
@@ -577,7 +663,11 @@
         "doc: the time frames set for updating and fixing third-party components",
         "ask: which ASVS level has the organisation chosen for this application"
       ],
-      "severity": "critical"
+      "severity": "critical",
+      "checkedOn": "2026-12-24",
+      "source": "https://github.com/OWASP/ASVS/tree/v5.0.0_release/5.0/en",
+      "normative": "control",
+      "repoObservable": "partial"
     },
     {
       "controlId": "gbl-wcag22-perceivable",
@@ -595,7 +685,11 @@
         "code: headings, lists, tables and landmarks used semantically rather than visually",
         "cmd: automated contrast audit output, plus the manual checks automation cannot perform"
       ],
-      "severity": "high"
+      "severity": "high",
+      "checkedOn": "2026-12-24",
+      "source": "https://www.w3.org/TR/WCAG22/",
+      "normative": "control",
+      "repoObservable": "full"
     },
     {
       "controlId": "gbl-wcag22-operable",
@@ -613,7 +707,11 @@
         "code: sticky headers, cookie banners and toasts that can cover the focused element",
         "cmd: keyboard-only walkthrough of the primary user journey, recorded"
       ],
-      "severity": "high"
+      "severity": "high",
+      "checkedOn": "2026-12-24",
+      "source": "https://www.w3.org/TR/WCAG22/",
+      "normative": "control",
+      "repoObservable": "full"
     },
     {
       "controlId": "gbl-wcag22-input",
@@ -631,7 +729,11 @@
         "code: login flows using puzzles or transcription, and whether password managers and paste work on password fields, which 3.3.8 accepts as a mechanism",
         "code: multi-step forms that re-ask for data already supplied"
       ],
-      "severity": "high"
+      "severity": "high",
+      "checkedOn": "2026-12-24",
+      "source": "https://www.w3.org/TR/WCAG22/",
+      "normative": "control",
+      "repoObservable": "full"
     },
     {
       "controlId": "gbl-wcag22-robust",
@@ -649,7 +751,11 @@
         "code: live regions for async results, validation summaries and toasts",
         "cmd: screen reader pass on the primary journey (note: SC 4.1.1 Parsing is obsolete in WCAG 2.2)"
       ],
-      "severity": "high"
+      "severity": "high",
+      "checkedOn": "2026-12-24",
+      "source": "https://www.w3.org/TR/WCAG22/",
+      "normative": "control",
+      "repoObservable": "full"
     },
     {
       "controlId": "gbl-sbom-generate",
@@ -669,7 +775,11 @@
         "doc: where SBOMs are stored and for how long",
         "ask: which contract or law, if any, asks for an SBOM here"
       ],
-      "severity": "medium"
+      "severity": "medium",
+      "checkedOn": "2026-12-24",
+      "source": "https://www.cisa.gov/sites/default/files/2026-07/2026_cisa_sbom_minimum_elements_508c.pdf",
+      "normative": "control",
+      "repoObservable": "partial"
     },
     {
       "controlId": "gbl-sbom-retain",
@@ -688,7 +798,9 @@
         "doc: a stated support window per release",
         "ask: could you answer 'which of our releases contain library X version Y' within a day"
       ],
-      "severity": "medium"
+      "severity": "medium",
+      "normative": "control",
+      "repoObservable": "partial"
     },
     {
       "controlId": "gbl-licence-declared",
@@ -703,7 +815,9 @@
         "config: the licence field in package.json, pyproject.toml, pom.xml, Cargo.toml, go.mod metadata",
         "cmd: check that the declared identifier matches the actual licence text"
       ],
-      "severity": "medium"
+      "severity": "medium",
+      "normative": "control",
+      "repoObservable": "partial"
     },
     {
       "controlId": "gbl-licence-inventory-notice",
@@ -720,7 +834,9 @@
         "doc: NOTICE file or a third-party licences screen in the product",
         "cmd: count of dependencies with licence 'UNKNOWN', 'NOASSERTION' or empty"
       ],
-      "severity": "high"
+      "severity": "high",
+      "normative": "control",
+      "repoObservable": "partial"
     },
     {
       "controlId": "gbl-licence-contributor-ip",
@@ -737,7 +853,9 @@
         "config: a CI check enforcing sign-off or CLA acceptance on pull requests",
         "cmd: sample recent merged commits for the enforcement signal"
       ],
-      "severity": "medium"
+      "severity": "medium",
+      "normative": "control",
+      "repoObservable": "partial"
     },
     {
       "controlId": "gbl-supplychain-provenance",
@@ -756,7 +874,11 @@
         "cmd: verify the provenance of the latest published artefact; a signature without provenance does not reach any SLSA build level",
         "ask: can a consumer verify the artefact without trusting the download channel"
       ],
-      "severity": "medium"
+      "severity": "medium",
+      "checkedOn": "2026-12-24",
+      "source": "https://slsa.dev/spec/v1.2/build-track-basics",
+      "normative": "control",
+      "repoObservable": "partial"
     }
   ]
 }

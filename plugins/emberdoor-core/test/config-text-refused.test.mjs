@@ -2,8 +2,8 @@
  * Issue #272 · emberdoor-config-write also refuses harmless commands whose text names Emberdoor's
  * configuration, and makes no exception for them.
  *
- * Two tables go through the real hook. `known-false-alarms.json` holds the shapes of 99 commands that
- * people and agents typed, with neutral names: none changes the project's configuration. Those marked
+ * Two tables go through the real hook. `known-false-alarms.json` holds the shapes of 101 commands that
+ * people and agents typed, with neutral names (two are of issue #408): none changes the project's configuration. Those marked
  * `passes` go on, because the name does not reach a command that could write; the others are refused. `config-text-reviewed.json` holds the inputs of an independent review, close to forms that
  * look harmless. If a change to the rule makes a row pass, that is not an improvement by itself: show
  * first that nothing else passes with it. The last tests check that what the message advises works.
@@ -35,7 +35,7 @@ async function notRefused(dir, rows) {
 const FALSE_ALARMS = table('known-false-alarms.json');
 const STILL_REFUSED = FALSE_ALARMS.filter((r) => !r.passes);
 test(`#272 of ${FALSE_ALARMS.length} known false alarms, ${STILL_REFUSED.length} are still refused and the others go on`, async () => {
-  assert.equal(FALSE_ALARMS.length, 99);
+  assert.equal(FALSE_ALARMS.length, 101);
   assert.deepEqual(await notRefused(root(), STILL_REFUSED), []);
   const going = FALSE_ALARMS.filter((r) => r.passes);
   assert.deepEqual(await notRefused(root(), going), going.map((r) => `none: ${r.command}`));
@@ -79,6 +79,7 @@ test('#272 the message says what was seen, how to go on and who changes the conf
     /pass --body-file, or -F to git commit/,
     /a person changes it, in an editor or in a reviewed commit/,
     /To read one of these files, use the Read tool/,
+    /the same holds for a folder whose name only ends in `\.emberdoor`/,
   ]) assert.match(reason, part);
 });
 

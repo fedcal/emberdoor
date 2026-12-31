@@ -32,6 +32,7 @@ writes them. Edit the file in your editor or in a reviewed commit.
 | `hookTiming` | `boolean` | `true` | true or false | every hook (hook_timing event, lib/emberdoor.mjs) |
 | `secretScan` | `boolean` | `true` | true or false | guard-write and guard-bash hooks, `memory_write`, `blackboard_write` (the search for credentials) |
 | `verifyOnStop` | `boolean` | `true` | true or false | stop-verify and receipt-relay hooks |
+| `defaultBranchCommit` | `string` | `"ask"` | one of "off", "ask", "deny" | guard-bash hook ([git-commit-default-branch](/en/reference/gates/git-commit-default-branch/) gate) |
 | `memoryRetrieval` | `object` | `{"maxFacts":8,"minScore":1,"promptMinScore":3}` | an object; sub-keys `maxFacts` (a positive number), `minScore` (a number >= 0), `promptMinScore` (a number >= 0) | `maxFacts`: prompt-context hook, `memory_search`. `minScore`: `memory_search` only. `promptMinScore`: prompt-context hook only |
 | `tokenBudgets` | `object` | `{}` | `{ "<wave or workflow>": { "tokens": <positive number>, "mode": "warn", "scope": "wave"|"workflow" } }` | session-end hook (warn only) |
 | `learning` | `object` | `{"correctionSessions":0}` | an object of the form { "correctionSessions": 3 } (a whole number of 2 or more, or 0 to switch it off) | prompt-context hook; `emberdoor memory candidates` |
@@ -132,26 +133,53 @@ unknown setting, and so is a declared key whose plugin is disabled.
 <!-- gen:pluginKeys -->
 | Key | Type | Declared by | Read by | Message for a wrong type (probe value: `null`) |
 |---|---|---|---|---|
-| `accounting.currency` | `string` | `emberdoor-accounting` | `scripts/check-journal.mjs`, `scripts/check-close.mjs`, `scripts/seal-journal.mjs` | `config.json: "accounting.currency" must be a string, got null — declared by emberdoor-accounting` |
-| `accounting.decimals` | `number` | `emberdoor-accounting` | `scripts/check-journal.mjs`, `scripts/check-close.mjs`, `scripts/seal-journal.mjs` | `config.json: "accounting.decimals" must be a number, got null — declared by emberdoor-accounting` |
-| `accounting.tolerances` | `object` | `emberdoor-accounting` | `scripts/check-close.mjs`, `scripts/seal-journal.mjs` | `config.json: "accounting.tolerances" must be an object, got null — declared by emberdoor-accounting` |
+| `accounting.currency` | `string` | `emberdoor-accounting` | `scripts/check-journal.mjs`, `scripts/check-close.mjs`, `scripts/seal-journal.mjs`, `scripts/statements-tie-check.mjs` | `config.json: "accounting.currency" must be a string, got null — declared by emberdoor-accounting` |
+| `accounting.decimals` | `number` | `emberdoor-accounting` | `scripts/check-journal.mjs`, `scripts/check-close.mjs`, `scripts/seal-journal.mjs`, `scripts/statements-tie-check.mjs` | `config.json: "accounting.decimals" must be a number, got null — declared by emberdoor-accounting` |
+| `accounting.jurisdiction` | `string` | `emberdoor-accounting` | `scripts/check-invoice-rules.mjs`, `scripts/check-invoice-statuses.mjs`, `scripts/check-records-chain.mjs`, `scripts/check-nexus-facts.mjs` | `config.json: "accounting.jurisdiction" must be a string, got null — declared by emberdoor-accounting` |
+| `accounting.tolerances` | `object` | `emberdoor-accounting` | `scripts/check-close.mjs`, `scripts/seal-journal.mjs`, `scripts/statements-tie-check.mjs`, `scripts/check-invoice-rules.mjs` | `config.json: "accounting.tolerances" must be an object, got null — declared by emberdoor-accounting` |
 | `business.actionLedger` | `boolean` | `emberdoor-business` | `hooks/action-ledger.mjs` | `config.json: "business.actionLedger" must be true or false, got null — declared by emberdoor-business` |
 | `business.actionClasses` | `object` | `emberdoor-business` | `hooks/action-ledger.mjs` | `config.json: "business.actionClasses" must be an object, got null — declared by emberdoor-business` |
 | `business.authorisation` | `string or object` | `emberdoor-business` | `hooks/action-ledger.mjs` | `config.json: "business.authorisation" must be a string or an object, got null — declared by emberdoor-business` |
 | `business.strategyMinOptions` | `number` | `emberdoor-business` | `registers/strategy-options.json` | `config.json: "business.strategyMinOptions" must be a number, got null — declared by emberdoor-business` |
 | `business.processRunbookAbove` | `number` | `emberdoor-business` | `registers/processes.json` | `config.json: "business.processRunbookAbove" must be a number, got null — declared by emberdoor-business` |
+| `business.okrRange` | `object` | `emberdoor-business` | `scripts/okr-lint.mjs` | `config.json: "business.okrRange" must be an object, got null — declared by emberdoor-business` |
+| `business.okrOrphans` | `string` | `emberdoor-business` | `scripts/okr-lint.mjs` | `config.json: "business.okrOrphans" must be a string, got null — declared by emberdoor-business` |
+| `business.okrDepth` | `number` | `emberdoor-business` | `scripts/okr-lint.mjs` | `config.json: "business.okrDepth" must be a number, got null — declared by emberdoor-business` |
+| `business.deliberationMinViews` | `number` | `emberdoor-business` | `scripts/deliberation-lint.mjs` | `config.json: "business.deliberationMinViews" must be a number, got null — declared by emberdoor-business` |
+| `business.deliberationRoles` | `object` | `emberdoor-business` | `scripts/deliberation-lint.mjs` | `config.json: "business.deliberationRoles" must be an object, got null — declared by emberdoor-business` |
+| `business.critiqueOptionalWhenReversible` | `boolean` | `emberdoor-business` | `scripts/deliberation-lint.mjs` | `config.json: "business.critiqueOptionalWhenReversible" must be true or false, got null — declared by emberdoor-business` |
+| `business.killCriterionGrades` | `array` | `emberdoor-business` | `scripts/assumption-lint.mjs` | `config.json: "business.killCriterionGrades" must be an array, got null — declared by emberdoor-business` |
+| `business.commsVariants` | `array` | `emberdoor-business` | `scripts/comms-check.mjs` | `config.json: "business.commsVariants" must be an array, got null — declared by emberdoor-business` |
+| `business.scenariosMax` | `number` | `emberdoor-business` | `registers/scenarios.json` | `config.json: "business.scenariosMax" must be a number, got null — declared by emberdoor-business` |
+| `business.portfolioHours` | `number` | `emberdoor-business` | `registers/portfolio.json` | `config.json: "business.portfolioHours" must be a number, got null — declared by emberdoor-business` |
+| `business.healthMaxExportAgeDays` | `number` | `emberdoor-business` | `registers/programme-checks.json` | `config.json: "business.healthMaxExportAgeDays" must be a number, got null — declared by emberdoor-business` |
 | `inventory.readingBudget` | `number` | `emberdoor-core` | `lib/inventory/cli.mjs` | `config.json: "inventory.readingBudget" must be a number, got null — declared by emberdoor-core` |
+| `inventory.history` | `boolean` | `emberdoor-core` | `lib/inventory/cli.mjs` | `config.json: "inventory.history" must be true or false, got null — declared by emberdoor-core` |
+| `inventory.historyCommits` | `number` | `emberdoor-core` | `lib/inventory/cli.mjs` | `config.json: "inventory.historyCommits" must be a number, got null — declared by emberdoor-core` |
 | `inventory.maxFileBytes` | `number` | `emberdoor-core` | `lib/inventory/cli.mjs` | `config.json: "inventory.maxFileBytes" must be a number, got null — declared by emberdoor-core` |
 | `deals.dataRoomFiles` | `array` | `emberdoor-deals` | `registers/data-room.json` | `config.json: "deals.dataRoomFiles" must be an array, got null — declared by emberdoor-deals` |
 | `architecture.deployableUnits` | `array` | `emberdoor-dev` | `registers/landscape.json` | `config.json: "architecture.deployableUnits" must be an array, got null — declared by emberdoor-dev` |
+| `architecture.foldersWithoutInterface` | `array` | `emberdoor-dev` | `skills/design-palette/scripts/project-folders.mjs` | `config.json: "architecture.foldersWithoutInterface" must be an array, got null — declared by emberdoor-dev` |
 | `finance.treasury` | `object` | `emberdoor-economics` | `scripts/cash-forecast.mjs` | `config.json: "finance.treasury" must be an object, got null — declared by emberdoor-economics` |
-| `finance.tolerances` | `object` | `emberdoor-economics` | `scripts/cash-forecast-check.mjs` | `config.json: "finance.tolerances" must be an object, got null — declared by emberdoor-economics` |
+| `finance.grants` | `object` | `emberdoor-economics` | `scripts/timesheet-check.mjs` | `config.json: "finance.grants" must be an object, got null — declared by emberdoor-economics` |
+| `finance.tolerances` | `object` | `emberdoor-economics` | `scripts/cash-forecast-check.mjs`, `scripts/reconcile-ledger-budget.mjs` | `config.json: "finance.tolerances" must be an object, got null — declared by emberdoor-economics` |
 | `games.engine` | `string` | `emberdoor-games` | `scripts/run-game.mjs` | `config.json: "games.engine" must be a string, got null — declared by emberdoor-games` |
 | `games.run` | `object` | `emberdoor-games` | `scripts/run-game.mjs` | `config.json: "games.run" must be an object, got null — declared by emberdoor-games` |
 | `games.tests` | `object` | `emberdoor-games` | `scripts/run-game.mjs` | `config.json: "games.tests" must be an object, got null — declared by emberdoor-games` |
 | `games.assets` | `object` | `emberdoor-games` | `scripts/check-assets.mjs` | `config.json: "games.assets" must be an object, got null — declared by emberdoor-games` |
+| `graph.include` | `array` | `emberdoor-graph` | `lib/scope.mjs` | `config.json: "graph.include" must be an array, got null — declared by emberdoor-graph` |
+| `graph.exclude` | `array` | `emberdoor-graph` | `lib/scope.mjs` | `config.json: "graph.exclude" must be an array, got null — declared by emberdoor-graph` |
+| `graph.aliases` | `object` | `emberdoor-graph` | `lib/scope.mjs` | `config.json: "graph.aliases" must be an object, got null — declared by emberdoor-graph` |
+| `graph.artifact` | `string` | `emberdoor-graph` | `lib/store.mjs` | `config.json: "graph.artifact" must be a string, got null — declared by emberdoor-graph` |
+| `graph.maxFileBytes` | `number` | `emberdoor-graph` | `lib/scope.mjs` | `config.json: "graph.maxFileBytes" must be a number, got null — declared by emberdoor-graph` |
+| `graph.maxFiles` | `number` | `emberdoor-graph` | `lib/scope.mjs` | `config.json: "graph.maxFiles" must be a number, got null — declared by emberdoor-graph` |
+| `graph.deadlineSeconds` | `number` | `emberdoor-graph` | `lib/scope.mjs` | `config.json: "graph.deadlineSeconds" must be a number, got null — declared by emberdoor-graph` |
+| `graph.queryBudget` | `number` | `emberdoor-graph` | `lib/cli.mjs` | `config.json: "graph.queryBudget" must be a number, got null — declared by emberdoor-graph` |
+| `graph.queryDepth` | `number` | `emberdoor-graph` | `lib/cli.mjs` | `config.json: "graph.queryDepth" must be a number, got null — declared by emberdoor-graph` |
 | `growth.claimGuard` | `boolean` | `emberdoor-growth` | `hooks/guard-claims.mjs` | `config.json: "growth.claimGuard" must be true or false, got null — declared by emberdoor-growth` |
 | `infra.backups` | `object` | `emberdoor-infra` | `registers/backups.json` | `config.json: "infra.backups" must be an object, got null — declared by emberdoor-infra` |
+| `legal.noticeWindowDays` | `number` | `emberdoor-legal` | `registers/contracts.json` | `config.json: "legal.noticeWindowDays" must be a number, got null — declared by emberdoor-legal` |
+| `marketing.socialChannels` | `array` | `emberdoor-marketing` |  | `config.json: "marketing.socialChannels" must be an array, got null — declared by emberdoor-marketing` |
 | `marketing.limitMaxAgeDays` | `number` | `emberdoor-marketing` | `lib/publication.mjs` | `config.json: "marketing.limitMaxAgeDays" must be a number, got null — declared by emberdoor-marketing` |
 | `marketing.disclosureWording` | `array` | `emberdoor-marketing` | `lib/publication.mjs` | `config.json: "marketing.disclosureWording" must be an array, got null — declared by emberdoor-marketing` |
 | `marketing.approvers` | `array` | `emberdoor-marketing` | `scripts/check-post.mjs`, `scripts/check-video.mjs` | `config.json: "marketing.approvers" must be an array, got null — declared by emberdoor-marketing` |
@@ -165,16 +193,39 @@ unknown setting, and so is a declared key whose plugin is disabled.
 | `marketing.loudnessTarget` | `number` | `emberdoor-marketing` | `scripts/check-video.mjs` | `config.json: "marketing.loudnessTarget" must be a number, got null — declared by emberdoor-marketing` |
 | `marketing.loudnessTolerance` | `number` | `emberdoor-marketing` | `scripts/check-video.mjs` | `config.json: "marketing.loudnessTolerance" must be a number, got null — declared by emberdoor-marketing` |
 | `marketing.truePeakMax` | `number` | `emberdoor-marketing` | `scripts/check-video.mjs` | `config.json: "marketing.truePeakMax" must be a number, got null — declared by emberdoor-marketing` |
+| `marketing.channelLimits` | `object` | `emberdoor-marketing` | `scripts/check-calendar.mjs` | `config.json: "marketing.channelLimits" must be an object, got null — declared by emberdoor-marketing` |
+| `marketing.paths` | `object` | `emberdoor-marketing` | `scripts/check-segments.mjs`, `scripts/check-plan.mjs`, `scripts/check-brand-kit.mjs` | `config.json: "marketing.paths" must be an object, got null — declared by emberdoor-marketing` |
+| `marketing.utmMediums` | `array` | `emberdoor-marketing` | `scripts/check-campaign-links.mjs` | `config.json: "marketing.utmMediums" must be an array, got null — declared by emberdoor-marketing` |
+| `marketing.listening` | `object` | `emberdoor-marketing` | `scripts/listen.mjs` | `config.json: "marketing.listening" must be an object, got null — declared by emberdoor-marketing` |
+| `marketing.disclosure` | `object` | `emberdoor-marketing` | `scripts/check-partners.mjs` | `config.json: "marketing.disclosure" must be an object, got null — declared by emberdoor-marketing` |
+| `marketing.report` | `object` | `emberdoor-marketing` | `scripts/campaign-report.mjs` | `config.json: "marketing.report" must be an object, got null — declared by emberdoor-marketing` |
+| `marketing.tracking` | `object` | `emberdoor-marketing` | `scripts/tracking-check.mjs` | `config.json: "marketing.tracking" must be an object, got null — declared by emberdoor-marketing` |
+| `marketing.site` | `object` | `emberdoor-marketing` | `scripts/check-site.mjs` | `config.json: "marketing.site" must be an object, got null — declared by emberdoor-marketing` |
+| `marketing.siteHosts` | `array` | `emberdoor-marketing` | `scripts/check-paid-search.mjs` | `config.json: "marketing.siteHosts" must be an array, got null — declared by emberdoor-marketing` |
+| `marketing.allowedDestinations` | `array` | `emberdoor-marketing` | `scripts/check-paid-search.mjs` | `config.json: "marketing.allowedDestinations" must be an array, got null — declared by emberdoor-marketing` |
+| `office.notify` | `boolean` | `emberdoor-office` | `lib/cli.mjs` | `config.json: "office.notify" must be true or false, got null — declared by emberdoor-office` |
+| `office.notifyAfterSeconds` | `number` | `emberdoor-office` | `lib/cli.mjs` | `config.json: "office.notifyAfterSeconds" must be a number, got null — declared by emberdoor-office` |
+| `office.quietHours` | `string` | `emberdoor-office` | `lib/cli.mjs` | `config.json: "office.quietHours" must be a string, got null — declared by emberdoor-office` |
 | `people.maxPeople` | `number` | `emberdoor-people` | `registers/skill-holders.json` | `config.json: "people.maxPeople" must be a number, got null — declared by emberdoor-people` |
 | `people.hoursPerWeek` | `number` | `emberdoor-people` | `registers/skill-needs.json` | `config.json: "people.hoursPerWeek" must be a number, got null — declared by emberdoor-people` |
+| `people.accessInactiveDays` | `number` | `emberdoor-people` | `scripts/access-review.mjs` | `config.json: "people.accessInactiveDays" must be a number, got null — declared by emberdoor-people` |
+| `people.accessReviewDays` | `number` | `emberdoor-people` | `scripts/access-review.mjs` | `config.json: "people.accessReviewDays" must be a number, got null — declared by emberdoor-people` |
+| `procurement.categories` | `array` | `emberdoor-procurement` | `scripts/vendor-score.mjs` | `config.json: "procurement.categories" must be an array, got null — declared by emberdoor-procurement` |
 | `research.survey` | `object` | `emberdoor-research` | `scripts/report-survey.mjs` | `config.json: "research.survey" must be an object, got null — declared by emberdoor-research` |
+| `research.documents` | `object` | `emberdoor-research` | `skills/docs-site/scripts/doc-normalise.mjs` | `config.json: "research.documents" must be an object, got null — declared by emberdoor-research` |
+| `research.insights` | `object` | `emberdoor-research` | `scripts/insight-lint.mjs` | `config.json: "research.insights" must be an object, got null — declared by emberdoor-research` |
 | `risk.exerciseIntervalDays` | `number` | `emberdoor-risk` | `registers/critical-activities.json` | `config.json: "risk.exerciseIntervalDays" must be a number, got null — declared by emberdoor-risk` |
 | `sales.promotions` | `object` | `emberdoor-sales` | `scripts/check-price-floor.mjs` | `config.json: "sales.promotions" must be an object, got null — declared by emberdoor-sales` |
 | `sales.catalogue` | `object` | `emberdoor-sales` | `scripts/check-catalogue.mjs` | `config.json: "sales.catalogue" must be an object, got null — declared by emberdoor-sales` |
+| `sales.pipeline` | `object` | `emberdoor-sales` | `scripts/check-pipeline.mjs`, `scripts/won-to-intent.mjs` | `config.json: "sales.pipeline" must be an object, got null — declared by emberdoor-sales` |
+| `sales.forecast` | `object` | `emberdoor-sales` | `scripts/forecast.mjs` | `config.json: "sales.forecast" must be an object, got null — declared by emberdoor-sales` |
+| `sales.answers` | `object` | `emberdoor-sales` | `scripts/answers-lint.mjs` | `config.json: "sales.answers" must be an object, got null — declared by emberdoor-sales` |
 | `security.alertQueue` | `object` | `emberdoor-security` | `registers/alert-queue.json` | `config.json: "security.alertQueue" must be an object, got null — declared by emberdoor-security` |
 | `security.vulnerabilityLists` | `object` | `emberdoor-security` | `scripts/triage-vulnerabilities.mjs` | `config.json: "security.vulnerabilityLists" must be an object, got null — declared by emberdoor-security` |
 | `security.incidents` | `object` | `emberdoor-security` | `scripts/check-incident.mjs` | `config.json: "security.incidents" must be an object, got null — declared by emberdoor-security` |
 | `support.experience` | `object` | `emberdoor-support` | `scripts/experience-metrics.mjs` | `config.json: "support.experience" must be an object, got null — declared by emberdoor-support` |
+| `support.assistant` | `object` | `emberdoor-support` | `scripts/check-assistant.mjs` | `config.json: "support.assistant" must be an object, got null — declared by emberdoor-support` |
+| `sustainability.factorsFile` | `string` | `emberdoor-sustainability` | `scripts/emissions-inventory.mjs` | `config.json: "sustainability.factorsFile" must be a string, got null — declared by emberdoor-sustainability` |
 <!-- /gen:pluginKeys -->
 
 ## Default protected paths
@@ -288,6 +339,7 @@ one of these messages per mistake. The probe value is what the generator wrote t
 | `hookTiming` has the wrong type (probe value: `null`) | `config.json: "hookTiming" must be true or false, got null — using the built-in default instead` |
 | `secretScan` has the wrong type (probe value: `null`) | `config.json: "secretScan" must be true or false, got null — using the built-in default instead` |
 | `verifyOnStop` has the wrong type (probe value: `null`) | `config.json: "verifyOnStop" must be true or false, got null — using the built-in default instead` |
+| `defaultBranchCommit` has the wrong type (probe value: `null`) | `config.json: "defaultBranchCommit" must be one of "off", "ask", "deny", got null — using the built-in default instead` |
 | `memoryRetrieval` has the wrong type (probe value: `null`) | `config.json: "memoryRetrieval" must be an object, got null — using the built-in default instead` |
 | `learning` has the wrong type (probe value: `null`) | `config.json: "learning" must be an object of the form { "correctionSessions": 3 } (a whole number of 2 or more, or 0 to switch it off), got null — using the built-in default instead` |
 | `overheadBudget` has the wrong type (probe value: `null`) | `config.json: "overheadBudget" must be an object of the form { "eagerTokens": 5000, "recallTokens": 150 } with positive numbers, got null — using the built-in default instead` |

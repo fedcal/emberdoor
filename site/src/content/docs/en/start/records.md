@@ -1,7 +1,7 @@
 ---
 title: What Emberdoor records and contacts
 description: Every network connection the plugins and the desktop application make, every program they start and every file they keep.
-last_reviewed: 2026-12-31
+last_reviewed: "2026-12-31"
 ---
 
 This page lists what the code of the plugins and of the desktop application does on your computer. A test compares it with the source. The test knows the ways to open a connection by their names, from one list, so a call hidden on purpose would escape it. Claude Code, the model and the commands you run have their own network use, which is not listed here.

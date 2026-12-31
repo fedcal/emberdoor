@@ -32,7 +32,8 @@ escalates an Edit of them to you as a prompt.
 
 Overridable ids are eight of the nine Bash rules (`rm-recursive-force`,
 `git-push-force`, `git-reset-hard-remote`, `git-clean-force`, `db-drop`, `chmod-777`,
-`curl-pipe-shell`, `history-rewrite`) plus `protected-path` and `read-before-write`. The ninth,
+`curl-pipe-shell`, `history-rewrite`) plus `git-discard-work`,
+`git-commit-default-branch`, `protected-path` and `read-before-write`. The ninth,
 `emberdoor-config-write`, has no override: it guards `overrides.json` itself, so an entry naming it
 has no effect. Secret
 detection, the completion-claim check, the subagent firewall and the connector gate have no override id.
@@ -70,6 +71,7 @@ Edit `.emberdoor/config.json`. A value of the wrong type is ignored with a messa
 | `secretScan` | boolean | `true` | `false` turns every secret detector off. |
 | `verifyOnStop` | boolean | `true` | `false` turns the completion-claim check off. |
 | `readBeforeWrite` | boolean | `true` | `false` turns the read-before-write escalation off. |
+| `defaultBranchCommit` | `"off"`, `"ask"`, `"deny"` | `"ask"` | What happens when Claude commits on the default branch. `deny` refuses also at `enforcement: "warn"`; `off` says nothing. |
 | `protectedPaths` | array of globs | about 40 built-in globs | Replace the list. A profile can add but never remove defaults. |
 | `handoffSummaryTokenBudget` | positive number | `300` | A subagent reply above three times this value is rejected. |
 | `connectors.gate` | boolean | on when absent | `false` switches the connector gate off. |

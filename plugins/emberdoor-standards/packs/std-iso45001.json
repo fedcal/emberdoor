@@ -1,0 +1,102 @@
+{
+  "schema": "pack.v2",
+  "pack": {
+    "id": "std-iso45001",
+    "kind": "standard",
+    "name": "ISO 45001:2018 — occupational health and safety management systems",
+    "scope": "For an organisation that has adopted ISO 45001:2018 with Amendment 1:2024 and has people who work for it. A new edition is under enquiry. Almost nothing of this can be seen in a repository, so the answer is undetermined, with a question for a person, until somebody shows the evidence.",
+    "lastReviewed": null,
+    "sources": [
+      {
+        "instrument": "ISO 45001:2018: title, edition and status in ISO Open Data, file of 9 December 2026 (ODC-By 1.0)",
+        "url": "https://isopublicstorageprod.blob.core.windows.net/opendata/_latest/iso_deliverables_metadata/json/iso_deliverables_metadata.jsonl",
+        "checkedOn": "2026-12-25"
+      },
+      {
+        "instrument": "ISO 45001:2018/Amd 1:2024: title, edition and status in ISO Open Data, file of 9 December 2026 (ODC-By 1.0)",
+        "url": "https://isopublicstorageprod.blob.core.windows.net/opendata/_latest/iso_deliverables_metadata/json/iso_deliverables_metadata.jsonl",
+        "checkedOn": "2026-12-25"
+      }
+    ],
+    "verificationRequired": "Automated technical assessment. Not legal advice, and not an audit. lastReviewed is null: no qualified person has confirmed this pack. Clause numbers and requirements of a standard whose text is sold were not read; each control that rests on one says so and carries unverifiedCitation. Check them in the edition you own before relying on any of them.",
+    "edition": "2018",
+    "watch": {
+      "stage": "ISO/DIS 45001, stage 40.60",
+      "nextEdition": null,
+      "checkedOn": "2026-12-25"
+    },
+    "appliesWhen": {
+      "allOf": [
+        "adopts.iso45001"
+      ]
+    }
+  },
+  "controls": [
+    {
+      "controlId": "std-iso45001-2018-hazards",
+      "theme": "health-safety",
+      "instrument": "ISO 45001:2018 (hazards and risks)",
+      "requirement": "Not verified: the text is sold. Our own check, not what a clause says: the dangers of each kind of work are known, remote work included, and something is done about each.",
+      "appliesWhen": {
+        "allOf": [
+          "adopts.iso45001",
+          "site.has-employees"
+        ]
+      },
+      "evidenceHints": [
+        "ask: when were the hazards of each kind of work last assessed, and by whom",
+        "doc: the record that shows the answer, wherever it is kept"
+      ],
+      "severity": "high",
+      "normative": "requirement",
+      "repoObservable": "none",
+      "owner": "operations",
+      "edition": "2018",
+      "unverifiedCitation": true
+    },
+    {
+      "controlId": "std-iso45001-2018-participation",
+      "theme": "health-safety",
+      "instrument": "ISO 45001:2018 (consultation of workers)",
+      "requirement": "Not verified: the text is sold. Our own check, not what a clause says: the people who do the work take part in the decisions about their safety.",
+      "appliesWhen": {
+        "allOf": [
+          "adopts.iso45001",
+          "site.has-employees"
+        ]
+      },
+      "evidenceHints": [
+        "ask: how do workers take part in decisions on health and safety, and what did they last change",
+        "doc: the record that shows the answer, wherever it is kept"
+      ],
+      "severity": "medium",
+      "normative": "requirement",
+      "repoObservable": "none",
+      "owner": "operations",
+      "edition": "2018",
+      "unverifiedCitation": true
+    },
+    {
+      "controlId": "std-iso45001-2018-incidents",
+      "theme": "health-safety",
+      "instrument": "ISO 45001:2018 (accidents and near misses)",
+      "requirement": "Not verified: the text is sold. Our own check, not what a clause says: accidents and near misses are reported, looked into and lead to a change.",
+      "appliesWhen": {
+        "allOf": [
+          "adopts.iso45001",
+          "site.has-employees"
+        ]
+      },
+      "evidenceHints": [
+        "ask: how many accidents and near misses were recorded in the last year, and what followed",
+        "doc: the record that shows the answer, wherever it is kept"
+      ],
+      "severity": "high",
+      "normative": "requirement",
+      "repoObservable": "none",
+      "owner": "operations",
+      "edition": "2018",
+      "unverifiedCitation": true
+    }
+  ]
+}

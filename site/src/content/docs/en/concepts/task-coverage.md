@@ -42,42 +42,52 @@ Exit `0` when every catalogue is sound, `1` when an entry points at something th
 
 <!-- gen:task-coverage:start -->
 
-Output of `node scripts/task-coverage.mjs` (exit 0), generated from the catalogues in `plugins/*/references/tasks.json`:
+Output of `node scripts/task-coverage.mjs` (exit 1), generated from the catalogues in `plugins/*/references/tasks.json`:
 
 ```text
 Real-task coverage (ROADMAP §2.2)
 
-  emberdoor-accounting  6/13 covered (46%)  R 6/13 · H 0/0
-  emberdoor-ai          no catalogue
-  emberdoor-assurance   no catalogue
-  emberdoor-business    4/9 covered (44%)  R 2/4 · H 2/5
-  emberdoor-core        no catalogue
-  emberdoor-data        no catalogue
-  emberdoor-deals       no catalogue
-  emberdoor-delivery    no catalogue
-  emberdoor-dev         no catalogue
-  emberdoor-economics   no catalogue
-  emberdoor-games       no catalogue
-  emberdoor-growth      no catalogue
-  emberdoor-infra       2/4 covered (50%)  R 0/0 · H 2/4
-  emberdoor-legal       no catalogue
-  emberdoor-marketing   no catalogue
-  emberdoor-office      no catalogue
-  emberdoor-ops         no catalogue
-  emberdoor-oss         no catalogue
-  emberdoor-people      1/3 covered (33%)  R 0/1 · H 1/2
-  emberdoor-platforms   no catalogue
-  emberdoor-pmo         no catalogue
-  emberdoor-quality     no catalogue
-  emberdoor-research    no catalogue
-  emberdoor-risk        no catalogue
-  emberdoor-sales       no catalogue
-  emberdoor-security    5/7 covered (71%)  R 2/3 · H 3/4
-  emberdoor-service     no catalogue
-  emberdoor-standards   no catalogue
-  emberdoor-support     no catalogue
-  emberdoor-tax         no catalogue
-  emberdoor-workflow    no catalogue
+  emberdoor-accounting      10/13 covered (77%)  R 10/13 · H 0/0
+  emberdoor-ai              no catalogue
+  emberdoor-assurance       no catalogue
+  emberdoor-business        14/19 covered (74%)  R 2/4 · H 12/15
+  emberdoor-core            no catalogue
+  emberdoor-data            no catalogue
+  emberdoor-deals           no catalogue
+  emberdoor-delivery        no catalogue
+  emberdoor-dev             no catalogue
+  emberdoor-economics       no catalogue
+  emberdoor-games           no catalogue
+  emberdoor-graph           no catalogue
+  emberdoor-growth          no catalogue
+  emberdoor-infra           2/4 covered (50%)  R 0/0 · H 2/4
+  emberdoor-legal           no catalogue
+  emberdoor-marketing       no catalogue
+  emberdoor-mobile          6/7 covered (86%)  R 0/0 · H 6/7
+  emberdoor-office          no catalogue
+  emberdoor-ops             no catalogue
+  emberdoor-oss             no catalogue
+  emberdoor-people          6/6 covered (100%)  R 4/4 · H 2/2
+    ✗ emberdoor-people: task "close-access-of-leavers": its tests mention none of its assets, so nothing shows they exercise them
+  emberdoor-platforms       no catalogue
+  emberdoor-pmo             no catalogue
+  emberdoor-procurement     5/5 covered (100%)  R 2/2 · H 3/3
+    ✗ emberdoor-procurement: task "see-renewals-in-time": its tests mention none of its assets, so nothing shows they exercise them
+    ✗ emberdoor-procurement: task "list-ict-contracts-of-a-financial-entity": its tests mention none of its assets, so nothing shows they exercise them
+  emberdoor-quality         no catalogue
+  emberdoor-research        no catalogue
+  emberdoor-risk            no catalogue
+  emberdoor-sales           no catalogue
+  emberdoor-security        5/7 covered (71%)  R 2/3 · H 3/4
+  emberdoor-service         no catalogue
+  emberdoor-standards       no catalogue
+  emberdoor-support         no catalogue
+  emberdoor-sustainability  2/2 covered (100%)  R 0/0 · H 2/2
+    ✗ emberdoor-sustainability: task "choose-topics-and-targets": its tests mention none of its assets, so nothing shows they exercise them
+  emberdoor-tax             no catalogue
+  emberdoor-workflow        no catalogue
+
+A catalogue entry is broken. Fix the pointer; never delete a task to raise the ratio.
 ```
 
 <!-- gen:task-coverage:end -->

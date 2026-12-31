@@ -1,0 +1,115 @@
+{
+  "format": "register.1",
+  "id": "audit-programme",
+  "title": "Internal audit programme",
+  "purpose": "Which areas are audited against which standard, how often, when, and by whom?",
+  "boundary": "A clean check says each area has an auditor who does not own it, a day and a report for the last audit. It does not say that the audit was good.",
+  "requirements": [
+    "ROADMAP M72"
+  ],
+  "fields": {
+    "area": {
+      "type": "text",
+      "about": "What is audited.",
+      "required": true
+    },
+    "standards": {
+      "type": "list",
+      "about": "Against which adopted standards.",
+      "required": true,
+      "of": {
+        "type": "text",
+        "pattern": "adopts\\.[a-z0-9][a-z0-9-]*"
+      },
+      "min": 1
+    },
+    "owner": {
+      "type": "person",
+      "about": "Who answers for the area.",
+      "required": true
+    },
+    "auditor": {
+      "type": "person",
+      "about": "Who audits it. Never the owner.",
+      "required": true
+    },
+    "everyMonths": {
+      "type": "number",
+      "about": "How often, in months.",
+      "required": true,
+      "min": 1,
+      "max": 60,
+      "whole": true
+    },
+    "lastAudit": {
+      "type": "date",
+      "about": "The day the last audit ended. Leave out when there was none.",
+      "notFuture": true
+    },
+    "report": {
+      "type": "evidence",
+      "about": "The report of the last audit."
+    },
+    "nextAudit": {
+      "type": "date",
+      "about": "The day the next audit ends at the latest.",
+      "required": true
+    }
+  },
+  "rules": [
+    {
+      "id": "auditor-owns-the-area",
+      "kind": "compare",
+      "field": "auditor",
+      "is": "!=",
+      "than": {
+        "field": "owner"
+      },
+      "why": "Nobody can audit their own work."
+    },
+    {
+      "id": "audit-without-report",
+      "kind": "need",
+      "when": {
+        "lastAudit": {
+          "filled": true
+        }
+      },
+      "fields": [
+        "report"
+      ],
+      "why": "An audit leaves a report."
+    },
+    {
+      "id": "audit-overdue",
+      "kind": "due",
+      "field": "nextAudit",
+      "why": "The day of the next audit has passed."
+    },
+    {
+      "id": "area-twice",
+      "kind": "unique",
+      "fields": [
+        "area"
+      ],
+      "why": "Two rows for one area can disagree."
+    }
+  ],
+  "example": [
+    {
+      "id": "audit-release",
+      "area": "How releases are made",
+      "standards": [
+        "adopts.iso9001",
+        "adopts.iso27001"
+      ],
+      "owner": "Ada Example",
+      "auditor": "Bruno Example",
+      "everyMonths": 12,
+      "lastAudit": "2026-10-10",
+      "report": "docs/audits/2026-10-10-release.md",
+      "nextAudit": "2027-10-10"
+    }
+  ],
+  "exampleOn": "2026-12-31"
+}

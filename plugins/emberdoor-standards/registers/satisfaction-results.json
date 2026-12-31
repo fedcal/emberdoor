@@ -1,0 +1,71 @@
+{
+  "format": "register.1",
+  "id": "satisfaction-results",
+  "title": "Satisfaction of customers",
+  "purpose": "Which figure did we publish, and from which answers does it come?",
+  "boundary": "A clean check says the figure names its answers. Flow F31 counts it again from them. It does not say that those who answered speak for the others.",
+  "requirements": [
+    "REQ-STD-014"
+  ],
+  "fields": {
+    "period": {
+      "type": "text",
+      "about": "The period, for example 2026-Q4.",
+      "required": true
+    },
+    "responses": {
+      "type": "path",
+      "about": "The export with one row for each answer.",
+      "required": true,
+      "file": true
+    },
+    "column": {
+      "type": "text",
+      "about": "The column with the score.",
+      "required": true
+    },
+    "satisfiedFrom": {
+      "type": "number",
+      "about": "The lowest score that counts as satisfied.",
+      "required": true
+    },
+    "highest": {
+      "type": "number",
+      "about": "The highest score a person can give.",
+      "required": true
+    },
+    "csat": {
+      "type": "number",
+      "about": "The figure, in percent.",
+      "required": true,
+      "min": 0,
+      "max": 100
+    },
+    "computedOn": {
+      "type": "date",
+      "about": "The day it was computed.",
+      "required": true,
+      "notFuture": true
+    },
+    "owner": {
+      "type": "person",
+      "about": "Who answers for it.",
+      "required": true
+    }
+  },
+  "rules": [],
+  "example": [
+    {
+      "id": "csat-q4",
+      "period": "2026-Q4",
+      "responses": "docs/support/q4.csv",
+      "column": "score",
+      "satisfiedFrom": 4,
+      "highest": 5,
+      "csat": 75,
+      "computedOn": "2026-12-20",
+      "owner": "Ada Example"
+    }
+  ],
+  "exampleOn": "2026-12-31"
+}

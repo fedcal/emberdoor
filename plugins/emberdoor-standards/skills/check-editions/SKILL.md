@@ -67,7 +67,8 @@ emberdoor.mjs register check standards --file ${CLAUDE_PLUGIN_ROOT}/data/standar
 
 The command comes from `emberdoor-core`. If it does not know `register`, that plugin is too old: say so and stop.
 
-For each entry past its day, open the address in `official` and compare the edition, the title and the status.
+For each entry past its day, open the address in `official`. An entry without it comes from ISO Open Data: search the file in
+`source`, and open no page of the ISO site, because its terms forbid agents. Then compare the edition, the title and the status.
 
 - The page opens and says the same: tell the person the entry still holds, with today's date.
 - The page says something else: report the old and the new value with the address.

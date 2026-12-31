@@ -1,0 +1,127 @@
+{
+  "format": "register.1",
+  "id": "programme-checks",
+  "title": "Programme health",
+  "purpose": "Where the last report says a milestone is complete, does the command that proves it agree?",
+  "boundary": "A clean check says no recorded gate failed and the tracker export is recent. Only programme-health.mjs sees a milestone of the plan that has no row. Neither says that the right things are being built.",
+  "requirements": [
+    "REQ-CONS-STRAT-028"
+  ],
+  "settings": {
+    "exportAge": {
+      "key": "business.healthMaxExportAgeDays",
+      "type": "number",
+      "ask": "How old, in days, may the tracker export behind a status report be?"
+    }
+  },
+  "fields": {
+    "plan": {
+      "type": "path",
+      "about": "The plan.v1 file the milestone belongs to.",
+      "required": true
+    },
+    "milestone": {
+      "type": "text",
+      "about": "The id of the wave in that plan.",
+      "required": true
+    },
+    "command": {
+      "type": "text",
+      "about": "A command of the gate of that wave, as the plan writes it.",
+      "required": true
+    },
+    "exitCode": {
+      "type": "number",
+      "about": "What it answered.",
+      "required": true,
+      "whole": true
+    },
+    "ranOn": {
+      "type": "date",
+      "about": "The day it ran.",
+      "required": true,
+      "notFuture": true
+    },
+    "reported": {
+      "type": "choice",
+      "about": "What the last status report says. Filled in after the command ran.",
+      "required": true,
+      "values": [
+        "complete",
+        "in-progress",
+        "not-started",
+        "not-mentioned"
+      ]
+    },
+    "exportOn": {
+      "type": "date",
+      "about": "The day of the tracker export the report was made from.",
+      "required": true,
+      "notFuture": true
+    },
+    "checkedBy": {
+      "type": "text",
+      "about": "Who ran it: somebody who did not write the report.",
+      "required": true
+    }
+  },
+  "rules": [
+    {
+      "id": "complete-and-failing",
+      "kind": "forbid",
+      "when": {
+        "reported": "complete",
+        "exitCode": {
+          "not": 0
+        }
+      },
+      "why": "The report says complete, and the command that proves it failed."
+    },
+    {
+      "id": "gate-failing",
+      "kind": "forbid",
+      "when": {
+        "exitCode": {
+          "not": 0
+        },
+        "reported": {
+          "not": "complete"
+        }
+      },
+      "why": "The command that proves this milestone failed. A failed gate is never clean, whatever the report says."
+    },
+    {
+      "id": "stale-export",
+      "kind": "age",
+      "field": "exportOn",
+      "max": {
+        "setting": "exportAge"
+      },
+      "unit": "days",
+      "why": "The report rests on an export older than you allow."
+    },
+    {
+      "id": "checked-twice",
+      "kind": "unique",
+      "fields": [
+        "plan",
+        "milestone",
+        "command"
+      ],
+      "why": "One row for one command: when you run it again, write the new answer over the old one."
+    }
+  ],
+  "example": [
+    {
+      "id": "h1",
+      "plan": "plans/support.json",
+      "milestone": "M2",
+      "command": "npm run test:e2e",
+      "exitCode": 0,
+      "ranOn": "2026-12-31",
+      "reported": "complete",
+      "exportOn": "2026-12-31",
+      "checkedBy": "programme-assurer"
+    }
+  ]
+}

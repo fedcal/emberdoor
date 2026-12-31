@@ -23,6 +23,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { spawnSync } from './bounded-spawn.mjs';
+import { ended } from './installer-status.mjs';
 import { fileURLToPath } from 'node:url';
 
 import { ensureDirs } from '../lib/emberdoor.mjs';
@@ -118,7 +119,7 @@ describe('F1d: the CLI and the installer never widen permissions, and never touc
     const home = fakeHome();
     const before = snapshot(home);
     const r = run(INSTALL, ['--profile', 'startup-mvp', '--target', home], home, home);
-    assert.equal(r.status, 1, r.stdout);
+    ended(r, 1);
     assert.match(r.stderr, /refusing to install: .*is your home directory/);
     assertHomeUntouched(home, before, 'install --target ~');
   });
@@ -132,7 +133,7 @@ describe('F1d: the CLI and the installer never widen permissions, and never touc
     assert.equal(r.status, 1);
     assert.match(r.stderr, /resolves to your user settings file/);
     const i = run(INSTALL, ['--profile', 'startup-mvp', '--target', root], root, home);
-    assert.equal(i.status, 1);
+    ended(i, 1);
     assert.match(i.stderr, /resolves to your user settings file/);
     assertHomeUntouched(home, before, '.claude symlink');
   });
@@ -178,7 +179,7 @@ describe('F1d: the CLI and the installer never widen permissions, and never touc
     assert.match(r.stderr, /neither a git repository nor an Emberdoor project; run this inside a repository/);
     assert.ok(!fs.existsSync(path.join(loose, '.claude')) && !fs.existsSync(path.join(loose, '.emberdoor')));
     const i = run(INSTALL, ['--profile', 'startup-mvp', '--target', loose], loose, home);
-    assert.equal(i.status, 1);
+    ended(i, 1);
     assert.ok(!fs.existsSync(path.join(loose, '.claude')) && !fs.existsSync(path.join(loose, '.emberdoor')));
   });
 
@@ -230,6 +231,27 @@ describe('F1d: the CLI and the installer never widen permissions, and never touc
     ensureDirs(onlyEmberdoor);
     assert.equal(unsafeProjectRoot(onlyEmberdoor, home), null);
   });
+});
+
+// NTFS file numbers are 64 bits: a sequence number above a 48-bit record number. Past 2^53 a JavaScript number
+// rounds them, so two folders made one after the other can read as one. Told here to the file system, so that it
+// fails on every platform: `bigint` gets the number, a plain stat gets it rounded, as Node does.
+test('two folders whose file numbers differ past 2^53 are two folders, and one number is still one', (t) => {
+  const root = tmp('emberdoor-review6-id-');
+  fs.mkdirSync(path.join(root, '.git'));
+  const home = tmp('emberdoor-review6-idhome-');
+  const first = (1000n << 48n) + 5000n;
+  const ids = new Map([[root, first], [home, first + 1n]]);
+  assert.equal(Number(first), Number(first + 1n), 'the fixture is past what a double holds');
+  const real = fs.statSync.bind(fs);
+  t.mock.method(fs, 'statSync', (file, options) => {
+    const ino = ids.get(file);
+    if (ino === undefined) return real(file, options);
+    return options?.bigint ? { dev: 1n, ino } : { dev: 1, ino: Number(ino) };
+  });
+  assert.equal(unsafeProjectRoot(root, [home]), null);
+  ids.set(home, first);
+  assert.match(unsafeProjectRoot(root, [home]), /is your home directory/);
 });
 
 test('withheldEdits prints lists as the union with what the project has', () => {

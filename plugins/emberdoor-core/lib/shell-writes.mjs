@@ -18,8 +18,8 @@
  *    command that copies standard input (cat, tee, a bare redirection), and the script of
  *    sed -i / perl -i. In PowerShell: the arguments of the write cmdlets and a string literal or
  *    here-string at the head of a pipeline. Content is tied to the targets of its own pipeline;
- *  - nested shell: the string of `sh -c '…'` and a heredoc or here-string a shell reads as its
- *    script are judged as commands of their own, MAX_DEPTH deep.
+ *  - nested shell: the string of `sh -c '…'`, a heredoc or here-string a shell reads as its script, and the text for
+ *    PowerShell or `cmd` (lib/inner-texts.mjs) are judged as commands of their own, MAX_DEPTH deep.
  *
  * A target with a variable in it is judged as typed and with every value the command gives the variable
  * (lib/shell-values.mjs).
@@ -27,6 +27,9 @@
  * A command that walks folders and hands what it finds to a writer (`find … -exec rm {} +`, `… | xargs rm`) is judged
  * as the command it runs for the files of the state folder (lib/walked-files.mjs). A name under the state folder that
  * is known only in part is judged as the always-asked file it can be (lib/state-names.mjs).
+ *
+ * A command that names the home folder (`~`, `$HOME`, `cd` alone) is judged once as typed and once with that folder
+ * filled in, unless it sets HOME itself: the first reading keeps every rule for a folder that is not known.
  *
  * What cannot be read is not guessed silently. A target that is only a substitution (`> "$OUT"`)
  * names no path: nothing is matched, but inline content written to it is still scanned. A
@@ -53,18 +56,33 @@ import os from 'node:os';
 import path from 'node:path';
 import {
   CD, DEST_LAST, IN_PLACE, QUOTED_GT, SUBST, tokenize, parse, writeTargets, optionValues, gitParts, changeDirectory,
-  expandBraces, globCouldBe, withSubst, toPosix, isAbsolute, quoteReadings,
+  expandBraces, globCouldBe, withSubst, toPosix, isAbsolute, quoteReadings, resolveAgainst,
 } from './switchboard-write.mjs';
 import { ALWAYS_PROTECTED, writeNames, secretExempt, secretIn, protectedFinder, isAlwaysAsked } from './write-rules.mjs';
+import { driveFolder, driveWord, folderReadings, knownFolders } from './drive-folder.mjs';
 import { newPlaces } from './real-place.mjs';
+import { textForWindowsShell } from './inner-texts.mjs';
+import { plainWord, writesUnplain } from './unplain-writes.mjs';
 import { everyCommand } from './run-options.mjs';
 import { shellReadings } from './shell-comments.mjs';
 import { STATE_DIRS } from './names.mjs';
 import { secondFolder } from './state-folder-rules.mjs';
-import { filledIn, once, shapesOf, surelyKnown, valuesOf, withValues } from './shell-values.mjs';
+import { filledIn, once, orEmpty, shapesOf, surelyKnown, valuesOf, withValues } from './shell-values.mjs';
 import { heldTarget, withUnknown } from './held-names.mjs';
 import { stateFiles, walkedCommands } from './walked-files.mjs';
-import { canEndAsStateFile, folderView, possibleStateFiles, withOutputs } from './state-names.mjs';
+import { canEndAsStateFile, endsAsStateFile, folderView, possibleStateFiles, withOutputs } from './state-names.mjs';
+
+/** `~`, `$HOME` or `$PWD` where a path starts: alone, after a redirection, or after `of=`. */
+const STARTS_AT = /^((?:\d*|&)[<>]{1,2}[|!&]?|[\w-]+=)?(~|\$HOME\b|\$\{HOME\}|\$env:USERPROFILE\b|\$PWD\b|\$\{PWD\})(?=[\\/]|$)/;
+const NAMES_HOME = /~|\$\{?HOME\b|USERPROFILE|(?:^|[\s;&|(])cd[ \t]*(?:$|[;&|)\n])/;
+const SETS_HOME = /(?<![\w$])(?:HOME|USERPROFILE)\s*=/;
+const SETS_HERE = /(?<![\w$])PWD\s*=/;
+function homeFolder() { try { return toPosix(os.homedir()) || null; } catch { return null; } }
+/** The word with the folder it starts at filled in, where that folder is known. */
+const placedWord = (word, home, cwd) => word.replace(STARTS_AT, (all, before = '', name) => {
+  const folder = /PWD/.test(name) ? cwd : home;
+  return folder && isAbsolute(folder) ? before + folder : all;
+});
 
 const SHELLS = new Set(['sh', 'bash', 'zsh', 'dash', 'ksh']);
 const ECHO = new Set(['echo', 'printf', 'print']);
@@ -78,6 +96,7 @@ const DELETES = new Set(['rm', 'unlink', 'remove-item', 'ri', 'del', 'erase', 'r
 const GIT_PATH_WRITERS = new Set(['checkout', 'restore', 'rm', 'mv', 'apply']);
 const DEVICE = /^(?:\/dev\/|(?:nul|con|\$null)$)/i;
 const GLOB_CHARS = /[*?[]/;
+const mayBeSettings = (t) => GLOB_CHARS.test(t) && ['settings.json', 'settings.local.json'].some((n) => globCouldBe(path.posix.basename(t), n));
 // A private-use character marks where a heredoc body was lifted out; it is removed from the
 // command first, so a marker can only be one this module wrote.
 const MARK = '\uE000';
@@ -247,6 +266,15 @@ function fileTargets(seg, state) {
   return writeTargets(seg, state);
 }
 
+/** The words after `-C` of a call of git. */
+const gitFolderOf = (args) => args.filter((a, i) => args[i - 1] === '-C');
+/** Notes in `state.unsure` the folder `now`, null too, when a word of `to` is no plain name or goes on from such a folder. */
+function noteFolder(to, now, state, before) {
+  if (!state.exact) return;
+  const fromHere = !to.some((word) => isAbsolute(driveWord(toPosix(word))));
+  if ((to.length && fromHere && state.unsure.has(before)) || !to.every((word) => plainWord(word, state))) state.unsure.add(now);
+}
+
 /** What one segment writes: its targets, the content it supplies, and any shell script it runs. */
 function readSegment(ws, seg, { meta, bodies, dialect, state }) {
   step(ws.length);
@@ -256,12 +284,15 @@ function readSegment(ws, seg, { meta, bodies, dialect, state }) {
   const scriptArgs = editsInPlace(seg) ? inlineScripts(name, args, operands) : [];
   const contents = scriptArgs.map(clean);
   const scripts = [];
+  const windows = []; // texts for PowerShell or cmd
   if (ECHO.has(name) || (pwsh && PWSH_CONTENT.has(name))) contents.push(args.map(clean).join(' '));
   if (pwsh && meta.literal) contents.push(ws.map(clean).join(' '));
   if (SHELLS.has(name)) {
     const at = args.findIndex((a) => /^-[A-Za-z]*c$/.test(a));
     if (at !== -1 && args[at + 1] !== undefined) scripts.push(clean(args[at + 1]));
     else if (!operands.length || operands[0] === '-') scripts.push(...stdin);
+  } else if (textForWindowsShell(name, args) !== null) {
+    windows.push(clean(textForWindowsShell(name, args)));
   } else if (PASSTHROUGH.has(name)) {
     contents.push(...stdin);
   }
@@ -275,7 +306,8 @@ function readSegment(ws, seg, { meta, bodies, dialect, state }) {
   // What `scratch$X` can be depends on whether `scratch` is a folder (lib/state-names.mjs): these can make one.
   const made = MAKES_FOLDERS.has(name) ? folders.flatMap(([t, c]) => [[t, c], ...filledIn(t, state.values).map((n) => [n, c])])
     : DEST_LAST.has(name) || name === 'mv' ? targets.map(([t, c]) => [t, c]) : [];
-  return { targets, contents, scripts, made, created: DELETES.has(name) || name === 'find' ? folders : [...targets, ...folders] };
+  if (seg.name === 'git') noteFolder(gitFolderOf(args), gitParts(args, state).cwd, state, state.cwd);
+  return { targets, contents, scripts, windows, unplain: state.exact && writesUnplain(seg, targets, state), made, created: DELETES.has(name) || name === 'find' ? folders : [...targets, ...folders] };
 }
 
 /* ------------------------------------------------------------------ one command */
@@ -285,34 +317,43 @@ function readSegment(ws, seg, { meta, bodies, dialect, state }) {
  * and the inline content they are fed. A redirection with no command (`{ …; } > f`, `( … ) > f`)
  * is fed everything the command has produced so far.
  */
-function collect(cmd, cwd, dialect, depth, out, reading, values = new Map(), given = new Map()) {
+function collect(cmd, cwd, dialect, depth, out, reading, values = new Map(), given = new Map(), pwsh = dialect === 'powershell' && depth === 0) {
   const { text, bodies } = liftHeredocs(cmd.replaceAll(MARK, ' '));
-  const { segments, meta } = tokenize(text, reading);
-  const state = { cwd, cdMentionedEmberdoor: false, real: new Map(), mentionsSwitchboard: false, places: [], waiting: [], values: withValues(values, valuesOf(segments, meta, values)) };
-  const walked = walkedCommands(segments, meta, { cwd, dialect, values: state.values, files: out.files, where: out.where });
+  const { segments: typed, meta } = tokenize(text, reading);
+  const segments = out.home ? typed.map((ws) => ws.map((w) => (/PWD/.test(w) ? w : placedWord(w, out.home, null)))) : typed;
+  // Judged twice for its quotes, a text has words in the reading that is not its shell's that nobody typed.
+  const exact = pwsh ? !reading.dqEscapes : reading.dqEscapes || quoteReadings(cmd).length === 1;
+  const state = { cwd, pwsh, folders: out.folders, exact, known: out.known, unsure: out.unsure, cdMentionedEmberdoor: false, real: new Map(), mentionsSwitchboard: false, places: [], waiting: [], values: withValues(values, valuesOf(segments, meta, values)) };
+  const walked = walkedCommands(segments, meta, { cwd, dialect, pwsh, folders: out.folders, values: state.values, files: out.files, where: out.where });
   // The files a variable can hold because a walk found them, beside what the command says of it.
   const files = walked.names.size || given.size ? new Map([...given, ...walked.names]) : null;
   const withFiles = files && withValues(state.values, files);
   const subshells = [];
   const produced = [];
   let group = null;
-  segments.forEach((ws, i) => {
+  segments.forEach((words, i) => {
     for (const paren of meta[i].pre) {
       if (paren === '(') subshells.push(state.cwd);
       else if (subshells.length) state.cwd = subshells.pop();
     }
-    if (!group || meta[i - 1].end !== '|') { group = { targets: [], contents: [] }; out.groups.push(group); }
+    if (!group || meta[i - 1].end !== '|') { group = { targets: [], contents: [], placed: out.placed, unplaced: [] }; out.groups.push(group); }
+    const ws = out.here && out.placed ? words.map((w) => placedWord(w, null, state.cwd)) : words;
     const seg = parse(ws);
     if (i && meta[i - 1].end !== '&&') state.places = state.waiting;
     if (CD.has(seg.name)) {
       const before = state.cwd;
-      changeDirectory(seg.operands[0], state);
+      if (out.home && !seg.args.length && !pwsh) state.cwd = out.home;
+      else changeDirectory(seg.operands[0], state);
+      if (seg.operands[0]) noteFolder([seg.operands[0]], state.cwd, state, before);
       state.waiting = placesAfter(state, before);
       state.places = [];
     }
     const piece = readSegment(ws, seg, { meta: meta[i], bodies, dialect, state });
     group.targets.push(...piece.targets);
+    if (out.placed) group.unplaced.push(...piece.targets.flatMap(([t, c, filled]) => (filled ? [] : tailOf(t, c, state.values))));
+    out.unplain ||= piece.unplain;
     out.open.push(...piece.targets.flatMap(([t, c, filled]) => shapesOfTarget(t === ws.at(-1) ? t + meta[i].rest : t, filled, state.values).map((s) => [s, c])));
+    group.targets.push(...piece.targets.filter(([, , filled]) => !filled).flatMap(([t, c]) => emptied(t, state.values).map((name) => [name, c, true])));
     if (withFiles) group.targets.push(...piece.targets.filter(([, , filled]) => !filled).flatMap(([t, c]) => (t.includes('$') ? filledIn(t, withFiles) : []).map((name) => [name, c, true])));
     for (const { words, file, cwd: from } of walked.at.get(i) ?? []) {
       const inner = parse(words);
@@ -333,6 +374,10 @@ function collect(cmd, cwd, dialect, depth, out, reading, values = new Map(), giv
       group.contents.push(...produced);
     }
     out.scripts.push(...piece.scripts);
+    for (const text of piece.windows) {
+      if (depth >= MAX_DEPTH) out.overflow = true;
+      else for (const read of quoteReadings(text)) collect(text, state.cwd, 'powershell', depth + 1, out, read, state.values, files ?? undefined, true);
+    }
     for (const script of piece.scripts) {
       if (depth >= MAX_DEPTH) out.overflow = true;
       else for (const read of new Set([script, ...hiddenCommands(script, dialect === 'powershell')])) collect(read, state.cwd, dialect, depth + 1, out, reading, state.values, files ?? undefined);
@@ -340,11 +385,27 @@ function collect(cmd, cwd, dialect, depth, out, reading, values = new Map(), giv
   });
 }
 
+/** What is left of a target whose folder the command does not tell: `[tail]`, else `[]`. */
+function tailOf(t, cwd, values) {
+  const parts = toPosix(withSubst(clean(t))).split('/');
+  const from = parts.findIndex((p) => !p.includes(SUBST) && !p.startsWith('~'));
+  if (from === -1) return [];
+  const tail = [path.posix.normalize(parts.slice(from).join('/'))];
+  if (from > 0) return parts[0] !== '' && (parts[0].startsWith('~') || notKnown(t, values)) ? tail : [];
+  return cwd === null && !isAbsolute(clean(t)) ? tail : [];
+}
+
 /** What a target can be where the command does not say all of it. A value that is known is a target of its own. */
 function shapesOfTarget(t, filled, values) {
   if ((filled && t.includes('$')) || !canEndAsStateFile(t)) return [];
   if (!t.includes('$')) return [t];
   return surelyKnown(clean(t), values) ? [] : shapesOf(withOutputs(t), values);
+}
+
+/** A value is known only if its assignment happened: the state files that a target is with some of its names empty. */
+function emptied(t, values) {
+  const word = clean(t);
+  return word.includes('$') && surelyKnown(word, values) ? orEmpty(word, values).filter(endsAsStateFile) : [];
 }
 
 /** `sh -c 'rm "$1"' _ FILE`: the text the shell runs, with FILE for each of `$1`, `$@` and `for f; do`; null for another command. */
@@ -449,9 +510,8 @@ function spellings(word, dialect) {
  */
 function resolveSpelling(spelling, cwd, ctx) {
   let t = spelling === '~' || spelling.startsWith('~/') ? `${toPosix(os.homedir())}${spelling.slice(1)}` : spelling;
-  if (process.platform === 'win32') t = t.replace(/^\/([A-Za-z])\//, '$1:/'); // MSYS: /c/x is C:/x
   let dir = cwd === null ? ctx.fallback : isAbsolute(cwd) ? cwd : path.posix.join(ctx.fallback, cwd || '.');
-  t = withSubst(t);
+  t = withSubst(driveWord(t));
   if (t.includes(SUBST)) {
     const parts = t.split('/');
     const literalFrom = parts.findIndex((p) => !pureSubst(p));
@@ -464,8 +524,7 @@ function resolveSpelling(spelling, cwd, ctx) {
   if (expanded === null) return { overflow: true };
   const files = [];
   for (const e of expanded) {
-    step(dir.length + e.length);
-    const abs = path.posix.normalize(isAbsolute(e) ? e : path.posix.join(dir, e));
+    const abs = resolveAgainst(dir, e); // also in PowerShell: what `/c/x` can mean there is judged as the drive
     const onDisk = GLOB_CHARS.test(abs) ? expandOnDisk(abs, ctx) : [abs];
     if (onDisk === null) return { overflow: true };
     files.push(...onDisk);
@@ -524,9 +583,12 @@ function secondFolderOf(created, where) {
  *          only when `secretScan` is on). `protected`: a target matches a protected glob.
  *          `second`: the command would create a state folder beside the one the project has.
  *          `held`: a file that cannot be told, `{ target, name, hit }`, where the command holds a protected name.
+ *          `watched`: the writes to a file for which the caller's `watched(file)` says `what` it is, `{ target, rel, contents, what }`.
+ *          One whose folder is not told is `unplaced` when `watched.unplaced(tail)` says that its name can be such a file.
+ *          `unplain`: on Windows, a write by a name that can stand for another file (lib/unplain-writes.mjs); the gate asks.
  *          `unchecked`: something was too wide or too deep to read; the gate asks.
  */
-export function judgeShellWrites(cmd, { policy, stateRoot, cwd = '', dialect = 'bash' }) {
+export function judgeShellWrites(cmd, { policy, stateRoot, cwd = '', dialect = 'bash', watched = () => null }) {
   // Both readings of a backslash inside double quotes (lib/switchboard-write.mjs, tokenize): a
   // target or a secret either one finds is judged.
   const typed = String(cmd);
@@ -543,14 +605,24 @@ export function judgeShellWrites(cmd, { policy, stateRoot, cwd = '', dialect = '
     return named?.files ?? [];
   });
   const found = {
-    groups: [], created: [], made: [], notKnown: [], open: [], scripts: [], overflow: false,
+    groups: [], created: [], made: [], notKnown: [], open: [], scripts: [], overflow: false, unplain: false, unsure: new Set(),
+    here: !SETS_HERE.test(typed), // `$PWD` is the folder that the command is in
+    home: null, placed: true, // this pass has the home folder filled in, and it is the one that says where files are
+    folders: null, // how a backslash is read in the folders of this pass (folderReadings)
+    known: knownFolders([cwd, policy.root, stateRoot, os.tmpdir(), os.homedir()]),
     files: stateFiles([...policy.chain, stateRoot]),
     where: (word, from) => foldersOf(JSON.stringify([word, from])),
   };
   const whole = tokenize(liftHeredocs(typed.replaceAll(MARK, ' ')).text);
   const values = valuesOf(whole.segments, whole.meta);
-  for (const text of new Set([...readings, ...readings.flatMap((r) => hiddenCommands(r, pwsh))])) for (const reading of quoteReadings(text)) collect(text, cwd ? toPosix(cwd) : '', dialect, 0, found, reading, values);
-  const verdict = { secret: null, protected: null, unchecked: found.overflow, second: secondFolderOf(found.created, ctx), held: null };
+  for (const text of new Set([...readings, ...readings.flatMap((r) => hiddenCommands(r, pwsh))])) for (const reading of quoteReadings(text)) {
+    const home = NAMES_HOME.test(text) && !SETS_HOME.test(typed) ? homeFolder() : null;
+    for (const as of folderReadings(text)) for (const at of home ? [null, home] : [null]) {
+      Object.assign(found, { folders: as, home: at, placed: at === home });
+      collect(text, cwd ? driveFolder(toPosix(cwd), { pwsh }) : '', dialect, 0, found, reading, values);
+    }
+  }
+  const verdict = { secret: null, protected: null, unchecked: found.overflow, second: secondFolderOf(found.created, ctx), held: null, watched: [], unplain: found.unplain };
   const judged = new Set();
   const known = new Map();
   // A file is looked up on the disk once, however many writes name it. The key is the name as it is spelled.
@@ -559,9 +631,10 @@ export function judgeShellWrites(cmd, { policy, stateRoot, cwd = '', dialect = '
   const protectedBy = protectedFinder(policy.cfg.protectedPaths);
   const globOf = once(({ names }) => protectedBy(names));
   for (const group of found.groups) {
-    const key = JSON.stringify([group.targets, group.contents]);
+    const key = JSON.stringify([group.targets, group.contents, group.placed, group.unplaced]);
     if (judged.has(key)) continue;
     judged.add(key);
+    for (const tail of group.unplaced) if (watched.unplaced?.(tail)) verdict.watched.push({ target: null, rel: tail, contents: group.contents, what: 'unplaced' });
     // One word is met many times and in several texts: it is judged once, and counts once against the budget.
     const resolved = [...new Set(group.targets.map((target) => JSON.stringify(target)))].map((name) => {
       const [word, from, filled] = JSON.parse(name);
@@ -576,6 +649,13 @@ export function judgeShellWrites(cmd, { policy, stateRoot, cwd = '', dialect = '
     if (!verdict.secret && group.contents.length && (opaque || !named.every(secretExempt))) {
       const detector = secretIn(policy.cfg, group.contents.join('\n'));
       if (detector) verdict.secret = { detector, rel: named[0]?.rel ?? null };
+    }
+    for (const n of group.placed ? named : []) {
+      const what = watched(n.target);
+      // `cp a.md .claude/`: the file that it writes in there is named beside the folder. Not so when the folder is not
+      // there, which `a` then becomes, nor with a program that can copy what is in `a`, nor with `a/*`.
+      const inside = what === 'folder' && !/\b(?:rsync|ditto)\b/.test(typed) && !group.targets.some(([t]) => mayBeSettings(t)) && isDirectory(n.target, ctx.fallback) && named.some((o) => path.dirname(o.target) === n.target);
+      if (what && !inside) verdict.watched.push({ target: n.target, rel: n.rel, contents: group.contents, what });
     }
     // The first protected target is reported, except that an always-asked one replaces it: an
     // override covers the first kind only, and must not hide the second.

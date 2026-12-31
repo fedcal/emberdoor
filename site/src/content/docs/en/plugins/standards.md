@@ -3,7 +3,7 @@ title: emberdoor-standards
 description: "Find the files that still cite a withdrawn edition of a standard, with a list of standards and EU acts that says when each entry was last read."
 sidebar:
   order: 16
-last_reviewed: "2026-12-24"
+last_reviewed: "2026-12-25"
 ---
 
 `emberdoor-standards` is **incubating** and off by default. It answers two questions: which of your files still
@@ -79,12 +79,87 @@ search with `--catalogue`.
 
 | What is read | Where |
 |---|---|
-| Editions and status of ISO standards | [ISO Open Data](https://committee.iso.org/open-data.html), deliverables metadata, licence ODC-By 1.0 |
+| Editions and status of ISO standards | ISO Open Data, deliverables metadata, under the [ODC Attribution License](https://opendatacommons.org/licenses/by/1-0/) |
 | Titles and dates of EU acts | the Publications Office of the European Union |
 | Everything else | the publisher's own page, linked in each entry |
 
+Contains information from ISO Open Data, which is made available under the
+[ODC Attribution License](https://opendatacommons.org/licenses/by/1-0/). The ISO rows stay under that licence and are not
+covered by the Apache License 2.0.
+
 Standards are protected works. The list holds numbers, titles and our own short words, never the text of a
 clause or a table of controls.
+
+## Standard packs
+
+The plugin also ships 25 packs, one for each standard or family: information security (ISO/IEC 27001, 27002, 27005,
+27017, 27018, 27035, 27701), assurance (SOC 2, PCI DSS, NIST CSF), quality and engineering (ISO 9001, ISO/IEC 25010,
+25012, 29119, 12207, 15288, 20000-1), continuity and risk (ISO 22301, 31000), artificial intelligence (`std-ai`),
+environment, safety, energy and integrity (ISO 14001, 45001, 50001, 37001, 37301).
+
+A pack applies only when you say that the standard is adopted, with a fact such as `adopts.iso27001` in the profile of
+[emberdoor-legal](/en/plugins/legal/), whose engine reads the packs. The list of what is loaded:
+
+```bash
+emberdoor.mjs packs list
+```
+
+Two packs carry a check you can also run alone:
+
+| Script | 1 when | 2 when |
+|---|---|---|
+| `scripts/check-card-numbers.mjs` | a number like a payment card number passes the Luhn check digit; only its last four digits are printed | a file was not read |
+| `scripts/check-nfr-targets.mjs` | a non-functional `requirement.v1` has no measurable target | there is none to judge, or a file was not read |
+
+- The texts of the ISO standards are sold and were not read. Every such control says so and is marked
+  `unverifiedCitation`: it is our own check, not what a clause says.
+- No person with a qualification has confirmed a pack, and none leads to a certificate.
+- What a repository cannot show, such as accidents at work or the use of energy, stays `undetermined` with a question for
+  a person. ISO 14001, 45001 and 50001 also need a fact about the site: `site.operates-premises` or `site.has-employees`.
+
+## Records, flows and the set for an auditor
+
+One set of records in `.emberdoor/ims/` serves every management system standard you adopted: scope, policies, objectives,
+competence, audit programme, management reviews and nonconformities. `/emberdoor-standards:ims-setup` writes the empty
+files and fills them in with you. The scripts below read them, and the registers of the other plugins. Run each one with
+`node <plugin folder>/scripts/<name> --root .`.
+
+| Script | What it answers |
+|---|---|
+| `ims-check.mjs` | Are the nine shared records there, complete and in date? |
+| `flow-map-check.mjs --domain infra` | Did the work leave its records? Domains: sdlc, product, infra, finance, customers, people, leadership. |
+| `evidence-index.mjs --period 2026-01-01..2026-12-31` | For each control, which records does the period hold? Merged pull requests and releases come from exports that you save. |
+| `gap-analysis.mjs` | For each control of the adopted standards: a record, a gap, a statement of a person, or an open question. |
+| `soa-build.mjs --check` | Is every control of Annex A of ISO/IEC 27001 decided, and every one left out explained? |
+| `evidence-pack.mjs --out <new folder>` | Five documents, copies of the records, and an index with a SHA-256 for each file. |
+
+Each one ends with 0 when it finds no gap, 1 when it finds one, and 2 when something could not be read or when nothing was
+measured: the report then begins with "NOTHING MEASURED". A question for a person is always printed, and beside something that
+was measured it ends with 0: a 0 does not mean that a standard is met. When nobody confirmed the project profile, the report
+begins with "DRAFT PROFILE".
+
+The flow of a build looks for the results of four checks: the tests, weak code, weak dependencies and secrets. It knows the
+exact names of the usual tools, such as `vitest`, `codeql`, `npm-audit` and `gitleaks`. It never guesses from the words of
+another name: it asks, and you answer in `.emberdoor/config.json`. An empty list says that there is none:
+
+```json
+{ "standards": { "buildChecks": { "tests": ["shop-tests"], "weakCode": [], "weakDependencies": ["parts-watch"], "secrets": ["key-search"] } } }
+```
+
+The statement of a person about something a repository cannot show counts for one year at most. That is a default of Emberdoor,
+not a rule of a standard.
+
+For people who left, write their initials or their name in `joiners-leavers`, never a role: a role with two capitals, such as
+"Sales Manager", is taken for a name. A login that is not in an export was removed or was written wrong, and flow F21 cannot tell
+which: it asks when a line could be this person, and otherwise answers `evidence-complete`.
+
+**No auditor has checked this material.** The five documents were written from the records and from public pages. No lead
+auditor of ISO/IEC 27001 has looked at them, on a real organisation or on an invented one.
+
+Emberdoor does not hold Annex A, because the text of the standard is sold. It knows the 91 numbers that a public file of NIST
+names, which are not all. Write those of your own copy in `.emberdoor/ims/annex-controls.csv`, with the columns `id`,
+`control` and `edition`. A number that no public file confirms is asked about every time. The folder for the auditor can name
+people: look at it before you send it.
 
 ## Enable it
 
@@ -104,14 +179,17 @@ Install and enable it with the three lines below. The plugin ships `defaultEnabl
 | Skill | Invocation | Example |
 |---|---|---|
 | `check-editions` | `/emberdoor-standards:check-editions [folder or file]` | `/emberdoor-standards:check-editions docs` |
+| `ims-setup` | `/emberdoor-standards:ims-setup [check]` | `/emberdoor-standards:ims-setup check` |
 
 | Skill | Use it when | Input → output |
 |---|---|---|
 | `check-editions` | Use when someone asks "do our documents cite old standards", before a tender, a policy or a contract that names standards goes out, or when an entry of the list is past its day. Not for deciding whether a standard or a law applies, for assessing a project against one (emberdoor-legal compliance-scan), or for the text of a standard, which is a protected work. | project files + the dated standards list -> files that cite a withdrawn edition, entries to read again |
+| `ims-setup` | Use when someone says "we want ISO 9001 or ISO 27001", "set up a management system", "prepare the management review" or "is our audit programme complete". Not for saying that a standard is met, for the text of a standard, or for a control-by-control assessment (emberdoor-legal compliance-scan). | project profile + answers of the person -> records in .emberdoor/ims/ and the list of what is missing |
 
 | Skill | Model | Effort | Invoked by | Tools | Declared agent | Forks |
 |---|---|---|---|---|---|---|
 | `check-editions` | `sonnet` | `medium` | you or Claude | Allowed tools: `Read`, `Grep`, `Glob`, `Bash(emberdoor.mjs register show *)`, `Bash(emberdoor.mjs register check *)`, `Bash(emberdoor.mjs register example *)`; Disallowed tools: `mcp__*` |  | no |
+| `ims-setup` | `sonnet` | `medium` | you or Claude | Allowed tools: `Read`, `Grep`, `Glob`, `Bash(node *ims-start.mjs *)`, `Bash(node *ims-check.mjs *)`; Disallowed tools: `mcp__*` |  | no |
 
 Claude Code reads `agent` together with `context: fork`. Where the Forks column says no, the skill only names the agent in its own text.
 <!-- gen:skills:end -->
@@ -133,5 +211,6 @@ This plugin registers no hooks.
 - It does not say that a standard applies to you, that you meet one, or that you are certified.
 - It does not see an edition cited without its year, a standard the list does not hold, or text packed inside
   another format.
-- It does not read the publishers' pages by itself: a person, or the skill when you ask, opens them.
+- It does not read the publishers' pages by itself, because the terms of several forbid it: a person reads each one by the
+  day in its entry. Only ISO Open Data and the version tags of eight public repositories are compared by a program.
 - The list starts from the standards Emberdoor itself cites. It is not a complete list for any field.

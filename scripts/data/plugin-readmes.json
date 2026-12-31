@@ -3,7 +3,7 @@
   "emberdoor-core": {
     "summary": "emberdoor-core is the kernel plugin for Claude Code: governed project memory, I/O contracts, guard hooks, orchestration and an MCP server, for teams using the other Emberdoor plugins.",
     "forWho": [
-      "You want a project memory that survives sessions, plus gates that block destructive commands and unsafe writes, and refuse \"all tests pass\" when no check passed.",
+      "You want a project memory that survives sessions, and a hook that refuses \"all tests pass\" when no check passed.",
       "You run several agents and want their hand-offs validated against schemas instead of free text.",
       "You install any other Emberdoor plugin: each one depends on this one."
     ],
@@ -78,7 +78,7 @@
       "`check-rendered-page` needs a Chromium-family browser already on the machine and measures only the state at rest, in a headless browser rather than a real phone.",
       "`database-architect`, `migration-engineer` and `optimise-query` assume PostgreSQL. Lock behaviour, `EXPLAIN` output and DDL differ elsewhere.",
       "`audit-accessibility` runs an automated pass first; automation cannot decide most WCAG criteria, so the manual checklist needs a human or a browser session.",
-      "`design-palette` and `apply-visual-style` read tokens and stylesheets, not the page. The colour-vision check is a model, and its tritan result is an approximation.",
+      "`design-palette` and `apply-visual-style` read tokens and stylesheets, not the page. The colour-vision check is a model and does not replace a test with people.",
       "`design-controls` checks the built page, not the source of a framework. It presses no keys and hears no screen reader.",
       "`design-direction` finds an empty or generic answer, not a poor one, and its signs of a generated look are dated opinions that never fail a build. `design-typography` measures stylesheets; its limits are house rules, and taste stays with a person.",
       "`supply-chain-guardian` needs an SBOM generator and a vulnerability source in the environment. It names their absence instead of guessing.",
@@ -265,10 +265,10 @@
       "`evidence-grader` grades the evidence, not the claim. An A means the observation can be repeated by someone else, not that the inference is right.",
       "`compute-metrics` adds, averages and divides CSV columns. It does not filter the window, join exports or judge whether an export is complete."
     ],
-    "config": { "keys": ["business.actionLedger", "business.actionClasses", "business.authorisation", "business.strategyMinOptions", "business.processRunbookAbove"], "note": "`business.strategyMinOptions` and `business.processRunbookAbove` have no default: the checks that read them answer 2 until you choose. `business.actionLedger: false` switches the ledger off; `business.authorisation` is copied verbatim into `authorisedBy` and is `null` when absent." }
+    "config": { "keys": ["business.actionLedger", "business.actionClasses", "business.authorisation", "business.strategyMinOptions", "business.processRunbookAbove", "business.okrRange", "business.okrOrphans", "business.okrDepth", "business.deliberationMinViews", "business.deliberationRoles", "business.critiqueOptionalWhenReversible", "business.killCriterionGrades", "business.commsVariants", "business.scenariosMax", "business.portfolioHours", "business.healthMaxExportAgeDays"], "note": "`business.strategyMinOptions`, `business.processRunbookAbove`, `business.okrRange`, `business.deliberationMinViews`, `business.scenariosMax`, `business.portfolioHours` and `business.healthMaxExportAgeDays` have no default: the checks that read them answer 2 until you choose. `business.actionLedger: false` switches the ledger off; `business.authorisation` is copied verbatim into `authorisedBy` and is `null` when absent." }
   },
   "emberdoor-marketing": {
-    "summary": "emberdoor-marketing is a plugin that checks what leaves a project to be looked at: a post package, an image set and a finished video. It publishes and generates nothing.",
+    "summary": "emberdoor-marketing is a plugin that checks what leaves a project to be looked at, such as a post package, an image set or a finished video, and the campaign, consent, tracking and reply data beside it. It publishes and generates nothing.",
     "forWho": [
       "A post is about to go out and nobody has checked its length, its numbers, its placeholders or the licence of what it shows.",
       "Images are needed in several formats and have to be readable on a phone.",
@@ -322,14 +322,14 @@
     "config": { "keys": ["finance.treasury", "finance.tolerances"], "note": "Neither has a default. `ai-spend-report` reads `events.jsonl` and `pricing.json`." }
   },
   "emberdoor-accounting": {
-    "summary": "emberdoor-accounting is a plugin that checks your bookkeeping before the accountant sees it: every entry balances to the last cent, points to its document, and a later change of a final entry is found, as long as the last seal is kept somewhere else. It keeps no books of record and files nothing.",
+    "summary": "emberdoor-accounting is a plugin that checks your bookkeeping before the accountant sees it: every entry balances to the last cent, points to its document, and a later change of a final entry is found, as long as the last seal is kept somewhere else. It also compares planned invoices and records with short lists for the EU, Italy, the United Kingdom and the United States. It keeps no books of record and files nothing.",
     "forWho": [
       "You record invoices and receipts, or export them from an accounting program, and want to find the mistakes before the accountant does.",
       "You close a month and want a later entry to be found. It is, as long as the last seal is kept somewhere else."
     ],
     "notFor": [
       "Replacing the accounting program or the accountant. What it holds is a preparation.",
-      "Tax rates, invoice rules or filing for any country: none ships yet.",
+      "Tax rates or filing. Its tax packs for the EU, Italy, the United Kingdom and the United States hold short lists and dates. The maintainer reports that an Italian commercialista read them on 31 December 2026; later corrections were not reread, and the reading is no legal or tax opinion.",
       "Several currencies in one journal."
     ],
     "example": {
@@ -362,7 +362,7 @@
     },
     "limits": [
       "A clean check does not say a position is right, or that an authority will accept it.",
-      "No country's taxes, rates or dates ship with it, and no tax pack exists yet.",
+      "No country's taxes, rates or dates ship with it. The tax packs belong to `emberdoor-accounting`.",
       "It reports what is late, not what is close."
     ],
     "config": { "keys": [], "note": "It has no key of its own." }
@@ -414,12 +414,60 @@
       "note": "Packs are JSON files under the plugin; the project profile chooses which apply."
     }
   },
+  "emberdoor-procurement": {
+    "summary": "emberdoor-procurement is a plugin that keeps one list of suppliers with owner, data, agreement, renewal and notice, and names the ones that need a decision now.",
+    "forWho": [
+      "A subscription renewed and nobody had decided to keep it.",
+      "You must publish a list of sub-processors and cannot say which of them signed a data processing agreement.",
+      "A service was down and nobody checked what the contract gives back."
+    ],
+    "notFor": [
+      "Choosing a technology or a product. `evaluate-technology` in `emberdoor-research` does that.",
+      "Reading a contract against your positions. `review-contract` in `emberdoor-legal` does that.",
+      "Cancelling, paying or claiming a credit. A person does."
+    ],
+    "example": {
+      "skill": "emberdoor-procurement:keep-vendors",
+      "text": "Check the list against two exports. The answer names each renewal inside its own notice period, each supplier you pay with no row, and the credit your recorded terms give for a month below the service level."
+    },
+    "limits": [
+      "It sees only the suppliers in the list, in the privacy document and in the exports you give it.",
+      "The sub-processor check reads tables and lists in Markdown, not prose, and matches names, not agreements.",
+      "The list for a financial entity is a working list, not the official register with its templates."
+    ],
+    "config": { "keys": ["procurement.categories"], "note": "Without it any category is accepted." }
+  },
+  "emberdoor-sustainability": {
+    "summary": "emberdoor-sustainability is a plugin that records which environmental topics matter to a project, sets targets from a baseline, and computes an emissions inventory from your data and your dated factors.",
+    "forWho": [
+      "A funder, a tender or a customer asks for the footprint of your project.",
+      "Somebody wrote a target, and nobody knows from which number it starts.",
+      "You want to say something about the climate in public and must be able to show the figures."
+    ],
+    "notFor": [
+      "Saying that you comply with a standard or a law. It never says that.",
+      "A management system such as ISO 14001. `emberdoor-standards` is the place to look.",
+      "Cloud cost. `finops-analyst` in `emberdoor-economics` does that."
+    ],
+    "example": {
+      "skill": "emberdoor-sustainability:inventory-emissions",
+      "text": "Compute the inventory of a year from the bills. The answer gives a total, the source and day of each factor, and each row that could not be computed. With one row missing the total says that it is partial."
+    },
+    "limits": [
+      "No emission factor is shipped. You choose them, each with a source, the day it was read and the day it expires.",
+      "No unit is converted and no missing month is estimated.",
+      "It does not know which activities you left out."
+    ],
+    "config": { "keys": ["sustainability.factorsFile"], "note": "Without it, name the file with `--factors`." }
+  },
   "emberdoor-people": {
-    "summary": "emberdoor-people is a plugin that compares the skills and hours a plan needs with what people and agents can show, and names what is missing.",
+    "summary": "emberdoor-people is a plugin that compares the skills and hours a plan needs with what people and agents can show, and checks job ads, tools used in hiring, and the access of people who join, stay or leave.",
     "forWho": [
       "A milestone is about to be promised and nobody has asked who can do each part of it.",
       "One person or one agent holds a skill the whole plan leans on.",
-      "The plan asks for more hours in a period than the project has."
+      "The plan asks for more hours in a period than the project has.",
+      "A job ad is about to be published, or a prompt is about to sort applicants.",
+      "Somebody left and nobody can say whether every access was closed."
     ],
     "notFor": [
       "Rating, ranking or comparing people, or any advice on hiring, pay, promotion or dismissal. No field exists for it.",
@@ -433,9 +481,10 @@
     "limits": [
       "It does not compare the level a need asks for with the work shown as evidence. A person judges that.",
       "A skill held by one holder only is counted by the skill, not reported by the check.",
-      "There is no learning plan yet, and no check on job ads, onboarding or offboarding."
+      "The check on job ads and on applicant ranking reads English and Italian words. It gives no opinion on the law.",
+      "The access review reads an export you saved. It opens no system and revokes nothing."
     ],
-    "config": { "keys": ["people.maxPeople", "people.hoursPerWeek"], "note": "Neither has a default: the checks that read them answer 2 until you choose." }
+    "config": { "keys": ["people.maxPeople", "people.hoursPerWeek", "people.accessInactiveDays", "people.accessReviewDays"], "note": "None has a default: the checks that read them answer 2 until you choose." }
   },
   "emberdoor-assurance": {
     "summary": "emberdoor-assurance is a plugin that prepares work for an examination: the documents an examiner asked for, the control tests and the audit plan, each a list with a check.",
@@ -483,7 +532,7 @@
     "config": { "keys": ["risk.exerciseIntervalDays"], "note": "It has no default: while it is absent, the check of `critical-activities` answers 2." }
   },
   "emberdoor-sales": {
-    "summary": "emberdoor-sales is an incubating plugin that checks a price list, its promotions and a shop's product export against the floor you set.",
+    "summary": "emberdoor-sales is an incubating plugin that checks prices, promotions and a shop's product export against the floor you set, and the pipeline, forecast, discounts, proposals and answers behind a sale.",
     "forWho": [
       "You are about to publish a discount and two offers can be combined.",
       "You want the prices in your shop export compared with the prices you decided."
@@ -509,7 +558,7 @@
     }
   },
   "emberdoor-support": {
-    "summary": "emberdoor-support is an incubating plugin that computes satisfaction figures from raw answers, each with its number of answers, period and response rate.",
+    "summary": "emberdoor-support is an incubating plugin that computes satisfaction figures from raw answers, each with its number of answers, period and response rate, and checks SLA breaches, policy references, journeys, interface states and the knowledge base.",
     "forWho": [
       "Somebody is about to quote a satisfaction score.",
       "You have exported survey answers and want figures you can defend."
@@ -711,7 +760,7 @@
     ],
     "notFor": [
       "Saying that a standard applies, that somebody meets it or that somebody is certified.",
-      "Assessing a project against a standard or a law (`emberdoor-legal`).",
+      "Running an assessment: the engine of `emberdoor-legal` reads the packs of this plugin.",
       "The text of a standard, which is a protected work."
     ],
     "example": {
@@ -722,11 +771,14 @@
       "It does not see an edition cited without its year, or a standard the list does not hold.",
       "It reads plain text only: a Word, PDF or image file is named, and the answer is \"could not measure\", unless you accept the images with `--allow images`.",
       "The list starts from the standards Emberdoor itself cites; it is not complete for any field.",
-      "Nothing reads the publishers' pages on a schedule yet, and there are no role agents."
+      "The 25 standard packs hold our own checks: the texts of the ISO standards are sold and were not read, and no qualified person has confirmed a pack.",
+      "In `joiners-leavers`, write the initials or the name of a person who left, never a role: a role with two capitals, such as \"Sales Manager\", is taken for a name. A login that is not in an export was removed or was written wrong, and flow F21 cannot tell which: it asks when a line could be this person, and otherwise answers `evidence-complete`.",
+      "The statement of a person counts for one year at most. That is a default of Emberdoor, not a rule of a standard.",
+      "A monthly job of the Emberdoor repository compares the ISO entries with ISO Open Data and eight others with the version tags of public repositories; a person reads the rest by its day. The job does not run in your project. There are no role agents."
     ],
     "config": {
-      "keys": [],
-      "note": "It reads no keys. An own list lives in `.emberdoor/registers/standards.json`. Editions and status of ISO standards come from [ISO Open Data](https://committee.iso.org/open-data.html), licence ODC-By 1.0."
+      "keys": ["standards.buildChecks"],
+      "note": "It names your own checks of a build, and has no default. The flows also read `scale` and the keys of the plugins whose records they check. An own list lives in `.emberdoor/registers/standards.json`. Editions and status of ISO standards come from ISO Open Data, used under the [ODC Attribution License](https://opendatacommons.org/licenses/by/1-0/). The ISO rows stay under that licence and are not covered by the Apache License 2.0."
     }
   },
   "emberdoor-games": {
@@ -758,6 +810,31 @@
         "games.assets"
       ],
       "note": "No duration, end marker or refused licence list is proposed: without them the answer is 2."
+    }
+  },
+  "emberdoor-mobile": {
+    "summary": "emberdoor-mobile is a plugin that checks a mobile project and its store release from the repository files: Android, iOS, React Native, Flutter, listing limits and release plans.",
+    "forWho": [
+      "An upload is refused for a target API level, a missing purpose string or an old Xcode, and nobody saw it coming.",
+      "A release plan says roll back, and a store build cannot be rolled back.",
+      "The keyword field fits in characters and is refused in bytes."
+    ],
+    "notFor": [
+      "Reviewing application code, testing on a device or saying that an app is accessible.",
+      "Uploading, publishing, changing a rollout or filling a store questionnaire.",
+      "Saying what a store policy or a law requires of a particular app."
+    ],
+    "example": {
+      "skill": "emberdoor-mobile:check-mobile",
+      "text": "Check the mobile project in the current folder. The skill runs the checks that fit it and reports each defect, each item for review and each thing it could not measure."
+    },
+    "limits": [
+      "Only repository files are read: not the merged manifest, the built bundle or the store consoles.",
+      "Some checks match names in source text; their clean answer is a review, not a pass.",
+      "Store limits and levels are dated values: read the source again when the date is old."
+    ],
+    "config": {
+      "keys": []
     }
   },
   "emberdoor-office": {
@@ -840,6 +917,45 @@
     "config": {
       "keys": [],
       "note": "The plugin reads `.emberdoor/delivery.json` (contract `tenant.v1`)."
+    }
+  },
+  "emberdoor-graph": {
+    "summary": "emberdoor-graph is an incubating plugin that answers what depends on a file and what a change touches, with the line each edge was read from.",
+    "forWho": [
+      "You are about to move, change or delete a file and need the files that depend on it.",
+      "A branch is ready for review and you want the list of files it reaches.",
+      "An agent reads many files to find out what depends on one."
+    ],
+    "notFor": [
+      "Symbols, calls or inheritance: no such edge exists.",
+      "Import analysis of languages other than JavaScript, TypeScript, Python and Java.",
+      "Proof that nothing else breaks: an impact list is a place to look."
+    ],
+    "example": {
+      "skill": "emberdoor-graph:query-project-graph",
+      "text": "Before changing `src/orders.ts`, ask what the change touches. The skill reads the tree, prints each file it reaches with the line that says why, and counts the imports it could not follow."
+    },
+    "limits": [
+      "Edges come from a scanner and patterns, not from a syntax tree: they can be wrong in both directions.",
+      "A computed import, an alias you have not mapped or a name two folders hold is counted, not followed.",
+      "Java classes of one package use each other without an import, and that use is not seen.",
+      "Name matching has no notion of meaning.",
+      "An impact list is a place to look: something outside it may still break.",
+      "Outside a git repository no ignore rules apply."
+    ],
+    "config": {
+      "keys": [
+        "graph.include",
+        "graph.exclude",
+        "graph.aliases",
+        "graph.artifact",
+        "graph.maxFileBytes",
+        "graph.maxFiles",
+        "graph.deadlineSeconds",
+        "graph.queryBudget",
+        "graph.queryDepth"
+      ],
+      "note": "Without them: every file git does not ignore, up to 1000000 bytes a file, 20000 files and 60 seconds."
     }
   }
 }

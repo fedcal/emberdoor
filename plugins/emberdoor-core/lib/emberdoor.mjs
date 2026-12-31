@@ -83,7 +83,7 @@ export function policyChain(cwd) {
 }
 
 /** The settings every governing project level votes on; the others are the nearest level's own. */
-const GATE_SETTINGS = ['enforcement', 'protectedPaths', 'secretScan', 'readBeforeWrite', 'connectors', 'runtime', 'scale'];
+const GATE_SETTINGS = ['enforcement', 'protectedPaths', 'secretScan', 'readBeforeWrite', 'defaultBranchCommit', 'connectors', 'runtime', 'scale'];
 
 /**
  * What a gate enforces at `cwd`: `{ root, top, chain, cfg }`, or null when no `.emberdoor/` governs
@@ -105,6 +105,7 @@ const GATE_SETTINGS = ['enforcement', 'protectedPaths', 'secretScan', 'readBefor
  *    the same pattern.
  *  - `scale`: the one value set, or, when two configs set different scales, an id no scale has,
  *    which lib/scales.mjs resolves to the strictest.
+ *  - `defaultBranchCommit`: `deny` over `ask` over `off`.
  *  - `runtime.unsupported`: `block` when ANY vote is `block` (lib/preflight.mjs).
  *  - overrides and approvals: see policyOverride() and policyApproval(): an entry counts only when
  *    EVERY governing `.emberdoor/` has it active.
@@ -213,6 +214,8 @@ function configDefaults() {
     readBeforeWrite: true,
     secretScan: true,
     verifyOnStop: true,
+    // REQ-CMP-004: a commit of the agent on the default branch. Asked by default (maintainer, 2026-12-31).
+    defaultBranchCommit: 'ask', // 'off' | 'ask' | 'deny'
     memoryRetrieval: { maxFacts: 8, minScore: 1, promptMinScore: PROMPT_CONTEXT_MIN_SCORE },
     tokenBudgets: {},
     // M102 (D72): in how many distinct sessions the same correction must be given before it is
@@ -294,6 +297,7 @@ const CONFIG_RULES = {
   hookTiming: bool,
   secretScan: bool,
   verifyOnStop: bool,
+  defaultBranchCommit: { check: (v) => ['off', 'ask', 'deny'].includes(v), expected: 'one of "off", "ask", "deny"' },
   memoryRetrieval: { check: isPlainObject, expected: 'an object' },
   tokenBudgets: { check: isPlainObject, expected: 'an object' },
   learning: {

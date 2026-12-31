@@ -1,0 +1,55 @@
+{
+  "schema": "pack.v2",
+  "pack": {
+    "id": "std-iso27017",
+    "kind": "standard",
+    "name": "ISO/IEC 27017:2026 — information security controls for cloud services",
+    "scope": "Guidance for customers and providers of cloud services. It never yields non-compliant.",
+    "lastReviewed": null,
+    "sources": [
+      {
+        "instrument": "ISO/IEC 27017:2026: title, edition and status in ISO Open Data, file of 9 December 2026 (ODC-By 1.0)",
+        "url": "https://isopublicstorageprod.blob.core.windows.net/opendata/_latest/iso_deliverables_metadata/json/iso_deliverables_metadata.jsonl",
+        "checkedOn": "2026-12-25"
+      }
+    ],
+    "verificationRequired": "Automated technical assessment. Not legal advice, and not an audit. lastReviewed is null: no qualified person has confirmed this pack. Clause numbers and requirements of a standard whose text is sold were not read; each control that rests on one says so and carries unverifiedCitation. Check them in the edition you own before relying on any of them.",
+    "edition": "2026",
+    "appliesWhen": {
+      "allOf": [
+        "adopts.iso27017"
+      ]
+    }
+  },
+  "controls": [
+    {
+      "controlId": "std-iso27017-2026-shared-duties",
+      "theme": "security",
+      "instrument": "ISO/IEC 27017:2026 (roles of customer and provider)",
+      "requirement": "Not verified: the text is sold. Our own check, not what a clause says: for each cloud service it is written who does what: the provider, or the customer.",
+      "appliesWhen": {
+        "allOf": [
+          "adopts.iso27017"
+        ]
+      },
+      "evidenceHints": [
+        "doc: the split of responsibilities for each cloud service",
+        "code: the configuration of the cloud account that the customer answers for"
+      ],
+      "severity": "medium",
+      "normative": "guidance",
+      "repoObservable": "partial",
+      "owner": "security",
+      "edition": "2026",
+      "unverifiedCitation": true,
+      "mapsTo": [
+        {
+          "controlId": "gbl-iso27001-a5-23-cloud",
+          "relation": "related",
+          "source": "https://github.com/fedcal/emberdoor/blob/main/plugins/emberdoor-legal/packs/global-baseline.json",
+          "sourceDate": "2026-12-25"
+        }
+      ]
+    }
+  ]
+}

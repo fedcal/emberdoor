@@ -92,10 +92,11 @@ $ emberdoor usage ingest session.jsonl --wave audit-2026-12
 Recorded 1 usage event(s) from the transcript source. Counts only; no prompt or tool content is read.  [exit 0]
 
 $ emberdoor usage ingest session.jsonl --wave audit-2026-12
-Already ingested (same content): transcript source, nothing written.  [exit 0]
+Already ingested (no new counts): transcript source, nothing written.  [exit 0]
 
 $ emberdoor usage ingest
-usage: emberdoor usage ingest <otlp-metrics.jsonl | transcript.jsonl> [--wave <name>] [--workflow <name>]  [exit 1]
+usage: emberdoor usage ingest <otlp-metrics.jsonl | transcript.jsonl> [--wave <name>] [--workflow <name>]
+       emberdoor usage ingest --rebuild <file>...  [exit 1]
 ```
 <!-- /gen:ingest -->
 
@@ -106,7 +107,9 @@ Each `[measured]` row of `emberdoor tokens` has the form `<group> <name>  in N  
 $ emberdoor tokens   (measured section only)
 Measured usage (from OpenTelemetry metrics or transcripts you ingested)
   total                          in 1600  out 450  cache-read 17000  cache-write 500  cache-read ratio 0.89 [measured]
+  byAgent
   session s1                     in 1600  out 450  cache-read 17000  cache-write 500  cache-read ratio 0.89 [measured]
+  agent main                     in 1600  out 450  cache-read 17000  cache-write 500  cache-read ratio 0.89 [measured]
   model claude-sonnet-4-6        in 1600  out 450  cache-read 17000  cache-write 500  cache-read ratio 0.89 [measured]
   wave audit-2026-12             in 1600  out 450  cache-read 17000  cache-write 500  cache-read ratio 0.89 [measured]
   Cost: run the ai-spend-report aggregate script; with no pricing.json it prints <<UNPRICED>>.

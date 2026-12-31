@@ -26,7 +26,8 @@ import {
 } from '../lib/install-record.mjs';
 import { spawnSync } from 'node:child_process';
 import { guardConfig, guardPermissions, withheldEdits, unsafeProjectRoot } from '../lib/profile-guard.mjs';
-import { coexistenceChecks, refusalChecks } from '../lib/doctor-checks.mjs';
+import { coexistenceChecks, learningKeyChecks, refusalChecks } from '../lib/doctor-checks.mjs';
+import { graphCheck } from '../lib/doctor-graph.mjs';
 import { artifactProblems } from '../lib/contract-rules.mjs';
 import { signalCheck } from '../lib/signals.mjs';
 import { verifyProfileCheck } from '../lib/stacks.mjs';
@@ -35,15 +36,17 @@ import { runPreflight, doctorPreflightChecks } from '../lib/preflight.mjs';
 // Node 22 is the oldest LTS line CI runs (site: start/installation).
 const NODE_FLOOR = 22;
 import { listCandidates } from '../lib/corrections.mjs';
+import { keyStatus } from '../lib/corrections-key.mjs';
 import { mayBecomeRule } from '../lib/harmless.mjs';
 import { ingestUsageFile, readEvents, summarizeUsage, totalsMayBeHigh } from '../lib/usage.mjs';
 import { rebuildMark, rebuildUsage } from '../lib/usage-rebuild.mjs';
 import { enabledPluginNames as enabledPluginsIn, pluginFolders } from '../lib/plugins.mjs';
 import { migrateCommand } from '../lib/migrate.mjs';
-import { profileConfig } from '../lib/names.mjs';
+import { profileConfig, ownPlugin } from '../lib/names.mjs';
 import { stateBases } from '../lib/state-folders.mjs';
 import { MarketplaceUnknown, declareMarketplace, marketplaceInUse, marketplaceLines, offForPerson, offLines, pluginIdsToAdd, userPlugins } from '../lib/marketplace.mjs';
 import { eagerSurface } from '../lib/eager-surface.mjs';
+import { notInstalled, notInstalledChecks, notInstalledLines } from '../lib/not-loaded.mjs';
 import { overheadCommand } from '../lib/token-overhead.mjs';
 import { packsCommand } from '../lib/packs-cli.mjs';
 import { eolCommand } from '../lib/eol-cli.mjs';
@@ -58,9 +61,13 @@ import { transcriptCommand } from '../lib/diagnose-session.mjs';
 import { benchCommand } from '../lib/bench-hooks.mjs';
 import { scanCommand } from '../lib/scan/cli.mjs';
 import { inventoryCommand, inventoryCheck } from '../lib/inventory/cli.mjs';
+import { platformCommand } from '../lib/platform/cli.mjs';
 import { impactCommand } from '../lib/change-impact.mjs';
 import { renderCommand } from '../lib/render-html.mjs';
 import { runPluginCommand } from '../lib/plugin-commands.mjs';
+import { removeOfficeRecords } from '../lib/office-record.mjs';
+import { noticeChecks, statuslineCommand } from '../lib/statusline.mjs';
+import { addStatusLine } from '../lib/statusline-setting.mjs';
 import {
   loadRegistry, loadClasses, readAgentDirs, defaultAgentDirs, readSettings, auditModels, isoToday, REGISTRY_FILE, CLASSES_FILE,
   ADVERSARIAL_CLASS,
@@ -120,10 +127,14 @@ const commands = {
   bench: (args) => { process.exitCode = benchCommand(args); },
   scan: (args) => { process.exitCode = scanCommand(args, { root: ROOT }); },
   inventory: (args) => { process.exitCode = inventoryCommand(args, { root: ROOT }); },
+  platform: (args) => { process.exitCode = platformCommand(args, { root: ROOT }); },
   // From the folder it runs in: in a worktree, ROOT may be the main checkout, on another branch.
   impact: (args) => { process.exitCode = impactCommand(args); },
   render: (args) => { process.exitCode = renderCommand(args); },
   delivery: async (args) => { process.exitCode = await runPluginCommand({ plugin: 'emberdoor-delivery', module: 'lib/cli.mjs', args, root: ROOT }); },
+  graph: async (args) => { process.exitCode = await runPluginCommand({ plugin: 'emberdoor-graph', module: 'lib/cli.mjs', args, root: ROOT }); },
+  notify: async (args) => { process.exitCode = await runPluginCommand({ plugin: 'emberdoor-office', module: 'lib/cli.mjs', args, root: ROOT }); },
+  statusline: async (args) => { process.exitCode = await statuslineCommand(args, { root: ROOT }); },
   validateCmd,
   profile,
   uninstall: () => installRecord('uninstall'),
@@ -347,14 +358,19 @@ async function doctor() {
       detail.filter(Boolean).join('\n         '));
   }
 
-  checks.push(...refusalChecks(ROOT));
+  checks.push(...refusalChecks(ROOT), ...learningKeyChecks(cfg));
+  checks.push(...notInstalledChecks(notInstalled({ root: ROOT })));
   // M15: a signal nobody answered (lib/signals.mjs).
   checks.push(signalCheck(ROOT));
+
+  // M66: said only in a project that asked for notifications (lib/statusline.mjs).
+  checks.push(...await noticeChecks(ROOT));
 
   // M07: hook integrity, MCP health, hook coexistence, rule files (lib/doctor-checks.mjs).
   checks.push(...await coexistenceChecks({
     pluginRoot: path.resolve(HERE, '..'), projectRoot: ROOT, home: os.homedir(), enabled: enabledPluginNames(), cfg,
   }));
+  checks.push(...await graphCheck(ROOT));
 
   // Exit 1 when anything failed; else 2 when anything could not be measured; else 0. A check
   // that could not look must never be reported as one that looked and passed.
@@ -526,12 +542,15 @@ function memory([sub = 'index', ...args]) {
     const list = listCandidates(ROOT);
     if (!list.length) return console.log('0 candidates pending.');
     const need = config(ROOT).learning.correctionSessions;
+    const key = need ? keyStatus() : null;
+    const blind = key?.reason;
     console.log(`${list.length} candidates pending (review with the memory-curator agent):`);
     list.forEach((c, i) => {
       const n = (c.sessions || []).length;
-      const count = !need ? '' : mayBecomeRule(c.sentence) ? `  [said in ${n} of ${need} sessions]` : '  [reviewed only: a person decides]';
+      const count = !need ? '' : mayBecomeRule(c.sentence) ? (blind ? '  [sessions not counted]' : `  [said in ${n} of ${need} sessions]`) : '  [reviewed only: a person decides]';
       console.log(`  ${i + 1}. ${c.at.slice(0, 10)}  ${c.sentence}${count}`);
     });
+    if (blind) console.log(`\ncould-not-measure: ${blind}. No session counts until it is repaired.`);
     console.log(need
       ? `\nA preference of language, format, naming or tool ("always use pnpm") given in ${need} different sessions becomes a rule without a review (learning.correctionSessions; 0 switches this off).`
       : '\nNothing becomes a rule without a review (learning.correctionSessions is 0).');
@@ -562,7 +581,11 @@ function enabledPluginNames() {
  */
 function pluginSurface() {
   const enabled = enabledPluginNames();
-  return { ...eagerSurface({ enabled }), scoped: Boolean(enabled) };
+  const surface = eagerSurface({ enabled });
+  const found = new Set(surface.byPlugin.map((p) => p.plugin));
+  // An enabled plugin of ours with no folder here was not measured, so it is not a zero.
+  const missing = [...(enabled ?? [])].filter((name) => ownPlugin(name) !== null && !found.has(name)).sort();
+  return { ...surface, scoped: Boolean(enabled), missing };
 }
 
 /** The measured tokens of one wave: exit 0 reported, 2 nothing was ingested for it. */
@@ -599,8 +622,12 @@ function tokens(args = []) {
   console.log(`  runbooks, retrieved on demand  ~${runbookTokens} tokens [estimated]`);
   console.log(`  blackboard artifacts           ~${bbTokens} tokens (never loaded wholesale) [estimated]`);
   const surface = pluginSurface();
-  if (surface.scoped) {
-    console.log(`  plugin surface (always loaded)  ~${surface.total} tokens — ${surface.agents} agent and ${surface.skills} skill descriptions across ${surface.plugins} enabled plugin${surface.plugins === 1 ? '' : 's'} [estimated]`);
+  const unmeasured = surface.missing.length ? `could not measure ${surface.missing.join(', ')}: enabled, and no folder found` : '';
+  const measured = surface.plugins > 0;
+  if (!measured && (unmeasured || !surface.scoped)) {
+    console.log(`  plugin surface (always loaded)  ${unmeasured || 'could not measure: no plugin folder found'}`);
+  } else if (surface.scoped) {
+    console.log(`  plugin surface (always loaded)  ${unmeasured ? 'at least ' : ''}~${surface.total} tokens — ${surface.agents} agent and ${surface.skills} skill descriptions across ${surface.plugins} enabled plugin${surface.plugins === 1 ? '' : 's'} [estimated]${unmeasured ? `; ${unmeasured}` : ''}`);
   } else {
     // Nothing in any settings scope names a plugin, so this is not a measurement of what
     // this project loads: it is what the whole tree would cost with every plugin enabled.
@@ -791,29 +818,32 @@ function mergeEnabledPlugins(current, ids) {
 }
 
 function profile(args) {
-  let name; let scale;
+  let name; let scale; let statusLine = false;
   for (let i = 0; i < args.length; i += 1) {
     const a = args[i];
     if (a === '--scale') {
       scale = args[++i];
       if (!scale || scale.startsWith('--')) { console.error('--scale takes a scale id: run `emberdoor profile` to list them.'); process.exitCode = 1; return; }
     } else if (a.startsWith('--scale=')) scale = a.slice('--scale='.length);
-    else if (a.startsWith('-')) { console.error(`unknown option ${a}. usage: emberdoor profile [name] [--scale <id>]`); process.exitCode = 1; return; }
+    else if (a === '--statusline') statusLine = true;
+    else if (a.startsWith('-')) { console.error(`unknown option ${a}. usage: emberdoor profile [name] [--scale <id>] | --statusline`); process.exitCode = 1; return; }
     else if (name === undefined) name = a;
-    else { console.error(`unexpected argument "${a}". usage: emberdoor profile [name] [--scale <id>]`); process.exitCode = 1; return; }
+    else { console.error(`unexpected argument "${a}". usage: emberdoor profile [name] [--scale <id>] | --statusline`); process.exitCode = 1; return; }
   }
   // Decided before anything is read or written (lib/profile-guard.mjs). Nothing that loosens is
   // applied, in any project, by anyone: no flag, terminal or variable changes that (F1c, F1d).
   // The loosening part is printed for a person to make in their editor. And a profile is never
   // applied to the home directory, to a settings.json that is the user's own, or to a directory
   // that is not a project (re-review of 03a6e37, F1d). Listing the profiles writes nothing.
-  const unsafe = name ? unsafeProjectRoot(ROOT) : null;
+  if (statusLine && (name || scale)) { console.error('--statusline is a step of its own: it changes one key and applies no profile. Run it alone.'); process.exitCode = 1; return; }
+  const unsafe = name || statusLine ? unsafeProjectRoot(ROOT) : null;
   if (unsafe) {
     console.error(`Refusing \`emberdoor profile\`: ${unsafe}.`);
     console.error('Nothing was written. Run it from inside the repository you want to configure.');
     process.exitCode = 1;
     return;
   }
+  if (statusLine) { process.exitCode = addStatusLine(ROOT); return; }
   // Existing means any governing .emberdoor/, not only this root's own. It decides only whether a
   // caller may choose the profiles directory: in an initialised project, never.
   const existing = projectInitialised();
@@ -846,6 +876,7 @@ function profile(args) {
     console.log('\nApply one with: emberdoor profile <id>');
     const sc = loadScales(path.join(dir, SCALES_FILENAME));
     if (sc.scales) console.log(`Add a scale with: emberdoor profile <id> --scale ${sc.scales.order.join('|')}`);
+    for (const line of notInstalledLines(notInstalled({ root: ROOT }))) console.log(line);
     return;
   }
   // A profile id names a file in the profiles directory and nothing else. Interpolating the
@@ -1001,6 +1032,8 @@ function profile(args) {
     console.log('\nNotes (they describe the whole profile, including anything listed under Not applied):');
     for (const n of prof.notes) console.log(`  - ${n}`);
   }
+  const absent = notInstalledLines(notInstalled({ root: ROOT }));
+  if (absent.length) console.log(`\n${absent.join('\n')}`);
   console.log('\nRestart Claude Code, or run /reload-plugins, for the change to take effect.');
 }
 
@@ -1064,6 +1097,9 @@ function installRecord(action) {
     process.exit(1);
   }
 
+  // Before the install record is asked for: a plugin installed from Claude Code has none, and still has this.
+  const officeKept = action === 'uninstall' ? removeOfficeRecords({ apply }) : 0;
+
   const read = readState(ROOT);
   if (read.error) {
     console.error(read.error === 'absent'
@@ -1081,7 +1117,7 @@ function installRecord(action) {
   // Only uninstall edits settings.json and .mcp.json; a symlinked one is no finding for repair.
   const unsafeShared = action === 'uninstall' ? unsafeSharedFiles(ROOT) : [];
   for (const u of unsafeShared) console.log(`  unsafe ${u.path} (${u.reason}): left untouched`);
-  let findings = by('unsafe').length + unsafeShared.length;
+  let findings = by('unsafe').length + unsafeShared.length + officeKept;
 
   if (action === 'uninstall') {
     const removable = results.filter((r) => r.status === 'ok' && !r.entry.preexisting);
@@ -1218,9 +1254,14 @@ function help() {
                                 cited diagnosis of one session (review.v1 with --json), local only: no transcript
                                 text unless --excerpts, where some credentials may still print;
                                 --out needs "diagnose": { "export": true } (exit 0 produced, 2 could-not-measure)
+  emberdoor statusline            one line for the statusLine of Claude Code; 'profile --statusline' adds it to a project
+  emberdoor notify                tell me when an agent asked me and went quiet (needs emberdoor-office); --check looks at the notifier
   emberdoor delivery check        what is configured and missing on the way to production, from .emberdoor/delivery.json
                                 (plugin emberdoor-delivery, incubating; exit 0 complete, 1 something to fix, 2 could-not-measure)
                                 [--online] asks your forge with your read-only token [--json]
+  emberdoor graph impact|importers <file>   what a change touches, or what imports a file, with the line behind each
+                                edge (plugin emberdoor-graph, incubating; 'graph help' lists the rest;
+                                exit 0 answered, 1 no match or stale, 2 could-not-measure)
   emberdoor packs [list]          every pack the kernel loader reads from enabled plugins
   emberdoor packs show <ref>      one resolved pack as JSON [--profile <file>] [--control <id>]
   emberdoor packs check <ref>     run its checks[] into check-result.v1 (exit 0 clean, 1 failed,
@@ -1248,7 +1289,11 @@ function help() {
                                 tracks (exit 0 everything was read, 2 something could not be read whole)
   emberdoor inventory status [--all]  is the inventory still true (exit 0 no file git can compare changed, 1 a file
                                 changed, 2 no git, none usable or not complete)
-  emberdoor inventory show [modules|env|reading|files|ignored]   what was found [--json]
+  emberdoor inventory show [modules|interfaces|env|reading|files|ignored]   what was found [--json]
+  emberdoor inventory read [status|next|done <path>]   continue a reading pass over the reading list
+  emberdoor inventory history [--json]   what the git history says, with no author, message or diff
+  emberdoor platform status | places      what version each configured platform is at, and where it is stated
+  emberdoor platform delta <id> | check <record> <classes> | statements <file>   the entries of an update, checked
   emberdoor impact check <manifest>   did every file a change-impact.v1 manifest lists change on this branch, or
                                 carry a waiver (exit 0 yes, 1 one did not, 2 could-not-measure)
                                 [--base <branch or commit>] [--on YYYY-MM-DD]
@@ -1264,6 +1309,7 @@ function help() {
   emberdoor validate <id> <file>  validate a JSON artifact against a contract
   emberdoor profile [name]        list or apply a project profile
                                 [--scale solo|sme|enterprise] sets the scale axis (profiles/scales.json)
+                                [--statusline] alone: shows, then adds the Emberdoor status line to this project's settings
   emberdoor uninstall [--apply]   remove the files install.mjs recorded (dry run unless --apply; --apply only once every gate is off)
   emberdoor repair [--apply]      restore deleted recorded files; modified ones are reported as drift
   emberdoor migrate [--apply]     bring deny and ask rules and local install entries written under a former name

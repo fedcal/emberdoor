@@ -2,12 +2,12 @@
   "algorithm": "sha256",
   "normalisation": "CRLF to LF before hashing; bytes otherwise exact",
   "files": {
-    "data/outward-tools.json": "549618af0bc2c280c4e51523410b05bf1682676962bbc3fb4a6d3e3d74ee7ada",
+    "data/outward-tools.json": "4d5b9d40d1bcccdfed6c8005e864f7f6b48328098f5bb0b86d7a6a095c233e0e",
     "hooks/action-ledger.mjs": "b07b24d91f0b347a2848a2f7c0a4708a1adad378cfe5ac2217b0addfba369343",
     "hooks/command-redaction.mjs": "616e68095d4d777afeb9620f95ea8c2f0d485da7ba68d6be65879ca1a4f16e06",
     "hooks/hooks.json": "e060a5d63ea7a92a50fbc00914c9677a716aacf169960f25da3e84095173fefe",
-    "hooks/names.mjs": "ea4daf9488a060beca8a93850d81962470aec96126032351468d692f575ea5d2",
-    "hooks/outward-tools.mjs": "d301ff7ad1bb326bc97c6c942839ad62ff9c00367d1ce7a62934f105c4231bcd",
+    "hooks/names.mjs": "6b5d8dc9033eb4c53187de5e5d1e4794ff59ea800872f57b0a8f2ea099ae250d",
+    "hooks/outward-tools.mjs": "1335a8aaecf9d78bb0beecc833eabc8a75d3d43501a4cb162c69f03ad2285567",
     "hooks/safe-write.mjs": "8c4f9f668395786ea4fe1a3af60cd7bc1ef7c626ef54301e9bcbae1c6a89745e",
     "hooks/state-folders.mjs": "b88feee34c6c4b1aa91327b10f78ccad00e6fa8a88b34e146afc68d7e6872a28"
   },

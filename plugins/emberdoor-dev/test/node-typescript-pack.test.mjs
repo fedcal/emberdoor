@@ -12,6 +12,9 @@ import { fileURLToPath } from 'node:url';
 import { parseJsonc } from '../scripts/node-typescript/project.mjs';
 import { cleanUp, cli, npmTool, project, snapshot, tree } from '../../emberdoor-core/test/stack-pack-helpers.mjs';
 
+// The dated tables expire: the pack is judged on a day they are known to hold, not on the day the test runs.
+const ON_THE_DAY = { EMBERDOOR_TODAY: '2026-12-31' };
+
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const PLUGINS = path.join(HERE, '..', '..');
 const SCRIPT = path.join(HERE, '..', 'scripts', 'node-typescript', 'check.mjs');
@@ -23,7 +26,7 @@ const typescript = (version) => ({ 'node_modules/typescript/package.json': { nam
 /** Run the whole pack; returns the exit code, one item by id and its findings. */
 function pack(files, id, env = {}) {
   const root = project({ 'package.json': NODE, ...files });
-  const r = cli(root, ['stacks', 'check', 'node-typescript', '--json', '--plugins-dir', PLUGINS], env);
+  const r = cli(root, ['stacks', 'check', 'node-typescript', '--json', '--plugins-dir', PLUGINS], { ...ON_THE_DAY, ...env });
   const report = JSON.parse(r.out).packs[0];
   return { root, code: r.code, item: report.items.find((i) => i.id === id), findings: report.findings.filter((f) => f.id.startsWith(`node-typescript-${id}-`) && /^\d+$/.test(f.id.slice(`node-typescript-${id}-`.length))) };
 }
@@ -31,7 +34,7 @@ function pack(files, id, env = {}) {
 /** Run one script check by itself. */
 function script(name, files, at = '.') {
   const root = project(files);
-  const r = spawnSync(process.execPath, [SCRIPT, name], { cwd: path.join(root, at), encoding: 'utf8' });
+  const r = spawnSync(process.execPath, [SCRIPT, name], { cwd: path.join(root, at), encoding: 'utf8', env: { ...process.env, ...ON_THE_DAY } });
   return { code: r.status, ...JSON.parse(r.stdout) };
 }
 const places = (r) => r.findings.map((f) => `${f.file}${f.line ? `:${f.line}` : ''}`);
@@ -174,7 +177,7 @@ describe('the compiler and the linter of the project', () => {
     const files = { ...config, ...TSC(["src/a.ts(3,7): error TS2322: Type 'string' is not assignable to type 'number'.", '  more about it', '<here>/node_modules/typescript/lib/lib.d.ts', '<here>/src/a.ts'], 2) };
     const root = project({ 'package.json': NODE, ...files });
     const before = snapshot(root);
-    const report = JSON.parse(cli(root, ['stacks', 'check', 'node-typescript', '--json', '--plugins-dir', PLUGINS]).out).packs[0];
+    const report = JSON.parse(cli(root, ['stacks', 'check', 'node-typescript', '--json', '--plugins-dir', PLUGINS], ON_THE_DAY).out).packs[0];
     const [f] = report.findings;
     assert.deepEqual([report.findings.length, f.location, f.severity], [1, { file: 'src/a.ts', line: 3 }, 'high']);
     assert.match(f.title, /^TS2322: Type 'string'/);
@@ -205,7 +208,7 @@ describe('the compiler and the linter of the project', () => {
 
 test('a project with nothing wrong exits 0, and says what is left to a reader', () => {
   const root = project({ 'package.json': NODE });
-  const r = cli(root, ['stacks', 'check', 'node-typescript', '--plugins-dir', PLUGINS]);
+  const r = cli(root, ['stacks', 'check', 'node-typescript', '--plugins-dir', PLUGINS], ON_THE_DAY);
   assert.equal(r.code, 0, r.out + r.err);
   assert.match(r.out, /Not looked at by any tool, 6 to read/);
 });

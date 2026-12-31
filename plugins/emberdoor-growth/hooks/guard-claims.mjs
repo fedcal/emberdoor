@@ -12,6 +12,8 @@
  *    "unsubstantiated" is a judgement the author can settle in one sentence and a hook cannot.
  *    A gate that blocks honest copy gets disabled, and a disabled gate catches nothing. The one
  *    deny is for a call it cannot read at all (next point), which is not a judgement on copy.
+ *  - Environmental claims are data (../data/environmental-claims.json). They ask unless an inventory of
+ *    this project is named in the copy (a link settles nothing), and no message says what a law allows.
  *  - It only looks at outbound copy. Source, tests, fixtures and the Emberdoor authoring tree
  *    contain these exact words as data (this file included) and must never be flagged.
  *  - It fails closed on a payload it cannot read — empty or unparseable stdin, a non-object, a
@@ -242,6 +244,71 @@ const RULES = [
     accept: (text, at, len) => !LABELLED_PROJECTION.test(text.slice(Math.max(0, at - WINDOW), at + len + WINDOW)),
   },
 ];
+
+/* ------------------------------------------------------ environmental claims */
+
+/** The words are data with a source and a day: ../data/environmental-claims.json. null when it cannot be read. */
+function environmentalTerms() {
+  try {
+    const list = JSON.parse(fs.readFileSync(new URL('../data/environmental-claims.json', import.meta.url), 'utf8'));
+    const pattern = (terms) => {
+      const words = terms.sort((a, b) => b.length - a.length)
+        .map((w) => w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&').replace(/-/g, '[-\\s\u2010-\u2013]*').replace(/ /g, '[-\\s\u2010-\u2013]+').replace(/'/g, "['\u2019]").replace(/CO2/, 'CO[2\u2082]'));
+      return new RegExp(`(?<![\\p{L}\\p{N}])(?:${words.join('|')})(?![\\p{L}\\p{N}])`, 'giu');
+    };
+    const kinds = Object.entries(list.kinds).map(([id, k]) => ({ id, needs: k.needs, pattern: pattern([...k.read, ...k.added]), except: k.except ? pattern([...k.except]) : null }));
+    return { kinds, expires: list.expires };
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * A denial of the claim: "not", then only words that lead straight to it. Any other word in between ("not only", "never
+ * been so", "non solo") makes it a claim, and "why not" is an invitation.
+ */
+const LEADS = 'a|an|the|yet|currently|be|to|claim|say|that|we|are|is|un|una|uno|ancora|sono|siamo|\u00e8|di|essere|dichiariamo|diciamo|che';
+const NEGATED = new RegExp(`(?<!\\bwhy\\s)(?<!\\bperch\u00e9\\s)(?:(?<![\\p{L}])(?:not|never|non)|n['\u2019]t)\\s+(?:(?:${LEADS})\\s+){0,5}$`, 'iu');
+/** Markup as blanks of the same length, so words split by a tag, by ** or by &nbsp; stand together and every place stays right. */
+const withoutMarkup = (text) => text.replace(/<[^<>]{0,500}>|&nbsp;|&#160;|[*_`~]+/g, (m) => ' '.repeat(m.length));
+
+/** What an inventory named in the copy is worth: null when it binds the claim, or what is wrong with it. */
+function inventoryProblem(haystack, roots) {
+  let problem = 'the copy names no inventory file';
+  for (const m of haystack.matchAll(/[\w./-]{1,200}\.json\b/g)) {
+    for (const root of roots) {
+      let found;
+      try {
+        const file = fs.realpathSync(path.resolve(root, m[0].replace(/^\/+/, '')));
+        if (!file.startsWith(fs.realpathSync(root) + path.sep)) continue;
+        found = JSON.parse(readPlain(file));
+      } catch { continue; }
+      if (!isObject(found) || found.format !== 'emissions-inventory.1') continue;
+      if (found.partial === false && found.code === 0) return null;
+      problem = `the inventory ${m[0].slice(-60)} is partial: ${Number(found.computed)} of ${Number(found.rows)} rows`;
+    }
+  }
+  return problem;
+}
+
+/** Findings for environmental claims. `haystack` is the whole copy: an Edit may leave the reference where it was. */
+function scanEnvironment(text, haystack, roots) {
+  const terms = environmentalTerms();
+  const id = 'environmental-claim';
+  if (!terms) return [{ rule: { id, label: 'the list of environmental claims could not be read', remedy: 'This plugin is damaged: reinstall it. Until then read the copy for claims about climate and environment yourself.' }, fragment: 'environmental-claims.json' }];
+  const old = terms.expires < new Date().toISOString().slice(0, 10) ? ` The list of words was due for a new reading on ${terms.expires}.` : '';
+  const out = [];
+  const problem = inventoryProblem(haystack, roots);
+  if (!problem) return out;
+  for (const kind of terms.kinds) {
+    // The text as written too: a claim can stand inside a tag, in an alt or a content attribute.
+    const readings = [withoutMarkup(text), text].map((t) => (kind.except ? t.replace(kind.except, (m) => ' '.repeat(m.length)) : t));
+    const claim = readings.flatMap((t) => [...t.matchAll(kind.pattern)].filter((m) => !NEGATED.test(t.slice(Math.max(0, m.index - 80), m.index))))[0];
+    if (!claim) continue; // one per kind: the same inventory settles every one of them
+    out.push({ rule: { id, label: `an environmental claim (${kind.id}) that no inventory backs: ${problem}`, remedy: `${kind.needs} Whether it may be said at all is a question for a person who knows the rules on such claims.${old}` }, fragment: excerpt(text, claim.index, claim[0].length) });
+  }
+  return out;
+}
 
 /**
  * Collect at most MAX_FINDINGS hits PER RULE. The cap is deliberately per rule rather than
@@ -575,7 +642,9 @@ try {
   const text = newText(toolName, ti).slice(0, MAX_SCAN);
   if (!text) silent();
 
-  const findings = scan(text);
+  let haystack = text;
+  if (toolName === 'Edit') try { haystack += `\n${readPlain(path.resolve(root, file)).slice(0, MAX_SCAN)}`; } catch { /* a new file: only the new text */ }
+  const findings = [...scan(text), ...scanEnvironment(text, haystack, policy.chain)];
   if (!findings.length) silent();
 
   // One finding per rule first, so five slots never all go to the same rule.

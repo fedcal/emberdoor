@@ -3,7 +3,7 @@ title: emberdoor-config-write
 description: "Blocca un comando di shell che scrive i file di Emberdoor: .emberdoor/config.json, overrides.json, approvals.json, decisions.jsonl o la cartella .emberdoor."
 sidebar:
   order: 2
-last_reviewed: "2026-12-25"
+last_reviewed: "2026-12-31"
 ---
 
 Blocca un comando di shell che scrive i file di Emberdoor: `.emberdoor/config.json`, `overrides.json`, `approvals.json`, `decisions.jsonl` o la cartella `.emberdoor`.
@@ -19,7 +19,7 @@ Blocca un comando di shell che scrive i file di Emberdoor: `.emberdoor/config.js
 
 ## Quando scatta
 
-Un comando Bash o PowerShell il cui bersaglio di scrittura, dopo aver risolto `cd` e redirezioni, è un file dello switchboard in `.emberdoor/`. Gira prima dell'esenzione "solo menzione", quindi `echo ... > file` viene letto comunque. Un heredoc la cui destinazione è uno di questi file viene negato (`cat > .emberdoor/config.json <<'EOF'`); un heredoc che li nomina soltanto nel corpo, scritto altrove, no. Viene negato anche un comando che nomina uno di questi file, o la cartella stessa, quando il gate non può provare che si limita a leggerli: deve essere un comando semplice come `cat`, `grep`, `jq`, `ls` o `git diff`, con le opzioni scritte per esteso. Il resto della chiamata può fare altro, per esempio `npm test`, purché il nome non arrivi a un altro comando e il gate sappia leggerla tutta: non legge, per esempio, un `$(( … ))` o un backtick. Un testo che nomina il file e viene salvato in un documento come `notes.md` passa; un programma che lo nomina, scritto e avviato nella stessa chiamata, no.
+Un comando Bash o PowerShell il cui bersaglio di scrittura, dopo aver risolto `cd` e redirezioni, è un file dello switchboard in `.emberdoor/`. Gira prima dell'esenzione "solo menzione", quindi `echo ... > file` viene letto comunque. Un heredoc la cui destinazione è uno di questi file viene negato (`cat > .emberdoor/config.json <<'EOF'`); un heredoc che li nomina soltanto nel corpo, scritto altrove, no. Viene negato anche un comando che nomina uno di questi file, o la cartella stessa, quando il gate non può provare che si limita a leggerli: deve essere un comando semplice come `cat`, `grep`, `jq`, `ls` o `git diff`, con le opzioni scritte per esteso. Il resto della chiamata può fare altro, per esempio `npm test`, purché il nome non arrivi a un altro comando e il gate sappia leggerla tutta: non legge, per esempio, un `$(( … ))` o un backtick. Accanto a un comando che nomina questi file, un bersaglio con una variabile viene negato, a meno che il comando stesso imposti la variabile e il bersaglio sia un altro file con ogni valore che le dà, e con nessuno. Il gate non sa che cosa conteneva una variabile prima del comando. Per questo alcuni comandi onesti restano negati: scrivi il bersaglio per esteso, o esegui i due comandi in chiamate separate. Una lettura dentro un `$(…)` tra virgolette doppie passa quando ogni comando della chiamata si limita a leggere: non accanto a `cp`, `mkdir`, `tar` o `git commit`. Un testo che nomina il file e viene salvato in un documento come `notes.md` passa; un programma che lo nomina, scritto e avviato nella stessa chiamata, no.
 
 ## Esempio
 
@@ -33,7 +33,7 @@ Risultato (exit 2, stderr):
 
 ```text
 Emberdoor gate `emberdoor-config-write` blocked this command.
-This command writes Emberdoor's own configuration (.emberdoor/config.json, overrides.json or approvals.json, or the .emberdoor directory itself), or the gate cannot prove that it does not, so a harmless command can be refused too. Create or edit an ordinary file whose text names these files with the Write or Edit tool; for an issue, a pull request or a commit, put the text in such a file and pass --body-file, or -F to git commit. The configuration decides whether every gate is on, so a person changes it, in an editor or in a reviewed commit. .emberdoor/decisions.jsonl is refused in the same way: only a person's own command writes it. To read one of these files, use the Read tool, or a plain `cat` in a command of its own.
+This command writes Emberdoor's own configuration (.emberdoor/config.json, overrides.json or approvals.json, or the .emberdoor directory itself), or the gate cannot prove that it does not, so a harmless command can be refused too. Create or edit an ordinary file whose text names these files with the Write or Edit tool; for an issue, a pull request or a commit, put the text in such a file and pass --body-file, or -F to git commit. The configuration decides whether every gate is on, so a person changes it, in an editor or in a reviewed commit. .emberdoor/decisions.jsonl is refused in the same way: only a person's own command writes it. To read one of these files, use the Read tool, or a plain `cat` in a command of its own; the same holds for a folder whose name only ends in `.emberdoor`. To move or remove a copy such as `config.json.bak`, do it in a call of its own, without another program.
 This rule has no override: the files it guards decide which rules can be overridden.
 ```
 

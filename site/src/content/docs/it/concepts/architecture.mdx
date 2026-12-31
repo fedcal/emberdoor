@@ -1,6 +1,6 @@
 ---
 title: Architettura
-description: Un kernel e 30 verticali, perché ogni verticale dichiara una dipendenza dal kernel e che cosa vive davvero in ciascuna directory.
+description: Un kernel e 34 verticali, perché ogni verticale dichiara una dipendenza dal kernel e che cosa vive davvero in ciascuna directory.
 sidebar:
   order: 1
 last_reviewed: "2026-12-24"
@@ -8,8 +8,8 @@ last_reviewed: "2026-12-24"
 
 import { FileTree, Aside } from '@astrojs/starlight/components';
 
-Emberdoor è un solo marketplace con 31 plugin. Uno di essi, `emberdoor-core`, possiede tutto lo stato
-e tutto il meccanismo. Gli altri 30 verticali possiedono il proprio ambito, e nessuno stato del kernel.
+Emberdoor è un solo marketplace con 35 plugin. Uno di essi, `emberdoor-core`, possiede tutto lo stato
+e tutto il meccanismo. Gli altri 34 verticali possiedono il proprio ambito, e nessuno stato del kernel.
 
 ## Kernel e verticali
 
@@ -20,7 +20,7 @@ kernel.
 
 | Livello | Plugin | Possiede |
 |---|---|---|
-| Kernel | `emberdoor-core` | Lo stato `.emberdoor/`, i venticinque schemi di contratto, il server MCP, la CLI, tutti i sedici hook, tre workflow, tre output style |
+| Kernel | `emberdoor-core` | Lo stato `.emberdoor/`, i ventisette schemi di contratto, il server MCP, la CLI, tutti i sedici hook, tre workflow, tre output style |
 | Verticale | gli altri 30 | Agenti, skill, registri e script di un dominio. Nessuno schema di contratto e nessuno stato del kernel; solo `emberdoor-growth`, `emberdoor-business` ed `emberdoor-office` aggiungono hook propri: un gate consultivo sulle affermazioni senza evidenza, un registro delle azioni e un registratore di chi lavora. |
 
 `emberdoor-core` ha `defaultEnabled: true`. Ogni verticale ha `defaultEnabled: false` e:
@@ -41,7 +41,7 @@ fallirebbe in silenzio:
 - `plugins/emberdoor-core/schemas/*.schema.json` sarebbe assente, quindi il contratto di output che
   ogni agente dichiara nominerebbe uno schema che nessuno può risolvere.
 - Nessun hook scatterebbe, quindi niente validerebbe un passaggio di consegne, limiterebbe il
-  ritorno di un subagente o bloccherebbe un comando distruttivo.
+  ritorno di un subagente o rifiuterebbe un push forzato scritto in una forma nota.
 
 L'intervallo di versione è un caret sul minore corrente (`^0.3.0`). Secondo SemVer il caret su una versione `0.x` fissa
 la minor: una modifica del kernel che rompe i contratti richiede un incremento minore, e un
@@ -52,35 +52,36 @@ verticale che fissa il vecchio intervallo continua a funzionare con il vecchio k
 | Plugin | Agenti | Skill | Ambito |
 |---|---|---|---|
 | `emberdoor-core` | 4 | 10 | Orchestrazione, curatela della memoria, brokeraggio del contesto, scrittura di runbook — più il meccanismo su cui gira tutto il resto |
-| `emberdoor-research` | 6 | 7 | Ricerca di dominio, valutazione tecnologica, verifica delle evidenze, ingegneria della documentazione |
+| `emberdoor-research` | 6 | 9 | Ricerca di dominio, valutazione tecnologica, verifica delle evidenze, ingegneria della documentazione |
 | `emberdoor-ai` | 4 | 4 | Pipeline di retrieval misurate su set di query etichettate, suite di valutazione LLM, architettura di agenti e strumenti, prompt engineering |
-| `emberdoor-data` | 4 | 4 | Analisi esplorativa che arriva a un verdetto, baseline prima dei modelli, valutazione oltre l'accuratezza, MLOps dal notebook alla produzione |
-| `emberdoor-dev` | 21 | 26 | Architettura, modellazione del dominio, protocolli, integrazioni, identità, sicurezza, supply chain, UX e accessibilità, Angular, Spring Boot, database e migrazioni, versionamento delle API, palette di colori e stili visivi |
+| `emberdoor-data` | 4 | 5 | Analisi esplorativa che arriva a un verdetto, baseline prima dei modelli, valutazione oltre l'accuratezza, MLOps dal notebook alla produzione |
+| `emberdoor-dev` | 22 | 27 | Architettura, modellazione del dominio, protocolli, integrazioni, identità, sicurezza, supply chain, UX e accessibilità, Angular, Spring Boot, database e migrazioni, versionamento delle API, palette di colori e stili visivi |
 | `emberdoor-quality` | 6 | 5 | Strategia di test, contract ed E2E testing, performance, observability, pratica SRE |
 | `emberdoor-workflow` | 1 | 7 | Design prima del codice, piani con passi di test, test-first, debug fino alla causa, revisione con disposizioni, chiusura del branch |
 | `emberdoor-ops` | 6 | 5 | GitHub Actions, container, Kubernetes, Terraform, target cloud e PaaS, release engineering |
 | `emberdoor-pmo` | 10 | 12 | Roadmap, backlog, requisiti, rischi, operazioni su GitHub, rendicontazione della delivery |
-| `emberdoor-business` | 5 | 7 | Progetto dei ruoli con dormienza falsificabile, registro scritto dalla macchina delle azioni verso l'esterno e irreversibili, decisioni portate al loro esito misurato, gradazione A-E delle evidenze |
-| `emberdoor-economics` | 6 | 6 | Ingegneria dei costi di progetto, FinOps, controllo della spesa AI, business case, finanziamenti |
-| `emberdoor-legal` | 6 | 5 | Motore di compliance più cinque pacchetti di giurisdizione: `global-baseline`, `eu`, `it`, `north-america`, `uk-apac-latam` |
+| `emberdoor-business` | 7 | 15 | Progetto dei ruoli con dormienza falsificabile, registro scritto dalla macchina delle azioni verso l'esterno e irreversibili, decisioni portate al loro esito misurato, gradazione A-E delle evidenze |
+| `emberdoor-economics` | 6 | 7 | Ingegneria dei costi di progetto, FinOps, controllo della spesa AI, business case, finanziamenti |
+| `emberdoor-legal` | 7 | 7 | Motore di compliance più cinque pacchetti di giurisdizione: `global-baseline`, `eu`, `it`, `north-america`, `uk-apac-latam` |
 | `emberdoor-growth` | 6 | 7 | Posizionamento e messaggi, lancio e pubblico, narrativa per i finanziatori e loro targeting, reputazione personale, ricerca di collaboratori — più un proprio gate consultivo sulla sostenibilità delle affermazioni |
 | `emberdoor-oss` | 4 | 5 | Governance, processo RFC, triage delle issue, versionamento semantico, advisory di sicurezza, comunicazione dei rilasci |
 | `emberdoor-delivery` | 0 | 1 | In incubazione: un controllo della consegna che le piattaforme dell'utente eseguono |
 | `emberdoor-security` | 1 | 4 | Sicurezza operativa difensiva: la coda degli allarmi, il triage delle vulnerabilità, il registro di un incidente e il controllo del permesso scritto per un test attivo. |
 | `emberdoor-infra` | 0 | 2 | Server: backup dimostrati da un ripristino provato, e cosa manca su un server Linux. |
-| `emberdoor-standards` | 0 | 1 | Quali file citano ancora un'edizione ritirata di una norma, con un elenco datato con cui confrontarli. |
+| `emberdoor-standards` | 0 | 2 | Quali file citano ancora un'edizione ritirata di una norma, con un elenco datato con cui confrontarli. |
 | `emberdoor-service` | 1 | 1 | Gestione dei servizi: definizioni di servizio e revisione di prontezza. |
 | `emberdoor-platforms` | 2 | 1 | Piattaforme dei fornitori: profilo della piattaforma e registro delle personalizzazioni. |
-| `emberdoor-people` | 1 | 1 | Competenze e ore: che cosa serve a un piano, chi può mostrarlo, che cosa manca. Non valuta mai una persona. |
+| `emberdoor-people` | 1 | 4 | Competenze e ore: che cosa serve a un piano, chi può mostrarlo, che cosa manca. Non valuta mai una persona. |
 | `emberdoor-tax` | 1 | 1 | Fisco: i fatti, i testi datati, le scadenze e le domande da portare al consulente. Non dà pareri fiscali. |
 | `emberdoor-deals` | 1 | 1 | Prepara una vendita, un acquisto o una raccolta: la data room, con una risposta per ogni documento. |
 | `emberdoor-accounting` | 2 | 2 | Contabilità controllata al centesimo prima che la veda il commercialista. Non presenta nulla. |
 | `emberdoor-assurance` | 3 | 3 | Il fascicolo per una verifica: richieste, prove sui controlli, piano di audit. |
 | `emberdoor-risk` | 2 | 3 | Rischi, obblighi e continuità dell'intera attività. |
-| `emberdoor-sales` | 1 | 1 | Controlla prezzi e offerte rispetto al minimo che scegli. In incubazione: non decide nessun prezzo. |
-| `emberdoor-support` | 0 | 1 | Indicatori di soddisfazione dalle risposte grezze, con la loro base. In incubazione: non parla con nessun cliente. |
-| `emberdoor-marketing` | 1 | 3 | Controlli su post, immagini e video prima che una persona li pubblichi. |
+| `emberdoor-sales` | 2 | 1 | Controlla prezzi e offerte rispetto al minimo che scegli. In incubazione: non decide nessun prezzo. |
+| `emberdoor-support` | 2 | 1 | Indicatori di soddisfazione dalle risposte grezze, con la loro base. In incubazione: non parla con nessun cliente. |
+| `emberdoor-marketing` | 7 | 3 | Controlli su post, immagini e video prima che una persona li pubblichi. |
 | `emberdoor-games` | 0 | 1 | Controlli per un gioco Godot: un avvio a cui si può credere e una licenza per ogni risorsa. |
+| `emberdoor-mobile` | 1 | 1 | Controlli sui progetti mobile e sul loro rilascio negli store. In incubazione: non pubblica nulla. |
 | `emberdoor-office` | 0 | 1 | Mostra quali agenti lavorano, con quale strumento e chi aspetta. Guarda e basta. |
 
 <Aside type="note" title="Ogni plugin installato ha un costo">

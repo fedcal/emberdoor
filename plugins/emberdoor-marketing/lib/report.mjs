@@ -1,9 +1,10 @@
 // Shared by the checks of this plugin. Node standard library only.
-// Exit 0: every check that ran passed. 1: defects. 2: something could not be measured.
-// With both, 1 wins and both lists are printed (ROADMAP 5.26).
+// Exit 0: every check that ran passed. 1: defects, also when something else was not measured. 2: no defect,
+// and something could not be measured. With both, both lists are printed.
 import fs from 'node:fs';
 import path from 'node:path';
 
+import { visibleLine, printJson } from './printable.mjs';
 import { stateBase, stateName } from './state-folders.mjs';
 
 export const createReport = () => ({ findings: [], unmeasured: [], notes: [] });
@@ -17,13 +18,13 @@ export const exitCode = (report) => (report.findings.length ? 1 : report.unmeasu
 export function print(report, { title, notCovered, json = false }) {
   const code = exitCode(report);
   if (json) {
-    process.stdout.write(`${JSON.stringify({ code, ...report, notCovered }, null, 2)}\n`);
+    process.stdout.write(`${printJson({ code, ...report, notCovered })}\n`);
     return code;
   }
-  const lines = [title];
-  for (const f of report.findings) lines.push(`  DEFECT      ${f.where}: ${f.message}`);
-  for (const u of report.unmeasured) lines.push(`  UNMEASURED  ${u.where}: ${u.message}`);
-  for (const n of report.notes) lines.push(`  note        ${n}`);
+  const lines = [visibleLine(title)];
+  for (const f of report.findings) lines.push(`  DEFECT      ${visibleLine(`${f.where}: ${f.message}`)}`);
+  for (const u of report.unmeasured) lines.push(`  UNMEASURED  ${visibleLine(`${u.where}: ${u.message}`)}`);
+  for (const n of report.notes) lines.push(`  note        ${visibleLine(n)}`);
   lines.push(code === 0 ? 'result 0: the checks that ran passed.'
     : `result ${code}: ${report.findings.length} defect(s), ${report.unmeasured.length} item(s) not measured.`);
   lines.push(`Not covered: ${notCovered}`);
@@ -55,7 +56,7 @@ export function program(work) {
   try {
     process.exitCode = work();
   } catch (e) {
-    process.stderr.write(`could not measure: ${e.message}\n`);
+    process.stderr.write(`could not measure: ${visibleLine(e.message)}\n`);
     process.exitCode = 2;
   }
 }
@@ -105,6 +106,7 @@ const KEYS = JSON.parse(fs.readFileSync(new URL('../data/config-keys.json', impo
 const IS = {
   number: (v) => Number.isFinite(v),
   array: (v) => Array.isArray(v) && v.every((x) => typeof x === 'string'),
+  object: (v) => v !== null && typeof v === 'object' && !Array.isArray(v),
 };
 
 /** A setting of the wrong type is reported and left out: "360px" must not switch a measure off. */
@@ -113,7 +115,7 @@ function typed(report, block) {
   return Object.fromEntries(Object.entries(block).filter(([name, value]) => {
     const type = KEYS[name]?.type;
     if (!type || IS[type](value)) return true;
-    unmeasured(report, `marketing.${name}`, `must be ${type === 'array' ? 'a list of texts' : 'a number, without a unit'}`);
+    unmeasured(report, `marketing.${name}`, `must be ${{ array: 'a list of texts', object: 'an object' }[type] ?? 'a number, without a unit'}`);
     return false;
   }));
 }

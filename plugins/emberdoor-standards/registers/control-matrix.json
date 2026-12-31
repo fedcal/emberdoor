@@ -1,0 +1,156 @@
+{
+  "format": "register.1",
+  "id": "control-matrix",
+  "title": "Matrix of internal controls",
+  "purpose": "Which control answers for which risk, how often does it run, was it tested, and what was wrong?",
+  "boundary": "A clean check says each control was tested and each weakness has a day. It does not give an opinion on internal control. Whether the same person may prepare and approve depends on the scale of the organisation, and flow F24 looks at it.",
+  "requirements": [
+    "REQ-STD-007"
+  ],
+  "fields": {
+    "control": {
+      "type": "text",
+      "about": "What the control does.",
+      "required": true
+    },
+    "risk": {
+      "type": "text",
+      "about": "What could go wrong without it.",
+      "required": true
+    },
+    "owner": {
+      "type": "person",
+      "about": "Who runs it.",
+      "required": true
+    },
+    "preparer": {
+      "type": "person",
+      "about": "Who prepares what is approved.",
+      "required": true
+    },
+    "approver": {
+      "type": "person",
+      "about": "Who approves it.",
+      "required": true
+    },
+    "frequency": {
+      "type": "choice",
+      "about": "How often it runs.",
+      "required": true,
+      "values": [
+        "each-time",
+        "daily",
+        "weekly",
+        "monthly",
+        "quarterly",
+        "yearly"
+      ]
+    },
+    "test": {
+      "type": "text",
+      "about": "How it is tested.",
+      "required": true
+    },
+    "lastTested": {
+      "type": "date",
+      "about": "The day of the last test.",
+      "notFuture": true
+    },
+    "result": {
+      "type": "choice",
+      "about": "What the test showed.",
+      "required": true,
+      "values": [
+        "works",
+        "deficiency",
+        "not-tested"
+      ]
+    },
+    "evidence": {
+      "type": "evidence",
+      "about": "What was looked at in the test."
+    },
+    "deficiency": {
+      "type": "text",
+      "about": "What did not work."
+    },
+    "correctBy": {
+      "type": "date",
+      "about": "By when it is corrected."
+    },
+    "nextTest": {
+      "type": "date",
+      "about": "When it is tested again.",
+      "required": true
+    }
+  },
+  "rules": [
+    {
+      "id": "result-without-test",
+      "kind": "need",
+      "when": {
+        "result": [
+          "works",
+          "deficiency"
+        ]
+      },
+      "fields": [
+        "lastTested",
+        "evidence"
+      ],
+      "why": "A result comes from a test."
+    },
+    {
+      "id": "never-tested",
+      "kind": "forbid",
+      "when": {
+        "result": "not-tested"
+      },
+      "why": "Nobody knows whether it works."
+    },
+    {
+      "id": "deficiency-without-plan",
+      "kind": "need",
+      "when": {
+        "result": "deficiency"
+      },
+      "fields": [
+        "deficiency",
+        "correctBy"
+      ],
+      "why": "A weakness needs a day."
+    },
+    {
+      "id": "correction-late",
+      "kind": "due",
+      "field": "correctBy",
+      "when": {
+        "result": "deficiency"
+      },
+      "why": "The day of the correction has passed."
+    },
+    {
+      "id": "nexttest-passed",
+      "kind": "due",
+      "field": "nextTest",
+      "why": "The day of the next test has passed."
+    }
+  ],
+  "example": [
+    {
+      "id": "cm-payments",
+      "control": "Two people release a payment",
+      "risk": "A payment to the wrong account",
+      "owner": "Ada Example",
+      "preparer": "Bruno Example",
+      "approver": "Carla Example",
+      "frequency": "each-time",
+      "test": "Ten payments are compared with their approvals",
+      "lastTested": "2026-11-30",
+      "result": "works",
+      "evidence": "docs/controls/payments-test.md",
+      "nextTest": "2027-05-31"
+    }
+  ],
+  "exampleOn": "2026-12-31"
+}

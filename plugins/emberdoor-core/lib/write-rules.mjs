@@ -18,8 +18,10 @@
  * Node standard library only. Reads the disk (realpath, lstat, readlink); never writes.
  */
 import { step } from './judge-budget.mjs';
+import os from 'node:os';
 import path from 'node:path';
-import { SECRETS, DOCUMENTED_EXAMPLES, secretMatches } from './secrets.mjs';
+import { isPlain, knownFolders, toolPath } from './drive-folder.mjs';
+import { SECRETS, holdsSecret } from './secrets.mjs';
 import { foldName } from './fold-name.mjs';
 import { newPlaces, realPlace, realRoot } from './real-place.mjs';
 import { STATE_DIRS } from './names.mjs';
@@ -111,6 +113,25 @@ export function writeNames({ policy, stateRoot, cwd, file, seen = newPlaces() })
 }
 
 /**
+ * writeNames() for the file that a Write or an Edit names. On Windows `/c/p` can be a folder of a drive or the drive
+ * itself, so both are judged: `names` and `targets` hold what each gives. `plain`: false for a name that can stand for
+ * another file (lib/drive-folder.mjs).
+ */
+export function toolWrite({ policy, stateRoot, cwd, file }) {
+  const places = [...new Set([file, toolPath(file)])].map((one) => writeNames({ policy, stateRoot, cwd, file: one }));
+  return {
+    ...places.at(-1),
+    names: [...new Set(places.flatMap((p) => p.names))],
+    targets: places.map((p) => p.target),
+    plain: isPlain(file, knownFolders([cwd, policy.root, stateRoot, os.tmpdir(), os.homedir()])),
+  };
+}
+/** The reason for asking about such a name. There is no override: it can be a file that no override covers. */
+export const unplainReason = (what) =>
+  `${what} by a name that Windows can read as another file: a part of it ends with a dot or a space, holds a second colon or is a short name such as \`PROGRA~1\`, or it starts with two slashes. ` +
+  'So the gate cannot tell whether a protected file is written. Write the full plain path, on a drive or from the current folder, or confirm that this is the file you mean.';
+
+/**
  * The one kind of path the secret scan skips: an `.example`, `.sample` or `.template` file.
  *
  * No directory is skipped. `plugins/emberdoor-core/hooks/` used to be, because the kernel quoted
@@ -131,8 +152,7 @@ export function findSecret(content) {
   step(content.length * SECRETS.length);
   return detectorOf(content);
 }
-const detectorOf = (content) =>
-  SECRETS.find((s) => secretMatches(s, content).some((m) => !DOCUMENTED_EXAMPLES.some((example) => m.includes(example)))) ?? null;
+const detectorOf = (content) => SECRETS.find((s) => holdsSecret(s, content)) ?? null;
 
 /**
  * Every text that `value` holds, one to a line, for findSecret(): each name of a field and each string as they are, a
@@ -167,6 +187,8 @@ export const secretIn = (cfg, text) => (cfg.enforcement !== 'off' && cfg.secretS
 const SECRET_ADVICE =
   'Move the value to an environment variable or a secret manager and reference it by name.\n' +
   'If this is a placeholder, make it obviously fake (e.g. "REDACTED") or use a .example file.';
+/** An address of a database needs its form shown: only a placeholder that is the whole password counts (#314). */
+const URL_ADVICE = `\nIn a database address the placeholder must be the whole password, such as \`${['postgres', '//app:REDACTED@localhost/shop'].join(':')}\`.`;
 
 /**
  * `a` or `an` before a detector label. Every label of lib/secrets.mjs that starts with a vowel
@@ -177,7 +199,7 @@ const article = (label) => (/^[aeiou]/i.test(label) ? 'an' : 'a');
 
 /** The reason for a secret deny. `subject` says what was blocked (`this write`, a shell command). */
 export const secretReason = (detector, subject = 'this write') =>
-  `Emberdoor blocked ${subject}: it contains what looks like ${article(detector.label)} ${detector.label}.\n${SECRET_ADVICE}`;
+  `Emberdoor blocked ${subject}: it contains what looks like ${article(detector.label)} ${detector.label}.\n${SECRET_ADVICE}${detector.id === 'connection-string' ? URL_ADVICE : ''}`;
 
 /**
  * Files whose writes are always asked: a project's own `protectedPaths` cannot leave them out, and an

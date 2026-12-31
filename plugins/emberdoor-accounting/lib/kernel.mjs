@@ -30,10 +30,10 @@ const root = kernelRoot();
 const load = (name) => import(pathToFileURL(path.join(root, 'lib', name)));
 
 const PARTS = ['emberdoor.mjs', 'registers.mjs', 'register-values.mjs', 'register-rows.mjs', 'reserved-acts.mjs', 'plugins.mjs',
-  'names.mjs', 'state-folders.mjs', 'read-whole.mjs', 'safe-write.mjs', 'printable.mjs'];
+  'names.mjs', 'packs.mjs', 'state-folders.mjs', 'read-whole.mjs', 'safe-write.mjs', 'printable.mjs'];
 /** What is called here. A kernel without one of them would break half way, with the exit code of a finding. */
 const USED = ['agentNames', 'brief', 'checkRegister', 'checkRows', 'clean', 'config', 'cut', 'defaultPluginsDir', 'isDate', 'isFilled', 'isObject',
-  'keptRegisters', 'loadDescriptions', 'normal', 'noticesFor', 'paths', 'printJson', 'readRows', 'rowsFile', 'safeWrite', 'show',
+  'keptRegisters', 'loadDescriptions', 'loadPacks', 'normal', 'noticesFor', 'paths', 'printJson', 'readRows', 'resolvePack', 'rowsFile', 'safeWrite', 'show',
   'stateBase', 'stateBases', 'stateName', 'today', 'valueProblems'];
 
 async function loadKernel() {

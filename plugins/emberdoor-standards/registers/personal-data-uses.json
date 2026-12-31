@@ -1,0 +1,135 @@
+{
+  "format": "register.1",
+  "id": "personal-data-uses",
+  "title": "Uses of personal data",
+  "purpose": "For what do we use which personal data, on which basis, for how long, and was the risk for people looked at?",
+  "boundary": "A clean check says each use has a purpose, a basis, a period and an answer about the impact assessment. It does not say that the basis is the right one: ask the person who answers for data protection. Write kinds of data here, never the data of a person.",
+  "requirements": [
+    "REQ-STD-012"
+  ],
+  "fields": {
+    "use": {
+      "type": "text",
+      "about": "What the data is used for.",
+      "required": true
+    },
+    "dataKinds": {
+      "type": "list",
+      "about": "Kinds of data, for example \"email address\".",
+      "required": true,
+      "of": {
+        "type": "text"
+      },
+      "min": 1
+    },
+    "where": {
+      "type": "text",
+      "about": "The table, file or service that holds it.",
+      "required": true
+    },
+    "owner": {
+      "type": "person",
+      "about": "Who answers for it.",
+      "required": true
+    },
+    "basis": {
+      "type": "choice",
+      "about": "The lawful basis.",
+      "required": true,
+      "values": [
+        "consent",
+        "contract",
+        "legal-obligation",
+        "vital-interests",
+        "public-task",
+        "legitimate-interests",
+        "not-determined"
+      ]
+    },
+    "keptFor": {
+      "type": "text",
+      "about": "For how long.",
+      "required": true
+    },
+    "removal": {
+      "type": "evidence",
+      "about": "What shows that it is removed after that.",
+      "required": true
+    },
+    "dpia": {
+      "type": "choice",
+      "about": "Is an impact assessment needed?",
+      "required": true,
+      "values": [
+        "done",
+        "not-needed",
+        "not-determined"
+      ]
+    },
+    "dpiaRecord": {
+      "type": "evidence",
+      "about": "The assessment, or the note that says why none is needed."
+    },
+    "reviewBy": {
+      "type": "date",
+      "about": "When you look at it again.",
+      "required": true
+    }
+  },
+  "rules": [
+    {
+      "id": "no-basis",
+      "kind": "forbid",
+      "when": {
+        "basis": "not-determined"
+      },
+      "why": "Without a basis the data may not be used."
+    },
+    {
+      "id": "nobody-asked-about-the-risk",
+      "kind": "forbid",
+      "when": {
+        "dpia": "not-determined"
+      },
+      "why": "Somebody must decide whether an assessment is needed."
+    },
+    {
+      "id": "decision-without-record",
+      "kind": "need",
+      "when": {
+        "dpia": [
+          "done",
+          "not-needed"
+        ]
+      },
+      "fields": [
+        "dpiaRecord"
+      ],
+      "why": "The decision needs a note."
+    },
+    {
+      "id": "reviewby-passed",
+      "kind": "due",
+      "field": "reviewBy",
+      "why": "The day you set to look at it again has passed."
+    }
+  ],
+  "example": [
+    {
+      "id": "pd-newsletter",
+      "use": "Send the newsletter",
+      "dataKinds": [
+        "email address"
+      ],
+      "where": "subscribers",
+      "owner": "Ada Example",
+      "basis": "consent",
+      "keptFor": "Until the person leaves the list",
+      "removal": "docs/privacy/newsletter-removal.md",
+      "dpia": "not-needed",
+      "dpiaRecord": "docs/privacy/newsletter-note.md",
+      "reviewBy": "2027-06-30"
+    }
+  ],
+  "exampleOn": "2026-12-31"
+}

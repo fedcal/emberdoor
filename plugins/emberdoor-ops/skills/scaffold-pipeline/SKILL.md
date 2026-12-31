@@ -30,7 +30,8 @@ any disagreement rather than silently trusting the flag.
 
 ```bash
 ls -1 package.json angular.json nx.json pom.xml build.gradle build.gradle.kts \
-      Dockerfile Containerfile go.mod pyproject.toml 2>/dev/null
+      Dockerfile Containerfile go.mod pyproject.toml setup.py global.json 2>/dev/null
+find . -maxdepth 3 \( -name '*.sln' -o -name '*.slnx' -o -name '*.csproj' \) -not -path '*/node_modules/*'
 test -f package.json && node -e "const p=require('./package.json');console.log('scripts:',Object.keys(p.scripts||{}).join(','))"
 ls -1 package-lock.json pnpm-lock.yaml yarn.lock 2>/dev/null   # decides the install command
 ls -1 .github/workflows/ 2>/dev/null
@@ -40,9 +41,17 @@ git remote -v | head -1
 | Signal | Type | Reference workflow |
 |---|---|---|
 | `angular.json` | Angular | `references/node-angular.yml` |
+| `android/` with `react-native` in `package.json` | React Native | `references/react-native.yml` |
+| `pubspec.yaml` | Flutter | `references/flutter.yml` |
+| `AndroidManifest.xml`, no `pubspec.yaml` or `react-native` | Android | `references/android.yml` |
+| `*.xcodeproj` | iOS | `references/ios.yml`, signing `references/ios-release.yml` |
 | `package.json`, no `angular.json` | Node | `references/node-angular.yml` (drop the Angular-only steps) |
 | `pom.xml` | Maven | `references/java-maven.yml` |
 | `build.gradle[.kts]` | Gradle | `references/java-gradle.yml` |
+| `go.mod` | Go | `references/go.yml`, image `references/go.Dockerfile` |
+| `pyproject.toml` | Python | `references/python.yml`, publishing `references/python-release.yml` |
+| `*.csproj`, `*.sln` | .NET | `references/dotnet.yml`, image `references/dotnet.Dockerfile` |
+| `next` or `react` in `package.json` | React / Next.js | `references/react-next.yml` |
 | `Dockerfile` present with any of the above | also containerised | add `references/container-service.yml` |
 | More than one of the above in subdirectories | monorepo | stop; ask which package, or scope with `paths:` filters |
 
@@ -205,6 +214,18 @@ The pipeline is production for the development team.
 - `references/node-angular.yml` — Node/Angular CI with cache, matrix and coverage.
 - `references/java-maven.yml` — Maven CI with dependency cache and JaCoCo gate.
 - `references/java-gradle.yml` — Gradle CI with the build cache and configuration cache notes.
+- `references/go.yml` — Go CI: module verification, vet, race tests, govulncheck as the gate.
+- `references/go.Dockerfile` — static Go binary on a distroless base, images by digest.
+- `references/python.yml` — Python CI: ruff, pytest, build, pip-audit.
+- `references/python-release.yml` — publish to PyPI with Trusted Publishing, no stored token.
+- `references/dotnet.yml` — .NET CI: format, build, test, NuGet audit that fails on no data.
+- `references/dotnet.Dockerfile` — ASP.NET on a chiseled image, images by digest.
+- `references/react-next.yml` — React / Next.js CI: lint, types, tests, build, npm audit.
+- `references/android.yml` — Android CI: lint, tests, unsigned release bundle.
+- `references/ios.yml` — Xcode tests on a simulator, no signing.
+- `references/ios-release.yml` — the macOS signing lane: signed archive on a tag, uploads nothing. Both iOS files run on macOS, whose minutes are billed differently: tell the user before adding them.
+- `references/react-native.yml` — lint, types, tests, Android bundle, npm audit.
+- `references/flutter.yml` — pinned SDK, locked dependencies, analyze, test, bundle.
 - `references/container-service.yml` — build, scan, SBOM, provenance, push by digest.
 - `references/reusable-deploy.yml` — `workflow_call` deploy with environment gate and rollback.
 - `references/runtime-settings.md` — one build for several environments: settings read at start,

@@ -12,7 +12,7 @@ const parentOf = (rel) => { const d = path.posix.dirname(rel); return d === '.' 
 const join = (dir, target) => { const p = path.posix.normalize(dir ? `${dir}/${target}` : target); return p === '..' || p.startsWith('../') || p.startsWith('/') ? null : p.replace(/^\.\//, '').replace(/\/$/, ''); };
 
 /** The manifests this file reads. Their text is parsed while the tree is scanned and then dropped. */
-export const isReadManifest = (rel) => /(?:^|\/)(?:package\.json|pyproject\.toml)$/.test(rel);
+export const isReadManifest = (rel) => /(?:^|\/)(?:package\.json|pyproject\.toml|Makefile)$/.test(rel);
 
 /** `(key, after) => line`: where a key of a JSON text is written, from line `after` on. The text is read once. */
 function keyLines(text) {
@@ -67,13 +67,27 @@ function pyproject(text) {
     if ((table === 'project' || table === 'tool.poetry') && pair[1] === 'name') {
       const name = packageName(pair[3]);
       if (name) out.name = { value: name, line: i + 1 };
-    } else if (['project.scripts', 'project.gui-scripts', 'tool.poetry.scripts'].includes(table)) out.targets.push({ module: pair[3].split(':')[0].trim(), line: i + 1 });
+    } else if (['project.scripts', 'project.gui-scripts', 'tool.poetry.scripts'].includes(table)) {
+      out.targets.push({ module: pair[3].split(':')[0].trim(), line: i + 1 });
+      if (scriptName(pair[1])) out.scripts.push({ name: pair[1], line: i + 1, kind: 'run' });
+    }
   }
   return out;
 }
 
+/** The targets of a Makefile: a name at the start of a line, before a colon that is not an assignment. */
+function makefile(text) {
+  const scripts = [];
+  for (const [i, line] of text.split(/\r?\n/).entries()) {
+    const name = /^([A-Za-z][A-Za-z0-9._-]{0,60}):(?!:?=)/.exec(line)?.[1];
+    if (name && scriptName(name)) scripts.push({ name, line: i + 1 });
+  }
+  return { name: null, targets: [], scripts };
+}
+
 /** What a manifest says, or `{ error }` with no text of the file in it. */
 export function readManifest(rel, text) {
+  if (rel.endsWith('Makefile')) return makefile(text);
   return rel.endsWith('package.json') ? packageJson(text) : pyproject(text);
 }
 
@@ -123,7 +137,7 @@ export function findModules({ entries, manifests, stacksIn, rules }) {
       else if (!module.entryPoints.some((e) => e.file === file)) module.entryPoints.push({ file, path: rel, line: t.line, basis: 'declared' });
     }
     for (const s of m.scripts) {
-      const kind = kinds.find(([, re]) => re.test(s.name))?.[0];
+      const kind = s.kind ?? kinds.find(([, re]) => re.test(s.name))?.[0];
       if (kind) module.commands.push({ kind, script: s.name, path: rel, line: s.line, basis: 'declared' });
     }
   }
@@ -142,7 +156,7 @@ export function findModules({ entries, manifests, stacksIn, rules }) {
   }
   for (const [dir, module] of modules) {
     for (const s of module.stacks) {
-      if (path.posix.basename(s.path) !== DECLARES_COMMANDS) module.notMeasured.push(`commands of ${s.id}: only the scripts of ${DECLARES_COMMANDS} are read`);
+      if (path.posix.basename(s.path) !== DECLARES_COMMANDS) module.notMeasured.push(`commands of ${s.id}: only the scripts of ${DECLARES_COMMANDS}, the commands of pyproject.toml and the targets of a Makefile are read`);
       if (!rules.entryPoints[s.id] && !manifests.has(join(dir, path.posix.basename(s.path)))) module.notMeasured.push(`entry points of ${s.id}: no rule for this stack`);
     }
   }

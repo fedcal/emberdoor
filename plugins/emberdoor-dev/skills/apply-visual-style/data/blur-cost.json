@@ -1,0 +1,112 @@
+{
+  "what": "measure-blur.mjs on the stylesheet of the recipe over test/fixtures/style/scroll-page.html, 360 frames for each side",
+  "recorded": "2026-12-31",
+  "machine": "Apple M6",
+  "browser": "Google Chrome 159",
+  "width": 390,
+  "slow": 4,
+  "runs": [
+    {
+      "page": "one bar, 8% of the window",
+      "surfaces": {
+        "count": 1,
+        "area": 25740,
+        "window": 329160,
+        "nested": 1,
+        "scrolls": 5156
+      },
+      "withBlur": {
+        "frame": {
+          "median": 16.7,
+          "p95": 16.7,
+          "slow": 0
+        },
+        "drawing": {
+          "median": 0.626,
+          "p95": 0.704,
+          "slow": 0
+        }
+      },
+      "without": {
+        "frame": {
+          "median": 16.7,
+          "p95": 16.8,
+          "slow": 0
+        },
+        "drawing": {
+          "median": 0.165,
+          "p95": 0.225,
+          "slow": 0
+        }
+      }
+    },
+    {
+      "page": "one sheet over the whole window",
+      "surfaces": {
+        "count": 1,
+        "area": 329160,
+        "window": 329160,
+        "nested": 1,
+        "scrolls": 5156
+      },
+      "withBlur": {
+        "frame": {
+          "median": 16.7,
+          "p95": 16.8,
+          "slow": 0
+        },
+        "drawing": {
+          "median": 0.628,
+          "p95": 0.698,
+          "slow": 0
+        }
+      },
+      "without": {
+        "frame": {
+          "median": 16.7,
+          "p95": 16.7,
+          "slow": 0
+        },
+        "drawing": {
+          "median": 0.165,
+          "p95": 0.23,
+          "slow": 0
+        }
+      }
+    },
+    {
+      "page": "four bars inside each other",
+      "surfaces": {
+        "count": 4,
+        "area": 102168,
+        "window": 329160,
+        "nested": 4,
+        "scrolls": 5156
+      },
+      "withBlur": {
+        "frame": {
+          "median": 16.7,
+          "p95": 16.8,
+          "slow": 0
+        },
+        "drawing": {
+          "median": 0.935,
+          "p95": 1.057,
+          "slow": 0
+        }
+      },
+      "without": {
+        "frame": {
+          "median": 16.7,
+          "p95": 16.8,
+          "slow": 0
+        },
+        "drawing": {
+          "median": 0.166,
+          "p95": 0.234,
+          "slow": 0
+        }
+      }
+    }
+  ]
+}

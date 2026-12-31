@@ -9,6 +9,7 @@ import { execFileSync, spawnSync } from './bounded-spawn.mjs';
 import { fileURLToPath } from 'node:url';
 import { recordMetric } from '../lib/emberdoor.mjs';
 import { ingestUsageFile, readEvents, summarizeUsage } from '../lib/usage.mjs';
+import { rebuildUsage } from '../lib/usage-rebuild.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const CLI = path.join(HERE, '..', 'bin', 'emberdoor.mjs');
@@ -144,5 +145,38 @@ describe('what a rebuild refuses, and two at once', () => {
     assert.equal(cli(d, ['usage', 'ingest', '--rebuild', file]).status, 0);
     assert.ok(!fs.existsSync(lock(d)));
     assert.doesNotMatch(cli(d, ['tokens']).stdout, /incomplete/);
+  });
+
+  test('a run after a crashed one, given fewer files, is refused and the totals stay marked incomplete', (t) => {
+    const d = project();
+    const files = ['one', 'two'].map((session, i) => {
+      const file = path.join(d, `${session}.jsonl`);
+      fs.writeFileSync(file, `${reply(session, session, i + 1, 10 * (i + 1))}\n`);
+      ingestUsageFile(d, file);
+      return file;
+    });
+    const before = total(d);
+    // Cut short after the records were moved and the first file counted: the third read of the second fails.
+    const read = fs.readFileSync;
+    let reads = 0;
+    const cut = t.mock.method(fs, 'readFileSync', (file, ...rest) => {
+      if (file === files[1] && ++reads === 3) throw new Error('cut short');
+      return read(file, ...rest);
+    });
+    assert.throws(() => rebuildUsage(d, files), /cut short/);
+    cut.mock.restore();
+    assert.deepEqual(total(d), [1, 10]);
+    const dead = spawnSync('node', ['-e', '']).pid;
+    fs.writeFileSync(lock(d), fs.readFileSync(lock(d), 'utf8').replace(/^\d+/, String(dead)));
+    for (const attempt of [1, 2]) {
+      const r = cli(d, ['usage', 'ingest', '--rebuild', files[0]]);
+      assert.equal(r.status, 2, `attempt ${attempt}`);
+      assert.match(r.stderr, /two \(in 2, out 20\)/);
+      assert.match(cli(d, ['tokens']).stdout, /incomplete/);
+    }
+    const r = cli(d, ['usage', 'ingest', '--rebuild', ...files]);
+    assert.equal(r.status, 0, r.stderr);
+    assert.deepEqual(total(d), before);
+    assert.ok(!fs.existsSync(lock(d)));
   });
 });

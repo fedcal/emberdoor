@@ -7,6 +7,117 @@ lockstep: one release number, one tag `vX.Y.Z`.
 
 ## [Unreleased]
 
+### Added
+
+- **The agent office (M66).** `emberdoor-office` opens as a page on this computer, with gates, tokens, memory, replay and
+  what is installed, and `/office-pane` draws the session beside the chat. It only reads, and proves nothing about the
+  work. Mockups of a design record are shown side by side. `emberdoor notify` says when an agent asked you and went
+  quiet, or a session ends over a token budget; `emberdoor statusline` prints one line for Claude Code, added by
+  `emberdoor profile --statusline`. No real desktop notification was seen.
+- **`emberdoor-procurement`, a new incubating plugin (M29, M121).** It keeps one list of suppliers with owner, data,
+  agreement, renewal and notice, and compares offers by criteria and weights fixed before anybody reads them. It never
+  chooses a supplier, orders, pays, signs or writes to one.
+- **`emberdoor-sustainability`, a new incubating plugin (M121).** It computes an emissions inventory from your own
+  activity data with factors you chose, names every row it could not compute, and keeps targets that start from a
+  measured baseline. It never says that anything is sustainable or carbon neutral.
+- **Strategy and organisation (M32, M33, M119).** `emberdoor-business` checks objectives, decision rights, assumptions,
+  benefits, processes, the portfolio and a combination of two projects, and prepares a hard decision with separate views.
+  It never chooses for the person who decides. `emberdoor-economics` reviews recurring costs.
+- **People, contracts and research (M28, M30, M31, M120, M127).** Job ad pay checks, applicant ranking found and asked
+  about, access reviews and learning plans in `emberdoor-people`; a contract register and a review against your own
+  playbook in `emberdoor-legal`; experiment readouts, located insights, a policy brief check and an impact gate in
+  `emberdoor-data`, `emberdoor-research` and `emberdoor-pmo`.
+- **Role agents of the company departments (M119, M121):** `programme-assurer`, `integration-planner`,
+  `sourcing-analyst` and `sustainability-analyst`.
+- **A control for the FTC Health Breach Notification Rule (16 CFR Part 318)**, for personal health records outside HIPAA,
+  wellness and fitness apps included, with its own fact `org.us-health-records-vendor`. The packs now have 157 controls.
+- **`emberdoor-graph`, a new incubating plugin (M107).** It answers what depends on a file and what a change
+  touches, with the line behind every edge, and gives no answer when the graph is stale. A link that is not certain
+  is printed as possible. `python -m` in a shell script and an import through a link of another name are not
+  followed. What the graph does to token use has not been measured.
+- **Adopting a repository (M137 to M139).** `emberdoor inventory` reads documents, stack and history, a preview and
+  an apply step convert documents without losing words or links, and `emberdoor platform` records what a new
+  version of a platform changes for the project.
+- **Design and craft checks (M146 to M151)** in `emberdoor-dev`: colours and logo variants, visual style recipes,
+  small screens and targets, reuse of what exists, pattern choice and usability review. Listing the colours of a
+  project exits 2 whenever a file that can draw was not read whole, so expect 2 on an application. Translation files
+  whose values are colour words ("red", "orange", "gold") end with 2 as well: leave their folder out by naming it in
+  `architecture.foldersWithoutInterface` (for example `locales`), or with `--exclude`; it is listed as left out.
+- **Role agents of the customer departments (M128 to M130):** nine new agents in marketing, sales, support and
+  growth.
+- **Support checks (M27, M130).** `emberdoor-support` now checks policy references, SLA breaches in business hours,
+  account health, queue staffing, journeys, service blueprints, interface states, the knowledge base, loyalty terms and
+  what a customer-facing assistant declares. Nothing runs an assistant, so its handover to a person is only declared.
+- **Sales checks (M24, M129).** `emberdoor-sales` now checks the pipeline, hands a won deal to an invoice intent,
+  backtests the forecast, and checks discounts, proposal amounts, price versions, willingness to pay, questionnaire
+  answers and monetisation options. The forecast needs
+  `sales.forecast.backtestCategory`, and an amount that reads two ways needs `--decimal`.
+- **Marketing checks (M25, M26, M128).** `emberdoor-marketing` now checks campaign links, segments and their consent
+  basis, the calendar with the dated channel limits, asset use, the plan, the brand kit, the content inventory, public
+  replies, listening counts, partners, conversions, the data map, lifecycle messages, contacts, paid search, the
+  campaign report, the tracking plan and the built site.
+- A research note on how the social platforms ask a paid partnership to be disclosed, and a constraint fact on the
+  HubSpot connector (`fact-0240`).
+- **Tax packs and invoice rules (M19 to M22).** `emberdoor-accounting` has `pack.v2` tax packs for the EU, Italy, the
+  United Kingdom and the United States. `check-invoice-rules.mjs` compares planned invoices with Article 226 of the EU
+  VAT Directive, and no rate ships: a row without one is not a pass. The new register `tax-rates` holds the rates you
+  copied from the authority. The Italian pack names the FatturaPA version valid on each day, and
+  `check-invoice-statuses.mjs` finds a program that counts an invoice as issued before the SdI receipt.
+  `check-records-chain.mjs` finds typed or pasted steps before a UK VAT return. `check-nexus-facts.mjs` collects the
+  facts about US sales tax by state; no state is covered. The maintainer reports that an Italian commercialista read the four lists on 31 December 2026; corrections made after that reading were not reread.
+  A new page in both languages, "Prepare invoices and tax facts".
+- **Books and grants (M23, M122).** `emberdoor-economics` compares a budget report with the ledger, finds invoices in
+  the wrong month and missing accruals, lists late debts with the EU rule and no rate, has a cash-flow statement
+  template, and checks the rules of a grant call, timesheets and claimed costs. `emberdoor-accounting` also checks the
+  steps of a close, a draft of the statements against the trial balance, and that accounting choices point to a paragraph.
+- **Cross-border facts (M123).** `emberdoor-tax` adds `crossborder-facts-check.mjs`, which lists the open questions about
+  each other country.
+- **Outcome eval.** `--execute` now needs `--max-usd-per-run` and `--max-usd-total`, every started session counts against
+  the ceiling, and the harness gives its children an allowlisted environment. Every run record carries `armSpecHash` and
+  `harnessHash`.
+- **Posts and videos (M181, M183).** A video that a model made must say so in the first scene and in the description, in
+  an English or Italian wording from a fixed list. A missing AI label is shown with a sentence quoted from the platform's
+  page and the day it was read. LinkedIn picture limits are dated data.
+- CI makes one real `ffmpeg` run and times the hooks that `bench hooks` measures on every leg; the release attaches the
+  timings. Every built site page is checked for the line that says who created the project.
+- **`emberdoor-mobile`, a new incubating plugin (M51 to M54).** Android, iOS, React Native, Flutter, store listing and
+  release plan checks, with the agent `mobile-engineer` and pipeline templates for each. A store release plan's
+  `rollback` field takes a closed list of values. The workflows have not run on GitHub.
+- **Stack packs (M45, M47 to M50).** New packs `react-next`, `jvm`, `angular`, `go`, `dotnet` and `python`, with
+  their checks and pipeline templates, and the agent `react-next-engineer`.
+- **`review-due.mjs --check-locks`** (`emberdoor-business`) reads `docs/adr` and lists a decision replaced before its
+  `lockedUntil:` day with no `releaseReason:` and no `triggerFired:`. It exits 0 with none, 1 with one, and 2 when there
+  is no decision to read.
+- **25 standard packs** in `emberdoor-standards` (M56 to M61), which apply when the profile says a standard is adopted:
+  the ISO/IEC 27001 family, SOC 2, PCI DSS, NIST CSF, quality and engineering, continuity and risk, artificial
+  intelligence, environment, safety, energy and integrity. The texts of the ISO standards were not read, and every such
+  control says so. `check-card-numbers.mjs` finds numbers like a payment card number that pass the Luhn check digit;
+  `check-nfr-targets.mjs` finds non-functional requirements with no measurable target. The dated list of standards has
+  31 more entries.
+- **Standards: catalogue, flows and evidence (M55, M71 to M81).** `emberdoor-standards` adds a dated catalogue of 165
+  standards, a secure development pack built on NIST SSDF, checks of one management system shared by the ISO standards
+  adopted, checks of the flows of work F09 to F41, gap analysis, statement of applicability and evidence set, and
+  `edition-watch.mjs`, which compares editions with their sources only when started with `--online`. No check says that
+  a standard is met.
+- **Dated organisation profile and pages that open offline (M106).** A profile fact past its date is reported, a
+  sensitive value raises a question before a connector call, and `emberdoor render` writes a markdown file as one HTML
+  file that opens without a network.
+- **Usage by agent and by wave (M88).** `emberdoor usage ingest` reads the transcripts of a session's subagents;
+  `tokens` shows them by agent and `tokens --wave` by wave.
+- **Godot results (M184).** Coloured results of gdUnit4 and GUT are read, a run of GUT that left out a broken test file
+  is no longer credited, and a project file emptied by a game run is a fault.
+- A post with a first place or a trusted name about what is offered now asks for a source (M181), so a post that
+  passed before can fail. A weekly job fails when the desktop application's Electron is out of support, and the list of
+  programs, records and network calls is published.
+
+### Changed
+
+- **The `global-baseline` pack describes the controls of ISO/IEC 27001, ISO/IEC 27701 and SOC 2 in our own words.** Until now
+  it repeated the titles of some Annex A controls, and its sentences were close to standards that are sold. The numbers and the
+  control ids are the same, so the records you already have still match. Each of these 20 controls now says that the text was
+  not read and that the check is ours. For the exact words, use your own copy.
+- **No file of Emberdoor links to the ISO site any more.** Editions and dates of ISO standards come from ISO Open Data.
+
 ### Fixed
 
 - **`emberdoor usage ingest` counts each reply of a transcript once** (#423). A file ingested again after it grew, or
@@ -14,12 +125,129 @@ lockstep: one release number, one tag `vX.Y.Z`.
   be too high.** To count again from the start, run `emberdoor usage ingest --rebuild <file>...` with every
   transcript or export of the sessions recorded. It moves the earlier records into a dated folder, deletes nothing,
   and refuses when a recorded session or subagent file is not among them; `--accept-loss` goes on past a reading
-  that no file holds. Wave and workflow names are not carried over: they stay in that folder.
+  that no file holds. A refusal exits 2 and touches nothing. After a run that was cut short, the next one must still
+  account for everything that run had moved, and the totals stay marked incomplete until it does.
+  Wave and workflow names are not carried over: they stay in that folder.
+- For contributors (#419): every test run of this repository has a time limit, the queue for heavy commands never
+  swallows an input and says what a stop left running, and `scripts/stuck-commands.mjs` reports a command that only repeats.
+- The checks of posts, images and videos in `emberdoor-marketing`, the checks of `emberdoor-games` and the document
+  check exit 1, not 2, when a fault and something not measured come together.
+- A line break or an escape code in the text a check reads can no longer make it print a line that looks like one of its
+  own results. This was possible in `check-price-floor.mjs` and `check-catalogue.mjs` (sales), `check-post.mjs`,
+  `check-image-set.mjs`, `check-video.mjs` and `check-subtitles.mjs` (marketing), `experience-metrics.mjs` (support) and
+  `report-survey.mjs` (research). Such characters, and letters that show as an empty space, are now written out, as `\n`,
+  `\u{1b}` or `\u{3164}`. What the checks found and their exit codes were right, so look only at the printed text.
+- `check-subtitles.mjs` and `check-video.mjs` say how many words differ from the approved script, and list them all in
+  several lines when they do not fit in one.
+- For contributors: `scripts/sync-shared.mjs --check` finds every file that several plugins carry as a copy and names the
+  one that differs. `AUTHORING.md` 1.9 says how a check prints text that is not its own, and when it exits 1 or 2.
+- **The three HIPAA controls of the `north-america` pack no longer apply to every project with health data (#421).** HIPAA
+  binds covered entities and their business associates, so the profile has a new fact, `org.us-hipaa-regulated`. A profile
+  that has health data or the health sector, and not this fact, gets `undetermined` and the question to ask: answer it once
+  and the controls apply again, or do not. A supplier that only stores the data counts too. In the
+  controls that name the fact, and only there, a yes wins over other facts that say the opposite, and
+  `applicability.implied` shows it.
+- **The HIPAA control on breaches names the 60 calendar days a business associate has to tell the covered entity,** and the
+  delay that a law enforcement official may ask for.
+- **The time to answer a request for access under HIPAA has both periods:** 30 days until 18 July 2027, 15 calendar days from
+  19 July 2027.
+- **`emberdoor packs show --profile` reads the documented profile file (#422).** It ignored the facts written under `facts`, so
+  every control came back `undetermined` with no reason. Both shapes work now. A profile in which no fact is known is
+  reported, in the output too (`profileNote`), and the command exits 2 instead of 0.
+
+### Security
+
+- Claude now asks in more cases before a plugin of Emberdoor is switched off or removed, in the settings of Claude Code or
+  with `claude plugin`. We recommend that you update. If you want it off, answer yes: the question has no override.
+
+## [0.3.10] — 2026-12-31
+
+### Added
+
+- **Claude asks before it commits on the default branch (#270).** The question names the branch and says how to make a
+  work branch. The project chooses with `defaultBranchCommit`: `"ask"` (the default), `"deny"` or `"off"`. The
+  repository says which branch is the default, not the name alone; when it does not, the commit passes and Emberdoor
+  says so once in the session. The first commit of a repository is not asked about. **In a session that nobody watches
+  (`claude -p`) the question is a refusal:** a job that commits on that branch needs a work branch, or `"off"`.
+- **Two more questions of the shell gate (#270, #183).** `git-discard-work`: a forced `git worktree remove`,
+  `git branch -D`, `git checkout -- .` or `git restore .`, and `git stash -u`. `project-folder-removal`: `rm -r` or `mv`
+  of the folder that holds the project, with no override. Each message names the careful form.
+- **Claude asks before it switches the gates off in the settings of Claude Code (#269).** `hooks-off`: a Write, an Edit or
+  a shell command that sets `disableAllHooks`, or a plugin of Emberdoor to `false`, in a settings file that holds in the
+  session. A shell command that does not say what such a file will hold is asked about too. No override.
+
+### Security
+
+- **We recommend that Windows users update.** On Windows the checks on protected files now recognise a folder in more of
+  the ways its path can be written, in Bash, PowerShell, Write and Edit. When a write uses a name that Windows can read as
+  another file, Claude asks first and says how to write the path. There is no override, and `claude -p` refuses it.
+- The shell check on Emberdoor's own settings is stricter, so a harmless call can be refused more often. The refusal says
+  how to go on with a copy such as `config.json.bak`. It is still a guard, not a wall
+  ([limits](https://emberdoor.federicocalo.dev/en/start/limits/)).
+- The shell rules also read the commands that inline code of `python3`, `node`, `ruby`, `perl` or `php` starts, with
+  their words in one text or in a list, on the command line or in a heredoc the program reads (#181).
+- `emberdoor/corrections.key`, which the learning from corrections keeps in your Claude Code settings folder, now has a
+  `.gitignore` beside it, so a settings folder kept in git does not take it. A key that is already there gets one at the
+  next correction. If git already tracks yours, `emberdoor doctor` now says so: run `git rm --cached` on it, commit, then
+  delete it. Only the count of sessions starts again.
+- With a relative `CLAUDE_CONFIG_DIR`, a deny or ask rule written under a former name of Emberdoor now holds from every
+  folder of the project. `emberdoor migrate --apply` no longer writes in the folder that path names, and the key above is
+  kept in `~/.claude`, where its count starts again. `emberdoor doctor` asks for a full path.
+
+### Changed
+
+- The key is made only by a correction, and only while `learning.correctionSessions` is on. Before, reading the list of
+  candidates made it too, also with the learning off. A key you already have keeps working, with what it counted
+  ([memory](https://emberdoor.federicocalo.dev/en/concepts/memory/#a-correction-you-repeat)).
+- The refusal of `emberdoor-config-write` now also says how to read a file in another program's folder whose name only
+  ends in `.emberdoor`, such as `com.example.emberdoor`: with the Read tool or a plain `cat` (#408). A `python3 -c` or
+  `node -e` that names a settings file there is still refused, also when it only reads.
+
+### Fixed
+
+- The connector gate classes by what they do some tools it had wrong (#303). GitHub's `actions_run_trigger` and Atlassian's
+  `executeDestructive` are now `irreversible`. Readings are no longer asked about: `issue_read`, `pull_request_read`,
+  `actions_get` and `actions_list` on a server named for GitHub, `discover` and `executeRead` on one named for Atlassian,
+  and names that begin with the server's own, such as `slack_read_channel`.
+- A database address with a placeholder as its whole password is no longer refused as a secret: `REDACTED`,
+  `<your-password>`, `${DB_PASSWORD}`, `$DB_PASSWORD`. The refusal of a real one now shows an example that passes (#314).
+- Fewer honest commands are refused because they name Emberdoor's settings beside other work: a target with a variable in
+  it passes when every value that the command gives the variable leads to another file (#294), and so does a read inside
+  a double-quoted `$(…)` when the whole command only reads (#230). What cannot be proved stays refused; the
+  [gates page](https://emberdoor.federicocalo.dev/en/reference/gates/) says what to write instead.
+- One session can no longer count more than once for a repeated correction, whatever its id looks like in the stored list.
+- A `corrections.key` that cannot be read or made is no longer silent: Emberdoor says so when you give a preference that
+  would have counted, and `emberdoor doctor` and `emberdoor memory candidates` give the reason. The sessions already
+  stored are kept, where the next correction used to empty them. A key cut short is replaced; before, it switched the
+  learning off for good.
+- **Lines of body text on the documentation site stay within 80 characters** (#313), in lists, asides, tabs and the
+  footer too; tables and code keep their width. Thanks to
+  [@riteshyadav33302111-cell](https://github.com/riteshyadav33302111-cell), who measured the problem in English and
+  Italian and proposed the fix (#319).
+- **The home page no longer scrolls sideways in a window 320 px wide.**
+- **`emberdoor doctor` and `emberdoor profile` name a plugin that the settings enable and this computer has not
+  installed** (#292), with the command that installs it. Claude Code does not load such a plugin, and says nothing.
+- **`emberdoor tokens` no longer counts as zero an enabled plugin it did not find** (#356): the line says which plugin it
+  could not measure. `emberdoor models audit` in an installed plugin still finds no agent files and says so.
+- **On Windows, `scripts/install.mjs` and `emberdoor profile` could refuse a project as being your home directory.**
+  The two folders were compared by file number as ordinary numbers, which round NTFS file numbers: two different
+  folders could read as one. The numbers are now compared in full.
 
 ## [0.3.9] — 2026-12-31
 
 ### Added
 
+- **Stack packs for Go, Python and .NET** in `emberdoor-dev`, run by `emberdoor stacks check`. Each reads files and
+  starts nothing; what cannot be told exits 2. Go: the `toolchain` line, and the report of `govulncheck` with the exit
+  code of its run (`govulncheck.exit`). Python: the build table, a cap on `requires-python`, unpinned requirements,
+  possible unsafe loads and how the package is published. .NET: nullable, the NuGet audit settings and what the last
+  restore said.
+- **A stack pack for React and Next.js.** Secrets under `NEXT_PUBLIC_`, tracked `.env` files, where authorization is
+  done, image and Server Action settings, and the critical and high advisories listed in
+  `references/react-advisories.json` on the date written there. A check that reads code by its text is never a pass.
+- **CI templates for Go, Python, .NET and React** in the `scaffold-pipeline` skill, with a PyPI Trusted Publishing
+  workflow and Dockerfiles for Go and ASP.NET. They have not been run on GitHub, and no image was built from the
+  Dockerfiles. They have no secret scan, no SBOM and no coverage threshold.
 - **A preference you repeat can become a rule by itself (M102), and this is off until you turn it on.** Set
   `{ "learning": { "correctionSessions": 3 } }` in the configuration of the project. The same harmless preference
   (language, format, naming, tool), given in that many sessions on your computer, is then written to project memory, which

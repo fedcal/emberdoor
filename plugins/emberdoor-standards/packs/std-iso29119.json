@@ -1,0 +1,104 @@
+{
+  "schema": "pack.v2",
+  "pack": {
+    "id": "std-iso29119",
+    "kind": "standard",
+    "name": "ISO/IEC/IEEE 29119:2021 — software testing",
+    "scope": "For a team that has adopted the software testing series: part 1 (2022) on concepts, parts 2, 3 and 4 (2021) on processes, documentation and techniques.",
+    "lastReviewed": null,
+    "sources": [
+      {
+        "instrument": "ISO/IEC/IEEE 29119-1:2022: title, edition and status in ISO Open Data, file of 9 December 2026 (ODC-By 1.0)",
+        "url": "https://isopublicstorageprod.blob.core.windows.net/opendata/_latest/iso_deliverables_metadata/json/iso_deliverables_metadata.jsonl",
+        "checkedOn": "2026-12-25"
+      },
+      {
+        "instrument": "ISO/IEC/IEEE 29119-2:2021: title, edition and status in ISO Open Data, file of 9 December 2026 (ODC-By 1.0)",
+        "url": "https://isopublicstorageprod.blob.core.windows.net/opendata/_latest/iso_deliverables_metadata/json/iso_deliverables_metadata.jsonl",
+        "checkedOn": "2026-12-25"
+      },
+      {
+        "instrument": "ISO/IEC/IEEE 29119-3:2021: title, edition and status in ISO Open Data, file of 9 December 2026 (ODC-By 1.0)",
+        "url": "https://isopublicstorageprod.blob.core.windows.net/opendata/_latest/iso_deliverables_metadata/json/iso_deliverables_metadata.jsonl",
+        "checkedOn": "2026-12-25"
+      },
+      {
+        "instrument": "ISO/IEC/IEEE 29119-4:2021: title, edition and status in ISO Open Data, file of 9 December 2026 (ODC-By 1.0)",
+        "url": "https://isopublicstorageprod.blob.core.windows.net/opendata/_latest/iso_deliverables_metadata/json/iso_deliverables_metadata.jsonl",
+        "checkedOn": "2026-12-25"
+      }
+    ],
+    "verificationRequired": "Automated technical assessment. Not legal advice, and not an audit. lastReviewed is null: no qualified person has confirmed this pack. Clause numbers and requirements of a standard whose text is sold were not read; each control that rests on one says so and carries unverifiedCitation. Check them in the edition you own before relying on any of them.",
+    "edition": "2021",
+    "appliesWhen": {
+      "allOf": [
+        "adopts.iso29119"
+      ]
+    }
+  },
+  "controls": [
+    {
+      "controlId": "std-iso29119-2021-strategy",
+      "theme": "quality",
+      "instrument": "ISO/IEC/IEEE 29119:2021 part 2 (test processes)",
+      "requirement": "Not verified: the text is sold. Our own check, not what a clause says: a written strategy says what is tested, at which level, and what is left out on purpose.",
+      "appliesWhen": {
+        "allOf": [
+          "adopts.iso29119"
+        ]
+      },
+      "evidenceHints": [
+        "doc: the test strategy or plan",
+        "code: the tests, compared with it"
+      ],
+      "severity": "high",
+      "normative": "requirement",
+      "repoObservable": "partial",
+      "owner": "quality",
+      "edition": "2021",
+      "unverifiedCitation": true
+    },
+    {
+      "controlId": "std-iso29119-2021-records",
+      "theme": "quality",
+      "instrument": "ISO/IEC/IEEE 29119:2021 part 3 (test documentation)",
+      "requirement": "Not verified: the text is sold. Our own check, not what a clause says: for a release it can be shown which tests ran, on what, and with which result.",
+      "appliesWhen": {
+        "allOf": [
+          "adopts.iso29119"
+        ]
+      },
+      "evidenceHints": [
+        "config: the pipeline that keeps the results",
+        "code: the results attached to a release"
+      ],
+      "severity": "medium",
+      "normative": "requirement",
+      "repoObservable": "partial",
+      "owner": "quality",
+      "edition": "2021",
+      "unverifiedCitation": true
+    },
+    {
+      "controlId": "std-iso29119-2021-techniques",
+      "theme": "quality",
+      "instrument": "ISO/IEC/IEEE 29119:2021 part 4 (test techniques)",
+      "requirement": "Not verified: the text is sold. Our own check, not what a clause says: the technique behind the tests of the risky parts is named, such as limits, states or combinations.",
+      "appliesWhen": {
+        "allOf": [
+          "adopts.iso29119"
+        ]
+      },
+      "evidenceHints": [
+        "doc: the test plan for the risky parts",
+        "code: the cases, compared with the technique named"
+      ],
+      "severity": "low",
+      "normative": "requirement",
+      "repoObservable": "partial",
+      "owner": "quality",
+      "edition": "2021",
+      "unverifiedCitation": true
+    }
+  ]
+}

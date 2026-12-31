@@ -1,0 +1,100 @@
+{
+  "schema": "pack.v2",
+  "pack": {
+    "id": "std-iso27035",
+    "kind": "standard",
+    "name": "ISO/IEC 27035:2023 — information security incident management",
+    "scope": "Guidance on incidents: part 1 (2023) on principles and process, part 2 (2023) on planning, part 3 (2020) on operations. It never yields non-compliant.",
+    "lastReviewed": null,
+    "sources": [
+      {
+        "instrument": "ISO/IEC 27035-1:2023: title, edition and status in ISO Open Data, file of 9 December 2026 (ODC-By 1.0)",
+        "url": "https://isopublicstorageprod.blob.core.windows.net/opendata/_latest/iso_deliverables_metadata/json/iso_deliverables_metadata.jsonl",
+        "checkedOn": "2026-12-25"
+      },
+      {
+        "instrument": "ISO/IEC 27035-2:2023: title, edition and status in ISO Open Data, file of 9 December 2026 (ODC-By 1.0)",
+        "url": "https://isopublicstorageprod.blob.core.windows.net/opendata/_latest/iso_deliverables_metadata/json/iso_deliverables_metadata.jsonl",
+        "checkedOn": "2026-12-25"
+      },
+      {
+        "instrument": "ISO/IEC 27035-3:2020: title, edition and status in ISO Open Data, file of 9 December 2026 (ODC-By 1.0)",
+        "url": "https://isopublicstorageprod.blob.core.windows.net/opendata/_latest/iso_deliverables_metadata/json/iso_deliverables_metadata.jsonl",
+        "checkedOn": "2026-12-25"
+      }
+    ],
+    "verificationRequired": "Automated technical assessment. Not legal advice, and not an audit. lastReviewed is null: no qualified person has confirmed this pack. Clause numbers and requirements of a standard whose text is sold were not read; each control that rests on one says so and carries unverifiedCitation. Check them in the edition you own before relying on any of them.",
+    "edition": "2023",
+    "watch": {
+      "stage": "part 3:2020 under periodic review, 90.60",
+      "nextEdition": null,
+      "checkedOn": "2026-12-25"
+    },
+    "appliesWhen": {
+      "allOf": [
+        "adopts.iso27035"
+      ]
+    }
+  },
+  "controls": [
+    {
+      "controlId": "std-iso27035-2023-plan",
+      "theme": "security",
+      "instrument": "ISO/IEC 27035:2023 part 2 (plan and prepare)",
+      "requirement": "Not verified: the text is sold. Our own check, not what a clause says: a written plan says who decides, who is told and by when, and people have practised it.",
+      "appliesWhen": {
+        "allOf": [
+          "adopts.iso27035"
+        ]
+      },
+      "evidenceHints": [
+        "doc: the incident plan",
+        "doc: the record of the last exercise",
+        "ask: who can declare an incident outside working hours"
+      ],
+      "severity": "high",
+      "normative": "guidance",
+      "repoObservable": "partial",
+      "owner": "security",
+      "edition": "2023",
+      "unverifiedCitation": true,
+      "mapsTo": [
+        {
+          "controlId": "gbl-iso27001-a5-24-incident",
+          "relation": "related",
+          "source": "https://github.com/fedcal/emberdoor/blob/main/plugins/emberdoor-legal/packs/global-baseline.json",
+          "sourceDate": "2026-12-25"
+        }
+      ]
+    },
+    {
+      "controlId": "std-iso27035-2023-lessons",
+      "theme": "security",
+      "instrument": "ISO/IEC 27035:2023 part 1 (process, lessons learnt)",
+      "requirement": "Not verified: the text is sold. Our own check, not what a clause says: after an incident the causes and the changes that follow are written down, with an owner.",
+      "appliesWhen": {
+        "allOf": [
+          "adopts.iso27035"
+        ]
+      },
+      "evidenceHints": [
+        "doc: the last review after an incident",
+        "code: the issues that came out of it"
+      ],
+      "severity": "medium",
+      "normative": "guidance",
+      "repoObservable": "partial",
+      "owner": "security",
+      "edition": "2023",
+      "unverifiedCitation": true,
+      "mapsTo": [
+        {
+          "controlId": "gbl-iso27001-a5-24-incident",
+          "relation": "related",
+          "source": "https://github.com/fedcal/emberdoor/blob/main/plugins/emberdoor-legal/packs/global-baseline.json",
+          "sourceDate": "2026-12-25"
+        }
+      ]
+    }
+  ]
+}
