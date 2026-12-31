@@ -1,11 +1,11 @@
 /**
  * Honest work beside a command that reads Emberdoor's configuration: a copy to a name with a variable in it (issue
- * #294). The commands under test are not run.
+ * #294), and a read inside a double-quoted `$(…)` (issue #230). The commands under test are not run.
  */
 import { describe, test } from 'node:test';
 import assert from 'node:assert/strict';
 
-import { failing, STATE } from './shell-gate-fixture.mjs';
+import { ask, failing, STATE } from './shell-gate-fixture.mjs';
 
 const FILE = `${STATE}/config.json`;
 const passes = (said) => said === '';
@@ -27,4 +27,22 @@ describe('#294 a target with a variable is judged by the name it gives', () => {
       `v=\${w:=${STATE}}; cp a "$w/config.json"`, `ln -s ${STATE} dist-1; cp a "dist-$v"`, `w=v; read "$w" < n; v=1; cp a "$v"; ${READ}`, `v=1; bash -c 'cp a "$v"; ${READ}'`];
     assert.deepEqual(await failing(all, (said) => !refused(said)), []);
   });
+});
+
+describe('#230 a read inside a double-quoted substitution', () => {
+  test('passes when all of the command only reads', async () => {
+    const all = [`echo "$(${READ})"`, `echo "level: $(jq -r .enforcement ${FILE})"`, `echo "$(ls ${STATE} | head -3)"; git status`, `[ "$(jq -r .a ${FILE} 2>/dev/null)" = x ] && echo yes`, `echo "$(grep -c a ~/${FILE})"`];
+    assert.deepEqual(await failing(all, (said) => !passes(said)), []);
+  });
+
+  test('is refused as soon as something in it, or beside it, can write', async () => {
+    const all = [`echo "$(cp a ${FILE})"`, `echo "$(echo x > ${FILE})"`, `echo "$(${READ} | tee ${STATE}/overrides.json)"`, `echo "$(rm ${FILE})"`, `echo "$(${READ})" > ${STATE}/overrides.json`, `echo "$(cd ${STATE}; cp a config.json)"`,
+      `D=${STATE}; echo "$(cp a "$D/config.json")"`, `echo "$(sed -i s/a/b/ ${FILE})"`, `echo "$(${READ})"; node x.mjs "$(ls ${STATE})"`, `echo "\`echo x > ${FILE}\`"`, `echo "$(python3 -c "open('${FILE}','w')")"`,
+      `echo "$(cp a n.md; ${READ})"`, `echo "$(${READ} > n.txt)"`, `echo "$(${READ})" | sh`, `F="$(echo ${FILE})"; cp a "$F"`, `F="$(echo ${FILE})"; echo x > "$F"`, `cp a "$(echo ${FILE})"`];
+    assert.deepEqual(await failing(all, (said) => !refused(said)), []);
+  });
+});
+
+test('the answer does not depend on other work in the same command', async () => {
+  assert.ok(refused(await ask(`echo "$(${READ})"; rm -rf x`)));
 });

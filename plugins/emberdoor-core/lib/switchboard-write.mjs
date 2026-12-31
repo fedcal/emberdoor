@@ -699,18 +699,19 @@ function opaqueWrite(seg, state) {
  * @param {string} cmd   the command as the tool received it
  * @param {string} [cwd] the session's working directory (absolute), so a session that already
  *                       ran `cd .emberdoor` in an earlier call is judged from there
- * @param {{ onSettled?: (name: string, values: string[]) => void }} [call]
- *                       `onSettled`: a caller that gives it judges the text again with these values in
+ * @param {{ onlyReads?: (text: string) => boolean, onSettled?: (name: string, values: string[]) => void }} [call]
+ *                       `onlyReads`: is every command of the text, also those in a double-quoted `$(…)`, proven to
+ *                       only read? `onSettled`: a caller that gives it judges the text again with these values in
  *                       place (lib/config-write-rule.mjs); without it a target with a variable is not trusted
  */
-export function writesSwitchboard(cmd, cwd = '', depth = 0, from = new Map(), { onSettled = null } = {}) {
+export function writesSwitchboard(cmd, cwd = '', depth = 0, from = new Map(), { onlyReads = () => false, onSettled = null } = {}) {
   const text = String(cmd);
   if (clearsClaudeCodeForEmberdoorCli(text)) return true;
   // Either reading of the quotes that finds a write is a write.
-  return quoteReadings(text).some((reading) => readingWritesSwitchboard(text, cwd, reading, { depth, from, onSettled }));
+  return quoteReadings(text).some((reading) => readingWritesSwitchboard(text, cwd, reading, { depth, from, onlyReads, onSettled }));
 }
 
-function readingWritesSwitchboard(text, cwd, reading, { depth, from, onSettled }) {
+function readingWritesSwitchboard(text, cwd, reading, { depth, from, onlyReads, onSettled }) {
   const start = cwd ? toPosix(cwd) : '';
   const { segments, dqSubst, meta } = tokenize(text, reading);
   const values = valuesOf(segments, meta, from);
@@ -731,7 +732,7 @@ function readingWritesSwitchboard(text, cwd, reading, { depth, from, onSettled }
   const filledState = Object.create(state, { real: { value: new Map() }, maxReal: { value: MAX_REALPATH_FILLED } });
   // What a cut leaves of a pattern, `*.txt` of `*.html`: a name of a settings file only if the pattern can be one.
   const cutState = Object.create(filledState, { exact: { value: true } });
-  if (dqSubst && state.mentionsSwitchboard) return true;
+  if (dqSubst && state.mentionsSwitchboard && !onlyReads(text)) return true;
   // The commands in a double-quoted string are not parsed here: the rest of the name in one is enough.
   if (dqSubst && state.startsName && segments.some((ws) => ws.some((w) => w.includes('$')
     && w.split(/[\s;|&<>()\uffff"'`=]+/).map(withSubst).some((t) => restOfName(t) && finishesName(t))))) return true;

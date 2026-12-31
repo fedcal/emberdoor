@@ -42,6 +42,7 @@ lockstep: one release number, one tag `vX.Y.Z`.
   `<your-password>`, `${DB_PASSWORD}`, `$DB_PASSWORD`. The refusal of a real one now shows an example that passes (#314).
 - A copy to a name with a variable in it, beside a command that reads Emberdoor's settings, is judged by the name it
   gives: `v=1.2; cp a "dist-$v"` is no longer refused (#294).
+- Reading Emberdoor's settings inside a double-quoted `$(…)` is no longer refused when the whole command only reads (#230).
 
 ## [0.3.9] — 2026-12-31
 

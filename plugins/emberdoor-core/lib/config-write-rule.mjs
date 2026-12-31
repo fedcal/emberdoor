@@ -10,7 +10,7 @@
  */
 import { step } from './judge-budget.mjs';
 import { shellReadings } from './shell-comments.mjs';
-import { namesWithoutProof } from './switchboard-reads.mjs';
+import { namesWithoutProof, provenToRead } from './switchboard-reads.mjs';
 import { writesSwitchboard } from './switchboard-write.mjs';
 
 /** The text with the values of `settled` for its variables: as many texts as the name with most values has. */
@@ -29,6 +29,7 @@ function writtenOut(text, settled) {
 export function writesOwnConfig(command, { text = command, cwd = '', pwsh = false } = {}) {
   const settled = new Map();
   const judge = (typed, read) => shellReadings(read, { pwsh }).some((r) => writesSwitchboard(r, cwd, 0, undefined, {
+    onlyReads: (t) => !pwsh && provenToRead(t, cwd),
     onSettled: pwsh ? null : (name, values) => settled.set(name, values),
   })) || namesWithoutProof(typed, { pwsh, text: read, cwd });
   if (judge(command, text)) return true;
