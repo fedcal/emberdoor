@@ -1,0 +1,112 @@
+{
+  "_README": "Which discipline of emberdoor-workflow a request names, in order: the first that matches wins. Read by lib/discipline-routes.mjs, measured by evals/discipline-routing. Patterns are regular expressions, matched without regard to case on the first 1,000 characters; each gap between words has a limit.",
+  "routes": [
+    {
+      "skill": "receive-review",
+      "why": "review comments have arrived",
+      "any": [
+        "\\b(?:address|handle|fix|resolve|sort out|go through|answer|apply|work through|respond to)\\b.{0,60}\\b(?:review|reviewer|feedback|comments?|findings)\\b",
+        "\\b(?:reviewer|coderabbit|copilot)\\b.{0,40}\\b(?:says?|said|left|found|wants?|asks?|asked|flagged|reported)\\b",
+        "\\b(?:review )?(?:comments|findings|feedback)\\b.{0,60}\\b(?:address|handle|fix|sort|resolve)\\w*",
+        "\\b(?:revisore|recensore)\\b.{0,40}\\b(?:ha|dice|chiede|segnala)",
+        "\\b(?:sistema|valuta|rispondi|applica|risolvi|gestisci|correggi)\\w*\\b.{0,50}\\b(?:commenti|osservazioni|feedback|rilievi)\\b",
+        "\\b(?:commenti|osservazioni|rilievi)\\b.{0,50}\\b(?:sistema|valuta|risolvi|gestisci|correggi)\\w*"
+      ]
+    },
+    {
+      "skill": "request-review",
+      "why": "a change is to be reviewed",
+      "any": [
+        "\\b(?:code review|review)\\b.{0,40}\\b(?:my|this|these|the|last)\\b.{0,30}\\b(?:branch|commits?|changes|diff|code|work|pr|pull request)\\b",
+        "\\b(?:check|look (?:over|at)|go over|inspect)\\b.{0,30}\\b(?:commits?|diff|branch|changes)\\b",
+        "\\b(?:do|run|give me|start)\\b.{0,15}\\bcode review\\b",
+        "\\brevision\\w+\\b.{0,30}\\b(?:codice|branch|modifiche|commit)\\b",
+        "\\b(?:rivedi|controlla|esamina|verifica)\\b.{0,30}\\b(?:modifiche|commit|branch|diff|codice)\\b",
+        "\\b(?:fai|fammi|mi fai|serve)\\b.{0,15}\\bcode review\\b"
+      ]
+    },
+    {
+      "skill": "test-first",
+      "why": "new behaviour is to be written with its tests",
+      "any": [
+        "\\b(?:tdd|test[- ]first|test[- ]driven)\\b",
+        "\\bfailing test\\b",
+        "\\b(?:add|write|create|implement)\\b.{0,80}\\bwith (?:unit )?tests\\b",
+        "\\bprima (?:il|i|un) test\\b",
+        "\\b(?:aggiungi|scrivi|crea|implementa)\\b.{0,80}\\bcon (?:i |dei )?test\\b"
+      ]
+    },
+    {
+      "skill": "finish-branch",
+      "why": "the work on a branch looks complete",
+      "any": [
+        "\\b(?:open|create|make|raise)\\b.{0,12}\\b(?:pr|pull request)\\b",
+        "\\b(?:merge|land|ship)\\b.{0,30}\\b(?:main|master|develop|trunk|it|this)\\b",
+        "\\b(?:branch|feature|work|task)\\b.{0,15}\\b(?:is|looks)\\b.{0,12}\\b(?:done|complete|finished|ready)\\b",
+        "\\bwrap (?:it|this) up\\b",
+        "\\b(?:apri|crea|fai)\\b.{0,12}\\b(?:pr|pull request)\\b",
+        "\\b(?:facciamo|fai|fare) il merge\\b",
+        "\\b(?:branch|funzione|funzionalità|lavoro|attività)\\b.{0,6}(?:è|sembra|pare)\\b.{0,12}\\b(?:finit|complet|pront)\\w+",
+        "\\bporta(?:re|lo)?\\b.{0,30}\\bsu (?:main|master|develop)\\b"
+      ],
+      "not": [
+        "\\b(?:project|design|spec|progetto|specifica)\\b.{0,12}\\b(?:is|è)\\b",
+        "\\b(?:how|come)\\b.{0,20}\\b(?:merge|funziona)\\b"
+      ]
+    },
+    {
+      "skill": "write-plan",
+      "why": "agreed work is to be split into tasks",
+      "any": [
+        "\\b(?:implementation|migration|step[- ]by[- ]step) plan\\b",
+        "\\bplan (?:the|this|out|how)\\b",
+        "\\b(?:break|split|divide|turn)\\b.{0,50}\\b(?:into|in)\\b.{0,20}\\b(?:tasks?|steps?|tickets?|chunks)\\b",
+        "\\btask by task\\b",
+        "\\bpiano (?:di (?:implementazione|lavoro|migrazione)|a passi)\\b",
+        "\\b(?:dividi|spezza|suddividi|scomponi)\\w*\\b.{0,40}\\bin\\b.{0,15}\\b(?:attività|passi|task|compiti)\\b",
+        "\\b(?:elenco|lista) delle attività\\b",
+        "\\bpianifica\\w*\\b"
+      ]
+    },
+    {
+      "skill": "debug-root-cause",
+      "why": "something does not behave as it should",
+      "any": [
+        "\\b(?:crash|hang|freez)\\w*\\b",
+        "\\b(?:tests?|build|ci|pipeline|deploy\\w*|import|export|job|request|page|login)\\b.{0,30}\\b(?:fail(?:s|ed|ing)?|break(?:s|ing)?|broke|broken|stopped|times? out)\\b",
+        "\\b(?:bug|regression|stack ?trace|exception|segfault|\\w+Exception|\\w+Error)\\b",
+        "\\b(?:still|suddenly|no longer|not)\\b.{0,12}\\b(?:wrong|working|works?|broken|failing|fails)\\b",
+        "\\bwhy (?:does|do|is|are|did)\\b.{0,80}\\b(?:wrong|empty|missing|slow|twice|fail\\w*|null|not|duplicat\\w*|lost?)\\b",
+        "\\bfind out why\\b",
+        "\\b(?:returns?|shows?|gives?|throws?)\\b.{0,20}\\b(?:errors?|duplicates|wrong|nothing|null|[45]\\d\\d)\\b",
+        "\\b(?:test|build|pipeline|deploy|app|pagina|server|job)\\b.{0,30}\\b(?:fallisc|non (?:parte|funziona|va|passa|risponde)|si (?:blocca|rompe|pianta|chiude))\\w*",
+        "\\bnon (?:funziona|parte|va) più\\b",
+        "\\b(?:bug|eccezione|regressione)\\b",
+        "\\b(?:dà|da|restituisce|lancia|genera|mostra)\\b.{0,15}\\b(?:errore|errori|[45]\\d\\d)\\b",
+        "\\bperché\\b.{0,60}\\b(?:si (?:svuota|blocca|perde|chiude|ripete)|non|sbaglia\\w*|sbagliat\\w*|due volte|doppi\\w*|vuot\\w*|lent\\w*)\\b",
+        "\\bsi (?:blocca|pianta|rompe)\\b"
+      ],
+      "not": [
+        "\\berror handler\\b",
+        "\\bgestore degli errori\\b"
+      ]
+    },
+    {
+      "skill": "shape-change",
+      "why": "new behaviour is wanted and its shape is not agreed yet",
+      "any": [
+        "\\b(?:add|build|introduce|support)\\b.{0,50}\\b(?:support|feature|programme|program|system|centre|center|module|section|integration|dashboard|flow|mode|chat|page|payments?)\\b",
+        "\\bwe (?:need|want)\\b.{0,20}\\b(?:a|an|to|some)\\b",
+        "\\bi(?: would|'d)? (?:want|like)\\b.{0,40}\\b(?:to be able|users|customers|to add|a way)\\b",
+        "\\bhow should (?:we|i|it)\\b",
+        "\\b(?:think|work) through how\\b",
+        "\\blet(?:'s| us) (?:add|build|design)\\b",
+        "\\bdesign (?:a|an|the)\\b",
+        "\\b(?:vorrei|voglio|vogliamo|dobbiamo|mi serve|ci serve)\\b.{0,50}\\b(?:aggiungere|progettare|funzione|funzionalità|creare|costruire|introdurre|che gli utenti|che i clienti|un modo)\\b",
+        "\\b(?:aggiungiamo|costruiamo|progettiamo|introduciamo)\\b",
+        "\\bcome (?:lo |la |li )?(?:impostiamo|strutturiamo|progettiamo|facciamo)\\b",
+        "\\b(?:crea|aggiungi|costruisci)\\b.{0,12}\\b(?:una|un|il|la)\\b.{0,12}\\b(?:sezione|modulo|sistema|area|dashboard|funzionalità|integrazione|pagina)\\b"
+      ]
+    }
+  ]
+}

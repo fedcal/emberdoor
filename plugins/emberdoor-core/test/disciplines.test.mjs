@@ -142,7 +142,7 @@ describe('the setting', () => {
     assert.match(out, /tests first +warn +tdd\.level +default/);
     assert.match(out, /debug +off +disciplines\.debug +local/);
     assert.match(out, /completion +gate +verifyOnStop +default/);
-    fs.writeFileSync(path.join(root, '.emberdoor', 'config.json'), JSON.stringify({ disciplines: { routing: 'on' } }));
+    fs.writeFileSync(path.join(root, '.emberdoor', 'config.json'), JSON.stringify({ disciplines: { rooting: 'on' } }));
     assert.match(doctor(), /"disciplines" must be/);
   });
   test('lines touched: the longer side of an edit, the whole of a write, the sum of a batch', () => {

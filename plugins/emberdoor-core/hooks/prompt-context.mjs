@@ -1,7 +1,8 @@
 #!/usr/bin/env node
 /**
  * UserPromptSubmit — targeted retrieval. Pulls only the facts that match what the
- * user just asked, and flags a runbook when the prompt matches its trigger.
+ * user just asked, flags a runbook when the prompt matches its trigger, and names the one
+ * discipline of emberdoor-workflow that fits, where that plugin is on.
  * Budget: 30s timeout, so this stays keyword-based and offline.
  */
 import { readHookInput, projectRoot, config, emit, noOpinion, emberdoorInitialised, paths } from '../lib/emberdoor.mjs';
@@ -11,6 +12,8 @@ import { mayBecomeRule } from '../lib/harmless.mjs';
 import { notRefused, promoteRepeated } from '../lib/learning.mjs';
 import path from 'node:path';
 import { MIN_PROMPT_CHARS, recallText } from '../lib/prompt-recall.mjs';
+import { routingHint } from '../lib/discipline-routes.mjs';
+import { enabledPluginNames } from '../lib/plugins.mjs';
 
 const input = await readHookInput();
 // UserPromptSubmit delivers the text as `prompt`; `user_prompt` was never populated,
@@ -40,9 +43,16 @@ if (emberdoorInitialised(root)) {
 }
 const factsDir = `${path.relative(root, paths(root).memory).split(path.sep).join('/')}/facts`;
 const text = recallText(root, prompt, cfg);
-if (!text && !rules.length && !stuck) noOpinion();
+// At most one line, and never for a subagent: its caller has already chosen how the work is done (M93).
+let hint = '';
+try {
+  const { routing } = cfg.disciplines;
+  if (emberdoorInitialised(root) && !input.agent_id) hint = routingHint(prompt, { routing, enabled: enabledPluginNames({ root }) });
+} catch { /* a hint is never worth a failed prompt */ }
+if (!text && !rules.length && !stuck && !hint) noOpinion();
 
 const out = text ? [text] : [];
+if (hint) out.push(...(text ? [''] : []), hint);
 if (rules.length) {
   out.push('', '## A repeated correction is now a project rule');
   out.push(...rules.map((r) => `- **${r.id}**: ${r.title} (said in ${r.sessions.length} sessions)`));

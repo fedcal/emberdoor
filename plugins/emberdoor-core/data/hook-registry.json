@@ -28,7 +28,8 @@
       "switches": [],
       "keys": [
         "memoryRetrieval.maxFacts",
-        "memoryRetrieval.promptMinScore"
+        "memoryRetrieval.promptMinScore",
+        "disciplines.routing"
       ],
       "failure": {
         "crash": "no-opinion",

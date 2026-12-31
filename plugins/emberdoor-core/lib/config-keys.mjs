@@ -70,6 +70,7 @@ export const KERNEL_KEYS = Object.freeze([
   preference('verify.claims', PROOF),
   preference('stacks.packs', PROOF),
   preference('verify.warnings'),
+  preference('disciplines.routing'),
   preference('hookTiming'),
   preference('hookStdin'),
   preference('diagnose.maxFieldChars'),
