@@ -48,7 +48,7 @@ window of the data. Every later number is anchored to this.
 
 ## Step 2 — Triage each item against the Definition of Ready
 
-Seven checks, in order, stop at the first failure. Full rationale in `references/dor-dod.md`.
+Eight checks, in order, stop at the first failure. Full rationale in `references/dor-dod.md`.
 
 | # | Check | Failure label |
 |---|---|---|
@@ -59,9 +59,16 @@ Seven checks, in order, stop at the first failure. Full rationale in `references
 | 5 | No open clarifying question | `needs:decision` |
 | 6 | Testable — a named verification method | `needs:criteria` |
 | 7 | Owned by a person or role | `needs:owner` |
+| 8 | Touches a price, personal data, a market or a policy: cites the manifest of the departments that must act | `needs:impact` |
 
 Exactly **one** primary reason label per item. Several reason labels make the triage queues
 useless, which is how triage queues die.
+
+Check 8 is a script. It exits `1` and names each item to reject, and `2` when it could not measure:
+
+```bash
+node "${CLAUDE_PLUGIN_ROOT}/scripts/impact-gate.mjs" .emberdoor/scratch/backlog.json
+```
 
 A fast first pass for check 1:
 

@@ -1,23 +1,28 @@
 // Shared by the checks of this plugin. Node standard library only.
 // Exit 0: every check that ran passed. 1: defects. 2: something could not be measured.
-// 2 wins over 1, as in the kernel's register engine; the defects found are still printed.
+// With both, both lists are printed. In the checks of posts, images and videos 1 wins (ROADMAP 5.26);
+// in the data checks (lib/inputs.mjs) 2 wins, as in the kernel's register engine.
 import fs from 'node:fs';
 import path from 'node:path';
 
 import { stateBase, stateName } from './state-folders.mjs';
 
-export const createReport = () => ({ findings: [], unmeasured: [], notes: [] });
+export const createReport = ({ unmeasuredWins = false } = {}) => ({ findings: [], unmeasured: [], notes: [], unmeasuredWins });
 
 export const defect = (report, where, message) => report.findings.push({ where, message });
 export const unmeasured = (report, where, message) => report.unmeasured.push({ where, message });
 export const note = (report, message) => report.notes.push(message);
 
-export const exitCode = (report) => (report.unmeasured.length ? 2 : report.findings.length ? 1 : 0);
+export const exitCode = (report) => {
+  if (report.unmeasuredWins && report.unmeasured.length) return 2;
+  return report.findings.length ? 1 : report.unmeasured.length ? 2 : 0;
+};
 
 export function print(report, { title, notCovered, json = false }) {
   const code = exitCode(report);
   if (json) {
-    process.stdout.write(`${JSON.stringify({ code, ...report, notCovered }, null, 2)}\n`);
+    const { unmeasuredWins, ...found } = report;
+    process.stdout.write(`${JSON.stringify({ code, ...found, notCovered }, null, 2)}\n`);
     return code;
   }
   const lines = [title];
@@ -105,6 +110,7 @@ const KEYS = JSON.parse(fs.readFileSync(new URL('../data/config-keys.json', impo
 const IS = {
   number: (v) => Number.isFinite(v),
   array: (v) => Array.isArray(v) && v.every((x) => typeof x === 'string'),
+  object: (v) => v !== null && typeof v === 'object' && !Array.isArray(v),
 };
 
 /** A setting of the wrong type is reported and left out: "360px" must not switch a measure off. */
@@ -113,7 +119,7 @@ function typed(report, block) {
   return Object.fromEntries(Object.entries(block).filter(([name, value]) => {
     const type = KEYS[name]?.type;
     if (!type || IS[type](value)) return true;
-    unmeasured(report, `marketing.${name}`, `must be ${type === 'array' ? 'a list of texts' : 'a number, without a unit'}`);
+    unmeasured(report, `marketing.${name}`, `must be ${{ array: 'a list of texts', object: 'an object' }[type] ?? 'a number, without a unit'}`);
     return false;
   }));
 }

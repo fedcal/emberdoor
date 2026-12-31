@@ -20,7 +20,7 @@ Run the tests in a fresh clone on this Mac, then wait for GitHub's machines. Rep
 SRC=$(git rev-parse --show-toplevel)
 DIR=$(mktemp -d) && HOME_EMPTY=$(mktemp -d) &&
 git clone --quiet --branch work/your-branch "$SRC" "$DIR/clone" &&
-(cd "$DIR/clone" && env -i PATH="$PATH" HOME="$HOME_EMPTY" nice -n 10 node --test 'plugins/*/test/*.test.mjs')
+(cd "$DIR/clone" && env -i PATH="$PATH" HOME="$HOME_EMPTY" nice -n 10 node --test --test-timeout=600000 'plugins/*/test/*.test.mjs')
 echo "tests exit $?"
 find "$DIR" "$HOME_EMPTY" -depth -delete
 ```

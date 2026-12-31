@@ -5,6 +5,7 @@ import path from 'node:path';
 import { test } from 'node:test';
 import { FIELDS } from '../lib/office-event.mjs';
 import { readEvents } from '../lib/record.mjs';
+import { clockOf } from '../lib/text-view.mjs';
 import { at, dataFolder, reader, recordOf } from './helpers.mjs';
 
 const MARK = 'MARKER of a private text';
@@ -62,7 +63,8 @@ test('show: says who, in which room, on what tool, who waits, and since when', (
   const [code, out] = run(dir, 'show', '--now', at(5));
   assert.equal(code, 0, out);
   assert.match(out, /s-1/);
-  assert.match(out, /emberdoor-dev +spring-engineer +waiting for a permission +\(Bash\) +4 s/);
+  assert.match(out, new RegExp(`emberdoor-dev +spring-engineer +asked you at ${clockOf(at(3))} +\\(Bash\\) +4 s`));
+  assert.match(out, /No event says that you answered/);
   assert.match(out, /proves nothing/);
 });
 
@@ -80,7 +82,7 @@ test('show --json gives the same state to a program', (t) => {
   write(dir, SESSION);
   const r = reader('show', '--json', '--data', dir, '--now', at(5));
   const { sessions, unread } = JSON.parse(r.stdout);
-  assert.deepEqual([unread, sessions[0].agents.map((a) => [a.id, a.shown])], [0, [['main', 'idle'], ['a-1', 'waiting']]]);
+  assert.deepEqual([unread, sessions[0].agents.map((a) => [a.id, a.shown])], [0, [['main', 'idle'], ['a-1', 'asked']]]);
 });
 
 test('show: old sessions are left out and counted, and --all brings them back', (t) => {

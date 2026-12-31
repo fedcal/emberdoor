@@ -57,8 +57,8 @@ node ${CLAUDE_PLUGIN_ROOT}/scripts/check-image-set.mjs <folder>
 ```
 
 `--stamp` records which source each export came from: run it only right after exporting. Exit 0
-passed, 1 defects (fix the drawing, not the declaration), 2 not measured. 2 wins
-over 1: with 2, read the defects printed too.
+passed, 1 defects (fix the drawing, not the declaration), 2 not measured and no
+defect found. With both, the code is 1 and both lists are printed: read the two.
 
 **Then look at each picture** and write what you saw, apart from what was measured: overlap, cut
 words, a subject under a caption. If you cannot view it, say so. A person chooses the direction and

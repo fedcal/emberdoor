@@ -81,7 +81,7 @@ ricerca con `--catalogue`.
 
 | Che cosa si legge | Dove |
 |---|---|
-| Edizioni e stato delle norme ISO | [ISO Open Data](https://committee.iso.org/open-data.html), metadati dei documenti, licenza ODC-By 1.0 |
+| Edizioni e stato delle norme ISO | ISO Open Data, metadati dei documenti, con licenza [ODC Attribution License](https://opendatacommons.org/licenses/by/1-0/) |
 | Titoli e date degli atti UE | l'Ufficio delle pubblicazioni dell'Unione europea |
 | Tutto il resto | la pagina dell'editore, collegata in ogni voce |
 

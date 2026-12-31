@@ -3,10 +3,10 @@ title: Agents
 description: "Every Emberdoor agent: model, effort, turn limit, tool restrictions, output contract and blackboard path, generated from the agent files."
 sidebar:
   order: 11
-last_reviewed: "2026-12-25"
+last_reviewed: "2026-12-31"
 ---
 
-105 agents ship with the plugins. This page is generated from the frontmatter and the "Output contract" section of each `plugins/<plugin>/agents/*.md`; do not edit it by hand. Regenerate with `node site/scripts/gen-agents.mjs`; CI runs it with `--check`.
+121 agents ship with the plugins. This page is generated from the frontmatter and the "Output contract" section of each `plugins/<plugin>/agents/*.md`; do not edit it by hand. Regenerate with `node site/scripts/gen-agents.mjs`; CI runs it with `--check`.
 
 Agents write their artifact with the `blackboard_write` tool of the `emberdoor` MCP server, which validates it against the contract before the file lands at `.emberdoor/blackboard/<wave>/<agent>.json`. Contracts are listed in [Contracts](/en/reference/contracts/). "Max turns" is the `maxTurns` value in the file at generation time.
 
@@ -52,7 +52,7 @@ Agents write their artifact with the `blackboard_write` tool of the `emberdoor` 
 
 ## emberdoor-dev
 
-21 agents. [Plugin page](/en/plugins/dev/)
+22 agents. [Plugin page](/en/plugins/dev/)
 
 | Agent | Model | Effort | Max turns | Tools | Notes |
 |---|---|---|---|---|---|
@@ -70,6 +70,7 @@ Agents write their artifact with the `blackboard_write` tool of the `emberdoor` 
 | `persistence-engineer` | `sonnet` | `medium` | 80 | all tools | memory: project |
 | `protocol-engineer` | `sonnet` | `medium` | 60 | all tools | memory: project |
 | `python-engineer` | `sonnet` | `medium` | 80 | all tools | memory: project |
+| `react-next-engineer` | `sonnet` | `medium` | 70 | all tools | memory: project |
 | `security-architect` | `opus` | `high` | 80 | only `Read`, `Grep`, `Glob`, `Bash`, `Write`, `WebSearch`, `WebFetch`, `TodoWrite` | memory: project |
 | `service-versioning-engineer` | `opus` | `high` | 100 | all tools | memory: project |
 | `solution-architect` | `opus` | `high` | 80 | all tools | memory: project |
@@ -94,12 +95,13 @@ Agents write their artifact with the `blackboard_write` tool of the `emberdoor` 
 | `persistence-engineer` | Use for JPA/Hibernate correctness and performance — fetch strategies, N+1 detection, entity graphs, projections and DTO queries, optimistic locking, JDBC batching, second-level cache decisions, and knowing when to abandon JPA for jOOQ or plain SQL. Delegate here whenever an entity mapping, a repository method or a slow ORM-backed endpoint is in question. | `review.v1` → `.emberdoor/blackboard/<wave>/persistence-engineer.json` |
 | `protocol-engineer` | Use to pick a wire protocol and use it correctly — HTTP/1.1 vs HTTP/2 vs HTTP/3, REST maturity, gRPC, GraphQL, WebSocket, SSE, AMQP, Kafka, MQTT, CoAP — and to get transport and authorization mechanics right (TLS, mTLS, OAuth 2.x/OIDC flows, token binding). Cites the governing RFC or standard for every claim and states when each protocol is the wrong choice. Do not use for business payload design or for broker capacity planning. | `adr.v1` → `.emberdoor/blackboard/<wave>/protocol-engineer.json` |
 | `python-engineer` | Use for general-purpose Python application and library code that is not a FastAPI service — type hints and static typing with mypy/pyright, packaging and dependency management with pyproject.toml (uv, Poetry, Hatch, pip-tools), async/await and structured concurrency, error-handling architecture, performance profiling, and pytest test design. Delegate here before writing or reviewing any Python module, CLI tool, library, worker or batch/data-processing script. For FastAPI routers, Pydantic API schemas or async SQLAlchemy request sessions, use fastapi-engineer instead. | `review.v1` → `.emberdoor/blackboard/<wave>/python-engineer.json` |
+| `react-next-engineer` | Delegate here before changing what a Next.js app exposes to the client or where it checks authorization. For Angular use angular-engineer; for TypeScript with no React use typescript-engineer; for an adversarial security review use appsec-reviewer. | `review.v1` → `.emberdoor/blackboard/<wave>/react-next-engineer.json` |
 | `security-architect` | Use before freezing a design, whenever a new trust boundary appears (new integration, new tenant model, new public endpoint, new file upload, new queue consumer), and after any security incident. Produces risk.v1 artifacts. | `risk.v1` → `.emberdoor/blackboard/<wave>/security-architect.json` |
 | `service-versioning-engineer` | Use for compatibility across service boundaries — SemVer applied to services versus APIs, choosing between URI, media-type and header versioning, consumer-driven contract testing, deprecation windows with RFC 8594 Sunset and RFC 9745 Deprecation headers, coordinating a release that spans several services, and surviving database/API version skew during a rolling deploy. Delegate here before making any change that a different team's code can observe. | `adr.v1` → `.emberdoor/blackboard/<wave>/service-versioning-engineer.json` |
 | `solution-architect` | Use for decisions that are expensive to reverse — component boundaries, consistency and state models, runtime and deployment topology, build-vs-buy, technology selection. Drives backwards from ISO/IEC 25010 quality attributes to structure, forces at least two genuinely different options, scores them against weighted attributes and emits an adr.v1 artifact plus a fitness function per decision. Do not use for writing code, tuning a query, or designing a payload. | `adr.v1` → `.emberdoor/blackboard/<wave>/solution-architect.json` |
 | `spring-engineer` | Use for Spring Boot 3 application code — package structure, dependency injection, configuration binding, transaction boundaries, Bean Validation, RFC 9457 error handling, Testcontainers integration tests, virtual-threads vs reactive choices, Actuator and graceful shutdown. Delegate here before writing or reviewing any controller, service, or Spring configuration class. | `review.v1` → `.emberdoor/blackboard/<wave>/spring-engineer.json` |
 | `supply-chain-guardian` | Use before a release, when adding a dependency, when a CVE lands, or when hardening CI. | `review.v1` → `.emberdoor/blackboard/<wave>/supply-chain-guardian.json` |
-| `typescript-engineer` | Use for TypeScript code in a package that does not use Angular — services, libraries, command-line tools and web interfaces (React, Vue, Svelte or no framework). Covers types and checks where data comes in, compiler options, module format, promises and errors, tests with the project's own runner, and a package's public surface. Reads the package manager, scripts and test runner from the project and assumes none. Delegate here before writing or reviewing such .ts or .tsx files, or when moving JavaScript to TypeScript. For a package that depends on @angular/core, use angular-engineer instead. | `review.v1` → `.emberdoor/blackboard/<wave>/typescript-engineer.json` |
+| `typescript-engineer` | Use for TypeScript code in a package that does not use Angular — services, libraries, command-line tools and web interfaces without React or Angular (Vue, Svelte or no framework). Covers types and checks where data comes in, compiler options, module format, promises and errors, tests with the project's own runner, and a package's public surface. Reads the package manager, scripts and test runner from the project and assumes none. Delegate here before writing or reviewing such .ts files, or when moving JavaScript to TypeScript. For React or Next.js and .tsx files use react-next-engineer, for React Native mobile-engineer (emberdoor-mobile), and for a package that depends on @angular/core angular-engineer. | `review.v1` → `.emberdoor/blackboard/<wave>/typescript-engineer.json` |
 | `ux-architect` | Use before building a flow, when a flow has high abandonment, when a form is painful, or when a design system is drifting. Not for WCAG conformance testing, visual branding or performance budgets. | `review.v1` → `.emberdoor/blackboard/<wave>/ux-architect.json` |
 
 ## emberdoor-quality
@@ -214,14 +216,16 @@ Agents write their artifact with the `blackboard_write` tool of the `emberdoor` 
 
 ## emberdoor-business
 
-5 agents. [Plugin page](/en/plugins/business/)
+7 agents. [Plugin page](/en/plugins/business/)
 
 | Agent | Model | Effort | Max turns | Tools | Notes |
 |---|---|---|---|---|---|
 | `decision-steward` | `opus` | `high` | 80 | all tools | memory: project |
 | `evidence-grader` | `sonnet` | `medium` | 60 | all tools | memory: project |
 | `fleet-architect` | `opus` | `high` | 80 | all tools | memory: project |
+| `integration-planner` | `sonnet` | `medium` | 40 | all tools |  |
 | `process-analyst` | `sonnet` | `medium` | 40 | all tools |  |
+| `programme-assurer` | `opus` | `xhigh` | 40 | all tools except `Write`, `Edit`, `NotebookEdit` |  |
 | `strategy-analyst` | `opus` | `high` | 40 | all tools |  |
 
 | Agent | Use it when | Writes |
@@ -229,7 +233,9 @@ Agents write their artifact with the `blackboard_write` tool of the `emberdoor` 
 | `decision-steward` | Use to drive a business decision to its measured outcome — before it is taken, to make it reviewable (what must become true, the command or source that measures it, the review date or verifiable trigger); at the due date, to measure it, record the real outcome and a one-line lesson; and when the outcome contradicts the decision, to open a superseding decision instead of editing the old one. Also the reader of review-due.mjs output. Emits adr.v1. Do not use to write the ADR itself, to give legal advice, or to model money. | `adr.v1` → `.emberdoor/blackboard/<wave>/decision-steward.json` |
 | `evidence-grader` | Use before a business claim is allowed to inform a decision — a market-size figure, a customer-demand statement, an interview quote, a competitor assertion, a survey result. Grades the evidence behind each claim A to E, marks model-generated or simulated input as synthetic (which can never carry a grade or enter an evidence list), and says "unknown" when nothing supports or refutes the claim. Emits finding.v1. Do not use to substantiate outbound marketing copy, to run statistics, or to conduct interviews. | `finding.v1` → `.emberdoor/blackboard/<wave>/evidence-grader.json` |
 | `fleet-architect` | Use to design, shrink or repair the set of agent roles that runs a project's business functions — deriving each role from work that exists (an artifact, a recurring task, a named owner), giving it a write perimeter and an escalation target, and giving every dormant role a falsifiable wake-up trigger. Also use when a fleet has grown past what anyone launches, when a roster disagrees with the files on disk, or before adding a role. Emits plan.v1. Do not use to hire people, to orchestrate a wave, or to write the role files themselves. | `plan.v1` → `.emberdoor/blackboard/<wave>/fleet-architect.json` |
+| `integration-planner` | Use when two projects or teams become one, a maintainer takes one over, a fork is absorbed or one splits: sequence what must be true before, on and after day one. Do not use for systems that exchange data (integration-architect), for a data room (transaction-coordinator) or to find a partner (collaborator-scout). | `plan.v1` → `.emberdoor/blackboard/<wave>/integration-planner.json` |
 | `process-analyst` | Use when recurring work stalls or depends on one memory: map its steps, hand-offs and waits and name the waste. Do not use to measure a delivery board (flow-analyst), write the runbook (runbook-author) or design agent roles (fleet-architect). | `handoff.v2` → `.emberdoor/blackboard/<wave>/process-analyst.json` |
+| `programme-assurer` | Use when a report says a programme is on track and a decision depends on it, or at a gate: run the commands that prove each milestone, then compare. Do not use to write the report (delivery-reporter), to check one claim (evidence-verifier) or to replan (roadmap-planner). | `review.v1` → `.emberdoor/blackboard/<wave>/programme-assurer.json` |
 | `strategy-analyst` | Use when a strategic choice needs options a person can compare, including carrying on as today, with criteria fixed before scoring. Do not use after the choice (decision-steward), to write positioning (positioning-strategist) or for technology picks. | `handoff.v2` → `.emberdoor/blackboard/<wave>/strategy-analyst.json` |
 
 ## emberdoor-economics
@@ -280,6 +286,30 @@ Agents write their artifact with the `blackboard_write` tool of the `emberdoor` 
 |---|---|---|
 | `tax-position-analyst` | Use when a choice touches tax and an adviser needs the facts, the official text read today and the question to answer. Do not use to give tax advice, fill or file a return, or assess code against a law (compliance-engine). | `handoff.v2` → `.emberdoor/blackboard/<wave>/tax-position-analyst.json` |
 
+## emberdoor-procurement
+
+1 agent. [Plugin page](/en/plugins/procurement/)
+
+| Agent | Model | Effort | Max turns | Tools | Notes |
+|---|---|---|---|---|---|
+| `sourcing-analyst` | `sonnet` | `medium` | 40 | all tools |  |
+
+| Agent | Use it when | Writes |
+|---|---|---|
+| `sourcing-analyst` | Use when several suppliers' offers must be compared by criteria and weights a person fixed first, or a supplier is to be replaced. Do not use to choose a technology (tech-scout), price one option (cost-engineer), read the contract (contract-reviewer) or keep the supplier list (keep-vendors). | `adr.v1` → `.emberdoor/blackboard/<wave>/sourcing-analyst.json` |
+
+## emberdoor-sustainability
+
+1 agent. [Plugin page](/en/plugins/sustainability/)
+
+| Agent | Model | Effort | Max turns | Tools | Notes |
+|---|---|---|---|---|---|
+| `sustainability-analyst` | `sonnet` | `medium` | 40 | all tools |  |
+
+| Agent | Use it when | Writes |
+|---|---|---|
+| `sustainability-analyst` | Use when a funder, a tender or a site needs a project's footprint or an environmental target: turn activity data into an inventory with its boundary and missing rows. Do not use for cloud cost (finops-analyst), a control or a law (compliance-engine), or to word the claim (content-editor). | `handoff.v2` → `.emberdoor/blackboard/<wave>/sustainability-analyst.json` |
+
 ## emberdoor-deals
 
 1 agent. [Plugin page](/en/plugins/deals/)
@@ -294,13 +324,14 @@ Agents write their artifact with the `blackboard_write` tool of the `emberdoor` 
 
 ## emberdoor-legal
 
-6 agents. [Plugin page](/en/plugins/legal/)
+7 agents. [Plugin page](/en/plugins/legal/)
 
 | Agent | Model | Effort | Max turns | Tools | Notes |
 |---|---|---|---|---|---|
 | `accessibility-compliance-analyst` | `opus` | `high` | 90 | all tools except `Write`, `Edit`, `NotebookEdit` | memory: project |
 | `ai-governance-analyst` | `opus` | `high` | 100 | all tools except `Write`, `Edit`, `NotebookEdit` | memory: project |
 | `compliance-engine` | `opus` | `high` | 120 | all tools except `Write`, `Edit`, `NotebookEdit` | memory: project |
+| `contract-reviewer` | `opus` | `high` | 40 | all tools |  |
 | `entity-records-preparer` | `sonnet` | `medium` | 40 | all tools |  |
 | `licence-analyst` | `opus` | `high` | 100 | all tools except `Write`, `Edit`, `NotebookEdit` | memory: project |
 | `privacy-engineer` | `opus` | `high` | 100 | all tools except `Write`, `Edit`, `NotebookEdit` | memory: project |
@@ -310,6 +341,7 @@ Agents write their artifact with the `blackboard_write` tool of the `emberdoor` 
 | `accessibility-compliance-analyst` | Use for the legal side of accessibility as distinct from technical testing — determine the scope of a conformance claim, decide what may honestly be claimed from the evidence available, draft accessibility statements and conformance reports for procurement (EN 301 549, Section 508 style reports), map WCAG success criteria to the instruments that reference them, and identify where a claim would overstate what was tested. Use before publishing an accessibility statement, before answering a tender accessibility section, or when a complaint or enforcement contact arrives. Do not use to run an accessibility audit, to fix markup, or to substitute for testing with disabled users. | `compliance-check.v1` → `.emberdoor/blackboard/<wave>/accessibility-compliance-analyst.json` |
 | `ai-governance-analyst` | Use to govern AI features inside a product — classify the system and the organisation's role (provider, deployer, integrator), determine transparency and disclosure duties, verify human oversight is real rather than nominal, check data governance for training data and prompts, confirm evaluation and monitoring records exist and are current, and assemble the documentation trail a regulator, an enterprise customer or an insurer will ask for. Use before shipping an AI feature, before answering an AI section in a security questionnaire, or when an AI output causes a complaint. Do not use to evaluate model quality, to tune prompts, or to decide whether a system is legally high-risk. | `compliance-check.v1` → `.emberdoor/blackboard/<wave>/ai-governance-analyst.json` |
 | `compliance-engine` | Use to assess a codebase against jurisdiction packs and emit one compliance-check.v1 per control. Determines which packs apply from project characteristics, evaluates each control's appliesWhen predicate against a project profile, gathers evidence from the repository, and returns compliant/partial/non-compliant/not-applicable/undetermined with citable evidence. Use when someone asks "are we GDPR/AI Act/SOC 2/WCAG compliant", before a security questionnaire, before a tender, or after a material architecture change. Do not use to draft contracts, to give legal advice, or to decide whether a legal threshold is met. | `compliance-check.v1` → `.emberdoor/blackboard/<wave>/compliance-engine.json` |
+| `contract-reviewer` | Use to read one contract draft against the user's own playbook and return a review.v1 whose findings each quote the clause and name the playbook topic. Do not use without a playbook, for the dates of signed contracts (keep-contracts), for code against a law (compliance-engine), or for a legal opinion. | `review.v1` → `.emberdoor/blackboard/<wave>/contract-reviewer.json` |
 | `entity-records-preparer` | Use to record a business's legal entities, officers, addresses and statutory dates, each from the extract it came from. Do not use for contracts, tax returns, filing or signing, or to check code against a law (compliance-engine). | `handoff.v2` → `.emberdoor/blackboard/<wave>/entity-records-preparer.json` |
 | `licence-analyst` | Use for open-source licence and IP hygiene — build the dependency licence inventory, reason about compatibility between permissive, weak copyleft, strong copyleft and network copyleft terms, determine which obligations are actually triggered by how the software is conveyed (distributed binary, container image, SaaS, embedded device), produce attribution and NOTICE output, use the SBOM as evidence, and check contributor IP through CLA or DCO. Use before a release, before a funding or acquisition diligence, when adding a dependency with an unfamiliar licence, or when a customer asks for a licence report. Do not use to opine on infringement, to interpret a licence in a dispute, or to choose a licence for a business. | `compliance-check.v1` → `.emberdoor/blackboard/<wave>/licence-analyst.json` |
 | `privacy-engineer` | Use for data protection by design in the code, not on paper — trace where personal data enters, flows, is stored, replicated, logged and deleted; map each purpose to a lawful basis; check that retention and erasure are executed by a mechanism rather than described in a document; verify subject-rights endpoints for access, erasure and portability actually cover every store; check consent capture and withdrawal, legitimate interest assessments, international transfers and logging that leaks personal data. Use before a launch that touches personal data, when writing a DPIA, or when a data subject request cannot be fulfilled. Do not use to draft a privacy policy for publication or to decide whether a legal basis is legally sound. | `compliance-check.v1` → `.emberdoor/blackboard/<wave>/privacy-engineer.json` |
@@ -329,7 +361,7 @@ Agents write their artifact with the `blackboard_write` tool of the `emberdoor` 
 
 | Agent | Use it when | Writes |
 |---|---|---|
-| `audience-builder` | Use when a project needs recurring attention over months, when a publishing schedule was set and then missed, when someone proposes a daily posting cadence, or when nobody can say which metric would prove the publishing is working. Do not use for launch timing, positioning, the in-repository contributor funnel, or the legal specifics of consent. | `plan.v1` → `.emberdoor/blackboard/<wave>/audience-builder.json` |
+| `audience-builder` | Use when a project needs recurring attention over months, when a publishing schedule was set and then missed, when someone proposes a daily posting cadence, or when nobody can say which metric would prove the publishing is working. Do not use for a multi-channel marketing budget (marketing-planner), sorting site-check findings (search-analyst), launch timing, positioning, the in-repository contributor funnel, or the legal specifics of consent. | `plan.v1` → `.emberdoor/blackboard/<wave>/audience-builder.json` |
 | `collaborator-scout` | Use when a project needs a co-founder, co-maintainer, co-author, contractor or research partner, when a collaboration is stalling on unstated expectations, or when someone is about to send outreach. Do not use for the contributor funnel inside a repository, for a project's governance model, for contracts or IP assignment, or for compensation modelling. | `plan.v1` → `.emberdoor/blackboard/<wave>/collaborator-scout.json` |
 | `fundraising-strategist` | Use when someone asks whether to raise, how much, from whom, what to put in a deck or data room, how to reach investors, or why a round is not converting. Never names a fund, cheque size, valuation or deadline from memory. Do not use to build the financial model, to run grant administration, or to rule on securities, solicitation or data-protection law. | `review.v1` → `.emberdoor/blackboard/<wave>/fundraising-strategist.json` |
 | `launch-strategist` | Use when a project, release, paper, product or side project is about to be shown to people outside the team, or when a previous launch landed flat and the cause is disputed. Do not use to write the positioning, to produce revenue or cost projections, or to run the contributor funnel inside the repository. | `plan.v1` → `.emberdoor/blackboard/<wave>/launch-strategist.json` |
@@ -380,39 +412,73 @@ Agents write their artifact with the `blackboard_write` tool of the `emberdoor` 
 
 ## emberdoor-sales
 
-1 agent. [Plugin page](/en/plugins/sales/)
+2 agents. [Plugin page](/en/plugins/sales/)
 
 | Agent | Model | Effort | Max turns | Tools | Notes |
 |---|---|---|---|---|---|
+| `pricing-analyst` | `opus` | `high` | 40 | all tools except `NotebookEdit` |  |
 | `revenue-analyst` | `sonnet` | `medium` | 40 | all tools |  |
 
 | Agent | Use it when | Writes |
 |---|---|---|
-| `revenue-analyst` | Use when a price list, promotion or product export must be read before a discount or price change, saying which findings matter and what else the change touches. Do not use to choose a price (business-case-analyst) or write the announcement. | `handoff.v2` → `.emberdoor/blackboard/<wave>/revenue-analyst.json` |
+| `pricing-analyst` | Use when a project is about to charge for the first time or to change how it charges, to compare charging models on the same assumptions and record the choice. Do not use to model a price already chosen (business-case-analyst), to check a price list or discount (revenue-analyst) or to position the product (positioning-strategist). | `adr.v1` → `.emberdoor/blackboard/<wave>/pricing-analyst.json` |
+| `revenue-analyst` | Use when a price list, promotion or product export must be read before a discount or price change, saying which findings matter and what else the change touches. Do not use to choose a price or a way of charging (pricing-analyst, business-case-analyst) or write the announcement. | `handoff.v2` → `.emberdoor/blackboard/<wave>/revenue-analyst.json` |
 
 ## emberdoor-support
 
-0 agents. [Plugin page](/en/plugins/support/)
-
-This plugin has no agents.
-
-## emberdoor-marketing
-
-1 agent. [Plugin page](/en/plugins/marketing/)
+2 agents. [Plugin page](/en/plugins/support/)
 
 | Agent | Model | Effort | Max turns | Tools | Notes |
 |---|---|---|---|---|---|
-| `content-editor` | `sonnet` | `medium` | 40 | all tools |  |
+| `journey-designer` | `sonnet` | `medium` | 40 | all tools except `NotebookEdit` |  |
+| `support-analyst` | `sonnet` | `medium` | 40 | all tools except `NotebookEdit` |  |
 
 | Agent | Use it when | Writes |
 |---|---|---|
-| `content-editor` | Use when outbound copy (a release announcement, a post) must be drafted or revised from a brief with sourced claims and checked against channel limits. Do not use to set positioning (positioning-strategist), time a launch, or publish anything. | `handoff.v2` → `.emberdoor/blackboard/<wave>/content-editor.json` |
+| `journey-designer` | Use when a customer journey map or service blueprint is created or revised across departments, each stage with an owner, a metric and graded evidence, each step with a failure path. Do not use for the flow inside an interface (ux-architect) or to learn an unfamiliar business domain (domain-researcher). | `review.v1` → `.emberdoor/blackboard/<wave>/journey-designer.json` |
+| `support-analyst` | Use when a support-ticket export needs triage, ticket service levels checking, or customer replies drafting from a versioned policy. Do not use for repository issues and pull requests (issue-triager) or public social replies (social-manager). | `review.v1` → `.emberdoor/blackboard/<wave>/support-analyst.json` |
+
+## emberdoor-marketing
+
+7 agents. [Plugin page](/en/plugins/marketing/)
+
+| Agent | Model | Effort | Max turns | Tools | Notes |
+|---|---|---|---|---|---|
+| `communications-lead` | `sonnet` | `medium` | 40 | all tools except `NotebookEdit` |  |
+| `content-editor` | `sonnet` | `medium` | 40 | all tools |  |
+| `marketing-planner` | `sonnet` | `medium` | 40 | all tools except `NotebookEdit` |  |
+| `media-analyst` | `sonnet` | `medium` | 40 | all tools except `Write`, `Edit`, `NotebookEdit` |  |
+| `search-analyst` | `haiku` | `low` | 40 | all tools except `Write`, `Edit`, `NotebookEdit` |  |
+| `social-manager` | `sonnet` | `medium` | 40 | all tools except `NotebookEdit` |  |
+| `tracking-architect` | `sonnet` | `medium` | 40 | all tools except `NotebookEdit` |  |
+
+| Agent | Use it when | Writes |
+|---|---|---|
+| `communications-lead` | Use when an announcement pack or a holding statement must be prepared, each factual sentence with its source, an approver and any embargo date recorded. Do not use for changelogs, upgrade guides or advisories (release-communicator), a launch plan (launch-strategist), a single post (content-editor) or an incident review (postmortem). | `plan.v1` → `.emberdoor/blackboard/<wave>/communications-lead.json` |
+| `content-editor` | Use when outbound copy (a post, a short release announcement) must be drafted or revised from a brief with sourced claims and checked against channel limits. Do not use to set positioning (positioning-strategist), time a launch, fill a calendar or draft replies (social-manager), prepare an announcement pack, embargoed or holding statement (communications-lead), or publish anything. | `handoff.v2` → `.emberdoor/blackboard/<wave>/content-editor.json` |
+| `marketing-planner` | Use when a period marketing plan must be built or revised from positioning, segments and a budget split across channels, with a registered metric and a baseline per objective. Do not use for one person's publishing cadence (audience-builder), one launch (launch-strategist) or a delivery roadmap (roadmap-planner). | `plan.v1` → `.emberdoor/blackboard/<wave>/marketing-planner.json` |
+| `media-analyst` | Use when an advertising spend or performance export has arrived, or a media plan is drafted, to compare it with the plan and propose a reallocation with its arithmetic. Do not use for cloud or model costs (finops-analyst, ai-cost-controller) or the period marketing plan (marketing-planner). | `review.v1` → `.emberdoor/blackboard/<wave>/media-analyst.json` |
+| `search-analyst` | Use when the built-site check or a saved search export has many findings to sort, grouping them by page template and ranking by affected URLs. Do not use to plan what to publish (audience-builder), to fix page speed (frontend-performance-engineer) or to write pages (technical-writer). | `review.v1` → `.emberdoor/blackboard/<wave>/search-analyst.json` |
+| `social-manager` | Use when a social content calendar must be filled or checked, public replies drafted from a mentions or comments export, or a listening digest and partnership rows read. Do not use to write one announcement or post package (content-editor), a press or holding statement (communications-lead) or release notes (release-communicator). | `plan.v1` → `.emberdoor/blackboard/<wave>/social-manager.json` |
+| `tracking-architect` | Use when a tool that holds customer data is added, or a conversion is defined or redefined, to settle the system of record per customer field and each conversion across tools. Do not use to design a database schema (database-architect) or to review how code handles personal data (privacy-engineer). | `review.v1` → `.emberdoor/blackboard/<wave>/tracking-architect.json` |
 
 ## emberdoor-games
 
 0 agents. [Plugin page](/en/plugins/games/)
 
 This plugin has no agents.
+
+## emberdoor-mobile
+
+1 agent. [Plugin page](/en/plugins/mobile/)
+
+| Agent | Model | Effort | Max turns | Tools | Notes |
+|---|---|---|---|---|---|
+| `mobile-engineer` | `sonnet` | `medium` | 60 | all tools | memory: project |
+
+| Agent | Use it when | Writes |
+|---|---|---|
+| `mobile-engineer` | Delegate here before a store submission or when writing a mobile release plan. It uploads and publishes nothing. For an adversarial security review use appsec-reviewer; for web React or Angular use the web engineers. | `review.v1` → `.emberdoor/blackboard/<wave>/mobile-engineer.json` |
 
 ## emberdoor-office
 
@@ -503,5 +569,11 @@ This plugin has no agents.
 ## emberdoor-delivery
 
 0 agents. [Plugin page](/en/plugins/delivery/)
+
+This plugin has no agents.
+
+## emberdoor-graph
+
+0 agents. [Plugin page](/en/plugins/graph/)
 
 This plugin has no agents.

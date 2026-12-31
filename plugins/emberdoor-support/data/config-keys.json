@@ -2,6 +2,19 @@
   "_comment": "The .emberdoor/config.json keys this plugin reads. No value has a default: without it the check answers 2.",
   "namespace": "support",
   "keys": {
-    "experience": { "type": "object", "readBy": ["scripts/experience-metrics.mjs"], "description": "{ \"minResponses\": 30 }: below this number of answers a figure is not printed." }
+    "experience": {
+      "type": "object",
+      "readBy": [
+        "scripts/experience-metrics.mjs"
+      ],
+      "description": "{ \"minResponses\": 30 }: below this number of answers a figure is not printed."
+    },
+    "assistant": {
+      "type": "object",
+      "readBy": [
+        "scripts/check-assistant.mjs"
+      ],
+      "description": "{ \"policyBoundClasses\": [...], \"maxTurnsBeforeHuman\": 6 }: what an assistant may answer only from a policy, and when a person takes over."
+    }
   }
 }

@@ -36,6 +36,7 @@ Ogni pagina di plugin elenca i suoi agenti (modello, effort, limite di turni, re
 | [`emberdoor-data`](/it/plugins/data/) | analisi esplorativa, addestramento e valutazione di modelli, MLOps |
 | [`emberdoor-workflow`](/it/plugins/workflow/) | design, pianificazione, test-first, debug, revisione, chiusura del branch (in incubazione) |
 | [`emberdoor-ops`](/it/plugins/ops/) | GitHub Actions, container, Kubernetes, Terraform, cloud e PaaS, rilasci |
+| [`emberdoor-mobile`](/it/plugins/mobile/) | controlli per Android, iOS, React Native, Flutter, schede degli store e piani di rilascio (in incubazione) |
 | [`emberdoor-pmo`](/it/plugins/pmo/) | roadmap, backlog, requisiti, rischi, operazioni GitHub, reportistica |
 | [`emberdoor-business`](/it/plugins/business/) | governance della flotta di agenti: progetto dei ruoli, registro delle azioni, riesame delle decisioni, gradazione delle evidenze |
 | [`emberdoor-economics`](/it/plugins/economics/) | cost engineering, FinOps, spesa AI, business case, finanziamenti |

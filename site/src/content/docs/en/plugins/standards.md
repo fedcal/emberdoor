@@ -79,7 +79,7 @@ search with `--catalogue`.
 
 | What is read | Where |
 |---|---|
-| Editions and status of ISO standards | [ISO Open Data](https://committee.iso.org/open-data.html), deliverables metadata, licence ODC-By 1.0 |
+| Editions and status of ISO standards | ISO Open Data, deliverables metadata, under the [ODC Attribution License](https://opendatacommons.org/licenses/by/1-0/) |
 | Titles and dates of EU acts | the Publications Office of the European Union |
 | Everything else | the publisher's own page, linked in each entry |
 

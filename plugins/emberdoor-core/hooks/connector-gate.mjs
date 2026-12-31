@@ -128,7 +128,8 @@ function gate(input, root, cfg, chain) {
     ? `the connector table could not be read (${table.error}), so every connector call is treated as outward`
     : v.basis === 'default' ? 'no rule in data/outward-tools.json names it, and an unknown connector tool is outward'
       : v.basis === 'config' ? `connectors.toolClasses in ${stateName(root)}/config.json says so`
-        : `its operation "${v.operation}" carries a ${v.class === 'irreversible' ? 'no-undo' : 'write or send'} verb`;
+        : v.basis === 'action' ? `data/outward-tools.json lists its operation "${v.operation}"`
+          : `its operation "${v.operation}" carries a ${v.class === 'irreversible' ? 'no-undo' : 'write or send'} verb`;
   const head = `Emberdoor connector gate (Tier 2): ${name} is classified ${v.class} — ${why}. `
     + 'A third party can observe this call. Confirm it only if you meant it; when it runs, emberdoor-business writes one action-ledger row (tool name and outcome, never its arguments).';
 

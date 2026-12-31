@@ -63,6 +63,7 @@ scrive chi lo ha chiesto, perché e fino a quando. Senza, prosegue, e dice in un
 | `accessibility-compliance-analyst` | `opus` | `high` | 90 | tutti gli strumenti tranne `Write`, `Edit`, `NotebookEdit` | memory: project |
 | `ai-governance-analyst` | `opus` | `high` | 100 | tutti gli strumenti tranne `Write`, `Edit`, `NotebookEdit` | memory: project |
 | `compliance-engine` | `opus` | `high` | 120 | tutti gli strumenti tranne `Write`, `Edit`, `NotebookEdit` | memory: project |
+| `contract-reviewer` | `opus` | `high` | 40 | tutti gli strumenti |  |
 | `entity-records-preparer` | `sonnet` | `medium` | 40 | tutti gli strumenti |  |
 | `licence-analyst` | `opus` | `high` | 100 | tutti gli strumenti tranne `Write`, `Edit`, `NotebookEdit` | memory: project |
 | `privacy-engineer` | `opus` | `high` | 100 | tutti gli strumenti tranne `Write`, `Edit`, `NotebookEdit` | memory: project |
@@ -72,6 +73,7 @@ scrive chi lo ha chiesto, perché e fino a quando. Senza, prosegue, e dice in un
 | `accessibility-compliance-analyst` | Use for the legal side of accessibility as distinct from technical testing — determine the scope of a conformance claim, decide what may honestly be claimed from the evidence available, draft accessibility statements and conformance reports for procurement (EN 301 549, Section 508 style reports), map WCAG success criteria to the instruments that reference them, and identify where a claim would overstate what was tested. Use before publishing an accessibility statement, before answering a tender accessibility section, or when a complaint or enforcement contact arrives. Do not use to run an accessibility audit, to fix markup, or to substitute for testing with disabled users. | `compliance-check.v1` → `.emberdoor/blackboard/<wave>/accessibility-compliance-analyst.json` |
 | `ai-governance-analyst` | Use to govern AI features inside a product — classify the system and the organisation's role (provider, deployer, integrator), determine transparency and disclosure duties, verify human oversight is real rather than nominal, check data governance for training data and prompts, confirm evaluation and monitoring records exist and are current, and assemble the documentation trail a regulator, an enterprise customer or an insurer will ask for. Use before shipping an AI feature, before answering an AI section in a security questionnaire, or when an AI output causes a complaint. Do not use to evaluate model quality, to tune prompts, or to decide whether a system is legally high-risk. | `compliance-check.v1` → `.emberdoor/blackboard/<wave>/ai-governance-analyst.json` |
 | `compliance-engine` | Use to assess a codebase against jurisdiction packs and emit one compliance-check.v1 per control. Determines which packs apply from project characteristics, evaluates each control's appliesWhen predicate against a project profile, gathers evidence from the repository, and returns compliant/partial/non-compliant/not-applicable/undetermined with citable evidence. Use when someone asks "are we GDPR/AI Act/SOC 2/WCAG compliant", before a security questionnaire, before a tender, or after a material architecture change. Do not use to draft contracts, to give legal advice, or to decide whether a legal threshold is met. | `compliance-check.v1` → `.emberdoor/blackboard/<wave>/compliance-engine.json` |
+| `contract-reviewer` | Use to read one contract draft against the user's own playbook and return a review.v1 whose findings each quote the clause and name the playbook topic. Do not use without a playbook, for the dates of signed contracts (keep-contracts), for code against a law (compliance-engine), or for a legal opinion. | `review.v1` → `.emberdoor/blackboard/<wave>/contract-reviewer.json` |
 | `entity-records-preparer` | Use to record a business's legal entities, officers, addresses and statutory dates, each from the extract it came from. Do not use for contracts, tax returns, filing or signing, or to check code against a law (compliance-engine). | `handoff.v2` → `.emberdoor/blackboard/<wave>/entity-records-preparer.json` |
 | `licence-analyst` | Use for open-source licence and IP hygiene — build the dependency licence inventory, reason about compatibility between permissive, weak copyleft, strong copyleft and network copyleft terms, determine which obligations are actually triggered by how the software is conveyed (distributed binary, container image, SaaS, embedded device), produce attribution and NOTICE output, use the SBOM as evidence, and check contributor IP through CLA or DCO. Use before a release, before a funding or acquisition diligence, when adding a dependency with an unfamiliar licence, or when a customer asks for a licence report. Do not use to opine on infringement, to interpret a licence in a dispute, or to choose a licence for a business. | `compliance-check.v1` → `.emberdoor/blackboard/<wave>/licence-analyst.json` |
 | `privacy-engineer` | Use for data protection by design in the code, not on paper — trace where personal data enters, flows, is stored, replicated, logged and deleted; map each purpose to a lawful basis; check that retention and erasure are executed by a mechanism rather than described in a document; verify subject-rights endpoints for access, erasure and portability actually cover every store; check consent capture and withdrawal, legitimate interest assessments, international transfers and logging that leaks personal data. Use before a launch that touches personal data, when writing a DPIA, or when a data subject request cannot be fulfilled. Do not use to draft a privacy policy for publication or to decide whether a legal basis is legally sound. | `compliance-check.v1` → `.emberdoor/blackboard/<wave>/privacy-engineer.json` |
@@ -85,24 +87,30 @@ scrive chi lo ha chiesto, perché e fino a quando. Senza, prosegue, e dice in un
 | `accessibility-statement` | `/emberdoor-legal:accessibility-statement [--instrument en301549\|section508\|wcag] [--scope path-or-url-pattern] [--audit-existing]` | `/emberdoor-legal:accessibility-statement --instrument en301549 --scope https://example.com/app/*` |
 | `compliance-scan` | `/emberdoor-legal:compliance-scan [--packs eu,it,global-baseline] [--profile path] [--theme privacy\|ai\|accessibility\|licensing] [--dry-run]` | `/emberdoor-legal:compliance-scan --packs eu,it,global-baseline --theme privacy` |
 | `entity-register` | `/emberdoor-legal:entity-register [entity name]` | `/emberdoor-legal:entity-register "Example S.r.l."` |
+| `keep-contracts` | `/emberdoor-legal:keep-contracts [contract file] [--check]` | `/emberdoor-legal:keep-contracts contracts/hosting.md` |
 | `licence-audit` | `/emberdoor-legal:licence-audit [--conveyance saas\|binary\|container\|onprem\|library] [--notice-only] [--fail-on copyleft\|unknown]` | `/emberdoor-legal:licence-audit --conveyance saas --fail-on copyleft` |
 | `privacy-review` | `/emberdoor-legal:privacy-review [path] [--flow entry\|storage\|logs\|deletion\|rights\|transfers] [--store-inventory-only]` | `/emberdoor-legal:privacy-review src --flow deletion` |
+| `review-contract` | `/emberdoor-legal:review-contract <contract file> [--buying\|--selling]` | `/emberdoor-legal:review-contract drafts/supplier-agreement.md --buying` |
 
 | Skill | Quando usarlo | Input → output |
 |---|---|---|
 | `accessibility-statement` | Use before publishing or refreshing a statement, before a tender accessibility section, or after an accessibility complaint. Not legal advice. | audit evidence -> conformance claim + accessibility statement draft |
 | `compliance-scan` | Use when asked whether a project is compliant with GDPR, the EU AI Act, SOC 2, WCAG or any packaged framework, before a tender or a security questionnaire, or after a material architecture change. Not legal advice. | project + packs/*.json -> compliance-check.v1[] + gap report |
 | `entity-register` | Use when someone asks "what does my company have to file", "when are the accounts due", after a company is formed, moved or closed, or when a new country is added. It files and signs nothing. Not for contracts, for tax returns or for checking code against a law (compliance-scan). Not legal advice. | register extracts + official pages read today -> legal-entities.json and rows of obligations.json, checked |
+| `keep-contracts` | Use when a contract is signed, when someone asks "what renews soon", "can we still cancel this" or "which law applies", and once a month as a sweep. It gives no notice, signs nothing and does not say what a clause means. Not for reading a draft against your positions (review-contract), for suppliers' data and prices (emberdoor-procurement keep-vendors), or for company filings (entity-register). Not legal advice. | signed contracts -> contracts.json and rows of obligations.json, checked |
 | `licence-audit` | Use before a release, before funding or acquisition diligence, when adding a dependency with an unfamiliar licence, or when a customer asks for a licence report. Not legal advice. | lockfiles + artefact -> SBOM + licence inventory + conflicts + NOTICE draft |
 | `privacy-review` | Use before launching a feature that touches personal data, when writing or updating a DPIA, when a data subject request cannot be fulfilled, or when preparing a record of processing activities. Not legal advice. | codebase -> store inventory + data flow map + compliance-check.v1[] |
+| `review-contract` | Use before signing a supplier or customer agreement, or when a counterparty sends its own paper. Stops when there is no playbook. It never says a clause is valid, lawful or enforceable, and it drafts nothing to sign. Not for the dates of signed contracts (keep-contracts) or for checking code against a law (compliance-scan). Not legal advice. | contract text + contract-playbook register -> review.v1, checked |
 
 | Skill | Modello | Effort | Invocata da | Strumenti | Agente dichiarato | Fork |
 |---|---|---|---|---|---|---|
 | `accessibility-statement` | `opus` | `high` | tu o Claude | Strumenti vietati: `Write`, `Edit`, `NotebookEdit` | `emberdoor-legal:accessibility-compliance-analyst` | sì |
 | `compliance-scan` | `opus` | `high` | tu o Claude | Strumenti vietati: `Write`, `Edit`, `NotebookEdit` | `emberdoor-legal:compliance-engine` | sì |
 | `entity-register` | `sonnet` | `medium` | tu o Claude | Strumenti consentiti: `Read`, `Grep`, `Glob`, `Bash(emberdoor.mjs register show *)`, `Bash(emberdoor.mjs register check *)`, `Bash(emberdoor.mjs register example *)`; Strumenti vietati: `mcp__*` |  | no |
+| `keep-contracts` | `sonnet` | `medium` | tu o Claude | Strumenti consentiti: `Read`, `Grep`, `Glob`, `Bash(emberdoor.mjs register show *)`, `Bash(emberdoor.mjs register check *)`, `Bash(emberdoor.mjs register example *)`; Strumenti vietati: `mcp__*` |  | no |
 | `licence-audit` | `opus` | `high` | tu o Claude | Strumenti vietati: `Write`, `Edit`, `NotebookEdit` | `emberdoor-legal:licence-analyst` | sì |
 | `privacy-review` | `opus` | `high` | tu o Claude | Strumenti vietati: `Write`, `Edit`, `NotebookEdit` | `emberdoor-legal:privacy-engineer` | sì |
+| `review-contract` | `opus` | `high` | tu o Claude | Strumenti consentiti: `Read`, `Grep`, `Glob`, `Bash(emberdoor.mjs register show *)`, `Bash(emberdoor.mjs register check *)`, `Bash(emberdoor.mjs notice check *)`, `Bash(node ${CLAUDE_PLUGIN_ROOT}/scripts/contract-review-check.mjs *)`, `mcp:blackboard_write` |  | no |
 
 Claude Code legge `agent` insieme a `context: fork`. Dove la colonna Fork dice no, la skill nomina l'agente soltanto nel proprio testo.
 <!-- gen:skills:end -->
@@ -139,9 +147,33 @@ aspetta la conferma di chi ha la carica o di un consulente. Nulla viene deposita
 
 Per `register check`, quando valgono entrambi vince il 2 sull'1. Per `emberdoor.mjs packs check` è il contrario: un controllo fallito dà 1, anche se un altro non si è potuto misurare.
 
+## Contratti
+
+Skill `/emberdoor-legal:keep-contracts`, elenco `contracts`: una riga per ogni contratto, con la durata, che cosa succede
+alla scadenza, l'ultimo giorno per la disdetta, la legge applicabile, chi ne risponde e la decisione. Gli obblighi con una data vanno nello stesso calendario.
+
+```bash
+emberdoor.mjs register check contracts
+```
+
+Esce con **1** quando l'ultimo giorno per la disdetta è passato, o arriva entro `legal.noticeWindowDays` giorni, e nessuno ha
+deciso. Una decisione vale solo per il giorno di disdetta scritto in `decisionFor`: quella di un periodo precedente viene segnalata, mai usata. Quel numero di giorni lo scegli tu: senza, la risposta è **2**. Il giorno della disdetta lo ricava una persona dalla clausola; il controllo conta e basta.
+
+La skill `/emberdoor-legal:review-contract` confronta una bozza con le tue posizioni, tenute nell'elenco `contract-playbook`:
+che cosa chiedi, che cosa accetti e dove ti fermi. Senza queste posizioni non procede. Ogni rilievo cita la clausola e finisce
+con una domanda per il tuo avvocato. Uno script controlla che le parole citate siano davvero in quella riga del testo, e
+`emberdoor.mjs notice check` cerca le frasi che solo un avvocato può scrivere. Entrambi cercano testo: non dicono se un rilievo è giusto.
+
+## Che cosa non fa mai
+
+Non dice mai che una clausola, un contratto o un prodotto è valido, lecito o conforme, e non firma, non deposita e non dà mai disdette.
+
+Mandare un contratto a un servizio di firma, o un documento al registro delle imprese, attraverso un connettore richiede prima la
+tua conferma, come ogni chiamata verso l'esterno quando il progetto è stato preparato con `emberdoor init` e il gate dei connettori è attivo. Un caricamento che fai dal browser non viene visto.
+
 ## Pacchetti di giurisdizione
 
-Sono distribuiti cinque pack, 147 controlli in tutto. L'elenco, l'ambito di ciascun pack, il numero di controlli e ogni
+Sono distribuiti cinque pack, 157 controlli in tutto. L'elenco, l'ambito di ciascun pack, il numero di controlli e ogni
 controllo con tema, severità e predicato di applicabilità sono nel
 [riferimento generato dei pack di conformità](/it/reference/packs/). Per elencare ciò che il loader del kernel
 ha davvero letto, esegui `node "${CLAUDE_PLUGIN_ROOT}/bin/emberdoor.mjs" packs list`.
@@ -154,7 +186,7 @@ italiano della NIS2 vigilato dall'ACN.
 ### Obblighi UE: chi, da quando, tranne
 
 Un obbligo con una data di inizio futura non è applicabile prima di quella data, e fino ad allora nulla di ciò che manca è
-una lacuna: la scansione lo riporta come «si applica da» quel giorno, separato dalle lacune. `pack.v1` non ha un campo per la data di inizio, perciò ogni controllo la dice in `requirement`. Un software ha
+una lacuna: la scansione lo riporta come «si applica da» quel giorno, separato dalle lacune. Un pack non ha un campo per la data di inizio, perciò ogni controllo la dice in `requirement`. Un software ha
 letto questi articoli nei testi ufficiali il 2026-12-24, perciò i loro controlli non hanno più `unverifiedCitation`; la
 EN 301 549 lo mantiene, perché le sue clausole non sono state lette. Non è consulenza legale.
 
@@ -225,15 +257,33 @@ I testi brasiliani, giapponesi e cinesi sono stati letti nella loro lingua: le p
 | Australia, comunicazione all'estero | soggetti agli APP | in vigore | APP 8.2 e 8.3 |
 | Cina, PIPL, invio all'estero \* | chi tratta i dati | in vigore, alleggerito dal 22 marzo 2024 | contratto, gestione del personale, emergenza, meno di 100.000 persone senza dati sensibili; non per i dati importanti |
 
+I soli dati sanitari non portano un progetto sotto l'HIPAA. I suoi tre controlli si applicano quando il profilo
+dice che l'organizzazione è una covered entity o un business associate (`org.us-hipaa-regulated`); quello sulla
+Health Breach Notification Rule della FTC quando dice che lavora con cartelle sanitarie personali fuori
+dall'HIPAA (`org.us-health-records-vendor`). Finché un fatto manca, l'esito è `undetermined`, con la domanda da
+fare. Conta anche un fornitore che conserva soltanto i dati, senza guardarli, perfino per un solo cliente. Solo per
+questi quattro controlli, un sì prevale sugli altri fatti: se il profilo dice che non ci sono dati sanitari o che non c'è
+un mercato negli Stati Uniti, si applicano lo stesso, e `applicability.implied` lo mostra. Un sì non cambia nessun altro
+controllo, per esempio quelli su CCPA e NIS2.
+
+| Regola | Termini | Eccezioni |
+|---|---|---|
+| HIPAA, richiesta di accesso | 30 giorni fino al 18 luglio 2027, 15 giorni di calendario dal 19 luglio 2027 | una sola proroga di 30 giorni al massimo, con il motivo e la data per iscritto; dal 19 luglio 2027 prevale un termine più breve di un'altra legge federale o statale |
+| HIPAA, violazione | 60 giorni di calendario verso le persone colpite, e 60 giorni di calendario dal business associate alla covered entity | informazioni rese illeggibili, per esempio cifrate; un rinvio chiesto da un funzionario delle forze dell'ordine, al massimo 30 giorni se soltanto a voce |
+| FTC, violazione di cartelle sanitarie | 60 giorni di calendario verso le persone colpite | informazioni rese illeggibili, per esempio cifrate; l'accesso vale come acquisizione, salvo prove affidabili del contrario; un rinvio chiesto da un funzionario delle forze dell'ordine |
+
+Un software ha letto questi testi il 2026-12-31.
+
 ### Formato del pacchetto
 
 I pacchetti sono letti dal loader del kernel in `emberdoor-core` (`emberdoor.mjs packs`), quindi qualunque
-plugin abilitato può distribuirne. Due formati si caricano fianco a fianco (ADR-0003): `pack.v1`,
+plugin abilitato può distribuirne. Più formati si caricano fianco a fianco (ADR-0003): `pack.v1`,
 il formato di un file di pack senza marcatore `schema` (non esiste un file JSON Schema `pack.v1`; lo definiscono il loader e `packs/PACK-FORMAT.md`), e `pack.v2` (`packs/PACK-FORMAT.v2.md`), che aggiunge `kind` (`jurisdiction`, `tax`,
 `standard`), una catena `parent`, `subdivisions`, edizioni, forza normativa (`guidance` non produce mai
 `non-compliant`), responsabili, corrispondenze con fonte, `checks[]` eseguibili, ambito
 dell'evidenza, `data` per i validatori, `changes` datati e un puntatore `rateTableSource`. Nessun
-valore di aliquota viene mai distribuito. I cinque pacchetti distribuiti sono ancora `pack.v1`.
+valore di aliquota viene mai distribuito. I cinque pacchetti distribuiti usano `pack.v4`
+(`packs/PACK-FORMAT.v4.md`): `pack.v2` più, su un controllo, il giorno dell'ultima lettura di un testo ufficiale e il suo indirizzo. Un controllo che nessuno ha riletto non ha un giorno.
 
 `packs/PACK-FORMAT.md` è la descrizione normativa di `pack.v1`. In sintesi:
 

@@ -1,0 +1,23 @@
+{
+  "format": "register.1",
+  "id": "statement-lines",
+  "title": "Lines of the draft statements",
+  "purpose": "Which line of the draft shows which accounts, and with which amount?",
+  "boundary": "This is a draft for an accountant. A clean check says each account is on one line and the sums agree. It does not say that the layout follows an accounting framework, or that the statements are right.",
+  "requirements": ["REQ-CONS-FIN-017"],
+  "regulated": ["review-or-compilation-report"],
+  "fields": {
+    "period": { "type": "ref", "about": "The period the draft is for.", "required": true, "to": "accounting-periods" },
+    "statement": { "type": "choice", "about": "Where the line stands.", "required": true, "values": ["balance-sheet", "profit-and-loss"] },
+    "line": { "type": "text", "about": "The name of the line, as the draft shows it.", "required": true },
+    "accounts": { "type": "list", "of": { "type": "text" }, "about": "The codes of the accounts added up in this line.", "required": true },
+    "side": { "type": "choice", "about": "debit: the line grows with debits, such as assets and costs. credit: it grows with credits, such as liabilities, capital and sales.", "required": true, "values": ["debit", "credit"] },
+    "amount": { "type": "text", "about": "What the draft shows, as text with a point before the decimals. A minus sign is allowed.", "required": true, "pattern": "-?[0-9]+([.][0-9]+)?" }
+  },
+  "rules": [
+    { "id": "line-twice", "kind": "unique", "fields": ["period", "statement", "line"], "why": "Two lines with one name cannot be told apart." }
+  ],
+  "example": [
+    { "id": "2026-01-cash", "period": "2026-01", "statement": "balance-sheet", "line": "Cash at bank", "accounts": ["1000"], "side": "debit", "amount": "5000.00" }
+  ]
+}

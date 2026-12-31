@@ -146,7 +146,7 @@ describe('the declarations Emberdoor ships', () => {
   test('a setting inside a key that lists what it holds is named when it is not one of them', () => {
     const { issuesFor } = loadPluginConfigKeys({ enabled: new Set(['emberdoor-economics']), reserved: KERNEL_CONFIG_KEYS });
     assert.deepEqual(issuesFor('finance', { tolerances: { bankBalance: 5 }, treasury: { horizonWeeks: 13 } }), []);
-    assert.match(issuesFor('finance', { tolerances: { bankBalnce: 5 } }).join(), /unknown setting "finance\.tolerances\.bankBalnce" — emberdoor-economics reads only bankBalance there/);
+    assert.match(issuesFor('finance', { tolerances: { bankBalnce: 5 } }).join(), /unknown setting "finance\.tolerances\.bankBalnce" — emberdoor-economics reads only bankBalance, ledgerBudget there/);
     const wrong = load({ 'emberdoor-x': { namespace: 'acme', keys: { on: { type: 'boolean', members: ['a'] } } } });
     assert.match(wrong.problems[0].message, /"members", which must be a list/);
   });

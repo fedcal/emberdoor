@@ -85,5 +85,5 @@ export function checkInvoiceIntents(root, { on } = {}) {
   const { report, rows } = openBooks(root, { need: ['invoice-intents'], on, money: false });
   const { findings, added } = invoiceFindings(rows['invoice-intents']);
   const notes = [`${plural(added, 'row', 'rows')} added up.`, ...report.notes, ...linkNote(rows['invoice-intents'].map((r) => r.basis))];
-  return { report: { ...addTo(report, { findings }), says: added ? ['This says that net and tax make each total, and that no two rows have the same issuer, series, number and rate.'] : [], boundaries: [LIMIT.invoices], notes } };
+  return { rows: rows['invoice-intents'], report: { ...addTo(report, { findings }), says: added ? ['This says that net and tax make each total, and that no two rows have the same issuer, series, number and rate.'] : [], boundaries: [LIMIT.invoices], notes } };
 }

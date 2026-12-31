@@ -4,7 +4,7 @@ description: "Leggere le issue GitLab e la loro cronologia in un formato comune,
 sidebar:
   order: 5
   label: "GitLab"
-last_reviewed: "2026-12-24"
+last_reviewed: "2026-12-31"
 ---
 
 Leggere le issue GitLab e la loro cronologia in un formato comune, con glab, lo strumento a riga di comando di GitLab.

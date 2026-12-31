@@ -29,16 +29,18 @@ The maintainer, 2026-12-17, relayed by the coordinator:
 
 ## What is an assumption, and whose
 
-None of these was said by the maintainer. Each is a question in `ROADMAP.md` §7.2.
+None of these was said by the maintainer when it was written. Each is a question in `ROADMAP.md` §7.2; two were answered on
+2026-12-31, and the row says how.
 
 | Assumption | Whose | Question |
 |---|---|---|
 | The order: colour, then styles and the existing assets, then mobile, reuse and patterns | planner | Q180 |
 | Two state colours are "separate" at a distance of 0.08 or more. No standard sets a value; the default is Emberdoor's own and a project can change it | planner | Q181 |
 | "Palettes for logos" means colour variants of a logo that exists. Emberdoor does not draw a logo | planner | Q182 |
-| The check before writing new code advises; it does not block | planner | Q183 |
+| Always try to refactor, avoiding duplicated code ("Cercare sempre di fare refactor evitando la duplicazione del codice") | maintainer, 2026-12-31 | Q183, closed |
+| That this holds from the second copy on, new or existing, with one exception (different reasons to change), only for what the task touches, and never blocks unless a project asks for it | the coordinator's reading | Q183 |
 | Skills first, no new role agent until one is shown to be needed, because a name in a stable plugin is frozen (D95) | planner | Q184 |
-| Which styles after glassmorphism have a real use | planner | Q185 |
+| The styles after glassmorphism that have a real use are layered elevation and dark first | maintainer, 2026-12-31 | Q185, closed |
 
 ## Words used here
 
@@ -463,7 +465,8 @@ Priority: must · Milestone: M149 · State: planned
 
 As a developer, I want a rule for making shared code.
 
-- **Given** repeated code, **when** the skill decides, **then** it extracts only if the copies change for the same reason, are used in at least three places or are one decision that must not differ, and the name of the shared thing can be said in the words of the domain.
+- **Given** repeated code, **when** the skill decides, **then** it proposes to share them from the second copy on, new or existing, with a name in the words of the domain, unless they change for different reasons (the coordinator's reading of Q183, 2026-12-31; before it the rule asked for three places).
+- **Given** copies that exist already, **when** a task meets them, **then** the refactor covers those that the task touches, and the others are listed as a follow-up and not rewritten unasked.
 
 ### REQ-CRAFT-054 · When not to extract yet
 
@@ -497,7 +500,8 @@ Priority: should · Milestone: M149 · State: planned
 
 As a reviewer, I want the search to be visible.
 
-- **Given** a change that adds a component, a utility or a token, **when** it is handed over, **then** it names the candidates found and why each was not used. Whether this advises or blocks is Q183; it advises until that is answered.
+- **Given** a change that adds a component, a utility or a token, **when** it is handed over, **then** it names the candidates found and why each was not used.
+- **Given** new code that repeats something that exists, **when** it is found, **then** the place to reuse is named and the refactor is proposed concretely (call, extend or extract). It is carried through in the same task when it is within its scope, and recorded as a follow-up otherwise. Two pieces that change for different reasons are no duplicate, and the reason is written down. It does not block, except where a project asks for it (Q183, as the coordinator reads it).
 
 ## M150: choosing a software pattern
 

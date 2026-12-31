@@ -15,6 +15,13 @@
         "scripts/check-residency.mjs"
       ],
       "description": "allowedRegions: the regions you accept for your data, as the provider writes them, for example [\"eu-west-1\"]. No default."
+    },
+    "foldersWithoutInterface": {
+      "type": "array",
+      "readBy": [
+        "skills/design-palette/scripts/project-folders.mjs"
+      ],
+      "description": "Folders, from the root of the project, in which no interface is written, such as a back end. The checks of colours, tokens and states leave them out and list them."
     }
   }
 }

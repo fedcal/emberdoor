@@ -1,6 +1,6 @@
 {
   "plugin": "emberdoor-accounting",
-  "updated": "2026-12-24",
+  "updated": "2026-12-31",
   "coverageRule": "A task is covered when a check or a skill exists for it and a listed test exercises it on a fixture (ROADMAP 2.2, strict reading: a hook alone does not cover a task). Uncovered tasks stay listed with a reason.",
   "tasks": [
     {
@@ -95,32 +95,39 @@
       "title": "Check that an invoice intent carries the content and the mentions EU law asks for",
       "driver": "R",
       "source": "ROADMAP M19",
-      "covered": false,
-      "reason": "No EU tax pack ships yet: the official text must be read again first."
+      "covered": true,
+      "assets": [{ "type": "check", "path": "scripts/check-invoice-rules.mjs" }],
+      "tests": ["test/invoice-rules.test.mjs"]
     },
     {
       "id": "check-it-invoice-intents",
       "title": "Resolve the Italian e-invoice schema version by date and tell generated from issued",
       "driver": "R",
       "source": "ROADMAP M20",
-      "covered": false,
-      "reason": "No Italian tax pack ships yet: it depends on the EU pack, and the official specifications must be read again."
+      "covered": true,
+      "assets": [
+        { "type": "check", "path": "scripts/check-invoice-rules.mjs" },
+        { "type": "check", "path": "scripts/check-invoice-statuses.mjs" }
+      ],
+      "tests": ["test/italy.test.mjs"]
     },
     {
       "id": "check-uk-digital-links",
       "title": "Find manual steps in the chain from records to a UK VAT return",
       "driver": "R",
       "source": "ROADMAP M21",
-      "covered": false,
-      "reason": "No UK tax pack ships yet."
+      "covered": true,
+      "assets": [{ "type": "check", "path": "scripts/check-records-chain.mjs" }],
+      "tests": ["test/uk-chain.test.mjs"]
     },
     {
       "id": "declare-us-nexus-facts",
       "title": "Declare the facts that decide where a US seller must collect sales tax",
       "driver": "R",
       "source": "ROADMAP M22",
-      "covered": false,
-      "reason": "It opens with a research brief that does not exist: no state was read."
+      "covered": true,
+      "assets": [{ "type": "check", "path": "scripts/check-nexus-facts.mjs" }],
+      "tests": ["test/us-nexus.test.mjs"]
     }
   ]
 }

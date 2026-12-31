@@ -1,5 +1,5 @@
 /** Credential literals in a text, by detector (lib/secrets.mjs, shared with the write gate). */
-import { SECRETS, DOCUMENTED_EXAMPLES } from '../secrets.mjs';
+import { SECRETS, DOCUMENTED_EXAMPLES, isPlaceholderUrl } from '../secrets.mjs';
 
 const PIECE = 2_000;
 const OVERLAP = 500;
@@ -56,7 +56,7 @@ export function scanSecrets(ctx, text, at, { numbered = true } = {}) {
         const where = `${line}:${offset + m.index}`;
         if (s.seen.has(where) || DOCUMENTED_EXAMPLES.some((x) => m[0].includes(x))) continue;
         const rest = piece.slice(m.index + m[0].length);
-        if (s.id === 'connection-string' && harmlessUrl(plainSlashes(m[0]), plainSlashes(rest))) continue;
+        if (s.id === 'connection-string' && (isPlaceholderUrl(m[0], rest) || harmlessUrl(plainSlashes(m[0]), plainSlashes(rest)))) continue;
         if (s.id === 'private-key' && !hasKeyBody(rest, lines.slice(line, line + 10))) continue;
         // The backslashes of a text quoted in another, and the spaces of an indented one, are no filler.
         if (s.id !== 'private-key' && s.id !== 'connection-string' && FILLER.test(m[0].replace(/[\s\\]/g, ''))) continue;

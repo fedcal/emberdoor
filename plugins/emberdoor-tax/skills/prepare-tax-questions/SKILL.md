@@ -35,8 +35,12 @@ that the work is not tied to an engagement, go on, and tell the person so in one
 2. Which period.
 3. Who is the adviser, by name. With none, the list is still useful: leave `adviser` out.
 
-**No country's taxes, rates or dates ship with this plugin.** Say it for each country named: "no tax pack for IT", with the
-country's own code. Do not fill the hole with the rules of another country or with what you remember.
+**No country's taxes, rates or dates ship with this plugin.** Say it for each country named: "no taxes or dates for IT here",
+with the country's own code. Do not fill the hole with the rules of another country or with what you remember.
+
+With more than one country, fill the register `cross-border-facts` and run
+`node "${CLAUDE_PLUGIN_ROOT}/scripts/crossborder-facts-check.mjs"`. It exits 0 with the status `review` while a question is open:
+copy each `ask:` line into your answer, and leave the row `answered: false` until somebody knows.
 
 ## 2. The dates
 

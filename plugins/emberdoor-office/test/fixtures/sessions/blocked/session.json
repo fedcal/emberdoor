@@ -1,0 +1,95 @@
+{
+  "recorded": {
+    "with": "2.1.358 (Claude Code)",
+    "on": "darwin",
+    "model": "scripted, on 127.0.0.1"
+  },
+  "truth": {
+    "session": "67342fbb-402c-4e96-86a1-525b1d715cae",
+    "main": {
+      "calls": [
+        {
+          "id": "toolu_vl3u347l66",
+          "tool": "Agent",
+          "from": "2026-12-31T18:50:00.724Z",
+          "to": "2026-12-31T18:50:10.375Z",
+          "failed": false,
+          "behind": false
+        },
+        {
+          "id": "toolu_ueaua34jiw",
+          "tool": "Agent",
+          "from": "2026-12-31T18:50:00.726Z",
+          "to": "2026-12-31T18:50:08.870Z",
+          "failed": false,
+          "behind": true
+        }
+      ]
+    },
+    "agents": [
+      {
+        "id": "af971d44b60f4ab48",
+        "type": "emberdoor-dev:spring-engineer",
+        "call": "toolu_vl3u347l66",
+        "began": "2026-12-31T18:50:00.734Z",
+        "ended": "2026-12-31T18:50:10.039Z",
+        "calls": [
+          {
+            "id": "toolu_7slrbf76qz",
+            "tool": "Bash",
+            "from": "2026-12-31T18:50:01.089Z",
+            "to": "2026-12-31T18:50:03.257Z",
+            "failed": false,
+            "behind": false
+          },
+          {
+            "id": "toolu_nj86jwrjh",
+            "tool": "Bash",
+            "from": "2026-12-31T18:50:03.469Z",
+            "to": "2026-12-31T18:50:03.663Z",
+            "failed": true,
+            "behind": false
+          },
+          {
+            "id": "toolu_lcq4fjkg2gm",
+            "tool": "Bash",
+            "from": "2026-12-31T18:50:06.676Z",
+            "to": "2026-12-31T18:50:09.812Z",
+            "failed": false,
+            "behind": false
+          }
+        ]
+      },
+      {
+        "id": "ad1929caaa81a0a80",
+        "type": "emberdoor-quality:test-strategist",
+        "call": "toolu_ueaua34jiw",
+        "began": "2026-12-31T18:50:00.741Z",
+        "ended": "2026-12-31T18:50:08.500Z",
+        "calls": [
+          {
+            "id": "toolu_6gvn0loejec",
+            "tool": "Bash",
+            "from": "2026-12-31T18:50:01.123Z",
+            "to": "2026-12-31T18:50:08.279Z",
+            "failed": false,
+            "behind": false
+          }
+        ]
+      }
+    ],
+    "handoffs": []
+  },
+  "files": [
+    {
+      "path": "config.json",
+      "text": "{ \"enforcement\": \"gate\" }\n",
+      "at": "2026-12-31T18:50:00.025Z"
+    },
+    {
+      "path": "metrics/events.jsonl",
+      "text": "{\"ts\":\"2026-12-31T18:50:03.621Z\",\"session\":\"67342fbb-402c-4e96-86a1-525b1d715cae\",\"agentType\":\"emberdoor-dev:spring-engineer\",\"toolUseId\":\"toolu_nj86jwrjh\",\"rulesetVersion\":\"emberdoor-core@0.3.9\",\"enforcement\":\"gate\",\"kind\":\"gate_blocked\",\"gate\":\"chmod-777\",\"tool\":\"Bash\"}\n{\"ts\":\"2026-12-31T18:50:08.617Z\",\"kind\":\"subagent_return\",\"agent\":\"emberdoor-quality:test-strategist\",\"tokens\":2}\n{\"ts\":\"2026-12-31T18:50:10.159Z\",\"kind\":\"subagent_return\",\"agent\":\"emberdoor-dev:spring-engineer\",\"tokens\":2}\n{\"ts\":\"2026-12-31T18:50:10.776Z\",\"kind\":\"session_end\",\"reason\":\"other\",\"session\":\"67342fbb-402c-4e96-86a1-525b1d715cae\"}\n",
+      "at": "2026-12-31T18:50:10.778Z"
+    }
+  ]
+}

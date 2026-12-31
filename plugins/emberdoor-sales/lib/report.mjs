@@ -31,9 +31,9 @@ export function salesConfig(root) {
   return isObject(got.value?.sales) ? got.value.sales : {};
 }
 
-export function finish({ findings, unmeasured, boundary, checked }, json) {
+export function finish({ findings, unmeasured, boundary, checked, ...more }, json) {
   const code = unmeasured.length ? 2 : findings.length ? 1 : 0;
-  if (json) console.log(JSON.stringify({ code, checked, findings, unmeasured, boundary }, null, 2));
+  if (json) console.log(JSON.stringify({ code, checked, findings, unmeasured, ...more, boundary }, null, 2));
   else {
     for (const f of findings) console.log(`finding: ${f}`);
     for (const u of unmeasured) console.log(`could not measure: ${u}`);

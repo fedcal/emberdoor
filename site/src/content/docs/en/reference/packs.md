@@ -3,28 +3,90 @@ title: Compliance packs
 description: "Every compliance pack the kernel loader reads: scope, sources and every control with its theme, severity and applicability, generated from the pack JSON."
 sidebar:
   order: 13
-last_reviewed: "2026-12-25"
+last_reviewed: "2026-12-31"
 ---
 
-5 packs with 147 controls ship today, all in `emberdoor-legal`. This page is generated from `plugins/*/packs/*.json`; do not edit it by hand. Regenerate with `node site/scripts/gen-packs.mjs`; CI runs it with `--check`.
+9 packs with 171 controls ship today, all in `emberdoor-legal`. This page is generated from `plugins/*/packs/*.json`; do not edit it by hand. Regenerate with `node site/scripts/gen-packs.mjs`; CI runs it with `--check`.
 
 The kernel loader (`plugins/emberdoor-core/lib/packs.mjs`) reads the `packs/` directory of every enabled plugin. List what it loaded with `node "${CLAUDE_PLUGIN_ROOT}/bin/emberdoor.mjs" packs list`, print one resolved pack with `packs show <kind>/<id>`, and run a control's runnable checks with `packs check <kind>/<id>`. A pack is an automated technical checklist, not legal advice; the format is in `plugins/emberdoor-legal/packs/PACK-FORMAT.v2.md`.
 
 | Pack | Plugin | Format | Controls | Parent | Last reviewed | Sources |
 |---|---|---|---|---|---|---|
-| `eu` | emberdoor-legal | pack.v1 | 39 |  | not set | 18 |
-| `global-baseline` | emberdoor-legal | pack.v1 | 40 |  | not set | 11 |
-| `it` | emberdoor-legal | pack.v1 | 16 |  | not set | 25 |
-| `north-america` | emberdoor-legal | pack.v1 | 26 |  | not set | 33 |
-| `uk-apac-latam` | emberdoor-legal | pack.v1 | 26 |  | not set | 33 |
+| `eu-tax` | emberdoor-accounting | pack.v2 | 5 |  | not set | 6 |
+| `it-tax` | emberdoor-accounting | pack.v2 | 4 | `eu-tax` | not set | 6 |
+| `uk-tax` | emberdoor-accounting | pack.v2 | 3 |  | not set | 3 |
+| `us-tax` | emberdoor-accounting | pack.v2 | 2 |  | not set | 5 |
+| `eu` | emberdoor-legal | pack.v4 | 47 |  | not set | 28 |
+| `global-baseline` | emberdoor-legal | pack.v4 | 40 |  | not set | 11 |
+| `it` | emberdoor-legal | pack.v4 | 16 |  | not set | 25 |
+| `north-america` | emberdoor-legal | pack.v4 | 28 |  | not set | 37 |
+| `uk-apac-latam` | emberdoor-legal | pack.v4 | 26 |  | not set | 33 |
+
+## eu-tax
+
+**European Union: VAT invoices** — `plugins/emberdoor-accounting/packs/eu-tax.json`
+
+Scope: What Directive 2006/112/EC asks an invoice to hold (Articles 217 to 230), the changes Directive (EU) 2025/516 has already dated, and two pointers: electronic invoices to public buyers and interest for late payment.
+
+Controls by severity: critical 0, high 3, medium 2, low 0. Themes: `accounting`, `tax`.
+
+| Control | Theme | Severity | Instrument | Applies when |
+|---|---|---|---|---|
+| `eu-tax-invoice-content` | tax | high | Directive 2006/112/EC, consolidated text of 14.04.2025 | all of `markets.eu` |
+| `eu-tax-invoice-numbering` | tax | high | Directive 2006/112/EC, consolidated text of 14.04.2025 | all of `markets.eu` |
+| `eu-tax-invoice-mentions` | tax | high | Directive 2006/112/EC, consolidated text of 14.04.2025 | all of `markets.eu` |
+| `eu-tax-invoice-public-buyer` | tax | medium | Directive 2014/55/EU on electronic invoicing in public procurement | all of `markets.eu`, `org.sells-to-eu-public-sector` |
+| `eu-tax-late-payment-interest` | accounting | medium | Directive 2011/7/EU on late payment | all of `markets.eu` |
+
+## it-tax
+
+**Italy: electronic invoices through the SdI** — `plugins/emberdoor-accounting/packs/it-tax.json`
+
+Scope: What Italy adds to the EU pack for an invoice between parties resident or established in Italy: the FatturaPA format and its versions by date, when an invoice counts as issued, what a rejection means, the time to issue it, and a pointer to digital preservation.
+
+Controls by severity: critical 0, high 2, medium 2, low 0. Themes: `records`, `tax`.
+
+| Control | Theme | Severity | Instrument | Applies when |
+|---|---|---|---|---|
+| `it-tax-invoice-issued` | tax | high | Testo unico IVA, D.Lgs. 19 gennaio 2026, n. 10 | all of `markets.it` |
+| `it-tax-invoice-format` | tax | high | FatturaPA, documentazione del formato | all of `markets.it` |
+| `it-tax-invoice-time` | tax | medium | Testo unico IVA, D.Lgs. 19 gennaio 2026, n. 10 | all of `markets.it` |
+| `it-tax-invoice-preservation` | records | medium | Testo unico IVA, D.Lgs. 19 gennaio 2026, n. 10 | all of `markets.it` |
+
+## uk-tax
+
+**United Kingdom: digital VAT records** — `plugins/emberdoor-accounting/packs/uk-tax.json`
+
+Scope: The chain from VAT records to the return under Making Tax Digital for VAT: which transfers are digital links, and the announced requirement to issue VAT invoices as e-invoices.
+
+Controls by severity: critical 0, high 2, medium 0, low 1. Themes: `records`, `tax`.
+
+| Control | Theme | Severity | Instrument | Applies when |
+|---|---|---|---|---|
+| `uk-tax-digital-links` | records | high | VAT Notice 700/22: Making Tax Digital for VAT | all of `markets.uk` |
+| `uk-tax-return-by-api` | tax | high | VAT Notice 700/22: Making Tax Digital for VAT | all of `markets.uk` |
+| `uk-tax-e-invoicing-plan` | tax | low | Roadmap for e-invoicing implementation, 28 October 2026 | all of `markets.uk` |
+
+## us-tax
+
+**United States: federal skeleton for sales and use tax** — `plugins/emberdoor-accounting/packs/us-tax.json`
+
+Scope: What a seller has to find out, state by state, before it can know where it must collect sales tax, and a pointer to federal record retention.
+
+Controls by severity: critical 0, high 1, medium 1, low 0. Themes: `records`, `tax`.
+
+| Control | Theme | Severity | Instrument | Applies when |
+|---|---|---|---|---|
+| `us-tax-economic-nexus` | tax | high | South Dakota v. Wayfair, Inc., 585 U.S. 162 (2018) | all of `markets.us` |
+| `us-tax-record-retention` | records | medium | IRS: How long should I keep records? | all of `markets.us` |
 
 ## eu
 
 **European Union** — `plugins/emberdoor-legal/packs/eu.json`
 
-Scope: Union-level instruments that bite on a software product: GDPR and the ePrivacy rules on terminal-equipment access, the EU AI Act, NIS2, DORA, the Cyber Resilience Act, and the European Accessibility Act with EN 301 549.
+Scope: Union-level instruments that bite on a software product: GDPR and the ePrivacy rules on terminal-equipment access, the EU AI Act, NIS2, DORA, the Cyber Resilience Act, the European Accessibility Act with EN 301 549, and the business instruments a contract, an invoice, a shop, a mailing or a job ad meets: VAT invoice content, e-invoicing to public buyers, late payment, consumer rights, unfair commercial practices, unsolicited communications, pay transparency before employment and unfair data terms.
 
-Controls by severity: critical 21, high 15, medium 3, low 0. Themes: `accessibility`, `ai`, `governance`, `privacy`, `records`, `resilience`, `security`.
+Controls by severity: critical 21, high 20, medium 6, low 0. Themes: `accessibility`, `accounting`, `ai`, `consumer`, `employment`, `governance`, `marketing`, `privacy`, `records`, `resilience`, `security`.
 
 | Control | Theme | Severity | Instrument | Applies when |
 |---|---|---|---|---|
@@ -67,6 +129,14 @@ Controls by severity: critical 21, high 15, medium 3, low 0. Themes: `accessibil
 | `eu-eaa-accessibility` | accessibility | high | European Accessibility Act (Directive (EU) 2019/882) Art. 2, 4, 7, 13 and 14 as transposed nationally | all of `markets.eu`; any of `product.web-ui`, `product.mobile-app` |
 | `eu-en301549-conformance` | accessibility | high | EN 301 549 — accessibility requirements for ICT products and services | all of `markets.eu`; any of `product.web-ui`, `product.mobile-app`, `product.desktop-app`, `org.sells-to-eu-public-sector` |
 | `eu-wad-public-sector` | accessibility | high | Web Accessibility Directive (EU) 2016/2102 Art. 4, 5, 7, 9 and 12 — public sector websites and mobile applications | all of `markets.eu`; any of `org.public-body`, `org.sells-to-eu-public-sector`, `users.public-sector` |
+| `eu-vat-invoice-content` | accounting | high | VAT Directive 2006/112/EC Art. 226 — invoice content; Directive (EU) 2025/516 (VAT in the digital age) for later changes | all of `markets.eu`; any of `users.business`, `users.consumer`, `users.public-sector` |
+| `eu-einvoicing-public-procurement` | accounting | medium | Directive 2014/55/EU Art. 6 and 7 — electronic invoicing in public procurement | all of `markets.eu`, `org.sells-to-eu-public-sector` |
+| `eu-late-payment-terms` | governance | medium | Directive 2011/7/EU Art. 3, 4, 6 and 7 — late payment in commercial transactions | all of `markets.eu`; any of `users.business`, `users.public-sector` |
+| `eu-crd-distance-contracts` | consumer | high | Consumer Rights Directive 2011/83/EU Art. 6, 8, 9, 11a and 16 — distance contracts | all of `markets.eu`, `users.consumer`; any of `product.payments`, `product.web-ui`, `product.mobile-app` |
+| `eu-ucpd-unfair-practices` | consumer | high | Unfair Commercial Practices Directive 2005/29/EC Art. 5 to 9 and Annex I | all of `markets.eu`, `users.consumer` |
+| `eu-eprivacy-direct-marketing` | marketing | high | ePrivacy Directive 2002/58/EC Art. 13 — unsolicited communications | all of `markets.eu`, `product.marketing-email` |
+| `eu-pay-transparency-recruitment` | employment | high | Pay Transparency Directive (EU) 2023/970 Art. 5 — before employment | all of `org.employees-in-eu` |
+| `eu-data-act-unfair-terms` | governance | medium | Data Act (Regulation (EU) 2023/2854) Art. 13 — unfair terms on data imposed on another enterprise | all of `markets.eu`, `users.business` |
 
 ## global-baseline
 
@@ -78,26 +148,26 @@ Controls by severity: critical 4, high 21, medium 14, low 1. Themes: `accessibil
 
 | Control | Theme | Severity | Instrument | Applies when |
 |---|---|---|---|---|
-| `gbl-iso27001-a5-1-policy` | governance | medium | ISO/IEC 27001:2022 Annex A 5.1 (Policies for information security) | always |
-| `gbl-iso27001-a5-15-access` | security | high | ISO/IEC 27001:2022 Annex A 5.15 (Access control) | always |
-| `gbl-iso27001-a5-19-suppliers` | governance | medium | ISO/IEC 27001:2022 Annex A 5.19 (Information security in supplier relationships) | always |
-| `gbl-iso27001-a5-23-cloud` | security | medium | ISO/IEC 27001:2022 Annex A 5.23 (Information security for use of cloud services) | any of `deployment.saas`, `deployment.multi-region`, `deployment.eu`, `deployment.us` |
-| `gbl-iso27001-a5-24-incident` | resilience | high | ISO/IEC 27001:2022 Annex A 5.24 and A 5.26 (Incident management planning, preparation and response) | always |
-| `gbl-iso27001-a5-30-continuity` | resilience | high | ISO/IEC 27001:2022 Annex A 5.30 (ICT readiness for business continuity) | always |
-| `gbl-iso27001-a5-34-pii` | privacy | high | ISO/IEC 27001:2022 Annex A 5.34 (Privacy and protection of PII) | all of `data.personal` |
-| `gbl-iso27001-a6-3-training` | governance | low | ISO/IEC 27001:2022 Annex A 6.3 (Information security awareness, education and training) | always |
-| `gbl-iso27001-a8-8-vulns` | security | high | ISO/IEC 27001:2022 Annex A 8.8 (Management of technical vulnerabilities) | always |
-| `gbl-iso27001-a8-10-deletion` | privacy | high | ISO/IEC 27001:2022 Annex A 8.10 (Information deletion) | always |
-| `gbl-iso27001-a8-12-leakage` | security | high | ISO/IEC 27001:2022 Annex A 8.12 (Data leakage prevention) | any of `data.personal`, `data.financial`, `data.health` |
-| `gbl-iso27001-a8-15-logging` | security | high | ISO/IEC 27001:2022 Annex A 8.15 and A 8.16 (Logging and monitoring activities) | always |
-| `gbl-iso27001-a8-24-crypto` | security | high | ISO/IEC 27001:2022 Annex A 8.24 (Use of cryptography) | always |
-| `gbl-iso27001-a8-25-sdlc` | security | medium | ISO/IEC 27001:2022 Annex A 8.25, A 8.26 and A 8.28 (Secure development life cycle, application security requirements, secure coding) | always |
-| `gbl-iso27001-a8-31-envsep` | security | high | ISO/IEC 27001:2022 Annex A 8.31 and A 8.32 (Separation of environments, change management) | always |
-| `gbl-iso27701-role` | privacy | medium | ISO/IEC 27701:2025 (Privacy information management systems — requirements and guidance) | all of `data.personal` |
-| `gbl-iso27701-minimisation` | privacy | medium | ISO/IEC 27701:2025 (Privacy information management systems — requirements and guidance) | all of `data.personal` |
-| `gbl-soc2-cc-governance` | governance | medium | SOC 2 Trust Services Criteria — Common Criteria (control environment, risk assessment, monitoring) | any of `deployment.saas`, `org.processor`, `users.business` |
-| `gbl-soc2-cc6-logical-access` | security | high | SOC 2 Trust Services Criteria — logical and physical access controls | any of `deployment.saas`, `org.processor`, `users.business` |
-| `gbl-soc2-availability` | resilience | medium | SOC 2 Trust Services Criteria — Availability | any of `deployment.saas` |
+| `gbl-iso27001-a5-1-policy` | governance | medium | ISO/IEC 27001:2022 Annex A 5.1 (written security rules that somebody signed) | always |
+| `gbl-iso27001-a5-15-access` | security | high | ISO/IEC 27001:2022 Annex A 5.15 (who may get in, and to what) | always |
+| `gbl-iso27001-a5-19-suppliers` | governance | medium | ISO/IEC 27001:2022 Annex A 5.19 (what suppliers can put at risk) | always |
+| `gbl-iso27001-a5-23-cloud` | security | medium | ISO/IEC 27001:2022 Annex A 5.23 (cloud services, from the first day to the last) | any of `deployment.saas`, `deployment.multi-region`, `deployment.eu`, `deployment.us` |
+| `gbl-iso27001-a5-24-incident` | resilience | high | ISO/IEC 27001:2022 Annex A 5.24 and A 5.26 (ready for an incident, and acting on one) | always |
+| `gbl-iso27001-a5-30-continuity` | resilience | high | ISO/IEC 27001:2022 Annex A 5.30 (systems that come back in time) | always |
+| `gbl-iso27001-a5-34-pii` | privacy | high | ISO/IEC 27001:2022 Annex A 5.34 (personal data is known and looked after) | all of `data.personal` |
+| `gbl-iso27001-a6-3-training` | governance | low | ISO/IEC 27001:2022 Annex A 6.3 (people learn what they need for security) | always |
+| `gbl-iso27001-a8-8-vulns` | security | high | ISO/IEC 27001:2022 Annex A 8.8 (known weaknesses are found and closed) | always |
+| `gbl-iso27001-a8-10-deletion` | privacy | high | ISO/IEC 27001:2022 Annex A 8.10 (data that has served its purpose goes away) | always |
+| `gbl-iso27001-a8-12-leakage` | security | high | ISO/IEC 27001:2022 Annex A 8.12 (secrets and personal data do not slip out) | any of `data.personal`, `data.financial`, `data.health` |
+| `gbl-iso27001-a8-15-logging` | security | high | ISO/IEC 27001:2022 Annex A 8.15 and A 8.16 (a trace of what happened, and somebody watching) | always |
+| `gbl-iso27001-a8-24-crypto` | security | high | ISO/IEC 27001:2022 Annex A 8.24 (sound encryption, and keys kept safe) | always |
+| `gbl-iso27001-a8-25-sdlc` | security | medium | ISO/IEC 27001:2022 Annex A 8.25, A 8.26 and A 8.28 (security is part of making the software) | always |
+| `gbl-iso27001-a8-31-envsep` | security | high | ISO/IEC 27001:2022 Annex A 8.31 and A 8.32 (trial systems apart from live ones, and changes that are reviewed) | always |
+| `gbl-iso27701-role` | privacy | medium | ISO/IEC 27701:2025 (management of privacy, for those who decide on personal data and those who process it for others) | all of `data.personal` |
+| `gbl-iso27701-minimisation` | privacy | medium | ISO/IEC 27701:2025 (management of privacy, for those who decide on personal data and those who process it for others) | all of `data.personal` |
+| `gbl-soc2-cc-governance` | governance | medium | SOC 2 Trust Services Criteria — Common Criteria (who answers for security, what could go wrong, and whether the controls still work) | any of `deployment.saas`, `org.processor`, `users.business` |
+| `gbl-soc2-cc6-logical-access` | security | high | SOC 2 Trust Services Criteria — Common Criteria CC6 (who can get in, and for how long) | any of `deployment.saas`, `org.processor`, `users.business` |
+| `gbl-soc2-availability` | resilience | medium | SOC 2 Trust Services Criteria — Availability (the service is there when it was promised) | any of `deployment.saas` |
 | `gbl-nistcsf-govern` | governance | medium | NIST Cybersecurity Framework 2.0 — GOVERN function | always |
 | `gbl-nistcsf-detect-respond-recover` | resilience | high | NIST Cybersecurity Framework 2.0 — DETECT, RESPOND and RECOVER functions | always |
 | `gbl-nistairmf-govern` | ai | high | NIST AI Risk Management Framework 1.0 — GOVERN function | any of `product.ai-system`, `product.genai-feature` |
@@ -150,9 +220,9 @@ Controls by severity: critical 1, high 10, medium 5, low 0. Themes: `accessibili
 
 **United States and Canada** — `plugins/emberdoor-legal/packs/north-america.json`
 
-Scope: United States federal and state instruments that reach a software product: the CCPA as amended by the CPRA together with the other state comprehensive privacy laws, sectoral regimes (HIPAA, GLBA, COPPA), SOX where the issuer is US-listed, biometric statutes, breach notification, ADA and Section 508 accessibility, FTC Act Section 5 as applied to AI and data claims, and emerging state AI and automated-decision rules.
+Scope: United States federal and state instruments that reach a software product: the CCPA as amended by the CPRA together with the other state comprehensive privacy laws, sectoral regimes (HIPAA, the FTC rule on breaches of personal health records, GLBA, COPPA), SOX where the issuer is US-listed, biometric statutes, breach notification, ADA and Section 508 accessibility, FTC Act Section 5 as applied to AI and data claims, and emerging state AI and automated-decision rules.
 
-Controls by severity: critical 9, high 15, medium 2, low 0. Themes: `accessibility`, `ai`, `consumer`, `governance`, `privacy`, `records`, `resilience`, `security`.
+Controls by severity: critical 10, high 16, medium 2, low 0. Themes: `accessibility`, `ai`, `consumer`, `governance`, `privacy`, `records`, `resilience`, `security`.
 
 | Control | Theme | Severity | Instrument | Applies when |
 |---|---|---|---|---|
@@ -164,9 +234,10 @@ Controls by severity: critical 9, high 15, medium 2, low 0. Themes: `accessibili
 | `na-state-health-data` | privacy | high | State consumer health data laws (for example the Washington My Health My Data Act, RCW 19.373) | all of `markets.us`; any of `data.health`, `data.location` |
 | `na-biometric-statutes` | privacy | critical | State biometric privacy statutes (Tex. Bus. & Com. Code § 503.001; Washington RCW 19.375; Illinois Biometric Information Privacy Act, read only through court opinions) | all of `markets.us`; any of `data.biometric`, `product.biometric-identification` |
 | `na-coppa-children` | privacy | critical | Children's Online Privacy Protection Act and its implementing rule | all of `markets.us`; any of `data.children`, `users.minors` |
-| `na-hipaa-security-rule` | security | critical | HIPAA Security Rule (45 CFR Part 164, Subpart C) — administrative, physical and technical safeguards | all of `markets.us`; any of `data.health`, `sector.health` |
-| `na-hipaa-privacy-baa` | governance | critical | HIPAA Privacy Rule (45 CFR Part 164, Subpart E) and business associate agreements | all of `markets.us`; any of `data.health`, `sector.health` |
-| `na-hipaa-breach-notification` | resilience | critical | HIPAA Breach Notification Rule (45 CFR 164.400 to 164.414) | all of `markets.us`; any of `data.health`, `sector.health` |
+| `na-hipaa-security-rule` | security | critical | HIPAA Security Rule (45 CFR Part 164, Subpart C) — administrative, physical and technical safeguards | all of `markets.us`, `org.us-hipaa-regulated`; any of `data.health`, `sector.health` |
+| `na-hipaa-privacy-baa` | governance | critical | HIPAA Privacy Rule (45 CFR Part 164, Subpart E) and business associate agreements | all of `markets.us`, `org.us-hipaa-regulated`; any of `data.health`, `sector.health` |
+| `na-hipaa-breach-notification` | resilience | critical | HIPAA Breach Notification Rule (45 CFR 164.400 to 164.414) | all of `markets.us`, `org.us-hipaa-regulated`; any of `data.health`, `sector.health` |
+| `na-ftc-health-breach-notification` | resilience | critical | FTC Health Breach Notification Rule (16 CFR Part 318) | all of `markets.us`, `data.health`, `org.us-health-records-vendor` |
 | `na-glba-safeguards` | security | critical | Gramm-Leach-Bliley Act — FTC Safeguards Rule (16 CFR 314.1, 314.4 and 314.6) | all of `markets.us`; any of `sector.finance`, `data.financial`, `product.payments` |
 | `na-sox-itgc` | governance | high | Sarbanes-Oxley Act Sections 302 and 404 — internal control over financial reporting and IT general controls | all of `org.us-public-company` |
 | `na-sox-records-retention` | records | high | 18 U.S.C. 1519 and 1520, 15 U.S.C. 7213 and 17 CFR 210.2-06 — destruction of records and retention of audit records (Sarbanes-Oxley Act) | all of `org.us-public-company` |
@@ -182,6 +253,7 @@ Controls by severity: critical 9, high 15, medium 2, low 0. Themes: `accessibili
 | `ca-pipeda-breach` | resilience | high | Canada — PIPEDA breach of security safeguards: reporting, notification and record-keeping | all of `data.personal`, `markets.canada` |
 | `ca-quebec-law25` | privacy | high | Quebec — Act to modernize legislative provisions as regards the protection of personal information (Law 25, S.Q. 2021, c. 25) | all of `data.personal`, `markets.canada` |
 | `ca-accessibility` | accessibility | medium | Canada — Accessible Canada Act and Regulations (SOR/2021-241, SOR/2025-255), and provincial legislation (for example Ontario Regulation 191/11, section 14) | all of `markets.canada`; any of `product.web-ui`, `product.mobile-app` |
+| `na-sec-8k-cyber-incident` | resilience | high | SEC Form 8-K Item 1.05 — material cybersecurity incidents (Release No. 33-11216, 88 FR 51896) | all of `org.us-public-company` |
 
 ## uk-apac-latam
 

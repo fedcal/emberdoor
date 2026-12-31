@@ -1,56 +1,12 @@
 // scripts/heavy.sh, the queue for heavy commands (runbook: run-shell-commands).
 // Every test has its own queue folder, and waits for files rather than for time.
-import { test, describe, after } from 'node:test';
+import { test, describe } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { spawn, spawnSync } from 'node:child_process';
-import { fileURLToPath } from 'node:url';
-
-const SCRIPT = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', '..', '..', 'scripts', 'heavy.sh');
-const skip = process.platform === 'win32' && 'heavy.sh is a bash script for macOS and Linux';
-
-const dirs = [];
-const children = [];
-after(() => {
-  for (const c of children) {
-    if (c.exitCode === null && c.signalCode === null) try { process.kill(-c.pid, 'SIGKILL'); } catch { /* gone */ }
-  }
-  for (const d of dirs) fs.rmSync(d, { recursive: true, force: true });
-});
-
-function queue(extra = {}) {
-  const home = fs.mkdtempSync(path.join(os.tmpdir(), 'emberdoor-heavy-'));
-  dirs.push(home);
-  const env = { ...process.env, HEAVY_HOME: home, HEAVY_PLACES: '1', HEAVY_EXTRA: '0', HEAVY_POLL: '0.05', ...extra };
-  delete env.HEAVY_FIRST;
-  const at = (...p) => path.join(home, ...p);
-  const tickets = () => fs.readdirSync(at('heavy-line')).sort();
-
-  // A command in the queue. It appends its name to "order" when it starts, then stays until released.
-  const job = (name, more = {}) => {
-    const sh = 'echo "$1" >>"$2/order"; i=0; while [ ! -f "$2/go-$1" ] && [ $i -lt 600 ]; do sleep 0.05; i=$((i+1)); done';
-    const child = spawn('bash', [SCRIPT, 'sh', '-c', sh, 'job', name, home], { env: { ...env, ...more }, stdio: 'ignore', detached: true });
-    children.push(child);
-    return { pid: child.pid, done: new Promise((r) => child.on('exit', r)) };
-  };
-  const order = () => (fs.existsSync(at('order')) ? fs.readFileSync(at('order'), 'utf8').split('\n').filter(Boolean) : []);
-  const release = (name) => fs.writeFileSync(at(`go-${name}`), '');
-  const run = (...args) => spawnSync('bash', [SCRIPT, ...args], { env, encoding: 'utf8', timeout: 30000 });
-  const waits = (pid) => () => fs.existsSync(at('heavy-line')) && tickets().some((t) => t.endsWith(`-${pid}`));
-  return { home, env, at, tickets, job, order, release, run, waits };
-}
-
-async function until(what, ok) {
-  for (let i = 0; i < 600; i++) {
-    if (ok()) return;
-    await new Promise((r) => setTimeout(r, 50));
-  }
-  assert.fail(`not seen within 30 s: ${what}`);
-}
-
-const deadPid = () => spawnSync('sh', ['-c', 'echo $$'], { encoding: 'utf8' }).stdout.trim();
+import { spawnSync } from 'node:child_process';
+import { BASH, SCRIPT, skip, dirs, queue, until, deadPid } from './heavy-queue-fixture.mjs';
 
 async function arrivalOrder(t, lastIsFirst) {
   const q = queue(t);
@@ -77,7 +33,7 @@ describe('scripts/heavy.sh', { skip }, () => {
   test('order of arrival holds without perl', async () => {
     const bin = fs.mkdtempSync(path.join(os.tmpdir(), 'emberdoor-heavy-bin-'));
     dirs.push(bin);
-    for (const tool of ['bash', 'sh', 'mkdir', 'rmdir', 'rm', 'cat', 'ps', 'find', 'sleep', 'date', 'id', 'cksum', 'cut', 'tr', 'head', 'awk', 'sysctl', 'getconf', 'git']) {
+    for (const tool of ['bash', 'sh', 'mkdir', 'rmdir', 'rm', 'mv', 'cat', 'ps', 'find', 'sleep', 'date', 'id', 'cksum', 'cut', 'tr', 'head', 'awk', 'sysctl', 'getconf', 'git']) {
       const real = spawnSync('sh', ['-c', `command -v ${tool}`], { encoding: 'utf8' }).stdout.trim();
       if (real.startsWith('/')) fs.symlinkSync(real, path.join(bin, tool));
     }
@@ -161,7 +117,7 @@ describe('scripts/heavy.sh', { skip }, () => {
     git('init', '-q');
     git('commit', '-q', '--allow-empty', '-m', 'x');
     assert.equal(git('worktree', 'add', '-q', path.join(root, 'other')).status, 0);
-    const where = (cwd) => spawnSync('bash', [SCRIPT, '--status'], { cwd, env, encoding: 'utf8' }).stdout.split(' (load')[0];
+    const where = (cwd) => spawnSync(BASH, [SCRIPT, '--status'], { cwd, env, encoding: 'utf8' }).stdout.split(' (load')[0];
     assert.equal(where(repo), where(path.join(root, 'other')));
     assert.ok(where(repo).startsWith(`queue: ${root}/heavy-`), where(repo));
   });

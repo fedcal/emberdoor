@@ -1,0 +1,19 @@
+{
+  "register": "journal",
+  "rows": [
+    {"id": "1-a", "entry": "1", "date": "2026-01-05", "kind": "from-document", "account": "5000", "debit": "800.00", "description": "rent", "document": "documents/rent.txt", "preparedBy": "Ada Example"},
+    {"id": "1-b", "entry": "1", "date": "2026-01-05", "kind": "from-document", "account": "2000", "credit": "800.00", "description": "rent", "document": "documents/rent.txt", "preparedBy": "Ada Example"},
+    {"id": "2-a", "entry": "2", "date": "2026-01-31", "kind": "manual", "account": "5100", "debit": "120.50", "description": "hosting", "document": "documents/hosting.txt", "preparedBy": "Ada Example", "approvedBy": "Bruno Example"},
+    {"id": "2-b", "entry": "2", "date": "2026-01-31", "kind": "manual", "account": "2100", "credit": "120.50", "description": "hosting", "document": "documents/hosting.txt", "preparedBy": "Ada Example", "approvedBy": "Bruno Example"},
+    {"id": "3-a", "entry": "3", "date": "2026-01-31", "kind": "from-document", "account": "1100", "debit": "2000.00", "description": "invoice-1", "document": "documents/invoice-1.txt", "preparedBy": "Ada Example"},
+    {"id": "3-b", "entry": "3", "date": "2026-01-31", "kind": "from-document", "account": "4000", "credit": "2000.00", "description": "invoice-1", "document": "documents/invoice-1.txt", "preparedBy": "Ada Example"},
+    {"id": "4-a", "entry": "4", "date": "2026-01-10", "kind": "from-document", "account": "1200", "debit": "300.00", "description": "licence", "document": "documents/licence.txt", "preparedBy": "Ada Example"},
+    {"id": "4-b", "entry": "4", "date": "2026-01-10", "kind": "from-document", "account": "2000", "credit": "300.00", "description": "licence", "document": "documents/licence.txt", "preparedBy": "Ada Example"},
+    {"id": "5-a", "entry": "5", "date": "2026-01-31", "kind": "manual", "account": "5200", "debit": "100.00", "description": "licence", "document": "documents/licence.txt", "preparedBy": "Ada Example", "approvedBy": "Bruno Example"},
+    {"id": "5-b", "entry": "5", "date": "2026-01-31", "kind": "manual", "account": "1200", "credit": "100.00", "description": "licence", "document": "documents/licence.txt", "preparedBy": "Ada Example", "approvedBy": "Bruno Example"},
+    {"id": "6-a", "entry": "6", "date": "2026-02-03", "kind": "from-document", "account": "2100", "debit": "120.50", "description": "hosting", "document": "documents/hosting.txt", "preparedBy": "Ada Example"},
+    {"id": "6-b", "entry": "6", "date": "2026-02-03", "kind": "from-document", "account": "2000", "credit": "120.50", "description": "hosting", "document": "documents/hosting.txt", "preparedBy": "Ada Example"},
+    {"id": "7-a", "entry": "7", "date": "2026-02-28", "kind": "manual", "account": "5200", "debit": "100.00", "description": "licence", "document": "documents/licence.txt", "preparedBy": "Ada Example", "approvedBy": "Bruno Example"},
+    {"id": "7-b", "entry": "7", "date": "2026-02-28", "kind": "manual", "account": "1200", "credit": "100.00", "description": "licence", "document": "documents/licence.txt", "preparedBy": "Ada Example", "approvedBy": "Bruno Example"}
+  ]
+}

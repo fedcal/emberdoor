@@ -1,0 +1,94 @@
+{
+  "format": "register.1",
+  "id": "pay-bands",
+  "title": "Pay bands",
+  "purpose": "Which pay does the organisation offer for each role and level, and who approved it?",
+  "boundary": "A clean check says each band has a range, a currency and a person who approved it. It does not say a band is fair, equal between people who do equal work, or allowed by a collective agreement.",
+  "requirements": [
+    "REQ-K410B-032"
+  ],
+  "fields": {
+    "role": {
+      "type": "text",
+      "about": "The role, spelled as in the job ad.",
+      "required": true
+    },
+    "level": {
+      "type": "text",
+      "about": "The level, when a role has more than one."
+    },
+    "min": {
+      "type": "number",
+      "about": "The lowest pay of the band.",
+      "required": true,
+      "min": 0
+    },
+    "max": {
+      "type": "number",
+      "about": "The highest pay of the band.",
+      "required": true,
+      "min": 0
+    },
+    "currency": {
+      "type": "text",
+      "about": "Three letters.",
+      "required": true,
+      "pattern": "[A-Z]{3}"
+    },
+    "per": {
+      "type": "choice",
+      "about": "What the figures are paid for.",
+      "required": true,
+      "values": [
+        "year",
+        "month",
+        "hour"
+      ]
+    },
+    "approvedBy": {
+      "type": "person",
+      "about": "Who approved the band.",
+      "required": true
+    },
+    "approvedOn": {
+      "type": "date",
+      "about": "The day of the approval.",
+      "required": true,
+      "notFuture": true
+    }
+  },
+  "rules": [
+    {
+      "id": "band-upside-down",
+      "kind": "compare",
+      "field": "min",
+      "is": "<=",
+      "than": {
+        "field": "max"
+      },
+      "why": "The lowest pay is above the highest."
+    },
+    {
+      "id": "two-bands-for-one-level",
+      "kind": "unique",
+      "fields": [
+        "role",
+        "level"
+      ],
+      "why": "Two bands for one level cannot both be the offer."
+    }
+  ],
+  "example": [
+    {
+      "id": "backend-senior",
+      "role": "Backend engineer",
+      "level": "senior",
+      "min": 50000,
+      "max": 65000,
+      "currency": "EUR",
+      "per": "year",
+      "approvedBy": "Ada Example",
+      "approvedOn": "2026-11-02"
+    }
+  ]
+}

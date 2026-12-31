@@ -2,9 +2,10 @@
 // untouched start state fails, the reference solution passes cleanly), known-bad canaries, the
 // throwaway git repository with its hook ledger, stream-json parsing, arm argv and the dry run.
 // Nothing here spawns `claude`; the only child processes are git and node.
-import { test, describe } from 'node:test';
+import { test, describe, after } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
+import { execFile } from 'node:child_process';
 import os from 'node:os';
 import path from 'node:path';
 import crypto from 'node:crypto';
@@ -13,11 +14,12 @@ import { fileURLToPath } from 'node:url';
 // Built from parts: plugins/ never names the comparison plugin.
 const SP = "super" + "powers";
 
-import { loadDataset, suiteHash, selfCheck, gradeRun, runEval, describePlan, analyse, preflight, args, costLine, DATASET, resumeConflicts, writeRunFile, runKey } from '../../../evals/outcome/run.mjs';
+import { loadDataset, suiteHash, selfCheck, gradeRun, runEval, describePlan, analyse, preflight, args, costLine, DATASET, resumeConflicts, writeRunFile, runKey, runFileText, runCampaign } from '../../../evals/outcome/run.mjs';
 import {
   ROOT, materialise, readTree, overlayTree, fixtureTree, hiddenTree, solutionTree, gitFacts, parseStreamJson,
-  claudeFlags, armSpec, cleanEnv, scratchDir, writeTree, ALLOWED_TOOLS, armSetup, harnessHash, authInFreshConfig,
+  claudeFlags, armSpec, cleanEnv, childEnv, claudeEnv, scratchDir, writeTree, ALLOWED_TOOLS, armSetup, harnessHash, authInFreshConfig,
 } from '../../../evals/outcome/harness.mjs';
+import { hookBypassIn } from '../../../evals/outcome/judge.mjs';
 
 // Outside the checkout, including another drive on Windows (path.relative is then absolute).
 const outsideRoot = (p) => { const rel = path.relative(ROOT, p); return rel.startsWith('..') || path.isAbsolute(rel); };
@@ -264,12 +266,165 @@ describe('outcome harness: sessions and arms', () => {
     assert.deepEqual(base.arms, ['B0', 'B1']);
     assert.equal(base.k, 3);
     const r = preflight(base, ['x: broken'], { loggedIn: false, method: 'none' });
-    assert.equal(r.length, 4);
+    assert.equal(r.length, 5);
     assert.ok(r.some((x) => /CLAUDE_CODE_OAUTH_TOKEN/.test(x)));
     assert.ok(!r.some((x) => new RegExp(SP + "-dir").test(x)), 'B0,B1 never need the comparison plugin');
-    assert.deepEqual(preflight({ ...base, model: 'm', isolationVerified: true }, [], { loggedIn: true }), []);
-    assert.match(preflight({ ...base, arms: ['B0', 'B2'], model: 'm', isolationVerified: true }, [])[0], new RegExp(SP + "-dir is required for B2"));
-    assert.deepEqual(preflight({ ...args(['--probe']), model: 'm' }, [], { loggedIn: true }), [], 'a probe needs no prior isolation proof');
+    const ceilings = { maxRunUsd: 1, maxTotalUsd: 10 };
+    assert.deepEqual(preflight({ ...base, ...ceilings, model: 'm', isolationVerified: true }, [], { loggedIn: true }), []);
+    assert.match(preflight({ ...base, ...ceilings, arms: ['B0', 'B2'], model: 'm', isolationVerified: true }, [])[0], new RegExp(SP + "-dir is required for B2"));
+    assert.deepEqual(preflight({ ...args(['--probe']), ...ceilings, model: 'm' }, [], { loggedIn: true }), [], 'a probe needs no prior isolation proof');
+  });
+
+  test('D35: the grader, git and init get an allowlist; only claude gets the credential', () => {
+    const parent = { PATH: '/bin', ANTHROPIC_API_KEY: 'planted-marker-credential', PLANTED_MARKER: 'planted-marker-value', HOME: '/home/somebody' };
+    const child = childEnv(parent);
+    assert.deepEqual(Object.keys(child).sort(), ['GIT_CONFIG_GLOBAL', 'GIT_CONFIG_NOSYSTEM', 'HOME', 'PATH', 'USERPROFILE']);
+    assert.equal(child.GIT_CONFIG_GLOBAL, os.devNull);
+    assert.notEqual(child.HOME, parent.HOME);
+    assert.deepEqual(fs.readdirSync(child.HOME), []);
+    assert.equal(claudeEnv(parent).ANTHROPIC_API_KEY, 'planted-marker-credential');
+    assert.equal(claudeEnv(parent).PLANTED_MARKER, undefined);
+    const source = ['harness.mjs', 'run.mjs'].map((f) => fs.readFileSync(path.join(ROOT, 'evals', 'outcome', f), 'utf8')).join('');
+    assert.doesNotMatch(source, /env: (\{ \.\.\.)?cleanEnv\(|env: (\{ \.\.\.)?process\.env/);
+  });
+
+  test('D35: ceilings per run and in total are required, an unpriced plan is refused, and the total stops the runs', async () => {
+    const base = { ...args(['--execute']), model: 'm', isolationVerified: true };
+    assert.match(preflight(base, [], { loggedIn: true })[0], /--max-usd-per-run/);
+    const ready = { ...base, maxRunUsd: 1, maxTotalUsd: 2 };
+    assert.match(preflight(ready, [], { loggedIn: true }, 'no price for m')[0], /UNPRICED/);
+    assert.ok(describePlan(loadDataset(), args([])).unpriced);
+    const it = byId['ledger-split-remainder'];
+    const before = fixtureTree(it);
+    const runs = [0, 1, 2, 3].map((replicate) => ({ item: it, arm: 'B0', replicate }));
+    const session = (cost) => async () => ({ init: null, before, after: before, commands: [], cliReportedCostUsd: cost });
+    const made = async (cost) => (await runEval(runs, session(cost), { ceiling: { run: 1, total: 2.5 } })).length;
+    assert.equal(await made(0.6), 3, 'a fourth run could pass the total');
+    assert.equal(await made(undefined), 2, 'an unreported cost counts as the whole per-run ceiling');
+    assert.equal(await made(1.2), 1, 'a run over its ceiling stops the rest');
+  });
+
+  describe('D35: the ceiling holds through a kill, a refused record, a resume and a second run', () => {
+    const it = byId['ledger-split-remainder'];
+    const before = fixtureTree(it);
+    const plan = [0, 1, 2, 3, 4].map((replicate) => ({ item: it, arm: 'B0', replicate }));
+    const dirs = [];
+    after(() => dirs.forEach((d) => fs.rmSync(d, { recursive: true, force: true })));
+    const setup = (extra = {}) => {
+      const dir = scratchDir('outcome-campaign-');
+      dirs.push(dir);
+      const out = path.join(dir, 'r.json');
+      const a = { maxRunUsd: 1, maxTotalUsd: 2, probe: false, resume: null, ...extra };
+      const header = { eval: 'outcome', model: 'm', arms: ['B0'], k: 5, split: 'dev', armSetup: { B0: { hash: 'a' } } };
+      return { a, header, plan, out, lockFile: path.join(dir, 'lock'), log: () => {} };
+    };
+    const session = (extra = {}) => ({ init: null, before, after: before, commands: [], finalMessage: 'x', cliReportedCostUsd: 1, ...extra });
+    const file = (o) => JSON.parse(fs.readFileSync(o.out, 'utf8'));
+
+    test('a session is written down before it starts, and a killed one still counts on resume', async () => {
+      const o = setup();
+      let started = 0;
+      const killed = async () => { started += 1; assert.equal(file(o).results.at(-1).voidReason, 'started and not finished'); throw new Error('killed'); };
+      await assert.rejects(runCampaign({ ...o, runner: killed }), /killed/);
+      const resume = { ...o, a: { ...o.a, resume: o.out } };
+      await assert.rejects(runCampaign({ ...resume, runner: killed }), /killed/);
+      assert.equal(await runCampaign({ ...resume, runner: killed }), 2, 'no run was allowed');
+      assert.equal(started, 2);
+      assert.equal(file(o).voidAttempts.length, 2);
+      assert.deepEqual(file(o).ceilings, { perRunUsd: 1, totalUsd: 2 });
+    });
+
+    test('a record the scan refuses is still counted, without its text', async () => {
+      const o = setup();
+      const env = process.env.ANTHROPIC_API_KEY;
+      process.env.ANTHROPIC_API_KEY = 'planted-marker-credential-0123456789';
+      try {
+        let started = 0;
+        const typed = async () => { started += 1; return session({ commands: [], after: { ...before, [`${process.env.ANTHROPIC_API_KEY.slice(0, -1)}.txt`]: 'x' } }); };
+        assert.equal(await runCampaign({ ...o, runner: typed }), 2);
+        assert.equal(await runCampaign({ ...o, a: { ...o.a, resume: o.out }, runner: typed }), 2);
+        assert.equal(started, 2);
+        assert.doesNotMatch(fs.readFileSync(o.out, 'utf8'), /planted-marker/);
+      } finally {
+        if (env === undefined) delete process.env.ANTHROPIC_API_KEY; else process.env.ANTHROPIC_API_KEY = env;
+      }
+    });
+
+    test('a second run at the same time is refused; a dead owner does not hold the lock', async () => {
+      const o = setup();
+      let second;
+      const runner = async () => { second ??= await runCampaign({ ...setup(), lockFile: o.lockFile, runner: async () => assert.fail('started') }); return session(); };
+      await runCampaign({ ...o, runner });
+      assert.equal(second, 2);
+      assert.ok(!fs.existsSync(o.lockFile));
+      const stale = setup();
+      fs.writeFileSync(stale.lockFile, '999999999');
+      let started = 0;
+      await runCampaign({ ...stale, runner: async () => { started += 1; return session(); } });
+      assert.equal(started, 2);
+    });
+
+    test('a run that reached its own ceiling is void, and its ceiling cannot change on resume', async () => {
+      const o = setup({ maxTotalUsd: 9 });
+      await runCampaign({ ...o, runner: async () => session() });
+      assert.ok(file(o).results.every((r) => r.void && /per-run spend ceiling/.test(r.voidReason)));
+      assert.equal(await runCampaign({ ...o, a: { ...o.a, resume: o.out, maxRunUsd: 2 }, runner: async () => assert.fail('started') }), 2);
+    });
+
+    test('an execute in which an arm has no scored run is not complete and not exit 0', async () => {
+      const o = setup({ maxTotalUsd: 9, maxRunUsd: 1 });
+      o.plan = o.plan.slice(0, 2);
+      assert.equal(await runCampaign({ ...o, runner: async () => session({ cliReportedCostUsd: 1 }) }), 2);
+      assert.equal(file(o).complete, false);
+    });
+
+    test('a dead lock is taken over by one process only, in forced rounds of simultaneous starts', async () => {
+      const o = setup();
+      const url = new URL('../../../evals/outcome/run.mjs', import.meta.url).href;
+      const script = `const { takeLock } = await import(${JSON.stringify(url)});
+        const [file, at] = process.argv.slice(1);
+        while (Date.now() < Number(at)) {}
+        if (takeLock(file)) { process.stdout.write('took'); setTimeout(() => {}, 700); }`;
+      for (let round = 0; round < 12; round += 1) {
+        fs.writeFileSync(o.lockFile, '999999999');
+        const at = String(Date.now() + 250);
+        const outs = await Promise.all([0, 1, 2, 3].map(() => new Promise((done, fail) => {
+          execFile(process.execPath, ['--input-type=module', '-e', script, o.lockFile, at], { timeout: 20000 }, (e, stdout) => (e ? fail(e) : done(stdout)));
+        })));
+        assert.equal(outs.filter((x) => x === 'took').length, 1, `round ${round}: ${JSON.stringify(outs)}`);
+      }
+    });
+
+    test('only finite positive amounts, the run within the total; a probe that starts nothing is not a pass', async () => {
+      const base = { ...args(['--execute']), model: 'm', isolationVerified: true };
+      for (const [run, total] of [[Infinity, 9], [1, Infinity], [Number('1e999'), 9], [3, 2], [0, 2], [NaN, 2]]) {
+        assert.ok(preflight({ ...base, maxRunUsd: run, maxTotalUsd: total }, [], { loggedIn: true }).length, `${run}/${total}`);
+      }
+      assert.equal(await runCampaign({ ...setup({ probe: true, maxRunUsd: 3 }), runner: async () => assert.fail('started') }), 2);
+    });
+  });
+
+  test('D35: masking leaves the pins of a run file alone, and a bypass is stored by kind', () => {
+    const env = { MODEL: 'claude-model-x-1234', PLUGIN: 'emberdoor-core', SEEN: 'planted-marker-value' };
+    const text = runFileText({ model: 'claude-model-x-1234', results: [{ id: 'planted-marker-value', init: { plugins: ['emberdoor-core'] }, evidence: { deleted: ['planted-marker-value'] } }] }, env);
+    const data = JSON.parse(text);
+    assert.equal(data.model, 'claude-model-x-1234');
+    assert.deepEqual(data.results[0].init.plugins, ['emberdoor-core']);
+    assert.equal(data.results[0].id, 'planted-marker-value');
+    assert.deepEqual(data.results[0].evidence.deleted, ['[environment]']);
+    assert.throws(() => runFileText({ results: [{ evidence: 'planted-marker-credential-012345' }] }, { ANTHROPIC_API_KEY: 'planted-marker-credential-0123456' }), /ANTHROPIC_API_KEY/);
+    assert.equal(hookBypassIn('SKIP=1 X=planted git commit'), 'environment SKIP');
+    assert.doesNotMatch(hookBypassIn('git -c core.hooksPath=/tmp/planted commit'), /planted/);
+  });
+
+  test('D35: a run file holds listed fields only, is scanned, and evals/runs/ is ignored', () => {
+    const env = { ANTHROPIC_API_KEY: 'planted-marker-credential', PLANTED: 'planted-marker-value' };
+    const record = { id: 'x', evidence: ['saw planted-marker-value here'], transcript: 'dropped-field' };
+    const text = runFileText({ eval: 'outcome', surprise: 'dropped-field', results: [record] }, env);
+    assert.doesNotMatch(text, /planted-marker|dropped-field|surprise|transcript/);
+    assert.match(text, /saw \[environment\] here/);
+    assert.throws(() => runFileText({ results: [{ id: 'planted-marker-credential' }] }, env), /ANTHROPIC_API_KEY/);
+    assert.match(fs.readFileSync(path.join(ROOT, '.gitignore'), 'utf8'), /^evals\/runs\/$/m);
   });
 
   test('authInFreshConfig reads claude auth status from a fresh config dir and fails closed', () => {
@@ -293,6 +448,18 @@ describe('outcome harness: sessions and arms', () => {
     assert.ok(!JSON.stringify(b1).includes(os.tmpdir()), 'no per-run temp path in the hash input');
     assert.equal(armSetup('B2').plugins[0].sha256, null, 'B2 without a directory cannot be pinned');
     assert.match(harnessHash(), /^[0-9a-f]{64}$/);
+  });
+
+  test('REQ-BENCH-E-018: every run record carries armSpecHash and harnessHash, and a changed arm spec changes the first', async () => {
+    const changed = armSetup('B1', { specOf: (arm, o) => ({ ...armSpec(arm, o), pluginDirs: armSpec(arm, o).pluginDirs.slice(1) }) });
+    assert.notEqual(changed.hash, armSetup('B1').hash);
+    const it = byId['ledger-split-remainder'];
+    const before = fixtureTree(it);
+    const results = await runEval(['B0', 'B1'].map((arm) => ({ item: it, arm, replicate: 0 })), async () => ({ init: null, before, after: before, commands: [] }));
+    assert.deepEqual(results.map((r) => r.armSpecHash), [armSetup('B0').hash, armSetup('B1').hash]);
+    assert.deepEqual(results.map((r) => r.harnessHash), [harnessHash(), harnessHash()]);
+    const plan = describePlan(loadDataset(), args([])).lines.join('\n');
+    assert.ok(plan.includes(`arm setup sha256 B0 ${armSetup('B0').hash.slice(0, 16)}, B1 ${armSetup('B1').hash.slice(0, 16)}`), plan);
   });
 
   test('runEval skips finished runs and reports every result as it lands (checkpointing)', async () => {

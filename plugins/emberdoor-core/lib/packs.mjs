@@ -25,7 +25,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 
-import { packFormat, packProblems, predicateFacts, factKnown, UNVERIFIED } from './pack-rules.mjs';
+import { LEGAL_FORMATS, packFormat, packProblems, predicateFacts, factKnown, IMPLIED_FACTS, UNVERIFIED } from './pack-rules.mjs';
 import { packSources, enabledPluginNames, defaultPluginsDir } from './plugins.mjs';
 import { runChecks } from './checks.mjs';
 
@@ -65,8 +65,8 @@ function normalize(doc, format, { plugin, root, file }) {
   const origin = { pack: key, plugin, pluginRoot: root };
   return {
     format, kind, id: header.id, key, plugin, pluginRoot: root, file, header: { ...header },
-    parent: format === 'pack.v2' ? header.parent ?? null : null,
-    appliesWhen: format === 'pack.v2' ? header.appliesWhen ?? null : null,
+    parent: LEGAL_FORMATS.includes(format) ? header.parent ?? null : null,
+    appliesWhen: LEGAL_FORMATS.includes(format) ? header.appliesWhen ?? null : null,
     ...(doc.stack ? { stack: doc.stack, boundary: doc.boundary } : {}),
     controls: (doc.controls ?? []).map((c) => normalizeControl(c, origin)),
     subdivisions: (doc.subdivisions ?? []).map((s) => ({
@@ -167,6 +167,10 @@ export function controlsOf(resolved, { inherited = true } = {}) {
   return [...resolved.controls, ...resolved.subdivisions.flatMap((s) => s.controls), ...(inherited ? resolved.inheritedControls ?? [] : [])];
 }
 
+/** [fact, from] for each fact that a yes named by this control makes true and the profile does not. No other control sees it. */
+const impliedFor = (control, profile) => predicateFacts(control.appliesWhen).filter((from) => profile?.[from] === true)
+  .flatMap((from) => (IMPLIED_FACTS[from] ?? []).filter((fact) => profile[fact] !== true).map((fact) => [fact, from]));
+
 const value = (profile, fact, format) => {
   if (!factKnown(fact, format)) return 'unknown';
   const v = profile?.[fact];
@@ -205,10 +209,14 @@ export function applicability(resolved, control, profile = {}) {
   const subs = [...resolved.subdivisions, ...(resolved.ancestors ?? []).flatMap((a) => a.subdivisions)];
   if (control.subdivision) preds.push(subs.find((s) => s.id === control.subdivision)?.appliesWhen);
   preds.push(control.appliesWhen);
-  const r = andAll(preds.filter(Boolean).map((p) => evaluatePredicate(p, profile, fmt)));
+  const implications = impliedFor(control, profile);
+  const facts = [...new Set(preds.filter(Boolean).flatMap(predicateFacts))];
+  const read = { ...profile, ...Object.fromEntries(implications.map(([fact]) => [fact, true])) };
+  const r = andAll(preds.filter(Boolean).map((p) => evaluatePredicate(p, read, fmt)));
   const status = r.value === true ? 'in-scope' : r.value === false ? 'not-applicable' : 'undetermined';
-  const unrecognised = [...new Set(preds.filter(Boolean).flatMap(predicateFacts))].filter((f) => !factKnown(f, fmt));
-  return { status, unknown: [...new Set(r.unknown)], deciding: [...new Set(r.deciding)], ...(unrecognised.length ? { unrecognised } : {}) };
+  const unrecognised = facts.filter((f) => !factKnown(f, fmt));
+  const implied = implications.filter(([fact]) => facts.includes(fact)).map(([fact, from]) => `${fact} from ${from}`);
+  return { status, unknown: [...new Set(r.unknown)], deciding: [...new Set(r.deciding)], ...(implied.length ? { implied } : {}), ...(unrecognised.length ? { unrecognised } : {}) };
 }
 
 /** The compliance-check.v1 statuses this control may take. Guidance never yields non-compliant. */

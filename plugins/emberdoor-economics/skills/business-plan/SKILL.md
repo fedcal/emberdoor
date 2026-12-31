@@ -224,6 +224,7 @@ Model files to `.emberdoor/economics/model/` from the CSV templates; narrative f
 - `references/unit-economics.md` — CAC, LTV, payback, cohorts, and how each is faked
 - `references/sensitivity.md` — tornado, two-way tables, switching values, scenario coherence
 - `references/templates/pl-monthly.csv` · `cashflow.csv` · `unit-economics.csv`
+- `references/templates/cash-flow-statement.csv`: money that has already moved, tied to the bank balance
 - `references/templates/sensitivity-table.md` · `business-plan-summary.md`
 
 ## Interop

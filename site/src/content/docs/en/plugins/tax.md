@@ -3,7 +3,7 @@ title: emberdoor-tax
 description: "Takes you to the tax adviser with facts, dated official texts, dates and questions. It gives no tax advice and files nothing. Incubating."
 sidebar:
   order: 7.3
-last_reviewed: "2026-12-24"
+last_reviewed: "2026-12-31"
 ---
 
 `emberdoor-tax` is **incubating** and off by default. Its first slice does one job: it turns what worries you
@@ -34,12 +34,13 @@ writes down who asked, what for and until when. Without it it goes on, and says 
 ```
 
 The skill asks who the taxpayer is and in which countries it sells, employs people or runs servers. It then keeps
-two registers:
+three registers, the last one only with more than one country:
 
 | Register | What it holds |
 |---|---|
 | `obligations` | the tax dates, on the project's one calendar, each with the authority's page and the day it was read |
 | `tax-positions` | each choice that touches tax: the facts, the official text, how sure a named person is, and the question for the adviser |
+| `cross-border-facts` | what you have in other countries: staff, servers, stock, customers, contracts. `crossborder-facts-check.mjs` lists the questions still open |
 
 ```bash
 emberdoor.mjs register check obligations
@@ -90,6 +91,7 @@ This plugin registers no hooks.
 ## Limits
 
 - A clean check does not say that a position is right, or that an authority will accept it.
-- No country's taxes, rates or dates ship with the plugin. No tax pack exists yet.
+- No country's taxes, rates or dates ship with this plugin. The lists for the EU, Italy, the United Kingdom and the United States are
+  in [`emberdoor-accounting`](/en/plugins/accounting/#limits).
 - It reports what is late, not what is close: there is no warning window yet.
 - The people named in these registers are real. Keep the files out of git unless you decide otherwise.

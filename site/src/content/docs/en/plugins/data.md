@@ -6,7 +6,7 @@ sidebar:
 last_reviewed: "2026-12-08"
 ---
 
-`emberdoor-data` is for data scientists and ML engineers who must say whether a dataset can answer a question before a model is trained, and what must exist before a notebook becomes a service. It detects the stack (pandas, Java data-mining code with Weka or Smile, R, SQL or dbt) before choosing tools or vocabulary. It ships 4 agents and 4 skills.
+`emberdoor-data` is for data scientists and ML engineers who must say whether a dataset can answer a question before a model is trained, and what must exist before a notebook becomes a service. It detects the stack (pandas, Java data-mining code with Weka or Smile, R, SQL or dbt) before choosing tools or vocabulary. It ships 4 agents and 5 skills.
 
 ## Enable it
 
@@ -62,6 +62,7 @@ Install and enable it with the three lines below. The plugin ships `defaultEnabl
 | `evaluate-model` | `/emberdoor-data:evaluate-model [model-card] [--subgroup column]` | `/emberdoor-data:evaluate-model models/churn-v3.md --subgroup region` |
 | `explore-dataset` | `/emberdoor-data:explore-dataset [dataset-path] [--question "..."]` | `/emberdoor-data:explore-dataset data/orders.csv --question "does the refund rate differ by channel?"` |
 | `productionise-notebook` | `/emberdoor-data:productionise-notebook [notebook-or-script-path] [--target batch\|service\|scheduled\|jar]` | `/emberdoor-data:productionise-notebook notebooks/churn.ipynb --target batch` |
+| `run-experiment` | `/emberdoor-data:run-experiment <registration.json> [--size \| --export <file.csv>]` | `/emberdoor-data:run-experiment experiments/signup.json --export exports/signup.csv` |
 | `train-model` | `/emberdoor-data:train-model [dataset-profile] [--task classification\|regression\|forecasting\|ranking]` | `/emberdoor-data:train-model data/orders.profile.md --task classification` |
 
 | Skill | Use it when | Input → output |
@@ -69,6 +70,7 @@ Install and enable it with the three lines below. The plugin ships `defaultEnabl
 | `evaluate-model` | Use before a model is approved for production, before a stakeholder repeats an accuracy or R² number in a meeting, when a metric was picked before the problem was understood, or when subgroup or fairness performance has never been checked. Produces docs/models/<model>.evaluation.md. | plan.v1 (from train-model) -> review.v1 + docs/models/<model>.evaluation.md |
 | `explore-dataset` | Use when starting a new analysis or ML project, when someone hands over a dataset with no documentation, before any modelling pipeline is built on top of it, or when a model's suspiciously high accuracy needs an explanation. Produces docs/data/<dataset>.profile.md and a leakage checklist. | requirement.v1 -> plan.v1 + docs/data/<dataset>.profile.md |
 | `productionise-notebook` | Use when a notebook produces a result someone wants to rely on repeatedly, before a model or analysis moves from "someone's laptop" to a shared or scheduled environment, when a notebook cannot be re-run top-to-bottom and reproduce its own output, or when there is no plan for noticing when a shipped model goes stale. Produces src/<module>/, tests, a pinned environment manifest, and a monitoring checklist. | docs/models/<model>.card.md -> src/<module>/ + .emberdoor/runbooks/<model>-monitoring.md |
+| `run-experiment` | Use when someone plans an A/B test, asks how many users it needs, wants to stop one early, or shares a winning variant. Never gives a verdict before the registered size, and never a bare p-value. Not for exploring past data (explore-dataset), for training or judging a model (evaluate-model), or for more than two variants. | a hypothesis -> a committed registration, then an effect with its interval |
 | `train-model` | Use when a dataset has already been explored and judged sufficient, before writing "the model achieves X%" anywhere, when someone proposes adding model complexity without a baseline comparison, or when a Java data-mining pipeline (regression trees, pattern mining) needs the same rigour as a Python one. Produces docs/models/<model>.card.md and a versioned training run. | plan.v1 (from explore-dataset) -> plan.v1 + docs/models/<model>.card.md |
 
 | Skill | Model | Effort | Invoked by | Tools | Declared agent | Forks |
@@ -76,6 +78,7 @@ Install and enable it with the three lines below. The plugin ships `defaultEnabl
 | `evaluate-model` | `sonnet` | `medium` | you or Claude | Allowed tools: `Read`, `Grep`, `Glob`, `Bash`, `Write`, `Edit`, `mcp:blackboard_read` | `emberdoor-data:model-evaluator` | yes |
 | `explore-dataset` | `sonnet` | `medium` | you or Claude | Allowed tools: `Read`, `Grep`, `Glob`, `Bash`, `Write`, `Edit` | `emberdoor-data:data-analyst` | yes |
 | `productionise-notebook` | `sonnet` | `medium` | you or Claude | Allowed tools: `Read`, `Grep`, `Glob`, `Bash`, `Write`, `Edit` | `emberdoor-data:mlops-engineer` | no |
+| `run-experiment` | `sonnet` | `medium` | you or Claude | all tools |  | no |
 | `train-model` | `sonnet` | `medium` | you or Claude | Allowed tools: `Read`, `Grep`, `Glob`, `Bash`, `Write`, `Edit` | `emberdoor-data:ml-engineer` | no |
 
 Claude Code reads `agent` together with `context: fork`. Where the Forks column says no, the skill only names the agent in its own text.
@@ -131,6 +134,24 @@ node <plugin>/scripts/check-data-loads.mjs --products .emberdoor/registers/data-
 The second counts the rows that break a rule you wrote (`notNull`, `unique`, `range`, `enum`) and names the first, never its value. The
 third compares the newest load with the owner's target and finds rows that were read and never written. A missing column, an
 empty snapshot and a product with no load answer 2. They never say that the data are right.
+
+## Experiments
+
+`run-experiment` writes an A/B test down before it starts, and reads it only when it is over.
+
+```bash
+node scripts/readout.mjs experiments/signup.json --size
+node scripts/readout.mjs experiments/signup.json --export exports/signup.csv
+```
+
+| Exit | Meaning |
+|---|---|
+| 0 | The effect and its interval |
+| 1 | The registration was committed on or after the first day, changed after its commit, or names too few units for its effect |
+| 2 | No verdict: fewer units than registered, still running, or an export that is not one row for each unit |
+
+You choose the significance and the power: neither has a default. The script compares two variants, by a share or by a mean. It never
+prints an effect before the registered size, and it does not know whether the units were assigned at random.
 
 ## Hooks
 

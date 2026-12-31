@@ -23,9 +23,11 @@ import { refusedWrites } from '../lib/safe-write.mjs';
 import { secondFolder, secondFolderReason } from '../lib/state-folder-rules.mjs';
 import { stateName } from '../lib/state-folders.mjs';
 import {
-  isSwitchboardFile, writeNames, secretExempt, secretIn, secretReason, protectedGlob, protectedReason, switchboardReason, isAlwaysAsked,
+  isSwitchboardFile, toolWrite, unplainReason, secretExempt, secretIn, secretReason, protectedGlob, protectedReason, switchboardReason, isAlwaysAsked,
 } from '../lib/write-rules.mjs';
 import { hardLinkedSettings } from '../lib/settings-link.mjs';
+import { HOOKS_OFF_WHY, afterTool, settingsHere, switchedOff, textOf } from '../lib/hooks-off.mjs';
+import { UNWATCHED } from '../lib/shell-questions.mjs';
 
 failClosedOnCrash('guard-write');
 const { input, problem } = await readGateInput();
@@ -83,10 +85,10 @@ if (unreadable) failClosed(root, 'guard-write', unreadable, input);
 if (!file) noOpinion();
 // Where the write lands, under every name a rule can match it by: relative to the session's
 // working directory as the tool resolves it, to every governing root, and through symlinks
-// (lib/write-rules.mjs, writeNames).
+// (lib/write-rules.mjs, toolWrite).
 const sessionCwd = typeof input.cwd === 'string' && input.cwd ? input.cwd : stateRoot;
-const where = writeNames({ policy, stateRoot, cwd: sessionCwd, file });
-const { rel, names } = where;
+const where = toolWrite({ policy, stateRoot, cwd: sessionCwd, file });
+const { rel, names, targets } = where;
 
 // `.example`, `.sample` and `.template` files hold placeholders: secretExempt() skips them, and
 // nothing else (no directory is exempt, issue #180).
@@ -99,7 +101,7 @@ if (content && !secretExempt(where)) {
 }
 
 // A second state folder beside the project's own (lib/state-folder-rules.mjs).
-const second = secondFolder(where.target);
+const second = targets.map(secondFolder).find(Boolean);
 if (second) {
   recordMetric(root, { kind: 'gate_blocked', gate: 'second-state-folder', file: rel });
   decide('PreToolUse', 'deny', secondFolderReason(second));
@@ -109,9 +111,27 @@ if (second) {
 // rule off, approvals.json satisfies the two-person rule. Each is in DEFAULT_PROTECTED_PATHS, but a
 // project's own protectedPaths replaces that list and an override for `protected-path` would
 // silence it, so they are checked here on their own: always asked, never overridable.
-if (names.some(isSwitchboardFile) || isSwitchboardFile(file) || hardLinkedSettings(where.target, stateRoot)) {
+if (names.some(isSwitchboardFile) || isSwitchboardFile(file) || targets.some((t) => hardLinkedSettings(t, stateRoot))) {
   recordMetric(root, { kind: 'gate_escalated', gate: 'emberdoor-config', file: rel });
   decide('PreToolUse', 'ask', switchboardReason(rel));
+}
+
+// The settings of Claude Code can switch every hook off, and with them these gates (lib/hooks-off.mjs).
+const watched = settingsHere({ cwd: sessionCwd });
+const settings = targets.find((t) => watched(t) === 'file');
+if (settings) {
+  const before = textOf(settings);
+  const after = afterTool(before, ti);
+  const off = after === null ? null : switchedOff(before, after);
+  if (off) {
+    recordMetric(root, { kind: 'gate_escalated', gate: 'hooks-off', file: rel });
+    decide('PreToolUse', 'ask', `Emberdoor gate \`hooks-off\`: ${HOOKS_OFF_WHY[off](rel)}\n${UNWATCHED}`);
+  }
+}
+
+if (!where.plain) {
+  recordMetric(root, { kind: 'gate_escalated', gate: 'protected-path', file: rel });
+  decide('PreToolUse', 'ask', `Emberdoor gate \`protected-path\`: ${unplainReason('This call writes')}`);
 }
 
 const hit = protectedGlob(cfg.protectedPaths, names);

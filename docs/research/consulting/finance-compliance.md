@@ -398,10 +398,10 @@ Two sources were read only through the page-fetch tool and have no row in the sc
 | `C-FATF-01` | fatf-gafi.org | <https://www.fatf-gafi.org/en/topics/fatf-recommendations.html> | 403 | 2026-12-08T12:23:13Z |
 | `C-FATF-02` | fatf-gafi.org | <https://www.fatf-gafi.org/en/publications/Fatfrecommendations/Fatf-recommendations.html> | 403 | 2026-12-08T12:24:05Z |
 | `C-IAA-01` | actuaries.org | <https://actuaries.org/publications/isaps/> | 404 | 2026-12-08T12:23:15Z |
-| `C-ISO-01` | iso.org | <https://www.iso.org/standard/65694.html> | 403 | 2026-12-08T12:24:00Z |
-| `C-ISO-02` | iso.org | <https://www.iso.org/standard/22301> | 403 | 2026-12-08T12:24:00Z |
-| `C-ISO-03` | iso.org | <https://www.iso.org/standard/75080.html> | 403 | 2026-12-08T12:24:01Z |
-| `C-ISO-04` | iso.org | <https://www.iso.org/standard/85816.html> | 403 | 2026-12-08T12:24:01Z |
+| `C-ISO-01` | the ISO site | ISO catalogue, page 65694 | 403 | 2026-12-08T12:24:00Z |
+| `C-ISO-02` | the ISO site | ISO catalogue, page 22301 | 403 | 2026-12-08T12:24:00Z |
+| `C-ISO-03` | the ISO site | ISO catalogue, page 75080 | 403 | 2026-12-08T12:24:01Z |
+| `C-ISO-04` | the ISO site | ISO catalogue, page 85816 | 403 | 2026-12-08T12:24:01Z |
 | `C-OECD-01` | oecd.org | <https://www.oecd.org/en/topics/sub-issues/transfer-pricing.html> | 403 | 2026-12-08T12:23:13Z |
 | `C-OECD-02` | oecd.org | <https://www.oecd.org/en/publications/oecd-transfer-pricing-guidelines-for-multinational-enterprises-and-tax-administrations-2022_0e655865-en.html> | 403 | 2026-12-08T12:24:05Z |
 | `C-PCAOB-01` | pcaobus.org | <https://pcaobus.org/oversight/registration> | 403 | 2026-12-08T12:26:50Z |

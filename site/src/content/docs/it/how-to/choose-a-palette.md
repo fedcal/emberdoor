@@ -3,7 +3,7 @@ title: Scegliere e controllare una palette
 description: Da un colore del brand a una palette misurata, con più opzioni, e il controllo che gli avvisi restino distinti per chi vede i colori in modo diverso.
 sidebar:
   order: 3
-last_reviewed: "2026-12-24"
+last_reviewed: "2026-12-31"
 ---
 
 Usa questa pagina quando un prodotto ha il colore del brand o del logo e gli manca il resto: superfici,
@@ -88,6 +88,27 @@ una parola.
 | 1 | almeno un problema |
 | 2 | nessun problema, ma qualcosa non è stato misurabile; in CI trattalo come un fallimento |
 
+## Trovare i colori che un prodotto usa già
+
+Chiedi a Claude i colori presenti nel codice, oppure esegui `extract-colours.mjs` dalla cartella `scripts` della
+skill su una cartella. Elenca ogni colore con i punti in cui compare e raggruppa quelli quasi uguali.
+
+Esce con 0 solo quando ha letto per intero ogni file che può disegnare qualcosa. Vale per i fogli di stile, i
+file JSON e di token, un tema scritto come soli dati, e HTML o SVG senza programmi al loro interno. In ogni altro
+script, componente o template elenca i colori che trova, segnala il file come `NOT READ` ed esce con 2, perché un
+programma può creare un colore in modi che nessun lettore copre. Anche ogni altro file sorgente viene segnalato,
+qualunque cosa contenga. Su un'applicazione aspettati quindi 2, e guarda i file indicati.
+
+Se alcune cartelle non contengono interfacce, per esempio un back end, indicale una volta sola nelle impostazioni
+del progetto:
+
+```json title=".emberdoor/config.json"
+{ "architecture": { "foldersWithoutInterface": ["backend", "tools/import"] } }
+```
+
+Vengono lasciate fuori, e ogni esecuzione le elenca come escluse dal progetto, con il numero di file. I percorsi
+partono dalla radice del progetto. I caratteri jolly e l'intero progetto vengono rifiutati.
+
 ## Mettere testo sul vetro
 
 Per una superficie traslucida e sfocata usa `/emberdoor-dev:apply-visual-style glassmorphism`. Il suo controllo
@@ -105,4 +126,5 @@ trasparenza, quindi offri anche un'impostazione nel prodotto.
   `loweredBy` (persona, data, motivo), altrimenti il controllo esce con 2.
 - I controlli leggono i token, non la pagina. Guarda la pagina per verificare che l'icona ci sia davvero.
 - Il costo della sfocatura su un dispositivo debole non è misurato.
-- Emberdoor per ora non disegna loghi e non ne crea le varianti di colore.
+- Emberdoor non disegna loghi. Da un logo in SVG ricava le versioni per fondo chiaro, fondo scuro e un solo colore.
+- L'elenco dei colori non comprende quelli dentro le immagini, tranne gli SVG.

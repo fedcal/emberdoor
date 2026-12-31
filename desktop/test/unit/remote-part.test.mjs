@@ -16,6 +16,7 @@ import { answer, createCommands } from '../../src/main/commands.mjs';
 import { PARTS } from '../../src/parts/index.mjs';
 import { testHost } from '../host.mjs';
 import { CHANGED, deliveryText } from '../named-there.mjs';
+import { until } from '../wait.mjs';
 
 const read = (name) => readFileSync(new URL(`../${name}`, import.meta.url), 'utf8');
 const EXAMPLE = JSON.parse(read('remote.fixture.json'));
@@ -163,7 +164,7 @@ test('a program is stopped by its time and by the person, also one that does not
     assert.deepEqual([late.code, late.reason, isThere('late')], [null, 'timeout', false]);
     const stop = new AbortController();
     const going = start('left', { signal: stop.signal });
-    while (!isThere('left')) await new Promise((resolve) => { setTimeout(resolve, 20); });
+    await until('the program has started', () => isThere('left'));
     stop.abort();
     const left = await going;
     assert.deepEqual([left.code, left.reason, isThere('left')], [null, 'stopped', false]);

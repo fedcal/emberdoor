@@ -87,6 +87,8 @@ Thresholds are `[given]` by the sponsor. Do not invent them; propose them and ge
 `AC` must come from a system of record, not from memory. Name the source per cost category —
 timesheets, purchase ledger, cloud billing export, `ai-spend-report` — and the cut-off day of
 the period. An actual whose source is not named is not an actual.
+When the journal is kept with `emberdoor-accounting`, fill the register `budget-lines` and run
+`scripts/reconcile-ledger-budget.mjs --period YYYY-MM` before every review.
 
 Set the cadence: monthly is the default; weekly for short or high-burn projects. **Fixed
 cadence, not on-demand** — a review that only happens when someone is worried is a review that
@@ -199,8 +201,11 @@ numbers · `blackboard_write` returned VALID.
 
 ## What this skill deliberately does not cover
 
-- **Statutory or management accounting.** Not a general ledger, not month-end close, not
-  accruals, not audit. Figures here are for control, not for filing.
+- **Statutory or management accounting.** This skill keeps no general ledger, closes no month and
+  audits nothing. Figures here are for control, not for filing.
+- **Accruals and cut-off, in this skill.** The plugin does check them: `scripts/check-cutoff.mjs` finds an
+  invoice booked in the wrong month or an accrual that is missing, and `scripts/reconcile-ledger-budget.mjs`
+  compares the actuals of a report with the ledger. Both read the journal of `emberdoor-accounting`.
 - **Schedule management.** No critical path, no resource levelling. SPI is a cost-based proxy
   for schedule and a poor one near the end of a project — it converges to 1.0 as work
   completes regardless of lateness. Say so when you report it late in a project.

@@ -3,7 +3,7 @@ title: emberdoor-marketing
 description: "Checks for what leaves a project to be looked at: a post package, an image set and a finished video. It publishes and generates nothing."
 sidebar:
   order: 14
-last_reviewed: "2026-12-24"
+last_reviewed: "2026-12-31"
 ---
 
 `emberdoor-marketing` is **incubating** and off by default. It checks files that leave a project to be
@@ -12,8 +12,8 @@ video or voice.
 
 Every check ends the same way: **0** the checks that ran passed, **1** there are defects, **2**
 something could not be measured. A setting of the wrong type, an option nobody knows, a file that cannot be
-understood or an SVG element the check does not read is in the last group. When there are both, the result is **2** and the
-defects are still printed. Each run prints what it does not cover. A clean run does not mean
+understood or an SVG element the check does not read is in the last group. When there are both, both lists are printed; the
+result is **1** for a post, a set of images or a video, and **2** for the [data checks](#more-checks). Each run prints what it does not cover. A clean run does not mean
 that a piece is lawful, true or good. This is not legal or professional advice.
 
 ## A post a person can publish
@@ -60,6 +60,10 @@ fast, too long, numbers that differ from the approved script), rights and consen
 disclosures, and loudness if you set a target and already have `ffmpeg`. Subtitle limits have an
 English starting value only: for another language set your own, or the answer is 2.
 
+A video that a model made must say so in its first scene and in its description. The check knows a fixed list of English
+and Italian wordings, such as "Made with AI" or "Realizzato con l'IA", and no setting extends it. Other languages are not
+read. It is a list of words, not a reading of the sentence: an unusual denial can still pass.
+
 ## Rights of each asset
 
 The `asset-rights` register holds one row per picture, font, track or clip: where it comes from, the
@@ -89,11 +93,23 @@ Install and enable it with the three lines below. The plugin ships `defaultEnabl
 <!-- gen:agents:start -->
 | Agent | Model | Effort | Max turns | Tools | Notes |
 |---|---|---|---|---|---|
+| `communications-lead` | `sonnet` | `medium` | 40 | all tools except `NotebookEdit` |  |
 | `content-editor` | `sonnet` | `medium` | 40 | all tools |  |
+| `marketing-planner` | `sonnet` | `medium` | 40 | all tools except `NotebookEdit` |  |
+| `media-analyst` | `sonnet` | `medium` | 40 | all tools except `Write`, `Edit`, `NotebookEdit` |  |
+| `search-analyst` | `haiku` | `low` | 40 | all tools except `Write`, `Edit`, `NotebookEdit` |  |
+| `social-manager` | `sonnet` | `medium` | 40 | all tools except `NotebookEdit` |  |
+| `tracking-architect` | `sonnet` | `medium` | 40 | all tools except `NotebookEdit` |  |
 
 | Agent | Use it when | Writes |
 |---|---|---|
-| `content-editor` | Use when outbound copy (a release announcement, a post) must be drafted or revised from a brief with sourced claims and checked against channel limits. Do not use to set positioning (positioning-strategist), time a launch, or publish anything. | `handoff.v2` → `.emberdoor/blackboard/<wave>/content-editor.json` |
+| `communications-lead` | Use when an announcement pack or a holding statement must be prepared, each factual sentence with its source, an approver and any embargo date recorded. Do not use for changelogs, upgrade guides or advisories (release-communicator), a launch plan (launch-strategist), a single post (content-editor) or an incident review (postmortem). | `plan.v1` → `.emberdoor/blackboard/<wave>/communications-lead.json` |
+| `content-editor` | Use when outbound copy (a post, a short release announcement) must be drafted or revised from a brief with sourced claims and checked against channel limits. Do not use to set positioning (positioning-strategist), time a launch, fill a calendar or draft replies (social-manager), prepare an announcement pack, embargoed or holding statement (communications-lead), or publish anything. | `handoff.v2` → `.emberdoor/blackboard/<wave>/content-editor.json` |
+| `marketing-planner` | Use when a period marketing plan must be built or revised from positioning, segments and a budget split across channels, with a registered metric and a baseline per objective. Do not use for one person's publishing cadence (audience-builder), one launch (launch-strategist) or a delivery roadmap (roadmap-planner). | `plan.v1` → `.emberdoor/blackboard/<wave>/marketing-planner.json` |
+| `media-analyst` | Use when an advertising spend or performance export has arrived, or a media plan is drafted, to compare it with the plan and propose a reallocation with its arithmetic. Do not use for cloud or model costs (finops-analyst, ai-cost-controller) or the period marketing plan (marketing-planner). | `review.v1` → `.emberdoor/blackboard/<wave>/media-analyst.json` |
+| `search-analyst` | Use when the built-site check or a saved search export has many findings to sort, grouping them by page template and ranking by affected URLs. Do not use to plan what to publish (audience-builder), to fix page speed (frontend-performance-engineer) or to write pages (technical-writer). | `review.v1` → `.emberdoor/blackboard/<wave>/search-analyst.json` |
+| `social-manager` | Use when a social content calendar must be filled or checked, public replies drafted from a mentions or comments export, or a listening digest and partnership rows read. Do not use to write one announcement or post package (content-editor), a press or holding statement (communications-lead) or release notes (release-communicator). | `plan.v1` → `.emberdoor/blackboard/<wave>/social-manager.json` |
+| `tracking-architect` | Use when a tool that holds customer data is added, or a conversion is defined or redefined, to settle the system of record per customer field and each conversion across tools. Do not use to design a database schema (database-architect) or to review how code handles personal data (privacy-engineer). | `review.v1` → `.emberdoor/blackboard/<wave>/tracking-architect.json` |
 <!-- gen:agents:end -->
 
 ## Skills
@@ -125,3 +141,33 @@ Claude Code reads `agent` together with `context: fork`. Where the Forks column 
 <!-- gen:hooks:start -->
 This plugin registers no hooks.
 <!-- gen:hooks:end -->
+
+## More checks
+
+Each script is in the plugin’s `scripts/` folder, runs with `node`, writes no file and answers 0, 1 or 2. Its header says which files and columns it reads. When one of these has defects and also something it could not measure,
+it answers 2 and prints both.
+
+| Script | What it checks |
+|---|---|
+| `check-campaign-links.mjs --links <file>` | campaign tags, lower case, allowed medium, no personal data |
+| `check-segments.mjs` | segments with graded evidence; a consent basis for mailed segments in the EU |
+| `check-calendar.mjs` | the content calendar: complete rows, nothing overdue or colliding, disclosure flag, length |
+| `check-assets.mjs` | each asset used has an unexpired right for that channel |
+| `check-plan.mjs` | the marketing plan: baseline, known metric, budget that adds up |
+| `check-brand-kit.mjs` | the files of the brand kit exist and have rights |
+| `check-replies.mjs` | drafted public replies cite a source for prices, refunds and dates |
+| `listen.mjs --export <csv>` | what is said, as counts by theme |
+| `check-partners.mjs` | sponsored rows resolve to a partner and a dated disclosure rule |
+| `check-conversions.mjs <report>` | conversions are defined; returns name model and window |
+| `check-data-map.mjs --catalogue <json>` | each customer field: system of record and deletion path |
+| `check-lifecycle.mjs` | automated messages have an owner, a stop and a basis |
+| `check-contacts.mjs <csv>` | each contact has a source, a date and a basis |
+| `check-paid-search.mjs --export <csv> --site <dir>` | ads point at built pages, tagged and planned |
+| `campaign-report.mjs --export <csv>` | spend efficiency with the attribution model written beside it |
+| `tracking-check.mjs --source <dir>` | analytics calls against the tracking plan |
+| `check-site.mjs <dir>` | titles, descriptions, canonical, robots, sitemap, orphans, depth, JSON-LD |
+
+## What the department never does
+
+It never publishes, sends or spends, and it never says that a claim, a disclosure or a consent basis is lawful.
+These lines are instructions and the limits of the scripts, not a gate, so a person still checks the output.

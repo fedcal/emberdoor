@@ -88,10 +88,11 @@ $ emberdoor usage ingest session.jsonl --wave audit-2026-12
 Recorded 1 usage event(s) from the transcript source. Counts only; no prompt or tool content is read.  [exit 0]
 
 $ emberdoor usage ingest session.jsonl --wave audit-2026-12
-Already ingested (same content): transcript source, nothing written.  [exit 0]
+Already ingested (no new counts): transcript source, nothing written.  [exit 0]
 
 $ emberdoor usage ingest
-usage: emberdoor usage ingest <otlp-metrics.jsonl | transcript.jsonl> [--wave <name>] [--workflow <name>]  [exit 1]
+usage: emberdoor usage ingest <otlp-metrics.jsonl | transcript.jsonl> [--wave <name>] [--workflow <name>]
+       emberdoor usage ingest --rebuild <file>...  [exit 1]
 ```
 <!-- /gen:ingest -->
 
@@ -108,6 +109,26 @@ Measured usage (from OpenTelemetry metrics or transcripts you ingested)
   Cost: run the ai-spend-report aggregate script; with no pricing.json it prints <<UNPRICED>>.
 ```
 <!-- /gen:measured -->
+
+Una trascrizione si conta risposta per risposta, con l'identificativo del messaggio che porta: un file
+reimportato aggiunge solo il nuovo, comunque sia cambiato. Gli identificativi si conservano come hash in
+`.emberdoor/metrics/replies.jsonl`. Quando una versione precedente ha registrato la sessione e il file non è
+un'aggiunta a ciò che aveva letto, non si conta nulla e il comando dice perché (esito 2). Un'esportazione di
+metriche si confronta solo dall'inizio: va importata mentre cresce, non riscritta.
+
+I totali registrati prima della 0.4.1 possono essere troppo alti. Per contare di nuovo da capo, indica tutte le
+trascrizioni o esportazioni delle sessioni registrate:
+
+```bash
+emberdoor usage ingest --rebuild <file>...
+```
+
+Sposta le registrazioni precedenti in una cartella con la data, non cancella nulla, lascia al loro posto gli eventi
+dei gate e rifiuta, senza cambiare nulla, quando una sessione o un file di subagente registrato non è tra questi. Quando una lettura
+registrata non è contenuta in nessun file, per esempio in uno riscritto nel frattempo, aggiungi `--accept-loss` per
+contare solo ciò che c'è. I nomi di ondata e di flusso non vengono riportati: restano in quella cartella. Mentre è
+in corso un secondo comando viene rifiutato; dopo un'interruzione `emberdoor tokens` dice che i totali sono
+incompleti finché non lo esegui di nuovo.
 
 ## Etichette e rapporto di cache-read
 

@@ -1,0 +1,24 @@
+{
+  "format": "register.1",
+  "id": "tax-rates",
+  "title": "Tax rates we copied",
+  "purpose": "Which tax rates do we use, for what, from when, and on which page did we read them?",
+  "boundary": "No rate ships with this plugin. A clean check says every rate has a source and a first day. It does not say that a rate is right, or that it fits a sale.",
+  "requirements": ["REQ-CONS-FIN-024"],
+  "regulated": ["tax-return-filing"],
+  "fields": {
+    "jurisdiction": { "type": "text", "about": "The country in two small letters, for example it. A region follows after a dash.", "required": true, "pattern": "[a-z]{2}(-[a-z0-9]+)*" },
+    "appliesTo": { "type": "text", "about": "What the rate is for, in the words of the source.", "required": true },
+    "taxRate": { "type": "text", "about": "The rate in percent, as text, as the source gives it.", "required": true, "pattern": "[0-9]+([.][0-9]+)?" },
+    "validFrom": { "type": "date", "about": "The first day it applies.", "required": true },
+    "validTo": { "type": "date", "about": "The last day it applies, when the source gives one." },
+    "source": { "type": "source", "about": "The page of the tax authority or the law, the day somebody read it, and the day to read it again as expires.", "required": true }
+  },
+  "rules": [
+    { "id": "ends-before-it-starts", "kind": "compare", "when": { "validTo": { "filled": true } }, "field": "validTo", "is": ">=", "than": { "field": "validFrom" }, "why": "A rate that ends before its first day never applies." },
+    { "id": "same-rate-twice", "kind": "unique", "fields": ["jurisdiction", "appliesTo", "validFrom"], "why": "Two rates for the same thing from the same day leave open which one is meant." }
+  ],
+  "example": [
+    { "id": "example-rate", "jurisdiction": "xx", "appliesTo": "An invented country, so that nobody copies this rate", "taxRate": "0", "validFrom": "2026-01-01", "source": { "title": "Example Tax Authority, table of rates", "url": "https://example.org/rates", "checkedOn": "2026-01-02" } }
+  ]
+}
