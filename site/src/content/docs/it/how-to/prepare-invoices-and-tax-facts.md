@@ -1,6 +1,6 @@
 ---
 title: Preparare fatture e dati fiscali
-description: Confronta le fatture da emettere con l'elenco europeo o italiano, trova i passaggi a mano prima di una dichiarazione IVA britannica e raccogli i dati sulla sales tax.
+description: Confronta le fatture da emettere con l’elenco europeo o italiano, trova i passaggi a mano prima della dichiarazione IVA britannica e i dati di sales tax.
 sidebar:
   order: 20
 last_reviewed: "2026-12-31"
