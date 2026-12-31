@@ -96,6 +96,16 @@ const VARS = [
     it: 'Il tempo, in millisecondi, che `emberdoor stacks check` dà a uno script di un pacchetto per il suo strumento. Segue `--timeout`.',
   },
   {
+    name: 'DJANGO_SETTINGS_MODULE', audience: 'user',
+    en: 'The Django settings to load, such as `shop.settings.production`. The Django pack of `emberdoor stacks check` judges these instead of the ones `manage.py` names.',
+    it: 'Le impostazioni di Django da caricare, per esempio `shop.settings.production`. Il pacchetto Django di `emberdoor stacks check` giudica queste al posto di quelle indicate da `manage.py`.',
+  },
+  {
+    name: 'VIRTUAL_ENV', audience: 'runtime',
+    en: 'The Python environment that is switched on. The Django pack of `emberdoor stacks check` uses its Python when the project has no `.venv` or `venv` folder.',
+    it: 'L\'ambiente Python attivo. Il pacchetto Django di `emberdoor stacks check` usa il suo Python quando il progetto non ha una cartella `.venv` o `venv`.',
+  },
+  {
     name: 'RUBOCOP_OPTS', audience: 'user',
     en: 'Options that RuboCop adds to every run. The Ruby pack of `emberdoor stacks check` does not start RuboCop when one could rewrite files or change what is reported.',
     it: 'Opzioni che RuboCop aggiunge a ogni esecuzione. Il pacchetto Ruby di `emberdoor stacks check` non avvia RuboCop quando una potrebbe riscrivere file o cambiare ciò che viene segnalato.',

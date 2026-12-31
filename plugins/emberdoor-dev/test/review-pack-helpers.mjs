@@ -2,7 +2,8 @@
  * Replaying what a real tool printed (ROADMAP M104). fixtures/review-packs/<pack>.json holds small projects, and
  * for each the arguments, exit code and output of the real tool, recorded in a container with no network. A
  * test makes the project again, puts a program of the same name on PATH that prints the recording, and runs the
- * pack through the command a person types. No test needs the tool or a network.
+ * pack through the command a person types. A tool marked `package` is a package of the project: its program is put in
+ * node_modules instead. No test needs the tool or a network.
  */
 import fs from 'node:fs';
 import os from 'node:os';
@@ -30,7 +31,7 @@ const fs = require('node:fs'); const path = require('node:path');
 const here = process.cwd(); const args = process.argv.slice(2);
 const runs = JSON.parse(fs.readFileSync(path.join(__dirname, 'runs.json'), 'utf8'));
 const same = (said, given) => said === given || (said.includes('{temp}') && new RegExp('^' + said.replace(/[.*+?^$()|[\\]\\\\]/g, '\\\\$&').replace('{temp}', '.*stack-tool-[^/]+') + '$').test(given));
-const run = runs.find((r) => r.tool === path.basename(__filename) && r.args.length === args.length && r.args.every((a, i) => same(a.replaceAll('{project}', here), args[i])));
+const run = runs.find((r) => r.tool === path.basename(__filename, '.cjs') && r.args.length === args.length && r.args.every((a, i) => same(a.replaceAll('{project}', here), args[i])));
 if (!run) { console.error('no recording for: ' + args.join(' ')); process.exit(99); }
 process.stdout.write(run.stdout.replaceAll('{project}', here)); process.stderr.write(run.stderr.replaceAll('{project}', here));
 process.exitCode = run.code;
@@ -38,8 +39,16 @@ process.exitCode = run.code;
 
 function player(recording, name) {
   const bin = tree({ 'runs.json': recording.cases[name].runs });
-  for (const { name: tool } of recording.tools) fs.writeFileSync(path.join(bin, tool), PLAYER, { mode: 0o755 });
+  for (const { name: tool } of recording.tools.filter((t) => !t.package)) fs.writeFileSync(path.join(bin, tool), PLAYER, { mode: 0o755 });
   return bin;
+}
+
+/** The tools that are packages of the project, as an install puts them there. */
+function packages(recording, name) {
+  return Object.fromEntries(recording.tools.filter((t) => t.package).flatMap(({ name: tool }) => {
+    const home = `node_modules/${tool}`;
+    return [[`${home}/package.json`, JSON.stringify({ name: tool, bin: { [tool]: `${tool}.cjs` } })], [`${home}/${tool}.cjs`, PLAYER], [`${home}/runs.json`, JSON.stringify(recording.cases[name].runs)]];
+  }));
 }
 
 /**
@@ -55,19 +64,19 @@ function onlyGitAnd(bin) {
   return bin;
 }
 
-function check(id, recording, name, bin) {
-  const root = project(recording.cases[name].files);
+function check(id, recording, name, bin, installed = {}) {
+  const root = project({ ...recording.cases[name].files, ...installed });
   const before = snapshot(root);
   const found = onlyGitAnd(bin);
-  const r = cli(root, ['stacks', 'check', id, '--json', '--plugins-dir', PLUGINS], { ...today(recording), ...(process.platform === 'win32' ? { Path: found, PATH: found } : { PATH: found }) });
+  const r = cli(root, ['stacks', 'check', id, '--json', '--plugins-dir', PLUGINS], { ...today(recording), VIRTUAL_ENV: '', DJANGO_SETTINGS_MODULE: '', ...(process.platform === 'win32' ? { Path: found, PATH: found } : { PATH: found }) });
   const report = JSON.parse(r.out).packs[0];
   const findings = report.findings.map((f) => [f.severity, `${f.location?.file}:${f.location?.line}`, f.title.split(': ')[0]]).sort((a, b) => a[1].localeCompare(b[1]));
   return { code: r.code, findings, said: r.err, item: (item) => report.items.find((i) => i.id === item), unchanged: JSON.stringify(before) === JSON.stringify(snapshot(root)) };
 }
 
 /** Run pack `id` on the recorded project `name`, with the recorded output of its tools. */
-export const replay = (id, name, recording = readRecording(id)) => check(id, recording, name, player(recording, name));
-/** The same with no such program on PATH. */
+export const replay = (id, name, recording = readRecording(id)) => check(id, recording, name, player(recording, name), packages(recording, name));
+/** The same with no such program on PATH or in node_modules. */
 export const withoutTools = (id, name, recording = readRecording(id)) => check(id, recording, name, tree());
 
 /** What scripts/<script> answers to `args` in a project with these files: its reasons, or true when it has none. */

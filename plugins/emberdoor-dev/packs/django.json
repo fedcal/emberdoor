@@ -1,0 +1,108 @@
+{
+  "schema": "pack.v6",
+  "pack": {
+    "id": "django",
+    "kind": "stack",
+    "name": "Django",
+    "scope": "A Django project: what its own system checks say about models, URLs, admin and production settings, and what only a reader can judge.",
+    "lastReviewed": null
+  },
+  "boundary": {
+    "never": [
+      "says that code is correct or secure: it reports what these checks can see",
+      "opens a database, applies or writes a migration, or installs a package",
+      "calls a project clean when Django could not load it, or counted more issues than could be read",
+      "turns an item of the reading list into a finding: no tool looked at it"
+    ],
+    "notCovered": [
+      "What the settings and the apps of the project do when Django loads them: they are programs, and could change a file, such as a log, or use the network",
+      "Settings other than those read: manage.py names them, and DJANGO_SETTINGS_MODULE replaces them. With development settings the check deploy speaks of those",
+      "Checks the project switches off with SILENCED_SYSTEM_CHECKS, and checks that need a database",
+      "Whether a migration is missing: makemigrations --check may open the database, so the command is shown and not run",
+      "Code the system checks do not look at: views, forms, templates and queries are in the reading list",
+      "Dependencies, build and Python version: the Python pack checks them, and runs beside this one",
+      "Support dates of Django: the dated table of Emberdoor does not hold them"
+    ]
+  },
+  "stack": {
+    "detect": { "stacks": ["python"], "evidence": [{ "kind": "regex", "target": "manage.py", "pattern": "DJANGO_SETTINGS_MODULE" }] },
+    "runsCode": "manage.py check loads the settings, the apps, the models and the URLs of the project, and those are programs. It serves no request and opens no database by itself.",
+    "verify": [
+      { "kind": "lint", "command": "python manage.py check --deploy --fail-level WARNING", "needs": [{ "kind": "regex", "target": "manage.py", "pattern": "DJANGO_SETTINGS_MODULE" }] },
+      { "kind": "lint", "command": "python manage.py makemigrations --check --dry-run", "needs": [{ "kind": "regex", "target": "manage.py", "pattern": "DJANGO_SETTINGS_MODULE" }] },
+      { "kind": "test", "command": "python manage.py test", "needs": [{ "kind": "regex", "target": "manage.py", "pattern": "DJANGO_SETTINGS_MODULE" }] }
+    ],
+    "lifecycle": [],
+    "checks": [
+      {
+        "id": "system",
+        "title": "Django reports a problem in the project",
+        "severity": "high",
+        "kind": "script",
+        "target": "scripts/django/check.mjs",
+        "args": ["system"],
+        "starts": "python manage.py check",
+        "needs": [{ "kind": "regex", "target": "manage.py", "pattern": "DJANGO_SETTINGS_MODULE" }],
+        "failureMode": "Settings, models, URLs or the admin do not fit together: the project does not start, or fails when that part is used.",
+        "remedy": "The code in the finding, such as fields.E300, is explained in the reference of the system checks.",
+        "source": { "title": "Django: system check framework, reference", "url": "https://docs.djangoproject.com/en/6.0/ref/checks/", "checkedOn": "2026-12-31" }
+      },
+      {
+        "id": "deploy",
+        "title": "The settings that were read are not fit for production",
+        "severity": "medium",
+        "kind": "script",
+        "target": "scripts/django/check.mjs",
+        "args": ["deploy"],
+        "starts": "python manage.py check --deploy --tag security",
+        "needs": [{ "kind": "regex", "target": "manage.py", "pattern": "DJANGO_SETTINGS_MODULE" }],
+        "failureMode": "In production these settings leave out a protection: cookies sent without encryption, error pages that show the code, or a key that can be guessed.",
+        "remedy": "When these are the settings for development, run this again with DJANGO_SETTINGS_MODULE set to those of production; otherwise correct them.",
+        "source": { "title": "Django: deployment checklist", "url": "https://docs.djangoproject.com/en/6.0/howto/deployment/checklist/", "checkedOn": "2026-12-31" }
+      }
+    ],
+    "tools": [],
+    "reading": [
+      {
+        "id": "raw-sql",
+        "title": "Input is written into a query",
+        "severity": "high",
+        "look": "raw(), extra(), RawSQL and cursor.execute() with an f-string, % or format. Values belong in params.",
+        "failureMode": "A person changes the query: reads what belongs to others, or deletes it.",
+        "source": { "title": "Django: performing raw SQL queries", "url": "https://docs.djangoproject.com/en/6.0/topics/db/sql/", "checkedOn": "2026-12-31" }
+      },
+      {
+        "id": "unsafe-html",
+        "title": "Text of a user is marked as safe HTML",
+        "severity": "high",
+        "look": "mark_safe, the filter safe and autoescape off, on content a person can write.",
+        "failureMode": "A script of the writer runs in the browser of the reader, with the rights of the reader.",
+        "source": { "title": "Django: security", "url": "https://docs.djangoproject.com/en/6.0/topics/security/", "checkedOn": "2026-12-31" }
+      },
+      {
+        "id": "csrf-exempt",
+        "title": "A view that changes data is taken out of the CSRF protection",
+        "severity": "high",
+        "look": "csrf_exempt on a view that relies on the session cookie. A webhook that checks a signature is another case.",
+        "failureMode": "A page of another site changes data in the name of whoever is logged in.",
+        "source": { "title": "Django: cross site request forgery protection", "url": "https://docs.djangoproject.com/en/6.0/ref/csrf/", "checkedOn": "2026-12-31" }
+      },
+      {
+        "id": "query-in-loop",
+        "title": "A query for each row",
+        "severity": "medium",
+        "look": "A related object read in a loop, in a template or in a serializer, over a queryset without select_related or prefetch_related.",
+        "failureMode": "A page with 200 rows asks the database 201 times: it is fast in tests and slow with real data.",
+        "source": { "title": "Django: database access optimization", "url": "https://docs.djangoproject.com/en/6.0/topics/db/optimization/", "checkedOn": "2026-12-31" }
+      },
+      {
+        "id": "before-commit",
+        "title": "Work is started before the transaction is saved",
+        "severity": "medium",
+        "look": "A task, an e-mail or a cache change inside atomic, or in a signal, without transaction.on_commit.",
+        "failureMode": "The task looks for a row that is not there yet, or the e-mail speaks of an order that was rolled back.",
+        "source": { "title": "Django: database transactions", "url": "https://docs.djangoproject.com/en/6.0/topics/db/transactions/", "checkedOn": "2026-12-31" }
+      }
+    ]
+  }
+}

@@ -1,0 +1,326 @@
+{
+  "note": "Recorded by running the pack on these files with the real tool, in a container with no network. {project} stands for the folder of the project, {temp} for the temporary folder of the run.",
+  "recordedOn": "2026-12-31",
+  "tools": [
+    {
+      "name": "python3",
+      "version": "Python 3.15.3",
+      "image": "python:3-slim, with Django 6.1.4"
+    }
+  ],
+  "cases": {
+    "clean": {
+      "files": {
+        "requirements.txt": "Django==6.1.4\n",
+        "manage.py": "import os\nimport sys\n\nif __name__ == \"__main__\":\n    os.environ.setdefault(\"DJANGO_SETTINGS_MODULE\", \"shop.settings\")\n    from django.core.management import execute_from_command_line\n    execute_from_command_line(sys.argv)\n",
+        "shop/__init__.py": "",
+        "shop/urls.py": "urlpatterns = []\n",
+        "orders/__init__.py": "",
+        "shop/settings.py": "SECRET_KEY = \"\".join(chr(code) for code in range(40, 100))\nDEBUG = False\nALLOWED_HOSTS = [\"shop.example\"]\nROOT_URLCONF = \"shop.urls\"\nINSTALLED_APPS = [\"orders\"]\nDEFAULT_AUTO_FIELD = \"django.db.models.BigAutoField\"\nMIDDLEWARE = [\n    \"django.middleware.security.SecurityMiddleware\",\n    \"django.middleware.csrf.CsrfViewMiddleware\",\n    \"django.middleware.clickjacking.XFrameOptionsMiddleware\",\n]\nSECURE_SSL_REDIRECT = True\nSECURE_HSTS_SECONDS = 31536000\nSECURE_HSTS_INCLUDE_SUBDOMAINS = True\nSECURE_HSTS_PRELOAD = True\nSESSION_COOKIE_SECURE = True\nCSRF_COOKIE_SECURE = True\n",
+        "orders/models.py": "from django.db import models\n\n\nclass Order(models.Model):\n    title = models.CharField(max_length=80)\n"
+      },
+      "runs": [
+        {
+          "tool": "python3",
+          "args": [
+            "manage.py",
+            "check",
+            "--no-color"
+          ],
+          "code": 0,
+          "stdout": "System check identified no issues (0 silenced).\n",
+          "stderr": ""
+        },
+        {
+          "tool": "python3",
+          "args": [
+            "manage.py",
+            "check",
+            "--deploy",
+            "--tag",
+            "security",
+            "--no-color"
+          ],
+          "code": 0,
+          "stdout": "System check identified no issues (0 silenced).\n",
+          "stderr": ""
+        }
+      ],
+      "exit": 0
+    },
+    "faulty": {
+      "files": {
+        "requirements.txt": "Django==6.1.4\n",
+        "manage.py": "import os\nimport sys\n\nif __name__ == \"__main__\":\n    os.environ.setdefault(\"DJANGO_SETTINGS_MODULE\", \"shop.settings\")\n    from django.core.management import execute_from_command_line\n    execute_from_command_line(sys.argv)\n",
+        "shop/__init__.py": "",
+        "shop/urls.py": "urlpatterns = []\n",
+        "orders/__init__.py": "",
+        "shop/settings.py": "SECRET_KEY = \"\".join(chr(code) for code in range(40, 100))\nDEBUG = True\nALLOWED_HOSTS = [\"shop.example\"]\nROOT_URLCONF = \"shop.urls\"\nINSTALLED_APPS = [\"orders\"]\nDEFAULT_AUTO_FIELD = \"django.db.models.BigAutoField\"\nMIDDLEWARE = [\n    \"django.middleware.security.SecurityMiddleware\",\n    \"django.middleware.csrf.CsrfViewMiddleware\",\n    \"django.middleware.clickjacking.XFrameOptionsMiddleware\",\n]\nSECURE_SSL_REDIRECT = True\nSECURE_HSTS_SECONDS = 31536000\nSECURE_HSTS_INCLUDE_SUBDOMAINS = True\nSECURE_HSTS_PRELOAD = True\nSESSION_COOKIE_SECURE = True\nCSRF_COOKIE_SECURE = True\nSESSION_COOKIE_SECURE = False\n",
+        "orders/models.py": "from django.db import models\n\n\nclass Order(models.Model):\n    title = models.CharField()\n    owner = models.ForeignKey(\"people.Person\", on_delete=models.CASCADE)\n    note = models.TextField(null=True, unique=False)\n"
+      },
+      "runs": [
+        {
+          "tool": "python3",
+          "args": [
+            "manage.py",
+            "check",
+            "--no-color"
+          ],
+          "code": 1,
+          "stdout": "",
+          "stderr": "SystemCheckError: System check identified some issues:\n\nERRORS:\norders.Order.owner: (fields.E300) Field defines a relation with model 'people.Person', which is either not installed, or is abstract.\norders.Order.owner: (fields.E307) The field orders.Order.owner was declared with a lazy reference to 'people.person', but app 'people' isn't installed.\norders.Order.title: (fields.E120) CharFields must define a 'max_length' attribute.\n\nSystem check identified 3 issues (0 silenced).\n"
+        },
+        {
+          "tool": "python3",
+          "args": [
+            "manage.py",
+            "check",
+            "--deploy",
+            "--tag",
+            "security",
+            "--no-color"
+          ],
+          "code": 0,
+          "stdout": "",
+          "stderr": "System check identified some issues:\n\nWARNINGS:\n?: (security.W018) You should not have DEBUG set to True in deployment.\n\nSystem check identified 1 issue (0 silenced).\n"
+        }
+      ],
+      "exit": 1
+    },
+    "silenced": {
+      "files": {
+        "requirements.txt": "Django==6.1.4\n",
+        "manage.py": "import os\nimport sys\n\nif __name__ == \"__main__\":\n    os.environ.setdefault(\"DJANGO_SETTINGS_MODULE\", \"shop.settings\")\n    from django.core.management import execute_from_command_line\n    execute_from_command_line(sys.argv)\n",
+        "shop/__init__.py": "",
+        "shop/urls.py": "urlpatterns = []\n",
+        "orders/__init__.py": "",
+        "shop/settings.py": "SECRET_KEY = \"\".join(chr(code) for code in range(40, 100))\nDEBUG = True\nALLOWED_HOSTS = [\"shop.example\"]\nROOT_URLCONF = \"shop.urls\"\nINSTALLED_APPS = [\"orders\"]\nDEFAULT_AUTO_FIELD = \"django.db.models.BigAutoField\"\nMIDDLEWARE = [\n    \"django.middleware.security.SecurityMiddleware\",\n    \"django.middleware.csrf.CsrfViewMiddleware\",\n    \"django.middleware.clickjacking.XFrameOptionsMiddleware\",\n]\nSECURE_SSL_REDIRECT = True\nSECURE_HSTS_SECONDS = 31536000\nSECURE_HSTS_INCLUDE_SUBDOMAINS = True\nSECURE_HSTS_PRELOAD = True\nSESSION_COOKIE_SECURE = True\nCSRF_COOKIE_SECURE = True\nSILENCED_SYSTEM_CHECKS = [\"security.W018\"]\n",
+        "orders/models.py": "from django.db import models\n\n\nclass Order(models.Model):\n    title = models.CharField(max_length=80)\n"
+      },
+      "runs": [
+        {
+          "tool": "python3",
+          "args": [
+            "manage.py",
+            "check",
+            "--no-color"
+          ],
+          "code": 0,
+          "stdout": "System check identified no issues (0 silenced).\n",
+          "stderr": ""
+        },
+        {
+          "tool": "python3",
+          "args": [
+            "manage.py",
+            "check",
+            "--deploy",
+            "--tag",
+            "security",
+            "--no-color"
+          ],
+          "code": 0,
+          "stdout": "System check identified no issues (1 silenced).\n",
+          "stderr": ""
+        }
+      ],
+      "exit": 0
+    },
+    "no-setting": {
+      "files": {
+        "requirements.txt": "Django==6.1.4\n",
+        "manage.py": "import os\nimport sys\n\nif __name__ == \"__main__\":\n    os.environ.setdefault(\"DJANGO_SETTINGS_MODULE\", \"shop.settings\")\n    from django.core.management import execute_from_command_line\n    execute_from_command_line(sys.argv)\n",
+        "shop/__init__.py": "",
+        "shop/urls.py": "urlpatterns = []\n",
+        "orders/__init__.py": "",
+        "shop/settings.py": "SECRET_KEY = \"\".join(chr(code) for code in range(40, 100))\nDEBUG = False\nALLOWED_HOSTS = [\"shop.example\"]\nROOT_URLCONF = \"shop.urls\"\nINSTALLED_APPS = [\"orders\"]\nDEFAULT_AUTO_FIELD = \"django.db.models.BigAutoField\"\nMIDDLEWARE = [\n    \"django.middleware.security.SecurityMiddleware\",\n    \"django.middleware.csrf.CsrfViewMiddleware\",\n    \"django.middleware.clickjacking.XFrameOptionsMiddleware\",\n]\nSECURE_SSL_REDIRECT = True\nSECURE_HSTS_SECONDS = 31536000\nSECURE_HSTS_INCLUDE_SUBDOMAINS = True\nSECURE_HSTS_PRELOAD = True\nSESSION_COOKIE_SECURE = True\nCSRF_COOKIE_SECURE = True\nimport os\nKEY = os.environ[\"SHOP_KEY\"]\n",
+        "orders/models.py": "from django.db import models\n\n\nclass Order(models.Model):\n    title = models.CharField(max_length=80)\n"
+      },
+      "runs": [
+        {
+          "tool": "python3",
+          "args": [
+            "manage.py",
+            "check",
+            "--no-color"
+          ],
+          "code": 1,
+          "stdout": "",
+          "stderr": "Traceback (most recent call last):\n  File \"{project}/manage.py\", line 7, in <module>\n    execute_from_command_line(sys.argv)\n    ~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^\n  File \"/usr/local/lib/python3.15/site-packages/django/core/management/__init__.py\", line 443, in execute_from_command_line\n    utility.execute()\n    ~~~~~~~~~~~~~~~^^\n  File \"/usr/local/lib/python3.15/site-packages/django/core/management/__init__.py\", line 383, in execute\n    settings.INSTALLED_APPS\n  File \"/usr/local/lib/python3.15/site-packages/django/conf/__init__.py\", line 122, in __getattr__\n    self._setup(name)\n    ~~~~~~~~~~~^^^^^^\n  File \"/usr/local/lib/python3.15/site-packages/django/conf/__init__.py\", line 109, in _setup\n    self._wrapped = Settings(settings_module)\n                    ~~~~~~~~^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.15/site-packages/django/conf/__init__.py\", line 253, in __init__\n    mod = importlib.import_module(self.SETTINGS_MODULE)\n  File \"/usr/local/lib/python3.15/importlib/__init__.py\", line 88, in import_module\n    return _bootstrap._gcd_import(name[level:], package, level)\n           ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"<frozen importlib._bootstrap>\", line 1394, in _gcd_import\n  File \"<frozen importlib._bootstrap>\", line 1358, in _find_and_load\n  File \"<frozen importlib._bootstrap>\", line 1254, in _find_and_load_unlocked\n  File \"<frozen importlib._bootstrap>\", line 862, in _load_unlocked\n  File \"<frozen importlib._bootstrap_external>\", line 751, in exec_module\n  File \"<frozen importlib._bootstrap>\", line 496, in _call_with_frames_removed\n  File \"{project}/shop/settings.py\", line 19, in <module>\n    KEY = os.environ[\"SHOP_KEY\"]\n          ~~~~~~~~~~^^^^^^^^^^^^\n  File \"<frozen os>\", line 729, in __getitem__\nKeyError: 'SHOP_KEY'\n"
+        },
+        {
+          "tool": "python3",
+          "args": [
+            "manage.py",
+            "check",
+            "--deploy",
+            "--tag",
+            "security",
+            "--no-color"
+          ],
+          "code": 1,
+          "stdout": "",
+          "stderr": "Traceback (most recent call last):\n  File \"{project}/manage.py\", line 7, in <module>\n    execute_from_command_line(sys.argv)\n    ~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^\n  File \"/usr/local/lib/python3.15/site-packages/django/core/management/__init__.py\", line 443, in execute_from_command_line\n    utility.execute()\n    ~~~~~~~~~~~~~~~^^\n  File \"/usr/local/lib/python3.15/site-packages/django/core/management/__init__.py\", line 383, in execute\n    settings.INSTALLED_APPS\n  File \"/usr/local/lib/python3.15/site-packages/django/conf/__init__.py\", line 122, in __getattr__\n    self._setup(name)\n    ~~~~~~~~~~~^^^^^^\n  File \"/usr/local/lib/python3.15/site-packages/django/conf/__init__.py\", line 109, in _setup\n    self._wrapped = Settings(settings_module)\n                    ~~~~~~~~^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.15/site-packages/django/conf/__init__.py\", line 253, in __init__\n    mod = importlib.import_module(self.SETTINGS_MODULE)\n  File \"/usr/local/lib/python3.15/importlib/__init__.py\", line 88, in import_module\n    return _bootstrap._gcd_import(name[level:], package, level)\n           ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"<frozen importlib._bootstrap>\", line 1394, in _gcd_import\n  File \"<frozen importlib._bootstrap>\", line 1358, in _find_and_load\n  File \"<frozen importlib._bootstrap>\", line 1254, in _find_and_load_unlocked\n  File \"<frozen importlib._bootstrap>\", line 862, in _load_unlocked\n  File \"<frozen importlib._bootstrap_external>\", line 751, in exec_module\n  File \"<frozen importlib._bootstrap>\", line 496, in _call_with_frames_removed\n  File \"{project}/shop/settings.py\", line 19, in <module>\n    KEY = os.environ[\"SHOP_KEY\"]\n          ~~~~~~~~~~^^^^^^^^^^^^\n  File \"<frozen os>\", line 729, in __getitem__\nKeyError: 'SHOP_KEY'\n"
+        }
+      ],
+      "exit": 2
+    },
+    "broken-code": {
+      "files": {
+        "requirements.txt": "Django==6.1.4\n",
+        "manage.py": "import os\nimport sys\n\nif __name__ == \"__main__\":\n    os.environ.setdefault(\"DJANGO_SETTINGS_MODULE\", \"shop.settings\")\n    from django.core.management import execute_from_command_line\n    execute_from_command_line(sys.argv)\n",
+        "shop/__init__.py": "",
+        "shop/urls.py": "urlpatterns = []\n",
+        "orders/__init__.py": "",
+        "shop/settings.py": "SECRET_KEY = \"\".join(chr(code) for code in range(40, 100))\nDEBUG = False\nALLOWED_HOSTS = [\"shop.example\"]\nROOT_URLCONF = \"shop.urls\"\nINSTALLED_APPS = [\"orders\"]\nDEFAULT_AUTO_FIELD = \"django.db.models.BigAutoField\"\nMIDDLEWARE = [\n    \"django.middleware.security.SecurityMiddleware\",\n    \"django.middleware.csrf.CsrfViewMiddleware\",\n    \"django.middleware.clickjacking.XFrameOptionsMiddleware\",\n]\nSECURE_SSL_REDIRECT = True\nSECURE_HSTS_SECONDS = 31536000\nSECURE_HSTS_INCLUDE_SUBDOMAINS = True\nSECURE_HSTS_PRELOAD = True\nSESSION_COOKIE_SECURE = True\nCSRF_COOKIE_SECURE = True\n",
+        "orders/models.py": "from django.db import models\n\n\nclass Order(models.Model):\n    title = models.CharField(\n"
+      },
+      "runs": [
+        {
+          "tool": "python3",
+          "args": [
+            "manage.py",
+            "check",
+            "--no-color"
+          ],
+          "code": 1,
+          "stdout": "",
+          "stderr": "Traceback (most recent call last):\n  File \"{project}/manage.py\", line 7, in <module>\n    execute_from_command_line(sys.argv)\n    ~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^\n  File \"/usr/local/lib/python3.15/site-packages/django/core/management/__init__.py\", line 443, in execute_from_command_line\n    utility.execute()\n    ~~~~~~~~~~~~~~~^^\n  File \"/usr/local/lib/python3.15/site-packages/django/core/management/__init__.py\", line 417, in execute\n    django.setup()\n    ~~~~~~~~~~~~^^\n  File \"/usr/local/lib/python3.15/site-packages/django/__init__.py\", line 24, in setup\n    apps.populate(settings.INSTALLED_APPS)\n    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.15/site-packages/django/apps/registry.py\", line 116, in populate\n    app_config.import_models()\n    ~~~~~~~~~~~~~~~~~~~~~~~~^^\n  File \"/usr/local/lib/python3.15/site-packages/django/apps/config.py\", line 269, in import_models\n    self.models_module = import_module(models_module_name)\n                         ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.15/importlib/__init__.py\", line 88, in import_module\n    return _bootstrap._gcd_import(name[level:], package, level)\n           ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"<frozen importlib._bootstrap>\", line 1394, in _gcd_import\n  File \"<frozen importlib._bootstrap>\", line 1358, in _find_and_load\n  File \"<frozen importlib._bootstrap>\", line 1254, in _find_and_load_unlocked\n  File \"<frozen importlib._bootstrap>\", line 862, in _load_unlocked\n  File \"<frozen importlib._bootstrap_external>\", line 747, in exec_module\n  File \"<frozen importlib._bootstrap_external>\", line 881, in get_code\n  File \"<frozen importlib._bootstrap_external>\", line 810, in source_to_code\n  File \"<frozen importlib._bootstrap>\", line 496, in _call_with_frames_removed\n  File \"{project}/orders/models.py\", line 5\n    title = models.CharField(\n                            ^\nSyntaxError: '(' was never closed\n"
+        },
+        {
+          "tool": "python3",
+          "args": [
+            "manage.py",
+            "check",
+            "--deploy",
+            "--tag",
+            "security",
+            "--no-color"
+          ],
+          "code": 1,
+          "stdout": "",
+          "stderr": "Traceback (most recent call last):\n  File \"{project}/manage.py\", line 7, in <module>\n    execute_from_command_line(sys.argv)\n    ~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^\n  File \"/usr/local/lib/python3.15/site-packages/django/core/management/__init__.py\", line 443, in execute_from_command_line\n    utility.execute()\n    ~~~~~~~~~~~~~~~^^\n  File \"/usr/local/lib/python3.15/site-packages/django/core/management/__init__.py\", line 417, in execute\n    django.setup()\n    ~~~~~~~~~~~~^^\n  File \"/usr/local/lib/python3.15/site-packages/django/__init__.py\", line 24, in setup\n    apps.populate(settings.INSTALLED_APPS)\n    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.15/site-packages/django/apps/registry.py\", line 116, in populate\n    app_config.import_models()\n    ~~~~~~~~~~~~~~~~~~~~~~~~^^\n  File \"/usr/local/lib/python3.15/site-packages/django/apps/config.py\", line 269, in import_models\n    self.models_module = import_module(models_module_name)\n                         ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.15/importlib/__init__.py\", line 88, in import_module\n    return _bootstrap._gcd_import(name[level:], package, level)\n           ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"<frozen importlib._bootstrap>\", line 1394, in _gcd_import\n  File \"<frozen importlib._bootstrap>\", line 1358, in _find_and_load\n  File \"<frozen importlib._bootstrap>\", line 1254, in _find_and_load_unlocked\n  File \"<frozen importlib._bootstrap>\", line 862, in _load_unlocked\n  File \"<frozen importlib._bootstrap_external>\", line 747, in exec_module\n  File \"<frozen importlib._bootstrap_external>\", line 881, in get_code\n  File \"<frozen importlib._bootstrap_external>\", line 810, in source_to_code\n  File \"<frozen importlib._bootstrap>\", line 496, in _call_with_frames_removed\n  File \"{project}/orders/models.py\", line 5\n    title = models.CharField(\n                            ^\nSyntaxError: '(' was never closed\n"
+        }
+      ],
+      "exit": 2
+    },
+    "prints": {
+      "files": {
+        "requirements.txt": "Django==6.1.4\n",
+        "manage.py": "import os\nimport sys\n\nif __name__ == \"__main__\":\n    os.environ.setdefault(\"DJANGO_SETTINGS_MODULE\", \"shop.settings\")\n    from django.core.management import execute_from_command_line\n    execute_from_command_line(sys.argv)\n",
+        "shop/__init__.py": "",
+        "shop/urls.py": "urlpatterns = []\n",
+        "orders/__init__.py": "",
+        "shop/settings.py": "SECRET_KEY = \"\".join(chr(code) for code in range(40, 100))\nDEBUG = False\nALLOWED_HOSTS = [\"shop.example\"]\nROOT_URLCONF = \"shop.urls\"\nINSTALLED_APPS = [\"orders\"]\nDEFAULT_AUTO_FIELD = \"django.db.models.BigAutoField\"\nMIDDLEWARE = [\n    \"django.middleware.security.SecurityMiddleware\",\n    \"django.middleware.csrf.CsrfViewMiddleware\",\n    \"django.middleware.clickjacking.XFrameOptionsMiddleware\",\n]\nSECURE_SSL_REDIRECT = True\nSECURE_HSTS_SECONDS = 31536000\nSECURE_HSTS_INCLUDE_SUBDOMAINS = True\nSECURE_HSTS_PRELOAD = True\nSESSION_COOKIE_SECURE = True\nCSRF_COOKIE_SECURE = True\nprint(\"WARNINGS:\")\nprint(\"?: (shop.W001) printed by the project\")\n",
+        "orders/models.py": "from django.db import models\n\n\nclass Order(models.Model):\n    title = models.CharField(max_length=80)\n"
+      },
+      "runs": [
+        {
+          "tool": "python3",
+          "args": [
+            "manage.py",
+            "check",
+            "--no-color"
+          ],
+          "code": 0,
+          "stdout": "WARNINGS:\n?: (shop.W001) printed by the project\nSystem check identified no issues (0 silenced).\n",
+          "stderr": ""
+        },
+        {
+          "tool": "python3",
+          "args": [
+            "manage.py",
+            "check",
+            "--deploy",
+            "--tag",
+            "security",
+            "--no-color"
+          ],
+          "code": 0,
+          "stdout": "WARNINGS:\n?: (shop.W001) printed by the project\nSystem check identified no issues (0 silenced).\n",
+          "stderr": ""
+        }
+      ],
+      "exit": 2
+    },
+    "own-check": {
+      "files": {
+        "requirements.txt": "Django==6.1.4\n",
+        "manage.py": "import os\nimport sys\n\nif __name__ == \"__main__\":\n    os.environ.setdefault(\"DJANGO_SETTINGS_MODULE\", \"shop.settings\")\n    from django.core.management import execute_from_command_line\n    execute_from_command_line(sys.argv)\n",
+        "shop/__init__.py": "",
+        "shop/urls.py": "urlpatterns = []\n",
+        "orders/__init__.py": "from django.core import checks\n\n\n@checks.register\ndef without_id(app_configs, **kwargs):\n    return [checks.Warning(\"No code\\nand two lines\")]\n",
+        "shop/settings.py": "SECRET_KEY = \"\".join(chr(code) for code in range(40, 100))\nDEBUG = False\nALLOWED_HOSTS = [\"shop.example\"]\nROOT_URLCONF = \"shop.urls\"\nINSTALLED_APPS = [\"orders\"]\nDEFAULT_AUTO_FIELD = \"django.db.models.BigAutoField\"\nMIDDLEWARE = [\n    \"django.middleware.security.SecurityMiddleware\",\n    \"django.middleware.csrf.CsrfViewMiddleware\",\n    \"django.middleware.clickjacking.XFrameOptionsMiddleware\",\n]\nSECURE_SSL_REDIRECT = True\nSECURE_HSTS_SECONDS = 31536000\nSECURE_HSTS_INCLUDE_SUBDOMAINS = True\nSECURE_HSTS_PRELOAD = True\nSESSION_COOKIE_SECURE = True\nCSRF_COOKIE_SECURE = True\n",
+        "orders/models.py": "from django.db import models\n\n\nclass Order(models.Model):\n    title = models.CharField(max_length=80)\n"
+      },
+      "runs": [
+        {
+          "tool": "python3",
+          "args": [
+            "manage.py",
+            "check",
+            "--no-color"
+          ],
+          "code": 0,
+          "stdout": "",
+          "stderr": "System check identified some issues:\n\nWARNINGS:\n?: No code\nand two lines\n\nSystem check identified 1 issue (0 silenced).\n"
+        },
+        {
+          "tool": "python3",
+          "args": [
+            "manage.py",
+            "check",
+            "--deploy",
+            "--tag",
+            "security",
+            "--no-color"
+          ],
+          "code": 0,
+          "stdout": "System check identified no issues (0 silenced).\n",
+          "stderr": ""
+        }
+      ],
+      "exit": 2
+    },
+    "admin-class": {
+      "files": {
+        "requirements.txt": "Django==6.1.4\n",
+        "manage.py": "import os\nimport sys\n\nif __name__ == \"__main__\":\n    os.environ.setdefault(\"DJANGO_SETTINGS_MODULE\", \"shop.settings\")\n    from django.core.management import execute_from_command_line\n    execute_from_command_line(sys.argv)\n",
+        "shop/__init__.py": "",
+        "shop/urls.py": "urlpatterns = []\n",
+        "orders/__init__.py": "",
+        "shop/settings.py": "SECRET_KEY = \"\".join(chr(code) for code in range(40, 100))\nDEBUG = False\nALLOWED_HOSTS = [\"shop.example\"]\nROOT_URLCONF = \"shop.urls\"\nINSTALLED_APPS = [\"orders\"]\nDEFAULT_AUTO_FIELD = \"django.db.models.BigAutoField\"\nMIDDLEWARE = [\n    \"django.middleware.security.SecurityMiddleware\",\n    \"django.middleware.csrf.CsrfViewMiddleware\",\n    \"django.middleware.clickjacking.XFrameOptionsMiddleware\",\n]\nSECURE_SSL_REDIRECT = True\nSECURE_HSTS_SECONDS = 31536000\nSECURE_HSTS_INCLUDE_SUBDOMAINS = True\nSECURE_HSTS_PRELOAD = True\nSESSION_COOKIE_SECURE = True\nCSRF_COOKIE_SECURE = True\nINSTALLED_APPS = [\"django.contrib.admin\", \"django.contrib.auth\", \"django.contrib.contenttypes\", \"django.contrib.messages\", \"django.contrib.sessions\", \"orders\"]\nMIDDLEWARE += [\n    \"django.contrib.sessions.middleware.SessionMiddleware\",\n    \"django.contrib.auth.middleware.AuthenticationMiddleware\",\n    \"django.contrib.messages.middleware.MessageMiddleware\",\n]\nTEMPLATES = [{\"BACKEND\": \"django.template.backends.django.DjangoTemplates\", \"APP_DIRS\": True, \"OPTIONS\": {\"context_processors\": [\"django.template.context_processors.request\", \"django.contrib.auth.context_processors.auth\", \"django.contrib.messages.context_processors.messages\"]}}]\n",
+        "orders/models.py": "from django.db import models\n\n\nclass Order(models.Model):\n    title = models.CharField(max_length=80)\n",
+        "orders/admin.py": "from django.contrib import admin\n\nfrom .models import Order\n\n\n@admin.register(Order)\nclass OrderAdmin(admin.ModelAdmin):\n    list_display = [\"nope\"]\n"
+      },
+      "runs": [
+        {
+          "tool": "python3",
+          "args": [
+            "manage.py",
+            "check",
+            "--no-color"
+          ],
+          "code": 1,
+          "stdout": "",
+          "stderr": "SystemCheckError: System check identified some issues:\n\nERRORS:\n<class 'orders.admin.OrderAdmin'>: (admin.E108) The value of 'list_display[0]' refers to 'nope', which is not a callable or attribute of 'OrderAdmin', or an attribute, method, or field on 'orders.Order'.\n\nSystem check identified 1 issue (0 silenced).\n"
+        },
+        {
+          "tool": "python3",
+          "args": [
+            "manage.py",
+            "check",
+            "--deploy",
+            "--tag",
+            "security",
+            "--no-color"
+          ],
+          "code": 0,
+          "stdout": "System check identified no issues (0 silenced).\n",
+          "stderr": ""
+        }
+      ],
+      "exit": 1
+    }
+  }
+}

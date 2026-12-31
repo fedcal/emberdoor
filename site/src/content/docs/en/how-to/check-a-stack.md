@@ -106,6 +106,7 @@ rust runs code of this project: Cargo compiles and runs the build scripts (build
 | `swift` | `swiftlint lint` | none |
 | `php` | `php -l`, and the PHPStan in `vendor/bin` | the Composer autoloader, and the bootstrap files and extensions that the PHPStan configuration names |
 | `ruby` | `ruby`, which compiles each file and runs none; the RuboCop and the Brakeman of the bundle | the Gemfile, and the extensions and files that the RuboCop configuration requires |
+| `django` | `manage.py check`, with the Python of the project | the settings, the apps, the models and the URLs of the project. It serves no request and opens no database by itself |
 | `angular`, `dotnet`, `go`, `jvm`, `python`, `react-next` | no tool, only the checks of the pack | none |
 
 Emberdoor passes no option that changes a file, and asks the tools for no download. It cannot promise the same for
@@ -228,6 +229,16 @@ The same list, in the words of the pack, is printed by `stacks show`. A clean an
 - Ruby inside ERB, Haml and Slim templates: only Brakeman reads it, for security.
 - Known vulnerabilities in the gems. `stacks show` prints the audit command, which asks a database.
 - The support dates of Ruby and Rails.
+
+### Django (`django`)
+
+- What the settings and the apps do when Django loads them: they are programs, and could write a file, such as a log.
+- Settings other than those read. `manage.py` names them, and `DJANGO_SETTINGS_MODULE` replaces them. With development settings, the check `deploy` speaks of those.
+- Checks the project switches off with `SILENCED_SYSTEM_CHECKS`, and checks that need a database.
+- A migration that is missing. `stacks show` prints the command, which may open the database.
+- Views, forms, templates and queries: they are in the reading list.
+- Dependencies, build and Python version. The Python pack checks them, and runs beside this one.
+- The support dates of Django.
 
 ### Angular (`angular`)
 

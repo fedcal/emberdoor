@@ -2,6 +2,7 @@
  * Starting a tool of the project from a check script. Node standard library only.
  *
  *   onPath(name)                  the file of a program on PATH, from an absolute entry outside the repository; or null.
+ *   fromPackages(dir, name, bin)  { file } of the command of a package in node_modules, here or above; or { why }.
  *   start(command, args, { env }) { code, stdout, stderr }, or { problem } when it did not end by itself.
  *   inTemp(work)                  work(folder) with a new temporary folder, removed afterwards.
  *   reportIn(stdout, isIt)       the last line that is a JSON object of the wanted kind; or null. Code of the project may print before it.
@@ -18,6 +19,8 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 
+import { readJson, upwards } from '../node-typescript/project.mjs';
+
 const MAX_OUTPUT = 64 * 1024 * 1024;
 const COLOUR = /\u001b\[[0-9;]*m/g;
 const deadline = Date.now() + (Number(process.env.EMBERDOOR_TOOL_TIMEOUT_MS) || 55_000);
@@ -29,6 +32,16 @@ export function onPath(name) {
   const top = process.env.EMBERDOOR_TOOL_TOP || process.cwd();
   const dirs = (process.env.PATH ?? process.env.Path ?? '').split(path.delimiter).filter((d) => path.isAbsolute(d) && !within(top, d));
   return dirs.map((d) => path.join(d, process.platform === 'win32' ? `${name}.exe` : name)).find(isFile) ?? null;
+}
+
+export function fromPackages(dir, name, bin = name) {
+  const home = upwards(dir).map((d) => path.join(d, 'node_modules', ...name.split('/'))).find((d) => isFile(path.join(d, 'package.json')));
+  if (!home) return { why: `${name} is not in node_modules: install the packages of the project, then run this again` };
+  const real = fs.realpathSync(home);
+  const { bin: named } = readJson(path.join(real, 'package.json')).doc ?? {};
+  const entry = typeof named === 'string' ? named : named?.[bin];
+  const file = typeof entry === 'string' ? path.resolve(real, entry) : null;
+  return file && within(real, file) && isFile(file) ? { file } : { why: `${name} has no command named ${bin}` };
 }
 
 export const notOnPath = (name) => `${name} is not on PATH${process.platform === 'win32' ? ` as ${name}.exe, the only form that is started without a shell` : ''}`;
@@ -56,7 +69,7 @@ export function reportIn(stdout, isIt) {
 
 export function reasonOf({ code, stdout, stderr }) {
   const lines = `${stderr}\n${stdout}`.split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
-  const at = lines.findIndex((l) => /\berror\b|\bcannot\b|\bcould not\b|\bnot found\b|\bno \w+ found\b|\bmissing\b|\binvalid\b|\bunexpected\b|\bexception\b/i.test(l));
+  const at = lines.findIndex((l) => /\berror\b|\bcannot\b|\bcould not\b|\bnot found\b|\bno \w+ found\b|\bno required\b|\bmissing\b|\binvalid\b|\bunexpected\b|\bexception\b/i.test(l));
   const line = at < 0 ? lines.at(-1) : lines[at].endsWith(':') && lines[at + 1] ? `${lines[at]} ${lines[at + 1]}` : lines[at];
   return `exit ${code}${line ? `: ${line.slice(0, 300)}` : ''}`;
 }

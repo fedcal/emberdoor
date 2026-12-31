@@ -10,7 +10,7 @@
     { "id": "dotnet", "name": ".NET and C#", "planned": "M48", "pack": { "plugin": "emberdoor-dev", "id": "dotnet" }, "detect": { "stacks": ["dotnet"] } },
     { "id": "python", "name": "Python", "planned": "M50", "pack": { "plugin": "emberdoor-dev", "id": "python" }, "detect": { "stacks": ["python"] } },
     {
-      "id": "django", "name": "Django", "planned": "M104",
+      "id": "django", "name": "Django", "planned": "M104", "pack": { "plugin": "emberdoor-dev", "id": "django" },
       "detect": { "stacks": ["python"], "evidence": [{ "kind": "regex", "target": "manage.py", "pattern": "DJANGO_SETTINGS_MODULE" }] }
     },
     {
