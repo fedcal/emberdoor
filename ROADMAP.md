@@ -145,6 +145,7 @@ On 2026-12-25 the maintainer also decided that the first users and the interview
 **Revision 2r, 2026-12-31: what the next releases carry.** `0.3.8` and `0.3.9` were released on the same day, and one patch is left before the minor rolls over
 (§2.4). `0.3.10` stays narrow: corrections to the core and dependency updates, and the stack packs only if their review passes first. Standards, mobile and the rest of M69 move to
 `0.4.0` or later, and M95 is not in `0.3.10`. The programme, with the condition of each line, is in §5.1.1. No box is ticked and no milestone is added.
+The same day the maintainer answered Q173: a commit by the agent on the default branch is asked about, unless the project chooses otherwise (D166).
 
 **Status by exit-criteria checkboxes** (recounted on 2026-12-08 by command over every `- [x]` and
 `- [ ]` in each §5 section, milestone boxes and gate boxes together; the rule is: a line that
@@ -2149,6 +2150,7 @@ not ready when a release is cut leaves that release; the release does not wait f
 | `0.3.10` | public issues #270, #269, #303 and #181, and #294, #230, #314, #356, #299 and #292 | each one is fixed with a test and reviewed | the issue stays open and goes to `0.4.0` |
 | `0.3.10` | stack packs and pipeline templates: Go, Python, .NET, React and Next.js (M47, M50, M48, M45) | their independent review passes before the release is cut, action SHAs, image digests and version data included | they go to `0.4.0` |
 | `0.4.0` | every `emberdoor-core` range rewritten to `^0.4.0` (§2.4) | none: the release cannot go out without it | the release waits |
+| `0.4.0` | public issues #348, #349 and #350, on the checks of pages, controls and claims | each one is fixed with a test and reviewed | the issue stays open and goes to the next patch |
 | `0.4.0` or later | standards packs (M56 to M61) | each source is read again by a reviewer | the packs that were read ship, the others wait |
 | `0.4.0` or later | what is left of the scanner (M96) | its open boxes are met | it goes to the next patch |
 | `0.4.0` or later | mobile checks (M51 to M54), a new plugin | the branch is finished, tested as a whole and reviewed | it goes to the next patch |
@@ -2161,7 +2163,7 @@ not ready when a release is cut leaves that release; the release does not wait f
 - **There is no `0.3.11`.** After patch 10 the minor rolls over (§2.4). A fault found in `0.3.10` is corrected in `0.4.0`, and a `0.4.0` asks users to
   update the kernel and the verticals together. That is why `0.3.10` is narrow.
 - **#270 and #269 come forward.** They were planned in M93 and in M97. The rest of those milestones does not move, and a box there is ticked only when its
-  whole text holds. The part of #270 on commits to the default branch needs a default level, which is Q173.
+  whole text holds. For the part of #270 on commits to the default branch, the level is ask unless the project chooses off or deny (D166).
 - **M44 and M172 hold no release.** What was built of them is on `main`. M44's last box needs a merged CI run that writes `verifiedOn`; M172's last box needs a person.
 - **The standards packs may ship before M55.** M56 to M61 need from it the plugin `emberdoor-standards`, which is on `main`, and the `adopts.*` facts, which their own
   branch has to bring. M55's own pack is not needed first, and M55 keeps its target.
@@ -7110,7 +7112,7 @@ together; each key name is fixed when the milestone ships it):
       (REQ-CMP-003).
 - [ ] Added by revision 2l: `git commit` by the agent on the default branch gets the level the project
       set; the first commit of a repository and every other branch are not touched (REQ-CMP-004;
-      the default level is Q173).
+      the default level is ask, D166).
 
 **Owner.** Agents build and review; the maintainer decides the default levels (Q34, closed by D63).
 **If not met:** a discipline whose gate is not shipped is listed on the limits page (M89) as
@@ -12288,6 +12290,7 @@ revision.
 | D163 | Merge, trial, production and approvals (maintainer, revision 2q, 2026-12-25, relayed by the coordinator) | **Work is merged into a development branch, published for a trial and tried; then it goes to production.** The main branch is separate, and the application brings the development branch into it when production is approved. **The approvals are given in the application**, with the person's account, and by someone other than the author when the group has at least two people. Who works alone can approve, and that is recorded. | M188, M190, Q223 |
 | D164 | Two choices that differ from the advice (maintainer, revision 2q, 2026-12-25, relayed by the coordinator) | **A task may also live only on this computer. The agents are drawn as human figures.** No photograph, no real face and always the label "agent" are the coordinator's conditions. | M187, M192 |
 | D165 | Claude in the application, when (maintainer, revision 2q, 2026-12-25, relayed by the coordinator) | **It is built now, with the Claude Code installed on the computer, and is not published until Anthropic answers.** That this moves M177 to `now` is the planner's reading. | M177, M187 to M189, M192, Q203 |
+| D166 | A commit by the agent on the default branch (maintainer, revision 2r, 2026-12-31, relayed by the coordinator) | **Ask, if the project has not chosen otherwise.** A project may set the level to off, ask or deny. Closes Q173. | M93, §5.1.1, issue #270 |
 
 **The words of D135 and D136, as the maintainer wrote them** (2026-12-24, in Italian, relayed by the coordinator):
 
@@ -12643,7 +12646,6 @@ are questions, and neither is the other. Always write the letter.
 | Q170 | When does M140 start (revision 2l; Q155 to Q169 are left for 2j and 2k)? | M140, §5.14.1 | The planner's view: after M94 is merged; the two faults in M94's counting are fixed before that merge |
 | Q171 | A known test runner prints no count. Does the claim stand with a limitation, or does it block? | M140, M94 | The planner's view: it stands, with the limitation shown |
 | Q172 | For the check that a test can fail: which changes trigger it, how many lines does it try, and may it block? | M140 | No value is proposed; measure the time it takes first |
-| Q173 | What is the default level when the agent commits on the default branch: off, ask or deny? | M93 | The planner's view: ask. One person working alone may commit there on purpose |
 | Q174 | After how many days is a row of a competitive record old, if the project sets nothing? | M25 | No value is proposed. Emberdoor's own is each quarter (Q77) |
 | Q175 | The licence of `Dicklesworthstone/destructive_command_guard` grants nothing to Anthropic or to those acting for it, and counts analysing as use. May it be read with Claude? | the next comparison | Not read since 2026-12-17. It is a legal question; nobody here answers it |
 | Q176 | The 436 declined items have no id, so no comparison can check them. Does the numbering, the first box of M135, start before the rest of that milestone? | M135, Q152 | The planner's view: yes |
@@ -12743,6 +12745,12 @@ study was read) and none is a decision. Open since revision 2o and needed **befo
 | Q213 | When do games start? | D148, as the coordinator applies it | Now, with M184 only; its row in the stack data waits for M94 |
 | Q200 | Which of the three proposals is the logo? | D153 | The second, "La soglia". Each file made from it is approved on its own |
 | Q201 | D25 puts the public launch after 10 interviews and 5 followed installations. The post of D146 comes before them. Is it the launch? `fact-0024` asks for a recorded decision to change that | D154 | No: it is an invitation to try. D25 and `fact-0024` do not change |
+
+**Closed by revision 2r** (2026-12-31; the question, then the decision that answers it):
+
+| # | Question, as it was asked | Closed by | Answer |
+|---|---|---|---|
+| Q173 | What is the default level when the agent commits on the default branch: off, ask or deny? | D166 | Ask. A project may choose off, ask or deny |
 
 ### 7.3 Research unknowns carried forward
 
@@ -14361,7 +14369,7 @@ measured (Input ledger), so there is no length for the path of §5.27. The draft
 ### Revision 2r, 2026-12-31: what the next releases carry
 
 **What caused it.** `0.3.8` and `0.3.9` were released on the same day, and `0.3.10` is the last patch before the minor rolls over. The contents of `0.3.10` and
-what moves out of it are the coordinator's decision, under the maintainer's standing authorisation to follow this roadmap. It is not a numbered decision of the maintainer.
+what moves out of it are the coordinator's decision, under the maintainer's standing authorisation to follow this roadmap. It is not a numbered decision of the maintainer. D166 is: he gave it on the same day, relayed by the coordinator.
 
 **What moved.**
 
@@ -14374,7 +14382,8 @@ what moves out of it are the coordinator's decision, under the maintainer's stan
 | M95 | unassigned | `0.4.1` or later | not on `main`, not reviewed; it ships in two parts |
 | M62 | `0.8.3` | `0.8.3` | unchanged; its box needs a field that no pack format has |
 
-**Counts.** No milestone, box, decision, question or risk is added or removed, and no box is ticked: §5 stays at 280 of 1172. One trigger is added, T48. The start-now table does not change.
+**Counts.** One decision is added, D166, and it closes one question, Q173. One trigger is added, T48. No milestone, box or risk is added or removed, and no box is ticked: §5 stays at
+280 of 1172. One box of M93 now names the default level instead of the question. The start-now table does not change.
 
 **What is the planner's.** The two parts of M95 and its target; the order in which lines leave `0.4.0`; T48. The coordinator asked for a judgement on M95: `0.4.0` is not
 realistic for it, because 14 boxes are open and its gate code has to be joined again and then reviewed by someone who did not write it.
