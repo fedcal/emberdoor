@@ -146,11 +146,16 @@ describe('CW8: the image settings', () => {
   test('full patterns are 0', () => {
     assert.equal(script('image-config', images("{ remotePatterns: [{ protocol: 'https', hostname: 'a.test', pathname: '/p/**' }, new URL('https://b.test/x/**')] }")).status, 0);
   });
-  test('no pathname, every host, domains, SVG without a policy and local addresses are 1', () => {
-    for (const body of ["{ remotePatterns: [{ hostname: 'a.test' }] }", "{ remotePatterns: [{ hostname: '**', pathname: '/**' }] }", "{ domains: ['a.test'] }", '{ dangerouslyAllowSVG: true }', '{ dangerouslyAllowLocalIP: true }']) {
+  test('no pathname, every host, domains, SVG served inline and local addresses are 1', () => {
+    for (const body of ["{ remotePatterns: [{ hostname: 'a.test' }] }", "{ remotePatterns: [{ hostname: '**', pathname: '/**' }] }", "{ domains: ['a.test'] }", "{ dangerouslyAllowSVG: true, contentDispositionType: 'inline' }", '{ dangerouslyAllowLocalIP: true }']) {
       assert.equal(script('image-config', images(body)).status, 1, body);
     }
-    assert.equal(script('image-config', images("{ dangerouslyAllowSVG: true, contentSecurityPolicy: \"default-src 'self'\" }")).status, 0);
+  });
+  test('SVG under the default policy of Next.js is not a finding; an overwritten policy that lets scripts run is', () => {
+    const svg = (more) => script('image-config', images(`{ dangerouslyAllowSVG: true${more} }`)).status;
+    for (const more of ['', ", contentDispositionType: 'attachment'", `, contentSecurityPolicy: "default-src 'self'; script-src 'none'; sandbox;"`, `, contentSecurityPolicy: "sandbox;"`]) assert.equal(svg(more), 0, more);
+    for (const more of [`, contentSecurityPolicy: "default-src 'self'"`, `, contentSecurityPolicy: "sandbox allow-scripts;"`, `, contentSecurityPolicy: ''`]) assert.equal(svg(more), 1, more);
+    for (const more of [', contentSecurityPolicy: policy', ', contentSecurityPolicy: `default-src ${origin}`', ', contentDispositionType: how']) assert.equal(svg(more), 2, more);
   });
   test('settings built by code are 2', () => {
     for (const body of ['imageSettings', '{ remotePatterns: hosts }', '{ remotePatterns: [...hosts] }', '{ remotePatterns: hosts.map((h) => ({ hostname: h })) }', "{ dangerouslyAllowSVG: process.env.SVG === '1' }"]) {

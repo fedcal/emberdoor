@@ -287,7 +287,7 @@
         "source": {
           "title": "Image Component, Next.js",
           "url": "https://nextjs.org/docs/app/api-reference/components/image",
-          "checkedOn": "2026-12-25"
+          "checkedOn": "2026-12-31"
         },
         "heuristic": true
       },
@@ -432,7 +432,7 @@
         "source": {
           "title": "Image Component, Next.js",
           "url": "https://nextjs.org/docs/app/api-reference/components/image",
-          "checkedOn": "2026-12-25"
+          "checkedOn": "2026-12-31"
         },
         "heuristic": true
       }

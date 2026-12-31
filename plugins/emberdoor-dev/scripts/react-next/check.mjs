@@ -233,19 +233,45 @@ function patternProblems(list, hit) {
   });
 }
 
+/** The text written for `key` as one string literal: { value }, { computed: true }, or null when the key is not written. */
+function writtenString({ text, bare }, key) {
+  const m = new RegExp(`(?<![\\w.])${key}\\s*(:|(?=[,}\\n]))`).exec(bare);
+  if (!m) return null;
+  if (!m[1]) return { computed: true };
+  const at = m.index + m[0].length + /^\s*/.exec(bare.slice(m.index + m[0].length))[0].length;
+  const literal = /^(["'`])((?:\\[\s\S]|(?!\1)[^\\])*)\1(?=\s*(?:[,}\n]|$))/.exec(text.slice(at));
+  return literal && !(literal[1] === '`' && literal[2].includes('${')) ? { at, value: literal[2] } : { computed: true };
+}
+
+/** A policy under which a script in the served file does not run. */
+const stopsScripts = (policy) => policy.split(';').map((d) => d.trim()).some((d) => /^sandbox(?![^]*allow-scripts)/.test(d) || /^(script|default)-src\s+'none'$/.test(d));
+
+/**
+ * Next.js serves a permitted SVG as an attachment under `script-src 'none'; frame-src 'none'; sandbox;`
+ * (image-config.ts at v16.5.3), so allowing SVG alone is not a finding: what takes that away is.
+ */
+function svgAnswers(inner, hit, where) {
+  const [policy, disposition] = ['contentSecurityPolicy', 'contentDispositionType'].map((key) => writtenString(inner, key));
+  if (policy?.computed || disposition?.computed) return [unknown('dangerouslyAllowSVG is true, and contentSecurityPolicy or contentDispositionType is computed')];
+  const out = [];
+  if (policy && !stopsScripts(policy.value)) out.push(found(hit(where(policy), 'dangerouslyAllowSVG is true and contentSecurityPolicy replaces the default with one that does not stop scripts, so a script inside an image can run')));
+  if (disposition?.value === 'inline') out.push(found(hit(where(disposition), 'dangerouslyAllowSVG is true with contentDispositionType inline: an SVG opens as a page of your origin, and only the policy stands before its script')));
+  return out;
+}
+
 function imageConfig(config, hit) {
   const images = written(config, 'images');
   if (!images) return nothingSeen;
   if (images.computed || images.literal[0] !== '{') return unknown(`images in ${config.file} is computed, so it cannot be read`);
   const inner = { text: images.literal, bare: images.bare };
   const get = (key) => written(inner, key);
-  const [patterns, domains, svg, policy, localIp] = ['remotePatterns', 'domains', 'dangerouslyAllowSVG', 'contentSecurityPolicy', 'dangerouslyAllowLocalIP'].map(get);
+  const [patterns, domains, svg, localIp] = ['remotePatterns', 'domains', 'dangerouslyAllowSVG', 'dangerouslyAllowLocalIP'].map(get);
   const where = (v) => images.at + (v?.at ?? 0);
   const answers = [nothingSeen];
   if (patterns) answers.push(...(patterns.computed || patterns.literal[0] !== '[' ? [unknown('images.remotePatterns is computed, so it cannot be read')] : patternProblems({ ...patterns, at: where(patterns) }, hit)));
   if (domains) answers.push(found(hit(where(domains), 'images.domains is deprecated and restricts less than remotePatterns')));
   if (svg?.computed || localIp?.computed) answers.push(unknown('a dangerouslyAllow option of images is computed'));
-  if (svg?.literal === 'true' && !policy && !/\bcontentSecurityPolicy\s*:/.test(images.bare)) answers.push(found(hit(where(svg), 'dangerouslyAllowSVG is true with no contentSecurityPolicy, so a script inside an image can run')));
+  if (svg?.literal === 'true') answers.push(...svgAnswers(inner, hit, where));
   if (localIp?.literal === 'true') answers.push(found(hit(where(localIp), 'dangerouslyAllowLocalIP lets the image optimiser fetch from the internal network')));
   return merge(answers);
 }
