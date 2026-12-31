@@ -6,7 +6,7 @@
  *   readIndex(file)                     { doc, problems }; throws when there is no index to read.
  *   indexFindings(doc, root)            { findings, unmeasured, bare }: each file a row names, held against its
  *                                       fingerprint. `bare` are those there with none, so only their presence is known.
- *   planPack(root, {engagement, period, on})  { code, rows, openDecisions } or { code, messages } when none can be made.
+ *   planPack(root, {engagement, period, on})  { code, rows, openDecisions } or { code, findings, unmeasured } when none can be made.
  *   writePack(out, root, plan, on)      the copies, read-only, and index.json. All of it or nothing.
  *   strangers(dir, doc)                 the files of a pack that its index does not name.
  *
@@ -96,7 +96,7 @@ function rowsOf(root, papers) {
   const failed = [];
   const add = (rel, doc, more = {}) => {
     const file = fingerprint(root, rel);
-    if (file.problem) { failed.push(`${doc.id} names ${rel}, which ${file.problem}`); return; }
+    if (file.problem) { failed.push({ rel, message: `${doc.id} names ${rel}, which ${file.problem}` }); return; }
     const had = rows.get(rel);
     rows.set(rel, {
       record: rel, state: 'present', path: `files/${rel}`, sha256: file.sha256, ask: null, ownerRole: doc.department, owner: null, attestedBy: null, attestedOn: null,
@@ -119,13 +119,15 @@ const waiting = ({ doc: { id, professionalReview: r } }) => {
 
 export function planPack(root, { engagement, period, on }) {
   const { papers, why } = workpapersOf(root, { engagement, period });
-  if (why) return { code: 2, messages: [why] };
+  if (why) return { code: 2, findings: [], unmeasured: [why] };
   const { rows, failed } = rowsOf(root, papers);
-  if (failed.length) return { code: 2, messages: failed };
   const checked = papers.map(({ doc }) => ({ id: doc.id, ...verifyWorkpaper(doc, { root, on }) }));
   const all = (key) => checked.flatMap((c) => c[key].map((m) => `${c.id}: ${m}`));
-  if (all('unmeasured').length) return { code: 2, messages: all('unmeasured') };
-  if (all('findings').length) return { code: 1, messages: all('findings') };
+  const findings = all('findings');
+  const unread = all('unmeasured');
+  // A file that the check of the workpaper has already named is not named twice.
+  const unmeasured = [...unread, ...failed.filter((f) => ![...findings, ...unread].some((m) => m.includes(f.rel))).map((f) => f.message)];
+  if (findings.length || unmeasured.length) return { code: findings.length ? 1 : 2, findings, unmeasured };
   return { code: 0, rows, openDecisions: papers.flatMap(waiting), papers: papers.length };
 }
 

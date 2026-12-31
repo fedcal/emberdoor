@@ -165,8 +165,8 @@ function main(argv) {
   for (const f of r.findings) console.log(oneLine(f));
   for (const n of r.notes) console.log(oneLine(n));
   for (const u of r.unmeasured) console.error(`could not measure: ${oneLine(u)}`);
-  if (r.unmeasured.length) return 2;
   if (r.findings.length) return 1;
+  if (r.unmeasured.length) return 2;
   console.log('Each question serves an objective, and git keeps no answers file that was named.');
   if (!opt.report.length) { console.log('No report was given, so none was read.'); return 0; }
   console.log(`Looked for in the report: e-mail addresses, telephone numbers, answers of ${COPIED} words or more and quotations of two words or more${r.columns.length ? `, and the values of ${r.columns.join(', ')}` : ''}. None of these is in it.`);

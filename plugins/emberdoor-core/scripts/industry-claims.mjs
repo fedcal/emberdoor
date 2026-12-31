@@ -26,19 +26,20 @@ function carries(file) {
 
 function main(files) {
   if (!files.length || files.some((f) => f.startsWith('--'))) { console.error(USAGE); return 2; }
-  let code = 0;
+  let missing = 0;
+  let unread = 0;
   for (const file of files) {
     try {
       if (carries(file)) continue;
       console.log(`${brief(file)}: the fixed statement of its limits is not there, or is not the same letter for letter`);
-      code = Math.max(code, 1);
+      missing += 1;
     } catch (e) {
       console.error(`could not measure: ${brief(file)} ${e instanceof SyntaxError ? 'is not JSON' : e.code ? `cannot be read (${why(e)})` : e.message}`);
-      code = 2;
+      unread += 1;
     }
   }
-  if (!code) console.log(`${files.length} file${files.length === 1 ? ' carries' : 's carry'} the statement. What they say beside it was not looked at.`);
-  return code;
+  if (!missing && !unread) console.log(`${files.length} file${files.length === 1 ? ' carries' : 's carry'} the statement. What they say beside it was not looked at.`);
+  return missing ? 1 : unread ? 2 : 0;
 }
 
 process.exitCode = main(process.argv.slice(2));

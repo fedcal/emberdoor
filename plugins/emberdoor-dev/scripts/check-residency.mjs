@@ -79,8 +79,8 @@ function main(argv) {
   const unknown = places.filter((p) => p.regions === null);
   for (const f of outside) console.log(oneLine(f));
   for (const p of unknown) unread(`${p.at}: the region has no value that can be read here`);
-  if (unknown.length) return 2;
   if (outside.length) return 1;
+  if (unknown.length) return 2;
   console.log(`${rows.length} rows and ${places.length - rows.length} regions in ${sources.length} infrastructure files, each one you accept. Not read: availability zones, regions inside an address, JSON templates, Dockerfiles, .env files. Where a provider really keeps the data was not looked at.`);
   return 0;
 }

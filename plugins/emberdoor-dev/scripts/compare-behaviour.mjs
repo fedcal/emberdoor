@@ -145,8 +145,9 @@ function main([file, flag, on = new Date().toISOString().slice(0, 10), ...rest])
   const count = (state) => judged.filter((j) => j.state === state).length;
   console.log(`${names.length} cases: ${count('same')} same, ${count('accepted')} accepted, ${count('different')} different, ${count('missing')} missing${count('empty') ? `, ${count('empty')} with no output on either side` : ''}`);
   if (count('empty') === names.length) return unread(['neither side printed anything, so nothing was compared']);
-  if (skipped.length) return unread(skipped);
-  return count('different') + count('missing') ? 1 : 0;
+  if (skipped.length) unread(skipped);
+  if (count('different') + count('missing')) return 1;
+  return skipped.length ? 2 : 0;
 }
 
 runCheck(main, { unreadable: 'a file or folder cannot be read', notJson: 'the file is not JSON' });

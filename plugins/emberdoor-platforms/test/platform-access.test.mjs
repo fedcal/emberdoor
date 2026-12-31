@@ -66,7 +66,9 @@ test('a role of the policy that nobody holds, or a separator we do not know, is 
   assert.equal(r.code, 2, r.text);
   assert.match(r.text, /nobody in the export holds "Create supplier"/);
   assert.equal(check(`${HEAD}ada,"Create supplier, Approve payment",2026-12-01\nroot,Admin,2026-12-19\n`, { ...strict, roleSeparator: ',' }).code, 1);
-  assert.equal(check(`${HEAD}root,Admin,2026-01-19\n`, { ...strict, unusedRoles: ['approve payment'] }).code, 2, 'one still unknown');
+  const both = check(`${HEAD}root,Admin,2026-01-19\n`, { ...strict, unusedRoles: ['approve payment'] });
+  assert.equal(both.code, 1, 'an idle administrator, and one role still unknown');
+  assert.match(both.text, /could not measure: nobody in the export holds "Create supplier"/);
   assert.equal(check(`${HEAD}root,Admin,2026-01-19\n`, { ...strict, unusedRoles: ['approve payment', 'Create supplier'] }).code, 1);
   assert.equal(check(`${HEAD}root,Admin,2026-01-19\n`, { ...strict, unusedRoles: 'x' }).code, 2);
 });

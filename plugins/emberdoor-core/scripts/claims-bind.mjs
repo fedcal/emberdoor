@@ -109,12 +109,11 @@ function main([dir, flag, on = today(), ...rest]) {
   const read = files.filter((f) => !other.includes(f)).map((f) => ({ name: name(f), ...readDocument(f, claims, { on, roots: [base, projectRoot(process.cwd())], own, copies }) }));
   for (const d of read) for (const f of d.findings) console.log(brief(`${d.name}:${f.line}  ${f.code}  ${f.text}`));
   for (const f of other) unread(`${name(f)} is not Markdown, so its numbers were not looked at`);
-  if (other.length) return 2;
   const numbers = read.reduce((sum, d) => sum + d.numbers, 0);
   const unknown = read.flatMap((d) => d.other.map((n) => `${d.name}:${n}`));
   if (unknown.length) (numbers ? console.log : console.error)(brief(`${numbers ? 'not judged' : 'could not measure'}: ${unknown.length} number${unknown.length === 1 ? '' : 's'} with no unit this check knows (${unknown.slice(0, 5).join(', ')}${unknown.length > 5 ? ', ...' : ''})`));
   if (read.some((d) => d.findings.length)) return 1;
-  if (!numbers && unknown.length) return 2;
+  if (other.length || (!numbers && unknown.length)) return 2;
   console.log(numbers ? `review: ${numbers} number${numbers === 1 ? '' : 's'}, each tied to a claim with evidence. Whether the evidence supports it is for a person to read.` : 'review: no number was found.');
   return 0;
 }

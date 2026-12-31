@@ -67,7 +67,7 @@ function check(folder, last) {
   if (last && hash(lines.at(-1)) !== last.toLowerCase()) found.push('the log does not end with the fingerprint you noted: the last line was changed, or lines were added or taken off');
   for (const f of found) console.log(f);
   for (const f of notLogged(folder, lines)) console.log(`note: ${oneLine(f)} is in the folder and not in the log`);
-  if (found.length) return 1;
+  if (found.length) { if (!last) unread('the end of the log: no --last was given'); return 1; }
   if (!last) return unread(`the end of the log: give --last <the fingerprint you noted when the last file was added>. The ${lines.length} lines follow from each other, and the log now ends with ${hash(lines.at(-1))}`);
   console.log(`${lines.length} file${lines.length === 1 ? '' : 's'} as collected. Last fingerprint: ${hash(lines.at(-1))}`);
   console.log('This says that nothing changed since it was collected, not that it was collected well or that it proves anything.');

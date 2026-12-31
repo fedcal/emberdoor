@@ -63,8 +63,8 @@ function main([folder, flag, name, ...rest]) {
   for (const line of judged.flatMap((j) => j.out ?? [])) console.log(brief(line));
   const holes = judged.map((j) => j.unread).filter(Boolean);
   for (const h of holes) unread(h);
+  if (judged.some((j) => j.out?.length)) return 1;
   if (holes.length) return 2;
-  if (judged.some((j) => j.out.length)) return 1;
   console.log(`${reviews.length} review${reviews.length === 1 ? '' : 's'}, each by another producer. The names are what the artifacts say, and nobody observed who wrote them.`);
   return 0;
 }

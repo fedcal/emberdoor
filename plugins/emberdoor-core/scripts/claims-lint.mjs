@@ -6,7 +6,7 @@
  *
  * Text, Markdown, HTML, CSV or JSON; a workpaper.v1 is read together with its document. Exit 0: no phrase of
  * the register was found, which does not make a text safe. 1: one was, with the act it belongs to. 2: could
- * not measure (no register, a file nobody can read, a text that is not in English). 2 wins over 1, and what
+ * not measure (no register, a file nobody can read, a text that is not in English). 1 wins over 2, and what
  * was found is still printed. It runs with no plugin but the kernel, so any department can call it.
  */
 import { lintFiles } from '../lib/claims-lint.mjs';
@@ -45,7 +45,7 @@ function main(argv) {
   const { doc, problem } = register(opt.acts, projectRoot(process.cwd()));
   if (problem) { console.error(`could not measure: the register of reserved acts cannot be used: ${brief(problem)}`); return 2; }
   const { findings, unmeasured } = lintFiles(opt.files, { root: projectRoot(process.cwd()), doc });
-  const code = unmeasured.length ? 2 : findings.length ? 1 : 0;
+  const code = findings.length ? 1 : unmeasured.length ? 2 : 0;
   if (opt.json) { console.log(printJson({ code, heuristic: true, findings, unmeasured, limit: LIMIT })); return code; }
   for (const f of findings) console.log(`${brief(f.file)}${f.at.startsWith('#') ? '' : ':'}${brief(f.at)}  ${f.act}  "${f.phrase}": only ${doc.acts.find((a) => a.id === f.act).profession} can say this`);
   for (const u of unmeasured) console.error(`could not measure: ${brief(u)}`);

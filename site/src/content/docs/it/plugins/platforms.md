@@ -41,6 +41,7 @@ emberdoor.mjs register check customisations
 I controlli escono con 0 se sono puliti, 1 con rilievi e 2 quando non possono misurare.
 
 Quando una esecuzione ha sia segnalazioni sia qualcosa che non ha potuto misurare, esce con 2 e le segnalazioni vengono comunque stampate.
+I due script qui sotto in quel caso escono con 1, e dicono anche che cosa non hanno potuto misurare.
 
 ## Chi ha quali permessi
 

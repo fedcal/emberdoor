@@ -63,10 +63,10 @@ test('a file that changed, went away or was added after the pack was made exits 
   assert.match(p.run('--verify', 'pack').text, /more\.txt.*not in the index/);
 });
 
-test('a missing input builds nothing: 2; an input that changed since the work: 1; no workpaper: 2', () => {
+test('a missing input, or one that changed since the work, builds nothing: 1; no workpaper: 2', () => {
   const missing = project([paper('one', [['books/none.csv', 'x']])]);
   const r = missing.build();
-  assert.equal(r.code, 2);
+  assert.equal(r.code, 1);
   assert.match(r.text, /books\/none\.csv/);
   assert.ok(!fs.existsSync(path.join(missing.root, 'pack')));
   const changed = project([paper('one', [['books/a.csv', 'before']])]);

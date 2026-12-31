@@ -71,13 +71,13 @@ function main([file, ...more]) {
   const wrong = shape(waves);
   if (wrong) return unread(wrong);
   const maxAge = configured(path.resolve(opt['--root'] ?? '.'));
-  if (!Number.isInteger(maxAge) || maxAge < 0) return unread('how old may a rehearsal be? (migration.rehearsal.maxAgeDays in the project configuration)');
-  const judged = waves.map((w) => ({ w, plan: planned(w, on), tried: rehearsed(w, on, maxAge) }));
+  const limited = Number.isInteger(maxAge) && maxAge >= 0;
+  const judged = waves.map((w) => ({ w, plan: planned(w, on), tried: rehearsed(w, on, limited ? maxAge : Infinity) }));
   for (const { w, plan, tried } of judged) for (const f of [...plan, ...(tried.out ?? [])]) console.log(oneLine(`${w.id}: ${f}`));
-  const holes = judged.map((j) => j.tried.unread).filter(Boolean);
+  const holes = [...(limited ? [] : ['how old may a rehearsal be? (migration.rehearsal.maxAgeDays in the project configuration)']), ...judged.map((j) => j.tried.unread).filter(Boolean)];
   for (const h of holes) unread(h);
+  if (judged.some((j) => j.plan.length || j.tried.out?.length)) return 1;
   if (holes.length) return 2;
-  if (judged.some((j) => j.plan.length || j.tried.out.length)) return 1;
   for (const { w, tried } of judged) console.log(oneLine(`${w.id}: rehearsed in ${tried.minutes} minutes`));
   console.log('Each wave has its steps and a rehearsal. The real switch meets real traffic, and a rehearsal does not.');
   return 0;

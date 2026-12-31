@@ -42,8 +42,8 @@ function main(argv) {
   for (const f of judged.flatMap((j) => j.findings ?? [])) console.log(oneLine(f));
   const unmeasured = judged.map((j) => j.unmeasured).filter(Boolean);
   for (const u of unmeasured) console.error(`could not measure: ${oneLine(u)}`);
+  if (judged.some((j) => j.findings?.length)) return 1;
   if (unmeasured.length) return 2;
-  if (judged.some((j) => j.findings.length)) return 1;
   console.log(`${products.length} product${products.length === 1 ? '' : 's'} in time, every row accounted for. This does not say that the rows are right.`);
   return 0;
 }

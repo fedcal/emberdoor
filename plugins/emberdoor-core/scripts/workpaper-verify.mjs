@@ -47,8 +47,8 @@ function verifyOne(root, given, { on, keep }) {
   const { findings, unmeasured } = read.problems.length ? { findings: read.problems, unmeasured: [] } : verifyWorkpaper(read.doc, { root, on });
   for (const f of findings) say(`${given}: ${f}`);
   for (const u of unmeasured) unread(`${given}: ${u}`);
-  if (unmeasured.length) return 2;
   if (findings.length) return 1;
+  if (unmeasured.length) return 2;
   if (keep) {
     const kept = keepWorkpaper(root, read.doc);
     if (kept.problem) { say(`${given}: ${kept.problem}`); return 1; }
@@ -61,5 +61,6 @@ function verifyOne(root, given, { on, keep }) {
 const opt = parse(process.argv.slice(2));
 if (!opt) { console.error(USAGE); process.exitCode = 2; } else {
   const root = projectRoot(process.cwd());
-  process.exitCode = opt.inputs ? inputs(root, opt.files) : Math.max(...opt.files.map((f) => verifyOne(root, f, opt)));
+  const codes = opt.inputs ? [inputs(root, opt.files)] : opt.files.map((f) => verifyOne(root, f, opt));
+  process.exitCode = codes.includes(1) ? 1 : Math.max(...codes);
 }

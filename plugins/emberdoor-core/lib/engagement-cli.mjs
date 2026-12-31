@@ -172,7 +172,7 @@ function checkReviews(root, doc, { json }, { out }) {
     rows.forEach((r) => out(line(`${r.id}  ${r.state}  ${r.about}${r.waiver ? `: ${r.waiver.by}, until ${r.waiver.expires}: ${r.waiver.reason}` : r.why && r.state !== 'satisfied' ? `: ${r.why}` : ''}${FAILING.includes(r.state) ? ` (${r.disposition === 'gate' ? 'stops the closing' : 'said at the closing'})` : ''}`)));
     out('A line says that a named agent reviewed the work. It is not an assurance opinion. Changes that are not committed are not seen.');
   }
-  return rows.some((r) => r.state === 'could-not-measure') ? 2 : rows.some(stops) ? 1 : 0;
+  return rows.some((r) => stops(r) && FAILING.includes(r.state)) ? 1 : rows.some((r) => r.state === 'could-not-measure') ? 2 : 0;
 }
 
 function check(root, opt, ctx) {
@@ -221,17 +221,17 @@ function staff(root, { rest: [id], json }, { out }) {
 }
 
 /** The first question of a department's skill: is there accepted work for it, and does it say what the skill needs? */
-function ready(root, { rest: [name], json }, { out }) {
+function ready(root, { rest: [name], json }, { out, errOut }) {
   if (!name) throw new Stop(2, USAGE);
   const id = name.startsWith('emberdoor-') ? name : `emberdoor-${name}`;
   const { items, unmeasured } = listEngagements(root);
   const { accepted, message, missing } = readiness(items, [name, id]);
-  if (unmeasured.length) throw new Stop(2, unmeasured.map((u) => `could not measure: ${line(u)}`).join('\n'));
-  if (json) out(printJson({ department: id, accepted, missing }));
+  if (json) out(printJson({ department: id, accepted, missing, unmeasured }));
+  unmeasured.forEach((u) => errOut(`could not measure: ${line(u)}`));
   if (!accepted.length) throw new Stop(2, `could not measure: ${line(message)}`);
   missing.forEach((m) => { if (!json) out(line(`${m.id} does not say: ${m.fields.join(', ')}`)); });
-  if (!missing.length && !json) out(`${id} may start: ${accepted.join(', ')}`);
-  return missing.length ? 1 : 0;
+  if (!missing.length && !unmeasured.length && !json) out(`${id} may start: ${accepted.join(', ')}`);
+  return missing.length ? 1 : unmeasured.length ? 2 : 0;
 }
 
 function auditAll(root, { json }, { out, errOut, now }) {
@@ -294,7 +294,7 @@ function causes(root, { json }, { out, errOut }) {
     out(`${r.closed} closed engagements read; a cause is listed from ${atLeast} on. Closed with nothing learned: ${r.closed ? `${r.nothingLearned} of ${r.closed}` : 'none to count'}`);
   }
   unread.forEach((u) => errOut(`could not measure: ${line(u)}`));
-  return unread.length ? 2 : r.causes.length ? 1 : 0;
+  return r.causes.length ? 1 : unread.length ? 2 : 0;
 }
 
 function sweepAll(root, { json }, { out, errOut, now }) {
@@ -306,8 +306,8 @@ function sweepAll(root, { json }, { out, errOut, now }) {
     s.counts.forEach((c) => out(c.of ? `${c.what}: ${c.done} of ${c.of}` : `${c.what}: none to count`));
   }
   s.unmeasured.forEach((u) => errOut(`could not measure: ${line(u)}`));
-  if (s.unmeasured.length) return 2;
   if (s.findings.length) return 1;
+  if (s.unmeasured.length) return 2;
   if (s.counts.some((c) => c.of)) return 0;
   errOut(s.engagements ? 'could not measure: there was nothing to count' : 'could not measure: this project has no engagement');
   return 2;

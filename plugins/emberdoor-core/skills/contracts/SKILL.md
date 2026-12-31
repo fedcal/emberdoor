@@ -71,7 +71,9 @@ concrete failure path is speculation, not a finding. Fix the content, not the sc
 
 ## Check finished work
 
-Any department can run these before work leaves its hands. Each exits 0, 1 for a finding, or 2 when it could not measure.
+Any department can run these before work leaves its hands. Each exits 0 when clean, 1 for a finding, or 2
+when nothing was found and something could not be measured. With both it exits 1 and says both: read the lines that say
+"could not measure" before you call the rest clean.
 
 ```bash
 node "${CLAUDE_PLUGIN_ROOT}/scripts/claims-lint.mjs" <file>...                    # phrases only a professional may write (English)

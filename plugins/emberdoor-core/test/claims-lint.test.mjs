@@ -70,8 +70,9 @@ test('could not measure: no file, an empty one, a binary one, no register, a tex
   assert.equal(page.code, 2);
   assert.match(page.text, /in part not in English \(line 19\)/);
   const both = lint(put('both.md', `${fs.readFileSync(path.join(root, 'it.md'), 'utf8')}\nWe have audited.\n`));
-  assert.equal(both.code, 2);
-  assert.match(both.text, /audit-opinion/, 'what was found is still said');
+  assert.equal(both.code, 1);
+  assert.match(both.text, /audit-opinion/);
+  assert.match(both.text, /not in English|English/, 'what was not read is still said');
 });
 
 test('a clean answer says what it does not mean, and JSON holds the same', () => {
@@ -104,8 +105,9 @@ test('three words or fewer in Italian, and one such sentence in an English page,
     assert.equal(lint(put('few.md', `${text}\n`)).code, 2, text);
   }
   const mixed = lint(put('mix.md', 'Bilancio conforme. Parere positivo. Azienda certificata ISO 27001. We have audited.\n'));
-  assert.equal(mixed.code, 2);
-  assert.match(mixed.text, /audit-opinion/, 'what was found is still said');
+  assert.equal(mixed.code, 1);
+  assert.match(mixed.text, /audit-opinion/);
+  assert.match(mixed.text, /English/, 'what was not read is still said');
   for (const text of ['Area code. Sale price. Database size.', 'Written by Federico Rossi in Milano.', 'Author: Maria Bianchi\n\nReviewed on Monday.', '| Name | Value |\n|---|---|\n| Total | 12 |', 'Invoice date, due date, balance due.']) {
     const r = lint(put('english.md', `${text}\n`));
     assert.equal(r.code, 0, `${text} ${r.text}`);

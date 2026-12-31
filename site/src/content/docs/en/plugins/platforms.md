@@ -38,9 +38,10 @@ emberdoor.mjs register check platform-profile
 emberdoor.mjs register check customisations
 ```
 
-The checks exit 0 when clean, 1 with findings and 2 when they cannot measure.
+These checks of the registers exit 0 when clean, 1 with findings and 2 when they cannot measure.
 
 When a run has both findings and something it could not measure, it exits 2 and the findings are still printed.
+The two scripts below exit 1 in that case, and also say what they could not measure.
 
 ## Who has which rights
 

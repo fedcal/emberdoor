@@ -43,7 +43,8 @@ function build(root, opt) {
   if (fs.existsSync(out)) return unread(`${opt.out} is already there: a pack is made once, in a new folder`);
   const plan = planPack(root, opt);
   if (plan.code) {
-    for (const m of plan.messages) { if (plan.code === 2) unread(m); else say(m); }
+    plan.findings.forEach(say);
+    plan.unmeasured.forEach(unread);
     say('Nothing was made.');
     return plan.code;
   }
@@ -64,8 +65,8 @@ function compare(file, root, { folder = null } = {}) {
   const all = folder ? [...findings, ...strangers(folder, read.doc).map((f) => `${f} is not in the index`)] : findings;
   for (const f of all) say(f);
   for (const u of unmeasured) unread(u);
-  if (unmeasured.length) return 2;
   if (all.length) return 1;
+  if (unmeasured.length) return 2;
   const { rows, rollup } = read.doc;
   const count = (state) => rows.filter((r) => r.state === state).length;
   if (!rows.length) say('The index has no row, so there was no file to compare.');

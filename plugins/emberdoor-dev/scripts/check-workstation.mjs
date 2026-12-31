@@ -34,15 +34,17 @@ function main(argv) {
   const rules = isObject(policy?.settings) ? Object.entries(policy.settings) : [];
   if (!rules.length || !Number.isInteger(policy.reportMaxAgeDays)) return unread(['the policy needs settings, and reportMaxAgeDays: how old may the report be?']);
   const strange = rules.filter(([, w]) => !plain(w) && !limits(w));
-  if (strange.length) return unread(strange.map(([k]) => `the policy for ${k} is not a value, nor a min or max`));
   if (!isObject(report?.settings) || Number.isNaN(day(report.savedOn))) return unread(['the report needs settings, and savedOn as YYYY-MM-DD']);
   const age = Math.floor((on - day(report.savedOn)) / DAY);
   if (age < 0 || age > policy.reportMaxAgeDays) return unread([age < 0 ? 'the report was saved in the future' : `the report is ${age} days old, the limit is ${policy.reportMaxAgeDays}`]);
-  const missing = rules.filter(([k]) => !plain(report.settings[k]));
-  const findings = rules.filter(([k]) => plain(report.settings[k])).map(([k, w]) => ({ k, want: wanted(w, report.settings[k]) })).filter((x) => x.want);
+  const usable = rules.filter((r) => !strange.includes(r));
+  const missing = usable.filter(([k]) => !plain(report.settings[k]));
+  const findings = usable.filter(([k]) => plain(report.settings[k])).map(([k, w]) => ({ k, want: wanted(w, report.settings[k]) })).filter((x) => x.want);
   for (const { k, want } of findings) console.log(oneLine(`${k}: wanted ${want}, found ${JSON.stringify(report.settings[k])}`));
-  if (missing.length) return unread(missing.map(([k]) => `the report does not say ${k}`));
+  const holes = [...strange.map(([k]) => `the policy for ${k} is not a value, nor a min or max`), ...missing.map(([k]) => `the report does not say ${k}`)];
+  if (holes.length) unread(holes);
   if (findings.length) return 1;
+  if (holes.length) return 2;
   console.log(`${rules.length} setting${rules.length === 1 ? '' : 's'} as asked, by a report of ${report.savedOn}. The computer itself was not looked at.`);
   return 0;
 }

@@ -54,10 +54,12 @@ function main(argv) {
   const retests = rowsOf(root, 'platform-retests').filter((r) => r?.release === opt['--release']);
   if (!customisations.length) return unread('no customisation is recorded');
   if (!retests.length) return unread(`no retest names the release ${opt['--release']}`);
-  if (retests.some((r) => !r.vendorSource?.url || !r.vendorSource?.checkedOn || !r.releaseOn)) return unread('a retest does not say where the day of the release was read, and when');
   const found = customisations.flatMap((c) => problems(root, c, retests.find((r) => r.customisation === c.id)));
   for (const f of found) console.log(oneLine(f));
+  const bare = retests.some((r) => !r.vendorSource?.url || !r.vendorSource?.checkedOn || !r.releaseOn);
+  if (bare) unread('a retest does not say where the day of the release was read, and when');
   if (found.length) return 1;
+  if (bare) return 2;
   if (opt['--out']) fs.writeFileSync(opt['--out'], `${JSON.stringify(planOf(opt['--release'], retests), null, 2)}\n`);
   const open = retests.filter((r) => r.state !== 'passed').length;
   console.log(oneLine(`${customisations.length} customisations, each with its retest; ${open} not passed yet. The day ${retests[0].releaseOn} is the vendor's, as read on ${retests[0].vendorSource.checkedOn}.`));

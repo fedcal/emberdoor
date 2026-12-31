@@ -7,7 +7,7 @@
  *     state: has-pack | expired | not-covered. `loaded` is what loadPacks() returns, and `installed` the
  *     same with the plugins that are switched off, so that one of those is named.
  *
- * CODES: 0 every country has a pack, 1 the pack of one had to be read again, 2 one has none. 2 wins.
+ * CODES: 0 every country has a pack, 1 the pack of one had to be read again, 2 one has none. 1 wins, and both are said.
  * The pack of another country never answers, and the pack of a union does not answer for a member: a rule a
  * member adds would be missing with nobody saying so. A pack may leave out a lot: its `scope` says what, and nothing
  * here says that a country is covered.
@@ -76,5 +76,5 @@ function row(jurisdiction, { kind, on, loaded, installed }) {
 export function coverage({ kind, jurisdictions, on, loaded, installed }) {
   const rows = [...new Set(jurisdictions.map((j) => j.trim().toUpperCase()))].map((j) => row(j, { kind, on, loaded, installed }));
   const has = (state) => rows.some((r) => r.state === state);
-  return { code: !rows.length || has('not-covered') ? 2 : has('expired') ? 1 : 0, rows };
+  return { code: has('expired') ? 1 : !rows.length || has('not-covered') ? 2 : 0, rows };
 }

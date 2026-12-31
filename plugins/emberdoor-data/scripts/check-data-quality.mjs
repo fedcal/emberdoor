@@ -44,15 +44,18 @@ function main(argv) {
   if (!isObject(columns) || !Object.keys(columns).length) return unread(['the rules name no column']);
   const rules = Object.entries(columns).flatMap(([column, r]) => Object.entries(isObject(r) ? r : { '?': r }).map(([kind, arg]) => ({ column, kind, arg })));
   const strange = rules.filter((r) => !Object.hasOwn(RULES, r.kind) || !RULES[r.kind].fits(r.arg));
-  if (!rules.length || strange.length) return unread(strange.length ? strange.map((r) => `the rule ${r.kind} of ${r.column} cannot be used`) : ['no column has a rule']);
+  if (!rules.length) return unread(['no column has a rule']);
   const { header, rows, error } = read(opt['--data']);
   if (error) return unread([error]);
   if (!rows.length) return unread(['no-rows: the snapshot is empty, so no rule was tried']);
   const missing = Object.keys(columns).filter((c) => !header.includes(c));
-  if (missing.length) return unread(missing.map((c) => `column-missing: ${c}`));
-  const broken = rules.map((r) => ({ ...r, at: RULES[r.kind].broken(rows.map((x) => x[r.column]), r.arg) })).filter((r) => r.at.length);
+  const holes = [...strange.map((r) => `the rule ${r.kind} of ${r.column} cannot be used`), ...missing.map((c) => `column-missing: ${c}`)];
+  const tried = rules.filter((r) => !strange.includes(r) && !missing.includes(r.column));
+  const broken = tried.map((r) => ({ ...r, at: RULES[r.kind].broken(rows.map((x) => x[r.column]), r.arg) })).filter((r) => r.at.length);
   for (const r of broken) console.log(oneLine(`${r.column} ${r.kind}: ${r.at.length} of ${rows.length} rows, the first is row ${r.at[0] + 1}`));
+  if (holes.length) unread(holes);
   if (broken.length) return 1;
+  if (holes.length) return 2;
   console.log(`${rows.length} rows, ${rules.length} rule${rules.length === 1 ? '' : 's'}, none broken. A rule nobody wrote was not tried.`);
   return 0;
 }

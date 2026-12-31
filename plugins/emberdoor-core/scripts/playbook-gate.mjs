@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
  * playbook-gate.mjs <plan.json> <wave>: evaluates the gate that the plan gives that wave.
- * 0 every key passes, 1 one fails, 2 one could not be measured, or the plan cannot be read. Each key leaves one
+ * 0 every key passes, 1 one fails, 2 none fails and one could not be measured, or the plan cannot be read. Each key leaves one
  * check-result.v1 in the folder of the check results.
  */
 import path from 'node:path';
@@ -27,4 +27,4 @@ if (!rows.length) stop(`could not measure: the wave ${clean(wave)} has an empty 
 const CODE = { pass: 0, fail: 1, 'could-not-measure': 2 };
 for (const r of rows) keepResult(root, { name: `gate-${wave}-${r.key}`, target: 'scripts/playbook-gate.mjs', args: [file, wave], code: CODE[r.state], said: `${r.state} ${r.key}: ${r.why}`, since });
 for (const r of rows) console.log(clean(`${r.state}  ${r.key}: ${r.why}`));
-process.exitCode = rows.some((r) => r.state === 'could-not-measure') ? 2 : rows.some((r) => r.state === 'fail') ? 1 : 0;
+process.exitCode = rows.some((r) => r.state === 'fail') ? 1 : rows.some((r) => r.state === 'could-not-measure') ? 2 : 0;

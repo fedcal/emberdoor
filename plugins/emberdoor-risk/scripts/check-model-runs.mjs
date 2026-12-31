@@ -36,13 +36,14 @@ function main([file, ...rest]) {
   if (wrong.length) return unread(wrong);
   const print = (rel) => { try { return crypto.createHash('sha256').update(fs.readFileSync(path.resolve(path.dirname(file), rel))).digest('hex'); } catch { return null; } };
   const missing = [...doc.inputs.map((x) => x.path), ...doc.runs.flatMap((r) => r.outputs)].filter((p) => print(p) === null);
-  if (missing.length) return unread(missing.map((p) => `${p} cannot be read`));
-  const changed = doc.inputs.filter((x) => print(x.path) !== x.sha256);
-  if (changed.length) return unread(changed.map((x) => `the input ${x.path} is not the one that was recorded`));
+  const changed = doc.inputs.filter((x) => !missing.includes(x.path) && print(x.path) !== x.sha256);
+  const holes = [...missing.map((p) => `${p} cannot be read`), ...changed.map((x) => `the input ${x.path} is not the one that was recorded`)];
   const [first, ...more] = doc.runs;
-  const differs = more.flatMap((r) => r.outputs.filter((o, i) => print(o) !== print(first.outputs[i])).map((o) => `${o} differs from ${first.outputs[r.outputs.indexOf(o)]}`));
+  const differs = more.flatMap((r) => r.outputs.filter((o, i) => !missing.includes(o) && !missing.includes(first.outputs[i]) && print(o) !== print(first.outputs[i])).map((o) => `${o} differs from ${first.outputs[r.outputs.indexOf(o)]}`));
   for (const s of differs) console.log(oneLine(s));
+  if (holes.length) unread(holes);
   if (differs.length) return 1;
+  if (holes.length) return 2;
   console.log(`${doc.runs.length} runs gave the same ${first.outputs.length} file${first.outputs.length === 1 ? '' : 's'}. The same result twice is not a right result.`);
   return 0;
 }

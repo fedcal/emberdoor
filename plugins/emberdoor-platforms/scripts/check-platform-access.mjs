@@ -69,16 +69,18 @@ function main(argv) {
   const missing = Object.values(p.columns).filter((c) => !header.includes(c));
   if (missing.length) return unread(missing.map((c) => `the export has no column "${c}"`));
   if (!rows.length) return unread(['the export has no user']);
-  const strange = rows.findIndex((r) => !r[p.columns.user].trim() || (r[p.columns.lastLogin].trim() && Number.isNaN(day(r[p.columns.lastLogin].trim()))));
-  if (strange >= 0) return unread([`data row ${strange + 1} has no user, or a last login that does not start with a day as YYYY-MM-DD`]);
-  const users = usersOf(rows, p);
+  const odd = (r) => !r[p.columns.user].trim() || (r[p.columns.lastLogin].trim() && Number.isNaN(day(r[p.columns.lastLogin].trim())));
+  const strange = rows.findIndex(odd);
+  const users = usersOf(rows.filter((r) => !odd(r)), p);
   const known = new Set(users.flatMap((u) => u.roles));
   const unused = new Set((p.unusedRoles ?? []).map(same));
   const absent = [...new Set([...p.neverTogether.flat(), ...p.adminRoles])].filter((r) => !known.has(same(r)) && !unused.has(same(r)));
   const findings = users.flatMap((u) => findingsOf(u, p, on));
   for (const f of findings) console.log(oneLine(f));
-  if (absent.length) return unread(absent.map((r) => `nobody in the export holds "${r}": check how the platform writes it and what separates two roles; if nobody has it, add it to unusedRoles`));
+  const holes = [...(strange >= 0 ? [`data row ${strange + 1} has no user, or a last login that does not start with a day as YYYY-MM-DD; ${rows.filter(odd).length} such rows were left out`] : []), ...absent.map((r) => `nobody in the export holds "${r}": check how the platform writes it and what separates two roles; if nobody has it, add it to unusedRoles`)];
+  if (holes.length) unread(holes);
   if (findings.length) return 1;
+  if (holes.length) return 2;
   console.log(`${users.length} user${users.length === 1 ? '' : 's'}, no pair of roles and no idle administrator found. A right given outside these roles is not in the export.`);
   return 0;
 }
