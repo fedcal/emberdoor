@@ -53,11 +53,12 @@ program(import.meta.url, ['proposal', 'estimate', 'price-book', 'decimal'], BOUN
     ...[...totals, ...items.filter((i) => i.unit === 'eur').map((i) => i.likely)].map((value) => [value, estimate?.currency ?? 'EUR']),
     ...(book?.rows ?? []).map((r) => [r.price, r.currency]),
   ].filter(([value]) => isNumber(value));
-  const found = [...text.matchAll(AMOUNT)].map((m) => ({ sign: m[1] ?? m[4], written: m[2] ?? m[3] }));
+  // "€20 100 times": after a leading sign, a space before three digits and then a word may be two numbers.
+  const found = [...text.matchAll(AMOUNT)].map((m) => ({ sign: m[1] ?? m[4], written: m[2] ?? m[3], split: m[2] !== undefined && /\d[ \u00a0\u202f]\d{3}/.test(m[2]) && /^\s*\p{L}/u.test(text.slice(m.index + m[0].length)) }));
   if (!found.length) out.unmeasured.push('the proposal states no amount with a currency');
-  for (const { sign, written } of found) {
+  for (const { sign, written, split } of found) {
     const currency = SIGNS[sign.toLowerCase()] ?? sign.toUpperCase();
-    const got = read(written, args.decimal);
+    const got = split ? { why: 'can be read two ways: a number with a space, or two numbers' } : read(written, args.decimal);
     if (got.why) out.unmeasured.push(`${written} ${currency} ${got.why}`);
     else if (!known.some(([value, c]) => value === got.value && c.toUpperCase() === currency)) out.findings.push(`${written} ${currency} is in neither the estimate nor the price book`);
   }

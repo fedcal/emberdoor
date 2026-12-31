@@ -47,6 +47,7 @@ program(import.meta.url, ['deals', 'history', 'subscriptions', 'on', 'backtest']
     out.unmeasured.push('set sales.forecast.categories, .stageToCategory, .wonCategory, .minClosedPeriods and .window in config.json');
   }
   if (f.categories?.length && !f.categories.includes(f.backtestCategory)) out.unmeasured.push('set sales.forecast.backtestCategory to the one category your past forecasts are judged on');
+  if (args.on !== undefined && !isDay(args.on)) out.unmeasured.push(`--on takes a day written YYYY-MM-DD, not "${args.on}"`);
   if (!deals || !history || !subs || out.unmeasured.length) return;
   for (const [name, rows, id] of [['deals', deals, 'deal'], ['history', history, 'category'], ['subscriptions', subs, 'account']]) {
     for (const r of rows) {
@@ -57,6 +58,9 @@ program(import.meta.url, ['deals', 'history', 'subscriptions', 'on', 'backtest']
   for (const r of [...history, ...subs]) if (!MONTH.test(r.period)) out.unmeasured.push(`"${r.period}" is not a period written YYYY-MM`);
   for (const d of deals) {
     if (d.closeDate ? !isDay(d.closeDate) : f.stageToCategory[d.stage] === f.wonCategory) out.unmeasured.push(`${d.deal}: the close date "${d.closeDate}" is not a day written YYYY-MM-DD`);
+  }
+  if (args.backtest === undefined) for (const d of deals) {
+    if (!d.closeDate && f.stageToCategory[d.stage] !== f.wonCategory) out.unmeasured.push(`${d.deal}: ${d.amount} ${d.currency} has no close date, so it is in no forecast`);
   }
   const recorded = new Set();
   for (const h of history) {

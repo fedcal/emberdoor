@@ -16,7 +16,7 @@ import { isFile, isObject, readJson } from '../lib/report.mjs';
 const BOUNDARY = 'Boundary: this checks how the options are recorded. It does not say a grade is fair, and it neither chooses nor sets a price.';
 
 export function lint(dir) {
-  const out = { findings: [], unmeasured: [], checked: 0, boundary: BOUNDARY };
+  const out = { findings: [], unmeasured: [], lines: [], checked: 0, boundary: BOUNDARY };
   const record = readJson(path.join(dir, 'monetisation.json'));
   const models = record.value?.models;
   if (record.error || !Array.isArray(models) || models.length < 2) {
@@ -36,7 +36,8 @@ export function lint(dir) {
   if (files.size > 1) out.findings.push(`ASSUMPTIONS_DIFFER: ${[...files].join(', ')}`);
   for (const f of files) if (!isFile(path.join(dir, f))) out.unmeasured.push(`the assumptions file ${f} is not in the case folder`);
   const adr = path.join(dir, 'adr.json');
-  if (fs.existsSync(adr)) {
+  if (!fs.existsSync(adr)) out.lines.push('no decision record (adr.json) was found: the choice is not recorded');
+  else {
     const decision = readJson(adr);
     if (decision.value?.schema !== 'adr.v1') out.unmeasured.push('adr.json is not a readable adr.v1');
     else {
@@ -57,5 +58,6 @@ program(import.meta.url, ['_'], BOUNDARY, (args, out) => {
   const got = lint(path.resolve(args.root, args._));
   out.findings.push(...got.findings);
   out.unmeasured.push(...got.unmeasured);
+  out.lines.push(...got.lines ?? []);
   out.checked = got.checked;
 });
