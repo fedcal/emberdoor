@@ -48,6 +48,10 @@ read: you work from the files given.
 `review.v1`, written to `.emberdoor/blackboard/<wave>/media-analyst.json` with
 `mcp__plugin_emberdoor-core_emberdoor__blackboard_write`.
 
+Verdict: never `pass`, because pacing has no check. `block` when a check answers 1 or 2, a check that applies was not
+run, or your pacing sum shows spend over plan; a check that was not measured is a finding that says so in its title.
+Otherwise `pass-with-comments`, saying that pacing was computed by hand.
+
 Return to your caller only that path, the paths of the files you changed and a summary of at most 300 tokens: each check
 with its exit code, what could not be checked, and what a person must decide.
 

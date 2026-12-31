@@ -291,8 +291,8 @@
       "owner": "marketing manager",
       "status": "planned",
       "milestone": "M25",
-      "emits": [],
-      "accepts": [],
+      "emits": ["handoff.v2", "plan.v1", "review.v1"],
+      "accepts": ["handoff.v2"],
       "roles": [
         {"agent": "emberdoor-marketing:content-editor", "reason": "Writes the outbound copy; positioning-strategist states that it does not."},
         {"agent": "emberdoor-marketing:marketing-planner", "reason": "Allocates a budget across channels; audience-builder sizes a cadence and launch-strategist plans one launch."},
@@ -309,8 +309,8 @@
       "owner": "head of sales",
       "status": "planned",
       "milestone": "M24",
-      "emits": [],
-      "accepts": [],
+      "emits": ["adr.v1", "handoff.v2"],
+      "accepts": ["handoff.v2"],
       "roles": [
         {"agent": "emberdoor-sales:revenue-analyst", "reason": "Reads price and promotion findings; business-case-analyst models a price already chosen."},
         {"agent": "emberdoor-sales:pricing-analyst", "reason": "Compares charging models; business-case-analyst models a price already chosen and positioning-strategist does not price."}
@@ -322,8 +322,8 @@
       "owner": "head of support",
       "status": "planned",
       "milestone": "M27",
-      "emits": [],
-      "accepts": [],
+      "emits": ["review.v1"],
+      "accepts": ["handoff.v2"],
       "roles": [
         {"agent": "emberdoor-support:journey-designer", "reason": "Maps the service across departments; ux-architect owns the flow inside the interface."},
         {"agent": "emberdoor-support:support-analyst", "reason": "Triages customer tickets and drafts policy-bound replies; issue-triager covers repository issues."}

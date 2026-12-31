@@ -48,7 +48,8 @@ export const OWN_AGENTS = Object.freeze({
     'licence-analyst', 'privacy-engineer',
   ],
   marketing: [
-    'content-editor',
+    'communications-officer', 'content-editor', 'marketing-planner', 'media-analyst', 'search-analyst',
+    'social-manager', 'tracking-architect',
   ],
   ops: [
     'cloud-architect', 'container-engineer', 'iac-engineer', 'kubernetes-engineer', 'pipeline-engineer',
@@ -79,13 +80,16 @@ export const OWN_AGENTS = Object.freeze({
     'obligations-analyst', 'resilience-planner',
   ],
   sales: [
-    'revenue-analyst',
+    'pricing-analyst', 'revenue-analyst',
   ],
   security: [
     'alert-triager',
   ],
   service: [
     'service-manager',
+  ],
+  support: [
+    'journey-designer', 'support-analyst',
   ],
   tax: [
     'tax-position-analyst',

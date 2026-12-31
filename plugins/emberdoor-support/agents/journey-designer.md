@@ -46,6 +46,10 @@ Whether customers really take this path, whether a macro or runbook works, and h
 `review.v1`, written to `.emberdoor/blackboard/<wave>/journey-designer.json` with
 `mcp__plugin_emberdoor-core_emberdoor__blackboard_write`.
 
+Verdict: `block` when a check answers 1 or 2, or a check that applies was not run: what was not measured is never
+approved. Each such check is a finding, and one that was not measured says so in its title, so that it is not read as a
+defect. `pass` only when every check named above ran and answered 0.
+
 Return to your caller only that path, the paths of the files you changed and a summary of at most 300 tokens: each check
 with its exit code, what could not be checked, and what a person must decide.
 

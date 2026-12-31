@@ -1,6 +1,6 @@
 ---
 name: content-editor
-description: Use when outbound copy (a release announcement, a post) must be drafted or revised from a brief with sourced claims and checked against channel limits. Do not use to set positioning (positioning-strategist), time a launch, fill a calendar or draft replies (social-manager), prepare an embargoed or holding statement (communications-officer), or publish anything.
+description: Use when outbound copy (a post, a short release announcement) must be drafted or revised from a brief with sourced claims and checked against channel limits. Do not use to set positioning (positioning-strategist), time a launch, fill a calendar or draft replies (social-manager), prepare an announcement pack, embargoed or holding statement (communications-officer), or publish anything.
 model: sonnet
 effort: medium
 maxTurns: 40
