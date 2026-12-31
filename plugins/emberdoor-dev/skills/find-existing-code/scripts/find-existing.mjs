@@ -118,6 +118,13 @@ function firstMention(read, wanted) {
   return null;
 }
 
+const PARSED = new WeakMap();
+/** A file with its tokens and definitions, worked out once however many searches run on it. */
+function parsed(f) {
+  if (!PARSED.has(f)) { const tokens = tokenise(f.text, f.lang); PARSED.set(f, { ...f, tokens, defs: definitions(f, tokens) }); }
+  return PARSED.get(f);
+}
+
 /**
  * Candidates, best first. A rare word counts more than a common one: "frontmatter" says more than "read".
  * A definition is listed when what it matches is at least MIN_SHARE of that weight. A word that no
@@ -126,7 +133,7 @@ function firstMention(read, wanted) {
 export function search(sources, text, { shared = [], top = 10 } = {}) {
   const asked = queryWords(text);
   const inShared = shared.map(pathMatcher);
-  const read = sources.files.map((f) => { const tokens = tokenise(f.text, f.lang); return { ...f, tokens, defs: definitions(f, tokens) }; });
+  const read = sources.files.map(parsed);
   const all = read.flatMap((f) => f.defs.map((d) => ({ d, f, h: hits(d, asked) })));
   const rarity = asked.map((_, i) => { const n = all.filter((x) => x.h[i]).length; return n ? Math.log(1 + all.length / n) : 0; });
   const total = sum(rarity);
@@ -189,10 +196,10 @@ export function main(argv, out = console.log, err = console.error) {
   if (!Number.isInteger(o.top) || o.top < 1) { err('--top must be a whole number of 1 or more'); return 1; }
   const problem = rootProblem(o.root);
   if (problem) { err(problem); return 2; }
-  const sources = readSources(o.root, { exclude: o.exclude });
+  const sources = readSources(o.root, { exclude: o.exclude, inventory: true });
   const r = search(sources, text, o);
   const blind = isBlind(sources) || r.notRead.length > 0;
-  if (o.json) out(JSON.stringify({ ...r, searched: sources.files.length, leftOut: sources.left, notSearched: sources.unread }, null, 2));
+  if (o.json) out(JSON.stringify({ ...r, searched: sources.files.length, leftOut: sources.left, notSearched: sources.unread, inventory: sources.inventory ?? null }, null, 2));
   else for (const l of describe(r, sources, blind)) out(l);
   return blind ? 2 : 0;
 }

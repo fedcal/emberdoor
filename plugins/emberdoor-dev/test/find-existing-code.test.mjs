@@ -401,7 +401,8 @@ test('a path to leave out names a folder, a file or a pattern, from the root or 
 
 test('the commands run as they are printed in the skill', () => {
   const page = fs.readFileSync(path.join(SCRIPTS, '..', 'SKILL.md'), 'utf8');
-  const root = repo({ 'src/a.js': BASKET, 'src/shared/b.js': BASKET });
+  const root = repo({ 'src/a.js': BASKET, 'src/shared/b.js': BASKET, 'case.json': /```json\n([\s\S]*?)```/.exec(page)[1], 'handover.md': 'Found: nothing' });
+  for (const args of [['init', '-q', '-b', 'main'], ['add', '-A'], ['-c', 'user.name=t', '-c', 'user.email=t@example.com', '-c', 'commit.gpgsign=false', 'commit', '-qm', 'x']]) assert.equal(spawnSync('git', args, { cwd: root }).status, 0);
   const commands = [...page.matchAll(/^node "\$\{CLAUDE_SKILL_DIR\}\/scripts\/([\w-]+\.mjs)"(.*)$/gm)];
   assert.ok(commands.length >= 2);
   for (const [, script, rest] of commands) {
