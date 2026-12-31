@@ -60,10 +60,10 @@ export const CONFIG_FILE = `${STATE_DIR}/config.json`;
 export const ON = JSON.stringify({ delivery: { experimental: true } });
 
 /** A project directory holding `file` (an object or raw text) as .emberdoor/delivery.json, and what the example names. */
-export function project(file, { files: named = true, on = true } = {}) {
+export function project(file, { files: named = true, on = true, settings = {} } = {}) {
   const dir = tempDir();
   fs.mkdirSync(path.join(dir, STATE_DIR));
-  if (on) fs.writeFileSync(path.join(dir, ...CONFIG_FILE.split('/')), ON);
+  if (on) fs.writeFileSync(path.join(dir, ...CONFIG_FILE.split('/')), JSON.stringify({ delivery: { experimental: true, ...settings } }));
   if (named) {
     for (const f of NAMED.folders) fs.mkdirSync(path.join(dir, f));
     for (const f of NAMED.files) {

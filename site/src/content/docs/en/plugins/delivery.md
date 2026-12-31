@@ -311,7 +311,15 @@ Emberdoor cannot see work that was never on another branch, or that somebody wro
 
 **Your platform may ask for the approval of production twice.** In the pipeline that `emberdoor delivery pipeline` prints, the deployment and the second look after the tests both use the secrets of production, so your platform can hold each of them for a person. This is safe: the second one deploys nothing. It only looks whether the same version is still there.
 
-**Which refs may deploy.** The pipeline deploys to production from a published release. On GitHub the rule of the environment has to name the tags of your releases, and your default branch for `resume`. A rule with branches only stops every release: for acceptance and production `check --online` reports it and ends with exit code 1.
+**Which refs may deploy.** The pipeline that Emberdoor prints deploys to production from a published release, so from its tag. On GitHub the rule of the environment then has to name the tags of your releases, and your default branch for `resume`: a rule with branches only stops every release.
+If your own pipeline deploys from a branch, a rule with branches only is right. Say which one it is in `.emberdoor/config.json`:
+
+```json
+{ "delivery": { "releasesFrom": "tag" } }
+```
+
+Write `"branch"` if you release from a branch, and keep the other settings of that file. For acceptance and production `check --online` then ends with exit code 1 if the rule stops your releases. If you do not say it and the rule names no tag, it asks you, and ends with exit code 2.
+
 Also limit who may create those tags: whoever can create one chooses the commit.
 
 **What it holds.** Keys, commits, digests, references and account ids; no name, address or message. On a public repository the record is public.

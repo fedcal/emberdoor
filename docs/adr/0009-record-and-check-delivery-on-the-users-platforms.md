@@ -393,6 +393,7 @@ A hotfix cannot start from main when main holds work that is not accepted:
 5. its source commit is tagged, and a pull request brings the change to main. Until that is merged, the next normal release is refused.
 
 **The rule of the environment names tags (R1).** Acceptance and production start from a published release. GitHub compares the rule "deployment branches and tags" of an environment with `GITHUB_REF`
+That holds for the pipeline that Emberdoor prints. A project whose own pipeline deploys from a branch is right too, so the project says which it is (`delivery.releasesFrom` in `config.json`: `tag` or `branch`). A rule that stops that kind is a finding, and a rule without tags in a project that does not say is "could not measure", with the question. The setting is no field of the delivery file, whose versions are frozen.
 ([read 2026-12-31](https://docs.github.com/en/actions/reference/workflows-and-actions/deployments-and-environments)), and for a release that is `refs/tags/<tag>`
 ([read 2026-12-31](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows)). So a rule that names only the main branch and `hotfix/*` refuses every deployment of a release. The rule has to name:
 

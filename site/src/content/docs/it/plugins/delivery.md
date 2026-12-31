@@ -312,7 +312,15 @@ Emberdoor non può vedere il lavoro che non è mai stato in un altro branch, o c
 
 **La tua piattaforma può chiedere due volte l'approvazione della produzione.** Nella pipeline che `emberdoor delivery pipeline` mostra, la distribuzione e il secondo controllo dopo i test usano entrambi i segreti della produzione, quindi la piattaforma può fermare ciascuno dei due in attesa di una persona. È sicuro: il secondo non distribuisce nulla. Guarda solo se c'è ancora la stessa versione.
 
-**Da dove si può distribuire.** La pipeline distribuisce in produzione da un rilascio pubblicato. Su GitHub la regola dell'ambiente deve nominare i tag dei tuoi rilasci, e il branch predefinito per `resume`. Una regola con soli branch ferma ogni rilascio: per accettazione e produzione `check --online` lo segnala e termina con codice di uscita 1.
+**Da dove si può distribuire.** La pipeline stampata da Emberdoor distribuisce in produzione da un rilascio pubblicato, quindi dal suo tag. In questo caso, su GitHub la regola dell'ambiente deve nominare i tag dei tuoi rilasci, e il branch predefinito per `resume`: una regola con soli branch ferma ogni rilascio.
+Se la tua pipeline distribuisce da un branch, una regola con soli branch è corretta. Indica quale dei due casi è il tuo in `.emberdoor/config.json`:
+
+```json
+{ "delivery": { "releasesFrom": "tag" } }
+```
+
+Scrivi `"branch"` se rilasci da un branch, e mantieni le altre impostazioni del file. Per accettazione e produzione, `check --online` termina con codice di uscita 1 se la regola ferma i tuoi rilasci. Se non lo indichi e la regola non nomina nessun tag, te lo chiede e termina con codice di uscita 2.
+
 Limita anche chi può creare quei tag: chi ne crea uno sceglie il commit.
 
 **Che cosa contiene.** Chiavi, commit, digest, riferimenti e id di account; nessun nome, indirizzo o messaggio. Su un repository pubblico il registro è pubblico.

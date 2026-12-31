@@ -51,19 +51,19 @@ export function approvalOf(data) {
 }
 
 /**
- * Which refs may deploy: { any, tags }, or null when the answer does not say. The rule is compared with the ref of the run, which is
+ * Which refs may deploy: { any, tags, branches }, `branches` being whether any may, or null when the answer does not say. The rule is compared with the ref of the run, which is
  * `refs/tags/<tag>` for a published release (https://docs.github.com/en/actions/reference/workflows-and-actions/deployments-and-environments
  * and .../events-that-trigger-workflows, read 2026-12-31). `null` lets every ref deploy; protected branches alone let no tag
  * (https://docs.github.com/en/rest/deployments/environments, read 2026-12-31).
  */
 async function refsOf(client, at, policy) {
-  if (policy === null) return { any: true, tags: [] };
+  if (policy === null) return { any: true, tags: [], branches: true };
   if (!isObject(policy)) return null;
-  if (policy.custom_branch_policies !== true) return policy.protected_branches === true ? { any: false, tags: [] } : null;
+  if (policy.custom_branch_policies !== true) return policy.protected_branches === true ? { any: false, tags: [], branches: true } : null;
   const r = await client.request('environment.read', `${at}/deployment-branch-policies?per_page=100`);
   const list = r.status === 'ok' ? r.data?.branch_policies : null;
   if (!Array.isArray(list) || list.length !== r.data.total_count || !list.every((p) => typeof p?.name === 'string' && ['branch', 'tag'].includes(p.type))) return null;
-  return { any: false, tags: list.filter((p) => p.type === 'tag').map((p) => p.name) };
+  return { any: false, tags: list.filter((p) => p.type === 'tag').map((p) => p.name), branches: list.some((p) => p.type === 'branch') };
 }
 
 export function create({ tenant, client }) {

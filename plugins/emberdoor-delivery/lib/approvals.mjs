@@ -39,23 +39,36 @@ function known(t, env, { facts, online, name }) {
     return manual({ finding: broken, plan: offered, notes: [say('environment-not-on-platform', { platform: name.name, environment: env.forgeEnvironment }), ...byTicket, say('anyone-can-deploy')] });
   }
   const asked = say('approval-asked', { platform: name.name, repository: t.forge.repository, environment: env.forgeEnvironment });
-  const refs = refsNote(read.refs ?? null, { platform: name.name, environment: env.forgeEnvironment });
-  // A release goes to these two, from its tag. So a rule that names no tag refuses every release, and that is a finding.
-  const stops = refs.code === 'refs-no-tag' && (env.role === 'acceptance' || env.role === 'production');
+  const refs = refsNotes(read.refs ?? null, { platform: name.name, environment: env.forgeEnvironment });
   if (!read.approval.enforced) {
     return manual({
-      finding: broken || stops, plan: offered,
-      notes: [...byTicket, say('anyone-can-deploy'), ...(broken ? [say('no-required-reviewer')] : []), ...(online.private === false ? [say('public-can-add-reviewer')] : []), asked, refs],
+      finding: broken, plan: offered,
+      notes: [...byTicket, say('anyone-can-deploy'), ...(broken ? [say('no-required-reviewer')] : []), ...(online.private === false ? [say('public-can-add-reviewer')] : []), asked, ...refs],
     });
   }
-  return cap(id, 'enforced', name, { ...base, ...(stops ? { finding: true } : {}), notes: [asked, say('only-named-jobs-wait'), ...enforcedNotes(t, env, read.approval), refs] });
+  return cap(id, 'enforced', name, { ...base, notes: [asked, say('only-named-jobs-wait'), ...enforcedNotes(t, env, read.approval), ...refs] });
 }
 
-/** Which branches and tags may deploy there: a release is deployed from its tag, so a rule without tags stops every one. */
-function refsNote(refs, about) {
-  if (!refs) return say('refs-not-read', about);
-  if (refs.any) return say('refs-any', about);
-  return refs.tags.length ? say('refs-tags', { ...about, tags: refs.tags }) : say('refs-no-tag', about);
+/** Which branches and tags may deploy there. Whether that suits the project is a question of its own: `releaseRef`. */
+function refsNotes(refs, about) {
+  if (!refs) return [say('refs-not-read', about)];
+  if (refs.any) return [say('refs-any', about)];
+  return refs.tags.length ? [say('refs-tags', { ...about, tags: refs.tags })] : [];
+}
+
+/**
+ * Whether a release can reach acceptance or production at all: its deployment has the ref of a tag or of a branch, and the rule of the
+ * environment has to name that kind. Only the project knows which it is (`delivery.releasesFrom` in config.json): the pipeline that Emberdoor
+ * prints starts from a tag, and one of the project's own that starts from a branch is as good. [] when no answer is needed.
+ */
+export function releaseRef(env, { online, name, releasesFrom }) {
+  const refs = online?.environments[env.id]?.refs;
+  if (!['acceptance', 'production'].includes(env.role) || !refs || refs.any) return [];
+  const about = { platform: name.name, environment: env.forgeEnvironment };
+  const part = (state, more) => [cap(`release-ref:${env.id}`, state, name, { role: env.role, label: env.label ?? null, ...more })];
+  if (releasesFrom === 'tag') return refs.tags.length ? part('configured') : part('partial', { finding: true, notes: [say('refs-no-tag', about)] });
+  if (releasesFrom === 'branch') return refs.branches ? part('configured') : part('partial', { finding: true, notes: [say('refs-no-branch', about)] });
+  return refs.tags.length ? [] : part('could-not-measure', { reason: say('releases-from-unknown', about) });
 }
 
 /** What an enforced approval still lets through, and where the file and the platform disagree. */

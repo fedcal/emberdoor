@@ -7,6 +7,7 @@
  *     remotes   ['owner/name']: the repositories this folder comes from
  *     online    lib/online.mjs, or null
  *     pipelines lib/pipeline-files.mjs, or null
+ *     releasesFrom 'tag', 'branch', or anything else when the project does not say: `delivery.releasesFrom` in config.json
  *
  * capability = {
  *   id, role, label,   `role` and `label` only for what belongs to an environment
@@ -24,7 +25,7 @@
  * Emberdoor does five things and no more (docs/adr/0009, REQ-DELIV-067). A sixth entry in EMBERDOOR_PARTS
  * needs a decision record first; test/architecture.test.mjs fails until there is one.
  */
-import { approval, needsApproval } from './approvals.mjs';
+import { approval, needsApproval, releaseRef } from './approvals.mjs';
 import { EMBERDOOR, NOBODY, PERSON, cap, has, platform } from './capability.mjs';
 import { say } from './messages.mjs';
 import { programOf } from './named-files.mjs';
@@ -203,7 +204,7 @@ function roleWithout(t, role) {
 const wordsOf = (t, name) => (t.confirmations?.length
   ? [cap('confirmations', 'could-not-measure', name, { reason: say('review-not-read'), notes: [say('confirmations-need-review')] })] : []);
 
-export function buildCapabilities(t, { platforms, facts, known, files, remotes = [], online = null, pipelines = null }) {
+export function buildCapabilities(t, { platforms, facts, known, files, remotes = [], online = null, pipelines = null, releasesFrom = null }) {
   const name = t.forge ? platform(t.forge.provider, platforms.forge[t.forge.provider].name) : platform('code-platform', 'your code platform');
   const chats = chatsOf(t);
   const empty = REQUIRED_ROLES.filter((role) => !t.environments.some((e) => e.role === role));
@@ -221,6 +222,7 @@ export function buildCapabilities(t, { platforms, facts, known, files, remotes =
     ...t.environments.flatMap((e, i) => environmentParts(e, i, { name, files })),
     ...empty.map((role) => roleWithout(t, role)),
     ...t.environments.filter(needsApproval).map((e) => approval(t, e, { facts, online, name })),
+    ...t.environments.flatMap((e) => releaseRef(e, { online, name, releasesFrom })),
     ...wordsOf(t, name),
     ...EMBERDOOR_PARTS.map((p) => cap(p.id, p.state, EMBERDOOR, { notes: [say(`part-${p.id}`), ...(p.id === 'record' ? recordNotes(t, platforms, online) : [])] })),
   ];

@@ -55,7 +55,7 @@ A capability:
 
 | Field | Type | Meaning |
 |---|---|---|
-| `id` | string | `tracker`, `chat:<provider>` (`chat` when there is none), `automation:tracker`, `automation:chat:<provider>`, `forge`, `ci`, `component:<id>`, `end-to-end`, `environment:<id>`, `approval:<id>`, `confirmations` (only when the file has some; always `could-not-measure` today), `rollback:<id>`, or a part of Emberdoor. For an environment that is not there, `<id>` is its role. A second chat of the same vendor ends in `:2` |
+| `id` | string | `tracker`, `chat:<provider>` (`chat` when there is none), `automation:tracker`, `automation:chat:<provider>`, `forge`, `ci`, `component:<id>`, `end-to-end`, `environment:<id>`, `approval:<id>`, `release-ref:<id>` (only with `--online`, for acceptance and production, when the rule of the platform limits the refs: `configured`, `partial` when it refuses every release of this project, `could-not-measure` when the project does not say whether it releases from a tag or a branch), `confirmations` (only when the file has some; always `could-not-measure` today), `rollback:<id>`, or a part of Emberdoor. For an environment that is not there, `<id>` is its role. A second chat of the same vendor ends in `:2` |
 | `role`, `label` | string, string or null | only on what belongs to an environment. `label` is the project's own name for it: show it when there is one |
 | `state` | string | below |
 | `finding` | boolean | the reason for exit 1 |
@@ -450,7 +450,9 @@ waits for a yes at a terminal. Without a terminal it starts only when the delive
 | `variable-holds-something-else` | `variable`, `platform` | the variable &lt;variable> does not hold a credential of &lt;platform>, so nothing was sent |
 | `refs-not-read` | `platform`, `environment` | which branches and tags may deploy to "&lt;environment>" was not read from &lt;platform> |
 | `refs-any` | `platform`, `environment` | every branch and every tag may deploy to "&lt;environment>" |
-| `refs-no-tag` | `platform`, `environment` | the rule of "&lt;environment>" names no tag: a deployment that starts from a published release has the ref of its tag, so &lt;platform> refuses it. For acceptance and production this is a finding, exit 1 |
+| `refs-no-tag` | `platform`, `environment` | the rule of "&lt;environment>" names none, and the project says that it releases from a tag: &lt;platform> refuses every release there |
+| `refs-no-branch` | `platform`, `environment` | the rule of "&lt;environment>" names none, and the project says that it releases from a branch: &lt;platform> refuses every release there |
+| `releases-from-unknown` | `platform`, `environment` | does this project release from a tag or from a branch? The rule names no tag, and nothing in the project says which. The answer goes in `delivery.releasesFrom` of config.json |
 | `refs-tags` | `platform`, `environment`, `tags` | tags that may deploy to "&lt;environment>": &lt;tags>. Whoever may create one chooses what is deployed, and who may do that was not read |
 | `repository-not-found` |  | the repository was not found, or the credential may not see it |
 | `answer-about-another` | `platform`, `asked` | &lt;platform> answered about something other than &lt;asked> |

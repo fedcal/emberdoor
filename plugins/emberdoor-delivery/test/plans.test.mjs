@@ -3,7 +3,6 @@
 // The answers below are NOT recordings of a live account. They are written from the response schema in
 // https://docs.github.com/en/rest/deployments/environments (read 2026-12-24). The comparison with a
 // real repository is the *Account* box of M152 and stays open until the closing trial (M164).
-import { approval } from '../lib/approvals.mjs';
 import { test, describe, after } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -32,13 +31,13 @@ const answers = ({ isPrivate, acceptance = reviewers('acceptance', 1001), produc
   [`GET ${REPO}/environments/production`]: { json: production },
 });
 
-async function online(routes, { file = tenant(), env = { FORGE_READ_TOKEN: MARKER_TOKEN }, args = [] } = {}) {
+async function online(routes, { file = tenant(), env = { FORGE_READ_TOKEN: MARKER_TOKEN }, args = [], settings } = {}) {
   const server = await recordingServer(routes);
   servers.push(server);
   const time = fakeTime();
   const out = [];
   const status = await run(['check', '--online', ...args], {
-    root: project(file), kernel, env, out: (s) => out.push(s), errOut: (s) => out.push(s),
+    root: project(file, { settings }), kernel, env, out: (s) => out.push(s), errOut: (s) => out.push(s),
     http: { client: { baseUrl: server.url, now: time.now, sleep: time.sleep, random: () => 0 } },
   });
   return { status, text: out.join('\n'), server };
@@ -141,32 +140,62 @@ describe('no answer is could-not-measure, exit 2, never enforced', () => {
 describe('the refs that may deploy', () => {
   const POLICIES = `GET ${REPO}/environments/production/deployment-branch-policies?per_page=100`;
   const CUSTOM = { protected_branches: false, custom_branch_policies: true };
+  const PROTECTED = { protected_branches: true, custom_branch_policies: false };
   const list = (...rules) => ({ json: { total_count: rules.length, branch_policies: rules.map(([type, name], id) => ({ id, name, type })) } });
-  const notesOf = async (policy, policies) => {
-    const production = { ...reviewers('production', 1002), deployment_branch_policy: policy };
-    const r = await onlineJson({ ...answers({ isPrivate: true, production }), ...(policies ? { [POLICIES]: policies } : {}) });
-    const c = r.cap('approval:production');
-    assert.equal(c.state, 'enforced');
-    // A rule that refuses every release is wrong, and not only worth knowing.
-    const stops = c.notes.some((n) => n.code === 'refs-no-tag');
-    assert.deepEqual([Boolean(c.finding), r.data.exitCode === 1], [stops, stops]);
-    return c.notes.filter((n) => n.code.startsWith('refs-')).map((n) => [n.code, n.values.tags ?? null]);
+  const BRANCHES = list(['branch', 'main'], ['branch', 'hotfix/*']);
+  const TAGS = list(['tag', 'v*']);
+  const BOTH = list(['branch', 'main'], ['tag', 'v*']);
+  const seen = async (releasesFrom, policy, policies, more = {}) => {
+    const production = { ...reviewers('production', 1002), deployment_branch_policy: policy, ...more };
+    const r = await onlineJson({ ...answers({ isPrivate: true, production }), ...(policies ? { [POLICIES]: policies } : {}) }, { settings: releasesFrom === undefined ? {} : { releasesFrom } });
+    const a = r.cap('approval:production');
+    assert.equal(a.state, 'enforced', 'the approval is a question of its own');
+    assert.equal(a.finding, false);
+    const c = r.cap('release-ref:production');
+    return { note: a.notes.filter((n) => n.code.startsWith('refs-')).map((n) => n.code), tags: a.notes.find((n) => n.code === 'refs-tags')?.values.tags, exit: r.data.exitCode, state: c && [c.state, c.finding, (c.reason ?? c.notes[0])?.code ?? null], reason: c?.reason?.text };
   };
-  test('every ref, no tag, the tags by name, and what was not read', async () => {
-    assert.deepEqual(await notesOf(null), [['refs-any', null]]);
-    assert.deepEqual(await notesOf({ protected_branches: true, custom_branch_policies: false }), [['refs-no-tag', null]]);
-    assert.deepEqual(await notesOf(CUSTOM, list(['branch', 'main'], ['branch', 'hotfix/*'])), [['refs-no-tag', null]]);
-    assert.deepEqual(await notesOf(CUSTOM, list(['branch', 'main'], ['tag', 'v*'])), [['refs-tags', ['v*']]]);
-    for (const bad of [{ status: 403, json: {} }, { json: { total_count: 31, branch_policies: [] } }, { json: { total_count: 1, branch_policies: [{ name: 'x', type: 'odd' }] } }]) assert.deepEqual(await notesOf(CUSTOM, bad), [['refs-not-read', null]]);
-    assert.deepEqual(await notesOf(undefined), [['refs-not-read', null]]);
+
+  test('a project that releases from a tag: a rule that names no tag refuses every release, and is a finding', async () => {
+    for (const [policy, policies] of [[PROTECTED], [CUSTOM, BRANCHES]]) {
+      const r = await seen('tag', policy, policies);
+      assert.deepEqual([r.exit, r.state], [1, ['partial', true, 'refs-no-tag']]);
+    }
+    for (const policies of [TAGS, BOTH]) assert.deepEqual((await seen('tag', CUSTOM, policies)).state, ['configured', false, null]);
+    assert.equal((await seen('tag', CUSTOM, BOTH)).exit, 0);
   });
-  test('without a reviewer too, and an environment that no release goes to may name branches only', async () => {
-    const refs = { any: false, tags: [] };
-    const found = ['development', 'acceptance', 'production'].map((role) => {
-      const seen = { facts: [], name: { name: 'GitHub' }, online: { private: true, environments: { [role]: { status: 'ok', approval: { enforced: false }, refs } } } };
-      return Boolean(approval({ forge: { provider: 'github', repository: 'example/orders' } }, { id: role, role, forgeEnvironment: role, approval: 'manual' }, seen).finding);
-    });
-    assert.deepEqual(found, [false, true, true]);
+
+  test('a project that releases from a branch with its own pipeline is right too: clean, and only a rule without branches stops it', async () => {
+    for (const [policy, policies] of [[PROTECTED], [CUSTOM, BRANCHES], [CUSTOM, BOTH]]) {
+      const r = await seen('branch', policy, policies);
+      assert.deepEqual([r.exit, r.state], [0, ['configured', false, null]]);
+    }
+    const r = await seen('branch', CUSTOM, TAGS);
+    assert.deepEqual([r.exit, r.state], [1, ['partial', true, 'refs-no-branch']]);
+  });
+
+  test('a project that does not say which: not measured, with the question and where to answer it', async () => {
+    for (const said of [undefined, 'both', true]) {
+      const r = await seen(said, CUSTOM, BRANCHES);
+      assert.deepEqual([r.exit, r.state], [2, ['could-not-measure', false, 'releases-from-unknown']], String(said));
+      assert.match(r.reason, /from a tag or from a branch\?.*"releasesFrom": "tag".*"branch"/);
+    }
+  });
+
+  test('nothing to ask when every ref may deploy, when tags are named, or when the rule was not read', async () => {
+    assert.deepEqual(await seen(undefined, null), { note: ['refs-any'], tags: undefined, exit: 0, state: undefined, reason: undefined });
+    const tags = await seen(undefined, CUSTOM, BOTH);
+    assert.deepEqual([tags.note, tags.tags, tags.exit, tags.state], [['refs-tags'], ['v*'], 0, undefined]);
+    const odd = { json: { total_count: 1, branch_policies: [{ name: 'x', type: 'odd' }] } };
+    for (const bad of [{ status: 403, json: {} }, { json: { total_count: 31, branch_policies: [] } }, odd]) assert.deepEqual((await seen('tag', CUSTOM, bad)).note, ['refs-not-read']);
+    assert.deepEqual((await seen('tag', undefined)).note, ['refs-not-read']);
+  });
+
+  test('without a reviewer too, and never for development', async () => {
+    const file = tenant((t) => { for (const e of t.environments) e.approval = 'manual'; });
+    const only = (name) => ({ ...NONE, name, deployment_branch_policy: PROTECTED });
+    const routes = { ...answers({ isPrivate: true, acceptance: only('acceptance'), production: only('production') }), [`GET ${REPO}/environments/development`]: { json: only('development') } };
+    const r = await onlineJson(routes, { file, settings: { releasesFrom: 'tag' } });
+    assert.deepEqual(r.data.capabilities.filter((c) => c.id.startsWith('release-ref:')).map((c) => [c.id, c.finding]), [['release-ref:acceptance', true], ['release-ref:production', true]]);
   });
 });
 
