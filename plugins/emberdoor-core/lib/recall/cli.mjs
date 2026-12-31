@@ -1,6 +1,6 @@
 /**
  * `emberdoor memory recall`: what this project already knows or discussed (ROADMAP M102, REQ-ECCP-010 and
- * REQ-SP-030, -035 to -037). It searches Emberdoor's own records, and the transcripts of the project's sessions when
+ * REQ-SP-030, -035 to -037, -041). It searches Emberdoor's own records, and the transcripts of the project's sessions when
  * the person switched that on for themselves (switch.mjs). Nothing is ever recalled without being asked for.
  *
  *   recall <words> [--after YYYY-MM-DD] [--before YYYY-MM-DD] [--limit n]   every word must be there
@@ -8,6 +8,7 @@
  *   recall --on | --off                                                  read the transcripts, or not: a person's own choice
  *   recall --forget                                                       delete the index of the transcripts
  *   note <text>                                                           a private note, found by recall only
+ *   notes [--days n] [--limit n]                                          the latest notes, each one whole
  *
  * Exit 0 searched, 1 refused, 2 nothing could be searched or a wrong call.
  */
@@ -23,8 +24,8 @@ import { listRecaps } from '../session-close.mjs';
 import { switchFile, switchTranscripts, transcriptsOn } from './switch.mjs';
 import { forgetTranscripts, readAround, searchTranscripts, wordsOf } from './transcripts.mjs';
 
-export const RECALL_COMMANDS = Object.freeze(['recall', 'note']);
-const USAGE = 'Usage: emberdoor memory recall <words> [--after YYYY-MM-DD] [--before YYYY-MM-DD] [--limit n] | recall --read <session>:<line> [--around n] | recall --on | --off | --forget | note <text>';
+export const RECALL_COMMANDS = Object.freeze(['recall', 'note', 'notes']);
+const USAGE = 'Usage: emberdoor memory recall <words> [--after YYYY-MM-DD] [--before YYYY-MM-DD] [--limit n] | recall --read <session>:<line> [--around n] | recall --on | --off | --forget | note <text> | notes [--days n] [--limit n]';
 const usage = { code: 2, text: USAGE };
 const DAY = /^\d{4}-\d{2}-\d{2}$/;
 const MAX_ARTIFACT = 1024 * 1024;
@@ -138,7 +139,27 @@ function note(root, args) {
   return { code: 0, text: 'Kept in the scratch folder, which git ignores. It is not memory: only `emberdoor memory recall` finds it.' };
 }
 
+function notes(root, args) {
+  const parsed = parse(args, ['days', 'limit'], []);
+  const [days, limit] = [Number(parsed?.flags.days ?? 30), Number(parsed?.flags.limit ?? 10)];
+  if (!parsed || parsed.words.length || ![days, limit].every((n) => Number.isInteger(n) && n > 0)) return usage;
+  const lines = String(readInside(root, notesFile(root)) ?? '').split('\n').filter((l) => l.trim());
+  const all = lines.flatMap((l) => jsonLines(l)).filter((n) => typeof n.text === 'string' && Number.isFinite(Date.parse(n.at)))
+    .sort((a, b) => Date.parse(b.at) - Date.parse(a.at));
+  if (!all.length) return { code: 2, text: 'could-not-measure: this project has no private note' };
+  const since = Date.now() - days * 86_400_000;
+  const shown = all.filter((n) => Date.parse(n.at) >= since).slice(0, limit);
+  const damaged = lines.length - all.length;
+  const quoted = (n) => [new Date(n.at).toISOString().slice(0, 10), ...redactString(n.text).split(/\r?\n/).map((l) => `    | ${flatten(l)}`)].join('\n');
+  return {
+    code: 0,
+    text: [`${shown.length} of ${all.length} note(s), from the last ${days} days${damaged ? `; ${damaged} line(s) cannot be read` : ''}`,
+      ...(shown.length ? [QUOTED, ''] : []), ...shown.map(quoted)].join('\n'),
+  };
+}
+
+const COMMANDS = { recall, note, notes };
 export function recallCommand(root, [sub, ...args]) {
   if (!fs.existsSync(paths(root).base)) return { code: 2, text: 'could-not-measure: this project has no Emberdoor state folder; run `emberdoor init`' };
-  try { return sub === 'note' ? note(root, args) : recall(root, args); } catch (err) { return { code: 2, text: `could-not-measure: ${err.message}` }; }
+  try { return COMMANDS[sub](root, args); } catch (err) { return { code: 2, text: `could-not-measure: ${err.message}` }; }
 }

@@ -246,6 +246,7 @@ recognise personal data at all.
 
 `emberdoor memory note <text>` keeps a private note in the scratch folder, which git ignores. It is not a fact: no session
 is given it and `memory_search` does not find it, only `recall` does. A note with a recognised secret is refused.
+`emberdoor memory notes` prints the latest ones whole (`--days`, 30 at first, and `--limit`, 10).
 
 Nothing is recalled by itself, and nothing found becomes memory unless the `memory-curator` writes it.
 
