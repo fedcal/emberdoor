@@ -146,8 +146,10 @@ A template for a cash-flow statement is in `skills/business-plan/references/temp
 node <plugin>/scripts/bill-breakdown.mjs bill.csv --cost Cost --by Service --owner Team --currency Currency
 ```
 
-It reads the export you downloaded, with the names of your own columns: the total, the five largest groups with their share, the credits apart, and how
-much has no owner. It exits `1` when some charges have none, and `2` with two currencies or an amount that can be read two ways. What is waste is for you to judge.
+It reads the export you downloaded, with the names of your own columns. For each currency it gives the total, the five largest groups with their share, the
+credits apart, and how much has no owner. An empty field and words such as `NULL`, `n/a` or `untagged` are no owner. Two currencies are never added: name
+their column, or write `--all-in EUR` when the whole export is in one. It exits `1` when some charges have no owner, and `2` when it does not know the
+currency or an amount can be read two ways. What is waste is for you to judge.
 
 ## A funded project
 

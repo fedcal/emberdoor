@@ -36,15 +36,41 @@ test('an export written the Italian way is read as it is written', () => {
   assert.deepEqual([r.code, /charges 1234\.50 EUR/.test(r.text)], [0, true], r.text);
 });
 
-test('no owner column, two currencies, an amount read two ways, no charge, a wrong column: 2', () => {
-  const none = bill(FULL, COLUMNS.slice(0, 4));
+test('a word that stands for nobody is no owner', () => {
+  for (const nobody of ['NULL', 'null', 'None', 'n/a', '-', 'untagged', '(not set)', '{}', '[]']) {
+    const r = bill(`${FULL}Storage,25.00,${nobody},EUR\n`);
+    assert.deepEqual([r.code, /25\.00 EUR, 20\.0% of the charges, has no Team \(1 rows\)/.test(r.text)], [1, true], `${nobody}: ${r.text}`);
+  }
+});
+
+test('two currencies are never added: a total, the shares and what has no owner for each', () => {
+  const r = bill(`${FULL}Storage,20.10,shop,USD\nStorage,9.90,NULL,USD\n`);
+  assert.equal(r.code, 1, r.text);
+  assert.match(r.text, /charges 100\.00 EUR in 2 group\(s\)[\s\S]*charges 30\.00 USD in 1 group\(s\)/);
+  assert.match(r.text, /9\.90 USD, 33\.0% of the charges, has no Team/);
+  assert.doesNotMatch(r.text, /130\.00/);
+  assert.equal(bill(`${FULL}Storage,20.10,shop,USD\n`).code, 0);
+});
+
+test('with no word about the currency nothing is added: 2, and the column that looks like it is named', () => {
+  const r = bill(`${FULL}Storage,20.10,shop,USD\n`, COLUMNS.slice(0, 6));
+  assert.deepEqual([r.code, /charges/.test(r.text), /--currency[\s\S]*Currency/.test(r.text)], [2, false, true], r.text);
+  const alone = bill('Service,Cost,Team\nDatabase,60.00,shop\n', [...COLUMNS.slice(0, 6), '--all-in', 'EUR']);
+  assert.deepEqual([alone.code, /charges 60\.00 EUR/.test(alone.text)], [0, true], alone.text);
+  assert.equal(bill(FULL, [...COLUMNS, '--all-in', 'EUR']).code, 2, 'one or the other');
+});
+
+test('no owner column, a row with no currency, an amount read two ways, no charge, a wrong column: 2', () => {
+  const none = bill(FULL, ['--cost', 'Cost', '--by', 'Service', '--currency', 'Currency']);
   assert.deepEqual([none.code, /60\.0%/.test(none.text), /belongs to nobody/.test(none.text)], [2, true, true], 'the shares are still said');
-  for (const row of ['Storage,1.00,shop,USD', 'Storage,1.00,shop,', 'Storage,12.000,shop,EUR', 'Storage,free,shop,EUR']) {
+  const blank = bill(`${FULL}Storage,1.00,shop,\n`);
+  assert.deepEqual([blank.code, /charges 100\.00 EUR/.test(blank.text), /1 row\(s\) with no currency/.test(blank.text)], [2, true, true], blank.text);
+  for (const row of ['Storage,12.000,shop,EUR', 'Storage,free,shop,EUR']) {
     const r = bill(`${FULL}${row}\n`);
     assert.equal(r.code, 2, row);
     assert.doesNotMatch(r.text, /charges/, row);
   }
   assert.equal(bill(`${HEAD}Compute,-5.00,shop,EUR\n`).code, 2);
-  assert.equal(bill(FULL, ['--cost', 'Price', '--by', 'Service']).code, 2);
+  assert.equal(bill(FULL, ['--cost', 'Price', '--by', 'Service', '--currency', 'Currency']).code, 2);
   assert.equal(bill(FULL, ['--cost', 'Cost']).code, 2);
 });

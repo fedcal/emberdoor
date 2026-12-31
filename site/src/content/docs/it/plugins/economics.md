@@ -148,8 +148,10 @@ Un modello di rendiconto finanziario è in `skills/business-plan/references/temp
 node <plugin>/scripts/bill-breakdown.mjs bill.csv --cost Cost --by Service --owner Team --currency Currency
 ```
 
-Legge il file che hai scaricato, con i nomi delle tue colonne: il totale, i cinque gruppi più grandi con la loro quota, i crediti a parte e quanto non ha
-un responsabile. Esce con `1` quando qualche spesa non ne ha, con `2` se ci sono due valute o un importo che si legge in due modi. Che cosa sia spreco lo giudichi tu.
+Legge il file che hai scaricato, con i nomi delle tue colonne. Per ogni valuta dà il totale, i cinque gruppi più grandi con la loro quota, i crediti a
+parte e quanto non ha un responsabile. Un campo vuoto e parole come `NULL`, `n/a` o `untagged` non sono un responsabile. Due valute non si sommano mai:
+indica la loro colonna, oppure scrivi `--all-in EUR` se tutto il file è in una sola. Esce con `1` quando qualche spesa non ha un responsabile, con `2`
+quando non conosce la valuta o un importo si legge in due modi. Che cosa sia spreco lo giudichi tu.
 
 ## Un progetto finanziato
 
