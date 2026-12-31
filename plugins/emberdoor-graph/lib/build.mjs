@@ -10,7 +10,7 @@
 import path from 'node:path';
 import { scan, treeDigest, CouldNotMeasure, deadline } from './scope.mjs';
 import { EXTRACTORS, RUN } from './extract.mjs';
-import { PACKAGE, javaIndex, join, manifests, resolveJava, resolveLink, resolvePython, resolveSpecifier } from './resolve.mjs';
+import { PACKAGE, javaIndex, join, manifests, resolveJava, resolveLink, resolvePython, resolveSpecifier, shapeOf } from './resolve.mjs';
 import { redact } from './redact.mjs';
 
 const ROOT_ID = 'root';
@@ -42,18 +42,25 @@ const compareEdges = (a, b) => cmp(a.from, b.from) || cmp(a.kind, b.kind) || cmp
   || cmp(a.evidence.path, b.evidence.path) || a.evidence.line - b.evidence.line || cmp(a.extractor, b.extractor) || cmp(a.group ?? '', b.group ?? '');
 
 /** The records of one file, and why an extractor could not read it. */
-function extract(f) {
+function extract(f, check) {
   const records = [];
   const errors = [];
   for (const x of EXTRACTORS) {
     if (x.id === 'fs' || !x.handles(f.rel)) continue;
     let result;
     if (f.binary) result = { error: 'read as binary (UTF-16 looks like this)' };
-    else try { result = RUN[x.id](f.text, f.rel); } catch { result = { error: 'the extractor failed' }; }
-    if (result.error) errors.push({ path: f.rel, extractor: x.id, reason: result.error });
-    else records.push({ path: f.rel, extractor: x.id, ...own(result) });
+    else {
+      check(); // a slow file is stopped inside the extractor too
+      try { result = RUN[x.id](f.text.replace(/^\uFEFF/, ''), f.rel, check); } catch (err) {
+        if (err instanceof CouldNotMeasure) throw err;
+        result = { error: 'the extractor failed' };
+      }
+    }
+    const { partial, ...found } = result;
+    if (result.error ?? partial) errors.push({ path: f.rel, extractor: x.id, reason: result.error ?? partial });
+    if (!result.error) records.push({ path: f.rel, extractor: x.id, ...own(found) });
   }
-  const weight = 1 + records.reduce((n, r) => n + Object.values(r).reduce((m, v) => m + (Array.isArray(v) ? v.length : 0), 0), 0);
+  const weight = 1 + records.reduce((n, r) => n + Object.values(r).reduce((m, v) => m + (Array.isArray(v) ? v.reduce((k, i) => k + 1 + (i?.names?.length ?? 0), 0) : 0), 0), 0);
   return { records, errors, weight };
 }
 
@@ -86,7 +93,7 @@ function within(left, rel) {
 }
 
 /** Resolves the records of one file against the tree. */
-function relate(file, extracted, tree) {
+function relate(file, extracted, tree, check) {
   const { c, edge, pkg, records, finish } = contribution(file, extracted);
   const imported = (to, line, extractor, extra = {}) => {
     if (to.file !== undefined) edge(fileId(to.file), 'imports', 'matched', line, extractor, extra);
@@ -100,12 +107,16 @@ function relate(file, extracted, tree) {
     }
   };
   for (const r of records) {
+    check();
     for (const i of r.imports ?? []) {
-      imported(i.unproven ? { reason: 'unproven' } : resolveSpecifier(file, i.specifier, tree.files, tree.known, tree.aliases), i.line, r.extractor, i.typeOnly ? { typeOnly: true } : {});
+      imported(i.unproven ? { reason: 'unproven' } : resolveSpecifier(file, i.specifier, tree.files, tree.known, tree.aliases, tree.shape), i.line, r.extractor, i.typeOnly ? { typeOnly: true } : {});
     }
-    for (const i of r.python ?? []) for (const to of resolvePython(file, i, tree.files)) imported(to, i.line, r.extractor);
+    for (const i of r.python ?? []) {
+      check();
+      for (const to of i.unread ? [{ reason: 'unread' }] : resolvePython(file, i, tree.files, tree.shape.folders)) imported(to, i.line, r.extractor);
+    }
     for (const i of r.java ?? []) {
-      const to = resolveJava(i, tree.java);
+      const to = i.unread ? { reason: 'unread' } : resolveJava(i, tree.java);
       if (to !== null && to.file !== file) imported(to, i.line, r.extractor);
     }
     const ecosystem = file.endsWith('.claude-plugin/plugin.json') ? 'claude-plugin' : 'npm';
@@ -180,17 +191,17 @@ export function build(root, settings, { maxRecords = MAX_TOTAL_RECORDS, reuse = 
   const { skipped, ignored, shown, left, ignoreRules } = scan(root, settings, (f) => {
     read.push({ path: f.rel, sha256: f.sha256, bytes: f.bytes, binary: f.binary });
     const before = reuse(f);
-    if (before) parts.set(f.rel, before); else extracted.set(f.rel, extract(f));
+    if (before) parts.set(f.rel, before); else extracted.set(f.rel, extract(f, check));
     held += (before ?? extracted.get(f.rel)).weight;
     if (held > maxRecords) throw new CouldNotMeasure(`more than ${maxRecords} names and references; set graph.exclude`);
   });
   if (!read.length) throw new CouldNotMeasure('no file is in scope: nothing to build, and no graph was written');
 
   const files = new Set(read.map((f) => f.path));
-  const tree = { files, known: manifests([...extracted.values()].flatMap((x) => x.records)), java: javaIndex(files), aliases: settings.aliases, left };
+  const tree = { files, known: manifests([...extracted.values()].flatMap((x) => x.records)), java: javaIndex(files), shape: shapeOf(files), aliases: settings.aliases, left };
   const { nodes, add } = nodeSet();
   const edges = structure(read, add);
-  for (const [file, x] of extracted) { check(); parts.set(file, relate(file, x, tree)); }
+  for (const [file, x] of extracted) parts.set(file, relate(file, x, tree, check));
   const all = [...parts.values()];
   for (const p of all) { p.nodes.forEach(add); for (const e of p.edges) edges.push(e); }
   const errors = all.flatMap((p) => p.errors).sort((a, b) => cmp(a.path, b.path) || cmp(a.extractor, b.extractor));

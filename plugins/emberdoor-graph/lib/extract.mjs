@@ -14,11 +14,11 @@ export const EXTRACTORS = Object.freeze([
   },
   {
     id: 'js-imports', version: '1', tier: 1, handles: (rel) => /\.(?:[cm]?js|jsx|[cm]?ts|tsx)$/i.test(rel),
-    blind: 'computed specifiers; path aliases that graph.aliases does not map (tsconfig paths, bundler aliases); bundler resolution; generated code; require through another name, require.resolve and new URL() as in workers; imports in .vue, .svelte, .astro and HTML files; anything written after the first JSX tag of a file (not followed, counted); symbols and calls',
+    blind: 'computed specifiers; path aliases that graph.aliases does not map (tsconfig paths, bundler aliases); bundler resolution; generated code; require through another name; files named by new URL(), as in workers; imports in .vue, .svelte, .astro and HTML files; anything written after the first JSX tag of a file (not followed, counted); symbols and calls',
   },
   {
     id: 'python-imports', version: '1', tier: 1, handles: (rel) => /\.pyi?$/i.test(rel),
-    blind: 'importlib and __import__; modules outside the folders above the importer and their src; names a package re-exports; whether a name not in the tree is a library or a mistake; symbols and calls',
+    blind: 'importlib and __import__; modules outside the folders above the importer and their src; whether such a folder is on the module path when the program runs; names a package re-exports; whether a name not in the tree is a library or a mistake; symbols and calls',
   },
   {
     id: 'java-imports', version: '1', tier: 1, handles: (rel) => /\.java$/i.test(rel),
@@ -26,7 +26,7 @@ export const EXTRACTORS = Object.freeze([
   },
   {
     id: 'json-manifest', version: '1', tier: 1, handles: (rel) => /(?:^|\/)package\.json$|(?:^|\/)\.claude-plugin\/plugin\.json$/.test(rel),
-    blind: 'manifests of other ecosystems (pom.xml, build.gradle, pyproject.toml, go.mod); export patterns with a wildcard',
+    blind: 'manifests of other ecosystems (pom.xml, build.gradle, pyproject.toml, go.mod); the packages pnpm-workspace.yaml lists; export patterns with a wildcard',
   },
   {
     id: 'markdown', version: '1', tier: 1, handles: (rel) => /\.(?:md|mdx|markdown)$/i.test(rel),
@@ -42,13 +42,20 @@ export const EXTRACTORS = Object.freeze([
 export const RUN = Object.freeze({ 'js-imports': jsImports, 'python-imports': pythonImports, 'java-imports': javaImports, 'json-manifest': jsonManifest, markdown, yaml });
 
 const MAX_RECORDS = 5000;
+const MAX_CLAUSE = 2000;
+
+/** Calls that load a file as an import does: by the word before the dot, or any word for `null`. */
+const LOADERS = new Map([
+  ['require', ['module']], ['resolve', ['require', 'meta']],
+  ...['mock', 'doMock', 'dontMock', 'unmock', 'doUnmock', 'setMock', 'requireActual', 'requireMock', 'importActual', 'importMock'].map((name) => [name, ['jest', 'vi']]),
+]);
 
 const BEFORE_TAG = new Set(['(', '=', '>', '?', ':', '&', '|', ',', '{', ';', '}', 'return']);
 
-export function jsImports(text, rel) {
-  if (/^\uFEFF?\s{0,100}<(?:\?xml|!DOCTYPE)/i.test(text)) return { error: 'XML, not source code' };
+export function jsImports(text, rel, check) {
+  if (/^\s{0,100}<(?:\?xml|!DOCTYPE)/i.test(text)) return { error: 'XML, not source code' };
   const jsx = /\.(?:jsx|tsx|js)$/i.test(rel);
-  const lexed = tokenize(text, { jsx });
+  const lexed = tokenize(text, { jsx, check });
   if (lexed.error) return { error: lexed.error };
   const tk = lexed.tokens;
   const found = [];
@@ -56,13 +63,17 @@ export function jsImports(text, rel) {
   // Text inside markup reads like code to a scanner. After the first tag of a file, or inside any
   // bracket for a static import, nothing proves that the words are an import.
   let depth = 0;
-  let tagSeen = false;
-  const add = (specifier, line, typeOnly = false, isStatic = false) => found.push({ specifier, line, typeOnly, ...(tagSeen || (isStatic && depth > 0) ? { unproven: true } : {}) });
+  let tagSeen = null; // the token of the first tag
+  // An escape is not decoded: such a specifier counts as computed.
+  const add = (specifier, line, typeOnly = false, isStatic = false) => found.push({ specifier: specifier?.includes('\\') ? null : specifier, line, typeOnly, ...(tagSeen !== null || (isStatic && depth > 0) ? { unproven: true } : {}) });
+  /** The one string a call at `k` takes first, or null when it is computed; undefined when it takes nothing. */
+  const argument = (k) => (tk[k + 1]?.t === 'str' && (is(k + 2, ')') || is(k + 2, ',')) ? tk[k + 1].v : is(k + 1, ')') ? undefined : null);
 
-  /** The `from 'x'` that ends an import or export clause starting at `k`, without crossing a statement. */
+  /** The `from 'x'` that ends an import or export clause starting at `k`, without crossing a statement; false when it is too far away. */
   const fromClause = (k) => {
     let depth = 0;
-    for (let j = k; j < tk.length && j < k + 2000; j += 1) {
+    for (let j = k; j < tk.length; j += 1) {
+      if (j === k + MAX_CLAUSE) return false;
       if (is(j, '{')) depth += 1;
       else if (is(j, '}')) depth -= 1;
       else if (is(j, 'from') && depth === 0 && tk[j + 1]?.t === 'str') return tk[j + 1];
@@ -72,34 +83,44 @@ export function jsImports(text, rel) {
   };
 
   for (let k = 0; k < tk.length && found.length <= MAX_RECORDS; k += 1) {
+    if (k % 1024 === 0) check?.();
     if (tk[k].t === 'punct') {
       if (tk[k].v === '{' || tk[k].v === '(') depth += 1;
       else if (tk[k].v === '}' || tk[k].v === ')') depth -= 1;
-      else if (jsx && tk[k].v === '<' && (k === 0 || BEFORE_TAG.has(tk[k - 1].v)) && (tk[k + 1]?.t === 'id' || is(k + 1, '>'))) tagSeen = true;
+      else if (jsx && tk[k].v === '<' && (k === 0 || BEFORE_TAG.has(tk[k - 1].v)) && (tk[k + 1]?.t === 'id' || is(k + 1, '>'))) tagSeen ??= k;
     }
-    if (tk[k].t !== 'id' || is(k - 1, '.')) continue;
+    if (tk[k].t !== 'id' || is(k - 1, '#')) continue;
     const word = tk[k].v;
+    if (is(k - 1, '.') && !is(k - 2, '.')) { // a property; after `...` it is not
+      const loads = is(k + 1, '(') && LOADERS.get(word)?.includes(tk[k - 2]?.v);
+      if (loads && argument(k + 1) !== undefined) add(argument(k + 1), tk[k].line);
+      else if (/^glob(?:Eager)?$/.test(word) && is(k - 2, 'meta') && is(k + 1, '(')) add(null, tk[k].line);
+      continue;
+    }
     if (word === 'require' || (word === 'import' && is(k + 1, '('))) {
       if (!is(k + 1, '(')) continue;
-      const arg = tk[k + 2];
       // `require(x) {` and `import(x) {` are method declarations, not calls.
       if (is(k + 3, ')') && is(k + 4, '{')) continue;
-      if (arg?.t === 'str' && (is(k + 3, ')') || is(k + 3, ','))) add(arg.v, tk[k].line);
-      else if (!is(k + 2, ')')) add(null, tk[k].line);
+      if (argument(k + 1) !== undefined) add(argument(k + 1), tk[k].line);
     } else if (word === 'import') {
       if (tk[k + 1]?.t === 'str') { add(tk[k + 1].v, tk[k].line, false, true); continue; }
       if (is(k + 1, '.')) continue;
       const src = fromClause(k + 1);
-      if (src) add(src.v, src.line, is(k + 1, 'type') && !is(k + 2, 'from') && !is(k + 2, ','), true);
+      if (src === false) add(null, tk[k].line);
+      else if (src) add(src.v, src.line, is(k + 1, 'type') && !is(k + 2, 'from') && !is(k + 2, ','), true);
     } else if (word === 'export') {
       const typeOnly = is(k + 1, 'type');
       const at = typeOnly ? k + 2 : k + 1;
       if (!is(at, '{') && !is(at, '*')) continue;
       const src = fromClause(at);
-      if (src) add(src.v, src.line, typeOnly, true);
+      if (src === false) add(null, tk[k].line);
+      else if (src) add(src.v, src.line, typeOnly, true);
     }
   }
-  return found.length > MAX_RECORDS ? { error: `more than ${MAX_RECORDS} imports` } : { imports: found };
+  // After a tag, a quote or a slash of the running text may have hidden code from the scanner.
+  if (tagSeen !== null) for (const h of lexed.hidden) if (h.at > tagSeen) add(null, h.line);
+  if (found.length > MAX_RECORDS) return { error: `more than ${MAX_RECORDS} imports` };
+  return { imports: found, ...(lexed.unsure === null ? {} : { partial: `line ${lexed.unsure}: a slash that may divide or open a regular expression` }) };
 }
 
 const DEPENDENCY_GROUPS = ['dependencies', 'devDependencies', 'peerDependencies', 'optionalDependencies'];
@@ -153,19 +174,28 @@ export function jsonManifest(text, rel) {
   const workspaces = Array.isArray(spaces) ? spaces.filter((w) => typeof w === 'string' && w.length <= 300).slice(0, 100) : [];
   // What `import 'name'` may load: the root export, under any condition, else `main`.
   const top = isObject(doc.exports) && doc.exports['.'] !== undefined ? doc.exports['.'] : doc.exports;
-  const main = [];
-  const visitTop = (v, depth) => {
-    if (typeof v === 'string') main.push(v);
-    else if (depth < 4 && isObject(v)) for (const [k, x] of Object.entries(v)) { if (!k.startsWith('.') && k !== 'types') visitTop(x, depth + 1); }
+  const targets = (v, depth = 0) => {
+    if (typeof v === 'string') return [v];
+    return depth < 4 && isObject(v) ? Object.entries(v).flatMap(([k, x]) => (!k.startsWith('.') && k !== 'types' ? targets(x, depth + 1) : [])) : [];
   };
-  visitTop(top, 0);
-  if (!main.length && typeof doc.main === 'string') main.push(doc.main);
-  const manifest = rel.endsWith('.claude-plugin/plugin.json') ? {} : { name: typeof doc.name === 'string' && doc.name.length <= 214 ? doc.name : null, workspaces, main: main.slice(0, 20) };
+  const main = targets(top);
+  // What `require('./folder')` loads, which knows nothing of `exports`.
+  const folderMain = typeof doc.main === 'string' ? doc.main : null;
+  if (!main.length && folderMain !== null) main.push(folderMain);
+  // With an `exports` field a package has no other subpath than those it lists.
+  const subpaths = doc.exports === undefined || doc.exports === null ? null
+    : Object.entries(isObject(doc.exports) ? doc.exports : {}).filter(([k]) => k.startsWith('./') && !k.includes('*')).slice(0, MAX_RECORDS).map(([k, v]) => [k.slice(2), targets(v).slice(0, 20)]);
+  const manifest = rel.endsWith('.claude-plugin/plugin.json') ? {} : { name: typeof doc.name === 'string' && doc.name.length <= 214 ? doc.name : null, workspaces, main: main.slice(0, 20), folderMain, subpaths };
   return full() ? { error: `more than ${MAX_RECORDS} entries` } : { dependencies, entries, ...manifest };
 }
 
 // A fence may open on a list line or inside a quote.
-const FENCE = /^[ \t]*(?:(?:[-*+]|\d{1,9}[.)])[ \t]+|>[ \t]*)*(`{3,}|~{3,})(.*)$/;
+const FENCE = /^[ \t]*(?:(?:[-*+]|\d{1,9}[.)])[ \t]+|>[ \t]*)*(`{3,}|~{3,})/;
+/** The fence mark a line starts with and what follows it, or null. The rest is cut, not matched: a `$` made it quadratic. */
+const fenceOf = (line) => { const m = FENCE.exec(line); return m && { mark: m[1], rest: line.slice(m[0].length) }; };
+/** A path is not longer than this, and a heading is not read further. */
+const MAX_TARGET = 1000;
+const MAX_HEADING = 4000;
 
 /**
  * The part of a line outside HTML comments, and whether a comment is still open after it. A comment
@@ -190,28 +220,28 @@ function outsideComments(line, open) {
  * Headings with the line range each opens, and every path the text points at. Front matter, HTML
  * comments and fenced code are skipped; where one is left open, what follows is dropped.
  */
-export function markdown(text) {
+export function markdown(text, rel, check) {
   const headings = [];
   const links = [];
   let fence = null;
   let comment = false;
   const lines = text.split('\n');
-  const front = /^\uFEFF?---[ \t\r]*$/.test(lines[0]) ? lines.findIndex((l, i) => i > 0 && /^(?:---|\.\.\.)[ \t\r]*$/.test(l)) : -1;
+  const front = /^---[ \t\r]*$/.test(lines[0]) ? lines.findIndex((l, i) => i > 0 && /^(?:---|\.\.\.)[ \t\r]*$/.test(l)) : -1;
   for (let n = front + 1; n < lines.length; n += 1) {
+    if (n % 256 === 0) check?.();
     if (fence !== null) {
-      const end = FENCE.exec(lines[n].replace(/\r$/, ''));
-      if (end && end[1][0] === fence[0] && end[1].length >= fence.length && !end[2].trim()) fence = null;
+      const end = fenceOf(lines[n]);
+      if (end && end.mark[0] === fence[0] && end.mark.length >= fence.length && !end.rest.trim()) fence = null;
       continue;
     }
-    if (lines[n].length > 4000) { if (lines[n].includes('<!--')) comment = !lines[n].includes('-->'); continue; }
     const seen = outsideComments(lines[n].replace(/\r$/, ''), comment);
     comment = seen.open;
     const line = seen.text;
-    const mark = FENCE.exec(line);
-    if (mark && !(mark[1][0] === '`' && mark[2].includes('`'))) { fence = mark[1]; continue; }
-    const h = /^ {0,3}(#{1,6})[ \t]+(.*)$/.exec(line);
+    const open = fenceOf(line);
+    if (open && !(open.mark[0] === '`' && open.rest.includes('`'))) { fence = open.mark; continue; }
+    const h = /^ {0,3}(#{1,6})[ \t]+/.exec(line);
     if (h) {
-      const title = h[2].trim().replace(/[ \t]#+$/, '').trim();
+      const title = line.slice(h[0].length, h[0].length + MAX_HEADING).trim().replace(/(?<=[ \t])#{1,100}$/, '').trim();
       // Redacted on the whole title: cutting first could leave half a key that no pattern knows.
       const safe = redact(title);
       if (title) headings.push({ level: h[1].length, name: safe.text.slice(0, 200), line: n + 1, endLine: lines.length, ...(safe.redacted ? { redacted: true } : {}) });
@@ -227,14 +257,16 @@ export function markdown(text) {
   return { headings, links };
 }
 
-export function yaml(text) {
+export function yaml(text, rel, check) {
   const links = [];
   const lines = text.split('\n');
   for (let n = 0; n < lines.length; n += 1) {
+    if (n % 256 === 0) check?.();
     const line = lines[n];
-    if (line.length > 4000 || /^\s*#/.test(line)) continue;
+    if (/^\s*#/.test(line)) continue;
     const hash = line.search(/[ \t]#/);
     for (const m of (hash === -1 ? line : line.slice(0, hash)).matchAll(/[A-Za-z0-9_.@/-]+/g)) {
+      if (m[0].length > MAX_TARGET) continue;
       if (m[0].includes('/') || /\.[A-Za-z0-9]{1,8}$/.test(m[0])) links.push({ target: m[0], line: n + 1 });
     }
     if (links.length > MAX_RECORDS) return { error: `more than ${MAX_RECORDS} paths` };

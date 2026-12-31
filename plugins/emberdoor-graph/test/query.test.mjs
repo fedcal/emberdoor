@@ -71,7 +71,7 @@ test('REQ-GRAPH-009: a new importer or a deleted file makes the answer stale', (
 
 test('an answer says when imports it could not follow may hide an importer', () => {
   const r = graph(built(project({ 'a.mjs': '', 'b.mjs': "import('./' + n);\nimport x from '@/a';\n" })), 'importers', 'a.mjs');
-  assert.match(r.text, /no file in the graph imports it/);
+  assert.equal(r.code, 2);
   assert.match(r.text, /1 alias, 1 computed/);
 });
 

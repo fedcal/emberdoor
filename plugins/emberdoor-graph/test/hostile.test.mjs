@@ -6,6 +6,8 @@ import path from 'node:path';
 import { execFileSync } from 'node:child_process';
 import { project, graph, stored, write } from './helpers.mjs';
 import { globMatch } from '../lib/glob.mjs';
+import { RUN } from '../lib/extract.mjs';
+import { CouldNotMeasure } from '../lib/scope.mjs';
 
 const posix = { skip: process.platform === 'win32' ? 'needs links and names Windows refuses' : false };
 const files = (g) => g.nodes.filter((n) => n.kind === 'file').map((n) => n.path);
@@ -155,4 +157,35 @@ test('nothing printed can move the cursor or reorder a line, even from a stored 
   write(root, '.emberdoor/graph/graph.json', JSON.stringify(g));
   const out = [['find', 'a'], ['find', 'x'], ['outline', 'd.md'], ['status'], ['show', `a${rlo}b.mjs`]].map((a) => graph(root, ...a).text).join('\n');
   assert.ok(!out.includes(rlo) && !out.includes(esc));
+});
+
+test('the time limit holds inside one file: small files made to be slow are read at once', () => {
+  const ls = '\u2028';
+  const deep = 'd/'.repeat(50);
+  const slow = {
+    'question marks': { 'a.mjs': '', 'm.mjs': `import "./a${'?'.repeat(80_000)}${ls}x";\n` },
+    'a fence inside a fence': { 'm.md': `\`\`\`\n${'`'.repeat(80_000)}${ls}x\n` },
+    'a fence': { 'm.md': `${'`'.repeat(80_000)}${ls}x\n` },
+    'spaces after from': { 'm.py': `from${' '.repeat(15_000)}! import x\n` },
+    'spaces in a block': { 'm.py': `if x:${' '.repeat(15_000)}${ls}import\n` },
+    'dots after from': { 'm.py': `from ${'.'.repeat(15_000)}! import x\n` },
+    'thousands of names in a deep folder': { [`${deep}m.py`]: `${`from a import ${Array.from({ length: 900 }, (_, i) => `n${i}`).join(', ')}\n`.repeat(5)}` },
+    'Java imports that never end': { 'm.java': 'import a\n'.repeat(100_000) },
+    'a heading': { 'm.md': `# ${'# '.repeat(200_000)}${ls}x\n` },
+    'a long link': { 'm.md': `[a](${'#'.repeat(400_000)}${ls}\n`, 'm.yml': `a: ${'a.'.repeat(400_000)}\n` },
+  };
+  for (const [name, files] of Object.entries(slow)) {
+    const root = project(files);
+    const started = performance.now();
+    const { code } = graph(root, 'stats', '--live');
+    assert.ok(performance.now() - started < 5000, `${name}: ${Math.round(performance.now() - started)} ms`);
+    assert.equal(code, 0, name);
+  }
+});
+
+test('an extractor asks for the time while it reads one file', () => {
+  const over = () => { throw new CouldNotMeasure('stopped'); };
+  for (const [id, text] of [['js-imports', 'a;'.repeat(9000)], ['python-imports', 'import a\n'.repeat(900)], ['java-imports', 'import a.B;\n'], ['markdown', 'x\n'.repeat(900)], ['yaml', 'a: b\n'.repeat(900)]]) {
+    assert.throws(() => RUN[id](text, 'a.js', over), CouldNotMeasure, id);
+  }
 });

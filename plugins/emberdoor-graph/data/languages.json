@@ -1,10 +1,17 @@
 {
-  "_comment": "Files that can import others and whose imports this plugin does not read. A question about the importers of one of them is could-not-measure, and every answer counts the ones in the tree.",
+  "_comment": "Files that can import others and whose imports this plugin does not read. A question about the importers of one of them is could-not-measure, and every answer counts the ones in the tree. importedFrom: for a file with that ending, which of the unread ones could import it; * is for every other ending.",
   "importsNotRead": [
     ".vue", ".svelte", ".astro", ".html", ".htm", ".mdx",
     ".go", ".rs", ".kt", ".kts", ".scala", ".groovy", ".cs", ".fs", ".vb", ".rb", ".php", ".swift", ".dart",
     ".c", ".h", ".cc", ".cpp", ".cxx", ".hpp", ".m", ".mm", ".ex", ".exs", ".erl", ".clj", ".lua", ".pl", ".r", ".jl", ".hs", ".ml",
     ".sh", ".bash", ".zsh", ".ps1", ".css", ".scss", ".sass", ".less", ".proto", ".tf", ".sql"
   ],
-  "ownLanguage": [".go", ".rs", ".kt", ".kts", ".scala", ".groovy", ".cs", ".fs", ".vb", ".rb", ".php", ".swift", ".dart", ".c", ".h", ".cc", ".cpp", ".cxx", ".hpp", ".m", ".mm", ".ex", ".exs", ".erl", ".clj", ".lua", ".pl", ".r", ".jl", ".hs", ".ml", ".proto", ".tf"]
+  "ownLanguage": [".go", ".rs", ".kt", ".kts", ".scala", ".groovy", ".cs", ".fs", ".vb", ".rb", ".php", ".swift", ".dart", ".c", ".h", ".cc", ".cpp", ".cxx", ".hpp", ".m", ".mm", ".ex", ".exs", ".erl", ".clj", ".lua", ".pl", ".r", ".jl", ".hs", ".ml", ".proto", ".tf"],
+  "importedFrom": {
+    ".py": [], ".pyi": [],
+    ".java": [".kt", ".kts", ".scala", ".groovy"],
+    ".css": [".css", ".scss", ".sass", ".less", ".vue", ".svelte", ".astro", ".html", ".htm", ".mdx"],
+    ".sh": [".sh", ".bash", ".zsh"],
+    "*": [".vue", ".svelte", ".astro", ".html", ".htm", ".mdx", ".css", ".scss", ".sass", ".less"]
+  }
 }

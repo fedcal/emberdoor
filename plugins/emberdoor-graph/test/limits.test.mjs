@@ -51,14 +51,14 @@ limit('an impact list is a place to look, not proof that nothing else breaks', (
 limit('an import that cannot be proven is counted, not followed', () => {
   const root = built({ 'a.mjs': '', 'b.mjs': "const n = './a.mjs';\nimport(n);\nimport '#a';\n" });
   const r = graph(root, 'importers', 'a.mjs');
-  assert.match(r.text, /no file in the graph imports it/);
+  assert.equal(r.code, 2, 'nothing found is not nothing there');
   assert.match(r.text, /not followed anywhere in the tree: .*1 computed/);
 });
 
 limit('Java classes of one package use each other without an import', () => {
   const root = built({ 'x/A.java': 'package x;\nclass A {}\n', 'x/B.java': 'package x;\nclass B { A a; }\n' });
   const r = graph(root, 'importers', 'x/A.java');
-  assert.match(r.text, /no file in the graph imports it/);
+  assert.equal(r.code, 2, 'nothing found is not nothing there');
   assert.match(r.text, /that use is not seen/);
 });
 
@@ -68,7 +68,7 @@ limit('two paths that differ only by case are two files, and a system that ignor
   if (fs.existsSync(path.join(root, 'UTIL.mjs'))) { t.diagnostic('this file system ignores case: only the ids were compared'); }
   // An import with the wrong case runs on such a system and is not resolved on any.
   assert.equal(graph(root, 'build').code, 0);
-  assert.deepEqual(stored(root).build.unresolved.map((u) => u.reason), ['missing']);
+  assert.deepEqual(stored(root).build.unresolved.map((u) => u.reason), ['similar-name']);
 });
 
 limit('line endings are part of a file, so a checkout that rewrites them gives another graph', () => {

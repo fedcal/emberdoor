@@ -167,11 +167,9 @@ test('words that only look like an import give no edge and are counted', () => {
     'wide.ts': Buffer.from('\uFEFFimport "./a.mjs";\n', 'utf16le'),
   });
   const r = graph(root, 'importers', 'a.mjs');
-  assert.equal(r.code, 0, r.text);
-  assert.match(r.text, /no file in the graph imports it/);
-  assert.match(r.text, /not proof that nothing uses the file/);
+  assert.equal(r.code, 2, r.text);
   assert.match(r.text, /2 unproven/);
-  assert.match(r.text, /2 file\(s\) could not be read/);
+  assert.match(r.text, /2 file\(s\) could not be read, or not to the end/);
   assert.equal(stored(root).build.complete, false);
   assert.deepEqual(jsImports("import a from './a';\nconst v = <b/>;\n", 'ok.jsx').imports.map((i) => i.unproven), [undefined]);
 });
@@ -264,7 +262,7 @@ test('REQ-GRAPH-009: an older extractor version is reported', () => {
 test('the limits on tokens, records per file and the reach of an import hold', () => {
   assert.match(jsImports('a;'.repeat(300_000), 'a.js').error, /too many tokens/);
   assert.match(jsImports("require('x');".repeat(6000), 'a.js').error, /more than 5000 imports/);
-  assert.equal(jsImports(`import {${'a,'.repeat(1500)}} from './x';`, 'a.js').imports.length, 0);
+  assert.equal(jsImports(`import {${'a,'.repeat(1500)}} from './x';`, 'a.js').imports[0].specifier, null, 'an import too long to follow is counted');
   assert.equal(built(project({ 'a.md': '# t\n'.repeat(6000) })).build.extractorErrors, 1);
 });
 

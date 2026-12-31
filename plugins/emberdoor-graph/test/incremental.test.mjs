@@ -131,7 +131,7 @@ test('REQ-GRAPH-028: what git ignores on one machine changes nothing in the grap
 });
 
 /** The same bytes on every system: this hash was made on macOS, and each leg of the matrix compares with it. */
-const EXPECTED = '7234840963378d9bc56b2dd5988d61098f34a9a79e627c00aabfbe6c3577ebfe';
+const EXPECTED = '30f09da9b13128cc3dc4d96133249ae77aae6d25057434c15d7259be44edd576';
 test('REQ-GRAPH-028: one tree gives one graph, on every operating system', () => {
   assert.equal(createHash('sha256').update(bytes(ready())).digest('hex'), EXPECTED);
 });

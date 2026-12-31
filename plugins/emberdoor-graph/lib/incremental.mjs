@@ -12,6 +12,7 @@
 import crypto from 'node:crypto';
 import { build, fileId } from './build.mjs';
 import { EXTRACTORS } from './extract.mjs';
+import { RESOLVER } from './resolve.mjs';
 import { readGraph, readManifestText, readText } from './store.mjs';
 
 const sha = (text) => crypto.createHash('sha256').update(text).digest('hex');
@@ -24,7 +25,7 @@ function contextOf(graph, settings) {
   const files = graph.nodes.filter((n) => n.kind === 'file');
   return sha(JSON.stringify([
     files.map((n) => (isPackageManifest(n.path) ? [n.path, n.sha256] : n.path)),
-    EXTRACTORS.map((x) => [x.id, x.version]), Object.entries(settings.aliases).sort(),
+    RESOLVER, EXTRACTORS.map((x) => [x.id, x.version]), Object.entries(settings.aliases).sort(),
   ]));
 }
 
@@ -84,8 +85,8 @@ export function buildIncremental(root, settings) {
     const m = Object.hasOwn(before.manifest.files, f.rel) ? before.manifest.files[f.rel] : null;
     if (!m || m.sha256 !== f.sha256 || isPackageManifest(f.rel) || JSON.stringify(m.extractors) !== JSON.stringify(readBy(f.rel))) return null;
     const part = parts.get(f.rel);
-    // Whether a missing target was left out depends on paths the graph does not list.
-    if (part.unresolved.some((u) => u.reason === 'missing' || u.reason === 'excluded')) return null;
+    // What was looked for is not in the graph, and whether it was left out depends on paths the graph does not list.
+    if (part.unresolved.some((u) => ['missing', 'similar-name', 'excluded'].includes(u.reason))) return null;
     taken += 1;
     return part;
   };

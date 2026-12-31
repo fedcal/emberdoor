@@ -16,9 +16,9 @@ const PYTHON = {
 
 test('Python: relative, absolute under src, several names and several lines', () => {
   const { g } = build(PYTHON);
-  assert.deepEqual(targets(g, 'src/shop/orders.py'), ['1 src/shop/money.py', '2 src/shop/money.py', '6 src/shop/stock.py']);
-  assert.deepEqual(targets(g, 'src/shop/stock.py'), ['1 src/shop/money.py']);
-  assert.deepEqual(targets(g, 'tests/test_orders.py'), ['2 src/shop/orders.py', '4 src/shop/stock.py']);
+  assert.deepEqual(targets(g, 'src/shop/orders.py'), ['1 src/shop/money.py', '2 src/shop/money.py', '6 src/shop/__init__.py', '6 src/shop/stock.py']);
+  assert.deepEqual(targets(g, 'src/shop/stock.py'), ['1 src/shop/__init__.py', '1 src/shop/money.py']);
+  assert.deepEqual(targets(g, 'tests/test_orders.py'), ['2 src/shop/__init__.py', '2 src/shop/orders.py', '4 src/shop/__init__.py', '4 src/shop/stock.py']);
   assert.deepEqual(reasons(g, 'tests/test_orders.py'), ['3 not-in-tree']);
   assert.deepEqual(reasons(g, 'src/shop/orders.py'), ['6 not-in-tree']);
 });
@@ -30,9 +30,9 @@ test('Python: a module that two folders hold gets no edge and is counted', () =>
   assert.match(graph(root, 'importers', 'app/util.py').text, /1 ambiguous/);
 });
 
-test('Python: an absolute import prefers the root to a file of the same name inside the package', () => {
+test('Python: an absolute import means the root, never a file inside a package', () => {
   const { g } = build({ 'types.py': '', 'app/__init__.py': '', 'app/types.py': '', 'app/main.py': 'import types\nfrom . import types\nimport only\n', 'app/only.py': '' });
-  assert.deepEqual(targets(g, 'app/main.py'), ['1 types.py', '2 app/types.py', '3 app/only.py']);
+  assert.deepEqual(targets(g, 'app/main.py'), ['1 types.py', '2 app/types.py']);
 });
 
 test('Python: a lazy import (PEP 810, Python 3.15) is an import, and __main__ is not a file', () => {
@@ -62,7 +62,7 @@ test('Java: classes, static members, nested classes; wildcards and libraries are
   assert.deepEqual(reasons(g, `${J}/order/Order.java`), ['5 wildcard', '7 not-in-tree']);
   assert.deepEqual(targets(g, 'src/test/java/com/acme/order/OrderTest.java'), [`2 ${J}/money/Price.java`]);
   const r = graph(root, 'importers', `${J}/order/Order.java`);
-  assert.equal(r.code, 0);
+  assert.equal(r.code, 2, 'a wildcard may be the import');
   assert.match(r.text, /Java classes of one package use each other without an import/);
 });
 
