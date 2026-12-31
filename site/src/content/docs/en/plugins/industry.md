@@ -54,8 +54,9 @@ Italian headings. It names the line and the column and does not print what the c
 { "industry": { "packs": ["healthcare"] } }
 ```
 
-Then `emberdoor.mjs industry profile` prints the questions. A person answers them, with their name and the day. An
-unknown answer stays a question: it is never read as a no.
+Then `emberdoor.mjs industry profile` prints the questions. A person answers them, with their name, the day and,
+for a "no", the reason. An unknown answer stays a question: it is never read as a no. A "no" without the three does not
+count.
 
 ## See what exists and what is missing
 

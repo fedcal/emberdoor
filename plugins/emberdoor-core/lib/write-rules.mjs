@@ -38,9 +38,12 @@ export const SWITCHBOARD = new RegExp(`(^|[\\\\/])(?:${STATE_DIR})[\\\\/]+(?:(?:
 /** Is `name` one of those files, under any spelling a volume opens it by? */
 export const isSwitchboardFile = (name) => SWITCHBOARD.test(foldName(name));
 
-/** The same files as globs, one per name and file: protected by the code, whatever a config lists. */
+/**
+ * The same files as globs, one per name and file: protected by the code, whatever a config lists. With them the answers
+ * of a person on the industry (M132): a fact that says "no" ends the question before a hardware command or a release.
+ */
 export const ALWAYS_PROTECTED = Object.freeze(
-  STATE_DIRS.flatMap((dir) => ['config.json', 'overrides.json', 'approvals.json', 'decisions.jsonl', 'industry/decisions/**'].map((file) => `**/${dir}/${file}`)));
+  STATE_DIRS.flatMap((dir) => ['config.json', 'overrides.json', 'approvals.json', 'decisions.jsonl', 'industry/decisions/**', 'compliance/profile.json'].map((file) => `**/${dir}/${file}`)));
 
 const EXAMPLE_FILE = /\.(example|sample|template)$/;
 
@@ -209,13 +212,16 @@ export function protectedFinder(globs) {
 }
 export const protectedGlob = (globs, names) => protectedFinder(globs)(names);
 
+const ANSWERS = /(?:compliance\/profile\.json|industry\/decisions\/\*\*)$/;
+const whyProtected = (hit) => (isAlwaysAsked(hit)
+  ? 'This file names the programs a pipeline runs, the environments they reach and the people who approve, so a change to it is always confirmed by a person. Confirm only if you asked for this change.'
+  : ANSWERS.test(hit)
+    ? 'It holds what a person answered about this project, and a "false" in it can end the question before a command that reaches a machine or before a release. Read the change, and confirm only if these are your answers.'
+    : 'Changes here affect CI, dependency integrity, applied migrations or the checks that judge the code (lint, format, coverage thresholds). Confirm this is intended.');
 /** The reason for a protected-path escalation: the path, where it really lands, and the pattern. */
 export function protectedReason({ rel, realRel, hit }) {
   const shown = realRel && realRel !== rel ? `\`${rel}\` (resolves to \`${realRel}\`)` : `\`${rel}\``;
-  return `${shown} matches the protected pattern \`${hit}\`.\n` +
-    (isAlwaysAsked(hit)
-      ? 'This file names the programs a pipeline runs, the environments they reach and the people who approve, so a change to it is always confirmed by a person. Confirm only if you asked for this change.'
-      : 'Changes here affect CI, dependency integrity, applied migrations or the checks that judge the code (lint, format, coverage thresholds). Confirm this is intended.');
+  return `${shown} matches the protected pattern \`${hit}\`.\n${whyProtected(hit)}`;
 }
 
 /** The reason for the always-asked, never-overridable switchboard escalation of guard-write. */

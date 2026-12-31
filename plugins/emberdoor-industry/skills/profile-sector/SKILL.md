@@ -1,6 +1,6 @@
 ---
 name: profile-sector
-description: Find which industry packs fit a project from its files and get the open questions answered by a person, with their name and the day. Use at the start of a project in health care, robotics, food, retail, finance or another regulated field, or when facts are unknown. Not for assessing a law (emberdoor-legal compliance-scan) or listing records (index-evidence).
+description: Find which industry packs fit a project from its files and get the open questions answered by a person, with their name, the day and the reason. Use at the start of a project in health care, robotics, food, retail, finance or another regulated field, or when facts are unknown. Not for assessing a law (emberdoor-legal compliance-scan) or listing records (index-evidence).
 allowed-tools: Read Grep Glob Bash(emberdoor.mjs industry profile *) Bash(emberdoor.mjs industry packs)
 disallowed-tools: mcp__*
 argument-hint: "[--pack <id>] [--apply]"
@@ -23,8 +23,8 @@ A file can suggest an industry. Only a person knows what the product is for.
    library", not "this is a health product".
 3. If a pack fits, give the line for `industry.packs` in the project's configuration. The person adds it.
 4. Run it with `--apply`. The first time it makes a form, `industry/decisions/answers.json` in the state folder, with
-   every answer empty. The person writes true or false, their own name and the day. Do not fill it in for them, even
-   when they said the answer in the chat: ask them to write it.
+   every answer empty. The person writes true or false, their own name, the day and, for a false, the reason
+   in a few words. Do not fill it in for them, even when they said the answer in the chat: ask them to write it.
 5. Run it with `--apply` again. Complete answers move into the profile.
 
 | Result | Do this |

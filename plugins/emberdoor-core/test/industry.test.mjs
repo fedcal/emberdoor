@@ -28,7 +28,7 @@ function project(files) {
   }
   return root;
 }
-const D1 = { answer: 'medical-purpose', decidedBy: 'Ada Rossi', decidedOn: '2026-12-01' };
+const D1 = { answer: 'medical-purpose', decidedBy: 'Ada Rossi', decidedOn: '2026-12-01', basis: ['docs/intended-use.md'] };
 const answers = ['no-medical-purpose', 'medical-purpose'];
 const ask = (root, command) => releaseQuestion({ policy: gatePolicy(root), texts: [command] });
 
@@ -94,6 +94,18 @@ describe('the question before a release (REQ-CONS-IND-034)', () => {
     assert.match(q, /industry\/decisions/);
     assert.equal(ask(project({ 'config.json': cfg }), 'git status'), null);
     assert.equal(ask(project({}), 'git tag v1.0.0'), null, 'no pack was chosen');
+  });
+  test('a "false" in the profile lets no release pass unless a person, a day and a reason stand beside it', () => {
+    const cfg = { 'config.json': { industry: { packs: ['healthcare'] } } };
+    const facts = Object.fromEntries(['sector.health', 'sector.life-sciences', 'sector.medical-device', 'data.health', 'product.medical-purpose'].map((f) => [f, false]));
+    const by = { decidedBy: 'Ada Rossi', decidedOn: '2026-12-01', reason: 'It keeps the opening hours of a shop.' };
+    const release = (each) => ask(project({ ...cfg, 'compliance/profile.json': { ...facts, provenance: Object.fromEntries(Object.keys(facts).map((f) => [f, each])) } }), 'git tag v1.0.0');
+    assert.equal(release(by), null);
+    for (const each of [undefined, { ...by, decidedBy: 'Claude' }, { ...by, reason: '' }, { ...by, decidedOn: undefined }]) assert.match(release(each), /healthcare d1/, JSON.stringify(each));
+  });
+  test('"no medical purpose" with nothing the person looked at stays open', () => {
+    const cfg = { 'config.json': { industry: { packs: ['healthcare'] } } };
+    for (const basis of [undefined, [], [''], 'x']) assert.match(ask(project({ ...cfg, 'industry/decisions/healthcare.d1.json': { ...D1, answer: 'no-medical-purpose', basis } }), 'git tag v1'), /healthcare d1/, JSON.stringify(basis));
   });
   test('"no medical purpose", decided by a person, ends it; "medical purpose" opens the others; a "no" to use holds it', () => {
     const cfg = { 'config.json': { industry: { packs: ['healthcare'] } } };

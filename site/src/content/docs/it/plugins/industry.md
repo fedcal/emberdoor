@@ -54,8 +54,9 @@ conosce le intestazioni in italiano e in inglese. Indica la riga e la colonna e 
 { "industry": { "packs": ["healthcare"] } }
 ```
 
-Poi `emberdoor.mjs industry profile` stampa le domande. Risponde una persona, con il suo nome e il giorno. Una risposta
-sconosciuta resta una domanda: non viene mai letta come un no.
+Poi `emberdoor.mjs industry profile` stampa le domande. Risponde una persona, con il suo nome, il giorno e,
+per un «no», il motivo. Una risposta sconosciuta resta una domanda: non viene mai letta come un no. Un «no» senza questi
+tre dati non conta.
 
 ## Vedi che cosa c'è e che cosa manca
 

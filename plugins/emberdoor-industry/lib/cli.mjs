@@ -99,7 +99,7 @@ function glossaryCommand(project, { json }, out) {
     source: g.source === 'own-words' ? `pack ${id}, in Emberdoor's own words, ${g.checkedOn}` : `pack ${id}, reference ${g.source}, read ${g.checkedOn}`,
   })));
   const file = path.join(project.kit.stateBase(project.root), 'blackboard', `industry-${project.today}`, 'glossary-candidates.json');
-  if (terms.length) project.kit.writeFile(project.root, file, `${JSON.stringify(terms, null, 2)}\n`);
+  if (terms.length) project.kit.writeFile(project.root, file, `${JSON.stringify({ statement: project.lines, terms }, null, 2)}\n`);
   if (json) out(JSON.stringify(terms, null, 2));
   else {
     for (const t of terms) out(`${t.title} (${t.tags[0]}): ${t.body}`);

@@ -34,6 +34,6 @@ export async function run(root, args, plugin = 'emberdoor-industry') {
   console.error = (...a) => lines.push(a.join(' '));
   try { const code = await runPluginCommand({ plugin, module: 'lib/cli.mjs', args, root }); return { code, out: lines.join('\n') }; } finally { console.log = log; console.error = error; }
 }
-export const BY = { decidedBy: 'Ada Rossi', decidedOn: '2026-12-01' };
-export const decision = (pack, id, answer, about = '') => ({ [`.emberdoor/industry/decisions/${pack}.${id}${about ? `.${about}` : ''}.json`]: { pack, decision: id, answer, ...BY, basis: [] } });
+export const BY = { decidedBy: 'Ada Rossi', decidedOn: '2026-12-01', reason: 'Read in the project notes.' };
+export const decision = (pack, id, answer, about = '') => ({ [`.emberdoor/industry/decisions/${pack}.${id}${about ? `.${about}` : ''}.json`]: { pack, decision: id, answer, decidedBy: BY.decidedBy, decidedOn: BY.decidedOn, basis: ['docs/notes.md'] } });
 export const fact = (facts, by = BY) => ({ '.emberdoor/compliance/profile.json': { ...facts, provenance: Object.fromEntries(Object.keys(facts).map((k) => [k, by])) } });

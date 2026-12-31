@@ -39,7 +39,7 @@ function run(root, command, extra = {}) {
 }
 const FLASH = 'esptool.py write_flash 0x0 fw.bin';
 const profile = (body) => ({ '.emberdoor/compliance/profile.json': body });
-const no = { decidedBy: 'Ada Rossi', decidedOn: '2026-12-01' };
+const no = { decidedBy: 'Ada Rossi', decidedOn: '2026-12-01', reason: 'A desktop program: nothing is connected to it.' };
 
 describe('the corpus', () => {
   test('every line that reaches a machine is matched, and every family has at least one line', () => {
@@ -72,12 +72,12 @@ describe('the gate', () => {
     const r = run(project(), FLASH);
     assert.equal(r.decision, 'ask');
     assert.match(r.why, /cannot tell a simulator from hardware/);
-    assert.match(r.why, /product\.physical-actuation": false with their name/);
+    assert.match(r.why, /product\.physical-actuation": false with their name, the day and the reason/);
   });
   test('asks at every enforcement level, "off" included: it has its own setting', () => {
     for (const enforcement of ['gate', 'warn', 'off']) assert.equal(run(project({ enforcement }), FLASH).decision, 'ask', enforcement);
   });
-  test('a "no" counts only with the name of a person and a day, in both shapes of the profile', () => {
+  test('a "no" counts only with the name of a person, a day and a reason, in both shapes of the profile', () => {
     const fact = { 'product.physical-actuation': false };
     assert.equal(run(project({}, profile({ ...fact, provenance: { 'product.physical-actuation': no } })), FLASH).decision, 'pass');
     assert.equal(run(project({}, profile({ facts: fact, provenance: { 'product.physical-actuation': no } })), FLASH).decision, 'pass');
@@ -86,7 +86,21 @@ describe('the gate', () => {
       assert.equal(run(project({}, profile({ ...fact, provenance: { 'product.physical-actuation': { ...no, decidedBy } } })), FLASH).decision, 'ask', decidedBy);
     }
     assert.equal(run(project({}, profile({ ...fact, provenance: { 'product.physical-actuation': { ...no, decidedOn: '2999-01-01' } } })), FLASH).decision, 'ask');
+    for (const reason of [undefined, '', '  ', 'x', 'TODO', 7]) assert.equal(run(project({}, profile({ ...fact, provenance: { 'product.physical-actuation': { ...no, reason } } })), FLASH).decision, 'ask', String(reason));
     assert.equal(run(project({}, profile('{ not json')), FLASH).decision, 'ask');
+  });
+  test('the file that ends the question is asked itself, by a write tool and by the shell', () => {
+    const file = '.emberdoor/compliance/profile.json';
+    for (const files of [{}, profile({})]) {
+      const root = project({ protectedPaths: [] }, files);
+      for (const c of [`echo '{}' > ${file}`, `cp /tmp/p.json ${file}`, `cd .emberdoor/compliance && tee profile.json < x`, `rm ${file}`]) {
+        const r = run(root, c);
+        assert.deepEqual([r.decision, /protected/.test(r.why)], ['ask', true], c);
+      }
+      const w = spawnSync('node', [path.join(HERE, '..', 'hooks', 'guard-write.mjs')], { input: JSON.stringify({ cwd: root, hook_event_name: 'PreToolUse', tool_name: 'Write', tool_input: { file_path: path.join(root, file), content: '{}' } }), encoding: 'utf8', cwd: root });
+      assert.equal(JSON.parse(w.stdout).hookSpecificOutput.permissionDecision, 'ask');
+    }
+    for (const c of ['cat .emberdoor/compliance/profile.json', 'echo x > profile.json', 'jq . profile.json > out.json']) assert.equal(run(project(), c).decision, 'pass', c);
   });
   test('"deny" stops it, "allow" is not a value, and a typo beside it changes nothing', () => {
     assert.equal(run(project({ industry: { actuation: 'deny' } }), FLASH).decision, 'deny');

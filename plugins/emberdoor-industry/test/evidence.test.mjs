@@ -34,6 +34,30 @@ describe('facts (REQ-CONS-IND-004, -021)', () => {
   });
 });
 
+describe('a "false" in the profile', () => {
+  test('without a person, a day and a reason it is asked again, by the profile and by the form', async () => {
+    const root = project(['healthcare'], { '.emberdoor/compliance/profile.json': { 'data.health': false } });
+    const r = await run(root, ['profile']);
+    assert.match(r.out, /unknown +data\.health\n +the profile says false, without a person/);
+    await run(root, ['profile', '--apply']);
+    const file = '.emberdoor/industry/decisions/answers.json';
+    const form = JSON.parse(fs.readFileSync(path.join(root, file), 'utf8'));
+    assert.match(form.statement, /not a statement of safety/);
+    const answer = { ...form.answers.find((a) => a.fact === 'data.health'), answer: false, decidedBy: 'Ada Rossi', decidedOn: '2026-12-01' };
+    put(root, file, { answers: [answer] });
+    assert.match((await run(root, ['profile', '--apply'])).out, /data\.health: a false needs its reason/);
+    put(root, file, { answers: [{ ...answer, reason: 'It stores opening hours only.' }] });
+    assert.equal((await run(root, ['profile', '--apply'])).code, 0);
+    assert.match((await run(root, ['profile'])).out, /false +data\.health/);
+  });
+  test('and it does not take a record out of the index', async () => {
+    const files = { '.emberdoor/compliance/profile.json': Object.fromEntries(['sector.health', 'sector.life-sciences', 'sector.medical-device', 'data.health', 'product.medical-purpose'].map((f) => [f, false])) };
+    const { doc } = await index(project(['healthcare'], files));
+    assert.deepEqual(doc.rows.filter((x) => x.state === 'not-applicable' && / is false/.test(x.note)).map((x) => x.id), []);
+    assert.equal(row(doc, 'h04').state, 'undetermined');
+  });
+});
+
 describe('index (REQ-CONS-IND-007, -008, -024)', () => {
   test('no pack chosen, an unknown pack, a broken profile: nothing is indexed', async () => {
     for (const root of [project([]), project(['nope']), project(['healthcare'], { '.emberdoor/compliance/profile.json': '{' })]) {

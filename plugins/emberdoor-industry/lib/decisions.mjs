@@ -22,6 +22,6 @@ export function newDecision(project, [pack, id], about, out, errOut) {
   if (fs.existsSync(file)) { errOut(`${shown} is there already and was left as it is`); return EXIT.found; }
   const form = { pack, decision: id, ...(about ? { about } : {}), question: d.question, forThe: d.ownerRole, ...(d.answers ? { answers: d.answers } : {}), answer: '', decidedBy: '', decidedOn: '', basis: [], statement: project.lines };
   kit.writeFile(root, file, `${JSON.stringify(form, null, 2)}\n`, { exclusive: true });
-  out(`${shown}: an empty form. For ${the(d.ownerRole)}, who writes the answer, their own name and the day. Until then the question is open.`);
+  out(`${shown}: an empty form. For ${the(d.ownerRole)}, who writes the answer, their own name, the day and, under "basis", what they looked at. Until then the question is open.`);
   return EXIT.clean;
 }

@@ -5,7 +5,7 @@
  *   actuationQuestion({ policy, texts })   { decision: 'ask' | 'deny', family, why } or null
  *
  * WHEN IT FIRES. In every project with a state folder, unless every folder that governs the place says
- * "product.physical-actuation": false and names the person who decided it. Not knowing is not a no. The rule has its
+ * "product.physical-actuation": false and names the person who decided it, the day and the reason. Not knowing is not a no. The rule has its
  * own setting, industry.actuation ("ask" or "deny"), so `enforcement` does not lower it, and it has no override:
  * a person answers each time. The patterns are data of the kernel (data/actuation-patterns.json).
  *
@@ -95,7 +95,7 @@ export function actuationQuestion({ policy, texts }) {
     `\`${shown(family.program)}\` ${family.what}. It can move, heat, switch or restart something in the physical world.`,
     ...context(policy.root, policy.cfg),
     'Emberdoor sees the command, not the machine: it cannot tell a simulator from hardware, or whether somebody is near it. Say yes only if you are ready to stop it.',
-    known ? null : `If nothing here can move, a person writes "product.physical-actuation": false with their name and the day in ${path.basename(path.dirname(path.dirname(profiles[0].file)))}/compliance/profile.json ("provenance"), and this question ends.`,
+    known ? null : `If nothing here can move, a person writes "product.physical-actuation": false with their name, the day and the reason in ${path.basename(path.dirname(path.dirname(profiles[0].file)))}/compliance/profile.json ("provenance": decidedBy, decidedOn, reason), and this question ends.`,
   ].filter(Boolean).join('\n');
   return { decision: policy.cfg.industry?.actuation === 'deny' ? 'deny' : 'ask', family: family.id, why };
 }
