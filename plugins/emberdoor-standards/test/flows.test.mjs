@@ -347,10 +347,15 @@ test('F38: the latest review of the period is the one judged, whatever an older 
   assert.equal(flow('F38', { [at('part-two')]: says('2026-11-20') }).exit, 0, 'two parts held on one day are one review');
 });
 
-test('F05: a policy may say first which version, and then that it is supported', () => {
+test('F05: a part with a known heading says for how long a version is supported, and a sentence is a question for a person', () => {
   const said = (text) => flow('F05', { 'SECURITY.md': `# Security\n\n${text}\n` });
-  for (const text of ['Only the latest release is supported.', 'The two most recent minor versions are supported.', 'Security fixes land in the latest released version only.', 'Each version is supported for 12 months.']) assert.equal(said(text).exit, 0, text);
-  for (const text of ['Write to support for the latest news.', 'The latest release is not supported on Windows.', 'Windows is supported.']) assert.match(said(text).text, /for how long a version is supported/, text);
+  for (const text of ['## Supported versions\n\nOnly the latest one.', '### Support policy\n\n| Version | Until |\n|---|---|\n| 2 | 2027-06 |', 'Supported Versions\n------------------\n\n12 months.']) assert.deepEqual([said(text).exit, said(text).state], [0, 'evidence-complete'], text);
+  for (const text of ['Not even the latest release is supported.', 'We never fix bugs in the latest version.', 'We do not support the latest version.', 'Only the latest version receives security fixes.', 'No version is supported until further notice.', 'Support tickets are answered within 2 months.']) {
+    const r = said(text);
+    assert.deepEqual([r.exit, r.state], [0, 'undetermined'], text);
+    assert.match(r.text, /SECURITY\.md.*Supported versions/, text);
+  }
+  for (const text of ['Write to us.', '## Supported versions', '## Supported versions\n\n<which ones>', '## Supported versions\n\n## Contact\n\nWrite to us.', '```\n## Supported versions\nx\n```']) assert.match(said(text).text, /neither SECURITY\.md nor SUPPORT\.md says/, text);
 });
 
 test('a record whose day cannot be read is named and ends with 2, never skipped for an older one', () => {
@@ -367,15 +372,22 @@ test('a record whose day cannot be read is named and ends with 2, never skipped 
   }
   const prose = flow('F02', { 'docs/adr/0009-late.md': '# 0009. Late\n\nDates are kept in UTC.\n' });
   assert.deepEqual([prose.exit, prose.state], [1, 'gap'], 'a sentence is no date');
+  const dated = (name, text) => flow('F02', { [`docs/adr/${name}.md`]: `# 0009. Late\n\n${text}\n\n## Fitness function\n\nA test.\n` });
+  const older = dated('0009-late', '- **Date:** 15/12/2026\n\nReviewed.\n\nDate: 2025-01-01');
+  assert.deepEqual([older.exit, older.state], [2, 'could-not-measure'], 'a valid day further down does not hide the first');
+  assert.match(older.text, /0009-late\.md/);
+  for (const text of ['date: "2026-12-10"', "Date: '2026-12-10'", 'Date: 2026-12-10T09:00:00Z', 'Date: every date is in UTC\n\nDate: 2026-12-10']) assert.deepEqual([dated('0009-late', text).exit, dated('0009-late', text).state], [0, 'evidence-complete'], text);
+  assert.equal(dated('0009-late', 'Date: every date is in UTC').state, 'gap');
+  assert.equal(dated('0000-template', '- **Date:** YYYY-MM-DD').state, 'evidence-complete', 'a template is no decision');
   const build = JSON.parse(flowRecords()['docs/checks/unit-tests.json']);
   const american = flow('F04', { 'docs/checks/late.json': JSON.stringify({ ...build, status: 'fail', finishedAt: '12/15/2026' }) });
   assert.deepEqual([american.exit, american.state], [2, 'could-not-measure']);
   assert.match(american.text, /late\.json.*finishedAt/);
   const line = (ts) => `${JSON.stringify({ ts, class: 'outward', authorisedBy: 'change-1' })}\n`;
   for (const ts of ['15/12/2026', undefined]) {
-    const r = flow('F06', { '.emberdoor/audit/actions.jsonl': line('2026-12-10T09:00:00Z') + line(ts) });
+    const r = flow('F06', { '.emberdoor/audit/actions.jsonl': `${line('2026-12-10T09:00:00Z')}\n\n${line(ts)}` });
     assert.deepEqual([r.exit, r.state], [2, 'could-not-measure'], String(ts));
-    assert.match(r.text, /actions\.jsonl.*line 2/);
+    assert.match(r.text, /actions\.jsonl.*line 4/, 'the line as an editor counts it');
   }
 });
 

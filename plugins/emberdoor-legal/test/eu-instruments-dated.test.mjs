@@ -37,3 +37,12 @@ test('DORA was read whole in the articles its controls rest on, and they say the
     'eu-dora-resilience-testing': [/at least once a year.*Art\. 24\(6\)/, /Art\. 27\(1\).*approval of the authority.*Art\. 27\(2\)/, /internal testers contracts external ones every three tests/],
   })) for (const s of said) assert.match(text(id), s, id);
 });
+
+test('no report shows the day of a control without saying that its clauses were not read', () => {
+  const flagged = controls.find((c) => c.controlId === 'eu-en301549-conformance');
+  assert.match(flagged.requirement, /its clauses were not read/i);
+  for (const f of ['agents/compliance-engine.md', 'skills/compliance-scan/SKILL.md']) {
+    const text = readFileSync(new URL(`../${f}`, import.meta.url), 'utf8').replace(/\s+/g, ' ');
+    assert.match(text, /`unverifiedCitation: true`[^.]*`checkedOn`/, f);
+  }
+});

@@ -14,6 +14,7 @@ import { ELEMENTS } from './ims-elements.mjs';
 import { readRegister } from './kernel.mjs';
 import { context } from './repo-context.mjs';
 import { PRACTICES } from './repo-practices.mjs';
+import { supportIn } from './support-policy.mjs';
 
 const SHOWN = 10;
 const gap = (why, records) => state('gap', { why, records });
@@ -37,13 +38,15 @@ const DECISIONS = ['docs/adr', 'docs/adrs', 'docs/decisions', 'docs/architecture
 function decisionFiles(project) {
   const files = [];
   for (const folder of DECISIONS) {
-    try { files.push(...fs.readdirSync(path.join(project.root, folder)).filter((f) => /^(?:\d{1,4}|XXXX)-.*\.md$/.test(f)).map((f) => `${folder}/${f}`)); } catch (e) { if (e.code !== 'ENOENT') return { why: `${folder} cannot be read (${e.code})` }; }
+    try { files.push(...fs.readdirSync(path.join(project.root, folder)).filter((f) => /^(?:\d{1,4}|XXXX)-(?!(?:\w+-)?template\.md$).*\.md$/i.test(f)).map((f) => `${folder}/${f}`)); } catch (e) { if (e.code !== 'ENOENT') return { why: `${folder} cannot be read (${e.code})` }; }
   }
   return { files };
 }
 
-/** The day a decision gives. What stands there and is no day comes back too, so that it can be named. */
-const dayOf = (text) => (/^[\s>*-]*Date:?\**:?\s*(\d{4}-\d{2}-\d{2})/im.exec(text) ?? /^[\s>*-]*Date(?::\**|\**:)[ \t]*(\S+)/im.exec(text))?.[1];
+/** The lines that begin with "Date". One without a digit is a sentence or an empty form, and gives no day. */
+const DATE_LINE = /^[\s>*-]*Date(?:(?::\**|\**:)[ \t]*(?=[^\n]*\d)|(?::?\**:?)\s*["']?(?=\d{4}-\d{2}-\d{2}))["']?([^\s"']+)/im;
+/** What the first of them gives. Something that is no day comes back too, so that it is named and no later line hides it. */
+const dayOf = (text) => { const found = DATE_LINE.exec(text)?.[1]; return found && isDay(found.slice(0, 10)) ? found.slice(0, 10) : found; };
 /** F02: a decision is dated and says how somebody will see that it still holds. */
 function decisions(project) {
   const { files, why: closed } = decisionFiles(project);
@@ -81,8 +84,6 @@ function pullRequests(project) {
 const ABSENT = /(?:^|[._-])(?:no|not|without|missing|absent)(?:[._-]|$)/i;
 const SBOM = (name) => !ABSENT.test(name) && !/licen[cs]e/i.test(name) && /(?:^|[._-])(?:s?bom|bill-of-materials|cyclonedx|cdx|spdx)(?:[._-][\w.-]*)?\.(?:json|xml|ya?ml|rdf|spdx|tag)$|\.spdx$/i.test(name);
 const PROVENANCE = (name) => !ABSENT.test(name) && /(?:^|[._-])(?:provenance|attestations?|in-?toto|sigstore|slsa)(?:[._-][\w.-]*)?\.(?:jsonl?|sigstore|bundle)$|\.sigstore$/i.test(name);
-const NEWEST = '(?:latest|newest|most recent|last)\\b[^\\n.]{0,40}\\b(?:release|version|minor|major)s?';
-const SUPPORT = new RegExp(`support(?:ed)?\\b[^\\n]{0,80}(?:until|\\d{4}-\\d{2}|months?|years?|\\b${NEWEST})|\\b${NEWEST}\\b[^\\n.]{0,20} (?:is|are) supported\\b|\\bfix(?:es)?\\b[^\\n.]{0,40}\\b${NEWEST}\\b|end of (?:life|support)`, 'i');
 /** F05: each release carries its list of parts, its origin and its notes, and its tag is protected. */
 function releases(project) {
   const read = releasedIn(project);
@@ -91,13 +92,17 @@ function releases(project) {
   const lacks = (label, ok) => { const all = read.released.filter((r) => !ok(r)); return all.length ? [gap(`${label}: ${some(all.map((r) => r.tag))}`, read.file)] : []; };
   const { files, unmeasured, context: c } = repository(project);
   const rulesets = files.filter((f) => /ruleset/i.test(f) && f.endsWith('.json')).flatMap((f) => [c.json(f)].flat());
-  const policy = files.filter((f) => /^(?:\.github\/|docs\/)?(?:SECURITY|SUPPORT)\.md$/i.test(f)).some((f) => SUPPORT.test(c.read(f) ?? ''));
+  const policies = files.filter((f) => /^(?:\.github\/|docs\/)?(?:SECURITY|SUPPORT)\.md$/i.test(f)).map((f) => ({ f, says: supportIn(c.read(f) ?? '') }));
+  const unclear = policies.filter((p) => p.says === 'unclear').map((p) => p.f);
+  const noPolicy = unclear.length
+    ? open(`Does ${unclear.join(' or ')} say for how long a version is supported? A sentence is not read as an answer: put it under the heading "Supported versions".`, unclear.map((f) => path.join(project.root, f)))
+    : gap('neither SECURITY.md nor SUPPORT.md says for how long a version is supported');
   return joined([done(read.file),
     ...lacks('released without a software bill of materials', (r) => r.assets.some((a) => SBOM(a))),
     ...lacks('released without a record of where it was built', (r) => r.assets.some((a) => PROVENANCE(a))),
     ...lacks('released without notes', (r) => r.notes),
     ...(rulesets.some((r) => r?.target === 'tag' && r.enforcement === 'active') ? [] : [gap('no exported ruleset protects the tags of the releases')]),
-    ...(policy ? [] : [gap('neither SECURITY.md nor SUPPORT.md says for how long a version is supported')]),
+    ...(policies.some((p) => p.says === 'said') ? [] : [noPolicy]),
     ...(unmeasured.length ? [unread([...new Set(unmeasured)])] : []),
   ]);
 }
@@ -109,8 +114,8 @@ function ledgerState(project) {
   const { text, why } = textOf(file);
   if (why) return unread(`audit/actions.jsonl ${why}`);
   let rows;
-  try { rows = text.split(/\r?\n/).filter((l) => l.trim()).map((l) => JSON.parse(l)); } catch { return unread('audit/actions.jsonl holds a line that is not JSON'); }
-  const outward = rows.map((r, i) => ({ ...r, line: i + 1 })).filter((r) => ['outward', 'irreversible'].includes(r.class));
+  try { rows = text.split(/\r?\n/).flatMap((l, i) => (l.trim() ? [{ ...JSON.parse(l), line: i + 1 }] : [])); } catch { return unread('audit/actions.jsonl holds a line that is not JSON'); }
+  const outward = rows.filter((r) => ['outward', 'irreversible'].includes(r.class));
   const undated = outward.filter((r) => !isDay(String(r.ts ?? '').slice(0, 10)));
   if (undated.length) return unread(`audit/actions.jsonl does not say when: line ${some(undated.map((r) => r.line))}`);
   const now = outward.filter((r) => inPeriod(project, r.ts));

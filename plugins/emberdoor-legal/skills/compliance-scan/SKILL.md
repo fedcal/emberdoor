@@ -121,7 +121,8 @@ own section, by day (`references/evidence-standards.md`).
 
 The report opens with, in this order: the disclaimer; the statement that all packs are
 `lastReviewed: null` and unverified; the profile used, including which facts were `"unknown"`; then
-the status counts; then the ranked gaps.
+the status counts; then the ranked gaps. Each control with `unverifiedCitation: true` says "its clauses were not
+read" beside its `checkedOn` day, which is the day of the law that names the standard.
 
 ## Output
 

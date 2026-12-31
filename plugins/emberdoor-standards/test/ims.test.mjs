@@ -83,7 +83,7 @@ test('I6: a competence that stands in the skills register is read there, and is 
     [{ ...skills(), ...pointing({ evidence: 'docs/restore-test.md' }) }, /two places/],
     [{ ...skills(), ...pointing({ skill: undefined }) }, /comp-db: skill/],
     [{ ...skills(), ...pointing({ checkedOn: undefined }) }, /comp-db: checkedOn/],
-    [{ ...skills(), ...pointing({ skill: 'nobody' }) }, /not in the register skills-held/],
+    [{ ...skills(), ...pointing({ skill: 'nobody' }) }, /skill names no row of the register/],
     [{ ...skills({ evidence: undefined }), ...pointing() }, /ae-postgres: evidence is empty/],
     [{ ...skills({}, { kind: 'agent', toldOn: undefined }), ...pointing() }, /held by an agent/],
   ]) {
@@ -99,6 +99,27 @@ test('I6: a competence that stands in the skills register is read there, and is 
     assert.deepEqual([r.exit, r.state], [2, 'could-not-measure'], r.why.join());
     assert.match(r.why.join(), /skills-held|skill-needs/);
   }
+});
+
+test('I6: a wrong value is never printed, only its field, and another person than the holder is a question', () => {
+  const secret = 'Mario Rossi, mario@example.com, IT60X0542811101000000123456';
+  const competence = (more) => ({ [`${IMS}/competence.json`]: register('competence', [{ ...example('competence')[0], ...more }]) });
+  for (const [over, field] of [
+    [{ ...skills({ evidence: secret }), ...pointing() }, /ae-postgres: evidence/], [{ ...skills({ holder: secret }), ...pointing() }, /ae-postgres: holder/],
+    [{ ...skills({ statedOn: secret }), ...pointing() }, /ae-postgres: statedOn/], [{ ...skills(), ...pointing({ evidence: secret }) }, /comp-db/],
+    [competence({ evidenceIn: 'project', evidence: secret }), /evidence/], [competence({ checkedOn: secret }), /checkedOn/],
+    [{ ...skills(), ...pointing(), '.emberdoor/registers/skills-held.json': `{ "register": ${secret}` }, /skills-held/], [{ [`${IMS}/competence.json`]: `{ "register": ${secret}` }, /competence/],
+  ]) {
+    const r = checkIms(organisation(over), '--only', 'I6', '--json');
+    assert.notEqual(r.status, 0);
+    assert.match(r.stdout, field);
+    assert.doesNotMatch(r.stdout + r.stderr, /Mario|mario@|IT60/, String(field));
+  }
+  const other = run({ ...skills(), ...pointing({ person: 'Bruno Other' }) }, 'I6');
+  assert.equal(other.state, 'undetermined');
+  assert.match(other.ask.join(), /^comp-db: is the person of this row the one that holds ae-postgres/);
+  assert.doesNotMatch(other.ask.join(), /Bruno/);
+  for (const person of ['Ada Example', 'ae', 'A. E.', 'Ada Maria Example']) assert.equal(run({ ...skills(), ...pointing({ person }) }, 'I6').state, person === 'Ada Maria Example' ? 'undetermined' : 'evidence-complete', person);
 });
 
 test('there is one register of who holds which skill, and one record of competence that points at it', () => {

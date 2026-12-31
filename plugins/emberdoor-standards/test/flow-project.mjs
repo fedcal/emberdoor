@@ -63,7 +63,7 @@ const CODE = {
   '.emberdoor/exports/pull-requests.json': JSON.stringify([pull(1), pull(2)]),
   '.emberdoor/exports/releases.json': JSON.stringify([release()]),
   '.github/CODEOWNERS': '* @example/team\n', '.github/rulesets/ruleset-main.json': ruleset('branch'), '.github/rulesets/ruleset-tags.json': ruleset('tag'),
-  'SECURITY.md': 'Each version is supported for 12 months.\n',
+  'SECURITY.md': '# Security\n\n## Supported versions\n\nEach version, for 12 months.\n',
   ...Object.fromEntries(['unit-tests', 'codeql', 'dependency-audit', 'secret-scan'].map((id) => [`docs/checks/${id}.json`, check(id)])),
   'docs/postmortems/inc-1.md': '# What we learnt\n',
   'package-lock.json': '{"lockfileVersion":3,"packages":{}}', 'docs/sbom/app.cdx.json': '{"bomFormat":"CycloneDX","specVersion":"1.7"}',
