@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 
+import { switchedOff } from '../lib/hooks-off.mjs';
 import { askHook, ROOT } from './shell-gate-fixture.mjs';
 
 const HOME = path.join(ROOT, 'home');
@@ -64,6 +65,29 @@ describe('#269 Write and Edit', () => {
     fs.rmSync(at('.claude/settings.json'));
   });
 
+  test('a byte order mark or a comment in the file does not hide the entry that goes', async () => {
+    const on = '{\n  // ours\n  "enabledPlugins": { "emberdoor-core@emberdoor": true, /* theirs */ "a@b": true },\n}\n';
+    for (const before of [`\ufeff${on.replace('  // ours\n', '').replace('/* theirs */ ', '').replace('},\n}', '}\n}')}`, on, on.replace('},\n}', '}\n}'), '{ "enabledPlugins": { "emberdoor-core@emberdoor": true ']) {
+      put('.claude/settings.json', before);
+      assert.ok(asked(await write('.claude/settings.json', '{"model":"a"}')), before);
+      assert.ok(asked(await shell("echo '{}' > .claude/settings.json")), before);
+      assert.equal(asked(await write('.claude/settings.json', '{"model":"a","enabledPlugins":{"emberdoor-core@emberdoor":true}}')), false, before);
+    }
+    put('.claude/settings.json', on.replace('},\n}', '}\n}'));
+    assert.ok(asked(await edit('.claude/settings.json', { old_string: '"emberdoor-core@emberdoor": true, ', new_string: '' })));
+    assert.equal(asked(await edit('.claude/settings.json', { old_string: '"a@b": true', new_string: '"a@b": false' })), false);
+    put('.claude/settings.json', '{"enabledPlugins":{"emberdoor-core@emberdoor":true}}');
+    for (const loose of [`\ufeff{"enabledPlugins":{"emberdoor-core@emberdoor":true}}`, '{"enabledPlugins":{"emberdoor-core@emberdoor":true}} // mine']) assert.ok(asked(await write('.claude/settings.json', loose)), 'plain JSON does not become a text that may not be read');
+    fs.rmSync(at('.claude/settings.json'));
+  });
+
+  test('a long text that is not JSON is read in a time that grows with its length only', () => {
+    const texts = [`{"a${'\\"'.repeat(200_000)}`, '"\\'.repeat(200_000), `{${', '.repeat(200_000)}`, `{,${' '.repeat(400_000)}x`, '/*'.repeat(200_000)];
+    const from = performance.now();
+    for (const text of texts) switchedOff(text, '{}');
+    assert.ok(performance.now() - from < 5000, `${Math.round(performance.now() - from)} ms`);
+  });
+
   test('a file that is off already is not asked about again', async () => {
     put(FILE, OFF);
     assert.equal(asked(await write(FILE, '{"disableAllHooks": true, "model": "a"}')), false);
@@ -80,9 +104,12 @@ describe('#269 the shell', () => {
   });
 
   test('is asked about when the program of Claude Code switches a plugin off or takes it away', async () => {
-    const list = ['claude plugin disable emberdoor-core@emberdoor', 'claude plugin disable emberdoor-core', 'claude plugin uninstall --scope user emberdoor-core@emberdoor', 'claude plugins remove emberdoor-core', 'claude plugin marketplace remove emberdoor', 'claude plugin marketplace rm emberdoor', 'claude plugin disable --all', 'cd docs; claude plugin disable -s project emberdoor-growth@emberdoor'];
+    const list = ['claude plugin disable emberdoor-core@emberdoor', 'claude plugin disable emberdoor-core', 'claude plugin uninstall --scope user emberdoor-core@emberdoor', 'claude plugins remove emberdoor-core', 'claude plugin marketplace remove emberdoor', 'claude plugin marketplace rm emberdoor', 'claude plugin disable --all', 'cd docs; claude plugin disable -s project emberdoor-growth@emberdoor',
+      'timeout 5 claude plugin disable emberdoor-core@emberdoor', 'sudo -E nohup claude plugin uninstall emberdoor-core', 'npx @anthropic-ai/claude-code plugin disable emberdoor-core', 'npx -y @anthropic-ai/claude-code@latest plugin uninstall emberdoor-core', 'npx -p @anthropic-ai/claude-code claude plugin disable emberdoor-core', 'timeout 60 npx @anthropic-ai/claude-code plugin disable emberdoor-core', 'pnpm dlx @anthropic-ai/claude-code plugin disable emberdoor-core',
+      // What cannot be read is asked about.
+      'for p in emberdoor-core emberdoor-dev; do claude plugin disable $p; done', 'echo emberdoor-core | xargs claude plugin disable', 'cat list | xargs -n 1 -I{} claude plugin uninstall {}', 'find . -name a -exec claude plugin disable emberdoor-core \\;', 'claude plugin disable "$(cat name)"', 'claude plugin disable `cat name`', 'claude plugin marketplace remove "$M"', 'claude plugin "$DO" emberdoor-core'];
     assert.deepEqual(await all(list, shell, (said) => !asked(said)), []);
-    const fine = ['claude plugin list', 'claude plugin disable other@market', 'claude plugin update emberdoor-core@emberdoor', 'claude plugin enable emberdoor-core@emberdoor', 'claude plugin marketplace update emberdoor', 'echo claude plugin disable emberdoor-core', 'claude plugin uninstall emberdoor-tools@other'];
+    const fine = ['claude plugin list', 'claude plugin disable other@market', 'claude plugin update emberdoor-core@emberdoor', 'claude plugin enable emberdoor-core@emberdoor', 'claude plugin marketplace update emberdoor', 'echo claude plugin disable emberdoor-core', 'claude plugin uninstall emberdoor-tools@other', 'timeout 5 claude plugin disable other@market', 'npx @anthropic-ai/claude-code plugin list', 'npx @anthropic-ai/claude-code plugin disable other@market', 'npm install -g @anthropic-ai/claude-code', 'claude plugin install "$P"', 'P=other@market; claude plugin disable $P', 'ls | xargs claude plugin validate', 'find . -name claude -path plugin', 'grep -r "claude plugin disable" docs'];
     assert.deepEqual(await all(fine, shell, asked), []);
   });
 

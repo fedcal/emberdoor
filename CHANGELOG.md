@@ -7,6 +7,11 @@ lockstep: one release number, one tag `vX.Y.Z`.
 
 ## [Unreleased]
 
+### Security
+
+- Claude now asks in more cases before a plugin of Emberdoor is switched off or removed, in the settings of Claude Code or
+  with `claude plugin`. We recommend that you update. If you want it off, answer yes: the question has no override.
+
 ## [0.3.10] — 2026-12-31
 
 ### Added
