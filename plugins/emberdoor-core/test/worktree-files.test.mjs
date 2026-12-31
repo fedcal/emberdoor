@@ -108,6 +108,9 @@ describe('the worktree is the one git would take', () => {
     made.push(root);
     assert.equal((await remove(root, 'git worktree remove ../done')).decision, 'none');
     assert.equal((await remove(root, 'GIT_DIR=/elsewhere/.git git worktree remove ../done')).decision, 'deny');
+    const { root: real, wt } = project();
+    put(wt, '.env');
+    for (const command of [`git --git-dir=${real}/.git worktree remove ${wt}`, `git --git-dir ${real}/.git worktree remove --force ${wt}`]) assert.match((await remove(root, command)).reason ?? '', /worktree-files/, command);
     put(root, '.git/config', '[core');
     assert.equal((await remove(root, 'git worktree remove ../done')).decision, 'deny');
   });
@@ -128,7 +131,53 @@ describe('the worktree is the one git would take', () => {
   });
 });
 
+describe('a worktree made earlier in the same command', () => {
+  const between = (root, middle, name = 'wt/tmp', more = '') => remove(root, `git worktree add --detach wt/tmp HEAD && ${middle}; git worktree remove ${name}${more}`);
+  test('goes when nothing between the two can write in it', async () => {
+    const { root } = project();
+    for (const middle of ['ls wt/tmp', 'git -C wt/tmp status --short', '(cd wt/tmp && git log -1 && cat .gitignore)', 'git worktree list', 'git diff main > /dev/null 2>&1', 'cat .gitignore > notes.txt']) {
+      for (const name of ['wt/tmp', 'tmp', `${root}/wt/tmp`]) assert.equal((await between(root, middle, name)).decision, 'none', `${middle} ${name}`);
+    }
+    assert.equal((await remove(root, 'git worktree add -b new --reason x --lock wt/tmp; git worktree remove wt/tmp')).decision, 'none');
+    assert.equal((await remove(root, 'git worktree remove wt; git worktree add wt side && git worktree remove wt')).decision, 'none');
+  });
+  test('is asked about when something between may have, and the reason says what to do instead', async () => {
+    const { root } = project();
+    for (const middle of ['cp .env wt/tmp/.env', 'echo x > wt/tmp/.env', '(cd wt/tmp && npm test)', 'cd wt/tmp && echo x > notes.md && cd ../..', 'echo x > "$F"', 'echo "$(cp a wt/tmp)"', 'git -C wt/tmp commit --allow-empty -m x', 'git -C wt/tmp merge side', 'bash -c "cp a wt/tmp"', 'cat a | tee wt/tmp/b', 'ls() { cp a wt/tmp; }; ls', 'git worktree move wt wt/tmp', 'PAGER="cp a wt/tmp" git log', 'git diff --output=wt/tmp/x']) {
+      const r = await between(root, middle);
+      assert.equal(r.decision, 'ask', middle);
+      assert.match(r.reason, /worktree-files[\s\S]*same command[\s\S]*command of its own/, middle);
+      assert.doesNotMatch(r.reason, /in full/, middle);
+    }
+    const locked = project({ securityLevels: { git: 'locked' } });
+    assert.equal((await between(locked.root, 'cp .env wt/tmp/.env')).decision, 'deny');
+  });
+  test('hides neither a worktree that was there before nor a later one with files', async () => {
+    const { root, wt } = project();
+    put(wt, '.env');
+    assert.equal((await remove(root, 'git worktree add wt side; git worktree remove wt')).decision, 'deny');
+    assert.equal((await between(root, 'cp a wt/tmp', 'wt/tmp', '; git worktree remove wt')).decision, 'deny');
+    assert.equal((await between(root, 'ls', 'wt/other')).decision, 'deny');
+  });
+  test('a full path that no worktree has is not asked for again', async () => {
+    const { root } = project();
+    const { reason } = await remove(root, `git worktree remove ${root}/wt/none`);
+    assert.match(reason, /worktree-files[\s\S]*git worktree list/);
+    assert.doesNotMatch(reason, /in full/);
+  });
+});
+
 describe('what is lost without being a new file', () => {
+  test('a file that git was only told about (`git add -N`)', async () => {
+    const { root, wt } = project();
+    put(wt, 'src/planned.js');
+    git(wt, 'add', '-N', 'src/planned.js');
+    for (const command of ['git worktree remove wt', 'git worktree remove --force wt']) {
+      const r = await remove(root, command);
+      assert.equal(r.decision, 'deny', command);
+      assert.match(r.reason, /`src\/planned\.js`/, command);
+    }
+  });
   test('a file that is staged and in no commit', async () => {
     const { root, wt } = project();
     put(wt, 'src/staged.js');

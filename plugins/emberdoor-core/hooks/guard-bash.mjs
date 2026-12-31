@@ -489,7 +489,7 @@ function levelledQuestions() {
   const loss = worktreeLoss(text, placed, cfg.rebuildablePaths);
   spared = loss?.spared ? sparedNote(loss) : null;
   const checks = [
-    loss && !spared && { gate: WORKTREE_FILES, why: worktreeWhy(loss) },
+    loss && !spared && { gate: WORKTREE_FILES, why: worktreeWhy(loss), ask: loss.ask },
     bypass && { gate: BYPASS, why: BYPASS_WHY[bypass] },
     read && { gate: SECRET_READ, why: SECRET_READ_WHY(`\`${shown(read)}\``) },
     commit?.problem && { gate: UNSCANNED, why: UNSCANNED_WHY[commit.problem] },
@@ -500,7 +500,8 @@ function levelledQuestions() {
     if (at.decision === 'record') { recordMetric(root, { kind: 'gate_recorded', gate: check.gate, tool, ...skillFields }); return []; }
     const override = at.override ? policyOverride(policy, check.gate) : null;
     if (override) { recordMetric(root, { kind: 'gate_override_used', gate: check.gate, reason: override.reason }); return []; }
-    if (at.decision === 'deny') {
+    // What a check only asks about stays a question, except at a level that no override opens.
+    if (at.decision === 'deny' && !(check.ask && at.override)) {
       recordMetric(root, { kind: 'gate_blocked', gate: check.gate, tool, ...skillFields });
       decide('PreToolUse', 'deny', `Emberdoor gate \`${check.gate}\` blocked this command.\n${check.why}\n${at.override ? overrideHint(check.gate) : levelNote(at)}`);
     }

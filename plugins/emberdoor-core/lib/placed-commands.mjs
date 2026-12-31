@@ -96,7 +96,7 @@ function commandsIn(text, start, depth) {
       return;
     }
     if (!seg.name) return;
-    const more = { vars: assignments(seg, values, state), reads: readsFrom(words).map((w) => received(w, values, state)) };
+    const more = { vars: assignments(seg, values, state), reads: readsFrom(words).map((w) => received(w, values, state)), writes: seg.found.map((w) => received(w, values, state)) };
     const from = STARTS.has(seg.name) ? args.findIndex((a) => STARTED.has(commandName(a ?? ''))) : -1;
     out.push(from === -1 ? { name: seg.name, args, cwd: state.cwd, ...more } : { name: commandName(args[from]), args: args.slice(from + 1), cwd: state.cwd, ...more });
     if (depth < MAX_DEPTH) for (const inner of innerTexts(seg.name, args)) out.push(...commandsIn(inner, state, depth + 1));
@@ -105,8 +105,8 @@ function commandsIn(text, start, depth) {
 }
 
 /**
- * @returns {{ name: string, args: (string|null)[], cwd: string|null, vars: [string, string|null][], reads: (string|null)[] }[]}
- * null for a word that is not known. `vars`: set for that command alone. `reads`: the files after a `<`.
+ * @returns {{ name: string, args: (string|null)[], cwd: string|null, vars: [string, string|null][], reads: (string|null)[], writes: (string|null)[] }[]}
+ * null for a word that is not known. `vars`: set for that command alone. `reads`: the files after a `<`; `writes`: after a `>`.
  */
 export function placedCommands(command, cwd, { pwsh = false } = {}) {
   const start = { cwd: cwd ? toPosix(cwd) : null, pwsh };
