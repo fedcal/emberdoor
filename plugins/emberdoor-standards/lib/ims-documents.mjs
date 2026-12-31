@@ -35,6 +35,9 @@ export function readDocument(kernel, file) {
   return { head: head.value ?? {}, body: text.slice(found[0].length) };
 }
 
+/** The day a review was held, or null when its header does not say it as a day. */
+export const heldOn = (head) => { const day = String(head?.heldOn ?? '').trim(); return isDay(day) ? day : null; };
+
 /** What is wrong with the header of a document on a day. */
 export function wrongHeader(head, on) {
   if (!head) return [`has no header with ${NEEDED.join(', ')}`];

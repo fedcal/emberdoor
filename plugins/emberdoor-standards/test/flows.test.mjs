@@ -347,6 +347,32 @@ test('F38: the latest review of the period is the one judged, whatever an older 
   assert.equal(flow('F38', { [at('part-two')]: says('2026-11-20') }).exit, 0, 'two parts held on one day are one review');
 });
 
+test('a record whose day cannot be read is named and ends with 2, never skipped for an older one', () => {
+  const named = { 'Objectives and their results': 'o1: half of the customers get an answer the same day.' };
+  for (const head of [{ heldOn: '15/12/2026' }, {}, { heldOn: '2026-12-45' }, { heldOn: '<YYYY-MM-DD>' }]) {
+    const r = flow('F38', { [REVIEW]: document({ heldOn: '2026-11-20' }, reviewBody(named)), '.emberdoor/ims/management-reviews/2026-12-15.md': document(head, reviewBody()) });
+    assert.deepEqual([r.exit, r.state], [2, 'could-not-measure'], JSON.stringify(head));
+    assert.match(r.text, /management-reviews\/2026-12-15\.md.*heldOn/);
+  }
+  for (const day of ['15/12/2026', '2026-12-45']) {
+    const r = flow('F02', { 'docs/adr/0009-late.md': `# 0009. Late\n\n- **Date:** ${day}\n` });
+    assert.deepEqual([r.exit, r.state], [2, 'could-not-measure'], day);
+    assert.match(r.text, /0009-late\.md.*date/);
+  }
+  const prose = flow('F02', { 'docs/adr/0009-late.md': '# 0009. Late\n\nDates are kept in UTC.\n' });
+  assert.deepEqual([prose.exit, prose.state], [1, 'gap'], 'a sentence is no date');
+  const build = JSON.parse(flowRecords()['docs/checks/unit-tests.json']);
+  const american = flow('F04', { 'docs/checks/late.json': JSON.stringify({ ...build, status: 'fail', finishedAt: '12/15/2026' }) });
+  assert.deepEqual([american.exit, american.state], [2, 'could-not-measure']);
+  assert.match(american.text, /late\.json.*finishedAt/);
+  const line = (ts) => `${JSON.stringify({ ts, class: 'outward', authorisedBy: 'change-1' })}\n`;
+  for (const ts of ['15/12/2026', undefined]) {
+    const r = flow('F06', { '.emberdoor/audit/actions.jsonl': line('2026-12-10T09:00:00Z') + line(ts) });
+    assert.deepEqual([r.exit, r.state], [2, 'could-not-measure'], String(ts));
+    assert.match(r.text, /actions\.jsonl.*line 2/);
+  }
+});
+
 test('F41: with no site fact every control stays undetermined, even with a statement', () => {
   const r = flow('F41', { '.emberdoor/compliance/profile.json': profile({ 'adopts.iso14001': true }) });
   assert.deepEqual([r.exit, r.state], [2, 'undetermined']);

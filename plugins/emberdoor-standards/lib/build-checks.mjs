@@ -4,7 +4,9 @@
  * Words are not compared: "dependency-licence-audit" and "secret-rotation-check" hold the right words and mean something
  * else. Every other name is a question. Node standard library only.
  */
+import path from 'node:path';
 import { artefacts, invalid } from './artefacts.mjs';
+import { isDay } from './catalogue.mjs';
 import { joined, state } from './flow-state.mjs';
 import { setting } from './settings.mjs';
 
@@ -49,8 +51,11 @@ export function buildChecks(project) {
   const { value: names, why } = ownNames(project);
   if (why) return state('could-not-measure', { why });
   const wrong = found.flatMap((a) => (a.why ? [state('could-not-measure', { why: a.why })] : invalid(project, a).map((w) => state('gap', { why: w, records: a.file }))));
-  const results = found.filter((a) => a.value && !invalid(project, a).length && a.value.finishedAt.slice(0, 10) >= project.from && a.value.finishedAt.slice(0, 10) <= project.on);
+  const valid = found.filter((a) => a.value && !invalid(project, a).length);
+  // The contract takes any time that JavaScript can read, "12/15/2026" too, and that cannot be compared with a period.
+  const undated = valid.filter((a) => !isDay(a.value.finishedAt.slice(0, 10))).map((a) => state('could-not-measure', { why: `${path.relative(project.root, a.file)}: finishedAt does not begin with a day as YYYY-MM-DD` }));
+  const results = valid.filter((a) => a.value.finishedAt.slice(0, 10) >= project.from && a.value.finishedAt.slice(0, 10) <= project.on);
   const claimed = Object.values(names).flat();
   const strangers = [...new Set(results.map((a) => a.value.checkId))].filter((id) => !claimed.includes(id) && !Object.entries(KINDS).some(([k, kind]) => !names[k] && kind.known.includes(id))).sort().slice(0, 10);
-  return joined([...wrong, ...Object.entries(KINDS).map((entry) => kindState(project, entry, { results, names, strangers }))]);
+  return joined([...wrong, ...undated, ...Object.entries(KINDS).map((entry) => kindState(project, entry, { results, names, strangers }))]);
 }

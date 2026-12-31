@@ -7,7 +7,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { adoptedIn, profileOf } from './adopted.mjs';
 import { joined, registerState, state } from './flow-state.mjs';
-import { bullets, isFilledIn, markdownIn, notTracked, readDocument, sections, wrongHeader } from './ims-documents.mjs';
+import { bullets, heldOn, isFilledIn, markdownIn, notTracked, readDocument, sections, wrongHeader } from './ims-documents.mjs';
 import { imsFile, readRegister } from './kernel.mjs';
 import { CATALOGUE, readJson } from './standards-catalogue.mjs';
 
@@ -137,8 +137,8 @@ function managementReview(project) {
   const files = markdownIn(path.join(project.ims, 'management-reviews'));
   if (!files.length) return gap('no management review: ims/management-reviews holds no record');
   const read = files.map((file) => ({ file, ...readDocument(project.kernel, file) }));
-  const broken = read.filter((r) => r.why).map((r) => unread(r.why));
-  const held = read.filter((r) => !r.why && String(r.head?.heldOn ?? '') >= project.from && String(r.head?.heldOn ?? '') <= project.on);
+  const broken = read.map((r) => r.why ?? (heldOn(r.head) ? null : `${shown(project, r.file)} does not say when the review was held: heldOn needs a day as YYYY-MM-DD`)).filter(Boolean).map(unread);
+  const held = read.filter((r) => heldOn(r.head) && heldOn(r.head) >= project.from && heldOn(r.head) <= project.on);
   if (!held.length) return joined([...broken, gap(`no management review was held from ${project.from} to ${project.on}, as "heldOn" says`, files)]);
   const facts = decisionFacts(project);
   return joined([...broken, ...held.map(({ file, body }) => {

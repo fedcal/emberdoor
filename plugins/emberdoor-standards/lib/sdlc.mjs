@@ -6,6 +6,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { artefacts, invalid, recordedOn } from './artefacts.mjs';
 import { buildChecks } from './build-checks.mjs';
+import { isDay } from './catalogue.mjs';
 import { joined, registerState, state } from './flow-state.mjs';
 import { mergedIn, releasedIn } from './forge-export.mjs';
 import { listFiles, textOf } from './files.mjs';
@@ -41,16 +42,19 @@ function decisionFiles(project) {
   return { files };
 }
 
+/** The day a decision gives. What stands there and is no day comes back too, so that it can be named. */
+const dayOf = (text) => (/^[\s>*-]*Date:?\**:?\s*(\d{4}-\d{2}-\d{2})/im.exec(text) ?? /^[\s>*-]*Date(?::\**|\**:)[ \t]*(\S+)/im.exec(text))?.[1];
 /** F02: a decision is dated and says how somebody will see that it still holds. */
 function decisions(project) {
   const { files, why: closed } = decisionFiles(project);
   if (closed) return unread(closed);
   if (!files.length) return gap(`no decision about the design is recorded: ${DECISIONS.join(', ')} hold none`);
-  const read = files.map((name) => { const file = path.join(project.root, name); const { text, why } = textOf(file); return { name, file, why, day: /^[\s>*-]*Date:?\**:?\s*(\d{4}-\d{2}-\d{2})/im.exec(text ?? '')?.[1], test: /^#+[^\n]*fitness function[^\n]*\n(?:\s*<!--[^>]*-->)?\s*[^#\s]/im.test(text ?? '') }; });
-  const now = read.filter((d) => inPeriod(project, d.day));
+  const read = files.map((name) => { const file = path.join(project.root, name); const { text, why } = textOf(file); return { name, file, why, day: dayOf(text ?? ''), test: /^#+[^\n]*fitness function[^\n]*\n(?:\s*<!--[^>]*-->)?\s*[^#\s]/im.test(text ?? '') }; });
+  const now = read.filter((d) => isDay(d.day) && inPeriod(project, d.day));
   const parts = [
     ...read.filter((d) => d.why).map((d) => unread(`${d.name} ${d.why}`)),
     ...read.filter((d) => !d.why && !d.day).map((d) => gap(`${d.name} has no date`, d.file)),
+    ...read.filter((d) => d.day && !isDay(d.day)).map((d) => unread(`${d.name}: its date is not a day as YYYY-MM-DD`)),
     ...now.map((d) => (d.test ? done(d.file) : gap(`${d.name} does not say what will show that the decision still holds (a part named "Fitness function")`, d.file))),
   ];
   return parts.length ? joined(parts) : nothing(`no decision is dated from ${project.from} to ${project.on}`);
@@ -105,7 +109,10 @@ function ledgerState(project) {
   if (why) return unread(`audit/actions.jsonl ${why}`);
   let rows;
   try { rows = text.split(/\r?\n/).filter((l) => l.trim()).map((l) => JSON.parse(l)); } catch { return unread('audit/actions.jsonl holds a line that is not JSON'); }
-  const now = rows.filter((r) => ['outward', 'irreversible'].includes(r?.class) && inPeriod(project, r.ts));
+  const outward = rows.map((r, i) => ({ ...r, line: i + 1 })).filter((r) => ['outward', 'irreversible'].includes(r.class));
+  const undated = outward.filter((r) => !isDay(String(r.ts ?? '').slice(0, 10)));
+  if (undated.length) return unread(`audit/actions.jsonl does not say when: line ${some(undated.map((r) => r.line))}`);
+  const now = outward.filter((r) => inPeriod(project, r.ts));
   if (!now.length) return open('The ledger of actions has no line for this period. Did a change reach production by a way it does not see?', file);
   const alone = now.filter((r) => !r.authorisedBy && !r.approvedBy);
   return alone.length ? open(`Who allowed ${alone.length} of the ${now.length} actions in the ledger? Their lines name no authorisation.`, file) : done(file);

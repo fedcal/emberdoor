@@ -8,7 +8,7 @@ import path from 'node:path';
 import { artefacts } from './artefacts.mjs';
 import { state } from './flow-state.mjs';
 import { textOf } from './files.mjs';
-import { readDocument, sections } from './ims-documents.mjs';
+import { heldOn, readDocument, sections } from './ims-documents.mjs';
 import { readRegister } from './kernel.mjs';
 import { isNonFunctional, withoutTarget } from './nfr-targets.mjs';
 import { setting } from './settings.mjs';
@@ -216,9 +216,10 @@ function obligationsReachAControl(project, reads) {
 /** F38: the latest review of the period says how the objectives went, and names them. An older one does not speak for it. */
 function theReviewReadsTheObjectives(project, reads, own) {
   const ids = reads.get('objectives').rows.map((r) => r.id);
-  const files = [...new Set(own.filter((s) => s.element === 'I8').flatMap((s) => s.records))];
-  const held = files.map((file) => ({ file, ...readDocument(project.kernel, file) })).map((r) => ({ ...r, day: String(r.head?.heldOn ?? '') }))
-    .filter((r) => !r.why && r.day >= project.from && r.day <= project.on);
+  const reviews = own.filter((s) => s.element === 'I8');
+  if (reviews.some((s) => s.state === 'could-not-measure')) return []; // one that cannot be read may be the latest: I8 has named it
+  const held = [...new Set(reviews.flatMap((s) => s.records))].map((file) => ({ file, ...readDocument(project.kernel, file) })).map((r) => ({ ...r, day: heldOn(r.head) }))
+    .filter((r) => r.day && r.day >= project.from && r.day <= project.on);
   if (!held.length || !ids.length) return [];
   const day = held.map((r) => r.day).sort().at(-1);
   const latest = held.filter((r) => r.day === day);
