@@ -1,8 +1,8 @@
 import { isListedPlatform } from '../../core/tasks/approvers-file.mjs';
-import { PLATFORM_NAMES }from '../../core/tasks/write-dialog.mjs';
-import { Badge, Button, Difference, ExampleNote, Facts, List, Message, OpenProject, Panel, Panels, Row, Section, Words } from '../../ui/kit.jsx';
+import { PLATFORM_NAMES } from '../../core/tasks/write-dialog.mjs';
+import { Badge, Button, Code, Difference, ExampleNote, Facts, List, Message, OpenProject, Panel, Panels, Row, Section, Words } from '../../ui/kit.jsx';
 import { useInterface } from '../../ui/platform.mjs';
-import { Line, PageState, TickList } from '../../ui/task-pieces.jsx';
+import { Line, NextBand, PageState, TickList } from '../../ui/task-pieces.jsx';
 
 const callOf = (t, row) => (row.listed ? row.name ?? row.login : t('taskApprovers.unlisted', { id: row.id }));
 const bullets = (t, keys) => <List kind="bullets" items={keys.map((key) => ({ key, content: <Words>{t(key)}</Words> }))} />;
@@ -32,11 +32,10 @@ function Person({ row, chosen, isWhole }) {
   const name = callOf(t, row);
   const now = [isIn && 'in', isOk && 'ok'].filter(Boolean);
   return (
-    <>
-      <Line title={row.me ? t('taskApprovers.you', { name }) : name} under={row.listed ? t('taskApprovers.login', { login: row.login }) : t(unlistedSay(isWhole))} />
-      <TickList id={`person-${row.id}`} label={name} chosen={now} onChange={(next) => session.tickApprover(row.id, { isIn: next.includes('in'), isOk: next.includes('ok') })}
+    <Line title={row.me ? t('taskApprovers.you', { name }) : name} under={<Words quiet small>{row.listed ? t('taskApprovers.login', { login: row.login }) : t(unlistedSay(isWhole))}</Words>} end={(
+      <TickList inRow id={`person-${row.id}`} label={name} chosen={now} onChange={(next) => session.tickApprover(row.id, { isIn: next.includes('in'), isOk: next.includes('ok') })}
         items={[{ id: 'in', label: t('taskApprovers.in') }, { id: 'ok', label: t('taskApprovers.ok') }]} />
-    </>
+    )} />
   );
 }
 
@@ -83,28 +82,35 @@ function Trial({ page }) {
   );
 }
 
+/** Why the file cannot be seen yet, the first thing to do about it before the others; null when it can. */
+function whyNotSeen(page, chosen) {
+  if (page.behind) return 'taskApprovers.see.behind';
+  if (isHeld(page)) return 'taskApprovers.see.held';
+  return page.people.state !== 'read' || chosen.members.length === 0 ? 'taskApprovers.see.first' : null;
+}
+
 function Form({ page, chosen }) {
   const { t, session } = useInterface();
-  const why = page.people.state !== 'read' || isHeld(page) || chosen.members.length === 0;
+  const why = whyNotSeen(page, chosen);
   return (
-    <Panels>
-      <Panel as="main">
-        <Section id="approvers-go" title={t('taskApprovers.title')} calls>
-          <Words>{t('taskApprovers.lead')}</Words>
-          <Row><Button id="see-approvers" primary disabled={why} meaning={{ describedBy: 'see-approvers-say' }} starts="taskApprovers.preview" onPress={session.previewApprovers}>{t('taskApprovers.see')}</Button></Row>
-          <Words id="see-approvers-say" quiet small>{t(chosen.members.length === 0 ? 'taskApprovers.see.first' : 'taskApprovers.see.nothing')}</Words>
-        </Section>
-        <Group page={page} chosen={chosen} />
-        <Trial page={page} />
-      </Panel>
-      <Panel as="side">
-        <Section id="approvers-what" title={t('taskApprovers.what')}>
-          {bullets(t, ['taskApprovers.what.number', 'taskApprovers.what.lists'])}
-          <Words quiet small>{t('taskApprovers.what.never')}</Words>
-        </Section>
-        <Section id="approvers-same" title={t('taskApprovers.same')}>{bullets(t, ['taskApprovers.same.rights', 'taskApprovers.same.send', 'taskApprovers.same.release'])}</Section>
-      </Panel>
-    </Panels>
+    <>
+      <NextBand id="approvers-go" title={t('tasks.next')} say={t('taskApprovers.see.nothing')} why={why && t(why)}>
+        <Button id="see-approvers" primary disabled={why !== null} meaning={{ describedBy: why ? 'approvers-go-why' : undefined }} starts="taskApprovers.preview" onPress={session.previewApprovers}>{t('taskApprovers.see')}</Button>
+      </NextBand>
+      <Panels>
+        <Panel as="main">
+          <Group page={page} chosen={chosen} />
+          <Trial page={page} />
+        </Panel>
+        <Panel as="side">
+          <Section id="approvers-what" title={t('taskApprovers.what')}>
+            {bullets(t, ['taskApprovers.what.number', 'taskApprovers.what.lists'])}
+            <Words quiet small>{t('taskApprovers.what.never')}</Words>
+          </Section>
+          <Section id="approvers-same" title={t('taskApprovers.same')}>{bullets(t, ['taskApprovers.same.rights', 'taskApprovers.same.send', 'taskApprovers.same.release'])}</Section>
+        </Panel>
+      </Panels>
+    </>
   );
 }
 
@@ -113,26 +119,28 @@ function Review({ page, chosen, review }) {
   const { t, session } = useInterface();
   const members = page.rows.filter(({ id }) => chosen.members.includes(id));
   return (
-    <Panels>
-      <Panel as="main">
-        <Section id="approvers-save" title={t('taskApprovers.file')} calls>
-          <Row><Button id="save-approvers" primary starts="taskApprovers.save" onPress={session.saveApprovers}>{t('taskApprovers.save')}</Button></Row>
-          <Words quiet small>{t('taskApprovers.save.say')}</Words>
-        </Section>
-        {chosen.approvers.length === 0 && <Message tone="warning">{meaning({ rows: page.rows, chosen, count: page.otherApprovers }, t)[1]}</Message>}
-        <Section id="approvers-file" title={t(review.creates ? 'taskApprovers.file.new' : 'taskApprovers.file.changes')}>
-          <Difference label={t('taskApprovers.file.new')} lines={review.lines} />
-          <Row><Button id="leave-approvers" onPress={session.leaveApprovers}>{t('taskApprovers.back')}</Button></Row>
-        </Section>
-      </Panel>
-      <Panel as="side">
-        <Section id="approvers-numbers" title={t('taskApprovers.numbers')}>
-          <Facts pairs={members.map((row) => [row.id, chosen.approvers.includes(row.id) ? t('taskApprovers.numbers.approves', { name: callOf(t, row) }) : callOf(t, row)])} />
-          <Words quiet small>{t('taskApprovers.numbers.say')}</Words>
-        </Section>
-        <Section id="approvers-when" title={t('taskApprovers.when')}><Words>{t('taskApprovers.when.say')}</Words></Section>
-      </Panel>
-    </Panels>
+    <>
+      <NextBand id="approvers-save" title={t('tasks.next')} say={t('taskApprovers.save.say')}>
+        <Button id="save-approvers" primary starts="taskApprovers.save" onPress={session.saveApprovers}>{t('taskApprovers.save')}</Button>
+      </NextBand>
+      <Panels>
+        <Panel as="main">
+          {chosen.approvers.length === 0 && <Message tone="warning">{meaning({ rows: page.rows, chosen, count: page.otherApprovers }, t)[1]}</Message>}
+          <Section id="approvers-file" title={t(review.creates ? 'taskApprovers.file.new' : 'taskApprovers.file.changes')}>
+            <Code framed>{`${review.folder}/tasks.json`}</Code>
+            <Difference label={t('taskApprovers.file.new')} lines={review.lines} />
+            <Row><Button id="leave-approvers" onPress={session.leaveApprovers}>{t('taskApprovers.back')}</Button></Row>
+          </Section>
+        </Panel>
+        <Panel as="side">
+          <Section id="approvers-numbers" title={t('taskApprovers.numbers')}>
+            <Facts pairs={members.map((row) => [row.id, chosen.approvers.includes(row.id) ? t('taskApprovers.numbers.approves', { name: callOf(t, row) }) : callOf(t, row)])} />
+            <Words quiet small>{t('taskApprovers.numbers.say')}</Words>
+          </Section>
+          <Section id="approvers-when" title={t('taskApprovers.when')}><Words>{t('taskApprovers.when.say')}</Words></Section>
+        </Panel>
+      </Panels>
+    </>
   );
 }
 
@@ -151,37 +159,38 @@ function Stored({ page, chosen, looked }) {
     ? t(here ? 'taskApprovers.says.also' : 'taskApprovers.says.elsewhere', { names: here, count })
     : here ?? t('taskApprovers.says.nobody');
   return (
-    <Panels>
-      <Panel as="main">
-        <Message id="approvers-written" tone="success" role="status">{t('taskApprovers.written', { folder: page.folder })}</Message>
-        <Section id="approvers-look" title={t('taskApprovers.look')} calls>
-          <Row><Button id="look-approvers" primary starts="taskApprovers.look" onPress={session.lookApprovers}>{t('taskApprovers.look')}</Button></Row>
-          <Words quiet small>{t(looked ? `taskApprovers.look.${lookedKey(looked)}` : 'taskApprovers.look.say')}</Words>
-        </Section>
-        <Section id="approvers-left" title={t('taskApprovers.left')}>
-          <List kind="numbers" items={['commit', 'merge'].map((key) => ({ key, content: <Words>{t(`taskApprovers.left.${key}`)}</Words> }))} />
-          <Words>{t('taskApprovers.left.say')}</Words>
-        </Section>
-        <Section id="approvers-after" title={t('taskApprovers.after')}>
-          <Words>{t('taskApprovers.after.say')}</Words>
-          <Row><Button id="approvers-rules" onPress={() => session.show('taskRules')}>{t('taskApprovers.after.go')}</Button></Row>
-        </Section>
-      </Panel>
-      <Panel as="side">
-        <Section id="approvers-says" title={t('taskApprovers.says')}>
-          <Facts pairs={[
-            [t('taskApprovers.says.group'), names(chosen.members)],
-            [t('taskApprovers.says.approvers'), approve],
-            [t('taskApprovers.says.counts'), <Badge key="counts" tone={looked?.same ? 'success' : 'neutral'}>{t(looked?.same ? 'taskApprovers.says.yes' : 'taskApprovers.says.not-yet')}</Badge>],
-          ]} />
-        </Section>
-      </Panel>
-    </Panels>
+    <>
+      <Message id="approvers-written" tone="success" role="status">{t('taskApprovers.written', { folder: page.folder })}</Message>
+      <NextBand id="approvers-look" title={t('tasks.next')} say={t(looked ? `taskApprovers.look.${lookedKey(looked)}` : 'taskApprovers.look.say')}>
+        <Button id="look-approvers" primary starts="taskApprovers.look" onPress={session.lookApprovers}>{t('taskApprovers.look')}</Button>
+      </NextBand>
+      <Panels>
+        <Panel as="main">
+          <Section id="approvers-left" title={t('taskApprovers.left')}>
+            <List kind="numbers" items={['commit', 'merge'].map((key) => ({ key, content: <Words>{t(`taskApprovers.left.${key}`)}</Words> }))} />
+            <Words>{t('taskApprovers.left.say')}</Words>
+          </Section>
+          <Section id="approvers-after" title={t('taskApprovers.after')}>
+            <Words>{t('taskApprovers.after.say')}</Words>
+            <Row><Button id="approvers-rules" onPress={() => session.show('taskRules')}>{t('taskApprovers.after.go')}</Button></Row>
+          </Section>
+        </Panel>
+        <Panel as="side">
+          <Section id="approvers-says" title={t('taskApprovers.says')}>
+            <Facts pairs={[
+              [t('taskApprovers.says.group'), names(chosen.members)],
+              [t('taskApprovers.says.approvers'), approve],
+              [t('taskApprovers.says.counts'), <Badge key="counts" tone={looked?.same ? 'success' : 'neutral'}>{t(looked?.same ? 'taskApprovers.says.yes' : 'taskApprovers.says.not-yet')}</Badge>],
+            ]} />
+          </Section>
+        </Panel>
+      </Panels>
+    </>
   );
 }
 
-function Whole({ id, kind, title, say, children, kept }) {
-  return <PageState id={id} kind={kind} level={2} title={title} kept={kept} actions={children}>{say}</PageState>;
+function Whole({ id, kind, word, title, say, children, kept }) {
+  return <PageState id={id} kind={kind} word={word} level={2} title={title} kept={kept} actions={children}>{say}</PageState>;
 }
 
 function Body({ view }) {
@@ -194,7 +203,7 @@ function Body({ view }) {
   if (page.state === 'unreadable') return <Whole id="approvers-unreadable" kind="error" title={t('taskApprovers.unreadable')} say={t('taskApprovers.unreadable.say', { folder: page.folder })}>{again}</Whole>;
   if (refused) {
     return (
-      <Whole id="approvers-refused" kind="error" title={t('taskApprovers.refused')} say={t('taskApprovers.refused.say', { folder: page.folder })} kept={t('taskApprovers.refused.kept')}>
+      <Whole id="approvers-refused" kind="error" word={t('taskApprovers.refused.word')} title={t('taskApprovers.refused')} say={t('taskApprovers.refused.say', { folder: page.folder })} kept={t('taskApprovers.refused.kept')}>
         <Button id="read-approvers" primary starts="taskApprovers.read" onPress={session.readApproversAgain}>{t('taskApprovers.refused.again')}</Button>
       </Whole>
     );

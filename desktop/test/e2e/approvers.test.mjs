@@ -98,6 +98,8 @@ describe('who approves, and what happens by itself', { skip }, () => {
     await at('person-2-in').click();
     await at('approvers-means').getByText('Only Marta Riva can approve.').waitFor();
     await sound('E-46');
+    const [inGroup, approves] = await Promise.all(['person-1-in', 'person-1-ok'].map((id) => at(id).boundingBox()));
+    assert.equal(inGroup.y, approves.y, 'the two ticks of a person stand on one row');
     await at('see-approvers').click();
     await at('save-approvers').waitFor();
     await sound('E-47');

@@ -1,9 +1,9 @@
 import { canBeByRule, NAMES } from '../../core/tasks/automatic.mjs';
 import { plain } from '../../core/plain.mjs';
 import { when } from '../../core/when.mjs';
-import { Badge, Button, Choice, Difference, ExampleNote, Facts, List, Message, OpenProject, Panel, Panels, Row, Section, Words } from '../../ui/kit.jsx';
+import { Badge, Button, Choice, Code, Difference, ExampleNote, Facts, Fields, List, Message, OpenProject, Panel, Panels, Row, Section, Stack, Words } from '../../ui/kit.jsx';
 import { useInterface } from '../../ui/platform.mjs';
-import { Line, PageState } from '../../ui/task-pieces.jsx';
+import { Line, NextBand, PageState } from '../../ui/task-pieces.jsx';
 import { changedIn } from './part.mjs';
 
 /** The steps that have no choice: no file can let them go by themselves. */
@@ -45,12 +45,13 @@ function Rule({ name, page, choice, known }) {
   const waits = known === 'read' && page.file.state === 'read' && page.file.choice[name] !== page.group[name];
   return (
     <>
-      <Words strong id={`rule-${name}-label`}>{t(`taskRules.when.${name}`)}</Words>
-      <Words quiet>{t(`taskRules.what.${name}`)}</Words>
-      <Row><Words quiet small>{t('taskRules.now')}</Words><Badge tone={now === 'ask' ? 'neutral' : 'info'} data={{ now: name }}>{t(word(now))}</Badge></Row>
+      <Line title={<Words strong id={`rule-${name}-label`}>{t(`taskRules.when.${name}`)}</Words>} under={t(`taskRules.what.${name}`)}
+        end={<><Words quiet small>{t('taskRules.now')}</Words><Badge tone={now === 'ask' ? 'neutral' : 'info'} data={{ now: name }}>{t(word(now))}</Badge></>} />
       {!lets(name) && <Words quiet small>{t('taskRules.not-yet')}</Words>}
-      <TheGroup name={name} page={page} choice={choice} known={known} />
-      <Mine name={name} page={page} known={known} />
+      <Fields>
+        <Stack space="tight"><TheGroup name={name} page={page} choice={choice} known={known} /></Stack>
+        <Stack space="tight"><Mine name={name} page={page} known={known} /></Stack>
+      </Fields>
       {waits && <Words quiet small>{t('taskRules.waits')}</Words>}
     </>
   );
@@ -79,7 +80,7 @@ function Top({ page, known }) {
   const write = <Button id="rules-approvers" primary onPress={() => session.show('taskApprovers')}>{t('taskRules.write-approvers')}</Button>;
   if (known === 'unknown') {
     const why = page.wasRead ? 'taskRules.unread.damaged' : 'taskRules.unread.say';
-    return <PageState id="rules-unread" kind="unknown" title={t('taskRules.unread')} actions={<Button id="read-rules" primary starts="taskRules.read" onPress={session.readRules}>{t('taskRules.again')}</Button>}>{t(why, { branch: page.branch ?? '' })}</PageState>;
+    return <PageState id="rules-unread" kind="unknown" word={t('taskRules.unknown')} title={t('taskRules.unread')} actions={<Button id="read-rules" primary starts="taskRules.read" onPress={session.readRules}>{t('taskRules.again')}</Button>}>{t(why, { branch: page.branch ?? '' })}</PageState>;
   }
   if (known === 'absent') return <PageState id="rules-absent" kind="empty" word={t('taskRules.absent.word')} title={t('taskRules.absent')} actions={write} kept={t('taskRules.file')}>{t('taskRules.absent.say')}</PageState>;
   if (known === 'local') return <Message id="rules-local" tone="info">{t('taskRules.local')}</Message>;
@@ -91,10 +92,9 @@ function Save({ view }) {
   const { t, session } = useInterface();
   const count = Object.keys(changedIn(view)).length;
   return (
-    <Section id="rules-save" title={t('taskRules.save.title')} calls={count > 0}>
-      <Row><Button id="preview-rules" primary disabled={count === 0} meaning={{ describedBy: 'preview-rules-say' }} starts="taskRules.preview" onPress={session.previewRules}>{t('taskRules.see')}</Button></Row>
-      <Words id="preview-rules-say" quiet small>{t(count > 0 ? 'taskRules.see.changed' : 'taskRules.see.same', { count })}</Words>
-    </Section>
+    <NextBand id="rules-save" title={t('tasks.next')} say={t(count > 0 ? 'taskRules.see.changed' : 'taskRules.see.mine', { count })} why={count > 0 ? null : t('taskRules.see.same')}>
+      <Button id="preview-rules" primary disabled={count === 0} meaning={{ describedBy: count > 0 ? undefined : 'rules-save-why' }} starts="taskRules.preview" onPress={session.previewRules}>{t('taskRules.see')}</Button>
+    </NextBand>
   );
 }
 
@@ -122,6 +122,7 @@ function Review({ view }) {
     <Panels>
       <Panel as="main">
         <Section id="rules-review" title={t('taskRules.review')} calls>
+          <Code framed>{`${review.folder}/tasks.json`}</Code>
           <Difference label={t('taskRules.review')} lines={review.lines} />
           <Facts pairs={changes} />
           <Words>{t('taskRules.review.say')}</Words>
@@ -144,25 +145,27 @@ function Body({ view }) {
   const known = groupState(page);
   const rules = (names) => <List kind="lines" items={names.map((name) => ({ key: name, content: <Rule name={name} page={page} choice={choice} known={known} />, data: { rule: name } }))} />;
   return (
-    <Panels>
-      <Panel as="main">
-        <Stopped page={page} />
-        <Top page={page} known={known} />
-        {written && <Message id="rules-written" tone="success" role="status">{t('taskRules.written')}</Message>}
-        {!page.mineRead && <Message tone="unmeasured">{t('taskRules.mine.unread')}</Message>}
-        <Section id="rules-state" title={t('taskRules.state')} lead>
-          <Words quiet small>{t('taskRules.state.say')}</Words>
-          {rules(NAMES.filter((name) => name !== 'done'))}
-        </Section>
-        <Section id="rules-close" title={t('taskRules.close')}>{rules(['done'])}</Section>
-        {(known === 'read' || known === 'local') && <Save view={view} />}
-        <Section id="rules-always" title={t('taskRules.always')}>
-          <Words>{t('taskRules.always.say')}</Words>
-          <List kind="lines" items={ALWAYS.map((step) => ({ key: step, content: <Line title={t(`taskRules.always.${step}`)} under={t(`taskRules.always.${step}.why`)} end={[<Badge key="yes" tone="warning">{t('taskRules.always')}</Badge>]} /> }))} />
-        </Section>
-      </Panel>
-      <Panel as="side"><Side page={page} /></Panel>
-    </Panels>
+    <>
+      <Stopped page={page} />
+      <Top page={page} known={known} />
+      {written && <Message id="rules-written" tone="success" role="status">{t('taskRules.written')}</Message>}
+      {!page.mineRead && <Message tone="unmeasured">{t('taskRules.mine.unread')}</Message>}
+      <Panels>
+        <Panel as="main">
+          <Section id="rules-state" title={t('taskRules.state')}>
+            <Words quiet small>{t('taskRules.state.say')}</Words>
+            {rules(NAMES.filter((name) => name !== 'done'))}
+          </Section>
+          <Section id="rules-close" title={t('taskRules.close')}>{rules(['done'])}</Section>
+          {(known === 'read' || known === 'local') && <Save view={view} />}
+          <Section id="rules-always" title={t('taskRules.always')}>
+            <Words>{t('taskRules.always.say')}</Words>
+            <List kind="lines" items={ALWAYS.map((step) => ({ key: step, content: <Line title={t(`taskRules.always.${step}`)} under={t(`taskRules.always.${step}.why`)} end={[<Badge key="yes" tone="warning">{t('taskRules.always')}</Badge>]} /> }))} />
+          </Section>
+        </Panel>
+        <Panel as="side"><Side page={page} /></Panel>
+      </Panels>
+    </>
   );
 }
 

@@ -166,6 +166,26 @@ describe('the screens drawn', { skip: !ON.tasks && 'the screens are built only w
     assert.ok(tree.includes(said('en', 'taskApprovers.main.unknown')) && tree.includes('id="read-approvers"'));
   });
 
+  test('E-46: beside a button that cannot be pressed stands what to do first', async () => {
+    const chosen = { members: ['1001'], approvers: [] };
+    for (const [more, key] of [
+      [{}, 'first'], [{ chosen, main: { state: 'not-fetched', branch: null } }, 'held'], [{ chosen, behind: true, main: { state: 'read', branch: 'main' } }, 'behind'],
+    ]) {
+      const tree = await people(more);
+      assert.ok(tree.includes('id="approvers-go-why"') && tree.includes(said('en', `taskApprovers.see.${key}`)), key);
+    }
+    assert.ok(!(await people({ chosen })).includes('id="approvers-go-why"'), 'nothing is in the way');
+  });
+
+  test('the words under the title follow what is shown, and end once the file counts', async () => {
+    const lead = (session) => EVERY_PART.find(({ id }) => id === 'taskApprovers').heading(session.getState()).lead?.[0] ?? null;
+    const { session } = await open('taskApprovers', { 'taskApprovers.preview': SHOWN, 'taskApprovers.save': { outcome: 'written' }, 'taskApprovers.look': { state: 'read', branch: 'main', same: true } });
+    const leads = [lead(session)];
+    session.tickApprover('1001', { isIn: true, isOk: true });
+    for (const step of ['previewApprovers', 'saveApprovers', 'lookApprovers']) { await session[step](); leads.push(lead(session)); }
+    assert.deepEqual(leads, ['taskApprovers.lead', 'taskApprovers.file', 'taskApprovers.stored', null]);
+  });
+
   test('E-46: approvers of another platform are not "nobody"', async () => {
     const none = await people({ others: 1, otherApprovers: 1, chosen: { members: ['1001'], approvers: [] } });
     assert.ok(none.includes(filled('en', 'taskApprovers.means.elsewhere', { count: 1 })));

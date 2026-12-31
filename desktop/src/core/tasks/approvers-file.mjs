@@ -12,7 +12,7 @@ const idsOf = (list) => list.filter(isGithub).map(({ accountId }) => accountId);
 
 /** Whether an account of this platform is one of those that the two lists here are made of. */
 export const isListedPlatform = (provider) => provider === 'github';
-const countOf =(accounts) => new Set(accounts.filter((one) => !isGithub(one)).map((one) => `${one?.provider}:${one?.accountId}`)).size;
+const countOf = (accounts) => new Set(accounts.filter((one) => !isGithub(one)).map((one) => `${one?.provider}:${one?.accountId}`)).size;
 
 /**
  * `{ members, approvers, others, otherApprovers }`, the last two being how many accounts are of another platform, in the

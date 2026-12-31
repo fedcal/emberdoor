@@ -57,6 +57,7 @@ async function save(kit) {
 export default definePart({
   id: 'taskRules', place: 'page', from: 'tasks', words, screen: () => import('./screen.jsx'),
   commands: ['taskRules.read', 'taskRules.choose', 'taskRules.preview', 'taskRules.save'],
+  heading: () => ({ title: ['taskRules.title'], lead: ['taskRules.lead'] }),
   perProject: { taskRules: null },
   // A rule may have stopped since, so it is read again, unless a difference is waiting for its yes.
   onShow: (kit) => (kit.get().taskRules?.review ? undefined : load(kit)),

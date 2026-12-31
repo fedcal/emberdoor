@@ -53,6 +53,12 @@ async function look(kit) {
   await kit.act('taskApprovers.look', { project: project.path }, (looked) => merged(kit, { looked }));
 }
 
+/** The words under the title: what the page is for, then what is shown, then what is left. Once the file counts, nothing is. */
+function leadOf(view) {
+  if (view?.stored) return view.looked?.same ? null : ['taskApprovers.stored'];
+  return [view?.review || view?.refused ? 'taskApprovers.file' : 'taskApprovers.lead'];
+}
+
 /**
  * Who approves (screen E-46), and the file before and after it is saved (E-47). The file is written only after it was shown
  * whole and after the question of the system, and it is never sent.
@@ -60,6 +66,7 @@ async function look(kit) {
 export default definePart({
   id: 'taskApprovers', place: 'page', from: 'config', words, screen: () => import('./screen.jsx'),
   commands: ['taskApprovers.read', 'taskApprovers.preview', 'taskApprovers.save', 'taskApprovers.look'],
+  heading: ({ taskApprovers }) => ({ title: ['taskApprovers.title'], lead: leadOf(taskApprovers) }),
   perProject: { taskApprovers: null },
   // What was saved, or could not be read, is read again by who comes back.
   onShow: (kit) => { const view = kit.get().taskApprovers; return view?.page?.state === 'read' && view.page.people.state === 'read' && !view.stored ? undefined : load(kit); },
