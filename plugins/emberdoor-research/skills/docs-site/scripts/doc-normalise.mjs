@@ -254,17 +254,26 @@ export function plan(root, { converters = CONVERTERS } = {}) {
   return { documents, conflicts, changes, lost, left: [...left.values()], scopes: Object.fromEntries(scopes), headings: { style, step: styleStep } };
 }
 
-/** The changed lines, old then new. */
+/**
+ * The changed lines, old then new, and every one of them. The shortest form is worked out when the
+ * changed part is small enough; a longer one is printed as all of the old and then all of the new.
+ */
 function diff(a, b) {
-  const x = a.split('\n');
-  const y = b.split('\n');
-  if (x.length * y.length > 4e6) return [`  (${x.length} lines become ${y.length}; too long to print)`];
-  const t = Array.from({ length: x.length + 1 }, () => new Uint32Array(y.length + 1));
-  for (let i = x.length - 1; i >= 0; i -= 1) for (let j = y.length - 1; j >= 0; j -= 1) t[i][j] = x[i] === y[j] ? t[i + 1][j + 1] + 1 : Math.max(t[i + 1][j], t[i][j + 1]);
-  const out = [];
-  for (let i = 0, j = 0; i < x.length || j < y.length;) {
-    if (i < x.length && j < y.length && x[i] === y[j]) { i += 1; j += 1; } else if (j >= y.length || (i < x.length && t[i + 1][j] >= t[i][j + 1])) out.push(`- ${show(x[i++])}`);
-    else out.push(`+ ${show(y[j++])}`);
+  const x = a.split(/\r?\n/);
+  const y = b.split(/\r?\n/);
+  let head = 0;
+  while (head < x.length && head < y.length && x[head] === y[head]) head += 1;
+  let tail = 0;
+  while (tail < x.length - head && tail < y.length - head && x[x.length - 1 - tail] === y[y.length - 1 - tail]) tail += 1;
+  const [old, now] = [x.slice(head, x.length - tail), y.slice(head, y.length - tail)];
+  const line = (mark) => (text) => `${mark} ${text.split('\t').map(show).join('\t')}`;
+  const out = a.includes('\r\n') ? ['  (CRLF line ends)'] : [];
+  if (old.length * now.length > 4e6) return [...out, ...old.map(line('-')), ...now.map(line('+'))];
+  const t = Array.from({ length: old.length + 1 }, () => new Uint32Array(now.length + 1));
+  for (let i = old.length - 1; i >= 0; i -= 1) for (let j = now.length - 1; j >= 0; j -= 1) t[i][j] = old[i] === now[j] ? t[i + 1][j + 1] + 1 : Math.max(t[i + 1][j], t[i][j + 1]);
+  for (let i = 0, j = 0; i < old.length || j < now.length;) {
+    if (i < old.length && j < now.length && old[i] === now[j]) { i += 1; j += 1; } else if (j >= now.length || (i < old.length && t[i + 1][j] >= t[i][j + 1])) out.push(line('-')(old[i++]));
+    else out.push(line('+')(now[j++]));
   }
   return out;
 }
@@ -292,7 +301,7 @@ const exitOf = (p) => (p.conflicts.length ? 2 : p.lost.length || p.left.some((l)
 function planLines(p) {
   const out = Object.entries(p.scopes).map(([scope, t]) => `scope ${show(scope)}: ${t.format ?? 'no target'} (step: ${t.step}; ${show(t.evidence)})`);
   out.push(`headings: ${p.headings.style} (step: ${p.headings.step})`);
-  for (const c of p.changes) out.push(`convert ${show(c.from)} (${c.format}) -> ${show(c.to)} (markdown)${c.committed ? '' : '  NOT COMMITTED: apply will refuse'}`, `consumed markup: ${c.consumed.join(', ') || 'no word'}`, ...(c.committed ? diff(c.source, c.text) : ['  diff not shown: it is not a committed file that the secret scanner passed']));
+  for (const c of p.changes) out.push(`convert ${show(c.from)} (${c.format}) -> ${show(c.to)} (markdown)${c.committed ? '' : '  NOT COMMITTED: apply will refuse'}`, `consumed markup: ${c.consumed.join(', ') || 'no word'}`, ...(c.source.endsWith('\n') === c.text.endsWith('\n') ? [] : [`  (the end of the file ${c.text.endsWith('\n') ? 'gains' : 'loses'} its line end)`]), ...(c.committed ? diff(c.source, c.text) : ['  diff not shown: it is not a committed file that the secret scanner passed']));
   const listed = new Set([...p.changes.map((c) => c.from), ...p.left.map((l) => l.path)]);
   out.push(...p.documents.filter((d) => !listed.has(d.path)).map((d) => `keep    ${show(d.path)} (${d.format}): already as its scope asks`));
   out.push(...p.left.map((l) => `left    ${show(l.path)} (${l.format}): ${show(l.reason)}`), ...p.lost.map((l) => `LOST    ${show(l)}`));
