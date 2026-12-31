@@ -699,7 +699,7 @@ Compares versions with the dated support table in `data/stack-lifecycle.json`. I
 
 `check` and `query` accept `--on <YYYY-MM-DD>` (the day to judge for), `--soon <days>` and `--snapshot <file>`;
 `check` also accepts `--only <a,b>` and `--exclude <dir,dir>`. All three accept `--json`. Exit codes: `0` supported, `1` a
-version is out of support or below a store minimum, `2` could not measure. `2` wins over `1`.
+version is out of support or below a store minimum, `2` could not measure. `1` wins over `2`.
 
 ## `emberdoor validate <schema-id> <path-to-json>`
 

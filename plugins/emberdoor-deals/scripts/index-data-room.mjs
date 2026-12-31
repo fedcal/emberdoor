@@ -99,7 +99,7 @@ function main() {
   if (added) fs.writeFileSync(file, `${JSON.stringify({ ...got.doc, rows }, null, 2)}\n`);
   const open = rows.filter((r) => r?.state === 'open').length;
   console.log(`${matching} unchanged, ${added} recorded, ${problems} to look at, ${open} of ${rows.length} items still open`);
-  return unread ? 2 : problems ? 1 : 0; // 2 wins over 1: a file nobody could read was not checked
+  return problems > unread ? 1 : unread ? 2 : 0; // a file nobody could read is named above, and was not checked
 }
 
 process.exitCode = main();

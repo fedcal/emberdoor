@@ -610,7 +610,7 @@ then prints a line that reads like the result of the check. Print it only throug
 through its `printJson`. A plugin that lacks the file copies it; `scripts/sync-shared.mjs --check` holds the copies
 equal. The test uses a line break and an escape code.
 
-**Exit codes of a new script.**
+**Exit codes of a check.**
 
 | Code | When |
 |---|---|
@@ -618,7 +618,7 @@ equal. The test uses a line break and an escape code.
 | 1 | at least one finding, also when something else was not measured: the output then says what was not |
 | 2 | nothing was found, and something was not measured |
 
-An older script may give 2 where both hold. Changing a published code is a visible change: it needs a line in the
+A usage error is 2: nothing was measured. Changing a published code is a visible change: it needs a line in the
 changelog.
 
 ---

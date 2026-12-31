@@ -2,7 +2,7 @@
  * What the check scripts of a stack pack share. Node standard library only.
  *
  * A script prints { findings: [{ file, line?, text, severity? }], unknown: [reason], heuristic? } and
- * ends with 0 (nothing found), 1 (a finding) or 2 (something could not be told: 2 wins).
+ * ends with 0 (nothing found), 1 (a finding) or 2 (something could not be told and nothing was found).
  * `heuristic: true` marks a 0 that a person must confirm; the pack runner reports it as review.
  */
 
@@ -25,5 +25,5 @@ export function run(checks) {
   const name = process.argv[2] ?? '';
   const answer = Object.hasOwn(checks, name) ? checks[name](process.cwd()) : unknown(`usage: check.mjs ${Object.keys(checks).join(' | ')}`);
   console.log(JSON.stringify(answer, null, 2));
-  process.exitCode = answer.unknown.length ? 2 : answer.findings.length ? 1 : 0;
+  process.exitCode = answer.findings.length ? 1 : answer.unknown.length ? 2 : 0;
 }

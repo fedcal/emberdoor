@@ -1,6 +1,6 @@
 /**
  * What the ledger scripts share: arguments, the printed answer and the exit code. Node standard library only.
- * EXIT CODES: 0 nothing to correct · 1 findings · 2 could not measure. 2 wins over 1.
+ * EXIT CODES: 0 nothing to correct · 1 findings · 2 could not measure. 1 wins over 2.
  */
 
 import path from 'node:path';
@@ -13,13 +13,13 @@ const EMPTY = { findings: [], unmeasured: [], notes: [], notices: [], boundaries
 const VERDICT = ['nothing to correct in what was compared', 'findings to look at', 'COULD NOT MEASURE, this is not a pass'];
 
 function print(report, json) {
-  const code = report.unmeasured.length ? 2 : report.findings.length ? 1 : 0;
+  const code = report.findings.length ? 1 : report.unmeasured.length ? 2 : 0;
   const line = (s) => (kernel ? kernel.cut(kernel.clean(String(s)), MAX_SHOWN) : String(s));
   if (json) { console.log(kernel ? kernel.printJson({ code, ...report }) : JSON.stringify({ code, ...report }, null, 2)); return code; }
   for (const f of report.findings) console.log(line(`${f.at}  ${f.rule}: ${f.message}${f.why ? `. ${f.why}` : ''}`));
   for (const u of report.unmeasured) console.log(line(`could not measure: ${u}`));
   for (const n of report.notes) console.log(line(n));
-  console.log(VERDICT[code]);
+  console.log(code === 1 && report.unmeasured.length ? `${VERDICT[code]}; something was not measured, see above` : VERDICT[code]);
   for (const b of [...report.boundaries, ...report.notices.map((n) => `Notice: ${n}`)]) console.log(line(b));
   return code;
 }

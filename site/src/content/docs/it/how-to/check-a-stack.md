@@ -77,7 +77,7 @@ Result: at least one finding.
 |---|---|
 | 0 | tutto ciò che si applica è stato guardato e non è stato trovato nulla |
 | 1 | almeno un rilievo |
-| 2 | qualcosa non si è potuto misurare; prevale su 1, e i rilievi sono stampati lo stesso |
+| 2 | nessun rilievo, e qualcosa non si è potuto misurare. Se c'è anche un rilievo è 1, e ciò che non è stato misurato viene comunque nominato |
 
 - `--at web` controlla un progetto in una sottocartella. I nomi dei file nei rilievi partono comunque dalla cima
   del repository.

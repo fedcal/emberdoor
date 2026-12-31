@@ -48,8 +48,7 @@ Rust, PHP, CSS and SCSS. Options: `--shared <folder>` puts shared code first,
 | Exit | Meaning | What to do |
 |---|---|---|
 | 0 | everything was searched | go on, with or without candidates |
-| 1 | the request has no usable words | say what the code does |
-| 2 | some code was not read, or there was no code | open the places it names, and say so |
+| 2 | some code was not read, there was no code, or the request has no usable words | open the places it names and say so, or say what the code does |
 
 Two lines explain an exit 2, and either may stand next to good candidates:
 

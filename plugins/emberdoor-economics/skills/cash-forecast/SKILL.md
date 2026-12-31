@@ -81,7 +81,7 @@ emberdoor.mjs notice stamp .emberdoor/economics/cash-forecast.md --acts insolven
 | Result | Meaning | Do |
 |---|---|---|
 | 0 | it adds up from the bank balance | go on, and read every `signal` line |
-| 1 | the plan or the forecast has mistakes, or an input changed | correct the plan and run both again; never edit the forecast |
+| 1 | the plan or the forecast has mistakes, or an input changed | correct the plan and run both again; never edit the forecast. Pass on what could not be measured too |
 | 2 | could not measure | ask the question it prints; never call the forecast clean |
 
 If `emberdoor.mjs` is not on the PATH, say that the notice was not added and put its meaning in your answer.

@@ -11,8 +11,8 @@
  * "exercises it on a fixture"; it catches a test that was renamed away from its asset.
  *
  * Statuses per plugin: 'measured' (errors[] may be non-empty), 'no-catalogue', 'could-not-measure'.
- * Exit code: 2 when anything named could not be measured (or nothing at all was measured), else 1
- * when any catalogue has an error, else 0. 2 wins over 1, as in every Emberdoor check (§2.3).
+ * Exit code: 1 when any catalogue has an error, else 2 when anything named could not be measured (or
+ * nothing at all was measured), else 0. 1 wins over 2, as in every Emberdoor check (AUTHORING.md 1.9).
  */
 
 import fs from 'node:fs';
@@ -138,7 +138,7 @@ export function taskCoverage({ root, plugins = [] } = {}) {
   const unmeasured = results.some((r) => r.status === 'could-not-measure' || (named && r.status === 'no-catalogue'));
   const nothing = !results.some((r) => r.status === 'measured');
   const broken = results.some((r) => r.errors.length > 0);
-  return { results, exitCode: unmeasured || nothing ? 2 : broken ? 1 : 0 };
+  return { results, exitCode: broken ? 1 : unmeasured || nothing ? 2 : 0 };
 }
 
 export function formatReport(results) {

@@ -12,7 +12,7 @@
  *
  * EXIT CODES: 0 memory is saved before anything erases it, or nothing erases it · 1 a step erases memory before a step
  * saves it, or none saves it · 2 could not measure: a file that cannot be read, no step it knows, or one step that says
- * both. 2 wins over 1, and what was found is still printed. Node standard library only; it runs nothing it reads.
+ * both. 1 wins over 2, and what was found is still printed. Node standard library only; it runs nothing it reads.
  */
 import fs from 'node:fs';
 
@@ -112,7 +112,7 @@ export function run(argv, out = console.log) {
     const got = read(file);
     return { file, ...(got.error ? { findings: [], unmeasured: [got.error], savedOn: null } : judge(got.text)) };
   });
-  const code = runbooks.some((r) => r.unmeasured.length) ? 2 : runbooks.some((r) => r.findings.length) ? 1 : 0;
+  const code = runbooks.some((r) => r.findings.length) ? 1 : runbooks.some((r) => r.unmeasured.length) ? 2 : 0;
   if (json) { out(printJson({ code, runbooks, boundary: BOUNDARY })); return code; }
   for (const r of runbooks) {
     out(visibleLine(r.file));

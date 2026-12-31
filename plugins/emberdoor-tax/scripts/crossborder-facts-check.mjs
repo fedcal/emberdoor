@@ -9,7 +9,7 @@
  * status is then `review`, and the exit code stays 0, because not knowing is no mistake.
  *
  * EXIT CODES: 0 the facts written down are complete, or some are undetermined (status review) · 1 findings,
- * such as an answer with no document · 2 no register, or an empty one. 2 wins over 1. It never says where a
+ * such as an answer with no document · 2 no register, or an empty one. 1 wins over 2. It never says where a
  * tax is due. Node >= 22, standard library and the kernel.
  */
 import path from 'node:path';
@@ -64,7 +64,7 @@ const args = parse(process.argv.slice(2));
 if (args.help) console.log(USAGE);
 else {
   const r = answer(args);
-  const code = r.unmeasured.length ? 2 : r.findings.length ? 1 : 0;
+  const code = r.findings.length ? 1 : r.unmeasured.length ? 2 : 0;
   const status = code === 2 ? 'not-measured' : code === 1 ? 'fail' : r.undetermined.length ? 'review' : 'complete';
   const line = (s) => (kernel ? kernel.cut(kernel.clean(String(s)), 1_000) : String(s));
   if (args.json || process.argv.includes('--json')) console.log(kernel ? kernel.printJson({ code, status, ...r, boundary: BOUNDARY }) : JSON.stringify({ code, status, ...r, boundary: BOUNDARY }, null, 2));

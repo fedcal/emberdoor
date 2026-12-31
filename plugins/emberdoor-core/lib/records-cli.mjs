@@ -3,7 +3,7 @@
  *
  * Exit: 0 every link holds and every sealed record is as it was; 1 something does not hold, and the
  * first place is named; 2 it could not be measured (no chain, unreadable, a sealed file that is not
- * on this computer, a bad argument). As for registers, 2 wins over 1 and the findings are still printed.
+ * on this computer, a bad argument). As for registers, 1 wins over 2 and the findings are still printed.
  * `seal` still adds links when a sealed file is not on this computer, and answers 2.
  */
 import path from 'node:path';
@@ -93,7 +93,7 @@ function check(root, options, out) {
   }
   out(LIMIT);
   if (!outside.length) out('No anchor was given. Keep the line `emberdoor records anchor` prints, or the id of a commit that holds the chain, somewhere else, then pass --anchor or --anchor-commit.');
-  return unmeasured ? 2 : broken ? 1 : 0;
+  return broken ? 1 : unmeasured ? 2 : 0;
 }
 
 /** How many records a seal left out, and why. */
@@ -138,7 +138,7 @@ export function recordsCommand(args, { root, out = console.log, errOut = console
     if (state.breaks.length || unmeasured || !state.links.length) {
       printState(state, out);
       errOut('could not measure: there is no chain that holds to take an anchor from.');
-      return unmeasured || !state.breaks.length ? 2 : 1;
+      return state.breaks.length ? 1 : 2;
     }
     out(anchorOf(state.links));
     return 0;

@@ -7,7 +7,7 @@
  * Reads the register accounting-policies. A choice with no framework, paragraph or dated source is a
  * finding, and so is a quotation of more than 25 words.
  *
- * EXIT CODES: 0 every choice has its pointer · 1 findings · 2 no register, or an empty one. 2 wins over 1.
+ * EXIT CODES: 0 every choice has its pointer · 1 findings · 2 no register, or an empty one. 1 wins over 2.
  * Node >= 22, standard library and the kernel.
  */
 import { run } from '../lib/command.mjs';

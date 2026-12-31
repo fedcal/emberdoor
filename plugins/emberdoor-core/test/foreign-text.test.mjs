@@ -4,54 +4,25 @@
  * A new script fails here until it has a case, or is named among those tried with an argument only.
  */
 import assert from 'node:assert/strict';
-import { execFileSync, spawn } from 'node:child_process';
+import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
-import os from 'node:os';
 import path from 'node:path';
 import { after, test } from 'node:test';
-import { fileURLToPath } from 'node:url';
 
 import { ARGUMENT_ONLY, CASES, EVIL, FORGED, KERNEL_COMMANDS, NOT_STARTED } from './foreign-text-cases.mjs';
+import { REPO, cleanUp, each, folder, start } from './helpers/start-script.mjs';
 
-const REPO = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../..');
-const WORK = fs.mkdtempSync(path.join(os.tmpdir(), 'emberdoor-foreign-'));
 const KERNEL = 'plugins/emberdoor-core/bin/emberdoor.mjs';
-const AT_ONCE = 6;
-const TIME_LIMIT = 60_000;
-after(() => fs.rmSync(WORK, { recursive: true, force: true }));
+after(cleanUp);
 
 const PROGRAM = /^(plugins\/emberdoor-[^/]+\/(bin|scripts|skills\/[^/]+\/scripts)\/(?!lib\/)([^/]+\/)?[^/]+|scripts\/[^/]+)\.mjs$/;
 const scripts = execFileSync('git', ['-C', REPO, 'ls-files', '--cached', '--others', '--exclude-standard', 'plugins', 'scripts'], { encoding: 'utf8' })
   .split('\n').filter((f) => PROGRAM.test(f) && fs.existsSync(path.join(REPO, f)));
 
-function folder(files = {}) {
-  const dir = fs.mkdtempSync(path.join(WORK, 'case-'));
-  for (const [name, value] of Object.entries(files)) {
-    fs.mkdirSync(path.dirname(path.join(dir, name)), { recursive: true });
-    fs.writeFileSync(path.join(dir, name), typeof value === 'string' ? value : JSON.stringify(value));
-  }
-  return dir;
-}
-
-/** Nothing of the machine reaches the script: no plugin data, no project of the session, an empty home. */
-const env = { ...Object.fromEntries(Object.entries(process.env).filter(([k]) => !/^(CLAUDE|EMBERDOOR|FOUNDRY)/i.test(k))), HOME: folder(), USERPROFILE: folder() };
-
-const start = (script, args, cwd) => new Promise((done) => {
-  const child = spawn(process.execPath, [path.join(REPO, script), ...args], { cwd, env, stdio: ['ignore', 'pipe', 'pipe'], timeout: TIME_LIMIT });
-  let text = '';
-  for (const s of [child.stdout, child.stderr]) s.setEncoding('utf8').on('data', (d) => { text += d; });
-  child.on('close', (code, signal) => done({ code, signal, text }));
-});
-
-async function each(items, work) {
-  const queue = [...items];
-  await Promise.all(Array.from({ length: AT_ONCE }, async () => { while (queue.length) await work(queue.shift()); }));
-}
-
 /** What a terminal would show as something else than the text of the script, or null. */
 function flaw(text) {
   if (text.split(/\r\n|[\n\r\u2028\u2029]/).some((l) => l.trimStart().startsWith(FORGED))) return 'a forged line';
-  const raw = text.replace(/\r\n/g, '\n').match(/[^\P{C}\n\t]|[\u2028\u2029]/u);
+  const raw = text.replace(/\r\n/g, '\n').match(/[^\P{C}\n\t]|[\u2028\u2029\u2800\u3164]/u);
   return raw ? `a raw U+${raw[0].codePointAt(0).toString(16).padStart(4, '0')}` : null;
 }
 

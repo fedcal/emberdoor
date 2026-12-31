@@ -12,6 +12,12 @@ test('a line break or a control character is shown, never obeyed', () => {
   assert.equal(visibleLine('\u009b\u0085\u2028\u2029\u202e\u200b\ud800'), '\\u{9b}\\u{85}\\u{2028}\\u{2029}\\u{202e}\\u{200b}\\u{d800}');
 });
 
+test('a letter that shows as an empty space is written out', () => {
+  // Hangul fillers and the empty Braille pattern: no terminal shows them, and they are neither spaces nor controls.
+  assert.equal(visibleLine('a\u3164\u2800\uffa0\u115f\u1160b'), 'a\\u{3164}\\u{2800}\\u{ffa0}\\u{115f}\\u{1160}b');
+  assert.equal(printJson('\u3164\u2800'), '"\\u3164\\u2800"');
+});
+
 test('ordinary text is left as it is', () => {
   for (const s of ['  Città "x" – 12.000 €, 日本語, 👍', 'C:\\new\\table', '']) assert.equal(visibleLine(s), s);
 });

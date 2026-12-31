@@ -117,11 +117,12 @@ describe('exit codes', () => {
     const r = spawnSync('node', [SCRIPT], { encoding: 'utf8', cwd: dir });
     assert.equal(r.status, 2);
   });
-  test('2 wins over 1: violations are printed but an incomplete run is not reported as a complete failure', () => {
+  test('1 wins over 2: violations are printed, and so is what was not measured', () => {
     const bad = fleet({ 'a-one.md': role('wrong-name') });
     const r = lint(bad.agents, path.join(os.tmpdir(), 'emberdoor-business-no-such-dir-9f3a'));
-    assert.equal(r.code, 2);
+    assert.equal(r.code, 1);
     assert.match(r.out, /\[name-frontmatter\]/);
+    assert.match(r.out, /\[could-not-measure\][\s\S]*violations found; something was not measured/);
   });
   test('the default directory is .claude/agents under the cwd', () => {
     const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'emberdoor-business-default-'));

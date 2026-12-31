@@ -75,7 +75,8 @@ function render(r) {
   out.push(...r.unmeasured.map((u) => `could not measure: ${u}`));
   if (r.on && r.on !== today()) out.push(`judged as if it were ${r.on}, not today`);
   if (r.emptyBecause) out.push(`empty because: ${r.emptyBecause}`);
-  const verdict = ['every rule holds', 'there is something to look at', 'COULD NOT MEASURE, this is not a pass'][r.code];
+  const verdict = ['every rule holds', 'there is something to look at', 'COULD NOT MEASURE, this is not a pass'][r.code]
+    + (r.code === 1 && r.unmeasured.length ? '; something was not measured, see above' : '');
   out.push(`${r.id}: ${r.rows} row${r.rows === 1 ? '' : 's'}, ${r.findings.length} finding${r.findings.length === 1 ? '' : 's'} -> ${verdict}`);
   if (r.d) out.push(r.d.boundary, ...noticesFor(r.d.regulated).map((n) => `Notice: ${n}`));
   return out.join('\n');
@@ -117,5 +118,5 @@ export function registerCommand(args, { root, out = console.log, errOut = consol
   ];
   if (o.json) out(printJson(results.map(({ d, ...r }) => ({ ...r, boundary: d?.boundary ?? null, notices: noticesFor(d?.regulated) }))));
   else out(results.map(render).join('\n\n'));
-  return Math.max(...results.map((r) => r.code));
+  return [1, 2].find((c) => results.some((r) => r.code === c)) ?? 0;
 }

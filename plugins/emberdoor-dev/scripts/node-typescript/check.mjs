@@ -6,7 +6,7 @@
  *
  * Prints one JSON object: { findings: [{ file, line?, text }], unknown: [reason], heuristic? }.
  *
- * EXIT CODES  0 nothing found, 1 a finding, 2 something could not be told (2 wins; findings are printed).
+ * EXIT CODES  0 nothing found, 1 a finding, 2 something could not be told and nothing was found (with both, 1, and both are printed).
  * `heuristic: true` marks a 0 that a person should confirm: the files do not say what was asked.
  */
 
@@ -140,4 +140,4 @@ const CHECKS = { lockfile, provenance, strict, module: moduleFormat };
 const name = process.argv[2] ?? '';
 const answer = Object.hasOwn(CHECKS, name) ? CHECKS[name](process.cwd()) : unknown(`usage: check.mjs ${Object.keys(CHECKS).join(' | ')}`);
 console.log(JSON.stringify(answer, null, 2));
-process.exitCode = answer.unknown.length ? 2 : answer.findings.length ? 1 : 0;
+process.exitCode = answer.findings.length ? 1 : answer.unknown.length ? 2 : 0;

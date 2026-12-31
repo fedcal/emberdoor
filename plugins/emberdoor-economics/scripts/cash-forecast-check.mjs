@@ -9,7 +9,7 @@
  * opens at the bank balance, and neither the plan nor the bank export changed since it was made.
  *
  * EXIT CODES: 0 it adds up · 1 it does not, or it is out of date · 2 could not measure (no forecast, no bank
- * export, or a difference from the bank and no limit chosen in finance.tolerances.bankBalance). 2 wins over 1.
+ * export, or a difference from the bank and no limit chosen in finance.tolerances.bankBalance). 1 wins over 2.
  *
  * A week that closes below zero is a fact, not a mistake: exit 0, and a "signal" line that names it,
  * printed last. A clean check does not say the plan is complete, or that anyone is solvent.
@@ -66,7 +66,7 @@ else if (args.error || args.rest.length > 1) { console.error(visibleLine(`could 
 else {
   const root = path.resolve(args.root ?? '.');
   const r = check(root, args.rest[0] ?? forecastFile(root));
-  r.code = r.unmeasured.length ? 2 : r.findings.length ? 1 : 0;
+  r.code = r.findings.length ? 1 : r.unmeasured.length ? 2 : 0;
   if (args.json) console.log(printJson({ ...r, boundary: BOUNDARY }));
   else report(r);
   process.exitCode = r.code;

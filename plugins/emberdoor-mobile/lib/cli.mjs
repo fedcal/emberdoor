@@ -28,7 +28,7 @@ export function parseArgs(argv, flags = []) {
 /** The last row of a dated table that had started on `on`; null before the first. */
 export const inForce = (levels, on) => [...levels].sort((a, b) => a.from.localeCompare(b.from)).filter((l) => l.from <= on).at(-1) ?? null;
 
-/** 2 wins: run `check`, print its report, set the exit code. */
+/** Run `check`, print its report, set the exit code. */
 export function main({ title, notLookedAt, flags, check }) {
   const args = parseArgs(process.argv.slice(2), flags);
   let report = createReport();

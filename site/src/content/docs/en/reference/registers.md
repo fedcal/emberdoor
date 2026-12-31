@@ -73,7 +73,7 @@ A file git already tracks stays tracked until you remove it from the index.
 | `1` | findings, each with file, line, row, field and reason | fix the row, or accept that it is true and act on it |
 | `2` | could not measure: no file, no rows, an unreadable file, a limit nobody chose, another register is missing or empty without a reason, a glob that matches nothing, one id that several plugins describe | supply what is missing; this is not a pass |
 
-`2` wins over `1`, and the findings are still printed. With no id, `check` also answers `2` for every file in
+`1` wins over `2`, and what could not be measured is still printed. With no id, `check` also answers `2` for every file in
 `.emberdoor/registers` it cannot read as a register, such as `Obligations.json`, a workbook or a subfolder, and
 names it. A finding looks like this:
 

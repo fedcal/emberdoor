@@ -6,7 +6,7 @@
 // The folder is the one collect-host.sh makes. This program opens no connection and runs nothing on
 // any host. Run it in the project: a container port is accepted as public only by a whole, unexpired row
 // of the project's register public-ports. Exit 0 every rule is kept, 1 something is missing, 2 something could not be read (the
-// findings are still printed). 2 wins over 1.
+// findings are still printed). 1 wins over 2.
 import fs from 'node:fs';
 import path from 'node:path';
 import { startedDirectly } from '../lib/entry.mjs';
@@ -85,7 +85,7 @@ export async function check(argv, { now = Date.now(), root = process.cwd(), use 
     out.unmeasured.push(e instanceof NotMeasured ? e.message : `the check stopped: ${e.message}`);
   }
   const has = (status) => out.results.some((r) => r.status === status);
-  out.code = out.unmeasured.length || has('not-measured') || !out.results.length ? 2 : has('finding') ? 1 : 0;
+  out.code = has('finding') ? 1 : out.unmeasured.length || has('not-measured') || !out.results.length ? 2 : 0;
   return out;
 }
 

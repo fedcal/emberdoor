@@ -20,7 +20,7 @@
  *   0  everything configured was measured and no error-severity finding exists
  *   1  at least one error-severity finding
  *   2  could not measure: no directory, no Markdown, no entry index, an unusable configuration or
- *      argument, or an id family with no definition. 2 wins over 1; findings are still printed.
+ *      argument, or an id family with no definition. 1 wins over 2; findings are still printed.
  *
  * --json prints { root, config, files, checks, findings[], notChecked, unmeasured[], counts, exit }.
  *
@@ -109,7 +109,7 @@ function report(root, config) {
   const result = measure(root, config);
   const count = (severity) => result.findings.filter((f) => f.severity === severity).length;
   const counts = { error: count('error'), warning: count('warning') };
-  const exit = result.unmeasured.length > 0 ? 2 : Number(counts.error > 0);
+  const exit = counts.error > 0 ? 1 : (result.unmeasured.length ? 2 : 0);
   return { root, config: config.source, ...result, counts, exit };
 }
 

@@ -391,7 +391,7 @@ function connectors([sub, target]) {
 function models([sub, ...args]) {
   if (sub !== 'audit') {
     console.error('usage: emberdoor models audit [--agents <dir>]... [--registry <file>] [--classes <file>] [--scales <file>] [--today YYYY-MM-DD] [--json] | --diff <base> [--evals <file>]');
-    process.exitCode = 1;
+    process.exitCode = 2;
     return;
   }
   const opt = { agents: [], registry: REGISTRY_FILE, classes: CLASSES_FILE, scales: null, today: isoToday(), json: false, diff: null, evals: EVALS_FILE };
@@ -407,9 +407,9 @@ function models([sub, ...args]) {
     else if (a === '--today') opt.today = val();
     else if (a === '--diff') opt.diff = val();
     else if (a === '--evals') opt.evals = path.resolve(val() || '');
-    else { console.error(`unknown option ${visibleLine(a)}`); process.exitCode = 1; return; }
+    else { console.error(`unknown option ${visibleLine(a)}`); process.exitCode = 2; return; }
   }
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(opt.today || '')) { console.error('--today takes YYYY-MM-DD'); process.exitCode = 1; return; }
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(opt.today || '')) { console.error('--today takes YYYY-MM-DD'); process.exitCode = 2; return; }
 
   const argv = ['models', 'audit', ...args];
   const emit = (exitCode, summary, findings, reasonDetail) => {
@@ -422,7 +422,7 @@ function models([sub, ...args]) {
     console.log(`could-not-measure: ${visibleLine(reason)}`);
     process.exitCode = 2;
   };
-  if (opt.diff !== null && !opt.diff) { console.error('--diff takes a base ref'); process.exitCode = 1; return; }
+  if (opt.diff !== null && !opt.diff) { console.error('--diff takes a base ref'); process.exitCode = 2; return; }
   if (opt.diff) return modelsDiff(opt, emit, cnm);
   const reg = loadRegistry(opt.registry, opt.today);
   if (reg.error) return cnm(reg.error);
@@ -673,13 +673,13 @@ function runbooks() {
 function validateCmd([schemaId, target]) {
   if (!schemaId || !target) {
     console.error('Usage: emberdoor validate <schema-id> <path-to-json>');
-    process.exitCode = 1;
+    process.exitCode = 2;
     return;
   }
   const loaded = loadSchema(schemaId, SCHEMA_DIR);
   if (!loaded) {
-    console.error(`Unknown contract "${schemaId}". Available: ${availableSchemas().join(', ')}`);
-    process.exitCode = 1;
+    console.error(`Unknown contract "${visibleLine(schemaId)}". Available: ${availableSchemas().join(', ')}`);
+    process.exitCode = 2;
     return;
   }
   // Two different failures (issue #157). A file that could not be read was not measured: exit 2,

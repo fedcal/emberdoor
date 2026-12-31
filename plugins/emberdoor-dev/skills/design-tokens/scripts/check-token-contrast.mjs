@@ -464,7 +464,7 @@ function load(opts) {
  * A name from a stylesheet or a manifest cannot start a line of its own, nor hide text. This file is copied alone
  * into projects (references/contrast-validation.md), so it does not import the `visibleLine` of lib/printable.mjs.
  */
-const visible = (line) => String(line).replace(/[\p{Cc}\p{Cf}\p{Cs}\u2028\u2029]/gu, (c) => `\\u{${c.codePointAt(0).toString(16)}}`);
+const visible = (line) => String(line).replace(/[\p{Cc}\p{Cf}\p{Cs}\u2028\u2029\u115f\u1160\u2800\u3164\uffa0]/gu, (c) => `\\u{${c.codePointAt(0).toString(16)}}`);
 
 function main(argv) {
   const [say, complain] = ['log', 'error'].map((to) => (line) => console[to](visible(line)));

@@ -52,3 +52,11 @@ test('experience-metrics: a question name in a figure, a finding and what was no
   honest(run('experience-metrics.mjs', {}, EVIL), 2);
   assert.equal(JSON.parse(metrics(study(), '--json').stdout).figures[0].question, EVIL);
 });
+
+test('with a finding and something not measured the code is 1, and the report says what was not measured', () => {
+  const article = { file: 'a.md', owner: 'Ada', reviewBy: '2027-01-31', categories: ['login'] };
+  const r = run('check-knowledge-base.mjs', { ...base, 'knowledge-base.json': { articles: [article, { ...article, file: 'gone.md' }] } }, '--export', 'none.csv', '--on', '2026-12-31');
+  assert.equal(r.status, 1, r.stdout);
+  assert.match(r.stdout, /^finding: /m);
+  assert.match(r.stdout, /^could not measure: .*none\.csv does not exist/m);
+});

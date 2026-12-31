@@ -34,7 +34,7 @@ name it with `--include <file>`; once in the chain it stays covered.
 |---|---|
 | 0 | every link holds and every sealed record is as it was, line ends apart (see the last section) |
 | 1 | something does not hold; the line `BREAKS` names the first link, the file and the line |
-| 2 | it could not be measured: no chain, something that could not be read, a sealed file not on this computer, for `seal` no answer from git, a chain in a second state folder, a bad argument. `BREAKS` lines can be printed too |
+| 2 | it could not be measured: no chain, something that could not be read, a sealed file not on this computer, for `seal` no answer from git, a chain in a second state folder, a bad argument. With a `BREAKS` line too it is 1 |
 
 A link or a folder where a record should be is never passed over: it is `BREAKS` if the path was sealed and
 `UNREAD` if it was not. A record that may not be read is `UNREAD`. A project has one chain. If another state folder holds a

@@ -468,7 +468,7 @@ test('the program answers with its exit code, says what it does not say, and has
   const [startsAt, endsAt] = [1, 2].map((h) => new Date(Date.now() + h * 3_600_000).toISOString());
   const yes = spawn(['--root', project({ auths: [wide], tests: [planned({ startsAt, endsAt })] })]);
   assert.equal(yes.status, 0, yes.stdout + yes.stderr);
-  assert.match(yes.stdout, /if something breaks call Grace Example, one line/);
+  assert.match(yes.stdout, /if something breaks call Grace Example, one\\nline/);
 });
 
 test('the kernel is found on PATH when the plugins are installed apart, and its absence is an error', async () => {

@@ -10,7 +10,7 @@
  *
  * EXIT CODES: 0 nothing to look at · 1 findings: a gap in the timeline, evidence with no fingerprint or a changed file, a
  * broken chain of hands, something erased before it was saved, a deadline missed or judged by nobody · 2 could not
- * measure: a register, a limit or a holiday file is absent. 2 wins over 1, and what was found is still printed, because
+ * measure: a register, a limit or a holiday file is absent. 1 wins over 2, and what was found is still printed, because
  * in an incident a deadline matters more than a complete answer.
  *
  * It is a calculator, never a ruling. The time is that of this computer. Node standard library only.
@@ -118,7 +118,7 @@ function render({ incidents, rowFindings, unmeasured, sources, notes, notices, c
   }
   out.push(...rowFindings.map((f) => `${f.register} ${f.id ?? '(whole register)'}  ${f.rule}: ${f.field ? `${f.field} ` : ''}${f.message}${f.why ? `. ${f.why}` : ''}`));
   out.push(...unmeasured.map((u) => `could not measure: ${u}`), ...notes);
-  out.push(['Nothing to look at in what was recorded.', 'There is something to look at.', 'COULD NOT MEASURE everything: this is not a clean record. What was found is above.'][code]);
+  out.push(['Nothing to look at in what was recorded.', `There is something to look at${unmeasured.length ? ', and not everything could be measured: this record is not complete' : ''}.`, 'COULD NOT MEASURE everything: this is not a clean record.'][code]);
   out.push(...sources, BOUNDARY, ...notices.map((n) => `Notice: ${n}`));
   return out.map((l) => visibleLine(l)).join('\n');
 }
@@ -149,7 +149,7 @@ export async function run(argv, { now = new Date(), out = console.log, env = pro
   unmeasured.push(...new Set(incidents.flatMap((i) => i.unmeasured)));
   // The findings of the registers themselves are always shown whole: a row that cannot be read may belong to any incident.
   const rowFindings = Object.entries(REGISTERS).flatMap(([key, id]) => reg[key].findings.map((f) => ({ register: id, ...f })));
-  const code = unmeasured.length ? 2 : rowFindings.length || incidents.some((i) => i.findings.length) ? 1 : 0;
+  const code = rowFindings.length || incidents.some((i) => i.findings.length) ? 1 : unmeasured.length ? 2 : 0;
   const asked = data.regimes.filter((r) => chosen.regimes.includes(r.id));
   const report = {
     code, incidents, rowFindings, unmeasured,

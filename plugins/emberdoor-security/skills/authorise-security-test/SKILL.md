@@ -61,7 +61,7 @@ permission readable by a program, so that "I thought it was included" is found b
 | Exit | Meaning | What to do |
 |---|---|---|
 | 0 | the permission covers this test, from the time printed until the time printed | show the person the stop rule, the emergency contact and the prohibitions it prints |
-| 1 | not covered, with every reason | tell the user which reason, and who can change it: the person who signed. Never change a target, a date, an activity or a fingerprint to make it pass |
+| 1 | not covered, with every reason | tell the user which reason, and who can change it: the person who signed. Never change a target, a date, an activity or a fingerprint to make it pass. Pass on what could not be measured too |
 | 2 | could not tell: no permission, no planned test, an unreadable file, or something that can be read in two ways or that only the owner knows | say what is missing or ask the owner. It is not a permission |
 
 A changed document (`evidence-changed`) means a new reading by a person, not a new fingerprint.

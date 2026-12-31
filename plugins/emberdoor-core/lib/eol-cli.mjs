@@ -19,7 +19,7 @@
  *      the last line. What the check saw and does not judge is listed as NOT JUDGED and changes no code.
  *   1  at least one version is out of support, or below a minimum a store enforces.
  *   2  something could not be measured: no declaration, one that cannot be read or resolved, a version the
- *      table does not cover, a table that is missing, invalid or past its expiry. 2 wins over 1, as in the
+ *      table does not cover, a table that is missing, invalid or past its expiry. 1 wins over 2, as in the
  *      other Emberdoor checks: an incomplete answer is not reported as a complete one. Findings are printed
  *      either way; --only narrows the question.
  *
@@ -141,8 +141,8 @@ function checkQuery(product, text, data, opts) {
 }
 
 function exitCodeOf({ results, problems }) {
-  if (problems.length || results.some((r) => r.status === UNKNOWN)) return 2;
-  return results.some((r) => FINDING.has(r.status)) ? 1 : 0;
+  if (results.some((r) => FINDING.has(r.status))) return 1;
+  return problems.length || results.some((r) => r.status === UNKNOWN) ? 2 : 0;
 }
 
 /* --------------------------------------------------------------- output */
@@ -151,10 +151,11 @@ const ORDER = ['ended', 'below-minimum', UNKNOWN, 'ends-soon', 'supported'];
 
 const inFiles = (files) => `${files.slice(0, 5).join(', ')}${files.length > 5 ? ` and ${files.length - 5} more` : ''}`;
 
-function lastLine({ results, exitCode, heuristic, soonDays }) {
+function lastLine({ results, problems, exitCode, heuristic, soonDays }) {
+  const partial = problems.length || results.some((r) => r.status === UNKNOWN);
   const verdict = {
     0: heuristic ? 'nothing this check read is out of support, but a value was found by pattern in a script: have a person confirm it' : 'every version this check read is supported',
-    1: 'at least one version is out of support', 2: 'could not measure everything; see UNKNOWN above',
+    1: `at least one version is out of support${partial ? ', and not everything could be measured' : ''}`, 2: 'could not measure everything; see UNKNOWN above',
   }[exitCode];
   const soon = results.filter((r) => r.status === 'ends-soon');
   if (!soon.length) return `Result: ${verdict}.`;

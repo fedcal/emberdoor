@@ -77,7 +77,7 @@ Then `emberdoor.mjs register check tax-positions`.
 | Result | Do |
 |---|---|
 | 0 | say how many positions and questions there are, with the boundary sentence and the notices it prints |
-| 1 | complete the rows with the user; never invent a fact, a text or a name to silence a finding |
+| 1 | complete the rows with the user; never invent a fact, a text or a name to silence a finding. Pass on what could not be measured too |
 | 2 | say what could not be measured and ask |
 
 ## 4. The page for the adviser

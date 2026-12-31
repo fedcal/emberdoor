@@ -10,8 +10,8 @@
  * printed, and it is not a finding.
  *
  * EXIT CODES: 0 they agree · 1 findings · 2 could not measure (a register is missing, the ledger has no
- * total for a line, or there is a difference and nobody chose finance.tolerances.ledgerBudget). 2 wins over
- * 1. Writes nothing. Node >= 22, standard library and the kernel.
+ * total for a line, or there is a difference and nobody chose finance.tolerances.ledgerBudget). 1 wins over
+ * 2. Writes nothing. Node >= 22, standard library and the kernel.
  */
 import { financeConfig } from '../lib/cash-files.mjs';
 import { compare, run } from '../lib/ledger-command.mjs';

@@ -58,8 +58,8 @@
  *   2  could not measure: a directory is missing or unreadable, a file cannot be read, a
  *      directory holds zero agents, the roster cannot be read, or the arguments are unusable
  *   A check must never go green because its input moved. A typo in a path, a renamed folder or
- *   an empty glob produces 2, never 0. When both happen in one run, 2 wins: an incomplete
- *   verdict is not reported as a complete one. Findings are still printed.
+ *   an empty glob produces 2, never 0. When both happen in one run it is 1, and the
+ *   lines "could-not-measure" say what the run did not see.
  *
  * --json prints one object: { dirs, agents[], violations[], unmeasured[], dormancy, counts, exit }.
  * Each violation has a `severity` of "error" or "warning". `dormancy` is
@@ -457,7 +457,7 @@ function main() {
   const result = lintFleet(dirs, opts.roster, rules);
   const errors = result.violations.filter((v) => v.severity === 'error').length;
   const warnings = result.violations.length - errors;
-  const exit = result.unmeasured.length ? 2 : (errors ? 1 : 0);
+  const exit = errors ? 1 : (result.unmeasured.length ? 2 : 0);
   const counts = { agents: result.agents.length, dormant: result.dormancy.detected, violations: result.violations.length, errors, warnings, unmeasured: result.unmeasured.length };
 
   if (opts.json) {
@@ -468,7 +468,7 @@ function main() {
   for (const u of result.unmeasured) process.stdout.write(`${visibleLine(`${u.path}: [could-not-measure] ${u.reason}`)}\n`);
   const note = dormancyNote(result.dormancy);
   if (note) process.stdout.write(`${visibleLine(note)}\n`);
-  const verdict = exit === 0 ? (warnings ? 'clean (warnings only)' : 'clean') : exit === 1 ? 'violations found' : 'COULD NOT MEASURE - this is not a pass';
+  const verdict = exit === 0 ? (warnings ? 'clean (warnings only)' : 'clean') : exit === 1 ? `violations found${counts.unmeasured ? '; something was not measured, see above' : ''}` : 'COULD NOT MEASURE - this is not a pass';
   process.stdout.write(`fleet-lint: ${counts.agents} agents (${counts.dormant} dormant detected), ${errors} errors, ${warnings} warnings, ${counts.unmeasured} unmeasured -> ${verdict}\n`);
   return exit;
 }

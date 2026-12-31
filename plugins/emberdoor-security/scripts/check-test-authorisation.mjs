@@ -9,7 +9,7 @@
  *
  * EXIT CODES: 0 every test asked about is covered · 1 at least one is not, with every reason · 2 could not
  * tell: no permission recorded, no planned test, an unreadable file, or something that can be read in two ways or
- * that only the owner can answer. 2 wins over 1. Only 0 lets anybody prepare a test.
+ * that only the owner can answer. 1 wins over 2. Only 0 lets anybody prepare a test.
  * The day and the hour are those of this computer: there is no option to judge at another time, because that would
  * bring an expired permission back to life.
  *
@@ -102,7 +102,9 @@ export async function run(argv, { now = new Date(), out = console.log, env = pro
   if (pick.error && !tests.unmeasured.length) unmeasured.push(pick.error);
   const results = (pick.rows ?? []).map((t) => judgeOne(t, { tests, authorisations, now, kernel }));
   const unsure = results.some((r) => r.reasons.some((x) => UNCLEAR.has(x.rule)));
-  const code = unmeasured.length || unsure ? 2 : results.some((r) => r.reasons.length) ? 1 : 0;
+  // A permission is not "missing" when the register that would hold it could not be read.
+  const certain = (x) => !UNCLEAR.has(x.rule) && !(x.rule === 'no-authorisation' && authorisations.unmeasured.length);
+  const code = results.some((r) => r.reasons.some(certain)) ? 1 : unmeasured.length || unsure ? 2 : 0;
   const report = { code, results, unmeasured, notices: authorisations.notices };
   out(args.json ? printJson({ ...report, results: results.map((r) => ({ ...r, covered: !r.reasons.length && !unmeasured.length })), boundary: BOUNDARY }) : render(report));
   return code;

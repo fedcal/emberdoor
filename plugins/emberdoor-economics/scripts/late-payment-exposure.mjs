@@ -9,7 +9,7 @@
  * that applies are questions for a professional.
  *
  * EXIT CODES: 0 the list was made, also when a debt is late (that is a fact, not a mistake) · 1 the register
- * has findings · 2 could not measure (no register, or the pointer must be read again). 2 wins over 1.
+ * has findings · 2 could not measure (no register, or the pointer must be read again). 1 wins over 2.
  * Node >= 22, standard library and the kernel.
  */
 import path from 'node:path';

@@ -6,7 +6,7 @@
  *     `need` registers must be there; `may` registers are read when the project keeps them. `whole` is
  *     false when one is over a limit (bounds.mjs): then none was read.
  *
- * A report collects findings (exit 1), what could not be measured (exit 2) and notes. 2 wins over 1.
+ * A report collects findings (exit 1), what could not be measured (exit 2) and notes. 1 wins over 2.
  * `says` is what a clean answer means, and is printed with exit 0 alone; `boundaries` are printed always.
  */
 
@@ -18,7 +18,7 @@ import { fileOverLimit } from './bounds.mjs';
 import { kernel } from './kernel.mjs';
 
 export const newReport = () => ({ findings: [], unmeasured: [], notes: [], says: [], boundaries: [], notices: [] });
-export const codeOf = (r) => (r.unmeasured.length ? 2 : r.findings.length ? 1 : 0);
+export const codeOf = (r) => (r.findings.length ? 1 : r.unmeasured.length ? 2 : 0);
 /** The settings of this project, under the name its state folder has. */
 export const configName = (root) => `${kernel.stateName(root)}/config.json`;
 

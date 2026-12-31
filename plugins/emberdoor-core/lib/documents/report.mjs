@@ -4,6 +4,7 @@
  * No wording here may say that a file is safe, clean to send or compliant.
  */
 import { CLASSES, CLASSES_OF, NOT_LOOKED_AT } from './inspect.mjs';
+import { flat } from '../printable.mjs';
 
 const PER_CLASS = 20;
 
@@ -12,7 +13,7 @@ const namesOf = (list) => [...list.slice(0, PER_CLASS).map(printable), ...(list.
 const KIND = { word: 'Word document', excel: 'Excel workbook', powerpoint: 'PowerPoint presentation' };
 
 /** Text from a file may hold terminal control sequences or direction overrides. */
-export const printable = (s) => String(s).replace(/[\p{Cc}\p{Cf}\u2028\u2029]+/gu, ' ');
+export const printable = flat;
 
 const value = (v, show) => {
   if (v === undefined || v === '') return '';

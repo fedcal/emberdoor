@@ -11,7 +11,7 @@
 // It is no parser. Where the words stand in code whose form it does not recognise, it says NOT READ
 // with the place: that is not "nothing found".
 //
-// Exit codes: 0 everything was searched, 1 the request is unusable, 2 some code was not read.
+// Exit codes: 0 everything was searched, 2 some code was not read or the request is unusable. It judges nothing, so never 1.
 import process from 'node:process';
 import { startedDirectly } from '../../../lib/entry.mjs';
 import { printJson, visibleLine } from '../../../lib/printable.mjs';
@@ -184,10 +184,10 @@ function describe(r, sources, blind) {
 
 export function main(argv, out = console.log, err = console.error) {
   let o;
-  try { o = parseOptions(argv, { values: { root: '.', top: 10 }, lists: ['shared', 'exclude'], flags: ['json'] }); } catch (e) { err(visibleLine(e.message)); return 1; }
+  try { o = parseOptions(argv, { values: { root: '.', top: 10 }, lists: ['shared', 'exclude'], flags: ['json'] }); } catch (e) { err(visibleLine(e.message)); return 2; }
   const text = o.rest.join(' ');
-  if (!queryWords(text).length) { err('Say what the code should do, or give its signature: node find-existing.mjs "format a date"'); return 1; }
-  if (!Number.isInteger(o.top) || o.top < 1) { err('--top must be a whole number of 1 or more'); return 1; }
+  if (!queryWords(text).length) { err('Say what the code should do, or give its signature: node find-existing.mjs "format a date"'); return 2; }
+  if (!Number.isInteger(o.top) || o.top < 1) { err('--top must be a whole number of 1 or more'); return 2; }
   const problem = rootProblem(o.root);
   if (problem) { err(visibleLine(problem)); return 2; }
   const sources = readSources(o.root, { exclude: o.exclude });

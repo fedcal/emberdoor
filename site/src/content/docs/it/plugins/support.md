@@ -46,9 +46,9 @@ predefinito.
 |---|---|
 | 0 | tutti gli indicatori stampati |
 | 1 | un difetto: un valore scritto a mano, un voto fuori scala, più risposte che persone interpellate, o una colonna che potrebbe contenere dati personali. Non viene stampato nulla |
-| 2 | un indicatore è stato trattenuto o non è calcolabile. Non è un esito positivo. Prevale su 1, e i difetti vengono comunque stampati |
+| 2 | un indicatore è stato trattenuto o non è calcolabile. Non è un esito positivo |
 
-Quando una esecuzione ha sia segnalazioni sia qualcosa che non ha potuto misurare, esce con 2 e le segnalazioni vengono comunque stampate.
+Quando una esecuzione ha sia segnalazioni sia qualcosa che non ha potuto misurare, esce con 1 e dice che cosa non ha misurato.
 
 ## Agenti
 

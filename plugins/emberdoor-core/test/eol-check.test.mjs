@@ -156,11 +156,12 @@ describe('declarations that cannot be judged exit 2', () => {
     assert.equal(check(nvmrc('lts/krypton')).code, 0);
     assert.equal(check(nvmrc('lts/iron')).code, 1);
   });
-  test('2 wins over 1, and the finding is still printed', () => {
+  test('1 wins over 2, and what was not measured is still there', () => {
     const files = { ...nvmrc('20'), 'pyproject.toml': '[project]\ndynamic = ["requires-python"]\n' };
     const r = check(files);
-    assert.equal(r.code, 2);
+    assert.equal(r.code, 1);
     assert.equal(r.of('node')[0].status, 'ended');
+    assert.equal(r.of('python')[0].status, 'could-not-measure');
     assert.equal(check(files, '--only', 'node').code, 1);
   });
   test('--only a product nothing declares, or one the table does not know', () => {

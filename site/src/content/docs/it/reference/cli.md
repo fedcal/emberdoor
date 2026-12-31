@@ -703,7 +703,7 @@ Confronta le versioni con la tabella datata del supporto in `data/stack-lifecycl
 
 `check` e `query` accettano `--on <AAAA-MM-GG>` (il giorno per cui giudicare), `--soon <giorni>` e `--snapshot <file>`;
 `check` accetta anche `--only <a,b>` e `--exclude <dir,dir>`. Tutti e tre accettano `--json`. Codici di uscita: `0` supportata,
-`1` una versione è fuori supporto o sotto un minimo di uno store, `2` impossibile misurare. `2` prevale su `1`.
+`1` una versione è fuori supporto o sotto un minimo di uno store, `2` impossibile misurare. `1` prevale su `2`.
 
 ## `emberdoor validate <schema-id> <percorso-json>`
 

@@ -18,7 +18,7 @@
  *   0  everything was looked at and nothing was found. An item marked REVIEW needs a person to confirm it.
  *   1  at least one finding.
  *   2  something could not be measured: no pack chosen, a tool that is not installed or stopped, a file that
- *      cannot be read. 2 wins over 1; the findings are printed either way.
+ *      cannot be read. 1 wins over 2; the findings are printed either way.
  */
 
 import fs from 'node:fs';
@@ -149,7 +149,7 @@ function asText(o, pack, r) {
     ...r.items.map((i) => `  ${LABEL[i.status].padEnd(9)} ${i.id}: ${i.title}${i.findings ? ` (${i.findings})` : ''}${i.why ? `\n            ${i.why}` : ''}`),
     ...(r.findings.length ? ['', 'Findings:', ...findingLines(r.findings)] : []),
     '', `Not looked at by any tool, ${r.reading.length} to read (${COMMAND} stacks show ${pack.id}): ${r.reading.map((x) => x.id).join(', ')}`,
-    '', `Result: ${VERDICT[r.exitCode]}${r.exitCode === 0 && r.items.some((i) => i.status === 'review') ? '; confirm what is marked REVIEW' : ''}.`,
+    '', `Result: ${VERDICT[r.exitCode]}${r.exitCode === 0 && r.items.some((i) => i.status === 'review') ? '; confirm what is marked REVIEW' : ''}${r.exitCode === 1 && r.items.some((i) => i.status === 'could-not-measure') ? '; something else could not be measured, see UNKNOWN above' : ''}.`,
   ].join('\n');
 }
 
@@ -182,7 +182,7 @@ async function check(o, found) {
     if (gap) throw new Error(gap);
     reports.push({ pack, ...await runPack(pack, { at: o.at, top: o.top, timeoutMs: o.timeoutMs }) });
   }
-  const exitCode = [2, 1].find((c) => reports.some((r) => r.exitCode === c)) ?? 0;
+  const exitCode = [1, 2].find((c) => reports.some((r) => r.exitCode === c)) ?? 0;
   if (!o.json) return { exitCode, text: reports.map((r) => asText(o, r.pack, r)).join('\n\n') };
   const packs = reports.map(({ pack, ...r }) => ({ pack: pack.id, plugin: pack.plugin, ...r }));
   return { exitCode, text: JSON.stringify({ tool: `${COMMAND} stacks`, at: o.rel, exitCode, packs }, null, 2) };

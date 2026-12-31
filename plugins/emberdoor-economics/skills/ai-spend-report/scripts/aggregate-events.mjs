@@ -12,7 +12,7 @@
  *   node aggregate-events.mjs [--root <dir>] [--since YYYY-MM-DD] [--until YYYY-MM-DD]
  *                             [--pricing <path>] [--model <id>] [--format md|json]
  *
- * Exit codes: 0 ok · 2 no metrics file · 3 bad arguments
+ * Exit codes: 0 ok · 2 nothing was measured: no metrics file, or bad arguments
  */
 
 import fs from 'node:fs';
@@ -36,7 +36,7 @@ const since = args.since ? Date.parse(`${args.since}T00:00:00Z`) : -Infinity;
 const until = args.until ? Date.parse(`${args.until}T23:59:59Z`) : Infinity;
 if (Number.isNaN(since) || Number.isNaN(until)) {
   process.stderr.write('--since/--until must be YYYY-MM-DD\n');
-  process.exit(3);
+  process.exit(2);
 }
 
 /* ------------------------------------------------------------------ parse */

@@ -1,29 +1,24 @@
 // Shared by the checks of this plugin. Node standard library only.
-// Exit 0: every check that ran passed. 1: defects. 2: something could not be measured.
-// With both, both lists are printed. In the checks of posts, images and videos 1 wins (ROADMAP 5.26);
-// in the data checks (lib/inputs.mjs) 2 wins, as in the kernel's register engine.
+// Exit 0: every check that ran passed. 1: defects, also when something else was not measured. 2: no defect,
+// and something could not be measured. With both, both lists are printed.
 import fs from 'node:fs';
 import path from 'node:path';
 
 import { visibleLine, printJson } from './printable.mjs';
 import { stateBase, stateName } from './state-folders.mjs';
 
-export const createReport = ({ unmeasuredWins = false } = {}) => ({ findings: [], unmeasured: [], notes: [], unmeasuredWins });
+export const createReport = () => ({ findings: [], unmeasured: [], notes: [] });
 
 export const defect = (report, where, message) => report.findings.push({ where, message });
 export const unmeasured = (report, where, message) => report.unmeasured.push({ where, message });
 export const note = (report, message) => report.notes.push(message);
 
-export const exitCode = (report) => {
-  if (report.unmeasuredWins && report.unmeasured.length) return 2;
-  return report.findings.length ? 1 : report.unmeasured.length ? 2 : 0;
-};
+export const exitCode = (report) => (report.findings.length ? 1 : report.unmeasured.length ? 2 : 0);
 
 export function print(report, { title, notCovered, json = false }) {
   const code = exitCode(report);
   if (json) {
-    const { unmeasuredWins, ...found } = report;
-    process.stdout.write(`${printJson({ code, ...found, notCovered })}\n`);
+    process.stdout.write(`${printJson({ code, ...report, notCovered })}\n`);
     return code;
   }
   const lines = [visibleLine(title)];

@@ -9,7 +9,7 @@
  * generated invoice is not an issued one, and a rejected one never was.
  *
  * EXIT CODES: 0 no status is early · 1 findings · 2 could not measure (no register, or a jurisdiction whose
- * pack does not say when an invoice is issued). 2 wins over 1. Writes nothing and opens no program.
+ * pack does not say when an invoice is issued). 1 wins over 2. Writes nothing and opens no program.
  * Node >= 22, standard library and the kernel.
  */
 import { run } from '../lib/command.mjs';

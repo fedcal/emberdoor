@@ -3,12 +3,12 @@
 // The collector returns facts. Every threshold and every excuse is here, so that they are tested on
 // every platform, with or without a browser.
 
+import { flat } from '../../../lib/printable.mjs';
+
 /** Text from a page is data. It is cut short, stripped of control and direction characters, and quoted. */
 export function clean(value, max = 60) {
-  const flat = String(value ?? '')
-    .replace(/[\u0000-\u001f\u007f-\u009f\u200b-\u200f\u2028-\u202e\u2066-\u2069\ufeff]+/g, ' ')
-    .replace(/\s+/g, ' ').trim();
-  return flat.length > max ? `${flat.slice(0, max - 3)}...` : flat;
+  const text = flat(value ?? '').replace(/\s+/g, ' ').trim();
+  return text.length > max ? `${text.slice(0, max - 3)}...` : text;
 }
 
 const quoted = (value, max) => JSON.stringify(clean(value, max));

@@ -10,7 +10,7 @@
  * Without --jurisdiction the setting accounting.jurisdiction is used.
  *
  * EXIT CODES: 0 every rule holds · 1 findings · 2 could not measure (no register, no rate, a jurisdiction
- * with no pack, a pack that must be read again). 2 wins over 1. Writes nothing, issues nothing and says of
+ * with no pack, a pack that must be read again). 1 wins over 2. Writes nothing, issues nothing and says of
  * no invoice that it is valid. Node >= 22, standard library and the kernel.
  */
 import { run } from '../lib/command.mjs';

@@ -10,7 +10,7 @@
  *   checkExample(d)                                   the example rows, with no file system question
  *   checkRegister(id, opts)                           load, read and check one register of a project
  *
- * CODES: 0 the rows keep every rule · 1 findings · 2 could not measure. 2 wins over 1, and the
+ * CODES: 0 the rows keep every rule · 1 findings · 2 could not measure. 1 wins over 2, and the
  * findings are still returned: an incomplete answer is never reported as a complete one.
  */
 
@@ -238,7 +238,7 @@ export function checkRows(d, rows, opts = {}) {
     for (const f of RULES[rule.kind](rule, ctx)) if (f.unmeasured) unmeasured.push(f.unmeasured); else add(f.r, f.field, rule.id, f.message, rule.why);
   }
   findings.sort((a, b) => (a.row ?? Infinity) - (b.row ?? Infinity) || 0);
-  return { code: unmeasured.length ? 2 : findings.length ? 1 : 0, on, rows: rows.length, findings, unmeasured };
+  return { code: findings.length ? 1 : unmeasured.length ? 2 : 0, on, rows: rows.length, findings, unmeasured };
 }
 
 /** The example keeps its rules. Files, other registers and unset limits are not asked about. */

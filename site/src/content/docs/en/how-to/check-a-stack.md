@@ -78,7 +78,7 @@ Result: at least one finding.
 |---|---|
 | 0 | everything that applies was looked at and nothing was found |
 | 1 | at least one finding |
-| 2 | something could not be measured; it wins over 1, and the findings are still printed |
+| 2 | nothing was found, and something could not be measured. With a finding too it is 1, and what was not measured is still named |
 
 - `--at web` checks a project in a subdirectory. File names in the findings still start at the top of the
   repository.

@@ -94,10 +94,10 @@ describe('exit codes', () => {
     assert.equal(run(project(files, { retiredTerms: [{ term: 'Foo', reason: 'r', allow }] }), 'docs').code, 2);
   });
 
-  test('2: a configured ID family with no definition wins over findings', () => {
+  test('1: a finding wins over an ID family with no definition, which is still named', () => {
     const idFamilies = [{ prefix: 'R-', files: ['risks.md'], definedBy: 'table-row' }];
     const { code, json } = runJson(project({ 'README.md': '[x](gone.md)\n' }, { idFamilies }));
-    assert.equal(code, 2);
+    assert.equal(code, 1);
     assert.equal(json.unmeasured.length, 1);
     assert.equal(of(json, 'broken-link').length, 1);
   });

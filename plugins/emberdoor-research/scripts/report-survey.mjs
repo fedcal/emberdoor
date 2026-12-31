@@ -125,7 +125,7 @@ export function report(opts) {
   const withheld = out.tables.filter((t) => t.suppressed).length;
   if (withheld) {
     out.unmeasured.push(`${withheld} table(s) withheld: the base is under ${minBase}`);
-    out.code = 2;
+    if (!out.findings.length) out.code = 2;
   }
   return out;
 }

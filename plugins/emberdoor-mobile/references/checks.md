@@ -1,6 +1,6 @@
 # What each mobile check reads
 
-Exit codes of every script: **0** no defect, **1** defects, **2** could not measure (it wins over 1).
+Exit codes of every script: **0** no defect, **1** defects, **2** could not measure. With both it is 1, and both lists are printed.
 A `REVIEW` line is for a person to judge: it is not a defect and never a pass. A report with one, or
 from a check that only matches names in source text, carries `heuristic: true`, which the kernel check
 runner turns into `review` on exit 0 when the

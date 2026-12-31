@@ -9,7 +9,7 @@
  * ledger does not hold, an entry claimed for more than it holds, and a category over its budget.
  *
  * EXIT CODES: 0 nothing to correct · 1 findings (also when the rules are past their day) · 2 could not
- * measure (no rules, no ledger, or a rule that is unclear). 2 wins over 1. It sends nothing to a funder.
+ * measure (no rules, no ledger, or a rule that is unclear). 1 wins over 2. It sends nothing to a funder.
  * Node >= 22, standard library and the kernel.
  */
 import { costFindings, ruleFindings } from '../lib/grants.mjs';

@@ -29,7 +29,7 @@ uscita 0 significa che non ti aspetta nulla, 1 che qualcosa ti aspetta. 2 signif
 potuto leggere, e lo nomina: un file rovinato, un collegamento, una cartella senza permessi o troppo annidata,
 un file nominato da una domanda, firme tenute in un file che non si chiama `sign-offs`. Non viene mai presentato come "non ti aspetta nulla".
 
-Per `decisions` e `notice`: quando c'è sia qualcosa in attesa sia qualcosa che non si è potuto leggere, il codice di uscita è 2.
+Per `decisions` e `notice`: quando c'è sia qualcosa in attesa sia qualcosa che non si è potuto leggere, il codice di uscita è 1, e ciò che non si è potuto leggere viene nominato.
 
 ## Rispondere
 

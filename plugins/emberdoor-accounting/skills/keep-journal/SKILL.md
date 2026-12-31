@@ -70,7 +70,7 @@ node "${CLAUDE_PLUGIN_ROOT}/scripts/check-journal.mjs"
 | Result | Meaning | Do |
 |---|---|---|
 | 0 | every entry balances, and what has a seal is as it was sealed | say how many entries, how many have no seal, and the sentences and the notice it prints |
-| 1 | findings, each with its entry | go back to the document with the person; never change an amount to make it balance |
+| 1 | findings, each with its entry | go back to the document with the person; never change an amount to make it balance. Pass on what could not be measured too |
 | 2 | could not measure | ask the question it prints; never call the journal clean |
 
 ## 4. Make it final

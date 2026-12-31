@@ -7,7 +7,7 @@
  * Reads the register close-checklist. An open step before a done one is a finding, and it is named.
  *
  * EXIT CODES: 0 the order holds (steps may still be open: they are counted) · 1 findings · 2 could not
- * measure (no checklist, or no step for the period). 2 wins over 1. Node >= 22, standard library and the kernel.
+ * measure (no checklist, or no step for the period). 1 wins over 2. Node >= 22, standard library and the kernel.
  */
 import { run } from '../lib/command.mjs';
 import { checkChecklist } from '../lib/draft-checks.mjs';

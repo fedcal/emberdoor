@@ -71,7 +71,7 @@ node "${CLAUDE_PLUGIN_ROOT}/scripts/triage-vulnerabilities.mjs"
 | Exit | Meaning | What to do |
 |---|---|---|
 | 0 | each row has an answer with evidence, or a person and a day | show the first group in full and the size of the other two |
-| 1 | findings, one per line | correct the row with the user, or report it. Never change an answer, a date or a severity to silence a rule |
+| 1 | findings, one per line | correct the row with the user, or report it. Never change an answer, a date or a severity to silence a rule. Pass on what could not be measured too |
 | 2 | could not measure: no rows, or a list that is absent, too old, undated or cut | say which, and ask for a new copy. Never report a triage without the lists |
 
 A `not-reachable` whose evidence is gone or whose day has passed is counted with the undetermined ones.

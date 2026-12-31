@@ -53,7 +53,7 @@ test('knowledge base: overdue articles and uncovered categories, largest first',
   is(check(['login']), 0);
   is(check(['login'], '2026-12-30'), 1, /past its review date/);
   is(check(['export', 'billing', 'billing']), 1, /"billing": 2[\s\S]*"export": 1/);
-  is(check(null, '2026-12-30'), 2, /past its review date/);
+  is(check(null, '2026-12-30'), 1, /past its review date[\s\S]*could not measure/);
 });
 
 test('loyalty terms: a clause for each rule, and a manifest for a change', () => {

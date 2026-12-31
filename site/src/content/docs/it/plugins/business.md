@@ -274,7 +274,7 @@ la ragione per cui gli script esistono.
 Il codice 2 risponde a una domanda: il controllo ha misurato qualcosa? Un controllo non deve mai
 risultare verde perché il suo input si è spostato. Un refuso nel percorso, una cartella rinominata o
 un glob vuoto risulterebbero altrimenti come un'esecuzione pulita. Quando valgono sia 1 sia 2, il
-risultato è 2, e i rilievi vengono comunque stampati. Anche un'eccezione non gestita viene riportata
+risultato è 1, e ciò che non si è potuto misurare viene comunque stampato. Anche un'eccezione non gestita viene riportata
 con 2.
 
 ### fleet-lint

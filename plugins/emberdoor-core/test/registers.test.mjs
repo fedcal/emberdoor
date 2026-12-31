@@ -182,10 +182,10 @@ test('files: a file nobody recorded is a finding; no file at all is not a pass',
   assert.deepEqual(got(run(d, [{ ...row, expires: '2026-12-23' }], { ...opts, settings: { assetFiles: ['assets/*.png'] } })), ['hero inUse used-after-expiry']);
 });
 
-test('2 wins over 1, the findings stay, and an empty register is not a clean one', () => {
+test('1 wins over 2, what was not measured stays, and an empty register is not a clean one', () => {
   const d = desc({ a: { type: 'text', required: true }, b: { type: 'ref', to: 'other' } });
   const r = run(d, [{ id: 'r', b: 'x' }]);
-  assert.deepEqual([r.code, r.findings.length], [2, 1]);
+  assert.deepEqual([r.code, r.findings.length, r.unmeasured.length], [1, 1, 1]);
   assert.equal(run(d, []).code, 2);
   assert.equal(run(d, [], { emptyBecause: 'looked and found none' }).code, 0);
 });

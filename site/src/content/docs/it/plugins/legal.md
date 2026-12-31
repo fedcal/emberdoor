@@ -134,7 +134,7 @@ misurare, per esempio perché il calendario non c'è. Il controllo non si accorg
 te lo dice la skill. Emberdoor non contiene date di deposito. Ogni data viene da una pagina ufficiale letta quel giorno e
 aspetta la conferma di chi ha la carica o di un consulente. Nulla viene depositato o firmato.
 
-Per `register check`, quando valgono entrambi vince il 2 sull'1. Per `emberdoor.mjs packs check` è il contrario: un controllo fallito dà 1, anche se un altro non si è potuto misurare.
+Per `register check` e `emberdoor.mjs packs check`, una segnalazione o un controllo fallito dà 1, anche se qualcos'altro non si è potuto misurare.
 
 ## Pacchetti di giurisdizione
 

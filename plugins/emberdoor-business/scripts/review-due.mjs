@@ -45,8 +45,7 @@
  *   1  something is overdue (or, with --fail-undated, undated)
  *   2  could not measure: --root missing or not a directory, none of the scanned locations
  *      exists, a file that exists cannot be read, or the arguments are unusable. When 2 and 1
- *      both apply, 2 wins: an incomplete verdict is not reported as a complete one. Findings
- *      are still printed.
+ *      both apply it is 1, and what could not be measured is still printed.
  *   --on makes the clock injectable, which is how the test pins the boundary without waiting.
  *
  * Absence of a source is not evidence of compliance: a project with no `.emberdoor/`, no
@@ -319,7 +318,7 @@ function main() {
   if (!isDir(root)) { process.stderr.write(`review-due: --root ${visibleLine(root)} is not a directory; nothing was measured\n`); return 2; }
   const r = reviewDue(root, o.on || todayUtc(), { pendingDays: o.pendingDays });
   const late = r.overdue.length > 0 || (o.failUndated && r.undated.length > 0);
-  const exit = r.unmeasured.length ? 2 : (late ? 1 : 0);
+  const exit = late ? 1 : (r.unmeasured.length ? 2 : 0);
   if (o.json) process.stdout.write(`${printJson({ ...r, counts: { overdue: r.overdue.length, undated: r.undated.length, unmeasured: r.unmeasured.length }, exit })}\n`);
   else {
     process.stdout.write(`${render(r, o.failUndated)}\n`);

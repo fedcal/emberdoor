@@ -125,7 +125,7 @@ test('lifecycle messages: stop, owner, basis and ledger', () => {
   is(check({}), 0);
   is(check({ stop: '' }), 1, /no stop mechanism/);
   is(check({ consentBasis: '' }), 1, /no consent basis/);
-  is(check({ stop: '' }, {}), 2, /no stop mechanism/);
+  is(check({ stop: '' }, {}), 1, /no stop mechanism[\s\S]*UNMEASURED/);
 });
 
 test('contacts: source and basis, by row number, never by address', () => {

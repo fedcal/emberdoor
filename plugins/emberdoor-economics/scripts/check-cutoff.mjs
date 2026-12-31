@@ -9,7 +9,7 @@
  * finding; so is a month that has ended with nothing booked in it.
  *
  * EXIT CODES: 0 every invoice is in its months · 1 findings · 2 could not measure (a register is missing or
- * empty, or nobody chose the currency). 2 wins over 1. It writes no entry: your accountant decides how to
+ * empty, or nobody chose the currency). 1 wins over 2. It writes no entry: your accountant decides how to
  * correct one. Node >= 22, standard library and the kernel.
  */
 import { cutoff } from '../lib/cutoff.mjs';

@@ -54,7 +54,7 @@ export function checkJournal(root, { on, keptSeal } = {}) {
   const report = addTo(withLimit, j);
   const seals = books.rows[SEALS];
   // With something unread the numbers would be too low, and a broken chain has no last seal to send.
-  const counted = codeOf(report) === 2 ? [] : [`${plural(j.entries.size, 'entry', 'entries')} in ${plural(books.rows.journal.length, 'line', 'lines')}, ${j.unsealed.length} not sealed yet, ${plural(j.closed.size, 'period', 'periods')} closed.`];
+  const counted = report.unmeasured.length ? [] : [`${plural(j.entries.size, 'entry', 'entries')} in ${plural(books.rows.journal.length, 'line', 'lines')}, ${j.unsealed.length} not sealed yet, ${plural(j.closed.size, 'period', 'periods')} closed.`];
   const notes = [...counted, ...books.report.notes, ...linkNote(books.rows.journal.map((r) => r.document)), ...(codeOf(report) === 0 && j.entries.size ? sealNotes(seals, keptSeal) : [])];
   return { report: { ...report, notes, says: journalSays(j.entries, seals, j) }, books, journal: j };
 }

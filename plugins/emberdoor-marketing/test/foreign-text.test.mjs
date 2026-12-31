@@ -35,3 +35,22 @@ test('--json gives the true value', () => {
   const r = segments({ grade: '' }, '--json');
   assert.equal(JSON.parse(r.out).findings[0].where, EVIL);
 });
+
+test('with a defect and something not measured the code is 1, and the report says what was not measured', () => {
+  const r = segments({ grade: '', mailing: 'yes' });
+  assert.equal(r.code, 1, r.out + r.err);
+  assert.match(r.out, /^ {2}DEFECT /m);
+  assert.match(r.out, /^ {2}UNMEASURED /m);
+});
+
+test('check-subtitles: a long list of words is split, and none is left out', () => {
+  const dir = tmp();
+  const words = Array.from({ length: 600 }, (_, i) => `parola${'abcdefghij'[i % 10]}${'abcdefghij'[Math.floor(i / 10) % 10]}${'abcdefghij'[Math.floor(i / 100)]}`);
+  const srt = put(dir, 'a.srt', '1\n00:00:01,000 --> 00:00:03,000\nciao\n');
+  const script = put(dir, 's.txt', `ciao ${words.join(' ')}`);
+  const r = run('check-subtitles.mjs', [srt, '--language', 'en', '--script', script]);
+  assert.equal(r.code, 0, r.out + r.err);
+  assert.deepEqual(words.filter((w) => !r.out.includes(w)), []);
+  assert.match(r.out, /600 words in the script and not in the subtitles \(1 of \d\)/);
+  assert.ok(!r.out.includes(' … '), 'nothing is cut');
+});

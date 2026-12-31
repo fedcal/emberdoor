@@ -39,7 +39,7 @@ export function run(argv) {
   }
   if (!exposed && !unknown) console.log(`${found.length} register file(s) of people, each ignored by git.`);
   console.log(BOUNDARY);
-  return unknown ? 2 : exposed ? 1 : 0;
+  return exposed ? 1 : unknown ? 2 : 0;
 }
 
 if (startedDirectly(import.meta.url)) process.exitCode = run(process.argv.slice(2));
