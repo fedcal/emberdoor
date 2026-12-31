@@ -187,15 +187,18 @@ export function scan(root, settings, onFile) {
   const git = ignoredByGit(realRoot, settings.deadlineSeconds);
   const skipped = Object.fromEntries(SKIP_REASONS.map((r) => [r, 0]));
   const shown = [];
+  // Everything passed over that git would give to anybody, sensitive names included: for the build, never printed.
+  const left = new Set();
   let files = 0;
   let entriesSeen = 0;
   const seen = new Set();
   const includes = settings.includes.filter((list) => list.length).map((list) => list.map(nameKey));
   const exclude = settings.exclude.map(nameKey);
 
-  const skip = (reason, rel) => {
+  const skip = (reason, rel, printable = reason !== 'unusable-name') => {
     skipped[reason] += 1;
-    if (reason !== 'sensitive' && reason !== 'unusable-name') shown.push({ path: rel, reason });
+    if (reason !== 'ignored') left.add(rel);
+    if (printable) shown.push({ path: rel, reason });
   };
 
   const walk = (dirRel, depth) => {
@@ -217,6 +220,9 @@ export function scan(root, settings, onFile) {
       const key = nameKey(rel);
       const name = nameKey(e.name);
       if (inDirList(MACHINERY, key, name)) continue;
+      // First of all: what git ignores differs from one machine to the next, and must change nothing else.
+      const sensitive = LISTS.sensitiveDirs.includes(name.toLowerCase()) || (!e.isDirectory() && isSensitiveName(name)) || redact(name).redacted;
+      if (git.ignored.has(key)) { skip('ignored', rel, !sensitive); continue; }
       // Two names that differ only in their Unicode form would share an id: the second is counted.
       if (unusable(e.name, !dirRel) || seen.has(key)) { skip('unusable-name', rel); continue; }
       seen.add(key);
@@ -224,17 +230,13 @@ export function scan(root, settings, onFile) {
       // itself, and counting it would make the first build differ from every later one.
       if (STATE_DIRS.includes(key) && e.isDirectory() && onlyMachinery(path.join(realRoot, rel))) continue;
       if (inDirList(LISTS.excludedDirs, key, name)) { skip('builtin-excluded', rel); continue; }
-      if (LISTS.sensitiveDirs.includes(name.toLowerCase()) || (!e.isDirectory() && isSensitiveName(name)) || redact(name).redacted) {
-        skip('sensitive', rel);
-        continue;
-      }
+      if (sensitive) { skip('sensitive', rel, false); continue; }
       if (e.isSymbolicLink()) {
         let target = null;
         try { target = fs.realpathSync(full); } catch { /* dangling or a loop: it leads nowhere we read */ }
         skip(target !== null && target !== realRoot && !target.startsWith(realRoot + path.sep) ? 'outside-root' : 'symlink', rel);
         continue;
       }
-      if (git.ignored.has(key)) { skip('ignored', rel); continue; }
       if (matchesAny(exclude, key)) { skip('excluded', rel); continue; }
       if (e.isDirectory()) {
         if (fs.existsSync(path.join(full, '.git'))) { skip('nested-repository', rel); continue; }
@@ -255,7 +257,8 @@ export function scan(root, settings, onFile) {
     }
   };
   walk('', 0);
-  return { skipped, shown, ignoreRules: git.rules };
+  const { ignored, ...others } = skipped;
+  return { skipped: others, ignored, shown, left, ignoreRules: git.rules };
 }
 
 export function treeDigest(files) {

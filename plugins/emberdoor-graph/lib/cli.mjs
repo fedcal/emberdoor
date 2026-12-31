@@ -96,7 +96,7 @@ function names(root, args) {
 const quoted = (s) => (/^[^"$`\\!\u0000-\u001f]*$/.test(s) ? `"${s}"` : `'${clean(s).replace(/'/g, "'\\''")}'`);
 const buildHint = (root) => `build it with: node ${quoted(SCRIPT)} build --root ${quoted(root)}`;
 
-const skippedLine = (skipped) => `left out: ${skipped.filter((s) => s.count > 0).map((s) => `${s.reason} ${s.count}`).join(', ') || 'nothing'}`;
+const skippedLine = (skipped, ignored) => `left out: ${[{ reason: 'ignored by git', count: ignored }, ...skipped].filter((s) => s.count > 0).map((s) => `${s.reason} ${s.count}`).join(', ') || 'nothing'}`;
 
 function coverage(graph) {
   return [
@@ -138,7 +138,7 @@ function doBuild(root, settings, o, out) {
   if (note) out(`${note}: full build`);
   out(`built ${graphRel(root)}: ${files} files, ${graph.nodes.length} nodes, ${graph.edges.length} edges`);
   out(`since the last build: added ${added.length}, changed ${changed.length}, removed ${removed.length}; nodes ${delta(nodes, oldNodes)}, edges ${delta(edges, oldEdges)}; files read again by an extractor: ${extracted}`);
-  out(skippedLine(graph.build.skipped));
+  out(skippedLine(graph.build.skipped, made.ignored));
   if (graph.build.ignoreRules === 'none') out('not a git repository: no ignore rules applied');
   out(`unresolved imports: ${graph.build.unresolved.length}`);
   coverage(graph).forEach((l) => out(l));
@@ -169,7 +169,7 @@ function status(root, settings, out) {
   s.moved.forEach((m) => out(m));
   // Counts and blind spots of the tree as it is now, not as the stored file says it was.
   out(`${s.built.nodes.filter((n) => n.kind === 'file').length} files, ${s.built.edges.length} edges, ${s.built.build.unresolved.length} unresolved imports; tree ${s.built.build.digest.slice(0, 12)}`);
-  out(skippedLine(s.built.build.skipped));
+  out(skippedLine(s.built.build.skipped, s.ignored));
   coverage(s.built).forEach((l) => out(l));
   if (!s.fresh) out(buildHint(root));
   return s.fresh ? 0 : 1;

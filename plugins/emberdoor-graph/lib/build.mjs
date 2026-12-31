@@ -7,7 +7,6 @@
  * What one file adds to the graph (its headings, edges and unresolved imports) is made on its own, so
  * that lib/incremental.mjs can take it from the previous graph when nothing it depends on changed.
  */
-import fs from 'node:fs';
 import path from 'node:path';
 import { scan, treeDigest, CouldNotMeasure, deadline } from './scope.mjs';
 import { EXTRACTORS, RUN } from './extract.mjs';
@@ -80,8 +79,14 @@ function contribution(file, { records, errors, weight }) {
   return { c, edge, pkg, records, finish: () => ({ ...c, edges: [...edges.values()] }) };
 }
 
+/** Is `rel`, or a folder it lies in, one of the paths passed over? By name and not on disk, where case may not count. */
+function within(left, rel) {
+  for (let at = rel; at !== '.'; at = path.posix.dirname(at)) if (left.has(at)) return true;
+  return false;
+}
+
 /** Resolves the records of one file against the tree. */
-function relate(root, file, extracted, tree) {
+function relate(file, extracted, tree) {
   const { c, edge, pkg, records, finish } = contribution(file, extracted);
   const imported = (to, line, extractor, extra = {}) => {
     if (to.file !== undefined) edge(fileId(to.file), 'imports', 'matched', line, extractor, extra);
@@ -89,7 +94,7 @@ function relate(root, file, extracted, tree) {
       const id = pkg('npm', to.package);
       if (id) edge(id, 'imports', 'matched', line, extractor, extra);
     } else {
-      const outside = to.reason === 'missing' && to.base !== undefined && fs.existsSync(path.join(root, to.base));
+      const outside = to.reason === 'missing' && to.base !== undefined && within(tree.left, to.base);
       c.unresolved.push({ path: file, line, reason: outside ? 'excluded' : to.reason });
       if (to.base !== undefined) c.dangling.push({ path: file, line, base: to.base });
     }
@@ -162,8 +167,9 @@ function structure(read, add) {
 }
 
 /**
- * `{ graph, shown, dangling, parts }`: the graph; what was left out, by path; the imports whose target is
- * not there; and what each file added. `reuse(file)` may give what an unchanged file added last time.
+ * `{ graph, shown, ignored, dangling, parts }`: the graph; what was left out, by path; how many entries git
+ * ignores, which is a fact of this machine and so is not in the graph; the imports whose target is not
+ * there; and what each file added. `reuse(file)` may give what an unchanged file added last time.
  */
 export function build(root, settings, { maxRecords = MAX_TOTAL_RECORDS, reuse = () => null } = {}) {
   const read = [];
@@ -171,7 +177,7 @@ export function build(root, settings, { maxRecords = MAX_TOTAL_RECORDS, reuse = 
   const parts = new Map();
   const check = deadline(settings.deadlineSeconds);
   let held = 0;
-  const { skipped, shown, ignoreRules } = scan(root, settings, (f) => {
+  const { skipped, ignored, shown, left, ignoreRules } = scan(root, settings, (f) => {
     read.push({ path: f.rel, sha256: f.sha256, bytes: f.bytes, binary: f.binary });
     const before = reuse(f);
     if (before) parts.set(f.rel, before); else extracted.set(f.rel, extract(f));
@@ -181,10 +187,10 @@ export function build(root, settings, { maxRecords = MAX_TOTAL_RECORDS, reuse = 
   if (!read.length) throw new CouldNotMeasure('no file is in scope: nothing to build, and no graph was written');
 
   const files = new Set(read.map((f) => f.path));
-  const tree = { files, known: manifests([...extracted.values()].flatMap((x) => x.records)), java: javaIndex(files), aliases: settings.aliases };
+  const tree = { files, known: manifests([...extracted.values()].flatMap((x) => x.records)), java: javaIndex(files), aliases: settings.aliases, left };
   const { nodes, add } = nodeSet();
   const edges = structure(read, add);
-  for (const [file, x] of extracted) { check(); parts.set(file, relate(root, file, x, tree)); }
+  for (const [file, x] of extracted) { check(); parts.set(file, relate(file, x, tree)); }
   const all = [...parts.values()];
   for (const p of all) { p.nodes.forEach(add); for (const e of p.edges) edges.push(e); }
   const errors = all.flatMap((p) => p.errors).sort((a, b) => cmp(a.path, b.path) || cmp(a.extractor, b.extractor));
@@ -193,6 +199,7 @@ export function build(root, settings, { maxRecords = MAX_TOTAL_RECORDS, reuse = 
 
   return {
     shown,
+    ignored,
     parts,
     dangling: all.flatMap((p) => p.dangling),
     graph: {

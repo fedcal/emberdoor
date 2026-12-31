@@ -26,8 +26,9 @@ test('REQ-GRAPH-005: ignored, sensitive, oversize and outside-root files are cou
   const r = graph(root, 'build', '--show-skipped');
   assert.equal(r.code, 0, r.text);
   const g = stored(root);
-  const { ignored, sensitive, oversize, 'outside-root': out } = skips(g);
-  assert.deepEqual([ignored, sensitive, oversize, out], [1, 1, 1, 1]);
+  const { sensitive, oversize, 'outside-root': out } = skips(g);
+  assert.deepEqual([sensitive, oversize, out], [1, 1, 1]);
+  assert.match(graph(root, 'status').text, /left out: ignored by git 1,/);
   assert.ok(files(g).includes('exact.js'));
   assert.ok(!files(g).some((f) => f.startsWith('.emberdoor/')), 'an exclude pattern produces no node');
   assert.ok(!files(g).some((f) => ['.env', 'big.js', 'out.txt', 'dist/x.js'].includes(f)));

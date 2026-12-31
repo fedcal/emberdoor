@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { execFileSync } from 'node:child_process';
+import { createHash } from 'node:crypto';
 import { project, graph, write } from './helpers.mjs';
 
 const TREE = {
@@ -78,9 +79,8 @@ test('REQ-GRAPH-004: a manifest that is not JSON, or not of this graph, gives a 
   }
 });
 
-test('REQ-GRAPH-009: a graph and a manifest forged together are taken over by a build and still never answer', async () => {
+test('REQ-GRAPH-009: a graph and a manifest forged together are taken over by a build and still never answer', () => {
   const root = ready();
-  const { createHash } = await import('node:crypto');
   const forged = bytes(root).replace(/^.*"from":"file:root\/c\.ts","to":"file:root\/a\.mjs".*\n/m, '');
   assert.notEqual(forged, bytes(root));
   fs.writeFileSync(file(root), forged);
@@ -114,6 +114,26 @@ test('REQ-GRAPH-028: the graph is tracked by default, its manifest is not, and a
   assert.deepEqual(listed(), []);
   write(root, '.emberdoor/config.json', '{"graph":{"artifact":"shared"}}');
   assert.equal(graph(root, 'build').code, 2);
+});
+
+test('REQ-GRAPH-028: what git ignores on one machine changes nothing in the graph', { skip: process.platform === 'win32' }, () => {
+  const files = { '.gitignore': 'dist/\nnode_modules/\n.env\n*.log\n', 'a.mjs': "import './dist/x.mjs';\n", 'src/b.mjs': '' };
+  const clean = ready(files, { git: true });
+  const used = ready(files, { git: true });
+  for (const f of ['dist/x.mjs', 'node_modules/p/i.js', '.env', 'src/x.log']) write(used, f, '');
+  assert.equal(graph(used, 'status').code, 0, 'installing and building leaves the graph fresh');
+  assert.equal(graph(used, 'build', '--check').code, 0);
+  assert.equal(graph(used, 'build', '--full').code, 0);
+  assert.equal(bytes(used), bytes(clean));
+  const listed = graph(used, 'build', '--show-skipped').text;
+  assert.match(listed, /skipped dist \(ignored\)/);
+  assert.doesNotMatch(listed, /\.env/, 'a sensitive name is not printed, ignored or not');
+});
+
+/** The same bytes on every system: this hash was made on macOS, and each leg of the matrix compares with it. */
+const EXPECTED = '7234840963378d9bc56b2dd5988d61098f34a9a79e627c00aabfbe6c3577ebfe';
+test('REQ-GRAPH-028: one tree gives one graph, on every operating system', () => {
+  assert.equal(createHash('sha256').update(bytes(ready())).digest('hex'), EXPECTED);
 });
 
 test('REQ-GRAPH-004: an interrupted build leaves the previous graph', () => {

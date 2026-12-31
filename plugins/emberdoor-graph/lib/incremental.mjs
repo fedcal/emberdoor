@@ -84,7 +84,7 @@ export function buildIncremental(root, settings) {
     const m = Object.hasOwn(before.manifest.files, f.rel) ? before.manifest.files[f.rel] : null;
     if (!m || m.sha256 !== f.sha256 || isPackageManifest(f.rel) || JSON.stringify(m.extractors) !== JSON.stringify(readBy(f.rel))) return null;
     const part = parts.get(f.rel);
-    // Whether a missing target is there but left out depends on files the graph does not list.
+    // Whether a missing target was left out depends on paths the graph does not list.
     if (part.unresolved.some((u) => u.reason === 'missing' || u.reason === 'excluded')) return null;
     taken += 1;
     return part;
