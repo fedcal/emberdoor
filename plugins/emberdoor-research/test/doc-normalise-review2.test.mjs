@@ -85,3 +85,16 @@ test('a file saved under the new name, or written into after the move aside, is 
     check(root);
   }
 });
+
+test('AsciiDoc lettered and roman lists, index terms and backtick lines are left whole', () => {
+  for (const s of ['a. first\nb. second\n', 'A) first\n', 'i) first\nii) second\n', 'iv. x\n', '1) x\n', 'a ((term)) here\n', '(((term)))\n', '```\ncode\n```\n']) assert.ok(left('asciidoc', s), JSON.stringify(s));
+  assert.equal(CONVERTERS.asciidoc('1. one\n2. two\n').text, '1. one\n2. two\n');
+});
+
+test('the value is masked after `:=`, `=>`, `==` and `Bearer`, and past a comma or a semicolon', () => {
+  const lines = ['token := EXAMPLE-a', 'secret => EXAMPLE-b', 'password == EXAMPLE-c', 'token: Bearer EXAMPLE-d', 'Authorization: Bearer EXAMPLE-e', 'password=x,EXAMPLE-f;EXAMPLE-g'];
+  const root = project({ 'a.md': `${lines.join('\n---\n\n')}\n---\n`, 'b.md': '# B\n', 'c.md': '# C\n' });
+  const out = normalise(root, 'plan').out;
+  assert.match(out, /masked/);
+  assert.doesNotMatch(out, /EXAMPLE/);
+});

@@ -55,7 +55,7 @@ const REJECT = {
 
 /** Markup of the format that Markdown would show as something else, wherever it stands. */
 const ELSEWHERE = {
-  asciidoc: /;;(\s|$)| \+$|\+\+|\^\S+\^|~\S+~|'''|^\+$|^--$/,
+  asciidoc: /;;(\s|$)|\(\(|^\s*(?:[A-Za-z]|[ivxlIVXL]{2,})[.)]\s|^\s*\d+\)\s|^```| \+$|\+\+|\^\S+\^|~\S+~|'''|^\+$|^--$/,
   org: /(?<![\w+])\+(?=\S)[^+]*[^\s+]\+(?![\w+])|\^\{|_\{/,
   mediawiki: /^--$/,
 };
