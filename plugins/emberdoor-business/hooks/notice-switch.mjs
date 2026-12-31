@@ -6,22 +6,26 @@
  * starts, this hook compares that file with its own last row of class `setting`, and appends one row when they differ.
  * The row says when the change was seen: `ts` is not when it was made, and `agent` is null because who made it is not known.
  *
- * It records and never gates: it prints nothing and always ends with 0. It writes nothing when the ledger is switched off
- * (`business.actionLedger: false`, or `enforcement: "off"`), when the project has no state folder, and when the rules cannot
- * be read. A change made and undone between two sessions is not seen.
+ * It records and never gates: it always ends with 0. When it cannot read the ledger or add its row it says so to the
+ * person, when a session starts and not again after a compaction. The ledger is an audit trail, so it is never rotated:
+ * the hook reads it from its end, a piece at a time, and gives up after 64 MB with no row found, the size at which the
+ * record chain gives up too. It is silent, and writes nothing, when the ledger is switched off (`business.actionLedger:
+ * false`, or `enforcement: "off"`), when the project has no state folder, and when the rules cannot be read. A change made
+ * and undone between two sessions is not seen.
  *
- * Node standard library only, and no import from emberdoor-core: a plugin may be installed without its siblings. It does not
- * read its input: the folder of the project is in the environment.
+ * Node standard library only, and no import from emberdoor-core: a plugin may be installed without its siblings.
  */
 
 import fs from 'node:fs';
 import path from 'node:path';
 
-import { readPlain, safeAppend } from './safe-write.mjs';
+import { checkWritable, readPlain, safeAppend } from './safe-write.mjs';
 import { hasState, stateBase, stateFiles } from './state-folders.mjs';
 
 const KEY = 'boundaryNotice';
 const PREFIX = `${KEY}: `;
+const PIECE = 1024 * 1024;
+const MAX_SEARCH = 64 * PIECE;
 const isObject = (v) => v !== null && typeof v === 'object' && !Array.isArray(v);
 
 function projectRoot(from) {
@@ -49,27 +53,62 @@ function current(file) {
   return ['on', 'off'].includes(value) ? value : null;
 }
 
-/** The value in the last row about it; `on` when there is none. */
-function recorded(file) {
+/** The rows about the switch in some whole lines, oldest first. */
+const settings = (bytes) => bytes.toString('utf8').split('\n').filter((l) => l.includes(PREFIX))
+  .flatMap((l) => { try { return [JSON.parse(l)]; } catch { return []; } })
+  .filter((r) => r?.class === 'setting' && String(r.action).startsWith(PREFIX));
+
+/** The value in the last row about it; `on` when there is none. Throws when the ledger cannot be searched. */
+function recorded(root, file) {
+  checkWritable(root, file); // a link, a pipe or a folder in its place is refused here, before it is opened
   if (!fs.existsSync(file)) return 'on';
-  const mine = readPlain(file).split('\n').filter((l) => l.includes(PREFIX)).flatMap((l) => { try { return [JSON.parse(l)]; } catch { return []; } });
-  return mine.findLast((r) => r.class === 'setting' && String(r.action).startsWith(PREFIX))?.action.slice(PREFIX.length) ?? 'on';
+  const fd = fs.openSync(file, 'r');
+  try {
+    const { size } = fs.fstatSync(fd);
+    let rest = Buffer.alloc(0); // the end of a line whose beginning is in the piece before
+    for (let end = size; end > 0;) {
+      if (size - end >= MAX_SEARCH) throw new Error(`its last ${MAX_SEARCH / PIECE} MB hold no row about it, and the rest was not read`);
+      const from = Math.max(0, end - PIECE);
+      const piece = Buffer.alloc(end - from);
+      const got = fs.readSync(fd, piece, 0, piece.length, from);
+      const bytes = Buffer.concat([piece.subarray(0, got), rest]);
+      const cut = from === 0 ? 0 : bytes.indexOf('\n') + 1;
+      const found = settings(bytes.subarray(cut)).at(-1);
+      if (found) return found.action.slice(PREFIX.length);
+      rest = bytes.subarray(0, cut);
+      end = from;
+    }
+    return 'on';
+  } finally { fs.closeSync(fd); }
+}
+
+/** After a compaction the session is the same one, and the person has been told. */
+function sameSession() {
+  try { return JSON.parse(fs.readFileSync(0, 'utf8')).source === 'compact'; } catch { return false; }
+}
+
+function record(root) {
+  const base = stateBase(root);
+  const rules = path.join(base, 'engagement-rules.json');
+  const ledger = path.join(base, 'audit', 'actions.jsonl');
+  const named = (file) => path.relative(root, file).split(path.sep).join('/');
+  const value = current(rules);
+  if (value === null) return;
+  try {
+    if (value === recorded(root, ledger)) return;
+    const row = { ts: new Date().toISOString(), agent: null, agentId: null, sessionId: null, class: 'setting', tool: 'SessionStart', action: `${PREFIX}${value}`, target: named(rules), permissionMode: null, outcome: 'ok', authorisedBy: null };
+    safeAppend(root, ledger, `${JSON.stringify(row)}\n`);
+  } catch (err) {
+    if (sameSession()) return;
+    const systemMessage = `Emberdoor could not check or record the switch of the notice of reserved acts in ${named(ledger)}: ${err.message}. ${named(rules)} says ${value}, and the ledger may not show it.`;
+    process.stdout.write(JSON.stringify({ systemMessage }));
+  }
 }
 
 try {
   const root = projectRoot(path.resolve(process.env.CLAUDE_PROJECT_DIR || process.cwd()));
-  if (hasState(root) && !silenced(root)) {
-    const base = stateBase(root);
-    const rules = path.join(base, 'engagement-rules.json');
-    const ledger = path.join(base, 'audit', 'actions.jsonl');
-    const value = current(rules);
-    if (value !== null && value !== recorded(ledger)) {
-      const target = path.relative(root, rules).split(path.sep).join('/');
-      const row = { ts: new Date().toISOString(), agent: null, agentId: null, sessionId: null, class: 'setting', tool: 'SessionStart', action: `${PREFIX}${value}`, target, permissionMode: null, outcome: 'ok', authorisedBy: null };
-      safeAppend(root, ledger, `${JSON.stringify(row)}\n`);
-    }
-  }
+  if (hasState(root) && !silenced(root)) record(root);
 } catch {
-  // Silent, as the ledger is: a file that cannot be read or written must not disturb the start of a session.
+  // Rules that cannot be read say nothing about the switch, and must not disturb the start of a session.
 }
 process.exitCode = 0;

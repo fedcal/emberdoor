@@ -26,11 +26,16 @@ function project({ rules, config = {}, state = true } = {}) {
   if (rules !== undefined) put(root, RULES, rules);
   return root;
 }
-/** A session starts: the hook never prints, never fails, and never waits for its input. */
-function start(root, env = {}) {
-  const r = spawnSync('node', [path.join(HOOKS, 'notice-switch.mjs')], { input: JSON.stringify({ hook_event_name: 'SessionStart', cwd: root }), encoding: 'utf8', cwd: root, env: { ...process.env, CLAUDE_PROJECT_DIR: root, ...env } });
-  assert.deepEqual([r.status, r.stdout, r.stderr], [0, '', '']);
+/** A session starts: the hook never fails. What it says to the person, or '' when it has nothing to say. */
+function told(root, { env = {}, source = 'startup' } = {}) {
+  const r = spawnSync('node', [path.join(HOOKS, 'notice-switch.mjs')], { input: JSON.stringify({ hook_event_name: 'SessionStart', cwd: root, source }), encoding: 'utf8', cwd: root, env: { ...process.env, CLAUDE_PROJECT_DIR: root, ...env } });
+  assert.deepEqual([r.status, r.stderr], [0, '']);
+  if (r.stdout === '') return '';
+  const out = JSON.parse(r.stdout);
+  assert.deepEqual(Object.keys(out), ['systemMessage'], 'for the person, and nothing for the model');
+  return out.systemMessage;
 }
+const start = (root, env = {}) => assert.equal(told(root, { env }), '');
 const rows = (root) => (fs.existsSync(path.join(root, LEDGER)) ? fs.readFileSync(path.join(root, LEDGER), 'utf8').trim().split('\n').flatMap((l) => { try { return [JSON.parse(l)]; } catch { return []; } }) : []);
 const said = (root) => rows(root).filter((r) => r.class === 'setting').map((r) => r.action);
 const OFF = { boundaryNotice: 'off' };
@@ -89,8 +94,46 @@ test('a ledger that is a link is not followed', { skip: process.platform === 'wi
   fs.writeFileSync(outside, '');
   fs.mkdirSync(path.join(root, '.emberdoor/audit'));
   fs.symlinkSync(outside, path.join(root, LEDGER));
-  start(root);
+  assert.match(told(root), /is a link/);
   assert.equal(fs.readFileSync(outside, 'utf8'), '');
+});
+
+const ROW = `${JSON.stringify({ ts: '2026-12-31T10:00:00.000Z', class: 'write', tool: 'Write', action: 'write', target: 'src/città.mjs' })}\n`;
+const many = (bytes) => ROW.repeat(Math.ceil(bytes / Buffer.byteLength(ROW)));
+const lastLines = (root, n) => fs.readFileSync(path.join(root, LEDGER), 'utf8').trimEnd().split('\n').slice(-n).map((l) => JSON.parse(l));
+
+test('a ledger over 5 MB is read all the same: the switch is written once, and the old rows stay', () => {
+  const root = project({ rules: OFF });
+  const before = many(6_000_000);
+  put(root, LEDGER, before);
+  start(root);
+  start(root);
+  const [last, row] = lastLines(root, 2);
+  assert.equal(last.class, 'write', 'one row was added, not two');
+  assert.equal(row.action, 'boundaryNotice: off');
+  fs.appendFileSync(path.join(root, LEDGER), many(3_000_000));
+  const size = fs.statSync(path.join(root, LEDGER)).size;
+  start(root);
+  assert.equal(fs.statSync(path.join(root, LEDGER)).size, size, 'the row is found behind three million bytes of later rows');
+  assert.deepEqual(fs.readdirSync(path.join(root, '.emberdoor/audit')), ['actions.jsonl'], 'an audit trail is never rotated');
+});
+
+test('when the ledger is too long to search it says so to the person, not again after a compaction, and writes no guess', () => {
+  const root = project({ rules: OFF });
+  put(root, LEDGER, '');
+  fs.truncateSync(path.join(root, LEDGER), 65 * 1024 * 1024);
+  const said1 = told(root);
+  assert.match(said1, /actions\.jsonl/);
+  assert.match(said1, /engagement-rules\.json says off/);
+  assert.equal(told(root, { source: 'compact' }), '');
+  assert.equal(fs.statSync(path.join(root, LEDGER)).size, 65 * 1024 * 1024);
+});
+
+test('a ledger that cannot be written is said too', { skip: process.platform === 'win32' || process.getuid?.() === 0 }, () => {
+  const root = project({ rules: OFF });
+  put(root, LEDGER, ROW);
+  fs.chmodSync(path.join(root, LEDGER), 0o444);
+  assert.match(told(root), /EACCES/);
 });
 
 test('it is wired to the start of a session, and the manifest of the hooks pins it', () => {

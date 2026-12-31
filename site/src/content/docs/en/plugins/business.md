@@ -273,7 +273,8 @@ this is not a gate.
 `hooks/notice-switch.mjs` runs when a session starts. If `boundaryNotice` in `.emberdoor/engagement-rules.json` is not what
 the ledger last said, it adds a row with `class: "setting"` and `action: "boundaryNotice: off"` or `on`. In that row `ts` is
 when the change was seen, and `agent` is `null`, because who edited the file is not known. A change undone before the next
-session is not seen.
+session is not seen. The ledger is never cut or rotated. If the hook cannot search or write it (a link in its place, no
+permission, or no such row in its last 64 MB), it tells you when the session starts.
 
 ### Row format
 

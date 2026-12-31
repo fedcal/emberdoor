@@ -278,7 +278,9 @@ questo non è un gate.
 `hooks/notice-switch.mjs` parte all'inizio di una sessione. Se `boundaryNotice` in `.emberdoor/engagement-rules.json` non è
 quello che il registro dice per ultimo, aggiunge una riga con `class: "setting"` e `action: "boundaryNotice: off"` oppure
 `on`. In quella riga `ts` è quando il cambiamento è stato visto, e `agent` è `null`, perché non si sa chi ha modificato il
-file. Un cambiamento annullato prima della sessione successiva non si vede.
+file. Un cambiamento annullato prima della sessione successiva non si vede. Il registro non viene mai tagliato né diviso. Se
+l'hook non riesce a cercarvi o a scrivervi (un collegamento al suo posto, permessi mancanti, o nessuna riga di questo tipo
+negli ultimi 64 MB), te lo dice all'inizio della sessione.
 
 ### Formato della riga
 
