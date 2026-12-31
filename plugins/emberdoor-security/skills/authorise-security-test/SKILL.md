@@ -69,6 +69,19 @@ A changed document (`evidence-changed`) means a new reading by a person, not a n
 After the test, the tester sets `state` to `done`, or to `stopped` with the reason. When the work is over, the
 permission becomes `ended`.
 
+## The gate that reads these rows
+
+While this plugin is on, the hook `guard-active-tests` reads each shell command. A command that starts a known testing program
+is refused unless a covered test has begun, is not over, and holds every target written in the command. A covered run adds a
+line with the `engagementId` (the id of the permission) to `.emberdoor/audit/actions.jsonl`.
+
+- When it refuses, say why and stop. Never write the command another way, in a script or through another program to pass it.
+- It has no override, and `enforcement` does not change it. For an exercise lab on an isolated network the user, not you, may write
+  `"engagementGate": {"disabled": true, "reason": "...", "since": "YYYY-MM-DD"}` in `config.json`. Every run is then written
+  down with that reason, and each session says that it is off.
+- `node "${CLAUDE_PLUGIN_ROOT}/scripts/engagement-status.mjs"` says whether it is on, and which permission is open until when.
+- It is a seatbelt: it does not see a renamed program, a script file or a general program such as curl.
+
 Finish with the sentences the check prints about what it does not say. It does not judge whether a test is lawful.
 
 ## Names of people

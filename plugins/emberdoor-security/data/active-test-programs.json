@@ -1,0 +1,474 @@
+{
+  "_comment": "Programs whose only common use is an active security test, by category. The gate hooks/guard-active-tests.mjs matches them where a shell looks for a command, never in a text, a file name or an argument of another program. The six categories are the activities of the register test-authorisations. They follow the way Kali Linux groups its packages (source below); which program stands where is our own choice, and no package list was copied. General programs that also test (curl, ssh, nc, openssl) are not here: that is a limit of the gate. For each program, `reads` says where its targets stand: words = every word that is not an option, first = the first such word, option = only the options in `to`, none = it works on files and touches no system, never = its targets cannot be read from the command, so the gate always refuses it. `takes` lists options followed by a value that is no target, `to` options followed by a target, `from` options that take targets from a file or at random, which cannot be read here. An option in no list is taken to stand alone, so the word after it is read as a target and refused when it is none.",
+  "source": {
+    "title": "Kali Linux, metapackages",
+    "url": "https://www.kali.org/docs/general-use/metapackages/",
+    "checkedOn": "2026-12-31"
+  },
+  "categories": {
+    "network-scanning": {
+      "like": "kali-tools-information-gathering",
+      "programs": [
+        {
+          "names": [
+            "nmap"
+          ],
+          "reads": "words",
+          "takes": [
+            "-p",
+            "--exclude-ports",
+            "--top-ports",
+            "--port-ratio",
+            "-oN",
+            "-oX",
+            "-oG",
+            "-oA",
+            "-oS",
+            "--script",
+            "--script-args",
+            "--script-timeout",
+            "--min-rate",
+            "--max-rate",
+            "--min-hostgroup",
+            "--max-hostgroup",
+            "--min-parallelism",
+            "--max-parallelism",
+            "--host-timeout",
+            "--max-retries",
+            "--scan-delay",
+            "--max-scan-delay",
+            "-e",
+            "--exclude",
+            "--stylesheet",
+            "--version-intensity",
+            "--dns-servers",
+            "-PS",
+            "-PA",
+            "-PU"
+          ],
+          "from": [
+            "-iL",
+            "-iR",
+            "--excludefile",
+            "--resume"
+          ]
+        },
+        {
+          "names": [
+            "masscan"
+          ],
+          "reads": "words",
+          "takes": [
+            "-p",
+            "--ports",
+            "--rate",
+            "-e",
+            "--adapter",
+            "-oX",
+            "-oJ",
+            "-oL",
+            "-oG",
+            "-oB",
+            "--wait",
+            "--exclude"
+          ],
+          "from": [
+            "-iL",
+            "--includefile",
+            "--excludefile",
+            "-c",
+            "--conf",
+            "--resume",
+            "--readscan"
+          ]
+        },
+        {
+          "names": [
+            "rustscan"
+          ],
+          "reads": "option",
+          "to": [
+            "-a",
+            "--addresses"
+          ],
+          "takes": [
+            "-p",
+            "--ports",
+            "-r",
+            "--range",
+            "-b",
+            "--batch-size",
+            "-t",
+            "--timeout",
+            "-u",
+            "--ulimit"
+          ]
+        },
+        {
+          "names": [
+            "naabu"
+          ],
+          "reads": "option",
+          "to": [
+            "-host"
+          ],
+          "takes": [
+            "-p",
+            "-port",
+            "-tp",
+            "-top-ports",
+            "-rate",
+            "-c",
+            "-o"
+          ],
+          "from": [
+            "-list",
+            "-l"
+          ]
+        },
+        {
+          "names": [
+            "unicornscan",
+            "hping3",
+            "fping",
+            "arp-scan",
+            "netdiscover",
+            "zmap",
+            "onesixtyone",
+            "snmpwalk",
+            "enum4linux",
+            "enum4linux-ng",
+            "nbtscan",
+            "dnsenum",
+            "dnsrecon",
+            "fierce",
+            "amass"
+          ],
+          "reads": "never"
+        }
+      ]
+    },
+    "web-scanning": {
+      "like": "kali-tools-web",
+      "programs": [
+        {
+          "names": [
+            "nikto"
+          ],
+          "reads": "option",
+          "to": [
+            "-h",
+            "-host"
+          ],
+          "takes": [
+            "-p",
+            "-port",
+            "-o",
+            "-output",
+            "-Format",
+            "-Tuning",
+            "-timeout",
+            "-C",
+            "-Cgidirs",
+            "-Plugins",
+            "-useragent",
+            "-maxtime"
+          ]
+        },
+        {
+          "names": [
+            "gobuster",
+            "ffuf",
+            "feroxbuster"
+          ],
+          "reads": "option",
+          "to": [
+            "-u",
+            "--url"
+          ],
+          "takes": [
+            "-w",
+            "--wordlist",
+            "-t",
+            "--threads",
+            "-o",
+            "--output",
+            "-x",
+            "--extensions",
+            "-mc",
+            "-fc",
+            "-fs",
+            "-s",
+            "-rate",
+            "--rate-limit"
+          ],
+          "skip": [
+            "dir"
+          ],
+          "from": [
+            "-request",
+            "--request-file",
+            "--resume-from"
+          ]
+        },
+        {
+          "names": [
+            "wpscan"
+          ],
+          "reads": "option",
+          "to": [
+            "--url"
+          ],
+          "takes": [
+            "-e",
+            "--enumerate",
+            "-o",
+            "--output",
+            "-f",
+            "--format",
+            "-t",
+            "--max-threads",
+            "--throttle"
+          ]
+        },
+        {
+          "names": [
+            "nuclei"
+          ],
+          "reads": "option",
+          "to": [
+            "-u",
+            "-target"
+          ],
+          "takes": [
+            "-t",
+            "-templates",
+            "-s",
+            "-severity",
+            "-tags",
+            "-o",
+            "-output",
+            "-rl",
+            "-rate-limit",
+            "-c"
+          ],
+          "from": [
+            "-l",
+            "-list",
+            "-resume"
+          ]
+        },
+        {
+          "names": [
+            "whatweb",
+            "wafw00f"
+          ],
+          "reads": "words",
+          "takes": [
+            "-a",
+            "-o",
+            "--log-json",
+            "-v"
+          ],
+          "from": [
+            "-i",
+            "--input-file"
+          ]
+        },
+        {
+          "names": [
+            "dirb",
+            "dirbuster",
+            "wfuzz",
+            "zaproxy",
+            "zap.sh",
+            "zap-baseline",
+            "zap-full-scan",
+            "burpsuite",
+            "arachni",
+            "skipfish",
+            "joomscan",
+            "davtest"
+          ],
+          "reads": "never"
+        }
+      ]
+    },
+    "credential-testing": {
+      "like": "kali-tools-passwords",
+      "programs": [
+        {
+          "names": [
+            "hydra"
+          ],
+          "reads": "first",
+          "takes": [
+            "-l",
+            "-L",
+            "-p",
+            "-P",
+            "-C",
+            "-e",
+            "-t",
+            "-T",
+            "-w",
+            "-W",
+            "-c",
+            "-s",
+            "-o",
+            "-b",
+            "-m",
+            "-x"
+          ],
+          "from": [
+            "-M",
+            "-R"
+          ]
+        },
+        {
+          "names": [
+            "john",
+            "hashcat",
+            "hashid",
+            "hash-identifier"
+          ],
+          "reads": "none"
+        },
+        {
+          "names": [
+            "medusa",
+            "ncrack",
+            "patator",
+            "crowbar",
+            "cewl",
+            "brutespray",
+            "kerbrute",
+            "thc-pptp-bruter"
+          ],
+          "reads": "never"
+        }
+      ]
+    },
+    "exploitation": {
+      "like": "kali-tools-exploitation",
+      "programs": [
+        {
+          "names": [
+            "sqlmap"
+          ],
+          "reads": "option",
+          "to": [
+            "-u",
+            "--url"
+          ],
+          "takes": [
+            "-p",
+            "--data",
+            "--cookie",
+            "--level",
+            "--risk",
+            "--dbms",
+            "--technique",
+            "--threads",
+            "--delay",
+            "--timeout",
+            "--retries",
+            "--output-dir",
+            "-H",
+            "--headers",
+            "--user-agent"
+          ],
+          "from": [
+            "-m",
+            "-r",
+            "-l",
+            "-g",
+            "-c",
+            "-d",
+            "-x",
+            "--sitemap"
+          ]
+        },
+        {
+          "names": [
+            "msfconsole",
+            "msfvenom",
+            "msfdb",
+            "msfrpcd",
+            "armitage",
+            "commix",
+            "routersploit",
+            "rsf.py",
+            "beef-xss",
+            "setoolkit",
+            "xsser",
+            "crackmapexec",
+            "netexec",
+            "nxc"
+          ],
+          "reads": "never"
+        }
+      ]
+    },
+    "wireless-testing": {
+      "like": "kali-tools-wireless, kali-tools-802-11 and kali-tools-bluetooth",
+      "programs": [
+        {
+          "names": [
+            "aireplay-ng",
+            "airodump-ng",
+            "airbase-ng",
+            "aircrack-ng",
+            "airmon-ng",
+            "wifite",
+            "reaver",
+            "bully",
+            "mdk3",
+            "mdk4",
+            "kismet",
+            "hcxdumptool",
+            "fluxion",
+            "bettercap"
+          ],
+          "reads": "never"
+        }
+      ]
+    },
+    "post-exploitation": {
+      "like": "kali-tools-post-exploitation and kali-tools-sniffing-spoofing",
+      "programs": [
+        {
+          "names": [
+            "mimikatz",
+            "evil-winrm",
+            "bloodhound-python",
+            "sharphound",
+            "rubeus",
+            "powersploit",
+            "empire",
+            "starkiller",
+            "responder",
+            "linpeas",
+            "linpeas.sh",
+            "winpeas",
+            "winpeasx64",
+            "chisel",
+            "ligolo-ng",
+            "weevely",
+            "impacket-psexec",
+            "impacket-wmiexec",
+            "impacket-smbexec",
+            "impacket-secretsdump",
+            "impacket-ntlmrelayx",
+            "psexec.py",
+            "wmiexec.py",
+            "smbexec.py",
+            "secretsdump.py",
+            "ntlmrelayx.py"
+          ],
+          "reads": "never"
+        }
+      ]
+    }
+  }
+}

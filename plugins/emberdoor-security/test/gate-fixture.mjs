@@ -1,0 +1,50 @@
+/**
+ * An invented engagement around the present moment, and the gate run as Claude Code runs it: a process, a payload on its
+ * input, an exit code. Every address belongs to a range kept for documentation (RFC 5737) and nothing is ever started.
+ */
+import crypto from 'node:crypto';
+import { spawnSync } from 'node:child_process';
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+import { project } from './project.mjs';
+
+const HOOK = fileURLToPath(new URL('../hooks/guard-active-tests.mjs', import.meta.url));
+const HOUR = 3_600_000;
+export const at = (hours) => new Date(Date.now() + hours * HOUR).toISOString().replace(/\.\d+Z$/, 'Z');
+const DOCUMENT = 'An invented permission, signed by nobody.\n';
+export const sha256 = (text) => crypto.createHash('sha256').update(text).digest('hex');
+
+export const permission = (change = {}) => ({
+  id: 'auth-1', client: 'Example Shop', authoriser: 'Ada Example', authoriserRole: 'managing director',
+  document: { path: 'docs/permission.txt', sha256: sha256(DOCUMENT) }, signedOn: at(-240).slice(0, 10), validFrom: at(-48), validTo: at(48),
+  timeZone: 'UTC', allowedHours: '00:00-24:00', allowedDays: ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'],
+  inScope: ['192.0.2.0/28', 'staging.example.com', 'http://192.0.2.5/shop'], outOfScope: ['address:192.0.2.10'], addresses: ['staging.example.com = 192.0.2.3'], addressesConfirmedBy: 'Ada Example', addressesReply: 'docs/permission.txt',
+  allowedActivities: ['network-scanning', 'web-scanning', 'credential-testing', 'exploitation'], haltingCriteria: 'A service stops answering.',
+  ownerContact: 'Ada Example', ownerReach: 'ada@example.com', emergencyContact: 'Grace Example', emergencyReach: 'oncall@example.com', testerContact: 'Alan Example', testerReach: 'alan@example.com',
+  hosting: 'own', dataHandling: 'Deleted after the report.', state: 'in-force', ...change,
+});
+export const planned = (activity = 'network-scanning', change = {}) => ({
+  id: `test-${activity}`, authorisation: 'auth-1', activity, targets: ['192.0.2.0/29', 'staging.example.com'], startsAt: at(-1), endsAt: at(1), tester: 'Alan Example', state: 'planned', ...change,
+});
+
+/** `config` and `overrides` are written beside the registers. `null` in `permissions` or `tests` leaves that register out. */
+export function engagement({ permissions = [permission()], tests = [planned()], config = {}, overrides = null, document = DOCUMENT, files = {} } = {}) {
+  return project(
+    { 'docs/permission.txt': document, '.emberdoor/config.json': config, ...(overrides ? { '.emberdoor/overrides.json': overrides } : {}), ...files },
+    { ...(permissions ? { 'test-authorisations': permissions } : {}), ...(tests ? { 'security-tests': tests } : {}) },
+  );
+}
+export const ledger = (root) => {
+  const file = path.join(root, '.emberdoor', 'audit', 'actions.jsonl');
+  return fs.existsSync(file) ? fs.readFileSync(file, 'utf8').trim().split('\n').map((l) => JSON.parse(l)) : [];
+};
+
+/** What the gate answers: { denied, reason }. Anything on stdout, or a deny with no reason, is a broken gate. */
+export function gate(root, command, { tool = 'Bash', event = 'PreToolUse', raw = null, env = {} } = {}) {
+  const payload = raw ?? JSON.stringify({ session_id: 's-1', hook_event_name: event, tool_name: tool, tool_input: { command }, cwd: root });
+  const r = spawnSync(process.execPath, [HOOK], { input: payload, encoding: 'utf8', cwd: root, env: { ...process.env, ...env } });
+  if (r.stdout !== '' || ![0, 2].includes(r.status) || (r.status === 2) !== (r.stderr !== '')) throw new Error(`the gate broke its contract: ${JSON.stringify({ status: r.status, stdout: r.stdout, stderr: r.stderr })}`);
+  return { denied: r.status === 2, reason: r.stderr };
+}

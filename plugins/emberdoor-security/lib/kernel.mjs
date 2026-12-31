@@ -26,6 +26,19 @@ const MODULES = {
   'parse/index.mjs': ['cidrContains', 'cidrOverlaps', 'createCalendar', 'parseCidr', 'parseCsv', 'parseHolidays', 'parseYaml'],
   'emberdoor.mjs': ['config'],
 };
+/** What the gate of active tests needs besides: how the kernel reads a command line, and where a project keeps its state. */
+export const GATE_MODULES = Object.freeze({
+  ...MODULES,
+  'switchboard-write.mjs': ['tokenize', 'quoteReadings'],
+  'nested-commands.mjs': ['nestedCommands'],
+  'heredoc-data.mjs': ['commandRulesText'],
+  'shell-comments.mjs': ['withoutComments', 'withoutPwshComments'],
+  'shell-pwsh.mjs': ['normalisePwsh'],
+  'shown-command.mjs': ['withoutSecrets'],
+  'safe-write.mjs': ['safeAppend', 'safeMkdir'],
+  'state-folders.mjs': ['stateBases', 'stateBase'],
+  'emberdoor.mjs': ['config', 'policyChain'],
+});
 
 /** The lib folders to try, in order. A PATH entry that is not absolute is skipped: it depends on where we stand. */
 export function kernelPlaces({ env = process.env, pluginRoot = PLUGIN_ROOT } = {}) {
@@ -35,11 +48,11 @@ export function kernelPlaces({ env = process.env, pluginRoot = PLUGIN_ROOT } = {
   return [path.join(pluginRoot, '..', KERNEL, 'lib'), ...onPath];
 }
 
-export async function loadKernel(opts = {}) {
+export async function loadKernel({ modules = MODULES, ...opts } = {}) {
   const lib = kernelPlaces(opts).find((dir) => fs.existsSync(path.join(dir, 'registers.mjs')));
   if (!lib) return { error: `the plugin ${KERNEL} was not found: install and enable it, then try again` };
   const out = {};
-  for (const [file, names] of Object.entries(MODULES)) {
+  for (const [file, names] of Object.entries(modules)) {
     let mod;
     try { mod = await import(pathToFileURL(path.join(lib, file)).href); } catch (e) {
       return { error: `${KERNEL} cannot be used (${file}: ${e.message}): update it` };

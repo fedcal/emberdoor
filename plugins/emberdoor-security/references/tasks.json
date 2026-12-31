@@ -61,6 +61,18 @@
       "tests": ["test/test-authorisation.test.mjs"]
     },
     {
+      "id": "stop-an-active-test-without-permission",
+      "title": "Refuse a testing program unless a written permission covers its kind, its target and this moment, and write down each run",
+      "driver": "R",
+      "source": "ROADMAP.md, M34",
+      "covered": true,
+      "assets": [
+        { "type": "check", "path": "scripts/engagement-status.mjs" },
+        { "type": "skill", "path": "skills/authorise-security-test/SKILL.md" }
+      ],
+      "tests": ["test/guard-active-tests.test.mjs", "test/programs.test.mjs"]
+    },
+    {
       "id": "write-the-rules-of-an-engagement",
       "title": "Draft complete rules of engagement and report findings with the command, time and target of each",
       "driver": "R",
