@@ -1,4 +1,5 @@
 /** choose-pattern (ROADMAP M150): the catalogue is complete, and a choice without a reason is refused. */
+import './fixtures/own-home.mjs';
 import { test, describe, after } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';

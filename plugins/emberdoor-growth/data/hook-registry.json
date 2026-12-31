@@ -1,0 +1,38 @@
+{
+  "_comment": "The hooks this plugin registers in hooks/hooks.json: what each is for, the configuration keys that change it, and what it does when it crashes or cannot read its input. The kernel loads this file from enabled plugins (emberdoor-core/lib/hook-registry.mjs); `emberdoor hooks list` prints it with the effective state of each hook, and a test proves every failure policy against the real script.",
+  "hooks": {
+    "guard-claims.mjs": {
+      "id": "guard-claims",
+      "class": "gate",
+      "summary": "Asks before outbound copy that carries an unsubstantiated claim is written.",
+      "requiresInit": true,
+      "switches": [
+        {
+          "key": "enforcement",
+          "off": [
+            "off"
+          ]
+        },
+        {
+          "key": "growth.claimGuard",
+          "off": [
+            false
+          ]
+        }
+      ],
+      "keys": [
+        "enforcement",
+        "growth.claimGuard"
+      ],
+      "failure": {
+        "crash": "deny",
+        "unreadableInput": "deny"
+      },
+      "stdin": {
+        "idleMs": 2000,
+        "maxBytes": 33554432,
+        "onLimit": "deny"
+      }
+    }
+  }
+}

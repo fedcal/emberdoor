@@ -1,5 +1,6 @@
 // ROADMAP M90: the home pages show every plugin of the marketplace with its status, and the
 // departments that have no plugin yet, marked planned, each with its milestone.
+import './fixtures/own-home.mjs';
 import { test, describe } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';

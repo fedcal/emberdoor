@@ -1,5 +1,6 @@
 // The key that tells the sessions this computer saw (lib/corrections-key.mjs): where it is, who makes it, and what
 // is said when it cannot be used. Every test has its own project and its own Claude Code folder.
+import './fixtures/own-home.mjs';
 import { test, describe, beforeEach, afterEach, mock } from 'node:test';
 import assert from 'node:assert/strict';
 import crypto from 'node:crypto';

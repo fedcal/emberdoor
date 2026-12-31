@@ -10,6 +10,7 @@
 // none 0.3.5 refused is let through is in verify-gate-floor.test.mjs. A file whose place the line does
 // not give, written after a pass, is a warning at every level.
 // Every test here failed on 542247c. Where a condition has two sides, one test holds both.
+import './fixtures/own-home.mjs';
 import { test, describe, after } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';

@@ -2,6 +2,7 @@
  * A file name cut out of the value of a variable, or changed in it: `${X%.bak}`, `${X#…}`, `${X/a/b}`, `${X:0:n}`.
  * The gate is asked; no command here is run. D/ stands for the folder of the settings.
  */
+import './fixtures/own-home.mjs';
 import { test, describe } from 'node:test';
 import assert from 'node:assert/strict';
 

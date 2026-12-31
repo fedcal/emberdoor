@@ -11,7 +11,12 @@ import { endHook, hookEnded, settleHook, writeAll } from './hook-end.mjs';
 import { validateTokenBudgets } from './token-budgets.mjs';
 import path from 'node:path';
 import { validConnectors } from './outward-tools.mjs';
+import { KERNEL_KEYS, LOCKS_KEY, hasKey } from './config-keys.mjs';
+import { LOCAL_FILE, parseLocks, resolveLayers } from './config-layers.mjs';
+import { applyLayers as applyTo } from './layer-apply.mjs';
+import { holdNote, rememberHolds, setLayerSession } from './layer-session.mjs';
 import { envValue } from './names.mjs';
+import { HOOK_STDIN_RULE, stdinLimitsOf } from './stdin-limits.mjs';
 import { NEW_STATE_DIR, hasState, stateBase, stateFiles } from './state-folders.mjs';
 import { OVERHEAD_BUDGET, strictest } from './strictest.mjs';
 import { fileURLToPath } from 'node:url';
@@ -88,7 +93,7 @@ const GATE_SETTINGS = ['enforcement', 'protectedPaths', 'secretScan', 'readBefor
  * What a gate enforces at `cwd`: `{ root, top, chain, cfg }`, or null when no `.emberdoor/` governs
  * it (the project never ran `emberdoor init`, so the gate stays silent).
  *
- * One level may hold several state folders (lib/state-folders.mjs); config(), activeOverride() and
+ * One level may hold several state folders (lib/state-folders.mjs); teamConfig(), activeOverride() and
  * the approvals reader already answer for all of them, so a level has one vote here.
  *
  * THE INVARIANT: merging several `.emberdoor/` directories never weakens any gate. Anything below an
@@ -114,15 +119,26 @@ const GATE_SETTINGS = ['enforcement', 'protectedPaths', 'secretScan', 'readBefor
  * earlier merge read toolClasses and overrides from the nearest config alone, so a planted
  * `sub/.emberdoor/config.json` could exempt a Slack send or carry its own overrides.
  */
-export function gatePolicy(cwd) {
+export function gatePolicy(cwd, opts = {}) {
   const chain = policyChain(cwd);
   if (!chain.length) return null;
+  // The team files of every governing directory are joined strictest-wins (below); the personal
+  // layers and the managed layer are then applied to that position, bounded by the team's locks
+  // (applyLayers, ADR-0006 K5). A planted `.emberdoor/` can still only tighten: no local file but
+  // the outermost directory's is read.
+  const { root, merged } = teamPosition(chain);
+  const applied = applyLayers(merged, chain, { root, ...opts });
+  rememberHolds(applied.held);
+  return { root, top: chain[chain.length - 1], chain, cfg: applied.config };
+}
+
+/** The team position of a chain of governing directories: `{ root, merged }` (fact-0026). */
+function teamPosition(chain) {
   // stateBase() prefers a folder with a config.json, so paths(d).config exists when any does.
   const configured = chain.filter((d) => fs.existsSync(paths(d).config));
   const root = configured[0] || chain[0];
-  const cfgs = chain.map((d) => config(d));
-  const cfg = strictest(cfgs, cfgs[chain.indexOf(root)], GATE_SETTINGS);
-  return { root, top: chain[chain.length - 1], chain, cfg };
+  const cfgs = chain.map((d) => teamConfig(d));
+  return { root, merged: strictest(cfgs, cfgs[chain.indexOf(root)], GATE_SETTINGS) };
 }
 
 /**
@@ -189,7 +205,7 @@ export const DEFAULT_PROTECTED_PATHS = Object.freeze([
   '.github/workflows/**', '**/*.lock', 'package-lock.json', 'db/migrations/**',
   // Emberdoor's own switchboard: an edit here can turn every gate off. Listed for the reader of a new
   // config; the protection, under every name, is ALWAYS_PROTECTED in write-rules.mjs.
-  ...['config', 'overrides', 'approvals'].map((file) => `**/${NEW_STATE_DIR}/${file}.json`),
+  ...['config.json', LOCAL_FILE, 'overrides.json', 'approvals.json'].map((file) => `**/${NEW_STATE_DIR}/${file}`),
   // lint
   '**/.eslintrc', '**/.eslintrc.*', '**/eslint.config.*', '**/.stylelintrc', '**/.stylelintrc.*',
   '**/stylelint.config.*', '**/ruff.toml', '**/.ruff.toml', '**/.flake8', '**/.pylintrc',
@@ -244,6 +260,12 @@ function configDefaults() {
   };
 }
 
+/** The configuration `emberdoor init` writes, and what `install.mjs --dry-run` judges a profile against. */
+export function initialConfig() {
+  const { enforcement, indexTokenBudget, handoffSummaryTokenBudget, secretScan, verifyOnStop, protectedPaths } = configDefaults();
+  return { enforcement, indexTokenBudget, handoffSummaryTokenBudget, secretScan, verifyOnStop, protectedPaths };
+}
+
 const VERIFY_KINDS = ['test', 'build', 'lint', 'typecheck'];
 const CLAIM_KINDS = [...VERIFY_KINDS, 'done'];
 const stringList = (v) => Array.isArray(v) && v.every((x) => typeof x === 'string' && x.trim() !== '');
@@ -294,6 +316,7 @@ const CONFIG_RULES = {
   },
   readBeforeWrite: bool,
   hookTiming: bool,
+  hookStdin: HOOK_STDIN_RULE,
   secretScan: bool,
   verifyOnStop: bool,
   defaultBranchCommit: { check: (v) => ['off', 'ask', 'deny'].includes(v), expected: 'one of "off", "ask", "deny"' },
@@ -376,7 +399,7 @@ const MEMORY_RETRIEVAL_RULES = {
 /** The rule for a setting. A key such as `constructor`, which every object inherits, has none. */
 const ownRule = (rules, key) => (Object.hasOwn(rules, key) ? rules[key] : undefined);
 /** `key` as shown() gives it. The troubleshooting page is made from this line. */
-const unknownSetting = (issues, key) => issues.push(`config.json: unknown setting "${key}" — Emberdoor reads none of it`);
+const unknownSetting = (issues, key, label = 'config.json') => issues.push(`${label}: unknown setting "${key}" — Emberdoor reads none of it`);
 
 /**
  * The effective configuration plus every reason it differs from the file on disk.
@@ -396,82 +419,129 @@ export function readConfig(root, { pluginIssues = null, file = paths(root).confi
   try {
     raw = JSON.parse(readPlain(file));
   } catch (err) {
-    if (err.code === 'ENOENT') return { config: defaults, issues };
+    if (err.code === 'ENOENT') return { config: defaults, issues, set: {}, locks: undefined };
     issues.push(err instanceof SyntaxError
       ? 'config.json is not valid JSON — every setting in it is being ignored'
       : `config.json cannot be read (${err.code}) — every setting in it is being ignored`);
-    return { config: defaults, issues };
+    return { config: defaults, issues, set: {}, locks: undefined, unreadable: true };
   }
   if (!isPlainObject(raw)) {
     issues.push(`config.json must contain a JSON object, not ${jsonType(raw)} — every setting in it is being ignored`);
-    return { config: defaults, issues };
+    return { config: defaults, issues, set: {}, locks: undefined, unreadable: true };
   }
-
+  const checked = checkConfigObject(raw, { label: 'config.json', pluginIssues, team: true });
   const merged = { ...defaults };
+  for (const key of Object.keys(raw)) {
+    if (key === 'memoryRetrieval' || key === '__proto__') continue; // the first is below, sub-key by sub-key; the other would set the prototype
+    // A `_` key is by convention a comment, as in overrides.json. The reserved `locks` key stays
+    // in the object a writer puts back (`emberdoor profile` rewrites the team file and must never
+    // drop a lock), but it is not a setting: no reader looks it up here. Its problems are reported
+    // by configLayers(), which knows the plugins' keys too.
+    if (key.startsWith('_') || key === LOCKS_KEY) merged[key] = raw[key];
+    else if (Object.hasOwn(checked.set, key)) merged[key] = checked.set[key];
+  }
+  // A partial object keeps the defaults of the sub-keys it does not name.
+  merged.verify = { ...defaults.verify, ...merged.verify };
+  merged.tdd = { ...defaults.tdd, ...merged.tdd };
+  merged.memoryRetrieval = { ...defaults.memoryRetrieval, ...(checked.set.memoryRetrieval || {}) };
+  issues.push(...checked.issues);
+  return { config: merged, issues, set: checked.set, locks: raw[LOCKS_KEY] };
+}
+
+/**
+ * Type-check one layer's JSON object: `{ set, issues, rejected, unknown }`, the last two the names
+ * of the top-level settings refused for their value and of those no rule covers. `set` holds only what the object sets and
+ * Emberdoor accepts (an unknown key is kept, as it always was, and reported); nothing is merged
+ * with the defaults here. The same rules apply to the team file and to a personal layer, so a
+ * value of the wrong type is refused in every layer. `locks` is valid in the team file only.
+ */
+function checkConfigObject(raw, { label, pluginIssues = null, team = false }) {
+  const issues = [];
+  const set = {};
+  const rejected = [];
+  const unknown = [];
   for (const [key, value] of Object.entries(raw)) {
-    if (key === '__proto__') continue; // it would set the prototype: settings nobody validated
-    if (key.startsWith('_')) { merged[key] = value; continue; } // by convention a comment, as in overrides.json
+    if (key.startsWith('_')) continue; // a comment, and `__proto__`, which an assignment below would obey
+    if (key === LOCKS_KEY) {
+      if (!team) issues.push(`${label}: "${LOCKS_KEY}" is read from the team file only: a personal layer locks nothing`);
+      continue;
+    }
     if (key === 'memoryRetrieval') continue; // handled below, sub-key by sub-key
     if (key === 'tokenBudgets') {
       // Entry by entry: a budget with mode "stop" is rejected with a message, never accepted and ignored.
       const v = validateTokenBudgets(value);
-      merged.tokenBudgets = v.budgets;
+      set.tokenBudgets = v.budgets;
       issues.push(...v.issues);
+      if (v.issues.length) rejected.push(key);
       continue;
     }
     const rule = ownRule(CONFIG_RULES, key);
     if (!rule) {
-      merged[key] = value;
+      set[key] = value;
+      unknown.push(key);
       const owned = pluginIssues ? pluginIssues(key, value) : null;
       if (owned) issues.push(...owned);
-      else unknownSetting(issues, shown(key));
+      else unknownSetting(issues, shown(key), label);
       continue;
     }
     if (!rule.check(value)) {
-      issues.push(`config.json: "${key}" must be ${rule.expected}, got ${shownJson(value)} — using the built-in default instead`);
+      issues.push(`${label}: "${key}" must be ${rule.expected}, got ${shownJson(value)} — using the built-in default instead`);
+      rejected.push(key);
       continue;
     }
-    merged[key] = value;
+    set[key] = value;
   }
 
-  // A partial object keeps the defaults of the sub-keys it does not name.
-  merged.verify = { ...defaults.verify, ...merged.verify };
-  merged.tdd = { ...defaults.tdd, ...merged.tdd };
-
-  merged.memoryRetrieval = { ...defaults.memoryRetrieval };
   if ('memoryRetrieval' in raw) {
     if (!isPlainObject(raw.memoryRetrieval)) {
-      issues.push(`config.json: "memoryRetrieval" must be an object, got ${shownJson(raw.memoryRetrieval)} — using the built-in default instead`);
+      issues.push(`${label}: "memoryRetrieval" must be an object, got ${shownJson(raw.memoryRetrieval)} — using the built-in default instead`);
     } else {
+      set.memoryRetrieval = {};
       for (const [key, value] of Object.entries(raw.memoryRetrieval)) {
+        if (key.startsWith('__')) continue;
         const rule = ownRule(MEMORY_RETRIEVAL_RULES, key);
         if (!rule) {
-          if (key !== '__proto__') merged.memoryRetrieval[key] = value;
-          issues.push(`config.json: unknown setting "memoryRetrieval.${shown(key)}" — Emberdoor reads none of it`);
+          set.memoryRetrieval[key] = value;
+          issues.push(`${label}: unknown setting "memoryRetrieval.${shown(key)}" — Emberdoor reads none of it`);
           continue;
         }
         if (!rule.check(value)) {
-          issues.push(`config.json: "memoryRetrieval.${key}" must be ${rule.expected}, got ${shownJson(value)} — using the built-in default instead`);
+          issues.push(`${label}: "memoryRetrieval.${key}" must be ${rule.expected}, got ${shownJson(value)} — using the built-in default instead`);
           continue;
         }
-        merged.memoryRetrieval[key] = value;
+        set.memoryRetrieval[key] = value;
       }
     }
   }
-
-  return { config: merged, issues };
+  return { set, issues, rejected, unknown };
 }
 
 /**
- * Emberdoor configuration with defaults. `.emberdoor/config.json` overrides, if it type-checks. With
- * several state folders in `root`, the strictest vote for each kernel setting (lib/strictest.mjs);
- * what a file itself says is readConfig().
+ * The team layer of one directory, with the defaults: what `.emberdoor/config.json` says and
+ * nothing else. With several state folders in `root`, the strictest vote for each kernel setting
+ * (lib/strictest.mjs); what a file itself says is readConfig(). Every WRITER reads this and never
+ * config(): `emberdoor profile` rewrites the team file from it, so a personal value must not be in
+ * it (ADR-0006 R7).
  */
-export function config(root) {
-  const files = stateFiles(root, 'config.json');
-  if (files.length < 2) return readConfig(root).config;
-  const cfgs = files.map((file) => readConfig(root, { file }).config);
-  return strictest(cfgs, cfgs[0]);
+export function teamConfig(root) {
+  const cfgs = teamFiles(root).map((team) => team.config);
+  return cfgs.length < 2 ? cfgs[0] : strictest(cfgs, cfgs[0]);
+}
+
+/** readConfig() of the team file of each state folder of `root`: one answer when there is one folder, or none. */
+const teamFiles = (root) => stateFiles(root, 'config.json').map((file) => ({ ...readConfig(root, { file }), file }));
+
+/** Apply the personal and the managed layer to a team position: lib/layer-apply.mjs, with this module's readers. */
+const applyLayers = (position, chain, opts) => applyTo(position, chain, { teamFiles, checkConfigObject, ...opts });
+
+/**
+ * Emberdoor configuration in effect for `root`: the defaults, then the global layer, then the team
+ * file of `root` (teamConfig), then the local layer, with the team's locks applied and the managed
+ * layer on top (lib/config-layers.mjs). A project with only its team file resolves exactly as it
+ * always did.
+ */
+export function config(root, opts = {}) {
+  return applyLayers(teamConfig(root), policyChain(root), { root, ...opts }).config;
 }
 
 /** Every setting in `.emberdoor/config.json` that is being ignored, and why; with several folders, in which. */
@@ -481,21 +551,47 @@ export function configIssues(root, opts = {}) {
   return files.flatMap((file) => readConfig(root, { ...opts, file }).issues.map((issue) => `${path.basename(path.dirname(file))}/${issue}`));
 }
 
+function fileState(file) {
+  if (!fs.existsSync(file)) return 'absent';
+  try {
+    JSON.parse(readPlain(file));
+    return 'ok';
+  } catch {
+    return 'unreadable';
+  }
+}
+
+/**
+ * Everything `emberdoor config show` and `emberdoor doctor` print about the layers: the layer files
+ * and their state, the governing directories, and one row per key with its value, origin, lock
+ * and what a personal layer did to it. The position is the one the gates enforce (gatePolicy).
+ * @param {{registry?: object[], pluginIssues?: Function, layerOptions?: object}} [opts]
+ */
+export function configLayers(root, opts = {}) {
+  const chain = policyChain(root);
+  const position = chain.length ? teamPosition(chain).merged : teamConfig(root);
+  const out = applyLayers(position, chain, { root, ...opts });
+  const dirs = chain.length ? chain : [root];
+  const teams = dirs.flatMap((dir) => teamFiles(dir).map((team) => ({ ...team, dir })));
+  const registry = opts.registry ?? KERNEL_KEYS;
+  const keys = out.keys ?? resolveLayers({ registry, team: position, teamSets: (key) => teams.some((t) => hasKey(t.set, key)) }).keys;
+  const teamLayers = teams.map((t) => ({ layer: 'team', file: t.file, state: fileState(t.file), dir: t.dir }));
+  const lockIssues = teams.flatMap((t) => parseLocks(t.locks, registry, 'config.json').issues);
+  // What made Emberdoor hold the stricter side, for doctor, `config show` and session start.
+  const uncertain = [
+    ...out.layers.filter((l) => l.note).map((l) => l.note),
+    ...teams.flatMap((t) => (t.unreadable ? [`${t.file} cannot be read, so no personal layer loosens a gate here`] : [])),
+  ];
+  return { config: out.config, keys, governing: chain, layers: [...out.layers, ...teamLayers], issues: out.issues, lockIssues, uncertain };
+}
+
 /**
  * "absent" | "ok" | "unreadable". config() falls back to defaults on both absent and
  * unreadable, which silently discarded a project's protectedPaths and secretScan while
  * doctor reported the file as healthy. With several state folders, one unreadable file is enough.
  */
 export function configState(root) {
-  const states = stateFiles(root, 'config.json').map((file) => {
-    if (!fs.existsSync(file)) return 'absent';
-    try {
-      JSON.parse(readPlain(file));
-      return 'ok';
-    } catch {
-      return 'unreadable';
-    }
-  });
+  const states = stateFiles(root, 'config.json').map(fileState);
   return ['unreadable', 'ok'].find((state) => states.includes(state)) ?? 'absent';
 }
 
@@ -1106,6 +1202,11 @@ export function recordMetric(root, event) {
 function installHookTimer() {
   const script = process.argv[1];
   if (!script || path.basename(path.dirname(script)) !== 'hooks') return;
+  // A hook of another plugin that asks this kernel for the level times itself, or does not.
+  try {
+    const own = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'hooks');
+    if (fs.realpathSync.native(path.dirname(script)) !== fs.realpathSync.native(own)) return;
+  } catch { return; }
   const hook = path.basename(script).replace(/\.mjs$/, '');
   process.once('exit', (code) => {
     try {
@@ -1349,15 +1450,58 @@ export function loadSchema(id, schemaDir) {
 
 /* ------------------------------------------------------------ hook plumbing */
 
-async function readStdinText() {
-  const chunks = [];
-  for await (const chunk of process.stdin) chunks.push(chunk);
-  return Buffer.concat(chunks).toString('utf8').trim();
+/**
+ * The limits of the running hook, found by the script's file name: what data/hook-registry.json declares, with the
+ * project's `hookStdin` applied inside two ceilings (lib/stdin-limits.mjs). The payload is not read yet, so the project
+ * is the one Claude Code started the hook in. No environment variable moves a limit.
+ */
+export function stdinLimits(script = process.argv[1]) {
+  return stdinLimitsOf(path.join(path.dirname(fileURLToPath(import.meta.url)), '..'), path.basename(String(script)), hookStdinHere);
+}
+
+/** `hookStdin` as the configuration layers give it where this process runs; undefined when nothing sets it. */
+export const hookStdinHere = () => gatePolicy(process.env.CLAUDE_PROJECT_DIR || process.cwd())?.cfg.hookStdin;
+
+/**
+ * Read stdin to its end, inside the hook's limits. Rejects with `code: "STDIN_IDLE"` when no
+ * byte arrives for `idleMs` and the pipe is still open, and with `code: "STDIN_TOO_LARGE"` on the
+ * first byte past `maxBytes`; in both cases stdin is destroyed, so a hook that simply returns
+ * afterwards is not kept alive by the open pipe. The message of a limit error is safe to show:
+ * it holds numbers only, never payload text.
+ */
+function readStdinText({ idleMs, maxBytes } = stdinLimits()) {
+  return new Promise((resolve, reject) => {
+    const stdin = process.stdin;
+    const chunks = [];
+    let size = 0;
+    let settled = false;
+    let timer = null;
+    const settle = (err, text) => {
+      if (settled) return;
+      settled = true;
+      clearTimeout(timer);
+      if (!err) { resolve(text); return; }
+      try { stdin.destroy(); } catch { /* already closed */ }
+      reject(err);
+    };
+    const limit = (code, message) => Object.assign(new Error(message), { code });
+    timer = setTimeout(() => settle(limit('STDIN_IDLE', `stdin was not closed within ${idleMs} ms`)), idleMs);
+    stdin.on('data', (chunk) => {
+      if (settled) return;
+      size += chunk.length;
+      if (size > maxBytes) { settle(limit('STDIN_TOO_LARGE', `stdin is larger than the ${maxBytes}-byte limit this hook reads`)); return; }
+      chunks.push(typeof chunk === 'string' ? Buffer.from(chunk) : chunk);
+      timer.refresh();
+    });
+    stdin.on('end', () => settle(null, Buffer.concat(chunks).toString('utf8').trim()));
+    stdin.on('error', (err) => settle(err));
+  });
 }
 
 /**
- * The payload for a hook that must never block: context injection, ledgers, telemetry, Stop
- * and SubagentStop. Anything unreadable becomes `{}` and the hook degrades to no opinion.
+ * The payload for a hook that must never block: context injection, ledgers and telemetry (a
+ * stop gate uses readStopGateInput() below). Anything unreadable becomes `{}` and the hook degrades to no opinion; so does
+ * a pipe that is never closed and a payload over the hook's cap (stdinLimits above).
  * A GATE must not use this — see readGateInput().
  */
 export async function readHookInput() {
@@ -1373,10 +1517,35 @@ export async function readHookInput() {
     // a stack trace on stderr. A non-object is as unreadable as invalid JSON.
     const parsed = JSON.parse(raw);
     setEventContext(parsed);
+    setLayerSession(parsed?.session_id);
     return isPlainObject(parsed) ? parsed : {};
   } catch {
     return {};
   }
+}
+
+/**
+ * The payload for a stop gate (Stop, SubagentStop): `{ input, problem, atLimit }`. Unlike
+ * readHookInput() it says when the payload could not be read, so lib/stop-gate.mjs can block once
+ * instead of passing unseen; `atLimit` separates the stdin limits (stdinLimits above), which
+ * follow the hook's declared `stdin.onLimit`.
+ */
+export async function readStopGateInput() {
+  let raw;
+  try {
+    raw = await readStdinText();
+  } catch (err) {
+    const atLimit = Boolean(err && (err.code === 'STDIN_IDLE' || err.code === 'STDIN_TOO_LARGE'));
+    return { input: {}, problem: atLimit ? 'stdin reached a limit' : 'stdin could not be read', atLimit };
+  }
+  if (!raw) return { input: {}, problem: 'stdin was empty', atLimit: false };
+  let parsed = null;
+  try { parsed = JSON.parse(raw); } catch { /* reported below */ }
+  if (!isPlainObject(parsed)) return { input: {}, problem: 'stdin is not a JSON object', atLimit: false };
+  // The payload was read: a failure from here on is a crash of the gate and is reported as one.
+  try { setEventContext(parsed); } catch { /* the join keys of the metrics stay empty */ }
+  setLayerSession(parsed.session_id);
+  return { input: parsed, problem: null, atLimit: false };
 }
 
 /**
@@ -1391,8 +1560,10 @@ export async function readGateInput() {
   let raw;
   try {
     raw = await readStdinText();
-  } catch {
-    return { input: {}, problem: 'stdin could not be read' };
+  } catch (err) {
+    // A pipe nobody closed, or a payload past the cap (M95): the gate did not see the call.
+    const atLimit = err && (err.code === 'STDIN_IDLE' || err.code === 'STDIN_TOO_LARGE');
+    return { input: {}, problem: atLimit ? err.message : 'stdin could not be read', tooLarge: err?.code === 'STDIN_TOO_LARGE' };
   }
   if (!raw) return { input: {}, problem: 'stdin was empty' };
   let parsed;
@@ -1406,6 +1577,7 @@ export async function readGateInput() {
     return { input: {}, problem: `stdin is JSON ${kind}, not an object` };
   }
   setEventContext(parsed);
+  setLayerSession(parsed.session_id);
   return { input: parsed, problem: null };
 }
 
@@ -1551,7 +1723,8 @@ function denyByExit2(reason) {
 
 const writeReason = (reason) => writeAll(2, `${printable(reason)}\n`);
 
-export function decide(hookEventName, permissionDecision, permissionDecisionReason, extra = {}) {
+export function decide(hookEventName, permissionDecision, reasonText, extra = {}) {
+  const permissionDecisionReason = permissionDecision === 'allow' || typeof reasonText !== 'string' ? reasonText : reasonText + holdNote();
   if (!BLOCK_VIA_DECISION.has(hookEventName) && permissionDecision === 'deny') {
     denyByExit2(permissionDecisionReason);
     return;

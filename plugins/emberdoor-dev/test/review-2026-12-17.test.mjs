@@ -4,6 +4,7 @@
  * Each case failed on the code the review read, and each has a twin that keeps a correct case passing,
  * so that a fix cannot turn the check into one that fails everything.
  */
+import './fixtures/own-home.mjs';
 import { test, describe, after } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';

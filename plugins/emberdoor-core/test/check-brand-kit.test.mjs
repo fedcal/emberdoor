@@ -1,4 +1,5 @@
 // scripts/check-brand-kit.mjs: the exit codes, on a small kit.
+import './fixtures/own-home.mjs';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';

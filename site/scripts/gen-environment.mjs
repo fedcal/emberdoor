@@ -51,6 +51,16 @@ const VARS = [
     it: 'Fissa la radice del progetto: la CLI e il server MCP usano entrambi il valore così com\'è, senza risalita (un solo resolver, `resolveProjectRoot()` in `lib/emberdoor.mjs`). La legge anche `quickstart-timing.mjs`. Gli hook non la leggono. Il file `.mcp.json` del plugin non la imposta: passa al server `CLAUDE_PROJECT_DIR`, quindi imposta questa variabile solo per indicare una directory esatta.',
   },
   {
+    name: 'XDG_CONFIG_HOME', audience: 'user',
+    en: 'On Linux and macOS, when it holds an absolute path, the global configuration file is `$XDG_CONFIG_HOME/emberdoor/config.json` instead of `~/.config/emberdoor/config.json` (a relative value is ignored, as the XDG Base Directory Specification says). The reader of the configuration layers and the write gates both use it; a write to the global file is gated at this location and at the default one, both.',
+    it: 'Su Linux e macOS, quando contiene un percorso assoluto, il file di configurazione globale è `$XDG_CONFIG_HOME/emberdoor/config.json` invece di `~/.config/emberdoor/config.json` (un valore relativo viene ignorato, come dice la XDG Base Directory Specification). La usano sia il lettore dei livelli di configurazione sia i gate di scrittura; una scrittura sul file globale è sotto gate in questa posizione e in quella predefinita, tutte e due.',
+  },
+  {
+    name: 'APPDATA', audience: 'user',
+    en: 'On Windows, when it holds an absolute path, the global configuration file is `%APPDATA%\\emberdoor\\config.json` instead of `%USERPROFILE%\\AppData\\Roaming\\emberdoor\\config.json`. Windows sets it for every account. The reader of the configuration layers and the write gates both use it; both locations are gated.',
+    it: 'Su Windows, quando contiene un percorso assoluto, il file di configurazione globale è `%APPDATA%\\emberdoor\\config.json` invece di `%USERPROFILE%\\AppData\\Roaming\\emberdoor\\config.json`. Windows la imposta per ogni account. La usano sia il lettore dei livelli di configurazione sia i gate di scrittura; entrambe le posizioni sono sotto gate.',
+  },
+  {
     name: 'CLAUDE_PROJECT_DIR', audience: 'runtime',
     en: 'Set by Claude Code on every session. Where the CLI, the hooks and the MCP server start the walk-up to the nearest `.emberdoor/` or `.git/` when no explicit directory is given; the working directory is the fallback. The plugin\'s `.mcp.json` passes it to the MCP server. `scripts/install.mjs` sets it for the `emberdoor` CLI it launches.',
     it: 'Impostata da Claude Code a ogni sessione. È da dove CLI, hook e server MCP iniziano a risalire fino al più vicino `.emberdoor/` o `.git/` quando non è data una directory esplicita; il fallback è la directory di lavoro. Il file `.mcp.json` del plugin la passa al server MCP. `scripts/install.mjs` la imposta per la CLI `emberdoor` che avvia.',

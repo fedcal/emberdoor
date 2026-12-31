@@ -1,5 +1,6 @@
 // M96, re-check of the fixes: a pattern that did not end, a long statement cut in silence, a `cd`
 // with options, and two things an acceptance left out.
+import './fixtures/own-home.mjs';
 import { test, describe, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';

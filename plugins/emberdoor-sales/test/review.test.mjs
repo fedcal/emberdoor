@@ -1,4 +1,5 @@
 // Review of 2026-12-24, M6 and L3.
+import './fixtures/own-home.mjs';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';

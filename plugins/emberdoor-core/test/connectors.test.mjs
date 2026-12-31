@@ -1,4 +1,5 @@
 // ROADMAP M70, section 4.13: the connector catalogue, its check, the Tier 0 convention and doctor.
+import './fixtures/own-home.mjs';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';

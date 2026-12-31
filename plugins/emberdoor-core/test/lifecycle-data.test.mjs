@@ -1,4 +1,5 @@
 /** The support table that ships, the resolver that points at it, and the files that read them (ROADMAP M44). */
+import './fixtures/own-home.mjs';
 import { test, describe } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';

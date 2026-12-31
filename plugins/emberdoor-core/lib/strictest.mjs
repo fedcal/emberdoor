@@ -14,6 +14,8 @@
 export const OVERHEAD_BUDGET = Object.freeze({ eagerTokens: 5000, recallTokens: 150 });
 
 /** A scale id no scale has: lib/scales.mjs resolves an unknown id to the strictest scale. */
+import { lowestStdin } from './stdin-limits.mjs';
+
 const CONFLICTING = 'conflicting-scales';
 
 const lowest = (key) => (cfgs) => Math.min(...cfgs.map((c) => c[key]));
@@ -138,6 +140,7 @@ export const STRICTEST = Object.freeze({
   lateralStrike: highest('lateralStrike', ['off', 'warn', 'block']),
   connectors,
   // What is recorded or printed: the vote that records and prints less wins.
+  hookStdin: (cfgs) => lowestStdin(cfgs.map((c) => c.hookStdin)),
   hookTiming: (cfgs) => (cfgs.some((c) => c.hookTiming === false) ? false : cfgs[0].hookTiming),
   diagnose,
   runtime: (cfgs) => ({ unsupported: cfgs.some((c) => c.runtime?.unsupported === 'block') ? 'block' : 'warn' }),

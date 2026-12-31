@@ -1,4 +1,5 @@
 /** The professional boundary: acts are data, notices are stamped by the tool, a phrase is found and not judged. */
+import './fixtures/own-home.mjs';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import os from 'node:os';

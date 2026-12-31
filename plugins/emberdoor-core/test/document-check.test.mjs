@@ -1,4 +1,5 @@
 /** DOC-1: the check before sending, on files built here. */
+import './fixtures/own-home.mjs';
 import { test, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';

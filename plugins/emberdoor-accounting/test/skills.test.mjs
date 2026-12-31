@@ -1,4 +1,5 @@
 /** The skills keep-journal and close-period: what they say, and the seven descriptions they rest on. */
+import './fixtures/own-home.mjs';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';

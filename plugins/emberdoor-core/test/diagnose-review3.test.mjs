@@ -2,6 +2,7 @@
  * M100, third review: B1 (a short command hung `diagnose`), B2 (a refused call must never be advised
  * to run again), F4 (a session that ran out of context), F5, F6, F9, F10 and F11.
  */
+import './fixtures/own-home.mjs';
 import { test, describe, after } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';

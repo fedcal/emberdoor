@@ -2,6 +2,7 @@
  * scripts/refresh-lifecycle.mjs and its workflow (ROADMAP M44). No network: every page is a short text in the
  * shape the vendor uses. Each reader is tried on that shape, then on the page with its key statement gone.
  */
+import './fixtures/own-home.mjs';
 import { test, describe, after } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';

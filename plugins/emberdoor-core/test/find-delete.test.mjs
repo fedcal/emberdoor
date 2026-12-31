@@ -1,4 +1,5 @@
 /** What `find … -delete` removes is judged as what `rm` removes. The gate is asked; no command here is run. */
+import './fixtures/own-home.mjs';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';

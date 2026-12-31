@@ -3,6 +3,7 @@
  * (exit 1), what is certainly fine is silent (0), and what depends on layout or on meaning is "not checked" with its
  * reason (2), never 0. Each defect stands here beside the ordinary pages that look like it.
  */
+import './fixtures/own-home.mjs';
 import { test, describe, after } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';

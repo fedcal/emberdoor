@@ -1,5 +1,6 @@
 // check-change-impact (ROADMAP M15): one deliberate change, and the files each department owes it.
 // Every project here is a real git repository with a branch; the script is started as a process.
+import './fixtures/own-home.mjs';
 import { test, describe } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';

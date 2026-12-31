@@ -1,4 +1,5 @@
 /** A published contract is never edited (fact-0003), and the firm layer adds nothing to one (REQ-CONS-ORG-008). */
+import './fixtures/own-home.mjs';
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import fs from 'node:fs';

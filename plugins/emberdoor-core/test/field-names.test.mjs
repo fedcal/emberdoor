@@ -2,6 +2,7 @@
  * The name of a field is judged like its value, and what is refused is not repeated: not in an answer, not in an error,
  * not in a file or a metric. Every value here is made up and assembled at run time.
  */
+import './fixtures/own-home.mjs';
 import { after, describe, test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';

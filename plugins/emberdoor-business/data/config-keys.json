@@ -26,6 +26,11 @@
       "type": "number",
       "readBy": ["registers/processes.json"],
       "description": "A process that runs more often than this many times a month must have a runbook. No default: without it `emberdoor register check processes` answers 2."
+    },
+    "fleetLint": {
+      "type": "object",
+      "readBy": ["scripts/fleet-lint.mjs"],
+      "description": "Rules of the fleet lint for a fleet not written in English: dormantMarker, dormantPrefix, whenPattern, triggerLabel and verifyLabel replace the built-in values, strictDescriptions: true turns the description check on."
     }
   }
 }

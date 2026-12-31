@@ -3,6 +3,7 @@
  * prints. The samples are found by their first line, so a new one is compared too. Each is compared
  * line by line with a real run in a project like the one its page describes.
  */
+import './fixtures/own-home.mjs';
 import { after, describe, test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';

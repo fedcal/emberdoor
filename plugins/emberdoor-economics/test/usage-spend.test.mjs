@@ -1,4 +1,5 @@
 /** M69 — ai-spend-report reads `usage` events; no price means <<UNPRICED>>, never 0. */
+import './fixtures/own-home.mjs';
 import { test, after } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';

@@ -1,4 +1,5 @@
 /** Every register a plugin ships: valid, unique, tied to a requirement, and with an example that keeps its rules. */
+import './fixtures/own-home.mjs';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';

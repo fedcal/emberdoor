@@ -2,6 +2,7 @@
 // The aim it set: `verified` is never written for something that was not proved. In doubt the
 // receipt says not verified and the person is warned. Findings B1 to B7, M1 to M8 and the three
 // rules no test noticed. Every describe failed on a199aa0 unless it says "holds".
+import './fixtures/own-home.mjs';
 import { test, describe, after } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';

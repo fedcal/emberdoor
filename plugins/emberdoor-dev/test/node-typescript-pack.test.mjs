@@ -3,6 +3,7 @@
  * so the data of the pack, its scripts and the engine are tested together. The compiler and the linter are
  * stand-ins that print what the real ones print: no test needs a package or a network.
  */
+import './fixtures/own-home.mjs';
 import { test, describe, after } from 'node:test';
 import assert from 'node:assert/strict';
 import path from 'node:path';

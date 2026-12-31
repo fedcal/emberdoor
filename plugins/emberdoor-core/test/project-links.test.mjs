@@ -5,6 +5,7 @@
  * Every link made here points at a file or a folder this test created in a temporary directory.
  * Every hook, the CLI and the MCP server run as real processes, with a home directory of their own.
  */
+import './fixtures/own-home.mjs';
 import { test, describe, after } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';

@@ -1,5 +1,6 @@
 // Drift gates (ROADMAP M02): documented counts and versions against the tree, and page review dates.
 // Every test builds a throwaway tree; none reads the real repository.
+import './fixtures/own-home.mjs';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';

@@ -4,6 +4,7 @@
  * RFC 8032 section 7.1 (https://www.rfc-editor.org/rfc/rfc8032.txt), which holds a public key, a
  * message and a signature. One test makes a throwaway key pair; the private half stays in memory.
  */
+import './fixtures/own-home.mjs';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';

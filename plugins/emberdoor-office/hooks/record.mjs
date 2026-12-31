@@ -15,6 +15,7 @@
  *  8. The record is readable by the user alone and is never written through a link.
  *  9. The record holds two files of about 2 MB at most.
  * 10. Agents working at once lose no line.
+ * 11. A pipe that nobody closes, or an input past the limit, is given up: nothing is recorded.
  */
 import path from 'node:path';
 import { fromHook } from '../lib/from-hook.mjs';
@@ -22,9 +23,23 @@ import { append } from '../lib/record.mjs';
 
 const nothing = (why) => process.stderr.write(`emberdoor-office: nothing recorded (${why})\n`);
 
+/** As data/hook-registry.json declares them: how long the hook waits for more input, and how much it reads. */
+const IDLE_MS = 2000;
+const MAX_BYTES = 32 * 1024 * 1024;
+
 async function readInput() {
+  const { stdin } = process;
   const parts = [];
-  for await (const part of process.stdin) parts.push(part);
+  let size = 0;
+  const idle = setTimeout(() => stdin.destroy(Object.assign(new Error('stdin was not closed'), { code: 'STDIN_IDLE' })), IDLE_MS);
+  try {
+    for await (const part of stdin) {
+      size += part.length;
+      if (size > MAX_BYTES) throw Object.assign(new Error('stdin is too large'), { code: 'STDIN_TOO_LARGE' });
+      parts.push(part);
+      idle.refresh();
+    }
+  } finally { clearTimeout(idle); }
   try { return JSON.parse(Buffer.concat(parts).toString('utf8')); } catch { return null; }
 }
 

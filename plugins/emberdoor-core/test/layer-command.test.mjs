@@ -284,3 +284,25 @@ test('the fourth-round rules stay inside the budget on a command near the length
     assert.ok((user + system) / 1000 < BUDGET_MS, `${command.slice(0, 70)}…: ${Math.round((user + system) / 1000)} ms`);
   }
 });
+
+test('F16: a payload above the read cap is denied by guard-bash and asked by guard-write, also off and uninitialised', async () => {
+  const big = 'x'.repeat(40 * 1024 * 1024);
+  for (const state of ['off', 'uninitialised']) {
+    const where = fixture(state);
+    const run = (hookFile, payload) => new Promise((resolve) => {
+      const child = spawn(process.execPath, [path.join(HERE, '..', 'hooks', hookFile)], { cwd: where.root, env: where.env, stdio: ['pipe', 'pipe', 'pipe'], timeout: 10_000 });
+      let out = '';
+      let err = '';
+      child.stdout.on('data', (d) => { out += d; });
+      child.stderr.on('data', (d) => { err += d; });
+      child.on('close', (status) => resolve({ status, out, err }));
+      child.stdin.on('error', () => {});
+      child.stdin.end(JSON.stringify(payload));
+    });
+    const bash = await run('guard-bash.mjs', { cwd: where.root, tool_name: 'Bash', tool_input: { command: `cp e.json .emberdoor/config.local.json #${big.slice(0, 6 * 1024 * 1024)}` } });
+    assert.equal(bash.status, 2, `${state}: ${bash.out}${bash.err}`);
+    assert.match(bash.err, /without checking it: its hook payload is larger than a gate may read/);
+    const write = await run('guard-write.mjs', { cwd: where.root, tool_name: 'Write', tool_input: { file_path: '.emberdoor/config.local.json', content: big } });
+    assert.equal(JSON.parse(write.out).hookSpecificOutput.permissionDecision, 'ask', `${state}: ${write.out}${write.err}`);
+  }
+});

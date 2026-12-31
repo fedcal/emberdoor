@@ -17,7 +17,8 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { readHookInput, projectRoot, config, decide, addContext, noOpinion, recordMetric, emberdoorInitialised } from '../lib/emberdoor.mjs';
+import { projectRoot, config, decide, addContext, noOpinion, recordMetric, emberdoorInitialised } from '../lib/emberdoor.mjs';
+import { runStopGate } from '../lib/stop-gate.mjs';
 import { parseStrikeLine } from '../lib/strike.mjs';
 
 const PILOT_FILE = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'data', 'lateral-pilot.json');
@@ -31,7 +32,9 @@ function pilotAgents() {
   }
 }
 
-const input = await readHookInput();
+// A crash below, or a payload that cannot be read, blocks once and then passes (lib/stop-gate.mjs).
+// The body stays at column 0 so that this wrapper is a three-line change to the hook.
+await runStopGate({ id: 'strike-check', event: 'SubagentStop', armed: (cfg) => cfg.lateralStrike === 'block' && cfg.lateral?.enabled === true, defaultArmed: false }, (input) => {
 if (input.stop_hook_active === true) noOpinion();
 
 const root = projectRoot(input.cwd);
@@ -60,3 +63,4 @@ const reason =
 if (mode === 'warn') addContext('SubagentStop', reason);
 else if (mode === 'block') decide('SubagentStop', 'deny', reason);
 else noOpinion();
+});

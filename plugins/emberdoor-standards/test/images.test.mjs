@@ -1,4 +1,5 @@
 /** An image is an image by its whole structure: how it begins, the sizes it declares, and where it ends. */
+import './fixtures/own-home.mjs';
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { deflateSync, gzipSync } from 'node:zlib';

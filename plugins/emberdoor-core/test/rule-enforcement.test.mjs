@@ -1,5 +1,6 @@
 // The frozen rule set of evals/rule-enforcement and the runner of its deterministic part (ROADMAP M83).
 // No phrasing the gate lets through may appear here: the claims below are the documented ones.
+import './fixtures/own-home.mjs';
 import { describe, test } from 'node:test';
 import assert from 'node:assert/strict';
 import crypto from 'node:crypto';

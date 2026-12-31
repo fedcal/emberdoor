@@ -1,0 +1,23 @@
+{
+  "_comment": "The hooks this plugin registers in hooks/hooks.json: what each is for, the configuration keys that change it, and what it does when it crashes or cannot read its input. The kernel loads this file from enabled plugins (emberdoor-core/lib/hook-registry.mjs); `emberdoor hooks list` prints it with the effective state of each hook, and a test proves every failure policy against the real script.",
+  "hooks": {
+    "record.mjs": {
+      "id": "office-record",
+      "class": "record",
+      "summary": "Writes one line about the event for the office page: names, times and fixed words, never the content of a call.",
+      "requiresInit": false,
+      "switches": [],
+      "keys": [],
+      "failure": {
+        "crash": "no-opinion",
+        "unreadableInput": "no-opinion"
+      },
+      "stdin": {
+        "idleMs": 2000,
+        "maxBytes": 33554432,
+        "onLimit": "no-opinion",
+        "fixed": true
+      }
+    }
+  }
+}

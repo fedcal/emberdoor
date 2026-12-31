@@ -1,4 +1,5 @@
 // scripts/trials/integration-guides.mjs: the exit codes, on small guides. No network, no Claude Code.
+import './fixtures/own-home.mjs';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';

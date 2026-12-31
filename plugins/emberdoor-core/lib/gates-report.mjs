@@ -8,8 +8,9 @@
  *   - exactly two fields of an event are ever read: `kind` and `gate`. `ts`, `file`, `tool`,
  *     `reason`, `skill`, `query`, `agent` and anything else an event carries have no path out;
  *   - `kind` must be one of the three gate kinds (EVENT_COLUMNS), or (M100) `gate_warned`, counted
- *     per gate id, or `gate_decision`, counted per decision (denied, approved, timeout). Every
- *     other event is skipped and not reported, not even as a count;
+ *     per gate id, or `gate_decision`, counted per decision (denied, approved, timeout), or
+ *     `gate_could_not_measure`, one integer of which no other field is read. Every other event is
+ *     skipped and not reported, not even as a count;
  *   - `gate` must match RULE_ID and be a member of BUILT_IN_GATES, the ids the shipped hooks can
  *     record. Any other value, well-formed or not, is counted under OTHER_BUCKET and never echoed;
  *   - a line that is not a JSON object is counted as malformed and never printed.
@@ -42,6 +43,8 @@ const COLUMNS = Object.freeze(Object.values(EVENT_COLUMNS));
 /** M100: a gate that warned and let the call through, and the auto-mode classifier's decision. */
 export const WARNED_KIND = 'gate_warned';
 export const DECISION_KIND = 'gate_decision';
+/** M95: a gate that crashed or could not read what it needed (lib/stop-gate.mjs): counted, nothing of it read. */
+export const COULD_NOT_MEASURE_KIND = 'gate_could_not_measure';
 export const REPORTED_KINDS = Object.freeze([...Object.keys(EVENT_COLUMNS), WARNED_KIND, DECISION_KIND]);
 const DECISIONS = Object.freeze(['denied', 'approved', 'timeout']);
 
@@ -84,6 +87,8 @@ const HEADER = Object.freeze([
   'Counts and rule ids only. Nothing is transmitted: this reads the local metrics log and prints here.',
 ]);
 const LEGEND = `${OTHER_BUCKET}: gate events whose id is not a built-in Emberdoor gate id. The id is never printed.`;
+// Not the words could-not-measure: on this command they mean the report itself has no numbers.
+const CNM_LEGEND = 'gates that could not check: times a stop gate crashed or could not read its input or the transcript. They are not in the table.';
 const COLUMN_LABELS = Object.freeze({ blocked: 'blocked', escalated: 'escalated', overrideUsed: 'override-used' });
 
 /** Fixed sentences, one per reason. No reason carries a path, a figure or an error message. */
@@ -101,6 +106,7 @@ const JSON_GRAMMAR = /^[A-Za-z0-9 :,"{}[\]\n-]*$/;
 
 const MALFORMED = Object.freeze({ type: 'malformed' });
 const NOT_A_GATE_EVENT = Object.freeze({ type: 'other' });
+const COULD_NOT_MEASURE = Object.freeze({ type: 'could-not-measure' });
 
 function parseJson(line) {
   try { return JSON.parse(line); } catch { return undefined; }
@@ -129,6 +135,7 @@ function ruleOf(gate) {
 export function classifyLine(line) {
   const event = parseJson(line);
   if (!isRecord(event)) return MALFORMED;
+  if (event.kind === COULD_NOT_MEASURE_KIND) return COULD_NOT_MEASURE;
   if (event.kind === WARNED_KIND) return { type: 'warned', rule: ruleOf(event.gate) };
   if (event.kind === DECISION_KIND) return DECISIONS.includes(event.decision) ? { type: 'decision', decision: event.decision } : NOT_A_GATE_EVENT;
   const column = columnOf(event.kind);
@@ -148,11 +155,13 @@ export function summarise(classified) {
   let other = zero();
   let totals = zero();
   let malformedLines = 0;
+  let couldNotMeasure = 0;
   const warnedBy = new Map();
   let warnedOther = 0;
   const classifierDecisions = { denied: 0, approved: 0, timeout: 0 };
   for (const c of classified) {
     if (c.type === 'malformed') { malformedLines += 1; continue; }
+    if (c.type === 'could-not-measure') { couldNotMeasure += 1; continue; }
     if (c.type === 'decision') { classifierDecisions[c.decision] += 1; continue; }
     if (c.type === 'warned') {
       if (c.rule === null) warnedOther += 1; else warnedBy.set(c.rule, (warnedBy.get(c.rule) ?? 0) + 1);
@@ -166,7 +175,7 @@ export function summarise(classified) {
   const rules = [...byRule.keys()].sort().map((id) => ({ id, ...byRule.get(id) }));
   const warnedRules = [...warnedBy.keys()].sort().map((id) => ({ id, warned: warnedBy.get(id) }));
   const warned = { total: warnedRules.reduce((n, r) => n + r.warned, warnedOther), rules: warnedRules, other: warnedOther };
-  return { rules, other, totals, gateEvents: eventsIn(totals), malformedLines, warned, classifierDecisions };
+  return { rules, other, totals, gateEvents: eventsIn(totals), malformedLines, couldNotMeasure, warned, classifierDecisions };
 }
 
 /* ------------------------------------------------------------------- reading */
@@ -226,7 +235,9 @@ function renderText(summary) {
     ...(summary.warned.other ? [`  ${OTHER_BUCKET}: ${summary.warned.other}`] : []),
     `auto-mode classifier denied: ${summary.classifierDecisions.denied}, approved: ${summary.classifierDecisions.approved}, timeout: ${summary.classifierDecisions.timeout}`,
     `malformed lines: ${summary.malformedLines}`,
+    `gates that could not check: ${summary.couldNotMeasure}`,
     LEGEND,
+    CNM_LEGEND,
   ].join('\n');
 }
 

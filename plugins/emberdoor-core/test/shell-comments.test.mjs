@@ -2,6 +2,7 @@
  * A comment, a joined line or a quote that is never closed hides no command from the shell rules.
  * `@` stands for the command.
  */
+import './fixtures/own-home.mjs';
 import { test, describe } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';

@@ -1,4 +1,5 @@
 // M152 · scripts/run-box-tests.mjs: a command that tested nothing never passes.
+import './fixtures/own-home.mjs';
 import { test, describe, after } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';

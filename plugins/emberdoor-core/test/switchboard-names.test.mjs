@@ -3,6 +3,7 @@
  * refused in one is refused in the others, a command allowed beside one is allowed beside the
  * others. The names come from lib/names.mjs, so a third one is covered without a new test.
  */
+import './fixtures/own-home.mjs';
 import { test, describe } from 'node:test';
 import assert from 'node:assert/strict';
 import { PRODUCT_NAMES, STATE_DIRS, envNames } from '../lib/names.mjs';

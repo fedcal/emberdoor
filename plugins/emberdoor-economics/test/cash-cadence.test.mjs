@@ -1,4 +1,5 @@
 /** How often a line of the cash plan comes back, and in which week of the forecast it lands. */
+import './fixtures/own-home.mjs';
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 

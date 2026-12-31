@@ -2,6 +2,7 @@
  * Did the tests start, and whose is the printed exit code (ROADMAP M94, fourth review, section 6)?
  * Three rules whose removal no test noticed. The wording is neutral.
  */
+import './fixtures/own-home.mjs';
 import { after, describe, test } from 'node:test';
 import assert from 'node:assert/strict';
 import path from 'node:path';

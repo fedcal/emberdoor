@@ -20,8 +20,9 @@
  *    field, an unwritable directory — it exits 0 in silence and writes nothing. A hook that
  *    crashes on a payload is worse than no hook, and Claude Code treats a hook error as
  *    non-blocking, so a crash would be an invisible gap rather than a visible failure.
- *  - Node standard library only, and no import from emberdoor-core: a plugin may be installed
- *    without its siblings, so this file is entirely self-contained.
+ *  - Node standard library only. The `enforcement` level is asked of emberdoor-core when it is
+ *    installed beside this plugin (hooks/kernel-policy.mjs), so a personal or managed layer counts
+ *    here as it does for the kernel's own gates (issue #248). Without it, the team file decides.
  *
  * Opt-in follows the kernel convention in plugins/emberdoor-core/hooks/guard-write.mjs:
  * silent until `.emberdoor/` exists (i.e. `emberdoor init` has run), off when `.emberdoor/config.json`
@@ -117,14 +118,15 @@
  *     `tool_input` or `tool_response` is written: counts and metadata only. A `local` (Emberdoor's
  *     own server) or `read` name appends nothing.
  *
- * DEGRADATION: nothing to degrade to. No dependency on emberdoor-core, an MCP server, git, gh,
- * or network access. Every failure resolves to silence, which is the same as not
+ * DEGRADATION: without emberdoor-core the enforcement level comes from `.emberdoor/config.json` alone.
+ * No dependency on an MCP server, gh or network access. Every failure resolves to silence, which is the same as not
  * being installed.
  */
 
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { layeredEnforcement, layeredStdin } from './kernel-policy.mjs';
 import { loadOutwardTools, classifyTool, compileToolClasses, findApproval, readApprovals, validConnectors } from './outward-tools.mjs';
 import { safeAppend, readPlain } from './safe-write.mjs';
 import { maskText, recordable } from './command-redaction.mjs';
@@ -145,19 +147,55 @@ const CLASS_NAMES = Object.keys(SEVERITY);
 
 /* ------------------------------------------------------------ hook plumbing */
 
-/** readFileSync(0) is reliable on POSIX pipes; the async iterator is the Windows-safe fallback. */
-async function readStdin() {
+/**
+ * How long this hook waits for more stdin and how much it reads (ROADMAP M95): the `stdin` limits
+ * it declares in data/hook-registry.json, or the defaults. Self-contained twin of emberdoor-core's
+ * stdinLimits(), because the hook must read its input with no sibling installed.
+ */
+const STDIN_DEFAULTS = Object.freeze({ idleMs: 2000, maxBytes: 32 * 1024 * 1024 });
+function stdinLimits() {
   try {
-    return fs.readFileSync(0, 'utf8');
-  } catch {
-    try {
-      const chunks = [];
-      for await (const chunk of process.stdin) chunks.push(chunk);
-      return Buffer.concat(chunks).toString('utf8');
-    } catch {
-      return '';
-    }
-  }
+    const self = fileURLToPath(import.meta.url);
+    const file = path.join(path.dirname(self), '..', 'data', 'hook-registry.json');
+    const declared = JSON.parse(fs.readFileSync(file, 'utf8')).hooks[path.basename(self)].stdin;
+    const ok = (v) => Number.isInteger(v) && v > 0;
+    if (ok(declared.idleMs) && ok(declared.maxBytes)) return { idleMs: declared.idleMs, maxBytes: declared.maxBytes };
+  } catch { /* the defaults then */ }
+  return { ...STDIN_DEFAULTS };
+}
+
+/**
+ * Read stdin to its end, inside the limits: `{ text, problem }`. `problem` is null unless the
+ * pipe stayed open with no byte arriving for `idleMs`, or the payload passed `maxBytes`; stdin is
+ * then destroyed so the open pipe cannot keep this process alive. A read error yields an empty
+ * text rather than throwing. The earlier readFileSync(0) blocked for as long as the pipe was open.
+ */
+async function readStdin() {
+  const { idleMs, maxBytes } = await layeredStdin(path.basename(fileURLToPath(import.meta.url))) ?? stdinLimits();
+  return new Promise((resolve) => {
+    const stdin = process.stdin;
+    const chunks = [];
+    let size = 0;
+    let settled = false;
+    let timer = null;
+    const settle = (text, problem) => {
+      if (settled) return;
+      settled = true;
+      clearTimeout(timer);
+      if (problem) { try { stdin.destroy(); } catch { /* already closed */ } }
+      resolve({ text, problem });
+    };
+    timer = setTimeout(() => settle('', `stdin was not closed within ${idleMs} ms`), idleMs);
+    stdin.on('data', (chunk) => {
+      if (settled) return;
+      size += chunk.length;
+      if (size > maxBytes) { settle('', `stdin is larger than the ${maxBytes}-byte limit this hook reads`); return; }
+      chunks.push(typeof chunk === 'string' ? Buffer.from(chunk) : chunk);
+      timer.refresh();
+    });
+    stdin.on('end', () => settle(Buffer.concat(chunks).toString('utf8'), null));
+    stdin.on('error', () => settle('', null));
+  });
 }
 
 const isObject = (v) => v !== null && typeof v === 'object' && !Array.isArray(v);
@@ -636,8 +674,8 @@ function approverOf(root, tool) {
   return found.every((ap) => ap.state === 'active') ? short(String(found[0].entry.approver)) : null;
 }
 
-/** True when a configuration switches the ledger off: by its own flag, or with every gate. */
-const silences = (cfg) => cfg.enforcement === 'off'
+/** True when a configuration switches the ledger off: by its own flag, or with every gate (`level` when it is known). */
+const silences = (cfg, level = null) => (level ?? cfg.enforcement) === 'off'
   // Only the ledger's own flag may switch it off beyond this point. `enforcement: "warn"`
   // softens Bash rules and nothing else (fact-0009), so it is deliberately not read here.
   || (isObject(cfg.business) && cfg.business.actionLedger === false);
@@ -654,7 +692,10 @@ function strictestVerdict(cfgs, input, root) {
 /* ----------------------------------------------------------------------- main */
 
 async function main() {
-  const raw = (await readStdin()).trim();
+  // A pipe that is never closed, or a payload past the cap, is not a call this ledger can read.
+  const { text, problem } = await readStdin();
+  if (problem) return;
+  const raw = text.trim();
   if (!raw) return;
   let input;
   try { input = JSON.parse(raw); } catch { return; }
@@ -665,7 +706,9 @@ async function main() {
   if (!hasState(root)) return;
   // One configuration per state folder, the one that holds the ledger first (state-folders.mjs).
   const cfgs = stateFiles(root).map(readConfig);
-  if (cfgs.every(silences)) return;
+  // The level with every layer applied, where emberdoor-core can be asked; else what each team file says.
+  const level = await layeredEnforcement(nonEmptyString(input.cwd) ? input.cwd : '', input.session_id);
+  if (level === 'off' || cfgs.every((c) => silences(c, level))) return;
   const [cfg] = cfgs;
 
   const tool = input.tool_name;

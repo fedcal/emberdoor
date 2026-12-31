@@ -1,6 +1,7 @@
 // The site generators write Markdown tables, YAML and patterns from repository text. One shared
 // module escapes a table cell (site/scripts/lib/table-cell.mjs); these tests hold it, and the two
 // readers beside it, to the inputs a partial escape gets wrong. No site/node_modules needed.
+import './fixtures/own-home.mjs';
 import { test, describe } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';

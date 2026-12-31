@@ -3,6 +3,7 @@
  * (resolveProjectRoot in lib/emberdoor.mjs): EMBERDOOR_PROJECT_DIR pins the root, CLAUDE_PROJECT_DIR
  * and the working directory are walked up from.
  */
+import './fixtures/own-home.mjs';
 import { test, describe, after } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';

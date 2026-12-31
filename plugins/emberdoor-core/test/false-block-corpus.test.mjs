@@ -4,6 +4,7 @@
  * code that only prints the config path, are blocked again since the M100 re-review (N2) removed
  * the exemption that let them through. Every hook runs as a real process. The `.emberdoor` path is spelled in pieces so this file never names it whole.
  */
+import './fixtures/own-home.mjs';
 import { test, describe, after } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';

@@ -1,6 +1,7 @@
 // validate-assets parses a workflow the way the Workflow tool runs it (#225): `meta` is exported and
 // the rest is the body of an async function, so a top-level `return` is legal and `node --check`,
 // which reads the file as a module, is the wrong check for it.
+import './fixtures/own-home.mjs';
 import { test, describe, after } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';

@@ -20,12 +20,13 @@
  *    which let any harness that imports .claude/ hooks with its own payload shape (Hazard H1)
  *    through ungated. The deny is exit 2 with the reason on stderr, after the off-switches, so a
  *    project that never ran `emberdoor init` or switched the gate off is still never blocked.
- *  - Node standard library only, and no import from emberdoor-core: a plugin may be installed
- *    without its siblings, so this file is entirely self-contained.
+ *  - Node standard library only. The `enforcement` level is asked of emberdoor-core when it is
+ *    installed beside this plugin (hooks/kernel-policy.mjs), so a personal or managed layer counts
+ *    here as it does for the kernel's own gates (issue #248). Without it, the team file decides.
  *
  * Opt-in follows the kernel convention in plugins/emberdoor-core/hooks/guard-write.mjs:
  * silent until `.emberdoor/` exists (i.e. `emberdoor init` has run), off when
- * `.emberdoor/config.json` sets `enforcement: "off"` or `growth.claimGuard: false`, and
+ * the configuration sets `enforcement: "off"` or `.emberdoor/config.json` `growth.claimGuard: false`, and
  * suppressed by an active, expiring override on gate `growth-claim-substantiation`.
  *
  * ---------------------------------------------------------------------------------------
@@ -79,8 +80,8 @@
  *  9. Silent unless `.emberdoor/` exists; silent under enforcement "off", growth.claimGuard
  *     false, or an unexpired override; still firing under an expired or expiry-less override.
  *
- * DEGRADATION: there is nothing to degrade to. The hook has no dependency on emberdoor-core,
- * on an MCP server, on `gh` or on network access. Unreadable config
+ * DEGRADATION: without emberdoor-core the enforcement level comes from `.emberdoor/config.json` alone.
+ * The hook has no dependency on an MCP server, on `gh` or on network access. Unreadable config
  * and unwritable metrics resolve to the defaults and to silence; an unreadable PAYLOAD is the
  * one failure that denies (item 2), because silence there is the gate failing open.
  */
@@ -88,7 +89,9 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
+import { fileURLToPath } from 'node:url';
 import { endHook, isHookEnd, writeAll } from './hook-end.mjs';
+import { layeredEnforcement, layeredStdin } from './kernel-policy.mjs';
 import { STATE_DIRS } from './names.mjs';
 import { safeAppend, readPlain } from './safe-write.mjs';
 import { hasState, stateBase, stateFiles, stateName } from './state-folders.mjs';
@@ -287,21 +290,54 @@ function excerpt(text, at, len) {
 /* -------------------------------------------------------------- hook plumbing */
 
 /**
- * Read stdin completely. readFileSync(0) is synchronous and reliable on POSIX pipes; the
- * async iterator is the Windows-safe fallback. Either way, failure yields '' rather than throwing.
+ * How long this hook waits for more stdin and how much it reads (ROADMAP M95): the `stdin` limits
+ * it declares in data/hook-registry.json, or the defaults. Self-contained twin of emberdoor-core's
+ * stdinLimits(), because the hook must read its input with no sibling installed.
+ */
+const STDIN_DEFAULTS = Object.freeze({ idleMs: 2000, maxBytes: 32 * 1024 * 1024 });
+function stdinLimits() {
+  try {
+    const self = fileURLToPath(import.meta.url);
+    const file = path.join(path.dirname(self), '..', 'data', 'hook-registry.json');
+    const declared = JSON.parse(fs.readFileSync(file, 'utf8')).hooks[path.basename(self)].stdin;
+    const ok = (v) => Number.isInteger(v) && v > 0;
+    if (ok(declared.idleMs) && ok(declared.maxBytes)) return { idleMs: declared.idleMs, maxBytes: declared.maxBytes };
+  } catch { /* the defaults then */ }
+  return { ...STDIN_DEFAULTS };
+}
+
+/**
+ * Read stdin to its end, inside the limits: `{ text, problem }`. `problem` is null unless the
+ * pipe stayed open with no byte arriving for `idleMs`, or the payload passed `maxBytes`; stdin is
+ * then destroyed so the open pipe cannot keep this process alive. A read error yields an empty
+ * text rather than throwing. The earlier readFileSync(0) blocked for as long as the pipe was open.
  */
 async function readStdin() {
-  try {
-    return fs.readFileSync(0, 'utf8');
-  } catch {
-    try {
-      const chunks = [];
-      for await (const chunk of process.stdin) chunks.push(chunk);
-      return Buffer.concat(chunks).toString('utf8');
-    } catch {
-      return '';
-    }
-  }
+  const { idleMs, maxBytes } = await layeredStdin(path.basename(fileURLToPath(import.meta.url))) ?? stdinLimits();
+  return new Promise((resolve) => {
+    const stdin = process.stdin;
+    const chunks = [];
+    let size = 0;
+    let settled = false;
+    let timer = null;
+    const settle = (text, problem) => {
+      if (settled) return;
+      settled = true;
+      clearTimeout(timer);
+      if (problem) { try { stdin.destroy(); } catch { /* already closed */ } }
+      resolve({ text, problem });
+    };
+    timer = setTimeout(() => settle('', `stdin was not closed within ${idleMs} ms`), idleMs);
+    stdin.on('data', (chunk) => {
+      if (settled) return;
+      size += chunk.length;
+      if (size > maxBytes) { settle('', `stdin is larger than the ${maxBytes}-byte limit this hook reads`); return; }
+      chunks.push(typeof chunk === 'string' ? Buffer.from(chunk) : chunk);
+      timer.refresh();
+    });
+    stdin.on('end', () => settle(Buffer.concat(chunks).toString('utf8'), null));
+    stdin.on('error', () => settle('', null));
+  });
 }
 
 /** A decision that does not arrive whole leaves a gate open: see writeAll. */
@@ -314,7 +350,7 @@ function emit(payload) {
 function denyOnCrash(err) {
   let policy = null;
   try {
-    policy = claimPolicy(crashCwd);
+    policy = claimPolicy(crashCwd, crashLevel);
   } catch {
     policy = { root: process.cwd(), off: false };
   }
@@ -327,6 +363,8 @@ function denyOnCrash(err) {
 }
 
 let crashCwd = '';
+/** The layered enforcement level, once it is known. */
+let crashLevel = null;
 
 function silent() {
   endHook(0);
@@ -342,7 +380,9 @@ const safeName = (v) => String(v).replace(/[^\w.-]/g, '').slice(0, 40);
  * be read as one. Self-contained twin of emberdoor-core's readGateInput().
  */
 async function readPayload() {
-  const raw = (await readStdin()).trim();
+  const { text, problem } = await readStdin();
+  if (problem) return { input: {}, problem };
+  const raw = text.trim();
   if (!raw) return { input: {}, problem: 'stdin was empty' };
   let parsed;
   try {
@@ -364,8 +404,8 @@ async function readPayload() {
  * channel Claude Code documents for PreToolUse (https://code.claude.com/docs/en/hooks, "Exit
  * code 2" and "PreToolUse decision control": exit 2 "routes the same way as deny", stderr is the
  * reason) and the one other harnesses that import .claude/ hooks understand. The same channel
- * and wording as emberdoor-core's failClosed(), duplicated because this plugin imports nothing
- * from emberdoor-core. Only top-level field NAMES are quoted, never a value.
+ * and wording as emberdoor-core's failClosed(), duplicated because this hook must be able to refuse
+ * with no sibling installed. Only top-level field NAMES are quoted, never a value.
  */
 function denyUnreadable(root, problem, input) {
   recordMetric(root, { kind: 'gate_blocked', gate: 'unreadable-input', hook: 'guard-claims' });
@@ -432,8 +472,12 @@ function policyChain(cwd) {
  * emberdoor-core's gatePolicy(): `root` (overrides, metrics) is the nearest `.emberdoor/` with a
  * config.json; the gate is off only when EVERY governing config.json switches it off, so nothing
  * planted below an initialised project, and nothing set above an inner one, can disarm it.
+ *
+ * `level` is the enforcement level with every configuration layer applied, or null when
+ * emberdoor-core could not be asked. `off` switches the gate off. A level above what every team file
+ * says (`off`) was set by a personal or managed layer, so those team votes no longer count.
  */
-function claimPolicy(cwd) {
+function claimPolicy(cwd, level = null) {
   const chain = policyChain(cwd);
   if (!chain.length) return null;
   const configured = chain.filter((d) => fs.existsSync(path.join(stateBase(d), 'config.json')));
@@ -441,7 +485,9 @@ function claimPolicy(cwd) {
   // Every governing state folder votes, each one of a level that has several (state-folders.mjs);
   // one with no config.json counts as defaults (armed).
   const cfgs = chain.flatMap((d) => stateFiles(d, 'config.json')).map((file) => readConfig(file));
-  const off = cfgs.every((c) => c.enforcement === 'off' || (c.growth && c.growth.claimGuard === false));
+  const flagOff = (c) => Boolean(c.growth) && c.growth.claimGuard === false;
+  const raised = level !== null && level !== 'off' && cfgs.every((c) => c.enforcement === 'off');
+  const off = level === 'off' || cfgs.every((c) => flagOff(c) || (!raised && c.enforcement === 'off'));
   return { root, chain, off };
 }
 
@@ -550,7 +596,8 @@ try {
   if (!problem && toolName !== 'Write' && toolName !== 'Edit') silent();
 
   // Opt-in, kernel convention: nothing happens until `emberdoor init` created `.emberdoor/`.
-  const policy = claimPolicy(typeof input.cwd === 'string' ? input.cwd : '');
+  crashLevel = await layeredEnforcement(crashCwd, input.session_id);
+  const policy = claimPolicy(crashCwd, crashLevel);
   if (!policy || policy.off) silent();
   const { root } = policy;
   timedRoot = root;

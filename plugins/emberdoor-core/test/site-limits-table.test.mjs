@@ -1,5 +1,6 @@
 // The rule table of start/limits.md is generated (#167): site/scripts/gen-gates.mjs writes it from
 // the gate list it renders the gate pages from, so `npm run gen:check` sees it drift.
+import './fixtures/own-home.mjs';
 import { test, describe } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';

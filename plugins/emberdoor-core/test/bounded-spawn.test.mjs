@@ -1,3 +1,4 @@
+import './fixtures/own-home.mjs';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { PIPE_SAFE_BYTES, execFileSync, spawnSync, viaFile } from './bounded-spawn.mjs';

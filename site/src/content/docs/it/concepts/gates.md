@@ -114,7 +114,7 @@ override `protected-path` con scadenza le silenzia.
 
 ## Fail closed, e quando un gate tace
 
-Un gate non dà parere finché il progetto non ha eseguito `emberdoor init`, e con `enforcement: "off"` (`strike-check` segue invece le proprie due impostazioni). Superati questi interruttori, un payload che il gate non sa leggere è un deny, non un via libera, e un gate che lancia un'eccezione è un deny: [unreadable-input](/it/reference/gates/unreadable-input/). Cartelle `.git` annidate e `.emberdoor/` piantate non possono indebolire un gate: ogni `.emberdoor/` che governa vota e vince l'impostazione più severa.
+Un gate non dà parere finché il progetto non ha eseguito `emberdoor init`, e con `enforcement: "off"` (`strike-check` segue invece le proprie due impostazioni), con un'eccezione: una scrittura su un file dei livelli di configurazione viene giudicata prima di entrambi gli interruttori ([più sotto](#i-file-dei-livelli-di-configurazione-sono-sempre-sotto-gate)). Superati questi interruttori, un payload che il gate non sa leggere è un deny, non un via libera, e un gate che lancia un'eccezione è un deny: [unreadable-input](/it/reference/gates/unreadable-input/). Cartelle `.git` annidate e `.emberdoor/` piantate non possono indebolire un gate: ogni `.emberdoor/` che governa vota e vince l'impostazione più severa.
 
 Con `runtime.unsupported: "block"` nella configurazione (default `"warn"`), una versione di Claude Code troppo vecchia per eseguire una protezione attivata dal progetto trasforma in deny ogni chiamata controllata.
 
@@ -126,7 +126,9 @@ Con `runtime.unsupported: "block"` nella configurazione (default `"warn"`), una 
 |---|---|---|---|
 | Regole Bash | deny | ask (iniettato da skill: deny) | nessun parere |
 | Rilevatori di segreti | deny | deny | nessun parere |
-| Percorsi protetti, `emberdoor-config`, `read-before-write` | ask | ask | nessun parere |
+| `emberdoor-config-write` (una scrittura da shell su un file di configurazione) | deny | ask (iniettato da skill: deny) | deny |
+| `emberdoor-config` (una Write o Edit di un file di configurazione) | ask | ask | ask |
+| Percorsi protetti, `read-before-write` | ask | ask | nessun parere |
 | Gate dei connettori | ask | ask | nessun parere (spento anche con `connectors.gate: false`) |
 | `verify-before-claiming` | block per un breve elenco di frasi, altrimenti una ricevuta | lo stesso (serve `verifyOnStop`) | non eseguito |
 | Firewall dei subagenti | block | block | non eseguito |
@@ -135,6 +137,52 @@ Con `runtime.unsupported: "block"` nella configurazione (default `"warn"`), una 
 `strike-check` richiede anche `lateral.enabled: true`; con i valori distribuiti non fa nulla.
 
 Con `warn` i rilevatori di segreti continuano a negare, perché una credenziale trapelata va ruotata, non ritentata. Su un comando iniettato da una skill non si può chiedere conferma: Claude Code tratta `ask` su `PreSkillShellCommand` come deny, e il messaggio lo dice.
+
+## I file dei livelli di configurazione sono sempre sotto gate
+
+La configurazione di Emberdoor ha più livelli: un file globale per una persona su tutti i progetti, il file del team tracciato nel progetto, un file locale per una persona in un progetto, e un file gestito che installa un amministratore. Per ogni chiave il valore in vigore viene dal livello più vicino che la imposta (locale, poi team, poi globale, poi il predefinito), un blocco del team limita ciò che un livello personale può fare, e il file gestito sta sopra tutto: [Livelli di configurazione](/it/reference/configuration/#livelli). Un livello personale può spegnere i gate, `enforcement: "off"` compreso, a meno che il team non blocchi la chiave. Quindi il gate sulle scritture di questi file è l'unica cosa che separa un agente dai gate spenti, e non dipende da nessuno di essi.
+
+| Livello | File | Chi lo scrive |
+|---|---|---|
+| globale | `$XDG_CONFIG_HOME/emberdoor/config.json` quando la variabile contiene un percorso assoluto, altrimenti `~/.config/emberdoor/config.json`; su Windows `%APPDATA%\emberdoor\config.json`, altrimenti `%USERPROFILE%\AppData\Roaming\emberdoor\config.json` | tu, per ogni progetto sulla macchina |
+| team | `.emberdoor/config.json`, con `overrides.json` e `approvals.json` | il team, in un commit rivisto |
+| locale | `.emberdoor/config.local.json` | tu, per un solo progetto; mai tracciato |
+| gestito | macOS `/Library/Application Support/Emberdoor/managed-config.json`; Linux e WSL `/etc/emberdoor/managed-config.json`; Windows `C:\Program Files\Emberdoor\managed-config.json` | un amministratore |
+
+Il percorso gestito segue le impostazioni gestite di Claude Code, che stanno nelle cartelle sorelle `/Library/Application Support/ClaudeCode/`, `/etc/claude-code/` e `C:\Program Files\ClaudeCode\`. Nessuna variabile d'ambiente lo sposta, e il percorso Windows è il disco `C:` letterale, perché una sessione capace di puntarlo altrove potrebbe togliere l'unico livello che nessuno deve poter scavalcare. Il file globale è sotto gate sia nella posizione indicata dall'ambiente sia in quella predefinita sotto la home, tutte e due: impostare `XDG_CONFIG_HOME` o `HOME` in una sessione non lascia l'altra posizione scrivibile senza che nessuno la veda.
+
+Cosa fa il gate, in ogni sessione:
+
+- Una Write, Edit o NotebookEdit su uno di questi file riceve la richiesta di conferma ([emberdoor-config](/it/reference/gates/emberdoor-config/)); un comando di shell che ne scrive uno viene negato ([emberdoor-config-write](/it/reference/gates/emberdoor-config-write/)); una chiamata a un connettore i cui argomenti ne nominano uno, come percorso o dentro un comando, riceve la richiesta di conferma, e così una chiamata con più percorsi o comandi di quanti il gate ne controlli. Nessuno ha un override.
+- `enforcement: "off"` non lo silenzia, qualunque livello lo imposti. Tutto il resto che `off` silenzia resta silenzioso.
+- Il file globale, quello locale e quello gestito sono sotto gate anche in un progetto che non ha mai eseguito `emberdoor init`. Lì non viene registrato nulla, perché registrare creerebbe `.emberdoor/`. I file del team di un progetto così non sono sotto gate: non c'è ancora un progetto Emberdoor da proteggere.
+- Un link simbolico a uno di questi file, un link al suo posto, un hard link (anche al file del team e a quello locale), e la cartella che contiene solo il file globale o quello gestito sono il file. Un nome che differisce solo in modi che un file system può ignorare (maiuscole e minuscole, una lettera con la stessa maiuscola, una legatura, il modo in cui è composto un accento) è lo stesso nome su ogni sistema; su Windows lo è anche uno che differisce per punti o spazi finali o per `::$DATA`.
+
+Come decide il gate di shell. Non cerca i comandi che scrivono, perché quell'elenco non finisce mai. Si pone la domanda opposta. Un comando che nomina un file dei livelli, gira in una cartella che potrebbe contenerne uno, o riceve il nome di un livello da un altro comando (`echo FILE | xargs cp e`) viene negato, a meno che ciò che esegue si limiti a leggere (`cat`, `jq`, `grep`, `head`, `ls`, `diff`, `git diff`, `git log`, `git show`, `git add`, `git commit`, `gh` e qualche decina di altri), o sia uno scrittore come `cp`, `mv` o `tee` le cui destinazioni si leggono tutte e nessuna è un livello. Per guardare un file dei livelli usa uno di questi, o lo strumento Read. Più in dettaglio:
+
+- Le variabili assegnate nello stesso comando, `${VAR:-default}`, `$PWD` e `$(pwd)` vengono espanse; una parte che non si può conoscere conta come qualunque cosa.
+- Una destinazione che contiene una variabile non fissata dal comando stesso conta come un livello quando lo stesso comando ne nomina uno, anche se il nome intorno alla variabile sembra innocuo: `cat .emberdoor/config.json; cp a "dist-$v"` viene negato, e passa con `v=1.2;` davanti ([#294](https://github.com/fedcal/emberdoor/issues/294)). Esegui la lettura e la scrittura in due comandi, scrivi la destinazione per esteso, o usa gli strumenti Read e Write.
+- Dopo un `cd` di cui il gate non sa dire la cartella, un comando che si limita a stampare passa (`cd "$(git rev-parse --show-toplevel)" && cat .emberdoor/config.json`). Se contiene una variabile, una redirezione o qualunque altro programma, `git diff` compreso, viene negato; lo stesso vale per l'aritmetica su un nome, come `$((i + 1))`, tra virgolette accanto a un livello ([#230](https://github.com/fedcal/emberdoor/issues/230)). Esegui la lettura da sola, o indica la sua cartella per nome.
+- Viene provata ogni cartella in cui il comando potrebbe trovarsi: un `cd` che può essere fallito, che sta in una pipeline, in una subshell o in un ciclo aggiunge una cartella, non ne sostituisce una.
+- I wrapper vengono attraversati (`timeout`, `nice`, `sudo`, `env`, `stdbuf`, `command`, `exec`), e una parola di comando ridefinita nel comando, presa da una variabile o da una sostituzione, o trovata attraverso un `PATH` cambiato non è un lettore.
+- Ciò che una copia (`cp -R`, `rsync`, `ditto`, `mv`, `ln`), un archivio tar o zip (anche gzip) o una patch (`git apply`, `patch`) metterebbe al suo posto viene letto dal disco: `cp -R evil/. .` è negato quando `evil/` contiene un file dei livelli, e `cp -R . /tmp/backup` passa.
+- Con un file locale presente vengono negati i comandi git che cambiano ciò che git traccia senza nominarlo: `git read-tree`, `git update-index --force-remove`, `git add -f` di tutto, `rm .git/index`.
+- Il corpo di un heredoc è un dato, a meno che il comando possa eseguirlo: passato a una shell, scritto in uno script che il comando poi esegue, o con un `$( … )` sotto un delimitatore senza virgolette. Un messaggio di commit o di pull request costruito con `"$(cat <<'EOF' … )"` non viene letto. Non viene letto nemmeno il testo salvato in un file di dati (`.json`, `.md`, `.txt`, `.log` e simili) accanto a `node script.mjs`, `node --test FILE` o `gh issue create`; accanto a un comando che il gate non conosce, sì. Per creare un file il cui testo nomina un file di livello, lo strumento Write funziona sempre.
+- Un comando oltre i 100.000 caratteri, o che nomina più percorsi di quanti il gate possa confrontare nel suo tempo, viene negato senza essere letto ([command-too-long](/it/reference/gates/command-too-long/)), in ogni progetto e con `enforcement: "off"`. Così anche un payload dell'hook più grande di quanto il gate possa leggere; il gate di scrittura chiede conferma.
+
+Ciò che la riga di comando non mostra: un file di script o un Makefile eseguito per nome, un programma che costruisce il percorso da sé, un archivio o una copia il cui contenuto non si può leggere quando il comando viene giudicato (una pipe, una sorgente remota, bzip2, xz, 7z). Non vengono seguite nemmeno alcune grafie delle shell stesse: zsh e PowerShell hanno forme proprie per una variabile o per un nome di file che il gate non legge. Per un livello personale messo al suo posto in questo modo vale la registrazione della sessione. Il file del team, `overrides.json` e `approvals.json` non hanno una seconda rete ([#293](https://github.com/fedcal/emberdoor/issues/293)): una loro modifica vale subito, e si vede in `git diff`. Il gate sul testo è un aiuto contro gli errori, non una sandbox; per limitare ciò che un comando può scrivere usa la sandbox di Claude Code o i permessi del sistema operativo.
+
+I comandi git che riscrivono file dell'albero di lavoro vengono giudicati per ciò che farebbero a un livello: `git checkout` e `git restore` di percorsi, `git reset --hard`, `git checkout -f`, `git switch --discard-changes`, `git stash` in ogni forma che scrive, `git clean -f`, `git rm` e `git checkout-index`. Quando i loro percorsi non possono coprire un file di livello, letti con le regole di git (glob, `:/`, esclusioni), passano subito. Quando possono, il gate chiede a git che cosa diventerebbe il livello, dall'indice, dal commit o dallo stash, e nega solo un cambiamento. Così `git reset --hard` e `git checkout -- .` passano quando nessun livello ha una modifica non committata, e vengono negati quando ne scarterebbero una; `git stash -a` e `git clean -fdx` vengono negati finché esiste un file locale. Per lasciare fuori un livello, nomina gli altri percorsi o escludilo: `git checkout -- . ':!.emberdoor'`. Il gate non chiede a git, e nega, quando un altro comando dello stesso testo potrebbe cambiare prima HEAD, l'indice o uno stash, quando git è puntato altrove (`GIT_DIR`, `--git-dir`, `-c`) e quando git fallisce. Il cambio di branch senza forzare resta permesso, come `git pull` e `git merge`: vale il file del team dell'altro branch, perché il file del team si rivede nei commit, e un gate che nega `git switch` finisce disattivato.
+
+**La registrazione della sessione.** All'avvio una sessione registra, per il suo id, un'impronta e i valori dei gate di ogni file personale dei livelli che trova, in `~/.local/state/emberdoor/layer-records/` (`AppData\Local\emberdoor\layer-records` sotto la home su Windows), che è sotto gate come un file dei livelli. Da lì in poi ogni chiave di gate ha il più severo di due valori: quello che danno i file adesso e quello che davano all'avvio della sessione. Un irrigidimento vale subito. Un allentamento da un file nuovo o modificato aspetta il prossimo avvio di sessione, che lo nomina. Ogni avvio di sessione, tranne dopo una compattazione, ti dice ogni chiave di gate che un livello personale o quello gestito allenta, con il file e il valore, ogni chiave trattenuta, e ogni impostazione di gate di un file personale che non si applica, con il motivo. Una registrazione viene scritta solo quando esiste un file personale, solo da una sessione che parte (`startup`, `clear`, `fork`), una volta per id, e mai rinnovata da una ripresa o da una compattazione; nessuna registrazione significa il valore del team. `emberdoor config show` e `emberdoor doctor` rispondono per una sessione che parte adesso.
+
+Cosa non può fare:
+
+- **Vede solo ciò che fa una sessione di Claude Code.** Un file modificato da un altro terminale, in un editor, da uno script eseguito fuori da una sessione o da un altro programma non è visto da nessun hook. Il file gestito è protetto da questo dai permessi del sistema operativo sulla sua cartella; il file globale e quello locale soltanto dal tuo account.
+- **Non è un confine contro un programma che gira come te.** Un programma così può scrivere un file dei livelli e la sua registrazione, avviare una nuova sessione (`claude -p`) che si fida del file, cambiare l'ambiente con cui Claude Code avvia gli hook, spegnere gli hook in `.claude/settings.json`, o modificare il plugin. L'avvio di quella nuova sessione nomina la chiave allentata.
+- Un comando di sola lettura che l'elenco non conosce viene negato quando nomina un file dei livelli (`npx prettier --check .emberdoor/config.json`). Usa `cat` o `jq`, o chiedi di aggiungere il comando.
+- Una cartella sopra la cartella di configurazione può essere spostata o sostituita senza nominare il file (`mv ~/.config ~/.config.old`); la rimozione di una cartella che contiene un file dei livelli è negata quando il comando la nomina, e `rsync --delete` e `git clean` non vengono seguiti.
+- Su WSL `/etc/emberdoor` può essere scrivibile dall'utente, come la documentazione di Claude Code segnala per `/etc/claude-code`; un amministratore della macchina può sempre modificare il file gestito.
 
 ## Override
 
@@ -180,3 +228,64 @@ Exit `0` se misurato, `2` se il registro non è leggibile. Un gate che scatta di
 | `precompact-persist.mjs` | `PreCompact` | Chiede di scrivere in memoria le decisioni non registrate |
 | `model-switch.mjs` | `PostModelSwitch` | Registra una metrica `model_switch` |
 | `session-end.mjs` | `SessionEnd` | Registra una riga di telemetria (budget 1,5 s) |
+
+## Ogni hook registrato
+
+Una riga per ogni voce di `hooks.json` di ogni plugin. Ogni plugin dichiara i propri hook in `data/hook-registry.json`; la tabella qui sotto è generata da quelle dichiarazioni, e `emberdoor hooks list` stampa le stesse righe con lo stato di ciascun hook nel tuo progetto (`on`, `off` con la chiave e il valore che lo hanno spento, oppure `inactive` prima di `emberdoor init`). Un test fallisce quando una voce di `hooks.json` non ha una dichiarazione.
+
+La classe dice cosa può fare un hook, e cosa fa quando non riesce a fare il suo lavoro:
+
+- `gate`: decide prima che una chiamata venga eseguita. Un crash e un input illeggibile negano entrambi la chiamata.
+- `stop-gate`: può rimandare indietro un turno (`Stop`, `SubagentStop`). Su un crash o un input illeggibile blocca una volta, dicendo che il controllo non è stato eseguito, e la volta successiva lascia passare (`block-once`). Blocca solo dopo aver creato un marcatore in `.emberdoor/scratch/`, che porta il nome del gate e della sessione; un marcatore già presente lo fa passare. Per i fallimenti di cui riesce a leggere il payload, un gate non rimanda quindi mai indietro la stessa sessione due volte di seguito. Un payload che non riesce a leggere non nomina alcuna sessione e ha un solo marcatore per gate e progetto: il limite è di due blocchi di seguito; in ogni caso non c'è alcun ciclo. Blocca solo in un progetto inizializzato in cui il gate è acceso, mai su una continuazione che il runtime segna `stop_hook_active`; ogni fallimento è registrato come `gate_could_not_measure`. Un payload a un limite di stdin, e una trascrizione che `stop-verify` non riesce a leggere, non danno alcun parere e sono registrati allo stesso modo; `emberdoor gates report` ne stampa il conteggio.
+- `context`: aggiunge testo alla sessione. Non dà mai un parere.
+- `record`: scrive un registro o una metrica. Non dà mai un parere.
+
+Le ultime due colonne sono provate da un test per ogni hook, eseguito sullo script reale.
+
+Ogni hook smette inoltre di leggere il proprio input a due limiti, dichiarati per hook nello stesso file: una scadenza di inattività (non arriva alcun byte per quel tempo e la pipe è ancora aperta) e un limite di dimensione. A uno dei due limiti un `gate` nega la chiamata, con un motivo che dice che l'input era illeggibile, e ogni altro hook non dà alcun parere. La scadenza è al massimo metà del timeout che `hooks.json` assegna all'hook, così un hook risponde prima che Claude Code lo fermi. Questi limiti sono fissi nel plugin: nessuna chiave di configurazione li modifica per ora, quindi non puoi abbassarli per il tuo progetto.
+
+<!-- gen:hook-registry -->
+| Hook | Plugin | Classe | Registrato su | Chiave che lo spegne | Scadenza e limite dell'input | In caso di crash | Con input illeggibile |
+|---|---|---|---|---|---|---|---|
+| `action-ledger` | `emberdoor-business` | `record` | `PostToolUse`, `Bash\|PowerShell\|Monitor\|Write\|Edit\|WebFetch` | `enforcement`, `business.actionLedger` | 2000 ms, 32 MiB | `no-opinion` | `no-opinion` |
+| `action-ledger` | `emberdoor-business` | `record` | `PostToolUse`, `mcp__.*` | `enforcement`, `business.actionLedger` | 2000 ms, 32 MiB | `no-opinion` | `no-opinion` |
+| `action-ledger` | `emberdoor-business` | `record` | `PostToolUseFailure`, `Bash\|PowerShell\|Monitor\|Write\|Edit\|WebFetch` | `enforcement`, `business.actionLedger` | 2000 ms, 32 MiB | `no-opinion` | `no-opinion` |
+| `action-ledger` | `emberdoor-business` | `record` | `PostToolUseFailure`, `mcp__.*` | `enforcement`, `business.actionLedger` | 2000 ms, 32 MiB | `no-opinion` | `no-opinion` |
+| `action-ledger` | `emberdoor-business` | `record` | `PreSkillShellCommand`, `Bash\|PowerShell` | `enforcement`, `business.actionLedger` | 2000 ms, 32 MiB | `no-opinion` | `no-opinion` |
+| `session-start` | `emberdoor-core` | `context` | `SessionStart`, `startup\|resume\|clear\|compact\|fork` | nessuna | 2000 ms, 32 MiB | `no-opinion` | `no-opinion` |
+| `prompt-context` | `emberdoor-core` | `context` | `UserPromptSubmit`, ogni chiamata | nessuna | 2000 ms, 32 MiB | `no-opinion` | `no-opinion` |
+| `guard-bash` | `emberdoor-core` | `gate` | `PreToolUse`, `Bash\|Monitor` | `enforcement` | 2000 ms, 4 MiB | `deny` | `deny` |
+| `guard-bash` | `emberdoor-core` | `gate` | `PreToolUse`, `PowerShell` | `enforcement` | 2000 ms, 4 MiB | `deny` | `deny` |
+| `guard-write` | `emberdoor-core` | `gate` | `PreToolUse`, `Write\|Edit\|NotebookEdit` | `enforcement` | 2000 ms, 32 MiB | `deny` | `deny` |
+| `connector-gate` | `emberdoor-core` | `gate` | `PreToolUse`, `mcp__.*` | `enforcement`, `connectors.gate` | 2000 ms, 32 MiB | `deny` | `deny` |
+| `guard-bash` | `emberdoor-core` | `gate` | `PreSkillShellCommand`, `Bash` | `enforcement` | 2000 ms, 4 MiB | `deny` | `deny` |
+| `guard-bash` | `emberdoor-core` | `gate` | `PreSkillShellCommand`, `PowerShell` | `enforcement` | 2000 ms, 4 MiB | `deny` | `deny` |
+| `validate-contract` | `emberdoor-core` | `context` | `PostToolUse`, `Write\|Edit` | nessuna | 2000 ms, 32 MiB | `no-opinion` | `no-opinion` |
+| `track-read` | `emberdoor-core` | `record` | `PostToolUse`, `Read\|Grep\|Write\|Edit\|NotebookEdit` | nessuna | 2000 ms, 32 MiB | `no-opinion` | `no-opinion` |
+| `receipt-relay` | `emberdoor-core` | `context` | `PostToolUse`, `Agent\|Task` | `enforcement`, `verifyOnStop`, `verify.gate`, `verify.subagents` | 2000 ms, 32 MiB | `no-opinion` | `no-opinion` |
+| `lateral-inject` | `emberdoor-core` | `context` | `SubagentStart`, ogni chiamata | `lateral.enabled` | 2000 ms, 32 MiB | `no-opinion` | `no-opinion` |
+| `subagent-firewall` | `emberdoor-core` | `stop-gate` | `SubagentStop`, ogni chiamata | `enforcement` | 2000 ms, 32 MiB | `block-once` | `block-once` |
+| `strike-check` | `emberdoor-core` | `stop-gate` | `SubagentStop`, ogni chiamata | `lateralStrike`, `lateral.enabled` | 2000 ms, 32 MiB | `block-once` | `block-once` |
+| `stop-verify` | `emberdoor-core` | `stop-gate` | `SubagentStop`, ogni chiamata | `enforcement`, `verifyOnStop` | 2000 ms, 32 MiB | `block-once` | `block-once` |
+| `stop-verify` | `emberdoor-core` | `stop-gate` | `Stop`, ogni chiamata | `enforcement`, `verifyOnStop` | 2000 ms, 32 MiB | `block-once` | `block-once` |
+| `precompact-persist` | `emberdoor-core` | `context` | `PreCompact`, ogni chiamata | nessuna | 2000 ms, 32 MiB | `no-opinion` | `no-opinion` |
+| `session-end` | `emberdoor-core` | `record` | `SessionEnd`, ogni chiamata | nessuna | 2000 ms, 32 MiB | `no-opinion` | `no-opinion` |
+| `model-switch` | `emberdoor-core` | `record` | `PostModelSwitch`, ogni chiamata | nessuna | 2000 ms, 32 MiB | `no-opinion` | `no-opinion` |
+| `permission-denied` | `emberdoor-core` | `record` | `PermissionDenied`, ogni chiamata | nessuna | 2000 ms, 32 MiB | `no-opinion` | `no-opinion` |
+| `guard-claims` | `emberdoor-growth` | `gate` | `PreToolUse`, `Write\|Edit` | `enforcement`, `growth.claimGuard` | 2000 ms, 32 MiB | `deny` | `deny` |
+| `office-record` | `emberdoor-office` | `record` | `SessionStart`, ogni chiamata | nessuna | 2000 ms, 32 MiB | `no-opinion` | `no-opinion` |
+| `office-record` | `emberdoor-office` | `record` | `UserPromptSubmit`, ogni chiamata | nessuna | 2000 ms, 32 MiB | `no-opinion` | `no-opinion` |
+| `office-record` | `emberdoor-office` | `record` | `SubagentStart`, ogni chiamata | nessuna | 2000 ms, 32 MiB | `no-opinion` | `no-opinion` |
+| `office-record` | `emberdoor-office` | `record` | `SubagentStop`, ogni chiamata | nessuna | 2000 ms, 32 MiB | `no-opinion` | `no-opinion` |
+| `office-record` | `emberdoor-office` | `record` | `PreToolUse`, ogni chiamata | nessuna | 2000 ms, 32 MiB | `no-opinion` | `no-opinion` |
+| `office-record` | `emberdoor-office` | `record` | `PostToolUse`, ogni chiamata | nessuna | 2000 ms, 32 MiB | `no-opinion` | `no-opinion` |
+| `office-record` | `emberdoor-office` | `record` | `PostToolUseFailure`, ogni chiamata | nessuna | 2000 ms, 32 MiB | `no-opinion` | `no-opinion` |
+| `office-record` | `emberdoor-office` | `record` | `PostToolBatch`, ogni chiamata | nessuna | 2000 ms, 32 MiB | `no-opinion` | `no-opinion` |
+| `office-record` | `emberdoor-office` | `record` | `PermissionRequest`, ogni chiamata | nessuna | 2000 ms, 32 MiB | `no-opinion` | `no-opinion` |
+| `office-record` | `emberdoor-office` | `record` | `PermissionDenied`, ogni chiamata | nessuna | 2000 ms, 32 MiB | `no-opinion` | `no-opinion` |
+| `office-record` | `emberdoor-office` | `record` | `TaskCreated`, ogni chiamata | nessuna | 2000 ms, 32 MiB | `no-opinion` | `no-opinion` |
+| `office-record` | `emberdoor-office` | `record` | `TaskCompleted`, ogni chiamata | nessuna | 2000 ms, 32 MiB | `no-opinion` | `no-opinion` |
+| `office-record` | `emberdoor-office` | `record` | `Stop`, ogni chiamata | nessuna | 2000 ms, 32 MiB | `no-opinion` | `no-opinion` |
+| `office-record` | `emberdoor-office` | `record` | `StopFailure`, ogni chiamata | nessuna | 2000 ms, 32 MiB | `no-opinion` | `no-opinion` |
+| `office-record` | `emberdoor-office` | `record` | `SessionEnd`, ogni chiamata | nessuna | 2000 ms, 32 MiB | `no-opinion` | `no-opinion` |
+<!-- /gen:hook-registry -->

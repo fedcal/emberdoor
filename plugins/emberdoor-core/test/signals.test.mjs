@@ -1,5 +1,6 @@
 // signal.v1 (ROADMAP M15): what one agent may send, what becomes of it, and what doctor says.
 // The waves here are fixtures driven through the real MCP server and the real CLI. No model runs.
+import './fixtures/own-home.mjs';
 import { test, describe } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';

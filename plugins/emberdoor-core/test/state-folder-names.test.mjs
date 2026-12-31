@@ -2,6 +2,7 @@
  * A write under a state folder whose last part the command does not say can be a write to the tenant file, so it is
  * asked unless every value the last part can take is known and is another file. The gate is asked; no command here is run.
  */
+import './fixtures/own-home.mjs';
 import { test, describe, after } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';

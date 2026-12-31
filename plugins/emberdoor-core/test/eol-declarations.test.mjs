@@ -1,4 +1,5 @@
 /** Every file `emberdoor eol check` reads a version from, and what it does with forms it cannot resolve. */
+import './fixtures/own-home.mjs';
 import { test, describe, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { sandbox } from './eol-helpers.mjs';

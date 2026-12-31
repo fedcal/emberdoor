@@ -27,9 +27,10 @@ writes them. Edit the file in your editor or in a reviewed commit.
 | `indexTokenBudget` | `number` | `4000` | a positive number | session-start hook (index size); `emberdoor doctor`, `emberdoor tokens`; `token_report` |
 | `handoffSummaryTokenBudget` | `number` | `300` | a positive number | subagent-firewall hook (hard cap); `blackboard_write` reply text |
 | `enforcement` | `string` | `"gate"` | one of "gate", "warn", "off" | every blocking hook |
-| `protectedPaths` | `string[]` | 41 globs, [listed below](#default-protected-paths) | an array of glob strings (note the plural: ["**/*.lock"], not "**/*.lock") | guard-write hook (protected-path gate) |
+| `protectedPaths` | `string[]` | 42 globs, [listed below](#default-protected-paths) | an array of glob strings (note the plural: ["**/*.lock"], not "**/*.lock") | guard-write hook (protected-path gate) |
 | `readBeforeWrite` | `boolean` | `true` | true or false | guard-write hook (read-before-write gate) |
 | `hookTiming` | `boolean` | `true` | true or false | every hook (hook_timing event, lib/emberdoor.mjs) |
+| `hookStdin` | `object` | unset (gate on, no custom tool classes) | an object of the form { "<hook id>": { "idleMs": 4000, "maxBytes": 8388608 } } with whole numbers above zero | every hook, before it reads its input ([hookStdin](#hookstdin)); `emberdoor doctor` |
 | `secretScan` | `boolean` | `true` | true or false | guard-write and guard-bash hooks, `memory_write`, `blackboard_write` (the search for credentials) |
 | `verifyOnStop` | `boolean` | `true` | true or false | stop-verify and receipt-relay hooks |
 | `defaultBranchCommit` | `string` | `"ask"` | one of "off", "ask", "deny" | guard-bash hook ([git-commit-default-branch](/en/reference/gates/git-commit-default-branch/) gate) |
@@ -41,11 +42,11 @@ writes them. Edit the file in your editor or in a reviewed commit.
 | `lateral` | `object` | `{"enabled":false}` | an object of the form { "enabled": true } or { "enabled": false } | lateral-inject and strike-check hooks |
 | `lateralStrike` | `string` | `"off"` | one of "off", "warn", "block" | strike-check hook |
 | `connectors` | `object` | unset (gate on, no custom tool classes) | an object { "gate": true|false, "toolClasses": { "local"|"read"|"outward"|"irreversible": ["<regex>", ...] }, "map": { "<connector id>": "<server name>" } } | connector-gate hook |
-| `diagnose` | `object` | unset (gate on, no custom tool classes) | an object of the form { "maxFieldChars": 500, "export": false } (maxFieldChars an integer from 100 to 2000) | `emberdoor transcript slice` and `emberdoor transcript diagnose` (`maxFieldChars` bounds every excerpt; `export` gates `--out`) |
+| `diagnose` | `object` | unset (gate on, no custom tool classes) | an object of the form { "maxFieldChars": 500, "export": false } (maxFieldChars an integer from 100 to 2000) | `emberdoor transcript slice` and `emberdoor transcript diagnose` (`diagnose.maxFieldChars` bounds every excerpt; `diagnose.export` gates `--out`) |
 | `runtime` | `object` | `{"unsupported":"warn"}` | an object of the form { "unsupported": "warn" } or { "unsupported": "block" } | session-start hook (the preflight message); guard-bash, guard-write and connector-gate hooks (the block); `emberdoor doctor` |
-| `verify` | `object` | `{"gate":"receipt","profiles":{},"stacks":[],"claims":{},"unrecognised":"claim","refuse":"phrases","warnings":false,"subagents":true}` | an object { "gate": "receipt"|"phrase", "stacks": [{ "id": "<id>", "markers": ["<file>"], "profile": { "<kind>": "<command>" }, "recognise": { "<kind>": ["<command>"] } }], "profiles": { "test"|"build"|"lint"|"typecheck": ["<command>", ...] }, "claims": { "test"|"build"|"lint"|"typecheck"|"done": ["test"|"build"|"lint"|"typecheck", ...] }, "unrecognised": "claim"|"silent", "refuse": "phrases"|"claims", "warnings": true|false, "subagents": true|false } | stop-verify hook (`gate`, `claims`, `unrecognised`, `refuse`, `warnings`, `subagents`) and receipt-relay hook; `emberdoor doctor` (`profiles`, the `verify profile` line) |
-| `tdd` | `object` | `{"level":"warn","failFirst":true}` | an object { "level": "off"|"warn", "failFirst": true|false } ("gate" is not accepted: test-order evidence warns, it never blocks) | stop-verify hook, through `lib/receipt-build.mjs` (recorded in the receipt; never blocks) |
-| `stacks` | `object` | unset (no pack runs by itself) | an object of the form { "packs": ["<pack id>", ...] } | `emberdoor stacks check` without a name: the packs to run. With two state folders, only a pack that both name |
+| `verify` | `object` | `{"gate":"receipt","profiles":{},"stacks":[],"claims":{},"unrecognised":"claim","refuse":"phrases","warnings":false,"subagents":true}` | an object { "gate": "receipt"|"phrase", "stacks": [{ "id": "<id>", "markers": ["<file>"], "profile": { "<kind>": "<command>" }, "recognise": { "<kind>": ["<command>"] } }], "profiles": { "test"|"build"|"lint"|"typecheck": ["<command>", ...] }, "claims": { "test"|"build"|"lint"|"typecheck"|"done": ["test"|"build"|"lint"|"typecheck", ...] }, "unrecognised": "claim"|"silent", "refuse": "phrases"|"claims", "warnings": true|false, "subagents": true|false } | stop-verify hook (`verify.gate`, `verify.claims`, `verify.unrecognised`, `verify.refuse`, `verify.warnings`, `verify.subagents`) and receipt-relay hook; `emberdoor doctor` (`verify.profiles`, the `verify profile` line); `lib/stacks.mjs` (`verify.stacks`) |
+| `tdd` | `object` | `{"level":"warn","failFirst":true}` | an object { "level": "off"|"warn", "failFirst": true|false } ("gate" is not accepted: test-order evidence warns, it never blocks) | stop-verify hook, through `lib/receipt-build.mjs` (`tdd.level`, `tdd.failFirst`; recorded in the receipt; never blocks) |
+| `stacks` | `object` | unset (no pack runs by itself) | an object of the form { "packs": ["<pack id>", ...] } | `emberdoor stacks check` without a name: `stacks.packs`, the packs to run. With two state folders, only a pack that both name |
 <!-- /gen:keys -->
 
 The `handoffSummaryTokenBudget` key limits the text a subagent may return; `indexTokenBudget` limits the
@@ -86,9 +87,30 @@ rejected because no hook is verified to stop a running wave.
 { "tokenBudgets": { "audit-2026-12": { "tokens": 400000, "mode": "warn", "scope": "wave" } } }
 ```
 
+### `overheadBudget`
+
+`overheadBudget.eagerTokens` and `overheadBudget.recallTokens` are the ceilings of `emberdoor tokens --budget`: what the
+enabled assets add once per session, and what an irrelevant prompt pulls in. Naming one keeps the default of the other.
+
+### `hookStdin`
+
+A hook reads its input until Claude Code closes it. If that never happens, or if the input is very large, the hook stops at
+a limit: a gate then denies the call, and any other hook does nothing. `hookStdin` raises or lowers the two limits of one
+hook, named by its id as `emberdoor hooks list` prints it. `idleMs` is the longest wait with nothing new arriving;
+`maxBytes` is the largest input. Name one or both.
+
+```json
+{ "hookStdin": { "guard-bash": { "idleMs": 4000, "maxBytes": 8388608 } } }
+```
+
+Two ceilings hold whatever you write. The wait is at most half of the timeout Claude Code gives the hook, because a gate that
+Claude Code stops lets the call through, and the input is at most 268435456 bytes. `emberdoor doctor` says when a ceiling applies, and
+fails on a name that is no hook. A stop gate (`stop-verify`,
+`strike-check`, `subagent-firewall`) gives no opinion at its limit, so its limits can only be raised. The hook of `emberdoor-office` reads no configuration, so its limits are fixed.
+
 ### `learning`
 
-`correctionSessions` is the number of different sessions in which you must state the same harmless
+`learning.correctionSessions` is the number of different sessions in which you must state the same harmless
 preference, of language, format, naming or tool ("always use pnpm"), before Emberdoor writes it to project
 memory without a review. The default is `0`, off: a fact is committed, and here nobody is asked.
 With `0` every correction waits for the `memory-curator` agent. Set `3` to turn it on. `1` is refused. A session
@@ -141,6 +163,7 @@ unknown setting, and so is a declared key whose plugin is disabled.
 | `business.authorisation` | `string or object` | `emberdoor-business` | `hooks/action-ledger.mjs` | `config.json: "business.authorisation" must be a string or an object, got null — declared by emberdoor-business` |
 | `business.strategyMinOptions` | `number` | `emberdoor-business` | `registers/strategy-options.json` | `config.json: "business.strategyMinOptions" must be a number, got null — declared by emberdoor-business` |
 | `business.processRunbookAbove` | `number` | `emberdoor-business` | `registers/processes.json` | `config.json: "business.processRunbookAbove" must be a number, got null — declared by emberdoor-business` |
+| `business.fleetLint` | `object` | `emberdoor-business` | `scripts/fleet-lint.mjs` | `config.json: "business.fleetLint" must be an object, got null — declared by emberdoor-business` |
 | `inventory.readingBudget` | `number` | `emberdoor-core` | `lib/inventory/cli.mjs` | `config.json: "inventory.readingBudget" must be a number, got null — declared by emberdoor-core` |
 | `inventory.maxFileBytes` | `number` | `emberdoor-core` | `lib/inventory/cli.mjs` | `config.json: "inventory.maxFileBytes" must be a number, got null — declared by emberdoor-core` |
 | `deals.dataRoomFiles` | `array` | `emberdoor-deals` | `registers/data-room.json` | `config.json: "deals.dataRoomFiles" must be an array, got null — declared by emberdoor-deals` |
@@ -155,7 +178,7 @@ unknown setting, and so is a declared key whose plugin is disabled.
 | `infra.backups` | `object` | `emberdoor-infra` | `registers/backups.json` | `config.json: "infra.backups" must be an object, got null — declared by emberdoor-infra` |
 | `marketing.limitMaxAgeDays` | `number` | `emberdoor-marketing` | `lib/publication.mjs` | `config.json: "marketing.limitMaxAgeDays" must be a number, got null — declared by emberdoor-marketing` |
 | `marketing.disclosureWording` | `array` | `emberdoor-marketing` | `lib/publication.mjs` | `config.json: "marketing.disclosureWording" must be an array, got null — declared by emberdoor-marketing` |
-| `marketing.approvers` | `array` | `emberdoor-marketing` | `scripts/check-post.mjs`, `scripts/check-video.mjs` | `config.json: "marketing.approvers" must be an array, got null — declared by emberdoor-marketing` |
+| `marketing.approvers` | `array` | `emberdoor-marketing` | `scripts/check-post.mjs` | `config.json: "marketing.approvers" must be an array, got null — declared by emberdoor-marketing` |
 | `marketing.assetFiles` | `array` | `emberdoor-marketing` | `registers/asset-rights.json` | `config.json: "marketing.assetFiles" must be an array, got null — declared by emberdoor-marketing` |
 | `marketing.phoneWidth` | `number` | `emberdoor-marketing` | `scripts/check-image-set.mjs` | `config.json: "marketing.phoneWidth" must be a number, got null — declared by emberdoor-marketing` |
 | `marketing.minTextPx` | `number` | `emberdoor-marketing` | `scripts/check-image-set.mjs` | `config.json: "marketing.minTextPx" must be a number, got null — declared by emberdoor-marketing` |
@@ -180,8 +203,8 @@ unknown setting, and so is a declared key whose plugin is disabled.
 
 ## Default protected paths
 
-`protectedPaths` replaces this list when you set it, so copy the entries you want to keep. The three
-`.emberdoor/` files are asked about regardless of the list. Globs support `*` (within one path segment), `**`
+`protectedPaths` replaces this list when you set it, so copy the entries you want to keep. The four
+`.emberdoor/` configuration files are asked about regardless of the list. Globs support `*` (within one path segment), `**`
 (across segments), and `?`. There is no brace expansion, so write one glob per line. On macOS and Windows the
 match ignores case, and reads look-alike characters that macOS treats as plain letters as those letters.
 
@@ -192,6 +215,7 @@ match ignores case, and reads look-alike characters that macOS treats as plain l
 package-lock.json
 db/migrations/**
 **/.emberdoor/config.json
+**/.emberdoor/config.local.json
 **/.emberdoor/overrides.json
 **/.emberdoor/approvals.json
 **/.eslintrc
@@ -230,7 +254,7 @@ db/migrations/**
 **/karma.conf.*
 ```
 
-The three configuration files and `decisions.jsonl`, in the state folder, are protected even when your list leaves them out, under every name the folder has had.
+The four configuration files and `decisions.jsonl`, in the state folder, are protected even when your list leaves them out, under every name the folder has had.
 <!-- /gen:protected -->
 
 ## What `emberdoor init` writes
@@ -249,6 +273,77 @@ The three configuration files and `decisions.jsonl`, in the state folder, are pr
 }
 ```
 <!-- /gen:init -->
+
+## Layers
+
+`.emberdoor/config.json` is the team layer. Three more files can set the same keys:
+
+| Layer | File | Tracked | Who writes it |
+|---|---|---|---|
+| managed | macOS `/Library/Application Support/Emberdoor/managed-config.json`; Linux and WSL `/etc/emberdoor/managed-config.json`; Windows `C:\Program Files\Emberdoor\managed-config.json` | n/a | an administrator |
+| local | `.emberdoor/config.local.json` | never (`emberdoor init` adds it to `.gitignore`) | you, for this project |
+| team | `.emberdoor/config.json` | yes | the team, in a reviewed commit |
+| global | `~/.config/emberdoor/config.json` (`$XDG_CONFIG_HOME/emberdoor/config.json` when that variable holds an absolute path); on Windows `%APPDATA%\emberdoor\config.json` | no | you, for every project |
+
+**Precedence.** For each key, down to a sub-key such as `connectors.gate` or `memoryRetrieval.maxFacts`, the value in effect is the one from the nearest layer that sets it: local, else team, else global, else the built-in default. A list is taken whole from that layer, exactly as a team list replaces the default list. The global layer is below the team layer, so a global value applies only to a key no governing team file sets. A key the managed file sets has that value, whatever any other layer or lock says.
+
+**A key the team does not lock is free.** A personal layer may loosen it, `enforcement: "off"` included: the local file switches the gates off in one project, and a global file does so in every project whose team file does not set `enforcement`. What is loosened is said on every run of `emberdoor doctor` and `emberdoor config show`, and at the start of every session, with the file and the value. A personal file that changes during a session can tighten a gate at once, but loosens it only from the next session start ([the session record](/en/concepts/gates/#configuration-layer-files-are-always-gated)). Writes to the configuration files themselves stay gated under any layer's `off`.
+
+**Locks.** The reserved key `locks`, read from the team file only, holds a key at the team's position:
+
+```json
+{
+  "enforcement": "gate",
+  "secretScan": true,
+  "locks": {
+    "enforcement": { "min": "warn" },
+    "secretScan": "locked",
+    "indexTokenBudget": "locked"
+  }
+}
+```
+
+- `"locked"` holds the key at the team's value, or at the default when the team file sets none. For a key that switches a protection that is a floor: a personal layer may be stricter, never looser. A locked `protectedPaths`, `connectors.toolClasses.outward` or `connectors.toolClasses.irreversible` only grows (the team's entries plus the personal ones); a locked `connectors.toolClasses.read` or `connectors.toolClasses.local`, and any key without an order such as `indexTokenBudget`, stays the team's.
+- `{ "min": VALUE }` is for a key whose values have an order: `enforcement`, `lateralStrike`, `defaultBranchCommit`, `runtime.unsupported`, `verify.gate`, `verify.unrecognised`, `verify.refuse`, `tdd.level`, `handoffSummaryTokenBudget`, `overheadBudget.eagerTokens`, `overheadBudget.recallTokens` and `scale`: a personal layer may go down to `VALUE` and no further.
+- A lock names a key in any case (`Enforcement` locks `enforcement`, and is reported), and a namespace covers every key below it (`connectors` locks all of `connectors.*`). A lock on `connectors.gate` also holds `connectors.toolClasses.read` and `connectors.toolClasses.local`, the lists that exempt a tool from that gate.
+- A lock Emberdoor cannot read (an unknown value, a `min` on a key that has no order) is reported and reads as `"locked"`. A lock on a name that is no setting is reported and locks nothing. A `locks` that is not an object, and a team file that does not parse, hold every gate key at the team's position. `locks` in a personal layer locks nothing and is reported.
+
+**The local file.** With several governing `.emberdoor/` directories, one local file is read: the outermost directory's. A local file further down could have arrived with a clone or an archive. A local file that is a symbolic link is not read. A local file that git tracks is not read either: in the index or in the last commit, under any name the file system may take for the same one (another case, a look-alike letter, another way to compose an accent), as the same file under another name, or inside a submodule that is the `.emberdoor` directory. A file whose name on disk is not exactly `config.local.json` is not read, tracked or not, and session start says so. `emberdoor doctor` fails naming it. Read it before you act, since its values came with the repository; then untrack it (`git rm --cached .emberdoor/config.local.json` and a commit) or delete it. Git is asked only when the file exists. When git cannot answer inside a repository, or `.emberdoor` is a symbolic link, the file is not read either.
+
+**What cannot be read holds the strict side.** A managed file that cannot be read, or that names a setting Emberdoor does not know, holds every gate key at its strictest value, except `lateral.enabled` and `lateralStrike`, which switch a way of working on; a managed value of the wrong type holds that setting at its strictest. A global file that `XDG_CONFIG_HOME` or `APPDATA` would put inside the project is not read; the default location is read instead. Each of these is a failure in `emberdoor doctor` and in `emberdoor config show`.
+
+**Plugin keys.** The plugins read their keys (such as `growth.claimGuard` or `business.actionLedger`) from the team file only, so `emberdoor config show` reports a personal or managed value for one as refused. `overrides.json` and `approvals.json` have no personal variant.
+
+**Who reads what.** The gates, the other kernel hooks, the MCP server and the CLI read the layers. `emberdoor profile` and `emberdoor uninstall` read and write the team file alone, so a personal value is never copied into the tracked file, and no command writes a personal layer. The hooks of `emberdoor-growth` and `emberdoor-business` take `enforcement` from the same layers, through the `emberdoor-core` installed beside them, and their own keys from the team file; when `emberdoor-core` cannot be loaded, both come from the team file.
+
+### `emberdoor config show`
+
+```text
+$ emberdoor config show --origin
+layers
+  managed /etc/emberdoor/managed-config.json   absent
+  global  /home/ada/.config/emberdoor/config.json   ok
+  local   .emberdoor/config.local.json   ok
+  team    .emberdoor/config.json   ok
+governing directories: 1
+
+key                       value   origin   lock        note
+enforcement               "warn"  local    min "warn"  loosened: team "gate"
+secretScan                true    team     locked      refused: local false (locked by the team file)
+indexTokenBudget          4000    team     free        shadowed: global 9000
+...
+loosened: 1   refused: 1   shadowed: 1   unreadable layers: 0   tracked local file ignored: 0
+```
+
+One line per key. **loosened**: a key that switches a protection is less strict than the team's position because a personal layer set it; allowed for an unlocked key, always printed. **refused**: a personal value that is not applied (below a lock, of the wrong type, an unknown key, overridden by the managed file). **shadowed**: a value that loses by precedence and needs no action. `--json` prints the same with `"format": 1`.
+
+| Exit code | Meaning |
+|---|---|
+| 0 | every layer file that exists was read and no personal value was refused |
+| 1 | a value was refused, a lock is wrong, a tracked local file is being ignored, something made Emberdoor hold the strict side (a `held:` line), or `--strict` and at least one key is loosened |
+| 2 | a layer file exists and could not be read (invalid JSON, not an object, a linked local file, git could not say whether the local file is tracked); 2 wins over 1 |
+
+`emberdoor doctor` prints one note per loosened key, fails on every refused value, wrong lock, tracked local file and reason to hold the strict side, and reports an unreadable layer as could-not-measure. Both answer for a session that starts now: in a session already open, a personal value that appeared after its start is held back, and the deny reasons of that session say so.
 
 ## When several `.emberdoor/` directories apply
 
@@ -287,6 +382,7 @@ one of these messages per mistake. The probe value is what the generator wrote t
 | `protectedPaths` has the wrong type (probe value: `null`) | `config.json: "protectedPaths" must be an array of glob strings (note the plural: ["**/*.lock"], not "**/*.lock"), got null — using the built-in default instead` |
 | `readBeforeWrite` has the wrong type (probe value: `null`) | `config.json: "readBeforeWrite" must be true or false, got null — using the built-in default instead` |
 | `hookTiming` has the wrong type (probe value: `null`) | `config.json: "hookTiming" must be true or false, got null — using the built-in default instead` |
+| `hookStdin` has the wrong type (probe value: `null`) | `config.json: "hookStdin" must be an object of the form { "<hook id>": { "idleMs": 4000, "maxBytes": 8388608 } } with whole numbers above zero, got null — using the built-in default instead` |
 | `secretScan` has the wrong type (probe value: `null`) | `config.json: "secretScan" must be true or false, got null — using the built-in default instead` |
 | `verifyOnStop` has the wrong type (probe value: `null`) | `config.json: "verifyOnStop" must be true or false, got null — using the built-in default instead` |
 | `defaultBranchCommit` has the wrong type (probe value: `null`) | `config.json: "defaultBranchCommit" must be one of "off", "ask", "deny", got null — using the built-in default instead` |

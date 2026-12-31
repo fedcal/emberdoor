@@ -8,6 +8,7 @@
  * cites the line it came from (re-read from disk), and no fixture secret reaches any output,
  * file or log.
  */
+import './fixtures/own-home.mjs';
 import { test, describe, after } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';

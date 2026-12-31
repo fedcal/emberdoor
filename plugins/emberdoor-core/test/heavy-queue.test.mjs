@@ -1,5 +1,6 @@
 // scripts/heavy.sh, the queue for heavy commands (runbook: run-shell-commands).
 // Every test has its own queue folder, and waits for files rather than for time.
+import './fixtures/own-home.mjs';
 import { test, describe, after } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';

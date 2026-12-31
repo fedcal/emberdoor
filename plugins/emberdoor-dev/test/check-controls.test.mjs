@@ -1,4 +1,5 @@
 /** design-controls: the check of menus, buttons, fields and messages on a built page. */
+import './fixtures/own-home.mjs';
 import { test, describe, after } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';

@@ -1,5 +1,6 @@
 // The activation eval (evals/activation, ROADMAP M103): inventory, cases, the plan, its refusals, the
 // transcript parser and the verdicts. Nothing here starts `claude`: one test puts a trap in its place.
+import './fixtures/own-home.mjs';
 import { test, describe, after } from 'node:test';
 import assert from 'node:assert/strict';
 import crypto from 'node:crypto';

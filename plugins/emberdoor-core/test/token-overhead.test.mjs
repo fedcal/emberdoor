@@ -1,4 +1,5 @@
 // `emberdoor tokens --budget` (ROADMAP M88) and the recall change it led to.
+import './fixtures/own-home.mjs';
 import { describe, test } from 'node:test';
 import assert from 'node:assert/strict';
 import crypto from 'node:crypto';

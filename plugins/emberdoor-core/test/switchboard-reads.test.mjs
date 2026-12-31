@@ -4,6 +4,7 @@
  *
  * T stands for one of the files. The lists hold for every folder in STATE_DIRS.
  */
+import './fixtures/own-home.mjs';
 import { test, describe, after } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';

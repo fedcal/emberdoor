@@ -1,4 +1,5 @@
 /** Colour conversion and simulation against published values (REQ-CRAFT-001, REQ-CRAFT-005). */
+import './fixtures/own-home.mjs';
 import { test, describe } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';

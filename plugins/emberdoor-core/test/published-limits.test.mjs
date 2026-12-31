@@ -1,5 +1,6 @@
 // The numbered limits of start/limits.md (ROADMAP M89): every limit is there in both languages, each with a
 // test, a file or an issue behind it. It also proves the two limits no other test covers (10 and 22).
+import './fixtures/own-home.mjs';
 import { describe, test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';

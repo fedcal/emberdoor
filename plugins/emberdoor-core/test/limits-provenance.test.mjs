@@ -1,4 +1,5 @@
 // The limits page says what provenance does not show, in both languages.
+import './fixtures/own-home.mjs';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';

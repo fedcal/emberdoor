@@ -3,6 +3,7 @@
  * marketplace.json names as the plugin's source, to <cache>/<marketplace>/<plugin>/<version>/. These
  * tests install that way and use the copy alone: a checkout beside it hides what is missing (#382).
  */
+import './fixtures/own-home.mjs';
 import { test, describe, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';

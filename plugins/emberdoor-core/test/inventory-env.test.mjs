@@ -2,6 +2,7 @@
  * Environment variables in the inventory: names and places, never a value (REQ-ADOPT-003, -004).
  * Every planted value is assembled here while the test runs.
  */
+import './fixtures/own-home.mjs';
 import { test, after, describe } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';

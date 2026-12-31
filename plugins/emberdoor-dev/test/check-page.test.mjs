@@ -3,6 +3,7 @@
  * measurements on fixture pages need a Chromium-family browser and are skipped, with the reason, where
  * there is none.
  */
+import './fixtures/own-home.mjs';
 import { test, describe, after } from 'node:test';
 import http from 'node:http';
 import assert from 'node:assert/strict';

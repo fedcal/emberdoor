@@ -1,6 +1,7 @@
 // The findings of the M94 security review, each as a test that failed before its fix.
 // The probes of the review are in fixtures/verify-gate/review-probes.json. The projects here have the
 // shipped settings unless a test says otherwise: what nothing backs is read from the receipt.
+import './fixtures/own-home.mjs';
 import { test, describe, after } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';

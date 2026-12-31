@@ -1,5 +1,6 @@
 // scripts/quickstart-timing.mjs (ROADMAP M04). These run on every OS and Node line of the CI matrix,
 // so they double as a check that the quickstart commands work in a fresh temporary directory everywhere.
+import './fixtures/own-home.mjs';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';

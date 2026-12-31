@@ -1,5 +1,6 @@
 // REQ-ECCX-015: per rule, a fixture that must fire and a lookalike that must not. Cases are
 // labelled in fixtures/scan-corpus/cases.json and written to a temporary tree at run time.
+import './fixtures/own-home.mjs';
 import { test, after } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';

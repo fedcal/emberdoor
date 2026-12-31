@@ -7,6 +7,7 @@
  *
  * The story: a small company that owes notices under GDPR and NIS2 finds a stranger inside its order server.
  */
+import './fixtures/own-home.mjs';
 import assert from 'node:assert/strict';
 import crypto from 'node:crypto';
 import fs from 'node:fs';

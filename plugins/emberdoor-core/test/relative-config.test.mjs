@@ -1,5 +1,6 @@
 // A relative CLAUDE_CONFIG_DIR names another folder in each place Claude Code or a command starts from. The
 // deny rules of the person must hold all the same (lib/renamed-rules.mjs), and nothing may be written there.
+import './fixtures/own-home.mjs';
 import { test, describe, beforeEach, afterEach } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';

@@ -2,6 +2,7 @@
  * The written forms that the detectors of lib/secrets.mjs know, in the write gates and in `emberdoor scan`.
  * Values are assembled at run time.
  */
+import './fixtures/own-home.mjs';
 import { after, describe, test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';

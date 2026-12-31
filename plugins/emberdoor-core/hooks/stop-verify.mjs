@@ -13,22 +13,26 @@
  * settings ask for it. `"verify": { "gate": "phrase" }` leaves the floor alone (ROADMAP 5.14.2).
  *
  * A transcript that cannot be read is could-not-measure: the turn is not blocked, and a
- * `gate_could_not_measure` metric records that nothing was checked.
+ * `gate_could_not_measure` metric records that nothing was checked. A crash of the gate itself, or a payload that
+ * cannot be read, blocks once and then passes (lib/stop-gate.mjs); on SubagentStop only where this gate can refuse a
+ * subagent at all, because a refused hand-off loses its report.
  */
 import { createHash } from 'node:crypto';
-import { readHookInput, projectRoot, policyChain, config, decide, emit, noOpinion, recordMetric, emberdoorInitialised } from '../lib/emberdoor.mjs';
+import { config, decide, emit, noOpinion, recordMetric, emberdoorInitialised } from '../lib/emberdoor.mjs';
+import { governingRoot, runStopGate } from '../lib/stop-gate.mjs';
 import { refusedPhrase } from '../lib/verify-phrase.mjs';
 import { evaluate } from '../lib/receipt-build.mjs';
 import { readReceipt, MAX_BLOCKS, writeReceipt } from '../lib/receipt.mjs';
 
 const GATE = 'verify-before-claiming';
 
-const input = await readHookInput();
+const canRefuseSubagents = (cfg) => cfg.verify?.gate !== 'phrase' && cfg.verify?.refuse === 'claims' && cfg.verify?.subagents !== false;
+const armed = (cfg, stop) => Boolean(cfg.verifyOnStop) && cfg.enforcement !== 'off' && (stop.hook_event_name !== 'SubagentStop' || canRefuseSubagents(cfg));
+
+// The body stays at column 0, so that the wrapper is a small change to the hook.
+await runStopGate({ id: 'stop-verify', event: 'Stop', armed }, (input) => {
 const event = input.hook_event_name === 'SubagentStop' ? 'SubagentStop' : 'Stop';
-// A directory with a `.git` of its own inside the project (`mkdir -p x/.git && cd x`) must not switch the
-// gate off: the nearest initialised project above it governs (review finding I2).
-const nearest = projectRoot(input.cwd);
-const root = emberdoorInitialised(nearest) ? nearest : policyChain(input.cwd).find((d) => emberdoorInitialised(d)) ?? nearest;
+const root = governingRoot(input.cwd); // not switched off by a nested `.git` (review finding I2)
 if (!emberdoorInitialised(root)) noOpinion();
 const cfg = config(root);
 if (!cfg.verifyOnStop || cfg.enforcement === 'off') noOpinion();
@@ -112,3 +116,4 @@ decide(event, 'deny',
   `Emberdoor gate \`${GATE}\`: ${subject}, but no verification receipt backs it — ${result.reason}.\n` +
   `${result.advice}\n` +
   `If the work is not verified, say so plainly instead of claiming it: write "Not verified:" followed by what was not run and why, and the stop is accepted as not verified. (Refusal ${result.receipt.blocks} of ${MAX_BLOCKS} for this turn.)`);
+});

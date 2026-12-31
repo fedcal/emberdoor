@@ -61,6 +61,10 @@ jobs:
       # Link check: every internal href in the built site must resolve to a page and an anchor.
       - run: npm run check:links
         working-directory: site
+      # Key check: every configuration key in the registry is documented, and no page documents a
+      # key the registry does not hold (exit 1); a page or a declaration that cannot be read is exit 2.
+      - run: npm run check:keys
+        working-directory: site
       - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
         with:
           path: site/dist

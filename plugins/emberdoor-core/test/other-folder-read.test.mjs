@@ -7,6 +7,7 @@
  *
  * {D} stands for the state folder, under each name it has had. A is a folder whose name ends in it.
  */
+import './fixtures/own-home.mjs';
 import { test, describe } from 'node:test';
 import assert from 'node:assert/strict';
 

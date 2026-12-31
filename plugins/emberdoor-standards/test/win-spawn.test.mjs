@@ -1,4 +1,5 @@
 // This plugin's copy of win-spawn.mjs: which program is started, and what cmd.exe is never handed.
+import './fixtures/own-home.mjs';
 import assert from 'node:assert/strict';
 import path from 'node:path';
 import { test } from 'node:test';

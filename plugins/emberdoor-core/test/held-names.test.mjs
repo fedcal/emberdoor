@@ -2,6 +2,7 @@
  * A write to a file that cannot be told, in a command that holds the name of a protected one, is not proven
  * harmless (lib/held-names.mjs). The gate is asked; no command here is run.
  */
+import './fixtures/own-home.mjs';
 import { test, describe } from 'node:test';
 import assert from 'node:assert/strict';
 

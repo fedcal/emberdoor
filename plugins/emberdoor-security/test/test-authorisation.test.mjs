@@ -1,4 +1,5 @@
 /** The written permission for active security tests (ROADMAP M34, first slice). Documentation addresses only (RFC 5737, RFC 3849). */
+import './fixtures/own-home.mjs';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
 import crypto from 'node:crypto';

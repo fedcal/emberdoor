@@ -3,6 +3,7 @@
  * no hash of its own: a file git tracks and nobody changed has the id git gave it, and any other has
  * none. The tests look at everything the command writes and prints. Every value is invented.
  */
+import './fixtures/own-home.mjs';
 import { test, after, describe } from 'node:test';
 import assert from 'node:assert/strict';
 import crypto from 'node:crypto';

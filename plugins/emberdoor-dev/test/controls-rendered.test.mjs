@@ -3,6 +3,7 @@
  * keyboard. The browser code belongs to check-rendered-page: without that skill, or without a browser, these
  * tests are skipped and say so.
  */
+import './fixtures/own-home.mjs';
 import { test, describe, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';

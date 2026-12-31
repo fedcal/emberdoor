@@ -5,6 +5,7 @@
  *
  * L stands for a longer path that ends in one of the files, LZZ for the same with letters after it.
  */
+import './fixtures/own-home.mjs';
 import { test, describe } from 'node:test';
 import assert from 'node:assert/strict';
 

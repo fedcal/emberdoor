@@ -7,6 +7,7 @@
  * measured once on Claude Code 2.1.337 and is recorded in ROADMAP M17; no test here starts a
  * Claude Code session.
  */
+import './fixtures/own-home.mjs';
 import { test, describe, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { hookResult } from './hook-wire.mjs';

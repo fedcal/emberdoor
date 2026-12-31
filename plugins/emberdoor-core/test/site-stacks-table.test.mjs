@@ -1,5 +1,6 @@
 // The stack table of start/limits.md is generated from the pack directories (ROADMAP M104):
 // site/scripts/gen-stacks.mjs writes it, and a stack without a pack cannot be left out by hand.
+import './fixtures/own-home.mjs';
 import { test, describe } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';

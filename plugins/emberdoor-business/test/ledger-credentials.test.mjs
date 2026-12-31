@@ -3,6 +3,7 @@
  * line must not reach it. Known shapes are masked; when a command may hold a credential in a shape
  * the hook cannot mask, only the names of the programs are kept. Every value here is made up.
  */
+import './fixtures/own-home.mjs';
 import { test, describe, after } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';

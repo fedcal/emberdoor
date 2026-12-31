@@ -10,6 +10,8 @@
  * Control bytes are written as escapes (AUTHORING 1.7), and the secret-shaped string is built by
  * concatenation so this file is not itself a finding for the credential scan.
  */
+import './fixtures/own-home.mjs';
+import * as gatesReport from '../lib/gates-report.mjs';
 import { test, describe, after } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -158,7 +160,7 @@ const EXPECTED = {
   other: { blocked: 16, escalated: 2, overrideUsed: 1 },
   totals: { blocked: 20, escalated: 6, overrideUsed: 2 },
   gateEvents: 28,
-  malformedLines: 7,
+  malformedLines: 7, couldNotMeasure: 0
 };
 
 /* --------------------------------------------------------------- assertions */
@@ -226,7 +228,7 @@ describe('emberdoor gates report: nothing but counts and built-in rule ids leave
   test('every word of the text output is a fixed label, a built-in gate id or a count', () => {
     const { stdout } = runCli(project({ log: FIXTURE }), ['gates', 'report']);
     const fixed = new Set(('Emberdoor gates report Counts and rule ids only Nothing is transmitted this reads the local metrics log and prints here '
-      + 'rule blocked escalated override-used other total gate events malformed lines whose id is not a built-in The never printed '
+      + 'rule blocked escalated override-used other total gate events malformed lines whose id is not a built-in The never printed gates that could check times a stop crashed or read its input the transcript They are in table '
       // M100 review F8: the warned count and the auto-mode classifier's decisions.
       + 'warned auto-mode classifier denied approved timeout').split(' '));
     for (const word of stdout.split(/[\s.,]+/).filter(Boolean)) {
@@ -275,7 +277,7 @@ describe('emberdoor gates report: counts', () => {
     assert.deepEqual(JSON.parse(r.stdout), {
       report: 'emberdoor-gates-report', version: 1, status: 'measured', rules: [],
       other: { blocked: 0, escalated: 0, overrideUsed: 0 }, totals: { blocked: 0, escalated: 0, overrideUsed: 0 },
-      gateEvents: 0, malformedLines: 0, ...NO_WARNINGS,
+      gateEvents: 0, malformedLines: 0, couldNotMeasure: 0, ...NO_WARNINGS,
     });
     assertNothingLeaks(r.stdout, dir, 'non-gate kinds');
   });
@@ -519,5 +521,21 @@ describe('emberdoor gates report: command line', () => {
     assert.equal(r.status, 0, r.stderr);
     assert.equal(JSON.parse(r.stdout).totals.blocked, count);
     assert.ok(ms < BUDGET_MS, `${ms.toFixed(0)} ms`);
+  });
+});
+
+describe('gates that could not check (#247)', () => {
+  test('gate_could_not_measure events are one count, outside the table and outside gate events', () => {
+    const { classifyLine, summarise } = { classifyLine: gatesReport.classifyLine, summarise: gatesReport.summarise };
+    const lines = [
+      JSON.stringify({ kind: 'gate_could_not_measure', gate: 'stop-verify', cause: 'crash', outcome: 'blocked-once' }),
+      JSON.stringify({ kind: 'gate_could_not_measure', gate: 'a gate id never printed', cause: 'x', outcome: 'passed', why: 'stale-marker' }),
+      JSON.stringify({ kind: 'gate_blocked', gate: 'chmod-777' }),
+    ];
+    const summary = summarise(lines.map(classifyLine));
+    assert.equal(summary.couldNotMeasure, 2);
+    assert.equal(summary.gateEvents, 1);
+    assert.deepEqual(summary.rules.map((r) => r.id), ['chmod-777']);
+    assert.deepEqual(summary.other, { blocked: 0, escalated: 0, overrideUsed: 0 });
   });
 });

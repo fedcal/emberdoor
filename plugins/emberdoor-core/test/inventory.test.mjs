@@ -2,6 +2,7 @@
  * `emberdoor inventory` on repositories built while the test runs (ROADMAP M137, REQ-ADOPT-001 to -006).
  * The real command is run, so exit codes, streams and files are the ones a user gets.
  */
+import './fixtures/own-home.mjs';
 import { test, after, describe } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';

@@ -1,4 +1,5 @@
 // scripts/lib/skill-ceiling.mjs: the ceiling the validator prints for the discipline skills.
+import './fixtures/own-home.mjs';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
 import path from 'node:path';

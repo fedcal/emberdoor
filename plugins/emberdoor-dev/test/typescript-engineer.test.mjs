@@ -3,6 +3,7 @@
  * and on projects with another package manager and test runner it names theirs. Which agent a request
  * reaches is decided by a model: the routing set is checked here for its form only, and has not been run.
  */
+import './fixtures/own-home.mjs';
 import { test, describe, after } from 'node:test';
 import assert from 'node:assert/strict';
 import crypto from 'node:crypto';

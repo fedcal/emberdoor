@@ -1,4 +1,5 @@
 /** The standards catalogue and the search for withdrawn editions, through the commands a person runs. */
+import './fixtures/own-home.mjs';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
 import path from 'node:path';

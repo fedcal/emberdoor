@@ -8,6 +8,7 @@
  *  - F14: only a test, build, lint or check RUNNER counts as verification, not a command that
  *    merely contains one of those words (`ls test/`).
  */
+import './fixtures/own-home.mjs';
 import { test, describe, after } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';

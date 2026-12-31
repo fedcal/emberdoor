@@ -6,9 +6,12 @@
  * context window: the parent pays for everything the child read. This gate measures
  * the returned summary and sends the agent back to write an artifact instead.
  */
-import { readHookInput, projectRoot, config, estimateTokens, decide, noOpinion, recordMetric, emberdoorInitialised } from '../lib/emberdoor.mjs';
+import { projectRoot, config, estimateTokens, decide, noOpinion, recordMetric, emberdoorInitialised } from '../lib/emberdoor.mjs';
+import { runStopGate } from '../lib/stop-gate.mjs';
 
-const input = await readHookInput();
+// A crash below, or a payload that cannot be read, blocks once and then passes (lib/stop-gate.mjs).
+// The body stays at column 0 so that this wrapper is a three-line change to the hook.
+await runStopGate({ id: 'subagent-firewall', event: 'SubagentStop', armed: (cfg) => cfg.enforcement !== 'off' }, (input) => {
 const message = String(input.last_assistant_message || '');
 if (!message) noOpinion();
 
@@ -42,3 +45,4 @@ decide('SubagentStop', 'deny',
   `(target: ${budget}).\n\nWrite the full output to the blackboard with the \`blackboard_write\` tool of the \`emberdoor\` MCP server, ` +
   `then reply with only:\n- the artifact path\n- a summary of at most ${budget} tokens\n- any blocking question\n\n` +
   `Do not paste file contents, diffs or long listings into your reply.`);
+});

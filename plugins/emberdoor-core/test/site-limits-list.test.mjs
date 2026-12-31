@@ -1,5 +1,6 @@
 // ROADMAP M89: the numbered limits of start/limits.md each link to something in this repository or
 // to an issue, in both languages, and every requirement the parity register declines is on the page.
+import './fixtures/own-home.mjs';
 import { test, describe } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';

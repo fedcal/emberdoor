@@ -2,6 +2,7 @@
  * find-existing-code (ROADMAP M149): what already does the job, and what was copied.
  * The repositories are written by the tests; one language is added at a time.
  */
+import './fixtures/own-home.mjs';
 import { test, describe, after } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';

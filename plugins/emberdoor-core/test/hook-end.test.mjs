@@ -4,6 +4,7 @@
  * The fixtures are real processes reading through real pipes, with a reader that starts late, so a
  * message larger than the pipe's buffer has to survive the wait.
  */
+import './fixtures/own-home.mjs';
 import { test, describe, after } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';

@@ -1,4 +1,5 @@
 /** Round two of the review of the document check: each case here gave a wrong answer. */
+import './fixtures/own-home.mjs';
 import { test, after } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';

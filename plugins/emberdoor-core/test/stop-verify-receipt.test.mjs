@@ -2,6 +2,7 @@
 // the transcript and git, in which a command of the claimed kind exited 0 after the last edit.
 // The four holes of the phrase-matching gate are the first four tests. The projects here have the
 // shipped settings unless a test says otherwise: what nothing backs is read from the receipt.
+import './fixtures/own-home.mjs';
 import { test, describe, after } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';

@@ -1,4 +1,5 @@
 /** Every script answers in a time that grows with its input, or says that the input is too large (exit 2). */
+import './fixtures/own-home.mjs';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';

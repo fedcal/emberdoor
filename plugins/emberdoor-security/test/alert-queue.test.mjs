@@ -1,4 +1,5 @@
 /** registers/alert-queue.json, the alert queue (ROADMAP M116, REQ-CONS-TECH-052 and -053). */
+import './fixtures/own-home.mjs';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import os from 'node:os';

@@ -2,6 +2,7 @@
  * A folder under plugins/ made only of stubs at old paths is not a plugin, and nothing else gets
  * that treatment: a folder that merely lost its manifest must still fail every check.
  */
+import './fixtures/own-home.mjs';
 import { test, describe, after } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';

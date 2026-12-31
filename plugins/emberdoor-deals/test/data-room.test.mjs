@@ -1,4 +1,5 @@
 /** REQ-CONS-FIN-032 (criteria 1, 2, 3 and 5): the data room index and the fingerprints of its documents. */
+import './fixtures/own-home.mjs';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';

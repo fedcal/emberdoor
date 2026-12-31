@@ -1,4 +1,5 @@
 /** M100 · REQ-BENCH-E-004: `emberdoor gates report --labels` reproduces the benchmark's section 1.4 table. */
+import './fixtures/own-home.mjs';
 import { test, describe } from 'node:test';
 import assert from 'node:assert/strict';
 import path from 'node:path';

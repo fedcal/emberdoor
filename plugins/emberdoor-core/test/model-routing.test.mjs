@@ -4,6 +4,7 @@
  * the blind `independentClass` in agent-classes.json. Every CLI test runs against a temporary
  * agents directory (a throwaway git repository for --diff), never against this working copy.
  */
+import './fixtures/own-home.mjs';
 import { test, describe, after } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';

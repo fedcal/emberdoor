@@ -3,6 +3,7 @@
  * when the name stays with a command that reads, and is refused when it can get to another one.
  * The gate is asked; no command here is run. T stands for a settings file, D/ for its folder.
  */
+import './fixtures/own-home.mjs';
 import { test, describe } from 'node:test';
 import assert from 'node:assert/strict';
 

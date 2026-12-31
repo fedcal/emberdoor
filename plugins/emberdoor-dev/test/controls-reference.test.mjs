@@ -1,4 +1,5 @@
 /** design-controls: the keyboard of the reference, and the other checks it must pass. No page is needed. */
+import './fixtures/own-home.mjs';
 import { test, describe } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';

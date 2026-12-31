@@ -14,8 +14,9 @@ supersedes the old one.
 | [0003](0003-pack-v2.md) | Add pack.v2 as a new format and keep pack.v1 frozen and loadable | accepted | 2026-11-29 | — |
 | [0004](0004-engagement-gate.md) | Never let overrides bypass the engagement gate; allow disabling only by one explicit, reasoned, recorded key | accepted | 2026-11-29 | — |
 | [0005](0005-security-levels-as-category-decisions.md) | Set security strictness per category at one of four named levels, as decisions over the registered gates | accepted | 2026-12-08 | — |
-| [0006](0006-configuration-layers.md) | Resolve configuration from global, team and local layers; local wins unless the team locks the key | accepted | 2026-12-08 | — |
+| [0006](0006-configuration-layers.md) | Resolve configuration from global, team and local layers; local wins unless the team locks the key | accepted (four statements superseded in part by ADR-0008) | 2026-12-08 | — |
 | [0007](0007-version-roll-over-and-phase-names.md) | Roll version numbers over after patch 10 and stop using them to mark phases | accepted | 2026-12-08 | — (ADR-0001, in part) |
+| [0008](0008-add-managed-layer-amend-configuration-layers.md) | Add a managed layer above the team's locks and amend four rules of the configuration layers | accepted | 2026-12-08 | — (ADR-0006, in part) |
 | [0009](0009-record-and-check-delivery-on-the-users-platforms.md) | Let the user's platforms run the delivery; Emberdoor keeps one record and refuses untested promotions | proposed | 2026-12-24 | — |
 | [0010](0010-write-the-desktop-interface-in-react-native.md) | Write the desktop interface once in React Native, and show it in one Electron window | accepted | 2026-12-24 | — |
 | [0012](0012-rename-the-product-and-read-both-names.md) | Rename the product to Emberdoor and read both names | proposed | 2026-12-24 | — |
@@ -63,7 +64,7 @@ must have one that exits 0 on the current tree.
 
 To check a record against the contract, transcribe it to JSON with the mapping above and run the
 `emberdoor` MCP tool `contract_validate` with `schema: "adr.v1"` and `agent: "solution-architect"`.
-Records 0001 to 0004 were validated that way on 2026-11-29, and records 0005 and 0006 on 2026-12-08.
+Records 0001 to 0004 were validated that way on 2026-11-29, and records 0005, 0006 and 0008 on 2026-12-08 (0008 with the kernel's `validate()` against the same schema).
 
 ## How to add a record
 

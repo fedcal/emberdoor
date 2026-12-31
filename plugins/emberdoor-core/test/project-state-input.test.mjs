@@ -2,6 +2,7 @@
  * The files under `.emberdoor/` are input: a project can arrive with any content in them. Here, what a
  * hostile or broken one must not do to the gates, the hooks and the terminal.
  */
+import './fixtures/own-home.mjs';
 import { test, describe, after } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';

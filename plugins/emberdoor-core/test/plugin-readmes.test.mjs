@@ -2,6 +2,7 @@
 // its own manifest, agents, skills and hooks plus scripts/data/plugin-readmes.json. These tests pin the
 // parts a reader acts on (install lines, invocation form, version) against the real tree, and the
 // --check contract (exit 0 up to date, exit 1 on drift) against a throwaway copy of one plugin.
+import './fixtures/own-home.mjs';
 import { test, describe, after } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';

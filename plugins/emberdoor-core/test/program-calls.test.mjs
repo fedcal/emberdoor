@@ -1,4 +1,5 @@
 /** Destructive commands that inline code of another program starts (issue #181). The commands under test are not run. */
+import './fixtures/own-home.mjs';
 import { describe, test } from 'node:test';
 import assert from 'node:assert/strict';
 

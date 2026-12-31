@@ -1,4 +1,5 @@
 // ROADMAP M102, decision D72: the same standing instruction in enough distinct sessions becomes a rule.
+import './fixtures/own-home.mjs';
 import { test, describe, beforeEach, afterEach, after } from 'node:test';
 import assert from 'node:assert/strict';
 import crypto from 'node:crypto';

@@ -5,6 +5,7 @@
  * run here from such a copy, beside what a real cache also holds: older and newer versions, and
  * another marketplace with a plugin of the same name.
  */
+import './fixtures/own-home.mjs';
 import { test, describe, before, beforeEach, after } from 'node:test';
 import assert from 'node:assert/strict';
 import crypto from 'node:crypto';

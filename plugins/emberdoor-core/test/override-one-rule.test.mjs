@@ -2,6 +2,7 @@
  * An override lifts the one rule it names. The other rules a command breaks still answer,
  * whichever comes first, and the ledger has a row for each. No command here is run.
  */
+import './fixtures/own-home.mjs';
 import { test, describe, after } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';

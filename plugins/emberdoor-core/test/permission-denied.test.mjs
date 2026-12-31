@@ -6,6 +6,7 @@
  * auto-mode classifier denies a call: not on a person's denial of a dialog, not on a PreToolUse
  * block, not on a `deny` rule. Hence only `decision: "denied"` by the classifier is recorded here.
  */
+import './fixtures/own-home.mjs';
 import { test, after } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';

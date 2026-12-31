@@ -3,6 +3,7 @@
  * sets the CI matrix and is edited by a person. When Node moves a date this fails on the refresh's pull request:
  * update node-lts.json there. lifecycle-refresh.yml leaves this file out, or it could never propose that change.
  */
+import './fixtures/own-home.mjs';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';

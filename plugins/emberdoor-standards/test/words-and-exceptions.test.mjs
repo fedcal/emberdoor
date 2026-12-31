@@ -1,4 +1,5 @@
 /** No word near a withdrawn edition removes a finding. Only an exception a person wrote does. */
+import './fixtures/own-home.mjs';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';

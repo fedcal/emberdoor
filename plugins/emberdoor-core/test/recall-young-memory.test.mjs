@@ -1,5 +1,6 @@
 // Recall in a memory with few facts: when most facts are on one subject, the word of
 // that subject is in all of them, and a question about it must still find them.
+import './fixtures/own-home.mjs';
 import { describe, test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';

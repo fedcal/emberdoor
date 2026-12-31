@@ -4,6 +4,7 @@
  * Every defect pinned here made the checker exit 0 on input it should have failed or could not
  * measure, so each test asserts the exit code first: 0 clean, 1 findings, 2 could not measure.
  */
+import './fixtures/own-home.mjs';
 import { test, describe, after } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';

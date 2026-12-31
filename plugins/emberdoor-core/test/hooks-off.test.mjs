@@ -1,4 +1,5 @@
 /** A session that switches the gates off in the settings of Claude Code (issue #269). No real settings file is read or written. */
+import './fixtures/own-home.mjs';
 import { describe, test, before } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';

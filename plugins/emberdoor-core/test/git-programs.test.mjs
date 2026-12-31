@@ -7,6 +7,7 @@
  * runs plain git as a control: where this git does not start the program, the case is skipped, so a
  * pass always means "git would have, Emberdoor did not".
  */
+import './fixtures/own-home.mjs';
 import { test, describe, after } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';

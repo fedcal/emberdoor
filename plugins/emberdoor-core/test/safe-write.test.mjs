@@ -3,6 +3,7 @@
  * programs it starts (scripts/win-spawn.mjs). What hooks and commands do with them is tested in
  * project-links.test.mjs. Links point only at files this test created.
  */
+import './fixtures/own-home.mjs';
 import { test, describe, after } from 'node:test';
 import assert from 'node:assert/strict';
 import crypto from 'node:crypto';

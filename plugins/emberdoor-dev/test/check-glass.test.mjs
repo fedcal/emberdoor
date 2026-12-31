@@ -1,4 +1,5 @@
 /** The glass recipe and its checker (REQ-CRAFT-030 to -033). */
+import './fixtures/own-home.mjs';
 import { test, describe, after } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';

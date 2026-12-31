@@ -1,5 +1,6 @@
 // Tests for scripts/project-fill.mjs (#226). `gh` is a fake that records every call, so no test
 // reads or writes GitHub.
+import './fixtures/own-home.mjs';
 import { test, describe } from 'node:test';
 import assert from 'node:assert/strict';
 import path from 'node:path';

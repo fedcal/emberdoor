@@ -2,6 +2,7 @@
  * design-controls: `--allow 'rule::file::selector=reason'`. A person answers one "not checked" line: this rule, this
  * element, this file. A finding is never excused, and an answer that fits nothing is itself "not checked" (exit 2).
  */
+import './fixtures/own-home.mjs';
 import { test, describe, after } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';

@@ -5,6 +5,7 @@
  * NOW is the name this tree ships under and OTHER is the other one. Nothing here spells either, so
  * the same tests hold before and after the rename.
  */
+import './fixtures/own-home.mjs';
 import { test, describe, after } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';

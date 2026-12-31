@@ -3,6 +3,7 @@
  * An e-mail address or a user path in a name field must not reach the log. Each case goes through a
  * real hook process, because the names are read, reduced and written in different places.
  */
+import './fixtures/own-home.mjs';
 import { test, describe, after } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';

@@ -11,6 +11,7 @@
  * A `judgeable` form that names neither a protected path nor a secret is a negative control: it
  * must produce no decision, so a gate that asked about everything would not pass.
  */
+import './fixtures/own-home.mjs';
 import { test, describe, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';

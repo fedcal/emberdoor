@@ -2,6 +2,7 @@
  * A script that asks "was I started as a program?" must get the same answer through a link, a linked
  * folder or other capital letters. A wrong "no" is exit 0 with nothing checked.
  */
+import './fixtures/own-home.mjs';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
@@ -49,6 +50,7 @@ const STARTED = {
   'plugins/emberdoor-dev/skills/choose-pattern/scripts/patterns.mjs': ['--no-such-option'],
   'plugins/emberdoor-dev/skills/find-existing-code/scripts/find-duplicates.mjs': ['--no-such-option'],
   'plugins/emberdoor-dev/skills/find-existing-code/scripts/find-existing.mjs': ['--no-such-option'],
+  'site/scripts/check-config-keys.mjs': ['--no-such-option'],
 };
 
 /** These compare paths their own way and are filed apart. The picture kit records a hash of make-brand: change it with the kit. */

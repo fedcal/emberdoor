@@ -1,6 +1,7 @@
 // The low findings and the residuals of the second security review of M94 (2026-12-17): N6 to N10,
 // M3, M4, M6, L2, L5, I2, #257, #259, #260, and the gaps a reviewer found in the first fix. Through
 // the real hook, every refusal beside its honest twin.
+import './fixtures/own-home.mjs';
 import { test, describe, after } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';

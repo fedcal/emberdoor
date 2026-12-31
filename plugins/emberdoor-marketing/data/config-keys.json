@@ -19,8 +19,7 @@
     "approvers": {
       "type": "array",
       "readBy": [
-        "scripts/check-post.mjs",
-        "scripts/check-video.mjs"
+        "scripts/check-post.mjs"
       ],
       "description": "Who may approve. Absent or empty, any name is recorded."
     },
