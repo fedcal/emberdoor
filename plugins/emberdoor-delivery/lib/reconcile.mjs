@@ -31,7 +31,7 @@ import { lastOf, problemIn } from './facts.mjs';
 import { isItemKey } from './ids.mjs';
 import { utcSeconds } from './text.mjs';
 import { askedOfNobody, cannotPromote, decisionsIn, weakestOf } from './decisions.mjs';
-import { counting } from './history.mjs';
+import { counting, entries } from './history.mjs';
 import { pastFiles } from './past-files.mjs';
 import { createLook } from './contains.mjs';
 import { createTouched } from './touched.mjs';
@@ -135,27 +135,31 @@ function environmentReader(adapter, proofs) {
   };
 }
 
-/** The releases that ran in production before the ones that are judged now: the record says which, and the platform what they are. */
-function liveReader(readFacts, proofs) {
-  return async (ledger, ids) => {
-    const { release } = ledger.subjects;
-    const times = (id) => ['9999', counting(release.get(id) ?? []).find((s) => s.to === 'deploying')?.at].filter(Boolean);
-    const before = new Set(ids.flatMap((id) => times(id).map((time) => liveAt(release, time, id))).filter((id) => id !== null));
-    for (const id of before) {
-      const answer = await readFacts('release', id);
-      proofs.live(id, { facts: answer.facts ?? null, reason: answer.reason ?? null });
-    }
-  };
+/**
+ * The releases that ran in production before `id` did, by the steps of the record: before now, and before it was deployed. The
+ * platform says what they are. Each is read with the release that is judged, also when only a task led to that one.
+ */
+function ranBefore({ release }, id) {
+  const times = ['9999', counting(release.get(id) ?? []).find((s) => s.to === 'deploying')?.at].filter(Boolean);
+  return [...new Set(times.map((time) => liveAt(release, time, id)))].filter((x) => x !== null);
 }
 
 /** The same reader; whoever judges a release needs the facts of every item it carries, so they are read with it. */
-function withItems(read, proofs, readEnvironments) {
+function withItems(read, proofs, readEnvironments, ledgerNow) {
   return async (kind, id) => {
-    if (kind === 'release') await readEnvironments();
+    const itemsOf = async (facts) => { for (const item of facts.items) proofs.read('task', item, (await read('task', item)).facts ?? null); };
+    if (kind === 'release') {
+      await readEnvironments();
+      for (const before of ranBefore(ledgerNow().subjects, id)) {
+        const live = await read('release', before);
+        proofs.live(before, { facts: live.facts ?? null, reason: live.reason ?? null });
+        if (live.facts) await itemsOf(live.facts);
+      }
+    }
     const answer = await read(kind, id);
     if (answer.outcome !== 'ok') return answer;
     proofs.read(kind, id, answer.facts);
-    for (const item of kind === 'release' ? answer.facts.items : []) proofs.read('task', item, (await read('task', item)).facts ?? null);
+    if (kind === 'release') await itemsOf(answer.facts);
     return answer;
   };
 }
@@ -209,14 +213,14 @@ function readRecord(record, tip, tenant, kernel) {
 }
 
 /** Compute and push; when another run was faster, read again and compute again. Never merge. */
-async function writeRecord({ record, tenant, fileOf: tenantAt, kernel, options, readFacts, review, seamsFor, actor, look, touched, now, readOnly, runsRead, readLive }, firstTip) {
+async function writeRecord({ record, tenant, fileOf: tenantAt, kernel, options, readFacts, review, seamsFor, actor, look, touched, now, readOnly, runsRead, usesLedger }, firstTip) {
   let tip = firstTip;
   let pushes = 0;
   for (;;) {
     const { ledger, stop } = readRecord(record, tip, tenant, kernel);
     if (stop) return { ...stop, results: [], tip, pushes, unusable: ledger };
+    usesLedger(ledger);
     const wanted = await wantedIn(options, ledger, tenant, review);
-    await readLive(ledger, wanted.release);
     const results = await plan({ wanted, ledger, tenant, fileOf: tenantAt, readFacts, review, seams: seamsFor(ledger), actor, look, touched });
     const known = new Set((ledger.runs ?? []).map((r) => r.path));
     const runs = runsRead().map(({ environment, run }) => fileOfRun(entryOf(tenant, environment, run))).filter((f) => !known.has(f.path));
@@ -257,7 +261,7 @@ const testedIn = (steps) => new Set(counting(steps).filter((s) => s.to === 'merg
  * the platform just as `success` does, so it is given to what was tested or is merged already, and to nothing else.
  */
 export function checkFor({ steps, outcome = 'ok', problems = [], confirmed = null }, { commit, merged = false }) {
-  const { to, cause } = counting(steps).at(-1);
+  const { to, cause } = entries(counting(steps)).at(-1);
   if (isSuccess('task', to) && (outcome !== 'ok' || problems.length)) {
     const red = problems.some((p) => p.code === 'failed');
     return { conclusion: red ? 'failure' : 'pending', summary: `${to} in the record, and not proven now${problems.length ? `: see ${problems[0].ref}` : ''}` };
@@ -368,17 +372,18 @@ export async function reconcile(ctx, options = {}) {
   const opened = openAdapter('facts', tenant, ctx);
   if (!opened.adapter) return end(opened.status, sentenceOf(opened.reason), { tenant: tenant.tenant });
   const proofs = createProofs({ git, root: ctx.root, kernel: ctx.kernel, main: () => record.mainLine(from.commit), fileOf: (commit) => tenantAt(commit) });
+  let ledgerRead = EMPTY;
   const readAll = environmentReader(opened.adapter, proofs);
   const readEnvironments = () => readAll(tenant);
   if (ctx.inspect) await readEnvironments();
-  const readFacts = ctx.seams && !ctx.inspect ? factReader(opened.adapter, tenant) : withItems(factReader(opened.adapter, tenant), proofs, readEnvironments);
+  const readFacts = ctx.seams && !ctx.inspect ? factReader(opened.adapter, tenant) : withItems(factReader(opened.adapter, tenant), proofs, readEnvironments, () => ledgerRead);
   const first = record.refresh(now);
   const run = opened.adapter.runRef?.(ctx.env) ?? null;
   const actor = { kind: 'engine', ...(run ? { run } : {}), tenantFileCommit: from.commit };
   const tenantAt = pastFiles({ record, head: from.commit, kernel: ctx.kernel });
   const look = createLook(git);
   const w = unusableTip(first, (tip) => readRecord(record, tip, tenant, ctx.kernel).ledger)
-    ?? await writeRecord({ record, tenant, fileOf: tenantAt, kernel: ctx.kernel, options, readFacts, review: createReview({ adapter: opened.adapter, tenant, file: from.file }), seamsFor: (ledger) => ctx.seams ?? proofs.seams(ledger), actor, look, touched: createTouched(git, look), now, readOnly: ctx.readOnly, runsRead: proofs.runsRead, readLive: ctx.seams ? async () => {} : liveReader(readFacts, proofs) }, first.tip);
+    ?? await writeRecord({ record, tenant, fileOf: tenantAt, kernel: ctx.kernel, options, readFacts, review: createReview({ adapter: opened.adapter, tenant, file: from.file }), seamsFor: (ledger) => ctx.seams ?? proofs.seams(ledger), actor, look, touched: createTouched(git, look), now, readOnly: ctx.readOnly, runsRead: proofs.runsRead, usesLedger: (ledger) => { ledgerRead = ledger; } }, first.tip);
   const recorded = w.outcome === 'ok';
   ctx.inspect?.({ tenant, proofs, now, ledger: w.ledger ?? w.unusable ?? EMPTY, results: w.results });
   const subjects = [];

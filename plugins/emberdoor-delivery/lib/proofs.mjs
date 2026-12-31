@@ -24,6 +24,9 @@ import { firstReason, judgeRelease, verdictOf } from './promotion.mjs';
 
 const STATUS = { allowed: 'pass', refused: 'fail', 'could-not-measure': 'could-not-measure' };
 
+/** The environments of development that a hotfix did not go through, for the step of the record. */
+const skippedBy = (tenant, { from }) => tenant.environments.filter((e) => e.role === 'development').map((e) => ({ ref: `release/${from}`, environment: e.id, status: 'hotfix' }));
+
 export function createProofs({ git, root, kernel, main, fileOf }) {
   const tasks = new Map();
   const environments = new Map();
@@ -55,7 +58,7 @@ export function createProofs({ git, root, kernel, main, fileOf }) {
         const path = hotfix(ledger, tenant, release, at);
         const extra = [...path.checks, ...environmentChecks(input(tenant, to, at))];
         const checks = judgeRelease({ tenant, to, name: role, release, tasks: tasksOf(release, at), candidates: own, at, cutAt, skipDevelopment: path.hotfix, extra });
-        return { status: STATUS[verdictOf(checks)], reason: firstReason(checks), ref: `promotion/${release.id}` };
+        return { status: STATUS[verdictOf(checks)], reason: firstReason(checks), ref: `promotion/${release.id}`, ...(path.hotfix ? { skipped: skippedBy(tenant, path) } : {}) };
       },
     };
   }

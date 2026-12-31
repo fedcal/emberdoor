@@ -161,7 +161,7 @@ export function renderStatus(r) {
     if (!list.length) continue;
     out.push(title);
     for (const x of list) {
-      const who = x.assignee ? `, assignee ${x.assignee.provider} ${x.assignee.accountId}` : '';
+      const who = x.assignee ? `, assignee ${x.assignee.provider} ${x.assignee.accountId}${x.assignedBefore ? `, before that ${x.assignedBefore.provider} ${x.assignedBefore.accountId}: what they did not push is not visible to anyone else` : ''}` : '';
       out.push(`  ${clean(x.id)}  ${x.stateLabel ? `${clean(x.stateLabel)} (${clean(stateWords(x.state, x.confirmed))})` : clean(stateWords(x.state, x.confirmed))}${x.enforcement ? `, ${x.enforcement}` : ''}  since ${x.since} (${age(x.ageSeconds)})${who}${x.items ? `, items ${x.items.join(', ') || 'none'}` : ''}`);
       out.push(...behind(x), ...(x.decisions ?? []).map(decisionLine));
       if (x.waitsFor) out.push(`      next: ${x.waitsFor.actor}. Waits for ${x.waitsFor.needs}`);

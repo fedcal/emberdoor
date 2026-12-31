@@ -91,7 +91,9 @@ function promoted(r, c, asked = null) {
   const p = c.promotion(r, 'production');
   if (p.status !== 'pass') return null;
   const rule = ['promotion', { ref: p.ref ?? r.ref, at: p.at ?? c.enteredAt, status: 'pass' }];
-  return asked ? step('awaiting_approval', asked, rule) : step('awaiting_approval', rule);
+  // A hotfix went past an environment: the record names it, and the running release that it starts from.
+  const skipped = (p.skipped ?? []).map((s) => ['skipped', s]);
+  return asked ? step('awaiting_approval', asked, rule, ...skipped) : step('awaiting_approval', rule, ...skipped);
 }
 
 const testsOf = (list) => list.map((t) => ['test', t]);

@@ -2,7 +2,7 @@
  * The short path of a hotfix, and what the next release owes it (REQ-DELIV-048). Node standard library only.
  *
  *   liveAt(releases, time, except)   -> id | null    which release ran in production at that time, by the steps of the record
- *   hotfixPart(input)                -> { hotfix, checks: [check] }
+ *   hotfixPart(input)                -> { hotfix, from, checks: [check] }     from: the release that a hotfix starts from
  *
  * input = { release, tasks, live: null | { id, facts, reason }, production, line: { commits, complete }, git, look }
  *   live   the release that ran before this one. The record only says which one to ask for: `facts` are the platform's
@@ -60,7 +60,7 @@ export function hotfixPart(input) {
   const named = release.items.length > 0 && release.items.every((id) => tasks.get(id)?.branches.some((b) => b.ref.startsWith(PREFIX)));
   if (named && !onMain(release.commit)) {
     const from = release.commit === live.facts.commit ? false : holds(git, live.facts.commit, release.commit);
-    if (from) return { hotfix: true, checks: [check('development', 'pass', `skipped: a hotfix that starts from the commit of ${live.id}, which runs in production`, `release/${live.id}`)] };
+    if (from) return { hotfix: true, from: live.id, checks: [check('development', 'pass', `skipped: a hotfix that starts from the commit of ${live.id}, which runs in production`, `release/${live.id}`)] };
     if (from === null) return { hotfix: false, checks: [check('development', 'could-not-measure', 'this clone cannot tell whether the hotfix starts from the running commit: fetch it')] };
   }
   if (onMain(live.facts.commit)) return { hotfix: false, checks: [] };

@@ -111,6 +111,18 @@ describe('a hotfix on its way to production', () => {
     assert.equal(r.exitCode, 0, JSON.stringify(r.promotion?.checks.filter((x) => x.status !== 'pass') ?? r.reason));
     assert.match(checkOf(r, 'development').reason, /skipped: a hotfix that starts from the commit of r-7/);
   });
+  test('and the record says it too, with the running release, and gives the same answer again', async () => {
+    const { upTo } = release8();
+    await c.reconcile({ release: 'r-8' });
+    const step = Object.entries(c.p.record()).filter(([f]) => f.startsWith('releases/r-8/')).map(([, t]) => JSON.parse(t)).find((s) => s.to === 'awaiting_approval');
+    assert.deepEqual(step.evidence.filter((e) => e.kind === 'skipped'), [{ kind: 'skipped', ref: 'release/r-7', status: 'hotfix', environment: 'development' }]);
+    upTo(400);
+    // Asked for the task alone, the release is judged on the way: it needs the running one all the same.
+    for (const asked of [{ release: 'r-8' }, { task: FIX }, { task: 'ORD-142' }, {}]) {
+      const r = await c.reconcile(asked);
+      assert.equal(r.exitCode, 0, `${JSON.stringify(asked)}: ${r.subjects.map((s) => `${s.id} ${s.reason}`).join('; ')}`);
+    }
+  });
   test('skips nothing else: receipt, CI tests, acceptance and approval are still needed', async () => {
     const { upTo } = release8();
     upTo(330);

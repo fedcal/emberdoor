@@ -14,9 +14,9 @@
  * chained. Whoever may write to the branch can add a step that passes every rule here. So a step is
  * never evidence by itself: `reconcile` derives the state again from the platforms before it goes on.
  */
-import { allowed } from './states.mjs';
+import { BEFORE_MERGE, allowed } from './states.mjs';
 import { bytesOf, hashOf } from './advance.mjs';
-import { counting, isHeld, isReconciled, keptBy } from './history.mjs';
+import { counting, isHeld, isReassigned, isReconciled, keptBy } from './history.mjs';
 import { entryBytes, entryId, problemInEntry } from './results.mjs';
 import { placeOfEvidence, problemInEvidence } from './receipt-evidence.mjs';
 import { placeOfRun, problemInRunEntry } from './environment-runs.mjs';
@@ -87,7 +87,8 @@ function linkProblem(step, i, steps, hashes) {
   const counted = counting(steps.slice(0, i));
   if (isReconciled(step)) return counted.some((s) => s.seq === keptBy(step) && s.to === step.to && s.at <= step.at) ? null : 'it does not start again from an earlier step that counts';
   const last = counted.at(-1);
-  if (!isOldHold(step) && !allowed(step.subject.kind, step.from, step.to, { before: last?.from ?? null })) return `the move from ${step.from} to ${step.to} is not in the table`;
+  const rightMove = isOldHold(step) || (isReassigned(step) && BEFORE_MERGE.includes(step.from));
+  if (!rightMove && !allowed(step.subject.kind, step.from, step.to, { before: last?.from ?? null })) return `the move from ${step.from} to ${step.to} is not in the table`;
   return last && step.at < last.at ? 'it is earlier than the step before' : null;
 }
 

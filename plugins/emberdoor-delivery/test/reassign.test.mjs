@@ -3,6 +3,7 @@ import { test, beforeEach, afterEach, after } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
+import { bytesOf, hashOf } from '../lib/advance.mjs';
 import { run } from '../lib/cli.mjs';
 import { pick } from '../lib/pick.mjs';
 import { cycle } from './fixtures/cycle.mjs';
@@ -85,5 +86,26 @@ test('when the platform cannot be asked, what the record says counts', async () 
   const { worktree } = await handedOver();
   c.p.state.tasks[ITEM] = { raw: { status: 500, json: {} } };
   const r = await command(worktree, ['status']);
-  assert.doesNotMatch(r.out, /was given to/, 'the record has no step with the new assignee yet, so nothing is claimed');
+  assert.deepEqual([r.code, /557058:bb/.test(r.out)], [1, true]);
+});
+
+test('the next run records a new number of the assignment, and status names both people', async () => {
+  const { first } = await handedOver();
+  const steps = Object.entries(c.p.record()).filter(([f]) => f.startsWith(`tasks/${ITEM}/`)).map(([, t]) => JSON.parse(t));
+  assert.equal(Math.max(...steps.map((s) => s.assignment ?? 0)), 2);
+  const text = (await command(first, ['status', '--fetch'])).out;
+  assert.ok(text.includes('557058:aa') && text.includes('557058:bb') && /did not push is not visible/.test(text), text);
+  const { tasks: [t] } = JSON.parse((await command(first, ['status', '--json'])).out);
+  assert.deepEqual([t.assignment, t.assignee.accountId, t.assignedBefore.accountId], [2, '557058:bb', '557058:aa']);
+  assert.equal((await c.reconcile({ task: ITEM })).subjects[0].outcome, 'ok', 'and the next run gives the same steps again');
+});
+
+test('a change of hands that a hand wrote in the record is refused', async () => {
+  await c.reconcile({ task: ITEM });
+  const [file, text] = Object.entries(c.p.record()).filter(([f]) => f.startsWith(`tasks/${ITEM}/`)).sort(([a], [b]) => Number(a.match(/(\d+)\.json/)[1]) - Number(b.match(/(\d+)\.json/)[1])).at(-1);
+  const last = JSON.parse(text);
+  const forged = { ...last, seq: last.seq + 1, previous: hashOf(`${text}\n`), from: last.to, assignment: 2, cause: { kind: 'assignee', ref: `item/${ITEM}` }, evidence: [{ kind: 'item', ref: `item/${ITEM}`, status: 'ready', account: SECOND }] };
+  c.addToRecord(file.replace(/\d+\.json$/, `${forged.seq}.json`), bytesOf(forged));
+  const r = await c.reconcile({ task: ITEM });
+  assert.deepEqual([r.problems, r.subjects[0].outcome], [[], 'refused'], r.reason);
 });

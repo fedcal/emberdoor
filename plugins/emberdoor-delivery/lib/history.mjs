@@ -5,11 +5,15 @@
  * the cause `reconciled` names an earlier step (`step/<seq>`) and starts again from there: the steps in
  * between stay where they are and no longer count.
  *
- * A step from a state to the same state is an old form, which nothing writes any more: it said that a
+ * A step of the cause `assignee` leaves a task in its state and says that somebody else has it now. It is computed
+ * from the tracker's history like every other one, and it begins no state.
+ *
+ * Any other step from a state to the same state is an old form, which nothing writes any more: it said that a
  * result held the release there. Such a record is still read. The release entered no state with that step,
  * and its results are among the ones that have to be there still (lib/results.mjs).
  *
  *   isHeld(step)       -> boolean
+ *   isReassigned(step) -> boolean
  *   entries(steps)     -> the steps with which a state began
  *   isReconciled(step) -> boolean
  *   keptBy(step)       -> the number of the step it starts again from, or null
@@ -21,8 +25,11 @@ export const RECONCILED = 'reconciled';
 const STEP = /^step\/([1-9]\d{0,5})$/;
 
 export const isReconciled = (step) => step.cause.kind === RECONCILED;
-export const isHeld = (step) => !isReconciled(step) && step.from === step.to;
-export const entries = (steps) => steps.filter((s) => !isHeld(s));
+export const REASSIGNED = 'assignee';
+const stays = (step) => !isReconciled(step) && step.from === step.to;
+export const isReassigned = (step) => stays(step) && step.cause.kind === REASSIGNED && step.subject?.kind === 'task';
+export const isHeld = (step) => stays(step) && !isReassigned(step);
+export const entries = (steps) => steps.filter((s) => !stays(s));
 const markOf = (step) => step.evidence.find((e) => e.kind === RECONCILED) ?? null;
 
 export function keptBy(step) {

@@ -52,7 +52,7 @@ async function holderNow(ctx, item) {
   return { account: answer.facts.changes.some((c) => c.merged) ? null : lastOf(answer.facts.items, (i) => i.assignee)?.assignee ?? null };
 }
 
-/** What the record says, fetched when that is possible. A change of the assignee is in it only from the next step that names the item. */
+/** What the record says, fetched when that is possible. */
 function holderRecorded(ctx, item) {
   const fresh = openLedger(ctx, { fetch: true });
   const o = fresh.problem ? openLedger(ctx) : fresh;

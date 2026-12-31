@@ -10,7 +10,7 @@ import { waitsFor } from './states.mjs';
 import { stateLabel } from './labels.mjs';
 import { linkFor } from './links.mjs';
 import { changesIn, overlapsOf } from './overlap.mjs';
-import { cannotPromote, decisionsIn, weakestOf } from './decisions.mjs';
+import { sameAccount, cannotPromote, decisionsIn, weakestOf } from './decisions.mjs';
 import { counting, entries, reconciledIn } from './history.mjs';
 import { releaseRef } from './late.mjs';
 import { recordedIn } from './confirmations.mjs';
@@ -51,13 +51,15 @@ function entry(kind, id, recorded, { tenant, now, ledger }) {
   const since = entries(steps).at(-1).at;
   // The last assignee found in the tracker, as an account id: the record holds no name.
   const assignee = steps.flatMap((s) => s.evidence).findLast((e) => e.kind === 'item' && e.account)?.account ?? null;
+  // Whoever had it just before: what they did not push is on their machine only.
+  const assignedBefore = steps.flatMap((s) => s.evidence).findLast((e) => e.kind === 'item' && e.account && !sameAccount(e.account, assignee))?.account ?? null;
   const item = steps.flatMap((s) => s.evidence).findLast((e) => e.kind === 'item') ?? null;
   return {
     id, state: last.to, stateLabel: stateLabel(tenant, kind, last.to), since, ageSeconds: Math.max(0, Math.floor((now - Date.parse(since)) / 1000)),
     waitsFor: waitsFor(kind, last.to), cause: { ...last.cause, link: linkFor(tenant, last.cause.ref) }, steps: recorded.length,
     link: linkFor(tenant, kind === 'task' ? item?.ref ?? `item/${id}` : `release/${id}`),
     reconciled: reconciledIn(recorded),
-    ...(kind === 'task' ? { assignment: last.assignment ?? 0, assignee, confirmed: wordsOf(last), production: productionPart(id, recorded, ledger) } : releasePart(steps, tenant)),
+    ...(kind === 'task' ? { assignment: last.assignment ?? 0, assignee, assignedBefore, confirmed: wordsOf(last), production: productionPart(id, recorded, ledger) } : releasePart(steps, tenant)),
   };
 }
 

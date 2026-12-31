@@ -121,6 +121,17 @@ describe('a task', () => {
     const steps = task(taskFacts((f) => f.items.push({ ...f.items[1], state: 'blocked', assignee: person('557058:bb', 'jira'), at: at(62) })));
     assert.deepEqual([steps[0], steps[1], steps[6], steps[8]].map((s) => s.assignment), [0, 1, 1, 2]);
   });
+  test('and is a step of its own when nothing else happens, which leaves the task where it was', () => {
+    const other = (f, n = 45, account = '557058:bb') => f.items.push({ ...f.items[1], state: 'in-progress', assignee: person(account, 'jira'), at: at(n) });
+    const plain = path(task(taskFacts()));
+    const steps = task(taskFacts((f) => other(f)));
+    const own = steps.find((s) => s.from === s.to);
+    assert.deepEqual([own.cause.kind, own.at, own.assignment, own.evidence[0].account.accountId], ['assignee', at(45), 2, '557058:bb']);
+    assert.deepEqual(path(steps.filter((s) => s !== own)), plain, 'the way of the task is the same');
+    const after = (n) => task(taskFacts((f) => other(f, n))).filter((s) => s.from === s.to).length;
+    assert.equal(after(90), 0, 'once it is merged the delivery does not change');
+    assert.equal(task(taskFacts((f) => other(f, 45, '557058:aa'))).filter((s) => s.from === s.to).length, 0, 'the same person again is no change');
+  });
 });
 
 describe('a release', () => {

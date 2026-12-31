@@ -40,7 +40,7 @@ function referencesIn(value, found = new Set()) {
 }
 
 /** What is never gone from a platform: what Emberdoor says, what a person said, the record itself, and the items a release lists. */
-const neverGone = (kind) => ['receipt', 'promotion', REPLACED_BY, RECONCILED,...(kind === 'release' ? ['item'] : [])];
+const neverGone = (kind) => ['receipt', 'promotion', 'skipped', REPLACED_BY, RECONCILED, ...(kind === 'release' ? ['item'] : [])];
 
 /** The facts a step names and the platform does not give. */
 const goneFrom = ({ kind }, step, known) => [...new Set([step.cause, ...step.evidence]

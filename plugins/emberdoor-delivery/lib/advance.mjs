@@ -15,12 +15,12 @@
  * delivers what it lists, and none that does not list the task.
  */
 import { createHash } from 'node:crypto';
-import { allowed } from './states.mjs';
-import { timesIn, verdictOf, viewAt } from './facts.mjs';
+import { BEFORE_MERGE, allowed } from './states.mjs';
+import { lastOf, timesIn, verdictOf, viewAt } from './facts.mjs';
 import { nextTask } from './task-rules.mjs';
 import { nextRelease } from './release-rules.mjs';
 import { SEAMS } from './seams.mjs';
-import { counting, entries, reworkSince } from './history.mjs';
+import { REASSIGNED, counting, entries, reworkSince } from './history.mjs';
 import { sameAccount } from './decisions.mjs';
 import { kindsIn } from './tenant.mjs';
 
@@ -81,17 +81,27 @@ export const linkTo = ({ tenant, kind, id, actor }, last) => ({
  * A step is never dated before that moment: what made it possible may be a fact that it does not name, and
  * the next run goes on from the date of the last step.
  */
+const accountIn = (steps) => steps.flatMap((s) => s.evidence).findLast((e) => e.kind === 'item' && e.account)?.account ?? null;
 function makeStep(input, steps, written, found, time) {
   const last = steps.at(-1) ?? null;
   const at = [last?.at ?? '', time, ...found.uses.map(([, f]) => f.at)].reduce((a, b) => (b > a ? b : a));
   const assignee = found.uses.find(([k]) => k === 'item')?.[1].assignee ?? null;
-  const before = steps.flatMap((s) => s.evidence).findLast((e) => e.kind === 'item' && e.account)?.account ?? null;
+  const before = accountIn(steps);
   const raise = assignee && !sameAccount(assignee, before) ? 1 : 0;
   return {
     ...linkTo(input, written), to: found.to,
     ...(input.kind === 'task' ? { assignment: (last?.assignment ?? 0) + raise } : {}),
     at, cause: { kind: found.cause[0], ref: found.cause[1].ref }, evidence: found.uses.map(evidenceOf),
   };
+}
+
+/** Who has the open task changed, and nothing else did: a step of its own, so that the next run says it (REQ-DELIV-028). */
+function reassigned(input, steps, view) {
+  const state = steps.at(-1)?.to;
+  if (input.kind !== 'task' || !BEFORE_MERGE.includes(state)) return null;
+  const item = lastOf(view.items, (i) => i.assignee);
+  const before = accountIn(steps);
+  return item && before && !sameAccount(item.assignee, before) ? { to: state, cause: [REASSIGNED, item], uses: [['item', item]] } : null;
 }
 
 export function advance(given) {
@@ -110,9 +120,10 @@ export function advance(given) {
     while (added.length < input.limit) {
       const ctx = context(input, steps, time);
       const state = steps.at(-1)?.to ?? null;
-      const found = nextState(state, view, ctx);
+      const moved = nextState(state, view, ctx);
+      const found = moved ?? reassigned(input, steps, view);
       if (!found) break;
-      if (!allowed(input.kind, state, found.to, { before: ctx.before })) throw new Error(`a rule gave a move that is not in the table: ${state} to ${found.to}`);
+      if (moved && !allowed(input.kind, state, found.to, { before: ctx.before })) throw new Error(`a rule gave a move that is not in the table: ${state} to ${found.to}`);
       if (added.length >= MAX_STEPS) throw new Error(`more than ${MAX_STEPS} steps for one subject`);
       const step = makeStep(input, steps, added.at(-1) ?? input.steps.at(-1) ?? null, found, time);
       steps = [...steps, step];
