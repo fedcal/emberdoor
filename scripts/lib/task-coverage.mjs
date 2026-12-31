@@ -7,7 +7,7 @@
  *
  * A task is COVERED when a check or a skill exists for it (assets[] of type check or skill; the
  * strict reading of §2.2, so a hook or an agent alone never covers a task) AND a test exercises it: at least one listed test file exists and mentions one of those
- * assets by file name (for a skill, by its directory name). The mention is an approximation of
+ * assets by file name (for a skill, by its directory name; for a register, also by its id in quotes, as the command takes it). The mention is an approximation of
  * "exercises it on a fixture"; it catches a test that was renamed away from its asset.
  *
  * Statuses per plugin: 'measured' (errors[] may be non-empty), 'no-catalogue', 'could-not-measure'.
@@ -59,8 +59,13 @@ function checkAsset(pluginDir, asset, where, errors) {
   return full;
 }
 
-/** The names a test must mention to count as exercising the asset. */
-const mentionOf = (asset) => (asset.type === 'skill' ? path.posix.basename(path.posix.dirname(asset.path)) : path.posix.basename(asset.path));
+/** The names of an asset, one of which a test must mention to count as exercising it. A register is called by its id. */
+function mentionsOf(asset) {
+  if (asset.type === 'skill') return [path.posix.basename(path.posix.dirname(asset.path))];
+  const file = path.posix.basename(asset.path);
+  const id = path.posix.basename(asset.path, '.json');
+  return asset.path.startsWith('registers/') ? [file, `'${id}'`, `"${id}"`] : [file];
+}
 
 function checkTests(pluginDir, task, where, errors) {
   const texts = [];
@@ -94,7 +99,7 @@ function checkTask(pluginDir, task, seen, errors) {
   const countable = present.filter((a) => COUNTABLE.has(a.type));
   if (!assets.some((a) => COUNTABLE.has(a?.type))) errors.push(`${where}: a covered task needs a check or skill asset (ROADMAP §2.2: a hook or an agent alone does not cover a task)`);
   if (!Array.isArray(task.tests) || task.tests.length === 0) errors.push(`${where}: a covered task needs at least one test`);
-  else if (texts.length && countable.length && !texts.some((s) => countable.some((a) => s.includes(mentionOf(a))))) {
+  else if (texts.length && countable.length && !texts.some((s) => countable.some((a) => mentionsOf(a).some((m) => s.includes(m))))) {
     errors.push(`${where}: its tests mention none of its assets, so nothing shows they exercise them`);
   }
 }

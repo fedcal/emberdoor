@@ -23,7 +23,7 @@ Each plugin keeps a catalogue at `plugins/<plugin>/references/tasks.json`. One e
 ```
 
 - `driver` is `R` (rule-driven) or `H` (habit-driven). `source` says where the task came from.
-- A task is **covered** only when it has an asset of type `check` or `skill`, and a listed test that exists and mentions that asset by file name (a skill by its directory name).
+- A task is **covered** only when it has an asset of type `check` or `skill`, and a listed test that exists and mentions that asset by file name (a skill by its directory name, a register also by its id).
 - A `hook` or an `agent` may be listed, but on its own it never covers a task.
 - An uncovered task stays in the catalogue with `"covered": false` and a `reason`.
 - Every `assets[]` and `tests[]` path must exist, covered or not. A dangling pointer is an error.
