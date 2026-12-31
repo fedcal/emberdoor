@@ -1,6 +1,6 @@
 ---
 name: optimise-query
-description: Diagnose and fix a slow database query or a slow ORM-backed endpoint with a disciplined loop — reproduce, measure with EXPLAIN (ANALYZE, BUFFERS), form one hypothesis, change one thing, re-measure, keep or revert, and record the outcome as a metric fact in Emberdoor memory. Use when an endpoint is slow, a query times out, a table scan appears in a plan, or statement count scales with row count.
+description: Fixes a slow query or ORM endpoint, one measured change at a time with EXPLAIN. Use when an endpoint is slow, a query times out or a plan scans the whole table.
 user-invocable: true
 argument-hint: "<endpoint | query file | test name> [--target-ms <n>]"
 agent: emberdoor-dev:persistence-engineer
@@ -20,6 +20,10 @@ impossible.
 
 **The rule: one variable per iteration, measured before and after, on the same data.** A change
 you did not measure is not an optimisation, it is a guess you now have to maintain.
+
+## What it covers and when to use it
+
+Diagnose and fix a slow database query or a slow ORM-backed endpoint with a disciplined loop — reproduce, measure with EXPLAIN (ANALYZE, BUFFERS), form one hypothesis, change one thing, re-measure, keep or revert, and record the outcome as a metric fact in Emberdoor memory. Use when an endpoint is slow, a query times out, a table scan appears in a plan, or statement count scales with row count.
 
 ## When not to use this
 

@@ -1,6 +1,6 @@
 ---
 name: decompose-service
-description: Decide whether to extract a service from a monolith or leave it in place, using measured coupling and cohesion, data ownership, transactional boundaries and team topology rather than fashion. Includes the hard do-not-split gates that stop a decomposition before it starts, and the extraction sequence when a split is genuinely justified. Use before any "let's make it a microservice" conversation.
+description: Decides whether to split a service out of a monolith, from measured coupling and data ownership. Use before making anything a microservice.
 user-invocable: true
 argument-hint: "<candidate-module> [--since 12.months]"
 metadata:
@@ -18,6 +18,10 @@ the split.
 
 This skill exists to make that proof measurable. You will produce numbers, then decide, then
 record the decision as an ADR. "It feels too big" is not an input.
+
+## What it covers and when to use it
+
+Decide whether to extract a service from a monolith or leave it in place, using measured coupling and cohesion, data ownership, transactional boundaries and team topology rather than fashion. Includes the hard do-not-split gates that stop a decomposition before it starts, and the extraction sequence when a split is genuinely justified. Use before any "let's make it a microservice" conversation.
 
 ## Step 0 — What actually forces a split
 

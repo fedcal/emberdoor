@@ -1,6 +1,6 @@
 ---
 name: harden-headers
-description: Set HTTP security headers and cookie flags correctly - a Content-Security-Policy without unsafe-inline including the nonce or hash migration path, HSTS, COOP/COEP/CORP, Referrer-Policy, Permissions-Policy, and SameSite/__Host- cookies - and roll CSP out in report-only mode, read the violation reports, and only then enforce. Use when adding security headers, when a review flags a missing or weak header, or when a CSP has been stuck in report-only or weakened with unsafe-inline.
+description: Sets HTTP security headers, cookie flags and a Content-Security-Policy. Use when adding headers, or when a review flags a weak one.
 allowed-tools: Read Grep Glob Bash Write Edit TodoWrite
 model: sonnet
 effort: medium
@@ -26,6 +26,10 @@ CWE-1021, CWE-693, CWE-614, CWE-1004, CWE-1275, CWE-319.
 
 Headers are defence in depth. A CSP does not fix an XSS sink and HSTS does not fix a mixed
 -content bug. Fix the primary defect; add these so the next one is contained.
+
+## What it covers and when to use it
+
+Set HTTP security headers and cookie flags correctly - a Content-Security-Policy without unsafe-inline including the nonce or hash migration path, HSTS, COOP/COEP/CORP, Referrer-Policy, Permissions-Policy, and SameSite/__Host- cookies - and roll CSP out in report-only mode, read the violation reports, and only then enforce. Use when adding security headers, when a review flags a missing or weak header, or when a CSP has been stuck in report-only or weakened with unsafe-inline.
 
 ## Step 0 — Audit what is actually sent
 

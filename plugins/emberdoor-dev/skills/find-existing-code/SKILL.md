@@ -1,6 +1,6 @@
 ---
 name: find-existing-code
-description: Look for code that already does the job before writing a component, function, hook or design token, find copies even when their names were changed, and decide whether to share them or leave them apart. Lists each candidate with its place, its uses and the reason it matches, says what could not be searched, and leaves a note of what was not reused and why. Use before writing a new component, helper or token, when the same logic seems to exist twice, before removing duplication or extracting a shared library, or when a shared function has grown flags for single callers.
+description: Looks for code that already does the job, renamed copies included. Use before writing a component, helper or token, and before removing duplication.
 user-invocable: true
 argument-hint: "[what the code should do | --copies]"
 model: sonnet
@@ -17,6 +17,10 @@ license: Apache-2.0
 A second version of something that exists costs twice: two places to fix, and two answers to "which one
 is right?". The opposite mistake costs as much: one shared function that serves callers who want
 different things. This skill looks first, then decides with written rules.
+
+## What it covers and when to use it
+
+Look for code that already does the job before writing a component, function, hook or design token, find copies even when their names were changed, and decide whether to share them or leave them apart. Lists each candidate with its place, its uses and the reason it matches, says what could not be searched, and leaves a note of what was not reused and why. Use before writing a new component, helper or token, when the same logic seems to exist twice, before removing duplication or extracting a shared library, or when a shared function has grown flags for single callers.
 
 ## When NOT to use this
 

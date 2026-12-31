@@ -1,6 +1,6 @@
 ---
 name: audit-accessibility
-description: Run a repeatable WCAG 2.2 Level AA audit of a page, route or component and emit a review.v1 artifact. Automated axe pass first, then the manual checks automation provably cannot do — focus order, reflow at 320 CSS px and 400% zoom, 24x24 target size, focus obscuring, and screen reader announcements — each mapped to a success criterion. Use before shipping UI, for a conformance evidence pack, or when an audit must be reproducible by someone else.
+description: Audits a page or component against WCAG 2.2 AA, automated first and then by hand, as a repeatable report. Use before shipping UI. To publish a conformance claim use accessibility-statement.
 allowed-tools: Read Grep Glob Bash Write Edit
 user-invocable: true
 argument-hint: "<url-or-route> [--pages routes.txt] [--level AA] [--out .emberdoor/blackboard/<wave>]"
@@ -20,6 +20,10 @@ re-run every step and reach the same verdict. That is the whole design goal.
 Automated rule engines detect only a minority of WCAG failures — commonly reported as around
 a third. Steps 3–7 below exist because they cover what step 2 structurally cannot: whether
 the order makes sense, whether the announcement is useful, whether the thing is reachable.
+
+## What it covers and when to use it
+
+Run a repeatable WCAG 2.2 Level AA audit of a page, route or component and emit a review.v1 artifact. Automated axe pass first, then the manual checks automation provably cannot do — focus order, reflow at 320 CSS px and 400% zoom, 24x24 target size, focus obscuring, and screen reader announcements — each mapped to a success criterion. Use before shipping UI, for a conformance evidence pack, or when an audit must be reproducible by someone else.
 
 ## When NOT to use this
 

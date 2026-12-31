@@ -1,6 +1,6 @@
 ---
 name: design-controls
-description: Get the details of an interface right — dropdowns, menus, comboboxes, buttons and calls to action, labels, error texts, messages, progress, and every state of every control — with short decidable rules and their sources, a reference in plain HTML, CSS and JavaScript to start from in any stack, and a script that finds fields without a visible label, vague buttons, rival main actions, missing states and small targets on a built page. Use when writing or changing a form, a dropdown, a menu, a button or a message, when choosing between a select and a combobox, when a delete needs a confirmation or an undo, or when an interface feels unfinished.
+description: Gets forms, dropdowns, menus, buttons, messages and their states right. Use when writing one, when a delete needs a confirmation, or an interface feels unfinished.
 user-invocable: true
 argument-hint: "[built page, build folder or URL] [--main '<selector>']"
 model: sonnet
@@ -16,6 +16,10 @@ license: Apache-2.0
 People judge a product by the list that opens, the word on the button and what happens after the press.
 This skill holds the rules for those details, a reference that follows them, and a check for the part
 a script can measure.
+
+## What it covers and when to use it
+
+Get the details of an interface right — dropdowns, menus, comboboxes, buttons and calls to action, labels, error texts, messages, progress, and every state of every control — with short decidable rules and their sources, a reference in plain HTML, CSS and JavaScript to start from in any stack, and a script that finds fields without a visible label, vague buttons, rival main actions, missing states and small targets on a built page. Use when writing or changing a form, a dropdown, a menu, a button or a message, when choosing between a select and a combobox, when a delete needs a confirmation or an undo, or when an interface feels unfinished.
 
 ## When NOT to use this
 

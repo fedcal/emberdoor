@@ -1,6 +1,6 @@
 ---
 name: apply-visual-style
-description: Choose and apply a visual style as a recipe with limits — when it fits, when it does not, tokens, plain CSS, fallbacks, cost and a check that proves the text stays readable. Holds recipes for glassmorphism, layered elevation and dark first, a measurement of what a blur costs while scrolling, and the styles refused with their reason. Use when someone asks for frosted glass, blur, card shadows or a dark-first look by name, or when text on a translucent surface is hard to read.
+description: Applies glassmorphism, card shadows or a dark-first look, with fallbacks. Use when someone asks for frosted glass or blur, or text on glass is hard to read.
 user-invocable: true
 argument-hint: "[style | styles.css]"
 model: sonnet
@@ -16,6 +16,10 @@ license: Apache-2.0
 A style is worth having when it helps people understand the screen: what floats, what can be pressed,
 what belongs together. It is a cost everywhere else. This skill applies a style only where it earns its
 place, and leaves behind a check that fails when the style stops being readable.
+
+## What it covers and when to use it
+
+Choose and apply a visual style as a recipe with limits — when it fits, when it does not, tokens, plain CSS, fallbacks, cost and a check that proves the text stays readable. Holds recipes for glassmorphism, layered elevation and dark first, a measurement of what a blur costs while scrolling, and the styles refused with their reason. Use when someone asks for frosted glass, blur, card shadows or a dark-first look by name, or when text on a translucent surface is hard to read.
 
 ## When NOT to use this
 

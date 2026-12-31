@@ -1,6 +1,6 @@
 ---
 name: ux-review
-description: Run a heuristic plus task-based usability review of a flow and emit a review.v1 artifact whose finding severities are tied to user impact — task failure, data loss, error rate, abandonment — never to aesthetics. Use before building a flow, when a funnel leaks, when support tickets cluster on one screen, or when a redesign needs a defensible baseline. Not a visual critique and not an accessibility audit.
+description: Reviews the usability of a flow and ranks each finding by effect on people. Use before building a flow or when people leave a funnel. Not a visual or accessibility review.
 allowed-tools: Read Grep Glob Bash Write Edit
 user-invocable: true
 argument-hint: "<flow-name> [--routes /checkout,/checkout/payment] [--persona first-time|expert] [--out .emberdoor/blackboard/<wave>]"
@@ -21,6 +21,10 @@ stuck — which is frequently somewhere no heuristic points at.
 **One rule governs the output: severity is a function of user impact, never of taste.**
 "The spacing is inconsistent" is not a finding. "The primary action is below the fold on a
 1366×768 laptop, so 30% of users never see it" is.
+
+## What it covers and when to use it
+
+Run a heuristic plus task-based usability review of a flow and emit a review.v1 artifact whose finding severities are tied to user impact — task failure, data loss, error rate, abandonment — never to aesthetics. Use before building a flow, when a funnel leaks, when support tickets cluster on one screen, or when a redesign needs a defensible baseline. Not a visual critique and not an accessibility audit.
 
 ## When NOT to use this
 

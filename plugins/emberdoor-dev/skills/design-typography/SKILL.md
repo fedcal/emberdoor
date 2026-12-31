@@ -1,6 +1,6 @@
 ---
 name: design-typography
-description: Choose the fonts and set the text of a site or app by rule — at most two families, sizes with visible steps, a readable line length, headings set close to their own text, a licence row for each font, and system fonts as a sound first choice — then measure the stylesheet, on any stack, and say plainly what stays a matter of taste. Use when fonts must be chosen or paired, when text is tiring to read or its lines are too long, when headings do not stand out, or when nobody knows whether a font may be used.
+description: Chooses and pairs fonts, sizes and line length, and checks font licences. Use when fonts must be chosen, text is tiring to read or headings do not stand out.
 user-invocable: true
 argument-hint: "[--check styles.css] [--manifest type.manifest.json]"
 model: sonnet
@@ -19,6 +19,10 @@ rule and checks them. Whether a typeface suits the business is a judgement, and 
 
 **In the making of a site.** Before this: `design-direction`. Next: build the page, then
 `check-rendered-page`, which opens it in a browser. This skill reads the stylesheet and sees no page.
+
+## What it covers and when to use it
+
+Choose the fonts and set the text of a site or app by rule — at most two families, sizes with visible steps, a readable line length, headings set close to their own text, a licence row for each font, and system fonts as a sound first choice — then measure the stylesheet, on any stack, and say plainly what stays a matter of taste. Use when fonts must be chosen or paired, when text is tiring to read or its lines are too long, when headings do not stand out, or when nobody knows whether a font may be used.
 
 ## When NOT to use this
 

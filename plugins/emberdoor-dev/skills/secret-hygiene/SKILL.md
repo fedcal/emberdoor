@@ -1,6 +1,6 @@
 ---
 name: secret-hygiene
-description: Detect, rotate and remove leaked secrets - scan the working tree and the full git history, rotate in the correct order so nothing breaks, migrate to a secret manager or short-lived workload identity, and prevent recurrence with pre-commit and CI gates. Use when a scanner or review finds a credential in code, config, logs, an image or CI, when onboarding a repository of unknown provenance, or before making a repository public. Removing a secret from git history does not un-leak it - rotation is mandatory.
+description: Finds leaked credentials in files and git history, and rotates them in the right order. Use when a secret was found, or before a repository goes public.
 allowed-tools: Read Grep Glob Bash Write Edit TodoWrite
 model: sonnet
 effort: medium
@@ -13,6 +13,10 @@ license: Apache-2.0
 ---
 
 # Secret hygiene
+
+## What it covers and when to use it
+
+Detect, rotate and remove leaked secrets - scan the working tree and the full git history, rotate in the correct order so nothing breaks, migrate to a secret manager or short-lived workload identity, and prevent recurrence with pre-commit and CI gates. Use when a scanner or review finds a credential in code, config, logs, an image or CI, when onboarding a repository of unknown provenance, or before making a repository public. Removing a secret from git history does not un-leak it - rotation is mandatory.
 
 ## The rule that governs everything else
 

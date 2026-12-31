@@ -1,6 +1,6 @@
 ---
 name: threat-model
-description: Run a threat modelling session against a real codebase - enumerate entry points from source, draw trust boundaries, apply STRIDE per boundary, rank threats by exploitability x impact, and emit risk.v1 artifacts plus a mitigation checklist in which every mitigation is bound to a named test. Use before freezing a design, when a new trust boundary appears (new integration, new tenant model, new public endpoint, new upload path), when onboarding to an unfamiliar service, or after a security incident.
+description: Draws trust boundaries, ranks threats with STRIDE and ties each mitigation to a test. Use before freezing a design, at a new boundary or after an incident. For flaws in code use security-review.
 agent: emberdoor-dev:security-architect
 user-invocable: true
 argument-hint: "<path> [--wave w1] [--scope <module>] [--crown-jewel <asset>]"
@@ -18,6 +18,10 @@ good enough job?* This skill turns those into a two-to-four hour procedure with 
 
 Defensive only. Produce weakness classes, detections and mitigations. Never produce exploit
 code or attack tooling.
+
+## What it covers and when to use it
+
+Run a threat modelling session against a real codebase - enumerate entry points from source, draw trust boundaries, apply STRIDE per boundary, rank threats by exploitability x impact, and emit risk.v1 artifacts plus a mitigation checklist in which every mitigation is bound to a named test. Use before freezing a design, when a new trust boundary appears (new integration, new tenant model, new public endpoint, new upload path), when onboarding to an unfamiliar service, or after a security incident.
 
 ## Preconditions — refuse to start without these
 

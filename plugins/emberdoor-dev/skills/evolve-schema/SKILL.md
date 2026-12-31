@@ -1,6 +1,6 @@
 ---
 name: evolve-schema
-description: Change an API or event schema without breaking consumers — classify the change against backward/forward compatibility, run an expand-contract (parallel change) migration, and apply the deprecation policy with dated timelines and brownouts. Use before editing any published OpenAPI, AsyncAPI, JSON Schema, Avro, Protobuf or event-store schema. Not for internal DTOs nobody else consumes.
+description: Changes a published API or event schema without breaking consumers. Use before editing OpenAPI, JSON Schema, Avro or Protobuf. For a first design use design-api-contract, to remove it api-deprecation.
 user-invocable: true
 argument-hint: "<contract-file> [--change \"<what you want to change>\"]"
 metadata:
@@ -20,6 +20,10 @@ sequence?**
 1. **Compatible** — ship it.
 2. **Breaking, avoidable** — restructure it into an expand-contract migration and ship that.
 3. **Breaking, unavoidable** — new major version, deprecation timeline, dual running.
+
+## What it covers and when to use it
+
+Change an API or event schema without breaking consumers — classify the change against backward/forward compatibility, run an expand-contract (parallel change) migration, and apply the deprecation policy with dated timelines and brownouts. Use before editing any published OpenAPI, AsyncAPI, JSON Schema, Avro, Protobuf or event-store schema. Not for internal DTOs nobody else consumes.
 
 ## Step 1 — Get the direction of compatibility right
 

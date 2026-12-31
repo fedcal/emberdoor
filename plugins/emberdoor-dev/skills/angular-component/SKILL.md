@@ -1,6 +1,6 @@
 ---
 name: angular-component
-description: Scaffold or refactor an Angular component so it matches the project's real conventions. Detects standalone vs NgModule, signal APIs vs decorators, built-in control flow vs structural directives, the test framework in use and whether Storybook is present, then generates component + spec (+ story) accordingly. Use whenever creating a new Angular component, or when a component must be brought in line with house style. It detects; it never assumes.
+description: Creates or reworks one Angular component with its test, in the conventions the project already has. Use for a new one, or to bring one in line.
 user-invocable: true
 argument-hint: "<ComponentName> [--path src/app/<feature>] [--kind presentational|container] [--dry-run]"
 model: sonnet
@@ -15,6 +15,10 @@ license: Apache-2.0
 
 `ng generate component` writes what the CLI's defaults say. This skill writes what **this
 codebase** says, which is frequently different and always more important.
+
+## What it covers and when to use it
+
+Scaffold or refactor an Angular component so it matches the project's real conventions. Detects standalone vs NgModule, signal APIs vs decorators, built-in control flow vs structural directives, the test framework in use and whether Storybook is present, then generates component + spec (+ story) accordingly. Use whenever creating a new Angular component, or when a component must be brought in line with house style. It detects; it never assumes.
 
 ## When NOT to use this
 

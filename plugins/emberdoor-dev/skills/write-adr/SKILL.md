@@ -1,6 +1,6 @@
 ---
 name: write-adr
-description: Produce a validated adr.v1 artifact and render the matching docs/adr/NNNN-slug.md file from the Emberdoor MADR-derived template. Use when a decision is expensive to reverse, when superseding an earlier ADR, when a review finds an undocumented architectural choice, or when onboarding asks "why is it built this way". Handles number reservation, status lifecycle, the index and the memory fact.
+description: Records an architecture decision as a numbered ADR. Use when a choice is expensive to reverse or was never written down, or when someone asks why it is built this way.
 user-invocable: true
 argument-hint: "\"<decision title>\" [--supersedes NNNN] [--status proposed|accepted]"
 metadata:
@@ -18,6 +18,10 @@ An ADR is a receipt for a decision that will outlive the people who made it. It 
 If you are still deciding, you are not ready for this skill. Go back to `solution-architect`
 (or `integration-architect`, or `domain-modeler`) and finish the option scoring first. This
 skill records a decision; it does not make one.
+
+## What it covers and when to use it
+
+Produce a validated adr.v1 artifact and render the matching docs/adr/NNNN-slug.md file from the Emberdoor MADR-derived template. Use when a decision is expensive to reverse, when superseding an earlier ADR, when a review finds an undocumented architectural choice, or when onboarding asks "why is it built this way". Handles number reservation, status lifecycle, the index and the memory fact.
 
 ## When to write one
 

@@ -1,6 +1,6 @@
 ---
 name: design-mobile-first
-description: Plan and check a page for a small screen before the large one — the content written in order with a reason for each item before any column is drawn, then measurements of what works against a phone, such as base styles undone by later queries, full-height screens, fixed bars under a notch, form fields with the wrong keyboard, small touch targets and sideways scrolling at 320 px. Use when someone asks for a mobile-first or responsive layout, asks what comes first on a phone, or wants touch targets and reflow measured. Any stack; installs nothing.
+description: Plans a page for a small screen first, and measures touch targets and sideways scrolling. Use for a responsive layout. For a finished page use check-rendered-page, for a mobile app check-mobile.
 user-invocable: true
 argument-hint: "[source folder] [--page <url | built.html>]"
 model: sonnet
@@ -15,6 +15,10 @@ license: Apache-2.0
 
 On a phone there is one column, so there is one order. Deciding it is deciding what matters, and the
 wide layout becomes easy afterwards. Starting from the wide one leaves the phone with what is left over.
+
+## What it covers and when to use it
+
+Plan and check a page for a small screen before the large one — the content written in order with a reason for each item before any column is drawn, then measurements of what works against a phone, such as base styles undone by later queries, full-height screens, fixed bars under a notch, form fields with the wrong keyboard, small touch targets and sideways scrolling at 320 px. Use when someone asks for a mobile-first or responsive layout, asks what comes first on a phone, or wants touch targets and reflow measured. Any stack; installs nothing.
 
 ## When NOT to use this
 

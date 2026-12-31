@@ -1,6 +1,6 @@
 ---
 name: security-review
-description: Adversarial application-security review pass over a diff, a module or a whole service, producing a review.v1 artifact with finding.v1 entries mapped to OWASP ASVS 5.0 and CWE. Includes the mandatory verification gate that kills speculative findings before they reach the user. Use before merging a change that touches authentication, authorisation, data access, file handling, deserialisation, outbound requests or secrets; before a release; or when auditing an unfamiliar service.
+description: Reviews a diff, module or service for flaws an attacker can use, verified ones only. Use before merging a change to login, access, data, files or outbound requests. For a design use threat-model.
 allowed-tools: Read Grep Glob Bash Write TodoWrite
 context: fork
 agent: emberdoor-dev:appsec-reviewer
@@ -21,6 +21,10 @@ missed, because it teaches them to stop reading.
 Defensive only. Describe the weakness class, the affected code path, the standard and the
 fix. Never produce exploit code, payloads or attack tooling. `failureScenario` describes the
 shape of the abuse, not a runnable procedure.
+
+## What it covers and when to use it
+
+Adversarial application-security review pass over a diff, a module or a whole service, producing a review.v1 artifact with finding.v1 entries mapped to OWASP ASVS 5.0 and CWE. Includes the mandatory verification gate that kills speculative findings before they reach the user. Use before merging a change that touches authentication, authorisation, data access, file handling, deserialisation, outbound requests or secrets; before a release; or when auditing an unfamiliar service.
 
 ## Scope selection
 

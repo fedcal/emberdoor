@@ -1,6 +1,6 @@
 ---
 name: design-direction
-description: Settle in one short exchange, before any code, what a site or page is for and how it will be remembered — who it serves, the one action, what only this business can say, what it must not look like, one memorable element — as a record a person approves and a script checks. Decides first how much an existing page needs, so a good page is left alone and a refinement keeps its words, and lists dated, advisory signs of a default generated look. Use when a new site, landing page or redesign is about to start, when someone asks for "something modern" or "a fresh look", or when a page looks generic, made by AI or like every other site.
+description: Settles what a site or page is for, before any code. Use when a new site or redesign is about to start, when someone asks for "something modern", or when a page looks generic or made by AI.
 user-invocable: true
 argument-hint: "[what the site is for | --check direction.md | --refine page]"
 model: sonnet
@@ -19,6 +19,10 @@ words, show concrete things, and never ask them to judge an adjective.
 
 **In the making of a site.** This is the first step. Next: `design-palette` if the colours are not settled,
 then `design-typography`. The signs of Step 6 are the last step, after the page and its claims were checked.
+
+## What it covers and when to use it
+
+Settle in one short exchange, before any code, what a site or page is for and how it will be remembered — who it serves, the one action, what only this business can say, what it must not look like, one memorable element — as a record a person approves and a script checks. Decides first how much an existing page needs, so a good page is left alone and a refinement keeps its words, and lists dated, advisory signs of a default generated look. Use when a new site, landing page or redesign is about to start, when someone asks for "something modern" or "a fresh look", or when a page looks generic, made by AI or like every other site.
 
 ## When NOT to use this
 

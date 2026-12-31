@@ -1,6 +1,6 @@
 ---
 name: keep-technology-registers
-description: Record the systems a project runs (owner, lifecycle, disposition, interfaces) and its technical debt (evidence, monthly cost, review date) in two registers that a check keeps honest. Use when somebody maintains more than one system, before modernising or retiring one, or when a shortcut is being accepted. Not for choosing a new technology (use evaluate-technology) or for one architecture decision (use write-adr).
+description: Records a project's systems and technical debt in two registers. Use when there are several, or a shortcut is accepted. For one decision use write-adr, for a plan by month technology-roadmap.
 allowed-tools: Read Grep Glob Bash(emberdoor.mjs register show *) Bash(emberdoor.mjs register check *) Bash(emberdoor.mjs register example *)
 user-invocable: true
 model: sonnet
@@ -16,6 +16,10 @@ license: Apache-2.0
 Two registers in `.emberdoor/registers/`: `landscape` (one row per system) and `tech-debt` (one row per shortcut).
 `emberdoor.mjs register show <id>` prints fields and rules; `emberdoor.mjs register example <id>` prints a starting file.
 Replace every example row and keep none.
+
+## What it covers and when to use it
+
+Record the systems a project runs (owner, lifecycle, disposition, interfaces) and its technical debt (evidence, monthly cost, review date) in two registers that a check keeps honest. Use when somebody maintains more than one system, before modernising or retiring one, or when a shortcut is being accepted. Not for choosing a new technology (use evaluate-technology) or for one architecture decision (use write-adr).
 
 ## Landscape
 

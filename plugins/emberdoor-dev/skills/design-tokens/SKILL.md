@@ -1,6 +1,6 @@
 ---
 name: design-tokens
-description: Establish or refactor a design token system for a web/Angular codebase — three-tier naming (primitive, semantic, component), theming and dark mode, contrast validation of every semantic pair, and wiring into Angular Material or a custom stylesheet architecture. Use when colours and spacing are hard-coded, when dark mode is being added, when a design system is drifting, or when a rebrand must not become a find-and-replace.
+description: Sets up or repairs design tokens in code, with theming, dark mode and contrast checks. Use when colours and spacing are hard-coded or a design system drifts. To choose colours use design-palette.
 user-invocable: true
 argument-hint: "[--audit | --establish | --refactor] [--themes light,dark,hc] [--src src/]"
 model: sonnet
@@ -20,6 +20,10 @@ stylesheets, the system has failed regardless of how it is named.
 The test that settles whether a system works: *can you swap the entire theme by changing only
 the semantic layer, without editing a single component file?* If not, the semantic layer is
 incomplete. Everything below serves that test.
+
+## What it covers and when to use it
+
+Establish or refactor a design token system for a web/Angular codebase — three-tier naming (primitive, semantic, component), theming and dark mode, contrast validation of every semantic pair, and wiring into Angular Material or a custom stylesheet architecture. Use when colours and spacing are hard-coded, when dark mode is being added, when a design system is drifting, or when a rebrand must not become a find-and-replace.
 
 ## When NOT to use this
 

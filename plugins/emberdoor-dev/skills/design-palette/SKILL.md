@@ -1,6 +1,6 @@
 ---
 name: design-palette
-description: Turn one brand or logo colour into a complete, measured palette — brand and neutral scales, surfaces, text, borders, control states and the five message states (success, warning, error, information, neutral) for light, dark and high-contrast themes — and check any existing palette for contrast, for state colours that merge under simulated colour-vision deficiency, and for states that only colour tells apart. Use when a product has a logo and no palette, when alert or status colours must be chosen, when dark mode needs its own colours, when someone asks whether red and green can be told apart, when a logo needs versions for dark or one-colour use, when a chart needs series colours, or when "paid" is green on one page and blue on another.
+description: Turns a brand colour into a measured light and dark palette, or checks one for contrast and colour blindness. Use when alert or status colours must be chosen. In code use design-tokens.
 user-invocable: true
 argument-hint: "[colour | logo.svg | brief.md | folder] [--check tokens.css]"
 model: sonnet
@@ -23,6 +23,10 @@ Two rules decide everything below:
    it cannot do a job, another token does it and the report says which, why, and how far it is.
 2. **Colour never carries a meaning alone.** Every state has an icon, a shape and a word (WCAG 2.2
    SC 1.4.1). Distance between colours is a help for the eye, not a permission to drop the cue.
+
+## What it covers and when to use it
+
+Turn one brand or logo colour into a complete, measured palette — brand and neutral scales, surfaces, text, borders, control states and the five message states (success, warning, error, information, neutral) for light, dark and high-contrast themes — and check any existing palette for contrast, for state colours that merge under simulated colour-vision deficiency, and for states that only colour tells apart. Use when a product has a logo and no palette, when alert or status colours must be chosen, when dark mode needs its own colours, when someone asks whether red and green can be told apart, when a logo needs versions for dark or one-colour use, when a chart needs series colours, or when "paid" is green on one page and blue on another.
 
 ## When NOT to use this
 

@@ -1,6 +1,6 @@
 ---
 name: spring-endpoint
-description: Add or change a Spring Boot HTTP endpoint end-to-end, following the conventions already present in this codebase — controller, request/response DTOs, Bean Validation, application service with an explicit transaction boundary, repository, RFC 9457 error mapping, Testcontainers integration test and OpenAPI entry. Use whenever a new REST operation is requested, or an existing one gains a field, a status code or a validation rule.
+description: Adds or changes one Spring Boot endpoint with DTOs, validation, errors and a test. Use for a new REST operation, field or status code.
 user-invocable: true
 argument-hint: "<HTTP method> <path> [--module <name>]"
 agent: emberdoor-dev:spring-engineer
@@ -20,6 +20,10 @@ plus the tests that prove they agree. Ship all of them or ship nothing.
 
 This skill produces a **complete vertical slice** in the project's existing style. It never
 introduces a new architectural pattern; if the required pattern is missing, it stops and says so.
+
+## What it covers and when to use it
+
+Add or change a Spring Boot HTTP endpoint end-to-end, following the conventions already present in this codebase — controller, request/response DTOs, Bean Validation, application service with an explicit transaction boundary, repository, RFC 9457 error mapping, Testcontainers integration test and OpenAPI entry. Use whenever a new REST operation is requested, or an existing one gains a field, a status code or a validation rule.
 
 ## When not to use this
 

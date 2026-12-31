@@ -1,6 +1,6 @@
 ---
 name: api-deprecation
-description: Run a full API deprecation cycle — mark, announce, measure usage, sunset, remove — with the RFC 9745 Deprecation and RFC 8594 Sunset headers, the OpenAPI and changelog artefacts, the per-consumer telemetry that gates each step, and the removal migration. Use when an endpoint, field, parameter, status code or whole API version must be withdrawn.
+description: Withdraws an API endpoint, field or version in steps (announce, measure usage, sunset, remove). Use when something public must go. To change it and keep it use evolve-schema.
 user-invocable: true
 argument-hint: "<endpoint | field | version> [--phase mark|announce|measure|sunset|remove]"
 agent: emberdoor-dev:service-versioning-engineer
@@ -19,6 +19,10 @@ artefact and a **measurement** that must pass before the next one starts. The me
 the point: a deprecation without usage telemetry is an announcement followed by an outage.
 
 **Rule that governs everything below: you may not remove what you cannot prove is unused.**
+
+## What it covers and when to use it
+
+Run a full API deprecation cycle — mark, announce, measure usage, sunset, remove — with the RFC 9745 Deprecation and RFC 8594 Sunset headers, the OpenAPI and changelog artefacts, the per-consumer telemetry that gates each step, and the removal migration. Use when an endpoint, field, parameter, status code or whole API version must be withdrawn.
 
 ## Scope
 

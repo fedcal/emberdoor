@@ -1,6 +1,6 @@
 ---
 name: write-migration
-description: Produce a reviewed database migration that is safe to run against a live PostgreSQL database — expand/migrate/contract phasing, Flyway or Liquibase file conventions, lock avoidance, a batched backfill plan, an honest reversibility statement, and the exact commands to rehearse it against a Testcontainers instance before it reaches any real environment. Use before any ALTER TABLE, CREATE INDEX or data backfill.
+description: Writes a database migration that is safe on a live PostgreSQL. Use before any ALTER TABLE, CREATE INDEX or data backfill.
 user-invocable: true
 argument-hint: "<change description> [--table <name>] [--phase expand|migrate|contract]"
 agent: emberdoor-dev:migration-engineer
@@ -20,6 +20,10 @@ artefact.
 
 Assume throughout: the application is running, on more than one instance, on both the old and
 the new code, while this executes.
+
+## What it covers and when to use it
+
+Produce a reviewed database migration that is safe to run against a live PostgreSQL database — expand/migrate/contract phasing, Flyway or Liquibase file conventions, lock avoidance, a batched backfill plan, an honest reversibility statement, and the exact commands to rehearse it against a Testcontainers instance before it reaches any real environment. Use before any ALTER TABLE, CREATE INDEX or data backfill.
 
 ## When not to use this
 

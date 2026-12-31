@@ -1,6 +1,6 @@
 ---
 name: python-service
-description: Create or review a Python/FastAPI service end-to-end — project layout and packaging tool, Pydantic settings validated at startup, async SQLAlchemy session wiring with an Alembic baseline, one working vertical-slice route (schema, dependency, service function, error handling), a pytest/httpx test harness, health vs readiness endpoints, and a Dockerfile. Use when starting a new Python service, adding FastAPI to an existing Python codebase, or auditing an existing service against these conventions.
+description: Creates or reviews a FastAPI service end to end (layout, settings, first route, tests, Dockerfile). Use to start one, or to add FastAPI to a Python codebase.
 user-invocable: true
 argument-hint: "[service-name] [--review]"
 agent: emberdoor-dev:fastapi-engineer
@@ -23,6 +23,10 @@ pattern is missing, it stops and says so.
 Run with `--review` against an existing service to audit it against the checklist below
 instead of scaffolding a new one; every "create" step becomes a "verify, and file a
 `finding.v1` if it disagrees".
+
+## What it covers and when to use it
+
+Create or review a Python/FastAPI service end-to-end — project layout and packaging tool, Pydantic settings validated at startup, async SQLAlchemy session wiring with an Alembic baseline, one working vertical-slice route (schema, dependency, service function, error handling), a pytest/httpx test harness, health vs readiness endpoints, and a Dockerfile. Use when starting a new Python service, adding FastAPI to an existing Python codebase, or auditing an existing service against these conventions.
 
 ## When not to use this
 

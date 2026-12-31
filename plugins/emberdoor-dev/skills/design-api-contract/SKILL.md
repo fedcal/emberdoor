@@ -1,6 +1,6 @@
 ---
 name: design-api-contract
-description: Contract-first design of an HTTP API (OpenAPI 3.1) or an event-driven API (AsyncAPI 3) — resource and channel modelling, RFC 9457 problem-details error model, pagination, idempotency keys, conditional requests, versioning and the CI gates that keep the contract honest. Use before writing any handler, client or producer. Not for internal module interfaces or database schemas.
+description: Designs an HTTP or event API before the code (OpenAPI, AsyncAPI), with errors, pagination and idempotency. Use before writing a handler or client. To change a published one use evolve-schema.
 allowed-tools: Read Grep Glob Write Edit Bash
 user-invocable: true
 argument-hint: "[http|async] <service-name> [--from contracts/<file>]"
@@ -19,6 +19,10 @@ mistakes, and gives consumers no chance to object while objecting is still cheap
 
 The test for whether you are doing this right: **a consumer team can build and test against the
 contract with zero access to your implementation.**
+
+## What it covers and when to use it
+
+Contract-first design of an HTTP API (OpenAPI 3.1) or an event-driven API (AsyncAPI 3) — resource and channel modelling, RFC 9457 problem-details error model, pagination, idempotency keys, conditional requests, versioning and the CI gates that keep the contract honest. Use before writing any handler, client or producer. Not for internal module interfaces or database schemas.
 
 ## Layout
 

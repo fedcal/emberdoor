@@ -1,6 +1,6 @@
 ---
 name: check-rendered-page
-description: Open a finished web page at phone, tablet and desktop widths in a browser already on the machine, name what is broken (hidden, covered or cut text, broken images, script errors, sideways scroll), save one picture per width and look at them. Use before a page is called done, when someone says it looks wrong on their phone, or asks to check the page on mobile. Takes a URL or a built HTML file from any stack. Installs nothing. Not a usability, accessibility or performance review.
+description: Opens a finished page at phone, tablet and desktop widths and names what is broken. Use before a page is called done, or when it looks wrong on their phone. Not a usability or accessibility review.
 user-invocable: true
 argument-hint: "<url | built.html> [--root dist]"
 model: sonnet
@@ -20,6 +20,10 @@ what a script **measured**, and what was **seen** in the pictures.
 **In the making of a site.** Before this: the page is built. Next: `check-claim-sources`, in the
 `emberdoor-growth` plugin, for the numbers, quotations, logos and ratings on it. Without that plugin, list
 them by hand and ask the person where each comes from.
+
+## What it covers and when to use it
+
+Open a finished web page at phone, tablet and desktop widths in a browser already on the machine, name what is broken (hidden, covered or cut text, broken images, script errors, sideways scroll), save one picture per width and look at them. Use before a page is called done, when someone says it looks wrong on their phone, or asks to check the page on mobile. Takes a URL or a built HTML file from any stack. Installs nothing. Not a usability, accessibility or performance review.
 
 ## When NOT to use this
 
