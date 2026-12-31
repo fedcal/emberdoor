@@ -76,7 +76,7 @@ describe('emberdoor-workflow assets', () => {
   });
 
   test('the reviewer scopes from the project graph when it answers and by hand when it does not (M108)', () => {
-    const step = passage(read('agents', 'code-reviewer.md'), '1. **Scope.**', '\n2. ');
+    const [step] = /^1\. \*\*Scope\.\*\*[\s\S]*?(?=\n2\. )/m.exec(read('agents', 'code-reviewer.md'));
     const [, command] = /`(emberdoor graph [^`]+)`/.exec(step);
     assert.equal(command, 'emberdoor graph review-scope <base>..<head> --live --budget 1500');
     const cli = fs.readFileSync(path.join(PLUGIN, '..', 'emberdoor-graph', 'lib', 'cli.mjs'), 'utf8');
