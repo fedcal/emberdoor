@@ -4,7 +4,9 @@
  * THE QUEUE is derived, never written:
  *   question   a handoff.v2 on the blackboard addressed to `user`, status awaiting-reply or blocked;
  *   proposal   an adr.v1 on the blackboard with status proposed;
- *   sign-off   a row of the register sign-offs (registers/sign-offs.json).
+ *   sign-off   a row of the register sign-offs (registers/sign-offs.json);
+ *   pre-authorisation, held-action   what the next run with nobody present asks for, and what one left
+ *              undone (lib/unattended/requests.mjs, ROADMAP M136).
  * An answer holds for its BINDING: kind, place, question, who prepared it, who should read it, the
  * day, and the full SHA-256 of the document (for a proposal or a question: of the whole artifact, and
  * for a question also of every file its hand-over names). The prompt says which files are covered.
@@ -19,6 +21,7 @@
  *
  *   readDecisions(root)          { rows, problems }
  *   queue(root, on)              { items, waiting, unmeasured }: every item with its decision, if any
+ *   answerTo(root, item, on)     the answer that holds for one item, or null: not expired, not changed
  *   signoffState(item)           waiting | signed | refused | changed | expired
  *   decide(root, id, answer, io) { code, message }
  */
@@ -32,6 +35,7 @@ import { entry, readBytes, readText, why } from './read-whole.mjs';
 import { confineTarget } from './check-kinds.mjs';
 import { agentNames, checkRows, loadDescriptions, readRows, rowsFile, today } from './registers.mjs';
 import { keptRegisters } from './register-rows.mjs';
+import { ALLOW, HELD, queueItems } from './unattended/requests.mjs';
 import { clean, instant, isDate, isFilled, isObject, isPast, normal, valueProblems } from './register-values.mjs';
 
 export const DECISIONS_FILE = 'decisions.jsonl';
@@ -40,7 +44,7 @@ export const DECISIONS_FILE = 'decisions.jsonl';
 let loaded;
 const signOffs = () => (loaded ??= JSON.parse(fs.readFileSync(new URL('../registers/sign-offs.json', import.meta.url), 'utf8')));
 const ALMOST = /(?:^|-)sign-?offs?(?:-|$)/;
-const CHOICES = { proposal: ['accept', 'reject'], 'sign-off': ['sign', 'refuse'], question: null };
+const CHOICES = { proposal: ['accept', 'reject'], 'sign-off': ['sign', 'refuse'], question: null, [ALLOW]: ['allow', 'refuse'], [HELD]: ['noted'] };
 const ANSWERABLE = new Set(['awaiting-reply', 'blocked']);
 const MAX_DEPTH = 6;
 const MAX_TEXT = 2000;
@@ -176,17 +180,30 @@ function fromSignOffs(root, on, unmeasured) {
   });
 }
 
+/** The person sees the cleaned text, so the cleaned text is what the answer is bound to. */
+const asShown = (raw) => ({ ...raw, subject: clean(raw.subject), question: clean(raw.question), from: clean(raw.from), ...(raw.reader ? { reader: clean(raw.reader) } : {}) });
+
+/** The last word counts: a later line for the same thing replaces an earlier one. */
+const answerIn = (rows, item) => rows.filter((r) => binding(r) === binding(item) && !(item.kind === 'sign-off' && sameName(r.by, item.from))).at(-1) ?? null;
+
+export function answerTo(root, raw, on = today()) {
+  const named = agentNames({ root });
+  if (named.problems.length) return null; // a name cannot be told from that of an agent
+  const { rows, problems } = readDecisions(root, named.agents);
+  if (problems.length) return null; // a line that cannot be read may be the one that took it back
+  const found = answerIn(rows, asShown(raw));
+  return found && !(found.expires && isPast(found.expires, on)) ? found : null;
+}
+
 export function queue(root, on = today()) {
   if (!fs.existsSync(paths(root).base)) return { items: [], waiting: [], unmeasured: ['this project has no .emberdoor directory (run emberdoor init)'] };
   const named = agentNames({ root });
   const { rows, problems } = readDecisions(root, named.agents);
   const unmeasured = [...problems, ...named.problems.map((p) => `the names of the agents in ${clean(path.relative(root, p.file))} ${p.message}`)];
-  const items = [...fromBlackboard(root, unmeasured), ...fromSignOffs(root, on, unmeasured)].map((raw) => {
-    // The person sees the cleaned text, so the cleaned text is what the answer is bound to.
-    const item = { ...raw, subject: clean(raw.subject), question: clean(raw.question), from: clean(raw.from), ...(raw.reader ? { reader: clean(raw.reader) } : {}) };
+  const items = [...fromBlackboard(root, unmeasured), ...fromSignOffs(root, on, unmeasured), ...queueItems(root, unmeasured)].map((raw) => {
+    const item = asShown(raw);
     const bound = binding(item);
-    // The last word counts: a later line for the same thing replaces an earlier one.
-    const decision = rows.filter((r) => binding(r) === bound && !(item.kind === 'sign-off' && sameName(r.by, item.from))).at(-1) ?? null;
+    const decision = answerIn(rows, item);
     const earlier = rows.some((r) => r.kind === item.kind && r.subject === item.subject && binding(r) !== bound);
     return { id: `d-${sha256(bound).slice(0, 10)}`, ...item, decision, expired: Boolean(decision?.expires) && isPast(decision.expires, on), earlier };
   });
@@ -211,6 +228,7 @@ function answerProblems(item, { choose, by, reason, expires }, on, agents) {
   if (who) out.push(`--by ${who}`);
   if (item.kind === 'sign-off' && isFilled(by) && sameName(by, item.from)) out.push('whoever prepared a document cannot sign it');
   if (['refuse', 'reject'].includes(choose) && !isFilled(reason)) out.push('say why: --reason "..."');
+  if (item.kind === ALLOW && choose === 'allow' && expires === undefined) out.push('say until which day it holds: --expires YYYY-MM-DD');
   if (expires !== undefined && (!isDate(expires) || isPast(expires, on))) out.push('--expires must be a day that has not passed, as YYYY-MM-DD');
   if ([choose, by, reason].some((t) => typeof t === 'string' && t.length > MAX_TEXT)) out.push(`an answer is at most ${MAX_TEXT} characters; put a longer one in a document`);
   return out;
