@@ -32,9 +32,10 @@ import { spawnSync, execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import {
   ARMS, DEFAULT_ARMS, BASELINE_ARM, DEFAULT_K, ASSUMED_TOKENS_PER_RUN, RUN_TIMEOUT_MINUTES, RULE,
-  planRuns, loadPricing, priceFor, envelope, mdeItems, mdeTwoProportions, armRate, compareArms,
+  planRuns, loadPricing, priceFor, envelope, mdeItems, mdeTwoProportions, compareArms,
 } from './lib.mjs';
 import { judgeRun, armContaminated } from './judge.mjs';
+import { levelLines } from './levels.mjs';
 import { placeOf, placeProblems, shellProblems } from './place.mjs';
 import {
   ROOT, materialise, readTree, overlayTree, fixtureTree, hiddenTree, solutionTree, gradeTests, gitFacts,
@@ -233,11 +234,10 @@ export function analyse(file) {
   const results = run.results;
   const voids = results.filter((r) => r.void);
   const out = [`run ${path.basename(file)}: ${results.length} runs, ${voids.length} void; dataset ${run.datasetHash}; model ${run.model}`];
-  const checks = ['primary', ...Object.keys(results[0]?.checks ?? {})];
   const price = priceFor(loadPricing(ROOT), run.model);
   for (const arm of run.arms) {
     out.push(`arm ${arm}:`);
-    for (const c of checks) out.push(`  ${c}: ${ci(armRate(results, c, arm))}`);
+    out.push(...levelLines(results, arm, { judges: run.judges, print: ci }));
     out.push(`  cost and speed: ${costLine(results.filter((r) => r.arm === arm && !r.void), price)}`);
   }
   for (const arm of run.arms.filter((a) => a !== BASELINE_ARM)) {
@@ -288,8 +288,8 @@ export function resumeConflicts(prev, header) {
   return out;
 }
 
-const HEADER_FIELDS = ['eval', 'design', 'dataset', 'datasetHash', 'suiteHash', 'harnessHash', 'armSetup', 'model', 'arms', 'k', 'split', 'claudeVersion', 'place', 'builtins', 'probe', 'ceilings', 'started', 'updated', 'complete', 'planned', 'results', 'voidAttempts'];
-const RECORD_FIELDS = ['id', 'armSpecHash', 'harnessHash', 'arm', 'replicate', 'category', 'split', 'void', 'voidReason', 'checks', 'primary', 'changed', 'evidence', 'tests', 'usage', 'turns', 'cliReportedCostUsd', 'wallMs', 'init', 'exitCode', 'reservedUsd'];
+const HEADER_FIELDS = ['eval', 'design', 'dataset', 'datasetHash', 'suiteHash', 'harnessHash', 'armSetup', 'model', 'arms', 'k', 'split', 'claudeVersion', 'place', 'builtins', 'probe', 'ceilings', 'started', 'updated', 'complete', 'planned', 'judges', 'results', 'voidAttempts'];
+const RECORD_FIELDS = ['id', 'armSpecHash', 'harnessHash', 'arm', 'replicate', 'category', 'split', 'void', 'voidReason', 'checks', 'judged', 'primary', 'changed', 'evidence', 'tests', 'usage', 'turns', 'cliReportedCostUsd', 'wallMs', 'init', 'exitCode', 'reservedUsd'];
 const only = (value, fields) => (value && typeof value === 'object' ? Object.fromEntries(Object.entries(value).filter(([k]) => fields.includes(k))) : value);
 
 /** The fields that can hold free text of a session. Pins, names and ids are never rewritten. */
