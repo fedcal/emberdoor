@@ -45,10 +45,14 @@
       "title": "Compare the exported policy of a Windows server with a policy the project owns, and find legacy LAPS",
       "driver": "H",
       "source": "ROADMAP.md, M41",
-      "covered": false,
-      "reason": "Not built. No reader of secedit or auditpol exports and no project policy file exist yet.",
-      "assets": [],
-      "tests": []
+      "covered": true,
+      "assets": [
+        { "type": "check", "path": "scripts/check-windows.mjs" },
+        { "type": "check", "path": "registers/windows-policy.json" },
+        { "type": "check", "path": "registers/windows-exceptions.json" },
+        { "type": "skill", "path": "skills/audit-windows-policy/SKILL.md" }
+      ],
+      "tests": ["test/windows.test.mjs"]
     }
   ]
 }
