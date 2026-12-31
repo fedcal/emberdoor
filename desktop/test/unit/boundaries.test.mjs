@@ -211,3 +211,14 @@ test('the switches are read in one place, and no argument or variable is asked t
   assert.deepEqual(reading, [path.join('parts', 'index.mjs')]);
   for (const file of ['parts/index.mjs', 'core/switches.mjs']) assert.doesNotMatch(withoutComments(readFileSync(path.join(src, file), 'utf8')), /\bargv\b|\benv\b|getPath|homedir/, file);
 });
+
+test('there is one button, one field and one message, and no screen builds a control of its own', () => {
+  // A drop-down menu would need one of these too.
+  const OWN = /import\s*\{[^}]*\b(?:Pressable|TextInput|Modal)\b[^}]*\}\s*from\s*'react-native'/;
+  const DEFINED = /^export (?:default )?(?:function|const) (Button|Field|Message|Menu)\b/gm;
+  assert.match("import { Pressable, View } from 'react-native';", OWN);
+  assert.deepEqual([...'export function Menu() {}'.matchAll(DEFINED)].map((found) => found[1]), ['Menu']);
+  for (const file of PARTS_OF_APP().filter((f) => f.endsWith('.jsx'))) assert.doesNotMatch(withoutComments(readFileSync(file, 'utf8')), OWN, file);
+  const defined = [...sources(path.join(APP, 'src'))].flatMap((file) => [...readFileSync(file, 'utf8').matchAll(DEFINED)].map((found) => `${found[1]} ${path.basename(file)}`));
+  assert.deepEqual(defined.sort(), ['Button controls.jsx', 'Field controls.jsx', 'Message surfaces.jsx']);
+});
