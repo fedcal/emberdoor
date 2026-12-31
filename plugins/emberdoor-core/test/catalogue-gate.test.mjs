@@ -136,6 +136,9 @@ describe('what a shipped file and a description may contain', () => {
     assert.equal(agent('', 'Reviews a contract and never edits files. Use when it is signed.').length, 1);
     assert.deepEqual(agent('tools: Read, Grep\n'), []);
     assert.deepEqual(agent('disallowedTools: Write, Edit, NotebookEdit\n'), []);
+    assert.deepEqual(agent('tools:\n  - Read\n  - Grep\n'), [], 'a YAML list of tools is read');
+    assert.match(agent('tools:\n  - Read\n  - MultiEdit\n')[0], /may use MultiEdit/);
+    assert.match(agent('', 'Reviews a change and does not modify files. Use when a diff is ready.')[0], /may use Write/);
     assert.deepEqual(agent('', 'Moves reports to a read-only replica. Use when the database is slow.'), []);
   });
 });

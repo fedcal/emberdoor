@@ -28,8 +28,10 @@ const HOME = /(?<![\w.:/-])(?:file:\/\/)?(?:\/(?:Users|home)\/|[A-Za-z]:\\{1,2}U
 /** Not a person: made-up names of examples, and the accounts container images ship with. */
 const NOBODY = new Set(['alice', 'ann', 'ada', 'bob', 'me', 'you', 'user', 'username', 'name', 'your-name', 'someone', 'example', 'shared',
   'app', 'gradle', 'jenkins', 'node', 'nonroot', 'runner', 'vscode']);
-const WRITES = ['Write', 'Edit', 'NotebookEdit'];
-const READ_ONLY = /\bread[- ]only\b(?!\s+(?:access|replica|database|file|folder|mode|role|token|user))|\bnever (?:edits|writes|modifies|changes) (?:any |the )?(?:code|file|files|source|anything)\b/i;
+const WRITES = ['Write', 'Edit', 'MultiEdit', 'NotebookEdit'];
+/** Refused only when it is granted by name: Claude Code does not ship it any more, so no agent has to deny it. */
+const BY_NAME = new Set(['MultiEdit']);
+const READ_ONLY = /\bread[- ]?only\b(?!\s+(?:access|replica|database|file|folder|mode|role|token|user))|\b(?:never (?:edits|writes|modifies|changes)|does not (?:edit|write|modify|change)) (?:any |the )?(?:code|file|files|source|anything)\b/i;
 
 const posix = (p) => p.split(path.sep).join('/');
 const head = (source) => /^---\r?\n([\s\S]*?)\r?\n---/.exec(source)?.[1] ?? null;
@@ -91,10 +93,12 @@ function triggerErrors({ skills, agents }, settings, covers) {
 }
 
 function mayWrite(front) {
-  const list = (name) => (field(front, name) ?? '').replace(/^\[|\]$/g, '').split(',').map((t) => t.trim().replace(/^["']|["']$/g, '').replace(/\(.*$/, '')).filter(Boolean);
+  // On one line, or as a YAML list under the name.
+  const below = (name) => new RegExp(`^${name}:[ \\t]*\\r?\\n((?:[ \\t]*-[ \\t]+.*(?:\\r?\\n|$))+)`, 'm').exec(front)?.[1].split('\n').map((l) => l.replace(/^[ \t]*-[ \t]+/, '').trim()).join(',');
+  const list = (name) => (field(front, name) || below(name) || '').replace(/^\[|\]$/g, '').split(',').map((t) => t.trim().replace(/^["']|["']$/g, '').replace(/\(.*$/, '')).filter(Boolean);
   const granted = list('tools');
   const denied = list('disallowedTools');
-  return WRITES.filter((t) => (granted.length === 0 || granted.includes(t) || granted.includes('*')) && !denied.includes(t));
+  return WRITES.filter((t) => ((granted.length === 0 && !BY_NAME.has(t)) || granted.includes(t) || (granted.includes('*') && !BY_NAME.has(t))) && !denied.includes(t));
 }
 
 function descriptionErrors({ skills, agents }) {
