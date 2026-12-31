@@ -18,11 +18,12 @@ import delivery from './delivery/part.mjs';
 import display from './display/part.mjs';
 import plugins from './plugins/part.mjs';
 import project from './project/part.mjs';
+import projectDraft from './projectDraft/part.mjs';
 import remote from './remote/part.mjs';
 import settings from './settings/part.mjs';
 import updates from './updates/part.mjs';
 
-const ALWAYS = [app, display, delivery, remote, project, approvals, cycle, connect, config, plugins, settings, contributors, about, updates];
+const ALWAYS = [app, display, delivery, remote, project, approvals, cycle, connect, config, projectDraft, plugins, settings, contributors, about, updates];
 
 /** A developer's own choice, only in a run of the sources. The window has no `process`: its choice is built in. */
 function ownChoice() {

@@ -5,7 +5,7 @@
  *   id           the name of the folder
  *   place        where its screen is drawn: a page of its own in the navigation (`main`) or at the foot
  *                (`more`), a page that is reached from another one and has no entry (`page`), a piece of the About page
- *                (`about`), a piece of the settings (`settings`), a piece of the foot (`foot`), a panel of the page of a task (`task`), or null
+ *                (`about`), a piece of the settings (`settings`) or of the configuration (`config`), a piece of the foot (`foot`), a panel of the page of a task (`task`), or null
  *   from         only for the place `page`: the part whose entry stays marked while it is shown
  *   screen       () => import('./screen.jsx'), whose default is a component
  *   icon         the path of a line drawing on a grid of 24, for the navigation: every entry has one
@@ -28,7 +28,7 @@
  *   onShow       (kit, from) => its page is shown, and `from` is the one that was shown before
  *   onNews       { name: (kit) => ask again }: what the computer's side can say has changed
  */
-export const PLACES = Object.freeze(['main', 'more', 'page', 'about', 'settings', 'foot', 'task']);
+export const PLACES = Object.freeze(['main', 'more', 'page', 'about', 'settings', 'config', 'foot', 'task']);
 const NAME = /^[a-z][a-zA-Z]*$/;
 const isName = (value) => typeof value === 'string' && NAME.test(value);
 const isPanel = (panel) => Array.isArray(panel?.steps) && panel.steps.length > 0 && Number.isInteger(panel.order) && ['undefined', 'boolean'].includes(typeof panel.cards);

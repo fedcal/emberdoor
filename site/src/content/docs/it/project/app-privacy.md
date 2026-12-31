@@ -31,7 +31,9 @@ L'app salva i suoi dati in una cartella, `~/.config/dev.federicocalo.emberdoor`,
 - le tue impostazioni;
 - dimensione, posizione e zoom della finestra, e se era ingrandita o a schermo intero;
 - le ultime operazioni, al massimo 200: quando, quale operazione e com'è finita;
-- un numero casuale fatto per gli aggiornamenti. Questa versione non lo usa e non lo invia mai.
+- un numero casuale fatto per gli aggiornamenti. Questa versione non lo usa e non lo invia mai;
+- se ne salvi una, la bozza di un progetto: l'idea, i nomi delle persone come li hai scritti e il
+  percorso della sua cartella. Per toglierla, svuota i due campi e salva.
 
 Electron e Chromium, su cui l'app è costruita, tengono nella stessa cartella anche file loro.
 

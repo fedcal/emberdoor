@@ -30,7 +30,9 @@ The app saves its data in one folder, `~/.config/dev.federicocalo.emberdoor`, or
 - your settings;
 - the window's size, place and zoom, and whether it was maximised or full screen;
 - the last operations, 200 at most: when, which operation, and how it ended;
-- a random number made for updates. This version does not use it and never sends it.
+- a random number made for updates. This version does not use it and never sends it;
+- if you save one, the draft of a project: the idea, the names of its people as you wrote them, and
+  the path of its folder. To remove it, empty both fields and save.
 
 Electron and Chromium, on which the app is built, keep files of their own in the same folder.
 

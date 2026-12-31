@@ -132,7 +132,20 @@ function screens(s, watched) {
       await s.answerDialogs(1);
       await page.locator('#write-form').click();
       await page.locator('#review-form').waitFor();
-      assert.equal(JSON.parse(await readFile(path.join(s.project, DELIVERY_FILE), 'utf8')).tenant, 'payments');
+      const written = JSON.parse(await readFile(path.join(s.project, DELIVERY_FILE), 'utf8'));
+      assert.equal(written.tenant, 'payments');
+      assert.match(written.extra.draft, /A draft .+ can still change/, 'it names itself a draft');
+    }],
+    ['project-draft', async () => {
+      await view('config');
+      const before = await readdir(s.project, { recursive: true });
+      await page.locator('#draft-idea').fill('Payments by card');
+      await page.locator('#draft-people').fill('Ada Example');
+      await s.answerDialogs(1);
+      await page.locator('#save-draft').click();
+      await page.getByText('The draft is saved on this computer.', { exact: false }).waitFor();
+      assert.equal((await filesHolding(s.data, 'app-draft.v1')).holding.length, 1, 'kept by the app');
+      assert.deepEqual(await readdir(s.project, { recursive: true }), before, 'and nothing of it is in the project');
     }],
     ['approvals', async () => {
       await view('approvals');

@@ -1,6 +1,7 @@
 import { FORM } from '../../core/delivery-fields.mjs';
 import { fieldsInUse, placeOf, standing, titleOf } from '../../core/form-places.mjs';
 import { Button, Choice, Heading, Message, OpenProject, Panel, Panels, Row, Section, Stack, Words } from '../../ui/kit.jsx';
+import { Pieces } from '../../ui/frame.jsx';
 import { useInterface } from '../../ui/platform.mjs';
 import { Check, Contents, NotChecked, Plans, ReadAgain } from './beside.jsx';
 import { ErrorSummary, FormGroup } from './fields.jsx';
@@ -79,6 +80,7 @@ function Form({ form, gone }) {
             <Button id="review-form" primary starts="config.review" disabled={changed || gone} onPress={session.reviewForm}>{t('form.review')}</Button>
           </Section>
         </Stack>
+        <Pieces place="config" />
       </Panel>
       <Panel as="side"><Contents /><Check /><NotChecked /><Plans /></Panel>
     </Panels>
