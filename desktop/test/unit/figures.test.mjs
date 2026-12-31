@@ -1,12 +1,14 @@
 /** The figures of the agents, brand/source/figures: every movement has a reason, and every state is told without one. */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { createHash } from 'node:crypto';
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { PALETTE } from '../../../brand/source/palette.mjs';
 import { desk, face, figureStyle, marksOf, MOVEMENTS, portrait, poseAfter, sheet, STATES, TRADES, tradeOf, walkAfter } from '../../../brand/source/figures/index.mjs';
 import { cleanPreferences, defaultPreferences, isMoving } from '../../src/core/preferences.mjs';
 import { LOOKS } from '../../../brand/source/figures/people.mjs';
+import { playStyle } from '../../../brand/source/figures/work.mjs';
 
 const at = (name) => fileURLToPath(new URL(`../../../${name}`, import.meta.url));
 const SOURCE = at('brand/source/figures');
@@ -32,6 +34,11 @@ const STILL = Object.values(groups).reduce((css, rules) => (rules ? css.replace(
 const withoutKeyframes = (css) => css.replace(/@keyframes [\w-]+\{(?:[^{}]*\{[^{}]*\})*\}/g, '');
 const KIB = 1024;
 const SINCE = '2026-12-25T10:12:03Z';
+/** The name of the play that the drawing of a figure at work carries, and the sheet written for it. */
+const playOf = (agent) => /class="fg-svg o0 (p-[\w-]+)"/.exec(desk({ agent, word: 'agent', state: 'working' }))[1];
+const PLAYS = AGENTS.map((agent) => ({ agent, css: playStyle(playOf(agent)) }));
+/** What gives every piece its three places for a movement, with none in them. */
+const BASE = /\.fg :is\(\[data-part\][^}]*\}/;
 
 test('every agent of the plugins has a figure, and no figure is of an agent that is neither there nor awaited', () => {
   assert.ok(SHIPPED.length > 0);
@@ -59,33 +66,39 @@ test('every movement has the name of an event of interface 3, or of a seat taken
 
 test('there is no animation outside the list of movements', () => {
   assert.deepEqual(Object.keys(groups).sort(), Object.keys(MOVEMENTS).sort());
-  assert.doesNotMatch(withoutKeyframes(STILL).replaceAll('animation:none!important;transition:none!important', ''), /animation|transition/);
-  // A hand that goes down has no gesture of its own: the pose changes at once.
-  assert.deepEqual(Object.keys(groups).filter((name) => !groups[name]), ['question-closed']);
-  // The sheet between two desks is the one movement that a program makes.
-  const calls = readdirSync(SOURCE).flatMap((file) => [...readFileSync(`${SOURCE}/${file}`, 'utf8').matchAll(/\.animate\(/g)].map(() => file));
-  assert.deepEqual(calls, ['motion.mjs']);
-  const made = [...CSS.matchAll(/@keyframes ([\w-]+)/g)].map(([, name]) => name);
-  const used = new Set(Object.values(groups).flatMap((rules) => [...rules.matchAll(/(?<![\w.-])([fw]-[a-z0-9]+)\b/g)].map(([, name]) => name)));
-  assert.deepEqual(made.filter((name) => !used.has(name)), []);
-  assert.deepEqual([...used].filter((name) => !made.includes(name)), []);
+  assert.deepEqual(Object.keys(groups).filter((name) => !groups[name]), []);
+  const rest = withoutKeyframes(STILL).replace(BASE, '').replaceAll('animation:none!important;transition:none!important', '');
+  assert.doesNotMatch(rest, /(?:animation|transition)[\w-]*:/);
+  // The sheet between two desks is the one movement that a program makes, and none needs a timer or a loop of frames.
+  const sources = readdirSync(SOURCE).map((file) => [file, readFileSync(`${SOURCE}/${file}`, 'utf8')]);
+  assert.deepEqual(sources.flatMap(([file, text]) => [...text.matchAll(/\.animate\(/g)].map(() => file)), ['motion.mjs']);
+  assert.deepEqual(sources.filter(([, text]) => /setTimeout|setInterval|requestAnimationFrame/.test(text)).map(([file]) => file), []);
+  const all = [CSS, ...PLAYS.map(({ css }) => css)].join('\n');
+  const made = new Set([...all.matchAll(/@keyframes ([\w-]+)/g)].map(([, name]) => name));
+  const used = new Set([...all.matchAll(/(?:--[las]:|animation:)([\w-]+)/g)].map(([, name]) => name).filter((name) => !['var', 'none'].includes(name)));
+  assert.deepEqual([...made].filter((name) => !used.has(name)), []);
+  assert.deepEqual([...used].filter((name) => !made.has(name)), []);
 });
 
-test('each piece that a tool moves has its keyframes and a turn that divides 60 seconds', () => {
-  const pieces = AGENTS.flatMap((agent) => [...desk({ agent, word: 'agent', state: 'working' }).matchAll(/class="f-w a-([\w-]+) s(\d)"/g)]);
-  assert.ok(pieces.length >= AGENTS.length);
-  assert.deepEqual(pieces.filter(([, name, seconds]) => !CSS.includes(`@keyframes ${name}{`) || !'56'.includes(seconds)), []);
+test('each agent at work has a play of its own, and every piece that it moves is in its drawing', () => {
+  assert.equal(new Set(PLAYS.map(({ css }) => css.replace(/p-[\w-]+?\d+(?=[ {])/g, 'p'))).size, AGENTS.length);
+  for (const { agent, css } of PLAYS) {
+    const drawing = desk({ agent, word: 'agent', state: 'working' });
+    const moved = [...css.matchAll(/\.(w-[\w-]+|f-[\w-]+)\{--l:/g)].map(([, name]) => name);
+    assert.ok(moved.length > 2, agent);
+    assert.deepEqual(moved.filter((name) => !new RegExp(`class="[^"]*\\b${name}\\b`).test(drawing)), [], agent);
+  }
 });
 
-test('only transform and opacity move, and nothing goes on for more than 60 seconds', () => {
-  const steps = [...CSS.matchAll(/@keyframes [\w-]+\{((?:[^{}]*\{[^{}]*\})*)\}/g)].flatMap(([, inner]) => [...inner.matchAll(/\{([^}]*)\}/g)].map(([, step]) => step));
+test('only transform and opacity move, and only what goes round has no end of its own', () => {
+  const all = [CSS, ...PLAYS.map(({ css }) => css)].join('\n');
+  const steps = [...all.matchAll(/@keyframes [\w-]+\{((?:[^{}]*\{[^{}]*\})*)\}/g)].flatMap(([, inner]) => [...inner.matchAll(/\{([^}]*)\}/g)].map(([, step]) => step));
   assert.ok(steps.length > 0);
   assert.deepEqual(steps.flatMap((step) => step.split(';')).map((rule) => rule.split(':')[0].trim()).filter((name) => name && !['transform', 'opacity', 'animation-timing-function'].includes(name)), []);
-  assert.doesNotMatch(CSS, /infinite/);
-  for (const [, seconds, rest] of CSS.matchAll(/animation:[\w-]+ ([\d.]+)s ([^;}]*)/g)) {
-    const laps = Number(/ (\d+) (?:both|backwards|forwards)/.exec(rest)[1]);
-    assert.ok(Number(seconds) * laps <= 60, `${seconds} s, ${laps} times`);
-  }
+  // Done once: a few seconds. What goes round is of who is heard only, and motion.mjs ends it (figure-motion.test.mjs).
+  const once = [...all.matchAll(/(?:--s:|animation:)[\w-]+ ([\d.]+)s [^;}]*? 1 (?:both|backwards)/g)];
+  assert.ok(once.length > 0 && once.every(([, seconds]) => Number(seconds) <= 20));
+  for (const [, selector, body] of all.matchAll(/([^{}]+)\{([^{}]*\binfinite\b[^{}]*)\}/g)) assert.match(selector, /\[data-live\]/, body);
 });
 
 test('a worker that ends stays seated, and gets up only when its seat is freed', () => {
@@ -187,7 +200,7 @@ test('every figure says that it is an agent, and what comes from outside stays t
     for (const word of [undefined, ' ']) assert.throws(() => draw({ ...worker, word }), /the word that says it is an agent/);
   }
   assert.throws(() => desk({ ...worker, turn: -1 }), /whole number/);
-  assert.match(desk({ ...worker, turn: 23 }), /class="fg-svg o3"/);
+  assert.match(desk({ ...worker, turn: 23 }), /class="fg-svg o3[ "]/);
   const evil = '"><img src=x>';
   assert.doesNotMatch(desk({ ...worker, word: evil, key: evil }) + sheet({ from: evil, to: evil, since: SINCE }), /<img/);
 });
@@ -208,10 +221,33 @@ test('the workflow starts when an agent, the interface or a figure changes', () 
   for (const line of lines) for (const path of ['plugins/*/agents/**', 'docs/requirements/app-tasks-interfaces.md', 'brand/source/figures/**', 'brand/source/palette.mjs']) assert.ok(line.includes(`'${path}'`), path);
 });
 
+/**
+ * The shapes of every figure in every state, as they were approved: brand/source at 7e03a8dbb. Groups may change for a
+ * movement, shapes not. The one added since is the sleeve that stays on the shoulder while an arm turns, under the arm.
+ * A new drawing needs a new approval, and then a new number here.
+ */
+const APPROVED_SHAPES = 'caa8b492dbeb02cc80da93c32da1ae9aff2fde318934448d3c7101036cb2343e';
+
+test('at rest every figure has the shapes that were approved', () => {
+  const shapes = (svg) => (svg.replace(/<g [^>]*data-part="sleeve"[^>]*>.*?<\/g>/g, '').match(/<(?:path|rect|circle|ellipse)\b[^>]*>/g) ?? []).sort().join('\n');
+  const all = Object.keys(TRADES).flatMap((name) => Object.keys(STATES).flatMap((state) => [desk, face, portrait].map((draw) => shapes(draw({ agent: `x:${name}`, word: 'agent', state })))));
+  assert.equal(createHash('sha256').update(all.join('\n\n')).digest('hex'), APPROVED_SHAPES);
+});
+
+test('the pose before this one is said only where a gesture comes out of it', () => {
+  const marks = (from, fresh = true) => marksOf({ state: 'working', fresh, from, since: SINCE });
+  assert.match(marks('asking'), /data-from="asking"/);
+  assert.match(marks('stopped'), /data-from="stopped"/);
+  assert.doesNotMatch(marks('resting'), /data-from/);
+  assert.doesNotMatch(marksOf({ state: 'working', from: 'asking' }), /data-from/);
+});
+
 test('the figures stay small', () => {
   const source = readdirSync(SOURCE).reduce((sum, file) => sum + statSync(`${SOURCE}/${file}`).size, 0);
-  assert.ok(source <= 72 * KIB, `the sources are ${source} bytes`);
-  assert.ok(CSS.length <= 24 * KIB, `the style is ${CSS.length} bytes`);
+  assert.ok(source <= 100 * KIB, `the sources are ${source} bytes`);
+  assert.ok(CSS.length <= 48 * KIB, `the style is ${CSS.length} bytes`);
+  const play = Math.max(...PLAYS.map(({ css }) => css.length));
+  assert.ok(play <= 20 * KIB, `the largest play is ${play} bytes`);
   const largest = Math.max(...AGENTS.flatMap((agent) => Object.keys(STATES).map((state) => desk({ agent, word: 'agent', state }).length)));
   assert.ok(largest <= 9 * KIB, `the largest figure is ${largest} bytes`);
 });

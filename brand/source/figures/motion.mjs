@@ -1,13 +1,16 @@
 /**
  * Looks after the movements of the figures inside `root`, so that only news starts one. The browser starts an animation
  * again whenever a page is drawn again. Here each one is taken to the moment that belongs to its news: what is done once
- * goes on, or is over; what goes round goes on for as long as the state lasts, also after a stop is released. It waits
- * while nobody sees it, and the sheet goes from one desk to the other.
+ * goes on, or is over; what goes round goes on for as long as the state lasts, also after a stop is released, and ends
+ * with its turn a minute after the last news. It waits while nobody sees it, and the sheet goes from one desk to the
+ * other. No timer and no frame loop: the end of a movement is told to the browser.
  *
  * It writes nothing on the figures. Call `scan` after each drawing and `stop` when the page goes away.
  */
 import { playStyle } from './work.mjs';
 
+/** A worker is heard for this long after its last news. */
+const HEARD_MS = 60_000;
 /** The time of an event has only seconds, and a page takes a moment to draw it: news so young begins from the start. */
 const JUST_NOW_MS = 3000;
 /** Less than this is the time between two looks at the clock, and no reason to touch a movement. */
@@ -35,12 +38,23 @@ function remembered(known, { pose, move, fresh, since, turn }, now) {
   return { pose, move, heard: since, gesture: again ? begun : known.gesture, loop: isNew || fresh ? loop : known.loop };
 }
 
+/** The turns of a movement that goes round, the last of them the one that runs a minute after the last news. */
+export function turnsUntil({ heard, loop }, { duration, delay = 0 }) {
+  return Math.max(0, Math.ceil((heard + HEARD_MS - loop - delay) / duration));
+}
+
+/** The movements that go round: after the first look their end is no longer endless. */
+const rounds = new WeakSet();
+
 /** Takes one movement to the moment that belongs to its news. */
 function place(animation, entry, now) {
   if (!entry) { animation.cancel(); return; }
-  const round = animation.effect.getTiming().iterations === Infinity;
+  const timing = animation.effect.getTiming();
+  if (timing.iterations === Infinity) rounds.add(animation);
+  const round = rounds.has(animation);
+  if (round) animation.effect.updateTiming({ iterations: turnsUntil(entry, timing) });
   const at = now - (round ? entry.loop : entry.gesture);
-  if (!round && at >= animation.effect.getComputedTiming().endTime) {
+  if (at >= animation.effect.getComputedTiming().endTime) {
     if (animation.playState !== 'finished') animation.finish();
     return;
   }

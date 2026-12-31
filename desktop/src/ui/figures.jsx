@@ -46,8 +46,8 @@ export const FIGURES = Object.freeze({
 });
 
 /** What figures.mjs is asked to draw. A movement and its time are said only when the news at this desk has one. */
-export const figureOf = ({ agent, key, at, live = false, fresh = false, walk = null, left = false, ...desk }, { word, turn }) => ({
-  agent, word, turn, key, state: poseOf(desk), live, fresh, move: walk, gone: left, since: at,
+export const figureOf = ({ agent, key, at, live = false, fresh = false, from = null, walk = null, left = false, ...desk }, { word, turn }) => ({
+  agent, word, turn, key, state: poseOf(desk), live, fresh, from: from && poseOf({ state: from }), move: walk, gone: left, since: at,
 });
 
 /** The desk of one agent, `alone` on a page of its own. Nothing for who has no figure: the words beside it say who it is. */

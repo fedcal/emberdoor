@@ -94,7 +94,7 @@ function changed(desk, room, event) {
   const heard = given || (isMine && record.heardAt === event.at);
   if (!heard && state === desk.state) return desk;
   const over = record.state === 'ended';
-  return Object.freeze({ ...desk, state, tool: state === 'working' ? record.tool : null, document: paper, handed, over, late: desk.over, status: over ? record.status : null, at: heard ? event.at : desk.at, walk: null, fresh: state !== desk.state && state !== 'not-known' });
+  return Object.freeze({ ...desk, state, tool: state === 'working' ? record.tool : null, document: paper, handed, over, late: desk.over, status: over ? record.status : null, at: heard ? event.at : desk.at, walk: null, fresh: state !== desk.state && state !== 'not-known', from: state !== desk.state ? desk.state : null });
 }
 
 /** The desk of a worker that starts: the one it had, or a free one of its agent, or a new one beside them. */
@@ -106,7 +106,7 @@ function deskFor(places, desks, { taskId, runId, worker: { id, run }, at }, { ag
   const desk = old ?? newDesk(places, taskId, agent);
   const arrives = old === undefined || old.left;
   const caller = workers.find((one) => one.id === parent)?.agent ?? null;
-  return Object.freeze({ ...desk, ...NOBODY, caller, key: `${desk.id}-${runId}-${id}-${run}`, state: 'working', at, walk: arrives ? 'sit' : null, fresh: true, worker: Object.freeze({ id, run, runId }) });
+  return Object.freeze({ ...desk, ...NOBODY, caller, key: `${desk.id}-${runId}-${id}-${run}`, state: 'working', at, walk: arrives ? 'sit' : null, fresh: true, from: old?.state ?? null, worker: Object.freeze({ id, run, runId }) });
 }
 
 const TOLD = Object.freeze(['worker-started', 'worker-ended', 'question', 'handoff', 'waiting-for-service']);
@@ -158,7 +158,7 @@ export function alreadySeated(places, seats) {
 }
 
 /* ---------- For the page ---------- */
-const FOR_THE_PAGE = Object.freeze(['id', 'key', 'taskId', 'agent', 'state', 'status', 'tool', 'caller', 'document', 'at', 'walk', 'fresh', 'left']);
+const FOR_THE_PAGE = Object.freeze(['id', 'key', 'taskId', 'agent', 'state', 'status', 'tool', 'caller', 'document', 'at', 'walk', 'fresh', 'from', 'left']);
 const pageOf = (desk) => Object.fromEntries(FOR_THE_PAGE.map((name) => [name, desk[name]]));
 /** What the window is given: the desks of the tasks that `isHere` lets through, and the last thing that happened to them. */
 export function shownOf({ tasks, last }, isHere = () => true) {
