@@ -31,6 +31,7 @@ import { pluginFolders } from '../plugins/emberdoor-core/lib/plugins.mjs';
 import { workflowSyntaxError } from './lib/workflow-syntax.mjs';
 import { loadModelRules, checkModelDeclaration } from './lib/model-gate.mjs';
 import { checkSurfaces } from './lib/surfaces.mjs';
+import { checkCatalogue } from './lib/catalogue-gate.mjs';
 import { checkSkillCeiling } from './lib/skill-ceiling.mjs';
 import { checkIntegrity, compareToCommitted, readCommittedManifest, MANIFEST } from '../plugins/emberdoor-core/lib/integrity.mjs';
 
@@ -665,6 +666,8 @@ const driftGates = [
   ['self-contained plugins', checkSelfContained({ root: ROOT })],
   // ROADMAP M66: the agent office looks and never decides.
   ['record-only office', checkRecordOnly({ root: ROOT })],
+  // ROADMAP M103: shared trigger phrases, dates of verified facts, what a description may contain.
+  ['catalogue quality', checkCatalogue({ root: ROOT })],
 ];
 // Issue #164: a plugin's data/config-keys.json must load, or doctor refuses it at the user's desk.
 for (const p of loadPluginConfigKeys({ pluginsDir: PLUGINS, enabled: null, reserved: KERNEL_CONFIG_KEYS }).problems) {
@@ -672,6 +675,7 @@ for (const p of loadPluginConfigKeys({ pluginsDir: PLUGINS, enabled: null, reser
 }
 for (const [name, r] of driftGates) {
   for (const e of r.errors) errors.push(e);
+  for (const w of r.warnings ?? []) warnings.push(w);
   for (const u of r.unmeasured) errors.push(`${name} could not measure: ${u}`);
 }
 
@@ -716,6 +720,7 @@ console.log(`  ${stats.plugins} plugins · ${stats.agents} agents · ${stats.ski
 
 for (const [name, r] of driftGates) {
   const measured = r.figuresChecked !== undefined ? `${r.figuresChecked} figures in ${r.filesScanned} files`
+    : r.assetsChecked !== undefined ? `${r.assetsChecked} skills and agents, ${r.datesChecked} dates`
     : r.claimsChecked !== undefined ? `${r.claimsChecked} statements, floor Node ${r.floor}`
       : r.pluginsChecked !== undefined ? `${r.counts.stable} stable, ${r.counts.incubating} incubating`
         : r.agentsChecked !== undefined ? `${r.agentsChecked} agents`

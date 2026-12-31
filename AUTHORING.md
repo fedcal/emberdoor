@@ -760,6 +760,14 @@ An asset ships only if all of these hold:
 - [ ] Body ≤ 500 lines; longer material moved to `references/`.
 - [ ] It cites the standard it enforces where one exists (WCAG 2.2 SC number, OWASP ASVS
       control id, ISO clause, GDPR article, RFC number).
+- [ ] Its description is one line, names a situation of its own in the "use when" sentence, and shares
+      no two trigger phrases with another skill (or another agent). An agent described as read-only has
+      no write tool.
+- [ ] No shipped file holds a bidirectional control character or a path in a person's home folder.
+- [ ] A fact that ages carries `lastVerified: YYYY-MM-DD`. Past the maximum age the validator warns.
+
+`scripts/lib/catalogue-gate.mjs` checks the last three. Thresholds, and suppressions with a reason and
+a day they end, are in `scripts/data/catalogue-gate.json`.
 
 ---
 

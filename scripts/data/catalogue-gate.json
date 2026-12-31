@@ -1,0 +1,9 @@
+{
+  "sharedTriggers": 2,
+  "sharedTriggersBecause": "Measured on 2026-12-31 over 138 skills and 105 agents: 17 pairs share one phrase and each is a false alarm (\"a release\", \"a launch\"); no pair shares two (question Q62).",
+  "lastVerified": {
+    "maxAgeDays": 180,
+    "onExpired": "warn"
+  },
+  "suppressions": []
+}
