@@ -18,7 +18,7 @@ import path from 'node:path';
 import zlib from 'node:zlib';
 import { comparable } from './config-layers.mjs';
 import { foldName, plainLetters } from './fold-name.mjs';
-import { optionValues, tarFile, toPosix } from './shell-tokens.mjs';
+import { optionValues, tarFile, targetFolders, toPosix } from './shell-tokens.mjs';
 
 export const MAX_ARCHIVE_BYTES = 16 * 1024 * 1024;
 const MAX_UNPACKED_BYTES = 64 * 1024 * 1024;
@@ -93,7 +93,7 @@ export function bulkOf({ name, args, operands, inputs }, git) {
   // `ditto -x` unpacks its first operand instead of copying it.
   if (name === 'ditto' && args.some((a) => /^-[A-Za-z]*x/.test(a))) return operands.length ? { kind: 'archive', file: operands[0], dest: operands[1] } : null;
   if (COPIES.has(name)) {
-    const into = optionValues(args, ['-t', '--target-directory']).concat(optionValues(args, ['-Destination', '-destination']));
+    const into = targetFolders({ name, args }).concat(optionValues(args, ['-Destination', '-destination']));
     const dest = into.length ? into[into.length - 1] : operands[operands.length - 1];
     const sources = into.length ? operands.filter((o) => !into.includes(o)) : operands.slice(0, -1);
     return dest !== undefined && sources.length ? { kind: 'copy', sources, dest } : null;

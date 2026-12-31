@@ -55,7 +55,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import {
-  QUOTED_GT, SUBST, tokenize, parse, optionValues, expandBraces, globCouldBe, withSubst, toPosix, isAbsolute, quoteReadings,
+  QUOTED_GT, SUBST, tokenize, parse, targetFolders, expandBraces, globCouldBe, withSubst, toPosix, isAbsolute, quoteReadings,
 } from './shell-tokens.mjs';
 import { CD, DEST_LAST, IN_PLACE, writeTargets, gitParts, changeDirectory } from './switchboard-write.mjs';
 import { ALWAYS_PROTECTED, writeNames, secretExempt, secretIn, protectedFinder, isAlwaysAsked } from './write-rules.mjs';
@@ -230,7 +230,7 @@ function isDirectory(target, cwd) {
  * writes one file, not `/tmp/backup/yarn.lock`.
  */
 function copyTargets({ name, args, operands }, state) {
-  const dirs = optionValues(args, ['-t', '--target-directory']);
+  const dirs = targetFolders({ name, args });
   const dest = dirs.length ? dirs[dirs.length - 1] : operands[operands.length - 1];
   step(dirs.length * operands.length + (dest?.length ?? 0) * operands.length);
   const sources = dirs.length ? operands.filter((o) => !dirs.includes(o)) : operands.slice(0, -1);

@@ -51,7 +51,7 @@ import { settledNames } from './settled-names.mjs';
 import { clearsClaudeCodeForEmberdoorCli } from './switchboard-cli.mjs';
 import { workOf } from './shell-cuts.mjs';
 import {
-  QUOTED_GT, SUBST, commandName, expandBraces, globCouldBe, isAbsolute, isOption, optionValues, parse, quoteReadings, toPosix, tokenize, withSubst,
+  QUOTED_GT, SUBST, commandName, expandBraces, globCouldBe, isAbsolute, isOption, optionValues, parse, quoteReadings, targetFolders, toPosix, tokenize, withSubst,
 } from './shell-tokens.mjs';
 import { cutsUnknownValue, filledIn, leftByCuts, onlyByCuts, once, valuesOf } from './shell-values.mjs';
 
@@ -308,7 +308,7 @@ export function writeTargets(seg, state) {
   const list = found.map((t) => [t]);
   const add = (t, cwd) => list.push(cwd === undefined ? [t] : [t, cwd]);
   if (DEST_LAST.has(name) || name === 'mv') {
-    const dirs = optionValues(args, ['-t', '--target-directory']);
+    const dirs = targetFolders(seg);
     for (const t of dirs) add(t);
     if (DEST_LAST.has(name) && operands.length) add(operands[operands.length - 1]);
     // Into a directory, each source lands at dest/basename(source): `cp -r evil/.emberdoor .` writes
@@ -371,7 +371,7 @@ export function writeTargets(seg, state) {
 /** `ln SRC… DEST` makes a second name for SRC: a link to the switchboard is a write path to it. */
 function linksSwitchboard(seg, state) {
   if (seg.name !== 'ln') return false;
-  const explicitDir = optionValues(seg.args, ['-t', '--target-directory']).length > 0;
+  const explicitDir = targetFolders(seg).length > 0;
   const sources = explicitDir ? seg.operands : seg.operands.slice(0, -1);
   return sources.some((s) => isProtected(s, state));
 }

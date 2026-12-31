@@ -325,6 +325,28 @@ export function optionValues(args, opts) {
   return out;
 }
 
+/** The programs in which `-t` names a folder. In rsync it keeps the times, in scp it waits for files. */
+const TAKES_FOLDER = /^g?(?:cp|mv|ln|install)$/;
+/** Their other letters that stand alone. Not `-S`, `-m`, `-o`, `-g`: a `t` after one of those is its value. Not the `e` of PowerShell's `-Destination`. */
+const JOINED_T = /^-[abcCdDfFiHlLnPprRsTuvxZ]*t(.*)$/s;
+/**
+ * The folders that a copy, a move or a link names with `-t`: alone, joined to the folder (`-tDIR`), after other letters
+ * (`-ft DIR`) or in full, also cut short (`--target=DIR`), as the GNU programs read it. `null` is a word that is not told.
+ */
+export function targetFolders({ name, args }) {
+  if (!TAKES_FOLDER.test(name)) return [];
+  step(args.length);
+  const out = [];
+  for (let i = 0; i < args.length && args[i] !== '--'; i += 1) {
+    const long = /^(--t[a-z-]*)(?:=(.*))?$/s.exec(args[i] ?? '');
+    const found = long ? '--target-directory'.startsWith(long[1]) && [long[2]] : JOINED_T.exec(args[i] ?? '')?.slice(1);
+    if (!found) continue;
+    if (found[0]) out.push(found[0]);
+    else if (i + 1 < args.length) { i += 1; out.push(args[i]); }
+  }
+  return out;
+}
+
 // The value of these options is a pattern the command leaves alone, not a file it works on.
 const LEFT_ALONE = new Set(['--exclude', '--exclude-dir', '--ignore', '--ignore-pattern', '--ignore-path', '--ignore-dir', '--ignore-glob', '--skip', '--skip-dirs']);
 /** The arguments without the options that name what to leave alone, and their values. */

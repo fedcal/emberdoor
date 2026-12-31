@@ -20,6 +20,7 @@ import { commitPlace, gitFolders, isFolder, knowsBranch } from './default-branch
 import { foldName } from './fold-name.mjs';
 import { placedCommands } from './placed-commands.mjs';
 import { newPlaces, realPlace } from './real-place.mjs';
+import { targetFolders } from './shell-tokens.mjs';
 import { commandName, resolveAgainst } from './switchboard-write.mjs';
 import { FOLD_CASE } from './write-rules.mjs';
 
@@ -143,14 +144,14 @@ const same = (p) => (FOLD_CASE ? foldName(p) : p);
 
 /** Does this command delete or move one of `roots`, or a folder above it? */
 function takesAway({ name, args, cwd }, roots, seen, pwsh) {
-  const into = args.findIndex((a) => /^(?:-t|--target-directory)$/.test(a ?? ''));
-  const known = args.filter((a, i) => a !== null && (into === -1 || i !== into + 1));
+  const into = MOVERS.has(name) ? targetFolders({ name, args }) : [];
+  const known = args.filter((a) => a !== null && !into.includes(a));
   const options = known.filter((a) => /^-./.test(a));
   const operands = known.filter((a) => !/^-./.test(a));
   const moves = MOVERS.has(name);
   if (!moves && !(REMOVERS.has(name) && options.some((o) => (pwsh ? /^-r/i : /^-[A-Za-z]*[rR]|^--recursive$/).test(o)))) return false;
   // The last word of a move is where to: moving something into the project takes nothing away.
-  const taken = moves && !options.some((o) => /^(?:-t|--target-directory)/.test(o)) ? operands.slice(0, args.at(-1) === null ? undefined : -1) : operands;
+  const taken = moves && !into.length ? operands.slice(0, args.at(-1) === null ? undefined : -1) : operands;
   // A folder named many times is looked up once.
   return [...new Set(taken)].some((t) => {
     if (!path.isAbsolute(t) && cwd === null) return false;

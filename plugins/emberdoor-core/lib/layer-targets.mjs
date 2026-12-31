@@ -20,7 +20,7 @@ import { step } from './judge-budget.mjs';
 import { onlyPrints } from './read-only-commands.mjs';
 import { newPlaces } from './real-place.mjs';
 import {
-  QUOTED_GT, SUBST, commandName, expandBraces, isAbsolute, isOption, optionValues, parse, quoteReadings, toPosix, tokenize, withSubst, withoutArithmetic,
+  QUOTED_GT, SUBST, commandName, expandBraces, isAbsolute, isOption, parse, quoteReadings, targetFolders, toPosix, tokenize, withSubst, withoutArithmetic,
 } from './shell-tokens.mjs';
 import {
   CD, DIR_HINT, INTERPRETERS, MAX_CWD, SHELL_PROGRAMS, SWITCHBOARD_WORD, WRITERS, changeDirectory, componentCouldBe, couldBeStateDir, cwdPlace, namesSwitchboard,
@@ -194,7 +194,7 @@ function isProtected(target, state, cwd = state.cwd) {
 /** `ln SRC… DEST` makes a second name for SRC: a link to a layer file is a write path to it. */
 function linksLayer(seg, state) {
   if (seg.name !== 'ln') return false;
-  const explicitDir = optionValues(seg.args, ['-t', '--target-directory']).length > 0;
+  const explicitDir = targetFolders(seg).length > 0;
   const sources = explicitDir ? seg.operands : seg.operands.slice(0, -1);
   return sources.some((s) => isProtected(s, state));
 }
@@ -267,7 +267,7 @@ function removedOperands(seg) {
   if (/^(?:trash|trash-put|rmtrash)$/.test(name)) return operands;
   if (REMOVES.has(name)) return args.some((a) => RECURSIVE.test(a)) ? operands : [];
   if (MOVES.has(name)) {
-    const dirs = optionValues(args, ['-t', '--target-directory']);
+    const dirs = targetFolders(seg);
     return dirs.length ? operands.filter((o) => !dirs.includes(o)) : operands.slice(0, -1);
   }
   if (name === 'find') {
