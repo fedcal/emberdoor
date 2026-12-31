@@ -44,7 +44,7 @@ function check(root, file) {
   const bad = specProblems(doc?.bank);
   const start = doc?.weeks?.[0]?.start;
   const opening = bad.length ? { error: `the forecast does not say how to read the bank export: ${bad.join('; ')}` }
-    : isDay(start) ? readOpening(root, doc.bank, start, decimalsOf(doc)) : { error: 'the first week has no start day' };
+    : isDay(start) ? readOpening(root, doc.bank, start, decimalsOf(doc), doc.currency) : { error: 'the first week has no start day' };
   const r = checkForecast(doc, opening, { tolerance: cfg.value.tolerances?.bankBalance });
   // Without the two stamps nobody can tell whether the inputs changed since.
   const unstamped = doc?.bankSha256 && doc.plan?.file && doc.plan.sha256 ? []
