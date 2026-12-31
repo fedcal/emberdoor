@@ -151,14 +151,15 @@ function Review({ review: { way, rows, account } }) {
 
 function Choosing({ page, task }) {
   const { t } = useInterface();
-  const { view: { unsure, can, cannot, step, version } } = page;
+  const { view: { unsure, can, cannot, step, version, stale } } = page;
   if (unsure) return <PageState id="back-unsure" kind="unknown" title={t('taskBack.unsure')}>{t(`taskBack.unsure.${unsure}`)}</PageState>;
   const main = can.find(({ way }) => MAIN.includes(way));
   const others = can.filter((one) => one !== main);
   const isHalted = ['stopped', 'cancelled'].includes(step);
+  const old = stale && <Message id="back-stale" tone="warning">{t('taskBack.stale')}</Message>;
   const all = <Stack>{!isHalted && <Words>{t('taskBack.lead')}</Words>}<Ways all={others} task={task} page={page} /><Cannot all={cannot} /></Stack>;
-  if (!isHalted) return <Disclosure id="back-ways" title={t('taskBack.open')}>{all}</Disclosure>;
-  return <Stack>{main && <Main one={main} task={task} page={page} />}{main && others.length > 0 && <Words strong>{t('taskBack.or')}</Words>}{all}<Left version={version} /></Stack>;
+  if (!isHalted) return <Stack>{old}<Disclosure id="back-ways" title={t('taskBack.open')}>{all}</Disclosure></Stack>;
+  return <Stack>{old}{main && <Main one={main} task={task} page={page} />}{main && others.length > 0 && <Words strong>{t('taskBack.or')}</Words>}{all}<Left version={version} /></Stack>;
 }
 
 export default function TaskBack({ taskId }) {

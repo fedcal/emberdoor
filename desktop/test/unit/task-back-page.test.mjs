@@ -75,6 +75,8 @@ const CASES = [
   ['every reason', view({ cannot: WHY.map((why) => ({ way: 'previous', why })) }), WHY.map((why) => `taskBack.why.${why}`)],
   ...['not-read', 'not-known', 'withdrawal'].map((unsure) => [`nobody knows: ${unsure}`, view({ unsure }), [`taskBack.unsure.${unsure}`]]),
   ['folded where the task goes on', { ...VIEW }, ['taskBack.open']],
+  ['the delivery state is old, where the task goes on', { ...VIEW, stale: true }, ['taskBack.stale']],
+  ['the delivery state is old, where the task is stopped', view({ step: 'stopped', can: [{ way: 'resume', from: 'Blocked', to: 'In Progress' }], stale: true }), ['taskBack.stale']],
   ['gone', { state: 'gone' }, ['taskBack.gone']],
 ];
 

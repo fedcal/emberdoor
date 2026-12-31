@@ -144,6 +144,7 @@ export default {
     'taskBack.unsure.not-known': 'Nobody knows how far this task is. Nothing is offered that could not be taken back.',
     'taskBack.unsure.withdrawal': 'An approval that was taken back is not written yet. Finish that first.',
     'taskBack.unsure': 'Nothing can be done from here now',
+    'taskBack.stale': 'The delivery state is not up to date: it could not be read from the platform. What cannot be taken back is not offered.',
     'taskBack.gone': 'The app does not have this task any more.',
   },
   it: {
@@ -290,6 +291,7 @@ export default {
     'taskBack.unsure.not-known': 'Non si sa a che punto è questa attività. Non viene offerto nulla che non si possa annullare.',
     'taskBack.unsure.withdrawal': 'Un’approvazione ritirata non è ancora stata scritta. Prima finisci quella.',
     'taskBack.unsure': 'Da qui adesso non si può fare nulla',
+    'taskBack.stale': 'Lo stato della consegna non è aggiornato: non si è potuto leggere dalla piattaforma. Non viene offerto ciò che non si può annullare.',
     'taskBack.gone': 'L’app non ha più questa attività.',
   },
 };

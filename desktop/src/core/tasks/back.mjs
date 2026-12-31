@@ -124,6 +124,9 @@ export function waysOf(facts, step) {
   return { ...found, can: found.can.filter(stays), cannot: [...found.cannot.filter(({ way }) => !found.can.includes(way)), ...not('not-confirmed', ...found.can.filter((way) => !stays(way)))] };
 }
 
+/** The delivery state is not up to date: the record was not read, or the platform was not asked for the approvals. */
+export const isStale = ({ unread, approvalsUnasked }) => approvalsUnasked === true || unread.includes('delivery');
+
 /** The ways of a task whose facts are there. */
 function placed(facts, step) {
   if (!isPlaced(step)) return nothing('not-known');

@@ -13,7 +13,7 @@ import { createMainBranchFile } from '../../computer/tasks/main-branch-file.mjs'
 import { CommandError } from '../../core/command-error.mjs';
 import { limited } from '../../core/limit.mjs';
 import { plain } from '../../core/plain.mjs';
-import { changeFor, commentWith, isHalf, lastArrived, leftAfter, mergesIn, NEEDS_REASON, pausedFrom, WAY_BACK, waysOf, whyNotReason, writesState } from '../../core/tasks/back.mjs';
+import { changeFor, commentWith, isHalf, isStale, lastArrived, leftAfter, mergesIn, NEEDS_REASON, pausedFrom, WAY_BACK, waysOf, whyNotReason, writesState } from '../../core/tasks/back.mjs';
 import { trackerOf } from '../../core/tasks/jira-task.mjs';
 import { TRACKER_NAME } from '../../core/tasks/rules.mjs';
 import { mapsOf } from '../../core/tasks/state-map.mjs';
@@ -55,7 +55,7 @@ async function situation(given, mainBranchFile, folder, id) {
 }
 
 const viewOf = ({ facts, step, unsure, half, can, cannot }) => ({
-  state: 'read', step: step.step, unsure, cannot, version: facts.analysis?.version ?? null,
+  state: 'read', step: step.step, unsure, cannot, ...(isStale(facts) ? { stale: true } : {}), version: facts.analysis?.version ?? null,
   half: half && { way: half.way, why: half.why },
   can: can.map(({ way, from, to }) => ({ way, ...(writesState(way) ? { from: from === null ? '' : plain(from), to: plain(to) } : {}) })),
 });

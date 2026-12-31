@@ -110,6 +110,7 @@ describe('stopping a task and going on', { skip }, () => {
     await openTask(GOING);
     await s.page.locator('#back-ways').press('Enter');
     await s.page.locator('#back-pause').waitFor();
+    assert.match(await panel(), /The delivery state is not up to date/);
     assert.match(await panel(), /The state goes from In Progress to Blocked, and your reason is added as a comment/);
     // Nobody gives the delivery record yet, so the app does not know whether it is merged: it is not cancelled, and nothing is said of the customers (requirement 248).
     assert.match(await panel(), /Cancel the task.*: The delivery record could not be read, so the app does not know whether the code is merged/);
