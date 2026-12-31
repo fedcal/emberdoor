@@ -56,7 +56,14 @@ export function sameAs(name, args) {
   if (name === 'podman' && args[0] === 'machine') return ['podman-machine', args];
   return [name, args];
 }
-export const LANGUAGES = /^(python[\d.]*|py|pypy[\d.]*|ruby|perl|node|nodejs|php|deno|bun|[gmn]?awk|osascript|expect|tclsh|lua[\d.]*|rscript)$/;
+export const LANGUAGES = /^(python[\d.]*|py|pypy[\d.]*|ipython[\d.]*|ruby|perl|node|nodejs|php|deno|bun|[gmn]?awk|osascript|expect|tclsh|lua[\d.]*|rscript)$/;
+/** Options of an interpreter that take the next word, or what is glued to them, and hold no code. */
+const VALUED = [[/^(?:py|python|pypy|ipython)/, '-W -X'], [/^perl/, '-I'], [/^ruby/, '-I -r -C'], [/^node/, '-r --require --import --loader --experimental-loader --env-file -C --conditions'], [/^php/, '-c -d -t -z'], [/^bun/, '-r --preload'], [/^deno/, '--config --import-map']].map(([name, list]) => [name, new Set(list.split(' '))]);
+export const valuedOf = (name) => VALUED.find(([like]) => like.test(name))?.[1] ?? new Set();
+/** With this option alone the file is only looked at. `node --test` runs it. */
+export const onlyChecks = (name, option) => (/^node/.test(name) ? option === '--check' : name === 'php' && option === '-l');
+/** Modules and programs of Python that run the script behind their own options. */
+export const RUNNERS = { pdb: { takes: new Set(['-c', '--command']) }, coverage: { at: 'run', takes: new Set('--source --source-pkgs --omit --include --rcfile --concurrency --context --data-file --debug'.split(' ')) } };
 /** The ways a line of code starts a program. A backtick does it in three languages. */
 export const STARTS_ANOTHER = /\bsystem\b|popen|subprocess|\bexec\w*\s*[("'\s]|child_process|spawn|passthru|proc_open|shell_exec|do shell script|\|\s*"(?:\S{0,100}\/)?\w{0,20}sh\b|getline|create_(?:task|subprocess)|\bopen\s*\([^)]{0,300}\||%x\W|\bqx\W|\bpty\b/i;
 export const BACKTICK_RUNS = /^(?:ruby|perl|php)/;

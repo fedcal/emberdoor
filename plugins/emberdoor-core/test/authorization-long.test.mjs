@@ -139,7 +139,7 @@ test('a run refused when short is refused behind a long text too, and leaves its
 });
 
 test('a script gets one answer, given to its interpreter or started by its own path', () => {
-  const OF = { py: ['python3', 'python3 -u', 'python3 -W ignore', 'python3.12', 'pypy3'], rb: ['ruby', 'ruby -w', 'ruby -I lib'], pl: ['perl', 'perl -w', 'perl -I lib'], js: ['node', 'node --import a', 'bun', 'bun run', 'deno run -A'], php: ['php', 'php -f'] };
+  const OF = { py: ['python3', 'python3 -u', 'python3 -W ignore', 'python3.12', 'pypy3', 'ipython', 'coverage run', 'coverage run -p --source a', 'python3 -m coverage run', 'python3 -m pdb', 'python3 -m pdb -c continue'], rb: ['ruby', 'ruby -w', 'ruby -I lib', 'ruby -r json', 'ruby -ropen-uri'], pl: ['perl', 'perl -w', 'perl -I lib', 'perl -I a -I b', 'perl -Iperl5/lib'], js: ['node', 'node --import a', 'node -r a/b', 'node --test', 'bun', 'bun run', 'deno run -A'], php: ['php', 'php -f'] };
   const PATHS = ['', './', '../tools/', '/opt/a/', '~/a/'];
   const BEFORE = ['', 'sudo ', 'env A=1 ', 'cd a && ', 'timeout 9 '];
   const look = (command) => runsIn(command, {}, programs, kernel);
@@ -169,8 +169,11 @@ test('a script gets one answer, given to its interpreter or started by its own p
       assert.deepEqual(rows[0], rows[1]);
     }
   }
+  // A check of the file is no run of it, but what is loaded beside it runs. The message tells who wrote such a script what to do (N33, N34).
+  assert.equal(look('node --import ./a.js --check sqlmap.js').length, 1);
+  for (const [command, own] of [['tools/hydra.py --dry-run', true], ['python3 tools/hydra.py a', true], ['hydra a', false]]) assert.equal(/If this is a script of your own and not that program, give it another name\./.test(gate(on, command).reason), own, command);
   // Reading such a file, or a name without the ending in this folder that is an ordinary word, starts nothing.
-  for (const command of ['cat tools/hydra.py', 'git add ./sqlmap.py', 'npx eslint responder.js', 'python3 -m pytest nmap.py', './empire', 'chmod +x nikto.pl', 'bun run hydra', 'bun add nmap', 'deno task nmap', 'python3 -u manage.py nmap.py', 'ruby -I lib app.rb nmap.rb']) assert.deepEqual(look(command), [], command);
+  for (const command of ['cat tools/hydra.py', 'git add ./sqlmap.py', 'npx eslint responder.js', 'python3 -m pytest nmap.py', './empire', 'chmod +x nikto.pl', 'bun run hydra', 'bun add nmap', 'deno task nmap', 'python3 -u manage.py nmap.py', 'ruby -I lib app.rb nmap.rb', 'node --check src/nmap.js', 'php -l src/nmap.php', 'python3 -u tools/fmt nmap.py', 'coverage run -m pytest nmap.py', 'coverage report nmap.py', 'python3 -m pdb app.py nmap.py']) assert.deepEqual(look(command), [], command);
 });
 
 test('a record that cannot be written is said to be that, and not a defect or a missing permission (N32)', { skip: process.platform === 'win32' || process.getuid?.() === 0 }, () => {

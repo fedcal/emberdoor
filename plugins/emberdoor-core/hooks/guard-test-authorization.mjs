@@ -48,6 +48,7 @@ const MAX_COMMAND = 64_000;
 const MAX_RUNS = 50;
 const MAX_REASONS = 6;
 const WAY = 'What to do: write the permission and the planned test in the registers test-authorisations and security-tests (skill authorise-security-test), and check them with check-test-authorisation.mjs. This gate has no override. Do not write the command another way to pass it.';
+const OWN_SCRIPT = ' If this is a script of your own and not that program, give it another name.';
 const WAY_TOO_LARGE = 'What to do: split it into shorter commands, each is judged by itself, and write a long text to a file with the Write tool. This is about the size of the command, not about a permission: it is refused also when the permission is there. Do not write the command another way to pass it.';
 const WAY_NO_RECORD = 'What to do: free space on the disk, or give back the right to write to that file and its folder, or put a plain file where a link or a folder stands; then give the command again. No active test runs without its line in the record, also while this gate is switched off. This says nothing about the permission.';
 const plain = (v) => String(v).replace(/[\u0000-\u001f\u007f-\u009f\u200b-\u200f\u202a-\u202e\u2066-\u2069]+/g, ' ');
@@ -149,16 +150,17 @@ async function main() {
   // Equal runs get one answer, and each gets its line.
   const different = new Map(runs.map((run) => [JSON.stringify(run), run]));
   if (different.size > MAX_RUNS) return refuse(`it starts ${different.size} different runs of an active test, and this gate judges at most ${MAX_RUNS} in one command`, [], WAY_TOO_LARGE);
+  const way = runs.some((run) => run.script) ? `${WAY}${OWN_SCRIPT}` : WAY;
   const what = [...new Set(runs.map((r) => `${r.program} (${r.category})`))].join(', ');
-  if (!root) return refuse(`${what} needs a written permission, and this folder has no Emberdoor project that could hold one`);
+  if (!root) return refuse(`${what} needs a written permission, and this folder has no Emberdoor project that could hold one`, [], way);
   // The outermost project keeps the registers: a folder planted below cannot bring its own permission.
-  if (twice) return refuse(`${what} needs a written permission`, [twice]);
+  if (twice) return refuse(`${what} needs a written permission`, [twice], way);
   const linked = ['security-tests', 'test-authorisations'].find((id) => { const { file } = tools.rowsFile(root, id); return file && outsideLink(file, root); });
-  if (linked) return refuse(`${what} needs a written permission`, [`the register ${linked} is a link to a file outside the project, so nobody who reads the project sees what it says`]);
+  if (linked) return refuse(`${what} needs a written permission`, [`the register ${linked} is a link to a file outside the project, so nobody who reads the project sees what it says`], way);
   const [tests, authorisations] = ['security-tests', 'test-authorisations'].map((id) => readGateRegister(id, { root, now }));
   const decided = new Map([...different].map(([key, run]) => [key, decideRun(run, { tests, authorisations, now, kernel: tools })]));
   const reasons = [...decided.values()].flatMap((d) => d.reasons ?? []);
-  if (reasons.length) return refuse(`${what} is not covered by a written permission of ${root}`, [...new Set([...(gate.problem ? [gate.problem] : []), ...reasons])]);
+  if (reasons.length) return refuse(`${what} is not covered by a written permission of ${root}`, [...new Set([...(gate.problem ? [gate.problem] : []), ...reasons])], way);
   record(writer, place, input, runs, now, (run) => {
     const { authorisation, test } = decided.get(JSON.stringify(run)).allowed;
     return { authorizationId: authorisation, test, authorisedBy: authorisation };

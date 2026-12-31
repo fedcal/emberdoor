@@ -24,7 +24,7 @@ import { shownRun, targetsOf } from './program-words.mjs';
 import { plainName } from './programs.mjs';
 import { SUBST, expands, markAll, markQuoted, unmark } from './quoted-signs.mjs';
 import { TEXT_AT, literals, prepare, substitutions, writtenFiles } from './shell-text.mjs';
-import { AS_USER, BACKTICK_RUNS, CONTAINERS, LANGUAGES, PANES, RUNS_ITS_VALUE, SHELLS, SHELL_TAKES, STARTS_ANOTHER, TEXTS, WRAPPERS, inContainer, inNix, sameAs } from './starters.mjs';
+import { RUNNERS, onlyChecks, valuedOf, AS_USER, BACKTICK_RUNS, CONTAINERS, LANGUAGES, PANES, RUNS_ITS_VALUE, SHELLS, SHELL_TAKES, STARTS_ANOTHER, TEXTS, WRAPPERS, inContainer, inNix, sameAs } from './starters.mjs';
 
 const MAX_DEPTH = 6;
 /** Programs that start one another, as in `sudo env nice …`. */
@@ -37,8 +37,6 @@ const PWSH_OPERATOR = /^-[ic]?(?:not)?(?:match|eq|ne|like|contains|in|gt|lt|ge|l
 /** Options of a language whose value is code: in the next word, or in the same one. */
 const CODE_NEXT = /^-(?:\w*[cerE]|-eval|-print)$/;
 const CODE_JOINED = /^--(?:eval|print)=(.+)$/s;
-/** Options of an interpreter that take the next word, `-m` apart: that is a program. */
-const TAKES_VALUE = /^(?:-[A-Za-ln-z]|--(?:import|require|loader|env-file|preload))$/;
 /** A text glued to its option, `-lc"ls a"`: what follows the first of `letters` in a cluster that another sign ends. */
 const glued = (word, letters) => { const run = /^-\w*/.exec(word)?.[0] ?? word; const at = run.length < word.length ? run.slice(1).search(letters) : -1; return at < 0 ? undefined : word.slice(at + 2); };
 /** `sudo -iu kali`: the last letter of the cluster takes the next word. */
@@ -159,13 +157,14 @@ export function findRuns(command, { pwsh = false } = {}, programs, shell) {
     for (const run of kept) runs.push(run);
   };
   const push = (run) => runs.push(late ? { ...run, problem: run.problem ?? 'it starts later or again, and nobody knows whether that is inside the hours of the permission: start it when it is due' } : run);
-  const add = (spec, args) => {
+  /** `script`: the name is that of a file with the ending of a script, which may be somebody's own. */
+  const add = (spec, args, script = false) => {
     const got = targetsOf(spec, args.map(unmark));
     if (got.harmless) return;
     const other = args.find((a) => expands(a, dialect));
     const problem = other !== undefined ? `the shell puts something else in the place of ${JSON.stringify(unmark(other).replaceAll(SUBST, '(...)').slice(0, 80))}, which may be another system: write it out, or in single quotes when it is plain text`
       : proxied ? 'a variable of this command names a proxy, which is another system' : got.problem ?? null;
-    push({ program: spec.name, category: spec.category, targets: problem ? [] : got.targets, problem, shown: shownRun(spec, args.map((a) => unmark(a).replaceAll(SUBST, '(...)')), shell.withoutSecrets) });
+    push({ program: spec.name, category: spec.category, targets: problem ? [] : got.targets, problem, ...(script ? { script } : {}), shown: shownRun(spec, args.map((a) => unmark(a).replaceAll(SUBST, '(...)')), shell.withoutSecrets) });
   };
   /** What will run cannot be read, and a listed program is named: in this text, or anywhere in the command. */
   const unread = (text, why) => {
@@ -234,7 +233,7 @@ export function findRuns(command, { pwsh = false } = {}, programs, shell) {
     // zsh reads =nmap as the path of nmap.
     const head = unmark(first).replace(/^=(?=\w)/, '');
     const spec = programOf(head, programs);
-    if (spec) { if (!isOwn(head, spec)) add(spec, args); return; }
+    if (spec) { if (!isOwn(head, spec)) add(spec, args, withoutEnding(head) !== head); return; }
     if (head === '[' || head === '[[') return;
     // PowerShell: `$x = "nmap"` and `$_ -match "nmap"` are values, `$x = nmap 192.0.2.5` is a run.
     if (dialect && args[0] === '=') { if (args.length > 2) words(args.slice(1), depth, input); return; }
@@ -271,6 +270,7 @@ export function findRuns(command, { pwsh = false } = {}, programs, shell) {
     else if (name === 'find') startedByFind(args).forEach((ws) => words(ws, depth + 1));
     else if (Object.hasOwn(CONTAINERS, name)) container(CONTAINERS[name], args, depth, input);
     else if (name === 'nix') inNix(args).forEach((ws) => opened(ws, depth, input));
+    else if (/^coverage\d*$/.test(name)) scriptBehind(RUNNERS.coverage, args, depth, input);
     else if (LANGUAGES.test(name)) language(name, args, depth, input);
     else if (PANES.has(name)) pane(args, depth);
     else if (name === 'source' || name === '.') { if (args.length) scriptOf(args, input, depth); }
@@ -406,18 +406,20 @@ export function findRuns(command, { pwsh = false } = {}, programs, shell) {
     if (tasks && plain[0] === 'eval') { args.slice(1).forEach(line); return; }
     if (tasks && plain[0] === 'run') { language(name, args.slice(1), depth, input); return; }
     let told = false;
+    const valued = valuedOf(name);
     for (let i = 0; i < args.length; i += 1) {
       const a = plain[i];
       if (IS_INPUT.test(a)) break;
       if (!a.startsWith('-')) {
-        // `ruby -I lib wpscan.rb`: the word after an option may be its value, and the script the one behind it.
-        const valued = TAKES_VALUE.test(plain[i - 1] ?? '') && withoutEnding(a) === a && withoutEnding(plain[i + 1] ?? '') !== (plain[i + 1] ?? '');
-        if (!told) scriptNamed(args, plain, valued ? i + 1 : i, depth, input, tasks);
+        if (!told && !(i > 0 && plain.slice(0, i).every((o) => onlyChecks(name, o)))) scriptNamed(args, plain, i, depth, input, tasks);
         return;
       }
+      // `ruby -I lib wpscan.rb`, `perl -Ilib nikto.pl`: a value, and the script stands behind it.
+      if (valued.has(a)) { i += 1; continue; }
+      if (/^-\w./.test(a) && valued.has(a.slice(0, 2))) continue;
       const joined = CODE_JOINED.exec(args[i])?.[1] ?? glued(args[i], /[cerEp]/);
       if (joined !== undefined) line(joined);
-      else if (CODE_NEXT.test(a) || (a === '-p' && /^node/.test(name))) { i += 1; line(args[i]); } else if (/^-[WX]$/.test(a)) i += 1;
+      else if (CODE_NEXT.test(a) || (a === '-p' && /^node/.test(name))) { i += 1; line(args[i]); }
       told ||= joined !== undefined || CODE_NEXT.test(a);
     }
     if (told) return;
@@ -429,7 +431,19 @@ export function findRuns(command, { pwsh = false } = {}, programs, shell) {
     const own = withoutEnding(plain[at]);
     const isScript = own !== plain[at] || (at === 0 && !tasks) || /^-\w$/.test(plain[at - 1]);
     const spec = isScript ? programOf(plain[at], programs) : undefined;
-    if (spec) add(spec, args.slice(at + 1)); else if (plain[at - 1] !== '-m') scriptOf([args[at]], input, depth);
+    const runner = plain[at - 1] === '-m' && Object.hasOwn(RUNNERS, plain[at]) ? RUNNERS[plain[at]] : null;
+    if (runner) scriptBehind(runner, args.slice(at + 1), depth, input);
+    else if (spec) add(spec, args.slice(at + 1), own !== plain[at]); else if (plain[at - 1] !== '-m') scriptOf([args[at]], input, depth);
+  }
+
+  /** `coverage run sqlmap.py`, `python3 -m pdb -c continue sqlmap.py`: past the options of what runs the script. */
+  function scriptBehind({ at: verb, takes }, args, depth, input) {
+    const plain = args.map(unmark);
+    if (verb && plain[0] !== verb) return;
+    let i = verb ? 1 : 0;
+    while (i < plain.length && plain[i].startsWith('-') && plain[i] !== '-m') i += takes.has(plain[i]) ? 2 : 1;
+    if (plain[i] === '-m') i += 1;
+    if (i < plain.length) scriptNamed(args, plain, i, depth, input, plain[i - 1] !== '-m');
   }
 
   /** A pane: its command is one text, or the first word that is no option and no name of the pane. */
