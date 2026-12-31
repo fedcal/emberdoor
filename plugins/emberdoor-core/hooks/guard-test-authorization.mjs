@@ -22,10 +22,11 @@
  *
  * KNOWN LIMITS. It is a seatbelt, not a legal control: it compares what was written down, and does not know whether a signature is
  * genuine. Whoever can write in the project can write a register.
- *  - Not seen: a renamed program, a script file or a make target that starts one, a name put together from pieces, an image or a
- *    service under another name, a general program such as curl or nc, and a program whose name is also an ordinary word
- *    (`ordinary` in the data) behind a wrapper it does not know.
- *  - The hours are judged when the command is given. A long run, or one left in the background, can go on after them.
+ *  - Not seen: a renamed program, a make target, a script file that the same command does not write, a wrapper that is not in the closed
+ *    list of lib/test-authorization/starters.mjs, the arguments a project gives to its own program, a name put together from
+ *    pieces, an image or a service under another name, and a general program such as curl or nc.
+ *  - The hours are judged when the command is given. A run after `sleep`, `at`, `watch` or a timer is refused; another way to wait
+ *    (`read -t`, `wait`, a slow command before it) is not seen. A long run, or one left in the background, can go on after them.
  *  - A program that follows a redirection may ask another system: options that switch it on are refused, a default is not known.
  *  - It follows no name to its address, and judges the folder of the session, not one that a `cd` in the command leads to.
  *  - While it is off it records and does not refuse. Node standard library only.
@@ -79,7 +80,11 @@ function record({ tools, auditFile }, { root, base }, input, runs, now, extra) {
 
 async function main() {
   const { input, command, problem } = readInput(await stdin());
-  const programs = loadPrograms();
+  let programs;
+  try { programs = loadPrograms(); } catch (e) {
+    process.stderr.write(`Emberdoor gate \`guard-test-authorization\` refuses every shell command: its list of programs, data/active-test-programs.json in the plugin emberdoor-core, ${e?.code === 'ENOENT' ? 'is missing' : 'cannot be used'}. This is a damaged installation, not a missing permission.\nWhat to do: update or reinstall the plugin emberdoor-core with /plugin, then start a new session.\n`);
+    return 2;
+  }
   if (!problem && !mayStart(command, programs)) return 0;
   // Most commands end above: the readers of the kernel are loaded only for the others.
   const [{ gateTools: tools, readGateRegister }, { decideRun }, { auditFile, readSwitch }, { governing, outsideLink }] = await Promise.all([

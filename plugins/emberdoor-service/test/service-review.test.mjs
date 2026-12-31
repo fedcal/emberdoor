@@ -125,7 +125,7 @@ const ON = { liveVerify: { enabled: true }, targets: { production: ['shop.exampl
 const spy = (answer, addresses = ['203.0.113.10']) => { const sent = []; const said = []; return { sent, said, warn: (t) => said.push(t), resolve: async () => addresses, request: async (url) => { sent.push(String(url)); return answer; } }; };
 
 test('a declared host that leads inside is not asked, unless the user says so, and the hosts are named before the first request', async () => {
-  for (const addresses of [['127.0.0.1'], ['10.1.2.3'], ['172.20.0.1'], ['192.168.1.1'], ['169.254.169.254'], ['100.64.0.1'], ['0.0.0.0'], ['::1'], ['fe80::1'], ['fd00::1'], ['::ffff:127.0.0.1'], ['64:ff9b::a00:1'], ['203.0.113.10', '10.0.0.1'], []]) {
+  for (const addresses of [['127.0.0.1'], ['10.1.2.3'], ['172.20.0.1'], ['192.168.1.1'], ['169.254.169.254'], ['100.64.0.1'], ['0.0.0.0'], ['::1'], ['fe80::1'], ['fd00::1'], ['fec0::1'], ['2001:0:1::1'], ['::ffff:127.0.0.1'], ['64:ff9b::a00:1'], ['203.0.113.10', '10.0.0.1'], []]) {
     const s = spy({ status: 200, ms: 1 }, addresses);
     const r = await ask(live, ['--root', probed([PROBE], ON)], s);
     assert.equal(r.code, 2, String(addresses));

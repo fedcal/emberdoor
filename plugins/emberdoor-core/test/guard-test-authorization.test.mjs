@@ -250,7 +250,7 @@ test('no secret of the command reaches the record: a password, a cookie, a heade
   passes(root, `export TOKEN=${secret}; X=${secret} nuclei -u http://192.0.2.5/shop -H "Authorization: Bearer ${secret}"`);
   passes(root, `ffuf -u http://192.0.2.5/shop -b ${secret} -w words.txt`);
   const off = authorizedProject({ config: { testAuthorizationGate: { disabled: true, reason: 'personal lab, isolated network' } }, permissions: null, tests: null });
-  for (const command of [`crackmapexec smb 192.0.2.5 -u a -p ${secret}`, `sqlmap -u http://192.0.2.5/ --invented ${secret}`, `sqlmap -u http://192.0.2.5/ --invented=${secret}`, `hydra -z${secret} 192.0.2.5`, `invented --run "hydra -p ${secret} 192.0.2.5"`, `hashcat -m 0 5f4dcc3b5aa765d61d8327deb882cf99`]) passes(off, command);
+  for (const command of [`crackmapexec smb 192.0.2.5 -u a -p ${secret}`, `sqlmap -u http://192.0.2.5/ --invented ${secret}`, `sqlmap -u http://192.0.2.5/ --invented=${secret}`, `hydra -z${secret} 192.0.2.5`, `hyperfine "hydra -p ${secret} 192.0.2.5"`, `hashcat -m 0 5f4dcc3b5aa765d61d8327deb882cf99`]) passes(off, command);
   assert.equal(ledger(off).length, 6);
   const all = JSON.stringify([...ledger(root), ...ledger(off)]);
   assert.ok(!all.includes(secret) && !all.includes('5f4dcc'), all);
@@ -262,5 +262,30 @@ test('a profile cannot turn the gate off, also when an old reason is still in th
     const { config, withheld } = guardConfig(now, wanted);
     assert.deepEqual(config, now);
     assert.match(withheld.join(), /testAuthorizationGate/);
+  }
+});
+
+test('a second state folder whose registers cannot be opened is not taken as empty', { skip: process.platform === 'win32' || process.getuid?.() === 0 }, () => {
+  const root = authorizedProject({ files: { '.foundry/config.json': {}, '.foundry/registers/test-authorisations.json': '{}' } });
+  const shut = path.join(root, '.foundry', 'registers');
+  fs.chmodSync(shut, 0o000);
+  try { denied(root, COVERED, /more than one folder/); } finally { fs.chmodSync(shut, 0o755); }
+});
+
+test('without its list of programs the gate refuses, and says that the installation is damaged', () => {
+  const root = authorizedProject();
+  const copy = path.join(root, 'plugin');
+  for (const part of ['hooks', 'lib', 'registers', 'data', 'schemas', 'profiles', '.claude-plugin']) fs.cpSync(fileURLToPath(new URL(`../${part}`, import.meta.url)), path.join(copy, part), { recursive: true });
+  const list = path.join(copy, 'data', 'active-test-programs.json');
+  const ask = () => spawnSync(process.execPath, [path.join(copy, 'hooks', 'guard-test-authorization.mjs')], { cwd: root, encoding: 'utf8', input: JSON.stringify({ hook_event_name: 'PreToolUse', tool_name: 'Bash', cwd: root, tool_input: { command: 'ls' } }) });
+  assert.equal(ask().status, 0);
+  fs.writeFileSync(list, '{ "categories": ');
+  const broken = ask();
+  fs.rmSync(list);
+  for (const [r, why] of [[broken, /cannot be used/], [ask(), /is missing/]]) {
+    assert.equal(r.status, 2);
+    assert.match(r.stderr, why);
+    assert.match(r.stderr, /active-test-programs\.json[\s\S]*reinstall the plugin emberdoor-core/);
+    assert.doesNotMatch(r.stderr, /written permission|defect/);
   }
 });

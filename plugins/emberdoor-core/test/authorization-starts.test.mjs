@@ -22,10 +22,10 @@ test('a program started inside a container, by a wrapper or out of a text is see
     'docker run --entrypoint=nmap example/tools 198.51.100.7', 'docker run --entrypoint nmap example/tools 198.51.100.7', `docker run --invented x example/tools ${scan}`, `docker run -v a:b --name x example/tools ${scan}`, 'docker run vanhauser/hydra -l a -p b ssh://198.51.100.7',
     '{nmap,198.51.100.7}', `trap '${scan}' EXIT`, `source <(echo "${scan}")`, `. /dev/stdin <<< "${scan}"`, `echo "${scan}" | at now`, `echo "${scan}" | batch`, `git -c alias.x='!${scan}' x`, `git rebase -x '${scan}' main`, `git bisect run ${scan}`,
     `awk 'BEGIN{system("${scan}")}'`, `osascript -e 'do shell script "${scan}"'`, `expect -c 'spawn ${scan}'`, `php -r 'passthru("${scan}");'`, `python3 -c "import asyncio;asyncio.create_task('${scan}')"`, `perl -e 'open(F,"${scan}|")'`,
-    `python3 -c "f(['nmap', '-sV', '198.51.100.7'])"`, `python3 - <<'EOF'\nimport os\nos.system("${scan}")\nEOF`, `cat <<'EOF' | python3\nrun("${scan}")\nEOF`,
+    `python3 - <<'EOF'\nimport os\nos.system("${scan}")\nEOF`, 
     `systemd-run ${scan}`, `pkexec ${scan}`, `firejail ${scan}`, `taskset 1 ${scan}`, `setpriv --reuid 1 ${scan}`, `noglob ${scan}`, `zsh -c 'noglob ${scan}'`, `arch -arm64 ${scan}`, `sg wheel -c "${scan}"`, `gdb --args ${scan}`,
     'uv run sqlmap -u http://198.51.100.7/', 'poetry run sqlmap -u http://198.51.100.7/', `conda run ${scan}`, `mise exec -- ${scan}`, `direnv exec . ${scan}`, 'nix run nixpkgs#nmap -- 198.51.100.7', `nix-shell -p nmap --run "${scan}"`,
-    `vagrant ssh -c "${scan}"`, `limactl shell default ${scan}`, `multipass exec vm -- ${scan}`, `orb ${scan}`, `invented-wrapper ${scan}`, `invented-wrapper --run "${scan}"`, 'invented-wrapper nmap scanme.example.org', 'invented-wrapper nmap localhost', `npm exec ${scan}`, `npx nmap 198.51.100.7`, '/opt/bin/nmap-7.95 198.51.100.7', 'zenmap 198.51.100.7', `make scan CMD="${scan}"`,
+    `vagrant ssh -c "${scan}"`, `limactl shell default ${scan}`, `multipass exec vm -- ${scan}`, `orb ${scan}`, `npm exec ${scan}`, `npx nmap 198.51.100.7`, '/opt/bin/nmap-7.95 198.51.100.7', 'zenmap 198.51.100.7',
   ]) seen(command);
 });
 

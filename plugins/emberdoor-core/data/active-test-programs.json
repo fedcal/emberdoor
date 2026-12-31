@@ -1,5 +1,5 @@
 {
-  "_comment": "Programs whose only common use is an active security test, by category. The gate of active tests matches them where a shell looks for a command, never in a text, a file name or an argument of another program. The six categories are the activities of the register test-authorisations. They follow the way Kali Linux groups its packages (source below); which program stands where is our own choice, and no package list was copied. General programs that also test (curl, ssh, nc, openssl) are not here: that is a limit of the gate. For each program, `reads` says where its targets stand: words = every word that is not an option, first = the first such word, option = only the options in `to`, none = it works on files and touches no system, never = its targets cannot be read from the command, so the gate always refuses it. `takes` lists options followed by a value that is no target, `alone` options with no value, `to` options followed by a target, `from` options that take targets from a file or at random, which cannot be read here, `glued` options whose value may stand in the same word (-p22). An option in no list is refused, because it may name another system: add it here only after reading in the documentation of the program that it names none. `dashes: either` is for programs that read one and two dashes alike. `scripts` names the option that loads scripts and the only ones let through. The options were read on the same day in the published manual, help text or source of each program. `ordinary` lists the names that are also ordinary words: as ./name, as a package of npx or as a service of compose they are read as a program of the project itself. `secret` lists the options of `takes` whose value may be a password, a cookie or a key: the record of a run shows *** in its place.",
+  "_comment": "Programs whose only common use is an active security test, by category. The gate of active tests matches them where a shell looks for a command, never in a text, a file name or an argument of another program. The six categories are the activities of the register test-authorisations. They follow the way Kali Linux groups its packages (source below); which program stands where is our own choice, and no package list was copied. General programs that also test (curl, ssh, nc, openssl) are not here: that is a limit of the gate. For each program, `reads` says where its targets stand: words = every word that is not an option, first = the first such word, option = only the options in `to`, none = it works on files and touches no system, never = its targets cannot be read from the command, so the gate always refuses it. `takes` lists options followed by a value that is no target, `alone` options with no value, `to` options followed by a target, `from` options that take targets from a file or at random, which cannot be read here, `glued` options whose value may stand in the same word (-p22). An option in no list is refused, because it may name another system: add it here only after reading in the documentation of the program that it names none. `dashes: either` is for programs that read one and two dashes alike. `scripts` names the option that loads scripts and the only ones let through. The options were read on the same day in the published manual, help text or source of each program. `ordinary` lists the names that are also ordinary words: as ./name, as a package of npx or as a service of compose they are read as a program of the project itself. `secret` lists the options of `takes` whose value may be a password, a cookie or a key: the record of a run shows *** in its place. `heavier` names the options that load templates by hand and the tags let through as a look: anything else asks for a permission of the kind in `as`. `another` is for a second program with the same name (Ory Hydra, a login server): when the first word is one of its own commands and no option of `unless` is there, it is not the listed one.",
   "source": {
     "title": "Kali Linux, metapackages",
     "url": "https://www.kali.org/docs/general-use/metapackages/",
@@ -800,7 +800,32 @@
             "-header",
             "-V",
             "-var"
-          ]
+          ],
+          "heavier": {
+            "as": "exploitation",
+            "always": [
+              "-t",
+              "-templates",
+              "-id",
+              "-template-id",
+              "-it",
+              "-include-templates"
+            ],
+            "tags": [
+              "-tags",
+              "-itags",
+              "-include-tags"
+            ],
+            "harmless": [
+              "tech",
+              "ssl",
+              "panel",
+              "exposure",
+              "misconfig",
+              "detect",
+              "discovery"
+            ]
+          }
         },
         {
           "names": [
@@ -978,7 +1003,37 @@
           ],
           "secret": [
             "-p"
-          ]
+          ],
+          "another": {
+            "first": [
+              "serve",
+              "create",
+              "get",
+              "list",
+              "update",
+              "delete",
+              "clients",
+              "keys",
+              "token",
+              "migrate",
+              "perform",
+              "introspect",
+              "revoke",
+              "janitor",
+              "import",
+              "version",
+              "help",
+              "completion"
+            ],
+            "unless": [
+              "-l",
+              "-L",
+              "-p",
+              "-P",
+              "-C",
+              "-x"
+            ]
+          }
         },
         {
           "names": [

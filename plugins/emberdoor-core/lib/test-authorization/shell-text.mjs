@@ -1,0 +1,157 @@
+/**
+ * A command of a POSIX shell made ready for command-runs.mjs: what is a text for a program is set apart from what is a command.
+ *
+ *   prepare(command, isListed)     { text, texts }: comments are gone; a heredoc is a here-string `<<< \ue200N` whose text is texts[N] =
+ *                                { body, quoted }; `( … )` is `{ …; }`; the values of an array, and arithmetic, are left out
+ *   literals(command)              Map: each variable that the command gives a value once, in full, and changes nowhere else
+ *   writtenFiles(command)          the names of the files the command writes with a redirection or with tee
+ *   substitutions(body)            the commands in `$( … )` and backticks of a heredoc the shell expands
+ *
+ * When this reader loses its way (a quote never closed), it gives the text back as it was: then a heredoc is judged line by line
+ * as commands, which refuses too much and never too little. Reads nothing from disk. Node standard library only.
+ */
+export const TEXT_AT = 0xe200;
+const BLANK = /[ \t]/;
+
+/** The delimiter after `<<`: { word, quoted, end }, its quotes removed. */
+function delimiter(text, at) {
+  let i = at;
+  while (BLANK.test(text[i] ?? '')) i += 1;
+  let word = '';
+  let quoted = false;
+  for (; i < text.length && !/[\s;|&<>()]/.test(text[i]); i += 1) {
+    const ch = text[i];
+    if (ch === "'" || ch === '"') {
+      const close = text.indexOf(ch, i + 1);
+      if (close < 0) return null;
+      word += text.slice(i + 1, close);
+      [quoted, i] = [true, close];
+    } else if (ch === '\\') { quoted = true; i += 1; word += text[i] ?? ''; } else word += ch;
+  }
+  return word ? { word, quoted, end: i } : null;
+}
+
+/** `((1 << 2))` holds no heredoc and no command. With a listed name or another sign in it, it is not taken for arithmetic. */
+function arithmetic(text, at, isListed) {
+  const close = text.indexOf('))', at + 2);
+  if (close < 0) return -1;
+  const inside = text.slice(at + 2, close);
+  return /^[\w\s+\-*/%<>=!&|?:,()$~^]*$/.test(inside) && !isListed(inside) ? close + 2 : -1;
+}
+
+/** What is left out of a text still runs the commands in its `$( … )`. */
+const kept = (text) => substitutions(text).map((s) => `$(${s})\n`).join('');
+
+export function prepare(command, isListed) {
+  const texts = [];
+  const out = [];
+  const push = (s) => { out.push(s); };
+  const stack = [{ quote: '', kind: '' }];
+  let waiting = [];
+  for (let i = 0; i < command.length; i += 1) {
+    const ch = command[i];
+    const top = stack.at(-1);
+    if (top.quote === "'") { if (ch === "'") top.quote = ''; push(ch); continue; }
+    if (ch === '\\') { if (command[i + 1] !== '\n') push(command.slice(i, i + 2)); i += 1; continue; }
+    if (ch === '$' && command[i + 1] === '(') {
+      const end = command[i + 2] === '(' ? arithmetic(command, i + 1, isListed) : -1;
+      if (end > 0) { push('0'); i = end - 1; } else { stack.push({ quote: '', kind: '$(' }); push('$('); i += 1; }
+      continue;
+    }
+    if (top.quote === '"') { if (ch === '"') top.quote = ''; push(ch); continue; }
+    if (ch === '$' && command[i + 1] === "'") {
+      let end = i + 2;
+      while (end < command.length && command[end] !== "'") end += command[end] === '\\' ? 2 : 1;
+      push(command.slice(i, end + 1)); i = end;
+      continue;
+    }
+    if (ch === "'" || ch === '"') { top.quote = ch; push(ch); continue; }
+    if (ch === '#' && (i === 0 || /[\s;|&()]/.test(command[i - 1]))) { while (i + 1 < command.length && command[i + 1] !== '\n') i += 1; continue; }
+    if (ch === '<' && command[i + 1] === '<' && command[i + 2] === '<') { push('<<< '); i += 2; continue; }
+    if (ch === '<' && command[i + 1] === '<') {
+      const strip = command[i + 2] === '-';
+      const found = delimiter(command, i + (strip ? 3 : 2));
+      if (!found) { push('<<'); i += 1; continue; }
+      waiting.push({ ...found, strip, at: texts.length });
+      texts.push({ body: '', quoted: found.quoted });
+      push(` <<< ${String.fromCharCode(TEXT_AT + texts.length - 1)} `);
+      i = found.end - 1;
+      continue;
+    }
+    if (ch === '\n' && waiting.length) {
+      let from = i + 1;
+      for (const doc of waiting) {
+        const lines = [];
+        for (;;) {
+          if (from >= command.length) return { text: command, texts: [] };
+          const end = command.indexOf('\n', from);
+          const line = command.slice(from, end < 0 ? command.length : end);
+          from = end < 0 ? command.length : end + 1;
+          const seen = doc.strip ? line.replace(/^\t+/, '') : line;
+          if (seen === doc.word) break;
+          lines.push(seen);
+        }
+        texts[doc.at].body = lines.join('\n');
+      }
+      waiting = [];
+      push('\n');
+      i = from - 1;
+      continue;
+    }
+    if (ch === '(') {
+      const before = out.slice(-80).join('').slice(-80);
+      if (command[i + 1] === '(') { const end = arithmetic(command, i, isListed); if (end > 0) { push('true'); i = end - 1; continue; } }
+      const defines = /(?:^|[\s;&|{}])[\w-]+[ \t]*$/.exec(before);
+      const shut = /^\([ \t]*\)/.exec(command.slice(i, i + 20));
+      if (defines && shut) { out.splice(0, out.length, out.join('').replace(/[\w-]+[ \t]*$/, '')); i += shut[0].length - 1; continue; }
+      if (/[A-Za-z_]\w*\+?=$/.test(before)) { stack.push({ quote: '', kind: 'array', from: out.length }); continue; }
+      if (/[<>=]$/.test(before)) { stack.push({ quote: '', kind: '$(' }); push('('); continue; }
+      stack.push({ quote: '', kind: '(' }); push('{ ');
+      continue;
+    }
+    if (ch === ')') {
+      if (stack.length === 1) { // the end of a pattern of `case`: what stands before it is no command
+        const all = out.join('');
+        const from = /(?:\bin\s|;;&?|;&|\n)(?!.*\bin\s)[^\n;&]*$/.exec(all);
+        out.splice(0, out.length, from ? `${all.slice(0, from.index)}\n${kept(all.slice(from.index))}` : `${all}\n`);
+        continue;
+      }
+      stack.pop();
+      if (top.kind === 'array') out.push(kept(out.splice(top.from).join(''))); else push(top.kind === '(' ? '; }' : ')');
+      continue;
+    }
+    push(ch);
+  }
+  if (waiting.length || stack.length > 1 || stack[0].quote) return { text: command, texts: [] };
+  return { text: out.join(''), texts };
+}
+
+const VALUE = `(?:'([^']*)'|"((?:[^"\\\\$\`]|\\\\[^$\`])*)"|([^\\s;&|()<>$\`'"\\\\*?[{~]+))`;
+const GIVEN = new RegExp(`(?:^|[\\s;&|({])([A-Za-z_]\\w*)=${VALUE}(?=[\\s;&|)}]|$)`, 'g');
+export function literals(command) {
+  const out = new Map();
+  if (/\bIFS=/.test(command)) return out; // the words of a value are then parted by another sign
+  for (const [, name, single, double, plain] of command.matchAll(GIVEN)) {
+    // Its name without a "$" stands there once: in the assignment. `read X`, `for X in`, a second value or `${X:=…}` make it unknown.
+    const bare = command.match(new RegExp(`(?<![\\w$]|\\$\\{)${name}(?!\\w)`, 'g')) ?? [];
+    if (bare.length === 1) out.set(name, single ?? double ?? plain ?? '');
+  }
+  return out;
+}
+
+const base = (word) => word.replace(/^["']|["']$/g, '').split('/').at(-1);
+export const writtenFiles = (command) => new Set([
+  ...[...command.matchAll(/>{1,2}\|?\s*("[^"]+"|'[^']+'|[^\s;&|<>()]+)/g)].map((m) => base(m[1])),
+  ...[...command.matchAll(/\btee\b([^;&|\n<>]*)/g)].flatMap((m) => m[1].split(/\s+/).filter((w) => w && !w.startsWith('-')).map(base)),
+].filter((f) => f && f !== 'null'));
+
+export function substitutions(body) {
+  const out = [...body.matchAll(/`([^`]*)`/g)].map((m) => m[1]);
+  for (let at = body.indexOf('$('); at >= 0; at = body.indexOf('$(', at + 2)) {
+    let depth = 1;
+    let end = at + 2;
+    while (end < body.length && depth > 0) { depth += body[end] === '(' ? 1 : body[end] === ')' ? -1 : 0; end += 1; }
+    out.push(body.slice(at + 2, depth === 0 ? end - 1 : end));
+  }
+  return out;
+}

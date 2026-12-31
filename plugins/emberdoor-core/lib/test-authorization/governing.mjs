@@ -14,7 +14,8 @@ import path from 'node:path';
 
 const REGISTERS = /^(test-authorisations|security-tests)\./;
 const above = (dir) => { const up = path.dirname(dir); return up === dir ? [dir] : [dir, ...above(up)]; };
-const holds = (base) => { try { return fs.readdirSync(path.join(base, 'registers')).some((f) => REGISTERS.test(f)); } catch { return false; } };
+/** A folder that cannot be opened may hold them: only one that is not there holds none. */
+const holds = (base) => { try { return fs.readdirSync(path.join(base, 'registers')).some((f) => REGISTERS.test(f)); } catch (e) { return e.code !== 'ENOENT'; } };
 
 export function governing(cwd, kernel, home = os.homedir()) {
   const all = above(path.resolve(cwd || process.env.CLAUDE_PROJECT_DIR || process.cwd())).filter((dir) => kernel.stateBases(dir).length);
@@ -23,7 +24,7 @@ export function governing(cwd, kernel, home = os.homedir()) {
   const chain = near.length ? near : all;
   const root = chain.at(-1);
   const twice = root !== undefined && kernel.stateBases(root).filter(holds).length > 1;
-  return { chain, root, folders: chain.flatMap((dir) => kernel.stateBases(dir)), problem: twice ? 'more than one folder of this project holds the registers of permissions, and they may not say the same: keep one' : null };
+  return { chain, root, folders: chain.flatMap((dir) => kernel.stateBases(dir)), problem: twice ? 'more than one folder of this project holds the registers of permissions, and they may not say the same (one that cannot be opened counts): keep one' : null };
 }
 
 export function outsideLink(file, root) {

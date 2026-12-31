@@ -4,6 +4,7 @@
  * text, and put back after it: what is still a sign in a word is one the shell acts on.
  *
  *   markQuoted(text, { dqEscapes })   the same text, with the quoted signs swapped
+ *   markAll(text)                     the same for a text that is quoted as a whole
  *   unmark(word)                      the word as it was written
  *   expands(word, pwsh)               true when the shell may put something else, or several words, in its place
  *
@@ -43,6 +44,9 @@ export function markQuoted(text, { dqEscapes = false } = {}) {
   }
   return out;
 }
+
+/** Every sign of a text swapped: a heredoc with a quoted end is handed over as it stands. */
+export const markAll = (text) => [...text].map(swap).join('');
 
 export const unmark = (word) => String(word).replace(MARKED, (ch) => (ch === QUOTED_GT ? '>' : SIGNS[ch.charCodeAt(0) - FIRST]));
 
