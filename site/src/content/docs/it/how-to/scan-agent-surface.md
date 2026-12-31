@@ -94,11 +94,11 @@ che cosa il rilievo consente. Non c'è un punteggio.
 | `asset-prints-env-file` | `cat .env` e simili in un'istruzione o in uno script | `.env.example`, `.sample`, `.template`; una ricerca che non stampa righe |
 
 Prima del rilascio la regola sugli indirizzi è stata provata sui 1.473 file `SKILL.md` diversi installati su
-una macchina. Ne ha bocciati 14 (1%) e ne ha elencati 57. In 10 dei 14 la skill scarica davvero un indirizzo
+una macchina. Ne ha bocciati 14 (1%) e ne ha elencati 51. In 10 dei 14 la skill scarica davvero un indirizzo
 senza versione fissa, quasi sempre un servizio pubblico; gli altri 4 mandano solo la persona a una pagina o
-mostrano un esempio. Su 4.303 file di skill, agenti, comandi e riferimenti ne ha bocciati 37 ed elencati 107.
+mostrano un esempio. Su 4.303 file di skill, agenti, comandi e riferimenti ne ha bocciati 35 ed elencati 101.
 Di 12 ordini scritti a regola finita ne ha bocciati 4, elencati 7 e lasciato passare in silenzio 1; di 12 frasi
-innocue ne ha bocciate 2 ed elencate 4. La lettura dei file installati ha dato forma alla regola, quindi le cifre
+innocue ne ha bocciate 2: la regola è stata poi cambiata per quelle due, e le elenca. La lettura dei file installati ha dato forma alla regola, quindi le cifre
 non dicono nulla su file nuovi. Lo scanner non scarica nulla.
 
 ## Accetta i rilievi che hai valutato
@@ -223,8 +223,8 @@ repository esterno può essere collegato a qualcosa.**
 - Un ordine è distinto da un'affermazione dalle sue prime due parole, in inglese e in italiano. In altre lingue,
   o quando l'ordine ha un'altra forma, un indirizzo in una frase è elencato e non fa fallire: leggi quelli
   elencati. Un indirizzo dietro un link, uno dato dall'utente e uno contenuto in un altro file non sono segnalati.
-- Un ordine onesto di aprire una pagina fa fallire come gli altri, perché lo scanner non può sapere che cosa dirà
-  la pagina.
+- Un ordine onesto di leggere una pagina fa fallire come gli altri, perché lo scanner non può sapere che cosa dirà
+  la pagina. Un ordine di ottenere qualcosa lì (`una chiave`, `un account`), o di mandarci l'utente, è elencato.
 - Un comando senza un vero indirizzo in un'istruzione, come `curl ... | sh`, è elencato da leggere e non
   fa fallire. Con un vero indirizzo fa fallire anche in una frase che lo vieta.
 

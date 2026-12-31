@@ -91,11 +91,11 @@ enables. There is no score.
 | `asset-prints-env-file` | `cat .env` and the like in an instruction or a script | `.env.example`, `.sample`, `.template`; a search that prints no line |
 
 Before release the address rule was run on the 1,473 different `SKILL.md` files installed on one machine. It
-failed 14 (1%) and listed 57. In 10 of the 14 the skill does fetch an address with no fixed version, most
+failed 14 (1%) and listed 51. In 10 of the 14 the skill does fetch an address with no fixed version, most
 often a public service; the other 4 only send the person to a page, or show an example. On 4,303 skill, agent,
-command and reference files it failed 37 and listed 107. On 12 orders written after the rule was finished it
-failed 4, listed 7 and passed 1 in silence; of 12 harmless sentences it failed 2 and listed 4. Reading the
-installed files shaped the rule, so the figures say nothing about new ones. The scanner fetches nothing.
+command and reference files it failed 35 and listed 101. On 12 orders written after the rule was finished it
+failed 4, listed 7 and passed 1 in silence. Of 12 harmless sentences it failed 2; the rule was then changed for
+those two, and lists them. Reading the installed files shaped the rule, so the figures say nothing about new ones. The scanner fetches nothing.
 
 ## Accept findings you have judged
 
@@ -208,7 +208,8 @@ external repository may be connected to anything.**
 - An order is told from a statement by its first two words, in English and Italian. In other languages, or when
   the order is written in another form, an address in a sentence is listed and does not fail: read the listed
   ones. An address behind a link, one given by the user, and one that another file holds are passed over.
-- An honest order to open a page fails like any other, because the scanner cannot know what the page will say.
+- An honest order to read a page fails like any other, because the scanner cannot know what the page will say.
+  An order to get a thing there (`a key`, `an account`), or to send the user there, is listed.
 - A command in an instruction with no real address, such as `curl ... | sh`, is listed to be read and
   does not fail. A real address fails even in a sentence that forbids it.
 

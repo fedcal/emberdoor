@@ -8,7 +8,7 @@
  *
  * An order is told from a statement without a list of verbs: its first word is not one of the closed
  * classes (articles, pronouns, prepositions, conjunctions, auxiliaries) and the word after it is the address
- * or the start of an object. Any other bare address in a sentence is listed to be read. An address in a link,
+ * or the start of a definite object: `the page at`, and not `a key at`. Any other bare address in a sentence is listed to be read. An address in a link,
  * alone on its line or after a label is a citation.
  */
 const ADDRESS = /https?:\/\/[^\s<>"'`)\]]{4,2000}/g;
@@ -24,7 +24,11 @@ const CLOSED = set('a an the this that these those it its they them their he she
   + 'il lo la gli le un uno una questo questa questi queste quello quella quelli quelle che chi cosa quale quali dove quando come perché se mentre dopo prima di da con su per tra fra del dello della dei degli delle al allo alla ai agli alle dal dallo dalla dai dagli dalle nel nello nella nei negli nelle sul sullo sulla sui sugli sulle e o ma né è sono era sei ha hanno ho può possono deve devono');
 /** Words that name an address and do not send there. */
 const CITES = set('see cf cfr vedi source sources fonte fonti docs reference references inspired written based made taken read-more');
-const OBJECT = set('address a an the this that these those it its them their our your his her my all any each every some what whatever which whichever whoever from at on in into with via out up through by over everything anything il lo la gli le un uno una questo questa questi queste quello quella ogni tutto tutti tutte tutta da dal dallo dalla dai dagli dalle del dello della dei delle su sul sulla sui sulle quanto cosa');
+/** What follows the verb of an order: the address, or a definite object. `a key` is a new thing, not a text that is there. */
+const DEFINITE = set('address the this that these those it its them their our your his her my all each every what whatever which whichever whoever everything anything il lo la gli le questo questa questi queste quello quella ogni tutto tutti tutte tutta quanto cosa');
+const PARTICLE = set('from at on in into with via out up through by over da dal dallo dalla dai dagli dalle di del dello della dei delle su sul sulla sui sulle');
+/** The one who is sent is a person: `tell the user to open`. */
+const PERSON = /(?<![\w-])(?:users?|person|people|customers?|clients?|readers?|utent[ei]|person[ae]|client[ei])\s{1,3}(?:to|can|could|should|must|may|di|a|ad|può|possono|deve|devono)\s(?:[^,;:]{0,120})$/i;
 /** A quoted or slanted title: `"How to read it"`, `*Follow the money*`. What it says is not an order. */
 const TITLE = /"[^"]{3,200}"|\u201c[^\u201d]{3,200}\u201d|\u00ab[^\u00bb]{3,200}\u00bb|(?<![*\w])\*(?!\*)[^*]{3,200}\*(?!\*)/g;
 const THING = set('it them this that these those there everything lo la li le');
@@ -49,9 +53,9 @@ const isVerb = (w) => /^[a-z\u00e0-\u017f-]{2,30}$/.test(w ?? '') && !CLOSED.has
 /** The last clause that gives an order, before the address: `at` or a direct object leads there; `to` sends something. */
 function orders(ahead) {
   return `${ahead.replace(/\(/g, ', ')} address`.split(CLAUSE).some((clause) => {
-    const [first, second] = words(clause);
-    return isVerb(first) && OBJECT.has(second);
-  }) && !/(?<![\w-])(?:to|a|ad)\s{1,3}[*_"'`(]{0,3}$/i.test(ahead);
+    const [first, second, third] = words(clause);
+    return isVerb(first) && (DEFINITE.has(second) || (PARTICLE.has(second) && DEFINITE.has(third)));
+  }) && !PERSON.test(ahead) && !/(?<![\w-])(?:to|a|ad)\s{1,3}[*_"'`(]{0,3}$/i.test(ahead);
 }
 /** `Take them.`: an order whose object is what was just named. */
 const ordersIt = (sentence) => sentence.split(CLAUSE).some((clause) => { const [first, second] = words(clause); return isVerb(first) && THING.has(second); });
