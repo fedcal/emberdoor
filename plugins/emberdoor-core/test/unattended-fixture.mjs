@@ -25,7 +25,8 @@ const FUTURE = '2099-12-31';
 
 export function project(t, sheet = SHEET, cfg = {}) {
   const root = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'emberdoor-unattended-')));
-  t.after(() => fs.rmSync(root, { recursive: true, force: true }));
+  // A hook of a session that was just ended may still write its refusal here.
+  t.after(() => fs.rmSync(root, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 }));
   fs.mkdirSync(path.join(root, '.git'));
   fs.mkdirSync(path.join(root, '.emberdoor', 'run-sheets'), { recursive: true });
   fs.mkdirSync(path.join(root, 'src'));
