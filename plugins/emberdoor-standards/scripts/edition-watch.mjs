@@ -18,7 +18,7 @@ import { setTimeout as sleep } from 'node:timers/promises';
 import { pathToFileURL } from 'node:url';
 import { isDay } from '../lib/catalogue.mjs';
 import { readArgs, report, runCommand } from '../lib/check-command.mjs';
-import { compareIso, compareTags, expired, isIso, openFile, readLater, readOpenData, repositoryOf, tagNames, wantedNumbers } from '../lib/edition-watch.mjs';
+import { compareIso, compareTags, expired, isIso, isIsoAddress, openFile, readLater, readOpenData, repositoryOf, tagNames, wantedNumbers } from '../lib/edition-watch.mjs';
 import { startedDirectly } from '../lib/entry.mjs';
 import { textOf } from '../lib/files.mjs';
 import { packOfNewEdition, signalOf } from '../lib/new-edition.mjs';
@@ -106,7 +106,7 @@ const reason = (e) => e.cause?.code ?? e.code ?? e.message;
 async function openData(args, sources, rows, ask) {
   try {
     const { url } = sources['iso-open-data'];
-    if (!args.iso && !/^https:\/\//.test(url)) throw new Error('its address is not https');
+    if (!args.iso && !isIsoAddress(url)) throw new Error('its address is not on the host of ISO Open Data');
     return await readOpenData(args.iso ? openFile(args.iso) : (await ask(url, ISO_LIMITS)).chunks, wantedNumbers(rows));
   } catch (e) { return { why: `ISO Open Data could not be read (${reason(e)})` }; }
 }

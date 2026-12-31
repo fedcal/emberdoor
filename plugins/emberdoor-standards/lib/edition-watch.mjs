@@ -77,6 +77,9 @@ const VERSION = /^v?(\d{1,6}(?:\.\d{1,6}){1,3})(?:_release)?$/;
 const TAGS_AT = /^https:\/\/api\.github\.com\/repos\/([\w-]+\/[\w-]+)\/git\/matching-refs\/tags\/$/;
 const compare = (a, b) => a.localeCompare(b, 'en', { numeric: true });
 
+/** Is this an address on the host of ISO Open Data? The licence that lets a program ask is about that file. */
+export const isIsoAddress = (url) => URL.canParse(url) && new URL(url).origin === 'https://isopublicstorageprod.blob.core.windows.net' && !new URL(url).username;
+
 /** The repository whose tags a row names, or undefined when its address is not one that this plugin asks. */
 export const repositoryOf = (row) => TAGS_AT.exec(row.edition.tags)?.[1];
 

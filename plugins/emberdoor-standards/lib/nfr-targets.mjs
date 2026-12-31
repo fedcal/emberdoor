@@ -13,7 +13,14 @@ const TARGETS = [
   /(?<!\w)level\s+(?:a{1,3}|\d)(?!\w)/i,
 ];
 
-export const hasTarget = (text) => TARGETS.some((t) => t.test(String(text ?? '')));
+/** "About 300 ms" and "2 steps or so" draw no line that a result could cross, so such a number is left out. */
+const HEDGED = [
+  new RegExp(String.raw`(?:(?<!\w)(?:about|around|roughly|approximately|approx\.?|circa|more or less)\s+|~\s*)${NUMBER}`, 'gi'),
+  new RegExp(String.raw`(?<![\w.])${NUMBER}\s*(?:${UNIT}\s+)?or\s+(?:so|thereabouts)(?!\w)`, 'gi'),
+];
+const firm = (text) => HEDGED.reduce((t, h) => t.replace(h, ' … '), String(text ?? ''));
+
+export const hasTarget = (text) => { const t = firm(text); return TARGETS.some((x) => x.test(t)); };
 
 /** The title and what must follow. The condition does not count: a load is not a result. */
 const promised = (r) => [r.title, ...(Array.isArray(r.acceptanceCriteria) ? r.acceptanceCriteria : []).map((c) => c?.then)];

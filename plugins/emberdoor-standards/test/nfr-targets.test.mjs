@@ -62,5 +62,7 @@ test('nothing to judge, a broken file or a wrong argument -> 2', () => {
 
 test('what counts as a target', () => {
   for (const s of ['at most 300 ms', 'p95 ≤ 300 ms', '99.9% monthly', 'within 30 days', 'RPO <= 15 min', 'zero critical violations', 'no more than two retries', 'WCAG 2.2 Level AA', 'at least 5 000 sessions', 'fewer than 1 in 1000 requests fails', 'the image is below 200 MB']) assert.ok(hasTarget(s), s);
+  for (const s of ['done in 2 steps or so', 'about 300 ms', 'within roughly 2 seconds', 'around 5 clicks', '~99% monthly', 'circa 10 minutes', 'within 300 ms or thereabouts', '3 or so retries', 'more or less 20 errors']) assert.ok(!hasTarget(s), `a hedge is no target: ${s}`);
+  for (const s of ['about the order: at most 2 clicks', 'about 200 ms, and never more than 300 ms', 'within 2 minutes or the call fails', 'in 2 steps']) assert.ok(hasTarget(s), s);
   for (const s of ['fast', 'HTTP 200 is returned', 'secure and robust', 'as in version 2', 'see section 4', 'scalable to many users', 'no user is lost']) assert.ok(!hasTarget(s), s);
 });

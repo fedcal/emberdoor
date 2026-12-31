@@ -7,7 +7,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { isDay } from './catalogue.mjs';
 import { textOf } from './files.mjs';
-import { repositoryOf } from './edition-watch.mjs';
+import { isIsoAddress, repositoryOf } from './edition-watch.mjs';
 
 export const PLUGIN_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 export const CATALOGUE = path.join(PLUGIN_ROOT, 'data', 'standards-catalogue.json');
@@ -98,6 +98,7 @@ export function wrongIn(catalogue, { packs, legal } = {}) {
   const covered = new Set(rows.flatMap((r) => (Array.isArray(r?.domains) ? r.domains : [])));
   return [
     ...Object.entries(sources).filter(([, s]) => !isText(s?.title) || !/^https?:\/\//.test(s?.url ?? '')).map(([k]) => `the source ${k}: needs a title and an address`),
+    ...(sources['iso-open-data'] && !isIsoAddress(sources['iso-open-data'].url) ? ['the source iso-open-data: is not on the host of ISO Open Data'] : []),
     ...rows.flatMap((row, i) => wrongRow(row, context).map((w) => `${isText(row?.id) ? row.id : `row ${i + 1}`}: ${w}`)),
     ...domains.filter((d) => !covered.has(d)).map((d) => `the domain ${d}: no row`),
   ];

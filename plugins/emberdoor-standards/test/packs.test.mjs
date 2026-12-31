@@ -62,13 +62,16 @@ test('std-iso27001 holds clauses 4 to 10 and the five Annex A controls that were
   for (const a of ['8.4', '8.9', '8.13', '8.29', '8.30']) assert.ok(has(new RegExp(`Annex A ${a.replace('.', '\\.')} `)), a);
 });
 
-/** Lines that state how many controls ISO/IEC 27001 or its Annex A has, without the mark. */
+/** Lines that state how many controls ISO/IEC 27001 or its Annex A has, without the mark, in English or Italian. */
 const COUNT = /(?<![\w.:/-])(?:\d{2,3}|ninety-three)\s+(?:(?:annex\s+a|reference|information|security)\s+){0,3}controls\b/i;
-const barelyCounted = (text) => text.split('\n').filter((l) => COUNT.test(l) && /27001|27002|annex a/i.test(l) && !l.includes('[UNVERIFIED]'));
+const COUNT_IT = /(?<![\w.:/-])(?:\d{2,3}|novantatr[eé])\s+(?:controlli|misure)\b/i;
+const barelyCounted = (text) => text.split('\n').filter((l) => (COUNT.test(l) || COUNT_IT.test(l)) && /27001|27002|annex a|allegato a/i.test(l) && !l.includes('[UNVERIFIED]'));
 
 test('no text of the repository states a count of Annex A controls without [UNVERIFIED]', () => {
   assert.equal(barelyCounted('ISO/IEC 27001 has 93 controls in Annex A.').length, 1);
   assert.equal(barelyCounted('The 93 Annex A controls').length, 1);
+  for (const s of ["I 93 controlli dell'Allegato A", 'ISO/IEC 27001 ha 93 controlli di sicurezza', 'La ISO/IEC 27002 elenca novantatré misure.', '27001: 93 controlli\u00a0di riferimento']) assert.equal(barelyCounted(s).length, 1, s);
+  assert.deepEqual(barelyCounted("I 93 controlli dell'Allegato A [UNVERIFIED]\nIl pacchetto ha 40 controlli.\nI controlli della ISO/IEC 27001:2022"), []);
   assert.deepEqual(barelyCounted('ISO/IEC 27001 has 93 controls [UNVERIFIED].\nThe pack has 40 controls.\nISO/IEC 27001:2022 controls'), []);
   const r = spawnSync('git', ['-C', REPO, 'ls-files', '-z', '*.md', '*.mdx', '*.json', '*.mjs', '*.html'], { encoding: 'utf8', maxBuffer: 1 << 28 });
   assert.equal(r.status, 0, r.stderr);

@@ -55,6 +55,26 @@ test('every paragraph of Art. 111 and every point of Art. 113 has its day, and A
   for (const text of [act.find((c) => c.controlId === 'eu-aiact-classification').requirement, ai.changes.find((c) => c.date === '2030-12-31').description]) assert.match(text, /Annex X.*before 2 August 2027/);
 });
 
+/** The days that say which systems a rule is about, read in the same places as the days above. */
+const ABOUT = { 'Art. 111(1)': '2027-08-02', 'Art. 111(3)': '2025-08-02', 'Art. 111(4)': '2026-08-02' };
+const BEFORE = new RegExp(`before (\\d{1,2}) (${MONTHS.join('|')}) (\\d{4})`, 'g');
+const daysBefore = (text) => [...text.matchAll(BEFORE)].map((m) => iso(m[1], m[2], m[3]));
+/** "Art. 111(4) 2026-08-02" for each such day, under the rule that the sentence names first after it, or that opens it. */
+const about = (text) => [...text.matchAll(BEFORE)].map((m) => `${/^Art\. 111\(\d\)/.exec(text)?.[0] ?? /Art\. 111\(\d\)/.exec(text.slice(m.index))?.[0]} ${iso(m[1], m[2], m[3])}`);
+const aboutAll = (controls, changes) => {
+  assert.deepEqual(unique(changes.flatMap((c) => about(c.description))), Object.entries(ABOUT).map((e) => e.join(' ')));
+  for (const a of controls.flatMap((c) => about(c.requirement))) assert.equal(a.slice(12), ABOUT[a.slice(0, 11)], a);
+};
+
+test('a "before <day>" is the one of the Act, for every rule that has one', () => {
+  aboutAll(act, ai.changes);
+  for (const day of Object.values(ABOUT)) {
+    const moved = ai.changes.map((c) => ({ ...c, description: daysBefore(c.description).includes(day) ? c.description.replace(/before (\d+)/, 'before 1$1') : c.description }));
+    assert.throws(() => aboutAll(act, moved), day);
+  }
+  assert.throws(() => aboutAll(act.map((c) => ({ ...c, requirement: c.requirement.replace('before 2 August 2027', 'before 2 August 2028') })), ai.changes));
+});
+
 test('a day that differs in either pack, or that only one of them has, is noticed', () => {
   const moved = act.map((c) => ({ ...c, requirement: c.requirement.replaceAll('2 December 2027', '2 August 2027') }));
   assert.throws(() => agree(moved, ai.changes));

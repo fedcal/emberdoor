@@ -183,6 +183,17 @@ test('the addresses are a fixed list: whole, in the data file, and on no other h
   }
 });
 
+test('the ISO file is asked of the host of ISO Open Data and of no other', async () => {
+  for (const url of ['https://example.invalid/iso.jsonl', 'http://isopublicstorageprod.blob.core.windows.net/x', 'https://isopublicstorageprod.blob.core.windows.net.example.invalid/x', 'https://isopublicstorageprod.blob.core.windows.net@example.invalid/x', 'nowhere', undefined]) {
+    const sources = { ...table.sources, 'iso-open-data': { ...table.sources['iso-open-data'], url } };
+    let asked = 0;
+    const r = await compared({ online: true }, { ...table, sources, rows: [row('iso-9001')] }, () => { asked += 1; });
+    assert.equal(asked, 0, url);
+    assert.match(r.unmeasured.join(), /ISO Open Data could not be read \(its address is not on the host of ISO Open Data\)/);
+    assert.match(wrongIn({ ...table, sources }).join('\n'), /the source iso-open-data: is not on the host of ISO Open Data/);
+  }
+});
+
 test('one place opens connections, and no program is started', () => {
   const source = ['scripts/edition-watch.mjs', 'lib/edition-watch.mjs'].map((f) => fs.readFileSync(path.join(PLUGIN, f), 'utf8')).join('');
   assert.equal(source.match(/\bfetch\(/g).length, 1);
