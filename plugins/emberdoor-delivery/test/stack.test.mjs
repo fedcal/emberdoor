@@ -26,7 +26,8 @@ fs.appendFileSync(path.join(state, 'calls'), JSON.stringify({ args, names: Objec
 const name = args[args.indexOf('--project-name') + 1];
 const running = path.join(state, 'running');
 const images = () => fs.readFileSync(args[args.indexOf('--file') + 1], 'utf8').split('\\n').filter(Boolean).map((l) => l.replace(/\\$\\{(\\w+)\\}/g, (_, v) => process.env[v] ?? ''));
-if (args.includes('config')) { if (mode === 'unreadable') process.exit(15); console.log(images().join('\\n')); }
+if (args[0] === 'context') { if (mode === 'no-context') process.exit(1); console.log(mode === 'elsewhere' ? 'ssh://person@build.example.test' : 'unix:///var/run/docker.sock'); }
+else if (args.includes('config')) { if (mode === 'unreadable') process.exit(15); console.log(images().join('\\n')); }
 else if (args.includes('up')) { fs.mkdirSync(running, { recursive: true }); fs.writeFileSync(path.join(running, name), images().join('\\n')); if (mode === 'no-start') process.exit(1); }
 else if (args.includes('down')) { if (mode === 'stays') process.exit(1); fs.rmSync(path.join(running, name), { force: true }); }
 else if (args.some((a) => a.startsWith('label='))) {
@@ -196,3 +197,42 @@ describe('the generated pipeline', () => {
 });
 
 test('the variable of a component', () => { assert.equal(variableFor('order-api-2'), 'EMBERDOOR_IMAGE_ORDER_API_2'); });
+
+describe('where it starts, and from which shell', { skip }, () => {
+  const refused = (x, exit, why) => {
+    const r = go(x);
+    assert.deepEqual([r.status, started(x)], [exit, 0], r.all);
+    assert.match(r.data.reason, why);
+    assert.ok(!r.all.includes('example.test'), 'the address is not repeated');
+  };
+  test('a shell that holds a credential of an environment is refused, as in `area`, and the container tool is not asked', () => {
+    const x = there({ edit: (t) => { t.environments.find((e) => e.role === 'production').credentials = ['LIVE_TOKEN']; } });
+    x.env.LIVE_TOKEN = 'MARKER-live';
+    refused(x, 1, /LIVE_TOKEN/);
+    assert.equal(x.calls().length, 0);
+  });
+  test('a server of the container tool that is another machine, by the variable or by the context, is refused before the stack file is read', () => {
+    for (const address of ['tcp://build.example.test:2376', 'ssh://person@build.example.test', 'tcp://127.0.0.1:2375']) {
+      const x = there();
+      x.env.DOCKER_HOST = address;
+      refused(x, 1, /another machine, by DOCKER_HOST/);
+      assert.equal(x.calls().length, 0);
+    }
+    const context = there({ mode: 'elsewhere' });
+    refused(context, 1, /another machine, by its context/);
+    assert.ok(!context.calls().some((c) => c.args.includes('config')));
+    refused(there({ mode: 'no-context' }), 2, /where its server is/);
+  });
+  test('a socket of this machine is used', () => {
+    const x = there();
+    x.env.DOCKER_HOST = 'unix:///var/run/docker.sock';
+    assert.equal(go(x).status, 0);
+  });
+  test('before the yes it says that the stack file can mount folders of this computer', async () => {
+    const x = there();
+    const said = [];
+    const person = { interactive: true, ask: async () => { said.push('?'); return 'no'; } };
+    await stack({ root: x.dir, kernel, env: { ...process.env, ...x.env }, person, tell: (s) => said.push(s) }, {});
+    assert.match(said.slice(0, said.indexOf('?')).join('\n'), /can mount folders of this computer/);
+  });
+});

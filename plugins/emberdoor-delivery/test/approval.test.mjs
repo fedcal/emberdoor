@@ -140,6 +140,7 @@ describe('nothing of Emberdoor approves or deploys to production (-042)', () => 
     'production is called development': (t) => { production(t).role = 'development'; },
     'production is called acceptance': (t) => { production(t).role = 'acceptance'; },
     'another id for the same place': (t) => { Object.assign(production(t), { id: 'live', role: 'other' }); },
+    'another id for the same place, written with a capital': (t) => { Object.assign(production(t), { id: 'live', role: 'other', forgeEnvironment: 'Production' }); },
     'without production': (t) => { t.notUsed = [{ role: 'production', reason: 'nobody deploys it here' }]; t.environments = t.environments.filter((e) => e.role !== 'production'); },
     'no acceptance': (t) => { t.notUsed = [{ role: 'acceptance', reason: 'nobody accepts it here' }]; t.environments = t.environments.filter((e) => e.role !== 'acceptance'); },
     'no time and no rehearsal': (t) => { delete production(t).rollback; production(t).observationMinutes = 0; production(t).timeoutMinutes = 1; },
@@ -153,7 +154,7 @@ describe('nothing of Emberdoor approves or deploys to production (-042)', () => 
     await each(Object.keys(FILE), () => ({}), async (name) => {
       c.upTo(125);
       c.p.changeTenant(FILE[name]);
-      const r = await c.promote({ check: name === 'another id for the same place' ? 'live' : 'production' });
+      const r = await c.promote({ check: name.startsWith('another id') ? 'live' : 'production' });
       assert.notEqual(r.exitCode, 0, name);
       if (/is called|another id/.test(name)) assert.match(renderPromote(r), /was production in the delivery file of commit/, name);
       assert.notEqual(r.promotion?.approval?.state, 'approved', name);
@@ -194,10 +195,10 @@ const wrote = (...accounts) => (f) => { f.changes[0].authors = accounts.map((by)
 const OTHER = person('1003');
 /** Who wrote it and who had the task, and whether the approver, github 1002, is then an author. */
 const AUTHORS = [
-  ['wrote a commit', wrote(OTHER, person('1002')), true],
+  ['wrote a commit', (f) => { wrote(OTHER, person('1002'))(f); f.items[1].assignee = OTHER; }, true],
   ['had the task, and somebody else wrote it', (f) => { wrote(OTHER)(f); f.items[1].assignee = person('1002'); }, true],
   ['neither', (f) => { wrote(OTHER)(f); f.items[1].assignee = OTHER; }, false],
-  ['neither, and the task was on another platform', wrote(OTHER), false],
+  ['neither, but the task was held on another platform, which could be the same person', wrote(OTHER), null],
   ['somebody else wrote it, and nobody had the task', (f) => { wrote(OTHER)(f); for (const i of f.items) i.assignee = null; }, null],
   ['the platform finds no account for one commit', wrote(OTHER, null), null],
   ['the platform does not say who wrote it, and the task was somebody else\'s', (f) => { delete f.changes[0].authors; f.items[1].assignee = OTHER; }, null],

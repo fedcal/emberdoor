@@ -101,8 +101,8 @@ export const USAGE = `emberdoor delivery: check and record the way to production
         command, that runs there: two items can run their tests at once
   emberdoor delivery clean <item> [--yes] [--json]
         remove the database, the folder and the worktree of an item. First it names everything that goes, also
-        the files that git ignores, such as a local .env, and asks. Work that is not committed stays, and is
-        named; the branch stays always
+        the files that git ignores, such as a local .env, and asks: for those --yes is not enough. Work that is
+        not committed stays, and so does a worktree in which area never ran; the branch stays always
   emberdoor delivery start <item> [--model <id>] [--json]
         start Claude Code on one item without a person, on your account. First it prints what that will
         use, then waits for a yes. With nobody there it starts only when the delivery file sets a limit

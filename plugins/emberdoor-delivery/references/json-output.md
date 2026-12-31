@@ -270,7 +270,7 @@ With `--read-only` nothing is written, neither the record nor a check: for the j
 platform confirms it: show that sentence. `promotion.provenance` is `verified` only when the attestation of every component names this source tree. `unavailable` means that the platform offers none here:
 say it, and never "verified". `not-checked` means that nobody could look, or that one of them did not pass. The checks `registry:<component>` and
 `provenance:<component>` say which. The registry is asked every time, and the record never answers for it.
-The check `once-production` is there only when an environment that was production in an earlier delivery file has another role now. It refuses the promotion.
+The check `once-production` is there only when an environment that was production in an earlier delivery file has another role now. It refuses the promotion. The name on the code platform is compared without case where that platform does so (GitHub), and as it is written elsewhere.
 `promotion.approval.byAuthor` is true when the person who approved wrote a commit of the release, or had one of its tasks last: say "approved by the author", and
 never "independent approval". It is null when somebody approved and who wrote every change, or who had every task, is not known: say that. It is false while nobody approved.
 
@@ -287,7 +287,7 @@ never "independent approval". It is null when somebody approved and who wrote ev
 | `tests` | `{ exit }` or null | how the project's command ended. `exit` is null when it was stopped or could not be run. Null: it was never started |
 | `gone` | boolean or null | whether nothing of the stack is left. Null when nobody knows, or nothing was started |
 | `left[]` | string | what is still there: remove it by hand |
-| `verdict` | `passed`, `failed`, `refused`, `could-not-measure` | the exit code is 0, 1, 1 and 2. `refused`: an image of this project is not the one that was built, and nothing was started |
+| `verdict` | `passed`, `failed`, `refused`, `could-not-measure` | the exit code is 0, 1, 1 and 2. `refused`, and nothing was started: an image of this project is not the one that was built, the shell holds a credential of an environment, or the container tool works on another machine |
 
 `passed` is said only when the stack is gone too. Whether each test passed is for `results end-to-end`, which reads the result files.
 
@@ -313,7 +313,7 @@ never "independent approval". It is null when somebody approved and who wrote ev
 | `item` | string or null | the key of the item |
 | `database` | object or null | `area`: `{ name, status, variable }`; `clean`: `{ name, status, reason }`. Null when the delivery file marks none. The address is never in it |
 | `files` | object, list or null | `area`: `{ path, status }`; `clean`: a list of `{ path, status, reason }`, one for each worktree that had the folder |
-| `worktrees[]` | `{ path, status, ignored, reason }` | only `clean`. `status` is `removed` or `kept`. `ignored` are the files and folders that git ignores there: they go with the worktree, and they are in no commit |
+| `worktrees[]` | `{ path, status, ignored, unpushed, reason }` | only `clean`. `status` is `removed` or `kept`. `ignored` are the files and folders that git ignores there: they go with the worktree, and they are in no commit. `unpushed` is how many commits of its branch are on no remote |
 | `exit` | number or null | only `area` with a command: how that command ended |
 | `verdict` | string | `area`: `ready`, `passed`, `failed`, `refused`, `could-not-measure`. `clean`: `cleaned`, `kept`, `refused` (also without a yes), `could-not-measure` |
 

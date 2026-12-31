@@ -3,6 +3,7 @@
  *
  *   containerStack({ root, env, file, name, limits }) ->
  *     fullName(image)               the same image with its registry written out: one image has several short names
+ *     server()  { status: 'ok' } | { status: 'refused' | 'could-not-measure', reason }       whether the server of the tool is this machine
  *     images()  { status: 'ok', images: [text] } | { status: 'could-not-measure', reason }   what the file would start
  *     start()   { ok, reason }      never builds: an image that is built here is not the one that was tested
  *     remove()  { ok, reason }      containers, networks and the named volumes of this stack
@@ -15,8 +16,10 @@ import { spawnSync } from 'node:child_process';
 
 const PROGRAM = 'docker';
 const LABEL = 'label=com.docker.compose.project=';
-/** Where the tool finds its server and the sign-in of the registry. */
-export const TOOL_VARIABLES = Object.freeze(['DOCKER_HOST', 'DOCKER_CONTEXT', 'DOCKER_CONFIG', 'DOCKER_CERT_PATH', 'DOCKER_TLS_VERIFY', 'XDG_RUNTIME_DIR']);
+/** Where the tool finds its server and the sign-in of the registry. `server` asks where that is before anything else is done. */
+export const TOOL_VARIABLES = Object.freeze(['DOCKER_HOST', 'DOCKER_CONTEXT', 'DOCKER_CONFIG', 'XDG_RUNTIME_DIR']);
+/** A socket or a pipe of this machine. An address with a port can lead anywhere, also through a tunnel. */
+const isHere = (address) => /^(?:unix|npipe):\/\//.test(address);
 const ASK_MS = 60_000;
 const KINDS = [['container', ['ps', '--all', '--quiet']], ['volume', ['volume', 'ls', '--quiet']], ['network', ['network', 'ls', '--quiet']]];
 
@@ -36,6 +39,12 @@ export function containerStack({ root, env, file, name, startMs }) {
   const answer = (r, what) => (isGood(r) ? { ok: true, reason: null } : { ok: false, reason: why(r, what) });
   return {
     fullName,
+    server() {
+      const r = env.DOCKER_HOST ? null : run(['context', 'inspect', '--format', '{{.Endpoints.docker.Host}}'], ASK_MS);
+      if (r && !isGood(r)) return { status: 'could-not-measure', reason: why(r, 'asking the container tool where its server is') };
+      // The address is not repeated: it can hold the name of a server and of a person.
+      return isHere(r ? linesOf(r)[0] ?? '' : env.DOCKER_HOST) ? { status: 'ok' } : { status: 'refused', reason: `the container tool of this shell works on another machine, by ${env.DOCKER_HOST ? 'DOCKER_HOST' : 'its context'}: a throwaway stack is started on this one only` };
+    },
     images() {
       const r = run(compose('config', '--images'), ASK_MS);
       return isGood(r) ? { status: 'ok', images: [...new Set(linesOf(r))].sort() } : { status: 'could-not-measure', reason: why(r, 'reading the stack file') };
