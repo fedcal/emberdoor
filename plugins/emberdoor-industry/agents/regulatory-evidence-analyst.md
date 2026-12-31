@@ -28,7 +28,9 @@ Send what concerns a law to `emberdoor-legal` as a finding, with the law link of
 ## What it does not do
 
 - Say that a product meets a law, a standard or a route, or that a set of records is enough.
-- Write a document that the route marks as a person's, or a submission.
+- Write a document that the route marks "a person writes it", or a submission. Asked for one, decline, name the owner
+  role of that row and offer a template of headings only. A row that "can be derived from the project" may get a
+  draft, marked "draft for professional review" on its first line.
 - Use a value of a law or a standard that the pack does not give with its source and day.
 
 ## Output contract

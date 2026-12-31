@@ -43,7 +43,7 @@ function recordRow(project, kernel, pack, record, book, options) {
     if (a && !a.problem) return { ...base, state: 'attested', attestedBy: a.attestedBy, attestedOn: a.attestedOn, path: a.where };
     // A check that looks at the project itself can say that something is missing although there is no record file.
     const seen = record.check && ['fixtures', 'code-systems', 'security'].includes(record.check) ? runCheck(project, kernel, pack, record, [], options) : null;
-    const note = [a?.problem && `an attestation was not counted: ${a.problem}`, files.length && `${files[0]} is empty`, open, record.producer && `${record.producer} can prepare it`].filter(Boolean).join('; ');
+    const note = [a?.problem && `an attestation was not counted: ${a.problem}`, files.length && `${files[0]} is empty`, record.check === 'management-system' && 'management-system core not installed: this project has no management-system folder', open, record.producer && `${record.producer} can prepare it`].filter(Boolean).join('; ');
     if (seen && !seen.unmeasured.length && !seen.findings.length && record.check !== 'security') return { ...base, state: 'not-applicable', note: `${seen.notes[0]}: nothing to record yet` };
     if (seen?.unmeasured.length) return { ...base, state: 'could-not-measure', note: seen.unmeasured[0] };
     if (record.locate.ask || open) return { ...base, state: 'undetermined', ask: record.locate.ask ?? `Does this exist: ${record.title.toLowerCase()}?`, note, findings: seen?.findings ?? [] };
@@ -51,7 +51,7 @@ function recordRow(project, kernel, pack, record, book, options) {
   }
   const check = record.check ? runCheck(project, kernel, pack, record, full, options) : { findings: [], notes: [], unmeasured: [] };
   const fresh = freshness(project, record, full, options.range);
-  const row = { ...base, state: fresh.stale ? 'stale' : 'present', path: full[0], files: full.length, findings: check.findings, note: [open, fresh.note, ...check.notes].filter(Boolean).join('; ') };
+  const row = { ...base, state: fresh.stale || check.stale ? 'stale' : 'present', path: full[0], files: full.length, findings: check.findings, note: [open, fresh.note, check.stale, ...check.notes].filter(Boolean).join('; ') };
   return check.unmeasured.length ? { ...row, state: 'could-not-measure', note: check.unmeasured.join('; ') } : row;
 }
 

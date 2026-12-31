@@ -167,6 +167,12 @@ function buildCases(root) {
       },
     },
     {
+      file: 'guard-read.mjs',
+      label: 'denies a read of a file declared as real personal data',
+      eventName: 'PreToolUse',
+      input: { tool_name: 'Read', tool_input: { file_path: 'data/patients/list.csv' } },
+    },
+    {
       file: 'connector-gate.mjs',
       label: 'asks before an outward connector call',
       eventName: 'PreToolUse',
@@ -231,6 +237,16 @@ describe('protocol conformance for every decision-emitting hook', () => {
   test('guard-write.mjs — escalates a protected-path edit (PreToolUse/ask)', () => {
     const c = cases().find((x) => x.label === 'escalates a protected-path edit');
     assertProtocolConformance(c.eventName, runHook(c.file, c.input, root));
+  });
+
+  test('guard-read.mjs — denies a read of declared personal data (PreToolUse/deny, opted in)', () => {
+    const own = initRoot();
+    fs.writeFileSync(path.join(own, '.emberdoor', 'config.json'), JSON.stringify({ industry: { protectedDataPaths: ['data/patients'] } }));
+    fs.mkdirSync(path.join(own, 'data', 'patients'), { recursive: true });
+    fs.writeFileSync(path.join(own, 'data', 'patients', 'list.csv'), 'a');
+    const c = cases().find((x) => x.file === 'guard-read.mjs');
+    assertProtocolConformance(c.eventName, runHook(c.file, c.input, own));
+    assert.equal(runHook(c.file, c.input, root), null, 'silent where no path is declared');
   });
 
   test('connector-gate.mjs — asks before an outward connector call (PreToolUse/ask)', () => {

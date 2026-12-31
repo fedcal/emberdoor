@@ -124,11 +124,11 @@ function checkOne(project, kernel, [packId, recordId, file], { json }, out, stop
   if (json) out(JSON.stringify({ pack: packId, record: recordId, file: rel, ...r }, null, 2));
   else {
     for (const f of r.findings) out(`${f.file ?? rel}${f.line ? `:${f.line}` : ''}  ${f.text}`);
-    for (const n of r.notes) out(n);
-    out(`${record.title}: ${r.findings.length} to settle. For ${the(record.ownerRole)}.`);
+    for (const n of [r.stale, ...r.notes].filter(Boolean)) out(n);
+    out(`${record.title}: ${r.findings.length + (r.stale ? 1 : 0)} to settle. For ${the(record.ownerRole)}.`);
   }
   if (r.unmeasured.length) return stop(r.unmeasured.join('; '));
-  return r.findings.length ? EXIT.found : EXIT.clean;
+  return r.findings.length || r.stale ? EXIT.found : EXIT.clean;
 }
 
 function lotCommand(kit, kernel, root, [file, lot], out, stop) {

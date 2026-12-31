@@ -2,6 +2,8 @@
  * The records of software that touches health data (REQ-CONS-IND-030 to -033, -038, -042). Node standard library only.
  * Each check returns { findings, notes, unmeasured, count }. No cell and no field value is printed.
  */
+import crypto from 'node:crypto';
+import fs from 'node:fs';
 import path from 'node:path';
 
 import { parseDay, plain, readTable } from './table-file.mjs';
@@ -116,11 +118,20 @@ export function checkModelRecord(project, value, file) {
   if (!full(e?.report) || !kit.files(root, [String(e?.report ?? '').replace(/^\.\//, '')]).files.length) say('evaluation.report: a file of the project with the results');
   if (full(e?.modelVersion) && e.modelVersion !== value.modelVersion) say(`the evaluation is of model ${e.modelVersion}, not of ${value.modelVersion}`);
   past(e?.on, 'evaluation.on');
+  // The model that is released is the one that was measured, byte for byte.
+  let stale = null;
+  const inside = full(value.modelFile) && kit.files(root, [value.modelFile.replace(/^\.\//, '')]).files[0];
+  if (full(value.modelFile) && !inside) say('modelFile: is not a file of the project');
+  if (inside && !/^[0-9a-f]{64}$/i.test(e?.modelSha256 ?? '')) say('evaluation.modelSha256: the digest of the model that was measured');
+  else if (inside) {
+    const now = crypto.createHash('sha256').update(fs.readFileSync(path.join(root, inside))).digest('hex');
+    if (now !== e.modelSha256.toLowerCase()) stale = `${inside} is not the model that was measured: its digest starts with ${now.slice(0, 12)}, the evaluation names ${e.modelSha256.slice(0, 12)}`;
+  }
   const groups = Array.isArray(e?.subgroups) ? e.subgroups : [];
   if (!groups.length) say('evaluation.subgroups: name the groups of people or cases that were measured apart, each with its result');
   for (const g of groups) if (!full(g?.name) || !Number.isInteger(g?.count) || g.count < 1 || !isObject(g?.results) || !Object.keys(g.results).length) say(`subgroup "${String(g?.name ?? '').slice(0, 40)}": needs a count above 0 and a result`);
   if (!full(value.change?.since) || !full(value.change?.what)) say('change: the version before and what changed, or "first release"');
-  return { findings, notes: ['what a difference between groups means for people is not judged here'], unmeasured: [], count: groups.length };
+  return { stale, findings, notes: [...(inside ? [] : ['no model file is named, so the digest was not compared']), 'what a difference between groups means for people is not judged here'], unmeasured: [], count: groups.length };
 }
 
 export function checkComputerisedSystem(project, value, file) {

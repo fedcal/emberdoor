@@ -14,7 +14,7 @@ import { traceLifecycle } from './lifecycle.mjs';
 import { checkLots, checkRegister } from './registers.mjs';
 
 const empty = (over = {}) => ({ findings: [], notes: [], unmeasured: [], ...over });
-const merge = (all) => ({ findings: all.flatMap((r) => r.findings), notes: [...new Set(all.flatMap((r) => r.notes))], unmeasured: all.flatMap((r) => r.unmeasured) });
+const merge = (all) => ({ findings: all.flatMap((r) => r.findings), notes: [...new Set(all.flatMap((r) => r.notes))], unmeasured: all.flatMap((r) => r.unmeasured), stale: all.find((r) => r.stale)?.stale ?? null });
 const read = (project, kernel, f) => kernel.readInside(project.root, path.resolve(project.root, f));
 
 function eachText(project, kernel, files, check) {
@@ -33,6 +33,10 @@ function eachJson(project, files, check) {
 }
 const withColumn = (r) => ({ ...r, findings: r.findings.map((x) => ({ ...x, text: `${x.column}: ${x.text}` })).concat(r.more ? [{ text: `and ${r.more} more` }] : []) });
 const tables = (files) => files.filter((f) => /\.(?:csv|tsv|txt|json)$/i.test(f));
+
+const SBOM = ['**/{sbom,bom}*.{json,xml,spdx}', '**/*.{spdx,cdx}.json'];
+const LOCKS = ['**/{package-lock.json,pnpm-lock.yaml,yarn.lock,poetry.lock,uv.lock,requirements.txt,go.sum,Cargo.lock,Gemfile.lock,composer.lock,pom.xml,gradle.lockfile}'];
+const day = (project, f) => project.kit.git(project.root, ['log', '-1', '--format=%cs', '--', f])?.trim() || 'changed now';
 
 const CHECKS = {
   register: ({ project, kernel, pack, record, files }) => {
@@ -76,6 +80,7 @@ const CHECKS = {
     const policy = files.filter((f) => /SECURITY\.md$/i.test(f));
     const threat = files.filter((f) => /threat-model/i.test(f));
     const findings = [];
+    let stale = null;
     if (!policy.length) findings.push({ text: 'no SECURITY.md: nobody outside knows how to report a weakness' });
     for (const f of policy) if (!/[\w.+-]+@[\w-]+\.\w|https?:\/\/|report a vulnerability/i.test(read(project, kernel, f) ?? '')) findings.push({ file: f, text: 'names no address where a weakness is reported' });
     if (!threat.length) findings.push({ text: 'no threat model (the threat-model skill of emberdoor-dev writes one)' });
@@ -83,9 +88,11 @@ const CHECKS = {
     for (const f of threat) {
       const c = project.kit.changedAfter(project.root, f, ['{src,lib,app,packages,services}/**']);
       if (c.unknown) notes.push(`${f}: freshness not measured, ${c.unknown}`);
-      else if (c.stale) findings.push({ file: f, text: `older than the code: ${c.names.slice(0, 3).join(', ')} changed after it` });
+      else if (c.stale) stale = `${f} (${day(project, f)}) is older than the code: ${c.names.slice(0, 3).join(', ')} changed after it (${day(project, c.names[0])})`;
     }
-    return empty({ findings, notes });
+    // A list of components belongs to a release only while nothing it lists has changed.
+    for (const f of project.kit.files(project.root, SBOM).files) if (project.kit.changedAfter(project.root, f, LOCKS).stale) findings.push({ file: f, text: 'older than the lock files: it does not describe this release' });
+    return empty({ findings, notes, stale });
   },
   'management-system': ({ files }) => empty({ notes: [`${files.length} records of the management system; they are kept and checked there, not here`] }),
   simulation: ({ project }) => {

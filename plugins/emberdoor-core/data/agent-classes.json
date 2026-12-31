@@ -498,14 +498,14 @@
       "note": "Added 2026-12-25 (M115-M131). independentClass was set with the declaration visible, so it is not a blind label."
     },
     "industry-profiler": {
-      "class": "review",
-      "independentClass": "review",
+      "class": "implementation",
+      "independentClass": "implementation",
       "blind": false,
       "note": "Added 2026-12-31 (M132). independentClass was set with the declaration visible, so it is not a blind label."
     },
     "regulatory-evidence-analyst": {
-      "class": "legal",
-      "independentClass": "legal",
+      "class": "architecture",
+      "independentClass": "architecture",
       "blind": false,
       "note": "Added 2026-12-31 (M132). independentClass was set with the declaration visible, so it is not a blind label."
     },
