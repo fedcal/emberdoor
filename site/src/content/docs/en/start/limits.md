@@ -106,12 +106,15 @@ A stack pack holds the checks for one technology. `emberdoor init` proposes the 
 
 Generated from the `packs/` directories, `data/known-stacks.json` and `data/stacks.json`. "No pack" means that the stack is recognised and named, and that no check of its own runs: agents that know the stack may still exist. "Not recognised" means that `init` does not name it either.
 
-1 of 19 known stacks has a pack. A stack that is not in this table is not recognised at all.
+5 of 19 known stacks have a pack. A stack that is not in this table is not recognised at all.
 
 | Stack | Pack | Plugin | Planned in |
 |---|---|---|---|
 | Node.js and TypeScript | `node-typescript` | `emberdoor-dev` | shipped |
-| .NET and C# | no pack |  | M48 |
+| Go | `go` | `emberdoor-dev` | shipped |
+| .NET and C# | `dotnet` | `emberdoor-dev` | shipped |
+| Python | `python` | `emberdoor-dev` | shipped |
+| React and Next.js | `react-next` | `emberdoor-dev` | shipped |
 | Android | no pack |  | M51 |
 | Angular | no pack |  | not planned |
 | C and C++ | no pack |  | M104 |
@@ -119,12 +122,9 @@ Generated from the `packs/` directories, `data/known-stacks.json` and `data/stac
 | Deno | no pack |  | not planned |
 | Django | no pack |  | M104 |
 | Elixir | no pack |  | not planned |
-| Go | no pack |  | M47 |
 | Java and the JVM | no pack |  | M49 |
 | PHP | no pack |  | M104 |
-| Python | no pack |  | M50 |
 | React Native | no pack |  | M53 |
-| React and Next.js | no pack |  | M45 |
 | Ruby and Rails | no pack |  | M104 |
 | Rust | no pack |  | M104 |
 | Swift and iOS | no pack |  | M52 |
