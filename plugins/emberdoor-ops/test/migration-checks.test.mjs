@@ -56,6 +56,12 @@ test('a rehearsal without its rollback, and none at all, are findings; the newes
   assert.equal(cutover({ rehearsals: [WAVE.rehearsals[0], old] }).code, 0);
 });
 
+test('a rehearsal on 30 February is not measured, and never read as 2 March', () => {
+  const on = (date) => ({ rehearsals: [{ steps: WAVE.rehearsals[0].steps.map((s) => ({ ...s, startedAt: s.startedAt.replace(/^.{10}/, date), endedAt: s.endedAt.replace(/^.{10}/, date) })) }] });
+  assert.equal(cutover(on('2026-03-02'), { on: '2026-03-03' }).code, 0);
+  assert.equal(cutover(on('2026-02-30'), { on: '2026-03-03' }).code, 2);
+});
+
 test('no limit set, no plan, a time with no zone and an unknown step are 2', () => {
   assert.match(cutover({}, { days: null }).text, /how old may a rehearsal be/);
   assert.equal(cutover({}, { days: null }).code, 2);

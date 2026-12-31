@@ -16,7 +16,7 @@ import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 
-import { oneLine, runCheck, unread } from '../lib/check-frame.mjs';
+import { day, oneLine, runCheck, unread } from '../lib/check-frame.mjs';
 
 const LOG = 'evidence-log.jsonl';
 const FIELDS = ['seq', 'time', 'collector', 'source', 'path', 'sha256', 'previous'];
@@ -43,7 +43,7 @@ function lineProblems(folder, text, n, previous) {
   if (empty.length) return [`has no ${empty.join(', ')}`];
   const out = [];
   if (row.seq !== n) out.push(`says it is number ${oneLine(row.seq)}`);
-  if (Number.isNaN(Date.parse(row.time))) out.push('has a time that is not one');
+  if (Number.isNaN(Date.parse(row.time)) || Number.isNaN(day(String(row.time).slice(0, 10)))) out.push('has a time that is not one');
   if (row.previous !== previous) out.push('does not follow from the line before: one of them was changed, moved or taken out');
   const file = locate(folder, String(row.path));
   if (file.problem) out.push(`${oneLine(row.path)} ${file.problem}`);

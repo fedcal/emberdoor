@@ -22,7 +22,7 @@ import { stateBase } from '../lib/state-folders.mjs';
 const DAY = 86_400_000;
 const KINDS = ['prepare', 'cutover', 'verify', 'rollback', 'data-reconcile'];
 const ZONED = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(:\d{2}(\.\d+)?)?(Z|[+-]\d{2}:\d{2})$/;
-const time = (v) => (ZONED.test(v ?? '') ? Date.parse(v) : NaN);
+const time = (v) => (typeof v === 'string' && ZONED.test(v) && !Number.isNaN(day(v.slice(0, 10))) ? Date.parse(v) : NaN);
 
 function planned(w, on) {
   const has = (kind) => w.steps.some((s) => s.kind === kind);

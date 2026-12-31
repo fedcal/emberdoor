@@ -59,6 +59,18 @@ test('a line changed after the fact breaks the next one, and line 7 is named', (
   assert.equal(add(dir, 'file-1.csv').code, 2, 'nothing is added to a broken log');
 });
 
+test('a line whose time is on no day of the calendar is named', () => {
+  const dir = collected(1);
+  const log = path.join(dir, 'evidence-log.jsonl');
+  const whole = fs.readFileSync(log, 'utf8');
+  for (const [time, code] of [['2026-03-02T10:00:00.000Z', 0], ['2026-02-30T10:00:00.000Z', 1], ['30 February 2026', 1], ['soon', 1]]) {
+    fs.writeFileSync(log, whole.replace(/"time":"[^"]*"/, `"time":"${time}"`));
+    const r = run('evidence-log', 'check', dir, '--last', lastOf(dir));
+    assert.equal(r.code, code, `${time}: ${r.text}`);
+    if (code) assert.match(r.text, /^line 1 has a time that is not one/m);
+  }
+});
+
 test('a file changed or gone since it was collected is named', () => {
   const dir = collected(2);
   fs.writeFileSync(path.join(dir, 'file-2.csv'), 'other');

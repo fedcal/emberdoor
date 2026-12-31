@@ -9,10 +9,10 @@
  * Only loads that ended well count for the age. Exit 0: each product is in time and adds up. 1: one is late, or its rows do
  * not add up. 2: could not measure: a product has no load, or a time has no zone.
  */
-import { json, oneLine, runCheck } from '../lib/check-frame.mjs';
+import { day, json, oneLine, runCheck } from '../lib/check-frame.mjs';
 
 const ZONED = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(:\d{2}(\.\d+)?)?(Z|[+-]\d{2}:\d{2})$/;
-const time = (v) => (typeof v === 'string' && ZONED.test(v) ? Date.parse(v) : NaN);
+const time = (v) => (typeof v === 'string' && ZONED.test(v) && !Number.isNaN(day(v.slice(0, 10))) ? Date.parse(v) : NaN);
 const count = (v) => Number.isInteger(v) && v >= 0;
 
 function judge(product, loads, now) {

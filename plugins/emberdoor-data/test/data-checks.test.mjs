@@ -92,6 +92,12 @@ test('loads: a failed load does not count, and with no load, no zone or no count
   assert.equal(loads([{ ...load, endedAt: '2027-01-01T06:00:00Z' }]).code, 2);
 });
 
+test('loads: 30 February is no day, in a load or in --now: not measured, and never read as 2 March', () => {
+  assert.equal(loads([{ ...load, endedAt: '2026-03-02T07:00:00Z' }], '2026-03-02T12:00:00Z').code, 0);
+  assert.equal(loads([{ ...load, endedAt: '2026-02-30T07:00:00Z' }], '2026-03-02T12:00:00Z').code, 2);
+  assert.equal(loads([{ ...load, endedAt: '2026-03-02T07:00:00Z' }], '2026-02-30T12:00:00Z').code, 2);
+});
+
 test('the CSV reader is the same file in every plugin that has it', () => {
   const text = (plugin) => fs.readFileSync(new URL(`../../${plugin}/lib/csv.mjs`, import.meta.url), 'utf8');
   for (const plugin of ['emberdoor-data', 'emberdoor-platforms']) assert.equal(text(plugin), text('emberdoor-research'), plugin);
