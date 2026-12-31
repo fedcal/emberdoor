@@ -23,6 +23,7 @@ import { step } from '../judge-budget.mjs';
 import { shownRun, targetsOf } from './program-words.mjs';
 import { plainName } from './programs.mjs';
 import { SUBST, expands, markAll, markQuoted, unmark } from './quoted-signs.mjs';
+import { spelledOut } from '../spelled-words.mjs';
 import { TEXT_AT, literals, prepare, substitutions, writtenFiles } from './shell-text.mjs';
 import { RUNNERS, onlyChecks, valuedOf, AS_USER, BACKTICK_RUNS, CONTAINERS, LANGUAGES, PANES, RUNS_ITS_VALUE, SHELLS, SHELL_TAKES, STARTS_ANOTHER, TEXTS, WRAPPERS, inContainer, inNix, sameAs } from './starters.mjs';
 
@@ -72,16 +73,23 @@ const WAYS = [(t) => t, (t) => t.replaceAll('\\', '/'), (t) => t.replace(/\\[nrt
 const namedIn = (text, programs) => (step(text.length), [...new Set(WAYS.flatMap((way) => bare(way(text)).match(/[a-z0-9][a-z0-9._+-]*/g) ?? []))])
   .map((w) => scriptOrProgram(w, programs)).filter(Boolean);
 
-const HIDDEN = /\$['"]|-e[a-z]*\s+["']?[A-Za-z0-9+/=]{16,}/i;
+/** The command as typed, and with its words as the program receives them. How a word can be quoted is known in one place: lib/spelled-words.mjs. */
+const spellings = (command) => [command, ...spelledOut(command)];
+/** `$'…'` with a letter written by its number. */
+const CODES = /\$'(?:[^'\\]|\\[^0-7xuUc])*\\[0-7xuUc]/;
+const ENCODED = /-e[a-z]*\s+["']?[A-Za-z0-9+/=]{16,}/i;
 export function mayStart(command, programs) {
   // A string that spells letters by number, or an encoded PowerShell command, can hold any name.
-  if (HIDDEN.test(command)) return true;
-  const text = bare(command);
-  return [...programs.keys()].some((name) => text.includes(name));
+  if (/\$['"]/.test(command) || ENCODED.test(command)) return true;
+  const texts = spellings(command).map(bare);
+  return [...programs.keys()].some((name) => texts.some((text) => text.includes(name)));
 }
 /** For a text that is not read further: the listed programs in it as whole words, or `hidden` when its letters are written as codes. */
 export function wholeNames(command, programs) {
-  return { names: [...new Set(namedIn(command, programs).map((p) => p.name))], hidden: HIDDEN.test(command) };
+  const [, ...spelled] = spellings(command);
+  // Where the words could not be spelled out, the codes still stand in the text.
+  const coded = CODES.test(command) && (!spelled.length || spelled.some((text) => CODES.test(text)));
+  return { names: [...new Set([command, ...spelled].flatMap((text) => namedIn(text, programs)).map((p) => p.name))], hidden: coded || ENCODED.test(command) };
 }
 
 /** The program a word names, read with its backslashes as folders and as escapes. `./sqlmap.py` starts what `python3 sqlmap.py` starts. */

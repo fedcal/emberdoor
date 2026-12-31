@@ -93,7 +93,7 @@ test('off, it refuses nothing: one line for each run, however many, and one for 
   // Equal runs are as many as they are written, whatever reads them, and one run read in two ways is one.
   const run = 'nmap 192.0.2.5';
   for (const [command, count] of [[`${run}; ${run}`, 2], [`sh <<'E'\n${run}\n${run}\nE`, 2], [`(${run}); { ${run}; }`, 2], [`echo "it's $(${run})"`, 1], [`sudo -Z kali ${run}`, 1], [`sh -c "sh -c '${run}'"`, 1]]) assert.equal(added(command).length, count, command);
-  const unread = [[`${'echo a\n'.repeat(9_500)}nmap 192.0.2.5`, /^not read: too long, \d+ characters; it names nmap/], [long('sudo ', 60_000), /^not read: too much work, \d+ characters; it names nmap/], [`echo $'a'\n${'echo a\n'.repeat(9_500)}`, /^not read: too long, \d+ characters; it holds letters written as codes/]];
+  const unread = [[`${'echo a\n'.repeat(9_500)}nmap 192.0.2.5`, /^not read: too long, \d+ characters; it names nmap/], [long('sudo ', 60_000), /^not read: too much work, \d+ characters; it names nmap/], [`echo it's $'\\x6e'\n${'echo a\n'.repeat(9_500)}`, /^not read: too long, \d+ characters; it holds letters written as codes/]];
   for (const [command, says] of unread) {
     const rows = added(command);
     assert.deepEqual(rows.map((r) => [r.testAuthorizationGate, r.program, r.outcome]), [['disabled', null, 'let-through']]);
@@ -136,6 +136,22 @@ test('a run refused when short is refused behind a long text too, and leaves its
   assert.ok(inside.filter((c) => mayStart(c, programs)).length > 100);
   assert.deepEqual(inside.filter((c) => wholeNames(`${LONG}${c}`, programs).names.length), []);
   for (const words of ['npm run hydrate', 'git log --author Johnson']) assert.equal(gate(root, `${LONG}${words}`).denied, false, words);
+});
+
+test('a word is read as the program receives it, by the one reader of the kernel, for names and for the files a command writes', () => {
+  // How the name is written changes nothing, behind a long text as in a short one.
+  for (const word of ['n"m"ap', 'n${X:-m}ap', '${X:-nmap}', String.raw`$'\x6e\x6d\x61\x70'`, String.raw`n$'\155'ap`, String.raw`n\map`, 'n${X:-"m"}ap']) {
+    assert.ok(mayStart(`${word} 192.0.2.5`, programs), word);
+    assert.deepEqual(wholeNames(`${LONG}${word} 192.0.2.5`, programs).names, ['nmap'], word);
+  }
+  // A file that the command itself writes is not read by the gate, however its name is written.
+  for (const file of ['run.sh', 'r"u"n.sh', String.raw`r\un.sh`, '${F:-run.sh}', String.raw`$'r\x75n.sh'`]) for (const write of [`printf 'nmap 192.0.2.5' > ${file}`, `printf 'nmap 192.0.2.5' | tee ${file}`, `printf 'nmap 192.0.2.5' > a; cp a ${file}`]) {
+    assert.equal(runsIn(`${write}; sh run.sh`, {}, programs, kernel).length, 1, `${write}; sh run.sh`);
+  }
+  // Only letters that stay codes hide a name: a pattern that ends with "$", or a tab, does not.
+  const hidden = (text) => wholeNames(`${LONG}${text}`, programs).hidden;
+  for (const text of ["grep 'foo$' a.txt", String.raw`printf $'a\tb'`, "sed 's/a$/b/' a.txt"]) assert.equal(hidden(text), false, text);
+  for (const text of [String.raw`python3 <<'E'` + '\n' + String.raw`it's $'\x6e'` + '\nE', String.raw`echo it's $'\x6e'`, 'powershell -enc bm1hcCAxOTIuMC4yLjU=']) assert.equal(hidden(text), true, text);
 });
 
 test('a script gets one answer, given to its interpreter or started by its own path', () => {

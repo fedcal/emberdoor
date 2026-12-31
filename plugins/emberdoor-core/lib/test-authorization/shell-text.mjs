@@ -12,6 +12,7 @@
  * read a fixed number of times, whatever the text holds: test/authorization-long.test.mjs. Node standard library only.
  */
 import { step } from '../judge-budget.mjs';
+import { spelledOut } from '../spelled-words.mjs';
 
 export const TEXT_AT = 0xe200;
 const BLANK = /[ \t]/;
@@ -198,8 +199,10 @@ function writtenHere(command) { return new Set([
 ].filter((f) => f && f !== 'null')); }
 /** The files a command writes, and the names it copies, moves or links them to. */
 export function writtenFiles(command) {
-  const out = writtenHere(command);
-  for (const [, given] of command.matchAll(/(?:^|[\s;&|({])(?:cp|mv|ln|install)\s+([^;&|\n<>]+)/g)) {
+  // Their names as typed and as the shell receives them: `> r"u"n.sh` writes run.sh.
+  const texts = [command, ...spelledOut(command)];
+  const out = new Set(texts.flatMap((text) => [...writtenHere(text)]));
+  for (const text of texts) for (const [, given] of text.matchAll(/(?:^|[\s;&|({])(?:cp|mv|ln|install)\s+([^;&|\n<>]+)/g)) {
     const names = given.trim().split(/\s+/).filter((w) => !w.startsWith('-')).map(base);
     if (names.slice(0, -1).some((f) => out.has(f))) out.add(names.at(-1));
   }
