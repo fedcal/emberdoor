@@ -48,6 +48,8 @@ export function prepare(command, isListed) {
   const push = (s) => { out.push(s); };
   const stack = [{ quote: '', kind: '' }];
   let waiting = [];
+  const cases = /\bcase\b/.test(command);
+  const here = () => (cases ? out.join('').length : 0);
   for (let i = 0; i < command.length; i += 1) {
     const ch = command[i];
     const top = stack.at(-1);
@@ -55,7 +57,7 @@ export function prepare(command, isListed) {
     if (ch === '\\') { if (command[i + 1] !== '\n') push(command.slice(i, i + 2)); i += 1; continue; }
     if (ch === '$' && command[i + 1] === '(') {
       const end = command[i + 2] === '(' ? arithmetic(command, i + 1, isListed) : -1;
-      if (end > 0) { push('0'); i = end - 1; } else { stack.push({ quote: '', kind: '$(' }); push('$('); i += 1; }
+      if (end > 0) { push('0'); i = end - 1; } else { stack.push({ quote: '', kind: '$(', from: here() }); push('$('); i += 1; }
       continue;
     }
     if (top.quote === '"') { if (ch === '"') top.quote = ''; push(ch); continue; }
@@ -110,8 +112,10 @@ export function prepare(command, isListed) {
       continue;
     }
     if (ch === ')') {
-      if (stack.length === 1) { // the end of a pattern of `case`: what stands before it is no command
-        const all = out.join('');
+      const all = cases || stack.length === 1 ? out.join('') : '';
+      const inside = top.kind === '$(' && cases ? all.slice(top.from) : '';
+      const open = (inside.match(/(?:[\n;&|(]|\b(?:do|then|else))\s*case\s/g) ?? []).length > (inside.match(/\besac\b/g) ?? []).length;
+      if (stack.length === 1 || open) { // the end of a pattern of `case`: what stands before it is no command
         const from = /(?:\bin\s|;;&?|;&|\n)(?!.*\bin\s)[^\n;&]*$/.exec(all);
         out.splice(0, out.length, from ? `${all.slice(0, from.index)}\n${kept(all.slice(from.index))}` : `${all}\n`);
         continue;

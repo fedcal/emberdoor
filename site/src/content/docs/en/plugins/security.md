@@ -232,7 +232,8 @@ For a testing program, what the gate cannot read is refused: an option it does n
 is not on its short list, and a run after `sleep`, `at` or `watch`. Every run of
 `nuclei` needs a permission for `exploitation`, whatever it selects: its documentation, read on 31 December 2026
 ([running](https://docs.projectdiscovery.io/opensource/nuclei/running), [FAQ](https://docs.projectdiscovery.io/opensource/nuclei/faq)), calls no tag, severity
-or folder of templates harmless.
+or folder of templates harmless. So a client who allows only a look cannot be served with `nuclei`: the signed document has to allow
+`exploitation`, or another program does the look.
 
 It has no override, and `enforcement` does not change it. For an exercise lab on an isolated network, write
 `"testAuthorizationGate": {"disabled": true, "reason": "…", "since": "YYYY-MM-DD"}` in `.emberdoor/config.json`: each run is then recorded with that
@@ -243,6 +244,8 @@ It is a seatbelt. It does not see:
 - a renamed program, a script file or a make target that starts one, a name put together from pieces, or an image or service under another
   name;
 - a wrapper that is not in its list, and the words a project hands to its own program, such as `cargo run -- nmap …`;
+- a program started by code in a language it does not read, or through a library of one it does;
+- a program started from inside another one that has a shell of its own, such as `psql` or `less`, or in a new terminal window;
 - a general program such as `curl`, and what you type outside Claude Code;
 - the end of a run: the hours are judged when the command is given, and a long run, or one that waits in a way the gate does not know, can go
   on after them;

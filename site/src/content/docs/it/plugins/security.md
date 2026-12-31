@@ -238,7 +238,8 @@ Per un programma di test, ciò che il gate non riesce a leggere è rifiutato: un
 uno script di `nmap` fuori dal suo breve elenco, e un'esecuzione dopo `sleep`, `at` o `watch`. Ogni
 esecuzione di `nuclei` chiede un permesso per `exploitation`, qualunque cosa selezioni: la sua documentazione, letta il 31 dicembre 2026
 ([esecuzione](https://docs.projectdiscovery.io/opensource/nuclei/running), [FAQ](https://docs.projectdiscovery.io/opensource/nuclei/faq)), non definisce innocuo
-nessun tag, livello di gravità o cartella di modelli.
+nessun tag, livello di gravità o cartella di modelli. Quindi un cliente che permette solo di guardare non può essere servito con `nuclei`: il
+documento firmato deve permettere `exploitation`, oppure guarda un altro programma.
 
 Non ha eccezioni, e `enforcement` non lo cambia. Per un laboratorio di esercizio su una rete isolata, scrivi
 `"testAuthorizationGate": {"disabled": true, "reason": "…", "since": "AAAA-MM-GG"}` in `.emberdoor/config.json`: ogni esecuzione è allora registrata con
@@ -249,6 +250,8 @@ quel motivo, e ogni sessione e `emberdoor doctor` dicono che il gate è spento, 
 - un programma rinominato, un file di script o un target di make che ne avvia uno, un nome composto a pezzi, un'immagine o un servizio con
   un altro nome;
 - un intermediario che non è nel suo elenco, e le parole che un progetto passa a un proprio programma, come `cargo run -- nmap …`;
+- un programma avviato da codice in un linguaggio che non legge, o attraverso una libreria di uno che legge;
+- un programma avviato dall'interno di un altro che ha una propria shell, come `psql` o `less`, o in una nuova finestra di terminale;
 - un programma generico come `curl`, e quello che scrivi fuori da Claude Code;
 - la fine di un'esecuzione: le ore sono giudicate quando il comando parte, e un'esecuzione lunga, o che aspetta in un modo che il gate non
   conosce, può proseguire oltre;

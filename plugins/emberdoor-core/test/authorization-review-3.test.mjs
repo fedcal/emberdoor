@@ -75,6 +75,17 @@ test('N15 and N16: input by another road, a file written and renamed, a variable
   ]), []);
 });
 
+test('fourth review, N21 and N23: a function, exec, coproc, a case in a substitution and an allowed .envrc', () => {
+  assert.deepEqual(missed([
+    `f() { sh; }; echo "${B}" | f`, `function f { bash; }; f <<< "${B}"`, `f() {\n  sudo -s\n}\necho "${B}" | f`, `exec <<< "${B}"; sh`, `exec < jobs/nmap; bash`, `coproc sh; echo "${B}" >&"\${COPROC[1]}"`,
+    `echo "$(case x in x) ${B};; esac)"`, `echo $(case x in a) echo;; x) ${B};; esac)`, `X=$(case $1 in (x) ${B};; esac)`, `echo "${B}" > .envrc; direnv allow`,
+  ]), []);
+  assert.deepEqual(refused([
+    'f() { pytest -k nmap -x; }; f', 'f() { echo "$1"; }; cat nmap.txt | f', 'f() { ssh lab "ls nmap"; }; f', 'exec < /dev/null; ssh lab; ls src/nmap', 'exec < src/nmap/a; read -r x; echo "$x"', 'coproc cat; ls src/nmap',
+    'echo "$(case x in nmap) echo scan;; hydra|john) echo crack;; esac)"', 'X=$(case "$T" in nmap) echo 1;; esac); echo "$X"', 'echo $(grep "just in case x in y" src/nmap/a)', 'echo "T=nmap" > .env; direnv status', 'direnv allow; ls src/nmap',
+  ]), []);
+});
+
 test('N17: what an option leaves out is no target', () => {
   for (const command of ['nmap --exclude 192.0.2.10 192.0.2.0/29', 'nmap --exclude=198.51.100.7 192.0.2.0/29', 'masscan 192.0.2.0/29 -p80 --exclude 198.51.100.7']) assert.deepEqual(runs(command).map((r) => [r.problem, r.targets]), [[null, ['192.0.2.0/29']]], command);
   assert.deepEqual(missed(['nmap --exclude 192.0.2.10 198.51.100.7', 'nmap --excludefile a.txt --proxies http://198.51.100.7 192.0.2.5']), []);

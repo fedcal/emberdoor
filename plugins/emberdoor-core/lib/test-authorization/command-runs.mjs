@@ -195,6 +195,7 @@ export function findRuns(command, { pwsh = false } = {}, programs, shell) {
     const told = Object.hasOwn(TEXTS, name) ? TEXTS[name](args) : [];
     for (const text of told) evaluate(text, depth, { input });
     if (AS_USER.has(name) && !(name === 'runuser' && plain.some((a) => /^(?:-u|--user)/.test(a)))) shellOf(args, depth, input, name);
+    else if (name === 'direnv' && plain[0] === 'allow' && written.has('.envrc')) unread('', 'it runs a file that this same command writes');
     else if (WRAPPERS.has(name)) wrapped(WRAPPERS.get(name), args, depth, told.length ? null : input);
     else if (name === 'nix-shell') { if (!told.length) evaluateInput(input, depth); }
     else if (DECLARES.has(name)) args.forEach((a) => environment(a, depth));
@@ -372,9 +373,11 @@ export function findRuns(command, { pwsh = false } = {}, programs, shell) {
     if (depth > MAX_DEPTH) { unread(text, 'it is wrapped too many times to be read'); return; }
     const before = dialect;
     dialect = asPwsh;
+    // The body of a function is given an input where it is called, which is not followed.
+    const defines = /(?:^|[\s;&|{}])(?:function\s+[\w-]+|[\w-]+\s*\(\s*\))\s*(?:\(\s*\)\s*)?[{(]/.test(command);
     for (const { text: part } of shell.nestedCommands(asPwsh ? shell.normalisePwsh(text) : text)) {
       // `tee >(sh)`: what the shell in there is given cannot be told.
-      const given = input ?? (text.includes(`>(${part}`) ? UNREAD : null);
+      let given = input ?? (text.includes(`>(${part}`) ? UNREAD : null);
       for (const reading of shell.quoteReadings(part)) {
         const { segments, meta } = shell.tokenize(markQuoted(part, reading), reading);
         let previous = null;
@@ -384,7 +387,10 @@ export function findRuns(command, { pwsh = false } = {}, programs, shell) {
         segments.forEach((ws, i) => {
           const { words: plain, fed } = withoutRedirections(ws);
           if (CLOSES.has(ws[0])) carried = ofBlock;
-          const mine = inputOf(fed) ?? (meta[i - 1]?.end === '|' ? previous : carried ?? given);
+          if (defines && (ws[0] === '{' || ws[0] === 'function')) carried ??= UNREAD;
+          const mine = inputOf(fed) ?? (meta[i - 1]?.end === '|' ? previous : carried ?? given ?? (ws[0] === 'coproc' ? UNREAD : null));
+          // `exec <<< …`: from here on it is the input of every command.
+          if (fed !== null && plain.length === 1 && plain[0] === 'exec') given = mine;
           if (OPENS.has(ws[0])) carried = mine;
           words(plain, depth, mine);
           previous = outputOf(ws, mine);
