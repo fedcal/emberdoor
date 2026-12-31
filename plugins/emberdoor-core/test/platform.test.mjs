@@ -5,7 +5,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { cleanup, tmpDir } from './scan-helpers.mjs';
 import { project } from './inventory-helpers.mjs';
-import { platformCommand } from '../lib/platform/cli.mjs';
+import { platformCommand, versionIn } from '../lib/platform/cli.mjs';
 
 after(cleanup);
 
@@ -127,6 +127,87 @@ test('a statement needs a version, a date and what its basis needs', () => {
   assert.equal(r.code, 1);
   assert.match(r.said, /marked run with no command and output/);
   assert.equal(call(root, 'statements', put(root, 's.json', { statements: [] })).code, 2);
+});
+
+const record = '.emberdoor/platform/webkit-3.0.0-3.2.0.json';
+
+test('delta keeps a whole item across a blank line and a code block, and names a doubled or missing version', () => {
+  const root = make({ changelog: '## 3.2.0\n\n- one\n\n  still one\n\n  ```\n# not a heading\n## 3.1.5\n  ```\n- two\n\n## 3.0.0\n\n- first\n' });
+  const r = call(root, 'delta', 'webkit');
+  assert.equal(r.code, 2, r.said); // 3.1.x is missing, and the lines of the block are no release
+  assert.doesNotMatch(r.said, /3\.1\.5/);
+  const whole = make({ checked: '3.1.2', changelog: '## 3.2.0\n\n- one\n\n  still one\n\n  ```\n# not a heading\n## 3.1.5\n  ```\n- two\n\n## 3.1.2\n\n- first\n' });
+  assert.equal(call(whole, 'delta', 'webkit').code, 0);
+  const { entries } = JSON.parse(fs.readFileSync(path.join(whole, '.emberdoor/platform/webkit-3.1.2-3.2.0.json'), 'utf8'));
+  assert.deepEqual(entries.map((e) => e.text), ['- one\n\n  still one\n\n  ```\n# not a heading\n## 3.1.5\n  ```', '- two']);
+  for (const [changelog, gap] of [
+    [CHANGELOG.replace('## 3.1.0', '## 3.1.1'), /3\.1\.0 is missing/],
+    [`${CHANGELOG}\n## 3.1.0\n\n- again\n`, /3\.1\.0 is written twice/],
+  ]) {
+    const bad = call(make({ changelog }), 'delta', 'webkit');
+    assert.equal(bad.code, 2, bad.said);
+    assert.match(bad.said, gap);
+  }
+});
+
+test('delta writes no record when an entry holds a credential', () => {
+  const root = make({ changelog: CHANGELOG.replace('is now built in.', `token ghp_${'a1B2c3D4'.repeat(5).slice(0, 36)}`) });
+  assert.equal(call(root, 'delta', 'webkit').code, 2);
+  assert.equal(fs.existsSync(path.join(root, record)), false);
+});
+
+test('the check refuses a removed or altered entry, an unknown class, an absent file and a reversal that is none', () => {
+  const root = make();
+  call(root, 'delta', 'webkit');
+  const whole = JSON.parse(fs.readFileSync(path.join(root, record), 'utf8'));
+  const classes = Object.fromEntries(whole.entries.map((e) => [e.id, { class: 'documentation', quote: e.text, files: ['README.md'] }]));
+  const run = (r, c) => call(root, 'check', put(root, 'record.json', r), put(root, 'classes.json', c));
+  assert.equal(run(whole, classes).code, 0);
+  const [first, second] = whole.entries;
+  const change = (id, more) => ({ ...classes, [id]: { ...classes[id], ...more } });
+  const native = { class: 'native', action: 'removed' };
+  for (const [r, c, what] of [
+    [{ ...whole, entries: [first] }, { [first.id]: classes[first.id] }, /is in the source and not in the record/],
+    [{ ...whole, entries: whole.entries.map((e) => ({ ...e, text: `${e.text}!` })) }, classes, /text is not in/],
+    [whole, change(first.id, { class: 'fine' }), /no class/],
+    [whole, change(first.id, { files: ['no/such.js'] }), /not a file of the project/],
+    [whole, change(first.id, { files: [''] }), /not a file of the project/],
+    [whole, change(first.id, { reverses: second.id }), /an entry of an earlier version/],
+    [whole, change(first.id, native), /needs the tests/],
+  ]) {
+    const got = run(r, c);
+    assert.equal(got.code, 1, got.said);
+    assert.match(got.said, what);
+  }
+});
+
+test('a statement without its date, version, address or way to settle it is found', () => {
+  const root = make();
+  const base = { text: 't', version: '3.2.0', date: '2026-12-31', basis: 'not verified', settle: 'x' };
+  for (const [change, what] of [[{ date: '' }, /no date/], [{ version: 'x' }, /no version/], [{ basis: 'read' }, /no address/], [{ settle: ' ' }, /would settle/]]) {
+    const r = call(root, 'statements', put(root, 's.json', { statements: [{ ...base, ...change }] }));
+    assert.equal(r.code, 1, r.said);
+    assert.match(r.said, what);
+  }
+});
+
+test('places finds a pin, a short version, a version before the name and a second one on a line', () => {
+  const root = make({ platforms: [platform()] });
+  fs.writeFileSync(path.join(root, 'README.md'), 'Webkit 3\nversion 3.0.0 of Webkit\nWebkit 3.2.0 replaces Webkit 3.0.0\nWebkit 2 is old\n');
+  const r = call(root, 'places');
+  assert.match(r.said, /package\.json:1 +3\.2\.0 +current/);
+  assert.match(r.said, /README\.md:1 +3 +current/);
+  assert.match(r.said, /README\.md:2 +3\.0\.0 +STALE/);
+  assert.match(r.said, /README\.md:3 +3\.0\.0 +STALE/);
+  assert.match(r.said, /README\.md:4 +2 +STALE/);
+  const none = make({ platforms: [platform({ names: ['Nothing'] })] });
+  assert.equal(call(none, 'places').code, 2);
+});
+
+test('the version of go and of swift is the language version', () => {
+  assert.equal(versionIn('go', 'go version go1.26.0 darwin/arm64'), '1.26.0');
+  assert.equal(versionIn('swift', 'swift-driver version: 1.148.6 Apple Swift version 6.4 (x)'), '6.4');
+  assert.equal(versionIn('node', 'v22.1.0'), '22.1.0');
 });
 
 test('places lists each stated version as current, dated or stale', () => {

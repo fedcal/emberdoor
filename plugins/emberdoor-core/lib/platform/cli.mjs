@@ -54,13 +54,17 @@ function platformsOf(root, read) {
   return list;
 }
 
+/** How a program writes its version, where the first number of the output is not it. */
+const ITS_VERSION = { go: /\bgo(\d+(?:\.\d+)+)/, swift: /Swift version (\d+(?:\.\d+)+)/ };
+export const versionIn = (program, output) => (ITS_VERSION[program] ?? VERSION).exec(output)?.[1] ?? null;
+
 /** One version and where it was read; `version` is null with the reason in `where`. */
 function versionAt(source, read, { newest = false } = {}) {
   const no = (why) => ({ version: null, where: why });
   if (source?.program !== undefined) {
     if (!PROGRAMS.includes(source.program)) return no(`${show(source.program)} is not on the list of programs that are asked`);
     const r = spawnSync(source.program, [source.program === 'go' ? 'version' : '--version'], { cwd: os.tmpdir(), encoding: 'utf8', timeout: 20_000, shell: false });
-    const found = r.status === 0 ? VERSION.exec(`${r.stdout}${r.stderr}`)?.[1] : null;
+    const found = r.status === 0 ? versionIn(source.program, `${r.stdout}${r.stderr}`) : null;
     return found ? { version: found, where: `${source.program} --version` } : no(`${source.program} gave no version`);
   }
   if (!source?.file) return no('not configured');
@@ -119,10 +123,16 @@ function check(root, read, [recordFile, classesFile], { out }) {
   if (!Array.isArray(record.entries) || !record.entries.length) throw new CouldNotMeasure('the record has no entry');
   const source = read(record.source ?? '');
   if (source === null) throw new CouldNotMeasure('the source of the record cannot be read, so its text cannot be compared');
-  const written = new Set(releasesOf(source).flatMap((r) => r.entries.map((e) => e.text)));
+  const releases = releasesOf(source);
+  const written = new Set(releases.flatMap((r) => r.entries.map((e) => e.text)));
   const altered = record.entries.filter((e) => !written.has(e.text)).map((e) => `${e.id}: the record's text is not in ${record.source}`);
+  if (!VERSION.test(record.from ?? '') || !VERSION.test(record.to ?? '')) throw new CouldNotMeasure('the record does not say its interval');
+  const recorded = new Set(record.entries.map((e) => e.id));
+  for (const r of interval(releases, record.from, record.to).releases) {
+    r.entries.forEach((e, i) => { if (!recorded.has(`${r.version}#${i + 1}`)) altered.push(`${r.version}#${i + 1}: is in the source and not in the record`); });
+  }
   const real = fs.realpathSync(root);
-  const { findings, groups } = checkClasses(record, json(read, classesFile, 'the classes'), (f) => typeof f === 'string' && !f.includes('..') && fs.existsSync(path.join(real, f)));
+  const { findings, groups } = checkClasses(record, json(read, classesFile, 'the classes'), (f) => typeof f === 'string' && f !== '' && !f.includes('..') && !path.isAbsolute(f) && fs.statSync(path.join(real, f), { throwIfNoEntry: false })?.isFile() === true);
   for (const g of groups) out(`reversed: ${g.earlier.id} (${show(g.earlier.text)}) by ${g.later.id} (${show(g.later.text)}): class ${show(g.class)}`);
   const all = [...altered, ...findings];
   out([...all.map(show), `${record.entries.length} entries, ${all.length} finding(s). A class is the judgement of whoever wrote it.`].join('\n'));
@@ -135,6 +145,17 @@ function statements(root, read, [file], { out }) {
   const findings = checkStatements(list);
   out([...findings, `${list.length} statement(s), ${findings.length} finding(s).`].join('\n'));
   return findings.length ? 1 : 0;
+}
+
+const literal = (s) => s.replace(/[.+*?^${}()|[\]\\]/g, '\\$&');
+
+/** On a line that names the platform, in any case: every version, and a whole number right after the name. */
+function versionsBeside(line, names) {
+  const named = names.map((n) => new RegExp(`(?<![A-Za-z0-9])${literal(n)}(?![A-Za-z_])`, 'i')).filter((re) => re.test(line));
+  if (!named.length) return [];
+  const full = [...line.replace(new RegExp(DATE.source, 'g'), ' ').matchAll(new RegExp(VERSION.source, 'g'))].map((m) => m[1]);
+  const short = named.flatMap((re) => [...line.matchAll(new RegExp(`${re.source}["']?[ \\t:=@^~>v"']{0,8}(\\d{1,4})(?![\\w.-])`, 'gi'))].map((m) => m[1]));
+  return [...full, ...short];
 }
 
 /** Every line that names a platform with a version: current, a dated statement left as written, or stale. */
@@ -150,13 +171,14 @@ function places(root, read, args, { out }) {
     for (const e of scanned) {
       if (e.path === p.changelog?.file) continue;
       for (const [i, line] of (read(e.path) ?? '').split(/\r?\n/).entries()) {
-        const name = p.names.find((n) => line.includes(n));
-        const found = name && VERSION.exec(line.slice(line.indexOf(name) + name.length))?.[1];
-        if (!found) continue;
-        total += 1;
-        const state = compare(found, newest) === 0 ? 'current' : DATE.test(line) ? 'dated, left as written' : 'STALE';
-        stale += Number(state === 'STALE');
-        out(`${p.id}  ${show(e.path)}:${i + 1}  ${found}  ${state}`);
+        for (const found of versionsBeside(line, p.names)) {
+          total += 1;
+          // "3" and "3.2" are current while the newest version begins with them.
+          const current = compare(found, newest) === 0 || newest.startsWith(`${found}.`);
+          const state = current ? 'current' : DATE.test(line) ? 'dated, left as written' : 'STALE';
+          stale += Number(state === 'STALE');
+          out(`${p.id}  ${show(e.path)}:${i + 1}  ${found}  ${state}`);
+        }
       }
     }
   }
