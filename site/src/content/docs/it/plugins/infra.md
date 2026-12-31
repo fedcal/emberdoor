@@ -163,4 +163,8 @@ Questo plugin non registra hook.
 - Una risposta pulita riguarda queste nove regole nel giorno della raccolta. Non dice che il server è sicuro.
 - Un controllo pulito dei backup dice che le registrazioni ci sono, non che sono vere.
 
-Non ci sono ancora: Windows Server e Active Directory, un file di primo avvio per un server a noleggio e un agente di ruolo.
+Altri due controlli leggono solo file. `/emberdoor-infra:prepare-first-boot` parte da un file di primo avvio per un server a noleggio e
+controlla l'ordine dei passi. `/emberdoor-infra:audit-windows-policy` confronta i criteri salvati di un server Windows con il tuo elenco, e
+trova il vecchio LAPS. Nessun server è ancora stato avviato con quel file e nessun export reale di Windows è stato letto.
+
+Non ci sono ancora il resto di Active Directory e un agente di ruolo.

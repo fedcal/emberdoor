@@ -6,9 +6,9 @@ sidebar:
 last_reviewed: "2026-12-24"
 ---
 
-`emberdoor-security` è `incubating` e spento di default. Contiene quattro cose: la coda degli allarmi, il triage delle
-vulnerabilità segnalate, il registro di un incidente e il controllo del permesso scritto per un test attivo.
-Non contiene strumenti né skill offensive.
+`emberdoor-security` è `incubating` e spento di default. Contiene la coda degli allarmi, il triage delle
+vulnerabilità segnalate, il registro di un incidente, il permesso per un test attivo con un gate che lo legge, e i registri di un
+reparto di sicurezza. Non contiene strumenti offensivi né exploit.
 
 ## Abilitarlo
 
@@ -211,12 +211,41 @@ rifiutare un bersaglio e non ne approvano mai uno:
 
 L'ora è quella del tuo computer e non c'è un'opzione per giudicare in un altro momento.
 
-Il controllo parte quando lo chiami tu o la skill. Non ferma un comando che qualcuno scrive senza passare di qui. Non dice
+Il controllo parte quando lo chiami tu o la skill. Non dice
 che la firma è autentica, che chi ha firmato ne aveva il diritto o che un test è lecito: il documento lo legge una
 persona, e un avvocato quando serve.
 
 Questi registri nominano persone e dicono dove i sistemi sono deboli: tieni `.emberdoor/registers/` fuori da git, come
 spiega [Registri](/it/reference/registers/).
+
+## Il gate sui test attivi
+
+Con il plugin acceso, un hook legge ogni comando di shell della sessione. Un comando che avvia un programma di test conosciuto è rifiutato, a
+meno che un test pianificato, coperto dal suo permesso, sia iniziato, non sia finito e contenga ogni bersaglio del comando. Ogni esecuzione
+coperta è scritta in `.emberdoor/audit/actions.jsonl` con l'id del permesso.
+
+Non ha eccezioni, e `enforcement` non lo cambia. Per un laboratorio di esercizio su una rete isolata, scrivi
+`"engagementGate": {"disabled": true, "reason": "…", "since": "AAAA-MM-GG"}` in `.emberdoor/config.json`: ogni esecuzione è allora registrata con
+quel motivo, e ogni sessione dice che il gate è spento. `emberdoor doctor` non conosce ancora questa chiave e la segnala come sconosciuta.
+
+È una cintura di sicurezza. Non vede un programma rinominato, un file di script che ne avvia uno o un programma generico come `curl`, e non
+vede quello che scrivi fuori da Claude Code.
+
+## Accordarsi su un test, e farne il rapporto
+
+- `/emberdoor-security:write-engagement-rules` prepara il documento che le due parti firmano, con ogni sezione dell'Appendice B di NIST
+  SP 800-115. Una bozza non permette nulla. Dopo il test scrive il rapporto, con il comando, l'ora e il sistema di ogni rilievo.
+- `/emberdoor-security:run-test-phase` guida una di cinque fasi: che cosa chiarire, coprire, registrare e quando fermarsi. Non dice nulla finché
+  nessun permesso copre il test. Non contiene comandi né payload.
+
+## Il lavoro del reparto
+
+| Skill | Che cosa fa |
+|---|---|
+| `plan-security-programme` | mette in un solo ordine i rischi di sicurezza aperti e i rilievi gravi di ogni reparto, con una decisione e una persona |
+| `check-cloud-and-cryptography` | confronta un piano o un export salvato con ciò che vieti, ed elenca ogni algoritmo nominato nel codice |
+| `check-detection-rules` | controlla le regole Sigma e le loro etichette ATT&CK con una copia che hai salvato |
+| `rehearse-an-attack` | registra una caccia nei log salvati, un'esercitazione a tavolino e che cosa la rilevazione ha visto di un test autorizzato |
 
 ## Agenti
 
@@ -269,6 +298,4 @@ Non afferma mai che un sistema è sicuro, sorvegliato o non compromesso. Un cont
 corretto né che ogni allarme è arrivato in coda. Non scansiona, non prova e non contatta nessuna macchina, e non scrive
 né firma mai un permesso.
 
-Non ci sono ancora: un blocco che ferma un comando offensivo fuori da un permesso scritto, un controllo che la procedura
-di un incidente salvi le prove prima di cancellare, la prova del giorno in cui una copia KEV o EPSS è stata scaricata, le regole di rilevamento, il piano del programma di sicurezza, il controllo della postura cloud, le schede di caccia e
-delle esercitazioni, il ciclo purple e l'inventario crittografico.
+Non ci sono ancora la prova del giorno in cui una copia KEV o EPSS è stata scaricata e regole di rilevamento proprie.

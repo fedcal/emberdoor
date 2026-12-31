@@ -84,4 +84,18 @@ This plugin registers no hooks.
 It never states an availability figure it did not compute from your own records, and it operates nothing while you
 are away. A clean check does not say the evidence is good enough.
 
-Not there yet: the service-level report, the change record gate, live verification and the problem record.
+## Review a running service
+
+`/emberdoor-service:review-service` looks back. Every limit is your choice, and none has a default.
+
+- `service-level-report.mjs --file <items.json>` reads a saved export of your tracker: incidents by severity, the time to a
+  first response and to a restore, and the changes followed by an incident. Each figure stands with its number of cases.
+  An item belongs to a service by the label `service:<id>`. Times are calendar time, nights included.
+- `live-verify.mjs` sends one GET to each address of the register `live-probes`. It is off until you write
+  `service.liveVerify.enabled`, and asks only the hosts of `service.targets.production`. Each request is written in
+  `.emberdoor/audit/live-verify.jsonl` before it is sent.
+- `problem-check.mjs` finds a cause that came back with no problem record, and a permanent fix that did not hold.
+
+Each answers 0 when there is nothing to correct and 2 when it could not measure. The last two answer 1 with findings.
+
+Not there yet: the gate that asks for a change record before a command in production.

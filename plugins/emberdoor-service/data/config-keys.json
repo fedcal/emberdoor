@@ -1,0 +1,27 @@
+{
+  "_comment": "The .emberdoor/config.json keys this plugin reads.",
+  "namespace": "service",
+  "keys": {
+    "review": {
+      "type": "object",
+      "readBy": [
+        "scripts/service-level-report.mjs"
+      ],
+      "description": "periodDays: how many days the report covers. incidentLabels and changeLabels: the labels your tracker gives to an incident and to a change. severityLabels: the labels for its severity. changeWindowHours: how many hours after a change an incident counts as following it. None has a default."
+    },
+    "liveVerify": {
+      "type": "object",
+      "readBy": [
+        "scripts/live-verify.mjs"
+      ],
+      "description": "enabled: true lets live-verify send requests to the hosts of service.targets.production. Off when you write nothing."
+    },
+    "targets": {
+      "type": "object",
+      "readBy": [
+        "scripts/live-verify.mjs"
+      ],
+      "description": "production: the list of your own host names, letter by letter, with the port when it is not the usual one."
+    }
+  }
+}

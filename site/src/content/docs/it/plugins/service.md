@@ -85,5 +85,18 @@ Questo plugin non registra hook.
 Non dichiara mai un valore di disponibilità che non abbia calcolato dai tuoi dati, e non gestisce nulla mentre non
 ci sei. Un controllo pulito non dice che l'evidenza è sufficiente.
 
-Non ci sono ancora: il report sui livelli di servizio, il blocco sulla scheda di cambiamento, la verifica sul
-sistema vivo e la scheda dei problemi.
+## Rivedere un servizio in funzione
+
+`/emberdoor-service:review-service` guarda indietro. Ogni limite lo scegli tu, e nessuno ha un valore predefinito.
+
+- `service-level-report.mjs --file <items.json>` legge un export salvato del tuo tracker: gli incidenti per gravità, il tempo
+  fino alla prima risposta e al ripristino, e i cambiamenti seguiti da un incidente. Ogni cifra ha accanto il numero di casi.
+  Una voce appartiene a un servizio con l'etichetta `service:<id>`. I tempi sono di calendario, notti comprese.
+- `live-verify.mjs` manda una sola GET a ogni indirizzo del registro `live-probes`. È spento finché non scrivi
+  `service.liveVerify.enabled`, e chiede solo agli host di `service.targets.production`. Ogni richiesta è scritta in
+  `.emberdoor/audit/live-verify.jsonl` prima di partire.
+- `problem-check.mjs` trova una causa che è tornata senza una scheda del problema, e una correzione definitiva che non ha retto.
+
+Ognuno risponde 0 quando non c'è nulla da correggere e 2 quando non ha potuto misurare. Gli ultimi due rispondono 1 con i rilievi.
+
+Non c'è ancora il blocco che chiede una scheda di cambiamento prima di un comando in produzione.

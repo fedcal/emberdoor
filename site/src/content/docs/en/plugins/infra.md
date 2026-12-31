@@ -164,4 +164,8 @@ This plugin registers no hooks.
 - A clean answer is about these nine rules on the day of the export. It does not say that the host is secure.
 - A clean backup check says the records are there, not that they are true.
 
-Not there yet: Windows Server and Active Directory, a first-boot file for a rented server, and a role agent.
+Two more checks read files only. `/emberdoor-infra:prepare-first-boot` starts from a first-boot file for a rented server and checks the
+order of its steps. `/emberdoor-infra:audit-windows-policy` compares the saved policy of a Windows server with your own list, and finds
+the old LAPS. No server was started with that file and no real Windows export has been read yet.
+
+Not there yet: the rest of Active Directory, and a role agent.

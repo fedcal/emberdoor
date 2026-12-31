@@ -6,9 +6,9 @@ sidebar:
 last_reviewed: "2026-12-24"
 ---
 
-`emberdoor-security` is `incubating` and off by default. It holds four things: the alert queue, the triage of reported
-vulnerabilities, the record of an incident, and a check of the written permission for an active test. It
-contains no offensive tool and no offensive skill.
+`emberdoor-security` is `incubating` and off by default. It holds the alert queue, the triage of reported
+vulnerabilities, the record of an incident, the permission for an active test with a gate that reads it, and the records of a
+security department. It contains no offensive tool and no exploit.
 
 ## Enable it
 
@@ -206,12 +206,41 @@ target and never clear one:
 
 The time is that of your computer, and there is no option to judge at another time.
 
-The check runs when you or the skill call it. It does not stop a command somebody types without it. It does not say that
+The check runs when you or the skill call it. It does not say that
 the signature is genuine, that the signer had the right to sign, or that a test is lawful: a person reads the document,
 and a lawyer where needed.
 
 These registers name people and say where systems are weak: keep `.emberdoor/registers/` out of git, as
 [Registers](/en/reference/registers/) explains.
+
+## The gate on active tests
+
+While the plugin is on, a hook reads each shell command in a session. A command that starts a known testing program is refused, unless a
+planned test, covered by its permission, has begun, is not over and holds every target in the command. Each covered run is written in
+`.emberdoor/audit/actions.jsonl` with the id of the permission.
+
+It has no override, and `enforcement` does not change it. For an exercise lab on an isolated network, write
+`"engagementGate": {"disabled": true, "reason": "…", "since": "YYYY-MM-DD"}` in `.emberdoor/config.json`: each run is then recorded with that
+reason, and each session says that the gate is off. `emberdoor doctor` does not know this key yet and reports it as unknown.
+
+It is a seatbelt. It does not see a renamed program, a script file that starts one, or a general program such as `curl`, and it does
+not see what you type outside Claude Code.
+
+## Agreeing on a test, and reporting it
+
+- `/emberdoor-security:write-engagement-rules` drafts the document two sides sign, with every section of NIST SP 800-115 Appendix B. A draft
+  permits nothing. Afterwards it writes the report, with the command, the time and the system of each finding.
+- `/emberdoor-security:run-test-phase` guides one of five phases with what to settle, cover, record and stop for. It says nothing while no
+  permission covers the test. It holds no commands and no payloads.
+
+## The work of the department
+
+| Skill | What it does |
+|---|---|
+| `plan-security-programme` | puts the open security risks and serious findings of every department in one order, with a decision and a person |
+| `check-cloud-and-cryptography` | compares a saved plan or export with what you forbid, and lists every algorithm your source names |
+| `check-detection-rules` | checks Sigma rules and their ATT&CK tags against a copy you saved |
+| `rehearse-an-attack` | records a hunt in saved logs, a tabletop exercise, and what detection saw of an authorised test |
 
 ## Agents
 
@@ -264,6 +293,4 @@ It never claims that a system is secure, monitored or free of compromise. A clea
 is correct or that every alert reached the queue. It never scans, tests or contacts a machine, and never writes or signs
 a permission.
 
-Not there yet: a gate that stops an offensive command outside a written permission, a check that an incident runbook
-saves evidence before it erases, proof of the day a KEV or EPSS copy was downloaded, detection rules, the security programme plan, the cloud posture check, hunt and tabletop records, the purple loop and
-the cryptographic inventory.
+Not there yet: proof of the day a KEV or EPSS copy was downloaded, and detection rules of its own.
