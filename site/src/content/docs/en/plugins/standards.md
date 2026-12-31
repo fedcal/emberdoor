@@ -113,6 +113,28 @@ Two packs carry a check you can also run alone:
 - What a repository cannot show, such as accidents at work or the use of energy, stays `undetermined` with a question for
   a person. ISO 14001, 45001 and 50001 also need a fact about the site: `site.operates-premises` or `site.has-employees`.
 
+## Records, flows and the set for an auditor
+
+One set of records in `.emberdoor/ims/` serves every management system standard you adopted: scope, policies, objectives,
+competence, audit programme, management reviews and nonconformities. `/emberdoor-standards:ims-setup` writes the empty
+files and fills them in with you. The scripts below read them, and the registers of the other plugins. Run each one with
+`node <plugin folder>/scripts/<name> --root .`.
+
+| Script | What it answers |
+|---|---|
+| `ims-check.mjs` | Are the nine shared records there, complete and in date? |
+| `flow-map-check.mjs --domain infra` | Did the work leave its records? Domains: product, infra, finance, customers, people, leadership. |
+| `gap-analysis.mjs` | For each control of the adopted standards: a record, a gap, a statement of a person, or an open question. |
+| `soa-build.mjs --check` | Is every control of Annex A of ISO/IEC 27001 decided, and every one left out explained? |
+| `evidence-pack.mjs --out <new folder>` | Five documents, copies of the records, and an index with a SHA-256 for each file. |
+
+Each one ends with 0 when it finds no gap, 1 when it finds one, and 2 when something could not be read. A question for a
+person ends with 0 and is always printed: a 0 does not mean that a standard is met.
+
+Emberdoor does not hold the list of Annex A, because the text of the standard is sold. Write the numbers from your own copy
+in `.emberdoor/ims/annex-controls.csv`, with the columns `id`, `control` and `edition`. The folder for the auditor can name
+people: look at it before you send it.
+
 ## Enable it
 
 <!-- gen:enable:start -->

@@ -116,6 +116,28 @@ Due pacchetti hanno un controllo che puoi lanciare anche da solo:
   domanda per una persona. ISO 14001, 45001 e 50001 chiedono anche un fatto sulla sede: `site.operates-premises` o
   `site.has-employees`.
 
+## Registrazioni, flussi e cartella per l'auditor
+
+Una sola serie di registrazioni in `.emberdoor/ims/` serve a tutte le norme sui sistemi di gestione che hai adottato: campo di
+applicazione, politiche, obiettivi, competenze, programma di audit, riesami della direzione e non conformità.
+`/emberdoor-standards:ims-setup` scrive i file vuoti e li compila con te. Gli script qui sotto leggono queste registrazioni e
+i registri degli altri plugin. Si avviano con `node <cartella del plugin>/scripts/<nome> --root .`.
+
+| Script | A che cosa risponde |
+|---|---|
+| `ims-check.mjs` | Le nove registrazioni comuni ci sono, sono complete e non sono scadute? |
+| `flow-map-check.mjs --domain infra` | Il lavoro ha lasciato le sue registrazioni? Ambiti: product, infra, finance, customers, people, leadership. |
+| `gap-analysis.mjs` | Per ogni controllo delle norme adottate: una registrazione, una lacuna, la dichiarazione di una persona o una domanda aperta. |
+| `soa-build.mjs --check` | Ogni controllo dell'Allegato A della ISO/IEC 27001 è stato deciso, e ogni esclusione è motivata? |
+| `evidence-pack.mjs --out <cartella nuova>` | Cinque documenti, le copie delle registrazioni e un indice con lo SHA-256 di ogni file. |
+
+Ognuno termina con 0 se non trova lacune, con 1 se ne trova e con 2 se qualcosa non si è potuto leggere. Una domanda per una
+persona termina con 0 e viene sempre stampata: uno 0 non vuol dire che la norma sia rispettata.
+
+Emberdoor non contiene l'elenco dell'Allegato A, perché il testo della norma è a pagamento. Scrivi i numeri, presi dalla tua
+copia, in `.emberdoor/ims/annex-controls.csv`, con le colonne `id`, `control` ed `edition`. La cartella per l'auditor può
+contenere nomi di persone: guardala prima di inviarla.
+
 ## Abilitarlo
 
 <!-- gen:enable:start -->

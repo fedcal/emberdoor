@@ -723,7 +723,7 @@
       "It reads plain text only: a Word, PDF or image file is named, and the answer is \"could not measure\", unless you accept the images with `--allow images`.",
       "The list starts from the standards Emberdoor itself cites; it is not complete for any field.",
       "The 25 standard packs hold our own checks: the texts of the ISO standards are sold and were not read, and no qualified person has confirmed a pack.",
-      "Nothing reads the publishers' pages on a schedule yet, and there are no role agents."
+      "A monthly job of the Emberdoor repository reads the publishers' pages; it does not run in your project. There are no role agents."
     ],
     "config": {
       "keys": [],

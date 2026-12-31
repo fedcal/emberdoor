@@ -3,7 +3,7 @@
  * records is a question, and a standard without a pack is named with "no checks", so that nobody takes silence for a yes.
  * Node standard library only.
  */
-import { adoptedIn } from './adopted.mjs';
+import { adoptedIn, strangeAdoptions } from './adopted.mjs';
 import { flowState, FLOWS } from './flows.mjs';
 import { joined, state } from './flow-state.mjs';
 import { ELEMENTS } from './ims-elements.mjs';
@@ -35,6 +35,8 @@ export function gapAnalysis(project) {
   const table = readJson(FLOWS);
   const catalogue = readJson(CATALOGUE);
   if (table.why || catalogue.why) return { why: table.why ?? catalogue.why };
+  const strange = strangeAdoptions(catalogue.value.rows, project.facts);
+  if (strange.length) return { why: `the project profile adopts ${strange.join(', ')}, which the catalogue does not know. The facts are listed by standards-list.mjs --json, field "adopts"` };
   const adopted = adoptedIn(catalogue.value.rows, project.facts);
   const flows = table.value.rows.map((r) => flowState(project, r));
   const done = new Map();

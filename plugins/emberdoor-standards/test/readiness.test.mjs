@@ -85,6 +85,10 @@ test('the analysis asks where nothing is recorded, and names what has no checks'
   const text = script('gap-analysis', root, '--markdown').stdout;
   assert.match(text, /an attestation, which is not a certificate/);
   assert.equal(script('gap-analysis', folder()).status, 2, 'nothing adopted');
+  const odd = (more) => script('gap-analysis', company({ '.emberdoor/compliance/profile.json': profile({ ...facts, ...more }) }));
+  assert.match(odd({ 'adopts.iso-27001': true }).stderr, /adopts\.iso-27001, which the catalogue does not know/);
+  assert.match(odd({ 'adopts.soc2': 'true' }).stderr, /a fact is true, false or "unknown"/);
+  assert.equal(odd({ 'adopts.soc2': 'true' }).status, 2);
 });
 
 test('a document may not say a verdict, nor quote more of a standard than the limit', () => {
