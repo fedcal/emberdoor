@@ -82,3 +82,17 @@ test('the result says which folder was examined, and whether it is the one that 
   assert.deepEqual(await examined(`/work/inside/${FORMER.folder}`), { folder: '/work/inside', here: true });
   assert.equal(await examined('not a path'), null);
 });
+
+test('a command of the delivery engine can run in another folder, while the plugin is still looked for from the project', async () => {
+  const { started, workbench } = setup();
+  const asked = [];
+  const start = async (file, args, options) => { asked.push({ file, args, ...options }); return done('{}'); };
+  assert.equal((await workbench.delivery('/project', ['status'], { cwd: '/copy', env: { SSH_AUTH_SOCK: '/s' }, timeoutMs: 7, start })).stdout, '{}');
+  const [{ file, args, cwd, env, timeoutMs }] = asked;
+  assert.deepEqual([file, args, cwd, env.SSH_AUTH_SOCK, env.HOME, timeoutMs], ['/a/node', [`/h/.claude/plugins/core/bin/${PRODUCT.command}.mjs`, 'delivery', 'status'], '/copy', '/s', '/h', 7]);
+  assert.ok(!started.some(({ cwd: folder }) => folder === '/copy'));
+  await workbench.delivery('/project', ['status']);
+  assert.deepEqual([started.at(-1).cwd, 'SSH_AUTH_SOCK' in started.at(-1).env], ['/project', false], 'without a word it is the project, with no sign-in');
+  assert.deepEqual(await workbench.delivery('/project', ['status'], { start: async () => ({ code: null, stdout: '', reason: 'too-much' }) }), { refused: 'too-much' });
+  assert.deepEqual(await setup({ plugin: { enabled: false } }).workbench.delivery('/project', ['status'], { cwd: '/copy', start }), { refused: 'disabled' });
+});

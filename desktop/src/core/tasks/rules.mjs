@@ -12,6 +12,7 @@
  * A problem is `{ at, code, line }`: `at` is a place in the file, whose names come from outside, and `line` is there
  * when the text could not be read as far as its values.
  */
+import { DELIVERY_NAME } from '../delivery-file.mjs';
 import { hidesSomething } from '../plain.mjs';
 import { JsonProblem, readText, valueOf } from '../json-text.mjs';
 import { changesIn } from '../line-changes.mjs';
@@ -19,7 +20,7 @@ import { COVER, looksLikeToken, withoutTokens } from '../secrets.mjs';
 
 export const RULES_NAME = 'tasks.json';
 export const TRACKER_NAME = 'tracker.json';
-/** The only files of a project that these parts read from the main branch or write. */
+/** The only files of a project that these parts write. */
 export const PROJECT_FILES = Object.freeze([RULES_NAME, TRACKER_NAME]);
 /** A longer file is not read, and none is written. */
 export const MAX_BYTES = 256 * 1024;
@@ -27,6 +28,11 @@ export const MAX_BYTES = 256 * 1024;
 export function needName(name) {
   if (!PROJECT_FILES.includes(name)) throw new Error('no such file of the tasks');
   return name;
+}
+
+/** What is read from the main branch, and the delivery file with them, which these parts never write. */
+export function needNameToRead(name) {
+  return name === DELIVERY_NAME ? name : needName(name);
 }
 
 const record = (required, properties) => ({ type: 'object', additionalProperties: false, required, properties });

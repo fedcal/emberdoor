@@ -4,6 +4,7 @@
  *
  *   read(project, name)      { state, text, branch, commit, folder, other }
  *   latest(project, names)   { [name]: the same }, all fetched now and out of one commit, also the map of the states
+ *   remote(project)          { state: 'read', address, format }, where the remote is and the kind of its ids, or a state without them
  *
  * `text` is there only when `state` is `read`. The others are `absent`; `link` for what is not a plain file in a plain
  * folder; `size`; `text` for what is not UTF-8; `no-git`; `no-repository`; `no-main-branch`; `not-fetched`, when the remote did not
@@ -28,7 +29,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { FORMER, PRODUCT } from '../../core/identity.mjs';
 import { looksLikeToken } from '../../core/secrets.mjs';
-import { MAX_BYTES, needName, RULES_NAME } from '../../core/tasks/rules.mjs';
+import { MAX_BYTES, needNameToRead, RULES_NAME } from '../../core/tasks/rules.mjs';
 import { readVariable } from '../environment.mjs';
 import { gitReaderOf } from './git-reader.mjs';
 
@@ -213,11 +214,20 @@ export function createMainBranchFile({ workbench: { describe }, env = {} }, { pr
       return Object.fromEntries(names.map((name) => [name, stopped]));
     }
   }
+  /** The address never has a password in it. */
+  async function remote(project) {
+    try {
+      const start = await starterOf(project, describe, startProgram) ?? stop('no-git');
+      const git = start(['-C', project]);
+      return Object.freeze({ state: 'read', address: await addressOf(git, protocols), format: (await layoutOf(git)).format });
+    } catch (error) { return stoppedAt(error, {}); }
+  }
   const asFetchedLast = ({ git, known }, act) => act({ git, commit: known.commit, prefix: '' });
-  const latest = async (project, names) => readAll(project, names.map(needName), withLatest);
+  const latest = async (project, names) => readAll(project, names.map(needNameToRead), withLatest);
 
   return Object.freeze({
     latest,
-    read: async (project, name) => (needName(name) === RULES_NAME ? await latest(project, [name]) : await readAll(project, [name], asFetchedLast))[name],
+    remote,
+    read: async (project, name) => (needNameToRead(name) === RULES_NAME ? await latest(project, [name]) : await readAll(project, [name], asFetchedLast))[name],
   });
 }

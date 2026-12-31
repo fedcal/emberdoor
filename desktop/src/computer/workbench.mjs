@@ -12,7 +12,7 @@ import { locateClaude, locateEmberdoor, locateNode, withoutProject } from './loc
 const DOCTOR_BUDGET_MS = 60_000;
 const notRun = (reason) => ({ verdict: 'not-run', reason, checks: [], unparsed: [], examined: null, at: null });
 /** Why a started program gave no result; anything else means that it never started. */
-const UNFINISHED = { timeout: 'timeout', ERR_CHILD_PROCESS_STDIO_MAXBUFFER: 'too-much', stopped: 'stopped' };
+const UNFINISHED = { timeout: 'timeout', 'too-much': 'too-much', ERR_CHILD_PROCESS_STDIO_MAXBUFFER: 'too-much', stopped: 'stopped' };
 
 /** Why the plugin's program is not started, or null. What Claude Code does not run, or did not get from us, this app does not run either. */
 export function whyNot(emberdoor, node) {
@@ -69,12 +69,15 @@ export function createWorkbench({ env, platform, home, files, run, now = () => n
     return { node: show(node), claude: show(claude), emberdoor: show(emberdoor) };
   }
 
-  /** Runs the plugin's own program in the project: `{ refused }` with why it did not, or what it printed. */
-  async function ask(project, args) {
+  /**
+   * Runs the plugin's own program in the project: `{ refused }` with why it did not, or what it printed. `cwd` is another folder to run
+   * it in, for what must not be read from the project; which plugin it is, and whether it is on, is still asked of the project.
+   */
+  async function ask(project, args, { cwd = project, env: more = {}, timeoutMs = DOCTOR_BUDGET_MS, start = run } = {}) {
     const { machine, node, emberdoor } = await look(project, { again: false });
     const refused = whyNot(emberdoor, node);
     if (refused) return { refused };
-    const result = await run(node.program, [emberdoor.cli, ...args], { cwd: project, env: machine.env, timeoutMs: DOCTOR_BUDGET_MS });
+    const result = await start(node.program, [emberdoor.cli, ...args], { cwd, env: { ...machine.env, ...more }, timeoutMs });
     return result.reason ? { refused: UNFINISHED[result.reason] ?? 'failed' } : result;
   }
 
@@ -91,8 +94,8 @@ export function createWorkbench({ env, platform, home, files, run, now = () => n
     return result.refused ? notChecked(result.refused) : parseCheck(result);
   }
 
-  /** The commands of the delivery engine, for the result of a task. */
-  const delivery = (project, args) => ask(project, ['delivery', ...args]);
+  /** The commands of the delivery engine, for the result of a task and for its record. */
+  const delivery = (project, args, options) => ask(project, ['delivery', ...args], options);
 
   return { inspect, doctor, checkDelivery, delivery, describe };
 }

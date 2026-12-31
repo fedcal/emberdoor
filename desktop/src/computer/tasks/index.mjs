@@ -6,6 +6,7 @@
 import { createAnalysisBranch } from './analysis-branch.mjs';
 import { createApprovalFiles } from './approval-files.mjs';
 import { createDeliveryProgram } from './delivery-program.mjs';
+import { createDeliveryRecord } from './delivery-record.mjs';
 import { createDigest } from './digest.mjs';
 import { createGitObjects } from './git-objects.mjs';
 import { createGithubDeploy } from './github-deploy.mjs';
@@ -17,6 +18,9 @@ import { createJiraProgram } from './jira-program.mjs';
 import { createMainBranchFile } from './main-branch-file.mjs';
 import { createProjectFileWriter } from './project-file-writer.mjs';
 import { createRecordBranch } from './record-branch.mjs';
+
+/** The record is read with the delivery file of the main branch, so it gets the reader of those files. */
+const recordOf = (given) => createDeliveryRecord({ ...given, mainBranchFile: createMainBranchFile(given) });
 
 export const createAdapters = (given) => Object.freeze({
   digest: createDigest(given),
@@ -31,6 +35,7 @@ export const createAdapters = (given) => Object.freeze({
   approvalFiles: createApprovalFiles(given),
   recordBranch: createRecordBranch(given),
   deliveryProgram: createDeliveryProgram(given),
+  deliveryRecord: recordOf(given),
   mainBranchFile: createMainBranchFile(given),
   projectFileWriter: createProjectFileWriter(given),
 });
