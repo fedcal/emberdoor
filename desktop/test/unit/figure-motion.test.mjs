@@ -36,7 +36,7 @@ function pageWith(figure) {
   const listeners = {};
   const animations = [animationOf(Infinity), animationOf(1, 2000)];
   const svg = {
-    classList: ['fg-svg', 'o0'], dataset: { key: 'a' }, isConnected: true,
+    classList: ['fg-svg', 'o0'], dataset: { key: 'a' }, isConnected: true, style: {},
     closest: (selector) => (selector === '.fg' ? { dataset: figure } : null),
     getAnimations: () => animations,
   };

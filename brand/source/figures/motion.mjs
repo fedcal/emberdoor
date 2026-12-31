@@ -5,7 +5,8 @@
  * with its turn a minute after the last news. It waits while nobody sees it, and the sheet goes from one desk to the
  * other. No timer and no frame loop: the end of a movement is told to the browser.
  *
- * It writes nothing on the figures. Call `scan` after each drawing and `stop` when the page goes away.
+ * The one thing it writes on a figure is `will-change`, only while something on it runs: a layer of its own spares the
+ * graphics process much work, and a still figure or one out of sight keeps none. Call `scan` after each drawing and `stop` when the page goes away.
  */
 import { playStyle } from './work.mjs';
 
@@ -119,10 +120,17 @@ export function figureMotion(root, { still = '[data-motion=none]', moving = '[da
   /** What was done once is over, until there is other news. */
   const hush = (key) => { if (memory.has(key)) memory.set(key, { ...memory.get(key), gesture: OVER }); };
 
+  /** A layer of its own for a drawing on which something runs, and none otherwise. */
+  const lift = (svg) => {
+    const layer = movesOf(svg).some((animation) => animation.playState === 'running') ? 'transform' : '';
+    if ((svg.style.willChange ?? '') !== layer) svg.style.willChange = layer;
+  };
+
   const settle = (svg) => {
     const entry = recallDesk(svg);
     if (figures.get(svg).seen && !page.hidden) for (const animation of movesOf(svg)) place(animation, entry, Date.now());
     else for (const animation of movesOf(svg)) if (animation.playState === 'running') animation.pause();
+    lift(svg);
   };
   const settleAll = () => { for (const svg of figures.keys()) settle(svg); };
   const eye = new view.IntersectionObserver((entries) => {
@@ -178,12 +186,20 @@ export function figureMotion(root, { still = '[data-motion=none]', moving = '[da
     else if (svg) scan();
   };
 
+  /** One movement is over or taken away: it may have been the last on its figure. */
+  const over = ({ target }) => {
+    const svg = target.closest?.('.fg-svg');
+    if (svg && figures.has(svg)) lift(svg);
+  };
+  const ENDS = ['animationend', 'animationcancel'];
+
   const marks = new view.MutationObserver(stopOrGo);
   marks.observe(root, { attributes: true, subtree: true });
   for (let above = root.parentElement; above; above = above.parentElement) marks.observe(above, { attributes: true });
   lessMotion.addEventListener('change', stopOrGo);
   page.addEventListener('visibilitychange', settleAll);
   root.addEventListener('animationstart', born);
+  for (const name of ENDS) root.addEventListener(name, over);
 
   return Object.freeze({
     scan,
@@ -194,6 +210,8 @@ export function figureMotion(root, { still = '[data-motion=none]', moving = '[da
       lessMotion.removeEventListener('change', stopOrGo);
       page.removeEventListener('visibilitychange', settleAll);
       root.removeEventListener('animationstart', born);
+      for (const name of ENDS) root.removeEventListener(name, over);
+      for (const svg of figures.keys()) svg.style.willChange = '';
       for (const flight of flying.values()) flight.cancel();
       flying.clear();
       figures.clear();

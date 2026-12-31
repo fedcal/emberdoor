@@ -242,3 +242,26 @@ test('a figure that nobody sees waits, and what is no longer there is let go', a
   assert.ok(found.seen > 3 && found.back > 3, JSON.stringify(found));
   assert.deepEqual([found.away, found.left], [0, 0]);
 });
+
+test('only a figure that moves has a layer of its own', async () => {
+  const layers = () => page.evaluate(() => [...room.querySelectorAll('.fg-svg')].map((one) => getComputedStyle(one).willChange));
+  await page.evaluate(() => {
+    draw(kit.desk({ ...worker, state: 'working', live: true, since: ago(0) }), kit.desk({ ...worker, key: 'b', state: 'resting', since: ago(20_000) }), kit.desk({ ...worker, key: 'c', state: 'working', live: true, since: ago(90_000) }));
+  });
+  assert.deepEqual(await layers(), ['transform', 'auto', 'auto']);
+  await page.evaluate(async () => { document.documentElement.dataset.motion = 'none'; await frames(3); });
+  assert.deepEqual(await layers(), ['auto', 'auto', 'auto']);
+  await page.evaluate(async () => { delete document.documentElement.dataset.motion; await frames(3); });
+  assert.deepEqual(await layers(), ['transform', 'auto', 'auto']);
+  const away = await page.evaluate(async () => {
+    room.querySelector('.fg').style.cssText = 'display:inline-block;margin-top:5000px';
+    await wait(300);
+    return getComputedStyle(room.querySelector('.fg-svg')).willChange;
+  });
+  assert.equal(away, 'auto');
+  // What is done once ends, and its layer with it.
+  await page.evaluate(() => { draw(kit.desk({ ...worker, key: 'e', state: 'resting', move: 'sit', since: ago(0) })); });
+  assert.deepEqual(await layers(), ['transform']);
+  await page.evaluate(async () => { for (const one of animations()) one.finish(); await frames(3); });
+  assert.deepEqual(await layers(), ['auto']);
+});
