@@ -91,10 +91,15 @@ ci sei. Un controllo pulito non dice che l'evidenza è sufficiente.
 
 - `service-level-report.mjs --file <items.json>` legge un export salvato del tuo tracker: gli incidenti per gravità, il tempo
   fino alla prima risposta e al ripristino, e i cambiamenti seguiti da un incidente. Ogni cifra ha accanto il numero di casi.
-  Una voce appartiene a un servizio con l'etichetta `service:<id>`. I tempi sono di calendario, notti comprese.
+  Una voce appartiene a un servizio con l'etichetta `service:<id>`. I tempi sono i minuti dentro `service.hours`:
+  `"always"`, cioè sempre, oppure per esempio `{ "timeZone": "Europe/Rome", "days": ["mon", "tue", "wed", "thu", "fri"], "from": "09:00", "to": "18:00", "closedOn": ["2026-12-25"] }`.
+  I giorni festivi contano, se non li scrivi in `closedOn`. Ogni obiettivo di `service.review.objectives`, per esempio
+  `{ "service": "shop", "figure": "restore", "statistic": "p85", "atMostMinutes": 240 }`, risulta raggiunto (`met`) o mancato (`missed`), con il
+  valore misurato. I documenti SLO di un servizio sono indicati come non misurati: un tracker non li mostra.
 - `live-verify.mjs` manda una sola GET a ogni indirizzo del registro `live-probes`. È spento finché non scrivi
   `service.liveVerify.enabled`, e chiede solo agli host di `service.targets.production`. Ogni richiesta è scritta in
-  `.emberdoor/audit/live-verify.jsonl` prima di partire.
+  `.emberdoor/audit/live-verify.jsonl` prima di partire, senza ciò che segue `?`: non tenere chiavi nel percorso. Un host il cui nome porta
+  al tuo computer o a una rete privata viene rifiutato, a meno che tu non scriva `service.liveVerify.allowPrivate: true`.
 - `problem-check.mjs` trova una causa che è tornata senza una scheda del problema, e una correzione definitiva che non ha retto.
 
 Ognuno risponde 0 quando non c'è nulla da correggere e 2 quando non ha potuto misurare. Gli ultimi due rispondono 1 con i rilievi.

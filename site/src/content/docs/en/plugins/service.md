@@ -90,10 +90,15 @@ are away. A clean check does not say the evidence is good enough.
 
 - `service-level-report.mjs --file <items.json>` reads a saved export of your tracker: incidents by severity, the time to a
   first response and to a restore, and the changes followed by an incident. Each figure stands with its number of cases.
-  An item belongs to a service by the label `service:<id>`. Times are calendar time, nights included.
+  An item belongs to a service by the label `service:<id>`. Times are the minutes inside `service.hours`:
+  `"always"`, or for example `{ "timeZone": "Europe/Rome", "days": ["mon", "tue", "wed", "thu", "fri"], "from": "09:00", "to": "18:00", "closedOn": ["2026-12-25"] }`.
+  Public holidays count unless you list them in `closedOn`. Each objective of `service.review.objectives`, for example
+  `{ "service": "shop", "figure": "restore", "statistic": "p85", "atMostMinutes": 240 }`, is reported as met or missed with its measured
+  value. The SLO documents of a service are named as not measured: a tracker does not show them.
 - `live-verify.mjs` sends one GET to each address of the register `live-probes`. It is off until you write
   `service.liveVerify.enabled`, and asks only the hosts of `service.targets.production`. Each request is written in
-  `.emberdoor/audit/live-verify.jsonl` before it is sent.
+  `.emberdoor/audit/live-verify.jsonl` before it is sent, without what follows `?`: keep no key in the path. A host whose name leads
+  to your computer or to a private network is refused, unless you write `service.liveVerify.allowPrivate: true`.
 - `problem-check.mjs` finds a cause that came back with no problem record, and a permanent fix that did not hold.
 
 Each answers 0 when there is nothing to correct and 2 when it could not measure. The last two answer 1 with findings.

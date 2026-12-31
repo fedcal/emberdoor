@@ -7,7 +7,17 @@
       "readBy": [
         "scripts/service-level-report.mjs"
       ],
-      "description": "periodDays: how many days the report covers. incidentLabels and changeLabels: the labels your tracker gives to an incident and to a change. severityLabels: the labels for its severity. changeWindowHours: how many hours after a change an incident counts as following it. None has a default."
+      "description": "periodDays: how many days the report covers. incidentLabels and changeLabels: the labels your tracker gives to an incident and to a change. severityLabels: the labels for its severity. changeWindowHours: how many hours after a change an incident counts as following it. objectives: a list of { service, figure (firstResponse or restore), statistic (median or p85), atMostMinutes }, each reported as met or missed. None has a default."
+    },
+    "hours": {
+      "type": [
+        "string",
+        "object"
+      ],
+      "readBy": [
+        "scripts/service-level-report.mjs"
+      ],
+      "description": "In which hours somebody answers: always, or an object with timeZone, days (mon to sun), from, to and closedOn, a list of days. Times are counted inside them."
     },
     "liveVerify": {
       "type": "object",

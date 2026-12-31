@@ -7,6 +7,8 @@ import path from 'node:path';
 import { after, test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 
+import { minutesWithin, readHours } from '../lib/service-hours.mjs';
+import * as clock from '../lib/zones.mjs';
 import { run as live } from '../scripts/live-verify.mjs';
 import { run as problems } from '../scripts/problem-check.mjs';
 import { run as report } from '../scripts/service-level-report.mjs';
@@ -33,14 +35,14 @@ const ask = async (run, argv, opts = {}) => {
 const rules = (r) => [...new Set(r.findings.map((f) => f.rule))].sort();
 
 test('the shared files are the same as in emberdoor-security', () => {
-  for (const f of ['kernel', 'cli', 'entry', 'check-run']) assert.equal(fs.readFileSync(fileURLToPath(new URL(`../lib/${f}.mjs`, import.meta.url)), 'utf8'), fs.readFileSync(fileURLToPath(new URL(`../../emberdoor-security/lib/${f}.mjs`, import.meta.url)), 'utf8'), f);
+  for (const f of ['kernel', 'cli', 'entry', 'check-run', 'zones']) assert.equal(fs.readFileSync(fileURLToPath(new URL(`../lib/${f}.mjs`, import.meta.url)), 'utf8'), fs.readFileSync(fileURLToPath(new URL(`../../emberdoor-security/lib/${f}.mjs`, import.meta.url)), 'utf8'), f);
 });
 
 const REVIEW = { periodDays: 30, incidentLabels: ['Incident'], changeLabels: ['change'], severityLabels: ['sev1', 'sev2'], changeWindowHours: 24 };
 const item = (sourceId, labels, createdAt, more = {}) => ({ schema: 'tracker-item.v1', producedBy: 'x', provider: 'github', sourceId, title: 'Private: Ada Example cannot sign in', type: 'bug', state: 'done', nativeState: 'closed', labels, createdAt, updatedAt: createdAt, ...more });
 const incident = (id, opened, response, restored, more = {}) => item(id, ['incident', 'service:shop', 'sev1'], opened, { closedAt: restored, flow: { historyRead: true, ...(response ? { enteredInProgress: response } : {}), ...(restored ? { enteredDone: restored } : {}) }, ...more });
 const T = (m) => new Date(Date.parse('2026-12-10T10:00:00Z') + m * 60_000).toISOString();
-const tell = (items, review = REVIEW) => ask(report, ['--root', project({ 'items.json': items, '.emberdoor/config.json': { service: { review } } }), '--file', 'items.json']);
+const tell = (items, review = REVIEW, hours = 'always', registers = {}) => ask(report, ['--root', project({ 'items.json': items, '.emberdoor/config.json': { service: { review, hours } } }, registers), '--file', 'items.json']);
 
 test('each figure has the number of cases behind it, and an incident with no end is left out and named', async () => {
   const r = await tell([incident('#1', T(0), T(10), T(60)), incident('#2', T(100), T(130), T(300)), incident('#3', T(200), T(205), undefined, { state: 'in-progress' }),
@@ -55,6 +57,47 @@ test('each figure has the number of cases behind it, and an incident with no end
   assert.match(r.plain, /median 60 min, 85th percentile 200 min \(2 cases, 1 left out/);
   assert.match(r.plain, /open-or-unrecorded: #3/);
   assert.doesNotMatch(r.plain + r.text, /Ada|sign in/);
+});
+
+const OFFICE = { timeZone: 'Europe/Rome', days: ['mon', 'tue', 'wed', 'thu', 'fri'], from: '09:00', to: '18:00' };
+
+test('times are counted inside the hours of the service: nights, week-ends and closed days are left out', async () => {
+  // Friday 11 December 2026, 17:30 in Rome (16:30Z), answered on Monday at 09:15 and restored on Tuesday at 10:00.
+  const one = [incident('#1', '2026-12-11T16:30:00Z', '2026-12-14T08:15:00Z', '2026-12-15T09:00:00Z')];
+  const [shop] = (await tell(one, REVIEW, OFFICE)).services;
+  assert.deepEqual([shop.firstResponse.median, shop.restore.median], [45, 30 + 540 + 60]);
+  const [closed] = (await tell(one, REVIEW, { ...OFFICE, closedOn: ['2026-12-14'] })).services;
+  assert.deepEqual([closed.firstResponse.median, closed.restore.median], [30, 30 + 60]);
+  assert.equal((await tell(one, REVIEW, 'always')).services[0].firstResponse.median, 3825);
+});
+
+test('a day on which the clock changes, and an evening that ends at midnight', () => {
+  const hours = (more) => readHours({ ...OFFICE, days: ['sun'], ...more }, clock).hours;
+  const day = [Date.parse('2026-10-24T22:00:00Z'), Date.parse('2026-10-25T23:00:00Z')];
+  assert.equal(minutesWithin(hours({ from: '00:00', to: '24:00' }), ...day), 25 * 60);
+  assert.equal(minutesWithin(hours({ from: '20:00', to: '24:00' }), ...day), 240);
+  assert.equal(minutesWithin(hours(), ...day), 540);
+});
+
+test('each objective is met or missed with its value, and a document no tracker shows is said to be not measured', async () => {
+  const goal = (figure, statistic, atMostMinutes, service = 'shop') => ({ service, figure, statistic, atMostMinutes });
+  const items = [incident('#1', T(0), T(10), T(60)), incident('#2', T(100), T(130), T(300))];
+  const r = await tell(items, { ...REVIEW, objectives: [goal('firstResponse', 'median', 10), goal('restore', 'p85', 120), goal('restore', 'median', 60, 'mail')] }, 'always', { services: [{ ...SERVICE, objectives: ['docs/slo/shop.md'] }], landscape: [{ id: 's' }] });
+  assert.equal(r.code, 0, r.text);
+  assert.deepEqual(r.objectives.map((o) => [o.answer, o.measured, o.cases]), [['met', 10, 2], ['missed', 200, 2], ['no-occurrence', null, 0]]);
+  assert.match(r.plain, /85th percentile at most 120 min: missed, measured 200 min \(2 cases\)/);
+  assert.match(r.plain, /docs\/slo\/shop\.md: not measured/);
+  assert.match(r.plain, /mail:\n?\s*objective: restore, median at most 60 min: no-occurrence/);
+});
+
+test('no hours, or hours and objectives nobody can read, are not measured', async () => {
+  const one = [incident('#1', T(0), T(10), T(60))];
+  for (const hours of [undefined, 'office hours', {}, { ...OFFICE, timeZone: 'CET' }, { ...OFFICE, days: ['Monday'] }, { ...OFFICE, from: '9' }, { ...OFFICE, to: '08:00' }, { ...OFFICE, closedOn: ['25/12/2026'] }]) {
+    const r = await tell(one, REVIEW, hours ?? null);
+    assert.equal(r.code, 2);
+    assert.match(r.plain, /service\.hours/);
+  }
+  for (const objectives of ['x', [{}], [{ service: 'shop', figure: 'uptime', statistic: 'median', atMostMinutes: 5 }]]) assert.equal((await tell(one, { ...REVIEW, objectives })).code, 2);
 });
 
 test('a period with no incident says no-occurrence and no percentage', async () => {

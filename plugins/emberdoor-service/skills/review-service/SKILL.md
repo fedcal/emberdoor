@@ -22,7 +22,10 @@ node "${CLAUDE_PLUGIN_ROOT}/scripts/service-level-report.mjs" --file <items.json
 ```
 
 The file holds `tracker-item.v1` items saved from the tracker. Repeat each figure with its number of cases, and what was left out. Three cases
-are three cases: draw no trend from them. `no-occurrence` is never "100 %". The times are calendar time, nights included.
+are three cases: draw no trend from them. `no-occurrence` is never "100 %". The times are minutes
+inside `service.hours` (`"always"`, or an object with `timeZone`, `days`, `from`, `to` and `closedOn`). Public holidays count unless they are in
+`closedOn`. An objective of `service.review.objectives` is reported as met or missed with its measured value; an SLO document of the register
+`services` is named as not measured, because a tracker does not show it.
 
 ## After a change
 
