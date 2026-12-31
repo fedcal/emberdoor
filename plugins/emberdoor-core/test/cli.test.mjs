@@ -23,6 +23,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { execFileSync, spawnSync } from './bounded-spawn.mjs';
+import { ended } from './installer-status.mjs';
 import { fileURLToPath } from 'node:url';
 import { SUPPORTED_AI_AGENT } from './runtime-fixture.mjs';
 
@@ -1620,7 +1621,7 @@ describe('scripts/install.mjs argument validation', () => {
   test('an unknown profile names the ones that exist and exits 1', () => {
     const dir = makeProject();
     const r = runInstall(['--target', dir, '--profile', 'nope']);
-    assert.equal(r.status, 1);
+    ended(r, 1);
     assert.match(r.stderr, /error: unknown profile "nope"/);
     assert.match(r.stderr, /Available: /);
     for (const id of PROFILE_IDS) {
@@ -1632,7 +1633,7 @@ describe('scripts/install.mjs argument validation', () => {
   test('an unknown mode exits 1 without touching the target', () => {
     const dir = makeProject();
     const r = runInstall(['--target', dir, '--mode', 'sideways']);
-    assert.equal(r.status, 1);
+    ended(r, 1);
     assert.match(r.stderr, /error: unknown mode "sideways"/);
     assert.equal(fs.existsSync(path.join(dir, '.claude')), false, 'a validation failure must not half-install');
     assert.equal(fs.existsSync(path.join(dir, 'CLAUDE.md')), false);
@@ -1642,7 +1643,7 @@ describe('scripts/install.mjs argument validation', () => {
   test('an unknown plugin exits 1 and names it', () => {
     const dir = makeProject();
     const r = runInstall(['--target', dir, '--plugins', 'emberdoor-core,emberdoor-nonexistent']);
-    assert.equal(r.status, 1);
+    ended(r, 1);
     assert.match(r.stderr, /error: unknown plugin "emberdoor-nonexistent"/);
     assert.equal(fs.existsSync(path.join(dir, '.claude')), false);
   });
@@ -1651,14 +1652,14 @@ describe('scripts/install.mjs argument validation', () => {
     const dir = makeProject();
     const missing = path.join(dir, 'no-such-project');
     const r = runInstall(['--target', missing]);
-    assert.equal(r.status, 1);
+    ended(r, 1);
     assert.match(r.stderr, /error: target directory does not exist/);
     assert.equal(fs.existsSync(missing), false, 'the installer must not conjure the target it was told to install into');
   });
 
   test('refuses to install Emberdoor into the Emberdoor repository itself', () => {
     const r = runInstall(['--target', REPO]);
-    assert.equal(r.status, 1);
+    ended(r, 1);
     assert.match(r.stderr, /refusing to install Emberdoor into the Emberdoor repository itself/);
   });
 
@@ -1947,7 +1948,7 @@ describe('install record: .emberdoor/install-state.json', () => {
 
   test('marketplace install records no files but still writes the record', () => {
     const dir = makeProject();
-    assert.equal(runInstall(['--target', dir]).status, 0);
+    ended(runInstall(['--target', dir]));
     const state = readJson(path.join(dir, '.emberdoor', 'install-state.json'));
     assert.equal(state.mode, 'marketplace');
     assert.deepEqual(state.files, []);
@@ -1955,7 +1956,7 @@ describe('install record: .emberdoor/install-state.json', () => {
 
   test('--dry-run install writes no record', () => {
     const dir = makeProject();
-    assert.equal(runInstall(['--target', dir, '--mode', 'local', '--dry-run']).status, 0);
+    ended(runInstall(['--target', dir, '--mode', 'local', '--dry-run']));
     assert.equal(fs.existsSync(path.join(dir, '.emberdoor')), false);
   });
 });
@@ -2029,7 +2030,7 @@ describe('emberdoor uninstall', () => {
     const agents = path.join(dir, '.claude', 'agents');
     fs.mkdirSync(agents, { recursive: true });
     fs.writeFileSync(path.join(agents, 'context-broker.md'), 'my own agent with a colliding name\n');
-    assert.equal(runInstall(['--target', dir, '--mode', 'local', '--plugins', 'emberdoor-core']).status, 0);
+    ended(runInstall(['--target', dir, '--mode', 'local', '--plugins', 'emberdoor-core']));
     const state = readJson(path.join(dir, '.emberdoor', 'install-state.json'));
     assert.equal(state.files.find((f) => f.path === '.claude/agents/context-broker.md').preexisting, true);
     const r = runCli(dir, ['uninstall', '--apply']);
@@ -2104,7 +2105,7 @@ describe('install record: edge cases', () => {
 
   test('installing twice then uninstalling leaves no Emberdoor hook behind', () => {
     const { dir } = localInstall();
-    assert.equal(runInstall(['--target', dir, '--mode', 'local', '--plugins', 'emberdoor-core']).status, 0);
+    ended(runInstall(['--target', dir, '--mode', 'local', '--plugins', 'emberdoor-core']));
     assert.equal(runCli(dir, ['uninstall', '--apply']).status, 0);
     const file = path.join(dir, '.claude', 'settings.json');
     assert.equal(fs.existsSync(file), false, 'a settings.json the installer created, and now emptied, is removed');
