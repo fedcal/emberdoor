@@ -703,7 +703,7 @@ See [the security plugin](/en/plugins/security/).
 ```json
 {
   "schema": "test-authorization.v1",
-  "producedBy": "emberdoor-core:register:test-authorisations",
+  "producedBy": "the register test-authorisations",
   "authorizationId": "auth-2027-01",
   "client": "Example Shop",
   "authorizer": { "name": "Ada Example", "role": "managing director" },

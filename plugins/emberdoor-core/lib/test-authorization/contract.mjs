@@ -9,7 +9,7 @@ const place = (evidence) => (typeof evidence === 'object' && evidence !== null ?
 const given = (o) => Object.fromEntries(Object.entries(o).filter(([, v]) => v !== undefined));
 
 export const authorizationOf = (row) => given({
-  schema: 'test-authorization.v1', producedBy: 'emberdoor-core:register:test-authorisations', authorizationId: row.id, client: row.client,
+  schema: 'test-authorization.v1', producedBy: 'the register test-authorisations', authorizationId: row.id, client: row.client,
   authorizer: given({ name: row.authoriser, role: row.authoriserRole }), signedDocument: row.document, signedOn: row.signedOn,
   window: given({ start: row.validFrom, end: row.validTo, timeZone: row.timeZone, allowedHours: row.allowedHours, allowedDays: row.allowedDays }),
   inScope: row.inScope, exclude: row.outOfScope ?? [],
