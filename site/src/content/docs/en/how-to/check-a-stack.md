@@ -104,6 +104,7 @@ rust runs code of this project: Cargo compiles and runs the build scripts (build
 | `cpp` | `cppcheck` | none |
 | `flutter` | `dart analyze` | none: with an analyzer plugin it does not start |
 | `swift` | `swiftlint lint` | none |
+| `php` | `php -l`, and the PHPStan in `vendor/bin` | the Composer autoloader, and the bootstrap files and extensions that the PHPStan configuration names |
 | `angular`, `dotnet`, `go`, `jvm`, `python`, `react-next` | no tool, only the checks of the pack | none |
 
 Emberdoor passes no option that changes a file, and asks the tools for no download. It cannot promise the same for
@@ -203,6 +204,16 @@ The same list, in the words of the pack, is printed by `stacks show`. A clean an
 - Packages fetched into `.build`, `Pods` or `Carthage`: SwiftLint reads them too unless `.swiftlint.yml` excludes them.
 - Xcode project settings, signing, deployment targets and the rules of the App Store.
 - Which folders `.swiftlint.yml` leaves out: SwiftLint names only the files it read.
+
+### PHP (`php`)
+
+- What the bootstrap files, the autoloader and the PHPStan extensions of the project do.
+- Problems the project tells PHPStan to leave out, with its level, `ignoreErrors`, `excludePaths` or a baseline.
+- The cache of PHPStan when its configuration sets `tmpDir`: PHPStan writes there, also inside the project.
+- Known vulnerabilities in the packages. `stacks show` prints the audit command, which asks a registry.
+- Templates of Blade or Twig, and PHP in files that do not end in `.php` or `.phtml`.
+- Types and calls in a project that does not have PHPStan: there only `php -l` runs.
+- Psalm, PHP_CodeSniffer and PHP-CS-Fixer.
 
 ### Angular (`angular`)
 

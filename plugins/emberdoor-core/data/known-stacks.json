@@ -40,7 +40,7 @@
       ] }
     },
     { "id": "rust", "name": "Rust", "planned": "M104", "pack": { "plugin": "emberdoor-dev", "id": "rust" }, "detect": { "stacks": ["rust"] } },
-    { "id": "php", "name": "PHP", "planned": "M104", "detect": { "stacks": ["php"] } },
+    { "id": "php", "name": "PHP", "planned": "M104", "pack": { "plugin": "emberdoor-dev", "id": "php" }, "detect": { "stacks": ["php"] } },
     { "id": "ruby", "name": "Ruby and Rails", "planned": "M104", "detect": { "stacks": ["ruby"] } },
     { "id": "swift", "name": "Swift and iOS", "planned": "M52", "pack": { "plugin": "emberdoor-dev", "id": "swift" }, "detect": { "stacks": ["swift"] } },
     { "id": "cpp", "name": "C and C++", "planned": "M104", "pack": { "plugin": "emberdoor-dev", "id": "cpp" }, "detect": { "stacks": ["cpp"] } },

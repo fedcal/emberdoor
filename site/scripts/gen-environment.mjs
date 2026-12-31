@@ -86,6 +86,16 @@ const VARS = [
     it: 'Impostazione di Claude Code che sposta la sua cartella dei plugin, `~/.claude/plugins` se non è impostata. `emberdoor profile` e `scripts/install.mjs` vi leggono, senza mai scriverci, il nome con cui è registrato il marketplace.',
   },
   {
+    name: 'EMBERDOOR_TOOL_TOP', audience: 'internal',
+    en: 'The top of the repository, which `emberdoor stacks check` gives to a pack script that starts a tool: a program inside it is not taken from PATH.',
+    it: 'La radice del repository, che `emberdoor stacks check` passa a uno script di un pacchetto che avvia uno strumento: un programma al suo interno non viene preso dal PATH.',
+  },
+  {
+    name: 'EMBERDOOR_TOOL_TIMEOUT_MS', audience: 'internal',
+    en: 'The time, in milliseconds, that `emberdoor stacks check` gives to a pack script for its tool. It follows `--timeout`.',
+    it: 'Il tempo, in millisecondi, che `emberdoor stacks check` dà a uno script di un pacchetto per il suo strumento. Segue `--timeout`.',
+  },
+  {
     name: 'CARGO_HOME', audience: 'user',
     en: 'The folder of Cargo. The Rust pack of `emberdoor stacks check` reads `config.toml` there, to see whether a setting hides the warnings of Clippy. Without it: `.cargo` in your home folder.',
     it: 'La cartella di Cargo. Il pacchetto Rust di `emberdoor stacks check` legge lì `config.toml`, per vedere se un\'impostazione nasconde gli avvisi di Clippy. Se manca: `.cargo` nella tua cartella personale.',

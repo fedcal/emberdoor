@@ -30,7 +30,7 @@ const UNKNOWN = 'could-not-measure';
  * Each read on 2026-12-31: doc.rust-lang.org/cargo/reference/config.html, rust-lang.github.io/rustup/environment-variables.html,
  * go.dev/ref/mod, go.dev/doc/toolchain. BUNDLE_FROZEN was tried: without it `bundle exec` writes a missing Gemfile.lock.
  */
-const NOTHING_FETCHED = Object.freeze({ CARGO_NET_OFFLINE: 'true', RUSTUP_AUTO_INSTALL: '0', GOPROXY: 'off', GOTOOLCHAIN: 'local', BUNDLE_FROZEN: 'true' });
+export const NOTHING_FETCHED = Object.freeze({ CARGO_NET_OFFLINE: 'true', RUSTUP_AUTO_INSTALL: '0', GOPROXY: 'off', GOTOOLCHAIN: 'local', BUNDLE_FROZEN: 'true' });
 const COLOUR = /\u001b\[[0-9;]*m/g;
 
 const isFile = (f) => { try { return fs.statSync(f).isFile(); } catch { return false; } };

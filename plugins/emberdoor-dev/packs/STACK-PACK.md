@@ -21,6 +21,7 @@ Take the first that fits.
 | comparing a version with its support dates | `lifecycle`: the product's id | the dates are in one dated table; a pack never holds a version or a date of its own |
 | a static tool projects of this stack already have | `tools` | the tool knows the language; a pattern would not |
 | one file and one pattern, or a file that must exist | `checks`, kind `regex`, `json-path` or `glob` | no code |
+| a tool that no single run answers for: several runs, or a report to read as JSON | `checks`, kind `script`, with the tool in `starts` | use `scripts/shared/tool.mjs`: no shell, nothing fetched, the time of a tool |
 | several files read together | `checks`, kind `script`, under `scripts/<pack id>/` | code only where data does not reach |
 | nothing but a reader | `reading` | it is shown as unread, never as a finding |
 

@@ -1,0 +1,100 @@
+{
+  "schema": "pack.v6",
+  "pack": {
+    "id": "php",
+    "kind": "stack",
+    "name": "PHP",
+    "scope": "A Composer project: what php -l and the PHPStan of the project report, and what only a reader can judge.",
+    "lastReviewed": null
+  },
+  "boundary": {
+    "never": [
+      "says that code is correct or secure: it reports what these checks can see",
+      "runs Composer, asks for a download, or gives a tool an option that changes a file of the project",
+      "calls a project clean when PHPStan found no file, stopped early or counted more than could be read",
+      "turns an item of the reading list into a finding: no tool looked at it"
+    ],
+    "notCovered": [
+      "What the bootstrap files, the autoloader and the PHPStan extensions of the project do: they are programs, and could change a file or use the network",
+      "Problems that the project tells PHPStan to leave out: its level, ignoreErrors, excludePaths and a baseline decide what is reported",
+      "The cache of PHPStan when the configuration sets tmpDir: it is written there, also inside the project",
+      "Known vulnerabilities in the packages: the audit command is shown, and it asks a registry, so the pack does not run it",
+      "Templates of Blade or Twig, and PHP in files with another ending than .php and .phtml",
+      "Types and calls in a project that does not have PHPStan: there only php -l runs",
+      "Psalm, PHP_CodeSniffer and PHP-CS-Fixer: run the ones the project has"
+    ]
+  },
+  "stack": {
+    "detect": { "stacks": ["php"] },
+    "runsCode": "PHPStan loads the Composer autoloader, the bootstrap files and the extensions that its configuration names, and those are programs of the project and of its packages. php -l runs no code of the project.",
+    "verify": [
+      { "kind": "test", "command": "composer test", "needs": [{ "kind": "json-path", "target": "composer.json", "path": "$.scripts.test" }] },
+      { "kind": "test", "command": "vendor/bin/phpunit", "needs": [{ "kind": "glob", "target": "phpunit.{xml,xml.dist,dist.xml}" }] },
+      { "kind": "lint", "command": "vendor/bin/phpstan analyse", "needs": [{ "kind": "glob", "target": "phpstan.{neon,neon.dist,dist.neon}" }] },
+      { "kind": "audit", "command": "composer audit" }
+    ],
+    "lifecycle": ["php"],
+    "checks": [
+      {
+        "id": "syntax",
+        "title": "PHP cannot read a file, or warns while it reads it",
+        "severity": "high",
+        "kind": "script",
+        "target": "scripts/php/check.mjs",
+        "args": ["syntax"],
+        "starts": "php -l",
+        "failureMode": "The file ends every request that loads it with a parse error, and only that request shows it.",
+        "remedy": "Correct the line PHP names. A deprecation names code that a later version of PHP refuses.",
+        "source": { "title": "PHP manual: command line options", "url": "https://www.php.net/manual/en/features.commandline.options.php", "checkedOn": "2026-12-31" }
+      },
+      {
+        "id": "phpstan",
+        "title": "PHPStan reports a problem",
+        "severity": "medium",
+        "kind": "script",
+        "target": "scripts/php/check.mjs",
+        "args": ["phpstan"],
+        "starts": "php vendor/bin/phpstan analyse --no-progress --no-ansi --error-format=json",
+        "needs": [{ "kind": "glob", "target": "phpstan.{neon,neon.dist,dist.neon}" }, { "kind": "json-path", "target": "composer.json", "path": "$['require-dev']['phpstan/phpstan']" }, { "kind": "json-path", "target": "composer.json", "path": "$.require['phpstan/phpstan']" }],
+        "failureMode": "The code calls something that is not there, or passes and returns another type than it says: the call fails, or goes on with a wrong value.",
+        "remedy": "Correct the code at the line. An entry in the baseline hides the problem and does not solve it.",
+        "source": { "title": "PHPStan: command line usage", "url": "https://phpstan.org/user-guide/command-line-usage", "checkedOn": "2026-12-31" }
+      }
+    ],
+    "tools": [],
+    "reading": [
+      {
+        "id": "sql-by-hand",
+        "title": "A query is put together from data",
+        "severity": "high",
+        "look": "Strings with SQL that contain a variable or a concatenation, and raw methods of the framework such as DB::raw and whereRaw. Every value belongs in a bound parameter, and a column or table name in a list of allowed names.",
+        "failureMode": "Whoever sends the value changes the query: they read, change or delete data of others.",
+        "source": { "title": "PHP manual: SQL injection", "url": "https://www.php.net/manual/en/security.database.sql-injection.php", "checkedOn": "2026-12-31" }
+      },
+      {
+        "id": "unserialize-input",
+        "title": "unserialize reads data from outside",
+        "severity": "high",
+        "look": "unserialize on a cookie, a request, a queue message or a cached value that others can write. The option allowed_classes does not make it safe; json_decode carries plain data.",
+        "failureMode": "The data creates objects of the program, whose methods then run with values the sender chose.",
+        "source": { "title": "PHP manual: unserialize", "url": "https://www.php.net/manual/en/function.unserialize.php", "checkedOn": "2026-12-31" }
+      },
+      {
+        "id": "unescaped-output",
+        "title": "Data is printed into a page as it is",
+        "severity": "high",
+        "look": "echo and the short echo tag with a value from a request or the database and no htmlspecialchars, and the unescaped output of a template, such as {!! !!} in Blade and |raw in Twig.",
+        "failureMode": "A text that holds a script runs in the browser of whoever opens the page.",
+        "source": { "title": "PHP manual: htmlspecialchars", "url": "https://www.php.net/manual/en/function.htmlspecialchars.php", "checkedOn": "2026-12-31" }
+      },
+      {
+        "id": "loose-comparison",
+        "title": "== decides something that matters",
+        "severity": "medium",
+        "look": "==, != , in_array and array_search with no third argument, and switch, on passwords, tokens, roles, identifiers and the result of strpos. === compares the type too, and hash_equals is for secrets.",
+        "failureMode": "Two different values count as equal, such as two strings that both read as the number zero, and the wrong branch runs.",
+        "source": { "title": "PHP manual: type comparison tables", "url": "https://www.php.net/manual/en/types.comparisons.php", "checkedOn": "2026-12-31" }
+      }
+    ]
+  }
+}

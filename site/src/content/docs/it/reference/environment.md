@@ -59,12 +59,14 @@ Usate dagli script di un checkout di Emberdoor e dalla CI. Non influiscono su un
 <!-- gen:internal -->
 | Variabile | Chi la imposta | Dove viene letta | Cosa fa |
 |---|---|---|---|
+| `EMBERDOOR_TOOL_TOP` | CI e script del repository | `plugins/emberdoor-dev/scripts/shared/tool.mjs` | La radice del repository, che `emberdoor stacks check` passa a uno script di un pacchetto che avvia uno strumento: un programma al suo interno non viene preso dal PATH. |
+| `EMBERDOOR_TOOL_TIMEOUT_MS` | CI e script del repository | `plugins/emberdoor-dev/scripts/shared/tool.mjs` | Il tempo, in millisecondi, che `emberdoor stacks check` dà a uno script di un pacchetto per il suo strumento. Segue `--timeout`. |
 | `EMBERDOOR_TODAY` | CI e script del repository | `plugins/emberdoor-core/lib/eol-cli.mjs`<br>`plugins/emberdoor-dev/scripts/go/check.mjs`<br>`plugins/emberdoor-dev/scripts/react-next/check.mjs` | La data che i controlli dei pack `go` e `react-next` confrontano con la scadenza delle loro tabelle datate; se non impostata, è oggi. La impostano le prove. Una data nel passato fa sembrare attuale una tabella scaduta. |
 | `EMBERDOOR_LIB_URL` | CI e script del repository | `scripts/quickstart-timing.mjs` | `scripts/quickstart-timing.mjs` passa l'URL del file `lib/emberdoor.mjs` al proprio processo figlio. Strumento del repository; non per gli utenti. |
 | `GITHUB_STEP_SUMMARY` | CI e script del repository | `scripts/quickstart-timing.mjs` | File di GitHub Actions a cui `scripts/quickstart-timing.mjs` aggiunge la propria tabella, se impostato. |
 | `GITHUB_ACTIONS` | CI e script del repository | `scripts/check-sarif-schema.mjs`<br>`scripts/refresh-lifecycle.mjs` | Impostata da GitHub Actions. `scripts/refresh-lifecycle.mjs` registra `verifiedOn` solo quando vale `true`, salva l'indirizzo dell'esecuzione (da `GITHUB_SERVER_URL`, `GITHUB_REPOSITORY` e `GITHUB_RUN_ID`) e stampa gli errori come annotazioni. |
 | `GITHUB_EVENT_PATH` | CI e script del repository | `scripts/mac-runner-hook.mjs` | Impostata dal runner di GitHub Actions. `scripts/mac-runner-hook.mjs`, l'hook di avvio job del runner dei maintainer, legge da lì il contenuto dell'evento per confrontare il commit e il repository di origine di una pull request con quelli attesi. |
-| `PATH` | CI e script del repository | `scripts/trials/integration-guides.mjs` | Il percorso di ricerca del sistema operativo. `scripts/trials/integration-guides.mjs` lo passa ai comandi delle guide di integrazione, che esegue in una cartella home temporanea. |
+| `PATH` | CI e script del repository | `plugins/emberdoor-dev/scripts/shared/tool.mjs`<br>`scripts/trials/integration-guides.mjs` | Il percorso di ricerca del sistema operativo. `scripts/trials/integration-guides.mjs` lo passa ai comandi delle guide di integrazione, che esegue in una cartella home temporanea. |
 | `RUNNER_OS` | CI e script del repository | `scripts/quickstart-timing.mjs` | Nome del runner di GitHub Actions usato da `scripts/quickstart-timing.mjs` per etichettare la tabella; ripiega su `os.type()`. |
 <!-- /gen:internal -->
 

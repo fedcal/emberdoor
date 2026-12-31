@@ -1,0 +1,383 @@
+{
+  "note": "Recorded by running the pack on these files with the real tool, in a container with no network. {project} stands for the folder of the project, {temp} for the temporary folder of the run.",
+  "recordedOn": "2026-12-31",
+  "tools": [
+    {
+      "name": "php",
+      "version": "PHP 8.6.1 (cli) (built: Dec 17 2026 14:45:59) (ZTS)",
+      "image": "php:8-cli-alpine, with PHPStan 2.4.1 from Composer"
+    }
+  ],
+  "cases": {
+    "clean": {
+      "files": {
+        "composer.json": "{\n  \"name\": \"example/shop\",\n  \"autoload\": {\n    \"psr-4\": {\n      \"App\\\\\": \"src/\"\n    }\n  },\n  \"require\": {\n    \"php\": \">=8.5\"\n  },\n  \"require-dev\": {\n    \"phpstan/phpstan\": \"^2.0\"\n  }\n}\n",
+        "vendor/bin/phpstan": "<?php require \"/tools/vendor/bin/phpstan\";\n",
+        ".gitignore": "cache\n",
+        "phpstan.neon": "parameters:\n  level: 5\n  paths:\n    - src\n",
+        "src/Price.php": "<?php\n\nnamespace App;\n\nfinal class Price\n{\n    public function larger(int $a, int $b): int\n    {\n        return max($a, $b);\n    }\n}\n"
+      },
+      "runs": [
+        {
+          "tool": "php",
+          "args": [
+            "-d",
+            "display_errors=1",
+            "-d",
+            "log_errors=0",
+            "-d",
+            "html_errors=0",
+            "-d",
+            "error_reporting=32767",
+            "-l",
+            "src/Price.php"
+          ],
+          "code": 0,
+          "stdout": "No syntax errors detected in src/Price.php\n",
+          "stderr": ""
+        },
+        {
+          "tool": "php",
+          "args": [
+            "{project}/vendor/bin/phpstan",
+            "analyse",
+            "--no-progress",
+            "--no-ansi",
+            "--error-format=json"
+          ],
+          "code": 0,
+          "stdout": "{\"totals\":{\"errors\":0,\"file_errors\":0},\"files\":{},\"errors\":[]}",
+          "stderr": "Note: Using configuration file {project}/phpstan.neon.\n"
+        }
+      ],
+      "exit": 0
+    },
+    "faulty": {
+      "files": {
+        "composer.json": "{\n  \"name\": \"example/shop\",\n  \"autoload\": {\n    \"psr-4\": {\n      \"App\\\\\": \"src/\"\n    }\n  },\n  \"require\": {\n    \"php\": \">=8.5\"\n  },\n  \"require-dev\": {\n    \"phpstan/phpstan\": \"^2.0\"\n  }\n}\n",
+        "vendor/bin/phpstan": "<?php require \"/tools/vendor/bin/phpstan\";\n",
+        ".gitignore": "cache\n",
+        "phpstan.neon": "parameters:\n  level: 5\n  paths:\n    - src\n",
+        "src/Price.php": "<?php\n\nnamespace App;\n\nfinal class Price\n{\n    public function text(int $cents): string\n    {\n        return $cents;\n    }\n\n    public function show(): void\n    {\n        echo $this->texts(1);\n    }\n}\n"
+      },
+      "runs": [
+        {
+          "tool": "php",
+          "args": [
+            "-d",
+            "display_errors=1",
+            "-d",
+            "log_errors=0",
+            "-d",
+            "html_errors=0",
+            "-d",
+            "error_reporting=32767",
+            "-l",
+            "src/Price.php"
+          ],
+          "code": 0,
+          "stdout": "No syntax errors detected in src/Price.php\n",
+          "stderr": ""
+        },
+        {
+          "tool": "php",
+          "args": [
+            "{project}/vendor/bin/phpstan",
+            "analyse",
+            "--no-progress",
+            "--no-ansi",
+            "--error-format=json"
+          ],
+          "code": 1,
+          "stdout": "{\"totals\":{\"errors\":0,\"file_errors\":2},\"files\":{\"{project}/src/Price.php\":{\"errors\":2,\"messages\":[{\"message\":\"Method App\\\\Price::text() should return string but returns int.\",\"line\":9,\"ignorable\":true,\"identifier\":\"return.type\"},{\"message\":\"Call to an undefined method App\\\\Price::texts().\",\"line\":14,\"ignorable\":true,\"identifier\":\"method.notFound\"}]}},\"errors\":[]}",
+          "stderr": "Note: Using configuration file {project}/phpstan.neon.\n"
+        }
+      ],
+      "exit": 1
+    },
+    "broken": {
+      "files": {
+        "composer.json": "{\n  \"name\": \"example/shop\",\n  \"autoload\": {\n    \"psr-4\": {\n      \"App\\\\\": \"src/\"\n    }\n  },\n  \"require\": {\n    \"php\": \">=8.5\"\n  },\n  \"require-dev\": {\n    \"phpstan/phpstan\": \"^2.0\"\n  }\n}\n",
+        "vendor/bin/phpstan": "<?php require \"/tools/vendor/bin/phpstan\";\n",
+        ".gitignore": "cache\n",
+        "phpstan.neon": "parameters:\n  level: 5\n  paths:\n    - src\n",
+        "src/Price.php": "<?php\n\nnamespace App;\n\nfinal class Price\n{\n    public function larger(int $a, int $b): int\n    {\n        return max($a, $b);\n    }\n}\n",
+        "src/Broken.php": "<?php\n\nfunction (\n",
+        "src/Old.php": "<?php\n\nfunction old(int $a = null, $b) {}\n"
+      },
+      "runs": [
+        {
+          "tool": "php",
+          "args": [
+            "-d",
+            "display_errors=1",
+            "-d",
+            "log_errors=0",
+            "-d",
+            "html_errors=0",
+            "-d",
+            "error_reporting=32767",
+            "-l",
+            "src/Broken.php",
+            "src/Old.php",
+            "src/Price.php"
+          ],
+          "code": 255,
+          "stdout": "\nParse error: Unclosed '(' on line 3 in src/Broken.php on line 4\nErrors parsing src/Broken.php\n\nDeprecated: old(): Implicitly marking parameter $a as nullable is deprecated, the explicit nullable type must be used instead in src/Old.php on line 3\nNo syntax errors detected in src/Old.php\nNo syntax errors detected in src/Price.php\n",
+          "stderr": ""
+        },
+        {
+          "tool": "php",
+          "args": [
+            "{project}/vendor/bin/phpstan",
+            "analyse",
+            "--no-progress",
+            "--no-ansi",
+            "--error-format=json"
+          ],
+          "code": 1,
+          "stdout": "{\"totals\":{\"errors\":0,\"file_errors\":1},\"files\":{\"{project}/src/Broken.php\":{\"errors\":1,\"messages\":[{\"message\":\"Syntax error, unexpected EOF, expecting T_VARIABLE on line 4\",\"line\":4,\"ignorable\":false,\"identifier\":\"phpstan.parse\"}]}},\"errors\":[]}",
+          "stderr": "Note: Using configuration file {project}/phpstan.neon.\n⚠️  Result is incomplete because of severe errors. ⚠️\n   Fix these errors first and then re-run PHPStan\n   to get all reported errors.\n\n"
+        }
+      ],
+      "exit": 2
+    },
+    "trait": {
+      "files": {
+        "composer.json": "{\n  \"name\": \"example/shop\",\n  \"autoload\": {\n    \"psr-4\": {\n      \"App\\\\\": \"src/\"\n    }\n  },\n  \"require\": {\n    \"php\": \">=8.5\"\n  },\n  \"require-dev\": {\n    \"phpstan/phpstan\": \"^2.0\"\n  }\n}\n",
+        "vendor/bin/phpstan": "<?php require \"/tools/vendor/bin/phpstan\";\n",
+        ".gitignore": "cache\n",
+        "phpstan.neon": "parameters:\n  level: 5\n  paths:\n    - src\n",
+        "src/T.php": "<?php\n\nnamespace App;\n\ntrait T\n{\n    public function one(): int\n    {\n        return \"one\";\n    }\n}\n",
+        "src/A.php": "<?php\n\nnamespace App;\n\nfinal class A\n{\n    use T;\n}\n"
+      },
+      "runs": [
+        {
+          "tool": "php",
+          "args": [
+            "-d",
+            "display_errors=1",
+            "-d",
+            "log_errors=0",
+            "-d",
+            "html_errors=0",
+            "-d",
+            "error_reporting=32767",
+            "-l",
+            "src/A.php",
+            "src/T.php"
+          ],
+          "code": 0,
+          "stdout": "No syntax errors detected in src/A.php\nNo syntax errors detected in src/T.php\n",
+          "stderr": ""
+        },
+        {
+          "tool": "php",
+          "args": [
+            "{project}/vendor/bin/phpstan",
+            "analyse",
+            "--no-progress",
+            "--no-ansi",
+            "--error-format=json"
+          ],
+          "code": 1,
+          "stdout": "{\"totals\":{\"errors\":0,\"file_errors\":1},\"files\":{\"{project}/src/T.php (in context of class App\\\\A)\":{\"errors\":1,\"messages\":[{\"message\":\"Method App\\\\A::one() should return int but returns string.\",\"line\":9,\"ignorable\":true,\"identifier\":\"return.type\"}]}},\"errors\":[]}",
+          "stderr": "Note: Using configuration file {project}/phpstan.neon.\n"
+        }
+      ],
+      "exit": 1
+    },
+    "all-excluded": {
+      "files": {
+        "composer.json": "{\n  \"name\": \"example/shop\",\n  \"autoload\": {\n    \"psr-4\": {\n      \"App\\\\\": \"src/\"\n    }\n  },\n  \"require\": {\n    \"php\": \">=8.5\"\n  },\n  \"require-dev\": {\n    \"phpstan/phpstan\": \"^2.0\"\n  }\n}\n",
+        "vendor/bin/phpstan": "<?php require \"/tools/vendor/bin/phpstan\";\n",
+        ".gitignore": "cache\n",
+        "phpstan.neon": "parameters:\n  level: 5\n  paths:\n    - src\n  excludePaths:\n    - src\n",
+        "src/Price.php": "<?php\n\nnamespace App;\n\nfinal class Price\n{\n    public function text(int $cents): string\n    {\n        return $cents;\n    }\n\n    public function show(): void\n    {\n        echo $this->texts(1);\n    }\n}\n"
+      },
+      "runs": [
+        {
+          "tool": "php",
+          "args": [
+            "-d",
+            "display_errors=1",
+            "-d",
+            "log_errors=0",
+            "-d",
+            "html_errors=0",
+            "-d",
+            "error_reporting=32767",
+            "-l",
+            "src/Price.php"
+          ],
+          "code": 0,
+          "stdout": "No syntax errors detected in src/Price.php\n",
+          "stderr": ""
+        },
+        {
+          "tool": "php",
+          "args": [
+            "{project}/vendor/bin/phpstan",
+            "analyse",
+            "--no-progress",
+            "--no-ansi",
+            "--error-format=json"
+          ],
+          "code": 1,
+          "stdout": "",
+          "stderr": "Note: Using configuration file {project}/phpstan.neon.\n\n [ERROR] No files found to analyse.                                             \n\n"
+        }
+      ],
+      "exit": 2
+    },
+    "noisy": {
+      "files": {
+        "composer.json": "{\n  \"name\": \"example/shop\",\n  \"autoload\": {\n    \"psr-4\": {\n      \"App\\\\\": \"src/\"\n    }\n  },\n  \"require\": {\n    \"php\": \">=8.5\"\n  },\n  \"require-dev\": {\n    \"phpstan/phpstan\": \"^2.0\"\n  }\n}\n",
+        "vendor/bin/phpstan": "<?php require \"/tools/vendor/bin/phpstan\";\n",
+        ".gitignore": "cache\n",
+        "phpstan.neon": "parameters:\n  level: 5\n  paths:\n    - src\n  bootstrapFiles:\n    - boot.php\n",
+        "boot.php": "<?php\n\necho \"ready {}\\n\";\n",
+        "src/Price.php": "<?php\n\nnamespace App;\n\nfinal class Price\n{\n    public function text(int $cents): string\n    {\n        return $cents;\n    }\n\n    public function show(): void\n    {\n        echo $this->texts(1);\n    }\n}\n"
+      },
+      "runs": [
+        {
+          "tool": "php",
+          "args": [
+            "-d",
+            "display_errors=1",
+            "-d",
+            "log_errors=0",
+            "-d",
+            "html_errors=0",
+            "-d",
+            "error_reporting=32767",
+            "-l",
+            "boot.php",
+            "src/Price.php"
+          ],
+          "code": 0,
+          "stdout": "No syntax errors detected in boot.php\nNo syntax errors detected in src/Price.php\n",
+          "stderr": ""
+        },
+        {
+          "tool": "php",
+          "args": [
+            "{project}/vendor/bin/phpstan",
+            "analyse",
+            "--no-progress",
+            "--no-ansi",
+            "--error-format=json"
+          ],
+          "code": 1,
+          "stdout": "ready {}\n{\"totals\":{\"errors\":0,\"file_errors\":2},\"files\":{\"{project}/src/Price.php\":{\"errors\":2,\"messages\":[{\"message\":\"Method App\\\\Price::text() should return string but returns int.\",\"line\":9,\"ignorable\":true,\"identifier\":\"return.type\"},{\"message\":\"Call to an undefined method App\\\\Price::texts().\",\"line\":14,\"ignorable\":true,\"identifier\":\"method.notFound\"}]}},\"errors\":[]}",
+          "stderr": "Note: Using configuration file {project}/phpstan.neon.\n"
+        }
+      ],
+      "exit": 1
+    },
+    "wrong-config": {
+      "files": {
+        "composer.json": "{\n  \"name\": \"example/shop\",\n  \"autoload\": {\n    \"psr-4\": {\n      \"App\\\\\": \"src/\"\n    }\n  },\n  \"require\": {\n    \"php\": \">=8.5\"\n  },\n  \"require-dev\": {\n    \"phpstan/phpstan\": \"^2.0\"\n  }\n}\n",
+        "vendor/bin/phpstan": "<?php require \"/tools/vendor/bin/phpstan\";\n",
+        ".gitignore": "cache\n",
+        "phpstan.neon": "parameters:\n  levle: 5\n",
+        "src/Price.php": "<?php\n\nnamespace App;\n\nfinal class Price\n{\n    public function larger(int $a, int $b): int\n    {\n        return max($a, $b);\n    }\n}\n"
+      },
+      "runs": [
+        {
+          "tool": "php",
+          "args": [
+            "-d",
+            "display_errors=1",
+            "-d",
+            "log_errors=0",
+            "-d",
+            "html_errors=0",
+            "-d",
+            "error_reporting=32767",
+            "-l",
+            "src/Price.php"
+          ],
+          "code": 0,
+          "stdout": "No syntax errors detected in src/Price.php\n",
+          "stderr": ""
+        },
+        {
+          "tool": "php",
+          "args": [
+            "{project}/vendor/bin/phpstan",
+            "analyse",
+            "--no-progress",
+            "--no-ansi",
+            "--error-format=json"
+          ],
+          "code": 1,
+          "stdout": "",
+          "stderr": "Note: Using configuration file {project}/phpstan.neon.\nInvalid configuration:\nUnexpected item 'parameters › levle', did you mean 'level'?\n"
+        }
+      ],
+      "exit": 2
+    },
+    "no-phpstan": {
+      "files": {
+        "composer.json": "{\n  \"name\": \"example/shop\",\n  \"autoload\": {\n    \"psr-4\": {\n      \"App\\\\\": \"src/\"\n    }\n  },\n  \"require\": {\n    \"php\": \">=8.5\"\n  },\n  \"require-dev\": {}\n}\n",
+        "src/Price.php": "<?php\n\nnamespace App;\n\nfinal class Price\n{\n    public function larger(int $a, int $b): int\n    {\n        return max($a, $b);\n    }\n}\n"
+      },
+      "runs": [
+        {
+          "tool": "php",
+          "args": [
+            "-d",
+            "display_errors=1",
+            "-d",
+            "log_errors=0",
+            "-d",
+            "html_errors=0",
+            "-d",
+            "error_reporting=32767",
+            "-l",
+            "src/Price.php"
+          ],
+          "code": 0,
+          "stdout": "No syntax errors detected in src/Price.php\n",
+          "stderr": ""
+        }
+      ],
+      "exit": 0
+    },
+    "not-installed": {
+      "files": {
+        "composer.json": "{\n  \"name\": \"example/shop\",\n  \"autoload\": {\n    \"psr-4\": {\n      \"App\\\\\": \"src/\"\n    }\n  },\n  \"require\": {\n    \"php\": \">=8.5\"\n  },\n  \"require-dev\": {\n    \"phpstan/phpstan\": \"^2.0\"\n  }\n}\n",
+        "src/Price.php": "<?php\n\nnamespace App;\n\nfinal class Price\n{\n    public function larger(int $a, int $b): int\n    {\n        return max($a, $b);\n    }\n}\n"
+      },
+      "runs": [
+        {
+          "tool": "php",
+          "args": [
+            "-d",
+            "display_errors=1",
+            "-d",
+            "log_errors=0",
+            "-d",
+            "html_errors=0",
+            "-d",
+            "error_reporting=32767",
+            "-l",
+            "src/Price.php"
+          ],
+          "code": 0,
+          "stdout": "No syntax errors detected in src/Price.php\n",
+          "stderr": ""
+        }
+      ],
+      "exit": 2
+    },
+    "no-source": {
+      "files": {
+        "composer.json": "{\n  \"name\": \"example/shop\",\n  \"autoload\": {\n    \"psr-4\": {\n      \"App\\\\\": \"src/\"\n    }\n  },\n  \"require\": {\n    \"php\": \">=8.5\"\n  },\n  \"require-dev\": {}\n}\n"
+      },
+      "runs": [],
+      "exit": 2
+    }
+  }
+}

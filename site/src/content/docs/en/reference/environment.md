@@ -59,12 +59,14 @@ Used by scripts in an Emberdoor checkout and by CI. They do not affect an instal
 <!-- gen:internal -->
 | Variable | Who sets it | Where it is read | What it does |
 |---|---|---|---|
+| `EMBERDOOR_TOOL_TOP` | repository CI and scripts | `plugins/emberdoor-dev/scripts/shared/tool.mjs` | The top of the repository, which `emberdoor stacks check` gives to a pack script that starts a tool: a program inside it is not taken from PATH. |
+| `EMBERDOOR_TOOL_TIMEOUT_MS` | repository CI and scripts | `plugins/emberdoor-dev/scripts/shared/tool.mjs` | The time, in milliseconds, that `emberdoor stacks check` gives to a pack script for its tool. It follows `--timeout`. |
 | `EMBERDOOR_TODAY` | repository CI and scripts | `plugins/emberdoor-core/lib/eol-cli.mjs`<br>`plugins/emberdoor-dev/scripts/go/check.mjs`<br>`plugins/emberdoor-dev/scripts/react-next/check.mjs` | The date the `go` and `react-next` pack checks compare with the expiry of their dated tables; unset, it is today. The tests set it. A date in the past makes an expired table look current. |
 | `EMBERDOOR_LIB_URL` | repository CI and scripts | `scripts/quickstart-timing.mjs` | `scripts/quickstart-timing.mjs` passes the file URL of `lib/emberdoor.mjs` to its own child process. Repository tooling; not for users. |
 | `GITHUB_STEP_SUMMARY` | repository CI and scripts | `scripts/quickstart-timing.mjs` | GitHub Actions file that `scripts/quickstart-timing.mjs` appends its table to when set. |
 | `GITHUB_ACTIONS` | repository CI and scripts | `scripts/check-sarif-schema.mjs`<br>`scripts/refresh-lifecycle.mjs` | Set by GitHub Actions. `scripts/refresh-lifecycle.mjs` records `verifiedOn` only when it is `true`, stores the address of the run (from `GITHUB_SERVER_URL`, `GITHUB_REPOSITORY` and `GITHUB_RUN_ID`), and prints its errors as annotations. |
 | `GITHUB_EVENT_PATH` | repository CI and scripts | `scripts/mac-runner-hook.mjs` | Set by the GitHub Actions runner. `scripts/mac-runner-hook.mjs`, the job-started hook of the maintainers' own runner, reads the event payload from it to compare a pull request's head commit and head repository with the expected ones. |
-| `PATH` | repository CI and scripts | `scripts/trials/integration-guides.mjs` | The operating system search path. `scripts/trials/integration-guides.mjs` passes it to the commands of the integration guides, which it runs in a temporary home directory. |
+| `PATH` | repository CI and scripts | `plugins/emberdoor-dev/scripts/shared/tool.mjs`<br>`scripts/trials/integration-guides.mjs` | The operating system search path. `scripts/trials/integration-guides.mjs` passes it to the commands of the integration guides, which it runs in a temporary home directory. |
 | `RUNNER_OS` | repository CI and scripts | `scripts/quickstart-timing.mjs` | GitHub Actions runner name used by `scripts/quickstart-timing.mjs` to label its table; falls back to `os.type()`. |
 <!-- /gen:internal -->
 

@@ -41,6 +41,7 @@ function checkProblems(check, packId, pluginRoot) {
   if (`${packId}-${check.id}`.length > RESULT_ID_MAX) out.push(`"${packId}-${check.id}" is longer than ${RESULT_ID_MAX} characters, the check-result.v1 limit`);
   if (check.kind !== 'script') {
     if (check.args) out.push('args belong to a script');
+    if (check.starts) out.push('starts belongs to a script');
     const problem = specProblem(check);
     if (problem) out.push(problem);
     return out;

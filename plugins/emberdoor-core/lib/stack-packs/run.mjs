@@ -21,7 +21,7 @@ import { runCheck } from '../checks.mjs';
 import { eolCommand } from '../eol-cli.mjs';
 import { clean } from '../eol/files.mjs';
 import { holds, matching, projectFiles } from './evidence.mjs';
-import { runTool } from './tools.mjs';
+import { NOTHING_FETCHED, TOOL_TIMEOUT_MS, runTool } from './tools.mjs';
 
 export const PRODUCED_BY = 'emberdoor-core/lib/stack-packs/run.mjs';
 const UNKNOWN = 'could-not-measure';
@@ -106,11 +106,16 @@ const placesIn = (result) => result.evidence.filter((e) => e.kind === 'file').ma
 
 const STATUS = { pass: 'clean', review: 'review', fail: 'findings', 'could-not-measure': UNKNOWN };
 
-async function check(pack, item, { at, timeoutMs }) {
+/** A script that starts a tool has the time of a tool, less what it needs to answer: it stops the tool itself. */
+const ANSWER_MS = 5_000;
+
+async function check(pack, item, { at, top, timeoutMs }) {
   let stdout = '';
-  const { id, title, severity, needs, failureMode, remedy, source, ...spec } = item;
+  const { id, title, severity, needs, failureMode, remedy, source, starts, ...spec } = item;
+  const limit = timeoutMs ?? (starts ? TOOL_TIMEOUT_MS : null);
+  const env = starts ? { ...process.env, ...NOTHING_FETCHED, EMBERDOOR_TOOL_TOP: top, EMBERDOOR_TOOL_TIMEOUT_MS: String(Math.max(1_000, limit - ANSWER_MS)) } : process.env;
   const result = await runCheck({ ...spec, plugin: pack.plugin, checkId: `${pack.id}-${id}` }, {
-    pluginDir: pack.pluginRoot, cwd: at, producedBy: PRODUCED_BY, onStdout: (t) => { stdout = t; }, finished: answered, ...(timeoutMs ? { timeoutMs } : {}),
+    pluginDir: pack.pluginRoot, cwd: at, producedBy: PRODUCED_BY, onStdout: (t) => { stdout = t; }, finished: answered, env, ...(limit ? { timeoutMs: limit } : {}),
   });
   const said = item.kind === 'script' ? printed(stdout) : { findings: result.status === 'fail' ? placesIn(result) : [], unknown: [] };
   const status = STATUS[result.status];

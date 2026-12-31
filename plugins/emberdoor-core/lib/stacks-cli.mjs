@@ -132,7 +132,7 @@ function show(o, pack) {
     ...(commands.length ? commands.map((c) => `  ${c.kind.padEnd(9)} ${c.command}`) : ['  none that this project has']), '',
     'Support dates it reads from the dated table:', `  ${stack.lifecycle.join(', ') || 'none'}`, '',
     'Checks it runs:', ...stack.checks.map(row), '',
-    "Static tools it runs, the project's own:", ...stack.tools.map((t) => `  ${t.id}: ${commandOf(t)}`), '',
+    "Static tools it runs, the project's own:", ...stack.checks.filter((c) => c.starts).map((c) => `  ${c.id}: ${c.starts}`), ...stack.tools.map((t) => `  ${t.id}: ${commandOf(t)}`), '',
     'Code of the project it runs:', `  ${runsCode(pack) ?? 'none'}`, '',
     'No tool reports these; a reader has to look, and what a model says about them is its reading:',
     ...stack.reading.flatMap((r) => [row(r), `            ${r.look}`]), '',

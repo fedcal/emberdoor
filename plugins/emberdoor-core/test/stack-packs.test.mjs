@@ -515,6 +515,16 @@ describe('before a tool starts (pack.v6)', () => {
     assert.match(start(older).err, /does not say what code of this project its tools run/);
   });
 
+  test('a script that starts a tool is shown as one, is told to fetch nothing, and stops the tool before its own time ends', () => {
+    const said = "console.log(JSON.stringify({ findings: [{ file: 'a', text: [process.env.GOPROXY, process.env.EMBERDOOR_TOOL_TIMEOUT_MS, process.env.EMBERDOOR_TOOL_TOP === process.cwd()].join(' ') }], unknown: [] })); process.exitCode = 1;";
+    const plugins = pluginsWith([stackPack6({ checks: [{ ...SCRIPT, starts: 'vendor/bin/lint .' }] })], { 'scripts/look.mjs': said });
+    const root = project({ 'deno.json': {} });
+    assert.match(cli(root, ['stacks', 'check', 'example', '--plugins-dir', plugins]).out, /off 295000 true/);
+    assert.match(cli(root, ['stacks', 'check', 'example', '--timeout', '60', '--plugins-dir', plugins]).out, /off 55000 true/);
+    assert.match(cli(root, ['stacks', 'show', 'example', '--plugins-dir', plugins]).out, /Static tools it runs, the project's own:\n {2}settings: vendor\/bin\/lint \./);
+    assert.ok(messages(stackPack6({ checks: [{ ...CHECK, starts: 'x' }] })).some((m) => /starts belongs to a script/.test(m)));
+  });
+
   test('what the schema cannot say: an unknown check to wait for, a total with no count', () => {
     assert.ok(messages(stackPack6({ tools: [{ ...TOOL, after: ['none'] }] })).some((m) => /waits for "none", which is not a check/.test(m)));
     assert.ok(messages(stackPack6({ tools: [{ ...TOOL, output: { ...TOOL.output, totals: [{ pattern: 'x' }] } }] })).some((m) => /no group named count/.test(m)));

@@ -208,6 +208,7 @@
               "path": { "type": "string", "minLength": 1, "maxLength": 300},
               "expect": { "type": "string", "enum": ["present", "absent"]},
               "equals": { "description": "json-path only: the value the path must hold" },
+              "starts": { "type": "string", "minLength": 1, "maxLength": 200, "description": "script only: the tool of the project that the script starts, as a command. It is shown, and the script has the time a tool has" },
               "heuristic": { "type": "boolean" },
               "needs": {
                 "type": "array",
