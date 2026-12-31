@@ -22,6 +22,7 @@ export default {
   'app.unsaved.explain': 'There are changes that are not saved. If you close now, they are lost.',
   'app.unsaved.stay': 'Go back',
   'app.unsaved.leave': 'Close without saving',
+  'app.ended-badly': 'Last time the app did not close in the usual way. If you did not switch the computer off or stop it yourself, something went wrong: the About page has the line, with its time.',
   'app.restarted': 'The page had stopped working, so the app opened it again. What was typed and not written is lost; your files are as they were.',
   'app.failing': 'The page keeps stopping',
   'app.failing.explain': 'It stopped several times in a minute, so the app closes. Your files are as they were. If it happens again with the same project, look at its delivery file first.',
@@ -35,6 +36,7 @@ export default {
   'error.in-use': 'The file could not be replaced: another program is probably using it. Nothing was changed. Wait a moment, then try again.',
   'error.newer': 'This was saved by a newer version of this app. Nothing was read or changed. Update the app.',
 
+  'log.last-run': 'The run before',
   'log.app.state': 'Start',
   'log.settings.change': 'Change a setting',
 

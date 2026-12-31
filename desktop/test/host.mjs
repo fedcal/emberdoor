@@ -14,7 +14,7 @@ export const testHost = (more = {}) => ({
   ...noEngine,
   tasks: NO_TASKS, jiraSeen: { asking: () => () => {}, of: async () => ({ last: null, answeredAt: null }), clear: async () => {} }, copyText: () => {}, electron: {}, dataStore: createMemoryStore().store, source: '/app', checking: false, translate: () => (key) => key,
   window: () => null, tell: () => {}, onQuit: () => {}, onClosed: () => {}, isWorking: () => false,
-  about: { version: '0.0.0', person: 'maria' }, recovery: { takeNews: () => false }, guides: null, contributors: null, notices: null,
+  about: { version: '0.0.0', person: 'maria' }, recovery: { takeNews: () => false }, ending: null, guides: null, contributors: null, notices: null,
   settings: { get: () => ({ language: 'it', theme: 'system' }), change: async (c) => c }, onSettings: () => {},
   appWindow: { read: () => ({ zoom: 100 }), change: (request) => (request?.zoom === 125 ? { zoom: 125 } : null) },
   delivery: { read: async () => readDelivery(null), text: async () => null },

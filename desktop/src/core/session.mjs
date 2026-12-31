@@ -131,6 +131,7 @@ export function createSession({ ask, listen = () => {}, parts }) {
       await Promise.all([...parts.map((part) => part.onReady?.(kit)), app.ok && openProject(app.data.project)]);
       // Last: a project that opens starts work of its own, and that takes away what was said before.
       if (app.ok && app.data.restarted) confirm('app.restarted');
+      else if (app.ok && app.data.endedBadly) confirm('app.ended-badly');
     },
     /** What was said about the page before is gone; work that is still going on is said again. */
     async show(view) {

@@ -22,6 +22,7 @@ export default {
   'app.unsaved.explain': 'Ci sono modifiche non salvate. Se chiudi adesso, vanno perse.',
   'app.unsaved.stay': 'Torna indietro',
   'app.unsaved.leave': 'Chiudi senza salvare',
+  'app.ended-badly': 'L’ultima volta l’app non si è chiusa nel modo consueto. Se non hai spento il computer né l’hai fermata tu, qualcosa è andato storto: la pagina Informazioni ha la riga, con l’ora.',
   'app.restarted': 'La pagina aveva smesso di funzionare, quindi l’app l’ha riaperta. Quello che era stato digitato e non scritto è perso; i tuoi file sono com’erano.',
   'app.failing': 'La pagina continua a fermarsi',
   'app.failing.explain': 'Si è fermata più volte in un minuto, quindi l’app si chiude. I tuoi file sono com’erano. Se succede ancora con lo stesso progetto, guarda prima il suo file di consegna.',
@@ -35,6 +36,7 @@ export default {
   'error.in-use': 'Il file non si è potuto sostituire: probabilmente un altro programma lo sta usando. Non è cambiato nulla. Attendi un momento, poi riprova.',
   'error.newer': 'È stato salvato da una versione più recente di questa app. Non è stato letto né cambiato niente. Aggiorna l’app.',
 
+  'log.last-run': 'L’avvio precedente',
   'log.app.state': 'Avvio',
   'log.settings.change': 'Cambiare un’impostazione',
 

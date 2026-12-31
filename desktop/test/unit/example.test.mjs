@@ -107,6 +107,7 @@ test('a slow reading does not open again an example that was closed meanwhile, a
 const WRITERS = {
   'computer/delivery-writer.mjs': 'the project', 'computer/files.mjs': 'the data of the app', 'computer/json-store.mjs': 'the data of the app',
   'computer/replace.mjs': 'where its caller says', 'computer/update/downloads.mjs': 'the data of the app', 'main/main.mjs': 'the data of the app',
+  'main/ending.mjs': 'the data of the app: one file that is there while the app runs',
   // git also adds objects to the project and moves a branch there. That goes through the rule: writes-wired.test.mjs.
   'computer/tasks/git-own.mjs': 'a temporary folder of its own',
   'computer/tasks/project-file-writer.mjs': 'the project', 'computer/tasks/main-branch-file.mjs': 'a temporary folder of its own',

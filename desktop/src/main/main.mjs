@@ -27,6 +27,7 @@ import { PARTS } from '../parts/index.mjs';
 import { createLog } from '../services/log.mjs';
 import { createSettings } from '../services/settings.mjs';
 import { createWindowMemory } from '../services/window-memory.mjs';
+import { createEnding, watchEnding } from './ending.mjs';
 import { createAskPerson, createAskToConfirm, createAskToWrite, createIssueWords, createMayLeave } from './confirm.mjs';
 import { isTrustedSender, lockContents, lockSession, resolverRules, windowPreferences } from './hardening.mjs';
 import { menuTemplate } from './menu.mjs';
@@ -114,6 +115,11 @@ async function start() {
 
   const store = createJsonStore(app.getPath('userData'));
   const log = createLog(store);
+  // Not for a self-check, whose folder is gone after it.
+  const ending = checking ? null : createEnding(path.join(app.getPath('userData'), 'running'));
+  const before = ending?.begun();
+  if (ending) watchEnding({ ending, app, process, say: (line) => console.error(line) });
+  if (before) await log.note({ operation: 'last-run', outcome: 'failed', reason: before.reason }).catch(() => {});
   const settings = createSettings(store, app.getLocale());
   await settings.load();
   const translate = () => translator(settings.get().language);
@@ -150,6 +156,7 @@ async function start() {
     askPerson: createAskPerson({ dialog, window: () => window, translate }),
     about: { version: app.getVersion(), person },
     recovery,
+    ending,
     settings,
     onSettings: applySettings,
     delivery: createDelivery(),
