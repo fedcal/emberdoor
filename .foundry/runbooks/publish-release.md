@@ -227,12 +227,12 @@ The whole suite in a bare environment, with no `claude` on `PATH` (a CI runner h
 
 ```bash
 BARE=$(mktemp -d); mkdir "$BARE/bin" "$BARE/home"; ln -s "$(command -v node)" "$BARE/bin/node"; ln -s "$(command -v npm)" "$BARE/bin/npm"
-(cd "$REL" && env -i HOME="$BARE/home" PATH="$BARE/bin:/usr/bin:/bin:/sbin" TMPDIR="${TMPDIR:-/tmp}" sh -c \
+(cd "$REL" && env -i HOME="$BARE/home" PATH="$BARE/bin:/usr/bin:/bin:/sbin:/usr/sbin" TMPDIR="${TMPDIR:-/tmp}" sh -c \
   "if command -v claude; then echo 'claude is on PATH: not bare'; exit 2; fi; node --test --test-timeout=600000 'plugins/*/test/*.test.mjs'" </dev/null)
 ```
 
 `/sbin` is on that `PATH` because macOS keeps `sha256sum` there, and the deploy template tests need it, as
-on a runner. `TMPDIR` is passed on because `env -i` would move the temporary folder to `/tmp`, which is not
+on a runner; `/usr/sbin` because macOS keeps `lsof` there, which the stuck-command tests need (0.4.0). `TMPDIR` is passed on because `env -i` would move the temporary folder to `/tmp`, which is not
 where a macOS account or runner keeps it.
 
 Expected: exit 0, `fail 0`. Exit 2 means `claude` is still reachable and nothing was measured. A test
