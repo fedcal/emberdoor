@@ -255,14 +255,15 @@ function exported(root, { line = (l) => l, head = (l) => l, above = '' }) {
 test('#440: a balance in another currency is never taken for the one of the plan', () => {
   const column = (code, head = 'Divisa') => ({ head: (l) => `${l};${head}`, line: (l) => `${l};${code}` });
   const other = [{ line: (l) => l.replace(/$/, ' USD') }, { line: (l) => l.replace(/;([^;]*)$/, ';USD $1') }, { line: (l) => l.replace(/;([^;]*)$/, ';$ $1') },
-    column('USD'), column('USD', 'Whatever'), column('US Dollar', 'Currency'), column('Doubloons', 'Currency'), { head: (l) => l.replace('Saldo', 'Saldo (USD)') }, { above: 'Account currency;USD\n' }, { above: 'Conto in valuta: USD\n' }];
+    column('USD'), column('USD', 'Whatever'), column('US Dollar', 'Currency'), column('Doubloons', 'Currency'), { head: (l) => l.replace('Saldo', 'Saldo (USD)') }, { above: 'Account currency;USD\n' }, { above: 'Conto in valuta: USD\n' },
+    { above: 'Saldo finale;USD 6.000,00\n' }, { above: 'Conto in dollari USD 0012\n' }, { above: 'Conto in dollari\n' }, { above: 'Saldo finale;$ 6.000,00\n' }, { above: 'Saldo finale;6.000,00USD\n' }, { above: 'Saldo;TRY 6.000,00\n' }, { above: 'Ref\nConto;USD\n' }];
   for (const [i, change] of other.entries()) {
     const root = project();
     exported(root, change);
     if (change.head && /\(USD\)/.test(change.head('Saldo'))) edit(root, PLAN, (p) => { p.bank.balanceColumn = 'Saldo (USD)'; });
     const r = run('cash-forecast.mjs', root);
     assert.equal(r.code, 2, `case ${i}: ${r.all}`);
-    assert.match(r.all, /USD|\$|US Dollar|Doubloons/, `case ${i}`);
+    assert.match(r.all, /USD|TRY|\$|US Dollar|Doubloons/, `case ${i}`);
     assert.match(r.all, /EUR/);
     assert.equal(fs.existsSync(path.join(root, FORECAST)), false, `case ${i} wrote a forecast`);
   }
@@ -289,10 +290,13 @@ test('#440: every run says when the export does not name its currency', () => {
   assert.equal(checked.code, 0, checked.all);
   assert.match(checked.out, NOTE);
   assert.match(JSON.parse(run('cash-forecast-check.mjs', root, '--json').out).notes.join(), NOTE);
-  const dollars = project();
-  edit(dollars, PLAN, (p) => { p.currency = 'CAD'; });
-  exported(dollars, { line: (l) => l.replace(/;([^;]*)$/, ';$ $1') });
-  assert.match(run('cash-forecast.mjs', dollars).out, /writes only "\$", a sign that several currencies use/);
+  for (const currency of ['USD', 'CAD']) { // one file, two plans: each run says that nobody checked which dollar it is
+    const dollars = project();
+    edit(dollars, PLAN, (p) => { p.currency = currency; });
+    exported(dollars, { line: (l) => l.replace(/;([^;]*)$/, ';$ $1') });
+    assert.match(run('cash-forecast.mjs', dollars).out, /writes only "\$", a sign that several currencies use/, currency);
+    assert.match(JSON.parse(run('cash-forecast-check.mjs', dollars, '--json').out).notes.join(), /writes only "\$"/, currency);
+  }
   for (const says of [{ line: (l) => l.replace(/$/, ' EUR') }, { line: (l) => l.replace(/$/, ' \u20ac') }, { above: 'Account currency;EUR\n' }]) {
     const named = project();
     exported(named, says);
@@ -302,7 +306,8 @@ test('#440: every run says when the export does not name its currency', () => {
 
 test('#440: the currency of the plan, written in any of these ways, is read as before', () => {
   const same = [{ line: (l) => l.replace(/$/, ' EUR') }, { line: (l) => l.replace(/$/, ' \u20ac') }, { head: (l) => `${l};Divisa`, line: (l) => `${l};EUR` }, { head: (l) => `${l};Currency`, line: (l) => `${l};Euro` },
-    { head: (l) => `${l};Valuta`, line: (l) => `${l};31/12/2026` }, { head: (l) => `${l};Type`, line: (l) => `${l};POS` }, { above: 'Account currency;EUR\n' }, { above: 'Data valuta;31/12/2026\n' }];
+    { head: (l) => `${l};Valuta`, line: (l) => `${l};31/12/2026` }, { head: (l) => `${l};Type`, line: (l) => `${l};POS` }, { above: 'Account currency;EUR\n' }, { above: 'Data valuta;31/12/2026\n' },
+    { above: 'Saldo finale;EUR 6.187,50\n' }, { above: 'Saldo finale;\u20ac 6.187,50\n' }, { above: 'CONTO TOP;BOB SMITH\n' }, { above: 'CONTO TOP 10;EUR\n' }, { above: 'IBAN;IT60 X054 2811 1010 0000 0123 456\nBIC;BCITITMM\nVIA ROMA 12 SRL TEL 02 123\n' }];
   for (const [i, change] of same.entries()) {
     const root = project();
     exported(root, change);
