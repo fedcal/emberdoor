@@ -43,8 +43,6 @@ lockstep: one release number, one tag `vX.Y.Z`.
   site files that name them. In a project of reStructuredText the skills write their documents in it. reStructuredText
   tables, quotes, comments and field lists are converted too, and a numbered title after a list no longer leaves the
   document as it was. For a document that stays whole, a project can allow pandoc or a model; both are off by default.
-- **`emberdoor bench inventory --files <n>`** prints the time, the peak memory and the size of an inventory. With
-  `inventory.maxFiles`, a build that stops at the limit is marked partial and lists what it left out.
 - **Design and craft checks (M146 to M151)** in `emberdoor-dev`: colours and logo variants, visual style recipes,
   small screens and targets, reuse of what exists, pattern choice and usability review. Listing the colours of a
   project exits 2 whenever a file that can draw was not read whole, so expect 2 on an application. Translation files
@@ -52,6 +50,75 @@ lockstep: one release number, one tag `vX.Y.Z`.
   `architecture.foldersWithoutInterface` (for example `locales`), or with `--exclude`; it is listed as left out.
 - **Role agents of the customer departments (M128 to M130):** nine new agents in marketing, sales, support and
   growth.
+- **`review-due.mjs --check-locks`** (`emberdoor-business`) reads `docs/adr` and lists a decision replaced before its
+  `lockedUntil:` day with no `releaseReason:` and no `triggerFired:`. It exits 0 with none, 1 with one, and 2 when there
+  is no decision to read.
+- **`emberdoor bench inventory --files <n>`** prints the time, the peak memory and the size of an inventory. With
+  `inventory.maxFiles`, a build that stops at the limit is marked partial and lists what it left out.
+- **25 standard packs** in `emberdoor-standards` (M56 to M61), which apply when the profile says a standard is adopted:
+  the ISO/IEC 27001 family, SOC 2, PCI DSS, NIST CSF, quality and engineering, continuity and risk, artificial
+  intelligence, environment, safety, energy and integrity. The texts of the ISO standards were not read, and every such
+  control says so. `check-card-numbers.mjs` finds numbers like a payment card number that pass the Luhn check digit;
+  `check-nfr-targets.mjs` finds non-functional requirements with no measurable target. The dated list of standards has
+  31 more entries.
+- **Standards: catalogue, flows and evidence (M55, M71 to M81).** `emberdoor-standards` adds a dated catalogue of 165
+  standards, a secure development pack built on NIST SSDF, checks of one management system shared by the ISO standards
+  adopted, checks of the flows of work F09 to F41, gap analysis, statement of applicability and evidence set, and
+  `edition-watch.mjs`, which compares editions with their sources only when started with `--online`. No check says that
+  a standard is met.
+- **Dated organisation profile and pages that open offline (M106).** A profile fact past its date is reported, a
+  sensitive value raises a question before a connector call, and `emberdoor render` writes a markdown file as one HTML
+  file that opens without a network.
+- **Usage by agent and by wave (M88).** `emberdoor usage ingest` reads the transcripts of a session's subagents;
+  `tokens` shows them by agent and `tokens --wave` by wave.
+- **Godot results (M184).** Coloured results of gdUnit4 and GUT are read, a run of GUT that left out a broken test file
+  is no longer credited, and a project file emptied by a game run is a fault.
+- A post with a first place or a trusted name about what is offered now asks for a source (M181), so a post that
+  passed before can fail. A weekly job fails when the desktop application's Electron is out of support, and the list of
+  programs, records and network calls is published.
+- **Scan, records and gates (M94, M96, M99, M100).** New scan rules for instructions and hooks that change after a
+  review and for an address with no fixed version; `emberdoor doctor --security` runs them. `emberdoor doctor
+  --verify-release` compares the hook files with the list a release attests, from the first release that carries it.
+  `emberdoor records sign` signs the record chain, `emberdoor gates corpus` prints each gate's rate of false refusals,
+  and what followed a gate question is recorded.
+- **Two checks of the validator.** A pricing change needs all five records it owes, and no business check may hold a
+  rate, a threshold or a deadline as a literal.
+- **The project graph, second part (M108).** Links from facts, runbooks, decisions and requirements to the paths they
+  constrain, grouping, `emberdoor graph impact`, `graph review-scope` for a reviewer, a local page with a text
+  equivalent, `graph report --map`, and the size of the plugins' MCP tools in `emberdoor tokens`. No saving of tokens
+  has been measured.
+
+### Fixed
+
+- **`emberdoor inventory status` ends with 1 when it found a change, also when something else could not be read** (#439).
+  It ended with 2, as if nothing were known. Exit 2 now means that no change was found and something was not read. A script
+  that reads the code may need a change.
+- **`emberdoor usage ingest` counts each reply of a transcript once** (#423). A file ingested again after it grew, or
+  was rewritten or compacted, added its earlier replies a second time. **Token totals recorded before this release may
+  be too high.** To count again from the start, run `emberdoor usage ingest --rebuild <file>...` with every
+  transcript or export of the sessions recorded. It moves the earlier records into a dated folder, deletes nothing,
+  and refuses when a recorded session or subagent file is not among them; `--accept-loss` goes on past a reading
+  that no file holds. A refusal exits 2 and touches nothing. After a run that was cut short, the next one must still
+  account for everything that run had moved, and the totals stay marked incomplete until it does.
+  Wave and workflow names are not carried over: they stay in that folder.
+- **The three HIPAA controls of the `north-america` pack no longer apply to every project with health data (#421).** HIPAA
+  binds covered entities and their business associates, so the profile has a new fact, `org.us-hipaa-regulated`. A profile
+  that has health data or the health sector, and not this fact, gets `undetermined` and the question to ask: answer it once
+  and the controls apply again, or do not. A supplier that only stores the data counts too. In the
+  controls that name the fact, and only there, a yes wins over other facts that say the opposite, and
+  `applicability.implied` shows it.
+- **The HIPAA control on breaches names the 60 calendar days a business associate has to tell the covered entity,** and the
+  delay that a law enforcement official may ask for.
+- **The time to answer a request for access under HIPAA has both periods:** 30 days until 18 July 2027, 15 calendar days from
+  19 July 2027.
+- **`emberdoor packs show --profile` reads the documented profile file (#422).** It ignored the facts written under `facts`, so
+  every control came back `undetermined` with no reason. Both shapes work now. A profile in which no fact is known is
+  reported, in the output too (`profileNote`), and the command exits 2 instead of 0.
+
+## [0.4.0] — 2026-12-31
+
+### Added
+
 - **Support checks (M27, M130).** `emberdoor-support` now checks policy references, SLA breaches in business hours,
   account health, queue staffing, journeys, service blueprints, interface states, the knowledge base, loyalty terms and
   what a customer-facing assistant declares. Nothing runs an assistant, so its handover to a person is only declared.
@@ -100,41 +167,6 @@ lockstep: one release number, one tag `vX.Y.Z`.
 - **CI templates for Go, Python, .NET and React** in the `scaffold-pipeline` skill, with a PyPI Trusted Publishing
   workflow and Dockerfiles for Go and ASP.NET. They have not been run on GitHub, and no image was built from the
   Dockerfiles. They have no secret scan, no SBOM and no coverage threshold.
-- **`review-due.mjs --check-locks`** (`emberdoor-business`) reads `docs/adr` and lists a decision replaced before its
-  `lockedUntil:` day with no `releaseReason:` and no `triggerFired:`. It exits 0 with none, 1 with one, and 2 when there
-  is no decision to read.
-- **25 standard packs** in `emberdoor-standards` (M56 to M61), which apply when the profile says a standard is adopted:
-  the ISO/IEC 27001 family, SOC 2, PCI DSS, NIST CSF, quality and engineering, continuity and risk, artificial
-  intelligence, environment, safety, energy and integrity. The texts of the ISO standards were not read, and every such
-  control says so. `check-card-numbers.mjs` finds numbers like a payment card number that pass the Luhn check digit;
-  `check-nfr-targets.mjs` finds non-functional requirements with no measurable target. The dated list of standards has
-  31 more entries.
-- **Standards: catalogue, flows and evidence (M55, M71 to M81).** `emberdoor-standards` adds a dated catalogue of 165
-  standards, a secure development pack built on NIST SSDF, checks of one management system shared by the ISO standards
-  adopted, checks of the flows of work F09 to F41, gap analysis, statement of applicability and evidence set, and
-  `edition-watch.mjs`, which compares editions with their sources only when started with `--online`. No check says that
-  a standard is met.
-- **Dated organisation profile and pages that open offline (M106).** A profile fact past its date is reported, a
-  sensitive value raises a question before a connector call, and `emberdoor render` writes a markdown file as one HTML
-  file that opens without a network.
-- **Usage by agent and by wave (M88).** `emberdoor usage ingest` reads the transcripts of a session's subagents;
-  `tokens` shows them by agent and `tokens --wave` by wave.
-- **Godot results (M184).** Coloured results of gdUnit4 and GUT are read, a run of GUT that left out a broken test file
-  is no longer credited, and a project file emptied by a game run is a fault.
-- A post with a first place or a trusted name about what is offered now asks for a source (M181), so a post that
-  passed before can fail. A weekly job fails when the desktop application's Electron is out of support, and the list of
-  programs, records and network calls is published.
-- **Scan, records and gates (M94, M96, M99, M100).** New scan rules for instructions and hooks that change after a
-  review and for an address with no fixed version; `emberdoor doctor --security` runs them. `emberdoor doctor
-  --verify-release` compares the hook files with the list a release attests, from the first release that carries it.
-  `emberdoor records sign` signs the record chain, `emberdoor gates corpus` prints each gate's rate of false refusals,
-  and what followed a gate question is recorded.
-- **Two checks of the validator.** A pricing change needs all five records it owes, and no business check may hold a
-  rate, a threshold or a deadline as a literal.
-- **The project graph, second part (M108).** Links from facts, runbooks, decisions and requirements to the paths they
-  constrain, grouping, `emberdoor graph impact`, `graph review-scope` for a reviewer, a local page with a text
-  equivalent, `graph report --map`, and the size of the plugins' MCP tools in `emberdoor tokens`. No saving of tokens
-  has been measured.
 
 ### Changed
 
@@ -142,18 +174,14 @@ lockstep: one release number, one tag `vX.Y.Z`.
   it repeated the titles of some Annex A controls, and its sentences were close to standards that are sold. The numbers and the
   control ids are the same, so the records you already have still match. Each of these 20 controls now says that the text was
   not read and that the check is ours. For the exact words, use your own copy.
+- **Security is no longer offered as a reason to choose Emberdoor.** Its shell rules stopped 30 of 50 disguised
+  destructive commands (60%), under the 70% fixed before the run (D169).
+- For contributors: `release-tags --check` fails when a released section of this file differs from the one at its tag,
+  and exits 2 when the tag cannot be read.
 - **No file of Emberdoor links to the ISO site any more.** Editions and dates of ISO standards come from ISO Open Data.
 
 ### Fixed
 
-- **`emberdoor usage ingest` counts each reply of a transcript once** (#423). A file ingested again after it grew, or
-  was rewritten or compacted, added its earlier replies a second time. **Token totals recorded before this release may
-  be too high.** To count again from the start, run `emberdoor usage ingest --rebuild <file>...` with every
-  transcript or export of the sessions recorded. It moves the earlier records into a dated folder, deletes nothing,
-  and refuses when a recorded session or subagent file is not among them; `--accept-loss` goes on past a reading
-  that no file holds. A refusal exits 2 and touches nothing. After a run that was cut short, the next one must still
-  account for everything that run had moved, and the totals stay marked incomplete until it does.
-  Wave and workflow names are not carried over: they stay in that folder.
 - For contributors (#419): every test run of this repository has a time limit, the queue for heavy commands never
   swallows an input and says what a stop left running, and `scripts/stuck-commands.mjs` reports a command that only repeats.
 - The checks of posts, images and videos in `emberdoor-marketing`, the checks of `emberdoor-games` and the document
@@ -167,24 +195,14 @@ lockstep: one release number, one tag `vX.Y.Z`.
   several lines when they do not fit in one.
 - For contributors: `scripts/sync-shared.mjs --check` finds every file that several plugins carry as a copy and names the
   one that differs. `AUTHORING.md` 1.9 says how a check prints text that is not its own, and when it exits 1 or 2.
-- **The three HIPAA controls of the `north-america` pack no longer apply to every project with health data (#421).** HIPAA
-  binds covered entities and their business associates, so the profile has a new fact, `org.us-hipaa-regulated`. A profile
-  that has health data or the health sector, and not this fact, gets `undetermined` and the question to ask: answer it once
-  and the controls apply again, or do not. A supplier that only stores the data counts too. In the
-  controls that name the fact, and only there, a yes wins over other facts that say the opposite, and
-  `applicability.implied` shows it.
-- **The HIPAA control on breaches names the 60 calendar days a business associate has to tell the covered entity,** and the
-  delay that a law enforcement official may ask for.
-- **The time to answer a request for access under HIPAA has both periods:** 30 days until 18 July 2027, 15 calendar days from
-  19 July 2027.
-- **`emberdoor packs show --profile` reads the documented profile file (#422).** It ignored the facts written under `facts`, so
-  every control came back `undetermined` with no reason. Both shapes work now. A profile in which no fact is known is
-  reported, in the output too (`profileNote`), and the command exits 2 instead of 0.
 
 ### Security
 
+- The rules on shell commands read each word as the program receives it, also inside another command and after a long
+  message: writing a word in another way did not change the answer in the forms we tested. Ordinary commands keep theirs.
 - Claude now asks in more cases before a plugin of Emberdoor is switched off or removed, in the settings of Claude Code or
   with `claude plugin`. We recommend that you update. If you want it off, answer yes: the question has no override.
+  Under `claude -p` there is nobody to answer, so the question is a refusal.
 
 ## [0.3.10] — 2026-12-31
 

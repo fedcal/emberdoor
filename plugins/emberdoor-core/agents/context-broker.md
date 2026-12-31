@@ -35,8 +35,8 @@ UNKNOWNS: <what could not be established>
 0. **Use the inventory when there is one.** Run `emberdoor inventory status`. Exit 0: take modules,
    entry points and names from `emberdoor inventory show <view>` before searching, and write
    `INVENTORY: used, fresh`. Exit 1: use it and write `INVENTORY: used, out of date:` with the files
-   named. Exit 2 means there is no inventory you can trust: work as below, without one, and write
-   `INVENTORY: not used`. Never build it yourself.
+   named; if it also prints `could-not-measure`, do as for exit 2. Exit 2 means there is no inventory you
+   can trust: work as below, without one, and write `INVENTORY: not used`. Never build it yourself.
 1. **Probe in one message.** `memory_search` on the `emberdoor` MCP server with the task's key terms,
    `runbook_list`, and your structural code probes — `Glob` for entry points, `Grep` for the
    symbols the task names — are mutually independent: none consumes another's output. Issue them as

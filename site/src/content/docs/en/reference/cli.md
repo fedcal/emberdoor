@@ -117,7 +117,7 @@ emberdoor — Emberdoor for Claude Code
                                 of environment variables; --budget <tokens> makes a reading list of files git
                                 tracks (exit 0 everything was read, 2 something could not be read whole)
   emberdoor inventory status [--all]  is the inventory still true (exit 0 no file git can compare changed, 1 a file
-                                changed, 2 no git, none usable or not complete)
+                                changed, 2 no change found, and no git, none usable or not complete)
   emberdoor inventory show [modules|interfaces|env|reading|files|ignored]   what was found [--json]
   emberdoor inventory read [status|next|done <path>]   continue a reading pass over the reading list
   emberdoor inventory facts       does each fact taken from the code cite an entry (exit 0 yes, 1 one does not)
@@ -268,7 +268,7 @@ $ emberdoor doctor
   ok   no expired gate overrides still in the file
   ok   no blackboard artifacts to validate (0 checked — nothing was measured)
   ok   no signals on the blackboard (0 read)
-  ok   hook integrity: match (emberdoor-core: 130 files, 22 entries)
+  ok   hook integrity: match (emberdoor-core: 131 files, 22 entries)
   ok   MCP server "emberdoor" answers: 9 tools
          memory_search, memory_write, memory_index, runbook_list, runbook_get, contract_validate, blackboard_write, blackboard_read, token_report
   ok   connector tiers: Tier 1 available through 1 healthy server(s); 0 Tier 2 tool(s), each gated with ask
@@ -323,7 +323,7 @@ names of environment variables. It makes no hash of a file: it keeps the id git 
 | Command | Does | Exit |
 |---|---|---|
 | `inventory build [--budget <tokens>]` | writes `.emberdoor/inventory/inventory.json`, which git ignores; with a budget it also makes a reading list | 0 everything was read, 2 something could not be read whole or no inventory was made |
-| `inventory status [--all]` | names each file changed, added or removed since the build; `--all` also names every file it could not compare | 0 no file git can compare changed, 1 out of date, 2 no git, none usable or not complete |
+| `inventory status [--all]` | names each file changed, added or removed since the build; `--all` also names every file it could not compare | 0 no file git can compare changed, 1 out of date, also when something else was not read, 2 no change found, and no git, none usable or not complete |
 | `inventory show [modules\|env\|reading\|files\|ignored] [--json]` | prints what was found | 0 printed, 2 none usable, or printed and not complete |
 
 A usage error exits 2. `build` needs a project where `emberdoor init` has run, and does not create one.
