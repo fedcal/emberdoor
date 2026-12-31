@@ -46,8 +46,8 @@ Una cartella di pagine, per esempio Markdown, viene confrontata solo per nome de
 
 ## Che cosa non fa
 
-- **Non giudica una traduzione.** Una chiave presente può contenere il testo sbagliato, o quello di partenza lasciato
-  com'era.
+- **Non giudica una traduzione.** Una chiave presente conta, anche se il suo testo è vuoto, sbagliato o ancora quello di
+  partenza.
 - **Legge JSON e ARB.** PO, YAML, XLIFF e gli altri formati vengono nominati e danno uscita `2`.
 - **Non guarda nel codice** se c'è del testo mai trasformato in una chiave.
 

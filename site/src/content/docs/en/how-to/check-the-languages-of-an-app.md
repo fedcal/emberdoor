@@ -46,7 +46,8 @@ A folder of pages, such as Markdown, is compared by file name only.
 
 ## What it does not do
 
-- **It does not judge a translation.** A key that is present may hold the wrong text, or the source text left as it was.
+- **It does not judge a translation.** A key that is present counts, also when its text is empty, wrong or still the
+  source text.
 - **It reads JSON and ARB.** PO, YAML, XLIFF and other formats are named and give exit `2`.
 - **It does not look in your code** for text that was never made into a key.
 
