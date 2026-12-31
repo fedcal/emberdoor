@@ -156,7 +156,7 @@ An entry names the gate id, a reason and an expiry date:
 
 ## What is recorded
 
-Each decision appends one line to `.emberdoor/metrics/events.jsonl` (gitignored; nothing leaves the machine): `gate_blocked` with the gate id and tool, `gate_escalated` and `gate_warned` with a hash of the file path or the tool, `gate_override_used` with the reason's length and hash, and `gate_decision` when the auto-mode classifier denies a call, or when a call that a gate had asked about runs (`approved`) or was not seen to run before the session ended (`unknown`). Tool and agent names keep letters, digits and `_.:-` only. Hook timings go to `timings.jsonl` beside it, so they never push gate events out of the log. If `events.jsonl` is not a regular file (a link, a FIFO), nothing is written to it and no hook waits. Count them per gate:
+Each decision appends one line to `.emberdoor/metrics/events.jsonl` (gitignored; nothing leaves the machine): `gate_blocked` with the gate id and tool, `gate_escalated` and `gate_warned` with a hash of the file path or the tool, `gate_override_used` with the reason's length and hash, and `gate_decision` when the auto-mode classifier denies a call, or when a call that a gate had asked about runs (`approved`) or was not seen to run before the session ended (`unknown`). A person's refusal is never written as `denied`, because Claude Code tells no hook how a person answered. Tool and agent names keep letters, digits and `_.:-` only. Hook timings go to `timings.jsonl` beside it, so they never push gate events out of the log. If `events.jsonl` is not a regular file (a link, a FIFO), nothing is written to it and no hook waits. Count them per gate:
 
 ```bash
 node plugins/emberdoor-core/bin/emberdoor.mjs gates report [--json]
