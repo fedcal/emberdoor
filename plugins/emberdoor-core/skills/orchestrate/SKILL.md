@@ -80,7 +80,7 @@ gate nobody could ever execute.
 ### Shape B — delegate the whole run (a plan too large to hold in this context)
 
 Do steps 1 and 2, then dispatch the `emberdoor-core:emberdoor-orchestrator` agent with the plan
-*path*. It runs every wave inside its own turn and returns exactly once, so there is no moment at
+*path*, and the name of the playbook when the plan comes from one: the plan does not hold `signs` and `then`. It runs every wave inside its own turn and returns exactly once, so there is no moment at
 which control comes back to you mid-run: **you cannot gate between its waves, and it gates its own.**
 When it returns, read its `handoff.v2`, verify with `contract_validate` the artifacts it names, and
 if `status` is `"blocked"` put the decision it states to the user — the orchestrator is a subagent

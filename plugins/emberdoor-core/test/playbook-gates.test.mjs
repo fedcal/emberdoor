@@ -85,7 +85,10 @@ test('no evidence is not a pass: an empty wave, no receipt, a receipt of another
   assert.equal(evaluate(broken, 'all_artifacts_valid').state, 'could-not-measure');
   assert.equal(evaluate(wave([REVIEW]), 'looks_good').state, 'question');
   assert.equal(evaluate(wave([signed('e2e-engineer')], { unseen: true }), 'acceptance_criteria_verified_end_to_end').state, 'could-not-measure', 'nobody saw who signed');
-  assert.equal(evaluate(wave([FINDING, REVIEW], { unseen: true }), 'no_critical_or_high_findings_open').state, 'fail', 'nobody saw who wrote the pass');
+  assert.equal(evaluate(wave([FINDING, REVIEW], { unseen: true }), 'no_critical_or_high_findings_open').state, 'could-not-measure', 'nobody saw who wrote the pass');
+  assert.match(evaluate(wave([FINDING, REVIEW], { unseen: true }), 'no_critical_or_high_findings_open').why, /no hook saw/);
+  const other = { ...FINDING, id: 'F-9', producedBy: 'emberdoor-ops:cloud-architect' };
+  assert.equal(evaluate(wave([FINDING, REVIEW, other], { unseen: true }), 'no_critical_or_high_findings_open').state, 'fail', 'one that nobody passed is open all the same');
 });
 
 test('a project adds a key that an agent answers, and cannot say what one of ours means', () => {

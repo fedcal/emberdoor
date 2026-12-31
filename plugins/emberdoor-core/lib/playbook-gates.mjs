@@ -99,12 +99,16 @@ const docsOf = (files) => files.flatMap((f) => f.docs.map((d) => ({ f, d })));
 const findingsOf = (files) => docsOf(files).flatMap(({ f, d }) => (d.schema === 'finding.v1' ? [{ f, d }] : isReview(d) && Array.isArray(d.findings) ? d.findings.filter(isObject).map((x) => ({ f, d: { ...x, producedBy: x.producedBy ?? d.producedBy, schema: 'finding.v1' } })) : []));
 const nameOf = ({ f, d }) => `${f.file} ${d.id ?? ''}`.trim();
 
+/** The serious findings that are still open, and those their author passed afterwards with nobody seeing who wrote it. */
 function openSerious(files, seen) {
-  return findingsOf(files).filter(({ d }) => isSerious(d)).filter(({ f, d }) => {
+  const states = findingsOf(files).filter(({ d }) => isSerious(d)).map(({ f, d }) => {
     const mine = docsOf(files).filter((x) => isReview(x.d) && signer(x.d.producedBy).name === signer(d.producedBy).name).sort((a, b) => a.f.at - b.f.at).at(-1);
     const seenBy = mine && (seen.get(`${mine.f.file} ${mine.f.sha256}`) ?? []).some((e) => signer(e.observed).name === signer(d.producedBy).name);
-    return !(mine && mine.f.at > f.at && mine.d.verdict !== 'block' && seenBy);
+    const passed = mine && mine.f.at > f.at && mine.d.verdict !== 'block';
+    return { name: nameOf({ f, d }), state: !passed ? 'open' : seenBy ? 'closed' : 'unseen' };
   });
+  const names = (state) => states.filter((s) => s.state === state).map((s) => s.name);
+  return { open: names('open'), unseen: names('unseen') };
 }
 
 /** The newest receipt of any session. One of another commit says nothing about this one. */
@@ -130,7 +134,11 @@ const COMPUTED = {
     return r.length ? all(r.filter((x) => !x.d.acceptanceCriteria?.length).map(nameOf), `${r.length} requirements`) : unknown('no requirement.v1 is in the wave');
   },
   every_finding_has_a_failure_scenario: ({ files }) => all(findingsOf(files).filter((x) => !isFilled(x.d.failureScenario)).map(nameOf), `${findingsOf(files).length} findings`),
-  no_critical_or_high_findings_open: ({ files, seen }) => all(openSerious(files, seen).map(nameOf), `${findingsOf(files).length} findings`),
+  no_critical_or_high_findings_open: ({ files, seen }) => {
+    const { open, unseen } = openSerious(files, seen);
+    const later = unseen.length ? `${unseen.join('; ')}: passed afterwards, and no hook saw who wrote it` : '';
+    return open.length || !later ? all([...open, ...(open.length && later ? [later] : [])], `${findingsOf(files).length} findings`) : unknown(later);
+  },
   only_unrefuted_findings_advance: ({ files }) => {
     const found = findingsOf(files);
     const refuted = found.filter((x) => x.d.verdict === 'refuted').map(nameOf);
@@ -146,7 +154,8 @@ function attested(by, { files, seen }) {
   if (r.state === 'satisfied' || (r.state === 'missing' && r.took && r.seen)) return pass(`${by} signed it`);
   // Nothing says that it was not that agent: nobody looked. It is not a pass, and not a failure either.
   if (r.state === 'unverified producer' || (r.took && !r.seen)) return unknown(`${by}: signed, and no hook saw who wrote it`);
-  return fail(r.state === 'missing' && !r.why ? `no review by ${by} in the wave` : `${by}: ${r.state}`);
+  // One review answers every key its agent signs: with several, only its text says which one does not hold.
+  return fail(r.state === 'missing' && !r.why ? `no review by ${by} in the wave` : `${by}: ${r.state}${r.state === 'blocked' ? ', for every key it signs here; its review says which one does not hold' : ''}`);
 }
 
 export function evaluateGate(root, gate, name) {

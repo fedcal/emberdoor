@@ -24,6 +24,9 @@ Installalo e abilitalo con le tre righe qui sotto. Il plugin ha `defaultEnabled:
 ```
 <!-- gen:enable:end -->
 
+Con `emberdoor-business` attivo, la skill di questo plugin parte solo su un lavoro che una persona ha accettato: `/emberdoor-business:open-engagement`
+scrive chi lo ha chiesto, perché e fino a quando. Senza, prosegue, e dice in una riga che il lavoro non è legato a un incarico.
+
 ## Preparare le domande
 
 ```text title="Prompt di Claude Code"

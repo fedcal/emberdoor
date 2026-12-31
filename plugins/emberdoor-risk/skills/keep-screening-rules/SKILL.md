@@ -17,7 +17,8 @@ An examiner follows one line: the obligation, the rule, its limit, the test. Thi
 
 **First: is this work agreed?** Run the check `engagement ready risk` with the skill `/emberdoor-core:contracts`. If it
 does not answer "may start", stop: show the person the missing fields it names and offer
-`/emberdoor-business:open-engagement`. Never fill them in yourself.
+`/emberdoor-business:open-engagement`. Never fill them in yourself. When it says
+that the work is not tied to an engagement, go on, and tell the person so in one line.
 
 **Ask first** who decided that such obligations apply to this product, and where that is recorded in the obligations map
 (`/emberdoor-risk:map-obligations`). If nobody has, stop: whether they apply is not for you to say. If a person has decided

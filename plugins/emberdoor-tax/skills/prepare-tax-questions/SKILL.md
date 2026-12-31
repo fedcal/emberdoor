@@ -19,7 +19,8 @@ portal, send a return or make a payment. When the user asks for the answer itsel
 
 **First: is this work agreed?** Run the check `engagement ready tax` with the skill `/emberdoor-core:contracts`. If it
 does not answer "may start", stop: show the person the missing fields it names and offer
-`/emberdoor-business:open-engagement`. Never fill them in yourself.
+`/emberdoor-business:open-engagement`. Never fill them in yourself. When it says
+that the work is not tied to an engagement, go on, and tell the person so in one line.
 
 ## When not to use it
 

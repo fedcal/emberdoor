@@ -127,7 +127,9 @@ export function planPack(root, { engagement, period, on }) {
   const unread = all('unmeasured');
   // A file that the check of the workpaper has already named is not named twice.
   const unmeasured = [...unread, ...failed.filter((f) => ![...findings, ...unread].some((m) => m.includes(f.rel))).map((f) => f.message)];
-  if (findings.length || unmeasured.length) return { code: findings.length ? 1 : 2, findings, unmeasured };
+  // Elsewhere a finding wins over what could not be measured. Here REQ-CONS-FIN-006 (3) asks for 2 when an input is missing.
+  const gone = papers.some(({ doc }) => doc.inputs.some((i) => fingerprint(root, i.path).absent));
+  if (findings.length || unmeasured.length) return { code: findings.length && !gone ? 1 : 2, findings, unmeasured };
   return { code: 0, rows, openDecisions: papers.flatMap(waiting), papers: papers.length };
 }
 

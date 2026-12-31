@@ -32,7 +32,9 @@ test('an act of the project is declared, stamped, asked for at the closing and l
   assert.match((await run(root, 'close', 'eng-0001', '--check')).text, /map\.md does not show the notice of land-survey/);
   assert.equal((await run(root, 'stamp', 'eng-0001')).code, 0);
   assert.match(fs.readFileSync(path.join(root, 'map.md'), 'utf8'), /A licensed surveyor signs/);
-  assert.equal((await run(root, 'close', 'eng-0001', '--check')).code, 0);
+  const left = await run(root, 'close', 'eng-0001', '--check');
+  assert.equal(left.code, 2, 'nothing was found, and without git nobody knows which reviews are due');
+  assert.match(left.text, /nothing stands in the way[^]*could not measure: the review/);
   const lint = spawnSync(process.execPath, [path.join(CORE, 'scripts/claims-lint.mjs'), 'map.md'], { cwd: root, encoding: 'utf8', env: { ...process.env, CLAUDE_PROJECT_DIR: root, EMBERDOOR_PROJECT_DIR: root } });
   assert.deepEqual([lint.status, /certified survey/.test(lint.stdout)], [1, true], lint.stdout + lint.stderr);
   assert.match((await open(project(), { boundary: ['land-survey'] })).text, /not an act of the register/);

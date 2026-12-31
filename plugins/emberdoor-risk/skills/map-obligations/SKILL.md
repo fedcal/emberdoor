@@ -23,7 +23,8 @@ This map has no due dates. A rule with a date also gets a row in the one calenda
 
 **First: is this work agreed?** Run the check `engagement ready risk` with the skill `/emberdoor-core:contracts`. If it
 does not answer "may start", stop: show the person the missing fields it names and offer
-`/emberdoor-business:open-engagement`. Never fill them in yourself.
+`/emberdoor-business:open-engagement`. Never fill them in yourself. When it says
+that the work is not tied to an engagement, go on, and tell the person so in one line.
 
 ## Fill it
 

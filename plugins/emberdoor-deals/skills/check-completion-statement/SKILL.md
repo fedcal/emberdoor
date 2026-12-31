@@ -17,7 +17,8 @@ The price moves with the words of the contract, so read the words first.
 
 **First: is this work agreed?** Run the check `engagement ready deals` with the skill `/emberdoor-core:contracts`. If it
 does not answer "may start", stop: show the person the missing fields it names and offer
-`/emberdoor-business:open-engagement`. Never fill them in yourself.
+`/emberdoor-business:open-engagement`. Never fill them in yourself. When it says
+that the work is not tied to an engagement, go on, and tell the person so in one line.
 
 1. **Definitions.** From the signed contract, one row of `completion-definitions` for each defined term that enters
    the price: what it holds, in your own words, and its clause. A person reads each clause and is named. Where the wording

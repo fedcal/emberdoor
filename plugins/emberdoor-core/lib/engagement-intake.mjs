@@ -114,7 +114,7 @@ export function readiness(items, names) {
   const accepted = mine.filter((d) => d.status === 'accepted');
   const waits = mine.filter((d) => ['proposed', 'on-hold'].includes(d.status)).map((d) => `${d.id} is ${d.status}`);
   const missing = accepted.map((d) => ({ id: d.id, fields: Object.keys(NEEDED).filter((k) => !NEEDED[k](d)) })).filter((m) => m.fields.length);
-  return { accepted: accepted.map((d) => d.id), missing, message: `no accepted engagement names ${names.at(-1)}${waits.length ? ` (${waits.join(', ')})` : ''}. It must say: ${Object.keys(NEEDED).join(', ')}` };
+  return { accepted: accepted.map((d) => d.id), missing, waits, message: `no accepted engagement names ${names.at(-1)}${waits.length ? ` (${waits.join(', ')})` : ''}. It must say: ${Object.keys(NEEDED).join(', ')}` };
 }
 
 /** `manifests` is null when no change-impact.v1 could be looked for. */

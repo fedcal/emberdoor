@@ -24,6 +24,9 @@ Install and enable it with the three lines below. The plugin ships `defaultEnabl
 ```
 <!-- gen:enable:end -->
 
+With `emberdoor-business` enabled, the skill of this plugin starts only on work that a person accepted: `/emberdoor-business:open-engagement`
+writes down who asked, what for and until when. Without it it goes on, and says in one line that the work is not tied to an engagement.
+
 ## Prepare the questions
 
 ```text title="Claude Code prompt"

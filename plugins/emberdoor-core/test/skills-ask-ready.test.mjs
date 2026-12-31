@@ -20,8 +20,8 @@ fs.mkdirSync(path.join(tmp, '.emberdoor'));
 fs.writeFileSync(path.join(tmp, '.emberdoor', 'config.json'), '{}');
 
 const script = path.join(PLUGINS, 'emberdoor-core/scripts/engagement.mjs');
-const ready = (department) => {
-  const r = spawnSync(process.execPath, [script, 'ready', department], { cwd: tmp, encoding: 'utf8', timeout: 30_000, env: { ...process.env, CLAUDE_PROJECT_DIR: tmp, EMBERDOOR_PROJECT_DIR: tmp } });
+const ready = (department, home = tmp) => {
+  const r = spawnSync(process.execPath, [script, 'ready', department], { cwd: tmp, encoding: 'utf8', timeout: 30_000, env: { ...process.env, CLAUDE_PROJECT_DIR: tmp, EMBERDOOR_PROJECT_DIR: tmp, HOME: home, USERPROFILE: home } });
   return { code: r.status, text: `${r.stdout}${r.stderr}` };
 };
 
@@ -36,6 +36,7 @@ for (const [department, skill] of SKILLS) {
     assert.match(step, /\/emberdoor-core:contracts/);
     assert.match(step, /stop/i);
     assert.match(step, /missing/);
+    assert.match(step, /not tied to an engagement/);
   });
 }
 
@@ -45,6 +46,23 @@ test('with no accepted engagement the answer is 2, with the fields it needs, for
     assert.equal(r.code, 2, r.text);
     for (const field of ['requester', 'purpose', 'entity', 'jurisdictions', 'period']) assert.match(r.text, new RegExp(field));
   }
+});
+
+test('without emberdoor-business the answer is 0, and says that the work is not tied to an engagement', () => {
+  const home = path.join(tmp, 'home');
+  fs.mkdirSync(path.join(home, '.claude'), { recursive: true });
+  const enable = (business) => fs.writeFileSync(path.join(home, '.claude', 'settings.json'), JSON.stringify({ enabledPlugins: { 'emberdoor-core@emberdoor': true, 'emberdoor-tax@emberdoor': true, 'emberdoor-business@emberdoor': business } }));
+  enable(false);
+  const r = ready('tax', home);
+  assert.equal(r.code, 0, r.text);
+  assert.match(r.text, /may start.*not tied to an engagement/);
+  const asked = path.join(tmp, '.emberdoor', 'engagements');
+  fs.mkdirSync(asked);
+  fs.writeFileSync(path.join(asked, 'eng-0001.json'), '{');
+  assert.equal(ready('tax', home).code, 2, 'a record that cannot be read may name this department');
+  fs.rmSync(asked, { recursive: true });
+  enable(true);
+  assert.equal(ready('tax', home).code, 2);
 });
 
 test('the command the skills name is in the list of the contracts skill', () => {

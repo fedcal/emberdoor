@@ -22,7 +22,7 @@ license: Apache-2.0
    node "${CLAUDE_PLUGIN_ROOT}/scripts/engagement.mjs" close eng-0001 --check
    ```
 
-   Exit 1 lists it: a hand-over that nobody answered, a signal with no disposition, a review that stops the
+   Exit 2: nothing stands in the way, and something could not be measured: show the person which. Exit 1 lists it: a hand-over that nobody answered, a signal with no disposition, a review that stops the
    closing, a deliverable that is not there or has no notice, an artifact that is not valid. Each line is
    work: do it, or ask the person. Reviews that do not stop the closing are listed too, and the person sees
    them again when they close.

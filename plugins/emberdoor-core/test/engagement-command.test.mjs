@@ -13,6 +13,8 @@ import { ceremonies, loadRules, shippedScales } from '../lib/engagement-rules.mj
 import { CORE, HANDOFF, cleanUp, put, temp } from './helpers/decision-project.mjs';
 
 after(cleanUp);
+// The settings of whoever runs the tests say nothing about which plugins are on here.
+process.env.HOME = process.env.USERPROFILE = temp('home-');
 const NOW = new Date();
 const PERSON = 'Ada Neri';
 const REQUEST = { title: 'New price list', request: { text: 'Prepare the new price list.', decisionOwner: PERSON }, departments: ['emberdoor-core'] };

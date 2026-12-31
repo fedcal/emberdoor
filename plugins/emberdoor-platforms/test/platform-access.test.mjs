@@ -60,6 +60,21 @@ test('an old export, no policy, a missing column or a day written another way is
   assert.equal(check(`${HEAD}root,Admin,31/12/2026\n`).code, 2);
 });
 
+test('a row whose day cannot be read makes the login of that person unknown, never idle, and its roles still count', () => {
+  const strict = { ...POLICY, unusedRoles: ['Create supplier', 'Approve payment'] };
+  const two = check(`${HEAD}ada,Admin,2026-09-01\nada,Admin,30/12/2026\nroot,Admin,2026-12-19\n`, strict);
+  assert.equal(two.code, 2, two.text);
+  assert.doesNotMatch(two.text, /days ago|never logged in/);
+  assert.match(two.text, /could not measure: ada: /);
+  const only = check(`${HEAD}ada,Admin,30/12/2026\n`, strict);
+  assert.equal(only.code, 2);
+  assert.doesNotMatch(only.text, /nobody in the export holds/);
+  assert.equal(check(`${HEAD}ada,Create supplier,30/12/2026\nada,Approve payment,2026-12-01\n`).code, 1, 'the pair does not depend on the day');
+  const nobody = check(`${HEAD},Admin,2026-12-19\nbob,Read,2026-12-19\n`, strict);
+  assert.equal(nobody.code, 2);
+  assert.doesNotMatch(nobody.text, /nobody in the export holds/);
+});
+
 test('a role of the policy that nobody holds, or a separator we do not know, is not measured', () => {
   const strict = { ...POLICY, unusedRoles: [] };
   const r = check(`${HEAD}ada,"Create supplier, Approve payment",2026-12-01\nroot,Admin,2026-12-19\n`, strict);

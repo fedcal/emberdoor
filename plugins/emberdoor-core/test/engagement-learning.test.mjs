@@ -89,7 +89,7 @@ test('what was learned is read from git: with `gate` nothing captured stops the 
   for (const more of [[], ['--learned', 'fact-0099']]) {
     const r = await run(root, ['close', 'eng-0001', ...by, ...more]);
     assert.equal(r.code, 1, r.text);
-    assert.match(r.text, /no fact and no runbook changed since the acceptance/);
+    assert.match(r.text, /no committed fact or runbook changed since the acceptance/);
   }
   const loose = await accepted();
   assert.match((await run(loose, ['close', 'eng-0001', ...by, '--nothing-learned', ' '])).text, /needs a reason/);

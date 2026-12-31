@@ -62,7 +62,7 @@ test('one reference does not cover the next sentence, nor the next row of a tabl
 
 test('a figure from the user\'s own file is marked with its fingerprint, in the row or in the heading row of the table', () => {
   assert.equal(check(`The margin was 31% [computed:${HASH.slice(0, 12)}].`).code, 0);
-  assert.equal(check(`| Month | Share [computed:${HASH}] |\n|---|---|\n| 11 | 12% |\n| 12 | 14% |\n`).code, 0);
+  assert.equal(check(`| Month | Share [computed:${HASH}] |\n|---|---|\n| Nov | 12% |\n| Dec | 14% |\n`).code, 0);
   const strange = check(`The margin was 31% [computed:${'0'.repeat(12)}].`);
   assert.equal(strange.code, 1);
   assert.match(strange.text, /no input/);
@@ -141,7 +141,7 @@ test('a number of a kind the patterns do not know is named, and alone it is not 
   assert.equal(alone.code, 2);
   assert.match(alone.text, /line 1: 412/);
   const beside = check('The rate is 22% [src:s1]. The company has 412 vans.');
-  assert.equal(beside.code, 0);
-  assert.match(beside.text, /not judged: 1 number/);
+  assert.equal(beside.code, 2, 'nothing was found, and a number was not judged');
+  assert.match(beside.text, /could not measure: 1 number/);
   assert.equal(check('# 2. Method\n\nIn 2026 we used B2B data.\n').code, 0, 'a chapter, a year, a name');
 });

@@ -8,7 +8,8 @@
  *
  * It takes the kept workpapers (workpaper-verify.mjs --keep) and copies what they name. Nothing leaves the machine: the
  * folder may hold private records, so where it goes is for you to decide. Exit 0: made, or nothing changed. 1: a file
- * changed, is not there or is not in the index. 2: could not measure, and nothing was made. The fingerprint of the index
+ * changed, is not there or is not in the index. 2: could not measure, or an input is missing
+ * while the folder is being made (REQ-CONS-FIN-006, 3); nothing was made. The fingerprint of the index
  * is printed: keep it apart from the folder, since whoever can change a file can also change the index.
  */
 import fs from 'node:fs';

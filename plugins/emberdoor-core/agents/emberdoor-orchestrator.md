@@ -31,7 +31,8 @@ final synthesis returned to the caller in **at most 300 tokens**.
 
 ### 1. Establish the plan
 
-**If your caller gave you a plan path, read that plan and skip to step 2.** It has already done the
+**If your caller gave you a plan path, read that plan and skip to step 2.** When it also named a playbook, read
+`${CLAUDE_PLUGIN_ROOT}/playbooks/<name>.yaml` too: a `plan.v1` has no field for `signs` and `then`. The caller has done the
 recall and the planning; redoing them buys nothing and costs a `memory_search` and a rewrite of the
 same artifact.
 

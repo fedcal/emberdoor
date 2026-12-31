@@ -4,7 +4,7 @@
  *   workpaperProblems(doc)              the rules that tie two fields together; the schema has the others.
  *   needsReview(doc)                    why a professional must review it, or null.
  *   readWorkpaper(file)                 { doc, problems }; throws when there is no workpaper to read.
- *   fingerprint(root, path)             { sha256 } or { problem }, `unread` when the file is there and cannot be read.
+ *   fingerprint(root, path)             { sha256 } or { problem }, `unread` when the file is there and cannot be read, `absent` when it is not.
  *   verifyWorkpaper(doc, { root, on })  { findings, unmeasured } about the files, the notice and the days.
  *   keepWorkpaper(root, doc)            writes it to the state folder, where git keeps it. Never over another one.
  *
@@ -87,7 +87,7 @@ export function fingerprint(root, given) {
   if (!rel) return { problem: 'is not a path inside the project' };
   let real;
   try { real = fs.realpathSync(path.join(root, ...rel.split('/'))); } catch (e) {
-    return e.code === 'ENOENT' ? { problem: 'is not there' } : { problem: `cannot be read (${why(e)})`, unread: true };
+    return e.code === 'ENOENT' ? { problem: 'is not there', absent: true } : { problem: `cannot be read (${why(e)})`, unread: true };
   }
   if (!real.startsWith(fs.realpathSync(root) + path.sep)) return { problem: 'leads outside the project' };
   try { return { file: real, sha256: crypto.createHash('sha256').update(readBytes(real)).digest('hex') }; } catch (e) { return { problem: `cannot be read (${why(e)})`, unread: true }; }

@@ -77,6 +77,8 @@ node "${CLAUDE_PLUGIN_ROOT}/scripts/engagement.mjs" ready <department>   # accou
 
 0 and "may start": an engagement that a person accepted names the department and says what the work needs. 1: it is accepted and a
 field is missing. 2: there is none, and the message lists the fields. After 1 or 2 the skill that asked stops.
+0 and "not tied to an engagement": `emberdoor-business` is not enabled, or the project does not ask for engagements. The skill goes
+on and says so in one line.
 
 ## Check finished work
 

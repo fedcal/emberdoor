@@ -30,6 +30,9 @@ Install and enable it with the three lines below. The plugin ships `defaultEnabl
 ```
 <!-- gen:enable:end -->
 
+With `emberdoor-business` enabled, the skill `entity-register` starts only on work that a person accepted: `/emberdoor-business:open-engagement`
+writes down who asked, what for and until when. Without it it goes on, and says in one line that the work is not tied to an engagement.
+
 ## When to install it
 
 - The product processes personal data and nobody has traced where it enters, flows, is stored,

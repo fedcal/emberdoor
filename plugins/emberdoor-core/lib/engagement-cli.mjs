@@ -24,6 +24,7 @@ import { describeRules, loadRules } from './engagement-rules.mjs';
 import { closingFindings, engagementState, invalidArtifacts, wavesOf } from './engagement-state.mjs';
 import { sweep } from './engagement-sweep.mjs';
 import { recordSwitch } from './engagement-switch.mjs';
+import { defaultPluginsDir, enabledPluginNames, pluginRoots } from './plugins.mjs';
 import { projectActs } from './project-acts.mjs';
 import { readText, why } from './read-whole.mjs';
 import { clean, isFilled, isObject, printJson } from './register-values.mjs';
@@ -56,6 +57,8 @@ const USAGE = `usage: emberdoor engagement open <request.json>            a reco
        emberdoor engagement close <id> --by "Your Name" [--nothing-learned "why"] [--learned "..."] [--outcome "..."]
        emberdoor engagement outcome <id> --by "Your Name" --outcome "what became of the expected result"`;
 const OPTIONS = ['by', 'reason', 'learned', 'nothing-learned', 'outcome', 'on'];
+
+const HOST = 'emberdoor-business';
 
 class Stop extends Error { constructor(code, message) { super(message); this.code = code; } }
 const FLAGS = ['json', 'indicators', 'check'];
@@ -235,13 +238,23 @@ function staff(root, { rest: [id], json }, { out }) {
   return s.notListed?.length ? 1 : 0;
 }
 
+/** Why this project cannot be asked for an engagement, or null. Without emberdoor-business nobody can open one with a skill. */
+function untied(root) {
+  if (rules(root).values.intake === 'off') return 'this project does not ask for engagements (intake is off)';
+  const enabled = enabledPluginNames({ root });
+  const here = pluginRoots(defaultPluginsDir()).some((p) => p.name === HOST) && (!enabled || enabled.has(HOST));
+  return here ? null : `${HOST} is not enabled here`;
+}
+
 /** The first question of a department's skill: is there accepted work for it, and does it say what the skill needs? */
 function ready(root, { rest: [name], json }, { out, errOut }) {
   if (!name) throw new Stop(2, USAGE);
   const id = name.startsWith('emberdoor-') ? name : `emberdoor-${name}`;
   const { items, unmeasured } = listEngagements(root);
-  const { accepted, message, missing } = readiness(items, [name, id]);
-  if (json) out(printJson({ department: id, accepted, missing, unmeasured }));
+  const { accepted, message, missing, waits } = readiness(items, [name, id]);
+  const free = accepted.length || waits.length || unmeasured.length ? null : untied(root);
+  if (json) out(printJson({ department: id, accepted, missing, unmeasured, untied: free }));
+  if (free) { if (!json) out(`${id} may start: ${free}, so this work is not tied to an engagement`); return 0; }
   unmeasured.forEach((u) => errOut(`could not measure: ${line(u)}`));
   if (!accepted.length) throw new Stop(2, `could not measure: ${line(message)}`);
   missing.forEach((m) => { if (!json) out(line(`${m.id} does not say: ${m.fields.join(', ')}`)); });
@@ -392,7 +405,7 @@ async function change(root, { rest: [id, file], by }, ctx) {
 function learned(doc, opt, { values, got }) {
   if (Object.hasOwn(opt, 'nothing-learned')) return isFilled(opt['nothing-learned']) ? [] : ['found: --nothing-learned needs a reason'];
   if (values.learn === 'off' || (got ? got.facts.length + got.runbooks.length > 0 : isFilled(opt.learned))) return [];
-  const what = got ? 'no fact and no runbook changed since the acceptance' : 'git cannot say what was captured since the acceptance';
+  const what = got ? 'no committed fact or runbook changed since the acceptance' : 'git cannot say what was captured since the acceptance';
   return [`${values.learn === 'gate' ? 'found' : 'note'}: ${what}: keep what was learned (emberdoor engagement learn ${doc.id} lists candidates), or say why nothing was (--nothing-learned "why")`];
 }
 
@@ -428,7 +441,8 @@ function closing(root, doc, opt, { now }) {
   const open = queue(root).waiting.filter((i) => i.kind === 'budget' && i.subject === doc.id).map((i) => `${i.id} waits for a person: ${i.question}`);
   const say = (r) => `${r.id}, the review of ${r.about}, is ${r.state}${r.why ? ` (${r.why})` : ''}`;
   const notes = [...rows.filter((r) => !stops(r) && (FAILING.includes(r.state) || r.state === 'could-not-measure')).map((r) => `not reviewed: ${say(r)}`), ...rows.filter((r) => r.waiver).map((r) => `waived: ${r.id}, by ${r.waiver.by}, until ${r.waiver.expires}`)];
-  return { state, rows, waves, captured: got, copies: values.copyArtifacts === 'on', switchedOff: notices ? [] : ['boundaryNotice'], notes: [...off, ...notes, ...missing.filter((m) => m.startsWith('note'))], findings: [...closingFindings(doc, state, { root, notices }), ...invalidArtifacts(waves), ...open, ...rows.filter(stops).map(say), ...missing.filter((m) => m.startsWith('found: ')).map((m) => m.slice(7))] };
+  const unmeasured = [...rows.filter((r) => !stops(r) && r.state === 'could-not-measure').map((r) => `the review ${r.id}`), ...(!got && values.learn !== 'off' && !isFilled(opt.learned) && !isFilled(opt['nothing-learned']) ? ['what was captured since the acceptance'] : [])];
+  return { state, rows, waves, unmeasured, captured: got, copies: values.copyArtifacts === 'on', switchedOff: notices ? [] : ['boundaryNotice'], notes: [...off, ...notes, ...missing.filter((m) => m.startsWith('note'))], findings: [...closingFindings(doc, state, { root, notices }), ...invalidArtifacts(waves), ...open, ...rows.filter(stops).map(say), ...missing.filter((m) => m.startsWith('found: ')).map((m) => m.slice(7))] };
 }
 
 function accepting(root, doc) {
@@ -450,11 +464,12 @@ function snapshot(root, doc, look, opt) {
 /** The closing, looked at by anybody: the same answer the person will get, with nothing asked and nothing written. */
 function rehearse(root, doc, opt, ctx) {
   if (doc.status !== 'accepted') throw new Stop(1, `${doc.id} is ${doc.status}: only accepted work is closed`);
-  const { notes, findings } = closing(root, doc, opt, ctx);
+  const { notes, findings, unmeasured } = closing(root, doc, opt, ctx);
   findings.forEach((f) => ctx.out(`found: ${line(f)}`));
   notes.forEach((n) => ctx.out(line(n)));
   if (!findings.length) ctx.out(`nothing stands in the way. ${line(doc.request.decisionOwner)} closes it: emberdoor engagement close ${doc.id} --by "${line(doc.request.decisionOwner)}"${opt['nothing-learned'] ? ` --nothing-learned "${line(opt['nothing-learned'])}"` : ''}`);
-  return findings.length ? 1 : 0;
+  if (unmeasured.length) ctx.errOut(`could not measure: ${line(unmeasured.join(', '))}`);
+  return findings.length ? 1 : unmeasured.length ? 2 : 0;
 }
 
 /** One engagement at a time is at work in a folder: the last one accepted, resumed or chosen. The kernel stamps its id. */

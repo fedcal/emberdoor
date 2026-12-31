@@ -30,6 +30,9 @@ Installalo e abilitalo con le tre righe qui sotto. Il plugin ha `defaultEnabled:
 ```
 <!-- gen:enable:end -->
 
+Con `emberdoor-business` attivo, la skill `entity-register` parte solo su un lavoro che una persona ha accettato: `/emberdoor-business:open-engagement`
+scrive chi lo ha chiesto, perché e fino a quando. Senza, prosegue, e dice in una riga che il lavoro non è legato a un incarico.
+
 ## Quando installarlo
 
 - Il prodotto tratta dati personali e nessuno ha tracciato dove entrano, come fluiscono, dove sono

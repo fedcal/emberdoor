@@ -54,8 +54,8 @@ text), or, once a person has looked and found nobody named in it, add `--no-name
 | Result | Meaning | Do |
 |---|---|---|
 | 0 | what the check looks at is in order | say so with the boundary sentence it prints |
-| 1 | findings | go through them with the owner; never change a state to silence one |
-| 2 | could not measure; it wins over 1 | supply what it asks for; never report it as clean |
+| 1 | findings; a line "could not measure" beside them says what was not looked at | go through them with the owner; never change a state to silence one; do not call the rest clean |
+| 2 | nothing was found and something could not be measured; `register check` gives 2 also when it has findings | supply what it asks for; never report it as clean |
 
 Never invent an answer, and never let a model play a participant. Report results with
 `/emberdoor-research:report-survey`.
