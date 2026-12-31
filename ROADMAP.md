@@ -4489,8 +4489,11 @@ and says so.
 
 **Exit criteria:**
 
-- [ ] Fixtures for every K-A row.
-- [ ] A manifest-only fixture states "source manifest; merged manifest not seen".
+- [x] Fixtures for every K-A row. **Met:** `node scripts/run-box-tests.mjs
+      plugins/emberdoor-mobile/test/android.test.mjs` printed "18 tests ran, 0 skipped, 0 failed: the box
+      holds (exit 0)"; the fixtures cover K-A1 to K-A10 (2026-12-25; fixtures only, no real project).
+- [x] A manifest-only fixture states "source manifest; merged manifest not seen". **Met:** the same command;
+      "a manifest-only project states that the merged manifest was not seen" asserts that exact text (2026-12-25).
 
 **Agents:** `appsec-reviewer`, `accessibility-engineer` (device-run limits, M-53), a new incubating
 mobile agent.
@@ -4517,7 +4520,10 @@ build processing and export-compliance state. Without it the K-I checks run at T
 
 **Exit criteria:**
 
-- [ ] Fixtures for every K-I row, including a binary plist that exits 2.
+- [x] Fixtures for every K-I row, including a binary plist that exits 2. **Met:**
+      `node scripts/run-box-tests.mjs plugins/emberdoor-mobile/test/ios.test.mjs` printed "11 tests ran,
+      0 skipped, 0 failed: the box holds (exit 0)"; "a binary property list is not measured" asserts exit 2
+      (2026-12-25; fixtures only, no real project).
 
 **Agents:** `appsec-reviewer`, `privacy-engineer` (read-only), `pipeline-engineer`.
 
@@ -4538,8 +4544,11 @@ K-R1–K-R3 and K-F1–K-F5 moving from **0 to 8**.
 
 **Exit criteria:**
 
-- [ ] Fixtures for every row.
-- [ ] K-R3 without `node_modules` exits 2.
+- [x] Fixtures for every row. **Met:** `node scripts/run-box-tests.mjs
+      plugins/emberdoor-mobile/test/cross-platform.test.mjs` printed "13 tests ran, 0 skipped, 0 failed: the
+      box holds (exit 0)"; the fixtures cover K-R1 to K-R3 and K-F1 to K-F5 (2026-12-25; no real project).
+- [x] K-R3 without `node_modules` exits 2. **Met:** the same command; the test "K-R3 without node_modules
+      exits 2" (2026-12-25).
 
 **Agents:** `appsec-reviewer`, `test-strategist`.
 
@@ -4570,8 +4579,12 @@ other than the preparer. A release plan never relies on a connector being presen
 
 **Exit criteria:**
 
-- [ ] A CJK keyword fixture over 100 bytes but under 100 characters exits 1.
-- [ ] A release plan with a "rollback" step for a store build exits 1.
+- [x] A CJK keyword fixture over 100 bytes but under 100 characters exits 1. **Met:**
+      `node scripts/run-box-tests.mjs plugins/emberdoor-mobile/test/store.test.mjs` printed "13 tests ran,
+      0 skipped, 0 failed: the box holds (exit 0)"; the test of that name uses 48 characters, 112 bytes
+      (2026-12-25).
+- [x] A release plan with a "rollback" step for a store build exits 1. **Met:** the same command; "a rollback
+      step for a store build exits 1" (2026-12-25). The plan is read by its words; fixtures only.
 
 **Agents:** `release-engineer`, `launch-strategist`, `compliance-engine` (read-only).
 
