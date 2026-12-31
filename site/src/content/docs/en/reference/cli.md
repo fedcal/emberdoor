@@ -501,7 +501,7 @@ The output is built from an allow-list; it is not the log with fields removed.
 | `total`, `gate events` | sums of the rows |
 | `warned` | `gate_warned` events: a gate that warned and let the call through, one line per built-in gate id. Not part of `gate events` |
 | `auto-mode classifier` | `gate_decision` events, by their `decision`: `denied`, `approved` or `timeout`. The decision was Claude Code's, not a gate's |
-| `after a question` | what followed a gate's question. `approved`: the call ran. `unknown`: the session ended and no run was seen; it may have been refused, never answered, or be running still. Claude Code tells no hook how a person answered, so no refusal by a person is counted. When a run is reported later, `approved` takes the place of `unknown` |
+| `after a question` | what followed a gate's question. `approved`: the call ran. `unknown`: the session ended and no run was seen; it may have been refused, never answered, or be running still, or its question was too far back in the log when it ran. Claude Code tells no hook how a person answered, so no refusal by a person is counted. When a run is reported later, `approved` takes the place of `unknown` |
 | `malformed lines` | lines that are not a JSON object. They are counted and never printed |
 
 **What it never prints.** Those fields (`kind`, `gate`, `decision`) are the only ones the command reads from an event, so

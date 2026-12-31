@@ -501,7 +501,7 @@ interi. L'output è costruito da una lista di ciò che è ammesso; non è il log
 | `total`, `gate events` | somme delle righe |
 | `warned` | gli eventi `gate_warned`: un gate che ha avvisato e ha lasciato passare la chiamata, una riga per id di gate integrato. Non fanno parte di `gate events` |
 | `auto-mode classifier` | gli eventi `gate_decision`, secondo il loro `decision`: `denied`, `approved` o `timeout`. La decisione è di Claude Code, non di un gate |
-| `after a question` | che cosa è seguito alla domanda di un gate. `approved`: la chiamata è stata eseguita. `unknown`: la sessione è finita senza che se ne vedesse l'esecuzione; può essere stata rifiutata, rimasta senza risposta o essere ancora in corso. Claude Code non dice a nessun hook come ha risposto una persona, quindi nessun rifiuto di una persona viene contato. Se l'esecuzione arriva dopo, `approved` prende il posto di `unknown` |
+| `after a question` | che cosa è seguito alla domanda di un gate. `approved`: la chiamata è stata eseguita. `unknown`: la sessione è finita senza che se ne vedesse l'esecuzione; può essere stata rifiutata, rimasta senza risposta o essere ancora in corso, oppure la sua domanda era troppo indietro nel registro quando è stata eseguita. Claude Code non dice a nessun hook come ha risposto una persona, quindi nessun rifiuto di una persona viene contato. Se l'esecuzione arriva dopo, `approved` prende il posto di `unknown` |
 | `malformed lines` | le righe che non sono un oggetto JSON. Vengono contate e mai stampate |
 
 **Che cosa non stampa mai.** Quei campi (`kind`, `gate`, `decision`) sono gli unici che il comando legge da un evento, quindi

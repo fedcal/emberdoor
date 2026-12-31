@@ -42,7 +42,7 @@
     "lib/fold-name.mjs": "1cffb637532d57d544a9e4a8ebbbbdfecd1dd3d856383a4555ee0152c1432dab",
     "lib/function-words.mjs": "f36eef8869697fead1e6a1007cf8360bd76dbd5e79ea9bb6f906ac3c63c44dd8",
     "lib/gate-decision.mjs": "d52ad91fde05423de7ec18e6276281b4436a1fef5674762422ca9822af43338f",
-    "lib/gate-decisions.mjs": "2c53d2a8d1b6c280bacc00f58192d662597dbec1321a3294247fb146ef907aff",
+    "lib/gate-decisions.mjs": "ae15305d670d30ff8e7e1e4a8c0f67f3fcf775ca9a3133c3aaeea73417c4baa4",
     "lib/harmless.mjs": "2a18cd18dba630b7a7e01bbf829e2827df6d30ccc9895e7b8e600cc2e695970b",
     "lib/held-names.mjs": "88446548cd66f3c01fc7ed53d72713aa80bab27c692a39fe379dcd3f02af4ff5",
     "lib/heredoc-data.mjs": "ba03b5132ee6a6a9bc2f1003a2cf189e408f9b26439e62fe01c01f202117884f",

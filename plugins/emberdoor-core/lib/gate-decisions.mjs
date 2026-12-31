@@ -4,7 +4,8 @@
  * started, and neither for one that was refused (https://code.claude.com/docs/en/hooks, read 2026-12-31).
  *
  *   approved   a call with the id of a question ran
- *   unknown    the session ended and no run of that call was seen: refused, never answered, or still running
+ *   unknown    the session ended and no run of that call was seen: refused, never answered, still running, or run
+ *              while its question was too far back in the log to be found (TAIL_BYTES, or a log moved aside)
  *
  * Nothing here says `denied`: a call that is still running when the session ends looks the same as a refused
  * one. A run that is reported after the session ended writes `approved` with `corrects: "unknown"`, and that is
@@ -17,7 +18,8 @@ import { readEvents } from './usage.mjs';
 
 /**
  * How far back the question of a call is looked for: this runs after every call that a gate can ask about, and the
- * log can hold 5 MiB. About 1,000 events. A question further back gets no `approved`, and `unknown` at the end.
+ * log can hold 5 MiB. About 1,000 events. A question further back, or in the log moved aside, gets no `approved` when its call runs, and
+ * `unknown` at the end of the session.
  */
 export const TAIL_BYTES = 256 * 1024;
 const UNKNOWN = 'unknown';
