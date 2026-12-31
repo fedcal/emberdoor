@@ -15,6 +15,21 @@ const APT = /^\/etc\/apt\/apt\.conf\.d\/[^/]+$/;
 const COMPOSE = /\/(docker-)?compose[^/]*\.ya?ml$/;
 /** A command line that speaks of one of these and is not understood may undo what was read. */
 const TOUCHES = /\b(ufw|iptables|ip6tables|nft|firewall-cmd|sshd_config|apt\.conf\.d)\b|\bdocker\b.*\s(-p|--publish|-P|--network[= ]host)\b/;
+/** Programs that change none of these, whatever words they are given. */
+const HARMLESS = new Set(['mkdir', 'touch', 'chown', 'chmod', 'echo', 'printf', 'true', 'sleep', 'adduser', 'useradd', 'usermod', 'groupadd', 'addgroup', 'hostnamectl', 'timedatectl', 'localectl', 'locale-gen', 'update-locale', 'fallocate', 'mkswap', 'swapon', 'date', 'id', 'ls', 'cat']);
+const PACKAGES = new Set(['apt', 'apt-get']);
+const KEPT_SERVICES = /^(ufw|ssh|sshd|unattended-upgrades|apt-daily.*|nftables|iptables|netfilter-persistent)(\.\w+)?$/;
+/** Is this step one whose effect on the firewall, SSH and the updates is known to be none? A script or a download is not. */
+function changesNothingHere({ argv }) {
+  const [program, ...rest] = argv ?? [];
+  const name = String(program ?? '').replace(/^\/(?:usr\/)?s?bin\//, '');
+  if (HARMLESS.has(name)) return true;
+  const words = rest.filter((a) => !a.startsWith('-'));
+  if (PACKAGES.has(name)) return /^(update|upgrade|install|dist-upgrade|full-upgrade|autoremove|clean)$/.test(words[0] ?? '') && !words.some((w) => /\.deb$/.test(w));
+  if (name !== 'systemctl') return false;
+  const [verb, ...units] = words;
+  return /^(daemon-reload|enable|start|restart|reload|try-restart|status)$/.test(verb ?? '') || !units.some((u) => KEPT_SERVICES.test(u));
+}
 const isMap = (v) => v !== null && typeof v === 'object' && !Array.isArray(v);
 const list = (v, name) => {
   if (v === undefined || v === null) return [];
@@ -57,6 +72,7 @@ export function followFirewall(commands, ports) {
   commands.forEach((c, n) => {
     if (!isUfw(c)) {
       if (TOUCHES.test(c.text)) throw new NotMeasured(`runcmd step ${n + 1} may change the firewall, SSH or the updates, and cannot be read: ${c.text}`);
+      if (!changesNothingHere(c)) throw new NotMeasured(`runcmd step ${n + 1} runs something this check does not read, and it may change the firewall, SSH or the updates: ${c.text}`);
       return;
     }
     const args = c.argv.slice(1).filter((a) => a !== '--force');

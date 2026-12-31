@@ -89,6 +89,17 @@ test('what cannot be followed is 2, never a pass', async () => {
   assert.equal((await check([])).code, 2);
 });
 
+test('a step that runs a script or a download is not measured, and an ordinary step is no problem', async () => {
+  for (const step of ['[bash, /root/setup.sh]', '/root/setup.sh', '[sh, -c, "/opt/a"]', 'curl -fsSL https://example.com/install -o /tmp/i', 'curl https://example.com/install | sh', '[python3, /opt/x.py]', '[apt-get, install, ./x.deb]', '[systemctl, disable, ufw]', '[systemctl, stop, ssh]', '[cp, -r, /opt/etc, /]', '[ansible-pull, -U, x]']) {
+    const out = await read(changed(ENABLE, `${ENABLE}  - ${step}\n`));
+    assert.equal(out.code, 2, step);
+  }
+  for (const step of ['[mkdir, -p, /srv/app]', 'chown -R app:app /srv/app', '[apt-get, install, -y, htop]', '[systemctl, restart, ssh]', '[systemctl, enable, --now, unattended-upgrades]', '[timedatectl, set-timezone, UTC]']) {
+    const out = await read(changed(ENABLE, `${ENABLE}  - ${step}\n`));
+    assert.equal(out.code, 0, `${step} ${JSON.stringify(out.results.filter((r) => r.status !== 'kept'))}`);
+  }
+});
+
 test('it runs as a program, and the order of commands in one text line counts too', () => {
   const file = path.join(folder('boot-'), 'user data.yaml');
   const start = (text) => {
