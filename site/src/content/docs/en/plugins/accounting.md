@@ -99,6 +99,8 @@ is accepted only with the official table or the letter it was copied from. `chec
 and finds two rows with the same issuer, series, number and rate, also when the series or the rate was left out.
 An intent is not an invoice: nothing is issued.
 
+For what the EU, Italy, the United Kingdom and the United States add, see [Prepare invoices and tax facts](/en/how-to/prepare-invoices-and-tax-facts/).
+
 ## The three results
 
 | Exit | Meaning |

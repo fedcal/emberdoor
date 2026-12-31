@@ -1,0 +1,186 @@
+{
+  "schema": "pack.v2",
+  "pack": {
+    "id": "us-tax",
+    "kind": "tax",
+    "name": "United States: federal skeleton for sales and use tax",
+    "scope": "What a seller has to find out, state by state, before it can know where it must collect sales tax, and a pointer to federal record retention. It covers no state: there is no threshold, rate, form or deadline of any state in it. It excludes: income, employment and excise taxes; local sales taxes; marketplace facilitator laws; exemptions; registration and returns.",
+    "lastReviewed": null,
+    "sources": [
+      {
+        "instrument": "South Dakota v. Wayfair, Inc., 585 U.S. 162 (2018)",
+        "url": "https://www.supremecourt.gov/opinions/17pdf/585us1r58_pok0.pdf",
+        "checkedOn": "2026-12-31"
+      },
+      {
+        "instrument": "IRS: How long should I keep records?",
+        "url": "https://www.irs.gov/businesses/small-businesses-self-employed/how-long-should-i-keep-records",
+        "checkedOn": "2026-12-31"
+      },
+      {
+        "instrument": "IRS: Business taxes",
+        "url": "https://www.irs.gov/businesses/small-businesses-self-employed/business-taxes",
+        "checkedOn": "2026-12-31"
+      },
+      {
+        "instrument": "South Dakota Codified Law 10-64-2",
+        "url": "https://sdlegislature.gov/Statutes/10-64-2",
+        "checkedOn": "2026-12-31"
+      },
+      {
+        "instrument": "Streamlined Sales Tax: Remote Seller State Guidance",
+        "url": "https://www.streamlinedsalestax.org/for-businesses/remote-seller-faqs/remote-seller-state-guidance",
+        "checkedOn": "2026-12-31"
+      }
+    ],
+    "verificationRequired": "Read on 2026-12-31 by an engineer, not by a tax professional. No state is covered. The statute of South Dakota was read as an example of a change, not to cover that state. The chart of the Streamlined Sales Tax Governing Board is a secondary source, dated January 11, 2023 with some later updates. Not yet researched: ASC 606 on revenue recognition, and every state statute but the one named here.",
+    "watch": {
+      "stage": "State thresholds change one by one",
+      "nextEdition": null,
+      "checkedOn": "2026-12-31"
+    },
+    "appliesWhen": {
+      "allOf": [
+        "markets.us"
+      ]
+    }
+  },
+  "controls": [
+    {
+      "controlId": "us-tax-economic-nexus",
+      "theme": "tax",
+      "instrument": "South Dakota v. Wayfair, Inc., 585 U.S. 162 (2018)",
+      "requirement": "A state can require a seller with no physical presence there to collect its sales tax, when the seller has enough economic and virtual contact with it. Which sales count, over which period and above which amount is in the statute of each state.",
+      "appliesWhen": {
+        "allOf": [
+          "markets.us"
+        ]
+      },
+      "evidenceHints": [
+        "config: .emberdoor/registers/sales-tax-nexus.json",
+        "ask: to which states do you deliver, and what did you sell into each of them in this year and the last?"
+      ],
+      "severity": "high",
+      "normative": "guidance",
+      "owner": "finance",
+      "repoObservable": "partial",
+      "checks": [
+        {
+          "id": "facts",
+          "kind": "script",
+          "target": "scripts/check-nexus-facts.mjs",
+          "args": [
+            "--jurisdiction",
+            "us"
+          ]
+        }
+      ]
+    },
+    {
+      "controlId": "us-tax-record-retention",
+      "theme": "records",
+      "instrument": "IRS: How long should I keep records?",
+      "requirement": "How long records are kept for federal tax depends on what they prove and on the case; the page of the IRS lists the cases. A state can ask for longer.",
+      "appliesWhen": {
+        "allOf": [
+          "markets.us"
+        ]
+      },
+      "evidenceHints": [
+        "doc: the rule your company follows for keeping tax records",
+        "ask: who decided how long the records are kept, and from which source?"
+      ],
+      "severity": "medium",
+      "normative": "guidance",
+      "owner": "finance",
+      "repoObservable": "none"
+    }
+  ],
+  "subdivisions": [],
+  "data": {
+    "readAgainBy": {
+      "us-tax": "2027-06-30"
+    },
+    "taxSystem": "sales-and-use",
+    "federal": {
+      "valueAddedTax": false,
+      "statement": "The page of the IRS on business taxes lists five federal kinds: income, estimated, self-employment, employment and excise. A value added tax or a general sales tax is not among them; sales and use tax is run by the states.",
+      "sources": [
+        {
+          "instrument": "IRS: Business taxes",
+          "url": "https://www.irs.gov/businesses/small-businesses-self-employed/business-taxes",
+          "checkedOn": "2026-12-31"
+        },
+        {
+          "instrument": "South Dakota v. Wayfair, Inc., 585 U.S. 162 (2018)",
+          "url": "https://www.supremecourt.gov/opinions/17pdf/585us1r58_pok0.pdf",
+          "checkedOn": "2026-12-31"
+        }
+      ]
+    },
+    "nexus": {
+      "principle": "physical presence is not needed for substantial nexus",
+      "decidedOn": "2018-06-21",
+      "sources": [
+        {
+          "instrument": "South Dakota v. Wayfair, Inc., 585 U.S. 162 (2018)",
+          "url": "https://www.supremecourt.gov/opinions/17pdf/585us1r58_pok0.pdf",
+          "checkedOn": "2026-12-31"
+        }
+      ],
+      "left": "The case was sent back: whether another principle of the Commerce Clause could strike down such a law was left open.",
+      "register": "sales-tax-nexus",
+      "statesCovered": [],
+      "whyEachStatute": {
+        "statement": "The law in the case applied above 100,000 dollars or at 200 or more transactions. The same statute today names only the amount: the count of transactions was removed in 2023. A number copied from the opinion would be wrong.",
+        "sources": [
+          {
+            "instrument": "South Dakota v. Wayfair, Inc., 585 U.S. 162 (2018)",
+            "url": "https://www.supremecourt.gov/opinions/17pdf/585us1r58_pok0.pdf",
+            "checkedOn": "2026-12-31"
+          },
+          {
+            "instrument": "South Dakota Codified Law 10-64-2",
+            "url": "https://sdlegislature.gov/Statutes/10-64-2",
+            "checkedOn": "2026-12-31"
+          }
+        ]
+      },
+      "whatDiffers": {
+        "statement": "States differ in whether the amount and the count are alternatives or both needed, and in whether gross, retail or taxable sales count.",
+        "confidence": "medium",
+        "sources": [
+          {
+            "instrument": "Streamlined Sales Tax: Remote Seller State Guidance",
+            "url": "https://www.streamlinedsalestax.org/for-businesses/remote-seller-faqs/remote-seller-state-guidance",
+            "checkedOn": "2026-12-31"
+          }
+        ]
+      }
+    },
+    "recordRetention": {
+      "kind": "authority",
+      "ref": "https://www.irs.gov/businesses/small-businesses-self-employed/how-long-should-i-keep-records",
+      "checkedOn": "2026-12-31"
+    },
+    "notYetResearched": [
+      "ASC 606",
+      "every state"
+    ]
+  },
+  "changes": [
+    {
+      "date": "2018-06-21",
+      "description": "South Dakota v. Wayfair overruled Quill and National Bellas Hess: a seller needs no physical presence in a state to be told to collect its sales tax.",
+      "source": "https://www.supremecourt.gov/opinions/17pdf/585us1r58_pok0.pdf",
+      "sourceDate": "2026-12-31"
+    }
+  ],
+  "rateTableSource": {
+    "kind": "authority",
+    "ref": "The tax authority of each state. No state is covered here: copy each rate you use into the register tax-rates with the page you read.",
+    "effectiveFrom": "2026-12-31",
+    "effectiveTo": null,
+    "checkedOn": "2026-12-31"
+  }
+}

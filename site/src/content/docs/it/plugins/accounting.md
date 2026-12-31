@@ -101,6 +101,8 @@ Un'aliquota è accettata solo con la tabella ufficiale o la lettera da cui è co
 imponibile e imposta, e trova due righe con lo stesso emittente, serie, numero e aliquota, anche quando la serie o
 l'aliquota non è stata scritta. Un'intenzione non è una fattura: non viene emesso nulla.
 
+Per ciò che aggiungono l'UE, l'Italia, il Regno Unito e gli Stati Uniti, vedi [Preparare fatture e dati fiscali](/it/how-to/prepare-invoices-and-tax-facts/).
+
 ## I tre risultati
 
 | Codice | Significato |

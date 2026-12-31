@@ -110,6 +110,8 @@ For a seller in Italy use `--jurisdiction it`; it also says which FatturaPA sche
 `invoice-statuses` filled, `check-invoice-statuses.mjs` finds a program that calls an invoice issued too early.
 For a business registered for VAT in the United Kingdom, describe in `records-chain` how a figure travels to the return,
 and run `check-records-chain.mjs --jurisdiction uk`: it names every step that somebody types or pastes.
+For a seller into the United States, collect in `sales-tax-nexus` what each state's statute says and what was sold there,
+and run `check-nexus-facts.mjs --jurisdiction us`. No state is covered: read the statute, never fill it from memory.
 
 ## Done when
 

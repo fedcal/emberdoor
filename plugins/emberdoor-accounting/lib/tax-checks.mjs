@@ -8,6 +8,7 @@ import { checkInvoiceIntents } from './checks.mjs';
 import { ruleFindings } from './invoice-rules.mjs';
 import { formatFindings, statusFindings } from './issuing.mjs';
 import { kernel } from './kernel.mjs';
+import { nexusFindings } from './nexus.mjs';
 import { chainFindings, roadmapNotes } from './records-chain.mjs';
 import { openTaxPack } from './tax-packs.mjs';
 
@@ -72,4 +73,16 @@ export function checkRecordsChain(root, { on = kernel.today(), jurisdiction } = 
   if (!rules) return join(base, { unmeasured: [`the tax pack ${tax.pack.id} has no rule about the way from the records to the return, so nothing was compared`] });
   const whole = join(base, report.unmeasured.length ? {} : chainFindings(rows['records-chain'], rules));
   return { ...join(whole, { notes: [usedPack(tax), ...roadmapNotes(tax.data, on)] }), says: ['This says that every transfer you described is a digital link, and that the return goes out through an API.'] };
+}
+
+const NO_STATE = 'No state is covered: this plugin ships no threshold and no rate of any state. It did not compare your sales with a rule, and it does not say where a tax is due or not due.';
+
+export function checkNexusFacts(root, { on, jurisdiction } = {}) {
+  const { report, rows } = openBooks(root, { need: ['sales-tax-nexus'], on, money: false });
+  const base = { ...report, boundaries: [NO_STATE] };
+  const tax = openTaxPack(root, { jurisdiction, on });
+  if (tax.unmeasured.length) return join(base, tax);
+  if (tax.data?.taxSystem !== 'sales-and-use') return join(base, { unmeasured: [`the tax pack ${tax.pack.id} is not about sales and use tax, so nothing was read`] });
+  const whole = join(base, report.unmeasured.length ? {} : nexusFindings(rows['sales-tax-nexus']));
+  return { ...join(whole, { notes: [usedPack(tax)] }), says: ['This says that each state you listed has a rule somebody read, a day to read it again, and a figure of yours.'] };
 }

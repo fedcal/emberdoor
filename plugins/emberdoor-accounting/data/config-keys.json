@@ -14,8 +14,8 @@
     },
     "jurisdiction": {
       "type": "string",
-      "readBy": ["scripts/check-invoice-rules.mjs", "scripts/check-invoice-statuses.mjs", "scripts/check-records-chain.mjs"],
-      "description": "Whose tax pack your records are compared with: eu, it or uk. No default. A country with no pack is reported as not covered."
+      "readBy": ["scripts/check-invoice-rules.mjs", "scripts/check-invoice-statuses.mjs", "scripts/check-records-chain.mjs", "scripts/check-nexus-facts.mjs"],
+      "description": "Whose tax pack your records are compared with: eu, it, uk or us. No default. A country with no pack is reported as not covered."
     },
     "tolerances": {
       "type": "object",

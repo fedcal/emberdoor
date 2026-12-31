@@ -125,8 +125,9 @@
       "title": "Declare the facts that decide where a US seller must collect sales tax",
       "driver": "R",
       "source": "ROADMAP M22",
-      "covered": false,
-      "reason": "It opens with a research brief that does not exist: no state was read."
+      "covered": true,
+      "assets": [{ "type": "check", "path": "scripts/check-nexus-facts.mjs" }],
+      "tests": ["test/us-nexus.test.mjs"]
     }
   ]
 }
