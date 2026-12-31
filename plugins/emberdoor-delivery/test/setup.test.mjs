@@ -183,6 +183,15 @@ describe('--apply (-009)', () => {
     await none(await x.setup(['--apply', '--yes']), /not the one of the default branch/);
   });
 
+  test('a step that is too long to be shown whole stops all of them: an approver at its end would be hidden from the yes', async () => {
+    const many = Array.from({ length: 20 }, (_, i) => ({ provider: 'github', accountId: `${i}`.padEnd(120, '0') }));
+    const x = await newProject({ file: withLabels(tenant((t) => { t.environments.find((e) => e.role === 'production').approvers = many; })) });
+    const r = await x.setup(['--apply', '--yes']);
+    assert.equal(r.status, 1);
+    assert.match(r.data.reason, /more than 2000 characters/);
+    assert.deepEqual(x.writes(), []);
+  });
+
   test('with a yes at the terminal, the list was shown before the question', async () => {
     const x = await newProject();
     const said = [];

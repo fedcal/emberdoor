@@ -24,7 +24,7 @@ import { spawnSync } from 'node:child_process';
 import { plainFrom } from './plain-variables.mjs';
 import { saysYes } from './spend.mjs';
 import { readTenant } from './tenant.mjs';
-import { clean } from './text.mjs';
+import { SHOWN_MAX, clean, whole } from './text.mjs';
 
 const DIGEST = /^sha256:[a-f0-9]{64}$/;
 const ID = /^[a-z0-9][a-z0-9-]{0,62}$/;
@@ -42,7 +42,9 @@ export const environmentFor = (environment, component, env) => ({ ...plainFrom(e
 /** Null when it may run, or why not. The command and the names are shown in every case. */
 async function asked(ctx, environment, yes) {
   const names = environment.credentials ?? [];
-  ctx.tell(`This runs a command of your project: ${clean(JSON.stringify(environment.commands.observe), 2000)}`);
+  const command = whole(JSON.stringify(environment.commands.observe));
+  if (!command) return `the observe command was not run: it has more than ${SHOWN_MAX} characters, so nobody can be shown all of it before a yes. Put it in a file of the project`;
+  ctx.tell(`This runs a command of your project: ${command}`);
   ctx.tell(`It gets the plain variables of this shell and ${names.length ? `these, by name: ${names.map((n) => clean(n)).join(', ')}` : 'no credential: this environment names none'}.`);
   if (yes) return null;
   if (!ctx.person.interactive) return 'the observe command was not run: nobody is there to say yes. In a pipeline, write --yes';

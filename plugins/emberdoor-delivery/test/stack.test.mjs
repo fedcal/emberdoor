@@ -143,6 +143,14 @@ describe('what would start is looked at first', { skip }, () => {
     assert.deepEqual([r.status, r.data.notInStack, r.data.others], [0, ['web'], ['ghcr.io/example/orders-web-tools:1']], r.all);
   });
 
+  test('a command that is too long to be shown whole starts nothing, also with --yes', () => {
+    const x = there({ edit: (t) => { t.endToEnd.command = ['sh', 'ci/none.sh', ...Array(5).fill('x'.repeat(450))]; } });
+    const r = go(x);
+    assert.notEqual(r.status, 0, r.all);
+    assert.match(r.data.reason, /more than 2000 characters/);
+    assert.equal(started(x), 0);
+  });
+
   test('without the digest of a component, the stack file, the command or an answer of the tool nothing starts: exit 2', () => {
     const cases = { built: { built: ['api'] }, file: { images: null }, unreadable: { mode: 'unreadable' }, skipped: { edit: (t) => { t.endToEnd = { skip: true, reason: 'there is no user interface here' }; } } };
     for (const [name, options] of Object.entries(cases)) {

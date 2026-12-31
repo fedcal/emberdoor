@@ -23,7 +23,7 @@ import { STACK_FILE } from './stack-file.mjs';
 import { saysYes } from './spend.mjs';
 import { STACK_VARIABLES, openStack } from './adapters/index.mjs';
 import { readTenant } from './tenant.mjs';
-import { clean } from './text.mjs';
+import { SHOWN_MAX, clean, whole } from './text.mjs';
 
 const START_MS = 10 * 60_000;
 const TESTS_MS = 45 * 60_000;
@@ -56,7 +56,9 @@ function compare(built, images, full) {
 }
 
 async function refusedBy(ctx, command, file, yes) {
-  ctx.tell(`This starts the containers of ${clean(file)} on this machine, runs a command of your project, ${clean(JSON.stringify(command), 2000)}, and removes the containers, with their volumes.`);
+  const shown = whole(JSON.stringify(command));
+  if (!shown) return `nothing was started: endToEnd.command has more than ${SHOWN_MAX} characters, so nobody can be shown all of it before a yes. Put it in a file of the project`;
+  ctx.tell(`This starts the containers of ${clean(file)} on this machine, runs a command of your project, ${shown}, and removes the containers, with their volumes.`);
   ctx.tell('Both get the plain variables of this shell, the images that were built and the name of the stack. No credential.');
   if (yes) return null;
   if (!ctx.person.interactive) return 'nothing was started: nobody is there to say yes. In a pipeline, write --yes';

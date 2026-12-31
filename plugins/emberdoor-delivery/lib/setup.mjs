@@ -25,7 +25,7 @@ import { stepsOf } from './setup-steps.mjs';
 import { saysYes } from './spend.mjs';
 import { readTenant } from './tenant.mjs';
 import { tenantOfRemote } from './tenant-in-git.mjs';
-import { clean, utcSeconds } from './text.mjs';
+import { SHOWN_MAX, clean, utcSeconds, whole } from './text.mjs';
 
 const EXIT = { complete: 0, missing: 1, refused: 1, 'could-not-measure': 2 };
 const REPORT = { command: 'setup', format: 1, mode: null, platform: null, steps: [], made: [], calls: [] };
@@ -66,7 +66,9 @@ function startRecord(record, now) {
 
 /** Null when it may start, or why not. What it would make is shown in every case. */
 async function asked(ctx, steps, name, yes) {
-  ctx.tell([`This makes ${steps.length} thing(s) on ${name}, with your credential:`, ...steps.map((s) => `  ${clean(s.id)}: ${clean(s.what, 400)}`)].join('\n'));
+  const lines = steps.map((s) => whole(`${s.id}: ${s.what}`));
+  if (lines.includes(null)) return `nothing was made: one step has more than ${SHOWN_MAX} characters, so nobody can be shown all of it before a yes`;
+  ctx.tell([`This makes ${steps.length} thing(s) on ${name}, with your credential:`, ...lines.map((l) => `  ${l}`)].join('\n'));
   if (yes) return null;
   if (!ctx.person.interactive) return 'nothing was made: nobody is there to say yes. When a person said it already, write --yes';
   return saysYes(await ctx.person.ask('Make them? Write yes: ')) ? null : 'nothing was made: the answer was not yes';

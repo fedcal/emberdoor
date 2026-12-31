@@ -15,6 +15,13 @@ export function clean(value, max = 200) {
   return s.length > max ? `${s.slice(0, max - 3)}...` : s;
 }
 
+export const SHOWN_MAX = 2000;
+/** What a person reads before a yes: all of it, or null when it is too long. A yes to a text that was cut is no yes to its end. */
+export function whole(value) {
+  const s = clean(value, Infinity);
+  return s.length > SHOWN_MAX ? null : s;
+}
+
 /** A deep copy of `value` with every string (keys included) cleaned: what --json prints. */
 export function cleanDeep(value, max = 2000) {
   if (typeof value === 'string') return clean(value, max);

@@ -54,6 +54,20 @@ describe('observe asks first', () => {
     assert.ok(x.given());
   });
 
+  test('a command that is too long to be shown whole is not run, also with --yes: its end would be hidden from the yes', async () => {
+    const long = (n) => there((t) => { t.environments.find((e) => e.id === 'acceptance').commands.observe = ['sh', 'ci/observe.sh', ...Array(n).fill('x'.repeat(400)), 'the end']; });
+    for (const how of [[[], { answer: 'yes' }], [['--yes'], {}]]) {
+      const x = long(5);
+      const r = await x.ask(...how);
+      assert.deepEqual([r.exitCode, x.given(), r.questions.length], [2, null, 0], r.out);
+      assert.match(r.out, /more than 2000 characters/);
+    }
+    const x = long(4);
+    const r = await x.ask([], { answer: 'yes' });
+    assert.ok(x.given(), r.out);
+    assert.match(r.out, /"the end"\]/, 'the end is shown');
+  });
+
   test('--yes is for a pipeline: it asks nobody, and still says what it runs, beside the JSON', async () => {
     const x = there();
     const r = await x.ask(['--yes', '--json']);
