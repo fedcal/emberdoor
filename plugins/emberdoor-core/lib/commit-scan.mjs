@@ -150,8 +150,10 @@ function scanCommit({ cwd, args }, added) {
   let secrets = secretsIn([...files, ...(fresh.files ?? [])]);
   // A merge brings in lines that are in the history already, on the other side: only what is new to both counts.
   if (secrets.length && !git(cwd, ['rev-parse', '--verify', '--quiet', 'MERGE_HEAD']).problem) {
-    const other = git(cwd, [...DIFF, ...(fromTree ? [] : ['--cached']), 'MERGE_HEAD', '--']);
-    const isNew = new Set([...(fresh.files ?? []).map((f) => f.file), ...(other.problem ? secrets : secretsIn(addedLines(other.text))).map((s) => s.file)]);
+    const against = [...DIFF, ...(fromTree ? [] : ['--cached']), 'MERGE_HEAD'];
+    const other = git(cwd, [...against, '--']);
+    const apart = /^Binary files /m.test(other.text ?? '') ? uncompared(cwd, against) : { files: [] };
+    const isNew = new Set([...(fresh.files ?? []).map((f) => f.file), ...(other.problem || apart.problem ? secrets : secretsIn([...addedLines(other.text), ...apart.files])).map((s) => s.file)]);
     secrets = secrets.filter((s) => isNew.has(s.file));
   }
   if (secrets.length) return { secret: secrets[0] };

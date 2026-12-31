@@ -29,10 +29,12 @@ export const SECRET_READ_WHY = (shown) => `It reads ${shown}, a file that usuall
 const home = () => toPosix(os.homedir());
 const atHome = (glob) => (/^~(?=\/|$)/.test(glob) ? home() + glob.slice(1) : glob);
 
+/** A name can be a folder: then what it holds is meant too. */
+const withContent = (globs) => globs.flatMap((g) => (/\*\*\/?$/.test(g) ? [g] : [g.replace(/(?<=.)\/+$/, ''), `${g.replace(/\/+$/, '')}/**`]));
 /** The globs of `secretPaths`: one that starts with neither `/`, `~` nor `**` is a path of the project, in each folder of `dirs` that governs it. */
 export const fromProject = (globs, dirs) => {
   const places = [...new Set((dirs ?? []).flatMap((d) => [d, realPlace(d) ?? d]).map((d) => toPosix(d).replace(/\/$/, '')))];
-  return (globs ?? []).flatMap((g) => (/^(?:[/~]|\*\*|[A-Za-z]:)/.test(g) ? [g] : places.map((d) => `${d}/${g.replace(/^\.\//, '')}`)));
+  return withContent(globs ?? []).flatMap((g) => (/^(?:[/~]|\*\*|[A-Za-z]:)/.test(g) ? [g] : places.map((d) => `${d}/${g.replace(/^\.\//, '')}`)));
 };
 
 /** Every path of the built-in list holds one of these: a word that does not needs no pattern, and a call can name thousands. */

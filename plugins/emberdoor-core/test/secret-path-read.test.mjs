@@ -103,6 +103,18 @@ describe('the hooks, by level', () => {
     assert.equal(outcome(await runShell(root, 'grep -r KEY config/credentials')).decision, 'deny', 'the folder itself');
     for (const f of ['other/config/credentials/a.txt', 'config/app.json']) assert.equal((await tool(root, 'Read', { file_path: path.join(root, f) })).decision, 'none', f);
   });
+  test('a folder named without `/**` covers what is in it', async () => {
+    for (const name of ['config/credentials', 'config/credentials/', './config/credentials', '**/credentials']) {
+      const root = project({ secretPaths: [name], securityLevels: { secrets: 'locked' } });
+      fs.mkdirSync(path.join(root, 'config', 'credentials', 'eu'), { recursive: true });
+      for (const f of ['config/credentials/prod.key', 'config/credentials/eu/prod.key']) {
+        assert.equal((await tool(root, 'Read', { file_path: path.join(root, f) })).decision, 'deny', `${name} ${f}`);
+        assert.equal(outcome(await runShell(root, `cat ${f}`)).decision, 'deny', `${name} ${f}`);
+      }
+      assert.equal(outcome(await runShell(root, 'cp -r config/credentials /tmp/x')).decision, 'deny', name);
+      assert.equal((await tool(root, 'Read', { file_path: path.join(root, 'config/credentials.md') })).decision, 'none', name);
+    }
+  });
   test('a call that cannot be read is denied, and a folder without Emberdoor is left alone', async () => {
     const root = project(undefined);
     const r = await tool(root, 'Read', {});

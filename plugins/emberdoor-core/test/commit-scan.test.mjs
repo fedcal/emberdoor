@@ -163,6 +163,22 @@ describe('what a commit adds', () => {
     git(root, 'add', 'mine.js');
     denied(await commit(root, 'git commit --no-edit'), '`mine.js`, line 1');
   });
+  test('a merge: a new key in a file that git does not compare is seen, one from the other side is not', async () => {
+    const root = repo({ '.gitattributes': '*.lock -diff\n' });
+    git(root, 'switch', '-qc', 'other');
+    put(root, 'theirs.lock', `${KEY}\n`);
+    git(root, 'add', 'theirs.lock');
+    git(root, 'commit', '-qm', 'k');
+    git(root, 'switch', '-q', 'work');
+    put(root, 'b.txt', 'b\n');
+    git(root, 'add', 'b.txt');
+    git(root, 'commit', '-qm', 'b');
+    git(root, 'merge', '--no-ff', '--no-commit', 'other');
+    assert.equal((await commit(root, 'git commit --no-edit')).decision, 'none');
+    put(root, 'mine.lock', `${KEY}\n`);
+    git(root, 'add', 'mine.lock');
+    denied(await commit(root, 'git commit --no-edit'), '`mine.lock`, line 1');
+  });
   test('a program the repository names is not run', async () => {
     const root = repo();
     const mark = path.join(root, 'ran');

@@ -81,6 +81,13 @@ describe('file writes, credentials and connectors', () => {
 });
 
 describe('it fails strict and a team can hold it', () => {
+  test('a team file that cannot be read: the refusal says so, and what a person does about it', async () => {
+    const root = project({});
+    fs.writeFileSync(path.join(root, '.emberdoor', 'config.json'), '{"securityLevels": {"git": "relaxed"');
+    const r = outcome(await runShell(root, 'git branch -D old'));
+    assert.equal(r.decision, 'deny');
+    assert.match(r.reason, /The team's config\.json cannot be read, so the security level for `git` is `locked` until a person repairs the file\./);
+  });
   test('a word that is no level, and a setting that is no object, read as locked and are reported (R9)', () => {
     const typo = project({ securityLevels: { git: 'strcit', gti: 'strict' } });
     assert.deepEqual(gatePolicy(typo).cfg.securityLevels, { git: 'locked' });
