@@ -162,6 +162,7 @@ All thirty-one plugins and the marketplace move to `VERSION` in one commit.
    ```bash
    grep -h '"version": "\^' "$REL"/plugins/*/.claude-plugin/plugin.json | sort -u   # expect exactly one line, the new minor
    ```
+   **At a patch bump too:** `node scripts/release-tags.mjs --check` exits `1` when a range still allows a published core that cannot read a pack format or a register rule the plugin ships: raise that range to `VERSION`. It needs the tags (`git fetch --tags`).
 3. `CHANGELOG.md`: turn `## [Unreleased]` into `## [X.Y.Z] — YYYY-MM-DD` and add an empty
    `## [Unreleased]` above it. Compare the new section with every earlier released section and delete
    each bullet already released (trap 9). The two site changelog pages are generated from this file

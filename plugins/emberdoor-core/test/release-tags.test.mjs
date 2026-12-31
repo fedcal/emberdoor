@@ -137,6 +137,65 @@ describe('--check', () => {
   });
 });
 
+describe('--check, what the lowest allowed core can read', () => {
+  const RULES = 'plugins/emberdoor-core/lib/register-description.mjs';
+  /** Core 1.2.3 is published without pack.v4 and `within`; the tree then gets both, and beta may use one of them. */
+  function release({ version = '1.2.3', range = '^1.2.3', pack = 'pack.v4', within = false, tag = true } = {}) {
+    const root = makeRepo();
+    const entries = [{ name: 'alpha', source: './plugins/alpha' }, { name: 'beta', source: './plugins/beta' }, { name: 'emberdoor-core', source: './plugins/emberdoor-core' }];
+    const market = (v) => write(root, '.claude-plugin/marketplace.json', JSON.stringify({ name: 'm', metadata: { version: v }, plugins: entries }));
+    market('1.2.3');
+    write(root, 'plugins/emberdoor-core/.claude-plugin/plugin.json', plugin('emberdoor-core', '1.2.3'));
+    write(root, 'plugins/emberdoor-core/schemas/pack.v3.schema.json', '{}');
+    write(root, RULES, 'due: [when]');
+    git(root, 'add', '-A');
+    git(root, 'commit', '-q', '-m', 'core 1.2.3');
+    if (tag) git(root, 'tag', '-a', 'emberdoor-core--v1.2.3', '-m', 'x');
+    write(root, 'plugins/emberdoor-core/schemas/pack.v4.schema.json', '{}');
+    write(root, RULES, 'due: [when, within]');
+    if (pack) write(root, 'plugins/beta/packs/deep/eu.json', JSON.stringify({ schema: pack }));
+    write(root, 'plugins/beta/registers/r.json', JSON.stringify({ rules: [{ kind: 'due', field: 'x', ...(within && { within: { field: 'n' } }) }] }));
+    for (const name of ['alpha', 'emberdoor-core']) write(root, `plugins/${name}/.claude-plugin/plugin.json`, plugin(name, version));
+    write(root, 'plugins/beta/.claude-plugin/plugin.json', JSON.stringify({ name: 'beta', version, dependencies: [{ name: 'emberdoor-core', version: range }] }));
+    market(version);
+    write(root, 'CHANGELOG.md', `## [${version}] - 2026-01-02\n`);
+    git(root, 'add', '-A');
+    git(root, 'commit', '-q', '-m', 'work');
+    return root;
+  }
+
+  test('a work branch, whose version is not raised yet, is green', () => {
+    const r = run(release(), '--check');
+    assert.equal(r.code, 0, r.err);
+  });
+
+  test('the version is raised and the range is not: 1, naming the plugin, the pack format and the core', () => {
+    const root = release({ version: '1.2.4' });
+    for (const argv of [['--check'], ['--check', '--commit', 'HEAD'], ['--create', '--dry-run']]) {
+      const r = run(root, ...argv);
+      assert.equal(r.code, 1, argv.join(' '));
+      assert.match(r.err, /plugins\/beta\/\.claude-plugin\/plugin\.json.*\^1\.2\.3.*core 1\.2\.3.*pack\.v4/);
+    }
+    assert.equal(run(release({ version: '1.2.4', range: '^1.2.4' }), '--check').code, 0);
+    assert.equal(run(release({ version: '1.2.4', pack: 'pack.v3' }), '--check').code, 0, 'the old core has that schema');
+    assert.equal(run(release({ version: '1.2.4', pack: null }), '--check').code, 0);
+  });
+
+  test('a register rule that the lowest core cannot read is named too', () => {
+    const r = run(release({ version: '1.2.4', pack: null, within: true }), '--check');
+    assert.equal(r.code, 1);
+    assert.match(r.err, /core 1\.2\.3.*within/);
+  });
+
+  test('with no published core at hand it says so, and a release does not pass on it', () => {
+    const root = release({ version: '1.2.4', tag: false });
+    const open = run(root, '--check');
+    assert.equal(open.code, 0);
+    assert.match(open.err, /not measured/);
+    assert.equal(run(root, '--check', '--tag', 'v1.2.4').code, 2);
+  });
+});
+
 describe('--list and arguments', () => {
   test('lists <plugin>--v<version> only, never the vX.Y.Z tag', () => {
     const r = run(makeRepo());

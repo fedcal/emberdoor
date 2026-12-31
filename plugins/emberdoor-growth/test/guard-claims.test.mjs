@@ -970,7 +970,7 @@ describe('environmental claims (REQ-CONS-STRAT-037)', () => {
   test('a claim is found with its words joined, spaced, in another form or split by markup', () => {
     const root = initRoot();
     for (const text of ['Carbon neutrality since May.', 'A carbon-free service.', 'A sustainable cloud.', 'The green cloud.', 'An ecofriendly app.', 'An eco friendly app.', 'It is carbon  neutral.', 'It is carbon\nneutral.',
-      'It is carbon <b>neutral</b>.', 'It is **carbon** neutral.', 'It is carbon&nbsp;neutral.', '<img alt="carbon neutral">', 'An energy-efficient server.', 'Biodegradable box.', 'We are green.',
+      'It is carbon <b>neutral</b>.', 'It is **carbon** neutral.', 'It is carbon&nbsp;neutral.', '<img alt="carbon neutral">', 'An energy-efficient server.', 'It is carbon–neutral.', 'We offset all our emissions.', 'Compensiamo tutte le nostre emissioni.', 'Zero net emissions.', 'A basso impatto ambientale.', 'Biodegradable box.', 'We are green.',
       'Un servizio sostenibile.', 'Zero  emissioni.', 'A <em>impatto</em> zero.', 'Un prodotto verde.', 'Biodegradabile.', 'Efficienza energetica garantita.']) {
       assert.equal(only(root, text)[0].rule, 'environmental-claim', text);
     }
@@ -979,7 +979,7 @@ describe('environmental claims (REQ-CONS-STRAT-037)', () => {
   test('silent on a denial of the claim, on other words and outside outbound copy', () => {
     const root = initRoot();
     for (const text of ['We are not carbon neutral.', 'We do not claim to be carbon neutral.', "It isn't yet eco-friendly.", 'Non siamo a impatto zero.', 'Non è ancora ecologico.', 'Non dichiariamo di essere a impatto zero.',
-      'The build is green again.', 'A green button.', 'Il pulsante verde.', 'A gynecological study.']) assert.equal(runHook(write(root, PAGE, text), root).stdout, '', text);
+      'The build is green again.', 'A green button.', 'Sustainable growth for your team.', 'A sustainable pace.', 'Una crescita sostenibile.', 'Il pulsante verde.', 'A gynecological study.']) assert.equal(runHook(write(root, PAGE, text), root).stdout, '', text);
     assert.equal(runHook(write(root, 'docs/notes.md', 'carbon neutral'), root).stdout, '');
   });
 

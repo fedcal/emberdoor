@@ -1,5 +1,5 @@
 {
-  "_comment": "Words of environmental claims that hooks/guard-claims.mjs asks about in outbound copy. `read` terms are named as examples in a source. `added` terms are ours, the Italian ones included. A hyphen also stands for nothing or a space. `green` and `verde` alone are left out: they are a build state and a colour far more often than a claim, so the phrases that make a claim are listed. The list says nothing about what a law allows.",
+  "_comment": "Words of environmental claims that hooks/guard-claims.mjs asks about in outbound copy. `read` terms are named as examples in a source. `added` terms are ours, the Italian ones included. A hyphen also stands for nothing or a space. `green` and `verde` alone are left out: they are a build state and a colour far more often than a claim, so the phrases that make a claim are listed. `except` phrases are about something else and are not asked about. The list says nothing about what a law allows.",
   "sources": [
     {
       "title": "European Commission, Questions & Answers on Directive (EU) 2024/825, September 2026. The document says that it holds preliminary views and not an official position.",
@@ -52,7 +52,11 @@
         "carbon neutralità",
         "a basse emissioni",
         "amico del clima",
-        "senza emissioni"
+        "senza emissioni",
+        "offset all our emissions",
+        "zero net emissions",
+        "compensiamo le nostre emissioni",
+        "compensiamo tutte le nostre emissioni"
       ]
     },
     "general": {
@@ -129,7 +133,14 @@
         "amica dell'ambiente",
         "rispettoso dell'ambiente",
         "rispettosa dell'ambiente",
-        "rispetta l'ambiente"
+        "rispetta l'ambiente",
+        "basso impatto ambientale"
+      ],
+      "except": [
+        "sustainable growth",
+        "sustainable pace",
+        "crescita sostenibile",
+        "ritmo sostenibile"
       ]
     }
   }

@@ -16,7 +16,7 @@
  */
 import path from 'node:path';
 
-import { args, createCheck, csvExport, decimal, sameName } from '../lib/check.mjs';
+import { args, createCheck, csvExport, decimal, doubtfulFigures, sameName } from '../lib/check.mjs';
 import { startedDirectly } from '../lib/entry.mjs';
 import { loadKernel, readRegister } from '../lib/kernel.mjs';
 
@@ -92,7 +92,10 @@ async function main(argv) {
   if (o.availability) {
     const read = csvExport(kernel, root, o.availability, ['vendor', 'service', 'month', 'availability']);
     const terms = readRegister(kernel, 'service-terms', { root });
+    const doubtful = doubtfulFigures(kernel, root, 'service-terms', ['monthlyFee']);
+    doubtful.forEach(check.unmeasured);
     if (read.error) check.unmeasured(read.error);
+    else if (doubtful.length) check.fact('no credit was computed');
     else if (terms.code !== 0) check.register('service-terms', terms);
     else credits(check, read, find, terms.rows);
   }

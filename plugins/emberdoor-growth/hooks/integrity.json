@@ -2,8 +2,8 @@
   "algorithm": "sha256",
   "normalisation": "CRLF to LF before hashing; bytes otherwise exact",
   "files": {
-    "data/environmental-claims.json": "1716d08238be116ae5ef5baef723263ba991dba1185c96bfd9032426f374c90a",
-    "hooks/guard-claims.mjs": "647b46034ec74347167e697b26be35bf749e960a879b8bc6c49945f476fab0f5",
+    "data/environmental-claims.json": "a15a2aacd582de54cf48cb1a2300fce27f0367c0bf868761d602c4948cdf3f70",
+    "hooks/guard-claims.mjs": "fbefec332cc414e4833e8c79e8cddf8ce9b9817d4b7ffd7754ded79a87ee3bf6",
     "hooks/hook-end.mjs": "7435541460b26cbcabcb367827b563bb3eb86168abea0b0c823dfd5c5ff772d7",
     "hooks/hooks.json": "11cc9d9126b7800d210200d55e3478164b4fccce4fb05a5e5154794d61000543",
     "hooks/names.mjs": "f8126ac05fe89fdad698f1c9a1176fd55b26e04818de1f7e057e715adf65e61e",

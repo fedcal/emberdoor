@@ -24,14 +24,19 @@ const CODES = 'EUR|GBP|USD|CHF|SEK|DKK|NOK|PLN|CZK|HUF|RON|BGN|ISK|CAD|AUD|euros
 const CUR = `(?:€|£|\\$|\\b(?:${CODES})\\b)`;
 const NUM = "(?:\\d{1,3}(?:[.,' \\u00a0\\u202f\\u2019]\\d{3})+|\\d+)(?:[.,]\\d{1,2})?(?!\\d)(?:\\s?k\\b)?";
 const PAY = new RegExp(`(${CUR})?\\s?(${NUM})\\s?(${CUR})?(?:\\s?(?:-|–|—|\\/|to|and|a|e)\\s?(${CUR})?\\s?(${NUM})\\s?(${CUR})?)?(?!\\s?(?:m|mln|mio|million|bn|billion|milion\\w*|miliard\\w*)\\b)`, 'gi');
-const PAY_WORD = /salar|\bpay\b|compensation|\bwage|remunerat|stipend|retribuzion|compenso|\bRAL\b|\blord[oi]\b|\bgross\b/i;
+const PAY_WORD = /salar|\bpay\b|compensation|\bwage|remunerat|stipend|\bpaga\b|retribuzion|compenso|\bRAL\b|\blord[oi]\b|\bgross\b/i;
 const PER = [['hour', /per hour|an hour|hourly|\/\s?(?:h(?:our)?|ora)\b|all'ora|orari[ao]|l'ora/i], ['month', /per month|a month|monthly|\/\s?(?:month|mese)\b|al mese|mensil/i], ['year', /per year|a year|per annum|annual|yearly|\/\s?(?:year|yr|anno)\b|p\.a\.|all'anno|l'anno|annu[aoi]|\bRAL\b/i]];
-const PAST_PAY = /(?:current|previous|past|last|present)\s+(?:salary|pay|compensation|wage)|(?:salary|pay|compensation)\s+history|(?:RAL|retribuzione|stipendio)\s+(?:attuale|precedente|percepit\w)|(?:attuale|precedente|ultim[ao])\s+(?:RAL|retribuzione|stipendio)/i;
+const PAST_PAY = /(?:current|previous|past|last|present)\s+(?:salary|pay|compensation|wage)|(?:salary|pay|compensation)\s+history|(?:RAL|retribuzione|stipendio)\s+(?:attuale|precedente|percepit\w)|ultima busta paga|(?:attuale|precedente|ultim[ao])\s+(?:RAL|retribuzione|stipendio)/i;
 /** "We do not ask for it" is a promise. "No CV without your current salary" is a demand. */
-const PROMISE = /(?:\b(?:not|never|non|mai)|n['\u2019]t)\s+(?:\S+\s+){0,3}?(?:ask|request|require|need|want|share|send|tell|include|give|disclose|provide|state|chied|richied|domand|indic|invi|comunic|scriv|serv)\p{L}*|\bno (?:questions?|need)\b|\bnessuna domanda\b|\bsenza chieder/iu;
+const PROMISE = /(?:\b(?:not|never|non|mai)|n['\u2019]t)\s+(?!forget|dimentic)(?:\S+\s+){0,3}?(?:ask|request|require|need|want|share|send|tell|include|give|disclose|provide|state|chied|richied|domand|indic|invi|comunic|scriv|serv)\p{L}*|\bno (?:questions?|need)\b|\bnessuna domanda\b|\bsenza chieder/iu;
 const SIGNS = { '€': 'EUR', '£': 'GBP', euro: 'EUR', euros: 'EUR', pound: 'GBP', pounds: 'GBP', sterline: 'GBP', $: null, dollar: null, dollars: null, dollari: null };
 /** Money that is not the pay of the job, named before the figure or just after it. */
-const OTHER_MONEY = /revenue|sales|turnover|profit|margin|fatturato|ricavi|utile|\bbonus|referral|meal|voucher|buon[io] pasto|ticket|welfare|benefit|raised|funding|allowance|rimbors|premio|relocation|(?:training|learning|formazione) budget|budget (?:di |per la )?formazione|charity|raccolto/i;
+const OTHER_MONEY = /revenue|sales|turnover|profit|margin|fatturato|ricavi|utile|\bbonus|referral|meal|voucher|buon[io] pasto|ticket|welfare|benefit|raised|funding|allowance|rimbors|premio|relocation|(?:training|learning|formazione) budget|budget (?:di |per la )?formazione|charity|raccolto|reimburs|expenses|customers? (?:pays?|spends?)|client[ei] (?:paga|spend)|subscription|abbonament|priced? (?:at|from|is)|prezz[oi] |equipment|attrezzatur|hardware|(?:laptop|computer|portatile|phone|telefono|monitor) (?:of|worth|di|da|up to|fino a)\b/i;
+/** The same, when it is the thing right after the figure: "a €1,500 laptop". */
+const THING = /^(?:laptop|computer|portatile|phone|telefono|monitor|desk|scrivania|plan|piano)\b/i;
+/** What may stand between a figure and the thing it is for: "200 euro al mese di rimborso". */
+const BETWEEN = /^(?:\s|[-(]|(?:al|all['’]|per|a|an|di|of|for|in|towards?|the|month|mese|anno|year|hour|ora|lord[io]|gross|net|nett[io])(?![\p{L}]))+/iu;
+const MORE = /\s(?:and|e|with|con|includ\p{L}+|inclus\p{L}+|oltre)\s/iu;
 const LEFT_OUT = /(?:excluding|without|before|not including|esclus[oi]|senza)\s+(?:\p{L}+\s+)?bonus/giu;
 const CLAUSE = /,\s|\s\+\s|\s(?:plus|più|and an?|oltre a\p{L}*|e un[ao]?)\s/giu;
 const SENTENCE = /(?<![pP]\.[aA])[.;!?]\s+(?=[^\p{Ll}])/gu;
@@ -73,7 +78,9 @@ export function payIn(text) {
       if (![sentence.before, sentence.after, heading, above].some((s) => PAY_WORD.test(s))) return [];
       const clause = around(line, from, to, CLAUSE);
       const near = around(clause.before + m[0] + clause.after, clause.before.length, clause.before.length + m[0].length, SENTENCE);
-      if (OTHER_MONEY.test(near.before) || OTHER_MONEY.test(near.after.trim().split(/\s+/).slice(0, 2).join(' '))) return [];
+      const beside = near.after.split(MORE)[0].replace(BETWEEN, '');
+      const after = beside.split(/\s+/).slice(0, 2).join(' ');
+      if (THING.test(beside) || OTHER_MONEY.test(near.before) || OTHER_MONEY.test(after)) return [];
       const bothK = m[5] && /k$/i.test(m[5].trim()) && !/k$/i.test(m[2].trim()) && Number(m[2]) < 1000;
       const min = figure(m[2], bothK);
       const max = m[5] ? figure(m[5]) : min;

@@ -255,11 +255,12 @@ const RULES = [
 function environmentalTerms() {
   try {
     const list = JSON.parse(fs.readFileSync(new URL('../data/environmental-claims.json', import.meta.url), 'utf8'));
-    const kinds = Object.entries(list.kinds).map(([id, k]) => {
-      const words = [...k.read, ...k.added].sort((a, b) => b.length - a.length)
-        .map((w) => w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&').replace(/-/g, '[-\\s\u2010\u2011]*').replace(/ /g, '[-\\s\u2010\u2011]+').replace(/'/g, "['\u2019]").replace(/CO2/, 'CO[2\u2082]'));
-      return { id, needs: k.needs, pattern: new RegExp(`(?<![\\p{L}\\p{N}])(?:${words.join('|')})(?![\\p{L}\\p{N}])`, 'giu') };
-    });
+    const pattern = (terms) => {
+      const words = terms.sort((a, b) => b.length - a.length)
+        .map((w) => w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&').replace(/-/g, '[-\\s\u2010-\u2013]*').replace(/ /g, '[-\\s\u2010-\u2013]+').replace(/'/g, "['\u2019]").replace(/CO2/, 'CO[2\u2082]'));
+      return new RegExp(`(?<![\\p{L}\\p{N}])(?:${words.join('|')})(?![\\p{L}\\p{N}])`, 'giu');
+    };
+    const kinds = Object.entries(list.kinds).map(([id, k]) => ({ id, needs: k.needs, pattern: pattern([...k.read, ...k.added]), except: k.except ? pattern([...k.except]) : null }));
     return { kinds, expires: list.expires };
   } catch {
     return null;
@@ -305,7 +306,8 @@ function scanEnvironment(text, haystack, roots) {
   if (!problem) return out;
   for (const kind of terms.kinds) {
     // The text as written too: a claim can stand inside a tag, in an alt or a content attribute.
-    const claim = [withoutMarkup(text), text].flatMap((t) => [...t.matchAll(kind.pattern)].filter((m) => !NEGATED.test(t.slice(Math.max(0, m.index - 80), m.index))))[0];
+    const readings = [withoutMarkup(text), text].map((t) => (kind.except ? t.replace(kind.except, (m) => ' '.repeat(m.length)) : t));
+    const claim = readings.flatMap((t) => [...t.matchAll(kind.pattern)].filter((m) => !NEGATED.test(t.slice(Math.max(0, m.index - 80), m.index))))[0];
     if (!claim) continue; // one per kind: the same inventory settles every one of them
     out.push({ rule: { id, label: `an environmental claim (${kind.id}) that no inventory backs: ${problem}`, remedy: `${kind.needs} Whether it may be said at all is a question for a person who knows the rules on such claims.${old}` }, fragment: excerpt(text, claim.index, claim[0].length) });
   }

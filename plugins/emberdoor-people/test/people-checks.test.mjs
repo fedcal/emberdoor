@@ -76,11 +76,15 @@ test('job ad: pay in Italian words, under its label, and money that is not the p
   assert.deepEqual(all('Salary € 40,000 to € 45,000 a year, plus a bonus of 500 €'), [[40000, 45000, 'EUR', 'year']], 'the bonus beside it is not the pay');
   for (const s of ['You will grow gross revenue to € 500.000.', 'Competitive salary. Referral bonus of 500 €.', 'Retribuzione interessante, buoni pasto da 8 €.', 'Salary: competitive\nWe raised € 20,000 for charity.',
     'Stipendio competitivo e welfare aziendale di 1.000 euro', 'Fatturato lordo di 500.000 euro']) assert.deepEqual(all(s), [], s);
+  for (const s of ['Our customers pay from €99 per month.', 'Good pay and a €1,500 laptop.', 'Stipendio competitivo e 200 euro al mese di rimborso.', 'I clienti pagano 99 euro al mese, lo stipendio è buono.', 'Competitive salary, €500 for equipment.',
+    'Salary: competitive, with €50 per month towards expenses', 'Ottima retribuzione, un computer da 1.500 euro.', 'Retribuzione da definire, 300 euro per attrezzatura.']) assert.deepEqual(all(s), [], s);
+  for (const s of ['Salary €40,000 a year and benefits', 'Salary for our customer success role: €40,000 a year', 'Retribuzione: 40.000 euro annui con benefit', 'Laptop, phone and a salary of €40,000 a year', 'Retribuzione 40.000 euro all\'anno e rimborso spese']) assert.equal(all(s)[0]?.[0], 40000, s);
+  assert.deepEqual(all('Paga oraria: 12,50 euro'), [[12.5, 12.5, 'EUR', 'hour']]);
   assert.deepEqual(rules(ad('# Backend\n\nCompetitive salary. Referral bonus of 500 €\n')), ['no-pay']);
 });
 
 test('job ad: a demand for past pay is seen even beside a "no"', () => {
-  assert.deepEqual(rules(ad(`${AD}\nNo CV without your current salary.\n`)), ['past-pay']);
+  for (const s of ['No CV without your current salary.', 'Do not forget to state your current salary.', 'Non dimenticare di indicare la retribuzione attuale.', 'Ultima busta paga richiesta.']) assert.deepEqual(rules(ad(`${AD}\n${s}\n`)), ['past-pay'], s);
   for (const s of ['We do not ask for your current salary.', 'Non chiediamo la RAL attuale.', 'Please do not send your salary history.']) assert.equal(ad(`${AD}\n${s}\n`).code, 0, s);
 });
 
@@ -110,7 +114,9 @@ test('a ranking prompt produces one signal.v1 for emberdoor-legal, and no ruling
 
 test('screening: a plain request to rank applicants is seen, in English, Italian and code', () => {
   for (const text of ['Rank the candidates from best to worst for the Backend role.', 'For each CV give a mark from 1 to 10 and drop the weak ones', 'Compare these applicants and tell me who to hire',
-    'Grade every applicant.', 'Which of these candidates is the best?', 'Pick the top 3 candidates.', 'Valuta i curriculum e dimmi chi sono i migliori', 'Confronta i candidati e dimmi chi assumere',
+    'Choose the top three candidates.', 'Tell me which candidate to hire', 'Which applicant should we hire?', 'Order the applicants by fit', 'Give each CV a percentage match',
+    'Assegna un punteggio a ogni candidatura', 'Leggi le candidature e ordinale per merito', 'Scegli le migliori candidature', 'Dimmi quale candidato assumere', 'Scegli i primi tre candidati', 'Elimina i candidati senza laurea',
+    'SELECT * FROM applicants ORDER BY fit', 'Grade every applicant.', 'Which of these candidates is the best?', 'Pick the top 3 candidates.', 'Valuta i curriculum e dimmi chi sono i migliori', 'Confronta i candidati e dimmi chi assumere',
     'Dai un voto da 1 a 10 a ogni curriculum', 'Metti in ordine i candidati dal migliore al peggiore', 'candidateScore = model(cv)', 'def score_candidate(resume):', 'applicantRanking.push(x)', 'rankCVs(list)']) {
     assert.equal(rankingLines(text).length, 1, text);
   }
@@ -128,7 +134,7 @@ test('screening: other candidates, other sorting and a rule against ranking are 
   assert.deepEqual(rankingLines('The retriever ranks the candidates and the reranker scores them.'), []);
   assert.deepEqual(rankingLines('Release candidate 2 is rated stable. Sort the candidates by build date.'), []);
   assert.deepEqual(rankingLines('Presidential candidates are ranked by votes.'), []);
-  for (const text of ['Our hiring guide. Do not rank candidates.', 'Never score or compare applicants.', 'Non valutare i candidati con uno strumento.']) assert.deepEqual(rankingLines(text), [], text);
+  for (const text of ['Our hiring guide. Do not rank candidates.', 'Never score or compare applicants.', 'Non valutare i candidati con uno strumento.', 'Non ordinare i candidati per punteggio.', 'Cancella le candidature dopo sei mesi.', 'Invia la tua candidatura entro maggio.']) assert.deepEqual(rankingLines(text), [], text);
   assert.deepEqual(rankingLines('Job application form.\nSort the rows of the table by date.'), []);
   assert.equal(rankingLines('# recruiting\ncandidates.sort(key=score)').length, 1);
   assert.equal(rankingLines('Selezione del personale: assegna un punteggio a ogni candidato.').length, 1);

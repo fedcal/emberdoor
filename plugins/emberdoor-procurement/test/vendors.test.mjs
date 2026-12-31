@@ -86,6 +86,15 @@ test('availability below a term prints the credit and exits 1; the lowest step r
   assert.equal(score({ 'availability.csv': 'vendor,service,month,availability\nExample Mail,imap,2026-11,99\n' }).code, 2, 'no term recorded');
 });
 
+test('a monthly fee that can be read two ways gives no credit', () => {
+  const row = (fee) => `id,vendor,service,below,creditPercent,monthlyFee,currency,clause\nt,${TERM.vendor},smtp,99.9,10,${fee},EUR,cl. 4\n`;
+  const run = (fee) => project({ rows: { vendors: [MAIL] }, files: { '.emberdoor/registers/service-terms.csv': row(fee), 'a.csv': 'vendor,service,month,availability\nExample Mail,smtp,2026-11,99.5\n' } }).script('vendor-score.mjs', '--availability', 'a.csv');
+  const bad = run('1.500');
+  assert.deepEqual([bad.code, bad.findings], [2, []]);
+  assert.match(bad.unmeasured.join(), /1\.500 can be read two ways/);
+  assert.match(run('1500').findings[0].message, /= 150\.00 EUR$/);
+});
+
 test('spend: a supplier with no row exits 1; totals keep currencies apart; a shared category is listed', () => {
   const head = 'vendor,amount,currency\n';
   const good = score({ 'spend.csv': `${head}Example Mail,10.10,EUR\nexample mail ltd,0.20,EUR\nExample Hosting SA,5,USD\n` }, { vendors: [MAIL, { ...HOST, category: 'email' }] });
