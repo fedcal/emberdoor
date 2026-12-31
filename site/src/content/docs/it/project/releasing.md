@@ -56,13 +56,14 @@ commit di aumento.
    ```
 
 5. **Il workflow `Release`** (`.github/workflows/release.yml`) parte da quel push del tag ed esegue
-   quattro job. Si può avviare anche a mano, con un input di versione, per rieseguire una parte.
+   quattro job. Si può avviare anche a mano, dal tag, per rieseguire una parte:
+   `gh workflow run release.yml --ref vX.Y.Z -f version=vX.Y.Z`. Un tag precedente all'elenco dei file degli hook riceve un avviso e nessun elenco.
 
    | Job | Che cosa fa | Fallisce quando |
    |---|---|---|
    | `verify` | Esegue `release-tags.mjs --check --tag vX.Y.Z` sul commit del tag. | Il tag è leggero, malformato o fuori da `main`; manifest, marketplace e changelog non concordano; nessuna esecuzione di `Validate` è riuscita su quel commit. |
    | `plugin-tags` | Crea e spinge i tag annotati `<plugin>--vX.Y.Z`, uno per ciascuno dei 32 plugin, sullo stesso commit (`contents: write`, solo questo job e `release`). | Esiste un tag con quel nome su un commit diverso. |
-   | `release` | Crea la release GitHub se non esiste, con note tagliate dalla sola sezione `[X.Y.Z]`. | Quella sezione è vuota. |
+   | `release` | Prepara le note tagliate da `[X.Y.Z]`, l'elenco attestato dei file degli hook e i tempi degli hook, poi pubblica la release con questi file in un solo passo finale, o completa quella che esiste. | Quella sezione è vuota; l'elenco non può essere attestato; nessuna esecuzione di `Validate` fornisce i tempi. In quel caso non si pubblica nulla e l'ultimo passo dice che cosa fare. |
    | `smoke-install` | In una directory di configurazione vuota: aggiunge `fedcal/emberdoor#vX.Y.Z`, installa `emberdoor-core` e `emberdoor-dev` e verifica che `claude plugin list --json` riporti X.Y.Z per entrambi. | Un'installazione fallisce o riporta un'altra versione. |
 
    Rieseguirlo salta i tag che stanno già sullo stesso commit e lascia stare una release esistente.

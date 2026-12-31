@@ -122,46 +122,49 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: ${{ env.CHECKOUT_REF }}
-      - name: Create the release unless it exists
+      # Everything the release carries is prepared first and published by one step at the end, so that a
+      # failure on the way, of the signing service for one, leaves no release without its files.
+      - name: Take the notes of this version
         env:
-          GH_TOKEN: ${{ github.token }}
           VERSION: ${{ needs.verify.outputs.version }}
         run: |
           set -euo pipefail
-          if gh release view "$TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
-            echo "release $TAG already exists; leaving it as it is"
-            exit 0
-          fi
           # Notes come from this version's CHANGELOG section only: `--notes-file CHANGELOG.md` would
           # publish the whole file. An empty result means the heading did not match: fail.
           notes="$RUNNER_TEMP/notes.md"
           awk -v v="$VERSION" 'index($0,"## ["v"]")==1{f=1;next} /^## \[/{f=0} f' CHANGELOG.md > "$notes"
           test -s "$notes" || { echo "::error::CHANGELOG.md has no body under '## [$VERSION]'"; exit 1; }
-          flags=(--verify-tag)
-          [[ "$VERSION" == *-* ]] && flags+=(--prerelease)
-          gh release create "$TAG" --repo "$GITHUB_REPOSITORY" --title "Emberdoor $TAG" --notes-file "$notes" "${flags[@]}"
 
       # What `emberdoor doctor --verify-release` reads (ROADMAP M99, D50): the hashes of the hook files of the
-      # tagged commit, attested by this workflow. It runs before anything else is attached.
+      # tagged commit, attested by this workflow. The check asks for an attestation made from the tag itself.
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 22
-      - name: List the hook files of the tagged commit
+      - id: list
+        name: List the hook files of the tagged commit
         env:
           SHA: ${{ needs.verify.outputs.sha }}
         run: |
           set -euo pipefail
           test "$(git rev-parse HEAD)" = "$SHA" || { echo "::error::the checkout is not the tagged commit"; exit 1; }
-          node scripts/release-files.mjs --out release-files.json --commit "$SHA"
+          if [ ! -f scripts/release-files.mjs ]; then
+            echo "::warning::$TAG is older than the list of hook files: this release carries none, and doctor --verify-release answers 2 for it"
+            echo "present=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          if [ "$GITHUB_REF" != "refs/tags/$TAG" ]; then
+            echo "::error::this run is of $GITHUB_REF, and the check accepts only a list attested from the tag. Start it with: gh workflow run release.yml --ref $TAG -f version=$TAG"
+            exit 1
+          fi
+          mkdir -p "$RUNNER_TEMP/assets"
+          node scripts/release-files.mjs --out "$RUNNER_TEMP/assets/release-files.json" --commit "$SHA"
+          echo "present=true" >> "$GITHUB_OUTPUT"
       - uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
+        if: steps.list.outputs.present == 'true'
         with:
-          subject-path: release-files.json
-      - name: Attach the list to the release
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: gh release upload "$TAG" release-files.json --clobber --repo "$GITHUB_REPOSITORY"
+          subject-path: ${{ runner.temp }}/assets/release-files.json
 
-      - name: Publish the hook timings of the tagged commit with the release (ROADMAP M100)
+      - name: Take the hook timings of the tagged commit (ROADMAP M100)
         env:
           GH_TOKEN: ${{ github.token }}
           SHA: ${{ needs.verify.outputs.sha }}
@@ -176,7 +179,41 @@ jobs:
             --jq '.artifacts[] | select(.name | startswith("bench-hooks-")) | .name' | wc -l)
           if [ "$count" -eq 0 ]; then echo "::warning::the Validate run $run holds no hook timings; none published"; exit 0; fi
           gh run download "$run" --repo "$GITHUB_REPOSITORY" --pattern 'bench-hooks-*' --dir "$RUNNER_TEMP/bench"
-          gh release upload "$TAG" "$RUNNER_TEMP"/bench/*/bench-hooks-*.json --clobber --repo "$GITHUB_REPOSITORY"
+          mkdir -p "$RUNNER_TEMP/assets"
+          cp "$RUNNER_TEMP"/bench/*/bench-hooks-*.json "$RUNNER_TEMP/assets/"
+
+      - name: Publish the release with its files, or complete the one that exists
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ needs.verify.outputs.version }}
+        run: |
+          set -euo pipefail
+          shopt -s nullglob
+          assets=("$RUNNER_TEMP"/assets/*.json)
+          if gh release view "$TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            echo "release $TAG already exists; its notes stay as they are"
+            if [ "${#assets[@]}" -gt 0 ]; then gh release upload "$TAG" "${assets[@]}" --clobber --repo "$GITHUB_REPOSITORY"; fi
+            # A creation that was cut off can leave a draft.
+            if [ "$(gh release view "$TAG" --repo "$GITHUB_REPOSITORY" --json isDraft --jq .isDraft)" = true ]; then
+              gh release edit "$TAG" --draft=false --repo "$GITHUB_REPOSITORY"
+            fi
+            exit 0
+          fi
+          flags=(--verify-tag)
+          if [[ "$VERSION" == *-* ]]; then flags+=(--prerelease); fi
+          gh release create "$TAG" "${assets[@]}" --repo "$GITHUB_REPOSITORY" --title "Emberdoor $TAG" --notes-file "$RUNNER_TEMP/notes.md" "${flags[@]}"
+
+      - name: Say what is missing and how to complete it
+        if: failure()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if gh release view "$TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            echo "::error::the release $TAG exists, and the files this run prepares were not all attached to it"
+          else
+            echo "::error::the release $TAG was not published; its tags are there and stay where they are"
+          fi
+          echo "::error::Read the failed step, then re-run the failed jobs of this run: that is safe, and it completes the release."
 
   smoke-install:
     name: Smoke install of the tag in a clean Claude Code config

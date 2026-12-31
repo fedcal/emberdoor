@@ -373,16 +373,19 @@ exercised yet: write here what the first release shows.
 ```bash
 dir=$(mktemp -d) && gh release download "$TAG" --repo "$REPO" --pattern release-files.json --dir "$dir"
 gh attestation verify "$dir/release-files.json" --repo "$REPO" \
-  --signer-workflow "$REPO/.github/workflows/release.yml" --deny-self-hosted-runners
+  --signer-workflow "$REPO/.github/workflows/release.yml" --source-ref "refs/tags/$TAG" --deny-self-hosted-runners
 ```
 
 Expected: exit 0 for both. After step 14, on the updated machine, `emberdoor doctor --verify-release` exits 0.
 Exit 1 there names a file that is not the released one: stop and find out why. Exit 2 says that the anchor
-could not be read, never that the files are right. If the attestation step is red, the release exists without
-the list: re-run the workflow for the tag, which attaches it; the tag stays where it is.
+could not be read, never that the files are right. If a step of the `release` job is red, the release is not
+published, or not complete if it existed: the last step says which. Re-run the failed jobs of that run
+(`gh run rerun <RUN_ID> --failed --repo "$REPO"`); the tags stay where they are.
 
 At 0.3.5: 14 `<plugin>--v0.3.5` tags and `https://github.com/fedcal/emberdoor/releases/tag/v0.3.5`. Re-running is
-idempotent: `gh workflow run release.yml --repo "$REPO" -f version="$TAG"`. A red `smoke-install` cannot
+idempotent: `gh workflow run release.yml --repo "$REPO" --ref "$TAG" -f version="$TAG"`. The `--ref` is needed
+because the attestation has to come from the tag; without it only a tag older than the list goes through, with a
+warning and no list. A red `smoke-install` cannot
 be fixed by moving the tag: publish the next patch (Rollback).
 
 ### 11. Roadmap sync

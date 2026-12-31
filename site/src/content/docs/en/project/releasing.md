@@ -53,13 +53,14 @@ now, `^0.4.0` at the next minor), and users update the kernel and the verticals 
    ```
 
 5. **The `Release` workflow** (`.github/workflows/release.yml`) starts on that tag push and runs four
-   jobs. It can also be started by hand with a version input, to re-run any of it.
+   jobs. It can also be started by hand to re-run any of it, from the tag:
+   `gh workflow run release.yml --ref vX.Y.Z -f version=vX.Y.Z`. A tag older than the list of hook files gets a warning and no list.
 
    | Job | What it does | Fails when |
    |---|---|---|
    | `verify` | Runs `release-tags.mjs --check --tag vX.Y.Z` on the tagged commit. | The tag is lightweight, malformed or off `main`; the manifests, marketplace and changelog disagree; no `Validate` run succeeded on that commit. |
    | `plugin-tags` | Creates and pushes the `<plugin>--vX.Y.Z` annotated tags, one for each of the 32 plugins, on the same commit (`contents: write`, this job and `release` only). | A tag of that name exists on a different commit. |
-   | `release` | Creates the GitHub release if it does not exist, with notes cut from `[X.Y.Z]` only. | That section is empty. |
+   | `release` | Prepares the notes cut from `[X.Y.Z]`, the attested list of hook files and the hook timings, then publishes the release with them in one last step, or completes one that exists. | That section is empty; the list cannot be attested; no `Validate` run gives the timings. Nothing is published then, and the last step says what to do. |
    | `smoke-install` | In an empty configuration directory: adds `fedcal/emberdoor#vX.Y.Z`, installs `emberdoor-core` and `emberdoor-dev`, and checks that `claude plugin list --json` reports X.Y.Z for both. | An install fails or reports another version. |
 
    Re-running skips tags that already sit on the same commit and leaves an existing release alone.

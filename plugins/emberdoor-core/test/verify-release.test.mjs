@@ -29,12 +29,13 @@ function installed(version = '9.9.9') {
   }
   const root = (name) => path.join(cache, name, version);
   const plugins = [{ name: 'emberdoor-core', root: root('emberdoor-core') }, { name: 'emberdoor-dev', root: root('emberdoor-dev') }];
-  return { version, root, plugins, published: buildReleaseFiles(plugins, { version }) };
+  return { version, root, plugins, published: buildReleaseFiles(plugins, { version, commit: 'c'.repeat(40) }) };
 }
 
 /** `gh` as the check uses it: `download` puts the list in the folder it is given, `verify` accepts it. */
-const gh = (published, { attested = true, download = true } = {}) => (args) => {
+const gh = (published, { attested = true, download = true } = {}, asked = {}) => (args) => {
   if (args[0] === 'release') {
+    asked.tag = args[2];
     if (!download) return { status: 1, stderr: 'release not found' };
     fs.writeFileSync(path.join(args[args.indexOf('--dir') + 1], ASSET), typeof published === 'string' ? published : JSON.stringify(published));
     return { status: 0, stderr: '' };
@@ -42,6 +43,7 @@ const gh = (published, { attested = true, download = true } = {}) => (args) => {
   assert.deepEqual(args.slice(0, 2), ['attestation', 'verify']);
   assert.equal(args[args.indexOf('--repo') + 1], 'fedcal/emberdoor');
   assert.equal(args[args.indexOf('--signer-workflow') + 1], 'fedcal/emberdoor/.github/workflows/release.yml');
+  assert.equal(args[args.indexOf('--source-ref') + 1], `refs/tags/${asked.tag}`, 'a run of the workflow on another branch does not count');
   assert.ok(args.includes('--deny-self-hosted-runners'));
   return attested ? { status: 0, stderr: '' } : { status: 1, stderr: 'no attestations found' };
 };
@@ -120,6 +122,7 @@ describe('doctor --verify-release', () => {
     assert.equal(run([]), 0);
     assert.match(said.join('\n'), /8 files of 2 plugins are the ones release v9\.9\.9 published/);
     assert.match(said.join('\n'), /not that the published code is correct/);
+    assert.match(said.join('\n'), /commit c{40}/);
     assert.equal(run(['--json']), 0);
     assert.equal(JSON.parse(said.join('\n')).exitCode, 0);
     assert.equal(run(['--nope']), 2);
@@ -150,10 +153,9 @@ describe('what the release publishes', () => {
     const text = fs.readFileSync(path.join(REPO, '.github', 'workflows', 'release.yml'), 'utf8').replace(/\r\n/g, '\n');
     const release = /^  release:\n(?:(?:    .*|\s*)\n)+/m.exec(text)[0];
     const at = (re) => { const i = release.search(re); assert.ok(i > 0, String(re)); return i; };
-    const build = at(/node scripts\/release-files\.mjs --out release-files\.json --commit "\$SHA"/);
-    const attest = at(/uses: actions\/attest-build-provenance@[0-9a-f]{40} # v\d+\.\d+\.\d+\n(?: +if: .*\n)? +with:\n +subject-path: release-files\.json/);
-    const upload = at(/gh release upload "\$TAG" release-files\.json/);
-    assert.ok(build < attest && attest < upload);
+    const build = at(/node scripts\/release-files\.mjs --out "\$RUNNER_TEMP\/assets\/release-files\.json" --commit "\$SHA"/);
+    const attest = at(/uses: actions\/attest-build-provenance@[0-9a-f]{40} # v\d+\.\d+\.\d+\n +if: .*\n +with:\n +subject-path: \$\{\{ runner\.temp \}\}\/assets\/release-files\.json/);
+    assert.ok(build < attest && attest < at(/gh release create/)); // test/release-job.test.mjs runs the steps
     assert.equal(text.match(/id-token: write/g).length, 1);
     assert.match(release, /id-token: write/);
     assert.match(release, /attestations: write/);

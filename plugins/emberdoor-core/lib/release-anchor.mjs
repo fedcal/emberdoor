@@ -5,7 +5,8 @@
  * `hooks/integrity.json` lies beside the hooks it describes, so whoever can write that folder can
  * change both. The anchor used here lies elsewhere: a list of hashes (`release-files.json`) attached
  * to the GitHub release and attested by the release workflow's own identity, with no key that a person
- * keeps. `gh` downloads the list and checks the attestation; the list is not read before that holds.
+ * keeps. `gh` downloads the list and checks that the attestation was made by that workflow, on the tag
+ * of the release; the list is not read before that holds.
  *
  * Covered, per plugin: every file its hooks execute (lib/integrity.mjs), `hooks/integrity.json`,
  * `.claude-plugin/plugin.json` and `.mcp.json`. What this cannot show: that the published code is
@@ -63,7 +64,7 @@ function fetchList(version, gh) {
     const got = gh(['release', 'download', `v${version}`, '--repo', REPOSITORY, '--pattern', ASSET, '--dir', dir], dir);
     if (got.error || got.status !== 0) return { reason: reasonOf(got, `the list of release v${version} could not be fetched`) };
     const file = path.join(dir, ASSET);
-    const proof = gh(['attestation', 'verify', file, '--repo', REPOSITORY, '--signer-workflow', WORKFLOW, '--deny-self-hosted-runners'], dir);
+    const proof = gh(['attestation', 'verify', file, '--repo', REPOSITORY, '--signer-workflow', WORKFLOW, '--source-ref', `refs/tags/v${version}`, '--deny-self-hosted-runners'], dir);
     if (proof.error || proof.status !== 0) return { reason: reasonOf(proof, `the list of release v${version} is not attested by the release workflow, or that could not be checked`) };
     let list;
     try { list = JSON.parse(fs.readFileSync(file, 'utf8')); } catch { return { reason: 'the list was fetched and is not readable JSON' }; }
@@ -86,7 +87,7 @@ function compare({ name, root }, published) {
 
 /** `{ exitCode, version, plugins, checked, problems, reason }`; `reason` says what was not measured. */
 export function verifyRelease({ plugins, version, gh = runGh }) {
-  const result = (exitCode, more) => ({ exitCode, version, plugins: 0, checked: 0, problems: [], reason: null, ...more });
+  const result = (exitCode, more) => ({ exitCode, version, commit: null, plugins: 0, checked: 0, problems: [], reason: null, ...more });
   const { list, reason } = fetchList(version, gh);
   if (!list) return result(2, { reason });
   const sameVersion = plugins.filter((p) => versionOf(p.root) === version);
@@ -100,7 +101,7 @@ export function verifyRelease({ plugins, version, gh = runGh }) {
   ];
   const problems = known.flatMap((p) => compare(p, list.plugins[p.name].files ?? {}));
   const checked = known.reduce((n, p) => n + Object.keys(list.plugins[p.name].files ?? {}).length, 0);
-  return result(problems.length ? 1 : unmeasured.length ? 2 : 0, { plugins: known.length, checked, problems, reason: unmeasured.join('; ') || null });
+  return result(problems.length ? 1 : unmeasured.length ? 2 : 0, { commit: /^[0-9a-f]{40}$/.test(list.commit) ? list.commit : null, plugins: known.length, checked, problems, reason: unmeasured.join('; ') || null });
 }
 
 const installedPlugins = () => pluginRoots(defaultPluginsDir()).filter((p) => ownPlugin(p.name) !== null && fs.existsSync(path.join(p.root, '.claude-plugin', 'plugin.json')));
@@ -115,7 +116,7 @@ export function verifyReleaseCommand(args, { plugins = installedPlugins(), versi
   if (args.length) { out(JSON.stringify(r, null, 2)); return r.exitCode; }
   for (const p of r.problems) out(` FAIL  ${p.path} ${p.why}`);
   if (r.reason) out(` CNM   ${r.reason}`);
-  if (r.exitCode === 0) out(`  ok   ${r.checked} files of ${r.plugins} plugins are the ones release v${r.version} published.`);
+  if (r.exitCode === 0) out(`  ok   ${r.checked} files of ${r.plugins} plugins are the ones release v${r.version} published${r.commit ? `, commit ${r.commit}` : ''}.`);
   if (r.exitCode === 1) out(`${r.problems.length} file(s) are not the ones release v${r.version} published. Reinstall the plugins, or find out who changed them.`);
   out('This says where the hook files come from, not that the published code is correct. The checker lies in the folder it checks: in doubt, run it from a fresh copy.');
   return r.exitCode;
