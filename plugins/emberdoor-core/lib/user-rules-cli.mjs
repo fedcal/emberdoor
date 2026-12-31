@@ -147,7 +147,7 @@ export function rulesCommand(args, { root, out = console.log, errOut = console.e
     const files = args.slice(1).filter((a) => a !== '--project');
     if (files.length !== 1 || files[0].startsWith('--')) { errOut(USAGE); return 2; }
     const { code, lines } = installPack(path.resolve(files[0]), { root, project: args.includes('--project') });
-    lines.forEach(code ? errOut : out);
+    lines.forEach((line) => (code ? errOut : out)(line));
     return code;
   }
   if (args[0] === 'promote') return promoteCommand(args.slice(1), { root, out, errOut });

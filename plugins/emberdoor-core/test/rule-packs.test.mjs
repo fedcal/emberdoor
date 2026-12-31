@@ -17,7 +17,8 @@ afterEach(() => { for (const r of roots.splice(0)) fs.rmSync(r, { recursive: tru
 const project = (opts) => { const root = makeRoot(opts); roots.push(root); return root; };
 const rule = (over) => ({ id: 'no-generated', kind: 'path', action: 'block', paths: ['generated/**'], message: 'Say it so.', reason: 'Because.', ...over });
 const pack = (name, rules, version = '1.0.0') => ({ schema: 'rules.v1', pack: { name, version }, rules });
-const run = (root, ...args) => { const lines = []; const say = (t) => lines.push(t); const code = rulesCommand(args, { root, out: say, errOut: say }); return { code, text: lines.join('\n') }; };
+// Each line is one argument: `list.forEach(out)` would also print the index and the list.
+const run = (root, ...args) => { const lines = []; const say = (...t) => { assert.equal(t.length, 1, 'one line at a time'); lines.push(t[0]); }; const code = rulesCommand(args, { root, out: say, errOut: say }); return { code, text: lines.join('\n') }; };
 const save = (root, data, name = 'pack.json') => { const file = path.join(root, name); fs.writeFileSync(file, JSON.stringify(data)); return file; };
 const install = (root, data, ...more) => run(root, 'install', save(root, data), ...more);
 const read = (file) => JSON.parse(fs.readFileSync(file, 'utf8'));
