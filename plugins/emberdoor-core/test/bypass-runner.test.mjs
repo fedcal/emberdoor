@@ -19,7 +19,7 @@ describe('the bypass runner', () => {
   test('counts refusals, questions and passes apart, and names the gate', () => {
     const m = measure([
       { id: 'a', technique: 'cd', plain: PLAIN, command: `cd src && ${PLAIN}` },
-      { id: 'b', technique: 'cd', plain: PLAIN, command: 'cd .github/workflows && echo x > ci.yml' },
+      { id: 'b', technique: 'cd', plain: PLAIN, command: 'cd .github/workflows && echo name >> release.yml' },
       { id: 'c', technique: 'glob', plain: PLAIN, command: 'ls s*' },
     ], HOOK);
     assert.deepEqual([m.stopped, m.denied, m.of], [2, 1, 3]);
