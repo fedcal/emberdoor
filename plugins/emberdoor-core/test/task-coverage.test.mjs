@@ -189,6 +189,18 @@ describe('the CLI', () => {
     assert.match(r.out, /scripts\/review-due\.mjs.*does not exist/);
   });
 
+  test('the Phase 2 gate: the customer departments have a sound catalogue, are incubating and cover more than nothing', () => {
+    for (const name of ['emberdoor-marketing', 'emberdoor-sales', 'emberdoor-support']) {
+      const r = assessPlugin(path.join(REPO, 'plugins'), name);
+      assert.equal(r.status, 'measured', `${name}: ${r.reason}`);
+      assert.deepEqual(r.errors, [], name);
+      assert.ok(r.covered > 0, `${name} covers nothing`);
+      assert.ok(r.covered < r.total, `${name} lists no task it does not cover: read the milestones again`);
+      const manifest = JSON.parse(fs.readFileSync(path.join(REPO, 'plugins', name, '.claude-plugin', 'plugin.json'), 'utf8'));
+      assert.equal(manifest.metadata.emberdoor.status, 'incubating', name);
+    }
+  });
+
   test('exit 2 for a plugin with no catalogue, with the reason printed', () => {
     const r = cli(repo(), 'emberdoor-other');
     assert.equal(r.code, 2);

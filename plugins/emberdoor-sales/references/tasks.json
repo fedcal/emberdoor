@@ -1,0 +1,219 @@
+{
+  "plugin": "emberdoor-sales",
+  "updated": "2026-12-31",
+  "coverageRule": "A task is covered when a check or a skill exists for it and a listed test exercises it on a fixture (ROADMAP 2.2, strict reading: a hook alone does not cover a task). Uncovered tasks stay listed with a reason.",
+  "tasks": [
+    {
+      "id": "lint-the-pipeline",
+      "title": "Find deals with a wrong stage, no owner, a past date, no amount or no contract",
+      "driver": "H",
+      "source": "ROADMAP.md, M24",
+      "covered": true,
+      "assets": [
+        {
+          "type": "check",
+          "path": "scripts/check-pipeline.mjs"
+        }
+      ],
+      "tests": [
+        "test/pipeline.test.mjs"
+      ]
+    },
+    {
+      "id": "hand-a-won-deal-to-accounting",
+      "title": "Turn a won deal and its quote into planned invoices",
+      "driver": "H",
+      "source": "ROADMAP.md, M24",
+      "covered": true,
+      "assets": [
+        {
+          "type": "check",
+          "path": "scripts/won-to-intent.mjs"
+        }
+      ],
+      "tests": [
+        "test/pipeline.test.mjs"
+      ]
+    },
+    {
+      "id": "forecast-and-test-the-forecast",
+      "title": "Forecast revenue, and measure how far past forecasts were from what happened",
+      "driver": "H",
+      "source": "docs/research/parity/claude-skills-business.md, REQ-K410B-008",
+      "covered": true,
+      "assets": [
+        {
+          "type": "check",
+          "path": "scripts/forecast.mjs"
+        }
+      ],
+      "tests": [
+        "test/pipeline.test.mjs"
+      ]
+    },
+    {
+      "id": "keep-discounts-inside-authority",
+      "title": "Check each discount against who may give it",
+      "driver": "H",
+      "source": "docs/research/parity/claude-skills-business.md, REQ-K410B-009",
+      "covered": true,
+      "assets": [
+        {
+          "type": "check",
+          "path": "scripts/deal-check.mjs"
+        }
+      ],
+      "tests": [
+        "test/pipeline.test.mjs"
+      ]
+    },
+    {
+      "id": "trace-the-amounts-of-a-proposal",
+      "title": "Trace every amount of a proposal to an estimate or a price book",
+      "driver": "H",
+      "source": "docs/research/parity/claude-skills-business.md, REQ-K410B-009",
+      "covered": true,
+      "assets": [
+        {
+          "type": "check",
+          "path": "scripts/proposal-trace.mjs"
+        }
+      ],
+      "tests": [
+        "test/pipeline.test.mjs"
+      ]
+    },
+    {
+      "id": "version-the-price-book",
+      "title": "Record each version of the price book with the change it caused",
+      "driver": "H",
+      "source": "docs/research/parity/claude-skills-business.md, REQ-K410B-010; ROADMAP.md, M24",
+      "covered": true,
+      "assets": [
+        {
+          "type": "check",
+          "path": "scripts/check-price-versions.mjs"
+        },
+        {
+          "type": "check",
+          "path": "registers/price-book.json"
+        }
+      ],
+      "tests": [
+        "test/pipeline.test.mjs"
+      ]
+    },
+    {
+      "id": "measure-willingness-to-pay",
+      "title": "Compute from raw answers how many people would pay each price",
+      "driver": "H",
+      "source": "docs/research/parity/claude-skills-business.md, REQ-K410B-010",
+      "covered": true,
+      "assets": [
+        {
+          "type": "check",
+          "path": "scripts/wtp.mjs"
+        }
+      ],
+      "tests": [
+        "test/pipeline.test.mjs"
+      ]
+    },
+    {
+      "id": "answer-a-questionnaire-with-evidence",
+      "title": "Rest each answer of a questionnaire or tender on recent evidence",
+      "driver": "H",
+      "source": "docs/research/parity/claude-skills-business.md, REQ-K410B-011",
+      "covered": true,
+      "assets": [
+        {
+          "type": "check",
+          "path": "scripts/answers-lint.mjs"
+        }
+      ],
+      "tests": [
+        "test/pipeline.test.mjs"
+      ]
+    },
+    {
+      "id": "check-the-shop-catalogue",
+      "title": "Compare the product export of a shop with the price book",
+      "driver": "H",
+      "source": "docs/research/consulting/market-customers.md, REQ-CONS-MKT-021",
+      "covered": true,
+      "assets": [
+        {
+          "type": "check",
+          "path": "scripts/check-catalogue.mjs"
+        }
+      ],
+      "tests": [
+        "test/sales.test.mjs"
+      ]
+    },
+    {
+      "id": "keep-promotions-above-the-floor",
+      "title": "Find offers that, alone or together, go under the price floor",
+      "driver": "H",
+      "source": "docs/research/consulting/market-customers.md, REQ-CONS-MKT-022",
+      "covered": true,
+      "assets": [
+        {
+          "type": "check",
+          "path": "scripts/check-price-floor.mjs"
+        },
+        {
+          "type": "check",
+          "path": "registers/promotions.json"
+        },
+        {
+          "type": "skill",
+          "path": "skills/check-promotions/SKILL.md"
+        }
+      ],
+      "tests": [
+        "test/sales.test.mjs"
+      ]
+    },
+    {
+      "id": "compare-monetisation-options",
+      "title": "Compare ways to charge on the same assumptions, with graded evidence",
+      "driver": "H",
+      "source": "docs/research/consulting/strategy-management.md, REQ-CONS-STRAT-017 and -038",
+      "covered": true,
+      "assets": [
+        {
+          "type": "check",
+          "path": "scripts/monetisation-lint.mjs"
+        }
+      ],
+      "tests": [
+        "test/monetisation.test.mjs"
+      ]
+    },
+    {
+      "id": "compare-the-pipeline-with-the-crm",
+      "title": "Read deals from the CRM instead of an export",
+      "driver": "H",
+      "source": "ROADMAP.md, M24",
+      "covered": false,
+      "reason": "Not built. The checks read an export; what the HubSpot connector may write is not settled (fact-0240)."
+    },
+    {
+      "id": "hand-a-won-deal-to-support",
+      "title": "Give support what it needs to know about a new customer",
+      "driver": "H",
+      "source": "ROADMAP.md, M24, outcome",
+      "covered": false,
+      "reason": "Not built. The handoff covers the invoice only."
+    },
+    {
+      "id": "compare-channel-costs",
+      "title": "Compare what it costs to sell through each channel",
+      "driver": "H",
+      "source": "docs/research/parity/claude-skills-business.md, REQ-K410B-009; docs/research/parity/claude-skills-business.md, row 89",
+      "covered": false,
+      "reason": "Not built as a check of its own."
+    }
+  ]
+}

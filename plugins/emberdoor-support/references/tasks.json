@@ -1,0 +1,211 @@
+{
+  "plugin": "emberdoor-support",
+  "updated": "2026-12-31",
+  "coverageRule": "A task is covered when a check or a skill exists for it and a listed test exercises it on a fixture (ROADMAP 2.2, strict reading: a hook alone does not cover a task). Uncovered tasks stay listed with a reason.",
+  "tasks": [
+    {
+      "id": "find-sla-breaches",
+      "title": "Find tickets that broke their response or resolution time in business hours",
+      "driver": "R",
+      "source": "ROADMAP.md, M27",
+      "covered": true,
+      "assets": [
+        {
+          "type": "check",
+          "path": "scripts/sla-breaches.mjs"
+        }
+      ],
+      "tests": [
+        "test/support-checks.test.mjs"
+      ]
+    },
+    {
+      "id": "cite-the-policy-behind-an-answer",
+      "title": "Make every macro and article that states a price or a refund cite its policy",
+      "driver": "R",
+      "source": "ROADMAP.md, M27",
+      "covered": true,
+      "assets": [
+        {
+          "type": "check",
+          "path": "scripts/check-policy-refs.mjs"
+        }
+      ],
+      "tests": [
+        "test/support-checks.test.mjs"
+      ]
+    },
+    {
+      "id": "see-accounts-at-risk",
+      "title": "Score account health from declared parts and weights",
+      "driver": "H",
+      "source": "docs/research/parity/claude-skills-business.md, REQ-K410B-012",
+      "covered": true,
+      "assets": [
+        {
+          "type": "check",
+          "path": "scripts/health-score.mjs"
+        }
+      ],
+      "tests": [
+        "test/support-checks.test.mjs"
+      ]
+    },
+    {
+      "id": "staff-the-queue",
+      "title": "Compute how many people each interval needs",
+      "driver": "H",
+      "source": "docs/research/parity/claude-skills-business.md, REQ-K410B-013",
+      "covered": true,
+      "assets": [
+        {
+          "type": "check",
+          "path": "scripts/staffing.mjs"
+        }
+      ],
+      "tests": [
+        "test/support-checks.test.mjs"
+      ]
+    },
+    {
+      "id": "report-satisfaction",
+      "title": "Compute satisfaction from raw answers, with how many answered",
+      "driver": "H",
+      "source": "docs/research/consulting/market-customers.md, REQ-CONS-MKT-025; ROADMAP.md, M27",
+      "covered": true,
+      "assets": [
+        {
+          "type": "check",
+          "path": "scripts/experience-metrics.mjs"
+        },
+        {
+          "type": "skill",
+          "path": "skills/report-experience/SKILL.md"
+        }
+      ],
+      "tests": [
+        "test/experience.test.mjs"
+      ]
+    },
+    {
+      "id": "map-the-customer-journey",
+      "title": "Give each stage an owner, a metric and graded pain points",
+      "driver": "H",
+      "source": "docs/research/consulting/market-customers.md, REQ-CONS-MKT-023",
+      "covered": true,
+      "assets": [
+        {
+          "type": "check",
+          "path": "scripts/check-journey.mjs"
+        }
+      ],
+      "tests": [
+        "test/customer-experience.test.mjs"
+      ]
+    },
+    {
+      "id": "draw-the-service-blueprint",
+      "title": "Name who does the work behind each step and what happens when it fails",
+      "driver": "H",
+      "source": "docs/research/consulting/market-customers.md, REQ-CONS-MKT-024",
+      "covered": true,
+      "assets": [
+        {
+          "type": "check",
+          "path": "scripts/check-blueprint.mjs"
+        }
+      ],
+      "tests": [
+        "test/customer-experience.test.mjs"
+      ]
+    },
+    {
+      "id": "cover-interface-states",
+      "title": "Give each screen its empty, loading and error state",
+      "driver": "H",
+      "source": "docs/research/consulting/market-customers.md, REQ-CONS-MKT-026",
+      "covered": true,
+      "assets": [
+        {
+          "type": "check",
+          "path": "scripts/check-ui-states.mjs"
+        }
+      ],
+      "tests": [
+        "test/customer-experience.test.mjs"
+      ]
+    },
+    {
+      "id": "keep-help-articles-fresh",
+      "title": "Find articles past review and frequent questions with no article",
+      "driver": "H",
+      "source": "docs/research/consulting/market-customers.md, REQ-CONS-MKT-027",
+      "covered": true,
+      "assets": [
+        {
+          "type": "check",
+          "path": "scripts/check-knowledge-base.mjs"
+        }
+      ],
+      "tests": [
+        "test/customer-experience.test.mjs"
+      ]
+    },
+    {
+      "id": "keep-loyalty-rules-to-the-terms",
+      "title": "Tie each loyalty rule to a clause of the published terms",
+      "driver": "R",
+      "source": "docs/research/consulting/market-customers.md, REQ-CONS-MKT-032",
+      "covered": true,
+      "assets": [
+        {
+          "type": "check",
+          "path": "scripts/check-loyalty-terms.mjs"
+        }
+      ],
+      "tests": [
+        "test/customer-experience.test.mjs"
+      ]
+    },
+    {
+      "id": "declare-a-customer-assistant",
+      "title": "Check what a customer-facing assistant declares before it goes live",
+      "driver": "H",
+      "source": "docs/research/consulting/market-customers.md, REQ-CONS-MKT-028",
+      "covered": true,
+      "assets": [
+        {
+          "type": "check",
+          "path": "scripts/check-assistant.mjs"
+        }
+      ],
+      "tests": [
+        "test/customer-experience.test.mjs"
+      ]
+    },
+    {
+      "id": "hand-an-assistant-to-a-person",
+      "title": "Make a running assistant pass to a person after the turns allowed",
+      "driver": "H",
+      "source": "docs/research/consulting/market-customers.md, REQ-CONS-MKT-028; ROADMAP.md, M130",
+      "covered": false,
+      "reason": "Declared only. The check reads the declaration; nothing runs the assistant and counts its turns."
+    },
+    {
+      "id": "refund-a-customer",
+      "title": "Prepare a refund for a person to confirm",
+      "driver": "R",
+      "source": "ROADMAP.md, M27",
+      "covered": false,
+      "reason": "No check in this plugin. A refund through a connector is asked by a gate of the kernel, and a gate alone does not cover a task."
+    },
+    {
+      "id": "handle-a-complaint",
+      "title": "Follow a complaint from receipt to answer",
+      "driver": "H",
+      "source": "ROADMAP.md, M27 (ISO 10002 as a pointer)",
+      "covered": false,
+      "reason": "Not built. The standard was not read, so no step is claimed from it."
+    }
+  ]
+}

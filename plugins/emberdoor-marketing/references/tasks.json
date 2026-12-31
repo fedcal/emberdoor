@@ -1,0 +1,419 @@
+{
+  "plugin": "emberdoor-marketing",
+  "updated": "2026-12-31",
+  "coverageRule": "A task is covered when a check or a skill exists for it and a listed test exercises it on a fixture (ROADMAP 2.2, strict reading: a hook alone does not cover a task). Uncovered tasks stay listed with a reason.",
+  "tasks": [
+    {
+      "id": "prepare-a-post",
+      "title": "Prepare a post for a person to publish, with its limits, rights and sources checked",
+      "driver": "H",
+      "source": "ROADMAP.md, M183",
+      "covered": true,
+      "assets": [
+        {
+          "type": "check",
+          "path": "scripts/check-post.mjs"
+        },
+        {
+          "type": "skill",
+          "path": "skills/prepare-post/SKILL.md"
+        }
+      ],
+      "tests": [
+        "test/check-post.test.mjs"
+      ]
+    },
+    {
+      "id": "check-an-image-set",
+      "title": "Check size, text, contrast, rights and exports of a set of images",
+      "driver": "H",
+      "source": "ROADMAP.md, M181",
+      "covered": true,
+      "assets": [
+        {
+          "type": "check",
+          "path": "scripts/check-image-set.mjs"
+        }
+      ],
+      "tests": [
+        "test/check-image-set.test.mjs"
+      ]
+    },
+    {
+      "id": "check-a-finished-video",
+      "title": "Check a finished video, its subtitles and what travels with it",
+      "driver": "H",
+      "source": "ROADMAP.md, M182",
+      "covered": true,
+      "assets": [
+        {
+          "type": "check",
+          "path": "scripts/check-video.mjs"
+        },
+        {
+          "type": "check",
+          "path": "scripts/check-subtitles.mjs"
+        }
+      ],
+      "tests": [
+        "test/check-video.test.mjs"
+      ]
+    },
+    {
+      "id": "keep-the-content-calendar",
+      "title": "Find missing owners, missed dates, clashes and undisclosed paid posts in the calendar",
+      "driver": "H",
+      "source": "ROADMAP.md, M26",
+      "covered": true,
+      "assets": [
+        {
+          "type": "check",
+          "path": "scripts/check-calendar.mjs"
+        }
+      ],
+      "tests": [
+        "test/calendar.test.mjs"
+      ]
+    },
+    {
+      "id": "tag-campaign-links",
+      "title": "Write campaign tags one way and keep personal data out of them",
+      "driver": "H",
+      "source": "ROADMAP.md, M25",
+      "covered": true,
+      "assets": [
+        {
+          "type": "check",
+          "path": "scripts/check-campaign-links.mjs"
+        }
+      ],
+      "tests": [
+        "test/data-checks.test.mjs"
+      ]
+    },
+    {
+      "id": "prove-consent-of-a-segment",
+      "title": "Show the consent basis of every segment that is mailed in the EU",
+      "driver": "R",
+      "source": "ROADMAP.md, M25; docs/research/consulting/market-customers.md, REQ-CONS-MKT-007",
+      "covered": true,
+      "assets": [
+        {
+          "type": "check",
+          "path": "scripts/check-segments.mjs"
+        }
+      ],
+      "tests": [
+        "test/data-checks.test.mjs"
+      ]
+    },
+    {
+      "id": "prove-where-contacts-came-from",
+      "title": "Record source, date and basis of every imported contact",
+      "driver": "R",
+      "source": "docs/research/consulting/market-customers.md, REQ-CONS-MKT-031",
+      "covered": true,
+      "assets": [
+        {
+          "type": "check",
+          "path": "scripts/check-contacts.mjs"
+        }
+      ],
+      "tests": [
+        "test/data-checks.test.mjs"
+      ]
+    },
+    {
+      "id": "keep-automated-messages-stoppable",
+      "title": "Give every automated message an owner, a way out and a consent basis",
+      "driver": "R",
+      "source": "docs/research/consulting/market-customers.md, REQ-CONS-MKT-020",
+      "covered": true,
+      "assets": [
+        {
+          "type": "check",
+          "path": "scripts/check-lifecycle.mjs"
+        }
+      ],
+      "tests": [
+        "test/data-checks.test.mjs"
+      ]
+    },
+    {
+      "id": "know-where-customer-data-lives",
+      "title": "Name one system of record per customer field, and how a personal field is deleted",
+      "driver": "R",
+      "source": "docs/research/consulting/market-customers.md, REQ-CONS-MKT-019",
+      "covered": true,
+      "assets": [
+        {
+          "type": "check",
+          "path": "scripts/check-data-map.mjs"
+        }
+      ],
+      "tests": [
+        "test/data-checks.test.mjs"
+      ]
+    },
+    {
+      "id": "disclose-paid-partnerships",
+      "title": "Tie every sponsored post to a partner and to a dated disclosure rule",
+      "driver": "R",
+      "source": "docs/research/consulting/market-customers.md, REQ-CONS-MKT-014",
+      "covered": true,
+      "assets": [
+        {
+          "type": "check",
+          "path": "scripts/check-partners.mjs"
+        }
+      ],
+      "tests": [
+        "test/data-checks.test.mjs"
+      ]
+    },
+    {
+      "id": "hold-the-rights-to-an-asset",
+      "title": "Use an image, a font or a track only where and while its licence allows it",
+      "driver": "R",
+      "source": "docs/research/consulting/market-customers.md, REQ-CONS-MKT-011",
+      "covered": true,
+      "assets": [
+        {
+          "type": "check",
+          "path": "scripts/check-assets.mjs"
+        },
+        {
+          "type": "check",
+          "path": "registers/asset-rights.json"
+        }
+      ],
+      "tests": [
+        "test/assets-replies.test.mjs"
+      ]
+    },
+    {
+      "id": "plan-marketing-with-a-baseline",
+      "title": "Give each objective a metric, a baseline, a target and a date, and add up the budget",
+      "driver": "H",
+      "source": "docs/research/consulting/market-customers.md, REQ-CONS-MKT-006",
+      "covered": true,
+      "assets": [
+        {
+          "type": "check",
+          "path": "scripts/check-plan.mjs"
+        }
+      ],
+      "tests": [
+        "test/data-checks.test.mjs"
+      ]
+    },
+    {
+      "id": "keep-the-brand-kit-complete",
+      "title": "Keep the files of the brand kit present and their rights recorded",
+      "driver": "H",
+      "source": "docs/research/consulting/market-customers.md, REQ-CONS-MKT-008",
+      "covered": true,
+      "assets": [
+        {
+          "type": "check",
+          "path": "scripts/check-brand-kit.mjs"
+        }
+      ],
+      "tests": [
+        "test/data-checks.test.mjs"
+      ]
+    },
+    {
+      "id": "keep-a-content-inventory",
+      "title": "List what is published, who owns it and how it was made",
+      "driver": "H",
+      "source": "docs/research/consulting/market-customers.md, REQ-CONS-MKT-010",
+      "covered": true,
+      "assets": [
+        {
+          "type": "check",
+          "path": "registers/content-inventory.json"
+        }
+      ],
+      "tests": [
+        "test/data-checks.test.mjs"
+      ]
+    },
+    {
+      "id": "answer-in-public-with-a-source",
+      "title": "Cite the source of a price, a refund term or a date in a drafted public reply",
+      "driver": "H",
+      "source": "docs/research/consulting/market-customers.md, REQ-CONS-MKT-012",
+      "covered": true,
+      "assets": [
+        {
+          "type": "check",
+          "path": "scripts/check-replies.mjs"
+        }
+      ],
+      "tests": [
+        "test/data-checks.test.mjs"
+      ]
+    },
+    {
+      "id": "listen-without-quoting-people",
+      "title": "Count what is said by theme, without names or posts",
+      "driver": "H",
+      "source": "docs/research/consulting/market-customers.md, REQ-CONS-MKT-013",
+      "covered": true,
+      "assets": [
+        {
+          "type": "check",
+          "path": "scripts/listen.mjs"
+        }
+      ],
+      "tests": [
+        "test/data-checks.test.mjs"
+      ]
+    },
+    {
+      "id": "check-paid-search-ads",
+      "title": "Check that ads point at pages that exist, carry tags and belong to the plan",
+      "driver": "H",
+      "source": "docs/research/consulting/market-customers.md, REQ-CONS-MKT-017",
+      "covered": true,
+      "assets": [
+        {
+          "type": "check",
+          "path": "scripts/check-paid-search.mjs"
+        }
+      ],
+      "tests": [
+        "test/data-checks.test.mjs"
+      ]
+    },
+    {
+      "id": "define-conversions-once",
+      "title": "Cite only defined conversions, with the model behind each figure",
+      "driver": "H",
+      "source": "docs/research/consulting/market-customers.md, REQ-CONS-MKT-018",
+      "covered": true,
+      "assets": [
+        {
+          "type": "check",
+          "path": "scripts/check-conversions.mjs"
+        }
+      ],
+      "tests": [
+        "test/data-checks.test.mjs"
+      ]
+    },
+    {
+      "id": "report-spend-per-channel",
+      "title": "Compute spend efficiency per channel from an export",
+      "driver": "H",
+      "source": "docs/research/parity/claude-skills-business.md, REQ-K410B-015",
+      "covered": true,
+      "assets": [
+        {
+          "type": "check",
+          "path": "scripts/campaign-report.mjs"
+        }
+      ],
+      "tests": [
+        "test/data-checks.test.mjs"
+      ]
+    },
+    {
+      "id": "keep-analytics-to-the-tracking-plan",
+      "title": "Compare the analytics calls in the code with the tracking plan",
+      "driver": "H",
+      "source": "docs/research/parity/claude-skills-business.md, REQ-K410B-016",
+      "covered": true,
+      "assets": [
+        {
+          "type": "check",
+          "path": "scripts/tracking-check.mjs"
+        }
+      ],
+      "tests": [
+        "test/data-checks.test.mjs"
+      ]
+    },
+    {
+      "id": "check-the-built-site",
+      "title": "Check titles, descriptions, links, robots and sitemap of a built site",
+      "driver": "H",
+      "source": "ROADMAP.md, M25; docs/research/parity/claude-skills-business.md, REQ-K410B-017",
+      "covered": true,
+      "assets": [
+        {
+          "type": "check",
+          "path": "scripts/check-site.mjs"
+        }
+      ],
+      "tests": [
+        "test/data-checks.test.mjs"
+      ]
+    },
+    {
+      "id": "brief-before-copy",
+      "title": "Write a brief before the copy, and check the copy against it",
+      "driver": "H",
+      "source": "docs/research/consulting/market-customers.md, REQ-CONS-MKT-003 and -009",
+      "covered": false,
+      "reason": "Not built. The brief contract is not written, and where it should live is an open question (Q144)."
+    },
+    {
+      "id": "approve-what-goes-out",
+      "title": "Keep an approval for every outward message an agent drafted",
+      "driver": "H",
+      "source": "docs/research/parity/claude-skills-business.md, REQ-K410B-018; ROADMAP.md, M25",
+      "covered": false,
+      "reason": "No check in this plugin keeps an approval ledger yet."
+    },
+    {
+      "id": "avoid-manipulative-design",
+      "title": "Find interface patterns that push people into a choice",
+      "driver": "R",
+      "source": "docs/research/parity/claude-skills-business.md, REQ-K410B-019; ROADMAP.md, M25",
+      "covered": false,
+      "reason": "No check in this plugin looks for them yet."
+    },
+    {
+      "id": "compare-with-competitors",
+      "title": "Compare with competitors from dated and sourced rows",
+      "driver": "H",
+      "source": "docs/research/parity/claude-skills-business.md, REQ-K410B-021; ROADMAP.md, M25",
+      "covered": false,
+      "reason": "No check in this plugin reads a competitor register yet."
+    },
+    {
+      "id": "prepare-an-announcement",
+      "title": "Prepare an announcement with its claims, its approver and its embargo",
+      "driver": "H",
+      "source": "docs/research/consulting/market-customers.md, REQ-CONS-MKT-029",
+      "covered": false,
+      "reason": "Not built. No check reads an announcement pack."
+    },
+    {
+      "id": "hold-a-statement-during-an-incident",
+      "title": "Prepare a holding statement tied to an incident record",
+      "driver": "H",
+      "source": "docs/research/consulting/market-customers.md, REQ-CONS-MKT-030",
+      "covered": false,
+      "reason": "Not built. No check ties a statement to an incident record."
+    },
+    {
+      "id": "watch-spend-against-the-plan",
+      "title": "Compare planned and actual spend per channel and period",
+      "driver": "H",
+      "source": "docs/research/consulting/market-customers.md, REQ-CONS-MKT-015",
+      "covered": false,
+      "reason": "Not built. The paid-search check reads the media plan, but nothing compares it with what was spent."
+    },
+    {
+      "id": "survey-people",
+      "title": "Check a questionnaire and report its answers with their base",
+      "driver": "H",
+      "source": "docs/research/consulting/market-customers.md, REQ-CONS-MKT-033 to -035",
+      "covered": false,
+      "reason": "Not built in this plugin."
+    }
+  ]
+}
