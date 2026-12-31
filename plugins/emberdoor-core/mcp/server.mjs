@@ -169,7 +169,7 @@ const handlers = {
       type: type || null,
       minScore: cfg.memoryRetrieval.minScore,
     });
-    recordMetric(ROOT, { kind: 'memory_search', query: brief(query), hits: hits.length });
+    recordMetric(ROOT, { kind: 'memory_search', query: brief(query), hits: hits.length, facts: hits.map((f) => f.id) });
     if (!hits.length) return text(`No stored fact matches "${brief(query)}". Memory holds ${activeFacts(ROOT).length} active facts.`);
     const rendered = hits
       .map((f) => `### ${f.id} · ${f.type} · confidence ${f.confidence}\n**${f.title}**\n${f.body}\n_source: ${f.source} · scope: ${f.scope}_`)

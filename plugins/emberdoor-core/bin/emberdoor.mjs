@@ -57,6 +57,7 @@ import { departmentsCommand } from '../lib/departments.mjs';
 import { recordsCommand } from '../lib/records-cli.mjs';
 import { transcriptCommand } from '../lib/diagnose-session.mjs';
 import { benchCommand } from '../lib/bench-hooks.mjs';
+import { neverRetrievedLines } from '../lib/memory-usage.mjs';
 import { orchestrationCommand } from '../lib/orchestration/cli.mjs';
 import { scanCommand } from '../lib/scan/cli.mjs';
 import { inventoryCommand, inventoryCheck } from '../lib/inventory/cli.mjs';
@@ -521,6 +522,7 @@ function memory([sub = 'index', ...args]) {
       console.log('  Consolidate several into one fact, expire what no longer holds, or raise');
       console.log(`  \`indexTokenBudget\` in ${path.basename(P.base)}/config.json and pay for it every session.`);
     }
+    console.log(`\n${neverRetrievedLines(ROOT).join('\n')}`);
     console.log('\nRetire a fact by setting `expires`, not by deleting it: the history of a decision is part of its value.');
     return;
   }
