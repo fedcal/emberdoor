@@ -8,14 +8,12 @@ import fs from 'node:fs';
 import { createReport, defect, note, parseArgs, print, program, readConfig, unmeasured } from '../lib/report.mjs';
 import { measureCues, parseSubtitles, wordDifferences } from '../lib/subtitles.mjs';
 import { startedDirectly } from '../lib/entry.mjs';
+import { startingValue } from '../lib/starting-values.mjs';
 
 export const NOT_COVERED = 'whether a cue matches the instant of the voice, whether the words are right where no script was given, and flashing.';
 
-/**
- * Starting values from English guides, read 2026-12-24: Netflix English (USA) Timed Text Style Guide,
- * 42 characters a line, two lines, 20 characters a second for adults. Not Italian figures.
- */
-const DEFAULTS = { maxLineChars: 42, maxLines: 2, maxCps: 20 };
+/** Starting values from an English guide (data/starting-values.json). Not Italian figures. */
+const DEFAULTS = Object.fromEntries(['maxLineChars', 'maxLines', 'maxCps'].map((key) => [key, startingValue(key)]));
 
 export function checkSubtitleFile(report, file, { config = {}, duration, script, language, label = file }) {
   let source;

@@ -19,16 +19,17 @@ import { createReport, defect, inside, note, parseArgs, print, program, readJson
 import { checkRights, loadRights } from '../lib/rights.mjs';
 import { colour, parseSvg, property, scaleOf, textOf } from '../lib/svg.mjs';
 import { startedDirectly } from '../lib/entry.mjs';
+import { startingValue } from '../lib/starting-values.mjs';
 
 export const NOT_COVERED = 'whether text fits its box (that needs a browser), what a picture behind text looks like, print colours, '
   + `likeness to other marks, and whether it looks good. ${NOTICE}`;
 
 /** Proposed starting values, not anybody's rule. Both are settings. */
-const PHONE_WIDTH = 360;
-const MIN_TEXT_PX = 11;
+const PHONE_WIDTH = startingValue('phoneWidth');
+const MIN_TEXT_PX = startingValue('minTextPx');
 /** WCAG 2.2, 1.4.3: 4.5:1, or 3:1 for large text (18 point, or 14 point bold). */
-const CONTRAST = { normal: 4.5, large: 3 };
-const LARGE_PX = { regular: 24, bold: 18.66 };
+const CONTRAST = { normal: startingValue('contrastNormal'), large: startingValue('contrastLarge') };
+const LARGE_PX = { regular: startingValue('largeTextPx'), bold: startingValue('largeBoldTextPx') };
 const GENERIC_FONTS = new Set(['serif', 'sans-serif', 'monospace', 'system-ui', 'cursive', 'fantasy', 'ui-sans-serif', 'ui-serif', 'ui-monospace', 'inherit']);
 
 /** Elements whose content and appearance this check reads, or that draw no text and hide none. */

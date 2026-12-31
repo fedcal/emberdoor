@@ -22,6 +22,7 @@ import { checkLateral } from './lib/lateral-gate.mjs';
 import { checkDisciplines } from './lib/discipline-gate.mjs';
 import { checkSelfContained } from './lib/self-contained.mjs';
 import { checkRecordOnly } from './lib/record-only.mjs';
+import { checkBusinessLiterals } from './lib/business-literals.mjs';
 import { missingWebTools } from './lib/agent-web-access.mjs';
 import { HOOK_EVENTS } from './lib/hook-events.mjs';
 import { findArgumentPlaceholders } from './lib/skill-placeholders.mjs';
@@ -665,6 +666,8 @@ const driftGates = [
   ['self-contained plugins', checkSelfContained({ root: ROOT })],
   // ROADMAP M66: the agent office looks and never decides.
   ['record-only office', checkRecordOnly({ root: ROOT })],
+  // Phase 2 gate: rates, thresholds and deadlines live in data or in the configuration, never in a check.
+  ['business literals', checkBusinessLiterals({ root: ROOT })],
 ];
 // Issue #164: a plugin's data/config-keys.json must load, or doctor refuses it at the user's desk.
 for (const p of loadPluginConfigKeys({ pluginsDir: PLUGINS, enabled: null, reserved: KERNEL_CONFIG_KEYS }).problems) {

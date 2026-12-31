@@ -1,0 +1,16 @@
+{
+  "format": "starting-values.1",
+  "about": "The numbers the marketing checks start from. \"proposed\" is Emberdoor's own starting value and nobody's rule; the others name what they were read from and when. A key with a setting is changed there, in .emberdoor/config.json, not here.",
+  "values": {
+    "limitMaxAgeDays": {"value": 90, "unit": "days", "source": "proposed", "setting": "marketing.limitMaxAgeDays"},
+    "phoneWidth": {"value": 360, "unit": "CSS pixels", "source": "proposed", "setting": "marketing.phoneWidth"},
+    "minTextPx": {"value": 11, "unit": "CSS pixels", "source": "proposed", "setting": "marketing.minTextPx"},
+    "maxLineChars": {"value": 42, "unit": "characters a line, English only", "source": "Netflix, English (USA) Timed Text Style Guide", "readOn": "2026-12-24", "setting": "marketing.maxLineChars"},
+    "maxLines": {"value": 2, "unit": "lines, English only", "source": "Netflix, English (USA) Timed Text Style Guide", "readOn": "2026-12-24", "setting": "marketing.maxLines"},
+    "maxCps": {"value": 20, "unit": "characters a second for adults, English only", "source": "Netflix, English (USA) Timed Text Style Guide", "readOn": "2026-12-24", "setting": "marketing.maxCps"},
+    "contrastNormal": {"value": 4.5, "unit": "to 1", "source": "WCAG 2.2, 1.4.3 Contrast (Minimum)", "url": "https://www.w3.org/TR/WCAG22/#contrast-minimum", "readOn": "2026-12-31"},
+    "contrastLarge": {"value": 3, "unit": "to 1", "source": "WCAG 2.2, 1.4.3 Contrast (Minimum)", "url": "https://www.w3.org/TR/WCAG22/#contrast-minimum", "readOn": "2026-12-31"},
+    "largeTextPx": {"value": 24, "unit": "CSS pixels: 18 point", "source": "WCAG 2.2, large scale (text)", "url": "https://www.w3.org/TR/WCAG22/#dfn-large-scale", "readOn": "2026-12-31"},
+    "largeBoldTextPx": {"value": 18.66, "unit": "CSS pixels: 14 point, cut", "source": "WCAG 2.2, large scale (text)", "url": "https://www.w3.org/TR/WCAG22/#dfn-large-scale", "readOn": "2026-12-31"}
+  }
+}

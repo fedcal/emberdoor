@@ -21,7 +21,7 @@ import path from 'node:path';
 import { financeConfig, forecastFile, parseArgs, planFile, readJson, readOpening, sha256 } from '../lib/cash-files.mjs';
 import { buildForecast, checkForecast, decimalsOf, planProblems } from '../lib/cash-forecast.mjs';
 
-const MAX_WEEKS = 520;
+const MAX_WEEKS = 520; // not a business value: the longest forecast this script writes
 const args = parseArgs(process.argv.slice(2), ['root', 'plan', 'weeks', 'out'], ['help']);
 
 const cell = (s) => String(s).replace(/[\\|]/g, '\\$&').replace(/\s+/g, ' ');
