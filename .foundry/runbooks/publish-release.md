@@ -196,7 +196,7 @@ All thirty-one plugins and the marketplace move to `VERSION` in one commit.
 ```bash
 (cd "$REL" && node scripts/validate-assets.mjs)
 (cd "$REL" && node scripts/rename/rename.mjs --check)
-(cd "$REL" && node --test 'plugins/*/test/*.test.mjs' </dev/null)
+(cd "$REL" && node --test --test-timeout=600000 'plugins/*/test/*.test.mjs' </dev/null)
 (cd "$REL" && node scripts/gen-plugin-readmes.mjs --check)
 (cd "$REL" && node scripts/release-tags.mjs --check)
 (cd "$REL/site" && npm ci && npm run gen && npm run gen:check && npm run build && npm run check:links)
@@ -227,7 +227,7 @@ The whole suite in a bare environment, with no `claude` on `PATH` (a CI runner h
 ```bash
 BARE=$(mktemp -d); mkdir "$BARE/bin" "$BARE/home"; ln -s "$(command -v node)" "$BARE/bin/node"; ln -s "$(command -v npm)" "$BARE/bin/npm"
 (cd "$REL" && env -i HOME="$BARE/home" PATH="$BARE/bin:/usr/bin:/bin:/sbin" TMPDIR="${TMPDIR:-/tmp}" sh -c \
-  "if command -v claude; then echo 'claude is on PATH: not bare'; exit 2; fi; node --test 'plugins/*/test/*.test.mjs'" </dev/null)
+  "if command -v claude; then echo 'claude is on PATH: not bare'; exit 2; fi; node --test --test-timeout=600000 'plugins/*/test/*.test.mjs'" </dev/null)
 ```
 
 `/sbin` is on that `PATH` because macOS keeps `sha256sum` there, and the deploy template tests need it, as
@@ -242,7 +242,8 @@ Coverage, exactly as the Linux job of `.github/workflows/validate.yml` runs it (
 that file if they differ):
 
 ```bash
-(cd "$REL" && node --test --experimental-test-coverage --test-coverage-lines=96 \
+(cd "$REL" && node --test --test-timeout=600000 \
+  --experimental-test-coverage --test-coverage-lines=96 \
   --test-coverage-branches=82 --test-coverage-functions=94 'plugins/*/test/*.test.mjs' </dev/null)
 ```
 

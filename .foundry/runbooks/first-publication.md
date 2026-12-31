@@ -64,7 +64,7 @@ Each must be independently confirmed before step 1.
 
 ```bash
 node scripts/validate-assets.mjs
-node --test 'plugins/*/test/*.test.mjs'
+node --test --test-timeout=600000 'plugins/*/test/*.test.mjs'
 (cd site && npm ci && npm run build)
 ```
 
