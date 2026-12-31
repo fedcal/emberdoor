@@ -155,6 +155,74 @@ describe('a hotfix on its way to production', () => {
     assert.equal(said.status, 'fail');
     assert.ok(said.reason.includes(other.slice(0, 12)), said.reason);
   });
+  describe('nothing that is on another branch comes along, by its id or by its content', () => {
+    /** A branch of somebody else with one commit, from the running one. */
+    const other = (name = 'feature/other', files = ['other-item.txt']) => {
+      git(c.root, ['checkout', '-q', '-b', name, c.main]);
+      return files.map((f) => commitIn(c.root, f, `never tested, ${f}\n`));
+    };
+    const refusedFor = async (commits, name = 'feature/other') => {
+      const said = checkOf(await promote(), 'development');
+      assert.equal(said.status, 'fail', said.reason);
+      for (const commit of [commits].flat()) assert.ok(said.reason.includes(commit.slice(0, 12)), said.reason);
+      assert.ok(said.reason.includes(name), said.reason);
+    };
+    test('a fast-forward of the other branch', async () => {
+      const commits = other('feature/other', ['one.txt', 'two.txt']);
+      release8({ start: commits.at(-1) });
+      await refusedFor(commits);
+    });
+    test('a cherry-pick of a commit of the default branch', async () => {
+      git(c.root, ['checkout', '-q', '-b', 'copy', c.main]);
+      git(c.root, ['cherry-pick', '-x', 'main']);
+      const copy = git(c.root, ['rev-parse', 'HEAD']);
+      git(c.root, ['checkout', '-q', '--detach']);
+      git(c.root, ['branch', '-q', '-D', 'copy']);
+      release8({ start: copy });
+      await refusedFor(copy, 'the default branch');
+    });
+    test('a whole other branch squashed into one commit', async () => {
+      other('feature/other', ['one.txt', 'two.txt']);
+      git(c.root, ['checkout', '-q', '--detach', c.main]);
+      git(c.root, ['merge', '-q', '--squash', 'feature/other']);
+      git(c.root, ['commit', '-q', '-m', 'all of it']);
+      const squashed = git(c.root, ['rev-parse', 'HEAD']);
+      release8({ start: squashed });
+      await refusedFor(squashed);
+    });
+    test('a branch that only the remote has', async () => {
+      const [commit] = other();
+      git(c.root, ['update-ref', 'refs/remotes/origin/feature/other', commit]);
+      git(c.root, ['checkout', '-q', '--detach', commit]);
+      git(c.root, ['branch', '-q', '-D', 'feature/other']);
+      release8({ start: commit });
+      await refusedFor(commit);
+    });
+    test('but its own branch, the one of the release and the ones that grew out of it are no other work', async () => {
+      other();
+      const { commit } = release8();
+      git(c.root, ['branch', 'release/r-8', commit]);
+      git(c.root, ['update-ref', `refs/remotes/origin/hotfix/${FIX}`, commit]);
+      git(c.root, ['checkout', '-q', '-b', 'later', commit]);
+      commitIn(c.root, 'later.txt', 'after the fix\n');
+      const r = await promote();
+      assert.equal(r.exitCode, 0, r.reason);
+    });
+    test('and a hotfix that was merged, squashed or copied after it was recorded keeps its steps', async () => {
+      const { commit, upTo } = release8();
+      await c.reconcile({ release: 'r-8' });
+      upTo(400);
+      git(c.root, ['checkout', '-q', '-b', 'backport', c.main]);
+      git(c.root, ['cherry-pick', commit]);
+      git(c.root, ['checkout', '-q', 'main']);
+      git(c.root, ['merge', '-q', '--squash', commit]);
+      git(c.root, ['commit', '-q', '-m', 'bring the fix']);
+      git(c.root, ['push', '-q', c.p.remote, 'main']);
+      const r = await c.reconcile({ release: 'r-8' });
+      assert.equal(r.exitCode, 0, r.subjects.map((x) => x.reason).join('; '));
+      assert.equal(r.subjects.find((x) => x.id === 'r-8').state, 'live');
+    });
+  });
   test('a name alone skips nothing: another branch, another start or a commit of the default branch goes through development', async () => {
     const start = git(c.root, ['rev-parse', `${c.main}~1`]);
     for (const other of [{ branch: `feature/${FIX}` }, { start }]) {

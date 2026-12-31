@@ -304,8 +304,8 @@ If your platform has deleted the failed run, the record still remembers it: the 
 **When the new version does not prove itself.** Where the delivery file says `previous-digest`, only a clean pass of the `verify` command keeps the new version. Any other end brings the version of before back: an exit code other than 0, a limit of time, a stopped command, or a run that somebody cancels during the verification.
 There is one exception: when nobody can say what runs there, nothing is deployed again and a person has to look.
 
-**A hotfix skips development and nothing else.** It has to start from the version that runs in production, and hold only its own fix. A commit of the default branch, or work from another branch, that has not been released is named and refused. The record says that development was skipped.
-Emberdoor cannot see work that somebody copied by hand into the branch of the hotfix: whoever reviews the change has to.
+**A hotfix skips development and nothing else.** It has to start from the version that runs in production, and hold only its own fix. A commit that has not been released, and that the default branch or any other branch in your clone has too, is named and refused, also when it was copied with `cherry-pick` or squashed. The record says that development was skipped.
+Emberdoor cannot see work that was never on another branch, or that somebody wrote again by hand: whoever reviews the change has to. It knows only the branches of the clone where it runs, so the clone has to hold them all.
 
 **Your platform may ask for the approval of production twice.** In the pipeline that `emberdoor delivery pipeline` prints, the deployment and the second look after the tests both use the secrets of production, so your platform can hold each of them for a person. This is safe: the second one deploys nothing. It only looks whether the same version is still there.
 

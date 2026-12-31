@@ -529,7 +529,7 @@ Kind: functional · Priority: must · Milestone: M156 · Source: ADR-0009
 
 - **Given** a fault in production, **when** `emberdoor delivery hotfix <item>` runs, **then** the branch starts from the source commit of the digests running in production, not from the main branch.
 - **Given** a hotfix, **when** it is promoted, **then** receipt, CI tests, acceptance and production approval are still needed; only development and its wait are skipped, and the record says so.
-- **Given** a branch named `hotfix/...`, **when** it does not start from the running release, or holds a commit of the default branch or of another branch that was not released, **then** development is not skipped: the promotion is refused and the commits are named.
+- **Given** a branch named `hotfix/...`, **when** it does not start from the running release, or holds a commit that was not released and that is reachable from the default branch or from any other branch known in the clone, by its id or by its content, on any parent line, **then** development is not skipped: the promotion is refused and the commits are named.
 - **Given** a hotfix in production whose change is not in the main branch, **when** the next normal release is examined, **then** it is refused.
 
 ### REQ-DELIV-049 · The outcome of a deployment is unknown

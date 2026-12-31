@@ -19,6 +19,7 @@ import { createCandidates } from './candidate.mjs';
 import { createLook } from './contains.mjs';
 import { environmentChecks, wayBack } from './environment-runs.mjs';
 import { viewAt } from './facts.mjs';
+import { counting } from './history.mjs';
 import { hotfixPart, liveAt } from './hotfix.mjs';
 import { firstReason, judgeRelease, verdictOf } from './promotion.mjs';
 
@@ -38,14 +39,19 @@ export function createProofs({ git, root, kernel, main, fileOf }) {
   const candidates = (ledger) => createCandidates({ git, root, kernel, evidence: ledger.evidence, main: mainLine });
   const tasksOf = (release, at) => new Map(release.items.map((id) => [id, tasks.get(id) ? viewAt(tasks.get(id), at) : null]));
 
+  /** Every merge of its items that this run read, also one that came after the moment that is asked about. */
+  const landedOf = (release) => release.items.flatMap((id) => tasks.get(id)?.changes ?? []).map((c) => c.merged?.commit).filter(Boolean);
+  /** Has the record gone past the question already? Then it is asked again, and not for the first time. */
+  const isNew = (ledger, release) => !counting(ledger.subjects.release.get(release.id) ?? []).some((s) => s.to === 'awaiting_approval');
+
   /** The items of the running release are looked at as well: what they changed has to be in the next one. */
-  function hotfix(ledger, tenant, release, at) {
+  function hotfix(ledger, tenant, release, at, fresh = true) {
     const id = liveAt(ledger.subjects.release, at, release.id);
     const answer = id === null ? null : { id, ...(lives.get(id) ?? { facts: null }) };
     const live = answer?.facts ? { ...answer, facts: viewAt(answer.facts, at) } : answer;
     const items = new Map([...tasksOf(live?.facts ?? { items: [] }, at), ...tasksOf(release, at)]);
     const production = tenant.environments.find((e) => e.role === 'production')?.id ?? null;
-    return hotfixPart({ release, tasks: items, live, production, line: mainLine() ?? { commits: [], complete: false }, git, look });
+    return hotfixPart({ release, tasks: items, live, production, line: mainLine() ?? { commits: [], complete: false }, landed: landedOf(release), fresh, git, look });
   }
 
   function seams(ledger) {
@@ -55,7 +61,7 @@ export function createProofs({ git, root, kernel, main, fileOf }) {
       receipt: (candidate, { at }) => own.receipt(candidate, at),
       promotion(release, role, { tenant, at, cutAt }) {
         const to = tenant.environments.find((e) => e.role === role) ?? null;
-        const path = hotfix(ledger, tenant, release, at);
+        const path = hotfix(ledger, tenant, release, at, isNew(ledger, release));
         const extra = [...path.checks, ...environmentChecks({ ...input(tenant, to, at, ledger), past: true })];
         const checks = judgeRelease({ tenant, to, name: role, release, tasks: tasksOf(release, at), candidates: own, at, cutAt, skipDevelopment: path.hotfix, extra });
         return { status: STATUS[verdictOf(checks)], reason: firstReason(checks), ref: `promotion/${release.id}`, ...(path.hotfix ? { skipped: skippedBy(tenant, path) } : {}) };
