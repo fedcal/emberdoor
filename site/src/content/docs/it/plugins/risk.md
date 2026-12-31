@@ -35,6 +35,9 @@ responsabile, al controllo e a ciò che mostra che il controllo funziona. Una re
 segnalata, e così un controllo che non ha nulla da mostrare. Se una regola vale per te lo dice una persona, per nome.
 Le scadenze restano nell'unico calendario degli obblighi, che arriva con [emberdoor-core](/it/plugins/core/).
 
+La skill chiede anche in quali Paesi lavori, e indica come non coperto ogni Paese per cui non c'è un pacchetto di regole installato.
+Non usa mai al suo posto quello di un altro Paese.
+
 Non è consulenza legale, e un controllo senza segnalazioni non significa mai che sei in regola.
 
 ## Che cosa deve continuare a funzionare

@@ -35,6 +35,9 @@ owner, the control and what shows that the control runs. A rule with no control 
 control with nothing to show. Whether a rule applies is answered by a person, by name. Due dates stay in
 the one obligations calendar, which [emberdoor-core](/en/plugins/core/) ships.
 
+The skill also asks in which countries you work, and names each one for which no pack is installed as not covered. It never uses the
+pack of another country in its place.
+
 This is not legal advice, and a clean check never means that you comply.
 
 ## What must keep running

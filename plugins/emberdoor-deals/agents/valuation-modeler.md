@@ -38,8 +38,9 @@ named professional must value it.
 
 ## Output contract
 
-`workpaper.v1`, written to `.emberdoor/blackboard/<wave>/valuation-modeler.json` with
-`mcp__plugin_emberdoor-core_emberdoor__blackboard_write`.
+`workpaper.v1`, with `reservedAct` set to the act the result comes near (`emberdoor.mjs notice list`) or null, and with
+`professionalReview.required` true when it is set or when anybody outside will read the work. It is written to
+`.emberdoor/blackboard/<wave>/valuation-modeler.json` with `mcp__plugin_emberdoor-core_emberdoor__blackboard_write`.
 
 Return to your caller only the path of what you wrote and a summary of at most 300 tokens: what was measured, the
 exit code of each check you ran, what could not be measured, and what a person must decide. A check that answered 2

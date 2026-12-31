@@ -23,6 +23,12 @@
       ],
       "accepts": [
         "plan.v1"
+      ],
+      "roles": [
+        {"agent": "emberdoor-core:context-broker", "reason": "Reads many files to return a short briefing, so that the caller keeps its own context."},
+        {"agent": "emberdoor-core:emberdoor-orchestrator", "reason": "Splits work into waves over several specialists and holds the contracts between one wave and the next."},
+        {"agent": "emberdoor-core:memory-curator", "reason": "Judges which candidate facts are worth keeping, merges doubles and retires what is no longer true."},
+        {"agent": "emberdoor-core:runbook-author", "reason": "Turns the commands and failed attempts of work just done into steps that somebody else can repeat."}
       ]
     },
     {
@@ -47,7 +53,27 @@
         "risk.v1"
       ],
       "roles": [
-        {"agent": "emberdoor-dev:landscape-architect", "reason": "Keeps the record of many systems and their dispositions; solution-architect decides inside one system."}
+        {"agent": "emberdoor-dev:landscape-architect", "reason": "Keeps the record of many systems and their dispositions; solution-architect decides inside one system."},
+        {"agent": "emberdoor-dev:accessibility-engineer", "reason": "Tests and repairs keyboard, focus and screen reader behaviour of an interface; the legal claim belongs to another role."},
+        {"agent": "emberdoor-dev:angular-engineer", "reason": "Writes Angular code with the patterns of the version in use; the TypeScript role stops where Angular starts."},
+        {"agent": "emberdoor-dev:appsec-reviewer", "reason": "Attacks a change as a hostile reader would and confirms each weakness on the real path before it reports it."},
+        {"agent": "emberdoor-dev:database-architect", "reason": "Decides keys, constraints, indexes and tenant isolation of a schema before they are expensive to undo."},
+        {"agent": "emberdoor-dev:domain-modeler", "reason": "Finds the boundaries, terms and invariants of a problem domain before any schema or service exists."},
+        {"agent": "emberdoor-dev:fastapi-engineer", "reason": "Writes FastAPI services: dependencies, request schemas, async sessions and shutdown; plain Python goes to another role."},
+        {"agent": "emberdoor-dev:frontend-performance-engineer", "reason": "Holds a web page to numeric loading and response budgets and finds what breaks them."},
+        {"agent": "emberdoor-dev:identity-engineer", "reason": "Chooses and reviews sign-in, token, session and permission design, where one default taken by accident opens the system."},
+        {"agent": "emberdoor-dev:integration-architect", "reason": "Decides delivery, retry, compensation and failure handling between two systems that do not share a process."},
+        {"agent": "emberdoor-dev:migration-engineer", "reason": "Orders a schema change so that a live database keeps working, and says honestly what cannot be undone."},
+        {"agent": "emberdoor-dev:persistence-engineer", "reason": "Repairs mappings, fetches and locking between Java objects and the database, or says when to leave the mapper."},
+        {"agent": "emberdoor-dev:protocol-engineer", "reason": "Picks a wire protocol from its standard and gets the transport and authorisation mechanics right."},
+        {"agent": "emberdoor-dev:python-engineer", "reason": "Writes and types Python libraries, tools and workers that are not a FastAPI service."},
+        {"agent": "emberdoor-dev:security-architect", "reason": "Lists the threats of a design at each trust boundary, with one mitigation and one test each, before code exists."},
+        {"agent": "emberdoor-dev:service-versioning-engineer", "reason": "Keeps two services compatible while one of them changes, including the days when both versions run."},
+        {"agent": "emberdoor-dev:solution-architect", "reason": "Compares real alternatives for a structural decision that is expensive to reverse, and records why one won."},
+        {"agent": "emberdoor-dev:spring-engineer", "reason": "Writes Spring Boot services: configuration, transactions, validation, error answers and shutdown."},
+        {"agent": "emberdoor-dev:supply-chain-guardian", "reason": "Judges whether a vulnerable or unknown dependency can be reached, and hardens how the build gets its parts."},
+        {"agent": "emberdoor-dev:typescript-engineer", "reason": "Writes TypeScript that is not Angular: libraries, services, command-line tools and other interfaces."},
+        {"agent": "emberdoor-dev:ux-architect", "reason": "Designs and criticises the steps, words and error states of a flow; not its look, and not its conformance."}
       ]
     },
     {
@@ -65,6 +91,14 @@
         "plan.v1",
         "requirement.v1",
         "risk.v1"
+      ],
+      "roles": [
+        {"agent": "emberdoor-quality:contract-tester", "reason": "Tests that two parts released apart still agree on the data they exchange."},
+        {"agent": "emberdoor-quality:e2e-engineer", "reason": "Builds the few tests through the whole system that are worth their cost, and keeps them stable."},
+        {"agent": "emberdoor-quality:observability-engineer", "reason": "Gives a system the logs, metrics and traces from which its next incident can be explained."},
+        {"agent": "emberdoor-quality:performance-engineer", "reason": "Measures and loads a backend to find what costs time, before anybody optimises it."},
+        {"agent": "emberdoor-quality:sre-planner", "reason": "Sets reliability targets and what happens when they are missed, and runs the review after an incident."},
+        {"agent": "emberdoor-quality:test-strategist", "reason": "Decides what to test, at which level, and what to leave untested, from the risks of the code."}
       ]
     },
     {
@@ -83,6 +117,14 @@
       "accepts": [
         "plan.v1",
         "requirement.v1"
+      ],
+      "roles": [
+        {"agent": "emberdoor-ops:cloud-architect", "reason": "Chooses where a system runs, with what the choice costs and what leaving it would cost."},
+        {"agent": "emberdoor-ops:container-engineer", "reason": "Writes container images that are small, do not run as root and stop cleanly."},
+        {"agent": "emberdoor-ops:iac-engineer", "reason": "Structures infrastructure code, its state and its environments, and says which applies a person must approve."},
+        {"agent": "emberdoor-ops:kubernetes-engineer", "reason": "Sizes workloads, probes and rollouts on a cluster, and rehearses the way back."},
+        {"agent": "emberdoor-ops:pipeline-engineer", "reason": "Builds and hardens the pipeline that tests and publishes the code."},
+        {"agent": "emberdoor-ops:release-engineer", "reason": "Moves one built artefact through the environments and coordinates releases that depend on each other."}
       ]
     },
     {
@@ -99,6 +141,12 @@
       "accepts": [
         "plan.v1",
         "requirement.v1"
+      ],
+      "roles": [
+        {"agent": "emberdoor-ai:agent-architect", "reason": "Decides whether an agent is needed at all, then its loop, state, limits and stopping rules; no other role designs the agent itself."},
+        {"agent": "emberdoor-ai:llm-evaluator", "reason": "Builds the labelled set and the judged measurement that say whether a prompt or model change is an improvement."},
+        {"agent": "emberdoor-ai:prompt-engineer", "reason": "Writes and versions a production prompt with its output format and failure behaviour, one difference at a time."},
+        {"agent": "emberdoor-ai:rag-engineer", "reason": "Repairs what is retrieved (chunks, index, ranking) with measures taken before any prompt is touched."}
       ]
     },
     {
@@ -114,6 +162,12 @@
         "plan.v1",
         "requirement.v1",
         "review.v1"
+      ],
+      "roles": [
+        {"agent": "emberdoor-data:data-analyst", "reason": "Says what a new dataset can support, its gaps and leaks included, before a model or a claim is built on it."},
+        {"agent": "emberdoor-data:ml-engineer", "reason": "Trains a model against a baseline with a split that fits the data, so that its score can be repeated."},
+        {"agent": "emberdoor-data:mlops-engineer", "reason": "Takes a trained model into service with versions, monitoring and a way back."},
+        {"agent": "emberdoor-data:model-evaluator", "reason": "Judges a trained model beyond one score: errors by group, calibration, drift; it did not train the model."}
       ]
     },
     {
@@ -139,6 +193,17 @@
         "review.v1",
         "risk.v1",
         "tracker-item.v1"
+      ],
+      "roles": [
+        {"agent": "emberdoor-pmo:backlog-manager", "reason": "Keeps the items of a backlog small, ready, distinct and alive."},
+        {"agent": "emberdoor-pmo:delivery-reporter", "reason": "Reports progress and bad news from repository data, and decides nothing about them."},
+        {"agent": "emberdoor-pmo:flow-analyst", "reason": "Answers when work will be done, with a probability from its own measured history."},
+        {"agent": "emberdoor-pmo:github-operator", "reason": "Sets up and changes a GitHub repository with commands that can be repeated."},
+        {"agent": "emberdoor-pmo:requirements-analyst", "reason": "Turns an intention into requirements with a test each, and refuses words that nobody can measure."},
+        {"agent": "emberdoor-pmo:roadmap-planner", "reason": "Orders milestones by dependency and capacity, with a list of what is not done now."},
+        {"agent": "emberdoor-pmo:scrum-facilitator", "reason": "Runs and repairs the Scrum events, and names what the team really runs."},
+        {"agent": "emberdoor-pmo:slack-operator", "reason": "Decides which events deserve a message and where, and measures the ones nobody acts on."},
+        {"agent": "emberdoor-pmo:tracker-operator", "reason": "Reads and changes an issue tracker through one form, whichever provider the project uses."}
       ]
     },
     {
@@ -158,7 +223,10 @@
       ],
       "roles": [
         {"agent": "emberdoor-business:strategy-analyst", "reason": "Builds comparable options before the choice; decision-steward starts after it."},
-        {"agent": "emberdoor-business:process-analyst", "reason": "Maps work that crosses tools as steps and waits; flow-analyst measures the board and runbook-author writes the runbook."}
+        {"agent": "emberdoor-business:process-analyst", "reason": "Maps work that crosses tools as steps and waits; flow-analyst measures the board and runbook-author writes the runbook."},
+        {"agent": "emberdoor-business:decision-steward", "reason": "Follows one business decision from its reviewable form to the day its result is measured."},
+        {"agent": "emberdoor-business:evidence-grader", "reason": "Grades the evidence behind a business claim and refuses what a model made up, before the claim enters a decision."},
+        {"agent": "emberdoor-business:fleet-architect", "reason": "Derives the agent roles a project needs from work that exists, and removes the ones that have none."}
       ]
     },
     {
@@ -183,8 +251,11 @@
       ],
       "roles": [
         {"agent": "emberdoor-research:technology-strategist", "reason": "Sequences taken decisions into a dated adopt, hold and retire plan; tech-scout compares candidates."},
-        {"agent": "emberdoor-research:domain-researcher", "reason": "Already ships and covers the research desk of M131; no research agent is written for it."},
-        {"agent": "emberdoor-research:evidence-verifier", "reason": "Already ships and covers checking a claim of the research desk; no second verifier is written."}
+        {"agent": "emberdoor-research:domain-researcher", "reason": "Research desk: learns the users, words, rules and past failures of a business before anything is designed."},
+        {"agent": "emberdoor-research:evidence-verifier", "reason": "Research desk: tries to refute one claim, back to its first source, before anybody relies on it."},
+        {"agent": "emberdoor-research:docs-architect", "reason": "Designs the structure, tools and owners of a documentation site; it writes no page."},
+        {"agent": "emberdoor-research:tech-scout", "reason": "Research desk: scores candidates for one technology choice, with the best argument against its own advice."},
+        {"agent": "emberdoor-research:technical-writer", "reason": "Writes one documentation page for its reader, with examples that run."}
       ]
     },
     {
@@ -204,7 +275,12 @@
         "requirement.v1"
       ],
       "roles": [
-        {"agent": "emberdoor-economics:treasury-analyst", "reason": "Keeps the weekly cash position and creditors; business-case-analyst works on multi-year cash flow and finops-analyst on cloud spend."}
+        {"agent": "emberdoor-economics:treasury-analyst", "reason": "Keeps the weekly cash position and creditors; business-case-analyst works on multi-year cash flow and finops-analyst on cloud spend."},
+        {"agent": "emberdoor-economics:ai-cost-controller", "reason": "Attributes what running AI costs to sessions, features and agents, from recorded use."},
+        {"agent": "emberdoor-economics:business-case-analyst", "reason": "Builds the case for a spend and names the assumption that would overturn it."},
+        {"agent": "emberdoor-economics:cost-engineer", "reason": "Estimates effort and cost with ranges and follows them against what was really spent."},
+        {"agent": "emberdoor-economics:finops-analyst", "reason": "Explains a cloud bill by its drivers and prices the risk that each saving would buy."},
+        {"agent": "emberdoor-economics:funding-analyst", "reason": "Structures a budget, its evidence and its reports for a public grant."}
       ]
     },
     {
@@ -226,7 +302,12 @@
         "requirement.v1"
       ],
       "roles": [
-        {"agent": "emberdoor-legal:entity-records-preparer", "reason": "Keeps the entity register and statutory dates; no other agent keeps entity records."}
+        {"agent": "emberdoor-legal:entity-records-preparer", "reason": "Keeps the entity register and statutory dates; no other agent keeps entity records."},
+        {"agent": "emberdoor-legal:accessibility-compliance-analyst", "reason": "Decides what an accessibility statement may claim from the tests that exist; it tests nothing itself."},
+        {"agent": "emberdoor-legal:ai-governance-analyst", "reason": "Collects the records on oversight, disclosure and data that an AI feature is asked for, and names the ones missing."},
+        {"agent": "emberdoor-legal:compliance-engine", "reason": "Judges one control of a pack at a time against evidence in the repository, and says when it cannot tell."},
+        {"agent": "emberdoor-legal:licence-analyst", "reason": "Reads which licence duties are triggered by the way the software is really delivered."},
+        {"agent": "emberdoor-legal:privacy-engineer", "reason": "Traces personal data through the code and checks that deletion and access requests reach every store."}
       ]
     },
     {
@@ -249,6 +330,14 @@
         "plan.v1",
         "requirement.v1",
         "review.v1"
+      ],
+      "roles": [
+        {"agent": "emberdoor-growth:audience-builder", "reason": "Turns work already done into a publishing rhythm that the hours available can hold."},
+        {"agent": "emberdoor-growth:collaborator-scout", "reason": "Finds people to work with from evidence of what they did, and settles terms before work starts."},
+        {"agent": "emberdoor-growth:fundraising-strategist", "reason": "Asks first whether to raise money at all, then prepares the evidence a funder will ask for."},
+        {"agent": "emberdoor-growth:launch-strategist", "reason": "Plans a launch with thresholds fixed beforehand and a point at which it is called off."},
+        {"agent": "emberdoor-growth:personal-brand-strategist", "reason": "Audits what a stranger finds about a person, and closes the gap with work that can be checked."},
+        {"agent": "emberdoor-growth:positioning-strategist", "reason": "Settles who a project is for, and the one claim that could be false, before any text is written."}
       ]
     },
     {
@@ -270,6 +359,12 @@
         "handoff.v1",
         "requirement.v1",
         "review.v1"
+      ],
+      "roles": [
+        {"agent": "emberdoor-oss:community-manager", "reason": "Repairs how strangers become contributors: first issues, answer times, conduct cases, tired maintainers."},
+        {"agent": "emberdoor-oss:governance-architect", "reason": "Writes who decides, how maintainers come and go and who takes over, in proportion to the size of the project."},
+        {"agent": "emberdoor-oss:issue-triager", "reason": "Reproduces, sorts and answers open issues and pull requests, each with a stated reason."},
+        {"agent": "emberdoor-oss:release-communicator", "reason": "Reads the real difference to say what changed for users and how they upgrade."}
       ]
     },
     {
@@ -412,7 +507,10 @@
       "status": "planned",
       "milestone": "M93",
       "emits": [],
-      "accepts": []
+      "accepts": [],
+      "roles": [
+        {"agent": "emberdoor-workflow:code-reviewer", "reason": "Reads a change against what was asked, with eyes that did not write it."}
+      ]
     },
     {
       "id": "emberdoor-service",

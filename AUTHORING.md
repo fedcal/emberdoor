@@ -804,6 +804,9 @@ right reason, then write the minimal code that makes it pass.
 
 ## 8. Worktrees and parallelism
 
+- Every agent has a row, with one sentence that says what only it is fit for, in the `roles` of a department in
+  `plugins/emberdoor-core/data/departments.json`. The change that adds an agent adds its row: the validator names an agent
+  with no row, and two agents with the same sentence.
 - Agents that write files while other agents also write files MUST declare `isolation: worktree`.
 - **A worktree is a new branch, and by default it is not branched from where you are.** The
   `worktree.baseRef` setting governs the base ref and defaults to `fresh`, which branches from

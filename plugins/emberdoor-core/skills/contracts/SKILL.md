@@ -78,6 +78,7 @@ node "${CLAUDE_PLUGIN_ROOT}/scripts/claims-lint.mjs" <file>...                  
 node "${CLAUDE_PLUGIN_ROOT}/scripts/claims-bind.mjs" <case folder>                # a number with no claim, or evidence whose file is not there
 node "${CLAUDE_PLUGIN_ROOT}/scripts/dated-values-check.mjs" <workpaper.json>      # a rate or a legal day with no dated source
 node "${CLAUDE_PLUGIN_ROOT}/scripts/workpaper-verify.mjs" <workpaper.json>        # inputs that changed, a missing review
+node "${CLAUDE_PLUGIN_ROOT}/scripts/pack-coverage.mjs" --kind jurisdiction --jurisdictions <IT,IN>   # a country with no pack: "not covered"
 node "${CLAUDE_PLUGIN_ROOT}/scripts/evidence-pack.mjs" --verify <folder>          # a pack that changed after it was made
 node "${CLAUDE_PLUGIN_ROOT}/scripts/separation-check.mjs" <wave folder> --escalate-at high   # work reviewed by who prepared it
 ```
