@@ -1,6 +1,6 @@
 ---
 name: compliance-scan
-description: Run a compliance assessment against pluggable jurisdiction packs. Determines which packs apply from the project profile (data processed, users, sector, deployment geography), runs the compliance engine over every applicable control, emits one compliance-check.v1 artifact per control and produces a gap report ordered by exposure. Use when asked whether a project is compliant with GDPR, the EU AI Act, SOC 2, WCAG or any packaged framework, before a tender or a security questionnaire, or after a material architecture change. Not legal advice.
+description: Runs the compliance check of a project and reports the gaps. Use when asked about GDPR, the AI Act, SOC 2 or WCAG, or before a tender or security questionnaire. Not legal advice.
 disallowed-tools: Write Edit NotebookEdit
 user-invocable: true
 argument-hint: "[--packs eu,it,global-baseline] [--profile path] [--theme privacy|ai|accessibility|licensing] [--dry-run]"
@@ -21,6 +21,10 @@ license: Apache-2.0
 > assess exposure, and the packs it reads carry `lastReviewed: null`: no qualified person has confirmed
 > them, and the source notes say which parts of the official texts software read. Have a qualified lawyer, DPO or auditor confirm anything
 > consequential before relying on the output.
+
+## What it covers and when to use it
+
+Run a compliance assessment against pluggable jurisdiction packs. Determines which packs apply from the project profile (data processed, users, sector, deployment geography), runs the compliance engine over every applicable control, emits one compliance-check.v1 artifact per control and produces a gap report ordered by exposure. Use when asked whether a project is compliant with GDPR, the EU AI Act, SOC 2, WCAG or any packaged framework, before a tender or a security questionnaire, or after a material architecture change. Not legal advice.
 
 ## When to use this
 

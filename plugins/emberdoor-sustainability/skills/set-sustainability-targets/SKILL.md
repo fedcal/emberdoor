@@ -1,6 +1,6 @@
 ---
 name: set-sustainability-targets
-description: Write down which environmental and social topics matter for a project, to whom and with what evidence, and set targets that start from a measured baseline. Use when a funder, a tender or a customer asks what you do for the environment, or before anybody writes a public target. Never says that a project follows a framework or a law. Not for the emissions figures (inventory-emissions), for a management system standard (emberdoor-standards), or for public copy (emberdoor-growth).
+description: Records which environmental and social topics matter and sets targets from a baseline. Use when a funder or customer asks what you do. Not for emission figures (inventory-emissions).
 argument-hint: "[--check]"
 user-invocable: true
 model: sonnet
@@ -14,6 +14,10 @@ license: Apache-2.0
 # Topics first, then targets from a baseline
 
 `--check` runs step 3 only.
+
+## What it covers and when to use it
+
+Write down which environmental and social topics matter for a project, to whom and with what evidence, and set targets that start from a measured baseline. Use when a funder, a tender or a customer asks what you do for the environment, or before anybody writes a public target. Never says that a project follows a framework or a law. Not for the emissions figures (inventory-emissions), for a management system standard (emberdoor-standards), or for public copy (emberdoor-growth).
 
 ## 1. The topics
 

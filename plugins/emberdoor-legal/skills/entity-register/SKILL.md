@@ -1,6 +1,6 @@
 ---
 name: entity-register
-description: Record which legal entities a business has (name, form, registration number, officers, address, year end) and which statutory dates each one carries, every detail with the extract it came from, so that a yearly filing is not missed. Use when someone asks "what does my company have to file", "when are the accounts due", after a company is formed, moved or closed, or when a new country is added. It files and signs nothing. Not for contracts, for tax returns or for checking code against a law (compliance-scan). Not legal advice.
+description: Keeps the register of a business's legal entities and yearly filings. Use for what a company must file, when accounts are due, or a new country. Not for contracts (keep-contracts).
 allowed-tools: Read Grep Glob Bash(emberdoor.mjs register show *) Bash(emberdoor.mjs register check *) Bash(emberdoor.mjs register example *)
 disallowed-tools: mcp__*
 argument-hint: "[entity name]"
@@ -20,6 +20,10 @@ license: Apache-2.0
 
 Two registers work together: `legal-entities` (who we are) and `obligations` (what falls due, one calendar
 for every department, described by the kernel). Do not start a second calendar.
+
+## What it covers and when to use it
+
+Record which legal entities a business has (name, form, registration number, officers, address, year end) and which statutory dates each one carries, every detail with the extract it came from, so that a yearly filing is not missed. Use when someone asks "what does my company have to file", "when are the accounts due", after a company is formed, moved or closed, or when a new country is added. It files and signs nothing. Not for contracts, for tax returns or for checking code against a law (compliance-scan). Not legal advice.
 
 ## The entity
 

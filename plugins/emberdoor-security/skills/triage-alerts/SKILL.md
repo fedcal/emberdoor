@@ -1,6 +1,6 @@
 ---
 name: triage-alerts
-description: Bring every security alert from a host, a pipeline or a provider to one disposition with a line of evidence, and escalate the real ones with what the next responder needs. Use when alerts arrive and nobody can tell the ignored ones from the judged ones. Defensive only, it reads saved alerts and logs, changes nothing and probes nothing. Not for writing detection rules or running an incident.
+description: Brings each saved security alert to one disposition with evidence. Use when nobody can tell ignored alerts from judged ones. Not for uptime alerts (sre-planner) or running an incident.
 allowed-tools: Read Grep Glob mcp__plugin_emberdoor-core_emberdoor__blackboard_write Bash(emberdoor.mjs register show *) Bash(emberdoor.mjs register check *) Bash(emberdoor.mjs register example *)
 user-invocable: true
 model: sonnet
@@ -12,6 +12,10 @@ license: Apache-2.0
 ---
 
 # Triage the alert queue
+
+## What it covers and when to use it
+
+Bring every security alert from a host, a pipeline or a provider to one disposition with a line of evidence, and escalate the real ones with what the next responder needs. Use when alerts arrive and nobody can tell the ignored ones from the judged ones. Defensive only, it reads saved alerts and logs, changes nothing and probes nothing. Not for writing detection rules or running an incident.
 
 ## Limits
 

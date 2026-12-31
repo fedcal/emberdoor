@@ -1,6 +1,6 @@
 ---
 name: triage-inbox
-description: Work through the open issues and pull requests of a repository against that project's own contribution rules, producing a prioritised action list and the exact gh commands to apply it. Use for a backlog sweep, a triage rota shift, or before a release when the inbox must be cleared. Not for fixing the bugs, reviewing code, or changing policy.
+description: Works through all open issues and pull requests and gives the gh commands. Use for a backlog sweep or before a release. Not to fix bugs or review code.
 disallowed-tools: Edit
 user-invocable: true
 argument-hint: "[--limit 100] [--since 30d] [--apply|--dry-run] [--only issues|prs]"
@@ -20,6 +20,10 @@ human can execute or approve in one go.
 
 **Default is `--dry-run`.** Nothing is written to GitHub until the action list has been read.
 Mass-mutating a stranger's backlog is how automation loses trust permanently.
+
+## What it covers and when to use it
+
+Work through the open issues and pull requests of a repository against that project's own contribution rules, producing a prioritised action list and the exact gh commands to apply it. Use for a backlog sweep, a triage rota shift, or before a release when the inbox must be cleared. Not for fixing the bugs, reviewing code, or changing policy.
 
 ## Step 1 — Load the project's own rules
 

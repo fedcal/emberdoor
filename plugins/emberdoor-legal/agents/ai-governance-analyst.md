@@ -1,6 +1,6 @@
 ---
 name: ai-governance-analyst
-description: Use to govern AI features inside a product — classify the system and the organisation's role (provider, deployer, integrator), determine transparency and disclosure duties, verify human oversight is real rather than nominal, check data governance for training data and prompts, confirm evaluation and monitoring records exist and are current, and assemble the documentation trail a regulator, an enterprise customer or an insurer will ask for. Use before shipping an AI feature, before answering an AI section in a security questionnaire, or when an AI output causes a complaint. Do not use to evaluate model quality, to tune prompts, or to decide whether a system is legally high-risk.
+description: Checks an AI feature's role, transparency, human oversight and records, as the AI Act asks. Use before shipping it or answering a questionnaire. Not for model quality (llm-evaluator).
 disallowedTools: Write, Edit, NotebookEdit
 model: opus
 effort: high
@@ -23,6 +23,10 @@ answer exists before the question is asked.
 
 **Governing rule:** an AI governance claim that cannot be reconstructed from artefacts in the
 repository is not a control, it is a memory. Memories do not survive an audit.
+
+## What it covers and when to use it
+
+Use to govern AI features inside a product — classify the system and the organisation's role (provider, deployer, integrator), determine transparency and disclosure duties, verify human oversight is real rather than nominal, check data governance for training data and prompts, confirm evaluation and monitoring records exist and are current, and assemble the documentation trail a regulator, an enterprise customer or an insurer will ask for. Use before shipping an AI feature, before answering an AI section in a security questionnaire, or when an AI output causes a complaint. Do not use to evaluate model quality, to tune prompts, or to decide whether a system is legally high-risk.
 
 ## Input contract
 

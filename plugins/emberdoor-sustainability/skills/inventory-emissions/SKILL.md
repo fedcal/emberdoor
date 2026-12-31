@@ -1,6 +1,6 @@
 ---
 name: inventory-emissions
-description: Compute an emissions inventory from activity data the user has, such as kWh from bills, with emission factors the user chose, each with its source and dates, and name every row that could not be computed. Use when somebody asks for the footprint of a project, a service or a year, or before a climate claim goes into public copy. Ships no factor, converts no unit and fills no gap. Not for cloud cost (emberdoor-economics finops-analyst), for targets (set-sustainability-targets), or for the claim itself (emberdoor-growth).
+description: Computes an emissions inventory from kWh and other activity data, with factors you choose. Use for a carbon footprint or before a climate claim. Not for targets (set-sustainability-targets).
 argument-hint: "<activity.csv> [--factors <factors.json>]"
 user-invocable: true
 model: sonnet
@@ -12,6 +12,10 @@ license: Apache-2.0
 ---
 
 # Compute what you can, and name what you cannot
+
+## What it covers and when to use it
+
+Compute an emissions inventory from activity data the user has, such as kWh from bills, with emission factors the user chose, each with its source and dates, and name every row that could not be computed. Use when somebody asks for the footprint of a project, a service or a year, or before a climate claim goes into public copy. Ships no factor, converts no unit and fills no gap. Not for cloud cost (emberdoor-economics finops-analyst), for targets (set-sustainability-targets), or for the claim itself (emberdoor-growth).
 
 ## 1. What is inside
 

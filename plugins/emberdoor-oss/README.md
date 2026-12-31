@@ -23,10 +23,9 @@ Version 0.3.10 (from `.claude-plugin/plugin.json`). Status: stable. Licence: Apa
 What the agents themselves say they are not for:
 
 <!-- gen:notfor:start -->
-- `community-manager`: Do not use for deciding governance rights, triaging a specific issue's technical validity, or writing release notes.
-- `governance-architect`: Do not use for triaging issues, writing release notes, or drafting the day-to-day CONTRIBUTING guide.
-- `issue-triager`: Do not use to design governance, curate the contributor funnel, or write release notes.
-- `release-communicator`: Do not use to triage issues, design governance, or run the private phase of a vulnerability disclosure.
+- `community-manager`: Not for governance (governance-architect).
+- `issue-triager`: Not for contributors (community-manager) or support tickets (support-analyst).
+- `release-communicator`: Not for deployment (release-engineer) or the press.
 <!-- gen:notfor:end -->
 
 ## Install
@@ -60,10 +59,10 @@ Declared input → output: `git diff -> version decision (review.v1) + CHANGELOG
 <!-- gen:agents:start -->
 | Agent | Use it when | Model | Effort | Tools | Writes |
 |---|---|---|---|---|---|
-| `community-manager` | Use to design and repair the contributor funnel — good-first-issue curation that is genuinely completable, publicly stated response-time expectations, review etiquette, recognition, Code of Conduct enforcement as a written procedure with named handlers, and maintainer burnout controls. Measures the funnel with CHAOSS metrics computed from real repository data. Do not use for deciding governance rights, triaging a specific issue's technical validity, or writing release notes. | `sonnet` | `medium` | all tools | `plan.v1` → `.emberdoor/blackboard/<wave>/community-manager.json` |
-| `governance-architect` | Use when an open source project must decide who decides — BDFL vs maintainer council vs consensus, when a change requires an RFC, how maintainers are onboarded and removed, how conflicts are resolved, CLA vs DCO, and who takes over when the lead disappears. Sizes governance to measured project scale (contributor count, bus factor, dependent count) instead of copying a foundation charter. Emits adr.v1 plus a bus-factor risk.v1. Do not use for triaging issues, writing release notes, or drafting the day-to-day CONTRIBUTING guide. | `opus` | `high` | all tools | `adr.v1` → `.emberdoor/blackboard/<wave>/governance-architect.json` |
-| `issue-triager` | Use to triage open issues and pull requests as a repeatable protocol — reproducibility check, label taxonomy, severity separated from priority, duplicate detection, converting a vague report into an actionable one, closing politely with a stated reason, and a stale policy with humane windows. Emits one finding.v1 per item plus a review.v1 roll-up and exact gh commands to apply. Do not use to design governance, curate the contributor funnel, or write release notes. | `sonnet` | `medium` | all tools | `review.v1` → `.emberdoor/blackboard/<wave>/issue-triager.json` |
-| `release-communicator` | Use to decide and communicate a release — SemVer 2.0.0 applied to the real diff including behavioural and performance regressions, a changelog written for humans from Conventional Commits, upgrade and migration guides, deprecation notices with dated timelines, and security advisories published as GHSA. Reads the actual diff and tags, never the author's stated intent. Do not use to triage issues, design governance, or run the private phase of a vulnerability disclosure. | `sonnet` | `medium` | all tools | `handoff.v1` → `.emberdoor/blackboard/<wave>/release-communicator.json` |
+| `community-manager` | Use when newcomers leave or maintainers burn out. Not for governance (governance-architect). | `sonnet` | `medium` | all tools | `plan.v1` → `.emberdoor/blackboard/<wave>/community-manager.json` |
+| `governance-architect` | Use when rules are missing or the lead may leave. Not to run one RFC (rfc). | `opus` | `high` | all tools | `adr.v1` → `.emberdoor/blackboard/<wave>/governance-architect.json` |
+| `issue-triager` | Use when the inbox grows. Not for contributors (community-manager) or support tickets (support-analyst). | `sonnet` | `medium` | all tools | `review.v1` → `.emberdoor/blackboard/<wave>/issue-triager.json` |
+| `release-communicator` | Use for public release notes. Not for deployment (release-engineer) or the press. | `sonnet` | `medium` | all tools | `handoff.v1` → `.emberdoor/blackboard/<wave>/release-communicator.json` |
 <!-- gen:agents:end -->
 
 ## Skills
@@ -71,11 +70,11 @@ Declared input → output: `git diff -> version decision (review.v1) + CHANGELOG
 <!-- gen:skills:start -->
 | Invocation | What it does | Input → output |
 |---|---|---|
-| `/emberdoor-oss:bootstrap-oss [repo-path] [--band B0\|B1\|B2\|B3] [--dry-run]` | Create or repair the governance file set of a repository — CONTRIBUTING, CODE_OF_CONDUCT, SECURITY, GOVERNANCE, SUPPORT, issue and PR templates, CODEOWNERS and funding metadata — tailored to the project's measured size, language and workflow. | repository state -> tailored community health files |
-| `/emberdoor-oss:rfc <new\|discuss\|decide\|record> [rfc-number-or-slug]` | Run the RFC lifecycle for a change that crosses the project's proposal threshold — draft the document, open the discussion window, drive it to a decision under the project's own rules, and record the outcome as an ADR plus an Emberdoor memory fact. | proposal -> accepted/rejected RFC + adr.v1 + fact.v1 |
+| `/emberdoor-oss:bootstrap-oss [repo-path] [--band B0\|B1\|B2\|B3] [--dry-run]` | Creates or repairs CONTRIBUTING, CODE_OF_CONDUCT, SECURITY, templates and CODEOWNERS. | repository state -> tailored community health files |
+| `/emberdoor-oss:rfc <new\|discuss\|decide\|record> [rfc-number-or-slug]` | Runs one RFC from draft to decision and records it as an ADR. | proposal -> accepted/rejected RFC + adr.v1 + fact.v1 |
 | `/emberdoor-oss:security-advisory <intake\|score\|plan\|publish> [report-id]` | Run coordinated disclosure end to end — private report intake, reproduction, CVSS scoring, fix and backport planning, embargo handling, GHSA publication, CVE request and reporter credit. | private vulnerability report -> fix, GHSA advisory, credited disclosure |
-| `/emberdoor-oss:triage-inbox [--limit 100] [--since 30d] [--apply\|--dry-run] [--only issues\|prs]` | Work through the open issues and pull requests of a repository against that project's own contribution rules, producing a prioritised action list and the exact gh commands to apply it. | open issues + PRs -> review.v1 + prioritised action script |
-| `/emberdoor-oss:version-bump [--from <tag>] [--to HEAD] [--write-changelog]` | Decide the next version from the real diff rather than from the author's intent, generate a human-readable changelog from the commit history, and produce the migration notes a breaking change requires. | git diff -> version decision (review.v1) + CHANGELOG + migration guide |
+| `/emberdoor-oss:triage-inbox [--limit 100] [--since 30d] [--apply\|--dry-run] [--only issues\|prs]` | Works through all open issues and pull requests and gives the gh commands. | open issues + PRs -> review.v1 + prioritised action script |
+| `/emberdoor-oss:version-bump [--from <tag>] [--to HEAD] [--write-changelog]` | Decides the next version from the real diff, with changelog and migration notes. | git diff -> version decision (review.v1) + CHANGELOG + migration guide |
 <!-- gen:skills:end -->
 
 ## Hooks

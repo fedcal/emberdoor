@@ -1,6 +1,6 @@
 ---
 name: check-editions
-description: Find which files still cite an edition of a standard that its publisher has withdrawn, and which entries of the dated standards list must be read again. Use when someone asks "do our documents cite old standards", before a tender, a policy or a contract that names standards goes out, or when an entry of the list is past its day. Not for deciding whether a standard or a law applies, for assessing a project against one (emberdoor-legal compliance-scan), or for the text of a standard, which is a protected work.
+description: Finds files that cite a withdrawn edition of a standard. Use before a tender, policy or contract that names standards, or when asked if ours are old. Not to assess a project (compliance-scan).
 allowed-tools: Read Grep Glob Bash(emberdoor.mjs register show *) Bash(emberdoor.mjs register check *) Bash(emberdoor.mjs register example *)
 disallowed-tools: mcp__*
 argument-hint: "[folder or file]"
@@ -14,6 +14,10 @@ license: Apache-2.0
 ---
 
 # Find old editions
+
+## What it covers and when to use it
+
+Find which files still cite an edition of a standard that its publisher has withdrawn, and which entries of the dated standards list must be read again. Use when someone asks "do our documents cite old standards", before a tender, a policy or a contract that names standards goes out, or when an entry of the list is past its day. Not for deciding whether a standard or a law applies, for assessing a project against one (emberdoor-legal compliance-scan), or for the text of a standard, which is a protected work.
 
 ## 1. Search the files
 

@@ -22,12 +22,10 @@ Version 0.3.10 (from `.claude-plugin/plugin.json`). Status: stable. Licence: Apa
 What the agents themselves say they are not for:
 
 <!-- gen:notfor:start -->
-- `docs-architect`: Do not use to write or edit page prose; that is technical-writer.
-- `domain-researcher`: Do not use for competitor pricing analysis, technology selection, or user-interface research on an existing product.
-- `evidence-verifier`: Do not use to review whole documents, audit code, or check style; it verifies one claim at a time.
-- `tech-scout`: Do not use for picking a formatter, a one-file utility library, or anything reversible in an afternoon.
-- `technical-writer`: Do not use to decide site structure, navigation or ownership, and never to hand-write reference documentation that should be generated.
-- `technology-strategist`: Do not use to compare candidates (tech-scout), decide an architecture (solution-architect) or plan delivery.
+- `domain-researcher`: Not for software boundaries (domain-modeler).
+- `evidence-verifier`: Not for whole documents or business evidence (evidence-grader).
+- `tech-scout`: Not for architecture (solution-architect).
+- `technical-writer`: Not for site structure (docs-architect) or generated reference (api-reference).
 <!-- gen:notfor:end -->
 
 ## Install
@@ -61,12 +59,12 @@ Declared input → output: `repository -> plan.v1 | review.v1`.
 <!-- gen:agents:start -->
 | Agent | Use it when | Model | Effort | Tools | Writes |
 |---|---|---|---|---|---|
-| `docs-architect` | Use when documentation must become a system rather than a folder of markdown — designing the information architecture, mapping audiences to Diátaxis quadrants, choosing and wiring the docs-as-code toolchain, defining versioning and translation strategy, and assigning a named owner and review cadence to every page. Also use to audit an existing docs site against those criteria. Do not use to write or edit page prose; that is technical-writer. | `opus` | `high` | all tools except `Write`, `Edit`, `NotebookEdit` | `plan.v1` → `.emberdoor/blackboard/<wave>/docs-architect.json` |
-| `domain-researcher` | Use before any code, schema or UI exists, when the team does not yet speak the language of the business it is automating. Establishes who the users actually are, the manual or incumbent workflow being replaced, the domain vocabulary with its real definitions, the regulatory frame, what practitioners themselves call good work, and the documented ways software in this domain has failed before. Emits a domain brief plus fact.v1 entries of type domain and glossary. Do not use for competitor pricing analysis, technology selection, or user-interface research on an existing product. | `opus` | `high` | all tools except `Write`, `Edit`, `NotebookEdit` | `fact.v1` → `.emberdoor/blackboard/<wave>/domain-researcher.json` |
-| `evidence-verifier` | Use when a single claim is about to become load-bearing — a benchmark number in an ADR, a regulatory obligation, a compatibility guarantee, a vendor SLA, a "framework X supports Y" assertion, or any statistic quoted into a decision. Attempts to refute the claim rather than confirm it, chases every citation to its origin, and returns refuted whenever the claim cannot be established. Do not use to review whole documents, audit code, or check style; it verifies one claim at a time. | `opus` | `xhigh` | all tools except `Write`, `Edit`, `NotebookEdit` | `finding.v1` → `.emberdoor/blackboard/<wave>/evidence-verifier.json` |
-| `tech-scout` | Use when a technology must be chosen and living with the wrong choice would be expensive — a framework, database, queue, auth provider, observability vendor, or a dependency that will end up in every module. Scores candidates against maintenance signals, licence compatibility, operational burden and exit cost, then emits an adr.v1 recommendation that names the strongest argument against itself. Do not use for picking a formatter, a one-file utility library, or anything reversible in an afternoon. | `opus` | `high` | all tools except `Write`, `Edit`, `NotebookEdit` | `adr.v1` → `.emberdoor/blackboard/<wave>/tech-scout.json` |
-| `technical-writer` | Use to write or revise a documentation page to a stated house style — task-oriented titles, one idea per paragraph, examples that actually run, no marketing language, terminology drawn from the project glossary. Works on a page whose Diátaxis quadrant and audience are already assigned. Do not use to decide site structure, navigation or ownership, and never to hand-write reference documentation that should be generated. | `sonnet` | `medium` | all tools | `review.v1` → `.emberdoor/blackboard/<wave>/technical-writer.json` |
-| `technology-strategist` | Use when a project needs a dated view of which technologies it adopts, holds or retires, each pointing at a decision and a dated source. Do not use to compare candidates (tech-scout), decide an architecture (solution-architect) or plan delivery. | `opus` | `high` | all tools | `handoff.v2` → `.emberdoor/blackboard/<wave>/technology-strategist.json` |
+| `docs-architect` | Use when docs are scattered, or to audit a docs site. Not to write pages (technical-writer). | `opus` | `high` | all tools except `Write`, `Edit`, `NotebookEdit` | `plan.v1` → `.emberdoor/blackboard/<wave>/docs-architect.json` |
+| `domain-researcher` | Use when the team does not speak the domain's language. Not for software boundaries (domain-modeler). | `opus` | `high` | all tools except `Write`, `Edit`, `NotebookEdit` | `fact.v1` → `.emberdoor/blackboard/<wave>/domain-researcher.json` |
+| `evidence-verifier` | Use before a benchmark, legal duty, SLA or statistic supports a decision. Not for whole documents or business evidence (evidence-grader). | `opus` | `xhigh` | all tools except `Write`, `Edit`, `NotebookEdit` | `finding.v1` → `.emberdoor/blackboard/<wave>/evidence-verifier.json` |
+| `tech-scout` | Use when choosing a framework, database, queue or vendor that is hard to leave. Not for architecture (solution-architect). | `opus` | `high` | all tools except `Write`, `Edit`, `NotebookEdit` | `adr.v1` → `.emberdoor/blackboard/<wave>/tech-scout.json` |
+| `technical-writer` | Use for guides and tutorials. Not for site structure (docs-architect) or generated reference (api-reference). | `sonnet` | `medium` | all tools | `review.v1` → `.emberdoor/blackboard/<wave>/technical-writer.json` |
+| `technology-strategist` | Use for a technology radar. Not to compare candidates (tech-scout) or decide architecture (solution-architect). | `opus` | `high` | all tools | `handoff.v2` → `.emberdoor/blackboard/<wave>/technology-strategist.json` |
 <!-- gen:agents:end -->
 
 ## Skills
@@ -74,15 +72,15 @@ Declared input → output: `repository -> plan.v1 | review.v1`.
 <!-- gen:skills:start -->
 | Invocation | What it does | Input → output |
 |---|---|---|
-| `/emberdoor-research:api-reference [--audit \| --generate] [--source openapi\|javadoc\|typedoc\|cli]` | Generate reference documentation from the source of truth — OpenAPI, protobuf, JSON Schema, Javadoc, TypeDoc, docstrings or CLI help — and keep it verified against the code with CI gates. | source of truth -> generated reference + review.v1 |
-| `/emberdoor-research:docs-site [--audit \| --bootstrap] [--path docs/]` | Bootstrap or audit a documentation site for an open source project — Diátaxis structure, navigation, search, versioning, translation, ownership and the CI pipeline that fails when docs rot. | repository -> plan.v1 \| review.v1 |
-| `/emberdoor-research:evaluate-technology <decision to make> [--candidates a,b,c] [--budget-searches N]` | Compare candidate technologies end to end and emit an adr.v1 recommendation. | requirement.v1 -> adr.v1 + fact.v1[constraint] |
-| `/emberdoor-research:report-survey [study file]` | Compute survey percentages from the raw response file, each with its n and base, with synthetic answers excluded, small groups suppressed and the sampling method stated, then check that a written report quotes only computed figures. | raw responses and study -> figures with n and base |
-| `/emberdoor-research:research-domain <domain or research question> [--jurisdiction XX] [--budget-searches N]` | Run a disciplined multi-source sweep of an unfamiliar business domain before design starts. | research question -> domain brief + fact.v1[] |
-| `/emberdoor-research:synthesise-interviews <study.json> [--check]` | Plan a small user study before the first session - question, method, how many people and why, where the consents are kept - then write insights that each quote what several people said, at a line or time of the transcript, and check that the words are really there. | a question + transcripts -> plan and located insights, checked |
-| `/emberdoor-research:technology-roadmap` | Sequence what a project adopts, holds and retires, by month, each entry pointing at the decision behind it and at a dated source for any end of support. | accepted ADRs -> technology-roadmap register |
-| `/emberdoor-research:write-policy-brief <consultation document or question> [--check <brief.md>]` | Write a policy brief or an answer to a public consultation in four parts that never mix - the question asked, the evidence with sources and dates, the position, and what is not known - and check that each piece of evidence can be opened. | a consultation document + sources -> a brief in four parts, checked |
-| `/emberdoor-research:write-readme [path/to/README.md] [--audit]` | Write or repair a README that actually works — one-sentence what, who it is for, honest non-goals, install, a 60-second first success, then links out. | repository -> README.md + review.v1 |
+| `/emberdoor-research:api-reference [--audit \| --generate] [--source openapi\|javadoc\|typedoc\|cli]` | Generates API reference from OpenAPI, JSON Schema, docstrings or CLI help, and checks it in CI. | source of truth -> generated reference + review.v1 |
+| `/emberdoor-research:docs-site [--audit \| --bootstrap] [--path docs/]` | Sets up or audits a documentation site, with navigation, search, versions and CI checks. | repository -> plan.v1 \| review.v1 |
+| `/emberdoor-research:evaluate-technology <decision to make> [--candidates a,b,c] [--budget-searches N]` | Compares candidate technologies with weights fixed before scoring and writes an ADR. | requirement.v1 -> adr.v1 + fact.v1[constraint] |
+| `/emberdoor-research:report-survey [study file]` | Computes survey percentages from raw answers, with sample and base, and checks a report against them. | raw responses and study -> figures with n and base |
+| `/emberdoor-research:research-domain <domain or research question> [--jurisdiction XX] [--budget-searches N]` | Researches an unfamiliar business domain from several sources and writes a brief. | research question -> domain brief + fact.v1[] |
+| `/emberdoor-research:synthesise-interviews <study.json> [--check]` | Plans user interviews or usability sessions and turns transcripts into quoted insights. | a question + transcripts -> plan and located insights, checked |
+| `/emberdoor-research:technology-roadmap` | Orders by month what a project adopts, holds and retires. | accepted ADRs -> technology-roadmap register |
+| `/emberdoor-research:write-policy-brief <consultation document or question> [--check <brief.md>]` | Writes a policy brief or the answer to a public consultation, with evidence and position apart. | a consultation document + sources -> a brief in four parts, checked |
+| `/emberdoor-research:write-readme [path/to/README.md] [--audit]` | Writes or repairs a README with install steps and a quick first success. | repository -> README.md + review.v1 |
 <!-- gen:skills:end -->
 
 ## Hooks

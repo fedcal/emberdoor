@@ -1,6 +1,6 @@
 ---
 name: rfc
-description: Run the RFC lifecycle for a change that crosses the project's proposal threshold — draft the document, open the discussion window, drive it to a decision under the project's own rules, and record the outcome as an ADR plus an Emberdoor memory fact. Use when a change needs a major release, adds a dependency, changes a format or a default, or is too large to review as a pull request. Not for bug fixes, docs or refactors with no observable change.
+description: Runs one RFC from draft to decision and records it as an ADR. Use when a change needs a major release, a dependency or a new default. Not for bug fixes.
 user-invocable: true
 argument-hint: "<new|discuss|decide|record> [rfc-number-or-slug]"
 model: sonnet
@@ -21,6 +21,10 @@ project re-litigating it.
 **Rule:** the RFC follows *this project's* rules — the threshold, the window and the decision
 authority in its `GOVERNANCE.md`. If that file does not exist, say so and use the defaults
 below explicitly labelled as defaults, or stop and hand off to `governance-architect`.
+
+## What it covers and when to use it
+
+Run the RFC lifecycle for a change that crosses the project's proposal threshold — draft the document, open the discussion window, drive it to a decision under the project's own rules, and record the outcome as an ADR plus an Emberdoor memory fact. Use when a change needs a major release, adds a dependency, changes a format or a default, or is too large to review as a pull request. Not for bug fixes, docs or refactors with no observable change.
 
 ## Step 0 — Is an RFC required at all?
 

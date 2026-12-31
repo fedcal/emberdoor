@@ -1,6 +1,6 @@
 ---
 name: triage-vulnerabilities
-description: Sort the vulnerabilities a saved report lists for hosts, operating-system packages and edge devices into reachable, not determined and not reachable, each with its evidence, and compare them offline with saved copies of the KEV and EPSS lists. Use when a scanner report, a provider notice or an advisory arrives and nobody can tell which entries matter. It scans nothing, downloads nothing and changes no machine. Not for dependencies of your own code, which emberdoor-dev's supply-chain-guardian triages.
+description: Sorts a scanner's vulnerabilities of hosts and system packages by reachability, KEV and EPSS. Use when a report or advisory arrives. Not for your code's dependencies (supply-chain-guardian).
 allowed-tools: Read Grep Glob Bash(emberdoor.mjs register show *) Bash(emberdoor.mjs register check *) Bash(emberdoor.mjs register example *)
 user-invocable: true
 model: sonnet
@@ -15,6 +15,10 @@ license: Apache-2.0
 
 A report of two hundred entries usually holds a few that somebody can reach. The work is to find those, and to be able
 to show why the others are not.
+
+## What it covers and when to use it
+
+Sort the vulnerabilities a saved report lists for hosts, operating-system packages and edge devices into reachable, not determined and not reachable, each with its evidence, and compare them offline with saved copies of the KEV and EPSS lists. Use when a scanner report, a provider notice or an advisory arrives and nobody can tell which entries matter. It scans nothing, downloads nothing and changes no machine. Not for dependencies of your own code, which emberdoor-dev's supply-chain-guardian triages.
 
 ## Limits
 

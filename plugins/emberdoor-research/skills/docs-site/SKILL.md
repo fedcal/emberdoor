@@ -1,6 +1,6 @@
 ---
 name: docs-site
-description: Bootstrap or audit a documentation site for an open source project — Diátaxis structure, navigation, search, versioning, translation, ownership and the CI pipeline that fails when docs rot. Use when a project has scattered markdown, a wiki nobody trusts, or a docs site with no owner and no build gates. Produces a plan.v1 with machine-checkable gates, or a review.v1 when auditing. Not for writing page prose and not for generating API reference.
+description: Sets up or audits a documentation site, with navigation, search, versions and CI checks. Use when markdown is scattered or a docs site has no owner. Not to write pages or API reference.
 user-invocable: true
 argument-hint: "[--audit | --bootstrap] [--path docs/]"
 model: sonnet
@@ -20,6 +20,10 @@ the definition of a working docs site does not depend on whether it exists yet.
 **Firewall:** the full inventory, the navigation tree and the finding list go to
 `.emberdoor/blackboard/<wave>/docs-architect.json`. The reply is **≤ 300 tokens**: artifact path,
 the three highest-severity gaps, and blockers.
+
+## What it covers and when to use it
+
+Bootstrap or audit a documentation site for an open source project — Diátaxis structure, navigation, search, versioning, translation, ownership and the CI pipeline that fails when docs rot. Use when a project has scattered markdown, a wiki nobody trusts, or a docs site with no owner and no build gates. Produces a plan.v1 with machine-checkable gates, or a review.v1 when auditing. Not for writing page prose and not for generating API reference.
 
 ## When not to use this
 

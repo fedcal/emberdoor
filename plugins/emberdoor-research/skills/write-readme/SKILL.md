@@ -1,6 +1,6 @@
 ---
 name: write-readme
-description: Write or repair a README that actually works — one-sentence what, who it is for, honest non-goals, install, a 60-second first success, then links out. Use when a project has no README, a README that is a wall of badges and marketing, or one where a newcomer cannot get a working result. Includes an anti-pattern list and a measurable first-success gate. Not for full documentation sites and not for API reference.
+description: Writes or repairs a README with install steps and a quick first success. Use when a project has none, or a newcomer cannot get it working. Not for a docs site (docs-site).
 allowed-tools: Read Grep Glob Bash Write Edit
 user-invocable: true
 argument-hint: "[path/to/README.md] [--audit]"
@@ -19,6 +19,10 @@ is, get a working result in 60 seconds. Everything else is a link.
 
 The test is behavioural, not aesthetic. **Run the README on a clean machine and time it.** A
 README you have not executed is a hypothesis.
+
+## What it covers and when to use it
+
+Write or repair a README that actually works — one-sentence what, who it is for, honest non-goals, install, a 60-second first success, then links out. Use when a project has no README, a README that is a wall of badges and marketing, or one where a newcomer cannot get a working result. Includes an anti-pattern list and a measurable first-success gate. Not for full documentation sites and not for API reference.
 
 ## When not to use this
 

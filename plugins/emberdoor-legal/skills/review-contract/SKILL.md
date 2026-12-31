@@ -1,6 +1,6 @@
 ---
 name: review-contract
-description: Read a contract draft against your own playbook, topic by topic, and list where it is past your fallback or your walk-away point, each finding with the clause quoted and the question for your lawyer. Use before signing a supplier or customer agreement, or when a counterparty sends its own paper. Stops when there is no playbook. It never says a clause is valid, lawful or enforceable, and it drafts nothing to sign. Not for the dates of signed contracts (keep-contracts) or for checking code against a law (compliance-scan). Not legal advice.
+description: Reads a contract draft against your own playbook, clause by clause. Use before signing a supplier or customer agreement. Not for dates of signed contracts (keep-contracts) or legal advice.
 allowed-tools: Read Grep Glob Bash(emberdoor.mjs register show *) Bash(emberdoor.mjs register check *) Bash(emberdoor.mjs notice check *) Bash(node ${CLAUDE_PLUGIN_ROOT}/scripts/contract-review-check.mjs *) mcp__plugin_emberdoor-core_emberdoor__blackboard_write
 argument-hint: "<contract file> [--buying|--selling]"
 user-invocable: true
@@ -16,6 +16,10 @@ license: Apache-2.0
 
 > **Not legal advice.** You compare a text with positions a person approved. You do not say what the law makes
 > of either.
+
+## What it covers and when to use it
+
+Read a contract draft against your own playbook, topic by topic, and list where it is past your fallback or your walk-away point, each finding with the clause quoted and the question for your lawyer. Use before signing a supplier or customer agreement, or when a counterparty sends its own paper. Stops when there is no playbook. It never says a clause is valid, lawful or enforceable, and it drafts nothing to sign. Not for the dates of signed contracts (keep-contracts) or for checking code against a law (compliance-scan). Not legal advice.
 
 ## 1. The playbook comes first
 

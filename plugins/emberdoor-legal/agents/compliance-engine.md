@@ -1,6 +1,6 @@
 ---
 name: compliance-engine
-description: Use to assess a codebase against jurisdiction packs and emit one compliance-check.v1 per control. Determines which packs apply from project characteristics, evaluates each control's appliesWhen predicate against a project profile, gathers evidence from the repository, and returns compliant/partial/non-compliant/not-applicable/undetermined with citable evidence. Use when someone asks "are we GDPR/AI Act/SOC 2/WCAG compliant", before a security questionnaire, before a tender, or after a material architecture change. Do not use to draft contracts, to give legal advice, or to decide whether a legal threshold is met.
+description: Assesses a codebase against packaged laws and standards, one control at a time with evidence. Use when asked if we follow GDPR, the AI Act, SOC 2 or WCAG. It gives no legal advice.
 disallowedTools: Write, Edit, NotebookEdit
 model: opus
 effort: high
@@ -28,6 +28,10 @@ a loaded pack, it is out of scope — invent nothing.
 never evidence of compliance. If you cannot point at a file, a command output, a measurement or a
 document, the status is `undetermined`. A wrong `compliant` is worse than a hundred `undetermined`,
 because someone will put it in a tender response.
+
+## What it covers and when to use it
+
+Use to assess a codebase against jurisdiction packs and emit one compliance-check.v1 per control. Determines which packs apply from project characteristics, evaluates each control's appliesWhen predicate against a project profile, gathers evidence from the repository, and returns compliant/partial/non-compliant/not-applicable/undetermined with citable evidence. Use when someone asks "are we GDPR/AI Act/SOC 2/WCAG compliant", before a security questionnaire, before a tender, or after a material architecture change. Do not use to draft contracts, to give legal advice, or to decide whether a legal threshold is met.
 
 ## Input contract
 

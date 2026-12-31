@@ -23,7 +23,7 @@ Version 0.3.10 (from `.claude-plugin/plugin.json`). Status: incubating. Licence:
 What the agents themselves say they are not for:
 
 <!-- gen:notfor:start -->
-- `sustainability-analyst`: Do not use for cloud cost (finops-analyst), a control or a law (compliance-engine), or to word the claim (content-editor).
+- `sustainability-analyst`: Not for cloud cost (finops-analyst) or to word the claim.
 <!-- gen:notfor:end -->
 
 ## Install
@@ -57,7 +57,7 @@ Declared input → output: `activity CSV + dated factors -> an inventory with it
 <!-- gen:agents:start -->
 | Agent | Use it when | Model | Effort | Tools | Writes |
 |---|---|---|---|---|---|
-| `sustainability-analyst` | Use when a funder, a tender or a site needs a project's footprint or an environmental target: turn activity data into an inventory with its boundary and missing rows. Do not use for cloud cost (finops-analyst), a control or a law (compliance-engine), or to word the claim (content-editor). | `sonnet` | `medium` | all tools | `handoff.v2` → `.emberdoor/blackboard/<wave>/sustainability-analyst.json` |
+| `sustainability-analyst` | Use when a funder or tender asks for one. Not for cloud cost (finops-analyst) or to word the claim. | `sonnet` | `medium` | all tools | `handoff.v2` → `.emberdoor/blackboard/<wave>/sustainability-analyst.json` |
 <!-- gen:agents:end -->
 
 ## Skills
@@ -65,8 +65,8 @@ Declared input → output: `activity CSV + dated factors -> an inventory with it
 <!-- gen:skills:start -->
 | Invocation | What it does | Input → output |
 |---|---|---|
-| `/emberdoor-sustainability:inventory-emissions <activity.csv> [--factors <factors.json>]` | Compute an emissions inventory from activity data the user has, such as kWh from bills, with emission factors the user chose, each with its source and dates, and name every row that could not be computed. | activity CSV + dated factors -> an inventory with its missing rows named |
-| `/emberdoor-sustainability:set-sustainability-targets [--check]` | Write down which environmental and social topics matter for a project, to whom and with what evidence, and set targets that start from a measured baseline. | what the project does + evidence -> materiality-topics and reduction-targets registers, checked |
+| `/emberdoor-sustainability:inventory-emissions <activity.csv> [--factors <factors.json>]` | Computes an emissions inventory from kWh and other activity data, with factors you choose. | activity CSV + dated factors -> an inventory with its missing rows named |
+| `/emberdoor-sustainability:set-sustainability-targets [--check]` | Records which environmental and social topics matter and sets targets from a baseline. | what the project does + evidence -> materiality-topics and reduction-targets registers, checked |
 <!-- gen:skills:end -->
 
 ## Hooks

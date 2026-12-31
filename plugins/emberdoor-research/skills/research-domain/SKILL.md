@@ -1,6 +1,6 @@
 ---
 name: research-domain
-description: Run a disciplined multi-source sweep of an unfamiliar business domain before design starts. Use when the team cannot name the users, the workflow being replaced, or the domain vocabulary. Fixes the questions first, searches several distinct angles, records every claim with a source tier and two dates, resolves contradictions by rule, and synthesises a domain brief plus fact.v1 entries of type domain and glossary. Not for competitor analysis, pricing, or usability research on an existing product.
+description: Researches an unfamiliar business domain from several sources and writes a brief. Use before design, when users, workflow or vocabulary are unknown. Not for competitors or usability.
 disallowed-tools: Write Edit NotebookEdit
 user-invocable: true
 argument-hint: "<domain or research question> [--jurisdiction XX] [--budget-searches N]"
@@ -30,6 +30,10 @@ wasting context. The firewall fires on *any* subagent stop, so it still holds wh
 declines to fork a second time and tells you to run this body where you already are. It does not
 hold if this body ever reaches you outside a subagent: keep the budget anyway, and say in the
 reply that the firewall was not in force.
+
+## What it covers and when to use it
+
+Run a disciplined multi-source sweep of an unfamiliar business domain before design starts. Use when the team cannot name the users, the workflow being replaced, or the domain vocabulary. Fixes the questions first, searches several distinct angles, records every claim with a source tier and two dates, resolves contradictions by rule, and synthesises a domain brief plus fact.v1 entries of type domain and glossary. Not for competitor analysis, pricing, or usability research on an existing product.
 
 ## When not to use this
 

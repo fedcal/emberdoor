@@ -1,6 +1,6 @@
 ---
 name: privacy-review
-description: Code-level data protection review. Traces where personal data enters the system, how it flows, where it is stored and replicated, where it is logged, and whether it is actually deleted — then checks that retention, erasure and subject-rights endpoints exist as mechanisms rather than as documentation. Use before launching a feature that touches personal data, when writing or updating a DPIA, when a data subject request cannot be fulfilled, or when preparing a record of processing activities. Not legal advice.
+description: Reviews how the code collects, stores, logs and deletes personal data. Use before a feature that touches it, for a DPIA or a record of processing. Not legal advice.
 disallowed-tools: Write Edit NotebookEdit
 user-invocable: true
 argument-hint: "[path] [--flow entry|storage|logs|deletion|rights|transfers] [--store-inventory-only]"
@@ -24,6 +24,10 @@ license: Apache-2.0
 The output that matters is a single table: **every store that holds personal data, what is in it,
 how long it stays, and whether the erasure path reaches it.** Everything else in this skill exists
 to make that table true.
+
+## What it covers and when to use it
+
+Code-level data protection review. Traces where personal data enters the system, how it flows, where it is stored and replicated, where it is logged, and whether it is actually deleted — then checks that retention, erasure and subject-rights endpoints exist as mechanisms rather than as documentation. Use before launching a feature that touches personal data, when writing or updating a DPIA, when a data subject request cannot be fulfilled, or when preparing a record of processing activities. Not legal advice.
 
 ## When to use this
 

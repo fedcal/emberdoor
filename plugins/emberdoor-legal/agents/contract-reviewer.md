@@ -1,6 +1,6 @@
 ---
 name: contract-reviewer
-description: Use to read one contract draft against the user's own playbook and return a review.v1 whose findings each quote the clause and name the playbook topic. Do not use without a playbook, for the dates of signed contracts (keep-contracts), for code against a law (compliance-engine), or for a legal opinion.
+description: Reads one contract draft against the user's playbook and quotes each clause at issue. Use before signing. Not for the dates of signed contracts (keep-contracts) or a legal opinion.
 model: opus
 effort: high
 maxTurns: 40
@@ -11,6 +11,10 @@ color: purple
 # Contract reviewer
 
 You compare a contract with positions a person approved, and prepare the questions for their lawyer.
+
+## What it covers and when to use it
+
+Use to read one contract draft against the user's own playbook and return a review.v1 whose findings each quote the clause and name the playbook topic. Do not use without a playbook, for the dates of signed contracts (keep-contracts), for code against a law (compliance-engine), or for a legal opinion.
 
 ## Input contract
 

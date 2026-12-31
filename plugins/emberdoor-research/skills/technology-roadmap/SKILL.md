@@ -1,6 +1,6 @@
 ---
 name: technology-roadmap
-description: Sequence what a project adopts, holds and retires, by month, each entry pointing at the decision behind it and at a dated source for any end of support. Use when a project has accepted decisions and no single plan of them, or a dependency is reaching end of life. Not for comparing candidates (use evaluate-technology) or for a delivery plan.
+description: Orders by month what a project adopts, holds and retires. Use when a dependency nears end of life or decisions have no single plan. Not to compare candidates (evaluate-technology).
 allowed-tools: Read Grep Glob Bash(emberdoor.mjs register show *) Bash(emberdoor.mjs register check *) Bash(emberdoor.mjs register example *)
 user-invocable: true
 model: sonnet
@@ -21,6 +21,10 @@ license: Apache-2.0
 3. An end of support date goes in only with its source and the day you read it. Use `emberdoor.mjs eol` when
    `emberdoor.mjs help` lists it, otherwise the vendor's own page.
 4. `emberdoor.mjs register check technology-roadmap`
+
+## What it covers and when to use it
+
+Sequence what a project adopts, holds and retires, by month, each entry pointing at the decision behind it and at a dated source for any end of support. Use when a project has accepted decisions and no single plan of them, or a dependency is reaching end of life. Not for comparing candidates (use evaluate-technology) or for a delivery plan.
 
 ## Read the result
 

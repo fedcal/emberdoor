@@ -1,6 +1,6 @@
 ---
 name: version-bump
-description: Decide the next version from the real diff rather than from the author's intent, generate a human-readable changelog from the commit history, and produce the migration notes a breaking change requires. Use before tagging a release, when reviewing whether a change is breaking, or when a release-please style bot proposes a version you do not trust. Not for publishing, tagging or signing artifacts.
+description: Decides the next version from the real diff, with changelog and migration notes. Use before tagging, or when asked if a change is breaking. Not to publish or tag.
 user-invocable: true
 argument-hint: "[--from <tag>] [--to HEAD] [--write-changelog]"
 model: sonnet
@@ -19,6 +19,10 @@ the disagreement with what the commits claimed, so commit hygiene improves next 
 
 **Rule:** if you cannot demonstrate a change is non-breaking — with a test, a type check, or a
 diff of the public surface — classify it as breaking. Over-bumping costs one integer.
+
+## What it covers and when to use it
+
+Decide the next version from the real diff rather than from the author's intent, generate a human-readable changelog from the commit history, and produce the migration notes a breaking change requires. Use before tagging a release, when reviewing whether a change is breaking, or when a release-please style bot proposes a version you do not trust. Not for publishing, tagging or signing artifacts.
 
 ## Step 1 — Establish the baseline
 

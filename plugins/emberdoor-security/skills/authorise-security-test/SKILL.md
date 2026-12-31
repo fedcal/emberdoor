@@ -1,6 +1,6 @@
 ---
 name: authorise-security-test
-description: Record the written permission for an active security test (who signed, which systems, which activities, from when until when, who to call) and check by code that a planned test is covered by it. Use before anybody prepares a scan, a penetration test or any test that touches a running system, and when someone asks "may we test this". Without a covered test it stops. It prepares no test, runs none and contacts nothing. Not for reviewing source code or saved files, which need no permission.
+description: Records and checks the written permission for a security test. Use before a scan or penetration test, or when asked if we may test this. Not needed to review source code (security-review).
 allowed-tools: Read Grep Glob Bash(emberdoor.mjs register show *) Bash(emberdoor.mjs register check *) Bash(emberdoor.mjs register example *)
 user-invocable: true
 model: sonnet
@@ -15,6 +15,10 @@ license: Apache-2.0
 
 Touching a system without the owner's permission can be a crime, also with good intentions. This skill makes the
 permission readable by a program, so that "I thought it was included" is found before the test and not after.
+
+## What it covers and when to use it
+
+Record the written permission for an active security test (who signed, which systems, which activities, from when until when, who to call) and check by code that a planned test is covered by it. Use before anybody prepares a scan, a penetration test or any test that touches a running system, and when someone asks "may we test this". Without a covered test it stops. It prepares no test, runs none and contacts nothing. Not for reviewing source code or saved files, which need no permission.
 
 ## Limits
 

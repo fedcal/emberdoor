@@ -1,6 +1,6 @@
 ---
 name: report-survey
-description: Compute survey percentages from the raw response file, each with its n and base, with synthetic answers excluded, small groups suppressed and the sampling method stated, then check that a written report quotes only computed figures. Use when reporting a user survey, a questionnaire or a poll, or before quoting "x% of users" anywhere. It sends no survey and contacts nobody. Not for satisfaction scores tracked over time (emberdoor-support report-experience).
+description: Computes survey percentages from raw answers, with sample and base, and checks a report against them. Use before quoting a share of users. Not for satisfaction scores (report-experience).
 allowed-tools: Read Grep Glob Bash(emberdoor.mjs register show *) Bash(emberdoor.mjs register check *) Bash(emberdoor.mjs register example *)
 disallowed-tools: mcp__*
 argument-hint: "[study file]"
@@ -14,6 +14,10 @@ license: Apache-2.0
 ---
 
 # Report a survey without going beyond its answers
+
+## What it covers and when to use it
+
+Compute survey percentages from the raw response file, each with its n and base, with synthetic answers excluded, small groups suppressed and the sampling method stated, then check that a written report quotes only computed figures. Use when reporting a user survey, a questionnaire or a poll, or before quoting "x% of users" anywhere. It sends no survey and contacts nobody. Not for satisfaction scores tracked over time (emberdoor-support report-experience).
 
 ## When not to use
 

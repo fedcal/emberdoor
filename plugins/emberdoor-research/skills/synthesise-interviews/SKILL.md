@@ -1,6 +1,6 @@
 ---
 name: synthesise-interviews
-description: Plan a small user study before the first session - question, method, how many people and why, where the consents are kept - then write insights that each quote what several people said, at a line or time of the transcript, and check that the words are really there. Use before interviews or usability sessions, when notes must become findings, or when an insight has no quote behind it. Personal data stays in the project, and participants are codes. Never invents a quote or a participant. Not for survey percentages (report-survey), for grading a business claim (emberdoor-business grade-evidence), or for learning a business domain (research-domain).
+description: Plans user interviews or usability sessions and turns transcripts into quoted insights. Use before the first session or when notes must become findings. Not for survey figures (report-survey).
 argument-hint: "<study.json> [--check]"
 user-invocable: true
 model: opus
@@ -14,6 +14,10 @@ license: Apache-2.0
 # From interviews to insights that hold
 
 `--check` runs step 4 only and writes nothing.
+
+## What it covers and when to use it
+
+Plan a small user study before the first session - question, method, how many people and why, where the consents are kept - then write insights that each quote what several people said, at a line or time of the transcript, and check that the words are really there. Use before interviews or usability sessions, when notes must become findings, or when an insight has no quote behind it. Personal data stays in the project, and participants are codes. Never invents a quote or a participant. Not for survey percentages (report-survey), for grading a business claim (emberdoor-business grade-evidence), or for learning a business domain (research-domain).
 
 ## 1. The plan, before the first session
 

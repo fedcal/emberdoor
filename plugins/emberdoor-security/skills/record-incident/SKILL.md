@@ -1,6 +1,6 @@
 ---
 name: record-incident
-description: Keep the record of a security incident while it happens (a timeline of facts with their source, who decided what, evidence with its fingerprint and the hands it passed through, who has to be told and by when) and check it by code for gaps, evidence without a fingerprint, and notification deadlines missed or judged by nobody. Use when an account, a machine or data may be in the wrong hands, when somebody asks "do we have to report this", or to put a finished incident in order. It changes no system, sends nothing and never decides whether a notification is due. Not for an outage with no sign of an intruder, and not for the review afterwards, which emberdoor-quality's postmortem does.
+description: Keeps the record of a security incident, with timeline, evidence and who must be told by when. Use when an account or data may be in the wrong hands. Not for the review afterwards (postmortem).
 allowed-tools: Read Grep Glob Bash(emberdoor.mjs register show *) Bash(emberdoor.mjs register check *) Bash(emberdoor.mjs register example *)
 user-invocable: true
 argument-hint: "[incident-id]"
@@ -16,6 +16,10 @@ license: Apache-2.0
 
 People act, this skill writes. In the first hour the record is short: do not make anybody fill in fields while a system
 is being attacked. Ask one question at a time and write the answer with its hour.
+
+## What it covers and when to use it
+
+Keep the record of a security incident while it happens (a timeline of facts with their source, who decided what, evidence with its fingerprint and the hands it passed through, who has to be told and by when) and check it by code for gaps, evidence without a fingerprint, and notification deadlines missed or judged by nobody. Use when an account, a machine or data may be in the wrong hands, when somebody asks "do we have to report this", or to put a finished incident in order. It changes no system, sends nothing and never decides whether a notification is due. Not for an outage with no sign of an intruder, and not for the review afterwards, which emberdoor-quality's postmortem does.
 
 ## Limits
 

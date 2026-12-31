@@ -1,6 +1,6 @@
 ---
 name: licence-audit
-description: Build the dependency licence inventory from the resolved transitive tree and the shipped artefact, determine which obligations are actually triggered by how the software is conveyed (distributed binary, container, SaaS, on-prem, model weights), flag incompatibilities against the project's own outbound licence, check contributor IP through CLA or DCO, and produce NOTICE and attribution output. Use before a release, before funding or acquisition diligence, when adding a dependency with an unfamiliar licence, or when a customer asks for a licence report. Not legal advice.
+description: Builds the licence inventory of the dependencies, with conflicts, NOTICE and attribution. Use before a release or due diligence, or when a customer asks for a licence report.
 disallowed-tools: Write Edit NotebookEdit
 user-invocable: true
 argument-hint: "[--conveyance saas|binary|container|onprem|library] [--notice-only] [--fail-on copyleft|unknown]"
@@ -28,6 +28,10 @@ Two facts drive the whole audit:
    conclusion below is unconditioned and therefore wrong.
 2. **Unknown provenance beats strong copyleft for risk.** GPL is a known, manageable constraint. A
    vendored file with no header and no upstream URL is an unbounded one.
+
+## What it covers and when to use it
+
+Build the dependency licence inventory from the resolved transitive tree and the shipped artefact, determine which obligations are actually triggered by how the software is conveyed (distributed binary, container, SaaS, on-prem, model weights), flag incompatibilities against the project's own outbound licence, check contributor IP through CLA or DCO, and produce NOTICE and attribution output. Use before a release, before funding or acquisition diligence, when adding a dependency with an unfamiliar licence, or when a customer asks for a licence report. Not legal advice.
 
 ## When to use this
 

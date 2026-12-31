@@ -56,7 +56,7 @@ This plugin ships no agents.
 <!-- gen:skills:start -->
 | Invocation | What it does | Input → output |
 |---|---|---|
-| `/emberdoor-standards:check-editions [folder or file]` | Find which files still cite an edition of a standard that its publisher has withdrawn, and which entries of the dated standards list must be read again. | project files + the dated standards list -> files that cite a withdrawn edition, entries to read again |
+| `/emberdoor-standards:check-editions [folder or file]` | Finds files that cite a withdrawn edition of a standard. | project files + the dated standards list -> files that cite a withdrawn edition, entries to read again |
 <!-- gen:skills:end -->
 
 ## Hooks

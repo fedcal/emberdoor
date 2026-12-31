@@ -1,6 +1,6 @@
 ---
 name: keep-contracts
-description: Record each contract with its term, renewal, last day to give notice, governing law and owner, and report the ones whose notice date passed or is close with no decision. Use when a contract is signed, when someone asks "what renews soon", "can we still cancel this" or "which law applies", and once a month as a sweep. It gives no notice, signs nothing and does not say what a clause means. Not for reading a draft against your positions (review-contract), for suppliers' data and prices (emberdoor-procurement keep-vendors), or for company filings (entity-register). Not legal advice.
+description: Records signed contracts with term, renewal and last day to give notice. Use for what renews soon, or if we can still cancel. Not to read a draft (review-contract) or for suppliers (keep-vendors).
 allowed-tools: Read Grep Glob Bash(emberdoor.mjs register show *) Bash(emberdoor.mjs register check *) Bash(emberdoor.mjs register example *)
 disallowed-tools: mcp__*
 argument-hint: "[contract file] [--check]"
@@ -19,6 +19,10 @@ license: Apache-2.0
 > whether a notice is good, is for a lawyer.
 
 `--check` runs only the last section.
+
+## What it covers and when to use it
+
+Record each contract with its term, renewal, last day to give notice, governing law and owner, and report the ones whose notice date passed or is close with no decision. Use when a contract is signed, when someone asks "what renews soon", "can we still cancel this" or "which law applies", and once a month as a sweep. It gives no notice, signs nothing and does not say what a clause means. Not for reading a draft against your positions (review-contract), for suppliers' data and prices (emberdoor-procurement keep-vendors), or for company filings (entity-register). Not legal advice.
 
 ## One row for each contract
 

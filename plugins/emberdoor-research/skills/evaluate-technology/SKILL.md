@@ -1,6 +1,6 @@
 ---
 name: evaluate-technology
-description: Compare candidate technologies end to end and emit an adr.v1 recommendation. Use when choosing a framework, database, queue, auth provider, observability vendor or any dependency that will be expensive to remove. Fixes weights before scoring, measures maintenance signals instead of citing popularity, resolves licence compatibility from the repository LICENSE, prices operational burden and exit cost in days, then attacks its own result. Not for reversible choices like a formatter or a one-file utility.
+description: Compares candidate technologies with weights fixed before scoring and writes an ADR. Use when choosing a framework, database or vendor. Not for a reversible choice such as a formatter.
 disallowed-tools: Write Edit NotebookEdit
 user-invocable: true
 argument-hint: "<decision to make> [--candidates a,b,c] [--budget-searches N]"
@@ -22,6 +22,10 @@ laundering a preference into an analysis.
 `.emberdoor/blackboard/<wave>/tech-scout.json` via `mcp__plugin_emberdoor-core_emberdoor__blackboard_write`. The reply is
 **≤ 300 tokens**: artifact path, recommendation in one sentence, strongest counter-argument in
 one sentence, exit cost in days, blockers.
+
+## What it covers and when to use it
+
+Compare candidate technologies end to end and emit an adr.v1 recommendation. Use when choosing a framework, database, queue, auth provider, observability vendor or any dependency that will be expensive to remove. Fixes weights before scoring, measures maintenance signals instead of citing popularity, resolves licence compatibility from the repository LICENSE, prices operational burden and exit cost in days, then attacks its own result. Not for reversible choices like a formatter or a one-file utility.
 
 ## When not to use this
 

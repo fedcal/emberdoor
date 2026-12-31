@@ -23,12 +23,6 @@ Version 0.3.10 (from `.claude-plugin/plugin.json`). Status: incubating. Licence:
 - Watching a system. It reads what you saved and runs when you ask.
 - Reviewing application code. `emberdoor-dev:security-review` does that.
 
-What the agents themselves say they are not for:
-
-<!-- gen:notfor:start -->
-- `alert-triager`: Do not use to write detection rules, run an incident, or probe a system.
-<!-- gen:notfor:end -->
-
 ## Install
 
 <!-- gen:install:start -->
@@ -60,7 +54,7 @@ Declared input → output: `saved alerts -> alert-queue register, escalations as
 <!-- gen:agents:start -->
 | Agent | Use it when | Model | Effort | Tools | Writes |
 |---|---|---|---|---|---|
-| `alert-triager` | Use when saved security alerts from a host, pipeline or provider have no disposition. Each gets one, with the line of evidence, and real ones are escalated. Do not use to write detection rules, run an incident, or probe a system. | `haiku` | `low` | all tools | `handoff.v2` → `.emberdoor/blackboard/<wave>/alert-triager.json` |
+| `alert-triager` | Use when alerts pile up. Not to write detection rules or run an incident. | `haiku` | `low` | all tools | `handoff.v2` → `.emberdoor/blackboard/<wave>/alert-triager.json` |
 <!-- gen:agents:end -->
 
 ## Skills
@@ -68,10 +62,10 @@ Declared input → output: `saved alerts -> alert-queue register, escalations as
 <!-- gen:skills:start -->
 | Invocation | What it does | Input → output |
 |---|---|---|
-| `/emberdoor-security:authorise-security-test` | Record the written permission for an active security test (who signed, which systems, which activities, from when until when, who to call) and check by code that a planned test is covered by it. | signed document, planned test -> test-authorisations and security-tests registers, covered or not with reasons |
-| `/emberdoor-security:record-incident [incident-id]` | Keep the record of a security incident while it happens (a timeline of facts with their source, who decided what, evidence with its fingerprint and the hands it passed through, who has to be told and by when) and check it by code for gaps, evidence without a fingerprint, and notification deadlines missed or judged by nobody. | what people saw, decided and collected -> incidents, incident-timeline, incident-evidence, evidence-handling and incident-notices registers, gaps and deadlines |
-| `/emberdoor-security:triage-alerts` | Bring every security alert from a host, a pipeline or a provider to one disposition with a line of evidence, and escalate the real ones with what the next responder needs. | saved alerts -> alert-queue register, escalations as handoffs |
-| `/emberdoor-security:triage-vulnerabilities` | Sort the vulnerabilities a saved report lists for hosts, operating-system packages and edge devices into reachable, not determined and not reachable, each with its evidence, and compare them offline with saved copies of the KEV and EPSS lists. | saved vulnerability report, saved KEV and EPSS lists -> vulnerabilities register, three groups, finding.v1 for what can be reached |
+| `/emberdoor-security:authorise-security-test` | Records and checks the written permission for a security test. | signed document, planned test -> test-authorisations and security-tests registers, covered or not with reasons |
+| `/emberdoor-security:record-incident [incident-id]` | Keeps the record of a security incident, with timeline, evidence and who must be told by when. | what people saw, decided and collected -> incidents, incident-timeline, incident-evidence, evidence-handling and incident-notices registers, gaps and deadlines |
+| `/emberdoor-security:triage-alerts` | Brings each saved security alert to one disposition with evidence. | saved alerts -> alert-queue register, escalations as handoffs |
+| `/emberdoor-security:triage-vulnerabilities` | Sorts a scanner's vulnerabilities of hosts and system packages by reachability, KEV and EPSS. | saved vulnerability report, saved KEV and EPSS lists -> vulnerabilities register, three groups, finding.v1 for what can be reached |
 <!-- gen:skills:end -->
 
 ## Hooks

@@ -1,6 +1,6 @@
 ---
 name: accessibility-statement
-description: Produce a conformance claim and an accessibility statement from real audit evidence, refusing to claim more than the evidence supports. Determines the scope of the claim, grades each success criterion by the class of evidence behind it, maps WCAG success criteria to the instruments that reference them (EN 301 549, Section 508, national accessibility law), drafts the statement with its mandatory sections, and audits an already-published statement against current reality. Use before publishing or refreshing a statement, before a tender accessibility section, or after an accessibility complaint. Not legal advice.
+description: Writes an accessibility statement and conformance claim from audit evidence. Use before publishing or refreshing it, for a tender, or after a complaint. Not to audit (audit-accessibility).
 disallowed-tools: Write Edit NotebookEdit
 user-invocable: true
 argument-hint: "[--instrument en301549|section508|wcag] [--scope path-or-url-pattern] [--audit-existing]"
@@ -29,6 +29,10 @@ Two jobs get confused, and the confusion is where the liability comes from:
 
 **Governing rule:** never upgrade a claim to close a gap. If the evidence supports "partially
 supports", the statement says "partially supports" — including when the tender scoring punishes it.
+
+## What it covers and when to use it
+
+Produce a conformance claim and an accessibility statement from real audit evidence, refusing to claim more than the evidence supports. Determines the scope of the claim, grades each success criterion by the class of evidence behind it, maps WCAG success criteria to the instruments that reference them (EN 301 549, Section 508, national accessibility law), drafts the statement with its mandatory sections, and audits an already-published statement against current reality. Use before publishing or refreshing a statement, before a tender accessibility section, or after an accessibility complaint. Not legal advice.
 
 ## When to use this
 

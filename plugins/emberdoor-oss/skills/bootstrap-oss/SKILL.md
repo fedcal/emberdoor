@@ -1,6 +1,6 @@
 ---
 name: bootstrap-oss
-description: Create or repair the governance file set of a repository — CONTRIBUTING, CODE_OF_CONDUCT, SECURITY, GOVERNANCE, SUPPORT, issue and PR templates, CODEOWNERS and funding metadata — tailored to the project's measured size, language and workflow. Use when a repository is going public, when its community files are missing or stale, or when an audit reports a governance gap. Not for triaging issues or cutting a release.
+description: Creates or repairs CONTRIBUTING, CODE_OF_CONDUCT, SECURITY, templates and CODEOWNERS. Use when a repository goes public or files are missing. Not for labels and boards (github-setup).
 allowed-tools: Read Grep Glob Bash Write Edit
 user-invocable: true
 argument-hint: "[repo-path] [--band B0|B1|B2|B3] [--dry-run]"
@@ -22,6 +22,10 @@ because it looks handled.
 **Rule:** every generated file contains at least one fact measured from this repository —
 a real command, a real path, a real name, a real number. A file with none of those is not
 shipped; it is reported as a question for the maintainer.
+
+## What it covers and when to use it
+
+Create or repair the governance file set of a repository — CONTRIBUTING, CODE_OF_CONDUCT, SECURITY, GOVERNANCE, SUPPORT, issue and PR templates, CODEOWNERS and funding metadata — tailored to the project's measured size, language and workflow. Use when a repository is going public, when its community files are missing or stale, or when an audit reports a governance gap. Not for triaging issues or cutting a release.
 
 ## Phase 1 — Detect (never assume)
 

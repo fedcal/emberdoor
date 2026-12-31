@@ -1,6 +1,6 @@
 ---
 name: api-reference
-description: Generate reference documentation from the source of truth — OpenAPI, protobuf, JSON Schema, Javadoc, TypeDoc, docstrings or CLI help — and keep it verified against the code with CI gates. Use when reference material is hand-written, drifting, incomplete, or when a public API has no machine-readable contract. Enforces the rule that reference is generated and never hand-maintained. Not for tutorials, how-to guides or explanation pages.
+description: Generates API reference from OpenAPI, JSON Schema, docstrings or CLI help, and checks it in CI. Use when reference is written by hand or out of date. Not for tutorials.
 user-invocable: true
 argument-hint: "[--audit | --generate] [--source openapi|javadoc|typedoc|cli]"
 model: sonnet
@@ -20,6 +20,10 @@ one, because it is trusted.
 Therefore: reference is **generated** from a source of truth and **verified** against the
 running system by CI. Hand-maintained reference is a defect with a known expiry date, and this
 skill treats it as one.
+
+## What it covers and when to use it
+
+Generate reference documentation from the source of truth — OpenAPI, protobuf, JSON Schema, Javadoc, TypeDoc, docstrings or CLI help — and keep it verified against the code with CI gates. Use when reference material is hand-written, drifting, incomplete, or when a public API has no machine-readable contract. Enforces the rule that reference is generated and never hand-maintained. Not for tutorials, how-to guides or explanation pages.
 
 ## When not to use this
 
