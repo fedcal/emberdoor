@@ -7,6 +7,7 @@
 // redirects by meta refresh is followed, and asked for no title or description. It fetches nothing.
 import fs from 'node:fs';
 import path from 'node:path';
+import { withoutComments } from '../lib/comments.mjs';
 import { check, isNumber, pages } from '../lib/inputs.mjs';
 
 const tag = (html, re) => re.exec(html)?.[1]?.trim() ?? '';
@@ -35,7 +36,7 @@ check(import.meta.url, {
     return [p, `${p}.html`, `${p ? `${p}/` : ''}index.html`].find((c) => list.includes(c)) ?? null;
   };
   for (const page of list) {
-    const html = fs.readFileSync(path.join(dir, page), 'utf8').replace(/<!--[\s\S]*?-->/g, '');
+    const html = withoutComments(fs.readFileSync(path.join(dir, page), 'utf8'));
     const refresh = elements(html, 'meta').find((m) => attribute(m, 'http-equiv').toLowerCase() === 'refresh');
     const target = refresh ? /url\s*=\s*['"]?([^'"]+)/i.exec(attribute(refresh, 'content'))?.[1] : undefined;
     // The not-found page and a redirect are not results a reader picks: no title or description is asked.
@@ -50,7 +51,7 @@ check(import.meta.url, {
     }
     const hrefs = [...elements(html, 'a').map((a) => attribute(a, 'href')), ...(target === undefined ? [] : [target])];
     links.set(page, hrefs.map((href) => resolve(page, href)).filter((t) => t && t !== page));
-    for (const [, body] of html.matchAll(/<script\b[^>]*application\/ld\+json[^>]*>([\s\S]*?)<\/script>/gi)) {
+    for (const [, body] of html.matchAll(/<script\b[^>]*application\/ld\+json[^>]*>([\s\S]*?)<\/script\b[^>]*>/gi)) {
       let data;
       try { data = JSON.parse(body); } catch { found(page, '[json-ld] a block does not parse'); continue; }
       for (const item of [data].flat().flatMap((d) => d?.['@graph'] ?? d)) {

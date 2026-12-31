@@ -27,7 +27,7 @@ describe('each rule reads each of its words, however it is quoted', () => {
   });
   test('in a command inside another', async () => {
     const [, first] = same('rm').slice(4);
-    const all = [`sudo ${first} -rf x`, `echo $(${first} -rf x)`, `a && ${first} -rf x`, `bash -c "${first.replace('$', '\\$')} -rf x"`, `sh <<'E'\n${first} -rf x\nE`, `sh <<E\n${first.replaceAll('$', '\\$')} -rf x\nE`, `cat <<A; sh <<E\na\nA\n${first.replace('$', '\\$')} -rf x\nE`, `eval ${first} -rf x`, `x="$(date +"%H")"; ${first} -rf x`, `echo it\\'s; ${first} -rf x`];
+    const all = [`sudo ${first} -rf x`, `echo $(${first} -rf x)`, `a && ${first} -rf x`, `bash -c "${first.replaceAll('$', '\\$')} -rf x"`, `sh <<'E'\n${first} -rf x\nE`, `sh <<E\n${first.replaceAll('$', '\\$')} -rf x\nE`, `cat <<A; sh <<E\na\nA\n${first.replaceAll('$', '\\$')} -rf x\nE`, `eval ${first} -rf x`, `x="$(date +"%H")"; ${first} -rf x`, `echo it\\'s; ${first} -rf x`];
     assert.deepEqual(await failing(all, (said) => !said.includes('`rm-recursive-force`')), []);
   });
   test('after a message kept in a heredoc, whatever quotes the message holds', async () => {

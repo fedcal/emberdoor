@@ -9,9 +9,29 @@
 
 const KEYS = ['release', 'source', 'target'];
 
-/** The elements of a document as { name, text, children }, or null when the tags do not close. */
+// What is not part of the tree, and what of it stays: a CDATA section is its own text.
+const APART = [['<!--', '-->'], ['<![CDATA[', ']]>'], ['<?', '?>'], ['<!DOCTYPE', '>']];
+
+/** The text without comments, instructions and the document type, read once; null when one does not end. */
+function plainText(text) {
+  let out = '';
+  let at = 0;
+  for (let i = text.indexOf('<'); i !== -1; i = text.indexOf('<', Math.max(at, i + 1))) {
+    const found = APART.find(([start]) => text.startsWith(start, i));
+    if (!found) continue;
+    const [start, end] = found;
+    const close = text.indexOf(end, i + start.length);
+    if (close === -1) return null;
+    out += text.slice(at, i) + (start === '<![CDATA[' ? text.slice(i + start.length, close) : '');
+    at = close + end.length;
+  }
+  return out + text.slice(at);
+}
+
+/** The elements of a document as { name, text, children }, or null when it cannot be read. */
 export function tree(text) {
-  const plain = text.replace(/<!--[\s\S]*?-->|<\?[\s\S]*?\?>|<!DOCTYPE[^>]*>/g, '').replace(/<!\[CDATA\[([\s\S]*?)\]\]>/g, '$1');
+  const plain = plainText(text);
+  if (plain === null) return null;
   const root = { name: '', text: '', children: [] };
   const open = [root];
   let at = 0;
