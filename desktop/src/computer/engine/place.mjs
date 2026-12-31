@@ -4,7 +4,7 @@
  */
 import { lstat, readFile, realpath } from 'node:fs/promises';
 import path from 'node:path';
-import { gatesFrom, worstOf } from '../../core/engine/gates.mjs';
+import { exemptIn, gatesFrom, worstOf } from '../../core/engine/gates.mjs';
 import { FORMER, PRODUCT } from '../../core/identity.mjs';
 import { gitReaderOf } from '../tasks/git-reader.mjs';
 
@@ -76,13 +76,16 @@ export function createPlace({ describe, now = Date.now }) {
         branch: head?.startsWith('refs/heads/') ? head.slice('refs/heads/'.length) : null, commit,
       });
     },
-    /** One word of core/engine/gates.mjs: the worse of what the commit says and what is on the disk, because the gates read the disk. */
+    /**
+     * `{ state, exempt }` of core/engine/gates.mjs. `state` is the worse of what the commit says and what is on the disk, because
+     * the gates read the disk, and `exempt` has the tools that either of the two lets through.
+     */
     async gatesAt(folder, { top, commit }) {
       const git = await gitIn(top);
       const levels = levelsOf(top, await realpath(folder));
       const today = new Date(now()).toISOString().slice(0, 10);
       const both = await Promise.all([atCommit(git, commit), onDisk(top)].map((source) => settingsIn(levels, source)));
-      return worstOf(both.map((folders) => gatesFrom(folders, today)));
+      return Object.freeze({ state: worstOf(both.map((folders) => gatesFrom(folders, today))), exempt: [...new Set(both.flatMap(exemptIn))] });
     },
   });
 }

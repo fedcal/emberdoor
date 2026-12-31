@@ -14,6 +14,7 @@
  */
 import { analysisBefore, isPlaceOf, needsApproval } from '../../core/engine/order-rules.mjs';
 import { readOrder } from '../../core/engine/events.mjs';
+import { firstOf } from '../../core/first-of.mjs';
 import { createRecords } from '../records.mjs';
 
 /** Only that the long explanation was read in a project. It allows nothing. */
@@ -26,6 +27,13 @@ const no = (reason) => Object.freeze({ state: 'no', reason });
 const listIn = ({ value }) => (Array.isArray(value) ? value : []);
 const keyOf = (taskId) => taskId.slice(taskId.lastIndexOf('#') + 1);
 
+/** As many tools as leave room for the other lines: a dialog has 20 at most (main/confirm.mjs, which also cleans what the project wrote). */
+const MOST_NAMED = 5;
+function exemptLines(exempt) {
+  const { first, more } = firstOf(exempt, MOST_NAMED);
+  return exempt.length === 0 ? [] : [['confirm.engine.start.exempt'], ...first.map((tool) => ['confirm.engine.start.exempt-tool', { tool }]), ...(more === 0 ? [] : [['confirm.engine.start.exempt-more', { more: String(more) }]])];
+}
+
 function dialogOf(order, { version, gates, isKnown }, number) {
   const { taskId, phase, folder, limitUsd, resume } = order;
   const lines = [
@@ -33,7 +41,7 @@ function dialogOf(order, { version, gates, isKnown }, number) {
     typeof version === 'number' ? [`confirm.engine.start.analysis${needsApproval(phase) ? '-approved' : ''}`, { version: String(version) }] : [`confirm.engine.start.analysis-${version}`],
     ['confirm.engine.start.account'], ['confirm.engine.start.limit', { limit: number(limitUsd) }],
     ...(resume === null ? [] : [['confirm.engine.start.resume']]),
-    ...(gates === 'on' ? [] : [[`confirm.engine.start.gates-${gates}`]]),
+    ...(gates.state === 'on' ? [] : [[`confirm.engine.start.gates-${gates.state}`]]), ...exemptLines(gates.exempt),
     ...(isKnown ? [] : [['confirm.engine.start.left-out'], ['confirm.engine.start.still-there']]),
     ['confirm.engine.start.once'],
   ];
@@ -79,7 +87,7 @@ export function createStart({ port, placeOf, gatesAt, factsOf, approved, dataSto
   async function look(order) {
     const place = await placeOf(order.folder);
     if (!isPlaceOf(order, place)) return { reason: 'wrong-folder' };
-    const [gates, facts] = await Promise.all([gatesAt(order.folder, place).catch(() => { note('gates-not-read'); return 'not-read'; }), factsOf(order.taskId)]);
+    const [gates, facts] = await Promise.all([gatesAt(order.folder, place).catch(() => { note('gates-not-read'); return { state: 'not-read', exempt: [] }; }), factsOf(order.taskId)]);
     return { place, gates, version: analysisBefore(order, facts) };
   }
 

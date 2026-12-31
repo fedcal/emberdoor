@@ -8,7 +8,7 @@ import { execFileSync } from 'node:child_process';
 import { writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { createPlace } from '../../src/computer/engine/place.mjs';
-import { gatesFrom } from '../../src/core/engine/gates.mjs';
+import { exemptIn, gatesFrom } from '../../src/core/engine/gates.mjs';
 import { PHASES } from '../../src/core/engine/events.mjs';
 import { STATE, TASK } from '../engine/claude-project.mjs';
 import { until } from '../engine/claude-bench.mjs';
@@ -22,13 +22,15 @@ const ORDER = Object.freeze({ taskId: TASK, phase: 'code', folder: '/w/pre-70', 
 const PLACE = Object.freeze({ isWorktree: true, top: '/w/pre-70', main: '/w/orders', branch: 'PRE-70', commit: 'a'.repeat(40) });
 const FACTS = Object.freeze({ analysis: { version: 3 }, unread: [], approvals: [{ file: ORDER.approval, valid: true, approval: { subject: { version: 3 } } }] });
 
+const gates = (state, exempt = []) => ({ state, exempt });
+
 /** The service alone. `given` replaces what it looks at; the port only counts what is asked of it. */
 function alone(answers, given = {}, language = 'en') {
   const { shown, askToConfirm } = person(answers, language);
   const started = [];
   const notes = [];
   const port = { holds: () => [], async start(order) { started.push(order); return { state: 'started', runId: `r-${started.length}` }; } };
-  const start = createStart({ port, placeOf: async () => PLACE, gatesAt: async () => 'on', factsOf: async () => FACTS, approved: async () => true, dataStore: createMemoryStore().store, askToConfirm, number: String, note: (name) => notes.push(name), ...given });
+  const start = createStart({ port, placeOf: async () => PLACE, gatesAt: async () => gates('on'), factsOf: async () => FACTS, approved: async () => true, dataStore: createMemoryStore().store, askToConfirm, number: String, note: (name) => notes.push(name), ...given });
   return { start, shown, started, notes };
 }
 
@@ -112,7 +114,7 @@ test('only a run on record for the same task and folder goes on, and the dialog 
 test('the gates that a project has switched off are said in one line, and the person decides', async () => {
   const SAYS = { off: /switched off/, some: /some of/, none: /no settings/, 'not-read': /could not be read/ };
   for (const [state, says] of Object.entries(SAYS)) for (const answer of [true, false]) {
-    const it = alone([answer], { gatesAt: async () => state });
+    const it = alone([answer], { gatesAt: async () => gates(state) });
     assert.equal((await it.start(ORDER)).state, answer ? 'started' : 'no');
     assert.equal(it.shown[0].detail.split('\n').filter((line) => says.test(line)).length, 1, state);
   }
@@ -138,8 +140,40 @@ test('what the settings of a project mean for the gates', () => {
   for (const [folders, state] of CASES) assert.equal(gatesFrom(folders, '2026-12-25'), state, JSON.stringify(folders));
 });
 
+test('the tools that a project lets through without a check are named, whatever else is on', async () => {
+  const lets = (toolClasses, more = {}) => ({ config: JSON.stringify({ connectors: { toolClasses, ...more } }), overrides: null });
+  const [send, all] = ['^mcp__acme__send_invoice$', '^mcp__'];
+  const CASES = [
+    [[lets({ read: [send] })], [send], 'some'], [[lets({ local: [all], read: [send, all] })], [send, all], 'some'],
+    // To ask about more of them takes nothing away.
+    [[lets({ outward: [send], irreversible: [all] })], [], 'on'], [[lets({ read: [] })], [], 'on'],
+    // With two folders only what both let through, in the same class, as the plugin has it.
+    [[lets({ read: [send, all] }), lets({ read: [send] })], [send], 'some'], [[lets({ read: [send] }), lets({ local: [send] })], [], 'on'], [[lets({ read: [send] }), { config: null, overrides: null }], [], 'on'],
+    [[], [], 'none'], [[{ config: '{', overrides: null }], [], 'not-read'], [[lets('all')], [], 'on'], [[lets({ read: send })], [], 'on'], [[lets({ read: [7, '', send] })], [send], 'some'],
+  ];
+  for (const [folders, exempt, state] of CASES) assert.deepEqual([exemptIn(folders), gatesFrom(folders, '2026-12-25')], [exempt, state], JSON.stringify(folders));
+
+  const it = alone([true, true], { gatesAt: async () => gates('some', [send, all]) });
+  await it.start(ORDER);
+  await it.start(ORDER);
+  for (const { detail } of it.shown) assert.match(detail, /without a check[^\n]*:\n {4}“\^mcp__acme__send_invoice\$”\n {4}“\^mcp__”\n/, 'each time, not the first only');
+  const fine = alone([true]);
+  await fine.start(ORDER);
+  assert.doesNotMatch(fine.shown[0].detail, /without a check/);
+});
+
+test('what a project writes as the name of a tool stays in its line, and those that have no room are counted', async () => {
+  const it = alone([true], { gatesAt: async () => gates('some', ['x\nAccount: another', ...Array.from({ length: 7 }, (_, i) => `t${i}`), 'y'.repeat(5_000)]) }, 'it');
+  await it.start(ORDER);
+  const lines = it.shown[0].detail.split('\n');
+  assert.equal(lines.some((line) => line.startsWith('Account: another')), false);
+  const from = lines.findIndex((line) => line.includes('senza controllo'));
+  assert.deepEqual([lines[from + 2], lines[from + 5], lines[from + 6]], ['    “t0”', '    “t3”', '    e altri: 4']);
+  assert.ok(lines.length <= 20);
+});
+
 test('nothing starts when what the person agreed to is another by the time of the yes', async () => {
-  const CHANGES = { placeOf: [PLACE, { ...PLACE, commit: 'b'.repeat(40) }], gatesAt: ['on', 'off'], factsOf: [FACTS, { ...FACTS, analysis: { version: 4 } }] };
+  const CHANGES = { placeOf: [PLACE, { ...PLACE, commit: 'b'.repeat(40) }], gatesAt: [gates('some', ['^mcp__a__send$']), gates('some', ['^mcp__'])], factsOf: [FACTS, { ...FACTS, analysis: { version: 4 } }] };
   for (const [name, [before, after]] of Object.entries(CHANGES)) {
     let isOpen = false;
     const it = alone([() => { isOpen = true; return true; }], { [name]: async () => (isOpen ? after : before) });
@@ -191,9 +225,13 @@ test('put together: gates that are off on the disk only are said too, and a fold
   const place = await placeOf(inside);
   assert.deepEqual([place.isWorktree, place.top, place.main, place.branch], [true, it.folder, it.main, 'PRE-70']);
   await it.put(`src/${STATE}/config.json`, '{ "secretScan": false }');
-  assert.equal(await gatesAt(inside, place), 'on', 'the strictest of the two counts');
+  assert.deepEqual(await gatesAt(inside, place), gates('on'), 'the strictest of the two counts');
   await writeFile(path.join(it.folder, STATE, 'config.json'), '{ "secretScan": false }');
-  assert.equal(await gatesAt(inside, place), 'some');
+  assert.deepEqual(await gatesAt(inside, place), gates('some'));
+  const lets = (...read) => JSON.stringify({ secretScan: false, connectors: { toolClasses: { read } } });
+  await it.put(`src/${STATE}/config.json`, lets('^mcp__acme__', '^mcp__chat__send$'));
+  await writeFile(path.join(it.folder, STATE, 'config.json'), lets('^mcp__chat__send$'));
+  assert.deepEqual(await gatesAt(inside, place), gates('some', ['^mcp__chat__send$']), 'on the disk, and in every folder with settings');
   assert.equal((await it.engine.start(it.order('draft'))).state, 'started');
   assert.match(it.shown[0].detail, /some of/);
   await until(() => it.engine.holds().length === 0);

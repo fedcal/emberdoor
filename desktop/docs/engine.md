@@ -89,7 +89,7 @@ task and the run.
    that it names (`approved-files.mjs`). Anything else is `not-approved`.
 5. **The person is asked, each time** (`services/engine/start.mjs`). The dialog names the task, the phase, the folder, the version of the analysis, the account and
    the limit. The app does not know which account it is, and says so. When the project has gates of Emberdoor off, or no settings of it, one line says it, and the person decides;
-   the app changes nothing there. It is read from the commit of the folder and from the disk, and the worse of the two counts. The long
+   another line names the tools that the project lets through without a check (`connectors.toolClasses`, the classes `read` and `local`). The app changes nothing there. All of it is read from the commit of the folder and from the disk, and the worse of the two counts. The long
    explanation of what is left out is in the first dialog of a project only (`engine-projects` keeps that it was read, which allows nothing).
 6. After the yes the folder, the gates and the version of the analysis are looked at again. When one is another, it is `changed`, and nothing starts. The port looks at the
    approval once more too. The yes is spent by this one start.
@@ -118,7 +118,9 @@ A handoff is read by another program, a moment after it was written. The end of 
 (`in-order.mjs`): the port believes no good end that is followed by more work. When a person stops the run nobody waits.
 
 When the app crashes, a file in its own folder says which process was there. At the next start the app looks whether it is still there, by its number and the
-time it began, and **never ends it**: the number can belong to another program by then. The folder stays held until it is gone or the person frees it.
+time it began, and **never ends it**: the number can belong to another program by then. It looks for what that program had started too, by the order of the run.
+The folder stays held until all of it is gone or the person frees it. When `ps` does not answer three times nobody knows, and that holds the folder as well: a stop
+looks again, and the person can free it in the dialog of the system. On Windows only the number is looked at.
 
 ## The dialogs
 
