@@ -57,6 +57,18 @@ test('impact lists the records of what changed and of what it reaches, to the de
   assert.equal(line.length, 1, 'one line of a document is one line of the answer');
 });
 
+test('impact goes to the depth the project configured, for files, tests and records alike, and --depth wins over it', () => {
+  const files = { 'a.mjs': '', 'b.mjs': "import './a.mjs';\n", 'b.test.mjs': "import './b.mjs';\n", 'docs/adr/0001-b.md': 'about `b.mjs`\n' };
+  const root = project({ ...files, '.emberdoor/config.json': '{"graph":{"queryDepth":1}}' });
+  const far = /b\.test\.mjs:1|0001-b\.md:1/;
+  const near = graph(root, 'impact', 'a.mjs', '--live');
+  assert.doesNotMatch(near.text, far);
+  assert.match(near.text, /stopped at depth 1/);
+  const deep = graph(root, 'impact', 'a.mjs', '--live', '--depth', '2');
+  assert.match(deep.text, /^2 {2}b\.test\.mjs:1 .* test$/m);
+  assert.match(deep.text, /^2 {2}docs\/adr\/0001-b\.md:1 {2}constrains {2}b\.mjs/m);
+});
+
 test('impact marks the tests among the files reached, whatever the language calls them', () => {
   const names = ['a.test.mjs', 'a.spec.ts', '__tests__/a.js', 'test/a.mjs', 'e2e/a.mjs'];
   const root = project({ 'a.mjs': '', 'latest.mjs': "import './a.mjs';\n", ...Object.fromEntries(names.map((n) => [n, `import '${n.includes('/') ? '..' : '.'}/a.mjs';\n`])) });
