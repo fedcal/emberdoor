@@ -4,7 +4,7 @@
   "files": {
     "data/outward-tools.json": "4d5b9d40d1bcccdfed6c8005e864f7f6b48328098f5bb0b86d7a6a095c233e0e",
     "hooks/connector-gate.mjs": "a294a9f150371fee2b9d1be2dbf517a166727e3c2a4c7d036ac135ca05e636ad",
-    "hooks/guard-bash.mjs": "b8700c1e625776d37a4d939bf10363e987cb5a9a7dbbd95b384b900997b527e0",
+    "hooks/guard-bash.mjs": "d46857d628be6c18a4a36d63e42a6a9d15044f0da064105b4e88888c17bf6bc4",
     "hooks/guard-write.mjs": "55cb51bc7836e928198ba3ea86890ec4292a94f10202e9d977da92bac35434bf",
     "hooks/hooks.json": "9fbfe1a163f431daad2e52ee08ff21c576ff1fc598d74c217fe23d3bf56b1961",
     "hooks/lateral-inject.mjs": "6f0a4bc30c8dc5e2fbef49dc73d8832074c65fcdda357a3cd0f8055d90caff78",
@@ -95,7 +95,7 @@
     "lib/shell-flow.mjs": "8fdd31ac7f3ac7992a568e4b9195b4e5c2c32e4285be4a43c5ac9bd58b37f65e",
     "lib/shell-line.mjs": "0bb97e6fafde14c5f5d117f9d77fd547d186d5892936bf6aaf0ca1c7fbd374b8",
     "lib/shell-pwsh.mjs": "aad77d1e1470522b4bce2ed52597f9de916b5df11c879ea22c097687aba5b918",
-    "lib/shell-questions.mjs": "e094283a49af28b9cd67d235b7e4249c1af3a8996ecb92a08f4658ee6fb4acf0",
+    "lib/shell-questions.mjs": "5a06938958f9a2970ac8a365f506606a889e2c2895bab38e92acec92eeacd703",
     "lib/shell-run.mjs": "296d198e3ec92513e35b252d5ee12e2fa97e067f435851136413d2976898dbfb",
     "lib/shell-values.mjs": "7841f28cddd3e6d050f01066ec416d5b3a896fa39a1d8cf5eca2a1716045f339",
     "lib/shell-vars.mjs": "6bd67a887ae5afbf1d13c899ea58183b0017a2e0abc044ac0206c2c6dab53937",

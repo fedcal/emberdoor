@@ -70,8 +70,8 @@ import { everyCommand, onlyPrints } from '../lib/run-options.mjs';
 import { spelledOut } from '../lib/spelled-words.mjs';
 import { decideCall, decideReason } from '../lib/decide-call.mjs';
 import { onlyCommits } from '../lib/only-reads.mjs';
-import { placedCommands } from '../lib/placed-commands.mjs';
-import { COMMIT, NOT_TOLD, REMOVAL, UNWATCHED, shellQuestions } from '../lib/shell-questions.mjs';
+import { placedCommands, withoutHeredocs } from '../lib/placed-commands.mjs';
+import { COMMIT, DISCARD, NOT_TOLD, REMOVAL, UNWATCHED, mayDiscard, shellQuestions } from '../lib/shell-questions.mjs';
 
 // bash executes `r\m -rf x` as `rm -rf x`, so the escapes come out before anything matches.
 const unescape = (cmd) => cmd.replace(/\\(?=[A-Za-z])/g, '');
@@ -419,15 +419,23 @@ function protectedQuestion() {
  * and for bash that is proven for one form of commit only (lib/only-reads.mjs): in doubt, ask.
  */
 function personQuestion() {
-  const call = tool === POWERSHELL ? decideCall(text, null) : decideCall(full);
+  const call = tool === POWERSHELL ? decideCall(text, null) : [full, ...spelledOut(full)].map((reading) => decideCall(reading, full)).find(Boolean);
   if (!call || (tool !== POWERSHELL && onlyCommits(full))) return null;
   recordMetric(root, { kind: 'gate_escalated', gate: 'person-decision', tool, ...skillFields });
   return { gate: 'person-decision', why: decideReason(call, root), wayOut: 'This rule has no override: only the person can answer.' };
 }
 
+/** Every text of the call for the questions that read whole commands: without the notes and programs that heredocs hold. */
+let placed = null;
+function placedTexts() {
+  const kept = tool === POWERSHELL ? text : withoutHeredocs(text);
+  placed ??= kept === text ? texts : everyCommand(kept);
+  return placed;
+}
+
 /** A write to the settings of Claude Code that switches the hooks off, or does not say what it writes, or null. */
 function hooksOffQuestion() {
-  const ended = endsPlugin(text, () => placedCommands(text, sessionCwd, { pwsh: tool === POWERSHELL }));
+  const ended = texts.some((reading) => reading.includes('plugin')) && placedTexts().some((reading) => endsPlugin(reading, () => placedCommands(reading, sessionCwd, { pwsh: tool === POWERSHELL })));
   const [first = ended ? { off: 'program', rel: 'claude plugin' } : undefined] = writeVerdicts.flatMap((v) => v.watched).flatMap(({ target, rel, contents, what }) => {
     const off = shellSwitchesOff(command, what === 'file' ? textOf(target) : '', contents, what);
     return off ? [{ off, rel }] : [];
@@ -444,6 +452,12 @@ const work = workIn(text);
 // The same question about a default value that the command holds is put once.
 for (const reading of tool === POWERSHELL ? [] : spelledOut(text, { defaults: true })) {
   work.questions.push(...workIn(reading).questions.filter((q) => !work.questions.some((known) => known.gate === q.gate)));
+}
+// Work that is thrown away is looked for in every text the rules read. The other two depend on the folder, which an inner text does not tell.
+for (const reading of texts.some(mayDiscard) ? placedTexts() : []) {
+  if (reading === text || !mayDiscard(reading)) continue;
+  if (work.questions.some((known) => known.gate === DISCARD)) break;
+  work.questions.push(...workIn(reading).questions.filter((q) => q.gate === DISCARD));
 }
 
 /** The questions about ordinary work that no override covers. A commit that the project denies ends the run. */

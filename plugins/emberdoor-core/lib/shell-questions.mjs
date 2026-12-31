@@ -45,6 +45,9 @@ export const REMOVAL_WHY = 'It deletes or moves the folder that holds this proje
 export const NOT_TOLD = 'Emberdoor could not tell whether a commit in this session goes to the default branch, so it let it pass and did not ask. '
   + 'Either the command does not say which folder it commits in, or the repository does not say which branch is its default. For the second, where the repository has a remote, `git remote set-head origin --auto` records it.';
 
+/** Every command of DISCARD has a word of each. */
+const MAY_DISCARD = Object.freeze([/\bgit\b/i, /\b(?:branch|stash|checkout|restore|worktree)\b/]);
+export const mayDiscard = (text) => MAY_DISCARD.every((words) => words.test(text));
 const WORTH_READING = /\b(?:git|rm|mv|rmdir|rd|ri|del|erase|mi|move|ren|rni)\b|remove-item|move-item|rename-item/i;
 const GLOBAL_WITH_VALUE = new Set(['-c', '--namespace', '--exec-path', '--config-env']);
 /** Git accepts a long option cut short. */

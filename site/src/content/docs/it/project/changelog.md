@@ -88,6 +88,8 @@ lockstep: un solo numero di rilascio, un solo tag `vX.Y.Z`.
 
 ### Security
 
+- The rules on shell commands read each word as the program receives it, also inside another command and after a long
+  message: writing a word in another way did not change the answer in the forms we tested. Ordinary commands keep theirs.
 - Claude now asks in more cases before a plugin of Emberdoor is switched off or removed, in the settings of Claude Code or
   with `claude plugin`. We recommend that you update. If you want it off, answer yes: the question has no override.
 

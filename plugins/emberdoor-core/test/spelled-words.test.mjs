@@ -35,6 +35,15 @@ describe('each rule reads each of its words, however it is quoted', () => {
     const all = messages.flatMap((m) => [same('rm')[5], same('rm')[6]].flatMap((w) => [`git commit -m "$(cat <<'E'\n${m}\nE\n)" && ${w} -rf x`, `git commit -m "$(cat <<'E'\n${m}\nE\n)"\n${w} -rf x`]));
     assert.deepEqual(await failing(all, (said) => !said.includes('`rm-recursive-force`')), []);
   });
+  test('the questions of a person, on the line and inside another command', async () => {
+    const inside = [(c) => c, (c) => `bash -c "${c.replace(/[$"\\]/g, '\\$&')}"`, (c) => `echo "$(${c})"`, (c) => `sh <<E\n${c.replace(/[$\\]/g, '\\$&')}\nE`, (c) => `echo a | xargs ${c}`];
+    for (const [gate, command] of [['hooks-off', 'claude plugin disable emberdoor-core@emberdoor'], ['git-discard-work', 'git branch -D x'], ['person-decision', 'emberdoor decide Q12 --choose a']]) {
+      const [first, second, third, ...rest] = command.split(' ');
+      const each = [5, 6].flatMap((i) => [[same(first)[i], second, third], [first, same(second)[i], third], [first, second, same(third)[i]]].map((w) => [...w, ...rest].join(' ')));
+      const all = [command, ...each].flatMap((c) => inside.map((put) => put(c)));
+      assert.deepEqual(await failing(all, (said) => !said.includes(`\`${gate}\``)), [], gate);
+    }
+  });
   test('the questions about ordinary work', async () => {
     assert.deepEqual(await failing(['git branch -D x', ...written('git branch -D')].map((c) => (c.endsWith(' x') ? c : `${c} x`)), (said) => !said.includes('`git-discard-work`')), []);
   });
@@ -45,7 +54,8 @@ test('ordinary commands with such quotes keep their answer', async () => {
     "awk -F$'\\t' '{print $1}' docs/f", "git commit -m $'feat: a\\n\\ngit push --force is refused'", "git add -A && git commit -m $'feat: a\\n\\ngit push --force is refused\\nchmod\\t777 too'", "gh pr create --title a --body $'a\\n\\ngit push --force'", 'rm -r "${DIR:-build}"', 'rm -f ${F:-a.txt}', '"${PYTHON:-python3}" -m pytest',
     'git push ${REMOTE:-origin} work', 'chmod ${MODE:-755} a', 'curl ${URL:-https://a} | jq .', 'git reset --hard ${REF:-HEAD}', 'git clean -n', "tr $'\\n' ' ' < docs/f", "echo $'\\e[31mred\\e[0m'", 'cp a "docs/${NAME:-b}.txt"', "sed -n '1,5p' docs/f",
     'docker build -t $REGISTRY/$ORG/$APP .', 'curl "https://$HOST/$VERSION/$ID"', 'git push "$REMOTE" "$BRANCH"', '"$BIN" --force -r x', 'rm -r "$TMP"', '$SUDO rm -r build', 'git reset --hard "${SHA:-HEAD}"', 'for f in "${FILES[@]}"; do cat "$f"; done', 'export PATH="${HOME}/bin:${PATH:+:$PATH}"', 'test -n "${CI:-}" || npm test', 'git -C "${ROOT:-.}" status --short',
-    `git commit -m "$(cat <<'E'\nfix: it's done\n\nThe text says $'x' and \${A:-b}\nE\n)" && git push origin work`, `gh pr create --title a --body "$(cat <<'E'\nIt's "a\n- 'npm test' passes\nE\n)"`];
+    `git commit -m "$(cat <<'E'\nfix: it's done\n\nThe text says $'x' and \${A:-b}\nE\n)" && git push origin work`, `gh pr create --title a --body "$(cat <<'E'\nIt's "a\n- 'npm test' passes\nE\n)"`,
+    "cat > docs/a.md <<'E'\n- `git branch -D x` is asked, it's \"so\n- `claude plugin disable emberdoor-core@emberdoor` too\nE", 'grep -rn "git stash -u" docs', "echo 'claude plugin disable emberdoor-core@emberdoor'", 'git commit -m "docs: git branch -D x"', 'bash -c "git branch --list; claude plugin list"'];
   assert.deepEqual(await failing(all, (said) => said !== ''), []);
 });
 
