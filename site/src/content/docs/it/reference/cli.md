@@ -282,7 +282,8 @@ Uscita 0 significa che non è stato trovato alcuno schema noto e che nulla di in
 letto, non che l'albero sia sicuro; 1 indica un rilievo pari o superiore alla soglia, 2 non misurabile: qualcosa è stato
 saltato o è illeggibile, non c'era nulla da analizzare, oppure il comando non è potuto girare, compreso un
 errore d'uso. I file di decisioni del progetto analizzato valgono solo se indicati con `--config`,
-`--baseline` o `--suppressions`. Lo scanner è una prima parte (M96): non c'è `doctor --security`, la
+`--baseline` o `--suppressions`. `emberdoor doctor --security` esegue lo stesso scanner con le stesse opzioni.
+Lo scanner è una prima parte (M96): la
 convalida del SARIF con lo schema non è provata nei test, non è mai girato su Windows e il criterio sui
 codici di uscita attende una revisione indipendente. Vedi [Analizza la configurazione del tuo agente](/it/how-to/scan-agent-surface/).
 

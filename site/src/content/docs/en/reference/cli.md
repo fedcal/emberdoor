@@ -287,7 +287,7 @@ a `finding.v1` with its rule id, fingerprint, layer and source kind.
 Exit 0 says no known pattern was found and nothing met was left unread, not that the tree is safe; 1 is a finding at or above the threshold, 2 could not measure: something was skipped or
 unreadable, nothing to scan was found, or the command could not run, a usage error included. Decision
 files of the scanned project apply only when named with `--config`, `--baseline` or `--suppressions`.
-The scanner is a first slice (M96): no `doctor --security`, no tested SARIF schema validation, no run on
+`emberdoor doctor --security` runs the same scanner with the same options. It is a first slice (M96): no tested SARIF schema validation, no run on
 Windows, and its exit-code box awaits an independent review. See [Scan your agent configuration](/en/how-to/scan-agent-surface/).
 
 ## `emberdoor inventory`

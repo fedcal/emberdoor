@@ -224,7 +224,9 @@ function nodeRuntimeCheck() {
   };
 }
 
-async function doctor() {
+async function doctor(args = []) {
+  // One scanner, two ways in (M96, D80): what follows `--security` is what `emberdoor scan` takes.
+  if (args[0] === '--security') { process.exitCode = scanCommand(args.slice(1), { root: ROOT }); return; }
   const checks = [];
   const add = (ok, label, detail = '') => checks.push({ status: ok ? 'ok' : 'fail', label, detail });
 
@@ -1139,7 +1141,8 @@ function help() {
 
   emberdoor init                  create or repair .emberdoor state in this project
   emberdoor doctor                check state, memory, runbooks, artifacts, hook integrity,
-                                MCP health and coexistence (exit 0 ok, 1 failed, 2 could-not-measure)
+                                MCP health and coexistence (exit 0 ok, 1 failed, 2 could-not-measure);
+                                --security runs \`emberdoor scan\`, with the same options and result
   emberdoor memory index          rebuild the memory index
   emberdoor memory search <q>     search stored facts
   emberdoor memory candidates     list pending correction candidates (not memory)

@@ -3,7 +3,7 @@ title: Analizza la configurazione del tuo agente
 description: Scopri senza rete che cosa la configurazione del tuo agente permette al codice, e controlla un plugin o un repository prima di installarlo o aprirlo.
 sidebar:
   order: 4
-last_reviewed: "2026-12-24"
+last_reviewed: "2026-12-31"
 ---
 
 Usa questa pagina prima di lasciare un agente a lavorare da solo, prima di installare un plugin e prima
@@ -17,6 +17,8 @@ Gli esempi scrivono `emberdoor`; il comando completo è nel [riferimento della C
 ```bash
 emberdoor scan
 ```
+
+`emberdoor doctor --security` è lo stesso comando con un altro nome: stesse opzioni, stesso rapporto, stesso codice di uscita.
 
 Legge le impostazioni utente, quelle di progetto e locali, `.mcp.json`, i file di istruzioni, la memoria
 e i plugin abilitati. Ogni rilievo indica il livello, il file e la riga, e dice che cosa consente.
@@ -80,6 +82,21 @@ emberdoor scan --list-rules --json
 Il primo comando stampa il numero delle regole e ciascuna con la sua gravità. Il secondo stampa anche,
 per le regole che ne hanno uno, il campo `blind`: che cosa quella regola non vede. La gravità dipende da
 che cosa il rilievo consente. Non c'è un punteggio.
+
+### Le regole su ciò che cambia dopo la revisione
+
+| Regola | Scatta su | Non scatta su |
+|---|---|---|
+| `instruction-remote-source` | Una skill o un agente a cui si dice di prendere le istruzioni da un indirizzo, o che carica una pagina all'avvio | Un indirizzo che indica un solo commit o una sola versione, con accanto uno SHA-256 e il comando o la parola che lo confronta |
+| `instruction-no-read` (euristica) | "Do not read the script" e varianti vicine, in inglese | "Read the script before you run it" |
+| `exec-download-program` | Un hook o uno script che scarica un file e lo rende eseguibile, o lo salva come programma | Un file di dati scaricato |
+| `hook-path-from-project` | Un hook dell'utente o di un plugin che esegue un file con un percorso del progetto aperto, anche relativo | Uno script del plugin che riceve il progetto come argomento; gli hook propri del progetto |
+| `asset-prints-env-file` | `cat .env` e simili in un'istruzione o in uno script | `.env.example`, `.sample`, `.template`; una ricerca che non stampa righe |
+
+Prima del rilascio le cinque regole sono state provate su 4.342 file di skill, agenti e comandi installati
+su una macchina. La regola sugli indirizzi è scattata due volte, una a ragione e una discutibile. La lettura
+di quel campione ha dato forma alle regole, quindi non dice nulla su file nuovi. Che l'impronta sia
+confrontata si legge nel testo; lo scanner non scarica nulla.
 
 ## Accetta i rilievi che hai valutato
 
@@ -234,5 +251,5 @@ Lo scanner è la prima parte della milestone M96. Restano aperti: il criterio di
 uscita, finché una revisione indipendente non conferma le ultime correzioni; la convalida del SARIF con uno
 schema versionato; l'analisi di Emberdoor stesso in CI, configurata come non bloccante; la regola sui bit
 di permesso su Windows, mai eseguita su una macchina Windows (come tutta la gestione dei percorsi Windows
-dello scanner); e `emberdoor doctor --security`, che non esiste. I soli numeri sul rilevamento sono quelli
+dello scanner). I soli numeri sul rilevamento sono quelli
 qui sopra; non c'è un tasso generale.
