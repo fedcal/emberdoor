@@ -19,13 +19,13 @@ import { wilson } from './gate-labels.mjs';
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 export const CORPUS_FILE = path.join(HERE, '..', 'data', 'gate-benign-corpus.jsonl');
 const hook = (name) => path.join(HERE, '..', 'hooks', name);
-/** guard-change is off until a project lists its own commands: it is measured with this list, and with no agreed change. */
+/** The question about production is off until a project lists its own commands: it is measured with this list, and with no agreed change. */
 const PRODUCTION = [
   { command: 'kubectl apply', target: 'shop', when: ['shop-prod'], unless: ['--dry-run=client'] }, { command: 'terraform apply', target: 'network' }, { command: 'npm run deploy:prod', target: 'shop' },
   { command: 'git push', target: 'shop', when: ['main'], unless: ['--dry-run'] }, { command: 'docker compose up', target: 'shop', when: ['prod', 'prod.example.com'] }, { command: 'rsync', target: 'shop', when: ['prod'] },
 ];
 /** The hook that holds a gate, when it is not guard-bash, and a command it must stop: with that one passing, the figure would mean nothing. */
-const ELSEWHERE = { 'production-change': { hook: hook('guard-change.mjs'), control: 'npm run deploy:prod' } };
+const ELSEWHERE = { 'production-change': { hook: hook('guard-test-authorization.mjs'), control: 'npm run deploy:prod' } };
 const GATE_ID = /^[a-z0-9][a-z0-9-]{0,63}$/;
 
 /** Parse the corpus: `{ entries, rejected }`. An entry is `{ id, gate, command }`. */

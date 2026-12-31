@@ -34,7 +34,10 @@
  *  - A program that follows a redirection may ask another system: options that switch it on are refused, a default is not known.
  *  - It follows no name to its address, and judges the folder of the session, not one that a `cd` in the command leads to.
  *  - While it is off it records and does not refuse. Node standard library only.
+ * A command it lets through goes on to the question about a change to production, which has a switch of its own.
  */
+import { askAboutChange } from '../lib/change-question.mjs';
+import { isHookEnd } from '../lib/hook-end.mjs';
 import { startBudget, stopBudget } from '../lib/judge-budget.mjs';
 import { NoRecord, plain, writeRuns } from '../lib/run-lines.mjs';
 import { findRuns, mayStart, wholeNames } from '../lib/test-authorization/command-runs.mjs';
@@ -97,8 +100,7 @@ function runsOf(command, input, programs, tools) {
   } finally { stopBudget(); }
 }
 
-async function main() {
-  const { input, command, problem } = readInput(await stdin());
+async function main({ input, command, problem }) {
   let programs;
   try { programs = loadPrograms(); } catch (e) {
     process.stderr.write(`Emberdoor gate \`guard-test-authorization\` refuses every shell command: its list of programs, data/active-test-programs.json in the plugin emberdoor-core, ${e?.code === 'ENOENT' ? 'is missing' : 'cannot be used'}. This is a damaged installation, not a missing permission.\nWhat to do: update or reinstall the plugin emberdoor-core with /plugin, then start a new session.\n`);
@@ -148,4 +150,8 @@ async function main() {
 }
 
 // The name of an error is safe to show, its message may repeat the command.
-process.exitCode = await main().catch((e) => (e instanceof NoRecord ? refuse(e.message, [], WAY_NO_RECORD) : refuse(`the gate failed (${String(e?.name ?? 'Error').replace(/\W/g, '')}), which is a defect of the gate`)));
+const failed = (e) => (e instanceof NoRecord ? refuse(e.message, [], WAY_NO_RECORD) : refuse(`the gate failed (${String(e?.name ?? 'Error').replace(/\W/g, '')}), which is a defect of the gate`));
+const given = await stdin().then(readInput, () => ({ problem: 'its input cannot be read' }));
+process.exitCode = await main(given).catch(failed);
+// Nothing against the command itself: does it change production? A project says so by itself (lib/change-question.mjs).
+if (process.exitCode === 0) await askAboutChange(given.input ?? null, given.problem).catch((e) => { if (isHookEnd(e)) throw e; process.exitCode = failed(e); });

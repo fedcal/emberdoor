@@ -108,7 +108,7 @@ Each answers 0 when there is nothing to correct and 2 when it could not measure.
 
 ## Ask before a change in production
 
-`emberdoor-core` has a gate for this, `guard-change`. It is off until you switch it on and list your own commands:
+`emberdoor-core` has a gate for this, `production-change`, asked by the hook `guard-test-authorization.mjs`. It is off until you switch it on and list your own commands:
 
 ```json title=".emberdoor/config.json"
 {

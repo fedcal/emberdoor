@@ -36,7 +36,7 @@
     "changeGate": {
       "type": "object",
       "readBy": [
-        "emberdoor-core/hooks/guard-change.mjs"
+        "emberdoor-core/lib/change-question.mjs"
       ],
       "description": "enabled: true asks before a command that changes production when no agreed change covers it. Off when you write nothing. commands: your own list of { command, target, when, unless }. command: the program and the words that make it a change, for example kubectl apply. target: the name of the system, as in the register production-changes. when: words of which one stands in the command when it is about production; without it, always. unless: words that make it change nothing, such as --dry-run=client."
     }

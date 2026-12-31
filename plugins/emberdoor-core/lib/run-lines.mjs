@@ -1,6 +1,6 @@
 /**
  * The lines a gate writes in .emberdoor/audit/actions.jsonl for the runs it let through. One place for the gates that must leave
- * a trace: guard-test-authorization and guard-change.
+ * a trace: the gate of active tests and the question about production.
  *
  *   writeRuns({ tools, root, file, source }, input, runs, now, extra)   one line for each run, or throws NoRecord
  *   plain(text)                                                         without the characters that move a cursor

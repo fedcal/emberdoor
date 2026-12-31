@@ -7,7 +7,7 @@ last_reviewed: "2026-12-31"
 ---
 
 <!-- gen:summary -->
-`emberdoor-core` registra 19 script di hook su 12 eventi in `plugins/emberdoor-core/hooks/hooks.json`, in 29 voci (`guard-bash.mjs` è registrato quattro volte: `Bash` e `PowerShell`, ciascuno su `PreToolUse` e `PreSkillShellCommand`; su `PreToolUse` il primo copre anche lo strumento `Monitor`). Ogni voce che imposta `onFailure: "block"` è un gate: `guard-bash.mjs`, `guard-write.mjs`, `connector-gate.mjs`, `guard-test-authorization.mjs`, `guard-change.mjs`.
+`emberdoor-core` registra 18 script di hook su 12 eventi in `plugins/emberdoor-core/hooks/hooks.json`, in 25 voci (`guard-bash.mjs` è registrato quattro volte: `Bash` e `PowerShell`, ciascuno su `PreToolUse` e `PreSkillShellCommand`; su `PreToolUse` il primo copre anche lo strumento `Monitor`). Ogni voce che imposta `onFailure: "block"` è un gate: `guard-bash.mjs`, `guard-write.mjs`, `connector-gate.mjs`, `guard-test-authorization.mjs`.
 <!-- /gen:summary -->
 
 Tutte le voci usano la *forma exec* degli hook (`command` + `args`, mai una pipeline di shell), così girano senza modifiche su Linux, macOS e Windows.
@@ -29,15 +29,11 @@ registrano una metrica.
 | `PreToolUse` | `Write\|Edit\|NotebookEdit` | `guard-write.mjs` | 15 s | `block` |
 | `PreToolUse` | `mcp__.*` | `connector-gate.mjs` | 15 s | `block` |
 | `PreToolUse` | `Bash\|Monitor` | `guard-test-authorization.mjs` | 15 s | `block` |
-| `PreToolUse` | `Bash\|Monitor` | `guard-change.mjs` | 15 s | `block` |
 | `PreToolUse` | `PowerShell` | `guard-test-authorization.mjs` | 15 s | `block` |
-| `PreToolUse` | `PowerShell` | `guard-change.mjs` | 15 s | `block` |
 | `PreSkillShellCommand` | `Bash` | `guard-bash.mjs` | 15 s | `block` |
 | `PreSkillShellCommand` | `PowerShell` | `guard-bash.mjs` | 15 s | `block` |
 | `PreSkillShellCommand` | `Bash` | `guard-test-authorization.mjs` | 15 s | `block` |
-| `PreSkillShellCommand` | `Bash` | `guard-change.mjs` | 15 s | `block` |
 | `PreSkillShellCommand` | `PowerShell` | `guard-test-authorization.mjs` | 15 s | `block` |
-| `PreSkillShellCommand` | `PowerShell` | `guard-change.mjs` | 15 s | `block` |
 | `PostToolUse` | `Write\|Edit` | `validate-contract.mjs` | 20 s | — |
 | `PostToolUse` | `Read\|Grep\|Write\|Edit\|NotebookEdit` | `track-read.mjs` | 10 s | — |
 | `PostToolUse` | `Agent\|Task` | `receipt-relay.mjs` | 10 s | — |

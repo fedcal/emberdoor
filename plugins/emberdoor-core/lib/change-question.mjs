@@ -1,7 +1,7 @@
-#!/usr/bin/env node
 /**
- * PreToolUse and PreSkillShellCommand (Bash, Monitor, PowerShell): a command that changes production, and that no written change
- * covers now, is asked about (ROADMAP M117, REQ-CONS-TECH-043).
+ * The question about a change to production: a command that makes one, and that no written change covers now, is asked about
+ * (ROADMAP M117, REQ-CONS-TECH-043). Asked by hooks/guard-test-authorization.mjs, which reads the same calls, when it has
+ * nothing against the command itself: a hook of its own took a process for every shell command, also where nobody uses this.
  *
  * Off until the project writes, in .emberdoor/config.json, which of its own commands change production:
  *   "service": { "changeGate": { "enabled": true, "commands": [
@@ -9,7 +9,7 @@
  * `target` is the name used in the register production-changes. `when`: words of which one stands in the command when it is about
  * production. `unless`: words that make it change nothing.
  *
- * VERIFIABLE BEHAVIOUR CONTRACT, each line pinned by test/guard-change.test.mjs:
+ * VERIFIABLE BEHAVIOUR CONTRACT, each line pinned by test/change-question.test.mjs:
  *  1. Off or absent: exit 0, silence, no line in the record.
  *  2. A listed command, and no change that names the target, is agreed and is inside its time: `ask`, with what is missing. An
  *     agreed change that covers it: exit 0, silence, and one line in .emberdoor/audit/actions.jsonl with the changeId.
@@ -28,38 +28,38 @@
  */
 import path from 'node:path';
 
-import { configState, decide, emberdoorInitialised, noOpinion, oneLine, readConfig, readGateInput, recordMetric } from '../lib/emberdoor.mjs';
-import { isHookEnd } from '../lib/hook-end.mjs';
-import { startBudget, stopBudget } from '../lib/judge-budget.mjs';
-import { readPlain } from '../lib/safe-write.mjs';
-import { stateBases, stateFiles } from '../lib/state-folders.mjs';
-import { governing } from '../lib/test-authorization/governing.mjs';
+import { isHookEnd } from './hook-end.mjs';
+import { startBudget, stopBudget } from './judge-budget.mjs';
+import { readPlain } from './safe-write.mjs';
+import { stateBases, stateFiles } from './state-folders.mjs';
+import { governing } from './test-authorization/governing.mjs';
 
 /** As the gate of active tests: the reader answers well inside the time of the hook up to here. */
 const MAX_COMMAND = 64_000;
 const MAX_REASONS = 6;
 const WAY = 'What to do: write the change in the register production-changes (`emberdoor register show production-changes`) and let a person agree to it, or say yes here if this change is meant now. For an emergency, write a row of the kind "emergency" with its reason.';
 
+const textOf = (file) => { try { return readPlain(file); } catch { return ''; } };
+/** Does a setting above the folder name the gate, perhaps with letters written as codes? Where none does, nothing more is loaded. */
+const isNamed = (chain) => chain.flatMap((root) => stateFiles(root, 'config.json')).some((file) => /changeGate|\\u/.test(textOf(file)));
+
 /** Each project above the folder that switched the gate on, with its own list and its own register. */
-function switchedOn(cwd) {
-  const { chain } = governing(cwd, { stateBases });
+function switchedOn(chain, { configState, readConfig }) {
   return chain.flatMap((root) => stateFiles(root, 'config.json').flatMap((file) => {
     const setting = readConfig(root, { file }).config.service?.changeGate;
     if (setting !== undefined) return setting?.enabled === true ? [{ root, setting }] : [];
     // A file that cannot be read may have switched it on: when its text names the gate, it is not taken as off.
-    let text = '';
-    try { text = readPlain(file); } catch { return []; }
-    return configState(root) === 'unreadable' && text.includes('changeGate') ? [{ root, setting: null }] : [];
+    return configState(root) === 'unreadable' && textOf(file).includes('changeGate') ? [{ root, setting: null }] : [];
   }));
 }
 
-function answer(input, root, head, reasons) {
+function answer({ decide, oneLine, recordMetric }, input, { root, head, reasons }) {
   const shown = reasons.slice(0, MAX_REASONS).map((r) => `- ${oneLine(r).slice(0, 400)}`);
   if (reasons.length > MAX_REASONS) shown.push(`- and ${reasons.length - MAX_REASONS} more`);
   const event = input.hook_event_name === 'PreSkillShellCommand' ? 'PreSkillShellCommand' : 'PreToolUse';
   const kind = event === 'PreToolUse' ? 'ask' : 'deny';
   recordMetric(root, { kind: kind === 'ask' ? 'gate_escalated' : 'gate_blocked', gate: 'production-change', tool: String(input.tool_name ?? '').slice(0, 200) });
-  decide(event, kind, [`Emberdoor gate \`guard-change\`: ${oneLine(head)}`, ...shown, WAY].join('\n'));
+  decide(event, kind, [`Emberdoor gate \`production-change\`: ${oneLine(head)}`, ...shown, WAY].join('\n'));
 }
 
 async function judge(input, projects) {
@@ -69,7 +69,7 @@ async function judge(input, projects) {
     return { root: projects[0].root, head: 'its input holds no command, so it cannot tell whether this changes production.', reasons: [] };
   }
   const [{ readSetting, changesIn, coverOf, namedIn }, { gateTools: tools, readGateRegister }, { auditFile }, { outsideLink }, { writeRuns, NoRecord }] = await Promise.all([
-    import('../lib/change-gate.mjs'), import('../lib/test-authorization.mjs'), import('../lib/test-authorization/gate-switch.mjs'), import('../lib/test-authorization/governing.mjs'), import('../lib/run-lines.mjs'),
+    import('./change-gate.mjs'), import('./test-authorization.mjs'), import('./test-authorization/gate-switch.mjs'), import('./test-authorization/governing.mjs'), import('./run-lines.mjs'),
   ]);
   const now = new Date();
   const covered = [];
@@ -107,16 +107,21 @@ async function judge(input, projects) {
   return null;
 }
 
-const { input, problem } = await readGateInput();
-let projects = [];
-let verdict = null;
-try {
-  projects = switchedOn(typeof input?.cwd === 'string' && input.cwd ? input.cwd : undefined).filter(({ root }) => emberdoorInitialised(root));
-  if (projects.length) verdict = problem ? { root: projects[0].root, head: 'its input cannot be read, so it cannot tell whether this changes production.', reasons: [problem] } : await judge(input, projects);
-} catch (e) {
-  if (isHookEnd(e)) throw e;
-  // The name of an error is safe to show, its message may repeat the command.
-  verdict = { root: projects[0]?.root ?? path.resolve('.'), head: `the gate failed (${String(e?.name ?? 'Error').replace(/\W/g, '')}), which is a defect of the gate, so it cannot tell whether this changes production.`, reasons: [] };
+/** `input`: what the hook was given, null when that could not be read, and then `problem` says why. Ends the hook when there is something to ask. */
+export async function askAboutChange(input, problem = null) {
+  const { chain } = governing(typeof input?.cwd === 'string' && input.cwd ? input.cwd : undefined, { stateBases });
+  if (!isNamed(chain)) return;
+  const kernel = await import('./emberdoor.mjs');
+  let projects = [];
+  let verdict = null;
+  try {
+    if (input) kernel.setEventContext(input);
+    projects = switchedOn(chain, kernel).filter(({ root }) => kernel.emberdoorInitialised(root));
+    if (projects.length) verdict = input ? await judge(input, projects) : { root: projects[0].root, head: 'its input cannot be read, so it cannot tell whether this changes production.', reasons: [problem] };
+  } catch (e) {
+    if (isHookEnd(e)) throw e;
+    // The name of an error is safe to show, its message may repeat the command.
+    verdict = { root: projects[0]?.root ?? path.resolve('.'), head: `the gate failed (${String(e?.name ?? 'Error').replace(/\W/g, '')}), which is a defect of the gate, so it cannot tell whether this changes production.`, reasons: [] };
+  }
+  if (verdict) answer(kernel, input ?? {}, verdict);
 }
-if (verdict) answer(input ?? {}, verdict.root, verdict.head, verdict.reasons);
-else noOpinion();

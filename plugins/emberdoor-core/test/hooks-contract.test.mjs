@@ -173,7 +173,7 @@ function buildCases(root) {
       input: { tool_name: 'mcp__acme__send_invoice', tool_input: { to: 'someone' } },
     },
     {
-      file: 'guard-change.mjs',
+      file: 'guard-test-authorization.mjs',
       label: 'asks before a listed production command',
       eventName: 'PreToolUse',
       input: { tool_name: 'Bash', tool_input: { command: 'npm run deploy:prod' } },
@@ -245,10 +245,10 @@ describe('protocol conformance for every decision-emitting hook', () => {
     assertProtocolConformance(c.eventName, out);
   });
 
-  test('guard-change.mjs — asks before a listed production command (PreToolUse/ask, opted in)', () => {
+  test('guard-test-authorization.mjs — asks before a listed production command (PreToolUse/ask, opted in)', () => {
     const own = initRoot();
     fs.writeFileSync(path.join(own, '.emberdoor', 'config.json'), JSON.stringify({ service: { changeGate: { enabled: true, commands: [{ command: 'npm run deploy:prod', target: 'shop' }] } } }));
-    const c = cases().find((x) => x.file === 'guard-change.mjs');
+    const c = cases().find((x) => x.label === 'asks before a listed production command');
     assertProtocolConformance(c.eventName, runHook(c.file, c.input, own));
   });
 

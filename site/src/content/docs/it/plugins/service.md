@@ -109,7 +109,7 @@ Ognuno risponde 0 quando non c'è nulla da correggere e 2 quando non ha potuto m
 
 ## Chiedere prima di una modifica in produzione
 
-`emberdoor-core` ha un blocco per questo, `guard-change`. È spento finché non lo accendi ed elenchi i tuoi comandi:
+`emberdoor-core` ha un blocco per questo, `production-change`, posto dall'hook `guard-test-authorization.mjs`. È spento finché non lo accendi ed elenchi i tuoi comandi:
 
 ```json title=".emberdoor/config.json"
 {

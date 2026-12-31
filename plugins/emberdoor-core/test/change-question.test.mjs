@@ -8,7 +8,7 @@ import { fileURLToPath } from 'node:url';
 import { spawnSync } from './bounded-spawn.mjs';
 import { LONG, at, ledger, project } from './authorization-fixture.mjs';
 
-const HOOK = fileURLToPath(new URL('../hooks/guard-change.mjs', import.meta.url));
+const HOOK = fileURLToPath(new URL('../hooks/guard-test-authorization.mjs', import.meta.url));
 const COMMANDS = [
   { command: 'kubectl apply', target: 'shop', when: ['shop-prod'], unless: ['--dry-run=client'] },
   { command: 'npm run deploy:prod', target: 'shop' },
@@ -111,8 +111,23 @@ test('a setting that cannot be used is said, and nothing passes as if it were of
   ]) { const { said, reason } = ask(shop({ gate }), 'ls'); assert.equal(said, 'ask'); assert.match(reason, says); }
   const broken = shop({ files: { '.emberdoor/config.json': '{ "service": { "changeGate": { "enabled": true, }' } });
   assert.match(ask(broken, 'ls').reason, /cannot be used/);
-  assert.equal(ask(shop(), '', { raw: 'no json' }).said, 'ask');
-  assert.equal(ask(shop({ gate: 'absent' }), '', { raw: 'no json' }).said, 'silent');
+  // What cannot be read is refused by the gate of active tests, which answers first. With that one off, it is asked here.
+  const off = { testAuthorizationGate: { disabled: true, reason: 'personal exercise lab, isolated network', since: '2026-12-01' } };
+  assert.match(ask(shop(), '', { raw: 'no json' }).reason, /guard-test-authorization/);
+  assert.equal(ask(shop({ config: off }), '', { raw: 'no json' }).said, 'ask');
+  assert.equal(ask(shop({ gate: 'absent', config: off }), '', { raw: 'no json' }).said, 'silent');
+  // The name of the setting may be written with codes: it is on all the same.
+  assert.equal(ask(shop({ changes: null, files: { '.emberdoor/config.json': JSON.stringify({ service: { changeGate: { enabled: true, commands: COMMANDS } } }).replace('changeGate', 'change\\u0047ate') } }), DEPLOY).said, 'ask');
+});
+
+test('the gate of active tests answers first, and one hook asks both questions', () => {
+  const root = shop({ changes: null });
+  const both = ask(root, `nmap 192.0.2.5 && ${DEPLOY}`);
+  assert.equal(both.said, 'deny');
+  assert.match(both.reason, /guard-test-authorization/);
+  const hooks = JSON.parse(fs.readFileSync(new URL('../hooks/hooks.json', import.meta.url), 'utf8')).hooks;
+  assert.equal(JSON.stringify(hooks).split('guard-test-authorization.mjs').length - 1, 4);
+  assert.doesNotMatch(JSON.stringify(hooks), /guard-change/);
 });
 
 test('no other switch opens it, a project planted below does not, and an injected command is refused', () => {

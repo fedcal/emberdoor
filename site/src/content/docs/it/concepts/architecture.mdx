@@ -20,7 +20,7 @@ kernel.
 
 | Livello | Plugin | Possiede |
 |---|---|---|
-| Kernel | `emberdoor-core` | Lo stato `.emberdoor/`, i ventotto schemi di contratto, il server MCP, la CLI, tutti i diciannove hook, tre workflow, tre output style |
+| Kernel | `emberdoor-core` | Lo stato `.emberdoor/`, i ventotto schemi di contratto, il server MCP, la CLI, tutti i diciotto hook, tre workflow, tre output style |
 | Verticale | gli altri 30 | Agenti, skill, registri e script di un dominio. Nessuno schema di contratto e nessuno stato del kernel; solo `emberdoor-growth`, `emberdoor-business` ed `emberdoor-office` aggiungono hook propri: un gate consultivo sulle affermazioni senza evidenza, un registro delle azioni e un registratore di chi lavora. |
 
 `emberdoor-core` ha `defaultEnabled: true`. Ogni verticale ha `defaultEnabled: false` e:
@@ -123,7 +123,6 @@ e gli altri quattro per lavorare.
     - model-switch.mjs
     - permission-denied.mjs
     - guard-test-authorization.mjs
-    - guard-change.mjs
     - announce-test-authorization.mjs
   - schemas/ Ventotto contratti JSON Schema 2020-12, versionati nel nome del file
   - agents/ emberdoor-orchestrator, memory-curator, context-broker, runbook-author
