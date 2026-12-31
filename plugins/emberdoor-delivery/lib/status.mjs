@@ -10,6 +10,7 @@ import { openLedger } from './verify-ledger.mjs';
 import { waitsFor } from './states.mjs';
 import { stateLabel } from './labels.mjs';
 import { linkFor } from './links.mjs';
+import { waitingApprovals } from './approval-page.mjs';
 import { changesIn, overlapsOf } from './overlap.mjs';
 import { sameAccount, cannotPromote, decisionsIn, weakestOf } from './decisions.mjs';
 import { counting, entries, reconciledIn } from './history.mjs';
@@ -22,7 +23,10 @@ import { clean } from './text.mjs';
 /** What only a release has: its items, whose word it rests on, and whether that word is enough for production. */
 function releasePart(steps, tenant) {
   const decisions = decisionsIn(steps, tenant);
+  const { to, cause } = steps.at(-1);
   return {
+    // After an approval that ended, the step rests on the platform's new request, and that one names the run.
+    waitingApprovals: waitingApprovals(tenant, to, () => (cause.kind === 'decision' && to === 'awaiting_approval' ? cause.ref : null)),
     items: steps[0].evidence.filter((e) => e.kind === 'item').map((e) => e.ref.slice('item/'.length)),
     enforcement: weakestOf(decisions), cannotPromote: cannotPromote(steps.at(-1).to, decisions), decisions,
   };

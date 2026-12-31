@@ -152,7 +152,7 @@ this clone has not: say so, because nothing is known about their files.
 | `waitsFor` | object or null | above |
 | `cause` | `{ kind, ref, link }` | the fact behind the last step. `link` is null when no page is known |
 | `steps` | number | how many steps are recorded, also those that no longer count. Everything else here comes from the steps that count |
-| `link` | string or null | the page of the item or release |
+| `link` | string or null | the page of the item or release. Null for a server of your own: the addresses known here are of the public platform |
 | `assignment`, `assignee` | number, object or null | tasks only. `assignee` is `{ provider, accountId }`; the record has no name. `assignment` rises each time somebody else gets the item |
 | `assignedBefore` | object or null | tasks only: who had it before, in the same form. What they did not push is not visible to anyone else |
 | `confirmed` | `{ release, commit, meaning, replacedBy, by, statedIn, review }` or null | tasks only: git could not tell whether the release still holds the change, and a person said it. **Never show the state without it:** write "delivered, confirmed by" and the account, and never as verified. `meaning` is `still-there` or `replaced`; `replacedBy` is the other task or null. `statedIn` is the commit whose delivery file has the words and the reason. `review` is always `not-looked-at`: `status` asks no platform whether an approver still has to say yes to these words, so say that too. `reconcile` asks |
@@ -160,6 +160,7 @@ this clone has not: say so, because nothing is known about their files.
 | `items[]` | string | releases only: the keys it carries |
 | `enforcement` | `enforced`, `stated`, `manual`, null | releases only: the weakest word it rests on. Show it beside the state: `accepted` and `live` alone say too much. `enforced`: a platform held the job until a person answered. `stated`: a person said so. `manual`: done by hand. null: nobody said yes yet |
 | `cannotPromote` | `stated-acceptance` or null | releases only: why the release will not reach production on the acceptance it has. `stated-acceptance`: a person only stated it, and that does not open production. Null does not mean that it can be promoted |
+| `waitingApprovals[]` | `{ environment, page, exact }` | releases only: the environments where the platform waits for a person, in `in_acceptance` and `awaiting_approval`. `page` is the address on the platform where the answer is given. With `exact` true it is the run that waits; with false it is the list of the runs, and the person looks for the one that waits. `page` is null when none is known: a server of your own, a pipeline that is not the platform's, or a platform with no page in this version. **Open it in a browser: no command of Emberdoor gives the answer.** Empty when nobody is waited for, or when the delivery file gives the environment to no platform. With several environments of acceptance all are here, also one that has answered already. After the deployment to production the platform can ask a second time, before the job that looks again: that request is not here |
 | `decisions[]` | `{ environment, decision, enforcement, account, listed }` | releases only: each word the record rests on. `decision` is `accepted`, `approved`, `deployed` (by hand), `rejected`, `expired` and the like. `account` is `{ provider, accountId }` or null. `listed` is false for an account that is not among the approvers of the delivery file, null when no account is known |
 
 ## `why`
@@ -258,6 +259,7 @@ It answers whether one exact version may go to one environment, and deploys noth
 | `subject` | `{ kind, id }` or null | the release or the task |
 | `state` | string or null | the recorded state after the record was brought up to date |
 | `promotion` | object or null | `promotion.v1`: every check with `status`, `reason` and `ref`, the digests that were judged, and for production the approval. Null when the record or a platform already said no |
+| `waitingApprovals[]` | `{ environment, page, exact }` | where a person gives the yes that is missing, as in `status`. Empty for a task |
 | `changes[]` | `{ id, present, next }` or null | for a release: the digest that runs there now, as the platform says it, and the one that would. `present` is null when nobody saw one |
 | `rollback` | `{ possible, rehearsal: { at, ref } or null }` or null | for production: whether the release can be rolled back, and the last rehearsal that counts |
 | `reason` | string or null | the first thing that is in the way, or what is still awaited |

@@ -1,5 +1,5 @@
 {
-  "_comment": "Everything the check says about a vendor, so that no provider's name is written in the code outside lib/adapters/. `needs` are the keys of .emberdoor/delivery.json without which the part is partial. Links are pages of the vendor. `automation` and `subscribe` are what moves a task and what sends a notice: always the vendor's, never Emberdoor. `addresses` are the forms of the address of a repository, with which git reaches it: `folder` and `name` are the parts of `repository` before and after its last slash. `links` and `trackerLinks` lead from a reference in the record to a page; `recordPermission` is the least a job needs to write the record.",
+  "_comment": "Everything the check says about a vendor, so that no provider's name is written in the code outside lib/adapters/. `needs` are the keys of .emberdoor/delivery.json without which the part is partial. Links are pages of the vendor. `automation` and `subscribe` are what moves a task and what sends a notice: always the vendor's, never Emberdoor. `addresses` are the forms of the address of a repository, with which git reaches it: `folder` and `name` are the parts of `repository` before and after its last slash. `links` and `trackerLinks` lead from a reference in the record to a page, and `runs` is the list of the runs, where a person finds the one that waits; `recordPermission` is the least a job needs to write the record.",
   "tracker": {
     "jira": {
       "name": "Jira",
@@ -125,6 +125,7 @@
         "item": "https://github.com/{repository}/issues/{id}",
         "change": "https://github.com/{repository}/pull/{id}",
         "run": "https://github.com/{repository}/actions/runs/{id}",
+        "runs": "https://github.com/{repository}/actions",
         "commit": "https://github.com/{repository}/commit/{id}",
         "release": "https://github.com/{repository}/releases/tag/{id}"
       },

@@ -17,6 +17,7 @@ import { isItemKey, isReleaseId, itemIn } from './ids.mjs';
 import { firstReason, judgeRelease, judgeTask, verdictOf } from './promotion.mjs';
 import { reconcile } from './reconcile.mjs';
 import { opens } from './decisions.mjs';
+import { approvalLine, waitingApprovals } from './approval-page.mjs';
 import { lastOf } from './facts.mjs';
 import { publishedList } from './publish.mjs';
 import { clean } from './text.mjs';
@@ -24,7 +25,7 @@ import { clean } from './text.mjs';
 const COMMIT = /^[a-f0-9]{40,64}$/;
 const ID = /^[a-z0-9][a-z0-9-]{0,62}$/;
 const EXIT = { allowed: 0, refused: 1, 'could-not-measure': 2, waits: 2 };
-const REPORT = { command: 'promote', format: 1, tenant: null, to: null, subject: null, state: null, promotion: null, changes: null, rollback: null };
+const REPORT = { command: 'promote', format: 1, tenant: null, to: null, subject: null, state: null, promotion: null, changes: null, waitingApprovals: [], rollback: null };
 /** What each state of a release means for whoever wants to deploy it to production. Anything else has ended or never got there. */
 const ENDED = ['rejected', 'superseded', 'rolling_back', 'rolled_back', 'rollback_failed'];
 const APPROVED = ['deploying', 'verifying', 'live'];
@@ -82,7 +83,8 @@ function judgedRelease({ tenant, proofs, now, ledger }, result, { name, commit, 
   // What runs there now, as the platform says it: null for a component that nobody saw there.
   const present = lastOf(release.observations, (o) => o.environment === name && o.at < now)?.digests ?? (to?.role === 'production' ? release.previous : null) ?? [];
   const changes = release.digests.map(({ component, digest }) => ({ id: component, present: present.find((p) => p.component === component)?.digest ?? null, next: digest }));
-  return { verdict, reason: why ?? firstReason(checks), state, promotion, changes, rollback: to?.role === 'production' ? backOf(proofs.wayBack(tenant, to, now, ledger)) : null };
+  const requestOf = (e) => lastOf(release.decisions, (d) => d.environment === e.id && d.kind === 'requested')?.ref ?? null;
+  return { verdict, reason: why ?? firstReason(checks), state, promotion, changes, waitingApprovals: waitingApprovals(tenant, state, requestOf), rollback: to?.role === 'production' ? backOf(proofs.wayBack(tenant, to, now, ledger)) : null };
 }
 
 function judgedTask({ tenant, proofs, now, ledger }, result, { name, commit }) {
@@ -123,28 +125,36 @@ export async function promote(ctx, options) {
   if (own?.outcome === 'could-not-measure' && own.unconfirmed.length && !own.unread && result?.facts) return end({ ...base, state: own.state ?? null }, 'refused', `the record holds a step that nothing confirms: ${own.reason}`);
   const j = release ? judgedRelease(seen, result, { name, commit: options.commit, beforeApproval: options['before-approval'] }) : judgedTask(seen, result, { name, commit: options.commit });
   const unread = j.verdict === 'allowed' && own.outcome !== 'ok';
-  return end(base, unread ? 'could-not-measure' : j.verdict, unread ? own.reason ?? r.reason : j.reason, { state: j.state, changes: j.changes ?? null, rollback: j.rollback ?? null, promotion: unread ? { ...j.promotion, verdict: 'could-not-measure' } : j.promotion });
+  return end(base, unread ? 'could-not-measure' : j.verdict, unread ? own.reason ?? r.reason : j.reason, { state: j.state, changes: j.changes ?? null, waitingApprovals: j.waitingApprovals ?? [], rollback: j.rollback ?? null, promotion: unread ? { ...j.promotion, verdict: 'could-not-measure' } : j.promotion });
 }
 
 const MARK = { pass: 'yes', fail: 'NO', 'could-not-measure': 'not measured' };
 const WORDS = { allowed: 'Allowed', refused: 'Refused', waits: 'Not yet', 'could-not-measure': 'Could not measure: this is not a yes' };
+/** What would change in the environment, and whether there is a way back. */
+const changeLines = (r) => [
+  ...(r.rollback?.possible ? [`Can be rolled back. Last rehearsal: ${r.rollback.rehearsal ? `${r.rollback.rehearsal.at} (${r.rollback.rehearsal.ref})` : 'none that counts'}`] : []),
+  ...(r.changes ?? []).map((c) => `${c.id}: ${c.present ?? 'not known'} -> ${c.next}`),
+];
 /** What a person sees on the platform just before the approval (REQ-DELIV-063): the same answer, as a list that cannot carry markup, a mention or a secret. */
 const asPage = (r, { findSecret }) => publishedList([
   ...(r.to ? [`Environment: ${r.to}`] : []),
-  ...(r.rollback?.possible ? [`Can be rolled back. Last rehearsal: ${r.rollback.rehearsal ? `${r.rollback.rehearsal.at} (${r.rollback.rehearsal.ref})` : 'none that counts'}`] : []),
-  ...(r.changes ?? []).map((c) => `${c.id}: ${c.present ?? 'not known'} -> ${c.next}`),
+  ...changeLines(r),
   ...(r.promotion ? [`Tasks: ${r.promotion.tasks.join(', ') || 'none'}`] : []),
   ...sentences(r).split('\n'),
 ], { findSecret });
-export const renderPromote = (r, options = {}, kernel = null) => (options.page ? asPage(r, kernel) : sentences(r));
-function sentences(r) {
+export const renderPromote = (r, options = {}, kernel = null) => (options.page ? asPage(r, kernel) : sentences(r, changeLines(r)));
+function sentences(r, changes = []) {
   const p = r.promotion;
   return [
     ...(r.rollback?.possible === false ? [`${r.subject.id} ${CANNOT} in ${clean(r.to)}`] : []),
     ...(r.subject ? [`${r.subject.kind} ${clean(r.subject.id)} to ${clean(r.to)}${r.state ? `: ${r.state} in the record` : ''}`] : []),
-    ...(p ? [`  built from commit ${clean(p.source.commit)}`, ...p.components.map((c) => `  ${clean(c.id)}  ${c.digest}`),
-      ...p.checks.map((c) => `  ${MARK[c.status].padEnd(14)}${clean(c.id)}${c.reason ? `: ${clean(c.reason, 300)}` : ''}${c.ref ? ` (${clean(c.ref)})` : ''}`)] : []),
+    ...(r.tenant ? [`  delivery of ${clean(r.tenant)}${p ? `, judged at ${p.checkedAt}` : ''}`] : []),
+    ...(p ? [`  built from commit ${clean(p.source.commit)}${p.source.tree ? `, tree ${clean(p.source.tree)}` : ''}`, ...p.components.map((c) => `  ${clean(c.id)}  ${c.digest}`),
+      ...p.checks.map((c) => `  ${MARK[c.status].padEnd(14)}${clean(c.id)}${c.reason ? `: ${clean(c.reason, 300)}` : ''}${c.ref ? ` (${clean(c.ref)})` : ''}`),
+      `  provenance    ${p.provenance}: no attestation of the build was read`] : []),
     ...(p?.approval ? [`  approval      ${p.approval.kind}, ${p.approval.state}${p.approval.by ? ` by ${clean(p.approval.by.provider)} ${clean(p.approval.by.accountId)} at ${p.approval.at}${p.approval.byAuthor ? ' (approved by the author)' : ''}` : ''}`] : []),
+    ...changes.map((s) => `  ${clean(s, 400)}`),
+    ...r.waitingApprovals.map((w) => `  ${approvalLine(w)}`),
     `${WORDS[r.verdict]}${r.reason ? `: ${clean(r.reason, 400)}` : ''} (exit ${r.exitCode})`,
   ].join('\n');
 }

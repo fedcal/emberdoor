@@ -1,0 +1,11 @@
+{
+  "_comment": "The answer of `emberdoor delivery status --json` that the tests of the desktop application are written with (desktop/test/unit/delivery-answer.test.mjs, commit 6d330ac48): one task, one release and one problem. json-contract.test.mjs compares it with what the command prints, so neither side can change alone.",
+  "command": "status",
+  "format": 1,
+  "verdict": "findings",
+  "exitCode": 1,
+  "record": { "branch": "emberdoor/delivery", "tip": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", "fetchedAt": "2026-12-31T09:00:00Z" },
+  "problems": [{ "path": "tasks/71/1.json", "message": "not JSON" }],
+  "tasks": [{ "id": "70", "state": "merged", "since": "2026-12-31T09:00:00Z", "cause": { "kind": "fact", "ref": "change/4", "link": null } }],
+  "releases": [{ "id": "r-7", "state": "cut", "since": "2026-12-31T09:00:00Z", "cause": { "kind": "fact", "ref": "release/r-7", "link": null }, "items": ["70"] }]
+}

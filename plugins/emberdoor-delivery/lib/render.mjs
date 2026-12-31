@@ -2,6 +2,7 @@
  * The text form of the report. A pure function of the same object that --json prints, so the two cannot
  * say different things. In `check`, what to do comes first. Everything that came from outside passes through `clean`.
  */
+import { approvalLine } from './approval-page.mjs';
 import { stateWords } from './confirmations.mjs';
 import { EXPERIMENTAL } from './experimental.mjs';
 import { unprovenLines } from './render-unproven.mjs';
@@ -80,12 +81,13 @@ export function renderCheck(r, { plans = false } = {}) {
     ...section('Everything else', rest.flatMap(partLines)),
     ...section('What costs money, on your accounts', r.costs.map((c) => `  - ${clean(c.what)}: ${c.note.text}${c.page ? ` ${c.page}` : ''}`)),
     ...planLines(r, plans),
+    ...section('What was asked of the platform', r.reads.map((x) => `  - ${x.method} ${clean(x.path, 500)} on ${clean(x.host)}: ${clean(x.outcome)} (${x.operation}, attempts: ${x.attempts})`)),
     '', verdictLine(r),
   ].join('\n');
 }
 
 const age = (seconds) => (seconds < 3600 ? `${Math.floor(seconds / 60)} min` : seconds < 172_800 ? `${Math.floor(seconds / 3600)} h` : `${Math.floor(seconds / 86_400)} days`);
-const heading = (r, what) => [`${what} of ${r.tenant ? clean(r.tenant) : '(no tenant)'}`, `Record: ${r.record.branch}, last read ${r.record.fetchedAt ? clean(r.record.fetchedAt) : 'never'}`, ''];
+const heading = (r, what) => [`${what} of ${r.tenant ? clean(r.tenant) : '(no tenant)'}`, `Record: ${r.record.branch}${r.record.tip ? ` at ${clean(r.record.tip)}` : ''}, last read ${r.record.fetchedAt ? clean(r.record.fetchedAt) : 'never'}`, ''];
 const ending = (r, words) => `${words[r.verdict] ?? r.verdict}${r.reason ? `: ${clean(r.reason, 400)}` : ''} (exit ${r.exitCode})`;
 const problemLines = (problems, notice = null) => [...(notice ? [`  notice    ${clean(notice, 400)}`] : []), ...problems.map((p) => `  problem   ${clean(p.path)}: ${clean(p.message, 400)}`)];
 
@@ -100,7 +102,7 @@ const behind = (x) => [...(x.enforcement ? [`      ${BEHIND[x.enforcement]}`] : 
 const nameOf = (account) => (account ? clean(`${account.provider} ${account.accountId}`) : 'nobody known');
 const decisionLine = (d) => `      ${d.decision}${d.environment ? ` in ${clean(d.environment)}` : ''} by ${nameOf(d.account)}, ${d.enforcement}${d.listed === false ? ', not among the approvers of the delivery file' : ''}`;
 const factsLine = (late) => late.map((x) => clean(x)).join(', ');
-const againLine = (r) => `      computed again from step ${r.keeps}, because of what arrived late: ${factsLine(r.late)}. Asked for in the delivery file, said by ${nameOf(r.account)}, not verified`;
+const againLine = (r) => `      computed again in step ${r.step} from step ${r.keeps}, because of what arrived late: ${factsLine(r.late)}. Asked for in the delivery file, said by ${nameOf(r.account)}, not verified`;
 const WRONG = {
   failed: 'failed, and no later complete run made up for it',
   unproven: 'skipped a test, ran none or could not be measured, and no later complete run made up for it',
@@ -109,6 +111,8 @@ const WRONG = {
 /** What went wrong in a release that was live with a task, in a few words: `failed verify in production (run/1200)`. */
 const STORY = { failed: 'failed', unproven: 'did not prove', gone: 'lost its result of' };
 const wentWrong = (p) => `${STORY[p.code]} ${p.test ? clean(p.test) : 'a test'}${p.environment ? ` in ${clean(p.environment)}` : ''} (${clean(p.ref)})`;
+/** Each release that was live with the task: since when, and the results that stand against it. */
+const liveLines = (production) => production.map((x) => `      live in release ${clean(x.release)} since ${x.at}${x.problems.map((p) => `; ${clean(p.ref)} ${p.code} at ${p.at}`).join('')}`);
 /** The way of a task through production, only when there is more to say than its state: a release went wrong, or a newer one delivered. */
 function storyLines(production) {
   if (production.length < 2 && !production.some((x) => x.problems.length)) return [];
@@ -167,8 +171,11 @@ export function renderStatus(r) {
       out.push(`  ${clean(x.id)}  ${x.stateLabel ? `${clean(x.stateLabel)} (${clean(stateWords(x.state, x.confirmed))})` : clean(stateWords(x.state, x.confirmed))}${x.enforcement ? `, ${x.enforcement}` : ''}  since ${x.since} (${age(x.ageSeconds)})${who}${x.items ? `, items ${x.items.join(', ') || 'none'}` : ''}`);
       out.push(...behind(x), ...(x.decisions ?? []).map(decisionLine));
       if (x.waitsFor) out.push(`      next: ${x.waitsFor.actor}. Waits for ${x.waitsFor.needs}`);
-      out.push(...confirmedLines(x), ...reviewLines(x), ...notYetLines(x), ...storyLines(x.production ?? []), ...x.reconciled.map(againLine));
+      out.push(...(x.waitingApprovals ?? []).map((w) => `      ${approvalLine(w)}`));
+      out.push(...confirmedLines(x), ...reviewLines(x), ...notYetLines(x), ...storyLines(x.production ?? []), ...liveLines(x.production ?? []), ...x.reconciled.map(againLine));
       out.push(`      because of ${x.cause.kind} ${x.cause.ref}${x.cause.link ? ` ${x.cause.link}` : ''}`);
+      out.push(`      steps recorded: ${x.steps}${x.assignment ? `, assignment ${x.assignment}` : ''}`);
+      if (x.link && x.link !== x.cause.link) out.push(`      page: ${x.link}`);
     }
     out.push('');
   }
@@ -181,8 +188,8 @@ export function renderStatus(r) {
 function whyLine(f) {
   if (f.status === 'missing') return `  ${f.fact.padEnd(32)}missing`;
   const d = f.detail;
-  const parts = [f.ref, f.at, d.commit && `commit ${d.commit}`, d.tree && `tree ${d.tree}`, d.environment, d.enforcement, d.account && `${d.account.provider} ${d.account.accountId}`,
-    f.link ?? 'no link known', f.heldBy === 'record-only' && 'only the record says so'];
+  const parts = [f.ref, f.at, d.commit && `commit ${d.commit}`, d.tree && `tree ${d.tree}`, ...(d.digests ?? []).map((x) => `${x.component} ${x.digest}`), d.status, d.environment, d.enforcement, d.account && `${d.account.provider} ${d.account.accountId}`,
+    f.link ?? 'no link known', f.heldBy === 'record-only' && 'only the record says so', `step ${f.step}`];
   return `  ${f.fact.padEnd(32)}${parts.filter(Boolean).map((x) => clean(x)).join('  ')}`;
 }
 
