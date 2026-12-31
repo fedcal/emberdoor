@@ -16,6 +16,7 @@ import { readGuides } from '../src/core/guides.mjs';
 import { APP as APP_IDENTITY, COPYRIGHT } from '../src/core/identity.mjs';
 import { EMPTY_LIST, holdersOf, idsOf, isLeftOut, LIST_FILES, readSwitches, SWITCHES } from '../src/core/switches.mjs';
 import { SWITCHED } from '../src/parts/index.mjs';
+import { refuseInvented } from './check-example.mjs';
 import { systemIcon } from './icons.mjs';
 import { waitsForAnswer } from './release/guard.mjs';
 import { slimDown } from './slim.mjs';
@@ -182,6 +183,8 @@ async function build() {
     afterCopy: [async ({ buildPath }) => {
       await slimDown(path.join(buildPath, 'src'));
       await emptyLists(path.join(buildPath, 'src'), COMMITTED);
+      // Read as it will be given: after the slimming, before it is closed into its archive.
+      if (process.argv.includes('--distribute')) await refuseInvented(buildPath);
     }],
   });
   if (TARGET.platform === 'darwin') askForLess(directory);
