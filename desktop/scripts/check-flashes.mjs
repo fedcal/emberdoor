@@ -3,12 +3,15 @@
  * Measures the flashes of every movement of the figures (flash-count.mjs) in the real engine, in a window that is never
  * shown. The clock is not used: each movement is taken to the moment of each picture.
  *
- *   node scripts/check-flashes.mjs [light|dark|both] [scenario,…|all] [agent,…]
+ *   node scripts/check-flashes.mjs [light|dark|both] [scenario,…|all] [agent,…|all] [200|330|660]
  *
  * "works" is measured for every agent, the other scenarios for one agent of each face and of each tool, the desks side by
  * side as in a room, and drawn without the graphics card, whose pictures of a still page differ. It exits 1 when more of a
  * field of view flashes than WCAG allows (flash-count.mjs); the pixels that change that often are told all the same. It
  * takes minutes: it is run when a movement changes.
+ *
+ * The last word is the width of a figure: 200 px at a desk, 330 px in the portrait of an agent's page, and 660 px, that
+ * portrait in a window at 200% zoom.
  */
 import { readFileSync } from 'node:fs';
 import { mkdtemp, rm } from 'node:fs/promises';
@@ -25,8 +28,12 @@ const BRAND = fileURLToPath(new URL('../../brand/source/', import.meta.url));
 const COUNTER = fileURLToPath(new URL('flash-count.mjs', import.meta.url));
 const PROGRAM = fileURLToPath(new URL('../test/e2e/figures-app.cjs', import.meta.url));
 const FPS = 30;
-const AT_ONCE = 18;
-const VIEW = { width: 1260, height: 560 };
+/** By the width of a figure: what draws it, how many are in one picture, and the picture. */
+const SIZES = {
+  200: { draw: 'desk', atOnce: 18, view: { width: 1260, height: 560 } },
+  330: { draw: 'portrait', atOnce: 8, view: { width: 1340, height: 640 } },
+  660: { draw: 'portrait', atOnce: 1, view: { width: 700, height: 700 } },
+};
 /** What goes round begins when what is done once is over, as in motion.mjs. */
 const LEAD = { sit: 1950, working: 900, asking: 1100, waiting: 1400, delivered: 3300, resting: 4700, stopped: 2000 };
 /** [name, marks, milliseconds, every agent] */
@@ -45,7 +52,9 @@ const SCENARIOS = [
   ['leaves', { state: 'resting', move: 'leave', gone: true }, 3000],
 ];
 
-const [looks = 'both', wanted = 'all', only] = process.argv.slice(2);
+const [looks = 'both', wanted = 'all', only = 'all', width = '200'] = process.argv.slice(2);
+if (!Object.hasOwn(SIZES, width)) throw new Error(`no figure is ${width} px wide: ${Object.keys(SIZES).join(', ')}`);
+const { draw, atOnce, view } = SIZES[width];
 const scenarios = SCENARIOS.filter(([name]) => wanted === 'all' || wanted.split(',').includes(name));
 const server = http.createServer(({ url }, response) => {
   const file = url === '/flash-count.mjs' ? COUNTER : /^\/(palette|figures\/[a-z]+)\.mjs$/.test(url) ? path.join(BRAND, url) : null;
@@ -58,7 +67,7 @@ const app = await _electron.launch({ executablePath: await quietEngine(), args: 
 let failures = 0;
 try {
   const page = await app.firstWindow();
-  await page.setViewportSize(VIEW);
+  await page.setViewportSize(view);
   await page.goto(`http://127.0.0.1:${server.address().port}/`);
   const agents = await page.evaluate(async () => {
     const kit = await import('/figures/index.mjs');
@@ -67,12 +76,13 @@ try {
     const room = document.querySelector('#room');
     let counter;
     Object.assign(window, {
-      show(names, marks, look, lead) {
+      show(names, marks, look, lead, draw, width) {
         style.textContent = kit.figureStyle();
         document.body.dataset.look = look;
         document.body.style.background = look === 'dark' ? '#1b1f24' : '#fff';
         room.dataset.motion = 'on';
-        room.innerHTML = names.map((agent) => `<div style="width:200px">${kit.desk({ ...marks, agent: `emberdoor-dev:${agent}`, word: 'agent', key: `${agent}-${Math.random()}`, since: new Date().toISOString() })}</div>`).join('');
+        room.innerHTML = names.map((agent) => `<div style="width:${width}px">${kit[draw]({ ...marks, agent: `emberdoor-dev:${agent}`, word: 'agent', key: `${agent}-${Math.random()}`, since: new Date().toISOString() })}</div>`).join('');
+        if (draw === 'portrait') for (const svg of room.querySelectorAll('.fg-svg')) { svg.style.width = `${width}px`; svg.style.height = 'auto'; }
         const motion = kit.figureMotion(room);
         motion.scan();
         motion.stop();
@@ -100,13 +110,13 @@ try {
   });
   for (const look of looks === 'both' ? ['light', 'dark'] : [looks]) {
     for (const [name, marks, length, isEvery] of scenarios) {
-      const all = only?.split(',') ?? (isEvery ? agents.every : agents.few);
+      const all = only === 'all' ? (isEvery ? agents.every : agents.few) : only.split(',');
       const lead = marks.move || marks.fresh ? LEAD[marks.move ?? marks.state] ?? 0 : 0;
       const found = [];
-      let field = 0;
-      for (let from = 0; from < all.length; from += AT_ONCE) {
-        const names = all.slice(from, from + AT_ONCE);
-        await page.evaluate((args) => window.show(...args), [names, marks, look, lead]);
+      let [field, worst] = [0, []];
+      for (let from = 0; from < all.length; from += atOnce) {
+        const names = all.slice(from, from + atOnce);
+        await page.evaluate((args) => window.show(...args), [names, marks, look, lead, draw, Number(width)]);
         for (let i = 0; (i * 1000) / FPS <= length; i += 1) {
           const t = (i * 1000) / FPS;
           await page.evaluate((now) => window.moment(now), t);
@@ -114,13 +124,13 @@ try {
           await page.evaluate(([text, now]) => window.look(text, now), [shot, t]);
         }
         const told = await page.evaluate(() => window.told());
-        field = Math.max(field, told.field);
+        if (told.field > field) [field, worst] = [told.field, names];
         found.push(...told.each.map((one, i) => ({ agent: names[i], ...one })));
       }
       const bad = found.filter(({ most, mostRed }) => Math.max(most, mostRed) > MOST_CHANGES).toSorted((a, b) => b.area - a.area);
       failures += field > FIELD.most ? 1 : 0;
       const most = (key) => Math.max(...found.map((one) => one[key]));
-      console.log(`${look} | ${name} | ${all.length} figures | most changes in a second ${most('most')}, red ${most('mostRed')} | pixels over three flashes: in ${bad.length} figures, at most ${most('area')} px each, ${field} px in one field of ${FIELD.most} allowed`);
+      console.log(`${look} | ${width} px | ${name} | ${all.length} figures | most changes in a second ${most('most')}, red ${most('mostRed')} | pixels over three flashes: in ${bad.length} figures, at most ${most('area')} px each, ${field} px in one field of ${FIELD.most} allowed, in the picture of ${worst.join(' ') || 'none'}`);
     }
   }
 } finally {

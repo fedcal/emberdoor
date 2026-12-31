@@ -34,13 +34,24 @@ function changesOf(size) {
   };
 }
 
-/** The most pixels that failed in the last second inside one block of two by two cells of half a field. */
+/**
+ * The most pixels that failed in the last second inside one field, at every place it can lie: the pixels of each column
+ * in the rows of the field are kept while it moves down, and their sum over its columns while it moves across. Exact, so
+ * never too low. A picture smaller than a field is all in one.
+ */
 function inOneField(lastFailed, width, t) {
-  const [across, down] = [Math.ceil(width / (FIELD.width / 2)), Math.ceil(lastFailed.length / width / (FIELD.height / 2))];
-  const cells = new Uint32Array(across * down);
-  for (let i = 0; i < lastFailed.length; i += 1) if (t - lastFailed[i] <= 1000) cells[Math.floor((i % width) / (FIELD.width / 2)) + across * Math.floor(Math.floor(i / width) / (FIELD.height / 2))] += 1;
-  const at = (x, y) => (x < across && y < down ? cells[x + across * y] : 0);
-  return Math.max(...[...cells.keys()].map((n) => { const [x, y] = [n % across, Math.floor(n / across)]; return at(x, y) + at(x + 1, y) + at(x, y + 1) + at(x + 1, y + 1); }));
+  const failing = (i) => (i >= 0 && t - lastFailed[i] <= 1000 ? 1 : 0);
+  const column = new Int32Array(width);
+  let most = 0;
+  for (let row = 0; row < lastFailed.length; row += width) {
+    let sum = 0;
+    for (let x = 0; x < width; x += 1) {
+      column[x] += failing(row + x) - failing(row + x - FIELD.height * width);
+      sum += column[x] - (x >= FIELD.width ? column[x - FIELD.width] : 0);
+      if (sum > most) most = sum;
+    }
+  }
+  return most;
 }
 
 /** The light and the colour of each pixel: `see` takes the next one, and says whether either of them changed. */
@@ -71,7 +82,10 @@ function eyeOf(size) {
   };
 }
 
-/** `boxes` are `[x, y, width, height]`, one for each thing told apart. `look(rgba, ms)` takes the next picture. */
+/**
+ * `boxes` are `[x, y, width, height]`, one for each thing told apart; the field of view counts every pixel, in a box or
+ * not. `look(rgba, ms)` takes the next picture.
+ */
 export function flashCounter(width, height, boxes) {
   const size = width * height;
   const box = boxesOf(width, height, boxes);
@@ -84,15 +98,15 @@ export function flashCounter(width, height, boxes) {
   let first = true;
   const note = (i, key, found, t) => {
     const r = result[box[i]];
-    r[key] = Math.max(r[key], found);
+    if (r) r[key] = Math.max(r[key], found);
     if (found <= MOST_CHANGES) return;
     lastFailed[i] = t;
+    if (!r) return;
     r.at ??= [(i % width) - boxes[box[i]][0], ((i / width) | 0) - boxes[box[i]][1], Math.round(t)];
     if (!failed[i]) { failed[i] = 1; r.area += 1; }
   };
   const look = (rgba, t) => {
     for (let i = 0; i < size; i += 1) {
-      if (box[i] < 0) continue;
       const changed = see(i, [rgba[i * 4], rgba[i * 4 + 1], rgba[i * 4 + 2]], first);
       for (const [kind, key, add] of kinds) if (changed[kind]) note(i, key, add(i, t), t);
     }

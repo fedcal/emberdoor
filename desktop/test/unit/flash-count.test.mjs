@@ -36,3 +36,29 @@ test('the area that counts is that of one field of view, wherever it lies', () =
   assert.ok(turning(125, [100, 100]).field <= FIELD.most);
   assert.ok(turning(125, [341, 256]).field > FIELD.most);
 });
+
+/** Turns the given rectangles of a picture of 600 x 500 pixels between black and white, eight times a second. */
+function flashing(rectangles, box = [0, 0, 600, 500]) {
+  const counter = flashCounter(600, 500, [box]);
+  const [dark, lit] = [picture(600, 500, BLACK), picture(600, 500, BLACK)];
+  for (const [x, y, width, height] of rectangles) for (let row = y; row < y + height; row += 1) lit.fill(255, (row * 600 + x) * 4, (row * 600 + x + width) * 4);
+  for (let i = 0; i <= 7; i += 1) counter.look(i % 2 ? lit : dark, i * 125);
+  return counter.field();
+}
+
+test('a field that lies across the cells of any grid is counted whole', () => {
+  const corners = [[85, 64], [341, 64], [85, 230], [341, 230]].map(([x, y]) => [x, y, 85, 90]);
+  assert.equal(flashing(corners), 4 * 85 * 90);
+});
+
+test('at the limit it passes and one pixel over it fails, wherever the field lies', () => {
+  for (const [x, y] of [[100, 100], [259, 244]]) {
+    const most = [x, y, 341, FIELD.most / 341];
+    assert.equal(flashing([most]), FIELD.most);
+    assert.equal(flashing([most, [x, y + FIELD.most / 341, 1, 1]]), FIELD.most + 1);
+  }
+});
+
+test('what flashes outside every box counts for the area too', () => {
+  assert.equal(flashing([[300, 300, 200, 150]], [0, 0, 10, 10]), 200 * 150);
+});

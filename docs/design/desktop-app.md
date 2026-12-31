@@ -173,7 +173,8 @@ The movements were made again and approved on 2026-12-25. What holds:
 - **A hand that goes down has a gesture**, and so has a head that comes up after a stop. This replaces the earlier decision
   that the pose changes at once after an answer.
 - What goes round lasts as long as the state, and ends with its turn **a minute after the last news**: the figure is then
-  still, and the page says that it is not known. So does who has finished, who breathes and looks around until then.
+  still. For who was at work or waited for a service the page then says that it is not known, when it is next drawn. Who
+  has finished breathes and looks around until then.
 - A delivered sheet stays in the tray until the app knows who receives it. The app draws no sheet between two desks.
 - No timer and no loop of frames: the browser is told how many turns there are. A hidden window and a figure out of sight
   are paused.
@@ -181,7 +182,9 @@ The movements were made again and approved on 2026-12-25. What holds:
 **Flashes.** `node desktop/scripts/check-flashes.mjs` draws every movement in the real engine and counts them as WCAG 2.3.1
 does: it fails when more than a quarter of a field of 10 degrees (341 x 256 pixels) flashes more than three times in a
 second. It is run when a movement changes. A thin line that moves over a pixel changes it more often than that: this
-happens in small areas of every figure, far under the limit, and the script tells them.
+happens in small areas of every figure, and the script tells them. The last word of the command is the width of a figure
+(200, 330 or 660 px). **Open:** at 660 px (the portrait at 200% zoom), in the light theme, `fundraising-strategist`
+arriving is over the limit: 25,037 pixels of 21,824. Not every movement and agent was measured at that width.
 
 ## Window, width and zoom
 
