@@ -186,6 +186,13 @@ Measure — do not estimate. In the browser console:
   .filter(t => (t.w < 24 || t.h < 24) && t.w > 0)
 ```
 
+On a built page `check-controls.mjs` of `design-controls` does the same at two widths and applies the spacing
+exception. It also lists fields with no visible label and errors not tied to their field (Step 6):
+
+```bash
+node "${CLAUDE_SKILL_DIR}/../design-controls/scripts/check-controls.mjs" <built page or URL> --root <build folder>
+```
+
 Record every hit with its measured width and height as `kind: "measurement"` evidence.
 Icon-only buttons, table row actions, close buttons on chips, and pagination controls are
 the recurring offenders. Report the number as the number; "looks small" is not evidence.

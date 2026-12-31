@@ -145,10 +145,9 @@ Claude Code reads `agent` together with `context: fork`. Where the Forks column 
 
 ### Contracts
 
-Thirty JSON Schema 2020-12 files in `plugins/emberdoor-core/schemas/`: `adr.v1`, `check-result.v1`,
+Thirty-two JSON Schema 2020-12 files in `plugins/emberdoor-core/schemas/`: `adr.v1`, `check-result.v1`,
 `compliance-check.v1`, `estimate.v1`, `fact.v1`, `finding.v1`, `handoff.v1`, `handoff.v2`, `pack.v2`, `pack.v3`,
-`plan.v1`, `requirement.v1`, `review.v1`, `risk.v1`, `strike.v1`, `tracker-item.v1`, `design.v1`, `plan.v2`, `debug.v1`, `review.v2`, `tenant.v1`, `tenant.v2`, `environment.v1`, `delivery-step.v1`,
-`receipt.v1`, and, incubating, `handoff.v3`, `approval.v1`, `task-rules.v1`, `task-team.v1` and `task-proofs.v1`. The
+`plan.v1`, `requirement.v1`, `review.v1`, `risk.v1`, `strike.v1`, `tracker-item.v1`, `design.v1`, `plan.v2`, `debug.v1`, `review.v2`, `tenant.v1`, `tenant.v2`, `environment.v1`, `signal.v1`, `change-impact.v1`, `delivery-step.v1`, `handoff.v3`, `approval.v1`, `task-rules.v1`, `task-team.v1`, `task-proofs.v1` and `receipt.v1`. The
 `context-broker` and `emberdoor-orchestrator` agents return `handoff.v2`; the other core agents
 write `fact.v1` entries or a runbook file. Field lists are in [Contracts](/en/reference/contracts/).
 
@@ -240,6 +239,8 @@ kept but reported as `unknown setting`. The table is generated from `readConfig(
 | `verifyOnStop` | boolean | `true` | Enables the `verify-before-claiming` gate on `Stop` and `SubagentStop`. |
 | `memoryRetrieval` | object { maxFacts, minScore, promptMinScore } | `{"maxFacts":8,"minScore":1,"promptMinScore":3}` | `maxFacts` (positive number) caps `memory_search` hits and, as `min(5, maxFacts)`, the facts the `UserPromptSubmit` hook injects. `minScore` (number >= 0, default `1`) filters `memory_search` hits. `promptMinScore` (number >= 0, default `3`) is the score a fact needs before the hook injects it. |
 | `tokenBudgets` | object | `{}` | Per-workflow token budgets. An entry with `mode: "stop"` is rejected with a message. |
+| `learning` | object { correctionSessions } | `{"correctionSessions":0}` | In how many different sessions the same harmless preference (language, format, naming, tool) must be stated before it is written to memory without a review. `0` = never, the default: a person turns it on. |
+| `overheadBudget` | object { eagerTokens, recallTokens } | `{"eagerTokens":5000,"recallTokens":150}` | Ceilings of `emberdoor tokens --budget`: `eagerTokens` (default `5000`) for what Emberdoor adds once per session, `recallTokens` (default `150`) for what it adds to a prompt no recorded fact answers. No hook reads it: it changes the exit code of that command and nothing else. |
 | `lateral` | { "enabled": boolean } | `{"enabled":false}` | Opt in to the "Scan wide, strike narrow" card injected into pilot subagents. |
 | `lateralStrike` | "off" \| "warn" \| "block" | `"off"` | What `strike-check` does when a pilot agent's reply lacks the `STRIKE:` line. |
 | `runtime` | object { unsupported: "warn" \| "block" } | `{"unsupported":"warn"}` | What happens when the running Claude Code version does not run a protection this project has switched on (the [compatibility preflight](/en/reference/compatibility/#the-preflight)). `warn`, the default, tells you once per session and in `emberdoor doctor`. `block` also denies every Bash, PowerShell, file-write and MCP call until Claude Code is upgraded or a person records a dated override for `runtime-unsupported`; it also denies when the version cannot be read. `enforcement: "warn"` does not soften it; `enforcement: "off"` switches it off with every other gate. Across governing `.emberdoor/` directories one `block` wins. |
@@ -247,7 +248,7 @@ kept but reported as `unknown setting`. The table is generated from `readConfig(
 | `tdd` | object { level, failFirst } | `{"level":"warn","failFirst":true}` | Test-order evidence read from the transcript. `level`: `warn` (default) records in the receipt and as a `tdd_order_warning` metric when source was written before any failing test run; `off` records the verdict only. It never blocks: `gate` is refused. `failFirst`: `true` (default) looks, on a bug fix, for a test that failed before the fix and a run that passed after it, and records `no fail-first proof` when there is none. |
 | `hookTiming` | boolean | `true` | Write one hook_timing event per hook run (hook name, tool name, exit code and duration only; no command, no path). On by default after emberdoor init. |
 | `scale` | scale id | — | The scale axis (`solo`, `sme`, `enterprise`; see `profiles/scales.json`). No default: an unset scale is reported by `emberdoor doctor`, never invented. |
-| `connectors` | { gate, toolClasses } | `{}` | `gate: false` switches the connector gate off; `toolClasses` maps `local`, `read`, `outward` and `irreversible` to regular expressions over full `mcp__` tool names. |
+| `connectors` | { gate, toolClasses, map } | `{}` | `gate: false` switches the connector gate off; `toolClasses` maps `local`, `read`, `outward` and `irreversible` to regular expressions over full `mcp__` tool names; `map` gives, per id of the [connector catalogue](/en/reference/connectors/), the name or names of your MCP server, for `emberdoor doctor`. |
 <!-- gen:config:end -->
 
 ## Limits

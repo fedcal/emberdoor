@@ -47,12 +47,18 @@ A `FAIL` line is a failure; `CNM` means could-not-measure; `note` is advice. The
 | `${name} answers: ${plural(r.tools.length, 'tool', 'tools')}` | Informational: the server answered and listed its tools. |
 | `${name}: unhealthy — ${r.reason}` | The server started but did not answer correctly; the text after the dash is the reason. Restart Claude Code or run `/reload-plugins`. |
 | `${name}: could-not-measure — ${r.reason}` | The probe could not run; the reason follows the dash. Exit 2. |
-| `hook coexistence: could-not-measure — ${r.reason}` | Another plugin's hook file could not be read. Exit 2; nothing failed. |
+| `hook coexistence: could-not-measure — ${r.reason}` | The folder, the hook file or a settings file of another plugin could not be read. Exit 2; nothing failed. The reason follows the dash: reinstall that plugin, or remove it with `/plugin`. |
 | `${n} hook event${n === 1 ? ' overlaps' : 's overlap'} with other plugins or settings — each runs; check they agree` | Note, not a failure: other plugins or settings register hooks on the same event and matcher. Each runs; check they agree. |
 | `no hook event overlaps another plugin or settings layer (${plural(r.otherPlugins, 'other plugin', 'other plugins')} read)` | Informational: no other plugin or settings layer registers hooks on the same events. |
+| `refused rules: could-not-measure — ${r.reason}; until it is repaired no repeated correction becomes a rule` | A line of `.emberdoor/memory/learned.jsonl` is broken, for example by a merge, or the file cannot be opened. No repeated correction becomes a rule until it is repaired: each line must be one JSON object. Take the file back from git, or remove the broken line. |
+| `${plural(r.entries.length, 'rule', 'rules')} learned from repeated corrections, each with its trace` | Informational: every line of `.emberdoor/memory/learned.jsonl` belongs to a rule that is or was there. |
+| `${plural(odd.length, 'refused rule', 'refused rules')} with no trace of the rule: not in the facts, not written on this machine, not in the git history` | Note: a line of `.emberdoor/memory/learned.jsonl` refuses a rule that nobody can find, in the facts, on this machine or in the git history. If nobody on the project refused it, remove the line. Until then its words stay a candidate and nothing is silenced. |
 | `no rule files found (looked in ${r.dirs.join(', ')})` | Informational. |
 | `rule files name agents that are not installed — a rule that routes work to them will not find them` | Note: a `rules/*.md` file routes work to agents that no installed plugin provides. Install the plugin that has them, or edit the rule. |
 | `${n} rule files load beside Emberdoor; every agent they name is installed` | Informational. |
+| `name-collision: could-not-measure — ${e.message}` | An installed plugin or your `.claude` folders could not be read, so shared names were not all compared. A plugin whose folder is missing counts as unread. The reason follows the dash: reinstall or remove that plugin with `/plugin`, and rerun `emberdoor doctor`. |
+| `name-collision: could-not-measure — ${blind.join('; ')}` | An installed plugin or your `.claude` folders could not be read, so shared names were not all compared. A plugin whose folder is missing counts as unread. The reason follows the dash: reinstall or remove that plugin with `/plugin`, and rerun `emberdoor doctor`. |
+| `no other installed skill, command or agent has the name of an Emberdoor one (built-in commands are not compared)` | Informational. When a name is shared, a `name-collision` line says where the other one is: call the Emberdoor one by its full name, such as `/emberdoor-core:memory`. |
 | `every blackboard artifact validates against its contract (${scan.checked} checked)` | An artifact does not satisfy its schema. Run `emberdoor validate <schema-id> <file>` to see the violations line by line. |
 
 ## Config issues
@@ -61,12 +67,12 @@ A `FAIL` line is a failure; `CNM` means could-not-measure; `note` is advice. The
 
 | Message | Fix |
 |---|---|
-| `config.json must contain a JSON object, not ${jsonType(raw)} — every setting in it is being ignored` | The top level of `config.json` must be `{ ... }`. Wrap the settings in an object. |
 | `config.json: unknown setting "${key}" — Emberdoor reads none of it` | A typo or a key Emberdoor does not read. Remove it, or fix the spelling; keys starting with `_` are treated as comments and not reported. Valid keys: `indexTokenBudget`, `handoffSummaryTokenBudget`, `enforcement`, `protectedPaths`, `readBeforeWrite`, `secretScan`, `verifyOnStop`, `memoryRetrieval`, `tokenBudgets`, `scale`, `lateral`, `lateralStrike`, `connectors`, plus the keys an enabled plugin declares (see [Configuration](/en/reference/configuration/#plugin-owned-keys)); a key whose plugin is disabled is reported too. |
-| `config.json: "${key}" must be ${rule.expected}, got ${JSON.stringify(value)} — using the built-in default instead` | The value has the wrong type; that key uses its built-in default, so a gate is not disarmed by the typo. Use the type the message names. |
-| `config.json: "memoryRetrieval" must be an object, got ${JSON.stringify(raw.memoryRetrieval)} — using the built-in default instead` | Use `{ "maxFacts": 8, "minScore": 1 }`. |
-| `config.json: unknown setting "memoryRetrieval.${key}" — Emberdoor reads none of it` | Only `maxFacts`, `minScore` and `promptMinScore` are read. |
-| `config.json: "memoryRetrieval.${key}" must be ${rule.expected}, got ${JSON.stringify(value)} — using the built-in default instead` | Wrong type for a memoryRetrieval key; the default is used. |
+| `config.json must contain a JSON object, not ${jsonType(raw)} — every setting in it is being ignored` | The top level of `config.json` must be `{ ... }`. Wrap the settings in an object. |
+| `config.json: "${key}" must be ${rule.expected}, got ${shownJson(value)} — using the built-in default instead` | The value has the wrong type; that key uses its built-in default, so a gate is not disarmed by the typo. Use the type the message names. |
+| `config.json: "memoryRetrieval" must be an object, got ${shownJson(raw.memoryRetrieval)} — using the built-in default instead` | Use `{ "maxFacts": 8, "minScore": 1 }`. |
+| `config.json: unknown setting "memoryRetrieval.${shown(key)}" — Emberdoor reads none of it` | Only `maxFacts`, `minScore` and `promptMinScore` are read. |
+| `config.json: "memoryRetrieval.${key}" must be ${rule.expected}, got ${shownJson(value)} — using the built-in default instead` | Wrong type for a memoryRetrieval key; the default is used. |
 | `config.json is not valid JSON — every setting in it is being ignored` | Same fix as the doctor line of the same text. |
 | `config.json cannot be read (${err.code}) — every setting in it is being ignored` | A permissions or filesystem error; the code in parentheses is the Node error code (for example `EACCES`). |
 

@@ -13,7 +13,7 @@ import { fileURLToPath } from 'node:url';
 import {
   resolveProjectRoot, paths, ensureDirs, config, configIssues, readConfig,
   activeFacts, listFacts, searchFacts, buildIndex, listRunbooks,
-  estimateTokens, validate, loadSchema, mergePermissions,
+  estimateTokens, loadSchema, mergePermissions,
   configState, DEFAULT_PROTECTED_PATHS, gatePolicy, KERNEL_CONFIG_KEYS, refusedState, isCalendarDate, printable,
 } from '../lib/emberdoor.mjs';
 import { safeWrite, checkWritable, readInside, realInside, REFUSED } from '../lib/safe-write.mjs';
@@ -26,20 +26,24 @@ import {
 } from '../lib/install-record.mjs';
 import { spawnSync } from 'node:child_process';
 import { guardConfig, guardPermissions, withheldEdits, unsafeProjectRoot } from '../lib/profile-guard.mjs';
-import { coexistenceChecks } from '../lib/doctor-checks.mjs';
-import { contractProblems } from '../lib/contract-rules.mjs';
+import { coexistenceChecks, refusalChecks } from '../lib/doctor-checks.mjs';
+import { artifactProblems } from '../lib/contract-rules.mjs';
+import { signalCheck } from '../lib/signals.mjs';
 import { verifyProfileCheck } from '../lib/stacks.mjs';
 import { runPreflight, doctorPreflightChecks } from '../lib/preflight.mjs';
 
 // Node 22 is the oldest LTS line CI runs (site: start/installation).
 const NODE_FLOOR = 22;
 import { listCandidates } from '../lib/corrections.mjs';
+import { mayBecomeRule } from '../lib/harmless.mjs';
 import { ingestUsageFile, readEvents, summarizeUsage } from '../lib/usage.mjs';
 import { enabledPluginNames as enabledPluginsIn, pluginFolders } from '../lib/plugins.mjs';
 import { migrateCommand } from '../lib/migrate.mjs';
 import { profileConfig } from '../lib/names.mjs';
 import { stateBases } from '../lib/state-folders.mjs';
 import { MarketplaceUnknown, declareMarketplace, marketplaceInUse, marketplaceLines, offForPerson, offLines, pluginIdsToAdd, userPlugins } from '../lib/marketplace.mjs';
+import { eagerSurface } from '../lib/eager-surface.mjs';
+import { overheadCommand } from '../lib/token-overhead.mjs';
 import { packsCommand } from '../lib/packs-cli.mjs';
 import { eolCommand } from '../lib/eol-cli.mjs';
 import { proposeStacks, stacksCommand } from '../lib/stacks-cli.mjs';
@@ -53,6 +57,7 @@ import { transcriptCommand } from '../lib/diagnose-session.mjs';
 import { benchCommand } from '../lib/bench-hooks.mjs';
 import { scanCommand } from '../lib/scan/cli.mjs';
 import { inventoryCommand, inventoryCheck } from '../lib/inventory/cli.mjs';
+import { impactCommand } from '../lib/change-impact.mjs';
 import { runPluginCommand } from '../lib/plugin-commands.mjs';
 import {
   loadRegistry, loadClasses, readAgentDirs, defaultAgentDirs, readSettings, auditModels, isoToday, REGISTRY_FILE, CLASSES_FILE,
@@ -91,6 +96,7 @@ for (const level of ['log', 'warn', 'error']) {
 const commands = {
   init,
   doctor,
+  connectors,
   memory,
   tokens,
   usage,
@@ -112,6 +118,8 @@ const commands = {
   bench: (args) => { process.exitCode = benchCommand(args); },
   scan: (args) => { process.exitCode = scanCommand(args, { root: ROOT }); },
   inventory: (args) => { process.exitCode = inventoryCommand(args, { root: ROOT }); },
+  // From the folder it runs in: in a worktree, ROOT may be the main checkout, on another branch.
+  impact: (args) => { process.exitCode = impactCommand(args); },
   delivery: async (args) => { process.exitCode = await runPluginCommand({ plugin: 'emberdoor-delivery', module: 'lib/cli.mjs', args, root: ROOT }); },
   validateCmd,
   profile,
@@ -336,6 +344,10 @@ async function doctor() {
       detail.filter(Boolean).join('\n         '));
   }
 
+  checks.push(...refusalChecks(ROOT));
+  // M15: a signal nobody answered (lib/signals.mjs).
+  checks.push(signalCheck(ROOT));
+
   // M07: hook integrity, MCP health, hook coexistence, rule files (lib/doctor-checks.mjs).
   checks.push(...await coexistenceChecks({
     pluginRoot: path.resolve(HERE, '..'), projectRoot: ROOT, home: os.homedir(), enabled: enabledPluginNames(), cfg,
@@ -354,6 +366,18 @@ async function doctor() {
   else if (tally.cnm) console.log(`\nNothing failed, but ${tally.cnm} check(s) could not measure (could-not-measure): exit 2.`);
   else console.log('\nAll checks passed.');
   process.exitCode = tally.fail ? 1 : tally.cnm ? 2 : 0;
+}
+
+/** `emberdoor connectors credentials [path]` (M70): the kernel's key-material check. */
+function connectors([sub, target]) {
+  if (sub !== 'credentials') {
+    console.error('usage: emberdoor connectors credentials [path]');
+    process.exitCode = 2;
+    return;
+  }
+  const script = path.join(HERE, '..', 'scripts', 'check-connector-credentials.mjs');
+  const run = spawnSync(process.execPath, [script, path.resolve(target ?? ROOT)], { stdio: 'inherit' });
+  process.exitCode = run.status ?? 2;
 }
 
 /**
@@ -498,8 +522,16 @@ function memory([sub = 'index', ...args]) {
   if (sub === 'candidates') {
     const list = listCandidates(ROOT);
     if (!list.length) return console.log('0 candidates pending.');
-    console.log(`${list.length} candidates pending (review with the memory-curator agent; never auto-written):`);
-    list.forEach((c, i) => console.log(`  ${i + 1}. ${c.at.slice(0, 10)}  ${c.sentence}`));
+    const need = config(ROOT).learning.correctionSessions;
+    console.log(`${list.length} candidates pending (review with the memory-curator agent):`);
+    list.forEach((c, i) => {
+      const n = (c.sessions || []).length;
+      const count = !need ? '' : mayBecomeRule(c.sentence) ? `  [said in ${n} of ${need} sessions]` : '  [reviewed only: a person decides]';
+      console.log(`  ${i + 1}. ${c.at.slice(0, 10)}  ${c.sentence}${count}`);
+    });
+    console.log(need
+      ? `\nA preference of language, format, naming or tool ("always use pnpm") given in ${need} different sessions becomes a rule without a review (learning.correctionSessions; 0 switches this off).`
+      : '\nNothing becomes a rule without a review (learning.correctionSessions is 0).');
     return;
   }
   console.error('Usage: emberdoor memory [index|search <query>|prune|candidates]');
@@ -526,47 +558,12 @@ function enabledPluginNames() {
  * When the plugin tree cannot be located we say so rather than quietly reporting zero.
  */
 function pluginSurface() {
-  // No existence guard: this resolves to the grandparent of the file currently executing, so
-  // it exists by construction, and path.resolve clamps at the filesystem root rather than
-  // walking past it. The guard that used to stand here could not be made true by any input,
-  // environment or layout — dead code in the shape of a live check, which reads as a handled
-  // case and is not one. If this ever needs to survive a pruned install, make the directory
-  // injectable so the arm is reachable and can be tested.
-  const pluginsDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
   const enabled = enabledPluginNames();
-  const describe = (file) => {
-    const m = fs.readFileSync(file, 'utf8').match(/^description:\s*(.+)$/m);
-    return m ? estimateTokens(m[1]) : 0;
-  };
-  let agents = 0;
-  let skills = 0;
-  let total = 0;
-  let counted = 0;
-  for (const name of pluginFolders(pluginsDir)) {
-    const dir = path.join(pluginsDir, name);
-    if (enabled && !enabled.has(name)) continue;
-    counted += 1;
-    const agentDir = path.join(dir, 'agents');
-    if (fs.existsSync(agentDir)) {
-      for (const a of fs.readdirSync(agentDir).filter((x) => x.endsWith('.md'))) {
-        agents += 1;
-        total += describe(path.join(agentDir, a));
-      }
-    }
-    const skillDir = path.join(dir, 'skills');
-    if (fs.existsSync(skillDir)) {
-      for (const sk of fs.readdirSync(skillDir)) {
-        const file = path.join(skillDir, sk, 'SKILL.md');
-        if (!fs.existsSync(file)) continue;
-        skills += 1;
-        total += describe(file);
-      }
-    }
-  }
-  return { total, agents, skills, plugins: counted, scoped: Boolean(enabled) };
+  return { ...eagerSurface({ enabled }), scoped: Boolean(enabled) };
 }
 
-function tokens() {
+function tokens(args = []) {
+  if (args.length) { process.exitCode = overheadCommand(args, { root: ROOT }); return; }
   const cfg = config(ROOT);
   const idx = fs.existsSync(P.index) ? fs.readFileSync(P.index, 'utf8') : '';
   const facts = activeFacts(ROOT);
@@ -685,13 +682,14 @@ function validateCmd([schemaId, target]) {
   let data;
   try {
     data = JSON.parse(text);
-  } catch (err) {
-    console.error(`INVALID against ${schemaId}: ${target} is not valid JSON (${err.message})`);
+  } catch {
+    // Never the parser's own message: Node puts a piece of the file in it.
+    console.error(`INVALID against ${schemaId}: ${target} is not valid JSON`);
     process.exitCode = 1;
     return;
   }
   // The rules a contract carries beyond its schema (lib/contract-rules.mjs) are violations too.
-  const errors = [...validate(loaded.schema, data, { schemaDir: loaded.dir }), ...contractProblems(schemaId, data)];
+  const errors = artifactProblems(schemaId, loaded, data);
   if (!errors.length) return console.log(`VALID against ${schemaId}`);
   console.error(`INVALID against ${schemaId}:`);
   for (const e of errors) console.error(`  - ${e}`);
@@ -1132,7 +1130,11 @@ function help() {
                                 facts that fall outside the index token budget
   emberdoor tokens                report what this project's memory costs per session, each figure
                                 labelled estimated or measured
+  emberdoor tokens --budget       what Emberdoor itself adds to a session and to a prompt, against the ceilings of
+                                overheadBudget (exit 0 within, 1 over, 2 could-not-measure) [--enabled] [--json]
   emberdoor usage ingest <file>   record measured token counts from OTLP metrics or a transcript [--wave n] [--workflow n]
+  emberdoor connectors credentials [path]
+                                  fail on a .p8 file or a JSON private_key field
   emberdoor models audit          check every agent's declared model and effort against the model
                                 registry and its work class (exit 0 clean, 1 findings, 2 could-not-measure)
                                 [--agents <dir>]... [--registry <file>] [--classes <file>] [--scales <file>]
@@ -1187,6 +1189,10 @@ function help() {
   emberdoor inventory status [--all]  is the inventory still true (exit 0 no file git can compare changed, 1 a file
                                 changed, 2 no git, none usable or not complete)
   emberdoor inventory show [modules|env|reading|files|ignored]   what was found [--json]
+  emberdoor impact check <manifest>   did every file a change-impact.v1 manifest lists change on this branch, or
+                                carry a waiver (exit 0 yes, 1 one did not, 2 could-not-measure)
+                                [--base <branch or commit>] [--on YYYY-MM-DD]
+  emberdoor impact links [<event>]    which departments a change touches: a price, a market, a policy
   emberdoor stacks [list]         the stacks this repository uses, the files that show it, the pack for each
   emberdoor stacks show <pack>    what a stack pack runs here, and what it leaves to a reader
   emberdoor stacks check [<pack>] run it with the project's own tools; nothing is downloaded (exit 0 clean,
@@ -1336,9 +1342,12 @@ function scanBlackboard() {
       out.checked += 1;
       const data = readJson(path.join(dir, file));
       if (!data) { out.bad.push(`${wave}/${file}: not valid JSON`); continue; }
-      const loaded = data.schema ? loadSchema(data.schema, SCHEMA_DIR) : null;
+      if (Array.isArray(data) && !data.length) { out.checked -= 1; out.unchecked.push(`${wave}/${file}: an empty list`); continue; }
+      // A list artifact is one contract: blackboard_write gives every item the same one.
+      const id = Array.isArray(data) ? data[0]?.schema : data.schema;
+      const loaded = id ? loadSchema(id, SCHEMA_DIR) : null;
       if (!loaded) { out.bad.push(`${wave}/${file}: unknown or missing schema`); continue; }
-      const errors = [...validate(loaded.schema, data, { schemaDir: loaded.dir }), ...contractProblems(data.schema, data)];
+      const errors = artifactProblems(id, loaded, data);
       if (errors.length) out.bad.push(`${wave}/${file}: ${errors.length} violation(s)`);
     }
   }

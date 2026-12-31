@@ -26,6 +26,7 @@ import { fileURLToPath } from 'node:url';
 import { validate, loadSchema } from './emberdoor.mjs';
 import { specProblem } from './check-kinds.mjs';
 import { stackProblems } from './stack-packs/rules.mjs';
+import { shown, shownJson } from './write-rules.mjs';
 
 export const UNVERIFIED = '[UNVERIFIED]';
 export const V1_THEMES = Object.freeze(['governance', 'privacy', 'security', 'ai', 'accessibility', 'licensing', 'records', 'resilience', 'consumer']);
@@ -83,7 +84,8 @@ export function factKnown(fact, format = 'pack.v1') {
   return format === 'pack.v2' && OPEN_FACT.test(fact);
 }
 
-const unknownKeys = (obj, allowed) => Object.keys(obj ?? {}).filter((k) => !allowed.includes(k));
+/** The keys that are not allowed, as a message may repeat them. */
+const unknownKeys = (obj, allowed) => Object.keys(obj ?? {}).filter((k) => !allowed.includes(k)).map(shown);
 
 function predicateProblems(pred, where, format, out) {
   if (!pred || typeof pred !== 'object' || Array.isArray(pred)) return;
@@ -223,9 +225,10 @@ export function packProblems(doc, { file = null } = {}) {
   const id = file ? path.basename(file, '.json') : null;
   const format = packFormat(doc);
   if (format === null) {
-    const said = doc && typeof doc === 'object' ? JSON.stringify(doc.schema) : typeof doc;
+    const said = doc && typeof doc === 'object' ? shownJson(doc.schema) : typeof doc;
     return [{ level: 'error', message: `unknown pack format ${said}: this loader reads pack.v1 (no "schema" key), pack.v2 and pack.v3` }];
   }
-  if (format === 'pack.v3') return v3Problems(doc, id, file);
-  return format === 'pack.v1' ? v1Problems(doc, id) : v2Problems(doc, id);
+  const problems = format === 'pack.v3' ? v3Problems(doc, id, file) : format === 'pack.v1' ? v1Problems(doc, id) : v2Problems(doc, id);
+  // The messages name ids and values of the pack: one that holds what looks like a credential is not repeated.
+  return problems.map((p) => ({ ...p, message: shown(p.message) }));
 }

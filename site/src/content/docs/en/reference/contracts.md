@@ -1,6 +1,6 @@
 ---
 title: Contract schemas
-description: The thirty versioned JSON Schemas agents use to hand work to each other, with required fields and a valid example for each.
+description: The thirty-two versioned JSON Schemas agents use to hand work to each other, with required fields and a valid example for each.
 sidebar:
   order: 4
 last_reviewed: "2026-12-08"
@@ -30,7 +30,7 @@ Validate anything at any time:
 node plugins/emberdoor-core/bin/emberdoor.mjs validate finding.v1 .emberdoor/blackboard/audit/appsec-reviewer.json
 ```
 
-## The thirty contracts
+## The thirty-two contracts
 
 | Contract | Purpose | Typical producer |
 |---|---|---|
@@ -53,11 +53,8 @@ node plugins/emberdoor-core/bin/emberdoor.mjs validate finding.v1 .emberdoor/bla
 | `tenant.v1` | The delivery file of a project | a person; read by `emberdoor-delivery` |
 | `tenant.v2` | Incubating. `tenant.v1` with what people say of the delivery record | a person; read by `emberdoor-delivery` |
 | `environment.v1` | One environment inside `tenant.v1` | a person; read by `emberdoor-delivery` |
-| `handoff.v3` | Incubating. `handoff.v2` with an optional task, run and round | an agent, through `blackboard_write`, in a run that the desktop app started for a task |
-| `approval.v1` | Incubating. A person's answer about one exact version of an analysis or a trial | a person, in the desktop app; nothing writes it yet |
-| `task-rules.v1` | Incubating. The rules of a group for its tasks | a person; read by the skills `analyse-task` and `develop-task` |
-| `task-team.v1` | Incubating. What a person changed in the team proposed for a task | a person; read by the skill `develop-task` |
-| `task-proofs.v1` | Incubating. Where the proofs of each condition of a task are | the skill `develop-task`; read by its `scripts/proofs.mjs` |
+| `signal.v1` | A consequence for another domain, as a question for its owner | any agent of a wave, through `blackboard_write` under `<agent>.signals`; the orchestrator adds the `disposition` |
+| `change-impact.v1` | The files each department must change because of one deliberate change | a person or an agent; read by `emberdoor impact check` |
 
 ---
 
@@ -710,196 +707,55 @@ reported by `emberdoor delivery check`, and not refused here.
 }
 ```
 
-## `handoff.v3`
+## `signal.v1`
 
-Incubating: it can change until the first release of the desktop app that has the task pages. It is `handoff.v2` with three optional fields
-for work that belongs to a task: `task`, the key of the task, `run`, the id of the run of the app it was done in, and `round`, a number from 1 that says which time the work goes to the
-addressee. `handoff.v1` and `handoff.v2` stay valid, and new work goes on using v2 for now.
+What an agent noticed for a domain that is not its own. It is a question for the owner of that domain, never a verdict, so
+`asksFor` ends with a question mark and there is no severity. `trigger` says what in the sender's own work exposed it.
+
+An agent writes its signals as one list, under the agent name `<agent>.signals`, and `blackboard_write` refuses:
+
+- a fourth signal for the same agent in the same wave;
+- a list that leaves out a signal already sent, which would erase it;
+- a signal with `basis: "observed"` and no evidence.
+
+`disposition` is absent while a signal is pending. The agent that runs the wave adds it: `dispatched` (needs `to`), `finding`
+(needs `ref`) or `discarded` (needs `reason`). The sender cannot do it for its own signal, and a signal with `basis: "analogy"`
+cannot be `dispatched`. `emberdoor doctor` names the pending ones. These rules live in `lib/signals.mjs`.
 
 ```json
 {
-  "schema": "handoff.v3",
-  "producedBy": "test-agent",
-  "to": [
-    "next-agent"
-  ],
-  "wave": "development",
-  "status": "awaiting-reply",
-  "artifacts": [
-    {
-      "path": "docs/tasks/PRE-70/analysis.md"
-    }
-  ],
-  "summary": "The export is written and its tests pass.",
-  "task": "PRE-70",
-  "round": 2
+  "schema": "signal.v1",
+  "producedBy": "spring-engineer.signals",
+  "id": "SIG-1",
+  "domain": "legal",
+  "suggestedOwner": "emberdoor-legal",
+  "claim": "The customer export now contains the date of birth.",
+  "basis": "observed",
+  "evidence": [{ "kind": "file", "ref": "src/export/CustomerExport.java:42" }],
+  "asksFor": "Does the record of processing cover the date of birth?",
+  "urgency": "before-release",
+  "trigger": "Adding the column to the export query.",
+  "disposition": { "outcome": "dispatched", "by": "emberdoor-orchestrator", "to": "privacy-engineer" }
 }
 ```
 
-## `approval.v1`
+## `change-impact.v1`
 
-Incubating, like `handoff.v3`. A person's answer (`yes`, `no` or `withdrawn`) about one exact version of an analysis or of a trial, one
-file for each answer. A person gives it, so it has no `producedBy`. It is `stated`: who can write to the repository can write one.
-An approval of production has no form here, because the forge holds it.
-
-**Required:** `schema`, `subject`, `answer`, `by`, `ownWork`, `at`, `enforcement`. What names the exact version depends on `kind`: an
-`analysis` needs `document` and `task`, a `trial` needs `commit`, and neither may carry a field of the other. The validator implements no
-conditional keyword, so this rule lives in `plugins/emberdoor-core/lib/contract-rules.mjs`; `emberdoor validate`, `contract_validate` and
-the `PostToolUse` hook apply it. The same file refuses a time that does not exist, and an account of `github` or `gitlab` whose id is not a
-number. For a platform it does not know, a one-word name cannot be told from an id.
-
-Valid does not mean approved: the contract does not know who is on the list of approvers.
-
-A task that lives only on one computer has a key such as `LOCAL-t7kq4m`. A Jira key ends in a number alone, and a GitHub issue is a number, so
-neither can have that form.
+The files that each department must change because of one deliberate change: a price, a new market, a refund policy. A path starts
+from the project folder and names one file. A `waiver` lets a file stay as it is until a date, and has an owner and a reason.
+`change.event` is a row of `emberdoor impact links`. `change.files` are the files where the change itself is made: when one of them
+changed, every file that cites it as `policy: <file>@<version>` is asked for too.
+See [Trace a change through the departments](/en/how-to/trace-a-change/).
 
 ```json
 {
-  "schema": "approval.v1",
-  "subject": {
-    "kind": "analysis",
-    "id": "PRE-70",
-    "version": 2,
-    "document": "sha256:2c26b46b68ffc68ff99b453c1d30413413422d706483bfa0f98a5e886266e7ae",
-    "task": "sha256:fcde2b2edba56bf408601fb721fe9b5c338d10ee429ea04fae5511b68fbf8fb9"
-  },
-  "answer": "yes",
-  "by": {
-    "provider": "github",
-    "accountId": "583231"
-  },
-  "ownWork": false,
-  "at": "2026-12-25T09:30:00Z",
-  "enforcement": "stated"
-}
-```
-
-## `task-rules.v1`
-
-Incubating, like `handoff.v3`. The rules of a group for its tasks, `.emberdoor/tasks.json`: the members, who approves an analysis, which
-steps may go on alone, and the limits. A person writes it. **Required:** `schema`, `members`, `approvers`.
-
-A list of approvers that is empty or missing means nobody, never anybody. `automatic` has four names, `taking`, `analysisReady`, `merged`
-and `done`. An approval, the answer of a trial and production have no name there, so a file that switches one of them on is refused.
-
-```json
-{
-  "schema": "task-rules.v1",
-  "members": [
-    {
-      "provider": "github",
-      "accountId": "583231"
-    },
-    {
-      "provider": "github",
-      "accountId": "9919"
-    }
-  ],
-  "approvers": {
-    "analysis": [
-      {
-        "provider": "github",
-        "accountId": "9919"
-      }
-    ]
-  },
-  "automatic": {
-    "taking": "alone-and-tell",
-    "done": "ask"
-  },
-  "limits": {
-    "openTasksEach": 2,
-    "splitAfterDays": 2
-  },
-  "analysisLanguage": "it"
-}
-```
-
-## `task-team.v1`
-
-Incubating, like `handoff.v3`. What a person changed in the team proposed for one task, `docs/tasks/<key>/team.json`. No file means the
-team as proposed. **Required:** `schema`, `task`, `analysis`, `changes`.
-
-An agent that writes code with no specialist `stands-in`: it names the `kind` of code, and `specialist` is `no`, or `not-known` when the
-kind is null. There is no yes. The choice belongs to one version of the analysis, and with another one a person confirms it again.
-
-```json
-{
-  "schema": "task-team.v1",
-  "task": "PRE-70",
-  "analysis": "sha256:2c26b46b68ffc68ff99b453c1d30413413422d706483bfa0f98a5e886266e7ae",
-  "changes": [
-    {
-      "agent": "emberdoor-dev:python-engineer",
-      "change": "stands-in",
-      "kind": "go",
-      "specialist": "no",
-      "by": {
-        "provider": "github",
-        "accountId": "583231"
-      },
-      "at": "2026-12-25T09:40:00Z"
-    }
-  ]
-}
-```
-
-## `task-proofs.v1`
-
-Incubating, like `handoff.v3`. Where the proofs of each condition of an analysis are, `docs/tasks/<key>/proofs.json`, committed with the
-work. **Required:** `schema`, `producedBy`, `task`, `analysis`, `conditions`.
-
-Every condition is there once and speaks of both proofs, that of the `code` and that in the `product`. A `test` has its file, its name and
-its command; `by-hand` says what a person does; `none` says why. A path that leaves the project is refused. **There is no field for a
-result:** only a check that ran on the same commit gives one.
-
-`skills/develop-task/scripts/proofs.mjs <key> [--commit <id>]` compares the file with the analysis and the files of a commit. It ends
-with 0 when nothing lacks, 1 when something does, and 2 when nobody could judge. It finds the name of a test, and never runs it.
-
-```json
-{
-  "schema": "task-proofs.v1",
-  "producedBy": "develop-task",
-  "task": "PRE-70",
-  "analysis": {
-    "version": 2,
-    "document": "sha256:2c26b46b68ffc68ff99b453c1d30413413422d706483bfa0f98a5e886266e7ae"
-  },
-  "conditions": [
-    {
-      "id": "C1",
-      "proofs": [
-        {
-          "of": "code",
-          "kind": "test",
-          "file": "test/bookings/test_move.py",
-          "name": "test_move_to_free_time",
-          "command": "python -m pytest test/bookings/test_move.py"
-        },
-        {
-          "of": "product",
-          "kind": "by-hand",
-          "name": "Move a booking to tomorrow"
-        }
-      ]
-    },
-    {
-      "id": "C2",
-      "proofs": [
-        {
-          "of": "code",
-          "kind": "test",
-          "file": "test/bookings/test_move.py",
-          "name": "test_move_to_taken_time",
-          "command": "python -m pytest test/bookings/test_move.py"
-        },
-        {
-          "of": "product",
-          "kind": "none",
-          "reason": "Two people at once cannot be tried by hand"
-        }
-      ]
-    }
+  "schema": "change-impact.v1",
+  "producedBy": "requirements-analyst",
+  "id": "CHG-7",
+  "change": { "event": "refund-policy-change", "summary": "Refunds within 30 days, not 14.", "files": ["policies/refunds.md"] },
+  "departments": [
+    { "department": "support", "artefacts": [{ "path": "support/macros/refunds.md" }] },
+    { "department": "legal", "artefacts": [{ "path": "legal/terms.md", "waiver": { "owner": "Jane Doe", "reason": "The new terms are with the lawyer.", "until": "2027-01-31" } }] }
   ]
 }
 ```
@@ -924,6 +780,7 @@ schema in this directory is listed; `handoff.v1` stays valid next to `handoff.v2
 |---|---|---|---|
 | `adr.v1` | `schemas/adr.v1.schema.json` | `schema`, `producedBy`, `number`, `title`, `status`, `date`, `context`, `options`, `decision` | 13 |
 | `approval.v1` | `schemas/approval.v1.schema.json` | `schema`, `subject`, `answer`, `by`, `ownWork`, `at`, `enforcement` | 9 |
+| `change-impact.v1` | `schemas/change-impact.v1.schema.json` | `schema`, `producedBy`, `id`, `change`, `departments` | 5 |
 | `check-result.v1` | `schemas/check-result.v1.schema.json` | `schema`, `producedBy`, `checkId`, `plugin`, `kind`, `target`, `status`, `exitCode`, `reason`, `evidence`, `startedAt`, `finishedAt`, `durationMs`, `tool` | 20 |
 | `compliance-check.v1` | `schemas/compliance-check.v1.schema.json` | `schema`, `producedBy`, `controlId`, `jurisdiction`, `instrument`, `requirement`, `status`, `rationale`, `assessedOn`, `disclaimer` | 13 |
 | `debug.v1` | `schemas/debug.v1.schema.json` | `schema`, `producedBy`, `symptom`, `reproduction`, `hypotheses`, `status` | 10 |
@@ -945,6 +802,7 @@ schema in this directory is listed; `handoff.v1` stays valid next to `handoff.v2
 | `review.v1` | `schemas/review.v1.schema.json` | `schema`, `producedBy`, `target`, `dimension`, `verdict`, `findings`, `summary` | 8 |
 | `review.v2` | `schemas/review.v2.schema.json` | `schema`, `producedBy`, `author`, `target`, `base`, `head`, `dimension`, `mergeVerdict`, `findings`, `declinedToJudge`, `summary` | 12 |
 | `risk.v1` | `schemas/risk.v1.schema.json` | `schema`, `producedBy`, `id`, `title`, `category`, `probability`, `impactEur`, `mitigation`, `owner`, `status` | 14 |
+| `signal.v1` | `schemas/signal.v1.schema.json` | `schema`, `producedBy`, `id`, `domain`, `suggestedOwner`, `claim`, `basis`, `evidence`, `asksFor`, `urgency`, `trigger` | 12 |
 | `strike.v1` | `schemas/strike.v1.schema.json` | `schema`, `producedBy`, `mode`, `class`, `why` | 13 |
 | `task-proofs.v1` | `schemas/task-proofs.v1.schema.json` | `schema`, `producedBy`, `task`, `analysis`, `conditions` | 5 |
 | `task-rules.v1` | `schemas/task-rules.v1.schema.json` | `schema`, `members`, `approvers` | 6 |
@@ -990,6 +848,18 @@ additional properties rejected.
 | `enforcement` | `const "stated"` | yes | — |
 | `reason` | `string` | no | length 0–500 |
 | `points` | `array<object>` | no | items 0–200 |
+
+### `change-impact.v1` fields
+
+additional properties rejected.
+
+| Field | Type | Required | Constraints |
+|---|---|---|---|
+| `schema` | `const "change-impact.v1"` | yes | — |
+| `producedBy` | `string` | yes | length 1–120 |
+| `id` | `string` | yes | pattern `^[A-Za-z0-9][A-Za-z0-9._-]{0,79}$` |
+| `change` | `object` | yes | — |
+| `departments` | `array<object>` | yes | items 1–50 |
 
 ### `check-result.v1` fields
 
@@ -1408,6 +1278,25 @@ additional properties rejected.
 | `reviewBy` | `string` | no | format date |
 | `status` | `string` | yes | `open` \| `mitigating` \| `accepted` \| `closed` |
 
+### `signal.v1` fields
+
+additional properties rejected.
+
+| Field | Type | Required | Constraints |
+|---|---|---|---|
+| `schema` | `const "signal.v1"` | yes | — |
+| `producedBy` | `string` | yes | length 1–120 |
+| `id` | `string` | yes | pattern `^[A-Za-z0-9][A-Za-z0-9._-]{0,79}$` |
+| `domain` | `string` | yes | pattern `^[a-z0-9][a-z0-9-]{0,79}$` |
+| `suggestedOwner` | `string` | yes | pattern `^[a-z0-9][a-z0-9-]{0,79}(:[a-z0-9][a-z0-9-]{0,79})?$` |
+| `claim` | `string` | yes | length 1–300 |
+| `basis` | `string` | yes | `observed` \| `inferred` \| `analogy` |
+| `evidence` | `array<object>` | yes | items 0–10 |
+| `asksFor` | `string` | yes | pattern `\?$`; length 2–300 |
+| `urgency` | `string` | yes | `blocking` \| `before-release` \| `informational` |
+| `trigger` | `string` | yes | length 1–300 |
+| `disposition` | `object` | no | — |
+
 ### `strike.v1` fields
 
 additional properties rejected.
@@ -1561,6 +1450,6 @@ A malformed `date`, `date-time` or `uri` is therefore rejected with `is not a va
 
 - `plan.v1.gate` and `review.v1.metrics` are free-form objects. Their contents are conventions between agents,
   not validated structure.
-- Cross-field rules are not expressible. `strike.v1` keeps its own in `lib/strike.mjs` `strikeProblems()`.
+- Cross-field rules are not expressible. `strike.v1` keeps its own in `lib/strike.mjs` `strikeProblems()`, `signal.v1` in `lib/signals.mjs`.
 - `emberdoor validate` exits `1` both for an invalid artifact and for a file it cannot read; the message
   (`INVALID against <id>:` or `Cannot read <path>: ...`) tells them apart.

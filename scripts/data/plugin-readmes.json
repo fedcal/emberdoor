@@ -54,14 +54,16 @@
     }
   },
   "emberdoor-dev": {
-    "summary": "emberdoor-dev is a plugin that adds engineering agents for architecture, protocols, security, UX and accessibility, Angular, Spring, FastAPI and databases, for developers shipping a real service.",
+    "summary": "emberdoor-dev is a plugin that adds engineering agents for architecture, protocols, security, UX and accessibility, Angular, TypeScript, Spring, FastAPI and databases, for developers shipping a real service.",
     "forWho": [
       "You are about to make a decision that is expensive to reverse: component boundaries, a schema, an API contract, an auth flow.",
       "A change touches authentication, data access, file handling or outbound requests and needs an adversarial review before merge.",
-      "Your stack includes Angular, Spring Boot or FastAPI, or a PostgreSQL schema that must change without downtime.",
+      "Your stack includes Angular, TypeScript, Spring Boot or FastAPI, or a PostgreSQL schema that must change without downtime.",
       "A site or page is about to be built and nobody has written down what is different about this business, or which fonts it may use.",
+        "Forms, dropdowns, buttons and messages must be right in every state, with words that say what happens.",
       "A product has a brand colour and needs the rest of the palette, every alert colour included, or a translucent style that stays readable.",
-      "A page is about to be called done and nobody has checked it at phone, tablet and desktop widths."
+      "A page is about to be called done and nobody has checked it at phone, tablet and desktop widths.",
+      "You are about to write a helper or a component and want to know what already does the job, or which pattern fits, if any."
     ],
     "notFor": [
       "Running CI or deploying. That is `emberdoor-ops`.",
@@ -77,6 +79,7 @@
       "`database-architect`, `migration-engineer` and `optimise-query` assume PostgreSQL. Lock behaviour, `EXPLAIN` output and DDL differ elsewhere.",
       "`audit-accessibility` runs an automated pass first; automation cannot decide most WCAG criteria, so the manual checklist needs a human or a browser session.",
       "`design-palette` and `apply-visual-style` read tokens and stylesheets, not the page. The colour-vision check is a model, and its tritan result is an approximation.",
+      "`design-controls` checks the built page, not the source of a framework. It presses no keys and hears no screen reader.",
       "`design-direction` finds an empty or generic answer, not a poor one, and its signs of a generated look are dated opinions that never fail a build. `design-typography` measures stylesheets; its limits are house rules, and taste stays with a person.",
       "`supply-chain-guardian` needs an SBOM generator and a vulnerability source in the environment. It names their absence instead of guessing.",
       "`security-review` and `threat-model` are defensive: they produce weakness classes, detections and mitigations, never exploit code."
@@ -453,7 +456,7 @@
     "limits": [
       "It does not judge whether a document is right, a sample large enough or a rating correct.",
       "A file recorded without a fingerprint passes, and later changes to it are not seen.",
-      "No role agents, `review.v1` or workpaper output yet."
+      "No `review.v1` or workpaper output yet."
     ],
     "config": { "keys": [], "note": "It reads no keys. Rows live in `.emberdoor/registers/`." }
   },
@@ -475,8 +478,7 @@
     },
     "limits": [
       "It cannot see a risk, a rule or an activity that nobody wrote down.",
-      "The financial-crime programme file, the investigation file and the model registers are not built yet.",
-      "No role agents yet."
+      "The financial-crime programme file, the investigation file and the model registers are not built yet."
     ],
     "config": { "keys": ["risk.exerciseIntervalDays"], "note": "It has no default: while it is absent, the check of `critical-activities` answers 2." }
   },
@@ -756,6 +758,32 @@
         "games.assets"
       ],
       "note": "No duration, end marker or refused licence list is proposed: without them the answer is 2."
+    }
+  },
+  "emberdoor-office": {
+    "summary": "emberdoor-office is a plugin that shows which agents are working in your Claude Code sessions, on which tool, for how long, and which one waits for a permission.",
+    "forWho": [
+      "Several agents work at once and nobody can say which one waits for you.",
+      "You want to look at a past session, or attach one to a bug report, without giving away what was said in it."
+    ],
+    "notFor": [
+      "Judging the work of an agent. It shows that something was reported, not that it is right.",
+      "Starting, stopping or answering an agent. It has no control of any kind.",
+      "A drawn office. This version shows text."
+    ],
+    "example": {
+      "skill": "emberdoor-office:office",
+      "text": "Who is working? The skill prints each session with its agents, their tool, their time and who waits for a permission."
+    },
+    "limits": [
+      "While the plugin is enabled its hooks record names of agents and tools, times and results, for every session on this computer. No text, no path.",
+      "An agent with no news for a minute is shown as unknown: it may be inside a long command.",
+      "Which gate refused a call, who called an agent and how an agent ended are not in the record.",
+      "Tried with inputs written by hand from the hooks reference, on macOS, and not yet in a live session."
+    ],
+    "config": {
+      "keys": [],
+      "note": "Enabling the plugin is the switch: its hooks record while it is enabled."
     }
   },
   "emberdoor-workflow": {

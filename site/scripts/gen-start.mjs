@@ -16,6 +16,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { CORE, REPO, fence, run, SESSION_AI_AGENT } from './lib/b3.mjs';
 import { writeFact } from '../../plugins/emberdoor-core/lib/emberdoor.mjs';
+import { claimWithoutTests } from '../../scripts/quickstart-timing.mjs';
 
 const CLI = path.join(CORE, 'bin', 'emberdoor.mjs');
 const base = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'emberdoor-start-')));
@@ -53,8 +54,14 @@ function project(name) {
 }
 
 /* ------------------------------------------------------------ quickstart */
-const q = project('acme-api');
 const blocks = {};
+// "Your first gate": the message of the real Stop hook on a turn that claims success and ran nothing.
+const g = project('first-gate');
+g.cli(['init']);
+const refusal = JSON.parse(g.hook('stop-verify.mjs', JSON.parse(claimWithoutTests(g.proj))).replace(/\n\[exit 0\]$/, ''));
+if (refusal.decision !== 'block') throw new Error('gen-start: the completion gate no longer refuses the first-gate claim');
+blocks.firstgate = fence(refusal.reason, 'text');
+const q = project('acme-api');
 blocks.init = fence(q.cap(['init']), 'text');
 writeFact(q.proj, {
   title: 'PostgreSQL 16 is the only supported database',
@@ -93,6 +100,6 @@ if (process.argv.includes('--print')) { console.log(Object.entries(blocks).map((
 const ind = (md) => md.split("\n").map((l) => (l ? `   ${l}` : l)).join("\n");
 const qb = (o) => Object.fromEntries(Object.entries(o).map(([k, v]) => [k, ind(v)]));
 run({
-  'start/quickstart.mdx': () => qb({ index: blocks.index, search: blocks.search, prompt: blocks.prompt, tokens: blocks.tokens, doctor: blocks.doctor }),
+  'start/quickstart.mdx': () => qb({ firstgate: blocks.firstgate, index: blocks.index, search: blocks.search, prompt: blocks.prompt, tokens: blocks.tokens, doctor: blocks.doctor }),
   'start/updating.md': () => ({ repair: blocks.repair }),
 });

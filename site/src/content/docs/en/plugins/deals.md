@@ -73,7 +73,13 @@ When a run has both findings and something it could not measure, it exits 2 and 
 ## Agents
 
 <!-- gen:agents:start -->
-This plugin has no agents.
+| Agent | Model | Effort | Max turns | Tools | Notes |
+|---|---|---|---|---|---|
+| `transaction-coordinator` | `sonnet` | `medium` | 40 | all tools |  |
+
+| Agent | Use it when | Writes |
+|---|---|---|
+| `transaction-coordinator` | Use to keep a data room index consistent before a sale, purchase or funding round: each requested item with its document and fingerprint or the person who says none exists. Do not use for valuation, negotiation, or to share files. | `handoff.v2` → `.emberdoor/blackboard/<wave>/transaction-coordinator.json` |
 <!-- gen:agents:end -->
 
 ## Skills

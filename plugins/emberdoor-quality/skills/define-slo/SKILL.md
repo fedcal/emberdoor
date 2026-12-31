@@ -218,8 +218,9 @@ deliberately left without an SLO.
 - **Alerting backend cannot express multi-window conditions** → implement the long window and add
   a manual resolve-check step in the runbook; record the reduced fidelity as a finding.
 - **Working method** → apply Emberdoor's design discipline ([AUTHORING.md](https://github.com/fedcal/emberdoor/blob/main/AUTHORING.md) section 7) to elicit journeys from
-  stakeholders and Emberdoor's planning discipline (AUTHORING.md section 7) to shape the waves. The reduced rules are in
-  `${CLAUDE_PLUGIN_ROOT}/references/tdd-fallback.md` §"Reduced planning and design rule".
+  stakeholders and Emberdoor's planning discipline (AUTHORING.md section 7) to shape the waves. Ask for one
+  recent bad day instead of a general rule, who complained and what they did meanwhile, and read the
+  journey back before setting a target. Give each wave a gate that is a command with a threshold.
 
 ## Deliberately not covered
 

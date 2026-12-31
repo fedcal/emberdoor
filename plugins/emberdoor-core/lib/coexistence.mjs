@@ -33,9 +33,21 @@ function same(a, b) {
   try { return fs.realpathSync(a) === fs.realpathSync(b); } catch { return path.resolve(a) === path.resolve(b); }
 }
 
+/** Whether a path is there. `existsSync` answers "no" for one that may not be opened; this throws. */
+function isThere(file) {
+  try { fs.statSync(file); return true; } catch (e) { if (['ENOENT', 'ENOTDIR'].includes(e.code)) return false; throw e; }
+}
+
+/** Throws, with the reason, when a plugin's folder is missing or closed: then nothing is known about it. */
+function openPlugin(root) {
+  try { fs.accessSync(root, fs.constants.R_OK | fs.constants.X_OK); fs.readdirSync(root); } catch (e) {
+    throw new Error(e.code === 'ENOENT' ? `install path missing: ${root}` : `${root} could not be opened (${e.code ?? e.message})`);
+  }
+}
+
 /**
- * Installed plugins that apply to this project.
- * @returns {{status: 'ok'|'absent'|'could-not-measure', reason?: string, plugins: {id,name,root}[]}}
+ * Installed plugins that apply to this project. `pathless` are the ones whose record does not say where they are.
+ * @returns {{status: 'ok'|'absent'|'could-not-measure', reason?: string, plugins: {id,name,root}[], pathless?: string[]}}
  */
 export function installedPlugins(home, projectRoot, enabled) {
   const file = path.join(home, '.claude', 'plugins', 'installed_plugins.json');
@@ -46,23 +58,23 @@ export function installedPlugins(home, projectRoot, enabled) {
     return { status: 'could-not-measure', reason: `${file} is not a version 2 registry`, plugins: [] };
   }
   const plugins = [];
+  const pathless = [];
   for (const [id, records] of Object.entries(value.plugins)) {
     if (enabled && ![bare(id), ...pluginAliases(bare(id))].some((n) => enabled.has(n))) continue;
-    for (const rec of Array.isArray(records) ? records : []) {
-      if (!rec?.installPath) continue;
-      if (rec.projectPath && !same(rec.projectPath, projectRoot)) continue;
+    for (const rec of Array.isArray(records) ? records : [null]) {
+      if (rec?.projectPath && !same(rec.projectPath, projectRoot)) continue;
+      if (typeof rec?.installPath !== 'string' || !rec.installPath) { pathless.push(`${id}: the plugin list does not say where it is`); continue; }
       plugins.push({ id, name: bare(id), root: rec.installPath });
     }
   }
-  return { status: 'ok', plugins };
+  return { status: 'ok', plugins, pathless };
 }
 
 /** Hook registrations of one plugin: [{event, matcher}], or an error string. */
 export function pluginHooks(root) {
-  if (!fs.existsSync(root)) return { error: `install path missing: ${root}` };
   const configs = [];
   const main = path.join(root, 'hooks', 'hooks.json');
-  if (fs.existsSync(main)) configs.push(main);
+  try { openPlugin(root); if (isThere(main)) configs.push(main); } catch (e) { return { error: e.message }; }
   const manifest = readJson(path.join(root, '.claude-plugin', 'plugin.json')).value;
   const declared = manifest?.hooks;
   const inline = [];
@@ -125,13 +137,13 @@ export function hookOverlaps({ pluginRoot, emberdoorName, inventory, home, proje
   const own = pluginHooks(pluginRoot);
   for (const r of own.regs || []) ours.push({ ...r, source: emberdoorName });
   const others = [];
-  const unread = [];
+  const unread = [...(inventory.pathless ?? [])];
   let otherPlugins = 0;
   for (const p of inventory.plugins) {
     if (p.name === emberdoorName && same(p.root, pluginRoot)) continue;
     const h = pluginHooks(p.root);
     if (h.error) { unread.push(`${p.id}: ${h.error}`); continue; }
-    if (isEmberdoor(p.name)) {
+    if (isOwnPlugin(p)) {
       if (p.name !== emberdoorName) for (const r of h.regs) ours.push({ ...r, source: p.name });
       continue;
     }
@@ -153,8 +165,8 @@ export function hookOverlaps({ pluginRoot, emberdoorName, inventory, home, proje
     overlaps.push(`${f.event}/${WILD(f.matcher) ? '*' : f.matcher} — ${f.source}${what}; also ${who.join(', ')}`);
   }
   return {
-    status: inventory.status === 'could-not-measure' ? 'could-not-measure' : 'ok',
-    reason: inventory.reason,
+    status: inventory.status === 'could-not-measure' || unread.length ? 'could-not-measure' : 'ok',
+    reason: [inventory.reason, ...unread].filter(Boolean).join('; '),
     overlaps: [...new Set(overlaps)],
     otherPlugins,
     unread,
@@ -204,8 +216,7 @@ export function namedAgents(text) {
 function agentNamesIn(dir, pluginName) {
   const out = [];
   for (const file of markdownFiles(dir)) {
-    const m = /^name:\s*["']?([^"'\r\n]+)/m.exec(fs.readFileSync(file, 'utf8'));
-    const name = (m ? m[1] : path.basename(file, '.md')).trim();
+    const name = readName(file, path.basename(file, '.md'));
     out.push(name);
     if (pluginName) out.push(`${pluginName}:${name}`);
   }
@@ -238,4 +249,76 @@ export function ruleFileAgents({ home, projectRoot, pluginRoots }) {
     if (names.length) missing.push({ file, names });
   }
   return { dirs, files, missing };
+}
+
+/* --------------------------------------------------------- shared names */
+
+/** The `name` of the front matter. The same word further down is text, and names nothing. */
+const readName = (file, fallback) => {
+  const front = /^\uFEFF?---[ \t]*\r?\n([\s\S]*?)\r?\n---[ \t]*(?:\r?\n|$)/.exec(fs.readFileSync(file, 'utf8'))?.[1] ?? '';
+  return (/^name:\s*["']?([^"'\r\n]+)/m.exec(front)?.[1] ?? fallback).trim();
+};
+
+function skillsUnder(dir) {
+  if (isThere(path.join(dir, 'SKILL.md'))) return [{ kind: 'skill', name: readName(path.join(dir, 'SKILL.md'), path.basename(dir)), file: path.join(dir, 'SKILL.md') }];
+  return fs.readdirSync(dir).map((name) => ({ kind: 'skill', name, file: path.join(dir, name, 'SKILL.md') }))
+    .filter((s) => isThere(s.file)).map((s) => ({ ...s, name: readName(s.file, s.name) }));
+}
+const pagesUnder = (at, kind) => (fs.statSync(at).isDirectory() ? markdownFiles(at) : [at])
+  .map((file) => ({ kind, name: readName(file, path.basename(file, '.md')), file }));
+
+/** The skills, commands and agents under one directory: [{ kind, name, file }]. */
+export function assetsIn(dir) {
+  const at = (sub, read) => (isThere(path.join(dir, sub)) ? read(path.join(dir, sub)) : []);
+  return [...at('skills', skillsUnder), ...at('commands', (d) => pagesUnder(d, 'command')), ...at('agents', (d) => pagesUnder(d, 'agent'))];
+}
+
+/**
+ * The assets of a plugin: its usual folders and the paths its manifest declares. Throws when its folder or a
+ * declared path cannot be read, or is written in a form this reader does not know.
+ */
+export function pluginAssets(root) {
+  openPlugin(root);
+  const file = path.join(root, '.claude-plugin', 'plugin.json');
+  const manifest = isThere(file) ? readJson(file) : { value: {} };
+  if (manifest.error) throw new Error(`plugin.json does not parse: ${manifest.error}`);
+  const declared = (key, read) => [manifest.value?.[key] ?? []].flat().flatMap((ref) => {
+    if (typeof ref !== 'string') throw new Error(`plugin.json declares "${key}" in a form that is not a path`);
+    return read(path.resolve(root, ref));
+  });
+  const all = [...assetsIn(root), ...declared('skills', skillsUnder), ...declared('commands', (p) => pagesUnder(p, 'command')), ...declared('agents', (p) => pagesUnder(p, 'agent'))];
+  return [...new Map(all.map((a) => [a.file, a])).values()];
+}
+
+/** Ours by its manifest: anybody may publish a plugin whose name starts like ours. */
+export function isOwnPlugin({ name, root }) {
+  return isEmberdoor(name) && Boolean(readJson(path.join(root, '.claude-plugin', 'plugin.json')).value?.metadata?.['emberdoor.vertical']);
+}
+
+/**
+ * Names an Emberdoor skill or agent shares with one installed from somewhere else (ROADMAP M103,
+ * REQ-ECCS-001). A report, never a gate: another author's asset is allowed to have the same name.
+ * Commands built into Claude Code are not compared, because no file on disk lists them.
+ * `unread` names the plugins whose assets could not be read, and why. A missing folder is one of them: the
+ * plugin list says that the plugin is installed, so its names are unknown, not absent.
+ * @returns {{ shared: { name: string, emberdoor: string[], others: string[] }[], unread: string[] }}
+ */
+export function nameCollisions({ home, projectRoot, emberdoorRoots, otherPlugins }) {
+  const ours = new Map();
+  for (const { name: plugin, root } of emberdoorRoots) {
+    for (const a of assetsIn(root)) ours.set(a.name, [...(ours.get(a.name) ?? []), `${plugin}:${a.name} (${a.kind})`]);
+  }
+  const unread = [];
+  const ofPlugin = ({ id, name, root }) => {
+    try { return pluginAssets(root).map((a) => ({ ...a, from: `${name}:${a.name} (${a.kind})` })); } catch (e) { unread.push(`${id}: ${e.message}`); return []; }
+  };
+  const theirs = [
+    ...assetsIn(path.join(home, '.claude')).map((a) => ({ ...a, from: `your own ${a.kind} ${a.file}` })),
+    ...(same(home, projectRoot) ? [] : assetsIn(path.join(projectRoot, '.claude')).map((a) => ({ ...a, from: `this project's ${a.kind} ${a.file}` }))),
+    ...otherPlugins.flatMap(ofPlugin),
+  ];
+  const shared = [...ours].map(([name, emberdoor]) => ({
+    name, emberdoor: [...new Set(emberdoor)], others: [...new Set(theirs.filter((t) => t.name === name).map((t) => t.from))],
+  })).filter((c) => c.others.length).sort((a, b) => a.name.localeCompare(b.name));
+  return { shared, unread };
 }

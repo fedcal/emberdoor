@@ -1,6 +1,6 @@
 # Emberdoor roadmap
 
-Emberdoor is at **`0.3.7`**, released on 2026-12-25. This document says what has to be
+Emberdoor is at **`0.3.9`**, released on 2026-12-25. This document says what has to be
 **true** before each version number moves, and in what order the work is done. It does not say
 when. Every criterion below is measured or observed, and none of them is scheduled.
 
@@ -150,30 +150,30 @@ follows; recount with the same rule at each release). No tick state changed in r
 | Stage | Boxes ticked | Share | Note |
 |---|---|---|---|
 | Released (`0.2.0`, `0.2.1`, §5.0) | 5 of 5 | 100% | |
-| Phase 1 · Foundation | 66 of 111 | 59% | `0.2.4`–`0.2.10` and `0.3.0` were released on `main` (see `CHANGELOG.md` for what each carried); an unticked box is not met |
-| **Track V · Market validation** (§5.13) | 8 of 93 | 9% | current work. Since D39 it gates the launch (M91) and every claim about outcomes, not the phases. Two ticked boxes are M87's; the other six are M82's, ticked when M82 merged. 54 boxes at revision 2d; 27 added by 2e; 8 more in 2f: seven pilot-readiness boxes on M84 (D35), and M90 has 7 boxes where it had 6 (three superseded by D30 and kept as text, four written for D30) |
-| **Revision 2e milestones** (§5.14, M92–M110) | 27 of 193 | 14% | M92–M104, M106, M107 and M110 are current work (D26, D31, D39; the start-now table, §5.14.1); M108 follows M107's token measurement; M105 (pilot harness) does not start (D54); M109 starts with M107 and M108 (D92); 140 boxes at revision 2e; 2 added to M95 (D34) and 18 on M109 (D32) in 2f Revision 2g filled M110 with 8 boxes. Revision 2o added 2 boxes to M96. Revision 2q added 1 box to M93. |
-| **Revision 2g milestones** (§5.15, M111–M134) | 2 of 138 | 1% | the firm layer (M111–M114) and the departments (M115–M134), all current work (D38, D39); every department depends on the firm layer, and the firm layer on M82, M93, M94, M95, M101 and M103 |
+| Phase 1 · Foundation | 79 of 111 | 71% | `0.2.4`–`0.2.10` and `0.3.0` were released on `main` (see `CHANGELOG.md` for what each carried); an unticked box is not met |
+| **Track V · Market validation** (§5.13) | 25 of 93 | 27% | current work. Since D39 it gates the launch (M91) and every claim about outcomes, not the phases. By 2026-12-08 the ticked ones were two of M87 and six of M82; the rest were ticked on 2026-12-25 with their evidence beside each box. 54 boxes at revision 2d; 27 added by 2e; 8 more in 2f: seven pilot-readiness boxes on M84 (D35), and M90 has 7 boxes where it had 6 (three superseded by D30 and kept as text, four written for D30) |
+| **Revision 2e milestones** (§5.14, M92–M110) | 40 of 193 | 21% | M92–M104, M106, M107 and M110 are current work (D26, D31, D39; the start-now table, §5.14.1); M108 follows M107's token measurement; M105 (pilot harness) does not start (D54); M109 starts with M107 and M108 (D92); 140 boxes at revision 2e; 2 added to M95 (D34) and 18 on M109 (D32) in 2f Revision 2g filled M110 with 8 boxes. Revision 2o added 2 boxes to M96. Revision 2q added 1 box to M93. |
+| **Revision 2g milestones** (§5.15, M111–M134) | 18 of 138 | 13% | the firm layer (M111–M114) and the departments (M115–M134), all current work (D38, D39); every department depends on the firm layer, and the firm layer on M82, M93, M94, M95, M101 and M103 |
 | **Revision 2i milestones** (§5.16, M135–M136) | 0 of 10 | 0% | added by revision 2i (D84, D81); when they start is Q152 |
 | **Revision 2j milestones** (§5.17, M137–M138) | 3 of 26 | 12% | added by revision 2j (D100 to D102); three boxes of the inventory of M137 are ticked; when the rest starts is Q155 |
 | **Revision 2k milestone** (§5.18, M139) | 0 of 10 | 0% | added by revision 2k (D103); when it starts is Q164 |
 | **Revision 2l milestone** (§5.19, M140) | 0 of 5 | 0% | added by revision 2l; when it starts is Q170 |
-| **Revision 2n milestones** (§5.20, M145–M151) | 0 of 50 | 0% | added by revision 2n (D120, D121); part of M145, M147 and M151 is built on a branch; when the rest starts is Q180. Revision 2o added 1 box to M148 |
-| **Revision 2o · Delivery cycle** (§5.21, M152–M164) | 0 of 88 | 0% | added by revision 2o (D122 to D127, D131, D132, D134); built first, tried at the end; nothing is available until M163 and M164 have passed |
-| **Revision 2o · Guides and desktop application** (§5.22, M165–M171, M173, M174) | 0 of 51 | 0% | added by revision 2o (D128, D129, D133, D135, D136); the guides are published when their review is clean, the stable version of the application when M170 is met, neither waits for the cycle; revision 2p added 1 box to M170; part of M165, M166 and M167 is built on branches that are not merged |
-| **Revision 2o · Direction, type and look** (§5.23, M172) | 0 of 5 | 0% | added by revision 2o (D130); built on a branch that is not merged |
-| **Revision 2p · The preview, and the application after it** (§5.24, M175–M178) | 0 of 36 | 0% | added by revision 2p (D137 to D141, D143, D144, D146, D147, D149 to D152, D154, D155); M175 is a pre-release and comes before M170, the stable version; parts are built on branches that are not merged |
+| **Revision 2n milestones** (§5.20, M145–M151) | 18 of 51 | 35% | added by revision 2n (D120, D121); boxes of M145, M147, M148 and M151 are ticked on tests in the tree; when the rest starts is Q180. Revision 2o added 1 box to M148 |
+| **Revision 2o · Delivery cycle** (§5.21, M152–M164) | 9 of 88 | 10% | added by revision 2o (D122 to D127, D131, D132, D134); built first, tried at the end; nothing is available until M163 and M164 have passed |
+| **Revision 2o · Guides and desktop application** (§5.22, M165–M171, M173, M174) | 16 of 52 | 31% | added by revision 2o (D128, D129, D133, D135, D136); the guides are published when their review is clean, the stable version of the application when M170 is met, neither waits for the cycle; revision 2p added 1 box to M170; the application and the guides are in `main` since 2026-12-25; the pull request that prepares the preview (#405) is open. On 2026-12-25 one box was added to M168 (REQ-DESK-044), and that of ADR-0010 in M165 was ticked |
+| **Revision 2o · Direction, type and look** (§5.23, M172) | 4 of 5 | 80% | added by revision 2o (D130); four boxes are ticked, each on its test file |
+| **Revision 2p · The preview, and the application after it** (§5.24, M175–M178) | 1 of 36 | 3% | added by revision 2p (D137 to D141, D143, D144, D146, D147, D149 to D152, D154, D155); M175 is a pre-release and comes before M170, the stable version; the application is in `main`; the pull request that prepares the preview (#405) is open |
 | **Revision 2p · Logo, kits and interface details** (§5.25, M179, M180) | 0 of 14 | 0% | added by revision 2p (D143, D145); work has started on branches |
-| **Revision 2p · First slices of the new sectors** (§5.26, M181–M186) | 0 of 47 | 0% | added by revision 2p (D142); built in parallel, first slices only (D148), behind the preview (T45); parts are on branches that are not merged |
-| **Revision 2q · The application as a platform of tasks** (§5.27, M187–M194) | 0 of 61 | 0% | added by revision 2q (D157 to D160, D162 to D165); the screens of M187 to M193 are approved and their code may start, outside the preview (M175), which goes first; M194, the TypeScript agent, waits for nothing but Q225 |
-| Phase 2 · Business departments | 0 of 80 | 0% | current work since D39 (revision 2f); until then it waited on the Track V gate (D24). Revision 2o added 1 box to M25, revision 2p 1 to M66 |
-| Phase 3 · Security and infrastructure | 7 of 40 | 18% | current work since D39 (revision 2f). Six are boxes of M40 and M43, ticked on 2026-12-24 with tests on invented output; the seventh is the box of the incident calculator. One box was added to each on the same day, for a real host and a real restore; M40's infra agent is not built |
+| **Revision 2p · First slices of the new sectors** (§5.26, M181–M186) | 30 of 47 | 64% | added by revision 2p (D142); built in parallel, first slices only (D148), behind the preview (T45); the ticked boxes are proven by tests in the tree |
+| **Revision 2q · The application as a platform of tasks** (§5.27, M187–M194) | 3 of 61 | 5% | added by revision 2q (D157 to D160, D162 to D165); the screens of M187 to M193 are approved and their code may start, outside the preview (M175), which goes first; two boxes of M194, the TypeScript agent, and one of M193 are ticked; its routing run and its reading by a person are open |
+| Phase 2 · Business departments | 10 of 80 | 13% | current work since D39 (revision 2f); until then it waited on the Track V gate (D24). Revision 2o added 1 box to M25, revision 2p 1 to M66 |
+| Phase 3 · Security and infrastructure | 13 of 40 | 33% | current work since D39 (revision 2f). Six are boxes of M40 and M43, ticked on 2026-12-24 with tests on invented output; the seventh is the box of the incident calculator; six boxes of M37, M39 and M41 were ticked on 2026-12-25. One box was added to each on the same day, for a real host and a real restore; M40's infra agent is not built |
 | Phase 4 · Stacks and mobile | 4 of 29 | 14% | current work since D39 (revision 2f) |
-| Phase 5 · Standards | 0 of 61 | 0% | current work since D39 (revision 2f); M73 is in Phase 1 |
+| Phase 5 · Standards | 1 of 61 | 2% | current work since D39 (revision 2f); M73 is in Phase 1 |
 | Phase 6 · Stabilisation | 0 of 5 | 0% | |
 | Track E · Real-world evidence | 1 of 9 | 11% | E3 met |
 | `1.0.0` | 0 of 6 | 0% | |
-| **All of §5** | 123 of 1173 | 10% | 74 of 374 at revision 2d; 74 of 558 at revision 2e; 81 of 586 once the M95 version-preflight box and M82's six boxes were ticked, recounted on 2026-12-08 81 of 730 after revision 2g added 144 boxes (8 on M110, 136 in §5.15). 81 of 762 after revision 2i: 24 boxes added to 18 milestones, 10 in §5.16, and 2 removed (M112, M132; D55). 87 of 798 after revision 2j added 26 boxes in §5.17 and revision 2k 10 in §5.18. 87 of 863 after revision 2l added 11 boxes to seven milestones and 5 in §5.19 (95 of 863 once M100's eight boxes were ticked; 94 of 863 after its benign-corpus box was unticked, review F6), and revision 2n 49 in §5.20. 87 of 1007 after revision 2o added 85 boxes in §5.21, 50 in §5.22, 5 in §5.23 and 4 to M25, M96 and M148. 87 of 1106 after revision 2p added 36 boxes in §5.24, 14 in §5.25, 47 in §5.26 and 1 each to M66 and M170. 100 of 1106 on 2026-12-24, with five boxes of M96 ticked; its exit-code box stays unticked until an independent review confirms the fixes. 103 of 1106 once three boxes of M94 were ticked as well; its other five stay unticked. 106 of 1106 with three boxes of M137. 112 of 1106 with four boxes of M104 and two of M46. The department work, joined to it, adds four ticked boxes (two in §5.14, two in §5.15), the first box of M39, six boxes of M40 and M43, and one new box on each of those two: 123 of 1108, counted from the ticks. 123 of 1170 after revision 2q added 61 boxes in §5.27 and 1 to M93. 123 of 1173 with three boxes added to M154, found while the record of M153 was built. |
+| **All of §5** | 280 of 1175 | 24% | 74 of 374 at revision 2d; 74 of 558 at revision 2e; 81 of 586 once the M95 version-preflight box and M82's six boxes were ticked, recounted on 2026-12-08 81 of 730 after revision 2g added 144 boxes (8 on M110, 136 in §5.15). 81 of 762 after revision 2i: 24 boxes added to 18 milestones, 10 in §5.16, and 2 removed (M112, M132; D55). 87 of 798 after revision 2j added 26 boxes in §5.17 and revision 2k 10 in §5.18. 87 of 863 after revision 2l added 11 boxes to seven milestones and 5 in §5.19 (95 of 863 once M100's eight boxes were ticked; 94 of 863 after its benign-corpus box was unticked, review F6), and revision 2n 49 in §5.20. 87 of 1007 after revision 2o added 85 boxes in §5.21, 50 in §5.22, 5 in §5.23 and 4 to M25, M96 and M148. 87 of 1106 after revision 2p added 36 boxes in §5.24, 14 in §5.25, 47 in §5.26 and 1 each to M66 and M170. 100 of 1106 on 2026-12-24, with five boxes of M96 ticked; its exit-code box stays unticked until an independent review confirms the fixes. 103 of 1106 once three boxes of M94 were ticked as well; its other five stay unticked. 106 of 1106 with three boxes of M137. 112 of 1106 with four boxes of M104 and two of M46. The department work, joined to it, adds four ticked boxes (two in §5.14, two in §5.15), the first box of M39, six boxes of M40 and M43, and one new box on each of those two: 123 of 1108, counted from the ticks. 123 of 1170 after revision 2q added 61 boxes in §5.27 and 1 to M93. One box of ADR-0010 (M165) was then ticked and one added to M168 for REQ-DESK-044, both on 2026-12-25. 151 of 1172 with two boxes of M194. 248 of 1172 on the same day, with ninety boxes ticked on proof already in the tree and seven of small steps, counted from the ticks. 277 of 1172 on the same day, after the branches of M15, M66, M70, M88 to M90, the Track V fixes and eight small boxes were joined. 280 of 1172 with the 22 role agents (M118, M120, M124). 280 of 1175 with three boxes added to M154, found while the record of M153 was built. |
 
 
 ---
@@ -298,8 +298,8 @@ enforced. A protocol change that needed 121 hand edits reached none of them.
   (M145–M151), §5.21 to §5.23 those of revision 2o (M152–M174), §5.24 to §5.26 those of revision 2p (M175–M186), and §5.27 those of revision 2q (M187–M194).** Requirement ids of the form `REQ-ADOPT-…` are in `docs/requirements/repository-adoption.md`,
   those of the form `REQ-CMP-…` in `docs/research/parity/2026-12-17-refresh.md`, and those of the form
   `REQ-CRAFT-…` in `docs/requirements/design-and-craft.md`. Those of the form `REQ-DELIV-…` are in
-  `docs/requirements/delivery-cycle.md`; those of the form `REQ-DESK-…` are on the branch `work/desktop-app`
-  until it is merged, and those above `-038` that §5.27 cites are drafts kept outside this repository; their screens were approved on 2026-12-25 (D162), and they enter it with the first code that uses them.
+  `docs/requirements/delivery-cycle.md`; those of the form `REQ-DESK-…`, from `-001` to `-044`, are in
+  `docs/requirements/desktop-app.md`, and those above `-044` that §5.27 cites are drafts kept outside this repository; their screens were approved on 2026-12-25 (D162), and they enter it with the first code that uses them.
 
 - **§5.14 holds the milestones revisions 2e and 2f added (M92–M110).** They are not a track and
   have no gate and no minor of their own. Their targets read "unassigned" with the decision that
@@ -480,7 +480,7 @@ Inputs added by revision 2o (2026-12-24):
 |---|---|---|
 | Requirements | the statements of the maintainer of 2026-12-24, relayed by the coordinator | recorded as D122 to D136; the 65 requirements in force drawn from them are in `docs/requirements/delivery-cycle.md` |
 | What exists on the market | `docs/research/delivery-system.md`, with its own sources and dates | read; it names four reasons not to build this, carried into R62, R64, R65 and R67 |
-| Architecture | ADR-0009 on the cycle; ADR-0010 on the application, on the branch `work/desktop-app`, written before D133 | read; the maintainer has decided neither (Q192, Q194). ADR-0010 was rewritten later that day, and its route confirmed (D149) |
+| Architecture | ADR-0009 on the cycle; ADR-0010 on the application, as first written, before D133 | read; the maintainer had decided neither then (Q192, Q194). ADR-0010 was rewritten later that day and its route confirmed (D149): it is accepted, and in `docs/adr/` |
 | Application and guides | the branch `work/desktop-app` and the branch of the integration guides, read without changing them | read on 2026-12-24; not merged, so no box is ticked on their account |
 | Ideas for sites | a comparison of public repositories about web design, kept outside this repository | five approved (D130); no text or code was copied from any of them |
 | Capacity | unchanged: one maintainer, 6 to 10 hours a week, with an agent fleet; no throughput baseline | **still missing as throughput**; no hours or dates are derived |
@@ -2345,9 +2345,10 @@ lines from **1 to 3** (22, 24 and 26 as read on 2026-11-29).
 
 **Exit criteria:**
 
-- [ ] `gh run list --workflow validate.yml --branch main --limit 1 --json conclusion --jq '.[0].conclusion'`
+- [x] `gh run list --workflow validate.yml --branch main --limit 1 --json conclusion --jq '.[0].conclusion'`
       returns `success` for a run that contains **9** test jobs (3 operating systems × 3 Node
-      lines).
+      lines). (Run `51811327265` on the `v0.3.7` commit `4da9f8a5`, 2026-12-25: `success`, nine
+      `Unit tests` jobs, all `success`.)
 - [x] `grep -rn 'runs-on' .github/workflows/validate.yml` shows the matrix expression, not a single
       `ubuntu-latest` for the test job.
 - [x] The documented floor in `README.md`, `AUTHORING.md` and `compatibility.md` equals the oldest
@@ -2380,7 +2381,9 @@ routes from **2 (skill-injected commands and `mcp__*` tools) to 1**. M17 closes 
       an expression evaluator. It asserts `deny` on both events, exit 0 and empty stderr.
 - [x] The test fails if any `Bash` gate lacks its `PowerShell` twin.
 - [x] The ledger test asserts one `skill-injection` row per injected command.
-- [ ] The Windows legs of M04 run these tests.
+- [x] The Windows legs of M04 run these tests. (`validate.yml` runs every
+      `plugins/*/test/*.test.mjs` on the three Windows legs, `powershell-gate.test.mjs` and
+      `skill-shell-command.test.mjs` among them; run `51811327265`, 2026-12-25.)
 
 **Agents:** `appsec-reviewer` (rule review), `test-strategist`, `agent-architect` (hook design
 review).
@@ -2502,7 +2505,8 @@ and documentation in the reference pages.
 - [x] The sshd fixture includes the `50-cloud-init.conf` drop-in case, and asserts that
       first-value-wins makes `PasswordAuthentication yes` effective (research-02 FM1).
 - [x] Line and branch coverage of `lib/parse/` are ≥ 95% and ≥ 85%.
-- [ ] The full matrix is green.
+- [x] The full matrix is green. (Run `51811327265` on `v0.3.7`, 2026-12-25: nine of nine test
+      jobs `success`.)
 
 **Agents:** `test-strategist`, `protocol-engineer` (CIDR and URL extraction), `appsec-reviewer`
 (parser robustness against hostile input).
@@ -2716,13 +2720,24 @@ moving from **0 to all**.
 
 - [ ] A fixture wave emits 3 signals. The orchestrator dispositions all 3, and `doctor` reports 0
       pending.
-- [ ] A fixture pricing manifest that lists `support/macros/refunds.md` without changing it makes
-      `check-change-impact` exit 1. A dated waiver makes it exit 0.
-- [ ] A 4th signal from one agent run is rejected.
+- [x] A fixture pricing manifest that lists `support/macros/refunds.md` without changing it makes
+      `check-change-impact` exit 1. A dated waiver makes it exit 0. **Met:**
+      `node --test plugins/emberdoor-core/test/change-impact.test.mjs` runs the script on real git
+      repositories for exits 0, 1 and 2 (2026-12-25).
+- [x] A 4th signal from one agent run is rejected. **Met:** `blackboard_write` refuses a list of four, and
+      a fourth sent on its own, which would erase the first three; one run is one agent name in one wave
+      (`plugins/emberdoor-core/test/signals.test.mjs`, 2026-12-25; through the real MCP server, not a live session).
 
 **Agents:** `emberdoor-orchestrator`, `solution-architect`, `integration-architect`.
 
 **Depends on:** M11 and M14. The routing reads `strike.v1` step 8.
+
+**State (2026-12-25).** Built: both contracts, the limit of 3, the routing step in `emberdoor-orchestrator` and
+in the `orchestrate` skill, the gate in both playbooks, the `doctor` line, `data/change-links.json` and the check
+(`plugins/emberdoor-core/scripts/check-change-impact.mjs`, also `emberdoor impact check`). The first box stays open:
+in `signals.test.mjs` three signals of a fixture wave go from 3 pending to 0, but the test makes the calls the
+orchestrator is told to make. No orchestrator agent has run, because that needs a model run.
+The check names a department the matrix proposes and the manifest leaves out, and does not fail on it.
 
 #### M16 · Scale profiles · target `0.3.7`
 
@@ -2995,32 +3010,45 @@ Today there is no catalogue, and `doctor` reports no connector by platform.
 
 **Exit criteria:**
 
-- [ ] Each of the four requested entries has every field filled, with `source` and `checkedOn`, or
+- [x] Each of the four requested entries has every field filled, with `source` and `checkedOn`, or
       set to `unknown` with the sources searched, the search's `checkedOn` and the open question.
       `node --test plugins/emberdoor-core/test/connectors.test.mjs` **(new)** fails on a missing
       `checkedOn`, on a value with no `source`, on an `unknown` with no `searched[]` list, and on a
       proposed entry counted as requested.
-- [ ] The same test runs every `outwardTools` name through the M17 `outward-tools.json` matcher and
+- [x] The same test runs every `outwardTools` name through the M17 `outward-tools.json` matcher and
       fails on any name that would not be gated. Every name that publishes a Play release, changes a
       staged rollout, submits an App Store review or releases a version is listed in `irreversible`.
 - [ ] `emberdoor doctor`, on a fixture MCP configuration with one mapped server, prints that connector
       as `configured` and the other three as `absent`. With no readable MCP configuration it prints
       `could-not-measure`, not `absent`.
-- [ ] `node plugins/emberdoor-core/scripts/check-connector-credentials.mjs` **(new)**, which the
+- [x] `node plugins/emberdoor-core/scripts/check-connector-credentials.mjs` **(new)**, which the
       `secret-hygiene` skill calls, exits 1 on a fixture repository that holds a `.p8` file or a JSON
       file with a `private_key` field, 0 on a clean fixture and 2 when the path cannot be read. Every
       `credentials` location in the catalogue is outside the repository.
-- [ ] Each of the GA4 and Search Console entries, and every other entry whose `personalData` is not
+- [x] Each of the GA4 and Search Console entries, and every other entry whose `personalData` is not
       `none`, holds a `privacyNote` field with `reviewedBy: privacy-engineer` and a `checkedOn`
       date. The `connectors.test.mjs` test fails when it is missing.
-- [ ] A fixture consumer check with no connector and no dated export exits 2. With a dated export
+- [x] A fixture consumer check with no connector and no dated export exits 2. With a dated export
       it exits 0 or 1 and records `tier: 0`.
-- [ ] The local `analytics-mcp` observation appears in the GA4 entry with provenance `unknown`,
+- [x] The local `analytics-mcp` observation appears in the GA4 entry with provenance `unknown`,
       unless the research established it with a source.
-- [ ] Added by revision 2i (D56): HubSpot, Zendesk, QuickBooks, Google Ads, Merchant Center, Stripe
+- [x] Added by revision 2i (D56): HubSpot, Zendesk, QuickBooks, Google Ads, Merchant Center, Stripe
       and Bing Webmaster Tools each have a catalogue entry that answers the research questions of
       §4.13 at the source, with `checkedOn` and `expires`; an entry whose server, scopes or terms
       could not be verified says so and is not counted as verified.
+
+**Progress (2026-12-25, branch work/m70-connectors).** Seven of the eight boxes are ticked on `connectors.test.mjs`,
+`connector-credentials.test.mjs` and `check-connectors.mjs`. Facts were read at the pages named in
+`data/connectors.json` on 2026-12-25; `evidence-verifier` confirmed the eleven official or community claims, and the
+notes are `privacy-engineer`'s. Four entries count as verified (Search Console, Play, Ads, HubSpot); the other seven
+have a server, sign-in or terms that were not established, or terms read only in part. Tool lists, read and outward,
+are partial where the entry says so (among them App Store Connect and QuickBooks). The second test of the box on
+`outwardTools` fails on fixtures, so it does not rest on empty lists. The gate now asks for `fetch_data_source`, and
+for `fetch_url` only on a server whose name holds `bing`, `bwt` or `webmaster`: under another name it passes as a read. Open: the `doctor` box. `doctor` prints `configured`, `absent` and
+`could-not-measure` from the server names alone, and section 4.13 defines `configured` as present **and healthy**:
+health would mean starting a server of the user's, which `doctor` does not do. A maintainer decision is needed:
+accept "named" as the meaning, or ask for an opt-in probe. Also not done: the six platforms of revision 2o (in no
+box of this milestone).
 
 **Agents:** `integration-architect`, `evidence-verifier` (read-only), `privacy-engineer`
 (read-only), `supply-chain-guardian` (connector provenance).
@@ -3089,8 +3117,10 @@ intake each leave the record the controls ask for. This is measured in two ways:
 - [ ] `node plugins/emberdoor-standards/scripts/evidence-index.mjs --period 2026-01-01..2026-12-31`
       lists, for each F03 control, every merged pull request in the period with its approval
       record; a test compares the count with a fixture forge export.
-- [ ] `emberdoor-standards` carries `metadata.emberdoor.status: incubating` and `defaultEnabled:
+- [x] `emberdoor-standards` carries `metadata.emberdoor.status: incubating` and `defaultEnabled:
       false`, and `node scripts/validate-assets.mjs` exits 0.
+      (`plugins/emberdoor-standards/.claude-plugin/plugin.json`; validator run on `v0.3.7`,
+      2026-12-25, exit 0.)
 
 **Agents:** `compliance-engine`, `supply-chain-guardian`, `pipeline-engineer`, `release-engineer`,
 `requirements-analyst`, `solution-architect`, `sre-planner`, `appsec-reviewer`.
@@ -3104,8 +3134,10 @@ intake each leave the record the controls ask for. This is measured in two ways:
       section.
 - [ ] The full CI matrix is green on `main` at the release commit.
 - [ ] `node scripts/validate-assets.mjs` exits 0, its tally matches every document (M02 gate), and
-      every plugin has a status marker.
-- [ ] Every vertical's `emberdoor-core` range reads the current minor (§2.4 command; it reads `^0.3.0` while the sequence is in `0.3.x`, and is rewritten at each minor).
+      every plugin has a status marker. (On `v0.3.7`, 2026-12-25: exit 0; a missing marker or a
+      wrong count makes the same script fail. To be run again when the gate closes.)
+- [ ] Every vertical's `emberdoor-core` range reads the current minor (§2.4 command; it reads `^0.3.0` while the sequence is in `0.3.x`, and is rewritten at each minor). (On `v0.3.7`, 2026-12-25: every
+      vertical's `plugin.json` reads `^0.3.0`. To be read again when the gate closes.)
 - [ ] `flow-analyst` has published the first measured cycle-time distribution over the Phase 1
       patches. Phase 2 estimates are stated as ranges derived from it, with a p80 value.
 - [ ] The risk register (§7) is re-scored with the `risk-review` skill, and its movement is stated.
@@ -3191,7 +3223,7 @@ reads **documented hook fields**, not undocumented session files and transcripts
 
 **2. Browser renderer.**
 
-- A `/emberdoor-office:office` command starts `bin/office.mjs`: a `node:http` server bound to
+- A `/emberdoor-office:office` command starts `scripts/office.mjs` (not `bin/`, which AUTHORING.md §1.1 keeps for the kernel): a `node:http` server bound to
   **127.0.0.1 only**. It checks `Origin` and `Host`, requires a per-run token in the printed
   URL, and pushes events over **Server-Sent Events**.
 - The page is one canvas with original procedural sprites, using system fonts only. It makes no
@@ -3230,9 +3262,12 @@ from the same truth. A state the events do not support is shown as **unknown**, 
       The ADR's threshold is ≤ 100 ms on Windows. Above it, the milestone does not ship.
 - [ ] **Nothing fetched from outside.** A test loads the page and asserts zero requests other than
       to 127.0.0.1. The mod is checked for network calls. The CSP is asserted.
-- [ ] **No tool input or message recorded.** A fixture session whose `tool_input` and messages
+- [x] **No tool input or message recorded.** A fixture session whose `tool_input` and messages
       contain marker strings is replayed through the hooks, and a test asserts that no marker appears
       in `events.jsonl` and that every recorded key is in the allowlist.
+      **Met on 2026-12-25:** `node --test plugins/emberdoor-office/test/record.test.mjs`, test 1, starts the hook as
+      a process for each of the fifteen events it is registered on. The inputs were written from the hooks reference,
+      on macOS; no live session was recorded.
 - [ ] **Opt-in, and clean removal.** With the plugin not enabled, no hook runs and no file is
       written. The plugin never edits `~/.claude/settings.json`. Disabling or uninstalling it
       leaves no hook registered, no process running and no event file. `emberdoor uninstall` (M06)
@@ -3248,10 +3283,12 @@ from the same truth. A state the events do not support is shown as **unknown**, 
       a wrong `Origin`, `Host` or token is rejected.
 - [ ] **Docs.** A bilingual page documents the event format, both renderers and their limits, and
       states that the office shows work but proves nothing about it (§10).
-- [ ] Added by revision 2e: before any build, a prior-art table covers the visualiser projects
+- [x] Added by revision 2e: before any build, a prior-art table covers the visualiser projects
       of the competitors analysis §3.5 and the console of the swarm-orchestration project the
       external review named, with a differentiated scope and a **stop condition** under which M66
       is not built (REQ-MKT-012).
+      **Met on 2026-12-25:** `docs/research/agent-office-prior-art.md`, eight projects read that day. The condition was not met,
+      so the build began. Three differences REQ-MKT-012 proposed no longer hold, and the page says so.
 - [ ] Added by revision 2e: panels, each with a fixture test: which gates stopped whom and why;
       tokens, cost and context pressure per session and per agent, labelled `estimated` or
       `measured`; memory and handoff state; what is installed and whether it is intact; replay of
@@ -3269,6 +3306,10 @@ from the same truth. A state the events do not support is shown as **unknown**, 
       written, each event gets the version of the format, a mark of the project that is not its path, and the events that say an agent waits for
       a person, was refused, failed or ended. A field that only one source can fill may be missing, and is then shown as unknown. One
       recorded session gives the same state in all three readers, and a test fails when a second format appears.
+      *Partly there on 2026-12-25:* the format is version 1 of `plugins/emberdoor-office/references/event-format.md`, with the
+      fields `v`, `project`, `outcome`, `waiting_for` and `parent_agent_id`. It is the one the application's branch
+      `work/desktop-agents` reads, plus the event `PostToolBatch`; when that branch is joined, its two files become a copy of the
+      plugin's, with a test that they are equal. The page and the pane do not exist yet.
 
 **Agents:** `ux-architect` (design brief and review), `accessibility-engineer`,
 `frontend-performance-engineer` (frame budget), `test-strategist` (replay fixtures and latency
@@ -3312,11 +3353,15 @@ or M20 has read the official source.
 
 **Exit criteria:**
 
-- [ ] Each check has fixtures for exit 0, 1 and 2, and is green on the full matrix.
-- [ ] `node scripts/task-coverage.mjs emberdoor-accounting` > 0, and every uncovered task has a
-      reason.
-- [ ] `grep -rnE '\b(0\.[0-9]+|[0-9]+%)\b' plugins/emberdoor-accounting/scripts` finds no rate
+- [x] Each check has fixtures for exit 0, 1 and 2, and is green on the full matrix.
+      (`check-journal.mjs` in `plugins/emberdoor-accounting/test/journal.test.mjs`; `check-close.mjs`,
+      `check-invoice-intents.mjs` and `seal-journal.mjs` in `test/close.test.mjs`; run `51811327265`
+      on `v0.3.7`, 2026-12-25, nine of nine test jobs `success`.)
+- [x] `node scripts/task-coverage.mjs emberdoor-accounting` > 0, and every uncovered task has a
+      reason. (6/13 on `v0.3.7`, 2026-12-25; the seven uncovered tasks each carry a `reason`.)
+- [x] `grep -rnE '\b(0\.[0-9]+|[0-9]+%)\b' plugins/emberdoor-accounting/scripts` finds no rate
       literal. Any hit must sit in a test fixture, or be marked as a tolerance read from config.
+      (No output on `v0.3.7`, 2026-12-25; `test/close.test.mjs` asserts the same.)
 
 **Agents:** `domain-modeler`, `requirements-analyst`, `test-strategist`, `cost-engineer` (consumer
 review).
@@ -3384,7 +3429,8 @@ Not in scope: XML schema validation (§4.7).
 - [ ] The research gaps are listed in the pack's `verificationRequired` sentence: the Codice civile
       accounting articles (Normattiva was unreadable), OIC 34 effective date `[UNVERIFIED]`, and
       K-05 (how ViDA combines with the SdI derogation).
-- [ ] A Track E row requests review by a *commercialista*.
+- [x] A Track E row requests review by a *commercialista*. **Met:** the request is in E1 (§5.9), open
+      since 2026-12-25. It asks; no review has been given.
 
 **Agents:** `domain-researcher`, `evidence-verifier`, `compliance-engine`.
 
@@ -3589,10 +3635,17 @@ from **0 to 5**, with publishing routed through Tier 2 only.
 **Exit criteria:**
 
 - [ ] The fixtures cover all five checks.
-- [ ] A fixture publish call is gated by M17, and produces a ledger row.
+- [x] A fixture publish call is gated by M17, and produces a ledger row. **Met:**
+      `plugins/emberdoor-core/test/connector-gate.test.mjs`, "M26: a publish call of a social channel is
+      gated with ask, as irreversible", and `plugins/emberdoor-business/test/connector-ledger.test.mjs`,
+      "M26: a publish call of a social channel produces exactly one row, as irreversible" (2026-12-25).
 - [ ] The research brief exists.
-- [ ] Added by revision 2e: channel copy limits are dated, sourced data, never literals; an
-      observed, unpublished platform limit is not accepted (REQ-K410B-020).
+- [x] Added by revision 2e: channel copy limits are dated, sourced data, never literals; an
+      observed, unpublished platform limit is not accepted (REQ-K410B-020). **Met:**
+      `plugins/emberdoor-marketing/test/check-post.test.mjs`, "every shipped row names its published
+      page and the day it was read", "no limit is a literal in the code" and "a limit seen on the
+      platform and published on no page is not used: the answer is not measured" (2026-12-25). The
+      rows are in `data/channels.json`; ad formats have none yet.
 
 **Agents:** `domain-researcher`, `audience-builder`, `launch-strategist`.
 
@@ -3620,7 +3673,9 @@ version it came from. This is measured by support statements that cite a source 
 **Exit criteria:**
 
 - [ ] A macro stating a refund period without a `policy: <file>@<version>` reference exits 1.
-- [ ] A policy change makes the referencing macros fail `check-change-impact`.
+- [x] A policy change makes the referencing macros fail `check-change-impact`. **Met:** the check finds the files
+      that cite the changed policy as `policy: <file>@<version>`, listed in the manifest or not
+      (`plugins/emberdoor-core/test/change-impact.test.mjs`, 2026-12-25). That a macro must have the reference is the box above.
 - [ ] An SLA fixture across a public holiday computes the breach correctly. A missing calendar
       exits 2.
 - [ ] Added by revision 2e: customer health and retention signals with declared weights, and a
@@ -3804,7 +3859,10 @@ research status of research-03 §3.10 moving from **"not yet researched"** to a 
 
 - [ ] The brief exists.
 - [ ] An ADR records the decision.
-- [ ] Either a register check with fixtures ships, or a §9 entry records the reason.
+- [x] Either a register check with fixtures ships, or a §9 entry records the reason. (The check
+      ships: the `processes` and `process-steps` registers of `emberdoor-business`, skill
+      `map-process`; `plugins/emberdoor-business/test/process-registers.test.mjs`, 10 of 10,
+      2026-12-25.)
 - [ ] Added by revision 2e: a change-communication consistency check (REQ-K410B-024).
 
 **Agents:** `domain-researcher`, `fleet-architect`, `runbook-author`.
@@ -3820,10 +3878,12 @@ research status of research-03 §3.10 moving from **"not yet researched"** to a 
       > 0 for each.
 - [ ] An end-to-end fixture **pricing change** passes `check-change-impact` only when the
       accounting price list, the sales price book, the marketing pages, the legal terms and the
-      support macros have all changed, or carry dated waivers (§6, row 1).
+      support macros have all changed, or carry dated waivers (§6, row 1). The check exists since
+      2026-12-25 (M15). Open: nothing yet obliges a manifest to list all five, and a manifest that leaves one out passes.
 - [ ] No check in any Phase 2 plugin ships a rate, threshold or deadline literal. A validator rule
       **(new)** enforces this.
-- [ ] Every vertical's `emberdoor-core` range reads the current minor.
+- [ ] Every vertical's `emberdoor-core` range reads the current minor. (On `v0.3.7`, 2026-12-25:
+      every vertical's `plugin.json` reads `^0.3.0`. To be read again when the gate closes.)
 - [ ] Each Phase 2 plugin has an open Track E practitioner-review row.
 
 ### 5.5 Phase 3: Security and infrastructure
@@ -3970,9 +4030,13 @@ to 3**.
 
 **Exit criteria:**
 
-- [ ] A fixture with a stale snapshot exits 2.
-- [ ] A finding with no CVSS suffix is reported as CVSS-B, never as a risk rating.
-- [ ] `finding.v1.severity` is never derived from CVSS alone, and a test asserts it.
+- [x] A fixture with a stale snapshot exits 2. **Met:**
+      `plugins/emberdoor-security/test/vulnerabilities.test.mjs`, "a stale copy of either list is 2, and
+      nothing is compared with it" (released in `0.3.7`).
+- [x] A finding with no CVSS suffix is reported as CVSS-B, never as a risk rating. **Met:** the same
+      file, "a score with no suffix is reported as CVSS-B and never as a risk rating".
+- [x] `finding.v1.severity` is never derived from CVSS alone, and a test asserts it. **Met:** the same
+      file, "finding.v1 severity is never derived from CVSS alone".
 
 **Agents:** `supply-chain-guardian`, `security-architect`, `test-strategist`.
 
@@ -4028,11 +4092,15 @@ steps detected in runbooks moving from **0** to all fixture cases.
 
 **Exit criteria:**
 
-- [ ] A fixture runbook that reimages before collecting memory exits 1.
+- [x] A fixture runbook that reimages before collecting memory exits 1. **Met:**
+      `plugins/emberdoor-security/test/ir-runbook.test.mjs`, "a runbook that reimages before collecting
+      memory exits 1 and names both lines", on `scripts/check-ir-runbook.mjs` (2026-12-25).
 - [x] The calculator emits three separate deadlines with their units for a GDPR-and-NIS2 case. **Met:**
       `plugins/emberdoor-security/test/incident.test.mjs`, "GDPR and NIS2 run side by side, each with its
       own periods and units".
-- [ ] Removing the holiday calendar makes the SEC computation exit 2.
+- [x] Removing the holiday calendar makes the SEC computation exit 2. **Met:**
+      `plugins/emberdoor-security/test/incident.test.mjs`, "business days need the days the office is
+      closed: without them the answer is 2" (released in `0.3.7`).
 - [ ] Added by revision 2e: regulatory clocks beyond the three regimes above are pack data with
       `source` and `checkedOn`, each value read at S1 by `evidence-verifier` before it ships; no
       duration or date is a literal in code (REQ-K410B-025). The legal values the business
@@ -4094,7 +4162,9 @@ exports moving from **0 to 3**.
 
 **Exit criteria:**
 
-- [ ] A UTF-16LE-with-BOM `.inf` fixture parses.
+- [x] A UTF-16LE-with-BOM `.inf` fixture parses. **Met:** `plugins/emberdoor-core/test/parse-tabular.test.mjs`,
+      "UTF-16LE with BOM, as secedit writes it" (the M10 parser,
+      on bytes the test builds, not on a saved export; released in `0.3.7`).
 - [ ] A setting that deviates without a documented exception exits 1, and with one exits 0.
 - [ ] A legacy LAPS indicator exits 1.
 
@@ -4161,7 +4231,9 @@ It links to NIS2 Art. 21(2)(c) and DORA Art. 12 controls.
 
 - [ ] M34–M43 are released.
 - [ ] `emberdoor-security` and `emberdoor-infra` are marked `incubating`, with `tasks.json` coverage
-      > 0.
+      > 0. (On 2026-12-25 both hold: both are `incubating`, and `node scripts/task-coverage.mjs
+      emberdoor-security emberdoor-infra` exits 0 with 5 of 7 and 2 of 4 tasks covered. To be read again
+      when the gate closes.)
 - [ ] An **adversarial bypass review** of `guard-engagement.mjs` by `appsec-reviewer` finds no
       open bypass. Each attempt and its result are listed in the release notes.
 - [ ] Every offensive-category command in the data file is matched in fixtures on all three
@@ -4678,9 +4750,13 @@ moving from **0 ISO** (AI RMF only) **to 4**.
 **Exit criteria:**
 
 - [ ] `eu.json` and `std-ai` agree on every date, checked by a test that reads both.
-- [ ] Added by revision 2l: a test fails when a point of Article 5(1) of the AI Act, as amended, has
+- [x] Added by revision 2l: a test fails when a point of Article 5(1) of the AI Act, as amended, has
       no entry with its date of application in `eu.json` (REQ-CMP-005). The two points missing today
-      are a defect of the released pack, fixed without waiting for this milestone.
+      are a defect of the released pack, fixed without waiting for this milestone. **Met:**
+      `plugins/emberdoor-legal/test/eu-aiact-prohibited.test.mjs`, "every point of Article 5(1) has an
+      entry with the day it applies from": ten points, read in CELEX 02024R1689-20260727 on 2026-12-25.
+      The entries are in the text of the control; the separate fields the requirement describes need a
+      newer pack format, which is M30's migration.
 
 **Agents:** `ai-governance-analyst`, `llm-evaluator`, `compliance-engine`.
 
@@ -5226,6 +5302,10 @@ opinion, and these two rows are where that changes.
       §2.6 rule 7 opens for each domain. **Changed by revision 2i (D55):** a practitioner review is
       recorded here when one is offered; its absence keeps neither this box, nor a pack, nor a
       department from passing.
+      **Review requested, open since 2026-12-25 (M20): a *commercialista*.** To read: when an invoice
+      sent through SdI counts as issued, what a *notifica di scarto* means for it, which FatturaPA
+      version holds from which day, *conservazione a norma*, and the Codice civile articles on
+      accounting records, which could not be read at the source. Nobody has reviewed any of it yet.
 - [ ] **E2. Contracts re-read.** Every contract that a real run produced has been re-read against
       its schema. Fields that went unused, and fields that were missing and had to be worked
       around, are both recorded.
@@ -5727,9 +5807,9 @@ judgeable protected-path forms escalated and **0 of 22** judgeable secret forms 
       **36 of 36 in each language (2026-12-08).**
 - [x] `grep -rn THRIFTY_SONIC README.md site/src` prints nothing, or only lines that carry the
       official documentation URL and a retrieved date. **Prints nothing, exit 1 (2026-12-08).**
-- [ ] `node --test 'plugins/*/test/*.test.mjs'` passes on every leg of the M04 matrix. **Open: run
-      on one macOS machine only (2493 tests, 0 fail, 0 todo, on the tree with issues #166, #169 and #180 fixed); no
-      CI leg has run.**
+- [x] `node --test 'plugins/*/test/*.test.mjs'` passes on every leg of the M04 matrix. **Met:
+      `Validate` run 51811327265 on `main` at `4da9f8a5`, the `v0.3.7` commit: the nine `Unit tests`
+      legs (Ubuntu, Windows and macOS × Node 22, 24 and 26) ended in success on 2026-12-25.**
 
 **Measured 2026-12-07 on the branch, and again 2026-12-08 on the tree merged after release 0.2.10
 (commit `7cd6346` plus the corpus additions), one macOS machine, by
@@ -5761,7 +5841,7 @@ or any other program is still judged in full: 71 cases that must still be decide
 must get no decision, in `plugins/emberdoor-core/test/heredoc-data.test.mjs`), and a property named `emberdoor` in `node -e`
 code is no longer read as the directory. The match-context telemetry of REQ-BENCH-E-002 stays
 with M100. **The M04-matrix box stays open:** no CI leg has run on the
-merged tree.
+merged tree. **Update 2026-12-25:** every leg has run since, and the box above is closed.
 
 **Owner.** Agents build and review it; the maintainer reviews the gate change and releases it.
 **If not met:** the public wording keeps the qualifier "for Write and Edit tool calls; shell writes
@@ -5801,8 +5881,10 @@ exists) to **every stratum of the corpus**.
 
 **Exit criteria:**
 
-- [ ] The dataset is frozen, its sha256 pinned by a test, and every rule carries its stratum label
+- [x] The dataset is frozen, its sha256 pinned by a test, and every rule carries its stratum label
       and the date the label was set.
+      Proved 2026-12-24: `node --test plugins/emberdoor-core/test/rule-enforcement.test.mjs`. 32 rules: 22
+      mechanisable, 10 not.
 - [ ] V7: at least 80% of the 30 phrasings are denied.
 - [ ] V8: the measured block rate over the 50 commands is recorded; at least 90% for the security
       proof point to be stated.
@@ -5887,8 +5969,10 @@ design and is not repeated):
 - [ ] Added by revision 2e: every run record carries an `armSpecHash` and a `harnessHash`, and
       changing `armSpec('B1')` changes the hash in the dry-run output, so a run under the old B1
       and one under the new are distinguishable (REQ-BENCH-E-018, REQ-ECCP-034).
-- [ ] Pilot readiness (D35): M82 is merged to `main`, so B1 is not measured with the shell-write
-      bypass open.
+- [x] Pilot readiness (D35): M82 is merged to `main`, so B1 is not measured with the shell-write
+      bypass open. **Met:** M82 is in release `0.3.0` (`CHANGELOG.md`, "Shell writes are judged by the
+      rules a Write or Edit meets (M82)"), and its tests
+      `plugins/emberdoor-core/test/shell-writes.test.mjs` are on `main`.
 - [ ] Pilot readiness (D35): the harness runs only inside a container, a virtual machine or a
       separate operating-system account that holds the checkout, the pinned CLI and one
       credential.
@@ -5975,7 +6059,12 @@ is still open, and `scripts/quickstart-timing.mjs` times only the scriptable ste
 
 **Exit criteria:**
 
-- [ ] The quickstart page (EN and IT) has the "first gate" step and shows the deny message.
+- [x] The quickstart page (EN and IT) has the "first gate" step and shows the deny message. **Met:**
+      "Your first gate" and "Il tuo primo gate" in `site/src/content/docs/{en,it}/start/quickstart.mdx`;
+      `plugins/emberdoor-core/test/printed-samples.test.mjs`, "has the prepared prompt and shows what the
+      gate answers to it", compares the message with the hook's own (2026-12-25). It was captured from
+      the hook, not in a session: the timed runs are the next box. `plugins/emberdoor-core/test/quickstart-timing.test.mjs` also
+      checks that both pages show what the gate answers.
 - [ ] Each OS has three recorded runs and a median at or under five minutes, with date, Claude Code
       version and OS; the page states the measured medians.
 - [ ] `node scripts/quickstart-timing.mjs` covers every scriptable step of the new path and runs on
@@ -6044,7 +6133,10 @@ with a frozen instrument moving from **0 of 4 to 4 of 4**.
 
 **Exit criteria:**
 
-- [ ] The kit files exist and `node scripts/validate-assets.mjs` exits 0.
+- [x] The kit files exist and `node scripts/validate-assets.mjs` exits 0. **Met:**
+      `docs/validation/interview-kit.md`, `tester-kit.md` (day-0 and day-14 check-ins), `results.md` and
+      `.github/ISSUE_TEMPLATE/tester-feedback.yml`; `validate-assets` passed in the CI job "Assets
+      conform to AUTHORING.md" at `4da9f8a5` (`v0.3.7`).
 - [x] A test feeds `emberdoor gates report` a fixture log whose events carry file paths and command
       text, and asserts the output contains neither.
 - [ ] One pilot interview, not counted in V1, is run and the changes it caused are recorded in the
@@ -6087,21 +6179,33 @@ positioning.md §5.
 
 **Exit criteria:**
 
-- [ ] `emberdoor tokens --budget` **(new flag)** exits 1 when a figure is over budget, and a CI job
+- [x] `emberdoor tokens --budget` **(new flag)** exits 1 when a figure is over budget, and a CI job
       runs it.
+      Proved 2026-12-24: `node --test plugins/emberdoor-core/test/token-overhead.test.mjs`; job
+      `token-budget` in `validate.yml`. The figure is over (about 28,300 against 5,000 on 2026-12-25), so the job
+      warns and does not fail until the maintainer decides.
 - [ ] The eager figure is confirmed by measured `usage` events (`emberdoor usage ingest`) from an
       empty-prompt session with and without the showcase set, recorded with the Claude Code version
       and date.
-- [ ] The recall figure is measured over a fixture set of 20 irrelevant prompts.
+- [x] The recall figure is measured over a fixture set of 20 irrelevant prompts.
+      Measured 2026-12-25: 127 tokens on average against a ceiling of 150, on this repository's 44
+      active facts; the set is `plugins/emberdoor-core/data/irrelevant-prompts.json`, its hash pinned by
+      `token-overhead.test.mjs`.
 - [ ] The B1 ÷ B0 ratio from M84 is published beside the M84 verdict.
-- [ ] The README states the figures with their method and date.
-- [ ] Added by revision 2e: `emberdoor usage ingest` detects a file's format by its top-level JSON
+- [x] The README states the figures with their method and date.
+      Done 2026-12-24, measured again 2026-12-25, in `README.md` and `README.it.md`; every figure is an estimate and says so.
+- [x] Added by revision 2e: `emberdoor usage ingest` detects a file's format by its top-level JSON
       shape, not by a substring, and a file detected as OTLP that yields 0 metric points exits
-      non-zero naming the file (REQ-BENCH-E-006).
+      non-zero naming the file (REQ-BENCH-E-006). **Met:** `plugins/emberdoor-core/test/usage.test.mjs`,
+      "a transcript whose content mentions resourceMetrics is read as a transcript" and "OTLP metrics
+      with no claude_code.token.usage point: exit 2 naming the file, not "Recorded 0"".
 - [ ] Added by revision 2e: usage is attributed per subagent: `emberdoor tokens` prints a `byAgent`
       block whose sum equals the session total on this project's transcripts (REQ-BENCH-E-007).
-- [ ] Added by revision 2e: ingesting a committed golden transcript twice gives the hand-computed
-      totals exactly, and the second ingest adds 0 events (REQ-BENCH-E-008).
+- [x] Added by revision 2e: ingesting a committed golden transcript twice gives the hand-computed
+      totals exactly, and the second ingest adds 0 events (REQ-BENCH-E-008). **Met:**
+      `plugins/emberdoor-core/test/usage.test.mjs`, "ingested twice, the totals are the ones added up by
+      hand and the second ingest adds 0 events", on `fixtures/usage/golden-transcript.jsonl`, an
+      invented session (2026-12-25).
 - [ ] Added by revision 2e: `emberdoor tokens --wave <id>` reports measured tokens for a wave from
       its subagents' transcripts (REQ-BENCH-E-009).
 - [ ] Added by revision 2e: the surface estimator counts a folded (`description: >`) description
@@ -6179,24 +6283,37 @@ in scattered places (`gates.md`: "a seatbelt, not a sandbox"; `project/security.
 
 **Exit criteria:**
 
-- [ ] `site/src/content/docs/{en,it}/start/limits.md` **(new)** exist and are linked from the README
-      first screen, both home pages and the "Why Emberdoor" page.
-- [ ] Each of the ten limits links to a test, a file or an issue, and a test counts the links.
+- [x] `site/src/content/docs/{en,it}/start/limits.md` **(new)** exist and are linked from the README
+      first screen, both home pages and the "Why Emberdoor" page. **Met:** the two pages are in the
+      tree; they are linked from `README.md` and `README.it.md` (line 9), from the hero of
+      `site/src/content/docs/{en,it}/index.mdx` and from `start/why-emberdoor.md` in both languages.
+- [x] Each of the ten limits links to a test, a file or an issue, and a test counts the links. **Met:**
+      `site-limits-list.test.mjs` and
+      `published-limits.test.mjs` count the
+      numbered limits of the page in both languages and asks of each a link to a file of this
+      repository or to an issue.
 - [ ] `guard-claims` raises nothing on the README, the home pages and the limits page, and a grep
       for positioning.md's cut words (§8 claims audit) prints nothing on them.
-- [ ] Added by revision 2e: the limits page carries limits 11 to 21, each linked to a test, a
+- [x] Added by revision 2e: the limits page carries limits 11 to 21, each linked to a test, a
       file, an issue or a register row, and the link-count test covers them (REQ-SP-034,
-      REQ-ECCS-025, REQ-ECCX-030, REQ-EXT-001, REQ-MKT-013).
+      REQ-ECCS-025, REQ-ECCX-030, REQ-EXT-001, REQ-MKT-013). **Met:**
+      the same test counts twenty-one, numbered
+      in order. Where a limit above described something not built, the page states what is there today.
 - [ ] Added by revision 2e: a published inventory lists every network call and every local record
       Emberdoor makes, and a test runs the kernel suite with the network disabled and asserts no
       socket is opened (REQ-MKT-010).
-- [ ] Added by revision 2e: every row of `docs/requirements/parity-register.md` whose home is §9
-      appears on the limits page or on a "not covered" page generated from the register.
-- [ ] Added by revision 2i (D77, D49, D84, D85): the limits page states that rules committed to a
+- [x] Added by revision 2e: every row of `docs/requirements/parity-register.md` whose home is §9
+      appears on the limits page or on a "not covered" page generated from the register. **Met:**
+      `site-limits-list.test.mjs` and `published-limits.test.mjs`
+      compare the ids under "Asked for and declined", in both languages, with the §9 rows of the register.
+- [x] Added by revision 2i (D77, D49, D84, D85): the limits page states that rules committed to a
       repository apply on first open and that their messages reach the model unfiltered, so an
       untrusted repository can inject text through them; that the only security response commitment
       is a first response within 7 days; that US healthcare rules are not covered until the pack of
       M133 exists; and it does not list "no personas" as a limit.
+      Proved 2026-12-24: limits 22 to 24 of the page. Rules with their own messages do not exist before
+      M98, so limit 22 is stated and tested for what a repository can commit today: settings and the
+      memory index.
 
 **Owner.** Agents write it; the maintainer signs it off.
 **If not met:** no launch.
@@ -6275,14 +6392,19 @@ shown. The marketplace holds **13** plugins on 2026-12-08; the home shows whatev
       page that carries it. Until M84 has a run file no page states it as a result:
       `guard-claims` raises nothing on the README and the home pages, and a grep for the cut
       words of §5.13.1 ("better work", "more secure", "the only") prints nothing on them.
-- [ ] Both home pages show every plugin in the marketplace, grouped by department, each with its
+- [x] Both home pages show every plugin in the marketplace, grouped by department, each with its
       status marker (`stable` or `incubating`), and a test compares the names shown with the
       marketplace manifest. Departments that have no plugin yet are shown too, marked **planned**,
-      each with its milestone, and never described as if they existed (D93, revision 2i).
+      each with its milestone, and never described as if they existed (D93, revision 2i). **Met:**
+      `site-departments.test.mjs` compares the names with the
+      marketplace manifest; `Departments.astro` prints each status and lists the planned departments with
+      their milestones.
 - [ ] "Rules applied, not suggested" appears as the proof, linked to its evidence, and carries
       the conditional wording of §5.13.1 until M82 and M83 pass.
-- [ ] `node scripts/validate-assets.mjs` counts the plugins the marketplace holds, and the M02
-      counts gate passes.
+- [x] `node scripts/validate-assets.mjs` counts the plugins the marketplace holds, and the M02
+      counts gate passes. **Met:** `scripts/validate-assets.mjs` fails on a plugin folder that
+      `marketplace.json` does not list ("plugin exists on disk but is not listed in marketplace.json") and
+      on an entry that resolves to no plugin; at `v0.3.7` it counts 30 and the counts gate is clean.
 - [ ] Added by revision 2e: the first screen names the nearest three alternatives and says what
       each does better, and a "Compared with" page includes the swarm-orchestration alternative
       the external review named, with the line that a reader who wants swarm scale should use it
@@ -6795,8 +6917,11 @@ not edit `AUTHORING.md`, `NOTICE` or `fact-0004`: changing them is this mileston
       `superpowers:test-driven-development`, naming the file and the line **(new rule)**.
 - [x] The allowed-sites list **(new)** is pinned by a test that fails if it grows, and its length is
       printed by `node scripts/validate-assets.mjs`.
-- [ ] `grep -rn 'superpowers:' plugins/` prints nothing, the allowed-sites list is empty, and both
-      fallback files are deleted. **This box waits on M93.**
+- [x] `grep -rn 'superpowers:' plugins/` prints nothing, the allowed-sites list is empty, and both
+      fallback files are deleted. It did not have to wait for M93: `AUTHORING.md` §7 lets an asset state
+      the rule inline, and each asset that cited a fallback file now does (test:
+      `plugins/emberdoor-core/test/independence.test.mjs`). The four steps for settling a role fleet's
+      intent stay with the one skill that uses them, as `references/settle-intent.md`.
 - [x] **The name rule (D33).** No Emberdoor asset invokes or requires superpowers:
       `grep -rn -i 'superpowers' plugins/` prints nothing. In `README.md`, `README.it.md`,
       `CONTRIBUTING.md`, `NOTICE`, `evals/` and `site/src/content/docs` the name appears in three
@@ -6894,10 +7019,11 @@ together; each key name is fixed when the milestone ships it):
 - [ ] `node plugins/emberdoor-core/bin/emberdoor.mjs doctor` prints the discipline matrix (discipline,
       level, the key that sets it, the layer it came from), and a config with an unknown
       `disciplines` sub-key is reported as an issue.
-- [ ] `plugins/emberdoor-core/schemas/` holds `design.v1`, `plan.v2`, `debug.v1` and `review.v2`
+- [x] `plugins/emberdoor-core/schemas/` holds `design.v1`, `plan.v2`, `debug.v1` and `review.v2`
       **(new)**, each with a valid and an invalid fixture, and `plan.v1.schema.json` and
       `review.v1.schema.json` are byte-identical to their state on 2026-12-08 (a test pins both
-      hashes).
+      hashes). **Met:** `node --test plugins/emberdoor-core/test/contracts.test.mjs` and
+      `node --test plugins/emberdoor-core/test/discipline-contracts.test.mjs`.
 - [ ] On the committed routing corpus **(new)**, the routing check prints precision and recall
       with their denominators, and the injected text is byte-identical across two runs.
 - [ ] With `design` at `warn`, a fixture session that edits source before an approved `design.v1`
@@ -6919,8 +7045,9 @@ together; each key name is fixed when the milestone ships it):
       revision 2i (D63):** the box tested `debug` at `gate` and a stop.
 - [ ] A fix loop on a fixture stops at the configured round cap and writes an adjudication record;
       a `review.v2` with a finding that has no disposition fails `finish-branch`.
-- [ ] Each discipline asset has at least three pressure scenarios under `evals/assets/` **(new)**,
-      hash-pinned, and no discipline `SKILL.md` exceeds the byte ceiling the validator prints.
+- [x] Each discipline asset has at least three pressure scenarios under `evals/assets/` **(new)**,
+      hash-pinned, and no discipline `SKILL.md` exceeds the byte ceiling the validator prints. **Met:**
+      `plugins/emberdoor-workflow/test/workflow-assets.test.mjs` and `plugins/emberdoor-core/test/skill-ceiling.test.mjs`.
 - [ ] `emberdoor tokens --budget` (M88) passes with the new skills installed, **or** the budget has
       been revised by a §11 entry before the first V12 datum (§5.14.2).
 - [ ] `node --test 'plugins/*/test/*.test.mjs'` passes on every leg of the M04 matrix.
@@ -7225,8 +7352,9 @@ payload cap (both may be raised or lowered freely: D66, revision 2i; the default
       blocking gates deny on a crash and on unreadable input; record-only hooks give no opinion.
 - [ ] A hook whose stdin is never closed returns within the idle deadline, and a payload over the
       cap is handled by the declared policy.
-- [ ] Issue #169 is closed with a regression test: no override lets `guard-bash` pass a write to
-      a configuration file (D34).
+- [x] Issue #169 is closed with a regression test: no override lets `guard-bash` pass a write to
+      a configuration file (D34). **Met:** #169 closed on 2026-12-08;
+      `node --test plugins/emberdoor-core/test/shell-writes-gate.test.mjs`.
 - [ ] **Before any layer is read**, an agent write to the global, team or local file is asked,
       with no override path, through Write, Edit and the shell-write forms of M82's corpus; a test
       asserts the gate is released in a commit that precedes the layer reader's (D34).
@@ -7318,16 +7446,19 @@ owned, reasoned and expiring; whether third-party plugin content is scanned by d
 - [x] Two runs on the same fixture produce byte-identical JSON apart from timestamp fields.
 - [x] `node --test plugins/emberdoor-core/test/scan*.test.mjs` passes with the network disabled, and
       a test asserts that no socket is opened.
-- [ ] Exit codes: clean fixture 0; violation 1; an unreadable layer 2; violation and unreadable
-      layer together 1, with the unreadable layer still reported.
+- [x] Exit codes: clean fixture 0; violation 1; an unreadable layer 2; violation and unreadable
+      layer together 1, with the unreadable layer still reported. **Met:**
+      `node --test plugins/emberdoor-core/test/scan.test.mjs`.
 - [ ] `--format sarif` output validates against the SARIF 2.1.0 schema file committed with the
       test, and a suppression past its expiry is ignored and reported again.
 - [x] `emberdoor scan --list-rules` prints the rule count, and the documentation quotes that
       command, never a hand-written number.
-- [ ] The detection corpus prints, per rule, true and false positives with their denominators, and
-      the scanner run on Emberdoor's own repository is part of CI.
-- [ ] On Windows, permission-bit rules report could-not-measure (exit 2 for that rule), never
-      clean.
+- [x] The detection corpus prints, per rule, true and false positives with their denominators, and
+      the scanner run on Emberdoor's own repository is part of CI. **Met:**
+      `node --test plugins/emberdoor-core/test/scan-corpus.test.mjs`; the step in
+      `.github/workflows/validate.yml` reports the result and does not fail the run.
+- [x] On Windows, permission-bit rules report could-not-measure (exit 2 for that rule), never
+      clean. **Met:** `node --test plugins/emberdoor-core/test/scan.test.mjs`.
 - [x] `grep -c '"dependencies"' plugins/emberdoor-core/package.json` prints 0, or the file has none.
 - [ ] Added by revision 2i (D80): `emberdoor scan` and `emberdoor doctor --security` run the same
       scanner and print the same findings for one fixture.
@@ -7372,9 +7503,10 @@ patterns: REQ-ECCX-017, REQ-ECCP-003, REQ-ECCX-018, -019, -023, REQ-K410E-019.
 
 **Exit criteria:**
 
-- [ ] `docs/adr/0005-*.md` is on `main` with status Accepted. The maintainer accepted it with its
+- [x] `docs/adr/0005-*.md` is on `main` with status Accepted. The maintainer accepted it with its
       author's twelve answers on 2026-12-08 (D45); this milestone no longer waits for a decision,
-      only for the file to be merged.
+      only for the file to be merged. **Met:**
+      `docs/adr/0005-security-levels-as-category-decisions.md`, status accepted, in release 0.3.7.
 - [ ] A project that sets nothing has the same effective decisions before and after the change on
       the full existing gate test suite.
 - [ ] `emberdoor security` **(new)** prints the category × level table with one of `enforced`,
@@ -7512,9 +7644,10 @@ REQ-K410B-026.
       and 2 when the anchor cannot be reached or read.
 - [ ] The `publish-release` runbook holds the provenance step, and the release workflow produces
       the artefact the check reads; the action that produces it is pinned by commit SHA.
-- [ ] A ledger fixture with one row altered is reported by `emberdoor gates report` (or the ledger's
-      own check) with the first broken link, exit 1.
-- [ ] The limits page says what provenance does **not** show: that the published code is correct.
+- [x] A ledger fixture with one row altered is reported by `emberdoor gates report` (or the ledger's
+      own check) with the first broken link, exit 1. **Met:** `emberdoor records check`;
+      `node --test plugins/emberdoor-core/test/records.test.mjs`.
+- [x] The limits page says what provenance does **not** show: that the published code is correct. **Met:** `plugins/emberdoor-core/test/limits-provenance.test.mjs`.
 - [ ] Added by revision 2i (D79, D50): the action ledger is signed with a key held outside the
       repository, in addition to the hash chain, and verification fails on a fixture ledger with a
       broken chain and on one with a bad signature; a release carries a keyless attestation made by
@@ -7739,7 +7872,7 @@ that does not scan twice: REQ-BENCH-P-005.
       injected before review.
 - [ ] `node evals/perf/bench-cli.mjs --sizes 2000` shows `prompt-context` p95 ≤ floor + 15 ms and
       `writeFact` p95 ≤ 5 ms, and a no-match `memory_search` p50 within 10% of a matching one.
-- [ ] `INDEX.md` stays within its token budget after 2,000 fixture facts are written.
+- [x] `INDEX.md` stays within its token budget after 2,000 fixture facts are written. **Met:** `node --test plugins/emberdoor-core/test/memory.test.mjs`.
 - [ ] Added by revision 2i (D74): recall searches raw session transcripts as well as Emberdoor's own
       records; the index is built and kept on the machine, a test with the network disabled passes,
       and the documentation says that transcripts hold everything the user typed.
@@ -7747,6 +7880,8 @@ that does not scan twice: REQ-BENCH-P-005.
       sessions a rule is written with no curator step, and the rule names the three sessions; the
       session recap is saved and is not injected at session start; no command proposes a fact for
       retirement because it was not used.
+      (2026-12-25: the rule by itself is off until a person turns it on, `learning.correctionSessions`, because it writes
+      committed memory with nobody asked. The box stays open.)
 - [ ] Added by revision 2i (D59): the capabilities of the sister plugins of §5.14.3 that concern
       memory and recall have requirement ids in the parity register and land here; none invokes or
       requires superpowers (D33).
@@ -7802,15 +7937,17 @@ ledger (the usage ledger is withdrawn by D52, revision 2i: no usage is measured)
 
 **Exit criteria:**
 
-- [ ] The activation runner's dry run prints runs, the interval width it can reach and a cost
-      envelope from `pricing.json` (or `UNPRICED`), and spawns nothing without `--execute`.
+- [x] The activation runner's dry run prints runs, the interval width it can reach and a cost
+      envelope from `pricing.json` (or `UNPRICED`), and spawns nothing without `--execute`
+      (`evals/activation/run.mjs`; `plugins/emberdoor-core/test/activation-eval.test.mjs`).
 - [ ] A run file under `evals/runs/` holds, per showcase asset, the activation rate with a Wilson
       interval, the Claude Code version and the date, and the register page is generated from it.
 - [ ] `node scripts/validate-assets.mjs` exits 1 on a fixture with two Emberdoor skills sharing the
       configured number of trigger phrases, naming both files and the phrases, and on a
       description whose only "when" clause is a generic phrase.
-- [ ] `emberdoor doctor` reports a fixture user skill named like an Emberdoor skill as one
-      `name-collision` line and still exits 0 (a report, not a gate, for third-party assets).
+- [x] `emberdoor doctor` reports a fixture user skill named like an Emberdoor skill as one
+      `name-collision` line and still exits 0 (a report, not a gate, for third-party assets)
+      (`plugins/emberdoor-core/test/doctor-coexistence.test.mjs`).
 - [ ] A fixture asset with a `lastVerified` past the configured age fails or warns per the setting,
       and a suppression past its expiry is ignored.
 - [ ] `validate-assets` rejects a fixture with a bidirectional-override character, a personal
@@ -8529,7 +8666,7 @@ D51: each output of a regulated profession waits for a person.
 
 **Exit criteria:**
 
-- [ ] `plugins/emberdoor-core/data/reserved-acts.json` **(new)** holds each reserved act with its profession, jurisdiction, `mustNeverClaim[]` phrases, a dated source and `checkedOn`; a test fails on an entry with no source (REQ-CONS-FIN-001, -003; REQ-CONS-IND-013).
+- [x] `plugins/emberdoor-core/data/reserved-acts.json` **(new)** holds each reserved act with its profession, jurisdiction, `mustNeverClaim[]` phrases, a dated source and `checkedOn`; a test fails on an entry with no source (REQ-CONS-FIN-001, -003; REQ-CONS-IND-013). **Met:** `node --test plugins/emberdoor-core/test/reserved-acts.test.mjs`; a row with a `jurisdiction` of null is our own classification, not a statement of any law.
 - [ ] A `PreToolUse` hook **(new)** asks on a write to a watched output path that contains a listed phrase, naming the phrase and the act; `claims-lint` **(new)** exits 1 on a finished work product with a hit, 2 when the register cannot be read (REQ-CONS-FIN-002; REQ-CONS-STRAT-004; REQ-CONS-ORG-038; REQ-CONS-IND-009).
 - [ ] A mandate declares the regulated classes it touches from a data file, and a regulated deliverable carries its notice, stamped by the tool, not written by the agent (REQ-CONS-ORG-036, -037; REQ-CONS-IND-018).
 - [ ] Record states come from one closed vocabulary that contains no verdict word: a grep for "compliant", "certified" and "approved" over the state enums prints nothing (REQ-CONS-IND-008).
@@ -8633,7 +8770,7 @@ this milestone adds to that asset instead of creating a second one.
 
 **Exit criteria:**
 
-- [ ] A technology roadmap, a technical-debt register and a landscape register each have a check **(new)** that exits 1 on an entry past its review date or with missing evidence, and 2 with no register file (REQ-CONS-TECH-001, -002, -003).
+- [x] A technology roadmap, a technical-debt register and a landscape register each have a check **(new)** that exits 1 on an entry past its review date or with missing evidence, and 2 with no register file (REQ-CONS-TECH-001, -002, -003). **Met:** `node --test plugins/emberdoor-research/test/technology-roadmap.test.mjs` and `node --test plugins/emberdoor-dev/test/technology-registers.test.mjs`.
 - [ ] A residency register says where each data class is stored and processed; a legacy assessment assigns one disposition per application with evidence; a behaviour baseline is recorded before a modernisation task starts (REQ-CONS-TECH-004, -010, -011).
 - [ ] A migration plan fails its check when a wave has no cut-over or rollback step; a cut-over rehearsal is recorded with timed steps; a paved path is adopted by a second fixture repository without edits (REQ-CONS-TECH-020, -021, -022).
 - [ ] The delivery-metric vocabulary is verified against the publisher's current page, with the retrieval date, before any report uses it (REQ-CONS-TECH-023).
@@ -8676,7 +8813,7 @@ this milestone adds to that asset instead of creating a second one.
 
 - [ ] One security programme plan ranks open risks across departments from their `risk.v1` records (REQ-CONS-TECH-050).
 - [ ] A cloud posture check runs from saved plans and exports, never against a live account (REQ-CONS-TECH-051).
-- [ ] An alert queue check exits 1 on an alert with no disposition; an escalation record carries what the next responder needs (REQ-CONS-TECH-052, -053).
+- [x] An alert queue check exits 1 on an alert with no disposition; an escalation record carries what the next responder needs (REQ-CONS-TECH-052, -053). **Met:** `node --test plugins/emberdoor-security/test/alert-queue.test.mjs`; as REQ-CONS-TECH-052 states it, the alert is listed once it is older than the age limit the user chose, and with no limit chosen the check exits 2.
 - [ ] A hunt record over saved logs, a tabletop exercise record with decisions and actions, and a purple loop that joins each offensive finding to a detection result each validate on fixtures (REQ-CONS-TECH-054, -055, -056).
 - [ ] A cryptographic inventory is produced from source and configuration (REQ-CONS-TECH-057).
 - [ ] Nothing in this department runs an offensive tool outside M34's signed authorization: a test asserts the engagement gate still decides.
@@ -8712,7 +8849,7 @@ this milestone adds to that asset instead of creating a second one.
 
 **Exit criteria:**
 
-- [ ] A service definition exists per running system, and a readiness review check exits 1 when a system is declared in service with an open readiness item (REQ-CONS-TECH-040, -041).
+- [x] A service definition exists per running system, and a readiness review check exits 1 when a system is declared in service with an open readiness item (REQ-CONS-TECH-040, -041). **Met:** `node --test plugins/emberdoor-service/test/service-registers.test.mjs`; a running system with no service definition is a finding.
 - [ ] A service-level report is computed from tracker timestamps, with its sample size (REQ-CONS-TECH-042).
 - [ ] A production-category command without a change record is asked by a kernel gate **(new)**, with a benign corpus and a measured false-block rate first (REQ-CONS-TECH-043).
 - [ ] Live verification reads the user's own target after a change, only when the user enabled it, and records what it requested (REQ-CONS-TECH-044).
@@ -8749,13 +8886,15 @@ this milestone adds to that asset instead of creating a second one.
 
 **Exit criteria:**
 
-- [ ] A platform profile declares which platforms a project touches and how, and an unknown platform is reported, never guessed (REQ-CONS-TECH-060).
-- [ ] A customisation register check exits 1 on an entry with no reason or no upgrade-impact note (REQ-CONS-TECH-061).
+- [x] A platform profile declares which platforms a project touches and how, and an unknown platform is reported, never guessed (REQ-CONS-TECH-060). **Met:** `node --test plugins/emberdoor-platforms/test/platform-registers.test.mjs`.
+- [x] A customisation register check exits 1 on an entry with no reason or no upgrade-impact note (REQ-CONS-TECH-061). **Met:** `node --test plugins/emberdoor-platforms/test/platform-registers.test.mjs`.
 - [ ] A platform access check reads an exported user and permission list (REQ-CONS-TECH-062).
 - [ ] A release plan for the vendor's next version and a regression pack with one test per customisation validate on fixtures (REQ-CONS-TECH-063, -064).
 - [ ] Every vendor fact carries a dated source; none is stated from memory.
-- [ ] Each role agent this department adds is in `departments.json` with its stated reason
-      (no usage signal: D52, revision 2i), and the department's "never" line is on its page and on the limits page (M89).
+- [x] Each role agent this department adds is in `departments.json` with its stated reason
+      (no usage signal: D52, revision 2i), and the department's "never" line is on its page and on the limits page (M89). **Met:**
+      `node --test plugins/emberdoor-core/test/departments.test.mjs` over the roles in `departments.json`; the
+      "never" line is on the plugin page and on `start/limits`.
 
 **Commands and scripts its requirements name** (taken by script from the requirement texts; a name
 is fixed when the asset ships): `platform-profile-check.mjs` **(new)**, `customisation-check.mjs` **(new)**, `platform-access-check.mjs` **(new)**, `/emberdoor-platforms:plan-platform-release` **(new)**, `platform-regression-check.mjs` **(new)**, `/emberdoor-embedded:review-firmware-update` **(new)**, `update-manifest-check.mjs` **(new)**, `device-secret-check.mjs` **(new)**.
@@ -8790,7 +8929,7 @@ this milestone adds to that asset instead of creating a second one.
 - [ ] A market-entry assessment, a scenario set with indicators, an idea funnel with stop criteria and a portfolio review each validate on fixtures (REQ-CONS-STRAT-023 to -026).
 - [ ] An initiative and benefit register, a programme health check and a cost-base review exit 0, 1 or 2, and feed `okr-lint` (M32) instead of a second file where M32 ships first (REQ-CONS-STRAT-011, -027, -028, -029).
 - [ ] A decision-rights register, a combination and separation readiness record and a policy or consultation-response brief validate on fixtures (REQ-CONS-STRAT-012, -030, -018, -039, -019, -040).
-- [ ] No agent plays the accountable party: every case names a person, and a test fails on a case whose decision owner is an agent.
+- [x] No agent plays the accountable party: every case names a person, and a test fails on a case whose decision owner is an agent. **Met:** `node --test plugins/emberdoor-business/test/strategy-registers.test.mjs`.
 - [ ] Each role agent this department adds is in `departments.json` with its stated reason
       (no usage signal: D52, revision 2i), and the department's "never" line is on its page and on the limits page (M89).
 
@@ -8826,8 +8965,10 @@ this milestone adds to that asset instead of creating a second one.
 - [ ] A skills and capacity register and a learning plan bound to a skills gap validate on fixtures (REQ-CONS-STRAT-013, -031, -032).
 - [ ] The register is one input to M72's competence record where M72 ships first, never a second file.
 - [ ] A register that names people is flagged for the privacy review of `privacy-engineer` before any outward use.
-- [ ] Each role agent this department adds is in `departments.json` with its stated reason
-      (no usage signal: D52, revision 2i), and the department's "never" line is on its page and on the limits page (M89).
+- [x] Each role agent this department adds is in `departments.json` with its stated reason
+      (no usage signal: D52, revision 2i), and the department's "never" line is on its page and on the limits page (M89). **Met:**
+      `node --test plugins/emberdoor-core/test/departments.test.mjs` over the roles in `departments.json`; the
+      "never" line is on the plugin page and on `start/limits`.
 
 **Commands and scripts its requirements name** (taken by script from the requirement texts; a name
 is fixed when the asset ships): `skills-lint.mjs` **(new)**, `/emberdoor-people:plan-capacity` **(new)**, `/emberdoor-people:plan-learning` **(new)**, `check-departments.mjs` **(new)**.
@@ -8930,7 +9071,7 @@ this milestone adds to that asset instead of creating a second one.
 
 **Exit criteria:**
 
-- [ ] A tax calendar and a position register check exit 0, 1 or 2 on fixtures (REQ-CONS-FIN-023).
+- [x] A tax calendar and a position register check exit 0, 1 or 2 on fixtures (REQ-CONS-FIN-023). **Met:** `node --test plugins/emberdoor-tax/test/tax-registers.test.mjs`.
 - [ ] Tax workpapers use `workpaper.v1`, and the tax role agents ship with their reason and signal (REQ-CONS-FIN-024).
 - [ ] Cross-border facts and position files are recorded as facts with sources, and the gates ask before anything is sent (REQ-CONS-FIN-025).
 - [ ] Each role agent this department adds is in `departments.json` with its stated reason
@@ -8969,8 +9110,10 @@ this milestone adds to that asset instead of creating a second one.
       Shipped as three registers read by `emberdoor register check` (`audit-requests`, `control-tests`, `audit-units`), not as
       the three scripts the requirement names; its six criteria are tests in `plugins/emberdoor-assurance/test/registers.test.mjs`.
 - [ ] The assurance role agents and skills ship with their reason and signal, and their gates keep preparer and reviewer separate (REQ-CONS-FIN-015, -016).
-- [ ] Each role agent this department adds is in `departments.json` with its stated reason
-      (no usage signal: D52, revision 2i), and the department's "never" line is on its page and on the limits page (M89).
+- [x] Each role agent this department adds is in `departments.json` with its stated reason
+      (no usage signal: D52, revision 2i), and the department's "never" line is on its page and on the limits page (M89). **Met:**
+      `node --test plugins/emberdoor-core/test/departments.test.mjs` over the roles in `departments.json`; the
+      "never" line is on the plugin page and on `start/limits`.
 
 **Commands and scripts its requirements name** (taken by script from the requirement texts; a name
 is fixed when the asset ships): `control-test-check.mjs` **(new)**, `audit-plan-check.mjs` **(new)**, `/emberdoor-assurance:prepare-audit-file` **(new)**, `/emberdoor-assurance:plan-internal-audit` **(new)**, `/emberdoor-assurance:test-controls` **(new)**, `claims-lint.mjs` **(new)**, `/emberdoor-accounting:reconcile-account` **(new)**, `/emberdoor-accounting:close-period` **(new)**, `/emberdoor-accounting:draft-statements` **(new)**, `/emberdoor-accounting:record-accounting-policy` **(new)**, `scripts/close-checklist-check.mjs` **(new)**, `scripts/statements-tie-check.mjs` **(new)**, and 1 more in the register's requirements.
@@ -9071,7 +9214,7 @@ this milestone adds to that asset instead of creating a second one.
 
 **Exit criteria:**
 
-- [ ] An entity register check and a statutory calendar check exit 0, 1 or 2 on fixtures (REQ-CONS-FIN-026).
+- [x] An entity register check and a statutory calendar check exit 0, 1 or 2 on fixtures (REQ-CONS-FIN-026). **Met:** `node --test plugins/emberdoor-legal/test/registers.test.mjs`.
 - [ ] The legal-services role agents and skills ship with their reason and signal, and their gates ask before anything outward (REQ-CONS-FIN-027, -028).
 - [ ] The wording of the boundary notices of M112 is reviewed here, per class, by this department's agents (no practitioner review is required: D55).
 - [ ] Each role agent this department adds is in `departments.json` with its stated reason
@@ -9145,9 +9288,9 @@ this milestone adds to that asset instead of creating a second one.
 
 **Exit criteria:**
 
-- [ ] A storefront catalogue check and a promotion register check exit 0, 1 or 2 on fixtures (REQ-CONS-MKT-021, -022).
+- [x] A storefront catalogue check and a promotion register check exit 0, 1 or 2 on fixtures (REQ-CONS-MKT-021, -022). **Met:** `node --test plugins/emberdoor-sales/test/sales.test.mjs`.
 - [ ] A pricing and commercial strategy record and a monetisation options record validate on fixtures (REQ-CONS-STRAT-017, -038).
-- [ ] A promotion that falls under the configured floor is reported before it is published.
+- [x] A promotion that falls under the configured floor is reported before it is published. **Met:** `node --test plugins/emberdoor-sales/test/sales.test.mjs`; offers still in draft are reported.
 - [ ] Each role agent this department adds is in `departments.json` with its stated reason
       (no usage signal: D52, revision 2i), and the department's "never" line is on its page and on the limits page (M89).
 
@@ -9182,7 +9325,7 @@ this milestone adds to that asset instead of creating a second one.
 
 - [ ] A journey map as data and a service blueprint check (REQ-CONS-MKT-023, -024); whether the journey file is a kernel contract is Q144.
 - [ ] An interface state coverage check exits 1 on a screen with no empty, loading or error state (REQ-CONS-MKT-026).
-- [ ] Experience metrics are printed with n, window and response rate, and are withheld below the configured minimum (REQ-CONS-MKT-025).
+- [x] Experience metrics are printed with n, window and response rate, and are withheld below the configured minimum (REQ-CONS-MKT-025). **Met:** `node --test plugins/emberdoor-support/test/experience.test.mjs`.
 - [ ] Knowledge-base freshness and coverage, and loyalty programme terms as data, each have a check (REQ-CONS-MKT-027, -032).
 - [ ] A customer-facing assistant ships only behind guardrails with an eval gate, and hands to a human after the configured turns (REQ-CONS-MKT-028).
 - [ ] Each role agent this department adds is in `departments.json` with its stated reason
@@ -9215,7 +9358,7 @@ this milestone adds to that asset instead of creating a second one.
 **Exit criteria:**
 
 - [ ] A research and benchmarking desk entry, a research brief and a questionnaire check (REQ-CONS-STRAT-020; REQ-CONS-MKT-033).
-- [ ] Survey reporting rules exclude synthetic answers from every reported figure and state n (REQ-CONS-MKT-034).
+- [x] Survey reporting rules exclude synthetic answers from every reported figure and state n (REQ-CONS-MKT-034). **Met:** `node --test plugins/emberdoor-research/test/report-survey.test.mjs`.
 - [ ] Respondent data is handled under the privacy rules of `emberdoor-legal` and is never copied into a deliverable (REQ-CONS-MKT-035).
 - [ ] Each role agent this department adds is in `departments.json` with its stated reason
       (no usage signal: D52, revision 2i), and the department's "never" line is on its page and on the limits page (M89).
@@ -9301,6 +9444,7 @@ this milestone adds to that asset instead of creating a second one.
 - [ ] Every artefact carries the fixed statement of M112, and the promotion rules for medicines and devices are not assumed covered (Q147, closed in part by D97 to D99).
 - [ ] Each role agent this department adds is in `departments.json` with its stated reason
       (no usage signal: D52, revision 2i), and the department's "never" line is on its page and on the limits page (M89).
+      Stays out: D43 writes no role agent per industry.
 - [ ] Added by revision 2i (D85): the research toward a US healthcare (HIPAA) pack is recorded as a
       brief in which `evidence-verifier` has read every legal value at the official source before it
       becomes data; until the pack exists, the limits page says US healthcare rules are not covered.
@@ -9905,13 +10049,13 @@ other palette, with or without CSS; a preview page with no script. It reuses the
 
 **Exit criteria:**
 
-- [ ] The conversions return the published XYZ and OKLab pairs to three decimals, and 729 sRGB colours survive the round trip unchanged (REQ-CRAFT-001).
-- [ ] For at least 20 seeds, yellow, black, white and mid-grey included, each option passes both checkers in the light, dark and two high-contrast themes, and two runs write the same bytes (REQ-CRAFT-002, -004, -011).
-- [ ] The seed is in the output unchanged; for a yellow seed the report names the role, the ratio reached, the ratio needed and the nearest step that passes, and `--strict` exits 1 (REQ-CRAFT-003).
-- [ ] A red and a green of equal lightness are a finding for simulated deutan vision and not for typical vision; every report says that the simulation is a model and its tritan result an approximation (REQ-CRAFT-005).
-- [ ] A state with no icon, shape or word is a finding; a palette with no cue data exits 2 (REQ-CRAFT-006, -008).
-- [ ] With no choice made, nothing is written; the options differ, and the report gives the numbers to compare them (REQ-CRAFT-007, -010).
-- [ ] There is one implementation of the contrast ratio in the plugin: a test fails when a second appears (REQ-CRAFT-004).
+- [x] The conversions return the published XYZ and OKLab pairs to three decimals, and 729 sRGB colours survive the round trip unchanged (REQ-CRAFT-001). **Met:** `node --test plugins/emberdoor-dev/test/palette-color.test.mjs`.
+- [x] For at least 20 seeds, yellow, black, white and mid-grey included, each option passes both checkers in the light, dark and two high-contrast themes, and two runs write the same bytes (REQ-CRAFT-002, -004, -011). **Met:** `node --test plugins/emberdoor-dev/test/generate-palette.test.mjs`.
+- [x] The seed is in the output unchanged; for a yellow seed the report names the role, the ratio reached, the ratio needed and the nearest step that passes, and `--strict` exits 1 (REQ-CRAFT-003). **Met:** `node --test plugins/emberdoor-dev/test/generate-palette.test.mjs`.
+- [x] A red and a green of equal lightness are a finding for simulated deutan vision and not for typical vision; every report says that the simulation is a model and its tritan result an approximation (REQ-CRAFT-005). **Met:** `node --test plugins/emberdoor-dev/test/check-palette.test.mjs` and `node --test plugins/emberdoor-dev/test/palette-color.test.mjs`.
+- [x] A state with no icon, shape or word is a finding; a palette with no cue data exits 2 (REQ-CRAFT-006, -008). **Met:** `node --test plugins/emberdoor-dev/test/check-palette.test.mjs`.
+- [x] With no choice made, nothing is written; the options differ, and the report gives the numbers to compare them (REQ-CRAFT-007, -010). **Met:** `node --test plugins/emberdoor-dev/test/generate-palette.test.mjs`.
+- [x] There is one implementation of the contrast ratio in the plugin: a test fails when a second appears (REQ-CRAFT-004). **Met:** `node --test plugins/emberdoor-dev/test/palette-color.test.mjs`.
 - [ ] The skill was used on one real project by the maintainer, and what it got wrong is an issue or a line in this milestone's review.
 
 **Owner.** Agents build and review; the maintainer answers the questions of §7.2 that name this milestone.
@@ -9971,9 +10115,9 @@ a real use (Q185), each with the same parts.
 
 **Exit criteria:**
 
-- [ ] Each recipe has when, when not, tokens, code, fallbacks, cost and check, and its own code passes its check; both are tests (REQ-CRAFT-030, -031).
-- [ ] A tint too thin is a finding that names the smallest opacity that passes; a text colour that some background can match is reported as 1:1 (REQ-CRAFT-032).
-- [ ] A rule with no `@supports`, no reduced-transparency rule, no border or uncontrolled movement is a finding; the recipe says which browsers do not implement the preference (REQ-CRAFT-033).
+- [x] Each recipe has when, when not, tokens, code, fallbacks, cost and check, and its own code passes its check; both are tests (REQ-CRAFT-030, -031). **Met:** `node --test plugins/emberdoor-dev/test/check-glass.test.mjs`.
+- [x] A tint too thin is a finding that names the smallest opacity that passes; a text colour that some background can match is reported as 1:1 (REQ-CRAFT-032). **Met:** `node --test plugins/emberdoor-dev/test/check-glass.test.mjs`.
+- [x] A rule with no `@supports`, no reduced-transparency rule, no border or uncontrolled movement is a finding; the recipe says which browsers do not implement the preference (REQ-CRAFT-033). **Met:** `node --test plugins/emberdoor-dev/test/check-glass.test.mjs`; the Fallbacks section of `recipe-glassmorphism.md`.
 - [ ] Frame times with and without the blur are recorded on a throttled profile, and the recipe prints them; without a browser the cost reads "not measured" (REQ-CRAFT-034).
 - [ ] At least two more styles are recipes, and each style that was refused is listed with the reason (REQ-CRAFT-035).
 - [ ] The skill offers the plain version beside the style asked for, with the cost of each (REQ-CRAFT-036, -037).
@@ -10007,7 +10151,7 @@ uses a browser the project already has and installs nothing; guidance on contain
 - [ ] An email field with no matching type or autofill token is found in HTML, JSX, Vue, Svelte and Angular fixtures (REQ-CRAFT-046).
 - [ ] The order of content is written with a reason for each item before any layout, and each item hidden on small screens says how a phone user reaches it (REQ-CRAFT-040).
 - [ ] Fixed bars without safe-area insets, `100vh` screens and base rules that later queries undo are reported with `path:line` (REQ-CRAFT-041, -042, -045).
-- [ ] Added by revision 2o (D130): the finished page is opened at phone, tablet and computer widths, one picture for each is saved and looked at, and what was measured is kept apart from what was seen. A fixture with hidden, covered or cut text, a broken image or a script error exits 1; with no browser it exits 2 and says which one is needed (REQ-CRAFT-048, REQ-ECCS-029).
+- [x] Added by revision 2o (D130): the finished page is opened at phone, tablet and computer widths, one picture for each is saved and looked at, and what was measured is kept apart from what was seen. A fixture with hidden, covered or cut text, a broken image or a script error exits 1; with no browser it exits 2 and says which one is needed (REQ-CRAFT-048, REQ-ECCS-029). **Met:** `node --test plugins/emberdoor-dev/test/check-page.test.mjs` and the `check-rendered-page` skill.
 
 **Owner.** Agents build and review; the maintainer answers the questions of §7.2 that name this milestone.
 **If not met:** the static part ships and the page check reads "not measured".
@@ -10034,8 +10178,11 @@ published package.
 
 **Exit criteria:**
 
-- [ ] A date formatter planted under another name is in the list with `path:line`; with no match the output says what was searched; an unreadable language exits 2 (REQ-CRAFT-050, -051).
-- [ ] An exact copy and a copy with renamed identifiers are found, two unrelated functions are not, and generated and vendored files are counted apart (REQ-CRAFT-052).
+- [x] A date formatter planted under another name is in the list with `path:line`; with no match the output says what was searched; an unreadable language exits 2 (REQ-CRAFT-050)
+      (`plugins/emberdoor-dev/test/find-existing-code.test.mjs`; code whose form is not recognised is named with its place, also exit 2).
+- [ ] Where the inventory of M137 or the graph of M107 exists, the index of what can be reused is built from it and not from a second walk, and after a file changed it says that it is out of date (REQ-CRAFT-051).
+- [x] An exact copy and a copy with renamed identifiers are found, two unrelated functions are not, and generated and vendored files are counted apart (REQ-CRAFT-052)
+      (`plugins/emberdoor-dev/test/find-existing-code.test.mjs`).
 - [ ] On six written cases, three to extract and three to leave, the skill gives the expected answer with its reason (REQ-CRAFT-053, -054).
 - [ ] The interface template is filled for one component in two frameworks with no term from either (REQ-CRAFT-055).
 - [ ] The path to a shared library states versions, owner, changelog and deprecation at each step (REQ-CRAFT-056).
@@ -10067,7 +10214,8 @@ through `write-adr`, with a fitness check.
 **Exit criteria:**
 
 - [ ] Asked for a pattern with no forces, the chooser gives none and asks for them (REQ-CRAFT-060).
-- [ ] A catalogue check fails when a family is empty or an entry lacks its force, cost, when not to use it, simpler first step, warning signs or source (REQ-CRAFT-061, -062).
+- [x] A catalogue check fails when a family is empty or an entry lacks its force, cost, when not to use it, simpler first step, warning signs or source (REQ-CRAFT-061, -062)
+      (`plugins/emberdoor-dev/test/choose-pattern.test.mjs`).
 - [ ] On a fixture in two languages, a repository, an observer and a state machine are listed with `path:line` and marked as a reading (REQ-CRAFT-063).
 - [ ] "No pattern" is among the options every time, and a pattern with one implementation and no second one named is refused (REQ-CRAFT-064).
 - [ ] An accepted choice that is hard to undo has an ADR and one command that was seen to fail when the code stops following it (REQ-CRAFT-065, -066).
@@ -10100,10 +10248,10 @@ loosened, no name changed, and no model or effort of an agent changed: that need
 
 **Exit criteria:**
 
-- [ ] Each contrast defect of the audit has a test that failed before the fix, and the checker exits 0, 1 and 2 as documented (REQ-CRAFT-100 to -107).
-- [ ] The commands printed in the audited assets are taken out of the page and run by a test, and the corrected facts cannot return (REQ-CRAFT-108, -113, -117, -118, -121, -122, -124).
-- [ ] `design-tokens`, `ux-review`, `audit-accessibility` and `ux-architect` name the palette and style skills and run their checks (REQ-CRAFT-111, -113, -114, -123).
-- [ ] The static accessibility scan finds the same defect in HTML, JSX, Vue, Svelte and Angular fixtures and exits 2 with nothing to read (REQ-CRAFT-112).
+- [x] Each contrast defect of the audit has a test that failed before the fix, and the checker exits 0, 1 and 2 as documented (REQ-CRAFT-100 to -107). **Met:** `node --test plugins/emberdoor-dev/test/token-contrast.test.mjs`; the audit table in `docs/requirements/design-and-craft.md` records each as fixed with such a test.
+- [x] The commands printed in the audited assets are taken out of the page and run by a test, and the corrected facts cannot return (REQ-CRAFT-108, -113, -117, -118, -121, -122, -124). **Met:** `node --test plugins/emberdoor-dev/test/asset-commands.test.mjs`.
+- [x] `design-tokens`, `ux-review`, `audit-accessibility` and `ux-architect` name the palette and style skills and run their checks (REQ-CRAFT-111, -113, -114, -123). **Met:** `node --test plugins/emberdoor-dev/test/asset-commands.test.mjs`.
+- [x] The static accessibility scan finds the same defect in HTML, JSX, Vue, Svelte and Angular fixtures and exits 2 with nothing to read (REQ-CRAFT-112). **Met:** `node --test plugins/emberdoor-dev/test/static-scan.test.mjs`.
 - [ ] Token adoption is measured for five categories on a mixed fixture, and the token and review skills run on a project with no `src/app` (REQ-CRAFT-109, -110, -115).
 - [ ] A usability review that says "pass" with a critical finding is rejected by a program (REQ-CRAFT-116).
 - [ ] A React accessibility request gets no Angular instruction, in a routing test (REQ-CRAFT-119).
@@ -10207,15 +10355,10 @@ file whose tests are all skipped, so its exit code alone proves nothing.
    clean, because they describe what works today. The cycle waits for its own slices and its trials. The first public download
    of the application waits for the application's own trial and its signing (M170), and not for the cycle. Since revision 2p a
    pre-release comes before it, under its own boxes (M175), and what waits for M170 is the stable version.
-7. **One branch until the first release.** The slices are reviewed one by one and brought together on `release/delivery`
-   **(new)**, which takes `main` in at least at every release of Emberdoor. When the branch is created it is added to the push
-   trigger of `.github/workflows/validate.yml`, so that the checks run on it as on `main`. A box **holds** when its proof passes on that branch, after
-   review, with the commit written beside it. It is **ticked** when the branch reaches `main`. M163 and M164 run on that
-   branch, on the commit to be released. So `main` never carries a format that can still change, and the public page never
-   counts a box that `main` does not have. The parts of M168 and M169 that need the cycle are built against the same branch. A
-   fix to something that exists today (issues #301, #302, #303 and #305) goes to `main` at once, and so does
-   `scripts/run-box-tests.mjs`, which the guides and the application need before the cycle is released. M152 owns it and
-   writes it first; its box there is ticked when the script reaches `main`, before the others.
+7. **One branch until the first release: lapsed (2026-12-25).** The slices were to be brought together on a branch of
+   their own, `release/delivery`, so that `main` never carried a format that could still change. The delivery plugin is
+   now in `main`, off by default, and the rule no longer applies. A box of this section is ticked when its proof passes on
+   the commit in `main`, after review, with the commit written beside it. M163 and M164 run on the commit to be released.
 
 **Order, before and after.** The coordinator first ruled that the test with real accounts would run beside the
 first slices and decide the scope of the later ones. The maintainer's order of the same day replaced that
@@ -10257,17 +10400,17 @@ plan facts as data with source and date; the guard on the file; an example for S
 
 **Exit criteria:**
 
-- [ ] *Script, `tenant.test.mjs`.* A complete tenant exits 0; an unknown key, a secret in place of a name and two production environments each exit 1 (-001, -003, -005).
-- [ ] *Script, `check.test.mjs`.* `emberdoor delivery check` on the fixture with no acceptance environment exits 1, lists the missing keys, and still shows tracker and development as `configured` (-002).
-- [ ] *Script, `plans.test.mjs`.* On recorded answers, a private repository without reviewers gives `approval:production: manual`, the plan that offers it and what is not enforced; no answer gives `could-not-measure`, exit 2; every plan fact has a source and a date (-006).
+- [x] *Script, `tenant.test.mjs`.* A complete tenant exits 0; an unknown key, a secret in place of a name and two production environments each exit 1 (-001, -003, -005). **Met:** `plugins/emberdoor-delivery/test/tenant.test.mjs`.
+- [x] *Script, `check.test.mjs`.* `emberdoor delivery check` on the fixture with no acceptance environment exits 1, lists the missing keys, and still shows tracker and development as `configured` (-002). **Met:** `plugins/emberdoor-delivery/test/check.test.mjs`.
+- [x] *Script, `plans.test.mjs`.* On recorded answers, a private repository without reviewers gives `approval:production: manual`, the plan that offers it and what is not enforced; no answer gives `could-not-measure`, exit 2; every plan fact has a source and a date (-006). **Met:** `plugins/emberdoor-delivery/test/plans.test.mjs` and `nothing-read.test.mjs` in the same folder.
 - [ ] *Account.* `check --online`, with the user's own read-only GitHub token, agrees with the settings page of one existing public repository.
-- [ ] *Script, `check.test.mjs`.* Each capability names who does it: a platform, Emberdoor, or nobody; and which account is missing (-065, -067).
+- [x] *Script, `check.test.mjs`.* Each capability names who does it: a platform, Emberdoor, or nobody; and which account is missing (-065, -067). **Met:** `plugins/emberdoor-delivery/test/check.test.mjs`.
 - [ ] *Script, `spend.test.mjs`.* A paid command prints what it will use and stops with no limit in a headless run; the limit reaches Claude Code's command line in a test with a fake `claude` (-066).
-- [ ] *Script, `no-service.test.mjs`.* No address of Emberdoor is called, and no shared key is in the released files (-065).
+- [x] *Script, `no-service.test.mjs`.* No address of Emberdoor is called, and no shared key is in the released files (-065). **Met:** `plugins/emberdoor-delivery/test/no-service.test.mjs`.
 - [ ] *Script, `guard-write.test.mjs` and `guard-bash.test.mjs`.* An agent's write to `.emberdoor/delivery.json`, by file tool and by shell, is asked: a case in the tests of `guard-write` and `guard-bash` (existing files) (-008, first criterion; the second closes in M155, the third in M156).
-- [ ] *Script, `architecture.test.mjs`.* A test finds only `node:` imports and Emberdoor's own (-059).
-- [ ] *Script, `node --test plugins/emberdoor-core/test/run-box-tests.test.mjs` **(new)**.* `scripts/run-box-tests.mjs` exits 2 on an empty file and on one with any test skipped, 1 on a failed test, 0 otherwise, and prints both numbers.
-- [ ] *Script, `tenant.test.mjs`.* The schemas are in `plugins/emberdoor-core/schemas/`, `contract_validate` accepts the example, and the page exists in both languages.
+- [x] *Script, `architecture.test.mjs`.* A test finds only `node:` imports and Emberdoor's own (-059). **Met:** `plugins/emberdoor-delivery/test/architecture.test.mjs`.
+- [x] *Script, `node --test plugins/emberdoor-core/test/run-box-tests.test.mjs` **(new)**.* `scripts/run-box-tests.mjs` exits 2 on an empty file and on one with any test skipped, 1 on a failed test, 0 otherwise, and prints both numbers. **Met:** `plugins/emberdoor-core/test/run-box-tests.test.mjs`.
+- [x] *Script, `tenant.test.mjs`.* The schemas are in `plugins/emberdoor-core/schemas/`, `contract_validate` accepts the example, and the page exists in both languages. **Met:** `plugins/emberdoor-delivery/test/tenant.test.mjs` and the delivery plugin page in both languages.
 
 **Owner.** Agents build; the maintainer writes the pilot's file.
 **If not met:** `.emberdoor/tracker.json` stays as it is, and M153 to M162 have no file to read.
@@ -10299,7 +10442,7 @@ the operation table with tiers; a fixture platform; the HTTP client with the ret
 - [ ] *Script, `events.test.mjs`.* An event twice, two reversed, one removed, and a run killed at each write: the final record equals the plain run's (-018, -019, -020).
 - [ ] *Script, `operations.test.mjs`.* The calls of a complete fixture cycle are listed: the only writes are the record and the check (-013).
 - [ ] *Script, `ledger.test.mjs`.* A question about another tenant's task exits 1 (-007). An unreadable answer exits 2 and records nothing (-012).
-- [ ] *Script, `http.test.mjs`.* 429 with `Retry-After` is obeyed, 422 is not retried, a dead platform gets at most 3 attempts a call (-057).
+- [x] *Script, `http.test.mjs`.* 429 with `Retry-After` is obeyed, 422 is not retried, a dead platform gets at most 3 attempts a call (-057). **Met:** `plugins/emberdoor-delivery/test/http.test.mjs`.
 - [ ] *Script, `ledger.test.mjs`.* The record of the fixture holds no address, name or text marker (-025).
 - [ ] *Script, `status.test.mjs`.* `status --json` gives the same data as the text; `why` prints `missing` for a fact that is not there (-054).
 - [ ] *Script, `architecture.test.mjs`.* The fitness function of ADR-0009 passes for the core, the operations and the states (-010). Its rules on the generated pipeline close in M155, because no pipeline exists before. The record itself is accepted or refused by the maintainer (Q192), not by this box.
@@ -10586,7 +10729,7 @@ M164 shows that. A page or a release note that quotes this trial says so.
 
 **Agents:** `test-strategist`, `e2e-engineer`, `release-engineer`.
 
-**Depends on:** M152, M153, M154, M155, M156, M157, M158, M159 and M162, whose *Script* boxes hold on `release/delivery` (§5.21, rule 7).
+**Depends on:** M152, M153, M154, M155, M156, M157, M158, M159 and M162, whose *Script* boxes pass on the commit to be released (§5.21, rule 7).
 
 **Carries:** no requirement of its own; it proves those of M152 to M159 and M162 again, together.
 
@@ -10614,7 +10757,7 @@ difference between the two runs is what Emberdoor adds.
 - [ ] *Person.* The maintainer accepts or refuses ADR-0009 (Q192) with both results in front of him.
 
 **Owner.** The maintainer, who holds the accounts; an agent writes the page.
-**If not met:** the first release of the cycle waits. What is built stays on `release/delivery`, no box is ticked, and nothing is announced.
+**If not met:** the first release of the cycle waits. What is built stays in `main`, in the delivery plugin, off by default; no box of this milestone is ticked, and nothing is announced.
 
 **Agents:** `evidence-verifier` (the page), `tracker-operator`, `github-operator`, `slack-operator` (instructions).
 
@@ -10625,10 +10768,10 @@ difference between the two runs is what Emberdoor adds.
 ### 5.22 Revision 2o milestones: the integration guides and the desktop application (M165–M171, M173, M174)
 
 The maintainer asked for a desktop application that works on Windows, macOS and Linux, and for the site and the
-application to show how to connect Emberdoor to each platform (D128, D129). The application is built on the
-branches `work/desktop-app` and `work/desktop-rn`, the guides on their own; none is merged, so no box is ticked here.
-The desktop branches hold the requirements (`REQ-DESK-001` to `-038`), the slices and the decision record ADR-0010, on
-React Native screens shown in an Electron window. They are cited here by name, without a link, until they are merged.
+application to show how to connect Emberdoor to each platform (D128, D129). The application was built on
+branches of its own and is in `main` since 2026-12-25, under `desktop/`; the guides are there too. That ticks no box: each one needs its own proof.
+The requirements (`REQ-DESK-001` to `-044`) are in [`docs/requirements/desktop-app.md`](docs/requirements/desktop-app.md), the slices they were first cut into in
+[`desktop-app-milestones.md`](docs/requirements/desktop-app-milestones.md), and the decision on React Native screens shown in an Electron window is [ADR-0010](docs/adr/0010-write-the-desktop-interface-in-react-native.md).
 
 **What the application is.** A window on what Emberdoor already does: it reads the same files and runs the same
 commands as the command line, and it helps a person fill in one file. It is not the engine of the delivery cycle (a
@@ -10641,8 +10784,9 @@ gives way and what stays is in the table of §5.27. It is still no engine of the
 another kind of device. Today it is shown on the three systems through React Native Web in an Electron shell. That first route is
 the coordinator's choice, which the maintainer has confirmed (§7.2, D149). `npm` may be used under `desktop/` (D137). What React Native does not remove: Electron still has to be
 kept up to date (R66). Builds with the native Windows and macOS platforms and a phone application become possible later; they are options
-with a trigger in §9, not planned work. A first version of the application exists without React Native (`work/desktop-app`, tried on
-macOS only) and moves to it on `work/desktop-rn`, so whatever that version proved is proved again.
+with a trigger in §9, not planned work. A first version of the application was written without React Native and tried on
+macOS only. The version in `main` is the React Native one, so whatever the first one proved is proved again. The pull
+request that prepares the preview (#405) is open and not merged.
 
 **Why the guides are a milestone of their own.** They are useful to someone who never installs the application, they
 can close without it, and the application depends on their file, not the other way round. One data file feeds both, so that
@@ -10653,8 +10797,8 @@ the two cannot disagree.
 published when their review is clean, the stable version of the application waits for M170, and neither waits for the
 cycle. A pre-release, the preview, comes before the stable version and has its own boxes (M175, §5.24). **Until the cycle exists, a screen that needs it
 is left out of any build that people download, or appears only inside the example project, marked as an example.** On the branches such screens
-may use demonstration data. Every file and command under
-`desktop/` is **(new)**: it exists only on the branches until they are merged.
+may use demonstration data. `desktop/` is in `main`; a file or command marked
+**(new)** did not exist when its box was written, and where the box is unticked it may still not exist.
 
 ```
 M165 → M167 ;  M166 → M167 ;  M165 + M152 → M168 ;  M168 + M153 + M162 → M169 ;  M165 + M167 + M174 → M170 → the stable version ;  M165 + M66 → M171 ;  M166 → the guides are published
@@ -10677,11 +10821,11 @@ systems and publishes nothing.
 
 - [ ] *Script, `npm --prefix desktop test`.* The unit tests pass on the three systems in `.github/workflows/desktop.yml`. The command prints how many ran, and exits 2 with none run or with any skipped.
 - [ ] *Script, `npm --prefix desktop run prove`.* It builds, starts, uses and closes the application, and keeps a picture of each screen. It exits 1 when a screen is wrong and 2 with no build or no display. The three runs are the evidence.
-- [ ] *Script, `npm --prefix desktop test`.* The interface uses React Native components only: a test exits 1 when a screen touches the browser page, imports Electron or calls the shell except through its one bridge. This is what keeps D133 true.
+- [x] *Script, `npm --prefix desktop test`.* The interface uses React Native components only: a test exits 1 when a screen touches the browser page, imports Electron or calls the shell except through its one bridge. This is what keeps D133 true. **Met:** `desktop/test/unit/boundaries.test.mjs`, run on `main` at 0.3.7 by CI run 51811327326.
 - [ ] *Script, `npm --prefix desktop run prove`.* With an invented token in the environment, no file, page or log left by the run holds it, and no address outside the computer is called.
 - [ ] *Script, `npm --prefix desktop run test:e2e`.* An automatic accessibility check finds no violation on any screen in either language. It covers only part of WCAG 2.2 AA, and the result says so.
 - [ ] *Person.* Someone does the three tasks of the skeleton with a screen reader and with the keyboard only, and writes down what happened.
-- [ ] *Person.* The decision record of the application, rewritten for React Native, is marked accepted by the maintainer: the route is confirmed (D149) and so is `npm` under `desktop/` (D137). The line of `CLAUDE.md` is changed with the merge.
+- [x] *Person.* The decision record of the application, rewritten for React Native, is marked accepted by the maintainer: the route is confirmed (D149) and so is `npm` under `desktop/` (D137). The line of `CLAUDE.md` is changed with the merge.
 
 **Owner.** Agents build and review; the maintainer accepts the record.
 **If not met:** the command line stays the only way in, and the site says nothing about an application.
@@ -10690,7 +10834,7 @@ systems and publishes nothing.
 
 **Depends on:** M173 for its screens. The shell, the barrier and the workflow wait for nothing. The screens a first version already has are made again on the approved design. It is built on demonstration data until the milestones after it are done.
 
-**Carries:** REQ-DESK-001 to -012, -014 to -020 and -038 (branch `work/desktop-app`).
+**Carries:** REQ-DESK-001 to -012, -014 to -020 and -038 to -041.
 
 #### M166 · How to connect each platform, from one file · target: unassigned (D122, D129, D131)
 
@@ -10708,10 +10852,10 @@ with no steps.
 
 **Exit criteria:**
 
-- [ ] *Script, `npm --prefix site run gen:check`.* The pages in both languages come from the data file, and a page edited by hand exits 1.
-- [ ] *Script, `node scripts/run-box-tests.mjs plugins/emberdoor-core/test/integrations.test.mjs` **(new)**.* A guide with no source, date, permission reason, way to disconnect or Italian text is refused.
+- [x] *Script, `npm --prefix site run gen:check`.* The pages in both languages come from the data file, and a page edited by hand exits 1. **Met:** `site/scripts/gen-integrations.mjs --check`, one of the generators of `gen:check`.
+- [x] *Script, `node scripts/run-box-tests.mjs plugins/emberdoor-core/test/integrations.test.mjs` **(new)**.* A guide with no source, date, permission reason, way to disconnect or Italian text is refused. **Met:** that command.
 - [ ] *Script, `node scripts/trials/integration-guides.mjs` **(new)**.* In a temporary folder it tries every step that needs no account: files, commands, addresses, tool names against the gate. It prints each step it did not try and why. It exits 1 on a step that fails and 2 when it could try none of a guide.
-- [ ] *Script, the same command.* A guide that says "Emberdoor asks first" about a tool the gate would let through exits 1 (issue #303).
+- [x] *Script, the same command.* A guide that says "Emberdoor asks first" about a tool the gate would let through exits 1 (issue #303). **Met:** that command and `plugins/emberdoor-core/test/integration-guides.test.mjs`; the tool is one named by its `mcp__` name.
 - [ ] *Account.* Each guide of the pilot has been followed to its end on a real account, with the date and what was wrong in it.
 - [ ] *Person.* Someone who has never used Emberdoor follows one guide with no help, and every place where they stopped is an issue or a correction.
 
@@ -10739,10 +10883,10 @@ them**.
 
 **Exit criteria:**
 
-- [ ] *Script, `npm --prefix desktop test`.* The reader accepts the shared file of M166 and refuses what it would not show; no sample file is in the package.
+- [x] *Script, `npm --prefix desktop test`.* The reader accepts the shared file of M166 and refuses what it would not show; no sample file is in the package. **Met:** `desktop/test/unit/guides.test.mjs` and `desktop/test/unit/shared-guides.test.mjs`.
 - [ ] *Script, `npm --prefix desktop run prove`.* Each guide opens in both languages with the network off, with the same steps as the site's page.
-- [ ] *Script, `npm --prefix desktop test`.* No platform is shown as connected without a check, and a test makes each check fail.
-- [ ] *Script, `npm --prefix desktop test`.* The paid plans the application names come from the shared file, and its own list is deleted.
+- [x] *Script, `npm --prefix desktop test`.* No platform is shown as connected without a check, and a test makes each check fail. **Met:** `desktop/test/unit/connection.test.mjs` and `desktop/test/unit/guides.test.mjs`.
+- [x] *Script, `npm --prefix desktop test`.* The paid plans the application names come from the shared file, and its own list is deleted. **Met:** `desktop/test/unit/shared-guides.test.mjs`.
 
 **Owner.** Agents build and review.
 **If not met:** the application links to the pages of the site.
@@ -10767,10 +10911,11 @@ application stops reading prose.
 **Exit criteria:**
 
 - [ ] *Script, `npm --prefix desktop run prove`.* A file written by the form passes `emberdoor delivery check`, and a file written by hand opens in the form with nothing lost.
-- [ ] *Script, `npm --prefix desktop run prove`.* Nothing is written before the difference has been shown and confirmed; refusing leaves the file byte for byte.
-- [ ] *Script, `npm --prefix desktop test`.* The form has no field for a password or a token: it asks for the name of a credential, and a value shaped like a secret is refused.
+- [x] *Script, `npm --prefix desktop run prove`.* Nothing is written before the difference has been shown and confirmed; refusing leaves the file byte for byte. **Met:** `desktop/scripts/prove-delivery.mjs`, run by `prove` on `main` at 0.3.7 in CI run 51811327326.
+- [x] *Script, `npm --prefix desktop test`.* The form has no field for a password or a token: it asks for the name of a credential, and a value shaped like a secret is refused. **Met:** `desktop/test/unit/delivery-form.test.mjs` and `desktop/test/e2e/config.test.mjs`.
 - [ ] *Script, `emberdoor doctor --json` **(new)**.* The application reads it, and its reader of prose is deleted.
 - [ ] *Person.* Someone who does not write code fills in the form for a sample project, and what they did not understand is rewritten.
+- [ ] Added on 2026-12-25 (REQ-DESK-044). *Script, `npm --prefix desktop run test:e2e`.* In an empty folder a project is created from the application with no terminal: what will be written is shown first, and refusing leaves the folder empty. In a folder that has files, none of them is replaced.
 
 **Owner.** Agents build and review; the maintainer finds the person.
 **If not met:** the form shows the file and does not write it.
@@ -10779,7 +10924,7 @@ application stops reading prose.
 
 **Depends on:** M165 and M152; M173 for its screens.
 
-**Carries:** REQ-DESK-013, -026, -027.
+**Carries:** REQ-DESK-013, -026, -027, -044.
 
 #### M169 · See the cycle, and reach the page where an approval counts · target: unassigned (D126, D128)
 
@@ -10834,7 +10979,7 @@ install itself. A copy from a store is updated by the store (M178). A release as
 - [ ] *Script, `npm --prefix desktop run test:e2e`.* An update with a wrong signature is refused, and the installed version stays.
 - [ ] Added by revision 2p (D141). *Script, `npm --prefix desktop run test:e2e`.* A signed update installs only after the person's press, never while something runs or is not saved, and never goes back to an older version. When it is interrupted, or the disk is full, the installed version still starts.
 - [ ] *Script, `node desktop/scripts/check-support.mjs` **(new)**, on a schedule.* It exits 1 when the Electron in use is out of its support window, and 2 when it cannot learn it.
-- [ ] *Script, `npm --prefix desktop run licences`.* Every third-party component in the package is in the notices with its licence.
+- [x] *Script, `npm --prefix desktop run licences`.* Every third-party component in the package is in the notices with its licence. **Met:** the licences step of CI run 51811327326 on `main` at 0.3.7.
 - [ ] *Person.* The maintainer has answered Q195, Q196 and Q197: the signing accounts, the legal answers and when the name is made public.
 - [ ] *Person.* The runbook has been followed once for a release and once for a withdrawal.
 
@@ -10889,7 +11034,7 @@ maintainer said they like.
 
 **Exit criteria:**
 
-- [ ] *Script, `node desktop/scripts/check-palette.mjs` **(new)**.* Every pair of colours the screens use passes in every theme: 4.5:1 for text, 3:1 for edges and icons. A pair that is not listed or cannot be measured does not count as passed.
+- [x] *Script, `node desktop/scripts/check-palette.mjs` **(new)**.* Every pair of colours the screens use passes in every theme: 4.5:1 for text, 3:1 for edges and icons. A pair that is not listed or cannot be measured does not count as passed. **Met:** `node desktop/scripts/check-palette.mjs` exits 0; `desktop/test/unit/palette.test.mjs`.
 - [ ] *Script, `npm --prefix desktop test`.* A colour, a radius, a shadow or a blur written outside the tokens exits 1. Text on glass is measured with the check of `apply-visual-style`, against the worst background that can pass under it.
 - [ ] *Script, `npm --prefix desktop run prove`.* When the system asks for less transparency, less movement or more contrast, each screen has a solid version with the same content and the same actions.
 - [ ] *Script, `npm --prefix desktop run test:e2e`.* On every screen of the prototype, every action is reached and done with the keyboard only, with a focus that can be seen, and at 200% nothing is cut or lost.
@@ -10902,9 +11047,9 @@ maintainer said they like.
 
 **Agents:** `ux-architect`, `accessibility-engineer`, `frontend-performance-engineer` for the cost of the glass.
 
-**Depends on:** nothing outside itself. Work has started on a branch, `work/desktop-palette`. The screens of the cycle are designed on demonstration data, because its formats can still change.
+**Depends on:** nothing outside itself. The palette and the first screens are in `main`, under `desktop/` (`work/desktop-palette` was joined through later branches). The screens of the cycle are designed on demonstration data, because its formats can still change.
 
-**Carries:** the design side of REQ-DESK-006, -007, -008 and -012 (branch `work/desktop-app`).
+**Carries:** the design side of REQ-DESK-006, -007, -008 and -012.
 
 #### M174 · Who made Emberdoor, and everyone who contributed · target: unassigned (D135)
 
@@ -10920,11 +11065,11 @@ only. The page says how to be added, corrected or left out.
 
 **Exit criteria:**
 
-- [ ] *Script, `node scripts/run-box-tests.mjs plugins/emberdoor-core/test/contributors.test.mjs` **(new)**.* A file with an e-mail address, an unknown kind of contribution, or an automatic account among the people is refused. Someone who asked to be left out is not proposed again.
-- [ ] *Script, `node scripts/contributors.mjs` **(new)**.* It compares the file with the public contributors on GitHub, and exits 0 when no one is missing, 1 with the names when someone is, 2 with no answer from GitHub.
-- [ ] *Script, `npm --prefix site run gen:check`.* The page in both languages comes from the file, and a page edited by hand exits 1.
+- [x] *Script, `node scripts/run-box-tests.mjs plugins/emberdoor-core/test/contributors.test.mjs` **(new)**.* A file with an e-mail address, an unknown kind of contribution, or an automatic account among the people is refused. Someone who asked to be left out is not proposed again. **Met:** `node scripts/run-box-tests.mjs plugins/emberdoor-core/test/contributors.test.mjs`.
+- [x] *Script, `node scripts/contributors.mjs` **(new)**.* It compares the file with the public contributors on GitHub, and exits 0 when no one is missing, 1 with the names when someone is, 2 with no answer from GitHub. **Met:** `node --test plugins/emberdoor-core/test/contributors.test.mjs`.
+- [x] *Script, `npm --prefix site run gen:check`.* The page in both languages comes from the file, and a page edited by hand exits 1. **Met:** `site/scripts/gen-contributors.mjs --check`, one of the generators of `gen:check`.
 - [ ] *Script, `npm --prefix site run build`, then the test of the first box on the built pages.* Every page, in both languages, has the line with its link.
-- [ ] *Script, `npm --prefix desktop test`.* The application shows the line and the list from the same file with the network off; no second list is in its package.
+- [x] *Script, `npm --prefix desktop test`.* The application shows the line and the list from the same file with the network off; no second list is in its package. **Met:** `desktop/test/unit/contributors.test.mjs` and `desktop/test/e2e/app.test.mjs`, run on `main` at 0.3.7 by CI run 51811327326.
 
 **Owner.** Agents build and review; the maintainer reads the page before it is published.
 **If not met:** the site's part ships alone; the first download of the application waits for the last box.
@@ -10933,7 +11078,7 @@ only. The page says how to be added, corrected or left out.
 
 **Depends on:** M165, for the application's box only. The site's part waits for nothing: work has started on a branch, and it is published when its review is clean.
 
-**Carries:** no requirement of its own yet; D135 is its source, and D139 for the application's page with the links to the repository, the site, the contributors and the documentation (tested in M175).
+**Carries:** REQ-DESK-042 and -043, the application's side; the site's side has no requirement of its own yet. D135 is its source, and D139 for the application's page with the links to the repository, the site, the contributors and the documentation (tested in M175).
 
 ### 5.23 Revision 2o milestones: a direction before the code, type, and the generated look (M172)
 
@@ -10962,10 +11107,10 @@ moving from **0** to **every one**.
 
 **Exit criteria:**
 
-- [ ] *Script, `node --test plugins/emberdoor-dev/test/design-direction.test.mjs` **(new)**.* A record with an answer missing, an adjective with nothing concrete behind it, or no approval by a person exits 1; an unreadable one exits 2 (REQ-CRAFT-130).
-- [ ] *Script, `node --test plugins/emberdoor-dev/test/check-type.test.mjs` **(new)**.* A third family, a size outside the scale, a line too long and a font with no licence line are findings; a page with system fonts only passes; a page with no style to read exits 2 (REQ-CRAFT-131).
-- [ ] *Script, `node --test plugins/emberdoor-dev/test/check-look.test.mjs` **(new)**.* No rule of the generated look changes the exit code; a rule with no reason, source, date or expiry is refused; an expired one is not applied and is listed (REQ-CRAFT-132).
-- [ ] *Script, `node --test plugins/emberdoor-dev/test/design-skill-pages.test.mjs` **(new)**.* The three skills name each other, `design-palette` and `apply-visual-style` for what they do not cover, and a test finds no second owner of colour or type.
+- [x] *Script, `node --test plugins/emberdoor-dev/test/design-direction.test.mjs` **(new)**.* A record with an answer missing, an adjective with nothing concrete behind it, or no approval by a person exits 1; an unreadable one exits 2 (REQ-CRAFT-130). **Met:** that test file.
+- [x] *Script, `node --test plugins/emberdoor-dev/test/check-type.test.mjs` **(new)**.* A third family, a size outside the scale, a line too long and a font with no licence line are findings; a page with system fonts only passes; a page with no style to read exits 2 (REQ-CRAFT-131). **Met:** that test file.
+- [x] *Script, `node --test plugins/emberdoor-dev/test/check-look.test.mjs` **(new)**.* No rule of the generated look changes the exit code; a rule with no reason, source, date or expiry is refused; an expired one is not applied and is listed (REQ-CRAFT-132). **Met:** that test file.
+- [x] *Script, `node --test plugins/emberdoor-dev/test/design-skill-pages.test.mjs` **(new)**.* The three skills name each other, `design-palette` and `apply-visual-style` for what they do not cover, and a test finds no second owner of colour or type. **Met:** that test file.
 - [ ] *Person.* The direction was used for one real page by someone who is not a designer, and what they could not answer was rewritten.
 
 **Owner.** Agents build and review; the maintainer chooses the real page.
@@ -11005,11 +11150,12 @@ this file knew only the second and called it the first public download.
 GitHub already knows about a repository: runs, environments, deployments and who has to approve. It writes nothing there.
 
 **How a box is proven:** the marks and the exit codes are those of §5.21. A command under `desktop/` exists only on the
-branches until they are merged. No work of §5.24 goes through `release/delivery`: it does not use the formats of the cycle.
+branches until they are merged. No work of §5.24 waits for the delivery cycle: it does not use its formats.
 
 **What was read.** The records ADR-0010 and ADR-0011, the description of the screens, the runbook for a release of the
-application and the study of the stores are on the branches `work/desktop-rn`, `work/desktop-agents`, `work/desktop-palette`,
-`work/desktop-release` and `work/desktop-stores-research`, read on 2026-12-24. They are named without a link until they are merged.
+application and the study of the stores, read on 2026-12-24 on their branches. In `main` since then:
+[ADR-0010](docs/adr/0010-write-the-desktop-interface-in-react-native.md), [the description of the screens](docs/design/desktop-app.md) and the runbook `desktop-release`.
+Still on a branch, and named without a link: ADR-0011 (`work/desktop-agents`) and the study of the stores (`work/desktop-stores-research`).
 
 ```
 parts of M165, M166, M167, M168, M173 and M174 → M175 → the preview
@@ -11032,7 +11178,7 @@ update that installs itself (M170), the approval inside the cycle (M169), costs,
 
 - [ ] *Script, `npm --prefix desktop run prove`.* The file that will be offered, not a build of the same source, is started, used and closed on each system offered; for the first preview that is Linux. It exits 2 with no build or no display. A system on which it was not run is not offered. The checks run with the version of the plugins that is published that day, and what is shown of the trial project (D147) is true.
 - [ ] *Script, `npm --prefix desktop run prove`.* A project is opened, and a new one is created through the form: the idea, the people, where the work is kept, the environments. Nothing is written before the change is shown and confirmed; no field takes a password or a token; what is written names itself a draft of a format that can change.
-- [ ] *Script, `npm --prefix desktop test`.* The state is read from recorded answers of GitHub. A request that would write exits 1. With no answer, no right to read, or half an answer, the screen says that it could not be read, and never that all is well.
+- [x] *Script, `npm --prefix desktop test`.* The state is read from recorded answers of GitHub. A request that would write exits 1. With no answer, no right to read, or half an answer, the screen says that it could not be read, and never that all is well. **Met:** `desktop/test/unit/remote.test.mjs` and `remote-pages.test.mjs`, run on `main` at 0.3.7 by CI run 51811327326.
 - [ ] *Script, `npm --prefix desktop run package -- --distribute`.* The build exits 1 if any invented project, person, guide or result is in it outside the example project. The example is opened by the person, works with nothing else installed, and says that it is an example on every page.
 - [ ] *Script, `npm --prefix desktop run prove`.* With the network off, the guides of the shared file open in both languages, and one page has the links to the repository, to federicocalo.dev, to the contributors, to the documentation, to the licences and to the privacy notice.
 - [ ] *Script, `npm --prefix desktop run test:e2e`.* A newer version is announced and never downloaded. A list of versions with a wrong signature, or older than the last one seen, is ignored. The person can turn the search off. No identifier of the person or the computer is sent.
@@ -11291,15 +11437,15 @@ Every clean post gives a text ready to paste.
 
 **Exit criteria:** each *Script* box runs `node scripts/run-box-tests.mjs plugins/emberdoor-marketing/test/check-post.test.mjs` **(new)**.
 
-- [ ] *Script.* A text over the limit of its channel exits 1 with the limit, the length and the date read. The channels that count a link or an emoji in their own way are each proved on such a text.
-- [ ] *Script.* A limit with no row, or read too long ago, exits 2 and prints the address to read. A test finds no limit written in the code.
+- [x] *Script.* A text over the limit of its channel exits 1 with the limit, the length and the date read. The channels that count a link or an emoji in their own way are each proved on such a text. **Met:** `plugins/emberdoor-marketing/test/check-post.test.mjs`.
+- [x] *Script.* A limit with no row, or read too long ago, exits 2 and prints the address to read. A test finds no limit written in the code. **Met:** `plugins/emberdoor-marketing/test/check-post.test.mjs`.
 - [ ] *Script.* A picture that is missing or of the wrong type, size, shape or weight exits 1, and so does one with no alternative text or with its file name in its place. A damaged file exits 2.
 - [ ] *Script.* A number, a percentage, a quotation or a rating with no source exits 1, in an English and in an Italian fixture. The rule is the one of M25, and a test fails when a second copy appears.
-- [ ] *Script.* Paid content without its wording at the start exits 1. "Paid: unknown" exits 2. The wording comes from data with its source, and the output says that it is not legal advice.
-- [ ] *Script.* A file with no rights row, with one that has expired, or with a licence that does not allow the use exits 1.
+- [x] *Script.* Paid content without its wording at the start exits 1. "Paid: unknown" exits 2. The wording comes from data with its source, and the output says that it is not legal advice. **Met:** `plugins/emberdoor-marketing/test/check-post.test.mjs`; the wording is in `data/disclosure.json` of the same plugin.
+- [x] *Script.* A file with no rights row, with one that has expired, or with a licence that does not allow the use exits 1. **Met:** `plugins/emberdoor-marketing/test/check-post.test.mjs`.
 - [ ] *Script.* A file that does not say whether a model made it exits 2. Where a channel asks for a label and none is planned, it exits 1 and shows the channel's own sentence.
-- [ ] *Script.* The approval belongs to the exact content: one character changed after it exits 1. The output says that a name in a file does not prove who approved.
-- [ ] *Script.* The skill has no tool that publishes, and a test proves it.
+- [x] *Script.* The approval belongs to the exact content: one character changed after it exits 1. The output says that a name in a file does not prove who approved. **Met:** `plugins/emberdoor-marketing/test/check-post.test.mjs`.
+- [x] *Script.* The skill has no tool that publishes, and a test proves it. **Met:** `plugins/emberdoor-marketing/test/check-post.test.mjs`.
 - [ ] *Person.* The first real post has been prepared with it, and what it got wrong is an issue or a fixture.
 
 **Owner.** Agents build and review; a person publishes.
@@ -11323,11 +11469,11 @@ the pixels. **Emberdoor contains no image generator and calls none** (Q209). To 
 
 **Exit criteria:** each *Script* box runs `node scripts/run-box-tests.mjs plugins/emberdoor-marketing/test/check-image-set.test.mjs` **(new)**.
 
-- [ ] *Script.* A drawing or an export of the wrong size exits 1 with both sizes. An export older than its drawing exits 1; a missing one exits 2.
-- [ ] *Script.* Text that would be too small on the phone exits 1 with its computed size, groups that scale it included. A transformation it cannot follow exits 2.
-- [ ] *Script.* Text with too little contrast on a plain background exits 1. Text on a photograph or a gradient exits 2 and never 0. The calculation is the one of `emberdoor-dev`, and a test proves that the copy is identical.
-- [ ] *Script.* Text outside the area to keep free exits 1. Where a channel publishes no such area, the output says "chosen by you" and not the channel's name.
-- [ ] *Script.* A picture, a logo or a font with no rights row exits 1, and so does a number in the image that is in no source.
+- [x] *Script.* A drawing or an export of the wrong size exits 1 with both sizes. An export older than its drawing exits 1; a missing one exits 2. **Met:** `plugins/emberdoor-marketing/test/check-image-set.test.mjs`.
+- [x] *Script.* Text that would be too small on the phone exits 1 with its computed size, groups that scale it included. A transformation it cannot follow exits 2. **Met:** `plugins/emberdoor-marketing/test/check-image-set.test.mjs`.
+- [x] *Script.* Text with too little contrast on a plain background exits 1. Text on a photograph or a gradient exits 2 and never 0. The calculation is the one of `emberdoor-dev`, and a test proves that the copy is identical. **Met:** `plugins/emberdoor-marketing/test/check-image-set.test.mjs`.
+- [x] *Script.* Text outside the area to keep free exits 1. Where a channel publishes no such area, the output says "chosen by you" and not the channel's name. **Met:** `plugins/emberdoor-marketing/test/check-image-set.test.mjs`.
+- [x] *Script.* A picture, a logo or a font with no rights row exits 1, and so does a number in the image that is in no source. **Met:** `plugins/emberdoor-marketing/test/check-image-set.test.mjs`.
 - [ ] *Person.* Each finished image was opened and looked at, and what was seen is written apart from what was measured.
 
 **Owner.** Agents build and review; a person chooses the direction (M172).
@@ -11352,10 +11498,10 @@ reads the subtitles. The program that measures loudness belongs to the user and 
 **Exit criteria:** each *Script* box runs `node scripts/run-box-tests.mjs plugins/emberdoor-marketing/test/check-video.test.mjs` **(new)**.
 
 - [ ] *Script.* A length, a size or a shape outside the channel's limit exits 1. A file whose index cannot be read exits 2 with the reason.
-- [ ] *Script.* A video with sound and no subtitle file exits 1; subtitles drawn into the picture count only together with a text file.
-- [ ] *Script.* Subtitles that overlap, end before they start, end after the video, are too fast or too long exit 1, each with its number and time.
-- [ ] *Script.* A number that differs between the subtitles and the approved script exits 1; other words that differ are listed.
-- [ ] *Script.* Something shown with no rights row, or a recognisable person or voice with no reference to a consent, exits 1. The output says that the consent itself was not verified.
+- [x] *Script.* A video with sound and no subtitle file exits 1; subtitles drawn into the picture count only together with a text file. **Met:** `plugins/emberdoor-marketing/test/check-video.test.mjs`.
+- [x] *Script.* Subtitles that overlap, end before they start, end after the video, are too fast or too long exit 1, each with its number and time. **Met:** `plugins/emberdoor-marketing/test/check-video.test.mjs`.
+- [x] *Script.* A number that differs between the subtitles and the approved script exits 1; other words that differ are listed. **Met:** `plugins/emberdoor-marketing/test/check-video.test.mjs`.
+- [x] *Script.* Something shown with no rights row, or a recognisable person or voice with no reference to a consent, exits 1. The output says that the consent itself was not verified. **Met:** `plugins/emberdoor-marketing/test/check-video.test.mjs`.
 - [ ] *Script.* With a loudness wanted and no program to measure it, the exit is 2 and says what is missing. One real run is made in CI; a run that was skipped is reported as such.
 - [ ] *Script.* Paid content, or content a model made, follows the rules of M181 and says so in the first scene and in the description.
 - [ ] *Person.* Someone watched the whole video, and wrote what no command can see: flashes, wrong pictures, a voice out of step.
@@ -11384,10 +11530,10 @@ the data that recognises stacks (M94), one command and one skill, in a plugin of
 **Exit criteria:** unless it says otherwise, a *Script* box runs `node scripts/run-box-tests.mjs plugins/emberdoor-games/test/game-run.test.mjs` **(new)**.
 
 - [ ] *Script.* With a stand-in that replays recorded logs, each of the six faults exits 1 or 2 with the reason written beside it in the fixture, and the healthy game exits 0.
-- [ ] *Script.* No engine, a wrong path, another major version and the end of the time each exit 2, with four different reasons.
-- [ ] *Script.* A log that does not reach its end is never clean, even with exit code 0 and no error in it.
+- [x] *Script.* No engine, a wrong path, another major version and the end of the time each exit 2, with four different reasons. **Met:** `plugins/emberdoor-games/test/game-run.test.mjs`.
+- [x] *Script.* A log that does not reach its end is never clean, even with exit code 0 and no error in it. **Met:** `plugins/emberdoor-games/test/game-run.test.mjs`.
 - [ ] *Script, the tests of M94's stack data.* A Godot project is recognised; the counts of its test runners GUT and gdUnit4 are read; "no test cases found" counts as no test.
-- [ ] *Script.* The first run in a project is asked for, and refused in a session with no person, because opening a project runs its code.
+- [x] *Script.* The first run in a project is asked for, and refused in a session with no person, because opening a project runs its code. **Met:** `plugins/emberdoor-games/test/game-run.test.mjs`.
 - [ ] *Engine, done first, because it can change the scope.* What a healthy run leaves at the end of its log is measured on the real engine. If it leaves nothing, a small file in Godot's own language is needed in the user's project, and Q215 has to be answered first.
 - [ ] *Engine.* After a run the user's own files are as before, apart from the import files the answer lists, and saved games on the computer were not touched.
 - [ ] *Engine.* The six faults, built as small real projects, give the same answers on Windows, macOS and Linux. The engine is downloaded at one version and its checksum is verified (Q214).
@@ -11414,12 +11560,12 @@ surfaces would refuse a plugin. Nothing is added to anybody's session. It says n
 
 **Exit criteria:** unless it says otherwise, a *Script* box runs `node scripts/run-box-tests.mjs plugins/emberdoor-core/test/surfaces.test.mjs` **(new)**.
 
-- [ ] *Script, `node scripts/validate-assets.mjs`.* Each row has a state from a closed list (loads, ignored, refused, limited, not documented), an address and a date. A row without one exits 1 and is named.
-- [ ] *Script.* A field of its own says when it was measured, on which version and where the record is, or that it was not. A page that says "measured" or "supported" without that record exits 1.
-- [ ] *Script, `npm --prefix site run gen:check`.* The pages in both languages come from the file, and a page edited by hand exits 1.
-- [ ] *Script.* Where hooks do not load, the page says "Here Emberdoor advises. It does not block.", in its own language.
-- [ ] *Script, `node scripts/surface-check.mjs <plugin folder>` **(new)**.* It names the surfaces that refuse a plugin and the parts each ignores. On `emberdoor-core` as it is today it exits 1 for chat and for Cowork and names the folder `bin/`; it exits 0 for Claude Code, and 2 on a folder with no plugin.
-- [ ] *Script.* The checks before a commit call it only for the surfaces Emberdoor declares, today Claude Code alone. A row not read for a long time is listed as due, and does not stop a build.
+- [x] *Script, `node scripts/validate-assets.mjs`.* Each row has a state from a closed list (loads, ignored, refused, limited, not documented), an address and a date. A row without one exits 1 and is named. **Met:** `scripts/lib/surfaces.mjs` and `plugins/emberdoor-core/test/surfaces.test.mjs`.
+- [x] *Script.* A field of its own says when it was measured, on which version and where the record is, or that it was not. A page that says "measured" or "supported" without that record exits 1. **Met:** `plugins/emberdoor-core/test/surfaces.test.mjs`.
+- [x] *Script, `npm --prefix site run gen:check`.* The pages in both languages come from the file, and a page edited by hand exits 1. **Met:** `plugins/emberdoor-core/test/surfaces.test.mjs`.
+- [x] *Script.* Where hooks do not load, the page says "Here Emberdoor advises. It does not block.", in its own language. **Met:** `plugins/emberdoor-core/test/surfaces.test.mjs`.
+- [x] *Script, `node scripts/surface-check.mjs <plugin folder>` **(new)**.* It names the surfaces that refuse a plugin and the parts each ignores. On `emberdoor-core` as it is today it exits 1 for chat and for Cowork and names the folder `bin/`; it exits 0 for Claude Code, and 2 on a folder with no plugin. **Met:** that command, and `plugins/emberdoor-core/test/surfaces.test.mjs`.
+- [x] *Script.* The checks before a commit call it only for the surfaces Emberdoor declares, today Claude Code alone. A row not read for a long time is listed as due, and does not stop a build. **Met:** `scripts/validate-assets.mjs` and `plugins/emberdoor-core/test/surfaces.test.mjs`.
 - [ ] *Person.* The maintainer has read the wording of the page before it is published.
 
 **Owner.** Agents build and review; the maintainer approves the wording.
@@ -11444,12 +11590,12 @@ run it. No new plugin and no package. The name `emberdoor-office` is the monitor
 
 **Exit criteria:** each *Script* box runs `node scripts/run-box-tests.mjs plugins/emberdoor-core/test/document-check.test.mjs` **(new)**.
 
-- [ ] *Script.* For each of the 12 kinds, a file that holds it exits 1 with the kind and the place, and the same file without it exits 0. A placeholder that the program split into pieces is found.
-- [ ] *Script.* Exit 0 is recorded as "a person has to look" and never as passed. The output lists what was looked at and what was not.
-- [ ] *Script.* A PDF, a file with a password, an old format, a damaged or an oversized file each exit 2 with the reason.
-- [ ] *Script.* A hostile file (a path that leaves the folder, two entries with one name, a part that grows when opened) exits 2. The command writes nothing, starts nothing, opens no connection, and leaves the file as it was.
-- [ ] *Script.* Names, addresses and comments are masked unless the user asks to see them. What was allowed for one run stays in the record.
-- [ ] *Script.* The record is a valid `check-result.v1`, and no published schema changes. The files for the tests are built by the tests; none is stored here.
+- [x] *Script.* For each of the 12 kinds, a file that holds it exits 1 with the kind and the place, and the same file without it exits 0. A placeholder that the program split into pieces is found. **Met:** `plugins/emberdoor-core/test/document-check.test.mjs`.
+- [x] *Script.* Exit 0 is recorded as "a person has to look" and never as passed. The output lists what was looked at and what was not. **Met:** `plugins/emberdoor-core/test/document-check.test.mjs`.
+- [x] *Script.* A PDF, a file with a password, an old format, a damaged or an oversized file each exit 2 with the reason. **Met:** `plugins/emberdoor-core/test/document-check.test.mjs`.
+- [x] *Script.* A hostile file (a path that leaves the folder, two entries with one name, a part that grows when opened) exits 2. The command writes nothing, starts nothing, opens no connection, and leaves the file as it was. **Met:** `plugins/emberdoor-core/test/document-check.test.mjs`.
+- [x] *Script.* Names, addresses and comments are masked unless the user asks to see them. What was allowed for one run stays in the record. **Met:** `plugins/emberdoor-core/test/document-check.test.mjs`.
+- [x] *Script.* The record is a valid `check-result.v1`, and no published schema changes. The files for the tests are built by the tests; none is stored here. **Met:** `plugins/emberdoor-core/test/document-check.test.mjs`.
 - [ ] *Person.* One file saved by each of the three programs gives the expected answer (Q220). Until then the page says "tested on generated files only".
 
 **Owner.** Agents build and review; the maintainer supplies the three files.
@@ -11759,7 +11905,7 @@ No milestone held this page before revision 2q.
 **Exit criteria:**
 
 - [ ] *Person.* The screens that were built are those of the map approved on 2026-12-25 (D162). A screen that differs has the maintainer's approval, with the date, before it is released.
-- [ ] *Script, `npm --prefix desktop test`.* Each plugin has its name, version, source and state. When Claude Code is missing, does not answer or answers in another form, the page says "not known" and why, and never shows an empty list. Whether a newer version exists is "not known" unless something proves it.
+- [x] *Script, `npm --prefix desktop test`.* Each plugin has its name, version, source and state. When Claude Code is missing, does not answer or answers in another form, the page says "not known" and why, and never shows an empty list. Whether a newer version exists is "not known" unless something proves it. **Met:** `desktop/test/unit/plugins-page.test.mjs` and `plugin-list.test.mjs`, run on `main` at 0.3.7 by CI run 51811327326.
 - [ ] *Script, `npm --prefix desktop test`.* Nothing starts before the person has read the exact command, for whom it holds and what stops working. Only the official `claude plugin` command is used, and the list is then read again: the page shows what Claude Code says, not what was asked.
 - [ ] *Script, `npm --prefix desktop test`.* When another plugin needs the one being switched off, the refusal of Claude Code is shown with the names. An outcome that cannot be read is "not known".
 - [ ] *Script, `npm --prefix desktop test`.* A marketplace that installs with a command of its own has that command shown whole, with a second yes for it only. If the command changes in between, it does not run, and the option that accepts everything is never used.
@@ -11789,10 +11935,16 @@ settings, package manager and test runner, and assumes none. It uses the checks 
 
 **Exit criteria:**
 
-- [ ] `node scripts/validate-assets.mjs` passes with the new agent, whose model and effort follow `AUTHORING.md` §2, and the counts of agents in the READMEs and on the site are updated.
+- [x] `node scripts/validate-assets.mjs` passes with the new agent, whose model and effort follow `AUTHORING.md` §2, and the counts of agents in the READMEs and on the site are updated.
 - [ ] The committed routing set **(new)** is run before the agent exists, and the result is kept. Afterwards requests about TypeScript without Angular reach it, those about Angular reach `angular-engineer`, and no request is claimed by both.
-- [ ] Every command the agent names is run by a test on a fixture project without Angular, and on a fixture with another package manager and another test runner it names theirs.
+- [x] Every command the agent names is run by a test on a fixture project without Angular, and on a fixture with another package manager and another test runner it names theirs. (`plugins/emberdoor-dev/test/typescript-engineer.test.mjs`; the compiler and the linter are stand-ins)
 - [ ] A person who did not write it reads its work on one real change in a TypeScript project, and the outcome is written down.
+
+**Progress (2026-12-25, branch work/typescript-agent).** Done: the agent, with the name proposed in Q225; its
+commands, read from the project by `scripts/node-typescript/commands.mjs`; the hand-over with `angular-engineer`. The
+routing set is committed (`evals/routing/typescript.v1.jsonl`, 29 requests) and **has not been run**: both runs are paid.
+The baseline is taken from the tag `v0.3.7`, which has no such agent. Not done: those two runs, and the reading by a
+person. The name was confirmed on 2026-12-25; the rest of Q225 has no recorded answer.
 
 **Owner.** Agents build and review; the maintainer answers Q225, because the name of an agent in a stable plugin is not changed later.
 **If not met:** the limits page (M89) says that TypeScript without Angular has checks and no specialist.
@@ -11830,7 +11982,7 @@ whether to act. The evidence column names the research claim that makes the link
 | 16. Adopt a standard (`adopts.*`) | ○ | ○ | ● | ○ |  | ○ | ○ | ○ | ● | ● | ● | ● | standards apply by adoption or contract (research-04 G2) |
 | 17. Model line-up change (an alias re-pointed, a model retired, effort support changed) |  | ○ |  |  |  |  |  |  | ○ | ○ | ○ |  | measured baseline in §4.12 (81 agents declare `model:`); the runtime behaviour is a spike (M68) |
 | 18. Measured token spend crosses a budget, or the usage source changes |  | ○ |  |  |  |  |  |  |  | ○ | ○ |  | §4.12 baseline (0 usage event kinds today); spike pending (M69) |
-| 19. A connector's API, scopes or terms of service change |  |  | ○ | ○ | ○ |  |  | ○ | ○ |  | ○ |  | catalogue entries carry `checkedOn` and `expires` (M70); nothing about any server is verified yet |
+| 19. A connector's API, scopes or terms of service change |  |  | ○ | ○ | ○ |  |  | ○ | ○ |  | ○ |  | catalogue entries carry `checkedOn` and `expires` (M70); each says what was not established |
 | 20. A catalogued standard publishes a new edition or enters revision |  | ○ |  |  |  | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ISO 19011:2018 withdrawn for 2026 (R2c-19011); six requested standards with a new edition since 2024 (research-04 §2); M81 |
 | 21. An internal audit or a management review raises a nonconformity | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | I7–I9 of the integrated management system (M72); the owner is the owner of the audited area |
 
@@ -12847,8 +12999,8 @@ response within 7 days. Everything else is best effort. The policy is `SECURITY.
 - **Revision 2i work in flight.** An unattended run in flight when T25 fires is stopped; the
   actions it had not performed wait for a person, and its pre-authorisation is not carried to
   another run.
-- **Revision 2o work in flight.** The slices of the cycle stay on `release/delivery` until the closing trial, so parking them
-  changes nothing for users. In a project that already tries the cycle, removing one step from the pipeline is enough: the
+- **Revision 2o work in flight.** The slices of the cycle are in `main`, in a plugin that is off by default, so parking them
+  changes nothing for who has not enabled it. In a project that already tries the cycle, removing one step from the pipeline is enough: the
   delivery goes on, and the record stays readable as plain files. An installed application goes on working; only its
   download is withdrawn.
 - **Revision 2p work in flight.** A preview that has to be withdrawn is taken off the page of releases, and the list of versions

@@ -43,6 +43,8 @@ not "some markdown" — it is a named, versioned, machine-checkable artifact.
 | `task-rules.v1` | incubating: `.emberdoor/tasks.json`, written by a person; an empty or missing list of approvers means nobody, never anybody |
 | `task-team.v1` | incubating: what a person changed in the team proposed for one task, `docs/tasks/<key>/team.json`; never emitted by an agent; what a stand-in has to say is checked in `lib/contract-rules.mjs` |
 | `task-proofs.v1` | incubating: where the proofs of each condition of an analysis are, `docs/tasks/<key>/proofs.json`; written by `develop-task`, with no field for a result; compared with a commit by `skills/develop-task/scripts/proofs.mjs` |
+| `signal.v1` | a consequence for another domain, as a question for its owner; at most 3 for one agent in one wave, written as one list under `<agent>.signals`; the agent that runs the wave adds the `disposition`; rules in `lib/signals.mjs` |
+| `change-impact.v1` | the files each department must change because of one deliberate change (a price, a market, a policy); checked by `emberdoor impact check` |
 
 Full schemas: `${CLAUDE_PLUGIN_ROOT}/schemas/*.schema.json`.
 

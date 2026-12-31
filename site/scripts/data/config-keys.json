@@ -44,10 +44,20 @@
     "en": "`maxFacts` (positive number) caps `memory_search` hits and, as `min(5, maxFacts)`, the facts the `UserPromptSubmit` hook injects. `minScore` (number >= 0, default `1`) filters `memory_search` hits. `promptMinScore` (number >= 0, default `3`) is the score a fact needs before the hook injects it.",
     "it": "`maxFacts` (numero positivo) limita i risultati di `memory_search` e, come `min(5, maxFacts)`, i fatti che l'hook `UserPromptSubmit` inietta. `minScore` (numero >= 0, predefinito `1`) filtra i risultati di `memory_search`. `promptMinScore` (numero >= 0, predefinito `3`) è il punteggio che un fatto deve raggiungere perché l'hook lo inietti."
   },
+  "learning": {
+    "type": "object { correctionSessions }",
+    "en": "In how many different sessions the same harmless preference (language, format, naming, tool) must be stated before it is written to memory without a review. `0` = never, the default: a person turns it on.",
+    "it": "In quante sessioni diverse va espressa la stessa preferenza innocua (lingua, formato, nomi, strumento) prima che venga scritta in memoria senza revisione. `0` = mai, il valore predefinito: la accende una persona."
+  },
   "tokenBudgets": {
     "type": "object",
     "en": "Per-workflow token budgets. An entry with `mode: \"stop\"` is rejected with a message.",
     "it": "Budget di token per workflow. Una voce con `mode: \"stop\"` viene rifiutata con un messaggio."
+  },
+  "overheadBudget": {
+    "type": "object { eagerTokens, recallTokens }",
+    "en": "Ceilings of `emberdoor tokens --budget`: `eagerTokens` (default `5000`) for what Emberdoor adds once per session, `recallTokens` (default `150`) for what it adds to a prompt no recorded fact answers. No hook reads it: it changes the exit code of that command and nothing else.",
+    "it": "Tetti di `emberdoor tokens --budget`: `eagerTokens` (predefinito `5000`) per ciò che Emberdoor aggiunge una volta per sessione, `recallTokens` (predefinito `150`) per ciò che aggiunge a un prompt a cui nessun fatto registrato risponde. Nessun hook la legge: cambia solo il codice di uscita di quel comando."
   },
   "lateral": {
     "type": "{ \"enabled\": boolean }",
@@ -65,9 +75,9 @@
     "it": "L'asse di scala (`solo`, `sme`, `enterprise`; vedi `profiles/scales.json`). Nessun default: una scala non impostata viene segnalata da `emberdoor doctor`, mai inventata."
   },
   "connectors": {
-    "type": "{ gate, toolClasses }",
-    "en": "`gate: false` switches the connector gate off; `toolClasses` maps `local`, `read`, `outward` and `irreversible` to regular expressions over full `mcp__` tool names.",
-    "it": "`gate: false` disattiva il connector gate; `toolClasses` associa `local`, `read`, `outward` e `irreversible` a espressioni regolari sui nomi completi `mcp__` degli strumenti."
+    "type": "{ gate, toolClasses, map }",
+    "en": "`gate: false` switches the connector gate off; `toolClasses` maps `local`, `read`, `outward` and `irreversible` to regular expressions over full `mcp__` tool names; `map` gives, per id of the [connector catalogue](/en/reference/connectors/), the name or names of your MCP server, for `emberdoor doctor`.",
+    "it": "`gate: false` disattiva il connector gate; `toolClasses` associa `local`, `read`, `outward` e `irreversible` a espressioni regolari sui nomi completi `mcp__` degli strumenti; `map` indica, per ogni id del [catalogo dei connettori](/it/reference/connectors/), il nome o i nomi del tuo server MCP, per `emberdoor doctor`."
   },
   "runtime": {
     "type": "object { unsupported: \"warn\" | \"block\" }",

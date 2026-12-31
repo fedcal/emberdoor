@@ -239,8 +239,9 @@ selected field are breaking in both directions and are the most common GraphQL e
 
 Apply Emberdoor's test-first discipline ([AUTHORING.md](https://github.com/fedcal/emberdoor/blob/main/AUTHORING.md) section 7) when
 authoring the consumer expectations: write the interaction, watch verification fail against the
-current provider, then make it pass. The reduced rule is in
-`${CLAUDE_PLUGIN_ROOT}/references/tdd-fallback.md`.
+current provider, then make it pass. If the failure message would not tell a stranger which field
+broke, fix the message before the provider. Then remove the provider's field once and check that
+verification goes red: an expectation that has never failed proves nothing.
 
 ## Exit criteria (all must hold)
 

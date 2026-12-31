@@ -163,8 +163,17 @@ The runbook is linked from the alert that fires for this symptom. An alert witho
 
 Apply Emberdoor's debugging discipline (AUTHORING.md section 7) for the causal analysis in
 step 3 — it is stronger than an ad-hoc five-whys and it produces the evidence trail this document
-needs. The reduced rule is in `${CLAUDE_PLUGIN_ROOT}/references/tdd-fallback.md`
-§"Reduced debugging rule".
+needs:
+
+1. Reproduce it first. If it happens 1 time in 10, decide now that a fix needs 20 runs to judge.
+2. Write each suspected cause as a statement that can be shown false ("the pool is exhausted
+   because connections are not returned on the error path").
+3. Run the cheapest experiment that could disprove it, changing one thing, and write the result
+   down. Use `git bisect` when the change is unknown.
+4. A cause is confirmed when you can make the failure appear and disappear on demand.
+5. Write the regression test before the fix and see it fail.
+
+Record the disproved causes too: they are evidence, and they stop the next person repeating them.
 
 ## Step 6 — Review meeting
 

@@ -243,5 +243,6 @@ Refuse to report done unless every box holds:
   output as a hard constraint, never as a weighted attribute.
 - **Infrastructure provisioning, IaC, pipelines, SLO instrumentation.** Belongs to `emberdoor-ops`.
 - **UI structure and component design.** Belongs to the frontend agents.
+- **Design inside one process.** Which pattern a module needs, or none: the skill `choose-pattern`.
 - **Retrospective re-litigation.** An `accepted` ADR is changed only by a new ADR that sets
   `supersedes`; never edit history.

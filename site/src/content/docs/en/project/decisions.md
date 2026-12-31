@@ -157,7 +157,7 @@ This page is generated from section 7.2 of [`ROADMAP.md`](https://github.com/fed
 
 ## Architecture decision records
 
-6 of 11 records are accepted. Each record is a file in [`docs/adr/`](https://github.com/fedcal/emberdoor/tree/main/docs/adr); an accepted record is never edited except for its status line.
+7 of 12 records are accepted. Each record is a file in [`docs/adr/`](https://github.com/fedcal/emberdoor/tree/main/docs/adr); an accepted record is never edited except for its status line.
 
 | Record | Title | Status | Date | Supersedes |
 | --- | --- | --- | --- | --- |
@@ -169,6 +169,7 @@ This page is generated from section 7.2 of [`ROADMAP.md`](https://github.com/fed
 | [0006](https://github.com/fedcal/emberdoor/blob/main/docs/adr/0006-configuration-layers.md) | Resolve configuration from global, team and local layers; local wins unless the team locks the key | accepted | 2026-12-08 | — |
 | [0007](https://github.com/fedcal/emberdoor/blob/main/docs/adr/0007-version-roll-over-and-phase-names.md) | Roll version numbers over after patch 10 and stop using them to mark phases | accepted | 2026-12-08 | — (ADR-0001, in part) |
 | [0009](https://github.com/fedcal/emberdoor/blob/main/docs/adr/0009-record-and-check-delivery-on-the-users-platforms.md) | Let the user's platforms run the delivery; Emberdoor keeps one record and refuses untested promotions | proposed | 2026-12-24 | — |
+| [0010](https://github.com/fedcal/emberdoor/blob/main/docs/adr/0010-write-the-desktop-interface-in-react-native.md) | Write the desktop interface once in React Native, and show it in one Electron window | accepted | 2026-12-24 | — |
 | [0012](https://github.com/fedcal/emberdoor/blob/main/docs/adr/0012-rename-the-product-and-read-both-names.md) | Rename the product to Emberdoor and read both names | proposed | 2026-12-24 | — |
 | [0013](https://github.com/fedcal/emberdoor/blob/main/docs/adr/0013-merge-to-a-development-branch-then-try.md) | Merge to a development branch, then try, then release; approvals are given in the app | proposed | 2026-12-25 | — (ADR-0009, in part) |
 | [0014](https://github.com/fedcal/emberdoor/blob/main/docs/adr/0014-drive-the-installed-claude-code.md) | Drive the person's installed Claude Code, one process for each phase, behind one interface | proposed | 2026-12-25 | — |

@@ -215,6 +215,21 @@ const VALID = {
     reconciliations:[{ subject: { kind: 'task', id: 'ORD-142' }, late: [{ ref: 'run/77', at: '2026-12-24T09:00:00Z' }], upTo: `sha256:${'a'.repeat(64)}`, by: { provider: 'github', accountId: '1002' }, at: '2026-12-24T10:00:00Z', reason: 'the result was written an hour late' }],
     confirmations: [{ task: 'ORD-142', release: { id: 'r-8', commit: 'b'.repeat(40) }, laterCommits: ['c'.repeat(40)], meaning: 'replaced', replacedBy: 'ORD-150', by: { provider: 'github', accountId: '1002' }, at: '2026-12-24T10:00:00Z', reason: 'the new form does the same work' }],
   },
+  'signal.v1': {
+    schema: 'signal.v1', producedBy: 'spring-engineer.signals', id: 'SIG-1', domain: 'legal', suggestedOwner: 'emberdoor-legal',
+    claim: 'The export now contains the date of birth of every customer.', basis: 'observed', evidence: [evidence],
+    asksFor: 'Does the record of processing cover the date of birth?', urgency: 'before-release',
+    trigger: 'Adding the column to the export query.',
+    disposition: { outcome: 'dispatched', by: 'emberdoor-orchestrator', to: 'privacy-engineer' },
+  },
+  'change-impact.v1': {
+    schema: 'change-impact.v1', producedBy: 'requirements-analyst', id: 'CHG-1',
+    change: { event: 'pricing-change', summary: 'The team plan goes from three seats to five.', files: ['policies/pricing.md'] },
+    departments: [
+      { department: 'support', artefacts: [{ path: 'support/macros/refunds.md' }] },
+      { department: 'legal', artefacts: [{ path: 'legal/terms.md', waiver: { owner: 'Test Owner', reason: 'The terms name no price.', until: '2026-06-30' } }] },
+    ],
+  },
 };
 
 // Each case: [label, mutate(valid) -> broken, substring every report must contain]
@@ -465,6 +480,28 @@ const INVALID = {
     ['a path that leaves the repository', (d) => ({ ...d, components: [{ ...d.components[0], path: '../other' }] }), '#/components/0/path'],
     ['a broken environment inside', (d) => ({ ...d, environments: [{ ...d.environments[0], order: 'first' }] }), '#/environments/0/order'],
     ['unexpected property', (d) => ({ ...d, webhook: 'x' }), 'unexpected property "webhook"'],
+  ],
+  'signal.v1': [
+    ['missing trigger', (d) => without(d, 'trigger'), 'missing required property "trigger"'],
+    ['missing evidence', (d) => without(d, 'evidence'), 'missing required property "evidence"'],
+    ['claim over 300 characters', (d) => ({ ...d, claim: 'x'.repeat(301) }), 'longer than 300'],
+    ['basis outside enum', (d) => ({ ...d, basis: 'guess' }), '#/basis: must be one of'],
+    ['urgency outside enum', (d) => ({ ...d, urgency: 'high' }), '#/urgency: must be one of'],
+    ['a verdict in place of a question', (d) => ({ ...d, asksFor: 'This breaks the law.' }), '#/asksFor: does not match'],
+    ['an owner that is a sentence', (d) => ({ ...d, suggestedOwner: 'someone in legal' }), '#/suggestedOwner: does not match'],
+    ['a disposition with no author', (d) => ({ ...d, disposition: { outcome: 'discarded', reason: 'x' } }), 'missing required property "by"'],
+    ['outcome outside enum', (d) => ({ ...d, disposition: { ...d.disposition, outcome: 'ignored' } }), '#/disposition/outcome: must be one of'],
+    ['a severity, which a signal does not give', (d) => ({ ...d, severity: 'high' }), 'unexpected property "severity"'],
+  ],
+  'change-impact.v1': [
+    ['no departments', (d) => ({ ...d, departments: [] }), 'needs at least 1 items'],
+    ['a department with no artefact', (d) => ({ ...d, departments: [{ department: 'support', artefacts: [] }] }), 'needs at least 1 items'],
+    ['missing change', (d) => without(d, 'change'), 'missing required property "change"'],
+    ['a waiver with no owner', (d) => ({ ...d, departments: [{ department: 'legal', artefacts: [{ path: 'a.md', waiver: { reason: 'x', until: '2026-06-30' } }] }] }), 'missing required property "owner"'],
+    ['a waiver with no date', (d) => ({ ...d, departments: [{ department: 'legal', artefacts: [{ path: 'a.md', waiver: { owner: 'x', reason: 'x' } }] }] }), 'missing required property "until"'],
+    ...['../other/a.md', '/etc/a.md', 'a/../../b.md', 'support\\a.md', 'C:/a.md', 'support/', './a.md', 'a//b.md'].map((bad) => (
+      [`the path ${bad}`, (d) => ({ ...d, departments: [{ department: 'support', artefacts: [{ path: bad }] }] }), '#/departments/0/artefacts/0/path: does not match'])),
+    ['unexpected property', (d) => ({ ...d, approved: true }), 'unexpected property "approved"'],
   ],
 };
 

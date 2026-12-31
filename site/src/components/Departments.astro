@@ -7,13 +7,16 @@ import { langOf } from '../lib/nav';
 
 const lang = langOf(Astro.locals.starlightRoute.locale);
 const lines = dep.plugins as Record<string, { en: string; it: string }>;
-const words = { en: { agents: 'agents', agent: 'agent', skills: 'skills', skill: 'skill' }, it: { agents: 'agenti', agent: 'agente', skills: 'skill', skill: 'skill' } }[lang];
+const words = {
+  en: { agents: 'agents', agent: 'agent', skills: 'skills', skill: 'skill', stable: 'stable', incubating: 'incubating', planned: 'planned', title: 'Planned, not built', lead: 'No plugin exists for these yet. Each names its milestone in the roadmap.' },
+  it: { agents: 'agenti', agent: 'agente', skills: 'skill', skill: 'skill', stable: 'stabile', incubating: 'in incubazione', planned: 'previsto', title: 'Previsti, non realizzati', lead: 'Per questi non esiste ancora un plugin. Ognuno indica la sua milestone nella roadmap.' },
+}[lang];
 // Inline `code` in the data becomes <code>; nothing else is interpreted.
 const html = (s: string) => s.replace(/`([^`]+)`/g, '<code>$1</code>');
 const ships = (slug: string) => {
   const p = status.plugins.find((x) => x.slug === slug);
   if (!p) return '';
-  return `${p.agents} ${p.agents === 1 ? words.agent : words.agents} · ${p.skills} ${p.skills === 1 ? words.skill : words.skills}`;
+  return `${words[p.status as 'stable' | 'incubating']} · ${p.agents} ${p.agents === 1 ? words.agent : words.agents} · ${p.skills} ${p.skills === 1 ? words.skill : words.skills}`;
 };
 ---
 
@@ -35,4 +38,16 @@ const ships = (slug: string) => {
       </section>
     ))
   }
+  <section class="sheet sheet--press group group--planned">
+    <h3>{words.title}</h3>
+    <p>{words.lead}</p>
+    <ul>
+      {dep.planned.map((d) => (
+        <li>
+          <span>{d.slug ? `emberdoor-${d.slug}` : d.name?.[lang]}</span>
+          <span class="group__ships">{words.planned} · <a href={`/${lang}/project/roadmap/#${d.milestone.toLowerCase()}`}>{d.milestone}</a></span>
+        </li>
+      ))}
+    </ul>
+  </section>
 </div>

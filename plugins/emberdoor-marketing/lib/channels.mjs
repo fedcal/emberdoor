@@ -18,6 +18,14 @@ export function loadChannels(report, file = CHANNELS_FILE) {
 
 const age = (from, to) => Math.round((Date.parse(to) - Date.parse(from)) / 86400000);
 
+/** True for the address of a page anybody can open. A limit seen while posting has none. */
+export const published = (url) => {
+  try {
+    const { protocol, hostname } = new URL(url);
+    return protocol === 'https:' && hostname.includes('.');
+  } catch { return false; }
+};
+
 /**
  * The row for one limit of one channel, or null with the reason recorded once.
  * `required: false` returns null in silence when no row exists.
@@ -34,6 +42,7 @@ export function limit(ctx, channel, key, { required = true } = {}) {
     const pages = [...new Set(rows.filter((r) => r.channel === channel).map((r) => r.url))];
     return say(`no dated row for this limit. Read the channel's own page and add one${pages.length ? `: ${pages.join(' , ')}` : ''}`);
   }
+  if (!published(row.url)) return say('the row has no address of a published page (https). A limit seen on the platform but published nowhere is not used: find the page that states it');
   if (!isDay(row.readOn) || row.readOn > on) return say(`the row has no usable date read. Read again: ${row.url}`);
   if (age(row.readOn, on) > maxAgeDays) {
     return say(`read on ${row.readOn}, more than ${maxAgeDays} days before ${on}. Read again: ${row.url}`);

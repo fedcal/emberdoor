@@ -12,6 +12,7 @@ import { readHookInput, projectRoot, validate, loadSchema, emit, noOpinion, reco
 import { contractProblems } from '../lib/contract-rules.mjs';
 import { readPlain } from '../lib/safe-write.mjs';
 import { STATE_DIRS } from '../lib/names.mjs';
+import { shown } from '../lib/write-rules.mjs';
 
 const SCHEMA_DIR = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'schemas');
 const input = await readHookInput();
@@ -25,17 +26,19 @@ const file = path.resolve(root, rawFile);
 const rel = path.relative(root, file).split(path.sep).join('/');
 if (!STATE_DIRS.some((dir) => rel.startsWith(`${dir}/blackboard/`))) noOpinion();
 if (!file.endsWith('.json')) noOpinion();
+const fileName = shown(path.basename(file));
 let payload;
 try {
   payload = JSON.parse(readPlain(file));
-} catch (err) {
+} catch {
+  // Never the parser's own message: Node puts a piece of the file in it.
   emit({ hookSpecificOutput: { hookEventName: 'PostToolUse', additionalContext:
-    `Emberdoor: ${path.basename(file)} is not valid JSON (${err.message}). Blackboard artifacts must be parseable JSON — rewrite it.` } });
+    `Emberdoor: ${fileName} is not valid JSON, or not a plain file. Blackboard artifacts must be parseable JSON — rewrite it.` } });
 }
 
 if (!payload || typeof payload !== 'object' || Array.isArray(payload)) {
   emit({ hookSpecificOutput: { hookEventName: 'PostToolUse', additionalContext:
-    `Emberdoor: ${path.basename(file)} must contain a JSON object declaring its contract, not ${Array.isArray(payload) ? 'an array' : String(payload)}.` } });
+    `Emberdoor: ${fileName} must contain a JSON object declaring its contract, not ${Array.isArray(payload) ? 'an array' : shown(payload)}.` } });
 }
 
 if (!payload.schema) {
@@ -47,14 +50,14 @@ const loaded = loadSchema(payload.schema, SCHEMA_DIR);
 if (!loaded) {
   const available = fs.readdirSync(SCHEMA_DIR).filter((f) => f.endsWith('.schema.json')).map((f) => f.replace('.schema.json', ''));
   emit({ hookSpecificOutput: { hookEventName: 'PostToolUse', additionalContext:
-    `Emberdoor: unknown contract "${payload.schema}". Available contracts: ${available.join(', ')}.` } });
+    `Emberdoor: unknown contract "${shown(payload.schema)}". Available contracts: ${available.join(', ')}.` } });
 }
 
 const errors = [...validate(loaded.schema, payload, { schemaDir: loaded.dir }), ...contractProblems(payload.schema, payload)];
 if (errors.length) {
   recordMetric(root, { kind: 'contract_violation', schema: payload.schema, count: errors.length });
   emit({ hookSpecificOutput: { hookEventName: 'PostToolUse', additionalContext:
-    `Emberdoor: ${path.basename(file)} violates ${payload.schema}. Fix it before continuing:\n${errors.map((e) => `- ${e}`).join('\n')}` } });
+    `Emberdoor: ${fileName} violates ${payload.schema}. Fix it before continuing:\n${errors.map((e) => `- ${e}`).join('\n')}` } });
 }
 recordMetric(root, { kind: 'contract_valid', schema: payload.schema });
 noOpinion();

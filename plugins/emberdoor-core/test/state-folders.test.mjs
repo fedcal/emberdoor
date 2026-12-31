@@ -109,7 +109,11 @@ const AT_LEAST = {
     && ['test', 'done'].every((kind) => subset(backing(pair, kind), backing(one, kind))),
   tdd: (pair, one) => notLowerIn('level', 'off', 'warn')(pair, one) && stillOn(pair.failFirst, one.failFirst),
   memoryRetrieval: (pair, one) => pair.maxFacts <= one.maxFacts && pair.minScore >= one.minScore && pair.promptMinScore >= one.promptMinScore,
+  // 0 writes nothing without review; else a higher number writes later.
+  learning: (pair, one) => (one.correctionSessions === 0 ? pair.correctionSessions === 0
+    : pair.correctionSessions === 0 || pair.correctionSessions >= one.correctionSessions),
   tokenBudgets: (pair, one) => Object.entries(one).every(([name, b]) => pair[name]?.tokens <= b.tokens),
+  overheadBudget: (pair, one) => Object.entries(one).every(([name, ceiling]) => pair[name] <= ceiling),
   // Unset is the default scale, the least strict; an id no scale has is read as the strictest.
   scale: (pair, one) => one === undefined || (pair !== undefined && notLower('solo', 'sme', 'enterprise')(pair, one)),
   lateral: (pair, one) => one.enabled !== true || pair.enabled === true,
@@ -383,7 +387,7 @@ describe('the plugins that carry their own copy of the lookup', () => {
     path.join(sibling('research'), 'skills', 'docs-site', 'scripts', 'lib'),
     path.join(sibling('workflow'), 'lib'),
     path.join(sibling('delivery'), 'lib'),
-    ...['deals', 'economics', 'games', 'marketing', 'people', 'research', 'sales', 'support'].map((p) => path.join(sibling(p), 'lib')),
+    ...['deals', 'dev', 'economics', 'games', 'marketing', 'people', 'research', 'sales', 'support'].map((p) => path.join(sibling(p), 'lib')),
   ];
 
   test('the copies are byte-identical', () => {

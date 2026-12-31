@@ -1,6 +1,6 @@
 ---
 title: Contracts between agents
-description: "The thirty versioned schemas agents hand each other, how a failure reaches its author, how to read a JSON-pointer error, why versions stay fixed."
+description: "The thirty-two versioned schemas agents hand each other, how a failure reaches its author, how to read a JSON-pointer error, why versions stay fixed."
 sidebar:
   order: 4
 last_reviewed: "2026-12-24"
@@ -39,11 +39,11 @@ the schema refuses it — with no human in the loop, because the rejection goes 
 agent that wrote it.
 
 Every artifact schema requires `schema` and `producedBy`; `pack.v2` and `pack.v3` describe a data file a plugin
-ships, so they require `schema` only. Every one of the thirty sets
+ships, so they require `schema` only. Every one of the thirty-two sets
 `additionalProperties: false`. An unexpected field is an error rather than a silently ignored one,
 so a typo in a property name is caught instead of dropped.
 
-## The thirty contracts
+## The thirty-two contracts
 
 They live in `plugins/emberdoor-core/schemas/` as JSON Schema 2020-12, named
 `<noun>.v<major>.schema.json`.
@@ -79,6 +79,8 @@ They live in `plugins/emberdoor-core/schemas/` as JSON Schema 2020-12, named
 | `delivery-step.v1` | Incubating. One step of a task or a release in the record of `emberdoor-delivery`. It states what was read and does not prove it (no `producedBy`) | `subject`, `seq`, `previous`, `from`, `to`, `at`, `cause`, `actor`, `evidence` |
 | `task-team.v1` | Incubating. What a person changed in the team proposed for one task, `docs/tasks/<key>/team.json`; who writes code that is not their trade is on record as not the specialist (no `producedBy`) | `task`, `analysis`, `changes` |
 | `task-proofs.v1` | Incubating. Where the proofs of each condition of an analysis are, `docs/tasks/<key>/proofs.json`; it has no field for a result, because only a check that ran on that commit gives one | `producedBy`, `task`, `analysis`, `conditions` |
+| `signal.v1` | A consequence for another domain, asked as a question to its owner. At most 3 for one agent in one wave | `id`, `domain`, `suggestedOwner`, `claim` (≤300), `basis`, `evidence`, `asksFor`, `urgency`, `trigger` |
+| `change-impact.v1` | The files each department must change because of one deliberate change, read by [`emberdoor impact check`](/en/how-to/trace-a-change/) | `id`, `change`, `departments` (**at least 1**) |
 
 Three of these encode a rule rather than a shape. `adr.v1` requires at least two options, because a
 decision record with one option is a justification written after the fact. `compliance-check.v1`
@@ -162,7 +164,7 @@ segment per level: `/<property>` for an object key, `/<index>` for an array posi
 | `#/probability: above maximum 1` | The `probability` field | A numeric bound |
 | `#/schema: must equal "finding.v1"` | The `schema` field | The artifact declares a different contract from the one it is being checked against |
 
-The validator covers the keyword subset the thirty contracts use: `const`, `enum`, `type`, `required`,
+The validator covers the keyword subset the thirty-two contracts use: `const`, `enum`, `type`, `required`,
 `properties`, `additionalProperties: false`, `minLength`/`maxLength`/`pattern`/`format`
 (`date`, `date-time`, `uri`), `minimum`/`maximum`, `minItems`/`maxItems`/`items`, and `$ref`
 resolved by filename within the same schema directory.

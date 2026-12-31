@@ -77,8 +77,8 @@ const VARS = [
   },
   {
     name: 'CLAUDE_CONFIG_DIR', audience: 'runtime',
-    en: 'A Claude Code setting that moves your personal settings folder. The connector gate, the `SessionStart` hook and `emberdoor migrate` read your `settings.json` from it, or from `~/.claude` when it is unset, to find permission rules written under an earlier name of the plugin. `emberdoor profile` and `scripts/install.mjs` find there, in `plugins/`, the name the marketplace is registered under. The proposal of a task\'s team does not read settings from it: when it names a folder other than `~/.claude`, which plugins are on counts as not known, and the team is not ready. The hooks never write there.',
-    it: 'Impostazione di Claude Code che sposta la tua cartella di impostazioni personali. Il gate dei connettori, l\'hook `SessionStart` e `emberdoor migrate` leggono da lì il tuo `settings.json`, o da `~/.claude` se non è impostata, per trovare le regole di permesso scritte con un nome precedente del plugin. `emberdoor profile` e `scripts/install.mjs` vi trovano, in `plugins/`, il nome con cui è registrato il marketplace. La proposta del team di un\'attività non legge le impostazioni da lì: se indica una cartella diversa da `~/.claude`, quali plugin sono attivi vale come non noto e il team non è pronto. Gli hook non ci scrivono mai.',
+    en: 'A Claude Code setting that moves your personal settings folder. The connector gate, the `SessionStart` hook and `emberdoor migrate` read your `settings.json` from it, or from `~/.claude` when it is unset, to find permission rules written under an earlier name of the plugin. `emberdoor profile` and `scripts/install.mjs` find there, in `plugins/`, the name the marketplace is registered under. The one file written there is `emberdoor/corrections.key`, which the learning from corrections uses to tell the sessions this computer saw. `emberdoor doctor` also reads the server names, and nothing else, from the `.claude.json` in it, or in your home folder. proposal of a task\'s team does not read settings from it: when it names a folder other than `~/.claude`, which plugins are on counts as not known, and the team is not ready. The',
+    it: 'Impostazione di Claude Code che sposta la tua cartella di impostazioni personali. Il gate dei connettori, l\'hook `SessionStart` e `emberdoor migrate` leggono da lì il tuo `settings.json`, o da `~/.claude` se non è impostata, per trovare le regole di permesso scritte con un nome precedente del plugin. `emberdoor profile` e `scripts/install.mjs` vi trovano, in `plugins/`, il nome con cui è registrato il marketplace. L\'unico file scritto lì è `emberdoor/corrections.key`, che l\'apprendimento dalle correzioni usa per riconoscere le sessioni viste da questo computer. `emberdoor doctor` legge inoltre i nomi dei server, e nient\'altro, dal `.claude.json` che vi si trova, o in quello della tua cartella utente. La proposta del team di un\'attività non legge le impostazioni da lì: se indica una cartella diversa da `~/.claude`, quali plugin sono attivi vale come non noto e il team non è pronto.',
   },
   {
     name: 'CLAUDE_CODE_PLUGIN_CACHE_DIR', audience: 'runtime',
@@ -134,6 +134,11 @@ const VARS = [
     name: 'GITHUB_EVENT_PATH', audience: 'internal',
     en: 'Set by the GitHub Actions runner. `scripts/mac-runner-hook.mjs`, the job-started hook of the maintainers\' own runner, reads the event payload from it to compare a pull request\'s head commit and head repository with the expected ones.',
     it: 'Impostata dal runner di GitHub Actions. `scripts/mac-runner-hook.mjs`, l\'hook di avvio job del runner dei maintainer, legge da lì il contenuto dell\'evento per confrontare il commit e il repository di origine di una pull request con quelli attesi.',
+  },
+  {
+    name: 'PATH', audience: 'internal',
+    en: 'The operating system search path. `scripts/trials/integration-guides.mjs` passes it to the commands of the integration guides, which it runs in a temporary home directory.',
+    it: 'Il percorso di ricerca del sistema operativo. `scripts/trials/integration-guides.mjs` lo passa ai comandi delle guide di integrazione, che esegue in una cartella home temporanea.',
   },
   {
     name: 'RUNNER_OS', audience: 'internal',

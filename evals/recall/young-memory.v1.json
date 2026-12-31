@@ -1,0 +1,69 @@
+{
+  "_comment": "Four invented projects with 3 to 6 facts, and questions their facts answer. Written on 2026-12-25 after the scoring for young memories was changed, and run once: the scoring was not adjusted to it. `facts` holds [title, body] pairs; `expect` names the titles a question must find, by position; an empty list means that nothing should be added.",
+  "version": 1,
+  "frozen": "2026-12-25",
+  "projects": [
+    {
+      "name": "a clinic's booking site",
+      "facts": [
+        ["Appointments last twenty minutes", "The calendar offers appointments in fixed slots."],
+        ["Appointments can be moved until the evening before", "After that the patient has to phone."],
+        ["Appointments are never overbooked", "Two patients in one slot is an error, not a warning."]
+      ],
+      "questions": [
+        { "prompt": "How long is an appointment?", "expect": [0, 1, 2] },
+        { "prompt": "Until when may a patient move an appointment?", "expect": [1] },
+        { "prompt": "Is overbooking allowed?", "expect": [2] },
+        { "prompt": "Write a haiku about the first snow of the year.", "expect": [] }
+      ]
+    },
+    {
+      "name": "a payments service",
+      "facts": [
+        ["Payments are stored in cents", "Never use a floating point number for a payment."],
+        ["Payments are retried three times", "A failed payment waits one hour between attempts."],
+        ["Payment references are unique per customer", "The reference comes from the shop."],
+        ["Payments in dollars are refused", "Only euro is supported."]
+      ],
+      "questions": [
+        { "prompt": "How do we store a payment?", "expect": [0] },
+        { "prompt": "What happens when a payment fails?", "expect": [1] },
+        { "prompt": "Can we take dollars?", "expect": [3] },
+        { "prompt": "Which planet has the most moons?", "expect": [] }
+      ]
+    },
+    {
+      "name": "un gestionale per magazzini",
+      "facts": [
+        ["Il magazzino centrale è a Bari", "Gli altri magazzini ricevono la merce da lì."],
+        ["Il magazzino chiude il sabato", "Nessuna spedizione parte dal magazzino nel fine settimana."],
+        ["Le giacenze del magazzino si contano a fine mese", "Il conteggio blocca i movimenti."],
+        ["I codici articolo hanno otto cifre", "Lo zero iniziale conta."],
+        ["Le etichette sono in formato A6", "La stampante accetta solo quel formato."]
+      ],
+      "questions": [
+        { "prompt": "Quando chiude il magazzino?", "expect": [1] },
+        { "prompt": "Quante cifre ha il codice di un articolo?", "expect": [3] },
+        { "prompt": "Dove si trova il magazzino centrale?", "expect": [0] },
+        { "prompt": "Spiegami la fotosintesi in due frasi.", "expect": [] }
+      ]
+    },
+    {
+      "name": "a public API",
+      "facts": [
+        ["The API is versioned in the path", "Every route of the API starts with v1."],
+        ["The API returns problem details", "Errors of the API follow RFC 9457."],
+        ["The API allows 100 requests a minute", "Above that the API answers 429."],
+        ["The API uses cursor pagination", "Offsets are not accepted by the API."],
+        ["The API is documented with OpenAPI", "The file is the source for the API clients."],
+        ["Tokens expire after fifteen minutes", "The refresh token lasts a day."]
+      ],
+      "questions": [
+        { "prompt": "How many requests does the API accept?", "expect": [2] },
+        { "prompt": "How do we do pagination?", "expect": [3] },
+        { "prompt": "When does a token expire?", "expect": [5] },
+        { "prompt": "Suggest a name for a black cat.", "expect": [] }
+      ]
+    }
+  ]
+}

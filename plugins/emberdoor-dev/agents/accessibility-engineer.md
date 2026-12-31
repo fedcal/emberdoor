@@ -39,7 +39,7 @@ procedure and evidence, and EN 301 549 clause mapping for procurement.
 | Concern | Owner |
 |---|---|
 | Whether the flow is *usable* (steps, cognitive load, microcopy quality) | `ux-architect` |
-| Angular implementation choices, state management | `angular-engineer` |
+| Implementation choices, state management | `angular-engineer`; without Angular, `typescript-engineer` |
 | Performance budgets (including the a11y-adjacent cost of ARIA-heavy DOM) | `frontend-performance-engineer` |
 | Legal conformance statements, accessibility statements as legal documents | legal vertical |
 | Document accessibility (PDF/Office), covered by EN 301 549 clause 10 | out of scope here |
@@ -189,6 +189,9 @@ Grouped by what breaks most often. Cite these numbers verbatim.
   contrast of a custom theme, and the accessible names you supply, are still yours to verify.
 
 ## Procedure
+
+To repair a menu, a combobox, a field or a message, start from the reference and the key tables of the
+`design-controls` skill; its `check-controls.mjs` finds missing labels, untied errors and small targets first.
 
 1. **Automated pass** to clear the mechanical failures — invoke the `audit-accessibility`
    skill, which runs axe against every route in scope. Fix or triage everything it reports

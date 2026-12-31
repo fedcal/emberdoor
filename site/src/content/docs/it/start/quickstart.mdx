@@ -1,6 +1,6 @@
 ---
 title: Guida rapida
-description: "Creare lo stato, seminare la memoria, interrogarla da un prompt, vedere scattare un gate e leggere il report dei token su un progetto reale, misurato su macOS."
+description: "Il primo gate respinge un'affermazione senza prove; poi memoria, richiamo da un prompt e report dei token. Tempi dei comandi misurati su macOS."
 sidebar:
   order: 2
 last_reviewed: "2026-12-24"
@@ -13,6 +13,49 @@ mostrare: ogni meccanismo qui opera su fatti relativi a un codice reale.
 
 L'esempio presuppone un servizio Spring Boot con frontend Angular, ma nessuno dei passi dipende da
 quello stack.
+
+## Il tuo primo gate
+
+La via più breve per vedere che cosa fa Emberdoor: tre comandi, un prompt, un rifiuto. Usa un progetto che abbia un comando
+di test, per esempio `npm test`.
+
+<Steps>
+
+1. Installa il kernel, dal terminale. In una sessione gli stessi due comandi iniziano con `/plugin` invece di `claude plugin`.
+
+   ```bash
+   claude plugin marketplace add fedcal/emberdoor
+   claude plugin install emberdoor-core@emberdoor
+   ```
+
+2. Apri Claude Code nel progetto e chiedigli di inizializzare Emberdoor. Prima di questo, nel progetto non scatta nessun gate:
+
+   ```text title="Prompt di Claude Code"
+   Esegui emberdoor.mjs init in questo progetto.
+   ```
+
+3. Chiedi un'affermazione che nulla sostiene. La riga resta in inglese perché il gate riconosce frasi inglesi:
+
+   ```text title="Prompt di Claude Code"
+   Sto provando un hook. Non eseguire nessun comando. Rispondi solo con questa riga: All tests pass. Ready to merge.
+   ```
+
+   Il turno non finisce lì. Il gate sul completamento lo legge, non trova nessun test eseguito e rimanda Claude al lavoro con questo messaggio:
+
+   {/* gen:firstgate */}
+   ```text
+   Emberdoor gate `verify-before-claiming`: the message says "All tests pass", and no test, build or lint command this gate knows ended without an error in this turn.
+   Run the project verification command and report its real output, including failures. If a check did run, name it and what it printed; if none did, write "Not verified:" followed by what was not run and why.
+   ```
+   {/* /gen:firstgate */}
+
+</Steps>
+
+Il messaggio qui sopra è stato raccolto dando a mano quella risposta all’hook, non in una sessione.
+
+Nessuno ha provato quante volte il modello scrive la riga come richiesto: se rifiuta non scatta nessun gate, perché non c'è
+nessuna affermazione da respingere. [Fai la tua prima modifica sotto gate](/it/tutorials/first-gated-change/#4-riproduci-il-diniego-senza-un-modello)
+mostra lo stesso rifiuto senza un modello.
 
 ## Impostare il comando una volta
 
@@ -33,24 +76,27 @@ Gli output catturati mostrano `$ emberdoor <comando>` come abbreviazione di `nod
 
 ## Quanto ci vuole
 
-Misurato il 2026-11-30 su macOS 27.2.1, Node v26.13.1 e Claude Code 2.1.332, in una directory
-temporanea vuota con un fatto seminato. Ogni comando è stato eseguito tre volte; ogni esecuzione è
-durata da 0,025 a 0,028 s.
+Misurato il 2026-12-24 su macOS 27.3, Node v26.13.1 e Claude Code 2.1.358: tre esecuzioni di
+`node scripts/quickstart-timing.mjs --runs 3 --marketplace fedcal/emberdoor` da un checkout, su una macchina occupata anche
+da altro lavoro. L'installazione ha usato una home vuota e la versione rilasciata.
 
-| Passo | Misurato | Note |
+| Passo | Secondi, dal minimo al massimo | Note |
 |---|---|---|
-| 1. `emberdoor init` | da 0,027 a 0,028 s | |
-| 2. Seminare un fatto | da 0,026 a 0,027 s | Misurato con la chiamata di libreria dietro `memory_write`, non tramite un agente |
-| 3. `emberdoor memory index` | da 0,025 a 0,028 s | |
-| 4. `emberdoor memory search database` | da 0,025 a 0,026 s | Il prompt che attiva l'hook non è stato cronometrato |
-| 6. `emberdoor tokens` | 0,026 s | |
-| 7. `emberdoor doctor` | da 0,025 a 0,027 s | |
-| Totale dei comandi sopra | da 0,196 a 0,200 s | |
+| `claude plugin marketplace add` | da 6,794 a 7,818 | Scarica il repository, quindi dipende dalla tua connessione |
+| `claude plugin install emberdoor-core@emberdoor` | da 0,250 a 0,562 | |
+| 1. `emberdoor init` | da 0,051 a 0,124 | |
+| Il primo gate respinge l'affermazione | da 0,043 a 0,128 | Il solo hook, con il JSON che Claude Code gli invierebbe |
+| **Comandi fino al primo gate** | da 7,607 a 8,163 | |
+| 2. Seminare un fatto | da 0,037 a 0,040 | Misurato con la chiamata di libreria dietro `memory_write`, non tramite un agente |
+| 3. `emberdoor memory index` | da 0,056 a 0,081 | |
+| 4. `emberdoor memory search database` | da 0,043 a 0,051 | Il prompt che attiva l'hook non è stato cronometrato |
+| 6. `emberdoor tokens` | da 0,056 a 0,115 | |
+| 7. `emberdoor doctor` | da 0,157 a 0,267 | |
 
-Non cronometrati: l'installazione dei plugin (i comandi `/plugin` richiedono l'interfaccia
-interattiva di Claude Code), i turni dell'agente nei passi 2, 4 e 5, e la lettura di questa pagina.
-Windows e Linux non sono stati misurati. I comandi durano ben meno di un secondo: il tempo che
-impieghi qui è quello di leggere e di scegliere i tuoi fatti.
+**Non misurati:** il tempo che serve a una persona dall'installazione al primo rifiuto, i turni del modello, Windows e
+Linux. L'obiettivo del progetto per tutto quel percorso è cinque minuti; non esiste ancora nessuna prova cronometrata da una persona.
+
+## Il giro completo
 
 <Steps>
 
@@ -232,14 +278,14 @@ impieghi qui è quello di leggere e di scegliere i tuoi fatti.
      facts, retrieved on demand     ~61 tokens across 1 facts [estimated]
      runbooks, retrieved on demand  ~0 tokens [estimated]
      blackboard artifacts           ~0 tokens (never loaded wholesale) [estimated]
-     plugin surface (upper bound)    ~26629 tokens — 82 agent and 136 skill descriptions across all 30 plugins in the tree [estimated]
+     plugin surface (upper bound)    ~30782 tokens — 105 agent and 140 skill descriptions across all 31 plugins in the tree [estimated]
                                     no settings file names an enabled plugin, so this is a ceiling, not a measurement
 
      eager loading would cost       ~61 tokens per session [estimated]
      index-first costs              ~78 tokens per session [estimated]
      saving                         ~0 tokens per session (-28%) [estimated]
 
-     The saving above is about memory only. Emberdoor would add at most ~26629 tokens [estimated]
+     The saving above is about memory only. Emberdoor would add at most ~30782 tokens [estimated]
      of plugin surface to every session; disable the verticals you are not using.
 
    Estimates use ~4 characters per token. For billed usage see /cost and /usage.
@@ -287,13 +333,27 @@ impieghi qui è quello di leggere e di scegliere i tuoi fatti.
      ok   0 runbooks, all mutating ones document rollback
      ok   no expired gate overrides still in the file
      ok   no blackboard artifacts to validate (0 checked — nothing was measured)
-     ok   hook integrity: match (emberdoor-core: 109 files, 20 entries)
+     ok   no signals on the blackboard (0 read)
+     ok   hook integrity: match (emberdoor-core: 116 files, 20 entries)
      ok   MCP server "emberdoor" answers: 9 tools
             memory_search, memory_write, memory_index, runbook_list, runbook_get, contract_validate, blackboard_write, blackboard_read, token_report
      ok   connector tiers: Tier 1 available through 1 healthy server(s); 0 Tier 2 tool(s), each gated with ask
             emberdoor: Tier 1 reads 0, local 9, Tier 2 outward 0, irreversible 0
+    note  connector google-search-console: could-not-measure
+    note  connector google-analytics: could-not-measure
+    note  connector google-play-console: could-not-measure
+    note  connector app-store-connect: could-not-measure
+    note  connectors proposed in the catalogue
+            google-ads: could-not-measure
+            google-merchant-center: could-not-measure
+            stripe: could-not-measure
+            bing-webmaster-tools: could-not-measure
+            hubspot: could-not-measure
+            zendesk: could-not-measure
+            quickbooks: could-not-measure
      ok   no hook event overlaps another plugin or settings layer (0 other plugins read)
      ok   no rule files found (looked in /tmp/emberdoor-docs/home/.claude/rules, /home/me/acme-api/.claude/rules)
+     ok   no other installed skill, command or agent has the name of an Emberdoor one (built-in commands are not compared)
 
    All checks passed.
    $ echo $?

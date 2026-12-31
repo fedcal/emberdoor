@@ -21,6 +21,7 @@ import { checkPacks } from './lib/pack-gate.mjs';
 import { checkLateral } from './lib/lateral-gate.mjs';
 import { checkDisciplines } from './lib/discipline-gate.mjs';
 import { checkSelfContained } from './lib/self-contained.mjs';
+import { checkRecordOnly } from './lib/record-only.mjs';
 import { missingWebTools } from './lib/agent-web-access.mjs';
 import { HOOK_EVENTS } from './lib/hook-events.mjs';
 import { findArgumentPlaceholders } from './lib/skill-placeholders.mjs';
@@ -30,6 +31,7 @@ import { pluginFolders } from '../plugins/emberdoor-core/lib/plugins.mjs';
 import { workflowSyntaxError } from './lib/workflow-syntax.mjs';
 import { loadModelRules, checkModelDeclaration } from './lib/model-gate.mjs';
 import { checkSurfaces } from './lib/surfaces.mjs';
+import { checkSkillCeiling } from './lib/skill-ceiling.mjs';
 import { checkIntegrity, compareToCommitted, readCommittedManifest, MANIFEST } from '../plugins/emberdoor-core/lib/integrity.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -661,6 +663,8 @@ const driftGates = [
   ['disciplines', checkDisciplines({ root: ROOT })],
   // Issues #383, #386: an installed plugin is only its own folder. Licence copy, links, bundled paths.
   ['self-contained plugins', checkSelfContained({ root: ROOT })],
+  // ROADMAP M66: the agent office looks and never decides.
+  ['record-only office', checkRecordOnly({ root: ROOT })],
 ];
 // Issue #164: a plugin's data/config-keys.json must load, or doctor refuses it at the user's desk.
 for (const p of loadPluginConfigKeys({ pluginsDir: PLUGINS, enabled: null, reserved: KERNEL_CONFIG_KEYS }).problems) {
@@ -704,6 +708,8 @@ function readJson(file) {
 // The table of where Emberdoor works: every cell has a source and a date, and no plugin is refused by
 // a declared target (the known refusal on the other surfaces is shown on the site page, not here).
 errors.push(...checkSurfaces(ROOT));
+const skillCeiling = checkSkillCeiling(ROOT);
+errors.push(...skillCeiling.errors);
 
 console.log('Emberdoor asset validation\n');
 console.log(`  ${stats.plugins} plugins · ${stats.agents} agents · ${stats.skills} skills · ${stats.hooks} hooks · ${stats.workflows} workflows · ${stats.schemas} schemas · ${stats.outputStyles} output styles\n`);
@@ -714,9 +720,11 @@ for (const [name, r] of driftGates) {
       : r.pluginsChecked !== undefined ? `${r.counts.stable} stable, ${r.counts.incubating} incubating`
         : r.agentsChecked !== undefined ? `${r.agentsChecked} agents`
           : r.pluginsCompared !== undefined ? `${r.pluginsCompared} plugins, ${r.filesScanned} files`
+          : r.hookFiles !== undefined ? `${r.hookFiles} files`
           : r.sitesAllowed !== undefined ? `allowed sites: ${r.sitesAllowed}, ${r.filesScanned} files` : `${r.pagesChecked} pages`;
   console.log(`  ${name}: ${r.status} (${measured})`);
 }
+console.log(`  discipline skill ceiling: ${skillCeiling.ceiling} bytes (${skillCeiling.checked} skills, ${skillCeiling.errors.length} over)`);
 console.log('');
 
 if (warnings.length) {

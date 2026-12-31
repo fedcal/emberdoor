@@ -26,8 +26,7 @@ const HARD = ['#ffe600', '#000000', '#ffffff', '#808080', '#767676', '#ff0000', 
 
 describe('every seed gives a palette that both checkers accept', () => {
   for (const strategy of STRATEGIES) {
-    // The widest-separation search is the slow one: fewer seeds are enough to hold it to the rule.
-    const seeds = [...HUES.filter((_, i) => strategy !== 'separated' || i % 3 === 0), ...HARD.slice(0, strategy === 'separated' ? 5 : undefined)];
+    const seeds = [...HUES, ...HARD];
     test(`${strategy}: ${seeds.length} seeds, four themes`, () => {
       for (const seed of seeds) {
         const p = buildPalette({ seed, strategy });
@@ -128,10 +127,13 @@ describe('what comes out', () => {
     assert.match(json.light['color-action-primary'].$value, /^\{primitive\.brand\./);
   });
 
-  test('the same input gives the same bytes', () => {
-    const [a, b] = [out(), out()];
-    for (const d of [a, b]) node(GENERATE, '--seed', '#7a1fa2', '--strategy', 'harmonised', '--out', d);
-    for (const f of fs.readdirSync(a)) assert.equal(fs.readFileSync(path.join(a, f), 'utf8'), fs.readFileSync(path.join(b, f), 'utf8'));
+  test('the same input gives the same bytes, with each option', () => {
+    for (const strategy of STRATEGIES) {
+      const [a, b] = [out(), out()];
+      for (const d of [a, b]) node(GENERATE, '--seed', '#7a1fa2', '--strategy', strategy, '--out', d);
+      assert.equal(fs.readdirSync(a).length, 3, strategy);
+      for (const f of fs.readdirSync(a)) assert.equal(fs.readFileSync(path.join(a, f), 'utf8'), fs.readFileSync(path.join(b, f), 'utf8'), `${strategy} ${f}`);
+    }
   });
 });
 

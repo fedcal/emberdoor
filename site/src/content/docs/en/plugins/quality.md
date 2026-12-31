@@ -8,7 +8,7 @@ last_reviewed: "2026-12-08"
 
 `emberdoor-quality` is for engineers who own a test suite, a pipeline or an on-call rota and need to decide what to test and what to leave untested, keep suites green for real reasons, fail the build on a performance regression, and turn user journeys into SLOs with an error-budget policy that has consequences. It ships 6 agents and 5 skills.
 
-Test-first, debugging and completion discipline are Emberdoor's own: skills state the rule inline, and `references/tdd-fallback.md` holds the reduced test-first checklist they share. No other plugin is needed.
+Test-first, debugging and completion discipline are Emberdoor's own: each agent and skill states the rule it applies in its own text. No other plugin is needed.
 
 ## Enable it
 
@@ -142,7 +142,7 @@ No key is specific to this plugin. It follows `enforcement`, `protectedPaths` an
 
 ## What else it ships
 
-`references/tdd-fallback.md` is the reduced test-first checklist that skills in this plugin share. Nothing in it depends on another plugin.
+Nothing beyond the agents and skills above. The shared checklist this plugin used to carry is gone: its rules are now written inside the assets that use them.
 
 ## Limits
 

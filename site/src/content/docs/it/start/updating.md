@@ -39,7 +39,7 @@ claude plugin update emberdoor-dev@emberdoor     # un comando per ogni plugin in
 ```
 
 Claude Code installa una nuova copia **solo se è cambiata la `version` nel `plugin.json`** di quel
-plugin. Emberdoor porta tutti i 30 plugin al numero di release a ogni release, quindi ogni
+plugin. Emberdoor porta tutti i 31 plugin al numero di release a ogni release, quindi ogni
 plugin installato ha una versione nuova dopo ciascuna. Se il comando risponde
 `... is already at the latest version`, la versione più recente ce l'hai già.
 
@@ -73,7 +73,7 @@ cosa ha cambiato ciascuna release.
 Aggiungi `#<ref>` alla sorgente del marketplace per fissarlo a un branch o a un tag:
 
 ```bash
-claude plugin marketplace add fedcal/emberdoor#v0.3.7
+claude plugin marketplace add fedcal/emberdoor#v0.3.8
 ```
 
 Leggi allora il catalogo com'era a quel tag e installi le versioni che elenca. È ciò che fa il
@@ -91,7 +91,7 @@ con percorso relativo, quindi quei tag stanno in `fedcal/emberdoor`, accanto al 
 | Tag | Significato |
 |---|---|
 | `vX.Y.Z` | La release dell'intero repository. È l'identità di una release; non si sposta mai. |
-| `emberdoor-core--vX.Y.Z` (e uno per ciascuno dei 30 plugin) | Lo stesso commit, con un nome che un intervallo di dipendenza può trovare. |
+| `emberdoor-core--vX.Y.Z` (e uno per ciascuno dei 31 plugin) | Lo stesso commit, con un nome che un intervallo di dipendenza può trovare. |
 
 Che cosa dice la documentazione che succede, e perché i tag contano:
 

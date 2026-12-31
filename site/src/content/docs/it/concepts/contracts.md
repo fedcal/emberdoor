@@ -1,6 +1,6 @@
 ---
 title: Contratti tra agenti
-description: "I trenta schemi versionati scambiati tra agenti, come un errore torna a chi lo ha causato, come leggere un JSON pointer, perché le versioni sono fisse."
+description: "I trentadue schemi versionati scambiati tra agenti, come un errore torna a chi lo ha causato, come leggere un JSON pointer, perché le versioni sono fisse."
 sidebar:
   order: 4
 last_reviewed: "2026-12-24"
@@ -39,11 +39,11 @@ lo schema lo rifiuta — senza nessuna persona nel ciclo, perché il rifiuto tor
 all'agente che lo ha scritto.
 
 Ogni schema di artefatto richiede `schema` e `producedBy`; `pack.v2` e `pack.v3` descrivono un file di dati
-che un plugin distribuisce, quindi richiedono solo `schema`. Tutti e trenta impostano
+che un plugin distribuisce, quindi richiedono solo `schema`. Tutti e trentadue impostano
 `additionalProperties: false`. Un campo inatteso è un errore invece di essere ignorato in silenzio,
 quindi un refuso nel nome di una proprietà viene intercettato invece che scartato.
 
-## I trenta contratti
+## I trentadue contratti
 
 Vivono in `plugins/emberdoor-core/schemas/` come JSON Schema 2020-12, con nome
 `<sostantivo>.v<major>.schema.json`.
@@ -79,6 +79,8 @@ Vivono in `plugins/emberdoor-core/schemas/` come JSON Schema 2020-12, con nome
 | `delivery-step.v1` | In incubazione. Un passo di un'attività o di un rilascio nel registro di `emberdoor-delivery`. Dichiara ciò che è stato letto e non lo dimostra (niente `producedBy`) | `subject`, `seq`, `previous`, `from`, `to`, `at`, `cause`, `actor`, `evidence` |
 | `task-team.v1` | In incubazione. Che cosa una persona ha cambiato nella squadra proposta per un'attività, `docs/tasks/<key>/team.json`; chi scrive codice che non è il suo mestiere è registrato come non specialista (niente `producedBy`) | `task`, `analysis`, `changes` |
 | `task-proofs.v1` | In incubazione. Dove sono le prove di ogni condizione di un'analisi, `docs/tasks/<key>/proofs.json`; non ha un campo per il risultato, perché lo dà solo un controllo eseguito su quel commit | `producedBy`, `task`, `analysis`, `conditions` |
+| `signal.v1` | Una conseguenza per un altro ambito, posta come domanda a chi ne risponde. Al massimo 3 per agente in un'ondata | `id`, `domain`, `suggestedOwner`, `claim` (≤300), `basis`, `evidence`, `asksFor`, `urgency`, `trigger` |
+| `change-impact.v1` | I file che ogni reparto deve cambiare per una modifica voluta, letti da [`emberdoor impact check`](/it/how-to/trace-a-change/) | `id`, `change`, `departments` (**almeno 1**) |
 
 Tre di questi codificano una regola più che una forma. `adr.v1` richiede almeno due opzioni, perché
 un record di decisione con una sola opzione è una giustificazione scritta a posteriori.
@@ -163,7 +165,7 @@ posizione in un array.
 | `#/probability: above maximum 1` | Il campo `probability` | Un limite numerico |
 | `#/schema: must equal "finding.v1"` | Il campo `schema` | L'artefatto dichiara un contratto diverso da quello contro cui viene verificato |
 
-Il validatore copre il sottoinsieme di parole chiave usato dai trenta contratti: `const`, `enum`,
+Il validatore copre il sottoinsieme di parole chiave usato dai trentadue contratti: `const`, `enum`,
 `type`, `required`, `properties`, `additionalProperties: false`,
 `minLength`/`maxLength`/`pattern`/`format` (`date`, `date-time`, `uri`), `minimum`/`maximum`,
 `minItems`/`maxItems`/`items` e `$ref` risolto per nome di file nella stessa directory di schemi.
