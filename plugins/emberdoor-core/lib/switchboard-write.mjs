@@ -35,8 +35,8 @@
  * Not covered: a name assembled from pieces in an interpreter (`'.fou'+'ndry'`), a script file or Makefile that
  * writes it, an archive or patch extracted at the project root whose members name `.emberdoor/…`, git commands that
  * rewrite tracked files wholesale (checkout of a branch, reset, stash, `git clean` with no path), and any command that
- * deletes or moves a directory CONTAINING `.emberdoor` without naming it (`rm -r` of the project root; a command that
- * walks the folders is asked, lib/walked-files.mjs). Linear in the command's length; the glob matcher is a DP over the
+ * deletes or moves a directory CONTAINING `.emberdoor` without naming it (`rm -r` of the project root is asked,
+ * lib/shell-questions.mjs; so is a command that walks the folders, lib/walked-files.mjs). Linear in the command's length; the glob matcher is a DP over the
  * (short) target name, the tracked cwd is capped at MAX_CWD characters, and at most MAX_REALPATH distinct targets touch
  * the disk (past that, a target counts as protected).
  */

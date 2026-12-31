@@ -7,6 +7,17 @@ lockstep: one release number, one tag `vX.Y.Z`.
 
 ## [Unreleased]
 
+### Added
+
+- **Claude asks before it commits on the default branch (#270).** The question names the branch and says how to make a
+  work branch. The project chooses with `defaultBranchCommit`: `"ask"` (the default), `"deny"` or `"off"`. The
+  repository says which branch is the default, not the name alone; when it does not, the commit passes and Emberdoor
+  says so once in the session. The first commit of a repository is not asked about. **In a session that nobody watches
+  (`claude -p`) the question is a refusal:** a job that commits on that branch needs a work branch, or `"off"`.
+- **Two more questions of the shell gate (#270, #183).** `git-discard-work`: a forced `git worktree remove`,
+  `git branch -D`, `git checkout -- .` or `git restore .`, and `git stash -u`. `project-folder-removal`: `rm -r` or `mv`
+  of the folder that holds the project, with no override. Each message names the careful form.
+
 ### Security
 
 - The shell check on Emberdoor's own settings is stricter, so a harmless call can be refused more often. The refusal says

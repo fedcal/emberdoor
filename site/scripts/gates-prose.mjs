@@ -220,6 +220,48 @@ export const GATES = {
     },
     input: 'emberdoor decide d-3f9a1c20be --choose sign --by "Ada Example"',
   },
+  'git-discard-work': {
+    kind: 'ask-shell', script: 'guard-bash.mjs', override: 'git-discard-work',
+    en: {
+      summary: 'Asks you before a git command that can throw away work, or take it out of a folder others use.',
+      fires: 'A Bash or PowerShell command runs one of these. `git worktree remove` with `--force` or `-f`: git refuses without it when a file was changed or added, so with it such changes are lost. `git branch -D`, or `--delete` with `--force`: commits that are on no other branch are then known only to the reflog, for a time. `git checkout` or `git restore` of a whole folder (`.`, `:/`, `*`): changes in no commit are gone. `git stash` with `-u` or `-a`: nothing is lost, but the untracked files of everyone who works there leave the folder. It is a question and not a refusal, because each of these is also ordinary cleaning up. The message names the careful form.\n\nIn headless mode (`claude -p`) nobody can answer, so the question is a refusal. Go on with the careful form: `git worktree remove` without `--force`, `git branch -d`, the names of the files, a commit on a work branch.',
+      miss: 'Files that git ignores, such as a local `.env`: `git worktree remove` deletes them without a word, with or without `--force`. Also `git checkout -f`, `git switch --discard-changes`, `git reset --hard` with no other commit, `git branch -f`, `git update-ref -d`, `git stash drop` and `clear`, a folder named by its path (`git checkout -- src`), an alias, and a script that runs any of these. It does not look at whether something would really be lost.',
+    },
+    it: {
+      summary: 'Chiede conferma prima di un comando git che può buttare via del lavoro, o toglierlo da una cartella usata da altri.',
+      fires: 'Un comando Bash o PowerShell esegue uno di questi. `git worktree remove` con `--force` o `-f`: senza, git rifiuta quando un file è stato cambiato o aggiunto, quindi con questa opzione quelle modifiche si perdono. `git branch -D`, o `--delete` con `--force`: i commit che non stanno su nessun altro ramo restano noti solo al reflog, per un certo tempo. `git checkout` o `git restore` di un\'intera cartella (`.`, `:/`, `*`): le modifiche che non sono in un commit spariscono. `git stash` con `-u` o `-a`: non si perde nulla, ma i file non tracciati di chiunque lavori lì escono dalla cartella. È una domanda e non un rifiuto, perché ognuno di questi è anche normale pulizia. Il messaggio indica la forma prudente.\n\nIn modalità headless (`claude -p`) nessuno può rispondere, quindi la domanda è un rifiuto. Si prosegue con la forma prudente: `git worktree remove` senza `--force`, `git branch -d`, i nomi dei file, un commit su un ramo di lavoro.',
+      miss: 'I file che git ignora, come un `.env` locale: `git worktree remove` li cancella senza dirlo, con o senza `--force`. Inoltre `git checkout -f`, `git switch --discard-changes`, `git reset --hard` senza un altro commit, `git branch -f`, `git update-ref -d`, `git stash drop` e `clear`, una cartella indicata con il suo percorso (`git checkout -- src`), un alias, e uno script che esegue uno di questi. Non guarda se qualcosa si perderebbe davvero.',
+    },
+    input: 'git branch -D old-feature',
+  },
+  'git-commit-default-branch': {
+    kind: 'ask-commit', script: 'guard-bash.mjs', override: 'git-commit-default-branch',
+    en: {
+      summary: 'Asks you before Claude commits on the default branch of the repository, and says how to make a work branch.',
+      fires: 'A Bash or PowerShell command runs `git commit` in a checkout whose branch is the default one. The repository says which that is, not the name alone: the recorded HEAD of a remote (`refs/remotes/origin/HEAD`), or, where none is recorded, a `main` or `master` that the remote has. `cd`, `git -C` and a branch made or changed to earlier in the same command are followed. The question names the branch. `git switch -c <name>` makes a work branch and keeps the changes.\n\nThe project chooses with `defaultBranchCommit` in `.emberdoor/config.json`: `"ask"` is the default, `"deny"` refuses also at `enforcement: "warn"`, `"off"` says nothing. With several governing projects the strictest value holds.\n\nIn headless mode (`claude -p`) nobody can answer, so the question is a refusal: commit on a work branch, or set `"off"` in a project where commits belong on that branch.\n\nNot asked: the first commit of a repository, any other branch, a checkout on no branch, `--dry-run`. When the default branch cannot be told (a repository with no remote, a folder held in a variable), the commit passes, and Emberdoor says so once in the session. `git remote set-head origin --auto` records the default branch.',
+      miss: 'Commits made in another way: `git merge`, `cherry-pick`, `revert`, `rebase`, `am`, `pull`, an alias, a script, a graphical tool. A push to the default branch. A repository that stores its references in the `reftable` format: the commit passes and Emberdoor says so.',
+    },
+    it: {
+      summary: 'Chiede conferma prima che Claude faccia un commit sul ramo predefinito del repository, e dice come creare un ramo di lavoro.',
+      fires: 'Un comando Bash o PowerShell esegue `git commit` in una copia di lavoro il cui ramo è quello predefinito. Lo dice il repository, non il solo nome: la HEAD registrata di un remoto (`refs/remotes/origin/HEAD`) oppure, se non è registrata, un `main` o `master` che il remoto possiede. Vengono seguiti `cd`, `git -C` e un ramo creato o scelto prima nello stesso comando. La domanda nomina il ramo. `git switch -c <nome>` crea un ramo di lavoro e conserva le modifiche.\n\nIl progetto sceglie con `defaultBranchCommit` in `.emberdoor/config.json`: `"ask"` è il valore predefinito, `"deny"` rifiuta anche con `enforcement: "warn"`, `"off"` non dice nulla. Con più progetti che governano vale il valore più severo.\n\nIn modalità headless (`claude -p`) nessuno può rispondere, quindi la domanda è un rifiuto: fai il commit su un ramo di lavoro, oppure imposta `"off"` in un progetto dove i commit vanno su quel ramo.\n\nNon viene chiesto per il primo commit di un repository, per ogni altro ramo, per una copia di lavoro senza ramo, per `--dry-run`. Quando non si può sapere qual è il ramo predefinito (un repository senza remoto, una cartella tenuta in una variabile) il commit passa, ed Emberdoor lo dice una volta nella sessione. `git remote set-head origin --auto` registra il ramo predefinito.',
+      miss: 'I commit fatti in altro modo: `git merge`, `cherry-pick`, `revert`, `rebase`, `am`, `pull`, un alias, uno script, uno strumento grafico. Un push sul ramo predefinito. Un repository che conserva i riferimenti nel formato `reftable`: il commit passa ed Emberdoor lo dice.',
+    },
+    input: 'git commit -m "Add the export"',
+  },
+  'project-folder-removal': {
+    kind: 'ask-shell', script: 'guard-bash.mjs', override: null,
+    en: {
+      summary: 'Asks you before a shell command deletes or moves the folder that holds the project and its Emberdoor settings.',
+      fires: 'A Bash or PowerShell command runs `rm -r`, `mv`, `Remove-Item -Recurse`, `Move-Item` or `Rename-Item` on a folder that holds the `.emberdoor/` of this project, or on a folder above it. `cd`, `~` and variables the command itself sets are followed. `rm -rf` is refused by [`rm-recursive-force`](/en/reference/gates/rm-recursive-force/) before this question.\n\nIn headless mode (`claude -p`) the question is a refusal: name what is to be removed inside the folder. There is no override, because the folder holds the files that decide which rules can be overridden.',
+      miss: 'A pattern (`rm -r ../*`), a variable the command does not set, `find … -delete` from a folder above, a program or script that deletes files, and the folder of another project.',
+    },
+    it: {
+      summary: 'Chiede conferma prima che un comando di shell cancelli o sposti la cartella che contiene il progetto e le sue impostazioni di Emberdoor.',
+      fires: 'Un comando Bash o PowerShell esegue `rm -r`, `mv`, `Remove-Item -Recurse`, `Move-Item` o `Rename-Item` su una cartella che contiene la `.emberdoor/` di questo progetto, o su una cartella che le sta sopra. Vengono seguiti `cd`, `~` e le variabili che il comando stesso imposta. `rm -rf` viene rifiutato da [`rm-recursive-force`](/it/reference/gates/rm-recursive-force/) prima di questa domanda.\n\nIn modalità headless (`claude -p`) la domanda è un rifiuto: indica che cosa rimuovere dentro la cartella. Non esiste un override, perché la cartella contiene i file che decidono quali regole si possono derogare.',
+      miss: 'Un pattern (`rm -r ../*`), una variabile che il comando non imposta, `find … -delete` da una cartella superiore, un programma o uno script che cancella file, e la cartella di un altro progetto.',
+    },
+    input: 'mv ../my-project /tmp/old',
+  },
   'read-before-write': {
     kind: 'ask-write', script: 'guard-write.mjs (ledger: track-read.mjs)', override: 'read-before-write',
     en: {

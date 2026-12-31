@@ -47,24 +47,29 @@
  * command that runs it ESCALATES under the gate id `person-decision`, with the question and the
  * chosen answer in the reason (lib/decide-call.mjs). No override and no enforcement level softens
  * it, and it is asked together with a protected write in the same command, never instead of it.
+ *
+ * Ordinary work that can cost some (issue #270). Forced removal of a worktree or a branch, `git stash -u`, a commit on
+ * the default branch and removal of the project's folder ESCALATE under gate ids of their own. Why each is a question
+ * and not a refusal is in lib/shell-questions.mjs.
  */
 import {
-  readGateInput, failClosedOnCrash, setGateCwd, toolInputOf, payloadCwd, failClosed, gatePolicy, projectRoot, policyOverride, decide, noOpinion, recordMetric, idText,
+  readGateInput, failClosedOnCrash, setGateCwd, toolInputOf, payloadCwd, failClosed, gatePolicy, projectRoot, policyOverride, decide, noOpinion, emit, recordMetric, idText,
 } from '../lib/emberdoor.mjs';
 import { shellReadings } from '../lib/shell-comments.mjs';
-import { gateRuntimeBlock } from '../lib/preflight.mjs';
+import { gateRuntimeBlock, tellOncePerSession } from '../lib/preflight.mjs';
 import { PWSH_TWINS, normalisePwsh, isPwshMentionOnly } from '../lib/shell-pwsh.mjs';
 import { writesSwitchboard } from '../lib/switchboard-write.mjs';
 import { namesWithoutProof } from '../lib/switchboard-reads.mjs';
 import { judgeShellWrites } from '../lib/shell-writes.mjs';
 import { ALWAYS_PROTECTED, isAlwaysAsked, isSwitchboardFile, secretReason, protectedReason } from '../lib/write-rules.mjs';
 import { secondFolderReason } from '../lib/state-folder-rules.mjs';
-import { stateName } from '../lib/state-folders.mjs';
+import { hasState, stateName } from '../lib/state-folders.mjs';
 import { commandRulesText } from '../lib/heredoc-data.mjs';
 import { startBudget, step } from '../lib/judge-budget.mjs';
 import { everyCommand, onlyPrints } from '../lib/run-options.mjs';
 import { decideCall, decideReason } from '../lib/decide-call.mjs';
 import { onlyCommits } from '../lib/only-reads.mjs';
+import { COMMIT, NOT_TOLD, REMOVAL, UNWATCHED, shellQuestions } from '../lib/shell-questions.mjs';
 
 // bash executes `r\m -rf x` as `rm -rf x`, so the escapes come out before anything matches.
 const unescape = (cmd) => cmd.replace(/\\(?=[A-Za-z])/g, '');
@@ -416,9 +421,28 @@ function personQuestion() {
   return { gate: 'person-decision', why: decideReason(call, root), wayOut: 'This rule has no override: only the person can answer.' };
 }
 
+// What is ordinary work and can cost some: asked, not refused (lib/shell-questions.mjs says why, for each).
+const work = shellQuestions(text, { cwd: sessionCwd, roots: [...new Set([...policy.chain, ...(hasState(stateRoot) ? [stateRoot] : [])])], commitLevel: cfg.defaultBranchCommit, pwsh: tool === POWERSHELL });
+
+/** The questions about ordinary work that no override covers. A commit that the project denies ends the run. */
+function workQuestions() {
+  return work.questions.flatMap((question) => {
+    const { gate, why, level } = question;
+    const override = gate === REMOVAL ? null : policyOverride(policy, gate);
+    if (override) { recordMetric(root, { kind: 'gate_override_used', gate: question.gate, reason: override.reason }); return []; }
+    const wayOut = gate === REMOVAL ? 'This rule has no override: the folder holds the files that decide which rules can be overridden.' : overrideHint(gate);
+    if (level === 'deny') {
+      recordMetric(root, { kind: 'gate_blocked', gate: question.gate, tool, ...skillFields });
+      decide('PreToolUse', 'deny', `Emberdoor gate \`${gate}\` blocked this command, as this project's \`defaultBranchCommit\` says.\n${why}\n\n${wayOut}`);
+    }
+    recordMetric(root, { kind: 'gate_escalated', gate: question.gate, tool, ...skillFields });
+    return [{ gate, why: fromSkill ? why : `${why}\n${UNWATCHED}`, wayOut }];
+  });
+}
+
 /** Everything a person must be asked about this command, in one question; ends the run when there is something. */
 function escalate(first = null) {
-  const questions = [personQuestion(), protectedQuestion()].filter(Boolean);
+  const questions = [...workQuestions(), personQuestion(), protectedQuestion()].filter(Boolean);
   const asked = questions.map((q) => `Emberdoor gate \`${q.gate}\`: ${q.why}`);
   if (first) asked.unshift(first);
   if (!asked.length) return;
@@ -426,7 +450,12 @@ function escalate(first = null) {
   decide('PreToolUse', 'deny', questions.map((q) =>
     `Emberdoor gate \`${q.gate}\` blocked a shell command that skill \`${skill}\` injected while loading.\n${q.why}\n${CANNOT_PROMPT}${q.wayOut ? `\n\n${q.wayOut}` : ''}`).join('\n\n'));
 }
-const finish = () => { escalate(); noOpinion(); };
+const finish = () => {
+  escalate();
+  // Said once in a session, and only here: a commit was let pass because nothing told which branch it goes to.
+  if (work.untold && !fromSkill && !policyOverride(policy, COMMIT) && tellOncePerSession(root, input.session_id, NOT_TOLD)) emit({ systemMessage: NOT_TOLD });
+  noOpinion();
+};
 // A rule with no entry in the twin table still runs its Bash test on the normalised text;
 // test/powershell-gate.test.mjs fails until the twin is written.
 const pwshTwin = (rule) => Boolean(PWSH_TWINS[rule.id]?.(text));

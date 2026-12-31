@@ -13,6 +13,7 @@ Un gate è un hook che ispeziona un'azione e restituisce una decisione. Ogni gat
 | Gate | Evento dell'hook | Decisione | Pagina |
 |---|---|---|---|
 | Nove regole Bash: `emberdoor-config-write`, `rm-recursive-force`, `git-push-force`, `git-reset-hard-remote`, `git-clean-force`, `db-drop`, `chmod-777`, `curl-pipe-shell`, `history-rewrite` | `PreToolUse` su `Bash` e `PowerShell`; `PreSkillShellCommand` | deny (ask con `warn`, tranne se iniettato da una skill: deny) | [indice](/it/reference/gates/) |
+| Lavoro che git può buttare via, un commit sul ramo predefinito, la rimozione della cartella del progetto | `PreToolUse` su `Bash` e `PowerShell`; `PreSkillShellCommand` | ask, anche con `warn`; il progetto può impostare `defaultBranchCommit` a `deny` o `off` | [git-discard-work](/it/reference/gates/git-discard-work/), [git-commit-default-branch](/it/reference/gates/git-commit-default-branch/), [project-folder-removal](/it/reference/gates/project-folder-removal/) |
 | Rilevatori di segreti (dieci formati) | `PreToolUse` su `Write`, `Edit`, `NotebookEdit`; su `Bash` e `PowerShell` per il contenuto che un comando scrive in linea ([Scritture da shell](#scritture-da-shell-pretooluse-e-preskillshellcommand-su-bash-e-powershell)) | deny | [secrets](/it/reference/gates/secrets/) |
 | Percorsi protetti | idem, per le destinazioni di scrittura che un comando di shell nomina | ask | [protected-path](/it/reference/gates/protected-path/) |
 | File di configurazione di Emberdoor | `PreToolUse` su `Write`, `Edit`, `NotebookEdit` | ask, sempre | [emberdoor-config](/it/reference/gates/emberdoor-config/) |
@@ -151,7 +152,7 @@ Una voce indica l'id del gate, un motivo e una data di scadenza:
 { "overrides": [ { "gate": "git-push-force", "reason": "Rewriting release/2.3; not shared yet", "expires": "2026-09-10" } ] }
 ```
 
-- Id aggirabili: otto dei nove id delle regole Bash (tutti tranne `emberdoor-config-write`), `protected-path` (un solo id per l'intero elenco) e `read-before-write`. `emberdoor-config-write`, segreti, `emberdoor-config`, `verify-before-claiming`, `subagent-firewall`, il gate dei connettori, `command-too-long` e `unreadable-input` non hanno id di override; ogni pagina indica la sua chiave di configurazione.
+- Id aggirabili: otto dei nove id delle regole Bash (tutti tranne `emberdoor-config-write`), `git-discard-work`, `git-commit-default-branch`, `protected-path` (un solo id per l'intero elenco) e `read-before-write`. `emberdoor-config-write`, segreti, `emberdoor-config`, `verify-before-claiming`, `subagent-firewall`, il gate dei connettori, `command-too-long` e `unreadable-input` non hanno id di override; ogni pagina indica la sua chiave di configurazione.
 - Vince la prima voce per un id. Una voce con `expires` passata, mancante o che non è una data `YYYY-MM-DD` non si applica: un override permanente non è esprimibile.
 - Un override conta solo se ogni `.emberdoor/` che governa lo ha attivo.
 - Usarne uno per una regola Bash registra `gate_override_used` con la lunghezza e un hash del tuo motivo, mai il testo. `emberdoor doctor` fallisce sulle voci scadute ancora nel file.

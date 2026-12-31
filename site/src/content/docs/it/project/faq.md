@@ -118,7 +118,7 @@ Un override con data `expires` passata smette da solo di applicarsi. Usarne uno 
 
 Id sovrascrivibili: `rm-recursive-force`, `git-push-force`, `git-reset-hard-remote`,
 `git-clean-force`, `db-drop`, `chmod-777`, `curl-pipe-shell`, `history-rewrite`,
-`protected-path`, `read-before-write`, `growth-claim-substantiation` e `runtime-unsupported`.
+`git-discard-work`, `git-commit-default-branch`, `protected-path`, `read-before-write`, `growth-claim-substantiation` e `runtime-unsupported`.
 
 ### Una categoria, in modo permanente
 

@@ -212,6 +212,15 @@ Changes here affect CI, dependency integrity or applied migrations. Confirm this
 
 Sovrascrivibile con l'id di gate `protected-path`.
 
+### Lavoro che si può perdere, e un commit sul ramo predefinito — escalation
+
+Il gate di shell chiede conferma prima di un comando git che può buttare via del lavoro
+([git-discard-work](/it/reference/gates/git-discard-work/)), prima di un `git commit` sul ramo predefinito
+([git-commit-default-branch](/it/reference/gates/git-commit-default-branch/)) e prima che la cartella del progetto sia
+cancellata o spostata ([project-folder-removal](/it/reference/gates/project-folder-removal/)). In modalità headless la
+richiesta è un diniego, e il messaggio dice come proseguire. Il progetto decide il livello per i commit con
+`defaultBranchCommit`.
+
 ### La decisione di una persona — escalation
 
 Un comando di shell che esegue `emberdoor decide` registra una tua decisione, quindi prima viene chiesta
@@ -464,7 +473,8 @@ I gate basati su regole leggono `.emberdoor/overrides.json`, creato da `emberdoo
 - La scrittura di `overrides.json` chiede sempre conferma su Write ed Edit, ed è negata dalla shell
   da `emberdoor-config-write`.
 
-Id di gate sovrascrivibili in `emberdoor-core`: le nove regole Bash, `protected-path`,
+Id di gate sovrascrivibili in `emberdoor-core`: le nove regole Bash, `git-discard-work`,
+`git-commit-default-branch`, `protected-path`,
 `read-before-write` e `runtime-unsupported`.
 
 Non sovrascrivibili per singola regola: il rilevamento di credenziali (correggi il valore), il

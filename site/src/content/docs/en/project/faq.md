@@ -116,7 +116,7 @@ An override with a past `expires` date stops applying on its own. Using one reco
 
 Overridable ids: `rm-recursive-force`, `git-push-force`, `git-reset-hard-remote`,
 `git-clean-force`, `db-drop`, `chmod-777`, `curl-pipe-shell`, `history-rewrite`,
-`protected-path`, `read-before-write`, `growth-claim-substantiation` and `runtime-unsupported`.
+`git-discard-work`, `git-commit-default-branch`, `protected-path`, `read-before-write`, `growth-claim-substantiation` and `runtime-unsupported`.
 
 ### One category, permanently
 
