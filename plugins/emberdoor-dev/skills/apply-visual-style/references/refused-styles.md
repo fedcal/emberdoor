@@ -1,7 +1,7 @@
 # Styles that are not recipes, and why
 
-A style becomes a recipe when somebody names a product that uses it and a check can fail on it. These were considered on
-2026-12-31 and have no named use yet. "Refused" means not offered as measured work. A person can still choose one:
+A style becomes a recipe when somebody names a product that uses it and a check can fail on it. Layered elevation and dark first were named by the maintainer
+of Emberdoor on 2026-12-31 and are recipes. The styles below were considered on the same day and nobody named a use for them. "Refused" means not offered as measured work. A person can still choose one:
 then apply the rules of Step 3 by hand and report the result as unmeasured.
 
 | Style | Why it was refused | What to use |

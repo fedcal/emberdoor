@@ -72,7 +72,8 @@ function missingRules(rules) {
 
 const last = (rules, test) => rules.filter(test).at(-1)?.value;
 
-function colourIn(tokens, value) {
+/** The colour of a value in a theme, or null when this script cannot read it. */
+export function colourIn(tokens, value) {
   if (!value) return null;
   const r = resolve(new Map([...tokens, ['(value)', value]]), '(value)');
   const c = r.error ? null : parseCssColor(r.value);
@@ -80,7 +81,7 @@ function colourIn(tokens, value) {
 }
 
 /** True when `inner` selects something inside what `outer` selects: `.glass p`, `.glass > .title`. */
-const isInside = (inner, outer) => inner.split(',').some((part) => part.trim().startsWith(`${outer} `) || part.trim().startsWith(`${outer}>`));
+export const isInside = (inner, outer) => inner.split(',').some((part) => part.trim().startsWith(`${outer} `) || part.trim().startsWith(`${outer}>`));
 
 function checkFiles(files, limits) {
   const findings = [];
