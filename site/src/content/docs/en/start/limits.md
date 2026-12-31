@@ -296,7 +296,8 @@ The `docs-site` skill converts a document to Markdown only when every construct 
 [published list](https://github.com/fedcal/emberdoor/blob/main/plugins/emberdoor-research/skills/docs-site/references/constructs.md).
 Anything else leaves the whole document as it is. HTML leaves most real pages that way: a `<title>`
 element or an attribute on `<meta>` is enough. The preview masks a value only when a key containing
-`password`, `passwd`, `pwd`, `passphrase`, `secret`, `token` or `api_key` is followed by `:` or `=`.
+`password`, `passwd`, `pwd`, `passphrase`, `secret`, `token` or `api_key` is followed by `:`, `=`,
+`:=`, `==` or `=>`, or when it follows `Bearer`. An unquoted value is masked up to the first space.
 A secret written any other way, in a sentence or a table for example, is printed.
 
 ## What provenance does not show

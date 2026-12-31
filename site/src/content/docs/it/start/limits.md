@@ -314,8 +314,9 @@ nell'[elenco pubblicato](https://github.com/fedcal/emberdoor/blob/main/plugins/e
 Qualsiasi altra cosa lascia l'intero documento com'è. Con HTML succede alla maggior parte delle pagine
 reali: basta un elemento `<title>` o un attributo su `<meta>`. L'anteprima maschera un valore solo
 quando una chiave che contiene `password`, `passwd`, `pwd`, `passphrase`, `secret`, `token` o `api_key`
-è seguita da `:` o `=`. Un segreto scritto in altro modo, per esempio in una frase o in una tabella,
-viene stampato.
+è seguita da `:`, `=`, `:=`, `==` o `=>`, oppure quando segue `Bearer`. Un valore senza virgolette è
+mascherato fino al primo spazio. Un segreto scritto in altro modo, per esempio in una frase o in una
+tabella, viene stampato.
 
 ## Che cosa la provenienza non dimostra
 
