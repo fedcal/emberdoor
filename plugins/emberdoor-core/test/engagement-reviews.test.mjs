@@ -203,7 +203,7 @@ test('closing keeps the files, the reviews, the waivers and the causes; and it r
   put(root, '.emberdoor/metrics/usage.jsonl', '');
   const figures = await run(root, ['status', 'eng-0001', '--indicators']);
   assert.match(figures.text, /agents that left an artifact: could not measure[\s\S]*budget used: could not measure/);
-  assert.match(figures.text, /reviews passed the first time: none to count/);
+  assert.match(figures.text, /reviews passed the first time: could not measure \(none to count/);
   const done = await run(root, close);
   assert.equal(done.code, 0, done.text);
   const kept = JSON.parse(fs.readFileSync(path.join(root, '.emberdoor/engagements/eng-0001.closure.json'), 'utf8'));
@@ -221,9 +221,13 @@ test('a cause is listed when enough closed engagements have it, and a closing re
   commit(root, { 'src/auth/login.js': '1' }, T0 + DAY);
   await accepted({ scale: 'solo', root, id: 'eng-0002' });
   await close('eng-0001');
-  assert.match((await run(root, ['causes'])).text, /1 closed engagements read; a cause is listed from 3 on\. Closed with nothing learned: 1 of 1/);
+  const unset = await run(root, ['causes']);
+  assert.equal(unset.code, 2);
+  assert.match(unset.text, /could not measure: recurrence threshold not set/);
+  assert.match(unset.text, /1 closed engagements read\. Closed with nothing learned: 1 of 1/);
   put(root, RULES, { ...PATHS, recurrence: 2 });
   assert.equal((await run(root, ['causes'])).code, 0);
+  assert.match((await run(root, ['rules'])).text, /recurrence/);
   put(root, '.emberdoor/engagements/eng-0002.json', { ...JSON.parse(fs.readFileSync(path.join(root, '.emberdoor/engagements/eng-0001.json'), 'utf8')), id: 'eng-0002' });
   assert.equal((await run(root, ['causes'])).code, 2);
   const kept = JSON.parse(fs.readFileSync(path.join(root, '.emberdoor/engagements/eng-0001.closure.json'), 'utf8'));

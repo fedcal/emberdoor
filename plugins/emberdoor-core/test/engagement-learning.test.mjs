@@ -62,7 +62,7 @@ test('two accepted decisions and a runbook added since the acceptance: two candi
 
 test('a correction, an action done twice with no runbook, and a category in two waves are candidates; the others are not', async () => {
   const early = action({ ts: new Date(T0 - 60_000).toISOString(), action: 'npm publish' });
-  const root = await accepted({ ledger: early + early });
+  const root = await accepted({ ledger: early + early, rules: { recurrence: 2 } });
   fs.appendFileSync(path.join(root, LEDGER), action() + action() + action({ action: 'gh release create' }));
   recordCorrections(root, ['Always write the amounts with two decimals.'], new Date(T0 + 60_000));
   recordCorrections(root, ['Never use the old template again.'], new Date(T0 - 60_000));
@@ -117,7 +117,7 @@ test('ten closing records of which four hold a reason for nothing: 4 of 10', asy
 });
 
 test('copyArtifacts keeps the files themselves, as they were; without it only their fingerprint', async () => {
-  for (const [rules, there] of [[{ copyArtifacts: 'on' }, true], [{}, false]]) {
+  for (const [rules, there] of [[{ copyArtifacts: 'on', recurrence: 2 }, true], [{ recurrence: 2 }, false]]) {
     const root = await accepted({ rules });
     const bytes = fs.readFileSync(wave(root, 'build', 'a', decided(1)));
     assert.equal((await run(root, ['close', 'eng-0001', ...by, '--nothing-learned', 'small'])).code, 0);

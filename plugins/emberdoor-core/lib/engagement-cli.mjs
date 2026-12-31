@@ -303,7 +303,7 @@ function causes(root, { json }, { out, errOut }) {
   if (json) out(printJson({ ...r, atLeast, unmeasured: unread }));
   else {
     r.causes.forEach((c) => out(line(`${c.cause}: ${c.engagements.length} of ${r.closed} closed engagements (${c.engagements.join(', ')})`)));
-    out(`${r.closed} closed engagements read; a cause is listed from ${atLeast} on. Closed with nothing learned: ${r.closed ? `${r.nothingLearned} of ${r.closed}` : 'none to count'}`);
+    out(`${r.closed} closed engagements read${atLeast ? `; a cause is listed from ${atLeast} on` : ''}. Closed with nothing learned: ${r.closed ? `${r.nothingLearned} of ${r.closed}` : 'none to count'}`);
   }
   unread.forEach((u) => errOut(`could not measure: ${line(u)}`));
   return r.causes.length ? 1 : unread.length ? 2 : 0;

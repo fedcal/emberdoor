@@ -48,7 +48,8 @@ license: Apache-2.0
    node "${CLAUDE_PLUGIN_ROOT}/scripts/engagement.mjs" causes
    ```
 
-   A cause that is listed was in several closed engagements. Propose one change that would remove it.
+   A cause that is listed was in several closed engagements. Propose one change that would remove it. Exit 2 with
+   "recurrence threshold not set" means that the project has not said how many: ask the person, do not choose.
 
 ## What to give back
 

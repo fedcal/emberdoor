@@ -79,7 +79,7 @@
     }
   },
   "numbers": {
-    "_comment": "Our choice of 2026-12-31, not a measure: no source gives a value (ROADMAP Q138, still open). A project writes its own.",
+    "_comment": "Not a measure: no source gives a value (ROADMAP Q138, still open). Seven days is our choice of 2026-12-31. The recurrence has no default: until a project sets it, no cause is listed and the command says so.",
     "overdueDays": {
       "default": 7,
       "atLeast": 1,
@@ -87,7 +87,6 @@
       "about": "after how many days an unanswered hand-over is overdue"
     },
     "recurrence": {
-      "default": 3,
       "atLeast": 2,
       "unit": "engagements",
       "about": "in how many closed engagements a cause must appear before it is listed as recurring"

@@ -56,7 +56,7 @@ export function indicators(doc, state, { root, rows, waves }) {
 }
 
 export function indicatorLine({ name, value, of, unit }) {
-  if (of === 0) return `${name}: none to count (no ${unit})`;
+  if (of === 0) return `${name}: could not measure (none to count: no ${unit})`;
   if (value === null || of === null) return `${name}: could not measure (${of === null && value === null ? unit : 'one of the two numbers is not known'})`;
   if (/share|budget|passed/.test(name)) return `${name}: ${value} of ${of} ${unit}`;
   if (/deliverable/.test(name)) return `${name}: ${Math.round(value / of)} (${value} tokens, ${of} deliverables)`;
@@ -107,7 +107,7 @@ export function readSnapshot(root, id) {
 }
 
 export function recurring(root, { items, atLeast }) {
-  const unmeasured = [];
+  const unmeasured = atLeast ? [] : ['recurrence threshold not set ("recurrence" in the rules of the project)'];
   const read = items.filter((d) => d.status === 'closed').flatMap((d) => { try { return [readSnapshot(root, d.id)]; } catch (e) { unmeasured.push(e.message); return []; } });
   const byCause = Map.groupBy(read.flatMap((s) => [...new Set(s.causes)].map((cause) => ({ cause, id: s.engagement }))), (x) => x.cause);
   return {

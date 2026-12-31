@@ -229,8 +229,9 @@ Il rigore dipende dalla scala del progetto (`engagement.mjs rules`). Per cambiar
 `.emberdoor/engagement-rules.json`, per esempio `{ "intake": "require" }`. Una chiave che nessuno legge è un errore.
 Elenca i file dove conta la sicurezza e quelli della tua interfaccia in `securityPaths` e `interfacePaths`: senza,
 quelle due revisioni dicono `could-not-measure`. Un passaggio senza risposta è in ritardo dopo 7 giorni
-(`overdueDays`), e una causa è elencata quando compare in 3 incarichi chiusi (`recurrence`). Questi due numeri sono una
-nostra scelta, non una misura: cambiali. `reviews.add` e `reviews.remove` cambiano le dieci righe, e `rules` stampa che
+(`overdueDays`): è una nostra scelta, non una misura, quindi cambiala. In quanti incarichi chiusi deve comparire una causa
+per essere elencata (`recurrence`) non ha un valore predefinito: finché non lo scrivi, `causes` finisce con 2 e lo dice.
+`reviews.add` e `reviews.remove` cambiano le dieci righe, e `rules` stampa che
 cosa è stato tolto. Il controllo riconosce una risposta da chi ha scritto dopo la domanda, dall'ora dei file: un clone appena fatto può ingannarlo.
 
 ### Date di supporto

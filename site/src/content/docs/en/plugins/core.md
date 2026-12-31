@@ -222,9 +222,9 @@ Each evidence index carries one fixed statement of its limits.
 How strict this is follows the scale of the project (`engagement.mjs rules`). To change a value, write it in
 `.emberdoor/engagement-rules.json`, for example `{ "intake": "require" }`. A key that nothing reads is an error.
 List the files where security matters and those of your interface in `securityPaths` and `interfacePaths`: with none,
-those two reviews read `could-not-measure`. An unanswered hand-over is overdue after 7 days (`overdueDays`), and a
-cause is listed when it was in 3 closed engagements (`recurrence`). Those two numbers are our choice, not a measure:
-change them. `reviews.add` and `reviews.remove` change the ten lines, and `rules` prints what was removed.
+those two reviews read `could-not-measure`. An unanswered hand-over is overdue after 7 days (`overdueDays`):
+our choice, not a measure, so change it. In how many closed engagements a cause must appear before it is listed
+(`recurrence`) has no default: until you set it, `causes` ends with 2 and says so. `reviews.add` and `reviews.remove` change the ten lines, and `rules` prints what was removed.
 The sweep recognises a reply by who wrote after the question, from the time of the files, so a fresh clone can mislead it.
 
 ### Support dates
