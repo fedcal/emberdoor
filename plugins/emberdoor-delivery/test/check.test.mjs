@@ -81,7 +81,7 @@ describe('who does the work (-067) and with which account (-065)', () => {
 
   test('a part that is not built says so', () => {
     const r = check(tenant());
-    assert.equal(cap(r, 'promotion-rule').state, 'not-built');
+    assert.equal(cap(r, 'promotion-rule').state, 'available');
     assert.equal(cap(r, 'throwaway-data').state, 'not-built');
   });
 });

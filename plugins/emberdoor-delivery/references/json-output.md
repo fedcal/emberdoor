@@ -243,6 +243,36 @@ It publishes the reduced receipt of one commit. `verdict` is `published` (also w
 | `refused[]` | string | why other receipts of this commit were not used |
 | `reason` | string or null | why nothing was published |
 
+## `promote`
+
+It answers whether one exact version may go to one environment, and deploys nothing. `verdict` is `allowed` (0), `refused` (1), `waits`
+(2: a person still has to approve production) or `could-not-measure` (2). **Only `allowed` opens anything.**
+
+| Field | Type | Meaning |
+|---|---|---|
+| `tenant`, `to` | string or null | the tenant, and the environment that was asked about |
+| `subject` | `{ kind, id }` or null | the release or the task |
+| `state` | string or null | the recorded state after the record was brought up to date |
+| `promotion` | object or null | `promotion.v1`: every check with `status`, `reason` and `ref`, the digests that were judged, and for production the approval. Null when the record or a platform already said no |
+| `reason` | string or null | the first thing that is in the way, or what is still awaited |
+
+With `--before-approval`, `allowed` means only that the evidence is complete. Say so, and never "approved".
+`promotion.approval.state` is the only place that says it. With `kind: manual` nobody approved on a platform. A receipt that passes says in its `reason` that no
+platform confirms it: show that sentence. `provenance` is always `not-checked` in this version.
+
+## `one-build`
+
+It searches what was built for the addresses of the environments. `verdict` is `none` (0), `found` (1) or `could-not-measure` (2).
+
+| Field | Type | Meaning |
+|---|---|---|
+| `files` | number | how many files were looked at |
+| `found[]` | `{ file, environments[] }` | a file with an address inside, and whose it is |
+| `notRead[]` | string | links, and files that could not be opened. With one of these the answer is never `none` |
+| `reason` | string or null | why it could not be measured |
+
+An address that the program puts together from pieces is not seen.
+
 ## `start`
 
 It starts a paid run of Claude Code on one item. What it will use is printed first, on standard error with `--json`, and then it
@@ -332,7 +362,7 @@ waits for a yes at a terminal. Without a terminal it starts only when the delive
 | `review-not-read` |  | This version does not read which rule of the platform covers the delivery file. |
 | `confirmations-need-review` |  | The file holds what a person said of a release. It counts only while the platform lets no change of this file reach the default branch without the yes of an approver of production, with nobody who can go around that. `reconcile` exits 2 where it cannot see such a rule. Without one, whoever can write to the branch can write a confirmation, an agent too. |
 | `part-record` |  | One history of tasks and releases, on the branch emberdoor/delivery of your repository. No platform can be read into it yet: the readers come with later versions of this plugin. |
-| `part-promotion-rule` |  | May this exact version go to this environment? It comes with a later version of this plugin: today nothing refuses a build that was not tested. |
+| `part-promotion-rule` |  | May this exact version go to this environment? `promote --check` answers, with every reason against it. It deploys nothing: a pipeline has to ask it and stop on its no. |
 | `part-plan-and-cost-check` |  | This command. |
 | `part-machine-gates` |  | Claude asks you before it writes the delivery file with a file tool or a command that names it. |
 | `part-throwaway-data` |  | A database and files for each task. It comes with a later version of this plugin. |

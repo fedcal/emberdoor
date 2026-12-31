@@ -9,6 +9,8 @@
  * lost or killed changes nothing: the next one writes the same steps. The rules look only at the steps
  * that count (lib/history.mjs). `limit` is how many new steps are wanted at most: by default, all.
  *
+ * What the seams read is a fact as well: `seams.times()` gives the moments of what only the record holds, a receipt for example.
+ *
  * `delivers` is for a task whose release is live: lib/task-rules.mjs explains it. Without it every release
  * delivers what it lists, and none that does not list the task.
  */
@@ -38,7 +40,7 @@ export function evidenceOf([kind, f]) {
 const withRole = (tenant, role) => tenant.environments.filter((e) => e.role === role).sort((a, b) => a.order - b.order);
 
 /** The kinds of test a candidate has to pass: the ones the project names, unit tests and end-to-end tests unless skipped. */
-const requiredKinds = (t) => [...new Set(['unit', ...t.components.flatMap((c) => (c.results ?? []).map((r) => r.kind)), ...(t.endToEnd?.skip === true ? [] : ['end-to-end'])])];
+export const requiredKinds = (t) => [...new Set(['unit', ...t.components.flatMap((c) => (c.results ?? []).map((r) => r.kind)), ...(t.endToEnd?.skip === true ? [] : ['end-to-end'])])];
 
 /** What the rules need beside the facts, at one moment. */
 function context({ kind, tenant, releases, seams, delivers }, steps, time) {
@@ -51,7 +53,7 @@ function context({ kind, tenant, releases, seams, delivers }, steps, time) {
       cutAt: began.findLast((s) => s.to === 'cut')?.at ?? '',
       acceptance: withRole(tenant, 'acceptance'),
       production: withRole(tenant, 'production')[0] ?? null,
-      promotion: seams.promotion,
+      promotion: (release, role) => seams.promotion(release, role, { tenant, at: time, cutAt: began.findLast((s) => s.to === 'cut')?.at ?? '' }),
     };
   }
   const development = withRole(tenant, 'development');
@@ -64,7 +66,7 @@ function context({ kind, tenant, releases, seams, delivers }, steps, time) {
     reworkSince: reworkSince(steps),
     releases: viewAt(releases, time),
     delivers,
-    receipt: seams.receipt,
+    receipt: (candidate) => seams.receipt(candidate, { at: time }),
   };
 }
 
@@ -100,7 +102,7 @@ export function advance(given) {
   const nextState = input.kind === 'task' ? nextTask : nextRelease;
   let steps = counting(input.steps);
   const from = steps.at(-1)?.at ?? '';
-  const all = [...new Set([...timesIn(input.facts), ...timesIn(input.releases)])].sort();
+  const all = [...new Set([...timesIn(input.facts), ...timesIn(input.releases), ...(input.seams.times?.() ?? [])])].sort();
   const times = [...(from ? [from] : []), ...all.filter((t) => t > from)];
   let added = [];
   for (const time of times) {

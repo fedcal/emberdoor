@@ -11,6 +11,8 @@ import { clean, cleanDeep } from './text.mjs';
 import { check } from './check.mjs';
 import { evidence, renderEvidence } from './evidence-command.mjs';
 import { say } from './messages.mjs';
+import { oneBuild, renderOneBuild } from './one-build.mjs';
+import { promote, renderPromote } from './promote.mjs';
 import { read } from './read.mjs';
 import { reconcile } from './reconcile.mjs';
 import { isRemoteName } from './record-git.mjs';
@@ -42,8 +44,14 @@ export const USAGE = `emberdoor delivery: check and record the way to production
         how it got where it is: each fact with its link, or missing
   emberdoor delivery verify-ledger [--fetch] [--remote <name>] [--json]
         whether the record is as it was written, and what that proves
+  emberdoor delivery promote --check <environment> (--release <id> | --task <key> --commit <id>)
+        [--before-approval] [--remote <name>] [--json]
+        may this exact version go there? Every reason against it, and exit 1; exit 2 while it waits. For
+        production exit 0 needs the approval of a person on the platform. It deploys nothing
   emberdoor delivery results <kind> [--environment <id>] [--commit <id>] [--since <time>] [--json]
         the result files of one kind of test, in one form. With no test that ran: exit 2, never a pass
+  emberdoor delivery one-build <folder or file> [--json]
+        whether the address of an environment is inside what was built: such a build cannot be promoted
   emberdoor delivery evidence [--commit <id>] [--remote <name>] [--json]
         add the receipt of a commit to the record, without paths, names or arguments. It opens nothing
         alone: the run of your own CI on that commit has to be green as well
@@ -64,7 +72,9 @@ const COMMANDS = {
   reconcile: { values: ['task', 'release', 'remote'], run: reconcile, render: renderReconcile },
   status: { flags: ['fetch'], values: ['remote'], key: 'optional', run: status, render: renderStatus },
   why: { flags: ['fetch'], values: ['remote'], key: 'required', run: why, render: renderWhy },
+  promote: { flags: ['before-approval'], values: ['check', 'release', 'task', 'commit', 'remote'], run: promote, render: renderPromote },
   results: { values: ['environment', 'commit', 'since'], key: 'required', run: results, render: renderResults },
+  'one-build': { key: 'required', run: oneBuild, render: renderOneBuild },
   evidence: { values: ['commit', 'remote'], run: evidence, render: renderEvidence },
   start: { values: ['model'], key: 'required', run: start, render: renderStart },
   'verify-ledger': { flags: ['fetch'], values: ['remote'], run: verifyLedger, render: renderVerify },

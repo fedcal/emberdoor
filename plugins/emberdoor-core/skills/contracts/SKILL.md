@@ -38,6 +38,7 @@ not "some markdown" — it is a named, versioned, machine-checkable artifact.
 | `tenant.v2` | `tenant.v1` with what people say of the record, `reconciliations` and `confirmations`; written by a person, never by an agent. `tenant.v1` stays valid. Incubating |
 | `environment.v1` | one environment inside `tenant.v1` or `tenant.v2`; never a file of its own |
 | `delivery-step.v1` | one step of a task or a release, one file of the record that `emberdoor.mjs delivery reconcile` keeps on the branch `emberdoor/delivery`; never emitted by an agent, and not evidence by itself. Incubating |
+| `promotion.v1` | the answer of `emberdoor.mjs delivery promote --check`: every check of one promotion, and its verdict; never emitted by an agent. An old copy proves nothing: ask again. Incubating |
 | `signal.v1` | a consequence for another domain, as a question for its owner; at most 3 for one agent in one wave, written as one list under `<agent>.signals`; the agent that runs the wave adds the `disposition`; rules in `lib/signals.mjs` |
 | `change-impact.v1` | the files each department must change because of one deliberate change (a price, a market, a policy); checked by `emberdoor impact check` |
 

@@ -192,6 +192,13 @@ const VALID = {
     cause: { kind: 'item', ref: 'item/ORD-142' }, actor: { kind: 'engine', run: 'run/77', tenantFileCommit: 'b'.repeat(40) },
     evidence: [{ kind: 'item', ref: 'item/ORD-142', account: { provider: 'jira', accountId: '557058:aa' } }],
   },
+  'promotion.v1': {
+    schema: 'promotion.v1', tenant: 'orders', release: 'r-7', to: 'production', source: { commit: 'b'.repeat(40), tree: 'c'.repeat(40) },
+    components: [{ id: 'api', digest: `sha256:${'a'.repeat(64)}` }], tasks: ['ORD-142'],
+    checks: [{ id: 'unit', status: 'pass', reason: null, ref: 'run/1051' }, { id: 'receipt:ORD-142', status: 'pass', reason: 'no platform confirms a receipt', ref: null }],
+    provenance: 'not-checked', approval: { kind: 'enforced', state: 'approved', by: { provider: 'github', accountId: '1002' }, at: '2026-12-01T10:20:00Z' },
+    verdict: 'allowed', checkedAt: '2026-12-01T10:21:00Z',
+  },
   'environment.v1': {
     schema: 'environment.v1', id: 'production', role: 'production', order: 3, forgeEnvironment: 'production',
     commands: { deploy: ['node', 'deploy.mjs'], observe: ['node', 'observe.mjs'] }, approval: 'platform',
@@ -432,6 +439,14 @@ const INVALID = {
     ['a name beside an account', (d) => ({ ...d, evidence: [{ ...d.evidence[0], account: { provider: 'jira', accountId: '1', name: 'x' } }] }), 'unexpected property "name"'],
     ['a kind of subject nobody defined', (d) => ({ ...d, subject: { kind: 'environment', id: 'x' } }), '#/subject/kind: must be one of'],
     ['a title', (d) => ({ ...d, title: 'x' }), 'unexpected property "title"'],
+  ],
+  'promotion.v1': [
+    ['no checks at all', (d) => ({ ...d, checks: [] }), '#/checks'],
+    ['a check that says neither yes nor no', (d) => ({ ...d, checks: [{ ...d.checks[0], status: 'unknown' }] }), '#/checks/0/status: must be one of'],
+    ['no word on the provenance', (d) => without(d, 'provenance'), 'missing required property "provenance"'],
+    ['a tag in place of a digest', (d) => ({ ...d, components: [{ id: 'api', digest: 'latest' }] }), '#/components/0/digest'],
+    ['a verdict nobody defined', (d) => ({ ...d, verdict: 'approved' }), '#/verdict: must be one of'],
+    ['a name beside an account', (d) => ({ ...d, approval: { ...d.approval, by: { ...d.approval.by, name: 'x' } } }), 'unexpected property "name"'],
   ],
   'environment.v1': [
     ['missing role', (d) => without(d, 'role'), 'missing required property "role"'],

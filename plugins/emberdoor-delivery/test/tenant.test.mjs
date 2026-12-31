@@ -168,7 +168,7 @@ describe('a file that is wrong', () => {
 
 describe('arguments', () => {
   test('an unknown subcommand or option exits 2 and prints the usage', () => {
-    for (const args of [['promote'], ['check', '--force'], []]) {
+    for (const args of [['approve'], ['check', '--force'], []]) {
       const r = emberdoor(project(tenant()), args);
       assert.equal(r.status, args.length ? 2 : 0, `${args}: ${r.all}`);
       assert.match(r.all, /emberdoor delivery check/);

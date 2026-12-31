@@ -35,7 +35,7 @@ export const REQUIRED_ROLES = Object.freeze(['development', 'acceptance', 'produ
 /** Everything Emberdoor itself does. */
 export const EMBERDOOR_PARTS = Object.freeze([
   { id: 'record', state: 'available' },
-  { id: 'promotion-rule', state: 'not-built' },
+  { id: 'promotion-rule', state: 'available' },
   { id: 'plan-and-cost-check', state: 'available' },
   { id: 'machine-gates', state: 'available' },
   { id: 'throwaway-data', state: 'not-built' },

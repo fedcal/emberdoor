@@ -52,7 +52,7 @@ function refused(r, c) {
 const resultsOf = (r, e, kind, since) => r.tests.filter((t) => t.kind === kind && t.environment === e.id && t.at >= since && sameDigests(t.digests, r.digests));
 
 /** Since when every kind of test the environment names has been good there, on these digests; null while one is not. */
-function testedSince(r, c, e) {
+export function testedSince(r, c, e) {
   const since = kindsIn(e).map((kind) => goodSince(resultsOf(r, e, kind, c.cutAt)));
   return since.length && since.every(Boolean) ? since.sort().at(-1) : null;
 }

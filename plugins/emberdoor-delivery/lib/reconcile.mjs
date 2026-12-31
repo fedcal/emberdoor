@@ -20,6 +20,7 @@
 import { TENANT_FILE, forgeHere, readTenant } from './tenant.mjs';
 import { tenantIn } from './tenant-in-git.mjs';
 import { loadPlatforms } from './data.mjs';
+import { createProofs } from './proofs.mjs';
 import { repositoryOf } from './repository.mjs';
 import { createGit } from './git.mjs';
 import { RECORD_BRANCH, openRecord } from './record-git.mjs';
@@ -114,6 +115,17 @@ function factReader(adapter, tenant) {
   };
 }
 
+/** The same reader; whoever judges a release needs the facts of every item it carries, so they are read with it. */
+function withItems(read, proofs) {
+  return async (kind, id) => {
+    const answer = await read(kind, id);
+    if (answer.outcome !== 'ok') return answer;
+    proofs.read(kind, id, answer.facts);
+    for (const item of kind === 'release' ? answer.facts.items : []) proofs.read('task', item, (await read('task', item)).facts ?? null);
+    return answer;
+  };
+}
+
 /** What runs in production as far as the record says: the release that went live last. */
 function liveNow(releases) {
   const live = [...releases].filter(([, s]) => s.at(-1)?.to === 'live').map(([id, s]) => ({ id, at: counting(s).at(-1).at }));
@@ -163,15 +175,15 @@ function readRecord(record, tip, tenant, kernel) {
 }
 
 /** Compute and push; when another run was faster, read again and compute again. Never merge. */
-async function writeRecord({ record, tenant, fileOf: tenantAt, kernel, options, readFacts, review, seams, actor, look, touched, now }, firstTip) {
+async function writeRecord({ record, tenant, fileOf: tenantAt, kernel, options, readFacts, review, seamsFor, actor, look, touched, now }, firstTip) {
   let tip = firstTip;
   let pushes = 0;
   for (;;) {
     const { ledger, stop } = readRecord(record, tip, tenant, kernel);
     if (stop) return { ...stop, results: [], tip, pushes, unusable: ledger };
-    const results = await plan({ wanted: await wantedIn(options, ledger, tenant, review), ledger, tenant, fileOf: tenantAt, readFacts, review, seams, actor, look, touched });
+    const results = await plan({ wanted: await wantedIn(options, ledger, tenant, review), ledger, tenant, fileOf: tenantAt, readFacts, review, seams: seamsFor(ledger), actor, look, touched });
     const files = results.flatMap((r) => [...r.added.map(fileOf), ...r.results.map(resultFileOf)]);
-    const done = (outcome, reason, at = tip) => ({ outcome, reason, problems: [], results, tip: at, pushes });
+    const done = (outcome, reason, at = tip) => ({ outcome, reason, problems: [], results, tip: at, pushes, ledger });
     if (!files.length) return done('ok', null);
     const commit = record.commit(tip, files);
     pushes += 1;
@@ -316,15 +328,17 @@ export async function reconcile(ctx, options = {}) {
   const { tenant } = from;
   const opened = openAdapter('facts', tenant, ctx);
   if (!opened.adapter) return end(opened.status, sentenceOf(opened.reason), { tenant: tenant.tenant });
-  const readFacts = factReader(opened.adapter, tenant);
+  const proofs = createProofs({ git, root: ctx.root, kernel: ctx.kernel, main: () => record.mainLine(from.commit) });
+  const readFacts = ctx.seams && !ctx.inspect ? factReader(opened.adapter, tenant) : withItems(factReader(opened.adapter, tenant), proofs);
   const first = record.refresh(now);
   const run = opened.adapter.runRef?.(ctx.env) ?? null;
   const actor = { kind: 'engine', ...(run ? { run } : {}), tenantFileCommit: from.commit };
   const tenantAt = pastFiles({ record, head: from.commit, kernel: ctx.kernel });
   const look = createLook(git);
   const w = unusableTip(first, (tip) => readRecord(record, tip, tenant, ctx.kernel).ledger)
-    ?? await writeRecord({ record, tenant, fileOf: tenantAt, kernel: ctx.kernel, options, readFacts, review: createReview({ adapter: opened.adapter, tenant, file: from.file }), seams: ctx.seams, actor, look, touched: createTouched(git, look), now }, first.tip);
+    ?? await writeRecord({ record, tenant, fileOf: tenantAt, kernel: ctx.kernel, options, readFacts, review: createReview({ adapter: opened.adapter, tenant, file: from.file }), seamsFor: (ledger) => ctx.seams ?? proofs.seams(ledger), actor, look, touched: createTouched(git, look), now }, first.tip);
   const recorded = w.outcome === 'ok';
+  ctx.inspect?.({ tenant, proofs, now, ledger: w.ledger ?? w.unusable ?? EMPTY, results: w.results });
   const subjects = [];
   for (const r of w.results.map((x) => carriedByNobody(x, w.results, tenant))) {
     const check = r.kind === 'task' ? await writeChecks(opened.adapter, r, recorded) : { status: 'none' };
