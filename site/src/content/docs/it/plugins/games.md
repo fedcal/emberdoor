@@ -30,8 +30,8 @@ Chiede al motore la versione, importa il progetto, lo avvia senza finestra per i
 fotogrammi scelto, poi esegue i test con GUT o gdUnit4 se l'addon è nel progetto. Un errore in uno
 script dà 1 anche se il motore termina con codice 0. Danno 2, mai 0: motore assente, altra versione
 maggiore, tempo massimo raggiunto, nessun test trovato o nessun riepilogo, e un avvio in cui manca il
-segnale di fine. Se ci sono insieme un difetto e qualcosa di non misurato, il risultato è 2 e il difetto
-viene comunque stampato.
+segnale di fine. Se ci sono insieme un difetto e qualcosa di non misurato, il risultato è 1 e vengono
+stampati entrambi gli elenchi.
 
 Le scelte stanno in `.emberdoor/config.json`:
 

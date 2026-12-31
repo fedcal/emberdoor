@@ -5,6 +5,7 @@
 import { test, describe, after } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
+import { execFile } from 'node:child_process';
 import os from 'node:os';
 import path from 'node:path';
 import crypto from 'node:crypto';
@@ -368,6 +369,30 @@ describe('outcome harness: sessions and arms', () => {
       await runCampaign({ ...o, runner: async () => session() });
       assert.ok(file(o).results.every((r) => r.void && /per-run spend ceiling/.test(r.voidReason)));
       assert.equal(await runCampaign({ ...o, a: { ...o.a, resume: o.out, maxRunUsd: 2 }, runner: async () => assert.fail('started') }), 2);
+    });
+
+    test('an execute in which an arm has no scored run is not complete and not exit 0', async () => {
+      const o = setup({ maxTotalUsd: 9, maxRunUsd: 1 });
+      o.plan = o.plan.slice(0, 2);
+      assert.equal(await runCampaign({ ...o, runner: async () => session({ cliReportedCostUsd: 1 }) }), 2);
+      assert.equal(file(o).complete, false);
+    });
+
+    test('a dead lock is taken over by one process only, in forced rounds of simultaneous starts', async () => {
+      const o = setup();
+      const url = new URL('../../../evals/outcome/run.mjs', import.meta.url).href;
+      const script = `const { takeLock } = await import(${JSON.stringify(url)});
+        const [file, at] = process.argv.slice(1);
+        while (Date.now() < Number(at)) {}
+        if (takeLock(file)) { process.stdout.write('took'); setTimeout(() => {}, 700); }`;
+      for (let round = 0; round < 12; round += 1) {
+        fs.writeFileSync(o.lockFile, '999999999');
+        const at = String(Date.now() + 250);
+        const outs = await Promise.all([0, 1, 2, 3].map(() => new Promise((done, fail) => {
+          execFile(process.execPath, ['--input-type=module', '-e', script, o.lockFile, at], { timeout: 20000 }, (e, stdout) => (e ? fail(e) : done(stdout)));
+        })));
+        assert.equal(outs.filter((x) => x === 'took').length, 1, `round ${round}: ${JSON.stringify(outs)}`);
+      }
     });
 
     test('only finite positive amounts, the run within the total; a probe that starts nothing is not a pass', async () => {

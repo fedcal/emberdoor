@@ -339,18 +339,45 @@ const alive = (pid) => {
   try { process.kill(pid, 0); return true; } catch (e) { return e.code === 'EPERM'; }
 };
 
-/** One run of the harness at a time. Returns the release, or null while another one is running. */
-export function takeLock(file, retry = true) {
-  fs.mkdirSync(path.dirname(file), { recursive: true });
+const ownerOf = (file) => Number(fs.readFileSync(file, 'utf8'));
+
+/** Creates the file holding this process id, or says that it is there already. */
+function claim(file) {
   try {
     fs.writeFileSync(file, String(process.pid), { flag: 'wx' });
-    return () => fs.rmSync(file, { force: true });
+    return true;
   } catch (e) {
-    if (e.code !== 'EEXIST') throw e;
-    const owner = Number(fs.readFileSync(file, 'utf8'));
-    if (!retry || !(owner > 0) || alive(owner)) return null;
-    fs.rmSync(file, { force: true });
-    return takeLock(file, false);
+    if (e.code === 'EEXIST') return false;
+    throw e;
+  }
+}
+
+/**
+ * One run of the harness at a time. Returns the release, or null while another one is running.
+ * A dead lock is removed only by the holder of `<file>.takeover`, which reads it again first:
+ * without that, a second process removes the lock the first has just written.
+ */
+export function takeLock(file) {
+  fs.mkdirSync(path.dirname(file), { recursive: true });
+  const release = () => fs.rmSync(file, { force: true });
+  if (claim(file)) return release;
+  const dead = () => {
+    try {
+      const owner = ownerOf(file);
+      return owner > 0 && !alive(owner);
+    } catch (e) {
+      if (e.code === 'ENOENT') return false;
+      throw e;
+    }
+  };
+  const guard = `${file}.takeover`;
+  if (!dead() || !claim(guard)) return null;
+  try {
+    if (!dead()) return null;
+    release();
+    return claim(file) ? release : null;
+  } finally {
+    fs.rmSync(guard, { force: true });
   }
 }
 
@@ -364,7 +391,7 @@ export async function runCampaign({ a, header: base, plan, out, runner, lockFile
   const problem = ceilingProblem(a);
   if (problem) { log(problem); return 2; }
   const release = takeLock(lockFile);
-  if (!release) { log(`Refusing to start: another run holds ${lockFile}. Remove the file if no run is going on.`); return 2; }
+  if (!release) { log(`Refusing to start: another run holds ${lockFile}. Remove the file, and its .takeover file if there is one, if no run is going on.`); return 2; }
   try {
     const header = { ...base, ceilings: { perRunUsd: a.maxRunUsd, totalUsd: a.maxTotalUsd } };
     let kept = [];
@@ -393,9 +420,13 @@ export async function runCampaign({ a, header: base, plan, out, runner, lockFile
       onStart: (pending, all) => save([...all, pending], false),
       onResult: (r, all) => { save(all, false); log(`[${kept.length + all.length}/${plan.length}] ${r.id} ${r.arm} #${r.replicate}: ${r.void ? `VOID (${r.voidReason})` : r.primary ? 'pass' : 'fail'}, ${(r.wallMs / 60000).toFixed(1)} min`); },
     });
-    const complete = kept.length + results.length >= plan.length;
+    const unmade = plan.length - kept.length - results.length;
+    const scored = new Set([...kept, ...results].filter((r) => !r.void).map((r) => r.arm));
+    const unscored = [...new Set(plan.map((r) => r.arm))].filter((arm) => !scored.has(arm));
+    const complete = unmade <= 0 && (a.probe || unscored.length === 0);
     save(results, complete);
-    if (!complete) log(`Stopped by the spend ceiling with ${plan.length - kept.length - results.length} run(s) not made.`);
+    if (unmade > 0) log(`Stopped by the spend ceiling with ${unmade} run(s) not made.`);
+    if (!a.probe && unscored.length) log(`Nothing was measured for arm ${unscored.join(', ')}: every run is void. --resume ${out} retries them.`);
     if (a.probe) {
       for (const r of results) log(`probe ${r.arm}: plugins ${JSON.stringify(r.init?.plugins ?? null)}, mcp ${JSON.stringify(r.init?.mcpServers ?? null)}, skills ${r.init?.skills ?? 'n/a'}, ${r.void ? `VOID: ${r.voidReason}` : 'arm proven'}`);
       log(`Wrote ${out}. Pass --isolation-verified to --execute only if every arm above is proven.`);
