@@ -22,7 +22,7 @@ import { parseArgs } from 'node:util';
 import { stateBase, stateName } from '../../../lib/state-folders.mjs';
 import { startedDirectly } from '../../../lib/entry.mjs';
 import { runGitWhole } from '../../../lib/safe-git.mjs';
-import { checkAnchors, checkLinks, loadTree, readLinks } from './lib/consistency-checks.mjs';
+import { checkAnchors, checkLinks, readLinks, treeOf } from './lib/consistency-checks.mjs';
 import { CouldNotMeasure, detect, readText } from './lib/doc-detect.mjs';
 import { CONVERTERS, TABLES, attempt, headingStyle, lineEnds, lossOf, outsideCode, restyleHeadings } from './lib/doc-convert.mjs';
 
@@ -133,7 +133,8 @@ function broken(paths, texts) {
         fs.writeFileSync(full, texts.get(rel) ?? '');
       } catch { /* a name this disk cannot hold is then a broken link on both sides */ }
     }
-    const tree = loadTree(dir, { isExcluded: (n) => !texts.has(n) });
+    const held = new Set(paths);
+    const tree = treeOf([...texts].filter(([name]) => held.has(name)));
     const links = readLinks(dir, tree);
     return [...checkLinks(links), ...checkAnchors(tree, links)];
   } finally { fs.rmSync(dir, { recursive: true, force: true }); }

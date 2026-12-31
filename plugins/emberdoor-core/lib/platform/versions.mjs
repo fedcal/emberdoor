@@ -1,7 +1,8 @@
 /** Version numbers as platforms write them, and the entries of a changelog (ROADMAP M139). Pure; no I/O. */
+import { fenceStep, headingOf } from '../markdown.mjs';
 
 export const VERSION = /(?<![\w.])v?(\d{1,6}(?:\.\d{1,6}){1,3}(?:-[0-9A-Za-z.]{1,40})?)(?![\w])/;
-const HEADING = /^#{1,4}\s+\[?v?(\d{1,6}(?:\.\d{1,6}){1,3}(?:-[0-9A-Za-z.]{1,40})?)(?![\w])/;
+const TITLE = /^\[?v?(\d{1,6}(?:\.\d{1,6}){1,3}(?:-[0-9A-Za-z.]{1,40})?)(?![\w])/;
 export const DATE = /(?<!\d)(\d{4}-\d{2}-\d{2}|\d{1,2}\/\d{1,2}\/\d{4})(?!\d)/;
 
 const parts = (v) => v.split('-')[0].split('.').map(Number);
@@ -24,15 +25,14 @@ export function releasesOf(text) {
   let fence = null;
   let blank = [];
   text.split(/\r?\n/).forEach((line, i) => {
-    // A backtick fence has no backtick after it on its line: ```` ```word``` ```` is inline code.
-    const mark = /^\s*(`{3,}(?=[^`]*$)|~{3,})/.exec(line)?.[1];
     // Inside a block every line belongs to the entry: a `#` there is neither a heading nor a release.
     const inside = fence !== null;
-    if (mark) fence = !inside ? mark : mark.startsWith(fence) ? null : fence;
+    fence = fenceStep(fence, line).fence;
     if (!inside) {
-      const head = HEADING.exec(line);
+      const heading = headingOf(line);
+      const head = heading && heading.level < 5 ? TITLE.exec(heading.text) : null;
       if (head) { release = { version: head[1], entries: [] }; out.push(release); entry = null; blank = []; return; }
-      if (/^#{1,6}\s/.test(line)) { entry = null; blank = []; return; }
+      if (heading) { entry = null; blank = []; return; }
     }
     if (!release) return;
     if (!line.trim()) { if (entry) blank.push(line); return; }

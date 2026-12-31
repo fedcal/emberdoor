@@ -7,7 +7,7 @@ import path from 'node:path';
 import { execFileSync, spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { apply, constructsPage } from '../skills/docs-site/scripts/doc-normalise.mjs';
-import { blocksOf } from '../skills/docs-site/scripts/lib/markdown.mjs';
+import { blocksOf, fenceStep, headingOf, readDocument } from '../skills/docs-site/scripts/lib/markdown.mjs';
 import { CONVERTERS, TABLES, attempt, codeBlocks, lossOf } from '../skills/docs-site/scripts/lib/doc-convert.mjs';
 import { RST_CONSTRUCTS, rstConverter } from '../skills/docs-site/scripts/lib/doc-rst.mjs';
 
@@ -247,15 +247,46 @@ describe('REQ-ADOPT-015 and -016: the list of constructs', () => {
 });
 
 describe('the one Markdown reader gives what a check of steps needs', () => {
-  test('headings, items, paragraphs and code lines, as check-ir-runbook reads them', async () => {
+  test('headings, items, paragraphs and code lines, each with its line', () => {
     const source = '---\na: 1\n---\n## Steps\n\n1. save memory\n   first\n\n<!--\n- not this\n-->\n```sh\n# c\nrm x\n```\ntext\n';
-    const { blocks } = await import('../../emberdoor-security/scripts/check-ir-runbook.mjs');
-    assert.deepEqual(blocksOf(source), blocks(source));
-    assert.equal(blocksOf(source).length, 4);
+    assert.deepEqual(blocksOf(source).map((b) => [b.line, b.kind, b.text, b.level]), [
+      [4, 'heading', 'Steps', 2], [6, 'item', 'save memory first', 0], [14, 'code', 'rm x', 0], [16, 'text', 'text', 0],
+    ]);
   });
 });
 
+describe('the lines of the Markdown reader', () => {
+  /** The lines of a text that stand outside its blocks. */
+  const outside = (text) => { let open = null; return text.split('\n').filter((l) => { const { fence, mark } = fenceStep(open, l); open = fence; return fence === null && !mark; }); };
+  test('a block ends with a mark as long as the one that opened it, and inline code opens none', () => {
+    assert.deepEqual(outside('a\n````sh\n```\n# b\n````\nc'), ['a', 'c']);
+    assert.deepEqual(outside('~~~\n```\n~~~ x\n~~~\nc'), ['c']);
+    assert.deepEqual(outside('```one``` line\nc'), ['```one``` line', 'c']);
+  });
+  test('a block that is not closed ends with the quote or the list item that holds it', () => {
+    assert.deepEqual(outside('> ```\n> a\nseen'), ['seen']);
+    assert.deepEqual(outside('- ```\n  a\n\n  b\nseen'), ['seen']);
+    assert.deepEqual(outside('```\na\nnot seen'), []);
+  });
+  test('a heading, its level, its closing marks', () => {
+    assert.deepEqual(['## A b ##', '#', '# C#', '   ### x', '    # code', '#tag', '####### 7'].map((l) => headingOf(l)),
+      [{ level: 2, text: 'A b' }, { level: 1, text: '' }, { level: 1, text: 'C#' }, { level: 3, text: 'x' }, null, null, null]);
+  });
+  test('twice the text takes about twice the time', () => {
+    const time = (n) => { const lines = [`${'- '.repeat(n)}x`, `${'> '.repeat(n)}\`\`\` ${'` '.repeat(n)}`, `# ${'# '.repeat(n)}`]; const from = process.cpuUsage(); for (let i = 0; i < 20; i += 1) for (const l of lines) { fenceStep(null, l); headingOf(l); } const { user } = process.cpuUsage(from); return user + 1; };
+    time(20_000);
+    const [a, b] = [time(20_000), time(160_000)];
+    assert.ok(b / a < 40, `${b / a}`);
+  });
+  test('the views keep the number of the lines', () => assert.equal(readDocument('a\n> ```\n> b\nc\n').blocks, 'a\n     \n   \nc\n'));
+});
+
 describe('one walker of the repository', () => {
+  test('a document the inventory does not list is in no answer', () => {
+    const root = project({ 'a.rst': 'A\n=\n' }, CONVERT);
+    write(root, 'late.rst', 'Late\n====\n');
+    for (const what of ['detect', 'plan']) assert.doesNotMatch(normalise(root, what).all, /late\.rst/, what);
+  });
   test('the normaliser lists no file of its own', () => {
     for (const file of ['doc-normalise.mjs', 'lib/doc-detect.mjs', 'lib/doc-convert.mjs']) {
       assert.doesNotMatch(fs.readFileSync(path.join(SCRIPTS, file), 'utf8'), /readdir|opendir|globSync|fs\.glob|ls-files/, file);

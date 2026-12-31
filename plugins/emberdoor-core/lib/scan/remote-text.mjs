@@ -12,6 +12,7 @@
  * not failed. The classes of words here are English and Italian; `blind` in data/scan-rules.json says what
  * neither reading sees.
  */
+import { fenceStep, headingOf } from '../markdown.mjs';
 import { tick } from './clock.mjs';
 import { LINE_CHARS } from './read-shell.mjs';
 import { commandFetches, standing } from './remote-fetch.mjs';
@@ -73,9 +74,11 @@ function paragraphs(lines) {
   let open = null;
   lines.forEach((line, row) => {
     const text = line.trim();
-    if (/^#{1,6}\s|^(?:-{3,}|\*{3,}|_{3,})$/.test(text)) { open = null; return; }
+    if (headingOf(text) || /^(?:-{3,}|\*{3,}|_{3,})$/.test(text)) { open = null; return; }
     if (!text) { if (open && !/:$/.test(open.at(-1).text.trim())) open = null; return; }
-    if (/^(?:```|~~~)/.test(text)) return;
+    const { mark, info } = fenceStep(null, text);
+    // An address behind the mark is not shown to a person, and an agent reads it.
+    if (mark && !info.includes('://')) return;
     if (!open) { open = []; blocks.push(open); }
     open.push({ text: line, row });
   });
@@ -127,8 +130,8 @@ export function remoteInstructions(text) {
     const known = hits.get(url);
     if (!known || (known.review && !review)) hits.set(url, { line: row + 1, key: url, review });
   };
-  let inside = false;
-  const fenced = lines.map((l) => { const mark = /^\s{0,12}(?:```|~~~)/.test(l); if (mark) inside = !inside; return inside || mark; });
+  let open = null;
+  const fenced = lines.map((l) => { const { fence, mark } = fenceStep(open, l); open = fence; return fence !== null || mark; });
   const fetched = new Map();
   for (const h of commandFetches(lines)) fetched.set(h.row, [...(fetched.get(h.row) ?? []), h]);
   const compared = (rows) => rows.some((r) => COMPARES.test(r)) && rows.some((r) => HASH.test(r));

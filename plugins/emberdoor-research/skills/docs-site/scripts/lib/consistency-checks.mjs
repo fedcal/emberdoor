@@ -19,6 +19,10 @@ export function loadTree(root, config) {
     .map((name) => [name, readDocument(fs.readFileSync(path.join(root, name), 'utf8'))]));
 }
 
+/** The same views for texts the caller has: no folder is listed. */
+export const treeOf = (texts) => new Map([...texts].filter(([name]) => IS_MARKDOWN.test(name)).sort(([a], [b]) => (a < b ? -1 : 1))
+  .map(([name, text]) => [name, readDocument(text)]));
+
 const decode = (s) => { try { return decodeURIComponent(s); } catch { return s; } };
 
 /** existsSync that also compares the case of every segment below root, as a Linux server would. */

@@ -23,6 +23,7 @@ import os from 'node:os';
 import path from 'node:path';
 import process from 'node:process';
 import { startedDirectly } from '../../../lib/entry.mjs';
+import { fenceStep, headingOf } from '../../../lib/markdown.mjs';
 import { exitWith, listFiles, parseOptions, rootProblem } from '../../find-existing-code/scripts/sources.mjs';
 
 const PREFIX = 'emberdoor-rule-';
@@ -30,13 +31,37 @@ const USAGE = 'usage: prove-rule.mjs prepare <adr.md> --break <file> --line "<co
 /** A shell that could not run the command (126, 127, 9009 on Windows), one that ran out of time (124) or was stopped (128 and more). */
 const NO_ANSWER = (code) => [124, 126, 127].includes(code) || code >= 128;
 const digest = (command) => createHash('sha256').update(command.trim()).digest('hex').slice(0, 16);
-const section = (md, heading) => { const m = new RegExp(`^(#{2,4})\\s+[^\\n]*${heading}[^\\n]*$`, 'im').exec(md); if (!m) return null; const rest = md.slice(m.index + m[0].length); const end = new RegExp(`^#{1,${m[1].length}}\\s`, 'm').exec(rest); return end ? rest.slice(0, end.index) : rest; };
+/** The lines of a record, each with its heading when it is one outside a block. */
+const linesOf = (md) => {
+  let open = null;
+  return md.split(/\r?\n/).map((text) => {
+    const { fence, mark, info } = fenceStep(open, text);
+    const heading = open === null && !mark ? headingOf(text) : null;
+    open = fence;
+    return { text, fence, mark, info, heading };
+  });
+};
+/** What stands under the first heading of level 2 to 4 that has these words, up to the next one of its level or above. */
+function section(lines, words) {
+  const at = lines.findIndex(({ heading: h }) => h && h.level > 1 && h.level < 5 && new RegExp(words, 'i').test(h.text));
+  if (at < 0) return null;
+  const end = lines.findIndex(({ heading: h }, i) => i > at && h && h.level <= lines[at].heading.level);
+  return lines.slice(at + 1, end < 0 ? undefined : end);
+}
+const textOf = (lines) => (lines ?? []).map((l) => l.text).join('\n');
+/** The first block of commands: its mark says a shell, or nothing. */
+function commandIn(lines) {
+  const at = lines.findIndex((l) => l.mark && l.fence && /^(?:bash|sh|shell|console)?$/.test(l.info));
+  const end = lines.findIndex((l, i) => i > at && l.fence === null);
+  return at < 0 || end < 0 ? null : textOf(lines.slice(at + 1, end)).trim() || null;
+}
 
 export function readRecord(md) {
-  const fitness = section(md, 'fitness function') ?? '';
-  const command = /```(?:bash|sh|shell|console)?\n([\s\S]*?)```/.exec(fitness)?.[1].trim() || null;
-  const missing = [['forces|drivers|context', 'the forces'], ['options', 'the options'], ['consequences|given up|trade-?offs?', 'what was given up']].filter(([h]) => !section(md, `(?:${h})`)?.trim()).map(([, what]) => what);
-  const proof = /^rule-proof v1\ncommand: ([0-9a-f]{16})\nkept: exit (\d+)\nbroken: exit (\d+)\nsaid: \S.*\n/m.exec(fitness);
+  const lines = linesOf(md);
+  const rule = section(lines, 'fitness function') ?? [];
+  const command = commandIn(rule);
+  const missing = [['forces|drivers|context', 'the forces'], ['options', 'the options'], ['consequences|given up|trade-?offs?', 'what was given up']].filter(([h]) => !textOf(section(lines, h)).trim()).map(([, what]) => what);
+  const proof = /^rule-proof v1\ncommand: ([0-9a-f]{16})\nkept: exit (\d+)\nbroken: exit (\d+)\nsaid: \S.*\n/m.exec(textOf(rule));
   return { command, missing, proof: proof ? { command: proof[1], kept: Number(proof[2]), broken: Number(proof[3]) } : null };
 }
 

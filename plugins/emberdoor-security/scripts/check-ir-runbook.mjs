@@ -17,6 +17,7 @@
 import fs from 'node:fs';
 
 import { startedDirectly } from '../lib/entry.mjs';
+import { blocksOf } from '../lib/markdown.mjs';
 
 const USAGE = 'usage: check-ir-runbook.mjs <runbook.md> [more files] [--json]';
 const BOUNDARY = 'This reads the order of the words in the steps. It does not know which machine a step is about, whether a step works, or whether anybody follows it: a person reads the runbook and tries it.';
@@ -43,30 +44,6 @@ const saves = new RegExp(`\\b(?:${SAVES})`, 'i');
 /** A prohibition is not an order, for each verb it lists. "Without" and "skip" deny only a memory step. */
 const denied = new RegExp(`\\b(?:${NOT}\\s+${VERB}(?:${NEXT}${VERB})*|(?:without|skip|no)\\s+(?:a\\s+|the\\s+)?(?:${SAVES}))`, 'gi');
 
-const HEADING = /^ {0,3}(#{1,6})\s+(.*)$/;
-const ITEM = /^\s*(?:[-*+]|\d+[.)])\s+(.*)$/;
-
-/** The text in order, one entry for each heading, list item, paragraph and line of code. */
-export function blocks(text) {
-  const out = [];
-  let fence = null;
-  let open = null;
-  const add = (line, kind, words, level = 0) => { open = { line, kind, text: words.trim(), level }; out.push(open); };
-  const lines = text.replace(/^\uFEFF/, '').replace(/^---\r?\n[\s\S]*?\r?\n---(?=\r?\n|$)|<!--[\s\S]*?-->/g, (m) => m.replace(/[^\n]/g, '')).split(/\r?\n/);
-  lines.forEach((line, i) => {
-    const mark = /^\s*(`{3,}|~{3,})/.exec(line)?.[1];
-    if (mark && (!fence || mark.startsWith(fence))) { fence = fence ? null : mark; open = null; return; }
-    if (fence) { if (line.trim() && !/^\s*#/.test(line)) add(i + 1, 'code', line); open = null; return; }
-    const heading = HEADING.exec(line);
-    const item = ITEM.exec(line);
-    if (!line.trim()) open = null;
-    else if (heading) { add(i + 1, 'heading', heading[2], heading[1].length); open = null; } else if (item) add(i + 1, 'item', item[1]);
-    else if (open) open.text += ` ${line.trim()}`;
-    else add(i + 1, 'text', line);
-  });
-  return out;
-}
-
 /** The section called Steps or Procedure when there is one, else everything. */
 export function stepsOf(list) {
   const at = list.findIndex((b) => b.kind === 'heading' && /^(?:[\d.]+\s*)?(?:steps|procedure)\b/i.test(b.text));
@@ -80,7 +57,7 @@ const short = (text) => (text.length > 120 ? `${text.slice(0, 117)}...` : text);
 export function judge(text) {
   const findings = [];
   const unmeasured = [];
-  const told = stepsOf(blocks(text)).map((b) => {
+  const told = stepsOf(blocksOf(text)).map((b) => {
     const said = b.text.replace(denied, ' ');
     return { ...b, erases: erases.test(said), saves: saves.test(said) };
   }).filter((b) => b.erases || b.saves);

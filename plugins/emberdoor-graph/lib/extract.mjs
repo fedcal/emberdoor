@@ -3,6 +3,7 @@
  * `status` print that statement: a graph that silently misses edges is worse than none.
  * An extractor returns raw records; resolving them against the file set happens in build.mjs.
  */
+import { fenceStep, headingOf } from './markdown.mjs';
 import { tokenize } from './lex.mjs';
 import { redact } from './redact.mjs';
 import { javaImports, pythonImports } from './extract-langs.mjs';
@@ -280,10 +281,6 @@ export function jsonManifest(text, rel) {
   return full() ? { error: `more than ${MAX_RECORDS} entries` } : { dependencies, entries, runs, ...manifest };
 }
 
-// A fence may open on a list line or inside a quote.
-const FENCE = /^[ \t]*(?:(?:[-*+]|\d{1,9}[.)])[ \t]+|>[ \t]*)*(`{3,}|~{3,})/;
-/** The fence mark a line starts with and what follows it, or null. The rest is cut, not matched: a `$` made it quadratic. */
-const fenceOf = (line) => { const m = FENCE.exec(line); return m && { mark: m[1], rest: line.slice(m[0].length) }; };
 /** A path is not longer than this, and a heading is not read further. */
 const MAX_TARGET = 1000;
 const MAX_HEADING = 4000;
@@ -301,22 +298,17 @@ export function markdown(text, rel, check) {
   const front = /^---[ \t\r]*$/.test(lines[0]) ? lines.findIndex((l, i) => i > 0 && /^(?:---|\.\.\.)[ \t\r]*$/.test(l)) : -1;
   for (let n = front + 1; n < lines.length; n += 1) {
     if (n % 256 === 0) check?.();
-    if (fence !== null) {
-      const end = fenceOf(lines[n]);
-      if (end && end.mark[0] === fence[0] && end.mark.length >= fence.length && !end.rest.trim()) fence = null;
-      continue;
-    }
+    if (fence !== null) { fence = fenceStep(fence, lines[n]).fence; continue; }
     const seen = outsideComments(lines[n].replace(/\r$/, ''), comment);
     comment = seen.open;
     const line = seen.text;
-    const open = fenceOf(line);
-    if (open && !(open.mark[0] === '`' && open.rest.includes('`'))) { fence = open.mark; continue; }
-    const h = /^ {0,3}(#{1,6})[ \t]+/.exec(line);
+    fence = fenceStep(null, line).fence;
+    if (fence !== null) continue;
+    const h = headingOf(line.slice(0, MAX_HEADING));
     if (h) {
-      const title = line.slice(h[0].length, h[0].length + MAX_HEADING).trim().replace(/(?<=[ \t])#{1,100}$/, '').trim();
       // Redacted on the whole title: cutting first could leave half a key that no pattern knows.
-      const safe = redact(title);
-      if (title) headings.push({ level: h[1].length, name: safe.text.slice(0, 200), line: n + 1, endLine: lines.length, ...(safe.redacted ? { redacted: true } : {}) });
+      const safe = redact(h.text);
+      if (h.text) headings.push({ level: h.level, name: safe.text.slice(0, 200), line: n + 1, endLine: lines.length, ...(safe.redacted ? { redacted: true } : {}) });
     }
     for (const m of line.matchAll(/\]\(\s*<?([^()<>\s]{1,300})/g)) links.push({ target: m[1], line: n + 1, how: 'link' });
     for (const m of line.matchAll(/`([^`\s]{1,300})`/g)) links.push({ target: m[1], line: n + 1, how: 'code' });

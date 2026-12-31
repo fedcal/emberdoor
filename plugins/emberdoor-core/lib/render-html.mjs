@@ -9,6 +9,7 @@ import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import { parseFrontmatter, printable } from './emberdoor.mjs';
+import { fenceStep, headingOf } from './markdown.mjs';
 
 export const GENERATOR = '<meta name="generator" content="emberdoor render">';
 
@@ -48,7 +49,7 @@ function inline(text) {
 const ITEM = /^(\s*)([-*+]|\d{1,9}[.)])\s+(.*)$/;
 const RULE = /^\s{0,3}([-*_])(\s*\1){2,}\s*$/;
 const DELIMITER = /^\s*\|?\s*:?-+:?\s*(\|\s*:?-+:?\s*)*\|?\s*$/;
-const BLOCK_START = /^(#{1,6}\s|\s*```|\s*~~~|>|\s*\|)/;
+const startsBlock = (line) => /^(?:>|\s*\|)/.test(line) || headingOf(line) !== null || fenceStep(null, line).mark;
 
 const cells = (line) => line.trim().replace(/^\|/, '').replace(/(?<!\\)\|$/, '').split(/(?<!\\)\|/)
   .map((c) => c.trim().replace(/\\\|/g, '|'));
@@ -76,21 +77,23 @@ function blocks(lines, headings) {
   const take = (keep) => { const start = i; while (i < lines.length && keep(lines[i])) i += 1; return lines.slice(start, i); };
   while (i < lines.length) {
     const line = lines[i];
-    const fence = /^\s*(```+|~~~+)/.exec(line);
-    const heading = /^(#{1,6})\s+(.*?)(\s+#+)?\s*$/.exec(line);
+    // A block behind a list mark or in a quote belongs to the list or to the quote.
+    const { fence: opened } = fenceStep(null, line);
+    const fence = opened && !opened.quoted && !opened.column ? opened : null;
+    const heading = headingOf(line);
     if (!line.trim()) i += 1;
     else if (fence) {
       i += 1;
-      const code = take((l) => !l.trimStart().startsWith(fence[1]));
+      const code = take((l) => fenceStep(fence, l).fence !== null);
       i += 1;
       out.push(`<pre><code>${escape(code.join('\n'))}</code></pre>`);
     } else if (heading) {
-      const level = heading[1].length;
-      const slug = heading[2].toLowerCase().replace(/[^\p{L}\p{N}]+/gu, '-').replace(/^-+|-+$/g, '') || 'section';
+      const { level, text } = heading;
+      const slug = text.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, '-').replace(/^-+|-+$/g, '') || 'section';
       let id = slug;
       for (let n = 2; headings.some((h) => h.id === id); n += 1) id = `${slug}-${n}`;
-      headings.push({ level, id, text: heading[2] });
-      out.push(`<h${level} id="${id}">${inline(heading[2])}</h${level}>`);
+      headings.push({ level, id, text });
+      out.push(`<h${level} id="${id}">${inline(text)}</h${level}>`);
       i += 1;
     } else if (RULE.test(line)) { out.push('<hr>'); i += 1; }
     else if (line.startsWith('>')) {
@@ -105,7 +108,7 @@ function blocks(lines, headings) {
     } else if (ITEM.test(line)) out.push(list(take((l) => ITEM.test(l) || /^\s+\S/.test(l))));
     else {
       i += 1;
-      const rest = take((l) => l.trim() !== '' && !BLOCK_START.test(l) && !ITEM.test(l) && !RULE.test(l));
+      const rest = take((l) => l.trim() !== '' && !startsBlock(l) && !ITEM.test(l) && !RULE.test(l));
       out.push(`<p>${inline([line, ...rest].join('\n'))}</p>`);
     }
   }

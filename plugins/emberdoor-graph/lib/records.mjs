@@ -7,6 +7,7 @@
  */
 import path from 'node:path';
 import { STATE_DIRS } from './names.mjs';
+import { fenceStep, headingOf } from './markdown.mjs';
 import { outsideComments } from './comments.mjs';
 import { wordsOf } from './naming.mjs';
 
@@ -29,7 +30,6 @@ function whole(rel, front) {
   return asked ? { kind: 'requirement', rid: asked[1] } : null;
 }
 
-const HEADING = /^ {0,3}(#{1,6})[ \t]+(.*)$/;
 /** The title of a decision without the number its id already says: `3. One API` of `0003` is `One API`. */
 const unnumbered = (title, rid) => {
   const m = /^(?:ADR[- ]?)?(\d{1,6})\s*[.:)\u2013\u2014-]\s*(?=\S)/i.exec(title);
@@ -45,7 +45,7 @@ const over = new Set(['rejected', 'deprecated', 'superseded', 'withdrawn', 'obso
 function statusOf(lines, close) {
   const head = lines.slice(0, 200).map((l) => l.slice(0, MAX_LINE));
   const value = (l) => /^[\s>*_+-]{0,20}status[\s*_]{0,10}:[\s*_]{0,10}(.*)$/i.exec(l)?.[1];
-  const at = head.findIndex((l) => /^ {0,3}#{1,6}[ \t]+(?:\d+\.?[ \t]+)?status[ \t:]*$/i.test(l));
+  const at = head.findIndex((l) => /^(?:\d+\.?[ \t]+)?status[ \t:]*$/i.test(headingOf(l)?.text ?? ''));
   const said = head.slice(0, Math.max(0, close)).map(value).find(Boolean) ?? head.map(value).find(Boolean) ?? (at === -1 ? undefined : head.slice(at + 1).find((l) => l.trim()));
   const first = said === undefined ? null : new RegExp(`^[\\s"'*_\\[-]{0,20}(${STATUS})\\b`, 'i').exec(said)?.[1].toLowerCase();
   if (!first) return null;
@@ -74,18 +74,18 @@ export function records(text, rel, check) {
   let at = found[0] ?? null;
   let level = 0;
   let comment = false;
-  let fence = false;
+  let fence = null;
   let count = 0;
   for (let n = one ? 0 : close + 1; n < lines.length; n += 1) {
     if (n % 256 === 0) check?.();
     const seen = outsideComments(lines[n].slice(0, MAX_LINE).trimEnd(), comment);
     comment = seen.open;
-    if (/^\s*(?:```|~~~)/.test(seen.text)) fence = !fence;
-    const h = fence ? null : HEADING.exec(seen.text);
-    if (h && one) at.name ||= one.kind === 'adr' ? unnumbered(h[2], one.rid) : h[2];
+    fence = fenceStep(fence, seen.text).fence;
+    const h = fence ? null : headingOf(seen.text);
+    if (h && one) at.name ||= one.kind === 'adr' ? unnumbered(h.text, one.rid) : h.text;
     else if (h) {
-      const id = REQUIREMENT.exec(h[2])?.[1];
-      if (id) { at = { kind: 'requirement', rid: id, name: h[2].slice(id.length).replace(/^[\s:\u00b7\u2013\u2014-]+/, ''), line: n + 1, mentions: [] }; level = h[1].length; found.push(at); } else if (at && h[1].length <= level) at = null;
+      const id = REQUIREMENT.exec(h.text)?.[1];
+      if (id) { at = { kind: 'requirement', rid: id, name: h.text.slice(id.length).replace(/^[\s:\u00b7\u2013\u2014-]+/, ''), line: n + 1, mentions: [] }; level = h.level; found.push(at); } else if (at && h.level <= level) at = null;
     }
     if (!at) continue;
     if (!cut && lines[n].length > MAX_LINE) cut = n + 1;

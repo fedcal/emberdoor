@@ -1,5 +1,6 @@
 // Emberdoor: reads a page or a component source into blocks of visible text with their place.
 // Apache-2.0. Node >= 22, standard library only. A tolerant tag scanner, not a full HTML parser.
+import { fenceStep, headingOf } from '../../../lib/markdown.mjs';
 
 const VOID = new Set(['area', 'base', 'br', 'col', 'embed', 'hr', 'img', 'input', 'link', 'meta', 'source', 'track', 'wbr']);
 const INLINE = new Set(['a', 'abbr', 'b', 'bdi', 'br', 'cite', 'del', 'em', 'i', 'ins', 'mark', 'q', 's', 'small', 'span', 'strong', 'sub', 'sup', 'time', 'u', 'wbr', 'font', 'data']);
@@ -154,12 +155,12 @@ export function placeOf(source) {
 
 /** Markdown: fenced and inline code removed (lines kept), quoted runs turned into blockquote elements. */
 export function markdownToMarkup(source) {
-  let fence = '';
+  let fence = null;
   let quoting = false;
   const lines = source.split('\n').map((line) => {
-    const mark = /^\s*(```|~~~)/.exec(line)?.[1];
-    if (fence) { if (mark === fence) fence = ''; return ''; }
-    if (mark) { fence = mark; return ''; }
+    const step = fenceStep(fence, line);
+    fence = step.fence;
+    if (fence !== null || step.mark) return '';
     const bare = line.replace(/`[^`]*`/g, ' ');
     const quote = /^\s*>\s?(.*)$/.exec(bare);
     if (quote) {
@@ -170,7 +171,8 @@ export function markdownToMarkup(source) {
     const close = quoting ? '</blockquote>' : '';
     quoting = false;
     if (bare.trim() === '') return `${close}</p>`;
-    return /^\s*(#{1,6})\s/.test(bare) ? `${close}<h2>${bare.replace(/^\s*#+\s*/, '')}</h2>` : /^\s*([-*+]|\d+\.)\s|^\s*\|/.test(bare) ? `${close}<li>${bare}</li>` : `${close}${/^\s*</.test(bare) ? '' : '<p>'}${bare}`;
+    const heading = headingOf(bare);
+    return heading ? `${close}<h2>${heading.text}</h2>` : /^\s*([-*+]|\d+\.)\s|^\s*\|/.test(bare) ? `${close}<li>${bare}</li>` : `${close}${/^\s*</.test(bare) ? '' : '<p>'}${bare}`;
   });
   return lines.join('\n');
 }
