@@ -68,7 +68,7 @@ import { removeOfficeRecords } from '../lib/office-record.mjs';
 import { noticeChecks, statuslineCommand } from '../lib/statusline.mjs';
 import { addStatusLine } from '../lib/statusline-setting.mjs';
 import {
-  loadRegistry, loadClasses, readAgentDirs, defaultAgentDirs, readSettings, auditModels, isoToday, REGISTRY_FILE, CLASSES_FILE,
+  loadRegistry, loadClasses, readAgentDirs, defaultAgentDirs, enabledAgentDirs, readSettings, auditModels, isoToday, REGISTRY_FILE, CLASSES_FILE,
   ADVERSARIAL_CLASS,
 } from '../lib/models.mjs';
 import { loadEvals, diffModels, toCheckResult, overrideLine, EVALS_FILE } from '../lib/model-routing.mjs';
@@ -441,12 +441,14 @@ function models([sub, ...args]) {
   if (reg.error) return cnm(reg.error);
   const cls = loadClasses(opt.classes);
   if (cls.error) return cnm(cls.error);
-  const agents = readAgentDirs(opt.agents.length ? opt.agents : defaultAgentDirs(ROOT));
-  if (!agents.length) return cnm('no agent files found (looked in plugins/*/agents and .claude/agents; pass --agents <dir>)');
+  const installed = opt.agents.length ? { dirs: [], missing: [] } : enabledAgentDirs(ROOT);
+  const agents = readAgentDirs(opt.agents.length ? opt.agents : [...defaultAgentDirs(ROOT), ...installed.dirs]);
+  if (!agents.length) return cnm('no agent files found (looked in plugins/*/agents, in .claude/agents and in the enabled plugins of Emberdoor; pass --agents <dir>)');
 
-  const r = auditModels({ registry: reg.registry, classes: cls.classes, agents, today: opt.today, settings: readSettings(ROOT) });
+  const r = auditModels({ registry: reg.registry, classes: cls.classes, agents, today: opt.today, settings: readSettings(ROOT), everyAgent: !installed.dirs.length });
   const sc = auditScales(opt.scales, reg.registry, cls.classes);
   r.fail.push(...sc.fail); r.cnm.push(...sc.cnm); r.notes.push(...sc.notes);
+  r.cnm.push(...installed.missing.map((agent) => ({ agent, rule: 'plugin-not-found', message: 'enabled, and not in the release of the running plugin, so its agents were not read' })));
   r.exitCode = r.fail.length ? 1 : r.cnm.length ? 2 : 0;
   const disagree = Object.entries(cls.classes.agents).filter(([, e]) => e && typeof e === 'object' && e.independentClass && e.independentClass !== e.class);
   const withIndep = Object.values(cls.classes.agents).filter((e) => e && typeof e === 'object' && e.independentClass).length;

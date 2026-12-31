@@ -14,7 +14,8 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { readPlain } from './safe-write.mjs';
-import { pluginFolders } from './plugins.mjs';
+import { ownPlugin } from './names.mjs';
+import { enabledPluginNames, pluginFolders, sameRelease } from './plugins.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 export const DATA_DIR = path.join(HERE, '..', 'data');
@@ -127,7 +128,7 @@ function familyOf(res) {
  * @param {string} p.today        ISO date
  * @param {Array}  [p.settings]   [{ file, data }] parsed Claude Code settings files
  */
-export function auditModels({ registry, classes, agents, today, settings = [] }) {
+export function auditModels({ registry, classes, agents, today, settings = [], everyAgent = true }) {
   const fail = []; const cnm = []; const notes = []; const justified = []; const borderline = [];
   const efforts = registry.claudeCode.frontmatterEffort;
   const settingEfforts = registry.claudeCode.settingEffortLevel;
@@ -194,7 +195,8 @@ export function auditModels({ registry, classes, agents, today, settings = [] })
       else fail.push({ agent: id, rule: cls === ADVERSARIAL_CLASS ? 'adversarial-weakened' : 'class-mismatch', message: `${m}, with no one-line justification` });
     }
   }
-  for (const name of Object.keys(classes.agents)) {
+  // Where only the enabled plugins are read, an agent that is not there is not a stale line.
+  if (everyAgent) for (const name of Object.keys(classes.agents)) {
     if (!seen.has(name)) notes.push({ agent: name, rule: 'class-stale', message: 'is in agent-classes.json but no agent file was found' });
   }
   if (haikuAlias) {
@@ -232,6 +234,17 @@ export function readAgentDirs(dirs) {
   return out;
 }
 
+/**
+ * The agent folders of our plugins that the settings enable, in the release of the running plugin: `{ dirs, missing }`.
+ * `missing` are enabled plugins that this release does not hold here. A plugin that `root` has in its own plugins/ is
+ * left to defaultAgentDirs().
+ */
+export function enabledAgentDirs(root, { enabled = enabledPluginNames({ root }) } = {}) {
+  const isDir = (d) => { try { return fs.statSync(d).isDirectory(); } catch { return false; } };
+  const ours = [...(enabled ?? [])].filter((n) => ownPlugin(n) !== null && !isDir(path.join(root, 'plugins', n))).sort();
+  const found = ours.map((name) => ({ name, dir: sameRelease(name).root }));
+  return { dirs: found.map((p) => path.join(p.dir, 'agents')).filter(isDir), missing: found.filter((p) => !isDir(p.dir)).map((p) => p.name) };
+}
 export function defaultAgentDirs(root) {
   const dirs = [];
   const plugins = path.join(root, 'plugins');
