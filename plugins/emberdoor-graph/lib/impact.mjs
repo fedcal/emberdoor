@@ -4,10 +4,20 @@
  * can be opened and checked.
  *
  * An import carries a change further. A document or a workflow that names a file is listed and not
- * followed: a page that links a script does not pass the script's change on to the pages linking it.
+ * followed: a page that links a script does not pass the script's change on to the pages linking it. The same
+ * holds for a record (a fact, a decision, a requirement) that names a file, or a folder the file lies in.
  */
 const CARRIES = new Set(['imports', 'exports']);
-const NAMES = new Set(['references']);
+const NAMES = new Set(['constrains', 'references']);
+
+/** The id of the folder each file and folder lies in. */
+export const folderOf = (graph) => new Map(graph.edges.filter((e) => e.kind === 'contains' && e.from.startsWith('directory:')).map((e) => [e.to, e.from]));
+/** The folders above a node, nearest first. */
+export function above(folders, id) {
+  const list = [];
+  for (let at = folders.get(id); at !== undefined; at = folders.get(at)) list.push(at);
+  return list;
+}
 
 /** Edges by the node they end at, in the order the graph lists them. */
 function incoming(graph) {
@@ -27,6 +37,14 @@ function incoming(graph) {
  */
 export function impact(graph, changed, { depth = Infinity } = {}) {
   const into = incoming(graph);
+  const folders = folderOf(graph);
+  const at = (e) => `${e.evidence.path}:${e.evidence.line}`;
+  /** Of two edges read from one line of a document, the one that names the record is kept. */
+  const onto = (id) => {
+    const list = [...into.get(id) ?? [], ...above(folders, id).flatMap((dir) => into.get(dir) ?? [])];
+    const lines = new Set(list.filter((e) => e.kind === 'constrains').map(at));
+    return lines.size ? list.filter((e) => e.kind !== 'references' || !lines.has(at(e))) : list;
+  };
   const start = new Set(changed.map((n) => n.id));
   const reached = new Set();
   const named = new Set();
@@ -36,7 +54,7 @@ export function impact(graph, changed, { depth = Infinity } = {}) {
   for (; front.length && distance <= depth; distance += 1) {
     const next = [];
     for (const id of front) {
-      for (const edge of into.get(id) ?? []) {
+      for (const edge of onto(id)) {
         if (start.has(edge.from) || reached.has(edge.from)) continue;
         if (CARRIES.has(edge.kind)) { reached.add(edge.from); next.push(edge.from); } else if (named.has(edge.from)) continue; else named.add(edge.from);
         steps.push({ distance, edge });

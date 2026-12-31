@@ -1,11 +1,14 @@
 /** Turns a question into the lines of its answer, with a note for everything that could make it incomplete. */
 import fs from 'node:fs';
 import { match, suggest, candidates, links, line, withinBudget, clean } from './query.mjs';
-import { impact, neighbours, shortestPath } from './impact.mjs';
+import { above, folderOf, impact, neighbours, shortestPath } from './impact.mjs';
+import { matchesAny } from './glob.mjs';
 import { HARMLESS, ext } from './concerns.mjs';
 
 const LANGUAGES = JSON.parse(fs.readFileSync(new URL('../data/languages.json', import.meta.url), 'utf8'));
 const isFile = (n) => n.kind === 'file';
+/** By name, as the test tools find them (`tests` in data/languages.json): nothing is opened or run. */
+export const isTest = (file) => !LANGUAGES.notCode.includes(ext(file)) && matchesAny(LANGUAGES.tests, file);
 /** Imports of this file, by files of its own language, are not read at all. */
 const unread = (n) => LANGUAGES.ownLanguage.includes(ext(n.path));
 const PROOF = 'note: an impact list is a place to look, not proof that nothing else breaks';
@@ -84,12 +87,20 @@ function one(graph, text) {
   return { node: hits[0] };
 }
 
+/** The records that name a folder this file lies in and not the file: nearest folder first, each record once. */
+function ofFolders(graph, node) {
+  const seen = new Set(links(graph, node, 'in', ['constrains']).map((x) => x.edge.from));
+  const byId = new Map(graph.nodes.map((n) => [n.id, n]));
+  return above(folderOf(graph), node.id).flatMap((dir) => links(graph, { id: dir }, 'in', ['constrains']).map((x) => ({ ...x, edge: { ...x.edge, through: byId.get(dir).path } })))
+    .filter((x) => !seen.has(x.edge.from) && seen.add(x.edge.from));
+}
+
 const OUTWARD = ['imports', 'depends-on', 'exports', 'references'];
 
 function edgesOf(graph, command, node, ask) {
   const found = command === 'importers' ? links(graph, node, 'in', ['imports'])
     : command === 'imports' ? links(graph, node, 'out', ['imports'])
-      : [...links(graph, node, 'in'), ...links(graph, node, 'out', OUTWARD)];
+      : [...links(graph, node, 'in'), ...ofFolders(graph, node), ...links(graph, node, 'out', OUTWARD)];
   const possible = [...(command === 'imports' ? [] : possibleLinks(ask.maybe, node.path, 'in')), ...(command === 'importers' ? [] : possibleLinks(ask.maybe, node.path, 'out'))];
   const unseen = unread(node) || (command === 'imports' && LANGUAGES.importsNotRead.includes(ext(node.path)));
   if (command !== 'show' && !found.length && unseen) {
@@ -124,9 +135,10 @@ function outline(graph, node, budget) {
   return { code: 0, lines: withinBudget([], rows.length ? rows : [`no heading was found in ${clean(node.path)}`], [], budget), results: headings };
 }
 
+const names = (graph) => { const by = new Map(graph.nodes.map((n) => [n.id, n.name])); return (id) => by.get(id); };
 const labels = (graph) => { const names = new Map(graph.nodes.map((n) => [n.id, n.path ?? n.name])); return (id) => names.get(id); };
 /** `distance  path:line  kind  target  [basis]`: the file that would feel the change, and the line that says why. */
-const step = (label, after = '') => ({ distance, edge: e }) => clean(`${distance}  ${e.evidence.path}:${e.evidence.line}  ${e.kind}  ${label(e.to)}  [${e.basis}${e.basis === 'possible' ? `: ${e.why}` : after}]${e.typeOnly ? ' type-only' : ''}`);
+const step = (label, after = '', name = () => '') => ({ distance, edge: e }) => clean(`${distance}  ${e.evidence.path}:${e.evidence.line}  ${e.kind}  ${label(e.to)}  [${e.basis}${e.basis === 'possible' ? `: ${e.why}` : after}]${e.typeOnly ? ' type-only' : ''}${e.kind === 'constrains' ? `  ${name(e.from)}` : isTest(e.evidence.path) ? ' test' : ''}`);
 
 /** A path the import `base` would have found, had the file been there. */
 const wouldBe = (base, file) => file === base || (file.startsWith(`${base}.`) && !file.slice(base.length).includes('/')) || file.startsWith(`${base}/index.`);
@@ -165,14 +177,16 @@ function touched(graph, texts, ask) {
   const unmeasured = nodes.length > 0 && !carried.size && !broken.length && (open.length > 0 || further.length > 0);
   const name = nodes.length === 1 ? nodes[0]?.path : `${nodes.length} changed files`;
   const label = labels(graph);
-  const also = wide.files.size - files.size;
+  const reached = new Set([...files].map(label)); // two records of one document are one file
+  const also = new Set([...wide.files].map(label)).size - reached.size;
+  const tests = [...reached].filter(isTest).length;
   const head = [
     ...(unmeasured ? [`could not measure: no certain import of ${name} was found`] : []),
-    ...(files.size ? [`${files.size} file(s) reached from ${name}${also ? `, and ${also} possibly` : ''}`] : also ? [`${also} file(s) possibly reached from ${name}`] : []),
+    ...(files.size ? [`${reached.size} file(s) reached from ${name}${tests ? `, ${tests} of them tests` : ''}${also ? `, and ${also} possibly` : ''}`] : also ? [`${also} file(s) possibly reached from ${name}`] : []),
   ].map(clean).concat(gone);
   const rows = [
     ...broken.map((d) => clean(`1  ${d.path}:${d.line}  imports  ${d.file}  [target missing]`)),
-    ...steps.map(step(label)), ...further.map(step(label, ', after a possible link')),
+    ...steps.map(step(label, '', names(graph))), ...further.map(step(label, ', after a possible link', names(graph))),
   ];
   const notes = [
     ...(open.length ? [`${open.length} place(s) that may hold a use of ${alone.length === 1 ? clean(alone[0]) : `the ${alone.length} files no import was found of`} were not read or not followed:`, ...open.slice(0, LISTED).map(placeRow), ...more(open)] : []),
@@ -184,7 +198,7 @@ function touched(graph, texts, ask) {
   return {
     code: blind.length || unmeasured ? 2 : absent.length ? 1 : 0,
     lines: withinBudget(head, rows, notes, budget, keep),
-    results: { files: [...files].map(label).sort(), steps, absent, broken },
+    results: { files: [...reached].sort(), tests: [...reached].filter(isTest).sort(), records: steps.filter((x) => x.edge.kind === 'constrains').map((x) => x.edge.from), steps, absent, broken },
     possible: further.map(({ distance, edge: e }) => ({ distance, path: e.evidence.path, line: e.evidence.line, to: label(e.to), basis: e.basis })),
     notes: [...notes, ...keep],
   };

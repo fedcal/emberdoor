@@ -12,6 +12,7 @@ import { scan, treeDigest, CouldNotMeasure, deadline } from './scope.mjs';
 import { EXTRACTORS, RUN, readers } from './extract.mjs';
 import { PACKAGE, join, manifests, possible, resolveLink, resolveSpecifier, shapeOf } from './resolve.mjs';
 import { javaIndex, resolveJava, resolvePython } from './resolve-langs.mjs';
+import { named } from './records.mjs';
 import { redact } from './redact.mjs';
 
 const ROOT_ID = 'root';
@@ -24,6 +25,7 @@ export const cmp = (a, b) => (a < b ? -1 : a > b ? 1 : 0);
 /** `%`, `#` and `~` separate the parts of an id, so inside a part they are written as codes. */
 const part = (s) => s.normalize('NFC').replace(/[%#~]/g, (c) => `%${c.charCodeAt(0).toString(16).toUpperCase()}`);
 export const fileId = (rel) => `file:${ROOT_ID}/${part(rel)}`;
+const folderId = (rel) => `directory:${ROOT_ID}/${part(rel)}`;
 
 /** Names are free text; a graph string never looks like an absolute path. */
 const safeName = (name) => {
@@ -70,11 +72,11 @@ function contribution(file, { records, errors, weight }) {
   const c = { nodes: [], unresolved: [], open: [], dangling: [], errors, redacted: 0, weight, edges: [] };
   const from = fileId(file);
   const edge = (to, kind, basis, line, extractor, extra = {}) => {
-    const key = `${to}\0${kind}\0${extractor}\0${line}\0${extra.group ?? ''}`;
+    const key = `${to}\0${kind}\0${extractor}\0${line}\0${extra.group ?? ''}\0${extra.source ?? ''}`;
     // Type-only when every import of that target on that line is.
     const typeOnly = extra.typeOnly && (edges.get(key)?.typeOnly ?? !edges.has(key));
-    const { typeOnly: _ignored, ...rest } = extra;
-    edges.set(key, { from, to, kind, basis, evidence: { path: file, line }, extractor, ...rest, ...(typeOnly ? { typeOnly: true } : {}) });
+    const { typeOnly: _ignored, source = from, ...rest } = extra;
+    edges.set(key, { from: source, to, kind, basis, evidence: { path: file, line }, extractor, ...rest, ...(typeOnly ? { typeOnly: true } : {}) });
   };
   /** The id of a package node; null, and counted, when the name has the shape of a credential. */
   const pkg = (ecosystem, name) => {
@@ -135,6 +137,23 @@ function relate(file, extracted, tree, check) {
       const to = join(path.posix.dirname(file), w.target);
       if (to !== null && to !== file && tree.files.has(to)) edge(fileId(to), 'references', 'matched', w.line, r.extractor);
     }
+    const ids = new Map();
+    for (const x of r.records ?? []) {
+      const times = (ids.get(x.rid) ?? 0) + 1;
+      ids.set(x.rid, times);
+      const title = redact(x.name);
+      if (title.redacted) c.redacted += 1;
+      const id = `${x.kind}:${ROOT_ID}/${part(file)}#${part(x.rid)}${times > 1 ? `~${times}` : ''}`;
+      c.nodes.push({ id, kind: x.kind, path: file, name: safeName(`${x.rid} ${title.text.slice(0, 200)}`.trim()), line: x.line });
+      const pointed = new Set();
+      for (const m of x.mentions) {
+        const to = named(file, m.target, tree.files, tree.folders);
+        const end = to === null ? null : to.file === undefined ? folderId(to.folder) : fileId(to.file);
+        if (end === null || pointed.has(end)) continue; // the first line that names it is enough
+        pointed.add(end);
+        edge(end, 'constrains', 'matched', m.line, r.extractor, { source: id });
+      }
+    }
     const seen = new Map();
     for (const h of r.headings ?? []) {
       const name = safeName(h.name);
@@ -174,7 +193,7 @@ function structure(read, add) {
     let childId = add({ id: fileId(f.path), kind: 'file', path: f.path, name: safeName(path.posix.basename(f.path)), bytes: f.bytes, sha256: f.sha256, ...(f.binary ? { binary: true } : {}) });
     while (child.includes('/')) {
       const dir = path.posix.dirname(child);
-      const id = add({ id: `directory:${ROOT_ID}/${part(dir)}`, kind: 'directory', path: dir, name: safeName(path.posix.basename(dir)) });
+      const id = add({ id: folderId(dir), kind: 'directory', path: dir, name: safeName(path.posix.basename(dir)) });
       if (edges.has(childId)) break;
       edges.set(childId, { from: id, to: childId, kind: 'contains', basis: 'matched', evidence: { path: child, line: 0 }, extractor: 'fs' });
       child = dir;
@@ -205,7 +224,9 @@ export function build(root, settings, { maxRecords = MAX_TOTAL_RECORDS, reuse = 
   if (!read.length) throw new CouldNotMeasure('no file is in scope: nothing to build, and no graph was written');
 
   const files = new Set(read.map((f) => f.path));
-  const tree = { files, known: manifests([...extracted.values()].flatMap((x) => x.records)), java: javaIndex(files), shape: shapeOf(files), aliases: settings.aliases, left };
+  const folders = new Set();
+  for (const f of files) for (let dir = path.posix.dirname(f); dir !== '.' && !folders.has(dir); dir = path.posix.dirname(dir)) folders.add(dir);
+  const tree = { files, folders, known: manifests([...extracted.values()].flatMap((x) => x.records)), java: javaIndex(files), shape: shapeOf(files), aliases: settings.aliases, left };
   const { nodes, add } = nodeSet();
   const edges = structure(read, add);
   for (const [file, x] of extracted) parts.set(file, relate(file, x, tree, check));

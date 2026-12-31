@@ -72,8 +72,8 @@ export function links(graph, node, direction, kinds) {
 
 /** `path:line  kind  name  [basis]`: where it was read, and the other end when that is another file. */
 export const line = ({ edge, other }) => {
-  const name = label(other) === edge.evidence.path ? '' : `  ${label(other)}`;
-  return clean(`${edge.evidence.path}:${edge.evidence.line}  ${edge.kind}${name}  [${edge.basis}]${edge.typeOnly ? ' type-only' : ''}`);
+  const name = edge.kind === 'constrains' ? `  ${other.name}` : label(other) === edge.evidence.path ? '' : `  ${label(other)}`;
+  return clean(`${edge.evidence.path}:${edge.evidence.line}  ${edge.kind}${name}  [${edge.basis}${edge.through ? `, through ${edge.through}/` : ''}]${edge.typeOnly ? ' type-only' : ''}`);
 };
 
 /**
