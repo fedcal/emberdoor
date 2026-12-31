@@ -15,6 +15,11 @@ cannot lag the file. All plugins and the marketplace move in lockstep: one relea
 
 ## [Unreleased]
 
+### Security
+
+- The shell check on Emberdoor's own settings is stricter for a call that runs a program such as `python3` or `node`, so a
+  harmless one can be refused more often. It is still a guard, not a wall ([limits](https://emberdoor.federicocalo.dev/en/start/limits/)).
+
 ### Changed
 
 - The refusal of `emberdoor-config-write` now also says how to read a file in another program's folder whose name only

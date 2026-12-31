@@ -366,27 +366,39 @@ function codeNames(code) {
   return SETTINGS_FILE.test(foldName(code)) || (ACTS.test(code) && namesSwitchboard(code.replace(ELSEWHERE, ' ')));
 }
 
+/** A program that can take a part out of a text. */
+const CUTS_TEXT = /\b(?:node(?:js)?|deno|bun|tsx|ts-node|python[\d.]*|ruby|perl|php|[gmn]?awk|lua|osascript|rscript|tclsh|sqlite3|pwsh|powershell)\b/i;
+const FROM_FOLDER = new RegExp(`${DIR}[\\\\/][\\w.@+\\\\/-]*`, 'g');
+/** Does the text hold the path of one of the files, also as a part of a longer name? */
+const holdsFile = (text) => (step(text.length) ?? foldName(text).match(FROM_FOLDER) ?? []).some((p) => WHOLE_NAME.test(path.posix.normalize(toPosix(p))));
+
 /** `node -e '…'`: the text after `-e` is a program too, and lib/switchboard-write.mjs judges it as well. */
 const isCode = (words, i) => i > 1 && /^-(?:[cep]|-eval|-print)$/.test(words[i - 1].text) && (step(i) ?? true) && words.slice(0, i - 1).some(isOtherProgram);
 
-/** The second proof (lib/switchboard-carry.mjs). Something must hold the name in one piece. */
-function nameStays(commands, { moved, cwd, typed }) {
+/**
+ * The second proof (lib/switchboard-carry.mjs). Something must hold the name in one piece. With `parts`, a longer
+ * name that holds it counts too.
+ */
+function nameStays(commands, { moved, cwd, typed, parts }) {
   if (IN_STATE_DIR.test(foldName(toPosix(cwd)))) return false;
   const code = new Set(commands.flatMap((c) => c.words.filter((w, i) => isCode(c.words, i))));
   const known = new Map(); // one text is read once
   const names = (w) => {
     const key = `${code.has(w)} ${w.text}`;
-    if (!known.has(key)) known.set(key, code.has(w) ? codeNames(w.text) : mentionsSwitchboard(w.text));
+    if (!known.has(key)) known.set(key, (code.has(w) ? codeNames(w.text) : mentionsSwitchboard(w.text)) || (parts && holdsFile(w.text)));
     return known.get(key);
   };
-  const holding = commands.filter((c) => [...c.words, ...c.targets, ...c.given, ...c.read].some(names) || bodyNames(c));
+  const inBody = (c) => bodyNames(c) || (parts && c.heredocs.some((h) => holdsFile(h.body)));
+  const holding = commands.filter((c) => [...c.words, ...c.targets, ...c.given, ...c.read].some(names) || inBody(c));
   const below = commands.some((c) => c.words.some((w, i) => c.words[i - 1]?.text === 'cd' && IN_STATE_DIR.test(foldName(w.text))));
   const content = holding.every((c) => PRINTS_CONTENT.has(c.words[0]?.text));
+  // The call holds the longer name, and no word as scan() reads it does: a backslash can be the difference.
+  if (parts && !holding.length) return false;
   // Only in the text of another program.
   if (!holding.length && (code.size || !mentionsSwitchboard(typed, cwd))) return !mentionsSwitchboard([...code].reduce((all, w) => step(all.length) ?? all.replace(w.text, ''), typed), cwd);
   return holding.length > 0 && nameStaysPut(commands, {
     names,
-    bodyNames,
+    bodyNames: inBody,
     onlyReads: (c) => onlyReads(c, moved) || (content && readsContent(c)),
     reaches: (text) => moved && (below || SETTINGS_WORD.test(text)) && !/(?:^|\/)\.{0,2}$/.test(text) && landsOnIt(text),
   });
@@ -399,16 +411,21 @@ function nameStays(commands, { moved, cwd, typed }) {
  *        heredocs that are data; `cwd`: the session's directory
  */
 export function namesWithoutProof(command, { pwsh = false, text = command, cwd = '' } = {}) {
-  if (!mentionsSwitchboard(text, cwd)) return false;
+  const named = mentionsSwitchboard(text, cwd);
+  // A program can cut the name out of a longer one. This is asked beside the first question, never instead of it.
+  const inPart = (t) => (pwsh || CUTS_TEXT.test(t)) && holdsFile(t.replace(/\\\r?\n|\0/g, '').replace(/\$?['"]/g, ''));
+  const parts = inPart(text);
+  if (!named && !parts) return false;
   if (pwsh) return !pwshOnlyReads(command) && !pwshOnlyReads(withoutPwshComments(command).text);
   // A comment runs nothing and names nothing: a plain read beside it stays one. The rule on writes reads both texts.
   const [whole, judged] = [withoutComments(command), withoutComments(text)];
   const bare = whole.open ? command : whole.text;
-  if (!judged.open && judged.text !== text && !mentionsSwitchboard(judged.text, cwd)) return false;
+  if (!judged.open && judged.text !== text && !mentionsSwitchboard(judged.text, cwd) && !(parts && inPart(judged.text))) return false;
   const { ok, commands: found, heredocs } = scan(bare, { wide: true });
   if (!ok) return true;
   const commands = withKnownPaths(found);
   const moved = IN_STATE_DIR.test(foldName(toPosix(cwd))) || commands.some((c) => c.words.some((w) => w.text === 'cd'));
   const typed = heredocs.reduceRight((all, h) => step(all.length) ?? all.slice(0, h.bodyStart) + all.slice(h.bodyEnd), bare);
-  return !commands.every((c) => onlyReads(c, moved)) && !nameStays(commands, { moved, cwd, typed });
+  const stays = (inParts) => nameStays(commands, { moved, cwd, typed, parts: inParts });
+  return !commands.every((c) => onlyReads(c, moved)) && !((!named || stays(false)) && (!parts || stays(true)));
 }

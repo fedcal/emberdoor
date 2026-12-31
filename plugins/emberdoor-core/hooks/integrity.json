@@ -99,7 +99,7 @@
     "lib/strictest.mjs": "11063afe372a40ea5c83ee8eb1bd9db7d96dc39b26a100623d633c174439fd15",
     "lib/strike.mjs": "a9d74cbdac4bb89f188b048356e177ed97d9d575217259ac41de4b2e45b83cde",
     "lib/switchboard-carry.mjs": "d8dfb4b39a466f8204b1375da42c5980dc4d7325c870cad949cb7b2c0688553b",
-    "lib/switchboard-reads.mjs": "9002b74a67be25e4287bfb0d00cc7a98af6de2ab6e363a36b2aa75def97d2e25",
+    "lib/switchboard-reads.mjs": "a120780319aca90c16fba5072db3a52d5b2b8b87f74602aa35dcf903044ba0c8",
     "lib/switchboard-write.mjs": "f48b5f23f61c091b4cf01f9c16124dbdfe504e69e2152f129eeb2517e76922f0",
     "lib/test-order.mjs": "59c3f018be9e15c840b2c547270a68773983a88ad6b071b217ae904c41dd3960",
     "lib/test-reach.mjs": "4c4781eb97da96888ed859b11d6904012b7f773d1947bad2ad791781802e46b1",
