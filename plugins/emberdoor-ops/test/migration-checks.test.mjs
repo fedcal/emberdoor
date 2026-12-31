@@ -1,4 +1,5 @@
 /** The cut-over and the paved path (ROADMAP M115, REQ-CONS-TECH-020, -021, -022). */
+import './fixtures/own-home.mjs';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';

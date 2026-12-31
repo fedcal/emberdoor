@@ -1,4 +1,5 @@
 /** The technology roadmap register (ROADMAP M115, REQ-CONS-TECH-001). */
+import './fixtures/own-home.mjs';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import os from 'node:os';

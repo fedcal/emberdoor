@@ -1,4 +1,5 @@
 /** Platform profile and customisations (ROADMAP M118, REQ-CONS-TECH-060 and -061). */
+import './fixtures/own-home.mjs';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import os from 'node:os';

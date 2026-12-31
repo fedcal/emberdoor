@@ -31,6 +31,8 @@ describe('tests do not read this machine\'s own configuration (#250)', () => {
   test('a plugin whose tests run a hook or the CLI has the helper, the same file everywhere', () => {
     const needing = [...new Set(testFiles.filter(({ file }) => /hooks\/|'hooks'|emberdoor-core/.test(fs.readFileSync(file, 'utf8')) && /node:child_process/.test(fs.readFileSync(file, 'utf8'))).map(({ plugin }) => plugin))];
     const own = fs.readFileSync(path.join(PLUGINS, 'emberdoor-core', 'test', HELPER), 'utf8');
+    const missing = needing.filter((plugin) => !fs.existsSync(path.join(PLUGINS, plugin, 'test', HELPER)));
+    assert.deepEqual(missing, [], `copy ${HELPER} into the tests of these plugins`);
     for (const plugin of needing) assert.equal(fs.readFileSync(path.join(PLUGINS, plugin, 'test', HELPER), 'utf8'), own, plugin);
   });
 

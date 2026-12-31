@@ -1,4 +1,5 @@
 /** Diligence, completion statement and value range (ROADMAP M126, REQ-CONS-FIN-032 and -034). */
+import './fixtures/own-home.mjs';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import os from 'node:os';

@@ -1,4 +1,5 @@
 /** The retests before a platform release (ROADMAP M118, REQ-CONS-TECH-063 and -064). */
+import './fixtures/own-home.mjs';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import os from 'node:os';

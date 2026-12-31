@@ -5,6 +5,7 @@
  * measure) is asserted separately from exit 1 (findings): a check that goes green because its
  * input moved is worse than no check.
  */
+import './fixtures/own-home.mjs';
 import { test, describe, after } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';

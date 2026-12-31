@@ -1,4 +1,5 @@
 // This plugin's copies of names.mjs: what is recognised as ours under each name the product has had.
+import './fixtures/own-home.mjs';
 import assert from 'node:assert/strict';
 import { describe, test } from 'node:test';
 
