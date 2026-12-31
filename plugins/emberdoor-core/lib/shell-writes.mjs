@@ -78,6 +78,7 @@ const DELETES = new Set(['rm', 'unlink', 'remove-item', 'ri', 'del', 'erase', 'r
 const GIT_PATH_WRITERS = new Set(['checkout', 'restore', 'rm', 'mv', 'apply']);
 const DEVICE = /^(?:\/dev\/|(?:nul|con|\$null)$)/i;
 const GLOB_CHARS = /[*?[]/;
+const mayBeSettings = (t) => GLOB_CHARS.test(t) && ['settings.json', 'settings.local.json'].some((n) => globCouldBe(path.posix.basename(t), n));
 // A private-use character marks where a heredoc body was lifted out; it is removed from the
 // command first, so a marker can only be one this module wrote.
 const MARK = '\uE000';
@@ -588,8 +589,8 @@ export function judgeShellWrites(cmd, { policy, stateRoot, cwd = '', dialect = '
     for (const n of named) {
       const what = watched(n.target);
       // `cp a.md .claude/`: the file that it writes in there is named beside the folder. Not so when the folder is not
-      // there, which `a` then becomes, nor with rsync, which can copy what is in `a`.
-      const inside = what === 'folder' && !/\brsync\b/.test(typed) && isDirectory(n.target, ctx.fallback) && named.some((o) => path.dirname(o.target) === n.target);
+      // there, which `a` then becomes, nor with a program that can copy what is in `a`, nor with `a/*`.
+      const inside = what === 'folder' && !/\b(?:rsync|ditto)\b/.test(typed) && !group.targets.some(([t]) => mayBeSettings(t)) && isDirectory(n.target, ctx.fallback) && named.some((o) => path.dirname(o.target) === n.target);
       if (what && !inside) verdict.watched.push({ target: n.target, rel: n.rel, contents: group.contents, what });
     }
     // The first protected target is reported, except that an always-asked one replaces it: an

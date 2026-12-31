@@ -11,17 +11,15 @@
  * That an assignment is written does not say that it happens, or that it has happened yet. So every name can be
  * empty as well, and every value that the command gives it anywhere counts everywhere.
  *
- * A variable that the command only uses comes from the environment. It is SUBST in the answer, and only where text
- * stands before it in the same part of the path: `dist-$v`.
+ * A variable that the command only uses comes from the environment, where it can hold anything: not settled.
  * Linear in the command's length. Reads nothing from disk. Node standard library only.
  */
 import { step } from './judge-budget.mjs';
 import { anyNameOpen } from './shell-values.mjs';
 
-const SUBST = '\ufffe';
 const REFERENCE = /\$(?:\{([A-Za-z_]\w*)\}|([A-Za-z_]\w*))/g;
 /** No space, pattern, list, quote or escape. Not `=x` or `~x` at the start, which a shell completes. */
-const PLAIN = /^(?![=~])[\w./@:+=,%\ufffe-]*$/;
+const PLAIN = /^(?![=~])[\w./@:+=,%-]*$/;
 /** `$v:h` and `$v[1]` are a part of the value in zsh. */
 const CUT_AFTER = /\$[A-Za-z_]\w*[:[]/;
 const ASSIGNMENT = /^([A-Za-z_]\w*)=(.+)$/s;
@@ -30,8 +28,6 @@ const BEFORE = /^(?:export|readonly|local|declare|typeset|then|else|do|\{|[A-Za-
 const LOOP_BEFORE = /^(?:then|else|do|\{)$/;
 /** Names that a shell sets by itself, and those that change how it splits a word. */
 const OF_THE_SHELL = /^(?:_|ifs|reply|opt\w*|mapfile|coproc|m?match|m?begin|mend|argv|status|pipestatus|home|\w*pwd|\w*path|bash\w*|zsh\w*|\w*rematch|random|seconds|lineno)$/i;
-/** Text before the variable in the same part of the path, with no dot at its start. */
-const NAMED_BEFORE = /(?:^|\/)[\w@+=,%-][^/]*$/;
 const NUMBER = /^(?:0|[1-9]\d{0,8})$/;
 const FORMAT = /^([\w./-]*)%(0?)(\d{0,2})d([\w./-]*)$/;
 const MOST = 16;
@@ -77,7 +73,7 @@ export function settledNames(text, { segments, meta }, values, onSettled = () =>
   const known = new Map();
   const blocked = () => anyNameOpen(values) || /\bIFS\b/.test(text);
 
-  /** The values of a name, [SUBST] when only the environment gives it one, null when it is not settled. */
+  /** The values of a name, null when it is not settled. */
   const valuesOfName = (name) => {
     if (known.has(name)) return known.get(name);
     known.set(name, null); // a value that holds its own name is not settled
@@ -86,7 +82,8 @@ export function settledNames(text, { segments, meta }, values, onSettled = () =>
     const uses = mentions.filter((m) => text[m.index - 1] === '$' || (text.slice(m.index - 2, m.index) === '${' && text[m.index + name.length] === '}'));
     const { places, entries } = given.get(name) ?? { places: 0, entries: [] };
     if (mentions.length - uses.length !== places || OF_THE_SHELL.test(name)) return null;
-    const found = !places ? ['', SUBST] : ['', ...entries.flatMap(({ value, format }) => {
+    if (!places) return null; // only the environment gives it a value
+    const found = ['', ...entries.flatMap(({ value, format }) => {
       const texts = namesOf(value) ?? [null];
       return format === undefined ? texts : texts.filter((t) => t !== '').map((t) => (t === null ? null : printed(format, t)));
     })];
@@ -96,7 +93,7 @@ export function settledNames(text, { segments, meta }, values, onSettled = () =>
 
   /** Every text that `word` can be, or null. */
   const namesOf = (word) => {
-    if (word.length > MAX_CHARS || CUT_AFTER.test(word) || !PLAIN.test(word.replace(REFERENCE, '')) || word.includes(SUBST)) return null;
+    if (word.length > MAX_CHARS || CUT_AFTER.test(word) || !PLAIN.test(word.replace(REFERENCE, ''))) return null;
     let texts = [''];
     let at = 0;
     for (const m of word.matchAll(REFERENCE)) {
@@ -116,8 +113,7 @@ export function settledNames(text, { segments, meta }, values, onSettled = () =>
     given ??= givenValues(segments, meta);
     const names = namesOf(word);
     if (!names) return null;
-    if (!names.every((t) => !t.includes(SUBST) || NAMED_BEFORE.test(t.slice(0, t.indexOf(SUBST))))) return null;
-    if (tell) for (const m of word.matchAll(REFERENCE)) { const name = m[1] ?? m[2]; if (!known.get(name).some((t) => t.includes(SUBST))) onSettled(name, known.get(name)); }
+    if (tell) for (const m of word.matchAll(REFERENCE)) onSettled(m[1] ?? m[2], known.get(m[1] ?? m[2]));
     return names;
   };
 }

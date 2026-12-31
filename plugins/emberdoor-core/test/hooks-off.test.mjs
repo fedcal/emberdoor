@@ -57,7 +57,7 @@ describe('#269 the shell', () => {
   });
 
   test('is asked about when it replaces, fills or takes away the folder as a whole', async () => {
-    const list = ['cp -r a/. .claude/', 'rsync a/ .claude/', 'rm -r .claude', 'mv .claude b', `cp -r a/. "${ROOT}/.claude"`];
+    const list = ['cp -r a/. .claude/', 'rsync a/ .claude/', 'cp -r a/* .claude/', 'ditto a .claude', 'rm -r .claude', 'mv .claude b', `cp -r a/. "${ROOT}/.claude"`];
     assert.deepEqual(await all(list, shell, (said) => !asked(said)), []);
     // Where there is no such folder, what is moved there becomes it.
     fs.mkdirSync(at('.claude'), { recursive: true });
@@ -67,7 +67,7 @@ describe('#269 the shell', () => {
   });
 
   test('other commands are not', async () => {
-    assert.deepEqual(await all(['mkdir -p .claude/skills', 'mkdir .claude', 'ls .claude', 'cp a.md .claude/', 'cp -r a .claude/skills/', 'rm .claude/a.md', 'cp -r .claude docs/b', 'rm -r docs/.claude', 'cd .claude && ls',
+    assert.deepEqual(await all(['mkdir -p .claude/skills', 'mkdir .claude', 'ls .claude', 'cp a.md .claude/', 'cp a/*.md .claude/', 'cp -r a .claude/skills/', 'rm .claude/a.md', 'cp -r .claude docs/b', 'rm -r docs/.claude', 'cd .claude && ls',
 `cat ${FILE}`, `echo '{}' > ${FILE}`, `jq . ${FILE} > n`, `grep -r disableAllHooks docs`, `echo '${OFF}' > docs/a.json`, `git commit -m 'disableAllHooks: true'`, `cp ${FILE} docs/a.json`], shell, asked), []);
   });
 });

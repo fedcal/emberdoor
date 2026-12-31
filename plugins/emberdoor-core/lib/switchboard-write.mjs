@@ -748,9 +748,7 @@ function readingWritesSwitchboard(text, cwd, reading, { depth, from, onlyReads, 
     const names = state.mentionsSwitchboard && t.includes('$') && !/[$\ufffe]/.test(from ?? '') && !lost('all') ? settled(t) : null;
     if (!names) return isProtected(t, state, from);
     if (from === null && names.some((n) => !isAbsolute(n) && SWITCHBOARD_FILES.includes(foldName(path.posix.basename(n))))) return true;
-    // A value from the environment can end in the folder itself: what comes after it must be none of the files.
-    const after = names.filter((n) => n.includes(SUBST)).map((n) => n.slice(n.lastIndexOf(SUBST) + 1).replace(/^[^/]*\/?/, '')).filter(Boolean);
-    return [...names, ...after.map((rest) => `${STATE_DIRS[0]}/${rest}`)].some((n) => isProtected(n, settledState, from));
+    return names.some((n) => isProtected(n, settledState, from));
   };
   // A target is judged once for each folder it is written from: nothing else in the answer changes from write to write.
   const judged = once((key) => {
