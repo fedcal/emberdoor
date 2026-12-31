@@ -12,9 +12,7 @@ import { lettingGo, mayApprove } from '../../core/tasks/may-approve.mjs';
 import { RULES_NAME, taskRulesOf } from '../../core/tasks/rules.mjs';
 import { answerOn, lackingFor } from '../../core/tasks/step-of.mjs';
 import { APPROVE } from '../../core/tasks/steps.mjs';
-
-/** The list of the tasks judges many at once, and one fetch is enough for all. Before a yes it is asked again. */
-const SHARED_MS = 10_000;
+import { shared } from './shared.mjs';
 
 export const isLocal = ({ source }) => source.provider === 'local';
 /** Whether the text can be read on the platform again before a yes. Of the others the last reading counts, and the page has its time. */
@@ -49,20 +47,6 @@ function briefOf({ text, language }) {
   const said = readAnalysis(text, { language });
   const wordsIn = (id) => { const one = said.ok && said.sections.find((part) => part.id === id && part.state === 'there'); return one ? text.slice(one.body, one.to).trim().split(/\r?\n[ \t]*\r?\n/)[0] : null; };
   return { outcome: wordsIn('outcome'), estimate: wordsIn('estimate'), outside: wordsIn('outside') };
-}
-
-/** One question for all who ask together. What was not read is not kept: who asks again after the network is back gets another answer. */
-function shared(ask, now, wasRead) {
-  let last = null;
-  return function read(folder, fresh = false) {
-    if (fresh || last?.folder !== folder || now().getTime() - last.at > SHARED_MS) {
-      const one = { folder, at: now().getTime(), answer: ask(folder) };
-      last = one;
-      const forget = () => { if (last === one) last = null; };
-      one.answer.then((value) => { if (!wasRead(value)) forget(); }, forget);
-    }
-    return last.answer;
-  };
 }
 
 const linesOf = ({ title, text, conditions }) => [title, text, ...conditions.map((one) => (typeof one === 'string' ? one : JSON.stringify(one)))].map((one) => one ?? '').join('\n');

@@ -108,7 +108,7 @@ test('a service is given those that were made before it, and every one has a fil
   const seen = {};
   await createTaskServices({ tell: () => {} }, [['store', ({ tasks }) => { seen.store = Object.keys(tasks); return {}; }], ['facts', ({ tasks }) => { seen.facts = Object.keys(tasks); return {}; }]]);
   assert.deepEqual(seen, { store: [], facts: ['store'] });
-  assert.deepEqual(MAKERS.map(([name]) => name), ['store', 'facts', 'drafts', 'history', 'writes', 'approvals', 'automatic', 'trial', 'production']);
+  assert.deepEqual(MAKERS.map(([name]) => name), ['store', 'facts', 'record', 'drafts', 'history', 'writes', 'approvals', 'automatic', 'trial', 'production']);
   for (const [name] of MAKERS) assert.ok(existsSync(new URL(`services/tasks/${name}.mjs`, SRC)), name);
 });
 

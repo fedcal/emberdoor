@@ -13,6 +13,7 @@ import { createDrafts } from './drafts.mjs';
 import { createFacts } from './facts.mjs';
 import { createHistory } from './history.mjs';
 import { createProduction } from './production.mjs';
+import { createRecord } from './record.mjs';
 import { createStore } from './store.mjs';
 import { createTrial } from './trial.mjs';
 import { createWrites } from './writes.mjs';
@@ -21,7 +22,7 @@ import { createWrites } from './writes.mjs';
 const APPROVES = 'approvals';
 
 export const MAKERS = Object.freeze([
-  ['store', createStore], ['facts', createFacts], ['drafts', createDrafts], ['history', createHistory], ['writes', createWrites],
+  ['store', createStore], ['facts', createFacts], ['record', createRecord], ['drafts', createDrafts], ['history', createHistory], ['writes', createWrites],
   [APPROVES, createApprovals], ['automatic', createAutomatic], ['trial', createTrial], ['production', createProduction],
 ]);
 
