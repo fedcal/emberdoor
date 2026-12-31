@@ -11,8 +11,8 @@ progetto per essere guardati. Non pubblica, non programma e non invia nulla, e n
 generatore di immagini, video o voce.
 
 Ogni controllo finisce allo stesso modo: **0** i controlli eseguiti sono passati, **1** ci sono
-difetti, **2** qualcosa non si è potuto misurare. Quando ci sono entrambi, l'esito è **2** e i difetti vengono
-comunque stampati. Ogni esecuzione stampa che cosa non copre. Un
+difetti, **2** qualcosa non si è potuto misurare. Quando ci sono entrambi, l'esito è **1** e vengono stampati
+entrambi gli elenchi. Ogni esecuzione stampa che cosa non copre. Un
 esito pulito non significa che un contenuto sia lecito, vero o buono. Questa non è una consulenza
 legale o professionale. I messaggi dei controlli sono in inglese.
 

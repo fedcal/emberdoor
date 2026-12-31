@@ -1,6 +1,6 @@
 // The dated limits of data/channels.json. No limit is written anywhere else.
 import { fileURLToPath } from 'node:url';
-import { defect, isDay, readJson, unmeasured } from './report.mjs';
+import { defect, isDay, note, readJson, unmeasured } from './report.mjs';
 import { extensionFits, isVideo } from './media.mjs';
 
 export const CHANNELS_FILE = fileURLToPath(new URL('../data/channels.json', import.meta.url));
@@ -75,7 +75,11 @@ export function checkMedia(ctx, channel, media, name, where) {
       ['video.minBytes', media.bytes, 'min', 'bytes', false], ['video.maxBytes', media.bytes, 'max', 'bytes', true],
       ['video.minRatio', ratio, 'min', 'width/height', false], ['video.maxRatio', ratio, 'max', 'width/height', false]]
     : [['image.maxBytes', media.bytes, 'max', 'bytes', false], ['image.maxPixels', media.width * media.height, 'max', 'pixels', false],
-      ['image.minRatio', ratio, 'min', 'width/height', false], ['image.maxRatio', ratio, 'max', 'width/height', false]];
+      ['image.minRatio', ratio, 'min', 'width/height', false], ['image.maxRatio', ratio, 'max', 'width/height', false],
+      ['image.minWidth', media.width, 'min', 'pixels wide', false], ['image.minHeight', media.height, 'min', 'pixels high', false]];
+  if (kind === 'image' && !ctx.rows.some((r) => r.channel === channel && (r.limit === 'image.minRatio' || r.limit === 'image.maxRatio'))) {
+    note(report, `${channel}: no dated limit on the shape of a picture, so the shape of ${name} was not checked`);
+  }
   for (const [key, actual, side, unit, required] of tests) {
     const row = limit(ctx, channel, key, { required });
     if (!row) continue;

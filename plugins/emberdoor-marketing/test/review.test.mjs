@@ -25,7 +25,8 @@ test('M1: a setting of the wrong type answers 2, it does not switch its check of
     const root = project(marketing);
     const dir = imageSet('<text id="t" x="80" y="200" font-size="24" fill="#fff">Small</text>');
     const r = run('check-image-set.mjs', [dir, '--root', root, '--on', ON]);
-    assert.equal(r.code, 2, `${JSON.stringify(marketing)}: ${r.out}`);
+    assert.equal(r.code, /^ +DEFECT/m.test(r.out) ? 1 : 2, `${JSON.stringify(marketing)}: ${r.out}`);
+    assert.match(r.out, /UNMEASURED/);
     assert.match(r.out, new RegExp(`marketing\\.${Object.keys(marketing)[0]}`));
   }
 });

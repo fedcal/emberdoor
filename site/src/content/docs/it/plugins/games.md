@@ -17,7 +17,8 @@ il 24 dicembre 2026. Il controllo delle risorse legge solo file e non richiede i
 :::
 
 Ogni controllo termina allo stesso modo: **0** ciò che è stato controllato è a posto, **1** ci sono
-difetti, **2** qualcosa non si è potuto misurare. La skill è `emberdoor-games:verify-game`.
+difetti, **2** qualcosa non si è potuto misurare. Con difetti e qualcosa di non misurato è **1**, e vengono
+stampati entrambi gli elenchi. La skill è `emberdoor-games:verify-game`.
 
 ## Un avvio a cui si può credere
 

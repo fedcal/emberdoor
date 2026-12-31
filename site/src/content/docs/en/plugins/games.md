@@ -16,7 +16,8 @@ The messages it recognises were read in the source of Godot 4.8, GUT 9.7.1 and g
 :::
 
 Each check ends the same way: **0** what was checked is clean, **1** there are defects, **2**
-something could not be measured. The skill is `emberdoor-games:verify-game`.
+something could not be measured. With defects and something not measured it is **1**, and both
+lists are printed. The skill is `emberdoor-games:verify-game`.
 
 ## A game run that can be believed
 

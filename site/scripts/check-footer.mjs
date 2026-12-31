@@ -56,5 +56,5 @@ if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1]
     console.error(`check-footer: ${missing.length} page(s) without the line and its link`);
     for (const page of missing) console.error(`  ${page}`);
     process.exitCode = 1;
-  } else console.log(`check-footer: ${pages.en} English and ${pages.it} Italian pages, each with the line and its link`);
+  } else console.log(`check-footer: ${pages.en} English and ${pages.it} Italian pages, each with the line and its link (404.html is not read)`);
 }

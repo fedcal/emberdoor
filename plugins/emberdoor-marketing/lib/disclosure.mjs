@@ -1,7 +1,7 @@
 // Paid relationship and AI use, as declared. A sentence of each platform's page is quoted here,
 // with its address and the day it was read. No conclusion about whether a duty applies is drawn.
 import { fileURLToPath } from 'node:url';
-import { defect, readJson, unmeasured } from './report.mjs';
+import { defect, note, readJson, unmeasured } from './report.mjs';
 
 export const NOTICE = 'This is not legal or professional advice.';
 
@@ -54,6 +54,7 @@ export function checkMadeWith(report, where, item, channels) {
   if (!item.realistic) return;
   for (const { channel, aiLabel } of channels) {
     const rule = AI_LABEL_RULES[channel];
+    if (!rule) note(report, `no label rule of ${channel} is recorded here: read the channel's page before publishing realistic AI content`);
     if (rule && aiLabel !== true) defect(report, where, `realistic AI content and no label planned for ${channel} ("aiLabel": true). ${rule.name}'s page says "${rule.quote}" Read ${rule.readOn}, ${rule.url}`);
   }
 }
@@ -61,7 +62,14 @@ export function checkMadeWith(report, where, item, channels) {
 /** Content a model made: generated, or helped by a model and looking real. */
 export const modelMade = (item) => item?.madeWith === 'ai-generated' || (item?.madeWith === 'ai-assisted' && item.realistic === true);
 
-/** Words that say a model made it, anywhere in the text, as whole words. */
+/** One spelling of apostrophes and hyphens, so "AI generated" and "AI-generated" are the same words. */
+const plain = (s) => s.replace(/’/g, "'").replace(/[-‐‑]/g, ' ');
+/** A word that denies what follows it, in the same clause. A list, not an understanding of the sentence. */
+const DENIAL = /(?<![\p{L}])(?:not|no|never|without|non|senza|mai|nessun[oa']?)(?![\p{L}])[^.!?,;:\n]{0,30}$/iu;
+
+/** Words that say a model made it, as whole words and not denied. */
 export function saysModelMade(text, wording = DEFAULT_AI_WORDING) {
-  return wording.some((w) => new RegExp(`(?<![\\p{L}\\p{N}])${escape(w)}(?![\\p{L}\\p{N}])`, 'iu').test(text));
+  const read = plain(text);
+  return wording.some((w) => [...read.matchAll(new RegExp(`(?<![\\p{L}\\p{N}])${escape(plain(w))}(?![\\p{L}\\p{N}])`, 'giu'))]
+    .some((m) => !DENIAL.test(read.slice(0, m.index))));
 }

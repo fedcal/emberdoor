@@ -130,8 +130,9 @@ jobs:
           npm install -g @anthropic-ai/claude-code@2.1.352
           node scripts/quickstart-timing.mjs --runs 3 --marketplace "$GITHUB_WORKSPACE"
 
-      - name: Time every hook (ROADMAP M100), published and never a gate
-        # Fifty runs a hook on every leg. No latency figure fails a build: the step fails only when a
+      - name: Time the hooks `bench hooks` measures (ROADMAP M100), published and never a gate
+        timeout-minutes: 10
+        # Fifty runs of each of the seven hooks that command measures, not of every registered one, on every leg. No latency figure fails a build: the step fails only when a
         # hook could not be timed. release.yml attaches these files to the release.
         run: |
           set -euo pipefail

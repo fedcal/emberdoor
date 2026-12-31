@@ -149,8 +149,11 @@ jobs:
             --repo "$GITHUB_REPOSITORY" --json databaseId --jq '.[0].databaseId // empty')
           test -n "$run" || { echo "::error::no successful Validate run to take the timings from"; exit 1; }
           # A run made before the timings were kept has none: said in the log, and a re-run of an old tag goes on.
-          gh run download "$run" --repo "$GITHUB_REPOSITORY" --pattern 'bench-hooks-*' --dir "$RUNNER_TEMP/bench" \
-            || { echo "::warning::the Validate run $run holds no hook timings; none published"; exit 0; }
+          # Any other failure of the download fails the step.
+          count=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$run/artifacts" --paginate \
+            --jq '.artifacts[] | select(.name | startswith("bench-hooks-")) | .name' | wc -l)
+          if [ "$count" -eq 0 ]; then echo "::warning::the Validate run $run holds no hook timings; none published"; exit 0; fi
+          gh run download "$run" --repo "$GITHUB_REPOSITORY" --pattern 'bench-hooks-*' --dir "$RUNNER_TEMP/bench"
           gh release upload "$TAG" "$RUNNER_TEMP"/bench/*/bench-hooks-*.json --clobber --repo "$GITHUB_REPOSITORY"
 
   smoke-install:

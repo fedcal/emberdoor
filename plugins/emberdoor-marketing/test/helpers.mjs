@@ -6,7 +6,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 export const PLUGIN = fileURLToPath(new URL('..', import.meta.url));
-export const ON = '2026-12-24';
+export const ON = '2026-12-31';
 
 export const tmp = () => fs.mkdtempSync(path.join(os.tmpdir(), 'mkt-'));
 

@@ -61,8 +61,8 @@ Content a model made (`ai-generated`, or `ai-assisted` and `realistic`) says so 
 first scene and in the description, with one of the words in `data/disclosure.json` (`aiWording`,
 proposed by the plugin). Never add them to a video nobody has changed to carry them.
 
-Exit 0 passed, 1 defects, 2 not measured. 2 wins
-over 1: with 2, read the defects printed too. Loudness has no default target: with
+Exit 0 passed, 1 defects, 2 not measured and no
+defect found. With both, the code is 1 and both lists are printed: read the two. Loudness has no default target: with
 `marketing.loudnessTarget` set and no ffmpeg on the machine the answer is 2, and installing it is the
 person's choice. Quote the `Not covered` line. This is not legal or professional advice.
 

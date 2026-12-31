@@ -5,7 +5,7 @@
 //   node check-video.mjs <folder> [--root <project>] [--on YYYY-MM-DD] [--json] [--ffmpeg <path>]
 //
 // Exit 0 passed, 1 defects, 2 something could not be measured
-// (2 wins over 1; the defects found are still printed).
+// (with both, 1 wins and both lists are printed).
 import fs from 'node:fs';
 import path from 'node:path';
 import { checkMedia } from '../lib/channels.mjs';
