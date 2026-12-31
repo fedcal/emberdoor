@@ -7,8 +7,7 @@
     "sources": [
       {
         "instrument": "ISO/IEC 27001",
-        "url": "https://www.iso.org/standard/27001",
-        "note": "Host blocks automated requests (HTTP 403 on check); URL is the canonical entry point and was not machine-verified. The standard itself is paywalled."
+        "note": "Named by its identifier only. The standard is sold and was not read. The words in brackets and the requirement of each gbl-iso27001 control are our own description of what to look for, not the title or the text of the standard: read the control by its number in your own copy."
       },
       {
         "instrument": "NIST Cybersecurity Framework",
@@ -45,8 +44,7 @@
       },
       {
         "instrument": "ISO/IEC 40500:2025 (W3C WCAG 2.2)",
-        "url": "https://www.iso.org/standard/91029.html",
-        "note": "Edition read in the ISO catalogue on 2026-11-29 by a research sweep, not re-read when this entry was added. ISO/IEC 40500:2012 (WCAG 2.0) is withdrawn. No checkedOn: the URL was not re-checked."
+        "note": "Named by its identifier only. Edition 2 and the withdrawal of ISO/IEC 40500:2012 (WCAG 2.0) were read on 2026-12-31 in ISO Open Data, file of 2026-12-09 (Open Data Commons Attribution License)."
       },
       {
         "instrument": "ISO/IEC 27701:2025, edition 2.0",
@@ -73,8 +71,8 @@
     {
       "controlId": "gbl-iso27001-a5-1-policy",
       "theme": "governance",
-      "instrument": "ISO/IEC 27001:2022 Annex A 5.1 (Policies for information security)",
-      "requirement": "An information security policy set is defined, approved by management, published, communicated to relevant personnel and reviewed at planned intervals.",
+      "instrument": "ISO/IEC 27001:2022 Annex A 5.1 (written security rules that managers stand behind)",
+      "requirement": "The organisation has written security rules, somebody in charge has approved them, the people they bind can find them, and a date is set to look at them again.",
       "appliesWhen": {
         "always": true
       },
@@ -88,8 +86,8 @@
     {
       "controlId": "gbl-iso27001-a5-15-access",
       "theme": "security",
-      "instrument": "ISO/IEC 27001:2022 Annex A 5.15 (Access control)",
-      "requirement": "Rules for physical and logical access to information and other associated assets are established and implemented on the basis of business and information security requirements.",
+      "instrument": "ISO/IEC 27001:2022 Annex A 5.15 (who may reach what, and why)",
+      "requirement": "It is written who may enter which places and use which systems and data, the reason comes from the work and from the risk, and the systems enforce it.",
       "appliesWhen": {
         "always": true
       },
@@ -103,8 +101,8 @@
     {
       "controlId": "gbl-iso27001-a5-19-suppliers",
       "theme": "governance",
-      "instrument": "ISO/IEC 27001:2022 Annex A 5.19 (Information security in supplier relationships)",
-      "requirement": "Processes and procedures manage the information security risks associated with the use of supplier products and services.",
+      "instrument": "ISO/IEC 27001:2022 Annex A 5.19 (risks that come with suppliers)",
+      "requirement": "Before and while a supplier is used, somebody looks at the security risk its product or service brings, and there is a set way to deal with it.",
       "appliesWhen": {
         "always": true
       },
@@ -118,8 +116,8 @@
     {
       "controlId": "gbl-iso27001-a5-23-cloud",
       "theme": "security",
-      "instrument": "ISO/IEC 27001:2022 Annex A 5.23 (Information security for use of cloud services)",
-      "requirement": "Processes for acquisition, use, management and exit from cloud services are established in accordance with the organisation's information security requirements.",
+      "instrument": "ISO/IEC 27001:2022 Annex A 5.23 (cloud services from the first contract to the way out)",
+      "requirement": "For each cloud service it is decided how it is chosen, used, looked after and left, and the choice follows the security needs of the organisation.",
       "appliesWhen": {
         "anyOf": [
           "deployment.saas",
@@ -138,8 +136,8 @@
     {
       "controlId": "gbl-iso27001-a5-24-incident",
       "theme": "resilience",
-      "instrument": "ISO/IEC 27001:2022 Annex A 5.24 and A 5.26 (Incident management planning, preparation and response)",
-      "requirement": "Incident management responsibilities and procedures are planned and prepared, and information security incidents are responded to in accordance with documented procedures.",
+      "instrument": "ISO/IEC 27001:2022 Annex A 5.24 and A 5.26 (ready for an incident, and acting on it)",
+      "requirement": "Before anything happens it is written who does what in a security incident, and when one happens the written steps are followed.",
       "appliesWhen": {
         "always": true
       },
@@ -153,8 +151,8 @@
     {
       "controlId": "gbl-iso27001-a5-30-continuity",
       "theme": "resilience",
-      "instrument": "ISO/IEC 27001:2022 Annex A 5.30 (ICT readiness for business continuity)",
-      "requirement": "ICT readiness is planned, implemented, maintained and tested against business continuity objectives and ICT continuity requirements.",
+      "instrument": "ISO/IEC 27001:2022 Annex A 5.30 (systems that come back in the time the business needs)",
+      "requirement": "The time in which each system must be back, and the data that may be lost, are set from what the business needs, and recovery is prepared and tried out.",
       "appliesWhen": {
         "always": true
       },
@@ -168,8 +166,8 @@
     {
       "controlId": "gbl-iso27001-a5-34-pii",
       "theme": "privacy",
-      "instrument": "ISO/IEC 27001:2022 Annex A 5.34 (Privacy and protection of PII)",
-      "requirement": "Requirements for the preservation of privacy and protection of personally identifiable information are identified and met according to applicable legislation, regulation and contractual requirements.",
+      "instrument": "ISO/IEC 27001:2022 Annex A 5.34 (personal data handled as laws and contracts ask)",
+      "requirement": "The organisation knows which laws and contracts protect the personal data it holds, and does what they ask.",
       "appliesWhen": {
         "allOf": [
           "data.personal"
@@ -185,8 +183,8 @@
     {
       "controlId": "gbl-iso27001-a6-3-training",
       "theme": "governance",
-      "instrument": "ISO/IEC 27001:2022 Annex A 6.3 (Information security awareness, education and training)",
-      "requirement": "Personnel and relevant interested parties receive appropriate information security awareness, education and training and regular updates relevant to their job function.",
+      "instrument": "ISO/IEC 27001:2022 Annex A 6.3 (people who know the risks of their own job)",
+      "requirement": "Staff, and outsiders who need it, learn about security when they start and again later, with content that fits the job they do.",
       "appliesWhen": {
         "always": true
       },
@@ -199,8 +197,8 @@
     {
       "controlId": "gbl-iso27001-a8-8-vulns",
       "theme": "security",
-      "instrument": "ISO/IEC 27001:2022 Annex A 8.8 (Management of technical vulnerabilities)",
-      "requirement": "Information about technical vulnerabilities of information systems in use is obtained, exposure evaluated and appropriate measures taken.",
+      "instrument": "ISO/IEC 27001:2022 Annex A 8.8 (known weaknesses found and dealt with)",
+      "requirement": "Somebody follows news of weaknesses in the software and systems in use, works out whether the organisation is exposed, and fixes or contains them.",
       "appliesWhen": {
         "always": true
       },
@@ -214,8 +212,8 @@
     {
       "controlId": "gbl-iso27001-a8-10-deletion",
       "theme": "privacy",
-      "instrument": "ISO/IEC 27001:2022 Annex A 8.10 (Information deletion)",
-      "requirement": "Information stored in information systems, devices or in any other storage media is deleted when no longer required.",
+      "instrument": "ISO/IEC 27001:2022 Annex A 8.10 (data that goes away when nobody needs it)",
+      "requirement": "When data is not needed any more it is removed from every place that holds it, copies and backups included.",
       "appliesWhen": {
         "always": true
       },
@@ -229,8 +227,8 @@
     {
       "controlId": "gbl-iso27001-a8-12-leakage",
       "theme": "security",
-      "instrument": "ISO/IEC 27001:2022 Annex A 8.12 (Data leakage prevention)",
-      "requirement": "Data leakage prevention measures are applied to systems, networks and other devices that process, store or transmit sensitive information.",
+      "instrument": "ISO/IEC 27001:2022 Annex A 8.12 (keeping sensitive data from getting out)",
+      "requirement": "Where sensitive data is handled, something is in place that stops it from getting out or notices when it does.",
       "appliesWhen": {
         "anyOf": [
           "data.personal",
@@ -248,8 +246,8 @@
     {
       "controlId": "gbl-iso27001-a8-15-logging",
       "theme": "security",
-      "instrument": "ISO/IEC 27001:2022 Annex A 8.15 and A 8.16 (Logging and monitoring activities)",
-      "requirement": "Logs recording activities, exceptions, faults and other relevant events are produced, stored, protected and analysed, and networks, systems and applications are monitored for anomalous behaviour.",
+      "instrument": "ISO/IEC 27001:2022 Annex A 8.15 and A 8.16 (a record of what happened, and somebody watching)",
+      "requirement": "Systems keep a protected record of what users did and what went wrong, somebody reads it, and unusual behaviour raises an alert.",
       "appliesWhen": {
         "always": true
       },
@@ -263,8 +261,8 @@
     {
       "controlId": "gbl-iso27001-a8-24-crypto",
       "theme": "security",
-      "instrument": "ISO/IEC 27001:2022 Annex A 8.24 (Use of cryptography)",
-      "requirement": "Rules for the effective use of cryptography, including cryptographic key management, are defined and implemented.",
+      "instrument": "ISO/IEC 27001:2022 Annex A 8.24 (encryption and keys used by rule)",
+      "requirement": "It is decided where encryption is used and with which methods, and how keys are made, kept, changed and withdrawn; the systems follow it.",
       "appliesWhen": {
         "always": true
       },
@@ -278,8 +276,8 @@
     {
       "controlId": "gbl-iso27001-a8-25-sdlc",
       "theme": "security",
-      "instrument": "ISO/IEC 27001:2022 Annex A 8.25, A 8.26 and A 8.28 (Secure development life cycle, application security requirements, secure coding)",
-      "requirement": "Rules for secure development are established and applied, security requirements are specified for applications, and secure coding principles are applied to software development.",
+      "instrument": "ISO/IEC 27001:2022 Annex A 8.25, A 8.26 and A 8.28 (software built with security in mind from the start)",
+      "requirement": "Each application has written security needs, developers follow agreed rules for safe code, and the way software is built includes security at every step.",
       "appliesWhen": {
         "always": true
       },
@@ -293,8 +291,8 @@
     {
       "controlId": "gbl-iso27001-a8-31-envsep",
       "theme": "security",
-      "instrument": "ISO/IEC 27001:2022 Annex A 8.31 and A 8.32 (Separation of environments, change management)",
-      "requirement": "Development, test and production environments are separated and secured, and changes to information processing facilities and systems are subject to change management procedures.",
+      "instrument": "ISO/IEC 27001:2022 Annex A 8.31 and A 8.32 (production kept apart, and changes under control)",
+      "requirement": "Work on new software cannot touch production by accident, each environment is protected, and a change to a system is asked for, checked and approved before it goes in.",
       "appliesWhen": {
         "always": true
       },
@@ -308,7 +306,7 @@
     {
       "controlId": "gbl-iso27701-role",
       "theme": "privacy",
-      "instrument": "ISO/IEC 27701:2025 (Privacy information management systems — requirements and guidance)",
+      "instrument": "ISO/IEC 27701:2025 (management of privacy, for those who decide on personal data and those who process it for others)",
       "requirement": "Not verified: the text is sold. Our own check, not what a clause says: the organisation's role (PII controller, PII processor or both) is documented for each processing activity.",
       "appliesWhen": {
         "allOf": [
@@ -327,7 +325,7 @@
     {
       "controlId": "gbl-iso27701-minimisation",
       "theme": "privacy",
-      "instrument": "ISO/IEC 27701:2025 (Privacy information management systems — requirements and guidance)",
+      "instrument": "ISO/IEC 27701:2025 (management of privacy, for those who decide on personal data and those who process it for others)",
       "requirement": "Not verified: the text is sold. Our own check, not what a clause says: each field of personal data collected serves a purpose that is documented.",
       "appliesWhen": {
         "allOf": [

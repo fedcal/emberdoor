@@ -7,6 +7,13 @@ lockstep: one release number, one tag `vX.Y.Z`.
 
 ## [Unreleased]
 
+### Changed
+
+- **The `global-baseline` pack describes the controls of ISO/IEC 27001 and ISO/IEC 27701 in our own words.** Until now it
+  repeated the titles of 15 Annex A controls and sentences close to the standard, which is sold. The numbers and the control
+  ids are the same, so the records you already have still match. Links to the ISO site are gone from the pack: a standard is
+  named by its number. To read the exact words, use your own copy.
+
 ## [0.3.9] — 2026-12-31
 
 ### Added

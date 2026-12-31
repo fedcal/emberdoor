@@ -78,23 +78,23 @@ Controls by severity: critical 4, high 21, medium 14, low 1. Themes: `accessibil
 
 | Control | Theme | Severity | Instrument | Applies when |
 |---|---|---|---|---|
-| `gbl-iso27001-a5-1-policy` | governance | medium | ISO/IEC 27001:2022 Annex A 5.1 (Policies for information security) | always |
-| `gbl-iso27001-a5-15-access` | security | high | ISO/IEC 27001:2022 Annex A 5.15 (Access control) | always |
-| `gbl-iso27001-a5-19-suppliers` | governance | medium | ISO/IEC 27001:2022 Annex A 5.19 (Information security in supplier relationships) | always |
-| `gbl-iso27001-a5-23-cloud` | security | medium | ISO/IEC 27001:2022 Annex A 5.23 (Information security for use of cloud services) | any of `deployment.saas`, `deployment.multi-region`, `deployment.eu`, `deployment.us` |
-| `gbl-iso27001-a5-24-incident` | resilience | high | ISO/IEC 27001:2022 Annex A 5.24 and A 5.26 (Incident management planning, preparation and response) | always |
-| `gbl-iso27001-a5-30-continuity` | resilience | high | ISO/IEC 27001:2022 Annex A 5.30 (ICT readiness for business continuity) | always |
-| `gbl-iso27001-a5-34-pii` | privacy | high | ISO/IEC 27001:2022 Annex A 5.34 (Privacy and protection of PII) | all of `data.personal` |
-| `gbl-iso27001-a6-3-training` | governance | low | ISO/IEC 27001:2022 Annex A 6.3 (Information security awareness, education and training) | always |
-| `gbl-iso27001-a8-8-vulns` | security | high | ISO/IEC 27001:2022 Annex A 8.8 (Management of technical vulnerabilities) | always |
-| `gbl-iso27001-a8-10-deletion` | privacy | high | ISO/IEC 27001:2022 Annex A 8.10 (Information deletion) | always |
-| `gbl-iso27001-a8-12-leakage` | security | high | ISO/IEC 27001:2022 Annex A 8.12 (Data leakage prevention) | any of `data.personal`, `data.financial`, `data.health` |
-| `gbl-iso27001-a8-15-logging` | security | high | ISO/IEC 27001:2022 Annex A 8.15 and A 8.16 (Logging and monitoring activities) | always |
-| `gbl-iso27001-a8-24-crypto` | security | high | ISO/IEC 27001:2022 Annex A 8.24 (Use of cryptography) | always |
-| `gbl-iso27001-a8-25-sdlc` | security | medium | ISO/IEC 27001:2022 Annex A 8.25, A 8.26 and A 8.28 (Secure development life cycle, application security requirements, secure coding) | always |
-| `gbl-iso27001-a8-31-envsep` | security | high | ISO/IEC 27001:2022 Annex A 8.31 and A 8.32 (Separation of environments, change management) | always |
-| `gbl-iso27701-role` | privacy | medium | ISO/IEC 27701:2025 (Privacy information management systems — requirements and guidance) | all of `data.personal` |
-| `gbl-iso27701-minimisation` | privacy | medium | ISO/IEC 27701:2025 (Privacy information management systems — requirements and guidance) | all of `data.personal` |
+| `gbl-iso27001-a5-1-policy` | governance | medium | ISO/IEC 27001:2022 Annex A 5.1 (written security rules that managers stand behind) | always |
+| `gbl-iso27001-a5-15-access` | security | high | ISO/IEC 27001:2022 Annex A 5.15 (who may reach what, and why) | always |
+| `gbl-iso27001-a5-19-suppliers` | governance | medium | ISO/IEC 27001:2022 Annex A 5.19 (risks that come with suppliers) | always |
+| `gbl-iso27001-a5-23-cloud` | security | medium | ISO/IEC 27001:2022 Annex A 5.23 (cloud services from the first contract to the way out) | any of `deployment.saas`, `deployment.multi-region`, `deployment.eu`, `deployment.us` |
+| `gbl-iso27001-a5-24-incident` | resilience | high | ISO/IEC 27001:2022 Annex A 5.24 and A 5.26 (ready for an incident, and acting on it) | always |
+| `gbl-iso27001-a5-30-continuity` | resilience | high | ISO/IEC 27001:2022 Annex A 5.30 (systems that come back in the time the business needs) | always |
+| `gbl-iso27001-a5-34-pii` | privacy | high | ISO/IEC 27001:2022 Annex A 5.34 (personal data handled as laws and contracts ask) | all of `data.personal` |
+| `gbl-iso27001-a6-3-training` | governance | low | ISO/IEC 27001:2022 Annex A 6.3 (people who know the risks of their own job) | always |
+| `gbl-iso27001-a8-8-vulns` | security | high | ISO/IEC 27001:2022 Annex A 8.8 (known weaknesses found and dealt with) | always |
+| `gbl-iso27001-a8-10-deletion` | privacy | high | ISO/IEC 27001:2022 Annex A 8.10 (data that goes away when nobody needs it) | always |
+| `gbl-iso27001-a8-12-leakage` | security | high | ISO/IEC 27001:2022 Annex A 8.12 (keeping sensitive data from getting out) | any of `data.personal`, `data.financial`, `data.health` |
+| `gbl-iso27001-a8-15-logging` | security | high | ISO/IEC 27001:2022 Annex A 8.15 and A 8.16 (a record of what happened, and somebody watching) | always |
+| `gbl-iso27001-a8-24-crypto` | security | high | ISO/IEC 27001:2022 Annex A 8.24 (encryption and keys used by rule) | always |
+| `gbl-iso27001-a8-25-sdlc` | security | medium | ISO/IEC 27001:2022 Annex A 8.25, A 8.26 and A 8.28 (software built with security in mind from the start) | always |
+| `gbl-iso27001-a8-31-envsep` | security | high | ISO/IEC 27001:2022 Annex A 8.31 and A 8.32 (production kept apart, and changes under control) | always |
+| `gbl-iso27701-role` | privacy | medium | ISO/IEC 27701:2025 (management of privacy, for those who decide on personal data and those who process it for others) | all of `data.personal` |
+| `gbl-iso27701-minimisation` | privacy | medium | ISO/IEC 27701:2025 (management of privacy, for those who decide on personal data and those who process it for others) | all of `data.personal` |
 | `gbl-soc2-cc-governance` | governance | medium | SOC 2 Trust Services Criteria — Common Criteria (control environment, risk assessment, monitoring) | any of `deployment.saas`, `org.processor`, `users.business` |
 | `gbl-soc2-cc6-logical-access` | security | high | SOC 2 Trust Services Criteria — logical and physical access controls | any of `deployment.saas`, `org.processor`, `users.business` |
 | `gbl-soc2-availability` | resilience | medium | SOC 2 Trust Services Criteria — Availability | any of `deployment.saas` |
