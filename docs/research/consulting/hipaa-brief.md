@@ -25,7 +25,8 @@ Not read:
   guidance of H38.
 - Part 162 beyond its applicability: the transaction standards and code sets are not described here.
 
-The links go to the current eCFR text. The version read is the one of 2026-12-28.
+The links go to the current eCFR text, for a person. The version read is the one of 2026-12-28. The site sends
+automated requests for those pages elsewhere (HTTP 302), so a check by software uses the versioner address above.
 
 ## Statements
 
