@@ -9,7 +9,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 
-import { DISK_MS, MAX_MS, MAX_STEPS, gitLimit, refuseTooLarge, startBudget, step, stepDisk, stopBudget } from '../lib/judge-budget.mjs';
+import { DISK_MS, MAX_MS, MAX_STEPS, gitLimit, refuseTooLarge, startBudget, step, stepDisk, stopBudget, withOwnSteps } from '../lib/judge-budget.mjs';
 import * as call from '../lib/decide-call.mjs';
 import { queue } from '../lib/decisions.mjs';
 import { ON, cleanUp, project } from './helpers/decision-project.mjs';
@@ -213,4 +213,20 @@ test('the limit of a git command is a whole number between 200 and 4000 ms, what
     assert.equal(gitLimit(), limit);
   }
   stopBudget();
+});
+
+test('a part with steps of its own takes none from the rest, and answers for itself when they are used up', () => {
+  const refused = [];
+  let now = 0;
+  startBudget((past) => { refused.push(past); throw new Error('ended'); }, { maxSteps: 1_000_000, now: () => now });
+  step(900_000);
+  assert.equal(withOwnSteps(() => { step(900_000); return 'done'; }, 'past'), 'done');
+  assert.equal(withOwnSteps(() => { step(1_000_001); return 'done'; }, 'past'), 'past');
+  step(90_000);
+  assert.deepEqual(refused, []);
+  now = MAX_MS + 1;
+  assert.throws(() => withOwnSteps(() => step(200_000), 'past'), /ended/, 'the clock is one for all');
+  assert.equal(stopBudget(), 990_000);
+  assert.deepEqual(refused, ['time']);
+  assert.equal(withOwnSteps(() => 'no limit', 'past'), 'no limit');
 });

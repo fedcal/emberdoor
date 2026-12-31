@@ -15,7 +15,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import {
-  readGateInput, addContext, failClosedOnCrash, setGateCwd, toolInputOf, payloadCwd, failClosed, gatePolicy, projectRoot, policyOverride, decide, noOpinion, recordMetric,
+  readGateInput, addContext, failClosedOnCrash, setGateCwd, toolInputOf, payloadCwd, failClosed, tooLargeReason, gatePolicy, projectRoot, policyOverride, decide, noOpinion, recordMetric,
 } from '../lib/emberdoor.mjs';
 import { gateRuntimeBlock } from '../lib/preflight.mjs';
 import { isKnownAnywhere, ledgerFile, sessionDirName } from '../lib/read-ledger.mjs';
@@ -94,7 +94,7 @@ const isConfiguration = (at) => Boolean(personalLayer || linked) || at.names.som
 const configurationReason = (at) => (personalLayer ? layerReason(personalLayer) : switchboardReason(linked ?? at.rel));
 if (!policy || policy.cfg.enforcement === 'off') {
   // A payload over the read cap names a file nobody saw (issue #229): asked here too.
-  if (tooLarge) decide('PreToolUse', 'ask', 'Emberdoor gate `guard-write` could not read this write: the call is larger than a hook may read, so nothing shows that it leaves the Emberdoor configuration files alone.');
+  if (tooLarge) decide('PreToolUse', 'ask', tooLargeReason('guard-write', 'write'));
   if (!policy && personalLayer) decide('PreToolUse', 'ask', layerReason(personalLayer));
   if (policy && targets.length) {
     const at = writeNames({ policy, stateRoot, cwd: sessionCwd, file });
@@ -115,7 +115,7 @@ if (runtimeBlock) {
   recordMetric(root, { kind: 'gate_blocked', gate: 'runtime-unsupported', tool: String(input.tool_name || 'Write').slice(0, 200) });
   decide('PreToolUse', 'deny', runtimeBlock.reason);
 }
-if (unreadable) failClosed(root, 'guard-write', unreadable, input);
+if (unreadable) failClosed(root, 'guard-write', unreadable, input, { tooLarge, what: 'write' });
 if (!file) noOpinion();
 // Where the write lands, under every name a rule can match it by: relative to the session's
 // working directory as the tool resolves it, to every governing root, and through symlinks
@@ -141,13 +141,8 @@ if (second) {
 }
 
 // The state of a record under `industry/` is one of a closed list, with no verdict in it (lib/record-states.mjs).
-if (isRecordFile(where.target)) {
-  const strange = await strangeState(afterTool(textOf(where.target), ti) ?? content);
-  if (strange) {
-    recordMetric(root, { kind: 'gate_blocked', gate: 'record-state', file: rel });
-    decide('PreToolUse', 'deny', recordStateReason(strange, rel));
-  }
-}
+// Asked last of the questions, so that no yes to it carries a write that another rule stops.
+const strange = isRecordFile(where.target) ? await strangeState(afterTool(textOf(where.target), ti) ?? content) : null;
 
 // M98: the project's own rules (lib/user-rules-gate.mjs), read before each question below: a person's yes to it must
 // not carry a write that the project blocks. Text taken out is read only from the field the tool uses.
@@ -196,6 +191,12 @@ if (hit && (isAlwaysAsked(hit) || !policyOverride(policy, 'protected-path'))) {
   ownRules();
   recordMetric(root, { kind: 'gate_escalated', gate: 'protected-path', file: rel });
   decide('PreToolUse', 'ask', protectedReason({ ...where, hit }));
+}
+
+if (strange) {
+  ownRules();
+  recordMetric(root, { kind: 'gate_escalated', gate: 'record-state', file: rel });
+  decide('PreToolUse', 'ask', `Emberdoor gate \`record-state\`: ${recordStateReason(strange, rel)}`);
 }
 
 const goesOn = async (...said) => {

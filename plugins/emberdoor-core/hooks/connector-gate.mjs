@@ -211,7 +211,7 @@ function gate(input, policy) {
 }
 
 failClosedOnCrash('connector-gate');
-const { input, problem } = await readGateInput();
+const { input, problem, tooLarge } = await readGateInput();
 setGateCwd(payloadCwd(input));
 const unreadable = problem || (typeof input.tool_name === 'string' ? null : 'tool_name is missing or not a string');
 if (!unreadable && !input.tool_name.startsWith('mcp__')) noOpinion();
@@ -251,7 +251,7 @@ if (cfg.connectors && cfg.connectors.gate === false && cfg.securityLevels?.conne
 // Fail closed (Hazard H1, 2026-12-05): a call whose tool name cannot be read cannot be
 // classified, and this hook only runs for mcp__ calls. Deny, not ask: an `ask` needs the JSON
 // channel, which a harness sending a foreign payload may not read either.
-if (unreadable) failClosed(root, 'connector-gate', unreadable, input);
+if (unreadable) failClosed(root, 'connector-gate', unreadable, input, { tooLarge });
 try {
   gate(input, { ...policy, cfg });
 } catch (e) {

@@ -679,8 +679,8 @@
         "record-state"
       ],
       "what": "a record whose state is outside the closed list",
-      "gate": "deny",
-      "warn": "deny"
+      "gate": "ask",
+      "warn": "ask"
     }
   ],
   "ownKey": [

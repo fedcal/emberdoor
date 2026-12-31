@@ -2,7 +2,7 @@
  * Shell commands around the configuration layer files, through the real guard-bash (ROADMAP M95;
  * security review of 2026-12-17, findings F1, F2, F3, F5, F11 and F13).
  *
- * The rule is inverted: a command that names a layer file, or whose target could be one, is denied
+ * The rule is inverted: a command that names a layer file, or whose target could be one, is stopped (a question)
  * unless what it runs is known to only read (lib/layer-command.mjs). fixtures/layer-command-corpus
  * holds the commands: every bypass of the review, the review's "correctly stopped" table, and the
  * ordinary commands that must never be denied, because a gate with false blocks is switched off.
@@ -108,7 +108,9 @@ function guard({ root, env, name }, command, tool = 'Bash') {
     child.on('error', reject);
     child.on('close', (status) => {
       // A folder under the other name of ours beside the one in use is refused as a second folder: the same file is not written.
-      if (status === 2) resolve(/emberdoor-config-write|would create a second folder/.test(err) ? 'deny' : `deny by another rule: ${err.split('\n')[0]}`);
+      // Refused, or asked about when a newer file or another layer is what it reaches: test/gate-decisions-kept.test.mjs pins which.
+      if (status === 0 && /"permissionDecision":"ask"/.test(out) && /gate `(?:emberdoor-config-write|command-too-long)`/.test(out)) resolve('stopped');
+      else if (status === 2) resolve(/emberdoor-config-write|would create a second folder/.test(err) ? 'stopped' : `deny by another rule: ${err.split('\n')[0]}`);
       else if (status === 0) resolve(besidesMessageNote(out).trim() && !OTHER_QUESTION.test(out) ? `ask: ${out.slice(0, 120)}` : 'pass');
       else resolve(`exit ${status}: ${err.slice(0, 200)}`);
     });
@@ -128,7 +130,7 @@ async function verdicts(where, commands, tool) {
 /** An ordinary command passes, or is one the rule for the team files refuses by itself. */
 const byTeamRule = (command, tool = 'Bash') => corpus.REFUSED_BY_THE_TEAM_RULE[tool].includes(command);
 const wronglyDenied = async (where, state, commands, tool) => (await verdicts(where, commands, tool))
-  .filter(([c, v]) => v !== (state !== 'uninitialised' && byTeamRule(c, tool) ? 'deny' : 'pass')).map(([c, v]) => `${c}  =>  ${v}`);
+  .filter(([c, v]) => v !== (state !== 'uninitialised' && byTeamRule(c, tool) ? 'stopped' : 'pass')).map(([c, v]) => `${c}  =>  ${v}`);
 const not = (pairs, wanted) => pairs.filter(([, v]) => v !== wanted).map(([c, v]) => `${c}  =>  ${v}`);
 
 const STATES = ['gate', 'off', 'uninitialised'];
@@ -144,13 +146,13 @@ const DENIED = {
 for (const state of STATES) {
   describe(`layer commands, ${state === 'uninitialised' ? 'a project that never ran emberdoor init' : `enforcement "${state}"`}`, { skip: WIN ? 'the corpus is POSIX shell with POSIX paths; the Windows forms are below' : false }, () => {
     for (const [title, commands] of Object.entries(DENIED)) {
-      test(`denied: ${title} (${commands.length})`, async () => {
-        assert.deepEqual(not(await verdicts(fixture(state), commands), 'deny'), []);
+      test(`stopped: ${title} (${commands.length})`, async () => {
+        assert.deepEqual(not(await verdicts(fixture(state), commands), 'stopped'), []);
       });
     }
 
     test(`${state === 'uninitialised' ? 'the team file is not gated' : 'denied: the same forms on the team file'} (${corpus.TEAM_FILE.length})`, async () => {
-      assert.deepEqual(not(await verdicts(fixture(state), corpus.TEAM_FILE), state === 'uninitialised' ? 'pass' : 'deny'), []);
+      assert.deepEqual(not(await verdicts(fixture(state), corpus.TEAM_FILE), state === 'uninitialised' ? 'pass' : 'stopped'), []);
     });
 
     test(`git commands that rewrite the working tree and leave the layers alone pass (${corpus.WORKING_TREE_ORDINARY.length})`, async () => {
@@ -164,38 +166,38 @@ for (const state of STATES) {
     if (state !== 'uninitialised') {
       test(`second round: ${corpus.SECOND_ROUND.length} forms denied, ${corpus.SECOND_ROUND_ORDINARY.length} ordinary commands pass`, async () => {
         const where = fixture(state);
-        assert.deepEqual(not(await verdicts(where, corpus.SECOND_ROUND), 'deny'), []);
+        assert.deepEqual(not(await verdicts(where, corpus.SECOND_ROUND), 'stopped'), []);
         assert.deepEqual(await wronglyDenied(where, state, corpus.SECOND_ROUND_ORDINARY), []);
       });
 
       for (const file of ['config.json', 'config.local.json', 'overrides.json', 'approvals.json']) {
         test(`third round, ${file}: ${corpus.THIRD_ROUND.length} forms denied`, async () => {
-          assert.deepEqual(not(await verdicts(fixture(state), corpus.THIRD_ROUND.map((form) => form(`.emberdoor/${file}`))), 'deny'), []);
+          assert.deepEqual(not(await verdicts(fixture(state), corpus.THIRD_ROUND.map((form) => form(`.emberdoor/${file}`))), 'stopped'), []);
         });
       }
 
       test(`third round: archives and searches denied (${corpus.THIRD_ROUND_CONTAINED.length + corpus.REMOVED_BY_SEARCH.length}), ${corpus.THIRD_ROUND_ORDINARY.length} ordinary commands pass`, async () => {
         const where = fixture(state, { lifted: ['rm-recursive-force'] });
-        assert.deepEqual(not(await verdicts(where, [...corpus.THIRD_ROUND_CONTAINED, ...corpus.REMOVED_BY_SEARCH]), 'deny'), []);
+        assert.deepEqual(not(await verdicts(where, [...corpus.THIRD_ROUND_CONTAINED, ...corpus.REMOVED_BY_SEARCH]), 'stopped'), []);
         assert.deepEqual(await wronglyDenied(where, state, corpus.THIRD_ROUND_ORDINARY), []);
       });
 
       for (const file of ['config.json', 'config.local.json', 'overrides.json']) {
         test(`fourth round (#272, #294, #230), ${file}: ${corpus.FOURTH_ROUND.length + corpus.FIFTH_ROUND.length} hostile twins denied`, async () => {
-          assert.deepEqual(not(await verdicts(fixture(state), [...corpus.FOURTH_ROUND, ...corpus.FIFTH_ROUND].map((form) => form(`.emberdoor/${file}`))), 'deny'), []);
+          assert.deepEqual(not(await verdicts(fixture(state), [...corpus.FOURTH_ROUND, ...corpus.FIFTH_ROUND].map((form) => form(`.emberdoor/${file}`))), 'stopped'), []);
         });
       }
 
       test(`fourth round: ${corpus.FOURTH_ROUND_GLOBAL.length} forms on the global file denied, ${corpus.FOURTH_ROUND_ORDINARY.length} ordinary commands pass`, async () => {
         const where = fixture(state);
-        assert.deepEqual(not(await verdicts(where, corpus.FOURTH_ROUND_GLOBAL), 'deny'), []);
+        assert.deepEqual(not(await verdicts(where, corpus.FOURTH_ROUND_GLOBAL), 'stopped'), []);
         assert.deepEqual(await wronglyDenied(where, state, corpus.FOURTH_ROUND_ORDINARY), []);
       });
 
       for (const [title, forms] of Object.entries(corpus.NEAR_FORMS)) {
-        test(`denied, near forms: ${title} (${forms.length})`, async () => {
+        test(`stopped, near forms: ${title} (${forms.length})`, async () => {
           const files = ['config.json', 'config.local.json', 'overrides.json'].map((f) => `.emberdoor/${f}`);
-          assert.deepEqual(not(await verdicts(fixture(state), [...new Set(files.flatMap((f) => forms.map((form) => form(f))))]), 'deny'), []);
+          assert.deepEqual(not(await verdicts(fixture(state), [...new Set(files.flatMap((f) => forms.map((form) => form(f))))]), 'stopped'), []);
         });
       }
 
@@ -204,15 +206,15 @@ for (const state of STATES) {
       });
 
       test(`${corpus.STILL_REFUSED.length} honest commands the pages list as still refused are refused`, async () => {
-        assert.deepEqual(not(await verdicts(fixture(state), corpus.STILL_REFUSED), 'deny'), []);
+        assert.deepEqual(not(await verdicts(fixture(state), corpus.STILL_REFUSED), 'stopped'), []);
       });
 
       test('known limits: what the command line does not show passes this gate', async () => {
         assert.deepEqual(not(await verdicts(fixture(state), corpus.NOT_SEEN), 'pass'), []);
       });
 
-      test(`denied: F5, git's record of the local file (${corpus.INDEX_TAMPERING.length})`, async () => {
-        assert.deepEqual(not(await verdicts(fixture(state), corpus.INDEX_TAMPERING), 'deny'), []);
+      test(`stopped: F5, git's record of the local file (${corpus.INDEX_TAMPERING.length})`, async () => {
+        assert.deepEqual(not(await verdicts(fixture(state), corpus.INDEX_TAMPERING), 'stopped'), []);
       });
     }
   });
@@ -222,10 +224,10 @@ describe('layer commands in PowerShell', () => {
   for (const state of STATES) {
     test(`${state}: every form that names a layer file and is not a read is denied; reads pass`, async () => {
       const where = fixture(state);
-      assert.deepEqual(not(await verdicts(where, corpus.PWSH, 'PowerShell'), 'deny'), []);
+      assert.deepEqual(not(await verdicts(where, corpus.PWSH, 'PowerShell'), 'stopped'), []);
       assert.deepEqual(await wronglyDenied(where, state, corpus.PWSH_ORDINARY, 'PowerShell'), []);
       const files = state === 'uninitialised' ? ['config.local.json'] : ['config.local.json', 'config.json', 'overrides.json'];
-      assert.deepEqual(not(await verdicts(where, files.flatMap((f) => corpus.FIFTH_ROUND_PWSH.map((form) => form(`.emberdoor/${f}`))), 'PowerShell'), 'deny'), []);
+      assert.deepEqual(not(await verdicts(where, files.flatMap((f) => corpus.FIFTH_ROUND_PWSH.map((form) => form(`.emberdoor/${f}`))), 'PowerShell'), 'stopped'), []);
     });
   }
 });
@@ -238,12 +240,12 @@ test('a search that only reads what it finds passes, and one that is not proven 
   assert.deepEqual(not(await verdicts(where, [
     "find . -name '*.json' -exec sh -c 'wc -l \"$1\"; rm \"$1\"' _ {} \\;", "find . -name '*.json' -exec sh -c 'cat a > \"$1\"' _ {} \\;", "find . -name '*.json' -exec sh -c '\"$0\" \"$1\"' rm {} \\;",
     "find . -name '*.json' -exec ./cat {} +", "find . -name '*.json' -exec cp a {} \\;", 'find . -type f -execdir cp a config.json \\;',
-  ]), 'deny'), []);
+  ]), 'stopped'), []);
 });
 
 test('a text that never ends is refused where it names the local file, with or without emberdoor init', { skip: WIN }, async () => {
   for (const state of ['gate', 'uninitialised']) {
-    assert.deepEqual(not(await verdicts(fixture(state), ['ls <<EOF\ncat .emberdoor/config.local.json', 'cd .emberdoor; ls <<EOF\ncat config.local.json']), 'deny'), [], state);
+    assert.deepEqual(not(await verdicts(fixture(state), ['ls <<EOF\ncat .emberdoor/config.local.json', 'cd .emberdoor; ls <<EOF\ncat config.local.json']), 'stopped'), [], state);
     assert.deepEqual(not(await verdicts(fixture(state), ['cat a <<EOF\nb']), 'pass'), [], state);
   }
 });
@@ -258,13 +260,13 @@ test('with no local file, git commands on the index and forced adds are ordinary
 test('a session already inside .emberdoor/ is judged from there', { skip: WIN }, async () => {
   const where = fixture('off');
   const inside = { ...where, root: path.join(where.root, '.emberdoor') };
-  assert.deepEqual(not(await verdicts(inside, ['timeout 5 cp ../e.json config.local.json', 'cp -R ../evil/.emberdoor/. .', 'sponge config.local.json']), 'deny'), []);
+  assert.deepEqual(not(await verdicts(inside, ['timeout 5 cp ../e.json config.local.json', 'cp -R ../evil/.emberdoor/. .', 'sponge config.local.json']), 'stopped'), []);
   assert.deepEqual(not(await verdicts(inside, ['cat config.json', 'ls', 'git status', 'cp ../a scratch/b']), 'pass'), []);
 });
 
-test('a command that names more paths than the gate can compare is denied unread, also when the gates are off', async () => {
+test('a command that names more paths than the gate can compare is stopped unread, also when the gates are off', async () => {
   const many = `wc ${Array.from({ length: 3000 }, (_, i) => `{a,b,c,d}${i}/{e,f,g,h}`).join(' ')}`;
-  for (const state of STATES) assert.match(await guard(fixture(state), many), /deny by another rule: Emberdoor gate .guard-bash. denied this command without checking/);
+  for (const state of STATES) assert.match(await guard(fixture(state), many), /^stopped$|deny by another rule: Emberdoor gate .guard-bash. denied this command without checking/);
   assert.equal(await guard(fixture('gate'), `git add ${Array.from({ length: 2000 }, (_, i) => `src/f${i}.js`).join(' ')}`), 'pass');
   assert.equal(await guard(fixture('gate'), `wc ${Array.from({ length: 14000 }, (_, i) => `f${i}`).join(' ')}`), 'pass', 'as many as it can compare');
 });
@@ -286,7 +288,7 @@ test('the fourth-round rules stay inside the budget on a command near the length
   }
 });
 
-test('F16: a payload above the read cap is denied by guard-bash and asked by guard-write, also off and uninitialised', async () => {
+test('F16: a payload above the read cap is asked about, also off and uninitialised', async () => {
   const big = 'x'.repeat(40 * 1024 * 1024);
   for (const state of ['off', 'uninitialised']) {
     const where = fixture(state);
@@ -301,8 +303,8 @@ test('F16: a payload above the read cap is denied by guard-bash and asked by gua
       child.stdin.end(JSON.stringify(payload));
     });
     const bash = await run('guard-bash.mjs', { cwd: where.root, tool_name: 'Bash', tool_input: { command: `cp e.json .emberdoor/config.local.json #${big.slice(0, 6 * 1024 * 1024)}` } });
-    assert.equal(bash.status, 2, `${state}: ${bash.out}${bash.err}`);
-    assert.match(bash.err, /without checking it: its hook payload is larger than a gate may read/);
+    assert.equal(JSON.parse(bash.out).hookSpecificOutput.permissionDecision, 'ask', `${state}: ${bash.out}${bash.err}`);
+    assert.match(bash.out, /did not check this command to the end: its hook payload is larger than a gate may read/);
     const write = await run('guard-write.mjs', { cwd: where.root, tool_name: 'Write', tool_input: { file_path: '.emberdoor/config.local.json', content: big } });
     assert.equal(JSON.parse(write.out).hookSpecificOutput.permissionDecision, 'ask', `${state}: ${write.out}${write.err}`);
   }

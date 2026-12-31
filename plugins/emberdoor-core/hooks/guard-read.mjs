@@ -16,7 +16,7 @@ import { UNWATCHED } from '../lib/shell-questions.mjs';
 import { secretsScanned, shown } from '../lib/write-rules.mjs';
 
 failClosedOnCrash('guard-read');
-const { input, problem } = await readGateInput();
+const { input, problem, tooLarge } = await readGateInput();
 setGateCwd(payloadCwd(input));
 const cwd = payloadCwd(input) || process.cwd();
 const policy = gatePolicy(payloadCwd(input));
@@ -28,7 +28,7 @@ const file = tool === 'Grep' ? ti?.path : ti?.file_path;
 const missing = !ti ? 'tool_input is missing or not an object'
   : tool === 'Grep' ? (file !== undefined && typeof file !== 'string' ? 'tool_input.path is not a string' : null)
     : typeof file !== 'string' ? 'tool_input.file_path is missing or not a string' : null;
-if (problem || missing) failClosed(policy.root, 'guard-read', problem || missing, input);
+if (problem || missing) failClosed(policy.root, 'guard-read', problem || missing, input, { tooLarge });
 
 const more = fromProject(policy.cfg.secretPaths, policy.chain);
 // Names only, or a count: no line of the file comes back.

@@ -63,6 +63,26 @@ export function refuseTooLarge(past = 'steps') {
   throw new Error('the command is too large to judge');
 }
 
+/**
+ * `run()` with as many steps of its own, on the same clock: work that a rule adds does not use up what the others had.
+ * Past the steps the answer is `whenPast`; past the time the whole judgement ends as ever.
+ */
+export function withOwnSteps(run, whenPast) {
+  if (!budget) return run();
+  const outer = budget;
+  const past = new Error('the steps of this part are used up');
+  budget = { ...outer, used: 0, clockAt: CLOCK_EVERY, refuse: (what) => { if (what === 'steps') throw past; outer.refuse(what); } };
+  try {
+    return run();
+  } catch (err) {
+    if (err !== past) throw err;
+    return whenPast;
+  } finally {
+    budget = outer;
+    spent = outer.used;
+  }
+}
+
 /** Ask before doing `count` steps. */
 export function step(count = 1) {
   if (!budget) return;

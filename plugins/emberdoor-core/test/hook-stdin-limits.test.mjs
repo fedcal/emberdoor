@@ -97,7 +97,7 @@ describe('stdin limits: what the registry declares', () => {
   test('every hook declares an idle deadline, a payload cap and what happens at the limit', () => {
     for (const reg of loaded.registrations) {
       assert.ok(reg.stdin, `${reg.plugin}/${reg.script} declares no "stdin" limits`);
-      assert.equal(reg.stdin.onLimit, reg.class === 'gate' ? 'deny' : 'no-opinion', `${reg.plugin}/${reg.script}: a gate denies at the limit, every other hook gives no opinion`);
+      assert.equal(reg.stdin.onLimit, reg.class === 'gate' ? 'deny' : 'no-opinion', `${reg.plugin}/${reg.script}: a gate never lets the call through at the limit, every other hook gives no opinion`);
     }
   });
 
@@ -135,6 +135,12 @@ describe('stdin limits: a payload over the cap', () => {
   for (const [file, hook] of hooks) {
     test(`${hook.plugin}/${hook.script} handles one byte over its cap by its policy (${hook.stdin?.onLimit})`, async () => {
       const r = await run(file, (stdin) => { stdin.end(over(hook.stdin.maxBytes)); });
+      // A large file or a large call to a connector can be honest work: a person is asked. A command that long is refused.
+      if (hook.stdin.onLimit === 'deny' && hook.id !== 'guard-bash') {
+        assert.deepEqual([r.status, opinionOf(r)], [0, 'ask'], `${hook.script}: ${r.stdout}${r.stderr}`);
+        assert.match(r.stdout, /could not read this (?:write|call): the call is larger than a hook may read/);
+        return;
+      }
       assertPolicy(r, hook, `${hook.script}, ${hook.stdin.maxBytes + 1} bytes`, /hook input was unreadable: stdin is larger than the \d+-byte limit/);
     });
   }

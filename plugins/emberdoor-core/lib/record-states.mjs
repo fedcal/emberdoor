@@ -53,6 +53,6 @@ export async function strangeState(text) {
 }
 
 export const recordStateReason = ({ field, value, allowed }, file) =>
-  `Emberdoor gate \`${RECORD_STATE}\` blocked this write to \`${file}\`: the field \`${field}\` holds ${JSON.stringify(value).slice(0, 80)}, which is not a state of a record.\n`
+  `In \`${file}\` the field \`${field}\` holds ${JSON.stringify(value).slice(0, 80)}, which is not a state of a record.\n`
   + `Allowed values of \`${field}\`: ${allowed.join(', ')}.\n`
-  + 'They say what is on file. Whether a product meets a law or a standard is for the person named as owner to decide, so no value says it. This rule has no override.';
+  + 'They say what is on file. Whether a product meets a law or a standard is for the person named as owner to decide, so no value says it. Write one of them, or confirm that this file keeps states of its own.';

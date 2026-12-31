@@ -1700,8 +1700,18 @@ export function failClosedOnCrash(gate) {
   process.on('unhandledRejection', handler);
 }
 
-/** Record and deny an unreadable call. Call only after the gate's own off-switches. */
-export function failClosed(root, gate, problem, input) {
+/** What a person is asked about a call larger than a hook may read. */
+export const tooLargeReason = (gate, what) => `Emberdoor gate \`${gate}\` could not read this ${what}: the call is larger than a hook may read, so nothing shows what it holds or that it leaves the Emberdoor configuration files alone. Confirm it only if you know what it writes.`;
+
+/**
+ * Record and deny an unreadable call. Call only after the gate's own off-switches. A call that is only `tooLarge` can be
+ * honest work, a large data file for one, so it is asked about; the shell gate refuses it, as it does a command too long.
+ */
+export function failClosed(root, gate, problem, input, { tooLarge = false, what = 'call' } = {}) {
+  if (tooLarge) {
+    recordMetric(root, { kind: 'gate_escalated', gate: 'unreadable-input', hook: gate });
+    decide('PreToolUse', 'ask', tooLargeReason(gate, what));
+  }
   recordMetric(root, { kind: 'gate_blocked', gate: 'unreadable-input', hook: gate });
   decide('PreToolUse', 'deny', unreadableReason(gate, problem, input));
 }
