@@ -63,7 +63,7 @@ export function Left({ run, taskId }) {
     <Section id="run-left" level={3} calls title={t('analysisRun.left')}>
       <Words>{t('analysisRun.left.what')}</Words>
       <Code>{run.folder}</Code>
-      <Row><Button id="run-save" primary starts="analysisRun.read" onPress={() => session.saveLeftAnalysis(taskId)}>{t('analysisRun.left.save')}</Button></Row>
+      <Row><Button id="run-save" starts="analysisRun.read" onPress={() => session.saveLeftAnalysis(taskId)}>{t('analysisRun.left.save')}</Button></Row>
     </Section>
   );
 }
