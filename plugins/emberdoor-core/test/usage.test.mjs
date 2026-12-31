@@ -274,3 +274,28 @@ describe('emberdoor usage ingest: unreadable, mis-detected and empty sources', (
     assert.doesNotMatch(r.stdout, /Recorded 0/);
   });
 });
+
+describe('a source that has grown since it was ingested', () => {
+  const reply = (id, input, output) => JSON.stringify({ type: 'assistant', sessionId: 's-grow',
+    message: { id, model: 'm', usage: { input_tokens: input, output_tokens: output } } });
+  const total = (d) => { const t = summarizeUsage(readEvents(d)).total; return [t.input, t.output]; };
+
+  test('records only what was added, with or without the last newline', () => {
+    for (const end of ['\n', '']) {
+      const d = project();
+      const file = path.join(d, 't.jsonl');
+      const lines = [reply('a', 10, 100)];
+      const ingest = () => { fs.writeFileSync(file, lines.join('\n') + end); return ingestUsageFile(d, file); };
+      ingest();
+      lines.push(reply('b', 5, 50));
+      ingest();
+      assert.deepEqual(total(d), [15, 150]);
+      lines.push(reply('b', 5, 80), reply('c', 1, 10));
+      ingest();
+      assert.deepEqual(total(d), [16, 190]);
+      lines.push('{"type":"user"}');
+      assert.deepEqual(ingest(), { format: 'transcript', written: 0, duplicate: true });
+      assert.deepEqual(total(d), [16, 190]);
+    }
+  });
+});
