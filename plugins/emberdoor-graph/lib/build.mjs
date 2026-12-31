@@ -13,6 +13,7 @@ import { EXTRACTORS, RUN, readers } from './extract.mjs';
 import { PACKAGE, join, manifests, possible, resolveLink, resolveSpecifier, shapeOf } from './resolve.mjs';
 import { javaIndex, resolveJava, resolvePython } from './resolve-langs.mjs';
 import { redact } from './redact.mjs';
+import { isSourceList, sourceMap } from './sources.mjs';
 
 const ROOT_ID = 'root';
 export const MAX_GRAPH_BYTES = 64 * 1024 * 1024;
@@ -167,11 +168,11 @@ function nodeSet() {
 }
 
 /** The files and folders themselves, from the list of what was read. */
-function structure(read, add) {
+function structure(read, add, sources) {
   const edges = new Map();
   for (const f of read) {
     let child = f.path;
-    let childId = add({ id: fileId(f.path), kind: 'file', path: f.path, name: safeName(path.posix.basename(f.path)), bytes: f.bytes, sha256: f.sha256, ...(f.binary ? { binary: true } : {}) });
+    let childId = add({ id: fileId(f.path), kind: 'file', path: f.path, name: safeName(path.posix.basename(f.path)), bytes: f.bytes, sha256: f.sha256, ...(f.binary ? { binary: true } : {}), ...(sources.has(f.path) ? { sourceUrl: sources.get(f.path) } : {}) });
     while (child.includes('/')) {
       const dir = path.posix.dirname(child);
       const id = add({ id: `directory:${ROOT_ID}/${part(dir)}`, kind: 'directory', path: dir, name: safeName(path.posix.basename(dir)) });
@@ -195,8 +196,10 @@ export function build(root, settings, { maxRecords = MAX_TOTAL_RECORDS, reuse = 
   const parts = new Map();
   const check = deadline(settings.deadlineSeconds);
   let held = 0;
+  let sources = new Map();
   const { skipped, ignored, shown, left, unopened, ignoreRules } = scan(root, settings, (f) => {
     read.push({ path: f.rel, sha256: f.sha256, bytes: f.bytes, binary: f.binary, mtimeMs: f.mtimeMs, by: readers(f.rel, f.text).map((x) => x.id) });
+    if (isSourceList(f.rel)) sources = new Map([...sources, ...sourceMap(f.rel, f.text)]);
     const before = reuse(f);
     if (before) parts.set(f.rel, before); else extracted.set(f.rel, extract(f, check));
     held += (before ?? extracted.get(f.rel)).weight;
@@ -207,7 +210,7 @@ export function build(root, settings, { maxRecords = MAX_TOTAL_RECORDS, reuse = 
   const files = new Set(read.map((f) => f.path));
   const tree = { files, known: manifests([...extracted.values()].flatMap((x) => x.records)), java: javaIndex(files), shape: shapeOf(files), aliases: settings.aliases, left };
   const { nodes, add } = nodeSet();
-  const edges = structure(read, add);
+  const edges = structure(read, add, sources);
   for (const [file, x] of extracted) parts.set(file, relate(file, x, tree, check));
   const all = [...parts.values()];
   for (const p of all) { p.nodes.forEach(add); for (const e of p.edges) edges.push(e); }

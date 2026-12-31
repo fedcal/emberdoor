@@ -1,0 +1,15 @@
+{
+  "_comment": "Every capability that opens a connection or starts a program that does. All are off. The page and the limits page list the same rows (outward.test.mjs). \"ask\": once = the first use in a project, each = every use, under the connector rules of the kernel. \"tool\" is the name those rules classify.",
+  "capabilities": {
+    "fetch": { "requirements": ["REQ-GRAPH-034", "REQ-GRAPH-035"], "command": "add", "ask": "once", "to": "https://docs.example.org", "sends": "one GET request for the address you give, and your IP address" },
+    "model": { "requirements": ["REQ-GRAPH-036", "REQ-GRAPH-037", "REQ-GRAPH-038"], "command": "read", "ask": "once", "to": "https://api.example.com", "sends": "the whole text of the files you name, with their paths, and your key" },
+    "neo4j": { "requirements": ["REQ-GRAPH-039"], "command": "push neo4j", "ask": "each", "tool": "mcp__emberdoor-graph__push_graph", "to": "https://graph.example.org:7473", "sends": "every node and edge of the graph: paths, headings, package names, and your database credential" },
+    "falkordb": { "requirements": ["REQ-GRAPH-040"], "command": "push falkordb", "ask": "each", "tool": "mcp__emberdoor-graph__push_graph", "to": "rediss://graph.example.org:6379", "sends": "every node and edge of the graph: paths, headings, package names, and your database credential" },
+    "workspace": { "requirements": ["REQ-GRAPH-042"], "command": "export-shortcut", "ask": "each", "tool": "mcp__emberdoor-graph__export_workspace_document", "to": "https://docs.google.com", "sends": "the id of the document, through the command-line tool you configured and with its own sign-in" },
+    "database": { "requirements": ["REQ-GRAPH-043"], "command": "schema", "ask": "each", "tool": "mcp__emberdoor-graph__introspect_database", "to": "postgresql://db.example.org:5432/shop", "sends": "a question about table, column and key names, through psql and with its own credential" },
+    "updates": { "requirements": ["REQ-GRAPH-044"], "command": "check-update", "ask": "once", "to": "https://api.github.com", "sends": "one GET request that says nothing about your project, and your IP address" },
+    "clone": { "requirements": ["REQ-GRAPH-059"], "command": "clone", "ask": "once", "to": "https://github.com", "sends": "the repository address and the branch, through git and with its own sign-in" },
+    "install": { "requirements": ["REQ-GRAPH-060"], "command": "tools install", "ask": "each", "tool": "mcp__emberdoor-graph__install_tool", "to": "https://pypi.org", "sends": "the name of the package, through pip, which may contact other hosts for the files" }
+  },
+  "none": { "REQ-GRAPH-045": "Graphs over several repositories run on this machine. There is no hosted service, and nothing to turn on." }
+}

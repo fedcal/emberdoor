@@ -19,6 +19,7 @@ import { concerning, searchNames } from './concerns.mjs';
 import { clean } from './query.mjs';
 import { record } from './metrics.mjs';
 import { hasState } from './state-folders.mjs';
+import { MORE, runMore } from './more.mjs';
 
 const SCRIPT = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'scripts', 'graph.mjs');
 /** Each question and how many names it takes. */
@@ -252,7 +253,9 @@ function toStdout() {
 }
 const stopped = (err) => { if (err.code !== 'EPIPE') throw err; };
 
-export function run(argv, { out = toStdout() } = {}) {
+/** An exit code; a promise of one for the commands of lib/more.mjs, which come first on the line. */
+export function run(argv, { out = toStdout(), seam } = {}) {
+  if (Object.hasOwn(MORE, argv[0] ?? '') && !argv.includes('--help')) return runMore(argv, { out, projectRoot, seam });
   try {
     const o = parse(argv);
     const [command, ...rest] = o.args;
