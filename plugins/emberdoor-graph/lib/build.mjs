@@ -13,7 +13,7 @@ import { EXTRACTORS, RUN, readers } from './extract.mjs';
 import { PACKAGE, join, manifests, possible, resolveLink, resolveSpecifier, shapeOf } from './resolve.mjs';
 import { javaIndex, resolveJava, resolvePython } from './resolve-langs.mjs';
 import { groupFiles } from './group.mjs';
-import { pointed } from './naming.mjs';
+import { isList, longerNames, pointed, shown } from './naming.mjs';
 import { redact } from './redact.mjs';
 
 const ROOT_ID = 'root';
@@ -149,20 +149,27 @@ function relate(file, extracted, tree, check) {
       c.nodes.push({ id, kind: x.kind, path: file, name: safeName(`${`${x.rid} ${title.text.slice(0, 200)}`.trim()}${x.standing ?? ''}`), line: x.line });
       const to = new Set();
       const certain = (t, line) => { const end = t.file === undefined ? folderId(t.folder) : fileId(t.file); if (!to.has(end)) { to.add(end); edge(end, 'constrains', 'matched', line, r.extractor, { source: id }); } }; // the first line that names it is enough
-      const one = new Set(); // words of a quoted path with a space
-      for (const m of [...x.mentions].sort((a, b) => (a.parts ? 0 : 1) - (b.parts ? 0 : 1))) {
-        if (one.has(`${m.line}\0${m.target}`)) continue;
+      const row = (m) => ({ path: file, line: m.line, rid: x.rid, kind: 'constrains', source: id });
+      const parted = new Set(); // longer texts whose pieces are no names of their own, or may not be
+      const whole = new Set(); // those that are one file
+      for (const m of x.mentions) {
+        const longer = (m.within ?? []).filter((w) => parted.has(`${m.line}\0${w}`));
+        if (longer.some((w) => whole.has(`${m.line}\0${w}`))) continue;
         const t = pointed(file, m.target, tree, { check });
-        if (m.parts) {
-          if (t?.file !== undefined) { certain(t, m.line); m.parts.forEach((p) => one.add(`${m.line}\0${p}`)); }
-          continue;
+        if (m.pieces) {
+          const one = t?.file !== undefined;
+          if (one || !(m.command || isList(file, m.pieces, tree))) parted.add(`${m.line}\0${m.target}`);
+          if (one) whole.add(`${m.line}\0${m.target}`);
+          if (!one && !t?.files) continue;
         }
-        if (t === null) continue;
-        const row = { path: file, line: m.line, rid: x.rid, kind: 'constrains', source: id };
-        if (t.gone !== undefined) { if (!within(tree.left, t.gone)) c.gone.push({ path: file, line: m.line, rid: x.rid, target: t.gone }); }
-        else if (t.lost !== undefined) c.doubts.push({ ...row, why: t.lost, ...(t.wide ? { wide: t.wide } : {}) });
-        else if (t.files) c.doubts.push({ ...row, files: t.files, folders: t.folders, why: t.why });
-        else if (m.after && t.file !== undefined && pointed(file, m.after, tree, { loose: true }) === null) c.doubts.push({ ...row, files: [t.file], folders: [], why: `\`${redact(m.target).text}\` may be the end of a path with a space` });
+        const near = longer.length ? [] : longerNames(file, m, tree);
+        if (t === null && !near.length) continue;
+        const part = longer[0] ?? (near.length ? path.posix.basename(near[0]) : null);
+        if (t === null) c.doubts.push({ ...row(m), files: near, folders: [], why: `${shown(m.target)} may be part of the name ${shown(part)}` });
+        else if (t.gone !== undefined) { if (part === null && !within(tree.left, t.gone)) c.gone.push({ path: file, line: m.line, rid: x.rid, target: t.gone }); }
+        else if (t.lost !== undefined) c.doubts.push({ ...row(m), why: t.lost, ...(t.wide ? { wide: t.wide } : {}) });
+        else if (t.files) c.doubts.push({ ...row(m), files: t.files, folders: t.folders, why: t.why });
+        else if (part !== null) c.doubts.push({ ...row(m), files: [...new Set([...(t.file === undefined ? [] : [t.file]), ...near])], folders: t.folder === undefined ? [] : [t.folder], why: `${shown(m.target)} may be part of the name ${shown(part)}` });
         else certain(t, m.line);
       }
     }

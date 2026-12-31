@@ -1,6 +1,6 @@
 /** Turns a question into the lines of its answer, with a note for everything that could make it incomplete. */
 import fs from 'node:fs';
-import { match, suggest, candidates, links, line, withinBudget, clean, titled } from './query.mjs';
+import { match, suggest, candidates, links, line, withinBudget, clean, titled, estimateTokens } from './query.mjs';
 import { above, folderOf, impact, neighbours, shortestPath } from './impact.mjs';
 import { exported } from './export.mjs';
 import { doubtful, groupStats, map, report } from './report.mjs';
@@ -233,6 +233,29 @@ function touched(graph, texts, ask) {
   };
 }
 
+/**
+ * The four lists inside a budget: their lengths first and always, then as many rows of each as fit, the same number for
+ * each, so that a long list does not push the others out. What is not listed is counted, by list and in all.
+ */
+function scopeLines(lists, foot, keep, budget) {
+  const all = Object.entries(lists);
+  const counts = all.map(([title, l]) => `${title} ${l.length}`).join(', ');
+  const made = (most, notes) => {
+    const left = all.filter(([, l]) => l.length > most).map(([title, l]) => `${l.length - most} ${title}`);
+    return [counts, ...all.flatMap(([title, l]) => (l.length ? [`${title} (${l.length})`, ...l.slice(0, most).map((r) => `  ${r}`), ...(l.length > most ? [`  … ${l.length - most} of ${l.length} not listed`] : [])] : [`${title} (0): none found in what was read`])),
+      ...notes, ...(left.length ? [`not listed for the budget of ${budget} tokens: ${left.join(', ')}; ask with a larger --budget`] : []), ...keep];
+  };
+  if (!budget) return made(Infinity, foot);
+  const fits = (lines) => estimateTokens(`${lines.join('\n')}\n`) <= budget;
+  const longest = Math.max(...all.map(([, l]) => l.length));
+  const most = (notes) => { let n = Math.min(longest, budget); while (n > 0 && !fits(made(n, notes))) n -= 1; return n; };
+  const n = most(foot);
+  if (n >= Math.min(longest, 5) || !foot.length) return made(n, foot);
+  const short = [`… ${foot.length} note(s) omitted`]; // rows say more than notes on the whole tree
+  const m = most(short);
+  return m > 0 || fits(made(0, short)) ? made(m, short) : [counts, `not listed for the budget of ${budget} tokens: ask with a larger --budget`, ...keep];
+}
+
 const NOW = 'note: dependents, tests and records come from the tree as it is now, not from the commits of the range';
 
 /** What a reviewer opens for a list of changed files: they, what depends on them directly, the tests, the records. */
@@ -243,10 +266,9 @@ function reviewScope(graph, changed, ask) {
   const lists = { changed: changed.map((f) => clean(`${f}${absent.includes(f) ? '  not in the graph (deleted, ignored or not read)' : ''}`)), dependents: [], tests: [], records: [] };
   for (const d of broken) lists[isTest(d.path) ? 'tests' : 'dependents'].push(clean(`${d.path}:${d.line}  imports  ${d.file}  [target missing]`));
   for (const x of [...steps, ...further]) lists[kindOf(x)].push(row(x));
-  const rows = Object.entries(lists).flatMap(([title, l]) => (l.length ? [`${title} (${l.length})`, ...l.map((r) => `  ${r}`)] : [`${title} (0): none found in what was read`]));
-  const notes = [...after.filter((l) => l !== PROOF), NOW, PROOF, ...(ask.below ? ['note: only changes below this folder are listed'] : [])];
-  const keep = notes.filter((l) => l.includes('search the text: '));
-  return { code, lines: withinBudget([], rows, notes.filter((l) => !keep.includes(l)), ask.budget, keep), results: lists, notes };
+  const notes = [...after.filter((l) => l !== PROOF), NOW, ...(ask.below ? ['note: only changes below this folder are listed'] : [])];
+  const keep = [PROOF, ...notes.filter((l) => l.includes('search the text: '))];
+  return { code, lines: scopeLines(lists, notes.filter((l) => !keep.includes(l)), keep, ask.budget), results: lists, notes: [...notes, PROOF] };
 }
 
 function chain(graph, from, to, { search, maybe: all }) {

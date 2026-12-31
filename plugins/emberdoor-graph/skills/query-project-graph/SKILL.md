@@ -66,7 +66,8 @@ all that is proven. The status after its title is the one it states: do not rely
 paths or the pattern the words could mean.
 
 To review a range of commits, `review-scope main..HEAD --live` prints the changed files, their direct dependents, their
-tests and those records. It exits 1 when a changed file is not in the tree any more and 2 when no certain import was
+tests and those records, after a first line with the length of each list. With `--budget` it lists the first lines of each
+and counts the rest. It exits 1 when a changed file is not in the graph (deleted, ignored or not read) and 2 when no certain import was
 found and a place is left to look: read those places, and scope by hand what it could not see.
 
 To get to know a project, `report --map --live --budget 800` lists its groups and what leads from one to another.

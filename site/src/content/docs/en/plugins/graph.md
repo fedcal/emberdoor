@@ -67,7 +67,7 @@ never counts it as reached. On a `references` line `[matched]` means that a text
 | Command | Answer |
 |---|---|
 | `impact <file>...` | the files a change reaches, nearest first; `-` reads the names from standard input |
-| `review-scope <commit>..<commit>` | what to open to review a range: the changed files, what depends on them directly, their tests, the records that name them |
+| `review-scope <commit>..<commit>` | what to open to review a range: the changed files, what depends on them directly, their tests, the records that name them. The first line has the length of each list; under a `--budget` every list shows its first lines and what is left out is counted. Exit 1: a changed file is not in the graph, because it was deleted, is ignored or was not read, for example for its size |
 | `importers <file>`, `imports <file>` | import edges into or out of a file |
 | `path <a> <b>` | one shortest chain of edges from one file to another |
 | `neighbours <file>` | what is one step away, in either direction; `--depth` goes further |
@@ -127,7 +127,7 @@ English word for one (proposed, draft, accepted, approved, rejected, deprecated,
 
 A path is `[matched]` when one file or folder fits it, from the folder of the record or from one of the folders above it. It is
 `[possible]`, with what it could be, when two fit, when it is only the end of a longer path, when it is a name without a folder that
-several files have, and when it is a pattern such as `src/*.test.mjs` or `docs/<name>.md`. A pattern or a name that fits more than 50 files is
+several files have, when it may be a part of a longer name (`my b.mjs`, `src/a,b.mjs`), and when it is a pattern such as `src/*.test.mjs` or `docs/<name>.md`. A pattern or a name that fits more than 50 files is
 counted in one note and not listed for each file. `status` counts the words with no certain file, and `report` names the first ten, with the
 patterns that fit nothing. When a record that may name the file is all that was found, the exit code is 2.
 
@@ -151,7 +151,8 @@ about the wrong files: use the command there. A stale or missing graph is an err
 The names, descriptions and schemas of the seven tools are about 600 tokens, estimated at four characters per token. By default Claude
 Code loads only the names and the instructions of a server at the start of a session, and a definition
 [when it needs one](https://code.claude.com/docs/en/mcp) (read on 2026-12-31). With the plugin off they cost nothing.
-`emberdoor tokens` prints the figure for your plugins. Whether the tools save tokens in real work was not measured.
+`emberdoor tokens` prints the figure for your plugins. No session with these tools was compared with one without them, so
+nothing is known about their effect on the cost of real work.
 
 ## Groups, map and exports
 

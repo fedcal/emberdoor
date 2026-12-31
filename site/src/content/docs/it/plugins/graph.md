@@ -68,7 +68,7 @@ per ultimo ciò che sta dietro e non lo conta mai come raggiunto. Su una riga `r
 | Comando | Risposta |
 |---|---|
 | `impact <file>...` | i file che la modifica raggiunge, dal più vicino; `-` legge i nomi dallo standard input |
-| `review-scope <commit>..<commit>` | che cosa aprire per rivedere un intervallo: i file cambiati, ciò che ne dipende direttamente, i loro test, i documenti che li nominano |
+| `review-scope <commit>..<commit>` | che cosa aprire per rivedere un intervallo: i file cambiati, ciò che ne dipende direttamente, i loro test, i documenti che li nominano. La prima riga dà la lunghezza di ogni elenco; con `--budget` ogni elenco mostra le prime righe e il resto è contato. Uscita 1: un file cambiato non è nel grafo, perché è stato cancellato, è ignorato o non è stato letto, per esempio per le sue dimensioni |
 | `importers <file>`, `imports <file>` | gli import che entrano in un file o ne escono |
 | `path <a> <b>` | una catena di relazioni, la più corta, da un file a un altro |
 | `neighbours <file>` | che cosa sta a un passo, in entrambe le direzioni; `--depth` va più lontano |
@@ -132,7 +132,7 @@ uno più recente non è segnalato.
 
 Un percorso è `[matched]` quando gli corrisponde un solo file o una sola cartella, a partire dalla cartella del documento o da una di
 quelle sopra. È `[possible]`, con ciò che potrebbe essere, quando ne corrispondono due, quando è solo la fine di un percorso più lungo, quando è un
-nome senza cartella che hanno più file, e quando è un modello come `src/*.test.mjs` o `docs/<name>.md`. Un modello o un nome che corrisponde a più di 50
+nome senza cartella che hanno più file, quando può essere parte di un nome più lungo (`my b.mjs`, `src/a,b.mjs`), e quando è un modello come `src/*.test.mjs` o `docs/<name>.md`. Un modello o un nome che corrisponde a più di 50
 file è contato in una sola nota e non elencato per ogni file. `status` conta le parole senza un file certo, e `report` nomina le prime
 dieci, insieme ai modelli che non corrispondono a nulla. Quando si è trovato solo un documento che forse nomina il file, il codice di uscita è 2.
 
@@ -155,7 +155,8 @@ sui file sbagliati: lì usa il comando. Un grafo mancante o non aggiornato è un
 Nomi, descrizioni e schemi dei sette strumenti sono circa 600 token, stimati a quattro caratteri per token. Di norma Claude Code
 carica all'avvio solo i nomi e le istruzioni di un server, e una definizione
 [quando serve](https://code.claude.com/docs/en/mcp) (letto il 2026-12-31). Con il plugin spento non costano nulla.
-`emberdoor tokens` stampa la cifra dei tuoi plugin. Se gli strumenti fanno risparmiare token nel lavoro reale non è stato misurato.
+`emberdoor tokens` stampa la cifra dei tuoi plugin. Nessuna sessione con questi strumenti è stata
+confrontata con una senza, quindi del loro effetto sul costo del lavoro reale non si sa nulla.
 
 ## Gruppi, mappa ed esportazioni
 

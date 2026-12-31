@@ -67,3 +67,22 @@ test('REQ-GRAPH-016: a range that is an option, unknown or outside a repository 
   write(root, 'a.mjs', '// not committed\n');
   assert.equal(graph(root, 'review-scope', 'HEAD~1..HEAD').code, 2, 'a stored graph that is absent or stale gives no scope');
 });
+
+test('REQ-GRAPH-016: a short budget says how long each list is, shows the first rows of each and what it left out', () => {
+  const many = Object.fromEntries(Array.from({ length: 80 }, (_, i) => [`use/dependent-number-${i}.mjs`, "import '../a.mjs';\n"]));
+  const root = repo({ ...TREE, ...many, 'big.md': '' }, edit('a.mjs'));
+  const r = graph(root, 'review-scope', 'HEAD~1..HEAD', '--live', '--budget', '400');
+  assert.ok(Math.ceil(`${r.text}\n`.length / 4) <= 400, `${r.text.length}`);
+  assert.equal(r.lines[0], 'changed 1, dependents 81, tests 1, records 1');
+  assert.deepEqual(under(r, 'tests'), ['a.test.mjs:1  imports  a.mjs  [matched]']);
+  assert.match(under(r, 'records').join(), /0001-a\.md:2 .*0001 A/);
+  const shown = under(r, 'dependents');
+  assert.ok(shown.length > 3);
+  assert.equal(shown.at(-1), `… ${81 - (shown.length - 1)} of 81 not listed`);
+  assert.match(r.text, /^not listed for the budget of 400 tokens: \d+ dependents; ask with a larger --budget$/m);
+  assert.match(r.text, /a place to look, not proof/);
+  const least = graph(root, 'review-scope', 'HEAD~1..HEAD', '--live', '--budget', '40');
+  assert.equal(least.lines[0], 'changed 1, dependents 81, tests 1, records 1', 'the counts are never left out');
+  const whole = graph(root, 'review-scope', 'HEAD~1..HEAD', '--live');
+  assert.doesNotMatch(whole.text, /not listed (?:for|$)/m);
+});

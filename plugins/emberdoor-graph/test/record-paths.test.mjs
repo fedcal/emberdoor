@@ -91,7 +91,7 @@ test('a path with a space is one path, and its second half is never a certain fi
   assert.match(said(ask(there, 'impact', 'src/my file.mjs')).join(), /\[matched\]/);
   assert.equal(said(ask(there, 'impact', 'file.mjs')).length, 0);
   const gone = project({ 'docs/adr/0001-x.md': '`src/my file.mjs`\n', 'file.mjs': '' });
-  assert.match(said(ask(gone, 'impact', 'file.mjs')).join(), /\[possible: `file\.mjs` may be the end of a path with a space\]/);
+  assert.match(said(ask(gone, 'impact', 'file.mjs')).join(), /\[possible: `file\.mjs` may be part of the name `src\/my file\.mjs`\]/);
 });
 
 test('possible records are no imports', () => {
@@ -126,4 +126,36 @@ test('a decision that is not Markdown, and a line too long to read, are named', 
   assert.equal(r.code, 2);
   assert.match(r.text, /docs\/adr\/0001-x\.adoc:2 {2}names it, in a decision record that is not Markdown/);
   assert.match(ask(root, 'impact', 'b.mjs').text, /1 file\(s\) could not be read, or not to the end/);
+});
+
+test('a name with a comma, a semicolon, an equals sign, an apostrophe or a space gives no certain link to another file', () => {
+  for (const name of ['src/a,b.mjs', 'src/a;b.mjs', 'src/a=b.mjs', "src/a'b.mjs", 'a,b.mjs', "it's b.mjs", 'my b.mjs', 'src/my new b.mjs']) {
+    const doc = { 'docs/adr/0001-x.md': `# 1. X\nSee \`${name}\`.\n`, 'b.mjs': '' };
+    const there = project({ ...doc, [name]: '' });
+    assert.match(said(ask(there, 'impact', name)).join(), /\[matched\]/, `${name} is there`);
+    assert.equal(said(ask(there, 'impact', 'b.mjs')).length, 0, `${name} is there, and is not b.mjs`);
+    const gone = ask(project(doc), 'impact', 'b.mjs');
+    assert.match(said(gone).join(), /\[possible: `b\.mjs` may be part of the name `/, `${name} is not there: ${gone.text}`);
+    assert.equal(gone.code, 2);
+  }
+  const prose = ask(project({ 'docs/adr/0001-x.md': 'See my b.mjs for it.\n', 'b.mjs': '', 'my b.mjs': '' }), 'impact', 'b.mjs');
+  assert.match(said(prose).join(), /\[possible: `b\.mjs` may be part of the name `my b\.mjs`\]/, 'without quotes, when a file of the longer name is there');
+});
+
+test('lists, options, quotes and commands still name their files for certain', () => {
+  for (const text of ['a.mjs,b.mjs', '`a.mjs, b.mjs`', '`a.mjs b.mjs`', '`node --test b.mjs`', '`sh b.mjs`', '`--config=b.mjs`', '`--file b.mjs`', 'key="b.mjs"', "'b.mjs'", "b.mjs's rule", '(b.mjs)', 'we say b.mjs, then', '"links": ["a.mjs","b.mjs"]', 'a.mjs;b.mjs']) {
+    const r = ask(project({ 'docs/adr/0001-x.md': `${text}\n`, 'a.mjs': '', 'b.mjs': '' }), 'impact', 'b.mjs');
+    assert.match(said(r).join(), /\[matched\]/, `${text}\n${r.text}`);
+  }
+});
+
+test('a set of characters and a group of names are patterns too', () => {
+  const root = project({ 'docs/adr/0001-x.md': '`src/[ab].mjs`\n`lib/@(a|b).mjs`\n`app/[id]/page.tsx`\n`num/[0-3].mjs`\n', 'src/a.mjs': '', 'src/c.mjs': '', 'lib/b.mjs': '', 'lib/c.mjs': '', 'app/[id]/page.tsx': '', 'num/2.mjs': '', 'num/7.mjs': '' });
+  for (const [f, shown] of [['src/a.mjs', 'src/[ab].mjs'], ['lib/b.mjs', 'lib/@(a|b).mjs'], ['num/2.mjs', 'num/[0-3].mjs']]) {
+    const r = ask(root, 'impact', f);
+    assert.equal(r.code, 2);
+    assert.ok(said(r).join().includes(`[possible: fits the pattern \`${shown}\`]`), r.text);
+  }
+  assert.match(said(ask(root, 'impact', 'app/[id]/page.tsx')).join(), /\[matched\]/, 'a folder of that very name is that folder');
+  for (const f of ['src/c.mjs', 'lib/c.mjs', 'num/7.mjs']) assert.equal(said(ask(root, 'impact', f)).length, 0, f);
 });
