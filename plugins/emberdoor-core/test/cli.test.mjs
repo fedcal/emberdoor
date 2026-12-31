@@ -631,12 +631,12 @@ describe('emberdoor help', () => {
 });
 
 describe('emberdoor memory argument handling', () => {
-  test('an unrecognised subcommand exits 1 and lists the four that exist', () => {
+  test('an unrecognised subcommand exits 1 and lists those that exist', () => {
     const dir = makeProject();
     runCli(dir, ['init']);
     const r = runCli(dir, ['memory', 'forget']);
     assert.equal(r.status, 1);
-    assert.match(r.stderr, /Usage: emberdoor memory \[index\|search <query>\|prune\|candidates\]/);
+    assert.match(r.stderr, /Usage: emberdoor memory \[index\|search <query>\|prune\|candidates\|review\|settle\|export\|import\|recap\|recall\|note\]/);
   });
 
   test('`memory search` with no query is rejected as an unknown subcommand rather than matching everything', () => {
