@@ -106,10 +106,15 @@ script lo rilegge: ogni parola, link e blocco di codice deve esserci. Ciò che n
 indicato con la sua riga, e non viene scritto nulla. Il grassetto o il corsivo intorno a del codice è scritto in più
 parti, perché reStructuredText non può mettere l'uno dentro l'altro. Non c'è uno strumento che scriva AsciiDoc.
 
+Sono rifiutati anche un elenco i cui numeri non crescono di uno alla volta e un a capo fatto con due spazi:
+reStructuredText li leggerebbe come un solo paragrafo. La bozza deve essere in UTF-8. Un percorso indicato in
+`protectedPaths` è rifiutato, perché serve il consenso di una persona. Questa regola viene da `emberdoor-core`, che
+deve essere attivo.
+
 ## Limiti
 
 - Sono rinominati o spostati solo i documenti che dopo l'esecuzione sono in Markdown.
-- Il controllo confronta parole, link, codice e celle delle tabelle. L'aspetto di una pagina lo devi guardare tu.
+- Il controllo confronta parole, segni, numeri, link, codice e celle delle tabelle, non il resto della punteggiatura. L'aspetto di una pagina lo devi guardare tu.
   L'allineamento delle colonne non si conserva in reStructuredText.
 - Il reStructuredText convertito è stato letto dal convertitore di Emberdoor, non da Sphinx o docutils.
 - pandoc e il passaggio con un modello sono stati provati con programmi sostitutivi, non con quelli veri.

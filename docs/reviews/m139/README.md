@@ -10,9 +10,9 @@ Both runs were made on 2026-12-31, on macOS.
   text, its class, the files it touches and the reason.
 
 **The text of the entries is not here.** The source is
-[the changelog of Claude Code](https://github.com/anthropics/claude-code/blob/main/CHANGELOG.md), which its owner
-publishes with all rights reserved, and `AUTHORING.md` rule 2 forbids copying it. `check` ran on the whole record,
-which stays on the machine that made it. To compare: save the changelog as
+[the changelog of Claude Code at commit `ff48a07d3757`](https://github.com/anthropics/claude-code/blob/ff48a07d3757af172f872b73df0d97143f0330d9/CHANGELOG.md)
+of 2026-12-24, so its lines stay where the record says. Its owner publishes it with all rights
+reserved, and `AUTHORING.md` rule 2 forbids copying it. `check` ran on the whole record, which stays on the machine that made it. To compare: save the changelog of that commit as
 `.foundry/scratch/claude-code-changelog.md`, set "last checked" back to 2.1.352, run
 `emberdoor platform delta claude-code`, and take the SHA-256 of each `text`.
 

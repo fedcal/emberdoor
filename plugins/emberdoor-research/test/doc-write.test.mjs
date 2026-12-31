@@ -101,6 +101,33 @@ describe('REQ-ADOPT-024: a new document is written in the format of its scope', 
     const bare = tmp();
     assert.match(put(bare, '# A\n', 'a.md').all, /there is no inventory/);
   });
+
+  test('a draft that is not UTF-8 is refused, never written with the replacement character', () => {
+    const root = project(RST);
+    for (const bytes of [Buffer.from('# Perch\xe9\n', 'latin1'), Buffer.from('\uFEFF# Ciao\n', 'utf16le')]) {
+      for (const to of ['notes/a.md', 'docs/a']) {
+        const r = put(root, bytes, to);
+        assert.equal(r.code, 2, r.all);
+        assert.match(r.all, /draft is not UTF-8/);
+      }
+    }
+    assert.equal(fs.existsSync(path.join(root, 'notes')), false);
+    assert.equal(fs.existsSync(path.join(root, 'docs/a.rst')), false);
+  });
+
+  test('a path the gate protects is refused, judged by the name that is written', () => {
+    const root = project({ ...RST, '.emberdoor/config.json': JSON.stringify({ protectedPaths: ['secret/**', 'docs/legal/**'] }) });
+    for (const to of ['secret/new.md', 'docs/legal/new']) {
+      const r = put(root, '# A\n', to);
+      assert.equal(r.code, 2, `${to} ${r.all}`);
+      assert.match(r.all, /on a protected path \((secret|docs\/legal)\/\*\*\)/, to);
+    }
+    assert.equal(fs.existsSync(path.join(root, 'secret')), false);
+    assert.equal(put(root, '# A\n', 'docs/free').code, 0);
+    const outer = project(RST);
+    write(outer, '.emberdoor/config.json', JSON.stringify({ protectedPaths: ['docs/*.rst'] }));
+    assert.equal(put(outer, '# A\n', 'docs/x.md').code, 2, 'judged with the ending it gets');
+  });
 });
 
 test('REQ-ADOPT-024: every skill that writes a document of the project says how it takes the format of the project', () => {
@@ -138,6 +165,7 @@ describe('Markdown to reStructuredText, one construct at a time', () => {
     ['<!-- to do\nlater -->\n\na < 5\n', '.. to do\n   later\n\na < 5\n'],
     ['a\n\n> b\n> c\n>\n> d\n\n---\n\ne\n', 'a\n\n   b\n   c\n\n   d\n\n----\n\ne\n'],
     ['- a\n\n> b\n', '- a\n\n..\n\n   b\n'],
+    ['3. a\n4. b\n', '3. a\n4. b\n'],
     ['| a | `b` |\n|---|---|\n| > 1 | **2** |\n', '.. list-table::\n   :header-rows: 1\n\n   * - a\n     - ``b``\n   * - > 1\n     - **2**\n'],
   ];
   for (const [md, rst] of PAIRS) {
@@ -168,12 +196,19 @@ describe('Markdown to reStructuredText, one construct at a time', () => {
     assert.match(no.all, /a nested list at line 20/);
   });
 
+  test('two lists that touch get an empty line between them, and spaces that break no line are dropped', () => {
+    for (const [md, rst] of [['* a\n- b\n', '* a\n\n- b\n'], ['1. a\n- b\n', '1. a\n\n- b\n'], ['- a  \n- b  \n\nc  \n', '- a\n- b\n\nc\n'], ['a  \n# B\n', 'a\n\nB\n====\n']]) assert.equal(toRst(md).text, rst);
+    assert.equal(written('```\na  \nb\n```\n', 'restructuredtext').no, undefined, 'code keeps its spaces');
+  });
+
   test('what reStructuredText reads as something else is refused, never written', () => {
     for (const [md, what, line] of [
       ['## A\n', /first heading/, 1], ['> - b\n', /more than paragraphs/, 1], ['<!-- a -- b -->\n', /comment/, 1], ['---\na:\n  - b\n---\n', /front matter/, 3], ['a\n\n---\n', /at the end/, 3], ['# A\n\n### B\n', /skips a level/, 3],
       ['- a\n  - b\n', /nested list/, 2], ['a_ b\n', /`_`/, 1], ['a `b`c\n', /beside/, 1], ['a\\*b\n', /\\/, 1], ['**`b`a**\n', /beside/, 1], ['a [b]_ c\n', /\]/, 1], ['see [`b`](c)\n', /inside/, 1],
       ['a::\n', /`::`/, 1], ['```js title=x\na\n```\n', /first line of a code block/, 1], ['```\n  a\n```\n', /indented/, 1], ['```\n```\n', /empty/, 1], ['a |b| c\n', /\|/, 1], ['.. a\n', /starts like/, 1],
       ['| a |\n|---|\n| - b |\n', /starts like/, 3], ['a\tb\n', /tab/, 1], ['1) a\n', /numbered/, 1], ['a ![x](y) b\n', /image/, 1], ['```\nopen\n', /not closed/, 1],
+      ['1. a\n1. b\n', /numbers do not go up by one/, 2], ['1. a\n\n3. b\n', /numbers do not go up by one/, 3], ['in\n1986. A year\n', /number inside a paragraph/, 2],
+      ['# A\n\na  \nb\n', /line break/, 3], ['- a  \n  b\n', /line break/, 1], ['> a  \n> b\n', /line break/, 1], ['a **b  \nc** d\n', /line break/, 1],
     ]) {
       const got = attempt(() => toRst(md)).outside;
       assert.ok(got, `${JSON.stringify(md)} was written`);

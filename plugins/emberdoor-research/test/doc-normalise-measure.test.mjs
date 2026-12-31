@@ -39,3 +39,14 @@ test('a reference or footnote definition before a line of dashes is not turned i
     assert.ok(got.outside || got.text === source, JSON.stringify([source, got.text]));
   }
 });
+
+test('a sign or a number that changed is a loss, also when every word is there', () => {
+  const lost = (rst, md, format = 'restructuredtext') => lossOf(`${rst}\n`, { text: `${md}\n`, consumed: [] }, format);
+  for (const [from, to] of [['≤ 3, not −5', '≥ 3; not 5'], ['keep −5', 'keep 5'], ['keep -5', 'keep 5'], ['w < 3', 'w > 3'], ['w <= 3', 'w < 3'], ['about 3.5 m', 'about 3,5 m'],
+    ['1.000', '1 000'], ['10 %', '10 ‰'], ['5 €', '5 $'], ['± 2', '2'], ['a → b', 'a ← b'], ['a ≠ b', 'a = b']]) {
+    assert.match(lost(from, to)?.what ?? 'null', /sign|number/, `${from} | ${to}`);
+    assert.equal(lost(from, from), null, from);
+  }
+  assert.equal(lost('T\n=\n\n* 3 a\n* -4 b\n', '# T\n\n- 3 a\n- -4 b\n'), null, 'marks of a list or a title are not signs');
+  assert.equal(lossOf('T\n=\n\na\n\n   at most 3.5\n', { text: '# T\n\na\n\n> at most 3.5\n', consumed: [] }, 'restructuredtext'), null, 'nor is the mark of a quote');
+});

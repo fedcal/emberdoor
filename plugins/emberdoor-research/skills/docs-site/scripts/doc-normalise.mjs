@@ -213,7 +213,7 @@ function addStructure({ root, settings, scopes, candidates, moves, stays, source
 }
 
 /** The text of bytes that are UTF-8, or null: what cannot be written back as it was is never rewritten. */
-function utf8(bytes) {
+export function utf8(bytes) {
   if (bytes.includes(0)) return null; // UTF-16 and binary
   try { return new TextDecoder('utf-8', { fatal: true, ignoreBOM: true }).decode(bytes); } catch { return null; }
 }

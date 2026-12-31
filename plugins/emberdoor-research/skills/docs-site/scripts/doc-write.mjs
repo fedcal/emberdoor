@@ -7,17 +7,19 @@
  * The format is the target that `doc-normalise.mjs plan` prints for that scope: a setting, a declaration, the majority,
  * or Markdown. The ending of `--to` follows it. A Markdown target takes the draft as it is. A reStructuredText target
  * takes it converted, and only after the converted text was read back and held every word, link and code block.
+ * A path that the gate of Emberdoor protects is refused: a person decides about it.
  * Needs the inventory: run `emberdoor inventory build` first. It writes one new file, never over another, and no commit.
  *
  * EXIT CODES  0 written · 1 the draft holds something that format cannot take without loss, named with its line, or
- * there is no writer for the format · 2 could not measure or refused: no inventory, no draft, a path that is taken,
- * ignored, outside the project or behind a link. Node >= 22, standard library only; nothing of the draft is run.
+ * there is no writer for the format · 2 could not measure or refused: no inventory, no draft or one that is not UTF-8,
+ * a path that is taken, protected, ignored, outside the project or behind a link. Node >= 22, standard library only; nothing of the draft is run.
  */
 import fs from 'node:fs';
 import path from 'node:path';
 import { parseArgs } from 'node:util';
 import { startedDirectly } from '../../../lib/entry.mjs';
-import { blocked, linkedParent, targetFor } from './doc-normalise.mjs';
+import { gateRules } from '../../../lib/gate-rules.mjs';
+import { blocked, linkedParent, targetFor, utf8 } from './doc-normalise.mjs';
 import { CONVERTERS, attempt, lossOf } from './lib/doc-convert.mjs';
 import { CouldNotMeasure } from './lib/doc-detect.mjs';
 import { joined, toRst } from './lib/doc-to-rst.mjs';
@@ -43,10 +45,23 @@ export function written(draft, format) {
 }
 
 function draftOf(from) {
-  try { return fs.readFileSync(from === '-' ? 0 : from, 'utf8'); } catch { throw new CouldNotMeasure('the draft cannot be read'); }
+  let bytes;
+  try { bytes = fs.readFileSync(from === '-' ? 0 : from); } catch { throw new CouldNotMeasure('the draft cannot be read'); }
+  return utf8(bytes) ?? (() => { throw new CouldNotMeasure('the draft is not UTF-8 text; save it as UTF-8'); })();
 }
 
-export function main(argv, { out = console.log, errOut = console.error } = {}) {
+/** Why the gate would ask a person before this file is written, or null. The rule is the gate's own, not a copy. */
+async function protectedBy(root, to) {
+  const rules = await gateRules();
+  if (rules.error) throw new CouldNotMeasure(`the protected paths are not known: ${rules.error}`);
+  const policy = rules.gatePolicy(root);
+  if (!policy) return null;
+  const hit = rules.protectedGlob(policy.cfg.protectedPaths, rules.writeNames({ policy, stateRoot: root, cwd: root, file: to }).names);
+  if (!hit || (!rules.isAlwaysAsked(hit) && rules.policyOverride(policy, 'protected-path'))) return null;
+  return `${to} is on a protected path (${hit}), so a person has to agree to it; nothing was written`;
+}
+
+export async function main(argv, { out = console.log, errOut = console.error } = {}) {
   let args;
   try { args = parseArgs({ args: argv, allowPositionals: true, options: { to: { type: 'string' }, root: { type: 'string' } } }); } catch { errOut(USAGE); return 2; }
   if (args.positionals.length !== 1 || !args.values.to) { errOut(USAGE); return 2; }
@@ -61,7 +76,7 @@ export function main(argv, { out = console.log, errOut = console.error } = {}) {
     const to = keep ? asked : asked.replace(/\.(mdx?|rst|markdown)$/i, '') + ending;
     const result = written(draftOf(args.positionals[0]), target.format);
     if (result.no) { errOut(`not written: ${show(result.no)}`); return 1; }
-    const why = linkedParent(root, to) ? `a folder on the way to ${to} is a link` : blocked(root, to);
+    const why = linkedParent(root, to) ? `a folder on the way to ${to} is a link` : blocked(root, to) ?? await protectedBy(root, to);
     if (why) throw new CouldNotMeasure(why);
     fs.mkdirSync(path.dirname(path.join(root, to)), { recursive: true });
     fs.writeFileSync(path.join(root, to), result.text, { flag: 'wx' });
@@ -73,4 +88,4 @@ export function main(argv, { out = console.log, errOut = console.error } = {}) {
   }
 }
 
-if (startedDirectly(import.meta.url)) process.exitCode = main(process.argv.slice(2));
+if (startedDirectly(import.meta.url)) process.exitCode = await main(process.argv.slice(2));

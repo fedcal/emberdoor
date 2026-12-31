@@ -3,7 +3,7 @@
  * through its row of RST_CONSTRUCTS: the row is what the reference page prints, what the tests pin
  * and what the parser reads, so that a construct with no row is left whole. Pure; no I/O.
  */
-import { fenced, inline as running, outside, wordsIn } from './doc-shared.mjs';
+import { nextNumber, fenced, inline as running, outside, wordsIn } from './doc-shared.mjs';
 
 /** As for every format, but a bracket is text in both unless a link, a note or a citation can start with it. */
 const MARKS = /`|<(?![\s=\d])|\](?=[[(:_])|\[\^|\||\\|\*|~~|&#?\w+;|__|\{[A-Za-z][\w-]*\}|(?<=[\p{L}\p{N}])_(?![\p{L}\p{N}_])/u;
@@ -131,9 +131,11 @@ export function rstConverter(table = RST_CONSTRUCTS) {
 
   function list(lines, i, out) {
     let at = i;
+    let number = null;
     while (at < lines.length) {
       const item = itemOf(lines[at]);
       if (!item) break;
+      number = nextNumber(number, item[1], at);
       const margin = item[1].length + item[2].length;
       if (!row('task-item') && /^\[[ xX]\] /.test(item[3])) outside('a list item with a box', at);
       const [, task, words] = row('task-item')?.task.exec(item[3]) ?? [null, '', item[3]];
@@ -142,6 +144,7 @@ export function rstConverter(table = RST_CONSTRUCTS) {
         if (indentOf(lines[at]) !== margin || itemOf(lines[at].trim())) outside('a nested list or a block inside a list item', at);
         out.push(`${' '.repeat(margin)}${inline(lines[at].trim(), at, inlines)}`);
       }
+      if (number !== null && lines[at]?.trim() && Number.parseInt(itemOf(lines[at])?.[1], 10) !== number + 1) outside('a numbered list with other text right under it', at);
       let next = at;
       while (next < lines.length && lines[next].trim() === '') next += 1;
       if (next < lines.length && indentOf(lines[next]) > 0) outside('a nested list or a block inside a list item', next);

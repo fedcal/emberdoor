@@ -133,9 +133,16 @@ function rstBlocks(lines) {
 /** What looks like a link there is text, as it is in a fenced block. */
 const rstCodeLines = (lines) => new Set(rstBlocks(lines).flatMap((b) => b.body.map((_, k) => b.from + k)));
 
-/** `{ words: [[word, line]], targets }`: link targets are taken out of the text and listed apart. */
+/**
+ * What no word shows: a sign of money, of arithmetic or of comparison, a percent, an arrow, and a number written in
+ * parts, such as 3.5 or 2026-01-05. The ASCII ones count only beside a digit, because alone they are markup.
+ */
+const SIGNS = /[^\P{S}$+<=>^`|~]|[$%\u2030]|\d+(?:[.,:/'\u2013-]\d+)+|(?<![\p{L}\p{N}])[-+](?=\d)|[<>]=?(?=\s?\d)|(?<=[^\s=]\s?)=(?=\s?\d)/gu;
+
+/** `{ words: [[word, line]], signs: [[sign, line]], targets }`: link targets are taken out of the text and listed apart. */
 function measure(text, format) {
   const words = [];
+  const signs = [];
   const targets = [];
   const rules = linksIn(format);
   let source = text.replace(/^\uFEFF/, '');
@@ -155,8 +162,11 @@ function measure(text, format) {
     if (format === 'html') line = line.replace(/<code class="language-([\w+-]+)">/g, ' $1 ').replace(/<[^>]*>/g, ' ');
     targets.push(...found.sort((a, b) => a[0] - b[0]).map((f) => f[1]));
     for (const word of wordsIn(line)) words.push([word, i + 1]);
+    // The mark of a quote is not a comparison.
+    const said = /^ {0,3}>/.test(code[i] ?? '') ? line.replace(/^ {0,3}(> ?)+/, '') : line;
+    for (const [sign] of said.matchAll(SIGNS)) signs.push([sign, i + 1]);
   }
-  return { words, targets };
+  return { words, signs, targets };
 }
 
 /** The code blocks of a text, each as one string, found by the lines that open and close them. */
@@ -215,6 +225,10 @@ export function lossOf(source, { text, consumed }, format, retarget = (t) => t) 
   const n = Math.max(expected.length, after.words.length);
   for (let i = 0; i < n; i += 1) {
     if (expected[i]?.[0] !== after.words[i]?.[0]) return { line: expected[i]?.[1] ?? source.split('\n').length, what: expected[i] ? `the word "${expected[i][0]}" is not in the output in its place` : 'the output has a word the source does not' };
+  }
+  for (let i = 0; i < Math.max(before.signs.length, after.signs.length); i += 1) {
+    const [was, is] = [before.signs[i], after.signs[i]];
+    if (was?.[0] !== is?.[0]) return { line: was?.[1] ?? source.split('\n').length, what: was ? `the sign or number "${was[0]}" is not in the output in its place` : `the output has a sign or number the source does not: "${is[0]}"` };
   }
   if (JSON.stringify(codeBlocks(source, format)) !== JSON.stringify(codeBlocks(text, 'markdown'))) return { line: 1, what: 'a code block is not byte-identical' };
   if (JSON.stringify(inlineCode(source, format)) !== JSON.stringify(inlineCode(text, 'markdown')) && INLINE_CODE[format]) return { line: 1, what: 'inline code is not byte-identical' };

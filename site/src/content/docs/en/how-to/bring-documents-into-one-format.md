@@ -105,10 +105,14 @@ written, and every word, link and code block has to be there. What cannot be wri
 line, and nothing is written. Bold or slanted text around code is written in parts, because reStructuredText cannot put
 one inside the other. There is no writer for AsciiDoc.
 
+A list whose numbers do not go up by one, and a line break made with two spaces, are refused too: reStructuredText
+would read them as one paragraph. The draft has to be UTF-8. A path listed in `protectedPaths` is refused, because a
+person has to agree to it. That rule comes from `emberdoor-core`, which has to be enabled.
+
 ## Limits
 
 - Only documents that are Markdown after the run are renamed or moved.
-- The check compares words, links, code and table cells. How a page looks is for you to see. The alignment of table
+- The check compares words, signs, numbers, links, code and table cells, and not the other punctuation. How a page looks is for you to see. The alignment of table
   columns is not kept in reStructuredText.
 - The converted reStructuredText was read by the converter of Emberdoor, and not by Sphinx or docutils.
 - pandoc and the model pass were tested with stand-in programs, not with the real ones.

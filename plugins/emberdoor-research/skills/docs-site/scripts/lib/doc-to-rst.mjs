@@ -4,7 +4,7 @@
  * author of the draft is there to say it in another way. Pure; no I/O.
  */
 import { fenceStep, headingOf } from './markdown.mjs';
-import { outside } from './doc-shared.mjs';
+import { nextNumber, outside } from './doc-shared.mjs';
 
 const UNDERLINES = '=-~^"\'';
 const LIST = /^([-*+]|\d+\.)( +)(\S.*)$/;
@@ -52,6 +52,7 @@ function inline(text, i) {
 }
 
 const WHOLE = [/(?<!`)(`+)(?!`)[\s\S]+?(?<!`)\1(?!`)/g, /!?\[[^[\]]*\]\([^\s()]*\)/g, /\*\*(?=\S)[^*]*?\S\*\*/g, /(?<![\p{L}\p{N}_*])([*_])(?=[^\s*])[^*]*?\S\1(?![\p{L}\p{N}_*])/gu];
+const breaksLine = (line) => / {2,}$/.test(line) && !/^\s*(\||<!--|>?\s*$)/.test(line);
 /** Whether marked text, code or a link starts on this line and does not end on it. */
 const isOpen = (line) => /`|\*(?=\S)|\[[^\]]*$|\]\([^)]*$|(?<![\p{L}\p{N}_])_(?=\S)/u.test(WHOLE.reduce((t, re) => t.replace(re, 'x'), line));
 
@@ -77,7 +78,7 @@ export function joined(source) {
       let whole = line;
       for (let k = i + 1; k < lines.length; k += 1) {
         const next = quoted ? lines[k].replace(/^ {0,3}> ?/, '') : lines[k];
-        if (!next.trim() || quoted !== /^ {0,3}>/.test(lines[k]) || headingOf(next) || fenceStep(null, next).mark || LIST.test(next.trim()) || /^\s*\|/.test(next)) break;
+        if (breaksLine(lines[k - 1]) || !next.trim() || quoted !== /^ {0,3}>/.test(lines[k]) || headingOf(next) || fenceStep(null, next).mark || LIST.test(next.trim()) || /^\s*\|/.test(next)) break;
         whole = `${whole.trimEnd()} ${next.trim()}`;
         if (!isOpen(whole)) { line = whole; i = k; break; }
       }
@@ -95,6 +96,20 @@ const cells = (line) => line.trim().replace(/^\|/, '').replace(/\|$/, '').split(
 /** In a cell a `>` or a `=` is text. */
 const plainStart = (text, i, cell = false) => (OPENS.test(text) && !(cell && /^(?:>(?!>>)|=(?!=))/.test(text)) ? outside('text that starts like a list, a table or another block', i) : text);
 
+/** The first line that ends in a line break the format has no plain way to write, or -1. Before a new block it breaks nothing. */
+function hardBreak(lines) {
+  const start = lines[0].trimEnd() === '---' ? lines.findIndex((l, k) => k > 0 && l.trimEnd() === '---') + 1 : 0;
+  const bare = (line) => (line ?? '').replace(/^ {0,3}> ?/, '');
+  let fence = null;
+  for (let k = start; k < lines.length; k += 1) {
+    const step = fenceStep(fence, lines[k]);
+    const goesOn = bare(lines[k + 1]);
+    if (!fence && !step.mark && breaksLine(lines[k]) && !headingOf(lines[k]) && goesOn.trim() && !headingOf(goesOn) && !LIST.test(goesOn.trim()) && !fenceStep(null, goesOn).mark) return k;
+    fence = step.fence;
+  }
+  return -1;
+}
+
 /** `{ text }`; throws Outside. */
 export function toRst(source) {
   const lines = source.replace(/^\uFEFF/, '').replace(/\r\n?/g, '\n').split('\n');
@@ -104,6 +119,8 @@ export function toRst(source) {
   let level = 0;
   let i = 0;
   let last = null;
+  const broken = hardBreak(lines);
+  if (broken >= 0) outside('a line break made with two spaces at the end of a line', broken);
   const close = lines[0].trimEnd() === '---' ? lines.findIndex((l, k) => k > 0 && l.trimEnd() === '---') : -1;
   if (close > 0) {
     for (i = 1; i < close; i += 1) {
@@ -142,12 +159,19 @@ export function toRst(source) {
   };
 
   const list = () => {
+    let number = null;
+    let mark = null;
     while (i < lines.length) {
       const item = LIST.exec(lines[i]);
       if (!item) break;
+      number = nextNumber(number, item[1], i);
+      const kind = number === null ? item[1] : '1.';
+      // Two lists that touch are one paragraph, or an error, without an empty line.
+      if (mark !== null && kind !== mark && out.at(-1) !== '') out.push('');
+      mark = kind;
       const margin = item[1].length + item[2].length;
       const [, task = '', words] = /^(\[[ xX]\] )?(.*)$/.exec(item[3]);
-      out.push(`${item[1]}${item[2]}${task}${inline(plainStart(words, i), i)}`);
+      out.push(`${item[1]}${item[2]}${task}${inline(plainStart(words.trimEnd(), i), i)}`);
       for (i += 1; i < lines.length && lines[i].trim() && !LIST.test(lines[i]); i += 1) {
         const line = lines[i].trim();
         if (LIST.test(line)) outside('a nested list', i);
@@ -221,8 +245,10 @@ export function toRst(source) {
       i += 1;
     } else {
       if (/^ {0,3}(=+|-+) *$/.test(lines[i + 1] ?? '')) outside('an underlined heading', i);
+      const from = i;
       for (; i < lines.length && lines[i].trim() && !headingOf(lines[i]) && !fenceStep(null, lines[i]).mark && !LIST.test(lines[i]); i += 1) out.push(inline(plainStart(lines[i].trim(), i), i));
       if (out.at(-1).endsWith('::')) outside('a paragraph that ends with `::`', i - 1);
+      if (i > from && /^(?!1\.)\d+\. /.test(lines[i] ?? '')) outside('a line that starts with a number inside a paragraph', i);
       out.push('');
     }
     if (line.trim()) last = 'text';

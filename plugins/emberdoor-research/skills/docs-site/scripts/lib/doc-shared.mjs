@@ -4,6 +4,16 @@ export class Outside extends Error {
 }
 export const outside = (construct, i) => { throw new Outside(construct, i + 1); };
 
+/**
+ * The number of a list item after `last` (null at the start of a list), or null for a bullet. reStructuredText reads
+ * items whose numbers do not go up by one as a paragraph or as another list, and Markdown counts them anew.
+ */
+export function nextNumber(last, mark, i) {
+  const number = /^\d/.test(mark) ? Number.parseInt(mark, 10) : null;
+  if (last !== null && number !== null && number !== last + 1) outside('a list whose numbers do not go up by one', i);
+  return number;
+}
+
 export const wordsIn = (text) => text.match(/[\p{L}\p{N}]+/gu) ?? [];
 
 /** What Markdown would read as markup, in text that no construct took. */

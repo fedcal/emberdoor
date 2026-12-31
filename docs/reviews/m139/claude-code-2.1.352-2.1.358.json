@@ -2,7 +2,7 @@
  "platform": "claude-code",
  "from": "2.1.352",
  "to": "2.1.358",
- "source": "https://github.com/anthropics/claude-code/blob/main/CHANGELOG.md",
+ "source": "https://github.com/anthropics/claude-code/blob/ff48a07d3757af172f872b73df0d97143f0330d9/CHANGELOG.md",
  "read": "2026-12-31",
  "about": "Each entry by its id, its line and the SHA-256 of its text. The text is not here: it is not ours to copy (AUTHORING.md, rule 2). `emberdoor platform delta` writes it again from the source.",
  "entries": [
