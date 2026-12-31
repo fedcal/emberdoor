@@ -24,6 +24,8 @@ const WRITE = `echo x > ${STATE}/config.json`;
 const LIMIT = 6000;
 /** What a hook may take on the clock, from hooks/hooks.json. */
 const HOOK_MS = 15_000;
+/** About three texts stand in each `bash -c` below, and a walk makes some fifteen maps. */
+const MAPS_FOR_A_TEXT = 80;
 
 describe('each loop that grows with the command', () => {
   for (const [tool, shapes] of [['Bash', bashShapes(WRITE)], ['PowerShell', pwshShapes(`Set-Content ${STATE}/config.json x`)]]) {
@@ -52,6 +54,23 @@ describe('the steps end a judgement, not the clock', () => {
       const { clock } = await askWithWork(shapes[name]);
       assert.ok(clock < HOOK_MS / 2, `${name}: ${Math.round(clock)} ms`);
     }
+  });
+  // Windows reads a backslash in up to three ways and a quote in two, and each inner text came back in every one of them:
+  // 37,539 walks for 5,778 texts, and 6.5 s on a runner of CI (2026-12-31). Counted here by the maps a walk makes.
+  test('an inner text is walked once, however many readings the whole command has', () => {
+    const [platform, set] = [Object.getOwnPropertyDescriptor(process, 'platform'), WeakMap.prototype.set];
+    const policy = { root: ROOT, chain: [ROOT], cfg: { protectedPaths: [] } };
+    const texts = 200;
+    let maps = 0;
+    try {
+      Object.defineProperty(process, 'platform', { ...platform, value: 'win32' });
+      WeakMap.prototype.set = function count(...pair) { maps += 1; return Reflect.apply(set, this, pair); };
+      judgeShellWrites(Array.from({ length: texts }, (_, i) => `bash -c "echo \\"$(ls > a${i})\\""; `).join(''), { policy, stateRoot: ROOT, cwd: ROOT });
+    } finally {
+      Object.defineProperty(process, 'platform', platform);
+      WeakMap.prototype.set = set;
+    }
+    assert.ok(maps > texts && maps < MAPS_FOR_A_TEXT * texts, `${maps} maps for ${texts} inner texts`);
   });
   test('the words of a command are not copied again for each of them', () => {
     const { segments, meta } = tokenize(many('rm a# '));
