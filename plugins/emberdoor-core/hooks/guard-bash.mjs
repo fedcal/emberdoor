@@ -78,7 +78,7 @@ import { BYPASS, BYPASS_WHY, hookBypass } from '../lib/hook-bypass.mjs';
 import { applyUserRules } from '../lib/user-rules-gate.mjs';
 import { RECORD_STATE, isRecordFile, recordStateReason, strangeState } from '../lib/record-states.mjs';
 import { SECRET_READ, SECRET_READ_WHY, secretRead } from '../lib/secret-paths.mjs';
-import { WORKTREE_FILES, WORKTREE_WHY, worktreeLoss } from '../lib/worktree-files.mjs';
+import { WORKTREE_FILES, sparedNote, worktreeLoss, worktreeWhy } from '../lib/worktree-files.mjs';
 import { COMMIT_SECRET, UNSCANNED, UNSCANNED_WHY, commitScan } from '../lib/commit-scan.mjs';
 import { levelFor, levelNote } from '../lib/security-levels.mjs';
 import { COMMIT, DISCARD, NOT_TOLD, REMOVAL, UNWATCHED, shellQuestions } from '../lib/shell-questions.mjs';
@@ -477,13 +477,15 @@ if (commit?.secret) {
   decide('PreToolUse', 'deny', `${secretReason(detector, 'this commit')}\n${COMMIT_SECRET({ file: shown(file), line })}\nThis rule has no override.`);
 }
 
+let spared = null; // a worktree whose files are all on the project's list: said at the end
 /** The checks whose answer is the level of their category, also where the project sets none (ADR-0005, answer 2). */
 function levelledQuestions() {
   const bypass = hookBypass(text, placed);
   const read = secretsScanned(cfg) ? secretRead(text, placed, { more: cfg.secretPaths }) : null;
-  const loss = worktreeLoss(text, placed);
+  const loss = worktreeLoss(text, placed, cfg.rebuildablePaths);
+  spared = loss?.spared ? sparedNote(loss) : null;
   const checks = [
-    loss && { gate: WORKTREE_FILES, why: WORKTREE_WHY(loss) },
+    loss && !spared && { gate: WORKTREE_FILES, why: worktreeWhy(loss) },
     bypass && { gate: BYPASS, why: BYPASS_WHY[bypass] },
     read && { gate: SECRET_READ, why: SECRET_READ_WHY(`\`${shown(read)}\``) },
     commit?.problem && { gate: UNSCANNED, why: UNSCANNED_WHY[commit.problem] },
@@ -607,7 +609,7 @@ const finish = () => {
   escalate();
   // Said once in a session, and only here: a commit was let pass because nothing told which branch it goes to.
   if (work.untold && !fromSkill && !policyOverride(policy, COMMIT) && tellOncePerSession(root, input.session_id, NOT_TOLD)) emit({ systemMessage: NOT_TOLD });
-  const notes = own.finish();
+  const notes = [spared, ...own.finish()].filter(Boolean);
   if (notes.length) addContext('PreToolUse', notes.join('\n\n'));
   noOpinion();
 };

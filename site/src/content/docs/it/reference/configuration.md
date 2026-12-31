@@ -14,7 +14,7 @@ Le tabelle di questa pagina sono generate da `plugins/emberdoor-core/lib/emberdo
 che coincidano ancora con il codice.
 
 :::caution[Claude Code chiede conferma prima di scrivere questo file]
-Una scrittura su `.emberdoor/config.json`, `overrides.json`, `approvals.json` o `decisions.jsonl` da una sessione di Claude Code
+Una scrittura su `.emberdoor/config.json`, `overrides.json`, `approvals.json`, `rules.json` o `decisions.jsonl` da una sessione di Claude Code
 è sempre confermata da una persona, e la regola `emberdoor-config-write` di `guard-bash` nega un comando di
 shell che li scrive. Modifica il file nel tuo editor o in un commit rivisto.
 :::
@@ -29,6 +29,7 @@ shell che li scrive. Modifica il file nel tuo editor o in un commit rivisto.
 | `enforcement` | `string` | `"gate"` | one of "gate", "warn", "off" | ogni hook bloccante |
 | `protectedPaths` | `string[]` | 42 globs, [elenco sotto](#percorsi-protetti-predefiniti) | an array of glob strings (note the plural: ["**/*.lock"], not "**/*.lock") | hook guard-write (gate protected-path) |
 | `secretPaths` | `string[]` | `[]` | an array of glob strings, such as ["**/secrets.yml"] | hook guard-read e guard-bash (gate [secret-path-read](/it/reference/gates/secret-path-read/)) |
+| `rebuildablePaths` | `string[]` | `[]` | an array of glob strings, such as ["dist/**"] | hook guard-bash (gate [worktree-files](/it/reference/gates/worktree-files/)) |
 | `readBeforeWrite` | `boolean` | `true` | true or false | hook guard-write (gate read-before-write) |
 | `hookTiming` | `boolean` | `true` | true or false | ogni hook (evento hook_timing, lib/emberdoor.mjs) |
 | `hookStdin` | `object` | non impostata (gate attivo, nessuna classe di strumenti) | an object of the form { "<hook id>": { "idleMs": 4000, "maxBytes": 8388608 } } with whole numbers above zero | ogni hook, prima di leggere il suo input ([hookStdin](#hookstdin)); `emberdoor doctor` |
@@ -175,6 +176,16 @@ Nomi di file che contengono credenziali in questo progetto, aggiunti all'elenco 
 { "secretPaths": ["**/vault.yml", "config/credentials/**"] }
 ```
 
+### `rebuildablePaths`
+
+File che la tua build ricrea. `git worktree remove` viene rifiutato quando il worktree contiene file mai messi in un commit
+([`worktree-files`](/it/reference/gates/worktree-files/)); quelli di questo elenco non contano, e una rimozione che solo
+loro fermerebbero prosegue con una nota che nomina l'elenco. È vuoto per impostazione predefinita. Elenca solo ciò che un comando ricrea.
+
+```json
+{ "rebuildablePaths": ["dist/**", "coverage/**"] }
+```
+
 ### `learning`
 
 `learning.correctionSessions` è il numero di sessioni diverse in cui devi esprimere la stessa preferenza innocua, di
@@ -236,6 +247,7 @@ un'impostazione sconosciuta, e lo è anche una chiave dichiarata il cui plugin �
 | `inventory.maxFileBytes` | `number` | `emberdoor-core` | `lib/inventory/cli.mjs` | `config.json: "inventory.maxFileBytes" must be a number, got null — declared by emberdoor-core` |
 | `deals.dataRoomFiles` | `array` | `emberdoor-deals` | `registers/data-room.json` | `config.json: "deals.dataRoomFiles" must be an array, got null — declared by emberdoor-deals` |
 | `architecture.deployableUnits` | `array` | `emberdoor-dev` | `registers/landscape.json` | `config.json: "architecture.deployableUnits" must be an array, got null — declared by emberdoor-dev` |
+| `architecture.residency` | `object` | `emberdoor-dev` | `scripts/check-residency.mjs` | `config.json: "architecture.residency" must be an object, got null — declared by emberdoor-dev` |
 | `finance.treasury` | `object` | `emberdoor-economics` | `scripts/cash-forecast.mjs` | `config.json: "finance.treasury" must be an object, got null — declared by emberdoor-economics` |
 | `finance.tolerances` | `object` | `emberdoor-economics` | `scripts/cash-forecast-check.mjs` | `config.json: "finance.tolerances" must be an object, got null — declared by emberdoor-economics` |
 | `games.engine` | `string` | `emberdoor-games` | `scripts/run-game.mjs` | `config.json: "games.engine" must be a string, got null — declared by emberdoor-games` |
@@ -257,6 +269,7 @@ un'impostazione sconosciuta, e lo è anche una chiave dichiarata il cui plugin �
 | `marketing.loudnessTarget` | `number` | `emberdoor-marketing` | `scripts/check-video.mjs` | `config.json: "marketing.loudnessTarget" must be a number, got null — declared by emberdoor-marketing` |
 | `marketing.loudnessTolerance` | `number` | `emberdoor-marketing` | `scripts/check-video.mjs` | `config.json: "marketing.loudnessTolerance" must be a number, got null — declared by emberdoor-marketing` |
 | `marketing.truePeakMax` | `number` | `emberdoor-marketing` | `scripts/check-video.mjs` | `config.json: "marketing.truePeakMax" must be a number, got null — declared by emberdoor-marketing` |
+| `migration.rehearsal` | `object` | `emberdoor-ops` | `scripts/check-cutover.mjs` | `config.json: "migration.rehearsal" must be an object, got null — declared by emberdoor-ops` |
 | `people.maxPeople` | `number` | `emberdoor-people` | `registers/skill-holders.json` | `config.json: "people.maxPeople" must be a number, got null — declared by emberdoor-people` |
 | `people.hoursPerWeek` | `number` | `emberdoor-people` | `registers/skill-needs.json` | `config.json: "people.hoursPerWeek" must be a number, got null — declared by emberdoor-people` |
 | `research.survey` | `object` | `emberdoor-research` | `scripts/report-survey.mjs` | `config.json: "research.survey" must be an object, got null — declared by emberdoor-research` |
@@ -322,7 +335,7 @@ db/migrations/**
 **/karma.conf.*
 ```
 
-I quattro file della configurazione e `decisions.jsonl`, nella cartella di stato, sono protetti anche se il tuo elenco non li contiene, con ogni nome che la cartella ha avuto.
+I quattro file della configurazione, `decisions.jsonl` e `rules.json`, nella cartella di stato, sono protetti anche se il tuo elenco non li contiene, con ogni nome che la cartella ha avuto.
 <!-- /gen:protected -->
 
 ## Cosa scrive `emberdoor init`
@@ -449,6 +462,7 @@ un messaggio per ogni errore. Il valore di prova è quello che il generatore ha 
 | `enforcement` ha il tipo sbagliato (valore di prova: `null`) | `config.json: "enforcement" must be one of "gate", "warn", "off", got null — using the built-in default instead` |
 | `protectedPaths` ha il tipo sbagliato (valore di prova: `null`) | `config.json: "protectedPaths" must be an array of glob strings (note the plural: ["**/*.lock"], not "**/*.lock"), got null — using the built-in default instead` |
 | `secretPaths` ha il tipo sbagliato (valore di prova: `null`) | `config.json: "secretPaths" must be an array of glob strings, such as ["**/secrets.yml"], got null — using the built-in default instead` |
+| `rebuildablePaths` ha il tipo sbagliato (valore di prova: `null`) | `config.json: "rebuildablePaths" must be an array of glob strings, such as ["dist/**"], got null — using the built-in default instead` |
 | `readBeforeWrite` ha il tipo sbagliato (valore di prova: `null`) | `config.json: "readBeforeWrite" must be true or false, got null — using the built-in default instead` |
 | `hookTiming` ha il tipo sbagliato (valore di prova: `null`) | `config.json: "hookTiming" must be true or false, got null — using the built-in default instead` |
 | `hookStdin` ha il tipo sbagliato (valore di prova: `null`) | `config.json: "hookStdin" must be an object of the form { "<hook id>": { "idleMs": 4000, "maxBytes": 8388608 } } with whole numbers above zero, got null — using the built-in default instead` |

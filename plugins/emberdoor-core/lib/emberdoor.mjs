@@ -89,7 +89,7 @@ export function policyChain(cwd) {
 }
 
 /** The settings every governing project level votes on; the others are the nearest level's own. */
-const GATE_SETTINGS = ['enforcement', 'protectedPaths', 'secretScan', 'readBeforeWrite', 'defaultBranchCommit', 'connectors', 'runtime', 'scale', 'securityLevels', 'secretPaths'];
+const GATE_SETTINGS = ['enforcement', 'protectedPaths', 'rebuildablePaths', 'secretScan', 'readBeforeWrite', 'defaultBranchCommit', 'connectors', 'runtime', 'scale', 'securityLevels', 'secretPaths'];
 
 /**
  * What a gate enforces at `cwd`: `{ root, top, chain, cfg }`, or null when no `.emberdoor/` governs
@@ -106,6 +106,7 @@ const GATE_SETTINGS = ['enforcement', 'protectedPaths', 'secretScan', 'readBefor
  *    config.json votes the defaults, i.e. armed.
  *  - `secretScan`, `readBeforeWrite`, `connectors.gate`: on unless EVERY vote is off.
  *  - `protectedPaths`, `secretPaths`: the union.
+ *  - `rebuildablePaths`: only what every layer lists.
  *  - `connectors.toolClasses`: `outward` and `irreversible` patterns are the union; `read` and
  *    `local` patterns (which exempt a tool from the gate) only when EVERY governing config lists
  *    the same pattern.
@@ -235,6 +236,7 @@ function configDefaults() {
     enforcement: 'gate', // 'gate' | 'warn' | 'off'
     protectedPaths: [...DEFAULT_PROTECTED_PATHS],
     secretPaths: [],
+    rebuildablePaths: [],
     readBeforeWrite: true,
     secretScan: true,
     verifyOnStop: true,
@@ -325,6 +327,7 @@ const CONFIG_RULES = {
     expected: 'an array of glob strings (note the plural: ["**/*.lock"], not "**/*.lock")',
   },
   secretPaths: { check: (v) => Array.isArray(v) && v.every((x) => typeof x === 'string'), expected: 'an array of glob strings, such as ["**/secrets.yml"]' },
+  rebuildablePaths: { check: (v) => Array.isArray(v) && v.every((x) => typeof x === 'string'), expected: 'an array of glob strings, such as ["dist/**"]' },
   readBeforeWrite: bool,
   hookTiming: bool,
   hookStdin: HOOK_STDIN_RULE,

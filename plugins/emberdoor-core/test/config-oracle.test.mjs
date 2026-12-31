@@ -48,7 +48,7 @@ function project(content, innerContent) {
 }
 const LOCAL_PATTERN = `**/.emberdoor/${LOCAL_FILE}`;
 // Settings that came after commit 4cf4dcd. No case of the corpus sets one, so each holds its default; it is taken out before the comparison.
-const SINCE = ['verify', 'tdd', 'hookTiming', 'defaultBranchCommit', 'learning', 'overheadBudget', 'secretPaths', 'disciplines'];
+const SINCE = ['verify', 'tdd', 'hookTiming', 'defaultBranchCommit', 'learning', 'overheadBudget', 'secretPaths', 'rebuildablePaths', 'disciplines'];
 /** The one message of the corpus that names a sub-key added since: `connectors.map`. */
 const before2026_12 = (issue) => issue.replace(', "map": { "<connector id>": "<server name>" }', '');
 const plain = (v) => {

@@ -122,6 +122,7 @@ export const STRICTEST = Object.freeze({
   handoffSummaryTokenBudget: lowest('handoffSummaryTokenBudget'),
   enforcement: highest('enforcement', ['off', 'warn', 'gate']),
   secretPaths: (cfgs) => [...new Set(cfgs.flatMap((c) => listOf(c.secretPaths)))],
+  rebuildablePaths: (cfgs) => listOf(cfgs[0].rebuildablePaths).filter((x) => cfgs.every((c) => listOf(c.rebuildablePaths).includes(x))),
   protectedPaths: (cfgs) => [...new Set(cfgs.flatMap((c) => listOf(c.protectedPaths)))],
   readBeforeWrite: onSomewhere((c) => c.readBeforeWrite),
   secretScan: onSomewhere((c) => c.secretScan),

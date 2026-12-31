@@ -45,7 +45,7 @@ const defaults = withConfig(null, (d) => readConfig(d).config);
 
 const KEYS = ruleKeys();
 const TYPE = {
-  indexTokenBudget: 'number', handoffSummaryTokenBudget: 'number', enforcement: 'string', protectedPaths: 'string[]', secretPaths: 'string[]',
+  indexTokenBudget: 'number', handoffSummaryTokenBudget: 'number', enforcement: 'string', protectedPaths: 'string[]', secretPaths: 'string[]', rebuildablePaths: 'string[]',
   readBeforeWrite: 'boolean', defaultBranchCommit: 'string', hookTiming: 'boolean', hookStdin: 'object', secretScan: 'boolean', securityLevels: 'object', verifyOnStop: 'boolean', memoryRetrieval: 'object',
   tokenBudgets: 'object', scale: 'string', lateral: 'object', lateralStrike: 'string', connectors: 'object', runtime: 'object', diagnose: 'object', learning: 'object', overheadBudget: 'object', verify: 'object', tdd: 'object', disciplines: 'object',
   stacks: 'object',
@@ -59,6 +59,7 @@ const READERS = {
   enforcement: { files: ['hooks/guard-bash.mjs', 'hooks/guard-write.mjs', 'hooks/connector-gate.mjs', 'hooks/subagent-firewall.mjs', 'hooks/stop-verify.mjs'], en: 'every blocking hook', it: 'ogni hook bloccante' },
   protectedPaths: { files: ['hooks/guard-write.mjs'], en: 'guard-write hook (protected-path gate)', it: 'hook guard-write (gate protected-path)' },
   secretPaths: { files: ['hooks/guard-read.mjs', 'hooks/guard-bash.mjs'], en: 'guard-read and guard-bash hooks ([secret-path-read](/en/reference/gates/secret-path-read/) gate)', it: 'hook guard-read e guard-bash (gate [secret-path-read](/it/reference/gates/secret-path-read/))' },
+  rebuildablePaths: { files: ['hooks/guard-bash.mjs'], en: 'guard-bash hook ([worktree-files](/en/reference/gates/worktree-files/) gate)', it: 'hook guard-bash (gate [worktree-files](/it/reference/gates/worktree-files/))' },
   readBeforeWrite: { files: ['hooks/guard-write.mjs'], en: 'guard-write hook (read-before-write gate)', it: 'hook guard-write (gate read-before-write)' },
   defaultBranchCommit: { files: ['hooks/guard-bash.mjs'], en: 'guard-bash hook ([git-commit-default-branch](/en/reference/gates/git-commit-default-branch/) gate)', it: 'hook guard-bash (gate [git-commit-default-branch](/it/reference/gates/git-commit-default-branch/))' },
   verifyOnStop: { files: ['hooks/stop-verify.mjs', 'hooks/receipt-relay.mjs'], en: 'stop-verify and receipt-relay hooks', it: 'hook stop-verify e receipt-relay' },
@@ -98,6 +99,7 @@ const ALLOWED = {
   enforcement: () => `${expectedOf('enforcement')}`,
   protectedPaths: () => `${expectedOf('protectedPaths')}`,
   secretPaths: () => expectedOf('secretPaths'),
+  rebuildablePaths: () => expectedOf('rebuildablePaths'),
   readBeforeWrite: () => expectedOf('readBeforeWrite'),
   defaultBranchCommit: () => expectedOf('defaultBranchCommit'),
   hookTiming: () => expectedOf('hookTiming'),
@@ -231,10 +233,10 @@ function pluginKeysBlock(lang) {
 
 /** The default list; that the state folder's files need no line in it is said only while it is true. */
 function protectedBlock(lang) {
-  if (ALWAYS_PROTECTED.length !== STATE_DIRS.length * 5) throw new Error('gen-configuration: the state folder is no longer protected under every name');
+  if (ALWAYS_PROTECTED.length !== STATE_DIRS.length * 6) throw new Error('gen-configuration: the state folder is no longer protected under every name');
   return `${fence(DEFAULT_PROTECTED_PATHS.join('\n'))}\n\n${lang === 'it'
-    ? 'I quattro file della configurazione e `decisions.jsonl`, nella cartella di stato, sono protetti anche se il tuo elenco non li contiene, con ogni nome che la cartella ha avuto.'
-    : 'The four configuration files and `decisions.jsonl`, in the state folder, are protected even when your list leaves them out, under every name the folder has had.'}`;
+    ? 'I quattro file della configurazione, `decisions.jsonl` e `rules.json`, nella cartella di stato, sono protetti anche se il tuo elenco non li contiene, con ogni nome che la cartella ha avuto.'
+    : 'The four configuration files, `decisions.jsonl` and `rules.json`, in the state folder, are protected even when your list leaves them out, under every name the folder has had.'}`;
 }
 
 /** The file `emberdoor init` writes, with the long list of globs left to the table below it. */

@@ -108,6 +108,7 @@ const AT_LEAST = {
   enforcement: notLower('off', 'warn', 'gate'),
   protectedPaths: (pair, one) => subset(one, pair),
   secretPaths: (pair, one) => subset(one, pair),
+  rebuildablePaths: (pair, one) => subset(pair, one),
   readBeforeWrite: stillOn,
   defaultBranchCommit: notLower('off', 'ask', 'deny'),
   secretScan: stillOn,
