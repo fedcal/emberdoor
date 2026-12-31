@@ -347,6 +347,12 @@ test('F38: the latest review of the period is the one judged, whatever an older 
   assert.equal(flow('F38', { [at('part-two')]: says('2026-11-20') }).exit, 0, 'two parts held on one day are one review');
 });
 
+test('F05: a policy may say first which version, and then that it is supported', () => {
+  const said = (text) => flow('F05', { 'SECURITY.md': `# Security\n\n${text}\n` });
+  for (const text of ['Only the latest release is supported.', 'The two most recent minor versions are supported.', 'Security fixes land in the latest released version only.', 'Each version is supported for 12 months.']) assert.equal(said(text).exit, 0, text);
+  for (const text of ['Write to support for the latest news.', 'The latest release is not supported on Windows.', 'Windows is supported.']) assert.match(said(text).text, /for how long a version is supported/, text);
+});
+
 test('a record whose day cannot be read is named and ends with 2, never skipped for an older one', () => {
   const named = { 'Objectives and their results': 'o1: half of the customers get an answer the same day.' };
   for (const head of [{ heldOn: '15/12/2026' }, {}, { heldOn: '2026-12-45' }, { heldOn: '<YYYY-MM-DD>' }]) {

@@ -81,7 +81,8 @@ function pullRequests(project) {
 const ABSENT = /(?:^|[._-])(?:no|not|without|missing|absent)(?:[._-]|$)/i;
 const SBOM = (name) => !ABSENT.test(name) && !/licen[cs]e/i.test(name) && /(?:^|[._-])(?:s?bom|bill-of-materials|cyclonedx|cdx|spdx)(?:[._-][\w.-]*)?\.(?:json|xml|ya?ml|rdf|spdx|tag)$|\.spdx$/i.test(name);
 const PROVENANCE = (name) => !ABSENT.test(name) && /(?:^|[._-])(?:provenance|attestations?|in-?toto|sigstore|slsa)(?:[._-][\w.-]*)?\.(?:jsonl?|sigstore|bundle)$|\.sigstore$/i.test(name);
-const SUPPORT = /support(?:ed)?\b[^\n]{0,80}(?:until|\d{4}-\d{2}|months?|years?|latest)|end of (?:life|support)/i;
+const NEWEST = '(?:latest|newest|most recent|last)\\b[^\\n.]{0,40}\\b(?:release|version|minor|major)s?';
+const SUPPORT = new RegExp(`support(?:ed)?\\b[^\\n]{0,80}(?:until|\\d{4}-\\d{2}|months?|years?|\\b${NEWEST})|\\b${NEWEST}\\b[^\\n.]{0,20} (?:is|are) supported\\b|\\bfix(?:es)?\\b[^\\n.]{0,40}\\b${NEWEST}\\b|end of (?:life|support)`, 'i');
 /** F05: each release carries its list of parts, its origin and its notes, and its tag is protected. */
 function releases(project) {
   const read = releasedIn(project);
