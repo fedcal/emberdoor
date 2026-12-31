@@ -152,14 +152,15 @@ describe('M4: a cue that is only spaces is no cue, and cues are said to be decla
 });
 
 describe('M6: the tritan simulation and the translucent "over" are pinned', () => {
-  // Machado, Oliveira and Fernandes (2009), tritanopia at severity 1.0, applied to linear RGB.
-  const TRITAN = [[1.255528, -0.076749, -0.178779], [-0.078411, 0.930809, 0.147602], [0.004733, 0.691367, 0.3039]];
+  // Brettel, Vienot and Mollon (1997) since 2026-12-31, for linear RGB: blue lies on one side of the plane, yellow on the other.
+  const PLANES = [[[1.01277, 0.13548, -0.14826], [-0.01243, 0.86812, 0.14431], [0.07589, 0.80500, 0.11911]], [[0.93678, 0.18979, -0.12657], [0.06154, 0.81526, 0.12320], [-0.37562, 1.12767, 0.24796]]];
   const expected = (hex) => {
     const lin = [1, 3, 5].map((i) => toLinear(parseInt(hex.slice(i, i + 2), 16)));
-    return toHex(TRITAN.map((row) => fromLinear(Math.max(0, Math.min(1, row.reduce((s, k, j) => s + k * lin[j], 0))))));
+    const rows = PLANES[0.03901 * lin[0] - 0.02788 * lin[1] - 0.01113 * lin[2] >= 0 ? 0 : 1];
+    return toHex(rows.map((row) => fromLinear(Math.max(0, Math.min(1, row.reduce((s, k, j) => s + k * lin[j], 0))))));
   };
   for (const hex of ['#0000ff', '#ffff00', '#3a7f2c', '#c14b42']) {
-    test(`tritan ${hex} matches the published matrix`, () => assert.equal(simulate(hex, 'tritan'), expected(hex)));
+    test(`tritan ${hex} matches the published matrices`, () => assert.equal(simulate(hex, 'tritan'), expected(hex)));
   }
   test('twin: typical vision leaves a colour as it is', () => assert.equal(simulate('#3a7f2c', 'typical'), '#3a7f2c'));
   test('a translucent "over" is refused, an opaque one is used', () => {

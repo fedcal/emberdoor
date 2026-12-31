@@ -26,7 +26,7 @@ only the price. So the order is: the problem, a number, the plain solution, and 
 
 ## Deliberately not covered
 
-Recognising the patterns a codebase already uses: Step 2 does it by reading, without a tool. Framework
+Recognising every pattern a codebase uses: Step 2 looks for three, in JavaScript, TypeScript and Python. Framework
 features: the project's own documentation knows them better. Names of patterns for their own sake.
 
 ## Step 1 — The forces, before any name
@@ -44,7 +44,13 @@ the factory pattern here" is a proposal, and the forces decide on it.
 
 ## Step 2 — What the code does already
 
-Look for the same force elsewhere in the repository. `find-existing-code` searches by words.
+```bash
+node "${CLAUDE_SKILL_DIR}/scripts/recognise.mjs" --root .
+```
+
+It lists what looks like a repository, an observer or a state machine, with `path:line` and the reason. It is a reading of
+shapes and names: open each place. Exit 2 means that some code was not read. For any other pattern look for the same force
+yourself; `find-existing-code` searches by words.
 
 - The code already answers this force in some way: continue that way. If you recommend another, say what it
   costs to have both.
@@ -52,6 +58,24 @@ Look for the same force elsewhere in the repository. `find-existing-code` search
   module with queries"), and never as a fact about what the author meant.
 
 ## Step 3 — Options
+
+Write the forces and the numbers of Step 1 in a file and ask for the options:
+
+```json
+{
+  "problem": "A new carrier means editing one 300-line function.",
+  "forces": ["the same step is done in several ways, one for each carrier", "which way is known only at run time"],
+  "attributes": [{ "name": "time to add a carrier", "number": "1 day" }]
+}
+```
+
+```bash
+node "${CLAUDE_SKILL_DIR}/scripts/propose.mjs" problem.json --root .
+```
+
+"No pattern" is always the first. The others come from the words of your forces, with their price and the idiom of the
+language of the project, and with what the code already does. Exit 1 names no pattern: it asks for a force or a number. The
+match is by words, so read the whole list when nothing fits:
 
 ```bash
 node "${CLAUDE_SKILL_DIR}/scripts/patterns.mjs" list
@@ -102,7 +126,24 @@ checks that the reasoning is complete. It cannot know whether what you wrote is 
 - **Easy to undo**: one line in the change, with the force and the option not taken.
 - **Hard to undo**: `write-adr`, with the forces, the options and what was given up. Beside it, one command
   that fails when the code stops following the choice, made of what the project already has: an import rule,
-  a search, a test. Break the rule on purpose once, see it fail, and put that output in the record.
+  a search, a test. Put it in the record under "Fitness function". Then see it fail:
+
+```bash
+node "${CLAUDE_SKILL_DIR}/scripts/prove-rule.mjs" prepare docs/adr/0007-orders-store.md --break src/page.js --line "db.query('select 1')" --says "queries the database itself"
+```
+
+  It starts nothing. It prints the command of the record and makes two copies of the repository, one with the rule broken.
+  Read the command: it comes from a document that others may have written. If it does only what the decision needs, start it
+  in each copy as a Bash call of its own, with its output in the file that is named, and give both exit codes to `record`:
+
+```bash
+node "${CLAUDE_SKILL_DIR}/scripts/prove-rule.mjs" record <prepared folder> --kept 0 --broken 1
+```
+
+  Paste the block it prints under the command. Exit 1: the command passes with the rule broken, the code does not follow the
+  rule today, or it failed for another reason than the words of `--says`. Exit 2: not measured, which is also the answer when
+  the command needs `node_modules`: the copies have none, so use a git worktree with an install of its own. A copy is not a
+  sandbox. The output of the command does not go into the record, only the words of `--says`.
 
 ## Exit criteria
 
@@ -110,4 +151,4 @@ checks that the reasoning is complete. It cannot know whether what you wrote is 
 2. "None" was compared, and the number that ruled it out is named, or it was chosen.
 3. The option chosen has its price and its warning signs written next to it.
 4. The idiom is that of the project's language.
-5. A choice that is hard to undo has an ADR and a command that was seen to fail.
+5. A choice that is hard to undo has an ADR and a command that was seen to fail: `prove-rule.mjs check <adr.md>` exits 0.

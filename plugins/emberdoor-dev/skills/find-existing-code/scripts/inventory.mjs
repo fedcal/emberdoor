@@ -1,0 +1,47 @@
+// Emberdoor: the list of files from the project's own inventory (`emberdoor inventory build`), and whether it is still true.
+// Apache-2.0. Node >= 22, standard library only.
+//
+// The inventory belongs to the plugin emberdoor-core. This plugin works without it, so it reads the file and imports
+// nothing: `{ format, complete, entries: [{ path, git: 'unchanged', id }] }`, where `id` is the id git gives a file.
+import { lstatSync, readFileSync } from 'node:fs';
+import path from 'node:path';
+import { runGitWhole } from '../../../lib/safe-git.mjs';
+
+const FOLDERS = ['.emberdoor', '.foundry'];
+const MAX_BYTES = 256 * 1024 * 1024;
+const LIMITS = { timeoutMs: 60_000, maxBuffer: 256 * 1024 * 1024 };
+const inside = (p) => typeof p === 'string' && p !== '' && !path.isAbsolute(p) && !/^[A-Za-z]:|\\/.test(p) && !p.split('/').includes('..');
+
+/** The inventory of the project at this root, or null. A link is not followed: a checkout may ship one. */
+export function readInventory(root) {
+  for (const folder of FOLDERS) {
+    const rel = `${folder}/inventory/inventory.json`;
+    try {
+      const steps = [folder, `${folder}/inventory`, rel].map((p) => lstatSync(path.join(root, p)));
+      if (steps.some((s) => s.isSymbolicLink()) || !steps[2].isFile() || steps[2].size > MAX_BYTES) continue;
+      const data = JSON.parse(readFileSync(path.join(root, rel), 'utf8'));
+      if (Number.isInteger(data?.format) && Array.isArray(data.entries) && data.entries.length && data.entries.every((e) => inside(e?.path))) return { rel, complete: data.complete === true, entries: data.entries };
+    } catch { /* no inventory here, or none that can be used: the caller lists the files itself */ }
+  }
+  return null;
+}
+
+/** `{ changed, added, removed, unknown }` against what git has now, or null when git cannot say. */
+export function compareInventory(root, inventory) {
+  let ids; let dirty; let others;
+  try {
+    const git = (...args) => runGitWhole(root, args, LIMITS).output.toString('utf8');
+    ids = new Map(git('ls-files', '-s', '-z').split('\0').filter(Boolean).map((l) => { const [meta, file] = l.split('\t'); return [file, meta.split(' ')[1]]; }));
+    dirty = new Set(git('diff', '--name-only', '-z', '--relative').split('\0').filter(Boolean));
+    others = git('ls-files', '-z', '--others', '--exclude-standard').split('\0').filter(Boolean);
+  } catch { return null; }
+  const known = new Map(inventory.entries.map((e) => [e.path, e]));
+  const now = [...new Set([...ids.keys(), ...others])];
+  const present = new Set(now);
+  return {
+    changed: [...known.values()].filter((e) => e.id && ids.has(e.path) && (ids.get(e.path) !== e.id || dirty.has(e.path))).map((e) => e.path),
+    added: now.filter((f) => !known.has(f)),
+    removed: [...known.keys()].filter((f) => !present.has(f)),
+    unknown: [...known.values()].filter((e) => !e.id && present.has(e.path)).length,
+  };
+}

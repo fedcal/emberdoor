@@ -18,6 +18,10 @@ shared. Use the words of the product and not those of one framework.
 | Accessibility | role, name, keys, where the focus goes |
 | What it refuses | what it will never do, and what to use instead |
 
+Write inputs and events as `name (type): meaning`, several of them separated by a semicolon, and `none` where there is none.
+Then `scripts/check-interface.mjs interface.md --component <file>` says which line is empty, which word belongs to one
+framework, and which input or event a component does not have.
+
 - Two yes/no inputs that cannot both be true become one input with named values: `primary` and `danger`
   become `tone: neutral | primary | danger`.
 - An input that only one caller uses belongs to that caller.

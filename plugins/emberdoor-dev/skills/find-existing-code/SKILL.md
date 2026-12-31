@@ -58,6 +58,10 @@ Two lines explain an exit 2, and either may stand next to good candidates:
 - `NOT READ`: lines where the words of the request stand in code whose form the search does not recognise.
   It is not a parser. Open those lines before you say that nothing exists.
 
+When the project has an inventory (`.emberdoor/inventory/inventory.json`, made by `emberdoor inventory build`), its list of
+files is used and the tree is not walked again. `OUT OF DATE` names the files that changed since: a changed one is read as
+it is now, a new one is not searched and the exit code is 2.
+
 `Left out` counts what was passed over on purpose, JSON files and MDX pages without code among it. Looking for a
 design token, open those JSON files too: a project may keep its tokens there.
 
@@ -103,6 +107,27 @@ A copy is a question and not a defect. Take it to Step 4.
 or when each change for one caller puts another at risk. Copy it into each caller, remove what that caller
 does not use, and only then look for what is really common.
 
+Write the case down and let the script give the answer with its reason:
+
+```json
+{
+  "name": "netPrice",
+  "copies": ["src/cart.js:12", "src/invoice.js:40"],
+  "sameReason": true,
+  "because": "both follow the tax rule, changed in both in March",
+  "oneDecision": true,
+  "deployables": 2
+}
+```
+
+```bash
+node "${CLAUDE_SKILL_DIR}/scripts/judge-sharing.mjs" case.json
+```
+
+It prints EXTRACT with the next step, LEAVE APART with what would change the answer, or PUT BACK INTO THE CALLERS when
+`flags` holds a switch with one caller. Exit 1 asks for what is missing. With `--root .` it adds how many commits changed the
+copies together. `sameReason` stays your reading: the script cannot know it.
+
 Read `references/sharing.md` before extracting a component (its interface) or before moving code to a
 package that other repositories install (the steps and what each costs).
 
@@ -116,7 +141,14 @@ Found: src/ui/labels.js:2 prettyDay — not used: always Italian, this page foll
 Not searched: 3 Ruby files
 ```
 
-With no candidates, write `Found: nothing`, and keep the other two lines.
+With no candidates, write `Found: nothing`, and keep the other two lines. Then check the note against the change:
+
+```bash
+node "${CLAUDE_SKILL_DIR}/scripts/check-reuse-note.mjs" --note handover.md --base main
+```
+
+It searches for each new component, function and token of the change. Exit 1 names a candidate that the note leaves out or
+gives without a reason. It advises; a project that wants it to stop a merge puts it in its own CI.
 
 ## Exit criteria
 

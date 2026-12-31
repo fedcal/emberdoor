@@ -46,7 +46,7 @@ describe('check-palette: the three exit codes', () => {
     const r = run(good());
     assert.equal(r.code, 0, r.all);
     assert.match(r.all, /model/);
-    assert.match(r.all, /tritan.*approximation/i);
+    assert.match(r.all, /models \(.*tritan: Brettel et al\. 1997\)/);
   });
 
   test('it reads the values from CSS too, for every theme', () => {
