@@ -20,9 +20,9 @@ async function load(kit) {
 
 async function change(kit, what) {
   const { project, team: { id, view } } = kit.get();
-  await kit.act('team.change', { project: project.path, id, seen: view?.seen, ...what }, async ({ outcome, reason }) => {
+  await kit.act('team.change', { project: project.path, id, seen: view?.seen, ...what }, async ({ outcome, reason, isInHistory = true }) => {
     if (!isFor(kit, project, id)) return;
-    kit.say(outcome === 'saved' ? 'team.saved' : 'team.not-saved');
+    kit.say(outcome !== 'saved' ? 'team.not-saved' : isInHistory ? 'team.saved' : 'team.saved.no-history');
     kit.change({ team: { ...kit.get().team, refused: outcome === 'saved' ? null : reason } });
     await load(kit);
   });

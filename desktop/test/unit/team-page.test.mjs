@@ -9,7 +9,7 @@ import { ON, PARTS } from '../../src/parts/index.mjs';
 import { bundleScreens, textsOutsideText } from '../native/bundle.mjs';
 
 /** As the computer's side gives it: the view, and where the task is. */
-const staged = (view, stage) => ({ ...view, stage, analysisTeam: [{ id: 'emberdoor-core:context-broker', available: 'yes' }] });
+const staged = (view, stage) => ({ choices: [], ...view, stage, analysisTeam: [{ id: 'emberdoor-core:context-broker', available: 'yes' }] });
 const OFF = ON.engine ? false : 'the switch engine is off';
 const rules = loadTeamRules();
 const installed = Object.entries(rules.departments).map(([plugin, agents]) => ({ plugin, enabled: true, agents }));
@@ -18,7 +18,7 @@ function viewFor(touches) {
   const proposal = proposeTeam({ touches }, { rules, installed });
   const team = changeTeam(proposal).team;
   const check = { ...checkTeam(proposal, team.map(({ id }) => id), []), refused: [] };
-  return viewOf({ answer: { proposal, change: null, check }, saved: { state: 'absent', saved: null }, analysis: 'x' });
+  return viewOf({ answer: { proposal, change: null, check }, saved: { state: 'absent', saved: null }, analysis: 'x', touches });
 }
 
 let bundled;
@@ -50,6 +50,24 @@ test('the team is changed only while assigned, and each worker has a title with 
   assert.match(changing, /Choose another agent/);
   assert.doesNotMatch(reading, /team-remove-|Choose another agent|>Add</);
   assert.match(reading, /The work has already started/);
+});
+
+test('the page says the order, when each works, how many use the plan, and which department was not called and why', { skip: OFF }, async () => {
+  const open = { project: { path: '/p', name: 'p' }, task: { id: 't', state: 'reading' } };
+  const no = { answer: 'no', point: 'C1' };
+  const touches = { ...Object.fromEntries(Object.keys(rules.areas).map((area) => [area, no])), code: { answer: 'yes', point: 'C1', kinds: ['python'] }, documents: { answer: 'yes', point: 'C1' } };
+  const drawn = async (view) => (await page('team', 'en', { ...open, team: { id: 't', view: staged(view, 'assigned') } })).replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ');
+  const text = await drawn(viewFor(touches));
+  assert.match(text, /The order 1\. First: Python developer 2\. Then, together: Python developer, Who writes the documents 3\. /);
+  assert.match(text, /Works at step 1 and 2 of the order\./);
+  assert.match(text, new RegExp(`${viewFor(touches).rows.length} workers use your Claude plan`));
+  assert.match(text, /Not called, and why/);
+  const who = { agent: 'emberdoor-dev:python-engineer', change: 'stands-in', kind: 'go', at: '2026-12-25T10:00:00Z', by: { account: '583231', name: null, isMe: false } };
+  const go = viewFor({ ...touches, code: { answer: 'yes', point: 'C1', kinds: ['go'] } });
+  const standing = { ...go, gaps: [], choices: [who], rows: [{ ...viewFor(touches).rows.find(({ id }) => id === who.agent), by: 'person', standsIn: [{ kind: 'go', specialist: 'no' }] }] };
+  assert.match(await drawn(standing), /Not the specialist of go\. .*Chosen by account 583231, Dec 25, 2026/);
+  assert.match(await drawn(go), /Who writes the code is not in the order yet/);
+  assert.match(await drawn(viewFor({})), /No team can be proposed.* Open the task/);
 });
 
 test('the team and the departments have every text, in both languages', { skip: OFF }, async () => {

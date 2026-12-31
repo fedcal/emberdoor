@@ -63,11 +63,38 @@ export const candidatesOf = (proposal) => proposal.agents
   .map(({ id, available }) => ({ id, available }))
   .sort((one, other) => one.id.localeCompare(other.id));
 
-/** `saved` is what team-file.mjs read, `analysis` the digest of the analysis that is shown. */
-export function viewOf({ answer, saved, analysis }) {
+const AT = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z$/;
+
+/**
+ * Who made each change and when, for the page. The file can be anybody's: what has not the form of an account or of a time is
+ * null, and then the page says no name. A name is known only for an account of the platform that the task is on.
+ */
+export const choicesOf = (changes, { task, me }) => changes.map(({ agent, change, kind = null, by, at }) => {
+  const isAccount = typeof by?.provider === 'string' && typeof by.accountId === 'string';
+  const names = isAccount && task.source?.provider === by.provider ? task.names ?? {} : {};
+  return {
+    agent, change, kind, at: AT.test(at) && !Number.isNaN(Date.parse(at)) ? at : null,
+    by: isAccount ? { account: by.accountId, name: Object.hasOwn(names, by.accountId) ? names[by.accountId] : null, isMe: me?.provider === by.provider && me.accountId === by.accountId } : null,
+  };
+});
+
+/**
+ * The departments of which nobody is called and nobody was added, with the reasons of the rule. A `no` about the code, where the
+ * analysis names code of another kind, is marked: the task does touch code.
+ */
+const notCalledOf = (departments, inTeam, touches) => departments
+  .filter(({ verdict, agents }) => verdict === 'not-called' && !agents.some((id) => inTeam.has(id)))
+  .map(({ department, room, reasons }) => ({
+    department, room,
+    reasons: reasons.map(({ rule, answer, areas, text }) => ({ rule, answer, areas, text, isOtherCode: answer === 'no' && areas.includes('code') && touches?.code?.answer === 'yes' })),
+  }));
+
+/** `saved` is what team-file.mjs read, `analysis` the digest of the analysis that is shown, `touches` what it says. */
+export function viewOf({ answer, saved, analysis, touches }) {
   const { proposal, change, check } = answer;
   const isRefused = change?.state === 'refused';
-  const team = isRefused || !change ? proposal.team.map((id) => ({ id, by: 'rule', stages: null, standsIn: [] })) : change.team;
+  const isAsProposed = isRefused || !change;
+  const team = isAsProposed ? proposal.team.map((id) => ({ id, by: 'rule', stages: null, standsIn: [] })) : change.team;
   const agentOf = new Map(proposal.agents.map((one) => [one.id, one]));
   const inTeam = new Set(team.map(({ id }) => id));
   const lost = new Map((change?.loses ?? []).map(({ id, rule, text }) => [id, { rule, text }]));
@@ -79,6 +106,7 @@ export function viewOf({ answer, saved, analysis }) {
     state: proposal.state, customersData: proposal.customersData, notAnswered: proposal.notAnswered, doubts: proposal.doubts,
     rows: team.filter(({ id }) => agentOf.has(id)).map((member) => ({ ...rowFrom(agentOf.get(member.id), member), stages: member.stages ?? agentOf.get(member.id).stages })),
     off, others: proposal.agents.filter((one) => !shown.has(one.id)).map(({ id, department, available }) => ({ id, department, available })),
+    order: isAsProposed ? proposal.order : change.order, notCalled: notCalledOf(proposal.departments, inTeam, touches),
     gaps: check.gaps, covered: check.covered, called: change?.called ?? [], refused: check.refused, missing: check.missing,
     candidates: candidatesOf(proposal), changes: changesOf(saved.saved), isChosen: saved.state !== 'absent', isUnreadable: saved.state === 'unreadable',
     isStale: saved.state === 'found' && saved.saved.analysis !== analysis, isReady: check.state === 'ok',

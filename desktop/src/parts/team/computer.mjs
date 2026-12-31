@@ -2,7 +2,8 @@
  * The team of the open task: read from the analysis and from the team file, judged by the program of the plugin, and changed
  * only by what the person presses, and only while the task is assigned. A change is a commit on the branch of the analysis on
  * this computer; sending it is the step of the analysis. `team.read` gives `seen`, the version that is shown, and a press that does
- * not bring that back is refused: nobody agrees to what they were not shown. It also tells the engine what the team file says, so a worker is moved only by a written choice.
+ * not bring that back is refused: nobody agrees to what they were not shown. It also tells the engine what the team file says, so a worker is moved only by a
+ * written choice, and it looks at that file again when the choice is a line in the history of the task.
  */
 import { createTeamFile } from '../../computer/engine/team-file.mjs';
 import { giveTeamReader } from '../../computer/engine/team-of.mjs';
@@ -10,7 +11,7 @@ import { createTeamProgram } from '../../computer/engine/team-program.mjs';
 import { createAnalysisBranch } from '../../computer/tasks/analysis-branch.mjs';
 import { createGithubRead } from '../../computer/tasks/github-read.mjs';
 import { CommandError } from '../../core/command-error.mjs';
-import { atOf, changesOf, choiceFile, choiceFor, MOST_CHANGES, nextChanges, stageOf, viewOf } from '../../core/engine/team.mjs';
+import { atOf, changesOf, choiceFile, choiceFor, choicesOf, MOST_CHANGES, nextChanges, stageOf, viewOf } from '../../core/engine/team.mjs';
 import { limited } from '../../core/limit.mjs';
 import { plainAll } from '../../core/plain.mjs';
 import { touchesIn } from '../../core/tasks/analysis.mjs';
@@ -20,12 +21,12 @@ const SELDOM = { most: 30, within: 60_000 };
 const ACTS = ['remove', 'add', 'stand-in', 'no-stand-in', 'reset', 'confirm'];
 const refused = (reason) => ({ outcome: 'refused', reason });
 
-/** Where the task is, and whether its team may be changed now. */
+/** Where the task is, whether its team may be changed now, and which account the person has on its platform, when that is known. */
 function createStage({ tasks }) {
   return async (task) => {
     const facts = await tasks.facts.read(task.id);
     if (!facts) throw new CommandError('task-gone');
-    return stageOf(stepOf(facts), facts.unread, facts.run);
+    return { stage: stageOf(stepOf(facts), facts.unread, facts.run), me: facts.me ?? null };
   };
 }
 
@@ -36,7 +37,7 @@ const analysisTeamOf = (ask, folder) => ask(folder, { ask: 'analysis-team', dept
 /** `{ view }` alone when there is nothing to judge, or all that a change needs. */
 function createLook({ file, ask, stageFor }) {
   return async function look({ folder, task }) {
-    const [stage, analysisTeam] = [await stageFor(task), await analysisTeamOf(ask, folder)];
+    const [{ stage, me }, analysisTeam] = [await stageFor(task), await analysisTeamOf(ask, folder)];
     const shown = { stage, analysisTeam };
     if (stage === 'before') return { view: { ...shown, state: 'before' } };
     const { analysis, ...saved } = await file.read(folder, task.key);
@@ -45,7 +46,8 @@ function createLook({ file, ask, stageFor }) {
     const judge = (choice) => ask(folder, { ask: 'proposal', facts, choice });
     const answer = await judge(choiceFor(saved));
     const seen = { tip: saved.tip, analysis: analysis.document };
-    return { view: { ...plainAll(viewOf({ answer, saved, analysis: analysis.document })), ...shown, seen }, saved, answer, judge, seen };
+    const view = { ...viewOf({ answer, saved, analysis: analysis.document, ...facts }), choices: choicesOf(changesOf(saved.saved), { task, me }) };
+    return { view: { ...plainAll(view), ...shown, seen }, saved, answer, judge, seen };
   };
 }
 
@@ -73,7 +75,7 @@ async function choiceAfter(there, task, what, stamp) {
 const isWhatWasShown = (shown, { tip, analysis }) => shown?.tip === tip && shown?.analysis === analysis;
 
 /** One press, written as one commit after the version that was on the page, and never after another one. */
-function createChange({ look, branch, file, meOf, project, tell, now }) {
+function createChange({ look, branch, file, meOf, tasks, project, tell, now }) {
   return async function change({ folder, task }, request) {
     const { act, agent = null, kind = null } = request;
     if (!ACTS.includes(act)) throw new CommandError('team-not-read');
@@ -87,7 +89,8 @@ function createChange({ look, branch, file, meOf, project, tell, now }) {
     const author = await branch.author(folder);
     if (!author) return refused('no-author');
     const at = atOf(now());
-    const { choice, reason } = await choiceAfter(there, task, { act, agent, kind }, { by: { provider: me.provider, accountId: me.accountId }, at });
+    const by = { provider: me.provider, accountId: me.accountId };
+    const { choice, reason } = await choiceAfter(there, task, { act, agent, kind }, { by, at });
     if (reason) return refused(reason);
     // The person may have opened another project while all this was read.
     project.seen(request);
@@ -96,8 +99,10 @@ function createChange({ look, branch, file, meOf, project, tell, now }) {
       message: `Team of ${task.key}: ${act}${agent ? ` ${agent}` : ''}`,
     });
     if (!made.ok) return refused(made.detail);
+    // On the branch it is written already, so a history that takes no line does not make it a failure: it is said.
+    const isInHistory = await tasks.history.add(task.id, { what: 'team', id: `team:${made.commit}`, act, agent, kind, by, commit: made.commit }).then(() => true, () => false);
     tell('task');
-    return { outcome: 'saved' };
+    return { outcome: 'saved', ...(isInHistory ? {} : { isInHistory }) };
   };
 }
 
@@ -119,7 +124,7 @@ export function commands(given, adapters = {}) {
   const ask = adapters.ask ?? createTeamProgram({ describe: (about) => given.workbench.describe(about) });
   const look = createLook({ file, ask, stageFor: createStage({ tasks }) });
   const meOf = createAccount({ delivery: adapters.delivery ?? given.delivery, githubRead: adapters.githubRead ?? createGithubRead(given) });
-  const change = createChange({ look, branch, file, meOf, project, tell, now: adapters.now ?? (() => new Date()) });
+  const change = createChange({ look, branch, file, meOf, tasks, project, tell, now: adapters.now ?? (() => new Date()) });
   giveTeamReader(createReader({ project, file }));
 
   const about = (act) => async (request) => {

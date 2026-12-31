@@ -7,6 +7,7 @@ import assert from 'node:assert/strict';
 import { execFileSync, spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { teamOf } from '../../src/computer/engine/team-of.mjs';
+import { createRuns } from '../../src/services/engine/runs.mjs';
 import { commands } from '../../src/parts/team/computer.mjs';
 import { commands as departments } from '../../src/parts/departments/computer.mjs';
 import { repository } from '../tasks/analysis-repo.mjs';
@@ -29,7 +30,8 @@ describe('the team file on its branch', { skip: process.platform === 'win32' && 
     const task = taskFrom({ key: '70' });
     const facts = { task, mapped: null, delivery: null, run: null, me: null, unread: [], taskNow: 't', analysis: { version: 1, blocking: 0, missing: [], document: DIGEST }, approvals: [] };
     const yes = { valid: true, approval: { subject: { kind: 'analysis', id: task.key, version: 1, document: DIGEST, task: 't' }, by: { provider: 'github', accountId: '1' }, answer: 'yes' } };
-    const now = { facts: { ...facts, approvals: [yes] }, meanwhile: null, asked: [] };
+    const now = { facts: { ...facts, approvals: [yes] }, meanwhile: null, asked: [], history: [], isFull: false };
+    const history = { add: async (id, line) => { if (now.isFull) throw new Error('no space'); now.history.push([id, line]); now.onRecord?.(id); } };
     const ask = async (folder, question) => {
       now.asked.push(question.ask);
       await now.meanwhile?.(question);
@@ -37,7 +39,7 @@ describe('the team file on its branch', { skip: process.platform === 'win32' && 
       return JSON.parse(run.stdout);
     };
     const project = { ...repo.given.project, seen: (request) => { if (request.project !== project.folder()) throw Object.assign(new Error('other-project'), { code: 'other-project' }); return repo.folder; } };
-    const given = { ...repo.given, project, tell: () => {}, tasks: { store: { read: async () => task }, facts: { read: async () => now.facts } } };
+    const given = { ...repo.given, project, tell: () => {}, tasks: { history, store: { read: async () => task }, facts: { read: async () => now.facts } } };
     const delivery = { read: async () => ({ state: 'found', repository: 'example/orders' }) };
     const githubRead = { abilities: async () => ({ state: 'ok', value: { account: { provider: 'github', accountId: '583231' } } }) };
     const made_ = commands(given, { ask, delivery, githubRead, now: () => new Date('2026-12-25T10:00:00Z') });
@@ -65,6 +67,36 @@ describe('the team file on its branch', { skip: process.platform === 'win32' && 
     assert.deepEqual(view.refused, [], 'the program of the plugin takes what was written');
     assert.ok(view.rows.some((row) => row.id === ADDED && row.by === 'person'));
     assert.deepEqual((await teamOf(s.task)).map(({ agent }) => agent), [ADDED]);
+  });
+
+  test('a choice is a line in the history of the task, with who made it, and nothing refused is', async () => {
+    const s = await open();
+    await s.change('stand-in', { agent: 'emberdoor-dev:appsec-reviewer', kind: 'go' });
+    assert.deepEqual(s.now.history, []);
+    await s.change('add', { agent: ADDED });
+    const commit = s.tip();
+    assert.deepEqual(s.now.history, [[s.task.id, { what: 'team', id: `team:${commit}`, act: 'add', agent: ADDED, kind: null, by: { provider: 'github', accountId: '583231' }, commit }]]);
+    s.now.isFull = true;
+    assert.deepEqual(await s.change('reset'), { outcome: 'saved', isInHistory: false }, 'the choice is on the branch, and it is said that the line is not there');
+    assert.notEqual(s.tip(), commit);
+  });
+
+  test('a press takes and frees the seat of the agent, by the line in the history and the file on the branch', async () => {
+    const s = await open();
+    const seats = [];
+    const { runs, settled } = createRuns({ engine: { holds: () => [], subscribe: () => {} }, factsOf: async () => s.now.facts, teamOf, onRecord: (listener) => { s.now.onRecord = listener; } });
+    runs.seats(({ kind, agent }) => seats.push([kind, agent]));
+    runs.of(s.task.id);
+    await settled();
+    for (const act of ['add', 'remove']) { await s.change(act, { agent: ADDED }); await settled(); }
+    assert.deepEqual(seats, [['seat-taken', ADDED], ['seat-freed', ADDED]]);
+  });
+
+  test('the page gets who chose and when', async () => {
+    const s = await open();
+    await s.change('add', { agent: ADDED });
+    s.now.facts = { ...s.now.facts, me: { provider: 'github', accountId: '583231' } };
+    assert.deepEqual((await s.read()).choices, [{ agent: ADDED, change: 'added', kind: null, at: '2026-12-25T10:00:00Z', by: { account: '583231', name: null, isMe: true } }]);
   });
 
   test('reading writes nothing, neither does the page of the departments', async () => {

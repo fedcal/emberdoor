@@ -4,7 +4,7 @@ import { useIsThere } from '../../ui/room.jsx';
 import { PageState } from '../../ui/task-pieces.jsx';
 import { jobOf } from '../../core/engine/jobs.mjs';
 import { Removing, Standing } from './panels.jsx';
-import { AnalysisTeam, Gap, Member, Off, useSay } from './rows.jsx';
+import { AnalysisTeam, Gap, Member, Off, Order, useChosen, useSay } from './rows.jsx';
 import { areasSaid } from './said.mjs';
 
 const REASONS = ['no-account', 'no-author', 'no-analysis', 'not-assigned', 'team-file-not-read', 'not-allowed', 'too-many', 'branch-moved'];
@@ -17,7 +17,12 @@ function Notices({ view, can }) {
     <>
       {STAGES[view.stage] && <Message id="team-read-only" tone={view.stage === 'unknown' ? 'unmeasured' : 'info'}>{t(STAGES[view.stage])}</Message>}
       {view.isUnreadable && <Message id="team-unreadable" tone="warning">{t('team.file-unreadable')}</Message>}
-      {view.state === 'cannot-propose' && <Message id="team-cannot" tone="unmeasured">{`${t('team.cannot')} ${t('team.base')}`}</Message>}
+      {view.state === 'cannot-propose' && (
+        <Stack space="tight">
+          <Message id="team-cannot" tone="unmeasured">{`${t('team.cannot')} ${t('team.base')}`}</Message>
+          <Row><Button id="team-to-analysis" onPress={() => session.show('task')}>{t('team.open-task')}</Button></Row>
+        </Stack>
+      )}
       {view.isStale && (
         <Stack space="tight">
           <Message tone="warning">{t('team.confirm-again')}</Message>
@@ -60,15 +65,16 @@ function usePanel() {
   };
 }
 
-function Members({ view, can, panel }) {
+function Members({ view, can, chosen, panel }) {
   const { t, session } = useSay();
   const gaps = view.gaps.length;
   /** Who was added by a person is taken off at once, as drawn; who is there by rule is asked about first. */
   const drop = (row, from) => (row.by === 'person' && row.standsIn.length === 0 ? session.changeTeam({ act: 'remove', agent: row.id }) : panel.open({ drop: row.id }, from));
+  const stepsOf = (id) => view.order.flatMap((ids, i) => (ids.includes(id) ? [i + 1] : []));
   const change = (kind, from) => panel.open({ kind, isChosen: true }, from);
   return (
     <Section id="team-members" title={t(gaps ? 'team.members.gap' : 'team.members', { count: view.rows.length })}>
-      {view.rows.map((row) => <Member key={row.id} row={row} can={can} onDrop={drop} onChange={change} />)}
+      {view.rows.map((row) => <Member key={row.id} row={row} can={can} steps={stepsOf(row.id)} chosen={chosen} onDrop={drop} onChange={change} />)}
       {view.gaps.map((gap) => <Gap key={`${gap.rule}-${gap.kind}`} gap={gap} can={can} onPick={(kind, from) => panel.open({ kind, isChosen: false }, from)} />)}
       {can && view.changes.length > 0 && <Row><Button id="team-reset" starts="team.change" onPress={() => session.changeTeam({ act: 'reset' })}>{t('team.reset')}</Button></Row>}
     </Section>
@@ -92,6 +98,8 @@ function Confirm({ view }) {
 function Team({ view }) {
   const { t } = useSay();
   const panel = usePanel();
+  const chosen = useChosen(view.choices);
+  const workers = view.rows.length;
   const can = view.stage === 'assigned' && !view.isUnreadable;
   const open = can ? panel.panel : null;
   const dropping = view.rows.find((one) => one.id === open?.drop);
@@ -100,12 +108,13 @@ function Team({ view }) {
       <Notices view={view} can={can} />
       {dropping && <Removing row={dropping} onDone={panel.done} onClose={panel.close} />}
       {open && 'kind' in open && <Standing kind={open.kind} isChosen={open.isChosen} candidates={view.candidates} onDone={panel.done} onClose={panel.close} />}
-      <Members view={view} can={can} panel={panel} />
-      <Off view={view} can={can} others={<Others view={view} />} />
+      <Members view={view} can={can} chosen={chosen} panel={panel} />
+      <Order view={view} />
+      <Off view={view} can={can} chosen={chosen} others={<Others view={view} />} />
       {can && <Confirm view={view} />}
       <AnalysisTeam agents={view.analysisTeam} />
       <Section id="team-cost" title={t('team.cost.title')}>
-        <Words>{t('team.cost')}</Words>
+        <Words>{[workers === 1 ? t('team.cost.one') : workers > 1 && t('team.cost.count', { count: workers }), t('team.cost')].filter(Boolean).join(' ')}</Words>
         <Row><Badge tone="unmeasured">{t('team.cost.unknown')}</Badge></Row>
       </Section>
     </>

@@ -39,3 +39,9 @@ test('when the version is another nothing is said to be written, the reason stay
   assert.equal(status.key, 'team.not-saved');
   assert.deepEqual([shown.refused, shown.view.seen], ['branch-moved', LATER.seen]);
 });
+
+test('a choice that is on the branch and not in the history says both', async () => {
+  const { session } = await open({ outcome: 'saved', isInHistory: false });
+  await session.changeTeam({ act: 'confirm' });
+  assert.deepEqual([session.getState().status.key, session.getState().team.refused], ['team.saved.no-history', null]);
+});

@@ -23,6 +23,8 @@ import { NO_STAND_IN } from './start.mjs';
 
 const skip = ON.engine ? NO_STAND_IN : 'the switch of the engine is off';
 const ID = 'github:acme/room-booking#1';
+/** The version that the page was drawn from, which every press gives back. */
+const SEEN = { tip: 'a'.repeat(40), analysis: `sha256:${'a'.repeat(64)}` };
 const WRITER = 'emberdoor-research:technical-writer';
 
 function assigned() {
@@ -32,8 +34,8 @@ function assigned() {
   const proposal = proposeTeam({ touches }, { rules, installed });
   const team = changeTeam(proposal).team;
   const check = { ...checkTeam(proposal, team.map(({ id }) => id), []), refused: [] };
-  const view = viewOf({ answer: { proposal, change: null, check }, saved: { state: 'absent', saved: null }, analysis: 'x' });
-  return { ...view, stage: 'assigned', analysisTeam: [{ id: 'emberdoor-core:context-broker', available: 'yes' }] };
+  const view = viewOf({ answer: { proposal, change: null, check }, saved: { state: 'absent', saved: null }, analysis: 'x', touches });
+  return { ...view, choices: [], seen: SEEN, stage: 'assigned', analysisTeam: [{ id: 'emberdoor-core:context-broker', available: 'yes' }] };
 }
 
 /** An action of the session, as a page would call it. */
@@ -105,6 +107,7 @@ describe('the team of a task', { skip }, () => {
     await s.page.keyboard.press('Enter');
     await s.page.locator('#team-panel').waitFor({ state: 'detached' });
     assert.deepEqual((await calls()).map(({ act: what, agent }) => [what, agent]), [['remove', WRITER]]);
+    assert.deepEqual((await calls())[0].seen, SEEN);
     await s.page.waitForFunction(() => document.activeElement?.id === 'title');
     assert.equal(await moving(), 0);
   });
@@ -120,6 +123,13 @@ describe('the team of a task', { skip }, () => {
     await s.page.locator('#team-panel').waitFor({ state: 'detached' });
     assert.deepEqual((await calls()).at(-1).agent, 'emberdoor-dev:python-engineer');
     assert.equal(await moving(), 0);
+  });
+
+  test('by keyboard: the departments that were not called open, and each says why', async () => {
+    await press('team-not-called');
+    await s.page.locator('[data-not-called]').first().waitFor();
+    assert.equal(await s.page.getByText('Reason not known.').count(), 0);
+    assert.deepEqual((await runAxe(s)).wrong, []);
   });
 
   for (const [width, scheme] of [[1280, 'light'], [1280, 'dark'], [320, 'light'], [320, 'dark']]) {

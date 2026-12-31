@@ -4,7 +4,7 @@
  */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { atOf, candidatesOf, choiceFile, choiceFor, nextChanges, stageOf, viewOf } from '../../src/core/engine/team.mjs';
+import { atOf, candidatesOf, choiceFile, choiceFor, choicesOf, nextChanges, stageOf, viewOf } from '../../src/core/engine/team.mjs';
 import { changeTeam, checkTeam, loadTeamRules, proposeTeam } from '../../../plugins/emberdoor-core/lib/task-team.mjs';
 
 const rules = loadTeamRules();
@@ -25,7 +25,7 @@ const answerFor = (given, changes) => {
   const team = change?.team ?? changeTeam(proposal).team;
   return { format: 1, proposal, change, check: { ...checkTeam(proposal, team.map((m) => m.id), team.flatMap((m) => m.standsIn.map(({ kind }) => ({ agent: m.id, kind })))), refused: change?.refused ?? [] } };
 };
-const view = (given, changes = [], saved = changes.length ? { state: 'found', saved: choiceFile('PRE-1', DIGEST, changes) } : { state: 'absent', saved: null }) => viewOf({ answer: answerFor(given, changes), saved, analysis: DIGEST });
+const view = (given, changes = [], saved = changes.length ? { state: 'found', saved: choiceFile('PRE-1', DIGEST, changes) } : { state: 'absent', saved: null }) => viewOf({ answer: answerFor(given, changes), saved, analysis: DIGEST, touches: given.touches });
 
 test('a removal that is taken back, and an addition that is taken back, leave no entry', () => {
   const removed = next([], { act: 'remove', agent: 'emberdoor-dev:appsec-reviewer' });
@@ -107,6 +107,51 @@ test('what is taken off says what is lost, and a choice for another analysis is 
   assert.equal(view(facts(), changes, { state: 'found', saved: choiceFile('PRE-1', `sha256:${'b'.repeat(64)}`, []) }).isStale, true);
   assert.equal(choiceFor({ state: 'absent', saved: null }), null);
   assert.deepEqual(choiceFor({ state: 'unreadable', saved: null }), {});
+});
+
+test('the order says who begins, who works together and who waits, also with who a person added', () => {
+  const given = facts({ documents: yes('C1') });
+  const writer = 'emberdoor-dev:python-engineer';
+  const [first, second, third] = view(given).order;
+  assert.deepEqual([first, second], [[writer], [writer, 'emberdoor-research:technical-writer']]);
+  assert.equal(third.includes(PRIVACY), false);
+  assert.equal(view(given, next([], { act: 'add', agent: PRIVACY })).order.at(-1).includes(PRIVACY), true);
+  assert.deepEqual(view(given, [{ agent: 'emberdoor-dev:appsec-reviewer', change: 'removed', ...stamp }]).order, view(given).order, 'a refused choice changes no order');
+});
+
+test('a department that nobody calls says why, and one of whom a person added somebody is not among them', () => {
+  const legal = (shown) => shown.notCalled.find(({ department }) => department === 'emberdoor-legal');
+  assert.deepEqual(legal(view(facts())).reasons.flatMap(({ areas }) => areas).toSorted().filter((area, i, all) => all.indexOf(area) === i), ['ai-feature', 'dependencies', 'law', 'licences', 'new-personal-data']);
+  assert.equal(legal(view(facts(), next([], { act: 'add', agent: PRIVACY }))), undefined);
+  assert.equal(legal(view(facts({ licences: yes('C1') }))), undefined);
+  assert.equal(view(facts()).notCalled.some(({ department }) => department === 'emberdoor-dev'), false);
+});
+
+test('code of another kind is never told as no code', async () => {
+  const { reasonsSaid, sayId } = await import('../../src/parts/team/said.mjs');
+  const { default: words } = await import('../../src/parts/team/words.mjs');
+  const t = (key, values = {}) => words.en[key].replace(/\{(\w+)\}/g, (_, name) => values[name]);
+  const say = sayId(t, words.en);
+  const said = (given, id) => reasonsSaid(say, view(given).notCalled.find(({ department }) => department === id).reasons, t);
+  const python = said(facts(), 'emberdoor-ops');
+  assert.match(python, /names the code that changes, and it is not of this kind/);
+  assert.doesNotMatch(python, /does not touch: code\b/);
+  assert.match(said(facts({ code: { answer: 'no', point: 'src' } }), 'emberdoor-ops'), /does not touch: code/);
+  assert.equal(reasonsSaid(say, [], t), null);
+  const areas = said(facts(), 'emberdoor-legal');
+  assert.equal(areas.match(/does not touch/g).length, 1, 'the areas of one department are one sentence');
+});
+
+test('who chose and when is told as far as the file and the task know it, and nothing else', () => {
+  const task = { source: { provider: 'github' }, names: { 1: 'Luca', 9: 'Marta' } };
+  const by = (provider, accountId) => ({ provider, accountId });
+  const entry = (more) => ({ agent: PRIVACY, change: 'added', ...stamp, ...more });
+  const [mine, hers, other, broken] = choicesOf([entry(), entry({ by: by('github', '9') }), entry({ by: by('jira', '9') }), entry({ by: 'me', at: 'yesterday' })], { task, me: by('github', '1') });
+  assert.deepEqual(mine, { agent: PRIVACY, change: 'added', kind: null, at: stamp.at, by: { account: '1', name: 'Luca', isMe: true } });
+  assert.deepEqual(hers.by, { account: '9', name: 'Marta', isMe: false });
+  assert.deepEqual(other.by, { account: '9', name: null, isMe: false }, 'an account of another platform is another person');
+  assert.deepEqual([broken.by, broken.at], [null, null]);
+  assert.equal(choicesOf([entry()], { task: {}, me: null })[0].by.isMe, false);
 });
 
 test('every id of the rules has both texts, and an unknown one shows the plugin\'s own sentence', async () => {
