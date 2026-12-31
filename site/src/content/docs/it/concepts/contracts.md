@@ -1,6 +1,6 @@
 ---
 title: Contratti tra agenti
-description: "I venticinque schemi versionati scambiati tra agenti, come un errore torna a chi lo ha causato, come leggere un JSON pointer, perché le versioni sono fisse."
+description: "I ventisei schemi versionati scambiati tra agenti, come un errore torna a chi lo ha causato, come leggere un JSON pointer, perché le versioni sono fisse."
 sidebar:
   order: 4
 last_reviewed: "2026-12-24"

@@ -1,6 +1,6 @@
 ---
 title: Architettura
-description: Un kernel e 31 verticali, perché ogni verticale dichiara una dipendenza dal kernel e che cosa vive davvero in ciascuna directory.
+description: Un kernel e 32 verticali, perché ogni verticale dichiara una dipendenza dal kernel e che cosa vive davvero in ciascuna directory.
 sidebar:
   order: 1
 last_reviewed: "2026-12-24"
@@ -8,8 +8,8 @@ last_reviewed: "2026-12-24"
 
 import { FileTree, Aside } from '@astrojs/starlight/components';
 
-Emberdoor è un solo marketplace con 32 plugin. Uno di essi, `emberdoor-core`, possiede tutto lo stato
-e tutto il meccanismo. Gli altri 31 verticali possiedono il proprio ambito, e nessuno stato del kernel.
+Emberdoor è un solo marketplace con 33 plugin. Uno di essi, `emberdoor-core`, possiede tutto lo stato
+e tutto il meccanismo. Gli altri 32 verticali possiedono il proprio ambito, e nessuno stato del kernel.
 
 ## Kernel e verticali
 
@@ -20,7 +20,7 @@ kernel.
 
 | Livello | Plugin | Possiede |
 |---|---|---|
-| Kernel | `emberdoor-core` | Lo stato `.emberdoor/`, i venticinque schemi di contratto, il server MCP, la CLI, tutti i sedici hook, tre workflow, tre output style |
+| Kernel | `emberdoor-core` | Lo stato `.emberdoor/`, i ventisei schemi di contratto, il server MCP, la CLI, tutti i sedici hook, tre workflow, tre output style |
 | Verticale | gli altri 30 | Agenti, skill, registri e script di un dominio. Nessuno schema di contratto e nessuno stato del kernel; solo `emberdoor-growth`, `emberdoor-business` ed `emberdoor-office` aggiungono hook propri: un gate consultivo sulle affermazioni senza evidenza, un registro delle azioni e un registratore di chi lavora. |
 
 `emberdoor-core` ha `defaultEnabled: true`. Ogni verticale ha `defaultEnabled: false` e:

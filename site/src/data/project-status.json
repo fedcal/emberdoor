@@ -3,7 +3,7 @@
   "releaseDate": "2026-12-31",
   "preRelease": true,
   "roadmap": {
-    "ticked": 356,
+    "ticked": 416,
     "total": 1172,
     "revised": "2026-12-31"
   },
@@ -16,7 +16,7 @@
     "seconds": 545
   },
   "gates": 26,
-  "pluginCount": 32,
+  "pluginCount": 33,
   "plugins": [
     {
       "id": "emberdoor-accounting",
@@ -111,6 +111,15 @@
     {
       "id": "emberdoor-games",
       "slug": "games",
+      "version": "0.3.10",
+      "status": "incubating",
+      "defaultEnabled": false,
+      "agents": 0,
+      "skills": 1
+    },
+    {
+      "id": "emberdoor-graph",
+      "slug": "graph",
       "version": "0.3.10",
       "status": "incubating",
       "defaultEnabled": false,

@@ -6,7 +6,7 @@ sidebar:
 last_reviewed: "2026-12-31"
 ---
 
-140 skills ship with the plugins. This page is generated from the frontmatter of each `plugins/<plugin>/skills/<name>/SKILL.md` and from `site/scripts/data/skill-examples.json`; do not edit it by hand. Regenerate with `node site/scripts/gen-skills.mjs`; CI runs it with `--check`.
+141 skills ship with the plugins. This page is generated from the frontmatter of each `plugins/<plugin>/skills/<name>/SKILL.md` and from `site/scripts/data/skill-examples.json`; do not edit it by hand. Regenerate with `node site/scripts/gen-skills.mjs`; CI runs it with `--check`.
 
 A skill is invoked as `/<plugin>:<skill> <arguments>`. In the invocation column, `<x>` is required and `[x]` is optional. Skills that do not set `model` or `effort` inherit them from the session.
 
@@ -907,5 +907,23 @@ Claude Code reads `agent` together with `context: fork`. Where the Forks column 
 | Skill | Model | Effort | Invoked by | Tools | Declared agent | Forks |
 |---|---|---|---|---|---|---|
 | `check-delivery` | `sonnet` | `medium` | you or Claude | Allowed tools: `Read`, `Grep`, `Glob` |  | no |
+
+Claude Code reads `agent` together with `context: fork`. Where the Forks column says no, the skill only names the agent in its own text.
+
+## emberdoor-graph
+
+1 skills. [Plugin page](/en/plugins/graph/)
+
+| Skill | Invocation | Example |
+|---|---|---|
+| `query-project-graph` | `/emberdoor-graph:query-project-graph impact <file>... \| importers\|imports\|show\|outline <file> \| path <a> <b> \| find <text> \| stats \| status \| build` | `/emberdoor-graph:query-project-graph impact src/orders.ts` |
+
+| Skill | Use it when | Input → output |
+|---|---|---|
+| `query-project-graph` | Use before moving, deleting or changing a file others may import, before reading many files to orient, or to list what a branch reaches. Imports are read for JavaScript, TypeScript, Python and Java. Not for symbol or call analysis; an empty answer is not proof that nothing depends on a file. | project tree -> graph.v1 -> lines with path:line |
+
+| Skill | Model | Effort | Invoked by | Tools | Declared agent | Forks |
+|---|---|---|---|---|---|---|
+| `query-project-graph` | `sonnet` | `low` | you or Claude | Allowed tools: `Read`, `Bash` |  | no |
 
 Claude Code reads `agent` together with `context: fork`. Where the Forks column says no, the skill only names the agent in its own text.

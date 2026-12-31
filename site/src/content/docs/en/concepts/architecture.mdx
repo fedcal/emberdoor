@@ -1,6 +1,6 @@
 ---
 title: Architecture
-description: One kernel and 31 verticals, why every vertical declares a dependency on the kernel, and what actually lives in each directory.
+description: One kernel and 32 verticals, why every vertical declares a dependency on the kernel, and what actually lives in each directory.
 sidebar:
   order: 1
 last_reviewed: "2026-12-24"
@@ -8,8 +8,8 @@ last_reviewed: "2026-12-24"
 
 import { FileTree, Aside } from '@astrojs/starlight/components';
 
-Emberdoor is one marketplace containing 32 plugins. One of them, `emberdoor-core`, owns all the
-state and all the mechanism. The other 31 verticals own their own domain and no kernel state at all.
+Emberdoor is one marketplace containing 33 plugins. One of them, `emberdoor-core`, owns all the
+state and all the mechanism. The other 32 verticals own their own domain and no kernel state at all.
 
 ## Kernel and verticals
 

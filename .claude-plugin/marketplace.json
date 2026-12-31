@@ -413,6 +413,18 @@
         "promotion",
         "audit-trail"
       ]
+    },
+    {
+      "name": "emberdoor-graph",
+      "source": "./plugins/emberdoor-graph",
+      "description": "[incubating] A graph of the project's files: what depends on a file and what a change touches, with the line behind every edge, and no answer when the graph is stale.",
+      "category": "development",
+      "tags": [
+        "project-graph",
+        "dependencies",
+        "impact",
+        "orientation"
+      ]
     }
   ],
   "renames": {

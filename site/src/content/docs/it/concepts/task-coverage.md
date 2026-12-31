@@ -58,6 +58,7 @@ Real-task coverage (ROADMAP §2.2)
   emberdoor-dev         no catalogue
   emberdoor-economics   no catalogue
   emberdoor-games       no catalogue
+  emberdoor-graph       no catalogue
   emberdoor-growth      no catalogue
   emberdoor-infra       2/4 covered (50%)  R 0/0 · H 2/4
   emberdoor-legal       no catalogue

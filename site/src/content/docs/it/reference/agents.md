@@ -541,3 +541,9 @@ Questo plugin non ha agenti.
 0 agenti. [Pagina del plugin](/it/plugins/delivery/)
 
 Questo plugin non ha agenti.
+
+## emberdoor-graph
+
+0 agenti. [Pagina del plugin](/it/plugins/graph/)
+
+Questo plugin non ha agenti.

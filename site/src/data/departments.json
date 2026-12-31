@@ -16,7 +16,7 @@
         "en": "Build, test, ship and run the software.",
         "it": "Costruiscono, collaudano, rilasciano e fanno funzionare il software."
       },
-      "plugins": ["dev", "quality", "workflow", "ops", "delivery", "ai", "data", "security", "infra", "service", "platforms", "games", "mobile", "office"]
+      "plugins": ["dev", "quality", "workflow", "ops", "delivery", "ai", "data", "security", "infra", "service", "platforms", "games", "mobile", "office", "graph"]
     },
     {
       "id": "economic",
@@ -48,7 +48,6 @@
   ],
   "planned": [
     { "slug": "procurement", "milestone": "M29" },
-    { "slug": "graph", "milestone": "M107" },
     { "name": { "en": "data engineering", "it": "ingegneria dei dati" }, "milestone": "M115" },
     { "slug": "sustainability", "milestone": "M121" },
     { "slug": "industry", "milestone": "M132" },
@@ -105,6 +104,10 @@
     "games": {
       "en": "Checks for a Godot game: a run that can be believed and a licence for every asset.",
       "it": "Controlli per un gioco Godot: un avvio a cui si può credere e una licenza per ogni risorsa."
+    },
+    "graph": {
+      "en": "Incubating. What depends on a file and what a change touches, with the line behind every link.",
+      "it": "In incubazione. Che cosa dipende da un file e che cosa tocca una modifica, con la riga che prova ogni collegamento."
     },
     "mobile": {
       "en": "Incubating. Checks for Android, iOS, React Native, Flutter, store listings and release plans.",

@@ -159,6 +159,15 @@ un'impostazione sconosciuta, e lo è anche una chiave dichiarata il cui plugin �
 | `games.run` | `object` | `emberdoor-games` | `scripts/run-game.mjs` | `config.json: "games.run" must be an object, got null — declared by emberdoor-games` |
 | `games.tests` | `object` | `emberdoor-games` | `scripts/run-game.mjs` | `config.json: "games.tests" must be an object, got null — declared by emberdoor-games` |
 | `games.assets` | `object` | `emberdoor-games` | `scripts/check-assets.mjs` | `config.json: "games.assets" must be an object, got null — declared by emberdoor-games` |
+| `graph.include` | `array` | `emberdoor-graph` | `lib/scope.mjs` | `config.json: "graph.include" must be an array, got null — declared by emberdoor-graph` |
+| `graph.exclude` | `array` | `emberdoor-graph` | `lib/scope.mjs` | `config.json: "graph.exclude" must be an array, got null — declared by emberdoor-graph` |
+| `graph.aliases` | `object` | `emberdoor-graph` | `lib/scope.mjs` | `config.json: "graph.aliases" must be an object, got null — declared by emberdoor-graph` |
+| `graph.artifact` | `string` | `emberdoor-graph` | `lib/store.mjs` | `config.json: "graph.artifact" must be a string, got null — declared by emberdoor-graph` |
+| `graph.maxFileBytes` | `number` | `emberdoor-graph` | `lib/scope.mjs` | `config.json: "graph.maxFileBytes" must be a number, got null — declared by emberdoor-graph` |
+| `graph.maxFiles` | `number` | `emberdoor-graph` | `lib/scope.mjs` | `config.json: "graph.maxFiles" must be a number, got null — declared by emberdoor-graph` |
+| `graph.deadlineSeconds` | `number` | `emberdoor-graph` | `lib/scope.mjs` | `config.json: "graph.deadlineSeconds" must be a number, got null — declared by emberdoor-graph` |
+| `graph.queryBudget` | `number` | `emberdoor-graph` | `lib/cli.mjs` | `config.json: "graph.queryBudget" must be a number, got null — declared by emberdoor-graph` |
+| `graph.queryDepth` | `number` | `emberdoor-graph` | `lib/cli.mjs` | `config.json: "graph.queryDepth" must be a number, got null — declared by emberdoor-graph` |
 | `growth.claimGuard` | `boolean` | `emberdoor-growth` | `hooks/guard-claims.mjs` | `config.json: "growth.claimGuard" must be true or false, got null — declared by emberdoor-growth` |
 | `infra.backups` | `object` | `emberdoor-infra` | `registers/backups.json` | `config.json: "infra.backups" must be an object, got null — declared by emberdoor-infra` |
 | `marketing.socialChannels` | `array` | `emberdoor-marketing` |  | `config.json: "marketing.socialChannels" must be an array, got null — declared by emberdoor-marketing` |

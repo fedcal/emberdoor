@@ -138,5 +138,6 @@
   "emberdoor-workflow:shape-change": "\"export a report as CSV\"",
   "emberdoor-workflow:test-first": "\"quote a field that holds a comma\"",
   "emberdoor-workflow:write-plan": ".emberdoor/blackboard/feat-csv/shape-change.json",
-  "emberdoor-delivery:check-delivery": "--online"
+  "emberdoor-delivery:check-delivery": "--online",
+  "emberdoor-graph:query-project-graph": "impact src/orders.ts"
 }

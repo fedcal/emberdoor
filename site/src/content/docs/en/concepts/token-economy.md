@@ -159,7 +159,7 @@ It measures two things and compares each with a ceiling:
 
 | Figure | Ceiling | Measured on 2026-12-31 | Verdict |
 |---|---:|---:|---|
-| **Eager**: names and descriptions of every agent and skill, plus the session-start text, once per session | 5,000 | about 31,100 with all 32 plugins; about 1,370 with `emberdoor-core` alone | **over by about 26,100** with everything enabled; within with the kernel alone |
+| **Eager**: names and descriptions of every agent and skill, plus the session-start text, once per session | 5,000 | about 31,100 with all 33 plugins; about 1,370 with `emberdoor-core` alone | **over by about 26,100** with everything enabled; within with the kernel alone |
 | **Recall**: what is added to a prompt that no recorded fact answers | 150 | about 131, the mean of 20 fixed prompts against this repository's 45 facts (534 with the scoring of 0.3.7) | within |
 
 The exit code is `0` within both ceilings, `1` over one, `2` when a figure could not be measured. By default every
@@ -204,7 +204,7 @@ warning there, not a failure.
 | `emberdoor-delivery` | 176 | 137 |
 | `emberdoor-support` | 160 | 130 |
 | `emberdoor-office` | 146 | 117 |
-| **All 32 plugins** | **37,301** | **31,069** |
+| **All 33 plugins** | **37,301** | **31,069** |
 
 *Method.* 2026-12-31, Emberdoor 0.3.10 plus the changes not yet released, Claude Code 2.1.358 on macOS. The first column is the `Always-on` line of
 `claude --plugin-dir plugins/<name> plugin details <name>`; the second is names, `description` and `when_to_use` at four

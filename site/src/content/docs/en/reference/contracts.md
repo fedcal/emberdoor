@@ -740,6 +740,7 @@ schema in this directory is listed; `handoff.v1` stays valid next to `handoff.v2
 | `estimate.v1` | `schemas/estimate.v1.schema.json` | `schema`, `producedBy`, `scope`, `items`, `assumptions` | 9 |
 | `fact.v1` | `schemas/fact.v1.schema.json` | `schema`, `producedBy`, `id`, `type`, `scope`, `title`, `body`, `confidence`, `source`, `created` | 14 |
 | `finding.v1` | `schemas/finding.v1.schema.json` | `schema`, `producedBy`, `id`, `severity`, `title`, `summary`, `failureScenario`, `confidence` | 15 |
+| `graph.v1` | `schemas/graph.v1.schema.json` | `schema`, `producedBy`, `roots`, `build`, `nodes`, `edges`, `groups` | 7 |
 | `handoff.v1` | `schemas/handoff.v1.schema.json` | `schema`, `producedBy`, `wave`, `status`, `artifacts`, `summary` | 9 |
 | `handoff.v2` | `schemas/handoff.v2.schema.json` | `schema`, `producedBy`, `to`, `wave`, `status`, `artifacts`, `summary` | 17 |
 | `pack.v2` | `schemas/pack.v2.schema.json` | `schema`, `pack`, `controls` | 7 |
@@ -958,6 +959,20 @@ additional properties rejected.
 | `confidence` | `string` | yes | `high` \| `medium` \| `low` |
 | `verdict` | `string` | no | `confirmed` \| `plausible` \| `refuted` |
 | `evidence` | `array<object>` | no | — |
+
+### `graph.v1` fields
+
+additional properties rejected.
+
+| Field | Type | Required | Constraints |
+|---|---|---|---|
+| `schema` | `const "graph.v1"` | yes | — |
+| `producedBy` | `string` | yes | length 1–∞ |
+| `roots` | `array<object>` | yes | items 1–∞ |
+| `build` | `object` | yes | — |
+| `nodes` | `array<object>` | yes | — |
+| `edges` | `array<object>` | yes | — |
+| `groups` | `array<object>` | yes | — |
 
 ### `handoff.v1` fields
 
