@@ -303,6 +303,7 @@ The [delivery cycle](/en/plugins/delivery/) is experimental, off until you turn 
 
 - **A hotfix with unreleased work in it.** Emberdoor refuses a hotfix that holds commits which the default branch or another branch of your clone has too. If that other branch was never pushed, or was deleted, or is not in the clone where the command runs, nothing shows that the work is unreleased. Whoever reviews the change has to look.
 - **A failed deployment that nobody recorded.** After one, the environment is halted until a person starts `resume`. The record remembers it only if `reconcile` ran after the failure. The printed pipeline runs it, also after a failed job. If that job did not run, or could not write, and the platform then deletes the failed run, Emberdoor no longer knows of the halt. Run `emberdoor delivery reconcile` after every failed deployment.
+- **A printed pipeline that waits for itself.** The job that writes the record is part of the same run that it reads. While a run is going on, GitHub does not call it finished, and Emberdoor does not count an unfinished run as green. So the first promotion to development may never be allowed. We found this by reading the code: it was not tried on GitHub, and it is not repaired yet.
 - **Who wrote a change.** "Approved by the author" looks at who had the task last, not at who wrote the commits.
 
 ## What a department never does

@@ -320,6 +320,7 @@ Il [ciclo di consegna](/it/plugins/delivery/) è sperimentale, spento finché no
 
 - **Un hotfix che contiene lavoro non rilasciato.** Emberdoor rifiuta un hotfix con commit che ha anche il branch predefinito o un altro branch del tuo clone. Se quell'altro branch non è mai stato inviato, è stato eliminato o non è nel clone dove gira il comando, nulla mostra che quel lavoro non è rilasciato. Deve guardare chi revisiona la modifica.
 - **Una distribuzione fallita che nessuno ha registrato.** Dopo un fallimento l'ambiente è fermo finché una persona non avvia `resume`. Il registro lo ricorda solo se `reconcile` è stato eseguito dopo il fallimento. La pipeline stampata lo esegue, anche dopo un job fallito. Se quel job non è partito, o non ha potuto scrivere, e poi la piattaforma elimina l'esecuzione fallita, Emberdoor non sa più del blocco. Esegui `emberdoor delivery reconcile` dopo ogni distribuzione fallita.
+- **Una pipeline stampata che aspetta se stessa.** Il job che scrive il registro fa parte della stessa esecuzione che legge. Finché un'esecuzione è in corso GitHub non la considera finita, ed Emberdoor non conta come riuscita un'esecuzione non finita. Quindi la prima promozione verso lo sviluppo potrebbe non essere mai permessa. Lo abbiamo trovato leggendo il codice: non è stato provato su GitHub e non è ancora corretto.
 - **Chi ha scritto una modifica.** "Approved by the author" guarda chi aveva l'attività per ultimo, non chi ha scritto i commit.
 
 ## Che cosa un reparto non fa mai
