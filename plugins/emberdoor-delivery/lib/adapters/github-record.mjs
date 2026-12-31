@@ -80,10 +80,12 @@ export function create({ tenant, client, kernel, now = null }) {
       const workflows = await workflowsOn(commit);
       const runs = await counted(`${at}/check-runs?filter=all`, 'check_runs', `checks on ${commit}`);
       const statuses = await ask.list('task.read', `${at}/statuses`, `statuses on ${commit}`);
-      const { tests, receipt } = checksOf({ runs, suites, workflows, statuses }, commit) ?? shape();
-      if (!receipt) return { tests, candidates: [] };
+      const { tests, history } = checksOf({ runs, suites, workflows, statuses }, commit) ?? shape();
+      if (!history.length) return { tests, candidates: [] };
       const tree = (await ask.one('task.read', `/git/commits/${commit}`))?.tree?.sha;
-      return { tests, candidates: [{ commit, tree: isCommit(tree) ? tree : shape(), digests: [], at: receipt.at, ref: `commit/${commit}`, receipt }] };
+      const built = { commit, tree: isCommit(tree) ? tree : shape(), digests: [] };
+      // The same commit once for each change of its checks: the last one by time is what counts.
+      return { tests, candidates: history.map(({ at, receipt, unsettled }) => (receipt ? { ...built, at, ref: `commit/${commit}`, receipt } : { ...built, at, ref: `unsettled/${unsettled}` })) };
     })());
     return checked.get(commit);
   }

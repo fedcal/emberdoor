@@ -38,6 +38,7 @@
  *                analysis/<key>/<version>, approval/<key>/<number>
  *   candidates   { commit, tree, digests, receipt? }       `receipt` { status: 'pass', ref, at }: the checks on that commit had all
  *                ended, and none was red. Without digests it can be merged, and nothing that runs anywhere is known to be it
+ *                A commit may be handed over once for each time its checks changed, without a receipt when they stopped being good
  *   tests        { kind, status, ran, skipped, commit, tree?, environment?, digests? }
  *                `kind` is the project's own name; with an `environment` it ran against what is deployed
  *                there, and the kinds that count are the ones of `kindsIn` (lib/tenant.mjs). With no test

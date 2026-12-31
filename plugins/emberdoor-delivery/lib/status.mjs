@@ -17,6 +17,12 @@ import { deliveredBy, isInRelease, lists, storyOf } from './production.mjs';
 import { recordedProblems } from './results.mjs';
 import { clean } from './text.mjs';
 
+/**
+ * The run, check or status that took a task out of `mergeable`, when that is why it is in `in_verification`. The record holds
+ * when it began; `reconcile` asks the platform what has become of it.
+ */
+const unsettledBy = ({ from, to, cause }) => (from === 'mergeable' && to === 'in_verification' && cause.ref.startsWith('unsettled/') ? cause.ref.slice('unsettled/'.length) : null);
+
 /** What only a release has: its items, whose word it rests on, and whether that word is enough for production. */
 function releasePart(steps, tenant) {
   const decisions = decisionsIn(steps, tenant);
@@ -56,7 +62,7 @@ function entry(kind, id, recorded, { tenant, now, ledger }) {
     waitsFor: waitsFor(kind, last.to), cause: { ...last.cause, link: linkFor(tenant, last.cause.ref) }, steps: recorded.length,
     link: linkFor(tenant, kind === 'task' ? item?.ref ?? `item/${id}` : `release/${id}`),
     reconciled: reconciledIn(recorded),
-    ...(kind === 'task' ? { assignment: last.assignment ?? 0, assignee, confirmed: wordsOf(last), production: productionPart(id, recorded, ledger) } : releasePart(steps, tenant)),
+    ...(kind === 'task' ? { assignment: last.assignment ?? 0, assignee, unsettled: unsettledBy(last), confirmed: wordsOf(last), production: productionPart(id, recorded, ledger) } : releasePart(steps, tenant)),
   };
 }
 

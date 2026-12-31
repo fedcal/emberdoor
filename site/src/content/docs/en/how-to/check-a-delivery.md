@@ -144,7 +144,9 @@ This is a small file with which a task reaches `mergeable`. Put your own names, 
 
 A green check does not say it. For each commit, post one status `emberdoor/tests/<kind>` for `unit`, for `end-to-end` (unless
 `endToEnd.skip` says why not) and for each kind that your components name in `results`. The description is
-`ran N, failed 0, skipped 0`, with the numbers that your test runner reported. This is the part for `unit`:
+`ran N, failed 0, skipped 0`, with the numbers that your test runner reported. **Give a kind in `results` to each pipeline that has
+to run.** One that does not start, for example because of a filter on paths, leaves its kind without a count, and the task waits.
+This is the part for `unit`:
 
 ```yaml
 permissions:
@@ -178,8 +180,71 @@ Replace `<SHA>` and `<TAG>` with the commit and the version of the release of `a
 On your computer, run `gh auth login` with an account that may write to the repository, and leave `FORGE_READ_TOKEN` empty. Git must
 be able to push to the repository too (`gh auth setup-git` uses the same sign-in).
 
-In a workflow, set `GH_TOKEN: ${{ github.token }}`, check out with `fetch-depth: 0`, and give the job these permissions and no others:
-`contents: write`, and `actions`, `checks`, `statuses`, `issues`, `pull-requests` and `deployments` on `read`.
+In a workflow, use a file of its own on the default branch, such as this one:
+
+```yaml title=".github/workflows/delivery-record.yml"
+name: delivery-record
+on:
+  workflow_run:
+    workflows: [ci] # the name of your pipeline
+    types: [completed]
+  schedule:
+    - cron: '17 * * * *'
+  workflow_dispatch:
+    inputs:
+      task:
+        description: Number of an issue to record
+permissions:
+  contents: read
+concurrency:
+  group: delivery-record
+  cancel-in-progress: false
+  queue: max
+jobs:
+  record:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+      actions: read
+      checks: read
+      statuses: read
+      issues: read
+      pull-requests: read
+      deployments: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: fedcal/emberdoor
+          ref: <SHA> # <TAG>
+          path: emberdoor-tool
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          TASK: ${{ inputs.task }}
+        run: |
+          if [ -n "$TASK" ]; then
+            node emberdoor-tool/plugins/emberdoor-core/bin/emberdoor.mjs delivery reconcile --task "$TASK"
+          else
+            node emberdoor-tool/plugins/emberdoor-core/bin/emberdoor.mjs delivery reconcile
+          fi
+```
+
+- **Do not run it on `pull_request` or `push` to the branch of the change.** The job would be a pipeline on that commit that has not
+  ended, and the task would wait for it for ever. `workflow_run`, `schedule` and `workflow_dispatch` run on the default branch.
+- **Never check out the code of the pull request here.** This job can write to the repository.
+- **Emberdoor inside the workflow** is a second checkout of its repository, at one commit. Replace `<SHA>` and `<TAG>` with a
+  release that has `delivery reconcile` for GitHub (the [changelog](/en/project/changelog/) says which), and resolve the commit with
+  `gh api repos/fedcal/emberdoor/commits/<TAG> --jq .sha`. When the `.claude/settings.json` of your project lists plugins, enable
+  `emberdoor-delivery` there, or the command answers that it is not enabled.
+- A run without a task looks at the tasks that the record holds already. Start the workflow by hand with the number once for each
+  new one.
 
 ### Step 4. Run a task
 
@@ -190,6 +255,9 @@ pipeline has ended:
 emberdoor delivery reconcile --task 142
 emberdoor delivery status
 ```
+
+A run that is made again, a status that is pending and a new pipeline on the commit take the task out of `mergeable` until all has
+passed again. A run that `concurrency` cancelled has to be run again, also where a newer run of the same workflow passed.
 
 After a release, add `--release <tag>`. A release stays `cut`. What `mergeable` means and what it does not is on
 [the page of the plugin](/en/plugins/delivery/#what-the-record-gets-from-github).

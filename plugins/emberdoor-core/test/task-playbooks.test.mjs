@@ -106,6 +106,15 @@ describe('the document', () => {
 
 /* ------------------------------------------------------------------ who works on the analysis */
 
+test('a link with brackets in its address is its own words: a proof that says TODO is still unwritten', () => {
+  const whole = readAnalysis(ANALYSIS_EN, { language: 'en' });
+  assert.deepEqual(whole.missing, []);
+  const proof = whole.conditions[0].code;
+  for (const link of ['[TODO](http://x/a)', '[TODO](http://x/a(b))']) {
+    assert.notDeepEqual(readAnalysis(ANALYSIS_EN.replace(proof, link), { language: 'en' }).missing, [], link);
+  }
+});
+
 test('a very long line is read in no time: the text can come from anybody who writes on the branch', () => {
   const lines = ANALYSIS_EN.split('\n');
   const start = performance.now();

@@ -110,7 +110,8 @@ A status under `emberdoor/tests/` whose kind is not a valid name, such as `e2e_u
 
 **Not known from GitHub, and never guessed:** which build runs in an environment, who approved a deployment and when, a change that was linked to the issue by hand, and whether the target branch
 moved on after the checks. For the last one, turn on *Require branches to be up to date before merging*. A task with more than 25 pushes, or a list that is longer than one run reads, is
-exit code 2. One run makes at most 100 calls, so name one task at a time in a project with many.
+exit code 2. One run makes at most 100 calls, and that limit is reached first: each commit of a task takes five, one more for each run of a workflow and one for each earlier attempt.
+Where each commit starts 5 runs, a task gives exit code 2 at 11 pushes, every time. Name one task at a time in a project with many.
 
 **When the checks count as passed.** Every pipeline on the commit has ended, the last attempt of each run of GitHub Actions ended as success, neutral or skipped with no red job,
 no commit status is pending, and at least one job of GitHub Actions passed. Neutral and skipped do not block, because a job with a condition ends so; they are never the pass.
@@ -118,7 +119,9 @@ A check of another app can keep the task back and is never the pass.
 
 - A red run is made up for only by a later attempt of the same run.
 - A red check of another app stays red for that commit: push a new commit.
-- A run that was cancelled gives no pass. When it is cancelled after the task was already `mergeable`, the record is not rewritten: `reconcile` shows the result as unproven and exits 1.
+- A run that was cancelled gives no pass.
+- A task that is `mergeable` goes back to `in_verification` when a run is made again, a new pipeline or check begins or a status is pending, and `status` names it. It is
+  `mergeable` again when all has passed. A red result sends it to `in_development`, whatever else runs. So the record holds both moves also when nobody looked in between.
 - A pipeline that ended without a job, red, cancelled or waiting for an approval, keeps the task back, also one of another app.
 - After a branch is renamed, GitHub may no longer list its earlier pushes: the exit code is then 2.
 

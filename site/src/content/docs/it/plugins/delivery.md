@@ -110,7 +110,8 @@ Uno stato sotto `emberdoor/tests/` con un tipo che non è un nome valido, come `
 
 **Non noti da GitHub, e mai indovinati:** quale build gira in un ambiente, chi ha approvato un deployment e quando, una modifica collegata a mano alla issue, e se il branch di destinazione è
 andato avanti dopo i controlli. Per quest'ultimo attiva *Require branches to be up to date before merging*. Un'attività con più di 25 push, o un elenco più lungo di quanto una esecuzione
-legge, dà codice di uscita 2. Una esecuzione fa al massimo 100 chiamate, quindi in un progetto con molte attività indicane una alla volta.
+legge, dà codice di uscita 2. Una esecuzione fa al massimo 100 chiamate, e questo limite arriva prima: ogni commit di un'attività ne richiede cinque, una in più per ogni esecuzione di un workflow e una per ogni tentativo precedente.
+Se ogni commit avvia 5 esecuzioni, un'attività dà codice di uscita 2 a 11 push, ogni volta. In un progetto con molte attività indicane una alla volta.
 
 **Quando i controlli valgono come superati.** Tutte le pipeline sul commit sono finite, l'ultimo tentativo di ogni esecuzione di GitHub Actions è finito con success, neutral o skipped e senza job rossi,
 nessuno stato del commit è in attesa e almeno un job di GitHub Actions è passato. Neutral e skipped non bloccano, perché un job con una condizione finisce così; non valgono mai come superati.
@@ -118,7 +119,9 @@ Un controllo di un'altra app può trattenere l'attività e non vale mai come sup
 
 - Un'esecuzione rossa è recuperata solo da un tentativo successivo della stessa esecuzione.
 - Un controllo rosso di un'altra app resta rosso per quel commit: fai push di un nuovo commit.
-- Un'esecuzione annullata non vale come superata. Se viene annullata quando l'attività era già `mergeable`, il registro non viene riscritto: `reconcile` mostra l'esito come non provato ed esce con 1.
+- Un'esecuzione annullata non vale come superata.
+- Un'attività `mergeable` torna a `in_verification` quando un'esecuzione viene rilanciata, comincia una nuova pipeline o un nuovo controllo, o uno stato è in attesa, e `status` lo nomina. Torna
+  `mergeable` quando tutto è passato. Un esito rosso la manda a `in_development`, qualunque cosa stia girando. Il registro contiene i due passaggi anche se nessuno ha guardato nel frattempo.
 - Una pipeline finita senza alcun job, rossa, annullata o in attesa di un'approvazione, trattiene l'attività, anche se è di un'altra app.
 - Dopo che un branch è stato rinominato, GitHub può non elencare più i push precedenti: il codice di uscita è allora 2.
 

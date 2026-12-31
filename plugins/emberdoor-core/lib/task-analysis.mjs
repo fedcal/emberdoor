@@ -190,7 +190,7 @@ export const touchesIn = (text) => touchesOf(touchesTable(linesOf(text)));
 const HAS_WORDS = /[\p{L}\p{N}]/u;
 const LATER = /^(?:todo|tbd|to do|to be done|da fare|da scrivere)\W*$/i;
 const BARE_NONE = /^(?:none|no|nothing|n\/a|nessuna|nessuno|niente)\W*$/i;
-const plain = (text) => trim(text.replace(/!?\[([^[\]]*)\]\([^()]*\)/g, '$1').replace(/[*`]/g, ''));
+const plain = (text) => trim(text.replace(/!?\[([^[\]]*)\]\((?:[^()]|\([^()]*\))*\)/g, '$1').replace(/[*`]/g, ''));
 const isWritten = (text) => HAS_WORDS.test(text) && !LATER.test(text);
 const ITEM = /^([ \t]*)(?:[-*+]|\d{1,9}[.)])[ \t]+(?:\[([ xX])\][ \t]+)?(.*)$/;
 const wordsOf = (text) => plain(text.replace(/^[ \t>]+/, '').replace(ITEM, '$3').replaceAll('|', ' '));

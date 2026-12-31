@@ -143,6 +143,8 @@ const RULES = {
     const failure = failureOf(v, c, now);
     if (failure) return step('in_verification', failure);
     if (change?.merged) return step('merged', ['change', { ...change, at: change.merged.at, commit: change.merged.commit }]);
+    // The checks of that commit stopped being good: a run that was made again, one that was cancelled or never started.
+    if (now.candidate && c.receipt(now.candidate).status !== 'pass') return step('in_verification', ['candidate', now.candidate]);
     return now.candidate || !head ? null : step('in_verification', commitFact(head, base));
   },
   merged: (v, c) => {

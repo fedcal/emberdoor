@@ -65,14 +65,16 @@ const RED = ['failure', 'timed_out', 'startup_failure'];
  * The runs of GitHub Actions behind the suites and checks of a commit, as its own API shows them: one for each suite of Actions,
  * with the id of the suite. A check with `attempt` is a job of that attempt, else of the first. `d.workflows` replaces them.
  */
-function workflowsOf(d, commit) {
+export function workflowsOf(d, commit) {
   const checks = d.runs[commit] ?? [];
   return (d.suites[commit] ?? []).filter((s) => s.app.slug === 'github-actions').map((s) => {
     const mine = checks.filter((c) => c.check_suite.id === s.id && c.app.slug === 'github-actions');
     const jobs = mine.map((c) => ({ id: 5000 + c.id, run_id: s.id, run_attempt: c.attempt ?? 1, status: c.status, conclusion: c.conclusion, completed_at: c.completed_at, check_run_url: `https://api.github.com${REPO}/check-runs/${c.id}` }));
     const attempts = Math.max(1, ...jobs.map((j) => j.run_attempt));
-    const run = { id: s.id, check_suite_id: s.id, run_attempt: attempts, head_sha: sha(commit), status: s.status, conclusion: s.status === 'completed' ? s.conclusion : null, created_at: s.created_at, updated_at: s.updated_at };
-    const earlier = (n) => ({ ...run, run_attempt: n, status: 'completed', conclusion: jobs.some((j) => j.run_attempt === n && RED.includes(j.conclusion)) ? 'failure' : 'success' });
+    // An attempt after the first begins with the first of its jobs that did run: the others are listed again with their old times.
+    const startOf = (n) => mine.filter((c) => (c.attempt ?? 1) === n && !mine.some((o) => (o.attempt ?? 1) < n && o.started_at === c.started_at)).map((c) => c.started_at).sort()[0] ?? s.created_at;
+    const run = { id: s.id, check_suite_id: s.id, run_attempt: attempts, run_started_at: startOf(attempts), head_sha: sha(commit), status: s.status, conclusion: s.status === 'completed' ? s.conclusion : null, created_at: s.created_at, updated_at: s.updated_at };
+    const earlier = (n) => ({ ...run, run_attempt: n, run_started_at: startOf(n), status: 'completed', conclusion: jobs.some((j) => j.run_attempt === n && RED.includes(j.conclusion)) ? 'failure' : 'success' });
     return { run, jobs, earlier };
   });
 }

@@ -144,7 +144,9 @@ indicalo invece in `branches.development`. Con un ambiente di sviluppo un'attivi
 
 Un controllo verde non lo dice. Per ogni commit pubblica uno stato `emberdoor/tests/<tipo>` per `unit`, per `end-to-end` (a meno
 che `endToEnd.skip` dica perché no) e per ogni tipo che i componenti indicano in `results`. La descrizione è
-`ran N, failed 0, skipped 0`, con i numeri riportati dal tuo esecutore di test. Questa è la parte per `unit`:
+`ran N, failed 0, skipped 0`, con i numeri riportati dal tuo esecutore di test. **Dai un tipo in `results` a ogni pipeline che deve
+girare.** Una che non parte, per esempio per un filtro sui percorsi, lascia il suo tipo senza conteggio e l'attività aspetta.
+Questa è la parte per `unit`:
 
 ```yaml
 permissions:
@@ -178,8 +180,70 @@ Sostituisci `<SHA>` e `<TAG>` con il commit e la versione del rilascio di `actio
 Sul tuo computer esegui `gh auth login` con un account che può scrivere nel repository e lascia vuota `FORGE_READ_TOKEN`. Anche
 git deve poter fare push nel repository (`gh auth setup-git` usa lo stesso accesso).
 
-In un workflow imposta `GH_TOKEN: ${{ github.token }}`, fai il checkout con `fetch-depth: 0` e dai al job questi permessi e nessun altro:
-`contents: write`, e `actions`, `checks`, `statuses`, `issues`, `pull-requests` e `deployments` in `read`.
+In un workflow usa un file a parte nel ramo predefinito, come questo:
+
+```yaml title=".github/workflows/delivery-record.yml"
+name: delivery-record
+on:
+  workflow_run:
+    workflows: [ci] # il nome della tua pipeline
+    types: [completed]
+  schedule:
+    - cron: '17 * * * *'
+  workflow_dispatch:
+    inputs:
+      task:
+        description: Numero di una issue da registrare
+permissions:
+  contents: read
+concurrency:
+  group: delivery-record
+  cancel-in-progress: false
+  queue: max
+jobs:
+  record:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+      actions: read
+      checks: read
+      statuses: read
+      issues: read
+      pull-requests: read
+      deployments: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: fedcal/emberdoor
+          ref: <SHA> # <TAG>
+          path: emberdoor-tool
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          TASK: ${{ inputs.task }}
+        run: |
+          if [ -n "$TASK" ]; then
+            node emberdoor-tool/plugins/emberdoor-core/bin/emberdoor.mjs delivery reconcile --task "$TASK"
+          else
+            node emberdoor-tool/plugins/emberdoor-core/bin/emberdoor.mjs delivery reconcile
+          fi
+```
+
+- **Non avviarlo su `pull_request` o su un `push` al branch della modifica.** Il job sarebbe una pipeline non finita su quel commit
+  e l'attività lo aspetterebbe per sempre. `workflow_run`, `schedule` e `workflow_dispatch` girano sul ramo predefinito.
+- **Qui non fare mai il checkout del codice della pull request.** Questo job può scrivere nel repository.
+- **Emberdoor nel workflow** è un secondo checkout del suo repository, a un commit preciso. Sostituisci `<SHA>` e `<TAG>` con un
+  rilascio che ha `delivery reconcile` per GitHub (lo dice il [changelog](/it/project/changelog/)) e ricava il commit con
+  `gh api repos/fedcal/emberdoor/commits/<TAG> --jq .sha`. Se il `.claude/settings.json` del progetto elenca dei plugin, abilita lì
+  `emberdoor-delivery`, altrimenti il comando risponde che non è abilitato.
+- Un'esecuzione senza attività guarda quelle che il registro ha già. Per ognuna nuova avvia il workflow a mano con il numero.
 
 ### Passo 4. Esegui un'attività
 
@@ -190,6 +254,9 @@ pipeline è terminata:
 emberdoor delivery reconcile --task 142
 emberdoor delivery status
 ```
+
+Un'esecuzione rilanciata, uno stato in attesa e una nuova pipeline sul commit tolgono l'attività da `mergeable` finché tutto non è
+di nuovo passato. Un'esecuzione annullata da `concurrency` va rilanciata, anche se una più recente dello stesso workflow è passata.
 
 Dopo un rilascio aggiungi `--release <tag>`. Un rilascio resta `cut`. Che cosa significa `mergeable` e che cosa non significa è
 nella [pagina del plugin](/it/plugins/delivery/#che-cosa-riceve-il-registro-da-github).

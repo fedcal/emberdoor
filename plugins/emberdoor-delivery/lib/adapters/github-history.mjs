@@ -3,7 +3,7 @@
  *
  *   headsOf(change, pushes)             [{ commit, at }] | null    each commit that the change had last, from the pushes of its branch
  *   commitBefore(change, pushes)        the commit that was there before the oldest entry, when the creation of the branch is not listed
- *   checksOf({ suites, workflows, runs, statuses }, commit)  { tests, receipt } | null   what the platform says of one commit
+ *   checksOf({ suites, workflows, runs, statuses }, commit)  { tests, history } | null   what the platform says of one commit
  *   mentionsIn(events, repository)      [number] | null             the changes of this repository that speak of the item
  *   deploymentSteps(statuses)           [{ status, at }]            what a deployment went through
  *
@@ -13,14 +13,15 @@
  * and never one of `unit` or of another kind that the delivery file asks for. The pipeline of the project says those with a status
  * on the commit, `emberdoor/tests/<kind>`, whose description is `ran 120, failed 0, skipped 0`. A text in another form is no count.
  *
- * THE RECEIPT. One rule: every pipeline on the commit has ENDED, its latest attempt as `success`, `neutral` or `skipped`, and no job of
- * that attempt is red, not ended or of a conclusion this version does not know, and no commit status is still pending. At least one job
- * of a run of GitHub Actions passed. `neutral` and
- * `skipped` do not block, because a job or a workflow with a condition ends so on most projects and the platform merges over it;
- * they ran nothing, so they are never the pass. Jobs, runs and checks are told apart by their ids only, never by name or time.
- * The receipt is dated at the first moment at which that was so, and a run made again later does not move it. Where the last
- * attempt of a run is red, an earlier good one keeps its date, and the red attempt is a result after it, which sends the task back.
- * A last attempt that ended in any other way, such as cancelled, gives no receipt.
+ * THE RECEIPT. The checks on a commit are good at a moment when every run of GitHub Actions that had begun has ENDED, its latest
+ * attempt as `success`, `neutral` or `skipped` with no job that is red or of a conclusion this version does not know, every other
+ * check and pipeline that had begun had ended well, no commit status was pending or bad, and at least one job had passed. `neutral`
+ * and `skipped` do not block, because a job with a condition ends so; they ran nothing, so they are never the pass. Jobs, runs and
+ * checks are told apart by their ids only, never by name or time.
+ *
+ * The answer is the whole history of that, one candidate for each moment at which it changed: with a receipt when the checks became
+ * good, and without one when a run, a check or a status began that had not ended well. What was once true stays true in it, so the
+ * same steps are given again by every later run, and a task that was ready to merge goes back when something began after that.
  */
 import { createHash } from 'node:crypto';
 import { isCommit, isId, isObject, isTime } from './github-facts.mjs';
@@ -96,13 +97,15 @@ function workflowOf({ run, jobs, earlier }) {
   const attempts = [];
   for (let n = 1; n <= run.run_attempt; n += 1) {
     const of = n === run.run_attempt ? run : earlier.find((x) => x?.run_attempt === n && x.id === run.id);
-    if (!of || !isTime(of.updated_at) || (n < run.run_attempt && of.status !== 'completed')) return null;
+    // The first attempt begins with the run, so that one that waits for a runner is already there.
+    const from = n === 1 ? run.created_at : of?.run_started_at;
+    if (!of || !isTime(from) || !isTime(of.updated_at) || (n < run.run_attempt && of.status !== 'completed')) return null;
     const mine = read.filter((j) => j.attempt === n);
     const all = [said(of), ...mine.map((j) => j.said)];
     const isEnded = of.status === 'completed' && mine.every((j) => j.to);
     if (isEnded && all.includes(undefined)) return null;
     before = [before, lastBy(mine, 'to') ?? of.updated_at].sort().at(-1);
-    attempts.push({ n, jobs: mine, isEnded, isGood: isEnded && all.every(isHarmless), isRed: mine.length > 0 && all.some((x) => RED.includes(x)), end: before });
+    attempts.push({ n, from, jobs: mine, isEnded, isGood: isEnded && all.every(isHarmless), isRed: mine.length > 0 && all.some((x) => RED.includes(x)), end: before });
   }
   return { id: run.id, suite: run.check_suite_id, from: run.created_at, attempts };
 }
@@ -127,7 +130,9 @@ function checkResult({ id, to, said: conclusion }) {
 
 function suiteOf(x) {
   if (!isObject(x) || !isId(x.id) || !isTime(x.created_at)) return null;
-  return { id: x.id, at: x.created_at, isDone: x.status === 'completed', said: x.conclusion ?? null, isPipeline: x.app?.slug === PIPELINE };
+  const isDone = x.status === 'completed';
+  if (isDone && !isTime(x.updated_at)) return null;
+  return { id: x.id, at: x.created_at, to: isDone ? x.updated_at : null, isDone, said: x.conclusion ?? null, isPipeline: x.app?.slug === PIPELINE };
 }
 
 /* ------------------------------------------------------------------ the statuses */
@@ -149,39 +154,52 @@ function statusOf(x) {
 /** The last one of each kind among those that were there at `time`. */
 const lastOfEach = (list, key) => [...new Map(list.map((x) => [x[key], x])).values()];
 
+/** The attempt of a run that was the latest one at `time`. */
+const attemptAt = (workflow, time) => workflow.attempts.filter((a) => a.from <= time).at(-1);
+const hasEnded = (attempt, time) => attempt.isEnded && attempt.end <= time;
+
 /**
- * Whether no pipeline forbids a receipt now. A suite without a run or a check of an app that is not the pipeline, and that has not
- * ended, is an installed app with nothing to say. A suite without a run whose conclusion blocks has to hold a red check, which then
- * stands as a result.
+ * What kept the checks of the commit from being good at `time`, as `run/<id>/<attempt>`, `check/<id>`, `suite/<id>` or
+ * `status/<id>`; null when nothing did. A suite of another app that has no check and has not ended is an installed app with nothing
+ * to say.
  */
-function isAllEnded(suites, workflows, loose) {
-  const isFine = (s) => {
-    if (workflows.some((w) => w.suite === s.id)) return s.isDone && workflows.filter((w) => w.suite === s.id).every((w) => w.attempts.at(-1).isEnded);
-    const mine = loose.filter((r) => r.suite === s.id);
-    if (!mine.length && !s.isPipeline && !s.isDone) return true;
-    return s.isDone && mine.every((r) => r.to) && (isHarmless(s.said) || mine.some((r) => RED.includes(r.said)));
-  };
-  return suites.every(isFine) && loose.every((r) => r.to && suites.some((s) => s.id === r.suite)) && workflows.every((w) => suites.some((s) => s.id === w.suite));
+function badAt(time, suites, workflows, loose, statuses) {
+  const begun = workflows.filter((w) => w.from <= time).map((w) => [w, attemptAt(w, time)]);
+  const run = begun.find(([, a]) => !(hasEnded(a, time) && a.isGood));
+  if (run) return `run/${run[0].id}/${run[1].n}`;
+  // Not the state of its suite: that says what is true today, and one check that begins again would rewrite the past of the others.
+  const check = loose.find((r) => (r.from ?? r.to) <= time && !(r.to && r.to <= time && isHarmless(r.said)));
+  if (check) return `check/${check.id}`;
+  const bare = suites.filter((s) => !workflows.some((w) => w.suite === s.id) && !loose.some((r) => r.suite === s.id));
+  const suite = bare.find((s) => (s.isPipeline ? s.at <= time && !(s.to && s.to <= time && isHarmless(s.said)) : s.to && s.to <= time && !isHarmless(s.said)));
+  if (suite) return `suite/${suite.id}`;
+  const status = lastOfEach(statuses.filter((s) => s.test.at <= time), 'context').find((s) => s.isBlocking);
+  return status ? `status/${status.id}` : null;
 }
 
-function receiptOf(suites, workflows, loose, statuses) {
-  if (!isAllEnded(suites, workflows, loose) || lastOfEach(statuses, 'context').some((s) => s.isPending)) return null;
-  // The latest attempt decides. A red one keeps the earlier receipt only so that its result, which comes after, sends the task back.
-  if (!workflows.every((w) => w.attempts.at(-1).isGood || w.attempts.at(-1).isRed)) return null;
-  // The pipeline ran only when its last attempt is good, or a red one is there to send the task back after an earlier good one.
-  const isGood = (time) => {
-    const runs = workflows.filter((w) => w.from <= time).map((w) => w.attempts.filter((a) => a.isEnded && a.end <= time).at(-1));
-    const others = loose.filter((r) => (r.from ?? r.to) <= time);
-    // Only a job of the pipeline is a pass: a check of an app, such as one that looks at licences, can forbid and never proves.
-    return runs.every((a) => a?.isGood) && others.every((r) => r.to <= time && isHarmless(r.said)) && runs.some((a) => a.jobs.some((j) => j.said === 'success'))
-      && lastOfEach(statuses.filter((s) => s.test.at <= time), 'context').every((s) => !s.isBlocking);
-  };
-  const ends = [...workflows.flatMap((w) => w.attempts.filter((a) => a.isEnded).map((a) => a.end)), ...loose.map((r) => r.to), ...statuses.map((s) => s.test.at)];
-  const at = [...new Set(ends)].sort().find(isGood);
-  if (!at) return null;
-  const jobs = workflows.flatMap((w) => w.attempts.filter((a) => a.isEnded && a.end <= at).at(-1)?.jobs ?? []);
-  const last = jobs.filter((r) => r.said === 'success').sort(byTime('to')).at(-1);
-  return { status: 'pass', ref: `check/${last.id}`, at };
+/** The job that passed last among those of the runs at `time`; null when none did. A check of an app is never the pass. */
+function passAt(time, workflows) {
+  const jobs = workflows.filter((w) => w.from <= time).flatMap((w) => w.attempts.filter((a) => hasEnded(a, time)).at(-1)?.jobs ?? []);
+  return jobs.filter((j) => j.said === 'success').sort(byTime('to')).at(-1) ?? null;
+}
+
+/** `[{ at, receipt } | { at, unsettled }]`: each moment at which the checks became good, or stopped being so. */
+function historyOf(suites, workflows, loose, statuses) {
+  const times = [
+    ...workflows.flatMap((w) => w.attempts.flatMap((a) => (a.isEnded ? [a.from, a.end] : [a.from]))),
+    ...loose.flatMap((r) => [r.from, r.to]), ...suites.flatMap((s) => [s.at, s.to]), ...statuses.map((s) => s.test.at),
+  ].filter(Boolean);
+  const out = [];
+  let isGood = false;
+  for (const at of [...new Set(times)].sort()) {
+    const bad = badAt(at, suites, workflows, loose, statuses);
+    const last = bad ? null : passAt(at, workflows);
+    if (!isGood && last) out.push({ at, receipt: { status: 'pass', ref: `check/${last.id}`, at } });
+    // Before the checks were ever good, there is nothing to take back.
+    else if (isGood && bad) out.push({ at, unsettled: bad });
+    isGood = isGood ? !bad : Boolean(last);
+  }
+  return out;
 }
 
 export function checksOf(given, commit) {
@@ -189,13 +207,17 @@ export function checksOf(given, commit) {
   if ([runs, suites, workflows, statuses].some((list) => list.includes(null))) return null;
   const jobs = new Set(workflows.flatMap((w) => w.attempts.flatMap((a) => a.jobs.map((j) => j.id))));
   const loose = runs.filter((r) => !jobs.has(r.id));
+  // A run or a check whose pipeline is not in the list of them came between two questions.
+  if ([...loose, ...workflows].some((x) => !suites.some((s) => s.id === x.suite))) return null;
+  // A check that waits and says no time could not be placed in the history, and would be left out of it.
+  if (loose.some((r) => !r.from && !r.to)) return null;
   const inOrder = [...statuses].sort((a, b) => (a.test.at < b.test.at ? -1 : a.test.at > b.test.at ? 1 : a.id - b.id));
   const tests = [
     ...workflows.flatMap((w) => w.attempts.filter((a) => a.isEnded).map((a) => attemptResult(w, a)).filter(Boolean)),
     ...loose.filter((r) => r.to && !NOT_RUN.includes(r.said)).map(checkResult),
     ...inOrder.filter((s) => !s.isPending).map((s) => s.test),
   ];
-  return { tests: tests.map((t) => ({ ...t, commit })), receipt: receiptOf(suites, workflows, loose, inOrder) };
+  return { tests: tests.map((t) => ({ ...t, commit })), history: historyOf(suites, workflows, loose, inOrder) };
 }
 
 /* ------------------------------------------------------------------ the item and the deployments */
