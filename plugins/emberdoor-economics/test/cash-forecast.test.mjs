@@ -278,6 +278,28 @@ test('#440: a balance in another currency is never taken for the one of the plan
   assert.equal(run('cash-forecast-check.mjs', none).code, 2);
 });
 
+test('#440: every run says when the export does not name its currency', () => {
+  const root = project();
+  const made = run('cash-forecast.mjs', root);
+  const NOTE = /note: the bank export names no currency: its amounts are taken to be in EUR, the currency you declared/;
+  assert.equal(made.code, 0, made.all);
+  assert.match(made.out, NOTE);
+  assert.match(fs.readFileSync(path.join(root, FORECAST.replace(/json$/, 'md')), 'utf8'), /names no currency/, 'also in the table a person reads');
+  const checked = run('cash-forecast-check.mjs', root);
+  assert.equal(checked.code, 0, checked.all);
+  assert.match(checked.out, NOTE);
+  assert.match(JSON.parse(run('cash-forecast-check.mjs', root, '--json').out).notes.join(), NOTE);
+  const dollars = project();
+  edit(dollars, PLAN, (p) => { p.currency = 'CAD'; });
+  exported(dollars, { line: (l) => l.replace(/;([^;]*)$/, ';$ $1') });
+  assert.match(run('cash-forecast.mjs', dollars).out, /writes only "\$", a sign that several currencies use/);
+  for (const says of [{ line: (l) => l.replace(/$/, ' EUR') }, { line: (l) => l.replace(/$/, ' \u20ac') }, { above: 'Account currency;EUR\n' }]) {
+    const named = project();
+    exported(named, says);
+    assert.doesNotMatch(run('cash-forecast.mjs', named).out, /taken to be in/);
+  }
+});
+
 test('#440: the currency of the plan, written in any of these ways, is read as before', () => {
   const same = [{ line: (l) => l.replace(/$/, ' EUR') }, { line: (l) => l.replace(/$/, ' \u20ac') }, { head: (l) => `${l};Divisa`, line: (l) => `${l};EUR` }, { head: (l) => `${l};Currency`, line: (l) => `${l};Euro` },
     { head: (l) => `${l};Valuta`, line: (l) => `${l};31/12/2026` }, { head: (l) => `${l};Type`, line: (l) => `${l};POS` }, { above: 'Account currency;EUR\n' }, { above: 'Data valuta;31/12/2026\n' }];

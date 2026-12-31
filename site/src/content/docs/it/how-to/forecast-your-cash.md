@@ -89,5 +89,5 @@ Calcola quello che dice il piano. Non conosce una tassa o un rinnovo che hai dim
 valute e non sposta da solo i clienti in ritardo: scrivi il giorno in cui ti aspetti davvero i soldi.
 
 Quando l'estratto della banca nomina una valuta diversa da quella del piano, accanto a un importo, in un'intestazione, in una
-colonna o sopra la tabella, la risposta è `2` e non viene scritto nulla. Un estratto che non nomina una valuta è considerato in
-quella del piano.
+colonna o sopra la tabella, la risposta è `2` e non viene scritto nulla. Un estratto che non nomina una valuta, o scrive solo
+un segno usato da più valute, come `$`, è considerato in quella del piano, e ogni esecuzione stampa una nota che lo dice.

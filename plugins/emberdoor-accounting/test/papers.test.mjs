@@ -99,6 +99,18 @@ test('a statement in another currency than the books is never paired with them, 
   }
 });
 
+test('every run says when the export does not name its currency, and so does its paper', () => {
+  const NOTE = /the bank export names no currency: its amounts are taken to be in EUR, the currency you declared/;
+  const m = month('month-end');
+  const r = match(m, '--workpaper');
+  assert.equal(r.exit, 0, r.said);
+  assert.match(r.said, NOTE);
+  assert.match(read(m, paperIn(r)), NOTE);
+  const named = month('month-end');
+  fs.writeFileSync(path.join(named.root, 'bank/january.csv'), `Account currency;EUR\n${read(named, 'bank/january.csv')}`);
+  assert.doesNotMatch(match(named).said, /taken to be in/);
+});
+
 test('the reader of currencies is one file, copied from emberdoor-economics', () => {
   const at = (plugin) => fs.readFileSync(new URL(`../../${plugin}/lib/currency-marks.mjs`, import.meta.url), 'utf8');
   assert.equal(at('emberdoor-accounting'), at('emberdoor-economics'));

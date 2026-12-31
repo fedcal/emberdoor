@@ -59,7 +59,7 @@ export function statementsPaper(root, { period, lines, money }, close) {
   };
 }
 
-export function matchPaper(root, { period, account, statement, money, matched, days, outside, inside }) {
+export function matchPaper(root, { period, account, statement, money, matched, days, assumed, outside, inside }) {
   const say = (u) => formatAmount(u, money.decimals);
   const open = say(sum(inside.map((l) => l.units)) - sum(outside.map((l) => l.units)));
   const maybe = (l, name) => (l.could.length ? `may be ${l.could.map(name).join(' or ')}` : 'nothing found');
@@ -72,6 +72,6 @@ export function matchPaper(root, { period, account, statement, money, matched, d
       `Journal less statement, over these lines: ${open}`, ''].join('\n'),
     inputs: [statement, journal, ...['chart-of-accounts', 'accounting-periods'].map((id) => registerFile(root, id))],
     computed: [{ label: 'journal less statement, over the lines left', figure: open, formula: 'entries with no bank line, less bank lines with no entry', input: journal }],
-    limitations: ['Only the lines dated inside the period were compared. The balance is compared by check-close.', 'The same amount on nearby days is a sign, not a proof, that two lines are the same payment.'],
+    limitations: ['Only the lines dated inside the period were compared. The balance is compared by check-close.', 'The same amount on nearby days is a sign, not a proof, that two lines are the same payment.', ...(assumed ? [`Note: ${assumed}.`] : [])],
   };
 }

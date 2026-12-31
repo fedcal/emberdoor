@@ -1,7 +1,8 @@
 /**
  * A statement of one account against its entries, line by line. Node standard library only; every sum is exact.
  *
- *   readLines(text, spec, decimals)            { lines: [{ line, date, units, text }] } or { error }
+ *   readLines(text, spec, decimals)            { lines: [{ line, date, units, text }], assumed } or { error }; `assumed` is the
+ *                                              sentence to print when the export does not say its currency, or null
  *   matchLines(outside, inside, days)          { pairs, outside, inside }: what is left on each side has `could`, the lines
  *                                              of the other side it may be, and nobody chose
  *
@@ -9,7 +10,7 @@
  * decimal, currency. A line that speaks of another currency stops the reading. Nothing is guessed: "01/02/2026" is two days, "1.234" two amounts, and two payments of one amount may be either.
  */
 import { parseAmount } from './amount.mjs';
-import { currencyClash } from './currency-marks.mjs';
+import { currencyClash, currencyNotice } from './currency-marks.mjs';
 import { kernel } from './kernel.mjs';
 
 const DAY_MS = 86_400_000;
@@ -71,7 +72,8 @@ export function readLines(text, spec, decimals) {
   if (!found) return { error: `no line of the statement holds the headings ${names.map((n) => `"${kernel.brief(n)}"`).join(', ')}` };
   const money = amounts.map(([n]) => found.at(n));
   const words = [spec.dateColumn, ...(named(spec.textColumn) ? [spec.textColumn] : [])].map(found.at);
-  const other = currencyClash({ ...found, rows: found.rows.filter((r) => money.some((i) => r[i])) }, { amounts: money, words }, spec.currency);
+  const seen = [{ ...found, rows: found.rows.filter((r) => money.some((i) => r[i])) }, { amounts: money, words }, spec.currency];
+  const other = currencyClash(...seen);
   if (other !== null) return { error: `the statement speaks of "${kernel.brief(other)}", and the account is said to be in ${spec.currency}: nothing was converted or compared` };
   const lines = [];
   for (const [i, row] of found.rows.entries()) {
@@ -86,7 +88,7 @@ export function readLines(text, spec, decimals) {
     const signed = cells[0].sign < 0n && units > 0n ? -units : units;
     lines.push({ line, date, units: signed, text: named(spec.textColumn) ? row[found.at(spec.textColumn)] ?? '' : '' });
   }
-  return lines.length ? { lines } : { error: 'the statement has no line with a day and an amount' };
+  return lines.length ? { lines, assumed: currencyNotice(...seen) } : { error: 'the statement has no line with a day and an amount' };
 }
 
 const apart = (a, b) => Math.abs(Date.parse(a.date) - Date.parse(b.date)) / DAY_MS;

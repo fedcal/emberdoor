@@ -87,4 +87,5 @@ It computes what the plan says. It does not know a tax or a renewal you forgot, 
 currencies, and it does not move late clients by itself: write the day you really expect the money.
 
 When the bank export names another currency than the plan, beside an amount, in a heading, in a column or above the table, the
-answer is `2` and nothing is written. An export that names no currency is taken to be in the one of the plan.
+answer is `2` and nothing is written. An export that names no currency, or writes only a
+sign that several currencies use, such as `$`, is taken to be in the one of the plan, and every run prints a note that says so.

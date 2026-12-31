@@ -56,7 +56,8 @@ export function matchStatement(root, periodId, { account: code, file, on } = {})
       ...found.inside.map((l) => `not on the statement: entry ${kernel.brief(l.entry)}, ${l.date}, ${say(l.units)}${maybe(l)}`),
       ...(read.lines.length > outside.length ? [`${read.lines.length - outside.length} lines of the export are dated outside the period and were left out.`] : []),
       ...(inside.skipped ? [`${inside.skipped} opening or closing entries were left out: no payment stands behind them.`] : []),
+      ...(read.assumed ? [`note: ${read.assumed}`] : []),
     ],
-    paper: () => matchPaper(root, { period, account, statement: path.relative(root, path.resolve(root, file)), money: books.money, matched: found.pairs.length, days: spec.matchDays, ...found }),
+    paper: () => matchPaper(root, { period, account, statement: path.relative(root, path.resolve(root, file)), money: books.money, matched: found.pairs.length, days: spec.matchDays, assumed: read.assumed, ...found }),
   };
 }
