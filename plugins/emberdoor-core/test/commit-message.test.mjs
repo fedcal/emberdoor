@@ -73,10 +73,12 @@ describe('through the shell gate', () => {
   test('a file that the same command writes is not read: it does not hold the message yet', async () => {
     fs.writeFileSync(path.join(root, 'later.txt'), 'changes\n');
     assert.ok(noted(await runShell(root, 'git commit -F later.txt')), 'read when nothing writes it');
-    for (const c of ['echo "feat: add it" > later.txt && git commit -F later.txt', "printf 'fix: x' | tee later.txt; git commit -F later.txt", 'cp ../m.txt later.txt && git commit --file=later.txt']) {
+    for (const c of ['echo "feat: add it" > later.txt && git commit -F later.txt', "printf 'fix: x' | tee later.txt; git commit -F later.txt", 'cp ../m.txt later.txt && git commit --file=later.txt',
+      'git checkout side -- later.txt && git commit -F later.txt', 'git restore later.txt && git commit -F later.txt', 'git switch side && git commit -F later.txt', 'git pull && git commit -F later.txt',
+      'git stash pop && git commit -F later.txt', 'git log -1 --output=later.txt && git commit -F later.txt', 'git diff --outp later.txt; git commit -F later.txt', 'git merge side; git commit -F later.txt', 'git format-patch -1 && git commit -F later.txt']) {
       assert.equal(noted(await runShell(root, c)), false, c);
     }
-    for (const c of ['git add -A && git commit -F later.txt', 'git commit -F later.txt && rm later.txt', 'cat later.txt; git commit -F later.txt', `cd ${root} && git commit -F later.txt`]) assert.ok(noted(await runShell(root, c)), c);
+    for (const c of ['git add -A && git commit -F later.txt', 'git commit -F later.txt && rm later.txt', 'cat later.txt; git commit -F later.txt', 'git switch -c fix && git fetch && git commit -F later.txt', 'git diff --cached && git commit -F later.txt', `cd ${root} && git commit -F later.txt`]) assert.ok(noted(await runShell(root, c)), c);
   });
 
   test('a project inside another keeps the stricter of the two settings', async () => {

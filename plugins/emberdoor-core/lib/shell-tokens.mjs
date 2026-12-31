@@ -329,12 +329,17 @@ export function optionValues(args, opts) {
 const TAKES_FOLDER = /^g?(?:cp|mv|ln|install)$/;
 /** Their other letters that stand alone. Not `-S`, `-m`, `-o`, `-g`: a `t` after one of those is its value. Not the `e` of PowerShell's `-Destination`. */
 const JOINED_T = /^-[abcCdDfFiHlLnPprRsTuvxZ]*t(.*)$/s;
+/** The parameters of Copy-Item and Move-Item, and those every cmdlet has. `-t` alone is left out: see targetFolders(). */
+const PARAMETERS = ['path', 'literalpath', 'pspath', 'lp', 'destination', 'container', 'force', 'filter', 'include', 'exclude', 'recurse', 'passthru', 'credential', 'whatif', 'wi',
+  'confirm', 'cf', 'fromsession', 'tosession', 'verbose', 'vb', 'debug', 'db', 'erroraction', 'ea', 'errorvariable', 'ev', 'warningaction', 'wa', 'warningvariable', 'wv',
+  'informationaction', 'infa', 'informationvariable', 'iv', 'outvariable', 'ov', 'outbuffer', 'ob', 'pipelinevariable', 'pv', 'progressaction', 'proga', 'usetransaction', 'usetx'];
+const isParameter = (word) => { const m = /^-([a-z]+)(?::.*)?$/is.exec(word); return m !== null && !/^t$/i.test(m[1]) && PARAMETERS.some((p) => p.startsWith(m[1].toLowerCase())); };
 /**
  * The folders that a copy, a move or a link names with `-t`: alone, joined to the folder (`-tDIR`), after other letters
  * (`-ft DIR`) or in full, also cut short (`--target=DIR`), as the GNU programs read it. `null` is a word that is not told.
  *
- * In PowerShell a word with one dash is the name of a parameter (`-Path`, `-LiteralPath`, `-Filter`), and none of its letters
- * is an option. `-t` alone still counts there: on Linux `cp` is the GNU program, and on Windows it names no local file.
+ * In PowerShell a word with one dash can be the name of a parameter, whole or cut short (`-Path`, `-Lit`, `-Filter`), and
+ * then none of its letters is an option. Any other is read as the GNU programs do: on Linux `cp` is that program there too.
  */
 export function targetFolders({ name, args, pwsh = false }) {
   if (!TAKES_FOLDER.test(name)) return [];
@@ -342,7 +347,7 @@ export function targetFolders({ name, args, pwsh = false }) {
   const out = [];
   for (let i = 0; i < args.length && args[i] !== '--'; i += 1) {
     const long = /^(--t[a-z-]*)(?:=(.*))?$/s.exec(args[i] ?? '');
-    const found = long ? '--target-directory'.startsWith(long[1]) && [long[2]] : (pwsh ? /^-t()$/ : JOINED_T).exec(args[i] ?? '')?.slice(1);
+    const found = long ? '--target-directory'.startsWith(long[1]) && [long[2]] : !(pwsh && isParameter(args[i] ?? '')) && JOINED_T.exec(args[i] ?? '')?.slice(1);
     if (!found) continue;
     if (found[0]) out.push(found[0]);
     else if (i + 1 < args.length) { i += 1; out.push(args[i]); }

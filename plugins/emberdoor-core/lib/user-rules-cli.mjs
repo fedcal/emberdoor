@@ -19,7 +19,7 @@ import { changedPacks, installPack, meetingText, packsThatMeet } from './rule-pa
 import { promoteCommand } from './rule-promotion.mjs';
 import { auditCommand } from './rules-audit.mjs';
 import { gatesCommand, readGateLog, RULE_ID } from './gates-report.mjs';
-import { RULES_FILE, readRulesFile, rulesFiles, expired, exampleFailures, patternClock } from './user-rules.mjs';
+import { GAVE_UP, RULES_FILE, readRulesFile, rulesFiles, expired, exampleFailures, patternClock } from './user-rules.mjs';
 
 const USAGE = 'usage: emberdoor rules check|list [--file <path>] [--on YYYY-MM-DD] [--json] | example | audit [--json] [<file.md> ...] | install <pack.json> [--project] | promote [<candidate id> --rule <rule.json> --accepted-by "<name>"]';
 const DAY = /^\d{4}-\d{2}-\d{2}$/;
@@ -74,6 +74,7 @@ const short = (text) => { const one = String(text).replace(/\s+/g, ' '); return 
 function exampleFindings(rule, clock) {
   return exampleFailures(rule, clock).map(({ example, wanted, got }) => (got === 'timeout'
     ? { rule: rule.id, kind: 'pattern-too-slow', message: `the pattern ran out of time on its example "${short(example)}"` }
+    : got === GAVE_UP ? { rule: rule.id, kind: 'pattern-gives-up', message: `the engine that runs the pattern stopped with an error on its example "${short(example)}"` }
     : { rule: rule.id, kind: 'example-does-not-hold', message: wanted === 'stops' ? `it does not match "${short(example)}", which it should stop` : `it matches "${short(example)}", which it should let pass` }));
 }
 

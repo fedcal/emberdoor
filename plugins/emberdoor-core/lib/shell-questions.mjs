@@ -19,6 +19,7 @@
 import { step } from './judge-budget.mjs';
 import path from 'node:path';
 import { commitSubject } from './commit-message.mjs';
+import { changesNothing } from './git-worlds.mjs';
 import { commitPlace, gitFolders, isFolder, knowsBranch } from './default-branch.mjs';
 import { foldName } from './fold-name.mjs';
 import { placedCommands } from './placed-commands.mjs';
@@ -32,6 +33,13 @@ import { FOLD_CASE } from './write-rules.mjs';
 export const DISCARD = 'git-discard-work';
 export const COMMIT = 'git-commit-default-branch';
 export const REMOVAL = 'project-folder-removal';
+
+/** Does this git call leave the files of the folder as they are? `git switch`, `restore`, `pull` and `stash` write them. */
+function gitWritesNoFile({ sub, args }) {
+  if (args.some((a) => /^(?:-o|--ou)/.test(a)) || /^(?:archive|format-patch|submodule|worktree)$/.test(sub)) return false;
+  if (changesNothing(sub, args) || ['add', 'stage', 'commit', 'branch', 'tag', 'fetch', 'remote'].includes(sub)) return true;
+  return /^(?:switch|checkout)$/.test(sub) && args.length === 2 && /^(?:-[cCbB]|--create)$/.test(args[0]); // a new branch from here
+}
 
 /** Commands that write no file unless the shell sends their output to one. */
 const WRITES_NO_FILE = new Set([...PLAIN_READERS, 'echo', 'printf', 'cd', 'pwd', 'true', 'test', '[', 'export', 'set', 'sleep']);
@@ -189,7 +197,7 @@ export function shellQuestions(command, { cwd, roots, commitLevel, pwsh = false,
   for (const placed of placedCommands(command, cwd, { pwsh })) {
     if (!found.has(REMOVAL) && takesAway(placed, real, seen, pwsh)) found.set(REMOVAL, { gate: REMOVAL, why: REMOVAL_WHY, level: 'ask' });
     const call = commandName(placed.name) === 'git' ? gitCall(placed) : null;
-    files &&= !placed.writes?.length && (Boolean(call) || WRITES_NO_FILE.has(commandName(placed.name)));
+    files &&= !placed.writes?.length && (call ? gitWritesNoFile(call) : WRITES_NO_FILE.has(commandName(placed.name)));
     if (!call) continue;
     branches.follow(call);
     const lost = discards(call);

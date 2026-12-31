@@ -21,11 +21,11 @@ test('a letter that is not this option is left alone', () => {
   assert.deepEqual(targetFolders({ name: 'mv', args: [null, '-t', null, 'a'] }), [null], 'a word that is not told stays not told');
 });
 
-test('in PowerShell a word with one dash is the name of a parameter, and none of its letters is the option', () => {
+test('in PowerShell a word that begins the name of a parameter is that one, and none of its letters is the option', () => {
   const pwsh = (command) => { const [name, ...args] = command.split(' '); return targetFolders({ name, args, pwsh: true }); };
-  for (const c of ['cp -Path a d', 'cp -LiteralPath a d', 'cp -Filter *.txt a d', 'mv -Path a d', 'cp a d -Destination', 'cp -ft d a', 'cp -Recurse a d', 'cp -PassThru a d']) assert.deepEqual(pwsh(c), [], c);
-  // Alone, or in full, it is read in both: on Linux `cp` in PowerShell is the GNU program.
-  for (const c of ['cp -t d a', 'cp --target-directory=d a']) assert.deepEqual(pwsh(c), ['d'], c);
+  for (const c of ['cp -Path a d', 'cp -LiteralPath a d', 'cp -Filter *.txt a d', 'mv -Path a d', 'cp a d -Destination', 'cp -Recurse a d', 'cp -PassThru a d', 'cp -dest:t a', 'cp -Exclude t a', 'cp -ToSession s a', 'cp -to s a', 'cp -pat a d', 'cp -OutBuffer 1 a d']) assert.deepEqual(pwsh(c), [], c);
+  // No parameter begins so: on Linux `cp` in PowerShell is the GNU program.
+  for (const c of ['cp -t d a', 'cp -td a', 'cp -ft d a', 'cp -rft d a', 'mv -vt d a', 'cp --target-directory=d a']) assert.deepEqual(pwsh(c), ['d'], c);
   assert.deepEqual(of('cp -Path a d'), ['h'], 'the other shells read the letters');
 });
 

@@ -57,7 +57,7 @@ const OWN_FIELDS = ['paths', 'except', 'pattern', 'ignoreCase', 'onTimeout', 'mo
 
 /** Why a glob can never match a project path, or null. Such a glob is a rule that does nothing. */
 export function globProblem(glob) {
-  if (/^(?:~|\$HOME)(?:\/|$)/.test(glob)) return `"${glob}" is in a home folder, and a rule is about the files of the project; paths start at the project folder, for example "src/**"`;
+  if (/^(?:~[^/]*|\$HOME|\$\{HOME\}|\$env:\w+|\$\{env:\w+\}|%\w+%)(?:\/|$)/i.test(glob)) return `"${glob}" is in a home folder, and a rule is about the files of the project; paths start at the project folder, for example "src/**"${/^~[^/]/.test(glob) ? `. For a folder of the project with that name write "**/${glob}"` : ''}`;
   if (glob.endsWith('/')) return `"${glob}" names a directory and matches no file in it; write "${glob}**"`;
   if (glob.startsWith('./') || glob.startsWith('/') || /^[A-Za-z]:/.test(glob)) return `"${glob}" is not relative to the project; paths start at the project folder, for example "src/**"`;
   if (glob.includes('\\')) return `"${glob}" uses a backslash; separate folders with "/"`;
@@ -167,13 +167,14 @@ export function patternClock(limit = CALL_LIMIT_MS) {
   return { left: () => Math.max(0, Math.floor(limit - (performance.now() - started))) };
 }
 
+/** The answer about a text on which the engine stopped with an error: out of memory for the search, not out of time. */
+export const GAVE_UP = 'gave-up';
 let context = null;
 const COUNT = new vm.Script('{ const re = new RegExp(source, flags); let n = 0; for (const m of text.matchAll(re)) n += 1; n; }');
 
 /**
- * How often `rule.pattern` occurs in `text`, or null when that is not known: it ran out of time, or
- * the engine gave up on this text. An error here must not leave the gate, which would end without
- * an answer.
+ * How often `rule.pattern` occurs in `text`, null when it ran out of time, or GAVE_UP when the engine stopped with an
+ * error on this text. That error must not leave the gate, which would end without an answer.
  */
 export function countMatches(rule, text, clock = patternClock()) {
   const timeout = Math.min(PATTERN_LIMIT_MS, clock.left());
@@ -182,8 +183,8 @@ export function countMatches(rule, text, clock = patternClock()) {
   Object.assign(context, { source: rule.pattern, flags: rule.ignoreCase ? 'gim' : 'gm', text: String(text) });
   try {
     return COUNT.runInContext(context, { timeout });
-  } catch {
-    return null;
+  } catch (err) {
+    return err.code === 'ERR_SCRIPT_EXECUTION_TIMEOUT' ? null : GAVE_UP;
   } finally {
     context.text = '';
   }
@@ -289,10 +290,10 @@ export function matchWrite(rule, { names, added = '', replaced = '' }, clock) {
   const covered = names.length ? covers(rule, names, clock) : !rule.paths;
   if (!covered) return answerOf(covered);
   const now = countMatches(rule, added, clock);
-  if (now === null) return TIMEOUT;
+  if (typeof now !== 'number') return now ?? TIMEOUT;
   if (now === 0) return null;
   const before = replaced ? countMatches(rule, replaced, clock) : 0;
-  if (before === null) return TIMEOUT;
+  if (typeof before !== 'number') return before ?? TIMEOUT;
   return now > before ? HIT : null;
 }
 
@@ -301,7 +302,7 @@ export function matchCommand(rule, spellings, clock) {
   if (rule.kind !== 'command') return null;
   const counts = [...new Set(spellings)].map((text) => countMatches(rule, text, clock));
   if (counts.some((n) => n > 0)) return HIT;
-  return counts.includes(null) ? TIMEOUT : null;
+  return counts.includes(null) ? TIMEOUT : counts.includes(GAVE_UP) ? GAVE_UP : null;
 }
 
 /** What a rule does with an answer: `block`, `warn`, or `report` (say it could not be checked). */
@@ -320,6 +321,6 @@ export function exampleFailures(rule, clock = patternClock()) {
     return matchWrite(rule, { names: [example] }, clock);
   };
   const run = (list, wanted) => (list ?? []).map((example) => ({ example, wanted, got: answer(example) }))
-    .filter(({ got }) => got === TIMEOUT || (got === HIT) !== (wanted === 'stops'));
+    .filter(({ got }) => got === TIMEOUT || got === GAVE_UP || (got === HIT) !== (wanted === 'stops'));
   return [...run(rule.examples?.stops, 'stops'), ...run(rule.examples?.passes, 'passes')];
 }

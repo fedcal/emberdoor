@@ -12,7 +12,7 @@ import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { makeRoot, overrideFor, runHook, runShell, runWrite, outcome, GUARD_WRITE } from './shell-corpus.mjs';
 import {
-  rulesProblems, readRulesFile, rulesInForce, countMatches, patternClock, matchesAny, matchWrite,
+  GAVE_UP, outcomeOf, rulesProblems, readRulesFile, rulesInForce, countMatches, patternClock, matchesAny, matchWrite,
   MAX_GLOBS, MAX_GLOB_CHARS, MAX_RULES_BYTES,
 } from '../lib/user-rules.mjs';
 import { checkRules } from '../lib/user-rules-cli.mjs';
@@ -130,8 +130,8 @@ describe('bounds: a file above one counts as broken', () => {
   });
 
   test('a glob that can match no file of the project is refused with the reason', () => {
-    for (const [glob, why] of [['~/.claude/**', /home folder/], ['~', /home folder/], ['$HOME/x', /home folder/], ['/etc/hosts', /not relative/], ['src//a', /no name; write "src\/a"/], ['src/./a', /no name; write "src\/a"/]]) assert.match(problems([{ ...GENERATED, paths: [glob] }]), why, glob);
-    for (const glob of ['~draft/**', 'routes/$postId.tsx', '$HOMEPAGE/**', '**/*~', '.claude/**']) assert.equal(problems([{ ...GENERATED, paths: [glob] }]), '', glob);
+    for (const [glob, why] of [['~/.claude/**', /home folder/], ['~', /home folder/], ['$HOME/x', /home folder/], ['~user/x', /home folder[\s\S]*"\*\*\/~user\/x"/], ['%USERPROFILE%/x', /home folder/], ['${HOME}/x', /home folder/], ['$env:USERPROFILE/x', /home folder/], ['/etc/hosts', /not relative/], ['src//a', /no name; write "src\/a"/], ['src/./a', /no name; write "src\/a"/]]) assert.match(problems([{ ...GENERATED, paths: [glob] }]), why, glob);
+    for (const glob of ['**/~draft/**', 'routes/$postId.tsx', '%name%.txt', 'src/~user/x', '$HOMEPAGE/**', '**/*~', '.claude/**']) assert.equal(problems([{ ...GENERATED, paths: [glob] }]), '', glob);
   });
 
   test('the size of the file, and the gate denies on it', async () => {
@@ -236,8 +236,15 @@ describe('what a rule compares', () => {
     assert.equal((await tool(root, 'Write', { file_path: path.join(root, 'src/new.js'), content: 'console.log(1)', old_string: 'console.log(1)' })).rule, 'rule:r');
   });
 
-  test('a pattern the engine gives up on is one that could not be checked', () => {
-    assert.equal(countMatches({ pattern: '(a|b)*c' }, 'ab'.repeat(4_000_000), patternClock()), null);
+  test('a pattern the engine gives up on is not one that ran out of time, and it could not be checked either', () => {
+    const [pattern, long] = ['(a|b)*c', 'ab'.repeat(4_000_000)];
+    assert.equal(countMatches({ pattern }, long, patternClock()), GAVE_UP);
+    assert.equal(countMatches({ pattern }, long, patternClock(0)), null, 'no time left: the engine never ran');
+    const content = rule({ kind: 'content', pattern });
+    assert.equal(matchWrite(content, { names: [], added: long }), GAVE_UP);
+    assert.deepEqual([outcomeOf(content, GAVE_UP), outcomeOf({ ...content, action: 'warn' }, GAVE_UP)], ['block', 'report']);
+    const [seen] = checkRules({ state: 'ok', rules: [{ ...content, examples: { stops: [long] } }], problems: [], mode: null }, undefined, patternClock()).findings;
+    assert.deepEqual([seen.kind, /stopped with an error/.test(seen.message), /time/.test(seen.message)], ['pattern-gives-up', true, false]);
   });
 });
 
@@ -250,9 +257,12 @@ describe('the commands', () => {
     for (const [args, says] of [[['rules', 'check'], /could-not-measure[\s\S]*time/], [['doctor'], /CNM[\s\S]*own rules/]]) {
       const started = performance.now();
       const r = cli(root, ...args);
-      assert.match(r.stdout, says);
-      if (args[0] === 'rules') assert.equal(r.status, 2);
-      assert.ok(performance.now() - started < 20_000, `${args}: ${performance.now() - started} ms`);
+      const took = Math.round(performance.now() - started);
+      const said = `${args.join(' ')}: status ${r.status}, signal ${r.signal}, ${took} ms\n${r.stdout.slice(0, 2000)}\n${r.stderr.slice(0, 1000)}`;
+      assert.match(r.stdout, says, said);
+      if (args[0] === 'rules') assert.equal(r.status, 2, said);
+      assert.doesNotMatch(r.stdout, /stopped with an error/, said);
+      assert.ok(took < 20_000, said);
     }
     const seen = checkRules({ state: 'ok', rules: SLOW_RULES, problems: [], mode: null }, undefined, patternClock(0));
     assert.deepEqual([seen.code, seen.status], [2, 'could-not-measure']);

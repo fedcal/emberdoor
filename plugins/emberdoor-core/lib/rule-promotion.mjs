@@ -11,7 +11,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { correctionKey, listCandidates } from './corrections.mjs';
 import { stateName } from './state-folders.mjs';
-import { MAX_RULES_BYTES, RULES_FILE, exampleFailures, readRulesFile, rulesFiles, rulesProblems } from './user-rules.mjs';
+import { GAVE_UP, MAX_RULES_BYTES, RULES_FILE, exampleFailures, readRulesFile, rulesFiles, rulesProblems } from './user-rules.mjs';
 
 const USAGE = 'usage: emberdoor rules promote [<candidate id> --rule <rule.json> --accepted-by "<name>"]';
 
@@ -44,6 +44,7 @@ function problemsOf(rule, inForce) {
   if (shape.length) return shape;
   if (inForce.some((r) => r.id === rule.id)) return [`the id "${rule.id}" is taken by a rule that is there already`];
   return exampleFailures(rule).map(({ example, wanted, got }) => (got === 'timeout' ? `the pattern ran out of time on "${example}"`
+    : got === GAVE_UP ? `the engine that runs the pattern stopped with an error on "${example}"`
     : wanted === 'stops' ? `it does not match "${example}", which it should stop` : `it matches "${example}", which it should let pass`));
 }
 

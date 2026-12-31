@@ -25,7 +25,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { decide, recordMetric, policyOverride } from './emberdoor.mjs';
 import { stateName } from './state-folders.mjs';
-import { rulesFiles, rulesInForce, namesFrom, matchWrite, matchCommand, outcomeOf, patternClock } from './user-rules.mjs';
+import { GAVE_UP, rulesFiles, rulesInForce, namesFrom, matchWrite, matchCommand, outcomeOf, patternClock } from './user-rules.mjs';
 
 const MAX_NOTES = 10;
 const MAX_RECORDED = 200;
@@ -117,12 +117,13 @@ function judgeRules(policy, files, { tool, call, configuration }) {
     if (outcome === 'block') {
       recordMetric(root, { kind: 'gate_blocked', gate: `rule:${rule.id}`, tool, ...file });
       const what = found.write ? (found.write.unnamed ? 'this write' : `this write to \`${found.write.rel}\``) : 'this command';
-      const why = found.answer === 'timeout' ? 'The check of this rule ran out of time, and the rule blocks what it could not check.\n' : '';
+      const why = found.answer === 'timeout' ? 'The check of this rule ran out of time, and the rule blocks what it could not check.\n'
+        : found.answer === GAVE_UP ? 'The engine that runs the pattern of this rule stopped with an error on this text, and the rule blocks what it could not check.\n' : '';
       decide('PreToolUse', 'deny', `Emberdoor gate \`${gate}\` blocked ${what}.\n${why}${inItsWords(rule, root)}\n\n${wayOut(rule, root)}`);
     }
     notes.push({ gate, file, text: outcome === 'warn'
       ? `Emberdoor gate \`${gate}\` let this call run and has a note about it.\n${inItsWords(rule, root)}`
-      : `Emberdoor gate \`${gate}\` could not check this call: it ran out of time.` });
+      : `Emberdoor gate \`${gate}\` could not check this call: ${found.answer === GAVE_UP ? 'the engine that runs its pattern stopped with an error on this text' : 'it ran out of time'}.` });
   }
 
   return { notes, unseen: unchecked && rules.some((r) => (r.kind === 'path' || r.kind === 'mode') && r.action === 'block') };
