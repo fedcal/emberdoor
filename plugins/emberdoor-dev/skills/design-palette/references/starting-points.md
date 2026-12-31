@@ -49,15 +49,29 @@ teal *is* calm stays a judgement: say so. Each seed then goes through the steps 
 node "${CLAUDE_SKILL_DIR}/scripts/extract-colours.mjs" . --json colours.json
 ```
 
-It reads CSS, SCSS, Sass, Less, SVG, the styles, attributes and scripts of HTML, Vue, Svelte, Astro and server templates
-(PHP, Twig, ERB and others), JavaScript and TypeScript themes (Tailwind and its `bg-[#0b5fff]` included), JSON, Android
-resources, Apple colour sets and Flutter. For each colour: how often, where, and the roles its names and properties suggest. `SAME INTENT?` groups colours closer than 0.02: ask which one is meant.
-`NOT READ` means that a gap is left, and the exit code is 2: a file of another kind with a colour noticed in it, a kind that
-draws (Stylus, Pug, XAML), a repository inside this one, a link to a place that is not read, a colour computed by a function, a
-word such as `red` where nothing says that it is a colour, a class of Tailwind's own palette. Every other file with no reader is
-named under `No reader, and no colour noticed`, which is no proof and leaves the exit code alone. Leave out on purpose what
-draws nothing: `--exclude '*.py' --exclude infra`. Documents, pictures and fonts are only counted, and so are environment and
-key files, which are never opened.
+For each colour: how often, where, and the roles its names and properties suggest. `SAME INTENT?` groups colours closer
+than 0.02: ask which one is meant. The exit code is 0 only when every file that can draw was read whole.
+
+| Kind of file | What happens |
+|---|---|
+| CSS, SCSS, Less, PostCSS; JSON and token files; a script that holds only literals, such as a theme; HTML and SVG with no program in them; Android and Apple colour files | read whole |
+| any other script; Vue, Svelte, Astro; server templates; Dart; indented Sass | the colours found are listed, and the file is `NOT READ`, exit 2 |
+| any other source: Java, Python, Swift, YAML, a kind nobody thought of | `NOT READ`, exit 2, whatever stands in it |
+| SQL, a Dockerfile, CI and other kinds that hold no interface | named; exit 2 only when a colour is noticed in one |
+| documents, pictures, fonts; files with secrets, never opened | counted |
+
+A program can make a colour in ways that no reader covers, so an application gives exit 2: look at the files named, or have
+the person look. `NOT READ` also names a colour computed by a function, a word or a number that may be a colour, a class of
+Tailwind's own palette, a repository inside this one, a link to a place that is not read, and a file with a NUL byte.
+
+Folders with no interface are named once by the project, in `.emberdoor/config.json`, and the output lists them. Ask the
+person before you add one: you are saying that nobody has to look there.
+
+```json
+{ "architecture": { "foldersWithoutInterface": ["backend", "tools/import"] } }
+```
+
+The same setting holds for `check-state-map.mjs` and for `measure-adoption.mjs` of `design-tokens`.
 
 ## Series of a chart
 

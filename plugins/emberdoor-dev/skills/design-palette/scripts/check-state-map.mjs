@@ -9,7 +9,8 @@
 //   "shipped": { "own": "why it needs a colour of its own", "token": "--color-state-shipped", "icon": "truck", "label": "Shipped" } } }
 //
 // The scan reads names. It sees a state and a token in one CSS rule, one object entry or one condition; it does not
-// run the program, so a token chosen in another file is not seen, and the last line says so.
+// run the program, so a token chosen in another file is not seen, and the last line says so. A file in a language that it
+// has no reader for is NOT READ; folders with no interface are named in architecture.foldersWithoutInterface of the settings.
 //
 // Exit codes: 0 clean, 1 findings, 2 the map or the source could not be read, or a rule could not be judged.
 
@@ -18,7 +19,8 @@ import path from 'node:path';
 import process from 'node:process';
 import { isMain, parseCssColor } from '../../design-tokens/scripts/check-token-contrast.mjs';
 import { isTest, leftOut, listFiles, parseOptions, pathMatcher, rootProblem, strangeEntry } from '../../find-existing-code/scripts/sources.mjs';
-import { DATA, strangers, unnoticedLine } from './file-kinds.mjs';
+import { DATA, NUL, strangers, unnoticedLine } from './file-kinds.mjs';
+import { projectFolders } from './project-folders.mjs';
 import { blank, FUNCTION, HEX, lineCounter } from './extract-colours.mjs';
 import { toHex } from './palette-color.mjs';
 import { STATE_TOKENS } from './palette-output.mjs';
@@ -142,6 +144,7 @@ function marks(text, at, states) {
 
 export function scan(root, states, { exclude = [] } = {}) {
   const drop = exclude.map(pathMatcher);
+  const project = projectFolders(root);
   const own = ownTokens(states);
   const names = Object.keys(states);
   const uses = []; const written = []; const rules = []; const seen = []; const unread = []; const left = {};
@@ -151,6 +154,7 @@ export function scan(root, states, { exclude = [] } = {}) {
   let read = 0;
   for (const file of files.sort()) {
     const known = STYLE.test(file) || CODE.test(file);
+    if (project.excluded(file)) continue;
     const skip = leftOut(file, { drop }) ?? (isTest(file) ? 'test' : null);
     if (skip) { left[skip] = (left[skip] ?? 0) + 1; continue; }
     let text;
@@ -163,6 +167,7 @@ export function scan(root, states, { exclude = [] } = {}) {
       if (stat.size > MAX_BYTES) { unread.push(`${file} (over 1 MB)`); continue; }
       text = readFileSync(path.join(root, file), 'utf8').replace(/\r\n/g, '\n');
     } catch (e) { if (e.code !== 'ENOENT') unread.push(file); continue; }
+    if (text.includes('\0')) { unread.push(`${file} (${NUL})`); continue; }
     read += 1;
     const at = lineCounter(text);
     const put = (list, into) => into.push(...list.map((x) => ({ ...x, file })));
@@ -175,8 +180,8 @@ export function scan(root, states, { exclude = [] } = {}) {
       if (MARKUP.test(file)) put(marks(code, at, names), seen);
     }
   }
-  unread.push(...strange.unread().flatMap(([kind, list]) => list.filter((f) => f.endsWith(')')).map((f) => `${f.replace(/\)$/, '')}, ${kind})`)));
-  return { read, left, unread, unnoticed: strange.unnoticed(), uses, written, rules, seen, own };
+  unread.push(...strange.unread().flatMap(([kind, list]) => list.map((f) => (f.endsWith(')') ? `${f.slice(0, -1)}, ${kind})` : `${f} (${kind})`))));
+  return { read, left, unread, unnoticed: strange.unnoticed(), excluded: project.line(), uses, written, rules, seen, own };
 }
 
 /** Findings and doubts from a scan. */
@@ -222,8 +227,9 @@ function main(argv) {
       const r = scan(path.resolve(o.source), states, o);
       const j = judge(states, r);
       findings.push(...j.findings);
-      doubts = [...j.doubts, ...(r.uses.length ? [] : ['NOT MEASURED  no state of the map was found beside a colour in this folder']), ...(r.unread.length ? [`NOT READ  ${r.unread.slice(0, 8).join(', ')}${r.unread.length > 8 ? ` and ${r.unread.length - 8} more` : ''}. Leave a folder out on purpose with --exclude`] : [])];
+      doubts = [...j.doubts, ...(r.uses.length ? [] : ['NOT MEASURED  no state of the map was found beside a colour in this folder']), ...(r.unread.length ? [`NOT READ  ${r.unread.slice(0, 8).join(', ')}${r.unread.length > 8 ? ` and ${r.unread.length - 8} more` : ''}. Folders with no interface: name them in architecture.foldersWithoutInterface of .emberdoor/config.json, or use --exclude`] : [])];
       console.log(`Read ${r.read} files, ${r.uses.length} places where a state meets a colour.${Object.keys(r.left).length ? ` Left out: ${Object.entries(r.left).map(([k, n]) => `${n} ${k}`).join(', ')}.` : ''}`);
+      if (r.excluded) console.log(`${r.excluded}.`);
       if (r.unnoticed.length) console.log(unnoticedLine(r.unnoticed));
       console.log('Names are read, the program is not run: a colour chosen in another place than the state is not seen.');
     }

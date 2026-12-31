@@ -8,6 +8,13 @@
         "registers/landscape.json"
       ],
       "description": "Globs of the files that each mark something deployed; every one must be named by a row of the landscape register."
+    },
+    "foldersWithoutInterface": {
+      "type": "array",
+      "readBy": [
+        "skills/design-palette/scripts/project-folders.mjs"
+      ],
+      "description": "Folders, from the root of the project, in which no interface is written, such as a back end. The checks of colours, tokens and states leave them out and list them."
     }
   }
 }

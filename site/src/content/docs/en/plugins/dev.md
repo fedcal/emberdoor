@@ -265,7 +265,7 @@ This plugin registers no hooks of its own. These `emberdoor-core` gates act on i
 
 ## Configuration
 
-No key is specific to this plugin. Behaviour follows the core keys `enforcement`, `protectedPaths`, `secretScan`, `readBeforeWrite` and `handoffSummaryTokenBudget` ([configuration reference](/en/reference/configuration/)). `references/stack-versions.json` is a resolver, described below.
+`architecture.foldersWithoutInterface` names the folders in which no interface is written: the checks of colours, tokens and states leave them out and list them ([how-to](/en/how-to/choose-a-palette/)). `architecture.deployableUnits` lists the files that each mark something deployed, for the landscape register. Otherwise behaviour follows the core keys `enforcement`, `protectedPaths`, `secretScan`, `readBeforeWrite` and `handoffSummaryTokenBudget` ([configuration reference](/en/reference/configuration/)). `references/stack-versions.json` is a resolver, described below.
 
 ## What else it ships
 

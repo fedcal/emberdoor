@@ -300,13 +300,17 @@ describe('classes of Tailwind in the adoption measure', () => {
     }
     assert.equal(measured({ ...base, 'a.html': '<p [style.width.%]="n" [style.padding]="on ? null : theme.space"></p>' }).code, 0, 'a width is not measured, and a theme is a token');
   });
-  test('a back end beside a front end does not change the exit code, and is named', () => {
+  test('a back end beside a front end is named, exit 2, until the project says that it holds no interface', () => {
     const base = { 'a.css': 'a { color: red }\n' };
-    const r = measured({ ...base, 'Main.java': 'class Main {}\n', Dockerfile: 'FROM node:22\n' });
-    assert.equal(r.code, 0, r.all);
-    assert.match(r.all, /No reader, and no colour or length noticed.*Main\.java/);
-    assert.equal(measured({ ...base, 'A.kt': 'Modifier.padding(13.dp)\n' }).code, 2);
+    const r = measured({ ...base, 'api/Main.java': 'class Main {}\n', Dockerfile: 'FROM node:22\n' });
+    assert.equal(r.code, 2, r.all);
+    assert.match(r.all, /NOT READ {2}Java: api\/Main\.java/);
+    const said = measured({ ...base, 'api/Main.java': 'class Main {}\n', Dockerfile: 'FROM node:22\n', '.emberdoor/config.json': '{"architecture":{"foldersWithoutInterface":["api"]}}' });
+    assert.equal(said.code, 0, said.all);
+    assert.match(said.all, /Excluded by the project.*api \(1 file\)/);
+    assert.match(said.all, /No reader, and no colour or length noticed.*Dockerfile/);
     assert.equal(measured({ ...base, 'res/layout/a.xml': '<View android:padding="13dp"/>\n' }).code, 2);
+    assert.match(measured({ ...base, 'b.css': 'a{}\0' }).all, /NOT READ {2}file with a NUL byte: b\.css/);
   });
   test('a language that draws with colours of its own is named, exit 2; data is not', () => {
     const base = { 'a.css': 'a { color: red }\n', 'a.json': '{}\n', 'a.yaml': 'a: 1\n' };

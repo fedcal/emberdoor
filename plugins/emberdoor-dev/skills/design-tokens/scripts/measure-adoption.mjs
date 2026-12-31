@@ -6,8 +6,9 @@
 //
 // Counts declarations in CSS, SCSS and Less, in the styles of HTML, Vue, Svelte and Astro files, and in JavaScript and
 // TypeScript (styled templates and style objects, also bound in a template: `:style`, `[ngStyle]`, `style:color`), each
-// branch of a condition once. A value that only the running page knows (`n + 'px'`) is NOT READ. So is any other kind of file
-// with a colour or a length in it, or that draws; one with neither is named and no more. Data files and SVG are left out. A declaration that gives a token (`var(--x)`, `$x`, `@x`,
+// branch of a condition once. A value that only the running page knows (`n + 'px'`) is NOT READ. So is any other file that may
+// be the source of a program that draws, whatever stands in it: name the folders with no interface in the settings of the
+// project (architecture.foldersWithoutInterface), and the output lists them. Data files and SVG are left out. A declaration that gives a token (`var(--x)`, `$x`, `@x`,
 // `theme.x`) counts for tokens; one that writes a value in place counts as literal. A mixed one counts as literal,
 // because the part written in place escapes the theme. A definition of a token is neither. 0, none, auto, inherit,
 // currentColor, transparent and percentages are neither: there is nothing to name.
@@ -22,7 +23,8 @@ import process from 'node:process';
 import { extractDeclarations, isMain, parseCssColor } from './check-token-contrast.mjs';
 import { blank, lineCounter, TEMPLATES } from '../../design-palette/scripts/extract-colours.mjs';
 import { boundInMarkup, boundInScript, closing, declarationsIn, HOLE, styleOf, valuesOf, without } from '../../design-palette/scripts/bound-styles.mjs';
-import { DATA, strangers, unnoticedLine } from '../../design-palette/scripts/file-kinds.mjs';
+import { DATA, NUL, strangers, unnoticedLine } from '../../design-palette/scripts/file-kinds.mjs';
+import { projectFolders } from '../../design-palette/scripts/project-folders.mjs';
 import { arbitraryClasses, scaleClasses, usesTailwind } from './tailwind-classes.mjs';
 import { leftOut, listFiles, parseOptions, pathMatcher, rootProblem, strangeEntry } from '../../find-existing-code/scripts/sources.mjs';
 
@@ -130,6 +132,7 @@ export function declarationsOf(file, text) {
 
 export function measure(root, { exclude = [] } = {}) {
   const drop = exclude.map(pathMatcher);
+  const project = projectFolders(root);
   const { files, closed } = listFiles(root);
   let tailwind = false;
   const strange = strangers({ lengths: true });
@@ -138,6 +141,7 @@ export function measure(root, { exclude = [] } = {}) {
   const r = { rates: Object.fromEntries(CATEGORIES.map(([c]) => [c, { token: 0, literal: 0, places: [] }])), files: 0, unread: closed.map((c) => `${c}: could not be opened`), classes: 0 };
   for (const file of files) {
     const ext = path.extname(file).toLowerCase();
+    if (project.excluded(file)) continue;
     if (leftOut(file, { drop }) || /\.min\.css$|\.(d|test|spec|stories)\.\w+$/.test(file)) continue;
     const manifest = path.basename(file) === 'package.json';
     const known = manifest || [STYLE, MARKUP, SCRIPT].some((x) => x.has(ext));
@@ -149,6 +153,7 @@ export function measure(root, { exclude = [] } = {}) {
       if (!stat.isFile()) continue;
       if (!known) { strange.meet(root, file, stat.size, DATA); continue; }
       text = readFileSync(path.join(root, file), 'utf8');
+      if (text.includes('\0')) { odds.set(NUL, [...(odds.get(NUL) ?? []), file]); continue; }
       found = manifest ? [] : declarationsOf(file, text);
     } catch (e) { if (e.code !== 'ENOENT') r.unread.push(`${file}: ${e.code ?? e.message}`); continue; }
     tailwind ||= usesTailwind(file, text);
@@ -175,6 +180,7 @@ export function measure(root, { exclude = [] } = {}) {
   if (computed.length) r.unread.push(`value computed when the page runs: ${computed.slice(0, 6).join(', ')}${computed.length > 6 ? ` and ${computed.length - 6} more` : ''}`);
   r.unread.push(...[...odds, ...strange.unread()].map(([kind, list]) => `${kind}: ${list.slice(0, 6).join(', ')}${list.length > 6 ? ` and ${list.length - 6} more` : ''}`));
   r.unnoticed = strange.unnoticed();
+  r.excluded = project.line();
   if (tailwind) for (const c of steps) { r.rates[c.category].token += 1; r.classes += 1; }
   return r;
 }
@@ -208,6 +214,7 @@ export function main(args) {
       if (o.list === category) row.places.forEach((p) => console.log(`  ${p}`));
     }
     console.log(`read ${r.files} file(s) with styles${r.classes ? ` and ${r.classes} class(es) of Tailwind` : ''}`);
+    if (r.excluded) console.log(`${r.excluded}.`);
     if (r.unnoticed.length) console.log(unnoticedLine(r.unnoticed, 'colour or length'));
     under.forEach((u) => console.error(`FINDING  ${u}`));
     r.unread.forEach((u) => console.error(`NOT READ  ${u}`));
