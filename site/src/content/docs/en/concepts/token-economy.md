@@ -160,7 +160,7 @@ It measures two things and compares each with a ceiling:
 
 | Figure | Ceiling | Measured on 2026-12-31 | Verdict |
 |---|---:|---:|---|
-| **Eager**: names and descriptions of every agent and skill, plus the session-start text, once per session | 5,000 | about 35,800 with all 35 plugins; about 1,370 with `emberdoor-core` alone | **over by about 30,800** with everything enabled; within with the kernel alone |
+| **Eager**: names and descriptions of every agent and skill, plus the session-start text, once per session | 5,000 | about 30,500 with all 35 plugins; about 800 with `emberdoor-core` alone | **over by about 25,500** with everything enabled; within with the kernel alone |
 | **Recall**: what is added to a prompt that no recorded fact answers | 150 | about 131, the mean of 20 fixed prompts against this repository's 45 facts (534 with the scoring of 0.3.7) | within |
 
 The exit code is `0` within both ceilings, `1` over one, `2` when a figure could not be measured. By default every
@@ -169,28 +169,34 @@ data. Set your own ceilings with [`overheadBudget`](/en/reference/configuration/
 runs the command on every change. Because the eager figure was over its ceiling when the job was added, being over is a
 warning there, not a failure.
 
+**With every plugin enabled the ceiling of 5,000 is not met**, and it has not been raised to fit. On 2026-12-31 the
+descriptions of `emberdoor-core`, `emberdoor-dev` and `emberdoor-quality` were shortened, from about 8,980 tokens to about
+3,740; the full text moved into the body of each file, which is read only when that agent or skill is used. The other
+plugins still have the long ones. **Whether Claude still chooses the right agent or skill was not measured with a model**:
+the [close pairs were compared by their words](https://github.com/fedcal/emberdoor/blob/main/docs/reviews/2026-12-31-short-descriptions.md), which does not show what a model chooses.
+
 **The cost of each plugin**, in tokens per session, so that you can enable only what you use:
 
 | Plugin | Claude Code's own estimate | `emberdoor tokens --budget` |
 |---|---:|---:|
-| `emberdoor-dev` | 6,713 | 6,192 |
 | `emberdoor-business` | 3,801 | 3,024 |
 | `emberdoor-pmo` | 3,694 | 2,819 |
-| `emberdoor-growth` | 3,266 | 2,756 |
-| `emberdoor-legal` | 1,853 | 2,103 |
-| `emberdoor-research` | 1,582 | 1,893 |
-| `emberdoor-economics` | 1,568 | 1,575 |
-| `emberdoor-data` | 1,796 | 1,571 |
-| `emberdoor-quality` | 1,925 | 1,513 |
-| `emberdoor-core` | 1,623 | 1,279 |
+| `emberdoor-growth` | 3,300 | 2,756 |
+| `emberdoor-dev` | 3,371 | 2,488 |
+| `emberdoor-legal` | 2,583 | 2,103 |
+| `emberdoor-research` | 2,323 | 1,893 |
+| `emberdoor-economics` | 2,001 | 1,575 |
+| `emberdoor-data` | 1,987 | 1,571 |
 | `emberdoor-ai` | 1,568 | 1,187 |
 | `emberdoor-oss` | 1,373 | 1,059 |
 | `emberdoor-marketing` | 1,264 | 1,053 |
 | `emberdoor-ops` | 1,273 | 979 |
+| `emberdoor-core` | 961 | 716 |
 | `emberdoor-assurance` | 797 | 659 |
 | `emberdoor-people` | 823 | 639 |
 | `emberdoor-security` | 782 | 626 |
 | `emberdoor-risk` | 698 | 559 |
+| `emberdoor-quality` | 707 | 538 |
 | `emberdoor-accounting` | 496 | 412 |
 | `emberdoor-procurement` | 522 | 400 |
 | `emberdoor-sustainability` | 455 | 362 |
@@ -203,15 +209,16 @@ warning there, not a failure.
 | `emberdoor-deals` | 255 | 214 |
 | `emberdoor-tax` | 244 | 194 |
 | `emberdoor-service` | 193 | 166 |
+| `emberdoor-office` | 183 | 152 |
 | `emberdoor-graph` | 182 | 142 |
 | `emberdoor-games` | 179 | 141 |
 | `emberdoor-standards` | 171 | 138 |
 | `emberdoor-delivery` | 176 | 137 |
-| `emberdoor-office` | 183 | 152 |
-| **All 35 plugins** | **41,615** | **35,769** |
+| **All 35 plugins** | **38,522** | **30,440** |
 
 *Method.* 2026-12-31, Emberdoor 0.3.10 plus the changes not yet released, Claude Code 2.1.358 on macOS. The first column is the `Always-on` line of
-`claude --plugin-dir plugins/<name> plugin details <name>`; the second is names, `description` and `when_to_use` at four
+`claude --plugin-dir <path>/plugins/<name> plugin details <name>`, run from an empty folder: in a folder where the plugin is
+already enabled the command can read the installed copy instead; the second is names, `description` and `when_to_use` at four
 characters per token. Both are **estimates**: the tokens a real session is billed for were **not measured**. A session
 can also carry less: Claude Code [shortens the skill list](https://code.claude.com/docs/en/skills#skill-descriptions-are-cut-short)
 once it passes 1% of the model's context window. MCP tool names and schemas are in neither column. Every figure of the first column was read on 2026-12-31.
