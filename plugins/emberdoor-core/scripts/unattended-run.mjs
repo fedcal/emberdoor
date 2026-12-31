@@ -20,6 +20,7 @@ import { answerTo } from '../lib/decisions.mjs';
 import { loadRuntimeSupport } from '../lib/preflight.mjs';
 import { claudeVersionFromPath, compareVersions } from '../lib/runtime-version.mjs';
 import { allowedTools, builtInTools, promptOf, runSettings, whyNoGates } from '../lib/unattended/launch.mjs';
+import { sessionEnder } from '../lib/unattended/end-session.mjs';
 import { RUN_ENV } from '../lib/unattended/presence.mjs';
 import { sheetItem } from '../lib/unattended/requests.mjs';
 import { sessionReader } from '../lib/unattended/session-output.mjs';
@@ -30,8 +31,8 @@ import { planCommand } from './win-spawn.mjs';
 
 const AGENT_SHELL = ['CLAUDECODE', 'CLAUDE_CODE_SESSION_ID', 'AI_AGENT'];
 const LOOK_MS = 1000;
-/** How long a session has to end when it is asked to. Shorter than the 10 seconds of supervise-run.mjs, so that the account is still written. */
-const END_MS = 5000;
+/** For `claude --version`. The 3 seconds that a hook gives it lose a scheduled run on a busy computer, and nobody is there to start it again. */
+const VERSION_MS = 30_000;
 const REST_MS = 2000;
 const EXPERIMENTAL = 'experimental: not yet tried with a real unattended run; if one of two assumptions about Claude Code is wrong, a run refuses to start or stops, it does not go on without its checks';
 /** The vendor cuts what a hook gives as a prompt at 10,000 characters. */
@@ -46,25 +47,18 @@ function runClaude(sheet, run, root, settings) {
   return new Promise((resolve, reject) => {
     const child = spawn(plan.command, plan.args, { ...plan.options, cwd: root, env: { ...env, ...plan.options?.env, [RUN_ENV]: run }, stdio: ['ignore', 'pipe', 'inherit'] });
     const session = sessionReader();
-    let force;
-    const end = () => { if (force) return; child.kill('SIGTERM'); force = setTimeout(() => kill(child), END_MS); };
+    const { end, over: ended } = sessionEnder(child);
     // A sign of life for the supervisor: whatever the session says.
     child.stdout.setEncoding('utf8').on('data', (d) => { session.push(d); try { beat(root, run); } catch { /* the supervisor then sees silence */ } });
     const look = setInterval(() => { if (readRun(root, run)?.stopped) end(); }, LOOK_MS);
     for (const name of ['SIGTERM', 'SIGINT', 'SIGHUP']) process.on(name, () => { try { markStopped(root, run, `the launcher got ${name}`); } finally { end(); } });
-    const over = () => { clearInterval(look); clearTimeout(force); };
+    const over = () => { clearInterval(look); ended(); };
     const done = (code) => { over(); child.stdout.destroy(); resolve({ exit: code, session: session.end() }); };
     child.on('error', (e) => { over(); reject(e); });
     child.on('close', done);
     // What the session left behind can hold its output open: the session is over all the same.
     child.on('exit', (code) => { setTimeout(() => done(code), REST_MS).unref(); over(); });
   });
-}
-
-/** End a session that did not end when it was asked to. What it started itself is ended by supervise-run.mjs, not here. */
-function kill(child) {
-  if (process.platform === 'win32') spawnSync('taskkill', ['/PID', String(child.pid), '/T', '/F'], { windowsHide: true, stdio: 'ignore' });
-  else child.kill('SIGKILL');
 }
 
 function markStopped(root, run, why) {
@@ -75,7 +69,7 @@ function markStopped(root, run, why) {
 /** Why this Claude Code cannot be given a run, or null. Before the floor a hook over its time limit lets the call through. */
 function tooOld(root) {
   const { floor } = loadRuntimeSupport().protections.find((p) => p.id === 'gate-failure-deny');
-  const { version, reason } = claudeVersionFromPath({ avoid: root });
+  const { version, reason } = claudeVersionFromPath({ avoid: root, spawn: (command, args, options) => spawnSync(command, args, { ...options, timeout: VERSION_MS }) });
   if (!version) return `the version of claude is not known (${reason})`;
   return compareVersions(version, floor) < 0 ? `claude is ${version}, and a run needs ${floor} or later: before it, a check that runs over its time limit lets the call through` : null;
 }

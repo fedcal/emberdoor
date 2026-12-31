@@ -68,17 +68,17 @@ describe('what a sheet runs is named and fixed', () => {
  * calls through the gates of both. A call with `rule` is one that a permission rule of the person allows: like Claude
  * Code under `dontAsk`, it is done unless a gate refuses it.
  *   plugin    'on', 'off' (none of its hooks run), 'start' (its gates do not run)
- *   version   what `claude --version` answers
+ *   version   what `claude --version` answers, after `slow` milliseconds
  *   deaf      it ignores the signal that asks it to end
  *   hooks     false: no hook runs but those of the organisation, as under `allowManagedHooksOnly`
  */
-function fakeClaude(t, calls, { exit = 0, wait = 0, plugin = 'on', hooks = true, dir, version = '2.1.358 (Claude Code)', deaf = false, usage = { input_tokens: 700, output_tokens: 50 } } = {}) {
+function fakeClaude(t, calls, { exit = 0, wait = 0, plugin = 'on', hooks = true, dir, version = '2.1.358 (Claude Code)', slow = 0, deaf = false, usage = { input_tokens: 700, output_tokens: 50 } } = {}) {
   const bin = dir ?? fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'emberdoor-bin-')));
   t.after(() => fs.rmSync(bin, { recursive: true, force: true }));
   fs.writeFileSync(path.join(bin, 'claude'), `#!${process.execPath}
 const { spawnSync } = require('node:child_process'); const fs = require('node:fs');
 const argv = process.argv.slice(2); const keep = (name, v) => fs.writeFileSync(${JSON.stringify(bin)} + '/' + name, JSON.stringify(v));
-if (argv[0] === '--version') { process.stdout.write(${JSON.stringify(version)} + '\\n'); process.exit(0); } // session-start.mjs asks it
+if (argv[0] === '--version') { Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, ${slow}); process.stdout.write(${JSON.stringify(version)} + '\\n'); process.exit(0); } // session-start.mjs asks it
 keep('args.json', argv); keep('pid.json', process.pid);
 if (${deaf}) process.on('SIGTERM', () => {});
 const say = (o) => fs.writeSync(1, JSON.stringify(o) + '\\n');
@@ -226,6 +226,14 @@ describe('unattended-run', { skip: process.platform === 'win32' ? 'could not mea
       assert.ok(!fs.existsSync(path.join(root, '.emberdoor', 'unattended', 'weekly')), 'and the run was not begun');
     });
   }
+  test('a Claude Code that needs 4 seconds to say its version still gets its run: a scheduled one has nobody to start it again', async (t) => {
+    const root = repo(t);
+    await accept(root);
+    const { bin } = fakeClaude(t, [], { slow: 4000 });
+    const r = launch(root, bin);
+    assert.equal(r.status, 0, r.stderr);
+    assert.equal(wrap(root).state, 'ended');
+  });
   const alive = (pid) => { try { process.kill(pid, 0); return true; } catch { return false; } };
   const POSIX = { skip: process.platform === 'win32' && 'the stand-in is a POSIX script' };
   test('a session that ignores the signal to end is ended all the same', POSIX, async (t) => {
