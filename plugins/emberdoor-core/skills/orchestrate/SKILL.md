@@ -50,6 +50,10 @@ gate nobody could ever execute.
    without acknowledging it invalidates the whole run.
 2. **Plan.** Load `playbooks/<name>.yaml`, or derive waves. Write `plan.v1` to
    `.emberdoor/blackboard/plan/orchestrator.json` with `blackboard_write`.
+   Then run `node "${CLAUDE_PLUGIN_ROOT}/scripts/engagement.mjs" needed <plan.json>`. Exit 0: go on. Exit 1:
+   the request deserves a record of who asked and who decides; propose it to the user, and where the output
+   says this project requires it, do not start before they accepted it. Name its waves `eng-0001.<stage>`.
+   You may open, hold and resume an engagement. Accepting, closing and declining are the user's.
 3. **Dispatch one wave.** Emit every `Agent` call in the wave in a **single message** — that is
    what makes them run concurrently; one call per message is a queue, not a wave. Give each agent
    artifact *paths*, never artifact contents, its output contract id, and the instruction to write

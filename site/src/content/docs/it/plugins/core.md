@@ -158,6 +158,34 @@ protocollo `2025-06-18`, zero dipendenze. Nove strumenti e un elenco di risorse.
 quindi il comando è `emberdoor.mjs`, non `emberdoor`: chiamalo come
 `node "${CLAUDE_PLUGIN_ROOT}/bin/emberdoor.mjs"`. Vedi [CLI](/it/reference/cli/).
 
+### Incarichi
+
+Un incarico (engagement) è la registrazione di un lavoro che qualcuno ha chiesto: la richiesta, la persona che
+decide, i reparti coinvolti e lo stato. È un file in `.emberdoor/engagements/`, tenuto da git, e non è mai un
+contratto con valore legale.
+
+```bash
+node "${CLAUDE_PLUGIN_ROOT}/scripts/engagement.mjs" needed plan.json   # la richiesta ne merita uno?
+node "${CLAUDE_PLUGIN_ROOT}/scripts/engagement.mjs" open request.json  # title, request, departments
+node "${CLAUDE_PLUGIN_ROOT}/scripts/engagement.mjs" check eng-0001     # che cosa qui non si può fare
+node "${CLAUDE_PLUGIN_ROOT}/scripts/engagement.mjs" staff eng-0001     # chi ci lavorerebbe
+node "${CLAUDE_PLUGIN_ROOT}/scripts/engagement.mjs" status eng-0001    # fasi, passaggi aperti, spesa
+node "${CLAUDE_PLUGIN_ROOT}/scripts/engagement.mjs" stamp eng-0001     # avvisi sui documenti regolati
+```
+
+`accept`, `close` e `decline` spettano alla persona nominata nella richiesta. Il comando li rifiuta in una shell
+aperta da un agente, e in un terminale chiede a quella persona di riscrivere l'identificativo. Un programma che
+gira con il tuo stesso account può comunque imitarti: nessun file locale può impedirlo.
+
+Un incarico si chiude quando ogni documento da consegnare esiste e mostra gli avvisi degli atti riservati a cui si
+avvicina, e quando nessun passaggio o domanda è ancora aperto. La chiusura conserva una fotografia,
+`eng-0001.closure.json`, con ciò che si è imparato. Le sue fasi si chiamano `eng-0001.<fase>`: così si ritrova il
+lavoro. La spesa è la somma delle registrazioni d'uso etichettate con quelle fasi; se non ce ne sono, si legge
+"unknown".
+
+Il rigore dipende dalla scala del progetto (`engagement.mjs rules`). Per cambiare un valore, scrivilo in
+`.emberdoor/engagement-rules.json`, per esempio `{ "intake": "require" }`. Una chiave che nessuno legge è un errore.
+
 ### Date di supporto
 
 `emberdoor eol check|query|list` dice se una versione è ancora supportata, e fino a quando. La sua tabella,

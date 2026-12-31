@@ -157,6 +157,33 @@ protocol `2025-06-18`, zero dependencies. Nine tools and a resource list. See
 the command is `emberdoor.mjs`, not `emberdoor` — call it as
 `node "${CLAUDE_PLUGIN_ROOT}/bin/emberdoor.mjs"`. See [CLI](/en/reference/cli/).
 
+### Engagements
+
+An engagement is the record of a piece of work somebody asked for: the request, the person who decides, the
+departments on it and its state. It is one file in `.emberdoor/engagements/`, kept by git, and it is never a
+contract with legal effect.
+
+```bash
+node "${CLAUDE_PLUGIN_ROOT}/scripts/engagement.mjs" needed plan.json   # is this request worth one?
+node "${CLAUDE_PLUGIN_ROOT}/scripts/engagement.mjs" open request.json  # title, request, departments
+node "${CLAUDE_PLUGIN_ROOT}/scripts/engagement.mjs" check eng-0001     # what cannot be done here
+node "${CLAUDE_PLUGIN_ROOT}/scripts/engagement.mjs" staff eng-0001     # who would work on it
+node "${CLAUDE_PLUGIN_ROOT}/scripts/engagement.mjs" status eng-0001    # waves, open hand-overs, spending
+node "${CLAUDE_PLUGIN_ROOT}/scripts/engagement.mjs" stamp eng-0001     # notices on regulated deliverables
+```
+
+`accept`, `close` and `decline` belong to the person named in the request. The command refuses them in a shell
+that an agent opened, and in a terminal it asks that person to type the id back. A program that runs with your own
+account can still imitate you: no local file can prevent that.
+
+An engagement closes when each deliverable is there with the notices of the reserved acts it comes near, and no
+hand-over or question is still open. Closing keeps a snapshot, `eng-0001.closure.json`, with what was learned.
+Its waves are named `eng-0001.<stage>`: that is how its work is found. Spending is the sum of the usage records
+labelled with those waves; with none it reads "unknown".
+
+How strict this is follows the scale of the project (`engagement.mjs rules`). To change a value, write it in
+`.emberdoor/engagement-rules.json`, for example `{ "intake": "require" }`. A key that nothing reads is an error.
+
 ### Support dates
 
 `emberdoor eol check|query|list` says whether a version is still supported, and until when. Its table,
