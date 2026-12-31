@@ -45,15 +45,21 @@ function fileProblems(r) {
 
 const section = (title, lines) => (lines.length ? ['', title, ...lines] : []);
 
+/** What somebody set in a configuration of their own, where it does nothing. */
+const layerLines = (r) => (r.ignoredLayers ?? []).map(({ layer, keys }) => (keys
+  ? `Ignored in your ${layer} configuration: ${keys.map((k) => clean(k)).join(', ')}. Only the file that the project shares counts`
+  : `Your ${layer} configuration could not be read. No delivery key in it would count`));
+
 /** What this report cannot tell, or what a person has to look at. */
 function openLines(r) {
-  if (!r.tenant) return [];
+  if (!r.tenant) return layerLines(r).map((s) => `  - ${s}`);
   const notBuilt = r.capabilities.filter((c) => c.state === 'not-built').map((c) => c.id);
   return [
     'The cycle itself (the record, promotions, the pipeline) is experimental, was never tried on real platforms, and is off until you turn it on',
     r.mode === 'offline' && 'Offline, an approval is only what the file says: --online asks your platform',
     r.notCheckable.length && `Look at these yourself, no program checked them: ${r.notCheckable.join(', ')}`,
     notBuilt.length && `Not in this version of Emberdoor: ${notBuilt.join(', ')}`,
+    ...layerLines(r),
     r.ignored.length && `In the file, and not used by this version: ${r.ignored.map((k) => clean(k)).join(', ')}`,
   ].filter(Boolean).map((s) => `  - ${s}`);
 }

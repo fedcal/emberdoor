@@ -27,7 +27,7 @@ import { renderRead } from './render-read.mjs';
 import { renderStart } from './render-start.mjs';
 import { renderCheck, renderReconcile, renderStatus, renderVerify, renderWhy } from './render.mjs';
 import { atTerminal } from './person.mjs';
-import { EXPERIMENTAL, OFF, isOn } from './experimental.mjs';
+import { EXPERIMENTAL, isOn, offReason } from './experimental.mjs';
 import { start } from './start.mjs';
 import { renderResults, results } from './results-command.mjs';
 import { status } from './status.mjs';
@@ -142,7 +142,8 @@ export async function run(args, { root, kernel, env = process.env, out = console
   const { json, ...options } = parsed;
   if (!command.always) {
     if (!isOn(root, kernel)) {
-      out(json ? JSON.stringify({ command: name, format: 1, verdict: 'could-not-measure', exitCode: 2, experimental: true, reason: OFF }, null, 2) : `Not measured: ${OFF} (exit 2)`);
+      const reason = offReason({ root, kernel, env });
+      out(json ? JSON.stringify({ command: name, format: 1, verdict: 'could-not-measure', exitCode: 2, experimental: true, reason }, null, 2) : `Not measured: ${reason} (exit 2)`);
       return 2;
     }
     if (!json) errOut(EXPERIMENTAL);

@@ -19,6 +19,7 @@ import { isFile, isFolder } from './named-files.mjs';
 import { pipelineFiles } from './pipeline-files.mjs';
 import { readOnline } from './online.mjs';
 import { remotesOf } from './remotes.mjs';
+import { personalKeys } from './personal-layers.mjs';
 import { settingIn } from './settings.mjs';
 import { readTenant, tenantFile } from './tenant.mjs';
 
@@ -49,7 +50,7 @@ export function verdictOf({ problems = [], capabilities = [], unreadable = false
 export async function check(ctx, { online = false } = {}) {
   const read = readTenant(ctx.root, ctx.kernel);
   const t = read.tenant;
-  const base = { command: 'check', format: 1, file: tenantFile(ctx.root), mode: online ? 'online' : 'offline', tenant: t?.tenant ?? null };
+  const base = { command: 'check', format: 1, file: tenantFile(ctx.root), mode: online ? 'online' : 'offline', tenant: t?.tenant ?? null, ignoredLayers: personalKeys({ root: ctx.root, kernel: ctx.kernel, env: ctx.env }) };
   const nothing = { asked: null, notRead: null, capabilities: [], notCheckable: [], ignored: [], costs: [], planFacts: [], reads: [] };
   if (!t) return { ...base, ...verdictOf(read), problems: read.problems, ...nothing };
 

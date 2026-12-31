@@ -6,8 +6,8 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
 
-import { EXAMPLE, EMBERDOOR, MARKER_AWS, MARKER_TOKEN, cleanEnv, cleanTemps, emberdoor, emberdoorJson, project, tenant } from './fixtures/project.mjs';
-import { STATE_DIRS } from '../lib/names.mjs';
+import { CONFIG_FILE, EXAMPLE, EMBERDOOR, MARKER_AWS, MARKER_TOKEN, STATE_DIR, cleanEnv, cleanTemps, emberdoor, emberdoorJson, project, tempDir, tenant } from './fixtures/project.mjs';
+import { PRODUCT_NAMES, STATE_DIRS } from '../lib/names.mjs';
 import { TENANT_FILE } from '../lib/tenant.mjs';
 
 after(cleanTemps);
@@ -206,4 +206,48 @@ test('a project set up under an earlier name keeps its folder, and the file is r
     // The runbook the example names moves with the folder in this trial, so only the file is judged here.
     assert.equal(data.tenant, tenant().tenant, name);
   }
+});
+
+describe('a delivery key in a personal or a global configuration (-008)', () => {
+  const NAME = path.basename(CONFIG_FILE);
+  /** A project whose own file says `shared`, with the same namespace in the two files of a person. */
+  function layered({ shared = {}, local, everywhere }) {
+    const dir = project(tenant(), { on: false });
+    const home = tempDir();
+    const put = (file, value) => { fs.mkdirSync(path.dirname(file), { recursive: true }); fs.writeFileSync(file, typeof value === 'string' ? value : JSON.stringify(value)); };
+    put(path.join(dir, ...CONFIG_FILE.split('/')), { delivery: shared });
+    if (local !== undefined) put(path.join(dir, STATE_DIR, 'config.local.json'), local);
+    if (everywhere !== undefined) put(path.join(home, PRODUCT_NAMES.at(-1), NAME), everywhere);
+    return { dir, env: { XDG_CONFIG_HOME: home, APPDATA: home } };
+  }
+
+  test('it is ignored and reported, with its layer and without its value', () => {
+    const { dir, env } = layered({ local: { delivery: { experimental: true, releasesFrom: 'MARKER-value' }, enforcement: 'gate' }, everywhere: { delivery: { experimental: true } } });
+    const r = emberdoorJson(dir, ['check'], { env });
+    assert.deepEqual([r.status, r.data.ignoredLayers], [0, [{ layer: 'local', keys: ['delivery.experimental', 'delivery.releasesFrom'] }, { layer: 'global', keys: ['delivery.experimental'] }]]);
+    const text = emberdoor(dir, ['check'], { env }).all;
+    assert.match(text, /Ignored in your local configuration: delivery\.experimental, delivery\.releasesFrom/);
+    assert.match(text, /Ignored in your global configuration: delivery\.experimental/);
+    assert.ok(!text.includes('MARKER-value') && !r.out.includes('MARKER-value'));
+    // It does not turn the cycle on, and the answer says why.
+    for (const name of ['reconcile', 'status']) {
+      const off = emberdoor(dir, [name], { env });
+      assert.equal(off.status, 2, off.all);
+      assert.match(off.all, /the delivery cycle is off.*Your local configuration sets delivery\.experimental, and that is ignored/);
+    }
+  });
+
+  test('it does not turn the cycle off either, and what the project shares goes on', () => {
+    const { dir, env } = layered({ shared: { experimental: true }, local: { delivery: { experimental: false } } });
+    assert.doesNotMatch(emberdoor(dir, ['status'], { env }).all, /cycle is off/);
+  });
+
+  test('a file that says nothing of the delivery is not mentioned, and one that cannot be read is', () => {
+    const quiet = layered({ local: { enforcement: 'gate' }, everywhere: {} });
+    assert.deepEqual(emberdoorJson(quiet.dir, ['check'], { env: quiet.env }).data.ignoredLayers, []);
+    const broken = layered({ local: '{', everywhere: { delivery: 'x' } });
+    const r = emberdoorJson(broken.dir, ['check'], { env: broken.env });
+    assert.deepEqual([r.status, r.data.ignoredLayers], [0, [{ layer: 'local', keys: null }, { layer: 'global', keys: ['delivery'] }]]);
+    assert.match(emberdoor(broken.dir, ['check'], { env: broken.env }).all, /Your local configuration could not be read\. No delivery key in it would count/);
+  });
 });
