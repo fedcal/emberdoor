@@ -218,6 +218,21 @@ that has not ended and at the release that went live last. While the review rule
 | `canConfirm` | `{ task, release: { id, commit }, laterCommits[] }` or null | the fields that an entry of `confirmations` in the delivery file has to begin with. A person adds `meaning`, `replacedBy`, `by`, `at` and `reason`. Never write the entry for them |
 | `blocked` | string or null | why nobody can confirm it: `cause` (it is not other work on the lines, or no commit could be named), `results` (a result stands against that release too), `approvers` (production lists nobody), `review-not-seen` (it could not be seen whether the platform asks an approver of production for a yes to every change of the delivery file), `review-not-enforced` (it does not, or somebody else can say it, or go around it) or `later-release` |
 
+## `start`
+
+It starts a paid run of Claude Code on one item. What it will use is printed first, on standard error with `--json`, and then it
+waits for a yes at a terminal. Without a terminal it starts only when the delivery file has `limits.modelUsdPerRun`.
+
+| Field | Type | Meaning |
+|---|---|---|
+| `verdict` | `finished`, `failed`, `not-started`, `could-not-measure` | `finished` says that the program ended with 0, and nothing about the work it did |
+| `item`, `model` | string or null | what was asked. With no `model`, the user's own settings decide |
+| `limitUsd` | number or null | what was given to Claude Code as `--max-budget-usd`. An estimate of that program, not the bill |
+| `price` | `{ known, input, output, currency, asOf }` | from the user's own price file; `{ known: false }` when it has none with a date |
+| `notice[]` | string | the lines that were printed before |
+| `exit` | number or null | the exit code of Claude Code |
+| `reason` | string or null | why it did not start, or how it ended |
+
 ## Codes
 
 | Code | Values | Text |

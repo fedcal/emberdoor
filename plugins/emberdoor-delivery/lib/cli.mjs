@@ -14,7 +14,10 @@ import { read } from './read.mjs';
 import { reconcile } from './reconcile.mjs';
 import { isRemoteName } from './record-git.mjs';
 import { renderRead } from './render-read.mjs';
+import { renderStart } from './render-start.mjs';
 import { renderCheck, renderReconcile, renderStatus, renderVerify, renderWhy } from './render.mjs';
+import { atTerminal } from './person.mjs';
+import { start } from './start.mjs';
 import { status } from './status.mjs';
 import { verifyLedger } from './verify-ledger.mjs';
 import { why } from './why.mjs';
@@ -37,6 +40,9 @@ export const USAGE = `emberdoor delivery: check and record the way to production
         how it got where it is: each fact with its link, or missing
   emberdoor delivery verify-ledger [--fetch] [--remote <name>] [--json]
         whether the record is as it was written, and what that proves
+  emberdoor delivery start <item> [--model <id>] [--json]
+        start Claude Code on one item without a person, on your account. First it prints what that will
+        use, then waits for a yes. With nobody there it starts only when the delivery file sets a limit
 
   Exit: 0 complete or done, 1 something to fix or refused, 2 could not measure
   The file is delivery.json (contract tenant.v1 or tenant.v2) in the project's state folder.`;
@@ -51,6 +57,7 @@ const COMMANDS = {
   reconcile: { values: ['task', 'release', 'remote'], run: reconcile, render: renderReconcile },
   status: { flags: ['fetch'], values: ['remote'], key: 'optional', run: status, render: renderStatus },
   why: { flags: ['fetch'], values: ['remote'], key: 'required', run: why, render: renderWhy },
+  start: { values: ['model'], key: 'required', run: start, render: renderStart },
   'verify-ledger': { flags: ['fetch'], values: ['remote'], run: verifyLedger, render: renderVerify },
 };
 
@@ -68,7 +75,7 @@ function parse(command, args) {
   return options.remote === undefined || isRemoteName(options.remote) ? options : null;
 }
 
-export async function run(args, { root, kernel, env = process.env, out = console.log, errOut = console.error, http = {} }) {
+export async function run(args, { root, kernel, env = process.env, out = console.log, errOut = console.error, http = {}, person = atTerminal() }) {
   const [name, ...rest] = args;
   if (name === undefined || name === 'help' || name === '--help' || name === '-h') { out(USAGE); return 0; }
   const command = Object.hasOwn(COMMANDS, name) ? COMMANDS[name] : null;
@@ -77,7 +84,7 @@ export async function run(args, { root, kernel, env = process.env, out = console
   const { json, ...options } = parsed;
   let report;
   try {
-    report = await command.run({ root, kernel, env, http }, options);
+    report = await command.run({ root, kernel, env, http, person, tell: json ? errOut : out, quiet: Boolean(json) }, options);
   } catch (err) {
     // A crash is never a finding: nothing was measured.
     const reason = say('unexpected-error', { detail: clean(err?.message ?? 'unknown', 300) });
