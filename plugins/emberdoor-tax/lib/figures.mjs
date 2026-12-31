@@ -97,7 +97,7 @@ export function figures(root, { 'tax-figures': rows, 'trial-balance': trial, 'ta
   };
 }
 
-/** `uncovered`: the countries no tax pack covers. Of the sources of their rates the paper says that no professional read them. */
+/** `uncovered`: the countries no tax pack in use covers. Of the sources of their rates the paper says that no professional read them. */
 export function figuresPaper(root, { lines, closes }, { period, currency, uncovered = [] }) {
   const register = (id) => path.relative(root, kernel.rowsFile(root, id).file).split(path.sep).join('/');
   const trial = closes[0]?.path ?? null;
@@ -113,7 +113,7 @@ export function figuresPaper(root, { lines, closes }, { period, currency, uncove
       ...lines.map((l) => row([l.row.country, kernel.cell(l.row.line), l.row.accounts?.length ? `accounts ${kernel.cell(l.row.accounts.join(', '))}, closed ${kernel.cell(l.row.closedPeriod)}` : kernel.cell(fileOf(l.row.document)),
         `${l.shown} ${l.row.accounts?.length ? mark(trial) : local(fileOf(l.row.document)) ? mark(fileOf(l.row.document)) : ''}`.trim(), l.row.rate ? `${l.row.rate} [src:${kernel.paperId('rate', l.row.id)}]` : NO_RATE])), '',
       ...(questions.length ? ['## Questions', '', ...questions.map((l) => `- ${kernel.cell(l.row.line)}: ${kernel.cell(l.row.question)}`), ''] : []),
-      ...(unread.length ? ['## Sources no professional has read', '', `No tax pack covers ${uncovered.join(', ')}.`, '', ...unread.map(sourceLine), ''] : [])].join('\n'),
+      ...(unread.length ? ['## Sources no professional has read', '', `No tax pack in use covers ${uncovered.join(', ')}.`, '', ...unread.map(sourceLine), ''] : [])].join('\n'),
     inputs: [register('tax-figures'), ...(trial ? [trial] : []), ...closes.map((c) => c.paper), ...lines.filter((l) => !l.row.accounts?.length).map((l) => fileOf(l.row.document)).filter(local)],
     sources: rated.map(source),
     computed: lines.filter((l) => l.row.accounts?.length).map((l) => ({ label: l.row.line, figure: l.shown, formula: `debit less credit of the accounts ${l.row.accounts.join(', ')} in the closed trial balance`, input: trial })),

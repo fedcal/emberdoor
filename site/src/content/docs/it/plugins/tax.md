@@ -67,8 +67,17 @@ documento si chiude solo quando ciascuno di quei documenti:
 node scripts/uncovered-papers-check.mjs --wave <ondata> --root /percorso/del/progetto
 ```
 
-Risponde **1** finché manca qualcosa, e scrive che cosa. La regola vale per ogni documento dell'ondata, anche se parla di un altro paese. Non vede un
-documento che l'agente non consegna, né il lavoro fatto fuori da un'ondata.
+Risponde **1** finché manca qualcosa, e scrive che cosa. La regola vale per ogni documento dell'ondata, anche se parla di un altro paese.
+
+Un'ondata resta ferma allo stesso modo per un paese che ha un pacchetto, come l'Italia, quando quel pacchetto non è in uso. La prima riga dice quale dei due casi è:
+
+| Che cosa dice | Che cosa lo risolve |
+|---|---|
+| `emberdoor-accounting` ha il pacchetto e non è attivo | attiva `emberdoor-accounting`; oppure completa ogni documento come sopra, con il tuo sì dato con `emberdoor decide` |
+| il pacchetto andava riletto entro un giorno già passato | completa ogni documento come sopra, con il tuo sì dato con `emberdoor decide`, finché una versione di `emberdoor-accounting` non porta il pacchetto riletto |
+
+Due strade aggirano questo controllo, e il controllo non lo segnala. Non vede un documento che l'agente non elenca negli `artifacts` della consegna, né uno
+scritto sotto `.emberdoor/blackboard/`. Non vede neppure il lavoro fatto fuori da un'ondata.
 
 Se questo plugin è spento, nessuna ondata di un altro piano aspetta questi controlli. `playbook-gate.mjs` dice allora, una volta per piano, quali registri ci sono ancora e non sono stati controllati.
 

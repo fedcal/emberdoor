@@ -67,8 +67,17 @@ over a paper then closes only when each of those papers:
 node scripts/uncovered-papers-check.mjs --wave <wave> --root /path/to/project
 ```
 
-It answers **1** while something is missing, and prints what. The rule holds for every paper of the wave, also one about another country. It does not see a
-paper that the agent does not hand over, nor work done outside a wave.
+It answers **1** while something is missing, and prints what. The rule holds for every paper of the wave, also one about another country.
+
+A wave is held in the same way for a country that has a pack, such as Italy, when that pack is not in use. The first line says which of the two it is:
+
+| What it says | What ends it |
+|---|---|
+| `emberdoor-accounting` has the pack and is not on | turn on `emberdoor-accounting`; or complete each paper as above, with your yes through `emberdoor decide` |
+| the pack had to be read again by a day that is past | complete each paper as above, with your yes through `emberdoor decide`, until a version of `emberdoor-accounting` brings the pack read again |
+
+Two ways past this check are open, and it does not tell you. A paper that the agent does not list in the `artifacts` of its hand-over is not seen, nor is one
+written under `.emberdoor/blackboard/`. Work done outside a wave is not seen either.
 
 With this plugin off, no wave of another plan waits for these checks. `playbook-gate.mjs` then says once for each plan which registers are still there and were not checked.
 

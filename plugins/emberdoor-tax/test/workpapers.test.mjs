@@ -56,7 +56,7 @@ test('024.4: the figures come from the closed balance, and the workpaper asks fo
   const body = p.read(doc.body);
   assert.match(body, /\| Sales \| accounts 4000, closed 2026-01 \| -0\.30 \[computed:[0-9a-f]{12}\] \| 10 \[src:rate-sales\] \|/);
   assert.match(body, /\| Rent and customers \| accounts 5000, 1100, closed 2026-01 \| 120\.80 /);
-  assert.match(body, /No tax pack covers XX\.\n\n- Example authority, rates, https:\/\/example\.org\/rates, read on 2026-02-01: not read by a professional \[src:rate-sales\]/);
+  assert.match(body, /No tax pack in use covers XX\.\n\n- Example authority, rates, https:\/\/example\.org\/rates, read on 2026-02-01: not read by a professional \[src:rate-sales\]/);
   assert.match(body, /not tax advice; nothing here has been filed/i);
   for (const [script, ...more] of [['workpaper-verify.mjs'], ['claims-lint.mjs'], ['dated-values-check.mjs', '--on', '2026-12-31']]) { const c = p.core(script, paperIn(r), ...more); assert.equal(c.code, 0, `${script}: ${c.all}`); }
   const c = p.run('tax-workpaper-check.mjs', paperIn(r));

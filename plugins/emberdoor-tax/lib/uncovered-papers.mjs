@@ -1,7 +1,8 @@
 /**
  * Papers in a project that names a country with no tax pack. Node standard library only.
  *
- *   uncoveredCountries(root, on)               { countries, unmeasured }: named in a register of this plugin, with no pack in use
+ *   uncoveredCountries(root, on)               { countries, reasons, unmeasured }: named in a register of this plugin, with no pack in use
+ *   packReasons(countries, { on, loaded, installed })   [{ at, message }]: a pack that is off, or old, or none installed, and the way out
  *   yesQuestion(countries)                     what the person is asked, word for word
  *   sourceLine(source)                         the line a paper carries for each of its sources
  *   papersGaps(root, wave, countries, on)      { findings, unmeasured, papers }: what keeps the wave open
@@ -11,7 +12,8 @@
  *   1. has a source with address and day beside every value that `dated-values-check.mjs` of the kernel finds;
  *   2. says of each source that no professional has read it;
  *   3. waits for the yes of a person, given with `emberdoor decide` in a terminal, that a professional will read it.
- * It holds for every paper of the wave, also one about another country: nobody guesses what a paper is about.
+ * It holds for every paper of the wave, also one about another country: nobody guesses what a paper is about. A paper that is
+ * not listed in the `artifacts` of a hand-over, or that is written under the blackboard, is not seen.
  */
 import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
@@ -26,8 +28,27 @@ const ADDRESS = /^https?:\/\/[^\s/.]+(?:\.[^\s/.]+)+(?:\/\S*)?$/i;
 const slashes = (p) => p.split(path.sep).join('/');
 const inOrder = (countries) => [...new Set(countries)].sort();
 
-export const yesQuestion = (countries) => `Will a tax professional read this paper before anyone relies on it? No tax pack covers ${inOrder(countries).join(', ')}, so nothing in it was checked.`;
+export const yesQuestion = (countries) => `Will a tax professional read this paper before anyone relies on it? No tax pack in use covers ${inOrder(countries).join(', ')}, so nothing in it was checked.`;
 export const sourceLine = (s) => `- ${s.publisher}, ${s.url}, read on ${s.retrieved}: ${NOT_READ} [src:${s.id}]`;
+
+const YES = 'each paper carries its sources as asked here, and a person says yes to it with emberdoor decide, in a terminal of their own';
+
+/** Why a country has no pack in use although one exists, and what ends it. A country for which nobody wrote a pack is not in the list. */
+export function packReasons(countries, { on, loaded, installed }) {
+  if (!installed.packs.some((p) => p.kind === 'tax')) return [{ at: inOrder(countries).join(', '), message: `no tax pack is installed here. Install emberdoor-accounting, which brings those we have, and turn it on; or ${YES}` }];
+  const at = (packs) => new Map(kernel.coverage({ kind: 'tax', jurisdictions: countries, on, loaded: packs }).rows.map((r) => [r.jurisdiction, r]));
+  const now = at(loaded);
+  const all = at(installed);
+  const why = (country) => {
+    const pack = all.get(country);
+    const plugin = installed.packs.find((p) => p.key === pack.pack)?.plugin;
+    if (now.get(country).state === 'expired') return `${now.get(country).message}, so it checks nothing. Until a version of ${plugin} brings it read again, ${YES}`;
+    if (pack.state === 'expired') return `${plugin} has the tax pack and is not on, and ${pack.message}, so turning it on is not enough: ${YES}`;
+    return pack.state === 'has-pack' ? `${plugin} has the tax pack and is not on. Turn on ${plugin}; or ${YES}` : null;
+  };
+  const known = inOrder(countries).map((country) => ({ country, message: why(country) })).filter((r) => r.message);
+  return [...Map.groupBy(known, (r) => r.message)].map(([message, rows]) => ({ at: rows.map((r) => r.country).join(', '), message }));
+}
 
 /** Only a pack that is in use counts: one of a plugin that is off, or that had to be read again, checks nothing. */
 export function uncoveredCountries(root, on) {
@@ -42,9 +63,12 @@ export function uncoveredCountries(root, on) {
     unmeasured.push(...bad.map((why) => `${id}: ${why}`));
     return (got.rows ?? []).map((r) => r.country).filter((c) => /^[A-Z]{2}$/.test(c ?? ''));
   });
-  if (!named.length) return { countries: [], unmeasured };
-  const { rows } = kernel.coverage({ kind: 'tax', jurisdictions: named, on, loaded: kernel.loadEnabledPacks({ root }) });
-  return { countries: inOrder(rows.filter((r) => r.state !== 'has-pack').map((r) => r.jurisdiction)), unmeasured };
+  if (!named.length) return { countries: [], reasons: [], unmeasured };
+  const packs = kernel.loadEnabledPacks({ root });
+  const { rows } = kernel.coverage({ kind: 'tax', jurisdictions: named, on, loaded: packs });
+  const countries = inOrder(rows.filter((r) => r.state !== 'has-pack').map((r) => r.jurisdiction));
+  const reasons = countries.length ? packReasons(countries, { on, loaded: packs, installed: kernel.loadEnabledPacks({ root, enabled: null }) }) : [];
+  return { countries, reasons, unmeasured };
 }
 
 const ours = () => new Set(fs.readdirSync(AGENTS).filter((f) => f.endsWith('.md')).map((f) => f.slice(0, -3)));
@@ -126,7 +150,7 @@ function yesGap(file, countries, signOffs) {
 export function papersGaps(root, wave, countries, on) {
   const unmeasured = [];
   const findings = [];
-  const say = (at, rule, message) => findings.push({ at, rule, message, why: `No tax pack covers ${countries.join(', ')}` });
+  const say = (at, rule, message) => findings.push({ at, rule, message, why: `No tax pack in use covers ${countries.join(', ')}` });
   const papers = handedOver(root, wave, unmeasured).filter((p) => typeof p !== 'string' || !isData(root, p));
   if (!papers.length) return { findings, unmeasured, papers };
   const q = kernel.queue(root, on);

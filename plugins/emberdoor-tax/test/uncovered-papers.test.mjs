@@ -7,7 +7,7 @@ import path from 'node:path';
 import { after, test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 
-import { sourceLine, yesQuestion } from '../lib/uncovered-papers.mjs';
+import { packReasons, sourceLine, yesQuestion } from '../lib/uncovered-papers.mjs';
 
 const PLUGIN = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const core = (file) => import(new URL(`file://${path.join(PLUGIN, '..', 'emberdoor-core', 'lib', file)}`));
@@ -50,7 +50,7 @@ const signed = async (options) => { const p = project(options); p.ask(); assert.
 test('dated sources, marked as unread, and the yes of a person: the wave may close', async () => {
   const r = (await signed()).check();
   assert.equal(r.code, 0, r.out);
-  assert.match(r.out, /No tax pack covers XX\. Papers handed over: notes\/course\.md/);
+  assert.match(r.out, /No tax pack in use covers XX\. Papers handed over: notes\/course\.md/);
 });
 
 test('without the yes it may not, whatever the words of the paper: the text is never judged', () => {
@@ -118,6 +118,28 @@ test('with a pack for every country nothing more is asked; a country of a union 
   assert.equal(off.check().code, 1, 'the pack of a plugin that is off checks nothing');
 });
 
+test('held although a pack exists: the first line says whether it is off or old, and the way out; the yes ends it', async () => {
+  const first = (r) => r.out.split('\n')[0];
+  const LATE = ['--wave', 'now', '--on', '2030-01-02'];
+  const p = project({ countries: ['IT', 'GB'] });
+  p.put('.claude/settings.json', { enabledPlugins: { 'emberdoor-tax@emberdoor': true, 'emberdoor-accounting@emberdoor': false } });
+  assert.match(first(p.check()), /^GB, IT {2}pack-not-in-use: emberdoor-accounting has the tax pack and is not on\. Turn on emberdoor-accounting; or .*emberdoor decide/);
+  assert.match(first(p.check(...LATE)), /is not on, and the pack .* had to be read again by \d{4}-\d\d-\d\d, so turning it on is not enough/);
+  const { why } = evaluateGate(p.root, { scope_is_bounded: true }, 'now').find((r) => r.key === 'a_professional_will_read_uncovered_papers');
+  assert.match(why, /Turn on emberdoor-accounting; or .*emberdoor decide/, 'whoever runs the waves reads it too');
+  p.ask(yesQuestion(['GB', 'IT']));
+  assert.equal(await p.answer(), 0);
+  const ended = p.check();
+  assert.equal(ended.code, 0, ended.out);
+  const old = project({ countries: ['IT'] });
+  assert.equal(old.check().code, 0);
+  assert.match(first(old.check(...LATE)), /^IT {2}pack-not-in-use: the pack tax\/\S+ had to be read again by \d{4}-\d\d-\d\d, so it checks nothing\. .*emberdoor decide/);
+  assert.doesNotMatch(first(old.check(...LATE)), /not on/);
+  assert.doesNotMatch(project().check().out, /pack-not-in-use/, 'nobody wrote a pack for that country: there is nothing to turn on');
+  const none = { packs: [], problems: [] };
+  assert.match(packReasons(['IT'], { on: ON, loaded: none, installed: none })[0].message, /^no tax pack is installed here\. Install emberdoor-accounting/);
+});
+
 test('the country counts also when only a position or a figure names it', () => {
   const row = { id: 'p', treatment: 'Invoiced without tax', country: 'XX', tax: 'Example tax', period: '2026', facts: ['notes/course.md'], authority: { title: 'Example', url: 'https://example.com/a', checkedOn: '2026-12-02' }, uncertainty: 'not-determined', question: 'Was it right?', state: 'to-ask' };
   const p = project({ countries: [] });
@@ -141,6 +163,7 @@ test('what cannot be read is 2: the wave, a register, a hand-over, a paper, its 
 
 test('registers are no papers, and the hand-over of another department is not ours', () => {
   assert.equal(project({ artifacts: ['.emberdoor/registers/cross-border-facts.json'] }).check().code, 0);
+  assert.equal(project({ artifacts: ['.emberdoor/blackboard/now/course.md'] }).check().code, 0, 'a limit that the page declares');
   assert.equal(project({ agent: 'technical-writer' }).check().code, 0);
   assert.equal(project({ agent: 'emberdoor-tax:tax-compliance-preparer' }).check().code, 1);
 });
