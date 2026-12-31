@@ -29,21 +29,35 @@ function repository({ init = true } = {}) {
   fs.writeFileSync(path.join(root, '.claude', 'agents', 'scout.md'), '---\nname: scout\ndescription: x\nmaxTurns: 10\n---\nbody\n');
   return root;
 }
+const LONG = Array.from({ length: 30 }, (_, i) => `line ${i}\n`).join('');
 const at = (minute, record) => ({ ...record, timestamp: `2026-12-31T10:${String(minute).padStart(2, '0')}:00.000Z` });
 const timed = (minute, records) => [records].flat(3).map((r) => at(minute, r));
-/** A commit as the transcript holds it: with the line git prints, or quiet. */
+const minute = (m) => ({ GIT_COMMITTER_DATE: `2026-12-31T10:${String(m).padStart(2, '0')}:00Z` });
+const gitAt = (root, m, ...args) => execFileSync('git', ['-c', 'user.name=t', '-c', 'user.email=t@example.com', ...args], { cwd: root, encoding: 'utf8', env: { ...process.env, ...minute(m) } }).trim();
+/** One file written and committed at 10:03, the minute the agent's command ran. Returns the id. */
+function change(root, file = 'work.txt', text = 'one\n', m = 3) {
+  fs.writeFileSync(path.join(root, file), text);
+  git(root, 'add', file);
+  gitAt(root, m, 'commit', '-q', '-m', 'work');
+  return git(root, 'rev-parse', '--short', 'HEAD');
+}
+/** What the transcript holds of a command that committed: the line git prints, or nothing with --quiet. */
+const ran = (root, output, command = 'git commit -m work') => {
+  const [call, result] = uses('Bash', { command });
+  return [call, { ...result, cwd: root, message: { content: [{ ...result.message.content[0], content: output }] } }];
+};
+const start = (root, id = 'a1') => hook('lateral-inject.mjs', root, { hook_event_name: 'SubagentStart', agent_id: id, agent_type: 'scout' });
 function commit(root, { quiet = false } = {}) {
-  git(root, 'commit', '-q', '--allow-empty', '-m', 'work');
-  const id = git(root, 'rev-parse', '--short', 'HEAD');
-  const [call, result] = uses('Bash', { command: 'git commit -m work' });
-  return [call, { ...result, cwd: root, message: { content: [{ ...result.message.content[0], content: quiet ? '' : `[main ${id}] work\n 1 file changed` }] } }];
+  start(root);
+  const id = change(root);
+  return ran(root, quiet ? '' : `[main ${id}] work\n 1 file changed`);
 }
 const report = (root) => { const r = orchestrationReport(root, { json: true }); assert.equal(r.code, 0, r.text); return JSON.parse(r.text).waves[0]; };
 
 /** The agent a1 was stopped at its limit at 10:05, was sent a message, and completed at 10:09, before its parent stopped. */
-function salvagedRun(root, work, { finishes = true } = {}) {
+function salvagedRun(root, work, { finishes = true, meta = {} } = {}) {
   const s = session([prompt(), at(5, notice('a1', { turnLimit: { turns: 10 } }))]);
-  const own = s.agent('a1', 'call-1', [timed(1, [prompt()]), timed(3, work), ...(finishes ? [at(6, resumed()), at(9, says())] : [])]);
+  const own = s.agent('a1', 'call-1', [timed(1, [prompt()]), timed(3, work), ...(finishes ? [at(6, resumed()), at(9, says())] : [])], 'scout', meta);
   const base = { agent_id: 'a1', agent_type: 'scout', transcript_path: s.file };
   if (finishes) hook('subagent-firewall.mjs', root, { hook_event_name: 'SubagentStop', agent_transcript_path: own, last_assistant_message: 'done', ...base });
   const stop = () => hook('subagent-ledger.mjs', root, { hook_event_name: 'Stop', transcript_path: s.file });
@@ -62,12 +76,83 @@ describe('salvaged work', () => {
     assert.deepEqual([report(root).interrupted, report(root).salvaged, report(root).ended.completed], [1, 1, 1]);
   });
 
-  test('is looked for in git: a quiet commit is found, a commit that is on no branch any more is not', () => {
+  const counts = (root) => { const r = report(root); return { salvaged: r.salvaged, lost: r.lost, nothing: r.nothingLeft, unknown: r.notChecked, durable: r.durable }; };
+  const NOTHING = { salvaged: 0, lost: 0, nothing: 1, unknown: 0, durable: 0 };
+  const UNKNOWN = { salvaged: 0, lost: 0, nothing: 0, unknown: 1, durable: 0 };
+
+  test('the words of a command are no commit: nothing to commit, and a search in the log', () => {
+    for (const [command, output] of [['git commit -am work || true', 'nothing to commit, working tree clean'], ['git log --grep commit', 'abc']]) {
+      const root = repository();
+      start(root);
+      salvagedRun(root, ran(root, output, command));
+      assert.deepEqual(counts(root), NOTHING, command);
+    }
+  });
+
+  test('a commit that was there when the agent started is not its own, also when git prints it', () => {
+    const root = repository();
+    const id = change(root);
+    start(root);
+    salvagedRun(root, ran(root, `[main ${id}] work\n`));
+    assert.deepEqual(counts(root), NOTHING);
+  });
+
+  test('a quiet commit in a shared folder may be anybody\'s: not known, neither saved nor lost', () => {
     const root = repository();
     salvagedRun(root, commit(root, { quiet: true }));
-    assert.equal(report(root).salvaged, 1);
-    git(root, 'reset', '-q', '--hard', 'HEAD~1');
-    assert.deepEqual([report(root).salvaged, report(root).lost], [0, 1]);
+    assert.deepEqual(counts(root), UNKNOWN);
+    assert.match(cli(root, 'report').stdout, /whether its work is there is not known/);
+  });
+
+  test('a commit somebody made while the agent ran nothing is not the agent\'s', () => {
+    const root = repository();
+    start(root);
+    change(root, 'other.txt', 'x', 20);
+    salvagedRun(root, ran(root, 'ok', 'npm test'));
+    assert.deepEqual(counts(root), NOTHING);
+  });
+
+  test('with no record of how the repository stood at the start nothing is claimed', () => {
+    const root = repository();
+    const id = change(root);
+    salvagedRun(root, ran(root, `[main ${id}] work\n`));
+    assert.deepEqual(counts(root), UNKNOWN);
+  });
+
+  test('a quiet commit in the agent\'s own worktree is its own', () => {
+    const root = repository();
+    const tree = path.join(root, '.claude', 'worktrees', 'agent-a1');
+    git(root, 'worktree', 'add', '-q', '-b', 'worktree-agent-a1', tree);
+    start(tree);
+    change(tree);
+    salvagedRun(root, ran(tree, ''), { meta: { worktreePath: tree } });
+    assert.deepEqual([counts(root).salvaged, counts(root).durable], [1, 1]);
+  });
+
+  test('thrown away it is lost; amended, squashed with other work or rebased it is recognised by its content', () => {
+    const after = {
+      lost: (root) => git(root, 'reset', '-q', '--hard', 'HEAD~1'),
+      amended: (root) => git(root, 'commit', '-q', '--amend', '-m', 'another message'),
+      squashed: (root) => { change(root, 'more.txt', 'm\n'); git(root, 'reset', '-q', '--soft', 'HEAD~2'); git(root, 'commit', '-q', '-m', 'all in one'); },
+      rebased: (root) => {
+        const id = git(root, 'rev-parse', 'HEAD');
+        git(root, 'reset', '-q', '--hard', 'HEAD~1');
+        change(root, 'long.txt', `top\n${LONG}`);
+        git(root, 'cherry-pick', id);
+      },
+      rewritten: (root) => { fs.writeFileSync(path.join(root, 'long.txt'), `${LONG}something else\n`); git(root, 'commit', '-q', '-a', '--amend', '-m', 'x'); },
+    };
+    for (const [how, then] of Object.entries(after)) {
+      const root = repository();
+      change(root, 'long.txt', LONG);
+      start(root);
+      const id = change(root, 'long.txt', `${LONG}the work\n`);
+      salvagedRun(root, ran(root, `[main ${id}] work\n`));
+      assert.equal(counts(root).salvaged, 1, how);
+      then(root);
+      const c = counts(root);
+      assert.deepEqual([c.salvaged, c.lost, c.unknown], { lost: [0, 1, 0], rewritten: [0, 0, 1] }[how] ?? [1, 0, 0], how);
+    }
   });
 
   test('is looked for on the blackboard, and an agent that finished with nothing on disk is said, not counted', () => {

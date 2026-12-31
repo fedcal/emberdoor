@@ -34,7 +34,7 @@ const entriesOf = (text) => text.split(/,(?![^{}]*\})/);
 /** `src/{a,b}.ts` as the two names it stands for. */
 function expand(file) {
   const m = /^([^{}]*)\{([^{}]*,[^{}]*)\}(.*)$/.exec(file);
-  return m ? m[2].split(',').flatMap((x) => expand(`${m[1]}${x.trim()}${m[3]}`)).slice(0, MAX_PATHS) : [file];
+  return m ? m[2].split(',').flatMap((x) => expand(`${m[1]}${x.trim()}${m[3]}`)).slice(0, 10 * MAX_PATHS) : [file];
 }
 
 /** `{ paths, unread }` of one entry. Names in backticks are taken as they are; elsewhere a space ends a path. */
@@ -48,7 +48,8 @@ function readEntry(entry) {
 
 function read(entries) {
   const all = entries.filter((e) => bare(e)).map(readEntry);
-  return { paths: all.flatMap((x) => x.paths).slice(0, MAX_PATHS), unread: all.flatMap((x) => x.unread) };
+  const paths = all.flatMap((x) => x.paths);
+  return { paths: paths.slice(0, MAX_PATHS), unread: [...all.flatMap((x) => x.unread), ...paths.slice(MAX_PATHS)] };
 }
 
 /**

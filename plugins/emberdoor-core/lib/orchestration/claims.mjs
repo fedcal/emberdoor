@@ -21,6 +21,9 @@
  *
  * A subagent may give a part of its files to one of its own: what it and its ancestors hold does not
  * stand in the way, and while the child runs that part is the child's.
+ *
+ * An agent that is over holds nothing, and a message starts it again. So a message to it is judged like a dispatch: a new
+ * claim, `again` naming the call that sent the agent out, with the files that one declared.
  */
 import fs from 'node:fs';
 import path from 'node:path';
@@ -31,8 +34,11 @@ import { overlaps } from './write-sets.mjs';
 export const START_MS = 2 * 60_000;
 export const ANSWERS = Object.freeze(['go', 'ask', 'refused']);
 
-const isClaim = (c) => typeof c?.id === 'string' && Array.isArray(c.writes) && c.writes.every((w) => typeof w === 'string') && Number.isFinite(c.at);
+const isClaim = (c) => typeof c?.id === 'string' && (c.again === undefined || typeof c.again === 'string') && Array.isArray(c.writes) && c.writes.every((w) => typeof w === 'string') && Number.isFinite(c.at);
 const isAnswer = (c) => typeof c?.id === 'string' && ANSWERS.includes(c.answer);
+
+/** The call that sent out the agent of this claim. */
+const originOf = (c) => c.again ?? c.id;
 
 /** `{ claims, damaged }`: the claims in their order, each with its `answer`, and how many lines cannot be read. */
 export function parseJournal(text) {
@@ -81,7 +87,7 @@ function toldItStopped(transcript, offset, agentId) {
 
 const is = (state, why = null) => ({ state, why });
 
-/** What the session's files say about its subagents: `{ stateOf(claim), ancestorsOf(claim) }`. */
+/** What the session's files say about its subagents: `{ stateOf(claim), ancestorsOf(claim), agentOf(id) }`. */
 export function sessionOf({ transcriptPath, silentMinutes, claims, now = Date.now() }) {
   const dir = typeof transcriptPath === 'string' && transcriptPath ? subagentsDir(expandHome(transcriptPath)) : null;
   const agents = dir ? agentsIn(dir) : [];
@@ -90,7 +96,7 @@ export function sessionOf({ transcriptPath, silentMinutes, claims, now = Date.no
   const byClaim = new Map(claims.map((c) => [c.id, c]));
 
   function stateOf(claim) {
-    const agent = byCall.get(claim.id);
+    const agent = byCall.get(originOf(claim));
     const own = agent ? path.join(dir, `agent-${agent.id}.jsonl`) : null;
     let stat = null;
     try { stat = own ? fs.statSync(own) : null; } catch { /* not there yet */ }
@@ -100,6 +106,8 @@ export function sessionOf({ transcriptPath, silentMinutes, claims, now = Date.no
       if (claim.answer === 'ask') return quiet(claim.at) ? is('over') : is('unsure', 'the person was asked about it, and it has not started');
       return now - claim.at < START_MS ? is('running') : is('over');
     }
+    // The message was let go and the agent has not written since: it is about to.
+    if (claim.again && stat.mtimeMs < claim.at && now - claim.at < START_MS) return is('running');
     const run = advance(own);
     if (!run) return is('unsure', 'its transcript cannot be read');
     const parent = agent.parent ? path.join(dir, `agent-${agent.parent}.jsonl`) : `${path.dirname(dir)}.jsonl`;
@@ -116,16 +124,20 @@ export function sessionOf({ transcriptPath, silentMinutes, claims, now = Date.no
   function ancestorsOf(claim) {
     const found = new Set();
     const seen = new Set();
-    for (let id = claim.by ?? null; id && !seen.has(id);) {
-      seen.add(id);
-      const agent = byId.get(id);
-      if (!agent) break;
-      found.add(agent.call);
-      id = agent.parent ?? byClaim.get(agent.call)?.by ?? null;
+    // Started again by a message, which may come from somebody else than the agent that sent it out.
+    const parents = [claim.by, ...(claim.again ? [byCall.get(claim.again)?.parent, byClaim.get(claim.again)?.by] : [])];
+    for (const first of parents) {
+      for (let id = first ?? null; id && !seen.has(id);) {
+        seen.add(id);
+        const agent = byId.get(id);
+        if (!agent) break;
+        found.add(agent.call);
+        id = agent.parent ?? byClaim.get(agent.call)?.by ?? null;
+      }
     }
     return found;
   }
-  return { stateOf, ancestorsOf };
+  return { stateOf, ancestorsOf, agentOf: (id) => byId.get(id) ?? null };
 }
 
 /**
@@ -139,13 +151,13 @@ export function conflictsOf(claims, id, { stateOf, ancestorsOf, roots = [] }) {
   for (const claim of claims) {
     if (claim.answer === 'refused' && claim.id !== id) continue;
     const kin = ancestorsOf(claim);
-    const met = held.filter((h) => !kin.has(h.id)).map((h) => ({ claim: h, pairs: overlaps(claim.writes, h.writes, roots) }))
+    const met = held.filter((h) => !kin.has(originOf(h)) && originOf(h) !== originOf(claim)).map((h) => ({ claim: h, pairs: overlaps(claim.writes, h.writes, roots) }))
       .filter((x) => x.pairs.length).map((x) => ({ ...x, ...state(x.claim) })).filter((x) => x.state !== 'over');
     // While a child runs, the part its parent gave it is the child's: one of them is named, not both.
-    const given = (x, mine) => met.some((y) => y.state === 'running' && y.pairs.some(([m]) => m === mine) && ancestorsOf(y.claim).has(x.claim.id));
+    const given = (x, mine) => met.some((y) => y.state === 'running' && y.pairs.some(([m]) => m === mine) && ancestorsOf(y.claim).has(originOf(x.claim)));
     const against = met.map((x) => ({ ...x, pairs: x.pairs.filter(([mine]) => !given(x, mine)) })).filter((x) => x.pairs.length);
     if (claim.id === id) return against;
-    if (claim.answer || claim.policy !== 'refuse' || !against.some((x) => x.state === 'running')) held = [...held, claim];
+    if (claim.answer || claim.policy !== 'refuse' || !against.some((x) => x.state === 'running')) held = [...held.filter((h) => originOf(h) !== originOf(claim)), claim];
   }
   return [];
 }

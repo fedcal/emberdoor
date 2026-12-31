@@ -13,8 +13,10 @@
  * still runs, and the runtime wakes it when that ends: seen 134 times in 150 local runs (2026-12-31).
  * `open` holds the ids of the background work whose end was not reported.
  *
- * WHAT IS KEPT: counts, ids, fixed words, and the folder of the last commit. No other text of the
- * transcript leaves this module.
+ * COMMITS. `commits` holds the ids git named in the results of commands, `shell` when the commands ran. Whether a
+ * commit is the agent's is decided in work.mjs, never from the words of a command.
+ *
+ * WHAT IS KEPT: counts, ids, times and fixed words. No other text of the transcript leaves this module.
  */
 import fs from 'node:fs';
 import os from 'node:os';
@@ -28,9 +30,9 @@ export const MAX_TRANSCRIPT_BYTES = 128 * 1024 * 1024;
 /** A line longer than this is a pasted file or a picture; it is skipped unread. */
 const MAX_LINE = 8 * 1024 * 1024;
 export const SLUG = /^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$/;
-const COMMITS = /\bgit\b[^\n;&|]*\bcommit\b/;
 const HANDOFF_STATUS = new Set(['complete', 'partial', 'awaiting-reply', 'blocked', 'in-progress']);
 const KEEP_IDS = 8;
+const KEEP_COMMITS = 32;
 
 const isObject = (v) => v !== null && typeof v === 'object' && !Array.isArray(v);
 const blocksOf = (r) => (Array.isArray(r.message?.content) ? r.message.content.filter(isObject) : []);
@@ -81,11 +83,11 @@ export function readSince(file, offset, each, counted = () => {}, most = MAX_TRA
 }
 
 /** Changes when a stored run would be missing something: it is then read again from the start. */
-export const RUN_FORMAT = 2;
+export const RUN_FORMAT = 3;
 export const newRun = () => ({
   format: RUN_FORMAT, offset: 0, turns: 0, ids: [], end: 'none', artifactWritten: false, wave: null, handoff: null,
   contextTokens: 0, handoffTokens: 0, handoffs: 0, starts: 0, pending: {},
-  open: {}, commits: [], artifacts: [], commitCwd: null, lastAt: null,
+  open: {}, commits: [], shell: [], artifacts: [], lastAt: null,
 });
 
 const SENDERS = new Set(['coordinator', 'peer', 'human']);
@@ -107,8 +109,15 @@ function describeCall(block) {
     return { what: 'artifact', ...(named && { artifact: `${input.wave}/${input.agent}` }), ...(SLUG.test(input.wave ?? '') && { wave: input.wave }), ...(HANDOFF_STATUS.has(status) && { handoff: status }) };
   }
   const shell = block.name === 'Bash' || block.name === 'PowerShell';
-  if (shell && COMMITS.test(String(input.command ?? ''))) return { what: 'commit', shell };
   return { what: 'other', ...(shell && { shell }) };
+}
+
+const momentOf = (r) => { const t = Date.parse(r.timestamp ?? ''); return Number.isFinite(t) ? t : null; };
+/** When commands ran, `[from, to]`; null: not known, or still running. Many are joined, which only widens them. */
+const KEEP_SPANS = 400;
+function addSpan(spans, span) {
+  const all = [...spans, span];
+  return all.length <= KEEP_SPANS ? all : [[all[0][0], all[0][1] === null || all[1][1] === null ? null : Math.max(all[0][1], all[1][1])], ...all.slice(2)];
 }
 
 function takeReply(run, r) {
@@ -121,7 +130,7 @@ function takeReply(run, r) {
     if (b.type === 'text' && String(b.text ?? '').trim()) run.end = 'text';
     else if (b.type === 'tool_use') {
       run.end = b.name === 'SubagentHandback' ? 'report' : 'work';
-      run.pending[b.id] = describeCall(b);
+      run.pending[b.id] = { ...describeCall(b), at: momentOf(r) };
     }
   }
 }
@@ -159,13 +168,17 @@ function takeResults(run, r) {
     delete run.pending[b.tool_use_id];
     // A text beside a tool call is not a closing text: the result came after it.
     if (call.what !== 'report' || b.is_error) run.end = 'work';
+    const sent = b.is_error ? null : backgroundOf(call, b, r);
+    if (call.shell) {
+      // A command that failed may have committed before it did.
+      run.shell = addSpan(run.shell, [call.at ?? null, sent ? null : momentOf(r)]);
+      run.commits = [...new Set([...run.commits, ...[...resultText(b).matchAll(COMMITTED)].map((m) => m[1])])].slice(-KEEP_COMMITS);
+    }
     if (b.is_error) continue;
-    const sent = backgroundOf(call, b, r);
     if (sent) run.open[sent] = true;
     if (call.what === 'stop') delete run.open[call.task];
-    if (call.what === 'commit') Object.assign(run, { commitCwd: typeof r.cwd === 'string' ? r.cwd : run.commitCwd, commits: [...run.commits, ...[...resultText(b).matchAll(COMMITTED)].map((m) => m[1])].slice(-KEEP_IDS) });
     if (call.artifact) run.artifacts = [...new Set([...run.artifacts, call.artifact])].slice(-KEEP_IDS);
-    if (call.what === 'commit' || call.what === 'artifact') run.artifactWritten = true;
+    if (call.what === 'artifact') run.artifactWritten = true;
     if (call.wave) run.wave = call.wave;
     if (call.handoff) { Object.assign(run, { handoff: call.handoff, handoffTokens: run.contextTokens, handoffs: run.handoffs + 1 }); }
   }

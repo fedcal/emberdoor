@@ -81,6 +81,7 @@ const facts = ({ stopReason, turns, maxTurns, artifactWritten }) => ({ stopReaso
 describe('subagent_return says why the subagent stopped', () => {
   const stop = (records, input = {}) => {
     const root = project();
+    hook('lateral-inject.mjs', root, { hook_event_name: 'SubagentStart', agent_id: 'a1', agent_type: 'scout' });
     stopOf(root, { agent_transcript_path: transcript([prompt(), ...records]), ...input });
     const [event, ...more] = events(root, 'subagent_return');
     assert.ok(event, 'the return is recorded');
@@ -94,8 +95,8 @@ describe('subagent_return says why the subagent stopped', () => {
     assert.equal(stop([uses('Read'), uses('Read'), says()]).stopReason, 'completed', 'it used its last turn to finish');
   });
 
-  test('turn-limit: in the middle of its work, at the limit it declares, with what it had committed', () => {
-    assert.deepEqual(facts(stop([uses('Read'), uses('Read'), uses('Bash', { command: 'git commit -m x' })])), { stopReason: 'turn-limit', turns: 3, maxTurns: 3, artifactWritten: true });
+  test('turn-limit: in the middle of its work, at the limit it declares, with what it had written down', () => {
+    assert.deepEqual(facts(stop([uses('Read'), uses('Read'), handoff('partial')])), { stopReason: 'turn-limit', turns: 3, maxTurns: 3, artifactWritten: true });
   });
 
   test('cut-off: in the middle of its work below its limit, or with no limit known', () => {
@@ -264,7 +265,7 @@ describe('emberdoor orchestration report', () => {
     const r = report(withLog(LOG), 'report');
     assert.equal(r.status, 0, r.stderr);
     assert.match(r.stdout, /wave w1: 6 subagent\(s\)\n {2}durable output {2}3 of 6 \(50%\)\n {2}turn limit {6}2 of 6 \(33%\)\n {2}salvage {9}0 of 3 \(0%\)/, 'this log names no commit and no artifact, so none is counted');
-    assert.match(r.stdout, /1 more finished after the stop and left nothing on disk\n.*1 more finished after the stop; the log names no commit or artifact/);
+    assert.match(r.stdout, /1 more finished after the stop and left nothing on disk\n.*1 more finished after the stop; whether its work is there is not known/);
     assert.match(r.stdout, /no return {7}1:/);
     assert.match(r.stdout, /wave w2[\s\S]*not recorded {4}1/);
     assert.match(r.stdout, /scout: 5 run\(s\), median 10, p90 40, most 40, limit 40, stopped at it 2/);

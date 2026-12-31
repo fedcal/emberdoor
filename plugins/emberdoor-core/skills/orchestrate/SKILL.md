@@ -46,6 +46,10 @@ gate nobody could ever execute.
 
 ### Shape A — drive the waves yourself (the default, 2–6 specialists)
 
+Before step 1, look for subagents of an earlier wave you may start again with `SendMessage`: one that has ended holds
+no files any more, and a message makes it write again. Check that nobody was given its files since. The gate
+refuses such a message, or asks the person, when the subagent declared its files; one that declared none is not checked.
+
 1. **Recall.** `memory_search` for prior decisions in this area. Contradicting a recorded decision
    without acknowledging it invalidates the whole run.
 2. **Plan.** Load `playbooks/<name>.yaml`, or derive waves. Write `plan.v1` to
@@ -54,7 +58,7 @@ gate nobody could ever execute.
    what makes them run concurrently; one call per message is a queue, not a wave. Give each agent
    artifact *paths*, never artifact contents, its output contract id, and the instruction to write
    results with `blackboard_write` and return ≤300 tokens. To every agent that writes files, give its
-   write set on a line of its own: `Writes: src/api/**, docs/api.md` (`Writes: none` for a reader).
+   write set on a line of its own: `Writes: src/api/**, docs/api.md` (commas between paths; `Writes: none` for a reader).
    A dispatch whose write set meets the one of an agent still running is refused, naming the files.
    When nobody can tell whether that agent may still write (it closed its turn with background work
    open, or was silent for `orchestration.silentMinutes`, 30), the person is asked: do not answer for them. One

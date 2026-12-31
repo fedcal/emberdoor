@@ -12,7 +12,8 @@
  *   salvage         interrupted subagents whose work was taken up without starting over / interrupted:
  *                   the same subagent was sent a message and completed, or it left a `partial` handoff
  *                   and a later one of the same type in the wave completed in fewer turns. And the work is
- *                   there today: a commit of it is on a branch, or an artifact of it on the blackboard.
+ *                   there today: a commit of it is on a branch, by its id or by its content, or an artifact
+ *                   of it is on the blackboard.
  *                   Finished with nothing left on disk, gone since, and not checkable are said apart
  *
  * What came first is read from the moment of each stop, not from the order of the log, which has them
@@ -25,10 +26,10 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { oneLine, paths } from '../emberdoor.mjs';
 import { readGateLog } from '../gates-report.mjs';
-import { runGit } from '../safe-git.mjs';
 import { realInside } from '../safe-write.mjs';
 import { recordedEscapes } from './escapes.mjs';
 import { INTERRUPTED, STOP_REASONS } from './stops.mjs';
+import { stateOfCommits } from './work.mjs';
 
 const NAME = /^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$/;
 const name = (v) => (typeof v === 'string' && NAME.test(v) ? v : null);
@@ -56,7 +57,7 @@ const listOf = (v, shape) => (Array.isArray(v) ? v.filter((x) => typeof x === 's
 const newEntry = (e) => ({
   agent: name(e.agent) ?? '(unnamed)', session: name(e.session), wave: null, returned: false, recorded: false, stopReason: null,
   durable: false, partial: false, turns: null, maxTurns: null, reasons: [], order: e.order, time: e.time,
-  stop: null, finished: false, claimed: false, commits: [], artifacts: [],
+  stop: null, finished: false, undecided: false, commits: [], artifacts: [],
 });
 
 function applyReturn(run, e) {
@@ -66,7 +67,7 @@ function applyReturn(run, e) {
   return {
     ...run, returned: true, recorded: run.recorded || reason !== null, stopReason: reason ?? run.stopReason, order: e.order, time: e.time,
     ...(interrupted && { stop: { order: e.order, time: e.time } }), finished: reason === 'completed' || (interrupted ? e.later === 'completed' : run.finished),
-    claimed: run.claimed || e.artifactWritten === true,
+    undecided: run.undecided || (reason !== null && typeof e.artifactWritten !== 'boolean'),
     commits: [...new Set([...run.commits, ...listOf(e.commits, COMMIT)])], artifacts: [...new Set([...run.artifacts, ...listOf(e.artifacts, ARTIFACT)])],
     reasons: reason ? [...run.reasons, reason] : run.reasons, turns: turns ?? run.turns, maxTurns: whole(e.maxTurns) ?? run.maxTurns,
     // A second return of the same agent does not undo what the first one had put on disk.
@@ -104,17 +105,15 @@ const takenUp = (r, runs) => r.finished
     && later.finished && later.turns !== null && r.turns !== null && later.turns < r.turns));
 
 /**
- * `(run) => 'there' | 'gone' | 'nothing' | 'unknown'`: is the work of this run in `root` now? `unknown`: it left some,
- * and the log, from an earlier version, does not name it.
+ * `(run) => 'there' | 'gone' | 'nothing' | 'unknown'`: is the work of this run in `root` now? `unknown`: nobody can
+ * tell whether the agent committed, or whether its commit is inside another one (work.mjs).
  */
 export function workIn(root) {
-  const committed = (id) => {
-    try { return runGit(root, ['for-each-ref', '--count=1', '--format=%(refname)', `--contains=${id}`], { timeoutMs: 3000 }).trim() !== ''; } catch { return false; }
-  };
   const stored = (name) => { const file = path.join(paths(root).blackboard, `${name}.json`); return fs.existsSync(file) && realInside(root, file) !== null; };
   return (r) => {
-    if (!r.commits.length && !r.artifacts.length) return r.claimed ? 'unknown' : 'nothing';
-    return r.artifacts.some(stored) || r.commits.some(committed) ? 'there' : 'gone';
+    if (r.artifacts.some(stored)) return 'there';
+    const state = r.commits.length ? stateOfCommits(root, r.commits) : r.artifacts.length ? 'gone' : 'nothing';
+    return state !== 'there' && (r.undecided || r.durable && state === 'nothing') ? 'unknown' : state;
   };
 }
 
@@ -131,7 +130,7 @@ export function summariseWave(wave, runs, workOf) {
   return {
     wave, dispatched: runs.length, noReturn: runs.filter((r) => !r.returned).length, notRecorded: runs.filter((r) => r.returned && !r.recorded).length,
     ended: Object.fromEntries(STOP_REASONS.map((reason) => [reason, known.filter((r) => r.stopReason === reason).length])),
-    durable: known.filter((r) => r.durable).length, turnLimit: known.filter((r) => r.reasons.includes('turn-limit')).length,
+    durable: known.filter((r) => r.durable).length, durableNotKnown: known.filter((r) => !r.durable && r.undecided).length, turnLimit: known.filter((r) => r.reasons.includes('turn-limit')).length,
     interrupted: stopped.length, salvaged: worksThat('there'),
     lost: worksThat('gone'), nothingLeft: worksThat('nothing'), notChecked: worksThat('unknown'), turns: spread(known),
   };
@@ -152,12 +151,12 @@ const rate = (n, of) => (of ? `${n} of ${of} (${Math.round((100 * n) / of)}%)` :
 function renderWave(w) {
   return [
     `wave ${w.wave}: ${w.dispatched} subagent(s)`,
-    `  durable output  ${rate(w.durable, w.dispatched)}`,
+    `  durable output  ${rate(w.durable, w.dispatched)}${w.durableNotKnown ? `; ${w.durableNotKnown} not known: a commit was made while they ran a command, and nobody can tell whose` : ''}`,
     `  turn limit      ${rate(w.turnLimit, w.dispatched)}`,
     `  salvage         ${w.interrupted ? rate(w.salvaged, w.interrupted) : 'nothing was interrupted'}`,
     ...(w.lost ? [`                  ${w.lost} more finished after the stop, but its commit or artifact is not there any more`] : []),
     ...(w.nothingLeft ? [`                  ${w.nothingLeft} more finished after the stop and left nothing on disk`] : []),
-    ...(w.notChecked ? [`                  ${w.notChecked} more finished after the stop; the log names no commit or artifact to look for`] : []),
+    ...(w.notChecked ? [`                  ${w.notChecked} more finished after the stop; whether its work is there is not known`] : []),
     `  ended           ${STOP_REASONS.map((reason) => `${reason} ${w.ended[reason]}`).join(', ')}`,
     ...(w.noReturn ? [`  no return       ${w.noReturn}: still running, or stopped with no notice yet`] : []),
     ...(w.notRecorded ? [`  not recorded    ${w.notRecorded}: returned before this version kept the reason`] : []),

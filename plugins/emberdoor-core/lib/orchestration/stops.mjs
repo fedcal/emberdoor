@@ -18,14 +18,15 @@
  *               unknown     its transcript could not be read
  *
  * `at` is the moment of the stop as the transcript has it, and `commits` and `artifacts` name the work the
- * agent left, so that the report can look for it: neither depends on when the event was recorded.
+ * agent left (work.mjs), so that the report can look for it: neither depends on when the event was recorded.
  *
  * Ids, counts and fixed words only. A fact that could not be read is absent, never false.
  */
 import fs from 'node:fs';
 import path from 'node:path';
-import { runGit } from '../safe-git.mjs';
+import { emberdoorInitialised } from '../emberdoor.mjs';
 import { advance, declaredTurns, expandHome, MAX_TRANSCRIPT_BYTES, readSince, SLUG, transcriptOf } from './run.mjs';
+import { commitsOf } from './work.mjs';
 
 export const STOP_REASONS = Object.freeze(['completed', 'turn-limit', 'error', 'cut-off', 'unknown']);
 export const INTERRUPTED = new Set(['turn-limit', 'error', 'cut-off']);
@@ -44,21 +45,31 @@ export const startIds = (input) => ({
   ...(SLUG.test(input.session_id ?? '') && { session: input.session_id }),
 });
 
-/** The commits the run made: the ids git printed, else where the folder it committed in stands now. */
-function commitsOf(run) {
-  if (run.commits.length || !run.commitCwd) return run.commits;
-  try { return [runGit(run.commitCwd, ['rev-parse', '--verify', '--quiet', 'HEAD'], { timeoutMs: 1000 }).trim()].filter((h) => /^[0-9a-f]{7,64}$/.test(h)); } catch { return []; }
+/** The record the runtime keeps beside the transcript of a subagent. */
+function metaOf(transcript) {
+  try { return JSON.parse(fs.readFileSync(transcript.replace(/\.jsonl$/, '.meta.json'), 'utf8')) ?? {}; } catch { return {}; }
+}
+/** The worktree made for this agent alone, or null. */
+function worktreeOf(transcript, agentId) {
+  const said = metaOf(transcript).worktreePath;
+  const usual = path.basename(String(said ?? '')) === `agent-${agentId}`;
+  return usual && path.isAbsolute(said) ? said : null;
 }
 
-const facts = (run) => {
-  const commits = commitsOf(run);
+/** `root`: where the state is kept. `artifactWritten` is absent when nobody can tell whether the agent committed. */
+function facts(run, { root, input, transcript }) {
+  const { commits, known } = commitsOf(run, { root, input, worktree: worktreeOf(transcript, input.agent_id) });
+  const written = run.artifactWritten || commits.length > 0;
   return {
-    turns: run.turns, artifactWritten: run.artifactWritten,
+    turns: run.turns, ...((written || known) && { artifactWritten: written }),
     ...(run.wave && { wave: run.wave }), ...(run.handoff && { handoff: run.handoff }),
     ...(commits.length && { commits }), ...(run.artifacts.length && { artifacts: run.artifacts }),
   };
-};
+}
 const momentOf = (time) => (Number.isFinite(Date.parse(time ?? '')) ? { at: new Date(time).toISOString() } : {});
+
+/** The checkout whose state folder holds what is recorded of a subagent. */
+export const keptIn = (root) => [mainCheckout(root), root].find(emberdoorInitialised) ?? root;
 
 /** The fields of the event for a SubagentStop. Never throws: a hook that records must not stop a session. */
 export function describeStop(input, options = {}) {
@@ -68,7 +79,7 @@ export function describeStop(input, options = {}) {
     const file = typeof input.agent_transcript_path === 'string' ? expandHome(input.agent_transcript_path) : null;
     const run = file ? advance(file) : null;
     if (!run) return { ...ids, maxTurns, stopReason: 'unknown' };
-    return { ...ids, maxTurns, stopReason: stopReasonOf(run, maxTurns), ...momentOf(run.lastAt), ...facts(run) };
+    return { ...ids, maxTurns, stopReason: stopReasonOf(run, maxTurns), ...momentOf(run.lastAt), ...facts(run, { root: keptIn(options.root ?? '.'), input, transcript: file }) };
   } catch {
     return { ...ids, stopReason: 'unknown' };
   }
@@ -85,11 +96,6 @@ export function noticeOf(record) {
   if (!agentId) return null;
   const turns = origin.turnLimit?.turns;
   return { agentId, stopReason: origin.turnLimit ? 'turn-limit' : 'error', maxTurns: Number.isInteger(turns) && turns > 0 ? turns : null, ...momentOf(record.timestamp) };
-}
-
-/** The type of a subagent, from the record the runtime keeps beside its transcript. */
-function agentTypeOf(transcript) {
-  try { return String(JSON.parse(fs.readFileSync(transcript.replace(/\.jsonl$/, '.meta.json'), 'utf8')).agentType ?? ''); } catch { return ''; }
 }
 
 /**
@@ -115,7 +121,7 @@ export function stoppedAgents({ transcriptPath, session, offset = 0, root = '.',
   const events = [...found.values()].map(({ agentId, stopReason, maxTurns, at }) => {
     const own = transcriptOf(file, agentId);
     const run = own ? advance(own) : null;
-    const agent = own ? agentTypeOf(own) : '';
+    const agent = own ? String(metaOf(own).agentType ?? '') : '';
     return {
       kind: 'subagent_return', agent: agent || 'unnamed', agentId, ...(SLUG.test(session ?? '') && { session }), via: 'notice',
       maxTurns: maxTurns ?? declaredTurns(agent, { root, ...options }), stopReason,
@@ -123,7 +129,7 @@ export function stoppedAgents({ transcriptPath, session, offset = 0, root = '.',
       // Sent a message after the notice, and done since: its own transcript says so, whatever else was recorded.
       ...(at && run && ['text', 'report'].includes(run.end) && Date.parse(run.lastAt ?? '') > Date.parse(at) && { later: 'completed' }),
       // The runtime's own figure for a limit; the transcript may already hold what came after it.
-      ...(run ? { ...facts(run), ...(maxTurns !== null && { turns: maxTurns }) } : maxTurns !== null && { turns: maxTurns }),
+      ...(run ? { ...facts(run, { root: keptIn(root), input: { session_id: session, agent_id: agentId }, transcript: own }), ...(maxTurns !== null && { turns: maxTurns }) } : maxTurns !== null && { turns: maxTurns }),
     };
   });
   return { offset: end, events };

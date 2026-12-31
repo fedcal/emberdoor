@@ -7,7 +7,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import {
-  background, backgroundEnd, cleanUp, contextOf, denialOf, hook, lines, notice, project, prompt, says, session, uses,
+  background, backgroundEnd, cleanUp, contextOf, denialOf, hook, lines, notice, PLUGIN, project, prompt, says, session, uses,
 } from './fixtures/orchestration.mjs';
 import { ORCHESTRATION_RULE, strictestOrchestration } from '../lib/orchestration/settings.mjs';
 import { declaredWrites } from '../lib/orchestration/write-sets.mjs';
@@ -201,4 +201,75 @@ describe('where the journal is kept', () => {
     assert.ok(denialOf(send(inner, s, 'Writes: a.ts')));
     assert.ok(fs.readFileSync(journalOf(root), 'utf8').includes('a.ts'));
   });
+});
+
+describe('an agent that is sent a message again', () => {
+  const send = (s, to, over = {}) => ({ hook_event_name: 'PreToolUse', tool_name: 'SendMessage', tool_use_id: `send-${Math.random()}`, transcript_path: s.file, tool_input: { to, message: 'go on' }, ...over });
+  const dispatch = (s, id, writes) => ({ hook_event_name: 'PreToolUse', tool_name: 'Agent', tool_use_id: id, transcript_path: s.file, tool_input: { subagent_type: 'scout', prompt: `Writes: ${writes}` } });
+  const decision = (out) => out?.hookSpecificOutput?.permissionDecision ?? 'go';
+  /** a1 held a.ts and is over. */
+  function over(root) {
+    const s = session();
+    assert.equal(decision(hook('dispatch-gate.mjs', root, dispatch(s, 'c1', 'a.ts'))), 'go');
+    s.agent('a1', 'c1', [prompt(), says()]);
+    return s;
+  }
+
+  test('takes its files again: the next one that wants them is refused, before the agent has written a word', () => {
+    const root = project();
+    const s = over(root);
+    assert.equal(decision(hook('dispatch-gate.mjs', root, send(s, 'a1'))), 'go');
+    const next = hook('dispatch-gate.mjs', root, dispatch(s, 'c2', 'a.ts'));
+    assert.match(denialOf(next) ?? '', /a\.ts, given to scout/);
+    assert.equal((denialOf(next).match(/given to scout/g) ?? []).length, 1, 'named once');
+  });
+
+  test('is refused while another one is at work on its files, and is a question while nobody can tell', () => {
+    const root = project();
+    const s = over(root);
+    hook('dispatch-gate.mjs', root, dispatch(s, 'c2', 'a.ts'));
+    s.agent('b1', 'c2', [prompt(), uses('Read')]);
+    assert.match(denialOf(hook('dispatch-gate.mjs', root, send(s, 'a1'))) ?? '', /a\.ts, given to scout/);
+    s.agent('b1', 'c2', [prompt(), background('task1'), says()]);
+    assert.equal(decision(hook('dispatch-gate.mjs', root, send(s, 'a1'))), 'ask');
+    s.agent('b1', 'c2', [prompt(), says()]);
+    assert.equal(decision(hook('dispatch-gate.mjs', root, send(s, 'a1'))), 'go');
+  });
+
+  test('a message to one that is at work, that declared nothing, or that is not a subagent is let through in silence', () => {
+    const root = project();
+    const s = over(root);
+    s.agent('w1', 'c9', [prompt(), uses('Read')]);
+    s.agent('a1', 'c1', [prompt(), uses('Read')]);
+    for (const to of ['a1', 'w1', 'main', 'nobody', undefined]) assert.equal(hook('dispatch-gate.mjs', root, send(s, to)), null, String(to));
+  });
+
+  test('is not stopped by the files of the agent it works for, whoever sends the message', () => {
+    const root = project();
+    const s = session();
+    hook('dispatch-gate.mjs', root, dispatch(s, 'c1', 'src/**'));
+    s.agent('p1', 'c1', [prompt(), uses('Read')]);
+    assert.equal(decision(hook('dispatch-gate.mjs', root, { ...dispatch(s, 'c2', 'src/a.ts'), agent_id: 'p1', agent_type: 'scout' })), 'go');
+    s.agent('k1', 'c2', [prompt(), says()], 'scout', { parentAgentId: 'p1' });
+    assert.equal(decision(hook('dispatch-gate.mjs', root, send(s, 'k1'))), 'go');
+  });
+
+  test('a message can declare more files, and they are compared too', () => {
+    const root = project();
+    const s = over(root);
+    hook('dispatch-gate.mjs', root, dispatch(s, 'c2', 'b.ts'));
+    s.agent('b1', 'c2', [prompt(), uses('Read')]);
+    assert.match(denialOf(hook('dispatch-gate.mjs', root, send(s, 'a1', { tool_input: { to: 'a1', message: 'Also this.\nWrites: b.ts' } }))) ?? '', /b\.ts/);
+  });
+
+  test('the gate is registered for the tool that sends the message', () => {
+    const wired = JSON.parse(fs.readFileSync(path.join(PLUGIN, 'hooks', 'hooks.json'), 'utf8')).hooks.PreToolUse.filter((e) => JSON.stringify(e).includes('dispatch-gate'));
+    assert.ok(wired.some((e) => e.matcher.split('|').includes('SendMessage')));
+  });
+});
+
+test('paths after the 200th are named, not dropped in silence', () => {
+  const { paths, unread } = declaredWrites(`Writes: ${Array.from({ length: 203 }, (_, i) => `f${i}.ts`).join(', ')}`);
+  assert.equal(paths.length, 200);
+  assert.deepEqual(unread, ['f200.ts', 'f201.ts', 'f202.ts']);
 });

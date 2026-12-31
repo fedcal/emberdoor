@@ -185,11 +185,17 @@ answer, Claude Code takes the question as a no. A subagent may give a part of it
 What this does not do:
 
 - **It covers one session.** Two sessions open on the same project do not see each other's subagents.
+- **Paths are separated by commas.** After the 200th, the others are named and not compared.
 - **It is a declaration, not a fence.** A subagent that writes elsewhere is not stopped, and a dispatch that declares
   nothing is not looked at. A part of the line that is not understood is named and not compared.
 - **A dispatch that never became a subagent** holds its files for two minutes, because the gate is not told that you
   refused it.
 - `orchestration.overlap` set to `"warn"` only says so, and `"off"` does not look.
+
+A subagent that is over holds nothing, and a message starts it again. So the same gate looks at `SendMessage`: the
+subagent takes its files again, or the message is refused, or you are asked, by the table above. Claude Code's
+documentation says that hooks see every built-in tool but one, and this is not that one. The hook was tested by itself, not
+yet in a live session.
 
 ## Before the turns or the context run out
 
@@ -204,7 +210,12 @@ is measured.
 
 `emberdoor orchestration report` prints for each wave how many subagents left work on disk, how many were stopped at
 their limit, and how much interrupted work was salvaged. Work counts as salvaged only if the subagent, or a later one, finished
-it and a commit of it is on a branch or an artifact of it is on the blackboard when you run the report.
+it and its work is there when you run the report: an artifact on the blackboard, or a commit on a branch.
+
+A commit is the subagent's only if it was not there when the subagent started, and git named it in the output of the
+subagent's own command or it is in the worktree made for it. After an amend, a squash or a rebase the report
+looks for the content instead of the id. When nobody can tell, as with `git commit --quiet` in a folder that others use
+too, the report says "not known" and counts it neither as saved nor as lost.
 
 ## Loops with an end
 

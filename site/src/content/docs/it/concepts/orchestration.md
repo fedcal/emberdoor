@@ -197,11 +197,17 @@ lancia lui.
 Che cosa non fa:
 
 - **Vale per una sessione.** Due sessioni aperte sullo stesso progetto non vedono i subagenti l'una dell'altra.
+- **I percorsi si separano con la virgola.** Dopo il duecentesimo, gli altri vengono nominati e non confrontati.
 - **È una dichiarazione, non un recinto.** Un subagente che scrive altrove non viene fermato, e un lancio che non
   dichiara nulla non viene guardato. Una parte della riga che non si capisce viene nominata e non confrontata.
 - **Un lancio mai diventato un subagente** tiene i suoi file per due minuti, perché il gate non viene a sapere che lo
   hai rifiutato.
 - `orchestration.overlap` impostato a `"warn"` avvisa soltanto, e `"off"` non guarda.
+
+Un subagente che ha finito non tiene più nulla, e un messaggio lo fa ripartire. Perciò lo stesso gate guarda
+`SendMessage`: il subagente riprende i suoi file, oppure il messaggio viene rifiutato, oppure viene chiesto a te, secondo
+la tabella qui sopra. La documentazione di Claude Code dice che gli hook vedono tutti gli strumenti integrati tranne uno, che non
+è questo. L'hook è stato provato da solo, non ancora in una sessione reale.
 
 ## Prima che finiscano i turni o il contesto
 
@@ -217,7 +223,12 @@ della finestra, non viene misurato nulla.
 
 `emberdoor orchestration report` stampa per ogni ondata quanti subagenti hanno lasciato lavoro su disco, quanti sono stati
 fermati al loro limite e quanto lavoro interrotto è stato recuperato. Il lavoro conta come recuperato solo se il subagente, o uno
-successivo, lo ha finito e se, quando lanci il report, un suo commit è su un branch o un suo artefatto è sulla blackboard.
+successivo, lo ha finito e se quando lanci il report il lavoro c'è: un artefatto sulla blackboard o un commit su un branch.
+
+Un commit è del subagente solo se non c'era quando il subagente è partito, e se git lo ha nominato nell'output di un
+suo comando oppure se sta nel worktree creato per lui. Dopo un amend, uno squash o un rebase il report cerca il
+contenuto invece dell'id. Quando nessuno può saperlo, come con `git commit --quiet` in una cartella usata anche da altri, il
+report dice «not known» e non lo conta né come recuperato né come perso.
 
 ## Cicli che hanno una fine
 

@@ -15,17 +15,21 @@
 import { readHookInput, projectRoot, config, addContext, noOpinion, recordMetric, emberdoorInitialised } from '../lib/emberdoor.mjs';
 import { cardFor } from '../lib/lateral.mjs';
 import { folderNote } from '../lib/state-folder-rules.mjs';
-import { mainCheckout, startIds } from '../lib/orchestration/stops.mjs';
+import { keptIn, startIds } from '../lib/orchestration/stops.mjs';
+import { recordStart } from '../lib/orchestration/work.mjs';
 
 const input = await readHookInput();
 const root = projectRoot(input.cwd);
-if (!emberdoorInitialised(root)) noOpinion();
 // M101: one line per dispatch, so that `emberdoor orchestration report` can tell a subagent that never
-// came back from one that was never sent. Ids and the agent's name only.
-if (input.agent_type && config(root).enforcement !== 'off') {
-  const kept = mainCheckout(root);
-  recordMetric(emberdoorInitialised(kept) ? kept : root, { kind: 'subagent_start', agent: input.agent_type, ...startIds(input) });
+// came back from one that was never sent. Ids and the agent's name only. And how the repository stands now, so
+// that only what was not there yet can count as the agent's work.
+// An isolated subagent whose project does not commit its state folder is recorded in the main checkout.
+const kept = keptIn(root);
+if (input.agent_type && emberdoorInitialised(kept) && config(kept).enforcement !== 'off') {
+  recordStart(kept, input);
+  recordMetric(kept, { kind: 'subagent_start', agent: input.agent_type, ...startIds(input) });
 }
+if (!emberdoorInitialised(root)) noOpinion();
 
 const card = cardFor(input.agent_type, { lateralEnabled: config(root).lateral?.enabled === true });
 // Said to every agent, and only in a project whose state folder has an earlier name.

@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 /**
- * PreToolUse(Agent | Task) — before a subagent is sent out (ROADMAP M101, decisions D68 and D69).
+ * PreToolUse(Agent | Task | SendMessage) — before a subagent is sent out, or started again by a message (ROADMAP
+ * M101, decisions D68 and D69).
  *
  * Contract:
  *  1. `fan-out-overlap`. A dispatch whose prompt declares a write set (`Writes: a, b`, see
@@ -19,7 +20,10 @@
  *     refusals into a note. An unexpired override of the gate's id lets the dispatch go.
  *  5. An input that cannot be read is refused once the gate is on (fail closed).
  *  6. The journal is kept where the state folder is, in the main checkout if that has one. None is created.
- *  7. The journal of claims holds the declared paths, ids and times: no other text of the prompt.
+ *  7. A message to a subagent that is over starts it again: it is judged as in 1, with the files its dispatch declared
+ *     and those the message declares. A message to one at work, to one that declared nothing or to anybody else gets no
+ *     opinion, and 3 does not apply to messages.
+ *  8. The journal of claims holds the declared paths, ids and times: no other text of the prompt.
  */
 import fs from 'node:fs';
 import path from 'node:path';
@@ -50,7 +54,8 @@ if (!policy || policy.cfg.enforcement === 'off') noOpinion();
 const log = policy.root;
 if (problem) failClosed(policy.root, GATE, problem, input);
 const call = toolInputOf(input);
-if (!call || typeof call.prompt !== 'string') failClosed(policy.root, GATE, 'tool_input.prompt is missing', input);
+const isMessage = input.tool_name === 'SendMessage';
+if (!call || (!isMessage && typeof call.prompt !== 'string')) failClosed(policy.root, GATE, 'tool_input.prompt is missing', input);
 
 const settings = orchestrationSettings(policy.cfg);
 const soft = policy.cfg.enforcement === 'warn';
@@ -74,7 +79,7 @@ function answer(rule, refuses, reason, { unsure = false } = {}) {
 
 // 1. The context of the sender.
 const { at, checkpoint } = settings.contextPressure;
-if (checkpoint !== 'off') {
+if (checkpoint !== 'off' && !isMessage) {
   const run = currentRun(policy.root, input);
   if (!run && windowOf(input)) notes.push(`Emberdoor (\`${PRESSURE.id}\`): how full the context is could not be measured, because the transcript of this run cannot be read.`);
   const pressure = pressureOf(run, windowOf(input), at);
@@ -86,24 +91,45 @@ if (checkpoint !== 'off') {
 }
 
 // 2. The write sets of the subagents still running.
-const declared = settings.overlap === 'off' ? null : declaredWrites(call.prompt);
 const session = sessionDirName(input.session_id);
+/** Where the claims of the session are kept: `{ main, root, journal, name }`, or null when nothing is initialised. */
+function journalPlace() {
+  const main = mainCheckout(projectRoot(cwd));
+  const root = [main, mainCheckout(policy.root), policy.root].find(emberdoorInitialised);
+  const journal = path.join(paths(root).scratch, session, 'dispatches.jsonl');
+  return { main, root, journal, name: path.relative(root, journal).split(path.sep).join('/') };
+}
+/** The dispatch a message starts again, `{ origin, agent, paths, unread }`, or null: 7. */
+function startedAgain() {
+  const to = String(call.to ?? call.recipient ?? '');
+  if (!session || !to) return null;
+  const { root, journal, name } = journalPlace();
+  if (!fs.existsSync(journal)) return null;
+  let text = null;
+  try { text = readInside(root, journal); } catch { /* said below */ }
+  if (text === null) failClosed(policy.root, GATE, `${name} cannot be read: put a regular file there or remove it`, input);
+  const { claims } = parseJournal(text);
+  const { agentOf, stateOf } = sessionOf({ transcriptPath: input.transcript_path, silentMinutes: settings.silentMinutes, claims });
+  const origin = agentOf(to)?.call;
+  const own = claims.filter((c) => c.answer !== 'refused' && (c.id === origin || c.again === origin));
+  const more = declaredWrites(String(call.message ?? call.content ?? ''));
+  if (!origin || (!own.length && !more?.paths.length) || (own.length && stateOf(own.at(-1)).state === 'running')) return null;
+  return { origin, agent: own[0]?.agent ?? to, paths: [...new Set([...own.flatMap((c) => c.writes), ...(more?.paths ?? [])])], unread: more?.unread ?? [] };
+}
+const declared = settings.overlap === 'off' ? null : isMessage ? startedAgain() : declaredWrites(call.prompt);
 const id = typeof input.tool_use_id === 'string' && input.tool_use_id ? input.tool_use_id : null;
 const say = (text) => notes.push(`Emberdoor (\`${OVERLAP.id}\`): ${text}`);
 if (declared?.unread.length) say(`these parts of the \`Writes:\` line were not understood and are not compared: ${declared.unread.slice(0, SHOWN).map((u) => oneLine(u).slice(0, 120)).join('; ')}. Name files and folders, separated by commas, one with a space in backticks.`);
 if (declared?.paths.length && !(session && id)) say('the write set of this subagent was not compared with the others: the input has no session id or no call id.');
 if (declared?.paths.length && session && id) {
-  const main = mainCheckout(projectRoot(cwd));
-  const root = [main, mainCheckout(policy.root), policy.root].find(emberdoorInitialised);
-  const journal = path.join(paths(root).scratch, session, 'dispatches.jsonl');
-  const name = path.relative(root, journal).split(path.sep).join('/');
+  const { main, root, journal, name } = journalPlace();
   const put = (entry) => {
     try { safeAppend(root, journal, journalLine(entry)); } catch { failClosed(policy.root, GATE, `${name} cannot be written: put a regular file there or remove it`, input); }
   };
   let offset = 0;
   try { offset = fs.statSync(expandHome(input.transcript_path)).size; } catch { say('the transcript of this session cannot be read, so which subagents are over is not known: one that did not appear counts as running for two minutes only.'); }
   put({
-    id, agent: oneLine(call.subagent_type ?? 'general-purpose').slice(0, 80), by: input.agent_id ?? null, writes: declared.paths,
+    id, ...(isMessage && { again: declared.origin }), agent: isMessage ? declared.agent : oneLine(call.subagent_type ?? 'general-purpose').slice(0, 80), by: input.agent_id ?? null, writes: declared.paths,
     policy: settings.overlap === 'refuse' && !soft && !policyOverride(policy, OVERLAP.id) ? 'refuse' : 'warn', at: Date.now(), offset,
   });
   let text = null;
@@ -117,11 +143,12 @@ if (declared?.paths.length && session && id) {
   const refuses = settings.overlap === 'refuse' && !soft && !policyOverride(policy, OVERLAP.id);
   put({ id, answer: found.length && refuses ? (unsure ? 'ask' : 'refused') : 'go' });
   if (found.length) {
+    const who = isMessage ? 'the subagent this message starts again' : 'this subagent';
     const lines = found.flatMap(({ claim, pairs, why }) => pairs.map(([mine, theirs]) => `- ${oneLine(mine)}${mine === theirs ? '' : ` meets ${oneLine(theirs)}`}, given to ${oneLine(claim.agent)}${why ? ` (${why})` : ''}`));
     const list = `${lines.slice(0, SHOWN).join('\n')}${lines.length > SHOWN ? `\n- and ${lines.length - SHOWN} more` : ''}\n`;
     answer(OVERLAP, settings.overlap === 'refuse', unsure
-      ? `this subagent would write files that another one was given, and it is not known whether that one can still write them:\n${list}Let it go only if you know that the other one is over. Otherwise wait for it, or give this one other files.`
-      : `this subagent would write files that another one, still running, was given:\n${list}Give each its own files, or send this one out after the other has ended.`, { unsure });
+      ? `${who} would write files that another one was given, and it is not known whether that one can still write them:\n${list}Let it go only if you know that the other one is over. Otherwise wait for it, or give this one other files.`
+      : `${who} would write files that another one, still running, was given:\n${list}${isMessage ? 'Send the message after the other has ended.' : 'Give each its own files, or send this one out after the other has ended.'}`, { unsure });
   }
 }
 
