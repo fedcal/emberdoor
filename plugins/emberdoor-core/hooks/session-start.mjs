@@ -17,15 +17,16 @@ import { projectServerIsOurs } from '../lib/own-entries.mjs';
 import { folderNote } from '../lib/state-folder-rules.mjs';
 import { stateBases, stateName } from '../lib/state-folders.mjs';
 import { permissionRules, renamedRulesMessage, settingsFiles } from '../lib/renamed-rules.mjs';
-import { forgetSwitchedOffOffice } from '../lib/office-switched-off.mjs';
+import { tidySwitchedOffOffice } from '../lib/office-switched-off.mjs';
 
 const input = await readHookInput();
 const root = projectRoot(input.cwd);
 const p = paths(root);
 // In any project, set up or not: the record belongs to the person, and a plugin that is off cannot remove it.
 // Only when Claude Code started this hook: a test or a person who runs it by hand is no session of theirs.
-try { if (process.env.CLAUDE_PLUGIN_ROOT) forgetSwitchedOffOffice({ root }); } catch { /* `emberdoor uninstall` lists what is left */ }
-if (!fs.existsSync(p.base)) noOpinion();
+let officeText = null;
+try { if (process.env.CLAUDE_PLUGIN_ROOT) officeText = tidySwitchedOffOffice({ root, session: input.session_id }).join('\n\n') || null; } catch { /* the record stays, and `emberdoor uninstall` lists it */ }
+if (!fs.existsSync(p.base)) { if (officeText) emit({ systemMessage: officeText }); else noOpinion(); }
 const cfg = config(root);
 
 const parts = ['# Emberdoor project state'];
@@ -101,4 +102,5 @@ const context = preflightBlock + (note ? `${note}\n\n` : '') + (estimateTokens(b
   ? body.slice(0, budget * 4) + '\n\n(truncated to protect the session token budget)'
   : body);
 const payload = { hookSpecificOutput: { hookEventName: 'SessionStart', additionalContext: context } };
-emit(preflightText && tellOncePerSession(root, input.session_id, preflightText) ? { systemMessage: preflightText, ...payload } : payload);
+const forUser = [preflightText && tellOncePerSession(root, input.session_id, preflightText) ? preflightText : null, officeText].filter(Boolean).join('\n\n');
+emit(forUser ? { systemMessage: forUser, ...payload } : payload);
