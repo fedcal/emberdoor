@@ -3,7 +3,7 @@
  *
  *   pipelineFor(tenant, { stacks, exists }) -> { jobs, notes, problems }
  *     exists(path)   whether a file is in the project: for wrappers and files that name a version
- *   job = { id, on: 'change' | 'release', needs, always, secretsOf: environment | null, approvedBy: 'platform' | null, writesRecord, runsChange, steps }
+ *   job = { id, on: 'change' | 'release' | 'person', only: { job, environment } | null, needs, always, secretsOf: environment | null, approvedBy: 'platform' | null, writesRecord, runsChange, steps }
  *   step = what lib/deploy-job.mjs gives, or { id, use: name, ... } for what each platform does in its own way
  *
  * Who may do what (docs/adr/0009, section 2):
@@ -13,12 +13,13 @@
  * No job calls a model, and nothing runs on a schedule: an event of the project starts each one (REQ-DELIV-021, -058).
  * Where no platform holds production there is no job for it: a person deploys, and the last job says what the evidence is worth.
  */
-import { deployJob } from './deploy-job.mjs';
+import { deployJob, rehearsalJob, resumeJob } from './deploy-job.mjs';
 
 const CHANGE = ['--branch', { from: 'branch' }, '--commit', { from: 'commit' }];
 const RELEASE = ['--release', { from: 'release' }, '--commit', { from: 'commit' }];
+const ASKED = ['--release', { from: 'release' }];
 const COMMIT = ['--commit', { from: 'commit' }];
-const job = (more) => ({ needs: [], always: false, secretsOf: null, approvedBy: null, writesRecord: false, runsChange: false, ...more });
+const job = (more) => ({ needs: [], only: null, always: false, secretsOf: null, approvedBy: null, writesRecord: false, runsChange: false, ...more });
 
 /** The commands that build and test one component, or null when nothing says how. */
 function buildOf(component, { stacks, exists }) {
@@ -104,6 +105,23 @@ const evidenceJob = (production, needs) => job({
   steps: [...TRUSTED, { id: 'evidence', when: 'good', emberdoor: ['promote', '--check', production.id, ...RELEASE, '--read-only', '--before-approval', '--page'], summary: true }],
 });
 
+/** What a person starts by hand: a rehearsal of the way back, never in production, and the end of a halt. */
+function byPerson(tenant) {
+  const held = (e) => (e.approval === 'platform' ? 'platform' : null);
+  const one = (e, what, { id, steps }) => {
+    const only = { job: what, environment: e.id };
+    const own = job({ id, on: 'person', only, secretsOf: e, approvedBy: held(e), steps: [...TRUSTED, ...steps, keep(id)] });
+    return [own, { ...recordJob(`record-${id}`, 'person', [id]), only }];
+  };
+  const hasCommands = (e) => e.commands?.deploy && e.commands?.observe;
+  // Where nothing holds production, no job of ours is for it, not even one that only looks.
+  const ours = tenant.environments.filter((e) => hasCommands(e) && (e.role !== 'production' || held(e)));
+  return [
+    ...ours.filter((e) => e.role === 'acceptance').flatMap((e) => one(e, 'rehearse', rehearsalJob(tenant, e, { ask: ASKED }))),
+    ...ours.flatMap((e) => one(e, 'resume', resumeJob(e))),
+  ];
+}
+
 function jobsFor(tenant, builds) {
   const inOrder = [...tenant.environments].sort((a, b) => a.order - b.order);
   const withRole = (role) => inOrder.filter((e) => e.role === role);
@@ -131,5 +149,5 @@ export function pipelineFor(tenant, { stacks, exists }) {
     ...builds.filter((b) => b.build.noVersion).map(({ component: c }) => `${c.id}: no file says which version of its tool it wants, so the version of the runner is used`),
     ...(production && production.approval !== 'platform' ? ['production: nothing holds it, so no job deploys to it. A person does, after `promote --check`'] : []),
   ];
-  return { jobs: jobsFor(tenant, builds.map((b) => b.build)), notes, problems };
+  return { jobs: [...jobsFor(tenant, builds.map((b) => b.build)), ...byPerson(tenant)], notes, problems };
 }

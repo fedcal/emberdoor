@@ -28,6 +28,7 @@
  *                that ran, or any skipped, a `pass` is not one
  *   deployments  { environment, status, digests, rollback? }
  *   observations { environment, digests }                  what runs there, as the project's `observe` said
+ * environment = { id, runs[] }                            lib/environment-runs.mjs says what a run holds
  * release = { id, commit, tree, digests, previous: digests|null, items: [key], at, ref,
  *             deployments[], observations[], tests[], decisions[], displaced[], successors[] }
  *   commit       the very commit that the digests were built from: git is asked whether it holds a change
@@ -81,7 +82,14 @@ const test = fact({
 const deployment = fact({ environment: NAME, status: oneOf('started', 'succeeded', 'failed'), digests, rollback: maybe((v) => typeof v === 'boolean') });
 const observation = fact({ environment: NAME, digests });
 
+/** One run of the pipeline on an environment as a whole (lib/environment-runs.mjs). */
+const environmentRun = fact({
+  job: oneOf('rehearsal', 'deployment', 'resume'), ended: oneOf('good', 'bad'), onMain: (v) => typeof v === 'boolean', commit: COMMIT,
+  by: maybe(account), before: maybe(digests), asked: maybe(digests), after: maybe(digests),
+});
+
 const SHAPES = {
+  environment: shape({ id: NAME, runs: listOf(environmentRun) }),
   task: shape({
     id: isItemKey, project: maybe(re(/^[A-Za-z0-9][A-Za-z0-9._/-]{0,199}$/)),
     items: listOf(fact({ state: oneOf(...ITEM_STATES, 'unmapped'), assignee: maybe(account) })),

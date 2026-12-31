@@ -4,6 +4,7 @@
  *   readLedger(files, { tenant, kernel }) -> { subjects, results, problems }
  *       subjects = { task: Map, release: Map } of steps, results = the same of entries (lib/results.mjs)
  *       and evidence = Map of a commit to its reduced receipt (lib/receipt-evidence.mjs)
+ *       and runs = [{ environment, run }], copies of what happened to an environment, which open nothing
  *   fileOf(step), resultFileOf(entry) -> { path, bytes }
  *
  * Layout: tasks/<item>/<seq>.json and releases/<id>/<seq>.json, one step a file. Beside them, in
@@ -18,6 +19,7 @@ import { bytesOf, hashOf } from './advance.mjs';
 import { counting, isHeld, isReconciled, keptBy } from './history.mjs';
 import { entryBytes, entryId, problemInEntry } from './results.mjs';
 import { placeOfEvidence, problemInEvidence } from './receipt-evidence.mjs';
+import { placeOfRun, problemInRunEntry } from './environment-runs.mjs';
 import { caseTwin, isItemKey } from './ids.mjs';
 import { clean } from './text.mjs';
 
@@ -103,11 +105,18 @@ export function readLedger(files, { tenant, kernel }) {
   const found = { task: new Map(), release: new Map() };
   const results = { task: new Map(), release: new Map() };
   const evidence = new Map();
+  const runs = [];
   for (const [file, content] of files) {
     const proof = placeOfEvidence(file);
     if (proof) {
       const { entry, problem } = readEvidence(proof, content, { tenant });
       if (problem) problems.push({ path: file, message: problem }); else evidence.set(proof.commit, entry);
+      continue;
+    }
+    if (placeOfRun(file)) {
+      const { value: entry, problem } = readJson(content);
+      const wrong = problem ?? problemInRunEntry(entry, file, content.bytes, { tenant });
+      if (wrong) problems.push({ path: file, message: wrong }); else runs.push({ path: file, ...entry });
       continue;
     }
     const place = placeOf(file);
@@ -130,5 +139,5 @@ export function readLedger(files, { tenant, kernel }) {
       subjects[kind].set(id, c.steps);
     }
   }
-  return { subjects, results, evidence, problems: [...problems].sort((a, b) => (a.path < b.path ? -1 : 1)) };
+  return { subjects, results, evidence, runs, problems: [...problems].sort((a, b) => (a.path < b.path ? -1 : 1)) };
 }

@@ -24,7 +24,7 @@ import { clean } from './text.mjs';
 const COMMIT = /^[a-f0-9]{40,64}$/;
 const ID = /^[a-z0-9][a-z0-9-]{0,62}$/;
 const EXIT = { allowed: 0, refused: 1, 'could-not-measure': 2, waits: 2 };
-const REPORT = { command: 'promote', format: 1, tenant: null, to: null, subject: null, state: null, promotion: null, changes: null };
+const REPORT = { command: 'promote', format: 1, tenant: null, to: null, subject: null, state: null, promotion: null, changes: null, rollback: null };
 /** What each state of a release means for whoever wants to deploy it to production. Anything else has ended or never got there. */
 const ENDED = ['rejected', 'superseded', 'rolling_back', 'rolled_back', 'rollback_failed'];
 const APPROVED = ['deploying', 'verifying', 'live'];
@@ -59,6 +59,8 @@ function productionVerdict(verdict, state, approval, beforeApproval) {
   return ['waits', approval.kind === 'manual' ? 'evidence complete, approval not enforced: a person deploys by hand, and nothing here says yes for them' : `it waits: the release is ${state}, and nobody has approved it on the platform`];
 }
 
+const backOf = ({ possible, rehearsal }) => ({ possible, rehearsal });
+const CANNOT = 'cannot be rolled back';
 function judgedRelease({ tenant, proofs, now, ledger }, result, { name, commit, beforeApproval }) {
   const to = tenant.environments.find((e) => e.id === name) ?? null;
   const { facts: release, steps } = result;
@@ -66,7 +68,7 @@ function judgedRelease({ tenant, proofs, now, ledger }, result, { name, commit, 
   const tasks = proofs.tasksOf(release, now);
   const candidates = proofs.candidates(ledger);
   const same = commit && commit !== release.commit ? [{ id: 'asked-commit', status: 'fail', reason: 'the pipeline runs on another commit than the one of this release', ref: null }] : [];
-  const checks = [...same, ...judgeRelease({ tenant, to, name: clean(name), release, tasks, candidates, at: now, cutAt: cutAt(steps) })];
+  const checks = [...same, ...judgeRelease({ tenant, to, name: clean(name), release, tasks, candidates, at: now, cutAt: cutAt(steps), extra: proofs.extra(tenant, to, now) })];
   const found = verdictOf(checks);
   const approval = to?.role === 'production' ? approvalOf(release, to, state, tasks) : null;
   const [verdict, why] = approval ? productionVerdict(found, state, approval, beforeApproval) : ENDED.includes(state) ? ['refused', `the release is ${state}`] : [found, null];
@@ -74,12 +76,13 @@ function judgedRelease({ tenant, proofs, now, ledger }, result, { name, commit, 
   // What runs there now, as the platform says it: null for a component that nobody saw there.
   const present = lastOf(release.observations, (o) => o.environment === name && o.at < now)?.digests ?? (to?.role === 'production' ? release.previous : null) ?? [];
   const changes = release.digests.map(({ component, digest }) => ({ id: component, present: present.find((p) => p.component === component)?.digest ?? null, next: digest }));
-  return { verdict, reason: why ?? firstReason(checks), state, promotion, changes };
+  return { verdict, reason: why ?? firstReason(checks), state, promotion, changes, rollback: to?.role === 'production' ? backOf(proofs.wayBack(tenant, to, now)) : null };
 }
 
 function judgedTask({ tenant, proofs, now, ledger }, result, { name, commit }) {
   const to = tenant.environments.find((e) => e.id === name) ?? null;
   const checks = judgeTask({ tenant, to, name: clean(name), task: result.facts, commit, candidates: proofs.candidates(ledger), at: now });
+  if (to) checks.push(...proofs.extra(tenant, to, now));
   if (to && to.role !== 'development') checks.push({ id: 'role', status: 'fail', reason: `only a release goes to ${to.id}: one task goes to development`, ref: null });
   const candidate = result.facts.candidates.find((c) => c.commit === commit);
   const verdict = verdictOf(checks);
@@ -121,7 +124,7 @@ export async function promote(ctx, options) {
   if (own?.outcome === 'could-not-measure' && own.unconfirmed.length && result?.facts) return end({ ...base, state: own.state ?? null }, 'refused', `the record holds a step that nothing confirms: ${own.reason}`);
   const j = release ? judgedRelease(seen, result, { name, commit: options.commit, beforeApproval: options['before-approval'] }) : judgedTask(seen, result, { name, commit: options.commit });
   const unread = j.verdict === 'allowed' && own.outcome !== 'ok';
-  return end(base, unread ? 'could-not-measure' : j.verdict, unread ? own.reason ?? r.reason : j.reason, { state: j.state, changes: j.changes ?? null, promotion: unread ? { ...j.promotion, verdict: 'could-not-measure' } : j.promotion });
+  return end(base, unread ? 'could-not-measure' : j.verdict, unread ? own.reason ?? r.reason : j.reason, { state: j.state, changes: j.changes ?? null, rollback: j.rollback ?? null, promotion: unread ? { ...j.promotion, verdict: 'could-not-measure' } : j.promotion });
 }
 
 const MARK = { pass: 'yes', fail: 'NO', 'could-not-measure': 'not measured' };
@@ -129,6 +132,7 @@ const WORDS = { allowed: 'Allowed', refused: 'Refused', waits: 'Not yet', 'could
 /** What a person sees on the platform just before the approval (REQ-DELIV-063): the same answer, as a list that cannot carry markup, a mention or a secret. */
 const asPage = (r, { findSecret }) => publishedList([
   ...(r.to ? [`Environment: ${r.to}`] : []),
+  ...(r.rollback?.possible ? [`Can be rolled back. Last rehearsal: ${r.rollback.rehearsal ? `${r.rollback.rehearsal.at} (${r.rollback.rehearsal.ref})` : 'none that counts'}`] : []),
   ...(r.changes ?? []).map((c) => `${c.id}: ${c.present ?? 'not known'} -> ${c.next}`),
   ...(r.promotion ? [`Tasks: ${r.promotion.tasks.join(', ') || 'none'}`] : []),
   ...sentences(r).split('\n'),
@@ -137,6 +141,7 @@ export const renderPromote = (r, options = {}, kernel = null) => (options.page ?
 function sentences(r) {
   const p = r.promotion;
   return [
+    ...(r.rollback?.possible === false ? [`${r.subject.id} ${CANNOT} in ${clean(r.to)}`] : []),
     ...(r.subject ? [`${r.subject.kind} ${clean(r.subject.id)} to ${clean(r.to)}${r.state ? `: ${r.state} in the record` : ''}`] : []),
     ...(p ? [`  built from commit ${clean(p.source.commit)}`, ...p.components.map((c) => `  ${clean(c.id)}  ${c.digest}`),
       ...p.checks.map((c) => `  ${MARK[c.status].padEnd(14)}${clean(c.id)}${c.reason ? `: ${clean(c.reason, 300)}` : ''}${c.ref ? ` (${clean(c.ref)})` : ''}`)] : []),

@@ -39,6 +39,31 @@ function wayBack(environment, components) {
   return [...steps, { id: 'returned', when: { after: 'decide', bad }, emberdoor: ['observe', environment.id, '--expect', FILES.before, '--json'], into: FILES.returned }];
 }
 
+/**
+ * A rehearsal of the way back (REQ-DELIV-044): the version that is asked for, then the one of before again, and that one is tested.
+ * It runs in an environment that is not production, with the commands that production uses. No step after a failed one runs, except the way back.
+ */
+export function rehearsalJob(tenant, environment, { ask }) {
+  const components = componentsOf(tenant, environment);
+  const minutes = environment.timeoutMinutes ?? DEFAULT_MINUTES;
+  const after = { after: 'decide' };
+  return {
+    id: `rehearse-${environment.id}`, environment,
+    steps: [
+      { id: 'before', when: 'good', emberdoor: ['observe', environment.id, '--json'], into: FILES.before },
+      { id: 'decide', when: 'good', emberdoor: ['promote', '--check', environment.id, ...ask, '--read-only', '--json'], into: FILES.decided },
+      ...components.map((c, i) => deployStep(environment, `deploy-${c.id}`, c, FILES.decided, i === 0 ? 'good' : { after: `deploy-${components[i - 1].id}` })),
+      { id: 'settled', when: after, emberdoor: ['observe', environment.id, '--expect', FILES.decided, '--before', FILES.before, '--json'], into: FILES.after },
+      ...[...components].reverse().map((c) => deployStep(environment, `back-${c.id}`, c, FILES.before, after)),
+      { id: 'returned', when: after, emberdoor: ['observe', environment.id, '--expect', FILES.before, '--json'], into: FILES.returned },
+      ...(environment.commands.verify ? [{ id: 'verify', when: 'good', command: environment.commands.verify, minutes }] : []),
+    ],
+  };
+}
+
+/** The end of a halt (REQ-DELIV-046): somebody starts it with a reason, and it is good only when every target could be seen. It deploys nothing. */
+export const resumeJob = (environment) => ({ id: `resume-${environment.id}`, environment, steps: [{ id: 'seen', when: 'good', emberdoor: ['observe', environment.id, '--json'], into: FILES.after }] });
+
 export function deployJob(tenant, environment, { ask }) {
   const components = componentsOf(tenant, environment);
   const deploys = components.map((c, i) => deployStep(environment, `deploy-${c.id}`, c, FILES.decided, i === 0 ? 'good' : { after: `deploy-${components[i - 1].id}` }));

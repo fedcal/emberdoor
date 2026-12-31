@@ -255,6 +255,7 @@ It answers whether one exact version may go to one environment, and deploys noth
 | `state` | string or null | the recorded state after the record was brought up to date |
 | `promotion` | object or null | `promotion.v1`: every check with `status`, `reason` and `ref`, the digests that were judged, and for production the approval. Null when the record or a platform already said no |
 | `changes[]` | `{ id, present, next }` or null | for a release: the digest that runs there now, as the platform says it, and the one that would. `present` is null when nobody saw one |
+| `rollback` | `{ possible, rehearsal: { at, ref } or null }` or null | for production: whether the release can be rolled back, and the last rehearsal that counts |
 | `reason` | string or null | the first thing that is in the way, or what is still awaited |
 
 With `--before-approval`, `allowed` means only that the evidence is complete. Say so, and never "approved".

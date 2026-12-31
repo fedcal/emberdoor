@@ -19,9 +19,9 @@ const running = (job) => job.steps.map((s) => s.run ?? '').join('\n');
 const takes = (job) => job.steps.filter((s) => s.uses?.startsWith('actions/checkout@')).map((s) => s.with.ref);
 
 describe('what starts it and what it calls (-021, -058)', () => {
-  test('no schedule and no model: only a change and a published release start it', () => {
+  test('no schedule and no model: only a change, a published release and a person start it', () => {
     const { raw, read, text } = generated();
-    assert.deepEqual(Object.keys(raw.on).sort(), ['pull_request', 'release']);
+    assert.deepEqual(Object.keys(raw.on).sort(), ['pull_request', 'release', 'workflow_dispatch']);
     assert.deepEqual(problemsIn(read, { tenant: tenant(), models: MODELS, own: true }), []);
     assert.doesNotMatch(text, /cron|schedule:/);
   });
@@ -32,10 +32,19 @@ describe('what starts it and what it calls (-021, -058)', () => {
     for (const l of uses) assert.match(l, /@[a-f0-9]{40} # v\d+\.\d+\.\d+$/);
   });
   test('it goes through every step of the cycle, and stops before production', () => {
-    assert.deepEqual(Object.keys(jobs), ['build', 'end-to-end', 'record-build', 'record-release', 'deploy-development', 'functional-development', 'look-development', 'record-development',
+    assert.deepEqual(Object.keys(jobs).filter((id) => !/rehearse|resume/.test(id)), ['build', 'end-to-end', 'record-build', 'record-release', 'deploy-development', 'functional-development', 'look-development', 'record-development',
       'deploy-acceptance', 'functional-acceptance', 'look-acceptance', 'record-acceptance', 'evidence', 'deploy-production', 'functional-production', 'look-production', 'record-production'].filter((id) => jobs[id]));
     assert.deepEqual(jobs['deploy-production'].needs, ['evidence']);
     assert.match(running(jobs.evidence), /promote --check production .*--before-approval/);
+  });
+  test('a rehearsal and the end of a halt are started by a person alone, and nothing is rehearsed in production', () => {
+    const { raw } = generated();
+    const byHand = Object.entries(raw.jobs).filter(([id]) => /rehearse|resume/.test(id));
+    for (const [id, j] of byHand) assert.match(j.if, /workflow_dispatch' && inputs\.job == '(rehearse|resume)' && inputs\.environment == '/, id);
+    assert.deepEqual(byHand.map(([id]) => id).filter((id) => !id.startsWith('record-')), ['rehearse-acceptance', 'resume-development', 'resume-acceptance', 'resume-production']);
+    assert.equal(raw.on.workflow_dispatch.inputs.reason.required, true);
+    for (const [id, j] of Object.entries(raw.jobs).filter(([name]) => name.startsWith('resume-'))) assert.doesNotMatch(running(j), /deploy\.mjs/, id);
+    assert.equal(raw.jobs['resume-production'].environment, 'production');
   });
   test('where nothing holds production there is no job for it, and the file says so', () => {
     const g = generated((t) => { t.environments.find((e) => e.role === 'production').approval = 'manual'; });

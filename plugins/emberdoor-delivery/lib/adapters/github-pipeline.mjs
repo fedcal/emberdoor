@@ -15,12 +15,26 @@ export const PUBLIC_REPOSITORY = 'https://github.com/fedcal/emberdoor';
 const EVENTS = {
   change: "github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository",
   release: "github.event_name == 'release'",
+  person: "github.event_name == 'workflow_dispatch'",
 };
 /** The values of the event that a step may use, as names of environment variables. */
 const FROM = { branch: 'EMBERDOOR_BRANCH', commit: 'EMBERDOOR_COMMIT', release: 'EMBERDOOR_RELEASE' };
 const EVENT_ENV = {
   change: { EMBERDOOR_BRANCH: '${{ github.head_ref }}', EMBERDOOR_COMMIT: '${{ github.event.pull_request.head.sha }}' },
   release: { EMBERDOOR_RELEASE: '${{ github.event.release.tag_name }}', EMBERDOOR_COMMIT: '${{ github.sha }}' },
+  person: { EMBERDOOR_RELEASE: '${{ inputs.release }}', EMBERDOOR_COMMIT: '${{ github.sha }}' },
+};
+/** The ids are the ones of the delivery file: small letters, digits and hyphens. */
+const onlyFor = (only) => (only ? ` && inputs.job == '${only.job}' && inputs.environment == '${only.environment}'` : '');
+/** What a person fills in to start a job by hand. The reason stays in the run, beside the name of who started it. */
+const formOf = (jobs) => {
+  const asked = jobs.filter((j) => j.only);
+  const choice = (description, key) => ({ description, required: true, type: 'choice', options: [...new Set(asked.map((j) => j.only[key]))] });
+  return {
+    job: choice('What to do', 'job'), environment: choice('Where', 'environment'),
+    release: { description: 'For a rehearsal: the release to deploy and to take back', required: false, type: 'string' },
+    reason: { description: 'Why', required: true, type: 'string' },
+  };
 };
 const READS = { contents: 'read', actions: 'read', checks: 'read', deployments: 'read', issues: 'read', 'pull-requests': 'read', statuses: 'read' };
 const TOKEN = '${{ github.token }}';
@@ -151,7 +165,7 @@ function jobOf(job, options) {
   const reader = job.runsChange ? {} : { [tenant.forge.credentials?.token ?? 'GH_TOKEN']: TOKEN };
   const group = e ? e.id : job.writesRecord ? 'record' : null;
   return {
-    if: `\${{ ${job.always && job.needs.length ? '!cancelled() && ' : ''}${EVENTS[job.on]} }}`,
+    if: `\${{ ${job.always && job.needs.length ? '!cancelled() && ' : ''}${EVENTS[job.on]}${onlyFor(job.only)} }}`,
     ...(job.needs.length ? { needs: job.needs } : {}), 'runs-on': 'ubuntu-latest', permissions: permissionsOf(job),
     ...(e ? { environment: e.forgeEnvironment ?? e.id } : {}),
     // One at a time, and none that waits is dropped.
@@ -178,7 +192,8 @@ export function render(jobs, { tenant, actions, emberdoorAt, notes = [] }) {
   withoutExpressions(tenant);
   const body = {
     name: 'emberdoor-delivery',
-    on: { pull_request: { branches: [tenant.forge.defaultBranch ?? 'main'] }, release: { types: ['published'] } },
+    on: { pull_request: { branches: [tenant.forge.defaultBranch ?? 'main'] }, release: { types: ['published'] }, ...(jobs.some((j) => j.only) ? { workflow_dispatch: { inputs: formOf(jobs) } } : {}) },
+    ...(jobs.some((j) => j.only) ? { 'run-name': "${{ github.event_name == 'workflow_dispatch' && format('{0} {1}: {2}', inputs.job, inputs.environment, inputs.reason) || '' }}" } : {}),
     permissions: {},
     jobs: Object.fromEntries(jobs.map((j) => [j.id, jobOf(j, { tenant, actions, emberdoorAt })])),
   };

@@ -21,7 +21,7 @@ export const DOES_NOT_PROVE = Object.freeze([
   'That a step or a result is true: one can be added by whoever may write to the branch, and it passes here.',
   'Which run wrote a step, and with which version of the delivery file: only that run said so.',
   'That the branch was not rewritten before this clone first read it.',
-  'Receipts, rehearsals and the end of a halt are held by the record only; for the rest, ask the platform that each step names.',
+  'Receipts are held by the record only; for the rest, ask the platform that each step names.',
 ]);
 
 /** The record as this clone has it, after a fetch when asked. */

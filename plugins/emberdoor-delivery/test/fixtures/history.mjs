@@ -19,6 +19,9 @@ export const PASSING = {
 };
 
 const test = (n, kind, status, more = {}) => ({ kind, status, ran: 12, skipped: 0, at: at(n), ref: `run/${1000 + n}`, ...more });
+/** A rehearsal that counts: another version, and back again, some hours before the release. */
+export const rehearsal = (more = {}) => ({ job: 'rehearsal', ended: 'good', onMain: true, by: person('1003'), before: digestsOf('r5'), asked: digestsOf('r6'), after: digestsOf('r5'), at: at(-600), ref: 'run/900', ...more });
+
 const copy = (value, edit) => { const v = structuredClone(value); edit?.(v); return v; };
 
 export const taskFacts = (edit) => copy({
