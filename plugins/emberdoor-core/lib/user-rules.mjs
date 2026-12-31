@@ -76,6 +76,7 @@ function ruleProblems(rule) {
       .map((f) => `${at}: "${f}" has no effect on kind "${rule.kind}"`),
     ...[...(rule.paths ?? []), ...(rule.except ?? [])].map(globProblem).filter(Boolean).map((p) => `${at}: ${p}`),
   ];
+  if (rule.origin && !(rule.examples?.stops && rule.examples?.passes)) problems.push(`${at}: a rule that began as a correction needs "examples" with one that stops and one that passes`);
   if (typeof rule.pattern === 'string') {
     try { new RegExp(rule.pattern); } catch (err) { problems.push(`${at}: the pattern is not a valid regular expression (${err.message})`); }
   }
@@ -92,7 +93,11 @@ export function rulesProblems(data) {
   for (const { id } of data.rules) { if (seen.has(id)) twice.add(id); seen.add(id); }
   const globs = data.rules.flatMap((r) => [...(r.paths ?? []), ...(r.except ?? [])]);
   const chars = globs.reduce((n, g) => n + g.length, 0);
+  const packs = (data.packs ?? []).map((p) => p.name);
   return [
+    ...(data.pack && data.packs ? ['"pack" makes a file a pack, and "packs" lists what was installed in one; a file has one of the two'] : []),
+    ...packs.filter((p, i) => packs.indexOf(p) !== i).map((p) => `the pack "${p}" is listed twice`),
+    ...data.rules.filter((r) => r.pack && !packs.includes(r.pack)).map((r) => `rule "${r.id}" says it is from the pack "${r.pack}", which "packs" does not list`),
     ...(globs.length > MAX_GLOBS ? [`the rules hold ${globs.length} globs; a file can hold ${MAX_GLOBS}`] : []),
     ...(chars > MAX_GLOB_CHARS ? [`the globs hold ${chars} characters together; a file can hold ${MAX_GLOB_CHARS}`] : []),
     ...[...twice].map((id) => `rule "${id}" is written twice; an id names one rule`),
@@ -101,7 +106,7 @@ export function rulesProblems(data) {
 }
 
 /**
- * Read one rules file: `{ state, file, mode, rules, problems }`.
+ * Read one rules file: `{ state, file, mode, rules, problems, pack, packs }`.
  *
  * `state` is `absent` (no file: no rules, and nothing is wrong), `ok`, `unreadable` (it is there and
  * could not be read as JSON) or `invalid` (it was read and cannot be applied). A link is not
@@ -109,7 +114,7 @@ export function rulesProblems(data) {
  */
 export function readRulesFile(file) {
   const result = (state, problems = [], data = null) => ({
-    state, file, problems: problems.map(cut), mode: data?.mode ?? null, rules: data?.rules ?? [],
+    state, file, problems: problems.map(cut), mode: data?.mode ?? null, rules: data?.rules ?? [], pack: data?.pack ?? null, packs: data?.packs ?? [],
   });
   let text;
   try {

@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://fedcal.github.io/emberdoor/schemas/rules.v1.schema.json",
   "title": "Project rules",
-  "description": "A project's own rules, kept in .emberdoor/rules.json and applied by the write and shell gates. A rule can only stop or warn; it can never allow what a built-in gate stops. The fields each kind needs, the globs that can never match, and the size of the file and of all its globs together are checked in lib/user-rules.mjs.",
+  "description": "[experimental] It can change until the release that first carries it freezes it. A project's own rules, kept in .emberdoor/rules.json and applied by the write and shell gates. A rule can only stop or warn; it can never allow what a built-in gate stops. The fields each kind needs, the globs that can never match, and the size of the file and of all its globs together are checked in lib/user-rules.mjs.",
   "type": "object",
   "additionalProperties": false,
   "required": ["schema", "rules"],
@@ -13,6 +13,31 @@
       "type": "string",
       "pattern": "^[a-z0-9][a-z0-9-]{0,39}$",
       "description": "The work mode that is on. Rules of kind mode that name it apply; absent means no mode is on."
+    },
+    "pack": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "version"],
+      "description": "Makes this file a rule pack, which `emberdoor rules install` adds to a rules file.",
+      "properties": {
+        "name": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]{0,63}$" },
+        "version": { "type": "string", "pattern": "^\\d{1,6}\\.\\d{1,6}\\.\\d{1,6}$" }
+      }
+    },
+    "packs": {
+      "type": "array",
+      "maxItems": 50,
+      "description": "The packs whose rules are in this file, as they were installed. Written by `emberdoor rules install`.",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["name", "version", "sha256"],
+        "properties": {
+          "name": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]{0,63}$" },
+          "version": { "type": "string", "pattern": "^\\d{1,6}\\.\\d{1,6}\\.\\d{1,6}$" },
+          "sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$", "description": "Of the rules as installed, so that a later change shows." }
+        }
+      }
     },
     "rules": {
       "type": "array",
@@ -31,6 +56,18 @@
           "action": { "type": "string", "enum": ["block", "warn"], "description": "block: the call does not run. warn: it runs, and the message is added to the agent's context." },
           "message": { "type": "string", "minLength": 1, "maxLength": 1000, "description": "What the agent is told, word for word." },
           "reason": { "type": "string", "minLength": 1, "maxLength": 1000, "description": "Why the rule exists. The agent is told this too, after the message." },
+          "pack": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]{0,63}$", "description": "The pack this rule was installed from. Take the field out to make the rule your own." },
+          "origin": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["candidate", "acceptedBy", "on"],
+            "description": "For a rule that began as a correction: which one, and the person who accepted it. Such a rule needs an example that stops and one that passes.",
+            "properties": {
+              "candidate": { "type": "string", "pattern": "^c-[0-9a-f]{12}$" },
+              "acceptedBy": { "type": "string", "minLength": 1, "maxLength": 200 },
+              "on": { "type": "string", "format": "date" }
+            }
+          },
           "expires": { "type": "string", "format": "date", "description": "The last day the rule applies." },
           "paths": {
             "type": "array",

@@ -1187,6 +1187,8 @@ function help() {
                                 its examples say? exits 0, 1 or 2; an agent's writes are held to them from the first session
   emberdoor rules list            the same rules in words, and which are in force; the ones you keep for every project too
   emberdoor rules example         a valid rules file to start from, on standard output
+  emberdoor rules install <pack.json> [--project]   add a pack of rules to the ones you keep for every project, or to this
+                                project's; two packs that speak about the same files are refused, with both names
   emberdoor rules audit           which rules of your CLAUDE.md files a gate enforces here, which a hook could enforce and
                                 none does, and which no hook can decide; exits 0, 1 or 2, no model call [--json] [<file.md> ...]
   emberdoor gates report          count blocked, escalated and overridden gate events per built-in gate id

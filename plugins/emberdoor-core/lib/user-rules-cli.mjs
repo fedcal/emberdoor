@@ -4,20 +4,22 @@
  *   emberdoor rules check     can the file be applied, and does each rule do what its examples say?
  *   emberdoor rules list      the rules in plain words, and which are in force today
  *   emberdoor rules example   a valid starting file on standard output
+ *   emberdoor rules install   add the rules of a pack to the person's rules, or the project's (lib/rule-packs.mjs)
  *   emberdoor rules audit     which rules of the CLAUDE.md files a gate enforces (lib/rules-audit.mjs)
  *
  * Exit codes follow the check convention: 0 every rule holds, 1 findings, 2 could not measure (no
- * file, one that cannot be read, or examples that take longer than the limit). Reads only; the file is changed by a person, or by an agent
- * whose change a person confirms.
+ * file, one that cannot be read, or examples that take longer than the limit). Only `install` writes; the file is otherwise changed by a person,
+ * or by an agent whose change a person confirms.
  */
 import path from 'node:path';
 import { policyChain } from './emberdoor.mjs';
 import { stateName } from './state-folders.mjs';
+import { changedPacks, installPack, meetingText, packsThatMeet } from './rule-packs.mjs';
 import { auditCommand } from './rules-audit.mjs';
 import { gatesCommand, readGateLog, RULE_ID } from './gates-report.mjs';
 import { RULES_FILE, readRulesFile, rulesFiles, expired, exampleFailures, patternClock } from './user-rules.mjs';
 
-const USAGE = 'usage: emberdoor rules check|list [--file <path>] [--on YYYY-MM-DD] [--json] | example | audit [--json] [<file.md> ...]';
+const USAGE = 'usage: emberdoor rules check|list [--file <path>] [--on YYYY-MM-DD] [--json] | example | audit [--json] [<file.md> ...] | install <pack.json> [--project]';
 const DAY = /^\d{4}-\d{2}-\d{2}$/;
 
 /** The starting file: one rule of each kind, each with an example that stops and one that passes. */
@@ -78,9 +80,13 @@ function exampleFindings(rule, clock) {
  * many rules were looked at whole. The rule during which the clock runs out is not one of them: its
  * examples were cut short, so a timeout there says nothing about its pattern.
  */
-function examine({ rules, mode }, on, clock) {
-  const findings = rules.filter((r) => expired(r, on))
-    .map((r) => ({ rule: r.id, kind: 'rule-expired', message: `it stopped applying after ${r.expires}; renew the date or remove the rule` }));
+function examine({ rules, mode, packs }, on, clock) {
+  const meetings = packsThatMeet(rules, clock);
+  const findings = [
+    ...rules.filter((r) => expired(r, on)).map((r) => ({ rule: r.id, kind: 'rule-expired', message: `it stopped applying after ${r.expires}; renew the date or remove the rule` })),
+    ...(meetings ?? []).map((m) => ({ rule: null, kind: 'packs-meet', message: meetingText(m) })),
+    ...changedPacks({ packs, rules }).map((name) => ({ rule: null, kind: 'pack-changed', message: `the rules of the pack "${name}" are not the ones that were installed; put them back, or take "pack" out of the ones that are now yours and the pack out of "packs"` })),
+  ];
   let checked = 0;
   for (const rule of rules) {
     const found = clock.left() > 0 ? exampleFindings(rule, clock) : [];
@@ -135,6 +141,13 @@ const BOUNDARY = 'A rule reads the call an agent makes. A program that the call 
 
 /** Run `emberdoor rules <args>` and return the exit code. */
 export function rulesCommand(args, { root, out = console.log, errOut = console.error } = {}) {
+  if (args[0] === 'install') {
+    const files = args.slice(1).filter((a) => a !== '--project');
+    if (files.length !== 1 || files[0].startsWith('--')) { errOut(USAGE); return 2; }
+    const { code, lines } = installPack(path.resolve(files[0]), { root, project: args.includes('--project') });
+    lines.forEach(code ? errOut : out);
+    return code;
+  }
   if (args[0] === 'audit') return auditCommand(args.slice(1), { root, out, errOut });
   const opt = parse(args);
   if (!opt) { errOut(USAGE); return 1; }
