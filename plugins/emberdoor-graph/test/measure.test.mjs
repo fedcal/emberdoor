@@ -91,3 +91,17 @@ test('REQ-GRAPH-011: a claim wrapped over two lines is one sentence; two sentenc
 test('REQ-GRAPH-011: no README, site or plugin page of this repository claims a saving', checkout, () => {
   assert.deepEqual(unbackedClaims(ROOT, repositoryTexts(ROOT)), []);
 });
+
+test('REQ-GRAPH-011: every README, site page and plugin page is read, and a page about the graph need not name it', () => {
+  const claim = 'The project graph spends fewer tokens.\n';
+  const own = 'It spends fewer tokens than Grep.\n';
+  const root = project({
+    'README.md': claim, 'evals/README.md': claim, 'plugins/emberdoor-pmo/README.md': claim, 'plugins/emberdoor-core/agents/a.md': claim,
+    'plugins/emberdoor-core/README.md': own, 'site/src/content/docs/en/start/x.mdx': claim, 'site/src/content/docs/en/plugins/graph.md': own,
+    'plugins/emberdoor-graph/README.md': own, 'plugins/emberdoor-graph/test/t.md': claim, 'node_modules/x/README.md': claim, 'site/src/content/docs/en/project/roadmap.md': claim,
+  });
+  assert.deepEqual(unbackedClaims(root, repositoryTexts(root)).sort(), [
+    'README.md:1', 'evals/README.md:1', 'plugins/emberdoor-core/agents/a.md:1', 'plugins/emberdoor-graph/README.md:1', 'plugins/emberdoor-pmo/README.md:1',
+    'site/src/content/docs/en/plugins/graph.md:1', 'site/src/content/docs/en/start/x.mdx:1',
+  ]);
+});
