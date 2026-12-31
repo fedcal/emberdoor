@@ -23,10 +23,12 @@ const NOT_COMMANDS = new Set(['-n', '-t', '-s', '-c', '-S', '-j', '--jobs']);
 const SSH_TAKES = new Set([...'bcDEeFIiJLlmOopQRSWw'].map((c) => `-${c}`));
 const WORDS_BEFORE = new Set(['!', 'if', 'then', 'else', 'elif', 'while', 'until', 'do', '{', '}', 'coproc']);
 
+/** By name, with or without the version some packages add to it: nmap-7.95. */
+const lookUp = (word, programs) => programs.get(plainName(word)) ?? programs.get(plainName(word).replace(/-\d[\d.]*$/, ''));
 const bare = (text) => text.replace(/[\\`]\r?\n/g, '').replace(/["'`\\^]/g, '').toLowerCase();
 /** Every listed program named in a text, its backslashes read as escapes and as folders. */
 const namedIn = (text, programs) => [text, text.replaceAll('\\', '/')]
-  .flatMap((t) => bare(t).match(/[a-z0-9][a-z0-9._+-]*/g) ?? []).map((w) => programs.get(plainName(w))).filter(Boolean);
+  .flatMap((t) => bare(t).match(/[a-z0-9][a-z0-9._+-]*/g) ?? []).map((w) => lookUp(w, programs)).filter(Boolean);
 const mentions = (text, programs) => namedIn(text, programs).length > 0;
 
 const HIDDEN = /\$['"]|-e[a-z]*\s+["']?[A-Za-z0-9+/=]{16,}/i;
@@ -38,7 +40,7 @@ export function mayStart(command, programs) {
 }
 
 /** The program a word names, read with its backslashes as folders and as escapes. */
-const programOf = (word, programs) => programs.get(plainName(word)) ?? programs.get(plainName(String(word).replaceAll('\\', ''))) ?? programs.get(plainName(word).replace(/-\d[\d.]*$/, ''));
+const programOf = (word, programs) => lookUp(word, programs) ?? lookUp(String(word).replaceAll('\\', ''), programs);
 /** Some listed names are also ordinary words. In this folder, or as a package or a service, they are somebody's own program. */
 const isOwn = (word, spec) => spec.ordinary && spec.reads !== 'none' && /^\.[/\\][^/\\]+$/.test(word);
 
