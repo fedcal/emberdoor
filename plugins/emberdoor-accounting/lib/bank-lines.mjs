@@ -7,10 +7,10 @@
  *                                              of the other side it may be, and nobody chose
  *
  * `spec` says how this bank writes things: dateColumn, amountColumn (or inColumn and outColumn), textColumn, dateFormat,
- * decimal, currency. A line that speaks of another currency stops the reading. Nothing is guessed: "01/02/2026" is two days, "1.234" two amounts, and two payments of one amount may be either.
+ * decimal, currency; and, where the file leaves a doubt about its currency, the settings of lib/currency-marks.mjs. A line that speaks of another currency stops the reading. Nothing is guessed: "01/02/2026" is two days, "1.234" two amounts, and two payments of one amount may be either.
  */
 import { parseAmount } from './amount.mjs';
-import { currencyClash, currencyNotice } from './currency-marks.mjs';
+import { SETTINGS, readCurrency, settingProblems } from './currency-marks.mjs';
 import { kernel } from './kernel.mjs';
 
 const DAY_MS = 86_400_000;
@@ -19,7 +19,7 @@ export const DATE_FORMATS = Object.freeze({
   'DD/MM/YYYY': /^(?<d>\d{1,2})[/.-](?<m>\d{1,2})[/.-](?<y>\d{4})(?: .*)?$/,
   'MM/DD/YYYY': /^(?<m>\d{1,2})[/.-](?<d>\d{1,2})[/.-](?<y>\d{4})(?: .*)?$/,
 });
-const KNOWN = ['dateColumn', 'amountColumn', 'inColumn', 'outColumn', 'textColumn', 'dateFormat', 'decimal', 'currency', 'matchDays'];
+const KNOWN = ['dateColumn', 'amountColumn', 'inColumn', 'outColumn', 'textColumn', 'dateFormat', 'decimal', 'currency', 'matchDays', ...SETTINGS];
 
 const named = (v) => typeof v === 'string' && v.trim() !== '';
 
@@ -33,6 +33,7 @@ export function specProblems(spec) {
     ...(Object.hasOwn(DATE_FORMATS, spec.dateFormat ?? '') ? [] : [`dateFormat: how is a day written? (${Object.keys(DATE_FORMATS).join(', ')})`]),
     ...([',', '.'].includes(spec.decimal) ? [] : ['decimal: which sign stands before the cents? ("," or ".")']),
     ...(/^[A-Z]{3}$/.test(spec.currency ?? '') ? [] : ['currency: in which currency is this account, as a three-letter code?']),
+    ...settingProblems(spec).map(([k, why]) => `${k} ${why}`),
     ...(Number.isInteger(spec.matchDays) && spec.matchDays >= 0 ? [] : ['matchDays: how many days may pass between the entry and the bank line?']),
   ];
 }
@@ -65,16 +66,15 @@ function table(text, names) {
   return null;
 }
 
-export function readLines(text, spec, decimals) {
+export function readLines(text, spec, decimals, at = 'accounting.statements') {
   const amounts = named(spec.amountColumn) ? [[spec.amountColumn, 1n]] : [[spec.inColumn, 1n], [spec.outColumn, -1n]];
   const names = [spec.dateColumn, ...amounts.map(([n]) => n), ...(named(spec.textColumn) ? [spec.textColumn] : [])];
   const found = table(text.replace(/^\uFEFF/, ''), names);
   if (!found) return { error: `no line of the statement holds the headings ${names.map((n) => `"${kernel.brief(n)}"`).join(', ')}` };
   const money = amounts.map(([n]) => found.at(n));
   const words = [spec.dateColumn, ...(named(spec.textColumn) ? [spec.textColumn] : [])].map(found.at);
-  const seen = [{ ...found, rows: found.rows.filter((r) => money.some((i) => r[i])) }, { amounts: money, words }, spec.currency];
-  const other = currencyClash(...seen);
-  if (other !== null) return { error: `the statement speaks of "${kernel.brief(other)}", and the account is said to be in ${spec.currency}: nothing was converted or compared` };
+  const said = readCurrency(found, { money, words, date: words[0], isDay: (t) => readDay(t, spec.dateFormat) !== null }, spec, { currency: spec.currency, whose: `the account is said to be in ${spec.currency}`, at });
+  if (said.error) return said;
   const lines = [];
   for (const [i, row] of found.rows.entries()) {
     const line = found.first + i;
@@ -88,7 +88,7 @@ export function readLines(text, spec, decimals) {
     const signed = cells[0].sign < 0n && units > 0n ? -units : units;
     lines.push({ line, date, units: signed, text: named(spec.textColumn) ? row[found.at(spec.textColumn)] ?? '' : '' });
   }
-  return lines.length ? { lines, assumed: currencyNotice(...seen) } : { error: 'the statement has no line with a day and an amount' };
+  return lines.length ? { lines, assumed: said.assumed } : { error: 'the statement has no line with a day and an amount' };
 }
 
 const apart = (a, b) => Math.abs(Date.parse(a.date) - Date.parse(b.date)) / DAY_MS;

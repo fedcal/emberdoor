@@ -40,7 +40,7 @@ export function matchStatement(root, periodId, { account: code, file, on } = {})
   if (asked.length) return stop(...asked.map((q) => `${q} (set accounting.statements.${kernel.brief(account.id)} in ${configName(root)})`));
   if (spec.currency !== books.money.currency) return stop(`the account is in ${spec.currency} and the books are in ${books.money.currency}: nothing was converted, so nothing was compared`);
   const { text, error } = readFile(root, file);
-  const read = error ? { error } : readLines(text, spec, books.money.decimals);
+  const read = error ? { error } : readLines(text, spec, books.money.decimals, `accounting.statements.${account.id}`);
   if (read.error) return stop(read.error);
   const outside = read.lines.filter((l) => l.date >= period.first && l.date <= period.last);
   const inside = insideOf(journal.entries, account.id, period);

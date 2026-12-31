@@ -106,7 +106,9 @@ node scripts/match-statement.mjs 2026-01 --account 1000 --file bank/january.csv 
 
 Elenca ciò che è solo sull'estratto e ciò che è solo nel giornale. Due pagamenti che potrebbero essere l'uno o l'altro vengono mostrati,
 non scelti. Come la tua banca scrive giorni e importi, la valuta del conto, e quanti giorni possono passare tra i due, lo dici tu in
-`accounting.statements`. Un estratto che nomina una valuta diversa da quella della contabilità dà 2: non viene convertito né abbinato nulla.
+`accounting.statements`. Un estratto che nomina una valuta diversa da quella della contabilità dà 2: non viene convertito né abbinato nulla. Il
+messaggio dice dove si trova quella valuta e quale impostazione aggiungere quando riguarda altro, come la valuta originale di un
+pagamento con carta: `currencyColumn`, `ignoreColumns` o `ignoreOutsideTable`.
 Quando l'estratto non dice la sua valuta, ogni esecuzione stampa una nota: gli importi sono considerati nella valuta che hai dichiarato.
 
 `check-close.mjs 2026-01 --workpaper` conserva il fascicolo di chiusura: le cifre e l'impronta di ogni file da cui vengono. Se uno di essi

@@ -104,8 +104,9 @@ node scripts/match-statement.mjs 2026-01 --account 1000 --file bank/january.csv 
 
 It lists what is only on the statement and what is only in the journal. Two payments that could be either are shown, not chosen. How your bank
 writes days and amounts, the currency of the account, and how many days may pass between the two, is yours to say in `accounting.statements`.
-An export that names another currency than the books answers 2: nothing is converted, and nothing is paired. When the export does
-not say its currency, every run prints a note: the amounts are taken to be in the one you declared.
+An export that names another currency than the books answers 2: nothing is converted, and nothing is paired. The
+message says where that currency stands and which setting to add when it is about something else, such as the original currency
+of a card payment: `currencyColumn`, `ignoreColumns` or `ignoreOutsideTable`. When the export does not say its currency, every run prints a note: the amounts are taken to be in the one you declared.
 
 `check-close.mjs 2026-01 --workpaper` keeps the close file: the figures, and the fingerprint of every file they come from. If one of them
 changes, `close-file-check.mjs 2026-01` exits 1, and so does the check of whatever was drawn from it.

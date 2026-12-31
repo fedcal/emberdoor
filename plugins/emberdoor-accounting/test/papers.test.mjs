@@ -88,7 +88,7 @@ test('a statement in another currency than the books is never paired with them, 
     fs.writeFileSync(path.join(m.root, 'bank/january.csv'), change(before));
     const r = match(m, '--workpaper');
     assert.equal(r.exit, 2, `case ${i}: ${r.said}`);
-    assert.match(r.said, /speaks of \\?"(?:USD|\$)\\?", and the account is said to be in EUR/);
+    assert.match(r.said, /speaks of \\?"(?:USD|\$)\\?" in [^,]+(?:, outside the table)?, and the account is said to be in EUR/);
     configured(m, { currency: 'USD' });
     const said = match(m, '--workpaper');
     assert.equal(said.exit, 2, 'an account in dollars, books in euro');
@@ -109,6 +109,22 @@ test('every run says when the export does not name its currency, and so does its
   const named = month('month-end');
   fs.writeFileSync(path.join(named.root, 'bank/january.csv'), `Account currency;EUR\n${read(named, 'bank/january.csv')}`);
   assert.doesNotMatch(match(named).said, /taken to be in/);
+});
+
+test('the original currency of card payments stops the pairing until the column is left out, and the message says how', () => {
+  const m = month('month-end');
+  const text = read(m, 'bank/january.csv');
+  let seen = 0;
+  fs.writeFileSync(path.join(m.root, 'bank/january.csv'), text.split('\n').map((l) => (l.startsWith('Data;') ? `${l};Divisa originale` : /^\d\d\//.test(l) ? `${l};${(seen += 1) % 2 ? 'EUR' : 'USD'}` : l)).join('\n'));
+  const r = match(m);
+  assert.equal(r.exit, 2, r.said);
+  assert.match(r.said, /add it to accounting\.statements\.1000\.ignoreColumns/);
+  configured(m, { ignoreColumns: ['Divisa originale'] });
+  const again = match(m);
+  assert.equal(again.exit, 0, again.said);
+  assert.match(again.said, /38 found each other/);
+  configured(m, { ignoreColumns: 'Divisa originale' });
+  assert.match(match(m).said, /ignoreColumns must be a list of headings/);
 });
 
 test('the reader of currencies is one file, copied from emberdoor-economics', () => {
