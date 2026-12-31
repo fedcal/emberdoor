@@ -226,7 +226,8 @@ letture, perché riempiono lo spazio che resta.
 
 - **Che cosa passa**: la scrittura dell'handoff, la chiusura con il resoconto, l'arresto di un'attività, una domanda a te, un messaggio.
 - **Come si scrive**: con `blackboard_write`, oppure come file sulla blackboard per un agente che non ha quello strumento. Un file
-  che non rispetta il contratto `handoff.v2` viene rifiutato, e il motivo dice che cosa non va.
+  che non rispetta il contratto `handoff.v2` viene rifiutato, e il motivo dice che cosa non va. All'agente viene detto di chiamarlo
+  `<il suo nome>-checkpoint`, e un handoff che sostituirebbe un artefatto di altro tipo viene rifiutato.
 - **Dopo**, ogni passo passa di nuovo, finché il contesto non è stato compattato e si è riempito un'altra volta.
 - **Per cambiarlo**: `orchestration.contextPressure.checkpoint` parte da `required`. `advised` lascia la nota e non rifiuta nulla,
   `off` non dice nulla. Neanche `enforcement: warn` rifiuta.

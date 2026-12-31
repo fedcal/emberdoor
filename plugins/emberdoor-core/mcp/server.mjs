@@ -10,6 +10,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { blackboardName as sanitize } from '../lib/blackboard-name.mjs';
 import { factProblem } from '../lib/fact-guard.mjs';
 import { readEvents, summarizeUsage } from '../lib/usage.mjs';
 import { checkoutInfo, highestFactNumber } from '../lib/worktrees.mjs';
@@ -521,11 +522,6 @@ function insideDir(base, candidate) {
   if (baseResolved !== ROOT_REAL && !baseResolved.startsWith(ROOT_REAL + path.sep)) return null;
   const target = realpath(path.resolve(path.resolve(base), String(candidate ?? '')));
   return target === baseResolved || target.startsWith(baseResolved + path.sep) ? target : null;
-}
-function sanitize(s) {
-  const clean = String(s).replace(/[^a-zA-Z0-9._-]/g, '-').slice(0, 80);
-  // "." is allowed in the class above, so ".." survived and walked one level up.
-  return /^\.+$/.test(clean) ? '_' : clean;
 }
 function availableSchemas() {
   if (!fs.existsSync(SCHEMA_DIR)) return [];

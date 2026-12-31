@@ -212,7 +212,8 @@ step, whatever that is: a command, an edit, a read, a dispatch. Reads are refuse
 
 - **What is let go**: writing the handoff, ending the run with its report, stopping a task, a question to you, a message.
 - **How it is written**: with `blackboard_write`, or as a file on the blackboard by an agent that does not have that tool. A file
-  that does not satisfy the `handoff.v2` contract is refused, and the reason says what is wrong.
+  that does not satisfy the `handoff.v2` contract is refused, and the reason says what is wrong. The agent is told to name it
+  `<its name>-checkpoint`, and one that would replace an artifact of another kind is refused.
 - **Afterwards** every step goes again, until the context has been compacted and is full once more.
 - **To change it**: `orchestration.contextPressure.checkpoint` is `required` at first. `advised` keeps the note and refuses nothing,
   `off` says nothing. `enforcement: warn` refuses nothing either.

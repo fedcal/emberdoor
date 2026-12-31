@@ -56,7 +56,7 @@ describe('the next step under context pressure', () => {
     for (const [name, input] of [
       [`${kernel}blackboard_write`, { wave: 'w7', agent: 'scout', schema: 'handoff.v2', data: {} }], [`${kernel}contract_validate`, {}],
       ['ToolSearch', { query: 'select:x' }], ['Skill', { skill: 'emberdoor-core:handoff' }], ['Read', { file_path: board(root) }],
-      ['SubagentHandback', { message: 'x' }], ['SendMessage', { to: 'main', message: 'x' }], ['TaskStop', { task_id: 'x' }], ['AskUserQuestion', {}], ['ExitPlanMode', {}],
+      ['SubagentHandback', { message: 'x' }], ['StructuredOutput', { result: 'x' }], ['SendMessage', { to: 'main', message: 'x' }], ['TaskStop', { task_id: 'x' }], ['AskUserQuestion', {}], ['ExitPlanMode', {}],
     ]) assert.equal(step(root, s, name, input), null, name);
     for (const name of ['Agent', 'Task']) assert.equal(step(root, s, name, { prompt: 'x' }), null, `${name} is refused by dispatch-gate, once`);
     assert.ok(denialOf(step(root, s, `${kernel}blackboard_write`, { schema: 'finding.v1', data: {} })), 'another artifact is not a checkpoint');
@@ -75,6 +75,21 @@ describe('the next step under context pressure', () => {
     assert.equal(write(board(root), written()), null);
     s.add(uses('Write', { file_path: board(root), content: written() }, { tokens: 860 }));
     assert.equal(step(root, s, 'Bash', { command: 'ls' }), null);
+  });
+
+  test('the handoff never replaces an artifact of another kind that the run already wrote', () => {
+    const root = project();
+    const s = session(full());
+    fs.mkdirSync(path.dirname(board(root)), { recursive: true });
+    fs.writeFileSync(board(root), JSON.stringify({ schema: 'finding.v1', producedBy: 'scout' }));
+    fs.writeFileSync(board(root, 'list.json'), JSON.stringify([{ schema: 'finding.v1' }]));
+    const tool = (agent) => step(root, s, 'mcp__plugin_emberdoor-core_emberdoor__blackboard_write', { wave: 'w7', agent, schema: 'handoff.v2', data: {} });
+    const file = (name) => step(root, s, 'Write', { file_path: board(root, name), content: written() });
+    for (const out of [tool('scout'), tool('list'), file('scout.json'), file('list.json')]) assert.match(denialOf(out) ?? '', /would replace[\s\S]*-checkpoint/);
+    assert.equal(tool('scout-checkpoint'), null);
+    assert.equal(file('scout-checkpoint.json'), null);
+    fs.writeFileSync(board(root, 'scout-checkpoint.json'), written());
+    assert.equal(tool('scout-checkpoint'), null, 'a handoff may replace a handoff');
   });
 
   test('an isolated subagent without a state folder of its own writes it on the blackboard of the main checkout', () => {
