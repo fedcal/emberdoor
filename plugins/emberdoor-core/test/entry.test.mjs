@@ -61,8 +61,8 @@ const sources = () => ['plugins', 'scripts', 'site/scripts'].flatMap((top) => fs
   .map((f) => `${top}/${f.split(path.sep).join('/')}`)
   .filter((f) => f.endsWith('.mjs') && !f.includes('node_modules') && !f.includes('/test/')));
 
-const run = (script, args) => {
-  const r = spawnSync(process.execPath, [script, ...args], { cwd: root, encoding: 'utf8', timeout: 60000 });
+const run = (script, args, env = process.env) => {
+  const r = spawnSync(process.execPath, [script, ...args], { cwd: root, env, encoding: 'utf8', timeout: 60000 });
   return { status: r.status, said: `${r.stdout}${r.stderr}`.trim() };
 };
 
@@ -89,7 +89,9 @@ describe('a script started through another path answers as it does directly', ()
         assert.notEqual(through.said, '', `${how}: silence`);
       }
       const shouted = path.join(path.dirname(script), `${path.basename(script, '.mjs').toUpperCase()}.mjs`);
-      if (fs.existsSync(shouted)) assert.equal(run(shouted, args).status, direct.status, 'other capital letters: exit');
+      // Coverage off: where letter case does not count, V8 would report the same file a second time,
+      // barely run, and pull the totals under the floor. Empty, not removed: Node passes a missing one on.
+      if (fs.existsSync(shouted)) assert.equal(run(shouted, args, { ...process.env, NODE_V8_COVERAGE: '' }).status, direct.status, 'other capital letters: exit');
       return undefined;
     });
   }

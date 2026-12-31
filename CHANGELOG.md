@@ -18,7 +18,7 @@ lockstep: one release number, one tag `vX.Y.Z`.
   ends in `.emberdoor`, such as `com.example.emberdoor`: with the Read tool or a plain `cat` (#408). A `python3 -c` or
   `node -e` that names a settings file there is still refused, also when it only reads.
 
-## [0.3.9] — 2026-12-25
+## [0.3.9] — 2026-12-31
 
 ### Added
 
