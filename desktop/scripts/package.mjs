@@ -113,7 +113,8 @@ export function programIn(directory, platform = TARGET.platform) {
   return path.join(directory, platform === 'win32' ? `${name}.exe` : name);
 }
 
-export const outputDirectory = () => path.join(APP, 'out', `${manifest.productName}-${TARGET.platform}-${TARGET.arch}`);
+/** Where the built app is. `prove-deb.mjs` points it at the files of a package that is there already. */
+export const outputDirectory = () => process.env.EMBERDOOR_PACKAGE || path.join(APP, 'out', `${manifest.productName}-${TARGET.platform}-${TARGET.arch}`);
 
 export function resourcesDirectory() {
   const beside = path.dirname(programIn(outputDirectory()));

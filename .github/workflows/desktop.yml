@@ -119,6 +119,14 @@ jobs:
         run: sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
       - name: The trial on the file itself
         run: DEB="$(ls "$GITHUB_WORKSPACE"/desktop/out/*-UNSIGNED.deb)" desktop/scripts/linux/trial/run.sh "$RUNNER_TEMP/trial" 26.04 amd64
+      # The same file again, screen by screen as `prove` does it: what is inside the package, not a second build.
+      - name: Use the program that is inside the .deb
+        if: always()
+        working-directory: desktop
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq xvfb xauth
+          sudo chown root:root node_modules/electron/dist/chrome-sandbox && sudo chmod 4755 node_modules/electron/dist/chrome-sandbox
+          UNSEEN_DISPLAY=1 xvfb-run --auto-servernum npm run prove:deb -- "$(ls "$PWD"/out/*-UNSIGNED.deb)"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
         with:

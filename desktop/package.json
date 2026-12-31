@@ -31,6 +31,7 @@
     "prepackage": "npm run -s data && npm run -s window",
     "preprove": "npm run -s package",
     "prove": "node scripts/prove.mjs",
+    "prove:deb": "node scripts/prove-deb.mjs",
     "window": "node scripts/window.mjs"
   },
   "devDependencies": {
