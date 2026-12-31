@@ -121,7 +121,7 @@ lockstep: one release number, one tag `vX.Y.Z`.
 - **Text from a file can no longer print a line that looks like the answer of a check.** A name, a title or a message
   with a line break, a terminal code or an invisible letter is now printed on one line, with the character written out or
   replaced by a space, and in `--json` as an escape. This concerns the `emberdoor` commands and `flake-report`, `perf-gate`,
-  `slo-calc`, `aggregate-events`, `cash-forecast`, `cash-forecast-check`, `review-due`, `fleet-lint`, `metric-compute`, the
+  `slo-calc`, `perf-probe`, `aggregate-events`, `cash-forecast`, `cash-forecast-check`, `review-due`, `fleet-lint`, `metric-compute`, the
   JSON of the stack checks, `record-check`, `review-status`, `review-package`, `doc-consistency`, `index-data-room`,
   `jira-read`, the four security checks named above and the design,
   page and reuse checks of `emberdoor-dev`. A test runs the reporting scripts on such a text and lists those it cannot reach.
@@ -133,6 +133,9 @@ lockstep: one release number, one tag `vX.Y.Z`.
   that no file holds. A refusal exits 2 and touches nothing. After a run that was cut short, the next one must still
   account for everything that run had moved, and the totals stay marked incomplete until it does.
   Wave and workflow names are not carried over: they stay in that folder.
+- **`fleet-lint` names a symbolic link that may lead to an agent and exits 2.** It passed over it in silence, so an agent
+  behind a link was not checked and the answer was "clean". Links are still not followed: put the file itself in the
+  folder, or give the folder it is in as an argument and remove the link.
 - **A day that does not exist, such as 30 February, is refused wherever a date is read** (#431). It was taken for a day
   of the next month in artifacts checked against a contract (`date` and `date-time`), in the decisions of
   `emberdoor scan`, in the approvals of connector tools, in the data files and records of the checks and in most

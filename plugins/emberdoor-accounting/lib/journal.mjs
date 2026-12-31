@@ -162,15 +162,17 @@ function sealFindings(seals, entries, periods, money, keptSeal) {
   return { findings, sealed, closed };
 }
 
-const FROM_PERIODS = ['day-in-no-period', 'closed-period-gone'];
-
 /** `books` is what openBooks() returned; `keptSeal` is a fingerprint somebody noted elsewhere. */
-export function journalFindings({ rows, money, unread = new Set() }, { keptSeal } = {}) {
+export function journalFindings({ rows, money, unread = new Set(), notRead = new Set() }, { keptSeal } = {}) {
   const periods = rows['accounting-periods'];
   const { entries, findings } = entriesOf(rows.journal, money);
   const seals = sealFindings(rows['journal-seals'], entries, periods, money, keptSeal);
-  // A register nobody could read says nothing of the others: no day is outside its periods, and nothing sealed is gone.
-  const known = (f) => !(unread.has('accounting-periods') && FROM_PERIODS.includes(f.rule)) && !(unread.has('journal') && f.rule === 'sealed-entry-gone');
+  // A register nobody could read says nothing of the others: nothing sealed is gone. Nor is a day outside periods nobody wrote.
+  const hidden = new Set([
+    ...(unread.has('accounting-periods') ? ['day-in-no-period'] : []), ...(notRead.has('accounting-periods') ? ['closed-period-gone'] : []),
+    ...(notRead.has('journal') ? ['sealed-entry-gone'] : []),
+  ]);
+  const known = (f) => !hidden.has(f.rule);
   return {
     findings: [...findings, ...balanceFindings(entries, money), ...periodFindings(entries, periods), ...correctionFindings(entries), ...seals.findings].filter(known),
     entries,

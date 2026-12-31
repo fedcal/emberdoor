@@ -147,6 +147,25 @@ test('exit 1: a sealed entry that was edited or removed is named', () => {
   assert.deepEqual(check(gone).rules, ['sealed-entry-gone']);
 });
 
+test('a register emptied to its last row hides nothing: what was sealed is gone; a register that is not there says only that', () => {
+  const file = (m, name) => path.join(m.root, '.emberdoor/registers', name);
+  const emptied = sealedMonth();
+  fs.writeFileSync(file(emptied, 'journal.csv'), `${fs.readFileSync(file(emptied, 'journal.csv'), 'utf8').split('\n')[0]}\n`);
+  const r = check(emptied);
+  assert.equal(r.exit, 1, r.said);
+  assert.ok(r.rules.length > 0 && r.rules.every((rule) => rule === 'sealed-entry-gone'), r.said);
+  assert.match(r.said, /has no rows/);
+  const periods = sealedMonth();
+  assert.equal(periods.run('seal-journal.mjs', 'close', '2026-01', '--by', 'Ada Example').exit, 0);
+  fs.writeFileSync(file(periods, 'accounting-periods.json'), JSON.stringify({ register: 'accounting-periods', rows: [] }));
+  assert.deepEqual([check(periods).exit, [...new Set(check(periods).rules)]], [1, ['closed-period-gone']], check(periods).said);
+  for (const damage of [(m) => m.remove('journal.csv'), (m) => fs.writeFileSync(file(m, 'journal.csv'), '"')]) {
+    const m = sealedMonth();
+    damage(m);
+    assert.deepEqual([check(m).exit, check(m).rules], [2, []], check(m).said);
+  }
+});
+
 test('exit 1: a seal taken out breaks the chain; seals written again are seen with the one kept elsewhere', () => {
   const m = sealedMonth();
   const seals = m.rows('journal-seals');

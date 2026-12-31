@@ -55,8 +55,9 @@
  * EXIT CODES — the reason this script exists rather than a grep:
  *   0  clean: everything named was measured and no ERROR was found (warnings are printed)
  *   1  at least one error-severity violation
- *   2  could not measure: a directory is missing or unreadable, a file cannot be read, a
- *      directory holds zero agents, the roster cannot be read, or the arguments are unusable
+ *   2  could not measure: a directory is missing or unreadable, a file cannot be read, a symbolic
+ *      link may lead to an agent (links are not followed), a directory holds zero agents,
+ *      the roster cannot be read, or the arguments are unusable
  *   A check must never go green because its input moved. A typo in a path, a renamed folder or
  *   an empty glob produces 2, never 0. When both happen in one run it is 1, and the
  *   lines "could-not-measure" say what the run did not see.
@@ -193,6 +194,14 @@ export function buildRules(cli = {}, cwd = process.cwd()) {
 
 /* ------------------------------------------------------------- scanning */
 
+const isMarkdown = (name) => name.toLowerCase().endsWith('.md');
+
+/** Can an agent be behind this link? Not when it leads to a file of another kind. */
+function mayHoldAgent(link) {
+  if (isMarkdown(link)) return true;
+  try { return !fs.statSync(link).isFile(); } catch { return true; }
+}
+
 function listMarkdown(dir, depth, found, unmeasured) {
   let entries;
   try {
@@ -203,8 +212,10 @@ function listMarkdown(dir, depth, found, unmeasured) {
   }
   for (const e of entries.sort((a, b) => a.name.localeCompare(b.name))) {
     const full = path.join(dir, e.name);
-    if (e.isDirectory() && depth < MAX_DEPTH && e.name !== 'node_modules' && !e.name.startsWith('.')) listMarkdown(full, depth + 1, found, unmeasured);
-    else if (e.isFile() && e.name.toLowerCase().endsWith('.md')) found.push(full);
+    const notRead = e.name === 'node_modules' || e.name.startsWith('.');
+    if (e.isDirectory() && depth < MAX_DEPTH && !notRead) listMarkdown(full, depth + 1, found, unmeasured);
+    else if (e.isFile() && isMarkdown(e.name)) found.push(full);
+    else if (e.isSymbolicLink() && (isMarkdown(e.name) || !notRead) && mayHoldAgent(full)) unmeasured.push({ path: full, reason: 'a symbolic link, which is not followed: what it points to was not read' });
   }
 }
 

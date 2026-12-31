@@ -9,7 +9,9 @@ export const flat = (v) => String(v).replace(UNSAFE, ' ');
 export const clean = (v) => flat(v).trim();
 export const cut = (s, max) => (s.length <= max ? s : `${s.slice(0, max - 1)}…`);
 
-const HIDDEN = new RegExp(`[\\p{Cc}\\p{Cf}\\p{Cs}\\u2028\\u2029${BLANK}]`, 'gu');
+/** The joiner that makes one emoji of two is part of the picture; anywhere else it hides. */
+const IN_EMOJI = '(?<=[\\p{Extended_Pictographic}\\p{Emoji_Modifier}]\\ufe0f?)\\u200d(?=\\p{Extended_Pictographic})';
+const HIDDEN = new RegExp(`(?!${IN_EMOJI})[\\p{Cc}\\p{Cf}\\p{Cs}\\u2028\\u2029${BLANK}]`, 'gu');
 const ESCAPED_IN_JSON = new RegExp(`[\\p{Cc}\\p{Cf}\\u2028\\u2029${BLANK}]`, 'u');
 const ESCAPES = { '\n': '\\n', '\r': '\\r', '\t': '\\t' };
 /**

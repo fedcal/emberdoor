@@ -297,7 +297,7 @@ la ragione per cui gli script esistono.
 |---|---|---|
 | 0 | pulito: tutto ciò che è stato dichiarato è stato misurato e non è stato trovato nulla | nulla è scaduto |
 | 1 | almeno una violazione | qualcosa è scaduto, oppure, con `--fail-undated`, qualcosa è senza data |
-| 2 | impossibile da misurare: una directory è mancante o illeggibile, un file non si può leggere, una directory non contiene agenti, il roster non si può leggere, oppure gli argomenti non sono utilizzabili | impossibile da misurare: `--root` manca, nessuna delle sei posizioni esiste, un file non si può leggere, oppure gli argomenti non sono utilizzabili |
+| 2 | impossibile da misurare: una directory è mancante o illeggibile, un file non si può leggere, un collegamento simbolico può portare a un agente (i collegamenti non vengono seguiti), una directory non contiene agenti, il roster non si può leggere, oppure gli argomenti non sono utilizzabili | impossibile da misurare: `--root` manca, nessuna delle sei posizioni esiste, un file non si può leggere, oppure gli argomenti non sono utilizzabili |
 
 Il codice 2 risponde a una domanda: il controllo ha misurato qualcosa? Un controllo non deve mai
 risultare verde perché il suo input si è spostato. Un refuso nel percorso, una cartella rinominata o

@@ -311,6 +311,36 @@ describe('check 6: roster drift', () => {
     fs.writeFileSync(roster, '- `b-two`\n');
     assert.equal(lint(agents, path.join(dir, 'gone'), '--roster', roster).code, 1, 'a-one was read, and the roster does not name it');
   });
+  test('a symbolic link that may hold an agent is named and not passed over', { skip: process.platform === 'win32' }, () => {
+    const { agents, dir } = fleet({ 'a-one.md': role('a-one'), 'notes.txt': 'x' });
+    const link = (to, name) => fs.symlinkSync(to, path.join(agents, name));
+    const saysNo = (name, code = 2) => {
+      const r = lintJson(agents);
+      assert.equal(r.code, code, r.out);
+      assert.deepEqual(r.json.unmeasured.map((u) => [path.basename(u.path), /symbolic link/.test(u.reason)]), [[name, true]]);
+      fs.rmSync(path.join(agents, name));
+    };
+    link('notes.txt', 'other.txt');
+    assert.equal(lint(agents).code, 0, 'a link to a file that is no agent hides nothing');
+    fs.mkdirSync(path.join(dir, 'shared'));
+    fs.writeFileSync(path.join(dir, 'shared', 'b-two.md'), role('b-two'));
+    link('../shared/b-two.md', 'b-two.md');
+    const roster = path.join(dir, 'ROSTER.md');
+    fs.writeFileSync(roster, '- `a-one`\n- `b-two`\n');
+    const named = lintJson(agents, '--roster', roster);
+    assert.equal(named.code, 2, named.out);
+    assert.deepEqual(named.json.violations, [], 'an agent behind a link is not missing from the disk');
+    saysNo('b-two.md');
+    link('../shared', 'team');
+    saysNo('team');
+    link('../nowhere', 'lost');
+    saysNo('lost');
+    link('../shared', 'node_modules');
+    assert.equal(lint(agents).code, 0, 'node_modules is not read, linked or not');
+    link('../shared', 'team');
+    fs.writeFileSync(path.join(agents, 'bad.md'), 'no frontmatter');
+    saysNo('team', 1);
+  });
   test('the same with a file that cannot be opened', { skip: process.platform === 'win32' || process.getuid?.() === 0 }, () => {
     const { agents, dir } = fleet(two);
     const roster = path.join(dir, 'ROSTER.md');

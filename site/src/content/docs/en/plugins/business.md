@@ -292,7 +292,7 @@ the scripts exist.
 |---|---|---|
 | 0 | clean: everything named was measured and nothing was found | nothing is overdue |
 | 1 | at least one violation | something is overdue, or, with `--fail-undated`, something is undated |
-| 2 | could not measure: a directory is missing or unreadable, a file cannot be read, a directory holds no agents, the roster cannot be read, or the arguments are unusable | could not measure: `--root` is missing, none of the six locations exists, a file cannot be read, or the arguments are unusable |
+| 2 | could not measure: a directory is missing or unreadable, a file cannot be read, a symbolic link may lead to an agent (links are not followed), a directory holds no agents, the roster cannot be read, or the arguments are unusable | could not measure: `--root` is missing, none of the six locations exists, a file cannot be read, or the arguments are unusable |
 
 Exit 2 answers one question: did the check measure anything? A check must never go green because
 its input moved. A typo in a path, a renamed folder or an empty glob would otherwise look like a

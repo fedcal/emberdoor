@@ -26,8 +26,10 @@
 import http from 'node:http';
 import https from 'node:https';
 
+import { printJson, visibleLine } from '../../../lib/printable.mjs';
+
 function usage(msg) {
-  process.stderr.write(`perf-probe: ${msg}\nusage: node perf-probe.mjs <url> <rps> <seconds> [--warmup 10] [--label "<name>"]\n`);
+  process.stderr.write(`perf-probe: ${visibleLine(msg)}\nusage: node perf-probe.mjs <url> <rps> <seconds> [--warmup 10] [--label "<name>"]\n`);
   process.exit(2);
 }
 
@@ -115,7 +117,7 @@ setTimeout(() => {
       maxInFlight,
     };
     agent.destroy();
-    process.stdout.write(JSON.stringify(out) + '\n');
+    process.stdout.write(`${printJson(out, 0)}\n`);
     // The generator must actually deliver the load, or the numbers describe the probe.
     if (achievedRps < rps * 0.95) {
       process.stderr.write(

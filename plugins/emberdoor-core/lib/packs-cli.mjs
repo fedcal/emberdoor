@@ -25,7 +25,7 @@ import { pluginNamed } from './names.mjs';
 import { currentProduct, packSources } from './plugins.mjs';
 import { COMMAND } from './stack-packs/detect.mjs';
 import { startNote } from './pack-days.mjs';
-import { visibleLine } from './printable.mjs';
+import { printJson, visibleLine } from './printable.mjs';
 
 function parse(args) {
   const opt = { sub: 'list', ref: null, json: false, profile: null, control: null, pluginsDir: null };
@@ -75,7 +75,7 @@ export async function packsCommand(args, { root, out = console.log, errOut = con
   const notLoaded = loaded.problems.filter((p) => p.level !== 'warning');
   if (opt.sub === 'list') {
     const rows = loaded.packs.map((p) => ({ key: p.key, format: p.format, plugin: p.plugin, controls: p.controls.length, parent: p.parent }));
-    if (opt.json) out(JSON.stringify({ packs: rows, problems: loaded.problems }, null, 2));
+    if (opt.json) out(printJson({ packs: rows, problems: loaded.problems }));
     else {
       for (const [i, r] of rows.entries()) {
         const { stack } = loaded.packs[i];
@@ -112,14 +112,14 @@ export async function packsCommand(args, { root, out = console.log, errOut = con
       return start ? { ...answer, start } : answer;
     };
     const shown = controls.map((c) => ({ ...c, allowedStatuses: allowedStatuses(c), ...(profile ? { applicability: applies(c) } : {}) }));
-    out(JSON.stringify({ ...(note ? { profileNote: note } : {}), ...resolved, controls: shown, inheritedControls: undefined, subdivisions: resolved.subdivisions.map(({ id, name, appliesWhen }) => ({ id, name, appliesWhen })) }, null, 2));
+    out(printJson({ ...(note ? { profileNote: note } : {}), ...resolved, controls: shown, inheritedControls: undefined, subdivisions: resolved.subdivisions.map(({ id, name, appliesWhen }) => ({ id, name, appliesWhen })) }));
     if (note) errOut(note);
     return note ? 2 : 0;
   }
   if (resolved.stack) { errOut(`${resolved.key} is a stack pack: run it with ${COMMAND} stacks check ${resolved.id}`); return 2; }
   const results = [];
   for (const c of controls) results.push(...await runControlChecks(c, { projectDir: root }));
-  out(JSON.stringify(results, null, 2));
+  out(printJson(results));
   if (results.some((r) => r.status === 'fail')) return 1;
   return results.some((r) => r.status === 'could-not-measure') ? 2 : 0;
 }

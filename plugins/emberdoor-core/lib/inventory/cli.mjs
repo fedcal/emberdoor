@@ -13,6 +13,7 @@
  * No message here quotes a file: an error of this program is a name and a reason it wrote itself.
  */
 import { config } from '../emberdoor.mjs';
+import { printJson } from '../printable.mjs';
 import { safe } from '../scan/safe-text.mjs';
 import { CouldNotMeasure } from './files.mjs';
 import { buildInventory, isCompared, scanEntries, mark, SKIPPED } from './build.mjs';
@@ -186,7 +187,7 @@ function view(root, args, { out, errOut }) {
   if (!inv) return 2;
   const code = inv.complete ? 0 : 2;
   if (code) errOut('This inventory is not complete: something could not be read whole when it was built.');
-  if (json) { out(JSON.stringify(what === null ? inv : { modules: inv.modules, interfaces: inv.interfaces, env: inv.environment, reading: inv.reading, files: inv.entries, ignored: inv.ignored }[what], null, 2)); return code; }
+  if (json) { out(printJson(what === null ? inv : { modules: inv.modules, interfaces: inv.interfaces, env: inv.environment, reading: inv.reading, files: inv.entries, ignored: inv.ignored }[what])); return code; }
   const lines = {
     modules: () => moduleLines(inv),
     env: () => envLines(inv.environment),
@@ -245,7 +246,7 @@ function history(root, args, { out, errOut }) {
   const inv = readInventory(root) ?? scanEntries(root);
   const readText = (rel) => { const got = readBounded(path.join(real, rel), real, 4_000_000); return got.status === 'ok' ? decode(got.buffer) : null; };
   const h = readHistory(root, { entries: inv.entries, limit, readText });
-  out(args.includes('--json') ? JSON.stringify(h, null, 2) : historyLines(h).join('\n'));
+  out(args.includes('--json') ? printJson(h) : historyLines(h).join('\n'));
   return 0;
 }
 

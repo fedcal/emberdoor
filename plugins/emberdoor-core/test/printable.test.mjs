@@ -22,6 +22,11 @@ test('ordinary text is left as it is', () => {
   for (const s of ['  Città "x" – 12.000 €, 日本語, 👍', 'C:\\new\\table', '']) assert.equal(visibleLine(s), s);
 });
 
+test('the joiner inside an emoji stays, and nowhere else', () => {
+  for (const s of ['👩‍💻', '👩🏽‍💻', '🏳️‍🌈', '👨‍👩‍👧']) { assert.match(s, /\u200d/); assert.equal(visibleLine(`by ${s}`), `by ${s}`); }
+  for (const s of ['a\u200db', '👩\u200d', '\u200d👩', '👩\u200db', '👩\u200d\u200d💻', '1\u200d2']) assert.doesNotMatch(visibleLine(s), /\u200d/, JSON.stringify(s));
+});
+
 test('a run of spaces cannot push text to the start of the next row of a terminal', () => {
   assert.equal(visibleLine(`x${' '.repeat(200)}result 0`), 'x  result 0');
   assert.equal(visibleLine(`x${'\u00a0\u3000'.repeat(100)}result 0`), 'x  result 0');

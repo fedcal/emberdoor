@@ -54,6 +54,15 @@ describe('REQ-ADOPT-018: what was planted is what is read', () => {
     assert.doesNotMatch(shown.out + JSON.stringify(data), /example\.invalid|no convention here|\ba@/);
   });
 
+  test('a hidden character in a file name is written out in the JSON', () => {
+    const root = empty();
+    commit(root, 0, 'feat: start', { 'src/x\u3164y.js': '1\n' });
+    commit(root, 1, 'fix: again', { 'src/x\u3164y.js': '2\n' });
+    const { out, data } = history(root);
+    assert.equal(data.mostChanged[0].path, 'src/x\u3164y.js');
+    assert.match(out, /x\\u3164y/);
+  });
+
   test('a shallow clone and a folder with no git read not measured, with the reason', () => {
     const { root } = planted();
     const clone = path.join(tmpDir('inventory-shallow-'), 'c');

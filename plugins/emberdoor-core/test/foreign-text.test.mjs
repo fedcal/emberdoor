@@ -69,6 +69,19 @@ test('every command of the kernel prints an argument nobody knows the same way',
   assert.deepEqual([...table.matchAll(/^ {2}(\w+)[,:]/gm)].map((m) => m[1]).filter((n) => !Object.hasOwn(KERNEL_COMMANDS, n)), [], 'a new command of the kernel needs an entry in KERNEL_COMMANDS');
 });
 
+/** JSON printed with no escape on purpose. */
+const RAW_JSON = {
+  'plugins/emberdoor-core/lib/statusline.mjs': 'a setting of ours, to copy',
+  'plugins/emberdoor-core/lib/token-overhead.mjs': 'counts of ours',
+  'plugins/emberdoor-core/mcp/server.mjs': 'the MCP protocol, read by a program',
+  'plugins/emberdoor-delivery/lib/cli.mjs': 'to repair on the branch of the delivery cycle',
+};
+test('a script prints JSON through printJson, which writes hidden characters out', () => {
+  const print = /(?:\bout|console\.(?:log|error)|stdout\.write)\((?:[^'"`]*\? )?`?(?:\$\{)?JSON\.stringify\(/;
+  const files = execFileSync('git', ['ls-files', 'plugins/*.mjs'], { cwd: REPO, encoding: 'utf8' }).split('\n').filter((f) => f && !f.includes('/test/') && !Object.hasOwn(RAW_JSON, f));
+  assert.deepEqual(files.filter((f) => fs.existsSync(path.join(REPO, f)) && print.test(fs.readFileSync(path.join(REPO, f), 'utf8'))), []);
+});
+
 test('the lists name only scripts that exist, each once', () => {
   const cased = new Set(CASES.map((c) => c.script));
   const listed = [...cased, ...ARGUMENT_ONLY, ...Object.keys(NOT_STARTED)];

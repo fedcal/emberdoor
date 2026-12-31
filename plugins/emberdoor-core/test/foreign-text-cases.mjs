@@ -26,7 +26,37 @@ const LOCKED = {
 };
 const METRIC = { '.emberdoor/config.json': {}, '.emberdoor/registers/metric-registry.json': { register: 'metric-registry', rows: [{ metric: 'revenue', aggregate: EVIL, export: EVIL, unit: EVIL, formula: EVIL, window: EVIL, column: EVIL }] } };
 
+const KERNEL = 'plugins/emberdoor-core/bin/emberdoor.mjs';
+const PROBE = 'plugins/emberdoor-quality/skills/perf-budget/scripts/perf-probe.mjs';
+/** A pack that loads, with one control; the text of others is in its name and in what its check looks for. */
+const PACK = {
+  schema: 'pack.v2',
+  pack: {
+    id: 'crafted', kind: 'standard', name: CODES, scope: 'Test only.', lastReviewed: null, edition: '1', verificationRequired: 'Invented for a test.',
+    sources: [{ instrument: 'Invented', url: 'https://example.test/a', checkedOn: '2026-11-30' }],
+    watch: { stage: 'published', nextEdition: null, checkedOn: '2026-11-30' }, appliesWhen: { allOf: ['adopts.crafted'] },
+  },
+  controls: [{
+    controlId: 'std-crafted-1', theme: 'quality', instrument: 'Invented', requirement: 'Invented.', appliesWhen: { allOf: ['adopts.crafted'] },
+    evidenceHints: ['doc: a.md', 'ask: who'], severity: 'low', normative: 'control', owner: 'quality', edition: '1', repoObservable: 'partial',
+    checks: [{ id: 'doc', kind: 'glob', target: `${NAME}/*.md` }],
+  }],
+};
+const PACKS = { '.emberdoor/config.json': {}, 'pl/fx/packs/crafted.json': PACK };
+const INVENTORY = {
+  format: 5, complete: true, basis: 'git', rules: '1', counts: {}, environment: { variables: [] }, reading: {}, modules: [], failures: [], ignored: [], interfaces: [], maxFileBytes: 1,
+  entries: [{ path: `${NAME}.mjs`, class: 'source', state: 'scanned' }],
+};
+
 export const CASES = [
+  { script: KERNEL, text: 'the file name of a pack that is not loaded, as JSON', files: { '.emberdoor/config.json': {}, [`pl/fx/packs/${NAME}.json`]: {} }, args: ['packs', 'list', '--json', '--plugins-dir', 'pl'] },
+  { script: KERNEL, text: 'the name of a pack, as JSON', files: PACKS, args: ['packs', 'show', 'crafted', '--plugins-dir', 'pl'] },
+  { script: KERNEL, text: 'what the check of a pack looks for, as JSON', files: PACKS, args: ['packs', 'check', 'crafted', '--plugins-dir', 'pl'] },
+  { script: KERNEL, text: 'a file name in the inventory, as JSON', files: { '.emberdoor/config.json': {}, '.emberdoor/inventory/inventory.json': INVENTORY }, args: ['inventory', 'show', '--json'] },
+  { script: KERNEL, text: 'the name of an agent in the model audit, as JSON', files: { 'ag/a.md': `---\nname: ${NAME}\ndescription: d\n---\nbody\n` }, args: ['models', 'audit', '--agents', 'ag', '--json'] },
+  { script: PROBE, text: 'the label of a run, on a port where nothing answers', files: {}, args: ['http://127.0.0.1:9/', '20', '1', '--warmup', '0', '--label', EVIL] },
+  { script: PROBE, text: 'an option after the three values', files: {}, args: ['http://127.0.0.1:9/', '20', '1', `--${EVIL}`] },
+  { script: PROBE, text: 'an address that is none', files: {}, args: [CODES, '20', '1', '--warmup', '0'] },
   { script: 'plugins/emberdoor-core/bin/emberdoor.mjs', text: 'a field name', files: { 'f.json': { schema: 'finding.v1', [EVIL]: 1, severity: EVIL } }, args: ['validate', 'finding.v1', 'f.json'] },
   { script: 'plugins/emberdoor-core/bin/emberdoor.mjs', text: 'the name of a profile', files: { '.emberdoor/config.json': {} }, args: ['profile', EVIL] },
   { script: 'plugins/emberdoor-core/bin/emberdoor.mjs', text: 'the title of a runbook', files: { '.emberdoor/config.json': {}, '.emberdoor/runbooks/a.md': `---\ntitle: ${CODES}\ntrigger: y\n---\n# ${CODES}\n` }, args: ['runbooks'] },
@@ -180,7 +210,6 @@ export const ARGUMENT_ONLY = [
   'plugins/emberdoor-procurement/scripts/dpa-check.mjs',
   'plugins/emberdoor-procurement/scripts/sourcing-lint.mjs',
   'plugins/emberdoor-quality/skills/define-slo/scripts/slo-calc.mjs',
-  'plugins/emberdoor-quality/skills/perf-budget/scripts/perf-probe.mjs',
   'plugins/emberdoor-research/scripts/brief-lint.mjs',
   'plugins/emberdoor-research/scripts/insight-lint.mjs',
   'plugins/emberdoor-research/scripts/report-survey.mjs',

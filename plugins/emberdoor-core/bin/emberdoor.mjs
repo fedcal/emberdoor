@@ -64,7 +64,7 @@ import { inventoryCommand, inventoryCheck } from '../lib/inventory/cli.mjs';
 import { platformCommand } from '../lib/platform/cli.mjs';
 import { impactCommand } from '../lib/change-impact.mjs';
 import { runPluginCommand } from '../lib/plugin-commands.mjs';
-import { visibleLine } from '../lib/printable.mjs';
+import { printJson, visibleLine } from '../lib/printable.mjs';
 import { removeOfficeRecords } from '../lib/office-record.mjs';
 import { noticeChecks, statuslineCommand } from '../lib/statusline.mjs';
 import { addStatusLine } from '../lib/statusline-setting.mjs';
@@ -428,7 +428,7 @@ function models([sub, ...args]) {
   const argv = ['models', 'audit', ...args];
   const emit = (exitCode, summary, findings, reasonDetail) => {
     const checkId = opt.diff ? 'models-audit-diff' : 'models-audit';
-    console.log(JSON.stringify(toCheckResult({ checkId, argv, exitCode, summary, findings, startedAt, finishedAt: new Date(), reasonDetail }), null, 2));
+    console.log(printJson(toCheckResult({ checkId, argv, exitCode, summary, findings, startedAt, finishedAt: new Date(), reasonDetail })));
     process.exitCode = exitCode;
   };
   const cnm = (reason) => {
@@ -1092,7 +1092,7 @@ function installRecord(action) {
   const label = (r) => r.entry?.path ?? String(r.entry?.path);
 
   console.log(`Emberdoor ${action} (${apply ? 'apply' : 'dry run: nothing is changed; pass --apply to act'}), ${state.files.length} recorded file(s), mode ${state.mode}`);
-  for (const r of by('unsafe')) console.log(`  unsafe ${JSON.stringify(r.entry?.path)}${r.detail ? ` (${r.detail})` : ''}`);
+  for (const r of by('unsafe')) console.log(`  unsafe ${visibleLine(JSON.stringify(r.entry?.path))}${r.detail ? ` (${r.detail})` : ''}`);
   // Only uninstall edits settings.json and .mcp.json; a symlinked one is no finding for repair.
   const unsafeShared = action === 'uninstall' ? unsafeSharedFiles(ROOT) : [];
   for (const u of unsafeShared) console.log(`  unsafe ${u.path} (${u.reason}): left untouched`);

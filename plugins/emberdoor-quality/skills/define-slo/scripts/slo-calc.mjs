@@ -21,7 +21,7 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import { visibleLine } from '../../../lib/printable.mjs';
+import { printJson, visibleLine } from '../../../lib/printable.mjs';
 
 function fail(msg) {
   process.stderr.write(`slo-calc: ${visibleLine(msg)}\n`);
@@ -122,7 +122,7 @@ const result = {
 };
 
 if (opts.json) {
-  process.stdout.write(JSON.stringify(result, null, 2) + '\n');
+  process.stdout.write(`${printJson(result)}\n`);
 } else {
   const fmtMin = (m) => (m >= 60 ? `${Math.floor(m / 60)}h ${Math.round(m % 60)}m` : `${m.toFixed(1)}m`);
   process.stdout.write(`SLO target            ${opts.target}% over a ${opts.windowDays}-day rolling window\n`);

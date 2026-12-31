@@ -211,7 +211,7 @@ totals in at least five files and nothing recomputed them (§2.1 D13).
 |---|---|---|
 | 0 | clean | proceed |
 | 1 | at least one violation | fix each, citing the file and line it reported |
-| 2 | could not measure (missing directory, unreadable file, zero agents) | **stop**; a fleet that cannot be measured is not a clean fleet |
+| 2 | could not measure (missing directory, unreadable file, symbolic link, zero agents) | **stop**; a fleet that cannot be measured is not a clean fleet |
 
 Never report a fleet as conforming on exit 2. The audited fleet's own validator made this
 distinction deliberately, and its authors wrote down why: a check must never go green because
