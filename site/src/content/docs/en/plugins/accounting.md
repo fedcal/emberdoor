@@ -106,7 +106,9 @@ It lists what is only on the statement and what is only in the journal. Two paym
 writes days and amounts, the currency of the account, and how many days may pass between the two, is yours to say in `accounting.statements`.
 An export that names another currency than the books answers 2: nothing is converted, and nothing is paired. The
 message says where that currency stands and which setting to add when it is about something else, such as the original currency
-of a card payment: `currencyColumn`, `ignoreColumns` or `ignoreOutsideTable`. When the export does not say its currency, every run prints a note: the amounts are taken to be in the one you declared.
+of a card payment: `currencyColumn`, `ignoreColumns` or `ignoreOutsideTable`. When the export does not show its currency on the amounts
+or in a column about it, every run prints a note: the amounts are taken to be in the one you declared. A mark of another currency
+that a setting leaves out is named at every run, with its place.
 
 `check-close.mjs 2026-01 --workpaper` keeps the close file: the figures, and the fingerprint of every file they come from. If one of them
 changes, `close-file-check.mjs 2026-01` exits 1, and so does the check of whatever was drawn from it.

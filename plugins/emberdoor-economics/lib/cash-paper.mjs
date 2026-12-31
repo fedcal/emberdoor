@@ -24,7 +24,7 @@ const QUESTIONS = [
   'Which papers do you need to answer?',
 ];
 
-export function cashPaper(doc, { figures, signals, assumed }, file) {
+export function cashPaper(doc, { figures, signals, about = [] }, file) {
   const [from, to] = [doc.weeks[0].start, doc.weeks.at(-1).end];
   const below = signals.length > 0;
   const questions = below ? ['## Questions for an insolvency professional', '', `The forecast closes below zero in week ${signals[0].week}, ending ${signals[0].ends}. What follows from it is not answered here.`, '', ...QUESTIONS.map((q) => `- ${q}`), ''] : [];
@@ -32,7 +32,7 @@ export function cashPaper(doc, { figures, signals, assumed }, file) {
     id: `cash-forecast-${from}`, producedBy: 'cash-forecast-check', title: `Cash forecast, ${from} to ${to}`, period: `${from} to ${to}`,
     text: [asTable(doc, figures, []), ...questions].join('\n'), inputs: [file, doc.plan.file, doc.bank.file],
     computed: [{ label: `closing balance of the lowest week, week ${figures.lowest.week}`, figure: figures.lowest.closing, formula: 'opening balance, plus receipts, less payments, week by week', input: file }],
-    limitations: ['Only the lines of the plan are counted. A receipt or a payment that nobody wrote down is missing here too.', 'It does not say whether the business can pay its debts, or who has to be paid first.', ...(assumed ? [`Note: ${assumed}.`] : [])],
+    limitations: ['Only the lines of the plan are counted. A receipt or a payment that nobody wrote down is missing here too.', 'It does not say whether the business can pay its debts, or who has to be paid first.', ...(about ?? []).map((n) => `Note: ${n}.`)],
     reservedAct: below ? 'insolvency-appointment' : null,
   };
 }

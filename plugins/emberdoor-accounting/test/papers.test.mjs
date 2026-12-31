@@ -99,6 +99,7 @@ test('a statement in another currency than the books is never paired with them, 
   }
 });
 
+const text = (m) => read(m, 'bank/january.csv');
 test('every run says when the export does not name its currency, and so does its paper', () => {
   const NOTE = /the bank export names no currency: its amounts are taken to be in EUR, the currency you declared/;
   const m = month('month-end');
@@ -106,9 +107,19 @@ test('every run says when the export does not name its currency, and so does its
   assert.equal(r.exit, 0, r.said);
   assert.match(r.said, NOTE);
   assert.match(read(m, paperIn(r)), NOTE);
+  const beside = month('month-end');
+  fs.writeFileSync(path.join(beside.root, 'bank/january.csv'), `Controvalore EUR\n${text(beside)}`);
+  assert.match(match(beside).said, /names EUR only in row 1, outside the table, which may be about something else/);
   const named = month('month-end');
-  fs.writeFileSync(path.join(named.root, 'bank/january.csv'), `Account currency;EUR\n${read(named, 'bank/january.csv')}`);
-  assert.doesNotMatch(match(named).said, /taken to be in/);
+  fs.writeFileSync(path.join(named.root, 'bank/january.csv'), text(named).split('\n').map((l) => (l.startsWith('Data;') ? `${l};Divisa` : /^\d\d\//.test(l) ? `${l};EUR` : l)).join('\n'));
+  assert.doesNotMatch(match(named).said, /taken to be in|left out of the bank export/);
+  const hidden = month('month-end');
+  fs.writeFileSync(path.join(hidden.root, 'bank/january.csv'), `Conto USD 0012\n${text(named)}`);
+  configured(hidden, { ignoreOutsideTable: true });
+  const r2 = match(hidden, '--workpaper');
+  assert.equal(r2.exit, 0, r2.said);
+  assert.match(r2.said, /left out of the bank export/);
+  assert.match(read(hidden, paperIn(r2)), /left out of the bank export.*USD.*row 1/);
 });
 
 test('the original currency of card payments stops the pairing until the column is left out, and the message says how', () => {
@@ -123,6 +134,7 @@ test('the original currency of card payments stops the pairing until the column 
   const again = match(m);
   assert.equal(again.exit, 0, again.said);
   assert.match(again.said, /38 found each other/);
+  assert.match(again.said, /left out of the bank export, as the settings in accounting\.statements\.1000 say: .{0,3}USD.{0,3} in the column/, 'and it is said each time');
   configured(m, { ignoreColumns: 'Divisa originale' });
   assert.match(match(m).said, /ignoreColumns must be a list of headings/);
 });

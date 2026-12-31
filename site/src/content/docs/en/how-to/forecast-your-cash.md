@@ -96,5 +96,7 @@ mark stands and which key of `bank`, in the plan, settles it:
 | `ignoreOutsideTable` | the rows above and below the table are about something else |
 | `currency` | the statement is in this currency; it has to be the one of the plan |
 
-An export that names no currency, or writes only a sign that several currencies use, such as `$`, is taken to be in the one of the
-plan. Every run prints a note that says so, until you write `currency`.
+The currency of the plan counts as shown only on the balance itself, in a column about the currency or in `currencyColumn`: a line
+such as "Fees: 2.00 EUR" proves nothing. Without that proof the export is taken to be in the currency of the plan, and every run
+prints a note that says so, until you write `currency`. When a setting leaves out a mark of another currency, every run names it
+and says where it is.

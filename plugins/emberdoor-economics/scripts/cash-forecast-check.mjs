@@ -57,7 +57,7 @@ function check(root, file) {
   // Without the two stamps nobody can tell whether the inputs changed since.
   const unstamped = doc?.bankSha256 && doc.plan?.file && doc.plan.sha256 ? []
     : ['the forecast does not record the bank export and the plan it was made from: make it again'];
-  return { ...r, unmeasured: [...r.unmeasured, ...unstamped], findings: [...r.findings, ...stale(root, doc ?? {}, opening)], notes: opening.assumed ? [`note: ${opening.assumed}`] : [], paper: () => cashPaper(doc, { ...r, assumed: opening.assumed }, file) };
+  return { ...r, unmeasured: [...r.unmeasured, ...unstamped], findings: [...r.findings, ...stale(root, doc ?? {}, opening)], notes: (opening.notes ?? []).map((n) => `note: ${n}`), paper: () => cashPaper(doc, { ...r, about: opening.notes }, file) };
 }
 
 /** The wave of the signals, then the workpaper: work that nobody was told about is not finished. */

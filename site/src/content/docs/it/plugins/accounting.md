@@ -109,7 +109,9 @@ non scelti. Come la tua banca scrive giorni e importi, la valuta del conto, e qu
 `accounting.statements`. Un estratto che nomina una valuta diversa da quella della contabilità dà 2: non viene convertito né abbinato nulla. Il
 messaggio dice dove si trova quella valuta e quale impostazione aggiungere quando riguarda altro, come la valuta originale di un
 pagamento con carta: `currencyColumn`, `ignoreColumns` o `ignoreOutsideTable`.
-Quando l'estratto non dice la sua valuta, ogni esecuzione stampa una nota: gli importi sono considerati nella valuta che hai dichiarato.
+Quando l'estratto non mostra la sua valuta sugli importi o in una colonna che ne parla, ogni esecuzione stampa una nota: gli
+importi sono considerati nella valuta che hai dichiarato. Un segno di un'altra valuta escluso da un'impostazione è nominato a
+ogni esecuzione, con il punto in cui si trova.
 
 `check-close.mjs 2026-01 --workpaper` conserva il fascicolo di chiusura: le cifre e l'impronta di ogni file da cui vengono. Se uno di essi
 cambia, `close-file-check.mjs 2026-01` esce con 1, e così il controllo di tutto ciò che ne è stato ricavato.

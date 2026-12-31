@@ -2,14 +2,15 @@
  * In which currency is a bank export? Node standard library only. One file in emberdoor-economics and emberdoor-accounting.
  *
  *   settingProblems(spec)                          what is wrong with the settings below, as [key, sentence]
- *   readCurrency(found, columns, spec, says)       { error } or { assumed }: the sentence to print at every run, or null
+ *   readCurrency(found, columns, spec, says)       { error } or { notes }: the sentences to print at every run
  *
  * The rule, for any export:
  *   1. The settings make it certain: `currencyColumn` holds the currency of each line, and nothing but the money itself is then
  *      looked at; `ignoreColumns` say nothing about the balance (the price of a card payment in dollars, a reason code);
  *      `ignoreOutsideTable` leaves out the rows above and below the table.
  *   2. Without them, a mark of another currency anywhere stops the reading, and the error names the setting that solves it.
- *   3. With no mark at all, or only a sign that several currencies use, the declared currency is assumed, and that is said.
+ *   3. Only a mark on the money, in a column about the currency or in `currencyColumn` proves the declared currency. Without one
+ *      it is assumed, and that is said. So is every mark of another currency that a setting leaves out, at every run.
  *
  * `found`: heading, above (the rows before it), rows (those after it). `columns`: money and words (positions; free text is not
  * read), date, isDay(text). `says`: currency, whose ("the plan is in EUR"), at (where the settings are), certain (somebody
@@ -25,6 +26,7 @@ const ABOUT = /curr|valut|divis|devis|w(?:ä|ae)hrung|moned|moeda|\bccy\b|^cur\.
 const NUMBERS = { EUR: '978', USD: '840', GBP: '826', CHF: '756' };
 const LANGUAGES = ['en', 'it', 'fr', 'de', 'es', 'pt'];
 const MAX_SHOWN = 40;
+const MAX_LEFT = 5; // marks named among those left out
 const LONGEST = 100; // of a cell that is an amount
 
 const signOf = (code) => new Intl.NumberFormat('en', { style: 'currency', currency: code, currencyDisplay: 'narrowSymbol' }).formatToParts(0).find((p) => p.type === 'currency')?.value ?? '';
@@ -72,30 +74,33 @@ function inColumn(heading, cells, where, isDay) {
     return filled.filter((c) => !isDay(c) && (/^\d{3}$/.test(c) || beside(c) !== '') && !/^\d+([./-]\d+)+$/.test(c)).flatMap((c) => {
       const code = Object.keys(NUMBERS).find((k) => NUMBERS[k] === c);
       const marks = within(c, where, { about: true });
-      return code ? [{ text: c, codes: [code], where, sure: true }] : marks.length ? marks : [mark(c, where)];
+      return code ? [{ text: c, codes: [code], where, sure: true, proof: true }] : meant(c) ? [{ ...mark(c, where), proof: true }] : marks.length ? marks : [mark(c, where)];
     });
   }
   if (filled.length && filled.every(meant)) return filled.map((c) => mark(c, where));
   return filled.filter((c) => { const t = beside(c); return t && meant(t) && (!WORDS.has(t.toUpperCase()) || /[.,]\d{2}\D*$/.test(c)); }).map((c) => mark(beside(c), where));
 }
 
+/** The marks that are read, and those the settings leave out. */
 function marksOf({ heading, above, rows }, { money, words, date, isDay }, spec) {
   const inside = (row) => isDay(row[date] ?? '');
   const cells = (i) => rows.filter(inside).map((row) => row[i] ?? '');
   const column = (i) => ({ kind: money.includes(i) ? 'money' : 'column', name: heading[i] });
   const named = spec.currencyColumn === undefined ? -1 : heading.indexOf(spec.currencyColumn);
-  const left = [...money, ...words, date, ...(spec.ignoreColumns ?? []).map((n) => heading.indexOf(n))];
-  const main = money.flatMap((i) => [...within(heading[i], column(i)), ...inMoney(cells(i), column(i))]);
-  if (named !== -1) {
-    const where = { kind: 'named', name: heading[named] };
-    return [...main, ...rows.filter((r) => inside(r) && money.some((i) => r[i])).map((r) => mark(r[named] ?? '', where))];
-  }
-  const outside = spec.ignoreOutsideTable ? [] : [...above.map((row, i) => [row, i + 1]), ...rows.map((row, i) => [row, above.length + i + 2]).filter(([row]) => !inside(row))];
-  return [
-    ...main,
-    ...heading.flatMap((h, i) => (left.includes(i) ? [] : [...within(h, column(i)), ...inColumn(h, cells(i), column(i), isDay)])),
-    ...outside.flatMap(([row, n]) => row.flatMap((cell) => within(cell, { kind: 'outside', name: n }, { about: row.some((c) => ABOUT.test(c)), alone: true }))),
-  ];
+  const proof = (marks) => marks.map((m) => ({ ...m, proof: true }));
+  const main = proof(money.flatMap((i) => [...within(heading[i], column(i)), ...inMoney(cells(i), column(i))]));
+  const where = { kind: 'named', name: heading[named] };
+  const byLine = named === -1 ? [] : proof(rows.filter((r) => inside(r) && money.some((i) => r[i])).map((r) => mark(r[named] ?? '', where)));
+  const others = heading.map((_, i) => i).filter((i) => ![...money, ...words, date, named].includes(i));
+  const columns = (list) => list.flatMap((i) => [...within(heading[i], column(i)), ...inColumn(heading[i], cells(i), column(i), isDay)]);
+  const ignored = (i) => (spec.ignoreColumns ?? []).includes(heading[i]);
+  const rowsOutside = [...above.map((row, i) => [row, i + 1]), ...rows.map((row, i) => [row, above.length + i + 2]).filter(([row]) => !inside(row))];
+  const outside = rowsOutside.flatMap(([row, n]) => row.flatMap((cell) => within(cell, { kind: 'outside', name: n }, { about: row.some((c) => ABOUT.test(c)), alone: true })));
+  if (named !== -1) return { read: [...main, ...byLine], left: [...columns(others), ...outside] };
+  return {
+    read: [...main, ...columns(others.filter((i) => !ignored(i))), ...(spec.ignoreOutsideTable ? [] : outside)],
+    left: [...columns(others.filter(ignored)), ...(spec.ignoreOutsideTable ? outside : [])],
+  };
 }
 
 /** Text of the file, safe to print. */
@@ -123,17 +128,21 @@ export function readCurrency(found, columns, spec, { currency, whose, at, certai
   const missing = asked.find((n) => !found.heading.includes(n));
   if (missing !== undefined) return { error: `the bank export has no column "${shown(missing)}", which ${at} names` };
   if (asked.some((n) => [...columns.money, columns.date].includes(found.heading.indexOf(n)))) return { error: `${at}.ignoreColumns and ${at}.currencyColumn cannot name the column of the days or of the money` };
-  const all = marksOf(found, columns, spec);
+  const { read, left } = marksOf(found, columns, spec);
   const own = (m) => m.codes.length === 1 && m.codes[0] === currency;
-  const said = all.some(own);
-  // "CONTO TOP 10" is no currency in an export that says its own; in one that says none, nobody can tell.
-  const other = all.find((m) => !m.codes.includes(currency) && (m.sure || !said));
+  const place = (m) => PLACE[m.where.kind](m.where.name);
+  // "Controvalore EUR" says nothing about the account: only the money itself, or a column about the currency, does.
+  const proved = read.some((m) => m.proof && own(m));
+  // "TOP 10" is no currency in an export that proves its own; in one that does not, nobody can tell.
+  const other = read.find((m) => !m.codes.includes(currency) && (m.sure || !proved));
   if (other) {
-    const speaks = other.text ? `the bank export speaks of "${shown(other.text)}" ${PLACE[other.where.kind](other.where.name)}` : `a line of the bank export has no currency ${PLACE[other.where.kind](other.where.name)}`;
+    const speaks = other.text ? `the bank export speaks of "${shown(other.text)}" ${place(other)}` : `a line of the bank export has no currency ${place(other)}`;
     return { error: `${speaks}, and ${whose}: nothing was converted. ${WAY[other.where.kind](currency, at)}` };
   }
-  if (said || certain) return { assumed: null };
-  const taken = `its amounts are taken to be in ${currency}, the currency you declared. Check that the account is in ${currency}`;
-  const but = spec.ignoreColumns?.length || spec.ignoreOutsideTable ? 'apart from what you left out, ' : '';
-  return { assumed: all.length ? `${but}the bank export writes only "${shown(all[0].text)}", which several currencies use: ${taken}` : `${but}the bank export names no currency: ${taken}` };
+  const hidden = [...new Set(left.filter((m) => !m.codes.includes(currency)).map((m) => `"${shown(m.text)}" ${place(m)}`))];
+  const more = hidden.length > MAX_LEFT ? `, and ${hidden.length - MAX_LEFT} more` : '';
+  const notes = hidden.length ? [`left out of the bank export, as the settings in ${at} say: ${hidden.slice(0, MAX_LEFT).join(', ')}${more}. Check that it is not the currency of the account`] : [];
+  if (proved || certain) return { notes };
+  const why = !read.length ? 'names no currency' : read.some(own) ? `names ${currency} only ${place(read.find(own))}, which may be about something else` : `writes only "${shown(read[0].text)}", which several currencies use`;
+  return { notes: [`the bank export ${why}: its amounts are taken to be in ${currency}, the currency you declared. Check that the account is in ${currency}`, ...notes] };
 }

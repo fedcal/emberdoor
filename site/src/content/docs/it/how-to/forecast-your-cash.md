@@ -98,5 +98,7 @@ messaggio dice dove si trova e quale chiave di `bank`, nel piano, risolve il dub
 | `ignoreOutsideTable` | le righe sopra e sotto la tabella parlano d'altro |
 | `currency` | l'estratto è in questa valuta; deve essere quella del piano |
 
-Un estratto che non nomina una valuta, o scrive solo un segno usato da più valute, come `$`, è considerato in quella del piano.
-Ogni esecuzione stampa una nota che lo dice, finché non scrivi `currency`.
+La valuta del piano vale come dimostrata solo sul saldo stesso, in una colonna sulla valuta o in `currencyColumn`: una riga come
+"Spese: 2,00 EUR" non dimostra nulla. Senza questa prova l'estratto è considerato nella valuta del piano, e ogni esecuzione stampa
+una nota che lo dice, finché non scrivi `currency`. Quando un'impostazione esclude un segno di un'altra valuta, ogni esecuzione lo
+nomina e dice dove si trova.

@@ -1,8 +1,8 @@
 /**
  * A statement of one account against its entries, line by line. Node standard library only; every sum is exact.
  *
- *   readLines(text, spec, decimals)            { lines: [{ line, date, units, text }], assumed } or { error }; `assumed` is the
- *                                              sentence to print when the export does not say its currency, or null
+ *   readLines(text, spec, decimals)            { lines: [{ line, date, units, text }], notes } or { error }; `notes` are the
+ *                                              sentences to print about its currency
  *   matchLines(outside, inside, days)          { pairs, outside, inside }: what is left on each side has `could`, the lines
  *                                              of the other side it may be, and nobody chose
  *
@@ -88,7 +88,7 @@ export function readLines(text, spec, decimals, at = 'accounting.statements') {
     const signed = cells[0].sign < 0n && units > 0n ? -units : units;
     lines.push({ line, date, units: signed, text: named(spec.textColumn) ? row[found.at(spec.textColumn)] ?? '' : '' });
   }
-  return lines.length ? { lines, assumed: said.assumed } : { error: 'the statement has no line with a day and an amount' };
+  return lines.length ? { lines, notes: said.notes } : { error: 'the statement has no line with a day and an amount' };
 }
 
 const apart = (a, b) => Math.abs(Date.parse(a.date) - Date.parse(b.date)) / DAY_MS;
