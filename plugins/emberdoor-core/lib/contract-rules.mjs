@@ -6,9 +6,12 @@
  * own (LIST_RULES), applied wherever a list is validated.
  */
 import { isCalendarDate, validate } from './emberdoor.mjs';
+import { engagementProblems } from './engagement.mjs';
+import { evidenceIndexProblems } from './evidence-index.mjs';
 import { receiptProblems } from './receipt.mjs';
 import { shown, shownJson } from './write-rules.mjs';
 import { signalListProblems, signalProblems } from './signals.mjs';
+import { workpaperProblems } from './workpaper.mjs';
 
 /** change-impact.v1: a waiver ends on a day that exists, and a department lists a file once. */
 function impactProblems(manifest) {
@@ -24,7 +27,10 @@ function impactProblems(manifest) {
   return problems;
 }
 
-const RULES = { 'receipt.v1': receiptProblems, 'signal.v1': signalProblems, 'change-impact.v1': impactProblems };
+const RULES = {
+  'receipt.v1': receiptProblems, 'signal.v1': signalProblems, 'change-impact.v1': impactProblems,
+  'workpaper.v1': workpaperProblems, 'evidence-index.v1': evidenceIndexProblems, 'engagement.v1': (doc) => engagementProblems(doc),
+};
 const LIST_RULES = { 'signal.v1': signalListProblems };
 
 /** Problems the schema cannot express for `schemaId`; [] for a contract with no such rules. */
