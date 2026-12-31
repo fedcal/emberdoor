@@ -143,7 +143,7 @@ The parts with Claude inside the window are built now and published only after A
 On 2026-12-25 the maintainer also decided that the first users and the interviews of Track V are found little by little through LinkedIn and are not a priority now (D161, §5.13); no threshold changes.
 
 **Revision 2r, 2026-12-31: what the next releases carry.** `0.3.8` and `0.3.9` were released on the same day, and one patch is left before the minor rolls over
-(§2.4). `0.3.10` stays narrow: corrections to the core and dependency updates, and the stack packs only if their review passes first. Standards, mobile and the rest of M69 move to
+(§2.4). `0.3.10` stays narrow: corrections to the core, dependency updates and named public issues. The stack packs go to `0.4.0`: the review asked for corrections. Standards, mobile and the rest of M69 move to
 `0.4.0` or later, and M95 is not in `0.3.10`. The programme, with the condition of each line, is in §5.1.1. No box is ticked and no milestone is added.
 The same day the maintainer answered Q173: a commit by the agent on the default branch is asked about, unless the project chooses otherwise (D166).
 
@@ -2147,15 +2147,16 @@ not ready when a release is cut leaves that release; the release does not wait f
 |---|---|---|---|
 | `0.3.10` | corrections to the core | reviewed by someone who did not write them | the correction waits for `0.4.0` |
 | `0.3.10` | dependency updates | every check on `main` is green | the update waits for `0.4.0` |
-| `0.3.10` | public issues #270, #269, #303 and #181, and #294, #230, #314, #356, #299 and #292 | each one is fixed with a test and reviewed | the issue stays open and goes to `0.4.0` |
-| `0.3.10` | stack packs and pipeline templates: Go, Python, .NET, React and Next.js (M47, M50, M48, M45) | their independent review passes before the release is cut, action SHAs, image digests and version data included | they go to `0.4.0` |
+| `0.3.10` | public issues #270, #269, #303 and #181, and #294, #230, #314, #356, #299, #292 and #416 | each one is fixed with a test and reviewed | the issue stays open and goes to `0.4.0` |
 | `0.4.0` | every `emberdoor-core` range rewritten to `^0.4.0` (§2.4) | none: the release cannot go out without it | the release waits |
+| `0.4.0` | stack packs and pipeline templates: Go, Python, .NET, React and Next.js (M47, M50, M48, M45) | the review asked for corrections: they are made, and a new review passes | they go to the next patch |
+| `0.4.0` | public issues #321, #272, #229 and #183, left open under `0.3.8` | each one is fixed with a test and reviewed | the issue stays open and goes to the next patch |
 | `0.4.0` | public issues #348, #349 and #350, on the checks of pages, controls and claims | each one is fixed with a test and reviewed | the issue stays open and goes to the next patch |
 | `0.4.0` or later | standards packs (M56 to M61) | each source is read again by a reviewer | the packs that were read ship, the others wait |
 | `0.4.0` or later | what is left of the scanner (M96) | its open boxes are met | it goes to the next patch |
 | `0.4.0` or later | mobile checks (M51 to M54), a new plugin | the branch is finished, tested as a whole and reviewed | it goes to the next patch |
 | `0.4.0` or later | the rest of M69 | the five answers of its spike are recorded as facts, observed on the real runtime | M69 stays open; nothing else waits for it |
-| `0.4.0` or later | issues #297 and #268: whether a failed run, or a run with no test, refuses a completion by default | the precision of that refusal is measured, and then the maintainer decides | the default stays as it is |
+| `0.4.0` | issues #297 and #268: whether a failed run, or a run with no test, refuses a completion by default | the precision of that refusal is measured, and then the maintainer decides | the default stays as it is, and the issues go to the next patch |
 | `0.4.1` or later | M95, first part: the write gate on every configuration layer, the hook registry, the failure policy and the idle deadline | the work is joined to a released `0.4.0` and reviewed | it goes to the next patch |
 | after that part | M95, second part: the layers, the locks and `config show --origin` | the first part is released (D34 puts the write gate first) | no layer ships |
 | after M30 | M62 | a pack format in which a control carries `checkedOn` | M62 stays open |
@@ -4332,7 +4333,7 @@ from **9 to ≥ 20**, and `verifiedOn` moving from `null` to a CI-recorded date.
 
 **Depends on:** M11.
 
-#### M45 · React and Next.js · target `0.3.10` or `0.4.0`
+#### M45 · React and Next.js · target `0.4.0`
 
 **Outcome.** By M45, a Next.js team catches the documented authorization and secret-leak failure
 modes before merge. This is measured by research-01 CW checks shipped moving from **0 to ≥ 15** of
@@ -4384,7 +4385,7 @@ provenance and strictness. This is measured by research-01 C1–C7 moving from *
 
 **Depends on:** M44.
 
-#### M47 · Go · target `0.3.10` or `0.4.0`
+#### M47 · Go · target `0.4.0`
 
 **Outcome.** By M47, a Go team's `go.mod` `go` and `toolchain` lines and its vulnerability scanning
 are checked. This is measured by C8 and C9 moving from **0 to 2**, plus a pipeline template and a
@@ -4405,7 +4406,7 @@ Dockerfile, both of which are missing today.
 
 **Depends on:** M44.
 
-#### M48 · .NET and C# · target `0.3.10` or `0.4.0`
+#### M48 · .NET and C# · target `0.4.0`
 
 **Outcome.** By M48, a .NET team cannot mistake NuGet's silence for "no vulnerabilities". This is
 measured by C12–C15 moving from **0 to 4**.
@@ -4452,7 +4453,7 @@ and build checks. This is measured by JVM frameworks covered moving from **1 (Sp
 
 **Depends on:** M44.
 
-#### M50 · Python gaps · target `0.3.10` or `0.4.0`
+#### M50 · Python gaps · target `0.4.0`
 
 **Outcome.** By M50, Python projects get the checks they lack: `requires-python` compared with EOL,
 a pipeline template and Trusted Publishing. This is measured by research-01 G12's gaps moving from
@@ -5630,7 +5631,8 @@ to its section in this file and copies its exit-criteria checkboxes. No due date
 **Revision 2p (D146).** That holds for the milestones above, which the sync writes. GitHub also has **release milestones** (`Release 0.3.5` and those after
 it, and `App preview 1`), made and dated by the coordinator, outside this file and outside the sync. A target date lives there and is reviewed at each release.
 **Revision 2r.** Their titles and contents follow §5.1.1. `Release 0.3.10` was titled "Configuration for teams, site direction and support dates", which M95 would have
-carried; its title becomes `Release 0.3.10 — Corrections to the core and dependency updates`.
+carried; its title becomes `Release 0.3.10 — Corrections to the core and dependency updates`. That of `0.4.0` becomes
+`Release 0.4.0 — Stack packs, standards and version ranges`. A milestone for `0.4.1`, which takes the open issues of M95, is made when `0.4.0` is out.
 
 **Revision 2i (D96).** The sync workflow's ceiling is 300 writes per run; it was 60. The script's
 own default stays 25, and a dry run prints its write count before anything is applied. The
@@ -14375,7 +14377,7 @@ what moves out of it are the coordinator's decision, under the maintainer's stan
 
 | Milestones | Printed before | Printed now | Why |
 |---|---|---|---|
-| M45, M47, M48, M50 | `0.6.8`, `0.6.10`, `0.7.0`, `0.7.2` | `0.3.10` or `0.4.0` | built on a branch; the review decides which |
+| M45, M47, M48, M50 | `0.6.8`, `0.6.10`, `0.7.0`, `0.7.2` | `0.4.0` | built on a branch; the review asked for corrections, and a new one has to pass |
 | M56 to M61 | `0.7.8` to `0.8.2` | `0.4.0` or later | built on a branch; each source has to be read again |
 | M51 to M54 | `0.7.3` to `0.7.6` | `0.4.0` or later | the branch is not finished; it adds a plugin |
 | M69 | `0.3.10` | `0.4.0` or later, after its spike | two boxes wait for answers from the real runtime |
