@@ -77,7 +77,7 @@ describe('the exact plugins and MCP servers of each arm', () => {
   test('B0 expects none; B1 every plugin, and each server a plugin declares', () => {
     assert.deepEqual(expectedSurface('B0'), { plugins: [], mcpServers: [] });
     assert.deepEqual(B1.plugins, EMBERDOOR_PLUGINS);
-    assert.deepEqual(B1.mcpServers, ['plugin:emberdoor-core:emberdoor', 'plugin:emberdoor-graph:graph']);
+    assert.deepEqual(B1.mcpServers.map((s) => s.split(':')), [['plugin', 'emberdoor-core', 'emberdoor'], ['plugin', 'emberdoor-graph', 'graph']]);
     for (const s of B1.mcpServers) assert.ok(ALLOWED_TOOLS.includes(`mcp__${s.replaceAll(':', '_')}`), `${s} is loaded, so its tools are allowed`);
   });
   test('B1 switches on the plugins that are off by default, or it would be the kernel alone', () => {
