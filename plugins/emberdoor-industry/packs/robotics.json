@@ -590,7 +590,9 @@
       "ownerRole": "embedded engineer",
       "locate": {
         "globs": [
-          "**/{cppcheck,clang-tidy,static-analysis,misra}*.{xml,json,sarif,txt}"
+          "**/{cppcheck,clang-tidy,static-analysis,misra}*.{xml,json,sarif,txt}",
+          ".emberdoor/robotics/static-analysis.json",
+          ".foundry/robotics/static-analysis.json"
         ]
       },
       "repoObservable": "full",
@@ -727,7 +729,7 @@
       "purpose": "No legal pack covers this. Consult the aviation authority of the place where it flies.",
       "ownerRole": "operator",
       "locate": {
-        "ask": "What does the aviation authority of the place where it flies require of you, and where is the answer kept?"
+        "ask": "No legal pack covers this: consult the aviation authority. What does the authority of the place where it flies require of you, and where is the answer kept?"
       },
       "repoObservable": "none",
       "freshness": "before each place or season",

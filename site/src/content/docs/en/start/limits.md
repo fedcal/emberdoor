@@ -325,6 +325,8 @@ agents are all in place.
   terms are without a dated source you can open. It does not sign in to a tenant.
 - **Industry** (`emberdoor-industry`). It never says that a product is safe, valid, compliant or cleared,
   never decides what the law calls it, and never answers a question that belongs to a person.
+- **Robotics** (`emberdoor-robotics`). It never certifies that a machine is safe, never states a performance
+  level or a conformity, and never moves a machine without a person's answer.
 
 These lines are instructions given to the agents, not a gate, so a person still checks the output.
 

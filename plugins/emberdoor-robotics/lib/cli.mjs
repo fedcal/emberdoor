@@ -11,7 +11,7 @@ import { fileURLToPath } from 'node:url';
 
 import { assess } from './assess.mjs';
 import { EXIT, inside, printFindings } from './common.mjs';
-import { recordBuild, reviewFirmware } from './firmware.mjs';
+import { recordAnalysis, recordBuild, reviewFirmware } from './firmware.mjs';
 import { reviewPackage } from './review.mjs';
 import { simulate, writeSimulation } from './simulate.mjs';
 import { checkWorkspace, printWorkspace } from './workspace.mjs';
@@ -82,6 +82,7 @@ const COMMANDS = {
   },
   firmware({ project, base, opt, out, stop }) {
     const r = reviewFirmware(project, project.spawn, base);
+    if (!r.tool.unmeasured) recordAnalysis(project, r.tool);
     if (opt.json) out(JSON.stringify(r, null, 2));
     else {
       printFindings(out, r.findings);
@@ -101,7 +102,7 @@ const COMMANDS = {
     const pack = project.kit.industryPacks().find((p) => p.id === 'robotics')?.industry;
     if (!pack) return stop('the robotics pack comes with emberdoor-industry, which is not installed');
     if (!base) return stop('name the file of the use case');
-    const lines = ['This lists records and whether they are there. It is not a statement of safety, and a closed step is a person\'s answer, not a result.', ...project.kit.noticesFor('certification')];
+    const lines = ['This lists records and whether they are there. It is not a statement of safety, and a closed step is a person\'s answer, not a result.', ...project.kit.noticesFor(['safety-certification'])];
     const r = assess({ ...project, pack, lines }, base);
     if (r.unmeasured) return stop(r.unmeasured);
     const file = path.join(project.kit.stateBase(project.root), 'blackboard', `robotics-${project.today}`, 'assess-robot-use-case.json');

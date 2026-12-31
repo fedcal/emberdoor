@@ -16,7 +16,7 @@
         "en": "Build, test, ship and run the software.",
         "it": "Costruiscono, collaudano, rilasciano e fanno funzionare il software."
       },
-      "plugins": ["dev", "quality", "workflow", "ops", "delivery", "ai", "data", "security", "infra", "service", "platforms", "games", "office"]
+      "plugins": ["dev", "quality", "workflow", "ops", "delivery", "ai", "data", "security", "infra", "service", "platforms", "games", "office", "robotics"]
     },
     {
       "id": "economic",
@@ -51,10 +51,10 @@
     { "slug": "mobile", "milestone": "M51" },
     { "slug": "graph", "milestone": "M107" },
     { "name": { "en": "data engineering", "it": "ingegneria dei dati" }, "milestone": "M115" },
-    { "slug": "sustainability", "milestone": "M121" },
-    { "slug": "robotics", "milestone": "M134" }
+    { "slug": "sustainability", "milestone": "M121" }
   ],
   "plugins": {
+    "robotics": { "en": "Robot software and firmware: package checks, a simulation gate, a use case in four steps. It moves nothing.", "it": "Software per robot e firmware: controlli sui pacchetti, un gate di simulazione, un caso d'uso in quattro passi. Non muove nulla." },
     "standards": { "en": "Which files still cite a withdrawn edition of a standard, with a dated list to check them against.", "it": "Quali file citano ancora un'edizione ritirata di una norma, con un elenco datato con cui confrontarli." },
     "sales": {"en": "Checks prices and offers against the floor you set. Incubating: it sets no price.", "it": "Controlla prezzi e offerte rispetto al minimo che scegli. In incubazione: non decide nessun prezzo."},
     "support": {"en": "Satisfaction figures from raw answers, with their base. Incubating: it speaks to no customer.", "it": "Indicatori di soddisfazione dalle risposte grezze, con la loro base. In incubazione: non parla con nessun cliente."},

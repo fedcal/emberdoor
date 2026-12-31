@@ -90,7 +90,7 @@ export function writeSimulation({ root, kernel, version }, r) {
   const { industry: kit } = kernel;
   const base = kit.stateBase(root);
   const { record } = r;
-  const line = `scenarios passed: ${record.passed} of ${record.scenarios} at ${record.commit ?? 'no commit'}${record.workingTreeChanged ? ' with changes on top' : ''}`;
+  const line = `scenarios passed: ${record.passed} of ${record.scenarios} ${record.commit ? `at ${record.commit}${record.workingTreeChanged ? ' with changes on top' : ''}` : '(the project has no commit)'}`;
   const wave = `robotics-${kit.localToday()}`;
   const check = {
     schema: 'check-result.v1', producedBy: 'emberdoor robotics simulate', checkId: 'gate-simulation', plugin: 'emberdoor-robotics', kind: 'script', target: 'lib/simulate.mjs',

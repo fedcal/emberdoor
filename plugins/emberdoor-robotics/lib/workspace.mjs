@@ -16,7 +16,7 @@ const SAYS = [
   ['**/{Dockerfile,Containerfile}*', /\b(?:ros|osrf\/ros|ros-core|ros-base|ghcr\.io\/[\w./-]*ros[\w./-]*):([a-z]+)\b/g],
   ['**/{docker-compose,compose}*.{yml,yaml}', /\b(?:ros|osrf\/ros):([a-z]+)\b/g],
   ['.github/workflows/*.{yml,yaml}', /\b(?:ros[_-]distro(?:ribution)?|required-ros-distributions|target-ros2-distro|ROS_DISTRO)["']?\s*:\s*\[?\s*["']?([a-z]+)/gi],
-  ['**/{.devcontainer/**/*.json,*.sh,.env,*.env,pixi.toml,.gitlab-ci.yml}', /(?:\/opt\/ros\/|\bROS_DISTRO["']?\s*[=:]\s*["']?|\bros:)([a-z]+)\b/g],
+  ...['**/.devcontainer/*.json', '**/*.sh', '**/*.env', '**/.env', '**/pixi.toml', '**/.gitlab-ci.yml'].map((g) => [g, /(?:\/opt\/ros\/|\bROS_DISTRO["']?\s*[=:]\s*["']?|\bros:)([a-z]+)\b/g]),
 ];
 
 export function distributions(project, base = '') {

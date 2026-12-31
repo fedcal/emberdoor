@@ -5,7 +5,7 @@ model: sonnet
 effort: medium
 maxTurns: 40
 skills: [review-robot-package, gate-simulation, assess-robot-use-case]
-color: teal
+color: cyan
 ---
 
 # Robotics engineer

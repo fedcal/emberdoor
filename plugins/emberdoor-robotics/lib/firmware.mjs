@@ -70,6 +70,12 @@ export function analyse({ cfg, root, spawn }) {
   return { counts, total, exitCode: r.status };
 }
 
+/** The tool's own counts, kept as record b11 of the robotics pack. */
+export function recordAnalysis({ kit, root }, tool) {
+  const doc = { ranOn: kit.localToday(), commit: kit.git(root, ['rev-parse', 'HEAD'])?.trim() ?? null, workingTreeChanged: (kit.git(root, ['status', '--porcelain=v1']) ?? '').trim() !== '', exitCode: tool.exitCode, counts: tool.counts, note: 'Counts in the words of the tool. No conformity to a coding guideline is stated.' };
+  kit.writeFile(root, path.join(kit.stateBase(root), 'robotics', 'static-analysis.json'), `${JSON.stringify(doc, null, 2)}\n`);
+}
+
 export function reviewFirmware(project, spawn, base = '') {
   const { kit, root } = project;
   const found = kit.files(root, SOURCE);
@@ -86,8 +92,8 @@ export function reviewFirmware(project, spawn, base = '') {
 const sha = (file) => crypto.createHash('sha256').update(fs.readFileSync(file)).digest('hex');
 /** Adds one build to firmware-build.json: what the tool says it is, and the digests of the configuration and of the result. */
 export function recordBuild(project, spawn, { artefact, config, tool, name = '' }) {
-  const { kit, root, kernel } = project;
-  for (const [what, f] of [['the built file', artefact], ['--config', config]]) if (!full(f) || kernel.checkWritable === undefined || !fs.existsSync(path.join(root, f)) || !fs.statSync(path.join(root, f)).isFile()) return { unmeasured: `${what} is not a file of this project` };
+  const { kit, root } = project;
+  for (const [what, f] of [['the built file', artefact], ['--config', config]]) if (!full(f) || !fs.existsSync(path.join(root, f)) || !fs.statSync(path.join(root, f)).isFile()) return { unmeasured: `${what} is not a file of this project` };
   if (!full(tool) || !/^[\w./+-]+$/.test(tool)) return { unmeasured: '--tool is the name of the compiler, for example arm-none-eabi-gcc' };
   const r = spawn(tool, ['--version'], { cwd: root, encoding: 'utf8', timeout: 30_000 });
   const version = (r.stdout || r.stderr || '').split('\n').find((l) => l.trim())?.trim().slice(0, 200);

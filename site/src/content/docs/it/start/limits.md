@@ -343,6 +343,8 @@ loro agenti di ruolo.
   condizioni di supporto di un fornitore senza una fonte datata che puoi aprire. Non accede a un tenant.
 - **Settori** (`emberdoor-industry`). Non dice mai che un prodotto è sicuro, valido, conforme o autorizzato,
   non decide mai come lo chiama la legge, e non risponde mai a una domanda che spetta a una persona.
+- **Robotica** (`emberdoor-robotics`). Non certifica mai che una macchina è sicura, non dichiara mai un livello di
+  prestazione o una conformità, e non muove mai una macchina senza la risposta di una persona.
 
 Queste righe sono istruzioni date agli agenti, non un gate, quindi il risultato va comunque controllato da una persona.
 

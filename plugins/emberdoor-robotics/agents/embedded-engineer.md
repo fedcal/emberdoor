@@ -5,7 +5,7 @@ model: sonnet
 effort: medium
 maxTurns: 40
 skills: [review-firmware]
-color: brown
+color: yellow
 ---
 
 # Embedded engineer
