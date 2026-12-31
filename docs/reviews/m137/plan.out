@@ -108,7 +108,6 @@ keep    docs/requirements/desktop-app.md (markdown): already as its scope asks
 keep    docs/requirements/parity-register.md (markdown): already as its scope asks
 keep    docs/requirements/repository-adoption.md (markdown): already as its scope asks
 keep    docs/research/agent-office-prior-art.md (markdown): already as its scope asks
-keep    docs/research/benchmarks/2026-12-08-measurement-quality.md (markdown): already as its scope asks
 keep    docs/research/benchmarks/2026-12-08-performance.md (markdown): already as its scope asks
 keep    docs/research/consulting/finance-compliance.md (markdown): already as its scope asks
 keep    docs/research/consulting/industries.md (markdown): already as its scope asks
@@ -619,8 +618,8 @@ keep    plugins/emberdoor-research/skills/api-reference/references/drift-gates.m
 keep    plugins/emberdoor-research/skills/api-reference/references/source-of-truth.md (markdown): already as its scope asks
 keep    plugins/emberdoor-research/skills/docs-site/SKILL.md (markdown): already as its scope asks
 keep    plugins/emberdoor-research/skills/docs-site/references/ci-pipeline.md (markdown): already as its scope asks
+keep    plugins/emberdoor-research/skills/docs-site/references/constructs.md (markdown): already as its scope asks
 keep    plugins/emberdoor-research/skills/docs-site/references/doc-consistency.md (markdown): already as its scope asks
-keep    plugins/emberdoor-research/skills/docs-site/references/rst-constructs.md (markdown): already as its scope asks
 keep    plugins/emberdoor-research/skills/docs-site/references/site-checklist.md (markdown): already as its scope asks
 keep    plugins/emberdoor-research/skills/evaluate-technology/SKILL.md (markdown): already as its scope asks
 keep    plugins/emberdoor-research/skills/evaluate-technology/references/maintenance-signals.md (markdown): already as its scope asks
@@ -803,7 +802,6 @@ keep    site/src/content/docs/en/start/index.md (markdown): already as its scope
 keep    site/src/content/docs/en/start/installation.mdx (markdown): already as its scope asks
 keep    site/src/content/docs/en/start/limits.md (markdown): already as its scope asks
 keep    site/src/content/docs/en/start/profiles.md (markdown): already as its scope asks
-keep    site/src/content/docs/en/start/quickstart.mdx (markdown): already as its scope asks
 keep    site/src/content/docs/en/start/updating.md (markdown): already as its scope asks
 keep    site/src/content/docs/en/start/upgrade.md (markdown): already as its scope asks
 keep    site/src/content/docs/en/start/why-emberdoor.md (markdown): already as its scope asks
@@ -940,7 +938,6 @@ keep    site/src/content/docs/it/start/index.md (markdown): already as its scope
 keep    site/src/content/docs/it/start/installation.mdx (markdown): already as its scope asks
 keep    site/src/content/docs/it/start/limits.md (markdown): already as its scope asks
 keep    site/src/content/docs/it/start/profiles.md (markdown): already as its scope asks
-keep    site/src/content/docs/it/start/quickstart.mdx (markdown): already as its scope asks
 keep    site/src/content/docs/it/start/updating.md (markdown): already as its scope asks
 keep    site/src/content/docs/it/start/upgrade.md (markdown): already as its scope asks
 keep    site/src/content/docs/it/start/why-emberdoor.md (markdown): already as its scope asks
@@ -952,7 +949,7 @@ left    NOTICE (plain-text): a licence or a notice
 left    brand/source/fonts/Sora-OFL.txt (plain-text): no converter for plain-text
 left    desktop/NOTICE (plain-text): a licence or a notice
 left    desktop/THIRD-PARTY-NOTICES.md (markdown): a licence or a notice
-left    desktop/src/web/index.html (html): no converter for html
+left    docs/research/benchmarks/2026-12-08-measurement-quality.md (markdown): it holds what looks like a secret, so it is neither shown nor rewritten
 left    evals/outcome/fixtures/csvkit/README.md (markdown): a test fixture
 left    evals/outcome/fixtures/ledger/CONTRIBUTING.md (markdown): a test fixture
 left    evals/outcome/fixtures/ledger/README.md (markdown): a test fixture
@@ -986,7 +983,6 @@ left    plugins/emberdoor-data/LICENSE (plain-text): a licence or a notice
 left    plugins/emberdoor-deals/LICENSE (plain-text): a licence or a notice
 left    plugins/emberdoor-delivery/LICENSE (plain-text): a licence or a notice
 left    plugins/emberdoor-dev/LICENSE (plain-text): a licence or a notice
-left    plugins/emberdoor-dev/skills/design-controls/templates/index.html (html): no converter for html
 left    plugins/emberdoor-dev/test/fixtures/controls/bad-actions.html (html): a test fixture
 left    plugins/emberdoor-dev/test/fixtures/controls/bad-form.html (html): a test fixture
 left    plugins/emberdoor-dev/test/fixtures/controls/bad-states.html (html): a test fixture
@@ -1016,8 +1012,12 @@ left    plugins/emberdoor-standards/LICENSE (plain-text): a licence or a notice
 left    plugins/emberdoor-support/LICENSE (plain-text): a licence or a notice
 left    plugins/emberdoor-tax/LICENSE (plain-text): a licence or a notice
 left    plugins/emberdoor-workflow/LICENSE (plain-text): a licence or a notice
-left    site/public/index.html (html): no converter for html
 left    site/public/robots.txt (plain-text): no converter for plain-text
 left    site/src/content/docs/en/how-to/notice-altered-records.md (markdown): a licence or a notice
+left    site/src/content/docs/en/start/quickstart.mdx (markdown): it holds what looks like a secret, so it is neither shown nor rewritten
 left    site/src/content/docs/it/how-to/notice-altered-records.md (markdown): a licence or a notice
-0 document(s) to change, 74 left as they are.
+left    site/src/content/docs/it/start/quickstart.mdx (markdown): it holds what looks like a secret, so it is neither shown nor rewritten
+left    desktop/src/web/index.html (html): outside the published list: the element `<title>` at line 5
+left    plugins/emberdoor-dev/skills/design-controls/templates/index.html (html): outside the published list: an attribute of `<meta>` at line 5
+left    site/public/index.html (html): outside the published list: an attribute of `<meta>` at line 5
+0 document(s) to change, 77 left as they are.
