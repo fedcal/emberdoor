@@ -51,7 +51,10 @@
  *  7. A person's deny or ask rule that covers one of our tools only under another name of ours:
  *     `deny`, or `ask` unless this gate has a stricter answer; also without `.emberdoor/` and with
  *     the gate off. An allow rule is never read.
- *  8. No part of `tool_input` appears in the output or in any file this hook writes.
+ *  8. In a run with a name (EMBERDOOR_RUN): refused, unless a person allowed this call for this run; then
+ *     `allow`, once (lib/unattended/in-gates.mjs). The two-person rule and the rule in 7 still come first.
+ *  9. No part of `tool_input` appears in the output or in any file this hook writes, but for a call that waits in a
+ *     run with a name: a person must be able to read what waits (unattended/held.jsonl; a secret is not shown).
  */
 import fs from 'node:fs';
 import path from 'node:path';
@@ -66,6 +69,7 @@ import { toolAliases } from '../lib/names.mjs';
 import { stateFiles, stateName } from '../lib/state-folders.mjs';
 import { matchRenamedRule, permissionRules, settingsFiles } from '../lib/renamed-rules.mjs';
 import { profilesDirs } from '../lib/profiles-dir.mjs';
+import { presenceOf } from '../lib/unattended/presence.mjs';
 import { SCALES_FILENAME, loadScales, resolveScale, tier2Requirements, evaluateTier2Action } from '../lib/scales.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
@@ -156,10 +160,12 @@ function gate(input, root, cfg, chain) {
         + `No active attestation names this tool in ${shown} (state: ${ap.state}). `
         + 'Add { "tool", "preparer", "approver", "expires", "ref" } with an approver who is not the preparer and an expiry date, then retry; the call will still ask for confirmation.');
     }
+    allowedInRun();
     recordMetric(root, { kind: 'gate_escalated', gate: 'connector', tool: name.slice(0, 200), class: v.class });
     decide('PreToolUse', 'ask',
       `${head}\nApprover attested in ${shown}: ${oneLine(ap.entry.approver).slice(0, 80)} (preparer ${oneLine(ap.entry.preparer).slice(0, 80)}, expires ${ap.entry.expires}). ${headless(root)}`);
   }
+  allowedInRun();
   recordMetric(root, { kind: 'gate_escalated', gate: 'connector', tool: name.slice(0, 200), class: v.class });
   decide('PreToolUse', 'ask', `${head}\n${headless(root)}`);
 }
@@ -169,14 +175,20 @@ const { input, problem } = await readGateInput();
 setGateCwd(payloadCwd(input));
 const unreadable = problem || (typeof input.tool_name === 'string' ? null : 'tool_name is missing or not a string');
 if (!unreadable && !input.tool_name.startsWith('mcp__')) noOpinion();
+// A run with a name, with nobody present (ROADMAP M136): this refuses, before every switch below. In a session
+// without a sign of a person this gate asks already, as it always does.
+const run = presenceOf().state === 'declared' ? (await import('../lib/unattended/in-gates.mjs')).enterRun(input, { problem: unreadable }) : null;
 // Before every switch below: the rule is the person's own, and they did not switch it off.
 const renamed = unreadable ? null : renamedRule(input);
 if (renamed?.decision === 'deny') decide('PreToolUse', 'deny', renamedReason(renamed, input.tool_name));
 /** End without an answer of this gate: the person's own `ask`, when there is one, still stands. */
 function pass() {
   if (renamed) decide('PreToolUse', 'ask', renamedReason(renamed, input.tool_name));
+  run?.finish();
   noOpinion();
 }
+/** The permission of a person for this run, where this gate would ask. Never over the person's own rule. */
+function allowedInRun() { if (!renamed) run?.finish(); }
 // The policy root, not projectRoot(): a nested `.git` must not switch the gate off (gatePolicy).
 let policy;
 try { policy = gatePolicy(payloadCwd(input)); } catch { policy = { root: projectRoot(payloadCwd(input)), cfg: {} }; }
@@ -202,6 +214,6 @@ try {
   gate(input, root, cfg, policy.chain);
 } catch (e) {
   if (isHookEnd(e)) throw e;
-  decide('PreToolUse', 'ask',
+  decide('PreToolUse', run ? 'deny' : 'ask',
     `Emberdoor connector gate (Tier 2): ${input.tool_name} could not be classified (${e && e.message}), so it is treated as outward. Confirm it only if you meant it. ${headless(root)}`);
 }

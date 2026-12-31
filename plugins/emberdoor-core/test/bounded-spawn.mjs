@@ -12,7 +12,12 @@ import os from 'node:os';
 import path from 'node:path';
 
 export const CHILD_LIMIT_MS = 180_000;
-const limited = (options = {}) => ({ timeout: CHILD_LIMIT_MS, killSignal: 'SIGKILL', ...options });
+/**
+ * A child runs as in a session with a person present, on every machine: without that sign the gates ask more
+ * (lib/unattended/presence.mjs). A test about its absence passes the variable itself, empty.
+ */
+const attended = (env = process.env) => ({ ...env, CLAUDE_CODE_SESSION_ATTENDED: env.CLAUDE_CODE_SESSION_ATTENDED ?? '1' });
+const limited = (options = {}) => ({ timeout: CHILD_LIMIT_MS, killSignal: 'SIGKILL', ...options, env: attended(options.env) });
 const overdue = (command, args) => new Error(`child process still running at its time limit, killed: ${command} ${args.join(' ').slice(0, 300)}`);
 
 /**
@@ -53,7 +58,7 @@ export function execFileSync(command, args = [], options = {}) {
 }
 
 export function spawn(command, args = [], options = {}) {
-  const child = cp.spawn(command, args, options);
+  const child = cp.spawn(command, args, { ...options, env: attended(options.env) });
   if (options.timeout !== undefined) return child;
   const timer = setTimeout(() => {
     child.kill('SIGKILL');

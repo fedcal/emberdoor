@@ -2,14 +2,18 @@
  * Is a person there to answer? (ROADMAP M136). Pure.
  *
  *   presenceOf(env)   { state: 'attended' | 'declared' | 'unknown', run }
+ *   inCi(env)         does this look like a CI job?
  *
- * `declared`   scripts/unattended-run.mjs started this session and named its run in EMBERDOOR_RUN.
- * `attended`   Claude Code says so: CLAUDE_CODE_SESSION_ATTENDED is "1". Seen in an interactive session of
- *              2.1.358 on 2026-12-31. The variable is not in the vendor's list of environment variables
- *              (code.claude.com/docs/en/env-vars, read the same day), and its value in `claude -p` was not
- *              measured. So only the exact "1" counts, and a name of a run always wins over it.
- * `unknown`    everything else, and it is treated as nobody there. A wrong "nobody" holds an action that a
- *              person can still do; a wrong "somebody" would let one through.
+ * `declared`   scripts/unattended-run.mjs started this session and named its run in EMBERDOOR_RUN: the gates refuse
+ *              what is outward, paid, irreversible or regulated, unless a person allowed it for this run.
+ * `attended`   CLAUDE_CODE_SESSION_ATTENDED is exactly "1": the gates say nothing more than they always did.
+ * `unknown`    everything else: the gates ASK, and never refuse for this reason. A person gets a question. With
+ *              nobody there the vendor documents that a question is denied in `claude -p`.
+ *
+ * MEASURED on 2026-12-31, Claude Code 2.1.358, a terminal session on macOS: its hooks receive the variable with the
+ * value 1. NOT MEASURED: `claude -p`, the desktop app, an editor, other versions. The variable is in no page of the
+ * vendor read that day. A hook inherits the environment, so a session started from a shell that carries the variable
+ * can show a person who is not there. The launcher takes it out, and the name of a run always wins over it.
  */
 export const RUN_ENV = 'EMBERDOOR_RUN';
 /** `<sheet>.<n>`: the sheet's name and which of its runs this is. */
@@ -19,3 +23,5 @@ export function presenceOf(env = process.env) {
   if (env[RUN_ENV] !== undefined) return { state: 'declared', run: RUN_ID.test(env[RUN_ENV]) ? env[RUN_ENV] : null };
   return { state: env.CLAUDE_CODE_SESSION_ATTENDED === '1' ? 'attended' : 'unknown', run: null };
 }
+
+export const inCi = (env = process.env) => !['', '0', 'false', undefined].includes(env.CI?.toLowerCase());

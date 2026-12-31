@@ -8,6 +8,9 @@
  *     (track-read.mjs keeps the ledger). Governed by `readBeforeWrite`, overridable as
  *     `read-before-write`; a new file is never gated, and without a session id it stays silent.
  *
+ * With no sign that a person is there (ROADMAP M136) it also asks about a statement only a professional may make, and
+ * in a run with a name it refuses what the run sheet does not cover (lib/unattended/in-gates.mjs).
+ *
  * The secret and protected-path rules themselves live in lib/write-rules.mjs, which guard-bash
  * applies to shell writes too (ROADMAP M82): one rule list, two gates. Read-before-write is
  * applied here only.
@@ -28,6 +31,7 @@ import {
 import { hardLinkedSettings } from '../lib/settings-link.mjs';
 import { HOOKS_OFF_WHY, afterTool, settingsHere, switchedOff, textOf } from '../lib/hooks-off.mjs';
 import { UNWATCHED } from '../lib/shell-questions.mjs';
+import { presenceOf } from '../lib/unattended/presence.mjs';
 
 failClosedOnCrash('guard-write');
 const { input, problem } = await readGateInput();
@@ -64,6 +68,11 @@ const unreadable = problem
   || textMissing;
 const file = pathField || '';
 const content = texts.join('\n');
+
+// Nobody may be there (ROADMAP M136). In a run with a name this refuses, before every switch below.
+const presence = presenceOf().state;
+const absent = presence === 'attended' ? null : await import('../lib/unattended/in-gates.mjs');
+const run = presence === 'declared' ? absent.enterRun(input, { problem }) : null;
 
 // Fail closed (Hazard H1, 2026-12-05), after the off-switches: see guard-bash.mjs. The policy
 // root, not projectRoot(): a nested `.git` must not switch the gate off (gatePolicy). The read
@@ -138,6 +147,13 @@ const hit = protectedGlob(cfg.protectedPaths, names);
 if (hit && (isAlwaysAsked(hit) || !policyOverride(policy, 'protected-path'))) {
   recordMetric(root, { kind: 'gate_escalated', gate: 'protected-path', file: rel });
   decide('PreToolUse', 'ask', protectedReason({ ...where, hit }));
+}
+
+// No sign of a person, and a statement that only a professional may make: asked, never refused.
+const claimed = presence === 'unknown' && content ? absent.whyAskText(content) : null;
+if (claimed) {
+  recordMetric(root, { kind: 'gate_escalated', gate: 'unattended', file: rel });
+  decide('PreToolUse', 'ask', claimed);
 }
 
 if (cfg.readBeforeWrite !== false && sessionDirName(input.session_id)) {

@@ -81,6 +81,7 @@ Generata dalle pagine sotto [Gate](/it/reference/gates/). Una regola con un id d
 | [`skill-shell-command`](/it/reference/gates/skill-shell-command/) | `guard-bash.mjs` | deny con `gate` e con `warn` | `overrides.json` | `enforcement: "off"` |
 | [`strike-check`](/it/reference/gates/strike-check/) | `strike-check.mjs` | secondo `lateralStrike`: `block` blocca, `warn` aggiunge contesto | nessuno | `lateralStrike: "off"` (default) |
 | [`subagent-firewall`](/it/reference/gates/subagent-firewall/) | `subagent-firewall.mjs` | block con `gate` e con `warn` | nessuno | `enforcement: "off"` |
+| [`unattended`](/it/reference/gates/unattended/) | `guard-bash.mjs`, `guard-write.mjs`, `connector-gate.mjs` | nessun segnale di una persona: ask; esecuzione con un nome: deny, salvo autorizzazione per quella esecuzione | nessuno | `enforcement: "off"` |
 | [`unreadable-input`](/it/reference/gates/unreadable-input/) | `guard-bash.mjs`, `guard-write.mjs`, `connector-gate.mjs` | deny con `gate` e con `warn` | nessuno | `enforcement: "off"` |
 | [`verify-before-claiming`](/it/reference/gates/verify-before-claiming/) | `stop-verify.mjs` | block con `gate` e con `warn` | nessuno | `verifyOnStop: false` |
 
@@ -347,29 +348,49 @@ Queste righe sono istruzioni date agli agenti, non un gate, quindi il risultato 
 
 ## Che cosa fa e non fa un'esecuzione senza nessuno presente
 
-Un'esecuzione avviata da un [foglio di esecuzione](/it/how-to/leave-a-run-unattended/), e ogni sessione in cui Claude Code
-non dice che una persona è presente, è trattata come un'esecuzione senza nessuno presente.
+Emberdoor distingue tre casi, nei controlli che già giudicano un comando di shell, la scrittura di un file e la chiamata a un connettore:
 
-**Che cosa fa:**
+| Chi c'è | Che cosa fanno i controlli |
+|---|---|
+| Un'esecuzione avviata da un [foglio di esecuzione](/it/how-to/leave-a-run-unattended/) | ciò che va verso l'esterno, costa, non si può annullare o è di una professione regolamentata è **rifiutato** e ti aspetta, a meno che tu l'abbia autorizzato per quella esecuzione |
+| Claude Code dice che una persona è presente | niente di più del solito |
+| Ogni altro caso | per un'azione di questo tipo si **chiede**; non viene mai rifiutata per questo motivo |
 
-- trattiene ogni azione verso l'esterno, a pagamento, irreversibile o di una professione regolamentata, la scrive e la elenca in `emberdoor decisions`;
+**Che cosa fa un'esecuzione con foglio:**
+
+- parte solo se hai accettato il suo foglio. Accetti il contenuto del foglio e dei file che i suoi comandi nominano. Se uno cambia, nessuna esecuzione parte, e quella in corso si ferma;
+- scrive documenti, nelle cartelle del foglio. Non può scrivere il proprio foglio, un programma o istruzioni che una sessione successiva seguirebbe;
+- annota ogni azione trattenuta, ed `emberdoor decisions` la elenca;
 - compie un'azione di questo tipo quando hai autorizzato proprio quella, con importo e destinatario, per quella sola esecuzione. L'autorizzazione si usa una volta, ha un ultimo giorno ed è citata nel registro delle azioni;
 - lascia "awaiting a professional" (in attesa di un professionista) il risultato di una professione regolamentata, qualunque cosa il file dica di sé;
-- in un'esecuzione con foglio, trattiene anche ogni comando e ogni strumento che non sa classificare e che il foglio non elenca.
+- trattiene ogni comando che non sa classificare e che il foglio non elenca.
+
+**"Una volta" ha dei limiti.** Un'autorizzazione è un file nella tua cartella personale su un solo computer, per una sola cartella del progetto,
+e l'uso toglie quel file. Una copia, un secondo worktree, un checkout nuovo o un registro cancellato non ne hanno. In un job di CI nessuna
+autorizzazione conta: usa la CI per esecuzioni che non ne richiedono. Che cosa non possiamo impedire: il ripristino di un backup o
+dell'immagine di una macchina riporta un'autorizzazione già usata.
 
 **Che cosa non fa:**
 
-- non sa che cosa fa un programma. Un comando elencato nel foglio, per esempio una suite di test, può fare tutto ciò che il suo codice fa. Se conta, usa un container;
+- non sa che cosa fa un programma. Un comando del foglio può fare tutto ciò che i suoi file dicono, e i file che questi caricano da altrove, pacchetti installati compresi, non sono fissati. Se conta, usa un container;
+- non fissa gli `inputs` del foglio né una skill di un plugin. Li legge come sono quel giorno;
 - non compie ciò su cui un altro controllo fa una domanda. Un push forzato o la modifica di un file protetto restano rifiutati, anche con un'autorizzazione;
 - non impone il budget di token mentre lavora. Il resoconto finale confronta il totale dopo, quando Claude Code lo comunica;
 - nel resoconto non elenca un file ignorato da git, un file cancellato o uno fuori dal progetto;
 - non riconosce ogni risultato regolamentato. Conosce i file che il foglio nomina e quelli che contengono un avviso o una frase degli [atti riservati](https://github.com/fedcal/emberdoor/blob/main/plugins/emberdoor-core/data/reserved-acts.json);
 - non ferma un processo uscito di proposito dal suo gruppo, e non parte da sola. La pianificazione è tua;
-- non prova chi sei. Un programma che gira con il tuo account può imitarti, e nessun file locale lo impedisce.
+- non prova chi sei. Un programma con il tuo account può scrivere una decisione e un'autorizzazione come te, e nessun file sullo stesso computer lo impedisce.
 
-Non misurato: una vera sessione `claude -p`. I test usano un programma che la imita. Il segnale che una persona è presente
-(`CLAUDE_CODE_SESSION_ATTENDED`) è stato visto nella versione 2.1.358 e non è nella documentazione del fornitore; se una
-versione non lo imposta, un'azione che sarebbe chiesta viene trattenuta.
+**Il segnale che una persona è presente** è la variabile `CLAUDE_CODE_SESSION_ATTENDED` con valore 1.
+
+- Misurato il 31 dicembre 2026: gli hook la ricevono in una sessione da terminale di Claude Code 2.1.358 su macOS.
+- Non misurato: `claude -p`, l'applicazione desktop, un editor, altre versioni. Dove manca, a una persona si chiede più spesso.
+- Non compare in nessuna pagina del fornitore che abbiamo letto quel giorno, quindi può cambiare senza avviso.
+- Può essere sbagliata: una sessione avviata da una shell che contiene la variabile sembra avere una persona presente. Un'esecuzione con foglio non ne risente.
+- Se non c'è nessuno, una domanda è rifiutata: lo dice la [pagina sugli hook](https://code.claude.com/docs/en/hooks) del fornitore per `claude -p`, a meno che risponda un programma, come un hook PermissionRequest. Non abbiamo stabilito che cosa fa `bypassPermissions`. A una sessione tua passa `--permission-prompts none`.
+- Su un comando che una skill esegue mentre si carica non si chiede, perché lì una domanda è un rifiuto.
+
+Nessuna vera sessione `claude -p` è stata eseguita: i test usano un programma che la imita.
 [Test](https://github.com/fedcal/emberdoor/blob/main/plugins/emberdoor-core/test/unattended-gate.test.mjs)
 
 ## Richiesti e rifiutati

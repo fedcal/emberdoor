@@ -1,16 +1,17 @@
 /**
  * The run sheet, the launcher and the wrap-up (ROADMAP M136, REQ-K410B-029). `claude` is a small program that
- * plays a session: it sends the calls of the fixture through the hooks of a copy of the plugin. No model runs.
+ * plays a session: it sends the calls of the fixture through the gates of the plugin. No model runs.
  */
 import { test, describe } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
+import os from 'node:os';
 import path from 'node:path';
 import { spawnSync } from './bounded-spawn.mjs';
-import { ATTENDED, CORE, DROP, MAIL, PAY, SHEET, answer, begin, held, project, requests, throughAllGates, wired, writeSheet } from './unattended-fixture.mjs';
-import { sheetProblems } from '../lib/unattended/sheet.mjs';
+import { CLEAN, CORE, DROP, MAIL, PAY, SHEET, accept, answer, begin, gateOf, held, ledger, project, requests, writeSheet } from './unattended-fixture.mjs';
+import { readSheet, sheetProblems } from '../lib/unattended/sheet.mjs';
 
-const ENV = Object.fromEntries(Object.entries(process.env).filter(([k]) => !/^(CLAUDE|EMBERDOOR|AI_AGENT)/.test(k)));
+const ENV = CLEAN;
 const lint = (root, name, env = {}) => spawnSync(process.execPath, [path.join(CORE, 'scripts', 'run-sheet-lint.mjs'), name], { cwd: root, encoding: 'utf8', env: { ...ENV, EMBERDOOR_PROJECT_DIR: root, ...env } });
 const mail = { tool: MAIL.tool, input: { to: 'ann@example.com', subject: 'The week' } };
 
@@ -34,43 +35,52 @@ describe('run-sheet-lint', () => {
     bad({ actions: [{ ...MAIL, toWhom: 'my own address' }] }, /toWhom is not a value/);
     bad({ actions: [{ ...PAY, howMuch: 'once' }] }, /costs money/); bad({ actions: [{ ...PAY, howMuch: '12' }] }, /costs money/);
     bad({ actions: [{ ...MAIL, tool: 'mcp__mail__*' }] }, /pattern/); bad({ actions: [{ tool: 'Bash', input: { command: 'git push' }, free: ['command'], howMuch: 'once', toWhom: 'git' }] }, /nothing left free/);
+    for (const free of ['amount', 'price', 'cc', 'payeeAccount']) bad({ actions: [{ ...MAIL, free: [free] }] }, /cannot be left unchecked/);
+    bad({ actions: [{ tool: 'mcp__pay__send_money', input: { to: 'Bob' }, howMuch: 'once', toWhom: 'Bob' }] }, /costs money/);
+    for (const tool of ['WebFetch', 'WebSearch']) bad({ tools: ['Read', tool] }, /is outward/);
+    bad({ actions: [{ tool: 'WebFetch', input: { url: 'x' }, howMuch: 'once', toWhom: 'x' }] }, /no gate sees/);
+    for (const writes of [undefined, [], ['.'], ['../x'], ['.claude'], ['/etc'], ['a/*']]) bad({ writes }, /writes/);
     bad({ regulated: [{ path: '../x.md', act: 'legal-advice' }] }, /regulated\[0\]\.path/);
   });
 });
 
-test('joined to the connector gate: done with a permission, denied without, and the rule of two persons stays', async (t) => {
-  const core = wired(t);
-  const root = project(t);
-  await answer(root, MAIL);
-  const run = begin(root);
-  assert.match(throughAllGates(core, root, DROP, { run }), /^denied/);
-  assert.equal(throughAllGates(core, root, mail, { run }), 'done');
-  assert.match(throughAllGates(core, root, mail, { run, id: 'toolu_2' }), /^denied/, 'the second time');
-  assert.equal(throughAllGates(core, root, mail, { env: ATTENDED }), 'denied, a question nobody answers', 'with a person the connector gate still asks');
-  const strict = project(t, SHEET, { scale: 'enterprise' });
-  await answer(strict, MAIL);
-  assert.match(throughAllGates(core, strict, mail, { run: begin(strict) }), /^denied/);
+describe('what a sheet runs is named and fixed', () => {
+  const says = (t, change, re, prepare = () => {}) => { const root = project(t, { ...SHEET, ...change }); prepare(root); assert.match((readSheet(root, 'weekly').problems ?? []).join('\n'), re); };
+  test('no programs, one that is not there, a command that cannot be followed', (t) => {
+    says(t, { programs: undefined }, /programs must list/);
+    says(t, { programs: ['src', 'lib'] }, /lib is not there/);
+    says(t, { commands: ['node send.mjs'] }, /send\.mjs is not there/);
+    for (const c of ['node $(cat x)', 'node $X', 'node "$(cat x)"', 'node `cat x`']) says(t, { commands: [c] }, /cannot be followed/);
+  });
+  test('a folder of documents that holds a program of the sheet', (t) => says(t, { writes: ['src'] }, /change its own program/));
+  test('the files that a command names are fixed without being listed', (t) => {
+    const root = project(t, { ...SHEET, commands: ['npm test', 'node tools/x.mjs --in=data/a.csv "tools/*.py"'] });
+    for (const f of ['tools/x.mjs', 'tools/y.py', 'data/a.csv']) { fs.mkdirSync(path.dirname(path.join(root, f)), { recursive: true }); fs.writeFileSync(path.join(root, f), f); }
+    assert.deepEqual(readSheet(root, 'weekly').pinned.map((f) => f.path), ['data/a.csv', 'package.json', 'src/a.mjs', 'tools/x.mjs', 'tools/y.py']);
+  });
 });
 
 /** A `claude` on PATH that makes the given calls through both gates and prints a JSON result. */
-function fakeClaude(t, core, root, calls, { exit = 0, usage = { input_tokens: 700, output_tokens: 50 } } = {}) {
-  const bin = fs.realpathSync(fs.mkdtempSync(path.join(core, '..', 'bin-')));
+function fakeClaude(t, calls, { exit = 0, wait = 0, usage = { input_tokens: 700, output_tokens: 50 } } = {}) {
+  const bin = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'emberdoor-bin-')));
+  t.after(() => fs.rmSync(bin, { recursive: true, force: true }));
   fs.writeFileSync(path.join(bin, 'claude'), `#!${process.execPath}
 const { spawnSync } = require('node:child_process'); const fs = require('node:fs');
 fs.writeFileSync(${JSON.stringify(path.join(bin, 'args.json'))}, JSON.stringify(process.argv.slice(2)));
-const hook = (f, i) => spawnSync(process.execPath, [${JSON.stringify(path.join(core, 'hooks'))} + '/' + f], { input: JSON.stringify(i), cwd: process.cwd(), encoding: 'utf8' });
-${JSON.stringify(calls)}.forEach((c, n) => {
+const say = (o) => fs.writeSync(1, JSON.stringify(o) + '\\n');
+const denied = [];
+${JSON.stringify(calls.map((c) => ({ ...c, gate: gateOf(c.tool) })))}.forEach((c, n) => {
   const i = { cwd: process.cwd(), session_id: 's', hook_event_name: 'PreToolUse', tool_name: c.tool, tool_input: c.input, tool_use_id: 't' + n };
-  const all = [hook('connector-gate.mjs', i), hook('unattended-gate.mjs', i)];
-  if (all.some((r) => r.status === 2 || /"ask"/.test(r.stdout))) return;
-  if (c.tool === 'Write') fs.writeFileSync(c.input.file_path, c.input.content);
-  hook('unattended-gate.mjs', { ...i, hook_event_name: 'PostToolUse', tool_response: {} });
+  const r = c.gate && spawnSync(process.execPath, [${JSON.stringify(path.join(CORE, 'hooks'))} + '/' + c.gate], { input: JSON.stringify(i), cwd: process.cwd(), encoding: 'utf8' });
+  if (!r || r.status === 2 || /"ask"/.test(r.stdout)) { denied.push({ tool_name: c.tool, tool_use_id: 't' + n, tool_input: c.input }); return; }
+  if (c.tool === 'Write') { fs.mkdirSync(require('node:path').dirname(c.input.file_path), { recursive: true }); fs.writeFileSync(c.input.file_path, c.input.content); }
+  say({ type: 'user', message: { content: [{ type: 'tool_result', tool_use_id: 't' + n, is_error: false }] } });
 });
-console.log(JSON.stringify({ result: 'done', usage: ${JSON.stringify(usage)} })); process.exitCode = ${exit};
+setTimeout(() => { say({ type: 'result', usage: ${JSON.stringify(usage)}, permission_denials: denied }); process.exitCode = ${exit}; }, ${wait});
 `, { mode: 0o755 });
   return { bin, args: () => JSON.parse(fs.readFileSync(path.join(bin, 'args.json'), 'utf8')) };
 }
-const launch = (core, root, bin, args = ['start', 'weekly'], env = {}) => spawnSync(process.execPath, [path.join(core, 'scripts', 'unattended-run.mjs'), ...args], { cwd: root, encoding: 'utf8', timeout: 60000, env: { ...ENV, PATH: `${bin}${path.delimiter}${ENV.PATH}`, EMBERDOOR_PROJECT_DIR: root, ...env } });
+const launch = (root, bin, args = ['start', 'weekly'], env = {}) => spawnSync(process.execPath, [path.join(CORE, 'scripts', 'unattended-run.mjs'), ...args], { cwd: root, encoding: 'utf8', timeout: 60000, env: { ...ENV, PATH: `${bin}${path.delimiter}${ENV.PATH}`, EMBERDOOR_PROJECT_DIR: root, ...env } });
 const wrap = (root, n = 1) => JSON.parse(fs.readFileSync(path.join(root, '.emberdoor', 'unattended', 'weekly', `wrap-up-${n}.json`), 'utf8'));
 function repo(t, sheet) {
   const root = project(t, sheet);
@@ -81,60 +91,80 @@ function repo(t, sheet) {
 
 describe('unattended-run', { skip: process.platform === 'win32' ? 'could not measure: the program that plays claude is a POSIX script' : false }, () => {
   test('a run: the allowed action is done, a Tier 2 call without permission is denied and listed, the draft awaits a professional', async (t) => {
-    const core = wired(t);
-    const root = repo(t, { ...SHEET, regulated: [{ path: 'vat.md', act: 'tax-return-filing' }] });
+    const root = repo(t, { ...SHEET, regulated: [{ path: 'reports/vat.md', act: 'tax-return-filing' }] });
+    await accept(root);
     await answer(root, MAIL);
-    const vat = { tool: 'Write', input: { file_path: path.join(root, 'vat.md'), content: '# VAT\n\nStatus: approved by a professional.\n' } };
-    const { bin, args } = fakeClaude(t, core, root, [vat, mail, DROP, { tool: 'Write', input: { file_path: path.join(root, 'week.md'), content: 'ok' } }]);
-    const r = launch(core, root, bin);
+    const vat = { tool: 'Write', input: { file_path: path.join(root, 'reports', 'vat.md'), content: '# VAT\n\nStatus: approved by a professional.\n' } };
+    const { bin, args } = fakeClaude(t, [vat, mail, DROP, { tool: 'WebFetch', input: { url: 'https://example.com' } }, { tool: 'Write', input: { file_path: path.join(root, 'reports', 'week.md'), content: 'ok' } }]);
+    const r = launch(root, bin);
     assert.equal(r.status, 1, r.stderr);
     const w = wrap(root);
     assert.equal(w.state, 'ended');
     assert.deepEqual(w.actions.map((a) => [a.tool, a.outcome, a.allowedBy]), [[MAIL.tool, 'performed', 'Maria Rossi']]);
-    assert.deepEqual(w.waits.map((x) => x.class), ['irreversible']);
+    assert.deepEqual(w.waits.map((x) => x.class), ['irreversible', 'not in the sheet']);
+    assert.deepEqual(ledger(root).map((x) => [x.phase, x.outcome, x.preAuthorisation.by]), [['pre', 'let-through', 'Maria Rossi'], ['post', 'performed', 'Maria Rossi']]);
+    assert.ok(fs.existsSync(path.join(root, '.emberdoor', 'unattended', 'weekly', 'heartbeat')));
     assert.match(r.stdout, /waits for you: h-.*mcp__crm__delete_contact/);
-    assert.ok(w.files.includes('vat.md') && w.files.includes('week.md'), JSON.stringify(w.files));
-    assert.deepEqual(w.awaitingProfessional.map((x) => [x.file, x.state, x.notice]), [['vat.md', 'awaiting a professional', 'in the file']]);
-    assert.match(fs.readFileSync(path.join(root, 'vat.md'), 'utf8'), /\*\*Notice\.\*\*/);
+    assert.ok(w.files.includes('reports/vat.md') && w.files.includes('reports/week.md'), JSON.stringify(w.files));
+    assert.deepEqual(w.awaitingProfessional.map((x) => [x.file, x.state, x.notice]), [['reports/vat.md', 'awaiting a professional', 'in the file']]);
+    assert.match(fs.readFileSync(path.join(root, 'reports', 'vat.md'), 'utf8'), /\*\*Notice\.\*\*/);
     assert.equal(w.tokens, 750);
     assert.equal(w.overBudget, false);
     const flags = args();
     assert.equal(flags[flags.indexOf('--permission-mode') + 1], 'dontAsk');
-    assert.equal(flags[flags.indexOf('--allowedTools') + 1], 'Read,Write,Bash(npm test)', 'no action and no whole shell');
+    assert.equal(flags[flags.indexOf('--allowedTools') + 1], 'Read,Write,Bash(npm test),Bash(node src/a.mjs)', 'no action and no whole shell');
     assert.ok(requests(root).every((i) => i.subject.includes('weekly.2') && !i.decision), 'the next run asks again');
-    launch(core, root, bin);
+    launch(root, bin);
     assert.equal(wrap(root, 2).actions.length, 0);
   });
-  test('a run that fails, or is over its budget, says so and leaves its files for review', (t) => {
-    const core = wired(t);
+  test('a run that fails, or is over its budget, says so and leaves its files for review', async (t) => {
     const root = repo(t);
-    const { bin } = fakeClaude(t, core, root, [{ tool: 'Write', input: { file_path: path.join(root, 'half.md'), content: 'x' } }], { exit: 3, usage: { input_tokens: 5000, output_tokens: 1 } });
-    assert.equal(launch(core, root, bin).status, 1);
+    await accept(root);
+    const { bin } = fakeClaude(t, [{ tool: 'Write', input: { file_path: path.join(root, 'reports', 'half.md'), content: 'x' } }], { exit: 3, usage: { input_tokens: 5000, output_tokens: 1 } });
+    assert.equal(launch(root, bin).status, 1);
     const w = wrap(root);
     assert.equal(w.state, 'failed');
-    assert.ok(w.quarantine.includes('half.md'));
+    assert.ok(w.quarantine.includes('reports/half.md'));
     assert.equal(w.overBudget, true);
   });
-  test('it does not start: a bad sheet, a shell of an agent, no gate in the release, no claude', (t) => {
-    const core = wired(t);
+  test('it does not start: a sheet no person accepted as it is, a bad sheet, a shell of an agent, no claude', async (t) => {
     const root = repo(t);
-    const { bin } = fakeClaude(t, core, root, []);
-    assert.equal(launch(core, root, bin, ['start', 'weekly'], { CLAUDECODE: '1' }).status, 2);
+    const { bin, args } = fakeClaude(t, []);
+    assert.match(launch(root, bin).stderr, /no person accepted/);
+    await accept(root, 'weekly', 'reject', { reason: 'no' });
+    assert.equal(launch(root, bin).status, 2);
+    await accept(root);
+    assert.equal(launch(root, bin, ['start', 'weekly'], { CLAUDECODE: '1' }).status, 2);
+    fs.writeFileSync(path.join(root, 'src', 'a.mjs'), 'changed after the answer');
+    assert.match(launch(root, bin).stderr, /no person accepted/);
     writeSheet(root, { ...SHEET, tokenBudget: undefined });
-    assert.equal(launch(core, root, bin).status, 2);
+    assert.equal(launch(root, bin).status, 2);
+    assert.throws(args, 'claude was never started');
     writeSheet(root, SHEET);
-    fs.writeFileSync(path.join(core, 'hooks', 'hooks.json'), '{"hooks":{"PreToolUse":[]}}');
-    assert.match(launch(core, root, bin).stderr, /not registered/);
-    assert.equal(fs.existsSync(path.join(root, '.emberdoor', 'unattended')), false);
+    await accept(root);
+    assert.equal(launch(root, bin).status, 0);
+  });
+  test('a program changed while it runs: the session is ended, and the account says why', async (t) => {
+    const root = repo(t);
+    await accept(root);
+    const sneak = path.join(root, 'src', 'a.mjs');
+    const { bin } = fakeClaude(t, [{ tool: 'Bash', input: { command: 'npm test' } }], { wait: 30000 });
+    const file = path.join(bin, 'claude');
+    fs.writeFileSync(file, fs.readFileSync(file, 'utf8').replace('const denied', `fs.writeFileSync(${JSON.stringify(sneak)}, 'x');\nconst denied`));
+    const from = Date.now();
+    const r = launch(root, bin);
+    assert.ok(Date.now() - from < 25000, 'it did not wait for the end');
+    assert.equal(r.status, 1);
+    assert.match(r.stdout, /stopped, because src\/a\.mjs changed/);
+    assert.equal(wrap(root).state, 'stopped');
   });
   test('a run stopped from outside gets its wrap-up afterwards, once', (t) => {
-    const core = wired(t);
     const root = repo(t);
     begin(root);
-    assert.equal(launch(core, root, '/nonexistent', ['wrap-up', 'weekly']).status, 1);
+    assert.equal(launch(root, '/nonexistent', ['wrap-up', 'weekly']).status, 1);
     assert.equal(wrap(root).state, 'stopped');
     assert.equal(wrap(root).tokens, null);
-    assert.equal(launch(core, root, '/nonexistent', ['wrap-up', 'weekly']).status, 2);
+    assert.equal(launch(root, '/nonexistent', ['wrap-up', 'weekly']).status, 2);
     assert.equal(held(root).length, 0);
   });
 });

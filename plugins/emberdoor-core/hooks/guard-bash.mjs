@@ -51,6 +51,10 @@
  * Ordinary work that can cost some (issue #270). Forced removal of a worktree or a branch, `git stash -u`, a commit on
  * the default branch and removal of the project's folder ESCALATE under gate ids of their own. Why each is a question
  * and not a refusal is in lib/shell-questions.mjs.
+ *
+ * Nobody present (ROADMAP M136). In a run with a name (EMBERDOOR_RUN) what the sheet does not cover is refused and
+ * written down, unless a person allowed that one command for that run; every rule here still comes first. With no name
+ * and no sign of a person, a command that is outward or cannot be undone ESCALATES under the gate id `unattended`.
  */
 import {
   readGateInput, failClosedOnCrash, setGateCwd, toolInputOf, payloadCwd, failClosed, gatePolicy, projectRoot, policyOverride, decide, noOpinion, emit, recordMetric, idText,
@@ -69,6 +73,7 @@ import { startBudget, step } from '../lib/judge-budget.mjs';
 import { everyCommand, onlyPrints } from '../lib/run-options.mjs';
 import { decideCall, decideReason } from '../lib/decide-call.mjs';
 import { onlyCommits } from '../lib/only-reads.mjs';
+import { presenceOf } from '../lib/unattended/presence.mjs';
 import { COMMIT, NOT_TOLD, REMOVAL, UNWATCHED, shellQuestions } from '../lib/shell-questions.mjs';
 
 // bash executes `r\m -rf x` as `rm -rf x`, so the escapes come out before anything matches.
@@ -303,6 +308,10 @@ const POWERSHELL = 'PowerShell';
 // command: there is nothing to read then.
 const MONITOR = 'Monitor';
 const tool = [POWERSHELL, MONITOR].includes(input.tool_name) ? input.tool_name : 'Bash';
+// Nobody may be there (ROADMAP M136). In a run with a name this refuses, before every switch below.
+const presence = presenceOf().state;
+const absent = presence === 'attended' ? null : await import('../lib/unattended/in-gates.mjs');
+const run = presence === 'declared' ? absent.enterRun(input, { problem, tool }) : null;
 if (!problem && tool === MONITOR && commandField === undefined && toolInputOf(input)?.ws) noOpinion();
 
 // The policy root, not projectRoot(): a nested `.git` must not switch the gate off (gatePolicy).
@@ -310,7 +319,7 @@ const policy = gatePolicy(payloadCwd(input));
 sessionCwd = payloadCwd(input) || '';
 if (!policy) noOpinion();
 const { root, cfg } = policy;
-if (cfg.enforcement === 'off') noOpinion();
+if (cfg.enforcement === 'off') { run?.finish(); noOpinion(); }
 // M95: at `runtime.unsupported: "block"` a Claude Code version that does not run a protection
 // this project switched on denies every gated call (lib/preflight.mjs). `enforcement: "warn"`
 // does not soften it (fact-0009); at the default "warn" this line does nothing and starts nothing.
@@ -454,18 +463,32 @@ function workQuestions() {
   });
 }
 
+/**
+ * No sign of a person, and no name of a run: what is outward or cannot be undone is asked, never refused. Not for a
+ * command of a skill, where a question is a refusal and would stop a person who is there.
+ */
+function absentQuestion() {
+  if (presence !== 'unknown' || fromSkill) return null;
+  const why = absent.whyAsk(command, { pwsh: tool === POWERSHELL });
+  if (!why) return null;
+  recordMetric(root, { kind: 'gate_escalated', gate: 'unattended', tool });
+  return { gate: 'unattended', why, wayOut: null };
+}
+
 /** Everything a person must be asked about this command, in one question; ends the run when there is something. */
 function escalate(first = null) {
-  const questions = [...workQuestions(), hooksOffQuestion(), personQuestion(), protectedQuestion()].filter(Boolean);
+  const questions = [...workQuestions(), hooksOffQuestion(), personQuestion(), protectedQuestion(), absentQuestion()].filter(Boolean);
   const asked = questions.map((q) => `Emberdoor gate \`${q.gate}\`: ${q.why}`);
   if (first) asked.unshift(first);
   if (!asked.length) return;
+  run?.wait(asked.join(' '));
   if (!fromSkill) decide('PreToolUse', 'ask', asked.join('\n\n'));
   decide('PreToolUse', 'deny', questions.map((q) =>
     `Emberdoor gate \`${q.gate}\` blocked a shell command that skill \`${skill}\` injected while loading.\n${q.why}\n${CANNOT_PROMPT}${q.wayOut ? `\n\n${q.wayOut}` : ''}`).join('\n\n'));
 }
 const finish = () => {
   escalate();
+  run?.finish();
   // Said once in a session, and only here: a commit was let pass because nothing told which branch it goes to.
   if (work.untold && !fromSkill && !policyOverride(policy, COMMIT) && tellOncePerSession(root, input.session_id, NOT_TOLD)) emit({ systemMessage: NOT_TOLD });
   noOpinion();

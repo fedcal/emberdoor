@@ -18,7 +18,8 @@ import { isPlain } from './safe-write.mjs';
 
 const KEY_BYTES = 32;
 
-function keyFolder(env = process.env) {
+/** The person's own folder, outside every project. lib/unattended/store.mjs keeps its permissions there too. */
+export function keyFolder(env = process.env) {
   const claude = env.CLAUDE_CONFIG_DIR && !relativeSetting(env) ? env.CLAUDE_CONFIG_DIR : path.join(os.homedir(), '.claude');
   if (!path.isAbsolute(claude)) throw new Error('this account has no home folder');
   return path.join(claude, 'emberdoor');
@@ -89,7 +90,7 @@ function writeKey(file, over) {
   } finally { fs.rmSync(tmp, { force: true }); }
 }
 
-function writeIgnore(dir) {
+export function writeIgnore(dir) {
   try { fs.writeFileSync(path.join(dir, '.gitignore'), '*\n', { flag: 'wx' }); } catch (e) { if (e.code !== 'EEXIST') throw e; }
 }
 

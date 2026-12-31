@@ -8,7 +8,7 @@ import { sheetProblems } from '../lib/unattended/sheet.mjs';
 
 const DOCS = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..', '..', 'site', 'src', 'content', 'docs');
 const read = (loc, ...p) => fs.readFileSync(path.join(DOCS, loc, ...p), 'utf8').replace(/\r\n/g, '\n');
-const SAYS = { en: ['What a run with nobody present does and does not do', '**It does:**', '**It does not:**', 'Not measured'], it: ["Che cosa fa e non fa un'esecuzione senza nessuno presente", '**Che cosa fa:**', '**Che cosa non fa:**', 'Non misurato'] };
+const SAYS = { en: ['What a run with nobody present does and does not do', '**A run with a sheet does this:**', '**It does not:**', 'Not measured', 'a restored backup'], it: ["Che cosa fa e non fa un'esecuzione senza nessuno presente", "**Che cosa fa un'esecuzione con foglio:**", '**Che cosa non fa:**', 'Non misurato', 'ripristino di un backup'] };
 for (const loc of ['en', 'it']) {
   test(`${loc}: the sheet of the guide passes the check`, () => {
     const sheet = JSON.parse(/```json\n([\s\S]+?)```/.exec(read(loc, 'how-to', 'leave-a-run-unattended.md'))[1]);

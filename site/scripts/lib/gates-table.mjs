@@ -11,6 +11,7 @@ export const DECISION = {
   'ask-shell': { en: 'ask at `gate` and at `warn` (a skill-injected command: deny)', it: 'ask con `gate` e con `warn` (comando iniettato da una skill: deny)' },
   'ask-commit': { en: 'by `defaultBranchCommit`: ask (default) or deny (a skill-injected command: deny)', it: 'secondo `defaultBranchCommit`: ask (predefinito) o deny (comando iniettato da una skill: deny)' },
   'ask-connector': { en: 'ask at `gate` and at `warn`; deny under `scale: enterprise` without an approver', it: 'ask con `gate` e con `warn`; deny con `scale: enterprise` senza approvatore' },
+  unattended: { en: 'no sign of a person: ask; a run with a name: deny, unless allowed for that run', it: 'nessun segnale di una persona: ask; esecuzione con un nome: deny, salvo autorizzazione per quella esecuzione' },
   stop: { en: 'block at `gate` and at `warn`', it: 'block con `gate` e con `warn`' },
   // strike-check follows its own key, not `enforcement`.
   'stop-strike': { en: 'by `lateralStrike`: `block` blocks, `warn` adds context', it: 'secondo `lateralStrike`: `block` blocca, `warn` aggiunge contesto' },
@@ -20,7 +21,7 @@ export const SWITCH = {
   'git-commit-default-branch': '`defaultBranchCommit: "off"`',
   'verify-before-claiming': '`verifyOnStop: false`', 'subagent-firewall': '`enforcement: "off"`', 'strike-check': '`lateralStrike: "off"` (default)',
   secrets: '`secretScan: false`', 'read-before-write': '`readBeforeWrite: false`', 'protected-path': '`protectedPaths: []`', connector: '`connectors.gate: false`', 'person-decision': '`enforcement: "off"`',
-  'emberdoor-config': '`enforcement: "off"`', 'hooks-off': '`enforcement: "off"`', 'unreadable-input': '`enforcement: "off"`', 'command-too-long': '`enforcement: "off"`',
+  'emberdoor-config': '`enforcement: "off"`', 'hooks-off': '`enforcement: "off"`', unattended: '`enforcement: "off"`', 'unreadable-input': '`enforcement: "off"`', 'command-too-long': '`enforcement: "off"`',
 };
 
 export const START = '<!-- gen:gates:start -->';

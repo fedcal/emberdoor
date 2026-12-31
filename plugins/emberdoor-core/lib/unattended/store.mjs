@@ -1,69 +1,78 @@
 /**
- * What a run with nobody present leaves on disk (ROADMAP M136), under `unattended/` in the state folder:
- *   <sheet>/run-<n>.json          started once, with the sheet as it was then
- *   <sheet>/used-<n>-<hash>.json  one permission, spent
- *   <sheet>/heartbeat             touched at every tool call
- *   <sheet>/wrap-up-<n>.json      what the run did
- *   held.jsonl                    every action that waits for a person
- * An agent's write to any of them is refused (lib/unattended/gate.mjs).
+ * What a run with nobody present leaves on disk (ROADMAP M136), in two places.
+ *
+ * IN THE PERSON'S OWN FOLDER (`~/.claude/emberdoor/unattended/<project>/<sheet>/`), what decides:
+ *   run-<n>.json          started once, with the sheet and its digest as they were then
+ *   grant-<hash>.json     one permission, not used yet. `emberdoor decide` writes it
+ *   used-<hash>.json      the same file, after its one use: renamed, so of two calls one gets it
+ * IN THE STATE FOLDER OF THE PROJECT (`unattended/`), what a person reads:
+ *   <sheet>/heartbeat, <sheet>/wrap-up-<n>.json, held.jsonl
+ *
+ * WHY A PERMISSION IS A FILE THAT IS TAKEN AWAY, and not a mark that is added: what is lost can then only refuse. A
+ * record that was deleted, cannot be read, or never came along (a fresh checkout, a second worktree, a copy, another
+ * computer: `<project>` is the hash of the real path) holds no permission, whatever decisions.jsonl says.
+ * WHAT THIS CANNOT GUARANTEE: somebody who puts an older copy of the person's folder back (a restored backup, the
+ * snapshot of a machine) brings a used permission back, and a program under the person's account can write one.
  */
-import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
+import { keyFolder, writeIgnore } from '../corrections-key.mjs';
 import { clean, cut } from '../printable.mjs';
 import { readInside, safeAppend, safeMkdir, safeWrite } from '../safe-write.mjs';
 import { SECRETS, holdsSecret } from '../secrets.mjs';
 import { stateBase } from '../state-folders.mjs';
 import { RUN_ID } from './presence.mjs';
+import { canonical, sha256 } from './values.mjs';
 
 export const FOLDER = 'unattended';
 const MAX_SHOWN = 600;
-export const sha256 = (v) => crypto.createHash('sha256').update(v).digest('hex');
-/** One text for one value, whatever the order of its keys. */
-export const canonical = (v) => JSON.stringify(v, (_k, x) => (x !== null && typeof x === 'object' && !Array.isArray(x) ? Object.fromEntries(Object.entries(x).sort(([a], [b]) => (a < b ? -1 : 1))) : x));
 
 export const folder = (root) => path.join(stateBase(root), FOLDER);
 export const sheetFolder = (root, name) => path.join(folder(root), name);
 export const parseRun = (run) => { const m = RUN_ID.exec(run ?? ''); return m && { name: m[1], n: Number(m[2]) }; };
-const readJson = (root, file) => { try { return JSON.parse(readInside(root, file)); } catch { return null; } };
+/** Where the runs and permissions of this project are, for this account on this computer. */
+export const ownFolder = (root, name) => path.join(keyFolder(), FOLDER, sha256(fs.realpathSync.native(root)).slice(0, 32), name);
 
-/** The number the next run of a sheet will have. A run that started keeps its number, however it ended. */
-export function nextNumber(root, name) {
-  let names = [];
-  try { names = fs.readdirSync(sheetFolder(root, name)); } catch (e) { if (e.code !== 'ENOENT') throw e; }
-  return Math.max(0, ...names.map((f) => Number(/^run-(\d+)\.json$/.exec(f)?.[1] ?? 0))) + 1;
+const readOwn = (file) => { try { return JSON.parse(readInside(keyFolder(), file)); } catch { return null; } };
+function writeOwn(file, value, options) {
+  const base = keyFolder();
+  if (!fs.existsSync(base)) fs.mkdirSync(base, { recursive: true, mode: 0o700 });
+  writeIgnore(base);
+  safeMkdir(base, path.dirname(file));
+  safeWrite(base, file, `${JSON.stringify(value, null, 2)}\n`, { mode: 0o600, ...options });
 }
 
-export const runFile = (root, { name, n }) => path.join(sheetFolder(root, name), `run-${n}.json`);
+const numbers = (dir, re) => { try { return fs.readdirSync(dir).map((f) => Number(re.exec(f)?.[1] ?? 0)); } catch (e) { if (e.code === 'ENOENT') return []; throw e; } };
+/** The number the next run of a sheet will have. A run that started keeps its number, however it ended. */
+export const nextNumber = (root, name) => Math.max(0, ...numbers(ownFolder(root, name), /^run-(\d+)\.json$/), ...numbers(sheetFolder(root, name), /^wrap-up-(\d+)\.json$/)) + 1;
+
+const runFile = (root, { name, n }) => path.join(ownFolder(root, name), `run-${n}.json`);
 export function readRun(root, run) {
   const id = parseRun(run);
-  const doc = id && readJson(root, runFile(root, id));
-  return doc?.run === run && doc.sheet ? doc : null;
+  const doc = id && readOwn(runFile(root, id));
+  return doc?.run === run && doc.sheet && doc.digest ? doc : null;
 }
-
 /** Throws EEXIST when the run was started before. */
-export function startRun(root, record) {
-  const id = parseRun(record.run);
-  safeMkdir(root, sheetFolder(root, id.name));
-  safeWrite(root, runFile(root, id), `${JSON.stringify(record, null, 2)}\n`, { exclusive: true });
-}
+export const startRun = (root, record) => writeOwn(runFile(root, parseRun(record.run)), record, { exclusive: true });
+export const updateRun = (root, record) => writeOwn(runFile(root, parseRun(record.run)), record);
 
 export function beat(root, run) {
-  const id = parseRun(run);
-  if (!id) return;
-  safeMkdir(root, sheetFolder(root, id.name));
-  safeWrite(root, path.join(sheetFolder(root, id.name), 'heartbeat'), `${new Date().toISOString()}\n`);
+  const { name } = parseRun(run);
+  safeMkdir(root, sheetFolder(root, name));
+  safeWrite(root, path.join(sheetFolder(root, name), 'heartbeat'), `${new Date().toISOString()}\n`);
 }
 
-const usedFile = (root, run, hash) => { const { name, n } = parseRun(run); return path.join(sheetFolder(root, name), `used-${n}-${hash.slice(0, 32)}.json`); };
-export const usedBy = (root, run, hash) => readJson(root, usedFile(root, run, hash));
+const permissionFile = (root, run, hash, state) => path.join(ownFolder(root, parseRun(run).name), `${state}-${hash.slice(0, 32)}.json`);
+const readPermission = (state) => (root, run, hash) => { const p = readOwn(permissionFile(root, run, hash, state)); return p?.run === run && p.sha256 === hash ? p : null; };
+export const granted = readPermission('grant');
+export const usedBy = readPermission('used');
+/** `at` is the moment of the answer it belongs to: a later answer makes a new one. */
+export const grant = (root, run, hash, at) => writeOwn(permissionFile(root, run, hash, 'grant'), { run, sha256: hash, at });
 
-/** Spend one permission. False when it was spent before: of two calls at the same time one gets it. */
-export function spend(root, run, hash, row) {
-  try {
-    safeWrite(root, usedFile(root, run, hash), `${JSON.stringify(row)}\n`, { exclusive: true });
-    return true;
-  } catch (e) { if (e.code === 'EEXIST') return false; throw e; }
+/** Use one permission. False when there is none to use: of two calls at the same time one gets it. */
+export function spend(root, run, hash) {
+  if (usedBy(root, run, hash)) return false;
+  try { fs.renameSync(permissionFile(root, run, hash, 'grant'), permissionFile(root, run, hash, 'used')); return true; } catch (e) { if (e.code === 'ENOENT') return false; throw e; }
 }
 
 /** The call as a person will read it. A value that looks like a secret hides the whole of it. */

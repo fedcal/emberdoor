@@ -44,6 +44,12 @@ export const isSwitchboardFile = (name) => SWITCHBOARD.test(foldName(name));
 export const ALWAYS_PROTECTED = Object.freeze(
   STATE_DIRS.flatMap((dir) => ['config.json', 'overrides.json', 'approvals.json', 'decisions.jsonl'].map((file) => `**/${dir}/${file}`)));
 
+/**
+ * What a run with nobody present is held to: its sheets, and the permissions in the person's own folder (ROADMAP M136).
+ * By folder, not by file, so the search for these file names in a command (lib/walked-files.mjs) does not know them.
+ */
+const RUN_RECORDS = Object.freeze([...STATE_DIRS.map((dir) => `**/${dir}/run-sheets/**`), '**/emberdoor/unattended/**']);
+
 const EXAMPLE_FILE = /\.(example|sample|template)$/;
 
 const posix = (p) => p.replace(/\\/g, '/');
@@ -219,7 +225,7 @@ const CHARS_IN_A_STEP = 4;
  * The patterns are made once: a long command asks about thousands of names, and nearly all match none of them.
  */
 export function protectedFinder(globs) {
-  const list = [...ALWAYS_ASKED, ...ALWAYS_PROTECTED, ...(Array.isArray(globs) ? globs : [])];
+  const list = [...ALWAYS_ASKED, ...ALWAYS_PROTECTED, ...RUN_RECORDS, ...(Array.isArray(globs) ? globs : [])];
   const sources = list.map((glob) => patternOf(FOLD_CASE ? foldName(glob) : glob));
   const any = new RegExp(`^(?:${sources.join('|')})$`);
   const each = sources.map((source) => new RegExp(`^${source}$`));

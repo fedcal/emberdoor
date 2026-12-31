@@ -290,6 +290,20 @@ export const GATES = {
     },
     input: 'Write <the other name>/scratch/notes.md, in a project whose folder is <its folder>',
   },
+  unattended: {
+    kind: 'unattended', script: 'guard-bash.mjs, guard-write.mjs, connector-gate.mjs', override: null,
+    en: {
+      summary: 'Asks before an action that leaves this computer or cannot be undone when Claude Code does not say that a person is there, and refuses it in a run that was started with nobody present.',
+      fires: 'Claude Code sets `CLAUDE_CODE_SESSION_ATTENDED` to 1 when a person is there, and then this gate says nothing. Without it, a shell command that is outward, paid or irreversible beyond this computer is asked about, and so is a file text that only a professional may state. The connector gate asks already.\n\nIn a run started from a [run sheet](/en/how-to/leave-a-run-unattended/) everything that the sheet does not cover is refused and written down for you, unless you allowed that one action for that one run. `enforcement: "off"` does not switch this part off.',
+      miss: 'What a program does once it runs, a command it cannot classify in a session without a name, a command that a skill runs while it loads (asked about only in a run with a name), and a wrong sign of a person. [What such a run does and does not do](/en/start/limits/#what-a-run-with-nobody-present-does-and-does-not-do).',
+    },
+    it: {
+      summary: 'Chiede conferma prima di un\'azione che esce da questo computer o non si può annullare quando Claude Code non dice che una persona è presente, e la rifiuta in un\'esecuzione avviata senza nessuno presente.',
+      fires: 'Claude Code imposta `CLAUDE_CODE_SESSION_ATTENDED` a 1 quando una persona è presente, e allora questo gate tace. Senza, chiede conferma per un comando di shell verso l\'esterno, a pagamento o irreversibile fuori da questo computer, e per un testo in un file che solo un professionista può dichiarare. Il gate dei connettori chiede già.\n\nIn un\'esecuzione avviata da un [foglio di esecuzione](/it/how-to/leave-a-run-unattended/) tutto ciò che il foglio non copre è rifiutato e annotato per te, a meno che tu abbia autorizzato quella singola azione per quella esecuzione. `enforcement: "off"` non spegne questa parte.',
+      miss: 'Che cosa fa un programma una volta avviato, un comando che non sa classificare in una sessione senza nome, un comando che una skill esegue mentre si carica (considerato solo in un\'esecuzione con un nome) e un segnale di presenza sbagliato. [Che cosa fa e non fa un\'esecuzione di questo tipo](/it/start/limits/#che-cosa-fa-e-non-fa-unesecuzione-senza-nessuno-presente).',
+    },
+    input: 'Bash: git push origin main, in a session without the sign of a person',
+  },
   'hooks-off': {
     kind: 'ask-shell', script: 'guard-write.mjs, guard-bash.mjs', override: null,
     en: {

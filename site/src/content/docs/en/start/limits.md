@@ -79,6 +79,7 @@ Generated from the pages under [Gates](/en/reference/gates/). A rule with an ove
 | [`skill-shell-command`](/en/reference/gates/skill-shell-command/) | `guard-bash.mjs` | deny at `gate` and at `warn` | `overrides.json` | `enforcement: "off"` |
 | [`strike-check`](/en/reference/gates/strike-check/) | `strike-check.mjs` | by `lateralStrike`: `block` blocks, `warn` adds context | none | `lateralStrike: "off"` (default) |
 | [`subagent-firewall`](/en/reference/gates/subagent-firewall/) | `subagent-firewall.mjs` | block at `gate` and at `warn` | none | `enforcement: "off"` |
+| [`unattended`](/en/reference/gates/unattended/) | `guard-bash.mjs`, `guard-write.mjs`, `connector-gate.mjs` | no sign of a person: ask; a run with a name: deny, unless allowed for that run | none | `enforcement: "off"` |
 | [`unreadable-input`](/en/reference/gates/unreadable-input/) | `guard-bash.mjs`, `guard-write.mjs`, `connector-gate.mjs` | deny at `gate` and at `warn` | none | `enforcement: "off"` |
 | [`verify-before-claiming`](/en/reference/gates/verify-before-claiming/) | `stop-verify.mjs` | block at `gate` and at `warn` | none | `verifyOnStop: false` |
 
@@ -330,29 +331,48 @@ These lines are instructions given to the agents, not a gate, so a person still 
 
 ## What a run with nobody present does and does not do
 
-A run started from a [run sheet](/en/how-to/leave-a-run-unattended/), and any session in which Claude Code does not say
-that a person is there, is treated as a run with nobody present.
+Emberdoor looks at three cases, in the gates that already judge a shell command, a file write and a connector call:
 
-**It does:**
+| Who is there | What the gates do |
+|---|---|
+| A run started from a [run sheet](/en/how-to/leave-a-run-unattended/) | what is outward, paid, irreversible or part of a regulated profession is **refused** and waits for you, unless you allowed it for that run |
+| Claude Code says that a person is there | nothing more than they always do |
+| Anything else | such an action is **asked**, never refused for this reason |
 
-- hold every action that is outward, paid, irreversible or part of a regulated profession, write it down, and list it in `emberdoor decisions`;
-- do such an action when you allowed exactly that one, with its amount and its recipient, for exactly that run. The permission is used once, has a last day, and is named in the ledger of actions;
-- keep an output of a regulated profession "awaiting a professional", whatever the file says of itself;
-- in a run with a sheet, hold also every command and tool that it cannot classify and that the sheet does not list.
+**A run with a sheet does this:**
+
+- it starts only when you accepted its sheet. What you accept is the content of the sheet and of the files that its commands name. If one of them changes, no run starts, and a run under way stops;
+- it writes documents, in the folders of the sheet. It cannot write its sheet, a program, or instructions that a later session follows;
+- it writes down each action it held, and `emberdoor decisions` lists it;
+- it does such an action when you allowed exactly that one, with its amount and its recipient, for exactly that run. The permission is used once, has a last day, and is named in the ledger of actions;
+- it leaves an output of a regulated profession "awaiting a professional", whatever the file says of itself;
+- it holds every command that it cannot classify and that the sheet does not list.
+
+**"Once" has limits.** A permission is a file in your own folder on one computer, for one folder of the project, and its use takes that
+file away. A copy, a second worktree, a fresh checkout or a deleted record has none. In a CI job no permission counts: use CI for
+runs that need none. What we cannot prevent: a restored backup or machine snapshot brings back a permission that was used.
 
 **It does not:**
 
-- know what a program does. A command you list in the sheet, such as a test suite, can do whatever its code does. Use a container when that matters;
+- know what a program does. A command of the sheet can do whatever its files say, and the files that these load from elsewhere, installed packages included, are not fixed. Use a container when that matters;
+- fix the `inputs` of the sheet or a skill of a plugin. They are read as they are on that day;
 - do what another gate asks about. A forced push or a change to a protected file is still refused, also with a permission;
 - enforce the token budget while it runs. The wrap-up compares the total afterwards, when Claude Code reports it;
 - list, in the wrap-up, a file that git ignores, a deleted file or one outside the project;
 - recognise every regulated output. It knows the files that the sheet names, and those that carry a notice or a phrase of the [reserved acts](https://github.com/fedcal/emberdoor/blob/main/plugins/emberdoor-core/data/reserved-acts.json);
 - stop a process that left its group on purpose, or start by itself. The scheduler is yours;
-- prove who you are. A program that runs under your account can imitate you, and no local file prevents that.
+- prove who you are. A program under your account can write a decision and a permission as you can, and no file on the same computer prevents that.
 
-Not measured: a real `claude -p` session. The tests use a program that plays one. The sign that a person is there
-(`CLAUDE_CODE_SESSION_ATTENDED`) was seen in version 2.1.358 and is not in the vendor's documentation; if a version
-does not set it, an action that would be asked is held instead.
+**The sign that a person is there** is the variable `CLAUDE_CODE_SESSION_ATTENDED` with the value 1.
+
+- Measured on 2026-12-31: hooks receive it in a terminal session of Claude Code 2.1.358 on macOS.
+- Not measured: `claude -p`, the desktop application, an editor, other versions. Where it is missing, a person is asked more often.
+- It is in no page of the vendor that we read that day, so it can change without notice.
+- It can be wrong: a session started from a shell that carries the variable looks as if a person were there. A run with a sheet is not affected.
+- With nobody there, a question is refused: the vendor's [hooks page](https://code.claude.com/docs/en/hooks) says so for `claude -p`, unless a program answers it, such as a PermissionRequest hook. We did not establish what `bypassPermissions` does. Give `--permission-prompts none` to a session of your own.
+- A command that a skill runs while it loads is not asked about, because there a question is a refusal.
+
+No real `claude -p` session was run: the tests use a program that plays one.
 [Test](https://github.com/fedcal/emberdoor/blob/main/plugins/emberdoor-core/test/unattended-gate.test.mjs)
 
 ## Asked for and declined
