@@ -4,28 +4,97 @@
   "keys": {
     "actionLedger": {
       "type": "boolean",
-      "readBy": ["hooks/action-ledger.mjs"],
+      "readBy": [
+        "hooks/action-ledger.mjs"
+      ],
       "description": "false switches the action ledger off. Absent or true, it records outward and irreversible actions."
     },
     "actionClasses": {
       "type": "object",
-      "readBy": ["hooks/action-ledger.mjs"],
+      "readBy": [
+        "hooks/action-ledger.mjs"
+      ],
       "description": "Extends the built-in action table: routine, outward and irreversible each hold regular expressions, or { tool, pattern } objects."
     },
     "authorisation": {
-      "type": ["string", "object"],
-      "readBy": ["hooks/action-ledger.mjs"],
+      "type": [
+        "string",
+        "object"
+      ],
+      "readBy": [
+        "hooks/action-ledger.mjs"
+      ],
       "description": "The authorisation reference written on a ledger row: one string for every class, or an object with one string per class."
     },
     "strategyMinOptions": {
       "type": "number",
-      "readBy": ["registers/strategy-options.json"],
+      "readBy": [
+        "registers/strategy-options.json"
+      ],
       "description": "How many options, counting \"change nothing\", a strategy case must have. No default: without it `emberdoor register check strategy-options` answers 2."
     },
     "processRunbookAbove": {
       "type": "number",
-      "readBy": ["registers/processes.json"],
+      "readBy": [
+        "registers/processes.json"
+      ],
       "description": "A process that runs more often than this many times a month must have a runbook. No default: without it `emberdoor register check processes` answers 2."
+    },
+    "okrRange": {
+      "type": "object",
+      "readBy": [
+        "scripts/okr-lint.mjs"
+      ],
+      "description": "How many you allow: { \"objectives\": [min, max], \"keyResults\": [min, max] }, for one period and for one objective. No default: without it okr-lint.mjs answers 2."
+    },
+    "okrOrphans": {
+      "type": "string",
+      "readBy": [
+        "scripts/okr-lint.mjs"
+      ],
+      "description": "\"review\" lists an objective that nothing below serves without failing on it. Absent or \"fail\", it is a finding."
+    },
+    "okrDepth": {
+      "type": "number",
+      "readBy": [
+        "scripts/okr-lint.mjs"
+      ],
+      "description": "The most levels a cascade of objectives may have, the top one included. Absent, the depth is not checked."
+    },
+    "deliberationMinViews": {
+      "type": "number",
+      "readBy": [
+        "scripts/deliberation-lint.mjs"
+      ],
+      "description": "How many separate views a deliberation needs. No default: without it deliberation-lint.mjs answers 2."
+    },
+    "deliberationRoles": {
+      "type": "object",
+      "readBy": [
+        "scripts/deliberation-lint.mjs"
+      ],
+      "description": "The agents that must give a view, by type of decision: { \"pricing\": [\"business-case-analyst\", \"positioning-strategist\"] }."
+    },
+    "critiqueOptionalWhenReversible": {
+      "type": "boolean",
+      "readBy": [
+        "scripts/deliberation-lint.mjs"
+      ],
+      "description": "true lets a reversible decision go without a critique. Absent, every deliberation needs one."
+    },
+    "killCriterionGrades": {
+      "type": "array",
+      "readBy": [
+        "scripts/assumption-lint.mjs"
+      ],
+      "description": "The evidence grades for which an assumption must also be a risk. Absent, D and E."
+    },
+    "commsVariants": {
+      "type": "array",
+      "readBy": [
+        "scripts/comms-check.mjs"
+      ],
+      "description": "Globs of the texts that comms-check.mjs compares with the fact sheet, when you do not name them with --variants."
     }
   }
 }

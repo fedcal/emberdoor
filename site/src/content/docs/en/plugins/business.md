@@ -3,7 +3,7 @@ title: emberdoor-business
 description: "Governance for a business run as an agent fleet: role design, a machine-written action ledger, decisions checked against measured outcomes, graded evidence."
 sidebar:
   order: 10
-last_reviewed: "2026-12-24"
+last_reviewed: "2026-12-31"
 ---
 
 `emberdoor-business` is the governance layer for a business run as an agent fleet. It ships
@@ -264,7 +264,7 @@ the scripts exist.
 |---|---|---|
 | 0 | clean: everything named was measured and nothing was found | nothing is overdue |
 | 1 | at least one violation | something is overdue, or, with `--fail-undated`, something is undated |
-| 2 | could not measure: a directory is missing or unreadable, a file cannot be read, a directory holds no agents, the roster cannot be read, or the arguments are unusable | could not measure: `--root` is missing, none of the four locations exists, a file cannot be read, or the arguments are unusable |
+| 2 | could not measure: a directory is missing or unreadable, a file cannot be read, a directory holds no agents, the roster cannot be read, or the arguments are unusable | could not measure: `--root` is missing, none of the six locations exists, a file cannot be read, or the arguments are unusable |
 
 Exit 2 answers one question: did the check measure anything? A check must never go green because
 its input moved. A typo in a path, a renamed folder or an empty glob would otherwise look like a
@@ -297,7 +297,7 @@ roster generator should read.
 ### review-due
 
 Usage: `node scripts/review-due.mjs [--root <dir>] [--on YYYY-MM-DD] [--json] [--fail-undated]
-[--pending-days <n>]`. It reads four places:
+[--pending-days <n>] [--check-locks]`. It reads six places:
 
 - `.emberdoor/blackboard`: artifacts whose top-level `status` is `blocked`, `partial`, `awaiting-reply`
   or `in-progress`, with a date in `reviewBy`, `reviewOn`, `review_on`, `reviewDate`, `dueOn`, `due` or
@@ -310,6 +310,9 @@ Usage: `node scripts/review-due.mjs [--root <dir>] [--on YYYY-MM-DD] [--json] [-
   supersedes. A row carries no promise, so it is overdue once it is older than `--pending-days`,
   which is one day by default. That default is an assumption, not a measurement. A row's own
   `reviewOn` wins over it.
+
+- `.emberdoor/registers`: rows of `objectives`, `assumptions`, `processes` and `strategy-cases` that still wait for their day.
+- `.emberdoor/deliberations`: a decision with a day to look at the result and no outcome yet.
 
 An item is overdue when its date is strictly before `--on`, so a review due today is not yet late.
 Parked items with no usable date are listed as undated. They are not overdue, and they change the
@@ -359,6 +362,33 @@ What they do not see: a better option that nobody wrote down, two options that s
 other words, or whether an estimated time is right. The checks do not add up the minutes of a process
 either. The skill does it with the figures in view. Emberdoor lays out the choice. A person takes it, and
 nothing here is investment, legal or tax advice.
+
+## Goals, hard decisions and announcements
+
+| Skill | It answers | Its check |
+|---|---|---|
+| `set-objectives` | Which number says that a goal was reached, from where to where, by when, and who can measure it? | `okr-lint.mjs` |
+| `deliberate-decision` | What does each department see, who disagrees and why, and what did the person choose? | `deliberation-lint.mjs` |
+| `run-premortem` | What must be true for this plan to work, and what would show that it is not? | `assumption-lint.mjs` |
+| `check-change-message` | Do staff, customers and partners hear the same figures and dates? | `comms-check.mjs` |
+
+Each check exits `0` when it found nothing, `1` when it names something, `2` when it could not measure.
+
+- A key result such as "Assess customer satisfaction" is an activity: `okr-lint.mjs` asks what will have changed. Grades are
+  computed from the three numbers and never typed. How many goals you allow is `business.okrRange`, with no default.
+- `deliberation-lint.mjs` compares the views. Ten words in a row that two of them share, and that are not in the brief or in the
+  evidence, are shown to you. It also names a dissent that the synthesis lost, and a decision that no person took. Each view is
+  one agent run, so a deliberation costs several.
+- An open assumption that rests on evidence of grade D or E needs a `risk.v1` file.
+- `comms-check.mjs` reads "1 March 2027", "1 marzo 2027" and "01/03/2027" as one day, and "12.000 €" and "EUR 12,000" as one
+  amount. It does not see a figure written in words, and it sends nothing.
+
+A decision can also stay closed for a while. Write `lockedUntil: 2027-03-01` in its record, and
+`review-due.mjs --check-locks` exits `1` when another decision replaces it before that day with no `releaseReason:` and no
+`triggerFired:`.
+
+What these do not see: whether a goal is worth reaching, whether a view is any good, or an assumption that nobody wrote down.
+They never score a person.
 
 ## The claims file
 

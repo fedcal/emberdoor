@@ -1,6 +1,6 @@
 {
   "plugin": "emberdoor-business",
-  "updated": "2026-12-24",
+  "updated": "2026-12-31",
   "coverageRule": "A task is covered when a check or a skill exists for it and a listed test exercises it on a fixture (ROADMAP 2.2, strict reading: a hook alone does not cover a task). Uncovered tasks stay listed with a reason.",
   "tasks": [
     {
@@ -162,6 +162,102 @@
       ],
       "tests": [
         "test/process-registers.test.mjs"
+      ]
+    },
+    {
+      "id": "write-measurable-objectives",
+      "title": "Write objectives and key results that can be measured, and compute their grades",
+      "driver": "H",
+      "source": "docs/research/parity/claude-skills-business.md REQ-K410B-007 and ROADMAP M32",
+      "covered": true,
+      "assets": [
+        {
+          "type": "check",
+          "path": "scripts/okr-lint.mjs"
+        },
+        {
+          "type": "skill",
+          "path": "skills/set-objectives/SKILL.md"
+        }
+      ],
+      "tests": [
+        "test/objectives.test.mjs"
+      ]
+    },
+    {
+      "id": "deliberate-with-separate-views",
+      "title": "Prepare a hard decision with views written apart and dissent kept",
+      "driver": "H",
+      "source": "docs/research/parity/claude-skills-business.md REQ-K410B-003",
+      "covered": true,
+      "assets": [
+        {
+          "type": "check",
+          "path": "scripts/deliberation-lint.mjs"
+        },
+        {
+          "type": "skill",
+          "path": "skills/deliberate-decision/SKILL.md"
+        }
+      ],
+      "tests": [
+        "test/objectives.test.mjs"
+      ]
+    },
+    {
+      "id": "test-the-assumptions-of-a-plan",
+      "title": "Write what must be true for a plan, what would prove it false and who looks",
+      "driver": "H",
+      "source": "docs/research/parity/claude-skills-business.md REQ-K410B-004",
+      "covered": true,
+      "assets": [
+        {
+          "type": "check",
+          "path": "scripts/assumption-lint.mjs"
+        },
+        {
+          "type": "skill",
+          "path": "skills/run-premortem/SKILL.md"
+        }
+      ],
+      "tests": [
+        "test/objectives.test.mjs"
+      ]
+    },
+    {
+      "id": "keep-a-decision-closed",
+      "title": "Refuse to replace a locked decision early without a reason on record",
+      "driver": "H",
+      "source": "docs/research/parity/claude-skills-business.md REQ-K410B-005",
+      "covered": true,
+      "assets": [
+        {
+          "type": "check",
+          "path": "scripts/review-due.mjs"
+        }
+      ],
+      "tests": [
+        "test/objectives.test.mjs"
+      ]
+    },
+    {
+      "id": "keep-change-messages-consistent",
+      "title": "Compare the figures and dates of each text about a change with one fact sheet",
+      "driver": "H",
+      "source": "docs/research/parity/claude-skills-business.md REQ-K410B-024",
+      "covered": true,
+      "assets": [
+        {
+          "type": "check",
+          "path": "scripts/comms-check.mjs"
+        },
+        {
+          "type": "skill",
+          "path": "skills/check-change-message/SKILL.md"
+        }
+      ],
+      "tests": [
+        "test/comms-check.test.mjs"
       ]
     }
   ]

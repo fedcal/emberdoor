@@ -21,10 +21,10 @@ const COMMAND = 'emberdoor.mjs';
 const PLUGIN_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const MODULES = {
   'registers.mjs': ['checkRegister', 'loadDescriptions', 'readRows', 'rowsFile', 'today'],
-  'register-values.mjs': ['normal'],
+  'register-values.mjs': ['normal', 'valueProblems'],
   'reserved-acts.mjs': ['noticesFor'],
   'parse/index.mjs': ['parseCsv'],
-  'emberdoor.mjs': ['config', 'paths'],
+  'emberdoor.mjs': ['config', 'paths', 'validate'],
 };
 
 /** The lib folders to try, in order. A PATH entry that is not absolute is skipped: it depends on where we stand. */
@@ -48,6 +48,8 @@ export async function loadKernel(opts = {}) {
     if (absent.length) return { error: `${KERNEL} is too old for this check (no ${absent.join(', ')}): update it` };
     for (const n of names) out[n] = mod[n];
   }
+  /** What is wrong with a contract artifact, as a list; empty when it is valid. */
+  out.contractProblems = (name, data) => out.validate(JSON.parse(fs.readFileSync(path.join(lib, '..', 'schemas', `${name}.schema.json`), 'utf8')), data);
   return out;
 }
 

@@ -3,7 +3,7 @@ title: emberdoor-business
 description: "Governo di un'attività gestita come flotta di agenti: ruoli, registro delle azioni scritto da una macchina, decisioni verificate sui risultati, evidenze."
 sidebar:
   order: 10
-last_reviewed: "2026-12-24"
+last_reviewed: "2026-12-31"
 ---
 
 `emberdoor-business` è lo strato di governo per un'attività gestita come flotta di agenti. Fornisce
@@ -269,7 +269,7 @@ la ragione per cui gli script esistono.
 |---|---|---|
 | 0 | pulito: tutto ciò che è stato dichiarato è stato misurato e non è stato trovato nulla | nulla è scaduto |
 | 1 | almeno una violazione | qualcosa è scaduto, oppure, con `--fail-undated`, qualcosa è senza data |
-| 2 | impossibile da misurare: una directory è mancante o illeggibile, un file non si può leggere, una directory non contiene agenti, il roster non si può leggere, oppure gli argomenti non sono utilizzabili | impossibile da misurare: `--root` manca, nessuna delle quattro posizioni esiste, un file non si può leggere, oppure gli argomenti non sono utilizzabili |
+| 2 | impossibile da misurare: una directory è mancante o illeggibile, un file non si può leggere, una directory non contiene agenti, il roster non si può leggere, oppure gli argomenti non sono utilizzabili | impossibile da misurare: `--root` manca, nessuna delle sei posizioni esiste, un file non si può leggere, oppure gli argomenti non sono utilizzabili |
 
 Il codice 2 risponde a una domanda: il controllo ha misurato qualcosa? Un controllo non deve mai
 risultare verde perché il suo input si è spostato. Un refuso nel percorso, una cartella rinominata o
@@ -302,7 +302,7 @@ l'input che dovrebbe leggere un generatore di roster.
 ### review-due
 
 Uso: `node scripts/review-due.mjs [--root <dir>] [--on YYYY-MM-DD] [--json] [--fail-undated]
-[--pending-days <n>]`. Legge quattro posti:
+[--pending-days <n>] [--check-locks]`. Legge sei posti:
 
 - `.emberdoor/blackboard`: artefatti il cui `status` di primo livello è `blocked`, `partial`,
   `awaiting-reply` o `in-progress`, con una data in `reviewBy`, `reviewOn`, `review_on`, `reviewDate`,
@@ -315,6 +315,9 @@ Uso: `node scripts/review-due.mjs [--root <dir>] [--on YYYY-MM-DD] [--json] [--f
   sostituisce. Una riga non porta alcuna promessa, quindi risulta scaduta quando è più vecchia di
   `--pending-days` giorni, che per impostazione predefinita sono uno. Quel valore predefinito è
   un'ipotesi, non una misura. Il `reviewOn` di una riga, se c'è, prevale.
+
+- `.emberdoor/registers`: le righe di `objectives`, `assumptions`, `processes` e `strategy-cases` che aspettano ancora il loro giorno.
+- `.emberdoor/deliberations`: una decisione con un giorno per guardare il risultato e ancora nessun esito.
 
 Un elemento è scaduto quando la sua data è strettamente precedente a `--on`: una revisione prevista
 oggi non è ancora in ritardo. Gli elementi parcheggiati senza una data utilizzabile vengono
@@ -365,6 +368,33 @@ Che cosa non vedono: un'opzione migliore che nessuno ha scritto, due opzioni che
 altre parole, o se un tempo stimato è giusto. I controlli non sommano nemmeno i minuti di un processo: lo
 fa la skill, con gli addendi in vista. Emberdoor prepara la scelta. La prende una persona, e niente di
 questo è consulenza finanziaria, legale o fiscale.
+
+## Obiettivi, decisioni difficili e annunci
+
+| Skill | A che cosa risponde | Il suo controllo |
+|---|---|---|
+| `set-objectives` | Quale numero dice che un obiettivo è raggiunto, da quanto a quanto, entro quando, e chi può misurarlo? | `okr-lint.mjs` |
+| `deliberate-decision` | Che cosa vede ogni reparto, chi non è d'accordo e perché, e che cosa ha scelto la persona? | `deliberation-lint.mjs` |
+| `run-premortem` | Che cosa deve essere vero perché il piano funzioni, e che cosa mostrerebbe che non lo è? | `assumption-lint.mjs` |
+| `check-change-message` | Personale, clienti e partner sentono le stesse cifre e le stesse date? | `comms-check.mjs` |
+
+Ogni controllo esce con `0` se non ha trovato nulla, `1` se indica qualcosa, `2` se non ha potuto misurare.
+
+- Un risultato chiave come "Valutare la soddisfazione dei clienti" è un'attività: `okr-lint.mjs` chiede che cosa sarà cambiato. I voti
+  sono calcolati dai tre numeri e mai scritti a mano. Quanti obiettivi ammetti lo dice `business.okrRange`, senza valore predefinito.
+- `deliberation-lint.mjs` confronta i pareri. Ti mostra dieci parole di fila presenti in due pareri e assenti dalla scheda iniziale e dalle
+  prove. Indica anche un dissenso perso nella sintesi e una decisione che nessuna persona ha preso. Ogni parere è l'esecuzione di un
+  agente, quindi una deliberazione ne costa diverse.
+- Un'ipotesi ancora aperta che poggia su prove di grado D o E ha bisogno di un file `risk.v1`.
+- `comms-check.mjs` legge "1 March 2027", "1 marzo 2027" e "01/03/2027" come lo stesso giorno, e "12.000 €" e "EUR 12,000" come lo
+  stesso importo. Non vede una cifra scritta in lettere e non invia nulla.
+
+Una decisione può anche restare chiusa per un periodo. Scrivi `lockedUntil: 2027-03-01` nella sua scheda: `review-due.mjs
+--check-locks` esce con `1` quando un'altra decisione la sostituisce prima di quel giorno senza `releaseReason:` e senza
+`triggerFired:`.
+
+Che cosa non vedono: se un obiettivo merita di essere raggiunto, se un parere è buono, o un'ipotesi che nessuno ha scritto. Non
+danno mai un voto a una persona.
 
 ## Il file delle affermazioni
 
