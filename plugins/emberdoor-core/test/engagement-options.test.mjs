@@ -2,11 +2,10 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
-import { findRuns } from '../lib/command-runs.mjs';
-import { GATE_MODULES, loadKernel } from '../lib/kernel.mjs';
-import { loadPrograms } from '../lib/programs.mjs';
+import { findRuns } from '../lib/engagement/command-runs.mjs';
+import { gateTools as kernel } from '../lib/engagement.mjs';
+import { loadPrograms } from '../lib/engagement/programs.mjs';
 
-const kernel = await loadKernel({ modules: GATE_MODULES });
 const programs = loadPrograms();
 const runs = (command) => findRuns(command, {}, programs, kernel);
 const refused = (command, why = /./) => {

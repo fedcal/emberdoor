@@ -6,8 +6,7 @@ import path from 'node:path';
 import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 
-import { at, engagement, gate, ledger, permission, planned } from './gate-fixture.mjs';
-import { project } from './project.mjs';
+import { at, engagement, gate, ledger, permission, planned, project } from './engagement-fixture.mjs';
 
 const COVERED = 'nmap -p 22,443 192.0.2.5';
 const denied = (root, command, why, opts) => {
@@ -128,7 +127,7 @@ test('naming a program is not running it: a documentation heredoc, a text, a fil
 });
 
 test('no override, no level of enforcement and no other key opens it', () => {
-  const overrides = { overrides: ['guard-active-tests', 'engagement-gate', 'guard-engagement', 'engagementGate'].map((gateId) => ({ gate: gateId, reason: 'x', expires: at(240).slice(0, 10) })) };
+  const overrides = { overrides: ['engagement-gate', 'guard-engagement', 'engagementGate'].map((gateId) => ({ gate: gateId, reason: 'x', expires: at(240).slice(0, 10) })) };
   for (const setup of [{ overrides }, { config: { enforcement: 'warn' } }, { config: { enforcement: 'off' } }, { config: { enforcement: 'off' }, overrides }, { config: { security: { engagementGate: { disabled: true, reason: 'x' } } } }]) {
     denied(engagement({ ...setup, permissions: null, tests: null }), COVERED);
   }
@@ -189,7 +188,7 @@ test('a register that is a link to a file outside the project is not read', { sk
 
 test('the start of a session and engagement-status say that it is off, why, since when and how many runs; and what is open', () => {
   const hook = fileURLToPath(new URL('../hooks/announce-engagement.mjs', import.meta.url));
-  const status = fileURLToPath(new URL('../scripts/engagement-status.mjs', import.meta.url));
+  const status = fileURLToPath(new URL('../../emberdoor-security/scripts/engagement-status.mjs', import.meta.url));
   const start = (root) => spawnSync(process.execPath, [hook], { input: JSON.stringify({ cwd: root, hook_event_name: 'SessionStart' }), encoding: 'utf8' });
   const off = engagement({ config: { engagementGate: { disabled: true, reason: 'lab', since: '2026-12-01' } }, permissions: null, tests: null });
   gate(off, COVERED);
@@ -198,6 +197,9 @@ test('the start of a session and engagement-status say that it is off, why, sinc
   const said = spawnSync(process.execPath, [status, '--root', off], { encoding: 'utf8' });
   assert.equal(said.status, 1);
   assert.match(said.stdout, line);
+  const doctor = spawnSync(process.execPath, [fileURLToPath(new URL('../bin/emberdoor.mjs', import.meta.url)), 'doctor'], { cwd: off, encoding: 'utf8', env: { ...process.env, EMBERDOOR_PROJECT_DIR: off } });
+  assert.match(doctor.stdout, line);
+  assert.doesNotMatch(doctor.stdout, /unknown setting/);
   const open = engagement();
   assert.match(start(open).stdout, /permission auth-1 for active tests on Example Shop is open until/);
   assert.equal(spawnSync(process.execPath, [status, '--root', open], { encoding: 'utf8' }).status, 0);

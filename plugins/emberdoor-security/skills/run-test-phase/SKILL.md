@@ -30,7 +30,7 @@ The phases are `web-api`, `network`, `identity`, `cloud-tenant` and `post-exploi
 2. Go through "Settle first". An open question is asked to the owner of the systems before the phase begins.
 3. For `cloud-tenant`, the user opens the provider's pages again: the printed rules carry the day they were read.
 4. Follow "Cover" with the tester, one line at a time. The tester chooses and runs the tools. A command run from here goes through the gate
-   `guard-active-tests`, which writes it down.
+   `guard-engagement` of `emberdoor-core`, which writes it down.
 5. Write each finding as a row of `test-findings` when it is found, and each line of "Cover" that was left out, with the reason.
 6. When a stop rule is met, stop, help the tester to call the first name, and set the planned test to `stopped` with the reason.
 7. At the end go through "Hand on", then use `write-engagement-rules` for the report.

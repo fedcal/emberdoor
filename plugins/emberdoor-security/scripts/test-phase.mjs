@@ -9,11 +9,9 @@
  */
 import fs from 'node:fs';
 
-import { UNCLEAR } from '../lib/authorisation.mjs';
 import { options, plain, rootOf } from '../lib/cli.mjs';
 import { startedDirectly } from '../lib/entry.mjs';
 import { loadKernel, readRegister } from '../lib/kernel.mjs';
-import { judgePlanned } from '../lib/planned-test.mjs';
 
 const data = (name) => JSON.parse(fs.readFileSync(new URL(`../data/${name}.json`, import.meta.url), 'utf8'));
 export const phases = () => data('test-phases');
@@ -21,7 +19,7 @@ const BOUNDARY = 'This compares what was written down. It does not say that the 
 
 /** Why this test may not go on into this phase; empty when it may. */
 function refusals({ phase, planned, permission, verdict, provider, now, kernel }) {
-  const out = verdict.reasons.map((r) => ({ rule: r.rule, message: r.message, unsure: UNCLEAR.has(r.rule) }));
+  const out = verdict.reasons.map((r) => ({ rule: r.rule, message: r.message, unsure: r.unsure === true }));
   if (planned.state !== 'planned') out.push({ rule: 'test-not-planned', message: `the test is ${planned.state}` });
   if (!phase.activities.includes(planned.activity)) out.push({ rule: 'other-phase', message: `the test is for ${planned.activity}, and this phase uses ${phase.activities.join(', ')}` });
   if (permission && kernel.instant(permission.validFrom) > now.getTime()) out.push({ rule: 'not-active-yet', message: `the permission begins at ${permission.validFrom}` });
@@ -58,7 +56,7 @@ export async function run(argv, { now = new Date(), out = console.log, env = pro
   if (unread.length) return stop(`no active engagement can be read: ${unread.join('; ')}`);
   const planned = tests.rows.find((t) => kernel.normal(String(t.id)) === kernel.normal(args.test));
   if (!planned) return stop(`no test is named "${args.test}"`);
-  const verdict = judgePlanned(planned, { tests, authorisations, now, kernel });
+  const verdict = kernel.judgePlannedTest(planned, { tests, authorisations, now });
   const permission = authorisations.rows.find((a) => a.id === planned.authorisation) ?? null;
   const provider = data('provider-testing-rules').providers.find((p) => permission?.provider && p.names.includes(kernel.normal(permission.provider).toLowerCase())) ?? null;
   const refused = refusals({ phase, planned, permission, verdict, provider, now, kernel });

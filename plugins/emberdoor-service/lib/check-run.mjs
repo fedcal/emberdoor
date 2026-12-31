@@ -6,13 +6,13 @@
  *   startCheck(run, argv)                                            the exit code of the process
  */
 import { codeOf, findingLine, options, plain, rootOf } from './cli.mjs';
-import { GATE_MODULES, loadKernel, readRegister } from './kernel.mjs';
+import { loadKernel, readRegister } from './kernel.mjs';
 
 export function checkScript({ usage, boundary, values = [], flags = [] }, body) {
   return async (argv, { now = new Date(), out = console.log, env = process.env, ...rest } = {}) => {
     const args = options(argv, { values: ['root', ...values], flags: ['json', ...flags], usage });
     const root = args.error ? args : rootOf(args);
-    const kernel = root.error ? root : await loadKernel({ env, modules: GATE_MODULES });
+    const kernel = root.error ? root : await loadKernel({ env });
     const result = kernel.error ? { unmeasured: [kernel.error] }
       : await body({ args, root: root.dir, kernel, now, ...rest, read: (id) => readRegister(kernel, id, { root: root.dir, now }) });
     const { findings = [], unmeasured = [], lines = [], extra = {} } = result;

@@ -215,16 +215,28 @@ These registers name people and say where systems are weak: keep `.emberdoor/reg
 
 ## The gate on active tests
 
-While the plugin is on, a hook reads each shell command in a session. A command that starts a known testing program is refused, unless a
+The gate is part of the kernel, `emberdoor-core`: it works also when this plugin is off. Its hook reads each shell command in a session. A command that starts a known testing program is refused, unless a
 planned test, covered by its permission, has begun, is not over and holds every target in the command. Each covered run is written in
-`.emberdoor/audit/actions.jsonl` with the id of the permission.
+`.emberdoor/audit/actions.jsonl` with the id of the permission. The line holds the words of the testing program only, with `***` in the place of
+a password, a cookie, a header or a value of a web address.
+
+What the gate cannot read is refused: an option it does not know, a variable or a pattern outside quotes, targets from a file, an `nmap`
+script that is not on its short list, a wrapper it does not know, and a run after `sleep` or `at`. Reading a manual, asking a program for its
+help or version, and looking at a container are not refused.
 
 It has no override, and `enforcement` does not change it. For an exercise lab on an isolated network, write
 `"engagementGate": {"disabled": true, "reason": "…", "since": "YYYY-MM-DD"}` in `.emberdoor/config.json`: each run is then recorded with that
-reason, and each session says that the gate is off. `emberdoor doctor` does not know this key yet and reports it as unknown.
+reason, and each session and `emberdoor doctor` say that the gate is off, since when, and how many runs were recorded.
 
-It is a seatbelt. It does not see a renamed program, a script file that starts one, or a general program such as `curl`, and it does
-not see what you type outside Claude Code.
+It is a seatbelt. It does not see:
+
+- a renamed program, a script file or a make target that starts one, a name put together from pieces, or an image or service under another
+  name;
+- a general program such as `curl`, and what you type outside Claude Code;
+- a program whose name is also an ordinary word, such as `responder` or `john`, behind a wrapper the gate does not know;
+- the end of a run: the hours are judged when the command is given, and a long run can go on after them;
+- a redirection that leads a covered program to another system. Options that switch it on are refused, defaults are not known;
+- a permission somebody wrote by hand: whoever can write in the project can write the register.
 
 ## Agreeing on a test, and reporting it
 

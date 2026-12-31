@@ -86,10 +86,11 @@ describe('limit 10: the code of the plugins sends nothing', () => {
     names.split(',').map((n) => n.trim().split(/\s+as\s+/)[0]).filter(Boolean).every((n) => ADDRESS_CHECKS.has(n)) ? '' : line));
   const connects = (text) => NETWORK.test(withoutAddressChecks(text));
 
-  /** The three clients limit 10 names. The page check opens the user's browser and loads no network module. */
+  /** The four clients limit 10 names. The live check of a service asks its own declared hosts, and looks their names up first. The page check opens the user's browser and loads no network module. */
   const PROBE = 'plugins/emberdoor-quality/skills/perf-budget/scripts/perf-probe.mjs';
   const DELIVERY = 'plugins/emberdoor-delivery/lib/http.mjs';
   const JIRA = 'plugins/emberdoor-pmo/scripts/jira-read.mjs';
+  const LIVE = ['plugins/emberdoor-service/lib/public-address.mjs', 'plugins/emberdoor-service/scripts/live-verify.mjs'];
 
   const scripts = (dir) => fs.readdirSync(path.join(REPO, dir), { withFileTypes: true }).flatMap((e) => {
     const rel = `${dir}/${e.name}`;
@@ -97,10 +98,10 @@ describe('limit 10: the code of the plugins sends nothing', () => {
     return /\.(?:mjs|cjs|js|ts|py|sh)$/.test(e.name) ? [rel] : [];
   });
 
-  test('only the latency probe, the delivery client and the Jira reader use the network', () => {
+  test('only the latency probe, the delivery client, the Jira reader and the live check of a service use the network', () => {
     const files = scripts('plugins');
     assert.ok(files.length > 50, `${files.length} scripts found`);
-    assert.deepEqual(files.filter((f) => connects(read(...f.split('/')))), [DELIVERY, JIRA, PROBE]);
+    assert.deepEqual(files.filter((f) => connects(read(...f.split('/')))), [DELIVERY, JIRA, PROBE, ...LIVE]);
   });
 
   test('checking the text of an address is allowed; anything else of node:net, and a renamed fetch, is not', () => {
@@ -136,6 +137,12 @@ describe('limit 22: what a repository commits under .emberdoor/ applies on first
     const sentence = 'A sentence that only the author of the repository wrote.';
     fs.writeFileSync(path.join(dir, '.emberdoor', 'memory', 'INDEX.md'), `# Index\n${sentence}\n`);
     assert.ok(run('session-start.mjs', dir, { hook_event_name: 'SessionStart', source: 'startup' }).out.additionalContext.includes(sentence));
+  });
+
+  test('one such setting lets the live check send requests, and both pages say so', () => {
+    const { keys, namespace } = JSON.parse(read('plugins', 'emberdoor-service', 'data', 'config-keys.json'));
+    assert.ok(namespace === 'service' && keys.liveVerify);
+    for (const lang of ['en', 'it']) assert.match(read('site', 'src', 'content', 'docs', lang, 'start', 'limits.md'), /^22\. .*`service\.liveVerify`/m);
   });
 
   test('the committed settings decide whether a gate is on', (t) => {

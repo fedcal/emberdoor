@@ -14,8 +14,7 @@ import { codeOf, findingLine, options, plain, rootOf } from '../lib/cli.mjs';
 import { readRuns, reportText, toFinding, trail } from '../lib/engagement-report.mjs';
 import { judgeRules, ruleDocument } from '../lib/engagement-rules.mjs';
 import { startedDirectly } from '../lib/entry.mjs';
-import { auditFile } from '../lib/gate-switch.mjs';
-import { GATE_MODULES, loadKernel, readRegister } from '../lib/kernel.mjs';
+import { loadKernel, readRegister } from '../lib/kernel.mjs';
 
 const USAGE = 'usage: engagement-rules.mjs [--root <dir>] [--engagement <row id>] [--document | --report] [--json]';
 const BOUNDARY = 'This compares what was written down. It does not say that the document is legally sufficient, that a signature is genuine or that a finding is true. A draft permits nothing.';
@@ -23,7 +22,7 @@ const BOUNDARY = 'This compares what was written down. It does not say that the 
 /** The findings of one engagement with their trail, and every reason a report cannot be written. */
 function reportOf(rules, permission, { found, kernel, root }) {
   if (!permission) return { unmeasured: [`${rules.id} names no permission that can be read, so nothing can be reported under it`], findings: [] };
-  const { runs, unread, error } = readRuns(auditFile(kernel.stateBase(root)));
+  const { runs, unread, error } = readRuns(kernel.auditFile(kernel.stateBase(root)));
   if (error || unread) return { unmeasured: [error ?? `${unread} lines of the record of the runs cannot be read, so the report could miss a run`], findings: [] };
   const mine = runs.filter((r) => r.engagementId === permission.id);
   const rows = found.rows.filter((f) => f.engagement === rules.id);
@@ -36,7 +35,7 @@ function reportOf(rules, permission, { found, kernel, root }) {
 export async function run(argv, { now = new Date(), out = console.log, env = process.env } = {}) {
   const args = options(argv, { values: ['root', 'engagement'], flags: ['json', 'document', 'report'], usage: USAGE });
   const root = args.error ? args : rootOf(args);
-  const kernel = root.error ? root : await loadKernel({ env, modules: GATE_MODULES });
+  const kernel = root.error ? root : await loadKernel({ env });
   const stop = (message) => { out(`could not measure: ${plain(message)}`); return 2; };
   if (kernel.error) return stop(kernel.error);
   const wants = args.document ? 'document' : args.report ? 'report' : null;

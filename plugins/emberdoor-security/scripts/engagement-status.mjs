@@ -8,15 +8,14 @@
  */
 import { options, plain, rootOf } from '../lib/cli.mjs';
 import { startedDirectly } from '../lib/entry.mjs';
-import { gateStatus } from '../lib/gate-status.mjs';
-import { GATE_MODULES, loadKernel } from '../lib/kernel.mjs';
+import { loadKernel } from '../lib/kernel.mjs';
 
 export async function run(argv, { now = new Date(), out = console.log, env = process.env } = {}) {
   const args = options(argv, { usage: 'usage: engagement-status.mjs [--root <dir>] [--json]' });
   const root = args.error ? args : rootOf(args);
-  const kernel = root.error ? root : await loadKernel({ env, modules: GATE_MODULES });
+  const kernel = root.error ? root : await loadKernel({ env });
   if (kernel.error) { out(`could not measure: ${plain(kernel.error)}`); return 2; }
-  const { lines, disabled } = gateStatus(root.dir, kernel, now);
+  const { lines, disabled } = kernel.gateStatus(root.dir, now);
   const code = disabled ? 1 : 0;
   out(args.json ? JSON.stringify({ code, lines }, null, 2) : [...(disabled ? [] : ['engagement gate on']), ...lines].map(plain).join('\n'));
   return code;

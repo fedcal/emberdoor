@@ -3,11 +3,10 @@
  *
  *   gateStatus(root, kernel, now)   { lines: [text], disabled }; no line when it is on and nothing is open
  *
- * Used at the start of each session and by scripts/engagement-status.mjs. A line of `emberdoor doctor` can print the same.
+ * Used at the start of each session, by `emberdoor doctor` and by engagement-status.mjs of emberdoor-security.
  */
 import { auditFile, countDisabled, readSwitch } from './gate-switch.mjs';
 import { governing } from './governing.mjs';
-import { readRegister } from './kernel.mjs';
 
 export function gateStatus(cwd, kernel, now = new Date()) {
   const { root, folders, problem } = governing(cwd, kernel);
@@ -20,7 +19,7 @@ export function gateStatus(cwd, kernel, now = new Date()) {
     const { runs, unread } = countDisabled(auditFile(kernel.stateBase(root)));
     lines.push(`engagement gate DISABLED: ${gate.reason} (since ${gate.since}, ${runs === null ? 'runs could not be counted' : `${runs} runs recorded`}${unread ? `, ${unread} lines of the record cannot be read` : ''})`);
   }
-  const permissions = readRegister(kernel, 'test-authorisations', { root, now });
+  const permissions = kernel.readRegister('test-authorisations', { root, now });
   const at = now.getTime();
   const bad = new Set(permissions.findings.map((f) => f.id));
   for (const row of permissions.rows.filter((r) => r.state === 'in-force' && !bad.has(String(r.id)))) {

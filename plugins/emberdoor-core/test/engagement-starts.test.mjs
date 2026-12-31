@@ -2,11 +2,10 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
-import { findRuns, mayStart } from '../lib/command-runs.mjs';
-import { GATE_MODULES, loadKernel } from '../lib/kernel.mjs';
-import { loadPrograms } from '../lib/programs.mjs';
+import { findRuns, mayStart } from '../lib/engagement/command-runs.mjs';
+import { gateTools as kernel } from '../lib/engagement.mjs';
+import { loadPrograms } from '../lib/engagement/programs.mjs';
 
-const kernel = await loadKernel({ modules: GATE_MODULES });
 const programs = loadPrograms();
 const runs = (command, opts = {}) => (mayStart(command, programs) ? findRuns(command, opts, programs, kernel) : []);
 const refused = (command, opts) => { const got = runs(command, opts); assert.ok(got.some((r) => r.problem), `every target was read: ${command} ${JSON.stringify(got)}`); };

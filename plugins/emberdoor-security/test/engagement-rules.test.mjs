@@ -6,7 +6,7 @@ import { test } from 'node:test';
 
 import { ruleDocument, sections } from '../lib/engagement-rules.mjs';
 import { run } from '../scripts/engagement-rules.mjs';
-import { at, engagement, gate, ledger, permission, planned, sha256 } from './gate-fixture.mjs';
+import { at, engagement, gate, ledger, permission, planned, sha256 } from '../../emberdoor-core/test/engagement-fixture.mjs';
 import { answer, project, rulesOf } from './project.mjs';
 
 const described = (id) => JSON.parse(fs.readFileSync(new URL(`../registers/${id}.json`, import.meta.url), 'utf8'));

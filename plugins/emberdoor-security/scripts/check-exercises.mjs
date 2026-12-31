@@ -18,7 +18,6 @@ import { checkScript, startCheck, wrongIn } from '../lib/check-run.mjs';
 import { readRuns, trail } from '../lib/engagement-report.mjs';
 import { startedDirectly } from '../lib/entry.mjs';
 import { judgeExercise, judgeHunt, judgePurple } from '../lib/exercises.mjs';
-import { auditFile } from '../lib/gate-switch.mjs';
 
 const only = (rows, id) => (id === undefined ? rows : rows.filter((r) => r.id === id));
 const setting = (kernel, root, name, key, ask) => {
@@ -62,7 +61,7 @@ function purple({ read, kernel, args, root }) {
   const max = setting(kernel, root, 'purpleLoop', 'toleranceMinutes', 'How many minutes may lie between the command of a test and its alert?');
   if (max.ask) unmeasured.push(max.ask);
   if (unmeasured.length) return { findings, unmeasured };
-  const { runs = [], unread, error } = readRuns(auditFile(kernel.stateBase(root)));
+  const { runs = [], unread, error } = readRuns(kernel.auditFile(kernel.stateBase(root)));
   if (error || unread) return { findings, unmeasured: [error ?? `${unread} lines of the record of the runs cannot be read`] };
   const risks = of['purple-results'].rows.some((r) => r.acceptedRisk) ? read('security-programme').rows : [];
   const works = only(of['engagement-rules'].rows, args.id).filter((r) => ['signed', 'closed'].includes(r.state));

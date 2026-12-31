@@ -70,7 +70,7 @@
         { "type": "check", "path": "scripts/engagement-status.mjs" },
         { "type": "skill", "path": "skills/authorise-security-test/SKILL.md" }
       ],
-      "tests": ["test/guard-active-tests.test.mjs", "test/programs.test.mjs"]
+      "tests": ["test/department.test.mjs", "test/test-authorisation.test.mjs"]
     },
     {
       "id": "write-the-rules-of-an-engagement",

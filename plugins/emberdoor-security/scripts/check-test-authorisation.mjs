@@ -17,10 +17,8 @@
  */
 import path from 'node:path';
 
-import { UNCLEAR } from '../lib/authorisation.mjs';
 import { startedDirectly } from '../lib/entry.mjs';
 import { loadKernel, readRegister } from '../lib/kernel.mjs';
-import { judgePlanned } from '../lib/planned-test.mjs';
 
 const USAGE = 'usage: check-test-authorisation.mjs [--root <dir>] [--test <row id>] [--json]';
 const BOUNDARY = 'This compares what was written down. It does not say the signature is genuine, that the signer had the right to sign, or that the test is lawful: a person reads the signed document. It cannot see a test nobody recorded.';
@@ -80,8 +78,8 @@ export async function run(argv, { now = new Date(), out = console.log, env = pro
   const unmeasured = [...new Set([...authorisations.unmeasured.map((u) => `test-authorisations: ${u}`), ...tests.unmeasured.map((u) => `security-tests: ${u}`)])];
   const pick = chosen(tests.rows, args.test, (a, b) => a !== undefined && kernel.normal(String(a)) === kernel.normal(b));
   if (pick.error && !tests.unmeasured.length) unmeasured.push(pick.error);
-  const results = (pick.rows ?? []).map((t) => judgePlanned(t, { tests, authorisations, now, kernel }));
-  const unsure = results.some((r) => r.reasons.some((x) => UNCLEAR.has(x.rule)));
+  const results = (pick.rows ?? []).map((t) => kernel.judgePlannedTest(t, { tests, authorisations, now }));
+  const unsure = results.some((r) => r.reasons.some((x) => x.unsure));
   const code = unmeasured.length || unsure ? 2 : results.some((r) => r.reasons.length) ? 1 : 0;
   const report = { code, results, unmeasured, notices: authorisations.notices };
   out(args.json ? JSON.stringify({ ...report, results: results.map((r) => ({ ...r, covered: !r.reasons.length && !unmeasured.length })), boundary: BOUNDARY }, null, 2) : render(report));

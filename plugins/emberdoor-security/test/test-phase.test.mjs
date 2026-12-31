@@ -3,9 +3,9 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { test } from 'node:test';
 
-import { CATEGORIES, loadPrograms } from '../lib/programs.mjs';
+import { CATEGORIES, loadPrograms } from '../../emberdoor-core/lib/engagement/programs.mjs';
 import { phases, run } from '../scripts/test-phase.mjs';
-import { at, engagement, permission, planned, sha256 } from './gate-fixture.mjs';
+import { at, engagement, permission, planned, sha256 } from '../../emberdoor-core/test/engagement-fixture.mjs';
 import { answer } from './project.mjs';
 
 const { phases: all } = phases();

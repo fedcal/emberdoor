@@ -10,7 +10,6 @@
  */
 import fs from 'node:fs';
 
-import { parseExclusion, parseTarget } from './targets.mjs';
 
 export const sections = (url = new URL('../data/rules-of-engagement.json', import.meta.url)) => JSON.parse(fs.readFileSync(url, 'utf8'));
 
@@ -22,7 +21,7 @@ const same = (a, b, normal) => {
 
 export function judgeRules(row, { permission = null, kernel }) {
   const at = (rule, message, why, field) => ({ id: row.id, rule, message, why, ...(field ? { field } : {}) });
-  const unread = [['inScope', parseTarget], ['outOfScope', parseExclusion]].flatMap(([field, parse]) => list(row[field])
+  const unread = [['inScope', kernel.parseTarget], ['outOfScope', kernel.parseExclusion]].flatMap(([field, parse]) => list(row[field])
     .map((text) => [text, parse(text, kernel)]).filter(([, t]) => t.unclear)
     .map(([text, t]) => at('scope-not-clear', `${JSON.stringify(text)}: ${t.unclear}`, 'The permission is read by a program, which refuses what it cannot compare.', field)));
   if (!permission) return unread;

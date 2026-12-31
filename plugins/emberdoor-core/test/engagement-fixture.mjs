@@ -5,13 +5,26 @@
 import crypto from 'node:crypto';
 import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
+import os from 'node:os';
 import path from 'node:path';
+import { after } from 'node:test';
 import { fileURLToPath } from 'node:url';
 
-import { project } from './project.mjs';
-
-const HOOK = fileURLToPath(new URL('../hooks/guard-active-tests.mjs', import.meta.url));
+const HOOK = fileURLToPath(new URL('../hooks/guard-engagement.mjs', import.meta.url));
 const HOUR = 3_600_000;
+const made = [];
+after(() => made.forEach((dir) => fs.rmSync(dir, { recursive: true, force: true })));
+
+/** `files` is { path: text or an object written as JSON }; `registers` is { id: rows }. */
+export function project(files = {}, registers = {}) {
+  const root = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'emberdoor-engagement-')));
+  made.push(root);
+  for (const [rel, body] of [...Object.entries(files), ...Object.entries(registers).map(([id, rows]) => [`.emberdoor/registers/${id}.json`, { register: id, rows }])]) {
+    fs.mkdirSync(path.dirname(path.join(root, rel)), { recursive: true });
+    fs.writeFileSync(path.join(root, rel), typeof body === 'string' ? body : JSON.stringify(body));
+  }
+  return root;
+}
 // One present for the whole file: two rows about the same moment must say the same second.
 const NOW = Date.now();
 export const at = (hours) => new Date(NOW + hours * HOUR).toISOString().replace(/\.\d+Z$/, 'Z');

@@ -47,7 +47,7 @@ add to it. Whether the signed text is legally sufficient is for a lawyer, and yo
 
 Each finding is a row of `.emberdoor/registers/test-findings.json`.
 
-- `gate-record`: a command that the gate `guard-active-tests` let through. `runAt` is the `ts` of its line in
+- `gate-record`: a command that the gate `guard-engagement` let through. `runAt` is the `ts` of its line in
   `.emberdoor/audit/actions.jsonl`. The command and the system are taken from that line, so do not write the command.
 - `by-hand`: work in a browser or in another tool. It needs the steps, the system and a saved proof.
 - `failureScenario` says who does what and what goes wrong. Without it, it is a guess: leave it out of the report.

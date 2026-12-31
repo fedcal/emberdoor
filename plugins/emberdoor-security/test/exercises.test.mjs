@@ -5,7 +5,7 @@ import path from 'node:path';
 import { test } from 'node:test';
 
 import { run } from '../scripts/check-exercises.mjs';
-import { at, permission, sha256 } from './gate-fixture.mjs';
+import { at, permission, sha256 } from '../../emberdoor-core/test/engagement-fixture.mjs';
 import { answer, project, rulesOf } from './project.mjs';
 
 const now = new Date('2026-12-31T12:00:00Z');

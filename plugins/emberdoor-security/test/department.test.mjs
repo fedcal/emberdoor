@@ -5,10 +5,10 @@ import path from 'node:path';
 import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 
-import { findRuns } from '../lib/command-runs.mjs';
-import { GATE_MODULES, loadKernel } from '../lib/kernel.mjs';
-import { loadPrograms } from '../lib/programs.mjs';
-import { engagement, gate, ledger, planned } from './gate-fixture.mjs';
+import { findRuns } from '../../emberdoor-core/lib/engagement/command-runs.mjs';
+import { gateTools } from '../../emberdoor-core/lib/engagement.mjs';
+import { loadPrograms } from '../../emberdoor-core/lib/engagement/programs.mjs';
+import { engagement, gate, ledger, planned } from '../../emberdoor-core/test/engagement-fixture.mjs';
 
 const PLUGIN = fileURLToPath(new URL('..', import.meta.url));
 const under = (dir, ends) => fs.readdirSync(path.join(PLUGIN, dir), { withFileTypes: true, recursive: true })
@@ -33,13 +33,12 @@ test('the same commands pass only once the permission covers them, and each leav
 
 test('no skill, agent or script of this plugin starts such a program, another process or a connection', async () => {
   const programs = loadPrograms();
-  const kernel = await loadKernel({ modules: GATE_MODULES });
   for (const file of [...under('skills', /\.md$/), ...under('agents', /\.md$/)]) {
     const text = fs.readFileSync(file, 'utf8');
     const commands = [...text.matchAll(/```(?:bash|sh|powershell)\n([\s\S]*?)```/g)].map((m) => m[1]).concat([...text.matchAll(/`([^`\n]+)`/g)].map((m) => m[1]));
-    for (const c of commands) assert.deepEqual(findRuns(c, {}, programs, kernel), [], `${file}: ${c}`);
+    for (const c of commands) assert.deepEqual(findRuns(c, {}, programs, gateTools), [], `${file}: ${c}`);
   }
-  for (const file of [...under('scripts', /\.mjs$/), ...under('lib', /\.mjs$/), ...under('hooks', /\.mjs$/)]) {
+  for (const file of [...under('scripts', /\.mjs$/), ...under('lib', /\.mjs$/)]) {
     assert.doesNotMatch(fs.readFileSync(file, 'utf8'), /from 'node:(child_process|net|http|https|http2|tls|dgram|dns|dns\/promises|worker_threads)'|\bfetch\(|new WebSocket/, file);
   }
 });

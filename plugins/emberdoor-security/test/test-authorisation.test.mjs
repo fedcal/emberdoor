@@ -10,13 +10,13 @@ import { fileURLToPath } from 'node:url';
 
 import * as ip from '../../emberdoor-core/lib/parse/index.mjs';
 import { kernelPlaces, loadKernel } from '../lib/kernel.mjs';
-import { judge as judgeOne } from '../lib/authorisation.mjs';
-import { judgeTargets, parseTarget } from '../lib/targets.mjs';
-import { systemsIn } from '../lib/words.mjs';
+import { judge as judgeOne } from '../../emberdoor-core/lib/engagement/authorisation.mjs';
+import { judgeTargets, parseTarget } from '../../emberdoor-core/lib/engagement/targets.mjs';
+import { systemsIn } from '../../emberdoor-core/lib/engagement/words.mjs';
 import { run } from '../scripts/check-test-authorisation.mjs';
 
 const PLUGIN = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const shipped = (id) => JSON.parse(fs.readFileSync(path.join(PLUGIN, 'registers', `${id}.json`), 'utf8'));
+const shipped = (id) => JSON.parse(fs.readFileSync(path.join(PLUGIN, '..', 'emberdoor-core', 'registers', `${id}.json`), 'utf8'));
 const [AUTH, TESTS] = [shipped('test-authorisations'), shipped('security-tests')];
 const DOC = 'docs/security/authorisation-2027-01.pdf';
 const SIGNED = 'the signed text';

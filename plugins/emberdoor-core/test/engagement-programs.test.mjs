@@ -2,12 +2,11 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
-import { findRuns, mayStart } from '../lib/command-runs.mjs';
-import { GATE_MODULES, loadKernel } from '../lib/kernel.mjs';
-import { CATEGORIES, loadPrograms, programProblems, readFile } from '../lib/programs.mjs';
+import { findRuns, mayStart } from '../lib/engagement/command-runs.mjs';
+import { gateTools as kernel } from '../lib/engagement.mjs';
+import { CATEGORIES, loadPrograms, programProblems, readFile } from '../lib/engagement/programs.mjs';
 
 const doc = readFile();
-const kernel = await loadKernel({ modules: GATE_MODULES });
 const change = (edit) => { const copy = structuredClone(doc); edit(copy.categories); return programProblems(copy); };
 const add = (entry) => change((c) => c['web-scanning'].programs.push(entry));
 

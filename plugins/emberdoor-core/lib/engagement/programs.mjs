@@ -19,7 +19,7 @@ const COMMON = new Set(['sh', 'bash', 'zsh', 'cmd', 'node', 'python', 'python3',
 
 export const plainName = (word) => String(word).replace(/^["']|["']$/g, '').replaceAll('\\', '/').split('/').at(-1).toLowerCase().replace(/\.(exe|cmd|bat|ps1)$/, '');
 
-export function readFile(url = new URL('../data/active-test-programs.json', import.meta.url)) {
+export function readFile(url = new URL('../../data/active-test-programs.json', import.meta.url)) {
   return JSON.parse(fs.readFileSync(url, 'utf8'));
 }
 

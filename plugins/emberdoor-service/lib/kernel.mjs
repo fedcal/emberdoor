@@ -25,19 +25,11 @@ const MODULES = {
   'reserved-acts.mjs': ['noticesFor'],
   'parse/index.mjs': ['cidrContains', 'cidrOverlaps', 'createCalendar', 'parseCidr', 'parseCsv', 'parseHolidays', 'parseYaml'],
   'emberdoor.mjs': ['config'],
-};
-/** What the gate of active tests needs besides: how the kernel reads a command line, and where a project keeps its state. */
-export const GATE_MODULES = Object.freeze({
-  ...MODULES,
-  'switchboard-write.mjs': ['tokenize', 'quoteReadings'],
-  'nested-commands.mjs': ['nestedCommands'],
-  'heredoc-data.mjs': ['commandRulesText'],
-  'shell-comments.mjs': ['withoutComments', 'withoutPwshComments'],
-  'shell-pwsh.mjs': ['normalisePwsh'],
-  'shown-command.mjs': ['withoutSecrets', 'shownCommand'],
   'safe-write.mjs': ['safeAppend', 'safeMkdir'],
-  'state-folders.mjs': ['stateBases', 'stateBase'],
-});
+  'state-folders.mjs': ['stateBase'],
+  // The gate of active tests lives in the kernel, with the two registers of permissions it reads.
+  'engagement.mjs': ['auditFile', 'covers', 'gateStatus', 'judgePlannedTest', 'parseExclusion', 'parseTarget', 'gateRegisters', 'shownByHand'],
+};
 
 /** The lib folders to try, in order. A PATH entry that is not absolute is skipped: it depends on where we stand. */
 export function kernelPlaces({ env = process.env, pluginRoot = PLUGIN_ROOT } = {}) {
@@ -65,7 +57,7 @@ export async function loadKernel({ modules = MODULES, ...opts } = {}) {
 
 /** The descriptions this plugin ships, whether or not the runtime lists the plugin as enabled. */
 function ownDescriptions(kernel, root) {
-  const registers = new Map();
+  const registers = kernel.gateRegisters();
   const dir = path.join(PLUGIN_ROOT, 'registers');
   for (const name of fs.readdirSync(dir).filter((f) => f.endsWith('.json'))) {
     const file = path.join(dir, name);

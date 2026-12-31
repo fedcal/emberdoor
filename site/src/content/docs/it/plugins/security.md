@@ -220,16 +220,29 @@ spiega [Registri](/it/reference/registers/).
 
 ## Il gate sui test attivi
 
-Con il plugin acceso, un hook legge ogni comando di shell della sessione. Un comando che avvia un programma di test conosciuto è rifiutato, a
+Il gate fa parte del kernel, `emberdoor-core`: funziona anche con questo plugin spento. Il suo hook legge ogni comando di shell della sessione. Un comando che avvia un programma di test conosciuto è rifiutato, a
 meno che un test pianificato, coperto dal suo permesso, sia iniziato, non sia finito e contenga ogni bersaglio del comando. Ogni esecuzione
-coperta è scritta in `.emberdoor/audit/actions.jsonl` con l'id del permesso.
+coperta è scritta in `.emberdoor/audit/actions.jsonl` con l'id del permesso. La riga contiene solo le parole del programma di test, con `***` al
+posto di una password, di un cookie, di un'intestazione o di un valore in un indirizzo web.
+
+Ciò che il gate non riesce a leggere è rifiutato: un'opzione che non conosce, una variabile o un modello fuori dalle virgolette, bersagli presi
+da un file, uno script di `nmap` fuori dal suo breve elenco, un programma intermediario che non conosce, e un'esecuzione dopo `sleep` o `at`. Leggere un
+manuale, chiedere a un programma l'aiuto o la versione e guardare un container non sono rifiutati.
 
 Non ha eccezioni, e `enforcement` non lo cambia. Per un laboratorio di esercizio su una rete isolata, scrivi
 `"engagementGate": {"disabled": true, "reason": "…", "since": "AAAA-MM-GG"}` in `.emberdoor/config.json`: ogni esecuzione è allora registrata con
-quel motivo, e ogni sessione dice che il gate è spento. `emberdoor doctor` non conosce ancora questa chiave e la segnala come sconosciuta.
+quel motivo, e ogni sessione e `emberdoor doctor` dicono che il gate è spento, da quando, e quante esecuzioni sono state registrate.
 
-È una cintura di sicurezza. Non vede un programma rinominato, un file di script che ne avvia uno o un programma generico come `curl`, e non
-vede quello che scrivi fuori da Claude Code.
+È una cintura di sicurezza. Non vede:
+
+- un programma rinominato, un file di script o un target di make che ne avvia uno, un nome composto a pezzi, un'immagine o un servizio con
+  un altro nome;
+- un programma generico come `curl`, e quello che scrivi fuori da Claude Code;
+- un programma il cui nome è anche una parola comune, come `responder` o `john`, dietro un intermediario che il gate non conosce;
+- la fine di un'esecuzione: le ore sono giudicate quando il comando parte, e un'esecuzione lunga può proseguire oltre;
+- un reindirizzamento che porta un programma coperto su un altro sistema. Le opzioni che lo accendono sono rifiutate, i valori predefiniti non
+  sono noti;
+- un permesso scritto a mano da qualcuno: chi può scrivere nel progetto può scrivere il registro.
 
 ## Accordarsi su un test, e farne il rapporto
 

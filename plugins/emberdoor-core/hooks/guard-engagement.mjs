@@ -8,7 +8,7 @@
  * its hours, and every target of the command is inside both and outside what is excluded. The answer is then no opinion:
  * whatever asks a person for a command still asks. Every other command is not looked at.
  *
- * VERIFIABLE BEHAVIOUR CONTRACT, each line pinned by test/guard-active-tests.test.mjs:
+ * VERIFIABLE BEHAVIOUR CONTRACT, each line pinned by test/guard-engagement.test.mjs:
  *  1. A listed program with no permission that covers it: exit 2, the reasons on stderr, nothing on stdout.
  *  2. Covered: exit 0, silence, and one line in .emberdoor/audit/actions.jsonl with the engagementId. If that line cannot be
  *     written the command is refused: a report must be able to cite it.
@@ -18,24 +18,27 @@
  *  5. `engagementGate.disabled` with a reason lets everything through and writes one line for each run. Without one it changes nothing.
  *  6. An input it cannot read is refused in a project of Emberdoor, and left alone elsewhere. A failure of the gate itself is refused.
  *
- * WHERE IT LIVES. docs/adr/0004-engagement-gate.md puts this gate in emberdoor-core as hooks/guard-engagement.mjs, so that it is
- * there whenever Emberdoor is. This file is not that: without the plugin emberdoor-security there is no gate. Until it moves or
- * the decision is superseded, the check written in that decision passes only because this file has another name.
+ * WHY IT IS HERE AND NOT IN emberdoor-security: docs/adr/0004-engagement-gate.md. Switching that plugin off removes no gate.
  *
  * KNOWN LIMITS. It is a seatbelt, not a legal control: it compares what was written down, and does not know whether a signature is
- * genuine. A renamed program, a script file that starts one, a name put together from pieces, and general programs such as curl
- * or nc are not seen. A file of the register can be written by whoever can write in the project. While it is off it
- * records and does not refuse. Node standard library only, with the readers of emberdoor-core.
+ * genuine. Whoever can write in the project can write a register.
+ *  - Not seen: a renamed program, a script file or a make target that starts one, a name put together from pieces, an image or a
+ *    service under another name, a general program such as curl or nc, and a program whose name is also an ordinary word
+ *    (`ordinary` in the data) behind a wrapper it does not know.
+ *  - The hours are judged when the command is given. A long run, or one left in the background, can go on after them.
+ *  - A program that follows a redirection may ask another system: options that switch it on are refused, a default is not known.
+ *  - It follows no name to its address, and judges the folder of the session, not one that a `cd` in the command leads to.
+ *  - While it is off it records and does not refuse. Node standard library only.
  */
 import path from 'node:path';
 
-import { findRuns, mayStart } from '../lib/command-runs.mjs';
-import { decideRun } from '../lib/gate-decision.mjs';
-import { governing, outsideLink } from '../lib/governing.mjs';
-import { auditFile, readSwitch } from '../lib/gate-switch.mjs';
-import { GATE_MODULES, loadKernel, readRegister } from '../lib/kernel.mjs';
-import { withoutQuery } from '../lib/program-words.mjs';
-import { loadPrograms } from '../lib/programs.mjs';
+import { gateTools as tools, readGateRegister } from '../lib/engagement.mjs';
+import { findRuns, mayStart } from '../lib/engagement/command-runs.mjs';
+import { decideRun } from '../lib/engagement/engagement-decision.mjs';
+import { auditFile, readSwitch } from '../lib/engagement/gate-switch.mjs';
+import { governing, outsideLink } from '../lib/engagement/governing.mjs';
+import { withoutQuery } from '../lib/engagement/program-words.mjs';
+import { loadPrograms } from '../lib/engagement/programs.mjs';
 
 const MAX_COMMAND = 200_000;
 const MAX_REASONS = 6;
@@ -65,12 +68,12 @@ function readInput(raw) {
 }
 
 /** One line for each run. `now` is the moment the command was let through, not the one it ended. */
-function record(kernel, { root, base }, input, runs, now, extra) {
+function record({ root, base }, input, runs, now, extra) {
   const file = auditFile(base);
-  kernel.safeMkdir(root, path.dirname(file));
+  tools.safeMkdir(root, path.dirname(file));
   const word = (v) => (typeof v === 'string' ? v.slice(0, 200) : null);
   for (const run of runs) {
-    kernel.safeAppend(root, file, `${JSON.stringify({
+    tools.safeAppend(root, file, `${JSON.stringify({
       ts: now.toISOString(), agent: word(input.agent_type) ?? 'main', agentId: word(input.agent_id), sessionId: word(input.session_id),
       class: 'outward', tool: word(input.tool_name), action: plain(run.shown), target: run.targets.map(withoutQuery).join(' ') || null,
       source: 'engagement-gate', phase: 'pre', outcome: 'let-through', program: run.program, category: run.category, ...extra(run),
@@ -82,34 +85,32 @@ async function main() {
   const { input, command, problem } = readInput(await stdin());
   const programs = loadPrograms();
   if (!problem && !mayStart(command, programs)) return 0;
-  const kernel = await loadKernel({ modules: GATE_MODULES });
-  if (kernel.error) return problem ? 0 : refuse(`it may start an active security test and cannot be read: ${kernel.error}`);
   const cwd = typeof input?.cwd === 'string' && input.cwd ? input.cwd : undefined;
-  const { chain, root, folders, problem: twice } = governing(cwd, kernel);
+  const { chain, root, folders, problem: twice } = governing(cwd, tools);
   if (problem) return chain.length ? refuse(`${problem}, and a gate that cannot see what it judges does not let it through`) : 0;
   if (command.length > MAX_COMMAND) return refuse(`it names a program of an active test and is longer than the ${MAX_COMMAND} characters this gate reads`);
-  const runs = findRuns(command, { pwsh: input.tool_name === 'PowerShell' }, programs, kernel);
+  const runs = findRuns(command, { pwsh: input.tool_name === 'PowerShell' }, programs, tools);
   if (!runs.length) return 0;
 
   const now = new Date();
   const gate = readSwitch(folders);
-  const place = root && { root, base: kernel.stateBase(root) };
+  const place = root && { root, base: tools.stateBase(root) };
   if (gate.disabled) {
-    record(kernel, place, input, runs, now, () => ({ engagementGate: 'disabled', reason: gate.reason }));
+    record(place, input, runs, now, () => ({ engagementGate: 'disabled', reason: gate.reason }));
     return 0;
   }
   const what = [...new Set(runs.map((r) => `${r.program} (${r.category})`))].join(', ');
   if (!root) return refuse(`${what} needs a written permission, and this folder has no Emberdoor project that could hold one`);
   // The outermost project keeps the registers: a folder planted below cannot bring its own permission.
   if (twice) return refuse(`${what} needs a written permission`, [twice]);
-  const linked = ['security-tests', 'test-authorisations'].find((id) => { const { file } = kernel.rowsFile(root, id); return file && outsideLink(file, root); });
+  const linked = ['security-tests', 'test-authorisations'].find((id) => { const { file } = tools.rowsFile(root, id); return file && outsideLink(file, root); });
   if (linked) return refuse(`${what} needs a written permission`, [`the register ${linked} is a link to a file outside the project, so nobody who reads the project sees what it says`]);
-  const [tests, authorisations] = ['security-tests', 'test-authorisations'].map((id) => readRegister(kernel, id, { root, now }));
-  const decided = runs.map((run) => decideRun(run, { tests, authorisations, now, kernel }));
+  const [tests, authorisations] = ['security-tests', 'test-authorisations'].map((id) => readGateRegister(id, { root, now }));
+  const decided = runs.map((run) => decideRun(run, { tests, authorisations, now, kernel: tools }));
   const reasons = decided.flatMap((d) => d.reasons ?? []);
   if (reasons.length) return refuse(`${what} is not covered by a written permission of ${root}`, [...new Set([...(gate.problem ? [gate.problem] : []), ...reasons])]);
   const of = new Map(runs.map((run, i) => [run, decided[i].allowed]));
-  record(kernel, place, input, runs, now, (run) => ({ engagementId: of.get(run).authorisation, test: of.get(run).test, authorisedBy: of.get(run).authorisation }));
+  record(place, input, runs, now, (run) => ({ engagementId: of.get(run).authorisation, test: of.get(run).test, authorisedBy: of.get(run).authorisation }));
   return 0;
 }
 
