@@ -52,10 +52,11 @@ function readerFor(p, options = {}) {
   const { describe: known } = createWorkbench({ env, platform: process.platform, home: env.HOME, files: disk, run });
   const started = [];
   const delivery = async (project, args, { cwd = project, env: more = {} } = {}) => {
-    started.push({ project, args, cwd });
+    started.push({ project, args, cwd, env: more });
     if (options.refused) return { refused: options.refused };
     const { EMBERDOOR_PROJECT_DIR: _, ...clean } = env;
     const { status, stdout } = spawnSync(process.execPath, [EMBERDOOR, 'delivery', ...args], { cwd, env: { ...clean, ...more }, encoding: 'utf8', timeout: 60_000 });
+    await options.held?.(started.length);
     return { code: status, stdout };
   };
   const workbench = { describe: known, delivery };
@@ -100,6 +101,16 @@ describe('the record on the remote', { skip: untilRenamed }, () => {
     assert.match(reading.problems[0].path, /^tasks\/ORD-142\//);
   });
 
+  test('is known again after a plain commit that takes the damaged file away: the branch is not written again', async () => {
+    const p = await group();
+    const [project, reader] = [p.clone(), readerFor(p)];
+    sending(p, (there) => writeFileSync(path.join(there, 'tasks', 'notes.txt'), 'x'));
+    const damaged = about(await reader.read(project));
+    assert.deepEqual([damaged.answer, damaged.problems.map(({ path: where }) => where)], ['damaged', ['tasks/notes.txt']]);
+    sending(p, (there) => rmSync(path.join(there, 'tasks', 'notes.txt')));
+    assert.equal(about(await reader.read(project)).answer, 'known');
+  });
+
   test('is not taken from a reference that somebody moved by hand in the project', async () => {
     const p = await group();
     const project = p.clone();
@@ -122,6 +133,29 @@ describe('the record on the remote', { skip: untilRenamed }, () => {
     }
   });
 
+  test('that two look at together is not damaged because the later one saw a newer step first', async () => {
+    const p = await group();
+    let letGo;
+    const held = new Promise((resolve) => { letGo = resolve; });
+    let isAsked;
+    const asked = new Promise((resolve) => { isAsked = resolve; });
+    const app = readerFor(p, { held: (number) => { if (number === 1) { isAsked(); return held; } return null; } });
+    const project = p.clone();
+    const slow = app.read(project);
+    await asked;
+    sending(p, () => {});
+    const quick = await app.read(project);
+    letGo();
+    assert.deepEqual([(await slow).rewritten, quick.rewritten, (await slow).tip !== quick.tip, (await app.read(project)).rewritten], [false, false, true, false]);
+    git(p.remote, ['update-ref', REF, git(p.remote, ['commit-tree', '-m', 'x', git(p.remote, ['rev-parse', `${REF}^{tree}`])])]);
+    assert.equal((await app.read(project)).rewritten, true, 'and what was lost is still seen');
+  });
+  test('is asked for with the sign-in of the person, and with nothing else of this computer', async () => {
+    const p = await group({ isEmpty: true });
+    const app = readerFor(p, { env: { SSH_AUTH_SOCK: '/agent', A_SECRET: 'x' } });
+    await app.read(p.clone());
+    assert.deepEqual(app.started.map(({ env }) => env), [{ SSH_AUTH_SOCK: '/agent' }]);
+  });
   test('when the remote does not answer nothing older takes its place', async () => {
     const p = await group();
     const [project, reader] = [p.clone(), readerFor(p)];

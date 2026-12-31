@@ -106,15 +106,17 @@ export function createDeliveryRecord({ workbench, mainBranchFile, env = {} }, { 
 
   async function readIn(copy, { project, file, remote }) {
     const start = await gitReaderOf(project, workbench.describe) ?? stop('no-git');
+    // Another reading can end while this one goes on, and see a commit that this one does not have.
+    const place = `${project}\0${remote.address}`;
+    const seen = lastSeen.get(place);
     await prepare(copy, { start, project, file, remote });
     const printed = await workbench.delivery(project, ['status', '--fetch', '--json'], { ...online, cwd: copy });
     if (printed.refused) stop(printed.refused);
     const record = recordIn(printed) ?? stop('no-answer');
     const git = start(['-C', copy]);
-    const place = `${project}\0${remote.address}`;
-    const rewritten = await isRewritten(git, lastSeen.get(place), record.tip);
+    const rewritten = await isRewritten(git, seen, record.tip);
     const others = await othersAt(git, record.tip, also);
-    if (!rewritten && record.tip) lastSeen.set(place, record.tip);
+    if (!rewritten && record.tip && lastSeen.get(place) === seen) lastSeen.set(place, record.tip);
     return Object.freeze({ state: 'read', file: file.text, rewritten, ...record, others });
   }
 
