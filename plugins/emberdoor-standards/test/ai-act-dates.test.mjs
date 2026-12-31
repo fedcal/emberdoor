@@ -10,18 +10,17 @@ const ai = read(path.join(PLUGIN, 'packs', 'std-ai.json'));
 const act = eu.controls.filter((c) => c.controlId.startsWith('eu-aiact-'));
 
 const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
-const DAY = new RegExp(`(\\d{1,2}) (${MONTHS.join('|')}) (\\d{4})|\\(?(Art\\. 11[13](?:\\(\\d\\)|, point \\([a-d]\\))?)`, 'g');
+const DAY = new RegExp(`(?<!before )\\b(\\d{1,2}) (${MONTHS.join('|')}) (\\d{4})|\\(?(Art\\. 11[13](?:\\(\\d\\)|, point \\([a-d]\\))?)`, 'g');
 const iso = (d, m, y) => `${y}-${String(MONTHS.indexOf(m) + 1).padStart(2, '0')}-${d.padStart(2, '0')}`;
 
 /**
- * Every day a sentence names, with the rule of Art. 111 or 113 that sets it: the first one named after the day, else
+ * Every day a sentence names, apart from one that only says which systems a rule is about ("before 2 August 2027"), with the rule of Art. 111 or 113 that sets it: the first one named after the day, else
  * the last one before it. "Art. 111(4) 2026-12-02".
  */
 function rules(text) {
   const parts = [...text.matchAll(DAY)].map((m) => (m[4] ? { rule: m[4] } : { day: iso(m[1], m[2], m[3]) }));
   return parts.flatMap((p, i) => (p.day ? [`${(parts.slice(i).find((x) => x.rule) ?? parts.slice(0, i).findLast((x) => x.rule))?.rule} ${p.day}`] : []));
 }
-/** A day that only says which systems a rule is about ("before 2 August 2026") is a day of the text and not a rule of its own. */
 const inChanges = (changes) => changes.map((c) => `${/^Art\. 11[13](?:\(\d\)|, point \([a-d]\))?/.exec(c.description)?.[0]} ${c.date}`);
 const unique = (list) => [...new Set(list)].sort();
 const agree = (controls, changes) => assert.deepEqual(unique(controls.flatMap((c) => rules(c.requirement))), unique(inChanges(changes)));
@@ -30,15 +29,30 @@ test('eu.json and std-ai name the same days, each under the same rule of the Act
   agree(act, ai.changes);
 });
 
-/** Read on 25 December 2026 in Art. 111 and 113 of CELEX 02024R1689-20260727, the newest consolidated version the Publications Office lists. */
+/**
+ * Read in Art. 111 and 113 of CELEX 02024R1689-20260727: on 25 December 2026 at the Publications Office, where it was the newest consolidated
+ * version listed, and all of it again on 31 December 2026 on EUR-Lex, when Art. 111(1) and Art. 113, point (d), were added.
+ */
 const READ = [
-  'Art. 111(2) 2030-08-02', 'Art. 111(3) 2027-08-02', 'Art. 111(4) 2026-12-02', 'Art. 113 2026-08-02', 'Art. 113, point (a) 2025-02-02',
+  'Art. 111(1) 2030-12-31', 'Art. 111(2) 2030-08-02', 'Art. 111(3) 2027-08-02', 'Art. 111(4) 2026-12-02', 'Art. 113 2026-08-02', 'Art. 113, point (a) 2025-02-02',
   'Art. 113, point (a) 2026-12-02', 'Art. 113, point (b) 2025-08-02', 'Art. 113, point (c) 2027-12-02', 'Art. 113, point (c) 2028-08-02',
+  'Art. 113, point (d) 2026-07-27',
 ];
+
+const EUR_LEX = 'https://eur-lex.europa.eu/legal-content/EN/TXT/HTML/?uri=CELEX:02024R1689-20260727';
 
 test('both name the days read in the consolidated text', () => {
   assert.deepEqual(unique(inChanges(ai.changes)), READ);
-  for (const c of ai.changes) assert.deepEqual([c.source, c.sourceDate], ['https://publications.europa.eu/resource/celex/02024R1689-20260727', '2026-12-25']);
+  const later = ai.changes.filter((c) => /^Art\. (111\(1\)|113, point \(d\))/.test(c.description));
+  assert.equal(later.length, 2);
+  for (const c of ai.changes) assert.deepEqual([c.source, c.sourceDate], later.includes(c) ? [EUR_LEX, '2026-12-31'] : ['https://publications.europa.eu/resource/celex/02024R1689-20260727', '2026-12-25']);
+  for (const { pack } of [eu, ai]) assert.equal(pack.sources.find((s) => s.url === EUR_LEX)?.checkedOn, '2026-12-31', pack.id);
+});
+
+test('every paragraph of Art. 111 and every point of Art. 113 has its day, and Art. 111(1) says which systems it is about', () => {
+  const named = new Set(unique(act.flatMap((c) => rules(c.requirement))).map((r) => r.slice(0, -11)));
+  assert.deepEqual([...named], ['Art. 111(1)', 'Art. 111(2)', 'Art. 111(3)', 'Art. 111(4)', 'Art. 113', 'Art. 113, point (a)', 'Art. 113, point (b)', 'Art. 113, point (c)', 'Art. 113, point (d)']);
+  for (const text of [act.find((c) => c.controlId === 'eu-aiact-classification').requirement, ai.changes.find((c) => c.date === '2030-12-31').description]) assert.match(text, /Annex X.*before 2 August 2027/);
 });
 
 test('a day that differs in either pack, or that only one of them has, is noticed', () => {
