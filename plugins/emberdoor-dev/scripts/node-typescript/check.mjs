@@ -13,6 +13,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 
+import { found, nothing, run, unknown } from '../shared/answer.mjs';
 import { lineOf, readJson, readText, upwards } from './project.mjs';
 import { configsOf, installedTypeScript, optionOf } from './tsconfig.mjs';
 
@@ -21,10 +22,6 @@ const DEPENDENCIES = ['dependencies', 'devDependencies', 'optionalDependencies']
 /** The first TypeScript version whose `strict` is on when tsconfig.json does not say. */
 const STRICT_BY_DEFAULT = 6;
 const NPM = /^https:\/\/registry\.npmjs\.org\/?$/;
-
-const nothing = Object.freeze({ findings: [], unknown: [] });
-const found = (...findings) => ({ findings, unknown: [] });
-const unknown = (reason) => ({ findings: [], unknown: [reason] });
 
 const isFile = (file) => fs.statSync(file, { throwIfNoEntry: false })?.isFile() === true;
 
@@ -136,8 +133,4 @@ function formatIn(dir, config) {
 
 /* ------------------------------------------------------------- command */
 
-const CHECKS = { lockfile, provenance, strict, module: moduleFormat };
-const name = process.argv[2] ?? '';
-const answer = Object.hasOwn(CHECKS, name) ? CHECKS[name](process.cwd()) : unknown(`usage: check.mjs ${Object.keys(CHECKS).join(' | ')}`);
-console.log(JSON.stringify(answer, null, 2));
-process.exitCode = answer.findings.length ? 1 : answer.unknown.length ? 2 : 0;
+run({ lockfile, provenance, strict, module: moduleFormat });
