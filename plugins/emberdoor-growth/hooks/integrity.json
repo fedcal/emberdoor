@@ -2,10 +2,10 @@
   "algorithm": "sha256",
   "normalisation": "CRLF to LF before hashing; bytes otherwise exact",
   "files": {
-    "hooks/guard-claims.mjs": "e3bf229b02de4c78f3d65d6603f463b763d933a30d84ad19181c29b5cee4a561",
+    "hooks/guard-claims.mjs": "3ac1ca68b2d8cff35341c397a77b352d5b07faf3f6a96ffb6598872170eea9ca",
     "hooks/hook-end.mjs": "7435541460b26cbcabcb367827b563bb3eb86168abea0b0c823dfd5c5ff772d7",
     "hooks/hooks.json": "11cc9d9126b7800d210200d55e3478164b4fccce4fb05a5e5154794d61000543",
-    "hooks/names.mjs": "cba64d2f46a2390a6b54413ccab10c196d76a8c1e9c4226e271dbc1b1f09515e",
+    "hooks/names.mjs": "f8126ac05fe89fdad698f1c9a1176fd55b26e04818de1f7e057e715adf65e61e",
     "hooks/safe-write.mjs": "8c4f9f668395786ea4fe1a3af60cd7bc1ef7c626ef54301e9bcbae1c6a89745e",
     "hooks/state-folders.mjs": "b88feee34c6c4b1aa91327b10f78ccad00e6fa8a88b34e146afc68d7e6872a28"
   },

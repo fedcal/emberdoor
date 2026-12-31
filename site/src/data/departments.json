@@ -25,7 +25,7 @@
         "en": "Cost, plan and govern the work.",
         "it": "Calcolano i costi, pianificano e governano il lavoro."
       },
-      "plugins": ["economics", "accounting", "tax", "procurement", "deals", "pmo", "business", "people"]
+      "plugins": ["economics", "accounting", "tax", "procurement", "deals", "pmo", "business", "people", "sustainability"]
     },
     {
       "id": "social",
@@ -50,7 +50,6 @@
     { "slug": "mobile", "milestone": "M51" },
     { "slug": "graph", "milestone": "M107" },
     { "name": { "en": "data engineering", "it": "ingegneria dei dati" }, "milestone": "M115" },
-    { "slug": "sustainability", "milestone": "M121" },
     { "slug": "industry", "milestone": "M132" },
     { "slug": "robotics", "milestone": "M134" }
   ],
@@ -121,6 +120,10 @@
     "tax": {
       "en": "Tax: the facts, dated texts, dates and questions to take to the adviser. It gives no tax advice.",
       "it": "Fisco: i fatti, i testi datati, le scadenze e le domande da portare al consulente. Non dà pareri fiscali."
+    },
+    "sustainability": {
+      "en": "Environmental topics, targets from a baseline, and an emissions inventory from your own data.",
+      "it": "Temi ambientali, obiettivi a partire da un valore misurato e un inventario delle emissioni dai tuoi dati."
     },
     "procurement": {
       "en": "Suppliers: owner, data, agreement, renewal and notice, and what a missed service level is worth.",

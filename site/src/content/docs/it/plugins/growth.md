@@ -136,6 +136,12 @@ qualificato; credibilità presa in prestito (`trusted by`, `as seen in`, un bloc
 urgenza fabbricata; o una previsione scritta con la grammatica di un fatto. Il prompt cita i
 frammenti esatti e dice cosa li renderebbe pubblicabili.
 
+**Affermazioni ambientali.** Il gate chiede conferma anche per parole come "carbon neutral", "a impatto zero" o "ecologico". Una frase sul
+clima passa quando il testo nomina un inventario delle emissioni del progetto che non è parziale, per esempio
+`sustainability/inventory-2026.json` (lo calcola [`emberdoor-sustainability`](/it/plugins/sustainability/)). Una frase generica passa con un
+link accanto. Le parole sono in `data/environmental-claims.json`, con la fonte e il giorno in cui è stata letta; quelle italiane le abbiamo
+aggiunte noi. Passare il gate non significa che la frase sia permessa.
+
 **Blocca in un solo caso**: quando non riesce a leggere il proprio input (stdin vuoto o non
 interpretabile, un payload senza `tool_name`, `tool_input` o `file_path`, o una scrittura il cui nuovo
 testo manca) oppure quando va in errore. Esce allora con `2` e il motivo su stderr, così un harness

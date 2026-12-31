@@ -1,0 +1,70 @@
+{
+  "_comment": "Words of environmental claims that hooks/guard-claims.mjs asks about in outbound copy. `read` terms are named as examples in the source. `added` terms are ours, the Italian ones included. The list says nothing about what a law allows.",
+  "source": {
+    "title": "European Commission, Questions & Answers on Directive (EU) 2024/825, September 2026. The document says that it holds preliminary views and not an official position.",
+    "url": "https://commission.europa.eu/document/download/3c257883-bb2a-4dd9-a6dc-501d587bb34f_en"
+  },
+  "retrieved": "2026-12-31",
+  "expires": "2027-12-31",
+  "kinds": {
+    "inventory": {
+      "needs": "an emissions inventory of this project that is not partial, named in the copy by its path",
+      "read": [
+        "carbon neutral",
+        "climate neutral",
+        "carbon compensated",
+        "climate compensated",
+        "carbon positive",
+        "climate net zero",
+        "CO2 neutral",
+        "reduced climate impact",
+        "limited CO2 footprint",
+        "carbon friendly",
+        "climate friendly"
+      ],
+      "added": [
+        "net zero",
+        "climate positive",
+        "carbon negative",
+        "zero emissions",
+        "zero emission",
+        "impatto zero",
+        "emissioni zero",
+        "zero emissioni",
+        "carbonio neutrale",
+        "neutrale per il clima",
+        "neutralità climatica",
+        "amico del clima"
+      ]
+    },
+    "certificate": {
+      "needs": "the certificate or label that shows it, linked next to the claim",
+      "read": [
+        "environmentally friendly",
+        "eco-friendly",
+        "ecological",
+        "nature's friend",
+        "environmentally correct",
+        "gentle on the environment",
+        "better for the environment"
+      ],
+      "added": [
+        "green product",
+        "green products",
+        "green hosting",
+        "green choice",
+        "planet friendly",
+        "earth friendly",
+        "ecologico",
+        "ecologica",
+        "ecologici",
+        "ecologiche",
+        "ecosostenibile",
+        "ecosostenibili",
+        "amico dell'ambiente",
+        "rispettoso dell'ambiente",
+        "rispettosa dell'ambiente"
+      ]
+    }
+  }
+}

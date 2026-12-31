@@ -133,6 +133,12 @@ borrowed credibility (`trusted by`, `as seen in`, a testimonial block); manufact
 prediction written in the grammar of a fact. The prompt quotes the exact fragments and says what
 would make each one publishable.
 
+**Environmental claims.** The gate also asks about words such as "carbon neutral" or "eco-friendly". A climate claim passes when the copy
+names an emissions inventory of the project that is not partial, for example `sustainability/inventory-2026.json`
+([`emberdoor-sustainability`](/en/plugins/sustainability/) computes it). A general claim passes with a link next to it. The words are in
+`data/environmental-claims.json`, with their source and the day it was read; the Italian ones are ours. Passing the gate does not mean
+that the claim is allowed.
+
 **It denies in one case**: when it cannot read its own input (empty or unparseable stdin, a payload
 without `tool_name`, `tool_input` or `file_path`, or a write whose new text is missing) or when it
 crashes. It then exits `2` with the reason on stderr, so a harness that sends an unexpected payload

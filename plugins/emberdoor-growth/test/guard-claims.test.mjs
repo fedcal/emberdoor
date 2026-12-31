@@ -908,3 +908,63 @@ describe('each detector fires on its own, so the suppression tests above cannot 
     assert.match(reasonOf(runHook(write(root, 'growth/landing.md', '# Launch 2026-08-20\n\nThroughput improved 40%.'), root)), /unsourced-number/);
   });
 });
+
+describe('environmental claims (REQ-CONS-STRAT-037)', () => {
+  const PAGE = 'growth/landing.md';
+  const inventory = (root, patch = {}) => {
+    fs.mkdirSync(path.join(root, 'sustainability'), { recursive: true });
+    fs.writeFileSync(path.join(root, 'sustainability', 'inventory.json'), JSON.stringify({ format: 'emissions-inventory.1', code: 0, partial: false, rows: 3, computed: 3, ...patch }));
+  };
+  const only = (root, text) => findingsOf(reasonOf(runHook(write(root, PAGE, text), root)));
+
+  test('a climate claim with nothing behind it asks, and names the evidence that is missing', () => {
+    const root = initRoot();
+    for (const text of ['Our hosting is carbon neutral.', 'A Carbon-Neutral service.', 'Un servizio a impatto zero.', 'Net zero hosting.', 'CO₂ neutral delivery.']) {
+      const [f, ...rest] = only(root, text);
+      assert.deepEqual([f.rule, rest], ['environmental-claim', []], text);
+      assert.match(f.label, /names no inventory file/);
+      assert.match(f.remedy, /emissions inventory/);
+    }
+  });
+
+  test('an inventory that is not partial binds the claim; a partial one is named with its rows', () => {
+    const root = initRoot();
+    const text = 'Our hosting is carbon neutral. Figures: sustainability/inventory.json';
+    assert.match(only(root, text)[0].label, /names no inventory file/, 'the file does not exist');
+    inventory(root);
+    assert.equal(runHook(write(root, PAGE, text), root).stdout, '');
+    inventory(root, { code: 1, partial: true, computed: 2 });
+    assert.match(only(root, text)[0].label, /is partial: 2 of 3 rows/);
+    fs.writeFileSync(path.join(root, 'sustainability', 'inventory.json'), '{"note":"we are green"}');
+    assert.match(only(root, text)[0].label, /names no inventory file/, 'any JSON file is not an inventory');
+  });
+
+  test('an Edit counts the reference that is already in the file', () => {
+    const root = initRoot();
+    inventory(root);
+    fs.mkdirSync(path.join(root, 'growth'));
+    fs.writeFileSync(path.join(root, PAGE), 'Figures: sustainability/inventory.json\nOld line\n');
+    const edit = { tool_name: 'Edit', tool_input: { file_path: path.join(root, PAGE), old_string: 'Old line', new_string: 'We are climate neutral' } };
+    assert.equal(runHook(edit, root).stdout, '');
+  });
+
+  test('a general claim asks for a linked certificate', () => {
+    const root = initRoot();
+    assert.match(only(root, 'An eco-friendly tool.')[0].label, /no certificate behind it/);
+    assert.match(only(root, 'Uno strumento ecologico.')[0].label, /no certificate behind it/);
+    assert.equal(runHook(write(root, PAGE, 'An eco-friendly case, label licence: https://example.org/licence/12'), root).stdout, '');
+  });
+
+  test('silent on a denial of the claim, on other words and outside outbound copy', () => {
+    const root = initRoot();
+    for (const text of ['We are not carbon neutral.', 'The build is green again.', 'A gynecological study.']) assert.equal(runHook(write(root, PAGE, text), root).stdout, '', text);
+    assert.equal(runHook(write(root, 'docs/notes.md', 'carbon neutral'), root).stdout, '');
+  });
+
+  test('every word of the list is found, and the list names its source and its days', () => {
+    const list = JSON.parse(fs.readFileSync(new URL('../data/environmental-claims.json', import.meta.url), 'utf8'));
+    assert.ok(list.source.url.startsWith('https://') && list.retrieved < list.expires);
+    const root = initRoot();
+    for (const kind of Object.values(list.kinds)) for (const word of [...kind.read, ...kind.added]) assert.equal(only(root, `It is ${word}.`)[0].rule, 'environmental-claim', word);
+  });
+});

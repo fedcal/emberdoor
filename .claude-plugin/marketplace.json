@@ -186,6 +186,17 @@
       ]
     },
     {
+      "name": "emberdoor-sustainability",
+      "source": "./plugins/emberdoor-sustainability",
+      "description": "[incubating] Say which environmental topics matter to you, set targets with a baseline, and compute an emissions inventory from your own data and dated factors.",
+      "category": "business",
+      "tags": [
+        "sustainability",
+        "emissions",
+        "targets"
+      ]
+    },
+    {
       "name": "emberdoor-deals",
       "source": "./plugins/emberdoor-deals",
       "description": "[incubating] Prepare a sale, a purchase or a funding round: a data room index with every document answered for.",

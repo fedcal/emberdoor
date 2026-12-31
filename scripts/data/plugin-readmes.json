@@ -437,6 +437,29 @@
     ],
     "config": { "keys": ["procurement.categories"], "note": "Without it any category is accepted." }
   },
+  "emberdoor-sustainability": {
+    "summary": "emberdoor-sustainability is a plugin that records which environmental topics matter to a project, sets targets from a baseline, and computes an emissions inventory from your data and your dated factors.",
+    "forWho": [
+      "A funder, a tender or a customer asks for the footprint of your project.",
+      "Somebody wrote a target, and nobody knows from which number it starts.",
+      "You want to say something about the climate in public and must be able to show the figures."
+    ],
+    "notFor": [
+      "Saying that you comply with a standard or a law. It never says that.",
+      "A management system such as ISO 14001. `emberdoor-standards` is the place to look.",
+      "Cloud cost. `finops-analyst` in `emberdoor-economics` does that."
+    ],
+    "example": {
+      "skill": "emberdoor-sustainability:inventory-emissions",
+      "text": "Compute the inventory of a year from the bills. The answer gives a total, the source and day of each factor, and each row that could not be computed. With one row missing the total says that it is partial."
+    },
+    "limits": [
+      "No emission factor is shipped. You choose them, each with a source, the day it was read and the day it expires.",
+      "No unit is converted and no missing month is estimated.",
+      "It does not know which activities you left out."
+    ],
+    "config": { "keys": ["sustainability.factorsFile"], "note": "Without it, name the file with `--factors`." }
+  },
   "emberdoor-people": {
     "summary": "emberdoor-people is a plugin that compares the skills and hours a plan needs with what people and agents can show, and checks job ads, tools used in hiring, and the access of people who join, stay or leave.",
     "forWho": [
