@@ -2,7 +2,7 @@
   "pack": {
     "id": "north-america",
     "name": "United States and Canada",
-    "scope": "United States federal and state instruments that reach a software product: the CCPA as amended by the CPRA together with the other state comprehensive privacy laws, sectoral regimes (HIPAA, GLBA, COPPA), SOX where the issuer is US-listed, biometric statutes, breach notification, ADA and Section 508 accessibility, FTC Act Section 5 as applied to AI and data claims, and emerging state AI and automated-decision rules. Canada: PIPEDA and provincial equivalents, plus federal and provincial accessibility legislation. This pack deliberately excludes: state law that only regulates a specific industry not named here, export controls and sanctions, employment law, securities disclosure beyond internal control over financial reporting, tax, and anything requiring a determination of whether a revenue or volume threshold is met.",
+    "scope": "United States federal and state instruments that reach a software product: the CCPA as amended by the CPRA together with the other state comprehensive privacy laws, sectoral regimes (HIPAA, the FTC rule on breaches of personal health records, GLBA, COPPA), SOX where the issuer is US-listed, biometric statutes, breach notification, ADA and Section 508 accessibility, FTC Act Section 5 as applied to AI and data claims, and emerging state AI and automated-decision rules. Canada: PIPEDA and provincial equivalents, plus federal and provincial accessibility legislation. This pack deliberately excludes: state law that only regulates a specific industry not named here, export controls and sanctions, employment law, securities disclosure beyond internal control over financial reporting, tax, and anything requiring a determination of whether a revenue or volume threshold is met.",
     "lastReviewed": null,
     "sources": [
       {
@@ -150,6 +150,24 @@
         "url": "https://www.ecfr.gov/current/title-45/part-164/subpart-D",
         "note": "Read by software for na-hipaa-breach-notification.",
         "checkedOn": "2026-12-24"
+      },
+      {
+        "instrument": "45 CFR 160.102 and 160.103 — who HIPAA binds",
+        "url": "https://www.govinfo.gov/bulkdata/ECFR/title-45/ECFR-title45.xml",
+        "note": "Read by software for na-hipaa-security-rule, na-hipaa-privacy-baa and na-hipaa-breach-notification: covered entity and business associate, with 164.404, 164.406, 164.408 and 164.524(b)(2). The text of the Security Rule was not compared again on this day.",
+        "checkedOn": "2026-12-31"
+      },
+      {
+        "instrument": "HIPAA Privacy Rule, final rule of 19 November 2026, 91 FR 74848",
+        "url": "https://www.govinfo.gov/content/pkg/FR-2026-11-19/html/2026-23429.htm",
+        "note": "Read by software for na-hipaa-privacy-baa: the dates and the new 164.524 on the time to answer a request for access. The rule is effective on 19 January 2027 and must be complied with by 19 July 2027. Its other changes are not in this pack.",
+        "checkedOn": "2026-12-31"
+      },
+      {
+        "instrument": "FTC Health Breach Notification Rule, 16 CFR Part 318",
+        "url": "https://www.govinfo.gov/bulkdata/ECFR/title-16/ECFR-title16.xml",
+        "note": "Read by software for na-ftc-health-breach-notification: 318.1 to 318.7.",
+        "checkedOn": "2026-12-31"
       },
       {
         "instrument": "Revised 508 Standards, 36 CFR Part 1194",
@@ -384,7 +402,8 @@
       "requirement": "Covered entities and business associates implement administrative, physical and technical safeguards for electronic protected health information, including a risk analysis, access control, audit controls, integrity controls and transmission security.",
       "appliesWhen": {
         "allOf": [
-          "markets.us"
+          "markets.us",
+          "org.us-hipaa-regulated"
         ],
         "anyOf": [
           "data.health",
@@ -392,6 +411,7 @@
         ]
       },
       "evidenceHints": [
+        "ask: is the organisation a HIPAA covered entity (a health plan, a health care clearinghouse, or a provider that sends health information electronically in the standard transactions), or a business associate that handles protected health information for one, subcontractors included",
         "doc: the security risk analysis, its date and whether it covers the current architecture",
         "code: audit controls recording access to ePHI at record level",
         "config: encryption of ePHI in transit and at rest, and the documented decision where it is not applied"
@@ -402,10 +422,11 @@
       "controlId": "na-hipaa-privacy-baa",
       "theme": "governance",
       "instrument": "HIPAA Privacy Rule (45 CFR Part 164, Subpart E) and business associate agreements",
-      "requirement": "Uses and disclosures of protected health information are limited to those permitted, the minimum necessary standard applies, individuals have rights of access and amendment, and every business associate and subcontractor handling PHI is covered by a business associate agreement.",
+      "requirement": "Uses and disclosures of protected health information are limited to those permitted, the minimum necessary standard applies, individuals have rights of access and amendment, and every business associate and subcontractor handling PHI is covered by a business associate agreement. A covered entity acts on a request for access within 30 days, until 18 July 2027; a limit of 15 calendar days applies from 19 July 2027.",
       "appliesWhen": {
         "allOf": [
-          "markets.us"
+          "markets.us",
+          "org.us-hipaa-regulated"
         ],
         "anyOf": [
           "data.health",
@@ -413,9 +434,10 @@
         ]
       },
       "evidenceHints": [
+        "ask: is the organisation a HIPAA covered entity (a health plan, a health care clearinghouse, or a provider that sends health information electronically in the standard transactions), or a business associate that handles protected health information for one, subcontractors included",
         "doc: executed BAAs with every vendor that could touch PHI, including infrastructure and support tools",
         "code: whether internal access to PHI is scoped to the minimum necessary or is role-wide",
-        "code: the individual access path and its response time"
+        "code: the individual access path and its response time, with one extension of at most 30 days, whose reason and end date are given in writing"
       ],
       "severity": "critical"
     },
@@ -426,7 +448,8 @@
       "requirement": "Following discovery of a breach of unsecured protected health information, notification is provided to affected individuals, to the Secretary, and in larger breaches to the media, within the periods the rule prescribes. Business associates notify covered entities.",
       "appliesWhen": {
         "allOf": [
-          "markets.us"
+          "markets.us",
+          "org.us-hipaa-regulated"
         ],
         "anyOf": [
           "data.health",
@@ -434,10 +457,32 @@
         ]
       },
       "evidenceHints": [
+        "ask: is the organisation a HIPAA covered entity (a health plan, a health care clearinghouse, or a provider that sends health information electronically in the standard transactions), or a business associate that handles protected health information for one, subcontractors included",
         "doc: a breach procedure distinguishing the HIPAA clock from state breach clocks",
         "doc: the periods used — individuals without unreasonable delay and within 60 days, media above 500 residents of a state, the Secretary at the same time from 500 people and otherwise yearly",
         "doc: the risk assessment methodology used to determine whether an incident is a breach, including the low-probability exception (164.402)",
         "ask: who decides, and can they be reached at 2am"
+      ],
+      "severity": "critical"
+    },
+    {
+      "controlId": "na-ftc-health-breach-notification",
+      "theme": "resilience",
+      "instrument": "FTC Health Breach Notification Rule (16 CFR Part 318)",
+      "requirement": "Outside HIPAA, whoever offers or maintains a personal health record, and whoever offers products through one or exchanges unsecured health information with it, tells the affected people and the Federal Trade Commission after a breach, and the media when 500 or more residents of one state are affected. A disclosure that the person did not authorise counts as a breach. A service provider of these organisations tells its customer.",
+      "appliesWhen": {
+        "allOf": [
+          "markets.us",
+          "data.health",
+          "org.us-health-records-vendor"
+        ]
+      },
+      "evidenceHints": [
+        "ask: outside any work as a HIPAA covered entity or business associate, does the organisation offer or maintain a personal health record (health information about a person that can come from several sources and is kept mainly for that person, wellness and fitness apps included), offer products through one, exchange data with one, or serve those who do",
+        "doc: a breach procedure with the periods of this rule: people, media and customers without unreasonable delay and within 60 calendar days of discovery; the FTC at the same time from 500 people, and otherwise in a yearly log within 60 days of the end of the year",
+        "code: health data sent to advertising, analytics or other third parties without the person's authorisation, which this rule treats as a breach",
+        "doc: the content of the notice: what happened and when, who obtained the data where known, which data, what the person can do, what the organisation is doing, and at least two ways to reach it",
+        "doc: the contracts with service providers, which name the official who receives a notice and say that the customer is under this rule"
       ],
       "severity": "critical"
     },

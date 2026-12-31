@@ -6,7 +6,7 @@ sidebar:
 last_reviewed: "2026-12-25"
 ---
 
-Oggi sono distribuiti 5 pack con 147 controlli, tutti in `emberdoor-legal`. Questa pagina è generata da `plugins/*/packs/*.json`; non modificarla a mano. Rigenerala con `node site/scripts/gen-packs.mjs`; la CI la esegue con `--check`.
+Oggi sono distribuiti 5 pack con 148 controlli, tutti in `emberdoor-legal`. Questa pagina è generata da `plugins/*/packs/*.json`; non modificarla a mano. Rigenerala con `node site/scripts/gen-packs.mjs`; la CI la esegue con `--check`.
 
 Il loader del kernel (`plugins/emberdoor-core/lib/packs.mjs`) legge la directory `packs/` di ogni plugin abilitato. Elenca ciò che ha caricato con `node "${CLAUDE_PLUGIN_ROOT}/bin/emberdoor.mjs" packs list`, stampa un pack risolto con `packs show <kind>/<id>` ed esegui i controlli eseguibili con `packs check <kind>/<id>`. Un pack è una checklist tecnica automatizzata, non una consulenza legale; il formato è in `plugins/emberdoor-legal/packs/PACK-FORMAT.v2.md`.
 
@@ -15,7 +15,7 @@ Il loader del kernel (`plugins/emberdoor-core/lib/packs.mjs`) legge la directory
 | `eu` | emberdoor-legal | pack.v1 | 39 |  | non impostata | 18 |
 | `global-baseline` | emberdoor-legal | pack.v1 | 40 |  | non impostata | 11 |
 | `it` | emberdoor-legal | pack.v1 | 16 |  | non impostata | 25 |
-| `north-america` | emberdoor-legal | pack.v1 | 26 |  | non impostata | 33 |
+| `north-america` | emberdoor-legal | pack.v1 | 27 |  | non impostata | 36 |
 | `uk-apac-latam` | emberdoor-legal | pack.v1 | 26 |  | non impostata | 33 |
 
 ## eu
@@ -150,9 +150,9 @@ Controlli per severità: critical 1, high 10, medium 5, low 0. Temi: `accessibil
 
 **United States and Canada** — `plugins/emberdoor-legal/packs/north-america.json`
 
-Ambito: United States federal and state instruments that reach a software product: the CCPA as amended by the CPRA together with the other state comprehensive privacy laws, sectoral regimes (HIPAA, GLBA, COPPA), SOX where the issuer is US-listed, biometric statutes, breach notification, ADA and Section 508 accessibility, FTC Act Section 5 as applied to AI and data claims, and emerging state AI and automated-decision rules.
+Ambito: United States federal and state instruments that reach a software product: the CCPA as amended by the CPRA together with the other state comprehensive privacy laws, sectoral regimes (HIPAA, the FTC rule on breaches of personal health records, GLBA, COPPA), SOX where the issuer is US-listed, biometric statutes, breach notification, ADA and Section 508 accessibility, FTC Act Section 5 as applied to AI and data claims, and emerging state AI and automated-decision rules.
 
-Controlli per severità: critical 9, high 15, medium 2, low 0. Temi: `accessibility`, `ai`, `consumer`, `governance`, `privacy`, `records`, `resilience`, `security`.
+Controlli per severità: critical 10, high 15, medium 2, low 0. Temi: `accessibility`, `ai`, `consumer`, `governance`, `privacy`, `records`, `resilience`, `security`.
 
 | Controllo | Tema | Severità | Strumento normativo | Si applica quando |
 |---|---|---|---|---|
@@ -164,9 +164,10 @@ Controlli per severità: critical 9, high 15, medium 2, low 0. Temi: `accessibil
 | `na-state-health-data` | privacy | high | State consumer health data laws (for example the Washington My Health My Data Act, RCW 19.373) | tutti di `markets.us`; almeno uno di `data.health`, `data.location` |
 | `na-biometric-statutes` | privacy | critical | State biometric privacy statutes (Tex. Bus. & Com. Code § 503.001; Washington RCW 19.375; Illinois Biometric Information Privacy Act, read only through court opinions) | tutti di `markets.us`; almeno uno di `data.biometric`, `product.biometric-identification` |
 | `na-coppa-children` | privacy | critical | Children's Online Privacy Protection Act and its implementing rule | tutti di `markets.us`; almeno uno di `data.children`, `users.minors` |
-| `na-hipaa-security-rule` | security | critical | HIPAA Security Rule (45 CFR Part 164, Subpart C) — administrative, physical and technical safeguards | tutti di `markets.us`; almeno uno di `data.health`, `sector.health` |
-| `na-hipaa-privacy-baa` | governance | critical | HIPAA Privacy Rule (45 CFR Part 164, Subpart E) and business associate agreements | tutti di `markets.us`; almeno uno di `data.health`, `sector.health` |
-| `na-hipaa-breach-notification` | resilience | critical | HIPAA Breach Notification Rule (45 CFR 164.400 to 164.414) | tutti di `markets.us`; almeno uno di `data.health`, `sector.health` |
+| `na-hipaa-security-rule` | security | critical | HIPAA Security Rule (45 CFR Part 164, Subpart C) — administrative, physical and technical safeguards | tutti di `markets.us`, `org.us-hipaa-regulated`; almeno uno di `data.health`, `sector.health` |
+| `na-hipaa-privacy-baa` | governance | critical | HIPAA Privacy Rule (45 CFR Part 164, Subpart E) and business associate agreements | tutti di `markets.us`, `org.us-hipaa-regulated`; almeno uno di `data.health`, `sector.health` |
+| `na-hipaa-breach-notification` | resilience | critical | HIPAA Breach Notification Rule (45 CFR 164.400 to 164.414) | tutti di `markets.us`, `org.us-hipaa-regulated`; almeno uno di `data.health`, `sector.health` |
+| `na-ftc-health-breach-notification` | resilience | critical | FTC Health Breach Notification Rule (16 CFR Part 318) | tutti di `markets.us`, `data.health`, `org.us-health-records-vendor` |
 | `na-glba-safeguards` | security | critical | Gramm-Leach-Bliley Act — FTC Safeguards Rule (16 CFR 314.1, 314.4 and 314.6) | tutti di `markets.us`; almeno uno di `sector.finance`, `data.financial`, `product.payments` |
 | `na-sox-itgc` | governance | high | Sarbanes-Oxley Act Sections 302 and 404 — internal control over financial reporting and IT general controls | tutti di `org.us-public-company` |
 | `na-sox-records-retention` | records | high | 18 U.S.C. 1519 and 1520, 15 U.S.C. 7213 and 17 CFR 210.2-06 — destruction of records and retention of audit records (Sarbanes-Oxley Act) | tutti di `org.us-public-company` |

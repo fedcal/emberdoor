@@ -45,7 +45,7 @@ export const V1_FACTS = Object.freeze({
   deployment: ['eu', 'us', 'multi-region', 'saas', 'on-prem-customer', 'mobile-app', 'desktop-app', 'embedded-device'],
   sector: ['health', 'finance', 'insurance', 'public', 'education', 'energy', 'transport', 'telecom', 'water', 'digital-infrastructure', 'manufacturing'],
   product: ['web-ui', 'api-only', 'mobile-app', 'desktop-app', 'cli', 'library', 'binary-distributed', 'connected-device', 'ai-system', 'genai-feature', 'ai-decisions-about-people', 'biometric-identification', 'automated-employment-decisions', 'credit-scoring', 'ad-tech', 'payments', 'marketing-email'],
-  org: ['controller', 'processor', 'sub-processor', 'public-body', 'us-public-company', 'sells-to-us-federal', 'sells-to-eu-public-sector', 'employees-in-eu', 'financial-entity'],
+  org: ['controller', 'processor', 'sub-processor', 'public-body', 'us-public-company', 'sells-to-us-federal', 'sells-to-eu-public-sector', 'employees-in-eu', 'financial-entity', 'us-hipaa-regulated', 'us-health-records-vendor'],
   supplychain: ['third-party-oss', 'distributes-software', 'saas-only', 'accepts-external-contributions', 'ships-model-weights'],
   transfers: ['outside-eea', 'to-us', 'to-china', 'intra-group'],
 });

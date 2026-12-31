@@ -138,7 +138,7 @@ Per `register check`, quando valgono entrambi vince il 2 sull'1. Per `emberdoor.
 
 ## Pacchetti di giurisdizione
 
-Sono distribuiti cinque pack, 147 controlli in tutto. L'elenco, l'ambito di ciascun pack, il numero di controlli e ogni
+Sono distribuiti cinque pack, 148 controlli in tutto. L'elenco, l'ambito di ciascun pack, il numero di controlli e ogni
 controllo con tema, severità e predicato di applicabilità sono nel
 [riferimento generato dei pack di conformità](/it/reference/packs/). Per elencare ciò che il loader del kernel
 ha davvero letto, esegui `node "${CLAUDE_PLUGIN_ROOT}/bin/emberdoor.mjs" packs list`.
@@ -221,6 +221,13 @@ I testi brasiliani, giapponesi e cinesi sono stati letti nella loro lingua: le p
 | Australia, decisioni automatizzate nell'informativa | soggetti agli APP | 10 dicembre 2026 | molte imprese con fatturato fino a 3 milioni di dollari australiani |
 | Australia, comunicazione all'estero | soggetti agli APP | in vigore | APP 8.2 e 8.3 |
 | Cina, PIPL, invio all'estero \* | chi tratta i dati | in vigore, alleggerito dal 22 marzo 2024 | contratto, gestione del personale, emergenza, meno di 100.000 persone senza dati sensibili; non per i dati importanti |
+
+I soli dati sanitari non portano un progetto sotto l'HIPAA. I suoi tre controlli si applicano quando il profilo
+dice che l'organizzazione è una covered entity o un business associate (`org.us-hipaa-regulated`); quello sulla
+Health Breach Notification Rule della FTC quando dice che lavora con cartelle sanitarie personali fuori
+dall'HIPAA (`org.us-health-records-vendor`). Finché un fatto manca, l'esito è `undetermined`, con la domanda da
+fare. Per rispondere a una richiesta di accesso secondo l'HIPAA ci sono 30 giorni fino al 18 luglio 2027 e 15 giorni di
+calendario dal 19 luglio 2027. Un software ha letto questi testi il 2026-12-31.
 
 ### Formato del pacchetto
 

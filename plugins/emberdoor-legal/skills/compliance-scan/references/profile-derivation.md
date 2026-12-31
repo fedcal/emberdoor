@@ -110,7 +110,14 @@ evidence of a market.
 | `markets.*` | "In which countries do you have users, customers or employees today — not in which countries is the product reachable?" |
 | `sector.*` | "Does the organisation operate in, or supply services to, a regulated sector: health, finance, insurance, public administration, energy, transport, telecoms, water, digital infrastructure?" |
 | `org.*` | "Is the organisation a controller, a processor, or both, for each activity? Is it a public body? Is it a US-listed issuer? Does it sell to public sector buyers? Does it employ people in the EU?" |
+| `org.us-hipaa-regulated` | "Is the organisation a HIPAA covered entity (a health plan, a health care clearinghouse, or a provider that sends health information electronically in the standard transactions), or a business associate that handles protected health information for one, also as a subcontractor?" |
+| `org.us-health-records-vendor` | "Outside any work under HIPAA, does the organisation offer or maintain a personal health record (a wellness or fitness app that can draw a person's data from several sources can be one), offer products through one, exchange health data with one, or provide services to those who do?" |
 | `users.minors` | "Is the service directed at, or in practice used by, people under 18?" |
+
+The two `org.us-*` questions above matter when `markets.us` is true or unknown and the project has health
+data or works in or for the health sector. Health data alone answers neither. A profile written before these facts existed has no
+answer, so its controls come back `undetermined`: ask, and do not carry the old result over. A yes to HIPAA with both `data.health`
+and `sector.health` false is a contradiction: ask again about those two.
 
 Subagents cannot use `AskUserQuestion`. When running inside an agent, put the question verbatim into
 `rationale` on the affected controls and into `handoff.v1.openQuestions`, and let the calling

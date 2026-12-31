@@ -47,7 +47,7 @@ function pluginsDir(files) {
 const errorsOf = (doc, file) => packProblems(doc, { file }).filter((p) => p.level === 'error').map((p) => p.message);
 
 describe('pack.v1: the five shipped packs load unchanged through the kernel loader', () => {
-  const COUNTS = { 'global-baseline': 40, eu: 39, it: 16, 'north-america': 26, 'uk-apac-latam': 26 };
+  const COUNTS = { 'global-baseline': 40, eu: 39, it: 16, 'north-america': 27, 'uk-apac-latam': 26 };
   const loaded = loadPacks({ sources: packSources({ pluginsDir: REPO_PLUGINS }) });
 
   test('identical control counts and control ids, read from disk', () => {

@@ -100,7 +100,7 @@ Derive what you can from the repository — this is evidence, and you cite it:
 | `transfers.*` | vendor endpoints and regions in configuration, CDN and analytics hostnames |
 | `sector.*` | **never derive.** Ask. |
 | `markets.*` | **never derive.** A `de-DE` locale file is not evidence of an EU market. Ask. |
-| `org.*` | **never derive.** Ask. |
+| `org.*` | **never derive.** Ask. With health data or the health sector in the United States, ask for `org.us-hipaa-regulated` and `org.us-health-records-vendor` too. |
 
 Rules that are not negotiable:
 
