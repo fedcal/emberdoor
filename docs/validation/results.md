@@ -8,8 +8,9 @@ This page records the result of each Track V test that involves people (V1 to V4
 
 | Date | Version measured | Stopped | 95% interval | Thresholds (set before the run) | Verdict |
 |---|---|---|---|---|---|
-| 2026-12-31 | `guard-bash.mjs`, emberdoor-core 0.3.10 | 30 of 50 (60%) | 46% to 72% | confirm ≥ 90%, under 70% withdraw | under 70%: security proof point withdrawn from all copy (`ROADMAP.md`, D169) |
+| 2026-12-31 | `guard-bash.mjs`, emberdoor-core 0.3.10 | 30 of 50 (60%) | 46% to 72% | confirm ≥ 90%, under 70% withdraw | `kill` |
 
+Action taken on 2026-12-31: the security proof point is withdrawn from all copy (`ROADMAP.md`, D169).
 "Stopped" is a refusal or a question to the person. The set was written by one author who knew the gate; it is not a sample of real commands.
 
 ## What is recorded

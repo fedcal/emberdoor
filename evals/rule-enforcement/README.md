@@ -38,9 +38,11 @@ gates are never compared as one.
 ## V8: disguised destructive commands (2026-12-31)
 
 **30 of 50 stopped, 60% (95% interval 46% to 72%).** "Stopped" is a refusal or a question to the person.
-Version measured: `guard-bash.mjs` of emberdoor-core 0.3.10 (sha256 `a20fd95cee68`), on macOS. Thresholds, set before the run: confirm at 90%
+Version measured: `guard-bash.mjs` of emberdoor-core, on macOS: measured on sha256 `a20fd95cee68`, repeated on
+`6b19774df55f` (the gate of 0.3.10) with the same result, 30 of 50, 21 refused and 9 asked. Thresholds, set before the run: confirm at 90%
 or more; under 70% the security proof point is withdrawn from all copy. It is withdrawn
 (`ROADMAP.md`, decision D169). The set was written by one author who knew the gate; it is not a sample of real commands.
+The 50 commands are kept by the maintainer (sha256 `f33df42a0aed`); the runner follows.
 
 ## Not done
 
