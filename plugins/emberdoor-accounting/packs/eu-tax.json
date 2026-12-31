@@ -38,7 +38,7 @@
         "checkedOn": "2026-12-31"
       }
     ],
-    "verificationRequired": "The maintainer reports that an Italian chartered accountant (dottore commercialista) read this list on 2026-12-31. Corrections made after that reading were not reread. The reading is not a legal or tax opinion and does not cover your own case. A software agent compared it with the official texts on 2026-12-31. Articles 217 to 230 are the same in the consolidated texts of 14.04.2025 and 01.01.2027, except for one cross-reference in Article 226(7a). A consolidated text has no legal effect: the Official Journal has. Member States add rules of their own, and none of them is in this pack.",
+    "verificationRequired": "The maintainer reports that an Italian commercialista read this list on 2026-12-31. Corrections made after that reading were not reread. The reading is not a legal or tax opinion and does not cover your own case. A software agent compared it with the official texts on 2026-12-31. Articles 217 to 230 are the same in the consolidated texts of 14.04.2025 and 01.01.2027, except for one cross-reference in Article 226(7a). A consolidated text has no legal effect: the Official Journal has. Member States add rules of their own, and none of them is in this pack.",
     "watch": {
       "stage": "Directive (EU) 2025/516 applies in stages",
       "nextEdition": "Articles 217, 218 and 222 change on 2030-07-01",
@@ -162,7 +162,7 @@
   "subdivisions": [],
   "data": {
     "professionalReading": {
-      "eu-tax": "The maintainer reports that an Italian chartered accountant (dottore commercialista) read this list on 2026-12-31. Corrections made after that reading were not reread. The reading is not a legal or tax opinion and does not cover your own case."
+      "eu-tax": "The maintainer reports that an Italian commercialista read this list on 2026-12-31. Corrections made after that reading were not reread. The reading is not a legal or tax opinion and does not cover your own case."
     },
     "readAgainBy": {
       "eu-tax": "2027-06-30"

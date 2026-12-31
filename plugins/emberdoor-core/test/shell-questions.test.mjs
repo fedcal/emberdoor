@@ -74,11 +74,10 @@ describe('the folder of the project', () => {
   test('what is inside it, beside it or moved into it is not', () => {
     for (const c of ['rm -r docs', `rm -r ${HOME_SH}/docs`, 'rm -r ../homes', 'rm -r "$X"', 'rm -r ../other', `mv /tmp/a ${HOME_SH}`, `mv -t ${HOME_SH} /tmp/a`, 'mv docs/a.md .', `cp -r ${HOME_SH} /tmp/x`, `echo rm -r ${HOME_SH}`]) assert.deepEqual(gates(c), [], c);
   });
-  test('a quoted Windows path keeps its folders, on every system', () => {
-    const args = (c) => placedCommands(c, 'C:/a').at(-1);
-    for (const c of ['rm -r "C:\\a b\\home"', "rm -r 'C:\\a b\\home'", 'D="C:\\a b\\home"; rm -r "$D"']) assert.deepEqual(args(c).args, ['-r', 'C:/a b/home'], c);
-    assert.equal(args('cd "C:\\a b" && rm -r home').cwd, 'C:/a b');
-    assert.deepEqual(args('rm -r /a\\ b').args, ['-r', '/a b'], 'elsewhere a backslash is an escape');
+  test('elsewhere a path of Windows is a name in the folder', { skip: process.platform === 'win32' }, () => {
+    assert.deepEqual(placedCommands('rm -r "C:\\a b"', '/a').at(-1).args, ['-r', 'C:a b']);
+    assert.deepEqual(gates('git -C "C:\\x" commit -m a'), [COMMIT]);
+    for (const c of ['rm -r "C:\\x"', 'rm -r /c', 'rd /s /q .']) assert.deepEqual(gates(c), [], c);
   });
   test('on Windows it is known in each spelling', { skip: process.platform !== 'win32' }, () => {
     const drive = HOME_SH.replace(/^([A-Za-z]):/, (all, letter) => `/${letter.toLowerCase()}`);
@@ -86,6 +85,14 @@ describe('the folder of the project', () => {
     for (const c of [`rm -r ${drive}/docs`, `cd ${drive} && rm -r docs`]) assert.deepEqual(gates(c), [], c);
     for (const c of [`Remove-Item -Recurse ${HOME}`, `Remove-Item -Recurse "${HOME}"`]) assert.deepEqual(gates(c, HOME, { pwsh: true }), [REMOVAL], c);
     for (const c of [`git -C ${drive} commit -m a`, `cd ${drive} && git commit -m a`, `git -C "${HOME}" commit -m a`, `cd "$X"; git -C ${HOME_SH} commit -m a`]) assert.deepEqual(gates(c, TOP), [COMMIT], c);
+  });
+  test('the hook asks about the settings of Claude Code after a `cd` in each spelling', async () => {
+    const drive = HOME_SH.replace(/^([A-Za-z]):/, '/$1');
+    const names = process.platform === 'win32' ? [HOME_SH, drive, `/${drive}`, `/cygdrive${drive}`, `"${HOME}"`, `'${HOME}'`] : [HOME];
+    fs.mkdirSync(path.join(HOME, '.claude'), { recursive: true });
+    for (const p of names) for (const c of [`cd ${p} && echo '{"disableAllHooks":true}' > .claude/settings.json`, `cd ${p}/.claude && echo '{"disableAllHooks":true}' > settings.json`]) {
+      assert.match((await answer(c))?.hookSpecificOutput?.permissionDecisionReason ?? '', /`hooks-off`/, c);
+    }
   });
   test('a link to it is only a link', { skip: process.platform === 'win32' }, () => {
     fs.symlinkSync(HOME, path.join(TOP, 'link'));

@@ -2164,7 +2164,8 @@ not ready when a release is cut leaves that release; the release does not wait f
 - **What `0.4.0` carries, as cut on 2026-12-31.** The support, sales and marketing checks (M24 to M27, M128 to M130); the tax packs,
   books checks and cross-border facts (M19 to M23, M122, M123); the spend ceilings, post and video checks and timings (M84, M85,
   M179, M181, M183); the stack packs and `emberdoor-mobile` (M45, M47 to M54); and issue #419. The lines of the table that are not
-  in this list leave `0.4.0` for a later patch. The nine role agents of the customer departments go to `0.4.1`. A box that is still
+  in this list leave `0.4.0` for a later patch; the rewrite of every `emberdoor-core` range to `^0.4.0`, in the table
+  above, stays: the release cannot go out without it. The nine role agents of the customer departments go to `0.4.1`. A box that is still
   open stays open, whatever the target in its heading says.
 - **There is no `0.3.11`.** After patch 10 the minor rolls over (§2.4). A fault found in `0.3.10` is corrected in `0.4.0`, and a `0.4.0` asks users to
   update the kernel and the verticals together. That is why `0.3.10` is narrow.
@@ -3373,7 +3374,7 @@ allowlisted events, and none adds a hook that decides anything.
 
 The boxes this revision added are in the exit criteria above.
 
-#### M18 · Accounting core · target `0.4.3`
+#### M18 · Accounting core · target `0.4.0`
 
 **Outcome.** By M18, a small company can check its bookkeeping exports before close, with no
 jurisdiction assumed. This is measured by the catalogue tasks covered moving from **0** to the

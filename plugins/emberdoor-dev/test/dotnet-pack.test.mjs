@@ -11,6 +11,9 @@ import { fileURLToPath } from 'node:url';
 
 import { cleanUp, cli, project } from '../../emberdoor-core/test/stack-pack-helpers.mjs';
 
+// The dated tables expire: the pack is judged on a day they are known to hold, not on the day the test runs.
+const ON_THE_DAY = { EMBERDOOR_TODAY: '2026-12-31' };
+
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const PLUGINS = path.join(HERE, '..', '..');
 const SCRIPT = path.join(HERE, '..', 'scripts', 'dotnet', 'check.mjs');
@@ -26,7 +29,7 @@ function script(name, files) {
   return { code: r.status, ...JSON.parse(r.stdout) };
 }
 function pack(files, id) {
-  const r = cli(project(files), ['stacks', 'check', 'dotnet', '--json', '--plugins-dir', PLUGINS]);
+  const r = cli(project(files), ['stacks', 'check', 'dotnet', '--json', '--plugins-dir', PLUGINS], ON_THE_DAY);
   const report = JSON.parse(r.out).packs[0];
   return { code: r.code, item: report.items.find((i) => i.id === id), findings: report.findings.filter((f) => f.id.startsWith(`dotnet-${id}-`)) };
 }

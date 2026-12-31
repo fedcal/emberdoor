@@ -31,7 +31,7 @@ Directive: with `eu` they are not checked.
 A software agent compared each list with the official page. Each carries the day on which somebody must read it again. After that day the check
 exits 2 instead of using an old list.
 
-The maintainer reports that an Italian chartered accountant (dottore commercialista) read the four lists on 31 December 2026.
+The maintainer reports that an Italian commercialista read the four lists on 31 December 2026.
 Corrections made after that reading were not reread. The reading is not a legal or tax opinion and does not cover your own case.
 For the United Kingdom and the United States, note that the reader is qualified in Italy.
 

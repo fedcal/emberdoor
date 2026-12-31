@@ -39,7 +39,7 @@
         "checkedOn": "2026-12-31"
       }
     ],
-    "verificationRequired": "The maintainer reports that an Italian chartered accountant (dottore commercialista) read this list on 2026-12-31. Corrections made after that reading were not reread. The reading is not a legal or tax opinion and does not cover your own case. A software agent compared it with the official pages on 2026-12-31. Open for an adviser: for an invoice the customer writes on behalf of the supplier, the Directive asks for the mention of Article 226(10a) and Article 72(2)(o) for an annotation without fixed words; this pack compares the second. Research gaps: the text of Article 21 of D.P.R. 633/1972 that is in force up to 2026-12-31 was not read, because the page of Normattiva showed only its repeal; the accounting articles of the Codice civile were not read (Normattiva was unreadable at the first research, and nothing in this pack rests on them); the effective date of OIC 34 is [UNVERIFIED]; how the EU changes of Directive (EU) 2025/516 combine with the Italian derogation for the SdI is open (K-05). The measure of 24 November 2022 was amended later: its amendments were not read: points 2.4, 4.1 and 4.4 were read in its first text, and the rejection rule again in the technical specifications 1.9 of 31 January 2025. The specifications for the Agenzia delle Entrate channel from 11 January 2027 were not found; the format page of FatturaPA was.",
+    "verificationRequired": "The maintainer reports that an Italian commercialista read this list on 2026-12-31. Corrections made after that reading were not reread. The reading is not a legal or tax opinion and does not cover your own case. A software agent compared it with the official pages on 2026-12-31. Open for an adviser: for an invoice the customer writes on behalf of the supplier, the Directive asks for the mention of Article 226(10a) and Article 72(2)(o) for an annotation without fixed words; this pack compares the second. Research gaps: the text of Article 21 of D.P.R. 633/1972 that is in force up to 2026-12-31 was not read, because the page of Normattiva showed only its repeal; the accounting articles of the Codice civile were not read (Normattiva was unreadable at the first research, and nothing in this pack rests on them); the effective date of OIC 34 is [UNVERIFIED]; how the EU changes of Directive (EU) 2025/516 combine with the Italian derogation for the SdI is open (K-05). The measure of 24 November 2022 was amended later: its amendments were not read: points 2.4, 4.1 and 4.4 were read in its first text, and the rejection rule again in the technical specifications 1.9 of 31 January 2025. The specifications for the Agenzia delle Entrate channel from 11 January 2027 were not found; the format page of FatturaPA was.",
     "watch": {
       "stage": "Testo unico IVA applies from 2027-01-01",
       "nextEdition": "FatturaPA specification 1.5 from 2027-01-11",
@@ -162,7 +162,7 @@
   "subdivisions": [],
   "data": {
     "professionalReading": {
-      "it-tax": "The maintainer reports that an Italian chartered accountant (dottore commercialista) read this list on 2026-12-31. Corrections made after that reading were not reread. The reading is not a legal or tax opinion and does not cover your own case."
+      "it-tax": "The maintainer reports that an Italian commercialista read this list on 2026-12-31. Corrections made after that reading were not reread. The reading is not a legal or tax opinion and does not cover your own case."
     },
     "readAgainBy": {
       "it-tax": "2027-03-31"

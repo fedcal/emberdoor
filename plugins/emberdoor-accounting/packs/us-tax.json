@@ -33,7 +33,7 @@
         "checkedOn": "2026-12-31"
       }
     ],
-    "verificationRequired": "The maintainer reports that an Italian chartered accountant (dottore commercialista) read this list on 2026-12-31. The reader is qualified in Italy. Corrections made after that reading were not reread. The reading is not a legal or tax opinion and does not cover your own case. A software agent compared it with its sources on 2026-12-31. No state is covered. The statute of South Dakota was read as an example of a change, not to cover that state. The chart of the Streamlined Sales Tax Governing Board is a secondary source, dated January 11, 2023 with some later updates. Not yet researched: ASC 606 on revenue recognition, and every state statute but the one named here.",
+    "verificationRequired": "The maintainer reports that an Italian commercialista read this list on 2026-12-31. The reader is qualified in Italy. Corrections made after that reading were not reread. The reading is not a legal or tax opinion and does not cover your own case. A software agent compared it with its sources on 2026-12-31. No state is covered. The statute of South Dakota was read as an example of a change, not to cover that state. The chart of the Streamlined Sales Tax Governing Board is a secondary source, dated January 11, 2023 with some later updates. Not yet researched: ASC 606 on revenue recognition, and every state statute but the one named here.",
     "watch": {
       "stage": "State thresholds change one by one",
       "nextEdition": null,
@@ -100,7 +100,7 @@
   "subdivisions": [],
   "data": {
     "professionalReading": {
-      "us-tax": "The maintainer reports that an Italian chartered accountant (dottore commercialista) read this list on 2026-12-31. The reader is qualified in Italy. Corrections made after that reading were not reread. The reading is not a legal or tax opinion and does not cover your own case."
+      "us-tax": "The maintainer reports that an Italian commercialista read this list on 2026-12-31. The reader is qualified in Italy. Corrections made after that reading were not reread. The reading is not a legal or tax opinion and does not cover your own case."
     },
     "readAgainBy": {
       "us-tax": "2027-06-30"

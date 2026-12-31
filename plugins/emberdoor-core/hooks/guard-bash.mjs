@@ -61,7 +61,7 @@ import { PWSH_TWINS, normalisePwsh, isPwshMentionOnly } from '../lib/shell-pwsh.
 import { writesOwnConfig } from '../lib/config-write-rule.mjs';
 import { judgeShellWrites } from '../lib/shell-writes.mjs';
 import { HOOKS_OFF_WHY, settingsHere, shellSwitchesOff, textOf } from '../lib/hooks-off.mjs';
-import { ALWAYS_PROTECTED, isAlwaysAsked, isSwitchboardFile, secretReason, protectedReason } from '../lib/write-rules.mjs';
+import { ALWAYS_PROTECTED, isAlwaysAsked, isSwitchboardFile, secretReason, protectedReason, unplainReason } from '../lib/write-rules.mjs';
 import { secondFolderReason } from '../lib/state-folder-rules.mjs';
 import { hasState, stateName } from '../lib/state-folders.mjs';
 import { commandRulesText } from '../lib/heredoc-data.mjs';
@@ -372,6 +372,7 @@ const strictest = (list) => list.find((w) => isAlwaysAsked(w?.hit)) ?? list.find
 const protectedWrite = strictest(writeVerdicts.map((v) => v.protected));
 const heldWrite = strictest(writeVerdicts.map((v) => v.held));
 const uncheckedWrite = writeVerdicts.some((v) => v.unchecked);
+const unplainWrite = writeVerdicts.some((v) => v.unplain);
 
 // A secret is denied first and never softened: `warn` turns the RULES below into ask, and a
 // leaked credential is not recoverable by moving fast. No override is consulted, as in guard-write.
@@ -397,7 +398,7 @@ function protectedQuestion() {
   // is asked all the same: nothing says which file the override would let through.
   const covered = Boolean(policyOverride(policy, 'protected-path'));
   const left = [protectedWrite, heldWrite].filter((w) => w && (!covered || noOverride(w.hit)));
-  if (!left.length && !uncheckedWrite) return null;
+  if (!left.length && !uncheckedWrite && !unplainWrite) return null;
   const asked = strictest(left);
   const always = noOverride(asked?.hit);
   recordMetric(root, { kind: 'gate_escalated', gate: 'protected-path', tool, ...(asked === protectedWrite && asked && { file: asked.rel }), ...skillFields });
@@ -405,10 +406,10 @@ function protectedQuestion() {
     ? `This shell command writes to a file whose name cannot be told before it runs, and it can be a protected one: ${protectedReason(asked)}\nWrite the file's name out in the command, or confirm that it is another file.`
     : asked && asked === protectedWrite
     ? `This shell command writes to a protected path, so it is judged as a Write to that file is.\n${protectedReason(protectedWrite)}`
-    : asked && (always || !uncheckedWrite)
+    : asked && (always || !(uncheckedWrite || unplainWrite))
       ? `This shell command writes to a file whose name cannot be told before it runs, and it holds the name of a protected one: \`${asked.name}\`. Write the file's name out in the command, or confirm that it is another file.`
-      : UNCHECKED_WRITE;
-  return { gate: 'protected-path', why, wayOut: always || uncheckedWrite ? null : overrideHint('protected-path') };
+      : uncheckedWrite ? UNCHECKED_WRITE : unplainReason('This shell command writes');
+  return { gate: 'protected-path', why, wayOut: always || uncheckedWrite || unplainWrite ? null : overrideHint('protected-path') };
 }
 
 /**

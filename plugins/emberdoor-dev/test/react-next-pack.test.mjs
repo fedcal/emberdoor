@@ -14,6 +14,9 @@ import { cleanUp, cli, project, tree } from '../../emberdoor-core/test/stack-pac
 import { compare, inRanges } from '../scripts/react-next/versions.mjs';
 import { advisoriesFrom, PACKAGES } from '../../../scripts/refresh-react-advisories.mjs';
 
+// The dated tables expire: the pack is judged on a day they are known to hold, not on the day the test runs.
+const ON_THE_DAY = { EMBERDOOR_TODAY: '2026-12-31' };
+
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const PLUGINS = path.join(HERE, '..', '..');
 const SCRIPT = path.join(HERE, '..', 'scripts', 'react-next', 'check.mjs');
@@ -45,7 +48,7 @@ const config = (body) => app({ 'next.config.mjs': `/** @type {import('next').Nex
 
 function pack(files) {
   const root = project(files);
-  const r = cli(root, ['stacks', 'check', 'react-next', '--json', '--plugins-dir', PLUGINS]);
+  const r = cli(root, ['stacks', 'check', 'react-next', '--json', '--plugins-dir', PLUGINS], ON_THE_DAY);
   const report = JSON.parse(r.out).packs[0];
   return { code: r.code, item: (id) => report.items.find((i) => i.id === id), findings: (id) => report.findings.filter((f) => f.id.startsWith(`react-next-${id}-`)) };
 }
