@@ -40,8 +40,8 @@ test('a call that runs after a question is written as approved, once, and joins 
   for (const event of ['PostToolUse', 'PostToolUseFailure']) {
     const root = project();
     asked(root);
-    assert.equal(hook(root, 'gate-decision', event).stdout, '');
-    hook(root, 'gate-decision', event);
+    assert.equal(hook(root, 'permission-denied', event).stdout, '');
+    hook(root, 'permission-denied', event);
     hook(root, 'session-end', 'SessionEnd', { reason: 'other' });
     assert.deepEqual(decisions(root), [['approved', 'not-recorded', 'toolu_1', 'Write']]);
     const [question, answer] = ['gate_escalated', 'gate_decision'].map((k) => log(root).find((e) => e.kind === k));
@@ -72,23 +72,23 @@ test('what the classifier denied is not written a second time', () => {
 test('a call that no gate asked about writes nothing, and neither does one with no id', () => {
   const root = project();
   asked(root);
-  hook(root, 'gate-decision', 'PostToolUse', { tool_use_id: 'toolu_9' });
-  hook(root, 'gate-decision', 'PostToolUse', { tool_use_id: undefined });
-  hook(root, 'gate-decision', 'PostToolUse', { tool_use_id: 'gate_escalated' });
+  hook(root, 'permission-denied', 'PostToolUse', { tool_use_id: 'toolu_9' });
+  hook(root, 'permission-denied', 'PostToolUse', { tool_use_id: undefined });
+  hook(root, 'permission-denied', 'PostToolUse', { tool_use_id: 'gate_escalated' });
   assert.deepEqual(decisions(root), []);
 });
 
 test('a command that left the project folder is still joined to its question', () => {
   const root = project();
   asked(root);
-  hook(root, 'gate-decision', 'PostToolUse', { cwd: os.tmpdir() }, { CLAUDE_PROJECT_DIR: root });
+  hook(root, 'permission-denied', 'PostToolUse', { cwd: os.tmpdir() }, { CLAUDE_PROJECT_DIR: root });
   assert.deepEqual(decisions(root).map((d) => d[0]), ['approved']);
 });
 
 test('the hook runs in the background, for every tool a gate can ask about', () => {
   const { hooks } = JSON.parse(fs.readFileSync(path.join(HOOKS, 'hooks.json'), 'utf8'));
   for (const event of ['PostToolUse', 'PostToolUseFailure']) {
-    const entry = hooks[event].find((e) => e.hooks.some((h) => h.args.some((a) => a.endsWith('gate-decision.mjs'))));
+    const entry = hooks[event].find((e) => e.hooks.some((h) => h.args.some((a) => a.endsWith('permission-denied.mjs'))));
     assert.equal(entry.hooks[0].async, true);
     for (const tool of ['Bash', 'Monitor', 'PowerShell', 'Write', 'Edit', 'NotebookEdit', 'mcp__a__b']) assert.match(tool, new RegExp(`^(?:${entry.matcher})$`));
     assert.doesNotMatch('Read', new RegExp(`^(?:${entry.matcher})$`));
