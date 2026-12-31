@@ -117,7 +117,7 @@ describe('a page that scrolls inside itself', { skip }, () => {
     assert.match(allowed.all, /excused {2}sideways-scroll.*a map/);
   });
   test('running text in a low scrolling box is found, and a row of slides that each fit is excused', async () => {
-    const words = 'Some words that a person has to read. '.repeat(6);
+    const words = 'Seventy-seven characters of plain text that one person has to read on a phone.';
     const box = await run(page(`<main><p>Text</p><div id="terms" style="height:300px;overflow:auto"><p id="prose" style="width:900px">${words}</p></div></main>`), '--widths', '320');
     assert.equal(box.code, 1, box.all);
     assert.match(box.all, /sideways-scroll.*p#prose/);

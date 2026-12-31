@@ -7,7 +7,7 @@
 //        [--text --color-text-default,--color-text-muted] [--dark-first]
 //
 // Levels go from the page up. In every theme each --text token must read on each level, and so must the text of each rule
-// on the surface of that rule. The edge of a control needs 3:1 on every level, unless its fill has it. In a dark theme
+// on the surface of that rule, also under each @media. The edge of a control needs 3:1 on every level, unless its fill has it. In a dark theme
 // each level must be lighter than the one below. At most three heights cast a shadow: Emberdoor's own limit. A rule with a shadow must take it from a token and have a border, since forced colours
 // removes shadows. What moves must stop for a person who asked for less motion.
 //
@@ -47,18 +47,23 @@ const FILL = /^background(-color)?$/;
 const NOTHING = /^(none|transparent|inherit|initial|unset|currentcolor)$/i;
 const CONTROL = /(^|[\s>+~,])(button|input|select|textarea)(?![\w-])[^\s>+~]*$|\.(btn|button|input|field|control|select)(?![\w])[\w-]*[^\s>+~]*$|\[role=["']?(button|checkbox|switch|textbox|combobox)/i;
 const parts = (value) => value.match(/[\w-]+\((?:[^()]|\([^()]*\))*\)|\S+/g) ?? [];
-const baseRule = (d) => !d.conditions.some((c) => !c.startsWith('@supports')) && !d.selector.startsWith(':root') && !d.name.startsWith('--');
+const underMedia = (d) => d.conditions.filter((c) => !c.startsWith('@supports')).join(' ');
+const ownRule = (d) => !d.selector.startsWith(':root') && !d.name.startsWith('--');
 
 /** What each rule paints: its text on its own surface, or on that of the rule around it, and the edge of each control. */
-function ruleFindings(theme, tokens, all, opts) {
+function ruleFindings(theme, tokens, all, opts, media = '') {
   const r = { findings: [], unmeasured: [], passed: [] };
-  const rules = all.filter(baseRule);
+  // Under a condition the rules with no condition hold too, and only what the condition changes is measured again.
+  const rules = all.filter((d) => ownRule(d) && ['', media].includes(underMedia(d)));
+  const changed = new Set(rules.filter((d) => underMedia(d) === media).map((d) => d.selector));
+  const isAsked = (selector) => !media || [...changed].some((c) => c === selector || isInside(selector, c) || baseOf(selector) === c);
+  for (const d of rules) if (d.name === 'opacity' && changed.has(d.selector) && Number(d.value) > 0 && Number(d.value) < 1 && !/:disabled|\[disabled/.test(d.selector)) r.unmeasured.push(`[${theme}] ${d.selector}: opacity ${d.value} changes the contrast of all that is in it: write the colours as they are seen`);
   const last = (selector, test) => rules.filter((d) => d.selector === selector && test(d)).at(-1)?.value.trim();
   const fills = [...new Set(rules.filter((d) => FILL.test(d.name) && !NOTHING.test(d.value.trim())).map((d) => d.selector))];
   const surfaceOf = (selector) => [selector, baseOf(selector), ...fills.filter((f) => isInside(selector, f)).toSorted((a, b) => b.length - a.length)].find((s) => fills.includes(s));
   const known = new Set(opts.text.map((t) => `var(${t})`));
   for (const selector of new Set(rules.filter((d) => d.name === 'color' && !NOTHING.test(d.value.trim())).map((d) => d.selector))) {
-    if (/:disabled|\[disabled/.test(selector)) continue;
+    if (!isAsked(selector) || /:disabled|\[disabled/.test(selector)) continue;
     const value = last(selector, (d) => d.name === 'color');
     const on = surfaceOf(selector);
     if (!on && known.has(value)) continue; // it was measured on every level
@@ -69,7 +74,7 @@ function ruleFindings(theme, tokens, all, opts) {
     (ratio >= NEEDED ? r.passed : r.findings).push(`[${theme}] ${selector}: ${showRatio(ratio)}:1, needs ${NEEDED}:1 [WCAG 2.2 SC 1.4.3]`);
   }
   for (const selector of new Set(rules.filter((d) => (/^border(-color)?$/.test(d.name) || FILL.test(d.name)) && CONTROL.test(baseOf(d.selector))).map((d) => d.selector))) {
-    if (/:disabled|\[disabled/.test(selector) || FOCUS.test(selector)) continue;
+    if (!isAsked(selector) || /:disabled|\[disabled/.test(selector) || FOCUS.test(selector)) continue;
     const border = last(selector, (d) => /^border(-color)?$/.test(d.name));
     const read = [border && parts(border).map((p) => colourIn(tokens, p)).find(Boolean), colourIn(tokens, last(selector, (d) => FILL.test(d.name)))].filter((c) => c && c.alpha === 1);
     if (!read.length) { r.unmeasured.push(`[${theme}] ${selector}: cannot read the edge or the fill of this control`); continue; }
@@ -110,10 +115,22 @@ function darkFirstFindings(all, { themes, own }, opts) {
   return out;
 }
 
+/** Conditions that change what a person sees and still show the colours of the page. System colours and paper are not measured. */
+const MEDIA = /^(?!.*(forced-colors: active|\bprint\b)).+/;
+/** The rules under each condition, with the tokens that hold there: those of the theme with the same condition, or each theme for a width. */
+function underConditions(all, themes, opts) {
+  const conditions = [...new Set(all.filter((d) => ownRule(d) && /^(color|opacity|background(-color)?|border(-color)?)$/.test(d.name)).map(underMedia))].filter((c) => c && MEDIA.test(c));
+  return conditions.flatMap((media) => {
+    const exact = [...themes].filter(([name]) => name === media);
+    const fits = exact.length ? exact : [...themes].filter(([name]) => !name.includes('@') && (!/prefers-color-scheme/.test(media) || name === 'default'));
+    return fits.map(([name, tokens]) => ruleFindings(name === media ? name : `${name}, ${media}`, tokens, all, opts, media));
+  });
+}
+
 export function check(files, opts) {
   const all = readDeclarations(files);
   const read = readThemes(files);
-  const measured = [...read.themes].filter(([name]) => !/prefers-reduced-motion|@container|@supports/.test(name)).flatMap(([theme, tokens]) => [themeFindings(theme, tokens, opts), ruleFindings(theme, tokens, all, opts)]);
+  const measured = [...read.themes].filter(([name]) => !/prefers-reduced-motion|@container|@supports/.test(name)).flatMap(([theme, tokens]) => [themeFindings(theme, tokens, opts), ruleFindings(theme, tokens, all, opts)]).concat(underConditions(all, read.themes, opts));
   const moving = all.filter((d) => !d.selector.startsWith(':root'));
   return {
     findings: [...measured.flatMap((p) => p.findings), ...shadowFindings(all), ...motionFindings(moving, all), ...(opts.darkFirst ? darkFirstFindings(all, read, opts) : [])],

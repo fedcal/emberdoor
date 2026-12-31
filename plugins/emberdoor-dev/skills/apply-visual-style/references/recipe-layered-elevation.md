@@ -134,8 +134,8 @@ node "${CLAUDE_SKILL_DIR}/scripts/check-layers.mjs" src/styles/theme.css src/sty
 It measures the text on each height in every theme, the text of each rule on its own surface, and the edge of each control
 (`button`, `input`, `.control` and similar names). It reports a dark height that is not lighter than the one below, a
 shadow that is not a token or has no border, a time or a curve written in place, and movement that does not stop.
-Name your own tokens with `--levels` and `--text`, more than one with commas. Text with no
-surface of its own, and a surface that is a picture or a gradient, read NOT MEASURED and the exit code is 2. It does not see which surface lies on which: that is on the page.
+Name your own tokens with `--levels` and `--text`, more than one with commas. Rules under `@media`
+are measured in that condition. Text with no surface of its own, a surface that is a picture or a gradient, and `opacity` read NOT MEASURED and the exit code is 2. It does not see which surface lies on which: that is on the page.
 
 Sources read on 2026-12-31: [CSS Color Adjustment 1, forced colours](https://www.w3.org/TR/css-color-adjust-1/#forced-colors-properties)
 for `box-shadow`; WCAG 2.2 [SC 1.4.3](https://www.w3.org/TR/WCAG22/#contrast-minimum) and

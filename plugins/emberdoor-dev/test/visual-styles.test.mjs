@@ -135,6 +135,27 @@ describe('layers and dark first, measured like glass (Q185)', () => {
     assert.match(r.err, /NOT MEASURED .*\.hint.*no surface/);
     assert.match(r.err, /NOT MEASURED .*\.hero.*linear-gradient/);
   });
+  test('a rule under @media is measured in that condition', () => {
+    for (const [add, code, why] of [
+      ['@media (prefers-color-scheme: dark){.card{background-color:#000;color:#333}}', 1, /prefers-color-scheme: dark.*\.card: 1\.\d+:1/],
+      ['@media (min-width: 600px){.dialog p{color:#9a9da3}}', 1, /min-width: 600px.*\.dialog p: /],
+      ['@media (prefers-color-scheme: dark){.card{color:var(--color-text-default)}}', 0, null],
+    ]) {
+      const r = run('check-layers.mjs', [put('q.css', layered + add)]);
+      assert.equal(r.code, code, r.all);
+      if (why) assert.match(r.err, why);
+    }
+  });
+  test('opacity changes the contrast, so it is named', () => {
+    const r = run('check-layers.mjs', [put('o.css', `${layered}.card p{color:var(--color-text-default);opacity:.4}`)]);
+    assert.equal(r.code, 2, r.all);
+    assert.match(r.err, /NOT MEASURED .*\.card p.*opacity/);
+  });
+  test('glass: a colour under a colour scheme is not passed over', () => {
+    const r = run('check-glass.mjs', [put('g.css', `${cssOf('glassmorphism')}@media (prefers-color-scheme: dark){.glass{color:#777}}`)]);
+    assert.equal(r.code, 2, r.all);
+    assert.match(r.err, /NOT MEASURED .*\.glass.*prefers-color-scheme/);
+  });
   test('a second text token goes on every height', () => {
     const r = run('check-layers.mjs', [put('t2.css', `${layered}:root{--color-text-muted:#8a8d92}.hint{color:var(--color-text-muted)}`), '--text', '--color-text-default,--color-text-muted']);
     assert.equal(r.code, 1, r.all);

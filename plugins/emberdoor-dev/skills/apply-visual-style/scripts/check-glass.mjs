@@ -97,6 +97,8 @@ function checkFiles(files, limits) {
     const glass = rules.filter((d) => !d.conditions.some((c) => !c.startsWith('@supports')));
     const tintValue = last(glass, (d) => /^background(-color)?$/.test(d.name));
     const inside = all.filter((d) => d.name === 'color' && !d.conditions.some((c) => !c.startsWith('@supports')) && isInside(d.selector, selector));
+    const elsewhere = all.filter((d) => /^(color|background(-color)?)$/.test(d.name) && (d.selector === selector || isInside(d.selector, selector)) && d.conditions.some((c) => !c.startsWith('@supports') && !/prefers-reduced-|prefers-contrast|forced-colors|print/.test(c)));
+    unmeasured.push(...new Set(elsewhere.map((d) => `${d.selector}: its colours under ${d.conditions.filter((c) => !c.startsWith('@supports')).join(' ')} are not measured: set a token there, and the token is measured in that theme`)));
     const texts = [[selector, last(glass, (d) => d.name === 'color')], ...[...new Map(inside.map((d) => [d.selector, d.value]))]];
     for (const [theme, tokens] of themes) {
       for (const [where, textValue] of texts) {
