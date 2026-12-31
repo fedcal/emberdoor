@@ -140,7 +140,7 @@
     "lib/state-folder-rules.mjs": "5b45c88b4b8b378b582a7c53c67d9765fbd5dbc7365227388d2d82e8b391611c",
     "lib/state-folders.mjs": "b88feee34c6c4b1aa91327b10f78ccad00e6fa8a88b34e146afc68d7e6872a28",
     "lib/state-names.mjs": "8e0ccfdaeb93014706096af75d1ad524e45c91602ff5383f8a160702dd4696f8",
-    "lib/strictest.mjs": "59d32b6f7e605d9a6724c8530a6d4c7174c80c2661455b6fe05fe6c021aafbcc",
+    "lib/strictest.mjs": "cf2d3ad1b2f75b8a6296025fe327effdae4a0aa741609df8c3c7f8a22fe8e4f7",
     "lib/strike.mjs": "a9d74cbdac4bb89f188b048356e177ed97d9d575217259ac41de4b2e45b83cde",
     "lib/switchboard-carry.mjs": "e581fa2a09a046da9de9d05b82e1b5e84add5ac1453d0b6f0eacb3b5a9fd3a74",
     "lib/switchboard-cli.mjs": "87c6c750c86e157c07f418f2b62367bd87a783da7d57a2216bc024be96045c45",
