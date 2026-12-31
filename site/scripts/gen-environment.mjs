@@ -111,6 +111,11 @@ const VARS = [
     it: 'Letta solo da un comando nella skill `run-sprint` (`process.env.EMBERDOOR_WAVE || \'current\'`) per nominare la directory della wave. Nessun codice di hook o CLI la legge.',
   },
   {
+    name: 'EMBERDOOR_TODAY', audience: 'internal',
+    en: 'The date the `go` and `react-next` pack checks compare with the expiry of their dated tables; unset, it is today. The tests set it. A date in the past makes an expired table look current.',
+    it: 'La data che i controlli dei pack `go` e `react-next` confrontano con la scadenza delle loro tabelle datate; se non impostata, è oggi. La impostano le prove. Una data nel passato fa sembrare attuale una tabella scaduta.',
+  },
+  {
     name: 'EMBERDOOR_LIB_URL', audience: 'internal',
     en: '`scripts/quickstart-timing.mjs` passes the file URL of `lib/emberdoor.mjs` to its own child process. Repository tooling; not for users.',
     it: '`scripts/quickstart-timing.mjs` passa l\'URL del file `lib/emberdoor.mjs` al proprio processo figlio. Strumento del repository; non per gli utenti.',

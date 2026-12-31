@@ -27,7 +27,7 @@ Questa pagina è generata da [`ROADMAP.md`](https://github.com/fedcal/emberdoor/
 
 ## Progresso
 
-280 caselle dei criteri di uscita su 1172 sono spuntate (24%).
+287 caselle dei criteri di uscita su 1172 sono spuntate (24%).
 
 Il conteggio segue la regola della roadmap: ogni riga che inizia, dopo spazi facoltativi, con `- [x]` o `- [ ]`, contata sotto il titolo `### 5.n` che la precede. Le caselle dei gate appartengono alla loro sezione, quindi la colonna delle milestone è più bassa di quella delle sezioni.
 
@@ -37,7 +37,7 @@ Il conteggio segue la regola della roadmap: ogni riga che inizia, dopo spazi fac
 | <span lang="en">5.3 Phase 1: Foundation</span> | 79 | 111 | 71% | 79 / 104 |
 | <span lang="en">5.4 Phase 2: Business departments</span> | 10 | 80 | 13% | 10 / 74 |
 | <span lang="en">5.5 Phase 3: Security and infrastructure</span> | 13 | 40 | 33% | 13 / 35 |
-| <span lang="en">5.6 Phase 4: Stacks and mobile</span> | 4 | 29 | 14% | 4 / 23 |
+| <span lang="en">5.6 Phase 4: Stacks and mobile</span> | 11 | 29 | 38% | 11 / 23 |
 | <span lang="en">5.7 Phase 5: Standards</span> | 1 | 61 | 2% | 1 / 53 |
 | <span lang="en">5.8 Phase 6: Stabilisation</span> | 0 | 5 | 0% | 0 / 5 |
 | <span lang="en">5.9 Track E: real-world evidence (parallel; gates stable promotions and 1.0.0)</span> | 1 | 9 | 11% | — |
@@ -57,7 +57,7 @@ Il conteggio segue la regola della roadmap: ogni riga che inizia, dopo spazi fac
 | <span lang="en">5.25 Revision 2p milestones: Emberdoor's own mark, and every detail of an interface (M179–M180)</span> | 0 | 14 | 0% | 0 / 14 |
 | <span lang="en">5.26 Revision 2p milestones: posts, images, video, games, office files, and where Emberdoor works (M181–M186)</span> | 30 | 47 | 64% | 30 / 47 |
 | <span lang="en">5.27 Revision 2q milestones: the application as a platform of tasks, and a TypeScript agent (M187–M194)</span> | 3 | 61 | 5% | 3 / 61 |
-| **Tutta la sezione 5** | **280** | **1172** | **24%** | **274 / 1115** |
+| **Tutta la sezione 5** | **287** | **1172** | **24%** | **281 / 1115** |
 
 ## In lavorazione adesso
 
@@ -189,17 +189,17 @@ L'insieme P0, indicato nei titoli delle milestone: M92–M95, M100.
 
 ### <span lang="en">5.6 Phase 4: Stacks and mobile</span>
 
-11 milestone; 4 caselle su 23 spuntate.
+11 milestone; 11 caselle su 23 spuntate.
 
 | Id | Milestone | Stato | Ordine | Obiettivo | Dipende da | GitHub |
 | --- | --- | --- | --- | --- | --- | --- |
 | <a id="m44"></a>**M44** | <span lang="en">Stack lifecycle data</span> | in corso, 2 di 3 | lavoro in corso | <span lang="en">`0.6.7`</span> | [M11](#m11) | [Ricerca issue](https://github.com/fedcal/emberdoor/issues?q=in%3Atitle+%22M44+%C2%B7%22) · [Sezione](https://github.com/fedcal/emberdoor/blob/main/ROADMAP.md#m44--stack-lifecycle-data--target-067) |
-| <a id="m45"></a>**M45** | <span lang="en">React and Next.js</span> | non iniziata, 0 di 2 | lavoro in corso | <span lang="en">`0.6.8`</span> | [M44](#m44) | [Ricerca issue](https://github.com/fedcal/emberdoor/issues?q=in%3Atitle+%22M45+%C2%B7%22) · [Sezione](https://github.com/fedcal/emberdoor/blob/main/ROADMAP.md#m45--react-and-nextjs--target-068) |
+| <a id="m45"></a>**M45** | <span lang="en">React and Next.js</span> | completata | lavoro in corso | <span lang="en">`0.6.8`</span> | [M44](#m44) | [Ricerca issue](https://github.com/fedcal/emberdoor/issues?q=in%3Atitle+%22M45+%C2%B7%22) · [Sezione](https://github.com/fedcal/emberdoor/blob/main/ROADMAP.md#m45--react-and-nextjs--target-068) |
 | <a id="m46"></a>**M46** | <span lang="en">Node and TypeScript</span> | completata | lavoro in corso | <span lang="en">`0.6.9`</span> | [M44](#m44) | [Ricerca issue](https://github.com/fedcal/emberdoor/issues?q=in%3Atitle+%22M46+%C2%B7%22) · [Sezione](https://github.com/fedcal/emberdoor/blob/main/ROADMAP.md#m46--node-and-typescript--target-069) |
-| <a id="m47"></a>**M47** | <span lang="en">Go</span> | non iniziata, 0 di 2 | lavoro in corso | <span lang="en">`0.6.10`</span> | [M44](#m44) | [Ricerca issue](https://github.com/fedcal/emberdoor/issues?q=in%3Atitle+%22M47+%C2%B7%22) · [Sezione](https://github.com/fedcal/emberdoor/blob/main/ROADMAP.md#m47--go--target-0610) |
-| <a id="m48"></a>**M48** | <span lang="en">.NET and C#</span> | non iniziata, 0 di 2 | lavoro in corso | <span lang="en">`0.7.0`</span> | [M44](#m44) | [Ricerca issue](https://github.com/fedcal/emberdoor/issues?q=in%3Atitle+%22M48+%C2%B7%22) · [Sezione](https://github.com/fedcal/emberdoor/blob/main/ROADMAP.md#m48--net-and-c--target-070) |
+| <a id="m47"></a>**M47** | <span lang="en">Go</span> | in corso, 1 di 2 | lavoro in corso | <span lang="en">`0.6.10`</span> | [M44](#m44) | [Ricerca issue](https://github.com/fedcal/emberdoor/issues?q=in%3Atitle+%22M47+%C2%B7%22) · [Sezione](https://github.com/fedcal/emberdoor/blob/main/ROADMAP.md#m47--go--target-0610) |
+| <a id="m48"></a>**M48** | <span lang="en">.NET and C#</span> | completata | lavoro in corso | <span lang="en">`0.7.0`</span> | [M44](#m44) | [Ricerca issue](https://github.com/fedcal/emberdoor/issues?q=in%3Atitle+%22M48+%C2%B7%22) · [Sezione](https://github.com/fedcal/emberdoor/blob/main/ROADMAP.md#m48--net-and-c--target-070) |
 | <a id="m49"></a>**M49** | <span lang="en">JVM beyond Spring</span> | non iniziata, 0 di 3 | lavoro in corso | <span lang="en">`0.7.1`</span> | [M44](#m44) | [Ricerca issue](https://github.com/fedcal/emberdoor/issues?q=in%3Atitle+%22M49+%C2%B7%22) · [Sezione](https://github.com/fedcal/emberdoor/blob/main/ROADMAP.md#m49--jvm-beyond-spring--target-071) |
-| <a id="m50"></a>**M50** | <span lang="en">Python gaps</span> | non iniziata, 0 di 2 | lavoro in corso | <span lang="en">`0.7.2`</span> | [M44](#m44) | [Ricerca issue](https://github.com/fedcal/emberdoor/issues?q=in%3Atitle+%22M50+%C2%B7%22) · [Sezione](https://github.com/fedcal/emberdoor/blob/main/ROADMAP.md#m50--python-gaps--target-072) |
+| <a id="m50"></a>**M50** | <span lang="en">Python gaps</span> | completata | lavoro in corso | <span lang="en">`0.7.2`</span> | [M44](#m44) | [Ricerca issue](https://github.com/fedcal/emberdoor/issues?q=in%3Atitle+%22M50+%C2%B7%22) · [Sezione](https://github.com/fedcal/emberdoor/blob/main/ROADMAP.md#m50--python-gaps--target-072) |
 | <a id="m51"></a>**M51** | <span lang="en">Android</span> | non iniziata, 0 di 2 | lavoro in corso | <span lang="en">`0.7.3`</span> | [M44](#m44), [M10](#m10) | [Ricerca issue](https://github.com/fedcal/emberdoor/issues?q=in%3Atitle+%22M51+%C2%B7%22) · [Sezione](https://github.com/fedcal/emberdoor/blob/main/ROADMAP.md#m51--android--target-073) |
 | <a id="m52"></a>**M52** | <span lang="en">iOS</span> | non iniziata, 0 di 1 | lavoro in corso | <span lang="en">`0.7.4`</span> | [M51](#m51) | [Ricerca issue](https://github.com/fedcal/emberdoor/issues?q=in%3Atitle+%22M52+%C2%B7%22) · [Sezione](https://github.com/fedcal/emberdoor/blob/main/ROADMAP.md#m52--ios--target-074) |
 | <a id="m53"></a>**M53** | <span lang="en">React Native and Flutter</span> | non iniziata, 0 di 2 | lavoro in corso | <span lang="en">`0.7.5`</span> | [M51](#m51) | [Ricerca issue](https://github.com/fedcal/emberdoor/issues?q=in%3Atitle+%22M53+%C2%B7%22) · [Sezione](https://github.com/fedcal/emberdoor/blob/main/ROADMAP.md#m53--react-native-and-flutter--target-075) |
