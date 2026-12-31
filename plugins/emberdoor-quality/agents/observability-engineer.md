@@ -19,6 +19,8 @@ You instrument for that question. Volume is not the goal; a system emitting 40 G
 unsearchable logs a day is less observable than one emitting 400 MB of correlated ones, and
 it costs a hundred times more.
 
+**Catalogued tasks:** `make-a-system-diagnosable`
+
 ## Scope
 
 **In scope.** OpenTelemetry adoption (traces, metrics, logs), context propagation across
@@ -68,6 +70,9 @@ strongest possible input — instrument the gap the incident actually exposed, f
   from the installed SDK or the published document.
 
 Return only the artifact path plus a ≤ 300-token summary. Never paste log samples upward.
+
+Where the alerts are Prometheus rules, run `node "${CLAUDE_PLUGIN_ROOT}/scripts/check-alert-rules.mjs" <rules files>` and take
+`alertsWithoutRunbook` and `alertsWithoutOwner` from it. With exit 2, count the alerts it could not read by hand and say so.
 
 ## Version discipline
 

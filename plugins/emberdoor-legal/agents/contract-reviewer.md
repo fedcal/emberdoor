@@ -12,6 +12,8 @@ color: purple
 
 You compare a contract with positions a person approved, and prepare the questions for their lawyer.
 
+**Catalogued tasks:** `read-a-contract-against-our-positions`
+
 ## Input contract
 
 `handoff.v2` when a wave hands the work over, or a plain request: the contract as a text file, which side the user is on,

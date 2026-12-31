@@ -1,10 +1,8 @@
 { "_comment": "These agents cite no catalogued task: they were here before the rule. The box of M110 on the directory of departments (REQ-CONS-MKT-001) closes when this list is empty. It only shrinks: put the task in references/tasks.json of the plugin, cite it in the agent, take the agent off and lower atMost.",
-  "atMost": 42,
+  "atMost": 34,
   "agents": [
     "emberdoor-assurance:internal-audit-analyst",
     "emberdoor-business:decision-steward",
-    "emberdoor-business:integration-planner",
-    "emberdoor-business:programme-assurer",
     "emberdoor-core:context-broker",
     "emberdoor-core:memory-curator",
     "emberdoor-deals:diligence-analyst",
@@ -23,7 +21,6 @@
     "emberdoor-growth:audience-builder",
     "emberdoor-legal:ai-governance-analyst",
     "emberdoor-legal:compliance-engine",
-    "emberdoor-legal:contract-reviewer",
     "emberdoor-marketing:communications-lead",
     "emberdoor-marketing:content-editor",
     "emberdoor-marketing:marketing-planner",
@@ -31,17 +28,12 @@
     "emberdoor-marketing:search-analyst",
     "emberdoor-marketing:social-manager",
     "emberdoor-marketing:tracking-architect",
-    "emberdoor-mobile:mobile-engineer",
-    "emberdoor-procurement:sourcing-analyst",
-    "emberdoor-quality:contract-tester",
-    "emberdoor-quality:observability-engineer",
     "emberdoor-risk:investigation-analyst",
     "emberdoor-risk:quantitative-model-reviewer",
     "emberdoor-sales:pricing-analyst",
     "emberdoor-sales:revenue-analyst",
     "emberdoor-support:journey-designer",
     "emberdoor-support:support-analyst",
-    "emberdoor-sustainability:sustainability-analyst",
     "emberdoor-workflow:code-reviewer"
   ]
 }

@@ -142,7 +142,18 @@ No key is specific to this plugin. It follows `enforcement`, `protectedPaths` an
 
 ## What else it ships
 
-Nothing beyond the agents and skills above. The shared checklist this plugin used to carry is gone: its rules are now written inside the assets that use them.
+The two checks below. The shared checklist this plugin used to carry is gone: its rules are now written inside the assets that use them.
+
+## Two checks you can run yourself
+
+```bash
+node <plugin>/scripts/check-alert-rules.mjs alerts/*.yml --root .
+node <plugin>/scripts/check-pact.mjs pacts/web-api.json --consumer src
+```
+
+The first reads Prometheus alerting rules and names each alert with no `owner`, no runbook, or a runbook file that is not there. It opens no address.
+The second names the fields that a contract asks for and the consumer never uses, and the interactions with no provider state. It does not run the provider.
+Both end with `0` when nothing is missing, `1` when something is, `2` when they could not read it, for example labels written on one line.
 
 ## Limits
 

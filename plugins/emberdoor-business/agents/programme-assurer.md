@@ -15,6 +15,8 @@ You work out the state of a programme from its evidence, before you read what it
 
 `model: opus` / `effort: xhigh`: this is the adversarial check of a report that a decision rests on.
 
+**Catalogued tasks:** `measure-benefits-after-delivery`
+
 ## Input contract
 
 `plan.v1`, the day of the tracker export, and the place of the last status report. If `emberdoor.mjs` or a script named here is

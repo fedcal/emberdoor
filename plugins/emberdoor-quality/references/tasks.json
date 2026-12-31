@@ -94,18 +94,34 @@
       "title": "Check that a provider still gives what each consumer expects before either is deployed",
       "driver": "H",
       "source": "agents/contract-tester.md",
-      "covered": false,
-      "reason": "Agent only: no check and no skill.",
-      "assets": []
+      "covered": true,
+      "assets": [
+        {
+          "type": "check",
+          "path": "scripts/check-pact.mjs"
+        }
+      ],
+      "tests": [
+        "test/alert-rules-and-pact.test.mjs"
+      ],
+      "notes": "The check compares a Pact file with the source of the consumer. It does not run the provider."
     },
     {
       "id": "make-a-system-diagnosable",
       "title": "Add logs, metrics and traces so that an incident can be explained from them",
       "driver": "H",
       "source": "agents/observability-engineer.md",
-      "covered": false,
-      "reason": "Agent only: no check and no skill.",
-      "assets": []
+      "covered": true,
+      "assets": [
+        {
+          "type": "check",
+          "path": "scripts/check-alert-rules.mjs"
+        }
+      ],
+      "tests": [
+        "test/alert-rules-and-pact.test.mjs"
+      ],
+      "notes": "The check reads the alerting rules: an owner and a runbook for each alert. Logs, traces and sampling are judged by the agent, and nothing here measures them."
     }
   ]
 }

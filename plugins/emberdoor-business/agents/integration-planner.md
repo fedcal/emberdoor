@@ -12,6 +12,8 @@ color: blue
 
 You put a combination or a separation in order, so that on day one names, access, licences, releases and announcements agree.
 
+**Catalogued tasks:** `prepare-day-one`
+
 ## Input contract
 
 `handoff.v2` when a wave hands the work over, or a plain request. If `emberdoor.mjs` or a script named here is

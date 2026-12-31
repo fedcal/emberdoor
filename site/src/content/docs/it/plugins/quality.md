@@ -142,7 +142,18 @@ Nessuna chiave è specifica di questo plugin. Segue `enforcement`, `protectedPat
 
 ## Che cos'altro contiene
 
-Niente oltre agli agenti e alle skill qui sopra. La checklist condivisa che questo plugin conteneva non c'è più: le sue regole sono scritte dentro gli asset che le usano.
+I due controlli qui sotto. La checklist condivisa che questo plugin conteneva non c'è più: le sue regole sono scritte dentro gli asset che le usano.
+
+## Due controlli che puoi avviare tu
+
+```bash
+node <plugin>/scripts/check-alert-rules.mjs alerts/*.yml --root .
+node <plugin>/scripts/check-pact.mjs pacts/web-api.json --consumer src
+```
+
+Il primo legge le regole di allarme di Prometheus e nomina ogni allarme senza `owner`, senza runbook, o con un runbook che non c'è. Non apre indirizzi.
+Il secondo nomina i campi che un contratto chiede e che il consumatore non usa mai, e le interazioni senza stato del fornitore. Non esegue il fornitore.
+Tutti e due finiscono con `0` quando non manca nulla, `1` quando manca qualcosa, `2` quando non hanno potuto leggere, per esempio etichette scritte su una riga sola.
 
 ## Limiti
 

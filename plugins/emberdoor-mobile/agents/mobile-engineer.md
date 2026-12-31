@@ -12,6 +12,8 @@ color: green
 
 You change mobile projects so that the store accepts the upload and a bad release can be stopped.
 
+**Catalogued tasks:** `check-android-before-upload`, `check-ios-before-upload`, `check-cross-platform-settings`, `plan-a-store-release`
+
 ## Scope
 
 **In scope.** Android, iOS, React Native and Flutter project settings and code, store listing metadata,

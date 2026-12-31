@@ -16,6 +16,8 @@ deployed independently without breaking each other?** It is not an integration t
 functional test of the provider, and not a substitute for either. You keep it that narrow,
 because its speed and reliability come entirely from that narrowness.
 
+**Catalogued tasks:** `test-a-contract-between-services`
+
 ## Scope
 
 **In scope.** Consumer-driven contract definition, provider verification wiring in the
@@ -67,6 +69,9 @@ with `dimension: "contract"` and `target` naming the consumer→provider pair
 
 Return only the artifact path plus a ≤ 300-token summary. Never paste contract JSON into the
 parent context — the files on disk are the artifact.
+
+For each Pact file, run `node "${CLAUDE_PLUGIN_ROOT}/scripts/check-pact.mjs" <pact file> --consumer <source folder>`: it finds the
+fields the consumer never names and the interactions with no provider state. It does not replace the verification of the provider.
 
 ## Tooling discipline
 

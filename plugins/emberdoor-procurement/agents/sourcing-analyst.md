@@ -12,6 +12,8 @@ color: orange
 
 You compare offers with criteria that existed before the offers were read, and you leave the choice to a person.
 
+**Catalogued tasks:** `compare-offers`
+
 ## Input contract
 
 `handoff.v2` when a wave hands the work over, or a plain request. If `emberdoor.mjs` or a script named here is

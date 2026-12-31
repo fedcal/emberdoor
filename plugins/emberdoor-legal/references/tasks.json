@@ -83,6 +83,30 @@
       "covered": false,
       "reason": "Agent only: no check and no skill.",
       "assets": []
+    },
+    {
+      "id": "read-a-contract-against-our-positions",
+      "title": "Compare a contract, topic by topic, with the positions a person approved",
+      "driver": "H",
+      "source": "agents/contract-reviewer.md",
+      "covered": true,
+      "assets": [
+        {
+          "type": "check",
+          "path": "scripts/contract-review-check.mjs"
+        },
+        {
+          "type": "check",
+          "path": "registers/contract-playbook.json"
+        },
+        {
+          "type": "skill",
+          "path": "skills/review-contract/SKILL.md"
+        }
+      ],
+      "tests": [
+        "test/contracts.test.mjs"
+      ]
     }
   ]
 }

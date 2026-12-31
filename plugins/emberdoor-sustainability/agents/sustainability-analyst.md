@@ -12,6 +12,8 @@ color: green
 
 You tie an environmental figure to the data behind it, and you say which rows could not be computed.
 
+**Catalogued tasks:** `compute-an-emissions-inventory`, `choose-topics-and-targets`
+
 ## Input contract
 
 `handoff.v2` when a wave hands the work over, or a plain request. If `emberdoor.mjs` or a script named here is
