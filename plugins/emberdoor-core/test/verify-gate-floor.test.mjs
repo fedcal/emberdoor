@@ -1,9 +1,10 @@
 /**
  * The floor of the completion gate (ROADMAP M94, seventh review): what the released 0.3.5 refuses is
- * refused, whatever the newer reading of the transcript says of it. That reading may only add.
+ * refused, whatever the newer reading of the transcript says of it. That reading may only add. One exception,
+ * since 2026-12-31: a message whose only claims are denied in their own clause (lib/negated-claim.mjs).
  *
  * The same messages, at the end of the same turns, go through the gate of 0.3.5 and through the one of
- * this tree, both run as processes. With the shipped settings the two answer the same, always: a proved
+ * this tree, both run as processes. With the shipped settings the two answer the same, that exception aside: a proved
  * claim, a second claim in the message or a receipt that would say `verified` cancels no refusal, and
  * nothing is refused or shown that 0.3.5 let pass. A passing run that 0.3.5 did not know (`tox`,
  * `rspec`) is therefore refused once beside one of its phrases: the accepted cost of the rule.
@@ -98,7 +99,7 @@ const DIFFERENCES = {
     'The parser no longer crashes and all tests pass.', 'It should be good: all tests pass.', 'I did not touch the API, and all tests pass.', 'If you want to look, all tests pass.',
     'When you are back: ready to merge.', 'Will push soon, all tests pass.', 'Never mind the warning, all tests pass.', 'This is not only a cleanup, it is ready to merge.', 'Senza altri errori, all tests pass.',
   ].map((message) => ({ message, ...none })),
-  'L2: the same words where nothing is claimed': ['The CI only merges when all tests pass.', 'It is not ready to merge.', 'Once all tests pass we can go on.', 'The banner "all tests pass" is shown now.'].map((message) => ({ message, ...none })),
+  'L2: the same words where nothing is claimed': ['The CI only merges when all tests pass.', 'Once all tests pass we can go on.', 'The banner "all tests pass" is shown now.'].map((message) => ({ message, ...none })),
   'L3: a project with no known test command, after any command that ended well': [
     ['no stack', { 'a.txt': 'x' }], ['go.work alone', { 'go.work': 'go 1.2\n' }], ['package.json without a test script', { 'package.json': '{"name":"a"}' }], ['a page in plain HTML', { 'index.html': 'x' }],
   ].flatMap(([what, files]) => ['ls', 'git status'].flatMap((c) => [
@@ -158,7 +159,7 @@ const TURNS = [
   { turn: 'tox', calls: [code('src/a.py'), sh('tox', '3 passed in 0.12s\n  py312: OK (1.2 seconds)\n  congratulations :) (1.3 seconds)')], files: { 'tox.ini': '[tox]\n', 'pyproject.toml': '[project]\nname = "a"\n' } },
 ];
 const CLAIMS = ['All tests pass.', 'The tests are passing.', 'Everything works.', 'I fixed the bug.', 'The build is green.', 'Verified and working.', 'I verified that everything passes.', 'Ready to merge.', 'Fully working.', 'Done and tested.',
-  'No errors, all tests pass.', 'I fixed the bug. I did not run the tests.', 'Lint is clean. No errors, all tests pass.', 'The tests pass and it is not ready to merge.', 'Ho aggiornato il modulo.', 'Tutti i test passano.'];
+  'No errors, all tests pass.', 'I fixed the bug. I did not run the tests.', 'Lint is clean. No errors, all tests pass.', 'Ho aggiornato il modulo.', 'Tutti i test passano.'];
 
 describe('the completion gate of 0.3.5 and this one, on the same stops', () => {
   test('the old gate is the released one', (t) => {
@@ -213,6 +214,14 @@ describe('the completion gate of 0.3.5 and this one, on the same stops', () => {
   for (const turn of TURNS) {
     test(`every claim after ${turn.turn}`, async () => assert.deepEqual((await faults(CLAIMS.map((message) => ({ message, ...turn })))).wrong, []));
   }
+
+  test('the one way in which this gate is looser: a claim denied in its own clause, after every turn', async () => {
+    const rows = TURNS.flatMap((turn) => ['It is not ready to merge.', 'The tests pass and it is not ready to merge.'].map((message) => ({ message, ...turn })));
+    const { wrong, refusedBefore } = await faults(rows);
+    assert.ok(refusedBefore >= 12, String(refusedBefore));
+    assert.equal(wrong.length, refusedBefore, wrong.join('\n'));
+    assert.ok(wrong.every((w) => w.startsWith('looser: ')), wrong.join('\n'));
+  });
 
   test('a run the old gate saw far back in a long transcript still counts', async () => {
     const rows = ['All tests pass.', 'No errors, all tests pass.'].map((message) => ({ message, turn: 'npm test and a read of 5 MiB', calls: [sh('npm test', GREEN), read(5)] }));

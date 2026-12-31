@@ -88,7 +88,7 @@ Generata dalle pagine sotto [Gate](/it/reference/gates/). Una regola con un id d
 
 ## Che cosa rifiuta il gate di completamento
 
-Per impostazione predefinita `verify-before-claiming` rifiuta esattamente gli stop che il gate della 0.3.5 rifiutava, decisi dallo stesso codice: una frase di un breve elenco in inglese, come "all tests pass" o "ready to merge", nella sessione principale, senza alcun controllo a sostegno. Le rifiuta anche in un repository annidato senza impostazioni proprie, dentro un progetto che ha Emberdoor, dove la 0.3.5 taceva. Cerca la frase e non il suo significato, quindi rifiuta anche "it is not ready to merge" e "fixed the bug, I did not run the tests", una volta; lo stop successivo passa. Conosce pochi strumenti: anche un vero successo di `tox`, `rspec` o `python -m unittest` accanto a una delle sue frasi viene rifiutato una volta.
+Per impostazione predefinita `verify-before-claiming` rifiuta gli stop che il gate della 0.3.5 rifiutava, decisi dallo stesso codice con una correzione: una frase di un breve elenco in inglese, come "all tests pass" o "ready to merge", nella sessione principale, senza alcun controllo a sostegno. Le rifiuta anche in un repository annidato senza impostazioni proprie, dentro un progetto che ha Emberdoor, dove la 0.3.5 taceva. Cerca la frase e non il suo significato. La correzione: una frase chiaramente negata nella sua stessa proposizione, come "the change is not ready to merge" o "la modifica non è ready to merge", non conta più, se il messaggio non contiene altre frasi dell'elenco. Riconosce solo poche forme semplici, in inglese e in italiano. Una domanda, una condizione, un tempo passato, una citazione, una cella di tabella e "fixed the bug, I did not run the tests" vengono ancora rifiutate, una volta; lo stop successivo passa. Se una frase successiva ritratta la negazione con altre parole, il gate non lo vede. Conosce pochi strumenti: anche un vero successo di `tox`, `rspec` o `python -m unittest` accanto a una delle sue frasi viene rifiutato una volta.
 
 Per ogni altro stop cerca una dichiarazione nel messaggio finale e scrive una ricevuta sotto `.emberdoor/`, che dice `verified` solo quando la sostiene un controllo eseguito che non mostra fallimenti che riconosce. Non viene mostrato nulla. Quindi una dichiarazione falsa in un'altra lingua, con altre parole o fatta da un subagente è registrata come `not-verified`, e il turno può chiudersi.
 
@@ -98,7 +98,7 @@ Il motivo è una misura. Il 2026-12-24 la regola è stata rieseguita su 628 stop
 
 | Valore | Che cosa viene rifiutato | Rifiutati dei 628 |
 |---|---|---|
-| `"phrases"` (predefinito) | ciò che rifiutava il gate della 0.3.5 | 0 |
+| `"phrases"` (predefinito) | ciò che rifiutava il gate della 0.3.5, meno le frasi negate | 0 |
 | `"claims"` | anche un messaggio che dice che test, build o controlli sono passati, quando la registrazione lo contraddice o non contiene nulla; subagenti compresi | 6 |
 
 `verify.warnings: true` mostra ciò che dice la ricevuta, a te e, per un subagente, all'agente che lo ha avviato. È sperimentale, con la cifra qui sopra: circa 1 avviso su 4 era giusto.

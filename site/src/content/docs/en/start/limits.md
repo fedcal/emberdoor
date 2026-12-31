@@ -86,7 +86,7 @@ Generated from the pages under [Gates](/en/reference/gates/). A rule with an ove
 
 ## What the completion gate refuses
 
-By default `verify-before-claiming` refuses exactly the stops that the gate of 0.3.5 refused, decided by the same code: one of a short list of English phrases, such as "all tests pass" or "ready to merge", in the main session, with no check behind it. It also refuses them in a nested repository without settings of its own, inside a project that has Emberdoor, where 0.3.5 said nothing. It looks for the phrase and not for its meaning, so "it is not ready to merge" and "fixed the bug, I did not run the tests" are refused too, once; the stop that follows is let through. It knows few tools: a real pass of `tox`, `rspec` or `python -m unittest` beside one of its phrases is refused once as well.
+By default `verify-before-claiming` refuses the stops that the gate of 0.3.5 refused, decided by the same code with one repair: one of a short list of English phrases, such as "all tests pass" or "ready to merge", in the main session, with no check behind it. It also refuses them in a nested repository without settings of its own, inside a project that has Emberdoor, where 0.3.5 said nothing. It looks for the phrase and not for its meaning. The repair: a phrase that is plainly denied in its own clause, as in "the change is not ready to merge" or "la modifica non è ready to merge", no longer counts, when the message holds no other phrase of the list. Only a few plain forms are recognised, in English and Italian. A question, a condition, a past tense, a quotation, a table cell and "fixed the bug, I did not run the tests" are still refused, once; the stop that follows is let through. A later sentence that takes the denial back in other words is not seen. It knows few tools: a real pass of `tox`, `rspec` or `python -m unittest` beside one of its phrases is refused once as well.
 
 For every other stop it looks for a claim in the final message and writes a receipt under `.emberdoor/`, which says `verified` only when a check that ran, and shows no failure it recognises, backs the claim. Nothing is shown. So a false claim in another language, in other words or by a subagent is recorded as `not-verified`, and the turn is allowed to end.
 
@@ -96,7 +96,7 @@ The reason is a measurement. On 2026-12-24 the rule was replayed on 628 stops re
 
 | Value | What is refused | Refused of the 628 |
 |---|---|---|
-| `"phrases"` (default) | what the gate of 0.3.5 refused | 0 |
+| `"phrases"` (default) | what the gate of 0.3.5 refused, less the denied phrases | 0 |
 | `"claims"` | also a message that says tests, a build or checks passed, when the record contradicts it or holds nothing; subagents included | 6 |
 
 `verify.warnings: true` shows what the receipt says, to you and, for a subagent, to the agent that started it. It is experimental, with the figure above: about 1 warning in 4 was right.
