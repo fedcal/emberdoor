@@ -85,6 +85,18 @@
       "tests": ["test/engagement-rules.test.mjs"]
     },
     {
+      "id": "guide-a-phase-of-an-authorised-test",
+      "title": "Say what to settle, cover, record and stop for in each of the five phases of a test, only under a permission that covers it now",
+      "driver": "R",
+      "source": "ROADMAP.md, M36",
+      "covered": true,
+      "assets": [
+        { "type": "check", "path": "scripts/test-phase.mjs" },
+        { "type": "skill", "path": "skills/run-test-phase/SKILL.md" }
+      ],
+      "tests": ["test/test-phase.test.mjs"]
+    },
+    {
       "id": "lint-detection-rules",
       "title": "Lint Sigma rules and their ATT&CK tags against a pinned snapshot",
       "driver": "H",
