@@ -2,6 +2,7 @@
   "_comment": "The .emberdoor/config.json keys this plugin reads. The kernel loads this file from enabled plugins and type-checks the keys in `emberdoor doctor` (emberdoor-core/lib/plugin-config.mjs).",
   "namespace": "marketing",
   "keys": {
+    "socialChannels": { "type": "array", "about": "The channels the word social covers in the asset rights register." },
     "limitMaxAgeDays": {
       "type": "number",
       "readBy": [
@@ -93,6 +94,78 @@
         "scripts/check-video.mjs"
       ],
       "description": "Highest true peak in dBFS. No default."
+    },
+    "channelLimits": {
+      "type": "object",
+      "readBy": [
+        "scripts/check-calendar.mjs"
+      ],
+      "description": "{ \"<channel>\": <characters> }: the longest text each channel of the content calendar takes. No default."
+    },
+    "paths": {
+      "type": "object",
+      "readBy": [
+        "scripts/check-segments.mjs",
+        "scripts/check-plan.mjs",
+        "scripts/check-brand-kit.mjs"
+      ],
+      "description": "{ \"plan\", \"segments\", \"brandKit\" }: where these files are."
+    },
+    "utmMediums": {
+      "type": "array",
+      "readBy": [
+        "scripts/check-campaign-links.mjs"
+      ],
+      "description": "The values utm_medium may take. No default."
+    },
+    "listening": {
+      "type": "object",
+      "readBy": [
+        "scripts/listen.mjs"
+      ],
+      "description": "{ \"maxExamples\": 2 }: paraphrased examples shown per theme. No default."
+    },
+    "disclosure": {
+      "type": "object",
+      "readBy": [
+        "scripts/check-partners.mjs"
+      ],
+      "description": "{ \"rulesFile\": \"...\" }: your dated disclosure rules by channel and market."
+    },
+    "report": {
+      "type": "object",
+      "readBy": [
+        "scripts/campaign-report.mjs"
+      ],
+      "description": "The attribution model, export columns and metric ids of the campaign report."
+    },
+    "tracking": {
+      "type": "object",
+      "readBy": [
+        "scripts/tracking-check.mjs"
+      ],
+      "description": "{ \"calls\": [\"track(\"], \"personalData\": [\"email\"] }."
+    },
+    "site": {
+      "type": "object",
+      "readBy": [
+        "scripts/check-site.mjs"
+      ],
+      "description": "{ \"maxDepth\": 3, \"hosts\": [\"example.com\"] }."
+    },
+    "siteHosts": {
+      "type": "array",
+      "readBy": [
+        "scripts/check-paid-search.mjs"
+      ],
+      "description": "The hosts served by the built site."
+    },
+    "allowedDestinations": {
+      "type": "array",
+      "readBy": [
+        "scripts/check-paid-search.mjs"
+      ],
+      "description": "Other addresses an ad may point at."
     }
   }
 }

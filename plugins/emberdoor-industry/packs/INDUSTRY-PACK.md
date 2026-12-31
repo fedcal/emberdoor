@@ -14,7 +14,7 @@ A compliance pack (`emberdoor-legal/packs/PACK-FORMAT.md`) holds controls and is
 | `questions` | One for each fact the pack uses: the question, who can answer, what changes |
 | `references` | Each names one thing: a `law` control of an installed compliance pack, a `standard` of `pendingStandards`, or a `title` with its `source` and `checkedOn` |
 | `pendingStandards` | Title, publisher, address. An edition nobody read is `"unknown"`, with what was tried in `searched` |
-| `records` | What the industry expects: `ownerRole`, where to `locate` it (`globs`, a question to `ask`, or a `decision`), `repoObservable`, `freshness`, `staleWhen`, `check` |
+| `records` | What the industry expects: `ownerRole`, where to `locate` it (`globs`, a question to `ask`, or a `decision`; a glob that starts with `.emberdoor/` is read in the state folder under each of its names), `repoObservable`, `freshness`, `staleWhen`, `check` |
 | `decisions` | Questions only a person answers. `blocks` is `release`, `hardware` or `nothing`; `refuses` are the answers that hold too; `settles` is the fact an answer settles; `each: "hazard"` asks for one record per hazard |
 | `lenses` | One or two sentences for an agent that exists already. No industry adds an agent |
 | `glossary` | Terms in our own words, with what they are not. They become candidates for the memory curator |

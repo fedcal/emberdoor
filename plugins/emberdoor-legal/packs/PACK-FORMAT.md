@@ -124,9 +124,19 @@ Anything not present in the profile is `"unknown"`.
 | `deployment.` | `eu` `us` `multi-region` `saas` `on-prem-customer` `mobile-app` `desktop-app` `embedded-device` |
 | `sector.` | `health` `finance` `insurance` `public` `education` `energy` `transport` `telecom` `water` `digital-infrastructure` `manufacturing` |
 | `product.` | `web-ui` `api-only` `mobile-app` `desktop-app` `cli` `library` `binary-distributed` `connected-device` `ai-system` `genai-feature` `ai-decisions-about-people` `biometric-identification` `automated-employment-decisions` `credit-scoring` `ad-tech` `payments` `marketing-email` |
-| `org.` | `controller` `processor` `sub-processor` `public-body` `us-public-company` `sells-to-us-federal` `sells-to-eu-public-sector` `employees-in-eu` `financial-entity` |
+| `org.` | `controller` `processor` `sub-processor` `public-body` `us-public-company` `sells-to-us-federal` `sells-to-eu-public-sector` `employees-in-eu` `financial-entity` `us-hipaa-regulated` `us-health-records-vendor` |
 | `supplychain.` | `third-party-oss` `distributes-software` `saas-only` `accepts-external-contributions` `ships-model-weights` |
 | `transfers.` | `outside-eea` `to-us` `to-china` `intra-group` |
+
+Two facts settle others, **only in a control whose own `appliesWhen` names them**. There, a yes makes the facts beside it
+true, whatever the profile says of them, so that a wrong or missing answer cannot take the control away, and
+`packs show --profile` lists them in `applicability.implied`. Every other control reads the profile as written: a yes to HIPAA
+says nothing about the CCPA or NIS2. A no, or no answer, settles nothing.
+
+| A yes to | Makes true in that control | Because |
+|---|---|---|
+| `org.us-hipaa-regulated` | `markets.us` `sector.health` | HIPAA binds health care organisations of the United States and their suppliers, also through a customer elsewhere |
+| `org.us-health-records-vendor` | `markets.us` `data.health` | the rule covers health records of citizens and residents of the United States |
 
 Adding a fact means adding it to this table **and** to the profile section of
 `agents/compliance-engine.md`. A pack referencing a fact absent from this table is a defect and

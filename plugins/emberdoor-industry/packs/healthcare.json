@@ -1041,8 +1041,7 @@
       "ownerRole": "quality owner",
       "locate": {
         "globs": [
-          ".emberdoor/ims/**/*.json",
-          ".foundry/ims/**/*.json"
+          ".emberdoor/ims/**/*.json"
         ],
         "ask": "Where are the quality-system records kept?"
       },

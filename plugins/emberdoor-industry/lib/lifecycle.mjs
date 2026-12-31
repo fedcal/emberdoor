@@ -6,7 +6,7 @@
 import { EXIT } from './project.mjs';
 import { idsIn, prefixOf, requirementsIn } from './ids.mjs';
 
-const REQUIREMENTS = ['**/{requirements,requisiti}/**/*.{json,md,csv}', '**/{requirements,requisiti,srs}.{json,md,csv}', '.emberdoor/requirements/**/*.json', '.foundry/requirements/**/*.json'];
+const REQUIREMENTS = ['**/{requirements,requisiti}/**/*.{json,md,csv}', '**/{requirements,requisiti,srs}.{json,md,csv}', '.emberdoor/requirements/**/*.json'];
 export const TESTS = ['**/{test,tests,__tests__,e2e,spec,specs}/**/*.{js,mjs,cjs,ts,tsx,jsx,py,java,kt,go,rs,c,cc,cpp,cs,rb,php,swift,dart,feature,robot,yaml,yml}', '**/*{.test,.spec,_test,Test,Tests,IT}.{js,mjs,cjs,ts,tsx,jsx,py,java,kt,go,rs,c,cc,cpp,cs,rb,php,swift,dart}', '**/test_*.{py,c,cpp}'];
 const DESIGN = ['docs/{adr,decisions,design}/**/*.{md,json}', '**/adr/*.md'];
 const RELEASES = ['**/releases/**/*.{md,json}', '**/release-record*.{md,json}'];

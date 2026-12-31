@@ -86,7 +86,7 @@ export function checkCodeSystems(project, kernel, pack, register, file) {
   const { kit, root } = project;
   const { files, partial } = kit.files(root, SOURCE);
   const used = new Map();
-  for (const f of files.filter((x) => x !== file && !/^\.(?:emberdoor|foundry|claude)\//.test(x))) {
+  for (const f of files.filter((x) => x !== file && !kit.inState(x) && !x.startsWith('.claude/'))) {
     const text = kernel.readInside(root, path.join(root, f)) ?? '';
     for (const s of pack.data?.codeSystems ?? []) { const uri = s.patterns.find((p) => text.includes(p)); if (uri && !used.has(s.id)) used.set(s.id, { ...s, uri, file: f }); }
   }

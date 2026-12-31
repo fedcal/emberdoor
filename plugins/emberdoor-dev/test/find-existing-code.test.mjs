@@ -214,15 +214,21 @@ describe('find-existing: every form in which code gets a name', () => {
     assert.match(r.out, /a\.js:1 {2}big/);
   });
   test('four times the functions do not take sixteen times the work', () => {
-    const cost = (n) => {
+    // The processor clock may move in steps (about 16 ms on Windows), so one short call reads as nothing or as a
+    // whole step. Each size is run again and again until half a second is used, and the cost is the time of one run.
+    const ENOUGH = 500_000; // microseconds, about thirty of the coarsest steps
+    const costOfOne = (n) => {
       const text = Array.from({ length: n }, (_, i) => `/** ${i} */\nexport function f${i}(a) {\n  return a + ${i};\n}\n`).join('');
-      const from = process.cpuUsage().user;
-      assert.equal(definitions({ lang: 'js', text }).length, n);
-      return process.cpuUsage().user - from;
+      const from = process.cpuUsage();
+      for (let runs = 1; ; runs += 1) {
+        assert.equal(definitions({ lang: 'js', text }).length, n);
+        const { user, system } = process.cpuUsage(from);
+        if (user + system >= ENOUGH) return (user + system) / runs;
+      }
     };
-    cost(1500); // the first run also compiles the code
-    const small = Math.max(cost(1500), 5000);
-    assert.ok(cost(6000) < 10 * small, 'processor time, compared with itself, so the speed of the machine does not matter');
+    costOfOne(1500); // the first runs also compile the code
+    const [small, large] = [costOfOne(1500), costOfOne(6000)];
+    assert.ok(large < 10 * small, `processor time of one run, compared with itself: ${Math.round(small)} then ${Math.round(large)} microseconds`);
   });
 });
 
@@ -401,7 +407,8 @@ test('a path to leave out names a folder, a file or a pattern, from the root or 
 
 test('the commands run as they are printed in the skill', () => {
   const page = fs.readFileSync(path.join(SCRIPTS, '..', 'SKILL.md'), 'utf8');
-  const root = repo({ 'src/a.js': BASKET, 'src/shared/b.js': BASKET });
+  const root = repo({ 'src/a.js': BASKET, 'src/shared/b.js': BASKET, 'case.json': /```json\n([\s\S]*?)```/.exec(page)[1], 'handover.md': 'Found: nothing' });
+  for (const args of [['init', '-q', '-b', 'main'], ['add', '-A'], ['-c', 'user.name=t', '-c', 'user.email=t@example.com', '-c', 'commit.gpgsign=false', 'commit', '-qm', 'x']]) assert.equal(spawnSync('git', args, { cwd: root }).status, 0);
   const commands = [...page.matchAll(/^node "\$\{CLAUDE_SKILL_DIR\}\/scripts\/([\w-]+\.mjs)"(.*)$/gm)];
   assert.ok(commands.length >= 2);
   for (const [, script, rest] of commands) {

@@ -48,6 +48,9 @@ The output has three categories. Only the first is a decision this skill reviews
   with no date is listed as undated; an `in-progress` one is listed only once its date has passed.
   Report each with its category and its count. Do not close, renew or supersede them here. An
   undated artifact is never overdue, and it changes the exit code only under `--fail-undated`.
+- **overdue register rows and deliberations**: objectives, assumptions, processes, strategic choices and decisions under
+  `.emberdoor/deliberations/` whose day passed. Report each with its owner. `set-objectives` and `run-premortem` say how to
+  close theirs.
 - A category the output does not mention was not checked. It was not found empty. Say so in the
   report.
 

@@ -3,7 +3,7 @@ title: Gate reference
 description: "One page per Emberdoor gate: when it fires, what it decides, how to configure or override it, and what it does not catch."
 sidebar:
   order: 1
-last_reviewed: "2026-12-25"
+last_reviewed: "2026-12-31"
 ---
 
 Each page below is generated from `hooks.json`, `guard-bash.mjs`, `lib/secrets.mjs` and `gates-prose.mjs` by `site/scripts/gen-gates.mjs`; the example output is captured from the real hook. The concept page [Gates](/en/concepts/gates/) explains how they fit together.
@@ -25,8 +25,15 @@ Each page below is generated from `hooks.json`, `guard-bash.mjs`, `lib/secrets.m
 | [`secrets`](/en/reference/gates/secrets/) | `guard-write.mjs`, `guard-bash.mjs` | deny at `gate` and at `warn` |
 | [`protected-path`](/en/reference/gates/protected-path/) | `guard-write.mjs`, `guard-bash.mjs` | ask at `gate` and at `warn` |
 | [`person-decision`](/en/reference/gates/person-decision/) | `guard-bash.mjs` | ask at `gate` and at `warn` |
+| [`git-discard-work`](/en/reference/gates/git-discard-work/) | `guard-bash.mjs` | ask at `gate` and at `warn` (a skill-injected command: deny) |
+| [`git-commit-default-branch`](/en/reference/gates/git-commit-default-branch/) | `guard-bash.mjs` | by `defaultBranchCommit`: ask (default) or deny (a skill-injected command: deny) |
+| [`project-folder-removal`](/en/reference/gates/project-folder-removal/) | `guard-bash.mjs` | ask at `gate` and at `warn` (a skill-injected command: deny) |
+| [`physical-actuation`](/en/reference/gates/physical-actuation/) | `guard-bash.mjs` | ask at every `enforcement` level; deny with `industry.actuation: "deny"` |
+| [`protected-data-path`](/en/reference/gates/protected-data-path/) | `guard-read.mjs`, `guard-bash.mjs` | deny |
+| [`open-decision`](/en/reference/gates/open-decision/) | `guard-bash.mjs` | ask at `gate` and at `warn` |
 | [`read-before-write`](/en/reference/gates/read-before-write/) | `guard-write.mjs` | ask at `gate` and at `warn` |
 | [`second-state-folder`](/en/reference/gates/second-state-folder/) | `guard-write.mjs`, `guard-bash.mjs` | deny |
+| [`hooks-off`](/en/reference/gates/hooks-off/) | `guard-write.mjs`, `guard-bash.mjs` | ask at `gate` and at `warn` (a skill-injected command: deny) |
 | [`emberdoor-config`](/en/reference/gates/emberdoor-config/) | `guard-write.mjs` | ask at `gate` and at `warn` |
 | [`verify-before-claiming`](/en/reference/gates/verify-before-claiming/) | `stop-verify.mjs` | block at `gate` and at `warn` |
 | [`subagent-firewall`](/en/reference/gates/subagent-firewall/) | `subagent-firewall.mjs` | block at `gate` and at `warn` |

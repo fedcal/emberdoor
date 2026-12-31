@@ -72,7 +72,7 @@ blocked. The [changelog](/en/project/changelog/) says what each release changed.
 Append `#<ref>` to the marketplace source to pin it to a branch or tag:
 
 ```bash
-claude plugin marketplace add fedcal/emberdoor#v0.3.9
+claude plugin marketplace add fedcal/emberdoor#v0.3.10
 ```
 
 You then read the catalog as it stood at that tag, and install the versions it lists. Emberdoor's own
@@ -90,7 +90,7 @@ relative-path sources, so those tags live in `fedcal/emberdoor`, beside the rele
 | Tag | Meaning |
 |---|---|
 | `vX.Y.Z` | The release of the whole repository. The identity of a release; never moved. |
-| `emberdoor-core--vX.Y.Z` (and one for each of the 31 plugins) | The same commit, named so a dependency range can find it. |
+| `emberdoor-core--vX.Y.Z` (and one for each of the 35 plugins) | The same commit, named so a dependency range can find it. |
 
 What the documentation says happens, and why the tags matter:
 
@@ -174,6 +174,7 @@ Emberdoor uninstall (dry run: nothing is changed; pass --apply to act), 17 recor
   drift .claude/skills/runbook/SKILL.md
   edit settings.json: remove SessionStart hook
   edit settings.json: remove UserPromptSubmit hook
+  edit settings.json: remove PreToolUse hook
   edit settings.json: remove PreToolUse hook
   edit settings.json: remove PreToolUse hook
   edit settings.json: remove PreToolUse hook

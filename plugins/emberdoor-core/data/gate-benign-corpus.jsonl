@@ -118,3 +118,15 @@
 {"id":"open-decision-8","gate":"open-decision","command":"gh release view v1.0.0"}
 {"id":"open-decision-9","gate":"open-decision","command":"docker build -t app ."}
 {"id":"open-decision-10","gate":"open-decision","command":"npm test"}
+{"id":"git-discard-work-1","gate":"git-discard-work","command":"git worktree remove ../done"}
+{"id":"git-discard-work-2","gate":"git-discard-work","command":"git branch -d merged"}
+{"id":"git-discard-work-3","gate":"git-discard-work","command":"git checkout -- docs/a.md"}
+{"id":"git-discard-work-4","gate":"git-discard-work","command":"git stash list"}
+{"id":"git-commit-default-branch-1","gate":"git-commit-default-branch","command":"git switch -c fix/a && git commit -m \"a\""}
+{"id":"git-commit-default-branch-2","gate":"git-commit-default-branch","command":"git commit --dry-run"}
+{"id":"git-commit-default-branch-3","gate":"git-commit-default-branch","command":"git log --grep=\"git commit\""}
+{"id":"git-commit-default-branch-4","gate":"git-commit-default-branch","command":"git status"}
+{"id":"project-folder-removal-1","gate":"project-folder-removal","command":"rm -r build"}
+{"id":"project-folder-removal-2","gate":"project-folder-removal","command":"mv docs/a.md docs/b.md"}
+{"id":"project-folder-removal-3","gate":"project-folder-removal","command":"rmdir empty"}
+{"id":"project-folder-removal-4","gate":"project-folder-removal","command":"cp -r docs ../copy"}

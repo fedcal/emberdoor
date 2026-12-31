@@ -26,13 +26,14 @@ function renderConfig(lang) {
   const empty = fs.mkdtempSync(path.join(os.tmpdir(), 'emberdoor-gen-'));
   const defaults = config(empty);
   fs.rmSync(empty, { recursive: true, force: true });
-  const names = [...Object.keys(defaults), 'scale', 'connectors'].filter((k, i, a) => a.indexOf(k) === i);
+  const names = [...Object.keys(defaults), 'scale', 'connectors', 'industry'].filter((k, i, a) => a.indexOf(k) === i);
   const missing = names.filter((k) => !KEYS[k]);
   if (missing.length) throw new Error(`config-keys.json lacks: ${missing.join(', ')}`);
   const extra = Object.keys(KEYS).filter((k) => !names.includes(k));
   if (extra.length) throw new Error(`config-keys.json has keys the kernel does not default: ${extra.join(', ')}`);
   const show = (k) => {
-    if (k === 'scale' || k === 'connectors') return k === 'scale' ? '—' : code('{}');
+    if (['scale', 'industry'].includes(k)) return '—';
+    if (k === 'connectors') return code('{}');
     const v = defaults[k];
     if (k === 'protectedPaths') return H[lang].n(v.length);
     return code(JSON.stringify(v));

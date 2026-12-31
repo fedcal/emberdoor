@@ -1,0 +1,13 @@
+{
+  "_comment": "emberdoor-sustainability: the .emberdoor/config.json keys this plugin reads. The kernel loads this file from enabled plugins and type-checks the keys in `emberdoor doctor`.",
+  "namespace": "sustainability",
+  "keys": {
+    "factorsFile": {
+      "type": "string",
+      "readBy": [
+        "scripts/emissions-inventory.mjs"
+      ],
+      "description": "The project file that holds your emission factors. No factor is shipped: without this key and without `--factors`, the inventory answers 2."
+    }
+  }
+}

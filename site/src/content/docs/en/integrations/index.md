@@ -62,7 +62,7 @@ Examples of MCP tool names and how the gate classes them today:
 | `mcp__github__delete_file` | `irreversible` | yes |
 | `mcp__atlassian__createJiraIssue` | `outward` | yes |
 | `mcp__slack__slack_send_message` | `outward` | yes |
-| `mcp__slack__slack_read_channel` | `outward` | yes |
+| `mcp__slack__slack_read_channel` | `read` | no |
 | `mcp__linear__list_issues` | `read` | no |
 | `mcp__linear__save_issue` | `outward` | yes |
 | `mcp__gitlab__create_merge_request` | `outward` | yes |

@@ -11,6 +11,16 @@
       "type": "number",
       "readBy": ["registers/skill-needs.json"],
       "description": "How many hours a week the whole project can count on. No default: without it `emberdoor register check skill-needs` answers 2."
+    },
+    "accessInactiveDays": {
+      "type": "number",
+      "readBy": ["scripts/access-review.mjs"],
+      "description": "After how many days without use an account that stays needs a written reason. No default: without it `access-review.mjs` answers 2."
+    },
+    "accessReviewDays": {
+      "type": "number",
+      "readBy": ["scripts/access-review.mjs"],
+      "description": "How many days may pass between two reviews of one system. No default: without it `access-review.mjs` answers 2."
     }
   }
 }

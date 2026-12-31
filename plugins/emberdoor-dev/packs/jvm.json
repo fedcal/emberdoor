@@ -1,0 +1,155 @@
+{
+  "schema": "pack.v3",
+  "pack": {
+    "id": "jvm",
+    "kind": "stack",
+    "name": "Java, Kotlin and the JVM",
+    "scope": "A Maven or Gradle project on the JVM: the Java release it compiles for, pooled virtual threads, the Jakarta namespace, and the support dates of what it declares.",
+    "lastReviewed": null
+  },
+  "boundary": {
+    "never": [
+      "says that code is correct or secure: it reports what these checks can see",
+      "starts Maven, Gradle or a JDK, downloads a dependency or changes a file of the project",
+      "reports a value declared in one file as the effective one when a parent or a profile can change it",
+      "gives a verdict on the licence of a JDK: that question goes to emberdoor-legal"
+    ],
+    "notCovered": [
+      "Kotlin, Micronaut and Jakarta EE coding conventions: no rule comes from them",
+      "Micronaut support dates: no dated policy page was read",
+      "Properties given on the command line, in settings.xml or by a plugin",
+      "Whether a Gradle toolchain of one script applies to another",
+      "Which JDK distribution is used and under which licence: Oracle JDK updates have licence terms that depend on the version and the date, ask emberdoor-legal"
+    ]
+  },
+  "stack": {
+    "detect": {
+      "stacks": [
+        "maven",
+        "gradle"
+      ]
+    },
+    "verify": [
+      {
+        "kind": "test",
+        "command": "mvn verify"
+      },
+      {
+        "kind": "test",
+        "command": "./gradlew check"
+      }
+    ],
+    "lifecycle": [
+      "java"
+    ],
+    "checks": [
+      {
+        "id": "maven-release",
+        "title": "The Maven build does not say which Java release it compiles for",
+        "severity": "medium",
+        "kind": "script",
+        "target": "scripts/jvm/check.mjs",
+        "args": [
+          "maven-release"
+        ],
+        "needs": [
+          {
+            "kind": "glob",
+            "target": "**/pom.xml"
+          }
+        ],
+        "failureMode": "The build succeeds and fails on the target JVM with a missing method, because the code used an API newer than the release meant.",
+        "remedy": "Set <release> (or maven.compiler.release) to the number of the release, 8 and not 1.8.",
+        "source": {
+          "title": "Setting the --release of the Java compiler, Apache Maven",
+          "url": "https://maven.apache.org/plugins/maven-compiler-plugin/examples/set-compiler-release.html",
+          "checkedOn": "2026-12-31"
+        }
+      },
+      {
+        "id": "gradle-target",
+        "title": "Gradle sets compatibility levels and no toolchain or release",
+        "severity": "medium",
+        "kind": "script",
+        "target": "scripts/jvm/check.mjs",
+        "args": [
+          "gradle-target"
+        ],
+        "needs": [
+          {
+            "kind": "glob",
+            "target": "**/*.gradle*"
+          }
+        ],
+        "failureMode": "Two machines build with two JDKs, and newer APIs reach a target that does not have them.",
+        "remedy": "Declare a Java toolchain, or set options.release for strict cross-compilation.",
+        "source": {
+          "title": "Toolchains for JVM projects, Gradle",
+          "url": "https://docs.gradle.org/current/userguide/toolchains.html",
+          "checkedOn": "2026-12-31"
+        }
+      },
+      {
+        "id": "virtual-thread-pool",
+        "title": "Virtual threads are pooled",
+        "severity": "medium",
+        "kind": "script",
+        "target": "scripts/jvm/check.mjs",
+        "args": [
+          "virtual-thread-pool"
+        ],
+        "needs": [
+          {
+            "kind": "glob",
+            "target": "**/*.{java,kt}"
+          }
+        ],
+        "failureMode": "The pool limits concurrency by accident and keeps per-thread state alive: the reason to use virtual threads is lost.",
+        "remedy": "Use Executors.newVirtualThreadPerTaskExecutor, and a Semaphore where a resource is scarce.",
+        "source": {
+          "title": "Virtual Threads, Java SE 25 Core Libraries",
+          "url": "https://docs.oracle.com/en/java/javase/25/core/virtual-threads.html",
+          "checkedOn": "2026-12-31"
+        }
+      },
+      {
+        "id": "javax-namespace",
+        "title": "A javax import where the build names Jakarta EE 9 or later",
+        "severity": "high",
+        "kind": "script",
+        "target": "scripts/jvm/check.mjs",
+        "args": [
+          "javax-namespace"
+        ],
+        "needs": [
+          {
+            "kind": "glob",
+            "target": "**/*.{java,kt}"
+          }
+        ],
+        "failureMode": "The class compiles against an old library left on the path and is ignored by the container: an entity, filter or endpoint that does nothing.",
+        "remedy": "Change the import to jakarta.* and remove the javax artifact.",
+        "source": {
+          "title": "javax to jakarta namespace, Jakarta EE",
+          "url": "https://jakarta.ee/blogs/javax-jakartaee-namespace-ecosystem-progress/",
+          "checkedOn": "2026-12-31"
+        }
+      }
+    ],
+    "tools": [],
+    "reading": [
+      {
+        "id": "pinning",
+        "title": "Virtual thread pinning depends on the JDK",
+        "look": "On JDK 21 a blocking call inside synchronized pins the carrier; the JDK 25 guide lists only native and foreign calls. Read the advice for the JDK in use before changing locks.",
+        "severity": "low",
+        "failureMode": "Advice written for one JDK is applied to another: locks are rewritten for nothing, or pinning goes unnoticed.",
+        "source": {
+          "title": "Virtual Threads, Java SE 21 Core Libraries",
+          "url": "https://docs.oracle.com/en/java/javase/21/core/virtual-threads.html",
+          "checkedOn": "2026-12-31"
+        }
+      }
+    ]
+  }
+}

@@ -38,7 +38,7 @@ const made = [];
 after(() => { for (const d of made) fs.rmSync(d, { recursive: true, force: true }); });
 
 const LOOSE = {
-  enforcement: 'off', secretScan: false, readBeforeWrite: false, verifyOnStop: false, protectedPaths: [],
+  enforcement: 'off', secretScan: false, readBeforeWrite: false, defaultBranchCommit: 'off', verifyOnStop: false, protectedPaths: [],
   indexTokenBudget: 90000, handoffSummaryTokenBudget: 90000, lateral: { enabled: false }, lateralStrike: 'off',
   memoryRetrieval: { maxFacts: 90, minScore: 0, promptMinScore: 0 }, tokenBudgets: { audit: { tokens: 900000 } },
   scale: 'solo', runtime: { unsupported: 'warn' }, hookTiming: true, diagnose: { maxFieldChars: 2000, export: true },
@@ -48,7 +48,7 @@ const LOOSE = {
   industry: { actuation: 'ask', packs: ['retail-consumer'] },
 };
 const STRICT = {
-  enforcement: 'gate', secretScan: true, readBeforeWrite: true, verifyOnStop: true, protectedPaths: ['only/here/**'],
+  enforcement: 'gate', secretScan: true, readBeforeWrite: true, defaultBranchCommit: 'deny', verifyOnStop: true, protectedPaths: ['only/here/**'],
   indexTokenBudget: 100, handoffSummaryTokenBudget: 50, lateral: { enabled: true }, lateralStrike: 'block',
   memoryRetrieval: { maxFacts: 1, minScore: 5, promptMinScore: 9 }, tokenBudgets: { audit: { tokens: 10 } },
   scale: 'enterprise', runtime: { unsupported: 'block' }, hookTiming: false, diagnose: { maxFieldChars: 100, export: false },
@@ -57,7 +57,7 @@ const STRICT = {
   tdd: { level: 'warn', failFirst: true }, stacks: { packs: ['two'] },
   industry: { actuation: 'deny', protectedDataPaths: ['data/patients'], actuationCommands: ['move-arm'], packs: ['healthcare'] },
 };
-const MIXED = { ...LOOSE, enforcement: 'warn', secretScan: true, scale: 'sme', lateralStrike: 'warn' };
+const MIXED = { ...LOOSE, enforcement: 'warn', secretScan: true, scale: 'sme', lateralStrike: 'warn', defaultBranchCommit: 'ask' };
 
 /** What a state folder can look like on disk. `other` is the sibling folder's name. */
 const SHAPES = {
@@ -103,6 +103,7 @@ const AT_LEAST = {
   enforcement: notLower('off', 'warn', 'gate'),
   protectedPaths: (pair, one) => subset(one, pair),
   readBeforeWrite: stillOn,
+  defaultBranchCommit: notLower('off', 'ask', 'deny'),
   secretScan: stillOn,
   verifyOnStop: stillOn,
   verify: (pair, one) => notLowerIn('gate', 'phrase', 'receipt')(pair, one) && notLowerIn('refuse', 'phrases', 'claims')(pair, one) && notLowerIn('unrecognised', 'silent', 'claim')(pair, one)

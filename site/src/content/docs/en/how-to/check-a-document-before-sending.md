@@ -24,7 +24,7 @@ emberdoor document check offer.docx
 | Exit | Meaning |
 |---|---|
 | `0` | Nothing was found in the classes looked at, in the parts listed below as read. The result is **review**: you still have to read the file |
-| `1` | Something was found. Each line names the class, the part of the file and the position |
+| `1` | Something was found. Each line names the class, the part of the file and the position. It stays `1` when an embedded file was also left unchecked, and the result line says both |
 | `2` | The file, or a file embedded in it, could not be checked. It does not mean that the file is clean |
 
 Exit `2` covers: a PDF, the old `.doc`, `.xls` and `.ppt` formats, `.xlsb`, a file locked with a password;
@@ -58,7 +58,8 @@ a run stopped after 60 seconds.
 
 - White text on white, text inside pictures and anything covered by another shape.
 - Data inside embedded objects, such as the workbook behind a chart. The output names
-  each embedded file as not checked and the check exits `2`, with what it found in the rest still listed.
+  each embedded file as not checked. With nothing found in the rest the check exits `2`; with something
+  found it exits `1` and says both.
   Check each embedded file alone, then accept them with `--allow embedded-files`.
 - Picture metadata, including images written as SVG.
 - VML drawings, the older kind of shape, and the data other programs keep as custom XML.

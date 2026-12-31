@@ -33,7 +33,8 @@ passa come richiesta una Edit su questi file.
 
 Gli id sovrascrivibili sono otto delle nove regole Bash (`rm-recursive-force`,
 `git-push-force`, `git-reset-hard-remote`, `git-clean-force`, `db-drop`, `chmod-777`,
-`curl-pipe-shell`, `history-rewrite`) più `protected-path` e `read-before-write`. La nona,
+`curl-pipe-shell`, `history-rewrite`) più `git-discard-work`,
+`git-commit-default-branch`, `protected-path` e `read-before-write`. La nona,
 `emberdoor-config-write`, non ha override: protegge lo stesso `overrides.json`, quindi una voce che
 la nomina non ha alcun effetto. Il rilevamento dei
 segreti, il controllo di completamento, il firewall dei subagenti e il gate dei connettori non hanno
@@ -71,6 +72,7 @@ Modifica `.emberdoor/config.json`. Un valore del tipo sbagliato viene ignorato c
 | `secretScan` | booleano | `true` | `false` spegne ogni rilevatore di segreti. |
 | `verifyOnStop` | booleano | `true` | `false` spegne il controllo delle dichiarazioni di completamento. |
 | `readBeforeWrite` | booleano | `true` | `false` spegne l'escalation read-before-write. |
+| `defaultBranchCommit` | `"off"`, `"ask"`, `"deny"` | `"ask"` | Che cosa succede quando Claude fa un commit sul ramo predefinito. `deny` rifiuta anche con `enforcement: "warn"`; `off` non dice nulla. |
 | `protectedPaths` | array di glob | circa 40 glob integrati | Sostituisce la lista. Un profilo può aggiungere ma mai rimuovere i default. |
 | `handoffSummaryTokenBudget` | numero positivo | `300` | Una risposta di un subagente oltre tre volte questo valore viene rifiutata. |
 | `connectors.gate` | booleano | attivo se assente | `false` spegne il gate dei connettori. |

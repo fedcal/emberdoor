@@ -160,7 +160,8 @@ test('an embedded workbook that nobody opened is not measured, unless that is al
   const notes = book('Sheet1.xlsx', { notes: 'Do not mention the delay' });
   assert.equal(check(notes, '--allow', 'speaker-notes').status, 2, 'another note allowed does not cover it');
   const both = check(notes);
-  assert.equal(both.status, 2);
+  assert.equal(both.status, 1, 'something found beside something not opened is a fault (ROADMAP 5.26)');
+  assert.match(both.stdout, /Result: 1 item\(s\).*could not measure: 1 embedded file\(s\) not checked.*--allow embedded-files.*Exit 1\.$/m);
   assert.match(both.stdout, /speaker-notes {2}ppt.*1 item\(s\) in 1 class/s, 'what was found is still printed');
   assert.equal(check(notes, '--allow', 'embedded-files').status, 1);
   const allowed = check(notes, '--allow', 'speaker-notes,embedded-files');

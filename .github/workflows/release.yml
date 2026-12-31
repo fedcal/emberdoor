@@ -115,6 +115,7 @@ jobs:
     timeout-minutes: 10
     permissions:
       contents: write # creates the release
+      actions: read # to download the hook timings of the Validate run
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -137,6 +138,23 @@ jobs:
           flags=(--verify-tag)
           [[ "$VERSION" == *-* ]] && flags+=(--prerelease)
           gh release create "$TAG" --repo "$GITHUB_REPOSITORY" --title "Emberdoor $TAG" --notes-file "$notes" "${flags[@]}"
+
+      - name: Publish the hook timings of the tagged commit with the release (ROADMAP M100)
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SHA: ${{ needs.verify.outputs.sha }}
+        run: |
+          set -euo pipefail
+          run=$(gh run list --workflow validate.yml --commit "$SHA" --status success --limit 1 \
+            --repo "$GITHUB_REPOSITORY" --json databaseId --jq '.[0].databaseId // empty')
+          test -n "$run" || { echo "::error::no successful Validate run to take the timings from"; exit 1; }
+          # A run made before the timings were kept has none: said in the log, and a re-run of an old tag goes on.
+          # Any other failure of the download fails the step.
+          count=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$run/artifacts" --paginate \
+            --jq '.artifacts[] | select(.name | startswith("bench-hooks-")) | .name' | wc -l)
+          if [ "$count" -eq 0 ]; then echo "::warning::the Validate run $run holds no hook timings; none published"; exit 0; fi
+          gh run download "$run" --repo "$GITHUB_REPOSITORY" --pattern 'bench-hooks-*' --dir "$RUNNER_TEMP/bench"
+          gh release upload "$TAG" "$RUNNER_TEMP"/bench/*/bench-hooks-*.json --clobber --repo "$GITHUB_REPOSITORY"
 
   smoke-install:
     name: Smoke install of the tag in a clean Claude Code config

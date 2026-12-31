@@ -162,6 +162,7 @@ All thirty-one plugins and the marketplace move to `VERSION` in one commit.
    ```bash
    grep -h '"version": "\^' "$REL"/plugins/*/.claude-plugin/plugin.json | sort -u   # expect exactly one line, the new minor
    ```
+   **At a patch bump too:** `node scripts/release-tags.mjs --check` exits `1` when a range still allows a published core that cannot read a pack format or a register rule the plugin ships: raise that range to `VERSION`. It needs the tags (`git fetch --tags`).
 3. `CHANGELOG.md`: turn `## [Unreleased]` into `## [X.Y.Z] — YYYY-MM-DD` and add an empty
    `## [Unreleased]` above it. Compare the new section with every earlier released section and delete
    each bullet already released (trap 9). The two site changelog pages are generated from this file
@@ -196,7 +197,7 @@ All thirty-one plugins and the marketplace move to `VERSION` in one commit.
 ```bash
 (cd "$REL" && node scripts/validate-assets.mjs)
 (cd "$REL" && node scripts/rename/rename.mjs --check)
-(cd "$REL" && node --test 'plugins/*/test/*.test.mjs' </dev/null)
+(cd "$REL" && node --test --test-timeout=600000 'plugins/*/test/*.test.mjs' </dev/null)
 (cd "$REL" && node scripts/gen-plugin-readmes.mjs --check)
 (cd "$REL" && node scripts/release-tags.mjs --check)
 (cd "$REL/site" && npm ci && npm run gen && npm run gen:check && npm run build && npm run check:links)
@@ -209,7 +210,7 @@ Expected, in order:
 - Unit tests: `fail 0`. At 0.3.1 the count was 2669 passing; it only grows. The figure is typed by hand in `README.md`, `README.it.md` and the two `start/why-emberdoor` pages, and `npm run gen` fails until they match `npm run refresh:tests` (found on 0.3.1).
 - `gen-plugin-readmes --check`: exit 0. If it fails, run it without `--check`, commit, run again
   (two test files fail until the READMEs are regenerated).
-- `release-tags --check`: "31 plugins, marketplace and CHANGELOG agree on X.Y.Z (working tree)".
+- `release-tags --check`: "32 plugins, marketplace and CHANGELOG agree on X.Y.Z (working tree)".
   Exit 1 names the offending file; exit 2 means nothing could be read.
 - Site: `npm run gen` runs 32 generators; `gen:check` ends clean; the build ends with "Complete!". The
   build runs `check-meta` as part of it; `check:links` is the separate last command and exits 0.
@@ -227,7 +228,7 @@ The whole suite in a bare environment, with no `claude` on `PATH` (a CI runner h
 ```bash
 BARE=$(mktemp -d); mkdir "$BARE/bin" "$BARE/home"; ln -s "$(command -v node)" "$BARE/bin/node"; ln -s "$(command -v npm)" "$BARE/bin/npm"
 (cd "$REL" && env -i HOME="$BARE/home" PATH="$BARE/bin:/usr/bin:/bin:/sbin" TMPDIR="${TMPDIR:-/tmp}" sh -c \
-  "if command -v claude; then echo 'claude is on PATH: not bare'; exit 2; fi; node --test 'plugins/*/test/*.test.mjs'" </dev/null)
+  "if command -v claude; then echo 'claude is on PATH: not bare'; exit 2; fi; node --test --test-timeout=600000 'plugins/*/test/*.test.mjs'" </dev/null)
 ```
 
 `/sbin` is on that `PATH` because macOS keeps `sha256sum` there, and the deploy template tests need it, as
@@ -242,7 +243,8 @@ Coverage, exactly as the Linux job of `.github/workflows/validate.yml` runs it (
 that file if they differ):
 
 ```bash
-(cd "$REL" && node --test --experimental-test-coverage --test-coverage-lines=96 \
+(cd "$REL" && node --test --test-timeout=600000 \
+  --experimental-test-coverage --test-coverage-lines=96 \
   --test-coverage-branches=82 --test-coverage-functions=94 'plugins/*/test/*.test.mjs' </dev/null)
 ```
 
@@ -630,8 +632,10 @@ Each: symptom, cause, remedy. The first group was met on 2026-12-08, the second 
     passing the directory reports `MODULE_NOT_FOUND`.
 17. **`base` matters for Pages project sites.** With `base: ''`, every internal link must
     include it. A link written as `/en/start/` 404s in production while working in `astro dev`.
-18. **Some official sources block automated checks** (403 from `hhs.gov`, `iso.org`). A 403 is not a
+18. **Some official sources block automated checks** (403 from `hhs.gov`). A 403 is not a
     dead link, but it is also not verification: annotate it rather than claiming the URL was checked.
+    The ISO site is never opened by a program and never linked: name a standard by its number, and take
+    its edition and dates from ISO Open Data (decided by the maintainer on 2026-12-31).
 19. **Writing the documentation from the source is a code review.** Drafting the reference pages
     against the implementation surfaced seven defects the test suite did not: an expired override still
     suppressing a gate, facts that failed their own schema, an index that exceeded the budget it

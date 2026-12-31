@@ -3,11 +3,11 @@ title: Hooks and gates
 description: Every Emberdoor hook — event, matcher, what it blocks, the exact message it returns and the documented override path.
 sidebar:
   order: 3
-last_reviewed: "2026-12-24"
+last_reviewed: "2026-12-31"
 ---
 
 <!-- gen:summary -->
-`emberdoor-core` registers 16 hook scripts on 12 events in `plugins/emberdoor-core/hooks/hooks.json`, in 20 entries (`guard-bash.mjs` is registered four times: `Bash` and `PowerShell`, each on `PreToolUse` and `PreSkillShellCommand`; on `PreToolUse` the first also covers the `Monitor` tool). Every entry that sets `onFailure: "block"` is a gate: `guard-bash.mjs`, `guard-write.mjs`, `connector-gate.mjs`.
+`emberdoor-core` registers 17 hook scripts on 12 events in `plugins/emberdoor-core/hooks/hooks.json`, in 21 entries (`guard-bash.mjs` is registered four times: `Bash` and `PowerShell`, each on `PreToolUse` and `PreSkillShellCommand`; on `PreToolUse` the first also covers the `Monitor` tool). Every entry that sets `onFailure: "block"` is a gate: `guard-bash.mjs`, `guard-write.mjs`, `guard-read.mjs`, `connector-gate.mjs`.
 <!-- /gen:summary -->
 
 All entries use hook *exec form* (`command` + `args`, never a shell pipeline), so they run unmodified on Linux, macOS and Windows.
@@ -26,6 +26,7 @@ metric.
 | `PreToolUse` | `Bash\|Monitor` | `guard-bash.mjs` | 15 s | `block` |
 | `PreToolUse` | `PowerShell` | `guard-bash.mjs` | 15 s | `block` |
 | `PreToolUse` | `Write\|Edit\|NotebookEdit` | `guard-write.mjs` | 15 s | `block` |
+| `PreToolUse` | `Read\|Grep` | `guard-read.mjs` | 15 s | `block` |
 | `PreToolUse` | `mcp__.*` | `connector-gate.mjs` | 15 s | `block` |
 | `PreSkillShellCommand` | `Bash` | `guard-bash.mjs` | 15 s | `block` |
 | `PreSkillShellCommand` | `PowerShell` | `guard-bash.mjs` | 15 s | `block` |
@@ -113,7 +114,7 @@ older versions injected commands run ungated. Commands from the `Bash` tool and 
 <!-- gen:rules -->
 | Rule id | Reason shown to the model | Gate page |
 |---|---|---|
-| `emberdoor-config-write` | This command writes Emberdoor's own configuration (.emberdoor/config.json, overrides.json or approvals.json, or the .emberdoor directory itself), or the gate cannot prove that it does not, so a harmless command can be refused too. Create or edit an ordinary file whose text names these files with the Write or Edit tool; for an issue, a pull request or a commit, put the text in such a file and pass --body-file, or -F to git commit. The configuration decides whether every gate is on, so a person changes it, in an editor or in a reviewed commit. .emberdoor/decisions.jsonl is refused in the same way: only a person's own command writes it. To read one of these files, use the Read tool, or a plain `cat` in a command of its own. | [gate page](/en/reference/gates/emberdoor-config-write/) |
+| `emberdoor-config-write` | This command writes Emberdoor's own configuration (.emberdoor/config.json, overrides.json or approvals.json, or the .emberdoor directory itself), or the gate cannot prove that it does not, so a harmless command can be refused too. Create or edit an ordinary file whose text names these files with the Write or Edit tool; for an issue, a pull request or a commit, put the text in such a file and pass --body-file, or -F to git commit. The configuration decides whether every gate is on, so a person changes it, in an editor or in a reviewed commit. .emberdoor/decisions.jsonl is refused in the same way: only a person's own command writes it. To read one of these files, use the Read tool, or a plain `cat` in a command of its own; the same holds for a folder whose name only ends in `.emberdoor`. To move or remove a copy such as `config.json.bak`, do it in a call of its own, without another program. | [gate page](/en/reference/gates/emberdoor-config-write/) |
 | `rm-recursive-force` | Recursive forced delete. Delete specific paths, or move them to a scratch directory first. | [gate page](/en/reference/gates/rm-recursive-force/) |
 | `git-push-force` | Force push rewrites shared history. Use --force-with-lease, and never on the default branch. | [gate page](/en/reference/gates/git-push-force/) |
 | `git-reset-hard-remote` | Discards every local commit and working change down to that ref. Stash or branch first. | [gate page](/en/reference/gates/git-reset-hard-remote/) |
@@ -189,7 +190,9 @@ If this is a placeholder, make it obviously fake (e.g. "REDACTED") or use a .exa
 ```
 
 This gate has **no override**. If the value is a placeholder, make it obviously fake or move it to
-a `.example` file; if it is real, it should not be in a tracked file at all.
+a `.example` file; if it is real, it should not be in a tracked file at all. In a database
+address the placeholder must be the whole password: `REDACTED`, `<your-password>`, `${DB_PASSWORD}` or
+`$DB_PASSWORD`. The message then gives an example that passes.
 
 ### Protected paths — escalate
 
@@ -203,6 +206,14 @@ Changes here affect CI, dependency integrity or applied migrations. Confirm this
 ```
 
 Overridable with the gate id `protected-path`.
+
+### Work that can be lost, and a commit on the default branch — escalate
+
+The shell gate asks before a git command that can throw work away
+([git-discard-work](/en/reference/gates/git-discard-work/)), before `git commit` on the default branch
+([git-commit-default-branch](/en/reference/gates/git-commit-default-branch/)) and before the folder of the project is
+deleted or moved ([project-folder-removal](/en/reference/gates/project-folder-removal/)). In headless mode the ask is a
+denial, and the message says how to go on. A project sets the level for commits with `defaultBranchCommit`.
 
 ### A person's decision — escalate
 
@@ -410,8 +421,8 @@ the usage event. A pattern cannot recognise an address or a folder already writt
 
 | Script | Reads | Writes |
 |---|---|---|
-| `session-start.mjs` | `.emberdoor/memory/INDEX.md`, runbooks, the correction-candidate count (and `emberdoor/corrections.key`, which it makes when there is none and the list holds sessions), `profiles/scales.json` (for the model-override line), `git` branch, status and last commit | `INDEX.md` only when it is missing; context on stdout |
-| `prompt-context.mjs` | the prompt (ignored under 12 characters), memory facts, runbook triggers | correction candidates to `.emberdoor/scratch/corrections/candidates.jsonl` (the matched sentence, or only the kind of secret it seemed to hold, and the ids of the sessions that said it); a fact, once the same harmless preference was stated in `learning.correctionSessions` sessions, and a hash of its words in `.emberdoor/memory/learned.jsonl`; `emberdoor/corrections.key` in your Claude Code settings folder (`CLAUDE_CONFIG_DIR`, or `~/.claude`), made when there is none and a correction is captured or a stored one is read; context on stdout |
+| `session-start.mjs` | `.emberdoor/memory/INDEX.md`, runbooks, the correction-candidate count, `profiles/scales.json` (for the model-override line), `git` branch, status and last commit | `INDEX.md` only when it is missing; context on stdout |
+| `prompt-context.mjs` | the prompt (ignored under 12 characters), memory facts, runbook triggers | correction candidates to `.emberdoor/scratch/corrections/candidates.jsonl` (the matched sentence, or only the kind of secret it seemed to hold, and the ids of the sessions that said it); a fact, once the same harmless preference was stated in `learning.correctionSessions` sessions, and a hash of its words in `.emberdoor/memory/learned.jsonl`; `emberdoor/corrections.key` in your Claude Code settings folder (`CLAUDE_CONFIG_DIR`, or `~/.claude`), with a `.gitignore` beside it, made when a correction is captured, `learning.correctionSessions` is on and there is none or it was cut short; context on stdout |
 | `guard-bash.mjs` | the command, `.emberdoor/config.json` and `overrides.json` of every governing `.emberdoor/` | metrics `gate_blocked`, `gate_override_used` |
 | `guard-write.mjs` | the written text, the target path, `.emberdoor/config.json` and `overrides.json`, the session read ledger | metrics `gate_blocked`, `gate_escalated`, `gate_override_used` |
 | `connector-gate.mjs` | the MCP tool name (never its input), `data/outward-tools.json`, `profiles/scales.json`, `.emberdoor/approvals.json` | metrics `gate_escalated`, `gate_blocked` |
@@ -450,7 +461,8 @@ Rule-based gates read `.emberdoor/overrides.json`, created by `emberdoor init`:
 - Writing `overrides.json` is always confirmed on Write and Edit, and denied from the shell by
   `emberdoor-config-write`.
 
-Overridable gate ids in `emberdoor-core`: the nine Bash rules, `protected-path`, `read-before-write` and
+Overridable gate ids in `emberdoor-core`: the nine Bash rules, `git-discard-work`,
+`git-commit-default-branch`, `protected-path`, `read-before-write` and
 `runtime-unsupported`.
 
 Not overridable per rule: credential detection (fix the value instead), the context firewall

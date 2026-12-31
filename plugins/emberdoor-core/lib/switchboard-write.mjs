@@ -35,18 +35,21 @@
  * Not covered: a name assembled from pieces in an interpreter (`'.fou'+'ndry'`), a script file or Makefile that
  * writes it, an archive or patch extracted at the project root whose members name `.emberdoor/…`, git commands that
  * rewrite tracked files wholesale (checkout of a branch, reset, stash, `git clean` with no path), and any command that
- * deletes or moves a directory CONTAINING `.emberdoor` without naming it (`rm -r` of the project root; a command that
- * walks the folders is asked, lib/walked-files.mjs). Linear in the command's length; the glob matcher is a DP over the
+ * deletes or moves a directory CONTAINING `.emberdoor` without naming it (`rm -r` of the project root is asked,
+ * lib/shell-questions.mjs; so is a command that walks the folders, lib/walked-files.mjs). Linear in the command's length; the glob matcher is a DP over the
  * (short) target name, the tracked cwd is capped at MAX_CWD characters, and at most MAX_REALPATH distinct targets touch
  * the disk (past that, a target counts as protected).
  */
 import { deletedByFind } from './find-delete.mjs';
 import { step } from './judge-budget.mjs';
 import path from 'node:path';
+import { driveFolder, driveWord, folderReadings, folderWord, quotedDrive } from './drive-folder.mjs';
 import { SETTINGS_FILES, hardLinkedSettings } from './settings-link.mjs';
 import { foldName } from './fold-name.mjs';
 import { newPlaces, realPlace } from './real-place.mjs';
-import { PRODUCT_NAMES, STATE_DIRS, envNames } from './names.mjs';
+import { STATE_DIRS } from './names.mjs';
+import { settledNames } from './settled-names.mjs';
+import { clearsClaudeCodeForEmberdoorCli } from './switchboard-cli.mjs';
 import { workOf } from './shell-cuts.mjs';
 import { cutsUnknownValue, filledIn, leftByCuts, onlyByCuts, once, valuesOf } from './shell-values.mjs';
 
@@ -159,13 +162,15 @@ export function tokenize(cmd, { dqEscapes = false } = {}) {
   let ws = [];
   let cur = '';
   let [quote, started, dqSubst, literal, pre] = [null, false, false, false, ''];
+  let [from, script] = [0, false]; // where the open quote began in `cur`; is the word a text for another shell?
   const [meta, opened] = [[], []]; // `opened`: for each `(`, the segment before it when that is a `$(`
-  const endWord = () => { if (started || cur) ws.push(cur); cur = ''; started = false; };
+  const endWord = () => { if (started || cur) { ws.push(cur); script = cur === 'eval' || /^-[A-Za-z]{0,16}c$/.test(cur); } cur = ''; started = false; };
   const endSegment = (sep = '') => {
     endWord();
     if (ws.length) { out.push(ws); meta.push({ end: sep, pre, literal, rest: '' }); pre = ''; }
     if (sep === '(' || sep === ')') pre += sep;
     ws = [];
+    script = false;
     literal = false;
   };
   const openLiteral = () => { if (!ws.length && (cur === '' || cur === '@')) literal = true; };
@@ -175,8 +180,10 @@ export function tokenize(cmd, { dqEscapes = false } = {}) {
       if (dqEscapes && quote === '"' && ch === '\\' && DQ_ESCAPABLE.has(cmd[i + 1])) {
         if (cmd[i + 1] !== '\n') cur += cmd[i + 1];
         i += 1;
-      } else if (ch === quote) quote = null;
-      else {
+      } else if (ch === quote) {
+        quote = null;
+        if (!script) cur = quotedDrive(cur, from);
+      } else {
         if (quote === '"' && (ch === '`' || (ch === '$' && cmd[i + 1] === '('))) dqSubst = true;
         cur += ch === '>' ? QUOTED_GT : ch;
       }
@@ -189,9 +196,9 @@ export function tokenize(cmd, { dqEscapes = false } = {}) {
       started = true;
       i = j;
     } else if (ch === '$' && cmd[i + 1] === '"') {
-      openLiteral(); quote = '"'; started = true; i += 1;
+      openLiteral(); quote = '"'; from = cur.length; started = true; i += 1;
     } else if (ch === '"' || ch === "'") {
-      openLiteral(); quote = ch; started = true;
+      openLiteral(); quote = ch; from = cur.length; started = true;
     } else if (ch === '\\' && i + 1 < cmd.length) {
       cur += ch + cmd[i + 1]; started = true; i += 1; // kept: spellings() reads it both ways
     } else if (ch === ';' || ch === '\n' || ch === '(' || ch === ')' || ch === '`') {
@@ -365,7 +372,7 @@ export const isAbsolute = (t) => path.posix.isAbsolute(t) || /^[A-Za-z]:\//.test
 /** The spellings a word can have: escapes removed (bash), or backslashes as separators (Windows). */
 function spellings(word) {
   step(word.length);
-  return [...new Set([toPosix(word), word.replace(/\\(.)/g, '$1')])].map(withSubst);
+  return [...new Set([toPosix(word), word.replace(/\\(.)/g, '$1')].map(driveWord))].map(withSubst);
 }
 
 /** `${NAME` up to its operator: `:-`, `=`, `%`, `/` and the others, also of zsh. The text after it can be the name. */
@@ -436,10 +443,11 @@ function realIsSwitchboard(abs, state) {
   return state.hardLinked.get(real);
 }
 
-export function resolveAgainst(cwd, t) {
+/** The folder or file that `t` names from `cwd`, by the one name that lib/drive-folder.mjs gives it on Windows. */
+export function resolveAgainst(cwd, t, { pwsh = false } = {}) {
   step((cwd?.length ?? 0) + t.length);
-  if (isAbsolute(t)) return path.posix.normalize(t);
-  return path.posix.normalize(path.posix.join(cwd || '.', t));
+  const word = driveWord(t);
+  return driveFolder(path.posix.normalize(isAbsolute(word) ? word : path.posix.join(cwd || '.', word)), { pwsh });
 }
 
 /** `.emberdoor/con`: the folder, and the start of the name of one of the files in it. */
@@ -482,13 +490,13 @@ function isProtected(target, state, cwd = state.cwd) {
     // Built only from a substitution (`$OUT`, `$(…)`): nothing to read but the rest of the command.
     if (pureSubst(t.replace(/\/+$/, ''))) return state.mentionsSwitchboard || state.startsName;
     if (t.includes(SUBST) && (state.mentionsSwitchboard || wholeNameAfterValue(t) || (state.startsName && finishesName(t)))) return true;
-    if (isAbsolute(t)) return isSwitchboardPath(path.posix.normalize(t)) || realIsSwitchboard(t, state);
+    if (isAbsolute(t)) { const file = resolveAgainst(null, t, state); return isSwitchboardPath(file) || realIsSwitchboard(file, state); }
     if (cwd === null) {
       // After a `cd` that cannot be followed ($VAR, -, ~, or a path past MAX_CWD).
       return state.cdMentionedEmberdoor || isSwitchboardPath(path.posix.normalize(t))
         || (!t.includes('/') && (SWITCHBOARD_WORD.test(foldName(t)) || (/[*?[{]/.test(t) && (!state.exact || SWITCHBOARD_FILES.some((f) => componentCouldBe(t, f))))));
     }
-    const resolved = resolveAgainst(cwd, t);
+    const resolved = resolveAgainst(cwd, t, state);
     if (isSwitchboardPath(resolved)) return true;
     return isAbsolute(resolved) && !resolved.includes(SUBST) && realIsSwitchboard(resolved, state);
   });
@@ -497,9 +505,10 @@ function isProtected(target, state, cwd = state.cwd) {
 export function changeDirectory(arg, state) {
   if (arg && CD_HINT.test(arg)) state.cdMentionedEmberdoor = true;
   if (!arg || arg === '-' || arg.startsWith('~') || /[$`￾]/.test(arg)) { state.cwd = null; return; }
-  const a = toPosix(arg.replace(/\\(?=[^\\/])/g, ''));
+  // In PowerShell a backslash parts folders; elsewhere it is an escape, or on Windows either (folderReadings).
+  const a = toPosix(folderWord(arg, state, state.pwsh ? arg : arg.replace(/\\(?=[^\\/])/g, '')));
   if (state.cwd === null && !isAbsolute(a)) return;
-  const next = resolveAgainst(state.cwd, a);
+  const next = resolveAgainst(state.cwd, a, state);
   state.cwd = next.length > MAX_CWD ? null : next;
 }
 
@@ -579,8 +588,8 @@ export function gitParts(args, state) {
   let i = 0;
   while (i < args.length && args[i].startsWith('-')) {
     if (args[i] === '-C' && args[i + 1] !== undefined) {
-      const d = toPosix(args[i + 1]);
-      cwd = cwd === null && !isAbsolute(d) ? null : resolveAgainst(cwd, d);
+      const d = folderWord(args[i + 1], state, toPosix(args[i + 1]));
+      cwd = cwd === null && !isAbsolute(d) ? null : resolveAgainst(cwd, d, state);
       i += 2;
     } else if (GIT_VALUE.has(args[i])) i += 2;
     else i += 1;
@@ -637,19 +646,19 @@ export function writeTargets(seg, state) {
     const dirs = optionValues(args, ['-C', '--directory']);
     for (const d of dirs) add(d);
     if (!dirs.length) add('.'); // extracting inside .emberdoor/ itself
-    for (const t of operands) add(t, dirs.length ? resolveAgainst(state.cwd, toPosix(dirs[dirs.length - 1])) : undefined);
+    for (const t of operands) add(t, dirs.length ? resolveAgainst(state.cwd, toPosix(dirs[dirs.length - 1]), state) : undefined);
   }
   if (name === 'unzip') {
     const dirs = optionValues(args, ['-d']);
     for (const d of dirs) add(d);
     if (!dirs.length) add('.');
-    for (const t of operands.slice(1)) add(t, dirs.length ? resolveAgainst(state.cwd, toPosix(dirs[0])) : undefined);
+    for (const t of operands.slice(1)) add(t, dirs.length ? resolveAgainst(state.cwd, toPosix(dirs[0]), state) : undefined);
   }
   if (name === 'patch') {
     const dirs = optionValues(args, ['-d', '--directory']);
     for (const d of dirs) add(d);
     if (!dirs.length) add('.');
-    if (operands.length) add(operands[0], dirs.length ? resolveAgainst(state.cwd, toPosix(dirs[0])) : undefined);
+    if (operands.length) add(operands[0], dirs.length ? resolveAgainst(state.cwd, toPosix(dirs[0]), state) : undefined);
   }
   if (name === 'git') {
     const g = gitParts(args, state);
@@ -696,69 +705,33 @@ function opaqueWrite(seg, state) {
   return false;
 }
 
-// `emberdoor profile` and `emberdoor uninstall --apply` write the switchboard themselves. Since the
-// re-review of f674d17 (F1c) neither has a trust path: in an initialised project a profile never
-// loosens and uninstall refuses while a gate is on, whatever the flags, terminal or environment
-// (lib/profile-guard.mjs, bin/emberdoor.mjs). The CLI is the boundary. The denials below are
-// defence in depth only, and are known to miss a CLI reached through a symlink, a variable, a
-// glob or an escape; no test may rely on them.
-// `emberdoor.mjs profile`, and the argv-list spelling `'emberdoor.mjs', 'profile'` of a wrapper.
-// `migrate --apply` adds a person's own allow rules, so it is judged the same way.
-const emberdoorCli = (verbs) => new RegExp(String.raw`(?:${PRODUCT_NAMES.join('|')})(?:\.mjs)?["']?[\s,"'\]\[]+(?:${verbs})\b`, 'i');
-const EMBERDOOR_CLI = emberdoorCli('profile|uninstall');
-const MIGRATE = emberdoorCli('migrate');
-const CLEARS_CLAUDECODE = new RegExp([
-  String.raw`\bCLAUDECODE=(?:''|""|(?=[\s;&|)]|$))`, // CLAUDECODE= node …
-  String.raw`\bunset\b[^;&|\n]*\bCLAUDECODE\b`,
-  String.raw`\b(?:export\s+-n|typeset\s+\+x|declare\s+\+x|unexport|unsetenv)\b[^;&|\n]*\bCLAUDECODE\b`,
-  String.raw`\bset\s+-e[a-z]*\s+CLAUDECODE\b`, // fish: set -e CLAUDECODE
-  String.raw`(?:-u\s*|--unset[= ])CLAUDECODE\b`,
-  String.raw`\benv\b[^;&|\n]*\s(?:-i|--ignore-environment|-)(?=\s)`,
-  String.raw`Env:\\?CLAUDECODE\b`,
-  String.raw`\$env:CLAUDECODE\s*=`,
-  String.raw`delete\s+process\.env\.CLAUDECODE|environ\.pop\(\s*['"]CLAUDECODE`,
-].join('|'), 'i');
-
-// A caller-chosen profile, --force (no longer an option; a sign of the old bypass), or a
-// pseudo-terminal wrapper of the kind that once satisfied a TTY check.
-const LOOSENS_EMBERDOOR_CLI = new RegExp([
-  String.raw`\b(?:${envNames('PROFILES_DIR').join('|')})\b`,
-  String.raw`(?:^|\s)--force\b|\b(?:script|unbuffer|expect|socat|ptyexec|pexpect|winpty|conpty)\b|\bpty\.(?:spawn|fork|openpty)|node-pty`,
-].join('|'), 'i');
-
-/**
- * `git commit -m '…'`, the message in quotes with nothing for the shell to fill in. It starts its own command and no
- * quote comes before it, so the quotes read here are the ones the shell reads.
- */
-const COMMIT_MESSAGE = /^((?:[^"'`$\\#<(]*[;&|\n])?[ \t]*git[ \t]+commit)(?:[ \t]+(?:-[A-Za-z]+|"[^"$`\\]*"|'[^'$`\\]*'))+/;
-function clearsClaudeCodeForEmberdoorCli(text) {
-  const loosens = (t) => CLEARS_CLAUDECODE.test(t) || LOOSENS_EMBERDOOR_CLI.test(t);
-  if (EMBERDOOR_CLI.test(text) && loosens(text)) return true;
-  // `migrate` is an ordinary word of a commit message.
-  const run = text.replace(COMMIT_MESSAGE, '$1');
-  return MIGRATE.test(run) && loosens(run);
-}
-
 /**
  * @param {string} cmd   the command as the tool received it
  * @param {string} [cwd] the session's working directory (absolute), so a session that already
  *                       ran `cd .emberdoor` in an earlier call is judged from there
+ * @param {{ onlyReads?: (text: string) => boolean, pwsh?: boolean, onSettled?: (name: string, values: string[]) => void }} [call]
+ *                       `onlyReads`: is every command of the text, also those in a double-quoted `$(…)`, proven to
+ *                       only read? `pwsh`: is it a command of PowerShell? `onSettled`: a caller that gives it judges
+ *                       the text again with these values in place (lib/config-write-rule.mjs); without it a target
+ *                       with a variable is not trusted
  */
-export function writesSwitchboard(cmd, cwd = '', depth = 0, from = new Map()) {
+export function writesSwitchboard(cmd, cwd = '', depth = 0, from = new Map(), { onlyReads = () => false, onSettled = null, pwsh = false } = {}) {
   const text = String(cmd);
   if (clearsClaudeCodeForEmberdoorCli(text)) return true;
   // Either reading of the quotes that finds a write is a write.
-  return quoteReadings(text).some((reading) => readingWritesSwitchboard(text, cwd, reading, { depth, from }));
+  return quoteReadings(text).some((reading) => folderReadings(text).some((folders) => readingWritesSwitchboard(text, cwd, reading, { depth, from, onlyReads, onSettled, pwsh, folders })));
 }
 
-function readingWritesSwitchboard(text, cwd, reading, { depth, from }) {
-  const start = cwd ? toPosix(cwd) : '';
+function readingWritesSwitchboard(text, cwd, reading, { depth, from, onlyReads, onSettled, pwsh, folders }) {
+  const start = cwd ? driveFolder(toPosix(cwd), { pwsh }) : '';
   const { segments, dqSubst, meta } = tokenize(text, reading);
   const values = valuesOf(segments, meta, from);
   const work = workOf(from);
   const state = {
     cwd: start.length > MAX_CWD ? null : start,
     start,
+    pwsh,
+    folders,
     hardLinked: new Map(),
     cdMentionedEmberdoor: false,
     real: new Map(),
@@ -772,14 +745,28 @@ function readingWritesSwitchboard(text, cwd, reading, { depth, from }) {
   const filledState = Object.create(state, { real: { value: new Map() }, maxReal: { value: MAX_REALPATH_FILLED } });
   // What a cut leaves of a pattern, `*.txt` of `*.html`: a name of a settings file only if the pattern can be one.
   const cutState = Object.create(filledState, { exact: { value: true } });
-  if (dqSubst && state.mentionsSwitchboard) return true;
+  if (dqSubst && state.mentionsSwitchboard && !onlyReads(text)) return true;
   // The commands in a double-quoted string are not parsed here: the rest of the name in one is enough.
   if (dqSubst && state.startsName && segments.some((ws) => ws.some((w) => w.includes('$')
     && w.split(/[\s;|&<>()\uffff"'`=]+/).map(withSubst).some((t) => restOfName(t) && finishesName(t))))) return true;
+  // With the variable's value in place, a target is judged like any other, also beside a command that names the files.
+  const settled = depth || !onSettled ? () => null : settledNames(text, { segments, meta }, values, onSettled);
+  const settledState = Object.create(filledState, { mentionsSwitchboard: { value: false } });
+  // Nothing is settled beside a `cd`, anywhere in the text, that can lead to the folder of the settings: a loop or a
+  // function runs in another order than it is written.
+  const toFolder = (o) => o.split('/').some(couldBeStateDir);
+  const lost = once(() => segments.map(parse).some(({ name, operands }) => CD.has(name) && (cwdPlace({ ...state, cwd: start || null }) !== null || operands.some(toFolder)
+    || (operands.some((o) => /[$`\ufffe]/.test(o)) && (operands.length > 1 || !(settled(operands[0], { tell: false }) ?? [SUBST]).every((to) => !to.includes(SUBST) && !toFolder(to)))))));
+  const typedIsProtected = (t, from) => {
+    const names = state.mentionsSwitchboard && t.includes('$') && !/[$\ufffe]/.test(from ?? '') && !lost('all') ? settled(t) : null;
+    if (!names) return isProtected(t, state, from);
+    if (from === null && names.some((n) => !isAbsolute(n) && SWITCHBOARD_FILES.includes(foldName(path.posix.basename(n))))) return true;
+    return names.some((n) => isProtected(n, settledState, from));
+  };
   // A target is judged once for each folder it is written from: nothing else in the answer changes from write to write.
   const judged = once((key) => {
     const [t, from] = JSON.parse(key);
-    if (isProtected(t, state, from) || (near && cutsUnknownValue(t, values))) return true;
+    if (typedIsProtected(t, from) || (near && cutsUnknownValue(t, values))) return true;
     const filled = filledIn(t, values);
     work.names += filled.length;
     if (work.names > MAX_NAMES) return true; // refused, not left to run out of time
@@ -792,7 +779,7 @@ function readingWritesSwitchboard(text, cwd, reading, { depth, from }) {
     if (writeTargets(seg, state).some(([t, c]) => judged(JSON.stringify([t, c === undefined ? state.cwd : c, state.cdMentionedEmberdoor])))) return true;
     // `sh -c "… ${X%.bak}"`: this shell puts the name in, the other one runs the text.
     if (depth < MAX_INNER && (SHELL_PROGRAMS.has(seg.name) || seg.name === 'eval')
-      && seg.args.some((a) => leftByCuts(a, values).some((t) => (work.texts += 1) > MAX_TEXTS || writesSwitchboard(t.replaceAll(QUOTED_GT, '>'), state.cwd ?? cwd, depth + 1, values)))) return true;
+      && seg.args.some((a) => leftByCuts(a, values).some((t) => (work.texts += 1) > MAX_TEXTS || writesSwitchboard(t.replaceAll(QUOTED_GT, '>'), state.cwd ?? cwd, depth + 1, values, { pwsh })))) return true;
     if (linksSwitchboard(seg, state)) return true;
     if (opaqueWrite(seg, state)) return true;
     if (near && INTERPRETERS.has(seg.name) && seg.args.some((a) => a.includes('$') && filledIn(a, values).some(namesSwitchboard))) return true;

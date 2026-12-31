@@ -119,6 +119,21 @@ function mainCheckout(root) {
   return common === null ? null : path.dirname(path.resolve(full, common.trim()));
 }
 
+/** CLAUDE_CONFIG_DIR when it is a relative path, else null: such a path is another folder from each place it is read in. */
+export const relativeSetting = (env = process.env) => (env.CLAUDE_CONFIG_DIR && !path.isAbsolute(env.CLAUDE_CONFIG_DIR) ? env.CLAUDE_CONFIG_DIR : null);
+
+/**
+ * The folders the user's own settings may be in. One, unless CLAUDE_CONFIG_DIR is relative: then the folder it
+ * names from `from` and from every folder above, and ~/.claude, because the session may have started in any of
+ * them. For reading rules that only tighten, never for choosing a place to write.
+ */
+export function userConfigDirs(from, env = process.env, home = os.homedir()) {
+  const relative = relativeSetting(env);
+  if (!relative) return [path.dirname(userSettingsFile(env, home))];
+  const above = (dir) => (path.dirname(dir) === dir ? [dir] : [dir, ...above(path.dirname(dir))]);
+  return [...new Set([...from.filter(Boolean).flatMap((d) => above(path.resolve(d))).map((d) => path.resolve(d, relative)), path.join(home, '.claude')])];
+}
+
 /** The user's own settings file. */
 export function userSettingsFile(env = process.env, home = os.homedir()) {
   return path.join(env.CLAUDE_CONFIG_DIR || path.join(home, '.claude'), 'settings.json');
@@ -126,7 +141,7 @@ export function userSettingsFile(env = process.env, home = os.homedir()) {
 
 /** Every settings file whose rules may apply in `cwd`, whether it exists or not. */
 export function settingsFiles({
-  cwd, projectDir = null, configDir = path.dirname(userSettingsFile()), managedDirs = managedSettingsDirs(),
+  cwd, projectDir = null, configDirs = userConfigDirs([cwd, projectDir]), managedDirs = managedSettingsDirs(),
 }) {
   const project = [cwd, projectDir].filter(Boolean).flatMap((d) => {
     const chain = upToRepository(d);
@@ -136,7 +151,7 @@ export function settingsFiles({
       ...(main ? [path.join(main, '.claude', 'settings.local.json')] : []),
     ];
   });
-  return [...new Set([path.join(configDir, 'settings.json'), ...project, ...managedDirs.flatMap(managedFiles)])];
+  return [...new Set([...configDirs.map((d) => path.join(d, 'settings.json')), ...project, ...managedDirs.flatMap(managedFiles)])];
 }
 
 /** The deny and ask rules of those files, each once. */

@@ -139,10 +139,10 @@ Generated from the fetch log (§12, check 1). "Retrieved" means HTTP 200 with us
 | IPS-1 | Ipsos | https://www.ipsos.com/en/solutions/overview | retrieved | 2026-12-08 |
 | IPS-2 | Ipsos | https://www.ipsos.com/en/solutions → redirected to https://www.ipsos.com/en/inflation/how-you-can-act | not retrieved (page returned no usable content) | 2026-12-08 |
 | IPS-3 | Ipsos | https://www.ipsos.com/en/about-us | retrieved | 2026-12-08 |
-| ISO-1 | ISO | https://www.iso.org/standard/73671.html | not retrieved (HTTP 403) | 2026-12-08 |
-| ISO-2 | ISO | https://www.iso.org/standard/77520.html | not retrieved (HTTP 403) | 2026-12-08 |
-| ISO-3 | ISO | https://www.iso.org/standard/64739.html | not retrieved (HTTP 403) | 2026-12-08 |
-| ISO-4 | ISO | https://www.iso.org/standard/71580.html | not retrieved (HTTP 403) | 2026-12-08 |
+| ISO-1 | ISO | ISO catalogue, page 73671 | not retrieved (HTTP 403) | 2026-12-08 |
+| ISO-2 | ISO | ISO catalogue, page 77520 | not retrieved (HTTP 403) | 2026-12-08 |
+| ISO-3 | ISO | ISO catalogue, page 64739 | not retrieved (HTTP 403) | 2026-12-08 |
+| ISO-4 | ISO | ISO catalogue, page 71580 | not retrieved (HTTP 403) | 2026-12-08 |
 | KAN-1 | Kantar | https://www.kantar.com/expertise → redirected to https://www.kantar.com/404 | not retrieved (page returned no usable content) | 2026-12-08 |
 | KAN-2 | Kantar | https://www.kantar.com/solutions | retrieved | 2026-12-08 |
 | KAN-3 | Kantar | https://www.kantar.com/about | retrieved | 2026-12-08 |

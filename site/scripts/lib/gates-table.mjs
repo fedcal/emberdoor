@@ -8,6 +8,8 @@ export const DECISION = {
   failclosed: { en: 'deny at `gate` and at `warn`', it: 'deny con `gate` e con `warn`' },
   secrets: { en: 'deny at `gate` and at `warn`', it: 'deny con `gate` e con `warn`' },
   'ask-write': { en: 'ask at `gate` and at `warn`', it: 'ask con `gate` e con `warn`' },
+  'ask-shell': { en: 'ask at `gate` and at `warn` (a skill-injected command: deny)', it: 'ask con `gate` e con `warn` (comando iniettato da una skill: deny)' },
+  'ask-commit': { en: 'by `defaultBranchCommit`: ask (default) or deny (a skill-injected command: deny)', it: 'secondo `defaultBranchCommit`: ask (predefinito) o deny (comando iniettato da una skill: deny)' },
   'ask-connector': { en: 'ask at `gate` and at `warn`; deny under `scale: enterprise` without an approver', it: 'ask con `gate` e con `warn`; deny con `scale: enterprise` senza approvatore' },
   // physical-actuation follows its own key, not `enforcement`.
   'ask-physical': { en: 'ask at every `enforcement` level; deny with `industry.actuation: "deny"`', it: 'ask a ogni livello di `enforcement`; deny con `industry.actuation: "deny"`' },
@@ -17,10 +19,12 @@ export const DECISION = {
 };
 
 export const SWITCH = {
+  'git-commit-default-branch': '`defaultBranchCommit: "off"`',
   'verify-before-claiming': '`verifyOnStop: false`', 'subagent-firewall': '`enforcement: "off"`', 'strike-check': '`lateralStrike: "off"` (default)',
   secrets: '`secretScan: false`', 'read-before-write': '`readBeforeWrite: false`', 'protected-path': '`protectedPaths: []`', connector: '`connectors.gate: false`', 'person-decision': '`enforcement: "off"`',
   'physical-actuation': '`product.physical-actuation: false`, decided by a person', 'protected-data-path': '`industry.protectedDataPaths` unset (default)', 'open-decision': '`industry.packs` unset (default)',
   'emberdoor-config': '`enforcement: "off"`', 'unreadable-input': '`enforcement: "off"`', 'command-too-long': '`enforcement: "off"`',
+  'emberdoor-config': '`enforcement: "off"`', 'hooks-off': '`enforcement: "off"`', 'unreadable-input': '`enforcement: "off"`', 'command-too-long': '`enforcement: "off"`',
 };
 
 export const START = '<!-- gen:gates:start -->';

@@ -494,8 +494,7 @@
       "ownerRole": "robotics engineer",
       "locate": {
         "globs": [
-          ".emberdoor/robotics/simulation.json",
-          ".foundry/robotics/simulation.json"
+          ".emberdoor/robotics/simulation.json"
         ]
       },
       "repoObservable": "full",
@@ -596,8 +595,7 @@
       "locate": {
         "globs": [
           "**/{cppcheck,clang-tidy,static-analysis,misra}*.{xml,json,sarif,txt}",
-          ".emberdoor/robotics/static-analysis.json",
-          ".foundry/robotics/static-analysis.json"
+          ".emberdoor/robotics/static-analysis.json"
         ]
       },
       "repoObservable": "full",

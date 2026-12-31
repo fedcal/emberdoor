@@ -14,7 +14,7 @@ import { EXIT, openQuestions, the } from './project.mjs';
 
 export const STATES = ['present', 'missing', 'stale', 'attested', 'undetermined', 'not-applicable', 'could-not-measure'];
 const INDEX = ['industry', 'index.json'];
-const SKIP = /^(?:\.emberdoor|\.foundry)\/industry\/(?:index|releases\/)/;
+const SKIP = /^[^/]+\/industry\/(?:index|releases\/)/;
 
 function attestation(project, key, book) {
   const a = book?.[key];
@@ -33,7 +33,7 @@ function recordRow(project, kernel, pack, record, book, options) {
   const open = applies === true ? null : `it applies if: ${factsOf(record.appliesWhen).filter((f) => typeof facts[f] !== 'boolean').join(', ')}`;
   if (record.locate.decision) return decisionRow(project, base, record.locate.decision, open);
   const found = record.locate.globs ? kit.files(root, record.locate.globs) : { files: [], partial: false };
-  const files = found.files.filter((f) => !SKIP.test(f));
+  const files = found.files.filter((f) => !(kit.inState(f) && SKIP.test(f)));
   const texts = files.map((f) => ({ f, text: kernel.readInside(root, path.join(root, f)) }));
   const unread = texts.filter((t) => t.text === null).map((t) => t.f);
   if (unread.length || (found.partial && !files.length)) return { ...base, state: 'could-not-measure', note: unread.length ? `${unread[0]} cannot be read` : 'some folders could not be read' };

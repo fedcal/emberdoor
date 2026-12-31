@@ -45,8 +45,8 @@ function loadPacks() {
     if (!fs.existsSync(dir)) continue;
     for (const f of fs.readdirSync(dir).filter((x) => x.endsWith('.json')).sort()) {
       const json = JSON.parse(fs.readFileSync(path.join(dir, f), 'utf8'));
-      // This page is about controls. A stack pack has none; gen-stacks.mjs lists those.
-      if (json.pack?.kind === 'stack') continue;
+      // This page is about controls. A stack pack has none (gen-stacks.mjs lists those), nor has an industry pack (plugins/industry).
+      if (['stack', 'industry'].includes(json.pack?.kind)) continue;
       out.push({ plugin, file: `plugins/${plugin}/packs/${f}`, json });
     }
   }

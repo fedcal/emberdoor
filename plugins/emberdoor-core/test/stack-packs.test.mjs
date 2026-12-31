@@ -188,7 +188,7 @@ describe('init on three repositories', () => {
       files: { 'package.json': { name: 'a' }, 'tsconfig.json': '{}' },
       says: [/Node\.js and TypeScript: package\.json$/m, /pack node-typescript, in the plugin emberdoor-dev/, /stacks check node-typescript$/m],
     },
-    'a Go project': { files: { 'go.mod': 'module example.test/a\n\ngo 1.26\n' }, says: [/Go: go\.mod/, /no pack yet/] },
+    'a Rust project': { files: { 'Cargo.toml': '[package]\nname = "a"\n' }, says: [/Rust: Cargo\.toml/, /no pack yet/] },
     'a repository with two projects in it': {
       files: { 'api/Api.csproj': '<Project/>', 'web/package.json': { dependencies: { vue: '3' } } },
       says: [/\.NET and C#: api\/Api\.csproj/, /Vue and Nuxt: web\/package\.json \(it has \$\.dependencies\.vue\)/, /stacks check node-typescript --at web/],

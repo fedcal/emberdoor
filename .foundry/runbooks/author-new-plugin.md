@@ -90,7 +90,7 @@ Expected: all lots return; rerun `node scripts/validate-assets.mjs` after each r
 ### 5. Run the tests
 
 ```bash
-node --test 'plugins/*/test/*.test.mjs'
+node --test --test-timeout=600000 'plugins/*/test/*.test.mjs'
 ```
 
 Expected: `fail 0` and the test count rose by the number of tests you added (494 to 945 when adding 314 tests across 3 files plus the other changes in that run). If the count did not rise, your test files are not matched by the glob.
@@ -114,7 +114,7 @@ which names any other missing data entry. If the plugin has hooks, also run
 
 ```bash
 node scripts/validate-assets.mjs
-node --test 'plugins/*/test/*.test.mjs'
+node --test --test-timeout=600000 'plugins/*/test/*.test.mjs'
 node plugins/emberdoor-core/bin/emberdoor.mjs doctor
 claude plugin validate plugins/$PLUGIN
 claude plugin validate .

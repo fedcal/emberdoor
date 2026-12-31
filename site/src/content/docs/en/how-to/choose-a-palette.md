@@ -3,7 +3,7 @@ title: Choose and check a palette
 description: Turn one brand colour into a measured palette, choose among options, and check that alerts stay readable and distinct for people who see colour differently.
 sidebar:
   order: 3
-last_reviewed: "2026-12-24"
+last_reviewed: "2026-12-31"
 ---
 
 Use this page when a product has a brand or logo colour and needs the rest: surfaces, text, buttons and
@@ -87,6 +87,26 @@ with deuteranopia. Change the lightness of one of them, and give the error an ic
 | 1 | at least one finding |
 | 2 | no finding, but something could not be measured; treat it as a failure in CI |
 
+## Find the colours a product already uses
+
+Ask Claude for the colours in your code, or run `extract-colours.mjs` from the skill's `scripts` folder on a
+folder. It lists each colour with its places and groups those that are almost the same.
+
+It exits with 0 only when it read whole every file that can draw. That holds for stylesheets, JSON and token
+files, a theme written as plain data, and HTML or SVG with no program in them. In any other script, component
+or template it lists the colours it finds, names the file as `NOT READ` and exits with 2, because a program can
+make a colour in ways that no reader covers. Every other source file is named too, whatever stands in it. So
+expect 2 on an application, and look at the files it names.
+
+If some folders hold no interface, such as a back end, name them once in the settings of the project:
+
+```json title=".emberdoor/config.json"
+{ "architecture": { "foldersWithoutInterface": ["backend", "tools/import"] } }
+```
+
+They are left out, and each run lists them as excluded by the project, with the number of files. Paths start
+at the root of the project. Wildcards and the whole project are refused.
+
 ## Put text on glass
 
 For a translucent, blurred surface use `/emberdoor-dev:apply-visual-style glassmorphism`. Its checker measures
@@ -104,4 +124,5 @@ transparency, so offer a setting in the product as well.
   `loweredBy` (person, date, reason), or the check exits 2.
 - The checkers read the tokens, not the page. Look at the page to see that the icon is really there.
 - The cost of blur on a weak device is not measured.
-- Emberdoor does not draw logos or make their colour variants yet.
+- Emberdoor does not draw logos. From an SVG logo it makes versions for light, dark and one-colour use.
+- The list of colours does not include those inside pictures, except SVG.

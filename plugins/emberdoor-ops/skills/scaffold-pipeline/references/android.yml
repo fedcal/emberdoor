@@ -1,0 +1,57 @@
+# Android CI (Gradle). The JDK version comes from .java-version.
+# This builds an unsigned release bundle: the signing key never reaches a pull request.
+# A release is uploaded and rolled out by a person in the Play Console; see the mobile release plan check.
+# Resolve <DEFAULT-BRANCH> before use:
+#   gh repo view --json defaultBranchRef -q .defaultBranchRef.name
+# Action pins: resolved with gh api repos/<OWNER>/<REPO>/commits/<TAG> --jq '.sha' (setup-java and
+# gradle/actions on 2026-12-31, the others on 2026-12-25).
+name: ci
+
+on:
+  pull_request:
+  push:
+    branches: [<DEFAULT-BRANCH>]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build-test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: gradle/actions/wrapper-validation@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          java-version-file: .java-version
+          distribution: temurin
+      - run: ./gradlew --no-daemon lint
+      - run: ./gradlew --no-daemon test
+      - run: ./gradlew --no-daemon bundleRelease
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: reports
+          path: "**/build/reports/"
+          retention-days: 7
+
+  ci-complete:
+    if: always()
+    needs: [build-test]
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - env:
+          RESULTS: ${{ join(needs.*.result, ' ') }}
+        run: |
+          echo "upstream results: $RESULTS"
+          for r in $RESULTS; do
+            [ "$r" = success ] || exit 1
+          done

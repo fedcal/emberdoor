@@ -45,7 +45,7 @@ jobs:
           node scripts/refresh-lifecycle.mjs --write --record-verified --summary "$RUNNER_TEMP/summary.md"
           cat "$RUNNER_TEMP/summary.md" >> "$GITHUB_STEP_SUMMARY"
       - name: Check the table with the tests that read it
-        run: node --test 'plugins/emberdoor-core/test/eol-*.test.mjs' 'plugins/emberdoor-core/test/lifecycle-*.test.mjs'
+        run: node --test --test-timeout=600000 'plugins/emberdoor-core/test/eol-*.test.mjs' 'plugins/emberdoor-core/test/lifecycle-*.test.mjs'
       - name: Pack the two files for the next job
         id: pack
         run: |

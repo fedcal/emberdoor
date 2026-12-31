@@ -1,9 +1,9 @@
 /**
- * Per-file pack rules for pack.v1 and pack.v2 (ROADMAP M12, §4.7). Node standard library only.
+ * Per-file pack rules for pack.v1, pack.v2 and pack.v4 (ROADMAP M12, §4.7). Node standard library only.
  * The loader (lib/packs.mjs) and scripts/validate-assets.mjs both call packProblems(), so the
  * two can never disagree about what a valid pack is.
  *
- *   packFormat(doc)                'pack.v1' (no "schema" key), 'pack.v2', 'pack.v3', 'pack.v5', or null (rejected).
+ *   packFormat(doc)                'pack.v1' (no "schema" key), 'pack.v2' to 'pack.v5', or null (rejected).
  *   packProblems(doc, {file})      [{ level: 'error' | 'unverified' | 'warning', message }]. An error
  *                                  rejects the pack. 'unverified' loads it with the item labelled
  *                                  [UNVERIFIED] (a crosswalk without source and sourceDate);
@@ -46,9 +46,17 @@ export const V1_FACTS = Object.freeze({
   deployment: ['eu', 'us', 'multi-region', 'saas', 'on-prem-customer', 'mobile-app', 'desktop-app', 'embedded-device'],
   sector: ['health', 'finance', 'insurance', 'public', 'education', 'energy', 'transport', 'telecom', 'water', 'digital-infrastructure', 'manufacturing'],
   product: ['web-ui', 'api-only', 'mobile-app', 'desktop-app', 'cli', 'library', 'binary-distributed', 'connected-device', 'ai-system', 'genai-feature', 'ai-decisions-about-people', 'biometric-identification', 'automated-employment-decisions', 'credit-scoring', 'ad-tech', 'payments', 'marketing-email'],
-  org: ['controller', 'processor', 'sub-processor', 'public-body', 'us-public-company', 'sells-to-us-federal', 'sells-to-eu-public-sector', 'employees-in-eu', 'financial-entity'],
+  org: ['controller', 'processor', 'sub-processor', 'public-body', 'us-public-company', 'sells-to-us-federal', 'sells-to-eu-public-sector', 'employees-in-eu', 'financial-entity', 'us-hipaa-regulated', 'us-health-records-vendor'],
   supplychain: ['third-party-oss', 'distributes-software', 'saas-only', 'accepts-external-contributions', 'ships-model-weights'],
   transfers: ['outside-eea', 'to-us', 'to-china', 'intra-group'],
+});
+/**
+ * What a yes to one fact means for others, only in a control whose `appliesWhen` names that fact (PACK-FORMAT.md §4).
+ * A no or a missing answer means nothing.
+ */
+export const IMPLIED_FACTS = Object.freeze({
+  'org.us-hipaa-regulated': Object.freeze(['markets.us', 'sector.health']),
+  'org.us-health-records-vendor': Object.freeze(['markets.us', 'data.health']),
 });
 /** pack.v2 adds two open namespaces (PACK-FORMAT.v2.md §4): adoption of a standard, and site facts. */
 export const V2_OPEN_NAMESPACES = Object.freeze(['adopts', 'site']);
@@ -62,8 +70,13 @@ const RETENTION_KEY = /retention/i;
 const YEAR_COUNT = /^\s*\d+(\.\d+)?\s*(y|yr|yrs|year|years|anni|anno|months?|days?)?\s*$/i;
 const CHECK_ID_MAX = 80;
 
-let v2Schema = null;
-const schemaV2 = () => (v2Schema ??= loadSchema('pack.v2', SCHEMA_DIR));
+/** pack.v4 is pack.v2 plus the day and the text a control was read against: one set of rules serves both. */
+export const LEGAL_FORMATS = Object.freeze(['pack.v2', 'pack.v4']);
+const legalSchemas = new Map();
+const legalSchema = (format) => {
+  if (!legalSchemas.has(format)) legalSchemas.set(format, loadSchema(format, SCHEMA_DIR));
+  return legalSchemas.get(format);
+};
 let v3Schema = null;
 const schemaV3 = () => (v3Schema ??= loadSchema('pack.v3', SCHEMA_DIR));
 let v5Schema = null;
@@ -72,7 +85,7 @@ const schemaV5 = () => (v5Schema ??= loadSchema('pack.v5', SCHEMA_DIR));
 export function packFormat(doc) {
   if (doc === null || typeof doc !== 'object' || Array.isArray(doc)) return null;
   if (!('schema' in doc)) return 'pack.v1';
-  return ['pack.v2', 'pack.v3', 'pack.v5'].includes(doc.schema) ? doc.schema : null;
+  return [...LEGAL_FORMATS, 'pack.v3', 'pack.v5'].includes(doc.schema) ? doc.schema : null;
 }
 
 export function predicateFacts(pred) {
@@ -85,7 +98,7 @@ export function factKnown(fact, format = 'pack.v1') {
   if (rest.length) return false;
   if (V1_FACTS[ns]?.includes(name)) return true;
   if (format === 'pack.v5') return isIndustryFact(fact);
-  return format === 'pack.v2' && OPEN_FACT.test(fact);
+  return LEGAL_FORMATS.includes(format) && OPEN_FACT.test(fact);
 }
 
 /** The keys that are not allowed, as a message may repeat them. */
@@ -166,6 +179,7 @@ function checkProblems(control, where, out) {
 }
 
 function v2ControlProblems(c, where, kind, out) {
+  if ('checkedOn' in c !== 'source' in c) out.push({ level: 'error', message: `${where}: checkedOn and source go together: a day with no text, or a text with no day, says nothing` });
   if (kind === 'standard' && !String(c.controlId).startsWith('std-')) out.push({ level: 'error', message: `${where}: a standard control id is std-<standard>-<edition>-<clause>-<short>` });
   if (kind === 'standard' && c.appliesWhen?.always === true) out.push({ level: 'error', message: `${where}: a voluntary standard never applies with always: true; key it on an adopts.* fact` });
   predicateProblems(c.appliesWhen, where, 'pack.v2', out);
@@ -176,12 +190,13 @@ function v2ControlProblems(c, where, kind, out) {
 }
 
 function v2Problems(doc, id) {
-  const { schema, dir } = schemaV2();
+  const { schema, dir } = legalSchema(doc.schema);
   const out = validate(schema, doc, { schemaDir: dir }).map((message) => ({ level: 'error', message }));
   if (out.length) return out;
   const header = doc.pack;
   if (id && header.id !== id) out.push({ level: 'error', message: `pack id "${header.id}" does not equal the filename "${id}"` });
   if (header.parent && header.parent === header.id) out.push({ level: 'error', message: 'a pack cannot be its own parent' });
+  for (const s of header.sources) if (s.checkedOn === null && !s.note) out.push({ level: 'error', message: `source ${s.url}: nobody has read it (checkedOn is null), so a note must say why it is listed` });
   predicateProblems(header.appliesWhen, 'pack', 'pack.v2', out);
   if (header.kind === 'standard') {
     const facts = predicateFacts(header.appliesWhen);
@@ -243,7 +258,7 @@ export function packProblems(doc, { file = null } = {}) {
   const format = packFormat(doc);
   if (format === null) {
     const said = doc && typeof doc === 'object' ? shownJson(doc.schema) : typeof doc;
-    return [{ level: 'error', message: `unknown pack format ${said}: this loader reads pack.v1 (no "schema" key), pack.v2, pack.v3 and pack.v5` }];
+    return [{ level: 'error', message: `unknown pack format ${said}: this loader reads pack.v1 (no "schema" key), pack.v2, pack.v3, pack.v4 and pack.v5` }];
   }
   const problems = format === 'pack.v5' ? v5Problems(doc, id) : format === 'pack.v3' ? v3Problems(doc, id, file) : format === 'pack.v1' ? v1Problems(doc, id) : v2Problems(doc, id);
   // The messages name ids and values of the pack: one that holds what looks like a credential is not repeated.

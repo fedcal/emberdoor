@@ -124,6 +124,7 @@ export const STRICTEST = Object.freeze({
   readBeforeWrite: onSomewhere((c) => c.readBeforeWrite),
   secretScan: onSomewhere((c) => c.secretScan),
   verifyOnStop: onSomewhere((c) => c.verifyOnStop),
+  defaultBranchCommit: highest('defaultBranchCommit', ['off', 'ask', 'deny']),
   verify,
   tdd: (cfgs) => ({ level: cfgs.some((c) => c.tdd?.level !== 'off') ? 'warn' : 'off', failFirst: cfgs.some((c) => c.tdd?.failFirst !== false) }),
   memoryRetrieval,

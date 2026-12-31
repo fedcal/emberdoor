@@ -6,6 +6,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 
 import { matchFiles } from './check-kinds.mjs';
+import { STATE_DIRS } from './names.mjs';
 import { FILTERS, namedByProject, runGit } from './safe-git.mjs';
 import { safeWrite } from './safe-write.mjs';
 
@@ -40,11 +41,16 @@ export const writeFile = (root, file, text, options) => { fs.mkdirSync(path.dirn
 const braces = (g) => { const m = /^(.*?)\{([^{}]*)\}(.*)$/s.exec(g); return m ? m[2].split(',').flatMap((x) => braces(m[1] + x + m[3])) : [g]; };
 const spec = (g) => `:(top,glob)${g}`;
 
-/** Files of the project that match, without the state folders; `partial` when a folder could not be read. */
+/** Is the file in a state folder of ours, under any of its names? */
+export const inState = (file) => STATE_DIRS.includes(file.split('/')[0]);
+/** A pattern that starts with the state folder is read under each of its names. */
+const everyState = (g) => { const [first, ...rest] = g.split('/'); return STATE_DIRS.includes(first) ? STATE_DIRS.map((d) => [d, ...rest].join('/')) : [g]; };
+
+/** Files of the project that match; `partial` when a folder could not be read. */
 export function files(root, globs) {
   const out = new Set();
   let partial = false;
-  for (const g of globs) {
+  for (const g of globs.flatMap(everyState)) {
     const r = matchFiles(root, g);
     if (r.overflow || r.unread?.length) partial = true;
     for (const f of r.files) out.add(f);
@@ -60,7 +66,7 @@ export function changedAfter(root, record, globs) {
   const top = git(root, ['rev-parse', '--show-prefix']);
   if (top === null) return { unknown: 'there is no git history to compare with' };
   const inTop = (f) => `${top.trim()}${f}`;
-  const paths = globs.flatMap(braces).map((g) => spec(inTop(g)));
+  const paths = globs.flatMap(everyState).flatMap(braces).map((g) => spec(inTop(g)));
   const dirty = (specs) => (git(root, ['status', '--porcelain=v1', '--untracked-files=all', '--', ...specs]) ?? '').split('\n').filter(Boolean).map((l) => l.slice(3));
   if (dirty([`:(top,literal)${inTop(record)}`]).length) return { stale: false, names: [] };
   const last = git(root, ['log', '-1', '--format=%H', '--', `:(top,literal)${inTop(record)}`])?.trim();

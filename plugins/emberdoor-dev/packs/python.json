@@ -1,0 +1,201 @@
+{
+  "schema": "pack.v3",
+  "pack": {
+    "id": "python",
+    "kind": "stack",
+    "name": "Python",
+    "scope": "A Python project: the interpreter it declares, how it is built and installed, calls that run code from data, and how it publishes.",
+    "lastReviewed": null
+  },
+  "boundary": {
+    "never": [
+      "says that code is correct or secure: it reports what these checks can see",
+      "starts Python, installs a package or changes a file of the project",
+      "calls a load confirmed as unsafe: it is possible until a person reads where the data comes from"
+    ],
+    "notCovered": [
+      "Known vulnerabilities in the installed packages: pip-audit asks a service, so the pipeline template runs it and the pack does not",
+      "Style: PEP 8 was not fetched, so no rule comes from it",
+      "Poetry's own dependency tables and lockfiles",
+      "pip-audit . reads only a static project.dependencies list: without one the audit command fails instead of auditing",
+      "Whether what an archive address points to can change: a URL that is not a repository counts as pinned",
+      "Loads reached through another name, such as `from yaml import load`"
+    ]
+  },
+  "stack": {
+    "detect": {
+      "stacks": [
+        "python"
+      ]
+    },
+    "verify": [
+      {
+        "kind": "test",
+        "command": "python -m pytest",
+        "needs": [
+          {
+            "kind": "glob",
+            "target": "{tests,pytest.ini,conftest.py}"
+          }
+        ]
+      },
+      {
+        "kind": "audit",
+        "command": "pip-audit --strict -r requirements.txt",
+        "needs": [
+          {
+            "kind": "glob",
+            "target": "requirements.txt"
+          }
+        ]
+      },
+      {
+        "kind": "audit",
+        "command": "python -c \"import sys,tomllib; sys.exit('dependencies' not in tomllib.load(open('pyproject.toml','rb')).get('project',''))\" && pip-audit --strict .",
+        "needs": [
+          {
+            "kind": "glob",
+            "target": "pyproject.toml"
+          }
+        ]
+      },
+      {
+        "kind": "build",
+        "command": "python -m build",
+        "needs": [
+          {
+            "kind": "glob",
+            "target": "pyproject.toml"
+          }
+        ]
+      }
+    ],
+    "lifecycle": [
+      "python"
+    ],
+    "checks": [
+      {
+        "id": "build-system",
+        "title": "The build tool is not declared",
+        "severity": "medium",
+        "kind": "script",
+        "target": "scripts/python/check.mjs",
+        "args": [
+          "build-system"
+        ],
+        "needs": [
+          {
+            "kind": "glob",
+            "target": "pyproject.toml"
+          },
+          {
+            "kind": "glob",
+            "target": "setup.py"
+          }
+        ],
+        "failureMode": "An installer has to guess how to build the project, and the guess changes with the version of the installer.",
+        "remedy": "Add a [build-system] table that names the build backend.",
+        "source": {
+          "title": "Writing your pyproject.toml, PyPA",
+          "url": "https://packaging.python.org/en/latest/guides/writing-pyproject-toml/",
+          "checkedOn": "2026-12-25"
+        }
+      },
+      {
+        "id": "upper-bound",
+        "title": "requires-python caps the interpreter",
+        "severity": "low",
+        "kind": "script",
+        "target": "scripts/python/check.mjs",
+        "args": [
+          "upper-bound"
+        ],
+        "needs": [
+          {
+            "kind": "glob",
+            "target": "pyproject.toml"
+          }
+        ],
+        "failureMode": "A newer Python cannot install the package although nothing is known to break, and resolvers may pick an old release of it instead.",
+        "remedy": "Keep the lower bound and drop the upper one.",
+        "source": {
+          "title": "Writing your pyproject.toml, PyPA",
+          "url": "https://packaging.python.org/en/latest/guides/writing-pyproject-toml/",
+          "checkedOn": "2026-12-25"
+        }
+      },
+      {
+        "id": "pins",
+        "title": "A requirement is not pinned",
+        "severity": "medium",
+        "kind": "script",
+        "target": "scripts/python/check.mjs",
+        "args": [
+          "pins"
+        ],
+        "needs": [
+          {
+            "kind": "glob",
+            "target": "requirements*.txt"
+          }
+        ],
+        "failureMode": "Two installs of the same commit get different packages, so what was tested is not what runs.",
+        "remedy": "Pin each line with == and, where the file uses hashes, give every line its --hash.",
+        "source": {
+          "title": "Secure installs, pip documentation",
+          "url": "https://pip.pypa.io/en/stable/topics/secure-installs/",
+          "checkedOn": "2026-12-25"
+        }
+      },
+      {
+        "id": "unsafe-load",
+        "title": "A load that can run code from its data",
+        "severity": "high",
+        "kind": "script",
+        "target": "scripts/python/check.mjs",
+        "args": [
+          "unsafe-load"
+        ],
+        "needs": [
+          {
+            "kind": "glob",
+            "target": "**/*.py"
+          }
+        ],
+        "failureMode": "Data from outside reaches pickle or an unsafe YAML loader and runs code with the rights of the program.",
+        "remedy": "Use yaml.safe_load, and a data format such as JSON instead of pickle for data you did not write.",
+        "source": {
+          "title": "pickle, Python documentation",
+          "url": "https://docs.python.org/3/library/pickle.html",
+          "checkedOn": "2026-12-25"
+        },
+        "heuristic": true
+      },
+      {
+        "id": "publishing",
+        "title": "The package is published with a long-lived token",
+        "severity": "high",
+        "kind": "script",
+        "target": "scripts/python/check.mjs",
+        "args": [
+          "publishing"
+        ],
+        "needs": [
+          {
+            "kind": "glob",
+            "target": ".github/workflows/*"
+          }
+        ],
+        "failureMode": "A token taken from the repository's secrets publishes releases under your name until somebody revokes it.",
+        "remedy": "Configure a trusted publisher on PyPI and give the job id-token: write.",
+        "source": {
+          "title": "Publishing with a Trusted Publisher, PyPI",
+          "url": "https://docs.pypi.org/trusted-publishers/using-a-publisher/",
+          "checkedOn": "2026-12-25"
+        }
+      }
+    ],
+    "tools": [],
+    "reading": []
+  }
+}

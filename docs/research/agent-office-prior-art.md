@@ -36,7 +36,7 @@ REQ-MKT-012 asked for a scope built on what the leaders do not claim. Three of i
 |---|---|
 | **It only looks.** No button starts, stops, allows or refuses anything, and no setting of the user is written | pixel-agents launches agents; clawd and Claude-Office answer permission questions; ruflo can operate; pixtuoid is the nearest |
 | **It never opens a transcript.** The state comes only from documented hook fields, by a closed list, and no text of the conversation can get into the record | pixel-agents, pixtuoid, clawd, Claude-Office, pixel-agents-standalone, pixel-hero-agents and agent-office read transcripts or session logs |
-| **It says which Emberdoor gate refused what** (the panel of REQ-ECCP-020, not built yet) | none can: the gates are ours |
+| **It says which Emberdoor gate refused what** (the panel of REQ-ECCP-020) | none can: the gates are ours |
 | **Silence is shown as unknown**, never as work, and the same state exists as plain text | not said by any, except the text version of pixtuoid and ruflo |
 
 A reader who wants an office to play with, or to command agents from, should use one of the projects above.
@@ -71,6 +71,11 @@ from the panel of our own gates, which could be a small addition to that project
 
 **While building.** The table is read again before the browser page and the pane are started. If the
 condition above is met then, what remains is the recorder, the text view and the panel of our own gates.
+
+*Result on 2026-12-31, before the page and the pane were started: not met.* The eight READMEs were read again
+that day. pixtuoid still reads the agent's own session logs. pixel-agents still reads transcripts in hooks mode and
+launches agents, and now also describes a kind of read-only mode without its token. The others still read transcripts,
+answer permission questions or operate.
 
 **After release.** M66 is frozen, and gets only security fixes, if one quarter after the release that
 carries it no person other than the maintainer has opened an issue or a discussion about it, and the

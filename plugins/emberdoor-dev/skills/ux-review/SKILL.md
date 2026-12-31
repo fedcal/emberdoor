@@ -74,14 +74,13 @@ mark every impact judgement `confidence: low`. Do not quietly proceed as if you 
 Walk it end to end and record every screen, every decision and every input.
 
 ```bash
-# Reconstruct the route graph from the code when you cannot click through the running app
-grep -rn "path:" src/app --include=*routes*.ts --include=*-routing*.ts | head -60
-grep -rn "router.navigate\|routerLink" src/app --include=*.ts --include=*.html | head -60
-
-# Count what the flow asks of the user
-grep -rn "formControlName\|<input\|<select\|<textarea\|matInput" src/app/<flow-dir> --include=*.html | wc -l
-grep -rn "confirm(\|MatDialog\|openDialog" src/app/<flow-dir> --include=*.ts | wc -l
+# The screens of the flow, and what each asks, read from the source
+node "${CLAUDE_SKILL_DIR}/scripts/map-flow.mjs" . --flow /checkout
 ```
+
+It knows the routes of Angular, React Router and Vue Router, the pages by file of Next.js, Nuxt, SvelteKit, Remix and
+Astro, and server templates that hold a form. It fills the first four columns of the step table; the order, the
+conditions and the last column are yours. Exit 2 means that no screen, or not every one, was read: list the rest by hand.
 
 Produce a step table. This is the review's spine:
 
@@ -259,13 +258,12 @@ Verdict rule, applied mechanically — no discretion:
 Validate before finishing:
 
 ```bash
-node -e '
-const r=require("./<out>/ux-review.json");
-if (r.schema!=="review.v1") throw new Error("wrong schema");
-const bad=r.findings.filter(f=>!f.failureScenario || f.failureScenario.length<40);
-if (bad.length){console.error("findings without a concrete failure scenario:",bad.map(f=>f.id).join(", "));process.exit(1);}
-console.log("ok",r.findings.length,"findings");'
+node "${CLAUDE_SKILL_DIR}/scripts/check-review.mjs" <out>/ux-review.json
 ```
+
+It works the verdict out from the findings with the table above and compares. **Exit 1**: the verdict does not follow, or a
+finding has no scenario. A `high` finding counts as on the primary flow unless its id stands in
+`metrics.secondaryPathFindings`, because leaving it out must not make a review milder.
 
 ---
 
@@ -278,7 +276,7 @@ console.log("ok",r.findings.length,"findings");'
 3. All ten heuristics have a recorded verdict; `metrics.heuristicsChecked` lists all ten.
 4. All four cognitive walkthrough questions answered for every screen.
 5. Every stress case in step 4 executed and listed in `metrics.stressCasesRun`.
-6. 100% of findings pass the rejection test in step 5 (verified by the script above).
+6. 100% of findings pass the rejection test in step 5, and the verdict follows from them: `check-review.mjs` exits 0.
 7. Every finding's `remediation` names which of the six options in step 6 it applies, and at
    least one `critical` or `high` finding proposes removal or defaulting rather than copy.
 8. Success metrics with numeric targets are defined for the flow.
@@ -307,6 +305,6 @@ console.log("ok",r.findings.length,"findings");'
 
 ## References
 
-- `references/heuristic-protocol.md` — the per-heuristic checklist, the question to ask, the evidence that settles it, and the failure modes seen most often in Angular applications.
+- `references/heuristic-protocol.md` — the per-heuristic checklist, the question to ask, the evidence that settles it, and the failure modes seen most often.
 - `references/task-based-protocol.md` — cognitive walkthrough script, the full stress-case matrix with expected behaviour, and how to reconstruct a flow from code alone.
 - `references/severity-and-evidence.md` — severity rubric with worked examples, the frequency multiplier, the evidence hierarchy, and the list of banned findings.

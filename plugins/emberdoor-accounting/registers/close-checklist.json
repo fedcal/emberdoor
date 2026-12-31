@@ -1,0 +1,25 @@
+{
+  "format": "register.1",
+  "id": "close-checklist",
+  "title": "Steps to close a period",
+  "purpose": "Which steps does closing this period take, in which order, who does each, and what shows that it is done?",
+  "boundary": "A clean check says the steps were done in their order and each has something to show. It does not say that the list is complete, or that the figures are right.",
+  "requirements": ["REQ-CONS-FIN-017"],
+  "regulated": ["review-or-compilation-report"],
+  "fields": {
+    "period": { "type": "ref", "about": "The period.", "required": true, "to": "accounting-periods" },
+    "step": { "type": "text", "about": "The number of the step: 1, 2, 3. A step counts as earlier when its number is lower.", "required": true, "pattern": "[1-9][0-9]{0,2}" },
+    "title": { "type": "text", "about": "What has to be done.", "required": true },
+    "owner": { "type": "person", "about": "Who does it.", "required": true },
+    "state": { "type": "choice", "about": "Where it stands.", "required": true, "values": ["open", "done"] },
+    "evidence": { "type": "evidence", "about": "What shows it is done: the statement, the reconciliation, the message." }
+  },
+  "rules": [
+    { "id": "done-without-evidence", "kind": "need", "when": { "state": "done" }, "fields": ["evidence"], "why": "Done means there is something to show." },
+    { "id": "step-twice", "kind": "unique", "fields": ["period", "step"], "why": "Two steps with one number have no order." }
+  ],
+  "example": [
+    { "id": "2026-01-1", "period": "2026-01", "step": "1", "title": "Record the invoices of the month", "owner": "Ada Example", "state": "done", "evidence": "documents/list-of-invoices.pdf" },
+    { "id": "2026-01-2", "period": "2026-01", "step": "2", "title": "Reconcile the bank", "owner": "Ada Example", "state": "open" }
+  ]
+}

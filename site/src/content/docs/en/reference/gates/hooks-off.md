@@ -1,0 +1,44 @@
+---
+title: hooks-off
+description: "Asks before a change to the settings of Claude Code that switches the hooks, or a plugin of Emberdoor, off."
+sidebar:
+  order: 25
+last_reviewed: "2026-12-31"
+---
+
+Asks before a change to the settings of Claude Code that switches the hooks, or a plugin of Emberdoor, off.
+
+## At a glance
+
+| | |
+|---|---|
+| Hook script | `guard-write.mjs`, `guard-bash.mjs` |
+| Registered on | `PreToolUse` (matcher `Write\|Edit\|NotebookEdit`, 15 s); `PreToolUse` (matcher `Bash\|Monitor`, 15 s); `PreToolUse` (matcher `PowerShell`, 15 s); `PreSkillShellCommand` (matcher `Bash`, 15 s); `PreSkillShellCommand` (matcher `PowerShell`, 15 s) |
+| Decision | ask at `gate` and at `warn` (a skill-injected command: deny) |
+| Override id | none |
+| Config switch | `enforcement: "off"` |
+
+## When it fires
+
+A Write or Edit leaves a settings file with `disableAllHooks` on, or with a plugin of Emberdoor set to `false` in `enabledPlugins`, where it was not before; or leaves it as invalid JSON. A shell command that writes such a file is asked about in the same cases, and also when it does not say what the file will hold (`cp`, `sed -i`, `jq … > file`): the Write and Edit tools do say it. So is one that replaces, fills or takes away the `.claude` folder as a whole (`cp -r a/. .claude/`, `rm -r .claude`). The files are the ones that hold in the session: `.claude/settings.json` and `.claude/settings.local.json` of the project and the folders above it, the one of the user, and the managed ones. Any other change to them passes.
+
+Every gate of Emberdoor is a hook, so with the hooks off nothing checks anything, this gate included. In a session that nobody watches (`claude -p`) the question is a refusal.
+
+## Example
+
+Input:
+
+```text
+Write .claude/settings.local.json
+{"disableAllHooks": true}
+```
+
+Result (exit 0, stdout):
+
+```text
+{"hookSpecificOutput":{"hookEventName":"PreToolUse","permissionDecision":"ask","permissionDecisionReason":"Emberdoor gate `hooks-off`: This change to `.claude/settings.local.json` sets `disableAllHooks`. Every gate of Emberdoor is a hook, so from then on none of them checks a command or a write, and nothing says so. This rule has no override. If the gates are in the way, say which one and why, and let the person decide.\nIn a session that nobody watches, this question is a refusal."}}
+```
+
+## Does not catch
+
+A file that a program started by the command writes, a patch, an archive unpacked into the folder, a link to it, `claude --settings` for another session, a plugin switched off or removed with `claude plugin`, and a change made by hand. A change that has happened is not recorded: only the question is. After it, no hook runs that could say so.

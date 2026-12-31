@@ -28,3 +28,6 @@ site/.astro/
 # Local Claude Code state that is not shared
 .claude/settings.local.json
 .claude/worktrees/
+
+# Run files of the evals: written through a field allowlist and scanned; added by hand after a look.
+evals/runs/

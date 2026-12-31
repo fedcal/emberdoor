@@ -1,0 +1,27 @@
+{
+  "format": "register.1",
+  "id": "contract-playbook",
+  "title": "Contract playbook",
+  "purpose": "What do we ask for on each topic, what can we live with, and where do we walk away?",
+  "boundary": "A clean check says each topic has a position, a fallback, a walk-away point and a person who approved them. It does not say the positions are lawful or wise: that is for your lawyer.",
+  "requirements": ["REQ-CONS-FIN-026", "REQ-CONS-FIN-027"],
+  "regulated": ["legal-advice"],
+  "fields": {
+    "topic": { "type": "text", "about": "What the clause is about, named the same way every time: liability, term, data, payment.", "required": true },
+    "appliesTo": { "type": "choice", "about": "Contracts in which we buy, contracts in which we sell, or both.", "required": true, "values": ["buying", "selling", "both"] },
+    "position": { "type": "text", "about": "What we ask for first.", "required": true },
+    "fallback": { "type": "text", "about": "What we accept without asking anybody.", "required": true },
+    "walkAway": { "type": "text", "about": "What we do not sign. Past this point a person decides.", "required": true },
+    "why": { "type": "text", "about": "The reason, so that somebody can change it later." },
+    "approvedBy": { "type": "person", "about": "Who approved the position: your lawyer, or the person who signs.", "required": true },
+    "approvedOn": { "type": "date", "about": "The day of the approval.", "required": true, "notFuture": true },
+    "reviewBy": { "type": "date", "about": "The day you will read it again.", "required": true }
+  },
+  "rules": [
+    { "id": "same-topic-twice", "kind": "unique", "fields": ["topic", "appliesTo"], "why": "Two positions on one topic can disagree." },
+    { "id": "review-overdue", "kind": "due", "field": "reviewBy", "why": "The day you set to read this position again has passed." }
+  ],
+  "example": [
+    { "id": "liability-buying", "topic": "liability", "appliesTo": "buying", "position": "The supplier answers without limit for loss of our data", "fallback": "A limit of twice the yearly fee", "walkAway": "No liability for loss of our data", "why": "Our customers can claim from us for the same loss", "approvedBy": "Ada Example", "approvedOn": "2026-12-01", "reviewBy": "2099-12-01" }
+  ]
+}

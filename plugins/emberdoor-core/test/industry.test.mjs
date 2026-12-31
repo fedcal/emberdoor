@@ -9,6 +9,7 @@ import { decidedNo, factValue, personProblem, readDecision, readFacts } from '..
 import { openDecisions, packsById, settledFacts } from '../lib/industry-packs.mjs';
 import { isRelease, releaseQuestion } from '../lib/release-decisions.mjs';
 import * as industryKit from '../lib/industry-kit.mjs';
+import { PRODUCT_NAMES, STATE_DIRS } from '../lib/names.mjs';
 import { lensFor } from '../lib/lenses.mjs';
 import { proposeIndustry } from '../lib/industry-evidence.mjs';
 import { spawnSync } from 'node:child_process';
@@ -63,7 +64,17 @@ describe('a decision', () => {
   });
   test('names of people are accepted, names of programs are not', () => {
     for (const n of ['Ada Rossi', 'Claude Monet', 'Dr. J. O\'Neil', '李小龙']) assert.equal(personProblem(n), null, n);
-    for (const n of ['claude', 'Claude Code', 'AI', 'the user', 'emberdoor-core:memory-curator', 'TBD', ' ']) assert.ok(personProblem(n), n);
+    for (const n of ['claude', 'Claude Code', 'AI', 'the user', 'emberdoor-core:memory-curator', 'TBD', ' ', ...PRODUCT_NAMES, ...PRODUCT_NAMES.map((x) => `${x} orchestrator`)]) assert.ok(personProblem(n), n);
+  });
+  test('a pattern for the state folder finds the file under each name of the folder', () => {
+    for (const dir of STATE_DIRS) {
+      const root = project({});
+      fs.mkdirSync(path.join(root, dir, 'robotics'), { recursive: true });
+      fs.writeFileSync(path.join(root, dir, 'robotics', 'simulation.json'), '{}');
+      assert.deepEqual(industryKit.files(root, ['.emberdoor/robotics/simulation.json']).files, [`${dir}/robotics/simulation.json`]);
+      assert.equal(industryKit.inState(`${dir}/x.json`), true);
+    }
+    assert.equal(industryKit.inState('src/x.json'), false);
   });
 });
 

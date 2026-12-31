@@ -374,7 +374,7 @@
         },
         {
           "tool": "mcp__slack__slack_read_channel",
-          "class": "outward"
+          "class": "read"
         },
         {
           "tool": "mcp__linear__list_issues",

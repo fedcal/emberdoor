@@ -46,7 +46,9 @@ In the plugin's own data folder, which Claude Code gives as `${CLAUDE_PLUGIN_DAT
 every project. When `events.jsonl` reaches about 2 MB it becomes `events.1.jsonl`, and the one before is
 deleted: two files at most, with all sessions in them.
 
-Disabling the plugin stops the recording and leaves the files. Claude Code deletes the folder when you
+Switching the plugin off inside a running session raises an event that the pane's module answers by deleting
+both files. Switched off in any other way, the recording stops and the files stay; `emberdoor uninstall --apply`
+removes them. Claude Code deletes the folder when you
 [uninstall the plugin's last installation](https://code.claude.com/docs/en/plugins/cli-reference#plugin-uninstall)
 without `--keep-data`. To delete the record alone, delete `events.jsonl` and `events.1.jsonl`.
 
@@ -57,12 +59,17 @@ without `--keep-data`. To delete the record alone, delete `events.jsonl` and `ev
 - **How an agent ended**, only that it ended.
 - **Who called an agent.**
 - **That a gate or a person refused a call.** The call is seen to start, and its batch to end. The gate
-  itself is not named.
+  itself is not named here: the page and the pane take it from the metrics Emberdoor writes in the project, a second
+  source that they only read, and join the two by `tool_use_id`.
 - **Which call a permission is for**, when an agent makes several calls of the same tool at once: the event
   names the tool and has no `tool_use_id`. If another of them returns first, the agent is shown at work
-  although it still waits.
-- **That you said yes to a permission.** No hook says it. The agent is shown as waiting until the call
-  returns, which can be long after your answer.
+  although its question may still be open.
+- **That you said yes to a permission.** No hook says it. So a question is shown with its time, never as a
+  wait: the agent's next event ends it, and after a minute without news the agent is `unknown`.
+- **That a call is waiting its turn.** Of calls asked together, Claude Code may run one after the other. `PreToolUse`
+  comes when a call begins, so one that waits is not shown yet. Seen in a recorded session on 2.1.358.
+- **That an end was refused.** A gate can send an agent back to work after its `SubagentStop`. It is shown as
+  ended until its next call, and at work from then on.
 - **When Claude Code's own `web-fetch` agent starts and ends**: for these two events it runs only the hooks
   that an organization manages.
 - **An order finer than some milliseconds.** The hooks run side by side in the background. Readers put the
@@ -70,3 +77,9 @@ without `--keep-data`. To delete the record alone, delete `events.jsonl` and `ev
 - **The last moments of `claude -p`.** Background hooks still running at the end are stopped by Claude Code.
 
 Transcripts are not read to fill these gaps, because their format belongs to Claude Code and changes.
+
+## Who reads it
+
+The text view, the page and the pane, all three through the same modules: `lib/office-event.mjs` reads a line and
+`lib/office.mjs` turns the lines into the state. A program elsewhere that reads this record takes a copy of those two
+files and a test that the copies are equal. A second format is never written.

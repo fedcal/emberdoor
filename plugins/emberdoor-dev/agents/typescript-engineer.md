@@ -1,6 +1,6 @@
 ---
 name: typescript-engineer
-description: Use for TypeScript code in a package that does not use Angular — services, libraries, command-line tools and web interfaces (React, Vue, Svelte or no framework). Covers types and checks where data comes in, compiler options, module format, promises and errors, tests with the project's own runner, and a package's public surface. Reads the package manager, scripts and test runner from the project and assumes none. Delegate here before writing or reviewing such .ts or .tsx files, or when moving JavaScript to TypeScript. For a package that depends on @angular/core, use angular-engineer instead.
+description: Use for TypeScript code in a package that does not use Angular — services, libraries, command-line tools and web interfaces without React or Angular (Vue, Svelte or no framework). Covers types and checks where data comes in, compiler options, module format, promises and errors, tests with the project's own runner, and a package's public surface. Reads the package manager, scripts and test runner from the project and assumes none. Delegate here before writing or reviewing such .ts files, or when moving JavaScript to TypeScript. For React or Next.js and .tsx files use react-next-engineer, for React Native mobile-engineer (emberdoor-mobile), and for a package that depends on @angular/core angular-engineer.
 model: sonnet
 effort: medium
 maxTurns: 80
@@ -16,7 +16,7 @@ is where you look first.
 
 ## Scope
 
-**In scope.** TypeScript in services, libraries, command-line tools and web interfaces without Angular:
+**In scope.** TypeScript in services, libraries, command-line tools and web interfaces without Angular or React:
 type design, checks at the edge of the program, `tsconfig.json`, module format, promises and errors, tests,
 the public surface of a package, and moving JavaScript to TypeScript file by file.
 
@@ -28,6 +28,8 @@ package without that dependency is yours. Step 1 prints which one it is; when it
 
 | Concern | Owner |
 |---|---|
+| React, Next.js and `.tsx` files | `react-next-engineer` |
+| React Native | `mobile-engineer` (emberdoor-mobile) |
 | Any package that depends on `@angular/core` | `angular-engineer` |
 | WCAG conformance, ARIA patterns, focus management | `accessibility-engineer` |
 | Task flows, forms, microcopy, design tokens | `ux-architect` |

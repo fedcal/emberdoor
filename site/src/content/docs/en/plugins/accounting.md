@@ -3,13 +3,14 @@ title: emberdoor-accounting
 description: "Checks your bookkeeping before the accountant sees it: balanced entries, closed periods, accounts that tie out. It files nothing. Incubating."
 sidebar:
   order: 7.1
-last_reviewed: "2026-12-24"
+last_reviewed: "2026-12-31"
 ---
 
 `emberdoor-accounting` is **incubating** and off by default. It checks a double-entry journal the way an accountant
 would start: does every entry balance, is there a document behind it, and did anything change after it was final?
 
-It is a preparation, not the books of record. It knows no country's rules, ships no tax rate, files nothing and does
+It is a preparation, not the books of record. The journal checks know no country's rules; a short list of invoice and
+record rules for some jurisdictions is [described below](#planned-invoices). It ships no tax rate, files nothing and does
 not say that an entry is right. Your accountant does.
 
 ## Enable it
@@ -99,6 +100,26 @@ is accepted only with the official table or the letter it was copied from. `chec
 and finds two rows with the same issuer, series, number and rate, also when the series or the rate was left out.
 An intent is not an invoice: nothing is issued.
 
+For what the EU, Italy, the United Kingdom and the United States add, see [Prepare invoices and tax facts](/en/how-to/prepare-invoices-and-tax-facts/).
+
+## A draft for the accountant
+
+Three optional checks, each with its own register:
+
+| Script | Register | It names |
+|---|---|---|
+| `close-checklist-check.mjs <period>` | `close-checklist` | a step still open before one that is done |
+| `statements-tie-check.mjs <period>` | `statement-lines` | an account on no line of the draft, or a line that is not the sum of its accounts |
+| `policy-pointer-check.mjs` | `accounting-policies` | an accounting choice with no paragraph or source, or more than 25 words quoted from a standard |
+
+Choose the difference you accept in `accounting.tolerances.statements`; without it the draft is not measured. You or your
+accountant choose the layout.
+
+## Never
+
+It never issues financial statements, an accountant's report or an invoice. It never calls the books correct or audited, and it
+never closes a period that a person has not told it to close.
+
 ## The three results
 
 | Exit | Meaning |
@@ -153,7 +174,10 @@ This plugin registers no hooks.
 ## Limits
 
 - A clean check says the figures agree with each other. It does not say an entry is right, complete or allowed.
-- No country's invoice rules, tax rates or dates ship with the plugin: no EU, Italian, UK or US tax pack exists yet.
+- Four tax lists ship with the plugin: EU, Italy, United Kingdom and United States. No tax rate does, and no US state is covered.
+- The maintainer reports that an Italian commercialista read the four lists on 31 December 2026.
+  Corrections made after that reading were not reread. The reading is not a legal or tax opinion and does not cover your own case.
+  For the United Kingdom and the United States, note that the reader is qualified in Italy.
 - One journal, one currency. Amounts are read as `1234.50`; an export that writes `1.234,50` has to be prepared first.
 - The balance of an account is the sum of all its lines, so the journal must start from an opening entry.
 - Lines of a bank export are not matched with entries yet: you write the open items yourself.

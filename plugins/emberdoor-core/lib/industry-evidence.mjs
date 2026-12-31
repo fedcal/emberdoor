@@ -10,17 +10,18 @@ import path from 'node:path';
 import { matchFiles } from './check-kinds.mjs';
 import { chosenPacks } from './industry.mjs';
 import { industryPacks } from './industry-packs.mjs';
+import { STATE_DIRS } from './names.mjs';
 import { readInside } from './safe-write.mjs';
 import { stateName } from './state-folders.mjs';
 
 const MAX_READ = 400;
-const OWN = /^\.(?:emberdoor|foundry|git|claude)\//;
+const OWN = new Set([...STATE_DIRS, '.git', '.claude']);
 const holds = (root, file, words) => { try { const text = readInside(root, path.join(root, file))?.toLowerCase(); return text !== undefined && words.some((w) => text.includes(w.toLowerCase())); } catch { return false; } };
 
 export function evidenceOf(root, packs) {
   const found = [];
   for (const { doc } of packs) for (const d of doc.detect ?? []) {
-    const files = [...new Set(d.globs.flatMap((g) => matchFiles(root, g).files))].filter((f) => !OWN.test(f)).slice(0, MAX_READ);
+    const files = [...new Set(d.globs.flatMap((g) => matchFiles(root, g).files))].filter((f) => !OWN.has(f.split('/')[0])).slice(0, MAX_READ);
     let left = 3;
     for (const file of files) {
       if (left === 0) break;

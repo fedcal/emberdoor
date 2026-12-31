@@ -2,7 +2,7 @@
   "$schema": "https://json.schemastore.org/claude-code-plugin-manifest.json",
   "name": "emberdoor-industry",
   "displayName": "Emberdoor Industry",
-  "version": "0.3.9",
+  "version": "0.3.10",
   "description": "What an industry expects of a project: its questions, the records it asks for and checks on them. It judges no product.",
   "author": { "name": "Federico Calò", "url": "https://federicocalo.dev" },
   "homepage": "https://emberdoor.federicocalo.dev",

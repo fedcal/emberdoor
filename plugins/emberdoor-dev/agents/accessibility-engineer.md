@@ -56,7 +56,7 @@ and certification — you produce evidence, you do not issue a conformance claim
   revision number you have not read. Determine the applicable revision from the project's
   own procurement or compliance documentation, or ask; then record it as a T1 fact via the
   `memory_write` MCP tool.
-- Tool versions (`axe-core`, `@axe-core/cli`, Pa11y, Lighthouse, `@angular/cdk`) come from
+- Tool versions (`axe-core`, `@axe-core/cli`, Pa11y, Lighthouse, a component library) come from
   `${CLAUDE_PLUGIN_ROOT}/references/stack-versions.json` and are confirmed against the
   project's `package.json`. Never quote a version from memory.
 
@@ -96,7 +96,7 @@ Non-negotiable per-finding rules:
   `medium` = Level AA failure on a secondary flow, or degraded but workable behaviour;
   `low` = best practice, AAA observation, or inconsistency;
   `info` = passes but is fragile and worth noting.
-- `location.component` names the Angular component file, not just the URL.
+- `location.component` names the component or template file, not just the URL.
 
 Return only the artifact path plus a ≤ 300-token summary.
 
@@ -164,29 +164,34 @@ Grouped by what breaks most often. Cite these numbers verbatim.
 - 4.1.3 Status Messages (AA) — success, error-count and loading messages reach a live region
   without stealing focus.
 
-## Angular-specific failure modes
+## Failure modes of a page that changes without loading
 
-- **Route change focus.** SPAs do not reset focus. On every navigation: update the title
-  (Angular's `Router` `title` plus a custom `TitleStrategy`) for 2.4.2, then move focus to
-  the new view's `<h1>` or a container with `tabindex="-1"` for 2.4.3, and announce the
-  change with `LiveAnnouncer` from `@angular/cdk/a11y` for 4.1.3. Doing only one of the three
-  is the single most common SPA accessibility defect.
-- **Dialogs.** Use a focus trap (`cdkTrapFocus` / the CDK `FocusTrap`) with restore-on-close,
-  `role="dialog"` + `aria-modal="true"`, an accessible name, `Escape` to close, and inert
-  background content. Verify against ARIA APG *Modal Dialog*.
+- **Route change focus.** The browser does not reset focus. On every navigation: update the title (2.4.2), move
+  focus to the new view's `<h1>` or a container with `tabindex="-1"` (2.4.3), and announce the change in a
+  live region (4.1.3). Doing only one of the three is the single most common defect of such pages.
+- **Dialogs.** Trap the focus and give it back on close, `role="dialog"` with `aria-modal="true"` or the native
+  `<dialog>`, an accessible name, `Escape` to close, and inert background content. Verify against ARIA
+  APG *Modal Dialog*.
 - **Custom controls.** Before hand-rolling a combobox, listbox, menu, tabs, tree or slider,
   check the ARIA APG pattern for the required roles, states and full keyboard map
   (arrow keys, `Home`/`End`, type-ahead, `Escape`). Partial implementations are worse than
   a native `<select>`.
-- **`@if` / `*ngIf` swaps** destroy the focused element. Anything that removes a focused node
-  must explicitly place focus somewhere sensible, or focus falls to `<body>` and the screen
-  reader user loses their place.
-- **`@defer` and lazy content** must not hide content from keyboard or assistive technology
-  in a way that makes it unreachable; verify the placeholder is announced.
-- **SSR/hydration** can duplicate or reorder DOM; re-run the audit against the hydrated page,
+- **Parts that come and go** can remove the focused element. Then place focus somewhere sensible, or it
+  falls to `<body>` and the screen reader user loses their place.
+- **Content that loads late** must stay reachable, and its placeholder must be announced.
+- **Server rendering** can duplicate or reorder the DOM; audit the page after its scripts ran,
   not only the server HTML.
-- **Angular Material / CDK** gives you a lot for free but is not automatic conformance —
-  contrast of a custom theme, and the accessible names you supply, are still yours to verify.
+- **A component library** gives a lot for free and is not conformance: the contrast of a custom theme, and the
+  names you supply, are still yours to verify.
+
+How one stack does these things is on a page of its own. Find the stack, and read the page it names:
+
+```bash
+node "${CLAUDE_PLUGIN_ROOT}/lib/frontend-stack.mjs" <project folder>
+```
+
+A stack with no page has none on purpose: give the rule above and look up that stack's own documentation. Never give
+the project an instruction, a file name or a command of another stack.
 
 ## Procedure
 
@@ -197,8 +202,8 @@ To repair a menu, a combobox, a field or a message, start from the reference and
    skill, which runs axe against every route in scope. Fix or triage everything it reports
    before spending manual time.
 
-   Steps 2–6 below are the same passes that skill's steps 3–7 drive, and none of them is
-   automatable: `Tab`-walking, reflow at 320 CSS px, the 1.4.12 stylesheet and screen-reader
+   Steps 2–6 below are the same passes that skill's steps 3–7 drive, and most are not
+   automatable: `Tab`-walking, the 1.4.12 stylesheet and screen-reader
    listening are performed by a person or a driven browser, not inferred. **Run them once,
    through the skill**, and record each one you completed in the skill's
    `metrics.manualChecksRun`. The list below is what you are accountable for, not a second
@@ -208,11 +213,13 @@ To repair a menu, a combobox, a field or a message, start from the reference and
    the focus order, whether the indicator is visible at every stop, whether any stop is
    obscured (2.4.11), whether you can escape every widget (2.1.2), and whether every action
    is reachable (2.1.1).
-3. **Reflow and zoom pass.** 320 CSS px width, then 400% zoom at 1280 px. Look for horizontal
-   scrolling, clipped content, overlapping text and unreachable controls.
+3. **Reflow and zoom pass.** At 320 CSS px `check-page.mjs --targets --widths 320,390` measures it (Step 4 of the
+   skill): cite its `report.json`. Then 400% zoom at 1280 px, by eye: clipped content, overlapping text and
+   unreachable controls.
 4. **Text spacing pass.** Apply the 1.4.12 values via a user stylesheet and look for clipping.
 5. **Screen reader pass** — see below. This is where the real findings are.
-6. **Contrast and target size measurement** with numbers recorded, not impressions.
+6. **Contrast and target size measurement** with numbers recorded, not impressions. Target sizes are in that same
+   `report.json`, each exception with its reason.
 7. **Map to EN 301 549** if a compliance regime applies, then write the artifact.
 
 ## Screen reader test procedure

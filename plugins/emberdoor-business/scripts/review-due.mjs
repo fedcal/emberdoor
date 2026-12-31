@@ -3,7 +3,7 @@
  * review-due — find work that was parked with a promise and never came back.
  *
  *   node review-due.mjs [--root <dir>] [--on <YYYY-MM-DD>] [--json] [--fail-undated]
- *                       [--pending-days <n>]
+ *                       [--pending-days <n>] [--check-locks]
  *
  * In the fleet this was designed from, 41 of 46 parked threads carried no review date at all,
  * and of the five that did, one was ever closed. A parked item with no driver is an archive
@@ -33,6 +33,14 @@
  *                                    DEFAULT IS AN ASSUMPTION, not a measurement; a row may
  *                                    carry its own `reviewOn`, which then wins.
  *
+ *   .emberdoor/registers/              rows of `objectives`, `assumptions`, `processes`, `strategy-cases`,
+ *                                    `scenarios`, `market-entries` and `portfolio`
+ *                                    that still wait for their day (lib/swept.mjs says which field).
+ *   .emberdoor/deliberations/*.json    a decision whose `decision.reviewOn` has no `actualOutcome` yet.
+ *
+ * --check-locks answers another question, over docs/adr only: did somebody replace a decision before its
+ * `lockedUntil:` day, with no `releaseReason:` and no `triggerFired:`? 0 no, 1 yes, 2 no decisions to read.
+ *
  * For each item it prints what, who parked it, the date promised and the days overdue. An item
  * is overdue when its date is strictly before --on: a review due today is not yet late.
  * Parked blackboard artifacts with no usable date are listed separately as UNDATED. They are not
@@ -52,13 +60,15 @@
  * Absence of a source is not evidence of compliance: a project with no `.emberdoor/`, no
  * `docs/adr/` and no ledger yields 2, not 0.
  *
- * Node >= 22, standard library only. Self-contained.
+ * Node >= 22, standard library only.
  */
 
 import fs from 'node:fs';
 import path from 'node:path';
 import { stateBase } from '../hooks/state-folders.mjs';
 import { startedDirectly } from '../lib/entry.mjs';
+import { lockProblems } from '../lib/locks.mjs';
+import { sweptFiles, sweptItems } from '../lib/swept.mjs';
 
 const DATE = /^\d{4}-\d{2}-\d{2}$/;
 const DAY_MS = 86_400_000;
@@ -71,7 +81,7 @@ const MAX_DEPTH = 12;
 const MAX_WHAT = 160;
 const DEFAULT_PENDING_DAYS = 1;
 
-const USAGE = 'usage: node review-due.mjs [--root <dir>] [--on <YYYY-MM-DD>] [--json] [--fail-undated] [--pending-days <n>]\n'
+const USAGE = 'usage: node review-due.mjs [--root <dir>] [--on <YYYY-MM-DD>] [--json] [--fail-undated] [--pending-days <n>] [--check-locks]\n'
   + 'exit 0 nothing overdue | 1 something overdue | 2 could not measure\n';
 
 /* ---------------------------------------------------------------- dates */
@@ -89,7 +99,7 @@ const todayUtc = () => new Date().toISOString().slice(0, 10);
 /* ----------------------------------------------------------------- argv */
 
 function parseArgs(argv) {
-  const o = { root: process.cwd(), on: null, json: false, failUndated: false, pendingDays: DEFAULT_PENDING_DAYS, help: false, errors: [] };
+  const o = { root: process.cwd(), on: null, json: false, failUndated: false, checkLocks: false, pendingDays: DEFAULT_PENDING_DAYS, help: false, errors: [] };
   const value = (i, flag) => {
     const v = argv[i + 1];
     if (v === undefined || v.startsWith('--')) { o.errors.push(`${flag} needs a value`); return null; }
@@ -98,6 +108,7 @@ function parseArgs(argv) {
   for (let i = 0; i < argv.length; i += 1) {
     const a = argv[i];
     if (a === '--json') o.json = true;
+    else if (a === '--check-locks') o.checkLocks = true;
     else if (a === '--fail-undated') o.failUndated = true;
     else if (a === '--help' || a === '-h') o.help = true;
     else if (a === '--root') { const v = value(i, a); if (v !== null) { o.root = v; i += 1; } }
@@ -272,7 +283,12 @@ export function reviewDue(root, on, { pendingDays = DEFAULT_PENDING_DAYS } = {})
   if (present.adr) scanMarkdown(root, adr, 'adr', true, items, problems);
   if (present.facts) scanMarkdown(root, facts, 'fact', false, items, problems);
   if (present.ledger) scanLedger(root, items, problems, ctx);
-  if (!Object.values(present).some(Boolean)) {
+  const sweptPlaces = sweptFiles(state).length > 0 || isDir(path.join(state, 'deliberations'));
+  for (const it of sweptItems(state, problems)) {
+    const real = dayNumber(it.promised) !== null;
+    items.push({ ...it, file: rel(root, it.file), what: clip(it.what), promised: real ? it.promised : null, problem: real ? null : `"${clip(it.promised)}" is not a YYYY-MM-DD date` });
+  }
+  if (!Object.values(present).some(Boolean) && !sweptPlaces) {
     problems.push({ path: root, reason: `none of ${[bb, adr, facts].map((p) => rel(root, p)).join(', ')} or ${rel(root, ledger)} exists: nothing to measure` });
   }
 
@@ -293,6 +309,27 @@ export function reviewDue(root, on, { pendingDays = DEFAULT_PENDING_DAYS } = {})
   }
   overdue.sort((a, b) => b.daysOverdue - a.daysOverdue || a.file.localeCompare(b.file));
   return { root, on, present, overdue, undated, unmeasured: problems, skippedLedgerLines: ctx.skippedLines, scanned: items.length };
+}
+
+/** Were locked decisions replaced early without a reason on record? */
+function checkLocks(root, on, json) {
+  const dir = path.join(root, 'docs', 'adr');
+  const problems = [];
+  const files = [];
+  if (isDir(dir)) walk(dir, '.md', 0, files, problems);
+  const docs = files.map((file) => ({ file, text: readText(file, problems) })).filter((d) => d.text !== null)
+    .map((d) => ({ file: rel(root, d.file), ...headFields(d.text) }));
+  const r = lockProblems(docs, on, dayNumber);
+  if (!docs.length) problems.push({ path: rel(root, dir), reason: 'no decision to read' });
+  const unmeasured = [...problems, ...r.unmeasured];
+  const exit = unmeasured.length ? 2 : r.found.length ? 1 : 0;
+  if (json) process.stdout.write(`${JSON.stringify({ ...r, unmeasured, exit }, null, 2)}\n`);
+  else {
+    const lines = [...r.found.map((f) => `REOPENED EARLY  ${f.file} replaces ${f.supersedes}, locked until ${f.lockedUntil}: ${f.problem}`),
+      ...unmeasured.map((u) => `could-not-measure: ${u.path}: ${u.reason}`)];
+    process.stdout.write(`${[...lines, `review-due: ${r.decisions} decision(s) read, ${r.locked} locked, ${r.found.length} reopened early -> exit ${exit}`].join('\n')}\n`);
+  }
+  return exit;
 }
 
 function render(r, failUndated) {
@@ -316,6 +353,7 @@ function main() {
   if (o.errors.length) { process.stderr.write(`review-due: ${o.errors.join('; ')}\n${USAGE}`); return 2; }
   const root = path.resolve(o.root);
   if (!isDir(root)) { process.stderr.write(`review-due: --root ${root} is not a directory; nothing was measured\n`); return 2; }
+  if (o.checkLocks) return checkLocks(root, o.on || todayUtc(), o.json);
   const r = reviewDue(root, o.on || todayUtc(), { pendingDays: o.pendingDays });
   const late = r.overdue.length > 0 || (o.failUndated && r.undated.length > 0);
   const exit = r.unmeasured.length ? 2 : (late ? 1 : 0);

@@ -195,7 +195,7 @@ describe('REQ-ADOPT-002: modules and entry points of a workspace with two langua
     ]);
     assert.deepEqual(api.tests.map((t) => t.path), ['services/api/tests/test_cli.py']);
     assert.match(api.notMeasured.join('\n'), /commands of python/, 'what is not read is said, never an empty list');
-    assert.match(stored(root).notMeasured.join('\n'), /public interfaces of .*javascript/);
+    assert.deepEqual(stored(root).notMeasured, [], 'both languages have an extractor');
     const shown = run(root, 'show', 'modules');
     assert.equal(shown.code, 0);
     assert.match(shown.out, /packages\/web\/package\.json:3, declared/);

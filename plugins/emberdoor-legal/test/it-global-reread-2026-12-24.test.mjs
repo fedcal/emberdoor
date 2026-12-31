@@ -96,13 +96,13 @@ test('the predicates follow the scope of the texts', () => {
   for (const c of gbl.controls.filter((x) => x.controlId.startsWith('gbl-asvs-'))) assert.deepEqual(c.appliesWhen, web, c.controlId);
 });
 
-test('the flag stays only on the two controls whose cited text was not opened', () => {
-  assert.deepEqual(controls.filter((c) => c.unverifiedCitation).map((c) => c.controlId), ['gbl-iso27701-role', 'gbl-iso27701-minimisation']);
+test('the flag stands on every control whose cited text was not opened, and on no other', () => {
+  assert.deepEqual(controls.filter((c) => c.unverifiedCitation).map((c) => c.controlId), gbl.controls.filter((c) => /^gbl-(?:iso|soc2)/.test(c.controlId)).map((c) => c.controlId));
   for (const id of ['gbl-iso27701-role', 'gbl-iso27701-minimisation']) {
     assert.match(control(id).instrument, /ISO\/IEC 27701:2025/);
     assert.match(control(id).requirement, /^Not verified: the text is sold\. Our own check, not what a clause says: /);
   }
-  assert.match(reread.find((s) => s.note.includes('gbl-iso27701-role')).note, /clauses.*were not read/);
+  assert.match(gbl.pack.sources.find((s) => s.note?.includes('gbl-iso27701-role')).note, /clauses.*were not read/);
 });
 
 test('a later date holds back only the duty that carries it', () => {

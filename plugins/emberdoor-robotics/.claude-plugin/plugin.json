@@ -2,7 +2,7 @@
   "$schema": "https://json.schemastore.org/claude-code-plugin-manifest.json",
   "name": "emberdoor-robotics",
   "displayName": "Emberdoor Robotics",
-  "version": "0.3.9",
+  "version": "0.3.10",
   "description": "Robot software and firmware: package and workspace checks, a simulation gate and a use case assessed in four steps. It has no command to move a machine.",
   "author": { "name": "Federico Calò", "url": "https://federicocalo.dev" },
   "homepage": "https://emberdoor.federicocalo.dev",

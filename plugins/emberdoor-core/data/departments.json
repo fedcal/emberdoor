@@ -149,7 +149,8 @@
       "emits": [
         "adr.v1",
         "finding.v1",
-        "plan.v1"
+        "plan.v1",
+        "review.v1"
       ],
       "accepts": [
         "adr.v1",
@@ -158,7 +159,9 @@
       ],
       "roles": [
         {"agent": "emberdoor-business:strategy-analyst", "reason": "Builds comparable options before the choice; decision-steward starts after it."},
-        {"agent": "emberdoor-business:process-analyst", "reason": "Maps work that crosses tools as steps and waits; flow-analyst measures the board and runbook-author writes the runbook."}
+        {"agent": "emberdoor-business:process-analyst", "reason": "Maps work that crosses tools as steps and waits; flow-analyst measures the board and runbook-author writes the runbook."},
+        {"agent": "emberdoor-business:programme-assurer", "reason": "Works out a programme's state from the commands of its plan before it reads the report; delivery-reporter writes that report and evidence-verifier checks one claim."},
+        {"agent": "emberdoor-business:integration-planner", "reason": "Orders what must be true when projects join or split; transaction-coordinator indexes a data room and integration-architect connects systems."}
       ]
     },
     {
@@ -216,6 +219,7 @@
         "compliance-check.v1",
         "finding.v1",
         "handoff.v1",
+        "review.v1",
         "risk.v1"
       ],
       "accepts": [
@@ -223,10 +227,12 @@
         "finding.v1",
         "handoff.v1",
         "pack.v2",
+        "pack.v4",
         "requirement.v1"
       ],
       "roles": [
-        {"agent": "emberdoor-legal:entity-records-preparer", "reason": "Keeps the entity register and statutory dates; no other agent keeps entity records."}
+        {"agent": "emberdoor-legal:entity-records-preparer", "reason": "Keeps the entity register and statutory dates; no other agent keeps entity records."},
+        {"agent": "emberdoor-legal:contract-reviewer", "reason": "Reads a contract against positions the user approved; compliance-engine reads a project against a pack and licence-analyst reads software licences."}
       ]
     },
     {
@@ -291,10 +297,16 @@
       "owner": "marketing manager",
       "status": "planned",
       "milestone": "M25",
-      "emits": [],
-      "accepts": [],
+      "emits": ["handoff.v2", "plan.v1", "review.v1"],
+      "accepts": ["handoff.v2"],
       "roles": [
-        {"agent": "emberdoor-marketing:content-editor", "reason": "Writes the outbound copy; positioning-strategist states that it does not."}
+        {"agent": "emberdoor-marketing:content-editor", "reason": "Writes the outbound copy; positioning-strategist states that it does not."},
+        {"agent": "emberdoor-marketing:marketing-planner", "reason": "Allocates a budget across channels; audience-builder sizes a cadence and launch-strategist plans one launch."},
+        {"agent": "emberdoor-marketing:social-manager", "reason": "Fills the calendar and drafts sourced public replies; content-editor writes one post or announcement."},
+        {"agent": "emberdoor-marketing:media-analyst", "reason": "Reads spend exports against the media plan; finops-analyst reads cloud costs only."},
+        {"agent": "emberdoor-marketing:search-analyst", "reason": "Sorts built-site findings by template and reach; no shipped agent does lint triage of search findings."},
+        {"agent": "emberdoor-marketing:tracking-architect", "reason": "Settles system of record and conversion definitions across tools that no single engineer owns."},
+        {"agent": "emberdoor-marketing:communications-lead", "reason": "Prepares announcement packs and holding statements; release-communicator covers changelogs and advisories."}
       ]
     },
     {
@@ -303,10 +315,11 @@
       "owner": "head of sales",
       "status": "planned",
       "milestone": "M24",
-      "emits": [],
-      "accepts": [],
+      "emits": ["adr.v1", "handoff.v2"],
+      "accepts": ["handoff.v2"],
       "roles": [
-        {"agent": "emberdoor-sales:revenue-analyst", "reason": "Reads price and promotion findings; business-case-analyst models a price already chosen."}
+        {"agent": "emberdoor-sales:revenue-analyst", "reason": "Reads price and promotion findings; business-case-analyst models a price already chosen."},
+        {"agent": "emberdoor-sales:pricing-analyst", "reason": "Compares charging models; business-case-analyst models a price already chosen and positioning-strategist does not price."}
       ]
     },
     {
@@ -315,8 +328,12 @@
       "owner": "head of support",
       "status": "planned",
       "milestone": "M27",
-      "emits": [],
-      "accepts": []
+      "emits": ["review.v1"],
+      "accepts": ["handoff.v2"],
+      "roles": [
+        {"agent": "emberdoor-support:journey-designer", "reason": "Maps the service across departments; ux-architect owns the flow inside the interface."},
+        {"agent": "emberdoor-support:support-analyst", "reason": "Triages customer tickets and drafts policy-bound replies; issue-triager covers repository issues."}
+      ]
     },
     {
       "id": "emberdoor-people",
@@ -336,8 +353,15 @@
       "owner": "procurement manager",
       "status": "planned",
       "milestone": "M29",
-      "emits": [],
-      "accepts": []
+      "emits": [
+        "adr.v1"
+      ],
+      "accepts": [
+        "handoff.v2"
+      ],
+      "roles": [
+        {"agent": "emberdoor-procurement:sourcing-analyst", "reason": "Compares suppliers' offers with criteria fixed before them; tech-scout compares technologies and cost-engineer prices one option."}
+      ]
     },
     {
       "id": "emberdoor-security",
@@ -445,8 +469,15 @@
       "owner": "sustainability lead",
       "status": "planned",
       "milestone": "M121",
-      "emits": [],
-      "accepts": []
+      "emits": [
+        "handoff.v2"
+      ],
+      "accepts": [
+        "handoff.v2"
+      ],
+      "roles": [
+        {"agent": "emberdoor-sustainability:sustainability-analyst", "reason": "Turns activity data into an inventory with its boundary and gaps; compliance-engine assesses controls and computes nothing."}
+      ]
     },
     {
       "id": "emberdoor-assurance",

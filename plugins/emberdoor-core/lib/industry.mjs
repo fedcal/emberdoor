@@ -20,12 +20,15 @@
 import fs from 'node:fs';
 import path from 'node:path';
 
+import { PRODUCT_NAMES } from './names.mjs';
 import { OWN_AGENTS } from './own-agents.mjs';
 import { readInside } from './safe-write.mjs';
 import { stateBases, stateBase } from './state-folders.mjs';
 
 const isObject = (v) => v !== null && typeof v === 'object' && !Array.isArray(v);
-const NOT_A_PERSON = /^(?:the )?(?:ai|bot|claude(?: (?:code|opus|sonnet|haiku|fable)\b.*)?|chatgpt|gpt|copilot|gemini|codex|cursor|assistant|agent|subagent|emberdoor|foundry|automation|automatic|system|script|nobody|none|unknown|n\/?a|tbd|todo|user|the user|me|x+|-+|\?+)$/i;
+const NOT_A_PERSON = /^(?:the )?(?:ai|bot|claude(?: (?:code|opus|sonnet|haiku|fable)\b.*)?|chatgpt|gpt|copilot|gemini|codex|cursor|assistant|agent|subagent|automation|automatic|system|script|nobody|none|unknown|n\/?a|tbd|todo|user|the user|me|x+|-+|\?+)$/i;
+/** The product under any of its names, alone or before a word: an agent of ours, never a person. */
+const OURS = new RegExp(`^(?:the )?(?:${PRODUCT_NAMES.join('|')})(?:[-: ]|$)`, 'i');
 const AGENTS = new Set(Object.values(OWN_AGENTS).flat());
 const REAL_DAY = /^\d{4}-(?:0[1-9]|1[0-2])-(?:0[1-9]|[12]\d|3[01])$/;
 
@@ -35,7 +38,7 @@ export function personProblem(name, agents = new Set()) {
   const plain = name.trim().replace(/\s+/g, ' ');
   const slug = plain.toLowerCase().replace(/^@/, '').replace(/[\s_]+/g, '-');
   const last = slug.split(':').at(-1);
-  if (NOT_A_PERSON.test(plain) || /^(?:claude[-:]|emberdoor[-: ]|foundry[-: ])/i.test(plain) || [slug, last].some((s) => AGENTS.has(s) || agents.has(s))) return `"${plain.slice(0, 60)}" is not the name of a person`;
+  if (NOT_A_PERSON.test(plain) || /^claude[-:]/i.test(plain) || OURS.test(plain) || [slug, last].some((s) => AGENTS.has(s) || agents.has(s))) return `"${plain.slice(0, 60)}" is not the name of a person`;
   return null;
 }
 
