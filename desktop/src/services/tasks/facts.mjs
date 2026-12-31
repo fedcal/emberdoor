@@ -21,6 +21,8 @@ export const FACTS = Object.freeze(['mapped', 'analysis', 'delivery', 'me']);
 export function createFacts({ tasks: { store }, digest, runOf, approvalsOf }) {
   const readers = new Map();
   // R-1: the place of `approvals.latest(task.id)` of work/app-mend. With `fresh` it is asked before this, and any answer but 'ok' throws.
+  // It is made after this service, so index.mjs hands it on as it does `approvalsOf`. test/unit/approvals-fresh.test.mjs waits for it, and
+  // docs/tasks/delivery-read.md says the rest.
   const OWN = { run: { read: (task) => runOf(task.id) }, approvals: { read: (task) => approvalsOf(task) } };
   const readOne = async (name, task, how) => {
     const { read, tells } = OWN[name] ?? readers.get(name) ?? {};

@@ -37,8 +37,8 @@ The two words are kept apart. One never fills a hole of the other.
 | Asked with | What it gets | Who |
 |---|---|---|
 | nothing | at once the last answer, or `not-read` with the reason `reading`, and with it the notice. One question for all goes out when that answer is older than ten seconds. When another answer comes, the window is told (`task`) and reads again | the page and the list |
-| `{ waits: true }` | the same shared answer, waited for | the seats of the agents, which have nobody in front of them, and the start of an agent |
-| `{ fresh: true }` | a reading of now, always, with the word of GitHub | the panel and the press of a merge, a cancelling and all that follows |
+| `{ waits: true }` | the same shared answer, waited for | the seats of the agents, which have nobody in front of them |
+| `{ fresh: true }` | a reading of now, always, with the word of GitHub | the panel and the press of a merge, a cancelling and all that follows, and the start of an agent |
 
 - **A failure is kept for ten seconds too**, counted from when it came. Forty tasks without a network ask once, and the page does not wait for that one either.
 - While it is asked again the last answer stays for at most a minute. After that the page says "not read" until the new one is there.
@@ -112,17 +112,28 @@ Done in the commit that joined them with this reader, because the fact alone wou
 | `core/tasks/back.mjs`, pause and going on | not the record (decision 2). Only when GitHub says that the work is merged there is no pause |
 | `core/tasks/back.mjs`, opening again | a record that was read, because it may say that the task is cancelled there |
 | `parts/taskMerge/computer.mjs`, `parts/taskBack/computer.mjs` | everything with `{ fresh: true }`: for the panel, for what is prepared, and at the press |
-| `services/tasks/writes.mjs`, `send(previewId, { stillAllowed })` | everything once more after the yes in the dialog of the system, which a person can leave open for an hour. Anything but `true` sends nothing: `changed`, `changed-since`. Of a pause or a cancelling only the first write asks it, because the comment follows from the state |
-| `services/engine/start.mjs` | no agent starts on a task that the record calls merged, in a release, delivered or cancelled: `already-merged`, `task-cancelled`. A record that could not be read stops nobody, and the dialog says so. It is looked at again after the yes |
+| `services/tasks/writes.mjs`, `send(previewId, { stillAllowed })` | everything once more after the yes in the dialog of the system, which a person can leave open for an hour. The project has to be the one that was open at the press: another copy of the same repository has the same task, with its own approvals. Anything but `true` sends nothing: `changed`, `changed-since`. Of a pause or a cancelling only the first write asks it, because the comment follows from the state |
+| `services/engine/start.mjs` | no agent starts on a task that the record calls merged, in a release, delivered or cancelled: `already-merged`, `task-cancelled`. A record that could not be read stops nobody, and the dialog says so. It is read with `{ fresh: true }`, so a change that is merged on GitHub while the record is behind is `contradictory`, and the dialog says that too. It is looked at again after the yes: a task that ended by then gives its own reason, a delivery that can be read by now is no change, and one that cannot any more is `changed` |
 | the seats of the agents | `{ waits: true }`, and once more whenever the record says something else (`tasks.record.watch`). So an answer that was a moment old, or a failure, does not keep a seat taken for good: the next reading that anybody asks for frees it |
 
-**Still to do, R-1: the approvals.** `fresh` does not reach them: they are what this computer fetched last, so an approval that somebody took back on another computer still counts. The place is marked in `services/tasks/facts.mjs`. After the join with `work/app-mend`:
+**Still to do, R-1: the approvals.** `fresh` does not reach them: they are what this computer fetched last, so an approval that somebody took back on another computer still counts. **Close this before the page of the merge is switched on for people.**
+
+The join with `work/app-mend` gives no conflict in `facts.mjs`, so nothing stops there. `test/unit/approvals-fresh.test.mjs` has two tests marked `todo`, which are red until it is done. Then the marks go away.
+
+1. **First P-1 and P-2 of the review of `work/app-mend`.** Until then `latest` can say `ok` and be wrong.
+2. **`latest` is made after the facts.** `services/tasks/index.mjs` hands it on as it does `approvalsOf`, and looks for it only when it is asked.
+3. **`latest` answers with a word and does not throw.** Only `'ok'` goes on. Every other word, `gone` too, has to throw, so that `approvals` goes in `unread`: after another word `of` still gives the old answers.
+4. **In `main/engine.mjs`, which is in conflict, keep the third argument that `work/app-mend` gives to `createApproved`** (`(id) => tasks.approvals.latest(id)`), and the `{ fresh: true }` and `{ waits: true }` of this branch. Without the first the start of an agent does not see the withdrawal.
+5. `approvalsOf` has to pass `{ fresh }` on to `looking.judging`, which otherwise keeps the rules and the account for ten seconds.
 
 ```js
-approvals: { read: async (task, { fresh }) => { if (fresh) await latest(task.id); return approvalsOf(task); } }
+// services/tasks/index.mjs
+const latestOf = async (task) => { const said = await made[APPROVES].latest(task.id); if (said !== 'ok') throw new Error('the approvals were not read'); };
+// services/tasks/facts.mjs
+approvals: { read: async (task, { fresh }) => { if (fresh) await latestOf(task); return approvalsOf(task); } }
 ```
 
-`latest` throws for every word of `approvals.latest` but `'ok'`, so that `approvals` goes in `unread` and nothing is merged. `approvalsOf` has to pass `{ fresh }` on to `looking.judging`, which otherwise keeps the rules and the account for ten seconds. The test: a withdrawal that is only on the remote stops the merge, also while the dialog is open.
+With these lines the two tests pass: tried on 31 December 2026, and taken out again. One is still to be written with the real service: a withdrawal that arrives on the remote while the dialog is open.
 
 **For `taskPublish`, `trial` and `production`, which are empty today:** `tasks.facts.read(id, { fresh: true })`, then `isConfirmed(facts)`, and `stillAllowed` for what they send. `stepOf` alone is not enough: it lets `confirmed: null` through, because it also draws the page.
 
@@ -139,7 +150,8 @@ approvals: { read: async (task, { fresh }) => { if (fresh) await latest(task.id)
 - When the app is closed during a reading, an `emberdoor-record-…` folder can stay among the temporary files of the system. It has the delivery file and the record, and no credential.
 - How many tasks a person has open is counted from the page's answer: while the record is being read, a task that the record calls delivered or cancelled, and that is still open on the platform, counts as open. It changes a notice and stops nothing.
 - While the record is being read the page says "Not read", as after a failure. The reason `reading` is there for a better sentence, and no page uses it yet.
-- When somebody writes the branch again while two readings overlap, one of them can miss it. The next reading finds it.
+- Two readings that overlap take in what the other has seen: the one that ends last looks again, up to four times, and after that the answer is `not-read`. So a branch that is written again between them is noticed by one of the two, and by each one after.
+- When GitHub gives no answer, an agent starts on a record from before the merge without a notice: the dialog says only what is not read or not agreed on.
 - One damaged step closes the merges of the whole project. That is on purpose: a record that somebody changed is not believed in part.
 - That the branch was written again is noticed only while the app runs. After a restart of the app the new branch is the first one that it sees. Kept on the disk, a team that starts its record again would find every task closed for good.
 - `src/computer/tasks/delivery-program.mjs` is older, is used by nothing, and has the two faults that the trial found: it takes the local reference as it is, and does not tell damaged steps from none.
@@ -161,10 +173,13 @@ All proposals, and all in the app behind the two switches. `task.why.record-only
 | `taskBack.why.not-confirmed` | Only the delivery record says that the code is not merged. GitHub did not confirm it. | Che il codice non è unito lo dice solo il registro della consegna. GitHub non l’ha confermato. |
 | `taskBack.why.change-open` | A pull request of this task is open. To cancel, close the pull request, then close the issue on GitHub as not planned. | Una pull request di questa attività è aperta. Per annullare, chiudi la pull request, poi chiudi la issue su GitHub come non pianificata. |
 | `taskBack.why.change-gone` | The delivery record knows of a change that GitHub does not find any more. To cancel, look whether it was merged. If it was not, close the issue on GitHub as not planned. | Il registro della consegna conosce una modifica che GitHub non trova più. Per annullare, guarda se è stata unita. Se non lo è, chiudi la issue su GitHub come non pianificata. |
-| `taskBack.why.was-released` | This task was already in a release, so some of its code is merged. | Questa attività è già stata in un rilascio, quindi parte del suo codice è già unita. |
+| `taskBack.why.still-open`, beside putting back the version before and taking the change out | A pull request of this task is still open. | Una pull request di questa attività è ancora aperta. |
+| `taskBack.why.not-found`, beside the same two | The delivery record knows of a change that GitHub does not find any more, so the app does not know whether it is merged. | Il registro della consegna conosce una modifica che GitHub non trova più, quindi l’app non sa se è già unita. |
+| `taskBack.why.was-released` | This task may already have been in a release, so some of its code may be merged. | Questa attività potrebbe essere già stata in un rilascio, quindi parte del suo codice potrebbe essere già unita. |
 | `analysisRun.no.already-merged` | The delivery record says that the code of this task is merged already, so Claude Code was not started. | Il registro della consegna dice che il codice di questa attività è già unito, quindi Claude Code non è partito. |
 | `analysisRun.no.task-cancelled` | The delivery record says that this task is cancelled, so Claude Code was not started. | Il registro della consegna dice che questa attività è annullata, quindi Claude Code non è partito. |
-| `confirm.engine.start.delivery-not-read` | The delivery record could not be read. The code of this task may be merged already. | Il registro della consegna non si è potuto leggere. Il codice di questa attività potrebbe essere già unito. |
+| `confirm.engine.start.delivery-not-read` | The app does not know how far the delivery of this task is. Its code may be merged already. | L’app non sa a che punto è la consegna di questa attività. Il suo codice potrebbe essere già unito. |
+| `analysisRun.no.changed`, which was there and now names the delivery | Something changed between your confirmation and the start: the folder, the checks of the project, the analysis, what is known of the delivery, or Claude Code itself. No agent has worked. Look again, then start again. | Tra la tua conferma e l’avvio qualcosa è cambiato: la cartella, i controlli del progetto, l’analisi, quello che si sa della consegna o Claude Code. Nessun agente ha lavorato. Controlla di nuovo, poi riavvia. |
 
 Not in the app yet, for the page of a damaged record, which has the path in `deliveryRead.problems`: "Look at {path} on the branch emberdoor/delivery. A commit that puts it right is enough." / «Guarda {path} sul ramo emberdoor/delivery. Basta un commit che lo rimetta a posto.»
 
