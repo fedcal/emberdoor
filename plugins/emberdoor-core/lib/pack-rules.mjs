@@ -45,9 +45,14 @@ export const V1_FACTS = Object.freeze({
   deployment: ['eu', 'us', 'multi-region', 'saas', 'on-prem-customer', 'mobile-app', 'desktop-app', 'embedded-device'],
   sector: ['health', 'finance', 'insurance', 'public', 'education', 'energy', 'transport', 'telecom', 'water', 'digital-infrastructure', 'manufacturing'],
   product: ['web-ui', 'api-only', 'mobile-app', 'desktop-app', 'cli', 'library', 'binary-distributed', 'connected-device', 'ai-system', 'genai-feature', 'ai-decisions-about-people', 'biometric-identification', 'automated-employment-decisions', 'credit-scoring', 'ad-tech', 'payments', 'marketing-email'],
-  org: ['controller', 'processor', 'sub-processor', 'public-body', 'us-public-company', 'sells-to-us-federal', 'sells-to-eu-public-sector', 'employees-in-eu', 'financial-entity'],
+  org: ['controller', 'processor', 'sub-processor', 'public-body', 'us-public-company', 'sells-to-us-federal', 'sells-to-eu-public-sector', 'employees-in-eu', 'financial-entity', 'us-hipaa-regulated', 'us-health-records-vendor'],
   supplychain: ['third-party-oss', 'distributes-software', 'saas-only', 'accepts-external-contributions', 'ships-model-weights'],
   transfers: ['outside-eea', 'to-us', 'to-china', 'intra-group'],
+});
+/** What a yes to one fact means for others, whatever the profile says of them (PACK-FORMAT.md §4). A no or a missing answer means nothing. */
+export const IMPLIED_FACTS = Object.freeze({
+  'org.us-hipaa-regulated': Object.freeze(['markets.us', 'sector.health']),
+  'org.us-health-records-vendor': Object.freeze(['markets.us', 'data.health']),
 });
 /** pack.v2 adds two open namespaces (PACK-FORMAT.v2.md §4): adoption of a standard, and site facts. */
 export const V2_OPEN_NAMESPACES = Object.freeze(['adopts', 'site']);

@@ -25,7 +25,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 
-import { LEGAL_FORMATS, packFormat, packProblems, predicateFacts, factKnown, UNVERIFIED } from './pack-rules.mjs';
+import { LEGAL_FORMATS, packFormat, packProblems, predicateFacts, factKnown, IMPLIED_FACTS, UNVERIFIED } from './pack-rules.mjs';
 import { packSources, enabledPluginNames, defaultPluginsDir } from './plugins.mjs';
 import { runChecks } from './checks.mjs';
 
@@ -167,8 +167,13 @@ export function controlsOf(resolved, { inherited = true } = {}) {
   return [...resolved.controls, ...resolved.subdivisions.flatMap((s) => s.controls), ...(inherited ? resolved.inheritedControls ?? [] : [])];
 }
 
+/** The fact whose yes makes `fact` true, when the profile itself does not say true. */
+const impliedBy = (profile, fact) => (profile?.[fact] === true ? null
+  : Object.keys(IMPLIED_FACTS).find((from) => profile?.[from] === true && IMPLIED_FACTS[from].includes(fact)) ?? null);
+
 const value = (profile, fact, format) => {
   if (!factKnown(fact, format)) return 'unknown';
+  if (impliedBy(profile, fact)) return true;
   const v = profile?.[fact];
   return v === true || v === false ? v : 'unknown';
 };
@@ -207,8 +212,10 @@ export function applicability(resolved, control, profile = {}) {
   preds.push(control.appliesWhen);
   const r = andAll(preds.filter(Boolean).map((p) => evaluatePredicate(p, profile, fmt)));
   const status = r.value === true ? 'in-scope' : r.value === false ? 'not-applicable' : 'undetermined';
-  const unrecognised = [...new Set(preds.filter(Boolean).flatMap(predicateFacts))].filter((f) => !factKnown(f, fmt));
-  return { status, unknown: [...new Set(r.unknown)], deciding: [...new Set(r.deciding)], ...(unrecognised.length ? { unrecognised } : {}) };
+  const facts = [...new Set(preds.filter(Boolean).flatMap(predicateFacts))];
+  const unrecognised = facts.filter((f) => !factKnown(f, fmt));
+  const implied = facts.filter((f) => impliedBy(profile, f)).map((f) => `${f} from ${impliedBy(profile, f)}`);
+  return { status, unknown: [...new Set(r.unknown)], deciding: [...new Set(r.deciding)], ...(implied.length ? { implied } : {}), ...(unrecognised.length ? { unrecognised } : {}) };
 }
 
 /** The compliance-check.v1 statuses this control may take. Guidance never yields non-compliant. */

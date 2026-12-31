@@ -161,7 +161,7 @@ outward call does when the project has been set up with `emberdoor init` and the
 
 ## Jurisdiction packs
 
-Five packs ship, 147 controls in total. The list, each pack's scope, its control count and every
+Five packs ship, 157 controls in total. The list, each pack's scope, its control count and every
 control with its theme, severity and applicability predicate are in the generated
 [compliance packs reference](/en/reference/packs/). To list what the kernel loader actually
 read, run `node "${CLAUDE_PLUGIN_ROOT}/bin/emberdoor.mjs" packs list`.
@@ -244,6 +244,22 @@ The Brazilian, Japanese and Chinese texts were read in their own language: the E
 | Australia, automated decisions in the privacy policy | APP entities | 10 December 2026 | many businesses with turnover of AUD 3 million or less |
 | Australia, overseas disclosure | APP entities | in force | APP 8.2 and 8.3 |
 | China, PIPL cross-border provision \* | handlers | in force, eased since 22 March 2024 | contract, HR management, emergency, fewer than 100,000 people without sensitive data; not for important data |
+
+Health data alone does not bring a project under HIPAA. Its three controls apply when the profile says that the
+organisation is a covered entity or a business associate (`org.us-hipaa-regulated`), and the control for the FTC
+Health Breach Notification Rule when it says that the organisation works with personal health records outside
+HIPAA (`org.us-health-records-vendor`). While a fact is missing, the result is `undetermined`, with the question
+to ask. A supplier that only stores the data, without looking at it, counts too, even for one customer. A yes wins over
+the other facts: if the profile says that there is no health data or no market in the United States, the controls still
+apply, and `applicability.implied` shows it.
+
+| Rule | Limits | Exceptions |
+|---|---|---|
+| HIPAA, request for access | 30 days until 18 July 2027, 15 calendar days from 19 July 2027 | one extension of at most 30 days, with the reason and the date in writing; from 19 July 2027 a shorter period in another federal or state law prevails |
+| HIPAA, breach | 60 calendar days to the people affected, and 60 calendar days from a business associate to the covered entity | secured information; a delay that a law enforcement official asks for, at most 30 days when only spoken |
+| FTC, breach of health records | 60 calendar days to the people affected | secured information; access counts as acquisition unless there is reliable evidence that there was none; a delay that a law enforcement official asks for |
+
+Software read these texts on 2026-12-31.
 
 ### Pack format
 

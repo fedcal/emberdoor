@@ -162,7 +162,7 @@ tua conferma, come ogni chiamata verso l'esterno quando il progetto è stato pre
 
 ## Pacchetti di giurisdizione
 
-Sono distribuiti cinque pack, 147 controlli in tutto. L'elenco, l'ambito di ciascun pack, il numero di controlli e ogni
+Sono distribuiti cinque pack, 157 controlli in tutto. L'elenco, l'ambito di ciascun pack, il numero di controlli e ogni
 controllo con tema, severità e predicato di applicabilità sono nel
 [riferimento generato dei pack di conformità](/it/reference/packs/). Per elencare ciò che il loader del kernel
 ha davvero letto, esegui `node "${CLAUDE_PLUGIN_ROOT}/bin/emberdoor.mjs" packs list`.
@@ -245,6 +245,22 @@ I testi brasiliani, giapponesi e cinesi sono stati letti nella loro lingua: le p
 | Australia, decisioni automatizzate nell'informativa | soggetti agli APP | 10 dicembre 2026 | molte imprese con fatturato fino a 3 milioni di dollari australiani |
 | Australia, comunicazione all'estero | soggetti agli APP | in vigore | APP 8.2 e 8.3 |
 | Cina, PIPL, invio all'estero \* | chi tratta i dati | in vigore, alleggerito dal 22 marzo 2024 | contratto, gestione del personale, emergenza, meno di 100.000 persone senza dati sensibili; non per i dati importanti |
+
+I soli dati sanitari non portano un progetto sotto l'HIPAA. I suoi tre controlli si applicano quando il profilo
+dice che l'organizzazione è una covered entity o un business associate (`org.us-hipaa-regulated`); quello sulla
+Health Breach Notification Rule della FTC quando dice che lavora con cartelle sanitarie personali fuori
+dall'HIPAA (`org.us-health-records-vendor`). Finché un fatto manca, l'esito è `undetermined`, con la domanda da
+fare. Conta anche un fornitore che conserva soltanto i dati, senza guardarli, perfino per un solo cliente. Un sì prevale
+sugli altri fatti: se il profilo dice che non ci sono dati sanitari o che non c'è un mercato negli Stati Uniti, i
+controlli si applicano lo stesso, e `applicability.implied` lo mostra.
+
+| Regola | Termini | Eccezioni |
+|---|---|---|
+| HIPAA, richiesta di accesso | 30 giorni fino al 18 luglio 2027, 15 giorni di calendario dal 19 luglio 2027 | una sola proroga di 30 giorni al massimo, con il motivo e la data per iscritto; dal 19 luglio 2027 prevale un termine più breve di un'altra legge federale o statale |
+| HIPAA, violazione | 60 giorni di calendario verso le persone colpite, e 60 giorni di calendario dal business associate alla covered entity | informazioni protette; un rinvio chiesto da un funzionario delle forze dell'ordine, al massimo 30 giorni se soltanto a voce |
+| FTC, violazione di cartelle sanitarie | 60 giorni di calendario verso le persone colpite | informazioni protette; l'accesso vale come acquisizione, salvo prove affidabili del contrario; un rinvio chiesto da un funzionario delle forze dell'ordine |
+
+Un software ha letto questi testi il 2026-12-31.
 
 ### Formato del pacchetto
 

@@ -77,7 +77,9 @@ exposure gaps as one line each, and the disclaimer. The `SubagentStop` firewall 
    `sourceDate`: cite it as `[UNVERIFIED]` and never use it to claim coverage.
 3. For each pack in scope run `emberdoor.mjs packs show <kind/id> --profile .emberdoor/compliance/profile.json`.
    It returns every control (own, subdivision and inherited), each with `allowedStatuses` and an
-   `applicability` of `in-scope`, `not-applicable` or `undetermined` with the facts behind it.
+   `applicability` of `in-scope`, `not-applicable` or `undetermined` with the facts behind it. Exit 2 with a
+   `profileNote` means that no fact of the profile is known: put it first in the report and ask for the facts.
+   `implied` lists facts set by a yes elsewhere: when the profile says the opposite, report it and ask again.
 4. Record `lastReviewed` per pack. It is `null` in this repository. Every report you produce says
    so in its opening lines. Never soften this.
 5. Deduplicate: two controls whose `requirement` says the same thing (for example GDPR Art. 32 and
@@ -100,7 +102,7 @@ Derive what you can from the repository — this is evidence, and you cite it:
 | `transfers.*` | vendor endpoints and regions in configuration, CDN and analytics hostnames |
 | `sector.*` | **never derive.** Ask. |
 | `markets.*` | **never derive.** A `de-DE` locale file is not evidence of an EU market. Ask. |
-| `org.*` | **never derive.** Ask. |
+| `org.*` | **never derive.** Ask. With health data or the health sector in the United States, ask for `org.us-hipaa-regulated` and `org.us-health-records-vendor` too. |
 
 Rules that are not negotiable:
 

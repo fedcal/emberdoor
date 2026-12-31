@@ -55,7 +55,7 @@ const asV1 = (doc) => ({
 });
 
 describe('the five shipped legal packs load through the kernel loader', () => {
-  const COUNTS = { 'global-baseline': 40, eu: 47, it: 16, 'north-america': 27, 'uk-apac-latam': 26 };
+  const COUNTS = { 'global-baseline': 40, eu: 47, it: 16, 'north-america': 28, 'uk-apac-latam': 26 };
   const loaded = loadPacks({ sources: packSources({ pluginsDir: REPO_PLUGINS }) });
 
   test('identical control counts and control ids, read from disk', () => {
@@ -504,6 +504,33 @@ describe('emberdoor packs: the CLI agents read packs through', () => {
     assert.equal(note('For some entities the reports start on 2 January 2027.'), 'scope only; part of it from 2027-01-02');
     assert.equal(note('Read on 24 December 2027. Placed on the market before 11 December 2027.'), null, 'a day that starts nothing');
     assert.equal(note('Applies from 31 February 2028.'), null, 'no such day');
+  });
+
+  test('show --profile reads the documented file and a flat one alike, and says when no fact in it is known (#422)', () => {
+    const file = path.join(tmp(), 'profile.json');
+    const show = (content) => {
+      fs.writeFileSync(file, typeof content === 'string' ? content : JSON.stringify(content));
+      return cli(['show', 'fx-na', '--profile', file]);
+    };
+    const facts = { 'markets.us': true, 'data.employee': 'unknown' };
+    const [flat, documented] = [show(facts), show({ schema: 'emberdoor-legal.profile', confirmedBy: 'Ada', facts })];
+    assert.deepEqual([flat.status, documented.status], [0, 0], flat.stderr + documented.stderr);
+    assert.equal(documented.stdout, flat.stdout);
+    assert.equal(JSON.parse(flat.stdout).profileNote, undefined);
+
+    const blind = [{}, { facts: {} }, { schema: 'emberdoor-legal.profile', facts: { 'markets.us': 'unknown' } }, { profile: facts }, { facts: { markets: { us: true } } }, { 'made.up': true }, { 'markets.us': 'yes' }];
+    for (const content of blind) {
+      const r = show(content);
+      assert.equal(r.status, 2, JSON.stringify(content));
+      assert.match(r.stderr, /no known fact.*every control that depends on one is undetermined/, JSON.stringify(content));
+      assert.match(JSON.parse(r.stdout).profileNote, /no known fact/, 'a reader of the output alone sees it too');
+    }
+    for (const content of ['null', '[]', '"markets.us"', { facts: [] }, { facts: 'markets.us' }, { facts: null }]) {
+      const r = show(content);
+      assert.deepEqual([r.status, r.stdout], [2, ''], JSON.stringify(content));
+      assert.match(r.stderr, /cannot read profile: .*object/, JSON.stringify(content));
+    }
+    assert.equal(cli(['show', 'fx-na']).status, 0, 'no profile asked for: nothing to say');
   });
 
   test('the later duties of the shipped packs get the note, and no control that starts at once does', async () => {
