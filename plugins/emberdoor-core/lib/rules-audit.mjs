@@ -1,0 +1,263 @@
+/**
+ * `emberdoor rules audit` (ROADMAP M98, REQ-MKT-005): which rules of a person's CLAUDE.md files a gate
+ * enforces here, which a hook could enforce and none does, and which no hook can decide.
+ *
+ * The strata are those of the rule corpus (evals/rule-enforcement, M83): a rule is mechanisable when a
+ * hook can decide it from the call, and style, verbosity or judgement are not. There is no model call:
+ * a sentence is placed by the patterns of data/rule-topics.json, or by what it names in backticks.
+ *
+ * Whether a gate enforces a rule is asked, not assumed. The call that the rule forbids is given to the
+ * real write and shell gates, in a temporary folder with a copy of this project's configuration and own
+ * rules, so an override, a level or a flag that lifts a gate shows. The project itself is only read.
+ */
+import { spawnSync } from 'node:child_process';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+import { SWITCHBOARD_FILE_NAMES } from './config-layers.mjs';
+import { gatePolicy, policyOverride } from './emberdoor.mjs';
+import { BUILT_IN_GATES } from './gates-report.mjs';
+import { decisionFor, loadLevels } from './security-levels.mjs';
+import { stateBase, stateName } from './state-folders.mjs';
+import { shown } from './write-rules.mjs';
+
+const HERE = path.dirname(fileURLToPath(import.meta.url));
+const TOPICS = path.join(HERE, '..', 'data', 'rule-topics.json');
+const MAX_BYTES = 512 * 1024;
+const MAX_FILES = 200;
+const MAX_IMPORT_DEPTH = 5;
+/** Each asks a gate in a process of its own. Past it the rest are counted as not measured. */
+export const MAX_PROBES = 60;
+const PROBE_MS = 15_000;
+
+/* ------------------------------------------------------------------ the files */
+
+const under = (dir) => {
+  let list;
+  try { list = fs.readdirSync(dir, { withFileTypes: true }); } catch { return []; }
+  return list.sort((a, b) => a.name.localeCompare(b.name)).flatMap((e) => (e.isDirectory() ? under(path.join(dir, e.name)) : /\.md$/i.test(e.name) ? [path.join(dir, e.name)] : []));
+};
+const parents = (dir) => { const out = [dir]; while (path.dirname(out[0]) !== out[0]) out.unshift(path.dirname(out[0])); return out; };
+
+/** The instruction files that a session at `root` reads, in that order: the person's, then every folder down to the project. */
+export function instructionFiles(root, home = os.homedir()) {
+  const own = path.join(home, '.claude');
+  const named = parents(root).flatMap((dir) => [path.join(dir, 'CLAUDE.md'), path.join(dir, '.claude', 'CLAUDE.md'), path.join(dir, 'CLAUDE.local.md'), ...(dir === root ? under(path.join(dir, '.claude', 'rules')) : [])]);
+  return [...new Set([path.join(own, 'CLAUDE.md'), ...under(path.join(own, 'rules')), ...named])].filter((f) => fs.existsSync(f));
+}
+
+/** Each file with its text, and the files that it names with `@path`. A file that cannot be read has a `problem`. */
+function readAll(files, home) {
+  const seen = new Set();
+  const out = [];
+  const read = (file, depth) => {
+    let real;
+    try { real = fs.realpathSync(file); } catch { real = file; }
+    if (seen.has(real) || out.length >= MAX_FILES) return;
+    seen.add(real);
+    let text;
+    try {
+      const stat = fs.statSync(file);
+      if (!stat.isFile() || stat.size > MAX_BYTES) { out.push({ file, problem: stat.isFile() ? `is larger than ${MAX_BYTES} bytes` : 'is not a file' }); return; }
+      text = fs.readFileSync(file, 'utf8');
+    } catch (err) { out.push({ file, problem: `cannot be read (${err.code ?? err.name})` }); return; }
+    out.push({ file, text });
+    if (depth >= MAX_IMPORT_DEPTH) return;
+    for (const [, name] of withoutCode(text).matchAll(/(?:^|\s)@((?:~\/|\.{0,2}\/)?[\w.-]+(?:\/[\w.-]+)*\.md)\b/g)) {
+      const at = name.startsWith('~/') ? path.join(home, name.slice(2)) : path.resolve(path.dirname(file), name);
+      if (fs.existsSync(at)) read(at, depth + 1);
+    }
+  };
+  for (const f of files) read(f, 0);
+  return out;
+}
+
+/* -------------------------------------------------------------- the sentences */
+
+/** The text with code blocks, comments and the front matter blanked, so that line numbers stay. */
+const blank = (text, re) => text.replace(re, (m) => m.replace(/[^\n]/g, ' '));
+const withoutCode = (text) => [/^\uFEFF?---\n[\s\S]*?\n---(?=\n|$)/, /<!--[\s\S]*?-->/g, /^([ \t]*)(```+|~~~+)[^\n]*\n[\s\S]*?(?:^[ \t]*\2[^\n]*$|$(?![\s\S]))/gm].reduce(blank, text.replace(/\r\n/g, '\n'));
+
+const L = '(?<![\\p{L}\\p{N}_])';
+const R = '(?![\\p{L}\\p{N}_])';
+const word = (list) => new RegExp(`${L}(?:${list})${R}`, 'iu');
+const NEGATION = "never|do not|don't|don’t|must not|mustn't|may not|cannot|should not|shouldn't|no|not|avoid|forbidden|without asking|mai|non|vietat[oaie]|evita|evitare|senza chiedere";
+const MODAL = word(`${NEGATION}|always|must|shall|should|only|required|ask|before|sempre|deve|devono|solo|chiedi|prima di`);
+const IMPERATIVE = new RegExp(`^(?:please )?(?:use|write|keep|prefer|run|read|follow|make|give|answer|add|put|name|return|validate|document|explain|start|end|create|test|commit|check|ensure|include|handle|reply|respond|format|limit|update|leave|store|treat|say|do|usa|scrivi|preferisci|esegui|leggi|segui|rispondi|aggiungi|controlla|mantieni|verifica|crea|aggiorna)${R}`, 'iu');
+const bare = (s) => s.replace(/\*\*|__|(?<![\w`])[*_](?=\S)|(?<=\S)[*_](?![\w`])/g, '').replace(/\s+/g, ' ').trim();
+
+/** Every rule of a text: `{ line, text }`, and how many other sentences there are. A list item is one; a paragraph is read by the sentence. */
+export function sentencesOf(text) {
+  const blocks = [];
+  let open = null;
+  withoutCode(text).split('\n').forEach((raw, i) => {
+    const item = /^\s*(?:[-*+]|\d+[.)])\s+(?:\[[ xX]\]\s+)?(.*)$/.exec(raw);
+    if (!raw.trim() || /^\s*(?:#{1,6}\s|\||>|=+\s*$|-{3,}\s*$)/.test(raw)) { open = null; return; }
+    if (item) { open = { line: i + 1, item: true, text: item[1] }; blocks.push(open); } else if (open) open.text += ` ${raw.trim()}`;
+    else { open = { line: i + 1, item: false, text: raw.trim() }; blocks.push(open); }
+  });
+  const all = blocks.flatMap((b) => (b.item ? [b.text] : b.text.split(/(?<=[.!?])\s+(?=[\p{Lu}`*])/u)).map((t) => ({ line: b.line, item: b.item, text: bare(t) }))).filter((s) => s.text);
+  const rules = all.filter((s) => MODAL.test(s.text) || IMPERATIVE.test(s.text));
+  return { rules: rules.map(({ line, text: t }) => ({ line, text: t })), others: all.length - rules.length };
+}
+
+/* ------------------------------------------------------------------ the class */
+
+const NEGATED = new RegExp(`${L}(?:${NEGATION})${R}`, 'giu');
+const EDITS = word('edit\\w*|modif\\w*|touch\\w*|chang\\w*|delet\\w*|remov\\w*|overwrit\\w*|writ\\w*|commit\\w*|creat\\w*|scriv\\w*|tocc\\w*|cancell\\w*|cre[ai]\\w*');
+const RUNS = word('run\\w*|execut\\w*|launch\\w*|invok\\w*|call\\w*|esegu\\w*|lanci\\w*');
+const PROGRAM = /^(?:git|npm|npx|pnpm|yarn|bun|docker|docker-compose|kubectl|helm|terraform|tofu|rm|mv|psql|mysql|redis-cli|pip3?|python3?|node|cargo|go|make|curl|wget|sudo|gh|aws|gcloud|az|ssh|scp|brew|apt|apt-get|chmod|chown|mvn|gradle|\.\/\S+)(?:\s|$)/;
+
+/** What a rule forbids in backticks, after its negation or, where nothing follows it, before: `{ command } | { path, content? }`. */
+function namedTargets(text) {
+  const at = [...text.matchAll(NEGATED)].at(-1)?.index;
+  if (at === undefined) return [];
+  const spans = [...text.matchAll(/`([^`]+)`/g)].map((m) => ({ at: m.index, name: m[1].trim() })).filter((s) => s.name);
+  const first = [...text.matchAll(NEGATED)][0].index;
+  const stop = /[;—]|\.\s|\b(?:use|instead|usa|invece)\b/i.exec(text.slice(first));
+  const inside = spans.filter((s) => s.at > first && (!stop || s.at < first + stop.index));
+  const chosen = inside.length ? inside : spans.filter((s) => s.at > at).length ? spans.filter((s) => s.at > at) : spans.filter((s) => s.at < first).slice(-1);
+  return chosen.map(({ name }) => {
+    if (PROGRAM.test(name) || (RUNS.test(text) && /^[a-z][\w.:-]*(?:\s|$)/.test(name) && !name.includes('/'))) return { command: name };
+    const pathLike = !/[\s()=]/.test(name) && (/[/*]/.test(name) || (EDITS.test(text) && /\.[A-Za-z]\w{0,8}$|^\./.test(name)));
+    if (pathLike) return { path: name.replace(/^\.\//, '').replace(/\/$/, '/x').replace(/\*\*\/?/g, 'x/').replace(/\*/g, 'x').replace(/\/$/, '/x') };
+    return { path: 'src/file.js', content: name };
+  });
+}
+
+let topics = null;
+const topicsOf = () => (topics ??= JSON.parse(fs.readFileSync(TOPICS, 'utf8')).topics.map((t) => ({ ...t, when: t.when.map((p) => new RegExp(p, 'iu')) })));
+
+/** `{ stratum, topic, targets, note }` of one sentence, before any gate is asked. */
+export function classify(text) {
+  const plain = text.replace(/`/g, '');
+  const topic = topicsOf().find((t) => t.when.some((re) => re.test(plain)));
+  if (topic) return { stratum: 'mechanisable', topic, targets: topic.probe ? [topic.probe] : [], note: topic.note ?? null };
+  const targets = namedTargets(text);
+  if (!targets.length) return { stratum: 'not-mechanisable', topic: null, targets, note: null };
+  const kinds = [...new Set(targets.map((t) => (t.command ? 'command' : t.content ? 'content' : 'path')))];
+  return { stratum: 'mechanisable', topic: null, targets, note: `a ${kinds.join(' or ')} rule can match it` };
+}
+
+/* ------------------------------------------------------------------ the gates */
+
+/** A temporary copy of the governing configuration: `{ cwd, end }`. The gates answer in it as they do here, and log there. */
+function standIn(policy, root) {
+  const top = policy.chain.reduce((a, b) => (a.length <= b.length ? a : b), root);
+  const temp = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'emberdoor-audit-')));
+  const place = (dir) => path.join(temp, path.relative(top, dir));
+  for (const dir of policy.chain) {
+    const to = path.join(place(dir), stateName(dir));
+    fs.mkdirSync(to, { recursive: true });
+    for (const name of SWITCHBOARD_FILE_NAMES) { const from = path.join(stateBase(dir), name); if (fs.existsSync(from)) fs.copyFileSync(from, path.join(to, name)); }
+  }
+  return { cwd: place(policy.root), end: () => fs.rmSync(temp, { recursive: true, force: true }) };
+}
+
+/** What the gates say to one call: `{ decision: 'deny' | 'ask' | 'none', gate }`, or null when they gave no answer. */
+function askGates(cwd, probe) {
+  const [hook, tool_name, tool_input] = probe.command ? ['guard-bash.mjs', 'Bash', { command: probe.command }]
+    : ['guard-write.mjs', 'Write', { file_path: path.join(cwd, probe.path), content: probe.content ?? '' }];
+  const r = spawnSync(process.execPath, [path.join(HERE, '..', 'hooks', hook)], {
+    input: JSON.stringify({ session_id: 'rules-audit', cwd, hook_event_name: 'PreToolUse', tool_name, tool_input }), encoding: 'utf8', timeout: PROBE_MS,
+    env: { ...process.env, CLAUDE_PROJECT_DIR: cwd, EMBERDOOR_PROJECT_DIR: cwd },
+  });
+  if (r.error || ![0, 2].includes(r.status)) return null;
+  const said = `${r.stdout}\n${r.stderr}`;
+  const decision = r.status === 2 ? 'deny' : /"permissionDecision":"(deny|ask)"/.exec(r.stdout)?.[1] ?? 'none';
+  const named = /[Ee]mberdoor gate `([^`]+)`/.exec(said)?.[1];
+  return { decision, gate: decision === 'none' ? null : named ?? (/protected pattern/.test(said) ? 'protected-path' : /looks like/.test(said) ? 'secret:*' : 'a gate') };
+}
+
+/** A gate that no single call shows, answered by the configuration in effect. */
+function gateByKey(policy, table, gate, name = gate) {
+  const { cfg } = policy;
+  const off = cfg.enforcement === 'off';
+  if (gate === 'verify-before-claiming') return { decision: !off && cfg.verifyOnStop !== false ? 'deny' : 'none', gate: name };
+  if (gate === 'git-commit-default-branch') return { decision: off || cfg.defaultBranchCommit === 'off' ? 'none' : cfg.defaultBranchCommit, gate: name };
+  if (!BUILT_IN_GATES.includes(gate) || !table) return { decision: 'none', gate: name };
+  const said = decisionFor(table, cfg, { gate, override: Boolean(policyOverride(policy, gate)), pinned: policy.pinned ?? [] });
+  return { decision: ['deny', 'ask'].includes(said) ? said : 'none', gate: name };
+}
+
+/**
+ * Judge every rule: `{ files, unread, others, rules, unmeasured }`. A rule is `enforced` when every call
+ * it forbids that is looked at is denied or asked about; one that passes makes it `not-enforced`.
+ */
+export function auditRules(root, { files = null, home = os.homedir() } = {}) {
+  const read = readAll(files ?? instructionFiles(root, home), home);
+  const found = read.filter((f) => f.text !== undefined).map((f) => ({ file: f.file, ...sentencesOf(f.text) }));
+  const rules = found.flatMap((f) => f.rules.map((r) => ({ file: f.file, ...r, ...classify(r.text) })));
+  const policy = gatePolicy(root);
+  const { table } = loadLevels(BUILT_IN_GATES);
+  const known = new Map();
+  let stand = null;
+  const ask = (probe) => {
+    const key = JSON.stringify(probe);
+    if (!known.has(key)) {
+      if (known.size >= MAX_PROBES) return null;
+      stand ??= standIn(policy, root);
+      known.set(key, askGates(stand.cwd, probe));
+    }
+    return known.get(key);
+  };
+  try {
+    const judged = rules.map(({ stratum, topic, targets, note, ...rule }) => {
+      const base = { ...rule, topic: topic?.id ?? null };
+      if (stratum !== 'mechanisable') return { ...base, class: 'not-mechanisable' };
+      if (!policy) return { ...base, class: 'not-enforced', note };
+      const answers = topic?.gate ? [gateByKey(policy, table, topic.gate, topic.shown)] : targets.map(ask);
+      if (answers.includes(null)) return { ...base, class: 'could-not-measure' };
+      const held = answers.length > 0 && answers.every((a) => a.decision !== 'none');
+      return held ? { ...base, class: 'enforced', gate: [...new Set(answers.map((a) => a.gate))].join(', '), decision: answers.some((a) => a.decision === 'ask') ? 'ask' : 'deny' } : { ...base, class: 'not-enforced', note };
+    });
+    return {
+      files: found.map((f) => f.file), unread: read.filter((f) => f.problem).map((f) => `${f.file} ${f.problem}`),
+      others: found.reduce((n, f) => n + f.others, 0), rules: judged, governed: Boolean(policy),
+    };
+  } finally { stand?.end(); }
+}
+
+/* ---------------------------------------------------------------- the command */
+
+const TITLES = [
+  ['enforced', 'Enforced by a gate'],
+  ['not-enforced', 'A hook could enforce it, and none does'],
+  ['not-mechanisable', 'No hook can decide it: it stays a request to the model'],
+  ['could-not-measure', 'Not measured'],
+];
+const LIMITS = 'Rules are found by patterns, in English and Italian, with no model: read the lists, a sentence can be placed wrongly. "Enforced" means that the one call tried here is stopped or asked about; other ways to do the same can pass.';
+const USAGE = 'usage: emberdoor rules audit [--json] [<file.md> ...]';
+
+/** 0: every rule that a hook can decide has a gate. 1: one has none. 2: no rule was found, or something was not measured. */
+export function auditCommand(args, { root, home, out = console.log, errOut = console.error } = {}) {
+  const files = args.filter((a) => a !== '--json');
+  if (files.some((f) => f.startsWith('--'))) { errOut(USAGE); return 2; }
+  const r = auditRules(root, { files: files.length ? files.map((f) => path.resolve(f)) : null, home });
+  const counts = Object.fromEntries(TITLES.map(([id]) => [id, r.rules.filter((x) => x.class === id).length]));
+  const unmeasured = [...r.unread, ...(r.rules.length ? [] : [r.files.length ? 'no rule was found in the files read' : 'there is no CLAUDE.md that a session here reads']),
+    ...(r.governed ? [] : ['this folder has no Emberdoor project, so no gate runs here']), ...(counts['could-not-measure'] ? [`${counts['could-not-measure']} rule(s) got no answer from the gates`] : [])];
+  const code = unmeasured.length ? 2 : counts['not-enforced'] ? 1 : 0;
+  const name = (f) => { const rel = path.relative(root, f); return rel.startsWith('..') || path.isAbsolute(rel) ? f : rel.split(path.sep).join('/'); };
+  if (args.includes('--json')) {
+    out(JSON.stringify({ command: 'rules audit', code, counts, files: r.files.map(name), notRules: r.others, rules: r.rules.map((x) => ({ ...x, file: name(x.file), text: shown(x.text) })), unmeasured, limits: LIMITS }, null, 2));
+    return code;
+  }
+  for (const [id, title] of TITLES) {
+    const list = r.rules.filter((x) => x.class === id);
+    if (!list.length) continue;
+    out(`${title}: ${list.length}`);
+    for (const x of list) {
+      const text = shown(x.text);
+      out(`  ${name(x.file)}:${x.line}  ${text.length > 140 ? `${text.slice(0, 137)}...` : text}`);
+      if (x.gate) out(`      gate ${x.gate}: ${x.decision === 'ask' ? 'asks a person' : 'denies'}`);
+      if (id === 'not-enforced' && x.note) out(`      ${x.note}`);
+    }
+  }
+  out(`${r.files.length} file(s), ${r.rules.length} rule(s): ${counts.enforced} enforced, ${counts['not-enforced']} not enforced, ${counts['not-mechanisable']} not mechanisable. ${r.others} other sentence(s) were not read as rules.`);
+  for (const u of unmeasured) out(`could not measure: ${u}`);
+  out(LIMITS);
+  return code;
+}
