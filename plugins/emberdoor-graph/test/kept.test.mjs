@@ -6,6 +6,7 @@ import path from 'node:path';
 import { execFileSync } from 'node:child_process';
 import { graph, KERNEL, node, project, stored, write } from './helpers.mjs';
 import { more, person, server, settings, turnOn } from './outward-helpers.mjs';
+import { isIgnored, trackedIn } from '../lib/git-keeps.mjs';
 
 const TITLE = 'Dismissal of Carla Verdi';
 const git = (root, ...args) => execFileSync('git', ['-c', 'user.name=t', '-c', 'user.email=t@example.org', '-c', 'commit.gpgsign=false', ...args], { cwd: root, encoding: 'utf8' });
@@ -122,7 +123,9 @@ test('git is asked first: where it already takes these files, or cannot say, not
   fs.writeFileSync(path.join(root, '.git', 'index'), 'broken');
   const unknown = await more(root, p.seam, 'add', `${s.origin}/x`);
   assert.equal(unknown.code, 2);
-  assert.match(unknown.text, /nothing was sent: git could not say/);
+  // The local settings are not believed either when git cannot say whose they are, so this one stops earlier.
+  assert.throws(() => trackedIn(root, '.emberdoor/sources/'), /nothing was sent: git could not say/);
+  assert.equal(isIgnored(root, 'a.mjs'), false);
   assert.equal(s.seen.length, seen);
 });
 
