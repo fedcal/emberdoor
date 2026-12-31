@@ -37,7 +37,11 @@ if [ -n "${DEB:-}" ]; then
   cp -- "$DEB" "$out/"
   (cd "$out" && sha256sum -- "$(basename "$DEB")" > SHA256SUMS)
   # The person inside (uid 10001) writes here.
-  [ "$(uname -s)" != Linux ] || sudo -n chown 10001 "$out"
+  if [ "$(uname -s)" = Linux ]; then
+    sudo -n chown 10001 "$out"
+    # Given back however the trial ends: what the app writes is for its owner alone, and nobody else could read it.
+    trap 'sudo -n chown -R "$(id -u):$(id -g)" "$out"' EXIT
+  fi
 else
 git -C "$root" archive HEAD | timeout 3000 docker run --rm --interactive --name "$name-build" "${options[@]}" "$name:build" \
   bash -c 'mkdir w && tar -x -C w && exec bash w/desktop/scripts/linux/trial/build.sh'

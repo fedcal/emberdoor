@@ -46,10 +46,22 @@ wheel 5 40; k 384 734 3; k 460 422 2; k 400 444 3
 text app; xdotool key Tab; text .; xdotool key Tab; text node; sleep 1
 wheel 5 60; k 384 734 4; shot 09-difference
 check '9. showing the difference writes nothing' test -z "$(git -C "$HOME/prova-emberdoor" status --porcelain)"
-k 575 644 3; wheel 5 60; k 384 734 4; k 382 644 4; shot 10-question; k 777 566 4; shot 10-written
+k 575 644 3; wheel 5 60; k 384 734 4; k 382 644 4; shot 10-question
+# The question is a window of the system: its button is found from where that window is, not from a fixed point.
+question() { xdotool search --onlyvisible --name '^Make a delivery file' 2>/dev/null | head -1; }
+written() { test -n "$(git -C "$HOME/prova-emberdoor" status --porcelain)"; }
+check '10. the app asks before it writes' test -n "$(question)"
+if asked=$(question) && [ -n "$asked" ]; then
+  eval "$(xdotool getwindowgeometry --shell "$asked")"
+  k $((X + WIDTH * 3 / 4)) $((Y + HEIGHT - 18)) 1
+  for _ in $(seq 20); do written && break; sleep 1; done
+fi
+shot 10-written
+# Said here too: the run keeps what it saw, and its log is read before anybody opens that.
+written || { echo 'what the app noted:'; tail -c 3000 "$config/log.json"; echo; }
 k 116 468 3; k 590 456 1; text x; wmctrl -c ' - Emberdoor'; sleep 3; shot 10-close; k 483 490 2
 evidence
-check '10. the file was written in the project' test -n "$(git -C "$HOME/prova-emberdoor" status --porcelain)"
+check '10. the file was written in the project' written
 check '10. closing with a change unsaved asks, and going back keeps it open' running
 k 83 376 4; k 402 378 8; shot 11-github
 k 85 284 3; wheel 5 40; k 445 505 5; shot 12-claude
