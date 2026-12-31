@@ -19,6 +19,8 @@ lockstep: un solo numero di rilascio, un solo tag `vX.Y.Z`.
 
 ## [Unreleased]
 
+## [0.3.10] — 2026-12-31
+
 ### Added
 
 - **Claude asks before it commits on the default branch (#270).** The question names the branch and says how to make a
@@ -74,6 +76,18 @@ lockstep: un solo numero di rilascio, un solo tag `vX.Y.Z`.
   would have counted, and `emberdoor doctor` and `emberdoor memory candidates` give the reason. The sessions already
   stored are kept, where the next correction used to empty them. A key cut short is replaced; before, it switched the
   learning off for good.
+- **Lines of body text on the documentation site stay within 80 characters** (#313), in lists, asides, tabs and the
+  footer too; tables and code keep their width. Thanks to
+  [@riteshyadav33302111-cell](https://github.com/riteshyadav33302111-cell), who measured the problem in English and
+  Italian and proposed the fix (#319).
+- **The home page no longer scrolls sideways in a window 320 px wide.**
+- **`emberdoor doctor` and `emberdoor profile` name a plugin that the settings enable and this computer has not
+  installed** (#292), with the command that installs it. Claude Code does not load such a plugin, and says nothing.
+- **`emberdoor tokens` no longer counts as zero an enabled plugin it did not find** (#356): the line says which plugin it
+  could not measure. `emberdoor models audit` in an installed plugin still finds no agent files and says so.
+- **On Windows, `scripts/install.mjs` and `emberdoor profile` could refuse a project as being your home directory.**
+  The two folders were compared by file number as ordinary numbers, which round NTFS file numbers: two different
+  folders could read as one. The numbers are now compared in full.
 
 ## [0.3.9] — 2026-12-31
 
