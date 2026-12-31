@@ -6,7 +6,7 @@ sidebar:
 last_reviewed: "2026-12-25"
 ---
 
-138 skill sono distribuite con i plugin. Questa pagina è generata dal frontmatter di ogni `plugins/<plugin>/skills/<name>/SKILL.md` e da `site/scripts/data/skill-examples.json`; non modificarla a mano. Rigenerala con `node site/scripts/gen-skills.mjs`; la CI la esegue con `--check`.
+139 skill sono distribuite con i plugin. Questa pagina è generata dal frontmatter di ogni `plugins/<plugin>/skills/<name>/SKILL.md` e da `site/scripts/data/skill-examples.json`; non modificarla a mano. Rigenerala con `node site/scripts/gen-skills.mjs`; la CI la esegue con `--check`.
 
 Una skill si invoca come `/<plugin>:<skill> <argomenti>`. Nella colonna Invocazione `<x>` è obbligatorio e `[x]` è opzionale. Le skill che non impostano `model` o `effort` li ereditano dalla sessione.
 
@@ -93,13 +93,13 @@ Claude Code legge `agent` insieme a `context: fork`. Dove la colonna Fork dice n
 
 ## emberdoor-dev
 
-26 skill. [Pagina del plugin](/it/plugins/dev/)
+27 skill. [Pagina del plugin](/it/plugins/dev/)
 
 | Skill | Invocazione | Esempio |
 |---|---|---|
 | `angular-component` | `/emberdoor-dev:angular-component <ComponentName> [--path src/app/<feature>] [--kind presentational\|container] [--dry-run]` | `/emberdoor-dev:angular-component OrderCard --path src/app/orders --kind presentational` |
 | `api-deprecation` | `/emberdoor-dev:api-deprecation <endpoint \| field \| version> [--phase mark\|announce\|measure\|sunset\|remove]` | `/emberdoor-dev:api-deprecation "GET /v1/orders" --phase announce` |
-| `apply-visual-style` | `/emberdoor-dev:apply-visual-style [style \| --check styles.css]` | `/emberdoor-dev:apply-visual-style glassmorphism` |
+| `apply-visual-style` | `/emberdoor-dev:apply-visual-style [style \| styles.css]` | `/emberdoor-dev:apply-visual-style glassmorphism` |
 | `audit-accessibility` | `/emberdoor-dev:audit-accessibility <url-or-route> [--pages routes.txt] [--level AA] [--out .emberdoor/blackboard/<wave>]` | `/emberdoor-dev:audit-accessibility /checkout --level AA` |
 | `check-rendered-page` | `/emberdoor-dev:check-rendered-page <url \| built.html> [--root dist]` | `/emberdoor-dev:check-rendered-page dist/index.html --root dist` |
 | `choose-pattern` | `/emberdoor-dev:choose-pattern [the problem, or the pattern someone proposed]` | `/emberdoor-dev:choose-pattern "every new carrier means editing one 300-line function"` |
@@ -107,7 +107,8 @@ Claude Code legge `agent` insieme a `context: fork`. Dove la colonna Fork dice n
 | `design-api-contract` | `/emberdoor-dev:design-api-contract [http\|async] <service-name> [--from contracts/<file>]` | `/emberdoor-dev:design-api-contract http orders-service --from contracts/orders.yaml` |
 | `design-controls` | `/emberdoor-dev:design-controls [built page, build folder or URL] [--main '<selector>']` | `/emberdoor-dev:design-controls dist/invoice/index.html` |
 | `design-direction` | `/emberdoor-dev:design-direction [what the site is for \| --check direction.md \| --refine page]` | `/emberdoor-dev:design-direction "a site for a bakery that takes orders by phone"` |
-| `design-palette` | `/emberdoor-dev:design-palette [--seed '#rrggbb'] [--check tokens.css] [--state error=#rrggbb]` | `/emberdoor-dev:design-palette --seed '#0b5fff'` |
+| `design-mobile-first` | `/emberdoor-dev:design-mobile-first [source folder] [--page <url \| built.html>]` | `/emberdoor-dev:design-mobile-first src/app/checkout` |
+| `design-palette` | `/emberdoor-dev:design-palette [colour \| logo.svg \| brief.md \| folder] [--check tokens.css]` | `/emberdoor-dev:design-palette --seed '#0b5fff'` |
 | `design-tokens` | `/emberdoor-dev:design-tokens [--audit \| --establish \| --refactor] [--themes light,dark,hc] [--src src/]` | `/emberdoor-dev:design-tokens --audit --themes light,dark --src src/` |
 | `design-typography` | `/emberdoor-dev:design-typography [--check styles.css] [--manifest type.manifest.json]` | `/emberdoor-dev:design-typography --check src/styles` |
 | `evolve-schema` | `/emberdoor-dev:evolve-schema <contract-file> [--change "<what you want to change>"]` | `/emberdoor-dev:evolve-schema contracts/orders.yaml --change "add an optional currency field to Order"` |
@@ -128,7 +129,7 @@ Claude Code legge `agent` insieme a `context: fork`. Dove la colonna Fork dice n
 |---|---|---|
 | `angular-component` | Use whenever creating a new Angular component, or when a component must be brought in line with house style. It detects; it never assumes. | component name + target path -> component, spec, optional story, matching project conventions |
 | `api-deprecation` | Use when an endpoint, field, parameter, status code or whole API version must be withdrawn. | adr.v1 -> plan.v1 + headers + telemetry |
-| `apply-visual-style` | Use when someone asks for frosted glass, blur or translucent panels by name, or when text on a translucent surface is hard to read. | product, audience and devices -> chosen style -> tokens + CSS + check result |
+| `apply-visual-style` | Use when someone asks for frosted glass, blur, card shadows or a dark-first look by name, or when text on a translucent surface is hard to read. | product, audience and devices -> chosen style -> tokens + CSS + check result |
 | `audit-accessibility` | Use before shipping UI, for a conformance evidence pack, or when an audit must be reproducible by someone else. | route list -> review.v1 with WCAG 2.2 SC-mapped findings |
 | `check-rendered-page` | Use before a page is called done, when someone says it looks wrong on their phone, or asks to check the page on mobile. Takes a URL or a built HTML file from any stack. Installs nothing. Not a usability, accessibility or performance review. | URL or built file -> measured findings + one picture per width + what was seen in them |
 | `choose-pattern` | Use when deciding which design pattern fits, how to organise a module, how to stop a growing if/else or switch, whether to add an interface, a repository or a state machine, or when a review finds an abstraction with one implementation. | a design problem inside one program -> forces + options + choice (or none) -> one line or adr.v1 |
@@ -136,7 +137,8 @@ Claude Code legge `agent` insieme a `context: fork`. Dove la colonna Fork dice n
 | `design-api-contract` | Use before writing any handler, client or producer. Not for internal module interfaces or database schemas. | requirement.v1 -> contracts/**/*.yaml + review.v1 |
 | `design-controls` | Use when writing or changing a form, a dropdown, a menu, a button or a message, when choosing between a select and a combobox, when a delete needs a confirmation or an undo, or when an interface feels unfinished. | a component to write, or a built page -> controls that obey the rules + check report |
 | `design-direction` | Use when a new site, landing page or redesign is about to start, when someone asks for "something modern" or "a fresh look", or when a page looks generic, made by AI or like every other site. | request, brief or existing page -> approved direction record + check result |
-| `design-palette` | Use when a product has a logo and no palette, when alert or status colours must be chosen, when dark mode needs its own colours, or when someone asks whether red and green can be told apart. | seed colour or existing tokens -> options -> chosen palette (CSS, JSON, manifest) + check report |
+| `design-mobile-first` | Use when someone asks for a mobile-first or responsive layout, asks what comes first on a phone, or wants touch targets and reflow measured. Any stack; installs nothing. | page and its visitors -> order of content with reasons + findings in the source + target size and reflow measured |
+| `design-palette` | Use when a product has a logo and no palette, when alert or status colours must be chosen, when dark mode needs its own colours, when someone asks whether red and green can be told apart, when a logo needs versions for dark or one-colour use, when a chart needs series colours, or when "paid" is green on one page and blue on another. | seed colour, logo, brief or existing code -> options -> chosen palette (CSS, JSON, manifest) + check report |
 | `design-tokens` | Use when colours and spacing are hard-coded, when dark mode is being added, when a design system is drifting, or when a rebrand must not become a find-and-replace. | stylesheets -> token layer + theme files + contrast report |
 | `design-typography` | Use when fonts must be chosen or paired, when text is tiring to read or its lines are too long, when headings do not stand out, or when nobody knows whether a font may be used. | direction, content and stylesheets -> type choice + CSS + licence rows + check report |
 | `evolve-schema` | Use before editing any published OpenAPI, AsyncAPI, JSON Schema, Avro, Protobuf or event-store schema. Not for internal DTOs nobody else consumes. | schema change -> review.v1 + expand-contract plan.v1 + deprecation entries |
@@ -165,6 +167,7 @@ Claude Code legge `agent` insieme a `context: fork`. Dove la colonna Fork dice n
 | `design-api-contract` | ereditato | ereditato | tu o Claude | Strumenti consentiti: `Read`, `Grep`, `Glob`, `Write`, `Edit`, `Bash` |  | no |
 | `design-controls` | `sonnet` | `medium` | tu o Claude | tutti gli strumenti |  | no |
 | `design-direction` | `sonnet` | `medium` | tu o Claude | tutti gli strumenti |  | no |
+| `design-mobile-first` | `sonnet` | `medium` | tu o Claude | tutti gli strumenti |  | no |
 | `design-palette` | `sonnet` | `medium` | tu o Claude | tutti gli strumenti |  | no |
 | `design-tokens` | `sonnet` | `medium` | tu o Claude | tutti gli strumenti |  | no |
 | `design-typography` | `sonnet` | `medium` | tu o Claude | tutti gli strumenti |  | no |

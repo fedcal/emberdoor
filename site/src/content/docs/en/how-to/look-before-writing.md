@@ -55,23 +55,23 @@ files are left out and counted.
 
 ## Refactor, or say why not
 
-When new code repeats something that exists, the skill proposes a refactor. It names the place, and one of three ways:
+From the second copy on, the skill proposes a refactor. It names the place, and one of three ways:
 
 - **Call** what exists.
 - **Extend** it, when all its callers would accept the change.
-- **Extract** the part that is the same, and call it from both places.
+- **Extract** the part that is the same, and call it from both places. Give it a name in the words of your domain.
 
-If the work is in the scope of your task, it is done in that task. If not, it is recorded as a follow-up, with both
-places. Nothing is blocked.
+What it does depends on where the copy is:
 
-Two pieces that look alike can still be right to keep apart. Share them when all of this is true:
+| The copy | What happens |
+|---|---|
+| in the code you are writing, or in code your task touches | refactored in that task |
+| elsewhere, or too big for the task | listed as a follow-up, with its places. It is not rewritten unasked |
 
-1. They change for the same reason.
-2. One of them is not written yet, or they are used in three places, or they are one decision that must never differ,
-   such as a tax rule.
-3. The shared thing has a name in the words of your domain.
+Nothing is blocked.
 
-Otherwise leave them apart, and write down what would change your mind.
+There is one exception. Two pieces that look alike but change for different reasons are not a duplicate. An example is an
+address check that a carrier decides and one that the tax office decides. They stay apart, and the reason is written down.
 
 ## Leave a note, and check it
 

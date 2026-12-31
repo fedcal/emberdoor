@@ -74,13 +74,14 @@ Read the two or three best ones, and their callers. For each, one of four answer
 3. **Write new code**, because it differs in something that matters: name what.
 4. **Replace it**, if it is wrong for its present callers too. That is a change of its own.
 
-**The default is to refactor, not to copy.** When what you are about to write repeats something, name the place and
+**The default is to refactor, not to copy, from the second copy on.** When what you are about to write repeats something, name the place and
 propose the change in a sentence that somebody can carry out: "call `prettyDay` (src/ui/labels.js:2) from the new page",
 "give `prettyDay` a locale, its three callers accept it", "extract the rounding of both into `roundMoney`".
 
 - It is in the scope of the task: refactor it in the same task, with the tests of every place that changes.
 - It is not: write your code, and record a follow-up (an issue, a task) with both places. Do not widen the task on your own.
-- They look alike and change for different reasons: leave them apart, and say why (Step 4).
+- The one exception: two pieces that look alike and change for different reasons are not a duplicate. Leave them apart, and
+  write the reason down (Step 4).
 
 This stops nobody. It blocks only where a project asks for it (Step 5).
 
@@ -95,22 +96,23 @@ same, or the same with other names or values. Generated, vendored and fixture fi
 counted. Exit 0 none, 1 found, 2 none found but some code was not read, or no file was long enough to
 compare. Style sheets match only when the rules are the very same.
 
-A copy with one reason to change is refactored. Whether it has one is the question of Step 4.
+In code that exists already, refactor the copies that the task touches. List the others as a follow-up, with their places,
+and do not rewrite them unasked. Step 4 says which stretches are no duplicate.
 
 ## Step 4 — Share, or leave apart
 
-**Extract** when all three hold:
+**Share it from the second copy on**, new or existing, when both hold:
 
 1. The copies change for the same reason. Check it: `git log --oneline -- <file>` for each place, and look
    for changes that were made twice.
-2. They are used in at least three places, **or** they are one decision that must never differ (a tax
-   rule, a permission check, a date format in a contract), **or** one of them is not written yet: for new code the
-   second use is enough (`"newCode": true` in the case below).
-3. The shared thing has a name in the words of the domain. `netPrice` is a name. `handleData`, `utils` and
+2. The shared thing has a name in the words of the domain. `netPrice` is a name. `handleData`, `utils` and
    `processItems` say that no shared idea was found.
 
-**Leave them apart** when one is missing, and write down what would change the answer: "a third caller",
-"the first time we fix the same defect in both".
+   No such name yet: look for one before you extract. It is not a reason to keep the copies.
+
+**Leave them apart** in one case only: they look alike and change for different reasons, such as an address check that a
+carrier decides and one that the tax office decides. Write the reason down, and what would change the answer: "the first
+time the same fix has to be made in both".
 
 **Put it back into its callers** when a shared piece has flags that choose behaviour for one caller each,
 or when each change for one caller puts another at risk. Copy it into each caller, remove what that caller
@@ -133,8 +135,9 @@ Write the case down and let the script give the answer with its reason:
 node "${CLAUDE_SKILL_DIR}/scripts/judge-sharing.mjs" case.json
 ```
 
-It prints EXTRACT with the next step, LEAVE APART with what would change the answer, or PUT BACK INTO THE CALLERS when
-`flags` holds a switch with one caller. Exit 1 asks for what is missing. With `--root .` it adds how many commits changed the
+It prints EXTRACT with the next step, LEAVE APART with the reason and what would change it, or PUT BACK INTO THE CALLERS when
+`flags` holds a switch with one caller. Exit 1 asks for what is missing, a name
+included. With `--root .` it adds how many commits changed the
 copies together. `sameReason` stays your reading: the script cannot know it.
 
 Read `references/sharing.md` before extracting a component (its interface) or before moving code to a
@@ -167,6 +170,6 @@ a project that wants it to stop a merge puts it in its own CI.
 1. The search ran with words and with a signature, and its exit code was read.
 2. Every candidate that was opened was reused or refactored, or has a reason and, when the work was put off, a follow-up.
 3. Languages that were not searched are named.
-4. A decision to extract names the reason to change, the uses and the domain name.
-5. A decision to wait names what would change it.
+4. A decision to share names the reason to change, the places and the domain name; copies outside the task are a follow-up.
+5. A decision to leave two pieces apart names the different reasons, and what would change it.
 6. After an extraction the tests of every former copy pass, and the detector no longer lists it.

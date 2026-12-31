@@ -56,23 +56,23 @@ di stile coincidono solo quando le regole sono identiche.
 
 ## Fai refactor, o spiega perché no
 
-Quando il codice nuovo ripete qualcosa che esiste, la skill propone un refactor. Indica il punto e uno di tre modi:
+Dalla seconda copia in poi, la skill propone un refactor. Indica il punto e uno di tre modi:
 
 - **Chiamare** ciò che esiste.
 - **Estenderlo**, se la modifica va bene a tutti quelli che lo usano.
-- **Estrarre** la parte uguale e chiamarla da entrambi i punti.
+- **Estrarre** la parte uguale e chiamarla da entrambi i punti. Dalle un nome nelle parole del tuo dominio.
 
-Se il lavoro rientra nella tua attività, si fa in quella stessa attività. Altrimenti si annota come lavoro successivo,
-con entrambi i punti. Non viene bloccato nulla.
+Che cosa succede dipende da dove si trova la copia:
 
-A volte è giusto tenere separati due pezzi che si somigliano. Condividili se è vero tutto questo:
+| La copia | Che cosa succede |
+|---|---|
+| nel codice che stai scrivendo, o in codice che la tua attività tocca | si fa il refactor in quella attività |
+| altrove, o troppo grande per l'attività | si annota come lavoro successivo, con i punti in cui si trova. Non viene riscritta senza che tu lo chieda |
 
-1. Cambiano per lo stesso motivo.
-2. Uno dei due non è ancora scritto, oppure sono usati in tre punti, oppure sono una sola decisione che non deve mai
-   differire, come una regola fiscale.
-3. La parte condivisa ha un nome nelle parole del tuo dominio.
+Non viene bloccato nulla.
 
-Altrimenti lasciali separati e scrivi che cosa ti farebbe cambiare idea.
+C'è una sola eccezione. Due pezzi che si somigliano ma cambiano per motivi diversi non sono un duplicato. Un esempio è un
+controllo dell'indirizzo deciso dal corriere e uno deciso dall'ufficio delle imposte. Restano separati e il motivo si scrive.
 
 ## Lascia una nota e controllala
 

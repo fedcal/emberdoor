@@ -6,8 +6,8 @@
 //
 // case.json: { "name": "netPrice", "copies": ["src/cart.js:12", "src/invoice.js:40"], "sameReason": true,
 //   "because": "both follow the tax rule", "oneDecision": true, "flags": [], "deployables": 1, "repositories": 1 }
-// `newCode: true` when one of the copies is about to be written: the second use is then enough, because not writing a copy
-// costs less than joining two later.
+// From the second copy on, written or about to be written, the answer is to share. The one exception is two pieces that
+// change for different reasons: they are not a duplicate, and `because` keeps the reason.
 // `flags` are the switches of a piece that is shared already: [{ "name": "forInvoice", "callers": ["invoice"] }].
 // `sameReason` is a person's reading. With a git history the script adds how often the copies changed together, which
 // supports the reading or speaks against it, and never replaces it.
@@ -21,7 +21,6 @@ import { runGitWhole } from '../../../lib/safe-git.mjs';
 import { startedDirectly } from '../../../lib/entry.mjs';
 import { exitWith, parseOptions, rootProblem } from './sources.mjs';
 
-const PLACES = 3;
 /** Words that say no idea of the domain was found. */
 const VAGUE = new Set('handle handler process processor do run execute manage manager data item items thing things stuff util utils utility utilities helper helpers common shared misc generic base my the get set make service wrapper object value values info logic code function'.split(' '));
 const nameParts = (name) => name.replace(/(\p{Ll})(\p{Lu})/gu, '$1 $2').toLowerCase().match(/\p{L}+/gu) ?? [];
@@ -44,12 +43,11 @@ export function judgeSharing(c) {
   if (copies.length < 2) missing.push('Where are the copies? At least two places, as path:line.');
   if (typeof c.sameReason !== 'boolean') missing.push('Do the copies change for the same reason? Name the last change that was made in both, or in only one.');
   else if (!text(c.because)) missing.push('Why do you say so? One sentence in "because".');
+  if (c.sameReason === true && !isDomainName(c.name)) missing.push(`What is it called? "${c.name ?? ''}" says no idea of the domain: give it a name in the words of the people who use the product.`);
   if (missing.length) return { answer: 'ask', reasons: missing, changes: null };
   if (!c.sameReason) return { answer: 'leave', reasons: [`they look alike and change for different reasons: ${c.because}`], changes: 'The first time the same change has to be made in both.' };
-  if (copies.length < PLACES && c.oneDecision !== true && c.newCode !== true) return { answer: 'leave', reasons: [`${copies.length} places, and it is not one decision that must never differ`], changes: 'A third place that uses it, or a rule that says that they must agree.' };
-  if (!isDomainName(c.name)) return { answer: 'leave', reasons: [`"${c.name ?? ''}" says no idea of the domain, so nobody will know what belongs in it`], changes: 'A name in the words of the people who use the product.' };
   const step = stepFor(c);
-  return { answer: 'extract', reasons: [c.because, c.oneDecision ? 'it is one decision that must never differ' : copies.length < PLACES ? 'new code would be the second copy' : `${copies.length} places use it`, `it has a name: ${c.name}`], changes: null, step: `Next step: ${STEPS[step]}.` };
+  return { answer: 'extract', reasons: [c.because, c.oneDecision ? 'it is one decision that must never differ' : `${copies.length} places use it`, `it has a name: ${c.name}`], changes: null, step: `Next step: ${STEPS[step]}.` };
 }
 
 /** How often two or more of the files changed in one commit, or null with no history. */

@@ -233,20 +233,30 @@ describe('what new code repeats is refactored (Q183)', () => {
     assert.match(found, /Reuse before writing: call it, extend it, or extract the part/);
     assert.doesNotMatch(run('find-existing.mjs', ['zebra', '--root', root]).out, /Reuse before writing/);
     const body = 'export function total(rows, rate) {\n  let sum = 0;\n  for (const row of rows) {\n    if (row.kind === "fee") sum += row.price * row.count * (1 + rate);\n    else if (row.kind === "gift") sum -= row.price * 0.5;\n    else sum += row.price * row.count;\n  }\n  const rounded = Math.round(sum * 100) / 100;\n  return rounded < 0 ? 0 : rounded;\n}\n';
-    assert.match(run('find-duplicates.mjs', ['--root', repo({ 'a.js': body, 'b.js': body })]).out, /Refactor each one that has the same reason to change/);
+    assert.match(run('find-duplicates.mjs', ['--root', repo({ 'a.js': body, 'b.js': body })]).out, /Refactor the copies that your task touches.*follow-up.*different reasons/);
   });
-  test('for new code the second use is enough to share', () => {
-    const c = { name: 'netPrice', copies: ['a.js:1', 'b.js:1'], sameReason: true, because: 'both follow the price list' };
-    assert.equal(judgeSharing(c).answer, 'leave');
-    const r = judgeSharing({ ...c, newCode: true });
+  test('from the second copy on, new or existing, the answer is to share', () => {
+    const c = { name: 'rowsByDay', copies: ['report.py:30', 'export.py:12'], sameReason: true, because: 'both group by day', oneDecision: false };
+    const r = judgeSharing(c);
     assert.equal(r.answer, 'extract');
-    assert.match(r.reasons.join(' '), /new code would be the second copy/);
-    assert.equal(judgeSharing({ ...c, newCode: true, sameReason: false }).answer, 'leave');
+    assert.match(r.reasons.join(' '), /2 places use it/);
+    assert.equal(judgeSharing({ ...c, sameReason: false }).answer, 'leave', 'the one exception');
+  });
+  test('a missing name is asked for, and is no reason to keep the copies', () => {
+    const r = judgeSharing({ name: 'processItemsHelper', copies: ['a.ts:1', 'b.ts:1'], sameReason: true, because: 'both follow the price list' });
+    assert.equal(r.answer, 'ask');
+    assert.match(r.reasons.join(' '), /name in the words of the people who use the product/);
   });
   test('the skill and both pages say the same default', () => {
-    assert.match(read(path.join(SKILL, 'SKILL.md')), /refactor it in the same task/i);
+    const skill = read(path.join(SKILL, 'SKILL.md'));
+    assert.match(skill, /refactor it in the same task/i);
+    assert.match(skill, /from the second copy on/i);
+    assert.match(skill, /change for different reasons are not a duplicate/);
     const site = path.join(PLUGIN, '..', '..', 'site', 'src', 'content', 'docs');
-    assert.match(read(path.join(site, 'en', 'how-to', 'look-before-writing.md')), /follow-up: issue #412/);
-    assert.match(read(path.join(site, 'it', 'how-to', 'look-before-writing.md')), /follow-up: issue #412/);
+    for (const [lang, copy, exception] of [['en', /from the second copy on/i, /change for different reasons are not a duplicate/], ['it', /dalla seconda copia in poi/i, /cambiano per motivi diversi non sono un duplicato/]]) {
+      const text = read(path.join(site, lang, 'how-to', 'look-before-writing.md'));
+      for (const re of [copy, exception, /follow-up: issue #412/]) assert.match(text, re, lang);
+      assert.doesNotMatch(text, /three places|tre punti/, lang);
+    }
   });
 });
