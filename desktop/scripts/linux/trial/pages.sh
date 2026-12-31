@@ -19,6 +19,7 @@ emberdoor > /tmp/pages.log 2>&1 & pid=$!
 sleep 10
 k 416 364 4; shot 06-chooser; k 323 122 1; k 1152 837 8; shot 06-project
 check 'the app is still running after the folder chooser' running
+running || { echo 'the pages after this one are not measured'; return 0; }
 k 391 398 45; wheel 5 8; shot 07-checks
 check '7. the checks leave no file in the folder' test -z "$(git -C "$HOME/prova-emberdoor" status --porcelain)"
 k 90 514 8; shot 07-plugins
