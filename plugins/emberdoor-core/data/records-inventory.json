@@ -1,4 +1,5 @@
 {
+  "network": ["desktop/src/computer/update/transport.mjs", "plugins/emberdoor-delivery/lib/http.mjs", "plugins/emberdoor-pmo/scripts/jira-read.mjs", "plugins/emberdoor-quality/skills/perf-budget/scripts/perf-probe.mjs"],
   "records": [
     { "path": ".emberdoor/config.json, overrides.json, .gitignore", "writers": ["core/bin/emberdoor.mjs"],
       "en": "`emberdoor init` writes the settings of the project, and adds lines to `.gitignore`",
@@ -12,9 +13,9 @@
     { "path": ".emberdoor/memory/", "writers": ["core/lib/emberdoor.mjs", "core/lib/learning.mjs"],
       "en": "stored facts, their index, and what was learnt from corrections (`learned.jsonl`)",
       "it": "i fatti salvati, il loro indice e ciò che è stato appreso dalle correzioni (`learned.jsonl`)" },
-    { "path": ".emberdoor/metrics/", "writers": ["core/lib/emberdoor.mjs", "growth/hooks/guard-claims.mjs"],
-      "en": "gate events, token counts and hook timings (`events.jsonl`, `timings.jsonl`): names and counts, no prompt text",
-      "it": "eventi dei gate, conteggi dei token e tempi degli hook (`events.jsonl`, `timings.jsonl`): nomi e conteggi, nessun testo dei prompt" },
+    { "path": ".emberdoor/metrics/", "writers": ["core/lib/emberdoor.mjs", "core/lib/usage.mjs", "growth/hooks/guard-claims.mjs"],
+      "en": "gate events, token counts and hook timings (`events.jsonl`, `timings.jsonl`): names and counts, no prompt text; `replies.jsonl` keeps the ids of the counted replies as hashes",
+      "it": "eventi dei gate, conteggi dei token e tempi degli hook (`events.jsonl`, `timings.jsonl`): nomi e conteggi, nessun testo dei prompt; `replies.jsonl` conserva in hash gli identificativi delle risposte contate" },
     { "path": ".emberdoor/audit/actions.jsonl", "writers": ["business/hooks/action-ledger.mjs"],
       "en": "one row for each outward or irreversible action that ran",
       "it": "una riga per ogni azione verso l'esterno o irreversibile eseguita" },

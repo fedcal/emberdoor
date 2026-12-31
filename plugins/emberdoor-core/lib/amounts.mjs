@@ -3,7 +3,8 @@
  * Where a single separator can be read both ways (`1.200`), both readings count, so the caller asks.
  * A scale word (`1,2 milioni`) or a rounded figure is not read.
  */
-const CURRENCY = /[€$£¥]|(?<!\p{L})(?:EUR|USD|GBP|CHF|JPY)(?!\p{L})/giu;
+// Symbols, the codes in common use and the words an amount is written with in English and Italian.
+const CURRENCY = /[€$£¥₹]|(?<!\p{L})(?:EUR|USD|GBP|CHF|JPY|SEK|NOK|DKK|PLN|CZK|HUF|RON|CNY|INR|BRL|CAD|AUD|kr|euros?|dollars?|dollari|dollaro|pounds?|sterline|sterlina|franchi|franco|francs?|yen|corone|corona)(?!\p{L})/giu;
 const NUMBER = /(?<![\p{L}\p{N}])(?:\d{1,3}(?:[.,' ]\d{3})+(?:[.,]\d+)?|\d+(?:[.,]\d+)?)(?![\p{L}\p{N}])/gu;
 const WHOLE = new RegExp(`^(?:${NUMBER.source})$`, 'u');
 

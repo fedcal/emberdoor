@@ -16,6 +16,11 @@ There is no telemetry. Three scripts open a connection, each only when you run i
 | `lib/http.mjs` of emberdoor-delivery | `emberdoor delivery check --online` | GitHub |
 | `jira-read.mjs` | you read a Jira project | the Jira site you name |
 
+The desktop application is the one other program of Emberdoor that uses the network. A build that carries its
+signing keys checks for updates: it reads the list at `emberdoor.federicocalo.dev` and downloads a new version from
+the releases on GitHub (`transport.mjs`). A build without the keys asks nobody. It also starts your `git` and your
+Claude Code, and opens a link in your browser when you click it; what those do on the network is theirs.
+
 ## Programs started
 
 Some of these can use the network on their own:
@@ -37,7 +42,7 @@ Some of these can use the network on their own:
 | `.claude/settings.json` | permission rules and plugin entries, merged when you run `emberdoor profile` |
 | `.emberdoor/install-state.json` | what `emberdoor profile` wrote, so that it can be undone |
 | `.emberdoor/memory/` | stored facts, their index, and what was learnt from corrections (`learned.jsonl`) |
-| `.emberdoor/metrics/` | gate events, token counts and hook timings (`events.jsonl`, `timings.jsonl`): names and counts, no prompt text |
+| `.emberdoor/metrics/` | gate events, token counts and hook timings (`events.jsonl`, `timings.jsonl`): names and counts, no prompt text; `replies.jsonl` keeps the ids of the counted replies as hashes |
 | `.emberdoor/audit/actions.jsonl` | one row for each outward or irreversible action that ran |
 | `.emberdoor/audit/chain.jsonl` | the hash chain over the records of actions and decisions |
 | `.emberdoor/decisions.jsonl` | the decisions a person takes with `emberdoor decide` |

@@ -127,9 +127,9 @@ describe('what the review found', () => {
   });
 
   test('an amount is one value however it is written; an ambiguous one asks', () => {
-    for (const value of ['1.200.000 €', '€ 1.200.000', 'EUR 1200000', '1200000 EUR', '1,200,000']) {
+    for (const value of ['1.200.000 €', '€ 1.200.000', 'EUR 1200000', '1200000 EUR', '1,200,000', '1.200.000 euro', '1.200.000 kr', 'SEK 1200000']) {
       const root = of(value);
-      for (const text of ['1200000', '€1,200,000.00', 'EUR1200000', 'about 1 200 000 euro', '1200000,00 EUR']) {
+      for (const text of ['1200000', '€1,200,000.00', 'EUR1200000', 'about 1 200 000 euro', '1200000,00 EUR', '1.200.000 euro', '1 200 000 kr', '1200000 dollari']) {
         assert.ok(hit(root, text), `${value} / ${text}`);
       }
       assert.ok(!hit(root, '12000000'), value);

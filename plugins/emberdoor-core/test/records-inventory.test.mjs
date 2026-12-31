@@ -39,6 +39,17 @@ describe('the inventory is complete', () => {
     assert.deepEqual(found, Object.keys(inventory.programs).sort());
   });
 
+  test('every script that opens a connection is listed, and named on the pages', () => {
+    const opens = /(^|[^.\w])fetch\(|=\s*(globalThis\.)?fetch\b|\bhttps?\.(request|get)\(|from 'node:(http|https|http2|tls|dgram)'|new WebSocket\(/;
+    const found = [...files, ...sources('desktop/src')].filter((rel) => read(rel).split('\n')
+      .some((l) => !/^\s*(\/\/|\*)|function fetch\(/.test(l) && opens.test(l)));
+    assert.deepEqual(found.sort(), [...inventory.network].sort());
+    for (const lang of ['en', 'it']) {
+      const page = read(`site/src/content/docs/${lang}/start/records.md`);
+      for (const rel of inventory.network) assert.ok(page.includes(path.posix.basename(rel)), `${lang}: ${rel}`);
+    }
+  });
+
   for (const lang of ['en', 'it']) {
     test(`${lang}: the page names every record and the three network clients`, () => {
       const page = read(`site/src/content/docs/${lang}/start/records.md`);

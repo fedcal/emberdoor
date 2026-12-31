@@ -25,7 +25,7 @@ To change a field, write a fact that supersedes the old one.
 ## Limits
 
 The value is compared as written, apart from case and spacing. An amount is one value however its separators
-and its currency are written; where a number can be read two ways, both count. A rounded, translated or
+and its currency (a symbol, a common code, or a word such as euro or kr) are written; where a number can be read two ways, both count. A rounded, translated or
 reworded value is not recognised, nor is a scale word such as "1.2 million". Only MCP tool calls are checked: a shell command or
 a web fetch that carries the value is not. With `connectors.gate: false` or `enforcement: "off"` nothing is
 asked.
