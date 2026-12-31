@@ -1,0 +1,150 @@
+{
+  "format": "register.1",
+  "id": "ims-scope",
+  "title": "Scope of the management system",
+  "purpose": "What does the one management system cover, for which standards, and what is left out?",
+  "boundary": "A clean check says the scope is written, approved and has a day to look at it again. It does not say that the scope is the right one.",
+  "requirements": [
+    "ROADMAP M72"
+  ],
+  "fields": {
+    "scope": {
+      "type": "text",
+      "about": "What the system covers, in one or two sentences.",
+      "required": true
+    },
+    "sites": {
+      "type": "list",
+      "about": "The places it covers. Write \"none\" when there is no office.",
+      "required": true,
+      "of": {
+        "type": "text"
+      },
+      "min": 1
+    },
+    "entities": {
+      "type": "list",
+      "about": "The legal entities it covers.",
+      "required": true,
+      "of": {
+        "type": "text"
+      },
+      "min": 1
+    },
+    "interestedParties": {
+      "type": "list",
+      "about": "Who expects something of it, and what: customers, authorities, workers.",
+      "required": true,
+      "of": {
+        "type": "text"
+      },
+      "min": 1
+    },
+    "standards": {
+      "type": "list",
+      "about": "The facts of adoption in the project profile, for example adopts.iso9001.",
+      "required": true,
+      "of": {
+        "type": "text",
+        "pattern": "adopts\\.[a-z0-9][a-z0-9-]*"
+      },
+      "min": 1
+    },
+    "excluded": {
+      "type": "list",
+      "about": "What is left out.",
+      "of": {
+        "type": "text"
+      }
+    },
+    "excludedBecause": {
+      "type": "text",
+      "about": "Why it is left out."
+    },
+    "policies": {
+      "type": "list",
+      "about": "Policy files that stand outside the folder ims/policies.",
+      "of": {
+        "type": "path",
+        "file": true
+      }
+    },
+    "owner": {
+      "type": "person",
+      "about": "Who answers for the system.",
+      "required": true
+    },
+    "approvedBy": {
+      "type": "person",
+      "about": "Who approved the scope.",
+      "required": true
+    },
+    "approvedOn": {
+      "type": "date",
+      "about": "The day of the approval.",
+      "required": true,
+      "notFuture": true
+    },
+    "reviewBy": {
+      "type": "date",
+      "about": "When you look at the scope again.",
+      "required": true
+    }
+  },
+  "rules": [
+    {
+      "id": "one-system",
+      "kind": "count",
+      "min": 1,
+      "max": 1,
+      "why": "One organisation keeps one system here, whatever number of standards it adopts."
+    },
+    {
+      "id": "excluded-without-reason",
+      "kind": "need",
+      "when": {
+        "excluded": {
+          "filled": true
+        }
+      },
+      "fields": [
+        "excludedBecause"
+      ],
+      "why": "An area that is left out needs a reason."
+    },
+    {
+      "id": "review-passed",
+      "kind": "due",
+      "field": "reviewBy",
+      "why": "The day you set to look at the scope again has passed."
+    }
+  ],
+  "example": [
+    {
+      "id": "ims",
+      "scope": "Design and running of the example web service.",
+      "sites": [
+        "Example Town office"
+      ],
+      "entities": [
+        "Example Ltd"
+      ],
+      "interestedParties": [
+        "Customers: the service is available and their data is safe"
+      ],
+      "standards": [
+        "adopts.iso9001",
+        "adopts.iso27001"
+      ],
+      "excluded": [
+        "The canteen"
+      ],
+      "excludedBecause": "It is run by another company.",
+      "owner": "Ada Example",
+      "approvedBy": "Carla Example",
+      "approvedOn": "2026-09-01",
+      "reviewBy": "2027-09-01"
+    }
+  ],
+  "exampleOn": "2026-12-31"
+}

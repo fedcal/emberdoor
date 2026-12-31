@@ -1,0 +1,76 @@
+{
+  "schema": "pack.v2",
+  "pack": {
+    "id": "std-iso25010",
+    "kind": "standard",
+    "name": "ISO/IEC 25010:2023 — product quality model",
+    "scope": "Guidance: a model of product quality with nine characteristics (the number is on the page of ISO; the names are in the standard). Used here as a check on non-functional requirements. It never yields non-compliant.",
+    "lastReviewed": null,
+    "sources": [
+      {
+        "instrument": "ISO/IEC 25010:2023: title, edition and status in ISO Open Data, file of 9 December 2026 (ODC-By 1.0)",
+        "url": "https://isopublicstorageprod.blob.core.windows.net/opendata/_latest/iso_deliverables_metadata/json/iso_deliverables_metadata.jsonl",
+        "checkedOn": "2026-12-25"
+      }
+    ],
+    "verificationRequired": "Automated technical assessment. Not legal advice, and not an audit. lastReviewed is null: no qualified person has confirmed this pack. Clause numbers and requirements of a standard whose text is sold were not read; each control that rests on one says so and carries unverifiedCitation. Check them in the edition you own before relying on any of them.",
+    "edition": "2023",
+    "appliesWhen": {
+      "allOf": [
+        "adopts.iso25010"
+      ]
+    }
+  },
+  "controls": [
+    {
+      "controlId": "std-iso25010-2023-nfr-target",
+      "theme": "quality",
+      "instrument": "ISO/IEC 25010:2023 (quality requirements that can be measured)",
+      "requirement": "Not verified: the text is sold. Our own check, not what a clause says: every non-functional requirement says how much, not only how: a number with a unit or a comparison, or a named level of a standard.",
+      "appliesWhen": {
+        "allOf": [
+          "adopts.iso25010"
+        ]
+      },
+      "evidenceHints": [
+        "cmd: node scripts/check-nfr-targets.mjs --root <project>, from emberdoor-standards",
+        "code: requirement.v1 artifacts of kind non-functional"
+      ],
+      "severity": "high",
+      "normative": "guidance",
+      "repoObservable": "partial",
+      "owner": "quality",
+      "edition": "2023",
+      "unverifiedCitation": true,
+      "checks": [
+        {
+          "id": "target",
+          "kind": "script",
+          "target": "scripts/check-nfr-targets.mjs",
+          "heuristic": true
+        }
+      ]
+    },
+    {
+      "controlId": "std-iso25010-2023-coverage",
+      "theme": "quality",
+      "instrument": "ISO/IEC 25010:2023 (nine characteristics)",
+      "requirement": "Not verified: the text is sold. Our own check, not what a clause says: each characteristic of the model was considered, and one that has no requirement was left out on purpose.",
+      "appliesWhen": {
+        "allOf": [
+          "adopts.iso25010"
+        ]
+      },
+      "evidenceHints": [
+        "doc: the list of characteristics and the requirement for each",
+        "ask: who decided that a characteristic does not matter here"
+      ],
+      "severity": "medium",
+      "normative": "guidance",
+      "repoObservable": "partial",
+      "owner": "quality",
+      "edition": "2023",
+      "unverifiedCitation": true
+    }
+  ]
+}

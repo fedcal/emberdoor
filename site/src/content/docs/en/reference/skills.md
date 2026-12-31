@@ -6,7 +6,7 @@ sidebar:
 last_reviewed: "2026-12-31"
 ---
 
-162 skills ship with the plugins. This page is generated from the frontmatter of each `plugins/<plugin>/skills/<name>/SKILL.md` and from `site/scripts/data/skill-examples.json`; do not edit it by hand. Regenerate with `node site/scripts/gen-skills.mjs`; CI runs it with `--check`.
+163 skills ship with the plugins. This page is generated from the frontmatter of each `plugins/<plugin>/skills/<name>/SKILL.md` and from `site/scripts/data/skill-examples.json`; do not edit it by hand. Regenerate with `node site/scripts/gen-skills.mjs`; CI runs it with `--check`.
 
 A skill is invoked as `/<plugin>:<skill> <arguments>`. In the invocation column, `<x>` is required and `[x]` is optional. Skills that do not set `model` or `effort` inherit them from the session.
 
@@ -933,19 +933,22 @@ Claude Code reads `agent` together with `context: fork`. Where the Forks column 
 
 ## emberdoor-standards
 
-1 skills. [Plugin page](/en/plugins/standards/)
+2 skills. [Plugin page](/en/plugins/standards/)
 
 | Skill | Invocation | Example |
 |---|---|---|
 | `check-editions` | `/emberdoor-standards:check-editions [folder or file]` | `/emberdoor-standards:check-editions docs` |
+| `ims-setup` | `/emberdoor-standards:ims-setup [check]` | `/emberdoor-standards:ims-setup check` |
 
 | Skill | Use it when | Input → output |
 |---|---|---|
 | `check-editions` | Use when someone asks "do our documents cite old standards", before a tender, a policy or a contract that names standards goes out, or when an entry of the list is past its day. Not for deciding whether a standard or a law applies, for assessing a project against one (emberdoor-legal compliance-scan), or for the text of a standard, which is a protected work. | project files + the dated standards list -> files that cite a withdrawn edition, entries to read again |
+| `ims-setup` | Use when someone says "we want ISO 9001 or ISO 27001", "set up a management system", "prepare the management review" or "is our audit programme complete". Not for saying that a standard is met, for the text of a standard, or for a control-by-control assessment (emberdoor-legal compliance-scan). | project profile + answers of the person -> records in .emberdoor/ims/ and the list of what is missing |
 
 | Skill | Model | Effort | Invoked by | Tools | Declared agent | Forks |
 |---|---|---|---|---|---|---|
 | `check-editions` | `sonnet` | `medium` | you or Claude | Allowed tools: `Read`, `Grep`, `Glob`, `Bash(emberdoor.mjs register show *)`, `Bash(emberdoor.mjs register check *)`, `Bash(emberdoor.mjs register example *)`; Disallowed tools: `mcp__*` |  | no |
+| `ims-setup` | `sonnet` | `medium` | you or Claude | Allowed tools: `Read`, `Grep`, `Glob`, `Bash(node *ims-start.mjs *)`, `Bash(node *ims-check.mjs *)`; Disallowed tools: `mcp__*` |  | no |
 
 Claude Code reads `agent` together with `context: fork`. Where the Forks column says no, the skill only names the agent in its own text.
 

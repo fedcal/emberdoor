@@ -27,18 +27,18 @@ This page is generated from [`ROADMAP.md`](https://github.com/fedcal/emberdoor/b
 
 ## Progress
 
-455 of 1172 exit-criteria boxes are ticked (39%).
+493 of 1172 exit-criteria boxes are ticked (42%).
 
 The count follows the roadmap's own rule: every line that starts, after optional spaces, with `- [x]` or `- [ ]`, counted under the `### 5.n` heading it follows. Gate boxes belong to their section, so the milestone column is lower than the section column.
 
 | Section | Ticked | Boxes | Share | In milestones (ticked of boxes) |
 | --- | --- | --- | --- | --- |
 | 5.0 Released | 5 | 5 | 100% | — |
-| 5.3 Phase 1: Foundation | 80 | 111 | 72% | 80 / 104 |
+| 5.3 Phase 1: Foundation | 84 | 111 | 76% | 84 / 104 |
 | 5.4 Phase 2: Business departments | 62 | 80 | 78% | 62 / 74 |
 | 5.5 Phase 3: Security and infrastructure | 13 | 40 | 33% | 13 / 35 |
 | 5.6 Phase 4: Stacks and mobile | 26 | 29 | 90% | 22 / 23 |
-| 5.7 Phase 5: Standards | 1 | 61 | 2% | 1 / 53 |
+| 5.7 Phase 5: Standards | 35 | 61 | 57% | 35 / 53 |
 | 5.8 Phase 6: Stabilisation | 1 | 5 | 20% | 1 / 5 |
 | 5.9 Track E: real-world evidence (parallel; gates stable promotions and 1.0.0) | 1 | 9 | 11% | — |
 | 5.10 1.0.0: Declare stability | 0 | 6 | 0% | — |
@@ -57,7 +57,7 @@ The count follows the roadmap's own rule: every line that starts, after optional
 | 5.25 Revision 2p milestones: Emberdoor's own mark, and every detail of an interface (M179–M180) | 5 | 14 | 36% | 5 / 14 |
 | 5.26 Revision 2p milestones: posts, images, video, games, office files, and where Emberdoor works (M181–M186) | 34 | 47 | 72% | 34 / 47 |
 | 5.27 Revision 2q milestones: the application as a platform of tasks, and a TypeScript agent (M187–M194) | 3 | 61 | 5% | 3 / 61 |
-| **All of section 5** | **455** | **1172** | **39%** | **445 / 1115** |
+| **All of section 5** | **493** | **1172** | **42%** | **483 / 1115** |
 
 ## Being worked on now
 
@@ -119,7 +119,7 @@ The P0 set, marked in the milestone headings: M92–M95, M100.
 
 ### 5.3 Phase 1: Foundation
 
-22 milestones; 80 of 104 milestone boxes ticked.
+22 milestones; 84 of 104 milestone boxes ticked.
 
 | Id | Milestone | Status | Order | Target | Depends on | GitHub |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -144,7 +144,7 @@ The P0 set, marked in the milestone headings: M92–M95, M100.
 | <a id="m68"></a>**M68** | Model registry and routing policy | in progress, 6 of 9 | current work | `0.3.9` | [M11](#m11), [M13](#m13), [M16](#m16) | [Issue search](https://github.com/fedcal/emberdoor/issues?q=in%3Atitle+%22M68+%C2%B7%22) · [Section](https://github.com/fedcal/emberdoor/blob/main/ROADMAP.md#m68--model-registry-and-routing-policy--target-039) |
 | <a id="m69"></a>**M69** | Measured token accounting and budgets | in progress, 9 of 11 | current work | `0.4.0` or later, after its spike | [M11](#m11), [M68](#m68) | [Issue search](https://github.com/fedcal/emberdoor/issues?q=in%3Atitle+%22M69+%C2%B7%22) · [Section](https://github.com/fedcal/emberdoor/blob/main/ROADMAP.md#m69--measured-token-accounting-and-budgets--target-040-or-later-after-its-spike) |
 | <a id="m70"></a>**M70** | Connector catalogue | done | current work | `0.4.0` | [M17](#m17) | [Issue search](https://github.com/fedcal/emberdoor/issues?q=in%3Atitle+%22M70+%C2%B7%22) · [Section](https://github.com/fedcal/emberdoor/blob/main/ROADMAP.md#m70--connector-catalogue--target-040) |
-| <a id="m73"></a>**M73** | Code-side flows | in progress, 1 of 7 | current work | `0.4.1` | [M11](#m11), [M12](#m12), [M15](#m15), [M17](#m17) | [Issue search](https://github.com/fedcal/emberdoor/issues?q=in%3Atitle+%22M73+%C2%B7%22) · [Section](https://github.com/fedcal/emberdoor/blob/main/ROADMAP.md#m73--code-side-flows--target-041) |
+| <a id="m73"></a>**M73** | Code-side flows | in progress, 5 of 7 | current work | `0.4.1` | [M11](#m11), [M12](#m12), [M15](#m15), [M17](#m17) | [Issue search](https://github.com/fedcal/emberdoor/issues?q=in%3Atitle+%22M73+%C2%B7%22) · [Section](https://github.com/fedcal/emberdoor/blob/main/ROADMAP.md#m73--code-side-flows--target-041) |
 
 ### 5.4 Phase 2: Business departments
 
@@ -207,11 +207,11 @@ The P0 set, marked in the milestone headings: M92–M95, M100.
 
 ### 5.7 Phase 5: Standards
 
-18 milestones; 1 of 53 milestone boxes ticked.
+18 milestones; 35 of 53 milestone boxes ticked.
 
 | Id | Milestone | Status | Order | Target | Depends on | GitHub |
 | --- | --- | --- | --- | --- | --- | --- |
-| <a id="m55"></a>**M55** | Secure development standards | not started, 0 of 3 | current work | `0.7.7` | [M12](#m12) | [Issue search](https://github.com/fedcal/emberdoor/issues?q=in%3Atitle+%22M55+%C2%B7%22) · [Section](https://github.com/fedcal/emberdoor/blob/main/ROADMAP.md#m55--secure-development-standards--target-077) |
+| <a id="m55"></a>**M55** | Secure development standards | done | current work | `0.7.7` | [M12](#m12) | [Issue search](https://github.com/fedcal/emberdoor/issues?q=in%3Atitle+%22M55+%C2%B7%22) · [Section](https://github.com/fedcal/emberdoor/blob/main/ROADMAP.md#m55--secure-development-standards--target-077) |
 | <a id="m56"></a>**M56** | Information security | not started, 0 of 2 | current work | `0.4.0` or later | [M55](#m55) | [Issue search](https://github.com/fedcal/emberdoor/issues?q=in%3Atitle+%22M56+%C2%B7%22) · [Section](https://github.com/fedcal/emberdoor/blob/main/ROADMAP.md#m56--information-security--target-040-or-later) |
 | <a id="m57"></a>**M57** | Assurance schemes | not started, 0 of 2 | current work | `0.4.0` or later | [M55](#m55) | [Issue search](https://github.com/fedcal/emberdoor/issues?q=in%3Atitle+%22M57+%C2%B7%22) · [Section](https://github.com/fedcal/emberdoor/blob/main/ROADMAP.md#m57--assurance-schemes--target-040-or-later) |
 | <a id="m58"></a>**M58** | Quality and engineering | not started, 0 of 1 | current work | `0.4.0` or later | [M55](#m55) | [Issue search](https://github.com/fedcal/emberdoor/issues?q=in%3Atitle+%22M58+%C2%B7%22) · [Section](https://github.com/fedcal/emberdoor/blob/main/ROADMAP.md#m58--quality-and-engineering--target-040-or-later) |
@@ -219,16 +219,16 @@ The P0 set, marked in the milestone headings: M92–M95, M100.
 | <a id="m60"></a>**M60** | AI management | in progress, 1 of 2 | current work | `0.4.0` or later | [M55](#m55), [M01](#m01) | [Issue search](https://github.com/fedcal/emberdoor/issues?q=in%3Atitle+%22M60+%C2%B7%22) · [Section](https://github.com/fedcal/emberdoor/blob/main/ROADMAP.md#m60--ai-management--target-040-or-later) |
 | <a id="m61"></a>**M61** | ESG and integrity | not started, 0 of 1 | current work | `0.4.0` or later | [M55](#m55) | [Issue search](https://github.com/fedcal/emberdoor/issues?q=in%3Atitle+%22M61+%C2%B7%22) · [Section](https://github.com/fedcal/emberdoor/blob/main/ROADMAP.md#m61--esg-and-integrity--target-040-or-later) |
 | <a id="m62"></a>**M62** | EU instruments re-read | not started, 0 of 1 | current work | `0.8.3` | [M30](#m30) | [Issue search](https://github.com/fedcal/emberdoor/issues?q=in%3Atitle+%22M62+%C2%B7%22) · [Section](https://github.com/fedcal/emberdoor/blob/main/ROADMAP.md#m62--eu-instruments-re-read--target-083) |
-| <a id="m71"></a>**M71** | Standards catalogue | not started, 0 of 6 | current work | `0.8.4` | [M55](#m55), [M12](#m12) | [Issue search](https://github.com/fedcal/emberdoor/issues?q=in%3Atitle+%22M71+%C2%B7%22) · [Section](https://github.com/fedcal/emberdoor/blob/main/ROADMAP.md#m71--standards-catalogue--target-084) |
-| <a id="m72"></a>**M72** | Integrated management system core | not started, 0 of 6 | current work | `0.8.5` | [M71](#m71), [M32](#m32), [M33](#m33), [M59](#m59), [M17](#m17) | [Issue search](https://github.com/fedcal/emberdoor/issues?q=in%3Atitle+%22M72+%C2%B7%22) · [Section](https://github.com/fedcal/emberdoor/blob/main/ROADMAP.md#m72--integrated-management-system-core--target-085) |
-| <a id="m74"></a>**M74** | Product-domain flows: AI, data, accessibility, privacy, mobile | not started, 0 of 4 | current work | `0.8.6` | [M73](#m73), [M60](#m60), [M62](#m62), [M58](#m58), [M54](#m54) | [Issue search](https://github.com/fedcal/emberdoor/issues?q=in%3Atitle+%22M74+%C2%B7%22) · [Section](https://github.com/fedcal/emberdoor/blob/main/ROADMAP.md#m74--product-domain-flows-ai-data-accessibility-privacy-mobile--target-086) |
-| <a id="m75"></a>**M75** | Infrastructure and operations flows | not started, 0 of 4 | current work | `0.8.7` | [M72](#m72), [M39](#m39), [M40](#m40), [M41](#m41), [M42](#m42), [M43](#m43), [M28](#m28), [M59](#m59) | [Issue search](https://github.com/fedcal/emberdoor/issues?q=in%3Atitle+%22M75+%C2%B7%22) · [Section](https://github.com/fedcal/emberdoor/blob/main/ROADMAP.md#m75--infrastructure-and-operations-flows--target-087) |
-| <a id="m76"></a>**M76** | Finance and procurement flows | not started, 0 of 3 | current work | `0.8.8` | [M72](#m72), [M18](#m18), [M19](#m19), [M23](#m23), [M29](#m29), [M61](#m61) | [Issue search](https://github.com/fedcal/emberdoor/issues?q=in%3Atitle+%22M76+%C2%B7%22) · [Section](https://github.com/fedcal/emberdoor/blob/main/ROADMAP.md#m76--finance-and-procurement-flows--target-088) |
-| <a id="m77"></a>**M77** | Customer-facing flows: sales, marketing, social, support | not started, 0 of 3 | current work | `0.8.9` | [M72](#m72), [M24](#m24), [M25](#m25), [M26](#m26), [M27](#m27) | [Issue search](https://github.com/fedcal/emberdoor/issues?q=in%3Atitle+%22M77+%C2%B7%22) · [Section](https://github.com/fedcal/emberdoor/blob/main/ROADMAP.md#m77--customer-facing-flows-sales-marketing-social-support--target-089) |
-| <a id="m78"></a>**M78** | People, legal and integrity flows | not started, 0 of 3 | current work | `0.8.10` | [M72](#m72), [M28](#m28), [M30](#m30), [M61](#m61) | [Issue search](https://github.com/fedcal/emberdoor/issues?q=in%3Atitle+%22M78+%C2%B7%22) · [Section](https://github.com/fedcal/emberdoor/blob/main/ROADMAP.md#m78--people-legal-and-integrity-flows--target-0810) |
-| <a id="m79"></a>**M79** | Product, strategy, operations, projects and ESG flows | not started, 0 of 3 | current work | `0.9.0` | [M72](#m72), [M31](#m31), [M32](#m32), [M33](#m33), [M61](#m61) | [Issue search](https://github.com/fedcal/emberdoor/issues?q=in%3Atitle+%22M79+%C2%B7%22) · [Section](https://github.com/fedcal/emberdoor/blob/main/ROADMAP.md#m79--product-strategy-operations-projects-and-esg-flows--target-090) |
-| <a id="m80"></a>**M80** | Certification readiness | not started, 0 of 5 | current work | `0.9.1` | [M72](#m72), [M73](#m73), [M56](#m56) | [Issue search](https://github.com/fedcal/emberdoor/issues?q=in%3Atitle+%22M80+%C2%B7%22) · [Section](https://github.com/fedcal/emberdoor/blob/main/ROADMAP.md#m80--certification-readiness--target-091) |
-| <a id="m81"></a>**M81** | Edition watch | not started, 0 of 3 | current work | `0.9.2` | [M71](#m71), [M44](#m44) | [Issue search](https://github.com/fedcal/emberdoor/issues?q=in%3Atitle+%22M81+%C2%B7%22) · [Section](https://github.com/fedcal/emberdoor/blob/main/ROADMAP.md#m81--edition-watch--target-092) |
+| <a id="m71"></a>**M71** | Standards catalogue | done | current work | `0.8.4` | [M55](#m55), [M12](#m12) | [Issue search](https://github.com/fedcal/emberdoor/issues?q=in%3Atitle+%22M71+%C2%B7%22) · [Section](https://github.com/fedcal/emberdoor/blob/main/ROADMAP.md#m71--standards-catalogue--target-084) |
+| <a id="m72"></a>**M72** | Integrated management system core | in progress, 5 of 6 | current work | `0.8.5` | [M71](#m71), [M32](#m32), [M33](#m33), [M59](#m59), [M17](#m17) | [Issue search](https://github.com/fedcal/emberdoor/issues?q=in%3Atitle+%22M72+%C2%B7%22) · [Section](https://github.com/fedcal/emberdoor/blob/main/ROADMAP.md#m72--integrated-management-system-core--target-085) |
+| <a id="m74"></a>**M74** | Product-domain flows: AI, data, accessibility, privacy, mobile | done | current work | `0.8.6` | [M73](#m73), [M60](#m60), [M62](#m62), [M58](#m58), [M54](#m54) | [Issue search](https://github.com/fedcal/emberdoor/issues?q=in%3Atitle+%22M74+%C2%B7%22) · [Section](https://github.com/fedcal/emberdoor/blob/main/ROADMAP.md#m74--product-domain-flows-ai-data-accessibility-privacy-mobile--target-086) |
+| <a id="m75"></a>**M75** | Infrastructure and operations flows | in progress, 2 of 4 | current work | `0.8.7` | [M72](#m72), [M39](#m39), [M40](#m40), [M41](#m41), [M42](#m42), [M43](#m43), [M28](#m28), [M59](#m59) | [Issue search](https://github.com/fedcal/emberdoor/issues?q=in%3Atitle+%22M75+%C2%B7%22) · [Section](https://github.com/fedcal/emberdoor/blob/main/ROADMAP.md#m75--infrastructure-and-operations-flows--target-087) |
+| <a id="m76"></a>**M76** | Finance and procurement flows | in progress, 1 of 3 | current work | `0.8.8` | [M72](#m72), [M18](#m18), [M19](#m19), [M23](#m23), [M29](#m29), [M61](#m61) | [Issue search](https://github.com/fedcal/emberdoor/issues?q=in%3Atitle+%22M76+%C2%B7%22) · [Section](https://github.com/fedcal/emberdoor/blob/main/ROADMAP.md#m76--finance-and-procurement-flows--target-088) |
+| <a id="m77"></a>**M77** | Customer-facing flows: sales, marketing, social, support | done | current work | `0.8.9` | [M72](#m72), [M24](#m24), [M25](#m25), [M26](#m26), [M27](#m27) | [Issue search](https://github.com/fedcal/emberdoor/issues?q=in%3Atitle+%22M77+%C2%B7%22) · [Section](https://github.com/fedcal/emberdoor/blob/main/ROADMAP.md#m77--customer-facing-flows-sales-marketing-social-support--target-089) |
+| <a id="m78"></a>**M78** | People, legal and integrity flows | in progress, 2 of 3 | current work | `0.8.10` | [M72](#m72), [M28](#m28), [M30](#m30), [M61](#m61) | [Issue search](https://github.com/fedcal/emberdoor/issues?q=in%3Atitle+%22M78+%C2%B7%22) · [Section](https://github.com/fedcal/emberdoor/blob/main/ROADMAP.md#m78--people-legal-and-integrity-flows--target-0810) |
+| <a id="m79"></a>**M79** | Product, strategy, operations, projects and ESG flows | in progress, 1 of 3 | current work | `0.9.0` | [M72](#m72), [M31](#m31), [M32](#m32), [M33](#m33), [M61](#m61) | [Issue search](https://github.com/fedcal/emberdoor/issues?q=in%3Atitle+%22M79+%C2%B7%22) · [Section](https://github.com/fedcal/emberdoor/blob/main/ROADMAP.md#m79--product-strategy-operations-projects-and-esg-flows--target-090) |
+| <a id="m80"></a>**M80** | Certification readiness | in progress, 4 of 5 | current work | `0.9.1` | [M72](#m72), [M73](#m73), [M56](#m56) | [Issue search](https://github.com/fedcal/emberdoor/issues?q=in%3Atitle+%22M80+%C2%B7%22) · [Section](https://github.com/fedcal/emberdoor/blob/main/ROADMAP.md#m80--certification-readiness--target-091) |
+| <a id="m81"></a>**M81** | Edition watch | done | current work | `0.9.2` | [M71](#m71), [M44](#m44) | [Issue search](https://github.com/fedcal/emberdoor/issues?q=in%3Atitle+%22M81+%C2%B7%22) · [Section](https://github.com/fedcal/emberdoor/blob/main/ROADMAP.md#m81--edition-watch--target-092) |
 
 ### 5.8 Phase 6: Stabilisation
 

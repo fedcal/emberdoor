@@ -1,0 +1,100 @@
+{
+  "format": "register.1",
+  "id": "campaigns",
+  "title": "Marketing campaigns",
+  "purpose": "For each campaign: are its links marked, may we write to these people, and what proves what it says?",
+  "boundary": "A clean check says links, consent and proof are written down. It does not say that a text is lawful.",
+  "requirements": [
+    "REQ-STD-005"
+  ],
+  "fields": {
+    "campaign": {
+      "type": "text",
+      "about": "The campaign.",
+      "required": true
+    },
+    "owner": {
+      "type": "person",
+      "about": "Who answers for it.",
+      "required": true
+    },
+    "startedOn": {
+      "type": "date",
+      "about": "The first day.",
+      "required": true
+    },
+    "links": {
+      "type": "list",
+      "about": "The links it uses, with utm_source, utm_medium and utm_campaign.",
+      "required": true,
+      "of": {
+        "type": "link"
+      },
+      "min": 1
+    },
+    "writesToPeople": {
+      "type": "boolean",
+      "about": "Does it send messages to people?",
+      "required": true
+    },
+    "consentRecord": {
+      "type": "evidence",
+      "about": "What shows that each group agreed."
+    },
+    "claims": {
+      "type": "list",
+      "about": "What it states as a fact.",
+      "of": {
+        "type": "text"
+      }
+    },
+    "proof": {
+      "type": "evidence",
+      "about": "What proves these statements."
+    }
+  },
+  "rules": [
+    {
+      "id": "no-consent",
+      "kind": "need",
+      "when": {
+        "writesToPeople": true
+      },
+      "fields": [
+        "consentRecord"
+      ],
+      "why": "Messages need the agreement of the people."
+    },
+    {
+      "id": "claim-without-proof",
+      "kind": "need",
+      "when": {
+        "claims": {
+          "filled": true
+        }
+      },
+      "fields": [
+        "proof"
+      ],
+      "why": "A statement of fact needs a proof before it is published."
+    }
+  ],
+  "example": [
+    {
+      "id": "camp-winter",
+      "campaign": "Winter course",
+      "owner": "Ada Example",
+      "startedOn": "2026-12-01",
+      "links": [
+        "https://example.com/course?utm_source=newsletter&utm_medium=email&utm_campaign=winter"
+      ],
+      "writesToPeople": true,
+      "consentRecord": "docs/marketing/winter-consent.md",
+      "claims": [
+        "Two days of training"
+      ],
+      "proof": "docs/marketing/winter-proof.md"
+    }
+  ],
+  "exampleOn": "2026-12-31"
+}

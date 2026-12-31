@@ -20,6 +20,7 @@ supersedes the old one.
 | [0010](0010-write-the-desktop-interface-in-react-native.md) | Write the desktop interface once in React Native, and show it in one Electron window | accepted | 2026-12-24 | — |
 | [0012](0012-rename-the-product-and-read-both-names.md) | Rename the product to Emberdoor and read both names | proposed | 2026-12-24 | — |
 | [0015](0015-keep-one-place-for-procedures.md) | Keep one place for procedures: a runbook is the SOP | proposed | 2026-12-31 | — |
+| [XXXX](XXXX-limit-the-text-of-standards.md) | Repeat almost no text of a standard, and count what is repeated | accepted | 2026-12-31 | — |
 
 ## Status values
 

@@ -76,7 +76,7 @@ Stabiliscono che cosa è vero e che cosa è consentito.
 | [`emberdoor-legal`](/it/plugins/legal/) | Motore di conformità con pack di giurisdizione. | stabile | no | 7 | 7 |
 | [`emberdoor-assurance`](/it/plugins/assurance/) | Il fascicolo per una verifica: richieste, prove sui controlli, piano di audit. | in incubazione | no | 3 | 3 |
 | [`emberdoor-risk`](/it/plugins/risk/) | Rischi, obblighi e continuità dell'intera attività. | in incubazione | no | 2 | 3 |
-| [`emberdoor-standards`](/it/plugins/standards/) | Quali file citano ancora un'edizione ritirata di una norma, con un elenco datato con cui confrontarli. | in incubazione | no | 0 | 1 |
+| [`emberdoor-standards`](/it/plugins/standards/) | Quali file citano ancora un'edizione ritirata di una norma, con un elenco datato con cui confrontarli. | in incubazione | no | 0 | 2 |
 
 ## Come leggere lo stato
 

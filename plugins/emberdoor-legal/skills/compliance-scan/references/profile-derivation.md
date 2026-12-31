@@ -112,6 +112,8 @@ evidence of a market.
 | `org.*` | "Is the organisation a controller, a processor, or both, for each activity? Is it a public body? Is it a US-listed issuer? Does it sell to public sector buyers? Does it employ people in the EU?" |
 | `org.us-hipaa-regulated` | "Is the organisation a HIPAA covered entity (a health plan, a health care clearinghouse, or a provider that sends health information electronically in the standard transactions), or a business associate, that is, a supplier that creates, receives, keeps or transmits protected health information for one, even for one customer and even without looking at it (hosting, storage and subcontractors included)?" |
 | `org.us-health-records-vendor` | "Outside any work under HIPAA, does the organisation offer or maintain a personal health record (a wellness or fitness app that can draw a person's data from several sources can be one), offer products through one, exchange health data with one, or provide services to those who do?" |
+| `adopts.*` | "Which standards has the organisation decided to follow, and in which edition?" One fact for each, for example `adopts.iso27001`. A policy that names a standard is a reason to ask, not an answer. |
+| `site.*` | "Does the organisation run a place of work (`site.operates-premises`)? Does it have people who work for it (`site.has-employees`)?" |
 | `users.minors` | "Is the service directed at, or in practice used by, people under 18?" |
 
 The two `org.us-*` questions above matter when `markets.us` is true or unknown, or a customer serves the United States, and the project has health

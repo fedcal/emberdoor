@@ -6,7 +6,7 @@ sidebar:
 last_reviewed: "2026-12-31"
 ---
 
-Oggi sono distribuiti 9 pack con 171 controlli, tutti in `emberdoor-legal`. Questa pagina è generata da `plugins/*/packs/*.json`; non modificarla a mano. Rigenerala con `node site/scripts/gen-packs.mjs`; la CI la esegue con `--check`.
+Oggi sono distribuiti 35 pack con 268 controlli, tutti in `emberdoor-legal`. Questa pagina è generata da `plugins/*/packs/*.json`; non modificarla a mano. Rigenerala con `node site/scripts/gen-packs.mjs`; la CI la esegue con `--check`.
 
 Il loader del kernel (`plugins/emberdoor-core/lib/packs.mjs`) legge la directory `packs/` di ogni plugin abilitato. Elenca ciò che ha caricato con `node "${CLAUDE_PLUGIN_ROOT}/bin/emberdoor.mjs" packs list`, stampa un pack risolto con `packs show <kind>/<id>` ed esegui i controlli eseguibili con `packs check <kind>/<id>`. Un pack è una checklist tecnica automatizzata, non una consulenza legale; il formato è in `plugins/emberdoor-legal/packs/PACK-FORMAT.v2.md`.
 
@@ -21,6 +21,32 @@ Il loader del kernel (`plugins/emberdoor-core/lib/packs.mjs`) legge la directory
 | `it` | emberdoor-legal | pack.v4 | 16 |  | non impostata | 25 |
 | `north-america` | emberdoor-legal | pack.v4 | 28 |  | non impostata | 37 |
 | `uk-apac-latam` | emberdoor-legal | pack.v4 | 26 |  | non impostata | 33 |
+| `std-ai` | emberdoor-standards | pack.v2 | 6 |  | non impostata | 5 |
+| `std-iso12207` | emberdoor-standards | pack.v2 | 3 |  | non impostata | 1 |
+| `std-iso14001` | emberdoor-standards | pack.v2 | 3 |  | non impostata | 1 |
+| `std-iso15288` | emberdoor-standards | pack.v2 | 2 |  | non impostata | 1 |
+| `std-iso20000-1` | emberdoor-standards | pack.v2 | 3 |  | non impostata | 2 |
+| `std-iso22301` | emberdoor-standards | pack.v2 | 3 |  | non impostata | 2 |
+| `std-iso25010` | emberdoor-standards | pack.v2 | 2 |  | non impostata | 1 |
+| `std-iso25012` | emberdoor-standards | pack.v2 | 1 |  | non impostata | 1 |
+| `std-iso27001` | emberdoor-standards | pack.v2 | 13 |  | non impostata | 2 |
+| `std-iso27002` | emberdoor-standards | pack.v2 | 1 |  | non impostata | 1 |
+| `std-iso27005` | emberdoor-standards | pack.v2 | 2 |  | non impostata | 1 |
+| `std-iso27017` | emberdoor-standards | pack.v2 | 1 |  | non impostata | 1 |
+| `std-iso27018` | emberdoor-standards | pack.v2 | 1 |  | non impostata | 1 |
+| `std-iso27035` | emberdoor-standards | pack.v2 | 2 |  | non impostata | 3 |
+| `std-iso27701` | emberdoor-standards | pack.v2 | 1 |  | non impostata | 2 |
+| `std-iso29119` | emberdoor-standards | pack.v2 | 3 |  | non impostata | 4 |
+| `std-iso31000` | emberdoor-standards | pack.v2 | 2 |  | non impostata | 1 |
+| `std-iso37001` | emberdoor-standards | pack.v2 | 3 |  | non impostata | 1 |
+| `std-iso37301` | emberdoor-standards | pack.v2 | 3 |  | non impostata | 2 |
+| `std-iso45001` | emberdoor-standards | pack.v2 | 3 |  | non impostata | 2 |
+| `std-iso50001` | emberdoor-standards | pack.v2 | 2 |  | non impostata | 2 |
+| `std-iso9001` | emberdoor-standards | pack.v2 | 5 |  | non impostata | 1 |
+| `std-nistcsf` | emberdoor-standards | pack.v2 | 8 |  | non impostata | 2 |
+| `std-pcidss` | emberdoor-standards | pack.v2 | 4 |  | non impostata | 3 |
+| `std-secdev` | emberdoor-standards | pack.v2 | 14 |  | non impostata | 8 |
+| `std-soc2` | emberdoor-standards | pack.v2 | 6 |  | non impostata | 1 |
 
 ## eu-tax
 
@@ -291,4 +317,387 @@ Controlli per severità: critical 2, high 21, medium 3, low 0. Temi: `accessibil
 | `cn-pipl-impact-assessment` | privacy | high | China — PIPL Art. 55 and 56 (personal information protection impact assessment) | tutti di `data.personal`, `markets.china` |
 | `cn-data-security-classification` | security | high | China — Data Security Law Art. 21, 27, 30 and 31, Network Data Security Management Regulation, and Cybersecurity Law as amended from 1 January 2026 | tutti di `markets.china` |
 | `apac-latam-unlisted-jurisdictions` | governance | high | Jurisdictions not covered by any loaded pack | almeno uno di `markets.other` |
+
+## std-ai
+
+**AI management: ISO/IEC 42001:2023, 23894:2023, 22989:2022 and 42005:2025** — `plugins/emberdoor-standards/packs/std-ai.json`
+
+Ambito: For an organisation that has adopted one of the four standards on artificial intelligence.
+
+Controlli per severità: critical 0, high 4, medium 1, low 1. Temi: `ai`.
+
+| Controllo | Tema | Severità | Strumento normativo | Si applica quando |
+|---|---|---|---|---|
+| `std-iso42001-2023-inventory` | ai | high | ISO/IEC 42001:2023 (AI systems in the scope of the management system) | tutti di `adopts.iso42001`, `product.ai-system` |
+| `std-iso42001-2023-evals` | ai | high | ISO/IEC 42001:2023 (evaluation of performance) | tutti di `adopts.iso42001`, `product.ai-system` |
+| `std-iso42001-2023-policy` | ai | high | ISO/IEC 42001:2023 (policy and roles) | tutti di `adopts.iso42001` |
+| `std-iso23894-2023-risk` | ai | medium | ISO/IEC 23894:2023 (guidance on risk management) | tutti di `adopts.iso23894` |
+| `std-iso22989-2022-terms` | ai | low | ISO/IEC 22989:2022 (concepts and terminology) | tutti di `adopts.iso22989` |
+| `std-iso42005-2025-impact` | ai | high | ISO/IEC 42005:2025 (AI system impact assessment) | tutti di `adopts.iso42005` |
+
+## std-iso12207
+
+**ISO/IEC/IEEE 12207:2026 — software life cycle processes** — `plugins/emberdoor-standards/packs/std-iso12207.json`
+
+Ambito: For an organisation that has adopted the edition of 2026.
+
+Controlli per severità: critical 0, high 1, medium 2, low 0. Temi: `quality`.
+
+| Controllo | Tema | Severità | Strumento normativo | Si applica quando |
+|---|---|---|---|---|
+| `std-iso12207-2026-tailoring` | quality | medium | ISO/IEC/IEEE 12207:2026 (processes chosen) | tutti di `adopts.iso12207` |
+| `std-iso12207-2026-configuration` | quality | high | ISO/IEC/IEEE 12207:2026 (configuration management) | tutti di `adopts.iso12207` |
+| `std-iso12207-2026-maintenance` | quality | medium | ISO/IEC/IEEE 12207:2026 (maintenance and disposal) | tutti di `adopts.iso12207` |
+
+## std-iso14001
+
+**ISO 14001:2026 — environmental management systems** — `plugins/emberdoor-standards/packs/std-iso14001.json`
+
+Ambito: For an organisation that has adopted ISO 14001:2026 and runs a place of work.
+
+Controlli per severità: critical 0, high 1, medium 2, low 0. Temi: `environment`.
+
+| Controllo | Tema | Severità | Strumento normativo | Si applica quando |
+|---|---|---|---|---|
+| `std-iso14001-2026-aspects` | environment | medium | ISO 14001:2026 (environmental aspects) | tutti di `adopts.iso14001`, `site.operates-premises` |
+| `std-iso14001-2026-objectives` | environment | medium | ISO 14001:2026 (objectives and measures) | tutti di `adopts.iso14001`, `site.operates-premises` |
+| `std-iso14001-2026-emergency` | environment | high | ISO 14001:2026 (emergencies) | tutti di `adopts.iso14001`, `site.operates-premises` |
+
+## std-iso15288
+
+**ISO/IEC/IEEE 15288:2023 — system life cycle processes** — `plugins/emberdoor-standards/packs/std-iso15288.json`
+
+Ambito: For an organisation that has adopted the edition of 2023, where the product is a system and not only software.
+
+Controlli per severità: critical 0, high 1, medium 1, low 0. Temi: `quality`.
+
+| Controllo | Tema | Severità | Strumento normativo | Si applica quando |
+|---|---|---|---|---|
+| `std-iso15288-2023-needs` | quality | high | ISO/IEC/IEEE 15288:2023 (needs and requirements) | tutti di `adopts.iso15288` |
+| `std-iso15288-2023-decisions` | quality | medium | ISO/IEC/IEEE 15288:2023 (architecture and decisions) | tutti di `adopts.iso15288` |
+
+## std-iso20000-1
+
+**ISO/IEC 20000-1:2018 — service management system requirements** — `plugins/emberdoor-standards/packs/std-iso20000-1.json`
+
+Ambito: For a provider of services that has adopted ISO/IEC 20000-1:2018 with Amendment 1:2024.
+
+Controlli per severità: critical 0, high 2, medium 1, low 0. Temi: `service`.
+
+| Controllo | Tema | Severità | Strumento normativo | Si applica quando |
+|---|---|---|---|---|
+| `std-iso20000-1-2018-catalogue` | service | high | ISO/IEC 20000-1:2018 (services and levels) | tutti di `adopts.iso20000-1` |
+| `std-iso20000-1-2018-incidents` | service | medium | ISO/IEC 20000-1:2018 (incidents, problems and requests) | tutti di `adopts.iso20000-1` |
+| `std-iso20000-1-2018-change` | service | high | ISO/IEC 20000-1:2018 (change and release) | tutti di `adopts.iso20000-1` |
+
+## std-iso22301
+
+**ISO 22301:2019 — business continuity management systems** — `plugins/emberdoor-standards/packs/std-iso22301.json`
+
+Ambito: For an organisation that has adopted ISO 22301:2019 with Amendment 1:2024.
+
+Controlli per severità: critical 0, high 3, medium 0, low 0. Temi: `continuity`.
+
+| Controllo | Tema | Severità | Strumento normativo | Si applica quando |
+|---|---|---|---|---|
+| `std-iso22301-2019-impact` | continuity | high | ISO 22301:2019 (business impact analysis) | tutti di `adopts.iso22301` |
+| `std-iso22301-2019-plans` | continuity | high | ISO 22301:2019 (continuity plans) | tutti di `adopts.iso22301` |
+| `std-iso22301-2019-exercise` | continuity | high | ISO 22301:2019 (exercises and tests) | tutti di `adopts.iso22301` |
+
+## std-iso25010
+
+**ISO/IEC 25010:2023 — product quality model** — `plugins/emberdoor-standards/packs/std-iso25010.json`
+
+Ambito: Guidance: a model of product quality with nine characteristics (the number is on the page of ISO; the names are in the standard).
+
+Controlli per severità: critical 0, high 1, medium 1, low 0. Temi: `quality`.
+
+| Controllo | Tema | Severità | Strumento normativo | Si applica quando |
+|---|---|---|---|---|
+| `std-iso25010-2023-nfr-target` | quality | high | ISO/IEC 25010:2023 (quality requirements that can be measured) | tutti di `adopts.iso25010` |
+| `std-iso25010-2023-coverage` | quality | medium | ISO/IEC 25010:2023 (nine characteristics) | tutti di `adopts.iso25010` |
+
+## std-iso25012
+
+**ISO/IEC 25012:2008 — data quality model** — `plugins/emberdoor-standards/packs/std-iso25012.json`
+
+Ambito: Guidance: a model of data quality.
+
+Controlli per severità: critical 0, high 0, medium 1, low 0. Temi: `quality`.
+
+| Controllo | Tema | Severità | Strumento normativo | Si applica quando |
+|---|---|---|---|---|
+| `std-iso25012-2008-data-rules` | quality | medium | ISO/IEC 25012:2008 (quality of the data) | tutti di `adopts.iso25012` |
+
+## std-iso27001
+
+**ISO/IEC 27001:2022 with Amendment 1:2024** — `plugins/emberdoor-standards/packs/std-iso27001.json`
+
+Ambito: For an organisation that has adopted ISO/IEC 27001:2022, with Amendment 1:2024 on climate action.
+
+Controlli per severità: critical 0, high 8, medium 5, low 0. Temi: `continuity`, `governance`, `security`.
+
+| Controllo | Tema | Severità | Strumento normativo | Si applica quando |
+|---|---|---|---|---|
+| `std-iso27001-2022-c4-scope` | governance | high | ISO/IEC 27001:2022 clause 4 (what the system covers), with Amendment 1:2024 | tutti di `adopts.iso27001` |
+| `std-iso27001-2022-c5-leadership` | governance | high | ISO/IEC 27001:2022 clause 5 (who answers for security, and the policy) | tutti di `adopts.iso27001` |
+| `std-iso27001-2022-c6-risk` | governance | high | ISO/IEC 27001:2022 clause 6 (how risks are found and weighed) | tutti di `adopts.iso27001` |
+| `std-iso27001-2022-c6-applicability` | governance | high | ISO/IEC 27001:2022 clause 6 (what is done about the risks, control by control) | tutti di `adopts.iso27001` |
+| `std-iso27001-2022-c7-support` | governance | medium | ISO/IEC 27001:2022 clause 7 (people who know their part, and papers kept in order) | tutti di `adopts.iso27001` |
+| `std-iso27001-2022-c8-operation` | governance | medium | ISO/IEC 27001:2022 clause 8 (risks looked at again, on a rhythm) | tutti di `adopts.iso27001` |
+| `std-iso27001-2022-c9-evaluation` | governance | high | ISO/IEC 27001:2022 clause 9 (own checks, and what the managers decide from them) | tutti di `adopts.iso27001` |
+| `std-iso27001-2022-c10-improvement` | governance | medium | ISO/IEC 27001:2022 clause 10 (what went wrong is put right) | tutti di `adopts.iso27001` |
+| `std-iso27001-2022-a8-4-source` | security | high | ISO/IEC 27001:2022 Annex A 8.4 (who can read and change the code) | tutti di `adopts.iso27001` |
+| `std-iso27001-2022-a8-9-config` | security | medium | ISO/IEC 27001:2022 Annex A 8.9 (settings are chosen, written down and compared) | tutti di `adopts.iso27001` |
+| `std-iso27001-2022-a8-13-backup` | continuity | high | ISO/IEC 27001:2022 Annex A 8.13 (copies are made, and restored as a trial) | tutti di `adopts.iso27001` |
+| `std-iso27001-2022-a8-29-testing` | security | high | ISO/IEC 27001:2022 Annex A 8.29 (tests for weaknesses before a release) | tutti di `adopts.iso27001` |
+| `std-iso27001-2022-a8-30-outsourced` | security | medium | ISO/IEC 27001:2022 Annex A 8.30 (code written by others for you) | tutti di `adopts.iso27001` |
+
+## std-iso27002
+
+**ISO/IEC 27002:2022 — information security controls** — `plugins/emberdoor-standards/packs/std-iso27002.json`
+
+Ambito: Guidance on how to carry out the controls of ISO/IEC 27001:2022.
+
+Controlli per severità: critical 0, high 0, medium 1, low 0. Temi: `security`.
+
+| Controllo | Tema | Severità | Strumento normativo | Si applica quando |
+|---|---|---|---|---|
+| `std-iso27002-2022-guidance` | security | medium | ISO/IEC 27002:2022 (guidance on the controls) | tutti di `adopts.iso27002` |
+
+## std-iso27005
+
+**ISO/IEC 27005:2022 — guidance on managing information security risks** — `plugins/emberdoor-standards/packs/std-iso27005.json`
+
+Ambito: Guidance on information security risk.
+
+Controlli per severità: critical 0, high 0, medium 2, low 0. Temi: `security`.
+
+| Controllo | Tema | Severità | Strumento normativo | Si applica quando |
+|---|---|---|---|---|
+| `std-iso27005-2022-method` | security | medium | ISO/IEC 27005:2022 (risk assessment) | tutti di `adopts.iso27005` |
+| `std-iso27005-2022-treatment` | security | medium | ISO/IEC 27005:2022 (risk treatment) | tutti di `adopts.iso27005` |
+
+## std-iso27017
+
+**ISO/IEC 27017:2026 — information security controls for cloud services** — `plugins/emberdoor-standards/packs/std-iso27017.json`
+
+Ambito: Guidance for customers and providers of cloud services.
+
+Controlli per severità: critical 0, high 0, medium 1, low 0. Temi: `security`.
+
+| Controllo | Tema | Severità | Strumento normativo | Si applica quando |
+|---|---|---|---|---|
+| `std-iso27017-2026-shared-duties` | security | medium | ISO/IEC 27017:2026 (roles of customer and provider) | tutti di `adopts.iso27017` |
+
+## std-iso27018
+
+**ISO/IEC 27018:2025 — protection of personal data in public clouds acting as processors** — `plugins/emberdoor-standards/packs/std-iso27018.json`
+
+Ambito: Guidance for a public cloud provider that processes personal data for its customers.
+
+Controlli per severità: critical 0, high 0, medium 1, low 0. Temi: `privacy`.
+
+| Controllo | Tema | Severità | Strumento normativo | Si applica quando |
+|---|---|---|---|---|
+| `std-iso27018-2025-processor` | privacy | medium | ISO/IEC 27018:2025 (processing for the customer) | tutti di `adopts.iso27018` |
+
+## std-iso27035
+
+**ISO/IEC 27035:2023 — information security incident management** — `plugins/emberdoor-standards/packs/std-iso27035.json`
+
+Ambito: Guidance on incidents: part 1 (2023) on principles and process, part 2 (2023) on planning, part 3 (2020) on operations.
+
+Controlli per severità: critical 0, high 1, medium 1, low 0. Temi: `security`.
+
+| Controllo | Tema | Severità | Strumento normativo | Si applica quando |
+|---|---|---|---|---|
+| `std-iso27035-2023-plan` | security | high | ISO/IEC 27035:2023 part 2 (plan and prepare) | tutti di `adopts.iso27035` |
+| `std-iso27035-2023-lessons` | security | medium | ISO/IEC 27035:2023 part 1 (process, lessons learnt) | tutti di `adopts.iso27035` |
+
+## std-iso27701
+
+**ISO/IEC 27701:2025 — privacy information management systems** — `plugins/emberdoor-standards/packs/std-iso27701.json`
+
+Ambito: For an organisation that has adopted ISO/IEC 27701:2025.
+
+Controlli per severità: critical 0, high 1, medium 0, low 0. Temi: `privacy`.
+
+| Controllo | Tema | Severità | Strumento normativo | Si applica quando |
+|---|---|---|---|---|
+| `std-iso27701-2025-system` | privacy | high | ISO/IEC 27701:2025 (management system for privacy) | tutti di `adopts.iso27701` |
+
+## std-iso29119
+
+**ISO/IEC/IEEE 29119:2021 — software testing** — `plugins/emberdoor-standards/packs/std-iso29119.json`
+
+Ambito: For a team that has adopted the software testing series: part 1 (2022) on concepts, parts 2, 3 and 4 (2021) on processes, documentation and techniques.
+
+Controlli per severità: critical 0, high 1, medium 1, low 1. Temi: `quality`.
+
+| Controllo | Tema | Severità | Strumento normativo | Si applica quando |
+|---|---|---|---|---|
+| `std-iso29119-2021-strategy` | quality | high | ISO/IEC/IEEE 29119:2021 part 2 (test processes) | tutti di `adopts.iso29119` |
+| `std-iso29119-2021-records` | quality | medium | ISO/IEC/IEEE 29119:2021 part 3 (test documentation) | tutti di `adopts.iso29119` |
+| `std-iso29119-2021-techniques` | quality | low | ISO/IEC/IEEE 29119:2021 part 4 (test techniques) | tutti di `adopts.iso29119` |
+
+## std-iso31000
+
+**ISO 31000:2018 — risk management guidelines** — `plugins/emberdoor-standards/packs/std-iso31000.json`
+
+Ambito: Guidance on risk of any kind.
+
+Controlli per severità: critical 0, high 1, medium 1, low 0. Temi: `governance`.
+
+| Controllo | Tema | Severità | Strumento normativo | Si applica quando |
+|---|---|---|---|---|
+| `std-iso31000-2018-register` | governance | high | ISO 31000:2018 (recording risks) | tutti di `adopts.iso31000` |
+| `std-iso31000-2018-criteria` | governance | medium | ISO 31000:2018 (criteria and treatment) | tutti di `adopts.iso31000` |
+
+## std-iso37001
+
+**ISO 37001:2025 — anti-bribery management systems** — `plugins/emberdoor-standards/packs/std-iso37001.json`
+
+Ambito: For an organisation that has adopted ISO 37001:2025.
+
+Controlli per severità: critical 0, high 3, medium 0, low 0. Temi: `integrity`.
+
+| Controllo | Tema | Severità | Strumento normativo | Si applica quando |
+|---|---|---|---|---|
+| `std-iso37001-2025-risk` | integrity | high | ISO 37001:2025 (bribery risk) | tutti di `adopts.iso37001` |
+| `std-iso37001-2025-due-diligence` | integrity | high | ISO 37001:2025 (checks on partners, gifts) | tutti di `adopts.iso37001` |
+| `std-iso37001-2025-reporting` | integrity | high | ISO 37001:2025 (raising a concern) | tutti di `adopts.iso37001` |
+
+## std-iso37301
+
+**ISO 37301:2021 — compliance management systems** — `plugins/emberdoor-standards/packs/std-iso37301.json`
+
+Ambito: For an organisation that has adopted ISO 37301:2021 with Amendment 1:2024.
+
+Controlli per severità: critical 0, high 2, medium 1, low 0. Temi: `integrity`.
+
+| Controllo | Tema | Severità | Strumento normativo | Si applica quando |
+|---|---|---|---|---|
+| `std-iso37301-2021-obligations` | integrity | high | ISO 37301:2021 (compliance obligations) | tutti di `adopts.iso37301` |
+| `std-iso37301-2021-culture` | integrity | medium | ISO 37301:2021 (leadership and culture) | tutti di `adopts.iso37301` |
+| `std-iso37301-2021-concerns` | integrity | high | ISO 37301:2021 (raising concerns and investigating) | tutti di `adopts.iso37301` |
+
+## std-iso45001
+
+**ISO 45001:2018 — occupational health and safety management systems** — `plugins/emberdoor-standards/packs/std-iso45001.json`
+
+Ambito: For an organisation that has adopted ISO 45001:2018 with Amendment 1:2024 and has people who work for it.
+
+Controlli per severità: critical 0, high 2, medium 1, low 0. Temi: `health-safety`.
+
+| Controllo | Tema | Severità | Strumento normativo | Si applica quando |
+|---|---|---|---|---|
+| `std-iso45001-2018-hazards` | health-safety | high | ISO 45001:2018 (hazards and risks) | tutti di `adopts.iso45001`, `site.has-employees` |
+| `std-iso45001-2018-participation` | health-safety | medium | ISO 45001:2018 (consultation of workers) | tutti di `adopts.iso45001`, `site.has-employees` |
+| `std-iso45001-2018-incidents` | health-safety | high | ISO 45001:2018 (accidents and near misses) | tutti di `adopts.iso45001`, `site.has-employees` |
+
+## std-iso50001
+
+**ISO 50001:2018 — energy management systems** — `plugins/emberdoor-standards/packs/std-iso50001.json`
+
+Ambito: For an organisation that has adopted ISO 50001:2018 with Amendment 1:2024 and runs a place of work.
+
+Controlli per severità: critical 0, high 0, medium 2, low 0. Temi: `environment`.
+
+| Controllo | Tema | Severità | Strumento normativo | Si applica quando |
+|---|---|---|---|---|
+| `std-iso50001-2018-review` | environment | medium | ISO 50001:2018 (energy review and baseline) | tutti di `adopts.iso50001`, `site.operates-premises` |
+| `std-iso50001-2018-performance` | environment | medium | ISO 50001:2018 (indicators and improvement) | tutti di `adopts.iso50001`, `site.operates-premises` |
+
+## std-iso9001
+
+**ISO 9001:2026 — quality management systems** — `plugins/emberdoor-standards/packs/std-iso9001.json`
+
+Ambito: For an organisation that has adopted ISO 9001:2026, the edition published on 16 September 2026.
+
+Controlli per severità: critical 0, high 3, medium 2, low 0. Temi: `quality`.
+
+| Controllo | Tema | Severità | Strumento normativo | Si applica quando |
+|---|---|---|---|---|
+| `std-iso9001-2026-processes` | quality | high | ISO 9001:2026 (processes of the system) | tutti di `adopts.iso9001` |
+| `std-iso9001-2026-requirements` | quality | high | ISO 9001:2026 (requirements for the product) | tutti di `adopts.iso9001` |
+| `std-iso9001-2026-release` | quality | high | ISO 9001:2026 (release of the product) | tutti di `adopts.iso9001` |
+| `std-iso9001-2026-nonconformity` | quality | medium | ISO 9001:2026 (nonconforming output and correction) | tutti di `adopts.iso9001` |
+| `std-iso9001-2026-review` | quality | medium | ISO 9001:2026 (internal audit and management review) | tutti di `adopts.iso9001` |
+
+## std-nistcsf
+
+**NIST Cybersecurity Framework 2.0 — IDENTIFY and PROTECT** — `plugins/emberdoor-standards/packs/std-nistcsf.json`
+
+Ambito: For an organisation that describes its security with a CSF 2.0 profile.
+
+Controlli per severità: critical 0, high 4, medium 3, low 1. Temi: `security`.
+
+| Controllo | Tema | Severità | Strumento normativo | Si applica quando |
+|---|---|---|---|---|
+| `std-nistcsf-2-0-id-am` | security | high | NIST Cybersecurity Framework 2.0 ID.AM (Asset Management) | tutti di `adopts.nist-csf` |
+| `std-nistcsf-2-0-id-ra` | security | high | NIST Cybersecurity Framework 2.0 ID.RA (Risk Assessment) | tutti di `adopts.nist-csf` |
+| `std-nistcsf-2-0-id-im` | security | medium | NIST Cybersecurity Framework 2.0 ID.IM (Improvement) | tutti di `adopts.nist-csf` |
+| `std-nistcsf-2-0-pr-aa` | security | high | NIST Cybersecurity Framework 2.0 PR.AA (Identity Management, Authentication, and Access Control) | tutti di `adopts.nist-csf` |
+| `std-nistcsf-2-0-pr-at` | security | low | NIST Cybersecurity Framework 2.0 PR.AT (Awareness and Training) | tutti di `adopts.nist-csf` |
+| `std-nistcsf-2-0-pr-ds` | security | high | NIST Cybersecurity Framework 2.0 PR.DS (Data Security) | tutti di `adopts.nist-csf` |
+| `std-nistcsf-2-0-pr-ps` | security | medium | NIST Cybersecurity Framework 2.0 PR.PS (Platform Security) | tutti di `adopts.nist-csf` |
+| `std-nistcsf-2-0-pr-ir` | security | medium | NIST Cybersecurity Framework 2.0 PR.IR (Technology Infrastructure Resilience) | tutti di `adopts.nist-csf` |
+
+## std-pcidss
+
+**PCI DSS v4.0.1** — `plugins/emberdoor-standards/packs/std-pcidss.json`
+
+Ambito: For an entity that stores, processes or transmits payment card data, or can affect its security.
+
+Controlli per severità: critical 1, high 3, medium 0, low 0. Temi: `security`.
+
+| Controllo | Tema | Severità | Strumento normativo | Si applica quando |
+|---|---|---|---|---|
+| `std-pcidss-4-0-1-pan-in-files` | security | critical | PCI DSS v4.0.1 (protection of stored account data) | tutti di `adopts.pci-dss` |
+| `std-pcidss-4-0-1-6-4-3-scripts` | security | high | PCI DSS v4.0.1 requirement 6.4.3 (scripts of the payment page) | tutti di `adopts.pci-dss` |
+| `std-pcidss-4-0-1-11-6-1-tampering` | security | high | PCI DSS v4.0.1 requirement 11.6.1 (changes to the payment page) | tutti di `adopts.pci-dss` |
+| `std-pcidss-4-0-1-scope` | security | high | PCI DSS v4.0.1 (scope of the assessment) | tutti di `adopts.pci-dss` |
+
+## std-secdev
+
+**Secure development: NIST SSDF 1.1, OWASP ASVS 5.0.0, OWASP SAMM 2.2.0 and CIS Controls v8.1** — `plugins/emberdoor-standards/packs/std-secdev.json`
+
+Ambito: For a team that has adopted one of the four.
+
+Controlli per severità: critical 0, high 5, medium 8, low 1. Temi: `quality`, `security`.
+
+| Controllo | Tema | Severità | Strumento normativo | Si applica quando |
+|---|---|---|---|---|
+| `std-ssdf-1-1-rv-1-3-disclosure` | security | high | NIST SP 800-218 (SSDF) version 1.1, task RV.1.3 (a policy for vulnerability disclosure) | tutti di `adopts.ssdf` |
+| `std-ssdf-1-1-ps-3-2-provenance` | security | high | NIST SP 800-218 (SSDF) version 1.1, task PS.3.2 (provenance data for the components of each release) | tutti di `adopts.ssdf` |
+| `std-ssdf-1-1-po-3-2-toolchain` | security | high | NIST SP 800-218 (SSDF) version 1.1, task PO.3.2 (secure use of tools and toolchains) | tutti di `adopts.ssdf` |
+| `std-ssdf-1-1-pw-4-1-components` | security | medium | NIST SP 800-218 (SSDF) version 1.1, task PW.4.1 (well-secured third-party components) | tutti di `adopts.ssdf` |
+| `std-ssdf-1-1-pw-4-4-updates` | security | medium | NIST SP 800-218 (SSDF) version 1.1, task PW.4.4 (components meet the requirements for their whole life) | tutti di `adopts.ssdf` |
+| `std-ssdf-1-1-pw-8-2-tests` | quality | medium | NIST SP 800-218 (SSDF) version 1.1, task PW.8.2 (scope, design and perform the testing) | tutti di `adopts.ssdf` |
+| `std-ssdf-1-1-ps-1-1-code-access` | security | high | NIST SP 800-218 (SSDF) version 1.1, task PS.1.1 (protect all forms of code by least privilege) | tutti di `adopts.ssdf` |
+| `std-asvs-5-0-0-13-3-1-secrets` | security | high | OWASP ASVS 5.0.0, requirement 13.3.1 (secrets are not in the source code) | tutti di `adopts.asvs` |
+| `std-asvs-5-0-0-2-1-1-formats` | quality | low | OWASP ASVS 5.0.0, requirement 2.1.1 (the expected structure of data is written down) | tutti di `adopts.asvs` |
+| `std-asvs-5-0-0-15-1-2-inventory` | security | medium | OWASP ASVS 5.0.0, requirement 15.1.2 (an inventory of the third-party libraries) | tutti di `adopts.asvs` |
+| `std-samm-2-2-0-secure-build` | security | medium | OWASP SAMM 2.2.0, business function Implementation, practice Secure Build | tutti di `adopts.samm` |
+| `std-samm-2-2-0-requirements-testing` | quality | medium | OWASP SAMM 2.2.0, business function Verification, practice Requirements-driven Testing | tutti di `adopts.samm`, `product.web-ui` |
+| `std-cis-8-1-control-7` | security | medium | CIS Controls v8.1, Control 7 (weaknesses are looked for all the time) | tutti di `adopts.cis-controls` |
+| `std-cis-8-1-control-16` | security | medium | CIS Controls v8.1, Control 16 (own software is built to resist attacks) | tutti di `adopts.cis-controls` |
+
+## std-soc2
+
+**SOC 2 — 2017 Trust Services Criteria with revised points of focus 2022** — `plugins/emberdoor-standards/packs/std-soc2.json`
+
+Ambito: For an organisation that faces a SOC 2 examination.
+
+Controlli per severità: critical 0, high 2, medium 4, low 0. Temi: `privacy`, `security`.
+
+| Controllo | Tema | Severità | Strumento normativo | Si applica quando |
+|---|---|---|---|---|
+| `std-soc2-2017-cc7-operations` | security | high | SOC 2, 2017 Trust Services Criteria with revised points of focus 2022, common criteria CC7 (running systems are watched, and incidents handled) | tutti di `adopts.soc2` |
+| `std-soc2-2017-cc8-change` | security | high | SOC 2, 2017 Trust Services Criteria with revised points of focus 2022, common criteria CC8 (changes are asked for, tested and approved) | tutti di `adopts.soc2` |
+| `std-soc2-2017-cc9-mitigation` | security | medium | SOC 2, 2017 Trust Services Criteria with revised points of focus 2022, common criteria CC9 (suppliers and interruptions) | tutti di `adopts.soc2` |
+| `std-soc2-2017-pi-processing` | security | medium | SOC 2, 2017 Trust Services Criteria with revised points of focus 2022, category Processing Integrity | tutti di `adopts.soc2` |
+| `std-soc2-2017-c-confidentiality` | security | medium | SOC 2, 2017 Trust Services Criteria with revised points of focus 2022, category Confidentiality | tutti di `adopts.soc2` |
+| `std-soc2-2017-p-privacy` | privacy | medium | SOC 2, 2017 Trust Services Criteria with revised points of focus 2022, category Privacy | tutti di `adopts.soc2` |
 

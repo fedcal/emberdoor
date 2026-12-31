@@ -1,0 +1,96 @@
+{
+  "schema": "pack.v2",
+  "pack": {
+    "id": "std-iso27701",
+    "kind": "standard",
+    "name": "ISO/IEC 27701:2025 — privacy information management systems",
+    "scope": "For an organisation that has adopted ISO/IEC 27701:2025. The two controls Emberdoor already had stay in global-baseline and are linked from here. The vocabulary of privacy is the one of ISO/IEC 29100:2024; it is named here and not repeated.",
+    "lastReviewed": null,
+    "sources": [
+      {
+        "instrument": "ISO/IEC 27701:2025: title, edition and status in ISO Open Data, file of 9 December 2026 (ODC-By 1.0)",
+        "url": "https://isopublicstorageprod.blob.core.windows.net/opendata/_latest/iso_deliverables_metadata/json/iso_deliverables_metadata.jsonl",
+        "checkedOn": "2026-12-25"
+      },
+      {
+        "instrument": "ISO/IEC 29100:2024: title, edition and status in ISO Open Data, file of 9 December 2026 (ODC-By 1.0)",
+        "url": "https://isopublicstorageprod.blob.core.windows.net/opendata/_latest/iso_deliverables_metadata/json/iso_deliverables_metadata.jsonl",
+        "checkedOn": "2026-12-25"
+      }
+    ],
+    "verificationRequired": "Automated technical assessment. Not legal advice, and not an audit. lastReviewed is null: no qualified person has confirmed this pack. Clause numbers and requirements of a standard whose text is sold were not read; each control that rests on one says so and carries unverifiedCitation. Check them in the edition you own before relying on any of them.",
+    "edition": "2025",
+    "appliesWhen": {
+      "allOf": [
+        "adopts.iso27701"
+      ]
+    }
+  },
+  "controls": [
+    {
+      "controlId": "std-iso27701-2025-system",
+      "theme": "privacy",
+      "instrument": "ISO/IEC 27701:2025 (management system for privacy)",
+      "requirement": "Not verified: the text is sold. Our own check, not what a clause says: the privacy management system has a scope, an owner, a risk assessment for the people concerned and a review, whether or not it stands on a system for information security.",
+      "appliesWhen": {
+        "allOf": [
+          "adopts.iso27701"
+        ]
+      },
+      "evidenceHints": [
+        "doc: the scope and the owner",
+        "doc: the assessment of the risks for the people concerned",
+        "ask: whether the organisation acts as controller, as processor or as both"
+      ],
+      "severity": "high",
+      "normative": "requirement",
+      "repoObservable": "partial",
+      "owner": "security",
+      "edition": "2025",
+      "unverifiedCitation": true,
+      "mapsTo": [
+        {
+          "controlId": "gbl-iso27701-role",
+          "relation": "related",
+          "source": "https://github.com/fedcal/emberdoor/blob/main/plugins/emberdoor-legal/packs/global-baseline.json",
+          "sourceDate": "2026-12-25"
+        },
+        {
+          "controlId": "gbl-iso27701-minimisation",
+          "relation": "related",
+          "source": "https://github.com/fedcal/emberdoor/blob/main/plugins/emberdoor-legal/packs/global-baseline.json",
+          "sourceDate": "2026-12-25"
+        }
+      ],
+      "checks": [
+        {
+          "id": "ims-i1",
+          "kind": "script",
+          "target": "scripts/ims-check.mjs",
+          "args": [
+            "--only",
+            "I1"
+          ],
+          "heuristic": true
+        },
+        {
+          "id": "ims-i2",
+          "kind": "script",
+          "target": "scripts/ims-check.mjs",
+          "args": [
+            "--only",
+            "I2"
+          ],
+          "heuristic": true
+        }
+      ]
+    }
+  ],
+  "data": {
+    "vocabulary": {
+      "designation": "ISO/IEC 29100",
+      "edition": "2024",
+      "use": "the words for the roles and the data; the text is not repeated here"
+    }
+  }
+}

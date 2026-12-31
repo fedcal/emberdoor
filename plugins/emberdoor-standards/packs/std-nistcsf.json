@@ -1,0 +1,223 @@
+{
+  "schema": "pack.v2",
+  "pack": {
+    "id": "std-nistcsf",
+    "kind": "standard",
+    "name": "NIST Cybersecurity Framework 2.0 — IDENTIFY and PROTECT",
+    "scope": "For an organisation that describes its security with a CSF 2.0 profile. The framework names outcomes, not requirements, so nothing here yields non-compliant, and there is no certificate. The functions and categories were read in the export NIST publishes; the sentences are ours. GOVERN, DETECT, RESPOND and RECOVER stay in global-baseline and are linked from here.",
+    "lastReviewed": null,
+    "sources": [
+      {
+        "instrument": "NIST Cybersecurity Framework 2.0: functions and categories, export of the reference tool",
+        "url": "https://csrc.nist.gov/extensions/nudp/services/json/nudp/framework/version/csf_2_0_0/export/json?element=all",
+        "checkedOn": "2026-12-25"
+      },
+      {
+        "instrument": "NIST Cybersecurity Framework 2.0, NIST CSWP 29",
+        "url": "https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.29.pdf",
+        "checkedOn": "2026-12-24"
+      }
+    ],
+    "verificationRequired": "Automated technical assessment. Not legal advice, and not an audit. lastReviewed is null: no qualified person has confirmed this pack. Clause numbers and requirements of a standard whose text is sold were not read; each control that rests on one says so and carries unverifiedCitation. Check them in the edition you own before relying on any of them.",
+    "edition": "2.0",
+    "appliesWhen": {
+      "allOf": [
+        "adopts.nist-csf"
+      ]
+    }
+  },
+  "controls": [
+    {
+      "controlId": "std-nistcsf-2-0-id-am",
+      "theme": "security",
+      "instrument": "NIST Cybersecurity Framework 2.0 ID.AM (Asset Management)",
+      "requirement": "What there is to protect is listed: hardware, software, services, data, and who answers for each.",
+      "appliesWhen": {
+        "allOf": [
+          "adopts.nist-csf"
+        ]
+      },
+      "evidenceHints": [
+        "code: the software bill of materials and the lockfiles",
+        "doc: the list of systems and data with an owner"
+      ],
+      "severity": "high",
+      "normative": "guidance",
+      "repoObservable": "partial",
+      "owner": "security",
+      "edition": "2.0",
+      "mapsTo": [
+        {
+          "controlId": "gbl-nistcsf-govern",
+          "relation": "related",
+          "source": "https://github.com/fedcal/emberdoor/blob/main/plugins/emberdoor-legal/packs/global-baseline.json",
+          "sourceDate": "2026-12-25"
+        }
+      ]
+    },
+    {
+      "controlId": "std-nistcsf-2-0-id-ra",
+      "theme": "security",
+      "instrument": "NIST Cybersecurity Framework 2.0 ID.RA (Risk Assessment)",
+      "requirement": "The risks to these assets are known, rated and recorded, vulnerabilities included.",
+      "appliesWhen": {
+        "allOf": [
+          "adopts.nist-csf"
+        ]
+      },
+      "evidenceHints": [
+        "doc: the risk register",
+        "code: the results of the scan for vulnerabilities"
+      ],
+      "severity": "high",
+      "normative": "guidance",
+      "repoObservable": "partial",
+      "owner": "security",
+      "edition": "2.0",
+      "mapsTo": [
+        {
+          "controlId": "gbl-nistcsf-govern",
+          "relation": "related",
+          "source": "https://github.com/fedcal/emberdoor/blob/main/plugins/emberdoor-legal/packs/global-baseline.json",
+          "sourceDate": "2026-12-25"
+        }
+      ]
+    },
+    {
+      "controlId": "std-nistcsf-2-0-id-im",
+      "theme": "security",
+      "instrument": "NIST Cybersecurity Framework 2.0 ID.IM (Improvement)",
+      "requirement": "What tests, exercises and incidents teach becomes a change with an owner.",
+      "appliesWhen": {
+        "allOf": [
+          "adopts.nist-csf"
+        ]
+      },
+      "evidenceHints": [
+        "doc: the reviews after incidents and exercises",
+        "code: the issues that came out of them"
+      ],
+      "severity": "medium",
+      "normative": "guidance",
+      "repoObservable": "partial",
+      "owner": "security",
+      "edition": "2.0",
+      "mapsTo": [
+        {
+          "controlId": "gbl-nistcsf-detect-respond-recover",
+          "relation": "related",
+          "source": "https://github.com/fedcal/emberdoor/blob/main/plugins/emberdoor-legal/packs/global-baseline.json",
+          "sourceDate": "2026-12-25"
+        }
+      ]
+    },
+    {
+      "controlId": "std-nistcsf-2-0-pr-aa",
+      "theme": "security",
+      "instrument": "NIST Cybersecurity Framework 2.0 PR.AA (Identity Management, Authentication, and Access Control)",
+      "requirement": "People, services and devices are identified, and each can do only what it needs.",
+      "appliesWhen": {
+        "allOf": [
+          "adopts.nist-csf"
+        ]
+      },
+      "evidenceHints": [
+        "config: single sign-on and multi-factor authentication",
+        "code: the permissions that workflows and services ask for"
+      ],
+      "severity": "high",
+      "normative": "guidance",
+      "repoObservable": "partial",
+      "owner": "security",
+      "edition": "2.0"
+    },
+    {
+      "controlId": "std-nistcsf-2-0-pr-at",
+      "theme": "security",
+      "instrument": "NIST Cybersecurity Framework 2.0 PR.AT (Awareness and Training)",
+      "requirement": "People know what is expected of them for security, and those with a special role are trained for it.",
+      "appliesWhen": {
+        "allOf": [
+          "adopts.nist-csf"
+        ]
+      },
+      "evidenceHints": [
+        "doc: the training record",
+        "ask: who keeps this up to date"
+      ],
+      "severity": "low",
+      "normative": "guidance",
+      "repoObservable": "partial",
+      "owner": "security",
+      "edition": "2.0"
+    },
+    {
+      "controlId": "std-nistcsf-2-0-pr-ds",
+      "theme": "security",
+      "instrument": "NIST Cybersecurity Framework 2.0 PR.DS (Data Security)",
+      "requirement": "Data is protected where it is stored, while it travels and while it is used, and backups are made and tried.",
+      "appliesWhen": {
+        "allOf": [
+          "adopts.nist-csf"
+        ]
+      },
+      "evidenceHints": [
+        "config: encryption at rest and in transit",
+        "cmd: the result of the last restore drill"
+      ],
+      "severity": "high",
+      "normative": "guidance",
+      "repoObservable": "partial",
+      "owner": "security",
+      "edition": "2.0"
+    },
+    {
+      "controlId": "std-nistcsf-2-0-pr-ps",
+      "theme": "security",
+      "instrument": "NIST Cybersecurity Framework 2.0 PR.PS (Platform Security)",
+      "requirement": "Hardware, software and services are configured, updated and logged in a managed way.",
+      "appliesWhen": {
+        "allOf": [
+          "adopts.nist-csf"
+        ]
+      },
+      "evidenceHints": [
+        "code: configuration as code",
+        "code: the configuration of dependency updates"
+      ],
+      "severity": "medium",
+      "normative": "guidance",
+      "repoObservable": "partial",
+      "owner": "security",
+      "edition": "2.0"
+    },
+    {
+      "controlId": "std-nistcsf-2-0-pr-ir",
+      "theme": "security",
+      "instrument": "NIST Cybersecurity Framework 2.0 PR.IR (Technology Infrastructure Resilience)",
+      "requirement": "The infrastructure is laid out so that it holds under failure and attack.",
+      "appliesWhen": {
+        "allOf": [
+          "adopts.nist-csf"
+        ]
+      },
+      "evidenceHints": [
+        "doc: the diagram of the infrastructure and its single points of failure",
+        "config: network segmentation"
+      ],
+      "severity": "medium",
+      "normative": "guidance",
+      "repoObservable": "partial",
+      "owner": "security",
+      "edition": "2.0",
+      "mapsTo": [
+        {
+          "controlId": "gbl-nistcsf-detect-respond-recover",
+          "relation": "related",
+          "source": "https://github.com/fedcal/emberdoor/blob/main/plugins/emberdoor-legal/packs/global-baseline.json",
+          "sourceDate": "2026-12-25"
+        }
+      ]
+    }
+  ]
+}

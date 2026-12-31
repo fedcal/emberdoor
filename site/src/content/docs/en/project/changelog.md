@@ -96,11 +96,22 @@ cannot lag the file. All plugins and the marketplace move in lockstep: one relea
 - **`review-due.mjs --check-locks`** (`emberdoor-business`) reads `docs/adr` and lists a decision replaced before its
   `lockedUntil:` day with no `releaseReason:` and no `triggerFired:`. It exits 0 with none, 1 with one, and 2 when there
   is no decision to read.
+- **25 standard packs** in `emberdoor-standards` (M56 to M61), which apply when the profile says a standard is adopted:
+  the ISO/IEC 27001 family, SOC 2, PCI DSS, NIST CSF, quality and engineering, continuity and risk, artificial
+  intelligence, environment, safety, energy and integrity. The texts of the ISO standards were not read, and every such
+  control says so. `check-card-numbers.mjs` finds numbers like a payment card number that pass the Luhn check digit;
+  `check-nfr-targets.mjs` finds non-functional requirements with no measurable target. The dated list of standards has
+  31 more entries.
+- **Standards: catalogue, flows and evidence (M55, M71 to M81).** `emberdoor-standards` adds a dated catalogue of 165
+  standards, a secure development pack built on NIST SSDF, checks of one management system shared by the ISO standards
+  adopted, checks of the flows of work F09 to F41, gap analysis, statement of applicability and evidence set, and
+  `edition-watch.mjs`, which compares editions with their sources only when started with `--online`. No check says that
+  a standard is met.
 
 ### Changed
 
 - **The `global-baseline` pack describes the controls of ISO/IEC 27001, ISO/IEC 27701 and SOC 2 in our own words.** Until now
-  it repeated the titles of 15 Annex A controls, and its sentences were close to standards that are sold. The numbers and the
+  it repeated the titles of some Annex A controls, and its sentences were close to standards that are sold. The numbers and the
   control ids are the same, so the records you already have still match. Each of these 20 controls now says that the text was
   not read and that the check is ours. For the exact words, use your own copy.
 - **No file of Emberdoor links to the ISO site any more.** Editions and dates of ISO standards come from ISO Open Data.

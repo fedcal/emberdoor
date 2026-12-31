@@ -1,0 +1,89 @@
+{
+  "schema": "pack.v2",
+  "pack": {
+    "id": "std-iso37001",
+    "kind": "standard",
+    "name": "ISO 37001:2025 — anti-bribery management systems",
+    "scope": "For an organisation that has adopted ISO 37001:2025. Almost nothing of this can be seen in a repository, so the answer is undetermined, with a question for a person, until somebody shows the evidence.",
+    "lastReviewed": null,
+    "sources": [
+      {
+        "instrument": "ISO 37001:2025: title, edition and status in ISO Open Data, file of 9 December 2026 (ODC-By 1.0)",
+        "url": "https://isopublicstorageprod.blob.core.windows.net/opendata/_latest/iso_deliverables_metadata/json/iso_deliverables_metadata.jsonl",
+        "checkedOn": "2026-12-25"
+      }
+    ],
+    "verificationRequired": "Automated technical assessment. Not legal advice, and not an audit. lastReviewed is null: no qualified person has confirmed this pack. Clause numbers and requirements of a standard whose text is sold were not read; each control that rests on one says so and carries unverifiedCitation. Check them in the edition you own before relying on any of them.",
+    "edition": "2025",
+    "appliesWhen": {
+      "allOf": [
+        "adopts.iso37001"
+      ]
+    }
+  },
+  "controls": [
+    {
+      "controlId": "std-iso37001-2025-risk",
+      "theme": "integrity",
+      "instrument": "ISO 37001:2025 (bribery risk)",
+      "requirement": "Not verified: the text is sold. Our own check, not what a clause says: it is known where bribery could happen, in which countries, with which partners, and what is done about it.",
+      "appliesWhen": {
+        "allOf": [
+          "adopts.iso37001"
+        ]
+      },
+      "evidenceHints": [
+        "ask: when was the bribery risk last assessed, and for which partners and countries",
+        "doc: the record that shows the answer, wherever it is kept"
+      ],
+      "severity": "high",
+      "normative": "requirement",
+      "repoObservable": "none",
+      "owner": "operations",
+      "edition": "2025",
+      "unverifiedCitation": true
+    },
+    {
+      "controlId": "std-iso37001-2025-due-diligence",
+      "theme": "integrity",
+      "instrument": "ISO 37001:2025 (checks on partners, gifts)",
+      "requirement": "Not verified: the text is sold. Our own check, not what a clause says: partners with a higher risk are checked before a contract, and gifts and invitations are recorded.",
+      "appliesWhen": {
+        "allOf": [
+          "adopts.iso37001"
+        ]
+      },
+      "evidenceHints": [
+        "ask: which partners were checked in the last year, and where are gifts recorded",
+        "doc: the record that shows the answer, wherever it is kept"
+      ],
+      "severity": "high",
+      "normative": "requirement",
+      "repoObservable": "none",
+      "owner": "operations",
+      "edition": "2025",
+      "unverifiedCitation": true
+    },
+    {
+      "controlId": "std-iso37001-2025-reporting",
+      "theme": "integrity",
+      "instrument": "ISO 37001:2025 (raising a concern)",
+      "requirement": "Not verified: the text is sold. Our own check, not what a clause says: a person can report a suspicion without fear, and somebody independent looks into it.",
+      "appliesWhen": {
+        "allOf": [
+          "adopts.iso37001"
+        ]
+      },
+      "evidenceHints": [
+        "ask: how can a person report a suspicion, and who receives it",
+        "doc: the record that shows the answer, wherever it is kept"
+      ],
+      "severity": "high",
+      "normative": "requirement",
+      "repoObservable": "none",
+      "owner": "operations",
+      "edition": "2025",
+      "unverifiedCitation": true
+    }
+  ]
+}

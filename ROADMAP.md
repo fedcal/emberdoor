@@ -155,7 +155,7 @@ follows; recount with the same rule at each release). No tick state changed in r
 | Stage | Boxes ticked | Share | Note |
 |---|---|---|---|
 | Released (`0.2.0`, `0.2.1`, §5.0) | 5 of 5 | 100% | |
-| Phase 1 · Foundation | 80 of 111 | 72% | `0.2.4`–`0.2.10` and `0.3.0` were released on `main` (see `CHANGELOG.md` for what each carried); an unticked box is not met |
+| Phase 1 · Foundation | 84 of 111 | 76% | `0.2.4`–`0.2.10` and `0.3.0` were released on `main` (see `CHANGELOG.md` for what each carried); an unticked box is not met |
 | **Track V · Market validation** (§5.13) | 30 of 93 | 32% | current work. Since D39 it gates the launch (M91) and every claim about outcomes, not the phases. By 2026-12-08 the ticked ones were two of M87 and six of M82; the rest were ticked on 2026-12-25 with their evidence beside each box. 54 boxes at revision 2d; 27 added by 2e; 8 more in 2f: seven pilot-readiness boxes on M84 (D35), and M90 has 7 boxes where it had 6 (three superseded by D30 and kept as text, four written for D30) |
 | **Revision 2e milestones** (§5.14, M92–M110) | 51 of 193 | 26% | M92–M104, M106, M107 and M110 are current work (D26, D31, D39; the start-now table, §5.14.1); M108 follows M107's token measurement; M105 (pilot harness) does not start (D54); M109 starts with M107 and M108 (D92); 140 boxes at revision 2e; 2 added to M95 (D34) and 18 on M109 (D32) in 2f Revision 2g filled M110 with 8 boxes. Revision 2o added 2 boxes to M96. Revision 2q added 1 box to M93. |
 | **Revision 2g milestones** (§5.15, M111–M134) | 44 of 138 | 32% | the firm layer (M111–M114) and the departments (M115–M134), all current work (D38, D39); every department depends on the firm layer, and the firm layer on M82, M93, M94, M95, M101 and M103 |
@@ -174,11 +174,11 @@ follows; recount with the same rule at each release). No tick state changed in r
 | Phase 2 · Business departments | 62 of 80 | 78% | current work since D39 (revision 2f); until then it waited on the Track V gate (D24). Revision 2o added 1 box to M25, revision 2p 1 to M66 |
 | Phase 3 · Security and infrastructure | 13 of 40 | 33% | current work since D39 (revision 2f). Six are boxes of M40 and M43, ticked on 2026-12-24 with tests on invented output; the seventh is the box of the incident calculator; six boxes of M37, M39 and M41 were ticked on 2026-12-25. One box was added to each on the same day, for a real host and a real restore; M40's infra agent is not built |
 | Phase 4 · Stacks and mobile | 26 of 29 | 90% | current work since D39 (revision 2f) |
-| Phase 5 · Standards | 1 of 61 | 2% | current work since D39 (revision 2f); M73 is in Phase 1 |
+| Phase 5 · Standards | 35 of 61 | 57% | current work since D39 (revision 2f); M73 is in Phase 1 |
 | Phase 6 · Stabilisation | 1 of 5 | 20% | |
 | Track E · Real-world evidence | 1 of 9 | 11% | E3 met |
 | `1.0.0` | 0 of 6 | 0% | |
-| **All of §5** | 455 of 1172 | 39% | 74 of 374 at revision 2d; 74 of 558 at revision 2e; 81 of 586 once the M95 version-preflight box and M82's six boxes were ticked, recounted on 2026-12-08 81 of 730 after revision 2g added 144 boxes (8 on M110, 136 in §5.15). 81 of 762 after revision 2i: 24 boxes added to 18 milestones, 10 in §5.16, and 2 removed (M112, M132; D55). 87 of 798 after revision 2j added 26 boxes in §5.17 and revision 2k 10 in §5.18. 87 of 863 after revision 2l added 11 boxes to seven milestones and 5 in §5.19 (95 of 863 once M100's eight boxes were ticked; 94 of 863 after its benign-corpus box was unticked, review F6), and revision 2n 49 in §5.20. 87 of 1007 after revision 2o added 85 boxes in §5.21, 50 in §5.22, 5 in §5.23 and 4 to M25, M96 and M148. 87 of 1106 after revision 2p added 36 boxes in §5.24, 14 in §5.25, 47 in §5.26 and 1 each to M66 and M170. 100 of 1106 on 2026-12-24, with five boxes of M96 ticked; its exit-code box stays unticked until an independent review confirms the fixes. 103 of 1106 once three boxes of M94 were ticked as well; its other five stay unticked. 106 of 1106 with three boxes of M137. 112 of 1106 with four boxes of M104 and two of M46. The department work, joined to it, adds four ticked boxes (two in §5.14, two in §5.15), the first box of M39, six boxes of M40 and M43, and one new box on each of those two: 123 of 1108, counted from the ticks. 123 of 1170 after revision 2q added 61 boxes in §5.27 and 1 to M93. One box of ADR-0010 (M165) was then ticked and one added to M168 for REQ-DESK-044, both on 2026-12-25. 151 of 1172 with two boxes of M194. 248 of 1172 on the same day, with ninety boxes ticked on proof already in the tree and seven of small steps, counted from the ticks. 277 of 1172 on the same day, after the branches of M15, M66, M70, M88 to M90, the Track V fixes and eight small boxes were joined. 280 of 1172 with the 22 role agents (M118, M120, M124). 316 of 1172 on 2026-12-31, with 20 boxes of the support, sales and marketing checks and 16 of accounting, finance and tax; 334 with 10 of the spend ceilings, posts and videos and 8 already proven on main. 356 of 1172 with 22 of the stack packs and mobile. 87 of 1172 as recorded before; the second group of 2026-12-31 (code graph, adoption, design and the customer roles) added 60, to 416.
+| **All of §5** | 493 of 1172 | 42% | 74 of 374 at revision 2d; 74 of 558 at revision 2e; 81 of 586 once the M95 version-preflight box and M82's six boxes were ticked, recounted on 2026-12-08 81 of 730 after revision 2g added 144 boxes (8 on M110, 136 in §5.15). 81 of 762 after revision 2i: 24 boxes added to 18 milestones, 10 in §5.16, and 2 removed (M112, M132; D55). 87 of 798 after revision 2j added 26 boxes in §5.17 and revision 2k 10 in §5.18. 87 of 863 after revision 2l added 11 boxes to seven milestones and 5 in §5.19 (95 of 863 once M100's eight boxes were ticked; 94 of 863 after its benign-corpus box was unticked, review F6), and revision 2n 49 in §5.20. 87 of 1007 after revision 2o added 85 boxes in §5.21, 50 in §5.22, 5 in §5.23 and 4 to M25, M96 and M148. 87 of 1106 after revision 2p added 36 boxes in §5.24, 14 in §5.25, 47 in §5.26 and 1 each to M66 and M170. 100 of 1106 on 2026-12-24, with five boxes of M96 ticked; its exit-code box stays unticked until an independent review confirms the fixes. 103 of 1106 once three boxes of M94 were ticked as well; its other five stay unticked. 106 of 1106 with three boxes of M137. 112 of 1106 with four boxes of M104 and two of M46. The department work, joined to it, adds four ticked boxes (two in §5.14, two in §5.15), the first box of M39, six boxes of M40 and M43, and one new box on each of those two: 123 of 1108, counted from the ticks. 123 of 1170 after revision 2q added 61 boxes in §5.27 and 1 to M93. One box of ADR-0010 (M165) was then ticked and one added to M168 for REQ-DESK-044, both on 2026-12-25. 151 of 1172 with two boxes of M194. 248 of 1172 on the same day, with ninety boxes ticked on proof already in the tree and seven of small steps, counted from the ticks. 277 of 1172 on the same day, after the branches of M15, M66, M70, M88 to M90, the Track V fixes and eight small boxes were joined. 280 of 1172 with the 22 role agents (M118, M120, M124). 316 of 1172 on 2026-12-31, with 20 boxes of the support, sales and marketing checks and 16 of accounting, finance and tax; 334 with 10 of the spend ceilings, posts and videos and 8 already proven on main. 356 of 1172 with 22 of the stack packs and mobile. 87 of 1172 as recorded before; the second group of 2026-12-31 (code graph, adoption, design and the customer roles) added 60, to 416.
 
 
 ---
@@ -1909,11 +1909,16 @@ travels in the record's `reason`.
 | `not-applicable` | a profile fact excludes the flow (for example `product.ai-system` false) | `review` | 0 |
 | `excluded` | the organisation excluded the control in its SoA, with a justification (M80) | `review` | 0 |
 | `attested` | `repoObservable: none`; a named owner's dated attestation exists (§4.14.3) | `review` | 0 |
-| `undetermined` | `repoObservable: none` or `partial`, and no attestation; carries an `ask:` | `review` | 0 |
+| `undetermined` | `repoObservable: none` or `partial`, and no attestation; carries an `ask:` | `review` | 0, or 2 when the run measured nothing |
 | `gap` | a record the flow should have left is missing | `fail` | 1 |
 | `could-not-measure` | an input is missing, unreadable or unparseable | `could-not-measure` | 2 |
 
 None of these states is "compliant".
+
+Decided by the maintainer on 2026-12-31: a run that measured nothing ends with 2, not with 0. That is a
+run in which every state is `could-not-measure`, or `undetermined` with no record behind it. Its report
+begins with "NOTHING MEASURED", and its `check-result.v1` status is `could-not-measure`. One open
+question beside something that was measured does not change the code.
 
 The **41 flows** below, plus the 9 IMS elements of §4.14.2, are the denominators of M72–M79. Flow
 IDs are stable, as milestone IDs are.
@@ -3180,15 +3185,19 @@ intake each leave the record the controls ask for. This is measured in two ways:
       fixture repository, with every F01–F08 row `evidence-complete` and at least one dated record.
 - [ ] The same command on this repository prints a measured state for each of F01–F08, and every
       `gap` it prints has an open issue (handed to `github-operator`).
-- [ ] A fixture in which the F04 record glob matches nothing exits 1, and one in which the CI
+- [x] A fixture in which the F04 record glob matches nothing exits 1, and one in which the CI
       artefact directory is unreadable exits 2.
-- [ ] A flow row citing a control identifier that no loaded pack contains exits 1.
-- [ ] With M39 and M29 not yet shipped, F07 and F08 report the missing part of their record as
+      **Met:** `plugins/emberdoor-standards/test/flows.test.mjs` (second and third review of the branch) (2026-12-31).
+- [x] A flow row citing a control identifier that no loaded pack contains exits 1.
+      **Met:** `plugins/emberdoor-standards/test/flows.test.mjs` (second and third review of the branch) (2026-12-31).
+- [x] With M39 and M29 not yet shipped, F07 and F08 report the missing part of their record as
       `undetermined`; a test asserts that neither reports `evidence-complete` from the partial
       record.
-- [ ] `node plugins/emberdoor-standards/scripts/evidence-index.mjs --period 2026-01-01..2026-12-31`
+      **Met:** `plugins/emberdoor-standards/test/flows.test.mjs` (second and third review of the branch) (2026-12-31).
+- [x] `node plugins/emberdoor-standards/scripts/evidence-index.mjs --period 2026-01-01..2026-12-31`
       lists, for each F03 control, every merged pull request in the period with its approval
       record; a test compares the count with a fixture forge export.
+      **Met:** `plugins/emberdoor-standards/test/flows.test.mjs` (second and third review of the branch) (2026-12-31).
 - [x] `emberdoor-standards` carries `metadata.emberdoor.status: incubating` and `defaultEnabled:
       false`, and `node scripts/validate-assets.mjs` exits 0.
       (`plugins/emberdoor-standards/.claude-plugin/plugin.json`; validator run on `v0.3.7`,
@@ -4792,10 +4801,13 @@ The checks:
 
 **Exit criteria:**
 
-- [ ] Running the pack against **this repository** produces a `check-result.v1` per control.
-- [ ] Each result is evidence, not a verdict (`fact-0006`).
-- [ ] Practice IDs marked `[UNVERIFIED]` in research-04 are verified against the SSDF PDF before
+- [x] Running the pack against **this repository** produces a `check-result.v1` per control.
+      **Met:** `plugins/emberdoor-standards/test/secdev.test.mjs` (second and third review of the branch) (2026-12-31).
+- [x] Each result is evidence, not a verdict (`fact-0006`).
+      **Met:** `plugins/emberdoor-standards/test/secdev.test.mjs` (second and third review of the branch) (2026-12-31).
+- [x] Practice IDs marked `[UNVERIFIED]` in research-04 are verified against the SSDF PDF before
       they ship.
+      **Met:** `plugins/emberdoor-standards/test/secdev.test.mjs` (second and third review of the branch) (2026-12-31).
 
 **Agents:** `compliance-engine`, `supply-chain-guardian`, `evidence-verifier`.
 
@@ -4980,6 +4992,10 @@ these instruments moving from **3 to 0**.
 
 - [ ] Every updated control has `checkedOn` set to the re-read date and cites the Cellar CELEX
       source.
+      **Open:** the seven NIS2, DORA and CRA controls were read by software on 2026-12-24, and `pack.sources` of
+      `eu.json` names each with that day and its CELEX address, but a control has no `checkedOn` field in `pack.v1` or
+      `pack.v2`: it needs a newer format, which is M30's migration. Of DORA Art. 5 to 15, 27 and 29 only the opening
+      paragraphs were read.
 
 **Agents:** `domain-researcher`, `evidence-verifier`, `compliance-engine`,
 `accessibility-compliance-analyst`.
@@ -5046,23 +5062,29 @@ certified.
 
 **Exit criteria:**
 
-- [ ] `node --test plugins/emberdoor-standards/test/catalogue.test.mjs` **(new)** fails on: an
+- [x] `node --test plugins/emberdoor-standards/test/catalogue.test.mjs` **(new)** fails on: an
       `edition` with no `source` or `checkedOn`; an `unknown` with no `searched[]`; a `class` or
       `certifiable` outside the §4.14.1 vocabularies; a `law` row with a `pack` value (law belongs to
       `emberdoor-legal`); a `legalLinks[]` entry that resolves to no control in a loaded
       `emberdoor-legal` pack (D21); a `guidance` row whose shipped pack holds a control that is not
       `normative: guidance`.
-- [ ] The same test fails when any M55–M62 pack's `edition` differs from its catalogue row.
-- [ ] `node plugins/emberdoor-standards/scripts/catalogue-lint.mjs` exits 0 on the shipped
+      **Met:** `plugins/emberdoor-standards/test/catalogue.test.mjs` (second and third review of the branch) (2026-12-31).
+- [x] The same test fails when any M55–M62 pack's `edition` differs from its catalogue row.
+      **Met:** `plugins/emberdoor-standards/test/catalogue.test.mjs` (second and third review of the branch) (2026-12-31).
+- [x] `node plugins/emberdoor-standards/scripts/catalogue-lint.mjs` exits 0 on the shipped
       catalogue; 1 on a fixture with a quotation over 25 words, a second quotation in one row, an
       11th quotation from one standard, or a quotation without attribution; and 2 when the file
       is missing or unparseable.
-- [ ] `node -e` over the catalogue prints 25 distinct domains, each with at least one researched
+      **Met:** `plugins/emberdoor-standards/test/catalogue.test.mjs` (second and third review of the branch) (2026-12-31).
+- [x] `node -e` over the catalogue prints 25 distinct domains, each with at least one researched
       row.
-- [ ] The standards-text policy is recorded as an ADR, with the `licence-analyst` verdict.
-- [ ] Added by revision 2e: catalogue rows for the sector schemes the business analysis found
+      **Met:** `plugins/emberdoor-standards/test/catalogue.test.mjs` (second and third review of the branch) (2026-12-31).
+- [x] The standards-text policy is recorded as an ADR, with the `licence-analyst` verdict.
+      **Met:** `docs/adr/XXXX-limit-the-text-of-standards.md`, accepted, with the verdict of the licence-analyst (third review of the branch) (2026-12-31).
+- [x] Added by revision 2e: catalogue rows for the sector schemes the business analysis found
       unlisted, as rows only, `[UNVERIFIED]` until read. Whether M71 may gain domains, which
       would change its "25 of 25" measure, is open (Q81) (REQ-K410B-028).
+      **Met:** `plugins/emberdoor-standards/test/catalogue.test.mjs` (second and third review of the branch) (2026-12-31).
 
 **Agents:** `domain-researcher`, `evidence-verifier` (read-only), `licence-analyst` (read-only),
 `compliance-engine` (consumer review).
@@ -5101,16 +5123,21 @@ and each adopted standard reads its evidence from them. This is measured in two 
 **Exit criteria:**
 
 - [ ] Each of I1–I9 has fixtures that exit 0, 1 and 2, green on the full matrix.
-- [ ] A fixture organisation adopting ISO 9001 **and** ISO/IEC 27001 produces one management-review
+- [x] A fixture organisation adopting ISO 9001 **and** ISO/IEC 27001 produces one management-review
       record and one audit programme, and both standards' clause-9 controls cite the same files
       (a test asserts the paths are identical).
-- [ ] A fixture audit programme in which the auditor owns the audited area exits 1.
-- [ ] A closed `nonconformity` tracker fixture with no effectiveness-check date exits 1.
-- [ ] A competence row whose evidence lives outside the repository reports `undetermined` with an
+      **Met:** `plugins/emberdoor-standards/test/ims.test.mjs` (second and third review of the branch) (2026-12-31).
+- [x] A fixture audit programme in which the auditor owns the audited area exits 1.
+      **Met:** `plugins/emberdoor-standards/test/ims.test.mjs` (second and third review of the branch) (2026-12-31).
+- [x] A closed `nonconformity` tracker fixture with no effectiveness-check date exits 1.
+      **Met:** `plugins/emberdoor-standards/test/ims.test.mjs` (second and third review of the branch) (2026-12-31).
+- [x] A competence row whose evidence lives outside the repository reports `undetermined` with an
       `ask:`, never `pass`.
-- [ ] The human-readable report of `ims-check.mjs` never states "compliant" or "certified" as
+      **Met:** `plugins/emberdoor-standards/test/ims.test.mjs` (second and third review of the branch) (2026-12-31).
+- [x] The human-readable report of `ims-check.mjs` never states "compliant" or "certified" as
       Emberdoor's conclusion. A test greps the fixtures' report text, excluding quoted user text and
       the `status` values of `compliance-check.v1` records passed through from the I7 sweep.
+      **Met:** `plugins/emberdoor-standards/test/ims.test.mjs` (second and third review of the branch) (2026-12-31).
 
 **Agents:** `compliance-engine`, `risk-manager`, `decision-steward`, `evidence-grader`,
 `tracker-operator`, `runbook-author`.
@@ -5138,10 +5165,14 @@ fixtures moving from **0 of 5 to 5 of 5**.
 
 **Exit criteria:**
 
-- [ ] Each of F09–F13 has fixtures that exit 0, 1 and 2.
-- [ ] An accessibility statement fixture claiming a level that no recorded test run covers exits 1.
-- [ ] With `product.ai-system` false, F09 reports `not-applicable`, not `evidence-complete`.
-- [ ] No F13 check ships while the MASVS catalogue row is `unknown`; a test asserts it.
+- [x] Each of F09–F13 has fixtures that exit 0, 1 and 2.
+      **Met:** `plugins/emberdoor-standards/test/flows.test.mjs` (second and third review of the branch) (2026-12-31).
+- [x] An accessibility statement fixture claiming a level that no recorded test run covers exits 1.
+      **Met:** `plugins/emberdoor-standards/test/flows.test.mjs` (second and third review of the branch) (2026-12-31).
+- [x] With `product.ai-system` false, F09 reports `not-applicable`, not `evidence-complete`.
+      **Met:** `plugins/emberdoor-standards/test/flows.test.mjs` (second and third review of the branch) (2026-12-31).
+- [x] No F13 check ships while the MASVS catalogue row is `unknown`; a test asserts it.
+      **Met:** `plugins/emberdoor-standards/test/flows.test.mjs` (second and third review of the branch) (2026-12-31).
 
 **Agents:** `ai-governance-analyst`, `llm-evaluator`, `model-evaluator`, `data-analyst`,
 `accessibility-engineer`, `accessibility-compliance-analyst`, `privacy-engineer`.
@@ -5171,8 +5202,10 @@ testing and access changes. This is measured by flows F14–F21 of §4.14.4 that
 
 - [ ] `flow-map-check.mjs --domain infra` exits 0 on the Phase 3 fixture set, and each of F14–F21
       has fixtures that exit 0, 1 and 2.
-- [ ] An F18 fixture with only "job succeeded" logs reports `gap`, as M43 does.
-- [ ] An F20 record with no `engagementId` exits 1.
+- [x] An F18 fixture with only "job succeeded" logs reports `gap`, as M43 does.
+      **Met:** `plugins/emberdoor-standards/test/flows.test.mjs` (second and third review of the branch) (2026-12-31).
+- [x] An F20 record with no `engagementId` exits 1.
+      **Met:** `plugins/emberdoor-standards/test/flows.test.mjs` (second and third review of the branch) (2026-12-31).
 - [ ] An F21 fixture with a leaver still present in one exported system exits 1.
 
 **Agents:** `sre-planner`, `observability-engineer`, `security-architect`, `iac-engineer`,
@@ -5201,7 +5234,8 @@ fixtures moving from **0 of 5 to 5 of 5**.
 **Exit criteria:**
 
 - [ ] Each of F22–F26 has fixtures that exit 0, 1 and 2.
-- [ ] An F24 fixture whose preparer equals its approver exits 1 under `scale: enterprise`.
+- [x] An F24 fixture whose preparer equals its approver exits 1 under `scale: enterprise`.
+      **Met:** `plugins/emberdoor-standards/test/flows.test.mjs` (second and third review of the branch) (2026-12-31).
 - [ ] An F25 vendor with personal data and no DPA row exits 1.
 
 **Agents:** `cost-engineer`, `finops-analyst`, `business-case-analyst`, `licence-analyst`,
@@ -5227,9 +5261,12 @@ of 5**.
 
 **Exit criteria:**
 
-- [ ] Each of F27–F31 has fixtures that exit 0, 1 and 2.
-- [ ] A complaint fixture with no acknowledgement record inside the configured window exits 1.
-- [ ] A typed CSAT figure with no raw responses exits 1.
+- [x] Each of F27–F31 has fixtures that exit 0, 1 and 2.
+      **Met:** `plugins/emberdoor-standards/test/flows.test.mjs` (second and third review of the branch) (2026-12-31).
+- [x] A complaint fixture with no acknowledgement record inside the configured window exits 1.
+      **Met:** `plugins/emberdoor-standards/test/flows.test.mjs` (second and third review of the branch) (2026-12-31).
+- [x] A typed CSAT figure with no raw responses exits 1.
+      **Met:** `plugins/emberdoor-standards/test/flows.test.mjs` (second and third review of the branch) (2026-12-31).
 
 **Agents:** `requirements-analyst`, `ux-architect`, `privacy-engineer`, `audience-builder`,
 `launch-strategist`, `test-strategist`.
@@ -5256,8 +5293,10 @@ by a named owner, moving from **0 of 5 to 5 of 5**.
 **Exit criteria:**
 
 - [ ] Each of F32–F36 has fixtures that exit 0, 1 and 2.
-- [ ] With no attestation record, F33 reports `undetermined` with an `ask:`.
-- [ ] An obligation in the F35 register that maps to no pack control exits 1.
+- [x] With no attestation record, F33 reports `undetermined` with an `ask:`.
+      **Met:** `plugins/emberdoor-standards/test/flows.test.mjs` (second and third review of the branch) (2026-12-31).
+- [x] An obligation in the F35 register that maps to no pack control exits 1.
+      **Met:** `plugins/emberdoor-standards/test/flows.test.mjs` (second and third review of the branch) (2026-12-31).
 
 **Agents:** `compliance-engine`, `privacy-engineer`, `ai-governance-analyst`, `domain-researcher`,
 `evidence-verifier`.
@@ -5283,7 +5322,8 @@ the environmental and energy registers. This is measured by flows F37–F41 of �
 
 - [ ] Each of F37–F41 has fixtures that exit 0, 1 and 2.
 - [ ] A management-review fixture with no OKR-review input exits 1.
-- [ ] With no `site.*` facts, F41 reports `undetermined` for every control.
+- [x] With no `site.*` facts, F41 reports `undetermined` for every control.
+      **Met:** `plugins/emberdoor-standards/test/flows.test.mjs` (second and third review of the branch) (2026-12-31).
 
 **Agents:** `roadmap-planner`, `requirements-analyst`, `decision-steward`, `fleet-architect`,
 `runbook-author`, `business-case-analyst`, `compliance-engine`.
@@ -5322,14 +5362,18 @@ will pass. This is measured in two ways:
 
 **Exit criteria:**
 
-- [ ] On the 27001 fixture organisation, the six artefacts are generated, and
+- [x] On the 27001 fixture organisation, the six artefacts are generated, and
       `node plugins/emberdoor-standards/scripts/soa-build.mjs --check` exits 0.
-- [ ] An SoA fixture with one Annex control missing exits 1; one with an exclusion and no
+      **Met:** `plugins/emberdoor-standards/test/readiness.test.mjs` (second and third review of the branch) (2026-12-31).
+- [x] An SoA fixture with one Annex control missing exits 1; one with an exclusion and no
       justification exits 1.
-- [ ] Every file in the evidence pack index matches its recorded SHA-256; a modified file makes the
+      **Met:** `plugins/emberdoor-standards/test/readiness.test.mjs` (second and third review of the branch) (2026-12-31).
+- [x] Every file in the evidence pack index matches its recorded SHA-256; a modified file makes the
       check exit 1.
-- [ ] `grep -riE '(^|[^-])\b(compliant|certified)\b'` over the generated readiness narrative
+      **Met:** `plugins/emberdoor-standards/test/readiness.test.mjs` (second and third review of the branch) (2026-12-31).
+- [x] `grep -riE '(^|[^-])\b(compliant|certified)\b'` over the generated readiness narrative
       (not the passed-through `compliance-check.v1` records) finds nothing outside quoted user text.
+      **Met:** `plugins/emberdoor-standards/test/readiness.test.mjs` (second and third review of the branch) (2026-12-31).
 - [ ] The E1 lead-auditor review row is open.
 
 **Agents:** `compliance-engine`, `evidence-grader`, `evidence-verifier`, `risk-manager`.
@@ -5355,11 +5399,14 @@ by the scheduled job moving from **0** to **every row**, and by rows past `expir
 
 **Exit criteria:**
 
-- [ ] A fixture row past `expires` makes the job exit 1.
-- [ ] A publisher page that cannot be read leaves the row unchanged and makes the job exit 2. It
+- [x] A fixture row past `expires` makes the job exit 1.
+      **Met:** `plugins/emberdoor-standards/test/edition-watch.test.mjs` (second and third review of the branch; the job has not run on GitHub) (2026-12-31).
+- [x] A publisher page that cannot be read leaves the row unchanged and makes the job exit 2. It
       never reports the edition as still current.
-- [ ] A new-edition fixture yields two loadable packs with distinct control IDs and one
+      **Met:** `plugins/emberdoor-standards/test/edition-watch.test.mjs` (second and third review of the branch; the job has not run on GitHub) (2026-12-31).
+- [x] A new-edition fixture yields two loadable packs with distinct control IDs and one
       `signal.v1`.
+      **Met:** `plugins/emberdoor-standards/test/edition-watch.test.mjs` (second and third review of the branch; the job has not run on GitHub) (2026-12-31).
 
 **Agents:** `domain-researcher`, `evidence-verifier`, `release-engineer`, `pipeline-engineer`.
 

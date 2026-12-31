@@ -60,6 +60,7 @@ Any fact you cannot evidence is `"unknown"`. Never `false`.
 --packs given          -> load exactly those, plus global-baseline, plus any hard dependency
 --packs omitted        -> global-baseline always; each jurisdiction pack whose markets.* key is true
 it requested           -> eu is loaded with it, always
+adopts.* key is true   -> the standard pack that names it, from emberdoor-standards when it is enabled
 markets.* all unknown  -> load global-baseline only, and say the scan is scope-blind
 ```
 

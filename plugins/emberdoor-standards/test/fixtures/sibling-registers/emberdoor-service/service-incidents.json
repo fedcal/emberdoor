@@ -1,0 +1,61 @@
+{
+  "format": "register.1",
+  "id": "service-incidents",
+  "title": "Incidents of our services",
+  "purpose": "What went wrong in a service, when, for how long and why?",
+  "boundary": "It holds what somebody recorded. An incident nobody wrote down does not show. A security incident belongs to the registers of emberdoor-security.",
+  "requirements": [
+    "REQ-CONS-TECH-045"
+  ],
+  "exampleOn": "2026-12-31",
+  "fields": {
+    "service": {
+      "type": "ref",
+      "about": "The service.",
+      "required": true,
+      "to": "services"
+    },
+    "openedAt": {
+      "type": "time",
+      "about": "When it began, or was first seen.",
+      "required": true,
+      "notFuture": true
+    },
+    "restoredAt": {
+      "type": "time",
+      "about": "When the service worked again.",
+      "notFuture": true
+    },
+    "cause": {
+      "type": "text",
+      "about": "The part that failed, in the same words each time.",
+      "required": true
+    },
+    "postmortem": {
+      "type": "path",
+      "about": "The review written afterwards.",
+      "file": true
+    }
+  },
+  "rules": [
+    {
+      "id": "restored-before-opened",
+      "kind": "compare",
+      "field": "restoredAt",
+      "is": ">=",
+      "than": {
+        "field": "openedAt"
+      },
+      "why": "It ended before it began."
+    }
+  ],
+  "example": [
+    {
+      "id": "inc-1",
+      "service": "shop-web",
+      "openedAt": "2026-12-03T09:10:00Z",
+      "restoredAt": "2026-12-03T09:55:00Z",
+      "cause": "session store"
+    }
+  ]
+}

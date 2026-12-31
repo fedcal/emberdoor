@@ -6,6 +6,8 @@ name: Support data refresh
 #              says what it said stops the run, names the page, and nothing is proposed.
 #   - propose: holds the write token, fetches no vendor page, and checks the two files again before pushing.
 #   - failed:  when either job fails, says so in an issue; the table expires if nobody looks.
+#   - standards: reads the catalogue of standards and its packs (ROADMAP M81): what is past its day, and what
+#              ISO Open Data and public version tags say. No page of a publisher is opened. It proposes nothing and changes no row; standards-say opens the issue.
 # A person opens the pull request from the issue. This repository does not let Actions create or approve pull
 # requests, and the checks of one opened with the workflow's own token would wait for a person's approval.
 # Actions are pinned by commit SHA with the version in a trailing comment: a moving tag is a supply-chain hole.
@@ -136,6 +138,46 @@ jobs:
           set -euo pipefail
           TITLE='Support dates: the refresh failed'
           BODY="[This run]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID) wrote nothing or proposed nothing. Its log names the page or the step. The support table expires 90 days after its last reading."
+          NUMBER=$(gh issue list --state open --app github-actions --limit 100 --json number,title \
+            | TITLE="$TITLE" node -e 'const l = JSON.parse(require("fs").readFileSync(0, "utf8")); process.stdout.write(String(l.find((i) => i.title === process.env.TITLE)?.number ?? ""))')
+          if [ -n "$NUMBER" ]; then
+            gh issue comment "$NUMBER" --body "$BODY"
+          else
+            gh issue create --title "$TITLE" --body "$BODY"
+          fi
+
+  standards:
+    name: Look for new editions of the standards
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+      - name: Compare the editions (exit 1 a row is past its day or an edition changed, 2 a source could not be read)
+        run: node plugins/emberdoor-standards/scripts/edition-watch.mjs --online
+
+  standards-say:
+    name: Say that a standard needs a reading
+    needs: standards
+    if: failure()
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      issues: write
+    steps:
+      - name: Open the issue, or add to the one already open
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          TITLE='Standards: an entry needs a reading'
+          BODY="The log of [this run]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID) names each entry that is past its day, each new edition and each source that could not be read. An entry past its day is for a person to read at the address given, not for a program. A source that could not be read does not mean that the edition is still current. No entry was changed."
           NUMBER=$(gh issue list --state open --app github-actions --limit 100 --json number,title \
             | TITLE="$TITLE" node -e 'const l = JSON.parse(require("fs").readFileSync(0, "utf8")); process.stdout.write(String(l.find((i) => i.title === process.env.TITLE)?.number ?? ""))')
           if [ -n "$NUMBER" ]; then

@@ -22,6 +22,7 @@
     "plugins/emberdoor-accounting/lib/kernel.mjs": "loads more parts of the kernel",
     "plugins/emberdoor-infra/lib/kernel.mjs": "loads the parsers and the register engine",
     "plugins/emberdoor-security/lib/kernel.mjs": "also looks for the kernel on PATH",
+    "plugins/emberdoor-standards/lib/kernel.mjs": "loads the parts of the kernel that flows and records read",
     "plugins/emberdoor-core/lib/inventory/names.mjs": "names that may leave a scanned file",
     "plugins/emberdoor-core/lib/parse/csv.mjs": "the strict CSV parser of the registers",
     "plugins/emberdoor-core/lib/scan/contracts.mjs": "review.v1 and check-result.v1 from a scan",

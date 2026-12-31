@@ -76,7 +76,7 @@ Establish what is true and what is allowed.
 | [`emberdoor-legal`](/en/plugins/legal/) | Compliance engine with jurisdiction packs. | stable | no | 7 | 7 |
 | [`emberdoor-assurance`](/en/plugins/assurance/) | The file for an examination: requests, control tests, audit plan. | incubating | no | 3 | 3 |
 | [`emberdoor-risk`](/en/plugins/risk/) | Risks, obligations and continuity of the whole business. | incubating | no | 2 | 3 |
-| [`emberdoor-standards`](/en/plugins/standards/) | Which files still cite a withdrawn edition of a standard, with a dated list to check them against. | incubating | no | 0 | 1 |
+| [`emberdoor-standards`](/en/plugins/standards/) | Which files still cite a withdrawn edition of a standard, with a dated list to check them against. | incubating | no | 0 | 2 |
 
 ## How to read the status
 

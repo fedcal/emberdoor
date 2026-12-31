@@ -88,6 +88,7 @@ describe('limit 10: the code of the plugins sends nothing', () => {
 
   /** The three clients limit 10 names, and the office's server, which only listens on 127.0.0.1. The page check opens the user's browser and loads no network module. */
   const PROBE = 'plugins/emberdoor-quality/skills/perf-budget/scripts/perf-probe.mjs';
+  const EDITIONS = 'plugins/emberdoor-standards/scripts/edition-watch.mjs';
   const DELIVERY = 'plugins/emberdoor-delivery/lib/http.mjs';
   const JIRA = 'plugins/emberdoor-pmo/scripts/jira-read.mjs';
   const OFFICE = 'plugins/emberdoor-office/lib/server.mjs';
@@ -100,10 +101,10 @@ describe('limit 10: the code of the plugins sends nothing', () => {
     return /\.(?:mjs|cjs|js|ts|py|sh)$/.test(e.name) ? [rel] : [];
   });
 
-  test('only the latency probe, the delivery client, the Jira reader and the office server use the network', () => {
+  test('only the latency probe, the delivery client, the Jira reader, the office server and the edition watch use the network', () => {
     const files = scripts('plugins');
     assert.ok(files.length > 50, `${files.length} scripts found`);
-    assert.deepEqual(files.filter((f) => connects(read(...f.split('/')))), [DELIVERY, OFFICE, ...PAGES, JIRA, PROBE]);
+    assert.deepEqual(files.filter((f) => connects(read(...f.split('/')))), [DELIVERY, OFFICE, ...PAGES, JIRA, PROBE, EDITIONS]);
     for (const page of PAGES) assert.doesNotMatch(read(...page.split('/')), /(?:fetch|EventSource|ask)\(\s*['"`](?:[a-z]+:|\/\/)/, `${page} asks another host`);
     assert.doesNotMatch(read(...OFFICE.split('/')), /fetch\(|http\.(?:get|request)\(/, 'the office server opens no connection');
   });

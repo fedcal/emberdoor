@@ -1,0 +1,99 @@
+{
+  "format": "register.1",
+  "id": "app-releases",
+  "title": "Releases of a mobile app",
+  "purpose": "What was checked before each version went to a store, and is it released in steps?",
+  "boundary": "A clean check says each version has a security check, a store policy that was read and a decision about the release in steps. It does not say that the store will accept it.",
+  "requirements": [
+    "REQ-STD-004"
+  ],
+  "fields": {
+    "app": {
+      "type": "text",
+      "about": "The app.",
+      "required": true
+    },
+    "version": {
+      "type": "text",
+      "about": "The version.",
+      "required": true
+    },
+    "store": {
+      "type": "choice",
+      "about": "Where it goes.",
+      "required": true,
+      "values": [
+        "apple",
+        "google",
+        "other"
+      ]
+    },
+    "submittedOn": {
+      "type": "date",
+      "about": "The day it was sent to the store.",
+      "required": true,
+      "notFuture": true
+    },
+    "securityCheck": {
+      "type": "evidence",
+      "about": "The checks made, with the MASVS controls they answer.",
+      "required": true
+    },
+    "masvsEdition": {
+      "type": "text",
+      "about": "The MASVS edition used, for example v2.1.0.",
+      "required": true
+    },
+    "policy": {
+      "type": "source",
+      "about": "The store policy and the day it was read.",
+      "required": true
+    },
+    "inSteps": {
+      "type": "boolean",
+      "about": "Is it released to a part of the users first?",
+      "required": true
+    },
+    "notInStepsBecause": {
+      "type": "text",
+      "about": "Why everybody gets it at once."
+    },
+    "owner": {
+      "type": "person",
+      "about": "Who answers for it.",
+      "required": true
+    }
+  },
+  "rules": [
+    {
+      "id": "all-at-once-without-reason",
+      "kind": "need",
+      "when": {
+        "inSteps": false
+      },
+      "fields": [
+        "notInStepsBecause"
+      ],
+      "why": "A mistake reaches everybody at once."
+    }
+  ],
+  "example": [
+    {
+      "id": "app-1-4",
+      "app": "Example shop",
+      "version": "1.4.0",
+      "store": "google",
+      "submittedOn": "2026-12-03",
+      "securityCheck": "docs/mobile/1.4.0-masvs.md",
+      "masvsEdition": "v2.1.0",
+      "policy": {
+        "title": "Example page",
+        "url": "https://example.com/policy",
+        "checkedOn": "2026-12-01"
+      },
+      "inSteps": true,
+      "owner": "Ada Example"
+    }
+  ],
+  "exampleOn": "2026-12-31"
+}
