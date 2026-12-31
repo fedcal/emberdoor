@@ -13,7 +13,7 @@ import { artifactProblems } from '../lib/contract-rules.mjs';
 import { agentsHere } from '../lib/engagement-intake.mjs';
 import { loadSchema } from '../lib/emberdoor.mjs';
 import { gateRules, playbookWaves, unsignedKeys } from '../lib/playbook-gates.mjs';
-import { CORE, cashProject, cleanUp, put, temp } from './helpers/decision-project.mjs';
+import { CORE, cashProject, cleanUp, crossBorderProject, put, temp } from './helpers/decision-project.mjs';
 
 after(cleanUp);
 const PLUGINS = path.join(CORE, '..');
@@ -28,7 +28,7 @@ const DOCS = {
   'estimate.v1': () => ({ scope: 'Login', items: [{ label: 'Build', optimistic: 1, likely: 2, pessimistic: 3, unit: 'days' }], assumptions: [TEXT] }),
   'finding.v1': () => ({ id: 'F-1', severity: 'medium', title: 'No limit', summary: TEXT, failureScenario: 'Somebody tries every password.', confidence: 'high', verdict: 'confirmed' }),
 };
-const problems = (d) => artifactProblems(d.schema, loadSchema(d.schema), d);
+const problems = (d) => { const { schema } = [d].flat()[0]; return artifactProblems(schema, loadSchema(schema), d); };
 
 /** The project after the wave: what each task wrote, a signed review for its `signs`, and the receipt of a test run. */
 function done(wave, { seen, sign = true }) {
@@ -45,6 +45,10 @@ function done(wave, { seen, sign = true }) {
     fs.mkdirSync(path.join(root, '.emberdoor/metrics'), { recursive: true });
     fs.appendFileSync(path.join(root, '.emberdoor/metrics/events.jsonl'), `${JSON.stringify({ kind: 'artifact_written', file: `${wave.id}/${name}.json`, observed: name.replace(/\.review$/, ''), sha256: crypto.createHash('sha256').update(fs.readFileSync(file)).digest('hex') })}\n`);
   };
+  if (wave.gate.includes('legal_knows_every_new_country')) {
+    const { signals } = crossBorderProject(root);
+    write('tax-position-analyst.signals', signals.map((s) => ({ ...s, disposition: { outcome: 'dispatched', to: s.suggestedOwner, by: 'emberdoor-orchestrator' } })));
+  }
   for (const { agent, contract, signs } of wave.tasks) {
     const own = signs.length && contract === 'review.v1' ? null : contract ?? (wave.perFinding ? 'finding.v1' : 'handoff.v2');
     if (own) write(agent, { schema: own, producedBy: agent, ...DOCS[own](agent, wave.id) });

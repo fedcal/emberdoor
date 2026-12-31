@@ -41,6 +41,8 @@ with the country's own code. Do not fill the hole with the rules of another coun
 With more than one country, fill the register `cross-border-facts` and run
 `node "${CLAUDE_PLUGIN_ROOT}/scripts/crossborder-facts-check.mjs"`. It exits 0 with the status `review` while a question is open:
 copy each `ask:` line into your answer, and leave the row `answered: false` until somebody knows.
+A country the legal side was not told about is a `signal.v1`: `--signals` prints it, you write it with `blackboard_write` as
+`<your name>.signals`, and `--wave <wave>` answers 1 until it is there.
 
 ## 2. The dates
 

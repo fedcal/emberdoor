@@ -1,0 +1,24 @@
+# Emberdoor playbook — facts about other countries, not finished while the legal side does not know of a new one.
+id: cross-border-facts
+description: What the project has in other countries, each fact with its document, and each new country passed on to the legal side.
+goal: "{{goal}}"
+
+waves:
+  - id: facts
+    description: Write the facts down, check them, and tell the legal side about each country it has not heard of.
+    sequential:
+      - agent: tax-position-analyst
+        contract: handoff.v2
+    gate:
+      all_artifacts_valid: true
+      legal_knows_every_new_country: true
+      every_signal_has_a_disposition: true
+    on_gate_failure: redispatch_once_then_escalate
+
+escalate_to_user:
+  - A question about a country stays open and nobody named can answer it.
+  - A tax return or a payment is to be sent.
+
+notes:
+  - The second gate key runs `crossborder-facts-check.mjs --wave` of emberdoor-tax. It does not ask the agent.
+  - A wave that passes says that the facts have documents and that the notice was sent. It does not say that a tax is due.

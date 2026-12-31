@@ -40,7 +40,7 @@ three registers, the last one only with more than one country:
 |---|---|
 | `obligations` | the tax dates, on the project's one calendar, each with the authority's page and the day it was read |
 | `tax-positions` | each choice that touches tax: the facts, the official text, how sure a named person is, and the question for the adviser |
-| `cross-border-facts` | what you have in other countries: staff, servers, stock, customers, contracts. `crossborder-facts-check.mjs` lists the questions still open |
+| `cross-border-facts` | what you have in other countries: staff, servers, stock, customers, contracts. `crossborder-facts-check.mjs` lists the questions still open, and with `--wave` answers **1** until a signal has told `emberdoor-legal` about each new country |
 
 ```bash
 emberdoor.mjs register check obligations

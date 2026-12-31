@@ -8,7 +8,7 @@ import { after, test } from 'node:test';
 
 import { computedKeys, evaluateGate, gateKeys, gateRules, projectGates } from '../lib/playbook-gates.mjs';
 import { agentsHere } from '../lib/engagement-intake.mjs';
-import { CORE, cashProject, cleanUp, put, temp } from './helpers/decision-project.mjs';
+import { CORE, cashProject, cleanUp, crossBorderProject, put, temp } from './helpers/decision-project.mjs';
 
 after(cleanUp);
 const FINDING = { schema: 'finding.v1', producedBy: 'appsec-reviewer', id: 'F-1', severity: 'high', category: 'auth', failureScenario: 'Anybody can log in.', verdict: 'confirmed' };
@@ -50,6 +50,11 @@ function cash(sent) {
   put(root, '.emberdoor/blackboard/w/treasury-analyst.signals.json', signals.slice(0, sent));
   return root;
 }
+function newCountry(told) {
+  const { root, signals } = crossBorderProject(wave([REVIEW]));
+  if (told) put(root, '.emberdoor/blackboard/w/tax-position-analyst.signals.json', signals);
+  return root;
+}
 /** For each key: a wave that passes and one that fails. */
 const CASES = {
   all_artifacts_valid: [() => wave([REVIEW]), () => wave([{ schema: 'review.v1', producedBy: 'x' }])],
@@ -63,6 +68,7 @@ const CASES = {
   tests_written_before_implementation: [() => wave([signed('test-strategist')]), () => wave([signed('spring-engineer')])],
   no_stubbed_acceptance_criteria: [() => wave([signed('test-strategist')]), () => wave([{ ...signed('test-strategist'), verdict: 'block' }])],
   acceptance_criteria_verified_end_to_end: [() => wave([signed('e2e-engineer')]), () => wave([{ ...signed('e2e-engineer'), verdict: 'block' }])],
+  legal_knows_every_new_country: [() => newCountry(true), () => newCountry(false)],
   cash_forecast_adds_up_and_is_passed_on: [() => cash(2), () => cash(1)],
   scope_is_bounded: [() => wave([signed('context-broker')]), () => wave([REVIEW])],
 };

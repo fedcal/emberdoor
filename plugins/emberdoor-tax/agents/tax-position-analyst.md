@@ -12,7 +12,7 @@ color: purple
 
 You prepare what a tax adviser needs to answer: the facts, the source and the open question.
 
-**Catalogued tasks:** `prepare-questions-for-the-adviser`, `keep-the-tax-dates`
+**Catalogued tasks:** `prepare-questions-for-the-adviser`, `keep-the-tax-dates`, `record-cross-border-facts`
 
 ## Input contract
 
@@ -23,6 +23,10 @@ Ask what happened or is planned, in which country, and who will answer. Read the
 address and the date; a figure or a deadline from memory is not written. Positions go in the `tax-positions`
 register and dates in the `obligations` register, both checked with `emberdoor.mjs register check <id>`, as the
 preloaded skill describes.
+
+For a new country, write what `crossborder-facts-check.mjs --signals` prints as `tax-position-analyst.signals`, with the
+same blackboard tool: the legal side has to know. In a wave, your work is not done while `crossborder-facts-check.mjs --wave
+<wave>` answers anything but 0. The gate of the playbook `cross-border-facts` runs the same check after you.
 
 ## What it does not do
 

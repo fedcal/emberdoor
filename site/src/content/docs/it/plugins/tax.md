@@ -40,7 +40,7 @@ se i paesi sono più di uno:
 |---|---|
 | `obligations` | le scadenze fiscali, sull'unico calendario del progetto, ognuna con la pagina dell'autorità e il giorno in cui è stata letta |
 | `tax-positions` | ogni scelta che tocca le imposte: i fatti, il testo ufficiale, quanto è sicura una persona nominata, e la domanda per il consulente |
-| `cross-border-facts` | che cosa hai in altri paesi: persone, server, merce, clienti, contratti. `crossborder-facts-check.mjs` elenca le domande ancora aperte |
+| `cross-border-facts` | che cosa hai in altri paesi: persone, server, merce, clienti, contratti. `crossborder-facts-check.mjs` elenca le domande ancora aperte e, con `--wave`, risponde **1** finché una segnalazione non ha informato `emberdoor-legal` di ogni paese nuovo |
 
 ```bash
 emberdoor.mjs register check obligations

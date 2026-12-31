@@ -40,6 +40,14 @@ export function cashProject(root, { below = false } = {}) {
   if (made.status !== 0) throw new Error(made.stdout + made.stderr);
   return { root, signals: JSON.parse(script('cash-forecast-check.mjs', '--signals').stdout) };
 }
+/** A project with a customer in another country. `signals` are those the check of emberdoor-tax prints. */
+export function crossBorderProject(root) {
+  put(root, '.claude/settings.json', { enabledPlugins: { 'emberdoor-tax@emberdoor': true } });
+  put(root, '.emberdoor/registers/cross-border-facts.json', { register: 'cross-border-facts', rows: [{ id: 'xx', country: 'XX', topic: 'customers', answered: true, fact: 'One company buys there', source: 'https://example.com/list', saidBy: 'Ada Example' }] });
+  const r = spawnSync(process.execPath, [path.join(CORE, '..', 'emberdoor-tax', 'scripts', 'crossborder-facts-check.mjs'), '--root', root, '--signals'], { cwd: root, encoding: 'utf8', timeout: 30_000 });
+  if (r.status !== 0) throw new Error(r.stdout + r.stderr);
+  return { root, signals: JSON.parse(r.stdout) };
+}
 /** The environment without the marks of an agent's shell, so that a test says the same in CI and inside Claude Code. */
 export const plainEnv = (more = {}) => Object.fromEntries(Object.entries({ ...process.env, ...more }).filter(([k]) => !['CLAUDECODE', 'CLAUDE_CODE_SESSION_ID', 'AI_AGENT'].includes(k)));
 /** A person at a terminal who types `typed`. */

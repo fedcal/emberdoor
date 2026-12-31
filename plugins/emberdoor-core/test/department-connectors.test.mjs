@@ -1,4 +1,4 @@
-/** REQ-CONS-FIN-019 and -043: a tool that posts an entry to the books, or submits to a funder, is asked first and leaves a row. */
+/** REQ-CONS-FIN-019 and -043: a tool that posts an entry to the books, or submits to a funder or a tax authority (-025, the first half of criterion 3), is asked first and leaves a row. */
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import os from 'node:os';
@@ -21,7 +21,7 @@ const hook = (plugin, file, event, tool) => spawnSync(process.execPath, [path.jo
 });
 const rows = () => { try { return fs.readFileSync(path.join(root, '.emberdoor', 'audit', 'actions.jsonl'), 'utf8').trim().split('\n').map((l) => JSON.parse(l)); } catch { return []; } };
 
-for (const tool of ['mcp__books__create_journal_entry', 'mcp__books__post_journal', 'mcp__funder_portal__submit_cost_statement']) {
+for (const tool of ['mcp__books__create_journal_entry', 'mcp__books__post_journal', 'mcp__funder_portal__submit_cost_statement', 'mcp__tax_portal__submit_return', 'mcp__tax_portal__pay_tax']) {
   test(`${tool} is asked first, and leaves a row when it runs`, () => {
     const asked = hook('emberdoor-core', 'connector-gate.mjs', 'PreToolUse', tool);
     assert.equal(JSON.parse(asked.stdout).hookSpecificOutput.permissionDecision, 'ask');

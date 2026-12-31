@@ -99,6 +99,8 @@ finding without a failure scenario must not reach the user.
 `${CLAUDE_PLUGIN_ROOT}/playbooks/cash-forecast.yaml` — one wave with a gate that a script answers: a week below zero
 that nobody was told about keeps the wave open, whatever the agent reported.
 
+`${CLAUDE_PLUGIN_ROOT}/playbooks/cross-border-facts.yaml` — the same for a new country that the legal side was not told about.
+
 ## When a playbook is the wrong tool
 
 When the item list is discovered at runtime and every item gets the same treatment — auditing every

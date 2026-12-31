@@ -12,6 +12,7 @@
     "only_unrefuted_findings_advance": { "kind": "computed", "says": "every finding of the wave has a verdict; the refuted ones are named, and go no further" },
     "project_test_command_passes": { "kind": "computed", "says": "the newest receipt is of this commit, and its tests passed after the last edit" },
     "cash_forecast_adds_up_and_is_passed_on": { "kind": "script", "plugin": "emberdoor-economics", "script": "cash-forecast-check.mjs", "says": "the weekly cash forecast adds up, and a week below zero was told to those who must act on it" },
+    "legal_knows_every_new_country": { "kind": "script", "plugin": "emberdoor-tax", "script": "crossborder-facts-check.mjs", "says": "each fact about another country has its document, and the legal side was told of each new country" },
     "every_threat_has_a_mitigation_and_a_test": { "kind": "attested", "by": "emberdoor-dev:security-architect", "says": "each threat has a mitigation and a test that proves it" },
     "tests_written_before_implementation": { "kind": "attested", "by": "emberdoor-quality:test-strategist", "says": "the tests came before the code" },
     "no_stubbed_acceptance_criteria": { "kind": "attested", "by": "emberdoor-quality:test-strategist", "says": "no acceptance criterion is met by a stub" },
