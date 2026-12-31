@@ -1,141 +1,122 @@
 # Where the code of a task is: the fact `delivery`
 
-A design note of 31 December 2026, before any code. **Nothing here is built.** It stops at three decisions, at the end, because two rules that
-already exist cannot both be kept. For whoever builds the reader, and for D1 (merge) and D6 (going back and cancelling).
+Built on 31 December 2026, on `work/app-delivery-read`. For whoever works on D1 (merge), on D6 (going back and cancelling), and on writing a withdrawal in the delivery record.
 
 The fact answers one question of interface 1.3 in [the interfaces](../../../docs/requirements/app-tasks-interfaces.md): is the code of this task merged, in
-a test environment, live, or rejected? Until it is known, D6 cancels nothing and D1 shows no merge button. That has to stay so.
+a test environment, live, or rejected?
 
-## What exists already
+## What was decided
 
-| Piece | What it gives | What it does not give |
-|---|---|---|
-| The record of the delivery plugin, `delivery-step.v1`, on the branch `emberdoor/delivery` of the project's repository ([ADR-0009](../../../docs/adr/0009-record-and-check-delivery-on-the-users-platforms.md), section 11, still *proposed*) | the state of each task and release, and since when | proof. "Anyone who can write to the branch can add a well-formed step" |
-| `emberdoor delivery status --json` | that record, checked and turned into states | with a key, the release of the task: only the whole list has it |
-| `emberdoor delivery read <key> --json` | what GitHub shows now: the change is merged, open, none or not known; the deployments of a release | `mergeable`, who approved, and what is really running. It says "not known" for them |
-| `src/computer/tasks/delivery-program.mjs` | `status` for one key, offline | the difference between "not in the record" and "damaged"; the age; the release |
+1. **The record is read from the branch `emberdoor/delivery` on the remote, fetched now, with the delivery file of the main branch.** This follows the contract of the plugin ([ADR-0009](../../../docs/adr/0009-record-and-check-delivery-on-the-users-platforms.md), section 11, still *proposed*).
+   **Whoever can push to the repository can add a false step to that branch**, well formed and with nothing to give it away. So the record is never enough by itself: D1's own questions to GitHub (the pull request, its commit, its checks) stay mandatory.
+2. **A record that was not read does not stop the work before the merge** (the maintainer, 31 December 2026). Taking a task, its analysis, its approval and a pause go on, with a notice that can be seen.
+   A merge, a cancelling and every later step need a record that is `known`, confirmed, and read at that moment.
+3. **No cancelling without such a record**, as before. GitHub ties a change to a task only by the words "Closes #70", so "none is merged" alone is weak.
 
-**No version writes the record on a real project yet.** `ADAPTERS.facts` of the plugin is empty, and the branch that fills it, `work/delivery-facts-github`, was
-reviewed as not ready. So even with a perfect reader the answer on a real project stays "no record", and the merge button stays away.
+## The pieces
 
-## What a trial showed
-
-The plugin's own program was run on 31 December 2026 against its fake platform, in temporary folders. No network and no account.
-
-| Case | What `status` answers | So the reader |
-|---|---|---|
-| The branch was never made | `unknown`, exit 1, `record.tip` null, no problems | may say "no record" |
-| The steps of this task are damaged | **also `unknown`, exit 1**, with `problems` | must look at `problems` before it says that there is none |
-| The branch was removed or rewritten after this clone had seen it | the old steps, or `unknown`, with a problem | says "damaged", and never uses the old steps |
-| The local reference of the record was moved by hand, and never pushed | offline: believed, without a word. With `--fetch`: a problem | never asks offline when something depends on it |
-| Asked offline after somebody else recorded steps | the old answer, as if it were the present one | shows the time, or asks again |
-| The delivery file was changed in the working folder only | every step "belongs to another tenant" | does not use the file of the working folder |
-| Run in an empty folder with the delivery file of the main branch and the address of the remote | the whole record, right | can work without touching the project |
+| File | What it does |
+|---|---|
+| `src/computer/tasks/delivery-record.mjs` | reads the whole record from the remote, and asks GitHub about one task |
+| `src/core/tasks/delivery-answer.mjs` | says which of seven answers it is. Pure. The table `NOT_READ` has one cell for each answer: whether it counts as "not read" |
+| `src/services/tasks/record.mjs` | one reading for all the tasks, kept for ten seconds; gives the fact |
+| `src/core/tasks/steps.mjs`, `step-of.mjs` | `NEEDS` follows decision 2; a record that GitHub did not confirm offers nothing from the merge on |
 
 ## What is read, and from where
 
-This is the way if the first decision is A. All of it only reads.
+1. **The delivery file, from the main branch**, fetched now, by the reader that already does it for `tasks.json`. The delivery file may be read there; the writer of project files still refuses it.
+2. **The whole record.** The app makes an empty folder with that file and the address of the remote, runs `emberdoor delivery status --fetch --json` there, and removes it. Nothing is read from or written in the project's own `.git`: a reference moved there by hand counts for nothing.
+   From the project's `.claude/settings.json` and `settings.local.json` only one thing is taken: whether the delivery plugin is on or off there, because the program asks the folder that it runs in.
+3. **The word of GitHub on the change of one task**, with `emberdoor delivery read <key> --repository <owner/name> --json`, through the person's own `gh`. Only for a reading of now, never to draw a list.
 
-1. **The delivery file, from the main branch**, fetched now, as `main-branch-file.mjs` does for `tasks.json`. That module accepts two names today and needs a third.
-2. **The whole record, once for all the tasks of the project.** The app makes an empty folder, puts that file and the address of the remote in it, runs `emberdoor delivery status --fetch --json`
-   there, and removes it. Nothing is written in the project: `--fetch` in the project itself would move a reference and write a file in `.git`.
-   What is lost: a new folder never saw the branch before, so it cannot tell that the branch was rewritten. To keep that, the app remembers the last commit of the record that it saw.
-3. **What GitHub shows of this one task,** with `emberdoor delivery read <key> --json`, through the person's `gh`, only for a task that is an issue of the repository in the file.
-
-The two answers are kept beside each other, each with its time. One never fills a hole of the other.
-
-A task counts only when the tracker of the file is its own platform and place: issue 70 of another repository is another task.
-For a task `in_release` the state is that of its release: the one that the last step of the task names. When that release is not in the record, `in_release` stays, and the page says that its state is not known.
-
-## How old it may be
-
-- **To draw a page:** one reading for all the tasks, shared for ten seconds, as for the rules of the approvals. The list of tasks never starts one reading for each row. The time is always shown.
-- **Before anything is offered that cannot be taken back, and again at the press** (merge, publish, trial, production, cancel): read now. No older answer counts.
-- When a reading takes too long it is "not read". It is not tried again by itself.
+The two words are kept apart. One never fills a hole of the other.
 
 ## Every answer
 
-`fact` is what `stepOf` gets. "Not read" is told by the name `delivery` in `unread`, as interface 1.3 already has it. A new field beside it, `deliveryRead`, says which answer it was, why, and when, so the page can say it.
+| Answer | When | `delivery` | In `unread` | Before the merge | Merge, cancel, later |
+|---|---|---|---|---|---|
+| `known`, confirmed | the record has the task and no problem, and GitHub says the same | the state | no | goes on | allowed, each with its own checks |
+| `known`, not confirmed | the same, and GitHub gave no answer, or shows less | the state | no | goes on | no |
+| `no-record` | the remote answered: no branch, or a branch without this task, and nothing wrong with it | null | no | goes on | no |
+| `not-used` | the main branch has no delivery file, or the folder is no repository | null | no | goes on | no |
+| `not-of-this-project` | the task is only on this computer, or of another platform or place than the delivery file names | null | no | goes on | no |
+| `not-read` | no plugin, too old, off; no network; a refusal; too long; an answer that is not understood | null | yes | goes on, with the notice | no |
+| `damaged` | `problems` is not empty, or the branch lost a commit that this app had read | null | yes | goes on, with the notice | no |
+| `contradictory` | the record and GitHub cannot both be right, also when both are asked again | null | yes | goes on, with the notice | no |
 
-| Answer | When | `fact` | In `unread` | What the app does |
+`status` answers `unknown` both for a task without steps and for one whose steps are damaged. Only `problems` tells them apart, so it is looked at first.
+
+**When GitHub confirms, and when it contradicts:**
+
+| The record says | GitHub: merged | open | none, in a list given whole | not known |
 |---|---|---|---|---|
-| `known` | the record was read whole, has no problem, and has the task; GitHub does not say otherwise | `{ state, since }` | no | the step follows. D1 may offer the merge at `mergeable`; D6 may cancel before the merge |
-| `known`, GitHub not read | the same, and GitHub gave no answer or shows less | `{ state, since }` | no | the step follows, and the page says that GitHub did not confirm it. No merge and no cancelling |
-| `no-record` | the remote answered: the branch is not there, or it is there without this task, and nothing is wrong with it | null | no | taking, analysis and approval go on. No merge, no cancelling: "no record" does not mean "not merged" |
-| `not-used` | the main branch has no delivery file | null | no | as `no-record`; the page says that this project does not record its deliveries |
-| `not-of-this-project` | the task is only on this computer, or is of another platform or place | null | no | as `no-record`. Nothing is asked |
-| `not-read` | no plugin, one that is too old or switched off; no Node.js; no network; the remote refuses; the time ran out; an answer that is not understood | null | yes | nothing is offered that needs it (decision 2). The page says why, with "Read again" |
-| `damaged` | `problems` is not empty, or the branch does not contain the commit that was last seen | null | yes | as `not-read`, and the page names the file. The steps are not shown as true |
-| `contradictory` | the record and GitHub cannot both be right, below | null | yes | both are shown with their times. No step after the merge, no merge, no cancelling. Nobody wins |
-
-A state that the app does not know stays a word of the record, and `stepOf` already answers "not known" with that word.
-
-**Contradictory** is only what cannot be explained by time:
-
-- GitHub: a change of this task is merged. The record: a state before `merged`, also after a second reading of both.
-- The record: `merged` or later. GitHub: it gave the whole list of changes, and none of this task is merged.
-- The record: `cancelled`. GitHub: its change is merged.
-
-A new open change on a merged task is no contradiction. A list that was cut is "not read", not "none".
+| before the merge, `blocked`, `cancelled` | contradictory | confirmed | confirmed | not confirmed |
+| `mergeable` | contradictory | confirmed | not confirmed | not confirmed |
+| `merged`, `in_release`, `delivered` | confirmed | not confirmed | contradictory | not confirmed |
+| `replaced`, or a word that the app does not know | not confirmed | not confirmed | not confirmed | not confirmed |
 
 ## Not copied from the branch that was refused
 
-The review of `work/delivery-facts-github` found that states were given without their facts. The reader keeps these rules, and each gets a test:
+- The app takes no `mergeable` from GitHub. D1 looks at the checks by itself.
+- "May not see it", an empty body, a change from a fork that was not counted and a list that was cut are "not known", never "none".
+- A list of the record is taken whole or not at all: an entry that is not understood could be the one that counts.
 
-- A pipeline that never started, or is between two jobs, is not green. The reader takes no `mergeable` from GitHub at all; D1 looks at the checks by itself.
-- "May not see it", an empty body and a list that was cut are "not read", never "there is none".
-- Two readings that belong together are compared by commit. When the branch moved in between, it is read once more, and then it is "not read".
-- GitHub ties a change to a task by the words "Closes #70", which the author of the change writes. So "none is merged" is weak, and never enough to cancel.
+## A second kind of file on the same branch
 
-## What D6 and D1 will have to change
+For the withdrawal of an approval, which is not built here. One fetch, two readings:
 
-| Slice | Today | Needed |
+- Add the name of the folder to `ALSO` in `delivery-record.mjs`. `tasks.record.read({ fresh: true })` then answers `{ state: 'read', others: { '<folder>': [{ path, state: 'read' | 'damaged', text }] }, readAt, … }`.
+- `state` is `not-read`, with the same reasons, or `not-used`: neither is "there is no withdrawal". Damaged steps of the delivery do not hide the other files. `rewritten` is true when the branch lost a commit that was read before: then a withdrawal may be missing.
+- **The plugin finds a problem in every place of the branch that it does not know**, and then the whole record is `damaged` for everybody, and its engine stops too. Today it knows `tasks/`, `releases/` and `decisions/<key>/<id>.json`. A new folder needs the plugin first, in every version that a team uses.
+
+## What D6 and D1 have to change
+
+Tried on 31 December 2026 in a throw-away copy: both branches joined this one without a conflict, and their tests passed before the change. With the change and the fixtures below, they passed again.
+
+**D6, `core/tasks/back.mjs`**
+
+```js
+import { isConfirmed } from './delivery-answer.mjs';
+const NEEDED = Object.freeze(['mapped', 'approvals', 'analysis', 'run']);          // without 'delivery'
+const whyNoCancel = ({ delivery, deliveryRead }) => (delivery ? 'not-confirmed' : deliveryRead?.answer ?? 'merge-not-known');
+const cancelling = (facts) => (isConfirmed(facts) && isMergedBy(facts) === false ? { can: ['cancel'], cannot: [] } : { can: [], cannot: not(whyNoCancel(facts), 'cancel') });
+// cancelled(): opening again waits for the record, which may say that the task is cancelled there
+const why = facts.unread.includes('delivery') ? facts.deliveryRead?.answer ?? 'not-read' : facts.delivery?.state === 'cancelled' ? 'by-record' : hasStandingYes(facts) ? 'stands' : null;
+```
+
+- `parts/taskBack/computer.mjs`, in `situation`: `tasks.facts.read(id, { fresh: true })`. It serves the page, the preparation and the press.
+- `parts/taskBack/words.mjs`: `taskBack.why.<answer>` for `no-record`, `not-used`, `not-of-this-project`, `not-read`, `damaged`, `contradictory` and `not-confirmed`, below.
+- Tests: `deliveryRead: { answer: 'known', confirmed: true }` beside every `delivery` of the fixtures; `delivery` leaves the list of what takes every way away; rows for each answer.
+
+**D1**
+
+- `core/tasks/merge.mjs`, `whyNotYet`: when the step is right and nothing is missing, `isConfirmed(facts) ? null : { why: ['task.why.record-only', {}], missing: ['delivery'] }`.
+- `parts/taskMerge/computer.mjs`, in `notYetOf`: `tasks.facts.read(id, { fresh: true })`. It serves the page and the press.
+- Tests: the same field in `FACTS`; a row for `confirmed: false` and one for `null`. The questions to GitHub about the pull request, its commit and its checks stay as they are.
+
+## Limits
+
+- **No version of the plugin writes the record on a real project yet.** `ADAPTERS.facts` is empty and `work/delivery-facts-github` was not ready. Until then the answer there is `no-record`, and no merge button and no cancelling appear.
+- **A task of Jira is never confirmed**, because the plugin reads the changes of GitHub issues only. So with decision 2 the app merges and cancels no task of Jira, even with a good record.
+- In a repository with more pull requests than the plugin reads (four pages of fifty), "none" is never certain: a task without any change is not cancelled from the app there.
+- The plugin gives one change for each task, the newest. When an older one was merged, a newer one is open and the record is behind both, GitHub's "open" confirms a record that is wrong.
+- Right after a merge the record is behind until the engine has run, and the answer is `contradictory` for that time.
+- One damaged step closes the merges of the whole project. That is on purpose: a record that somebody changed is not believed in part.
+- That the branch was written again is noticed only while the app runs. After a restart of the app the new branch is the first one that it sees. Kept on the disk, a team that starts its record again would find every task closed for good.
+- `src/computer/tasks/delivery-program.mjs` is older, is used by nothing, and has the two faults that the trial found: it takes the local reference as it is, and does not tell damaged steps from none.
+
+## Words
+
+Proposals. Only the last one is in the app, as `task.why.record-only`, because the step already needs it; the others wait for D6 and D1.
+
+| Answer | English | Italian |
 |---|---|---|
-| D6, `core/tasks/back.mjs` | null is `merge-not-known`, with a text that says "the app has read no delivery record". `delivery` in `unread` takes every way back away, also the pause | a text of its own for `no-record`, `not-used`, `not-read`, `damaged` and `contradictory`. Cancelling needs `known`, confirmed and read now. The pause only if decision 2 says so |
-| D6, `parts/taskBack/computer.mjs` | `tasks.facts.read(id)` | the same with "read now", when it prepares and when it sends |
-| D1, `core/tasks/merge.mjs` | `whyNotYet` needs the step `ready-to-merge` and nothing missing | also `known`, confirmed. The reasons above in place of only "missing" |
-| D1, `parts/taskMerge/computer.mjs` | `tasks.facts.read(id)` | the same with "read now", for the page and at the press |
-| Both | | a test for each answer of the table: only `known` lets anything through |
+| `no-record` | The delivery record says nothing of this task, so the app does not know whether its code is merged. | Il registro della consegna non dice nulla di questa attività, quindi l’app non sa se il codice è già unito. |
+| `not-used` | This project does not record its deliveries. | Questo progetto non tiene un registro della consegna. |
+| `not-read` | The delivery record could not be read. | Il registro della consegna non si è potuto leggere. |
+| `damaged` | The delivery record has a problem, so nothing in it is used. | Il registro della consegna ha un problema, quindi l’app non ne usa nulla. |
+| `contradictory` | The delivery record and GitHub say different things. Look at both before you go on. | Il registro della consegna e GitHub dicono cose diverse. Guardali tutti e due prima di andare avanti. |
+| `not-of-this-project` | The delivery record of this project is not about this task. | Il registro della consegna di questo progetto non riguarda questa attività. |
+| not confirmed | Only the delivery record says this. The platform did not confirm it. | Lo dice solo il registro della consegna. La piattaforma non l’ha confermato. |
 
-## Decisions that are open
-
-### 1. Which branch may the record be read from?
-
-The order for this work says that a record counts only when it is read **from the main branch**. The contract of the plugin keeps it on **a branch of its own**, `emberdoor/delivery`, which never
-enters the main one. Both cannot be kept, and the difference is about trust: the main branch is usually protected, while whoever can push can usually add a step to the other.
-
-| Option | What it gives | What it costs |
-|---|---|---|
-| **A. The record from `emberdoor/delivery` on the remote, fetched now; the delivery file from the main branch** *(recommended)* | the format that exists, and nothing local counts | somebody who can push can write a false step. It opens no merge by itself: D1 still asks GitHub for the pull request and its checks, and a merge that GitHub knows of contradicts the record |
-| B. Only from the main branch, to the letter | the strongest place | always "no record" with the plugin of today. The engine would have to commit each step to the main branch, against ADR-0009 and ADR-0013: those commits would change the version that was tried |
-| C. As A, and only when GitHub says that the branch is protected | a false step is harder | one more question to GitHub, and no merge from the app where the plan has no such protection. It can be added later without changing A |
-
-### 2. What still works when the record could not be read?
-
-Today no reader exists, so nothing is ever "not read". With one, interface 1.3 takes the main button away for **taking a task, its analysis, its approval** and "bring the two together" whenever the remote does not answer, and D6 takes the pause away too.
-Tried with `stepOf`: a task to take has the button `taskTake` with "no record", and no button with "not read". So a person without a network, or without the plugin, could do nothing.
-
-| Option | What it gives | What it costs |
-|---|---|---|
-| A. Keep the rule as it is | nobody works on a task that may be further on | without a network, or without the plugin, no task has a main button |
-| **B. Before the merge go on, and say that the record was not read; from the merge on, and for cancelling, "known and read now"** *(recommended)* | the daily work does not depend on the record | an agreed table changes (`NEEDS` in `steps.mjs`, `NEEDED` in `back.mjs`). Somebody may take a task that is already merged; the platform is read again before that write |
-
-### 3. May a task without a record be cancelled?
-
-With A and B above, a project that does not use the record can never cancel a task from the app.
-
-| Option | What it gives | What it costs |
-|---|---|---|
-| **A. No, as today** *(recommended)* | merged code is never hidden | those projects cancel on their platform |
-| B. Yes, when GitHub gave the whole list and no change of the task is merged | cancelling works everywhere | a merged change without "Closes #70" is not seen, and its task can be cancelled |
-
-## Words that would be new
-
-Proposals, not in the app. Each exists in English and Italian when the decisions are made.
-
-- `no-record`: "The delivery record says nothing of this task, so the app does not know whether its code is merged."
-- `not-used`: "This project does not record its deliveries."
-- `not-read`: "The delivery record could not be read."
-- `damaged`: "The delivery record has a problem, so nothing in it is used."
-- `contradictory`: "The delivery record and GitHub say different things. Look at both before you go on."
-- GitHub did not confirm: "Only the delivery record says this. GitHub did not confirm it."
+The notice before the merge is the one that the page already has: "Not read: the delivery record. What is said here may be incomplete." / «Non letto: il registro della consegna. Quello che è scritto qui può essere incompleto.»
