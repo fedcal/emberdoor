@@ -70,7 +70,7 @@ describe('one path from the request to the checked page', () => {
 
 /** Runs a printed command the way it is written, without a shell: `node "<script>" args`. */
 function runPrinted(skill, line, cwd) {
-  const words = [...line.matchAll(/"([^"]*)"|(\S+)/g)].map((m) => (m[1] ?? m[2]).replace('${CLAUDE_SKILL_DIR}', path.join(SKILLS, skill)));
+  const words = [...line.matchAll(/"([^"]*)"|'([^']*)'|(\S+)/g)].map((m) => (m[1] ?? m[2] ?? m[3]).replace('${CLAUDE_SKILL_DIR}', path.join(SKILLS, skill)));
   assert.equal(words[0], 'node');
   if (words[1].endsWith('check-look.mjs')) words.push('--today', RULES_DAY);
   return spawnSync(process.execPath, words.slice(1), { cwd, encoding: 'utf8' });
@@ -107,6 +107,27 @@ describe('design-direction, as printed', () => {
     const rules = JSON.parse(page('design-direction/data/look-rules.json')).rules;
     const text = page('design-direction/references/look-rules.md');
     for (const r of rules) { assert.ok(text.includes(`\`${r.id}\``), r.id); assert.ok(text.includes(r.expiry)); for (const s of r.source) assert.ok(text.includes(s.url), s.url); }
+  });
+});
+
+describe('design-palette, where a palette can start, as printed', () => {
+  test('every command runs on the examples of the page', () => {
+    const text = page('design-palette/references/starting-points.md');
+    const [seeds, states] = blocks(text, 'json');
+    const root = fs.mkdtempSync(path.join(tmp, 's-'));
+    const put = (f, body) => { fs.mkdirSync(path.dirname(path.join(root, f)), { recursive: true }); fs.writeFileSync(path.join(root, f), body); };
+    put('logo.svg', '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1 1"><path fill="#0b5fff" d="M0 0h1z"/></svg>');
+    put('brief.md', 'We run a night pharmacy. It must feel calm and awake. No red: it looks like an emergency room.');
+    put('seeds.json', seeds);
+    put('states.json', states);
+    put('src/styles/palette.css', ':root{--color-surface-default:#fff}[data-theme=dark]{--color-surface-default:#111}.is-paid::before{content:"ok";color:var(--color-text-success)}');
+    const lines = [...commands(text), ...commands(page('design-palette/SKILL.md')).filter((l) => l.includes('check-state-map'))];
+    assert.equal(lines.length, 8);
+    for (const line of lines) { const r = runPrinted('design-palette', line, root); assert.equal(r.status, 0, `${line}\n${r.stdout}${r.stderr}`); }
+  });
+  test('the page explains every line that asks for an answer', () => {
+    const text = page('design-palette/references/starting-points.md');
+    for (const tag of ['NOT DECIDED', 'NOT RECOLOURED', 'WARNING', 'CHANGED', 'SAME INTENT?', 'NOT READ', 'TWO TOKENS', 'TWO STATES', 'NOT THE MAP', 'COLOUR ALONE', 'CANNOT TELL']) assert.ok(text.includes(tag), tag);
   });
 });
 

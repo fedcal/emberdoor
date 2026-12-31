@@ -53,7 +53,7 @@ function walk(root, closed, dir = '') {
 }
 
 /** Tracked and new files, as git sees them; a plain walk where there is no git. `closed` are folders nobody could open. */
-function listFiles(root) {
+export function listFiles(root) {
   const closed = [];
   let listed;
   try {
@@ -102,6 +102,14 @@ function linkLeadsOut(root, full) {
   try { return path.relative(realpathSync(root), realpathSync(full)).split(path.sep)[0] === '..'; } catch { return false; } // a broken link leads nowhere
 }
 
+/** Why a file is not the project's own work: 'excluded', 'vendored', 'fixture' or 'generated'; null when it is. */
+export function leftOut(file, { drop = [], includeFixtures = false } = {}) {
+  if (drop.some((m) => m(file.replace(/\/$/, '')))) return 'excluded';
+  if (VENDORED.test(`${file.replace(/\/$/, '')}/`)) return 'vendored';
+  if (!includeFixtures && FIXTURE.test(file)) return 'fixture';
+  return GENERATED_NAME.test(file) ? 'generated' : null;
+}
+
 /**
  * { files: [{ file, lang, text }], left: { generated, vendored, fixture, excluded }, unread: { Ruby: ['a.rb'] } }
  */
@@ -115,7 +123,7 @@ export function readSources(root, { exclude = [], includeFixtures = false } = {}
     const full = path.join(root, file); const bare = file.replace(/\/$/, '');
     let stat;
     try { stat = lstatSync(full); } catch (e) { if (e.code !== 'ENOENT') unread('could not be opened', file); continue; } // ENOENT: deleted, still in the index
-    const skip = drop.some((m) => m(bare)) ? 'excluded' : VENDORED.test(`${bare}/`) ? 'vendored' : !includeFixtures && FIXTURE.test(file) ? 'fixture' : GENERATED_NAME.test(file) ? 'generated' : null;
+    const skip = leftOut(file, { drop, includeFixtures });
     if (stat.isDirectory()) { if (skip) out.left[skip] += 1; else unread('repository inside this one', bare); continue; }
     if (stat.isSymbolicLink()) { if (!skip && linkLeadsOut(root, full)) unread('link that leads out of the repository', file); continue; }
     if (!stat.isFile()) continue;

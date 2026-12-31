@@ -42,7 +42,7 @@ lightness, so they come close to each other in any palette. Text relies on its w
 
 ## Limits
 
-- The simulation is a model: Machado, Oliveira and Fernandes, "A Physiologically-based Model for
+- The simulation is a model. For protan and deutan vision: Machado, Oliveira and Fernandes, "A Physiologically-based Model for
   Simulation of Color Vision Deficiency", IEEE TVCG 15(6), 2009, pp. 1291-1298
   ([matrices](https://www.inf.ufrgs.br/~oliveira/pubs_files/CVD_Simulation/CVD_Simulation.html)), at full
   severity. Most people with a deficiency have a milder form.
@@ -51,8 +51,11 @@ lightness, so they come close to each other in any palette. Text relies on its w
   thinks they skipped the sRGB decoding, which matters mostly for very dark and very light colours.
   The same review advises the model for milder forms rather than full dichromacy, which is what
   severity 1.0 asks of it.
-- For tritan vision the paper, as that review quotes it, simulates tritanomaly "only as an
-  approximation" and does not model tritanopia; it was not tested with tritan observers.
+- For tritan vision: Brettel, Viénot and Mollon, "Computerized simulation of color appearance for
+  dichromats", JOSA A 14(10), 1997, which was made for it. The numbers are those of
+  [libDaltonLens](https://github.com/DaltonLens/libDaltonLens) (public domain, read 2026-12-31), and a test
+  reproduces that project's reference pictures: 729 colours, each within one step of 255. That shows
+  that the method is applied as published, not that it is what a tritan observer sees.
 - A model does not replace a test with people.
 - The hue windows that make a colour "a red" or "an amber" are a convention written into the script.
 - Understanding SC 1.4.1 (read 2026-12-17) accepts a 3:1 difference in luminance between two colours as a
