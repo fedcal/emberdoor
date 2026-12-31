@@ -64,7 +64,10 @@ function parse(argv) {
   return o;
 }
 
-/** Without --root: the nearest folder upwards that holds a state folder or a repository, else the current one. */
+/**
+ * Without --root: the nearest folder upwards that holds a state folder or a repository, else the current one.
+ * The project root the kernel knows is not used: in a worktree it is the main checkout, with other files.
+ */
 function projectRoot(given) {
   if (given !== undefined) return path.resolve(given);
   for (let dir = process.cwd(); ; dir = path.dirname(dir)) {
@@ -172,6 +175,18 @@ function status(root, settings, out) {
   return s.fresh ? 0 : 1;
 }
 
+/** For `emberdoor doctor`: `{ state: 'absent' | 'fresh' | 'stale' | 'could-not-measure', why, hint }`. Never throws, writes nothing. */
+export function graphState(root) {
+  const hint = buildHint(root);
+  try {
+    if (!hasState(root) || readText(root) === null) return { state: 'absent', why: '', hint };
+    const s = compare(root, readSettings(root));
+    return s.fresh ? { state: 'fresh', why: '', hint } : { state: 'stale', why: s.moved.join('; ') || 'the graph file itself differs from what the tree gives', hint };
+  } catch (err) {
+    return { state: 'could-not-measure', why: clean(err instanceof CouldNotMeasure ? err.message : err.code || err.message), hint };
+  }
+}
+
 // JSON escapes only the first 32 control characters; the others move a cursor all the same.
 const printable = (json) => json.replace(/[\u007f-\u009f\u2028\u2029\u202a-\u202e\u2066-\u2069]/g, (c) => `\\u${c.charCodeAt(0).toString(16).padStart(4, '0')}`);
 
@@ -194,14 +209,14 @@ function ask(root, settings, command, o, out) {
   return result.code;
 }
 
-export function run(argv, { root: given, out = (s) => process.stdout.write(`${s}\n`) } = {}) {
+export function run(argv, { out = (s) => process.stdout.write(`${s}\n`) } = {}) {
   try {
     const o = parse(argv);
     const [command, ...rest] = o.args;
     if (o.help || command === 'help') { out(USAGE); return 0; }
     const [least, most] = Object.hasOwn(QUESTIONS, command ?? '') ? QUESTIONS[command] : ['build', 'status'].includes(command) ? [0, 0] : [1, 0];
     if (rest.length < least || rest.length > most) { out(USAGE); return 2; }
-    const root = projectRoot(o.root ?? given);
+    const root = projectRoot(o.root);
     if (!fs.existsSync(root) || !fs.statSync(root).isDirectory()) throw new CouldNotMeasure('--root is not a folder');
     const settings = readSettings(root);
     if (command === 'build') return doBuild(root, settings, o, out);

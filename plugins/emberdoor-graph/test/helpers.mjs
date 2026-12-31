@@ -2,7 +2,8 @@
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { execFileSync } from 'node:child_process';
+import { execFileSync, spawnSync } from 'node:child_process';
+import { fileURLToPath } from 'node:url';
 import { run } from '../lib/cli.mjs';
 
 /** A project that ran `emberdoor init`: `state: false` makes one that did not. */
@@ -33,3 +34,16 @@ export const jsSmall = () => project({
   'b.mjs': "import { a } from './a.mjs';\n",
   'c.mjs': "\nexport { a } from './a';\n",
 });
+
+export const PLUGINS = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
+export const KERNEL = path.join(PLUGINS, 'emberdoor-core', 'bin', 'emberdoor.mjs');
+export const OWN = path.join(PLUGINS, 'emberdoor-graph', 'scripts', 'graph.mjs');
+const home = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'graph-home-')));
+
+/** A script of a plugin in its own process, for a person with no settings of their own. */
+export function node(root, script, ...args) {
+  const env = { ...process.env, HOME: home, USERPROFILE: home, EMBERDOOR_PROJECT_DIR: root };
+  delete env.CLAUDE_CONFIG_DIR;
+  const r = spawnSync(process.execPath, [script, ...args], { cwd: root, env, encoding: 'utf8' });
+  return { code: r.status, out: r.stdout, err: r.stderr };
+}
