@@ -82,8 +82,12 @@ function read(root, flags, on) {
 
 function turn(root, on) {
   if (!on) {
-    switchTranscripts(root, false);
-    return { code: 0, text: `Off for this project.${forgetTranscripts(root) ? ' The index is deleted.' : ''}` };
+    // The index first: it goes also when the switch cannot be written.
+    const deleted = forgetTranscripts(root) ? ' The index is deleted.' : '';
+    try { switchTranscripts(root, false); } catch {
+      return { code: 2, text: `${switchFile()} cannot be read or written, so it stays as it is. While it cannot be read, transcripts are not searched. Repair it or remove it.${deleted}` };
+    }
+    return { code: 0, text: `Off for this project.${deleted}` };
   }
   if (AGENT_SHELL.some((k) => process.env[k]) || !process.stdin.isTTY || !process.stdout.isTTY) {
     return { code: 1, text: 'Not switched on: transcripts hold everything you typed, so only you decide. Run `emberdoor memory recall --on` in a terminal of your own.' };

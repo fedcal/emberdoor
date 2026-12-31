@@ -19,7 +19,7 @@ import { ignoreFolder } from '../fact-cache.mjs';
 import { readSince } from '../orchestration/run.mjs';
 import { readInside, safeWrite } from '../safe-write.mjs';
 
-const FORMAT = 2;
+const FORMAT = 3;
 const MAX_MESSAGE = 20_000;
 /** Larger than the limit of the hooks, which have to answer at once: the longest session is the one most worth searching. */
 const MAX_SESSION_BYTES = 1024 * 1024 * 1024;
@@ -33,8 +33,11 @@ const places = (root) => { const own = keyFolder(); return { transcripts: path.j
 
 export const wordsOf = (text) => [...new Set((String(text).normalize('NFC').toLowerCase().match(/[\p{L}\p{N}_][\p{L}\p{N}_.-]*/gu) ?? []).map((w) => w.replace(/[.-]+$/, '')).filter((w) => w.length > 1))];
 
-/** What Claude Code puts into a message of the person: commands run with `!` and what they printed, notes. */
-const NOT_TYPED = /<(system-reminder|task-notification|bash-input|bash-stdout|bash-stderr|local-command-stdout|local-command-stderr)>[\s\S]*?(?:<\/\1>|$)/g;
+/**
+ * What Claude Code puts into a message of the person: notes, commands run with `!` and what they printed. The output
+ * can hold any text, also a closing tag, so nothing after the start of it counts as typed.
+ */
+const NOT_TYPED = /<(?:bash-input|bash-stdout|bash-stderr|local-command-stdout|local-command-stderr)>[\s\S]*$|<(system-reminder|task-notification)>[\s\S]*?(?:<\/\1>|$)/g;
 const DAY_AND_TIME = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}/;
 
 /** What a person or the model wrote in this record, or ''. */
@@ -76,7 +79,10 @@ function indexed(place, name, root) {
   const result = { ...next, offset };
   if (offset !== known.offset) {
     ignoreFolder(place.own, place.own);
+    fs.mkdirSync(place.index, { recursive: true, mode: 0o700 });
     safeWrite(place.own, kept, JSON.stringify(result), { mode: 0o600 });
+    // One made by an earlier version may be open to others, and its file names are session ids.
+    for (const dir of [path.dirname(place.index), place.index]) if (fs.statSync(dir).mode & 0o077) fs.chmodSync(dir, 0o700);
   }
   return result;
 }

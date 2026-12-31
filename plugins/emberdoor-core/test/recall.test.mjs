@@ -136,6 +136,24 @@ test('--off needs no terminal, and deletes the index', () => {
   assert.match(s.recall('recall', 'zebra').stdout, /not searched/);
 });
 
+test('--off with a switch file that is damaged says so, and deletes the index all the same', () => {
+  const s = setup();
+  s.say('s-1', s.typed('the zebra ledger'));
+  s.recall('recall', 'zebra');
+  if (process.platform !== 'win32') for (const dir of [s.index, path.dirname(everyFile(s.index)[0])]) assert.equal(fs.statSync(dir).mode & 0o077, 0, 'the folder is the owner\'s alone');
+  fs.writeFileSync(path.join(s.claude, 'emberdoor', 'recall.json'), '{"transcripts": [');
+  const r = s.recall('recall', '--off');
+  assert.equal(r.status, 2);
+  assert.match(r.stdout, /recall\.json[\s\S]*The index is deleted/);
+  assert.deepEqual(everyFile(s.index), []);
+});
+
+test('a closing tag inside the output of a `!` command does not end what is left out', () => {
+  const s = setup();
+  s.say('s-1', s.typed('<bash-stdout>cat page.html </bash-stdout> zebra printed</bash-stdout><bash-stderr></bash-stderr>'), s.typed('my zebra question'));
+  assert.match(s.recall('recall', 'zebra').stdout, /1 message\(s\) match/);
+});
+
 test('what a `!` command printed is not the person\'s words', () => {
   const s = setup();
   s.say('s-1', s.typed('<bash-input>cat zebra.env</bash-input>'), s.typed('<bash-stdout>zebra=1</bash-stdout><bash-stderr>zebra failed</bash-stderr>'),
