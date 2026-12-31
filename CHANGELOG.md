@@ -49,8 +49,16 @@ lockstep: one release number, one tag `vX.Y.Z`.
 - **`emberdoor-mobile`, a new incubating plugin (M51 to M54).** Android, iOS, React Native, Flutter, store listing and
   release plan checks, with the agent `mobile-engineer` and pipeline templates for each. A store release plan's
   `rollback` field takes a closed list of values. The workflows have not run on GitHub.
-- **Stack packs (M45, M47 to M50).** New packs `react-next`, `jvm`, `angular`, `go`, `dotnet` and `python`, with
-  their checks and pipeline templates, and the agent `react-next-engineer`.
+- **Stack packs (M45, M47 to M50).** New packs `react-next`, `jvm`, `angular`, `go`, `dotnet` and `python` in
+  `emberdoor-dev`, run by `emberdoor stacks check`, and the agent `react-next-engineer`. Each pack reads files and
+  starts nothing; what cannot be told exits 2. Go reads the `toolchain` line and the report of `govulncheck` with the
+  exit code of its run; Python the build table, the version cap, unpinned requirements, possible unsafe loads and how
+  the package is published; .NET nullable, the NuGet audit settings and the last restore. React and Next.js reads
+  secrets under `NEXT_PUBLIC_`, tracked `.env` files, where authorization is done, image and Server Action settings
+  and a dated list of advisories; a check that reads code by its text is never a pass.
+- **CI templates for Go, Python, .NET and React** in the `scaffold-pipeline` skill, with a PyPI Trusted Publishing
+  workflow and Dockerfiles for Go and ASP.NET. They have not been run on GitHub, and no image was built from the
+  Dockerfiles. They have no secret scan, no SBOM and no coverage threshold.
 
 ### Changed
 
@@ -58,6 +66,10 @@ lockstep: one release number, one tag `vX.Y.Z`.
   it repeated the titles of some Annex A controls, and its sentences were close to standards that are sold. The numbers and the
   control ids are the same, so the records you already have still match. Each of these 20 controls now says that the text was
   not read and that the check is ours. For the exact words, use your own copy.
+- **Security is no longer offered as a reason to choose Emberdoor.** Its shell rules stopped 30 of 50 disguised
+  destructive commands (60%), under the 70% fixed before the run (D169).
+- For contributors: `release-tags --check` fails when a released section of this file differs from the one at its tag,
+  and exits 2 when the tag cannot be read.
 - **No file of Emberdoor links to the ISO site any more.** Editions and dates of ISO standards come from ISO Open Data.
 
 ### Fixed
@@ -80,6 +92,7 @@ lockstep: one release number, one tag `vX.Y.Z`.
 
 - Claude now asks in more cases before a plugin of Emberdoor is switched off or removed, in the settings of Claude Code or
   with `claude plugin`. We recommend that you update. If you want it off, answer yes: the question has no override.
+  Under `claude -p` there is nobody to answer, so the question is a refusal.
 
 ## [0.3.10] — 2026-12-31
 
@@ -158,17 +171,6 @@ lockstep: one release number, one tag `vX.Y.Z`.
 
 ### Added
 
-- **Stack packs for Go, Python and .NET** in `emberdoor-dev`, run by `emberdoor stacks check`. Each reads files and
-  starts nothing; what cannot be told exits 2. Go: the `toolchain` line, and the report of `govulncheck` with the exit
-  code of its run (`govulncheck.exit`). Python: the build table, a cap on `requires-python`, unpinned requirements,
-  possible unsafe loads and how the package is published. .NET: nullable, the NuGet audit settings and what the last
-  restore said.
-- **A stack pack for React and Next.js.** Secrets under `NEXT_PUBLIC_`, tracked `.env` files, where authorization is
-  done, image and Server Action settings, and the critical and high advisories listed in
-  `references/react-advisories.json` on the date written there. A check that reads code by its text is never a pass.
-- **CI templates for Go, Python, .NET and React** in the `scaffold-pipeline` skill, with a PyPI Trusted Publishing
-  workflow and Dockerfiles for Go and ASP.NET. They have not been run on GitHub, and no image was built from the
-  Dockerfiles. They have no secret scan, no SBOM and no coverage threshold.
 - **A preference you repeat can become a rule by itself (M102), and this is off until you turn it on.** Set
   `{ "learning": { "correctionSessions": 3 } }` in the configuration of the project. The same harmless preference
   (language, format, naming, tool), given in that many sessions on your computer, is then written to project memory, which

@@ -164,7 +164,8 @@ All thirty-one plugins and the marketplace move to `VERSION` in one commit.
    ```
 3. `CHANGELOG.md`: turn `## [Unreleased]` into `## [X.Y.Z] — YYYY-MM-DD` and add an empty
    `## [Unreleased]` above it. Compare the new section with every earlier released section and delete
-   each bullet already released (trap 9). The two site changelog pages are generated from this file
+   each bullet already released (trap 9; `release-tags --check` exits 1 on it, and 2 while the previous
+   release has no tag here: tag it first). The two site changelog pages are generated from this file
    (step 4); never edit them by hand.
 4. Present-tense version statements: `ROADMAP.md` (line 3), the READMEs, the site pages
    `project/security.md`, `project/faq.md` and `index` (EN and IT), and

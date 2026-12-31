@@ -137,6 +137,57 @@ describe('--check', () => {
   });
 });
 
+describe('--check, released sections', () => {
+  const log = (top) => `# Changelog\n\n## [Unreleased]\n\n${top}`;
+  const OLD = '## [1.2.2] — 2025-12-01\n\n- a\n- b\n';
+  const NOW = '## [1.2.3] — 2026-01-01\n\n- x\n\n';
+
+  /** The fixture plus an older section that its tag released. */
+  const released = () => {
+    const root = makeRepo();
+    write(root, 'CHANGELOG.md', log(NOW + OLD));
+    git(root, 'add', '-A');
+    git(root, 'commit', '-q', '-m', 'older section');
+    git(root, 'tag', 'v1.2.2');
+    return root;
+  };
+  const check = (root, changelog) => {
+    write(root, 'CHANGELOG.md', changelog);
+    return run(root, '--check');
+  };
+
+  test('equal to its tag exits 0, and new entries under [Unreleased] do not count', () => {
+    const r = check(released(), log(`- new\n\n${NOW}${OLD}`));
+    assert.equal(r.code, 0, r.err);
+  });
+
+  test('a bullet added to a released section exits 1 and names the section', () => {
+    const r = check(released(), log(`${NOW}${OLD}- late\n`));
+    assert.equal(r.code, 1);
+    assert.match(r.err, /section \[1\.2\.2\] differs/);
+  });
+
+  test('a released section that was removed exits 1', () => {
+    const r = check(released(), log(NOW));
+    assert.equal(r.code, 1);
+    assert.match(r.err, /no section \[1\.2\.2\]/);
+  });
+
+  test('a section whose tag cannot be read exits 2, never 0', () => {
+    const r = check(makeRepo(), log(NOW + OLD));
+    assert.equal(r.code, 2, r.err);
+    assert.match(r.err, /\[1\.2\.2\].*v1\.2\.2 cannot be read/);
+  });
+
+  test('once its tag exists, the version itself is compared too', () => {
+    const root = released();
+    git(root, 'tag', 'v1.2.3');
+    const r = check(root, log(`## [1.2.3] — 2026-01-01\n\n- y\n\n${OLD}`));
+    assert.equal(r.code, 1);
+    assert.match(r.err, /\[1\.2\.3\] differs/);
+  });
+});
+
 describe('--list and arguments', () => {
   test('lists <plugin>--v<version> only, never the vX.Y.Z tag', () => {
     const r = run(makeRepo());

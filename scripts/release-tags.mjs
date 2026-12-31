@@ -12,6 +12,9 @@
 //   node scripts/release-tags.mjs [--list] [--commit <sha>]
 //   node scripts/release-tags.mjs --create [--push] [--dry-run] [--commit <sha>] [--root <dir>]
 //
+// --check also compares every released CHANGELOG section with the one at its own tag `vX.Y.Z`, so it
+// needs the tags (in CI, `fetch-depth: 0`).
+//
 // Exit codes follow the repository convention: 0 clean, 1 violations, 2 could not measure.
 // Node standard library only. Tags are never moved, re-pointed or deleted, and nothing is forced.
 import fs from 'node:fs';
@@ -176,6 +179,59 @@ export function findViolations(release, { tag } = {}) {
 
 export const tagNames = (plugins, version) => plugins.map((p) => `${p.name}--v${version}`);
 
+/* ------------------------------------------------------- released sections */
+
+/** Past releases whose section was put in another order later, each with its reason. Their lines still count. */
+export const REORDERED = {
+  '0.3.5': 'the Changed block moved to the top before 0.3.6 was tagged, and two entries swapped',
+};
+
+const unordered = (text) => text.split('\n').filter(Boolean).sort().join('\n');
+
+/** `version -> text` of each released section, line ends and closing blank lines aside. */
+export function releasedSections(changelog) {
+  const sections = new Map();
+  let lines = null;
+  for (const line of changelog.split(/\r?\n/)) {
+    if (/^## |^\[[^\]]+\]:\s/.test(line)) {
+      const found = /^## \[(\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?)\]/.exec(line);
+      lines = found ? [] : null;
+      if (found) sections.set(found[1], lines);
+    }
+    lines?.push(line);
+  }
+  return new Map([...sections].map(([v, l]) => [v, l.join('\n').trimEnd()]));
+}
+
+const newer = (a, b) => a.localeCompare(b, 'en', { numeric: true }) > 0;
+
+function taggedChangelog(root, version) {
+  try { return git(root, ['show', `refs/tags/v${version}:CHANGELOG.md`]); }
+  catch (e) { return null; }
+}
+
+/** Each released section must equal the one at its own tag. The version in preparation has no tag yet. */
+export function findRewritten(root, changelog, current) {
+  let tags;
+  try { tags = git(root, ['tag', '--list', 'v*']).split('\n').map((t) => t.slice(1)).filter((v) => SEMVER.test(v)); }
+  catch (e) { throw new MeasureError(`cannot list the tags of ${root}`); }
+  const here = releasedSections(changelog);
+  const violations = tags
+    .filter((v) => !here.has(v) && !newer(v, current))
+    .map((v) => `CHANGELOG.md: no section [${v}], which tag v${v} released`);
+  const unread = [];
+  for (const [v, text] of here) {
+    const shape = Object.hasOwn(REORDERED, v) ? unordered : (s) => s;
+    const tagged = taggedChangelog(root, v);
+    if (tagged === null) {
+      if (v !== current) unread.push(`CHANGELOG.md: section [${v}] not compared, tag v${v} cannot be read (fetch the tags)`);
+    } else if (shape(releasedSections(tagged).get(v) ?? '') !== shape(text)) {
+      violations.push(`CHANGELOG.md: section [${v}] differs from the one at tag v${v}; new entries go under [Unreleased]`);
+    }
+  }
+  return { violations, unread };
+}
+
 /* --------------------------------------------------------------------- tags */
 
 function resolveCommit(root, ref) {
@@ -236,7 +292,12 @@ export function run(argv) {
   const version = release.marketplace.metadata?.version;
 
   if (args.mode === 'check') {
-    if (violations.length > 0) return { code: 1, out: [], err: violations.map((v) => `release-tags: ${v}`) };
+    const history = violations.length > 0 && typeof version !== 'string'
+      ? { violations: [], unread: [] }
+      : findRewritten(root, release.changelog, version);
+    const faults = [...violations, ...history.violations];
+    const err = [...faults, ...history.unread].map((v) => `release-tags: ${v}`);
+    if (err.length > 0) return { code: faults.length > 0 ? 1 : 2, out: [], err };
     return { code: 0, out: [`release-tags: ${release.plugins.length} plugins, marketplace and CHANGELOG agree on ${version} (${source.label})`], err: [] };
   }
   const tags = tagNames(release.plugins, version);
