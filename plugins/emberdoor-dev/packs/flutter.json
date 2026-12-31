@@ -1,0 +1,97 @@
+{
+  "schema": "pack.v3",
+  "pack": {
+    "id": "flutter",
+    "kind": "stack",
+    "name": "Dart and Flutter",
+    "scope": "A Dart package or a Flutter app: the support dates of its Dart SDK, what the Dart analyzer reports under the project's own options, and what only a reader can judge.",
+    "lastReviewed": null
+  },
+  "boundary": {
+    "never": [
+      "says that code is correct or secure: it reports what these checks can see",
+      "runs pub get or flutter pub get, or changes a file of the project",
+      "takes a package that was not fetched for a defect of the code: it is could-not-measure"
+    ],
+    "notCovered": [
+      "Files that analysis_options.yaml excludes: dart analyze does not say which files it read, so a project that excludes everything looks clean",
+      "flutter analyze and the Flutter SDK, which were not tried: the pack was tried with the Dart SDK only",
+      "The support dates of Flutter itself, which most projects do not declare: emberdoor eol check reads them where they do",
+      "The native code under android and ios, and the rules of the stores"
+    ]
+  },
+  "stack": {
+    "detect": { "stacks": ["dart"] },
+    "variables": [
+      { "name": "tool", "default": "dart", "when": [{ "value": "flutter", "needs": [{ "kind": "regex", "target": "pubspec.yaml", "pattern": "^[ \\t]+sdk:[ \\t]*flutter\\b", "flags": "m" }] }] }
+    ],
+    "verify": [
+      { "kind": "lint", "command": "{tool} analyze" },
+      { "kind": "test", "command": "{tool} test" }
+    ],
+    "lifecycle": ["dart"],
+    "checks": [],
+    "tools": [
+      {
+        "id": "analyze",
+        "title": "The Dart analyzer reports a problem",
+        "from": "path",
+        "name": "dart",
+        "args": ["analyze"],
+        "needs": [{ "kind": "glob", "target": "**/*.dart" }],
+        "exit": { "clean": [0], "findings": [1, 2, 3] },
+        "output": {
+          "format": "lines",
+          "pattern": "^ *(?<severity>error|warning|info) - (?<file>.+?):(?<line>\\d+):\\d+ - (?!Target of URI doesn't exist: 'package:)(?<message>.+) - (?<code>\\w+)$",
+          "looked": "^Analyzing .+\\.\\.\\.$",
+          "stopped": "Target of URI doesn't exist: 'package:",
+          "severities": [{ "said": "error", "severity": "high" }, { "said": "warning", "severity": "medium" }, { "said": "info", "severity": "low" }]
+        },
+        "failureMode": "An error means that the program does not compile. A warning or an info names code that breaks a rule the project switched on in analysis_options.yaml.",
+        "source": { "title": "dart analyze", "url": "https://dart.dev/tools/dart-analyze", "checkedOn": "2026-12-31" }
+      }
+    ],
+    "reading": [
+      {
+        "id": "secret-in-app",
+        "title": "A secret ships inside the app",
+        "severity": "high",
+        "look": "API keys, passwords and signing keys in Dart code, in assets, in .env files that are assets, and in --dart-define. A key that only names the app is not a secret; one that gives rights is.",
+        "failureMode": "Whoever downloads the app takes the secret out of it: obfuscation renames symbols and encrypts nothing.",
+        "source": { "title": "Flutter: obfuscate Dart code", "url": "https://docs.flutter.dev/deployment/obfuscate", "checkedOn": "2026-12-31" }
+      },
+      {
+        "id": "unawaited-future",
+        "title": "A Future that nobody waits for",
+        "severity": "high",
+        "look": "Calls that return a Future with no await, no return and no unawaited, above all writes to a database or a server. The rule unawaited_futures finds them inside async functions: when the project has it switched on, read its findings instead.",
+        "failureMode": "The next line runs before the work is done, and an error of that work reaches no try block: the app says saved and nothing was.",
+        "source": { "title": "Dart linter: unawaited_futures", "url": "https://dart.dev/tools/linter-rules/unawaited_futures", "checkedOn": "2026-12-31" }
+      },
+      {
+        "id": "context-after-wait",
+        "title": "A BuildContext is used after a wait",
+        "severity": "medium",
+        "look": "Navigator, ScaffoldMessenger, Theme or setState after an await with no check of mounted. The rule use_build_context_synchronously finds the plain cases.",
+        "failureMode": "The user left the screen in the meantime, and the app crashes at a place that has nothing to do with the cause.",
+        "source": { "title": "Dart linter: use_build_context_synchronously", "url": "https://dart.dev/tools/linter-rules/use_build_context_synchronously", "checkedOn": "2026-12-31" }
+      },
+      {
+        "id": "not-disposed",
+        "title": "A State keeps what it opened",
+        "severity": "medium",
+        "look": "AnimationController, TextEditingController, FocusNode, StreamSubscription, Timer and listeners made in a State: each is released in dispose.",
+        "failureMode": "They go on after the screen is gone: memory grows with every visit, and a callback calls setState on a State that no longer exists.",
+        "source": { "title": "Flutter API: State.dispose", "url": "https://api.flutter.dev/flutter/widgets/State/dispose.html", "checkedOn": "2026-12-31" }
+      },
+      {
+        "id": "work-in-build",
+        "title": "Costly work in build or on the main isolate",
+        "severity": "medium",
+        "look": "In build: sorting, parsing, opening files, starting a request. Elsewhere: jsonDecode of a large answer or image work that is not moved to another isolate.",
+        "failureMode": "build runs again whenever an ancestor changes, so the work is repeated and frames are missed: scrolling stutters on the phones of the users.",
+        "source": { "title": "Flutter: performance best practices", "url": "https://docs.flutter.dev/perf/best-practices", "checkedOn": "2026-12-31" }
+      }
+    ]
+  }
+}

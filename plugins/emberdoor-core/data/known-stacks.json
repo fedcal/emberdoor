@@ -44,6 +44,6 @@
     { "id": "ruby", "name": "Ruby and Rails", "planned": "M104", "detect": { "stacks": ["ruby"] } },
     { "id": "swift", "name": "Swift and iOS", "planned": "M52", "detect": { "stacks": ["swift"] } },
     { "id": "cpp", "name": "C and C++", "planned": "M104", "pack": { "plugin": "emberdoor-dev", "id": "cpp" }, "detect": { "stacks": ["cpp"] } },
-    { "id": "flutter", "name": "Dart and Flutter", "planned": "M53", "detect": { "stacks": ["dart"] } }
+    { "id": "flutter", "name": "Dart and Flutter", "planned": "M53", "pack": { "plugin": "emberdoor-dev", "id": "flutter" }, "detect": { "stacks": ["dart"] } }
   ]
 }
