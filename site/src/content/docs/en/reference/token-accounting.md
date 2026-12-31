@@ -113,6 +113,14 @@ Measured usage (from OpenTelemetry metrics or transcripts you ingested)
 ```
 <!-- /gen:measured -->
 
+A transcript is counted reply by reply, by the message id it carries, so a file ingested again adds only
+what is new, however it changed. The ids are kept as hashes in `.emberdoor/metrics/replies.jsonl`. When an
+earlier version recorded the session and the file is not an addition to what it read, nothing is counted and the
+command says why (exit 2). A metrics export is compared by its beginning only: ingest it as it grows, not rewritten.
+
+Totals recorded before 0.4.1 may be too high. To measure again, move `.emberdoor/metrics/events.jsonl` aside and
+ingest the sources again.
+
 ## Labels and the cache-read ratio
 
 `emberdoor tokens` and the MCP `token_report` mark every figure `estimated` or `measured`

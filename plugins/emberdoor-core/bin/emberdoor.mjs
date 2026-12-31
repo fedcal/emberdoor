@@ -36,7 +36,7 @@ import { runPreflight, doctorPreflightChecks } from '../lib/preflight.mjs';
 const NODE_FLOOR = 22;
 import { listCandidates } from '../lib/corrections.mjs';
 import { mayBecomeRule } from '../lib/harmless.mjs';
-import { ingestUsageFile, readEvents, summarizeUsage } from '../lib/usage.mjs';
+import { doubtfulSessions, ingestUsageFile, readEvents, summarizeUsage } from '../lib/usage.mjs';
 import { enabledPluginNames as enabledPluginsIn, pluginFolders } from '../lib/plugins.mjs';
 import { migrateCommand } from '../lib/migrate.mjs';
 import { profileConfig } from '../lib/names.mjs';
@@ -635,7 +635,14 @@ function printMeasured() {
   for (const [title, group] of [['session', s.bySession], ['agent', s.byAgent], ['model', s.byModel], ['plugin', s.byPlugin], ['skill', s.bySkill], ['wave', s.byWave], ['workflow', s.byWorkflow]]) {
     for (const [k, t] of Object.entries(group)) row(`${title} ${k}`, t);
   }
+  printDoubtful();
   console.log('  Cost: run the ai-spend-report aggregate script; with no pricing.json it prints <<UNPRICED>>.');
+}
+
+function printDoubtful() {
+  const doubtful = doubtfulSessions(ROOT);
+  if (!doubtful.length) return;
+  console.log(`  Totals may be too high: an earlier version ingested ${doubtful.length} session(s) more than once (${doubtful.slice(0, 3).join(', ')}), and could count a reply twice.`);
 }
 
 function usage(args) {
@@ -660,7 +667,8 @@ function usage(args) {
   if (r.format === 'unknown') {
     return cnm(`${file} is neither OTLP/JSON metrics (a top-level "resourceMetrics") nor a session transcript (JSON lines with a "type").`);
   }
-  if (r.duplicate) return console.log(`Already ingested (same content): ${r.format} source, nothing written.`);
+  if (r.notCounted) return cnm(`${file}: ${r.notCounted}.`);
+  if (r.duplicate) return console.log(`Already ingested (no new counts): ${r.format} source, nothing written.`);
   if (r.written === 0 && r.format === 'otel') {
     return cnm(`${file} is OTLP/JSON metrics but holds no claude_code.token.usage data point.`);
   }

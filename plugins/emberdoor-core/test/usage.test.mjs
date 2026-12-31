@@ -304,6 +304,24 @@ describe('a session with subagents (M88)', () => {
     assert.equal(ingestUsageFile(d, main).written, 0);
   });
 
+  test('a session with subagents that has grown counts only what is new, also after an earlier version', () => {
+    for (const earlierVersion of [false, true]) {
+      const d = project();
+      const main = session(d);
+      ingestUsageFile(d, main);
+      if (earlierVersion) {
+        // An earlier version kept no ledger; ingesting once more, unchanged, keeps the ids.
+        fs.rmSync(path.join(d, '.emberdoor', 'metrics', 'replies.jsonl'));
+        assert.equal(ingestUsageFile(d, main).written, 0);
+      }
+      fs.appendFileSync(main, `${line('m3', 5)}\n`);
+      fs.appendFileSync(path.join(d, 's9', 'subagents', 'agent-b.jsonl'), `${line('b2', 7, { isSidechain: true })}\n${line('m1', 10)}\n`);
+      ingestUsageFile(d, main);
+      assert.deepEqual(outputs(summarizeUsage(readEvents(d)).byAgent), { main: 35, 'emberdoor-dev:python-engineer': 100, subagent: 1007 }, `${earlierVersion}`);
+      assert.equal(ingestUsageFile(d, main).written, 0);
+    }
+  });
+
   test('tokens prints a byAgent block', () => {
     const d = project();
     ingestUsageFile(d, session(d));
@@ -321,5 +339,80 @@ describe('a session with subagents (M88)', () => {
     assert.equal(r.status, 0, r.stderr);
     assert.match(r.stdout, /total\s+in 1 {2}out 100 /, "the reply the main transcript holds is not the subagent's");
     assert.equal(summarizeUsage(readEvents(d)).total.output, 1130, 'naming the wave counts nothing twice');
+  });
+});
+
+describe('a source that has grown since it was ingested', () => {
+  const reply = (id, input, output) => JSON.stringify({ type: 'assistant', sessionId: 's-grow',
+    message: { id, model: 'm', usage: { input_tokens: input, output_tokens: output } } });
+  const total = (d) => { const t = summarizeUsage(readEvents(d)).total; return [t.input, t.output]; };
+
+  test('records only what was added, with or without the last newline', () => {
+    for (const end of ['\n', '']) {
+      const d = project();
+      const file = path.join(d, 't.jsonl');
+      const lines = [reply('a', 10, 100)];
+      const ingest = () => { fs.writeFileSync(file, lines.join('\n') + end); return ingestUsageFile(d, file); };
+      ingest();
+      lines.push(reply('b', 5, 50));
+      ingest();
+      assert.deepEqual(total(d), [15, 150]);
+      lines.push(reply('b', 5, 80), reply('c', 1, 10));
+      ingest();
+      assert.deepEqual(total(d), [16, 190]);
+      lines.push('{"type":"user"}');
+      assert.deepEqual(ingest(), { format: 'transcript', written: 0, duplicate: true });
+      assert.deepEqual(total(d), [16, 190]);
+    }
+  });
+});
+
+describe('a transcript that changed other than by growing', () => {
+  const reply = (id, input, output) => JSON.stringify({ type: 'assistant', sessionId: 's-edit',
+    message: { id, model: 'm', usage: { input_tokens: input, output_tokens: output } } });
+  const [a, b, c] = [reply('a', 10, 100), reply('b', 5, 50), reply('c', 1, 10)];
+  const total = (d) => { const t = summarizeUsage(readEvents(d)).total; return [t.input, t.output]; };
+  const ingest = (d, text) => { const f = path.join(d, 't.jsonl'); fs.writeFileSync(f, text); return ingestUsageFile(d, f); };
+  // An earlier version kept no ledger of replies.
+  const asEarlierVersion = (d) => fs.rmSync(path.join(d, '.emberdoor', 'metrics', 'replies.jsonl'));
+
+  test('never counts a reply twice', () => {
+    for (const [name, first, second, want] of [
+      ['a line put before', `${a}\n${b}\n`, `{"type":"user"}\n${a}\n${b}\n${c}\n`, [16, 160]],
+      ['the first reply dropped', `${a}\n${b}\n`, `${b}\n${c}\n`, [16, 160]],
+      ['an old line edited', `${a}\n${b}\n`, `${a.replace('"m"', '"m" ')}\n${b}\n`, [15, 150]],
+      ['cut to a length never read', `${a}\n${b}\n${c}\n`, `${a}\n${b}\n`, [16, 160]],
+      ['last line half written', `${a}\n${b.slice(0, 20)}`, `${a}\n${b}\n`, [15, 150]],
+      ['last newline removed', `${a}\n`, a, [10, 100]],
+      ['CRLF', `${a}\r\n${b}`, `${a}\r\n${b}\r\n${c}\r\n`, [16, 160]],
+    ]) {
+      const d = project();
+      ingest(d, first);
+      ingest(d, second);
+      assert.deepEqual(total(d), want, name);
+    }
+  });
+
+  test('a session an earlier version recorded: an addition is counted, a rewrite is refused with the reason', () => {
+    const d = project();
+    ingest(d, `${a}\n`);
+    asEarlierVersion(d);
+    const r = ingest(d, `${b}\n`);
+    assert.equal(r.written, 0);
+    assert.match(r.notCounted, /earlier version/);
+    const said = cli(d, ['usage', 'ingest', 't.jsonl']);
+    assert.equal(said.status, 2);
+    assert.match(said.stderr, /kept no reply ids/);
+    ingest(d, `${a}\n${b}\n`);
+    assert.deepEqual(total(d), [15, 150]);
+  });
+
+  test('a session an earlier version ingested twice is named as doubtful', () => {
+    const d = project();
+    ingest(d, `${a}\n`);
+    ingest(d, `${a}\n${b}\n`);
+    assert.doesNotMatch(cli(d, ['tokens']).stdout, /may be too high/);
+    asEarlierVersion(d);
+    assert.match(cli(d, ['tokens']).stdout, /may be too high.*s-edit/);
   });
 });
