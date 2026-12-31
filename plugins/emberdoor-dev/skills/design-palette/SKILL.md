@@ -107,6 +107,9 @@ node "${CLAUDE_SKILL_DIR}/scripts/generate-palette.mjs" --seed '#0b5fff' --strat
 | `palette.tokens.json` | The same values for iOS, Android, design tools or a build: Design Tokens Community Group format 2025.10, which is a Community Group report and not a W3C standard |
 | `tokens.manifest.json` | What the two checkers read: pairs, states, cues, limits |
 
+With a brand kit (`marketing/brand-kit.json`), name `palette.tokens.json` as its `tokens` and the logo variants in
+`identity`; `check-brand-kit.mjs` of emberdoor-marketing then finds a second palette file.
+
 Role names are those of `design-tokens`, so components need no change. Keep the decision with
 `write-adr`, or as a line in the project's own decision log: seed, option, reason, and each `ADAPTED` role.
 On a new site the fonts and the text come next: `design-typography`.

@@ -154,7 +154,7 @@ it answers 1 and prints both.
 | `check-calendar.mjs` | the content calendar: complete rows, nothing overdue or colliding, disclosure flag, length |
 | `check-assets.mjs` | each asset used has an unexpired right for that channel |
 | `check-plan.mjs` | the marketing plan: baseline, known metric, budget that adds up |
-| `check-brand-kit.mjs` | the files of the brand kit exist and have rights |
+| `check-brand-kit.mjs` | the files of the brand kit exist and have rights; no second palette file; every logo variant is named |
 | `check-replies.mjs` | drafted public replies cite a source for prices, refunds and dates |
 | `listen.mjs --export <csv>` | what is said, as counts by theme |
 | `check-partners.mjs` | sponsored rows resolve to a partner and a dated disclosure rule |

@@ -158,7 +158,7 @@ risponde 1 e stampa entrambi.
 | `check-calendar.mjs` | il calendario editoriale: righe complete, niente scaduto o sovrapposto, indicazione di sponsorizzazione, lunghezza |
 | `check-assets.mjs` | ogni risorsa usata ha un diritto non scaduto per quel canale |
 | `check-plan.mjs` | il piano di marketing: valore di partenza, metrica nota, budget che torna |
-| `check-brand-kit.mjs` | i file del brand kit esistono e hanno i diritti |
+| `check-brand-kit.mjs` | i file del brand kit esistono e hanno i diritti; nessun secondo file di palette; ogni variante del logo è nominata |
 | `check-replies.mjs` | le bozze di risposta pubblica citano una fonte per prezzi, rimborsi e date |
 | `listen.mjs --export <csv>` | che cosa si dice, come conteggi per tema |
 | `check-partners.mjs` | le righe sponsorizzate rimandano a un partner e a una regola di trasparenza datata |
