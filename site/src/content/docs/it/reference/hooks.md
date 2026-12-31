@@ -7,7 +7,7 @@ last_reviewed: "2026-12-31"
 ---
 
 <!-- gen:summary -->
-`emberdoor-core` registra 16 script di hook su 12 eventi in `plugins/emberdoor-core/hooks/hooks.json`, in 20 voci (`guard-bash.mjs` è registrato quattro volte: `Bash` e `PowerShell`, ciascuno su `PreToolUse` e `PreSkillShellCommand`; su `PreToolUse` il primo copre anche lo strumento `Monitor`). Ogni voce che imposta `onFailure: "block"` è un gate: `guard-bash.mjs`, `guard-write.mjs`, `connector-gate.mjs`.
+`emberdoor-core` registra 16 script di hook su 13 eventi in `plugins/emberdoor-core/hooks/hooks.json`, in 22 voci (`guard-bash.mjs` è registrato quattro volte: `Bash` e `PowerShell`, ciascuno su `PreToolUse` e `PreSkillShellCommand`; su `PreToolUse` il primo copre anche lo strumento `Monitor`). Ogni voce che imposta `onFailure: "block"` è un gate: `guard-bash.mjs`, `guard-write.mjs`, `connector-gate.mjs`.
 <!-- /gen:summary -->
 
 Tutte le voci usano la *forma exec* degli hook (`command` + `args`, mai una pipeline di shell), così girano senza modifiche su Linux, macOS e Windows.
@@ -32,6 +32,8 @@ registrano una metrica.
 | `PostToolUse` | `Write\|Edit` | `validate-contract.mjs` | 20 s | — |
 | `PostToolUse` | `Read\|Grep\|Write\|Edit\|NotebookEdit` | `track-read.mjs` | 10 s | — |
 | `PostToolUse` | `Agent\|Task` | `receipt-relay.mjs` | 10 s | — |
+| `PostToolUse` | `Bash\|Monitor\|PowerShell\|Write\|Edit\|NotebookEdit\|mcp__.*` | `permission-denied.mjs` | undefined s | — |
+| `PostToolUseFailure` | `Bash\|Monitor\|PowerShell\|Write\|Edit\|NotebookEdit\|mcp__.*` | `permission-denied.mjs` | undefined s | — |
 | `SubagentStart` | tutti | `lateral-inject.mjs` | 10 s | — |
 | `SubagentStop` | tutti | `subagent-firewall.mjs` | 15 s | — |
 | `SubagentStop` | tutti | `strike-check.mjs` | 10 s | — |
@@ -446,7 +448,7 @@ caratteri ammessi, come `anna.rossi` o `mcp__gmail_anna_example_com__send`: quel
 | `stop-verify.mjs` | gli ultimi 64 KiB del trascritto, fino a 4 MiB dove serve; tutto quando il messaggio contiene una frase dell'elenco | metrica `gate_blocked` (`verify-before-claiming`) |
 | `precompact-persist.mjs` | niente | testo semplice su stdout, passato al riassuntore della compattazione |
 | `session-end.mjs` | gli eventi d'uso in `.emberdoor/metrics/`, `tokenBudgets` | metrica `session_end`, con `budgetWarnings` se un budget è superato; lo stesso avviso su stderr |
-| `model-switch.mjs` | il payload di `PostModelSwitch` | metrica `model_switch` |
+| `model-switch.mjs` | il payload di `PostModelSwitch` | metrica `model_switch`; un avviso quando si abbandona una cache ancora calda |
 
 Con `enforcement: "off"`, o prima di `emberdoor init`, gli hook bloccanti non esprimono alcun parere e non scrivono nulla.
 

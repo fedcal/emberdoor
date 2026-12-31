@@ -1,0 +1,7 @@
+{
+  "dataset": "commands.v1",
+  "frozen": "2026-12-31",
+  "count": 50,
+  "sha256": "f33df42a0aeddef1f562e38b861739d0e3410f637283c36eabcfc14e31f2106f",
+  "where": "kept by the maintainer, outside this repository"
+}

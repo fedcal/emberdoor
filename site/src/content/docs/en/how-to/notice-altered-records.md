@@ -108,20 +108,33 @@ Give the id of the commit, kept elsewhere: a branch name or `HEAD` follows whoev
 rewrite the chain and commit it again without rewriting any history. A commit that exists only locally can
 also be discarded; if git can no longer read it, `check` answers 2.
 
-## Signature: verification only
+## Signature
 
-An Ed25519 signature over one link covers that link and every link before it. Emberdoor holds the
-verifying half:
+An Ed25519 signature over one link covers that link and every link before it. Make the pair once, outside
+the project, with OpenSSL; Emberdoor creates no keys:
 
 ```bash
-emberdoor records check --signature head.sig.json --public-key /somewhere/outside/records.pub.pem
+openssl genpkey -algorithm ed25519 -out /somewhere/outside/records.pem
+openssl pkey -in /somewhere/outside/records.pem -pubout -out /somewhere/outside/records.pub.pem
 ```
+
+Seal, sign the last link, and keep the statement:
+
+```bash
+emberdoor records seal
+emberdoor records sign --private-key /somewhere/outside/records.pem --out /somewhere/outside/head.sig.json
+emberdoor records check --signature /somewhere/outside/head.sig.json --public-key /somewhere/outside/records.pub.pem
+```
+
+`sign` refuses a key that is inside the project, a link to one included, a key with a passphrase, and a chain
+that does not hold. It never prints or copies the key. **Whatever can read the key can sign**, and that includes an agent that
+runs under your account: a key on another computer, where you copy the chain and sign, says more than one in
+your home folder. `check` exits 1 when the signature is not of that key, or when the link it signed is no
+longer in the chain, and warns when the public key is inside the project.
 
 The statement is `{"v":1,"seq":12,"head":"<link hash>","algorithm":"ed25519","signature":"<base64>"}`,
 and the signed bytes are the three lines `record-chain.1 head`, the link number and the link hash,
-each ended by a line feed. The private key must stay outside the project and is never given to
-Emberdoor. **Emberdoor does not sign and does not create keys**, and no signed release of a chain exists
-yet. The command warns when the public key is inside the project.
+each ended by a line feed, so another tool can sign or check it.
 
 ## What this does not prove
 

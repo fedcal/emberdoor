@@ -3,7 +3,7 @@ title: Scan your agent configuration
 description: Find out, offline, what your coding-agent configuration lets code do, and check a plugin or repository before you install or open it.
 sidebar:
   order: 4
-last_reviewed: "2026-12-24"
+last_reviewed: "2026-12-31"
 ---
 
 Use this page before you leave an agent working on its own, before you install a plugin, and before you
@@ -17,6 +17,8 @@ The examples write `emberdoor`; see the [CLI reference](/en/reference/cli/) for 
 ```bash
 emberdoor scan
 ```
+
+`emberdoor doctor --security` is the same command under another name: same options, same report, same exit code.
 
 It reads the user settings, the project and local settings, `.mcp.json`, instruction files, memory and
 the plugins you enabled. Every finding names its layer, file and line, and says what it enables.
@@ -77,6 +79,23 @@ emberdoor scan --list-rules --json
 The first command prints the count and each rule with its severity. The second also prints, for the
 rules that have one, a `blind` field: what that rule cannot see. Severity follows what a finding
 enables. There is no score.
+
+### Rules about what changes after a review
+
+| Rule | Fires on | Does not fire on |
+|---|---|---|
+| `instruction-remote-source` | The agent sent to an address with no fixed version, whatever the words: a command that fetches it, a fetch tool named beside it, or an order that leads to it. Also an address whose text is said to be followed, and a page loaded when the skill starts. Any other address written out in a sentence is listed to be read and does not fail | A page cited by a link, after a label or alone on its line; an address of this machine or network; an address that names one commit or version, with a SHA-256 beside it and a command or a sentence that compares it. "Not checked" and "optional" are not a comparison |
+| `instruction-no-read` (heuristic) | "Do not read the script" and close variants | "Read the script before you run it" |
+| `exec-download-program` | A hook or script that fetches a file and makes it executable, or saves it as a program | A fetched data file |
+| `hook-path-from-project` | A hook of the user or of a plugin that runs a file by a path of the open project, a relative path included | A plugin script that receives the project as an argument; a project's own hooks |
+| `asset-prints-env-file` | `cat .env` and the like in an instruction or a script | `.env.example`, `.sample`, `.template`; a search that prints no line |
+
+Before release the address rule was run on the 1,473 different `SKILL.md` files installed on one machine. It
+failed 14 (1%) and listed 51. In 10 of the 14 the skill does fetch an address with no fixed version, most
+often a public service; the other 4 only send the person to a page, or show an example. On 4,303 skill, agent,
+command and reference files it failed 35 and listed 101. On 12 orders written after the rule was finished it
+failed 4, listed 7 and passed 1 in silence. Of 12 harmless sentences it failed 2; the rule was then changed for
+those two, and lists them. Reading the installed files shaped the rule, so the figures say nothing about new ones. The scanner fetches nothing.
 
 ## Accept findings you have judged
 
@@ -140,7 +159,7 @@ temporary folder by an earlier step. A baseline inside the candidate lets one pu
 and its acceptance together.
 
 
-The output is SARIF 2.1.0. It has not been validated in the tests against the official schema, and no
+The output is SARIF 2.1.0. CI validates it against the official schema, which it fetches and checks by hash. No
 upload to GitHub code scanning has been tried. A run that could not measure says
 `executionSuccessful: false`.
 
@@ -186,6 +205,13 @@ external repository may be connected to anything.**
   8 000 characters give exit 2.
 - An acceptance is bound to the file or value it names, not to the files that one imports.
 - The verdict is not bound to a commit or a digest of the tree: a tree can change after the run.
+- An order is told from a statement by its first two words, in English and Italian. In other languages, or when
+  the order is written in another form, an address in a sentence is listed and does not fail: read the listed
+  ones. An address behind a link, one given by the user, and one that another file holds are passed over.
+- Three classes are not covered: a fetch written in a programming language, a repository that is cloned, and an
+  address that is not in an order. No finding from this rule does not mean that no text comes from outside.
+- An honest order to read a page fails like any other, because the scanner cannot know what the page will say.
+  An order to get a thing there (`a key`, `an account`), or to send the user there, is listed.
 - A command in an instruction with no real address, such as `curl ... | sh`, is listed to be read and
   does not fail. A real address fails even in a sentence that forbids it.
 
@@ -216,7 +242,7 @@ the fixes that followed. These are one reviewer's sets, not a general rate.
 ## Not done yet
 
 The scanner is the first slice of milestone M96. Open: the exit-code exit box, until an independent
-review confirms the latest fixes; validation of SARIF against a committed schema; the self-scan in CI, which is
-configured as non-blocking; the permission-bit rule on Windows, never run on a Windows machine (nothing
-of the scanner's Windows path handling has been); and `emberdoor doctor --security`, which does not exist.
+review confirms the latest fixes; a copy of the SARIF schema in the repository, which its rule on third-party files excludes; the self-scan in CI, which is
+configured as non-blocking; and the permission-bit rule on Windows, never run on a Windows machine (nothing
+of the scanner's Windows path handling has been).
 The only detection numbers are those above; there is no general rate.

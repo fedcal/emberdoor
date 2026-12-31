@@ -1,5 +1,6 @@
 // Structural checks of the SARIF 2.1.0 output against what REQ-ECCX-009 lists. The official OASIS
-// schema is not vendored, so this is not a schema validation (the M96 box stays open).
+// schema is not in the repository, so this is not a schema validation: CI does that one, with
+// scripts/check-sarif-schema.mjs, which fetches the schema at a pinned address.
 import { test, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { scan } from '../lib/scan/engine.mjs';

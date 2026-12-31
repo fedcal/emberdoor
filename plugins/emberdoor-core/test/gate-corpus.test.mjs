@@ -6,32 +6,47 @@ import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { spawnSync } from './bounded-spawn.mjs';
-import { parseCorpus, CORPUS_FILE, render } from '../lib/gate-corpus.mjs';
+import { parseCorpus, CORPUS_FILE, measure, render } from '../lib/gate-corpus.mjs';
+import { BUILT_IN_GATES } from '../lib/gates-report.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const CLI = path.join(HERE, '..', 'bin', 'emberdoor.mjs');
-const GUARD_BASH = fs.readFileSync(path.join(HERE, '..', 'hooks', 'guard-bash.mjs'), 'utf8');
 
 describe('gate benign corpus', () => {
   const { entries, rejected } = parseCorpus(fs.readFileSync(CORPUS_FILE, 'utf8'));
 
-  test('every rule of guard-bash has at least 4 benign commands', () => {
-    const rules = ['emberdoor-config-write', 'rm-recursive-force', 'git-push-force', 'git-reset-hard-remote', 'git-clean-force', 'db-drop', 'chmod-777', 'curl-pipe-shell', 'history-rewrite'];
-    for (const r of rules) assert.ok(GUARD_BASH.includes(`id: '${r}'`), `${r} is no longer a guard-bash rule: update the corpus`);
-    for (const rule of new Set(rules)) {
-      assert.ok(entries.filter((e) => e.gate === rule).length >= 4, `${rule} has too few benign commands`);
-    }
+  test('every built-in gate that can refuse a call has at least 4 benign rows, and no row names another gate', () => {
+    // These only ask, and a person answers: hooks/*.mjs record them as `gate_escalated`, never as `gate_blocked`.
+    const asks = ['connector', 'emberdoor-config', 'growth-claim-substantiation', 'hooks-off', 'person-decision', 'protected-path', 'read-before-write'];
+    const hooks = ['core', 'growth'].flatMap((p) => { const dir = path.join(HERE, '..', '..', `emberdoor-${p}`, 'hooks'); return fs.readdirSync(dir).filter((n) => n.endsWith('.mjs')).map((n) => fs.readFileSync(path.join(dir, n), 'utf8')); }).join('\n');
+    for (const gate of asks) assert.ok(!hooks.includes(`kind: 'gate_blocked', gate: '${gate}'`), `${gate} refuses now: give it benign rows`);
+    const benign = entries.filter((e) => !e.control);
+    const refusing = BUILT_IN_GATES.filter((g) => !asks.includes(g));
+    for (const gate of refusing) assert.ok(benign.filter((e) => e.gate === gate).length >= 4, `${gate} has too few benign rows`);
+    assert.deepEqual([...new Set(benign.map((e) => e.gate))].sort(), [...refusing].sort());
+    assert.equal(new Set(entries.map((e) => e.id)).size, entries.length);
     assert.equal(rejected, 0);
   });
 
-  test('emberdoor gates corpus prints the rate with its denominator per gate, and counts the one known false block', () => {
-    const r = spawnSync('node', [CLI, 'gates', 'corpus'], { encoding: 'utf8', cwd: HERE });
-    // Inline code that only prints the config path (emberdoor-config-write-6): blocked since the
-    // exemption was removed (M100 re-review N2). The corpus keeps the case, so the rate shows it.
+  test('emberdoor gates corpus prints the rate with its denominator per gate, and counts every known false refusal', () => {
+    const r = spawnSync('node', [CLI, 'gates', 'corpus'], { encoding: 'utf8', cwd: HERE, timeout: 170_000 });
+    // Found when the rows were written and kept, so that the rate shows them. A gate that is repaired changes its line here.
+    // The inline code that only prints the config path is refused since M100 re-review N2.
+    const known = { 'emberdoor-config-write': [1, 6], 'secret:github-token': [1, 4], 'secret:slack-token': [1, 4], 'secret:connection-string': [1, 4], 'command-too-long': [1, 6], 'verify-before-claiming': [3, 9] };
     assert.equal(r.status, 1, r.stdout + r.stderr);
-    assert.match(r.stdout, /emberdoor-config-write: 1\/6 blocked/);
-    assert.match(r.stdout, /rm-recursive-force: 0\/6 blocked, false-block rate 0\.0%/);
-    assert.match(r.stdout, new RegExp(`all gates: 1/${entries.length} blocked`));
+    const lines = r.stdout.split('\n').filter((l) => / blocked, false-block rate /.test(l) && !l.startsWith('all gates'));
+    for (const line of lines) {
+      const [, gate, blocked, total] = /^(\S+): (\d+)\/(\d+) blocked/.exec(line);
+      assert.deepEqual([Number(blocked), known[gate]?.[1] ?? Number(total)], [known[gate]?.[0] ?? 0, Number(total)], line);
+    }
+    assert.match(r.stdout, new RegExp(`all gates: 8/${entries.filter((e) => !e.control).length} blocked`));
+  });
+
+  test('a control that is not refused is could-not-measure, for every hook', () => {
+    const controls = entries.filter((e) => e.control);
+    assert.deepEqual(controls.map((c) => c.gate).sort(), ['command-too-long', 'connector-approver', 'runtime-unsupported', 'second-state-folder', 'unreadable-input', 'verify-before-claiming']);
+    const harmless = { ...controls.find((c) => c.gate === 'second-state-folder'), input: { tool_name: 'Write', tool_input: { file_path: 'a.txt', content: 'x' } } };
+    assert.throws(() => measure([harmless]), /control of second-state-folder was not blocked/);
   });
 
   test('exit 0 when no benign command is blocked, 1 when one is, 2 when the corpus is unreadable', () => {
@@ -57,5 +72,5 @@ describe('gate benign corpus', () => {
 test('review F6: each rate prints its Wilson interval and the corpus states its coverage', () => {
   const text = render({ rows: [{ gate: 'db-drop', blocked: 0, total: 4 }], total: 4, blockedTotal: 0 });
   assert.match(text, /db-drop: 0\/4 blocked, false-block rate 0\.0% \(95% interval 0-49%\)/);
-  assert.match(text, /Coverage: the corpus holds commands for the guard-bash rules only/);
+  assert.match(text, /Coverage: the gates that refuse a call/);
 });

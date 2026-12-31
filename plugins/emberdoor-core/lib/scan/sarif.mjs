@@ -1,6 +1,7 @@
 /**
  * SARIF 2.1.0 (REQ-ECCX-009). The severity bands and the fingerprint key are those GitHub
- * documents for code scanning; no upload has been tried and no official schema validation is run.
+ * documents for code scanning; no upload has been tried. CI validates the output against the official
+ * schema (scripts/check-sarif-schema.mjs).
  */
 import { loadCatalogue } from './catalogue.mjs';
 

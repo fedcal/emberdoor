@@ -32,7 +32,10 @@ emberdoor — Emberdoor for Claude Code
 
   emberdoor init                  create or repair .emberdoor state in this project
   emberdoor doctor                check state, memory, runbooks, artifacts, hook integrity,
-                                MCP health and coexistence (exit 0 ok, 1 failed, 2 could-not-measure)
+                                MCP health and coexistence (exit 0 ok, 1 failed, 2 could-not-measure);
+                                --security runs `emberdoor scan`, with the same options and result;
+                                --verify-release compares the hook files with the attested list of
+                                the release (needs gh and the network; exit 0 the same, 1 not, 2 no anchor)
   emberdoor memory index          rebuild the memory index
   emberdoor memory search <q>     search stored facts
   emberdoor memory candidates     list pending correction candidates (not memory)
@@ -52,12 +55,12 @@ emberdoor — Emberdoor for Claude Code
                                 [--today YYYY-MM-DD] [--json]
   emberdoor render <file.md> [--out <file.html>] [--lang <code>]
                                   write a markdown artefact as one HTML file that opens without a network
-  emberdoor records check         say where the chained records (actions, decisions, approvals, named files) no longer match [seal|anchor]
+  emberdoor records check         say where the chained records (actions, decisions, approvals, named files) no longer match [seal|anchor|sign]
   emberdoor gates report          count blocked, escalated and overridden gate events per built-in gate id
   emberdoor bench hooks [--n 50] [--out f [--force]]  time every hook, print p50/p95/max (measured and published, no budget)
   emberdoor bench compare <a> <b>   exit 1 when a hook's p95 grew past the threshold (local tool, not a CI gate)
   emberdoor bench noise <runs...>   spread across runs of the same code; rejects a tighter --threshold
-  emberdoor gates corpus          run the benign corpus through guard-bash: false-block rate per gate, with its denominator
+  emberdoor gates corpus          run the benign corpus through the gates: false-block rate per gate, with its denominator
   emberdoor gates report --labels <file> [--labels <file2>]
                                 precision per gate with Wilson intervals from human labels; kappa with two labellers
                                 from the local metrics log: counts and ids only, nothing is transmitted
@@ -190,7 +193,14 @@ quella potrebbe arrivare con il progetto.
 
 ## `emberdoor doctor`
 
-Nessun argomento. Legge e riferisce: non crea e non cambia nessun file o cartella del progetto.
+Senza argomenti esegue i controlli qui sotto. Due opzioni eseguono invece altro:
+
+- `--security` è [`emberdoor scan`](#emberdoor-scan), con le stesse opzioni e gli stessi codici di uscita.
+- `--verify-release [--json]` confronta i file degli hook con l'elenco attestato dal rilascio: uscita 0 tutti
+  come rilasciati, 1 un file è diverso, manca o è stato aggiunto, 2 l'elenco non è stato scaricato, attestato o
+  letto. Richiede `gh` e la rete. Vedi [che cosa la provenienza non dimostra](/it/start/limits/#che-cosa-la-provenienza-non-dimostra).
+
+Legge e riferisce: non crea e non cambia nessun file o cartella del progetto.
 
 Esegue i controlli sullo stato (directory, `config.json`, tipi delle impostazioni, livello di enforcement, fatti, budget dell'indice, titoli duplicati, motivazioni, rollback dei runbook, override scaduti, artefatti della blackboard), poi i controlli che guardano fuori da `.emberdoor`: il runtime `node` nel PATH (stampato per primo), integrità degli hook, salute dei server MCP, livelli dei connettori, coesistenza degli hook, file di regole, righe della scala e righe delle classi di modello. Stampa una riga per controllo. Ogni riga ha il prefisso `  ok  `, ` FAIL `, ` CNM  ` (non misurabile) oppure ` note `. Un controllo fallito aggiunge una seconda riga rientrata con il dettaglio. L'insieme esatto e le parole sono nell'esecuzione catturata qui sotto; il numero di righe dipende da quanti server MCP e override di modello l'installazione dichiara.
 
@@ -249,7 +259,7 @@ $ emberdoor doctor
   ok   no expired gate overrides still in the file
   ok   no blackboard artifacts to validate (0 checked — nothing was measured)
   ok   no signals on the blackboard (0 read)
-  ok   hook integrity: match (emberdoor-core: 127 files, 20 entries)
+  ok   hook integrity: match (emberdoor-core: 130 files, 22 entries)
   ok   MCP server "emberdoor" answers: 9 tools
          memory_search, memory_write, memory_index, runbook_list, runbook_get, contract_validate, blackboard_write, blackboard_read, token_report
   ok   connector tiers: Tier 1 available through 1 healthy server(s); 0 Tier 2 tool(s), each gated with ask
@@ -295,7 +305,8 @@ Uscita 0 significa che non è stato trovato alcuno schema noto e che nulla di in
 letto, non che l'albero sia sicuro; 1 indica un rilievo pari o superiore alla soglia, 2 non misurabile: qualcosa è stato
 saltato o è illeggibile, non c'era nulla da analizzare, oppure il comando non è potuto girare, compreso un
 errore d'uso. I file di decisioni del progetto analizzato valgono solo se indicati con `--config`,
-`--baseline` o `--suppressions`. Lo scanner è una prima parte (M96): non c'è `doctor --security`, la
+`--baseline` o `--suppressions`. `emberdoor doctor --security` esegue lo stesso scanner con le stesse opzioni.
+Lo scanner è una prima parte (M96): la
 convalida del SARIF con lo schema non è provata nei test, non è mai girato su Windows e il criterio sui
 codici di uscita attende una revisione indipendente. Vedi [Analizza la configurazione del tuo agente](/it/how-to/scan-agent-surface/).
 

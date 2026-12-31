@@ -117,6 +117,13 @@ cannot lag the file. All plugins and the marketplace move in lockstep: one relea
 - A post with a first place or a trusted name about what is offered now asks for a source (M181), so a post that
   passed before can fail. A weekly job fails when the desktop application's Electron is out of support, and the list of
   programs, records and network calls is published.
+- **Scan, records and gates (M94, M96, M99, M100).** New scan rules for instructions and hooks that change after a
+  review and for an address with no fixed version; `emberdoor doctor --security` runs them. `emberdoor doctor
+  --verify-release` compares the hook files with the list a release attests, from the first release that carries it.
+  `emberdoor records sign` signs the record chain, `emberdoor gates corpus` prints each gate's rate of false refusals,
+  and what followed a gate question is recorded.
+- **Two checks of the validator.** A pricing change needs all five records it owes, and no business check may hold a
+  rate, a threshold or a deadline as a literal.
 
 ### Changed
 

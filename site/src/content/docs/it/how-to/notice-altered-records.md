@@ -110,20 +110,34 @@ Indica l'id del commit, conservato altrove: un nome di ramo o `HEAD` segue chiun
 può riscrivere la catena e farne di nuovo il commit senza riscrivere la storia. Un commit che esiste solo in
 locale può anche essere scartato; se git non riesce più a leggerlo, `check` risponde 2.
 
-## Firma: solo la verifica
+## Firma
 
-Una firma Ed25519 su un anello copre quell'anello e tutti i precedenti. Emberdoor contiene la metà che
-verifica:
+Una firma Ed25519 su un anello copre quell'anello e tutti i precedenti. Crea la coppia di chiavi una volta
+sola, fuori dal progetto, con OpenSSL; Emberdoor non crea chiavi:
 
 ```bash
-emberdoor records check --signature head.sig.json --public-key /altrove/records.pub.pem
+openssl genpkey -algorithm ed25519 -out /altrove/records.pem
+openssl pkey -in /altrove/records.pem -pubout -out /altrove/records.pub.pem
 ```
+
+Sigilla, firma l'ultimo anello e conserva la dichiarazione:
+
+```bash
+emberdoor records seal
+emberdoor records sign --private-key /altrove/records.pem --out /altrove/head.sig.json
+emberdoor records check --signature /altrove/head.sig.json --public-key /altrove/records.pub.pem
+```
+
+`sign` rifiuta una chiave che si trova dentro il progetto, anche raggiunta con un collegamento, una chiave con
+passphrase e una catena che non regge. Non stampa né copia mai la chiave. **Chi può leggere la chiave può
+firmare**, e vale anche per un agente che gira con il tuo account: una chiave su un altro computer, dove copi
+la catena e firmi, dice di più di una nella tua cartella personale. `check` esce con 1 quando la firma non è
+di quella chiave, o quando l'anello firmato non è più nella catena, e avvisa se la chiave pubblica si trova
+dentro il progetto.
 
 La dichiarazione è `{"v":1,"seq":12,"head":"<hash dell'anello>","algorithm":"ed25519","signature":"<base64>"}`,
 e i byte firmati sono le tre righe `record-chain.1 head`, il numero dell'anello e il suo hash, ciascuna
-chiusa da un ritorno a capo (LF). La chiave privata deve restare fuori dal progetto e non va mai data a
-Emberdoor. **Emberdoor non firma e non crea chiavi**, e non esiste ancora alcuna catena firmata di un
-rilascio. Il comando avvisa se la chiave pubblica si trova dentro il progetto.
+chiusa da un ritorno a capo (LF): anche un altro strumento può firmarla o verificarla.
 
 ## Cosa non dimostra
 

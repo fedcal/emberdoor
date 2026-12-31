@@ -158,7 +158,7 @@ In a receipt of `verify-before-claiming` (`hooks/stop-verify.mjs`), `verified` m
 - **Options with no rule.** Options that skip tests, filter them to nothing or ignore failures are read through a general pattern and a table. A runner option outside both is not recognised, and the output check is the only net.
 - **A live session on Windows or with PowerShell.** The path rules (drive letters, case, both separators) and the PowerShell write rules are tested with recorded payloads, not in a live session.
 
-For the receipt it reads the last 64 KiB of the transcript, and up to 4 MiB where those do not settle it. A claim whose run lies further back is recorded as could-not-measure. A message with one of the listed phrases makes it read the whole transcript. An unreadable transcript gives no opinion and a `gate_could_not_measure` metric. It refuses a stop once in a turn; with `"claims"` at most twice, then it releases it with a `completed` receipt and a warning. `verify.gate: "phrase"` leaves only the gate of 0.3.5, with no receipt.
+For the receipt it reads the last 64 KiB of the transcript, and up to 4 MiB where those do not settle it. A claim whose run lies further back is recorded as could-not-measure. A message with one of the listed phrases makes it read the last 400 lines of the turn, and never more than 16 MiB: a check further back than that is not credited, and the stop is refused. An unreadable transcript gives no opinion and a `gate_could_not_measure` metric. It refuses a stop once in a turn; with `"claims"` at most twice, then it releases it with a `completed` receipt and a warning. `verify.gate: "phrase"` leaves only the gate of 0.3.5, with no receipt.
 
 ## When a hook cannot run
 
@@ -260,13 +260,14 @@ code is harmless: on one reviewer's set of 127 malicious samples, an earlier bui
   from parts or held in a variable, a library no rule names, and a download run by another file escape it.
 - It does not read the code of packaged, remote or installed MCP servers, installed programs a hook
   names, managed settings or other harnesses, and it does not test whether a deny rule is enforced.
-- Steps described in words escape it; the phrase rules are English only. Its rules for persistence,
+- Steps described in words escape it; the phrase rules are English only. An agent sent to
+  an address is found by a command, a tool or an order in English and Italian; a linked address can pass in silence. Its rules for persistence,
   destruction and weakened settings cover a few shapes only.
 - An acceptance is bound to the file or value it names, not to what that file imports.
 - What it cannot read it names, with exit 2; files it identifies and does not judge are counted, and
   give exit 0 when nothing names them and they are data, documents or outside the agent folders.
-- The first slice is not finished (M96): the exit-code box awaits an independent review; SARIF is not
-  validated against a committed schema; the self-scan in CI is non-blocking;
+- The first slice is not finished (M96): the exit-code box awaits an independent review; the SARIF
+  schema is fetched by CI and is not in the repository; the self-scan in CI is non-blocking;
   there is no `emberdoor doctor --security`. There is no general detection or false-positive rate: one
   reviewer's samples are the only measure, and on those written for the newer rules 16 of 70 were caught.
 
@@ -311,6 +312,12 @@ A secret written any other way, in a sentence or a table for example, is printed
 A signature, an attestation or a chained record can show where a file or a record came from, and that
 it was not changed afterwards. It does **not** show that the published code is correct, safe or does
 what its pages say. That is for the tests, the reviews and your own reading.
+
+`emberdoor doctor --verify-release` compares the hook files on your computer with a list attested by the release
+workflow. It needs `gh`, signed in, and the network. Without them, or for a release made before the list
+existed, it exits 2 and establishes nothing. It covers what the hooks execute, the plugin manifests and
+`.mcp.json`, not the text of agents and skills. The checker lies in the folder it checks: whoever can write
+that folder can change the checker too, so in doubt run it from a fresh copy.
 
 ## What `emberdoor impact check` and signals do not do
 
