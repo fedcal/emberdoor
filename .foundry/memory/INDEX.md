@@ -30,6 +30,8 @@ Retrieval: ask the `emberdoor` MCP server (`memory_search`) for the full text of
 - **fact-0039** · constraint · Credentials stay in the user secret manager; a person approves production `secrets` `credentials` `production` `rollback`
 - **fact-0044** · constraint · SubagentStop on Claude Code 2.1.358 receives the handback text; a deny drops it `hooks` `subagents` `claude-code` `measured`
 - **fact-0047** · constraint · A Claude-built product may not offer claude.ai login or hold Claude credentials `legal` `claude` `credentials` `auth`
+- **fact-0050** · constraint · A hook inside a subagent gets agent_id (Claude Code 2.1.358) `hooks` `subagents` `m101` `spike`
+- **fact-0051** · constraint · SubagentStop does not run when a subagent hits its turn limit `hooks` `subagents` `orchestration` `m101`
 - **fact-0003** · convention · Published contract schemas are never edited; a breaking change adds vN+1 `contracts` `versioning`
 - **fact-0007** · convention · GitHub Actions are pinned by commit SHA, never by moving tag `ci` `security`
 - **fact-0010** · convention · Every plugin's tests run from one glob: plugins/*/test/*.test.mjs `testing` `ci` `hooks`
