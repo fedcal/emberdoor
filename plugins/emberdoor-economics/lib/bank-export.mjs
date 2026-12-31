@@ -2,8 +2,8 @@
  * The balance a bank export shows on the evening before a given day. Node standard library only.
  *
  *   openingBalance(text, spec, before, decimals, currency)
- *     -> { minor, date, later, assumed }   the last balance dated before `before`; `later` counts newer entries;
- *                                 `assumed` is the sentence to print when the export does not say its currency, or null
+ *     -> { minor, date, later, notes }   the last balance dated before `before`; `later` counts newer entries;
+ *                                 `notes` are the sentences to print about its currency
  *     -> { error }                it cannot be read with certainty, and why
  *
  * `spec` says how this bank writes things: dateColumn, balanceColumn, dateFormat, decimal, order; and, where the file leaves a
@@ -71,7 +71,7 @@ export function openingBalance(text, spec, before, decimals, currency) {
   if (!found) return { error: `no line of the bank export holds both headings "${spec.dateColumn}" and "${spec.balanceColumn}"` };
   const [dateAt, balanceAt] = found.at;
   if (currency && spec.currency && spec.currency !== currency) return { error: `the statement is in ${spec.currency} (bank.currency) and the plan is in ${currency}: nothing was converted. Make a plan for that currency` };
-  const said = currency ? readCurrency(found, { money: [balanceAt], words: [], date: dateAt, isDay: (t) => readDay(t, spec.dateFormat) !== null }, spec, { currency, whose: `the plan is in ${currency}`, at: 'bank', certain: spec.currency !== undefined }) : { assumed: null };
+  const said = currency ? readCurrency(found, { money: [balanceAt], words: [], date: dateAt, isDay: (t) => readDay(t, spec.dateFormat) !== null }, spec, { currency, whose: `the plan is in ${currency}`, at: 'bank', certain: spec.currency !== undefined }) : { notes: [] };
   if (said.error) return said;
   const entries = [];
   const blank = []; // days with an entry whose balance the bank left out
@@ -91,5 +91,5 @@ export function openingBalance(text, spec, before, decimals, currency) {
   const same = usable.filter((e) => e.date === date);
   const order = orderOf(entries, spec.order);
   if (new Set(same.map((e) => e.minor)).size > 1 && order === null) return { error: `the bank export has several balances on ${date} and does not show which is last: set bank.order to ${ORDERS.join(' or ')}` };
-  return { minor: (order === 'newest-first' ? same[0] : same.at(-1)).minor, date, later: entries.length - usable.length, assumed: said.assumed };
+  return { minor: (order === 'newest-first' ? same[0] : same.at(-1)).minor, date, later: entries.length - usable.length, notes: said.notes };
 }
