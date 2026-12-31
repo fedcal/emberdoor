@@ -210,7 +210,8 @@ function taggedChangelog(root, version) {
   catch (e) { return null; }
 }
 
-/** Each released section must equal the one at its own tag. The version in preparation has no tag yet. */
+/** Each released section must equal the one at its own tag. The version of the manifests may have no
+ *  tag: it is in preparation, or merged and not tagged. It is named and does not count. */
 export function findRewritten(root, changelog, current) {
   let tags;
   try { tags = git(root, ['tag', '--list', 'v*']).split('\n').map((t) => t.slice(1)).filter((v) => SEMVER.test(v)); }
@@ -220,16 +221,18 @@ export function findRewritten(root, changelog, current) {
     .filter((v) => !here.has(v) && !newer(v, current))
     .map((v) => `CHANGELOG.md: no section [${v}], which tag v${v} released`);
   const unread = [];
+  const notes = [];
   for (const [v, text] of here) {
     const shape = Object.hasOwn(REORDERED, v) ? unordered : (s) => s;
     const tagged = taggedChangelog(root, v);
     if (tagged === null) {
-      if (v !== current) unread.push(`CHANGELOG.md: section [${v}] not compared, tag v${v} cannot be read (fetch the tags)`);
+      if (v === current) notes.push(`CHANGELOG.md: section [${v}] not tagged yet, not compared`);
+      else unread.push(`CHANGELOG.md: section [${v}] not compared, tag v${v} cannot be read (fetch the tags)`);
     } else if (shape(releasedSections(tagged).get(v) ?? '') !== shape(text)) {
       violations.push(`CHANGELOG.md: section [${v}] differs from the one at tag v${v}; new entries go under [Unreleased]`);
     }
   }
-  return { violations, unread };
+  return { violations, unread, notes };
 }
 
 /* --------------------------------------------------------------------- tags */
@@ -293,12 +296,13 @@ export function run(argv) {
 
   if (args.mode === 'check') {
     const history = violations.length > 0 && typeof version !== 'string'
-      ? { violations: [], unread: [] }
+      ? { violations: [], unread: [], notes: [] }
       : findRewritten(root, release.changelog, version);
     const faults = [...violations, ...history.violations];
     const err = [...faults, ...history.unread].map((v) => `release-tags: ${v}`);
-    if (err.length > 0) return { code: faults.length > 0 ? 1 : 2, out: [], err };
-    return { code: 0, out: [`release-tags: ${release.plugins.length} plugins, marketplace and CHANGELOG agree on ${version} (${source.label})`], err: [] };
+    const notes = history.notes.map((v) => `release-tags: ${v}`);
+    if (err.length > 0) return { code: faults.length > 0 ? 1 : 2, out: notes, err };
+    return { code: 0, out: [`release-tags: ${release.plugins.length} plugins, marketplace and CHANGELOG agree on ${version} (${source.label})`, ...notes], err: [] };
   }
   const tags = tagNames(release.plugins, version);
   if (args.mode === 'list') return { code: 0, out: tags, err: violations.map((v) => `release-tags: warning: ${v}`) };
