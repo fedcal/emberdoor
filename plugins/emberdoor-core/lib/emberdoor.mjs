@@ -424,8 +424,10 @@ const unknownSetting = (issues, key, label = 'config.json') => issues.push(`${la
  */
 export function levelsLost(text) {
   if (text === null) return true;
+  if (/securityLevels/.test(text)) return true;
+  try { JSON.parse(text); return false; } catch { /* cut short, or whole with a mistake in it */ }
   const count = (c) => text.split(c).length;
-  return /securityLevels/.test(text) || !/\}\s*$/.test(text) || count('{') !== count('}');
+  return !/\}\s*$/.test(text) || count('{') !== count('}');
 }
 
 /**

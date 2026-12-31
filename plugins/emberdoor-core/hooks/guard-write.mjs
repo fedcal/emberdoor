@@ -172,7 +172,8 @@ if (isConfiguration(where)) {
 if (settingsHere({ cwd: sessionCwd })(where.target) === 'file') {
   const before = textOf(where.target);
   const after = afterTool(before, ti);
-  const off = after === null ? null : switchedOff(before, after);
+  // An Edit of a file nobody could read here: what it leaves is not known either.
+  const off = after === null ? (before === null ? 'before' : null) : switchedOff(before, after);
   if (off) {
     const at = levelFor(policy, 'hooks-off');
     if (at?.decision === 'deny') {

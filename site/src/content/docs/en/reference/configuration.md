@@ -161,6 +161,7 @@ one misses.
 - A named level also outweighs the flag of its gate: `secretScan: false` changes nothing once `securityLevels.secrets` is set.
 - A credential in a file is denied at every level.
 - With two state folders, or a team lock, the strictest level of each category holds.
+- When `config.json` cannot be read and may have held a level, every category is at `locked` until a person repairs it. That is so when its text names `securityLevels` or was cut short. The session says it once, and `emberdoor doctor` names the file.
 
 The network rule reads the text of a command. It is not an egress firewall.
 

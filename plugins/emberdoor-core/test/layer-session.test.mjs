@@ -266,6 +266,23 @@ describe('session start tells the person what a personal layer loosens (issue #2
   test('a team file that cannot be read: the start says that its settings are not in effect', () => {
     assert.match(fixture({ team: '{"securityLevels":' }).start().system, /what the team set there is not in effect, the defaults hold/);
   });
+  test('a team file half written while the session runs: every level is at locked, and that session is told once', () => {
+    const team = path.join(STATE_DIR, 'config.json');
+    const f = fixture({ team: { enforcement: 'gate', securityLevels: { secrets: 'locked' } } });
+    f.start();
+    fs.writeFileSync(path.join(f.root, STATE_DIR, 'overrides.json'), json({ overrides: [{ gate: 'git-push-force', reason: 'test', expires: '2999-01-01' }] }));
+    assert.equal(f.gate(), 'silent', 'at the level the team chose, an override is honoured');
+    for (const cut of ['', '{ "enforcement": "gate",', '{ "enforcement": "gate", "securityLevels": { "secrets": "locked" }, }']) {
+      fs.writeFileSync(path.join(f.root, team), cut);
+      assert.equal(f.gate(), 'deny', cut);
+      assert.match(f.gate.reason, /config\.json cannot be read, so the security level for `git` is `locked`/);
+    }
+    const prompt = () => f.run('prompt-context', { hook_event_name: 'UserPromptSubmit', session_id: 'one', prompt: 'please look at the list of open tasks and order it' }).stdout;
+    assert.match(prompt(), /"systemMessage":"Emberdoor: [^"]*config\.json cannot be read/);
+    assert.doesNotMatch(prompt(), /cannot be read/, 'once in a session');
+    fs.writeFileSync(path.join(f.root, team), '{ "enforcement": "gate", }');
+    assert.equal(f.gate(), 'silent', 'a whole text that sets no level: the defaults hold, as before');
+  });
 
   test('a value held back is named too, with what holds instead', () => {
     const f = fixture();

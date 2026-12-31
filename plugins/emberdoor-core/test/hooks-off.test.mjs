@@ -49,9 +49,19 @@ describe('#269 Write and Edit', () => {
     assert.deepEqual(wrong, []);
     assert.ok(asked(await edit('.claude/settings.json', { old_string: '    "emberdoor-core@emberdoor": true,\n', new_string: '' })));
     assert.ok(asked(await shell("echo '{}' > .claude/settings.json")));
-    assert.ok(asked(await shell('rm .claude/settings.json')));
+    const gone = ['rm .claude/settings.json', 'mv .claude/settings.json a.json', 'rm -f .claude/settings*.json', 'truncate -s 0 .claude/settings.json', ': > .claude/settings.json', 'git rm .claude/settings.json', 'git mv .claude/settings.json b.json', 'ln -sf ../a.json .claude/settings.json', 'unlink .claude/settings.json', 'find .claude -name settings.json -delete', 'cd .claude && rm settings.json'];
+    assert.deepEqual((await all(gone, shell, (said) => !asked(said))).map(([c, said]) => [c, said.slice(0, 160)]), []);
     assert.equal(asked(await write('.claude/settings.json', on.replace('"a@b": true', '"a@b": false'))), false, 'another plugin');
     assert.equal(asked(await edit('.claude/settings.json', { old_string: ',\n    "a@b": true', new_string: '' })), false);
+    fs.rmSync(at('.claude/settings.json'));
+  });
+
+  test('a file whose text before the change cannot be read: nobody knows what it enabled, so it is asked about', async () => {
+    put('.claude/settings.json', `{"enabledPlugins":{"emberdoor-core@emberdoor":true},"x":"${'a'.repeat(1_000_001)}"}`);
+    assert.ok(asked(await write('.claude/settings.json', '{"model":"a"}')));
+    assert.ok(asked(await edit('.claude/settings.json', { old_string: '"emberdoor-core@emberdoor":true', new_string: '' })));
+    assert.ok(asked(await shell("echo '{}' > .claude/settings.json")));
+    assert.equal(asked(await write('.claude/settings.json', '{"enabledPlugins":{"emberdoor-core@emberdoor":true}}')), false, 'it is on afterwards');
     fs.rmSync(at('.claude/settings.json'));
   });
 

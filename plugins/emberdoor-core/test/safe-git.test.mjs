@@ -54,3 +54,9 @@ test('the parents of a commit are read as they were recorded, not as in the graf
   fs.writeFileSync(path.join(dir, '.git', 'info', 'grafts'), `${git(dir, ['rev-parse', 'HEAD'])}\n`);
   recorded(dir, COMMITS, '2', '1');
 });
+
+test('a time limit that is not a whole number is a limit, not an error', () => {
+  const version = /^git version /;
+  assert.match(runGit(os.tmpdir(), ['--version'], { timeoutMs: 2999.7 }), version);
+  assert.match(String(runGitWhole(os.tmpdir(), ['--version'], { timeoutMs: 2999.7 }).output), version);
+});

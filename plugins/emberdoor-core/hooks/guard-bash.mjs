@@ -612,10 +612,11 @@ function escalate(first = null) {
 const finish = () => {
   escalate();
   // Said once in a session, and only here: a commit was let pass because nothing told which branch it goes to.
-  if (work.untold && !fromSkill && !policyOverride(policy, COMMIT) && tellOncePerSession(root, input.session_id, NOT_TOLD)) emit({ systemMessage: NOT_TOLD });
+  const untold = work.untold && !fromSkill && !policyOverride(policy, COMMIT) && tellOncePerSession(root, input.session_id, NOT_TOLD) ? NOT_TOLD : null;
   const unread = commit?.unread ? UNREAD_NOTE({ ...commit.unread, files: commit.unread.files.map(shown) }) : null;
   const notes = [spared, unread, ...own.finish()].filter(Boolean);
-  if (unread) emit({ systemMessage: unread, hookSpecificOutput: { hookEventName: 'PreToolUse', additionalContext: notes.join('\n\n') } });
+  const told = [untold, unread].filter(Boolean); // to the person; the notes are for the model
+  if (told.length) emit({ systemMessage: told.join('\n\n'), ...(notes.length && { hookSpecificOutput: { hookEventName: 'PreToolUse', additionalContext: notes.join('\n\n') } }) });
   if (notes.length) addContext('PreToolUse', notes.join('\n\n'));
   noOpinion();
 };

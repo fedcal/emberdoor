@@ -39,10 +39,13 @@ function prepared(cwd, args, extra = {}) {
   return [findProgram('git', { avoid: cwd }), ['--no-pager', ...OVERRIDES.flatMap((s) => ['-c', s]), ...args], { cwd, env: { ...inherited, ...ENVIRONMENT, ...extra }, windowsHide: true }];
 }
 
+/** Node refuses a limit that is not a whole number, and what is left of a clock seldom is one. */
+const wholeMs = (ms) => Math.max(1, Math.floor(ms));
+
 /** The output of one git command run in `cwd`. Throws when git is missing, fails or is too slow. */
 export function runGit(cwd, args, { timeoutMs = TIMEOUT_MS, maxBuffer } = {}) {
   const [program, all, options] = prepared(cwd, args);
-  return execFileSync(program, all, { ...options, encoding: 'utf8', timeout: timeoutMs, stdio: ['ignore', 'pipe', 'ignore'], ...(maxBuffer ? { maxBuffer } : {}) });
+  return execFileSync(program, all, { ...options, encoding: 'utf8', timeout: wholeMs(timeoutMs), stdio: ['ignore', 'pipe', 'ignore'], ...(maxBuffer ? { maxBuffer } : {}) });
 }
 
 /**
@@ -52,7 +55,7 @@ export function runGit(cwd, args, { timeoutMs = TIMEOUT_MS, maxBuffer } = {}) {
  */
 export function runGitWhole(cwd, args, { timeoutMs = TIMEOUT_MS, maxBuffer, input } = {}) {
   const [program, all, options] = prepared(cwd, args, { LC_ALL: 'C' });
-  const r = spawnSync(program, all, { ...options, timeout: timeoutMs, stdio: [input === undefined ? 'ignore' : 'pipe', 'pipe', 'pipe'], ...(input === undefined ? {} : { input }), ...(maxBuffer ? { maxBuffer } : {}) });
+  const r = spawnSync(program, all, { ...options, timeout: wholeMs(timeoutMs), stdio: [input === undefined ? 'ignore' : 'pipe', 'pipe', 'pipe'], ...(input === undefined ? {} : { input }), ...(maxBuffer ? { maxBuffer } : {}) });
   if (r.error || r.status !== 0) throw r.error ?? Object.assign(new Error('git failed'), { status: r.status });
   return { output: r.stdout, warnings: r.stderr.toString('utf8').split('\n').filter((line) => line.trim() !== '') };
 }

@@ -107,7 +107,7 @@ describe('what a commit adds', () => {
     git(root, 'add', 'big.lock');
     const said = await runShell(root, 'git commit -m x');
     assert.match(said.systemMessage, /did not look for credentials in `big\.lock`/);
-    assert.equal(said.hookSpecificOutput.additionalContext, said.systemMessage);
+    assert.match(said.hookSpecificOutput.additionalContext, /^Emberdoor did not look for credentials in `big\.lock`/);
     assert.equal(said.hookSpecificOutput.permissionDecision, undefined);
     git(root, 'rm', '-q', '--cached', 'big.lock');
     const elsewhere = await runShell(root, 'cd "$(cat place)" && git commit -m x');

@@ -31,6 +31,7 @@ for (const name of ['HOME', 'USERPROFILE', 'XDG_CONFIG_HOME', 'APPDATA']) {
 const { config, configIssues, gatePolicy, DEFAULT_PROTECTED_PATHS, KERNEL_CONFIG_KEYS } = await import('../lib/emberdoor.mjs');
 const { loadPluginConfigKeys } = await import('../lib/plugin-config.mjs');
 const { LOCAL_FILE } = await import('../lib/config-layers.mjs');
+const { lockedLevels } = await import('../lib/level-setting.mjs');
 const { KERNEL_KEYS, registryTopLevelKeys, getKey, hasKey, withKey, compareStrictness, looser, pluginKeyEntries } = await import('../lib/config-keys.mjs');
 
 const made = [];
@@ -69,10 +70,15 @@ describe('configuration oracle: one file, no personal layer', () => {
     assert.deepEqual(Object.keys(FROZEN.nested), NESTED.map(([name]) => name));
   });
 
+  // The one answer that changed after the freeze, on purpose (security review of M95 and M97, 2026-12-31): a file cut
+  // short may have held a security level, so every category is at `locked` until it can be read.
+  const CUT_SHORT = { 'invalid json': { securityLevels: lockedLevels() } };
+  const since = (name, cfg) => ({ ...cfg, ...CUT_SHORT[name] });
   for (const [name, content] of CORPUS) {
     test(`single file: ${name}`, () => {
       const { root } = project(content);
-      const expected = FROZEN.single[name];
+      const frozen = FROZEN.single[name];
+      const expected = { ...frozen, config: since(name, frozen.config), gate: since(name, frozen.gate) };
       assert.deepEqual(plain(config(root)), expected.config, 'the effective configuration');
       assert.deepEqual(configIssues(root).map(before2026_12), expected.issues, 'the issues doctor prints');
       assert.deepEqual(plain(gatePolicy(root).cfg), expected.gate, 'what the gates enforce');

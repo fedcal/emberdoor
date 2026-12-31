@@ -164,6 +164,7 @@ a ciascuno.
 - Un livello nominato prevale anche sull'interruttore del suo gate: `secretScan: false` non cambia nulla se `securityLevels.secrets` è impostato.
 - Una credenziale in un file è negata a ogni livello.
 - Con due cartelle di stato, o con un blocco del team, vale il livello più severo di ogni categoria.
+- Se `config.json` non si può leggere e poteva contenere un livello, ogni categoria sta a `locked` finché una persona non lo ripara. Vale quando il testo nomina `securityLevels` o è troncato. La sessione lo dice una volta, ed `emberdoor doctor` nomina il file.
 
 La regola sulla rete legge il testo di un comando. Non è un firewall in uscita.
 

@@ -30,6 +30,7 @@ export const HOOKS_OFF_WHY = Object.freeze({
   plugin: (rel) => `This change to \`${rel}\` switches a plugin of Emberdoor off, with \`false\` or by taking its entry away. Its gates then check nothing, and nothing says so. ${NO_WAY_OUT}`,
   program: () => `This command switches a plugin of Emberdoor off, or takes it away. Its gates then check nothing, and nothing says so. ${NO_WAY_OUT}`,
   unread: (rel) => `This change to \`${rel}\` is not valid JSON, so the gate cannot tell whether it switches the hooks off. Write the whole file as valid JSON. ${NO_WAY_OUT}`,
+  before: (rel) => `\`${rel}\` cannot be read, or is too long to read, so the gate cannot tell whether this change takes a plugin of Emberdoor off the list of those that are on. ${NO_WAY_OUT}`,
   folder: (rel) => `This command changes the folder \`${rel}\` as a whole, and the settings of Claude Code are in it, so the gate cannot tell whether it switches the hooks off. Name the files that it changes. ${NO_WAY_OUT}`,
   shell: (rel) => `This command changes \`${rel}\`, the settings of Claude Code, and does not say what the file will hold, so the gate cannot tell whether it switches the hooks off. Make the change with the Write or Edit tool. ${NO_WAY_OUT}`,
 });
@@ -61,24 +62,26 @@ const parsed = (text) => { try { return { data: JSON.parse(text) }; } catch { re
 const pluginsOn = (data) => Object.entries(data?.enabledPlugins ?? {}).filter(([key, on]) => on && isOwnPluginKey(key)).map(([key]) => key);
 const pluginsOff = (data) => Object.entries(data?.enabledPlugins ?? {}).filter(([key, on]) => !on && isOwnPluginKey(key)).map(([key]) => key);
 
-/** Which of HOOKS_OFF_WHY a file that goes from `before` to `after` deserves, or null. */
+/** Which of HOOKS_OFF_WHY a file that goes from `before` to `after` deserves, or null. `before` is null where nobody could read it. */
 export function switchedOff(before, after) {
   const [was, is] = [parsed(before || '{}'), parsed(after || '{}')];
   if (is.broken) return was.broken ? null : 'unread';
   if (is.data?.disableAllHooks && !was.data?.disableAllHooks) return 'all';
   const [already, still] = [new Set(pluginsOff(was.data)), new Set(pluginsOn(is.data))];
+  if (before === null) return pluginsOn(is.data).length ? null : 'before';
   if (pluginsOn(was.data).some((key) => !still.has(key))) return 'plugin';
   return pluginsOff(is.data).some((key) => !already.has(key)) ? 'plugin' : null;
 }
 
-/** The text of a file, '' when there is none or it is too long to read. */
+/** The text of a file, '' when there is none, null when it cannot be read or is too long. */
 export function textOf(file) {
-  try { return fs.statSync(file).size > MAX_BYTES ? '' : fs.readFileSync(file, 'utf8'); } catch { return ''; }
+  try { return fs.statSync(file).size > MAX_BYTES ? null : fs.readFileSync(file, 'utf8'); } catch (err) { return err.code === 'ENOENT' || err.code === 'ENOTDIR' ? '' : null; }
 }
 
 /** What the file holds after a Write or an Edit; null when the tool itself will refuse the call. */
 export function afterTool(before, input) {
   if (typeof input.content === 'string') return input.content;
+  if (before === null) return null;
   let text = before;
   for (const e of Array.isArray(input.edits) ? input.edits : [input]) {
     if (typeof e?.old_string !== 'string' || typeof e.new_string !== 'string') return null;
