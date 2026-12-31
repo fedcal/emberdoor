@@ -58,13 +58,13 @@ function chosenTolerance(root, money) {
 }
 
 function reconciliationFindings({ rows, money, unread }, balances, period, root) {
-  if (unread.has('account-reconciliations')) return { findings: [], unmeasured: [] };
+  const tolerance = chosenTolerance(root, money);
+  if (unread.has('account-reconciliations')) return { findings: [], unmeasured: [], notes: [], compared: 0, tolerance };
   const moved = rows['chart-of-accounts'].filter((a) => BALANCE_SHEET.includes(a.kind) && balances.has(key(a.id)));
   const mine = rows['account-reconciliations'].filter((r) => key(r.period) === key(period.id));
   const has = new Set(mine.map((r) => key(r.account)));
   const show = (u) => kernel.brief(formatAmount(u, money.decimals));
   const findings = moved.filter((a) => !has.has(key(a.id))).map((a) => ({ at: `account ${a.id}`, rule: 'not-reconciled', message: `${kernel.brief(a.name)} has no reconciliation for ${kernel.brief(period.id)}`, why: 'An account that stays open is compared with something outside the books before the period closes.' }));
-  const tolerance = chosenTolerance(root, money);
   if (mine.length && tolerance === null) return { findings, unmeasured: [`Which unexplained difference do you accept between an account and its statement? (set accounting.tolerances.reconciliation in ${configName(root)}, for example "0")`], notes: [], compared: 0, tolerance };
   const notes = [];
   let compared = 0;

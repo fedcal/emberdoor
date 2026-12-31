@@ -20,7 +20,7 @@ import path from 'node:path';
 
 import { readJson, readJsonc, upwards } from './project.mjs';
 import { RUNNER_NAMES, oneFile, runnersIn } from './test-file.mjs';
-import { flat } from '../../lib/printable.mjs';
+import { flat, printJson } from '../../lib/printable.mjs';
 
 const LOCKFILES = { 'package-lock.json': 'npm', 'npm-shrinkwrap.json': 'npm', 'pnpm-lock.yaml': 'pnpm', 'yarn.lock': 'yarn', 'bun.lock': 'bun', 'bun.lockb': 'bun' };
 /** How each package manager starts a tool the project has installed, and nothing else. */
@@ -132,5 +132,5 @@ function shown(r) {
 const args = process.argv.slice(2);
 const usage = args.some((a) => a !== '--json');
 const answer = usage ? { unknown: ['usage: commands.mjs [--json], in the directory of the package'] } : commandsOf(process.cwd());
-console.log(args.includes('--json') ? JSON.stringify(answer, null, 2) : shown(answer));
+console.log(args.includes('--json') ? printJson(answer) : shown(answer));
 process.exitCode = answer.unknown.length ? 2 : 0;

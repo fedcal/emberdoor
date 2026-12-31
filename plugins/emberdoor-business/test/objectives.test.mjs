@@ -151,5 +151,8 @@ test('REQ-K410B-005: a locked decision is reopened early only with a reason on r
   assert.equal(locks('triggerFired: churn above 8%\n').code, 1, 'it does not say what was seen');
   assert.equal(locks('', OLD.replace('2027-03-01', '2027-01-10')).code, 0, 'on the day itself the lock is over');
   assert.equal(locks('', OLD.replace('2027-03-01', '1 marzo')).code, 2);
+  const both = due(project({ files: { 'docs/adr/0003-price.md': OLD, 'docs/adr/0004-again.md': '# 0004. Price again\n\n- **Date:** 2027-01-10\n- **Supersedes:** 0003\n', 'docs/adr/0005-other.md': OLD.replace('2027-03-01', '1 marzo') } }).root, '--check-locks');
+  assert.equal(both.code, 1, 'a finding counts beside something not measured');
+  assert.equal(both.unmeasured.length, 1);
   assert.equal(due(project({}).root, '--check-locks').code, 2, 'no decisions to read');
 });

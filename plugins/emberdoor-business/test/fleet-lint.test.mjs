@@ -300,6 +300,26 @@ describe('check 6: roster drift', () => {
     fs.writeFileSync(roster, '# Roster\n\n- `a-one` - first\n- `b-two` - second\n');
     assert.equal(lint(agents, '--roster', roster).code, 0);
   });
+  test('a role whose file may be in what nobody could read is not measured, and another error still counts', () => {
+    const { agents, dir } = fleet({ 'a-one.md': role('a-one') });
+    const roster = path.join(dir, 'ROSTER.md');
+    fs.writeFileSync(roster, '- `a-one`\n- `b-two`\n');
+    const r = lintJson(agents, path.join(dir, 'gone'), '--roster', roster);
+    assert.equal(r.code, 2, r.out);
+    assert.deepEqual(violationsOf(r.json, 'roster-drift'), []);
+    assert.ok(r.json.unmeasured.some((u) => /"b-two"/.test(u.reason)), r.out);
+    fs.writeFileSync(roster, '- `b-two`\n');
+    assert.equal(lint(agents, path.join(dir, 'gone'), '--roster', roster).code, 1, 'a-one was read, and the roster does not name it');
+  });
+  test('the same with a file that cannot be opened', { skip: process.platform === 'win32' || process.getuid?.() === 0 }, () => {
+    const { agents, dir } = fleet(two);
+    const roster = path.join(dir, 'ROSTER.md');
+    fs.writeFileSync(roster, '- `a-one`\n- `b-two`\n');
+    fs.chmodSync(path.join(agents, 'b-two.md'), 0o000);
+    const r = lint(agents, '--roster', roster);
+    assert.equal(r.code, 2, r.out);
+    assert.equal(has(r.out, 'roster-drift'), false, r.out);
+  });
   test('a role named in the roster but absent on disk', () => {
     const { agents, dir } = fleet(two);
     const roster = path.join(dir, 'ROSTER.md');

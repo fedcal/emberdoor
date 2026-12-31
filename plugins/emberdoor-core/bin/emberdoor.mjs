@@ -502,7 +502,7 @@ function memory([sub = 'index', ...args]) {
   if (sub === 'search') {
     const hits = searchFacts(ROOT, args.join(' '), { limit: 10 });
     if (!hits.length) return console.log('No match.');
-    for (const h of hits) console.log(`${h.id}  [${h.type}/${h.confidence}]  ${h.title}`);
+    for (const h of hits) console.log(visibleLine(`${h.id}  [${h.type}/${h.confidence}]  ${h.title}`));
     return;
   }
   if (sub === 'prune') {
@@ -716,7 +716,7 @@ function usage(args) {
 function runbooks() {
   const books = listRunbooks(ROOT);
   if (!books.length) return console.log('No runbooks. Create one with the `runbook` skill after any task worth repeating.');
-  for (const b of books) console.log(`${b.slug.padEnd(28)} ${visibleLine(b.title)}${b.trigger ? `\n${' '.repeat(29)}trigger: ${visibleLine(b.trigger)}` : ''}`);
+  for (const b of books) console.log(`${visibleLine(b.slug).padEnd(28)} ${visibleLine(b.title)}${b.trigger ? `\n${' '.repeat(29)}trigger: ${visibleLine(b.trigger)}` : ''}`);
 }
 
 function validateCmd([schemaId, target]) {
