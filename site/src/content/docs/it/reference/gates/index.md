@@ -30,6 +30,7 @@ Ogni pagina qui sotto è generata da `hooks.json`, `guard-bash.mjs`, `lib/secret
 | [`project-folder-removal`](/it/reference/gates/project-folder-removal/) | `guard-bash.mjs` | ask con `gate` e con `warn` (comando iniettato da una skill: deny) |
 | [`read-before-write`](/it/reference/gates/read-before-write/) | `guard-write.mjs` | ask con `gate` e con `warn` |
 | [`second-state-folder`](/it/reference/gates/second-state-folder/) | `guard-write.mjs`, `guard-bash.mjs` | deny |
+| [`hooks-off`](/it/reference/gates/hooks-off/) | `guard-write.mjs`, `guard-bash.mjs` | ask con `gate` e con `warn` (comando iniettato da una skill: deny) |
 | [`emberdoor-config`](/it/reference/gates/emberdoor-config/) | `guard-write.mjs` | ask con `gate` e con `warn` |
 | [`verify-before-claiming`](/it/reference/gates/verify-before-claiming/) | `stop-verify.mjs` | block con `gate` e con `warn` |
 | [`subagent-firewall`](/it/reference/gates/subagent-firewall/) | `subagent-firewall.mjs` | block con `gate` e con `warn` |

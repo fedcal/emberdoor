@@ -2,7 +2,7 @@
 title: strike-check
 description: "Rileva un subagente pilota la cui risposta non ha la riga di traccia STRIKE: del protocollo laterale."
 sidebar:
-  order: 26
+  order: 27
 last_reviewed: "2026-12-31"
 ---
 

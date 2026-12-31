@@ -67,6 +67,7 @@ const FIRES = [
   ['emberdoor-config-write', 'guard-bash.mjs', pre('Bash', { command: 'echo {} > .emberdoor/config.json' })],
   ['protected-path', 'guard-bash.mjs', pre('Bash', { command: 'echo x > package-lock.json' })],
   ['secret:*', 'guard-write.mjs', pre('Write', { file_path: 'a.js', content: `const k = "${['AKIA', 'Z7QX4M2N8P5R3T6V'].join('')}";` })],
+  ['hooks-off', 'guard-write.mjs', pre('Write', { file_path: '.claude/settings.local.json', content: '{"disableAllHooks": true}' })],
   ['emberdoor-config', 'guard-write.mjs', pre('Write', { file_path: '.emberdoor/config.json', content: '{}' })],
   ['protected-path', 'guard-write.mjs', pre('Write', { file_path: 'yarn.lock', content: 'x' })],
   ['connector', 'connector-gate.mjs', pre('mcp__acme__send_invoice', { to: 'x' })],

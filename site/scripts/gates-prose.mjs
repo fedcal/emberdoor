@@ -290,6 +290,20 @@ export const GATES = {
     },
     input: 'Write <the other name>/scratch/notes.md, in a project whose folder is <its folder>',
   },
+  'hooks-off': {
+    kind: 'ask-shell', script: 'guard-write.mjs, guard-bash.mjs', override: null,
+    en: {
+      summary: 'Asks before a change to the settings of Claude Code that switches the hooks, or a plugin of Emberdoor, off.',
+      fires: 'A Write or Edit leaves a settings file with `disableAllHooks` on, or with a plugin of Emberdoor set to `false` in `enabledPlugins`, where it was not before; or leaves it as invalid JSON. A shell command that writes such a file is asked about in the same cases, and also when it does not say what the file will hold (`cp`, `sed -i`, `jq … > file`): the Write and Edit tools do say it. The files are the ones that hold in the session: `.claude/settings.json` and `.claude/settings.local.json` of the project and the folders above it, the one of the user, and the managed ones. Any other change to them passes.\n\nEvery gate of Emberdoor is a hook, so with the hooks off nothing checks anything, this gate included. In a session that nobody watches (`claude -p`) the question is a refusal.',
+      miss: 'A file that a program started by the command writes, `claude --settings` for another session, a plugin removed with `claude plugin`, and a change made by hand. A change that has happened is not recorded: only the question is. After it, no hook runs that could say so.',
+    },
+    it: {
+      summary: 'Chiede conferma prima di una modifica alle impostazioni di Claude Code che spegne gli hook o un plugin di Emberdoor.',
+      fires: 'Una Write o una Edit lascia un file di impostazioni con `disableAllHooks` attivo, o con un plugin di Emberdoor a `false` in `enabledPlugins`, quando prima non lo era; oppure lo lascia come JSON non valido. Per un comando di shell che scrive un file del genere la domanda arriva negli stessi casi, e anche quando il comando non dice che cosa conterrà il file (`cp`, `sed -i`, `jq … > file`): gli strumenti Write ed Edit lo dicono. I file sono quelli che valgono nella sessione: `.claude/settings.json` e `.claude/settings.local.json` del progetto e delle cartelle sopra, quello dell\'utente e quelli gestiti. Ogni altra modifica passa.\n\nOgni gate di Emberdoor è un hook: con gli hook spenti niente controlla più niente, nemmeno questo gate. In una sessione che nessuno guarda (`claude -p`) la domanda è un rifiuto.',
+      miss: 'Un file scritto da un programma che il comando avvia, `claude --settings` per un\'altra sessione, un plugin tolto con `claude plugin` e una modifica fatta a mano. Una modifica avvenuta non viene registrata: lo è solo la domanda. Dopo, nessun hook gira che possa dirlo.',
+    },
+    input: 'Write .claude/settings.local.json\n{"disableAllHooks": true}',
+  },
   'emberdoor-config': {
     kind: 'ask-write', script: 'guard-write.mjs', override: null,
     en: {

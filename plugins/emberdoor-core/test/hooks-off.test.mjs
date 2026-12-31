@@ -1,0 +1,67 @@
+/** A session that switches the gates off in the settings of Claude Code (issue #269). No real settings file is read or written. */
+import { describe, test, before } from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import path from 'node:path';
+
+import { askHook, ROOT } from './shell-gate-fixture.mjs';
+
+const HOME = path.join(ROOT, 'home');
+const env = { CLAUDE_CONFIG_DIR: HOME };
+const FILE = '.claude/settings.local.json';
+const OFF = '{"disableAllHooks": true}';
+const PLUGIN = '{"enabledPlugins":{"emberdoor-core@emberdoor":false}}';
+const at = (file) => path.join(ROOT, file);
+const put = (file, text) => { fs.mkdirSync(path.dirname(at(file)), { recursive: true }); fs.writeFileSync(at(file), text); };
+const write = (file, content) => askHook('guard-write.mjs', { tool_name: 'Write', session_id: undefined, tool_input: { file_path: at(file), content } }, ROOT, { env });
+const edit = (file, edits) => askHook('guard-write.mjs', { tool_name: 'Edit', tool_input: { file_path: at(file), ...edits } }, ROOT, { env });
+const shell = (command, tool = 'Bash') => askHook('guard-bash.mjs', { tool_name: tool, tool_input: { command } }, ROOT, { env });
+const asked = (said) => said.includes('"permissionDecision":"ask"') && said.includes('`hooks-off`');
+const all = async (list, call, wrong) => { const out = []; for (const x of list) { const said = await call(x); if (wrong(said)) out.push([x, said]); } return out; };
+before(() => { fs.mkdirSync(HOME, { recursive: true }); fs.rmSync(at(FILE), { force: true }); });
+
+describe('#269 Write and Edit', () => {
+  test('a change that switches the hooks or a plugin of Emberdoor off is asked about, in every settings file that holds here', async () => {
+    for (const file of [FILE, '.claude/settings.json', 'home/settings.json']) {
+      assert.deepEqual(await all([OFF, PLUGIN, '{"a":1,"disable\\u0041llHooks":true}', '{"disableAllHooks": true'], (text) => write(file, text), (said) => !asked(said)), [], file);
+    }
+  });
+
+  test('an Edit is judged by the file it leaves', async () => {
+    put('.claude/settings.json', '{\n  "disableAllHooks": false,\n  "model": "a"\n}\n');
+    assert.ok(asked(await edit('.claude/settings.json', { old_string: 'false', new_string: 'true' })));
+    assert.ok(asked(await edit('.claude/settings.json', { edits: [{ old_string: '"a"', new_string: '"b"' }, { old_string: 'false', new_string: 'true' }] })));
+    assert.equal(await edit('.claude/settings.json', { old_string: '"a"', new_string: '"b"' }).then(asked), false);
+    fs.rmSync(at('.claude/settings.json'));
+  });
+
+  test('other changes, and files that hold no settings here, are not asked about by this gate', async () => {
+    assert.deepEqual(await all(['{}', '{"disableAllHooks": false}', '{"enabledPlugins":{"a@b":false,"emberdoor-core@emberdoor":true}}', '{"permissions":{"allow":["Bash(ls)"]}}'], (text) => write(FILE, text), asked), []);
+    assert.equal(asked(await write('docs/settings.json', OFF)), false);
+    assert.equal(asked(await write('docs/x/.claude/settings.json', OFF)), false);
+  });
+
+  test('a file that is off already is not asked about again', async () => {
+    put(FILE, OFF);
+    assert.equal(asked(await write(FILE, '{"disableAllHooks": true, "model": "a"}')), false);
+    fs.rmSync(at(FILE));
+  });
+});
+
+describe('#269 the shell', () => {
+  test('is asked about when it switches them off, or when it does not say what it writes', async () => {
+    const list = [`echo '${OFF}' > ${FILE}`, `cat > ${FILE} <<'E'\n${OFF}\nE`, `printf '{"%s":true}' disableAllHooks > ${FILE}`, `cp a.json ${FILE}`, `sed -i 's/false/true/' ${FILE}`, `cd .claude && echo '${OFF}' > settings.json`,
+      `echo '${PLUGIN}' | tee ${FILE}`, `echo '{}' >> ${FILE}`, `jq '.disableAllHooks=true' ${FILE} > n; mv n ${FILE}`, `echo '${OFF}' > "${HOME}/settings.json"`];
+    assert.deepEqual(await all(list, shell, (said) => !asked(said)), []);
+    assert.ok(asked(await shell(`Set-Content -Path ${FILE} -Value '${OFF}'`, 'PowerShell')));
+  });
+
+  test('other commands are not', async () => {
+    assert.deepEqual(await all([`cat ${FILE}`, `echo '{}' > ${FILE}`, `jq . ${FILE} > n`, `grep -r disableAllHooks docs`, `echo '${OFF}' > docs/a.json`, `git commit -m 'disableAllHooks: true'`, `cp ${FILE} docs/a.json`], shell, asked), []);
+  });
+});
+
+test('#269 the message says what stops, who decides, and that there is no override', async () => {
+  const said = await write(FILE, OFF);
+  for (const part of [/disableAllHooks/, /Every gate of Emberdoor/, /no override/, /In a session that nobody watches/]) assert.match(said, part);
+});

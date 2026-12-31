@@ -60,6 +60,7 @@ import { gateRuntimeBlock, tellOncePerSession } from '../lib/preflight.mjs';
 import { PWSH_TWINS, normalisePwsh, isPwshMentionOnly } from '../lib/shell-pwsh.mjs';
 import { writesOwnConfig } from '../lib/config-write-rule.mjs';
 import { judgeShellWrites } from '../lib/shell-writes.mjs';
+import { HOOKS_OFF_WHY, settingsHere, shellSwitchesOff, textOf } from '../lib/hooks-off.mjs';
 import { ALWAYS_PROTECTED, isAlwaysAsked, isSwitchboardFile, secretReason, protectedReason } from '../lib/write-rules.mjs';
 import { secondFolderReason } from '../lib/state-folder-rules.mjs';
 import { hasState, stateName } from '../lib/state-folders.mjs';
@@ -361,7 +362,8 @@ const skillFields = fromSkill ? { event: SKILL_EVENT, skill: idText(input.comman
 // twice, normalised and as typed: normalising can change the text of a string literal.
 const dialect = tool === POWERSHELL ? 'powershell' : 'bash';
 const stateRoot = projectRoot(payloadCwd(input));
-const writeVerdicts = [...new Set([full, command])].map((reading) => judgeShellWrites(reading, { policy, stateRoot, cwd: sessionCwd, dialect }));
+const watched = settingsHere({ cwd: sessionCwd });
+const writeVerdicts = [...new Set([full, command])].map((reading) => judgeShellWrites(reading, { policy, stateRoot, cwd: sessionCwd, dialect, watched }));
 const secretWrite = writeVerdicts.map((v) => v.secret).find(Boolean) ?? null;
 /** The files that no override covers: the tenant file and the settings. */
 const noOverride = (hit) => isAlwaysAsked(hit) || ALWAYS_PROTECTED.includes(hit);
@@ -420,6 +422,18 @@ function personQuestion() {
   return { gate: 'person-decision', why: decideReason(call, root), wayOut: 'This rule has no override: only the person can answer.' };
 }
 
+/** A write to the settings of Claude Code that switches the hooks off, or does not say what it writes, or null. */
+function hooksOffQuestion() {
+  const [first] = writeVerdicts.flatMap((v) => v.watched).flatMap(({ target, rel, contents }) => {
+    const off = shellSwitchesOff(command, textOf(target), contents);
+    return off ? [{ off, rel }] : [];
+  });
+  if (!first) return null;
+  recordMetric(root, { kind: 'gate_escalated', gate: 'hooks-off', tool, file: first.rel, ...skillFields });
+  const why = HOOKS_OFF_WHY[first.off](first.rel);
+  return { gate: 'hooks-off', why: fromSkill ? why : `${why}\n${UNWATCHED}`, wayOut: null };
+}
+
 // What is ordinary work and can cost some: asked, not refused (lib/shell-questions.mjs says why, for each).
 const work = shellQuestions(text, { cwd: sessionCwd, roots: [...new Set([...policy.chain, ...(hasState(stateRoot) ? [stateRoot] : [])])], commitLevel: cfg.defaultBranchCommit, pwsh: tool === POWERSHELL });
 
@@ -441,7 +455,7 @@ function workQuestions() {
 
 /** Everything a person must be asked about this command, in one question; ends the run when there is something. */
 function escalate(first = null) {
-  const questions = [...workQuestions(), personQuestion(), protectedQuestion()].filter(Boolean);
+  const questions = [...workQuestions(), hooksOffQuestion(), personQuestion(), protectedQuestion()].filter(Boolean);
   const asked = questions.map((q) => `Emberdoor gate \`${q.gate}\`: ${q.why}`);
   if (first) asked.unshift(first);
   if (!asked.length) return;

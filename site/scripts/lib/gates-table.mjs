@@ -20,7 +20,7 @@ export const SWITCH = {
   'git-commit-default-branch': '`defaultBranchCommit: "off"`',
   'verify-before-claiming': '`verifyOnStop: false`', 'subagent-firewall': '`enforcement: "off"`', 'strike-check': '`lateralStrike: "off"` (default)',
   secrets: '`secretScan: false`', 'read-before-write': '`readBeforeWrite: false`', 'protected-path': '`protectedPaths: []`', connector: '`connectors.gate: false`', 'person-decision': '`enforcement: "off"`',
-  'emberdoor-config': '`enforcement: "off"`', 'unreadable-input': '`enforcement: "off"`', 'command-too-long': '`enforcement: "off"`',
+  'emberdoor-config': '`enforcement: "off"`', 'hooks-off': '`enforcement: "off"`', 'unreadable-input': '`enforcement: "off"`', 'command-too-long': '`enforcement: "off"`',
 };
 
 export const START = '<!-- gen:gates:start -->';

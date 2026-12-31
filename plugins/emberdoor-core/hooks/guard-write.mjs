@@ -26,6 +26,8 @@ import {
   isSwitchboardFile, writeNames, secretExempt, secretIn, secretReason, protectedGlob, protectedReason, switchboardReason, isAlwaysAsked,
 } from '../lib/write-rules.mjs';
 import { hardLinkedSettings } from '../lib/settings-link.mjs';
+import { HOOKS_OFF_WHY, afterTool, settingsHere, switchedOff, textOf } from '../lib/hooks-off.mjs';
+import { UNWATCHED } from '../lib/shell-questions.mjs';
 
 failClosedOnCrash('guard-write');
 const { input, problem } = await readGateInput();
@@ -112,6 +114,17 @@ if (second) {
 if (names.some(isSwitchboardFile) || isSwitchboardFile(file) || hardLinkedSettings(where.target, stateRoot)) {
   recordMetric(root, { kind: 'gate_escalated', gate: 'emberdoor-config', file: rel });
   decide('PreToolUse', 'ask', switchboardReason(rel));
+}
+
+// The settings of Claude Code can switch every hook off, and with them these gates (lib/hooks-off.mjs).
+if (settingsHere({ cwd: sessionCwd })(where.target)) {
+  const before = textOf(where.target);
+  const after = afterTool(before, ti);
+  const off = after === null ? null : switchedOff(before, after);
+  if (off) {
+    recordMetric(root, { kind: 'gate_escalated', gate: 'hooks-off', file: rel });
+    decide('PreToolUse', 'ask', `Emberdoor gate \`hooks-off\`: ${HOOKS_OFF_WHY[off](rel)}\n${UNWATCHED}`);
+  }
 }
 
 const hit = protectedGlob(cfg.protectedPaths, names);

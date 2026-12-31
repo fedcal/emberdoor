@@ -29,6 +29,9 @@ lockstep: un solo numero di rilascio, un solo tag `vX.Y.Z`.
 - **Two more questions of the shell gate (#270, #183).** `git-discard-work`: a forced `git worktree remove`,
   `git branch -D`, `git checkout -- .` or `git restore .`, and `git stash -u`. `project-folder-removal`: `rm -r` or `mv`
   of the folder that holds the project, with no override. Each message names the careful form.
+- **Claude asks before it switches the gates off in the settings of Claude Code (#269).** `hooks-off`: a Write, an Edit or
+  a shell command that sets `disableAllHooks`, or a plugin of Emberdoor to `false`, in a settings file that holds in the
+  session. A shell command that does not say what such a file will hold is asked about too. No override.
 
 ### Security
 

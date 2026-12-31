@@ -524,9 +524,10 @@ function secondFolderOf(created, where) {
  *          only when `secretScan` is on). `protected`: a target matches a protected glob.
  *          `second`: the command would create a state folder beside the one the project has.
  *          `held`: a file that cannot be told, `{ target, name, hit }`, where the command holds a protected name.
+ *          `watched`: the writes to a file for which the caller's `watched(file)` holds, `{ target, rel, contents }`.
  *          `unchecked`: something was too wide or too deep to read; the gate asks.
  */
-export function judgeShellWrites(cmd, { policy, stateRoot, cwd = '', dialect = 'bash' }) {
+export function judgeShellWrites(cmd, { policy, stateRoot, cwd = '', dialect = 'bash', watched = () => false }) {
   // Both readings of a backslash inside double quotes (lib/switchboard-write.mjs, tokenize): a
   // target or a secret either one finds is judged.
   const typed = String(cmd);
@@ -550,7 +551,7 @@ export function judgeShellWrites(cmd, { policy, stateRoot, cwd = '', dialect = '
   const whole = tokenize(liftHeredocs(typed.replaceAll(MARK, ' ')).text);
   const values = valuesOf(whole.segments, whole.meta);
   for (const text of new Set([...readings, ...readings.flatMap((r) => hiddenCommands(r, pwsh))])) for (const reading of quoteReadings(text)) collect(text, cwd ? toPosix(cwd) : '', dialect, 0, found, reading, values);
-  const verdict = { secret: null, protected: null, unchecked: found.overflow, second: secondFolderOf(found.created, ctx), held: null };
+  const verdict = { secret: null, protected: null, unchecked: found.overflow, second: secondFolderOf(found.created, ctx), held: null, watched: [] };
   const judged = new Set();
   const known = new Map();
   // A file is looked up on the disk once, however many writes name it. The key is the name as it is spelled.
@@ -577,6 +578,7 @@ export function judgeShellWrites(cmd, { policy, stateRoot, cwd = '', dialect = '
       const detector = secretIn(policy.cfg, group.contents.join('\n'));
       if (detector) verdict.secret = { detector, rel: named[0]?.rel ?? null };
     }
+    for (const n of named) if (watched(n.target)) verdict.watched.push({ target: n.target, rel: n.rel, contents: group.contents });
     // The first protected target is reported, except that an always-asked one replaces it: an
     // override covers the first kind only, and must not hide the second.
     for (const n of isAlwaysAsked(verdict.protected?.hit) ? [] : named) {

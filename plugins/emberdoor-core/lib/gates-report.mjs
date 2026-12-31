@@ -58,7 +58,7 @@ const SHELL_GATES = ['chmod-777', 'command-too-long', 'curl-pipe-shell', 'db-dro
 const SHELL_QUESTIONS = ['git-commit-default-branch', 'git-discard-work', 'project-folder-removal'];
 // guard-write, connector-gate, stop-verify, the fail-closed path, emberdoor-growth's guard-claims,
 // and the M95 preflight block shared by the three PreToolUse gates (lib/preflight.mjs).
-const FIXED_GATES = ['connector', 'connector-approver', 'second-state-folder', 'emberdoor-config', 'growth-claim-substantiation',
+const FIXED_GATES = ['connector', 'connector-approver', 'second-state-folder', 'emberdoor-config', 'hooks-off', 'growth-claim-substantiation',
   'person-decision', 'protected-path', 'read-before-write', 'runtime-unsupported', 'unreadable-input', 'verify-before-claiming'];
 
 /**

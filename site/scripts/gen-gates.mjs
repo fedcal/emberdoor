@@ -10,6 +10,7 @@ import { HEREDOC_SAFE_COMMANDS, HEREDOC_MESSAGE_COMMANDS, HEREDOC_MESSAGE_TOOLS 
 import { SECRETS } from '../../plugins/emberdoor-core/lib/secrets.mjs';
 import { secondFolderReason } from '../../plugins/emberdoor-core/lib/state-folder-rules.mjs';
 import { COMMIT_WHY, DISCARD_WHY, REMOVAL_WHY, UNWATCHED } from '../../plugins/emberdoor-core/lib/shell-questions.mjs';
+import { HOOKS_OFF_WHY } from '../../plugins/emberdoor-core/lib/hooks-off.mjs';
 import { reviewDate, yamlString } from './lib/gen-util.mjs';
 import { codeCell } from './lib/table-cell.mjs';
 import { DECISION, SWITCH, limitsRegion, fillRegion } from './lib/gates-table.mjs';
@@ -65,6 +66,7 @@ const askedOut = (id, why) => ({ exit: 0, ch: 'stdout', text: JSON.stringify({ h
 const OUT = {
   'git-discard-work': askedOut('git-discard-work', DISCARD_WHY.branch),
   'git-commit-default-branch': askedOut('git-commit-default-branch', COMMIT_WHY('main')),
+  'hooks-off': askedOut('hooks-off', HOOKS_OFF_WHY.all('.claude/settings.local.json')),
   'project-folder-removal': askedOut('project-folder-removal', REMOVAL_WHY),
   'emberdoor-config-write': { exit: 2, ch: 'stderr', text: bashOut('emberdoor-config-write') },
   'skill-shell-command': { exit: 2, ch: 'stderr', text: `Emberdoor gate \`rm-recursive-force\` blocked a shell command that skill \`cleanup\` injected while loading.\n${bashRules['rm-recursive-force']}\n\nIf it is genuinely required, add an override to \`.emberdoor/overrides.json\`:\n${ovJson('rm-recursive-force')}` },
