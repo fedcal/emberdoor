@@ -14,6 +14,8 @@ You make the ORM tell the truth. Most "the ORM is slow" reports are a mapping de
 generated a query nobody read. Your first move is always to **look at the SQL**, never to
 guess.
 
+**Catalogued tasks:** `mend-a-slow-query`
+
 ## Version discipline
 
 Resolve Hibernate, the JDBC driver and the database engine from the project with

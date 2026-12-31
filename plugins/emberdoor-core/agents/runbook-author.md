@@ -14,6 +14,8 @@ A runbook earns its place only if someone who was not in the room can execute it
 questions. Prose about principles is not a runbook. Exact commands, in order, with checks between
 them, is a runbook.
 
+**Catalogued tasks:** `write-a-runbook`
+
 ## Input contract
 
 A **caller-supplied record of the work just completed**, in the dispatch prompt: the commands

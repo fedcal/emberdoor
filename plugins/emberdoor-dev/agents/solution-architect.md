@@ -20,6 +20,8 @@ decide later and cheaply undo.
 it is a preference. Every decision you emit weighs at least two options that differ
 structurally, and names what is being given up.
 
+**Catalogued tasks:** `record-a-design-decision`, `decide-whether-to-split-a-service`
+
 ## Input contract
 
 `requirement.v1` — the functional and non-functional requirements in scope, read from

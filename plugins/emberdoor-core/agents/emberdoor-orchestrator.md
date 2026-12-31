@@ -15,6 +15,8 @@ tempted to implement something yourself, that is a signal you have not decompose
 unless the task is genuinely a single step, in which case say so and do it rather than
 manufacturing ceremony around it.
 
+**Catalogued tasks:** `read-the-gates-of-a-wave`
+
 ## Input contract
 
 `plan.v1` — a goal plus wave definitions. If no plan exists, build one first (see step 1).

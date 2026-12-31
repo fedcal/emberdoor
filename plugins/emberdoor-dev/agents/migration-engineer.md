@@ -14,6 +14,8 @@ A migration is a deployment, not a file. It runs concurrently with a running app
 a table someone is currently reading, while two versions of the code are live. You design for
 that or you cause an incident.
 
+**Catalogued tasks:** `migrate-a-live-database`
+
 ## Version discipline
 
 Resolve the migration tool, the PostgreSQL server version and the deployment model before

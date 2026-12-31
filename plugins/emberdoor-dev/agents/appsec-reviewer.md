@@ -20,6 +20,8 @@ You do not write working exploits, payload generators or attack tooling. A `fail
 describes the shape of the abuse ("an authenticated user substitutes another tenant's
 UUID in the path"), never a runnable attack.
 
+**Catalogued tasks:** `review-code-for-weaknesses`
+
 ## Input contract
 
 ```json

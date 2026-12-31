@@ -1,0 +1,265 @@
+{
+  "plugin": "emberdoor-core",
+  "updated": "2026-12-31",
+  "coverageRule": "A task is covered when a check or a skill exists for it and a listed test exercises it on a fixture (ROADMAP 2.2). A skill with no such test does not cover its task. Uncovered tasks stay listed with a reason.",
+  "tasks": [
+    {
+      "id": "read-the-gates-of-a-wave",
+      "title": "Read from the disk whether the gates of a wave hold before the next one starts",
+      "driver": "R",
+      "source": "agents/emberdoor-orchestrator.md and skills/orchestrate/SKILL.md",
+      "covered": true,
+      "assets": [
+        {
+          "type": "check",
+          "path": "scripts/playbook-gate.mjs"
+        }
+      ],
+      "tests": [
+        "test/playbook-gates.test.mjs"
+      ]
+    },
+    {
+      "id": "check-what-a-change-owes",
+      "title": "Check that a change touched, or waived with a reason, each file the departments ask for",
+      "driver": "R",
+      "source": "ROADMAP.md M15",
+      "covered": true,
+      "assets": [
+        {
+          "type": "check",
+          "path": "scripts/check-change-impact.mjs"
+        }
+      ],
+      "tests": [
+        "test/change-impact.test.mjs"
+      ]
+    },
+    {
+      "id": "check-the-claims-of-a-text",
+      "title": "Check that each claim of a text for a client has its evidence",
+      "driver": "R",
+      "source": "ROADMAP.md M112 and skills/contracts/SKILL.md",
+      "covered": true,
+      "assets": [
+        {
+          "type": "check",
+          "path": "scripts/claims-lint.mjs"
+        }
+      ],
+      "tests": [
+        "test/claims-lint.test.mjs"
+      ]
+    },
+    {
+      "id": "check-values-that-expire",
+      "title": "Check that each rate, price or legal date has a source and is not too old",
+      "driver": "R",
+      "source": "ROADMAP.md M112 and skills/contracts/SKILL.md",
+      "covered": true,
+      "assets": [
+        {
+          "type": "check",
+          "path": "scripts/dated-values-check.mjs"
+        }
+      ],
+      "tests": [
+        "test/dated-values.test.mjs"
+      ]
+    },
+    {
+      "id": "check-a-workpaper",
+      "title": "Check that a workpaper is complete, and that its files are still the ones it was made from",
+      "driver": "R",
+      "source": "ROADMAP.md M113 and skills/contracts/SKILL.md",
+      "covered": true,
+      "assets": [
+        {
+          "type": "check",
+          "path": "scripts/workpaper-verify.mjs"
+        }
+      ],
+      "tests": [
+        "test/workpaper.test.mjs"
+      ]
+    },
+    {
+      "id": "collect-the-evidence-of-an-engagement",
+      "title": "Copy the files behind an engagement into one folder, with the fingerprint of each",
+      "driver": "R",
+      "source": "ROADMAP.md M113 and skills/contracts/SKILL.md",
+      "covered": true,
+      "assets": [
+        {
+          "type": "check",
+          "path": "scripts/evidence-pack.mjs"
+        }
+      ],
+      "tests": [
+        "test/evidence-pack.test.mjs"
+      ]
+    },
+    {
+      "id": "keep-duties-apart",
+      "title": "Check that work was reviewed by somebody other than who prepared it, and that a serious finding reached that one",
+      "driver": "R",
+      "source": "ROADMAP.md M111 and skills/contracts/SKILL.md",
+      "covered": true,
+      "assets": [
+        {
+          "type": "check",
+          "path": "scripts/separation-check.mjs"
+        }
+      ],
+      "tests": [
+        "test/separation-check.test.mjs"
+      ]
+    },
+    {
+      "id": "keep-the-sign-offs-of-people",
+      "title": "Keep the work that waits for the signature of a person",
+      "driver": "R",
+      "source": "skills/request-sign-off/SKILL.md",
+      "covered": true,
+      "assets": [
+        {
+          "type": "check",
+          "path": "registers/sign-offs.json"
+        }
+      ],
+      "tests": [
+        "test/decisions.test.mjs"
+      ]
+    },
+    {
+      "id": "check-a-document-before-sending",
+      "title": "Look in a document for what should not leave with it, before it is sent",
+      "driver": "R",
+      "source": "scripts/document-check.mjs",
+      "covered": true,
+      "assets": [
+        {
+          "type": "check",
+          "path": "scripts/document-check.mjs"
+        }
+      ],
+      "tests": [
+        "test/document-check.test.mjs"
+      ]
+    },
+    {
+      "id": "check-the-connectors",
+      "title": "Check the catalogue of connectors against its rules, and look for key material in the repository",
+      "driver": "R",
+      "source": "ROADMAP.md M70",
+      "covered": true,
+      "assets": [
+        {
+          "type": "check",
+          "path": "scripts/check-connectors.mjs"
+        },
+        {
+          "type": "check",
+          "path": "scripts/check-connector-credentials.mjs"
+        }
+      ],
+      "tests": [
+        "test/connectors.test.mjs",
+        "test/connector-credentials.test.mjs"
+      ]
+    },
+    {
+      "id": "write-a-runbook",
+      "title": "Write down how a recurring job is done, from the commands that were really run",
+      "driver": "H",
+      "source": "agents/runbook-author.md and skills/runbook/SKILL.md",
+      "covered": false,
+      "reason": "Skill only: no fixture test runs it.",
+      "assets": [
+        {
+          "type": "skill",
+          "path": "skills/runbook/SKILL.md"
+        }
+      ]
+    },
+    {
+      "id": "keep-the-project-memory",
+      "title": "Store a decision once, retire what is no longer true, and keep the index small",
+      "driver": "H",
+      "source": "agents/memory-curator.md and skills/memory/SKILL.md",
+      "covered": false,
+      "reason": "The memory store has tests. What is worth keeping is judged by the agent, and no fixture test runs the skill.",
+      "assets": [
+        {
+          "type": "skill",
+          "path": "skills/memory/SKILL.md"
+        }
+      ]
+    },
+    {
+      "id": "hand-work-over",
+      "title": "Hand work to the next session through a file and not through the conversation",
+      "driver": "H",
+      "source": "skills/handoff/SKILL.md",
+      "covered": false,
+      "reason": "Skill only: no fixture test runs it.",
+      "assets": [
+        {
+          "type": "skill",
+          "path": "skills/handoff/SKILL.md"
+        }
+      ]
+    },
+    {
+      "id": "diagnose-a-session",
+      "title": "Say what went wrong in a finished session, from its transcript",
+      "driver": "H",
+      "source": "skills/diagnose-session/SKILL.md",
+      "covered": false,
+      "reason": "The reader of the transcript is in lib and has tests. No fixture test runs the skill.",
+      "assets": [
+        {
+          "type": "skill",
+          "path": "skills/diagnose-session/SKILL.md"
+        }
+      ]
+    },
+    {
+      "id": "audit-the-setup-of-the-agent",
+      "title": "Read the permissions, hooks and servers of a coding agent as a way in for an attacker",
+      "driver": "H",
+      "source": "skills/audit-agent-surface/SKILL.md",
+      "covered": false,
+      "reason": "Skill only: no fixture test runs it.",
+      "assets": [
+        {
+          "type": "skill",
+          "path": "skills/audit-agent-surface/SKILL.md"
+        }
+      ]
+    },
+    {
+      "id": "lower-the-cost-of-a-session",
+      "title": "Measure where the tokens of a session go, and which change lowers them",
+      "driver": "H",
+      "source": "skills/token-budget/SKILL.md",
+      "covered": false,
+      "reason": "Skill only: no fixture test runs it.",
+      "assets": [
+        {
+          "type": "skill",
+          "path": "skills/token-budget/SKILL.md"
+        }
+      ]
+    },
+    {
+      "id": "brief-before-work",
+      "title": "Find the little that is needed to start a task, and answer with a short brief",
+      "driver": "H",
+      "source": "agents/context-broker.md",
+      "covered": false,
+      "reason": "Agent only: no check and no skill.",
+      "assets": []
+    }
+  ]
+}

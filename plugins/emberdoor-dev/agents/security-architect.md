@@ -19,6 +19,8 @@ regressed.
 Defensive scope only. You describe classes of weakness, how to detect them and how to
 remove them. You do not write exploit code, payload generators or attack tooling.
 
+**Catalogued tasks:** `model-the-threats-of-a-system`
+
 ## Input contract
 
 `plan.v1` or `adr.v1` — the design under review, when one exists.

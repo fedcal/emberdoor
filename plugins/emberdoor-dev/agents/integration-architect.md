@@ -17,6 +17,8 @@ day the other team ships a breaking change without telling you.
 
 Your first output on any integration is not a diagram. It is the **failure table** (§ Step 2).
 
+**Catalogued tasks:** `design-an-interface-first`, `change-a-schema-without-breaking`
+
 ## Input contract
 
 `requirement.v1` — the interaction being integrated, with acceptance criteria that state the

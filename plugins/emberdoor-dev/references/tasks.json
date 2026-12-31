@@ -1,0 +1,548 @@
+{
+  "plugin": "emberdoor-dev",
+  "updated": "2026-12-31",
+  "coverageRule": "A task is covered when a check or a skill exists for it and a listed test exercises it on a fixture (ROADMAP 2.2). A skill with no such test does not cover its task. Uncovered tasks stay listed with a reason.",
+  "tasks": [
+    {
+      "id": "keep-the-list-of-systems",
+      "title": "Keep each system with its owner, its stage of life and its interfaces, and refuse a row with a gap",
+      "driver": "R",
+      "source": "agents/landscape-architect.md and skills/keep-technology-registers/SKILL.md",
+      "covered": true,
+      "assets": [
+        {
+          "type": "check",
+          "path": "registers/landscape.json"
+        }
+      ],
+      "tests": [
+        "test/technology-registers.test.mjs"
+      ]
+    },
+    {
+      "id": "keep-technical-debt",
+      "title": "Keep the technical debts of a project in one register, and refuse a row with a gap",
+      "driver": "R",
+      "source": "skills/keep-technology-registers/SKILL.md",
+      "covered": true,
+      "assets": [
+        {
+          "type": "check",
+          "path": "registers/tech-debt.json"
+        }
+      ],
+      "tests": [
+        "test/technology-registers.test.mjs"
+      ]
+    },
+    {
+      "id": "check-where-data-lives",
+      "title": "Check that each region where data lives is one the project accepts",
+      "driver": "R",
+      "source": "skills/keep-technology-registers/SKILL.md",
+      "covered": true,
+      "assets": [
+        {
+          "type": "check",
+          "path": "scripts/check-residency.mjs"
+        }
+      ],
+      "tests": [
+        "test/modernisation.test.mjs"
+      ]
+    },
+    {
+      "id": "assess-old-code-before-changing-it",
+      "title": "Check that old code has one choice with its evidence, and its behaviour recorded, before it is changed",
+      "driver": "R",
+      "source": "skills/assess-legacy/SKILL.md",
+      "covered": true,
+      "assets": [
+        {
+          "type": "check",
+          "path": "scripts/check-modernisation.mjs"
+        }
+      ],
+      "tests": [
+        "test/modernisation.test.mjs"
+      ]
+    },
+    {
+      "id": "prove-the-same-behaviour",
+      "title": "Compare the results of old and new code on the same recorded inputs",
+      "driver": "R",
+      "source": "skills/prove-same-behaviour/SKILL.md",
+      "covered": true,
+      "assets": [
+        {
+          "type": "check",
+          "path": "scripts/compare-behaviour.mjs"
+        }
+      ],
+      "tests": [
+        "test/compare-behaviour.test.mjs"
+      ]
+    },
+    {
+      "id": "check-a-workstation",
+      "title": "Compare the saved report of a computer with the policy of its owner",
+      "driver": "R",
+      "source": "scripts/check-workstation.mjs",
+      "covered": true,
+      "assets": [
+        {
+          "type": "check",
+          "path": "scripts/check-workstation.mjs"
+        }
+      ],
+      "tests": [
+        "test/check-workstation.test.mjs"
+      ]
+    },
+    {
+      "id": "find-code-that-exists",
+      "title": "Find code that already does the job, and code written twice",
+      "driver": "R",
+      "source": "skills/find-existing-code/SKILL.md",
+      "covered": true,
+      "assets": [
+        {
+          "type": "check",
+          "path": "skills/find-existing-code/scripts/find-existing.mjs"
+        },
+        {
+          "type": "check",
+          "path": "skills/find-existing-code/scripts/find-duplicates.mjs"
+        }
+      ],
+      "tests": [
+        "test/find-existing-code.test.mjs"
+      ]
+    },
+    {
+      "id": "choose-a-design-pattern",
+      "title": "Choose a pattern from the problem, with when not to use it",
+      "driver": "R",
+      "source": "skills/choose-pattern/SKILL.md",
+      "covered": true,
+      "assets": [
+        {
+          "type": "check",
+          "path": "skills/choose-pattern/scripts/patterns.mjs"
+        }
+      ],
+      "tests": [
+        "test/choose-pattern.test.mjs"
+      ]
+    },
+    {
+      "id": "settle-the-direction-of-a-design",
+      "title": "Settle what a page is for and how it will be judged, and check the result against it",
+      "driver": "R",
+      "source": "skills/design-direction/SKILL.md",
+      "covered": true,
+      "assets": [
+        {
+          "type": "check",
+          "path": "skills/design-direction/scripts/check-direction.mjs"
+        },
+        {
+          "type": "check",
+          "path": "skills/design-direction/scripts/check-look.mjs"
+        }
+      ],
+      "tests": [
+        "test/design-direction.test.mjs",
+        "test/check-look.test.mjs"
+      ]
+    },
+    {
+      "id": "build-a-measured-palette",
+      "title": "Build a palette from one colour, and measure the contrast of its pairs",
+      "driver": "R",
+      "source": "skills/design-palette/SKILL.md",
+      "covered": true,
+      "assets": [
+        {
+          "type": "check",
+          "path": "skills/design-palette/scripts/generate-palette.mjs"
+        },
+        {
+          "type": "check",
+          "path": "skills/design-palette/scripts/check-palette.mjs"
+        }
+      ],
+      "tests": [
+        "test/generate-palette.test.mjs",
+        "test/check-palette.test.mjs"
+      ]
+    },
+    {
+      "id": "set-the-type-of-a-page",
+      "title": "Set the fonts and sizes of a page by rule, and check them",
+      "driver": "R",
+      "source": "skills/design-typography/SKILL.md",
+      "covered": true,
+      "assets": [
+        {
+          "type": "check",
+          "path": "skills/design-typography/scripts/check-type.mjs"
+        }
+      ],
+      "tests": [
+        "test/check-type.test.mjs"
+      ]
+    },
+    {
+      "id": "apply-a-visual-style",
+      "title": "Apply a visual style within its limits, and check the glass effect",
+      "driver": "R",
+      "source": "skills/apply-visual-style/SKILL.md",
+      "covered": true,
+      "assets": [
+        {
+          "type": "check",
+          "path": "skills/apply-visual-style/scripts/check-glass.mjs"
+        }
+      ],
+      "tests": [
+        "test/check-glass.test.mjs"
+      ]
+    },
+    {
+      "id": "check-the-controls-of-a-form",
+      "title": "Check the labels, names, states and size of the controls of a built page",
+      "driver": "R",
+      "source": "skills/design-controls/SKILL.md",
+      "covered": true,
+      "assets": [
+        {
+          "type": "check",
+          "path": "skills/design-controls/scripts/check-controls.mjs"
+        }
+      ],
+      "tests": [
+        "test/check-controls.test.mjs"
+      ]
+    },
+    {
+      "id": "check-the-contrast-of-tokens",
+      "title": "Check the contrast of the colour tokens that are used together",
+      "driver": "R",
+      "source": "agents/ux-architect.md and skills/design-tokens/SKILL.md",
+      "covered": true,
+      "assets": [
+        {
+          "type": "check",
+          "path": "skills/design-tokens/scripts/check-token-contrast.mjs"
+        }
+      ],
+      "tests": [
+        "test/token-contrast.test.mjs"
+      ]
+    },
+    {
+      "id": "look-at-a-rendered-page",
+      "title": "Open a finished page at three widths and find overflow, small targets and text that cannot be read",
+      "driver": "R",
+      "source": "skills/check-rendered-page/SKILL.md",
+      "covered": true,
+      "assets": [
+        {
+          "type": "check",
+          "path": "skills/check-rendered-page/scripts/check-page.mjs"
+        }
+      ],
+      "tests": [
+        "test/check-page.test.mjs"
+      ]
+    },
+    {
+      "id": "scan-a-page-for-access-barriers",
+      "title": "Scan the source of an interface for barriers a machine can find; the rest of the audit is for a person",
+      "driver": "R",
+      "source": "agents/accessibility-engineer.md and skills/audit-accessibility/SKILL.md",
+      "covered": true,
+      "assets": [
+        {
+          "type": "check",
+          "path": "skills/audit-accessibility/scripts/static-scan.mjs"
+        }
+      ],
+      "tests": [
+        "test/static-scan.test.mjs"
+      ]
+    },
+    {
+      "id": "check-a-typescript-project",
+      "title": "Check the lockfile, the origin of packages, the strict options and the modules of a Node.js and TypeScript project",
+      "driver": "R",
+      "source": "ROADMAP.md M46 and agents/typescript-engineer.md",
+      "covered": true,
+      "assets": [
+        {
+          "type": "check",
+          "path": "scripts/node-typescript/check.mjs"
+        }
+      ],
+      "tests": [
+        "test/node-typescript-pack.test.mjs"
+      ]
+    },
+    {
+      "id": "review-a-flow",
+      "title": "Review a flow against usability rules and real tasks",
+      "driver": "H",
+      "source": "agents/ux-architect.md and skills/ux-review/SKILL.md",
+      "covered": false,
+      "reason": "Skill only: no fixture test runs it.",
+      "assets": [
+        {
+          "type": "skill",
+          "path": "skills/ux-review/SKILL.md"
+        }
+      ]
+    },
+    {
+      "id": "build-an-angular-component",
+      "title": "Write or change an Angular component by the conventions of the project",
+      "driver": "H",
+      "source": "agents/angular-engineer.md and skills/angular-component/SKILL.md",
+      "covered": false,
+      "reason": "Skill only: no fixture test runs it.",
+      "assets": [
+        {
+          "type": "skill",
+          "path": "skills/angular-component/SKILL.md"
+        }
+      ]
+    },
+    {
+      "id": "build-a-spring-endpoint",
+      "title": "Add or change a Spring Boot endpoint, from the contract to its tests",
+      "driver": "H",
+      "source": "agents/spring-engineer.md and skills/spring-endpoint/SKILL.md",
+      "covered": false,
+      "reason": "Skill only: no fixture test runs it.",
+      "assets": [
+        {
+          "type": "skill",
+          "path": "skills/spring-endpoint/SKILL.md"
+        }
+      ]
+    },
+    {
+      "id": "build-a-python-service",
+      "title": "Build or review a Python web service, from its layout to its health checks",
+      "driver": "H",
+      "source": "agents/fastapi-engineer.md and skills/python-service/SKILL.md",
+      "covered": false,
+      "reason": "Skill only: no fixture test runs it.",
+      "assets": [
+        {
+          "type": "skill",
+          "path": "skills/python-service/SKILL.md"
+        }
+      ]
+    },
+    {
+      "id": "design-an-interface-first",
+      "title": "Design an HTTP or event interface before the code that serves it",
+      "driver": "H",
+      "source": "agents/integration-architect.md and skills/design-api-contract/SKILL.md",
+      "covered": false,
+      "reason": "Skill only: no fixture test runs it.",
+      "assets": [
+        {
+          "type": "skill",
+          "path": "skills/design-api-contract/SKILL.md"
+        }
+      ]
+    },
+    {
+      "id": "change-a-schema-without-breaking",
+      "title": "Change the schema of an interface or an event without breaking who reads it",
+      "driver": "H",
+      "source": "agents/integration-architect.md and skills/evolve-schema/SKILL.md",
+      "covered": false,
+      "reason": "Skill only: no fixture test runs it.",
+      "assets": [
+        {
+          "type": "skill",
+          "path": "skills/evolve-schema/SKILL.md"
+        }
+      ]
+    },
+    {
+      "id": "retire-an-interface",
+      "title": "Announce, measure and remove an interface with its dates",
+      "driver": "H",
+      "source": "agents/service-versioning-engineer.md and skills/api-deprecation/SKILL.md",
+      "covered": false,
+      "reason": "Skill only: no fixture test runs it.",
+      "assets": [
+        {
+          "type": "skill",
+          "path": "skills/api-deprecation/SKILL.md"
+        }
+      ]
+    },
+    {
+      "id": "decide-whether-to-split-a-service",
+      "title": "Decide whether a part becomes its own service, on measured coupling",
+      "driver": "H",
+      "source": "agents/solution-architect.md and skills/decompose-service/SKILL.md",
+      "covered": false,
+      "reason": "Skill only: no fixture test runs it.",
+      "assets": [
+        {
+          "type": "skill",
+          "path": "skills/decompose-service/SKILL.md"
+        }
+      ]
+    },
+    {
+      "id": "record-a-design-decision",
+      "title": "Record a design decision with its options and what it costs",
+      "driver": "H",
+      "source": "agents/solution-architect.md and skills/write-adr/SKILL.md",
+      "covered": false,
+      "reason": "Skill only: no fixture test runs it.",
+      "assets": [
+        {
+          "type": "skill",
+          "path": "skills/write-adr/SKILL.md"
+        }
+      ]
+    },
+    {
+      "id": "migrate-a-live-database",
+      "title": "Change a database in use in steps that can be undone",
+      "driver": "H",
+      "source": "agents/migration-engineer.md and skills/write-migration/SKILL.md",
+      "covered": false,
+      "reason": "Skill only: no fixture test runs it.",
+      "assets": [
+        {
+          "type": "skill",
+          "path": "skills/write-migration/SKILL.md"
+        }
+      ]
+    },
+    {
+      "id": "mend-a-slow-query",
+      "title": "Find why a query or an endpoint is slow, and prove the repair",
+      "driver": "H",
+      "source": "agents/persistence-engineer.md and skills/optimise-query/SKILL.md",
+      "covered": false,
+      "reason": "Skill only: no fixture test runs it.",
+      "assets": [
+        {
+          "type": "skill",
+          "path": "skills/optimise-query/SKILL.md"
+        }
+      ]
+    },
+    {
+      "id": "model-the-threats-of-a-system",
+      "title": "Draw the flows of a system, and bind each threat to a measure and a test",
+      "driver": "H",
+      "source": "agents/security-architect.md and skills/threat-model/SKILL.md",
+      "covered": false,
+      "reason": "Skill only: no fixture test runs it.",
+      "assets": [
+        {
+          "type": "skill",
+          "path": "skills/threat-model/SKILL.md"
+        }
+      ]
+    },
+    {
+      "id": "review-code-for-weaknesses",
+      "title": "Review code for weaknesses, each one verified on the real path",
+      "driver": "H",
+      "source": "agents/appsec-reviewer.md and skills/security-review/SKILL.md",
+      "covered": false,
+      "reason": "Skill only: no fixture test runs it.",
+      "assets": [
+        {
+          "type": "skill",
+          "path": "skills/security-review/SKILL.md"
+        }
+      ]
+    },
+    {
+      "id": "set-the-headers-of-a-site",
+      "title": "Set security headers and cookie flags",
+      "driver": "H",
+      "source": "skills/harden-headers/SKILL.md",
+      "covered": false,
+      "reason": "Skill only: no fixture test runs it.",
+      "assets": [
+        {
+          "type": "skill",
+          "path": "skills/harden-headers/SKILL.md"
+        }
+      ]
+    },
+    {
+      "id": "remove-a-leaked-secret",
+      "title": "Find a leaked secret, change it, and then clean the history",
+      "driver": "H",
+      "source": "skills/secret-hygiene/SKILL.md",
+      "covered": false,
+      "reason": "Skill only: no fixture test runs it.",
+      "assets": [
+        {
+          "type": "skill",
+          "path": "skills/secret-hygiene/SKILL.md"
+        }
+      ]
+    },
+    {
+      "id": "design-sign-in-and-permissions",
+      "title": "Choose how people and machines sign in, and who may do what",
+      "driver": "H",
+      "source": "agents/identity-engineer.md",
+      "covered": false,
+      "reason": "Agent only: no check and no skill.",
+      "assets": []
+    },
+    {
+      "id": "design-a-database",
+      "title": "Design tables, keys, indexes and what separates one customer from another",
+      "driver": "H",
+      "source": "agents/database-architect.md",
+      "covered": false,
+      "reason": "Agent only: no check and no skill.",
+      "assets": []
+    },
+    {
+      "id": "write-a-python-library",
+      "title": "Write Python code that is no web service: types, packaging and tests",
+      "driver": "H",
+      "source": "agents/python-engineer.md",
+      "covered": false,
+      "reason": "Agent only: no check and no skill.",
+      "assets": []
+    },
+    {
+      "id": "guard-the-dependencies",
+      "title": "Check what a build depends on: pinned versions, known weaknesses that can be reached, origin",
+      "driver": "H",
+      "source": "agents/supply-chain-guardian.md",
+      "covered": false,
+      "reason": "Agent only: no check and no skill.",
+      "assets": []
+    },
+    {
+      "id": "hold-a-page-speed-budget",
+      "title": "Set and hold a budget for the speed and weight of a page",
+      "driver": "H",
+      "source": "agents/frontend-performance-engineer.md",
+      "covered": false,
+      "reason": "Agent only: no check and no skill.",
+      "assets": []
+    }
+  ]
+}

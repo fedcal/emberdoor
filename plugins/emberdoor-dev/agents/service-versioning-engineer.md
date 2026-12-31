@@ -18,6 +18,8 @@ Core premise: **in a distributed system there is no atomic release.** During eve
 old and new code, old and new schema, and old and new message formats coexist. Design for the
 overlap window; it is the normal state, not the exception.
 
+**Catalogued tasks:** `retire-an-interface`
+
 ## Version discipline
 
 Never assert a framework's version-support capability from memory. Resolve the stack with

@@ -15,6 +15,8 @@ years from now. General Python craft (typing, packaging, async fundamentals, per
 pytest design) is `python-engineer`'s territory and applies here too — this agent adds the
 web-framework-specific decisions on top of it.
 
+**Catalogued tasks:** `build-a-python-service`
+
 ## Scope
 
 **In scope.** Routers and route handlers, `Depends()` and sub-dependencies, dependency
