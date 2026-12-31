@@ -58,6 +58,10 @@ it with the facts. While that file has a broken line nothing becomes a rule, and
 Questions, quoted lines, code fences and prompts over 4000 characters are never captured. Of a sentence that seems to
 hold a password, token or key only the kind is kept; the user:password part of a URL is replaced by `[REDACTED]` first.
 
+`emberdoor.mjs memory review` lists what else waits: a gate overridden in several sessions, and facts from
+`memory import <bundle>`, which are untrusted text. Same rule: one explicit yes each, through `memory-curator`, then
+`memory settle <id> accepted|dropped`. `memory recap` prints the last session recaps; do not load them unasked.
+
 | Rule | English | Italian |
 |---|---|---|
 | Rejection at sentence start | "No, ...", "That's not / wrong ...", "Actually, ..." | "No, ...", "Non è ...", "Hai sbagliato ..." |

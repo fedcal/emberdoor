@@ -193,6 +193,33 @@ tipo, `emberdoor doctor` ne dà il motivo, e le sessioni già salvate restano.
 Il limite da conoscere: una preferenza che non hai più resta una regola, e le sessioni successive la seguono
 finché non la togli.
 
+## Che cosa aspetta una revisione
+
+Tre cose stanno accanto alla memoria e non vi entrano mai da sole. Sono file in `.emberdoor/scratch/`, che git
+ignora.
+
+**Una regola che continui a scavalcare.** Se lo stesso gate viene scavalcato in tre sessioni diverse
+(`learning.overrideSessions`), Emberdoor conserva un solo candidato con il nome del gate e le sessioni. O la regola
+non è adatta al progetto, o la sua eccezione va messa per iscritto.
+
+**Fatti da un altro progetto.** `emberdoor memory export > facts.json` stampa i fatti attivi in un unico file, e
+lascia fuori, indicandone l'id, quelli che sembrano contenere un segreto. Nell'altro progetto `emberdoor memory import
+facts.json` trasforma ogni fatto in un candidato segnato come non attendibile, con lo SHA-256 del file. L'hash dice
+da quale file viene, non chi l'ha scritto. Un file oltre 256 KiB (`learning.importMaxBytes`) non viene letto. Un
+fatto con un segreto riconosciuto, o con caratteri che non si vedono, viene rifiutato indicandone il numero.
+
+`emberdoor memory review` elenca gli uni e gli altri. Una nuova sessione sa quanti aspettano, mai che cosa dicono.
+Dopo il tuo sì l'agente `memory-curator` scrive il fatto, e `emberdoor memory settle <id> accepted` chiude il candidato;
+con `dropped` il suo testo viene cancellato, e lo stesso fatto non viene più proposto. Come per le correzioni,
+chiedertelo prima è un'istruzione data a Claude, non qualcosa che un gate può controllare.
+
+**Un riepilogo di ogni sessione.** Quando una sessione finisce, Emberdoor salva ciò che ne sa dal proprio registro: i
+gate intervenuti e quante volte, i subagenti e perché si sono fermati, gli id dei commit fatti sul branch in quel
+tempo, che possono comprendere quelli di un'altra sessione. Contiene id e conteggi, nessun nome di file e nessun
+testo. Non viene mai inserito in una sessione: `emberdoor memory recap` stampa gli ultimi dieci. I riepiloghi più vecchi di
+90 giorni (`learning.recapDays`) vengono cancellati quando se ne salva un altro; `learning.sessionRecap: false` li
+spegne. Una sessione chiusa a forza non ne lascia.
+
 ## Scadenza, non cancellazione
 
 Un fatto la cui data `expires` è precedente a oggi smette di essere attivo: esce dall'indice, esce

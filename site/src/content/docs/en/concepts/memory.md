@@ -191,6 +191,32 @@ gives the reason, and the sessions already stored are kept.
 The limit to know: a preference you no longer hold stays a rule, and later sessions follow it until you
 remove it.
 
+## What waits for a review
+
+Three things are kept beside the memory and never enter it alone. They are files in `.emberdoor/scratch/`, which
+git ignores.
+
+**A rule you keep overriding.** If the same gate is overridden in three different sessions
+(`learning.overrideSessions`), Emberdoor keeps one candidate with the name of the gate and the sessions. Either
+the rule does not fit the project, or its exception should be written down.
+
+**Facts from another project.** `emberdoor memory export > facts.json` prints the active facts as a bundle, and
+leaves out, by id, those that seem to hold a secret. `emberdoor memory import facts.json` in the other project turns
+each fact into a candidate marked untrusted, with the SHA-256 of the bundle. The hash says which file it came
+from, not who wrote it. A bundle over 256 KiB (`learning.importMaxBytes`) is not read. A fact with a recognised
+secret, or with characters that do not show, is refused by its number.
+
+`emberdoor memory review` lists both. A new session is told how many wait, never what they say. After your
+yes the `memory-curator` agent writes the fact, and `emberdoor memory settle <id> accepted` closes the candidate; with
+`dropped` its text is deleted, and the same fact is not proposed again. As for corrections, asking you first
+is an instruction to Claude, not something a gate can check.
+
+**A recap of each session.** When a session ends, Emberdoor saves what its own log knows about it: the gates that acted
+and how often, the subagents and why they stopped, the ids of the commits made on the branch in that time, which may
+include another session's. It holds ids and counts, no file name and no text. It is never put in a
+session: `emberdoor memory recap` prints the last ten. Recaps older than 90 days (`learning.recapDays`) are deleted when
+another is saved; `learning.sessionRecap: false` switches them off. A session closed by force leaves none.
+
 ## Expiry, not deletion
 
 A fact whose `expires` date is earlier than today stops being active: it leaves the index, leaves
