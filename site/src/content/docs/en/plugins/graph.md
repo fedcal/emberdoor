@@ -46,6 +46,9 @@ The first number is the distance from the change. Imports are followed step by s
 file is listed and not followed. If the change deletes a file, the imports that still point at it are listed as
 `target missing`.
 
+Files that are tests by their name end with `test`, and the first line counts them. A fact, a runbook, a decision record or a
+requirement that names one of the files, or a folder it lies in, is a `constrains` line with the id and title of the record.
+
 The plugin's own script gives the same answers without the kernel: `node scripts/graph.mjs --help`.
 
 ### Certain and possible
@@ -63,13 +66,17 @@ never counts it as reached. With only possible lines the exit code is 2.
 | Command | Answer |
 |---|---|
 | `impact <file>...` | the files a change reaches, nearest first; `-` reads the names from standard input |
+| `review-scope <commit>..<commit>` | what to open to review a range: the changed files, what depends on them directly, their tests, the records that name them |
 | `importers <file>`, `imports <file>` | import edges into or out of a file |
 | `path <a> <b>` | one shortest chain of edges from one file to another |
 | `neighbours <file>` | what is one step away, in either direction; `--depth` goes further |
 | `show <file>` | every edge of a file, with workflow, manifest and document references |
 | `outline <file>` | headings of a Markdown file with their line ranges |
 | `find <text>` | files, folders, packages and headings by name |
-| `stats` | counts by kind, and the files most others import |
+| `stats` | counts by kind, and the files most others import; `--groups` gives files, edges and cohesion for each group |
+| `report` | import cycles, the most imported files, the busiest groups, and the records that name a path which is not there |
+| `report --map` | the groups and what leads from one to another, inside `--budget` (2000 when you give none) |
+| `export --format <format>` | the graph as `graphml`, `dot`, `mermaid` or `svg` on standard output |
 | `status` | fresh or stale, what was left out and why, what each extractor cannot see |
 | `build` | stores the graph; `--check` writes nothing and exits 1 with the first path that differs |
 
@@ -99,6 +106,28 @@ could not measure: no import of src/worker.ts was found, and 1 place(s) that may
   src/pool.ts:7  names it, and nothing was followed there
 next: search the text: git -C "/work/shop" grep --untracked -nF -e "worker"
 ```
+
+## Records that name your files
+
+Facts and runbooks of the state folder, decision records in a folder called `adr` or `decisions`, and requirements whose
+heading or front matter starts with `REQ-` are read for the paths they name. `show`, `impact` and `review-scope` print the
+record, its title and the line; the text of the record stays where it is, and nothing is written to it.
+
+```text title="Records of a file"
+docs/adr/0003-api.md:12  constrains  0003 One API  [matched, through src/api/]
+```
+
+Naming a path is all that is proven. Open the record to see whether it still holds.
+
+## Groups, map and exports
+
+A group is the nearest folder with the manifest of a package, else the folder of the first level. Groups depend on the list of
+files only, so two builds of one tree give the same groups. Cohesion is the share of a group's edges that stay inside it, and
+`n/a` where there is none.
+
+`mermaid` and `svg` draw at most 60 nodes. A larger graph, or `--groups`, gives a drawing of the groups, and the file says so.
+`graphml` and `dot` hold every node and edge with its kind and basis. The exports are compared with stored examples; they
+were not opened in Graphviz, Mermaid or a graph editor.
 
 ## Store the graph, or do not
 
@@ -158,6 +187,9 @@ Each limit is shown by a test of that name in [`limits.test.mjs`](https://github
 | Java classes of one package use each other without an import, and that use is no edge: an empty answer lists the files of the package that name the class. | `Java classes of one package use each other without an import` |
 | Two paths that differ only by case are two files, and an import with the wrong case is counted as `similar-name`. A system that ignores case keeps only one of them, so its graph differs from the one Linux gives. | `two paths that differ only by case are two files, and a system that ignores case keeps one` |
 | Line endings are part of a file. A checkout that rewrites them gives another graph, so with a tracked graph set them in `.gitattributes`. | `line endings are part of a file, so a checkout that rewrites them gives another graph` |
+| A group follows declared packages and folders. A subsystem that cuts across folders is not found. | `a group follows declared packages and folders, so a subsystem across folders is not one` |
+| A record that names a path may be out of date, or name it only as an example. | `a record that names a path is not proof that it rules the path or still holds` |
+| A test is known by its name or folder. A check called otherwise is listed as any other file. | `a test is known by its name, not by what it runs` |
 | Outside a git repository no ignore rules apply. | `outside a git repository no ignore rules apply` |
 
 Nothing is claimed about what a session spends with the graph: no model run has measured it.

@@ -46,6 +46,9 @@ Il primo numero è la distanza dalla modifica. Gli import vengono seguiti passo 
 nomina un file viene elencato e non seguito. Se la modifica cancella un file, gli import che puntano ancora lì compaiono come
 `target missing`.
 
+I file che dal nome sono test finiscono con `test`, e la prima riga li conta. Un fatto, un runbook, una decisione o un requisito
+che nomina uno dei file, o una cartella in cui si trova, è una riga `constrains` con il codice e il titolo di quel documento.
+
 Lo script del plugin dà le stesse risposte senza il kernel: `node scripts/graph.mjs --help`.
 
 ### Certo e possibile
@@ -64,13 +67,17 @@ per ultimo ciò che sta dietro e non lo conta mai come raggiunto. Con sole righe
 | Comando | Risposta |
 |---|---|
 | `impact <file>...` | i file che la modifica raggiunge, dal più vicino; `-` legge i nomi dallo standard input |
+| `review-scope <commit>..<commit>` | che cosa aprire per rivedere un intervallo: i file cambiati, ciò che ne dipende direttamente, i loro test, i documenti che li nominano |
 | `importers <file>`, `imports <file>` | gli import che entrano in un file o ne escono |
 | `path <a> <b>` | una catena di relazioni, la più corta, da un file a un altro |
 | `neighbours <file>` | che cosa sta a un passo, in entrambe le direzioni; `--depth` va più lontano |
 | `show <file>` | ogni relazione di un file, con i riferimenti di workflow, manifest e documenti |
 | `outline <file>` | i titoli di un file Markdown con le loro righe |
 | `find <testo>` | file, cartelle, pacchetti e titoli per nome |
-| `stats` | i conteggi per tipo, e i file importati da più altri |
+| `stats` | i conteggi per tipo, e i file importati da più altri; `--groups` dà file, relazioni e coesione di ogni gruppo |
+| `report` | cicli di import, file più importati, gruppi con più relazioni verso l'esterno, e documenti che nominano un percorso che non c'è |
+| `report --map` | i gruppi e che cosa porta dall'uno all'altro, entro `--budget` (2000 se non lo indichi) |
+| `export --format <formato>` | il grafo come `graphml`, `dot`, `mermaid` o `svg` sullo standard output |
 | `status` | aggiornato o vecchio, che cosa è rimasto fuori e perché, che cosa ogni estrattore non vede |
 | `build` | salva il grafo; `--check` non scrive nulla ed esce con 1 e il primo percorso diverso |
 
@@ -103,6 +110,28 @@ could not measure: no import of src/worker.ts was found, and 1 place(s) that may
   src/pool.ts:7  names it, and nothing was followed there
 next: search the text: git -C "/work/shop" grep --untracked -nF -e "worker"
 ```
+
+## I documenti che nominano i tuoi file
+
+I fatti e i runbook della cartella di stato, le decisioni in una cartella di nome `adr` o `decisions` e i requisiti il cui titolo
+o frontespizio comincia con `REQ-` vengono letti per i percorsi che nominano. `show`, `impact` e `review-scope` stampano il
+documento, il suo titolo e la riga; il testo resta dov'è, e non vi viene scritto nulla.
+
+```text title="I documenti di un file"
+docs/adr/0003-api.md:12  constrains  0003 One API  [matched, through src/api/]
+```
+
+È provato solo che il percorso viene nominato. Apri il documento per sapere se vale ancora.
+
+## Gruppi, mappa ed esportazioni
+
+Un gruppo è la cartella più vicina con il manifest di un pacchetto, altrimenti la cartella di primo livello. I gruppi dipendono solo
+dall'elenco dei file, quindi due costruzioni dello stesso albero danno gli stessi gruppi. La coesione è la quota di relazioni
+di un gruppo che restano al suo interno, e `n/a` dove non ce ne sono.
+
+`mermaid` e `svg` disegnano al massimo 60 nodi. Un grafo più grande, o `--groups`, dà il disegno dei gruppi, e il file lo dice.
+`graphml` e `dot` contengono ogni nodo e ogni relazione con tipo e base. Le esportazioni vengono confrontate con esempi salvati;
+non sono state aperte in Graphviz, in Mermaid o in un editor di grafi.
 
 ## Salvare il grafo, oppure no
 
@@ -164,6 +193,9 @@ Ogni limite è mostrato da un test con quel nome in [`limits.test.mjs`](https://
 | Le classi Java dello stesso package si usano senza import, e quell'uso non è una relazione: una risposta vuota elenca i file del package che nominano la classe. | `Java classes of one package use each other without an import` |
 | Due percorsi diversi solo per maiuscole e minuscole sono due file, e un import con le maiuscole sbagliate viene contato come `similar-name`. Un sistema che non le distingue ne tiene uno solo, quindi il suo grafo è diverso da quello di Linux. | `two paths that differ only by case are two files, and a system that ignores case keeps one` |
 | I fine riga fanno parte del file. Un checkout che li riscrive dà un altro grafo: se il grafo è nel repository, fissali in `.gitattributes`. | `line endings are part of a file, so a checkout that rewrites them gives another graph` |
+| Un gruppo segue i pacchetti dichiarati e le cartelle. Un sottosistema che attraversa più cartelle non viene trovato. | `a group follows declared packages and folders, so a subsystem across folders is not one` |
+| Un documento che nomina un percorso può essere superato, o nominarlo solo come esempio. | `a record that names a path is not proof that it rules the path or still holds` |
+| Un test si riconosce dal nome o dalla cartella. Un controllo chiamato in altro modo compare come un file qualsiasi. | `a test is known by its name, not by what it runs` |
 | Fuori da un repository git non si applicano regole di esclusione. | `outside a git repository no ignore rules apply` |
 
 Non affermiamo nulla su quanto spende una sessione con il grafo: nessuna esecuzione con un modello lo ha misurato.

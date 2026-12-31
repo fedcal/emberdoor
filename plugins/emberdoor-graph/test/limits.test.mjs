@@ -78,6 +78,21 @@ limit('line endings are part of a file, so a checkout that rewrites them gives a
   assert.notEqual(lf, crlf);
 });
 
+limit('a group follows declared packages and folders, so a subsystem across folders is not one', () => {
+  const root = built({ 'api/pay.mjs': "import '../db/pay.mjs';\nimport '../ui/pay.mjs';\n", 'db/pay.mjs': '', 'ui/pay.mjs': '' });
+  assert.deepEqual(stored(root).groups.map((g) => g.id), ['folder:api', 'folder:db', 'folder:ui']);
+});
+
+limit('a record that names a path is not proof that it rules the path or still holds', () => {
+  const root = built({ 'a.mjs': '', 'docs/adr/0001-x.md': '# Old\nStatus: superseded. We no longer use `a.mjs`.\n' });
+  assert.match(graph(root, 'show', 'a.mjs').text, /0001-x\.md:2 {2}constrains/);
+});
+
+limit('a test is known by its name, not by what it runs', () => {
+  const root = built({ 'a.mjs': '', 'checks.mjs': "import './a.mjs';\n", 'a.test.mjs': "import './a.mjs';\n" });
+  assert.match(graph(root, 'impact', 'a.mjs').lines[0], /2 file\(s\) reached from a\.mjs, 1 of them tests/);
+});
+
 limit('outside a git repository no ignore rules apply', () => {
   const files = { '.gitignore': 'out/\n', 'out/x.mjs': '', 'a.mjs': '' };
   assert.equal(graph(built(files), 'find', 'x.mjs').code, 0);

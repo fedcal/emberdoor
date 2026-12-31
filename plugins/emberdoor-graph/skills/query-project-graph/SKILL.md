@@ -2,7 +2,7 @@
 name: query-project-graph
 description: Answer "what depends on this file", "what does this change touch", "what does this file import" and "where is this file or heading" from a graph of the project's files that is checked to be fresh, with the file and line behind every edge. Use before moving, deleting or changing a file others may import, before reading many files to orient, or to list what a branch reaches. Imports are read for JavaScript, TypeScript, Python and Java. Not for symbol or call analysis; an empty answer is not proof that nothing depends on a file.
 allowed-tools: Read Bash
-argument-hint: "impact <file>... | importers|imports|show|outline <file> | path <a> <b> | find <text> | stats | status | build"
+argument-hint: "impact <file>... | importers|imports|show|outline <file> | path <a> <b> | find <text> | review-scope <a>..<b> | report [--map] | stats | status | build"
 user-invocable: true
 model: sonnet
 effort: low
@@ -58,6 +58,16 @@ because of what line `line` says about `target`. Imports are followed step by st
 workflow that names a file is listed and not followed. Lines reached through a possible link come last and say so; the
 first line counts them apart. Open the lines at distance 1 before you change
 anything, and say how many files lie further away.
+
+A line that ends in `test` is a test by its name. A `constrains` line is a fact, runbook, decision or requirement that
+names the file or a folder above it: open the record before you change what it is about, because naming a path is
+all that is proven.
+
+To review a range of commits, `review-scope main..HEAD --live` prints the changed files, their direct dependents, their
+tests and those records. It exits 1 when a changed file is not in the tree any more and 2 when no certain import was
+found and a place is left to look: read those places, and scope by hand what it could not see.
+
+To get to know a project, `report --map --live --budget 800` lists its groups and what leads from one to another.
 
 ## What an answer does not say
 
