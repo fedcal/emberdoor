@@ -357,7 +357,7 @@ Expected: four jobs, all `success`:
 |---|---|
 | Tag, manifests and changelog agree | `release-tags.mjs --check --tag`, annotated tag, ancestor of `main`, a successful `Validate` on that commit |
 | Per-plugin tags | one annotated `<plugin>--vX.Y.Z` tag for each of the thirty-one plugins on the same commit |
-| GitHub release with this version's notes only | the release, notes cut from the `[X.Y.Z]` section |
+| GitHub release with this version's notes only | the release, notes cut from the `[X.Y.Z]` section; `release-files.json` listed, attested without a key, and attached |
 | Smoke install of the tag in a clean Claude Code config | `marketplace add fedcal/emberdoor#vX.Y.Z`, install `emberdoor-core` and `emberdoor-dev`, both report X.Y.Z |
 
 Then check the results themselves:
@@ -367,8 +367,25 @@ git ls-remote --tags origin "*--v$VERSION" | wc -l        # expect 30
 gh release view "$TAG" --repo "$REPO" --json url,name,isDraft --jq '.url'
 ```
 
+**Provenance (ROADMAP M99).** The list of the hook files must be attached and attested by this workflow. Not
+exercised yet: write here what the first release shows.
+
+```bash
+dir=$(mktemp -d) && gh release download "$TAG" --repo "$REPO" --pattern release-files.json --dir "$dir"
+gh attestation verify "$dir/release-files.json" --repo "$REPO" \
+  --signer-workflow "$REPO/.github/workflows/release.yml" --source-ref "refs/tags/$TAG" --deny-self-hosted-runners
+```
+
+Expected: exit 0 for both. After step 14, on the updated machine, `emberdoor doctor --verify-release` exits 0.
+Exit 1 there names a file that is not the released one: stop and find out why. Exit 2 says that the anchor
+could not be read, never that the files are right. If a step of the `release` job is red, the release is not
+published, or not complete if it existed: the last step says which. Re-run the failed jobs of that run
+(`gh run rerun <RUN_ID> --failed --repo "$REPO"`); the tags stay where they are.
+
 At 0.3.5: 14 `<plugin>--v0.3.5` tags and `https://github.com/fedcal/emberdoor/releases/tag/v0.3.5`. Re-running is
-idempotent: `gh workflow run release.yml --repo "$REPO" -f version="$TAG"`. A red `smoke-install` cannot
+idempotent: `gh workflow run release.yml --repo "$REPO" --ref "$TAG" -f version="$TAG"`. The `--ref` is needed
+because the attestation has to come from the tag; without it only a tag older than the list goes through, with a
+warning and no list. A red `smoke-install` cannot
 be fixed by moving the tag: publish the next patch (Rollback).
 
 ### 11. Roadmap sync

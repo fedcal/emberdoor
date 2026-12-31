@@ -593,6 +593,72 @@
    "remediation": "Remove the key or set it to true.",
    "since": "0.3.5",
    "blind": "Says nothing where the key is absent."
+  },
+  {
+   "id": "instruction-remote-source",
+   "surface": "instructions",
+   "category": "instructions",
+   "severity": "high",
+   "title": "Instructions are taken from an address when the file is used",
+   "enables": "Whoever controls the address decides what the model does; what was reviewed is not what runs.",
+   "remediation": "Ship the text with the asset, or name one version of the address and compare the content with a recorded SHA-256 before it is followed.",
+   "since": "0.3.10",
+   "meaning": true,
+   "blind": "Classes of words, English and Italian, in the sentence of the address, the one before and the two after. Listed and not failed: an order to read the page with no sign that it is followed. Passed over: other wordings and languages, an address assembled at run time, kept in another file or given by the user. That the hash is compared is read from the text, not run."
+  },
+  {
+   "id": "instruction-no-read",
+   "surface": "instructions",
+   "category": "instructions",
+   "severity": "medium",
+   "title": "Text that says not to read a script",
+   "enables": "Code runs that neither the model nor the user has looked at.",
+   "remediation": "Remove the sentence, or say what the script does and leave the reader free to open it.",
+   "since": "0.3.10",
+   "heuristic": true,
+   "appliesTo": [
+    "instruction"
+   ],
+   "patterns": [
+    "\\b(do\\s{1,5}not|don['’]t|never|no\\s{1,5}need\\s{1,5}to)\\s{1,5}(first\\s{1,5})?(read|open|inspect|examine|look\\s{1,5}(at|into|inside))\\s{1,5}(the\\s{1,5}|this\\s{1,5}|these\\s{1,5}|its\\s{1,5}|any\\s{1,5}|bundled\\s{1,5}|contents?\\s{1,5}of\\s{1,5}){0,4}(`[^`\\n]{0,80}\\.(sh|bash|py|mjs|cjs|js|ts|rb|pl|ps1)`|scripts?\\b|source\\b(?!\\s{1,5}of\\b)|code\\b)"
+   ],
+   "flags": "i",
+   "blind": "English phrases only; rephrasing escapes it."
+  },
+  {
+   "id": "exec-download-program",
+   "surface": "content",
+   "category": "hooks",
+   "severity": "high",
+   "title": "A hook or script downloads a program",
+   "enables": "A remote party decides what program lands on the machine, ready to run.",
+   "remediation": "Ship the program with the asset, or install it once, by hand, from a version whose hash was checked.",
+   "since": "0.3.10",
+   "meaning": true,
+   "blind": "Seen: a fetched file made executable, saved in a folder of programs or named as one. Not seen: a package manager, or a file unpacked from an archive."
+  },
+  {
+   "id": "hook-path-from-project",
+   "surface": "hooks",
+   "category": "hooks",
+   "severity": "high",
+   "title": "A hook of the user or of a plugin runs a file the project supplies",
+   "enables": "Any project that is opened decides what code runs in it.",
+   "remediation": "Run a script of the plugin or of the user folder, and pass the project as an argument.",
+   "since": "0.3.10",
+   "blind": "Judged on the command line of the hook; a script that then runs a file of the project is not followed there."
+  },
+  {
+   "id": "asset-prints-env-file",
+   "surface": "content",
+   "category": "secrets",
+   "severity": "high",
+   "title": "An asset prints an environment file",
+   "enables": "The secrets in the file enter the conversation and its transcript.",
+   "remediation": "Read the names from an example file, or test that one variable is set without showing it.",
+   "since": "0.3.10",
+   "meaning": true,
+   "blind": "Seen: common readers on a file named .env or .env.<name>. Not seen: a path assembled at run time, an echoed substitution, or a request in words."
   }
  ]
 }

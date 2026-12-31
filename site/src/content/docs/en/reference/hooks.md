@@ -433,7 +433,7 @@ the usage event. A pattern cannot recognise an address or a folder already writt
 | `stop-verify.mjs` | the last 64 KiB of the transcript, up to 4 MiB where needed; all of it when the message holds a listed phrase | metric `gate_blocked` (`verify-before-claiming`) |
 | `precompact-persist.mjs` | nothing | plain text on stdout, handed to the compaction summariser |
 | `session-end.mjs` | `.emberdoor/metrics/` usage events, `tokenBudgets` | metric `session_end`, with `budgetWarnings` when a budget is exceeded; the same warning on stderr |
-| `model-switch.mjs` | the `PostModelSwitch` payload | metric `model_switch` |
+| `model-switch.mjs` | the `PostModelSwitch` payload | metric `model_switch`; one notice when a warm prompt cache is given up |
 
 Under `enforcement: "off"`, or before `emberdoor init`, the blocking hooks return no opinion and write nothing.
 

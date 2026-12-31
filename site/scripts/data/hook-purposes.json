@@ -56,8 +56,8 @@
     "it": "Registra una riga di telemetria in locale; nessuna rete."
   },
   "model-switch.mjs": {
-    "en": "Records one `model_switch` metric; never blocks and never prints.",
-    "it": "Registra una metrica `model_switch`; non blocca e non stampa mai."
+    "en": "Records one `model_switch` metric and says when the switch gives up a warm prompt cache; never blocks.",
+    "it": "Registra una metrica `model_switch` e avvisa quando il cambio abbandona una cache ancora calda; non blocca mai."
   },
   "guard-claims.mjs": {
     "en": "Asks before writing outbound copy that carries an unsourced claim; denies only when it cannot read its own input.",

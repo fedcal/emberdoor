@@ -6,10 +6,14 @@
  * reading may only add. The three expressions and the walk are those of the released hook, with its known
  * holes: do not repair them here. `test/verify-gate-floor.test.mjs` compares the two on every change.
  * `"verify": { "gate": "phrase" }` leaves this as the only gate, so that its rate can be measured
- * beside the other's (ROADMAP 5.14.2, Q30). It reads the whole transcript, as the released hook did, and
- * only when the message holds one of its phrases.
+ * beside the other's (ROADMAP 5.14.2, Q30). The released hook read the whole transcript to look at its last
+ * 400 lines; this one reads those lines from the end, and no more than PHRASE_BYTES. A check further back
+ * than that in one turn is not credited, so the answer can only be stricter than that of 0.3.5.
  */
-import fs from 'node:fs';
+import { linesFromEnd } from './tail-lines.mjs';
+
+const WINDOW_LINES = 400;
+export const PHRASE_BYTES = 16 * 1024 * 1024;
 
 // `verified` on its own fired on truthful, hedged prose — "I verified the file exists, I have
 // not run anything yet" was blocked — so it is anchored to an actual completion claim.
@@ -25,10 +29,8 @@ const MENTIONS_ONLY = /^\s*(?:sudo\s+)?(?:echo|printf|grep|rg|ag|cat|less|more|h
 function ranVerification(transcriptPath) {
   // Walk backwards and stop at the user message that opened this turn. Only a real Bash
   // tool_use counts, and a result with is_error:true (a failed run, a rejected call) does not.
-  const lines = fs.readFileSync(transcriptPath, 'utf8').split('\n').slice(-400);
   const results = new Map();
-  for (let i = lines.length - 1; i >= 0; i -= 1) {
-    const line = lines[i];
+  for (const line of linesFromEnd(transcriptPath, { maxLines: WINDOW_LINES, maxBytes: PHRASE_BYTES })) {
     if (!line.trim()) continue;
     let entry;
     try {
