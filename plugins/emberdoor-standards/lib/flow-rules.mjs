@@ -18,6 +18,7 @@ const gap = (why, records) => state('gap', { why, records });
 const unread = (why) => state('could-not-measure', { why });
 const open = (ask, records) => state('undetermined', { ask, records });
 const same = (a, b) => String(a ?? '').trim().toLowerCase() === String(b ?? '').trim().toLowerCase();
+const some = (all) => `${all.slice(0, 10).join(', ')}${all.length > 10 ? ` and ${all.length - 10} more` : ''}`;
 const LEVELS = ['A', 'AA', 'AAA'];
 
 /** A CSV of the project as { header, rows }. A European spreadsheet separates with ";". */
@@ -72,19 +73,36 @@ function leavers(rows, on) {
   return Object.values(Object.groupBy(left, (r) => `${r.who.trim().toLowerCase()} ${r.day}`)).map((all) => ({ who: all[0].who, day: all[0].day, ids: all.map((r) => r.id) }));
 }
 
+/** Initials, or two words and more with a capital: "M.R.", "Mario Rossi". "the accountant" is a role, and names nobody. */
+const namesSomebody = (who) => /^(?:\p{Lu}\.?\s?){1,4}$/u.test(who.trim()) || (who.match(/\p{Lu}\p{L}+/gu) ?? []).length > 1;
+/** The same letters, or all of them and one or two more: a middle name stands in one list and not in the other. */
+function alikeInitials(a, b) {
+  const [short, long] = [initials(a), initials(b)].sort((x, y) => x.length - y.length);
+  if (short.length < 2 || long.length - short.length > 2) return short !== '' && short === long;
+  const left = [...long];
+  return [...short].every((c) => { const at = left.indexOf(c); if (at >= 0) left.splice(at, 1); return at >= 0; });
+}
+
+/** The lines of an export that may be this person, by their number in the file: { alike, unowned }. */
+function maybeTheirs(p, t, at, others) {
+  const lines = t.rows.map((r, i) => ({ line: i + 2, login: r[at[0]], owner: (r[at[1]] ?? '').trim() })).filter((r) => !others.some((l) => same(l, r.login)));
+  return { alike: lines.filter((r) => r.owner && alikeInitials(r.owner, p.who)).map((r) => r.line), unowned: lines.filter((r) => !r.owner).map((r) => r.line) };
+}
+
 /** One person in one export. The register of leavers holds initials, so only a login that somebody wrote settles it. */
 function isGone(p, e, t, { accounts, at, file }) {
   const id = p.ids[0];
+  const settle = 'Write the login in the register "leaver-accounts", or, when it is somebody else, under "notTheirs" there.';
   const has = (text, cols = at) => t.rows.some((r) => cols.some((i) => same(r[i], text)));
-  const still = gap(`${id}: this person left on ${p.day} and still stands in ${e.export}, exported on ${e.exportedOn}`, file);
   const known = accounts.filter((a) => p.ids.includes(a.leaver) && same(a.system, e.system));
   const logins = known.map((a) => a.login);
-  if (has(p.who) || logins.some((l) => !same(l, 'none') && has(l, [at[0]]))) return still;
-  const others = known.flatMap((a) => a.notTheirs ?? []);
-  const alike = t.rows.flatMap((r, i) => (initials(r[at[1]] ?? '') === initials(p.who) && !others.some((l) => same(l, r[at[0]])) ? [i + 2] : []));
-  if (alike.length) return open(`${id}: is line ${alike.join(', ')} of ${e.export} this person, who left on ${p.day}? The initials are the same${logins.length ? ', and the login that you wrote is not in the export' : ''}. Write the login in the register "leaver-accounts", or, when it is somebody else, under "notTheirs" there.`, file);
-  if (logins.length) return state('evidence-complete', { records: file });
-  return open(`${id}: which account did this person have on "${e.system}"? The register of leavers holds initials only, so nobody can say that they are gone from ${e.export}. Write the login in the register "leaver-accounts".`, file);
+  if (has(p.who) || logins.some((l) => !same(l, 'none') && has(l, [at[0]]))) return gap(`${id}: this person left on ${p.day} and still stands in ${e.export}, exported on ${e.exportedOn}`, file);
+  const { alike, unowned } = maybeTheirs(p, t, at, known.flatMap((a) => a.notTheirs ?? []));
+  if (alike.length) return open(`${id}: is line ${some(alike)} of ${e.export} this person, who left on ${p.day}? The initials are the same${logins.length ? ', and the login that you wrote is not in the export' : ''}. ${settle}`, file);
+  if (!logins.length) return open(`${id}: which account did this person have on "${e.system}"? The register of leavers holds initials only, so nobody can say that they are gone from ${e.export}. Write the login in the register "leaver-accounts".`, file);
+  if (unowned.length) return open(`${id}: line ${some(unowned)} of ${e.export} names no owner. Is it this person, who left on ${p.day}? ${settle}`, file);
+  if (!namesSomebody(p.who)) return open(`${id}: the register of leavers names a role, so the owners in ${e.export} cannot be compared with this person, and the login that you wrote is not there. Write the initials or the name in "joiners-leavers".`, file);
+  return state('evidence-complete', { records: file });
 }
 
 /** F21: whoever left must not stand in any export made since. */

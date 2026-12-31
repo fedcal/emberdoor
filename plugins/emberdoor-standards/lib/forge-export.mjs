@@ -26,7 +26,9 @@ export function readExport(project, name) {
 }
 
 const SETTLES = ['APPROVED', 'CHANGES_REQUESTED', 'DISMISSED'];
-const isProgram = (author) => author.is_bot === true || /\[bot\]$/i.test(author.login);
+/** The export of gh does not always say "is_bot": an app is "app/<name>" or "<name>[bot]", and some come with a bare name. */
+const PROGRAMS = ['dependabot', 'renovate', 'renovate-bot', 'github-actions', 'copilot-pull-request-reviewer'];
+const isProgram = ({ is_bot: bot, login }) => bot === true || /^app\/|\[bot\]$/i.test(login) || PROGRAMS.includes(login.toLowerCase());
 
 /** The first approval by another person that still stood at the merge, or null. A comment does not change an approval. */
 function approval(pr) {

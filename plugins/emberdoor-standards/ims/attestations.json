@@ -41,7 +41,7 @@
     },
     "validUntil": {
       "type": "date",
-      "about": "When it must be said again.",
+      "about": "When it must be said again. A statement counts for one year at most, also when this day is later.",
       "required": true
     }
   },

@@ -50,6 +50,9 @@ function applies(row, facts) {
   return values.every((v) => v === false) ? false : null;
 }
 
+/** The same day one year later. A statement holds that long at most, also when it gives itself more. */
+const yearAfter = (day) => `${Number(day.slice(0, 4)) + 1}${day.slice(4)}`;
+
 /** One control that leaves no trace: attested by a named person, or a question. */
 function attestedControl(project, row, id, statements) {
   const facts = kernelFacts(project, project.controls.get(id)?.appliesWhen).filter((f) => f.startsWith('site.'));
@@ -61,6 +64,8 @@ function attestedControl(project, row, id, statements) {
   if (!said.length) return state('undetermined', { ask: `${id}: who can state how this is done, and what did they look at? Write it in ims/attestations.` });
   const wrong = statements.findings.filter((f) => said.some((r) => r.id === f.id));
   if (wrong.length) return state('gap', { why: wrong.map((f) => `${f.id}: ${f.message}`), records: statements.file });
+  const last = said.map((r) => r.on).sort().at(-1);
+  if (yearAfter(last) < project.on) return state('gap', { why: `${id}: said on ${last}, more than a year ago. Ask the person again.`, records: statements.file });
   return state('attested', { why: `${id}: stated by the ${said.at(-1).role} on ${said.at(-1).on}. Nobody here verified it.`, records: statements.file });
 }
 const kernelFacts = (project, predicate) => (predicate ? project.kernel.rules.predicateFacts(predicate) : []);

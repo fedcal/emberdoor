@@ -4,6 +4,7 @@ import path from 'node:path';
 import { test } from 'node:test';
 
 import { checkFlows, company, flow, flowRecords, pluginsWithout, pull, release, row, rows } from './flow-project.mjs';
+import { register } from './ims-project.mjs';
 import { PLUGIN, folder, read } from './search.mjs';
 
 const RECORDS = flowRecords();
@@ -26,9 +27,20 @@ test('F04: a check whose name only sounds like the missing one is a question, ne
   }
 });
 
-test('F04: the usual tools are known by their names', () => {
-  for (const [real, ...names] of [['unit-tests', 'vitest', 'pytest', 'web-e2e-tests', 'test'], ['codeql', 'bandit', 'semgrep', 'sast'], ['dependency-audit', 'trivy', 'osv-scanner', 'npm-audit', 'vulnerable-dependencies'], ['secret-scan', 'trufflehog', 'gitleaks', 'secrets']]) {
-    for (const name of names) assert.equal(flow('F04', build(real, name)).state, 'evidence-complete', name);
+test('F04: only the exact name of a tool or of an action counts, and every other name is a question', () => {
+  const cases = [
+    ['unit-tests', ['vitest', 'pytest', 'test', 'e2e-tests'], ['functional-test-plan', 'web-e2e-tests', 'unit-test-policy']],
+    ['codeql', ['bandit', 'semgrep', 'sast'], ['code-style-scan', 'qr-code-scan', 'codeql-config-lint']],
+    ['dependency-audit', ['trivy', 'osv-scanner', 'npm-audit'], ['dependency-licence-audit', 'osv-schema-lint', 'vulnerable-dependencies']],
+    ['secret-scan', ['trufflehog', 'gitleaks'], ['secret-rotation-check', 'secrets', 'gitleaks-version']],
+  ];
+  for (const [real, known, others] of cases) {
+    for (const name of known) assert.equal(flow('F04', build(real, name)).state, 'evidence-complete', name);
+    for (const name of others) {
+      const r = flow('F04', build(real, name));
+      assert.equal(r.state, 'undetermined', name);
+      assert.ok(r.text.includes(name), r.text);
+    }
   }
 });
 
@@ -65,6 +77,27 @@ test('F01: with no requirement of quality at all, which one matters is a questio
   assert.match(r.text, /how well the system must work/);
 });
 
+test('F01: requirements written in another form are a question, and none at all is a gap', () => {
+  const file = 'docs/quality/fast.json';
+  for (const other of ['docs/requirements/shop.md', 'REQUIREMENTS.md', 'features/pay.feature']) {
+    const r = flow('F01', { [file]: null, [other]: 'The shop answers in 300 ms.\n' });
+    assert.equal(r.state, 'undetermined', `${other}: ${r.text}`);
+    assert.ok(r.text.includes(other), r.text);
+  }
+  assert.equal(flow('F01', { [file]: null }).state, 'gap');
+});
+
+test('F33: a statement holds for a year at most, whatever it says about itself', () => {
+  const [now] = JSON.parse(RECORDS['.emberdoor/ims/attestations.json']).rows;
+  const said = (on, validUntil) => flow('F33', { '.emberdoor/ims/attestations.json': register('attestations', [{ ...now, about: 'F33', on, validUntil }]) });
+  const old = said('2023-01-10', '2040-01-10');
+  assert.deepEqual([old.exit, old.state], [1, 'gap'], old.text);
+  assert.match(old.text, /said on 2023-01-10, more than a year ago/);
+  assert.equal(said('2026-01-02', '2040-01-10').state, 'attested');
+  assert.equal(said('2025-12-31', '2027-01-10').state, 'attested', 'the last day');
+  assert.equal(said('2025-12-30', '2027-01-10').state, 'gap');
+});
+
 test('F02: a decision with no date is a gap, only old ones are "nothing happened", and docs/decisions counts', () => {
   const file = 'docs/adr/0001-one-database.md';
   const undated = flow('F02', { [file]: RECORDS[file].replace(/- \*\*Date.*\n/, '') });
@@ -81,14 +114,15 @@ test('F03: no rule on the forge is a gap, and so is an approval that was taken b
   assert.equal(flow('F03', reviews(['bruno', 'APPROVED', 7], ['bruno', 'CHANGES_REQUESTED', 8])).state, 'gap');
   assert.equal(flow('F03', reviews(['bruno', 'CHANGES_REQUESTED', 7], ['bruno', 'APPROVED', 8])).state, 'evidence-complete');
   assert.equal(flow('F03', reviews(['bruno', 'APPROVED', 7], ['bruno', 'COMMENTED', 8])).state, 'evidence-complete');
-  assert.equal(flow('F03', reviews(['helper[bot]', 'APPROVED', 7])).state, 'gap');
+  for (const bot of ['helper[bot]', 'app/renovate', 'dependabot', 'github-actions']) assert.equal(flow('F03', reviews([bot, 'APPROVED', 7])).state, 'gap', bot);
+  assert.equal(flow('F03', reviews(['talbot', 'APPROVED', 7])).state, 'evidence-complete', 'a person');
 });
 
 test('F05: a file that only sounds like a list of parts or a proof of origin is neither', () => {
   const of = (...names) => flow('F05', { '.emberdoor/exports/releases.json': JSON.stringify([release({ assets: names.map((name) => ({ name })) })]) }).text;
-  assert.match(of('spdx-licences.txt', 'app.intoto.jsonl'), /without a software bill of materials/);
-  assert.match(of('app.cdx.json', 'no-provenance.txt'), /where it was built/);
-  for (const name of ['app-sbom-linux.json', 'app.spdx', 'bom.xml', 'app.spdx.json']) assert.doesNotMatch(of(name, 'app.intoto.jsonl'), /bill of materials/, name);
+  for (const name of ['spdx-licences.txt', 'no-sbom.json', 'sbom-missing.json']) assert.match(of(name, 'app.intoto.jsonl'), /without a software bill of materials/, name);
+  for (const name of ['no-provenance.txt', 'no-provenance.json']) assert.match(of('app.cdx.json', name), /where it was built/, name);
+  for (const name of ['bill-of-materials.json', 'app-sbom-linux.json', 'app.spdx', 'bom.xml', 'app.spdx.json']) assert.doesNotMatch(of(name, 'app.intoto.jsonl'), /bill of materials/, name);
   for (const name of ['app.sigstore.json', 'provenance.json', 'multiple.intoto.jsonl']) assert.doesNotMatch(of('app.cdx.json', name), /where it was built/, name);
 });
 
@@ -141,6 +175,14 @@ test('F21: a line with the initials of a leaver is asked about even when a login
     assert.match(r.text, /line 2 of exports\/repo-accounts\.csv.*"notTheirs"/);
     assert.doesNotMatch(r.text, /Rossi|mrossi/i);
   }
+  for (const line of ['mrossi2,Mario Luca Rossi', 'mrossi2,']) assert.equal(flow('F21', { ...left, ...account({}), ...exported(line) }).state, 'undetermined', line);
+  assert.match(flow('F21', { ...left, ...account({}), ...exported('x9,') }).text, /line 2 .*names no owner/);
+  assert.equal(flow('F21', { ...left, ...account({ notTheirs: ['x9'] }), ...exported('x9,') }).state, 'evidence-complete', 'a person looked at it');
+  assert.equal(flow('F21', { ...left, ...account({}), ...exported('bb,Bruno Builder') }).state, 'evidence-complete');
+  const role = rows('joiners-leavers', row('joiners-leavers', { who: 'the accountant' }));
+  const byRole = flow('F21', { ...role, ...account({ login: 'mrosi' }), ...exported('mrossi,Mario Rossi') });
+  assert.equal(byRole.state, 'undetermined', byRole.text);
+  assert.match(byRole.text, /Write the initials or the name/);
   const namesake = account({ notTheirs: ['mrusso'] });
   assert.equal(flow('F21', { ...left, ...namesake, ...exported('mrusso,Maria Russo') }).state, 'evidence-complete');
   assert.equal(flow('F21', { ...left, ...namesake, ...exported('mrusso,Maria Russo', 'mr2,Mario Rossi') }).state, 'undetermined');

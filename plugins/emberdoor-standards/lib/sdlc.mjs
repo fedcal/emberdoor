@@ -74,8 +74,9 @@ function pullRequests(project) {
 }
 
 /** A file of a release is known by its name only, so the name must be one that the tools write, with their ending. */
-const SBOM = (name) => !/licen[cs]e/i.test(name) && /(?:^|[._-])(?:s?bom|cyclonedx|cdx|spdx)(?:[._-][\w.-]*)?\.(?:json|xml|ya?ml|rdf|spdx|tag)$|\.spdx$/i.test(name);
-const PROVENANCE = (name) => /(?:^|[._-])(?:provenance|attestations?|in-?toto|sigstore|slsa)(?:[._-][\w.-]*)?\.(?:jsonl?|sigstore|bundle)$|\.sigstore$/i.test(name);
+const ABSENT = /(?:^|[._-])(?:no|not|without|missing|absent)(?:[._-]|$)/i;
+const SBOM = (name) => !ABSENT.test(name) && !/licen[cs]e/i.test(name) && /(?:^|[._-])(?:s?bom|bill-of-materials|cyclonedx|cdx|spdx)(?:[._-][\w.-]*)?\.(?:json|xml|ya?ml|rdf|spdx|tag)$|\.spdx$/i.test(name);
+const PROVENANCE = (name) => !ABSENT.test(name) && /(?:^|[._-])(?:provenance|attestations?|in-?toto|sigstore|slsa)(?:[._-][\w.-]*)?\.(?:jsonl?|sigstore|bundle)$|\.sigstore$/i.test(name);
 const SUPPORT = /support(?:ed)?\b[^\n]{0,80}(?:until|\d{4}-\d{2}|months?|years?|latest)|end of (?:life|support)/i;
 /** F05: each release carries its list of parts, its origin and its notes, and its tag is protected. */
 function releases(project) {
@@ -138,7 +139,7 @@ function incidents(project) {
 }
 
 const LISTS = /(^|\/)(?:package-lock\.json|npm-shrinkwrap\.json|pnpm-lock\.yaml|yarn\.lock|bun\.lockb?|poetry\.lock|uv\.lock|Pipfile\.lock|requirements[\w.-]*\.txt|Cargo\.lock|go\.sum|Gemfile\.lock|composer\.lock|packages\.lock\.json|gradle\.lockfile|pom\.xml)$/;
-const SBOM_FILE = /(?:bom|cyclonedx|\.cdx|spdx)[^/]*\.(?:json|xml|spdx)$/i;
+const SBOM_FILE = /(?:bom|bill-of-materials|cyclonedx|\.cdx|spdx)[^/]*\.(?:json|xml|spdx)$/i;
 /** What the two formats write near their start. A list of licences with "spdx" in its name is not a list of parts. */
 const SBOM_TEXT = /"bomFormat"\s*:\s*"CycloneDX"|"spdxVersion"\s*:|^SPDXVersion:|cyclonedx\.org\/schema\/bom|spdx\.org\/rdf\/3/m;
 /** Somebody looked at the licences since the dependencies changed, and did not stop the change. */

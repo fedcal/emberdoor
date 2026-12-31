@@ -142,12 +142,15 @@ qualcosa che è stato misurato, termina con 0: uno 0 non vuol dire che la norma 
 profilo del progetto, il rapporto comincia con "DRAFT PROFILE" (profilo in bozza).
 
 Il flusso di una build cerca i risultati di quattro controlli: i test, il codice debole, le dipendenze deboli e i segreti.
-Conosce i nomi degli strumenti più usati. Se un controllo ha un altro nome te lo chiede, e tu rispondi in
-`.emberdoor/config.json`; una lista vuota dice che quel controllo non c'è:
+Conosce i nomi esatti degli strumenti più usati, come `vitest`, `codeql`, `npm-audit` e `gitleaks`. Non prova a indovinare
+dalle parole di un altro nome: te lo chiede, e tu rispondi in `.emberdoor/config.json`. Una lista vuota dice che quel
+controllo non c'è:
 
 ```json
 { "standards": { "buildChecks": { "tests": ["shop-tests"], "weakCode": [], "weakDependencies": ["parts-watch"], "secrets": ["key-search"] } } }
 ```
+
+La dichiarazione di una persona su qualcosa che un repository non può mostrare vale al massimo un anno.
 
 **Nessun auditor ha controllato questo materiale.** I cinque documenti sono stati scritti partendo dalle registrazioni e da
 pagine pubbliche. Nessun lead auditor ISO/IEC 27001 li ha esaminati, né su un'organizzazione reale né su una inventata.

@@ -9,6 +9,8 @@ export const LIMITS = { words: 25, perRow: 1, perStandard: 10, shortest: 4 };
 
 /** The publishers whose licence was read and allows a quotation with its source. Every other one: identifiers and our own words. */
 const ALLOWED = /^(?:nist|w3c|wcag|owasp|slsa|(?:regulation|directive) (?:eu|ec))\b/i;
+/** Does this name begin with one of them? WCAG names an ISO number too, and its text is free. */
+export const mayBeQuoted = (standard) => ALLOWED.test(standard);
 const ALLOWED_NAMES = 'NIST, W3C, OWASP, SLSA and EU law';
 /** What stands in brackets after a few words when they come from a sold standard, also without its edition. */
 const SOLD = /^\s*\([^()]*\b(?:ISO|IEC|CIS|PCI|AICPA|COBIT|ITIL|BS EN|UNI|CEI|DIN|EN \d{4,})\b[^()]*\)/;
@@ -47,7 +49,7 @@ export function overQuoted(parts, limits = LIMITS) {
     return [
       ...all.filter((q) => q.words > limits.words).map((q) => `${name}: a quotation of ${q.words} words, and the limit is ${limits.words}`),
       ...all.filter((q) => !q.standard).map(() => `${name}: a quotation that does not say where it comes from, as in (OWASP ASVS v5.0.0, 13.3.1)`),
-      ...all.filter((q) => q.sold || (q.standard && !ALLOWED.test(q.standard))).map((q) => `${name}: a quotation from ${q.standard ?? 'a standard that is sold'}, and the text only of ${ALLOWED_NAMES} may be repeated`),
+      ...all.filter((q) => q.sold || (q.standard && !mayBeQuoted(q.standard))).map((q) => `${name}: a quotation from ${q.standard ?? 'a standard that is sold'}, and the text only of ${ALLOWED_NAMES} may be repeated`),
       ...(all.length > limits.perRow ? [`${name}: ${all.length} quotations, and the limit is ${limits.perRow}`] : []),
     ];
   });

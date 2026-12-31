@@ -139,12 +139,14 @@ was measured it ends with 0: a 0 does not mean that a standard is met. When nobo
 begins with "DRAFT PROFILE".
 
 The flow of a build looks for the results of four checks: the tests, weak code, weak dependencies and secrets. It knows the
-names of the usual tools. For a check with another name it asks, and you answer in `.emberdoor/config.json`; an empty list says
-that there is none:
+exact names of the usual tools, such as `vitest`, `codeql`, `npm-audit` and `gitleaks`. It never guesses from the words of
+another name: it asks, and you answer in `.emberdoor/config.json`. An empty list says that there is none:
 
 ```json
 { "standards": { "buildChecks": { "tests": ["shop-tests"], "weakCode": [], "weakDependencies": ["parts-watch"], "secrets": ["key-search"] } } }
 ```
+
+The statement of a person about something a repository cannot show counts for one year at most.
 
 **No auditor has checked this material.** The five documents were written from the records and from public pages. No lead
 auditor of ISO/IEC 27001 has looked at them, on a real organisation or on an invented one.

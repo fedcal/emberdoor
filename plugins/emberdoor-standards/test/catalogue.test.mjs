@@ -152,8 +152,8 @@ test('the lint: a control of a sold standard says that the check is ours, in eve
   const control = { controlId: 'x-1', instrument: 'ISO/IEC 27001:2022 A.5.1', requirement: 'A policy is written and approved.' };
   const pack = (more) => new Map([['x', { pack: { id: 'x' }, controls: [{ ...control, ...more }] }]]);
   says(notOurs(pack({})), /x, x-1: .*"unverifiedCitation".*in our own words/);
-  for (const instrument of ['PCI DSS v4.0.1 6.3', 'SOC 2 CC7.1', 'CIS Controls v8.1 7', 'IEC 62443-4-1']) assert.equal(notOurs(pack({ instrument })).length, 1, instrument);
-  for (const more of [{ unverifiedCitation: true }, { requirement: 'Not verified: the text is sold. Our own check, not what a clause says: a policy exists.' }, { requirement: 'In our words: a policy exists.' }, { instrument: 'NIST CSF 2.0 GV.PO-01' }, { instrument: 'CISA and partners' }]) assert.deepEqual(notOurs(pack(more)), [], JSON.stringify(more));
+  for (const instrument of ['EN ISO 9001:2026', 'UNI EN ISO 9001:2026', 'BS EN ISO 9001:2026', 'Annex A of ISO/IEC 27001', 'UNI 11337', 'PCI DSS v4.0.1 6.3', 'SOC 2 CC7.1', 'CIS Controls v8.1 7', 'IEC 62443-4-1']) assert.equal(notOurs(pack({ instrument })).length, 1, instrument);
+  for (const more of [{ unverifiedCitation: true }, { requirement: 'Not verified: the text is sold. Our own check, not what a clause says: a policy exists.' }, { requirement: 'In our words: a policy exists.' }, { instrument: 'NIST CSF 2.0 GV.PO-01' }, { instrument: 'CISA and partners' }, { instrument: 'WCAG 2.2 (ISO/IEC 40500)' }, { instrument: 'EN 301 549' }]) assert.deepEqual(notOurs(pack(more)), [], JSON.stringify(more));
   const folders = fs.readdirSync(path.join(REPO, 'plugins')).filter((n) => packsIn(path.join(REPO, 'plugins', n, 'packs')).packs);
   assert.deepEqual(folders.filter((n) => !PACK_PLUGINS.includes(n)), [], 'the lint knows every plugin with packs');
 });

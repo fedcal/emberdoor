@@ -2,6 +2,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { joined, state } from './flow-state.mjs';
+import { listFiles } from './files.mjs';
 import { runGit } from './safe-git.mjs';
 import { siblingPlugin } from './siblings.mjs';
 import { readJson } from './standards-catalogue.mjs';
@@ -39,10 +40,22 @@ export function invalid(project, { file, value }) {
   return wrong.length ? [`${path.relative(project.root, file)} is not a valid ${value.schema}: ${wrong[0]}`] : [];
 }
 
+/** Where projects write what we read as a contract, in a form of their own. */
+const ELSEWHERE = { 'requirement.v1': /^(?:docs\/)?(?:requirements?|specs?|user-stories)(?:\/.*)?\.(?:md|adoc|rst)$|\.feature$/i };
+
+/** No contract: a gap, or a question when files look like the same thing in another form. */
+function absentState(project, schemas) {
+  const forms = schemas.map((s) => ELSEWHERE[s]).filter(Boolean);
+  const alike = forms.length ? listFiles(project.root, []).files.filter((f) => forms.some((re) => re.test(f))) : [];
+  const name = schemas.join(' or ');
+  if (!alike.length) return state('gap', { why: `no ${name} in .emberdoor/blackboard or docs` });
+  const shown = `${alike.slice(0, 5).join(', ')}${alike.length > 5 ? ` and ${alike.length - 5} more` : ''}`;
+  return state('undetermined', { ask: `Is this where it is written: ${shown}? This check reads ${name} only, so a person has to read them.`, records: alike.map((f) => path.join(project.root, f)) });
+}
+
 export function artefactState(project, schemas) {
   const found = artefacts(project, schemas);
-  const name = schemas.join(' or ');
-  if (!found.length) return state('gap', { why: `no ${name} in .emberdoor/blackboard or docs` });
+  if (!found.length) return absentState(project, schemas);
   const parts = found.map(({ file, value, why }) => {
     if (why) return state('could-not-measure', { why });
     const [wrong] = invalid(project, { file, value });

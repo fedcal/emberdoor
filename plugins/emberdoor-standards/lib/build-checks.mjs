@@ -1,29 +1,22 @@
 /**
- * F04: which result of a check is the one of the tests, of weak code, of weak dependencies and of secrets. The name of a
- * check is read word by word against tools and pairs of words that we know, never by a part of a word: "disaster-recovery"
- * holds "sast". A name that nobody knows is a question, and the project settles it in its configuration. Node standard
- * library only.
+ * F04: which result of a check is the one of the tests, of weak code, of weak dependencies and of secrets. A name counts only
+ * when it is exactly the name of a tool or of an action in the lists below, or when the project gives it in its configuration.
+ * Words are not compared: "dependency-licence-audit" and "secret-rotation-check" hold the right words and mean something
+ * else. Every other name is a question. Node standard library only.
  */
 import { artefacts, invalid } from './artefacts.mjs';
 import { joined, state } from './flow-state.mjs';
 import { setting } from './settings.mjs';
 
 const KEY = 'standards.buildChecks';
-const LOOK = ['scan', 'scanning', 'audit', 'check', 'review', 'analysis', 'detection'];
-const both = (first, second) => first.flatMap((a) => second.map((b) => [a, b]));
-/** Each entry is a whole word, or words that must all be there. */
+/** The exact names of tools, and of actions that mean one thing only. */
 const KINDS = {
-  tests: { name: 'tests', known: ['vitest', 'jest', 'mocha', 'pytest', 'junit', 'playwright', 'cypress', 'phpunit', 'rspec', 'xunit', 'nunit', 'e2e', ...both(['unit', 'integration', 'regression', 'acceptance', 'functional'], ['test', 'tests'])], alone: ['test', 'tests'] },
-  weakCode: { name: 'a search for weak code', known: ['sast', 'codeql', 'semgrep', 'bandit', 'gosec', 'brakeman', 'spotbugs', ...both(['code'], ['scan', 'scanning'])], alone: [] },
-  weakDependencies: { name: 'a search for weak dependencies', known: ['sca', 'osv', 'trivy', 'grype', 'snyk', 'dependabot', ...both(['npm', 'pnpm', 'yarn', 'pip', 'cargo', 'composer', 'bundler'], ['audit']), ...both(['dependency', 'dependencies'], [...LOOK, 'vulnerable', 'vulnerability', 'vulnerabilities'])], alone: [] },
-  secrets: { name: 'a search for secrets', known: ['gitleaks', 'trufflehog', ...both(['secret', 'secrets'], LOOK)], alone: ['secret', 'secrets'] },
+  tests: { name: 'tests', known: ['test', 'tests', 'unit-test', 'unit-tests', 'integration-test', 'integration-tests', 'e2e', 'e2e-test', 'e2e-tests', 'npm-test', 'vitest', 'jest', 'mocha', 'pytest', 'junit', 'playwright', 'cypress', 'phpunit', 'rspec', 'xunit', 'nunit', 'go-test', 'cargo-test', 'dotnet-test'] },
+  weakCode: { name: 'a search for weak code', known: ['sast', 'codeql', 'codeql-action', 'semgrep', 'bandit', 'gosec', 'brakeman', 'spotbugs'] },
+  weakDependencies: { name: 'a search for weak dependencies', known: ['sca', 'dependency-audit', 'dependency-check', 'dependency-review', 'dependency-review-action', 'osv-scanner', 'trivy', 'grype', 'govulncheck', 'npm-audit', 'pnpm-audit', 'yarn-audit', 'pip-audit', 'cargo-audit', 'composer-audit', 'bundler-audit'] },
+  secrets: { name: 'a search for secrets', known: ['secret-scan', 'secret-scanning', 'gitleaks', 'gitleaks-action', 'trufflehog', 'detect-secrets', 'ggshield', 'secretlint'] },
 };
 const PASSED = ['pass', 'review'];
-
-const knows = ({ known, alone }, checkId) => {
-  const words = new Set(String(checkId).toLowerCase().split(/[^a-z0-9]+/).filter(Boolean));
-  return alone.includes(checkId) || known.some((k) => [k].flat().every((w) => words.has(w)));
-};
 
 /** The names that the project gives, by kind: { value } or { why }. */
 function ownNames(project) {
@@ -35,7 +28,7 @@ function ownNames(project) {
 }
 
 function kindState(project, [key, kind], { results, names, strangers }) {
-  const mine = names[key] ? results.filter((a) => names[key].includes(a.value.checkId)) : results.filter((a) => knows(kind, a.value.checkId));
+  const mine = names[key] ? results.filter((a) => names[key].includes(a.value.checkId)) : results.filter((a) => kind.known.includes(a.value.checkId));
   if (!mine.length) {
     const lacking = `no result of ${kind.name} from ${project.from} to ${project.on}`;
     if (names[key] || !strangers.length) return state('gap', { why: lacking });
@@ -58,6 +51,6 @@ export function buildChecks(project) {
   const wrong = found.flatMap((a) => (a.why ? [state('could-not-measure', { why: a.why })] : invalid(project, a).map((w) => state('gap', { why: w, records: a.file }))));
   const results = found.filter((a) => a.value && !invalid(project, a).length && a.value.finishedAt.slice(0, 10) >= project.from && a.value.finishedAt.slice(0, 10) <= project.on);
   const claimed = Object.values(names).flat();
-  const strangers = [...new Set(results.map((a) => a.value.checkId))].filter((id) => !claimed.includes(id) && !Object.entries(KINDS).some(([k, kind]) => !names[k] && knows(kind, id))).sort().slice(0, 10);
+  const strangers = [...new Set(results.map((a) => a.value.checkId))].filter((id) => !claimed.includes(id) && !Object.entries(KINDS).some(([k, kind]) => !names[k] && kind.known.includes(id))).sort().slice(0, 10);
   return joined([...wrong, ...Object.entries(KINDS).map((entry) => kindState(project, entry, { results, names, strangers }))]);
 }
