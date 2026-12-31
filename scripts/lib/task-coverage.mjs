@@ -11,13 +11,14 @@
  * "exercises it on a fixture"; it catches a test that was renamed away from its asset.
  *
  * Statuses per plugin: 'measured' (errors[] may be non-empty), 'no-catalogue', 'could-not-measure'.
- * Exit code: 2 when anything named could not be measured (or nothing at all was measured), else 1
- * when any catalogue has an error, else 0. 2 wins over 1, as in every Emberdoor check (§2.3).
+ * Exit code: 1 when any catalogue has an error, else 2 when anything named could not be measured (or
+ * nothing at all was measured), else 0. 1 wins over 2, as in every Emberdoor check (AUTHORING.md 1.9).
  */
 
 import fs from 'node:fs';
 import path from 'node:path';
 import { pluginFolders } from '../../plugins/emberdoor-core/lib/plugins.mjs';
+import { visibleLine } from '../../plugins/emberdoor-core/lib/printable.mjs';
 
 export const CATALOGUE_REL = 'references/tasks.json';
 export const ASSET_TYPES = Object.freeze(['check', 'skill', 'hook', 'agent']);
@@ -137,20 +138,20 @@ export function taskCoverage({ root, plugins = [] } = {}) {
   const unmeasured = results.some((r) => r.status === 'could-not-measure' || (named && r.status === 'no-catalogue'));
   const nothing = !results.some((r) => r.status === 'measured');
   const broken = results.some((r) => r.errors.length > 0);
-  return { results, exitCode: unmeasured || nothing ? 2 : broken ? 1 : 0 };
+  return { results, exitCode: broken ? 1 : unmeasured || nothing ? 2 : 0 };
 }
 
 export function formatReport(results) {
   const width = Math.max(...results.map((r) => r.plugin.length));
   const lines = [];
   for (const r of results) {
-    const name = r.plugin.padEnd(width);
+    const name = visibleLine(r.plugin).padEnd(width);
     if (r.status === 'no-catalogue') { lines.push(`  ${name}  no catalogue`); continue; }
-    if (r.status !== 'measured') { lines.push(`  ${name}  could not measure: ${r.reason}`); continue; }
+    if (r.status !== 'measured') { lines.push(`  ${name}  could not measure: ${visibleLine(r.reason)}`); continue; }
     const pct = Math.round((100 * r.covered) / r.total);
     const { R, H } = r.byDriver;
     lines.push(`  ${name}  ${r.covered}/${r.total} covered (${pct}%)  R ${R.covered}/${R.total} · H ${H.covered}/${H.total}`);
-    for (const e of r.errors) lines.push(`    ✗ ${r.plugin}: ${e}`);
+    for (const e of r.errors) lines.push(`    ✗ ${visibleLine(`${r.plugin}: ${e}`)}`);
   }
   return lines;
 }

@@ -20,6 +20,7 @@ import process from 'node:process';
 import { runGitWhole } from '../../../lib/safe-git.mjs';
 import { startedDirectly } from '../../../lib/entry.mjs';
 import { exitWith, parseOptions, rootProblem } from './sources.mjs';
+import { flat } from '../../../lib/printable.mjs';
 
 /** Words that say no idea of the domain was found. */
 const VAGUE = new Set('handle handler process processor do run execute manage manager data item items thing things stuff util utils utility utilities helper helpers common shared misc generic base my the get set make service wrapper object value values info logic code function'.split(' '));
@@ -72,15 +73,15 @@ export function main(argv, out = console.log, err = console.error) {
     c = JSON.parse(readFileSync(o.rest[0], 'utf8'));
     if (c === null || typeof c !== 'object' || Array.isArray(c)) throw new Error(`${o.rest[0]} holds no case`);
     if (o.root) for (const p of c.copies ?? []) if (!existsSync(path.join(o.root, String(p).replace(/:\d+$/, '')))) throw new Error(`${p} is not there`);
-  } catch (e) { err(e.message); return 2; }
+  } catch (e) { err(flat(e.message)); return 2; }
   const r = judgeSharing(c);
-  out({ extract: 'EXTRACT', leave: 'LEAVE APART', 'put back': 'PUT BACK INTO THE CALLERS', ask: 'NOT YET: say first' }[r.answer]);
-  for (const x of r.reasons) out(`  ${x}`);
-  if (r.step) out(r.step);
-  if (r.changes) out(`${r.answer === 'leave' ? 'What would change the answer' : 'How'}: ${r.changes}`);
+  out(flat({ extract: 'EXTRACT', leave: 'LEAVE APART', 'put back': 'PUT BACK INTO THE CALLERS', ask: 'NOT YET: say first' }[r.answer]));
+  for (const x of r.reasons) out(flat(`  ${x}`));
+  if (r.step) out(flat(r.step));
+  if (r.changes) out(flat(`${r.answer === 'leave' ? 'What would change the answer' : 'How'}: ${r.changes}`));
   if (o.root && r.answer !== 'ask') {
     const h = changedTogether(o.root, c.copies ?? []);
-    out(h ? `History: ${h.together} of ${h.commits} commits changed more than one of these files.${c.sameReason && !h.together ? ' None did: look again at "the same reason".' : ''}` : 'History: not measured, no commits for these files.');
+    out(flat(h ? `History: ${h.together} of ${h.commits} commits changed more than one of these files.${c.sameReason && !h.together ? ' None did: look again at "the same reason".' : ''}` : 'History: not measured, no commits for these files.'));
   }
   return r.answer === 'ask' ? 1 : 0;
 }

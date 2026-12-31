@@ -44,7 +44,7 @@ emberdoor.mjs register check alert-queue
 
 The check exits 0 when clean, 1 with findings and 2 when it cannot measure.
 
-For every check of this plugin: when a run has both findings and something it could not measure, it exits 2 and the findings are still printed.
+For every check of this plugin: when a run has both findings and something it could not measure, it exits 1 and says what it did not measure.
 
 ## Sort reported vulnerabilities
 

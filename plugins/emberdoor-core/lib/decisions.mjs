@@ -33,6 +33,7 @@ import { confineTarget } from './check-kinds.mjs';
 import { agentNames, checkRows, loadDescriptions, readRows, rowsFile, today } from './registers.mjs';
 import { keptRegisters } from './register-rows.mjs';
 import { clean, instant, isDate, isFilled, isObject, isPast, normal, valueProblems } from './register-values.mjs';
+import { visibleLine } from './printable.mjs';
 
 export const DECISIONS_FILE = 'decisions.jsonl';
 // Read when first needed: the command line loads this module for every command, and a file that cannot
@@ -177,7 +178,7 @@ function fromSignOffs(root, on, unmeasured) {
 }
 
 export function queue(root, on = today()) {
-  if (!fs.existsSync(paths(root).base)) return { items: [], waiting: [], unmeasured: ['this project has no .emberdoor directory (run emberdoor init)'] };
+  if (!fs.existsSync(paths(root).base)) return { items: [], waiting: [], answersRead: false, unmeasured: ['this project has no .emberdoor directory (run emberdoor init)'] };
   const named = agentNames({ root });
   const { rows, problems } = readDecisions(root, named.agents);
   const unmeasured = [...problems, ...named.problems.map((p) => `the names of the agents in ${clean(path.relative(root, p.file))} ${p.message}`)];
@@ -193,7 +194,8 @@ export function queue(root, on = today()) {
   const waiting = items.filter((i) => !i.decision || i.expired);
   // Once a person answered knowing that a file was not read, it is not said again: when it can be read, the question waits again.
   for (const i of waiting) unmeasured.push(...(i.files ?? []).filter((f) => f.problem).map((f) => `${f.path}, named by ${i.subject}, ${f.problem}`));
-  return { items, waiting, unmeasured };
+  // An answer may be in a line nobody could read: then "no answer" is not known, and is no finding.
+  return { items, waiting, unmeasured, answersRead: !problems.length };
 }
 
 export function signoffState(item) {
@@ -247,13 +249,13 @@ export async function decide(root, id, given, io) {
   const on = today(io.now);
   const look = io.queue ?? (() => queue(root, on));
   const found = look().items.filter((i) => i.id === id);
-  if (!found.length) return { code: 2, message: `nothing with the id ${JSON.stringify(id)} waits for a decision (see emberdoor decisions)` };
-  if (found.length > 1) return { code: 2, message: `two things have the id ${id}, so it cannot say which one you mean: change the text of one of them` };
+  if (!found.length) return { code: 2, message: `nothing with the id ${visibleLine(JSON.stringify(id))} waits for a decision (see emberdoor decisions)` };
+  if (found.length > 1) return { code: 2, message: `two things have the id ${visibleLine(id)}, so it cannot say which one you mean: change the text of one of them` };
   const [item] = found;
   const { agents, problems } = agentNames({ root });
   if (problems.length) return { code: 2, message: `the names of the agents could not be read, so a name cannot be told from theirs: ${problems.map((p) => p.file).join(', ')}` };
   const wrong = answerProblems(item, given, on, agents);
-  if (wrong.length) return { code: 2, message: wrong.join('\n') };
+  if (wrong.length) return { code: 2, message: wrong.map((w) => visibleLine(w)).join('\n') };
   if (!io.interactive) return { code: 2, message: 'a decision is recorded only by a person, in a terminal of their own. An agent must not do this: ask the person to run the command.' };
   const answer = Object.fromEntries(Object.entries(given).map(([k, v]) => [k, clean(v)]));
   const typed = await io.ask(question(item, answer));

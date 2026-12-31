@@ -141,7 +141,7 @@ Lo studio indica un CSV di risposte con una colonna `origin` (`human` o `synthet
 chiuse. Ogni percentuale è stampata con il suo n e la sua base; le righe sintetiche non entrano mai
 in un valore; una base inferiore a `research.survey.minBase` (senza valore predefinito) viene
 oscurata e l'esito è 2; un campione non probabilistico è descritto come le persone che hanno risposto, non come
-la popolazione. Con `--check`, una percentuale nel tuo testo che nessun calcolo produce dà uscita 1.
+la popolazione. Con `--check`, una percentuale nel tuo testo che nessun calcolo produce dà uscita 1, anche quando una tabella è stata trattenuta.
 
 Limiti: nessuna ponderazione, nessun margine di errore, nessuna domanda a scelta multipla. Un gruppo
 oscurato a volte si può ricavare dal totale e dagli altri gruppi. Una percentuale scritta a mano

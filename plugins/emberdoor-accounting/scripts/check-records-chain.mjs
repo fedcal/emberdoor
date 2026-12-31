@@ -9,7 +9,7 @@
  * what the authority has announced and is not law yet.
  *
  * EXIT CODES: 0 every link is digital · 1 findings · 2 could not measure (no register, no step that sends
- * the return, a method nobody described, a jurisdiction with no such rule). 2 wins over 1. Opens no program
+ * the return, a method nobody described, a jurisdiction with no such rule). 1 wins over 2. Opens no program
  * and sends nothing. Node >= 22, standard library and the kernel.
  */
 import { run } from '../lib/command.mjs';

@@ -34,7 +34,7 @@ viene sigillato solo se lo indichi con `--include <file>`; una volta nella caten
 |---|---|
 | 0 | ogni anello tiene e ogni record sigillato è com'era, a parte i fine riga (vedi l'ultima sezione) |
 | 1 | qualcosa non tiene; la riga `BREAKS` indica il primo anello, il file e la riga |
-| 2 | non è stato possibile misurare: nessuna catena, qualcosa che non si è potuto leggere, un file sigillato che non è su questo computer, per `seal` nessuna risposta da git, una catena in una seconda cartella di stato, un argomento errato. Possono comparire anche righe `BREAKS` |
+| 2 | non è stato possibile misurare: nessuna catena, qualcosa che non si è potuto leggere, un file sigillato che non è su questo computer, per `seal` nessuna risposta da git, una catena in una seconda cartella di stato, un argomento errato. Se c'è anche una riga `BREAKS` è 1 |
 
 Un collegamento o una cartella dove dovrebbe esserci un record non viene mai ignorato: è `BREAKS` se il
 percorso era sigillato e `UNREAD` se non lo era. Un record che non si ha il permesso di leggere è `UNREAD`. Un progetto ha una sola catena. Se un'altra

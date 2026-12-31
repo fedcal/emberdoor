@@ -21,6 +21,7 @@ import {
   contrastRatio, isMain, parseCssColor, readThemes, resolve, showRatio,
 } from '../../design-tokens/scripts/check-token-contrast.mjs';
 import { fromOklch, toHex, toOklch } from './palette-color.mjs';
+import { flat } from '../../../lib/printable.mjs';
 
 const STAMP = '<!-- Made by Emberdoor recolour-logo from ';
 const ENOUGH = 3; // the 3:1 of SC 1.4.11, used here as a goal and not as a requirement
@@ -238,14 +239,14 @@ function main(argv) {
     if (strange.length) throw new Error(`${strange.join(', ')} exists and was not made by this script; nothing was written`);
     mkdirSync(out, { recursive: true });
     const source = path.basename(file).replace(/--/g, '-');
-    for (const [f, text] of targets) { writeFileSync(f, `${text.trimEnd()}\n${STAMP}${source} -->\n`); console.log(`written  ${f}`); }
-    made.notes.forEach((l) => console.log(l));
-    made.warnings.forEach((l) => console.log(`WARNING  ${l}`));
-    made.open.forEach((l) => console.error(l));
+    for (const [f, text] of targets) { writeFileSync(f, `${text.trimEnd()}\n${STAMP}${source} -->\n`); console.log(flat(`written  ${f}`)); }
+    made.notes.forEach((l) => console.log(flat(l)));
+    made.warnings.forEach((l) => console.log(flat(`WARNING  ${l}`)));
+    made.open.forEach((l) => console.error(flat(l)));
     console.log('Open the four files on their surfaces and look: a script does not see a drawing.');
     return made.open.length ? 2 : 0;
   } catch (e) {
-    console.error(`could not recolour: ${e.message}`);
+    console.error(flat(`could not recolour: ${e.message}`));
     return 2;
   }
 }

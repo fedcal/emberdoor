@@ -44,9 +44,9 @@ The minimum is `support.experience.minResponses` in `.emberdoor/config.json`. It
 |---|---|
 | 0 | every figure printed |
 | 1 | a defect: a figure typed by hand, a score off the scale, more answers than people asked, or a column that could hold personal data. Nothing is printed |
-| 2 | a figure was withheld or could not be computed. It is not a pass. It wins over 1, and defects are still printed |
+| 2 | a figure was withheld or could not be computed. It is not a pass |
 
-This table is for `experience-metrics.mjs`. When another check of this plugin has both findings and something it could not measure, it exits 1 and says what it did not measure.
+When a run has both findings and something it could not measure, it exits 1 and says what it did not measure.
 
 ## Agents
 

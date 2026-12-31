@@ -12,6 +12,7 @@
 import { readFileSync } from 'node:fs';
 import process from 'node:process';
 import { startedDirectly } from '../../../lib/entry.mjs';
+import { flat } from '../../../lib/printable.mjs';
 
 const ORDER = ['pass', 'pass-with-comments', 'block'];
 const SEVERITIES = ['critical', 'high', 'medium', 'low', 'info'];
@@ -59,11 +60,11 @@ export function main(args) {
     if (args.length !== 1) throw new Error('usage: check-review.mjs <review.json>');
     const review = JSON.parse(readFileSync(args[0], 'utf8'));
     const problems = problemsOf(review);
-    problems.forEach((p) => console.error(`FAIL  ${p}`));
-    if (!problems.length) console.log(`ok  ${review.findings.length} finding(s), verdict "${review.verdict}": ${verdictOf(review).why}`);
+    problems.forEach((p) => console.error(flat(`FAIL  ${p}`)));
+    if (!problems.length) console.log(flat(`ok  ${review.findings.length} finding(s), verdict "${review.verdict}": ${verdictOf(review).why}`));
     return problems.length ? 1 : 0;
   } catch (e) {
-    console.error(`could not check: ${e.message}`);
+    console.error(flat(`could not check: ${e.message}`));
     return 2;
   }
 }

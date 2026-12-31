@@ -7,6 +7,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { visibleLine } from '../plugins/emberdoor-core/lib/printable.mjs';
 import { startedDirectly } from './lib/entry.mjs';
 
 const MISSION = {
@@ -30,7 +31,7 @@ export const checkPages = (root) => PAGES.flatMap(([page, language]) => {
 if (startedDirectly(import.meta.url)) {
   try {
     const found = checkPages(process.cwd());
-    console.log(found.length ? found.join('\n') : 'The four pages open with the mission.');
+    console.log(found.length ? found.map((f) => visibleLine(f)).join('\n') : 'The four pages open with the mission.');
     process.exitCode = found.length ? 1 : 0;
   } catch (e) {
     console.error(`could-not-measure: a page cannot be read (${e.code ?? 'error'})`);

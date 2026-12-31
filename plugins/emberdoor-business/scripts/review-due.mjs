@@ -53,8 +53,7 @@
  *   1  something is overdue (or, with --fail-undated, undated)
  *   2  could not measure: --root missing or not a directory, none of the scanned locations
  *      exists, a file that exists cannot be read, or the arguments are unusable. When 2 and 1
- *      both apply, 2 wins: an incomplete verdict is not reported as a complete one. Findings
- *      are still printed.
+ *      both apply it is 1, and what could not be measured is still printed.
  *   --on makes the clock injectable, which is how the test pins the boundary without waiting.
  *
  * Absence of a source is not evidence of compliance: a project with no `.emberdoor/`, no
@@ -67,6 +66,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { stateBase } from '../hooks/state-folders.mjs';
 import { startedDirectly } from '../lib/entry.mjs';
+import { printJson, visibleLine } from '../lib/printable.mjs';
 import { lockProblems } from '../lib/locks.mjs';
 import { sweptFiles, sweptItems } from '../lib/swept.mjs';
 
@@ -322,27 +322,27 @@ function checkLocks(root, on, json) {
   const r = lockProblems(docs, on, dayNumber);
   if (!docs.length) problems.push({ path: rel(root, dir), reason: 'no decision to read' });
   const unmeasured = [...problems, ...r.unmeasured];
-  const exit = unmeasured.length ? 2 : r.found.length ? 1 : 0;
-  if (json) process.stdout.write(`${JSON.stringify({ ...r, unmeasured, exit }, null, 2)}\n`);
+  const exit = r.found.length ? 1 : unmeasured.length ? 2 : 0;
+  if (json) process.stdout.write(`${printJson({ ...r, unmeasured, exit })}\n`);
   else {
     const lines = [...r.found.map((f) => `REOPENED EARLY  ${f.file} replaces ${f.supersedes}, locked until ${f.lockedUntil}: ${f.problem}`),
-      ...unmeasured.map((u) => `could-not-measure: ${u.path}: ${u.reason}`)];
+      ...unmeasured.map((u) => `could-not-measure: ${u.path}: ${u.reason}`)].map((l) => visibleLine(l));
     process.stdout.write(`${[...lines, `review-due: ${r.decisions} decision(s) read, ${r.locked} locked, ${r.found.length} reopened early -> exit ${exit}`].join('\n')}\n`);
   }
   return exit;
 }
 
 function render(r, failUndated) {
-  const out = [`review-due: root=${r.root} on=${r.on}`];
+  const out = [`review-due: root=${visibleLine(r.root)} on=${visibleLine(r.on)}`];
   if (r.overdue.length) out.push(`OVERDUE (${r.overdue.length})`);
   for (const i of r.overdue) {
-    out.push(`  [${i.source}] ${i.file}`);
-    out.push(`    what: ${i.what}`);
-    out.push(`    by: ${i.by || '(unassigned)'}${i.awaitedFrom ? `   awaiting: ${i.awaitedFrom.join(', ')}` : ''}   promised: ${i.promised}   overdue: ${i.daysOverdue} day${i.daysOverdue === 1 ? '' : 's'}${i.basis ? `   (${i.basis})` : ''}`);
+    out.push(`  [${i.source}] ${visibleLine(i.file)}`);
+    out.push(`    what: ${visibleLine(i.what)}`);
+    out.push(`    by: ${visibleLine(i.by || '(unassigned)')}${i.awaitedFrom ? `   awaiting: ${visibleLine(i.awaitedFrom.join(', '))}` : ''}   promised: ${visibleLine(i.promised)}   overdue: ${i.daysOverdue} day${i.daysOverdue === 1 ? '' : 's'}${i.basis ? `   (${visibleLine(i.basis)})` : ''}`);
   }
   if (r.undated.length) out.push(`UNDATED (${r.undated.length}) - parked with no usable review date${failUndated ? '' : '; reported, not counted as overdue'}`);
-  for (const i of r.undated) out.push(`  [${i.source}] ${i.file}  by: ${i.by || '(unassigned)'}  ${i.problem}  - ${i.what}`);
-  for (const u of r.unmeasured) out.push(`could-not-measure: ${u.path}: ${u.reason}`);
+  for (const i of r.undated) out.push(visibleLine(`  [${i.source}] ${i.file}  by: ${i.by || '(unassigned)'}  ${i.problem}  - ${i.what}`));
+  for (const u of r.unmeasured) out.push(visibleLine(`could-not-measure: ${u.path}: ${u.reason}`));
   if (r.skippedLedgerLines) out.push(`note: ${r.skippedLedgerLines} ledger line(s) were not valid JSON objects and were skipped`);
   return out.join('\n');
 }
@@ -350,14 +350,14 @@ function render(r, failUndated) {
 function main() {
   const o = parseArgs(process.argv.slice(2));
   if (o.help) { process.stdout.write(USAGE); return 0; }
-  if (o.errors.length) { process.stderr.write(`review-due: ${o.errors.join('; ')}\n${USAGE}`); return 2; }
+  if (o.errors.length) { process.stderr.write(`review-due: ${visibleLine(o.errors.join('; '))}\n${USAGE}`); return 2; }
   const root = path.resolve(o.root);
-  if (!isDir(root)) { process.stderr.write(`review-due: --root ${root} is not a directory; nothing was measured\n`); return 2; }
+  if (!isDir(root)) { process.stderr.write(`review-due: --root ${visibleLine(root)} is not a directory; nothing was measured\n`); return 2; }
   if (o.checkLocks) return checkLocks(root, o.on || todayUtc(), o.json);
   const r = reviewDue(root, o.on || todayUtc(), { pendingDays: o.pendingDays });
   const late = r.overdue.length > 0 || (o.failUndated && r.undated.length > 0);
-  const exit = r.unmeasured.length ? 2 : (late ? 1 : 0);
-  if (o.json) process.stdout.write(`${JSON.stringify({ ...r, counts: { overdue: r.overdue.length, undated: r.undated.length, unmeasured: r.unmeasured.length }, exit }, null, 2)}\n`);
+  const exit = late ? 1 : (r.unmeasured.length ? 2 : 0);
+  if (o.json) process.stdout.write(`${printJson({ ...r, counts: { overdue: r.overdue.length, undated: r.undated.length, unmeasured: r.unmeasured.length }, exit })}\n`);
   else {
     process.stdout.write(`${render(r, o.failUndated)}\n`);
     process.stdout.write(`review-due: ${r.overdue.length} overdue, ${r.undated.length} undated, ${r.unmeasured.length} unmeasured -> ${exit === 0 ? 'nothing is overdue' : exit === 1 ? 'something is overdue' : 'COULD NOT MEASURE - this is not a pass'}\n`);
@@ -369,7 +369,7 @@ if (startedDirectly(import.meta.url)) {
   try {
     process.exitCode = main();
   } catch (err) {
-    process.stderr.write(`review-due: unexpected failure, nothing was measured: ${err && err.message}\n`);
+    process.stderr.write(`review-due: unexpected failure, nothing was measured: ${visibleLine(err && err.message)}\n`);
     process.exitCode = 2;
   }
 }

@@ -55,7 +55,7 @@ dall'esportazione è una segnalazione.
 Nessuna impostazione ha un valore predefinito. Uscita 0: nessuna segnalazione; 1: c'è una
 segnalazione; 2: non è stato possibile misurare.
 
-Quando una esecuzione ha sia segnalazioni sia qualcosa che non ha potuto misurare, esce con 1 e dice che cosa non ha misurato. In quel caso `check-catalogue.mjs` e `check-price-floor.mjs` escono ancora con 2, e stampano le segnalazioni.
+Quando una esecuzione ha sia segnalazioni sia qualcosa che non ha potuto misurare, esce con 1 e dice che cosa non ha misurato.
 
 ## Agenti
 

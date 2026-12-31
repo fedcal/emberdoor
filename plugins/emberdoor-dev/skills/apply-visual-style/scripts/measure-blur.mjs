@@ -26,6 +26,7 @@ import { extractDeclarations, isMain } from '../../design-tokens/scripts/check-t
 import { findBrowser, launch } from '../../check-rendered-page/scripts/browser.mjs';
 import { target } from '../../check-rendered-page/scripts/check-page.mjs';
 import { visit } from '../../check-rendered-page/scripts/page.mjs';
+import { flat } from '../../../lib/printable.mjs';
 
 const ROUNDS = 3;
 
@@ -133,8 +134,8 @@ function parseArgs(args) {
 function countOnly(o, why) {
   const texts = [...o.css.map((f) => readFileSync(f, 'utf8')), ...(/^https?:/i.test(o.input) ? [] : [...readFileSync(o.input, 'utf8').matchAll(/<style\b[^>]*>([\s\S]*?)<\/style>/gi)].map((m) => m[1]))];
   const rules = texts.flatMap(blurRules);
-  console.log(`${rules.length} rule(s) blur what is behind them${rules.length ? `: ${rules.join(', ')}` : ''}`);
-  console.error(`NOT MEASURED  the cost of the blur: ${why}`);
+  console.log(flat(`${rules.length} rule(s) blur what is behind them${rules.length ? `: ${rules.join(', ')}` : ''}`));
+  console.error(flat(`NOT MEASURED  the cost of the blur: ${why}`));
   return 2;
 }
 
@@ -177,20 +178,20 @@ export async function main(args) {
     if (found.error) return countOnly(o, found.error);
     const r = await measurePage(o, found);
     const { surfaces } = r;
-    console.log(`${surfaces.count} blurred surface(s), ${surfaces.area} of ${surfaces.window} square pixels of the window (${Math.round((surfaces.area / surfaces.window) * 100)}%, each surface counted), nested ${surfaces.nested} deep`);
-    if (!r.withBlur) { console.error(`NOT MEASURED  ${surfaces.count ? 'the page does not scroll, so nothing moves behind the glass' : 'no surface of this page blurs what is behind it'}`); return 2; }
+    console.log(flat(`${surfaces.count} blurred surface(s), ${surfaces.area} of ${surfaces.window} square pixels of the window (${Math.round((surfaces.area / surfaces.window) * 100)}%, each surface counted), nested ${surfaces.nested} deep`));
+    if (!r.withBlur) { console.error(flat(`NOT MEASURED  ${surfaces.count ? 'the page does not scroll, so nothing moves behind the glass' : 'no surface of this page blurs what is behind it'}`)); return 2; }
     if (!r.withBlur.drawing || !r.without.drawing) { console.error('NOT MEASURED  this browser does not say in its trace how long it draws'); return 2; }
-    const line = (name, { frame, drawing }) => console.log(`${name}  a frame every ${frame.median.toFixed(1)} ms, 95th percentile ${frame.p95.toFixed(1)} ms, ${Math.round(frame.slow * 100)}% over 33 ms | drawing one: median ${drawing.median.toFixed(2)} ms, 95th percentile ${drawing.p95.toFixed(2)} ms`);
+    const line = (name, { frame, drawing }) => console.log(flat(`${name}  a frame every ${frame.median.toFixed(1)} ms, 95th percentile ${frame.p95.toFixed(1)} ms, ${Math.round(frame.slow * 100)}% over 33 ms | drawing one: median ${drawing.median.toFixed(2)} ms, 95th percentile ${drawing.p95.toFixed(2)} ms`));
     line('with blur   ', r.withBlur);
     line('without blur', r.without);
-    console.log(`${ROUNDS * o.frames} frames each, ${o.width} px wide, the page's processor time slowed ${o.slow} times, on this machine and without a window. A phone has another graphics chip: record there too.`);
+    console.log(flat(`${ROUNDS * o.frames} frames each, ${o.width} px wide, the page's processor time slowed ${o.slow} times, on this machine and without a window. A phone has another graphics chip: record there too.`));
     const over = o.budget ? overBudget(r, o.budget) : [];
-    over.forEach((l) => console.error(`FINDING  over the budget: ${l}`));
+    over.forEach((l) => console.error(flat(`FINDING  over the budget: ${l}`)));
     if (!o.budget) console.log('No budget was given, so nothing was judged.');
     if (o.json) writeFileSync(path.resolve(o.json), `${JSON.stringify({ ...r, slow: o.slow, width: o.width, over }, null, 2)}\n`);
     return over.length ? 1 : 0;
   } catch (e) {
-    console.error(`could not measure: ${String(e.message).slice(0, 400)}`);
+    console.error(flat(`could not measure: ${String(e.message).slice(0, 400)}`));
     return 2;
   }
 }

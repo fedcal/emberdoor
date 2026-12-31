@@ -370,10 +370,12 @@ describe('running a pack', () => {
     assert.deepEqual(r.reading.map((x) => x.id), ['r']);
   });
 
-  test('clean is 0; a missing tool is 2 even beside a finding, which is still given', async () => {
+  test('clean is 0; a missing tool is 2, and 1 beside a finding', async () => {
     assert.equal((await runWith({ checks: [CHECK] }, { 'example.lock': '' })).exitCode, 0);
     const r = await runWith({ checks: [CHECK], tools: [TOOL] }, {});
-    assert.equal(r.exitCode, 2);
+    assert.equal(r.exitCode, 1);
+    assert.ok(r.items.some((i) => i.status === 'could-not-measure'));
+    assert.equal((await runWith({ checks: [CHECK], tools: [TOOL] }, { 'example.lock': '' })).exitCode, 2);
     assert.equal(r.findings.length, 1);
   });
 
@@ -387,7 +389,7 @@ describe('running a pack', () => {
 
   test('a script that cannot tell gives its reason; one that crashes is could-not-measure too', async () => {
     const told = await runWith({ checks: [SCRIPT] }, {}, script({ findings: [{ file: 'example.json', text: 'seen' }], unknown: ['no lock'] }, 2));
-    assert.deepEqual([told.items[0].status, told.items[0].why, told.findings.length, told.exitCode], ['could-not-measure', 'no lock', 1, 2]);
+    assert.deepEqual([told.items[0].status, told.items[0].why, told.findings.length, told.exitCode], ['could-not-measure', 'no lock', 1, 1]);
     const crashed = await runWith({ checks: [SCRIPT] }, {}, { 'scripts/c.mjs': 'throw new Error("x");' });
     assert.equal(crashed.exitCode, 2);
     // Ended from outside, a script can leave exit 1 and no signal (Windows): no answer printed, no result.

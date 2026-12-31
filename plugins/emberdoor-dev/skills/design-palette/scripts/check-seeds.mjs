@@ -18,6 +18,7 @@ import process from 'node:process';
 import { isMain, parseCssColor } from '../../design-tokens/scripts/check-token-contrast.mjs';
 import { colourClaims } from './check-colour-claims.mjs';
 import { separation, toHex, toOklch } from './palette-color.mjs';
+import { flat as oneLine } from '../../../lib/printable.mjs';
 
 const QUESTION = 'QUESTION  Who will use it, and how should they feel when it opens?';
 const APART = 0.08; // the same distance check-palette.mjs asks of two states
@@ -93,13 +94,13 @@ function main(argv) {
     const brief = readFileSync(args[0], 'utf8');
     const usable = sentences(brief);
     if (!usable.length) { console.error(`The brief says nothing a colour could answer. Ask this, and wait:\n${QUESTION}`); return 2; }
-    if (!file) { usable.forEach((s, i) => console.log(`${i + 1}. ${s}`)); console.log('Quote one of these, as written, for each colour you propose.'); return 0; }
+    if (!file) { usable.forEach((s, i) => console.log(oneLine(`${i + 1}. ${s}`))); console.log('Quote one of these, as written, for each colour you propose.'); return 0; }
     const { findings, seeds } = checkSeeds(brief, JSON.parse(readFileSync(file, 'utf8')));
-    findings.forEach((f) => console.error(`FINDING  ${f}`));
-    if (!findings.length) for (const s of seeds) console.log(`${s.hex}  answers ${JSON.stringify(flat(s.answers))}\n  next: node generate-palette.mjs --seed '${s.hex}' --preview options.html`);
+    findings.forEach((f) => console.error(oneLine(`FINDING  ${f}`)));
+    if (!findings.length) for (const s of seeds) console.log(`${oneLine(s.hex)}  answers ${oneLine(JSON.stringify(flat(s.answers)))}\n  next: node generate-palette.mjs --seed '${oneLine(s.hex)}' --preview options.html`);
     return findings.length ? 1 : 0;
   } catch (e) {
-    console.error(`could not check: ${e.message}`);
+    console.error(oneLine(`could not check: ${e.message}`));
     return 2;
   }
 }

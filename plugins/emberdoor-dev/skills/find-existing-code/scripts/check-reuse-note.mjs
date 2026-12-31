@@ -19,6 +19,7 @@ import { startedDirectly } from '../../../lib/entry.mjs';
 import { definitions } from './definitions.mjs';
 import { search } from './find-existing.mjs';
 import { exitWith, isTest, parseOptions, readSources, rootProblem } from './sources.mjs';
+import { flat } from '../../../lib/printable.mjs';
 
 const TOP = 2;
 /** A candidate has to carry this share of the words of the new name in its own, or the note fills up with strangers. */
@@ -115,13 +116,13 @@ export function main(argv, out = console.log, err = console.error) {
     const read = readSources(o.root, o);
     sources = { ...read, files: [...read.files, ...fileComponents(read), ...nameless(read)] };
     added = addedNames(o.root, o.base, sources);
-  } catch (e) { err(`could not check: ${e.message}`); return 2; }
+  } catch (e) { err(flat(`could not check: ${e.message}`)); return 2; }
   const unread = Object.entries(sources.unread).map(([why, files]) => `${files.length} ${why}`);
   const problems = noteProblems({ added, sources, note });
-  problems.forEach((p) => out(`FINDING  ${p}`));
+  problems.forEach((p) => out(flat(`FINDING  ${p}`)));
   if (problems.length) out('This check stops nothing by itself. A project that wants it to stop a merge puts it in its own CI.');
-  else out(added.length ? `The note answers for ${added.length} new name(s).` : 'No new component, function or token in this change.');
-  if (unread.length && !/^\s*not searched:\s*\S/im.test(note)) { err(`NOT SEARCHED  ${unread.join(', ')}, and the note does not say so`); return problems.length ? 1 : 2; }
+  else out(flat(added.length ? `The note answers for ${added.length} new name(s).` : 'No new component, function or token in this change.'));
+  if (unread.length && !/^\s*not searched:\s*\S/im.test(note)) { err(flat(`NOT SEARCHED  ${unread.join(', ')}, and the note does not say so`)); return problems.length ? 1 : 2; }
   return problems.length ? 1 : 0;
 }
 

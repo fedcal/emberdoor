@@ -12,6 +12,7 @@
 import { readFileSync } from 'node:fs';
 import process from 'node:process';
 import { isMain } from '../../design-tokens/scripts/check-token-contrast.mjs';
+import { flat } from '../../../lib/printable.mjs';
 
 const any = (words) => `(?<![\\p{L}-])(?:${words.trim().split(/\s+/).join('|')})(?![\\p{L}-])`;
 const COLOUR = new RegExp(any('red blue green yellow orange purple violet pink brown black white gr[ae]y gold golden teal rosso rossa blu azzurro verde giallo arancione viola rosa marrone nero nera bianco bianca grigio oro dorato rot blau gr[üu]n gelb wei(?:ß|ss) schwarz lila gold rouge bleue? verte? jaune noire? blanc(?:he)? rojo rojas? roja azul verde amarillo negr[oa] blanc[oa] morado'), 'iu');
@@ -55,12 +56,12 @@ function main(argv) {
   let found = 0;
   try {
     for (const file of files) for (const c of colourClaims(readFileSync(file, 'utf8'))) {
-      if (c.sourced) { console.log(`with a source  ${file}:${c.line}  ${JSON.stringify(c.text.slice(0, 120))}`); continue; }
+      if (c.sourced) { console.log(flat(`with a source  ${file}:${c.line}  ${JSON.stringify(c.text.slice(0, 120))}`)); continue; }
       found += 1;
-      console.error(`FINDING  ${file}:${c.line}  ${JSON.stringify(c.text.slice(0, 120))} says what a colour means in a place or a culture and names no source with the day it was read. Open one, or leave the sentence out`);
+      console.error(flat(`FINDING  ${file}:${c.line}  ${JSON.stringify(c.text.slice(0, 120))} says what a colour means in a place or a culture and names no source with the day it was read. Open one, or leave the sentence out`));
     }
-  } catch (e) { console.error(`could not read: ${e.message}`); return 2; }
-  if (!found) console.log(`${files.length} file(s): no such sentence without a source. English, Italian, German, French and Spanish words are known; another language is not checked, and a new way to say it may be missed.`);
+  } catch (e) { console.error(flat(`could not read: ${e.message}`)); return 2; }
+  if (!found) console.log(flat(`${files.length} file(s): no such sentence without a source. English, Italian, German, French and Spanish words are known; another language is not checked, and a new way to say it may be missed.`));
   return found ? 1 : 0;
 }
 

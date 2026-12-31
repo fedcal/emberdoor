@@ -16,6 +16,7 @@ import process from 'node:process';
 import { readTag } from '../../audit-accessibility/scripts/static-scan.mjs';
 import { leftOut, listFiles, parseOptions, pathMatcher, rootProblem } from '../../find-existing-code/scripts/sources.mjs';
 import { startedDirectly } from '../../../lib/entry.mjs';
+import { flat } from '../../../lib/printable.mjs';
 
 const CODE = /\.(html?|jsx?|tsx?|mjs|mts|vue|svelte|astro|blade\.php|twig|jinja2?|j2|erb|haml|cshtml|razor|jsp|ftl|hbs|ejs|njk)$/;
 const TEMPLATE = /\.(blade\.php|twig|jinja2?|j2|erb|cshtml|jsp|ftl|hbs|ejs|njk)$|(^|\/)(templates|views)\/.*\.html$/;
@@ -185,14 +186,14 @@ export function main(args) {
     if (problem) throw new Error(problem);
     const screens = mapFlow(root, o);
     if (!screens.length) throw new Error(`no screen${o.flow ? ` under ${o.flow}` : ''} was found: no route of a known form, and no server template with a form`);
-    console.log(table(screens));
+    console.log(table(screens).split('\n').map((l) => flat(l)).join('\n'));
     const unread = screens.filter((s) => s.unread);
     const total = (k) => screens.reduce((n, s) => n + (s[k] ?? 0), 0);
     console.log(`\n${screens.length} screen(s), ${total('fields')} field(s), ${total('confirmations')} dialog(s). Read from the source: the order, the conditions and the last column are for the reviewer.`);
-    unread.forEach((s) => console.error(`NOT READ  ${s.route}: the file of ${s.name} was not found`));
+    unread.forEach((s) => console.error(flat(`NOT READ  ${s.route}: the file of ${s.name} was not found`)));
     return unread.length ? 2 : 0;
   } catch (e) {
-    console.error(`could not map the flow: ${e.message}`);
+    console.error(flat(`could not map the flow: ${e.message}`));
     return 2;
   }
 }

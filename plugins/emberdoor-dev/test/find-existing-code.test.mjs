@@ -84,8 +84,8 @@ describe('find-existing: what already does this', () => {
   });
   test('an empty folder was not searched, and a request without words is refused', () => {
     assert.equal(run(existing, repo({ 'README.md': '# x' }), 'format a date').code, 2);
-    assert.equal(run(existing, root, 'a the of').code, 1);
-    assert.equal(run(existing, root, 'x', '--nope', '1').code, 1);
+    assert.equal(run(existing, root, 'a the of').code, 2);
+    assert.equal(run(existing, root, 'x', '--nope', '1').code, 2);
   });
   test('the folder of shared code comes first; a test comes last', () => {
     const r = repo({ 'app/a.js': 'export function formatDate(d) { return d; }\n', 'shared/b.js': 'export function formatDate(d) { return d; }\n', 'app/a.test.js': 'function formatDate(d) { return d; }\n' });

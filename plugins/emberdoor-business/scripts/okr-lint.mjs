@@ -114,8 +114,11 @@ async function main(argv) {
     if (verb) check.find('activity', `${k.id} says "${verb}" and has no figure: write what will have changed, not what you will do`);
   }
   if (mine.some((k) => k.metric)) {
-    const metrics = kernel.rowsFile(root, 'metric-registry').file ? readRegister(kernel, 'metric-registry', { root, now }).rows : [];
-    for (const k of mine) if (k.metric && !metrics.some((m) => m.metric === k.metric)) check.find('unknown-metric', `${k.id} uses the metric ${k.metric}, which metric-registry does not define`);
+    const registry = kernel.rowsFile(root, 'metric-registry').file ? readRegister(kernel, 'metric-registry', { root, now }) : null;
+    const metrics = registry?.rows ?? [];
+    const unread = registry !== null && !metrics.length;
+    if (unread) registry.unmeasured.forEach((u) => check.unmeasured(`metric-registry: ${u}`));
+    for (const k of mine) if (k.metric && !metrics.some((m) => m.metric === k.metric)) (unread ? check.doubt : check.find)('unknown-metric', `${k.id} uses the metric ${k.metric}, which metric-registry does not define`);
   }
   if (ranged) counts(check, range, active, mine);
   cascade(check, objectives.rows, active, { orphans: chosen.okrOrphans, depth: chosen.okrDepth });

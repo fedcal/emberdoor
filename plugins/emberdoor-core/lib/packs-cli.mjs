@@ -25,6 +25,7 @@ import { pluginNamed } from './names.mjs';
 import { currentProduct, packSources } from './plugins.mjs';
 import { COMMAND } from './stack-packs/detect.mjs';
 import { startNote } from './pack-days.mjs';
+import { visibleLine } from './printable.mjs';
 
 function parse(args) {
   const opt = { sub: 'list', ref: null, json: false, profile: null, control: null, pluginsDir: null };
@@ -81,7 +82,7 @@ export async function packsCommand(args, { root, out = console.log, errOut = con
         const holds = stack ? `${String(stack.checks.length + stack.tools.length).padStart(3)} checks  ` : `${String(r.controls).padStart(3)} controls`;
         out(`${r.key.padEnd(32)} ${r.format}  ${holds}  ${r.plugin}${r.parent ? `  parent ${r.parent}` : ''}`);
       }
-      for (const p of loaded.problems) out(`${p.level}: ${p.file}: ${p.message}`);
+      for (const p of loaded.problems) out(visibleLine(`${p.level}: ${p.file}: ${p.message}`));
     }
     if (!loaded.packs.length) {
       if (!loaded.problems.length) errOut(noPacks(opt.pluginsDir));
@@ -94,14 +95,14 @@ export async function packsCommand(args, { root, out = console.log, errOut = con
     return 2;
   }
   const found = findPack(loaded, opt.ref);
-  if (found.error) { errOut(found.error); return 2; }
+  if (found.error) { errOut(visibleLine(found.error)); return 2; }
   const resolved = resolvePack(loaded, found.pack.key);
   let controls = controlsOf(resolved);
   if (opt.control) controls = controls.filter((c) => c.controlId === opt.control);
   if (opt.sub === 'show') {
     let profile = null;
     if (opt.profile) {
-      try { profile = readProfile(opt.profile); } catch (e) { errOut(`cannot read profile: ${e.message}`); return 2; }
+      try { profile = readProfile(opt.profile); } catch (e) { errOut(visibleLine(`cannot read profile: ${e.message}`)); return 2; }
     }
     const note = profile && profileNote(profile, resolved.format);
     const today = new Date().toISOString().slice(0, 10);

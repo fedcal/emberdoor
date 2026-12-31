@@ -66,7 +66,7 @@ It stops after the journal when that does not answer 0, then reports the trial b
 | Result | Meaning | Do |
 |---|---|---|
 | 0 | ready to close | show the result, with the day it used and each difference that was accepted, and ask the person whether to close |
-| 1 | findings, each with its account or entry | look for the missing or double entry with the person; never raise the accepted difference to pass |
+| 1 | findings, each with its account or entry | look for the missing or double entry with the person; never raise the accepted difference to pass. Pass on what could not be measured too |
 | 2 | could not measure | ask the question it prints; the period stays open |
 
 ## 5. Close

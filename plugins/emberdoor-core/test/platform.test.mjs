@@ -51,9 +51,12 @@ test('status prints four versions with their source, and exits 0, 1 or 2', () =>
   assert.equal(same.code, 0, same.said);
   for (const name of ['pinned', 'installed', 'last checked', 'newest']) assert.match(same.said, new RegExp(`${name} +3\\.2\\.0  \\(`));
   assert.equal(call(make(), 'status').code, 1);
-  assert.equal(call(make({ platforms: [platform({ installed: { file: 'no.txt' } })] }), 'status').code, 2);
+  assert.equal(call(make({ checked: '3.2.0', platforms: [platform({ installed: { file: 'no.txt' } })] }), 'status').code, 2);
+  const both = call(make({ platforms: [platform({ installed: { file: 'no.txt' } })] }), 'status');
+  assert.equal(both.code, 1, 'two of the versions that were read differ');
+  assert.match(both.said, /they differ\n {2}could not measure: a version was not read/);
   assert.equal(call(make({ platforms: [] }), 'status').code, 2);
-  assert.equal(call(make({ platforms: [platform({ installed: { program: 'sh' } })] }), 'status').code, 2);
+  assert.equal(call(make({ checked: '3.2.0', platforms: [platform({ installed: { program: 'sh' } })] }), 'status').code, 2);
 });
 
 test('delta records every entry once, word for word, with its line', () => {

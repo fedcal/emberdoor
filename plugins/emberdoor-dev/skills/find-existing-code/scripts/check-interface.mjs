@@ -12,6 +12,7 @@
 import { readFileSync } from 'node:fs';
 import { startedDirectly } from '../../../lib/entry.mjs';
 import { exitWith, parseOptions } from './sources.mjs';
+import { flat } from '../../../lib/printable.mjs';
 
 export const LINES = ['Purpose', 'Required inputs', 'Optional inputs', 'Events', 'Content it accepts', 'States', 'Accessibility', 'What it refuses'];
 const FRAMEWORK = /\b(props?|slots?|children|v-model|v-bind|emits?|hooks?|useState|useEffect|refs?|JSX|className|signals?|directives?|observables?|EventEmitter|ViewChild|ng-\w+|render props?|context provider|runes?|stores?|React|Vue|Angular|Svelte|Solid|Astro)\b|@(?:Input|Output)\b|\$(?:emit|props|state)\b/i;
@@ -53,10 +54,10 @@ export function main(argv, out = console.log, err = console.error) {
     table = readInterface(readFileSync(o.rest[0], 'utf8'));
     if (!table) throw new Error(`${o.rest[0]} has no interface table: copy the one of references/sharing.md`);
     components = o.component.map((f) => [f, readFileSync(f, 'utf8')]);
-  } catch (e) { err(e.message); return 2; }
+  } catch (e) { err(flat(e.message)); return 2; }
   const problems = [...interfaceProblems(table), ...components.flatMap(([f, source]) => notIn(table, source).map((n) => `${f} does not have "${n}"`))];
-  problems.forEach((p) => out(`FINDING  ${p}`));
-  if (!problems.length) out(`Complete: ${LINES.length} lines${components.length ? `, and ${components.length} component(s) name every input and event` : ''}.`);
+  problems.forEach((p) => out(flat(`FINDING  ${p}`)));
+  if (!problems.length) out(flat(`Complete: ${LINES.length} lines${components.length ? `, and ${components.length} component(s) name every input and event` : ''}.`));
   return problems.length ? 1 : 0;
 }
 

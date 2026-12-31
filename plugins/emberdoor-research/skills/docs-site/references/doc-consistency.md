@@ -20,8 +20,8 @@ node ${CLAUDE_SKILL_DIR}/scripts/doc-consistency.mjs docs --config path/to/confi
 | `retired-term` | a term withdrawn by a decision is still in use | `retiredTerms` |
 
 Exit codes: `0` clean, `1` at least one error, `2` could not measure (missing directory, no
-Markdown, no entry index, an unusable configuration, an id family with no definition). `2` wins
-over `1`. A check with no configuration is printed as `skipped`, never as passed.
+Markdown, no entry index, an unusable configuration, an id family with no definition). `1` wins
+over `2`. A check with no configuration is printed as `skipped`, never as passed.
 
 ## Configuration
 

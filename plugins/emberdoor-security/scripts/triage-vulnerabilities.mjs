@@ -9,13 +9,14 @@
  * Offline: it downloads nothing, scans nothing and contacts no machine. It writes nothing.
  *
  * EXIT CODES: 0 every row has an answer with evidence, or a person and a day · 1 findings · 2 could not measure:
- * no rows, or a saved list that is absent, expired, cut or unreadable. 2 wins over 1 and the findings are still printed.
+ * no rows, or a saved list that is absent, expired, cut or unreadable. 1 wins over 2 and the findings are still printed.
  * --json adds a finding.v1 object for each reachable row still open. Node standard library only.
  */
 import path from 'node:path';
 
 import { startedDirectly } from '../lib/entry.mjs';
 import { loadKernel, readRegister } from '../lib/kernel.mjs';
+import { printJson, visibleLine } from '../lib/printable.mjs';
 import { loadSnapshots } from '../lib/snapshots.mjs';
 import { toFinding, triage } from '../lib/vulnerabilities.mjs';
 
@@ -33,7 +34,6 @@ function parse(argv) {
   return out;
 }
 
-const plain = (v) => String(v).replace(/[\u0000-\u001f\u007f-\u009f\u2028\u2029]+/g, ' ');
 const percent = (n) => `${(n * 100).toFixed(n < 0.001 ? 3 : 1)}%`;
 const evidence = (e) => (typeof e === 'string' ? e : e?.path ?? (e?.command ? `"${e.command}" on ${e.on}` : 'none'));
 
@@ -67,11 +67,12 @@ function render({ groups, lists, findings, unmeasured, code }) {
     out.push(...['kev', 'epss'].map((k) => `${k.toUpperCase()} copy: ${lists[k].file}, dated ${lists[k].date ?? 'nowhere in the file'}, downloaded ${lists[k].downloadedOn}, expires ${lists[k].expires}, and you accept it at most ${lists[k].maxAgeDays} days old`));
     out.push('Order: known to be exploited, publicly exposed, EPSS probability. The CVSS score changes neither the order nor a severity.');
   }
-  if (!groups && code === 1) out.push('No groups: a row holds a value that cannot be read, so nothing was compared. Correct it first.');
+  if (!groups && !unmeasured.length) out.push('No groups: a row holds a value that cannot be read, so nothing was compared. Correct it first.');
   out.push(...findings.map((f) => `${f.id ?? '(whole register)'}  ${f.rule}: ${f.field ? `${f.field} ` : ''}${f.message}${f.why ? `. ${f.why}` : ''}`));
   out.push(...unmeasured.map((u) => `could not measure: ${u}`));
-  out.push(['Every reported vulnerability has an answer with evidence, or a person and a day.', 'There is something to look at.', 'COULD NOT MEASURE: this is not a clean triage.'][code], BOUNDARY);
-  return out.map(plain).join('\n');
+  out.push(['Every reported vulnerability has an answer with evidence, or a person and a day.', `There is something to look at${unmeasured.length ? ', and not everything could be measured' : ''}.`, 'COULD NOT MEASURE: this is not a clean triage.'][code], BOUNDARY);
+  // The indentation is ours; visibleLine shortens a run of spaces, because one in the text of others can wrap.
+  return out.map((l) => { const own = /^ {0,6}/.exec(l)[0]; return own + visibleLine(l.slice(own.length)); }).join('\n');
 }
 
 const MAX_AGE_DAYS = 7;
@@ -88,7 +89,7 @@ function ageLimits(cfg) {
 
 export async function run(argv, { now = new Date(), out = console.log, env = process.env } = {}) {
   const args = parse(argv);
-  const stop = (message) => { out(`could not measure: ${message}`); return 2; };
+  const stop = (message) => { out(visibleLine(`could not measure: ${message}`)); return 2; };
   if (args.error) return stop(args.error);
   const kernel = await loadKernel({ env });
   if (kernel.error) return stop(kernel.error);
@@ -112,16 +113,16 @@ export async function run(argv, { now = new Date(), out = console.log, env = pro
     else groups = triage(reported.rows, lists, new Set(reported.findings.filter((f) => ANSWER_FIELDS.includes(f.field)).map((f) => f.id)));
   }
   const findings = [...reported.findings, ...(groups?.findings ?? [])];
-  const code = unmeasured.length ? 2 : findings.length ? 1 : 0;
+  const code = findings.length ? 1 : unmeasured.length ? 2 : 0;
   if (!args.json) out(render({ groups, lists, findings, unmeasured, code }));
   else {
     const complete = (e) => e.row.state === 'open' && !reported.findings.some((f) => f.id === e.row.id);
     const { findings: _, ...three } = groups ?? {};
-    out(JSON.stringify({ code, groups: groups && three, findings, unmeasured, findingV1: (groups?.reachable ?? []).filter(complete).map(toFinding), boundary: BOUNDARY }, null, 2));
+    out(printJson({ code, groups: groups && three, findings, unmeasured, findingV1: (groups?.reachable ?? []).filter(complete).map(toFinding), boundary: BOUNDARY }));
   }
   return code;
 }
 
 if (startedDirectly(import.meta.url)) {
-  process.exitCode = await run(process.argv.slice(2)).catch((e) => { console.log(`could not measure: ${e.message}`); return 2; });
+  process.exitCode = await run(process.argv.slice(2)).catch((e) => { console.log(visibleLine(`could not measure: ${e.message}`)); return 2; });
 }

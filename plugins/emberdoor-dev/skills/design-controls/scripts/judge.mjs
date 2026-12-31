@@ -6,6 +6,7 @@
 import { attr, classesOf, closest } from './html.mjs';
 import { compile, mentionsBusy, splitTop } from './css.mjs';
 import { hidesOutline, showsFocus } from '../../audit-accessibility/scripts/focus-style.mjs';
+import { flat } from '../../../lib/printable.mjs';
 
 export const MIN_TARGET = 24;
 export const GOOD_TARGET = 44;
@@ -17,8 +18,8 @@ const ask = (kind, node, detail) => ({ ...unchecked(kind, node, detail), person:
 
 /** Text from a page is data: one line, no control or direction characters, quoted and cut. */
 export function clean(value, max = 60) {
-  const flat = String(value ?? '').replace(/[\u0000-\u001f\u007f-\u009f\u200b-\u200f\u2028-\u202e\u2066-\u2069\ufeff]+/g, ' ').replace(/\s+/g, ' ').trim();
-  return flat.length > max ? `${flat.slice(0, max - 3)}...` : flat;
+  const text = flat(value ?? '').replace(/\s+/g, ' ').trim();
+  return text.length > max ? `${text.slice(0, max - 3)}...` : text;
 }
 export const quoted = (value, max) => JSON.stringify(clean(value, max));
 const plain = (text) => text.toLowerCase().normalize('NFC').replace(/[^\p{L}\p{N}' ]+/gu, ' ').replace(/\s+/g, ' ').trim();

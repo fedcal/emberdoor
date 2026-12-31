@@ -69,17 +69,19 @@ function checkInsights(check, root, study, { minExcerpts, minParticipants }) {
   };
   for (const insight of study.insights) {
     const excerpts = Array.isArray(insight?.excerpts) ? insight.excerpts : [];
+    let unread = false;
     const good = excerpts.filter((e, i) => {
       const read = isText(e?.quote) ? transcript(e.participant) : null;
-      if (read?.error) return false;
+      if (read?.error) { unread = true; return false; }
       if (!read) { check.find('no-session', `${insight.id}: excerpt ${i + 1} has no quote, or its participant has no session with a transcript`); return false; }
       const ok = located(read.text, e);
       if (!ok) check.find('not-in-the-transcript', `${insight.id}: excerpt ${i + 1} is not in the transcript at ${e.line ? `line ${e.line}` : `time ${e.time ?? '(none given)'}`}`);
       return ok;
     });
     const people = new Set(good.map((e) => e.participant)).size;
-    if (good.length < minExcerpts) check.find('too-few-excerpts', `${insight?.id}: ${good.length} excerpt(s) found, and you ask for ${minExcerpts}`);
-    if (people < minParticipants) check.find('too-few-participants', `${insight?.id}: ${people} participant(s), and you ask for ${minParticipants}`);
+    const few = unread ? check.doubt : check.find;
+    if (good.length < minExcerpts) few('too-few-excerpts', `${insight?.id}: ${good.length} excerpt(s) found, and you ask for ${minExcerpts}`);
+    if (people < minParticipants) few('too-few-participants', `${insight?.id}: ${people} participant(s), and you ask for ${minParticipants}`);
   }
 }
 

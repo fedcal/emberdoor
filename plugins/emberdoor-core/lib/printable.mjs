@@ -1,12 +1,14 @@
 /** Text of a project, of an agent or of a command, as a person may be shown it. No dependencies. */
 
-const UNSAFE = /[\p{Cc}\p{Cf}\p{Cs}\u2028\u2029]+/gu;
-/** Without control or direction characters: they could redraw what a person reads before saying yes. */
-export const clean = (v) => String(v).replace(UNSAFE, ' ').trim();
-export const cut = (s, max) => (s.length <= max ? s : `${s.slice(0, max - 1)}…`);
-
 /** Letters that show as an empty space: the Hangul fillers and the empty Braille pattern. */
 const BLANK = '\\u115f\\u1160\\u2800\\u3164\\uffa0';
+const UNSAFE = new RegExp(`[\\p{Cc}\\p{Cf}\\p{Cs}\\u2028\\u2029${BLANK}]+`, 'gu');
+/** A space for each run of control, direction and blank characters: they could redraw what a person reads. */
+export const flat = (v) => String(v).replace(UNSAFE, ' ');
+/** The same with nothing around it: what a person reads before saying yes. */
+export const clean = (v) => flat(v).trim();
+export const cut = (s, max) => (s.length <= max ? s : `${s.slice(0, max - 1)}…`);
+
 const HIDDEN = new RegExp(`[\\p{Cc}\\p{Cf}\\p{Cs}\\u2028\\u2029${BLANK}]`, 'gu');
 const ESCAPED_IN_JSON = new RegExp(`[\\p{Cc}\\p{Cf}\\u2028\\u2029${BLANK}]`, 'u');
 const ESCAPES = { '\n': '\\n', '\r': '\\r', '\t': '\\t' };
@@ -23,5 +25,5 @@ export function visibleLine(v, max = 1_000) {
   return `${s.slice(0, head)} … ${s.slice(s.length - (max - head - 3))}`;
 }
 /** JSON for a program that a person may also look at: the same characters, written as \u escapes. */
-export const printJson = (v) => JSON.stringify(v, null, 2).replace(/[^\n]/gu, (c) => (ESCAPED_IN_JSON.test(c)
+export const printJson = (v, indent = 2) => JSON.stringify(v, null, indent).replace(/[^\n]/gu, (c) => (ESCAPED_IN_JSON.test(c)
   ? Array.from({ length: c.length }, (_, i) => `\\u${c.charCodeAt(i).toString(16).padStart(4, '0')}`).join('') : c));

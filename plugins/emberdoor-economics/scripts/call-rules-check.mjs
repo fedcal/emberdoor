@@ -8,7 +8,7 @@
  * call. It never says that a project or a cost is eligible.
  *
  * EXIT CODES: 0 every rule is complete · 1 findings (also a source past its day) · 2 no rules to read.
- * 2 wins over 1. Node >= 22, standard library and the kernel.
+ * 1 wins over 2. Node >= 22, standard library and the kernel.
  */
 import { openQuestions, ruleFindings } from '../lib/grants.mjs';
 import { compare, run } from '../lib/ledger-command.mjs';

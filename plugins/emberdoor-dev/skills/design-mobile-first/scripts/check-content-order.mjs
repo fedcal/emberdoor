@@ -13,6 +13,7 @@
 import { readFileSync } from 'node:fs';
 import process from 'node:process';
 import { isMain } from '../../design-tokens/scripts/check-token-contrast.mjs';
+import { flat } from '../../../lib/printable.mjs';
 
 const EMPTY = /^(|-+|—|\.\.\.|…|tbd|todo|\?+|n\/?a)$/i;
 const LAYOUT = /\b(columns?|sidebar|left|right|grid|float(ing)?|row|side by side|two-up|three-up)\b/i;
@@ -63,11 +64,11 @@ export function main(args) {
     const pages = readOrder(readFileSync(file, 'utf8')).filter((p) => p.items.length);
     if (!pages.length) throw new Error(`${file} has no table with the columns # | Content | Why here | On a phone`);
     const found = judgeOrder(pages);
-    found.forEach((f) => console.error(f));
-    console.log(`${pages.length} page(s), ${pages.reduce((n, p) => n + p.items.length, 0)} item(s), ${found.length} finding(s). Whether the reasons are true is for a person to say.`);
+    found.forEach((f) => console.error(flat(f)));
+    console.log(flat(`${pages.length} page(s), ${pages.reduce((n, p) => n + p.items.length, 0)} item(s), ${found.length} finding(s). Whether the reasons are true is for a person to say.`));
     return found.length ? 1 : 0;
   } catch (e) {
-    console.error(`could not measure: ${e.message}`);
+    console.error(flat(`could not measure: ${e.message}`));
     return 2;
   }
 }

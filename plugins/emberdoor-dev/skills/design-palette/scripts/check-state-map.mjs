@@ -24,6 +24,7 @@ import { projectFolders } from './project-folders.mjs';
 import { blank, FUNCTION, HEX, lineCounter } from './extract-colours.mjs';
 import { toHex } from './palette-color.mjs';
 import { STATE_TOKENS } from './palette-output.mjs';
+import { flat } from '../../../lib/printable.mjs';
 
 const STYLE = /\.(css|scss|sass|less|pcss|postcss)$/i;
 const MARKUP = /\.(html?|vue|svelte|astro|[jt]sx|php|erb|jinja2?|twig|hbs|cshtml|blade\.php)$/i;
@@ -228,18 +229,18 @@ function main(argv) {
       const j = judge(states, r);
       findings.push(...j.findings);
       doubts = [...j.doubts, ...(r.uses.length ? [] : ['NOT MEASURED  no state of the map was found beside a colour in this folder']), ...(r.unread.length ? [`NOT READ  ${r.unread.slice(0, 8).join(', ')}${r.unread.length > 8 ? ` and ${r.unread.length - 8} more` : ''}. Folders with no interface: name them in architecture.foldersWithoutInterface of .emberdoor/config.json, or use --exclude`] : [])];
-      console.log(`Read ${r.read} files, ${r.uses.length} places where a state meets a colour.${Object.keys(r.left).length ? ` Left out: ${Object.entries(r.left).map(([k, n]) => `${n} ${k}`).join(', ')}.` : ''}`);
-      if (r.excluded) console.log(`${r.excluded}.`);
-      if (r.unnoticed.length) console.log(unnoticedLine(r.unnoticed));
+      console.log(flat(`Read ${r.read} files, ${r.uses.length} places where a state meets a colour.${Object.keys(r.left).length ? ` Left out: ${Object.entries(r.left).map(([k, n]) => `${n} ${k}`).join(', ')}.` : ''}`));
+      if (r.excluded) console.log(flat(`${r.excluded}.`));
+      if (r.unnoticed.length) console.log(flat(unnoticedLine(r.unnoticed)));
       console.log('Names are read, the program is not run: a colour chosen in another place than the state is not seen.');
     }
-    findings.forEach((f) => console.error(f));
-    doubts.forEach((d) => console.error(d));
+    findings.forEach((f) => console.error(flat(f)));
+    doubts.forEach((d) => console.error(flat(d)));
     if (o.json) writeFileSync(o.json, `${JSON.stringify({ findings, doubts }, null, 2)}\n`);
-    if (!findings.length && !doubts.length) console.log(`clean: ${Object.keys(states).length} states, one meaning for each colour`);
+    if (!findings.length && !doubts.length) console.log(flat(`clean: ${Object.keys(states).length} states, one meaning for each colour`));
     return findings.length ? 1 : doubts.length ? 2 : 0;
   } catch (e) {
-    console.error(`could not measure: ${e.message}`);
+    console.error(flat(`could not measure: ${e.message}`));
     return 2;
   }
 }

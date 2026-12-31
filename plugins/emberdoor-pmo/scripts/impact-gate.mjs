@@ -63,7 +63,7 @@ function manifests(check, kernel, root, folder) {
     const rel = `${folder}/${file}`;
     const read = projectText(root, rel);
     let doc;
-    try { doc = JSON.parse(read.text); } catch { check.unmeasured(read.error ?? `${rel} is not JSON`); continue; }
+    try { doc = JSON.parse(read.text); } catch { check.unmeasured(read.error ?? `${rel} is not JSON`); known.unread = true; continue; }
     if (doc?.schema !== 'change-impact.v1') continue;
     const wrong = kernel.contractProblems('change-impact.v1', doc);
     known.set(doc.id, { file: rel, event: doc.change?.event, departments: (doc.departments ?? []).map((d) => d?.department), wrong, links: kernel.data('change-links') });
@@ -86,7 +86,7 @@ function checkItem(check, item, known, folder) {
   if (none) { check.fact(`${item.name} says ${none.replace(/^none\s*:\s*/i, 'no department must act: ')}`); return; }
   const cited = cites.map((id) => [id, known.get(id)]);
   for (const [id, m] of cited) {
-    if (!m) check.find('manifest-missing', `${item.name} cites impact:${id}, and ${folder}/ has no manifest with that id`);
+    if (!m) (known.unread ? check.doubt : check.find)('manifest-missing', `${item.name} cites impact:${id}, and ${folder}/ has no manifest with that id`);
     else if (m.wrong.length) check.find('manifest-not-valid', `${m.file}: ${m.wrong.slice(0, 3).join('; ')}`);
   }
   for (const [id, m] of cited) if (m && !m.wrong.length) checkDepartments(check, id, m);

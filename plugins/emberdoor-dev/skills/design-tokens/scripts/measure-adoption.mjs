@@ -27,6 +27,7 @@ import { DATA, NUL, strangers, unnoticedLine } from '../../design-palette/script
 import { projectFolders } from '../../design-palette/scripts/project-folders.mjs';
 import { arbitraryClasses, scaleClasses, usesTailwind } from './tailwind-classes.mjs';
 import { leftOut, listFiles, parseOptions, pathMatcher, rootProblem, strangeEntry } from '../../find-existing-code/scripts/sources.mjs';
+import { flat } from '../../../lib/printable.mjs';
 
 export const CATEGORIES = [
   ['colour', /^(color|background(-color|-image)?|border(-(top|right|bottom|left|block|inline)(-(start|end))?)?(-color)?|outline(-color)?|fill|stroke|caret-color|accent-color|text-decoration-color|column-rule-color)$/],
@@ -209,21 +210,21 @@ export function main(args) {
     for (const [category] of CATEGORIES) {
       const row = r.rates[category];
       const rate = rateOf(row);
-      console.log(`${category.padEnd(8)}  ${rate === null ? 'nothing to measure' : `${rate}%  (${row.token} with a token, ${row.literal} written in place)`}`);
+      console.log(flat(`${category.padEnd(8)}  ${rate === null ? 'nothing to measure' : `${rate}%  (${row.token} with a token, ${row.literal} written in place)`}`));
       if (min[category] !== undefined && rate !== null && rate < min[category]) under.push(`${category} is at ${rate}%, under ${min[category]}%`);
-      if (o.list === category) row.places.forEach((p) => console.log(`  ${p}`));
+      if (o.list === category) row.places.forEach((p) => console.log(flat(`  ${p}`)));
     }
-    console.log(`read ${r.files} file(s) with styles${r.classes ? ` and ${r.classes} class(es) of Tailwind` : ''}`);
-    if (r.excluded) console.log(`${r.excluded}.`);
-    if (r.unnoticed.length) console.log(unnoticedLine(r.unnoticed, 'colour or length'));
-    under.forEach((u) => console.error(`FINDING  ${u}`));
-    r.unread.forEach((u) => console.error(`NOT READ  ${u}`));
+    console.log(flat(`read ${r.files} file(s) with styles${r.classes ? ` and ${r.classes} class(es) of Tailwind` : ''}`));
+    if (r.excluded) console.log(flat(`${r.excluded}.`));
+    if (r.unnoticed.length) console.log(flat(unnoticedLine(r.unnoticed, 'colour or length')));
+    under.forEach((u) => console.error(flat(`FINDING  ${u}`)));
+    r.unread.forEach((u) => console.error(flat(`NOT READ  ${u}`)));
     const measured = Object.values(r.rates).some((row) => rateOf(row) !== null);
     if (!measured) console.error('NOT MEASURED  no style with a colour, a length, a shadow or a time was found');
     if (under.length) return 1;
     return measured && !r.unread.length ? 0 : 2;
   } catch (e) {
-    console.error(`could not measure: ${e.message}`);
+    console.error(flat(`could not measure: ${e.message}`));
     return 2;
   }
 }

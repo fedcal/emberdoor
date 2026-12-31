@@ -2,19 +2,19 @@
 // 0: what was checked is clean. 1: defects. 2: something could not be measured.
 // With both, 1 wins and both lists are printed (ROADMAP 5.26).
 
+import { flat, printJson } from './printable.mjs';
+
+/** Names and values come from the project: `flat` lets none add a line, or redraw one, in what a person reads. */
 export const createReport = () => ({ findings: [], unmeasured: [], notes: [] });
 export const defect = (report, where, message) => { report.findings.push({ where, message }); };
 export const unmeasured = (report, where, message) => { report.unmeasured.push({ where, message }); };
 export const note = (report, message) => { report.notes.push(message); };
 export const exitCode = (report) => (report.findings.length ? 1 : report.unmeasured.length ? 2 : 0);
 
-/** Names and values come from the project: none may add a line, or redraw one, in what a person reads. */
-const oneLine = (s) => s.replace(/[\p{Cc}\p{Cf}\u2028\u2029]+/gu, ' ');
-
 export function print(report, { title, notLookedAt, json = false, extra = {} }) {
   const code = exitCode(report);
   if (json) {
-    process.stdout.write(`${JSON.stringify({ code, ...report, ...extra, notLookedAt }, null, 2)}\n`);
+    process.stdout.write(`${printJson({ code, ...report, ...extra, notLookedAt })}\n`);
     return code;
   }
   const lines = [title];
@@ -24,6 +24,6 @@ export function print(report, { title, notLookedAt, json = false, extra = {} }) 
   lines.push(code === 0 ? 'result 0: what was checked is clean.'
     : `result ${code}: ${report.findings.length} defect(s), ${report.unmeasured.length} item(s) not measured.`);
   lines.push(`Not looked at: ${notLookedAt}`);
-  process.stdout.write(`${lines.map(oneLine).join('\n')}\n`);
+  process.stdout.write(`${lines.map(flat).join('\n')}\n`);
   return code;
 }

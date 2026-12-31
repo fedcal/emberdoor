@@ -473,14 +473,21 @@ function load(opts) {
   return { built, manifest };
 }
 
+/**
+ * A name from a stylesheet or a manifest cannot start a line of its own, nor hide text. This file is copied alone
+ * into projects (references/contrast-validation.md), so it does not import the `visibleLine` of lib/printable.mjs.
+ */
+const visible = (line) => String(line).replace(/[\p{Cc}\p{Cf}\p{Cs}\u2028\u2029\u115f\u1160\u2800\u3164\uffa0]/gu, (c) => `\\u{${c.codePointAt(0).toString(16)}}`);
+
 function main(argv) {
+  const [say, complain] = ['log', 'error'].map((to) => (line) => console[to](visible(line)));
   let opts;
   let input;
   try {
     opts = parseArgs(argv.slice(2));
     input = load(opts);
   } catch (e) {
-    console.error(`could not measure: ${e.message}`);
+    complain(`could not measure: ${e.message}`);
     return 2;
   }
   const { built, manifest } = input;
@@ -491,19 +498,19 @@ function main(argv) {
   const noThemes = opts.complete && gaps.length === 0;
   const noTokens = opts.complete && ![...built.own.get('default')].some(matches(themeTokens));
 
-  for (const r of results) if (r.status !== 'pass') console.error(describeResult(r));
-  for (const r of results) if (r.lowered) console.log(describeLowered(r));
-  for (const g of gaps) if (g.missing.length) console.error(`MISSING  [${g.theme}] does not set ${g.missing.join(' ')}`);
-  if (noThemes) console.error('NOT MEASURED  --complete: there is only one theme, so there is nothing to compare');
-  if (noTokens) console.error(`NOT MEASURED  --complete: no token matches ${themeTokens.join(' ')}; name your theme tokens in "themeTokens" in the manifest`);
+  for (const r of results) if (r.status !== 'pass') complain(describeResult(r));
+  for (const r of results) if (r.lowered) say(describeLowered(r));
+  for (const g of gaps) if (g.missing.length) complain(`MISSING  [${g.theme}] does not set ${g.missing.join(' ')}`);
+  if (noThemes) complain('NOT MEASURED  --complete: there is only one theme, so there is nothing to compare');
+  if (noTokens) complain(`NOT MEASURED  --complete: no token matches ${themeTokens.join(' ')}; name your theme tokens in "themeTokens" in the manifest`);
 
   const count = (s) => results.filter((r) => r.status === s).length;
-  console.log(`themes: ${[...themes.keys()].join(', ')}`);
-  if (built.ignored.length) console.log(`not read as a theme: ${built.ignored.join(', ')}`);
-  console.log(`pairs checked: ${results.length} | pass: ${count('pass')} | fail: ${count('fail')} | not measured: ${count('not-measured')}`);
+  say(`themes: ${[...themes.keys()].join(', ')}`);
+  if (built.ignored.length) say(`not read as a theme: ${built.ignored.join(', ')}`);
+  say(`pairs checked: ${results.length} | pass: ${count('pass')} | fail: ${count('fail')} | not measured: ${count('not-measured')}`);
   if (opts.json) {
     writeFileSync(opts.json, JSON.stringify({ generatedFrom: opts.files, results, ...(opts.complete ? { missing: gaps } : {}) }, null, 2));
-    console.log(`report written to ${opts.json}`);
+    say(`report written to ${opts.json}`);
   }
   if (count('fail') > 0 || gaps.some((g) => g.missing.length)) return 1;
   return count('not-measured') > 0 || noThemes || noTokens ? 2 : 0;

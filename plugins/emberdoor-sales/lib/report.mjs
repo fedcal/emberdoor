@@ -33,9 +33,8 @@ export function salesConfig(root) {
   return isObject(got.value?.sales) ? got.value.sales : {};
 }
 
-/** `unmeasuredWins` is for the two checks published before that rule: with both, they still answer 2. */
-export function finish({ findings, unmeasured, boundary, checked, ...more }, json, { unmeasuredWins = false } = {}) {
-  const code = unmeasuredWins && unmeasured.length ? 2 : findings.length ? 1 : unmeasured.length ? 2 : 0;
+export function finish({ findings, unmeasured, boundary, checked, ...more }, json) {
+  const code = findings.length ? 1 : unmeasured.length ? 2 : 0;
   if (json) console.log(printJson({ code, checked, findings, unmeasured, ...more, boundary }));
   else {
     for (const f of findings) console.log(`finding: ${visibleLine(f)}`);

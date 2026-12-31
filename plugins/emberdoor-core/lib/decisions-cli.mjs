@@ -23,7 +23,7 @@ const SAID = {
 export function decisionsCommand(args, { root, out = console.log, errOut = console.error } = {}) {
   if (args.some((a) => a !== '--json')) { errOut('usage: emberdoor decisions [--json]'); return 2; }
   const q = queue(root);
-  const code = q.unmeasured.length ? 2 : q.waiting.length ? 1 : 0;
+  const code = q.waiting.length && q.answersRead ? 1 : q.unmeasured.length ? 2 : 0;
   if (args.length) { out(printJson({ code, waiting: q.waiting, unmeasured: q.unmeasured })); return code; }
   for (const i of q.waiting) {
     out(`${i.id}  ${line(i.question)}`);
@@ -49,7 +49,7 @@ export function signoffCommand(args, { root, out = console.log, errOut = console
     out(`${i.subject}  ${SAID[s]}${d ? `, ${d.by}, ${d.at.slice(0, 10)}${d.reason ? `: ${line(d.reason)}` : ''}` : ` (${i.reader})`}`);
   }
   out('A signature says that a named person answered the question. It is not an assurance opinion.');
-  return q.unmeasured.length ? 2 : states.every(([, s]) => s === 'signed') ? 0 : 1;
+  return states.some(([i, s]) => s !== 'signed' && (q.answersRead || i.decision)) ? 1 : q.unmeasured.length ? 2 : 0;
 }
 
 async function askAtTerminal(text) {

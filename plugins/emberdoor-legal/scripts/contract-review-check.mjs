@@ -15,6 +15,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 
 import { startedDirectly } from '../lib/entry.mjs';
+import { printJson, visibleLine } from '../lib/printable.mjs';
 
 const USAGE = 'usage: contract-review-check.mjs <review.json> --document <file> --playbook <contract-playbook.json> [--json]';
 const EXCERPT_MIN = 12;
@@ -69,10 +70,10 @@ function main(argv) {
     if (!review.findings.length) throw new Error('the review has no finding, so nothing was tied to a clause: name each topic that was looked for in the reply');
     total = review.findings.length;
     found = reviewProblems(review, { topics, document: read(o.document, 'the document'), name: o.document });
-  } catch (e) { console.error(`could not measure: ${e.message}`); return 2; }
-  if (o.json) console.log(JSON.stringify({ findings: found, checked: total }, null, 2));
+  } catch (e) { console.error(visibleLine(`could not measure: ${e.message}`)); return 2; }
+  if (o.json) console.log(printJson({ findings: found, checked: total }));
   else {
-    for (const f of found) console.log(`${f.id}  ${f.rule}: ${f.message}`);
+    for (const f of found) console.log(visibleLine(`${f.id}  ${f.rule}: ${f.message}`));
     console.log(`${total} review finding${total === 1 ? '' : 's'} looked at, ${found.length} problem${found.length === 1 ? '' : 's'}. This does not say whether a finding is right.`);
   }
   return found.length ? 1 : 0;

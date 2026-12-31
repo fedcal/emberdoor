@@ -3,11 +3,12 @@
  * line carries the file and line it was read from. No synonym, no stemming, no guess.
  */
 
+import { flat } from './printable.mjs';
+
 export const estimateTokens = (text) => (text ? Math.ceil(text.length / 4) : 0);
 
 /** Graph strings come from a checkout: nothing printed may move the cursor or split a line. */
-// eslint-disable-next-line no-control-regex
-export const clean = (s) => String(s).replace(/[\u0000-\u001f\u007f-\u009f\u2028\u2029\u202a-\u202e\u2066-\u2069]/g, ' ');
+export const clean = flat;
 
 const words = (s) => s.replace(/([a-z0-9])([A-Z])/g, '$1 $2').toLowerCase().split(/[^a-z0-9]+/).filter(Boolean);
 const label = (n) => n.path ?? n.name;

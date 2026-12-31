@@ -1,8 +1,11 @@
 // The answer of every check of this plugin. Node standard library only.
-// 0: what was checked holds. 1: defects. 2: something could not be measured (wins over 1).
+// 0: what was checked holds. 1: defects. 2: something could not be measured and nothing was found; with both, 1 and both lists.
 // A review line is not a defect and is never a pass: it sets `heuristic`, which the kernel check
 // runner turns into `review` on exit 0.
 
+import { flat, printJson } from './printable.mjs';
+
+/** Names and values come from the project: `flat` lets none add a line, or redraw one, in what a person reads. */
 export const createReport = () => ({ findings: [], reviews: [], unmeasured: [], notes: [], heuristic: false });
 
 const add = (list) => (report, row, where, message) => { report[list].push({ row, where, message }); };
@@ -13,10 +16,7 @@ export const review = (report, row, where, message) => {
   report.heuristic = true;
 };
 export const note = (report, message) => { if (!report.notes.includes(message)) report.notes.push(message); };
-export const exitCode = (report) => (report.unmeasured.length ? 2 : report.findings.length ? 1 : 0);
-
-/** Names and values come from the project: none may add a line, or redraw one, in what a person reads. */
-const oneLine = (s) => s.replace(/[\p{Cc}\p{Cf}\u2028\u2029]+/gu, ' ');
+export const exitCode = (report) => (report.findings.length ? 1 : report.unmeasured.length ? 2 : 0);
 
 function lastLine(report, code) {
   if (code !== 0) return `result ${code}: ${report.findings.length} defect(s), ${report.unmeasured.length} item(s) not measured.`;
@@ -26,7 +26,7 @@ function lastLine(report, code) {
 export function print(report, { title, notLookedAt, json = false }) {
   const code = exitCode(report);
   if (json) {
-    process.stdout.write(`${JSON.stringify({ code, ...report, notLookedAt }, null, 2)}\n`);
+    process.stdout.write(`${printJson({ code, ...report, notLookedAt })}\n`);
     return code;
   }
   const line = (label, e) => `  ${label.padEnd(11)} ${e.row} ${e.where}: ${e.message}`;
@@ -37,6 +37,6 @@ export function print(report, { title, notLookedAt, json = false }) {
     ...report.notes.map((n) => `  note        ${n}`),
     lastLine(report, code),
     `Not looked at: ${notLookedAt}`];
-  process.stdout.write(`${lines.map(oneLine).join('\n')}\n`);
+  process.stdout.write(`${lines.map(flat).join('\n')}\n`);
   return code;
 }

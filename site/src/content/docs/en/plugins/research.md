@@ -141,7 +141,7 @@ The study names a CSV of responses with an `origin` column (`human` or `syntheti
 questions. Each percentage is printed with its n and base; synthetic rows never enter a figure; a
 base under `research.survey.minBase` (no default) is suppressed and the run answers 2; a sample that is not a probability
 sample is described as the people who answered, not the population. With `--check`, a percentage in
-your text that no computation gives exits 1.
+your text that no computation gives exits 1, also when a table was withheld.
 
 Limits: no weighting, no margin of error, no multiple-choice questions. A suppressed group can
 sometimes be worked out from the total and the other groups. A typed percentage that happens to

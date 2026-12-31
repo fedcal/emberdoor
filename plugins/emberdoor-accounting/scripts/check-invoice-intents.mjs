@@ -8,7 +8,7 @@
  * hold by law, are not checked here.
  *
  * EXIT CODES: 0 every rule holds · 1 findings · 2 could not measure (no register, or it cannot be read).
- * 2 wins over 1. Writes nothing and issues nothing. Node >= 22, standard library and the kernel.
+ * 1 wins over 2. Writes nothing and issues nothing. Node >= 22, standard library and the kernel.
  */
 import { checkInvoiceIntents } from '../lib/checks.mjs';
 import { run } from '../lib/command.mjs';

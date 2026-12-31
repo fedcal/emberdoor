@@ -8,7 +8,7 @@
  * or the contract: you write it in finance.grants.dailyCapacityHours.
  *
  * EXIT CODES: 0 the hours fit · 1 findings · 2 could not measure (no rules, no timesheet for the period, or
- * no limit chosen). 2 wins over 1. Node >= 22, standard library and the kernel.
+ * no limit chosen). 1 wins over 2. Node >= 22, standard library and the kernel.
  */
 import { financeConfig } from '../lib/cash-files.mjs';
 import { timesheetFindings } from '../lib/grants.mjs';

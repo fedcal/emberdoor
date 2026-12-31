@@ -1,10 +1,11 @@
 /**
  * What the scripts of this plugin share: arguments, an export of the project read whole, and one answer.
- * 0 nothing found, 1 something found, 2 could not measure. 2 wins over 1, as in `emberdoor register check`,
- * and what was found is still printed. Node standard library only.
+ * 0 nothing found, 1 something found, 2 could not measure. 1 wins over 2, as in `emberdoor register check`,
+ * and what was not measured is still printed. Node standard library only.
  */
 import fs from 'node:fs';
 import path from 'node:path';
+import { flat, printJson } from './printable.mjs';
 
 const MAX_BYTES = 20_000_000;
 
@@ -73,28 +74,33 @@ export function doubtfulFigures(kernel, root, id, fields) {
 /** Names compared without case or spacing: `example mail` and `Example  Mail` are one supplier. */
 export const sameName = (s) => String(s ?? '').normalize('NFC').trim().replace(/\s+/g, ' ').toLowerCase();
 
-const oneLine = (s) => String(s).replace(/[\p{Cc}\p{Cf}\u2028\u2029]+/gu, ' ');
-
 export function createCheck() {
   const found = [];
   const unmeasured = [];
   const facts = [];
+  let sure = 0;
   return {
-    find: (rule, message) => { found.push({ rule, message }); },
+    find: (rule, message) => { sure += 1; found.push({ rule, message }); },
+    /** Something that follows from a source nobody could read: it is shown, and alone it is a 2. */
+    doubt: (rule, message) => { found.push({ rule, message }); },
     unmeasured: (message) => { unmeasured.push(message); },
     fact: (message) => { facts.push(message); },
-    /** What the register itself says is part of the answer: a script never hides a finding of its own list. */
+    /**
+     * What the register itself says is part of the answer: a script never hides a finding of its own list. Where the
+     * register check answers 2, its findings only follow from rows nobody wrote, and give no 1 of their own.
+     */
     register: (id, r) => {
+      if (r.code !== 2) sure += r.findings.length;
       for (const f of r.findings) found.push({ rule: `${id}/${f.rule}`, message: `${f.id ?? '*'} ${f.field}: ${f.message}` });
       for (const u of r.unmeasured) unmeasured.push(`${id}: ${u}`);
     },
     finish({ limit, json = false, extra = {} }) {
-      const code = unmeasured.length ? 2 : found.length ? 1 : 0;
-      if (json) process.stdout.write(`${JSON.stringify({ code, findings: found, unmeasured, facts, limit, ...extra }, null, 2)}\n`);
+      const code = sure ? 1 : unmeasured.length || found.length ? 2 : 0;
+      if (json) process.stdout.write(`${printJson({ code, findings: found, unmeasured, facts, limit, ...extra })}\n`);
       else {
         const lines = [...facts, ...found.map((f) => `FOUND  ${f.rule}: ${f.message}`), ...unmeasured.map((u) => `NOT MEASURED  ${u}`),
           `result ${code}: ${found.length} found, ${unmeasured.length} not measured. ${limit}`];
-        process.stdout.write(`${lines.map(oneLine).join('\n')}\n`);
+        process.stdout.write(`${lines.map((l) => flat(l)).join('\n')}\n`);
       }
       return code;
     },

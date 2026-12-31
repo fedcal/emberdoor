@@ -19,6 +19,7 @@ import { concerning, searchNames } from './concerns.mjs';
 import { clean } from './query.mjs';
 import { record } from './metrics.mjs';
 import { hasState } from './state-folders.mjs';
+import { printJson } from './printable.mjs';
 
 const SCRIPT = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'scripts', 'graph.mjs');
 /** Each question and how many names it takes. */
@@ -212,9 +213,6 @@ export function graphState(root) {
   }
 }
 
-// JSON escapes only the first 32 control characters; the others move a cursor all the same.
-const printable = (json) => json.replace(/[\u007f-\u009f\u2028\u2029\u202a-\u202e\u2066-\u2069]/g, (c) => `\\u${c.charCodeAt(0).toString(16).padStart(4, '0')}`);
-
 /** The text search an empty answer ends with. */
 const searchCommand = (graph, root) => (files) => {
   const names = searchNames(files);
@@ -240,7 +238,7 @@ function ask(root, settings, command, o, out) {
   const places = (files, uses) => concerning(files, { graph, uses, open: state.fresh ? state.open : [], unopened: state.unopened, each: (f) => scan(root, settings, f), check: deadline(settings.deadlineSeconds) });
   const result = answer(graph, command, texts, { places, search: searchCommand(graph, root), maybe: state.fresh ? state.open.filter((x) => x.files) : [], budget: o.budget ?? settings.queryBudget, depth: o.depth ?? settings.queryDepth, dangling: state.fresh ? state.dangling : [] });
   record(root, 'graph_lookup', { results: result.lines.length });
-  if (o.json) out(printable(JSON.stringify({ fresh: state.fresh, code: result.code, results: result.results ?? [], possible: result.possible ?? [], messages: [...(o.budget ? ['note: --budget does not shorten --json'] : []), ...(result.results ? (result.notes ?? []) : result.lines)] })));
+  if (o.json) out(printJson({ fresh: state.fresh, code: result.code, results: result.results ?? [], possible: result.possible ?? [], messages: [...(o.budget ? ['note: --budget does not shorten --json'] : []), ...(result.results ? (result.notes ?? []) : result.lines)] }, 0));
   else [...(state.fresh ? [] : ['STALE', 'from the stored graph, which was not verified against the tree']), ...result.lines].forEach((l) => out(l));
   return result.code;
 }

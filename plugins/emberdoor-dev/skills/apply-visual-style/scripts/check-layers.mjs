@@ -17,6 +17,7 @@ import process from 'node:process';
 import { readDeclarations, readThemes, resolve, parseCssColor, luminance, contrastRatio, measurePair, showRatio, isMain } from '../../design-tokens/scripts/check-token-contrast.mjs';
 import { colourIn, isInside } from './check-glass.mjs';
 import { motionFindings } from './motion.mjs';
+import { flat } from '../../../lib/printable.mjs';
 
 const LEVELS = '--color-surface-default,--color-surface-raised,--color-surface-overlay';
 const NEEDED = 4.5;
@@ -161,12 +162,12 @@ export function main(args) {
   try {
     const opts = parseArgs(args);
     const r = check(opts.files, opts);
-    r.findings.forEach((f) => console.error(`FAIL  ${f}`));
-    r.unmeasured.forEach((u) => console.error(`NOT MEASURED  ${u}`));
-    r.passed.forEach((p) => console.log(`pass  ${p}`));
+    r.findings.forEach((f) => console.error(flat(`FAIL  ${f}`)));
+    r.unmeasured.forEach((u) => console.error(flat(`NOT MEASURED  ${u}`)));
+    r.passed.forEach((p) => console.log(flat(`pass  ${p}`)));
     return r.findings.length ? 1 : r.unmeasured.length || !r.passed.length ? 2 : 0;
   } catch (e) {
-    console.error(`could not measure: ${e.message}`);
+    console.error(flat(`could not measure: ${e.message}`));
     return 2;
   }
 }

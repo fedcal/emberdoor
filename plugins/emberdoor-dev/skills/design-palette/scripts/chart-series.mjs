@@ -17,6 +17,7 @@ import process from 'node:process';
 import { contrastRatio, isMain, parseCssColor, showRatio } from '../../design-tokens/scripts/check-token-contrast.mjs';
 import { DEFAULT_SEPARATION } from './check-palette.mjs';
 import { fromOklch, labDistance, seenLab, toHex, toOklch, VISIONS } from './palette-color.mjs';
+import { flat } from '../../../lib/printable.mjs';
 
 const EDGE = 3;
 const rgbOf = (hex) => parseCssColor(hex).rgb;
@@ -146,14 +147,14 @@ function main(argv) {
   try {
     const o = parseArgs(argv.slice(2));
     const r = o.check ? { notes: [], colours: o.check, findings: checkCategories(o.check, o.surface, o.min) } : make(o);
-    r.notes.forEach((l) => console.log(l));
-    if (r.colours && !r.findings.length) console.log(`series  ${r.colours.join(' ')}`);
-    r.findings.forEach((l) => console.error(l));
+    r.notes.forEach((l) => console.log(flat(l)));
+    if (r.colours && !r.findings.length) console.log(flat(`series  ${r.colours.join(' ')}`));
+    r.findings.forEach((l) => console.error(flat(l)));
     if (o.type === 'sequential' || o.type === 'diverging') console.log('The pale steps are under 3:1 on the surface by design: draw a border around the area, and write the values.');
-    console.log(LIMIT);
+    console.log(flat(LIMIT));
     return r.findings.length ? 1 : 0;
   } catch (e) {
-    console.error(`could not start: ${e.message}`);
+    console.error(flat(`could not start: ${e.message}`));
     return 2;
   }
 }

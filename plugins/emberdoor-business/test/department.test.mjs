@@ -82,7 +82,7 @@ test('REQ-CONS-STRAT-028: the verdict of the review is given: no gate blocks, an
   const bare = health(null, { plan: none, argv: ['--plan', 'plans/p.json'] });
   assert.deepEqual([bare.code, rules(bare), bare.unmeasured, bare.verdict], [1, ['no-verifiable-gate'], [], 'block'], 'nobody had a command to record');
   const unset = project({ rows: { 'programme-checks': change(CHECKS, 1, { exitCode: 1 }) }, files: { 'plans/p.json': JSON.stringify(HEALTH) } }).script('programme-health.mjs', '--on', '2026-12-31');
-  assert.deepEqual([unset.code, unset.verdict], [2, 'block'], 'the age of the export is not set, and the gate failed all the same');
+  assert.deepEqual([unset.code, unset.verdict], [1, 'block'], 'the age of the export is not set, and the gate failed all the same');
   assert.equal(health(CHECKS).verdict, 'pass');
   assert.equal(health(null, { argv: ['--plan', 'plans/p.json'] }).verdict, 'block', 'no command was run');
   assert.equal(health(null, { argv: ['--plan', 'plans/none.json'] }).verdict, null);

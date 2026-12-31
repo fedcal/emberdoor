@@ -9,7 +9,7 @@
  *
  * EXIT CODES: 0 the draft ties · 1 an account on no line or on two, or a line that differs by more than
  * accounting.tolerances.statements · 2 could not measure (a register is missing, or nobody chose that
- * difference). 2 wins over 1. Node >= 22, standard library and the kernel.
+ * difference). 1 wins over 2. Node >= 22, standard library and the kernel.
  */
 import { run } from '../lib/command.mjs';
 import { checkStatements } from '../lib/draft-checks.mjs';

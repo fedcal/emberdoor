@@ -14,6 +14,7 @@ import process from 'node:process';
 import { startedDirectly } from '../../../lib/entry.mjs';
 import { definitions } from '../../find-existing-code/scripts/definitions.mjs';
 import { describeSources, exitWith, isTest, parseOptions, readSources, rootProblem } from '../../find-existing-code/scripts/sources.mjs';
+import { flat, printJson } from '../../../lib/printable.mjs';
 
 const READS = new Set(['js', 'python']);
 const QUERY = /["'`]\s*(?:select\s[\s\S]*?\sfrom|insert\s+into|update\s+\w+\s+set|delete\s+from)\s|\.(?:query|execute|executemany|findMany|findUnique|findFirst|find_one|insert_one|update_one|delete_one|insertOne|updateOne|deleteOne|fetchall|fetchone)\(|\bsession\.(?:query|scalars|execute)\(/i;
@@ -100,15 +101,15 @@ export const LABEL = { repository: 'repository', observer: 'observer', state: 's
 
 export function main(argv, out = console.log, err = console.error) {
   let o;
-  try { o = parseOptions(argv, { values: { root: '.' }, lists: ['exclude'], flags: ['json'] }); } catch (e) { err(e.message); return 2; }
+  try { o = parseOptions(argv, { values: { root: '.' }, lists: ['exclude'], flags: ['json'] }); } catch (e) { err(flat(e.message)); return 2; }
   const problem = rootProblem(o.root);
-  if (problem) { err(problem); return 2; }
+  if (problem) { err(flat(problem)); return 2; }
   const r = recognise(o.root, o);
-  if (o.json) out(JSON.stringify({ reading: true, found: r.found.map(({ list, ...f }) => f), notRead: r.sources.unread }, null, 2));
+  if (o.json) out(printJson({ reading: true, found: r.found.map(({ list, ...f }) => f), notRead: r.sources.unread }));
   else {
-    for (const f of r.found) out(`${f.file}:${f.line}  looks like ${/^[aeiou]/.test(LABEL[f.id]) ? 'an' : 'a'} ${LABEL[f.id]}: ${f.name}\n      ${f.evidence}`);
-    out(r.found.length ? 'A reading of shapes and names, not a proof: open each place before you rely on it.' : 'No repository, observer or state machine was recognised. They may be there in another shape.');
-    for (const l of describeSources(r.sources)) out(l);
+    for (const f of r.found) out(`${flat(f.file)}:${f.line}  looks like ${/^[aeiou]/.test(LABEL[f.id]) ? 'an' : 'a'} ${LABEL[f.id]}: ${flat(f.name)}\n      ${flat(f.evidence)}`);
+    out(flat(r.found.length ? 'A reading of shapes and names, not a proof: open each place before you rely on it.' : 'No repository, observer or state machine was recognised. They may be there in another shape.'));
+    for (const l of describeSources(r.sources)) out(flat(l));
   }
   return !r.files || Object.keys(r.sources.unread).length ? 2 : 0;
 }

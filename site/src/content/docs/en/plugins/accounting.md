@@ -128,7 +128,7 @@ never closes a period that a person has not told it to close.
 | `1` | findings, each with its entry or account |
 | `2` | could not measure: a register is missing, has a strange name or is [over a limit](#limits), or nobody chose the currency or the accepted difference |
 
-When a run has both findings and something it could not measure, it exits 2 and the findings are still printed.
+When a run has both findings and something it could not measure, it exits 1 and says what it did not measure.
 
 ## Agents
 

@@ -23,6 +23,7 @@ import { leftOut, listFiles, pathMatcher, rootProblem } from '../../find-existin
 import { main as checkPage } from '../../check-rendered-page/scripts/check-page.mjs';
 import { countQueries, edgeBars, fullHeights, undoneBases } from './small-first.mjs';
 import { checkFields } from './fields.mjs';
+import { flat } from '../../../lib/printable.mjs';
 
 const STYLE = new Set(['.css', '.scss', '.less', '.pcss']);
 const MARKUP = new Set(['.html', '.htm', '.vue', '.svelte', '.astro', '.jsx', '.tsx']);
@@ -105,7 +106,9 @@ function parseArgs(args) {
 
 const pageArgs = (o) => [o.page, '--targets', '--widths', o.widths, ...(o.root ? ['--root', o.root] : []), ...(o.out ? ['--out', o.out] : []), ...(o.browser ? ['--browser', o.browser] : []), ...o.allow.flatMap((a) => ['--allow', a])];
 
-export async function main(args, { log = console.log, error = console.error } = {}) {
+export async function main(args, { log: say = console.log, error: warn = console.error } = {}) {
+  const log = (line) => say(flat(line));
+  const error = (line) => warn(flat(line));
   try {
     const o = parseArgs(args);
     const s = checkSource(o.folder, o);

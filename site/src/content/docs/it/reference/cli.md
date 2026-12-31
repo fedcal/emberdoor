@@ -728,7 +728,7 @@ Confronta le versioni con la tabella datata del supporto in `data/stack-lifecycl
 
 `check` e `query` accettano `--on <AAAA-MM-GG>` (il giorno per cui giudicare), `--soon <giorni>` e `--snapshot <file>`;
 `check` accetta anche `--only <a,b>` e `--exclude <dir,dir>`. Tutti e tre accettano `--json`. Codici di uscita: `0` supportata,
-`1` una versione è fuori supporto o sotto un minimo di uno store, `2` impossibile misurare. `2` prevale su `1`.
+`1` una versione è fuori supporto o sotto un minimo di uno store, `2` impossibile misurare. `1` prevale su `2`.
 
 ## `emberdoor validate <schema-id> <percorso-json>`
 
@@ -1054,11 +1054,11 @@ INVALID against strike.v1: tmp/broken.json is not valid JSON
 
 $ emberdoor validate nope.v9 tmp/good.json
 Unknown contract "nope.v9". Available: adr.v1, change-impact.v1, check-result.v1, compliance-check.v1, debug.v1, design.v1, environment.v1, estimate.v1, fact.v1, finding.v1, graph.v1, handoff.v1, handoff.v2, pack.v2, pack.v3, pack.v4, pack.v6, plan.v1, plan.v2, receipt.v1, requirement.v1, review.v1, review.v2, risk.v1, signal.v1, strike.v1, tenant.v1, tracker-item.v1
-[exit 1]
+[exit 2]
 
 $ emberdoor validate strike.v1
 Usage: emberdoor validate <schema-id> <path-to-json>
-[exit 1]
+[exit 2]
 ```
 <!-- /gen:validate -->
 
@@ -1108,7 +1108,7 @@ usage: emberdoor usage ingest <otlp-metrics.jsonl | transcript.jsonl> [--wave <n
 
 $ emberdoor models
 usage: emberdoor models audit [--agents <dir>]... [--registry <file>] [--classes <file>] [--scales <file>] [--today YYYY-MM-DD] [--json] | --diff <base> [--evals <file>]
-[exit 1]
+[exit 2]
 
 $ emberdoor models audit
 could-not-measure: no agent files found (looked in plugins/*/agents and .claude/agents; pass --agents <dir>)

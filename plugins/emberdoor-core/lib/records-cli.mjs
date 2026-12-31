@@ -3,7 +3,7 @@
  *
  * Exit: 0 every link holds and every sealed record is as it was; 1 something does not hold, and the
  * first place is named; 2 it could not be measured (no chain, unreadable, a sealed file that is not
- * on this computer, a bad argument). As for registers, 2 wins over 1 and the findings are still printed.
+ * on this computer, a bad argument). As for registers, 1 wins over 2 and the findings are still printed.
  * `seal` still adds links when a sealed file is not on this computer, and answers 2.
  */
 import fs from 'node:fs';
@@ -11,6 +11,7 @@ import path from 'node:path';
 import { foldName } from './fold-name.mjs';
 import { verify, seal, anchorOf, checkAnchor, checkCommittedAnchor, chainRel, LIMIT } from './record-chain.mjs';
 import { checkSignature, signHead } from './record-signature.mjs';
+import { visibleLine } from './printable.mjs';
 
 const USAGE = `usage: emberdoor records seal [--include <file>]... [--accept-changed]
        emberdoor records check [--include <file>]... [--anchor <n:hash>] [--anchor-commit <rev>]
@@ -95,7 +96,7 @@ function check(root, options, out) {
   }
   out(LIMIT);
   if (!outside.length) out('No anchor was given. Keep the line `emberdoor records anchor` prints, or the id of a commit that holds the chain, somewhere else, then pass --anchor or --anchor-commit.');
-  return unmeasured ? 2 : broken ? 1 : 0;
+  return broken ? 1 : unmeasured ? 2 : 0;
 }
 
 /** How many records a seal left out, and why. */
@@ -141,7 +142,7 @@ export function recordsCommand(args, { root, out = console.log, errOut = console
   const [sub, ...rest] = args;
   if (!Object.hasOwn(ALLOWED, sub ?? '')) { errOut(USAGE); return 2; }
   const { options, wrong } = parse(sub, rest, root);
-  if (wrong) { errOut(`${wrong}\n${USAGE}`); return 2; }
+  if (wrong) { errOut(`${visibleLine(wrong)}\n${USAGE}`); return 2; }
   try {
     if (sub === 'seal') return sealCommand(root, options, out, errOut);
     if (sub === 'check') return check(root, options, out);
@@ -151,7 +152,7 @@ export function recordsCommand(args, { root, out = console.log, errOut = console
     if (state.breaks.length || unmeasured || !state.links.length) {
       printState(state, out);
       errOut('could not measure: there is no chain that holds to take an anchor from or to sign.');
-      return unmeasured || !state.breaks.length ? 2 : 1;
+      return state.breaks.length ? 1 : 2;
     }
     if (sub === 'sign') return signCommand(root, state.links, options, out, errOut);
     out(anchorOf(state.links));

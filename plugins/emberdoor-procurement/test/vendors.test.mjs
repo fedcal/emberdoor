@@ -82,7 +82,7 @@ test('availability below a term prints the credit and exits 1; the lowest step r
   for (const share of ['0.999', '1', '0.5']) assert.equal(run(share).code, 2, `${share}: a share or a per cent?`);
   assert.equal(run('0').code, 1, 'down for the whole month');
   const twice = score({ 'availability.csv': 'vendor,service,month,availability\nExample Mail,smtp,2026-11,99.5\nexample mail ltd,smtp,2026-11,99.5\n' });
-  assert.deepEqual([twice.code, rules(twice)], [2, ['credit']], 'one month is credited once');
+  assert.deepEqual([twice.code, rules(twice)], [1, ['credit']], 'one month is credited once');
   assert.equal(score({ 'availability.csv': 'vendor,service,month,availability\nExample Mail,imap,2026-11,99\n' }).code, 2, 'no term recorded');
 });
 

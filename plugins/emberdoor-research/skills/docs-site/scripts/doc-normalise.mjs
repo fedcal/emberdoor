@@ -21,6 +21,7 @@ import path from 'node:path';
 import { parseArgs } from 'node:util';
 import { stateBase, stateName } from '../../../lib/state-folders.mjs';
 import { startedDirectly } from '../../../lib/entry.mjs';
+import { flat, printJson } from '../../../lib/printable.mjs';
 import { runGitWhole } from '../../../lib/safe-git.mjs';
 import { checkAnchors, checkLinks, loadTree, readLinks } from './lib/consistency-checks.mjs';
 import { CouldNotMeasure, detect, readText } from './lib/doc-detect.mjs';
@@ -29,7 +30,7 @@ import { CONVERTERS, TABLES, attempt, headingStyle, lineEnds, lossOf, outsideCod
 const USAGE = 'usage: node doc-normalise.mjs detect|plan|apply [--root <dir>] [--json] | constructs';
 const posix = path.posix;
 const sha = (data) => crypto.createHash('sha256').update(data).digest('hex');
-const show = (s) => String(s).replace(/[\x00-\x1f\x7f-\x9f]/g, '?');
+const show = flat;
 
 export const constructsPage = () => `# Constructs that are converted\n\nPrinted by \`node doc-normalise.mjs constructs\` from the tables the converters read. A document with\nany other construct is left whole, and the plan names it and its line.\n${Object.entries(TABLES).map(([format, table]) => `\n## ${format}\n\n| Id | Construct |\n|---|---|\n${table.map((c) => `| ${c.id} | ${c.what.replace(/\|/g, '\\|')} |`).join('\n')}\n`).join('')}`;
 
@@ -424,12 +425,12 @@ export function main(argv, { out = console.log, errOut = console.error } = {}) {
     const p = plan(root);
     if (what === 'detect') {
       const rows = p.documents.map(({ path: file, format, evidence, ambiguous, scope }) => ({ path: file, format: ambiguous ? 'ambiguous' : format, evidence, scope }));
-      out(args.values.json ? JSON.stringify(rows, null, 2) : rows.map((r) => `${r.format.padEnd(16)} ${show(r.path)}  (${show(r.evidence.join(', '))})`).join('\n'));
+      out(args.values.json ? printJson(rows) : rows.map((r) => `${r.format.padEnd(16)} ${show(r.path)}  (${show(r.evidence.join(', '))})`).join('\n'));
       return 0;
     }
     if (p.conflicts.length) errOut(p.conflicts.map((c) => `could-not-measure: scope ${show(c.scope)}: ${c.declarations.map((d) => `${show(d.by)} declares ${d.format}`).join(' and ')}`).join('\n'));
     writeWhole(ownFile(root), `${JSON.stringify({ changes: record(p) }, null, 1)}\n`);
-    out(args.values.json ? JSON.stringify({ ...p, documents: undefined, changes: record(p) }, null, 2) : planLines(p).join('\n'));
+    out(args.values.json ? printJson({ ...p, documents: undefined, changes: record(p) }) : planLines(p).join('\n'));
     return exitOf(p);
   } catch (e) {
     errOut(`could-not-measure: ${e instanceof CouldNotMeasure ? show(e.message) : `stopped (${/^[A-Z_0-9]{1,40}$/.test(e?.code ?? '') ? e.code : 'internal error'})`} [state folder ${stateName(root)}]`);

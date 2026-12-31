@@ -67,7 +67,7 @@
     "lib/placed-commands.mjs": "2b742ab8dd83a1e54da22cfb18708341c4e9a49557847da8e93edc013176523c",
     "lib/plugins.mjs": "5e67b235bf9eae1e90d2acd4c4b57242a4268b4754a5d9bb6c6e8e8684d6f712",
     "lib/preflight.mjs": "8f93a12dccd011e5a2806d2e7c3e9788111c61c147f3553a67ae6088e132eeea",
-    "lib/printable.mjs": "db1edaf2c3fb71c565ea5c07405082d33f327c494cc6c4384768208db4a5b697",
+    "lib/printable.mjs": "090b481dfc51d61f34b41df9652383afd2ec4a0b81ba4b0a90cd0f7fa7b223fc",
     "lib/profiles-dir.mjs": "36b8918c175abff1f0e575d9e31ca836224d19def4a5d8687916af0420628d43",
     "lib/program-calls.mjs": "26f511f7c595177da468889d0d4a98e179c73090993ad3df397b1d36cb931c4f",
     "lib/project-paths.mjs": "4c8c00ea2f24d5e9a9c49257c0c3525a5161923bec20bcdfe938640bcbf7e0d6",

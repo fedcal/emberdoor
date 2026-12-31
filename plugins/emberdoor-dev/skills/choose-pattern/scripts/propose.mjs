@@ -17,6 +17,7 @@ import { queryWords } from '../../find-existing-code/scripts/find-existing.mjs';
 import { exitWith, parseOptions, readSources, rootProblem } from '../../find-existing-code/scripts/sources.mjs';
 import { CATALOGUE, judgeChoice } from './patterns.mjs';
 import { LABEL, recognise } from './recognise.mjs';
+import { flat } from '../../../lib/printable.mjs';
 
 const LANGUAGES = { python: 'python', go: 'go', js: 'typescript' };
 const COMMON = new Set('a an the be is are was has have had it its this that which who one two each every same more other than then when where what how while with without and or but not no nor to of in on at by for from into over under must may can could should would will do does did done new way ways part parts thing things change changes changed need needs person people code last time times'.split(' '));
@@ -81,12 +82,12 @@ export function main(argv, out = console.log, err = console.error) {
     problem = JSON.parse(readFileSync(o.rest[0], 'utf8'));
     if (problem === null || typeof problem !== 'object' || Array.isArray(problem)) throw new Error(`${o.rest[0]} holds no problem`);
     patterns = JSON.parse(readFileSync(CATALOGUE, 'utf8')).patterns;
-  } catch (e) { err(e.message); return 2; }
+  } catch (e) { err(flat(e.message)); return 2; }
   const language = o.language || (o.root ? languageOf(readSources(o.root)) : null);
   const ask = questions(problem);
   const r = ask.length ? { ask, options: [] } : propose(problem, { patterns, language, already: o.root ? recognise(o.root).found : [], top: o.top });
-  if (r.ask.length) { r.ask.forEach((l) => out(l)); return 1; }
-  describe(r, language).forEach((l) => out(l));
+  if (r.ask.length) { r.ask.forEach((l) => out(flat(l))); return 1; }
+  describe(r, language).forEach((l) => out(flat(l)));
   return 0;
 }
 

@@ -24,6 +24,7 @@ import path from 'node:path';
 import process from 'node:process';
 import { startedDirectly } from '../../../lib/entry.mjs';
 import { exitWith, listFiles, parseOptions, rootProblem } from '../../find-existing-code/scripts/sources.mjs';
+import { flat } from '../../../lib/printable.mjs';
 
 const PREFIX = 'emberdoor-rule-';
 const USAGE = 'usage: prove-rule.mjs prepare <adr.md> --break <file> --line "<code>" --says "<words>" | record <folder> --kept <code> --broken <code> | drop <folder> | check <adr.md>';
@@ -73,9 +74,9 @@ function prepare(o, out) {
     appendFileSync(target, `\n${o.line}\n`);
     const modules = existsSync(path.join(o.root, 'node_modules'));
     writeFileSync(path.join(to, 'case.json'), JSON.stringify({ tool: 'prove-rule', command: digest(command), says: o.says, file, modules }));
-    out(`Prepared: ${to}\nNOT PROVEN YET. This script does not start it. Read this command, which comes from ${adr}:\n\n${command.split('\n').map((l) => `    ${l}`).join('\n')}\n`);
+    out(`Prepared: ${flat(to)}\nNOT PROVEN YET. This script does not start it. Read this command, which comes from ${flat(adr)}:\n\n${command.split('\n').map((l) => `    ${flat(l)}`).join('\n')}\n`);
     out(`If it does only what the decision needs, start it twice, each time as a call of its own:\n  in ${path.join(to, 'kept')}  with its output in ${path.join(to, 'kept.txt')}\n  in ${path.join(to, 'broken')}  with its output in ${path.join(to, 'broken.txt')}\nThen: prove-rule.mjs record ${to} --kept <exit code> --broken <exit code>`);
-    out(`The copies stay in ${to} until record or drop.`);
+    out(flat(`The copies stay in ${to} until record or drop.`));
     out('A copy is not a sandbox: a command can still write outside of it and reach the network.');
     if (modules) out('The copies have no node_modules. If the command needs them, do both runs in a git worktree with an install of its own, or write "not measured" in the record.');
   } catch (e) { rmSync(to, { recursive: true, force: true }); throw e; }
@@ -95,10 +96,10 @@ function judge(c, kept, broken, output) {
   if ([kept, broken].some((n) => !Number.isInteger(n) || n < 0)) return [2, 'not measured: --kept and --broken are the two exit codes'];
   if (NO_ANSWER(kept) || NO_ANSWER(broken)) return [2, 'not measured: the command could not be run, was stopped or ran out of time'];
   if (kept !== 0) return c.modules ? [2, `not measured: the command fails in the unbroken copy (exit ${kept}), which has no node_modules. Use a git worktree with its own install`] : [1, `FINDING  the code does not follow the rule today, or the command needs something the copy has not: exit ${kept}`];
-  if (broken === 0) return [1, `FINDING  the command still passes with the rule broken in ${c.file}: it does not guard the decision`];
+  if (broken === 0) return [1, `FINDING  the command still passes with the rule broken in ${flat(c.file)}: it does not guard the decision`];
   if (output === null) return [2, 'not measured: there is no broken.txt, so nobody knows why the command failed'];
-  if (!output.includes(c.says)) return [1, `FINDING  the command failed for another reason: its output does not say "${c.says}"`];
-  return [0, `\`\`\`text\nrule-proof v1\ncommand: ${c.command}\nkept: exit ${kept}\nbroken: exit ${broken}\nsaid: ${c.says.replace(/\s+/g, ' ')}\nfile: ${c.file}\n\`\`\``];
+  if (!output.includes(c.says)) return [1, `FINDING  the command failed for another reason: its output does not say "${flat(c.says)}"`];
+  return [0, `\`\`\`text\nrule-proof v1\ncommand: ${c.command}\nkept: exit ${kept}\nbroken: exit ${broken}\nsaid: ${flat(c.says).replace(/\s+/g, ' ')}\nfile: ${flat(c.file)}\n\`\`\``];
 }
 
 function record(o, out) {
@@ -114,7 +115,7 @@ function record(o, out) {
 function drop(o, out) {
   const { dir } = prepared(o.rest[0]);
   rmSync(dir, { recursive: true, force: true });
-  out(`Removed ${dir}. Nothing was proven.`);
+  out(flat(`Removed ${dir}. Nothing was proven.`));
   return 0;
 }
 
@@ -125,7 +126,7 @@ function check(o, out) {
   if (r.command && !r.proof) problems.push('there is no proof that the command was seen to fail: use prepare and record, and paste the block that record prints');
   if (r.command && r.proof && r.proof.command !== digest(r.command)) problems.push('the proof is of another command: the one in the record changed since');
   if (r.proof && (r.proof.kept !== 0 || r.proof.broken === 0 || NO_ANSWER(r.proof.broken))) problems.push('the proof has exit codes that prove nothing');
-  problems.forEach((p) => out(`FINDING  ${p}`));
+  problems.forEach((p) => out(flat(`FINDING  ${p}`)));
   if (!problems.length) out('The record has its forces, options, price, command and a proof of this command. The proof is what somebody wrote down: this did not run it again.');
   return problems.length ? 1 : 0;
 }
@@ -136,7 +137,7 @@ export function main(argv, out = console.log, err = console.error) {
     const run = { prepare, record, drop, check }[argv[0]];
     if (!run) throw new Error(USAGE);
     return run(o, out);
-  } catch (e) { err(`not measured: ${e.message}`); return 2; }
+  } catch (e) { err(flat(`not measured: ${e.message}`)); return 2; }
 }
 
 if (startedDirectly(import.meta.url)) exitWith(main);

@@ -73,7 +73,7 @@ node ${CLAUDE_PLUGIN_ROOT}/scripts/process-lint.mjs
 | Result | Do this |
 |---|---|
 | 0 | say how many rows were read and repeat the boundary sentence the command prints |
-| 1 | go through each finding with the person. Never edit a row only to silence a rule |
+| 1 | go through each finding with the person. Never edit a row only to silence a rule. Pass on what could not be measured too |
 | 2 | say what could not be measured and ask for it. It is not a pass, even with no findings |
 
 `no-runbook` is fixed by writing the runbook (`/emberdoor-core:runbook`), never by lowering the frequency.

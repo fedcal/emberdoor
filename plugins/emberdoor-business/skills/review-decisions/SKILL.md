@@ -57,8 +57,8 @@ The output has three categories. Only the first is a decision this skill reviews
 Two traps:
 
 - **Node exits 1 on an uncaught exception.** A 1 whose output does not parse as the due list is 2.
-- **Never write "nothing overdue" after exit 2.** Exit 2 means the scan did not finish. Findings may
-  still be printed; list them as partial and stop.
+- **Never write "nothing overdue" after exit 2.** Exit 2 means the scan did not finish: stop.
+  With exit 1, name also what it could not measure: the list is then partial.
 
 If the script is absent, `review-due.mjs` cannot be run. Then a hand list from
 `grep -rn '^reviewOn:' docs/adr` is allowed, labelled `UNVERIFIED LIST`, and it cannot close anything

@@ -1,6 +1,6 @@
 /**
  * What the scripts of this plugin share: arguments, the printed answer and the exit code.
- * EXIT CODES: 0 every rule holds · 1 findings · 2 could not measure. 2 wins over 1, and the findings are
+ * EXIT CODES: 0 every rule holds · 1 findings · 2 could not measure. 1 wins over 2, and the findings are
  * still printed. Node standard library only.
  */
 
@@ -47,7 +47,7 @@ export function print(whole, json) {
   for (const f of report.findings) console.log(`${f.at}  ${f.rule}: ${f.message}${f.why ? `. ${f.why}` : ''}`);
   for (const u of report.unmeasured) console.log(`could not measure: ${u}`);
   for (const n of report.notes) console.log(n);
-  console.log(['every rule holds', `${report.findings.length} finding${report.findings.length === 1 ? '' : 's'} to look at`, 'COULD NOT MEASURE, this is not a pass'][code]);
+  console.log(['every rule holds', `${report.findings.length} finding${report.findings.length === 1 ? '' : 's'} to look at${report.unmeasured.length ? '; something was not measured, see above' : ''}`, 'COULD NOT MEASURE, this is not a pass'][code]);
   for (const b of report.boundaries) console.log(b);
   for (const n of report.notices) console.log(`Notice: ${n}`);
   return code;

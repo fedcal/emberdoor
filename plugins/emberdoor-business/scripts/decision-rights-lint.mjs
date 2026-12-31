@@ -31,7 +31,7 @@ function head(text) {
 
 function checkRecord(check, file, f, rights, isAgent) {
   const right = rights.find((r) => sameName(r.type) === sameName(f.decisiontype));
-  if (!right) { check.find('type-not-listed', `${file} is of type ${f.decisiontype}, and nobody is listed for it`); return; }
+  if (!right) { (rights.length ? check.find : check.doubt)('type-not-listed', `${file} is of type ${f.decisiontype}, and nobody is listed for it`); return; }
   if (!/^accepted/i.test(f.status ?? '') || right.agentMayDecide) return;
   const deciders = (f.deciders ?? '').split(/[,;]/).map((d) => d.trim()).filter(Boolean);
   const people = deciders.filter((d) => !isAgent(d));

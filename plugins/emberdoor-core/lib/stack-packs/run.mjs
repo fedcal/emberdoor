@@ -11,7 +11,7 @@
  *
  * STATUS of an item: clean, findings, review (nothing found by a check that cannot prove absence),
  * not-applicable (its "needs" do not hold), could-not-measure.
- * EXIT CODE: 2 when an item could not be measured, else 1 when there is a finding, else 0. 2 wins, as in
+ * EXIT CODE: 1 when there is a finding, else 2 when an item could not be measured, else 0. 1 wins, as in
  * the other checks: an incomplete answer is not reported as a complete one. Findings are returned either way.
  */
 
@@ -153,8 +153,8 @@ function skipped(item, answer) {
 }
 
 function exitCodeOf(items) {
-  if (items.some((i) => i.status === UNKNOWN)) return 2;
-  return items.some((i) => i.findings) ? 1 : 0;
+  if (items.some((i) => i.findings)) return 1;
+  return items.some((i) => i.status === UNKNOWN) ? 2 : 0;
 }
 
 export async function runPack(pack, { at, top = at, timeoutMs, today } = {}) {

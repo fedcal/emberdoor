@@ -130,7 +130,7 @@ chiude mai un periodo se una persona non lo ha chiesto.
 | `1` | segnalazioni, ciascuna con la sua scrittura o il suo conto |
 | `2` | non misurabile: un registro manca, ha un nome strano o [supera un limite](#limiti), oppure nessuno ha scelto la valuta o la differenza accettata |
 
-Quando una esecuzione ha sia segnalazioni sia qualcosa che non ha potuto misurare, esce con 2 e le segnalazioni vengono comunque stampate.
+Quando una esecuzione ha sia segnalazioni sia qualcosa che non ha potuto misurare, esce con 1 e dice che cosa non ha misurato.
 
 ## Agenti
 

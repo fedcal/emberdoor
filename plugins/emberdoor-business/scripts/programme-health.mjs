@@ -24,11 +24,12 @@ import { commandsOf, readPlan } from '../lib/plans.mjs';
 
 const LIMIT = 'It compares what was written down: it runs no command, and it does not say that the right things are being built.';
 
-function checkPlan(check, file, plan, rows) {
+function checkPlan(check, file, plan, rows, { recorded }) {
+  const notChecked = recorded ? check.find : check.doubt;
   const waves = new Map(plan.waves.map((w) => [w.id, commandsOf(w.gate)]));
   for (const [id, commands] of waves) {
     if (!commands.length) check.find('no-verifiable-gate', `${file}: ${id} has no command that proves it, so nobody can say it is healthy`);
-    for (const command of commands) if (!rows.some((r) => r.milestone === id && r.command?.trim() === command)) check.find('gate-not-checked', `${file}: ${id}, "${command}" has no row: nobody wrote what it answered`);
+    for (const command of commands) if (!rows.some((r) => r.milestone === id && r.command?.trim() === command)) notChecked('gate-not-checked', `${file}: ${id}, "${command}" has no row: nobody wrote what it answered`);
   }
   for (const r of rows) {
     if (!waves.has(r.milestone)) check.find('orphan-check', `${r.id}: ${file} has no wave ${r.milestone}`);
@@ -43,6 +44,7 @@ async function main(argv) {
   const check = createCheck();
   const said = { findings: 0, unmeasured: 0 };
   const find = (rule, message) => { said.findings += 1; check.find(rule, message); };
+  const doubt = (rule, message) => { said.findings += 1; check.doubt(rule, message); };
   const unmeasured = (message) => { said.unmeasured += 1; check.unmeasured(message); };
   const done = () => {
     const verdict = said.findings ? 'block' : said.unmeasured ? null : 'pass';
@@ -63,7 +65,7 @@ async function main(argv) {
     const { plan, error } = readPlan(kernel, root, file);
     if (error) { unmeasured(error); continue; }
     commands += plan.waves.flatMap((w) => commandsOf(w.gate)).length;
-    checkPlan({ find, fact: check.fact }, file, plan, register.rows.filter((r) => r.plan && path.posix.normalize(r.plan) === file));
+    checkPlan({ find, doubt, fact: check.fact }, file, plan, register.rows.filter((r) => r.plan && path.posix.normalize(r.plan) === file), { recorded: register.rows.length > 0 });
   }
   // A plan with no command at all has nothing to record: the missing register is then not a gap in the measurement.
   if (kernel.rowsFile(root, 'programme-checks').missing && !commands && said.findings) check.fact('no programme-checks register: the plan has no command to record');

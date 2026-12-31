@@ -11,6 +11,7 @@ import path from 'node:path';
 import process from 'node:process';
 import { fileURLToPath } from 'node:url';
 import { isMain } from '../../design-tokens/scripts/check-token-contrast.mjs';
+import { flat } from '../../../lib/printable.mjs';
 
 const PAGES = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'references');
 const COLUMNS = ['legibility', 'speed', 'upkeep'];
@@ -39,7 +40,8 @@ export function main(args) {
     const [recipes, refused] = [readRecipes(), readRefused()];
     if (!args.length) throw new Error('usage: compare-styles.mjs <style> [<style> ...] | --list');
     if (args[0] === '--list') {
-      console.log(`Recipes: ${[...recipes.values()].map((r) => r.name).join(', ')}\nRefused: ${[...refused.values()].map((r) => r.name).join(', ')}`);
+      console.log(flat(`Recipes: ${[...recipes.values()].map((r) => r.name).join(', ')}`));
+      console.log(flat(`Refused: ${[...refused.values()].map((r) => r.name).join(', ')}`));
       return 0;
     }
     let code = 0;
@@ -50,12 +52,13 @@ export function main(args) {
       if (recipe) {
         if (!plain.has(show(recipe.plain))) console.log(show(recipe.plain));
         plain.add(show(recipe.plain));
-        console.log(`${show(recipe.style)}\n  recipe     references/${recipe.file}`);
-      } else if (no) { console.error(`REFUSED  ${no.name}: ${no.reason} Instead: ${no.instead}`); code = Math.max(code, 1); } else { console.error(`NO RECIPE  "${asked}": nothing here was measured for it. --list gives the names.`); code = 2; }
+        console.log(show(recipe.style));
+        console.log(flat(`  recipe     references/${recipe.file}`));
+      } else if (no) { console.error(flat(`REFUSED  ${no.name}: ${no.reason} Instead: ${no.instead}`)); code = 1; } else { console.error(flat(`NO RECIPE  "${asked}": nothing here was measured for it. --list gives the names.`)); code ||= 2; }
     }
     return code;
   } catch (e) {
-    console.error(`could not compare: ${e.message}`);
+    console.error(flat(`could not compare: ${e.message}`));
     return 2;
   }
 }

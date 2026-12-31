@@ -12,11 +12,12 @@
  *   node aggregate-events.mjs [--root <dir>] [--since YYYY-MM-DD] [--until YYYY-MM-DD]
  *                             [--pricing <path>] [--model <id>] [--format md|json]
  *
- * Exit codes: 0 ok · 2 no metrics file · 3 bad arguments
+ * Exit codes: 0 ok · 2 nothing was measured: no metrics file, or bad arguments
  */
 
 import fs from 'node:fs';
 import path from 'node:path';
+import { printJson, visibleLine } from '../../../lib/printable.mjs';
 import { stateBase, stateFiles, stateName } from './lib/state-folders.mjs';
 
 const args = parseArgs(process.argv.slice(2));
@@ -25,7 +26,7 @@ const eventsFile = path.join(stateBase(root), 'metrics', 'events.jsonl');
 
 if (!fs.existsSync(eventsFile)) {
   process.stderr.write(
-    `No metrics file at ${eventsFile}.\n` +
+    `No metrics file at ${visibleLine(eventsFile)}.\n` +
       'Emberdoor core writes it as sessions run. Nothing to report yet — this is not an error in the tooling.\n',
   );
   process.exit(2);
@@ -35,7 +36,7 @@ const since = args.since ? Date.parse(`${args.since}T00:00:00Z`) : -Infinity;
 const until = args.until ? Date.parse(`${args.until}T23:59:59Z`) : Infinity;
 if (Number.isNaN(since) || Number.isNaN(until)) {
   process.stderr.write('--since/--until must be YYYY-MM-DD\n');
-  process.exit(3);
+  process.exit(2);
 }
 
 /* ------------------------------------------------------------------ parse */
@@ -234,7 +235,7 @@ const report = {
   ],
 };
 
-process.stdout.write(args.format === 'json' ? JSON.stringify(report, null, 2) + '\n' : renderMarkdown(report));
+process.stdout.write(args.format === 'json' ? printJson(report) + '\n' : renderMarkdown(report));
 process.exit(0);
 
 /* -------------------------------------------------------------- helpers */
@@ -366,5 +367,5 @@ function renderMarkdown(r) {
     L.push('## Pricing warnings', '', ...r.pricing.warnings.map((w) => `- ${w}`), '');
   }
   L.push('## Limitations of this data', '', ...r.limitations.map((l) => `- ${l}`), '');
-  return L.join('\n');
+  return L.map((l) => visibleLine(l)).join('\n');
 }

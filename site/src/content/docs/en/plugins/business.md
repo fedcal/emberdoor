@@ -296,7 +296,7 @@ the scripts exist.
 
 Exit 2 answers one question: did the check measure anything? A check must never go green because
 its input moved. A typo in a path, a renamed folder or an empty glob would otherwise look like a
-clean run. When 1 and 2 both apply, the result is 2, and the findings are still printed. An
+clean run. When 1 and 2 both apply, the result is 1, and what could not be measured is still printed. An
 uncaught exception is also reported as 2.
 
 ### fleet-lint

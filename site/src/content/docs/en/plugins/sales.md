@@ -53,7 +53,7 @@ Allowed availability values are `sales.catalogue.availability`.
 
 No setting has a default. Exit 0 is no finding, 1 a finding, 2 could not measure.
 
-When a run has both findings and something it could not measure, it exits 1 and says what it did not measure. `check-catalogue.mjs` and `check-price-floor.mjs` still exit 2 in that case, and print the findings.
+When a run has both findings and something it could not measure, it exits 1 and says what it did not measure.
 
 ## Agents
 

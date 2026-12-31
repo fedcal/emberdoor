@@ -30,6 +30,7 @@ import { projectFolders } from './project-folders.mjs';
 import { COLOUR_KEY, fromData } from './read-data.mjs';
 import { readStylesheet } from './read-stylesheet.mjs';
 import { hasProgram, holdsData, isColourList, isData, partName, tagsOf } from './whole-files.mjs';
+import { flat } from '../../../lib/printable.mjs';
 
 const NEAR = 0.02; // Emberdoor's judgement: two colours this close in OKLab were meant to be one
 const MAX_BYTES = 2 * 1024 * 1024;
@@ -352,14 +353,14 @@ function group(list) {
 
 const some = (list, max = SHOWN) => `${list.slice(0, max).join(', ')}${list.length > max ? ` and ${list.length - max} more` : ''}`;
 function print(r) {
-  console.log(`Read ${r.read} files that may hold a colour: ${r.colours.length} distinct colours.${Object.keys(r.left).length ? ` Left out: ${Object.entries(r.left).map(([k, n]) => `${n} ${k}`).join(', ')}.` : ''}`);
-  if (Object.keys(r.unopened).length) console.log(`Not opened, because such a file styles nothing: ${countsOf(r.unopened)}.`);
-  if (r.excludedLine) console.log(`${r.excludedLine}.`);
-  for (const c of r.colours) console.log(`${c.hex}  ${c.uses.length} use(s)  ${c.roles.join(', ') || 'role not clear'}  ${some(c.uses.map((u) => `${u.file}:${u.line}${u.through ? ` (${u.through})` : ''}`))}`);
-  for (const g of r.groups) console.log(`SAME INTENT?  ${g.join(', ')}: closer than ${NEAR} in OKLab. Ask which one is meant; do not pick in silence`);
-  for (const [what, places] of Object.entries(r.unread)) console.error(`NOT READ  ${what}: ${some(places)}`);
-  if (r.system.length) console.log(`System colours, which the browser of each person decides: ${some(r.system)}`);
-  if (Object.keys(r.noReader).length) console.log(unnoticedLine(Object.entries(r.noReader)));
+  console.log(flat(`Read ${r.read} files that may hold a colour: ${r.colours.length} distinct colours.${Object.keys(r.left).length ? ` Left out: ${Object.entries(r.left).map(([k, n]) => `${n} ${k}`).join(', ')}.` : ''}`));
+  if (Object.keys(r.unopened).length) console.log(flat(`Not opened, because such a file styles nothing: ${countsOf(r.unopened)}.`));
+  if (r.excludedLine) console.log(flat(`${r.excludedLine}.`));
+  for (const c of r.colours) console.log(flat(`${c.hex}  ${c.uses.length} use(s)  ${c.roles.join(', ') || 'role not clear'}  ${some(c.uses.map((u) => `${u.file}:${u.line}${u.through ? ` (${u.through})` : ''}`))}`));
+  for (const g of r.groups) console.log(flat(`SAME INTENT?  ${g.join(', ')}: closer than ${NEAR} in OKLab. Ask which one is meant; do not pick in silence`));
+  for (const [what, places] of Object.entries(r.unread)) console.error(flat(`NOT READ  ${what}: ${some(places)}`));
+  if (r.system.length) console.log(flat(`System colours, which the browser of each person decides: ${some(r.system)}`));
+  if (Object.keys(r.noReader).length) console.log(flat(unnoticedLine(Object.entries(r.noReader))));
   if (!r.colours.length) console.error('NOT READ  no colour was found in this folder');
   if (Object.keys(r.unread).length) console.log('A file that is NOT READ may hold colours that are not listed: look at it. If no interface is written in its folder, name the folder in architecture.foldersWithoutInterface of .emberdoor/config.json.');
   console.log('A role is read from a name or a property. Colours inside pictures are not read, except SVG.');
@@ -376,7 +377,7 @@ function main(argv) {
     if (o.json) writeFileSync(o.json, `${JSON.stringify(report, null, 2)}\n`);
     return report.colours.length && !Object.keys(report.unread).length ? 0 : 2;
   } catch (e) {
-    console.error(`could not measure: ${e.message}`);
+    console.error(flat(`could not measure: ${e.message}`));
     return 2;
   }
 }

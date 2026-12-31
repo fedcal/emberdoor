@@ -38,7 +38,7 @@ export function run(argv) {
   const sheet = args.export ? readExport(path.resolve(args.root, args.export)) : { error: 'no --export <file> was given' };
   if (sheet.error) unmeasured.push(`export: ${sheet.error}`);
   else if (!sheet.rows.length) unmeasured.push('the export has no products');
-  if (unmeasured.length) return finish({ findings, unmeasured, boundary: BOUNDARY, checked: 0 }, args.json, { unmeasuredWins: true });
+  if (unmeasured.length) return finish({ findings, unmeasured, boundary: BOUNDARY, checked: 0 }, args.json);
 
   const required = [...new Set(['product', 'price', 'currency', 'availability', ...settings.requiredAttributes])];
   const seen = new Set();
@@ -62,7 +62,7 @@ export function run(argv) {
   for (const p of prices) {
     if (!listed.has(`${p.product}\u0000${p.currency}`)) findings.push(`${p.product}: the price book has a ${p.currency} price for it, and it is not in the export`);
   }
-  return finish({ findings, unmeasured, boundary: BOUNDARY, checked: sheet.rows.length }, args.json, { unmeasuredWins: true });
+  return finish({ findings, unmeasured, boundary: BOUNDARY, checked: sheet.rows.length }, args.json);
 }
 
 if (startedDirectly(import.meta.url)) process.exitCode = run(process.argv.slice(2));

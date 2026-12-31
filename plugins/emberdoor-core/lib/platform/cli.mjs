@@ -9,7 +9,7 @@
  *   statements <file.json> each statement has a version, a date and a basis
  *   places                 every line of the project that states a version of a platform
  *
- * EXIT CODES  0 agrees or clean · 1 differs or found · 2 could not measure.
+ * EXIT CODES  0 agrees or clean · 1 differs or found, also when a version was not read · 2 could not measure.
  */
 import fs from 'node:fs';
 import os from 'node:os';
@@ -85,17 +85,21 @@ const fourOf = (p, read) => ({
 });
 
 function status(root, read, args, { out }) {
-  let code = 0;
+  const codes = [];
   for (const p of platformsOf(root, read)) {
     const found = fourOf(p, read);
     out(`${p.id}:`);
     for (const [name, v] of Object.entries(found)) out(`  ${name.padEnd(13)} ${v.version ?? 'not read'}  (${v.where})`);
     const values = Object.values(found).map((v) => v.version);
-    const result = values.includes(null) ? 2 : values.some((v) => compare(v, values[0])) ? 1 : 0;
-    out(`  ${['they agree', 'they differ', 'could not measure: a version was not read'][result]}`);
-    code = Math.max(code, result);
+    const known = values.filter((v) => v !== null);
+    const differ = known.some((v) => compare(v, known[0]));
+    const unread = known.length < values.length;
+    if (differ) out('  they differ');
+    if (unread) out('  could not measure: a version was not read');
+    if (!differ && !unread) out('  they agree');
+    codes.push(differ ? 1 : unread ? 2 : 0);
   }
-  return code;
+  return [1, 2].find((c) => codes.includes(c)) ?? 0;
 }
 
 function delta(root, read, [id], { out, errOut }) {
@@ -133,7 +137,7 @@ function check(root, read, [recordFile, classesFile], { out }) {
   }
   const real = fs.realpathSync(root);
   const { findings, groups } = checkClasses(record, json(read, classesFile, 'the classes'), (f) => typeof f === 'string' && f !== '' && !f.includes('..') && !path.isAbsolute(f) && fs.statSync(path.join(real, f), { throwIfNoEntry: false })?.isFile() === true);
-  for (const g of groups) out(`reversed: ${g.earlier.id} (${show(g.earlier.text)}) by ${g.later.id} (${show(g.later.text)}): class ${show(g.class)}`);
+  for (const g of groups) out(`reversed: ${show(g.earlier.id)} (${show(g.earlier.text)}) by ${show(g.later.id)} (${show(g.later.text)}): class ${show(g.class)}`);
   const all = [...altered, ...findings];
   out([...all.map(show), `${record.entries.length} entries, ${all.length} finding(s). A class is the judgement of whoever wrote it.`].join('\n'));
   return all.length ? 1 : 0;
@@ -143,7 +147,7 @@ function statements(root, read, [file], { out }) {
   const list = json(read, file, 'the statements').statements;
   if (!Array.isArray(list) || !list.length) throw new CouldNotMeasure('there is no statement to check');
   const findings = checkStatements(list);
-  out([...findings, `${list.length} statement(s), ${findings.length} finding(s).`].join('\n'));
+  out([...findings.map(show), `${list.length} statement(s), ${findings.length} finding(s).`].join('\n'));
   return findings.length ? 1 : 0;
 }
 
