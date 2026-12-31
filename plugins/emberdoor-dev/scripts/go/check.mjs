@@ -5,8 +5,9 @@
  *   node check.mjs toolchain | vuln      in the directory of the module
  *
  * toolchain: the `toolchain` line of go.mod against the newest patch of its line (references/go-toolchains.json).
- * vuln: the report `govulncheck -format json ./... > govulncheck.json` wrote. With that format govulncheck
- * exits 0 whatever it finds, so the report is read and its silence is never taken for "no vulnerabilities".
+ * vuln: the report `govulncheck -format json ./...` wrote to govulncheck.json, and its exit code in
+ * govulncheck.exit. With that format govulncheck exits 0 whatever it finds, so the report is read; it has
+ * no end marker, and a run that failed half way leaves whole messages, so only exit code 0 says it ended.
  *
  * EXIT CODES  0 nothing found, 1 a finding, 2 something could not be told.
  */
@@ -16,10 +17,12 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import { readText } from '../node-typescript/project.mjs';
-import { found, nothing, nothingSeen, run, unknown } from '../shared/answer.mjs';
+import { found, merge, nothing, nothingSeen, run, unknown } from '../shared/answer.mjs';
 
 const TABLE = fileURLToPath(new URL('../../references/go-toolchains.json', import.meta.url));
 const REPORT = 'govulncheck.json';
+const EXIT = 'govulncheck.exit';
+const PRODUCE = `govulncheck -format json ./... > ${REPORT}; echo $? > ${EXIT}`;
 const MAX_REPORT = 64 * 1024 * 1024;
 
 /* ----------------------------------------------------------- toolchain */
@@ -80,7 +83,7 @@ function readReport(dir) {
     if (fs.statSync(file).size > MAX_REPORT) return { why: `${REPORT} is larger than 64 MB` };
     return { text: fs.readFileSync(file, 'utf8') };
   } catch (e) {
-    return { why: e.code === 'ENOENT' ? `${REPORT} is not there: run govulncheck -format json ./... > ${REPORT}` : `${REPORT} cannot be read (${e.code})` };
+    return { why: e.code === 'ENOENT' ? `${REPORT} is not there: run ${PRODUCE}` : `${REPORT} cannot be read (${e.code})` };
   }
 }
 
@@ -93,6 +96,14 @@ function noData(messages) {
   if (!messages.some((m) => m.SBOM?.modules?.length)) return 'the report lists no module that was scanned';
   if (config.scan_level !== 'symbol') return `the scan level is ${config.scan_level ?? 'not said'}: whether a vulnerable function is reached needs a symbol scan`;
   return null;
+}
+
+/** Why the run that wrote the report cannot be taken as finished, or null. */
+function unfinished(dir) {
+  const { text, missing, problem } = readText(path.join(dir, EXIT));
+  if (missing) return `${EXIT} is not there, so it is not known whether govulncheck finished: run ${PRODUCE}`;
+  if (problem) return problem;
+  return text.trim() === '0' ? null : `govulncheck did not finish: ${EXIT} holds "${text.trim().slice(0, 20)}", not 0`;
 }
 
 const reached = (finding) => typeof finding?.trace?.[0]?.function === 'string';
@@ -112,7 +123,9 @@ function vuln(dir) {
   if (gap) return unknown(gap);
   const hits = messages.map((m) => m.finding).filter(reached);
   const first = hits.filter((f, i) => hits.findIndex((g) => g.osv === f.osv) === i);
-  return first.length ? found(...first.map(hitOf)) : nothingSeen;
+  const answer = first.length ? found(...first.map(hitOf)) : nothingSeen;
+  const cut = unfinished(dir);
+  return cut ? merge([answer, unknown(cut)]) : answer;
 }
 
 run({ toolchain, vuln });

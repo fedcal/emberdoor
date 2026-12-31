@@ -49,13 +49,21 @@ jobs:
       # The text format exits non-zero on a reached vulnerability: this is the gate. The JSON format
       # exits 0 whatever it finds, so its run only keeps the evidence.
       - run: govulncheck ./...
-      - run: govulncheck -format json ./... > govulncheck.json
+      # govulncheck.exit says whether the run that wrote the report finished: without it, a run that
+      # failed half way reads like one that found nothing.
+      - name: Keep the report and the exit code of its run
         if: always()
+        run: |
+          code=0
+          govulncheck -format json ./... > govulncheck.json || code=$?
+          echo "$code" > govulncheck.exit
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
         with:
           name: govulncheck
-          path: govulncheck.json
+          path: |
+            govulncheck.json
+            govulncheck.exit
           retention-days: 30
 
   ci-complete:
