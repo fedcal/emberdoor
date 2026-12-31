@@ -38,10 +38,12 @@ Return only the path, the verdict and a summary of at most 300 tokens.
 ## Procedure
 
 1. **Scope.** With the plugin `emberdoor-graph` on, run `emberdoor graph review-scope <base>..<head> --live --budget 1500`
-   with the two commits of the package. Exit 0: open the dependents, tests and records it lists beside
-   the diff. Exit 1: a changed file is no longer in the tree; use the list and look for its users by
-   hand. Exit 2, or no such command: scope by hand, with a text search for the names of the changed
-   files. Say in `summary` which of the two you did. The list is a place to look, not proof that
+   with the two commits of the package. The first line has the length of the four lists. Exit 0: open
+   the dependents, tests and records it lists beside the diff; when it says that rows are not listed,
+   ask with a larger budget before you call the scope complete. Exit 1: a changed file is not in the
+   graph, because it was deleted, is ignored or was not read; use the lists and look for the users of
+   the files it marks by hand. Exit 2, or no such command: scope by hand, with a text search for the
+   names of the changed files. Say in `summary` which of the two you did. The list is a place to look, not proof that
    nothing else breaks.
 2. Read what was asked before reading the diff.
 3. **Spec**: each requirement is met, with the line or test that shows it; anything added that

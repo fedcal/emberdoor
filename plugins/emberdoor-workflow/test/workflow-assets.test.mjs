@@ -81,7 +81,7 @@ describe('emberdoor-workflow assets', () => {
     assert.equal(command, 'emberdoor graph review-scope <base>..<head> --live --budget 1500');
     const cli = fs.readFileSync(path.join(PLUGIN, '..', 'emberdoor-graph', 'lib', 'cli.mjs'), 'utf8');
     for (const word of ["'review-scope':", "'--live':", "'--budget':"]) assert.ok(cli.includes(word), `${word} is still there`);
-    for (const said of ['Exit 0:', 'Exit 1:', 'Exit 2, or no such command: scope by hand', 'not proof']) assert.ok(step.replace(/\s+/g, ' ').includes(said), said);
+    for (const said of ['Exit 0:', 'rows are not listed', 'Exit 1: a changed file is not in the graph, because it was deleted, is ignored or was not read', 'Exit 2, or no such command: scope by hand', 'not proof']) assert.ok(step.replace(/\s+/g, ' ').includes(said), said);
   });
 
   test('no text claims a mechanism that does not exist', () => {
