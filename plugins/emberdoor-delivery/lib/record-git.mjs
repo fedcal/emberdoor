@@ -7,6 +7,7 @@
  *     lastSeen()                { tip, fetchedAt }           without the network
  *     unfit()                   null | why nothing is read from this clone
  *     files(tip)                Map(path -> { mode, bytes })
+ *     branchTip(name)           { status, reason, commit }   the last pushed commit of a branch, fetched; null: not pushed
  *     fileAt(commit, path)      Buffer | null
  *     fetchHead()               { status, reason, commit }   the tip of the default branch
  *     mainLine(commit)          { commits, complete }        it and its first parents, the newest first
@@ -195,6 +196,13 @@ export function openRecord({ git, remote = 'origin', repository = null }) {
       if (state.status !== 'ok') return state;
       if (!state.head) return { status: 'could-not-measure', reason: 'the remote has no default branch' };
       return has(state.head) || (bring('HEAD') && has(state.head)) ? { status: 'ok', commit: state.head } : unreachable;
+    },
+    branchTip(name) {
+      const ref = `refs/heads/${name}`;
+      const r = online('ls-remote', [], [ref]);
+      if (!r.ok) return unreachable;
+      const tip = text(r).split('\n').map((l) => l.split('\t')).find(([, found]) => found === ref)?.[0] ?? null;
+      return !tip || has(tip) || (bring(ref) && has(tip)) ? { status: 'ok', commit: tip } : unreachable;
     },
     fileAt(commit, file) {
       const r = git(['cat-file', 'blob', `${commit}:${file}`]);

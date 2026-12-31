@@ -146,6 +146,8 @@ export const MESSAGES = Object.freeze({
   'client-not-installed': ({ program }) => `${program} is not installed, and the delivery file names no variable with a token that is set`,
   'client-failed': ({ program }) => `${program} could not be started, or its answer was too large`,
   'client-not-signed-in': ({ program }) => `${program} is not signed in. Sign in with ${program} yourself, then run this again`,
+  // Somebody else has the item of this worktree (lib/picked.mjs)
+  'taken-over': ({ detail }) => detail,
   // A crash is not a refusal
   'unexpected-error': ({ detail }) => `an unexpected error: ${detail}`,
 });

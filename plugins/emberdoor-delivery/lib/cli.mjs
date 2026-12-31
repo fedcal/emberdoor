@@ -16,6 +16,8 @@ import { observe, renderObserve } from './observe.mjs';
 import { oneBuild, renderOneBuild } from './one-build.mjs';
 import { hotfix, renderHotfix } from './hotfix-command.mjs';
 import { lines, renderLines } from './lines.mjs';
+import { pick, renderPick } from './pick.mjs';
+import { takenOver } from './picked.mjs';
 import { pipeline, renderPipelineCommand } from './pipeline-files.mjs';
 import { promote, renderPromote } from './promote.mjs';
 import { read } from './read.mjs';
@@ -73,6 +75,9 @@ export const USAGE = `emberdoor delivery: check and record the way to production
   emberdoor delivery evidence [--commit <id>] [--remote <name>] [--json]
         add the receipt of a commit to the record, without paths, names or arguments. It opens nothing
         alone: the run of your own CI on that commit has to be green as well
+  emberdoor delivery pick <item> [--files <a,b>] [--to <folder>] [--as <account id>] [--remote <name>] [--json]
+        a branch, a worktree and a brief for an item that is assigned. No model is started. Refused in a
+        shell that holds a credential of an environment. --files: what the work will touch
   emberdoor delivery start <item> [--model <id>] [--json]
         start Claude Code on one item without a person, on your account. First it prints what that will
         use, then waits for a yes. With nobody there it starts only when the delivery file sets a limit
@@ -82,6 +87,7 @@ export const USAGE = `emberdoor delivery: check and record the way to production
 
 /**
  * `flags` stand alone, `values` take the next argument, `key` is the one word a command may take.
+ * `anybody`: it may run in a worktree whose item somebody else has now.
  * `coded`: the `reason` of its JSON is a message with a code; in the other commands it is a sentence.
  */
 const COMMANDS = {
@@ -99,6 +105,7 @@ const COMMANDS = {
   lines: { values: ['environment'], key: 'required', run: lines, render: renderLines },
   'one-build': { key: 'required', run: oneBuild, render: renderOneBuild },
   evidence: { values: ['commit', 'remote'], run: evidence, render: renderEvidence },
+  pick: { values: ['files', 'to', 'as', 'remote'], key: 'required', run: pick, render: renderPick, anybody: true },
   start: { values: ['model'], key: 'required', run: start, render: renderStart },
   'verify-ledger': { flags: ['fetch'], values: ['remote'], run: verifyLedger, render: renderVerify },
 };
@@ -128,6 +135,12 @@ export async function run(args, { root, kernel, env = process.env, out = console
   const { json, ...options } = parsed;
   let report;
   try {
+    const gone = command.anybody ? null : await takenOver({ root, kernel, env, http });
+    if (gone) {
+      const reason = command.coded ? say('taken-over', { detail: gone }) : gone;
+      out(json ? JSON.stringify({ command: name, format: 1, verdict: 'refused', exitCode: 1, reason }, null, 2) : `Refused: ${gone} (exit 1)`);
+      return 1;
+    }
     report = await command.run({ root, kernel, env, http, person, tell: json ? errOut : out, quiet: Boolean(json) }, options);
   } catch (err) {
     // A crash is never a finding: nothing was measured.

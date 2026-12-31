@@ -15,6 +15,8 @@
  * Three kinds: `forge` answers `check --online`; `facts` gives the history of tasks and releases as the
  * neutral facts of lib/facts.mjs, and reads and writes the check on a commit:
  *   readTask(id), readRelease(id)  -> { status: 'ok', facts } | { status: 'not-found' } | { status, reason }
+ *   readItem(id)                   -> { status: 'ok', item: { title, text, requirement, criteria[], components[] } } | ...   optional: the brief
+ *                                     of `pick`. All of it is text from outside, and none of it goes into the record
  *   readEnvironment(id)            -> { status: 'ok', facts: { id, runs } } | ...   optional: without it nothing goes to production
  *   readCheck(commit)              -> { status: 'ok', check: { conclusion, summary } | null } | ...
  *   writeCheck(commit, check)      -> { status }

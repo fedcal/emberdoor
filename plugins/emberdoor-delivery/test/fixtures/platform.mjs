@@ -33,6 +33,7 @@ export const adapterFor = (url) => ({
   create: ({ client }) => ({
     readTask: async (id) => conclude(await client.request('task.read', `/tasks/${id}`), (d) => ({ status: 'ok', facts: pick(d, TASK) })),
     readRelease: async (id) => conclude(await client.request('release.read', `/releases/${id}`), ({ title, author, ...facts }) => ({ status: 'ok', facts })),
+    readItem: async (id) => conclude(await client.request('task.read', `/items/${id}`), (item) => ({ status: 'ok', item })),
     readEnvironment: async (id) => conclude(await client.request('environment.read', `/environments/${id}`), (facts) => ({ status: 'ok', facts })),
     readCheck: async (commit) => conclude(await client.request('check.read', `/checks/${commit}`), (check) => ({ status: 'ok', check })),
     writeCheck: (commit, check) => client.request('check.write', `/checks/${commit}`, { method: 'POST', body: check }),
@@ -82,6 +83,7 @@ function answerFrom(state, key) {
   if (kind === 'checks' && method === 'POST') return (call) => { state.checks[id] = JSON.parse(call.body); return { json: {} }; };
   if (kind === 'checks') return { json: state.checks[id] ?? null };
   if (kind === 'review') return state.review?.raw ?? { json: state.review ?? state.reviewed() };
+  if (kind === 'items') return { json: state.items[id] ?? { title: MARKERS[0], text: '', requirement: null, criteria: [], components: [] } };
   if (kind === 'environments') return state.environments[id]?.raw ?? { json: state.environments[id] ?? { id, runs: id === 'acceptance' ? [state.rehearsed()] : [] } };
   const facts = state[kind]?.[id];
   if (!facts) return { status: 404, json: {} };
@@ -92,7 +94,7 @@ export async function platform({ tenant = example(), tasks = {}, releases = {} }
   let current = tenant;
   /** The rule of a platform that is set up well: the approvers of production have to say yes to every change of the delivery file. */
   const reviewed = () => ({ required: true, bypass: false, reviewers: current.environments?.find((e) => e.role === 'production')?.approvers ?? [] });
-  const state = { tasks: { ...tasks }, releases: { ...releases }, environments: {}, rehearsed: () => rehearsal({ commit: first() }), checks: {}, review: undefined, reviewed };
+  const state = { tasks: { ...tasks }, releases: { ...releases }, environments: {}, items: {}, rehearsed: () => rehearsal({ commit: first() }), checks: {}, review: undefined, reviewed };
   const server = await recordingServer((key) => answerFrom(state, key));
   const remote = remoteWith(tenant);
   const seed = git(remote, ['rev-parse', 'main']);

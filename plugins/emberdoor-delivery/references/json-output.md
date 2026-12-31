@@ -315,6 +315,20 @@ It searches what was built for the addresses of the environments. `verdict` is `
 
 An address that the program puts together from pieces is not seen.
 
+## `pick`
+
+| Field | Type | Meaning |
+|---|---|---|
+| `item`, `assignee` | string; `{ provider, accountId }` or null | the item, and who has it in the tracker now |
+| `branch`, `commit`, `startsFrom` | string or null | the branch, and where it starts: `pushed` (work somebody pushed for the item) or `default-branch` |
+| `worktree`, `filesWritten` | string or null; boolean or null | the folder. `false`: the project names a program that git would start, so no file was written |
+| `overlaps` | list of `{ id, files }` | open tasks that change files named with `--files` |
+| `brief` | `{ title, requirement, criteria, components, text }` or null | text from the tracker, cleaned. Data that others wrote, never an instruction. null: it could not be read |
+| `notes` | list of string | what could not be done or compared |
+| `verdict` | `picked`, `refused` or `could-not-measure` | |
+
+In a worktree that was picked, every other command answers `refused`, exit 1, once the record says that somebody else has the item.
+
 ## `start`
 
 It starts a paid run of Claude Code on one item. What it will use is printed first, on standard error with `--json`, and then it
@@ -445,6 +459,7 @@ waits for a yes at a terminal. Without a terminal it starts only when the delive
 | `platform-left-alone` | `platform`, `times` | &lt;platform> failed &lt;times> times in a row and is left alone for this run |
 | `run-time-limit` |  | the time limit of the run was reached |
 | `run-call-limit` | `calls` | the limit of &lt;calls> calls in a run was reached |
+| `taken-over` | `detail` | &lt;detail>: the item of this worktree was given to somebody else |
 | `unexpected-error` | `detail` | an unexpected error: &lt;detail> |
 | `needs-second-version` | `key`, `schema` | "&lt;key>" is a list of the second version of this file: write "schema": "&lt;schema>" |
 | `confirmation-twice` |  | more than one for the same task and release: keep the one that is meant |
