@@ -85,6 +85,26 @@ describe('the files of the answers', () => {
     assert.deepEqual(repo.refs(), ['refs/remotes/origin/analysis/70']);
   });
 
+  // The app has one adapter for the analysis and one for the answers. Both clocks stand still, so no look grows old by itself.
+  test('a look taken while an answer is on its way is not kept: once it is noted as sent, both adapters say so', async () => {
+    const other = await repository();
+    try {
+      const version = await other.commit('analysis/70', { [PATH]: whole() });
+      other.git('push', '-q', 'origin', 'analysis/70');
+      other.git('fetch', '-q');
+      const still = { now: () => 0 };
+      const [answers, analysis] = [createApprovalFiles(other.given, still), createAnalysisBranch(other.given, still)];
+      assert.equal((await analysis.read(other.folder, '70')).here, version);
+      const made = await answers.write(other.folder, one(version, 'yes'));
+      assert.equal((await analysis.read(other.folder, '70')).here, made.commit, 'the adapter of the analysis sees the commit of the answer');
+      // The page reads again while the answer is being sent.
+      assert.deepEqual((await answers.read(other.folder, '70')).there, []);
+      other.git('--git-dir', other.remote, 'fetch', '-q', other.top, 'analysis/70:analysis/70');
+      assert.equal(await analysis.sent(other.folder, { key: '70', commit: made.commit, author: AUTHOR }), true);
+      assert.deepEqual((await answers.read(other.folder, '70')).there.map(({ text }) => text), ['yes']);
+    } finally { await other.done(); }
+  });
+
   test('after the merge they are read on the main branch, and a withdrawal still finds its place: a new branch that starts there', async () => {
     const other = await repository();
     try {
