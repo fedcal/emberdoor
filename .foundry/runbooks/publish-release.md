@@ -116,7 +116,7 @@ apply the rule. Patch below 10: add one to the patch. Patch is 10: next minor, p
 pull request (trap 5).
 
 At a minor bump (patch 0) the 30 verticals' `emberdoor-core` range is rewritten in the bump commit
-(`^0.3.0` now, `^0.4.0` at the next minor); step 3 lists the places.
+(`^0.4.0` now, `^0.5.0` at the next minor); step 3 lists the places.
 
 ### 2. Integrate the work into one release branch, in a worktree
 
@@ -165,7 +165,8 @@ All thirty-one plugins and the marketplace move to `VERSION` in one commit.
    **At a patch bump too:** `node scripts/release-tags.mjs --check` exits `1` when a range still allows a published core that cannot read a pack format or a register rule the plugin ships: raise that range to `VERSION`. It needs the tags (`git fetch --tags`).
 3. `CHANGELOG.md`: turn `## [Unreleased]` into `## [X.Y.Z] — YYYY-MM-DD` and add an empty
    `## [Unreleased]` above it. Compare the new section with every earlier released section and delete
-   each bullet already released (trap 9). The two site changelog pages are generated from this file
+   each bullet already released (trap 9; `release-tags --check` exits 1 on it, and 2 while the previous
+   release has no tag here: tag it first). The two site changelog pages are generated from this file
    (step 4); never edit them by hand.
 4. Present-tense version statements: `ROADMAP.md` (line 3), the READMEs, the site pages
    `project/security.md`, `project/faq.md` and `index` (EN and IT), and
@@ -227,12 +228,12 @@ The whole suite in a bare environment, with no `claude` on `PATH` (a CI runner h
 
 ```bash
 BARE=$(mktemp -d); mkdir "$BARE/bin" "$BARE/home"; ln -s "$(command -v node)" "$BARE/bin/node"; ln -s "$(command -v npm)" "$BARE/bin/npm"
-(cd "$REL" && env -i HOME="$BARE/home" PATH="$BARE/bin:/usr/bin:/bin:/sbin" TMPDIR="${TMPDIR:-/tmp}" sh -c \
+(cd "$REL" && env -i HOME="$BARE/home" PATH="$BARE/bin:/usr/bin:/bin:/sbin:/usr/sbin" TMPDIR="${TMPDIR:-/tmp}" sh -c \
   "if command -v claude; then echo 'claude is on PATH: not bare'; exit 2; fi; node --test --test-timeout=600000 'plugins/*/test/*.test.mjs'" </dev/null)
 ```
 
 `/sbin` is on that `PATH` because macOS keeps `sha256sum` there, and the deploy template tests need it, as
-on a runner. `TMPDIR` is passed on because `env -i` would move the temporary folder to `/tmp`, which is not
+on a runner; `/usr/sbin` because macOS keeps `lsof` there, which the stuck-command tests need (0.4.0). `TMPDIR` is passed on because `env -i` would move the temporary folder to `/tmp`, which is not
 where a macOS account or runner keeps it.
 
 Expected: exit 0, `fail 0`. Exit 2 means `claude` is still reachable and nothing was measured. A test

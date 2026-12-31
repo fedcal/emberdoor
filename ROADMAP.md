@@ -1,6 +1,6 @@
 # Emberdoor roadmap
 
-Emberdoor is at **`0.3.10`**, released on 2026-12-31. This document says what has to be
+Emberdoor is at **`0.4.0`**, released on 2026-12-31. This document says what has to be
 **true** before each version number moves, and in what order the work is done. It does not say
 when. Every criterion below is measured or observed, and none of them is scheduled.
 
@@ -623,7 +623,7 @@ gate no release can honour on a fixed date; the new one makes the number a plain
 - **Ranges.**
   - A patch keeps every vertical's `emberdoor-core` range valid. Under SemVer a caret on `0.x` pins
     the minor: `^0.3.0` accepts every `0.3.x` and no `0.4.x`.
-  - Each minor bump must rewrite **every** range to the new minor (`^0.3.0` now, `^0.4.0` at the next
+  - Each minor bump must rewrite **every** range to the new minor (`^0.4.0` now, `^0.5.0` at the next
     minor) in the same commit. A vertical pinned `^0.2.0` does not accept kernel `0.3.0`, so users
     update the kernel and the verticals together.
   - Every release that bumps a minor therefore carries this check:

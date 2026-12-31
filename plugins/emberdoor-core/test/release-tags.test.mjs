@@ -9,7 +9,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
-import { fileURLToPath } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 
 import { parseArgs, findViolations, tagNames, MeasureError } from '../../../scripts/release-tags.mjs';
 
@@ -193,6 +193,76 @@ describe('--check, what the lowest allowed core can read', () => {
     assert.equal(open.code, 0);
     assert.match(open.err, /not measured/);
     assert.equal(run(root, '--check', '--tag', 'v1.2.4').code, 2);
+
+describe('--check, released sections', () => {
+  const log = (top) => `# Changelog\n\n## [Unreleased]\n\n${top}`;
+  const OLD = '## [1.2.2] — 2025-12-01\n\n- a\n- b\n';
+  const NOW = '## [1.2.3] — 2026-01-01\n\n- x\n\n';
+
+  /** The fixture plus an older section that its tag released. */
+  const released = () => {
+    const root = makeRepo();
+    write(root, 'CHANGELOG.md', log(NOW + OLD));
+    git(root, 'add', '-A');
+    git(root, 'commit', '-q', '-m', 'older section');
+    git(root, 'tag', 'v1.2.2');
+    return root;
+  };
+  const check = (root, changelog) => {
+    write(root, 'CHANGELOG.md', changelog);
+    return run(root, '--check');
+  };
+
+  test('equal to its tag exits 0, and new entries under [Unreleased] do not count', () => {
+    const r = check(released(), log(`- new\n\n${NOW}${OLD}`));
+    assert.equal(r.code, 0, r.err);
+  });
+
+  test('a bullet added to a released section exits 1 and names the section', () => {
+    const r = check(released(), log(`${NOW}${OLD}- late\n`));
+    assert.equal(r.code, 1);
+    assert.match(r.err, /section \[1\.2\.2\] differs/);
+  });
+
+  test('a released section that was removed exits 1', () => {
+    const r = check(released(), log(NOW));
+    assert.equal(r.code, 1);
+    assert.match(r.err, /no section \[1\.2\.2\]/);
+  });
+
+  test('a section whose tag cannot be read exits 2, never 0', () => {
+    const r = check(makeRepo(), log(NOW + OLD));
+    assert.equal(r.code, 2, r.err);
+    assert.match(r.err, /\[1\.2\.2\].*v1\.2\.2 cannot be read/);
+  });
+
+  test('the version of the manifests without a tag is named and does not count', () => {
+    const r = check(released(), log(NOW + OLD));
+    assert.equal(r.code, 0, r.err);
+    assert.match(r.out, /\[1\.2\.3\] not tagged yet/);
+  });
+
+  test('a shallow clone has no tags and exits 2; a clone with the whole history exits 0', () => {
+    const origin = released();
+    write(origin, 'extra.txt', 'x');
+    git(origin, 'add', '-A');
+    git(origin, 'commit', '-q', '-m', 'after the tag');
+    const clone = (...args) => {
+      const to = tmp('release-tags-clone-');
+      git(origin, 'clone', '-q', ...args, pathToFileURL(origin).href, to);
+      return run(to, '--check');
+    };
+    assert.equal(clone('--depth', '1').code, 2);
+    const full = clone();
+    assert.equal(full.code, 0, full.err);
+  });
+
+  test('once its tag exists, the version itself is compared too', () => {
+    const root = released();
+    git(root, 'tag', 'v1.2.3');
+    const r = check(root, log(`## [1.2.3] — 2026-01-01\n\n- y\n\n${OLD}`));
+    assert.equal(r.code, 1);
+    assert.match(r.err, /\[1\.2\.3\] differs/);
   });
 });
 

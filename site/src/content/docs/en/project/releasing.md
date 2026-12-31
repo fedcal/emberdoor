@@ -19,7 +19,7 @@ release usable and checkable, and both are now automated:
 
 - A user's `claude plugin update` installs a new copy only when `version` in `plugin.json` changed,
   so every release bumps all 35 plugins.
-- A dependency range such as `emberdoor-core ^0.3.0` resolves against git tags named
+- A dependency range such as `emberdoor-core ^0.4.0` resolves against git tags named
   `<plugin-name>--v<version>` on this repository, so every release also carries one for each of the 35 plugins.
 
 Sources: [publish](https://code.claude.com/docs/en/plugins/publish) and
@@ -30,8 +30,8 @@ Sources: [publish](https://code.claude.com/docs/en/plugins/publish) and
 Numbering rolls over after patch 10: `0.2.9`, `0.2.10`, `0.3.0`, `0.3.1` … `0.3.10`, `0.4.0` …, so
 a minor holds at most eleven releases and there is no `0.2.11`. A version number does not mark a
 roadmap phase; phases are named in the roadmap. Because a caret on `0.x` pins the minor, **every
-release that starts a new minor rewrites every `emberdoor-core` range in the same commit** (`^0.3.0`
-now, `^0.4.0` at the next minor), and users update the kernel and the verticals together
+release that starts a new minor rewrites every `emberdoor-core` range in the same commit** (`^0.4.0`
+now, `^0.5.0` at the next minor), and users update the kernel and the verticals together
 (`ADR-0007`, `docs/adr/`). Work out the number from this rule before the bump commit.
 
 ## The flow

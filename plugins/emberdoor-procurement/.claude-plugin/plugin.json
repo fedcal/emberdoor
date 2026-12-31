@@ -2,7 +2,7 @@
   "$schema": "https://json.schemastore.org/claude-code-plugin-manifest.json",
   "name": "emberdoor-procurement",
   "displayName": "Emberdoor Procurement",
-  "version": "0.3.10",
+  "version": "0.4.0",
   "description": "Know every supplier: owner, data, contract, renewal and notice. Reports what is late and what a missed service level is worth.",
   "author": {
     "name": "Federico Calò",
@@ -28,7 +28,7 @@
   "dependencies": [
     {
       "name": "emberdoor-core",
-      "version": "^0.3.9"
+      "version": "^0.4.0"
     }
   ],
   "defaultEnabled": false
