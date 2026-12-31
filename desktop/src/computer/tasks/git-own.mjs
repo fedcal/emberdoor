@@ -9,11 +9,13 @@ import path from 'node:path';
 import { ownWriter } from './program.mjs';
 
 const LOCAL_MS = 20_000;
-const QUIET = {
-  GIT_CONFIG_GLOBAL: os.devNull, GIT_CONFIG_NOSYSTEM: '1', GIT_TERMINAL_PROMPT: '0', GIT_ASKPASS: '', GIT_OPTIONAL_LOCKS: '0', GIT_NO_LAZY_FETCH: '1', GIT_NO_REPLACE_OBJECTS: '1', LC_ALL: 'C',
+/** git's own name for nothing, on every system: Node's `os.devNull` is `\\.\nul` on Windows, which git does not open. */
+const NOTHING = '/dev/null';
+export const QUIET = {
+  GIT_CONFIG_GLOBAL: NOTHING, GIT_CONFIG_NOSYSTEM: '1', GIT_TERMINAL_PROMPT: '0', GIT_ASKPASS: '', GIT_OPTIONAL_LOCKS: '0', GIT_NO_LAZY_FETCH: '1', GIT_NO_REPLACE_OBJECTS: '1', LC_ALL: 'C',
 };
 /** For the few steps in the project's own repository, whose settings are read. */
-export const HOOKS_OFF = Object.freeze(['-c', `core.hooksPath=${os.devNull}`, '-c', 'core.fsmonitor=false']);
+export const HOOKS_OFF = Object.freeze(['-c', `core.hooksPath=${NOTHING}`, '-c', 'core.fsmonitor=false']);
 
 /** The project can keep a list of its commits beside them (`objects/info/commit-graph`), and git believes it without looking at the commits. */
 const NO_LIST = Object.freeze(['-c', 'core.commitGraph=false']);

@@ -94,7 +94,9 @@ test('however the process ends, the end is said once, and only when it is gone',
     'it crashes': [[{ crash: true }], ['program-ended']],
     'it leaves with an error': [[{ exit: 1 }], ['program-ended']],
     'it leaves without a result': [[{ exit: 0 }], ['program-ended']],
-    'it closes its output and stays': [[{ hush: true }], ['program-ended']],
+    // Not on Windows: Node does not let the stand-in close its own standard output there (libuv leaves 0, 1 and 2 open),
+    // so it cannot play a program that does it.
+    ...(WINDOWS ? {} : { 'it closes its output and stays': [[{ hush: true }], ['program-ended']] }),
     'it has done its work and stays': [[result()], ['program-ended']],
     'its result is an error': [[result({ is_error: true }), { exit: 1 }], ['program-ended']],
   };
@@ -102,7 +104,7 @@ test('however the process ends, the end is said once, and only when it is gone',
     const bench = await createBench(t, { work, limits: { ...SOON, leaveMs: 200 } });
     const wasThere = [];
     assert.deepEqual(await bench.start({ say: (news) => { if (news?.kind === 'run-ended') wasThere.push(isThere(bench.pids[0])); bench.said.push({ news }); } }), { state: 'started' }, name);
-    await bench.over();
+    await bench.over().catch((error) => { throw new Error(`${name}: ${error.message}`); });
     await later(50);
     assert.deepEqual([bench.ended(), wasThere], [ended, [false]], name);
     assert.deepEqual(await readdir(bench.data), [], name);

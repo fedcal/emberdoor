@@ -1,8 +1,10 @@
 /** The files of the answers to an analysis, on a real repository with its platform beside it, and which of them count. */
 import { after, before, describe, test } from 'node:test';
 import assert from 'node:assert/strict';
+import { spawnSync } from 'node:child_process';
 import { createAnalysisBranch } from '../../src/computer/tasks/analysis-branch.mjs';
 import { createApprovalFiles } from '../../src/computer/tasks/approval-files.mjs';
+import { HOOKS_OFF, QUIET } from '../../src/computer/tasks/git-own.mjs';
 import { repository } from '../tasks/analysis-repo.mjs';
 import { whole } from '../tasks/analysis-text.mjs';
 import { approvalsWorld } from '../tasks/approvals.mjs';
@@ -21,6 +23,12 @@ describe('the files of the answers', () => {
   before(async () => { repo = await repository(); });
   after(() => repo.done());
   const fresh = () => { files = createApprovalFiles(repo.given); branch = createAnalysisBranch(repo.given); };
+
+  // First, and with what git says: the app reads git's refusals without their text.
+  test('git takes the settings that the app gives it', () => {
+    const { status, stderr } = spawnSync('git', [...HOOKS_OFF, '-C', repo.folder, 'rev-parse', '--git-dir'], { env: { ...repo.given.env, ...QUIET }, encoding: 'utf8' });
+    assert.equal(status, 0, stderr);
+  });
 
   test('there is none without a branch, and in a folder that is no repository', async () => {
     fresh();
