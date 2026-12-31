@@ -250,6 +250,9 @@ Ogni limite indica dove il comportamento è documentato.
   riconosciuta. La tua cartella home qui non conta mai come progetto, nemmeno sotto git, perché ciò che vi
   è installato è tuo. Se la tua cartella home è proprio il progetto, Emberdoor può quindi avviare un `git`
   o un `claude` che si trova lì.
+- **Un comando lunghissimo è rifiutato senza essere letto.** Un comando di shell oltre i 100.000 caratteri è
+  negato anche quando è innocuo. Scrivilo in un file di script ed esegui lo script: il gate vede allora solo il
+  comando che lo avvia.
 - **Processi figli.** Un processo avviato da un comando può scrivere file che nessun hook vede. Per il gate `node build.js` è un solo comando, anche se lo script chiama `fs.rmSync` su un albero di directory.
 
 Gli hook sono una cintura di sicurezza, non una sandbox. Se ti serve isolamento, esegui Claude Code
@@ -276,8 +279,8 @@ versione precedente ne ha lasciati uscire con 0 ben 70.
   contati, e danno uscita 0 quando nessuno li nomina e sono dati, documenti o fuori dalle cartelle
   dell'agente.
 - La prima parte non è finita (M96): il criterio sui codici di uscita attende una revisione indipendente;
-  lo schema del SARIF è scaricato dalla CI e non è nel repository; l'analisi di Emberdoor stesso in CI non è bloccante;
-  `emberdoor doctor --security` non esiste. Non c'è un tasso generale di
+  lo schema del SARIF è scaricato dalla CI e non è nel repository; l'analisi di Emberdoor stesso in CI non è bloccante.
+  Non c'è un tasso generale di
   rilevamento o di falsi positivi: l'unica misura sono i campioni di un revisore, e di quelli scritti per le
   regole più recenti ne sono stati colti 16 su 70.
 

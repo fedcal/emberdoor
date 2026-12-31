@@ -244,6 +244,8 @@ Each limit below names where the behaviour is documented.
   neither, opened from a subfolder, a folder beside it is not recognised. Your home folder never counts as
   a project here, even under git, because what is installed there is yours. If your home folder is the
   project itself, Emberdoor can therefore start a `git` or `claude` that is in it.
+- **A very long command is refused unread.** A shell command over 100,000 characters is denied, even when it is
+  harmless. Write it to a script file and run the script: the gate then sees only the command that starts it.
 - **Child processes.** A process that a command starts can write files that no hook sees. `node build.js` is one command to the gate, even if the script calls `fs.rmSync` on a directory tree.
 
 Hooks are a seatbelt, not a sandbox. If you need isolation, run Claude Code in a container or a
@@ -266,8 +268,8 @@ code is harmless: on one reviewer's set of 127 malicious samples, an earlier bui
 - What it cannot read it names, with exit 2; files it identifies and does not judge are counted, and
   give exit 0 when nothing names them and they are data, documents or outside the agent folders.
 - The first slice is not finished (M96): the exit-code box awaits an independent review; the SARIF
-  schema is fetched by CI and is not in the repository; the self-scan in CI is non-blocking;
-  there is no `emberdoor doctor --security`. There is no general detection or false-positive rate: one
+  schema is fetched by CI and is not in the repository; the self-scan in CI is non-blocking.
+  There is no general detection or false-positive rate: one
   reviewer's samples are the only measure, and on those written for the newer rules 16 of 70 were caught.
 
 The full list is on [the scan page](/en/how-to/scan-agent-surface/#what-it-does-not-see).
