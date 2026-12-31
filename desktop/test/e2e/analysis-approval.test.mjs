@@ -34,7 +34,7 @@ const TITLE = 'Export the bookings of a month';
 const BRANCH = 'analysis/70';
 const FOLDER = 'docs/tasks/70';
 const REASON = 'The estimate leaves out the old bookings';
-const ISSUE = { number: 70, title: TITLE, body: 'The shops write them down by hand.', state: 'open', state_reason: null, updated_at: '2026-12-24T09:00:00Z', html_url: `https://github.com/${PLACE}/issues/70`, assignees: [{ id: 9919, login: 'marta' }], labels: [], milestone: null, comments: 0 };
+const ISSUE = { number: 70, repository_url: `https://api.github.com/repos/${PLACE}`, title: TITLE, body: 'The shops write them down by hand.', state: 'open', state_reason: null, updated_at: '2026-12-24T09:00:00Z', html_url: `https://github.com/${PLACE}/issues/70`, assignees: [{ id: 9919, login: 'marta' }], labels: [], milestone: null, comments: 0 };
 const RULES = JSON.stringify({ schema: 'task-rules.v1', members: [LUCA], approvers: { analysis: [MARTA] } });
 /** The app looks at the branches again after two seconds (FRESH_MS in computer/tasks/analysis-branch.mjs). */
 const LOOKED_MS = 2_100;
@@ -142,7 +142,7 @@ describe('the answer to an analysis', { skip }, () => {
     await open('approval-press');
     const stops = await stopsOf(s);
     assert.deepEqual(stops.filter(({ free }) => !free), []);
-    assert.deepEqual(stops.slice(-2).map(({ id }) => id), ['read-to-approve', 'approve-analysis']);
+    assert.deepEqual(stops.slice(-3).map(({ id }) => id), ['read-to-approve', 'approve-analysis', 'sync-read']);
   });
 
   test('before a yes it is whole in both themes, wide and narrow', () => drawn('before a yes', 'approval-press'));
