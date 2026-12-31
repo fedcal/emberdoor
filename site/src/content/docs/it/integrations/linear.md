@@ -4,7 +4,7 @@ description: "Leggere le issue Linear e la loro cronologia in un formato comune,
 sidebar:
   order: 6
   label: "Linear"
-last_reviewed: "2026-12-24"
+last_reviewed: "2026-12-31"
 ---
 
 Leggere le issue Linear e la loro cronologia in un formato comune, tramite l'API di Linear con una tua chiave.

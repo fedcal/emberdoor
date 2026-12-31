@@ -19,17 +19,46 @@ lockstep: un solo numero di rilascio, un solo tag `vX.Y.Z`.
 
 ## [Unreleased]
 
+### Added
+
+- **Claude asks before it commits on the default branch (#270).** The question names the branch and says how to make a
+  work branch. The project chooses with `defaultBranchCommit`: `"ask"` (the default), `"deny"` or `"off"`. The
+  repository says which branch is the default, not the name alone; when it does not, the commit passes and Emberdoor
+  says so once in the session. The first commit of a repository is not asked about. **In a session that nobody watches
+  (`claude -p`) the question is a refusal:** a job that commits on that branch needs a work branch, or `"off"`.
+- **Two more questions of the shell gate (#270, #183).** `git-discard-work`: a forced `git worktree remove`,
+  `git branch -D`, `git checkout -- .` or `git restore .`, and `git stash -u`. `project-folder-removal`: `rm -r` or `mv`
+  of the folder that holds the project, with no override. Each message names the careful form.
+- **Claude asks before it switches the gates off in the settings of Claude Code (#269).** `hooks-off`: a Write, an Edit or
+  a shell command that sets `disableAllHooks`, or a plugin of Emberdoor to `false`, in a settings file that holds in the
+  session. A shell command that does not say what such a file will hold is asked about too. No override.
+
 ### Security
 
 - The shell check on Emberdoor's own settings is stricter, so a harmless call can be refused more often. The refusal says
   how to go on with a copy such as `config.json.bak`. It is still a guard, not a wall
   ([limits](https://emberdoor.federicocalo.dev/en/start/limits/)).
+- The shell rules also read the commands that inline code of `python3`, `node`, `ruby`, `perl` or `php` starts, with
+  their words in one text or in a list, on the command line or in a heredoc the program reads (#181).
 
 ### Changed
 
 - The refusal of `emberdoor-config-write` now also says how to read a file in another program's folder whose name only
   ends in `.emberdoor`, such as `com.example.emberdoor`: with the Read tool or a plain `cat` (#408). A `python3 -c` or
   `node -e` that names a settings file there is still refused, also when it only reads.
+
+### Fixed
+
+- The connector gate classes by what they do some tools it had wrong (#303). GitHub's `actions_run_trigger` and Atlassian's
+  `executeDestructive` are now `irreversible`. Readings are no longer asked about: `issue_read`, `pull_request_read`,
+  `actions_get` and `actions_list` on a server named for GitHub, `discover` and `executeRead` on one named for Atlassian,
+  and names that begin with the server's own, such as `slack_read_channel`.
+- A database address with a placeholder as its whole password is no longer refused as a secret: `REDACTED`,
+  `<your-password>`, `${DB_PASSWORD}`, `$DB_PASSWORD`. The refusal of a real one now shows an example that passes (#314).
+- Fewer honest commands are refused because they name Emberdoor's settings beside other work: a target with a variable in
+  it passes when every value that the command gives the variable leads to another file (#294), and so does a read inside a double-quoted `$(…)` when
+  the whole command only reads (#230). What cannot be proved stays refused; the
+  [gates page](https://emberdoor.federicocalo.dev/en/reference/gates/) says what to write instead.
 
 ## [0.3.9] — 2026-12-31
 

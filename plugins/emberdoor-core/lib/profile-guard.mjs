@@ -27,7 +27,7 @@ import { hasState } from './state-folders.mjs';
  *
  * guardConfig is an ALLOW-LIST (re-review of e42bd85, F1b): a key applies only when this module
  * knows how to rank it.
- *  - `enforcement` (off < warn < gate), `lateralStrike` (off < warn < block), `scale` (the order in
+ *  - `enforcement` (off < warn < gate), `lateralStrike` (off < warn < block), `defaultBranchCommit` (off < ask < deny), `scale` (the order in
  *    the shipped profiles/scales.json; an unknown id ranks strictest): a lower value is withheld;
  *  - `protectedPaths`: the union, never narrowed;
  *  - `handoffSummaryTokenBudget`: a larger budget is looser, withheld;
@@ -89,6 +89,7 @@ export function unsafeProjectRoot(root, homes = homeDirs()) {
 const ORDERS = {
   enforcement: ['off', 'warn', 'gate'],
   lateralStrike: ['off', 'warn', 'block'],
+  defaultBranchCommit: ['off', 'ask', 'deny'],
 };
 const NEUTRAL = new Set(['indexTokenBudget', 'memoryRetrieval', 'tokenBudgets']);
 

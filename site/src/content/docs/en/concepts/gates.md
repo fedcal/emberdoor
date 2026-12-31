@@ -13,9 +13,11 @@ A gate is a hook that inspects an action and returns a decision. Every blocking 
 | Gate | Hook event | Decision | Page |
 |---|---|---|---|
 | Nine Bash rules: `emberdoor-config-write`, `rm-recursive-force`, `git-push-force`, `git-reset-hard-remote`, `git-clean-force`, `db-drop`, `chmod-777`, `curl-pipe-shell`, `history-rewrite` | `PreToolUse` on `Bash` and `PowerShell`; `PreSkillShellCommand` | deny (ask at `warn`, except skill-injected: deny) | [index](/en/reference/gates/) |
+| Work git can throw away, a commit on the default branch, removal of the project folder | `PreToolUse` on `Bash` and `PowerShell`; `PreSkillShellCommand` | ask, also at `warn`; the project can set `defaultBranchCommit` to `deny` or `off` | [git-discard-work](/en/reference/gates/git-discard-work/), [git-commit-default-branch](/en/reference/gates/git-commit-default-branch/), [project-folder-removal](/en/reference/gates/project-folder-removal/) |
 | Secret detectors (ten formats) | `PreToolUse` on `Write`, `Edit`, `NotebookEdit`; on `Bash` and `PowerShell` for content a command writes inline ([Shell writes](#shell-writes-pretooluse-and-preskillshellcommand-on-bash-and-powershell)) | deny | [secrets](/en/reference/gates/secrets/) |
 | Protected paths | same, for the write targets a shell command names | ask | [protected-path](/en/reference/gates/protected-path/) |
 | Emberdoor's own config files | `PreToolUse` on `Write`, `Edit`, `NotebookEdit` | ask, always | [emberdoor-config](/en/reference/gates/emberdoor-config/) |
+| Settings of Claude Code that switch the hooks off | `PreToolUse` on `Write`, `Edit`, `Bash` and `PowerShell` | ask, always | [hooks-off](/en/reference/gates/hooks-off/) |
 | Read before write | same | ask | [read-before-write](/en/reference/gates/read-before-write/) |
 | Connector gate | `PreToolUse` on `mcp__.*` | ask; deny under `scale: enterprise` without an approver | [connector](/en/reference/gates/connector/) |
 | Completion claims | `Stop`, `SubagentStop` | block for a short list of phrases, else a receipt | [verify-before-claiming](/en/reference/gates/verify-before-claiming/) |
@@ -146,7 +148,7 @@ An entry names the gate id, a reason and an expiry date:
 { "overrides": [ { "gate": "git-push-force", "reason": "Rewriting release/2.3; not shared yet", "expires": "2026-09-10" } ] }
 ```
 
-- Overridable ids: eight of the nine Bash rule ids (all but `emberdoor-config-write`), `protected-path` (one id for the whole list) and `read-before-write`. `emberdoor-config-write`, secrets, `emberdoor-config`, `verify-before-claiming`, `subagent-firewall`, the connector gate, `command-too-long` and `unreadable-input` have no override id; each page names its config switch.
+- Overridable ids: eight of the nine Bash rule ids (all but `emberdoor-config-write`), `git-discard-work`, `git-commit-default-branch`, `protected-path` (one id for the whole list) and `read-before-write`. `emberdoor-config-write`, secrets, `emberdoor-config`, `hooks-off`, `verify-before-claiming`, `subagent-firewall`, the connector gate, `command-too-long` and `unreadable-input` have no override id; each page names its config switch.
 - The first entry for an id wins. An entry whose `expires` is past, missing, or not a `YYYY-MM-DD` date does not apply: a permanent override is not expressible.
 - An override counts only when every governing `.emberdoor/` has it active.
 - Using one for a Bash rule records `gate_override_used` with the length and a hash of your reason, never its text. `emberdoor doctor` fails on expired entries still in the file.

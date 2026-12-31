@@ -29,6 +29,9 @@ export function withOutputs(word) {
 const after = (word, mark) => word.slice(word.lastIndexOf(mark) + 1);
 /** The last part, and it from its first unknown text on: the start before that can be a folder. */
 const lastParts = (word) => { const last = after(word, '/'); return last.indexOf(SUBST) > 0 ? [last, last.slice(last.indexOf(SUBST))] : [last]; };
+/** Is the last part of a written-out path the name of one of the state files, or can it be? */
+export const endsAsStateFile = (word) => NAMES.some((name) => globCouldBe(foldName(toPosix(word).split('/').at(-1)), name));
+
 /** Can the last part of this word be the name of such a file, whatever its variables hold? Most cannot. */
 export function canEndAsStateFile(word) {
   if (!OPEN.test(word)) return false;

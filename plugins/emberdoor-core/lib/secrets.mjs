@@ -70,6 +70,18 @@ export const DOCUMENTED_EXAMPLES = Object.freeze([
   'AKIAI44QH8DHBEXAMPLE',                      // AWS documentation example access key id
 ]);
 
+/**
+ * What may stand for the whole password of a database address (#314). A closed list, short on purpose: each entry is a
+ * form that nobody has as a password, and a password that only contains one is refused as before. A bare `$NAME` must
+ * be in capitals and say what it holds, since `$ecret` is a password that people do choose.
+ */
+const PLACEHOLDER = /^(?:REDACTED|\[REDACTED\]|<[A-Za-z]+(?:[-_][A-Za-z]+)*>|\$\{[A-Za-z_][A-Za-z0-9_]*\}|\$(?=[A-Z_]*(?:PASS|PWD|SECRET|TOKEN|KEY|CRED))[A-Z_]+)$/;
+/** The rest of an address, up to where its password can no longer go on: an `@` before that is a part of the password. */
+const HOST_ENDS = /^[^\s/?#\\@]{0,500}(?:[\s/?#\\]|$)/;
+const MAX_REST = 1_000;
+/** Is the password of the address `match` a placeholder, and nothing else? `rest` is the text that follows it. */
+export const isPlaceholderUrl = (match, rest) => PLACEHOLDER.test(/:([^:@]*)@$/.exec(match)?.[1] ?? '') && HOST_ENDS.test(rest.slice(0, MAX_REST));
+
 const isTokenChar = (c) => (c >= 48 && c <= 57) || (c >= 65 && c <= 90) || (c >= 97 && c <= 122) || c === 45 || c === 95;
 const isWordChar = (c) => isTokenChar(c) && c !== 45;
 const runEnd = (text, i) => { let k = i; while (k < text.length && isTokenChar(text.charCodeAt(k))) k += 1; return k; };
@@ -114,6 +126,14 @@ export function secretMatches(detector, content) {
   const text = String(content);
   if (detector.id === 'jwt') return jwtSpans(text, { wordBounded: true }).map(([a, b]) => text.slice(a, b));
   return [...text.matchAll(new RegExp(detector.re.source, `${detector.re.flags.replace('g', '')}g`))].map((m) => m[0]);
+}
+
+const isDocumented = (value) => DOCUMENTED_EXAMPLES.some((example) => value.includes(example));
+/** Does `content` hold a match of this detector that is neither a vendor's example nor a placeholder? */
+export function holdsSecret(detector, content) {
+  const text = String(content);
+  if (detector.id !== 'connection-string') return secretMatches(detector, text).some((m) => !isDocumented(m));
+  return [...text.matchAll(new RegExp(detector.re.source, 'g'))].some((m) => !isDocumented(m[0]) && !isPlaceholderUrl(m[0], text.slice(m.index + m[0].length, m.index + m[0].length + MAX_REST)));
 }
 
 export const REDACTED = '[REDACTED]';

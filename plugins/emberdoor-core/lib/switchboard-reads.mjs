@@ -451,3 +451,25 @@ export function namesWithoutProof(command, { pwsh = false, text = command, cwd =
   // A command that only reads can still write what it prints into a file that another program starts.
   return (storesName(commands) || !commands.every((c) => onlyReads(c, moved))) && !((!named || stays(false)) && (!parts || stays(true)));
 }
+
+/** Programs that a double-quoted `$(…)` may hold when it names the files: none has a use that writes, but for the proofs asked. */
+const INSIDE = new Set([...READERS, 'sort', 'uniq', 'diff', 'tree', 'find', 'awk', 'base64', 'printf', 'test', '[']);
+const GIT_INSIDE = new Set(['status', 'diff', 'log', 'show', 'ls-files', 'ls-tree', 'check-ignore', 'cat-file', 'rev-parse', 'blame', 'grep', 'branch']);
+function readsInside({ words, targets, heredocs }) {
+  const [first, ...args] = words;
+  if (!first?.plain || heredocs.length || !targets.every((t) => t.text === '/dev/null' || /^&?\d$/.test(t.text))) return false;
+  if (first.text === 'git') return Boolean(args[0]?.plain) && GIT_INSIDE.has(args[0].text);
+  return INSIDE.has(first.text) || (first.text === 'sed' && sedOnlyReads(args.map((a) => a.text)));
+}
+/**
+ * Is every command of `text` proven to only read, also the ones in a double-quoted `$(…)` (issue #230)? Those are not
+ * parsed by lib/switchboard-write.mjs, so fewer programs count, in there and beside it: none that writes a file.
+ */
+export function provenToRead(text, cwd = '') {
+  if (text.includes('`') || IN_STATE_DIR.test(foldName(toPosix(cwd)))) return false;
+  const { ok, commands: found } = scan(text, { wide: true });
+  if (!ok) return false;
+  const commands = withKnownPaths(found);
+  if (commands.some((c) => c.words.some((w) => w.text === 'cd')) || storesName(commands)) return false;
+  return commands.every((c) => onlyReads(c, false) && (readsInside(c) || (!c.targets.length && c.words.every((w) => ASSIGNMENT.test(w.text)))));
+}

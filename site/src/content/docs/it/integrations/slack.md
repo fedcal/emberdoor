@@ -4,7 +4,7 @@ description: "Decidere quali eventi meritano un messaggio Slack, progettarlo e p
 sidebar:
   order: 4
   label: "Slack"
-last_reviewed: "2026-12-24"
+last_reviewed: "2026-12-31"
 ---
 
 Decidere quali eventi meritano un messaggio Slack, progettarlo e pubblicarlo con una tua app Slack.

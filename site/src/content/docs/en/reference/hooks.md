@@ -189,7 +189,9 @@ If this is a placeholder, make it obviously fake (e.g. "REDACTED") or use a .exa
 ```
 
 This gate has **no override**. If the value is a placeholder, make it obviously fake or move it to
-a `.example` file; if it is real, it should not be in a tracked file at all.
+a `.example` file; if it is real, it should not be in a tracked file at all. In a database
+address the placeholder must be the whole password: `REDACTED`, `<your-password>`, `${DB_PASSWORD}` or
+`$DB_PASSWORD`. The message then gives an example that passes.
 
 ### Protected paths — escalate
 
@@ -203,6 +205,14 @@ Changes here affect CI, dependency integrity or applied migrations. Confirm this
 ```
 
 Overridable with the gate id `protected-path`.
+
+### Work that can be lost, and a commit on the default branch — escalate
+
+The shell gate asks before a git command that can throw work away
+([git-discard-work](/en/reference/gates/git-discard-work/)), before `git commit` on the default branch
+([git-commit-default-branch](/en/reference/gates/git-commit-default-branch/)) and before the folder of the project is
+deleted or moved ([project-folder-removal](/en/reference/gates/project-folder-removal/)). In headless mode the ask is a
+denial, and the message says how to go on. A project sets the level for commits with `defaultBranchCommit`.
 
 ### A person's decision — escalate
 
@@ -450,7 +460,8 @@ Rule-based gates read `.emberdoor/overrides.json`, created by `emberdoor init`:
 - Writing `overrides.json` is always confirmed on Write and Edit, and denied from the shell by
   `emberdoor-config-write`.
 
-Overridable gate ids in `emberdoor-core`: the nine Bash rules, `protected-path`, `read-before-write` and
+Overridable gate ids in `emberdoor-core`: the nine Bash rules, `git-discard-work`,
+`git-commit-default-branch`, `protected-path`, `read-before-write` and
 `runtime-unsupported`.
 
 Not overridable per rule: credential detection (fix the value instead), the context firewall

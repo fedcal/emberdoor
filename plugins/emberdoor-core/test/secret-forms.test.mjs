@@ -14,7 +14,7 @@ import { ensureDirs } from '../lib/emberdoor.mjs';
 import { scanSecrets } from '../lib/scan/secrets-scan.mjs';
 import { maskSecrets, redact } from '../lib/scan/safe-text.mjs';
 import { DOCUMENTED_EXAMPLES, SECRETS, secretMatches } from '../lib/secrets.mjs';
-import { findSecret, textsOf } from '../lib/write-rules.mjs';
+import { findSecret, secretReason, textsOf } from '../lib/write-rules.mjs';
 import { hookResult } from './hook-wire.mjs';
 import { GUARD_BASH, GUARD_WRITE, SECRET_FIXTURES } from './shell-corpus.mjs';
 
@@ -171,4 +171,35 @@ test('the cost grows with the text and no faster, whatever fills it', () => {
       assert.ok(large < Math.max(400, small * 12), `${JSON.stringify(unit)}: ${small.toFixed(1)} ms, then ${large.toFixed(1)} ms for four times the text`);
     }
   }
+});
+
+describe('a placeholder in the place of a database password (#314)', () => {
+  const url = (password, { user = 'app', rest = '@db.example.com:5432/shop' } = {}) => ['postgres', `//${user}:${password}${rest}`].join(':');
+  const PLACEHOLDERS = ['REDACTED', '[REDACTED]', '<REDACTED>', '<password>', '<your-password>', '<DB_PASSWORD>', '${PASS}', '${DB_PASSWORD}', '$PGPASSWORD', '$DB_PASS', '$API_TOKEN'];
+  test('passes when it is the whole password', () => {
+    for (const p of PLACEHOLDERS) {
+      for (const text of [url(p), `DATABASE_URL="${url(p)}"`, `see ${url(p, { rest: '@localhost' })}`, JSON.stringify({ url: url(p) }), url(p).replaceAll('/', '\\/')]) {
+        assert.equal(idOf(text), null, text);
+        assert.deepEqual(scanned(text), [], `scan: ${text}`);
+      }
+    }
+  });
+  test('a password that only contains one is still refused', () => {
+    const real = ['Tr0ub4dor', 'x9'].join('&');
+    for (const p of [...PLACEHOLDERS.flatMap((h) => [`${h}${real}`, `${real}${h}`, `${h}@${real}`, `${h}${h}`]), '$ecret123', '$ecret', '$HOME1', '${PASS', '<pass9word>', '<>', '${}', 'redacted-1', '${PASS}1']) {
+      assert.equal(idOf(url(p)), 'connection-string', p);
+    }
+  });
+  test('a real one beside a placeholder is found, and so is one in the place of the user name', () => {
+    const real = VALUES['connection-string'];
+    for (const p of PLACEHOLDERS) for (const text of [`${url(p)}\n${real}`, `${real} ${url(p)}`, `${url(p)},${real}`]) assert.equal(idOf(text), 'connection-string', text);
+    assert.equal(idOf(url('REDACTED', { rest: `@${'x'.repeat(5000)}@db` })), 'connection-string');
+    assert.equal(idOf(url('hunter2hunter2', { user: 'REDACTED' })), 'connection-string');
+  });
+  test('the example that the refusal gives passes', () => {
+    const shown = /such as `([^`]+)`/.exec(secretReason(SECRETS.find((s) => s.id === 'connection-string')))?.[1];
+    assert.match(shown ?? '', /^postgres:/);
+    assert.equal(idOf(shown), null);
+    assert.doesNotMatch(secretReason(SECRETS.find((s) => s.id === 'aws-access-key')), /postgres/);
+  });
 });

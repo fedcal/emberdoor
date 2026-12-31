@@ -4,7 +4,7 @@ description: "Read a Jira project into one common format and configure it, throu
 sidebar:
   order: 3
   label: "Jira Cloud"
-last_reviewed: "2026-12-24"
+last_reviewed: "2026-12-31"
 ---
 
 Read a Jira project into one common format and configure it, through Jira's REST API with your own API token.
