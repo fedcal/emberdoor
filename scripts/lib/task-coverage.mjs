@@ -7,7 +7,7 @@
  *
  * A task is COVERED when a check or a skill exists for it (assets[] of type check or skill; the
  * strict reading of §2.2, so a hook or an agent alone never covers a task) AND a test exercises it: at least one listed test file exists and mentions one of those
- * assets by file name (for a skill, by its directory name; for a check, also by its name without the ending, in quotes, as the tests call it). The mention is an approximation of
+ * assets by file name (for a skill, by its directory name; for a check, also by its name without the ending, in quotes, as the tests call it). A comment, a title and a skipped test mention nothing (test-code.mjs). The mention is an approximation of
  * "exercises it on a fixture"; it catches a test that was renamed away from its asset.
  *
  * Statuses per plugin: 'measured' (errors[] may be non-empty), 'no-catalogue', 'could-not-measure'.
@@ -18,6 +18,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { pluginFolders } from '../../plugins/emberdoor-core/lib/plugins.mjs';
+import { liveCode } from './test-code.mjs';
 
 export const CATALOGUE_REL = 'references/tasks.json';
 export const ASSET_TYPES = Object.freeze(['check', 'skill', 'hook', 'agent']);
@@ -73,7 +74,7 @@ function checkTests(pluginDir, task, where, errors) {
     const full = inside(pluginDir, t);
     if (!full) errors.push(`${where}: test path ${JSON.stringify(t)} must be a relative path inside the plugin`);
     else if (!fs.existsSync(full)) errors.push(`${where}: test ${t} does not exist`);
-    else texts.push(fs.readFileSync(full, 'utf8'));
+    else texts.push(/\.m?js$/.test(full) ? liveCode(fs.readFileSync(full, 'utf8')) : '');
   }
   return texts;
 }

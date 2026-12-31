@@ -36,7 +36,7 @@ function repo(files = {}) {
   const root = tmp('task-coverage-');
   const base = {
     'plugins/emberdoor-demo/scripts/lint.mjs': 'process.exit(0);\n',
-    'plugins/emberdoor-demo/test/lint.test.mjs': "// spawns scripts/lint.mjs\n",
+    'plugins/emberdoor-demo/test/lint.test.mjs': "test('x', () => run('scripts/lint.mjs'));\n",
     'plugins/emberdoor-demo/skills/grade/SKILL.md': '---\nname: grade\n---\n',
     [`plugins/emberdoor-demo/${CATALOGUE_REL}`]: catalogue([covered(), uncovered()]),
     'plugins/emberdoor-other/.keep': '',
@@ -77,10 +77,10 @@ describe('assessPlugin', () => {
       'plugins/emberdoor-demo/registers/services.json': '{}', 'plugins/emberdoor-demo/test/lint.test.mjs': body,
       [`plugins/emberdoor-demo/${CATALOGUE_REL}`]: catalogue([task]),
     }), 'plugins'), 'emberdoor-demo').errors;
-    assert.deepEqual(errors("check('services')\n"), []);
-    assert.deepEqual(errors("read('registers/services.json')\n"), []);
-    assert.match(errors("check('services-old')\n").join(), /mention none of its assets/);
-    assert.match(errors('// it says nothing of our services\n').join(), /mention none of its assets/);
+    assert.deepEqual(errors("test('x', () => check('services'));\n"), []);
+    assert.deepEqual(errors("test('x', () => read('registers/services.json'));\n"), []);
+    assert.match(errors("test('x', () => check('services-old'));\n").join(), /mention none of its assets/);
+    assert.match(errors("test('x', () => say('nothing of our services'));\n").join(), /mention none of its assets/);
   });
 
   test('a deleted test is an error', () => {
@@ -218,4 +218,34 @@ describe('the CLI', () => {
     assert.equal(r.code, 0);
     assert.match(r.out, /usage: node scripts\/task-coverage\.mjs/);
   });
+});
+
+describe('what counts as a mention: only what a run executes', () => {
+  const NAMED = /mention none of its assets/;
+  const errors = (body) => assessPlugin(path.join(repo({ 'plugins/emberdoor-demo/test/lint.test.mjs': body }), 'plugins'), 'emberdoor-demo').errors.join('\n');
+  const LIVE = "test('other', () => {});\n";
+
+  for (const [what, body] of [
+    ['a line comment', `${LIVE}// run('lint') and scripts/lint.mjs\n`],
+    ['a block comment', `${LIVE}/* run('lint')\n * scripts/lint.mjs */\n`],
+    ['a comment after code that holds slashes and quotes', `test('other', () => { ok('http://x', /['"]\\/\\//, a / b); }); // scripts/lint.mjs\n`],
+    ['test.skip', `${LIVE}test.skip('x', () => run('lint'));\n`],
+    ['test.todo', `${LIVE}test.todo('lint');\n`],
+    ['skip: true', `${LIVE}test('x', { skip: true }, () => { run('lint'); });\n`],
+    ['skip with a sentence', `${LIVE}test('x', { timeout: 5, skip: 'later, perhaps' }, () => { run('lint'); });\n`],
+    ['a test inside a skipped group', `${LIVE}describe.skip('g', () => { test('x', () => { run('lint'); }); });\n`],
+    ['a title', `${LIVE}test('lint', () => {});\ndescribe('scripts/lint.mjs', () => {});\n`],
+    ['a title made of parts', "test(`${a} of scripts/lint.mjs ${b}`, () => {});\n"],
+    ['a file with every test skipped, whatever it names outside them', "const S = 'scripts/lint.mjs';\ntest.skip('x', () => run(S));\n"],
+    ['a file with no test', "run('lint');\n"],
+  ]) test(`not ${what}`, () => assert.match(errors(body), NAMED));
+
+  for (const [what, body] of [
+    ['a call in a live test', "test('x', () => run('lint'));\n"],
+    ['a constant beside a live test', "const S = join('scripts', 'lint.mjs');\ntest('x', () => run(S));\n"],
+    ['a template', "test('x', () => run(`${root}/scripts/lint.mjs`));\n"],
+    ['a test skipped on one system only', "test('x', { skip: process.platform === 'win32' && 'no links there' }, () => run('lint'));\n"],
+    ['a test beside a skipped one', "test.skip('y', () => { a('}) lint'); });\ntest('x', () => run('lint'));\n"],
+    ['a test after a text that looks like a comment or a skip', "test('x', () => { ok('/* { skip: true }, ', '//'); run('lint'); });\n"],
+  ]) test(`yes ${what}`, () => assert.equal(errors(body), ''));
 });

@@ -23,7 +23,7 @@ Ogni plugin tiene un catalogo in `plugins/<plugin>/references/tasks.json`. Una v
 ```
 
 - `driver` è `R` (guidato da regole) o `H` (guidato da abitudine). `source` dice da dove viene il task.
-- Un task è **coperto** solo se ha un asset di tipo `check` o `skill` e un test elencato che esiste e cita quell'asset per nome di file (una skill per nome di cartella, un controllo anche per nome senza estensione, tra virgolette).
+- Un task è **coperto** solo se ha un asset di tipo `check` o `skill` e un test elencato che esiste e cita quell'asset per nome di file (una skill per nome di cartella, un controllo anche per nome senza estensione, tra virgolette). Un commento, il titolo di un test e un test saltato non contano.
 - Un `hook` o un `agent` può essere elencato, ma da solo non copre mai un task.
 - Un task non coperto resta nel catalogo con `"covered": false` e un `reason`.
 - Ogni percorso in `assets[]` e `tests[]` deve esistere, coperto o no. Un puntatore pendente è un errore.
