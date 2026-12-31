@@ -220,6 +220,38 @@ testo. Non viene mai inserito in una sessione: `emberdoor memory recap` stampa g
 90 giorni (`learning.recapDays`) vengono cancellati quando se ne salva un altro; `learning.sessionRecap: false` li
 spegne. Una sessione chiusa a forza non ne lascia.
 
+## Cercare che cosa si è detto prima
+
+`emberdoor memory recall <parole>` cerca nei documenti che Emberdoor tiene del progetto: fatti, note private, riepiloghi
+delle sessioni e artefatti sulla blackboard. Ogni parola deve esserci; `--after` e `--before` accettano un giorno.
+Confronta parole, non significati: chi cerca «fattura» non trova «ricevuta».
+
+Può cercare anche nelle trascrizioni che Claude Code conserva delle sessioni di questo progetto. È spento finché non
+imposti `learning.transcripts` a `true`, per un motivo:
+
+:::caution[Le trascrizioni contengono tutto ciò che hai scritto]
+Ogni messaggio, compreso ciò che hai incollato per errore: una password, il nome di un cliente, un commento privato.
+Emberdoor toglie i segreti che riconosce prima di indicizzare o stampare qualsiasi cosa. Non li riconosce tutti, e non
+riconosce affatto i dati personali.
+:::
+
+- **Resta su questo computer.** L'indice sta nella tua cartella di Claude Code, sotto `emberdoor/recall/`, leggibile solo
+  dal tuo account e mai nel progetto. Costruirlo e consultarlo non usa né la rete né un modello.
+- **Ciò che una ricerca stampa entra nella sessione che l'ha chiesta,** come l'output di qualsiasi altro comando, e
+  quindi arriva al modello.
+- **Si cerca** in ciò che hai scritto tu e in ciò che il modello ha risposto. Non nell'output degli strumenti e non
+  nelle trascrizioni dei subagenti. Claude Code cancella le trascrizioni vecchie, e ciò che ha cancellato non si trova.
+- **Ogni risultato è un punto, non un'affermazione**: la sessione, la riga e il giorno. `emberdoor memory recall --read
+  <sessione>:<riga>` stampa i messaggi intorno.
+- **Per tornare indietro**, `emberdoor memory recall --forget` cancella l'indice. Con l'impostazione spenta lo cancella
+  anche il recall successivo.
+
+`emberdoor memory note <testo>` conserva una nota privata nella cartella scratch, che git ignora. Non è un fatto: non viene
+data a nessuna sessione e `memory_search` non la trova, solo `recall` la trova. Una nota con un segreto
+riconosciuto viene rifiutata.
+
+Nulla viene richiamato da solo, e nulla di ciò che si trova diventa memoria se non lo scrive il `memory-curator`.
+
 ## Scadenza, non cancellazione
 
 Un fatto la cui data `expires` è precedente a oggi smette di essere attivo: esce dall'indice, esce

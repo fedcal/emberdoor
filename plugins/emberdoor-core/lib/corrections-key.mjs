@@ -18,7 +18,8 @@ import { isPlain } from './safe-write.mjs';
 
 const KEY_BYTES = 32;
 
-function keyFolder(env = process.env) {
+/** Emberdoor's folder in the person's Claude Code folder. */
+export function keyFolder(env = process.env) {
   const claude = env.CLAUDE_CONFIG_DIR && !relativeSetting(env) ? env.CLAUDE_CONFIG_DIR : path.join(os.homedir(), '.claude');
   if (!path.isAbsolute(claude)) throw new Error('this account has no home folder');
   return path.join(claude, 'emberdoor');

@@ -37,20 +37,22 @@ const blocksOf = (r) => (Array.isArray(r.message?.content) ? r.message.content.f
 const count = (v) => (Number.isFinite(v) && v > 0 ? v : 0);
 
 /**
- * Call `each` with every JSON object written after byte `offset`. Returns the offset after the last
- * whole line, or null when the file cannot be read, is not a plain file or shrank.
+ * Call `each` with every JSON object written after byte `offset`, and with where it is: `{ line, from, bytes }`, lines
+ * counted from `offset`. `counted` gets the number of whole lines. Returns the offset after the last
+ * whole line, or null when the file cannot be read, is not a plain file, shrank, or grew by more than `most` bytes.
  */
-export function readSince(file, offset, each) {
+export function readSince(file, offset, each, counted = () => {}, most = MAX_TRANSCRIPT_BYTES) {
   let fd;
   try {
     const stat = fs.statSync(file);
-    if (!stat.isFile() || stat.size < offset || stat.size - offset > MAX_TRANSCRIPT_BYTES) return null;
+    if (!stat.isFile() || stat.size < offset || stat.size - offset > most) return null;
     fd = fs.openSync(file, 'r');
   } catch { return null; }
-  const take = (buf) => {
+  let line = 0;
+  const take = (buf, from) => {
     let record;
     try { record = JSON.parse(buf.toString('utf8')); } catch { return; /* not a record */ }
-    if (isObject(record)) each(record);
+    if (isObject(record)) each(record, { line, from, bytes: buf.length });
   };
   try {
     const buffer = Buffer.allocUnsafe(CHUNK);
@@ -61,7 +63,8 @@ export function readSince(file, offset, each) {
     for (let got = fs.readSync(fd, buffer, 0, CHUNK, at); got > 0; got = fs.readSync(fd, buffer, 0, CHUNK, at)) {
       let from = 0;
       for (let nl = buffer.indexOf(10); nl !== -1 && nl < got; nl = buffer.indexOf(10, from)) {
-        if (size + nl - from <= MAX_LINE) take(Buffer.concat([...parts, buffer.subarray(from, nl)]));
+        line += 1;
+        if (size + nl - from <= MAX_LINE) take(Buffer.concat([...parts, buffer.subarray(from, nl)]), done);
         parts = [];
         size = 0;
         from = nl + 1;
@@ -72,6 +75,7 @@ export function readSince(file, offset, each) {
       else if (from < got) parts.push(Buffer.from(buffer.subarray(from, got)));
       at += got;
     }
+    counted(line);
     return done;
   } catch { return null; } finally { fs.closeSync(fd); }
 }

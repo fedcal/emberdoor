@@ -1,0 +1,140 @@
+// M102 (D74): recall over Emberdoor's own records and over the raw transcripts of the project's sessions. The
+// shipped CLI is spawned with a Claude folder of its own and with every way to the network closed.
+import { test, after } from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import path from 'node:path';
+import { pathToFileURL } from 'node:url';
+import { spawnSync } from './bounded-spawn.mjs';
+import { PLUGIN, cleanUp, project, temp } from './fixtures/orchestration.mjs';
+import { ensureDirs, writeFact } from '../lib/emberdoor.mjs';
+
+after(cleanUp);
+
+/** Loaded before the CLI: any use of the network ends the process with 77. */
+const OFFLINE = path.join(temp('offline'), 'offline.mjs');
+fs.writeFileSync(OFFLINE, `import net from 'node:net'; import dns from 'node:dns'; import dgram from 'node:dgram';
+const stop = () => { process.stderr.write('NETWORK USED'); process.exit(77); };
+net.Socket.prototype.connect = stop; dns.lookup = stop; dns.promises.lookup = stop; dgram.createSocket = stop; globalThis.fetch = stop;
+`);
+
+const on = { learning: { transcripts: true } };
+function setup({ config = on } = {}) {
+  const root = project({ config });
+  ensureDirs(root);
+  const claude = temp('claude');
+  const dir = path.join(claude, 'projects', root.replace(/[^A-Za-z0-9]/g, '-'));
+  fs.mkdirSync(dir, { recursive: true });
+  const say = (session, ...records) => fs.appendFileSync(path.join(dir, `${session}.jsonl`), records.map((r) => `${JSON.stringify(r)}\n`).join(''));
+  const typed = (text, day = '2026-12-20', over = {}) => ({ type: 'user', cwd: root, timestamp: `${day}T10:00:00.000Z`, message: { role: 'user', content: text }, ...over });
+  const answered = (text, day = '2026-12-20') => ({ type: 'assistant', cwd: root, timestamp: `${day}T10:01:00.000Z`, message: { role: 'assistant', content: [{ type: 'text', text }] } });
+  const recall = (...args) => spawnSync(process.execPath, ['--import', pathToFileURL(OFFLINE).href, path.join(PLUGIN, 'bin', 'emberdoor.mjs'), 'memory', ...args], { cwd: root, encoding: 'utf8', env: { ...process.env, EMBERDOOR_PROJECT_DIR: root, CLAUDE_CONFIG_DIR: claude } });
+  return { root, claude, dir, say, typed, answered, recall, index: path.join(claude, 'emberdoor', 'recall') };
+}
+const everyFile = (dir) => (fs.existsSync(dir) ? fs.readdirSync(dir, { recursive: true, withFileTypes: true }).filter((e) => e.isFile()).map((e) => path.join(e.parentPath, e.name)) : []);
+
+test('with the network closed it finds what was typed and answered, with session and line, and reads around it', () => {
+  const s = setup();
+  s.say('s-1', s.typed('Which provider catalog do we use?'), { type: 'user', message: { content: [{ type: 'tool_result', tool_use_id: 'x', content: 'provider catalog in a tool result' }] } }, s.answered('The provider catalog is the blue one.'));
+  const r = s.recall('recall', 'Provider', 'catalog');
+  assert.equal(r.status, 0, r.stdout + r.stderr);
+  assert.match(r.stdout, /2 message\(s\) match in 1 session/);
+  assert.match(r.stdout, /s-1:3 {2}2026-12-20 {2}model\n {4}\| The provider catalog is the blue one/);
+  assert.match(r.stdout, /s-1:1 {2}2026-12-20 {2}you/);
+  const slice = s.recall('recall', '--read', 's-1:1', '--around', '1');
+  assert.match(slice.stdout, /Which provider catalog[\s\S]*the blue one/);
+  assert.equal(s.recall('recall', 'provider', 'nowhere').stdout.includes('0 message(s) match'), true);
+});
+
+test('the test itself would notice the network', () => {
+  const r = spawnSync(process.execPath, ['--import', pathToFileURL(OFFLINE).href, '-e', 'fetch("http://localhost:1")'], { encoding: 'utf8' });
+  assert.equal(r.status, 77);
+});
+
+test('off by default: transcripts are not read, that is said, and an index made before is deleted', () => {
+  const s = setup({ config: {} });
+  s.say('s-1', s.typed('the zebra ledger'));
+  writeFact(s.root, { title: 'Zebra ledger is blue', body: 'x', type: 'convention' });
+  fs.mkdirSync(path.join(s.index, s.root.replace(/[^A-Za-z0-9]/g, '-')), { recursive: true });
+  const r = s.recall('recall', 'zebra');
+  assert.equal(r.status, 0);
+  assert.match(r.stdout, /transcripts: not searched, learning\.transcripts is false/);
+  assert.match(r.stdout, /fact-0001/);
+  assert.ok(!r.stdout.includes('s-1:1'));
+  assert.deepEqual(fs.readdirSync(s.index), []);
+  assert.equal(s.recall('recall', '--read', 's-1:1').status, 2);
+});
+
+test('nothing of a transcript enters the project; the index is the owner\'s alone and holds no recognised secret', () => {
+  const s = setup();
+  s.say('s-1', s.typed('the zebra key is AKIAIOSFODNN7EXAMPLE'));
+  const r = s.recall('recall', 'zebra');
+  assert.match(r.stdout, /\| the zebra key is \[REDACTED\]/);
+  assert.match(s.recall('recall', 'akiaiosfodnn7example').stdout, /0 message\(s\)/);
+  const files = everyFile(s.index);
+  assert.equal(files.length, 1);
+  for (const f of files) {
+    assert.ok(!/akiaiosfodnn7example/i.test(fs.readFileSync(f, 'utf8')));
+    if (process.platform !== 'win32') assert.equal(fs.statSync(f).mode & 0o077, 0);
+  }
+  for (const f of everyFile(s.root)) assert.ok(!/zebra/.test(fs.readFileSync(f, 'utf8')), f);
+  assert.equal(s.recall('recall', '--forget').status, 0);
+  assert.deepEqual(everyFile(s.index), []);
+  assert.ok(fs.existsSync(path.join(s.dir, 's-1.jsonl')));
+});
+
+test('a session that goes on is read from where it was left; one that was replaced is read again', () => {
+  const s = setup();
+  s.say('s-1', s.typed('first zebra'));
+  s.recall('recall', 'zebra');
+  s.say('s-1', { broken: true }, s.typed('second zebra', '2026-12-22'));
+  fs.appendFileSync(path.join(s.dir, 's-1.jsonl'), '{"type":"user","message":{"content":"half a zebr');
+  const r = s.recall('recall', 'zebra');
+  assert.match(r.stdout, /s-1:3 {2}2026-12-22[\s\S]*second zebra[\s\S]*s-1:1/);
+  fs.writeFileSync(path.join(s.dir, 's-1.jsonl'), '');
+  assert.match(s.recall('recall', 'zebra').stdout, /0 message\(s\)/);
+});
+
+test('the longest session is searched too, and one that cannot be read is named', () => {
+  const s = setup();
+  s.say('s-big', s.typed('zebra at the start'));
+  fs.truncateSync(path.join(s.dir, 's-big.jsonl'), 130 * 1024 * 1024);
+  fs.appendFileSync(path.join(s.dir, 's-big.jsonl'), '\n');
+  s.say('s-big', s.typed('zebra at the end'));
+  fs.mkdirSync(path.join(s.dir, 's-folder.jsonl'));
+  const r = s.recall('recall', 'zebra');
+  assert.match(r.stdout, /2 message\(s\) match in 1 session\(s\); not read: s-folder/);
+  assert.match(r.stdout, /s-big:3 .*\n {4}\| zebra at the end/);
+});
+
+test('days and limit are kept; a session of another folder with the same short name is not this project\'s', () => {
+  const s = setup();
+  s.say('s-1', s.typed('zebra one', '2026-12-01'), s.typed('zebra two', '2026-12-10'), s.typed('zebra three', '2026-12-20'));
+  s.say('s-2', s.typed('zebra elsewhere', '2026-12-21', { cwd: '/somewhere/else' }));
+  const dated = s.recall('recall', 'zebra', '--after', '2026-12-05', '--before', '2026-12-15').stdout;
+  assert.ok(dated.includes('zebra two') && !dated.includes('zebra one') && !dated.includes('zebra three'), dated);
+  const one = s.recall('recall', 'zebra', '--limit', '1').stdout;
+  assert.ok(one.includes('zebra three') && !one.includes('zebra two') && !one.includes('elsewhere'), one);
+});
+
+test('its own records: facts, private notes, recaps and artifacts; a note is not memory and holds no secret', () => {
+  const s = setup({ config: {} });
+  assert.equal(s.recall('recall', 'zebra').status, 2, 'nothing to search is not a clean answer');
+  assert.equal(s.recall('note', 'the', 'zebra', 'idea').status, 0);
+  assert.equal(s.recall('note', 'the password is Quokka7Lemur').status, 1);
+  fs.mkdirSync(path.join(s.root, '.emberdoor', 'blackboard', 'w1'), { recursive: true });
+  fs.writeFileSync(path.join(s.root, '.emberdoor', 'blackboard', 'w1', 'scout.json'), JSON.stringify({ summary: 'found the zebra', deep: ['x'] }));
+  const r = s.recall('recall', 'zebra');
+  assert.match(r.stdout, /blackboard\/w1\/scout\.json[\s\S]*artifact/);
+  assert.match(r.stdout, /note {2}\d{4}-\d{2}-\d{2} {2}note\n {4}\| the zebra idea/);
+  assert.match(s.recall('search', 'zebra').stdout, /No match/);
+});
+
+test('a wrong call is 2, and a project without a state folder gets nothing written', () => {
+  const s = setup();
+  for (const args of [[], ['--limit', '0', 'x1'], ['zebra', '--after', 'yesterday'], ['--read', '../x:1'], ['zebra', '--nonsense']]) assert.equal(s.recall('recall', ...args).status, 2, args.join(' '));
+  const none = project({ init: false });
+  const r = spawnSync(process.execPath, [path.join(PLUGIN, 'bin', 'emberdoor.mjs'), 'memory', 'note', 'x y'], { cwd: none, encoding: 'utf8', env: { ...process.env, EMBERDOOR_PROJECT_DIR: none } });
+  assert.equal(r.status, 2);
+  assert.ok(!fs.existsSync(path.join(none, '.emberdoor')));
+});

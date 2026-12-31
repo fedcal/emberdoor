@@ -217,6 +217,36 @@ include another session's. It holds ids and counts, no file name and no text. It
 session: `emberdoor memory recap` prints the last ten. Recaps older than 90 days (`learning.recapDays`) are deleted when
 another is saved; `learning.sessionRecap: false` switches them off. A session closed by force leaves none.
 
+## Searching what was said before
+
+`emberdoor memory recall <words>` searches Emberdoor's own records of the project: facts, private notes, session recaps
+and the artifacts on the blackboard. Every word must be there; `--after` and `--before` take a day. It compares words,
+not meanings: a search for "invoice" does not find "bill".
+
+It can also search the transcripts Claude Code keeps of this project's sessions. That is off until you set
+`learning.transcripts` to `true`, for a reason:
+
+:::caution[Transcripts hold everything you typed]
+Every message, including what you pasted by mistake: a password, a customer's name, a private remark. Emberdoor removes
+the secrets it recognises before it indexes or prints anything. It does not recognise all of them, and it does not
+recognise personal data at all.
+:::
+
+- **It stays on this computer.** The index is in your Claude Code folder, under `emberdoor/recall/`, readable by your
+  account only and never in the project. Building it and searching it use no network and no model.
+- **What a search prints goes into the session that asked,** like the output of any other command, and so to the model.
+- **What is searched** is what you wrote and what the model answered. Not the output of tools, and not the
+  transcripts of subagents. Claude Code deletes old transcripts, and what it deleted is not found.
+- **Each hit is a place, not a claim**: the session, the line and the day. `emberdoor memory recall --read
+  <session>:<line>` prints the messages around it.
+- **To undo it**, `emberdoor memory recall --forget` deletes the index. With the setting off, the next recall
+  deletes it too.
+
+`emberdoor memory note <text>` keeps a private note in the scratch folder, which git ignores. It is not a fact: no session
+is given it and `memory_search` does not find it, only `recall` does. A note with a recognised secret is refused.
+
+Nothing is recalled by itself, and nothing found becomes memory unless the `memory-curator` writes it.
+
 ## Expiry, not deletion
 
 A fact whose `expires` date is earlier than today stops being active: it leaves the index, leaves

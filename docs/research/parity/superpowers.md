@@ -425,11 +425,25 @@ Only `superpowers` and `episodic-memory` are installed in the cache; the other e
 | superpowers-developing-for-claude-code | 0.3.1 | Plugin/skill/MCP development docs with self-update | DECLINE | Emberdoor's `AUTHORING.md` and `emberdoor-ai:design-agent-tools` are the owned equivalents; vendored official docs violate §0.2 |
 | superpowers-dev | 0.0.2026021001 | Dev-branch channel of superpowers | DECLINE | Distribution channel, not capability |
 | claude-session-driver | 4.0.1 | Launch and monitor other Claude Code sessions as tmux workers | DECLINE | Re-check later; Emberdoor orchestrates with subagents and workflows; process-level workers are a harness concern |
-| private-journal-mcp | 2.0.2 | Private journaling MCP with local embeddings | DECLINE | Overlaps memory; embeddings violate kernel zero-deps |
+| private-journal-mcp | 2.0.2 | Private journaling MCP with local embeddings | DECLINE; **GAP** since D59 | REQ-SP-036, without the embeddings (known from its description only, not read) |
 | double-shot-latte | 1.2.0 | Auto-decides whether Claude should continue instead of asking "continue?" (model-judged) | **GAP** | REQ-SP-020 (P1) continuous-execution rule (deterministic stop conditions, not a model judge) |
 | superpowers (core) | 7.0.2 | §3.1 | — | — |
 
 Totals over the 9 sisters (script count, §8): **GAP 2** (episodic-memory, double-shot-latte) · **DECLINE 7**.
+
+**Added 2026-12-31 (D59, D74).** D59 made the sister plugins requirements. Those that concern memory and recall, and where each capability
+lands. The counts above and in §8 are those of 2026-12-08 and were not made again.
+
+| Capability | From | Requirement | State |
+|---|---|---|---|
+| Search past sessions by words, with a date range | episodic-memory `search` | REQ-SP-030 | `emberdoor memory recall`, over Emberdoor's records and, when switched on, the project's transcripts |
+| Several words that must all be there | episodic-memory `search` | REQ-SP-035 | same command |
+| Read a bounded part of a past session | episodic-memory `read` | REQ-SP-035 | `recall --read <session>:<line>` |
+| Private notes that are not project memory | private-journal-mcp | REQ-SP-036 | `emberdoor memory note` |
+| Keep an index up to date, say how much it holds, delete it | episodic-memory (background sync) | REQ-SP-037 | read on at each search; `recall --forget` |
+| Search by meaning, with embeddings | both | declined | needs a model and native modules, which the kernel does not take |
+| Summaries written by a model | episodic-memory | declined | a stored summary would be a second memory nobody reviewed |
+| Transcripts of other tools (Codex, Cursor, opencode) | episodic-memory | declined | D24: other harnesses are deferred |
 
 ### 3.5 Verdict counts by command
 
@@ -977,6 +991,35 @@ Note on `must` share: 10 of 31 requirements (32%) are P0, under the 60% cap.
 - **Home:** emberdoor-core (opt-in).
 - **Depends on:** none in the kernel; promotion path is M09 + `memory-curator`.
 - **Priority:** P2.
+
+**Built 2026-12-31, with these differences:** a command (`emberdoor memory recall`), not two MCP tools, so that nothing is added to
+each session's tool list; the switch is `learning.transcripts`; only the project's own transcripts are read, so there are no
+roots or excluded projects to configure. Test: `plugins/emberdoor-core/test/recall.test.mjs`.
+
+### REQ-SP-035 · Several words at once, and a bounded read around a hit
+
+- **Derives from:** episodic-memory `search` (several concepts) and `read`.
+- **Requirement:** a search returns only what holds every word asked for. A hit can be opened with a bounded number of messages
+  around it, redacted like the hit itself.
+- **Acceptance criteria:** `recall.test.mjs`, first and sixth test.
+- **Home:** emberdoor-core. **Depends on:** REQ-SP-030.
+
+### REQ-SP-036 · Private notes that are not memory
+
+- **Derives from:** private-journal-mcp, known from its marketplace description only.
+- **Requirement:** a note is kept in a file git ignores, is given to no session, is not found by `memory_search`, and is found by
+  recall. A note with a recognised secret is refused.
+- **Acceptance criteria:** `recall.test.mjs`, seventh test.
+- **Home:** emberdoor-core.
+
+### REQ-SP-037 · The index of the transcripts can be seen and deleted
+
+- **Derives from:** episodic-memory (index kept by a background sync).
+- **Requirement:** the index is brought up to date by the search itself, with no background process. A search says how many
+  sessions it covered and how many it could not read. One command deletes the index, and switching the setting off deletes it at the
+  next recall.
+- **Acceptance criteria:** `recall.test.mjs`, third, fourth and fifth test.
+- **Home:** emberdoor-core. **Depends on:** REQ-SP-030.
 
 ### REQ-SP-031 · Discipline assets are harness-neutral in wording
 
