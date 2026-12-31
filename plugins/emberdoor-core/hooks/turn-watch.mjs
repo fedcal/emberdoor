@@ -1,0 +1,85 @@
+#!/usr/bin/env node
+/**
+ * PostToolBatch — once per turn, before the model is asked again (ROADMAP M101). It adds a note to
+ * the context and never blocks: on this event a block would end the run.
+ *
+ * Contract:
+ *  1. A subagent that used `orchestration.checkpointAt` (70% as shipped) of the turns its own file
+ *     allows is told, once per start, to write down what it has as a `partial` handoff. It is told
+ *     again two turns before the limit when it has written none since.
+ *  2. A run whose context passed `orchestration.contextPressure.at` is told to write a handoff, once
+ *     until the context is compacted. The refusal of the next dispatch is hooks/dispatch-gate.mjs.
+ *  3. A file that an isolated subagent changed outside its worktree is reported with both paths, to
+ *     the subagent, and kept for `emberdoor orchestration report`.
+ *  4. Nothing is said of a limit that is not declared or a context window the runtime does not name.
+ *  5. Silent before `emberdoor init` and under `enforcement: "off"`, and on any input it cannot read.
+ */
+import path from 'node:path';
+import { addContext, config, emberdoorInitialised, noOpinion, oneLine, paths, projectRoot, readHookInput, recordMetric } from '../lib/emberdoor.mjs';
+import { sessionDirName } from '../lib/read-ledger.mjs';
+import { safeAppend } from '../lib/safe-write.mjs';
+import { ESCAPES_FILE, escapesOf } from '../lib/orchestration/escapes.mjs';
+import { declaredTurns } from '../lib/orchestration/run.mjs';
+import { orchestrationSettings } from '../lib/orchestration/settings.mjs';
+import { mainCheckout, startIds } from '../lib/orchestration/stops.mjs';
+import { currentRun, keepRun, pressureOf, windowOf } from '../lib/orchestration/watch.mjs';
+
+const LAST_TURNS = 2;
+const HANDOFF = 'Call `blackboard_write` with schema `handoff.v2` and status `partial`: what is done, the paths and commits that hold it, and what is left, so that another run can take up only the rest. Commit what is worth keeping. Then go on.';
+
+/** `{ notes, told }` for the turns `run` used of `max`. */
+function turnNote(run, max, at) {
+  const told = run.told.start === run.starts ? run.told : { ...run.told, start: run.starts, turns: 0, handoffs: run.handoffs };
+  const atShare = Math.ceil(max * at);
+  const late = max - LAST_TURNS;
+  const due = run.turns >= atShare && !told.turns ? 'share' : run.turns >= late && told.turns < late && run.handoffs === told.handoffs ? 'late' : null;
+  if (!due) return { notes: [], told };
+  return {
+    notes: [`Emberdoor: ${run.turns} of the ${max} turns this subagent has are used, and at the limit it is stopped without a word. Write down what you have now. ${HANDOFF}`],
+    told: { ...told, turns: run.turns, handoffs: run.handoffs },
+  };
+}
+
+const input = await readHookInput();
+const root = projectRoot(input.cwd);
+if (!emberdoorInitialised(root) || !sessionDirName(input.session_id)) noOpinion();
+const cfg = config(root);
+if (cfg.enforcement === 'off') noOpinion();
+
+const notes = [];
+const settings = orchestrationSettings(cfg);
+try {
+  const run = currentRun(root, input);
+  if (run) {
+    let told = run.told;
+    const max = input.agent_id ? declaredTurns(input.agent_type, { root }) : null;
+    if (max !== null) {
+      const turns = turnNote(run, max, settings.checkpointAt);
+      notes.push(...turns.notes);
+      told = turns.told;
+      if (turns.notes.length) recordMetric(root, { kind: 'checkpoint_asked', agent: input.agent_type, ...startIds(input), turns: run.turns, maxTurns: max });
+    }
+    const { at, checkpoint } = settings.contextPressure;
+    const pressure = pressureOf(run, windowOf(input), at);
+    if (pressure.under && !pressure.checkpointed && checkpoint !== 'off' && !told.pressure) {
+      notes.push(`Emberdoor: the context is ${Math.round(pressure.share * 100)}% full, and it is compacted when it is full. ${HANDOFF}${checkpoint === 'required' ? ' Until then no subagent can be sent out.' : ''}`);
+      told = { ...told, pressure: true };
+    } else if (pressure.measured && !pressure.under) told = { ...told, pressure: false };
+    keepRun(root, input, { ...run, told });
+  }
+} catch { /* what cannot be measured is not said */ }
+
+try {
+  const found = escapesOf({ agentId: input.agent_id, cwd: input.cwd, calls: input.tool_calls });
+  if (found) {
+    const kept = mainCheckout(root);
+    const at = emberdoorInitialised(kept) ? kept : root;
+    const file = path.join(paths(at).scratch, sessionDirName(input.session_id), ESCAPES_FILE);
+    for (const f of found.files) safeAppend(at, file, `${JSON.stringify({ agent: input.agent_type, agentId: input.agent_id, worktree: found.worktree, file: f })}\n`);
+    recordMetric(at, { kind: 'worktree_escape', agent: input.agent_type, ...startIds(input), files: found.files.length });
+    notes.push(`Emberdoor: this subagent has a worktree of its own, ${oneLine(found.worktree)}, and changed files outside it:\n${found.files.map((f) => `- ${oneLine(f)}`).join('\n')}\nIf that was not asked for, put them back as they were and make the change in the worktree. Name these files in your report either way.`);
+  }
+} catch { /* a report that cannot be made must not stop the run */ }
+
+if (!notes.length) noOpinion();
+addContext('PostToolBatch', notes.join('\n\n'));

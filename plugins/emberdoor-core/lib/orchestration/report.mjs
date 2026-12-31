@@ -16,7 +16,9 @@
  * Every rate is printed with its two numbers. A run whose facts were not recorded is counted as such
  * and never as a success. Exit 0 measured, 1 usage, 2 could not measure.
  */
+import { oneLine } from '../emberdoor.mjs';
 import { readGateLog } from '../gates-report.mjs';
+import { recordedEscapes } from './escapes.mjs';
 import { INTERRUPTED, STOP_REASONS } from './stops.mjs';
 
 const NAME = /^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$/;
@@ -122,9 +124,19 @@ function renderWave(w) {
 
 const renderAgent = (a) => `  ${a.agent}: ${a.runs} run(s), median ${a.median}, p90 ${a.p90}, most ${a.max}, limit ${a.maxTurns ?? 'none found'}, stopped at it ${a.turnLimit}`;
 
-/** `{ code, text }`: the report on `root`'s log, for one wave when `wave` names it. */
+const renderEscapes = (escapes) => (escapes.length
+  ? ['', `files changed outside a worktree: ${escapes.length}`, ...escapes.map((e) => `  ${e.agent || '(unnamed)'}, worktree ${e.worktree}, changed ${e.file}`)] : []);
+
+/**
+ * `{ code, text }`: the report on `root`'s log, for one wave when `wave` names it. The files changed
+ * outside a worktree are those of every session still kept, and are printed also when no rate can be.
+ */
 export function orchestrationReport(root, { wave = null, json = false } = {}) {
-  const unmeasured = (reason) => ({ code: 2, text: json ? JSON.stringify({ status: 'could-not-measure', reason }) : `could-not-measure: ${reason}` });
+  const escapes = recordedEscapes(root).map((e) => Object.fromEntries(Object.entries(e).map(([k, v]) => [k, oneLine(v)])));
+  const unmeasured = (reason) => ({
+    code: 2,
+    text: json ? JSON.stringify({ status: 'could-not-measure', reason, escapes }) : [`could-not-measure: ${reason}`, ...renderEscapes(escapes)].join('\n'),
+  });
   const log = readGateLog(root);
   if (!log.ok) return unmeasured(log.reason === 'no-log' ? 'this project has no metrics log' : 'the metrics log cannot be read whole');
   const runs = runsOf(log.lines).filter((r) => wave === null || r.wave === wave);
@@ -132,6 +144,6 @@ export function orchestrationReport(root, { wave = null, json = false } = {}) {
   if (!runs.some((r) => r.recorded)) return unmeasured(`${runs.length} subagent(s) are in the log, and none has a recorded reason for stopping`);
   const waves = [...new Set(runs.map((r) => r.wave))].map((w) => summariseWave(w, runs.filter((r) => r.wave === w)));
   const agents = turnsPerAgent(runs);
-  if (json) return { code: 0, text: JSON.stringify({ status: 'measured', waves, agents }, null, 2) };
-  return { code: 0, text: [...waves.flatMap(renderWave), 'turns per agent, for the last run of each subagent', ...agents.map(renderAgent)].join('\n') };
+  if (json) return { code: 0, text: JSON.stringify({ status: 'measured', waves, agents, escapes }, null, 2) };
+  return { code: 0, text: [...waves.flatMap(renderWave), 'turns per agent, for the last run of each subagent', ...agents.map(renderAgent), ...renderEscapes(escapes)].join('\n') };
 }

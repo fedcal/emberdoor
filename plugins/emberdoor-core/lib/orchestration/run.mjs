@@ -73,7 +73,7 @@ export function readSince(file, offset, each) {
 
 export const newRun = () => ({
   offset: 0, turns: 0, ids: [], end: 'none', artifactWritten: false, wave: null, handoff: null,
-  contextTokens: 0, handoffTokens: 0, starts: 0, pending: {},
+  contextTokens: 0, handoffTokens: 0, handoffs: 0, starts: 0, pending: {},
 });
 
 const SENDERS = new Set(['coordinator', 'peer', 'human']);
@@ -121,7 +121,7 @@ function takeResults(run, r) {
     if (b.is_error) continue;
     if (call.what === 'commit' || call.what === 'artifact') run.artifactWritten = true;
     if (call.wave) run.wave = call.wave;
-    if (call.handoff) { run.handoff = call.handoff; run.handoffTokens = run.contextTokens; }
+    if (call.handoff) { Object.assign(run, { handoff: call.handoff, handoffTokens: run.contextTokens, handoffs: run.handoffs + 1 }); }
   }
 }
 

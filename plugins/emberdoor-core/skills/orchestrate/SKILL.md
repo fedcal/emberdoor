@@ -53,7 +53,11 @@ gate nobody could ever execute.
 3. **Dispatch one wave.** Emit every `Agent` call in the wave in a **single message** — that is
    what makes them run concurrently; one call per message is a queue, not a wave. Give each agent
    artifact *paths*, never artifact contents, its output contract id, and the instruction to write
-   results with `blackboard_write` and return ≤300 tokens.
+   results with `blackboard_write` and return ≤300 tokens. To every agent that writes files, give its
+   write set on a line of its own: `Writes: src/api/**, docs/api.md` (`Writes: none` for a reader).
+   A dispatch whose write set meets the one of an agent still running is refused, naming the files;
+   one that declares nothing is not looked at. Before the wave, `emberdoor orchestration check
+   <plan.json>` finds the same in a `plan.v2`.
 4. **Gate.** When the wave's agents have reported, call `contract_validate` yourself for every
    artifact they name. Do not wait to be told by the `validate-contract` hook: it is a `PostToolUse`
    hook and it injects its violations into the context of the agent that made the write, not into
@@ -93,6 +97,29 @@ Each mechanism isolates differently, and only the first does it for you.
   read-only allowlist (`Read,Grep,Glob`). If you pass `--allowed-tools` including `Write` or
   `Edit`, every worker must have a disjoint target path — one item per file is the shape that
   makes this true. If they cannot be disjoint, do not use fan-out for that work.
+
+## When an agent stops early
+
+An agent that reaches its turn limit is stopped without a word. At 70% of its turns a hook tells it to
+write a `partial` `handoff.v2`. When it was stopped:
+
+1. Send it a message to go on, if it can still be reached: it keeps its context.
+2. Otherwise read its `partial` handoff and its commits, and dispatch the same agent type with **only
+   what the handoff names as left**, giving the paths of what is done.
+3. Start again from nothing only when it left neither, and say so in the synthesis.
+
+`emberdoor orchestration report` prints, per wave, how many agents left their work on disk, how many
+were stopped at the limit and how much of that was taken up, and the turns each agent type used.
+
+When your own context is over 80% full, the next dispatch is refused until you have written a handoff.
+
+## Loops
+
+Work repeated until a condition holds is a bounded loop with a named end, never "again until it
+works". `emberdoor orchestration loop start <name> --goal <text> --max-iterations <n>`, then `loop next`
+before each iteration (exit 1: it has ended) and `loop done` after it, with `--goal-met` when the
+condition was checked and holds. There is no default limit: whoever starts a loop sets one, and the
+`loop.v1` record of a loop started without says so.
 
 ## Escalation
 
