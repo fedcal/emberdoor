@@ -1,0 +1,193 @@
+{
+  "note": "Recorded by running the pack on these files with the real tool, in a container with no network. {project} stands for the folder of the project, {temp} for the temporary folder of the run.",
+  "recordedOn": "2026-12-31",
+  "tools": [
+    {
+      "name": "cargo",
+      "version": "clippy 0.1.101 (4fe83d837d 2026-12-22)",
+      "image": "rust:1-slim with the clippy component"
+    }
+  ],
+  "cases": {
+    "clean": {
+      "files": {
+        "Cargo.toml": "[package]\nname = \"tidy\"\nversion = \"0.1.0\"\nedition = \"2021\"\n",
+        "Cargo.lock": "version = 4\n\n[[package]]\nname = \"tidy\"\nversion = \"0.1.0\"\n",
+        ".gitignore": "target\n",
+        "src/lib.rs": "/// The larger of two amounts.\npub fn larger(a: u32, b: u32) -> u32 {\n    a.max(b)\n}\n"
+      },
+      "runs": [
+        {
+          "tool": "cargo",
+          "args": [
+            "clippy",
+            "--locked",
+            "--offline",
+            "--all-targets",
+            "--keep-going",
+            "--message-format",
+            "short",
+            "--color",
+            "never",
+            "--target-dir",
+            "{temp}"
+          ],
+          "code": 0,
+          "stdout": "",
+          "stderr": "    Checking tidy v0.1.0 ({project})\n    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.25s\n"
+        }
+      ],
+      "exit": 0
+    },
+    "faulty": {
+      "files": {
+        "Cargo.toml": "[package]\nname = \"faulty\"\nversion = \"0.1.0\"\nedition = \"2021\"\n",
+        "Cargo.lock": "version = 4\n\n[[package]]\nname = \"faulty\"\nversion = \"0.1.0\"\n",
+        ".gitignore": "target\n",
+        "src/lib.rs": "pub fn save(path: &str) {\n    std::fs::write(path, \"x\");\n}\n\npub fn nobody(names: &[String]) -> bool {\n    names.len() == 0\n}\n"
+      },
+      "runs": [
+        {
+          "tool": "cargo",
+          "args": [
+            "clippy",
+            "--locked",
+            "--offline",
+            "--all-targets",
+            "--keep-going",
+            "--message-format",
+            "short",
+            "--color",
+            "never",
+            "--target-dir",
+            "{temp}"
+          ],
+          "code": 0,
+          "stdout": "",
+          "stderr": "    Checking faulty v0.1.0 ({project})\nsrc/lib.rs:6:5: warning: length comparison to zero: help: using `is_empty` is clearer and more explicit: `names.is_empty()`\nsrc/lib.rs:2:5: warning: unused `std::result::Result` that must be used\nwarning: `faulty` (lib test) generated 2 warnings (run `cargo clippy --fix --lib -p faulty --tests -- ` to apply 1 suggestion)\nwarning: `faulty` (lib) generated 2 warnings (2 duplicates)\n    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.23s\n"
+        }
+      ],
+      "exit": 1
+    },
+    "broken": {
+      "files": {
+        "Cargo.toml": "[package]\nname = \"broken\"\nversion = \"0.1.0\"\nedition = \"2021\"\n",
+        "Cargo.lock": "version = 4\n\n[[package]]\nname = \"broken\"\nversion = \"0.1.0\"\n",
+        ".gitignore": "target\n",
+        "src/lib.rs": "pub fn count() -> i32 {\n    \"three\"\n}\n"
+      },
+      "runs": [
+        {
+          "tool": "cargo",
+          "args": [
+            "clippy",
+            "--locked",
+            "--offline",
+            "--all-targets",
+            "--keep-going",
+            "--message-format",
+            "short",
+            "--color",
+            "never",
+            "--target-dir",
+            "{temp}"
+          ],
+          "code": 101,
+          "stdout": "",
+          "stderr": "    Checking broken v0.1.0 ({project})\nsrc/lib.rs:2:5: error[E0308]: mismatched types: expected `i32`, found `&str`\nerror: could not compile `broken` (lib test) due to 1 previous error\nwarning: build failed, waiting for other jobs to finish...\nerror: could not compile `broken` (lib) due to 1 previous error\n"
+        }
+      ],
+      "exit": 1
+    },
+    "workspace": {
+      "files": {
+        "Cargo.toml": "[workspace]\nmembers = [\"a\", \"b\"]\nresolver = \"2\"\n",
+        "Cargo.lock": "version = 4\n\n[[package]]\nname = \"a\"\nversion = \"0.1.0\"\n\n[[package]]\nname = \"b\"\nversion = \"0.1.0\"\n",
+        "a/Cargo.toml": "[package]\nname = \"a\"\nversion = \"0.1.0\"\nedition = \"2021\"\n",
+        "b/Cargo.toml": "[package]\nname = \"b\"\nversion = \"0.1.0\"\nedition = \"2021\"\n",
+        "a/src/lib.rs": "pub fn count() -> i32 {\n    \"three\"\n}\n",
+        "b/src/lib.rs": "pub fn save(path: &str) {\n    std::fs::write(path, \"x\");\n}\n"
+      },
+      "runs": [
+        {
+          "tool": "cargo",
+          "args": [
+            "clippy",
+            "--locked",
+            "--offline",
+            "--all-targets",
+            "--keep-going",
+            "--message-format",
+            "short",
+            "--color",
+            "never",
+            "--target-dir",
+            "{temp}"
+          ],
+          "code": 101,
+          "stdout": "",
+          "stderr": "    Checking b v0.1.0 ({project}/b)\n    Checking a v0.1.0 ({project}/a)\na/src/lib.rs:2:5: error[E0308]: mismatched types: expected `i32`, found `&str`\nb/src/lib.rs:2:5: warning: unused `std::result::Result` that must be used\nerror: could not compile `a` (lib test) due to 1 previous error\nwarning: build failed, waiting for other jobs to finish...\nerror: could not compile `a` (lib) due to 1 previous error\nwarning: `b` (lib test) generated 1 warning\nwarning: `b` (lib) generated 1 warning (1 duplicate)\n"
+        }
+      ],
+      "exit": 1
+    },
+    "no-lockfile": {
+      "files": {
+        "Cargo.toml": "[package]\nname = \"loose\"\nversion = \"0.1.0\"\nedition = \"2021\"\n",
+        "src/lib.rs": "pub fn one() -> i32 {\n    1\n}\n"
+      },
+      "runs": [
+        {
+          "tool": "cargo",
+          "args": [
+            "clippy",
+            "--locked",
+            "--offline",
+            "--all-targets",
+            "--keep-going",
+            "--message-format",
+            "short",
+            "--color",
+            "never",
+            "--target-dir",
+            "{temp}"
+          ],
+          "code": 101,
+          "stdout": "",
+          "stderr": "error: cannot create the lock file {project}/Cargo.lock because --locked was passed to prevent this\nhelp: to generate the lock file without accessing the network, remove the --locked flag and use --offline instead.\n"
+        }
+      ],
+      "exit": 2
+    },
+    "missing-crate": {
+      "files": {
+        "Cargo.toml": "[package]\nname = \"needs\"\nversion = \"0.1.0\"\nedition = \"2021\"\n\n[dependencies]\nserde = \"1\"\n",
+        "Cargo.lock": "version = 4\n\n[[package]]\nname = \"needs\"\nversion = \"0.1.0\"\n",
+        ".gitignore": "target\n",
+        "src/lib.rs": "pub fn one() -> i32 {\n    1\n}\n"
+      },
+      "runs": [
+        {
+          "tool": "cargo",
+          "args": [
+            "clippy",
+            "--locked",
+            "--offline",
+            "--all-targets",
+            "--keep-going",
+            "--message-format",
+            "short",
+            "--color",
+            "never",
+            "--target-dir",
+            "{temp}"
+          ],
+          "code": 101,
+          "stdout": "",
+          "stderr": "error: no matching package named `serde` found\nlocation searched: crates.io index\nrequired by package `needs v0.1.0 ({project})`\nnote: offline mode (via `--offline`) can sometimes cause surprising resolution failures\nhelp: if this error is too confusing you may wish to retry without `--offline`\n"
+        }
+      ],
+      "exit": 2
+    }
+  }
+}

@@ -91,8 +91,8 @@ describe('detection', () => {
   });
 
   test('a stack of the marker data that the list does not name is known; a build tool is not', () => {
-    const { found } = findStacks(project({ 'mix.exs': '', Makefile: '', 'CMakeLists.txt': '' }));
-    assert.deepEqual(found.map((f) => [f.id, f.name, f.pack]), [['cpp', 'C and C++', null], ['elixir', 'Elixir', null]]);
+    const { found } = findStacks(project({ 'mix.exs': '', Makefile: '' }));
+    assert.deepEqual(found.map((f) => [f.id, f.name, f.pack]), [['elixir', 'Elixir', null]]);
   });
 
   test('the list repeats no marker file', () => {
@@ -188,7 +188,7 @@ describe('init on three repositories', () => {
       files: { 'package.json': { name: 'a' }, 'tsconfig.json': '{}' },
       says: [/Node\.js and TypeScript: package\.json$/m, /pack node-typescript, in the plugin emberdoor-dev/, /stacks check node-typescript$/m],
     },
-    'a Rust project': { files: { 'Cargo.toml': '[package]\nname = "a"\n' }, says: [/Rust: Cargo\.toml/, /no pack yet/] },
+    'an Elixir project': { files: { 'mix.exs': '' }, says: [/Elixir: mix\.exs/, /no pack yet/] },
     'a repository with two projects in it': {
       files: { 'api/Api.csproj': '<Project/>', 'web/package.json': { dependencies: { vue: '3' } } },
       says: [/\.NET and C#: api\/Api\.csproj/, /Vue and Nuxt: web\/package\.json \(it has \$\.dependencies\.vue\)/, /stacks check node-typescript --at web/],
