@@ -196,6 +196,7 @@ describe('--check, what the lowest allowed core can read', () => {
   });
 });
 
+
 describe('--check, released sections', () => {
   const log = (top) => `# Changelog\n\n## [Unreleased]\n\n${top}`;
   const OLD = '## [1.2.2] — 2025-12-01\n\n- a\n- b\n';
