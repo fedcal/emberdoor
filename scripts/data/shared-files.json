@@ -9,6 +9,7 @@
     "plugins/emberdoor-core/lib/names.mjs": "the names of the product",
     "plugins/emberdoor-core/lib/state-folders.mjs": "the state folder of a project",
     "plugins/emberdoor-core/lib/printable.mjs": "text of others, as a report may print it",
+    "plugins/emberdoor-core/lib/line-counter.mjs": "the line of an offset in a text",
     "scripts/lib/entry.mjs": "was this script started as a program",
     "plugins/emberdoor-marketing/lib/check-report.mjs": "the report of a check and how it is printed, for marketing and games",
     "plugins/emberdoor-marketing/lib/csv.mjs": "a CSV export with a header",

@@ -4,6 +4,7 @@
  * This is not a CommonMark parser. It blanks what must not be read (front matter, HTML comments,
  * code) with spaces, so every offset still maps to the original line, then matches what is left.
  */
+import { lineCounter } from '../../../../lib/line-counter.mjs';
 
 const blank = (s) => s.replace(/[^\n]/g, ' ');
 
@@ -36,20 +37,6 @@ export function readDocument(source) {
 
 const INLINE_LINK = /\]\(\s*(<[^>\n]*>|(?:[^\s()<]|\([^\s()]*\))(?:[^\s()]|\([^\s()]*\))*)(?:\s+(?:"[^"]*"|'[^']*'|\([^)]*\)))?\s*\)/g;
 const LINK_DEFINITION = /^ {0,3}\[(?!\^)[^\]\n]+\]:[ \t]*(<[^>\n]*>|\S+)/gm;
-
-function lineCounter(text) {
-  const starts = [0];
-  for (let i = text.indexOf('\n'); i !== -1; i = text.indexOf('\n', i + 1)) starts.push(i + 1);
-  return (offset) => {
-    let lo = 0;
-    let hi = starts.length - 1;
-    while (lo < hi) {
-      const mid = (lo + hi + 1) >> 1;
-      if (starts[mid] <= offset) lo = mid; else hi = mid - 1;
-    }
-    return lo + 1;
-  };
-}
 
 /** Every inline link, image and link definition: { target, line }. */
 export function linksOf(prose) {
