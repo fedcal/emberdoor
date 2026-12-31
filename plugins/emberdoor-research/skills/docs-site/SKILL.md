@@ -200,7 +200,7 @@ inventory (`emberdoor inventory build`), then run `scripts/doc-normalise.mjs` in
 3. `apply` only after the owner's yes. It refuses uncommitted documents, makes no commit and writes
    nothing when a word, code block or link would be lost.
 
-Converted: reStructuredText to Markdown, for the constructs of `references/rst-constructs.md`, and
+Converted to Markdown: reStructuredText, AsciiDoc, Org, MediaWiki and simple HTML, for the constructs of `references/constructs.md`, and
 the heading style of Markdown. Every other format is listed and not converted. A plain-text mention
 of an old file name inside another document is not rewritten; only links are.
 

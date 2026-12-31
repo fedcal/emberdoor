@@ -7,7 +7,8 @@ import path from 'node:path';
 import { execFileSync, spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { apply, constructsPage } from '../skills/docs-site/scripts/doc-normalise.mjs';
-import { CONVERTERS, RST_CONSTRUCTS, attempt, lossOf } from '../skills/docs-site/scripts/lib/doc-convert.mjs';
+import { CONVERTERS, TABLES, attempt, codeBlocks, lossOf } from '../skills/docs-site/scripts/lib/doc-convert.mjs';
+import { RST_CONSTRUCTS, rstConverter } from '../skills/docs-site/scripts/lib/doc-rst.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const PLUGIN = path.join(HERE, '..');
@@ -218,9 +219,16 @@ describe('REQ-ADOPT-015 and -016: the list of constructs', () => {
     'external-link': ['`a <https://e.invalid>`_\n', '[a](https://e.invalid)\n'],
   };
   test('each construct of the table has a fixture, and the published page is the table', () => {
-    assert.deepEqual(RST_CONSTRUCTS.map(([id]) => id).sort(), Object.keys(FIXTURES).sort());
+    assert.deepEqual(RST_CONSTRUCTS.map((c) => c.id).sort(), Object.keys(FIXTURES).sort());
     for (const [id, [rst, md]] of Object.entries(FIXTURES)) assert.equal(attempt(() => CONVERTERS.restructuredtext(rst)).text, md, id);
-    assert.equal(fs.readFileSync(path.join(PLUGIN, 'skills', 'docs-site', 'references', 'rst-constructs.md'), 'utf8'), constructsPage());
+    assert.equal(fs.readFileSync(path.join(PLUGIN, 'skills', 'docs-site', 'references', 'constructs.md'), 'utf8'), constructsPage());
+  });
+
+  test('the converter reads that table: without a row, its fixture is left whole', () => {
+    for (const [id, [rst, md]] of Object.entries(FIXTURES)) {
+      const without = attempt(() => rstConverter(RST_CONSTRUCTS.filter((c) => c.id !== id))(rst));
+      assert.ok(without.outside || without.text !== md, id);
+    }
   });
 
   test('one construct outside the list leaves the document whole, with its line', () => {
@@ -229,11 +237,11 @@ describe('REQ-ADOPT-015 and -016: the list of constructs', () => {
       assert.match(got.construct, what, rst);
       assert.equal(got.line, line, rst);
     }
-    const root = project({ 'a.rst': 'a\n\n.. note::\n\n   x\n', 'b.org': '#+TITLE: b\n' }, CONVERT);
+    const root = project({ 'a.rst': 'a\n\n.. note::\n\n   x\n', 'b.docx': 'PK\u0003\u0004' }, CONVERT);
     const r = normalise(root, 'plan');
     assert.equal(r.code, 1);
     assert.match(r.out, /a\.rst .*`\.\. note::` at line 3/);
-    assert.match(r.out, /b\.org .*no converter for org/);
+    assert.match(r.out, /b\.docx .*no converter for word-processor/);
   });
 });
 
@@ -242,5 +250,90 @@ describe('one walker of the repository', () => {
     for (const file of ['doc-normalise.mjs', 'lib/doc-detect.mjs', 'lib/doc-convert.mjs']) {
       assert.doesNotMatch(fs.readFileSync(path.join(SCRIPTS, file), 'utf8'), /readdir|opendir|globSync|fs\.glob|ls-files/, file);
     }
+  });
+});
+
+describe('REQ-ADOPT-021: AsciiDoc, HTML, Org and MediaWiki', () => {
+  // For each row of each table: a source that uses it and the Markdown it gives.
+  const F = {
+    asciidoc: {
+      title: ['== Two\n', '## Two\n'], 'bullet-list': ['* a\n* b\n', '- a\n- b\n'], 'numbered-list': ['1. a\n', '1. a\n'],
+      'source-block': ['[source,sh]\n----\nls -a\n----\n', '```sh\nls -a\n```\n'], 'listing-block': ['----\nx  y\n----\n', '```\nx  y\n```\n'],
+      image: ['image::a.png[A cat]\n', '![A cat](a.png)\n'], paragraph: ['one\ntwo\n', 'one\ntwo\n'], 'inline-code': ['run `a_b`\n', 'run `a_b`\n'],
+      link: ['see link:b.adoc[the B] and https://e.invalid/x[x]\n', 'see [the B](b.adoc) and [x](https://e.invalid/x)\n'], strong: ['a *b* c\n', 'a **b** c\n'], emphasis: ['a _b_ c\n', 'a *b* c\n'],
+    },
+    org: {
+      title: ['#+TITLE: T\n', '# T\n'], headline: ['** Two\n', '## Two\n'], 'bullet-list': ['+ a\n', '- a\n'], 'numbered-list': ['1. a\n', '1. a\n'],
+      'source-block': ['#+BEGIN_SRC sh\nls\n#+END_SRC\n', '```sh\nls\n```\n'], paragraph: ['one\n', 'one\n'], link: ['[[file:b.org][the B]]\n', '[the B](b.org)\n'],
+      code: ['=x= and ~y~\n', '`x` and `y`\n'], bold: ['a *b*\n', 'a **b**\n'], italic: ['a /b/\n', 'a *b*\n'],
+    },
+    mediawiki: {
+      heading: ['== Two ==\n', '## Two\n'], 'bullet-list': ['* a\n', '- a\n'], 'code-block': ['<syntaxhighlight lang="sh">\nls\n</syntaxhighlight>\n', '```sh\nls\n```\n'],
+      paragraph: ['one\n', 'one\n'], 'external-link': ['[https://e.invalid/x the x]\n', '[the x](https://e.invalid/x)\n'], bold: ["a '''b'''\n", 'a **b**\n'], italic: ["a ''b''\n", 'a *b*\n'],
+    },
+    html: {
+      wrapper: ['<!DOCTYPE html>\n<html lang="en"><head><meta charset="utf-8"></head><body><p>a</p></body></html>\n', 'a\n'], heading: ['<h2>T</h2>\n', '## T\n'],
+      paragraph: ['<p>one\ntwo</p>\n', 'one two\n'], 'bullet-list': ['<ul>\n<li>a</li>\n<li>b</li>\n</ul>\n', '- a\n- b\n'], preformatted: ['<pre><code class="language-sh">ls  -a\n</code></pre>\n', '```sh\nls  -a\n```\n'],
+      strong: ['<p>a <strong>b</strong></p>\n', 'a **b**\n'], emphasis: ['<p><em>b</em></p>\n', '*b*\n'], code: ['<p><code>c</code></p>\n', '`c`\n'],
+      link: ['<p><a href="b.html">the B</a></p>\n', '[the B](b.html)\n'], image: ['<p><img src="a.png" alt="A cat"></p>\n', '![A cat](a.png)\n'],
+    },
+  };
+  for (const [format, fixtures] of Object.entries(F)) {
+    test(`${format}: each row has a fixture that converts and loses nothing`, () => {
+      assert.deepEqual(TABLES[format].map((c) => c.id).sort(), Object.keys(fixtures).sort());
+      for (const [id, [source, md]] of Object.entries(fixtures)) {
+        const got = attempt(() => CONVERTERS[format](source));
+        assert.equal(got.text, md, `${id}: ${JSON.stringify(got.outside)}`);
+        assert.equal(lossOf(source, got, format), null, id);
+      }
+    });
+  }
+
+  test('a dropped word or a changed code block is a loss, in each format', () => {
+    for (const [format, fixtures] of Object.entries(F)) {
+      const [source] = fixtures.paragraph;
+      const got = CONVERTERS[format](source);
+      assert.match(lossOf(source, { ...got, text: got.text.replace('one', '') }, format).what, /the word "one"/, format);
+      const code = (fixtures['source-block'] ?? fixtures['code-block'] ?? fixtures.preformatted)[0];
+      const out = CONVERTERS[format](code);
+      assert.equal(codeBlocks(code, format).length, 1, format);
+      assert.match(lossOf(code, { ...out, text: out.text.replace('ls', 'ls ') }, format).what, /code block/, format);
+    }
+  });
+
+  test('what has no row is left whole with its line', () => {
+    for (const [format, source, line] of [
+      ['asciidoc', 'a\n\ninclude::b.adoc[]\n', 3], ['asciidoc', 'NOTE: {name}\n', 1], ['asciidoc', '|===\n| a\n|===\n', 1],
+      ['org', '| a | b |\n', 1], ['org', '* TODO x\n', 1], ['org', ':PROPERTIES:\n', 1],
+      ['mediawiki', '{{Infobox}}\n', 1], ['mediawiki', 'see [[Page]]\n', 1], ['mediawiki', '# one\n', 1],
+      ['html', '<p>a</p>\n<table></table>\n', 2], ['html', '<p class="x">a</p>\n', 1], ['html', '<html><head><title>T</title></head></html>\n', 1], ['html', '<p>a &amp; b</p>\n', 1], ['html', '<!-- x -->\n', 1],
+    ]) {
+      const got = attempt(() => CONVERTERS[format](source));
+      assert.equal(got.outside?.line, line, `${format} ${JSON.stringify(source)} ${got.text}`);
+    }
+  });
+
+  test('a project is converted as a whole, links included, when its owner asks', () => {
+    const root = project({ 'a.adoc': '= A\n\nsee link:b.org[the B]\n', 'b.org': '* B\n\ntext\n', 'c.wiki': '== C ==\n', 'docs/d.html': '<h1>D</h1>\n' }, CONVERT);
+    const planned = normalise(root, 'plan');
+    assert.equal(planned.code, 0, planned.all);
+    assert.equal(normalise(root, 'apply').code, 0);
+    assert.deepEqual(Object.keys(documents(root)).sort(), ['a.md', 'b.md', 'c.md', 'docs/d.md']);
+    assert.equal(read(root, 'a.md'), '# A\n\nsee [the B](b.md)\n');
+  });
+});
+
+describe('what a plan never shows, and what measures nothing', () => {
+  test('a document with a credential gives no line of its text', () => {
+    const secret = `ghp_${'a1B2c3D4'.repeat(5).slice(0, 36)}`;
+    const root = project({ 'a.rst': `A\n=\n\ntoken ${secret}\n` }, CONVERT);
+    const r = normalise(root, 'plan');
+    assert.ok(!r.all.includes(secret), r.all);
+    assert.match(r.out, /diff not shown/);
+    assert.equal(normalise(root, 'apply').code, 2);
+  });
+
+  test('a project with no document is not measured', () => {
+    assert.equal(normalise(project({ 'x.js': '1\n' }), 'plan').code, 2);
   });
 });

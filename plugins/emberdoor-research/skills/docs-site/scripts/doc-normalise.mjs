@@ -23,14 +23,14 @@ import { startedDirectly } from '../../../lib/entry.mjs';
 import { checkAnchors, checkLinks, loadTree, readLinks } from './lib/consistency-checks.mjs';
 import { linksOf, readDocument } from './lib/markdown.mjs';
 import { CouldNotMeasure, detect, readText } from './lib/doc-detect.mjs';
-import { CONVERTERS, RST_CONSTRUCTS, attempt, headingStyle, lossOf, restyleHeadings } from './lib/doc-convert.mjs';
+import { CONVERTERS, TABLES, attempt, headingStyle, lossOf, restyleHeadings } from './lib/doc-convert.mjs';
 
 const USAGE = 'usage: node doc-normalise.mjs detect|plan|apply [--root <dir>] [--json] | constructs';
 const posix = path.posix;
 const sha = (data) => crypto.createHash('sha256').update(data).digest('hex');
 const show = (s) => String(s).replace(/[\x00-\x1f\x7f-\x9f]/g, '?');
 
-export const constructsPage = () => `# reStructuredText constructs that are converted\n\nPrinted by \`node doc-normalise.mjs constructs\` from the converter's table. A document with any\nother construct is left whole, and the plan names the construct and its line.\n\n| Id | Construct |\n|---|---|\n${RST_CONSTRUCTS.map(([id, what]) => `| ${id} | ${what} |`).join('\n')}\n`;
+export const constructsPage = () => `# Constructs that are converted\n\nPrinted by \`node doc-normalise.mjs constructs\` from the tables the converters read. A document with\nany other construct is left whole, and the plan names it and its line.\n${Object.entries(TABLES).map(([format, table]) => `\n## ${format}\n\n| Id | Construct |\n|---|---|\n${table.map((c) => `| ${c.id} | ${c.what.replace(/\|/g, '\\|')} |`).join('\n')}\n`).join('')}`;
 
 function readJson(file, missing) {
   let text;
@@ -111,7 +111,7 @@ function convert(doc, source, style, moves, converters) {
   const map = retarget(doc.path, moves);
   const text = rewriteLinks(result.text, map);
   const loss = lossOf(source, { ...result, text }, doc.format, map);
-  return loss ? { lost: `${doc.path}:${loss.line}: ${loss.what}` } : { text, consumed: result.consumed.flatMap((c) => c.words.map((w) => `${w} (line ${c.line})`)) };
+  return loss ? { lost: `${doc.path}:${loss.line}: ${loss.what}` } : { text, consumed: [...(result.markup ?? []), ...result.consumed.flatMap((c) => c.words.map((w) => `${w} (line ${c.line})`))] };
 }
 
 /** A message of the consistency check, comparable across the rename of a document. */
@@ -186,6 +186,7 @@ export function plan(root, { converters = CONVERTERS } = {}) {
       moves.delete(c.from);
     }
   }
+  if (!documents.length) throw new CouldNotMeasure('the inventory lists no document, so nothing was measured');
   for (const c of changes) Object.assign(c, { before: sha(c.source), after: sha(c.text), committed: isCommitted(c.entry, sources.get(c.from)) });
   return { documents, conflicts, changes, lost, left: [...left.values()], scopes: Object.fromEntries(scopes), headings: { style, step: styleStep } };
 }
@@ -212,7 +213,7 @@ const exitOf = (p) => (p.conflicts.length ? 2 : p.lost.length || p.left.some((l)
 function planLines(p) {
   const out = Object.entries(p.scopes).map(([scope, t]) => `scope ${show(scope)}: ${t.format ?? 'no target'} (step: ${t.step}; ${show(t.evidence)})`);
   out.push(`headings: ${p.headings.style} (step: ${p.headings.step})`);
-  for (const c of p.changes) out.push(`convert ${show(c.from)} (${c.format}) -> ${show(c.to)} (markdown)${c.committed ? '' : '  NOT COMMITTED: apply will refuse'}`, `consumed markup: ${c.consumed.join(', ') || 'no word'}`, ...diff(c.source, c.text));
+  for (const c of p.changes) out.push(`convert ${show(c.from)} (${c.format}) -> ${show(c.to)} (markdown)${c.committed ? '' : '  NOT COMMITTED: apply will refuse'}`, `consumed markup: ${c.consumed.join(', ') || 'no word'}`, ...(c.committed ? diff(c.source, c.text) : ['  diff not shown: it is not a committed file that the secret scanner passed']));
   const listed = new Set([...p.changes.map((c) => c.from), ...p.left.map((l) => l.path)]);
   out.push(...p.documents.filter((d) => !listed.has(d.path)).map((d) => `keep    ${show(d.path)} (${d.format}): already as its scope asks`));
   out.push(...p.left.map((l) => `left    ${show(l.path)} (${l.format}): ${show(l.reason)}`), ...p.lost.map((l) => `LOST    ${show(l)}`));

@@ -91,7 +91,10 @@ function declarations(root, entries) {
     if (/^mkdocs\.ya?ml$/.test(name)) add(join(dir, /^docs_dir:\s*['"]?([\w./-]+)/m.exec(text())?.[1] ?? 'docs'), 'markdown');
     else if (name === 'conf.py') {
       const body = text();
-      if (/^\s*(extensions|html_theme|source_suffix|master_doc|root_doc)\b/m.test(body)) add(dir, /^source_suffix\s*=\s*['"]\.md['"]/m.test(body) ? 'markdown' : 'restructuredtext');
+      // Written as a text, a list or a table; with both formats named it declares neither.
+      const suffix = /^source_suffix\s*=\s*(\{[^}]*\}|\[[^\]]*\]|[^\n]*)/m.exec(body)?.[1] ?? '';
+      const [md, rst] = [/['"]\.md['"]/.test(suffix), /['"]\.rst['"]/.test(suffix)];
+      if (/^\s*(extensions|html_theme|source_suffix|master_doc|root_doc)\b/m.test(body) && !(md && rst)) add(dir, md ? 'markdown' : 'restructuredtext');
     } else if (name === 'antora.yml') add(dir, 'asciidoc');
     else if (/^docusaurus\.config\.[cm]?[jt]s$/.test(name)) add(join(dir, 'docs'), 'markdown');
     else if (/(^|\/)\.vitepress\/config\.[cm]?[jt]s$/.test(e.path)) add(posix.dirname(dir), 'markdown');
