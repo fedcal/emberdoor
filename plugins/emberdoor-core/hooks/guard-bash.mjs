@@ -60,7 +60,7 @@ import { gateRuntimeBlock, tellOncePerSession } from '../lib/preflight.mjs';
 import { PWSH_TWINS, normalisePwsh, isPwshMentionOnly } from '../lib/shell-pwsh.mjs';
 import { writesOwnConfig } from '../lib/config-write-rule.mjs';
 import { judgeShellWrites } from '../lib/shell-writes.mjs';
-import { HOOKS_OFF_WHY, settingsHere, shellSwitchesOff, textOf } from '../lib/hooks-off.mjs';
+import { HOOKS_OFF_WHY, endsPlugin, settingsHere, shellSwitchesOff, textOf } from '../lib/hooks-off.mjs';
 import { ALWAYS_PROTECTED, isAlwaysAsked, isSwitchboardFile, secretReason, protectedReason, unplainReason } from '../lib/write-rules.mjs';
 import { secondFolderReason } from '../lib/state-folder-rules.mjs';
 import { hasState, stateName } from '../lib/state-folders.mjs';
@@ -70,6 +70,7 @@ import { everyCommand, onlyPrints } from '../lib/run-options.mjs';
 import { spelledOut } from '../lib/spelled-words.mjs';
 import { decideCall, decideReason } from '../lib/decide-call.mjs';
 import { onlyCommits } from '../lib/only-reads.mjs';
+import { placedCommands } from '../lib/placed-commands.mjs';
 import { COMMIT, NOT_TOLD, REMOVAL, UNWATCHED, shellQuestions } from '../lib/shell-questions.mjs';
 
 // bash executes `r\m -rf x` as `rm -rf x`, so the escapes come out before anything matches.
@@ -426,7 +427,8 @@ function personQuestion() {
 
 /** A write to the settings of Claude Code that switches the hooks off, or does not say what it writes, or null. */
 function hooksOffQuestion() {
-  const [first] = writeVerdicts.flatMap((v) => v.watched).flatMap(({ target, rel, contents, what }) => {
+  const ended = endsPlugin(text, () => placedCommands(text, sessionCwd, { pwsh: tool === POWERSHELL }));
+  const [first = ended ? { off: 'program', rel: 'claude plugin' } : undefined] = writeVerdicts.flatMap((v) => v.watched).flatMap(({ target, rel, contents, what }) => {
     const off = shellSwitchesOff(command, what === 'file' ? textOf(target) : '', contents, what);
     return off ? [{ off, rel }] : [];
   });

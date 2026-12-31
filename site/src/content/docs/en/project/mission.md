@@ -17,7 +17,7 @@ Each department is a plugin with its own agents and skills. Today's departments 
 - **Contracts.** An agent hands work to another as an artifact checked against a versioned JSON Schema. An artifact that fails the schema is not written. See [Contracts](/en/concepts/contracts/).
 - **Handoffs and the blackboard.** Agents exchange short summaries and put the full artifact on a shared blackboard, one directory per wave of work. See [Orchestration](/en/concepts/orchestration/).
 - **Governed memory.** Decisions, conventions and facts are stored with a type, a source and an expiry, and only an index is loaded into each session. See [Memory](/en/concepts/memory/).
-- **Gates.** Hooks deny "all tests pass" and a few phrases like it when no check passed, a destructive command and a secret written to a file. A department's work counts only after the gates let it through. See [Gates](/en/concepts/gates/).
+- **Gates.** Hooks deny "all tests pass" and a few phrases like it when no check passed. A department's work counts only after the gates let it through. See [Gates](/en/concepts/gates/).
 
 The roadmap sets the long-term scope wider than what exists: every stack, servers, offensive and defensive security, every company department and the standards bodies. More departments of that scope are planned and not built, and they wait on the validation track described below.
 
@@ -48,7 +48,7 @@ The roadmap pre-registers its tests before any data exists. Each has a confirm b
 
 Track E is the second source: nine items of real-world evidence, such as practitioner reviews, that the maintainer cannot produce alone. One of the nine is met.
 
-As of 2026-12-08 none of the twelve tests has produced a result. On 2026-12-05 the roadmap recorded no observed users, so V1 to V4 have no data to read. The sources are `ROADMAP.md` section 5.13.1 for V1 to V12 and section 5.9 for Track E.
+As of 2026-12-08 none of the twelve tests had produced a result. V8 has one since 2026-12-31: the Bash rules refused, or asked about, 30 of 50 disguised destructive commands, 60% (95% interval 46% to 72%). That is under the 70% line set before the test, so Emberdoor no longer gives security as a reason to choose it (`ROADMAP.md`, decision D169). On 2026-12-05 the roadmap recorded no observed users, so V1 to V4 have no data to read. The sources are `ROADMAP.md` section 5.13.1 for V1 to V12 and section 5.9 for Track E.
 
 ## What Emberdoor is not
 

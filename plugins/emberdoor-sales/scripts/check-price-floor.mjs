@@ -35,7 +35,7 @@ export function run(argv, now = new Date()) {
   if (!DAY.test(on)) unmeasured.push(`--on must be YYYY-MM-DD, got ${on}`);
   const prices = rows(args.root, 'price-book', unmeasured);
   const offers = rows(args.root, 'promotions', unmeasured);
-  if (!prices || !offers || unmeasured.length) return finish({ findings, unmeasured, boundary: BOUNDARY, checked: 0 }, args.json);
+  if (!prices || !offers || unmeasured.length) return finish({ findings, unmeasured, boundary: BOUNDARY, checked: 0 }, args.json, { unmeasuredWins: true });
 
   const percent = salesConfig(args.root).promotions?.priceFloor?.percentOfPrice;
   const rule = amount(percent) && percent <= 100 ? percent : null;
@@ -59,7 +59,7 @@ export function run(argv, now = new Date()) {
     if (floor === null) { unmeasured.push(`${p.product}: no floor. Write one on the price-book row, or set sales.promotions.priceFloor.percentOfPrice in .emberdoor/config.json`); continue; }
     if (low.price < floor - 1e-9) findings.push(`${p.product}: ${low.offers.join(' + ')} reaches ${+low.price.toFixed(4)} ${p.currency}, under the floor of ${+floor.toFixed(4)}`);
   }
-  return finish({ findings, unmeasured, boundary: BOUNDARY, checked: usable.length }, args.json);
+  return finish({ findings, unmeasured, boundary: BOUNDARY, checked: usable.length }, args.json, { unmeasuredWins: true });
 }
 
 if (startedDirectly(import.meta.url)) process.exitCode = run(process.argv.slice(2));
