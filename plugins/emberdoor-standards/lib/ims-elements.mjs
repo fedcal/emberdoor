@@ -79,6 +79,20 @@ function documents(project) {
   return joined([...headers(project, files), ...loose.map((f) => gap(`${shown(project, f)} is not kept by git, so no version of it can be shown`, f))]);
 }
 
+/** The findings about people without the values: a wrong one may hold a name, an address or a number of account. The field is enough to find it. */
+function quiet(read) {
+  const findings = (read.findings ?? []).map((f) => {
+    if (f.message.startsWith('is empty')) return { ...f, message: 'is empty' };
+    return { ...f, message: f.rule === 'unknown-reference' ? 'names no row of the register it points at' : 'has a value this register cannot take' };
+  });
+  return { ...read, findings };
+}
+const ownQuiet = (project, file) => { const read = quiet(readRegister(project, file, { ims: file })); return { read, state: registerState(project, read, { name: `ims/${file}` }) }; };
+
+const letters = (text) => text.toLowerCase().replace(/[^\p{L}\p{N}]/gu, '');
+/** The holders are known by their initials. The same initials are taken for the same person, and anything else is asked. */
+const samePerson = (person, holder) => [letters(person), letters(person.trim().split(/[\s.-]+/).map((w) => w.slice(0, 1)).join(''))].includes(letters(holder));
+
 /** What a row of the skills register shows for one competence. That register keeps the evidence, and this record points at it. */
 function heldSkill(project, r, held) {
   if (held.unmeasured.length) return unread(held.unmeasured);
@@ -87,16 +101,17 @@ function heldSkill(project, r, held) {
   const wrong = held.findings.filter((f) => f.id === row.id).map((f) => `skills-held, ${row.id}: ${f.field ? `${f.field} ` : ''}${f.message}${f.why ? ` (${f.why})` : ''}`);
   if (wrong.length) return gap(wrong, held.file);
   if (readRegister(project, 'skill-holders').rows.some((h) => h.id === row.holder && h.kind === 'agent')) return gap(`${r.id}: ${row.id} is held by an agent, and this record is about people`, held.file);
+  if (!samePerson(r.person, row.holder)) return state('undetermined', { ask: `${r.id}: is the person of this row the one that holds ${row.id}? The names differ.`, records: held.file });
   if (row.statedOn > r.checkedOn) return state('undetermined', { ask: `${r.id}: ${row.id} changed on ${row.statedOn}, after somebody looked on ${r.checkedOn}. Does it still show that this person can do it?`, records: held.file });
   return state('evidence-complete', { records: held.file });
 }
 
 function competence(project) {
-  const { read, state: kept } = own(project, 'competence');
+  const { read, state: kept } = ownQuiet(project, 'competence');
   if (!measured(kept)) return kept;
   const elsewhere = read.rows.filter((r) => r.evidenceIn === 'elsewhere');
   const inSkills = read.rows.filter((r) => r.evidenceIn === 'skills-register' && r.skill && r.checkedOn);
-  const held = inSkills.length ? readRegister(project, 'skills-held') : null;
+  const held = inSkills.length ? quiet(readRegister(project, 'skills-held')) : null;
   return joined([kept, ...inSkills.map((r) => heldSkill(project, r, held)), ...elsewhere.map((r) => state('undetermined', { ask: `${r.id} (${r.role}): who looked at the evidence that is kept outside the project, and does it still show that this person can do it?` }))]);
 }
 

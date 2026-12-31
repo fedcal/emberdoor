@@ -80,6 +80,7 @@ exposure gaps as one line each, and the disclaimer. The `SubagentStop` firewall 
    `applicability` of `in-scope`, `not-applicable` or `undetermined` with the facts behind it. Exit 2 with a
    `profileNote` means that no fact of the profile is known: put it first in the report and ask for the facts.
    `implied` lists facts set by a yes elsewhere: when the profile says the opposite, report it and ask again.
+   A control with `unverifiedCitation: true` is reported with the words "its clauses were not read" beside its `checkedOn` and `source`: the day is of the law that names the standard.
 4. Record `lastReviewed` per pack. It is `null` in this repository. Every report you produce says
    so in its opening lines. Never soften this.
 5. Deduplicate: two controls whose `requirement` says the same thing (for example GDPR Art. 32 and
