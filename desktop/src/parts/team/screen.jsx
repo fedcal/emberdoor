@@ -129,7 +129,7 @@ function Team({ view }) {
 
 function Body({ task, project, team }) {
   const { t, session } = useSay();
-  if (!project || !task) return <PageState id="team-none" kind="empty" title={t('team.no-task')} />;
+  if (!project || !task) return <PageState id="team-none" kind="empty" title={t('team.no-task')} actions={<Button id="team-to-tasks" primary onPress={() => session.show('tasks')}>{t('task.leave')}</Button>} />;
   const view = team?.id === task.id ? team.view : null;
   if (!view) return <PageState id="team-loading" kind="loading" title={t('team.loading')} />;
   if (view.state === 'failed') {

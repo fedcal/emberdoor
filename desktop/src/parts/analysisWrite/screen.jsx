@@ -134,7 +134,7 @@ export default function AnalysisWriteScreen() {
   if (example) return <ExampleNote />;
   if (!project) return <Panels><Panel as="main"><OpenProject /></Panel></Panels>;
   const back = <Button id="leave-form" onPress={() => session.show(now ? 'task' : 'tasks')}>{t(now ? 'analysisWrite.leave' : 'task.leave')}</Button>;
-  if (!now) return <PageState id="write-none" kind="empty" word={t('analysis.absent.word')} title={t('task.none')} actions={back}>{t('task.none.explain')}</PageState>;
+  if (!now) return <Panels><Panel as="main"><PageState id="write-none" kind="empty" word={t('analysis.absent.word')} title={t('task.none')} actions={back}>{t('task.none.explain')}</PageState></Panel></Panels>;
   if (now.state === 'failed') return <PageState id="write-failed" kind="error" title={t('analysisWrite.failed')} actions={<><Button id="read-form" onPress={session.readForm}>{t('analysis.again')}</Button>{back}</>}>{t(`error.${now.error}`)}</PageState>;
   return now.view ? <Form now={now} /> : <PageState id="write-reading" kind="loading" title={t('analysis.opening')} />;
 }
