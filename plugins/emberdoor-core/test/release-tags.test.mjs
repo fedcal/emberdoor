@@ -193,6 +193,9 @@ describe('--check, what the lowest allowed core can read', () => {
     assert.equal(open.code, 0);
     assert.match(open.err, /not measured/);
     assert.equal(run(root, '--check', '--tag', 'v1.2.4').code, 2);
+  });
+});
+
 
 describe('--check, released sections', () => {
   const log = (top) => `# Changelog\n\n## [Unreleased]\n\n${top}`;
