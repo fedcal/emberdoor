@@ -1,0 +1,88 @@
+{
+  "format": "register.1",
+  "id": "host-baselines",
+  "title": "Hosts compared with our own policy",
+  "purpose": "Does each host still look as our own policy says, and who decided about what differs?",
+  "boundary": "A clean check says each host was compared and every difference has a decision. The policy is your own file: this is not a benchmark of somebody else.",
+  "requirements": [
+    "ROADMAP 4.14.4"
+  ],
+  "fields": {
+    "host": {
+      "type": "text",
+      "about": "The host.",
+      "required": true
+    },
+    "policy": {
+      "type": "path",
+      "about": "Your policy file.",
+      "required": true,
+      "file": true
+    },
+    "export": {
+      "type": "evidence",
+      "about": "The settings in force, exported from the host.",
+      "required": true
+    },
+    "comparedOn": {
+      "type": "date",
+      "about": "The day of the comparison.",
+      "required": true,
+      "notFuture": true
+    },
+    "differences": {
+      "type": "number",
+      "about": "How many settings differ.",
+      "required": true,
+      "min": 0,
+      "whole": true
+    },
+    "decision": {
+      "type": "text",
+      "about": "What was decided about the differences."
+    },
+    "decidedBy": {
+      "type": "person",
+      "about": "Who decided."
+    },
+    "reviewBy": {
+      "type": "date",
+      "about": "When the host is compared again.",
+      "required": true
+    }
+  },
+  "rules": [
+    {
+      "id": "difference-nobody-decided",
+      "kind": "need",
+      "when": {
+        "differences": {
+          "not": 0
+        }
+      },
+      "fields": [
+        "decision",
+        "decidedBy"
+      ],
+      "why": "A difference is corrected or accepted by somebody."
+    },
+    {
+      "id": "reviewby-passed",
+      "kind": "due",
+      "field": "reviewBy",
+      "why": "The day of the next comparison has passed."
+    }
+  ],
+  "example": [
+    {
+      "id": "host-web-1",
+      "host": "web-1",
+      "policy": "docs/hosts/policy.json",
+      "export": "docs/hosts/web-1.txt",
+      "comparedOn": "2026-12-05",
+      "differences": 0,
+      "reviewBy": "2027-03-31"
+    }
+  ],
+  "exampleOn": "2026-12-31"
+}

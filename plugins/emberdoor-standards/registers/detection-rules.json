@@ -1,0 +1,87 @@
+{
+  "format": "register.1",
+  "id": "detection-rules",
+  "title": "Detection rules",
+  "purpose": "Which attack does each detection rule look for, and was it ever seen to fire?",
+  "boundary": "A clean check says each active rule was linted and tested. It does not say that an attack will be seen.",
+  "requirements": [
+    "ROADMAP 4.14.4"
+  ],
+  "fields": {
+    "rule": {
+      "type": "path",
+      "about": "The rule file.",
+      "required": true,
+      "file": true
+    },
+    "technique": {
+      "type": "text",
+      "about": "The ATT&CK technique, for example T1110 or T1110.003.",
+      "required": true,
+      "pattern": "T\\d{4}(\\.\\d{3})?"
+    },
+    "logSource": {
+      "type": "text",
+      "about": "The log it reads.",
+      "required": true
+    },
+    "lint": {
+      "type": "evidence",
+      "about": "The result of the lint.",
+      "required": true
+    },
+    "lintedOn": {
+      "type": "date",
+      "about": "The day of the lint.",
+      "required": true,
+      "notFuture": true
+    },
+    "testedOn": {
+      "type": "date",
+      "about": "The day it was last seen to fire on a test event.",
+      "notFuture": true
+    },
+    "state": {
+      "type": "choice",
+      "about": "Where it stands.",
+      "required": true,
+      "values": [
+        "draft",
+        "active",
+        "retired"
+      ]
+    },
+    "owner": {
+      "type": "person",
+      "about": "Who answers for it.",
+      "required": true
+    }
+  },
+  "rules": [
+    {
+      "id": "active-and-never-tested",
+      "kind": "need",
+      "when": {
+        "state": "active"
+      },
+      "fields": [
+        "testedOn"
+      ],
+      "why": "Nobody saw it fire."
+    }
+  ],
+  "example": [
+    {
+      "id": "det-logins",
+      "rule": "detections/many-logins.yml",
+      "technique": "T1110",
+      "logSource": "Sign-in log",
+      "lint": "detections/lint.txt",
+      "lintedOn": "2026-12-05",
+      "testedOn": "2026-12-06",
+      "state": "active",
+      "owner": "Ada Example"
+    }
+  ],
+  "exampleOn": "2026-12-31"
+}

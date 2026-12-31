@@ -1,0 +1,91 @@
+{
+  "format": "register.1",
+  "id": "datasets",
+  "title": "Datasets and their quality",
+  "purpose": "Which datasets do we keep, what checks them, where do they come from, and when is old data removed?",
+  "boundary": "A clean check says each dataset has an owner, a check that ran and a job for old data. It does not say that the data is right.",
+  "requirements": [
+    "ROADMAP 4.14.4"
+  ],
+  "fields": {
+    "dataset": {
+      "type": "text",
+      "about": "The dataset or the table.",
+      "required": true
+    },
+    "owner": {
+      "type": "person",
+      "about": "Who answers for it.",
+      "required": true
+    },
+    "comesFrom": {
+      "type": "text",
+      "about": "Where the data comes from and what changes it on the way.",
+      "required": true
+    },
+    "qualityCheck": {
+      "type": "evidence",
+      "about": "The result of the last check of the data.",
+      "required": true
+    },
+    "checkedOn": {
+      "type": "date",
+      "about": "The day of that check.",
+      "required": true,
+      "notFuture": true
+    },
+    "keptFor": {
+      "type": "text",
+      "about": "How long a row is kept, and who decided it.",
+      "required": true
+    },
+    "removal": {
+      "type": "evidence",
+      "about": "What shows that old rows are removed: a job, a log, a migration."
+    },
+    "keptForever": {
+      "type": "boolean",
+      "about": "Is nothing ever removed?",
+      "required": true
+    },
+    "reviewBy": {
+      "type": "date",
+      "about": "When you look at it again.",
+      "required": true
+    }
+  },
+  "rules": [
+    {
+      "id": "nothing-removes-old-rows",
+      "kind": "need",
+      "when": {
+        "keptForever": false
+      },
+      "fields": [
+        "removal"
+      ],
+      "why": "A period that nothing carries out is only a sentence."
+    },
+    {
+      "id": "reviewby-passed",
+      "kind": "due",
+      "field": "reviewBy",
+      "why": "The day you set to look at it again has passed."
+    }
+  ],
+  "example": [
+    {
+      "id": "data-orders",
+      "dataset": "orders",
+      "owner": "Ada Example",
+      "comesFrom": "Web shop, copied each night",
+      "qualityCheck": "docs/data/orders-check.md",
+      "checkedOn": "2026-12-01",
+      "keptFor": "10 years, decided by the owner",
+      "removal": "docs/data/orders-removal.md",
+      "keptForever": false,
+      "reviewBy": "2027-06-30"
+    }
+  ],
+  "exampleOn": "2026-12-31"
+}

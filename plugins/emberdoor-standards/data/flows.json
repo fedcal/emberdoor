@@ -1,0 +1,924 @@
+{
+  "register": "flows",
+  "about": "What leaves which record, for the controls of our packs. A row names control ids and catalogue ids only, never the text of a standard. F01 to F08 are not here yet: they belong to milestone M73.",
+  "rows": [
+    {
+      "id": "F09",
+      "domain": "product",
+      "area": "AI",
+      "flow": "AI features",
+      "trigger": "An AI feature is added or changed",
+      "mechanism": "emberdoor-ai:build-eval-suite and the register of AI systems",
+      "owner": "AI governance",
+      "repoObservable": "partial",
+      "appliesWhen": {
+        "anyOf": [
+          "product.ai-system"
+        ]
+      },
+      "records": [
+        {
+          "register": "ai-systems"
+        }
+      ],
+      "controls": [
+        "std-iso42001-2023-inventory",
+        "std-iso42001-2023-evals",
+        "std-iso42001-2023-policy",
+        "std-iso42005-2025-impact",
+        "std-iso23894-2023-risk"
+      ],
+      "standards": [
+        "eu-ai-act",
+        "iso-23894",
+        "iso-42001",
+        "iso-42005",
+        "nist-ai-600-1",
+        "nist-ai-rmf"
+      ],
+      "milestone": "M74"
+    },
+    {
+      "id": "F10",
+      "domain": "product",
+      "area": "Data",
+      "flow": "Data quality and old data",
+      "trigger": "A dataset or its schema changes",
+      "mechanism": "emberdoor-data:explore-dataset and the register of datasets",
+      "owner": "Data",
+      "repoObservable": "partial",
+      "records": [
+        {
+          "register": "datasets"
+        }
+      ],
+      "controls": [
+        "std-iso25012-2008-data-rules"
+      ],
+      "standards": [
+        "iso-25012",
+        "iso-5259-1",
+        "iso-5259-2",
+        "iso-5259-3",
+        "iso-5259-4",
+        "iso-8000-1"
+      ],
+      "milestone": "M74"
+    },
+    {
+      "id": "F11",
+      "domain": "product",
+      "area": "Accessibility",
+      "flow": "Accessibility",
+      "trigger": "A page or a component changes",
+      "mechanism": "emberdoor-dev:audit-accessibility, emberdoor-legal:accessibility-statement",
+      "owner": "Product and UX",
+      "repoObservable": "partial",
+      "appliesWhen": {
+        "anyOf": [
+          "product.web-ui",
+          "product.mobile-app",
+          "product.desktop-app"
+        ]
+      },
+      "records": [
+        {
+          "register": "accessibility-tests",
+          "date": "ranOn"
+        }
+      ],
+      "rules": [
+        "claims-are-tested"
+      ],
+      "controls": [],
+      "standards": [
+        "en-301549",
+        "eu-eaa",
+        "iso-40500",
+        "w3c-wcag"
+      ],
+      "milestone": "M74"
+    },
+    {
+      "id": "F12",
+      "domain": "product",
+      "area": "Privacy",
+      "flow": "Privacy by design",
+      "trigger": "A new field holds personal data",
+      "mechanism": "emberdoor-legal:privacy-review and the register of uses",
+      "owner": "Data protection",
+      "repoObservable": "partial",
+      "appliesWhen": {
+        "anyOf": [
+          "data.personal"
+        ]
+      },
+      "records": [
+        {
+          "register": "personal-data-uses"
+        }
+      ],
+      "controls": [
+        "std-iso27701-2025-system",
+        "std-iso27018-2025-processor",
+        "std-soc2-2017-p-privacy"
+      ],
+      "standards": [
+        "eu-gdpr",
+        "iso-27018",
+        "iso-27701",
+        "iso-29100"
+      ],
+      "milestone": "M74"
+    },
+    {
+      "id": "F13",
+      "domain": "product",
+      "area": "Mobile",
+      "flow": "Mobile releases",
+      "trigger": "A version is sent to a store",
+      "mechanism": "emberdoor-dev:security-review and the register of releases",
+      "owner": "Mobile lead",
+      "repoObservable": "partial",
+      "appliesWhen": {
+        "anyOf": [
+          "product.mobile-app",
+          "deployment.mobile-app"
+        ]
+      },
+      "records": [
+        {
+          "register": "app-releases",
+          "date": "submittedOn"
+        }
+      ],
+      "rules": [
+        "masvs-edition-was-read"
+      ],
+      "controls": [],
+      "standards": [
+        "owasp-mastg",
+        "owasp-masvs"
+      ],
+      "milestone": "M74"
+    },
+    {
+      "id": "F14",
+      "domain": "infra",
+      "area": "IT service management",
+      "flow": "Incidents and problems",
+      "trigger": "A service stops or a user reports a fault",
+      "mechanism": "the registers of incidents and problems of emberdoor-service",
+      "owner": "IT service owner",
+      "repoObservable": "partial",
+      "records": [
+        {
+          "register": "service-incidents",
+          "date": "openedAt"
+        },
+        {
+          "register": "problems"
+        }
+      ],
+      "controls": [
+        "std-iso20000-1-2018-incidents",
+        "std-soc2-2017-cc7-operations"
+      ],
+      "standards": [
+        "cobit",
+        "iso-20000-1",
+        "iso-38500",
+        "itil"
+      ],
+      "milestone": "M75"
+    },
+    {
+      "id": "F15",
+      "domain": "infra",
+      "area": "Service levels",
+      "flow": "Service levels",
+      "trigger": "A service goes live or its level is reviewed",
+      "mechanism": "emberdoor-quality:define-slo and the registers of services",
+      "owner": "Site reliability",
+      "repoObservable": "full",
+      "records": [
+        {
+          "register": "services"
+        },
+        {
+          "register": "readiness"
+        }
+      ],
+      "controls": [
+        "std-iso20000-1-2018-catalogue",
+        "std-iso25010-2023-nfr-target"
+      ],
+      "standards": [
+        "iso-20000-1",
+        "iso-25010"
+      ],
+      "milestone": "M75"
+    },
+    {
+      "id": "F16",
+      "domain": "infra",
+      "area": "Hosts",
+      "flow": "Host baseline",
+      "trigger": "A host is added or its settings change",
+      "mechanism": "the host check of emberdoor-infra and the register of comparisons",
+      "owner": "System administration",
+      "repoObservable": "partial",
+      "records": [
+        {
+          "register": "host-baselines",
+          "date": "comparedOn"
+        }
+      ],
+      "controls": [
+        "std-iso27001-2022-a8-9-config",
+        "std-cis-8-1-control-7"
+      ],
+      "standards": [
+        "cis-benchmarks",
+        "iso-27001",
+        "nist-800-53"
+      ],
+      "milestone": "M75"
+    },
+    {
+      "id": "F17",
+      "domain": "infra",
+      "area": "Vulnerabilities",
+      "flow": "Vulnerabilities and patches",
+      "trigger": "A vulnerability is reported",
+      "mechanism": "the triage of emberdoor-security",
+      "owner": "System administration and security",
+      "repoObservable": "partial",
+      "records": [
+        {
+          "register": "vulnerabilities"
+        }
+      ],
+      "controls": [
+        "std-ssdf-1-1-rv-1-3-disclosure",
+        "std-cis-8-1-control-7",
+        "std-nistcsf-2-0-id-ra"
+      ],
+      "standards": [
+        "cis-controls",
+        "eu-cra",
+        "iso-27001",
+        "iso-29147",
+        "iso-30111"
+      ],
+      "milestone": "M75"
+    },
+    {
+      "id": "F18",
+      "domain": "infra",
+      "area": "Continuity",
+      "flow": "Backup and restore",
+      "trigger": "A copy is made or a restore is due",
+      "mechanism": "the register of backups of emberdoor-infra",
+      "owner": "Operations",
+      "repoObservable": "partial",
+      "records": [
+        {
+          "register": "backups"
+        }
+      ],
+      "controls": [
+        "std-iso27001-2022-a8-13-backup",
+        "std-iso22301-2019-exercise",
+        "std-nistcsf-2-0-pr-ds"
+      ],
+      "standards": [
+        "eu-dora",
+        "eu-nis2",
+        "iso-22301",
+        "iso-27031"
+      ],
+      "milestone": "M75"
+    },
+    {
+      "id": "F19",
+      "domain": "infra",
+      "area": "Detection",
+      "flow": "Detection rules",
+      "trigger": "A detection rule is added or changed",
+      "mechanism": "the register of detection rules",
+      "owner": "Detection engineering",
+      "repoObservable": "full",
+      "records": [
+        {
+          "register": "detection-rules"
+        }
+      ],
+      "controls": [
+        "std-nistcsf-2-0-pr-ps"
+      ],
+      "standards": [
+        "mitre-attack",
+        "nist-csf",
+        "sigma"
+      ],
+      "milestone": "M75"
+    },
+    {
+      "id": "F20",
+      "domain": "infra",
+      "area": "Security testing",
+      "flow": "Authorised security tests",
+      "trigger": "Somebody asks for an offensive test",
+      "mechanism": "the registers of authorisations and tests of emberdoor-security",
+      "owner": "Security lead",
+      "repoObservable": "partial",
+      "records": [
+        {
+          "register": "test-authorisations"
+        },
+        {
+          "register": "security-tests",
+          "date": "startsAt"
+        }
+      ],
+      "controls": [
+        "std-iso27001-2022-a8-29-testing",
+        "std-pcidss-4-0-1-scope"
+      ],
+      "standards": [
+        "crest",
+        "iso-27001",
+        "nist-800-115",
+        "ptes"
+      ],
+      "milestone": "M75"
+    },
+    {
+      "id": "F21",
+      "domain": "infra",
+      "area": "Access",
+      "flow": "People who join, move and leave",
+      "trigger": "Somebody joins, moves or leaves",
+      "mechanism": "the registers of access of emberdoor-people",
+      "owner": "IT and HR",
+      "repoObservable": "partial",
+      "records": [
+        {
+          "register": "joiners-leavers",
+          "date": "day"
+        },
+        {
+          "register": "access-campaigns"
+        }
+      ],
+      "rules": [
+        "leavers-are-gone"
+      ],
+      "controls": [
+        "std-iso27001-2022-a8-4-source",
+        "std-nistcsf-2-0-pr-aa"
+      ],
+      "standards": [
+        "aicpa-soc2",
+        "eu-nis2",
+        "iso-27001"
+      ],
+      "milestone": "M75"
+    },
+    {
+      "id": "F22",
+      "domain": "finance",
+      "area": "Accounting",
+      "flow": "Period close",
+      "trigger": "An accounting period ends",
+      "mechanism": "the registers of periods and reconciliations of emberdoor-accounting",
+      "owner": "Accountant",
+      "repoObservable": "partial",
+      "records": [
+        {
+          "register": "accounting-periods",
+          "date": "last"
+        },
+        {
+          "register": "account-reconciliations",
+          "date": "preparedOn"
+        }
+      ],
+      "rules": [
+        "ended-periods-are-reconciled"
+      ],
+      "controls": [
+        "std-soc2-2017-pi-processing"
+      ],
+      "standards": [
+        "coso-ic",
+        "ifrs-accounting",
+        "it-oic",
+        "uk-frs102",
+        "us-asc606"
+      ],
+      "milestone": "M76"
+    },
+    {
+      "id": "F23",
+      "domain": "finance",
+      "area": "Accounting",
+      "flow": "Invoices",
+      "trigger": "An invoice is to be issued",
+      "mechanism": "the register of invoice intents of emberdoor-accounting",
+      "owner": "Accountant",
+      "repoObservable": "full",
+      "records": [
+        {
+          "register": "invoice-intents",
+          "date": "plannedOn"
+        }
+      ],
+      "controls": [
+        "std-soc2-2017-pi-processing"
+      ],
+      "standards": [
+        "en-16931",
+        "eu-vat"
+      ],
+      "milestone": "M76"
+    },
+    {
+      "id": "F24",
+      "domain": "finance",
+      "area": "Internal control",
+      "flow": "Tests of internal controls",
+      "trigger": "A control is due for its test",
+      "mechanism": "the control matrix",
+      "owner": "Controller",
+      "repoObservable": "partial",
+      "records": [
+        {
+          "register": "control-matrix"
+        }
+      ],
+      "rules": [
+        "preparer-is-not-approver"
+      ],
+      "controls": [],
+      "standards": [
+        "aicpa-soc1",
+        "coso-ic",
+        "us-sox-404"
+      ],
+      "milestone": "M76"
+    },
+    {
+      "id": "F25",
+      "domain": "finance",
+      "area": "Procurement",
+      "flow": "Suppliers",
+      "trigger": "A supplier is added or a contract renews",
+      "mechanism": "the register of suppliers of emberdoor-procurement",
+      "owner": "Buyer",
+      "repoObservable": "partial",
+      "records": [
+        {
+          "register": "vendors"
+        }
+      ],
+      "controls": [
+        "std-iso37001-2025-due-diligence",
+        "std-iso27001-2022-a8-30-outsourced",
+        "std-soc2-2017-cc9-mitigation"
+      ],
+      "standards": [
+        "eu-dora",
+        "iso-20400",
+        "iso-27036-1",
+        "iso-27036-2",
+        "iso-27036-3",
+        "iso-37001"
+      ],
+      "milestone": "M76"
+    },
+    {
+      "id": "F26",
+      "domain": "finance",
+      "area": "Tax",
+      "flow": "Tax calendar",
+      "trigger": "A filing is due",
+      "mechanism": "the register of obligations, rows of the department emberdoor-tax",
+      "owner": "Tax",
+      "repoObservable": "partial",
+      "records": [
+        {
+          "register": "obligations"
+        }
+      ],
+      "rules": [
+        "tax-has-its-dates"
+      ],
+      "controls": [],
+      "standards": [
+        "eu-vat"
+      ],
+      "milestone": "M76"
+    },
+    {
+      "id": "F27",
+      "domain": "customers",
+      "area": "Sales",
+      "flow": "From a sale to its invoice",
+      "trigger": "A customer signs",
+      "mechanism": "the register of sales handovers",
+      "owner": "Sales",
+      "repoObservable": "partial",
+      "records": [
+        {
+          "register": "sales-handovers",
+          "date": "signedOn"
+        }
+      ],
+      "controls": [],
+      "standards": [
+        "eu-crd",
+        "eu-gdpr",
+        "iso-10001"
+      ],
+      "milestone": "M77"
+    },
+    {
+      "id": "F28",
+      "domain": "customers",
+      "area": "Marketing",
+      "flow": "Campaigns",
+      "trigger": "A campaign starts",
+      "mechanism": "the register of campaigns",
+      "owner": "Marketing",
+      "repoObservable": "partial",
+      "records": [
+        {
+          "register": "campaigns",
+          "date": "startedOn"
+        }
+      ],
+      "rules": [
+        "links-are-marked"
+      ],
+      "controls": [],
+      "standards": [
+        "eu-eprivacy",
+        "eu-ucpd",
+        "icc-code"
+      ],
+      "milestone": "M77"
+    },
+    {
+      "id": "F29",
+      "domain": "customers",
+      "area": "Social media",
+      "flow": "Posts",
+      "trigger": "A post is published",
+      "mechanism": "the register of posts",
+      "owner": "Social media",
+      "repoObservable": "full",
+      "records": [
+        {
+          "register": "social-posts",
+          "date": "publishedOn"
+        }
+      ],
+      "controls": [],
+      "standards": [
+        "eu-ucpd",
+        "icc-code"
+      ],
+      "milestone": "M77"
+    },
+    {
+      "id": "F30",
+      "domain": "customers",
+      "area": "Support",
+      "flow": "Complaints",
+      "trigger": "A complaint comes in",
+      "mechanism": "the register of complaints",
+      "owner": "Support lead",
+      "repoObservable": "partial",
+      "records": [
+        {
+          "register": "complaints",
+          "date": "receivedOn"
+        }
+      ],
+      "rules": [
+        "acknowledged-in-time"
+      ],
+      "controls": [],
+      "standards": [
+        "eu-crd",
+        "iso-10002",
+        "iso-10003"
+      ],
+      "milestone": "M77"
+    },
+    {
+      "id": "F31",
+      "domain": "customers",
+      "area": "Support",
+      "flow": "Satisfaction",
+      "trigger": "A survey closes",
+      "mechanism": "the register of satisfaction results",
+      "owner": "Support lead",
+      "repoObservable": "full",
+      "records": [
+        {
+          "register": "satisfaction-results",
+          "date": "computedOn"
+        }
+      ],
+      "rules": [
+        "csat-is-counted"
+      ],
+      "controls": [],
+      "standards": [
+        "iso-10004"
+      ],
+      "milestone": "M77"
+    },
+    {
+      "id": "F32",
+      "domain": "people",
+      "area": "People",
+      "flow": "From hire to leave",
+      "trigger": "Somebody is hired or leaves",
+      "mechanism": "the registers of emberdoor-people and the competence record",
+      "owner": "HR",
+      "repoObservable": "partial",
+      "records": [
+        {
+          "register": "joiners-leavers",
+          "date": "day"
+        },
+        {
+          "ims": "I6"
+        }
+      ],
+      "controls": [
+        "std-iso27001-2022-c7-support",
+        "std-nistcsf-2-0-pr-at"
+      ],
+      "standards": [
+        "eu-ai-act",
+        "eu-pay-transparency",
+        "iso-10015",
+        "iso-30414"
+      ],
+      "milestone": "M78"
+    },
+    {
+      "id": "F33",
+      "domain": "people",
+      "area": "Health and safety",
+      "flow": "Hazards at work",
+      "trigger": "A workplace, a task or a load changes",
+      "mechanism": "a dated statement of a named person",
+      "owner": "HR and safety",
+      "repoObservable": "none",
+      "records": [
+        {
+          "attestation": true
+        }
+      ],
+      "controls": [
+        "std-iso45001-2018-hazards",
+        "std-iso45001-2018-participation",
+        "std-iso45001-2018-incidents"
+      ],
+      "standards": [
+        "iso-45001",
+        "iso-45003"
+      ],
+      "milestone": "M78"
+    },
+    {
+      "id": "F34",
+      "domain": "people",
+      "area": "Legal",
+      "flow": "Contracts",
+      "trigger": "A contract is signed or its notice comes near",
+      "mechanism": "the register of contracts of emberdoor-legal",
+      "owner": "Counsel",
+      "repoObservable": "full",
+      "records": [
+        {
+          "register": "contracts"
+        }
+      ],
+      "controls": [
+        "std-iso37301-2021-obligations"
+      ],
+      "standards": [
+        "iso-37301"
+      ],
+      "milestone": "M78"
+    },
+    {
+      "id": "F35",
+      "domain": "people",
+      "area": "Compliance",
+      "flow": "Obligations and their controls",
+      "trigger": "A rule or a contract gives us a duty",
+      "mechanism": "the register of obligations and controls of emberdoor-risk",
+      "owner": "Compliance officer",
+      "repoObservable": "full",
+      "records": [
+        {
+          "register": "obligation-controls"
+        }
+      ],
+      "rules": [
+        "obligations-reach-a-control"
+      ],
+      "controls": [
+        "std-iso37301-2021-obligations"
+      ],
+      "standards": [
+        "iso-37000",
+        "iso-37301"
+      ],
+      "milestone": "M78"
+    },
+    {
+      "id": "F36",
+      "domain": "people",
+      "area": "Integrity",
+      "flow": "Gifts, partners and concerns",
+      "trigger": "A gift, a new partner or a concern is reported",
+      "mechanism": "a dated statement of a named person: what people report never belongs in a repository",
+      "owner": "Compliance officer",
+      "repoObservable": "none",
+      "records": [
+        {
+          "attestation": true
+        }
+      ],
+      "controls": [
+        "std-iso37001-2025-risk",
+        "std-iso37001-2025-due-diligence",
+        "std-iso37001-2025-reporting",
+        "std-iso37301-2021-concerns"
+      ],
+      "standards": [
+        "eu-whistleblowing",
+        "iso-37001",
+        "iso-37002"
+      ],
+      "milestone": "M78"
+    },
+    {
+      "id": "F37",
+      "domain": "leadership",
+      "area": "Product",
+      "flow": "Product changes",
+      "trigger": "The product or its price changes",
+      "mechanism": "change-impact.v1, one file for each change",
+      "owner": "Product",
+      "repoObservable": "full",
+      "records": [
+        {
+          "artefact": [
+            "change-impact.v1"
+          ]
+        }
+      ],
+      "controls": [
+        "std-iso9001-2026-requirements",
+        "std-iso25010-2023-coverage"
+      ],
+      "standards": [
+        "iso-25010",
+        "iso-56001",
+        "iso-9241-210"
+      ],
+      "milestone": "M79"
+    },
+    {
+      "id": "F38",
+      "domain": "leadership",
+      "area": "Strategy",
+      "flow": "Objectives and their review",
+      "trigger": "A period starts or ends",
+      "mechanism": "the registers of objectives of emberdoor-business and the management review",
+      "owner": "Leadership",
+      "repoObservable": "full",
+      "records": [
+        {
+          "register": "objectives"
+        },
+        {
+          "register": "key-results"
+        },
+        {
+          "ims": "I8"
+        }
+      ],
+      "rules": [
+        "the-review-reads-the-objectives"
+      ],
+      "controls": [
+        "std-iso9001-2026-review",
+        "std-iso27001-2022-c9-evaluation"
+      ],
+      "standards": [
+        "iso-37000",
+        "iso-38500"
+      ],
+      "milestone": "M79"
+    },
+    {
+      "id": "F39",
+      "domain": "leadership",
+      "area": "Operations",
+      "flow": "Processes and their runbooks",
+      "trigger": "A process changes",
+      "mechanism": "the register of processes of emberdoor-business and the runbooks",
+      "owner": "Operations",
+      "repoObservable": "full",
+      "records": [
+        {
+          "register": "processes"
+        }
+      ],
+      "rules": [
+        "a-runbook-has-an-owner"
+      ],
+      "controls": [
+        "std-iso9001-2026-processes"
+      ],
+      "standards": [
+        "iso-15489-1",
+        "iso-30401",
+        "iso-9001"
+      ],
+      "milestone": "M79"
+    },
+    {
+      "id": "F40",
+      "domain": "leadership",
+      "area": "Projects",
+      "flow": "Projects and their risks",
+      "trigger": "A project is planned or reviewed",
+      "mechanism": "plan.v1 or plan.v2 and the risk register",
+      "owner": "Project office",
+      "repoObservable": "full",
+      "records": [
+        {
+          "artefact": [
+            "plan.v1",
+            "plan.v2"
+          ]
+        },
+        {
+          "register": "enterprise-risks"
+        }
+      ],
+      "controls": [
+        "std-iso31000-2018-register"
+      ],
+      "standards": [
+        "iso-21500",
+        "iso-21502"
+      ],
+      "milestone": "M79"
+    },
+    {
+      "id": "F41",
+      "domain": "leadership",
+      "area": "Environment and energy",
+      "flow": "Environment, energy and safety of a site",
+      "trigger": "A site opens or changes",
+      "mechanism": "a dated statement of a named person",
+      "owner": "Sustainability and facilities",
+      "repoObservable": "none",
+      "records": [
+        {
+          "attestation": true
+        }
+      ],
+      "controls": [
+        "std-iso14001-2026-aspects",
+        "std-iso14001-2026-objectives",
+        "std-iso14001-2026-emergency",
+        "std-iso50001-2018-review",
+        "std-iso50001-2018-performance",
+        "std-iso45001-2018-hazards"
+      ],
+      "standards": [
+        "eu-csrd",
+        "eu-esrs",
+        "ghg-protocol",
+        "iso-14001",
+        "iso-14064-1",
+        "iso-50001"
+      ],
+      "milestone": "M79"
+    }
+  ]
+}

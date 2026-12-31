@@ -1,0 +1,142 @@
+{
+  "format": "register.1",
+  "id": "complaints",
+  "title": "Complaints",
+  "purpose": "When was each complaint received, acknowledged, looked at, answered and closed, and what was the cause?",
+  "boundary": "A clean check says each closed complaint went through every step. Write the number of the ticket, never the name or the words of the customer. The time to acknowledge is counted by flow F30.",
+  "requirements": [
+    "ROADMAP 4.14.4"
+  ],
+  "fields": {
+    "ticket": {
+      "type": "text",
+      "about": "The number in the support system.",
+      "required": true
+    },
+    "receivedOn": {
+      "type": "date",
+      "about": "The day it came in.",
+      "required": true,
+      "notFuture": true
+    },
+    "owner": {
+      "type": "person",
+      "about": "Who answers for it.",
+      "required": true
+    },
+    "acknowledgedOn": {
+      "type": "date",
+      "about": "The day the customer was told that it came in.",
+      "notFuture": true
+    },
+    "assessedOn": {
+      "type": "date",
+      "about": "The day somebody decided what to do.",
+      "notFuture": true
+    },
+    "answeredOn": {
+      "type": "date",
+      "about": "The day of the answer.",
+      "notFuture": true
+    },
+    "closedOn": {
+      "type": "date",
+      "about": "The day it was closed.",
+      "notFuture": true
+    },
+    "outcome": {
+      "type": "choice",
+      "about": "What came out.",
+      "values": [
+        "accepted",
+        "partly-accepted",
+        "not-accepted"
+      ]
+    },
+    "cause": {
+      "type": "text",
+      "about": "The cause, in the words of your own list."
+    },
+    "state": {
+      "type": "choice",
+      "about": "Where it stands.",
+      "required": true,
+      "values": [
+        "open",
+        "closed"
+      ]
+    }
+  },
+  "rules": [
+    {
+      "id": "closed-without-the-steps",
+      "kind": "need",
+      "when": {
+        "state": "closed"
+      },
+      "fields": [
+        "acknowledgedOn",
+        "assessedOn",
+        "answeredOn",
+        "closedOn",
+        "outcome",
+        "cause"
+      ],
+      "why": "A step is missing."
+    },
+    {
+      "id": "acknowledged-too-early",
+      "kind": "compare",
+      "field": "acknowledgedOn",
+      "is": ">=",
+      "than": {
+        "field": "receivedOn"
+      },
+      "when": {
+        "acknowledgedOn": {
+          "filled": true
+        }
+      },
+      "why": "The day is before the complaint."
+    },
+    {
+      "id": "closed-before-the-answer",
+      "kind": "compare",
+      "field": "closedOn",
+      "is": ">=",
+      "than": {
+        "field": "answeredOn"
+      },
+      "when": {
+        "closedOn": {
+          "filled": true
+        }
+      },
+      "why": "It was closed before the answer."
+    },
+    {
+      "id": "ticket-twice",
+      "kind": "unique",
+      "fields": [
+        "ticket"
+      ],
+      "why": "Two rows for one ticket can disagree."
+    }
+  ],
+  "example": [
+    {
+      "id": "comp-1",
+      "ticket": "T-104",
+      "receivedOn": "2026-12-07",
+      "owner": "Ada Example",
+      "acknowledgedOn": "2026-12-08",
+      "assessedOn": "2026-12-09",
+      "answeredOn": "2026-12-11",
+      "closedOn": "2026-12-14",
+      "outcome": "accepted",
+      "cause": "delivery late",
+      "state": "closed"
+    }
+  ],
+  "exampleOn": "2026-12-31"
+}

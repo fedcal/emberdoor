@@ -1,0 +1,96 @@
+/**
+ * An invented organisation in which every flow left its record. The registers come from the examples of their own
+ * descriptions. Some descriptions stand on branches that are not joined yet: a copy in fixtures/sibling-registers is used
+ * until the plugin itself has them, and never after.
+ */
+import crypto from 'node:crypto';
+import fs from 'node:fs';
+import path from 'node:path';
+import { spawnSync } from 'node:child_process';
+import { after } from 'node:test';
+import { PLUGIN, folder, git, read } from './search.mjs';
+import { PLUGINS, records, register, profile } from './ims-project.mjs';
+
+export const ON = '2026-12-31';
+const SCRIPT = path.join(PLUGIN, 'scripts', 'flow-map-check.mjs');
+const SIBLINGS = path.join(PLUGIN, 'test', 'fixtures', 'sibling-registers');
+const R = '.emberdoor/registers';
+
+/** A folder of plugins with nothing but their registers. */
+function registersOnly() {
+  const dir = folder({}, { git: false });
+  const names = [...new Set([...fs.readdirSync(PLUGINS), ...fs.readdirSync(SIBLINGS)])].filter((n) => n.startsWith('emberdoor-'));
+  for (const name of names) {
+    const real = path.join(PLUGINS, name);
+    const to = path.join(dir, name, 'registers');
+    fs.mkdirSync(to, { recursive: true });
+    fs.mkdirSync(path.join(dir, name, '.claude-plugin'), { recursive: true });
+    const manifest = path.join(real, '.claude-plugin', 'plugin.json');
+    fs.writeFileSync(path.join(dir, name, '.claude-plugin', 'plugin.json'), fs.existsSync(manifest) ? fs.readFileSync(manifest) : JSON.stringify({ name, version: '0.0.1' }));
+    for (const from of [path.join(SIBLINGS, name), path.join(real, 'registers')]) for (const f of fs.existsSync(from) ? fs.readdirSync(from) : []) fs.copyFileSync(path.join(from, f), path.join(to, f));
+  }
+  return dir;
+}
+let dir = null;
+export const pluginsDir = () => (dir ??= registersOnly());
+after(() => { dir = null; });
+const describe = (id) => { const name = fs.readdirSync(pluginsDir()).find((n) => fs.existsSync(path.join(pluginsDir(), n, 'registers', `${id}.json`))); return read(path.join(pluginsDir(), name, 'registers', `${id}.json`)); };
+export const row = (id, more = {}) => ({ ...describe(id).example[0], ...more });
+export const rows = (id, ...all) => ({ [`${R}/${id}.json`]: register(id, all) });
+
+const HASHED = 'A signed permission.\n';
+const sha256 = crypto.createHash('sha256').update(HASHED).digest('hex');
+/** The files that a row points at, so that they exist. */
+const pointed = (value) => (typeof value === 'string' && /^[\w.-]+(\/[\w.-]+)+\.\w+$/.test(value) ? [value] : value && typeof value === 'object' ? Object.values(value).flatMap(pointed) : []);
+
+const REVIEW = '.emberdoor/ims/management-reviews/2026-11-20.md';
+const EXAMPLES = {
+  'ai-systems': {}, datasets: {}, 'accessibility-tests': {}, 'accessibility-claims': {}, 'personal-data-uses': {}, 'app-releases': {},
+  'service-incidents': {}, problems: {}, 'host-baselines': {}, backups: {}, 'detection-rules': {}, 'joiners-leavers': {}, 'access-campaigns': {},
+  landscape: {}, 'chart-of-accounts': {}, 'accounting-periods': {}, 'account-reconciliations': {}, 'invoice-intents': {}, 'control-matrix': {}, vendors: {}, 'sales-handovers': {}, campaigns: {}, 'social-posts': {}, complaints: {},
+  'satisfaction-results': {}, objectives: {}, 'key-results': {},
+  'obligation-controls': { controls: ['gbl-iso27001-a5-24-incident'] },
+  obligations: { department: 'emberdoor-tax', obligation: 'File the yearly return', source: { title: 'Example page', url: 'https://example.com/filing', checkedOn: '2026-12-24' } },
+  processes: { runbook: '.emberdoor/runbooks/invoices.md' },
+  contracts: { obligations: undefined },
+  services: { restoreProcedure: '.emberdoor/runbooks/invoices.md' },
+  'test-authorisations': { document: { path: 'docs/security/permission.pdf', sha256 }, validFrom: '2026-12-10T08:00:00Z', validTo: '2027-01-15T17:00:00Z', signedOn: '2026-12-01' },
+  'security-tests': { startsAt: '2026-12-15T09:00:00Z', endsAt: '2026-12-15T11:00:00Z', state: 'done' },
+  vulnerabilities: { due: '2027-01-31' },
+};
+const LINES = ['objectives', 'alert-route', 'restore-tested', 'rollback-rehearsed', 'runbook', 'owner-reachable', 'known-errors'];
+
+export function flowRecords() {
+  const kept = Object.entries(EXAMPLES).map(([id, more]) => [id, [row(id, more)]]);
+  kept.push(['readiness', LINES.map((line) => row('readiness', { id: `shop-web-${line}`, line }))]);
+  const base = records();
+  const files = Object.fromEntries(kept.flatMap(([, all]) => pointed(all)).map((f) => [f, `Kept: ${f}\n`]));
+  return {
+    ...base,
+    ...files,
+    ...Object.assign({}, ...kept.map(([id, all]) => rows(id, ...all))),
+    'docs/security/permission.pdf': HASHED,
+    'exports/repo-accounts.csv': 'login,owner,last_used\nada,Ada Example,2026-12-10\n',
+    'docs/support/q4.csv': 'answer;score\n1;5\n2;4,5\n3;4\n4;2\n5;\n',
+    'docs/holidays.txt': '# covers: 2026-2027\n2026-12-08 Holiday\n2026-12-25 Christmas\n',
+    'docs/changes/price.json': JSON.stringify({ schema: 'change-impact.v1', producedBy: 'Ada Example', id: 'price-1', change: { event: 'pricing-change', summary: 'New price' }, departments: [{ department: 'sales', artefacts: [{ path: 'docs/prices.md' }] }] }),
+    'docs/plans/site.json': JSON.stringify({ schema: 'plan.v1', producedBy: 'Ada Example', goal: 'A new site', waves: [{ id: 'w1', tasks: [{ id: 't1', description: 'Draw the pages', agent: 'design' }], gate: {} }] }),
+    '.emberdoor/runbooks/invoices.md': '---\ntitle: Invoices\nowner: Ada Example\nlastVerified: 2026-11-30\n---\n\nSteps.\n',
+    '.emberdoor/ims/objectives.json': null,
+    '.emberdoor/ims/attestations.json': register('attestations', ['F33', 'F36', 'F41'].map((about) => ({ ...read(path.join(PLUGIN, 'ims', 'attestations.json')).example[0], id: `att-${about}`, about }))),
+    [REVIEW]: base[REVIEW].replace(/(## Objectives and their results\n\n)[^\n]*/, '$1o1: half of the customers get an answer the same day.'),
+    '.emberdoor/compliance/profile.json': profile({ 'adopts.iso9001': true, 'adopts.iso27001': true, 'product.ai-system': true, 'product.web-ui': true, 'product.mobile-app': true, 'data.personal': true, 'site.operates-premises': true, 'site.has-employees': true }),
+    '.emberdoor/config.json': JSON.stringify({ scale: 'enterprise', business: { processRunbookAbove: 4 }, infra: { backups: { maxRestoreAgeDays: 180, maxCopyAgeDays: 30 } }, legal: { noticeWindowDays: 60 }, support: { complaints: { acknowledgeWorkingDays: 2, holidays: 'docs/holidays.txt' } } }),
+  };
+}
+
+export function company(over = {}) {
+  const files = { ...flowRecords(), ...over };
+  const root = folder(Object.fromEntries(Object.entries(files).filter(([, text]) => text !== null)));
+  git(root, 'add', '-A');
+  const when = { ...process.env, GIT_AUTHOR_DATE: '2026-12-20T10:00:00Z', GIT_COMMITTER_DATE: '2026-12-20T10:00:00Z' };
+  const r = spawnSync('git', ['-C', root, '-c', 'user.name=Example', '-c', 'user.email=ada@example.com', '-c', 'commit.gpgsign=false', 'commit', '-qm', 'Records'], { encoding: 'utf8', env: when });
+  if (r.status !== 0) throw new Error(r.stderr);
+  return root;
+}
+export const checkFlows = (root, ...more) => spawnSync(process.execPath, [SCRIPT, '--root', root, '--on', ON, '--plugins-dir', pluginsDir(), ...more], { encoding: 'utf8', timeout: 60_000 });

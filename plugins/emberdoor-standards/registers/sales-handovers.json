@@ -1,0 +1,90 @@
+{
+  "format": "register.1",
+  "id": "sales-handovers",
+  "title": "From a sale to its contract and invoice",
+  "purpose": "For each sale: on which basis did we contact the customer, where is the contract, and which invoice follows?",
+  "boundary": "A clean check says the three are written down. It does not say that the basis is the right one.",
+  "requirements": [
+    "ROADMAP 4.14.4"
+  ],
+  "fields": {
+    "deal": {
+      "type": "text",
+      "about": "The number of the deal. No name of a person.",
+      "required": true
+    },
+    "contactBasis": {
+      "type": "choice",
+      "about": "On which basis the customer was contacted.",
+      "required": true,
+      "values": [
+        "customer-asked",
+        "existing-contract",
+        "consent",
+        "legitimate-interests",
+        "not-determined"
+      ]
+    },
+    "basisRecord": {
+      "type": "evidence",
+      "about": "Where the consent or the balancing test is."
+    },
+    "contract": {
+      "type": "evidence",
+      "about": "The contract or the accepted offer.",
+      "required": true
+    },
+    "signedOn": {
+      "type": "date",
+      "about": "The day it was signed.",
+      "required": true,
+      "notFuture": true
+    },
+    "invoiceIntent": {
+      "type": "text",
+      "about": "The id of the invoice intent that follows.",
+      "required": true
+    },
+    "owner": {
+      "type": "person",
+      "about": "Who answers for it.",
+      "required": true
+    }
+  },
+  "rules": [
+    {
+      "id": "no-basis",
+      "kind": "forbid",
+      "when": {
+        "contactBasis": "not-determined"
+      },
+      "why": "Somebody must say why we could write to them."
+    },
+    {
+      "id": "basis-without-record",
+      "kind": "need",
+      "when": {
+        "contactBasis": [
+          "consent",
+          "legitimate-interests"
+        ]
+      },
+      "fields": [
+        "basisRecord"
+      ],
+      "why": "This basis needs a record."
+    }
+  ],
+  "example": [
+    {
+      "id": "deal-7",
+      "deal": "2026-7",
+      "contactBasis": "customer-asked",
+      "contract": "docs/contracts/2026-7.md",
+      "signedOn": "2026-12-01",
+      "invoiceIntent": "course-january",
+      "owner": "Ada Example"
+    }
+  ],
+  "exampleOn": "2026-12-31"
+}

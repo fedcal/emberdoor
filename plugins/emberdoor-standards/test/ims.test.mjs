@@ -86,7 +86,8 @@ test('I6: evidence kept elsewhere is a question for a person, never a pass', () 
   const r = checkIms(root, '--only', 'I6', '--write', 'w1', '--json');
   const [result] = json(r).results;
   assert.deepEqual([r.status, result.state], [0, 'undetermined']);
-  assert.match(result.ask[0], /who looked at "HR system, record 114" for Bruno Example/);
+  assert.match(result.ask[0], /^c1 \(Restore operator\): who looked at the evidence/);
+  assert.doesNotMatch(r.stdout, /Bruno|record 114/, 'no person and no reference in the report');
   const record = read(path.join(root, '.emberdoor/blackboard/w1/emberdoor-standards.i6.json'));
   assert.deepEqual([record.schema, record.status, record.reason], ['check-result.v1', 'review', 'heuristic']);
   assert.match(record.reasonDetail, /^undetermined\. ask: /);

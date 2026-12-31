@@ -6,7 +6,6 @@
 // Without a file it reads the catalogue, the flows and the packs that this plugin ships. With --on it also says which rows
 // had to be read again before that day.
 // Exit 0 nothing found; 1 a row is wrong or quotes too much; 2 a file is missing or cannot be read. 2 wins over 1.
-import fs from 'node:fs';
 import path from 'node:path';
 import { isDay } from '../lib/catalogue.mjs';
 import { readArgs, report, runCommand } from '../lib/check-command.mjs';
@@ -38,7 +37,6 @@ function lint(file, { on, unmeasured }) {
 }
 
 function flowQuotes(unmeasured) {
-  if (!fs.existsSync(path.join(PLUGIN_ROOT, 'data', 'flows.json'))) return [];
   const { value, why } = readJson(path.join(PLUGIN_ROOT, 'data', 'flows.json'));
   if (why || !Array.isArray(value?.rows)) { unmeasured.push(why ?? 'data/flows.json holds no rows'); return []; }
   return overQuoted(rowParts(value));

@@ -1,0 +1,138 @@
+{
+  "format": "register.1",
+  "id": "ai-systems",
+  "title": "AI systems in use",
+  "purpose": "Which AI systems do we build or use, who answers for each one, and what shows that it was tested?",
+  "boundary": "A clean check says each system in use has an owner, a role, a test and somebody who watches it. It does not say in which class of a law it falls.",
+  "requirements": [
+    "ROADMAP 4.14.4"
+  ],
+  "fields": {
+    "system": {
+      "type": "text",
+      "about": "The system or the feature.",
+      "required": true
+    },
+    "purpose": {
+      "type": "text",
+      "about": "What it is for.",
+      "required": true
+    },
+    "owner": {
+      "type": "person",
+      "about": "Who answers for it.",
+      "required": true
+    },
+    "role": {
+      "type": "choice",
+      "about": "Our role: we build it, we use it, or both.",
+      "required": true,
+      "values": [
+        "provider",
+        "deployer",
+        "both",
+        "not-determined"
+      ]
+    },
+    "affectsPeople": {
+      "type": "boolean",
+      "about": "Can its output change something for a person?",
+      "required": true
+    },
+    "impactAssessment": {
+      "type": "evidence",
+      "about": "The assessment of what it can do to people."
+    },
+    "evalResults": {
+      "type": "evidence",
+      "about": "The results of its tests."
+    },
+    "evalsRunOn": {
+      "type": "date",
+      "about": "The day the tests last ran.",
+      "notFuture": true
+    },
+    "monitoring": {
+      "type": "text",
+      "about": "How its answers are watched after release."
+    },
+    "state": {
+      "type": "choice",
+      "about": "Where it stands.",
+      "required": true,
+      "values": [
+        "planned",
+        "in-use",
+        "retired"
+      ]
+    },
+    "reviewBy": {
+      "type": "date",
+      "about": "When you look at it again.",
+      "required": true
+    }
+  },
+  "rules": [
+    {
+      "id": "in-use-without-a-test",
+      "kind": "need",
+      "when": {
+        "state": "in-use"
+      },
+      "fields": [
+        "evalResults",
+        "evalsRunOn",
+        "monitoring"
+      ],
+      "why": "A system in use was tested and is watched."
+    },
+    {
+      "id": "no-impact-assessment",
+      "kind": "need",
+      "when": {
+        "state": "in-use",
+        "affectsPeople": true
+      },
+      "fields": [
+        "impactAssessment"
+      ],
+      "why": "Its output can change something for a person."
+    },
+    {
+      "id": "role-not-decided",
+      "kind": "forbid",
+      "when": {
+        "state": "in-use",
+        "role": "not-determined"
+      },
+      "why": "The duties depend on the role."
+    },
+    {
+      "id": "review-passed",
+      "kind": "due",
+      "field": "reviewBy",
+      "when": {
+        "state": {
+          "not": "retired"
+        }
+      },
+      "why": "The day you set to look at it again has passed."
+    }
+  ],
+  "example": [
+    {
+      "id": "ai-replies",
+      "system": "Draft replies for the support team",
+      "purpose": "Proposes an answer that a person edits",
+      "owner": "Ada Example",
+      "role": "deployer",
+      "affectsPeople": false,
+      "evalResults": "docs/ai/replies-evals.md",
+      "evalsRunOn": "2026-12-01",
+      "monitoring": "One reply in twenty is read by the owner each week",
+      "state": "in-use",
+      "reviewBy": "2027-06-30"
+    }
+  ],
+  "exampleOn": "2026-12-31"
+}

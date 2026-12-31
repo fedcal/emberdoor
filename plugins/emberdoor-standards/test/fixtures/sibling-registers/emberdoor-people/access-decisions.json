@@ -1,0 +1,88 @@
+{
+  "format": "register.1",
+  "id": "access-decisions",
+  "title": "Access decisions",
+  "purpose": "For each account of a review: does it stay, change or go, and who said so?",
+  "boundary": "A clean check says each decision has a person and a day, and that a removal was carried out. It does not look at the system itself.",
+  "requirements": [
+    "REQ-K410B-027"
+  ],
+  "fields": {
+    "review": {
+      "type": "ref",
+      "about": "The review.",
+      "required": true,
+      "to": "access-campaigns"
+    },
+    "account": {
+      "type": "text",
+      "about": "The account, as the export spells it.",
+      "required": true
+    },
+    "decision": {
+      "type": "choice",
+      "about": "What happens to it.",
+      "required": true,
+      "values": [
+        "keep",
+        "change",
+        "remove"
+      ]
+    },
+    "reason": {
+      "type": "text",
+      "about": "Why it stays. Needed when it has not been used for longer than you allow."
+    },
+    "decidedBy": {
+      "type": "person",
+      "about": "Who decided.",
+      "required": true
+    },
+    "decidedOn": {
+      "type": "date",
+      "about": "The day of the decision.",
+      "required": true,
+      "notFuture": true
+    },
+    "carriedOutOn": {
+      "type": "date",
+      "about": "The day the change or the removal was done.",
+      "notFuture": true
+    }
+  },
+  "rules": [
+    {
+      "id": "decided-twice",
+      "kind": "unique",
+      "fields": [
+        "review",
+        "account"
+      ],
+      "why": "One account, one decision in a review."
+    },
+    {
+      "id": "decided-and-not-done",
+      "kind": "need",
+      "when": {
+        "decision": [
+          "change",
+          "remove"
+        ]
+      },
+      "fields": [
+        "carriedOutOn"
+      ],
+      "why": "It was decided and nobody recorded that it was done."
+    }
+  ],
+  "example": [
+    {
+      "id": "q1-repo-ada",
+      "review": "q1-repo",
+      "account": "ada",
+      "decision": "keep",
+      "decidedBy": "Ada Example",
+      "decidedOn": "2026-12-20"
+    }
+  ]
+}

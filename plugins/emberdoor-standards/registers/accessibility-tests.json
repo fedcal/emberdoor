@@ -1,0 +1,72 @@
+{
+  "format": "register.1",
+  "id": "accessibility-tests",
+  "title": "Accessibility tests",
+  "purpose": "Which pages were tested, against which level, by a program or by hand, and what is still open?",
+  "boundary": "A clean check says each test has a scope, a level and a report. A program finds only part of the barriers, so a test by a program alone never settles a claim.",
+  "requirements": [
+    "ROADMAP 4.14.4"
+  ],
+  "fields": {
+    "scope": {
+      "type": "text",
+      "about": "The page, route or component that was tested, for example /checkout.",
+      "required": true
+    },
+    "standard": {
+      "type": "text",
+      "about": "The standard and its version, for example WCAG 2.2.",
+      "required": true
+    },
+    "level": {
+      "type": "choice",
+      "about": "The level tested.",
+      "required": true,
+      "values": [
+        "A",
+        "AA",
+        "AAA"
+      ]
+    },
+    "how": {
+      "type": "choice",
+      "about": "Who tested.",
+      "required": true,
+      "values": [
+        "program",
+        "by-hand"
+      ]
+    },
+    "report": {
+      "type": "evidence",
+      "about": "The report.",
+      "required": true
+    },
+    "ranOn": {
+      "type": "date",
+      "about": "The day of the test.",
+      "required": true,
+      "notFuture": true
+    },
+    "openItems": {
+      "type": "list",
+      "about": "What was found and not yet corrected, or could not be tested.",
+      "of": {
+        "type": "text"
+      }
+    }
+  },
+  "rules": [],
+  "example": [
+    {
+      "id": "a11y-checkout",
+      "scope": "/checkout",
+      "standard": "WCAG 2.2",
+      "level": "AA",
+      "how": "by-hand",
+      "report": "docs/a11y/checkout.md",
+      "ranOn": "2026-12-01"
+    }
+  ],
+  "exampleOn": "2026-12-31"
+}

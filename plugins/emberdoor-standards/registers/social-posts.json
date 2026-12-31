@@ -1,0 +1,77 @@
+{
+  "format": "register.1",
+  "id": "social-posts",
+  "title": "Posts on social media",
+  "purpose": "Who confirmed each post before it went out, and does a paid one say so?",
+  "boundary": "A clean check says each post was confirmed first and each paid one names its label. It does not read the post.",
+  "requirements": [
+    "ROADMAP 4.14.4"
+  ],
+  "fields": {
+    "post": {
+      "type": "link",
+      "about": "The published post.",
+      "required": true
+    },
+    "publishedOn": {
+      "type": "date",
+      "about": "The day it was published.",
+      "required": true,
+      "notFuture": true
+    },
+    "paid": {
+      "type": "boolean",
+      "about": "Did anybody receive money, goods or another advantage for it?",
+      "required": true
+    },
+    "disclosure": {
+      "type": "text",
+      "about": "The words that say so in the post."
+    },
+    "confirmedBy": {
+      "type": "person",
+      "about": "Who confirmed it.",
+      "required": true
+    },
+    "confirmedOn": {
+      "type": "date",
+      "about": "The day it was confirmed.",
+      "required": true,
+      "notFuture": true
+    }
+  },
+  "rules": [
+    {
+      "id": "paid-without-label",
+      "kind": "need",
+      "when": {
+        "paid": true
+      },
+      "fields": [
+        "disclosure"
+      ],
+      "why": "The reader must see that it is paid."
+    },
+    {
+      "id": "confirmed-after",
+      "kind": "compare",
+      "field": "confirmedOn",
+      "is": "<=",
+      "than": {
+        "field": "publishedOn"
+      },
+      "why": "A post is confirmed before it goes out."
+    }
+  ],
+  "example": [
+    {
+      "id": "post-1",
+      "post": "https://example.com/posts/1",
+      "publishedOn": "2026-12-10",
+      "paid": false,
+      "confirmedBy": "Ada Example",
+      "confirmedOn": "2026-12-09"
+    }
+  ],
+  "exampleOn": "2026-12-31"
+}

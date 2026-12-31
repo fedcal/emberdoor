@@ -11,7 +11,7 @@ import { siblingPlugin } from './siblings.mjs';
 import { PLUGIN_ROOT, readJson } from './standards-catalogue.mjs';
 import { stateBase } from './state-folders.mjs';
 
-const MODULES = { registers: 'registers.mjs', parse: 'parse/index.mjs', write: 'safe-write.mjs' };
+const MODULES = { registers: 'registers.mjs', parse: 'parse/index.mjs', write: 'safe-write.mjs', packs: 'packs.mjs', rules: 'pack-rules.mjs', core: 'emberdoor.mjs' };
 
 export async function loadKernel() {
   const root = siblingPlugin('emberdoor-core');
@@ -20,9 +20,9 @@ export async function loadKernel() {
   return Object.fromEntries(loaded);
 }
 
-/** The descriptions of ims/, as the engine keeps them. */
-function ownDescriptions() {
-  const dir = path.join(PLUGIN_ROOT, 'ims');
+/** The descriptions in a folder of this plugin, as the engine keeps them. */
+function ownDescriptions(folder) {
+  const dir = path.join(PLUGIN_ROOT, folder);
   return fs.readdirSync(dir).filter((f) => f.endsWith('.json')).map((name) => {
     const { value, why } = readJson(path.join(dir, name));
     if (why) throw new Error(why);
@@ -37,7 +37,7 @@ function ownDescriptions() {
 export async function openProject({ root, on, from, pluginsDir }) {
   const kernel = await loadKernel();
   const found = kernel.registers.loadDescriptions({ root, ...(pluginsDir ? { pluginsDir: path.resolve(pluginsDir), enabled: null } : {}) });
-  const loaded = { ...found, registers: new Map([...found.registers, ...ownDescriptions()]) };
+  const loaded = { ...found, registers: new Map([...ownDescriptions('registers'), ...found.registers, ...ownDescriptions('ims')]) };
   const last = on ?? kernel.registers.today();
   return { kernel, loaded, root, on: last, from: from ?? yearBefore(last), base: stateBase(root), ims: path.join(stateBase(root), 'ims') };
 }
@@ -62,7 +62,10 @@ export function imsFile(project, name) {
 export function readRegister(project, id, { ims } = {}) {
   const { kernel, loaded, root, on } = project;
   const known = loaded.registers.get(id);
-  if (!known) return { undescribed: true, unmeasured: [`no enabled plugin describes the register "${id}"`], findings: [], rows: [] };
+  if (!known) {
+    const broken = loaded.problems.find((p) => p.id === id);
+    return { undescribed: true, unmeasured: [broken ? `the description of the register "${id}" cannot be used: ${broken.message}` : `no enabled plugin describes the register "${id}"`], findings: [], rows: [] };
+  }
   const place = ims ? { file: imsFile(project, ims) } : kernel.registers.rowsFile(root, id);
   if (ims ? !place.file : place.missing) return { absent: true, d: known.d, findings: [], unmeasured: [], rows: [] };
   const checked = kernel.registers.checkRegister(id, { root, on, loaded, ...(ims ? { file: place.file } : {}) });

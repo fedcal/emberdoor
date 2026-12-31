@@ -83,7 +83,7 @@ function competence(project) {
   const { read, state: kept } = own(project, 'competence');
   if (!measured(kept)) return kept;
   const elsewhere = read.rows.filter((r) => r.evidenceIn === 'elsewhere');
-  return joined([kept, ...elsewhere.map((r) => state('undetermined', { ask: `${r.role}: who looked at "${r.keptAt}" for ${r.person}, and does it still show that they can do it?` }))]);
+  return joined([kept, ...elsewhere.map((r) => state('undetermined', { ask: `${r.id} (${r.role}): who looked at the evidence that is kept outside the project, and does it still show that this person can do it?` }))]);
 }
 
 function audits(project) {

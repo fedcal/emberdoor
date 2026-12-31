@@ -29,7 +29,7 @@ export function print(results, { json, project, boundary, extra = [], more = {} 
  * Writes one check-result.v1 per result, through the kernel, which refuses an invalid one. Only "evidence-complete" is a
  * pass: every other state that ends with 0 is for a person to read. The state stands in reasonDetail.
  */
-export async function write(results, { project, script, wave }) {
+export async function write(results, { project, script, wave, option = '--only' }) {
   const core = siblingPlugin('emberdoor-core');
   const checks = await import(pathToFileURL(path.join(core, 'lib', 'checks.mjs')).href);
   const { value: manifest } = readJson(path.join(PLUGIN_ROOT, '.claude-plugin', 'plugin.json'));
@@ -38,7 +38,7 @@ export async function write(results, { project, script, wave }) {
     const code = exitOf([r]);
     const review = code === 0 && r.state !== 'evidence-complete';
     return checks.writeCheckResult(project.root, {
-      schema: 'check-result.v1', producedBy: PLUGIN, checkId: r.id.toLowerCase(), plugin: PLUGIN, kind: 'script', target: script, args: ['--only', r.id], heuristic: review,
+      schema: 'check-result.v1', producedBy: PLUGIN, checkId: r.id.toLowerCase(), plugin: PLUGIN, kind: 'script', target: script, args: [option, r.id], heuristic: review,
       status: ['pass', 'fail', 'could-not-measure'][code] === 'pass' && review ? 'review' : ['pass', 'fail', 'could-not-measure'][code],
       exitCode: code, signal: null, reason: code === 2 ? 'exit-2' : review ? 'heuristic' : null,
       reasonDetail: cut(clean([r.state, ...r.why, ...r.ask.map((a) => `ask: ${a}`)].join('. ')), 600),

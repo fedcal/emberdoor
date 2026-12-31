@@ -1,0 +1,81 @@
+{
+  "format": "register.1",
+  "id": "accessibility-claims",
+  "title": "Accessibility claims",
+  "purpose": "What do our statements say about accessibility, and for which pages?",
+  "boundary": "A clean check says each claim is written down as published. Whether the tests cover it is checked by flow F11 of emberdoor-standards.",
+  "requirements": [
+    "ROADMAP 4.14.4"
+  ],
+  "fields": {
+    "statement": {
+      "type": "path",
+      "about": "The published statement.",
+      "required": true,
+      "file": true
+    },
+    "standard": {
+      "type": "text",
+      "about": "The standard and its version, as the statement names it.",
+      "required": true
+    },
+    "level": {
+      "type": "choice",
+      "about": "The level it claims.",
+      "required": true,
+      "values": [
+        "A",
+        "AA",
+        "AAA"
+      ]
+    },
+    "scope": {
+      "type": "list",
+      "about": "The pages it speaks of, written as in the tests.",
+      "required": true,
+      "of": {
+        "type": "text"
+      },
+      "min": 1
+    },
+    "publishedOn": {
+      "type": "date",
+      "about": "The day it was published.",
+      "required": true,
+      "notFuture": true
+    },
+    "owner": {
+      "type": "person",
+      "about": "Who answers for it.",
+      "required": true
+    },
+    "reviewBy": {
+      "type": "date",
+      "about": "When you look at it again.",
+      "required": true
+    }
+  },
+  "rules": [
+    {
+      "id": "reviewby-passed",
+      "kind": "due",
+      "field": "reviewBy",
+      "why": "The day you set to look at it again has passed."
+    }
+  ],
+  "example": [
+    {
+      "id": "claim-site",
+      "statement": "docs/accessibility-statement.md",
+      "standard": "WCAG 2.2",
+      "level": "AA",
+      "scope": [
+        "/checkout"
+      ],
+      "publishedOn": "2026-12-02",
+      "owner": "Ada Example",
+      "reviewBy": "2027-06-30"
+    }
+  ],
+  "exampleOn": "2026-12-31"
+}
