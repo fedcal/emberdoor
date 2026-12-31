@@ -14,7 +14,8 @@ nothing about what Emberdoor enforces. It shows what was reported and proves not
 
 :::note
 Tested on macOS only. The recorder ran in three real sessions of Claude Code 2.1.358 whose model replies were scripted, and
-the office was compared with the transcripts of those sessions. The page was tested in a hidden browser, the pane in Claude
+the office was compared with the transcripts of those sessions. None of the three holds a permission question, so
+"asked you at" has never been seen with real events. The page was tested in a hidden browser, the pane in Claude
 Code's own test kit. Nobody has yet used it in daily work, nor on Windows or Linux.
 
 No real notification has ever been shown in our tests, on any system: there, the program that shows it is replaced.

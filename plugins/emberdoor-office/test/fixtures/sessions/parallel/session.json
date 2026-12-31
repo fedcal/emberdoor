@@ -5,38 +5,38 @@
     "model": "scripted, on 127.0.0.1"
   },
   "truth": {
-    "session": "64190013-cbd4-4b13-a3c3-2e8bea998479",
+    "session": "44f6a16f-2b0d-45e6-9eed-67eeaf89eec1",
     "main": {
       "calls": [
         {
-          "id": "toolu_g4n0qrbdpv7",
+          "id": "toolu_vdrr8artjjb",
           "tool": "Agent",
-          "from": "2026-12-31T18:40:22.405Z",
-          "to": "2026-12-31T18:40:36.279Z",
+          "from": "2026-12-31T18:50:24.786Z",
+          "to": "2026-12-31T18:50:37.305Z",
           "failed": false,
           "behind": false
         },
         {
-          "id": "toolu_91ytdu9bsib",
+          "id": "toolu_7okql38g3zi",
           "tool": "Agent",
-          "from": "2026-12-31T18:40:22.407Z",
-          "to": "2026-12-31T18:40:27.996Z",
+          "from": "2026-12-31T18:50:24.787Z",
+          "to": "2026-12-31T18:50:30.167Z",
           "failed": false,
           "behind": true
         },
         {
-          "id": "toolu_syb6rwxecvk",
+          "id": "toolu_fuj6ramke8g",
           "tool": "Agent",
-          "from": "2026-12-31T18:40:22.407Z",
-          "to": "2026-12-31T18:40:32.065Z",
+          "from": "2026-12-31T18:50:24.788Z",
+          "to": "2026-12-31T18:50:33.824Z",
           "failed": false,
           "behind": true
         },
         {
-          "id": "toolu_ndjx4nhncj",
+          "id": "toolu_e13fyd60x3v",
           "tool": "Agent",
-          "from": "2026-12-31T18:40:22.408Z",
-          "to": "2026-12-31T18:40:28.599Z",
+          "from": "2026-12-31T18:50:24.788Z",
+          "to": "2026-12-31T18:50:30.802Z",
           "failed": false,
           "behind": true
         }
@@ -44,84 +44,84 @@
     },
     "agents": [
       {
-        "id": "a7c3b3de19c7c9a8b",
+        "id": "a12f25cb6407f07dc",
         "type": "emberdoor-dev:spring-engineer",
-        "call": "toolu_g4n0qrbdpv7",
-        "began": "2026-12-31T18:40:22.422Z",
-        "ended": "2026-12-31T18:40:35.591Z",
+        "call": "toolu_vdrr8artjjb",
+        "began": "2026-12-31T18:50:24.793Z",
+        "ended": "2026-12-31T18:50:37.080Z",
         "calls": [
           {
-            "id": "toolu_7y6ksxqhun2",
+            "id": "toolu_hs1hg8x0hzl",
             "tool": "Bash",
-            "from": "2026-12-31T18:40:23.300Z",
-            "to": "2026-12-31T18:40:29.585Z",
+            "from": "2026-12-31T18:50:25.165Z",
+            "to": "2026-12-31T18:50:31.306Z",
             "failed": false,
             "behind": false
           },
           {
-            "id": "toolu_zlllx3tozg",
+            "id": "toolu_lonstf8zxii",
             "tool": "Bash",
-            "from": "2026-12-31T18:40:23.316Z",
-            "to": "2026-12-31T18:40:32.811Z",
+            "from": "2026-12-31T18:50:25.166Z",
+            "to": "2026-12-31T18:50:34.410Z",
             "failed": false,
             "behind": true
           },
           {
-            "id": "toolu_yl0jmx8b4d",
+            "id": "toolu_tu2ltio6a3s",
             "tool": "Bash",
-            "from": "2026-12-31T18:40:33.036Z",
-            "to": "2026-12-31T18:40:35.346Z",
+            "from": "2026-12-31T18:50:34.631Z",
+            "to": "2026-12-31T18:50:36.867Z",
             "failed": false,
             "behind": false
           }
         ]
       },
       {
-        "id": "aa735c7f4f7f8364c",
-        "type": "emberdoor-quality:test-strategist",
-        "call": "toolu_91ytdu9bsib",
-        "began": "2026-12-31T18:40:22.438Z",
-        "ended": "2026-12-31T18:40:27.668Z",
-        "calls": [
-          {
-            "id": "toolu_jtyld1obzwh",
-            "tool": "Bash",
-            "from": "2026-12-31T18:40:23.244Z",
-            "to": "2026-12-31T18:40:27.445Z",
-            "failed": false,
-            "behind": false
-          }
-        ]
-      },
-      {
-        "id": "a0e76a8a0530ff9de",
-        "type": "emberdoor-legal:licence-analyst",
-        "call": "toolu_syb6rwxecvk",
-        "began": "2026-12-31T18:40:22.442Z",
-        "ended": "2026-12-31T18:40:31.660Z",
-        "calls": [
-          {
-            "id": "toolu_y6mbhwn284c",
-            "tool": "Bash",
-            "from": "2026-12-31T18:40:23.279Z",
-            "to": "2026-12-31T18:40:31.418Z",
-            "failed": false,
-            "behind": false
-          }
-        ]
-      },
-      {
-        "id": "a233f65c9c210fe6b",
+        "id": "ab0263143c7d6e9bc",
         "type": "Explore",
-        "call": "toolu_ndjx4nhncj",
-        "began": "2026-12-31T18:40:22.476Z",
-        "ended": "2026-12-31T18:40:28.386Z",
+        "call": "toolu_e13fyd60x3v",
+        "began": "2026-12-31T18:50:24.796Z",
+        "ended": "2026-12-31T18:50:30.556Z",
         "calls": [
           {
-            "id": "toolu_fj3ed08fjja",
+            "id": "toolu_ytnnx6ze4e",
             "tool": "Bash",
-            "from": "2026-12-31T18:40:22.901Z",
-            "to": "2026-12-31T18:40:28.163Z",
+            "from": "2026-12-31T18:50:25.168Z",
+            "to": "2026-12-31T18:50:30.314Z",
+            "failed": false,
+            "behind": false
+          }
+        ]
+      },
+      {
+        "id": "aeabd502e86a610a7",
+        "type": "emberdoor-legal:licence-analyst",
+        "call": "toolu_fuj6ramke8g",
+        "began": "2026-12-31T18:50:24.801Z",
+        "ended": "2026-12-31T18:50:33.593Z",
+        "calls": [
+          {
+            "id": "toolu_01vu6hhufwnj",
+            "tool": "Bash",
+            "from": "2026-12-31T18:50:25.248Z",
+            "to": "2026-12-31T18:50:33.381Z",
+            "failed": false,
+            "behind": false
+          }
+        ]
+      },
+      {
+        "id": "a5d5dcade110800ed",
+        "type": "emberdoor-quality:test-strategist",
+        "call": "toolu_7okql38g3zi",
+        "began": "2026-12-31T18:50:24.806Z",
+        "ended": "2026-12-31T18:50:29.624Z",
+        "calls": [
+          {
+            "id": "toolu_39015m5xmtp",
+            "tool": "Bash",
+            "from": "2026-12-31T18:50:25.200Z",
+            "to": "2026-12-31T18:50:29.407Z",
             "failed": false,
             "behind": false
           }
@@ -134,12 +134,12 @@
     {
       "path": "config.json",
       "text": "{ \"enforcement\": \"gate\" }\n",
-      "at": "2026-12-31T18:40:21.300Z"
+      "at": "2026-12-31T18:50:23.921Z"
     },
     {
       "path": "metrics/events.jsonl",
-      "text": "{\"ts\":\"2026-12-31T18:40:27.715Z\",\"kind\":\"subagent_return\",\"agent\":\"emberdoor-quality:test-strategist\",\"tokens\":2}\n{\"ts\":\"2026-12-31T18:40:28.461Z\",\"kind\":\"subagent_return\",\"agent\":\"Explore\",\"tokens\":2}\n{\"ts\":\"2026-12-31T18:40:31.756Z\",\"kind\":\"subagent_return\",\"agent\":\"emberdoor-legal:licence-analyst\",\"tokens\":2}\n{\"ts\":\"2026-12-31T18:40:35.653Z\",\"kind\":\"subagent_return\",\"agent\":\"emberdoor-dev:spring-engineer\",\"tokens\":2}\n{\"ts\":\"2026-12-31T18:40:36.993Z\",\"kind\":\"session_end\",\"reason\":\"other\",\"session\":\"64190013-cbd4-4b13-a3c3-2e8bea998479\"}\n",
-      "at": "2026-12-31T18:40:36.995Z"
+      "text": "{\"ts\":\"2026-12-31T18:50:29.798Z\",\"kind\":\"subagent_return\",\"agent\":\"emberdoor-quality:test-strategist\",\"tokens\":2}\n{\"ts\":\"2026-12-31T18:50:30.620Z\",\"kind\":\"subagent_return\",\"agent\":\"Explore\",\"tokens\":2}\n{\"ts\":\"2026-12-31T18:50:33.645Z\",\"kind\":\"subagent_return\",\"agent\":\"emberdoor-legal:licence-analyst\",\"tokens\":2}\n{\"ts\":\"2026-12-31T18:50:37.157Z\",\"kind\":\"subagent_return\",\"agent\":\"emberdoor-dev:spring-engineer\",\"tokens\":2}\n{\"ts\":\"2026-12-31T18:50:37.705Z\",\"kind\":\"session_end\",\"reason\":\"other\",\"session\":\"44f6a16f-2b0d-45e6-9eed-67eeaf89eec1\"}\n",
+      "at": "2026-12-31T18:50:37.706Z"
     }
   ]
 }

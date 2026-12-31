@@ -25,7 +25,7 @@ const STATE = '.emberdoor';
 
 const bash = (command) => ({ name: 'Bash', input: { command, description: 'A step of the sample' } });
 const agent = (type, steps) => ({ name: 'Agent', input: { description: 'A step of the sample', subagent_type: type, prompt: `STEPS:${JSON.stringify(steps)}`, run_in_background: false } });
-const handoff = (from, to, status) => ({ name: 'Write', input: { file_path: `$PROJECT/${STATE}/blackboard/w1/${from}.json`, content: JSON.stringify({ schema: 'handoff.v2', producedBy: from, to: [to], wave: 'w1', status, artifacts: [], summary: 'A sample.' }, null, 2) } });
+const handoff = (from, to, status) => ({ name: 'Write', input: { file_path: `$PROJECT/${STATE}/blackboard/w1/${from}.json`, content: JSON.stringify({ schema: 'handoff.v2', producedBy: from, to: [to], wave: 'w1', status, artifacts: [{ path: `docs/${from}.md` }], summary: 'A sample.' }, null, 2) } });
 
 /** What the model is made to ask for: a list of replies, each a list of calls made at the same time. */
 const SESSIONS = {

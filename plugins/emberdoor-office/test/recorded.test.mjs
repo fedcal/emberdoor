@@ -106,6 +106,20 @@ test('handoffs: every edge goes from the agent that wrote it to the name it wrot
   assert.equal(desks.get(truth.handoffs.find((h) => h.status === 'blocked').agent).pose, 'blocked');
 });
 
+const SCHEMA = path.join(PLUGIN, '..', 'emberdoor-core', 'schemas', 'handoff.v2.schema.json');
+test('handoffs: each recorded one is a valid handoff.v2, and no gate complained about one while it was recorded', { skip: fs.existsSync(SCHEMA) ? false : 'not measured: the kernel is not beside this plugin' }, async () => {
+  const { validate } = await import('../../emberdoor-core/lib/emberdoor.mjs');
+  const schema = JSON.parse(fs.readFileSync(SCHEMA, 'utf8'));
+  const filesOf = (name) => JSON.parse(fs.readFileSync(path.join(PLUGIN, 'test', 'fixtures', 'sessions', name, 'session.json'), 'utf8')).files;
+  const written = NAMES.flatMap(filesOf).filter((f) => f.path.startsWith('blackboard/'));
+  assert.equal(written.length, 3);
+  for (const { path: file, text } of written) {
+    const result = validate(schema, JSON.parse(text));
+    assert.deepEqual(Array.isArray(result) ? result : result.errors, [], file);
+  }
+  assert.doesNotMatch(JSON.stringify(NAMES.flatMap(filesOf)), /contract_violation/);
+});
+
 test('parallel: agents of four rooms at once, and the conversation in four calls at once, each with its own time', async (t) => {
   const { truth, at } = await recorded(t, 'parallel');
   const until4 = Math.min(...truth.agents.map((a) => ms(a.ended)));

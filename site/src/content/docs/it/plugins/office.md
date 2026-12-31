@@ -14,7 +14,8 @@ ciò che Emberdoor impone. Mostra quello che è stato riferito e non prova nulla
 
 :::note
 Provato solo su macOS. Il registratore ha lavorato in tre sessioni vere di Claude Code 2.1.358, con le risposte del modello
-scritte in anticipo, e l'ufficio è stato confrontato con le trascrizioni di quelle sessioni. La pagina è stata provata in un
+scritte in anticipo, e l'ufficio è stato confrontato con le trascrizioni di quelle sessioni. Nessuna delle tre contiene una
+richiesta di permesso, quindi "asked you at" non è mai stato visto con eventi veri. La pagina è stata provata in un
 browser senza finestra, il riquadro nell'ambiente di prova di Claude Code. Nessuno lo ha ancora usato nel lavoro di tutti i
 giorni, né su Windows o Linux.
 

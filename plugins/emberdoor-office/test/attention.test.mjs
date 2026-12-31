@@ -158,15 +158,18 @@ test('the quick count for the status line is the count of the whole office, what
   assert.ok(counts.size >= 3, 'the samples are not all alike');
 });
 
-test('a full record is counted in a small part of the time that the whole office takes', (t) => {
-  const data = dataFolder(t);
-  const many = Array.from({ length: 12_000 }, (_, i) => line(i / 10, i % 2 ? 'PostToolUse' : 'PreToolUse', { agent_id: `a-${i % 40}`, tool_name: 'Bash', tool_use_id: `t-${i >> 1}` }));
-  fs.writeFileSync(path.join(data, 'events.jsonl'), [...many, line(1201, 'PermissionRequest', { agent_id: 'a-1' })].map((e) => `${JSON.stringify(e)}\n`).join(''));
-  const now = START + 1_205_000;
-  const timed = (work) => { const began = performance.now(); assert.equal(work(), 1); return performance.now() - began; };
-  const best = (work) => Math.min(...[1, 2, 3].map(() => timed(work)));
-  const slow = best(() => askedNow(view(readEvents(data).events.reduce(apply, emptyOffice()), now).sessions, now));
-  const quick = best(() => askedCount({ data, now }));
-  t.diagnostic(`${process.platform}: 12,001 events, whole office ${slow.toFixed(0)} ms, quick count ${quick.toFixed(0)} ms`);
-  assert.ok(quick < slow / 2, `${quick} ms against ${slow} ms`);
+test('a full record is counted in a small part of the time that the whole office takes, also when one session fills it', (t) => {
+  const FULL = 19_000;
+  const calls = (from) => Array.from({ length: FULL }, (_, i) => line(from + i / 10, i % 2 ? 'PostToolUse' : 'PreToolUse', { project: '0123456789abcdef', tool_name: 'Bash', tool_use_id: `toolu_${i >> 1}` }));
+  const question = (seconds) => line(seconds, 'PermissionRequest', { tool_name: 'Bash', waiting_for: 'permission' });
+  const now = START + 1_905_000;
+  const best = (work, count) => Math.min(...[1, 2, 3].map(() => { const began = performance.now(); assert.equal(work(), count); return performance.now() - began; }));
+  for (const [name, events, count] of [['asked last', [...calls(0), question(1901)], 1], ['asked first, then at work', [question(0), ...calls(1)], 0]]) {
+    const data = dataFolder(t);
+    fs.writeFileSync(path.join(data, 'events.jsonl'), events.map((e) => `${JSON.stringify(e)}\n`).join(''));
+    const slow = best(() => askedNow(view(readEvents(data).events.reduce(apply, emptyOffice()), now).sessions, now), count);
+    const quick = best(() => askedCount({ data, now }), count);
+    t.diagnostic(`${process.platform}: ${name}, ${events.length} events: whole office ${slow.toFixed(0)} ms, quick count ${quick.toFixed(0)} ms`);
+    assert.ok(quick < slow / 5, `${name}: ${quick} ms against ${slow} ms`);
+  }
 });

@@ -64,22 +64,37 @@ export function budgetNotices(metrics, { told = new Set(), from = 0 } = {}) {
     .filter(({ key }) => !told.has(key));
 }
 
+/** The form the recorder writes, which can be put in order without reading the line. */
+const TIME = /"ts":"(\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d\.\d{3}Z)"/;
+const eventIn = (line) => readRecord(line).events[0] ?? null;
+
 /**
- * The part of a record that can hold a question that is still open: for each agent that asked in the last hour, its
- * last question and what it did after it, and the ends of its session. The rest cannot change the count, and a status
- * line has no time to go through it.
+ * `askedNow` for the text of a record, without making the office: a status line has no time for that. A question is
+ * open when nothing came later from who asked it, so one later event is enough, and the search begins at the end.
  */
-export function openQuestions(text, now) {
-  const inOrder = (lines) => readRecord(lines.join('\n')).events.sort((a, b) => Date.parse(a.ts) - Date.parse(b.ts));
+export function askedIn(text, now) {
   const lines = text.split('\n');
-  const whoOf = (e) => `${e.session_id} ${e.agent_id ?? MAIN}`;
-  const asked = inOrder(lines.filter((l) => l.includes('"PermissionRequest"'))).filter((e) => e.event === 'PermissionRequest' && now - Date.parse(e.ts) <= STALE_MS);
-  if (asked.length === 0) return [];
-  const last = new Map(asked.map((e) => [whoOf(e), Date.parse(e.ts)]));
-  const sessions = [...new Set(asked.map((e) => JSON.stringify(e.session_id)))];
-  const from = Math.min(...last.values());
-  return inOrder(lines.filter((l) => sessions.some((id) => l.includes(id))))
-    .filter((e) => Date.parse(e.ts) >= from && (e.event === 'SessionEnd' || Date.parse(e.ts) >= (last.get(whoOf(e)) ?? Infinity)));
+  const open = new Map();
+  for (const [at, line] of lines.entries()) {
+    const e = line.includes('"PermissionRequest"') ? eventIn(line) : null;
+    if (e?.event !== 'PermissionRequest') continue;
+    const one = { at, ts: e.ts, time: Date.parse(e.ts), session: e.session_id, agent: e.agent_id ?? MAIN };
+    const key = `${one.session} ${one.agent}`;
+    if (!open.has(key) || one.time >= open.get(key).time) open.set(key, one);
+  }
+  for (const [key, { time }] of open) if (now - time > STALE_MS) open.delete(key);
+  /** With the session gone, nothing is known of its agents any more. */
+  const ends = (q, e, at) => e.session_id === q.session && ((e.agent_id ?? MAIN) === q.agent || (e.event === 'SessionEnd' && q.agent !== MAIN))
+    && (Date.parse(e.ts) > q.time || (Date.parse(e.ts) === q.time && at > q.at));
+  const first = [...open.values()].reduce((least, q) => (least === null || q.time < least ? q.time : least), null);
+  const from = first === null ? '' : new Date(first).toISOString();
+  for (let at = lines.length - 1; at >= 0 && open.size > 0; at -= 1) {
+    const written = TIME.exec(lines[at])?.[1];
+    if (written && written < from) continue;
+    const e = eventIn(lines[at]);
+    if (e) for (const [key, q] of open) if (ends(q, e, at)) open.delete(key);
+  }
+  return open.size;
 }
 
 /** How many asked the person in the last hour and were not heard of since, for a status line. */
