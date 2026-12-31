@@ -223,8 +223,8 @@ riparte dopo la patch 10: `0.2.9`, `0.2.10`, `0.3.0`, `0.3.1` … `0.3.10`, `0.4
 contiene al massimo undici rilasci. Un numero di versione non indica una fase della roadmap: le fasi
 hanno un nome nella roadmap. In caso di dubbio leggi il `.claude-plugin/plugin.json` del plugin.
 
-Ogni verticale dichiara `"dependencies": [{ "name": "emberdoor-core", "version": "^0.3.0" }]`. Il
-caret su una versione `0.x` fissa il **minore**, quindi `^0.3.0` significa `>=0.3.0 <0.4.0`: una
+Ogni verticale dichiara `"dependencies": [{ "name": "emberdoor-core", "version": "^0.4.0" }]`. Il
+caret su una versione `0.x` fissa il **minore**, quindi `^0.4.0` significa `>=0.4.0 <0.5.0`: una
 verticale fissata a `^0.2.0` **non** è soddisfatta da un kernel `0.3.0`. Ogni intervallo viene
 riscritto a ogni minore, nello stesso commit dell'aumento di versione, quindi **aggiorna insieme il
 kernel e le verticali** quando cambia il minore. Tutte e dodici le

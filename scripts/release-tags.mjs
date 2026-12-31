@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Release consistency gate and per-plugin tags.
 //
-// Why this exists: a plugin dependency range such as `emberdoor-core ^0.3.0` resolves against git tags
+// Why this exists: a plugin dependency range such as `emberdoor-core ^0.4.0` resolves against git tags
 // named `<plugin-name>--v<version>` on the repository that hosts the plugin (Claude Code docs,
 // https://code.claude.com/docs/en/plugins/dependencies, retrieved 2026-12-07). This marketplace
 // uses relative-path sources, so those tags live in this repository, next to the `vX.Y.Z` tag.

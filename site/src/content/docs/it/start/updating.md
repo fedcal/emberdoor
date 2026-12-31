@@ -73,7 +73,7 @@ cosa ha cambiato ciascuna release.
 Aggiungi `#<ref>` alla sorgente del marketplace per fissarlo a un branch o a un tag:
 
 ```bash
-claude plugin marketplace add fedcal/emberdoor#v0.3.10
+claude plugin marketplace add fedcal/emberdoor#v0.4.0
 ```
 
 Leggi allora il catalogo com'era a quel tag e installi le versioni che elenca. È ciò che fa il
@@ -84,7 +84,7 @@ dimostrare che il tag si installa. Per cambiare il riferimento, rimuovi il marke
 ## A che cosa servono i tag per plugin
 
 Ogni plugin tranne il kernel dichiara la dipendenza dal kernel con un intervallo di versione:
-`emberdoor-core` `^0.3.0`. Claude Code risolve un intervallo confrontandolo con i tag git chiamati
+`emberdoor-core` `^0.4.0`. Claude Code risolve un intervallo confrontandolo con i tag git chiamati
 `<nome-plugin>--v<versione>` nel repository che ospita il plugin. I plugin di Emberdoor usano sorgenti
 con percorso relativo, quindi quei tag stanno in `fedcal/emberdoor`, accanto al tag di release `vX.Y.Z`:
 
@@ -218,5 +218,5 @@ Nota: `repair --apply` esce con `1` dopo aver ripristinato il file cancellato, p
 |---|---|---|
 | `already at the latest version` ma il repository ha una release più recente | Il marketplace è fissato a un tag con `#ref` | Aggiungilo di nuovo con il ref più recente, o senza ref per seguire il branch predefinito |
 | La versione non cambia dopo un aggiornamento | Il plugin si carica sul posto da un marketplace con percorso locale; `version` non lo governa | Usa la sorgente git `fedcal/emberdoor` |
-| L'installazione di un verticale fallisce o resta disabilitata con `Requires "emberdoor-core@emberdoor"` | La versione del kernel è fuori dall'intervallo `^0.3.0` | Aggiorna `emberdoor-core` alla stessa release |
+| L'installazione di un verticale fallisce o resta disabilitata con `Requires "emberdoor-core@emberdoor"` | La versione del kernel è fuori dall'intervallo `^0.4.0` | Aggiorna `emberdoor-core` alla stessa release |
 | Il clone fallisce via SSH | Nessuna chiave SSH di GitHub | Imposta `CLAUDE_CODE_PLUGIN_PREFER_HTTPS=1` |

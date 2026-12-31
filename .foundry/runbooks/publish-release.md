@@ -116,7 +116,7 @@ apply the rule. Patch below 10: add one to the patch. Patch is 10: next minor, p
 pull request (trap 5).
 
 At a minor bump (patch 0) the 30 verticals' `emberdoor-core` range is rewritten in the bump commit
-(`^0.3.0` now, `^0.4.0` at the next minor); step 3 lists the places.
+(`^0.4.0` now, `^0.5.0` at the next minor); step 3 lists the places.
 
 ### 2. Integrate the work into one release branch, in a worktree
 

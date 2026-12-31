@@ -26,7 +26,7 @@ kernel.
 `emberdoor-core` ha `defaultEnabled: true`. Ogni verticale ha `defaultEnabled: false` e:
 
 ```json
-"dependencies": [{ "name": "emberdoor-core", "version": "^0.3.0" }]
+"dependencies": [{ "name": "emberdoor-core", "version": "^0.4.0" }]
 ```
 
 ### Perché `dependencies` conta
@@ -43,7 +43,7 @@ fallirebbe in silenzio:
 - Nessun hook scatterebbe, quindi niente validerebbe un passaggio di consegne, limiterebbe il
   ritorno di un subagente o rifiuterebbe un push forzato scritto in una forma nota.
 
-L'intervallo di versione è un caret sul minore corrente (`^0.3.0`). Secondo SemVer il caret su una versione `0.x` fissa
+L'intervallo di versione è un caret sul minore corrente (`^0.4.0`). Secondo SemVer il caret su una versione `0.x` fissa
 la minor: una modifica del kernel che rompe i contratti richiede un incremento minore, e un
 verticale che fissa il vecchio intervallo continua a funzionare con il vecchio kernel.
 

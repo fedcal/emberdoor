@@ -7,6 +7,8 @@ lockstep: one release number, one tag `vX.Y.Z`.
 
 ## [Unreleased]
 
+## [0.4.0] — 2026-12-31
+
 ### Added
 
 - **Support checks (M27, M130).** `emberdoor-support` now checks policy references, SLA breaches in business hours,
@@ -53,7 +55,7 @@ lockstep: one release number, one tag `vX.Y.Z`.
 ### Changed
 
 - **The `global-baseline` pack describes the controls of ISO/IEC 27001, ISO/IEC 27701 and SOC 2 in our own words.** Until now
-  it repeated the titles of 15 Annex A controls, and its sentences were close to standards that are sold. The numbers and the
+  it repeated the titles of some Annex A controls, and its sentences were close to standards that are sold. The numbers and the
   control ids are the same, so the records you already have still match. Each of these 20 controls now says that the text was
   not read and that the check is ours. For the exact words, use your own copy.
 - **No file of Emberdoor links to the ISO site any more.** Editions and dates of ISO standards come from ISO Open Data.
