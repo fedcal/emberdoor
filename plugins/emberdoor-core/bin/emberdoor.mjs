@@ -27,6 +27,7 @@ import {
 import { spawnSync } from 'node:child_process';
 import { guardConfig, guardPermissions, withheldEdits, unsafeProjectRoot } from '../lib/profile-guard.mjs';
 import { coexistenceChecks, refusalChecks } from '../lib/doctor-checks.mjs';
+import { graphCheck } from '../lib/doctor-graph.mjs';
 import { artifactProblems } from '../lib/contract-rules.mjs';
 import { signalCheck } from '../lib/signals.mjs';
 import { verifyProfileCheck } from '../lib/stacks.mjs';
@@ -353,6 +354,7 @@ async function doctor() {
   checks.push(...await coexistenceChecks({
     pluginRoot: path.resolve(HERE, '..'), projectRoot: ROOT, home: os.homedir(), enabled: enabledPluginNames(), cfg,
   }));
+  checks.push(...await graphCheck(ROOT));
 
   // Exit 1 when anything failed; else 2 when anything could not be measured; else 0. A check
   // that could not look must never be reported as one that looked and passed.
