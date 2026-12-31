@@ -29,6 +29,7 @@ import { renderStart } from './render-start.mjs';
 import { renderCheck, renderReconcile, renderStatus, renderVerify, renderWhy } from './render.mjs';
 import { atTerminal } from './person.mjs';
 import { EXPERIMENTAL, isOn, offReason } from './experimental.mjs';
+import { renderSetup, setup } from './setup.mjs';
 import { renderStack, stack } from './stack.mjs';
 import { start } from './start.mjs';
 import { renderResults, results } from './results-command.mjs';
@@ -48,6 +49,10 @@ export const USAGE = `emberdoor delivery: check and record the way to production
   emberdoor delivery read [<item or release>] [--repository <owner/name>] [--json]
         what your platform shows now: items, changes, checks, releases, environments. It only reads,
         through your own gh or the token your delivery file names, and writes nothing
+  emberdoor delivery setup (--plan | --apply) [--yes] [--remote <name>] [--json]
+        what your code platform needs for the cycle: environments, labels, rules, the record's branch, the
+        pipeline, and the automations that you switch on. --plan writes nothing. --apply makes what is
+        missing and changes nothing that stands. No platform can be changed yet: --apply gives exit 2
   emberdoor delivery reconcile [--task <key> | --branch <name>] [--release <id>] [--remote <name>] [--json]
         read the platforms, compute the state again, and add what is new to the record (a branch of
         your repository) and to the check on the commit. No platform can be read yet: exit 2
@@ -128,6 +133,7 @@ const COMMANDS = {
   pick: { values: ['files', 'to', 'as', 'remote'], key: 'required', run: pick, render: renderPick, anybody: true },
   area: { key: 'required', rest: true, run: area, render: renderArea },
   clean: { key: 'required', run: cleanTask, render: renderArea, anybody: true },
+  setup: { flags: ['plan', 'apply', 'yes'], values: ['remote'], run: setup, render: renderSetup },
   stack: { flags: ['yes'], values: ['file'], run: stack, render: renderStack },
   start: { values: ['model'], key: 'required', run: start, render: renderStart },
   'verify-ledger': { flags: ['fetch'], values: ['remote'], run: verifyLedger, render: renderVerify },

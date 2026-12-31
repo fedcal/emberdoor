@@ -291,6 +291,20 @@ never "independent approval". It is null when somebody approved and who wrote ev
 
 `passed` is said only when the stack is gone too. Whether each test passed is for `results end-to-end`, which reads the result files.
 
+## `setup`
+
+| Field | Type | Meaning |
+|---|---|---|
+| `command`, `format` | string, number | `setup`, `1` |
+| `mode` | string or null | `plan` or `apply` |
+| `platform` | string or null | the name of the code platform |
+| `steps[]` | `{ id, state, what, reason }` | one thing that the project needs. `state` is `there`, `to-do`, `by-hand`, `to-look-at` or `could-not-measure` |
+| `made[]` | list of strings | the ids that this run made, as the platform shows them afterwards |
+| `calls[]` | list | every call to the platform, as in `reconcile` |
+| `verdict` | string | `complete`, `missing`, `refused` or `could-not-measure` |
+
+`to-do` is what `--apply` makes. `by-hand` is missing, and a person has to make it. `to-look-at` cannot be seen by any version, and does not change the exit code.
+
 ## `area` and `clean`
 
 | Field | Type | Meaning |

@@ -39,7 +39,8 @@ test('the table holds no write to a tracker or a chat: the platforms\' own autom
   assert.deepEqual(kinds.sort(), ['chat', 'tracker']);
   for (const o of loadOperations().values()) {
     if (o.tier === 'read') continue;
-    assert.ok(['record', 'check'].includes(o.writes), o.id);
+    // `setup` is for a person who said yes, and refuses to run in a pipeline (setup.test.mjs): there, the record and the check are all.
+    assert.ok(['record', 'check', 'setup'].includes(o.writes), o.id);
     assert.doesNotMatch(`${o.id} ${o.what}`, /\b(item|comment|message|channel|chat|board|tracker|notice)\b/i, o.id);
   }
 });

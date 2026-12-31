@@ -335,6 +335,14 @@ services:
 
 `emberdoor delivery stack` starts it with the digests of the build, runs `endToEnd.command`, and removes the containers with their volumes, also when the tests fail or somebody stops them. If one of your images has a tag in place of the variable, nothing starts and the exit code is 1. If something is left on the machine, the exit code is 2, even when the tests passed. Your command gets the images and the name of the stack, and no credential. It does not see containers that your tests start in another way. With that file the printed pipeline uses this command; without it, a note says that nothing checked which images were tested. We tried it once with Docker Compose on a Mac, and never on GitHub.
 
+**Make a repository ready.** `setup` reads your delivery file, looks at your code platform, and lists what the cycle needs: environments, labels, two branch rules, the branch of the record, the pipeline, and the automations that you switch on in your tracker and your chat.
+
+```bash
+emberdoor delivery setup --plan
+```
+
+`--plan` writes nothing. `--apply` makes what is missing, after a yes. It changes nothing that already stands, so it never removes a protection or changes who may approve. A step that needs a plan nobody could confirm is printed for you to do. **Today `--apply` cannot make anything on a real platform, GitHub included:** it gives exit code 2 and does nothing. We tested it on an imitation platform only. On GitHub, `--plan` reads the environments and the two branches. It does not read the labels.
+
 **A database and a folder for each task.** Two tasks on one machine should not read each other's test data. Say in the delivery file which server is throwaway, by the name of the variable that holds its address, and give a pattern with `{item}`:
 
 ```json

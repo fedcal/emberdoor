@@ -27,6 +27,11 @@
  *                                     `reviewers`, and whether anybody can go around it (null: not said). lib/review.mjs
  *   runRef(env)                    -> `run/<id>` of the CI run this is, or null
  * No part of `facts` is shipped yet, so `reconcile` can write nothing on a real project.
+ * `setup` answers `setup` (lib/setup.mjs): the reads of `forge`, and
+ *   readLabels()                   -> { status: 'ok', names } | ...
+ *   readOffers()                   -> { status: 'ok', offers: { approval, environment, record } } | ...   what the plan of this account offers
+ *   create(make)                   -> { status, reason? }   one thing that is missing; `make` is the one of lib/setup-steps.mjs
+ * No version ships one, so `setup` can make nothing on a real platform; it still reads through `forge`.
  * `reader` gives what the platform shows now, for `read`: openReader(). It can only read.
  */
 import { createClient } from '../http.mjs';
@@ -45,6 +50,7 @@ import { joinParts } from '../platform-parts.mjs';
 export const ADAPTERS = Object.freeze({
   forge: Object.freeze({ github }),
   facts: Object.freeze({ tracker: Object.freeze({}), forge: Object.freeze({}), ci: Object.freeze({}) }),
+  setup: Object.freeze({}),
   reader: Object.freeze({ github: Object.freeze({ ...github, ...githubReader, createSend: createGhSend, sendName: 'gh' }) }),
 });
 
@@ -108,6 +114,15 @@ export function openAdapter(kind, tenant, ctx) {
   if (kind === 'facts') return openFacts(tenant, ctx);
   const { provider } = tenant.forge;
   return openOne({ module: moduleOf(ADAPTERS[kind], provider), connected: tenant.forge, platform: loadPlatforms().forge[provider].name, missing: 'platform-not-supported' }, tenant, ctx);
+}
+
+/** What `setup` asks. Without `apply` the client can only read, whatever the adapter tries. `creates`: whether this version can make anything there. */
+export function openSetup(tenant, ctx, { apply = false } = {}) {
+  if (!tenant.forge) return { ...no('could-not-measure', 'no-code-platform'), creates: false };
+  const { provider } = tenant.forge;
+  const module = moduleOf(ctx.http?.adapters?.setup ?? ADAPTERS.setup, provider);
+  if (!module) return { ...openAdapter('forge', tenant, ctx), creates: false };
+  return { ...openOne({ module, connected: tenant.forge, platform: loadPlatforms().forge[provider].name, missing: 'platform-not-supported', writes: apply }, tenant, ctx), creates: true };
 }
 
 /** The published versions of Emberdoor itself, asked for with no credential: nothing of the project is sent. */

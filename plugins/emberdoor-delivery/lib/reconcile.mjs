@@ -21,8 +21,8 @@
  * read adds nothing to the record. Exit 0 is never the permission to go to production: it is also the
  * answer for a release that is `rejected`.
  */
-import { TENANT_FILE, forgeHere, readTenant } from './tenant.mjs';
-import { tenantIn } from './tenant-in-git.mjs';
+import { forgeHere, readTenant } from './tenant.mjs';
+import { tenantOfRemote } from './tenant-in-git.mjs';
 import { loadPlatforms } from './data.mjs';
 import { createProofs } from './proofs.mjs';
 import { repositoryOf } from './repository.mjs';
@@ -59,23 +59,6 @@ const worst = (outcomes) => ['refused', 'findings', 'could-not-measure', 'unsupp
 
 /** What the problems mean for the run: a red test is known to be wrong, the others prove nothing. */
 const problemOutcomes = (subjects) => subjects.flatMap((s) => s.problems).map((p) => (p.code === 'failed' ? 'findings' : 'could-not-measure'));
-
-/**
- * The tenant file of the default branch on the remote: a change under review does not judge itself. `here` is the
- * repository that the file of this clone names, and the remote is that one (lib/record-git.mjs). The file that is
- * read there has to name it too, or two repositories would each be called the one of this project.
- */
-function tenantOfRemote(record, here, kernel) {
-  const head = record.fetchHead();
-  if (head.status !== 'ok') return { outcome: 'could-not-measure', reason: head.reason };
-  const { tenant, why, files, file, at, count } = tenantIn(record, head.commit, kernel);
-  if (tenant && repositoryOf(tenant.forge, loadPlatforms())?.key !== here.key) return { outcome: 'could-not-measure', reason: `${file} on the default branch names another repository than ${here.name}, so nobody can say which one holds the record` };
-  if (tenant) return { outcome: 'ok', tenant, commit: head.commit, file };
-  if (why === 'missing') return { outcome: 'could-not-measure', reason: `${TENANT_FILE} is not on the default branch of the remote` };
-  if (why === 'two') return { outcome: 'could-not-measure', reason: `the default branch has ${files.join(' and ')}, and they differ: keep one` };
-  if (why === 'approvers') return { outcome: 'could-not-measure', reason: `${at} in ${file} on the default branch cannot be read, so nobody may approve or confirm: run emberdoor delivery check` };
-  return { outcome: 'refused', reason: `${file} on the default branch has ${count} problem(s): run emberdoor delivery check` };
-}
 
 /**
  * Why nobody may say the yes that a subject waits for, or that somebody already said; null when somebody may.

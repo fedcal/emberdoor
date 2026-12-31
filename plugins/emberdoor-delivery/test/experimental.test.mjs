@@ -9,7 +9,7 @@ import { CONFIG_FILE, PLUGIN, STATE_DIR, cleanTemps, emberdoor, emberdoorJson, p
 import { cycle } from './fixtures/cycle.mjs';
 
 after(cleanTemps);
-const ARGS = { why: ['sha256:0'], results: ['unit'], observe: ['development'], hotfix: ['r-7'], artifact: ['api', '--of', 'x.json'], lines: ['x.json'], 'one-build': ['api'], pick: ['ORD-1'], start: ['ORD-1'], promote: ['--check', 'production', '--release', 'r-7'] };
+const ARGS = { area: ['ORD-1'], clean: ['ORD-1'], setup: ['--plan'], why: ['sha256:0'], results: ['unit'], observe: ['development'], hotfix: ['r-7'], artifact: ['api', '--of', 'x.json'], lines: ['x.json'], 'one-build': ['api'], pick: ['ORD-1'], start: ['ORD-1'], promote: ['--check', 'production', '--release', 'r-7'] };
 const CYCLE = USAGE_COMMANDS.filter((c) => !['check', 'read'].includes(c));
 const configured = (text) => {
   const dir = project(tenant(), { on: false });

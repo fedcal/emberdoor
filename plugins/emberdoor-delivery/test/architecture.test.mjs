@@ -108,6 +108,9 @@ describe('a real platform is only read', () => {
     assert.deepEqual(holding(/\.writeCheck\(/), ['lib/reconcile.mjs']);
     const { ADAPTERS } = await import('../lib/adapters/index.mjs');
     assert.deepEqual(ADAPTERS.facts, { tracker: {}, forge: {}, ci: {} });
+    // `setup` asks for a client that may write only with --apply, and has no adapter for a real platform either.
+    assert.deepEqual(ADAPTERS.setup, {});
+    assert.deepEqual(holding(/openSetup\(/).sort(), ['lib/adapters/index.mjs', 'lib/setup.mjs']);
   });
 
   test('every client for a real platform can only read, whatever a caller passes', () => {

@@ -336,6 +336,14 @@ services:
 
 `emberdoor delivery stack` lo avvia con i digest della build, esegue `endToEnd.command` e rimuove i container con i loro volumi, anche quando i test falliscono o qualcuno li ferma. Se una tua immagine ha un tag al posto della variabile, non parte nulla e il codice di uscita è 1. Se sulla macchina resta qualcosa, il codice di uscita è 2, anche se i test sono riusciti. Il tuo comando riceve le immagini e il nome dello stack, e nessuna credenziale. Non vede i container che i tuoi test avviano in un altro modo. Con quel file la pipeline stampata usa questo comando; senza, una nota dice che nessuno ha controllato quali immagini sono state provate. Lo abbiamo provato una volta con Docker Compose su un Mac, e mai su GitHub.
 
+**Preparare un repository.** `setup` legge il tuo file della consegna, guarda la tua piattaforma del codice ed elenca ciò che serve al ciclo: ambienti, etichette, due regole sui branch, il branch del registro, la pipeline e le automazioni che attivi tu nel tracker e nella chat.
+
+```bash
+emberdoor delivery setup --plan
+```
+
+`--plan` non scrive nulla. `--apply` crea ciò che manca, dopo un sì. Non cambia nulla di ciò che esiste già, quindi non toglie mai una protezione e non cambia chi può approvare. Un passo che richiede un piano che nessuno ha potuto confermare viene indicato, e lo fai tu. **Oggi `--apply` non può creare nulla su una piattaforma reale, GitHub compreso:** dà codice di uscita 2 e non fa nulla. Lo abbiamo provato solo su una piattaforma simulata. Su GitHub, `--plan` legge gli ambienti e i due branch. Non legge le etichette.
+
 **Un database e una cartella per ogni attività.** Due attività sulla stessa macchina non dovrebbero leggere i dati di prova l'una dell'altra. Scrivi nel file della consegna quale server è usa e getta, con il nome della variabile che ne contiene l'indirizzo, e dai un modello con `{item}`:
 
 ```json

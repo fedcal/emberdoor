@@ -111,6 +111,15 @@ function automation(t, kind, id, value, platforms) {
   });
 }
 
+/** The automations of the vendors that a person switches on: the tracker's, and one for each channel. */
+export function automations(t, platforms) {
+  const chats = chatsOf(t);
+  return [
+    automation(t, 'tracker', 'automation:tracker', t.tracker, platforms),
+    ...(chats.length ? chats.map((c) => automation(t, 'chat', `automation:chat:${c.id}`, c.chat, platforms)) : [automation(t, 'chat', 'automation:chat', null, platforms)]),
+  ];
+}
+
 /** What the user has to know before a record is written in the repository (REQ-DELIV-025). */
 function recordNotes(t, platforms, online) {
   const permission = t.forge ? platforms.forge[t.forge.provider].recordPermission ?? null : null;
@@ -211,8 +220,7 @@ export function buildCapabilities(t, { platforms, facts, known, files, remotes =
   return [
     t.tracker ? connection('tracker', 'tracker', t.tracker, platforms.tracker) : notConnected('tracker', platforms.tracker),
     ...(chats.length ? chats.map((c) => connection(`chat:${c.id}`, c.at, c.chat, platforms.chat)) : [notConnected('chat', platforms.chat)]),
-    automation(t, 'tracker', 'automation:tracker', t.tracker, platforms),
-    ...(chats.length ? chats.map((c) => automation(t, 'chat', `automation:chat:${c.id}`, c.chat, platforms)) : [automation(t, 'chat', 'automation:chat', null, platforms)]),
+    ...automations(t, platforms),
     codePlatform(t, { platforms, remotes }),
     ...mainBranch(t, online, name),
     pipeline(t, platforms),

@@ -52,6 +52,22 @@
       "what": "whether every change of the delivery file needs the yes of a named person"
     },
     {
+      "id": "setup.read",
+      "tier": "read",
+      "performedBy": "engine",
+      "timeoutMs": 10000,
+      "writes": null,
+      "what": "what stands on the code platform: environments, labels, rules, and what the plan offers"
+    },
+    {
+      "id": "setup.write",
+      "tier": "outward",
+      "performedBy": "engine",
+      "timeoutMs": 10000,
+      "writes": "setup",
+      "what": "one thing that is missing on the code platform, for a person who said yes: an environment, a label or a rule"
+    },
+    {
       "id": "check.write",
       "tier": "outward",
       "performedBy": "engine",
