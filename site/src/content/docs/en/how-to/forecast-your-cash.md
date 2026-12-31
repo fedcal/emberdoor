@@ -85,3 +85,6 @@ It does not rank anyone. A priority class is accepted only with the page or lett
 
 It computes what the plan says. It does not know a tax or a renewal you forgot, it does not convert
 currencies, and it does not move late clients by itself: write the day you really expect the money.
+
+When the bank export names another currency than the plan, beside an amount, in a heading, in a column or above the table, the
+answer is `2` and nothing is written. An export that names no currency is taken to be in the one of the plan.

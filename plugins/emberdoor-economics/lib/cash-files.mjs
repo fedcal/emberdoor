@@ -21,10 +21,11 @@ export function readJson(file, what) {
 }
 
 /** The balance the bank shows before `start`: openingBalance() plus the hash of the export. */
-export function readOpening(root, spec, start, decimals) {
+export function readOpening(root, spec, start, decimals, currency) {
+  if (!/^[A-Z]{3}$/.test(currency ?? '')) return { error: 'nothing says which currency the forecast is in, as a three-letter code' };
   let text;
   try { text = read(path.resolve(root, spec.file)); } catch (e) { return { error: `the bank export cannot be read: ${spec.file} (${e.code ?? e.message})` }; }
-  return { ...openingBalance(text, spec, start, decimals), sha256: sha256(text) };
+  return { ...openingBalance(text, spec, start, decimals, currency), sha256: sha256(text) };
 }
 
 /** finance.* of .emberdoor/config.json; { error } when the file is there and cannot be used. */
