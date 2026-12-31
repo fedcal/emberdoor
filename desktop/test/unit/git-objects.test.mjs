@@ -117,6 +117,7 @@ describe('git without the working folder', { skip: process.platform === 'win32' 
     const { commit } = await s.save({ files: [{ path: NAME, text: 'First\nand more\n' }] });
     const all = await s.objects.between({ project: s.folder, from: s.head, commit });
     assert.deepEqual([all.commits, all.authors, all.message], [1, `octocat <${AUTHOR.email}>`, 'Analysis of 70, version 1']);
+    assert.deepEqual(all.changes, [{ status: 'A', mode: '100644', path: NAME }]);
     assert.match(all.difference, /\+First\n\+and more$/, 'an attribute that says "no difference" is not obeyed');
     const back = await s.objects.between({ project: s.folder, from: commit, commit: s.head });
     assert.deepEqual([back.ok, back.detail], [false, 'not-after']);

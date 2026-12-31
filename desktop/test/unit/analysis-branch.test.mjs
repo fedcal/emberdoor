@@ -110,8 +110,12 @@ describe('the versions on their branch', { skip: process.platform === 'win32' &&
     const s = await open();
     const { commit } = await s.save();
     s.git('worktree', 'add', '-q', `${s.home}/open`, 'analysis/70');
-    assert.equal((await s.save({ seen: commit, text: whole({ risks: 'More.' }) })).detail, 'branch-in-use');
+    const { detail, folder } = await s.save({ seen: commit, text: whole({ risks: 'More.' }) });
+    assert.deepEqual([detail, folder], ['branch-in-use', `${s.home}/open`], 'and the person is told where it is open');
     assert.equal(s.git('rev-parse', 'analysis/70'), commit);
+    s.git('-C', folder, 'switch', '-q', '--detach');
+    assert.equal((await s.save({ seen: commit, text: whole({ risks: 'More.' }) })).ok, true, 'a folder that only looks at the commit is in nobody\u2019s way');
+    assert.deepEqual([s.git('-C', folder, 'rev-parse', 'HEAD'), s.git('-C', folder, 'status', '--porcelain')], [commit, '']);
   });
 
   test('a branch that somebody has open is not moved either to where the platform is', async () => {
@@ -125,7 +129,8 @@ describe('the versions on their branch', { skip: process.platform === 'win32' &&
     const branch = createAnalysisBranch(s.given);
     assert.equal((await branch.read(s.folder, '70')).relation, 'behind');
     const more = { key: '70', language: 'en', text: whole({ risks: 'More.' }), seen: newer, message: 'x', author: AUTHOR, at: '2026-12-25T11:00:00Z' };
-    assert.equal((await branch.save(s.folder, more)).detail, 'branch-in-use');
+    const said = await branch.save(s.folder, more);
+    assert.deepEqual([said.detail, said.folder], ['branch-in-use', `${s.home}/open`]);
     assert.equal(s.git('rev-parse', 'analysis/70'), commit, 'the files that are open there would look changed');
   });
 
@@ -173,7 +178,7 @@ describe('the versions on their branch', { skip: process.platform === 'win32' &&
 
   test('the name of who saves is the one that the person gave to git', async () => {
     const [s, nobody] = [await open(), await open({ signed: false })];
-    assert.deepEqual(await s.branch.author(s.folder), AUTHOR);
+    assert.deepEqual(await s.branch.author(s.folder), { ...AUTHOR, emails: [AUTHOR.email] });
     assert.equal(await nobody.branch.author(nobody.folder), null);
   });
 
@@ -213,8 +218,8 @@ describe('the versions on their branch', { skip: process.platform === 'win32' &&
     await s.draft(whole({ questions: '- [ ] And the shop?', risks: '' }));
     assert.deepEqual(await s.say('analysis.save'), { outcome: 'saved', number: 1 });
     assert.equal((await s.drafts.read(s.task.id)).state, 'absent');
-    const { version, document, blocking, missing } = await s.fact();
-    assert.deepEqual([version, blocking, missing, /^sha256:[a-f0-9]{64}$/.test(document)], [1, 1, ['section:risks'], true]);
+    const { version, document, blocking, missing, approvable } = await s.fact();
+    assert.deepEqual([approvable, version, blocking, missing, /^sha256:[a-f0-9]{64}$/.test(document)], [true, 1, 1, ['section:risks'], true]);
     assert.match(s.git('log', '-1', '--format=%B%an', 'analysis/70'), /^Analysis of 70, version 1\n\nTask-Text: sha256:0{64}\n+Marta Riva$/);
     assert.deepEqual(s.told, ['task']);
   });

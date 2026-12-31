@@ -13,6 +13,7 @@ import { TEXTS } from '../../src/locales/index.mjs';
 import { commands } from '../../src/parts/tasks/computer.mjs';
 import { localTask } from '../../src/parts/tasks/new-task.mjs';
 import tasksPart from '../../src/parts/tasks/part.mjs';
+import { createDrafts } from '../../src/services/tasks/drafts.mjs';
 import { createFacts } from '../../src/services/tasks/facts.mjs';
 import { createStore } from '../../src/services/tasks/store.mjs';
 import { createMemoryStore } from '../memory-store.mjs';
@@ -30,11 +31,11 @@ function start({ memory, folder, answer = () => true, repository = null, languag
   };
   const digest = createDigest();
   const store = createStore({ dataStore: memory.store, project, digest });
-  const facts = createFacts({ tasks: { store }, digest, runOf: async () => null, approvalsOf: async () => null });
+  const facts = createFacts({ tasks: { store }, digest, runOf: async () => null, latestOf: async () => 'ok', approvalsOf: async () => null });
   const dialogs = [];
   const translate = () => (key, values = {}) => (({ ...TEXTS[language], ...tasksPart.words[language] })[key] ?? key).replace(/\{(\w+)\}/g, (all, name) => String(values[name] ?? all));
   const dialog = { showMessageBox: async (_, shown) => { dialogs.push(shown); return { response: await answer() ? 1 : 0 }; } };
-  const made = commands({ project, dataStore: memory.store, delivery: { read: async () => ({ state: repository ? 'found' : 'absent', repository }) }, askToConfirm: createAskToConfirm({ dialog, window: () => null, translate }), tell: () => {}, tasks: { store, facts } });
+  const made = commands({ project, dataStore: memory.store, delivery: { read: async () => ({ state: repository ? 'found' : 'absent', repository }) }, askToConfirm: createAskToConfirm({ dialog, window: () => null, translate }), tell: () => {}, tasks: { store, facts, drafts: createDrafts({ dataStore: memory.store, project }) } });
   const ask = (name, more) => made[name]({ project: open, ...more });
   return {
     store, dialogs, at: (next) => { open = next; }, former: () => ask('tasks.former'), bring: (from) => ask('tasks.bring', { from }), refuse: (from) => ask('tasks.refuse', { from }),

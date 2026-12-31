@@ -1,83 +1,15 @@
 /** The page of the answer to an analysis (E-16 and E-17): what a person reads and presses. The commands and the service are the real ones. */
-import { after, before, describe, test } from 'node:test';
+import { describe, test } from 'node:test';
 import assert from 'node:assert/strict';
-import { mkdtemp, rm, writeFile } from 'node:fs/promises';
-import os from 'node:os';
-import path from 'node:path';
-import { fileURLToPath, pathToFileURL } from 'node:url';
-import { rolldown } from 'rolldown';
 import { createAskToConfirm } from '../../src/main/confirm.mjs';
 import { CommandError } from '../../src/core/command-error.mjs';
-import { definePart } from '../../src/core/part.mjs';
-import { defaultPreferences } from '../../src/core/preferences.mjs';
-import { createSession } from '../../src/core/session.mjs';
-import { TEXTS } from '../../src/locales/index.mjs';
-import { commands } from '../../src/parts/analysisApproval/computer.mjs';
-import approvalPart from '../../src/parts/analysisApproval/part.mjs';
+import { STATED } from '../../src/core/tasks/may-approve.mjs';
 import approvalWords, { OWN_REASONS } from '../../src/parts/analysisApproval/words.mjs';
-import analysisPart from '../../src/parts/analysis/part.mjs';
-import taskPart from '../../src/parts/task/part.mjs';
 import { whole } from '../tasks/analysis-text.mjs';
 import { approvalsWorld, LUCA, MARTA, withTable } from '../tasks/approvals.mjs';
 import { taskFrom } from '../tasks/platform.mjs';
+import { page, speak } from '../tasks/approval-page.mjs';
 
-const at = (name) => fileURLToPath(new URL(name, import.meta.url));
-const FOLDER = '/work/orders';
-let directory;
-let ui;
-before(async () => {
-  directory = await mkdtemp(path.join(os.tmpdir(), 'approval-page-'));
-  const input = path.join(directory, 'entry.jsx');
-  await writeFile(input, `export { default as Screen } from ${JSON.stringify(at('../../src/parts/analysisApproval/screen.jsx'))};
-export { lookFor } from ${JSON.stringify(at('../../src/ui/theme.mjs'))};
-export { mount } from ${JSON.stringify(at('../native/mounted.mjs'))};`);
-  const mounted = path.join(directory, 'mounted.mjs');
-  await writeFile(mounted, `export * from ${JSON.stringify(at('../native/mounted.mjs'))};
-export const useEffect = () => {};
-export const useMemo = (make) => make();
-export const memo = (one) => one;
-export const useRef = () => { throw new Error('useRef'); };
-export const useWindowDimensions = () => ({ width: 1280, height: 800 });
-export const ScrollView = 'ScrollView';`);
-  const bundle = await rolldown({ input, platform: 'node', resolve: { alias: { 'react/jsx-runtime': mounted, react: mounted, 'react-native': mounted }, modules: [at('../../node_modules')] }, onLog: () => {} });
-  await bundle.write({ file: path.join(directory, 'out.mjs'), format: 'esm', codeSplitting: false });
-  await bundle.close();
-  ui = await import(pathToFileURL(path.join(directory, 'out.mjs')).href);
-});
-after(() => rm(directory, { recursive: true, force: true }));
-
-/** Strict: a key that is not there, or a place that nobody filled, is an error. */
-const speak = (language) => (key, values = {}) => {
-  const texts = { ...TEXTS[language], ...taskPart.words[language], ...analysisPart.words[language], ...approvalWords[language] };
-  if (!Object.hasOwn(texts, key)) throw new Error(`no text: ${key}`);
-  const said = texts[key].replace(/\{(\w+)\}/g, (all, name) => String(values[name] ?? all));
-  if (/\{\w+\}/.test(said)) throw new Error(`${key} was not given ${/\{\w+\}/.exec(said)[0]}`);
-  return said;
-};
-
-async function page(world = approvalsWorld(), { language = 'en' } = {}) {
-  const news = [];
-  const project = { need: () => FOLDER, folder: () => FOLDER, seen: () => FOLDER, changing: (act) => act };
-  const all = commands({ project, tasks: world.services(), tell: (name) => news.push(name) });
-  const ask = async (command, input) => {
-    if (command === 'app.state') return { ok: true, data: { settings: defaultPreferences(language), person: 'marta', version: '1', project: { name: 'orders', path: FOLDER } } };
-    try { return { ok: true, data: structuredClone(await all[command](structuredClone(input))) }; } catch (error) { if (!(error instanceof CommandError)) throw error; return { ok: false, error: error.message }; }
-  };
-  const session = createSession({ ask, listen: () => {}, parts: [definePart({ id: 'app', commands: ['app.state'] }), approvalPart] });
-  await session.start();
-  await session.readApproval(world.task.id);
-  const platform = { semantics: (given) => given, Radio: 'Radio', Select: 'Select', Icon: 'Icon', monospace: 'monospace', focus() {} };
-  const value = { ...ui.lookFor({ dark: false, width: 1280, settings: { density: 'comfortable' }, less: { motion: false } }), platform, t: speak(language), session, parts: [{ id: 'taskApprovers', place: 'page' }], get state() { return session.getState(); } };
-  const screen = ui.mount(ui.Screen, { taskId: world.task.id }, value);
-  const byId = (id) => screen.find((node) => node.props?.id === id)[0];
-  const words = () => {
-    const ids = screen.find((node) => node.props?.id).map((node) => node.props.id);
-    assert.equal(new Set(ids).size, ids.length, `an id that is there twice: ${ids.filter((id, i) => ids.indexOf(id) !== i)}`);
-    return screen.find((node) => node.text !== undefined).map(({ text }) => text).join('\n');
-  };
-  const press = async (id) => { assert.ok(byId(id), `no ${id}`); assert.ok(!byId(id).props.disabled, `${id} cannot be pressed`); await byId(id).props.onPress(); };
-  return { world, session, byId, words, press, news, read: () => session.readApproval(world.task.id), type: (id, text) => byId(id).props.onChangeText(text), focus: () => session.getState().focus.id, status: () => session.getState().status?.key };
-}
 const LOCAL = () => taskFrom({ provider: 'local', place: '', sourceId: 'LOCAL-t7kq2m' });
 
 describe('before a yes', () => {
@@ -161,6 +93,28 @@ describe('before a yes', () => {
     assert.deepEqual([s.status(), s.byId('approval-refused'), s.world.here], ['analysisApproval.said.cancelled', undefined, []]);
   });
 
+  test('a file that is no answer, and one that may take the yes back, are named', async () => {
+    for (const [language, strange, unclear] of [['en', /files that count for nothing[^\n]*: notes\.txt\./, /may take the yes back: 2\.json, in the folder/], ['it', /file che non contano nulla[^\n]*: notes\.txt\./, /potrebbe ritirarlo: 2\.json, nella cartella/]]) {
+      const world = approvalsWorld();
+      await world.approve();
+      world.strange = [{ number: null, name: 'notes.txt', text: 'x' }];
+      assert.match((await page(world, { language })).words(), strange);
+      world.there = [...world.there, null];
+      const s = await page(world, { language });
+      assert.match(s.words(), unclear);
+      assert.equal(s.byId('approve-analysis'), undefined);
+    }
+  });
+
+  test('for a task that is only here, a branch that is open in a folder is named', async () => {
+    for (const [language, words] of [['en', /open in this folder: \/work\/beside\./], ['it', /aperto in questa cartella: \/work\/beside\./]]) {
+      const s = await page(approvalsWorld({ task: taskFrom({ provider: 'local', place: '', sourceId: 'LOCAL-t7kq2m' }), members: [], writer: 'marta@example.invalid' }), { language });
+      s.world.openIn = '/work/beside';
+      await s.press('approve-analysis');
+      assert.match(s.words(), words);
+    }
+  });
+
   test('an answer that nobody knows is looked for, and cannot be given again until then', async () => {
     const s = await page();
     s.world.outcome = 'unknown';
@@ -237,11 +191,22 @@ describe('after a yes', () => {
     assert.ok(s.byId('read-approval'));
   });
 
+  test('of a version whose address nobody has an account for, the page names the address before the yes, in both languages', async () => {
+    for (const [language, word] of [['en', /belong to no known account[\s\S]*x\uFFFD@example\.invalid, version 1/], ['it', /non appartengono a nessun account noto[\s\S]*x\uFFFD@example\.invalid, versione 1/]]) {
+      const s = await page(approvalsWorld({ writer: 'x\u202E@example.invalid' }), { language });
+      assert.match(s.words(), word);
+      assert.equal(s.byId('approve-analysis').props.disabled, false);
+      await s.press('approve-analysis');
+      assert.doesNotMatch(s.words(), /Stated by the approver/, 'the sentence of the file is said in the language of the page');
+      assert.equal((await page(approvalsWorld(), { language })).byId('approval-unplaced'), undefined);
+    }
+  });
+
   test('another person sees the yes and cannot take it back', async () => {
     const world = approvalsWorld({ approvers: [MARTA, LUCA], writer: 'x@example.invalid', unread: { me: LUCA } });
-    world.add({});
+    world.add({ reason: STATED });
     const other = await page(world);
-    assert.match(other.words(), /Version 1 is approved[\s\S]*Only who gave this yes can take it back/);
+    assert.match(other.words(), /Version 1 is approved[\s\S]*Their word[\s\S]*stated that they did not write it, and nobody checked it[\s\S]*Only who gave this yes can take it back/);
     assert.equal(other.byId('withdraw-approval'), undefined);
   });
 

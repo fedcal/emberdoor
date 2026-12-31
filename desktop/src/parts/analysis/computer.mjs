@@ -24,7 +24,7 @@ export async function factOf(branch, folder, task) {
   const { versions } = found;
   const said = judged({ ...found, versions: versions.slice(0, -1) });
   if (!said.ok) throw new CommandError('analysis-unreadable');
-  return { version: versions.length, document: found.document, blocking: said.open.length, missing: said.missing };
+  return { version: versions.length, document: found.document, blocking: said.open.length, missing: said.missing, approvable: said.approvable === true };
 }
 
 const isLocal = ({ source }) => source.provider === 'local';
@@ -44,7 +44,7 @@ function createSave({ tasks, branch, authorOf, now, tell }) {
     if (numbers.length > 0) return { outcome: 'refused', reason: 'number-moved', numbers };
     const number = versions.length + 1;
     const made = await branch.save(folder, { key: task.key, language: draft.language, text: draft.text, seen: draft.base?.commit ?? null, message: messageOf(task, number, taskNow), author, at: now().toISOString() });
-    if (!made.ok) return { outcome: 'refused', reason: made.detail, numbers: [] };
+    if (!made.ok) return { outcome: 'refused', reason: made.detail, numbers: [], folder: made.folder ?? null };
     await tasks.drafts.remove(task.id);
     tell('task');
     return { outcome: 'saved', number };

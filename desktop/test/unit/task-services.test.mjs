@@ -174,7 +174,7 @@ test('the run of a task comes from the engine, which is made after the services 
 });
 
 const factsWith = (give = {}, more = {}) => {
-  const facts = createFacts({ tasks: { store: { read: async (id) => (id === TASK.id ? TASK : null) } }, digest: { sha256: (said) => `sha256:${said.length}` }, runOf: () => null, approvalsOf: async () => null, ...more });
+  const facts = createFacts({ tasks: { store: { read: async (id) => (id === TASK.id ? TASK : null) } }, digest: { sha256: (said) => `sha256:${said.length}` }, runOf: () => null, latestOf: async () => 'ok', approvalsOf: async () => null, ...more });
   for (const [name, read] of Object.entries(give)) facts.give(name, read);
   return facts;
 };

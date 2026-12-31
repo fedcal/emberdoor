@@ -181,7 +181,7 @@ test('an approval holds only as a yes to what is there now, all of it read', asy
   const task = { id: 'github:example/orders#70', key: '70', source: { provider: 'github' }, fields: { state: { read: 'Done' }, assignees: { read: [] } } };
   const there = { documents: [sha('a')], approval: JSON.stringify(given('yes').approval) };
   const asks = [];
-  const holds = (more, approval = FILE, found = there) => createApproved(async () => (more === null ? null : { task, taskNow: sha('b'), analysis, approvals: [given('yes')], delivery: null, mapped: null, run: null, me: null, unread: [], ...more }), async (...asked) => { asks.push(asked); return found; })({ taskId: task.id, approval, folder: '/w' });
+  const holds = (more, approval = FILE, found = there) => createApproved(async () => (more === null ? null : { task, taskNow: sha('b'), analysis, approvals: [given('yes')], delivery: null, mapped: null, run: null, me: null, unread: [], ...more }), async (...asked) => { asks.push(asked); return found; }, async () => 'ok')({ taskId: task.id, approval, folder: '/w' });
   assert.equal(await holds({}), true);
   // The platform, the delivery record and a run say something else, and that is not what is asked.
   assert.equal(await holds({ mapped: ['planned'], delivery: { state: 'cancelled' }, unread: ['delivery'] }), true);
@@ -237,6 +237,13 @@ test('put together: a person lets agents in, a run delivers an analysis, and a p
   assert.deepEqual([it.runs.of(TASK), told.length > 0, it.shown.length], [null, true, 2]);
   assert.deepEqual(await it.engine.start({ ...it.order('code'), approval: 'docs/tasks/PRE-70/approvals/1.json' }), { state: 'no', reason: 'not-approved' });
   assert.equal(it.started.length, 1);
+});
+
+test('put together: before a phase that needs an approval the platform is asked about that task, and without its answer nothing starts', { skip: UNIX }, async (t) => {
+  const asked = [];
+  const it = await wholeSide(t, [true], { latest: async (id) => { asked.push(id); return 'not-fetched'; } });
+  assert.deepEqual(await it.engine.start({ ...it.order('code'), approval: 'docs/tasks/PRE-70/approvals/1.json' }), { state: 'no', reason: 'platform-not-read' });
+  assert.deepEqual([asked, it.started, it.engine.holds()], [[TASK], [], []]);
 });
 
 test('put together: when the app closes, what it started ends with it', { skip: UNIX }, async (t) => {

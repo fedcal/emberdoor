@@ -91,8 +91,8 @@ const ofWhole = (kit, { saving, press, show }, reload) => ({
     await reload();
     kit.moveTo('panel-analysis');
   },
-  saveAnalysis: () => press('analysis.save', {}, async ({ outcome, number, reason, numbers }) => {
-    if (outcome !== 'saved') { set(kit, { refused: { reason, numbers } }); kit.moveTo('analysis-refused'); return; }
+  saveAnalysis: () => press('analysis.save', {}, async ({ outcome, number, reason, numbers, folder = null }) => {
+    if (outcome !== 'saved') { set(kit, { refused: { reason, numbers, folder } }); kit.moveTo('analysis-refused'); return; }
     kit.change({ analysisEdit: null });
     kit.confirm('analysis.saved', { number });
     await reload();

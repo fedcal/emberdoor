@@ -14,6 +14,7 @@ import { DELIVERY_FILE } from '../../src/core/delivery-file.mjs';
 import { PRODUCT } from '../../src/core/identity.mjs';
 import { pathsOf } from '../../src/core/tasks/github-paths.mjs';
 import { taskOfIssue } from '../../src/core/tasks/github-task.mjs';
+import { STATED } from '../../src/core/tasks/may-approve.mjs';
 import { pathsIn } from '../../src/core/tasks/github-write-paths.mjs';
 import { ON } from '../../src/parts/index.mjs';
 import { createStore } from '../../src/services/tasks/store.mjs';
@@ -38,6 +39,8 @@ const ISSUE = { number: 70, repository_url: `https://api.github.com/repos/${PLAC
 const RULES = JSON.stringify({ schema: 'task-rules.v1', members: [LUCA], approvers: { analysis: [MARTA] } });
 /** The app looks at the branches again after two seconds (FRESH_MS in computer/tasks/analysis-branch.mjs). */
 const LOOKED_MS = 2_100;
+/** The app opens five dialogs in ten seconds and no more (core/limit.mjs). A person never needs that many, and this story asks for them faster. */
+const DIALOGS_MS = 10_100;
 const analysis = (outcome) => whole({ outcome, changes: withTable({}) });
 
 /** What the platform says of the account, of the task and of the branch, which is where the folder has it at that moment. */
@@ -62,11 +65,12 @@ async function projectOf() {
   send('main');
   return {
     ...project,
-    /** A version that Luca writes and sends. */
-    async write(text) { await commit(BRANCH, { [`${FOLDER}/analysis.md`]: text }, 'The analysis of 70'); send(BRANCH); await sleep(LOOKED_MS); },
+    /** A version that Luca writes and sends, after what is on the platform. His address belongs to no account that the rules know. */
+    async write(text) { if (git('for-each-ref', `refs/remotes/origin/${BRANCH}`)) git('fetch', '-q', remote, `+${BRANCH}:${BRANCH}`); await commit(BRANCH, { [`${FOLDER}/analysis.md`]: text }, 'The analysis of 70'); send(BRANCH); await sleep(LOOKED_MS); },
     /** The answers that the platform has, in their order. */
     answers: () => git('--git-dir', remote, 'ls-tree', '--name-only', BRANCH, `${FOLDER}/approvals/`).split('\n').filter(Boolean).map((name) => JSON.parse(git('--git-dir', remote, 'show', `${BRANCH}:${name}`))),
-    here: () => git('ls-tree', '--name-only', BRANCH, `${FOLDER}/approvals/`).split('\n').filter(Boolean).length,
+    /** The app moves no branch of the person for an answer. */
+    local: () => git('rev-parse', BRANCH),
   };
 }
 
@@ -133,7 +137,7 @@ describe('the answer to an analysis', { skip }, () => {
     await open('approval-press');
     assert.equal(await stepNow(), 'analysis-ready');
     const page = await panel();
-    for (const words of [/Version 1 of the analysis/, /The bookings of a month in a sheet\./, /docs\/tasks\/70\/analysis\.md/, /sha256:[0-9a-f]{64}/, /marta\s+This is you\.\s+✓\s+May approve/, /An agent, or an automatic rule[\s\S]*Never/, /The system asks you twice/, /Nothing on the platform enforces it/]) assert.match(page, words);
+    for (const words of [/Version 1 of the analysis/, /belong to no known account[\s\S]*luca@example\.invalid, version 1/, /The bookings of a month in a sheet\./, /docs\/tasks\/70\/analysis\.md/, /sha256:[0-9a-f]{64}/, /marta\s+This is you\.\s+✓\s+May approve/, /An agent, or an automatic rule[\s\S]*Never/, /The system asks you twice/, /Nothing on the platform enforces it/]) assert.match(page, words);
     assert.equal(await at('approval-why').count(), 0);
     assert.match(await readFile(path.join(s.home, 'git.txt'), 'utf8'), /^(?:(?:ls-remote|fetch) file\n)+$/, 'the list of who may approve was fetched, from the folder only');
   });
@@ -149,13 +153,14 @@ describe('the answer to an analysis', { skip }, () => {
   test('before a yes it is whole in both themes, wide and narrow', () => drawn('before a yes', 'approval-press'));
 
   test('a no to either question leaves nothing', async () => {
+    const before = project.local();
     for (const given of [[0], [1, 0]]) {
       await open('approval-press');
       await answer(...given);
       await press('approve-analysis');
       await status('Nothing was written.');
       assert.equal((await said()).length, given.length);
-      assert.deepEqual([project.here(), project.answers(), await stepNow()], [0, [], 'analysis-ready']);
+      assert.deepEqual([project.local(), project.answers(), await stepNow()], [before, [], 'analysis-ready']);
     }
   });
 
@@ -165,13 +170,14 @@ describe('the answer to an analysis', { skip }, () => {
     await press('approve-analysis');
     await at('approval-given').waitFor();
     const [first, second] = await said();
-    assert.match(first, /^Approve version 1 of the analysis of 70\?\n[\s\S]*You answer as marta\.[\s\S]*\nApprove version 1$/);
+    assert.match(first, /^Approve version 1 of the analysis of 70\?\n[\s\S]*You answer as marta\.[\s\S]*luca@example\.invalid, version 1\n[\s\S]*you state that you did not write any version[\s\S]*\nI did not write it: approve version 1$/);
     assert.match(second, /On GitHub, as marta\nIn example\/orders, on analysis\/70\n[\s\S]*Message: “Approve version 1 of the analysis of 70”/);
     const [yes, ...others] = project.answers();
     assert.deepEqual([yes.answer, yes.by, yes.ownWork, yes.subject.version, others], ['yes', MARTA, false, 1, []]);
     for (const words of [`${FOLDER}/approvals/1.json`, '"answer":"yes"', yes.subject.document, yes.subject.task, yes.at]) assert.ok(second.includes(words), words);
     assert.doesNotMatch(second, /do not fit/);
-    assert.match(await panel(), /Version 1 is approved[\s\S]*Who\s+marta/);
+    assert.equal(yes.reason, STATED);
+    assert.match(await panel(), /Version 1 is approved[\s\S]*Who\s+marta[\s\S]*Their word/);
     assert.equal(await stepNow(), 'in-development');
   });
 
@@ -186,6 +192,7 @@ describe('the answer to an analysis', { skip }, () => {
   });
 
   test('a yes taken back without a network holds the task at once, and after a restart', async () => {
+    await sleep(DIALOGS_MS);
     await open('approval-press');
     await answer(1, 1);
     await press('approve-analysis');

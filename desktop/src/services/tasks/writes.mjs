@@ -145,7 +145,7 @@ export function createWrites({ dataStore, askToConfirm, onQuit = () => {}, proje
     letGo: createLetGo({ keeper, askToConfirm }),
     async open() {
       const list = await keeper.list();
-      return list === null ? { state: 'not-read' } : { state: 'ok', writes: list.map((one) => ({ ...resultOf(one), task: one.task, kind: one.change.kind, place: one.change.place })) };
+      return list === null ? { state: 'not-read' } : { state: 'ok', writes: list.map((one) => ({ ...resultOf(one), task: one.task, kind: one.change.kind, place: one.change.place, target: one.change.target })) };
     },
   };
 }

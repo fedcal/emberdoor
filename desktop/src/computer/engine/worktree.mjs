@@ -125,7 +125,7 @@ async function opened(tools, asked, { top, branch, commit }) {
 }
 
 export function createWorktrees(given, { startProgram } = {}) {
-  const { git, asked, known, read, changed } = createBranchWork(given, { startProgram });
+  const { git, asked, known, read, forget } = createBranchWork(given, { startProgram });
 
   /** Where the folder of a task is, or would be. */
   async function placeOf(project, kind, key) {
@@ -157,7 +157,7 @@ export function createWorktrees(given, { startProgram } = {}) {
 
   /** The commit that the last version of the analysis is on, or the main branch as git has it here. */
   async function lastVersion(project, key) {
-    changed();
+    forget();
     const found = await known(project);
     if (found.state !== 'ok') stop(found.state);
     const { state, relation, here = null, there = null } = await read(project, key);

@@ -36,7 +36,7 @@ function opened({ memory = createMemoryStore(), folder = PROJECT } = {}) {
   };
   const digest = createDigest();
   const store = createStore({ dataStore: memory.store, project, digest });
-  const facts = createFacts({ tasks: { store }, digest, runOf: async () => null, approvalsOf: async () => null });
+  const facts = createFacts({ tasks: { store }, digest, runOf: async () => null, latestOf: async () => 'ok', approvalsOf: async () => null });
   return { memory, project, store, facts, at: (next) => { open = next; }, given: { project, tasks: { store, facts } } };
 }
 /** Where the store keeps things, as the disk sees it. */

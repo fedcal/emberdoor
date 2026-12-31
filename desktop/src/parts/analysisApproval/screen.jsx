@@ -11,9 +11,9 @@ import { OWN_REASONS } from './words.mjs';
 const again = (session, id, t) => <Button id="read-approval" starts="analysisApproval.read" onPress={() => session.readApproval(id)}>{t('analysisApproval.again')}</Button>;
 
 /** Why nothing was written, in the words of this page or of the one path for writing. */
-function Reason({ answer: { reason, detail } }) {
+function Reason({ answer: { reason, detail, folder } }) {
   const { t } = useInterface();
-  return <><Words>{t(OWN_REASONS.includes(reason) ? `analysisApproval.stop.${reason}` : `task.write.reason.${reason}`)}</Words>{detail && <Words quiet>{t(`task.write.detail.${detail}`)}</Words>}</>;
+  return <><Words>{t(OWN_REASONS.includes(reason) ? `analysisApproval.stop.${reason}` : `task.write.reason.${reason}`, { folder: visible(folder ?? '') })}</Words>{detail && <Words quiet>{t(`task.write.detail.${detail}`)}</Words>}</>;
 }
 
 /** What nobody knows: whether the last thing that was sent for this task arrived. It is looked for, and never sent twice. */
@@ -22,6 +22,20 @@ function Unknown() {
   return (
     <Message id="approval-unknown" tone="unmeasured" body={<><Words strong>{t('analysisApproval.unknown')}</Words><Words>{t('analysisApproval.unknown.explain')}</Words><Row><Button id="look-approval" starts="analysisApproval.finish" onPress={session.finishApproval}>{t('analysisApproval.unknown.look')}</Button></Row></>} />
   );
+}
+
+/** What takes a yes away went from the platform, and is known here. Nothing counts until it is there again, and that is one press. */
+function Gone({ data: { branch, isUnknown } }) {
+  const { t, session } = useInterface();
+  return (
+    <Message id="approval-gone" tone="warning" body={<><Words strong>{t('analysisApproval.gone')}</Words><Words>{t('analysisApproval.gone.explain', { branch })}</Words><Words>{t('analysisApproval.gone.how')}</Words>{!isUnknown && <Row><Button id="restore-answers" starts="analysisApproval.restore" onPress={session.restoreAnswers}>{t('analysisApproval.gone.do')}</Button></Row>}</>} />
+  );
+}
+
+/** The platform has no analysis any more. The app sends nothing back: that is for whoever took it away, or for somebody with git. */
+function AnalysisGone() {
+  const { t } = useInterface();
+  return <Message id="approval-analysis-gone" tone="warning" body={<><Words strong>{t('analysisApproval.stop.analysis-gone')}</Words><Words>{t('analysisApproval.analysis-gone.explain')}</Words><Words>{t('analysisApproval.analysis-gone.how')}</Words></>} />;
 }
 
 /** A withdrawal that holds the app here, and that the others do not see. */
@@ -61,9 +75,12 @@ export default function ApprovalScreen({ taskId }) {
     <Stack>
       {answer?.outcome === 'refused' && <Message id="approval-refused" tone="warning" body={<><Words strong>{t('analysisApproval.refused')}</Words><Reason answer={answer} /></>} />}
       {data.isUnknown && <Unknown />}
+      {data.lost === 'answers-gone' && <Gone data={data} />}
+      {data.lost === 'analysis-gone' && <AnalysisGone />}
       {data.waits && <Waiting data={data} answer={answer} />}
-      {!data.isRead && <PageState id="approval-unread" kind="unknown" title={t('analysisApproval.stop.approvals-not-read')} actions={again(session, taskId, t)}>{data.waits ? null : t(NO_AUTHOR.includes(data.right.reason) ? `analysisApproval.stop.${data.right.reason}` : 'analysisApproval.unread.explain')}</PageState>}
+      {!data.isRead && <PageState id="approval-unread" kind="unknown" title={t('analysisApproval.stop.approvals-not-read')} actions={again(session, taskId, t)}>{data.waits ? null : data.unclear.length > 0 ? t('analysisApproval.unclear', { names: data.unclear.map(visible).join(', '), folder: data.folder }) : t(NO_AUTHOR.includes(data.right.reason) ? `analysisApproval.stop.${data.right.reason}` : 'analysisApproval.unread.explain')}</PageState>}
       {data.notValid > 0 && <Message id="approval-not-valid" tone="neutral">{t('analysisApproval.not-valid', { count: data.notValid })}</Message>}
+      {data.strange.length > 0 && <Message id="approval-strange" tone="neutral">{t('analysisApproval.strange', { names: data.strange.map(visible).join(', '), folder: data.folder })}</Message>}
       <Answer data={data} answer={answer} />
     </Stack>
   );

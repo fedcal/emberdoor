@@ -21,9 +21,12 @@ export function commands({ project, tasks, tell }) {
   const giving = (act) => limited(about(async (...given) => { try { return await act(...given); } finally { tell('task'); } }), SELDOM);
   return {
     'analysisApproval.read': about((task) => tasks.approvals.look(task)),
+    /** The same, after the platform was asked for the answers. By itself, because one command waits for the one before it: a reading would wait for the network. */
+    'analysisApproval.ask': about((task) => tasks.approvals.look(task, { ask: true })),
     'analysisApproval.approve': giving((task, { version, document, taskNow }) => tasks.approvals.approve(task, { version, document, taskNow })),
     'analysisApproval.withdraw': giving((task, { reason }) => tasks.approvals.withdraw(task, { reason: typeof reason === 'string' ? reason : '' })),
     'analysisApproval.finish': giving((task) => tasks.approvals.finish(task)),
     'analysisApproval.drop': giving((task) => tasks.approvals.drop(task)),
+    'analysisApproval.restore': giving((task) => tasks.approvals.restore(task)),
   };
 }

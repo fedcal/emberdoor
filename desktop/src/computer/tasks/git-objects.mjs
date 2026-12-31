@@ -11,7 +11,7 @@
  * proxy or a certificate that is only in the person's settings of git is not used; and none of this was tried on Windows.
  */
 import { isBranch, isSha } from '../../core/tasks/github-write-paths.mjs';
-import { createOwnGit, HOOKS_OFF, no } from './git-own.mjs';
+import { createOwnGit, HOOKS_OFF, no, whyNotMove } from './git-own.mjs';
 import { ownWriter } from './program.mjs';
 
 /** Less than what the rule for "nothing arrived" allows to one call (SETTLED_MS in core/tasks/write-rules.mjs). */
@@ -23,7 +23,8 @@ const REWRITES = '^(url\\..*\\.(push)?insteadof|http\\.(.*\\.)?extraheader)$';
 const isPath = (name) => typeof name === 'string' && name.length <= 1000 && !/[\\\p{C}]/u.test(name) && name.split('/').every((part) => part !== '' && part !== '.' && part !== '..' && !/^\.git$/i.test(part));
 /** `a/b` and `a` for `a/b/c`. */
 const foldersOf = (name) => name.split('/').slice(1).map((_, i) => name.split('/').slice(0, i + 1).join('/'));
-const isPerson = ({ name, email } = {}) => [name, email].every((text) => typeof text === 'string' && text.trim() !== '' && !/[<>\p{C}]/u.test(text));
+/** The address can be empty, for a commit that names nobody. */
+const isPerson = ({ name, email } = {}) => [name, email].every((text) => typeof text === 'string' && !/[<>\p{C}]/u.test(text)) && name.trim() !== '' && (email === '' || email.trim() !== '');
 const isFile = (file) => isPath(file?.path) && (file.text === null || (typeof file.text === 'string' && file.text.isWellFormed() && file.text.length <= MOST_TEXT));
 const isGood = ({ branch, files, message, author, at }, from) => isBranch(branch) && isSha(from) && Array.isArray(files) && files.length > 0 && files.every(isFile) && new Set(files.map((file) => file.path)).size === files.length
   && isPerson(author) && typeof message === 'string' && message.trim() !== '' && !Number.isNaN(Date.parse(at));
@@ -40,9 +41,10 @@ async function modesOf(ask, from, files) {
   return isFree ? found : null;
 }
 
-async function makeCommit(ask, { from, files, message, author, at }) {
+async function makeCommit(ask, { from, files, message, author, at, isNew = false }) {
   const modes = await modesOf(ask, from, files);
   if (!modes) return no('not-allowed', 'not-a-file');
+  if (isNew && files.some((file) => modes.has(file.path))) return no('changed', 'file-is-there');
   const lines = [];
   for (const { path: name, text } of files) {
     const id = text === null ? null : (await ask(['hash-object', '-w', '--stdin'], { input: text })).trim();
@@ -59,15 +61,19 @@ async function makeCommit(ask, { from, files, message, author, at }) {
 /**
  * One commit on a branch of this computer: `{ ok, commit }`. `expected` is where the branch is now, or null for a new one, which
  * starts at `base`. `files` are `{ path, text }`, from the top of the repository, with `text: null` for one that goes away.
+ * With `movesNothing` only the commit is made, for `push` to send: no branch of this computer has it, so it is nowhere until then.
+ * With `isNew` no file is written over.
  */
-async function commit(git, { project, expected, base = null, ...given }) {
+async function commit(git, { project, expected, base = null, movesNothing = false, ...given }) {
   const from = expected ?? base;
   if (!isGood(given, from)) return no('not-allowed', 'bad-change');
   const ref = `refs/heads/${given.branch}`;
   return git.inOwn(project, async ({ ask, askTheirs, theirs }) => {
-    if ((await askTheirs(['for-each-ref', '--format=%(worktreepath)', ref])).trim() !== '') return no('not-allowed', 'branch-in-use');
+    const wrong = movesNothing ? null : await whyNotMove(askTheirs, ref);
+    if (wrong) return wrong;
     const made = await makeCommit(ask, { ...given, from });
     if (!made.ok) return made;
+    if (movesNothing) return { ok: true, commit: made.commit };
     // A branch can be another name of the main one: then this branch moves, and not that one.
     const moved = await theirs(['update-ref', '--no-deref', ref, made.commit, expected ?? '0'.repeat(from.length)], { env: made.who });
     return moved.code === 0 ? { ok: true, commit: made.commit } : no('changed', 'branch-moved');
@@ -84,7 +90,13 @@ async function whyNotNext(own, from, tip) {
   return code === 0 && stdout.trim() === `${tip} ${from}` ? null : no('not-allowed', 'not-one-commit');
 }
 
-/** What the one commit after `from` has: who made it and wrote it, what it says, and every changed line. */
+/** `{ status, mode, path }` of each file that is another, with the letter of git: `A` for a new one. */
+function changesOf(raw) {
+  const parts = raw.split('\0').filter(Boolean);
+  return Array.from({ length: parts.length / 2 }, (_, i) => { const [, mode, , , status] = parts[2 * i].split(' '); return { status, mode, path: parts[2 * i + 1] }; });
+}
+
+/** What the one commit after `from` has: who made it and wrote it, what it says, every changed line, and which files. */
 const between = (git, { project, from, commit: tip }) => git.inOwn(project, async ({ own, ask }) => {
   const wrong = await whyNotNext(own, from, tip);
   if (wrong) return wrong;
@@ -92,7 +104,8 @@ const between = (git, { project, from, commit: tip }) => git.inOwn(project, asyn
   const plain = ['--no-ext-diff', '--no-textconv', '--no-color', '--no-renames', '--text'];
   const difference = await ask(['-c', 'core.quotePath=false', 'diff-tree', '-r', '-p', '--full-index', ...plain, from, tip]);
   if (difference.length > MOST_TEXT) return no('too-large');
-  return { ok: true, commits: 1, authors: [...new Set(people.trim().split('\n'))].join('\n'), message: message.trim(), difference: difference.trimEnd() };
+  const changes = changesOf(await ask(['diff-tree', '-r', '-z', '--raw', '--no-abbrev', '--no-renames', from, tip]));
+  return { ok: true, commits: 1, changes, authors: [...new Set(people.trim().split('\n'))].join('\n'), message: message.trim(), difference: difference.trimEnd() };
 });
 
 /** What git printed for our one reference: `!` with a reason is a no, and the other marks a yes. */

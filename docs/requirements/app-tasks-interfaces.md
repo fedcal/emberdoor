@@ -182,6 +182,7 @@ The kernel's validator has no conditions, so these rules are code, in `plugins/e
 - an `analysis` has `document` and `task`; a `trial` has `commit`. Without them nobody knows which version was approved;
 - neither has a field of the other;
 - only a `trial` has `points`;
+- a yes to an analysis, in a group, of which a version has an address of no known account, counts only with the `reason` that is `STATED` in `desktop/src/core/tasks/may-approve.mjs`: the approver states that they wrote no version, and nobody checked it. This one is a rule of the app and not of the kernel;
 - `at` is a time that exists: no 30 February, no hour 24;
 - an account, in `by`, `members` and `approvers`, has the form that its platform is known to give. `github` and `gitlab`: a whole number, never a login, which its owner can change and somebody else can take. `jira`: not `unknown`, which Jira answers
   for a damaged record. Its interface description gives no other form than at most 128 characters, so nothing else is refused, and a platform that is not in this list is not checked.
@@ -286,7 +287,8 @@ The person in Jira and on GitHub is one person with two accounts. Until a projec
 interface TaskFacts {
   task: Task;                                   // 1.1
   mapped: string[] | null;                      // every word of the framework that the platform's state stands for; null: not mapped
-  analysis: { version: number, document: Sha, blocking: number, missing: string[] } | null;
+  analysis: { version: number, document: Sha, blocking: number, missing: string[], approvable?: boolean } | null;
+  // `approvable`: whether the reader is certain of what it shows (its answer of the same name). No yes is given unless it is `true`; the step does not look at it
   // Every file, in the order of their numbers, judged by the service `approvals` (below). `written: false`: a withdrawal that is only on this computer so far, always last
   // `file`: its path from the folder of the project, as an order names it. A withdrawal that is not written yet has none
   approvals: { file?: string, approval: Approval, valid: boolean, written?: false }[] | null;
@@ -863,7 +865,7 @@ type CallAnswer = { outcome: 'done' | 'refused' | 'unknown' | 'not-sent', before
 
 **Who has a new task (W3, 2026-12-25).** `assignee` follows the same rules, because GitHub drops it in the same way: only for an account that may push, and only a person that the platform says can be assigned (`cannot-be-assigned`). The preview shows the name of the account, that name is what is sent, and the task is `done` only when the account is among those who have it. Other people that a rule of the repository added change nothing.
 
-A branch is written only when its name carries the key of the task, and never when it is the default one.
+A branch is written only when its name carries the key of the task, and never when it is the default one. **One exception, for the kind `commit` alone:** the branch of the delivery record, `emberdoor/delivery`, when it is there already and the commit adds one new file, `decisions/<release>/<n>.json`. Anything else there is `not-an-answer`.
 
 Rules that W1 proves once, for everybody:
 
@@ -977,7 +979,7 @@ interface TaskEngine {
   /** The events of every run, and `holds-changed`, which is of no run. */
   subscribe(listener: (event: EngineEvent | HoldsChanged) => void): () => void;
 }
-type EngineReason = 'switched-off' | 'program-missing' | 'too-old' | 'signed-out' | 'plugins-missing' | 'mode' | 'not-approved' | 'running' | 'may-still-run' | 'declined' | 'no-limit' | 'wrong-folder' | 'unknown-run' | 'already-merged' | 'task-cancelled' | 'changed' | 'failed';
+type EngineReason = 'switched-off' | 'program-missing' | 'too-old' | 'signed-out' | 'plugins-missing' | 'mode' | 'not-approved' | 'platform-not-read' | 'running' | 'may-still-run' | 'declined' | 'no-limit' | 'wrong-folder' | 'unknown-run' | 'already-merged' | 'task-cancelled' | 'changed' | 'failed';
 /** Null only for what an earlier start of the app has left and could not be read (3.9). `runId` is never null: then the port gives a name. */
 type Hold = { folder: string | null, taskId: string | null, phase: string | null, runId: string, since: string | null, state: 'running' | 'may-still-run' };
 
@@ -1013,8 +1015,9 @@ type Say = (news: News, about?: Omit<Question, 'print'>) => void;
 
 /** What the port asks the app, each just before it is needed. */
 interface EngineLooks {
-  /** The last valid yes holds now, `order.approval` is its file, and `order.folder` has that same answer and the analysis with the digest that it names. Anything else is `not-approved`. */
-  approved(order: PhaseOrder): Promise<boolean>;
+  /** The last valid yes holds now, `order.approval` is its file, and `order.folder` has that same answer and the analysis with the digest that it names. Anything else is `not-approved`.
+   *  Before that the platform is asked for the answers of the task. Without its answer it is `platform-not-read`, and nothing starts: a colleague may have taken the yes back. */
+  approved(order: PhaseOrder): Promise<boolean | 'platform-not-read'>;
   /** What there is already of the result of this phase, asked before the start: another text whenever a commit, a document or a handoff is another. */
   resultsNow(order: PhaseOrder): Promise<string>;
   /** `before` is what `resultsNow` said. What was there already is 'missing', however good it is, and so is what does not name `runId` (3.5). */

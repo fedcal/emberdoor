@@ -19,7 +19,7 @@ const printed = (value) => ({ code: 0, stdout: JSON.stringify({ command: 'read',
 function world({ readings = [recorded(one('mergeable'))], changes = [printed('open')], tasks = [taskOf('70')], mapped = null } = {}) {
   const w = { now: Date.parse(AT), told: [], asked: [], changesAsked: [], folder: '/work' };
   const next = (list, seen) => { const said = list[Math.min(seen, list.length - 1)]; if (said instanceof Error) throw said; return said; };
-  const facts = createFacts({ tasks: { store: { read: async (id) => tasks.find((task) => task.id === id) ?? null } }, digest: { sha256: () => 'x' }, runOf: () => null, approvalsOf: async () => [] });
+  const facts = createFacts({ tasks: { store: { read: async (id) => tasks.find((task) => task.id === id) ?? null } }, digest: { sha256: () => 'x' }, runOf: () => null, latestOf: async () => 'ok', approvalsOf: async () => [] });
   facts.give('mapped', async () => mapped);
   facts.give('me', async () => ({ provider: 'github', accountId: '1' }));
   const deliveryRecord = {
@@ -245,7 +245,7 @@ describe('a second kind of file on the same branch', () => {
 });
 
 test('where nothing reads the record, no fact is given and nothing fails', async () => {
-  const facts = createFacts({ tasks: { store: { read: async () => taskOf('70') } }, digest: { sha256: () => 'x' }, runOf: () => null, approvalsOf: async () => [] });
+  const facts = createFacts({ tasks: { store: { read: async () => taskOf('70') } }, digest: { sha256: () => 'x' }, runOf: () => null, latestOf: async () => 'ok', approvalsOf: async () => [] });
   assert.equal(createRecord({ tasks: { facts } }), null);
   const found = await facts.read('70');
   assert.deepEqual([found.delivery, found.unread, 'deliveryRead' in found], [null, [], false]);

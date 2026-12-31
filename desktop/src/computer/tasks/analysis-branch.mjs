@@ -5,10 +5,12 @@
  *   save(project, version)        one more version, as a commit on that branch of this computer. Nothing leaves it
  *   sent(project, { key, commit, author })   the platform showed this commit on the branch: this clone notes it, as `git push` does.
  *                               `author` can be null, and git then signs the note as it does its own
- *   author(project)               the name and the address that the person gave to git, or null when there is none. It throws when git does not say
+ *   latest(project, key)        asks the platform for the branch of the task and the main one, and notes where they are: see latest-branches.mjs
+ *   author(project)               the name and the address that the person gave to git, or null when there is none, and in `emails` every address that is
+ *                               in its settings, the one in use last. It throws when git does not say
  *
- * What is read is what git has here: the branch of this computer, or the one that was last fetched when that is further on. The
- * app does not fetch it. When there is no branch any more, after a merge, the main branch is looked at. Found or absent, `hasPlatform`
+ * What is read is what git has here: the branch of this computer, or the one that was last fetched when that is further on. Only
+ * `latest` asks the platform. When there is no branch any more, after a merge, the main branch is looked at. Found or absent, `hasPlatform`
  * says whether the project has one, and `fetched` when git fetched last from it, or null when nobody knows (last-fetch.mjs).
  *
  * `no-repository` only when git said so. Without git it is `no-git`, without an answer in time `git-silent`, and `git-refused` for all
@@ -28,7 +30,9 @@ import { branchOf, fileIn, folderOf, LANGUAGES, pathOf } from '../../core/tasks/
 import { LARGEST } from '../../core/tasks/document/read.mjs';
 import { createDigest } from './digest.mjs';
 import { createGitObjects } from './git-objects.mjs';
-import { createOwnGit, HOOKS_OFF, isNoRepository, no } from './git-own.mjs';
+import { listedIn } from './answer-files.mjs';
+import { createBringing } from './latest-branches.mjs';
+import { createOwnGit, HOOKS_OFF, isNoRepository, no, whyNotMove } from './git-own.mjs';
 import { lastFetch } from './last-fetch.mjs';
 import { ownWriter } from './program.mjs';
 
@@ -114,11 +118,7 @@ async function tipOf(own, known, key) {
 /** The one file of the analysis at `tip`. A link, two languages, or a name that is nearly ours is never read. */
 async function fileAt(ask, { tip, key, prefix }) {
   const folder = `${prefix}${folderOf(key)}/`;
-  const listed = (await ask(['--literal-pathspecs', 'ls-tree', '-z', '-l', '--full-tree', tip, '--', folder])).split('\0').filter(Boolean).map((line) => {
-    const [facts, name] = line.split('\t');
-    const [mode, , id, size] = facts.split(/ +/);
-    return { name: name.slice(folder.length), mode, id, size: Number(size) };
-  });
+  const listed = await listedIn(ask, tip, folder);
   const { state, path, language } = fileIn(key, listed.map(({ name }) => name));
   if (state !== 'found') return state === 'absent' ? null : stop(state);
   const { mode, id, size } = listed.find(({ name }) => path.endsWith(`/${name}`));
@@ -179,18 +179,16 @@ const readOne = ({ git, texts, digest }, project, key, known) => reading(git, pr
 
 /** The branch of this computer goes on to where the platform's is, only when it was before it and nobody has it open. */
 const bringUp = (git, project, { key, here, there, author }) => git.inOwn(project, async ({ theirs, askTheirs }) => {
-  if ((await askTheirs(['for-each-ref', '--format=%(worktreepath)', `${HERE}${key}`])).trim() !== '') return no('not-allowed', 'branch-in-use');
+  const wrong = await whyNotMove(askTheirs, `${HERE}${key}`);
+  if (wrong) return wrong;
   const { code } = await theirs(['update-ref', '--no-deref', `${HERE}${key}`, there, here], { env: signedBy(author) });
   return code === 0 ? { ok: true } : no('changed', 'branch-moved');
 });
 const signedBy = ({ name, email }) => ({ GIT_COMMITTER_NAME: name, GIT_COMMITTER_EMAIL: email });
 
-/**
- * How often the app changed a branch. There is more than one of these readers, such as the one of the analysis and the one of the
- * answers to it: after what one of them changes, none of the others may go on saying what was there before.
- */
-let changes = 0;
-const changed = () => { changes += 1; };
+/** Counts what this app did to the branches. More than one of these adapters is there, and what one of them did the others see at once. */
+let moves = 0;
+const moved = () => { moves += 1; };
 
 /** What is there now, with as few questions to git as can be. */
 function createLook({ git, asked, now }) {
@@ -204,7 +202,7 @@ function createLook({ git, asked, now }) {
   }
   /** Those who ask together, or just after, get the same answer. */
   function known(project) {
-    if (last?.project !== project || last.changes !== changes || now() - last.at > FRESH_MS) last = { project, changes, at: now(), found: look(project) };
+    if (last?.project !== project || last.moves !== moves || now() - last.at > FRESH_MS) last = { project, moves, at: now(), found: look(project) };
     return last.found;
   }
   /** The last answer about each task, which holds as long as its branches and the main one are where they were. */
@@ -228,32 +226,33 @@ function createLook({ git, asked, now }) {
     }
     return answers.get(id).answer;
   }
-  return { known, read };
+  return { known, read, forget: moved };
 }
 
-function createWriting({ git, objects, known, read }) {
+function createWriting({ git, objects, known, read, forget }) {
   /**
    * One commit after what is there. `seen` is the commit of the version that the person had before them, or null when there was
-   * none; `filesFor({ before, prefix })` gives the files.
+   * none; `filesFor({ before, prefix })` gives the files. With `movesNothing` the commit goes on from what the platform has, and no
+   * branch of this computer is touched: a folder where somebody has the branch open does not matter then.
    */
-  async function put(project, { key, filesFor, seen, message, author, at }) {
-    changed();
+  async function put(project, { key, filesFor, seen, movesNothing = false, message, author, at }) {
+    forget();
     const found = await known(project);
     const before = await read(project, key);
     if (!['found', 'absent'].includes(before.state)) return no('not-allowed', before.state);
     if ((before.commit ?? null) !== seen) return no('changed', 'other-version');
     if (before.relation === 'apart') return no('changed', 'apart');
-    const { here, there } = before;
+    if (movesNothing && before.unsent?.length !== 0) return no('changed', 'not-sent');
+    const [here, there] = [movesNothing ? null : before.here, before.there];
     const start = here ? null : there ?? found.main;
     if (!here && !start) return no('not-allowed', found.hasRemote ? 'no-main-branch' : 'no-commit');
     if (here && before.relation === 'behind') {
       const moved = await bringUp(git, project, { key, here, there, author });
       if (!moved.ok) return moved;
     }
-    const expected = here && before.relation === 'behind' ? there : here;
-    const made = await objects.commit({ project, branch: branchOf(key), expected, base: start, files: filesFor({ before, prefix: found.prefix }), message, author, at });
-    changed();
-    return made.ok ? { ...made, expected } : made;
+    const made = await objects.commit({ project, branch: branchOf(key), expected: here && before.relation === 'behind' ? there : here, base: start, movesNothing, files: filesFor({ before, prefix: found.prefix }), message, author, at });
+    forget();
+    return made;
   }
   const save = (project, { language, text, ...version }) => put(project, {
     ...version, filesFor: ({ before, prefix }) => [{ path: before.path ?? `${prefix}${pathOf(version.key, language)}`, text }],
@@ -262,7 +261,7 @@ function createWriting({ git, objects, known, read }) {
   async function sent(project, { key, commit, author }) {
     const { there = null } = await read(project, key);
     const noted = await git.inOwn(project, ({ theirs }) => theirs(['update-ref', '--no-deref', `${THERE}${key}`, commit, there ?? '0'.repeat(commit.length)], author ? { env: signedBy(author) } : {}));
-    changed();
+    forget();
     return noted.code === 0;
   }
   return { put, save, sent };
@@ -277,28 +276,32 @@ export function createBranchWork(given, { startProgram, now = () => performance.
     return { code: answer.code, trouble: troubleOf(answer), stdout: answer.stdout.replace(/\n$/, '') };
   };
   const look = createLook({ git, asked, now });
-  return { git, asked, changed, ...look, ...createWriting({ git, objects: createGitObjects(given, { startProgram }), ...look }) };
+  return { git, asked, ...look, ...createWriting({ git, objects: createGitObjects(given, { startProgram }), ...look }) };
 }
 
 /** `startProgram` is for the tests. */
 export function createAnalysisBranch(given, options) {
   const { asked, read, save, sent } = createBranchWork(given, options);
+  const bring = createBringing(given, options);
+  const latest = async (...one) => { try { return (await bring(...one)).state; } finally { moved(); } };
 
-  /** The value, or null when git says that there is none: it ends with 1 then. */
-  async function setting(project, name) {
-    const { code, trouble, stdout } = await asked(project, ['config', '--get', name]);
+  /** Every value of all the settings, the one in use last. When there is none git ends with 1. */
+  async function valuesOf(project, name) {
+    const { code, trouble, stdout } = await asked(project, ['config', '--get-all', name]);
     if (trouble && code !== 1) throw new CommandError(`analysis-${trouble}`);
-    return stdout.trim() || null;
+    return stdout.split('\n').map((one) => one.trim());
   }
 
   return Object.freeze({
     read,
-    // Both change the project of a person: under the example they are refused, whoever asks.
+    // These change the project of a person: under the example they are refused, whoever asks.
     save: (...one) => given.project.changing(save)(...one),
     sent: (...one) => given.project.changing(sent)(...one),
+    latest: (...one) => given.project.changing(latest)(...one),
     async author(project) {
-      const [name, email] = [await setting(project, 'user.name'), await setting(project, 'user.email')];
-      return name && email ? { name, email } : null;
+      const [names, emails] = [await valuesOf(project, 'user.name'), await valuesOf(project, 'user.email')];
+      const [name, email] = [names.at(-1), emails.at(-1)];
+      return name && email ? { name, email, emails: emails.filter(Boolean) } : null;
     },
   });
 }

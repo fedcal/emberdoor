@@ -73,7 +73,7 @@ function createNews(note) {
  *   clock       { now(), after(ms, act) }: the time in milliseconds, and a timer; `after` gives back what cancels it
  *   newId()     the id of a run, never the same twice, not even after a restart: one that repeats starts nothing
  *   print(text) the SHA-256 of a text, as 64 hexadecimal digits, at once
- *   approved(order)    whether the approval holds now: only `true` is a yes
+ *   approved(order)    whether the approval holds now: only `true` is a yes, and `platform-not-read` is why nobody can say
  *   resultsNow(order)  a text that is another one whenever a commit, a document or a handoff of the phase is another
  *   delivered(order, before, runId)   how the result of the phase is: 'passed', 'missing', 'invalid' or 'blocked'. `before`
  *               is what `resultsNow` said before the start: what was there already is 'missing', and so is what does not

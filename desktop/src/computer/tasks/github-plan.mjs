@@ -4,7 +4,7 @@
  *
  * Each kind answers `{ ok, calls }` or `{ ok: false, reason, detail }`, given `at` of github-things.mjs with `repository`.
  */
-import { carriesKey, QUERIES } from '../../core/tasks/github-write-paths.mjs';
+import { carriesKey, isOneAnswer, QUERIES, RECORD_BRANCH } from '../../core/tasks/github-write-paths.mjs';
 import { branchAt, closedAs, isSamePlace, issueAt, itemAt, listOf, optionIn, stateOf } from './github-things.mjs';
 
 const no = (reason, detail) => ({ ok: false, reason, detail });
@@ -122,9 +122,14 @@ async function create(at) {
   return { ok: true, calls: [first, { what: 'project', before: null, after: found.body.title }, ...status].slice(at.done.length) };
 }
 
-/** Whether this branch may be written at all: one of the task, and never the one that the others start from. */
-function whyNotBranch({ change: { target }, repository, task }) {
-  if (!task || !carriesKey(target, task)) return no('not-allowed', 'not-of-the-task');
+/**
+ * Whether this branch may be written at all: one of the task, and never the one that the others start from. The record is of every
+ * task: a commit may go on there, for a task, and `commits` looks at what is in it. The app never begins a record.
+ */
+function whyNotBranch({ change: { kind, target, with: { expected } }, repository, task }) {
+  const isRecord = kind === 'commit' && target === RECORD_BRANCH;
+  if (!task || !(isRecord || carriesKey(target, task))) return no('not-allowed', 'not-of-the-task');
+  if (isRecord && expected === null) return no('not-allowed', 'no-record');
   if (typeof repository.default_branch !== 'string' || repository.default_branch === target) return no('not-allowed', 'default-branch');
   return null;
 }
@@ -150,6 +155,7 @@ async function commits(at) {
   if (!project) return no('not-allowed', 'no-repository');
   const all = await at.git.between({ project, from: expected ?? base, commit });
   if (!all.ok) return all;
+  if (at.change.target === RECORD_BRANCH && !isOneAnswer(all.changes)) return no('not-allowed', 'not-an-answer');
   return one('commit', expected, commit, [{ name: 'message', value: all.message }, { name: 'author', value: all.authors }, { name: 'commits', value: String(all.commits) }, { name: 'files', value: all.difference }]);
 }
 

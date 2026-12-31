@@ -72,7 +72,7 @@ Two messages go in. The first has the facts of the order and asks for nothing (`
 first message of the program was read. It has `client_composed: true`, from 2.1.248: a `/` or an `@` in it stays text. Both are on the page
 of the [Agent SDK](https://code.claude.com/docs/en/agent-sdk/typescript#sdkusermessage).
 
-The second starts the work: `/emberdoor-core:analyse-task <phase>` for `draft`, `analysis` and `analysis-changes`, and
+The second starts the work: `/emberdoor-core:analyse-task [short|full|deep] <phase>` for `draft`, `analysis` and `analysis-changes`, and
 `/emberdoor-core:develop-task <phase>` for the others. Both skills have `disable-model-invocation: true`, so
 [only a person's command starts them](https://code.claude.com/docs/en/skills#control-who-invokes-a-skill), and
 [`claude -p` takes such a command](https://code.claude.com/docs/en/headless) at the beginning of a prompt. This line has fixed words only and
@@ -95,6 +95,9 @@ task and the run.
 4. For a phase that needs it, whether the approval holds now (`approved.mjs`): the last valid answer is a yes to the analysis and the text
    of now, and the order names the file of that answer. The folder of the order has to have that same answer, and the analysis with the digest
    that it names (`approved-files.mjs`). Anything else is `not-approved`.
+   Before that the platform is asked for the branch of the analysis and the main one (`tasks.approvals.latest`), so that a yes which a colleague took
+   back stops the phase without a `git fetch`. When it does not answer, nothing starts, and the reason is `platform-not-read`: the page that starts phases has
+   to say so. When the platform lost a withdrawal or a no that is known here (`gone`), or has no analysis any more (`analysis-gone`), it is `not-approved`. A run that goes on is not stopped. The phases that make the analysis need no approval, and ask nothing.
 5. **The person is asked, each time** (`services/engine/start.mjs`). The dialog names the task, the phase, the folder, the version of the analysis, the account and
    the limit. The app does not know which account it is, and says so. When the project has gates of Emberdoor off, or no settings of it, one line says it, and the person decides;
    other lines show the patterns of the tools that the project lets through without a check (`connectors.toolClasses`, the classes `read` and `local`). Those that can
@@ -180,7 +183,7 @@ can name in its settings.
 - **While the questions are off no phase can deliver.** To write a file, to start the programs of a skill, to commit and to write the
   handoff each need a yes in this mode ([headless](https://code.claude.com/docs/en/headless)), and without questions the answer is no, unless the
   person's own settings allow it. The phase then ends as `no-result`.
-- When nobody chose how deep an analysis goes, the command that starts the skill does not say it, and the skill uses `full`.
+- The order says how deep an analysis goes (`depth`), and the command has that word before the phase: `/emberdoor-core:analyse-task deep analysis`. When nobody chose, it has none, and the skill uses `full`.
 
 ## Not known
 

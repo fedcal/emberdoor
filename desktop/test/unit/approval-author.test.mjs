@@ -2,7 +2,7 @@
 import { after, describe, test } from 'node:test';
 import assert from 'node:assert/strict';
 import { CommandError } from '../../src/core/command-error.mjs';
-import { mayApprove } from '../../src/core/tasks/may-approve.mjs';
+import { mayApprove, STATED } from '../../src/core/tasks/may-approve.mjs';
 import { createAnalysisBranch } from '../../src/computer/tasks/analysis-branch.mjs';
 import { commands } from '../../src/parts/analysis/computer.mjs';
 import { repository } from '../tasks/analysis-repo.mjs';
@@ -53,7 +53,8 @@ describe('a yes', () => {
       assert.equal((await world.look()).isRead, false);
     }
     const other = approvalsWorld({ writer: MINE, approvers: [MARTA, LUCA], unread: { author: silent } });
-    other.add({ by: LUCA });
+    // His app cannot place that address either, so he gave his word.
+    other.add({ by: LUCA, reason: STATED });
     assert.equal((await other.of())[0].valid, true, 'the yes of somebody else does not depend on it');
   });
 
@@ -64,10 +65,10 @@ describe('a yes', () => {
       assert.deepEqual(await world.approve(), { outcome: 'unknown' });
       world.looked = 'done';
       change(world);
-      assert.deepEqual([await world.finish(), world.here.length, world.sent.length], [{ outcome: 'done' }, 1, world.isNoted ? 1 : 0]);
+      assert.deepEqual([await world.finish(), world.here, world.sent.length], [{ outcome: 'done' }, [], world.isNoted ? 1 : 0]);
     }
     const world = approvalsWorld({ unread: { isNoted: false } });
-    assert.deepEqual([await world.approve(), world.here.length], [{ outcome: 'done' }, 1], 'its commit is not taken away again');
+    assert.deepEqual([await world.approve(), world.here], [{ outcome: 'done' }, []]);
   });
 });
 

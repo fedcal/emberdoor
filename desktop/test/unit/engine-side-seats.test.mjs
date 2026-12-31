@@ -16,7 +16,7 @@ const settled = async () => { for (let i = 0; i < 40; i += 1) await new Promise(
 
 async function side(first) {
   const w = { now: Date.parse('2026-12-31T09:00:00Z'), answer: first, asked: 0, how: [], seats: [] };
-  const facts = createFacts({ tasks: { store: { read: async () => TASK } }, digest: { sha256: () => 'x' }, runOf: (id) => w.side?.runs.of(id) ?? null, approvalsOf: async () => [] });
+  const facts = createFacts({ tasks: { store: { read: async () => TASK } }, digest: { sha256: () => 'x' }, runOf: (id) => w.side?.runs.of(id) ?? null, latestOf: async () => 'ok', approvalsOf: async () => [] });
   const deliveryRecord = { read: async () => { w.asked += 1; return w.answer; } };
   const record = createRecord({ deliveryRecord, project: { folder: () => '/work' }, now: () => new Date(w.now), tasks: { facts } });
   const { store: dataStore } = createMemoryStore();

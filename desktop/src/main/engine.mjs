@@ -64,7 +64,7 @@ export async function createEngineSide({ electron, dataStore, workbench, tasks, 
   const factsOf = (id) => tasks.facts.read(id);
   /** For the seats, which have no page in front of them. */
   const wholeFactsOf = (id) => tasks.facts.read(id, { waits: true });
-  const approved = createApproved(factsOf, readApproved);
+  const approved = createApproved(factsOf, readApproved, (id) => tasks.approvals.latest(id));
   const { program, port } = createPort({ describe, directory, engineCheck, approved, asks, start });
   onQuit(program.close);
 

@@ -21,6 +21,8 @@
  * sign-in that the person has for git, and none of its objects. The project is only read. For `read` the map of the
  * states is the one that was fetched last, from the objects of the project: a change that nobody is asked about needs `latest`.
  *
+ * latest-branches.mjs asks the remote in the same way, with the pieces that this file gives it.
+ *
  * git is started by git-reader.mjs. It reads objects by their id, as they were recorded, and the text is compared with that id.
  */
 import { createHash } from 'node:crypto';
@@ -35,10 +37,13 @@ import { gitReaderOf } from './git-reader.mjs';
 
 const NETWORK_MS = 20_000;
 /** Nobody is there to answer a question, and the sign-in is where the person keeps it. */
-const SILENT = Object.freeze({ GIT_ASKPASS: '', SSH_ASKPASS_REQUIRE: 'never', GCM_INTERACTIVE: 'never' });
+export const SILENT = Object.freeze({ GIT_ASKPASS: '', SSH_ASKPASS_REQUIRE: 'never', GCM_INTERACTIVE: 'never' });
 /** A connection on which nothing comes ends by itself, also when this app is not there any more to end it. */
-const NOT_IDLE = [['http.lowSpeedLimit', '1'], ['http.lowSpeedTime', '20']];
+export const NOT_IDLE = [['http.lowSpeedLimit', '1'], ['http.lowSpeedTime', '20']];
 const SIGN_IN = ['SSH_AUTH_SOCK', 'DBUS_SESSION_BUS_ADDRESS', 'XDG_RUNTIME_DIR'];
+
+/** What the person's own sign-in needs from their environment. */
+export const signInOf = (env) => Object.fromEntries(SIGN_IN.map((key) => [key, readVariable(env, key)]).filter(([, value]) => value !== undefined));
 
 const REMOTE = 'refs/remotes/origin/';
 const NAMED_THERE = /^ref: refs\/heads\/(.+)\tHEAD\n([0-9a-f]{40}|[0-9a-f]{64})\tHEAD$/m;
@@ -49,11 +54,11 @@ const ENTRY = /^(\d{6}) \w+ ([0-9a-f]{40}|[0-9a-f]{64})\t([\s\S]+)$/;
 const NOTHING = Object.freeze({ state: 'unreadable', text: null, branch: null, commit: null, folder: PRODUCT.folder, other: null });
 
 /** A reason to stop, which is an answer and not a failure of the app. */
-class Stop extends Error {}
-const stop = (state) => { throw new Stop(state); };
+export class Stop extends Error {}
+export const stop = (state) => { throw new Stop(state); };
 
 /** What starts git, as in git-reader.mjs, and stops with `silence` when it gives no answer. */
-async function starterOf(project, describe, startProgram) {
+export async function starterOf(project, describe, startProgram) {
   const start = await gitReaderOf(project, describe, startProgram);
   return start && ((where, { silence = 'unreadable', ...options } = {}) => {
     const git = start(where, options);
@@ -62,12 +67,12 @@ async function starterOf(project, describe, startProgram) {
 }
 
 /** What a command printed; one that failed gave no answer. */
-async function whole(asked, otherwise = 'unreadable') {
+export async function whole(asked, otherwise = 'unreadable') {
   const { code, stdout } = await asked;
   return code === 0 ? stdout : stop(otherwise);
 }
 
-async function mainOf(git) {
+export async function mainOf(git) {
   const { code, stderr } = await git('rev-parse', '--git-dir');
   if (code !== 0) stop(stderr.includes('not a git repository') ? 'no-repository' : 'unreadable');
   const named = await git('symbolic-ref', '-q', `${REMOTE}HEAD`);
@@ -89,17 +94,17 @@ const SCHEME = /^([a-z][a-z0-9+.-]*):\/\//;
 const SSH_SHORT = /^(?:[^/\\:@[\]]+@)?(?:\[[^\]/\\]+\]|[^/\\:@[\]]{2,}):(?!:|\/\/)/;
 const kindOf = (address) => SCHEME.exec(address)?.[1] ?? (SSH_SHORT.test(address) ? 'ssh' : 'file');
 /** What stands before the host, to the last `@`: git and what it starts do not agree on which one counts. */
-const signInOf = (address) => /^[a-z][a-z0-9+.-]*:\/\/([^/?#]*)@/i.exec(address)?.[1] ?? '';
+const nameInAddress = (address) => /^[a-z][a-z0-9+.-]*:\/\/([^/?#]*)@/i.exec(address)?.[1] ?? '';
 
 /** The address of the remote, when git may be given it. It comes from the project, so it brings no sign-in: git would give that to the person's own store. */
-async function addressOf(git, protocols) {
+export async function addressOf(git, protocols) {
   const [address] = (await whole(git('config', '-z', '--get-all', 'remote.origin.url'), 'not-fetched')).split('\0');
-  if (signInOf(address).includes(':') || looksLikeToken(address)) stop('sign-in-in-address');
+  if (nameInAddress(address).includes(':') || looksLikeToken(address)) stop('sign-in-in-address');
   return protocols.split(':').includes(kindOf(address)) ? address : stop('not-fetched');
 }
 
 /** Settings as git reads them from its environment. */
-const settingsOf = (pairs) => Object.fromEntries([['GIT_CONFIG_COUNT', String(pairs.length)], ...pairs.flatMap(([key, value], i) => [[`GIT_CONFIG_KEY_${i}`, key], [`GIT_CONFIG_VALUE_${i}`, value]])]);
+export const settingsOf = (pairs) => Object.fromEntries([['GIT_CONFIG_COUNT', String(pairs.length)], ...pairs.flatMap(([key, value], i) => [[`GIT_CONFIG_KEY_${i}`, key], [`GIT_CONFIG_VALUE_${i}`, value]])]);
 
 /** Leaves out the files of this length and above, which are longer than any that is read here. */
 const NO_LONG_FILES = `--filter=blob:limit=${MAX_BYTES + 1}`;
@@ -186,7 +191,7 @@ async function answerOf(from, project, name) {
 
 /** For the tests: `protocols` are those by which a remote may be asked, for `networkMs` each time, `temporary` is where the copy is made, and `startProgram` starts git. */
 export function createMainBranchFile({ workbench: { describe }, env = {} }, { protocols = 'https:ssh', networkMs = NETWORK_MS, temporary = os.tmpdir(), startProgram } = {}) {
-  const signIn = Object.fromEntries(SIGN_IN.map((key) => [key, readVariable(env, key)]).filter(([, value]) => value !== undefined));
+  const signIn = signInOf(env);
 
   /** `act` is given what to read from, which is there only while it runs. */
   async function withLatest(asked, act) {

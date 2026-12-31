@@ -66,7 +66,7 @@ export function factsOf({ runId, order: { taskId, phase, team, materials, approv
  * The depth and the phase are words of closed lists (`readOrder`). Without a depth the skill takes its own.
  */
 export function workOf({ order: { phase, depth = null } }) {
-  const { client_composed: _, ...command } = message(['/' + skillOf(phase), depth, phase].filter(Boolean).join(' '));
+  const { client_composed: _, ...command } = message([`/${skillOf(phase)}`, depth, phase].filter(Boolean).join(' '));
   return command;
 }
 

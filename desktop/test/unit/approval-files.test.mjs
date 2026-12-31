@@ -1,10 +1,11 @@
-/** The files of the answers to an analysis, on its branch: which there are, how one is added, and what is taken away again. On a real repository. */
+/** The files of the answers to an analysis, on a real repository with its platform beside it, and which of them count. */
 import { after, before, describe, test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createAnalysisBranch } from '../../src/computer/tasks/analysis-branch.mjs';
 import { createApprovalFiles } from '../../src/computer/tasks/approval-files.mjs';
 import { repository } from '../tasks/analysis-repo.mjs';
 import { whole } from '../tasks/analysis-text.mjs';
+import { approvalsWorld } from '../tasks/approvals.mjs';
 
 const PATH = 'docs/tasks/70/analysis.md';
 const FOLDER = 'docs/tasks/70/approvals';
@@ -15,7 +16,8 @@ describe('the files of the answers', () => {
   let repo;
   let files;
   let branch;
-  const one = (seen, text = '{}\n') => ({ key: '70', seen, make: (number) => text.replace('N', String(number)), message: 'Answer', author: AUTHOR, at: AT });
+  /** On the branch of this computer, as for a task that is only here. */
+  const one = (seen, text = '{}\n') => ({ key: '70', isLocal: true, seen, make: (number) => text.replace('N', String(number)), message: 'Answer', author: AUTHOR, at: AT });
   before(async () => { repo = await repository(); });
   after(() => repo.done());
   const fresh = () => { files = createApprovalFiles(repo.given); branch = createAnalysisBranch(repo.given); };
@@ -45,59 +47,34 @@ describe('the files of the answers', () => {
     assert.deepEqual([(await branch.read(repo.folder, '70')).versions.length, (await branch.read(repo.folder, '70')).commit], [1, commit]);
     const other = await files.write(repo.folder, one('f'.repeat(40)));
     assert.deepEqual([other.ok, other.detail], [false, 'other-version'], 'only beside the version that was read');
-    assert.equal(await made.undo(), true);
-    assert.deepEqual([repo.git('rev-parse', 'analysis/70'), await made.undo()], [commit, false]);
   });
 
-  test('an answer that never arrived is taken away also after a restart, and nothing else ever is', async () => {
+  test('for the platform it goes on from what the platform has, moves no branch, and works beside a folder where somebody has it open', async () => {
     const other = await repository();
     try {
+      const old = await other.commit('analysis/70', { [PATH]: whole({ risks: 'Old.' }) });
       const version = await other.commit('analysis/70', { [PATH]: whole() });
-      const answers = () => createApprovalFiles(other.given);
-      const take = (commit) => answers().write(other.folder, { key: '70', takeAway: commit });
-      assert.equal(await take(version), false, 'a version of the analysis stays');
       other.git('push', '-q', 'origin', 'analysis/70');
       other.git('fetch', '-q');
-      const made = await answers().write(other.folder, one(version));
-      assert.deepEqual([await take(version), await take(made.commit), other.git('rev-parse', 'analysis/70')], [false, true, version]);
-      const sent = await answers().write(other.folder, one(version));
-      other.git('push', '-q', 'origin', 'analysis/70');
-      other.git('fetch', '-q');
-      assert.deepEqual([await take(sent.commit), other.git('rev-parse', 'analysis/70')], [false, sent.commit], 'one that the others have stays');
+      other.git('update-ref', 'refs/heads/analysis/70', old);
+      other.git('worktree', 'add', '-q', `${other.home}/open`, 'analysis/70');
+      const inOpen = () => [other.git('-C', `${other.home}/open`, 'status', '--porcelain'), other.git('-C', `${other.home}/open`, 'rev-parse', '--symbolic-full-name', 'HEAD')];
+      const before = [other.git('for-each-ref'), await other.state(), inOpen()];
+      const answers = createApprovalFiles(other.given);
+      const made = await answers.write(other.folder, { ...one(version, 'number N\n'), isLocal: false });
+      assert.deepEqual([made.ok, made.number, other.git('rev-parse', `${made.commit}^`), other.git('show', `${made.commit}:${FOLDER}/1.json`)], [true, 1, version, 'number 1']);
+      assert.deepEqual([other.git('for-each-ref'), await other.state(), inOpen()], before, 'as long as it is not sent, it is nowhere');
+      assert.deepEqual((await createApprovalFiles(other.given).read(other.folder, '70')), { state: 'ok', there: [], here: [] });
+      assert.deepEqual(before.at(-1), ['', 'refs/heads/analysis/70']);
     } finally { await other.done(); }
   });
 
-  test('what the platform has is told from what is only here, and a branch that was not here goes away again', async () => {
-    repo.git('push', '-q', 'origin', 'analysis/70');
-    repo.git('fetch', '-q');
-    repo.git('update-ref', '-d', 'refs/heads/analysis/70');
-    fresh();
-    const { commit } = await branch.read(repo.folder, '70');
-    const made = await files.write(repo.folder, one(commit));
-    fresh();
-    const { here, there } = await files.read(repo.folder, '70');
-    assert.deepEqual([here.length, there.length, here.at(-1).number], [there.length + 1, 7, 12]);
-    await made.undo();
-    assert.deepEqual(repo.refs(), ['refs/remotes/origin/analysis/70']);
-  });
-
-  // The app has one adapter for the analysis and one for the answers. Both clocks stand still, so no look grows old by itself.
-  test('a look taken while an answer is on its way is not kept: once it is noted as sent, both adapters say so', async () => {
+  test('for the platform it is never put after a version that the platform does not have', async () => {
     const other = await repository();
     try {
       const version = await other.commit('analysis/70', { [PATH]: whole() });
-      other.git('push', '-q', 'origin', 'analysis/70');
-      other.git('fetch', '-q');
-      const still = { now: () => 0 };
-      const [answers, analysis] = [createApprovalFiles(other.given, still), createAnalysisBranch(other.given, still)];
-      assert.equal((await analysis.read(other.folder, '70')).here, version);
-      const made = await answers.write(other.folder, one(version, 'yes'));
-      assert.equal((await analysis.read(other.folder, '70')).here, made.commit, 'the adapter of the analysis sees the commit of the answer');
-      // The page reads again while the answer is being sent.
-      assert.deepEqual((await answers.read(other.folder, '70')).there, []);
-      other.git('--git-dir', other.remote, 'fetch', '-q', other.top, 'analysis/70:analysis/70');
-      assert.equal(await analysis.sent(other.folder, { key: '70', commit: made.commit, author: AUTHOR }), true);
-      assert.deepEqual((await answers.read(other.folder, '70')).there.map(({ text }) => text), ['yes']);
+      const made = await createApprovalFiles(other.given).write(other.folder, { ...one(version), isLocal: false });
+      assert.deepEqual([made.ok, made.detail], [false, 'not-sent']);
     } finally { await other.done(); }
   });
 
@@ -110,12 +87,55 @@ describe('the files of the answers', () => {
       assert.deepEqual((await createApprovalFiles(other.given).read(other.folder, '70')).there, [{ number: 1, name: '1.json', text: 'one' }]);
       const { commit, isMerged, unsent, there, start } = await createAnalysisBranch(other.given).read(other.folder, '70');
       const answers = createApprovalFiles(other.given);
-      const made = await answers.write(other.folder, one(commit, 'two'));
+      const made = await answers.write(other.folder, { ...one(commit, 'two'), isLocal: false });
       assert.deepEqual([isMerged, unsent, there, made.ok, made.number, other.git('rev-parse', `${made.commit}^`)], [true, [], null, true, 2, start]);
-      other.git('push', '-q', 'origin', 'analysis/70');
+      other.git('push', '-q', 'origin', `${made.commit}:refs/heads/analysis/70`);
       other.git('fetch', '-q');
       const after = await createApprovalFiles(other.given).read(other.folder, '70');
       assert.deepEqual(after.there.map(({ text }) => text), ['one', 'two']);
+      assert.deepEqual(after.onMain, ['1.json'], 'and which of them the main branch has is known');
+      await other.commit('main', { [`${FOLDER}/2.json`]: 'another two' });
+      other.git('push', '-q', 'origin', 'main');
+      other.git('fetch', '-q');
+      assert.deepEqual((await createApprovalFiles(other.given).read(other.folder, '70')).onMain, ['1.json'], 'another file under the same name is not that answer');
     } finally { await other.done(); }
+  });
+});
+
+describe('what is in the folder of the answers', () => {
+  test('counts only when its name is a number, and is named when it is not', async () => {
+    const good = approvalsWorld();
+    await good.approve();
+    const world = approvalsWorld();
+    world.strange = [{ number: null, name: 'x.json', text: good.there[0] }];
+    assert.deepEqual([(await world.step()).step, (await world.step()).notValid, (await world.look()).strange], ['analysis-ready', 1, ['x.json']], 'a good yes under another name opens nothing');
+    good.strange = [{ number: null, name: '01.json', text: JSON.stringify({ ...JSON.parse(good.there[0]), answer: 'withdrawn', reason: 'x' }) }];
+    assert.deepEqual([(await good.step()).step, (await good.look()).strange, (await good.of())[0].valid], ['in-development', ['01.json'], false], 'and it is said');
+  });
+
+  test('one that cannot be read after the yes may be a withdrawal: nobody knows, nothing goes on, and the page names it', async () => {
+    const broken = [null, '{', '[]', '{"schema":"approval.v1","answer":"withdrawn"}', '{"schema":"approval.v2"}'];
+    for (const text of broken) {
+      const world = approvalsWorld();
+      await world.approve();
+      world.there = [...world.there, text];
+      await assert.rejects(world.of(), /approvals-not-read/, String(text));
+      const { action, missing } = await world.step();
+      const { isRead, unclear, stop } = await world.look();
+      assert.deepEqual([action, missing, isRead, unclear, stop], [null, ['approvals'], false, ['2.json'], 'approvals-not-read'], String(text));
+    }
+  });
+
+  test('one that cannot be read changes nothing before a later answer, after a yes to an older version, or when it says yes itself', async () => {
+    const world = approvalsWorld();
+    await world.approve();
+    const [yes] = world.there;
+    world.there = [null, yes];
+    assert.equal((await world.step()).step, 'in-development');
+    world.there = [yes, yes.replace('"stated"', '"enforced"')];
+    assert.deepEqual([(await world.step()).step, (await world.step()).notValid], ['in-development', 1]);
+    world.there = [yes, null];
+    world.save(whole({ risks: 'Newer.' }));
+    assert.deepEqual([(await world.step()).lapsed, (await world.approve()).outcome], ['analysis-changed', 'done'], 'nobody is held for a yes that lapsed already');
   });
 });

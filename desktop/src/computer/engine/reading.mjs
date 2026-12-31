@@ -18,9 +18,9 @@ export function countsOf(names) {
 }
 
 export function createReading(given, { startProgram } = {}) {
-  const { asked, known, changed } = createBranchWork(given, { startProgram });
+  const { asked, known, forget } = createBranchWork(given, { startProgram });
   return async function read(project) {
-    changed();
+    forget();
     const { state, main, hasRemote } = await known(project);
     if (state !== 'ok') return { state };
     if (!main) return { state: hasRemote ? 'no-main-branch' : 'no-commit' };

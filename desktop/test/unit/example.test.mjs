@@ -111,6 +111,7 @@ const WRITERS = {
   'computer/tasks/git-own.mjs': 'a temporary folder of its own',
   'computer/tasks/project-file-writer.mjs': 'the project', 'computer/tasks/main-branch-file.mjs': 'a temporary folder of its own',
   'computer/tasks/delivery-record.mjs': 'a temporary folder of its own',
+  'computer/tasks/latest-branches.mjs': 'a temporary folder of its own',
   'computer/tasks/document-files.mjs': 'nowhere: it opens a document only to read it',
   'computer/engine/claude/marks.mjs': 'the data of the app',
   // The folder is made only through the rule: `analysis` and `work` of worktree.mjs.

@@ -28,7 +28,7 @@ export function person(answers, language = 'en') {
 const STAND_IN = fileURLToPath(new URL('./claude.mjs', import.meta.url));
 
 /** The whole side as main.mjs makes it, on a real project, with a program that stands for Claude Code: the real one is never looked for. */
-export async function wholeSide(t, answers, { facts = async () => null, more = {}, work = [{ wait: 1_500 }, result(), { leave: true }] } = {}) {
+export async function wholeSide(t, answers, { facts = async () => null, latest = async () => 'ok', more = {}, work = [{ wait: 1_500 }, result(), { leave: true }] } = {}) {
   const project = await createProject(t);
   const [bin, scenario, data] = ['bin', 'scenario.json', 'data'].map((name) => path.join(project.home, name));
   await mkdir(bin);
@@ -45,7 +45,7 @@ export async function wholeSide(t, answers, { facts = async () => null, more = {
   const started = [];
   const side = await createEngineSide({
     electron: { app: { getPath: () => data } }, dataStore: store, workbench, about: { person: 'maria' }, askToConfirm, settings: { get: () => ({ language: 'en' }) }, onQuit: (act) => quits.push(act),
-    tasks: { approvals: null, facts: { read: facts }, history: createHistory({ dataStore: store }) },
+    tasks: { approvals: { latest }, facts: { read: facts }, history: createHistory({ dataStore: store }) },
   }, { start: (file, args, options) => { started.push(file); return spawnAlone(process.execPath, [STAND_IN, scenario, ...args], options); } });
   t.after(() => Promise.all(quits.map((quit) => quit())));
   const events = [];

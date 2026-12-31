@@ -46,11 +46,12 @@ export async function createTaskServices({ approvalFiles, ...ports }, makers = M
   const { write, ...reading } = approvalFiles ?? {};
   let made = Object.freeze({});
   /** Each as `{ approval, valid }`, judged by the service of the approvals; null until it is there. It throws when it could not judge. */
-  const approvalsOf = async (task) => made[APPROVES]?.of(task) ?? null;
+  const approvalsOf = async (task, how) => made[APPROVES]?.of(task, how) ?? null;
+  const latestOf = async (task) => made[APPROVES].latest(task.id);
   for (const [name, make] of makers) {
     const files = Object.freeze(name === APPROVES ? { ...reading, write } : reading);
     // Frozen, so that no part puts a function of its own in the place of one that others believe, such as `approvals.of`.
-    const service = Object.freeze(await make(Object.freeze({ ...ports, approvalsOf, approvalFiles: files, tasks: made })));
+    const service = Object.freeze(await make(Object.freeze({ ...ports, approvalsOf, latestOf, approvalFiles: files, tasks: made })));
     if (write && reaches(service, write)) throw new Error(`the service ${name} gives away the function that writes an approval`);
     made = Object.freeze({ ...made, [name]: service });
   }
