@@ -1,0 +1,278 @@
+#!/usr/bin/env node
+/**
+ * doc-normalise — bring the existing documents of a project into one format (ROADMAP M137).
+ *
+ *   node doc-normalise.mjs detect|plan|apply [--root <dir>] [--json]
+ *   node doc-normalise.mjs constructs
+ *
+ * Needs the inventory: run `emberdoor inventory build` first. `detect` changes nothing; `plan` changes
+ * no document and writes only its record beside the inventory. `apply` writes what the last plan
+ * showed, makes no commit, and writes nothing when a document is uncommitted or changed since the plan.
+ *
+ * EXIT CODES  0 done, or nothing to change · 1 a document could not be converted or a conversion lost
+ * something · 2 could not measure or refused: no inventory, no plan, disagreeing declarations.
+ * Node >= 22, standard library only. git is not run and no file of the project is executed.
+ */
+import crypto from 'node:crypto';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import { parseArgs } from 'node:util';
+import { stateBase, stateName } from '../../../lib/state-folders.mjs';
+import { startedDirectly } from '../../../lib/entry.mjs';
+import { checkAnchors, checkLinks, loadTree, readLinks } from './lib/consistency-checks.mjs';
+import { linksOf, readDocument } from './lib/markdown.mjs';
+import { CouldNotMeasure, detect, readText } from './lib/doc-detect.mjs';
+import { CONVERTERS, RST_CONSTRUCTS, attempt, headingStyle, lossOf, restyleHeadings } from './lib/doc-convert.mjs';
+
+const USAGE = 'usage: node doc-normalise.mjs detect|plan|apply [--root <dir>] [--json] | constructs';
+const posix = path.posix;
+const sha = (data) => crypto.createHash('sha256').update(data).digest('hex');
+const show = (s) => String(s).replace(/[\x00-\x1f\x7f-\x9f]/g, '?');
+
+export const constructsPage = () => `# reStructuredText constructs that are converted\n\nPrinted by \`node doc-normalise.mjs constructs\` from the converter's table. A document with any\nother construct is left whole, and the plan names the construct and its line.\n\n| Id | Construct |\n|---|---|\n${RST_CONSTRUCTS.map(([id, what]) => `| ${id} | ${what} |`).join('\n')}\n`;
+
+function readJson(file, missing) {
+  let text;
+  try { text = fs.readFileSync(file, 'utf8'); } catch { throw new CouldNotMeasure(missing); }
+  try { return JSON.parse(text.replace(/^\uFEFF/, '')); } catch { throw new CouldNotMeasure(`${path.basename(file)} is not valid JSON`); }
+}
+
+function settingsOf(root) {
+  const file = path.join(stateBase(root), 'config.json');
+  const cfg = fs.existsSync(file) ? readJson(file, 'the configuration cannot be read') : {};
+  const d = cfg.research?.documents ?? {};
+  const strings = (v) => (Array.isArray(v) ? v.filter((x) => typeof x === 'string') : []);
+  for (const [key, allowed] of [['format', ['markdown', 'restructuredtext', 'asciidoc']], ['headings', ['atx', 'setext']]]) {
+    if (d[key] !== undefined && !allowed.includes(d[key])) throw new CouldNotMeasure(`research.documents.${key} must be one of ${allowed.join(', ')}`);
+  }
+  return { format: d.format, headings: d.headings, scopes: d.scopes ?? {}, never: strings(d.never), protectedPaths: strings(cfg.protectedPaths) };
+}
+
+/** Whether the file is the one the last commit holds, judged from the id the inventory kept. */
+function isCommitted(entry, bytes) {
+  if (entry.git !== 'unchanged' || !entry.id) return false;
+  return crypto.createHash(entry.id.length === 64 ? 'sha256' : 'sha1').update(`blob ${bytes.length}\0`).update(bytes).digest('hex') === entry.id;
+}
+
+/** The first line of another kind of file that names the document, or null. */
+function namedBy(root, inventory, documents, rel) {
+  const docs = new Set(documents.map((d) => d.path));
+  const re = new RegExp(`(?<![\\w.-])${posix.basename(rel).replace(/[.+*?^${}()|[\]\\]/g, '\\$&')}(?![\\w-])`);
+  for (const e of inventory.entries) {
+    if (e.state !== 'scanned' || docs.has(e.path)) continue;
+    const at = readText(root, e.path)?.toString('utf8').split('\n').findIndex((l) => re.test(l)) ?? -1;
+    if (at >= 0) return `${e.path}:${at + 1}`;
+  }
+  return null;
+}
+
+/** The target of a link after the documents in `moves` changed their name. */
+function retarget(from, moves) {
+  return (target) => {
+    if (/^([a-z][a-z0-9+.-]*:|\/|#)/i.test(target)) return target;
+    const [, file, tail] = /^([^#?]*)([#?].*)?$/.exec(target);
+    const to = moves.get(posix.normalize(posix.join(posix.dirname(from), file)));
+    return to ? `${file.slice(0, file.length - posix.basename(file).length)}${posix.basename(to)}${tail ?? ''}` : target;
+  };
+}
+
+/** Rewrites the links of a Markdown text, outside its code. */
+function rewriteLinks(text, map) {
+  const masked = readDocument(text).prose.split('\n');
+  return text.split('\n').map((line, i) => (linksOf(masked[i] ?? '').length
+    ? line.replace(/(\]\(\s*<?|^ {0,3}\[[^\]]+\]:[ \t]*<?)([^\s()<>]+)/g, (_, a, target) => a + map(target))
+    : line)).join('\n');
+}
+
+/** The broken links and anchors of a tree of these paths, by the document consistency check. */
+function broken(paths, texts) {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'doc-normalise-'));
+  try {
+    for (const rel of paths) {
+      const full = path.join(dir, rel);
+      try {
+        fs.mkdirSync(path.dirname(full), { recursive: true });
+        fs.writeFileSync(full, texts.get(rel) ?? '');
+      } catch { /* a name this disk cannot hold is then a broken link on both sides */ }
+    }
+    const tree = loadTree(dir, { isExcluded: (n) => !texts.has(n) });
+    const links = readLinks(dir, tree);
+    return [...checkLinks(links), ...checkAnchors(tree, links)];
+  } finally { fs.rmSync(dir, { recursive: true, force: true }); }
+}
+
+/** One document converted: `{ text }`, `{ left }` with the reason, or `{ lost }`. */
+function convert(doc, source, style, moves, converters) {
+  const run = doc.format === 'markdown' ? () => ({ text: restyleHeadings(source, style), consumed: [] }) : () => converters[doc.format](source);
+  // A converted document takes the heading style of the project, so that a second plan is empty.
+  const result = attempt(() => { const out = run(); return { ...out, text: doc.format === 'markdown' ? out.text : restyleHeadings(out.text, style) }; });
+  if (result.outside) return { left: `outside the published list: ${result.outside.construct} at line ${result.outside.line}` };
+  const map = retarget(doc.path, moves);
+  const text = rewriteLinks(result.text, map);
+  const loss = lossOf(source, { ...result, text }, doc.format, map);
+  return loss ? { lost: `${doc.path}:${loss.line}: ${loss.what}` } : { text };
+}
+
+/** A message of the consistency check, comparable across the rename of a document. */
+const key = (file, message) => `${file} ${message.replace(/\.rst\b/g, '.md')}`;
+
+/** Everything a run would do. Reads only. */
+export function plan(root, { converters = CONVERTERS } = {}) {
+  const inventory = readJson(path.join(stateBase(root), 'inventory', 'inventory.json'), 'there is no inventory; run `emberdoor inventory build`');
+  if (!Array.isArray(inventory.entries)) throw new CouldNotMeasure('the inventory has no entries');
+  const settings = settingsOf(root);
+  const { documents, scopes, conflicts } = detect(root, inventory, settings);
+  const sources = new Map(documents.map((d) => [d.path, readText(root, d.path)]).filter(([, b]) => b));
+  const markdown = documents.filter((d) => d.format === 'markdown' && sources.has(d.path));
+  const styles = markdown.map((d) => headingStyle(sources.get(d.path).toString('utf8'))).filter(Boolean);
+  const style = settings.headings ?? (styles.filter((s) => s === 'setext').length * 2 > styles.length ? 'setext' : 'atx');
+  const styleStep = settings.headings ? 'setting' : styles.length ? 'majority' : 'default';
+
+  const left = new Map();
+  const leave = (doc, reason, unconvertible = false) => left.set(doc.path, { path: doc.path, format: doc.format, reason, unconvertible });
+  const candidates = documents.filter((d) => {
+    const target = scopes.get(d.scope).format;
+    if (d.protected) leave(d, d.protected);
+    else if (!target) leave(d, 'the declarations of its scope disagree');
+    else if (d.ambiguous) leave(d, `ambiguous: ${d.evidence.join(', ')}`, true);
+    else if (target !== 'markdown') { if (d.format !== target) leave(d, `the target of its scope is ${target}, not Markdown`); }
+    else if (d.format !== 'markdown' && !converters[d.format]) leave(d, `no converter for ${d.format}`, true);
+    else return true;
+    return false;
+  });
+  const renamed = (d) => (/\.mdx?$/i.test(d.path) ? d.path : `${d.path.slice(0, d.path.length - posix.extname(d.path).length)}.md`);
+  const moves = new Map();
+  for (const d of candidates.filter((c) => renamed(c) !== c.path)) {
+    const by = namedBy(root, inventory, documents, d.path);
+    if (by) leave(d, `a file of another kind names it, at ${by}`);
+    else if (fs.existsSync(path.join(root, renamed(d)))) leave(d, `${renamed(d)} already exists`, true);
+    else moves.set(d.path, renamed(d));
+  }
+
+  const texts = new Map(markdown.map((d) => [d.path, sources.get(d.path).toString('utf8')]));
+  const paths = inventory.entries.map((e) => e.path);
+  let changes;
+  let lost;
+  // A document that cannot be converted keeps its name, so the links to it are computed again.
+  for (;;) {
+    changes = [];
+    lost = [];
+    let again = false;
+    for (const d of candidates.filter((c) => !left.has(c.path))) {
+      const source = sources.get(d.path).toString('utf8');
+      const result = convert(d, source, style, moves, converters);
+      if (result.lost) lost.push(result.lost);
+      else if (result.left) { leave(d, result.left, true); again = moves.delete(d.path) || again; }
+      else if (result.text !== source || moves.has(d.path)) changes.push({ from: d.path, to: moves.get(d.path) ?? d.path, format: d.format, source, text: result.text, entry: d.entry });
+    }
+    if (again) continue;
+    const already = new Set(broken(paths, texts).map((f) => key(moves.get(f.file) ?? f.file, f.message)));
+    const after = new Map([...texts].filter(([file]) => !moves.has(file)));
+    for (const c of changes) after.set(c.to, c.text);
+    // The check reads Markdown only, so a link of another format that led nowhere is looked up here.
+    const ledNowhere = (f) => {
+      const source = changes.find((c) => c.to === f.file && c.format !== 'markdown');
+      const target = / does not exist$/.test(f.message) && f.message.replace(/ does not exist$/, '').split(/[#?]/)[0];
+      if (!source || !target) return false;
+      const at = posix.normalize(posix.join(posix.dirname(source.from), target));
+      return !paths.some((p) => p === at || (moves.get(p) === at) || p.startsWith(`${at}/`));
+    };
+    const fresh = broken(paths.map((p) => moves.get(p) ?? p), after).filter((f) => !already.has(key(f.file, f.message)) && !ledNowhere(f));
+    const culprits = changes.filter((c) => fresh.some((f) => f.file === c.to || f.message.includes(posix.basename(c.to))));
+    if (!culprits.length) break;
+    for (const c of culprits) {
+      leave({ path: c.from, format: c.format }, `converting it would break a link: ${fresh[0].file}:${fresh[0].line} ${fresh[0].message}`, true);
+      moves.delete(c.from);
+    }
+  }
+  for (const c of changes) Object.assign(c, { before: sha(c.source), after: sha(c.text), committed: isCommitted(c.entry, sources.get(c.from)) });
+  return { documents, conflicts, changes, lost, left: [...left.values()], scopes: Object.fromEntries(scopes), headings: { style, step: styleStep } };
+}
+
+/** The changed lines, old then new. */
+function diff(a, b) {
+  const x = a.split('\n');
+  const y = b.split('\n');
+  if (x.length * y.length > 4e6) return [`  (${x.length} lines become ${y.length}; too long to print)`];
+  const t = Array.from({ length: x.length + 1 }, () => new Uint32Array(y.length + 1));
+  for (let i = x.length - 1; i >= 0; i -= 1) for (let j = y.length - 1; j >= 0; j -= 1) t[i][j] = x[i] === y[j] ? t[i + 1][j + 1] + 1 : Math.max(t[i + 1][j], t[i][j + 1]);
+  const out = [];
+  for (let i = 0, j = 0; i < x.length || j < y.length;) {
+    if (i < x.length && j < y.length && x[i] === y[j]) { i += 1; j += 1; } else if (j >= y.length || (i < x.length && t[i + 1][j] >= t[i][j + 1])) out.push(`- ${show(x[i++])}`);
+    else out.push(`+ ${show(y[j++])}`);
+  }
+  return out;
+}
+
+const planFile = (root) => path.join(stateBase(root), 'inventory', 'doc-plan.json');
+const record = (p) => p.changes.map(({ from, to, before, after }) => ({ from, to, before, after }));
+const exitOf = (p) => (p.conflicts.length ? 2 : p.lost.length || p.left.some((l) => l.unconvertible) ? 1 : 0);
+
+function planLines(p) {
+  const out = Object.entries(p.scopes).map(([scope, t]) => `scope ${show(scope)}: ${t.format ?? 'no target'} (step: ${t.step}; ${show(t.evidence)})`);
+  out.push(`headings: ${p.headings.style} (step: ${p.headings.step})`);
+  for (const c of p.changes) out.push(`convert ${show(c.from)} (${c.format}) -> ${show(c.to)} (markdown)${c.committed ? '' : '  NOT COMMITTED: apply will refuse'}`, ...diff(c.source, c.text));
+  const listed = new Set([...p.changes.map((c) => c.from), ...p.left.map((l) => l.path)]);
+  out.push(...p.documents.filter((d) => !listed.has(d.path)).map((d) => `keep    ${show(d.path)} (${d.format}): already as its scope asks`));
+  out.push(...p.left.map((l) => `left    ${show(l.path)} (${l.format}): ${show(l.reason)}`), ...p.lost.map((l) => `LOST    ${show(l)}`));
+  if (Object.values(p.scopes).some((t) => t.step === 'majority' && t.format !== 'markdown')) {
+    out.push('To convert everything, set in config.json: "research": { "documents": { "format": "markdown" } }');
+  }
+  out.push(`${p.changes.length} document(s) to change, ${p.left.length} left as they are.`);
+  return out;
+}
+
+export function apply(root, options = {}) {
+  const planned = readJson(planFile(root), 'there is no plan; run `doc-normalise.mjs plan` and read it');
+  const p = plan(root, options);
+  const no = (code, lines) => ({ code, lines: [...lines, 'Nothing was written.'] });
+  if (p.lost.length) return no(1, p.lost.map((l) => `content would be lost: ${show(l)}`));
+  if (p.conflicts.length) return no(2, ['could-not-measure: two declarations disagree']);
+  if (JSON.stringify(planned.changes) !== JSON.stringify(record(p))) return no(2, ['could-not-measure: a document or a setting changed since the plan; run plan again']);
+  const dirty = p.changes.filter((c) => !c.committed);
+  if (dirty.length) return no(2, dirty.map((c) => `refused: ${show(c.from)} is uncommitted or untracked; commit it and build the inventory again`));
+  for (const c of p.changes) {
+    const target = path.join(root, c.to);
+    const tmp = `${target}.${crypto.randomBytes(6).toString('hex')}.tmp`;
+    const { mode } = fs.lstatSync(path.join(root, c.from));
+    fs.writeFileSync(tmp, c.text, { flag: 'wx', mode });
+    fs.renameSync(tmp, target);
+    if (c.to !== c.from) fs.unlinkSync(path.join(root, c.from));
+  }
+  return {
+    code: exitOf(p),
+    lines: [...p.changes.map((c) => `written ${show(c.to)}`), `${p.changes.length} document(s) changed. No commit was made.`, ...p.left.filter((l) => l.unconvertible).map((l) => `not converted ${show(l.path)}: ${show(l.reason)}`)],
+  };
+}
+
+export function main(argv, { out = console.log, errOut = console.error } = {}) {
+  let args;
+  try { args = parseArgs({ args: argv, allowPositionals: true, options: { root: { type: 'string' }, json: { type: 'boolean' } } }); } catch { errOut(USAGE); return 2; }
+  const [what, ...extra] = args.positionals;
+  if (extra.length || !['detect', 'plan', 'apply', 'constructs'].includes(what)) { errOut(USAGE); return 2; }
+  if (what === 'constructs') { out(constructsPage().trimEnd()); return 0; }
+  const root = path.resolve(args.values.root ?? '.');
+  try {
+    if (what === 'apply') {
+      const result = apply(root);
+      (result.code === 2 ? errOut : out)(result.lines.join('\n'));
+      return result.code;
+    }
+    const p = plan(root);
+    if (what === 'detect') {
+      const rows = p.documents.map(({ path: file, format, evidence, ambiguous, scope }) => ({ path: file, format: ambiguous ? 'ambiguous' : format, evidence, scope }));
+      out(args.values.json ? JSON.stringify(rows, null, 2) : rows.map((r) => `${r.format.padEnd(16)} ${show(r.path)}  (${show(r.evidence.join(', '))})`).join('\n'));
+      return 0;
+    }
+    if (p.conflicts.length) errOut(p.conflicts.map((c) => `could-not-measure: scope ${show(c.scope)}: ${c.declarations.map((d) => `${show(d.by)} declares ${d.format}`).join(' and ')}`).join('\n'));
+    fs.writeFileSync(planFile(root), `${JSON.stringify({ changes: record(p) }, null, 1)}\n`);
+    out(args.values.json ? JSON.stringify({ ...p, documents: undefined, changes: record(p) }, null, 2) : planLines(p).join('\n'));
+    return exitOf(p);
+  } catch (e) {
+    errOut(`could-not-measure: ${e instanceof CouldNotMeasure ? show(e.message) : `stopped (${/^[A-Z_0-9]{1,40}$/.test(e?.code ?? '') ? e.code : 'internal error'})`} [state folder ${stateName(root)}]`);
+    return 2;
+  }
+}
+
+if (startedDirectly(import.meta.url)) process.exitCode = main(process.argv.slice(2));

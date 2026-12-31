@@ -189,6 +189,21 @@ Validate with `mcp__plugin_emberdoor-core_emberdoor__contract_validate` before r
 Wave ordering is deliberate: putting content first produces a large set of pages with no owner
 and no gate, which is the state most projects are already in.
 
+## Existing documents in other formats
+
+A project keeps its own format unless its owner asks for a conversion. When asked, build the
+inventory (`emberdoor inventory build`), then run `scripts/doc-normalise.mjs` in this order:
+
+1. `detect` lists every document, its format and the evidence.
+2. `plan` changes no document. Show the owner the whole output: the step that decided each target,
+   each diff, and each document left as it is with its reason.
+3. `apply` only after the owner's yes. It refuses uncommitted documents, makes no commit and writes
+   nothing when a word, code block or link would be lost.
+
+Converted: reStructuredText to Markdown, for the constructs of `references/rst-constructs.md`, and
+the heading style of Markdown. Every other format is listed and not converted. A plain-text mention
+of an old file name inside another document is not rewritten; only links are.
+
 ## Exit criteria
 
 - [ ] Inventory complete, with orphan and fossil lists.
