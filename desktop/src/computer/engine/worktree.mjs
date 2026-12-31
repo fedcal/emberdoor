@@ -6,8 +6,9 @@
  *                                branch. The versions are on `analysis/<key>`: that branch stays free, because a branch that is
  *                                open somewhere takes no version
  *   work(project, key, commit)   for the phases of the development, on `<key>`, the branch of the task
+ *   analysisFolder(project, key) where the first one is or would be, without making it, or null when that cannot be said
  *
- * Both answer `{ state: 'ready', folder, branch, commit, isNew }`, or `{ state: 'no', reason, folder? }`. `folder` is the real
+ * The first two answer `{ state: 'ready', folder, branch, commit, isNew }`, or `{ state: 'no', reason, folder? }`. `folder` is the real
  * path, with links followed and the capitals of the disk, so that one folder has one name (interface 3.9).
  *
  *   folder-taken    something is there that is not this folder        branch-taken    somebody else has a branch with that name
@@ -35,6 +36,14 @@ export const workBranchOf = Object.freeze({ analysis: (key) => `analysis-work/${
 /** A reason to stop, which is an answer and not a failure of the app. */
 class Stop extends Error { constructor(reason, folder) { super(reason); this.answer = { state: 'no', reason, ...(folder ? { folder } : {}) }; } }
 const stop = (reason, folder) => { throw new Stop(reason, folder); };
+/** The name of a project, and a mark of where it is, for two with one name. `common` is the folder of git. */
+function projectNameOf(common) {
+  const name = path.basename(path.basename(common) === '.git' ? path.dirname(common) : common).replace(/[^\p{L}\p{N}._-]/gu, '-');
+  return `${name}-${createHash('sha256').update(common).digest('hex').slice(0, 8)}`;
+}
+
+/** Where a reason to stop says nothing that is needed. Any other error goes on. */
+const orNull = (error) => { if (error instanceof Stop) return null; throw error; };
 
 const isEmpty = (folder) => readdir(folder).then((names) => names.length === 0, ({ code }) => code === 'ENOENT');
 
@@ -118,7 +127,7 @@ async function opened(tools, asked, { top, branch, commit }) {
 export function createWorktrees(given, { startProgram } = {}) {
   const { git, asked, known, read, forget } = createBranchWork(given, { startProgram });
 
-  /** Where the folders of a project are: beside its name, a mark of where the project is, for two with one name. */
+  /** Where the folder of a task is, or would be. */
   async function placeOf(project, kind, key) {
     if (await isGone(project)) stop('folder-gone');
     const { trouble, stdout } = await asked(project, ['rev-parse', '--show-prefix', '--path-format=absolute', '--git-common-dir']);
@@ -126,19 +135,17 @@ export function createWorktrees(given, { startProgram } = {}) {
     const [prefix, common] = stdout.split('\n');
     const real = await realpath(common);
     const { home } = await given.workbench.describe({ project });
-    const name = path.basename(path.basename(real) === '.git' ? path.dirname(real) : real).replace(/[^\p{L}\p{N}._-]/gu, '-');
-    const mark = createHash('sha256').update(real).digest('hex').slice(0, 8);
-    return { prefix, top: await realOf(path.join(home, `${PRODUCT.command}-work`, `${name}-${mark}`, kind, keyIn(key))) };
+    const top = await realOf(path.join(home, `${PRODUCT.command}-work`, projectNameOf(real), kind, keyIn(key)));
+    return { prefix, top, folder: path.resolve(top, prefix) };
   }
 
   async function open(project, kind, key, commitOf) {
     try {
-      const { top, prefix } = await placeOf(project, kind, key);
+      const { top, prefix, folder } = await placeOf(project, kind, key);
       const branch = workBranchOf[kind](key);
       const commit = await commitOf();
       const done = await git.inOwn(project, (tools) => opened(tools, asked, { top, branch, commit }));
       if (done.ok === false) stop(done.detail, top);
-      const folder = path.join(top, prefix);
       if (prefix) await mkdir(folder, { recursive: true });
       await access(folder);
       return { state: 'ready', folder: await realpath(folder), branch, commit, isNew: done.isNew };
@@ -159,9 +166,10 @@ export function createWorktrees(given, { startProgram } = {}) {
     return (relation === 'behind' ? there : here ?? there) ?? found.main ?? stop(found.hasRemote ? 'no-main-branch' : 'no-commit');
   }
 
-  // Both make a folder and a branch: under the example they are refused, whoever asks.
+  // `analysis` and `work` make a folder and a branch: under the example they are refused, whoever asks.
   return Object.freeze({
     analysis: (...one) => given.project.changing((project, key) => open(project, 'analysis', key, () => lastVersion(project, key)))(...one),
+    analysisFolder: (project, key) => placeOf(project, 'analysis', key).then(({ folder }) => folder, orNull),
     work: (...one) => given.project.changing((project, key, commit) => open(project, 'work', key, async () => commit))(...one),
   });
 }

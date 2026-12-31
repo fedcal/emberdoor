@@ -11,34 +11,37 @@ const MOVED = 'number-moved:';
 
 export function createFinish({ tasks, branch, worktrees, texts, now }) {
   /** Why it cannot be a version, or its number. */
-  async function save(project, task, { language, text }) {
+  async function save(project, task, { language, text }, digest) {
     if (!isCleanFile(text)) return { why: 'hidden-signs' };
+    const { versions = [] } = await branch.read(project, task.key);
+    // It was saved before, and only the note of the run could not be written: that is no second version.
+    if (versions.at(-1)?.text === text) return { number: versions.length };
     const author = await branch.author(project);
     if (!author) return { why: 'no-author' };
-    const [{ versions = [] }, { taskNow }] = [await branch.read(project, task.key), await tasks.facts.read(task.id)];
     const said = judged({ language, versions, text });
     if (!said.ok) return { why: 'unreadable' };
     if (said.missing.some((gap) => gap.startsWith(MOVED))) return { why: 'number-moved' };
     const number = versions.length + 1;
-    const made = await branch.save(project, { key: task.key, language, text, seen: null, message: messageOf(task, number, taskNow), author, at: now().toISOString() });
+    const made = await branch.save(project, { key: task.key, language, text, seen: null, message: messageOf(task, number, digest), author, at: now().toISOString() });
     return made.ok ? { number } : { why: 'not-saved' };
   }
 
   async function keep(task, { language, text }) {
-    const { state } = await tasks.drafts.read(task.id);
-    if (state !== 'absent') return false;
+    const { state, draft } = await tasks.drafts.read(task.id);
+    // The one that an earlier try has kept is this same text.
+    if (state !== 'absent') return draft?.text === text;
     return tasks.drafts.save(task.id, { language, base: null, text, typing: null, place: null }).then(() => true, () => false);
   }
 
-  /** `{ state: 'saved' | 'refused', why, number, hasDraft }` */
-  return async function finish(project, task, { folder, leftOut }) {
+  /** `{ state: 'saved' | 'refused', why, number, hasDraft }`. `digest` is that of the text of the task that the agents were given. It can be asked for again. */
+  return async function finish(project, task, { folder, leftOut, digest }) {
     const refused = (why, hasDraft = false) => ({ state: 'refused', why, number: null, hasDraft });
     const found = await texts.read(folder, task.key);
     if (!found) return refused('no-document');
     const noted = withNotes(found.text, found.language, { leftOut });
     if (noted === null) return refused('unreadable', await keep(task, found));
     const version = { ...found, text: noted };
-    const { why = null, number = null } = await save(project, task, version);
+    const { why = null, number = null } = await save(project, task, version, digest);
     if (why !== null) return refused(why, await keep(task, version));
     // The folder then has the text that was saved, so it can go on from there. When it cannot, the next start says why.
     await texts.put(folder, task.key, version.language, version.text).then(() => worktrees.analysis(project, task.key)).catch(() => null);

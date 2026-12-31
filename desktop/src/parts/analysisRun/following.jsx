@@ -70,3 +70,15 @@ export function Over({ it: { run, chapters } }) {
     </Section>
   );
 }
+
+/** It is over, and the app could not write down how: only a person tries again. */
+export function NotClosed({ run, again }) {
+  const { t } = useInterface();
+  return (
+    <Section id="run-not-closed" level={3} calls title={t('analysisRun.not-closed')}>
+      <Words>{t('analysisRun.not-closed.what')}</Words>
+      <Code>{run.folder}</Code>
+      <Row>{again}</Row>
+    </Section>
+  );
+}

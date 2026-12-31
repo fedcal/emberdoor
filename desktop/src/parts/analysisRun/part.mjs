@@ -3,7 +3,8 @@ import { PROPOSED } from '../../core/engine/analysis-run.mjs';
 import words from './words.mjs';
 
 const FORM = Object.freeze({ depth: PROPOSED, choices: Object.freeze({}), note: '', limit: '' });
-const STILL = ['going', 'finishing', 'not-known'];
+/** `not-closed`: it is over, and the app could not write that down. Nothing new starts until it can. */
+const STILL = ['going', 'finishing', 'not-known', 'not-closed'];
 
 const requestOf = (kit) => { const { project, analysisRun } = kit.get(); return { project: project.path, id: analysisRun.id }; };
 /** Changes what is kept of the open task, unless another one was opened meanwhile. */
@@ -22,7 +23,7 @@ async function look(kit, id) {
 async function load(kit, id, { anew = false } = {}) {
   if (!kit.get().project) return;
   if (kit.get().analysisRun?.id !== id) kit.change({ analysisRun: { id, state: 'reading', ask: null, askError: null, form: FORM, refused: null } });
-  const reply = await kit.request('analysisRun.read', requestOf(kit));
+  const reply = await kit.request('analysisRun.read', { ...requestOf(kit), retry: anew });
   if (kit.get().analysisRun?.id !== id) return;
   // Without an answer the last thing that was known stays, and the page says that it is old.
   put(kit, id, reply.ok ? { ...reply.data, state: 'read' } : { state: 'failed', error: reply.error });

@@ -21,6 +21,12 @@ export function isPlaceOf({ taskId, phase }, place) {
   return ofAnalysis === null ? carriesKey(place.branch, taskId) : !needsApproval(phase) && ofAnalysis[1] === keyOf(taskId);
 }
 
+/** What is in the way of a start for this task in this folder: `running`, `may-still-run`, or null. A hold whose folder is not known could be in any. */
+export function inTheWayOf(holds, { taskId, folder }) {
+  const met = holds.filter((one) => one.taskId === taskId || one.folder === folder || one.folder === null);
+  return met.find(({ state }) => state === 'may-still-run')?.state ?? met[0]?.state ?? null;
+}
+
 /**
  * The version of the analysis that a phase starts from: a number, `none`, or `not-known`. For a phase that needs an approval it
  * is the version that the approval is about.

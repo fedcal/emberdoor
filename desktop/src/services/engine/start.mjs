@@ -12,7 +12,7 @@
  * The order is copied before anything is looked at, so what the person reads is what starts. The approval is looked at here,
  * so that nobody is asked about a start that cannot be, and again by the port, after the yes.
  */
-import { analysisBefore, isPlaceOf, needsApproval } from '../../core/engine/order-rules.mjs';
+import { analysisBefore, inTheWayOf, isPlaceOf, needsApproval } from '../../core/engine/order-rules.mjs';
 import { readOrder } from '../../core/engine/events.mjs';
 import { firstOf } from '../../core/first-of.mjs';
 import { createRecords } from '../records.mjs';
@@ -79,10 +79,6 @@ export function createStart({ port, placeOf, gatesAt, factsOf, approved, dataSto
   const projects = createRecords(dataStore, { collection: PROJECTS, format: 1 });
   const conversations = createConversations(dataStore);
   const asking = createAsking();
-  const inTheWay = ({ taskId, folder }) => {
-    const met = port.holds().filter((one) => one.taskId === taskId || one.folder === folder || one.folder === null);
-    return met.find(({ state }) => state === 'may-still-run')?.state ?? met[0]?.state ?? null;
-  };
   /** What the dialog says of the folder and the analysis. It is looked at again after the yes. */
   async function look(order) {
     const place = await placeOf(order.folder);
@@ -116,7 +112,7 @@ export function createStart({ port, placeOf, gatesAt, factsOf, approved, dataSto
     const order = readOrder(raw);
     if (order === null) return no('failed');
     if (order.limitUsd === null) return no('no-limit');
-    const held = asking.has(order) ? 'running' : inTheWay(order);
+    const held = asking.has(order) ? 'running' : inTheWayOf(port.holds(), order);
     if (held !== null) return no(held);
     return asking.during(order, () => ask(order).catch(() => { note('start-not-looked-at'); return no('failed'); }));
   };

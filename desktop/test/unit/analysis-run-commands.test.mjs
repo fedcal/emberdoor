@@ -121,7 +121,7 @@ describe('the analysis made by the team', { skip: process.platform === 'win32' &
 
   test('every reason for which the engine starts nothing has its words, in both languages', () => {
     // A no in the dialog is an outcome of its own.
-    for (const reason of REASONS.filter((one) => one !== 'declined')) for (const language of ['en', 'it']) assert.ok(part.words[language][`analysisRun.no.${reason}`], `${language} ${reason}`);
+    for (const reason of [...REASONS.filter((one) => one !== 'declined'), 'not-kept']) for (const language of ['en', 'it']) assert.ok(part.words[language][`analysisRun.no.${reason}`], `${language} ${reason}`);
   });
 
   test('a complete document becomes version 1, says what was left out, and the folder goes on from it', async () => {
@@ -198,6 +198,115 @@ describe('the analysis made by the team', { skip: process.platform === 'win32' &
     await assert.rejects(s.all['analysisRun.answer'](s.request({ question: 'q2', reply: { allow: false } })), { message: 'analysisRun-no-question' });
     await assert.rejects(s.all['analysisRun.stop'](s.request({ runId: 'other' })), { message: 'analysisRun-no-run' });
     assert.equal(s.answers.length, 1);
+  });
+
+  /** A store in which the notes of the runs cannot be written while `isFull(nth)` says so: `nth` is the number of the write. */
+  function full(isFull) {
+    const { store } = createMemoryStore();
+    let writes = 0;
+    return { ...store, async write(collection, ...more) { if (collection === 'analysis-runs') { writes += 1; if (isFull(writes)) throw new Error('the disk is full'); } return store.write(collection, ...more); } };
+  }
+  const calm = () => new Promise((go) => { setTimeout(go, 150); });
+
+  test('a run that could not be written down is stopped at once, because nobody could stop it afterwards', async () => {
+    for (const [stop, reason] of [[async () => 'stopped', 'not-kept'], [async () => 'over', 'not-kept'], [async () => 'not-known', 'may-still-run'], [async () => { throw new Error('no'); }, 'may-still-run']]) {
+      const asked = [];
+      const s = await open({ store: full(() => true), engine: { stop: (...one) => { asked.push(one); return stop(); } } });
+      assert.deepEqual(await s.start(), { outcome: 'not-started', reason });
+      assert.deepEqual([asked, (await s.read()).run], [[['run-1', 'now']], null]);
+    }
+  });
+
+  test('a start that is refused because somebody is at work changes nothing under them', async () => {
+    const s = await open();
+    await s.start({ note: 'Mine.' });
+    const { folder } = s.orders[0];
+    const files = () => Promise.all(['task-text.md', 'note.md'].map((name) => readFile(path.join(folder, 'docs/tasks/70', name), 'utf8')));
+    const before = [await files(), s.git('rev-parse', 'analysis-work/70')];
+    await s.commit('main', { 'src/new.mjs': 'x' });
+    s.change({ fields: { text: { read: 'Another text.' } } });
+    const other = { taskId: 'local:#x', folder };
+    // Another task in the same folder, and one of which nobody knows the folder, are in the way too.
+    for (const [holds, reason] of [[null, 'running'], [[{ ...other, state: 'running' }], 'running'], [[{ ...other, state: 'may-still-run' }], 'may-still-run'], [[{ taskId: null, folder: null, state: 'may-still-run' }], 'may-still-run']]) {
+      const again = holds === null ? s : await open({ repo: s.repo, text: 'Another text.', engine: { holds: () => holds } });
+      assert.deepEqual(await again.start({ note: 'Another.' }), { outcome: 'not-started', reason });
+      assert.deepEqual([await files(), s.git('rev-parse', 'analysis-work/70')], before, reason);
+    }
+  });
+
+  test('of two starts at the same time one waits for nobody, also while the dialog of the other is open', async () => {
+    let press;
+    const s = await open({ engine: { holds: () => [], start: () => new Promise((resolve) => { press = () => resolve({ state: 'no', reason: 'declined' }); }) } });
+    const first = s.start();
+    assert.deepEqual(await s.start({ note: 'Another.' }), { outcome: 'not-started', reason: 'running' });
+    for (let i = 0; i < 400 && !press; i += 1) await new Promise((go) => { setTimeout(go, 10); });
+    press();
+    assert.deepEqual(await first, { outcome: 'declined' });
+  });
+
+  test('a version names the text that the team has read, and the page says when the task has another one by now', async () => {
+    const s = await open();
+    const read = sha256(textToHash(s.task));
+    await s.start();
+    assert.equal((await s.read()).run.isTextChanged, false);
+    s.change({ fields: { text: { read: 'They want something else.' } } });
+    assert.equal((await s.read()).run.isTextChanged, true);
+    await writeFile(fileOf(s), whole());
+    complete(s);
+    const { run } = await s.settled();
+    assert.deepEqual([run.state, run.isTextChanged], ['saved', true]);
+    assert.ok(s.git('log', '-1', '--format=%B', 'analysis/70').includes(`Task-Text: ${read}`));
+    for (const [language, says] of [['en', /has changed since the team started/], ['it', /è cambiato dopo l’avvio/]]) assert.match((await page(s, language)).words(), says);
+  });
+
+  test('when the end cannot be written down it is said, it is not tried again by itself, and one retry makes one version', async () => {
+    // The first note is that of the start. Then the end, or what became of the document, cannot be written.
+    for (const from of [2, 3]) {
+      let isFull = true;
+      const s = await open({ store: full((nth) => isFull && nth >= from) });
+      await s.start();
+      await writeFile(fileOf(s), whole());
+      const p = await page(s);
+      const reads = [];
+      const [told, tell] = [s.told, p.tell];
+      complete(s);
+      for (let i = 0; i < 12; i += 1) { await calm(); const news = told.splice(0).filter((name) => name === 'analysisRun').length; reads.push(news); if (news > 0) await tell('analysisRun'); }
+      assert.deepEqual(reads.slice(-6), [0, 0, 0, 0, 0, 0], `it is quiet, from write ${from}`);
+      assert.equal((await s.read()).run.state, 'not-closed');
+      assert.match(p.words(), /could not write down how it ended/);
+      assert.equal(p.byId('analysis-start'), undefined, 'and nothing new is offered');
+      assert.ok(p.byId('analysis-run-again'));
+      isFull = false;
+      await p.press('analysis-run-again');
+      const { run } = await s.settled();
+      assert.deepEqual([run.state, run.number], ['saved', 1], `from write ${from}`);
+      assert.equal(s.git('rev-list', '--count', 'main..analysis/70'), '1');
+    }
+  });
+
+  test('a draft that the app had kept is still said to be there after a second try', async () => {
+    let isFull = true;
+    const s = await open({ store: full((nth) => isFull && nth >= 3) });
+    await s.start();
+    await writeFile(fileOf(s), HIDDEN);
+    complete(s);
+    await calm(); await calm();
+    isFull = false;
+    await s.all['analysisRun.read'](s.request({ retry: true }));
+    const { run } = await s.settled();
+    assert.deepEqual([run.state, run.why, run.hasDraft], ['refused', 'hidden-signs', true]);
+  });
+
+  test('a run that ends while it is written down is looked after too', async () => {
+    let s;
+    const { store } = createMemoryStore();
+    const slow = { ...store, async write(collection, ...more) { if (collection === 'analysis-runs' && s.orders.length === 1 && !s.isOver) { s.isOver = true; await writeFile(fileOf(s), whole()); complete(s); await calm(); } return store.write(collection, ...more); } };
+    s = await open({ store: slow });
+    await s.start();
+    // No page is open: nobody reads until it is over.
+    for (let i = 0; i < 400 && !s.git('branch', '--list', 'analysis/70').includes('analysis/70'); i += 1) await new Promise((go) => { setTimeout(go, 10); });
+    assert.match(s.git('branch', '--list', 'analysis/70'), /analysis\/70/);
+    assert.equal((await s.settled()).run.state, 'saved');
   });
 
   /** The page has a project of its own, so its requests are given that of the repository. */
