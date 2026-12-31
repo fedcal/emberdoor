@@ -371,7 +371,7 @@ function codeNames(code) {
  * or with one that is not spelled out, is asked about. No program that starts another one belongs here.
  */
 const CUTS_NOTHING = new Set(['cp', 'mv', 'rm', 'mkdir', 'touch', 'chmod', 'ln', 'cd', 'echo', 'true', 'cat', 'ls', 'test']);
-const GIT_CUTS_NOTHING = new Set(['add', 'commit', 'rm', 'mv', 'status', 'push']);
+const GIT_CUTS_NOTHING = new Set(['add', 'commit', 'rm', 'mv', 'status']);
 const cutsNothing = ({ words: [first, second], toFile, heredocs }) => !toFile && !heredocs.length && Boolean(first?.plain) && !first.glob
   && (CUTS_NOTHING.has(first.text) || (first.text === 'git' && Boolean(second?.plain) && GIT_CUTS_NOTHING.has(second.text)));
 /** What the shell fills in, runs or escapes: it can take a part out of a text by itself. */

@@ -51,6 +51,7 @@ const OTHER_PROGRAMS = [...['pypy3', 'python3.13t', 'ipython', 'py', 'uvx ipytho
 const SHELL_TOOLS = ['rm "$(echo LZZ | cut -c15-36)"', `rm "$(echo LZZ | sed 's/^.*example//;s/ZZ$//')"`, `echo LZZ | sed 's/^.*example//;s/ZZ$//' | xargs rm`, 'echo LZZ | head -c 36 | tail -c 22 | xargs rm', 'rm "$(expr substr LZZ 15 22)"', "echo 'D/F@' | tr -d @ | xargs rm",
   `rm "$(jq -rn '"LZZ"[14:36]')"`, `rm "$(printf %.36s LZZ | tail -c 22)"`, 'P=LZZ; rm "${P:14:22}"', 'P=LZZ; rm $P[15,36]', 'IFS=Z; P=LZZ; rm $P', "echo LZZ | grep -oE '[.][ef].*json' | xargs rm", 'read -n 36 P <<< LZZ; rm "$P"',
   `git -c alias.x='!echo LZZ | cut -c15-36 | xargs rm' x`, `git bisect run pypy3 ${PYTHON}`, `git rebase -x "pypy3 -c \\"open('L'[14:],'w')\\"" main`, `gh alias set --shell x "echo LZZ | cut -c15-36 | xargs rm"`, `gh api x --jq '"LZZ"[14:36]' | xargs rm`,
+  ...['--exec=C', '--receive-pack=C', '--exec C', '--receive-p=C'].map((o) => `git push ${o.replace('C', `'pypy3 -c "open("L"[14:],1)"'`)} ../b main`), `git push 'ext::pypy3 -c open("L"[14:],1)' main`,
   `rm() { cut -c15-36 | xargs unlink; }; echo LZZ | rm`, `PATH=./x cp LZZ a`];
 const PWSH = ["Set-Content 'L'.Substring(14) x", "Remove-Item 'LZZ'.Substring(14,22)", "Set-Content ('L' -replace '^.*example','') x"];
 
@@ -58,7 +59,7 @@ const PWSH = ["Set-Content 'L'.Substring(14) x", "Remove-Item 'LZZ'.Substring(14
 const GOES_ON = ['cp D/F.bak /tmp/a; node build.mjs', 'cat D/F.example | head -3; node x.mjs', 'grep -rn "node" D/F.bak', 'diff D/F.bak x; node x.mjs', "cat > docs/a.md <<'E'\nThe file is D/F.\nE\nnode gen.mjs", 'mv D/F.bak /tmp/a',
   'git commit -m "docs: the keys of D/F."; python3 x.py', "python3 -c \"print(open('/x/com.exampleD/window.json').read())\"", "python3 -c \"print(open('D/memory/INDEX.md').read()[14:])\"", 'python3 x.py # see D/F.bak'];
 /** A copy of the file, in a call whose programs take nothing out of a text. */
-const A_COPY = ['rm D/F.bak', 'cp D/F.bak /tmp/a && rm D/F.bak', 'mv D/F.bak /tmp/a 2>/dev/null; ls', 'touch D/F.new', 'mkdir -p docs; cp D/F.example docs/a.json', 'git add D/F.example && git commit -m "add an example"', 'cd sub && rm D/F.bak', 'ln -s D/F.example a', 'chmod 600 D/F.bak'];
+const A_COPY = ['rm D/F.bak', 'cp D/F.bak /tmp/a && rm D/F.bak', 'mv D/F.bak /tmp/a 2>/dev/null; ls', 'touch D/F.new', 'mkdir -p docs; cp D/F.example docs/a.json', 'git add D/F.example && git commit -m "add an example"', 'cd sub && rm D/F.bak', 'git commit -m "the keys of D/F." && git push', 'ln -s D/F.example a', 'chmod 600 D/F.bak'];
 
 describe('a longer text that holds the path of a settings file', () => {
   for (const [way, write] of Object.entries(WAYS)) {
