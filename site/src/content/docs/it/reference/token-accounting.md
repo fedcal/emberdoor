@@ -115,8 +115,15 @@ reimportato aggiunge solo il nuovo, comunque sia cambiato. Gli identificativi si
 un'aggiunta a ciò che aveva letto, non si conta nulla e il comando dice perché (esito 2). Un'esportazione di
 metriche si confronta solo dall'inizio: va importata mentre cresce, non riscritta.
 
-I totali registrati prima della 0.4.1 possono essere troppo alti. Per misurare di nuovo, sposta
-`.emberdoor/metrics/events.jsonl` e reimporta le fonti.
+I totali registrati prima della 0.4.1 possono essere troppo alti. Per contare di nuovo da capo, indica tutte le
+trascrizioni o esportazioni delle sessioni registrate:
+
+```bash
+emberdoor usage ingest --rebuild <file>...
+```
+
+Sposta le registrazioni precedenti in una cartella con la data, non cancella nulla, lascia al loro posto gli eventi
+dei gate e rifiuta, senza cambiare nulla, quando una sessione registrata non è in nessuno dei file.
 
 ## Etichette e rapporto di cache-read
 

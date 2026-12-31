@@ -127,13 +127,14 @@ export function parseTranscript(text) {
 }
 
 /** One entry per reply, by the message id the transcript carries: the last line of a reply wins. */
-function repliesOf(text) {
+function repliesOf(text, file = '') {
   const byMsg = new Map();
   for (const line of text.split('\n')) {
     const o = line.trim() && tryJson(line);
     const u = o?.type === 'assistant' ? o.message?.usage : null;
     if (!u) continue;
-    byMsg.set(o.message.id ?? `${o.uuid}`, {
+    // A line with neither id nor uuid is told apart by its file and its own text.
+    byMsg.set(o.message.id ?? o.uuid ?? `${file}\n${line.trim()}`, {
       session: o.sessionId, model: o.message.model, source: 'transcript',
       input: u.input_tokens, output: u.output_tokens,
       cacheRead: u.cache_read_input_tokens, cacheCreation: u.cache_creation_input_tokens,
@@ -236,9 +237,9 @@ function readLedger(root) {
  * null when that cannot be known: an earlier version, which kept no reply ids, recorded this session, and
  * the file is not an addition to what it read.
  */
-function newReplies(text, earlier, ledger, recorded) {
-  const before = earlier ? repliesOf(earlier) : new Map();
-  const all = [...repliesOf(text)].map(([id, reply]) => ({ key: replyKey(id), reply }));
+function newReplies(text, earlier, ledger, recorded, file) {
+  const before = earlier ? repliesOf(earlier, file) : new Map();
+  const all = [...repliesOf(text, file)].map(([id, reply]) => ({ key: replyKey(id), reply }));
   const had = new Map([...before].map(([id, reply]) => [replyKey(id), reply]));
   const unkeyed = recorded.filter((e) => e.source === 'transcript' && !ledger.batches.has(e.batch));
   if (!earlier && unkeyed.length && all.some(({ reply }) => unkeyed.some((e) => e.session === reply.session))
@@ -254,19 +255,18 @@ function newReplies(text, earlier, ledger, recorded) {
   return { events: grouped(fresh), counts };
 }
 
-const UNKNOWABLE = 'this session was recorded by an earlier version, which kept no reply ids, and the file is not an '
-  + 'addition to what it read, so what is new cannot be told apart';
+const UNKNOWABLE = 'no reply ids were kept when this session was recorded, so it cannot be told whether this file '
+  + 'was already read. To count again from the start: emberdoor usage ingest --rebuild <every file of the sessions>';
 
-/** Sessions an earlier version ingested more than once: their totals may hold the same replies twice. */
-export function doubtfulSessions(root) {
+/**
+ * True when a total may hold a reply twice: records without reply ids, from more than one reading, or
+ * beside newer ones (a fork of an old session repeats its replies). Which did cannot be told.
+ */
+export function totalsMayBeHigh(root) {
   const { batches } = readLedger(root);
-  const seen = new Map();
-  for (const e of readEvents(root)) {
-    if (e.kind !== 'usage' || !e.session || batches.has(e.batch)) continue;
-    const key = JSON.stringify([e.session, e.source, e.model, e.agent]);
-    seen.set(key, { session: e.session, batches: (seen.get(key)?.batches ?? new Set()).add(e.batch) });
-  }
-  return [...new Set([...seen.values()].filter((v) => v.batches.size > 1).map((v) => v.session))].sort();
+  const usage = readEvents(root).filter((e) => e.kind === 'usage');
+  const old = new Set(usage.filter((e) => !batches.has(e.batch)).map((e) => e.batch));
+  return old.size > 1 || (old.size === 1 && usage.some((e) => e.source === 'transcript' && batches.has(e.batch)));
 }
 
 /**
@@ -291,7 +291,7 @@ export function ingestUsageFile(root, file, { wave, workflow } = {}) {
   let counts = [];
   if (format === 'otel') events = earlier ? beyond(parseOtlpMetrics(text), parseOtlpMetrics(earlier)) : parseOtlpMetrics(text);
   else {
-    const found = newReplies(text, earlier, ledger, recorded);
+    const found = newReplies(text, earlier, ledger, recorded, path.resolve(file));
     if (!found) return { format, written: 0, duplicate: false, notCounted: UNKNOWABLE };
     ({ events, counts } = found);
   }

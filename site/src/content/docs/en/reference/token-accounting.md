@@ -112,8 +112,15 @@ what is new, however it changed. The ids are kept as hashes in `.emberdoor/metri
 earlier version recorded the session and the file is not an addition to what it read, nothing is counted and the
 command says why (exit 2). A metrics export is compared by its beginning only: ingest it as it grows, not rewritten.
 
-Totals recorded before 0.4.1 may be too high. To measure again, move `.emberdoor/metrics/events.jsonl` aside and
-ingest the sources again.
+Totals recorded before 0.4.1 may be too high. To count again from the start, give every transcript or export
+of the sessions recorded:
+
+```bash
+emberdoor usage ingest --rebuild <file>...
+```
+
+It moves the earlier records into a dated folder, deletes nothing, keeps the gate events in place, and refuses,
+changing nothing, when a recorded session is in none of the files.
 
 ## Labels and the cache-read ratio
 
