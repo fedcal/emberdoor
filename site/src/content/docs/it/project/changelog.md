@@ -97,6 +97,9 @@ lockstep: un solo numero di rilascio, un solo tag `vX.Y.Z`.
   `rollback` field takes a closed list of values. The workflows have not run on GitHub.
 - **Stack packs (M45, M47 to M50).** New packs `react-next`, `jvm`, `angular`, `go`, `dotnet` and `python`, with
   their checks and pipeline templates, and the agent `react-next-engineer`.
+- **`review-due.mjs --check-locks`** (`emberdoor-business`) reads `docs/adr` and lists a decision replaced before its
+  `lockedUntil:` day with no `releaseReason:` and no `triggerFired:`. It exits 0 with none, 1 with one, and 2 when there
+  is no decision to read.
 
 ### Changed
 
@@ -113,12 +116,27 @@ lockstep: un solo numero di rilascio, un solo tag `vX.Y.Z`.
   be too high.** To count again from the start, run `emberdoor usage ingest --rebuild <file>...` with every
   transcript or export of the sessions recorded. It moves the earlier records into a dated folder, deletes nothing,
   and refuses when a recorded session or subagent file is not among them; `--accept-loss` goes on past a reading
-  that no file holds. Wave and workflow names are not carried over: they stay in that folder.
+  that no file holds. A refusal exits 2 and touches nothing. After a run that was cut short, the next one must still
+  account for everything that run had moved, and the totals stay marked incomplete until it does.
+  Wave and workflow names are not carried over: they stay in that folder.
 - For contributors (#419): every test run of this repository has a time limit, the queue for heavy commands never
   swallows an input and says what a stop left running, and `scripts/stuck-commands.mjs` reports a command that only repeats.
 - The checks of posts, images and videos in `emberdoor-marketing`, the checks of `emberdoor-games` and the document
   check exit 1, not 2, when a fault and something not measured come together. The data checks of `emberdoor-marketing`
   keep 2.
+- **The three HIPAA controls of the `north-america` pack no longer apply to every project with health data (#421).** HIPAA
+  binds covered entities and their business associates, so the profile has a new fact, `org.us-hipaa-regulated`. A profile
+  that has health data or the health sector, and not this fact, gets `undetermined` and the question to ask: answer it once
+  and the controls apply again, or do not. A supplier that only stores the data counts too. In the
+  controls that name the fact, and only there, a yes wins over other facts that say the opposite, and
+  `applicability.implied` shows it.
+- **The HIPAA control on breaches names the 60 calendar days a business associate has to tell the covered entity,** and the
+  delay that a law enforcement official may ask for.
+- **The time to answer a request for access under HIPAA has both periods:** 30 days until 18 July 2027, 15 calendar days from
+  19 July 2027.
+- **`emberdoor packs show --profile` reads the documented profile file (#422).** It ignored the facts written under `facts`, so
+  every control came back `undetermined` with no reason. Both shapes work now. A profile in which no fact is known is
+  reported, in the output too (`profileNote`), and the command exits 2 instead of 0.
 
 ## [0.3.10] — 2026-12-31
 
@@ -192,19 +210,6 @@ lockstep: un solo numero di rilascio, un solo tag `vX.Y.Z`.
 - **On Windows, `scripts/install.mjs` and `emberdoor profile` could refuse a project as being your home directory.**
   The two folders were compared by file number as ordinary numbers, which round NTFS file numbers: two different
   folders could read as one. The numbers are now compared in full.
-- **The three HIPAA controls of the `north-america` pack no longer apply to every project with health data (#421).** HIPAA
-  binds covered entities and their business associates, so the profile has a new fact, `org.us-hipaa-regulated`. A profile
-  that has health data or the health sector, and not this fact, gets `undetermined` and the question to ask: answer it once
-  and the controls apply again, or do not. A supplier that only stores the data counts too. In the
-  controls that name the fact, and only there, a yes wins over other facts that say the opposite, and
-  `applicability.implied` shows it.
-- **The HIPAA control on breaches names the 60 calendar days a business associate has to tell the covered entity,** and the
-  delay that a law enforcement official may ask for.
-- **The time to answer a request for access under HIPAA has both periods:** 30 days until 18 July 2027, 15 calendar days from
-  19 July 2027.
-- **`emberdoor packs show --profile` reads the documented profile file (#422).** It ignored the facts written under `facts`, so
-  every control came back `undetermined` with no reason. Both shapes work now. A profile in which no fact is known is
-  reported, in the output too (`profileNote`), and the command exits 2 instead of 0.
 
 ## [0.3.9] — 2026-12-31
 
