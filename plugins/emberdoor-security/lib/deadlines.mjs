@@ -17,7 +17,7 @@ import { addMonths, DAY, isZone, localTime, momentOf } from './zones.mjs';
 const HOUR = 3_600_000;
 /** The first, the middle and the last place a day begins: every date a moment can have is one of these three. */
 const EVERYWHERE = ['Etc/GMT+12', 'UTC', 'Etc/GMT-14'];
-const UNITS = ['hours', 'months', 'business-days'];
+const UNITS = ['hours', 'days', 'months', 'business-days'];
 const iso = (ms) => new Date(ms).toISOString().replace('.000Z', 'Z');
 const countable = (p) => Number.isInteger(p?.amount) && p.amount > 0 && UNITS.includes(p.unit);
 const sourced = (s) => Boolean(s?.title) && /^https?:\/\//.test(s.url ?? '') && /^\d{4}-\d{2}-\d{2}$/.test(s.checkedOn ?? '');
@@ -45,6 +45,8 @@ export function dataProblems(data) {
 
 export function periodEnd(from, { amount, unit }, { timeZone, dayEndsAt, calendar } = {}) {
   if (unit === 'hours') return { due: from + amount * HOUR };
+  // Whole days of 24 hours from the moment: never later than a count that ends with the last day.
+  if (unit === 'days') return { due: from + amount * DAY };
   if (unit === 'months') {
     const ends = (timeZone ? [timeZone] : EVERYWHERE).map((zone) => {
       const { date, time } = localTime(from, zone);

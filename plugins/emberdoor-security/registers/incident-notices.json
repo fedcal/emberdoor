@@ -31,6 +31,16 @@
         "nis2-progress-report",
         "nis2-final-report",
         "sec-8k",
+        "dora-initial",
+        "dora-initial-latest",
+        "dora-intermediate",
+        "dora-final",
+        "cra-vulnerability-warning",
+        "cra-vulnerability-notification",
+        "cra-vulnerability-final",
+        "cra-incident-warning",
+        "cra-incident-notification",
+        "cra-incident-final",
         "other"
       ]
     },
@@ -59,7 +69,7 @@
     },
     "startedAt": {
       "type": "time",
-      "about": "The moment the rule counts from: when you became aware, or when you determined that it is material.",
+      "about": "The moment the rule counts from: when you became aware, when you determined that it is material or classified it as major, or when the fix became available.",
       "notFuture": true
     },
     "dueBy": {

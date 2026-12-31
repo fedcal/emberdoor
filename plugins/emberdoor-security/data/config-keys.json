@@ -21,7 +21,7 @@
       "readBy": [
         "scripts/check-incident.mjs"
       ],
-      "description": "maxTimelineGapMinutes: how long the timeline of an incident may say nothing. regimes: which notification rules could concern you, from gdpr, nis2 and sec, or none. businessHolidays: the file of days the SEC is closed, needed only when a period is in business days. None has a default."
+      "description": "maxTimelineGapMinutes: how long the timeline of an incident may say nothing. regimes: which notification rules could concern you, from gdpr, nis2, sec, dora and cra, or none. businessHolidays: the file of days the SEC is closed, needed only when a period is in business days. None has a default."
     }
   }
 }
