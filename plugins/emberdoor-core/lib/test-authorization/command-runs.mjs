@@ -23,6 +23,7 @@ import { step } from '../judge-budget.mjs';
 import { shownRun, targetsOf } from './program-words.mjs';
 import { plainName } from './programs.mjs';
 import { SUBST, expands, markAll, markQuoted, unmark } from './quoted-signs.mjs';
+import { nestedCommands } from '../nested-commands.mjs';
 import { spelledOut } from '../spelled-words.mjs';
 import { TEXT_AT, literals, prepare, substitutions, writtenFiles } from './shell-text.mjs';
 import { RUNNERS, onlyChecks, valuedOf, AS_USER, BACKTICK_RUNS, CONTAINERS, LANGUAGES, PANES, RUNS_ITS_VALUE, SHELLS, SHELL_TAKES, STARTS_ANOTHER, TEXTS, WRAPPERS, inContainer, inNix, sameAs } from './starters.mjs';
@@ -63,7 +64,7 @@ const UNREAD = Object.freeze({ unread: true });
 
 /** By name, with or without the version some packages add to it: nmap-7.95. */
 const lookUp = (word, programs) => programs.get(plainName(word)) ?? programs.get(plainName(word).replace(/-\d[\d.]*$/, ''));
-const bare = (text) => text.replace(/[\\`]\r?\n/g, '').replace(/["'`\\^]/g, '').toLowerCase();
+const bare = (text) => text.replace(/[\\`]\r?\n/g, '').replace(/\$(?=["'])|["'`\\^]/g, '').toLowerCase();
 /** The file of a script says the same name: `python3 sqlmap.py`. */
 const withoutEnding = (word) => word.replace(/\.(?:py|rb|pl|js|php)$/i, '');
 const scriptOrProgram = (word, programs) => lookUp(word, programs) ?? lookUp(withoutEnding(word), programs);
@@ -73,8 +74,9 @@ const WAYS = [(t) => t, (t) => t.replaceAll('\\', '/'), (t) => t.replace(/\\[nrt
 const namedIn = (text, programs) => (step(text.length), [...new Set(WAYS.flatMap((way) => bare(way(text)).match(/[a-z0-9][a-z0-9._+-]*/g) ?? []))])
   .map((w) => scriptOrProgram(w, programs)).filter(Boolean);
 
-/** The command as typed, and with its words as the program receives them. How a word can be quoted is known in one place: lib/spelled-words.mjs. */
-const spellings = (command) => [command, ...spelledOut(command)];
+/** The command as typed, and with its words, and those of each command inside it, as the program receives them. How a word can be quoted is known in one place: lib/spelled-words.mjs. */
+const spellings = (command) => [command, ...[{ text: command }, ...nestedCommands(command)].flatMap((n) => spelledOut(n.text))];
+const namedAnyhow = (text, programs) => spellings(text).flatMap((way) => namedIn(way, programs));
 /** `$'…'` with a letter written by its number. */
 const CODES = /\$'(?:[^'\\]|\\[^0-7xuUc])*\\[0-7xuUc]/;
 const ENCODED = /-e[a-z]*\s+["']?[A-Za-z0-9+/=]{16,}/i;
@@ -138,7 +140,7 @@ export function findRuns(command, { pwsh = false } = {}, programs, shell) {
   let dialect = pwsh;
   let late = 0;
   const isListed = (text) => namedIn(text, programs).length > 0;
-  const everywhere = namedIn(command, programs);
+  const everywhere = namedAnyhow(command, programs);
   /** A name that is also an ordinary word, such as john, says nothing when it only stands somewhere. */
   const somewhere = everywhere.find((p) => !p.ordinary);
   const vars = pwsh ? new Map() : literals(command);
@@ -176,7 +178,7 @@ export function findRuns(command, { pwsh = false } = {}, programs, shell) {
   };
   /** What will run cannot be read, and a listed program is named: in this text, or anywhere in the command. */
   const unread = (text, why) => {
-    const named = namedIn(text, programs)[0] ?? somewhere;
+    const named = namedIn(text, programs)[0] ?? somewhere ?? namedAnyhow(text, programs)[0];
     if (!named) return;
     const guess = { program: named.name, category: named.category, targets: [], problem: `${why}, and the command names it: write the command out where it runs`, shown: shownRun(named, null) };
     if (!guesses.has(JSON.stringify(guess))) { guesses.add(JSON.stringify(guess)); push(guess); }
@@ -193,7 +195,8 @@ export function findRuns(command, { pwsh = false } = {}, programs, shell) {
   function evaluate(marked, depth, { asPwsh = dialect, input = null } = {}) {
     const text = resolve(marked);
     if (dialect ? text.includes('$') : isOpen(text)) unread(unmark(text), 'the text that a program is given to run is not written out');
-    read(unmark(text), depth + 1, { asPwsh, input });
+    // prepare() has joined the lines of the command itself, not those of a text in quotes.
+    read(asPwsh ? unmark(text) : unmark(text).replace(/\\\r?\n/g, ''), depth + 1, { asPwsh, input });
   }
   /** What a program is given on its input, when it runs it. */
   function evaluateInput(input, depth) {
@@ -478,7 +481,7 @@ export function findRuns(command, { pwsh = false } = {}, programs, shell) {
       // `tee >(sh)`: what the shell in there is given cannot be told.
       let given = input ?? (feeds && n < parts.length - 1 ? UNREAD : null);
       readings(shell.quoteReadings(part), (reading) => {
-        const { segments, meta } = shell.tokenize(markQuoted(part, reading), reading);
+        const { segments, meta } = shell.tokenize(markQuoted(part, { ...reading, pwsh: asPwsh }), reading);
         let previous = null;
         // A block takes its input for all it holds: `… | if x; then sh; fi`, `{ sh; } <<< …`.
         const ofBlock = segments.filter((ws) => CLOSES.has(ws[0])).map((ws) => inputOf(withoutRedirections(ws).fed)).find(Boolean) ?? null;
