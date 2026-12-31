@@ -7,6 +7,7 @@ import { fileURLToPath } from 'node:url';
 import { cleanup } from './scan-helpers.mjs';
 import { project, run, stored, git } from './inventory-helpers.mjs';
 import { coverage } from '../lib/inventory/pass.mjs';
+import { classOf } from '../lib/inventory/classes.mjs';
 
 after(cleanup);
 const HERE = path.dirname(fileURLToPath(import.meta.url));
@@ -98,4 +99,17 @@ describe('REQ-ADOPT-006: the assets that use the inventory', () => {
 test('a reading pass with nothing on the list measured nothing', () => {
   const c = coverage({ entries: [], reading: { read: [] } }, {}, new Map());
   assert.equal(c.state, 'not measured');
+});
+
+test('a Makefile `run` target is a run command, and cmd/main.go is an entry point', () => {
+  const root = project({ 'svc/go.mod': 'module x\n', 'svc/cmd/main.go': 'package main\n\nfunc main() {}\n', 'svc/Makefile': 'run:\n\tgo run ./cmd\n' });
+  assert.equal(run(root, 'build').code, 0);
+  const [module] = stored(root).modules.filter((m) => m.path === 'svc');
+  assert.deepEqual(module.entryPoints.map((e) => e.file), ['svc/cmd/main.go']);
+  assert.deepEqual(module.commands.map((c) => [c.kind, c.script]), [['run', 'run']]);
+});
+
+test('a page about noticing something is not classed as a notice', () => {
+  for (const p of ['NOTICE', 'notice.txt', 'NOTICE-third-party.md', 'LICENSE-MIT']) assert.equal(classOf(p), 'licence', p);
+  assert.notEqual(classOf('docs/how-to/notice-altered-records.md'), 'licence');
 });

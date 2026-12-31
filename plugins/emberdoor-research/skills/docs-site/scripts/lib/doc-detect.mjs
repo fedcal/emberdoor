@@ -28,7 +28,10 @@ const SIGNALS = [
 const PROTECTED = [
   [/(^|\/)(vendor|vendored|third[-_]party|node_modules)\//i, 'vendored or third-party'],
   [/(^|\/)(fixtures?|__fixtures__|testdata|tests?|__tests__)\//i, 'a test fixture'],
-  [/(^|\/)(licen[cs]e|copying|notice|copyright)([-_.][^/]*)?$/i, 'a licence or a notice'],
+  [/(^|\/)(licen[cs]e|copying)([-_.][^/]*)?$/i, 'a licence or a notice'],
+  // "notice" and "copyright" also start the names of ordinary pages: bare, with an extension, or in capitals.
+  [/(^|\/)(notice|copyright)(\.[a-z]+)?$/i, 'a licence or a notice'],
+  [/(^|\/)(NOTICE|COPYRIGHT)[-_][^/]*$/, 'a licence or a notice'],
 ];
 const GENERATED = /@generated|do not edit|auto-?generated|this file is generated/i;
 
@@ -70,7 +73,7 @@ export function formatOf(rel, buffer) {
   return { format, evidence, ambiguous: found.size > 0 && !found.has(format) };
 }
 
-function protection(rel, entry, text, settings) {
+export function protection(rel, entry, text, settings) {
   if (entry.class === 'licence') return 'a licence or a notice';
   const rule = PROTECTED.find(([re]) => re.test(rel));
   if (rule) return rule[1];
