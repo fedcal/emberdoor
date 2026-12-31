@@ -223,7 +223,7 @@ Of these, only Electron and the packages above are inside the app. The licence i
 | filenamify | 6.0.0 | MIT | needed by another |
 | flora-colossus | 3.0.2 | MIT | needed by another |
 | galactus | 2.0.2 | MIT | needed by another |
-| glob | 15.0.20 | BlueOak-1.0.0 | needed by another |
+| glob | 14.0.9 | BlueOak-1.0.0 | needed by another |
 | graceful-fs | 4.2.12 | BlueOak-1.0.0 | needed by another |
 | invariant | 2.2.4 | MIT | needed by another |
 | isbinaryfile | 4.0.10 | MIT | needed by another |
@@ -231,12 +231,14 @@ Of these, only Electron and the packages above are inside the app. The licence i
 | js-tokens | 4.0.0 | MIT | needed by another |
 | junk | 4.0.1 | MIT | needed by another |
 | loose-envify | 1.4.0 | MIT | needed by another |
+| lru-cache | 11.6.6 | BlueOak-1.0.0 | needed by another |
 | memoize-one | 6.0.0 | MIT | needed by another |
 | minimatch | 11.0.31 | BlueOak-1.0.0 | needed by another |
+| minipass | 7.1.3 | BlueOak-1.0.0 | needed by another |
 | ms | 2.1.3 | MIT | needed by another |
 | nullthrows | 1.1.1 | MIT | needed by another |
 | path-key | 3.1.1 | MIT | needed by another |
-| path-scurry | 4.1.8 | BlueOak-1.0.0 | needed by another |
+| path-scurry | 3.0.3 | BlueOak-1.0.0 | needed by another |
 | pe-library | 1.0.1 | MIT | needed by another |
 | playwright-core | 1.66.1 | Apache-2.0 | chosen |
 | plist | 3.1.1 | MIT | needed by another |
