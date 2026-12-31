@@ -145,7 +145,9 @@ Markdown non viene letta come decisione: le risposte contano quei file, e una ri
 
 Con il plugin attivo Claude Code avvia un server MCP locale, `graph`, con sette strumenti di sola lettura: `importers`, `imports`,
 `impact`, `path`, `outline`, `find` e `status`. Danno le stesse risposte dei comandi, dal grafo salvato, e non lo costruiscono, non
-salvano nulla e non inviano nulla. Ogni risposta comincia con una riga che dice se il grafo è aggiornato e quale cartella è stata letta:
+salvano nulla e non inviano nulla. Le risposte di questi strumenti arrivano al fornitore del tuo modello, perché entrano nella
+conversazione: percorsi, intestazioni, titoli dei documenti di progetto e il percorso completo del progetto, che spesso contiene il tuo nome
+utente. Lo stesso vale per ciò che stampa un comando eseguito da Claude. Ogni risposta comincia con una riga che dice se il grafo è aggiornato e quale cartella è stata letta:
 
 ```text title="Prima riga di una risposta"
 fresh: true  tree: /work/shop
@@ -245,8 +247,8 @@ Nulla lascia la macchina, a meno che tu non abbia acceso una funzione con un nom
 |---|---|---|---|
 | `fetch` | `add` | una richiesta GET per l'indirizzo che indichi, e il tuo indirizzo IP | al primo uso |
 | `model` | `read` | tutto il testo dei file che nomini, e la tua chiave | a ogni uso |
-| `neo4j` | `push neo4j` | ogni nodo e relazione del grafo: percorsi, titoli, nomi di pacchetti, gli indirizzi web e i nomi di tabelle che hai lasciato entrare, e la tua credenziale del database | a ogni uso |
-| `falkordb` | `push falkordb` | ogni nodo e relazione del grafo: percorsi, titoli, nomi di pacchetti, gli indirizzi web e i nomi di tabelle che hai lasciato entrare, e la tua credenziale del database | a ogni uso |
+| `neo4j` | `push neo4j` | i nodi e le relazioni del grafo: percorsi, intestazioni, nomi di pacchetti, gli id di fatti, runbook, decisioni e requisiti (i loro titoli solo se lo chiedi), gli indirizzi web e i nomi di tabelle che hai lasciato entrare, e la tua credenziale del database | a ogni uso |
+| `falkordb` | `push falkordb` | i nodi e le relazioni del grafo: percorsi, intestazioni, nomi di pacchetti, gli id di fatti, runbook, decisioni e requisiti (i loro titoli solo se lo chiedi), gli indirizzi web e i nomi di tabelle che hai lasciato entrare, e la tua credenziale del database | a ogni uso |
 | `workspace` | `export-shortcut` | l'id del documento, attraverso lo strumento a riga di comando che hai configurato e con il suo accesso | a ogni uso |
 | `database` | `schema` | una domanda sui nomi di tabelle, colonne e chiavi e sui tipi di dato, attraverso psql, e la tua credenziale del database | a ogni uso |
 | `updates` | `check-update` | una richiesta GET che non dice nulla del tuo progetto, e il tuo indirizzo IP | al primo uso |
@@ -264,7 +266,7 @@ Sono tutte spente. Per accenderne una, scrivila con una sola destinazione in `.e
 Git non ignora quel file da solo. Aggiungi `.emberdoor/config.local.json` a `.gitignore`; il comando ti avvisa finché manca.
 
 - **L'impostazione non basta.** Il comando mostra la destinazione e che cosa invia, e aspetta la parola intera `yes` in un terminale. Con un no non parte nulla. La destinazione viene mostrata a ogni uso.
-- **Quando te lo chiede.** A ogni uso per un modello, un invio a un database a grafo, un documento di lavoro, un database e un'installazione: per ora è una nostra scelta. Per `fetch`, `updates` e `clone` un sì vale anche per gli usi successivi nello stesso progetto, e la domanda lo dice. Se l'impostazione cambia, lo chiede di nuovo.
+- **Quando te lo chiede.** A ogni uso per un modello, un invio a un database a grafo, un documento di lavoro, un database e un'installazione: per ora è una nostra scelta. Per `fetch`, `updates` e `clone` un sì vale anche per gli usi successivi nello stesso progetto, e la domanda lo dice. Se l'impostazione cambia, lo chiede di nuovo. Per `fetch`, un indirizzo con una query (la parte dopo `?`) viene chiesto ogni volta, perché lì stanno nomi e ricerche; `clone` lo rifiuta.
 - **Senza un terminale non parte nulla**, nemmeno dopo un sì precedente. La shell di un agente non ne ha uno. Non è una sandbox: un programma eseguito con il tuo utente può aprire un terminale proprio e scrivere quella parola.
 - **Ritirare un sì.** Esegui `emberdoor graph revoke`, o `revoke fetch` per uno solo. Spegnere una funzione la ferma, ma il sì resta se riaccendi la stessa impostazione. `revoke` non toglie impostazioni, documenti o il file dei concetti, ed elenca quelli che ci sono ancora. Le risposte stanno in `.local/state/emberdoor/layer-records/graph/` nella tua cartella personale (`AppData\Local\emberdoor` su Windows). Un programma eseguito con il tuo utente può scrivere quel file.
 - **Nulla lascia questa macchina in chiaro.** `http://` e `redis://` sono rifiutati verso ogni altro host, e a psql viene detto di pretendere la cifratura.
@@ -277,7 +279,7 @@ Git non ignora quel file da solo. Aggiungi `.emberdoor/config.local.json` a `.gi
 |---|---|---|
 | `fetch` | | solo https e solo indirizzi pubblici, controllati sull'indirizzo raggiunto davvero e di nuovo a ogni redirect; 20 MB e 30 secondi; una risposta che non dice quanto è lunga non viene conservata. La parte dell'indirizzo dopo `?` non viene registrata |
 | `model` | `provider` (`anthropic`, `gemini`, `openai-chat`), `model`, `keyEnv`, `cachePrompt` | il costo lo paghi al tuo fornitore. La domanda nomina ogni file, la sua lunghezza e l'inizio della sua impronta. Un file con una riga che ha la forma di una credenziale viene rifiutato. I concetti finiscono in `.emberdoor/scratch/graph-concepts.json`, non nel grafo, e nessuna risposta li usa |
-| `neo4j`, `falkordb` | `project` (necessario), `userEnv`, `passwordEnv`, `database` o `graph` | un invio aggiunge e aggiorna, non cancella mai. Dopo un errore dice quanti blocchi sono arrivati, e si può ripetere senza danni. Leggilo prima con `cypher`. Per cancellarlo dall'altra parte: `MATCH (n:Emberdoor {project: '<nome>'}) DETACH DELETE n`; copie di sicurezza e registri di quel database tengono ciò che hanno |
+| `neo4j`, `falkordb` | `project` (necessario), `userEnv`, `passwordEnv`, `database` o `graph` | un invio aggiunge e aggiorna, non cancella mai. Dopo un errore dice quanti blocchi sono arrivati, e si può ripetere senza danni. I titoli di fatti, runbook, decisioni e requisiti restano qui, e così le intestazioni dei loro file, perché possono contenere il nome di una persona; la domanda dice quanti sono. `--titles` li invia. Il nome di un file parte anche quando ripete un titolo. Leggilo prima con `cypher`, con la stessa opzione. Per cancellarlo dall'altra parte: `MATCH (n:Emberdoor {project: '<nome>'}) DETACH DELETE n`; copie di sicurezza e registri di quel database tengono ciò che hanno |
 | `workspace` | `program`, `args` con `{id}` e `{out}`, `as`, `env` (nomi delle variabili che servono al tuo programma) | il programma è tuo, quindi questa non viene accettata dalle impostazioni del progetto |
 | `database` | `userEnv`, `passwordEnv` | solo PostgreSQL: nomi di tabelle, colonne e chiavi, e tipi di dato; nessuna riga, nessun valore predefinito |
 | `clone` | | solo repository pubblici: le tue impostazioni git non vengono lette, quindi non c'è alcun accesso. Un redirect verso un altro posto viene rifiutato. Uno privato clonalo tu |
@@ -306,7 +308,7 @@ Non esiste un servizio ospitato. Non ancora costruiti: la guardia in lettura (un
 
 | Comando | Che cosa fa |
 |---|---|
-| `cypher`, `vault <cartella nuova>` | il grafo come istruzioni Cypher, oppure come una nota collegata per ogni nodo |
+| `cypher`, `vault <cartella nuova>` | il grafo come istruzioni Cypher, senza i titoli di fatti, runbook, decisioni e requisiti se non aggiungi `--titles`; oppure come una nota collegata per ogni nodo |
 | `together <cartella> <cartella>...` | un grafo su più cartelle, in `.emberdoor/scratch/`; `--watch` lo tiene aggiornato finché è in esecuzione |
 | `save --question <testo> --answer <testo>`, `lessons` | una risposta da conservare, e che cosa mostrano più risposte salvate, come candidati della memoria. Nessun fatto cambia finché il `memory-curator` non ne accetta uno |
 | `instructions` | mostra una sezione per `CLAUDE.md` e la scrive dopo un sì; `--remove` la toglie |

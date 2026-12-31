@@ -324,8 +324,8 @@ la tua lettura.
 |---|---|---|
 | `fetch` | `add` | una richiesta GET per l'indirizzo che indichi, e il tuo indirizzo IP |
 | `model` | `read` | tutto il testo dei file che nomini, e la tua chiave |
-| `neo4j` | `push neo4j` | ogni nodo e relazione del grafo: percorsi, titoli, nomi di pacchetti, gli indirizzi web e i nomi di tabelle che hai lasciato entrare, e la tua credenziale del database |
-| `falkordb` | `push falkordb` | ogni nodo e relazione del grafo: percorsi, titoli, nomi di pacchetti, gli indirizzi web e i nomi di tabelle che hai lasciato entrare, e la tua credenziale del database |
+| `neo4j` | `push neo4j` | i nodi e le relazioni del grafo: percorsi, intestazioni, nomi di pacchetti, gli id di fatti, runbook, decisioni e requisiti (i loro titoli solo se lo chiedi), gli indirizzi web e i nomi di tabelle che hai lasciato entrare, e la tua credenziale del database |
+| `falkordb` | `push falkordb` | i nodi e le relazioni del grafo: percorsi, intestazioni, nomi di pacchetti, gli id di fatti, runbook, decisioni e requisiti (i loro titoli solo se lo chiedi), gli indirizzi web e i nomi di tabelle che hai lasciato entrare, e la tua credenziale del database |
 | `workspace` | `export-shortcut` | l'id del documento, attraverso lo strumento a riga di comando che hai configurato e con il suo accesso |
 | `database` | `schema` | una domanda sui nomi di tabelle, colonne e chiavi e sui tipi di dato, attraverso psql, e la tua credenziale del database |
 | `updates` | `check-update` | una richiesta GET che non dice nulla del tuo progetto, e il tuo indirizzo IP |

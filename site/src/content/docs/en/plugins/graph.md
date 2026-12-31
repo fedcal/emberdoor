@@ -140,7 +140,9 @@ read as a record: the answers count those files, and an empty answer names the o
 
 With the plugin on, Claude Code starts a local MCP server, `graph`, with seven tools that only read: `importers`, `imports`,
 `impact`, `path`, `outline`, `find` and `status`. They give the same answers as the commands, from the stored graph, and
-never build it, store anything or send anything. Every answer starts with a line that says whether the graph is fresh and which
+never build it, store anything or send anything. The answers of these tools reach the provider of your model, because they enter
+the conversation: paths, headings, titles of records, and the full path of the project, which often holds your user name. The output of
+a command that Claude runs goes the same way. Every answer starts with a line that says whether the graph is fresh and which
 folder was read:
 
 ```text title="First line of an answer"
@@ -239,8 +241,8 @@ Nothing leaves the machine unless you turned on a named capability that sends, l
 |---|---|---|---|
 | `fetch` | `add` | one GET request for the address you give, and your IP address | first use |
 | `model` | `read` | the whole text of the files you name, and your key | every use |
-| `neo4j` | `push neo4j` | every node and edge of the graph: paths, headings, package names, the web addresses and table names you let in, and your database credential | every use |
-| `falkordb` | `push falkordb` | every node and edge of the graph: paths, headings, package names, the web addresses and table names you let in, and your database credential | every use |
+| `neo4j` | `push neo4j` | the nodes and edges of the graph: paths, headings, package names, the ids of facts, runbooks, decisions and requirements (their titles only when you ask for them), the web addresses and table names you let in, and your database credential | every use |
+| `falkordb` | `push falkordb` | the nodes and edges of the graph: paths, headings, package names, the ids of facts, runbooks, decisions and requirements (their titles only when you ask for them), the web addresses and table names you let in, and your database credential | every use |
 | `workspace` | `export-shortcut` | the id of the document, through the command-line tool you configured and with its own sign-in | every use |
 | `database` | `schema` | a question about the names of tables, columns and keys and about data types, through psql, and your database credential | every use |
 | `updates` | `check-update` | one GET request that says nothing about your project, and your IP address | first use |
@@ -258,7 +260,7 @@ Each one is off. To turn one on, write it with one destination in `.emberdoor/co
 Git does not ignore that file by itself. Add `.emberdoor/config.local.json` to `.gitignore`; the command warns you while it is missing.
 
 - **The setting is not enough.** The command shows the destination and what it sends, and waits for the whole word `yes` in a terminal. A no sends nothing. The destination is shown again at each use.
-- **When you are asked.** At every use for a model, a push, a workspace document, a database and an installation: this is our choice for now. For `fetch`, `updates` and `clone` one yes covers later uses in the same project, and the question says so. A change of the setting asks again.
+- **When you are asked.** At every use for a model, a push, a workspace document, a database and an installation: this is our choice for now. For `fetch`, `updates` and `clone` one yes covers later uses in the same project, and the question says so. A change of the setting asks again. For `fetch`, an address with a query (the part after `?`) is asked about every time, because names and searches are there; `clone` refuses one.
 - **Without a terminal nothing is sent**, also after an earlier yes. An agent's shell has none. This is not a sandbox: a program that runs as you can open a terminal of its own and type the word.
 - **Taking a yes back.** Run `emberdoor graph revoke`, or `revoke fetch` for one. Turning a capability off stops it, but the yes is still there if you turn the same setting on again. `revoke` removes no setting, document or concepts file, and lists those that are still here. The answers are in `.local/state/emberdoor/layer-records/graph/` in your home folder (`AppData\Local\emberdoor` on Windows). A program that runs as you can write that file.
 - **Nothing leaves this machine unencrypted.** `http://` and `redis://` are refused for any other host, and psql is told to require encryption.
@@ -271,7 +273,7 @@ Git does not ignore that file by itself. Add `.emberdoor/config.local.json` to `
 |---|---|---|
 | `fetch` | | only https and only public addresses, checked on the address really reached and again at each redirect; 20 MB and 30 seconds; an answer that does not say how long it is is not kept. The query of the address is not recorded |
 | `model` | `provider` (`anthropic`, `gemini`, `openai-chat`), `model`, `keyEnv`, `cachePrompt` | your provider bills you. The question names each file, its length and the start of its hash. A file with a line shaped like a credential is refused. The concepts are written to `.emberdoor/scratch/graph-concepts.json`, not into the graph, and no question answers from them |
-| `neo4j`, `falkordb` | `project` (needed), `userEnv`, `passwordEnv`, `database` or `graph` | a push adds and updates, and never deletes. After a failure it says how many batches arrived, and it is safe to repeat. Read it first with `cypher`. To delete it there: `MATCH (n:Emberdoor {project: '<name>'}) DETACH DELETE n`; backups and logs of that database keep what they have |
+| `neo4j`, `falkordb` | `project` (needed), `userEnv`, `passwordEnv`, `database` or `graph` | a push adds and updates, and never deletes. After a failure it says how many batches arrived, and it is safe to repeat. The titles of facts, runbooks, decisions and requirements stay here, and so do the headings of their files, because they can hold a person's name; the question says how many. `--titles` sends them. A file name is sent also when it repeats a title. Read it first with `cypher`, with the same option. To delete it there: `MATCH (n:Emberdoor {project: '<name>'}) DETACH DELETE n`; backups and logs of that database keep what they have |
 | `workspace` | `program`, `args` with `{id}` and `{out}`, `as`, `env` (names of variables your program needs) | the program is yours, so this one is not accepted from the settings of the project |
 | `database` | `userEnv`, `passwordEnv` | PostgreSQL only: names of tables, columns and keys, and data types; no row, no default value |
 | `clone` | | public repositories only: your git settings are not read, so there is no sign-in. A redirect to another place is refused. For a private one, clone it yourself |
@@ -300,7 +302,7 @@ There is no hosted service. Not built yet: the read guard (a hook that suggests 
 
 | Command | What it does |
 |---|---|
-| `cypher`, `vault <new folder>` | the graph as Cypher statements, or as one linked note per node |
+| `cypher`, `vault <new folder>` | the graph as Cypher statements, without the titles of records unless you add `--titles`; or as one linked note per node |
 | `together <folder> <folder>...` | one graph over several folders, in `.emberdoor/scratch/`; `--watch` keeps it up to date while it runs |
 | `save --question <text> --answer <text>`, `lessons` | an answer worth keeping, and what several saved answers show, as memory candidates. No fact changes until the `memory-curator` accepts one |
 | `instructions` | shows a section for `CLAUDE.md` and writes it after a yes; `--remove` takes it out |

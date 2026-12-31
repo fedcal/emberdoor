@@ -28,7 +28,7 @@ test('a fetched document that the person let in is a node with its address, and 
   assert.equal((await more(root, p.seam, 'add', `${s.origin}/two`)).code, 0);
   assert.equal(graph(root, 'build').code, 0);
   assert.equal(graph(root, 'build', '--check').code, 0, 'the incremental build knows the new address');
-  assert.equal(p.asked.length, 1, 'asked once for this project and destination');
+  assert.equal(p.asked.length, 2, 'the address with a query was a question of its own');
 });
 
 test('addresses of this machine, a private network, a link or a cloud host are not public', () => {

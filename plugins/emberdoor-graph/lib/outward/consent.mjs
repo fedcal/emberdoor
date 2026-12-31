@@ -137,9 +137,10 @@ export function setting(root, id, seam) {
 
 /**
  * Prints the destination and what is sent, and asks when it must. Returns nothing: it throws NotSent when the
- * answer is no. `sends` is what this call sends, in words; `details` are lines about it.
+ * answer is no. `sends` is what this call sends, in words; `details` are lines about it. `query` is for a capability
+ * that takes an address: true asks about this use alone, whatever was said before, and keeps no record of the yes.
  */
-export async function authorise({ root, id, to, sends, details = [], out, seam }) {
+export async function authorise({ root, id, to, sends, details = [], query, out, seam }) {
   const { ask, tool } = CAPABILITIES[id];
   const kind = tool ? connectorRules(root, tool) : null;
   out(clean(`destination: ${to}`));
@@ -148,14 +149,14 @@ export async function authorise({ root, id, to, sends, details = [], out, seam }
   const conf = setting(root, id, seam);
   const local = `${stateName(root)}/${LOCAL_FILE}`;
   if (conf.layer === 'local' && !isIgnored(root, local)) out(`warning: git does not ignore ${local}, which holds your own settings: add that line to .gitignore`);
-  const once = ask === 'once';
+  const once = ask === 'once' && query !== true;
   const answer = { capability: id, to, setting: crypto.createHash('sha256').update(JSON.stringify(conf)).digest('hex') };
   const file = recordFile(root, seam);
   if (once && readAnswers(file).some((a) => Object.entries(answer).every(([k, v]) => a?.[k] === v))) {
     if (seam.terminal ?? atTerminal()) return;
     throw new NotSent('nothing was sent: an earlier yes does not count without a person at a terminal, so run it yourself in one');
   }
-  const { yes, why } = await (seam.ask ?? askPerson)(once ? `Send this to ${clean(to)}, this and every later use of ${id} in this project?` : `Send this to ${clean(to)}?`);
+  const { yes, why } = await (seam.ask ?? askPerson)(once ? `Send this to ${clean(to)}, this and every later use of ${id} in this project${query === false ? ', but for an address with a query' : ''}?` : `Send this to ${clean(to)}?`);
   if (!yes) throw new NotSent(`nothing was sent: ${why ?? 'the answer was no'}`);
   if (once) writeAnswers(file, [...readAnswers(file).filter((a) => a?.capability !== id || a.to !== to), { ...answer, at: new Date().toISOString() }]);
 }

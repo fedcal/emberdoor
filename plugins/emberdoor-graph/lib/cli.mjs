@@ -59,7 +59,8 @@ export const USAGE = `emberdoor graph: what is in this project and what depends 
   --html         accepted for scripts written for another tool; it does nothing
 
 also, with the command first on the line:
-  cypher [--name <project>]          the graph as Cypher statements on standard output
+  cypher [--name <project>] [--titles]
+                                     the graph as Cypher statements on standard output
   vault <new folder>                 one note per node, linked to each other
   together <folder> <folder>... [--watch] [--every <seconds>]
                                      one graph over several folders, on this machine
@@ -70,7 +71,8 @@ also, with the command first on the line:
   revoke [<name>]                    take back a yes you gave for sending
   tools find                         look for the programs below and keep their paths
 off until a person turns each on for one destination (graph.outward in the settings), and asked:
-  add <address>   check-update   read <file>...   push neo4j|falkordb   schema   export-shortcut <file>
+  add <address>   check-update   read <file>...   push neo4j|falkordb [--titles]
+  schema   export-shortcut <file>
   clone <address> <new folder> [--branch <name>]   tools install whisper [--break-system-packages]
 starts a program of yours: transcribe <file> [--model <name>]
 

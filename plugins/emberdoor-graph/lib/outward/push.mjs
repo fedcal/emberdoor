@@ -7,13 +7,13 @@
  *    2026-12-31).
  *
  * Every statement is a MERGE, so running a push again is safe. A batch whose answer never came may or may not be in
- * the database, and the message says so. Nothing is retried here. The credential is read from the variables the
+ * the database, and the message says so. The titles of records stay here unless the person writes --titles. Nothing is retried here. The credential is read from the variables the
  * setting names, after the person said yes, and is never printed or written.
  */
 import { authorise, credential, destination, NotSent, setting } from './consent.mjs';
 import { connect, LIMITS, request } from './net.mjs';
 import { currentGraph } from '../current.mjs';
-import { literal, projectName, statements } from '../notes.mjs';
+import { literal, projectName, statements, untitled } from '../notes.mjs';
 
 const NAME = /^[A-Za-z][A-Za-z0-9._-]{0,63}$/;
 const MAX_NESTING = 64;
@@ -76,7 +76,7 @@ async function falkordb(url, conf, { user, password }, list, done) {
 const SCHEMA = /(?:^|\/)sources\/database-[^/]*\.md$/;
 const PUSH = { neo4j: [neo4j, ['https:', 'http:']], falkordb: [falkordb, ['rediss:', 'redis:']] };
 
-export async function push(root, [id], options, { out, seam }) {
+export async function push(root, [id], { titles }, { out, seam }) {
   if (!Object.hasOwn(PUSH, id)) throw new NotSent('push goes to neo4j or falkordb');
   const conf = setting(root, id, seam);
   const [send, schemes] = PUSH[id];
@@ -85,16 +85,20 @@ export async function push(root, [id], options, { out, seam }) {
   const project = projectName(conf.project);
   if (conf.graph !== undefined && !NAME.test(conf.graph)) throw new NotSent('"graph" is not a graph name');
   const [user, password] = [credential(conf, 'userEnv'), credential(conf, 'passwordEnv')];
-  const graph = currentGraph(root);
+  const { graph, ...of } = untitled(currentGraph(root), titles);
+  const records = 'facts, runbooks, decisions and requirements';
   const list = statements(graph, project);
   const addresses = graph.nodes.filter((n) => n.sourceUrl).length;
   const tables = graph.nodes.filter((n) => n.kind === 'heading' && n.line > 1 && SCHEMA.test(n.path)).length;
   await authorise({
     root, id, to: `${url.protocol}//${url.host}`, out, seam,
-    sends: `${graph.nodes.length} nodes and ${graph.edges.length} edges of project ${project}: paths, headings, package names, evidence, ${addresses} web address(es), ${tables} table name(s)`,
+    sends: `${graph.nodes.length} nodes and ${graph.edges.length} edges of project ${project}: paths, headings, package names, evidence, ids of ${of.records} ${records}, ${titles ? `${of.titles} title(s) of ${records}, ` : ''}${addresses} web address(es), ${tables} table name(s)`,
     details: [
+      titles ? 'a title can hold the name of a person: without --titles they stay here'
+        : `left out: ${of.titles} title(s) of ${records}, and the ${of.headings} heading(s) of their files; --titles sends them. A push made before with --titles may have left them there`,
+      'a file name is sent also when it repeats a title',
       password.name ? `signs in with the value of ${password.name}, which is not shown` : 'signs in with no credential',
-      `to read it first: emberdoor graph cypher --name ${project}`,
+      `to read it first: emberdoor graph cypher --name ${project}${titles ? ' --titles' : ''}`,
       `to delete it there later: MATCH (n:Emberdoor {project: '${project}'}) DETACH DELETE n (its backups and logs keep what they have)`,
     ],
   });

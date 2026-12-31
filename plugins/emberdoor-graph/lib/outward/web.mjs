@@ -20,7 +20,7 @@ export async function add(root, [address], options, { out, seam }) {
   if (url.origin !== to.origin) throw new NotSent(`fetch is on for ${to.origin} only, and this address is on ${url.origin}`);
   url.hash = '';
   needsState(root, seam);
-  await authorise({ root, id: 'fetch', to: to.origin, sends: `GET ${url.pathname}${url.search}`, out, seam });
+  await authorise({ root, id: 'fetch', to: to.origin, sends: `GET ${url.pathname}${url.search}`, query: url.search !== '', out, seam });
   const res = await request(url, { follow: true, allowed: seam.isPublic ?? isPublic });
   if (res.status !== 200) throw new NotSent(`the server answered ${res.status}, and nothing was kept`);
   const type = String(res.headers['content-type'] ?? '').split(';')[0].trim().toLowerCase();

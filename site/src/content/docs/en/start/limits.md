@@ -307,8 +307,8 @@ what its pages say. That is for the tests, the reviews and your own reading.
 |---|---|---|
 | `fetch` | `add` | one GET request for the address you give, and your IP address |
 | `model` | `read` | the whole text of the files you name, and your key |
-| `neo4j` | `push neo4j` | every node and edge of the graph: paths, headings, package names, the web addresses and table names you let in, and your database credential |
-| `falkordb` | `push falkordb` | every node and edge of the graph: paths, headings, package names, the web addresses and table names you let in, and your database credential |
+| `neo4j` | `push neo4j` | the nodes and edges of the graph: paths, headings, package names, the ids of facts, runbooks, decisions and requirements (their titles only when you ask for them), the web addresses and table names you let in, and your database credential |
+| `falkordb` | `push falkordb` | the nodes and edges of the graph: paths, headings, package names, the ids of facts, runbooks, decisions and requirements (their titles only when you ask for them), the web addresses and table names you let in, and your database credential |
 | `workspace` | `export-shortcut` | the id of the document, through the command-line tool you configured and with its own sign-in |
 | `database` | `schema` | a question about the names of tables, columns and keys and about data types, through psql, and your database credential |
 | `updates` | `check-update` | one GET request that says nothing about your project, and your IP address |
